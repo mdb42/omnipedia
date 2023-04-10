@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Omniverse - Chat{% endblock %}
+{% block head %}
+  {{ super() }}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css') }}">
+{% endblock %}
+{% block content %}
+{% if user %}
+  <div class="chat-container">
+    <aside class="topic-panel">
+      <button>New Topic</button>
+    </aside>
+    <main class="chat-area">
+      <div class="output">
+        <div class="output-browser"></div>
+      </div>
+      <div class="input">
+        <button>Emoji</button>
+        <textarea class="input-text-field"></textarea>
+        <button>Send</button>
+      </div>
+    </main>
+    <aside class="user-panel">
+      <button>Add Persona</button>
+    </aside>
+  </div>
+{% else %}
+  <p>Welcome! Please log in to access this page.</p>
+{% endif %}
+{% endblock %}

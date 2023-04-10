@@ -1,0 +1,103 @@
+/* Root colors and variables for light mode */
+:root {
+  /* Light mode variables */
+  --bg-color: #ffffff;
+  --text-color: #333333;
+  --nav-bg-color: #34495e;
+  --nav-link-color: #ffffff;
+  --nav-link-hover-color: #1abc9c;
+  --input-bg-color: #ffffff;
+  --input-text-color: #333333;
+  --input-submit-bg-color: #1abc9c;
+  --input-submit-hover-bg-color: #16a085;
+}
+
+/* General body styles */
+body {
+  font-family: "Roboto", sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "nav"
+    "content";
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Flash message container */
+.flashes {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid #ffffff;
+  border-radius: 4px;
+  text-align: center;
+}
+
+/* Flash message list item */
+.flashes li {
+  padding: 0.5rem;
+  margin-bottom: 0.5rem;
+  border-radius: 0.25rem;
+}
+
+/* Flash message success style */
+.flash.success {
+  background-color: #d4edda;
+  border: 1px solid #c3e6cb;
+  color: #155724;
+}
+
+/* Flash message danger style */
+.flash.danger {
+  background-color: #f8d7da;
+  border: 1px solid #f5c6cb;
+  color: #721c24;
+}
+
+/* Flash message error style */
+.flash.error {
+  background-color: #c0392b;
+}
+
+/* Default Page Container */
+.page-container {
+  grid-area: content;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: top;
+  padding: 1rem;
+}
+
+/* Form grid and form group styles */
+.form-grid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+  
+.form-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+/* Form input submit button styles */
+form input[type="submit"] {
+  background-color: var(--input-submit-bg-color);
+  color: var(--text-color);
+  padding: 0.5rem 1rem;
+  border: none;
+  cursor: pointer;
+  border-radius: 5px;
+  transition: background-color 0.2s ease;
+}
+
+form input[type="submit"]:hover {
+  background-color: var(--input-submit-hover-bg-color);
+}

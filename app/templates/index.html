@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Omniverse - Home{% endblock %}
+
+{% block content %}
+    <div class="page-container">
+        {% if user %}
+            <h2>Greetings, {{ user.username }}!</h2>
+            <p>Welcome to Omniverse, your ultimate portal for engaging conversations and creative exploration. At Omniverse, we connect like-minded individuals to share ideas, collaborate on projects, and dive into fascinating discussions. Our powerful AI-enhanced chat system ensures that you'll always find a thought-provoking conversation or a helpful resource.</p>
+
+            <h3>Features:</h3>
+
+            <ul>
+                <li><strong>AI-Assisted Chat:</strong> Interact with other users and engage our AI assistant to discover new perspectives and expand your knowledge.</li>
+                <li><strong>Compose:</strong> Express yourself through written works, share your creativity with the community, and collaborate on projects.</li>
+                <li><strong>Chat:</strong> Engage in meaningful conversations with other users and explore a wide range of topics.</li>
+                <li><strong>Customizable Profile:</strong> Personalize your Omniverse experience by creating a unique profile and showcasing your interests and accomplishments.</li>
+                <li><strong>User-Friendly Interface:</strong> Navigate through our sleek and intuitive platform with ease, making it simple to find what you're looking for.</li>
+            </ul>
+
+            <p>Join us today and become a part of the Omniverse community, where curiosity meets creativity and collaboration is the key to unlocking new horizons.</p>
+        {% else %}
+            <h2>Welcome to Omniverse!</h2>
+            <p>Please <a href="{{ url_for('login') }}">login</a> or <a href="{{ url_for('register') }}">register</a> to begin your journey.</p>
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block flash_messages %}
+    {{ super() }}
+{% endblock %}

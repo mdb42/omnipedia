@@ -1,0 +1,16 @@
+  /* Input field styles */
+  .username-field,
+  .password-field {
+    padding: 0.5rem;
+    width: 100%;
+    min-width: 200px;
+    max-width: 200px;
+    background-color: var(--input-bg-color);
+    color: var(--input-text-color);
+    border: 1px solid var(--input-text-color);
+    border-radius: 5px;
+  }
+  
+  
+
+  

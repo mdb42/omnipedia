@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block head %}
+  {{ super() }}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/register.css') }}">
+{% endblock %}
+{% block content %}
+<div class="page-container">
+    <h1>Register</h1>
+    <form action="{{ url_for('register') }}" method="post">
+        {{ form.hidden_tag() }}
+        <div class="form-grid">
+        <div class="form-group">
+            {{ form.email.label }}
+            {{ form.email(class="email-field")}}
+        </div>
+        <div class="form-group">
+            <label for="username">Username</label>
+            {{ form.username(class="username-field")}}
+            {% with messages = form.username.errors %}
+                {% if messages %}
+                    <div class="alert alert-danger">
+                        <ul>
+                            {% for message in messages %}
+                                <li>{{ message }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+            {% endwith %}
+        </div>
+        <div class="form-group">
+            {{ form.password.label }}
+            {{ form.password(class="password-field")}}
+            {% with messages = form.password.errors %}
+                {% if messages %}
+                    <div class="alert alert-danger">
+                        <ul>
+                            {% for message in messages %}
+                                <li>{{ message }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+            {% endwith %}
+        </div>
+        <div class="form-group">
+            {{ form.confirm_password.label }}
+            {{ form.confirm_password(class="confirm-password-field")}}
+            {% with messages = form.confirm_password.errors %}
+                {% if messages %}
+                    <div class="alert alert-danger">
+                        <ul>
+                            {% for message in messages %}
+                                <li>{{ message }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+            {% endwith %}
+        </div>
+        
+        <div>
+        <fieldset>
+            <legend>User Consent</legend>
+            <div>
+                <p class="consent-message">We don't really want your personal information, and we don't have any intention at this time of ever contacting you except to verify your existence. Using this website's features requires an OpenAI API key, which we will happily encrypt and store for your convenience and never ever use, we promise. Alternatively, you can choose to not give consent to storing your API key, in which case it will be requested upon each session. We recommend those storing their API key here also adjust the spending limit on their OpenAI account in case your information is ever breached. While we will do our best to safeguard your information, be warned that our lead web developer is, in fact, a moron. We don't trust him, and neither should you. This is not a business. We don't sell anything.</p>
+            </div>
+            <div>
+                <input type="checkbox" id="contact-consent" name="contact-consent">
+                <label for="contact-consent">I agree to be contacted for further information</label>
+            </div>
+            <div>
+                <input type="checkbox" id="store-api-key" name="store-api-key">
+                <label for="store-api-key">I agree to store my API key for future sessions</label>
+            </div>
+        </fieldset>
+        </div>
+        <div class="form-group">
+            {{ form.openai_api_key.label }}
+            {{ form.openai_api_key(class="openai-api-key-field")}}
+            {% with messages = form.openai_api_key.errors %}
+                {% if messages %}
+                    <div class="alert alert-danger">
+                        <ul>
+                            {% for message in messages %}
+                                <li>{{ message }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+            {% endwith %}
+        </div>
+        <div>
+            <p>Don't have an API key? Get one at <a href="https://www.openai.com/" target="_blank" rel="noopener noreferrer">OpenAI</a>.</p>
+        </div>
+        <div>
+            <input type="submit" value="Register">
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}
+
+{% block flash_messages %}
+    {{ super() }}
+{% endblock %}

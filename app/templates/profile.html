@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Omniverse - Profile{% endblock %}
+{% block content %}
+<div class="page-container">
+    {% if user %}
+        <p>Welcome, {{ user.username }}! You are visiting your profile page.</p>
+    {% else %}
+        <p>Welcome! Please log in to access this page.</p>
+    {% endif %}
+    </div>
+{% endblock %}
+
+{% block flash_messages %}
+    {{ super() }}
+{% endblock %}
