@@ -4,7 +4,7 @@
 
 {% block content %}
     <div class="page-container">
-        {% if user %}
+        
             <h2>Greetings, {{ user.username }}!</h2>
             <p>Welcome to Omniverse, your ultimate portal for engaging conversations and creative exploration. At Omniverse, we connect like-minded individuals to share ideas, collaborate on projects, and dive into fascinating discussions. Our powerful AI-enhanced chat system ensures that you'll always find a thought-provoking conversation or a helpful resource.</p>
 
@@ -19,10 +19,8 @@
             </ul>
 
             <p>Join us today and become a part of the Omniverse community, where curiosity meets creativity and collaboration is the key to unlocking new horizons.</p>
-        {% else %}
-            <h2>Welcome to Omniverse!</h2>
-            <p>Please <a href="{{ url_for('login') }}">login</a> or <a href="{{ url_for('register') }}">register</a> to begin your journey.</p>
-        {% endif %}
+        
+        
     </div>
 {% endblock %}
 
