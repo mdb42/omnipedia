@@ -60,4 +60,4 @@ jobs:
         with:
           app-name: 'Omniverse'
           slot-name: 'Production'
-          publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_190F6CBB85A94F8A99D822B5336AFFD8 }}
+          publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_4B28AE3B12DB440A878966BB934200B4 }}
