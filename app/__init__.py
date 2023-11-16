@@ -2,7 +2,6 @@
 from flask import Flask
 import secrets
 import os
-from app.llm_init import llm_manager
 
 #Local Database Instance
 app = Flask(__name__)
