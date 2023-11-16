@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 {% extends 'base.html' %}
 
 {% block title %}Omniverse - Privacy{% endblock %}
@@ -24,3 +25,31 @@
 {% endblock %}
 ```
 
+=======
+{% extends 'base.html' %}
+
+{% block title %}Omniverse - Privacy{% endblock %}
+
+{% block content %}
+<div class = "page-container content-default">
+  <div class="text-center">
+    <h1 class="display-4">Privacy</h1>
+  </div>
+  <div>
+    This site currently does not collect, store, or share any user-specific data on this platform. 
+    You're free to browse without concern for your privacy. 
+    Any future changes to this policy will be transparently communicated.
+  </div>
+</div>
+{% endblock %}
+
+{% block flash_messages %}
+    {{ super() }}
+{% endblock %}
+
+{% block footer %}
+    {{ super() }}
+{% endblock %}
+```
+
+>>>>>>> 5321ff5a5bc27ae0e2672d9774f28967dc6b6541

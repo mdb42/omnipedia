@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /* Root colors and variables for light mode */
 :root {
   /* Light mode variables */
@@ -371,3 +372,378 @@ nav a:hover {
 
 
 
+=======
+/* Root colors and variables for light mode */
+:root {
+  /* Light mode variables */
+  --bg-color: #ffffff;
+  --text-color: #333333;
+  --nav-bg-color: #34495e;
+  --nav-link-color: #ffffff;
+  --nav-link-hover-color: #1abc9c;
+  --footer-bg-color: #34495e;
+  --footer-text-color: #ffffff;
+  --footer-link-color: #ffffff;
+  --footer-link-hover-color: #1abc9c;
+  --footer-border-color: #34495e;
+}
+
+html {
+  font-size: 14px;
+}
+@media (min-width: 768px) {
+  html {
+      font-size: 16px;
+  }
+}
+
+/* General body styles */
+body {
+  font-family: "Roboto", sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "nav"
+    "content"
+    "footer";
+  height: 100vh;
+}
+/* Default Page Container */
+.page-container {
+  grid-area: content;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: top;
+  padding: 1rem;
+  flex: 1;
+}
+/* Content style */
+.content-default {
+  margin: 0 auto;
+  margin-top: 30px;
+  max-width: 1024px;
+  padding: 20px;
+}
+.code-block {
+  border: 1px solid #ccc;
+  padding: 16px;
+  border-radius: 4px;
+  background-color: #f9f9f9;
+  margin-bottom: 16px;
+  overflow-x: auto; /* Makes it scrollable horizontally if content overflows */
+}
+
+.code-block pre {
+  margin: 0;
+  font-family: "Courier New", monospace;
+  font-size: 0.9rem; /* Adjust the size as needed */
+}
+
+.code-block code {
+  word-wrap: break-word; /* Allows the words to break and wrap onto the next line */
+  white-space: pre-wrap; /* Respects multiple spaces and new lines, while allowing wrapping */
+}
+/* CSS for code block */
+pre {
+  white-space: pre-wrap; /* To wrap the text */
+  word-wrap: break-word; /* Breaks the word */
+  overflow-x: auto;      /* Scrollable horizontally if content overflows */
+}
+
+/* CSS for responsive images */
+img {
+  max-width: 100%;       /* Makes image fully responsive */
+  height: auto;          /* Auto-adjusts the height */
+}
+
+.equation p {
+  font-size: 18px;
+  text-align: center;
+  margin: 10px 0;
+}
+/* Default font size for larger screens */
+.table-responsive {
+  font-size: 12px;
+}
+
+/* Smaller font size for screens below 768px */
+@media (max-width: 767.98px) {
+  .table-responsive {
+      font-size: 10px;
+  }
+}
+@media only screen and (max-width: 768px) {
+  .equation p {
+    font-size: 8px;  /* Adjust as needed */
+  }
+}
+
+
+
+
+/* Navigation styles */
+nav {
+  grid-area: nav;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  background-color: var(--nav-bg-color);
+  padding: 1rem;
+  position: relative;
+  top: 0;           /* Add this line */
+  width: 100%;      /* Add this line */
+  z-index: 1000;    /* Add this line, to ensure it's on top */
+}
+.nav-link {
+  flex-grow: 1;
+  display: flex;
+  align-items: center;
+  color:#ffffff;
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+  margin-left: 1rem;
+  padding: 0.5rem 1rem;
+  text-decoration: none;
+}
+
+
+.brand {
+  font-family: 'Unispace', monospace;
+  font-weight: bold;
+  font-size: 1.2rem;
+  margin-right: 0;
+  margin-left: 0;
+  text-decoration: none;
+  color: var(--nav-link-color);
+  transition: color 0.3s ease;  
+  white-space: normal;
+  text-align: center;
+}
+
+a.navbar-brand {
+white-space: normal;
+text-align: center;
+word-break: break-all;
+}
+
+nav a {
+  color: var(--nav-link-color);
+  text-decoration: none;
+  margin-left: 1rem;
+  padding: 0.5rem 1rem;
+  border-radius: 5px;
+  transition: background-color 0.3s ease;
+}
+
+nav a:hover {
+  background-color: var(--nav-link-hover-color);
+}
+
+#nav-links.hidden {
+  display: none;
+}
+
+.navbar-toggler {
+  border-color: var(--nav-link-color);
+}
+
+.navbar-toggler-icon {
+  background-image: none;
+}
+
+.navbar-toggler-icon::before {
+  content: "\2630";  /* Unicode for a hamburger icon */
+  font-size: 1.5rem;  /* Adjust size accordingly */
+  color: var(--nav-link-color);
+}
+.navbar-toggler:focus {
+  outline-color: var(--nav-link-color);
+  box-shadow: 0 0 0 0.2rem var(--nav-link-color);
+}
+
+
+
+
+/* Footer styles */
+
+.footer {
+  position: relative;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  background-color: rgb(225, 225, 225);   
+  color: #000000;    
+  line-height: 20px;
+  white-space: nowrap;
+  text-align: center;
+  padding: 10px;
+}
+
+
+/* Topic Selection */
+
+.topic-box img {
+  max-width: 100%;  /* Previously 100% */
+  max-height: 100%;
+  height: auto;
+}
+
+.overlay-content p,
+.always-visible {
+  font-size: 0.8em;  /* Adjust this value */
+}
+
+
+.img-link {
+  position: relative;
+  display: block;
+}
+
+/* General styles for rounded corners */
+.rounded {
+  border-radius: 10px;
+}
+
+.overlay-container {
+  position: relative;
+  overflow: hidden;
+  display: inline-block;
+}
+
+.overlay, .overlay-container, .always-visible {
+  border-radius: 10px;
+}
+
+.overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.overlay-container:hover .overlay {
+  opacity: 1;
+}
+
+.overlay-content {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: white;
+}
+
+.always-visible {
+  position: absolute;
+  width: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  text-align: center;
+  padding: 5px;
+  opacity: 0.9;
+}
+
+/* For the image and its border */
+.img-fluid.border.rounded {
+  border-radius: 10px;
+}
+
+/* For the overlay and its container */
+.overlay, .overlay-container {
+  border-radius: 10px;
+}
+
+/* For the always-visible text */
+.always-visible {
+  border-radius: 10px;
+}
+
+.overlay-container {
+  position: relative;
+}
+
+.overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.overlay-container:hover .overlay {
+  opacity: 1;
+}
+
+.overlay-content {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: white;
+}
+
+.always-visible {
+  position: absolute;
+  width: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  text-align: center;
+  padding: 5px;
+  opacity: 0.9;
+  border-radius: 10px;
+}
+
+
+/* Flash message container */
+.flashes {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid #ffffff;
+  border-radius: 4px;
+  text-align: center;
+}
+
+/* Flash message list item */
+.flashes li {
+  padding: 0.5rem;
+  margin-bottom: 0.5rem;
+  border-radius: 0.25rem;
+}
+
+/* Flash message success style */
+.flash.success {
+  background-color: #d4edda;
+  border: 1px solid #c3e6cb;
+  color: #155724;
+}
+
+/* Flash message danger style */
+.flash.danger {
+  background-color: #f8d7da;
+  border: 1px solid #f5c6cb;
+  color: #721c24;
+}
+
+/* Flash message error style */
+.flash.error {
+  background-color: #c0392b;
+}
+
+
+
+
+>>>>>>> 5321ff5a5bc27ae0e2672d9774f28967dc6b6541
