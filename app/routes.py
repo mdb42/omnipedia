@@ -24,13 +24,6 @@ def academics():
 def algorithms_data_structures():
     return render_template('academics/algorithms-data-structures/contents.html')
 
-@app.route('/academics/database-concepts')
-def database_concepts():
-    return render_template('academics/database-concepts/contents.html')
-
-@app.route('/academics/internet-programming')
-def internet_programming():
-    return render_template('academics/internet-programming/contents.html')
 
 ##########################################################################################
 
@@ -54,38 +47,7 @@ def algorithms_data_structures_4():
 def algorithms_data_structures_5():
     return render_template('academics/algorithms-data-structures/exercises.html')
 
-##########################################################################################
 
-
-@app.route('/academics/database-concepts/1-database-management')
-def database_concepts_1():
-    return render_template('academics/database-concepts/1-database-management.html')
-
-@app.route('/academics/database-concepts/2-relational-model')
-def database_concepts_2():
-    return render_template('academics/database-concepts/2-relational-model.html')
-
-@app.route('/academics/database-concepts/3-relational-algebra')
-def database_concepts_3():
-    return render_template('academics/database-concepts/3-relational-algebra-fundamental-operators.html')
-
-@app.route('/academics/database-concepts/4-relational-algebra-additional-extended-operators')
-def database_concepts_4():
-    return render_template('academics/database-concepts/4-relational-algebra-additional-extended-operators.html')
-
-@app.route('/academics/database-concepts/5-introduction-to-sql')
-def database_concepts_5():
-    return render_template('academics/database-concepts/5-introduction-to-sql.html')
-
-@app.route('/academics/database-concepts/exercises')
-def database_concepts_6():
-    return render_template('academics/database-concepts/exercises.html')
-
-##########################################################################################
-
-@app.route('/academics/internet-programming/exercises')
-def internet_programming_1():
-    return render_template('academics/internet-programming/exercises.html')
 
 
 

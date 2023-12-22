@@ -1,9 +1,10 @@
 # __init__.py
 from flask import Flask
 import secrets
-import os
+from .auth import auth as auth_blueprint
 
-#Local Database Instance
 app = Flask(__name__)
 app.config['SECRET_KEY'] = secrets.token_hex(16)
+app.register_blueprint(auth_blueprint)
+
 from . import routes
