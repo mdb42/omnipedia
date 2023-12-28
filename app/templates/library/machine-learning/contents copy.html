@@ -1,0 +1,812 @@
+{% extends 'base.html' %}
+
+{% block title %}Omniverse - Machine Learning{% endblock %}
+
+{% block content %}
+<div class="page-container mt-5">
+    <div class="text-center">
+        <h1 class="display-4">Machine Learning</h1>
+        <p>Articles and curriculum exploring all topics in machine learning.</p>
+    </div>
+    <h2 class="text-center">Essential Concepts in Machine Learning</h2>
+    <br>
+    <h3 class="text-center">Algorithms and Architectures</h3>
+    <div class="row">
+        <!-- Topic 1 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_1_1') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>An introduction to the algorithms section.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Beginner's Guide to Algorithms</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            </div>
+        </div>
+        
+        <!-- Topic 2 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_1_2') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>Exploring the history of algorithms as a concept.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Evolution of Algorithms</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Topic 3 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_1_3') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>How to measure the complexity of an algorithm.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Measuring Complexity</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Topic 4 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_1_4') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>Exploring the impact of complexity.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Complexity's Impact</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Topic 5 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_2_1') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>Article Summary
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Types of Loss Functions</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Topic 6 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_2_2') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>Exploring the impact of complexity.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Properties and Implications</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Topic 7 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_2_3') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>Exploring the impact of complexity.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Gradient Descent</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Topic 8 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_2_4') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>Exploring the impact of complexity.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Variants of Gradient Descent</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Topic 9 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_2_5') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>Exploring the impact of complexity.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Understanding Polynomial Features</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Topic 10 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_2_6') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>Exploring the impact of complexity.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Practical Considerations</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Topic 11 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_2_7') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>Exploring the impact of complexity.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Ridge Regression (L2 Regularization)</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Topic 12 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_2_8') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>Exploring the impact of complexity.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Lasso Regression (L1 Regularization)</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Topic 13 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_2_9') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>Exploring the impact of complexity.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Elastic Net and Other Variants</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Topic 14 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_2_10') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>Exploring the impact of complexity.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Mathematical Insights</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Topic 15 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_2_11') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>Exploring the impact of complexity.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Lasso Regression (L1 Regularization)</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            </div>
+        </div>
+
+
+
+    </div>
+    <br>
+    <h3 class="text-center">Data Preprocessing and Feature Engineering</h3>
+
+    <div class="row">
+        <!-- Topic 1 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_1_1') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>An introduction to the algorithms section.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Beginner's Guide to Algorithms</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Topic 2 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_1_2') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>Exploring the history of algorithms as a concept.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Evolution of Algorithms</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            
+        </div>
+    </div>
+    </div>
+
+    <br>
+    <h3 class="text-center">Optimization Techniques</h3>
+
+    <div class="row">
+        <!-- Topic 1 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_1_1') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>An introduction to the algorithms section.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Beginner's Guide to Algorithms</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Topic 2 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_1_2') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>Exploring the history of algorithms as a concept.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Evolution of Algorithms</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            
+        </div>
+    </div>
+
+    
+    </div>
+    <br>
+    <h2 class="text-center">Advanced Topics in Machine Learning</h2>
+    <br>
+    <h3 class="text-center">Deep Learning Specialties</h3>
+
+    <div class="row">
+        <!-- Topic 1 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_1_1') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>An introduction to the algorithms section.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Beginner's Guide to Algorithms</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Topic 2 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_1_2') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>Exploring the history of algorithms as a concept.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Evolution of Algorithms</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            
+            </div>
+        </div>
+    </div>
+
+    <br>
+    <h3 class="text-center">Reinforcement Learning</h3>
+
+    <div class="row">
+        <!-- Topic 1 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_1_1') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>An introduction to the algorithms section.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Beginner's Guide to Algorithms</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Topic 2 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_1_2') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>Exploring the history of algorithms as a concept.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Evolution of Algorithms</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            
+            </div>
+        </div>
+    </div>
+    <br>
+    <h3 class="text-center">Natural Language Processing</h3>
+
+    <div class="row">
+        <!-- Topic 1 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_1_1') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>An introduction to the algorithms section.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Beginner's Guide to Algorithms</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Topic 2 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_1_2') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>Exploring the history of algorithms as a concept.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Evolution of Algorithms</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            
+            </div>
+        </div>
+    </div>
+    <br>
+    <h2 class="text-center">Real-World Applications of Machine Learning</h2>
+    <div class="row">
+        <!-- Topic 1 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_1_1') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>An introduction to the algorithms section.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Beginner's Guide to Algorithms</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Topic 2 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_1_2') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>Exploring the history of algorithms as a concept.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Evolution of Algorithms</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            
+            </div>
+        </div>
+    </div>
+
+    <br>
+    
+    <h2 class="text-center">Ethical Implications of Machine Learning</h2>
+
+    <div class="row">
+        <!-- Topic 1 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_1_1') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>An introduction to the algorithms section.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Beginner's Guide to Algorithms</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Topic 2 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_1_2') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>Exploring the history of algorithms as a concept.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Evolution of Algorithms</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            
+            </div>
+        </div>
+    </div>
+
+    <br>
+    <h2 class="text-center">Hands-On Tutorials and Guides</h2>
+
+    <div class="row">
+        <!-- Topic 1 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_1_1') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>An introduction to the algorithms section.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Beginner's Guide to Algorithms</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Topic 2 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_1_2') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>Exploring the history of algorithms as a concept.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Evolution of Algorithms</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            
+            </div>
+        </div>
+    </div>
+
+    <br>
+    <h2 class="text-center">Future Trends in Machine Learning</h2>
+
+    <div class="row">
+        <!-- Topic 1 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_1_1') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>An introduction to the algorithms section.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Beginner's Guide to Algorithms</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Topic 2 -->
+        <div class="col-12 col-lg-3 col-md-4 col-sm-6 p-2 topic-box">
+            <div class="overlay-container border">
+                <a class="img-link" href="{{ url_for('machine_learning_1_1_1_2') }}">
+                    <img src="/static/images/algorithmsdatastructures.jpg" alt="Abstract art depicting machine learning"
+                         class="img-fluid border rounded">
+                        <div class="overlay text-center">
+                        <div class="overlay-content">
+                            <p>Exploring the history of algorithms as a concept.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="always-visible text-center" style="top: 0;">
+                        <strong>Evolution of Algorithms</strong>
+                    </div>
+                    <div class="always-visible text-center" style="bottom: 0;">
+                      Article by Prometheus
+                    </div>
+                </a>
+            
+            </div>
+        </div>
+    </div>
+
+    <br>
+    
+    
+</div>
+{% endblock %}
+
+{% block flash_messages %}
+    {{ super() }}
+{% endblock %}
+    
+{% block footer %}
+    {{ super() }}
+{% endblock %}
+    ```
