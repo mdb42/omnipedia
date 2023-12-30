@@ -27,7 +27,7 @@ def contact():
 #   Library
 @app.route('/library')
 def library():
-    return render_template('library.html')
+    return render_template('/library/library.html')
 
 ##########################################################################################
 
@@ -109,76 +109,107 @@ def classical_mythology():
 
 ##########################################################################################
 
-@app.route('/library/mathematics')
-def mathematics():
-    return render_template('library/mathematics/contents.html')
 
-@app.route('/library/arithmetic')
-def mathematics_1():
-    return render_template('library/mathematics/1-arithmetic.html')
 
-@app.route('/library/introductory-algebra')
-def mathematics_2():
-    return render_template('library/mathematics/2-introductory-algebra.html')
-
-@app.route('/library/intermediate-algebra')
-def mathematics_3():
-    return render_template('library/mathematics/3-intermediate-algebra.html')
-
-@app.route('/library/advanced-algebra')
-def mathematics_4():
-    return render_template('library/mathematics/4-advanced-algebra.html')
-
-@app.route('/library/trigonometry')
-def mathematics_5():
-    return render_template('library/mathematics/5-trigonometry.html')
-
-@app.route('/library/calculus-1')
-def mathematics_6():
-    return render_template('library/mathematics/6-calculus-1.html')
-
-@app.route('/library/calculus-2')
-def mathematics_7():
-    return render_template('library/mathematics/7-calculus-2.html')
-
-@app.route('/library/multivariate-calculus')
-def mathematics_8():
-    return render_template('library/mathematics/8-multivariate-calculus.html')
-
-@app.route('/library/geometry')
-def mathematics_9():
-    return render_template('library/mathematics/9-geometry.html')
-
-@app.route('/library/probability-and-statistics')
-def mathematics_10():
-    return render_template('library/mathematics/10-probability-and-statistics.html')
-
-@app.route('/library/linear-algebra')
-def mathematics_11():
-    return render_template('library/mathematics/11-linear-algebra.html')
-
-@app.route('/library/other-math-topics')
-def mathematics_12():
-    return render_template('library/mathematics/12-other-math-topics.html')
 
 ##########################################################################################
 
+@app.route('/mathematics')
+def mathematics():
+    return render_template('/mathematics/mathematics.html')
 
+@app.route('/mathematics/schedule')
+def mathematics_schedule():
+    return render_template('/mathematics/schedule.html')
 
+@app.route('/mathematics/tools')
+def mathematics_tools():
+    return render_template('/mathematics/tools.html')
 
+@app.route('/mathematics/resources')
+def mathematics_resources():
+    return render_template('/mathematics/resources/resources.html')
+
+@app.route('/mathematics/arithmetic')
+def mathematics_1():
+    return render_template('/mathematics/resources/1-arithmetic/1-arithmetic.html')
+
+@app.route('/mathematics/introductory-algebra')
+def mathematics_2():
+    return render_template('/mathematics/resources/2-introductory-algebra/2-introductory-algebra.html')
+
+@app.route('/mathematics/intermediate-algebra')
+def mathematics_3():
+    return render_template('/mathematics/resources/3-intermediate-algebra/3-intermediate-algebra.html')
+
+@app.route('/mathematics/advanced-algebra')
+def mathematics_4():
+    return render_template('/mathematics/resources/4-advanced-algebra/4-advanced-algebra.html')
+
+@app.route('/mathematics/trigonometry')
+def mathematics_5():
+    return render_template('/mathematics/resources/5-trigonometry/5-trigonometry.html')
+
+@app.route('/mathematics/calculus-i')
+def mathematics_6():
+    return render_template('/mathematics/resources/6-calculus-i/6-calculus-i.html')
+
+@app.route('/mathematics/calculus-ii')
+def mathematics_7():
+    return render_template('/mathematics/resources/7-calculus-ii/7-calculus-ii.html')
+
+@app.route('/mathematics/multivariate-calculus')
+def mathematics_8():
+    return render_template('/mathematics/resources/8-multivariate-calculus/8-multivariate-calculus.html')
+
+@app.route('/mathematics/geometry')
+def mathematics_9():
+    return render_template('/mathematics/resources/9-geometry/9-geometry.html')
+
+@app.route('/mathematics/probability-and-statistics')
+def mathematics_10():
+    return render_template('/mathematics/resources/10-probability-and-statistics/10-probability-and-statistics.html')
+
+@app.route('/mathematics/linear-algebra')
+def mathematics_11():
+    return render_template('/mathematics/resources/11-linear-algebra/11-linear-algebra.html')
+
+@app.route('/mathematics/other-math-topics')
+def mathematics_12():
+    return render_template('/mathematics/resources/12-other-math-topics/12-other-math-topics.html')
 
 ##########################################################################################
 
 #   Projects
 @app.route('/projects')
 def projects():
-    return render_template('projects.html')
-@app.route('/projects/simulation')
+    return render_template('/projects/projects.html')
+
+@app.route('/simulation')
 def simulation():
-    return render_template('projects/simulation.html')
-@app.route('/projects/prompt-engineering')
+    return render_template('projects/simulation/simulation.html')
+
+@app.route('/prompt-engineering')
 def prompt_engineering():
-    return render_template('projects/prompt-engineering.html')
+    return render_template('projects/prompts/prompt-engineering.html')
+
+@app.route('/prompt-engineering/logos')
+def prompt_engineering_logos():
+    return render_template('projects/prompts/logos.html')
+
+@app.route('/prompt-engineering/pathos')
+def prompt_engineering_pathos():
+    return render_template('projects/prompts/pathos.html')
+
+@app.route('/prompt-engineering/ethos')
+def prompt_engineering_ethos():
+    return render_template('projects/prompts/ethos.html')
+
+@app.route('/prompt-engineering/mythos')
+def prompt_engineering_mythos():
+    return render_template('projects/prompts/mythos.html')
+
+
 
 
 

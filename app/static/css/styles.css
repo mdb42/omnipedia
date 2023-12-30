@@ -366,6 +366,19 @@ nav a:hover {
   background-color: #c0392b;
 }
 
+ul {
+  list-style-position: inside;
+}
+ol {
+  list-style-position: inside;
+}
+
+.hline {
+  width: 100%;
+  height: 1px;
+  background-color: #000000;
+  margin: 10px 0;
+}
 
 
 
