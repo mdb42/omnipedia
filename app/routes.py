@@ -195,19 +195,19 @@ def prompt_engineering():
 
 @app.route('/prompt-engineering/logos')
 def prompt_engineering_logos():
-    return render_template('projects/prompts/logos.html')
+    return render_template('projects/prompts/logos/logos.html')
 
 @app.route('/prompt-engineering/pathos')
 def prompt_engineering_pathos():
-    return render_template('projects/prompts/pathos.html')
+    return render_template('projects/prompts/pathos/pathos.html')
 
 @app.route('/prompt-engineering/ethos')
 def prompt_engineering_ethos():
-    return render_template('projects/prompts/ethos.html')
+    return render_template('projects/prompts/ethos/ethos.html')
 
 @app.route('/prompt-engineering/mythos')
 def prompt_engineering_mythos():
-    return render_template('projects/prompts/mythos.html')
+    return render_template('projects/prompts/mythos/mythos.html')
 
 
 
