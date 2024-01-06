@@ -1,45 +1,52 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>{% block title %}Omniverse{% endblock %}</title>
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:400,700&display=swap">
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
-        <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
-
-        
-        {% block head %}{% endblock %}
-    </head>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Omniverse: A portal to academic excellence in AI, Mathematics, and more.">
+    <meta name="keywords" content="Articles, Lessons, Study Guides, Library, Academics, Education, 
+                                    Education Technology, Artificial Intelligence, AI, Large Language Model, LLM, 
+                                    Agent, OpenAI, GPT, Simulation, Prompt Engineering, Mathematics, 
+                                    Machine Learning, Psychology, Mythology">
+    <meta name="author" content="Omniverse Team">
+    <title>{% block title %}Omnipedia{% endblock %}</title>
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:400,700&display=swap">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
+    {% block head %}{% endblock %}
+</head>
 <body>
+    <!-- Navigation Bar -->
     <nav class="navbar navbar-expand-sm">
-        <div class="container pr-1">
-          <a class="navbar-brand brand" href="{{ url_for('index') }}">Omniverse</a>
-          <button id="menuButton" class="navbar-toggler" type="button"
-                  data-bs-toggle="collapse" data-bs-target="#navbarNav"
-                  aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-          </button>
-          <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav me-auto">
-              <li class="nav-item">
-                <a class="nav-link" href="{{ url_for('library') }}">Library</a>
-              </li>
-              <li class="nav-item">
-                <a class="nav-link" href="{{ url_for('projects') }}">Projects</a>
-              </li>
-              <li class="nav-item">
-                <a class="nav-link" href="{{ url_for('mathematics') }}">Mathematics</a>
-              </li>
-              <li class="nav-item">
-                <a class="nav-link" href="{{ url_for('about') }}">About</a>
-              </li>
-            </ul>
-          </div>
+      <div class="container pr-1">
+        <a class="navbar-brand brand" href="{{ url_for('index') }}">Omnipedia.tech</a>
+        <button id="menuButton" class="navbar-toggler" type="button"
+                data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav me-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('library') }}">Library</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('projects') }}">Projects</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('mathematics') }}">Mathematics</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('about') }}">About</a>
+            </li>
+          </ul>
         </div>
-    </nav>
-   
+      </div>
+  </nav>
+    <!-- Flash Messages -->
     {% block flash_messages %}
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
@@ -51,13 +58,17 @@
             {% endif %}
         {% endwith %}
     {% endblock %}
+    <!-- Main Content -->
     {% block content %}
     {% endblock %}
+    <!-- Footer -->
     {% block footer %}
-        <div class="footer">
-            &copy; 2023 - Omniverse - <a href="{{ url_for('privacy') }}">Privacy</a>
-        </div>
+    <div class="footer">
+        &copy; 2023 - Omniverse - <a href="{{ url_for('privacy') }}">Privacy</a>
+        <!-- Additional Footer Links and Information -->
+    </div>
     {% endblock %}
+    <!-- Scripts -->
     <script src="https://unpkg.com/@popperjs/core@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.min.js"></script>
     <script type="text/javascript" async

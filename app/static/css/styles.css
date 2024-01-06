@@ -13,6 +13,24 @@
   --footer-border-color: #34495e;
 }
 
+.custom-carousel {
+  background-color: var(--banner-bg-color);
+  color: var(--banner-text-color);
+}
+
+.custom-carousel .carousel-caption h5 {
+  color: var(--banner-heading-color)
+}
+
+.custom-carousel .carousel-caption p {
+  color: var(--banner-feature-text-color)
+}
+
+.overlay {
+  background-color: var(--banner-overlay-color);
+}
+
+
 html {
   font-size: 14px;
 }
