@@ -1,10 +1,16 @@
 from app import app
 from app.models import User
-from flask import Flask, render_template, redirect, url_for, flash, session
+from flask import Flask, render_template, redirect, url_for, flash, session, request
 
 @app.route('/')
 def index():
-    return render_template('index.html')
+    host = request.headers.get('Host')
+    if host == 'gptbuilder.blog':
+        # Handle request for gptbuilder.blog
+        return render_template('/blog/blog.html')
+    else:
+        # Handle request for omnipedia.tech or other domains
+        return render_template('index.html')
 
 @app.route('/privacy')
 def privacy():
