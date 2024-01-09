@@ -4,13 +4,7 @@ from flask import Flask, render_template, redirect, url_for, flash, session, req
 
 @app.route('/')
 def index():
-    host = request.headers.get('Host')
-    if host == 'gptbuilder.blog':
-        # Handle request for gptbuilder.blog
-        return render_template('/blog/blog.html')
-    else:
-        # Handle request for omnipedia.tech or other domains
-        return render_template('index.html')
+    return render_template('index.html')
 
 @app.route('/privacy')
 def privacy():
