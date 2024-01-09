@@ -14,13 +14,23 @@ def privacy():
 def about():
     return render_template('about.html')
 
-@app.route('/about/roadmap')
+@app.route('/roadmap')
 def roadmap():
-    return render_template('/about/roadmap.html')
+    return render_template('/roadmap.html')
 
 @app.route('/contact')
 def contact():
     return render_template('contact.html')
+
+##########################################################################################
+
+@app.route('/blog')
+def blog():
+    return render_template('/blog/blog.html')
+
+@app.route('/gallery')
+def gallery():
+    return render_template('/gallery/gallery.html')
 
 ##########################################################################################
 
@@ -180,34 +190,23 @@ def mathematics_12():
 
 ##########################################################################################
 
-#   Projects
-@app.route('/projects')
-def projects():
-    return render_template('/projects/projects.html')
 
-@app.route('/simulation')
-def simulation():
-    return render_template('projects/simulation/simulation.html')
 
-@app.route('/prompt-engineering')
-def prompt_engineering():
-    return render_template('projects/prompts/prompt-engineering.html')
+@app.route('/gallery/logos')
+def gallery_logos():
+    return render_template('gallery/logos/logos.html')
 
-@app.route('/prompt-engineering/logos')
-def prompt_engineering_logos():
-    return render_template('projects/prompts/logos/logos.html')
+@app.route('/gallery/pathos')
+def gallery_pathos():
+    return render_template('gallery/pathos/pathos.html')
 
-@app.route('/prompt-engineering/pathos')
-def prompt_engineering_pathos():
-    return render_template('projects/prompts/pathos/pathos.html')
+@app.route('/gallery/ethos')
+def gallery_ethos():
+    return render_template('gallery/ethos/ethos.html')
 
-@app.route('/prompt-engineering/ethos')
-def prompt_engineering_ethos():
-    return render_template('projects/prompts/ethos/ethos.html')
-
-@app.route('/prompt-engineering/mythos')
-def prompt_engineering_mythos():
-    return render_template('projects/prompts/mythos/mythos.html')
+@app.route('/gallery/mythos')
+def gallery_mythos():
+    return render_template('gallery/mythos/mythos.html')
 
 
 
