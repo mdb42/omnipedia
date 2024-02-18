@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+
+{% block title %}Omnipedia - Linear Algebra{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    
+    <div class="content-default">
+        <a class="link text-start" href="{{ url_for('mathematics') }}">Return to Mathematics Resources</a>  
+    <div class="text-center">
+        <h1 class="display-4">Linear Algebra</h1>
+        <p>
+            Curriculum covering linear algebra.
+            <ol>
+                <li>
+                    <strong>Introduction to Matrices and Systems of Linear Equations</strong>
+                    <ul>
+                        <li> 
+                            Definition and types of matrices; operations on matrices.
+                        </li>
+                        <li>
+                            Solving systems of linear equations using Gaussian elimination and matrix methods.
+                        </li>
+                        <li>
+                            Applications of linear systems in various fields.
+                        </li>                          
+                    </ul>
+                </li>
+                <br>
+                <li>
+                    <strong>Determinants</strong>
+                    <ul>
+                        <li>
+                            Definition and properties of determinants.
+                        </li>
+                        <li>
+                            Cramer's Rule and its applications.
+                        </li>
+                        <li>
+                            Geometric interpretation of determinants.
+                        </li>
+                    </ul>
+                </li>
+                <br>
+                <li>
+                    <strong>Vector Spaces</strong>
+                    <ul>
+                        <li>
+                            Definition and examples of vector spaces.
+                        </li>
+                        <li>
+                            Subspaces, bases, and dimension.
+                        </li>
+                        <li>
+                            Row space, column space, and null space of matrices.
+                        </li>
+                    </ul>
+                </li>
+                <br>
+                <li>
+                    <strong>Linear Transformations</strong>
+                    <ul>
+                        <li>
+                            Definition and examples of linear transformations.
+                        </li>
+                        <li>
+                            Matrix representation of linear transformations.
+                        </li>
+                        <li>
+                            Kernel and image of a linear transformation.
+                        </li>
+                    </ul>
+                </li>
+                <br>
+                <li>
+                    <strong>Eigenvalues and Eigenvectors</strong>
+                    <ul>
+                        <li>
+                            Introduction to eigenvalues and eigenvectors.
+                        </li>
+                        <li>
+                            Characteristic polynomial and spectral theorem.
+                        </li>
+                        <li>
+                            Diagonalization and its applications.
+                        </li>
+                    </ul>
+                </li>
+                <br>
+                <li>
+                    <strong>Orthogonality and Least Squares</strong>
+                    <ul>
+                        <li>
+                            Inner product spaces, orthogonality, and orthogonal projections.
+                        </li>
+                        <li>
+                            Gram-Schmidt process and QR factorization.
+                        </li>
+                        <li>
+                            Least squares approximation and applications.
+                        </li>
+                    </ul>
+                </li>
+                <br>
+                <li>
+                    <strong>Symmetric Matrices and Quadratic Forms</strong>
+                    <ul>
+                        <li>
+                            Symmetric matrices and their properties.
+                        </li>
+                        <li>
+                            Quadratic forms and classification of conic sections.
+                        </li>
+                        <li>
+                            Optimization problems and positive definite matrices.
+                        </li>
+                    </ul>
+                </li>
+                <br>
+                <li>
+                    <strong>Further Topics (as time allows)</strong>
+                    <ul>
+                        <li>
+                            Singular Value Decomposition (SVD).
+                        </li>
+                        <li>
+                            Complex vector spaces and inner products.
+                        </li>
+                        <li>
+                            Applications to differential equations and network theory.
+                        </li>
+                    </ul>
+                </li>
+                <br>
+            </ol>
+        </p>
+    </div>
+    <br>
+</div>
+</div>
+
+
+{% endblock %}
+
+{% block flash_messages %}
+    {{ super() }}
+{% endblock %}
+    
+{% block footer %}
+    {{ super() }}
+{% endblock %}
+    ```

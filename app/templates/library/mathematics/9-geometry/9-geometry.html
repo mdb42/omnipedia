@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+
+{% block title %}Omnipedia - Geometry{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    
+    <div class="content-default">
+        <a class="link text-start" href="{{ url_for('mathematics') }}">Return to Mathematics Resources</a>  
+    <div class="text-center">
+        <h1 class="display-4">Geometry</h1>
+        <p>
+            Curriculum covering geometry.
+            <ol>
+                <li>
+                    <strong>Foundations of Geometry</strong>
+                    <ul>
+                        <li> 
+                            Basic geometric terms and definitions (point, line, plane, etc.).
+                        </li>
+                        <li>
+                            Understanding and using axioms and postulates.
+                        </li>
+                        <li>
+                            Introduction to logic and reasoning: conditional statements, converses, biconditional statements.
+                        </li>                          
+                    </ul>
+                </li>
+                <br>
+                <li>
+                    <strong>Lines and Angles</strong>
+                    <ul>
+                        <li>
+                            Types of lines: parallel, perpendicular, and skew.
+                        </li>
+                        <li>
+                            Angle relationships: complementary, supplementary, vertical, and adjacent angles.
+                        </li>
+                        <li>
+                            Angle theorems and postulates for proving relationships.
+                        </li>
+                    </ul>
+                </li>
+                <br>
+                <li>
+                    <strong>Triangles</strong>
+                    <ul>
+                        <li>
+                            Classification of triangles based on sides and angles.
+                        </li>
+                        <li>
+                            Triangle congruence postulates and theorems (SSS, SAS, ASA, AAS, HL).
+                        </li>
+                        <li>
+                            Properties of isosceles, equilateral, and right triangles.
+                        </li>
+                    </ul>
+                </li>
+                <br>
+                <li>
+                    <strong>Proof Writing in Geometry</strong>
+                    <ul>
+                        <li>
+                            Structure and examples of formal geometric proofs.
+                        </li>
+                        <li>
+                            Writing two-column proofs, paragraph proofs, and flow proofs.
+                        </li>
+                        <li>
+                            Strategies for proving statements about angles, triangles, and other polygons.
+                        </li>
+                    </ul>
+                </li>
+                <br>
+                <li>
+                    <strong>Quadrilaterals and Polygons</strong>
+                    <ul>
+                        <li>
+                            Properties and classifications of quadrilaterals: parallelograms, rectangles, rhombuses, squares, and trapezoids.
+                        </li>
+                        <li>
+                            Theorems related to quadrilaterals and their use in proofs.
+                        </li>
+                        <li>
+                            Properties of regular polygons and methods for calculating their measures.
+                        </li>
+                    </ul>
+                </li>
+                <br>
+                <li>
+                    <strong>Similarity</strong>
+                    <ul>
+                        <li>
+                            Ratios and proportions.
+                        </li>
+                        <li>
+                            Defining similarity and exploring similarity postulates and theorems.
+                        </li>
+                        <li>
+                            Applications of similarity, including solving problems involving similar triangles.
+                        </li>
+                    </ul>
+                </li>
+                <br>
+                <li>
+                    <strong>Right Triangles and Trigonometry</strong>
+                    <ul>
+                        <li>
+                            The Pythagorean Theorem and its converse.
+                        </li>
+                        <li>
+                            Special right triangles: 45-45-90 and 30-60-90 triangles.
+                        </li>
+                        <li>
+                            Introduction to trigonometry: sine, cosine, and tangent ratios.
+                        </li>
+                    </ul>
+                </li>
+                <br>
+                <li>
+                    <strong>Circles</strong>
+                    <ul>
+                        <li>
+                            Properties of circles, including chords, arcs, tangents, and secants.
+                        </li>
+                        <li>
+                            Angle and arc measures.
+                        </li>
+                        <li>
+                            Circle theorems and equations.
+                        </li>
+                    </ul>
+                </li>
+                <br>
+                <li>
+                    <strong>Area and Perimeter</strong>
+                    <ul>
+                        <li>
+                            Calculation of area and perimeter for various shapes.
+                        </li>
+                        <li>
+                            Understanding and applying the formulas for triangles, quadrilaterals, and circles.
+                        </li>
+                        <li>
+                            Complex figures and composite shapes.
+                        </li>
+                    </ul>
+                </li>
+                <br>
+                <li>
+                    <strong>Surface Area and Volume</strong>
+                    <ul>
+                        <li>
+                            Calculation of surface area and volume for prisms, cylinders, pyramids, cones, and spheres.
+                        </li>
+                        <li>
+                            Use of dissection arguments, Cavalieri’s principle, and nets for understanding and calculating surface area.
+                        </li>
+                    </ul>
+                </li>
+                <br>
+                <li>
+                    <strong>Transformations and Symmetry</strong>
+                    <ul>
+                        <li>
+                            Types of transformations: translations, reflections, rotations, and dilations.
+                        </li>
+                        <li>
+                            Properties of transformations and symmetry.
+                        </li>
+                        <li>
+                            Use of transformations in geometric proofs.
+                        </li>
+                    </ul>
+                </li>
+                <br>
+                <li>
+                    <strong>Coordinate Geometry</strong>
+                    <ul>
+                        <li>
+                            The coordinate plane: plotting points, lines, and curves.
+                        </li>
+                        <li>
+                            Formulas for distance, midpoint, and slope.
+                        </li>
+                        <li>
+                            Proving geometric theorems using coordinate methods.
+                        </li>
+                    </ul>
+                </li>
+            </ol>
+        </p>
+    </div>
+    <br>
+</div>
+</div>
+
+
+{% endblock %}
+
+{% block flash_messages %}
+    {{ super() }}
+{% endblock %}
+    
+{% block footer %}
+    {{ super() }}
+{% endblock %}
+    ```

@@ -32,161 +32,78 @@ def blog():
 def gallery():
     return render_template('/gallery/gallery.html')
 
-##########################################################################################
-
-#   Library
 @app.route('/library')
 def library():
     return render_template('/library/library.html')
 
+@app.route('/projects')
+def projects():
+    return render_template('/projects/projects.html')
+
 ##########################################################################################
+
+@app.route('/library/language-models')
+def language_models():
+    return render_template('library/language-models/language-models.html')
 
 @app.route('/library/machine-learning')
 def machine_learning():
-    return render_template('library/machine-learning/contents.html')
+    return render_template('library/machine-learning/machine-learning.html')
 
-@app.route('/library/machine-learning/1-1-1-1-beginners-guide-to-algorithms')
-def machine_learning_1_1_1_1():
-    return render_template('library/machine-learning/1-1-1-1-beginners-guide-to-algorithms.html')
-
-@app.route('/library/machine-learning/1-1-1-2-evolution-of-algorithms')
-def machine_learning_1_1_1_2():
-    return render_template('library/machine-learning/1-1-1-2-evolution-of-algorithms.html')
-
-@app.route('/library/machine-learning/1-1-1-3-measuring-complexity')
-def machine_learning_1_1_1_3():
-    return render_template('library/machine-learning/1-1-1-3-measuring-complexity.html')
-
-@app.route('/library/machine-learning/1-1-1-4-complexitys-impact')
-def machine_learning_1_1_1_4():
-    return render_template('library/machine-learning/1-1-1-4-complexitys-impact.html')
-
-@app.route('/library/machine-learning/1-1-2-1-types-of-loss-functions')
-def machine_learning_1_1_2_1():
-    return render_template('library/machine-learning/1-1-2-1-types-of-loss-functions.html')
-
-@app.route('/library/machine-learning/1-1-2-2-properties-and-implications')
-def machine_learning_1_1_2_2():
-    return render_template('library/machine-learning/1-1-2-2-properties-and-implications.html')
-
-@app.route('/library/machine-learning/1-1-2-3-gradient-descent')
-def machine_learning_1_1_2_3():
-    return render_template('library/machine-learning/1-1-2-3-gradient-descent.html')
-
-@app.route('/library/machine-learning/1-1-2-4-variants-of-gradient-descent')
-def machine_learning_1_1_2_4():
-    return render_template('library/machine-learning/1-1-2-4-variants-of-gradient-descent.html')
-
-@app.route('/library/machine-learning/1-1-2-5-understanding-polynomial-features')
-def machine_learning_1_1_2_5():
-    return render_template('library/machine-learning/1-1-2-5-understanding-polynomial-features.html')
-
-@app.route('/library/machine-learning/1-1-2-6-practical-considerations')
-def machine_learning_1_1_2_6():
-    return render_template('library/machine-learning/1-1-2-6-practical-considerations.html')
-
-@app.route('/library/machine-learning/1-1-2-7-ridge-regression-l2-regularization')
-def machine_learning_1_1_2_7():
-    return render_template('library/machine-learning/1-1-2-7-ridge-regression-l2-regularization.html')
-
-@app.route('/library/machine-learning/1-1-2-8-lasso-regression-l1-regularization')
-def machine_learning_1_1_2_8():
-    return render_template('library/machine-learning/1-1-2-8-lasso-regression-l1-regularization.html')
-
-@app.route('/library/machine-learning/1-1-2-9-elastic-net-and-other-variants')
-def machine_learning_1_1_2_9():
-    return render_template('library/machine-learning/1-1-2-9-elastic-net-and-other-variants.html')
-
-@app.route('/library/machine-learning/1-1-2-10-mathematical-insights')
-def machine_learning_1_1_2_10():
-    return render_template('library/machine-learning/1-1-2-10-mathematical-insights.html')
-
-@app.route('/library/machine-learning/1-1-2-11-real-world-case-studies')
-def machine_learning_1_1_2_11():
-    return render_template('library/machine-learning/1-1-2-11-real-world-case-studies.html')
-
-##########################################################################################
-
-@app.route('/library/psychology-of-learning')
-def psychology_of_learning():
-    return render_template('library/psychology-of-learning/contents.html')
-
-##########################################################################################
-
-@app.route('/library/classical-mythology')
-def classical_mythology():
-    return render_template('library/classical-mythology/contents.html')
-
-##########################################################################################
-
-
-
-
-##########################################################################################
-
-@app.route('/mathematics')
+@app.route('/library/mathematics')
 def mathematics():
-    return render_template('/mathematics/mathematics.html')
+    return render_template('/library/mathematics/mathematics.html')
 
-@app.route('/mathematics/schedule')
-def mathematics_schedule():
-    return render_template('/mathematics/schedule.html')
 
-@app.route('/mathematics/tools')
-def mathematics_tools():
-    return render_template('/mathematics/tools.html')
+##########################################################################################
 
-@app.route('/mathematics/resources')
-def mathematics_resources():
-    return render_template('/mathematics/resources/resources.html')
-
-@app.route('/mathematics/arithmetic')
+@app.route('/library/mathematics/arithmetic')
 def mathematics_1():
-    return render_template('/mathematics/resources/1-arithmetic/1-arithmetic.html')
+    return render_template('/library/mathematics/1-arithmetic/1-arithmetic.html')
 
-@app.route('/mathematics/introductory-algebra')
+@app.route('/library/mathematics/introductory-algebra')
 def mathematics_2():
-    return render_template('/mathematics/resources/2-introductory-algebra/2-introductory-algebra.html')
+    return render_template('/library/mathematics/2-introductory-algebra/2-introductory-algebra.html')
 
-@app.route('/mathematics/intermediate-algebra')
+@app.route('/library/mathematics/intermediate-algebra')
 def mathematics_3():
-    return render_template('/mathematics/resources/3-intermediate-algebra/3-intermediate-algebra.html')
+    return render_template('/library/mathematics/3-intermediate-algebra/3-intermediate-algebra.html')
 
-@app.route('/mathematics/advanced-algebra')
+@app.route('/library/mathematics/advanced-algebra')
 def mathematics_4():
-    return render_template('/mathematics/resources/4-advanced-algebra/4-advanced-algebra.html')
+    return render_template('/library/mathematics/4-advanced-algebra/4-advanced-algebra.html')
 
-@app.route('/mathematics/trigonometry')
+@app.route('/library/mathematics/trigonometry')
 def mathematics_5():
-    return render_template('/mathematics/resources/5-trigonometry/5-trigonometry.html')
+    return render_template('/library/mathematics/5-trigonometry/5-trigonometry.html')
 
-@app.route('/mathematics/calculus-i')
+@app.route('/library/mathematics/calculus-i')
 def mathematics_6():
-    return render_template('/mathematics/resources/6-calculus-i/6-calculus-i.html')
+    return render_template('/library/mathematics/6-calculus-i/6-calculus-i.html')
 
-@app.route('/mathematics/calculus-ii')
+@app.route('/library/mathematics/calculus-ii')
 def mathematics_7():
-    return render_template('/mathematics/resources/7-calculus-ii/7-calculus-ii.html')
+    return render_template('/library/mathematics/7-calculus-ii/7-calculus-ii.html')
 
-@app.route('/mathematics/multivariate-calculus')
+@app.route('/library/mathematics/multivariate-calculus')
 def mathematics_8():
-    return render_template('/mathematics/resources/8-multivariate-calculus/8-multivariate-calculus.html')
+    return render_template('/library/mathematics/8-multivariate-calculus/8-multivariate-calculus.html')
 
-@app.route('/mathematics/geometry')
+@app.route('/library/mathematics/geometry')
 def mathematics_9():
-    return render_template('/mathematics/resources/9-geometry/9-geometry.html')
+    return render_template('/library/mathematics/9-geometry/9-geometry.html')
 
-@app.route('/mathematics/probability-and-statistics')
+@app.route('/library/mathematics/probability-and-statistics')
 def mathematics_10():
-    return render_template('/mathematics/resources/10-probability-and-statistics/10-probability-and-statistics.html')
+    return render_template('/library/mathematics/10-probability-and-statistics/10-probability-and-statistics.html')
 
-@app.route('/mathematics/linear-algebra')
+@app.route('/library/mathematics/linear-algebra')
 def mathematics_11():
-    return render_template('/mathematics/resources/11-linear-algebra/11-linear-algebra.html')
+    return render_template('/library/mathematics/11-linear-algebra/11-linear-algebra.html')
 
-@app.route('/mathematics/other-math-topics')
+@app.route('/library/mathematics/other-math-topics')
 def mathematics_12():
-    return render_template('/mathematics/resources/12-other-math-topics/12-other-math-topics.html')
+    return render_template('/library/mathematics/12-other-math-topics/12-other-math-topics.html')
 
 ##########################################################################################
 

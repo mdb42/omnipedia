@@ -1,1 +1,27 @@
 
+{% extends 'base.html' %}
+
+{% block title %}Omnipedia - Blog{% endblock %}
+
+{% block content %}
+    <div class="page-container">
+        <div class="content-default">
+
+            <h1 class="display-4 text-center">Developer Blog</h1>
+            <br>
+            <p>Posts about the development of the site and of the GPT personas.
+            </p>           
+        
+        </div>
+     
+    </div>
+{% endblock %}
+
+{% block flash_messages %}
+    {{ super() }}
+{% endblock %}
+
+{% block footer %}
+    {{ super() }}
+{% endblock %}
+```
