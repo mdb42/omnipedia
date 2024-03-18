@@ -2582,7 +2582,7 @@ D:.
 |   |   |   mathnasium_icon.ico
 |   |   |   
 |   |   +---css
-|   |   |       schedule.css
+|   |   |       simulation.css
 |   |   |       styles.css
 |   |   |       
 |   |   +---images
@@ -2602,8 +2602,8 @@ D:.
 |   |   |       psychologyoflearning.jpg
 |   |   |       
 |   |   \---js
-|   |           schedule.js
 |   |           scripts.js
+|   |           simulation.js
 |   |           theme.js
 |   |           user_menu.js
 |   |           
@@ -2614,16 +2614,13 @@ D:.
 |   |   |   index.html
 |   |   |   privacy.html
 |   |   |   roadmap.html
-|   |   |   tools.html
+|   |   |   simulation.html
 |   |   |   
 |   |   +---auth
 |   |   |       confirm_account.html
 |   |   |       login.html
 |   |   |       register.html
 |   |   |       reset_password.html
-|   |   |       
-|   |   +---blog
-|   |   |       blog.html
 |   |   |       
 |   |   +---gallery
 |   |   |   |   gallery.html
@@ -2640,85 +2637,225 @@ D:.
 |   |   |   \---pathos
 |   |   |           pathos.html
 |   |   |           
-|   |   +---library
-|   |   |   |   library.html
-|   |   |   |   
-|   |   |   +---language-models
-|   |   |   |       language-models.html
-|   |   |   |       
-|   |   |   +---machine-learning
-|   |   |   |   |   machine-learning.html
-|   |   |   |   |   
-|   |   |   |   +---itc535
-|   |   |   |   \---resources
-|   |   |   |           1-1-1-1-beginners-guide-to-algorithms.html
-|   |   |   |           1-1-1-2-evolution-of-algorithms.html
-|   |   |   |           1-1-1-3-measuring-complexity.html
-|   |   |   |           1-1-1-4-complexitys-impact.html
-|   |   |   |           1-1-2-1-types-of-loss-functions.html
-|   |   |   |           1-1-2-10-mathematical-insights.html
-|   |   |   |           1-1-2-11-real-world-case-studies.html
-|   |   |   |           1-1-2-2-properties-and-implications.html
-|   |   |   |           1-1-2-3-gradient-descent.html
-|   |   |   |           1-1-2-4-variants-of-gradient-descent.html
-|   |   |   |           1-1-2-5-understanding-polynomial-features.html
-|   |   |   |           1-1-2-6-practical-considerations.html
-|   |   |   |           1-1-2-7-ridge-regression-l2-regularization.html
-|   |   |   |           1-1-2-8-lasso-regression-l1-regularization.html
-|   |   |   |           1-1-2-9-elastic-net-and-other-variants.html
-|   |   |   |           
-|   |   |   \---mathematics
-|   |   |       |   mathematics.html
-|   |   |       |   
-|   |   |       \---resources
-|   |   |           |   resources.html
-|   |   |           |   
-|   |   |           +---1-arithmetic
-|   |   |           |   |   1-arithmetic.html
-|   |   |           |   |   
-|   |   |           |   +---1-first-grade
-|   |   |           |   +---2-second-grade
-|   |   |           |   +---3-third-grade
-|   |   |           |   +---4-fourth-grade
-|   |   |           |   +---5-fifth-grade
-|   |   |           |   +---6-sixth-grade
-|   |   |           |   \---7-seventh-grade
-|   |   |           +---10-probability-and-statistics
-|   |   |           |       10-probability-and-statistics.html
-|   |   |           |       
-|   |   |           +---11-linear-algebra
-|   |   |           |       11-linear-algebra.html
-|   |   |           |       
-|   |   |           +---12-other-math-topics
-|   |   |           |       12-other-math-topics.html
-|   |   |           |       
-|   |   |           +---2-introductory-algebra
-|   |   |           |       2-introductory-algebra.html
-|   |   |           |       
-|   |   |           +---3-intermediate-algebra
-|   |   |           |       3-intermediate-algebra.html
-|   |   |           |       
-|   |   |           +---4-advanced-algebra
-|   |   |           |       4-advanced-algebra.html
-|   |   |           |       
-|   |   |           +---5-trigonometry
-|   |   |           |       5-trigonometry.html
-|   |   |           |       
-|   |   |           +---6-calculus-i
-|   |   |           |       6-calculus-i.html
-|   |   |           |       
-|   |   |           +---7-calculus-ii
-|   |   |           |       7-calculus-ii.html
-|   |   |           |       
-|   |   |           +---8-multivariate-calculus
-|   |   |           |       8-multivariate-calculus.html
-|   |   |           |       
-|   |   |           \---9-geometry
-|   |   |                   9-geometry.html
-|   |   |                   
-|   |   \---projects
-|   |           projects.html
-|   |           
+|   |   \---library
+|   |       |   library.html
+|   |       |   
+|   |       +---blog
+|   |       |       blog.html
+|   |       |       
+|   |       +---mathematics
+|   |       |   |   mathematics.html
+|   |       |   |   
+|   |       |   +---1-arithmetic
+|   |       |   |   |   1-arithmetic.html
+|   |       |   |   |   
+|   |       |   |   +---1-first-grade
+|   |       |   |   +---2-second-grade
+|   |       |   |   +---3-third-grade
+|   |       |   |   +---4-fourth-grade
+|   |       |   |   +---5-fifth-grade
+|   |       |   |   +---6-sixth-grade
+|   |       |   |   \---7-seventh-grade
+|   |       |   +---10-probability-and-statistics
+|   |       |   |       10-probability-and-statistics.html
+|   |       |   |       
+|   |       |   +---11-linear-algebra
+|   |       |   |       11-linear-algebra.html
+|   |       |   |       
+|   |       |   +---12-other-math-topics
+|   |       |   |       12-other-math-topics.html
+|   |       |   |       
+|   |       |   +---2-introductory-algebra
+|   |       |   |       2-introductory-algebra.html
+|   |       |   |       
+|   |       |   +---3-intermediate-algebra
+|   |       |   |       3-intermediate-algebra.html
+|   |       |   |       
+|   |       |   +---4-advanced-algebra
+|   |       |   |       4-advanced-algebra.html
+|   |       |   |       
+|   |       |   +---5-trigonometry
+|   |       |   |       5-trigonometry.html
+|   |       |   |       
+|   |       |   +---6-calculus-i
+|   |       |   |       6-calculus-i.html
+|   |       |   |       
+|   |       |   +---7-calculus-ii
+|   |       |   |       7-calculus-ii.html
+|   |       |   |       
+|   |       |   +---8-multivariate-calculus
+|   |       |   |       8-multivariate-calculus.html
+|   |       |   |       
+|   |       |   \---9-geometry
+|   |       |           9-geometry.html
+|   |       |           
+|   |       \---ml-machine-learning
+|   |           |   machine-learning.html
+|   |           |   
+|   |           +---1-essential-concepts
+|   |           |   +---1-1-algorithms-and-architectures
+|   |           |   |   +---1-1-1-introduction-to-machine-learning-algorithms
+|   |           |   |   |       1-1-1-1-beginners-guide-to-algorithms.html
+|   |           |   |   |       1-1-1-2-evolution-of-algorithms.html
+|   |           |   |   |       1-1-1-3-measuring-complexity.html
+|   |           |   |   |       1-1-1-4-complexitys-impact.html
+|   |           |   |   |       1-1-2-1-types-of-loss-functions.html
+|   |           |   |   |       1-1-2-10-mathematical-insights.html
+|   |           |   |   |       1-1-2-11-real-world-case-studies.html
+|   |           |   |   |       1-1-2-2-properties-and-implications.html
+|   |           |   |   |       1-1-2-3-gradient-descent.html
+|   |           |   |   |       1-1-2-4-variants-of-gradient-descent.html
+|   |           |   |   |       1-1-2-5-understanding-polynomial-features.html
+|   |           |   |   |       1-1-2-6-practical-considerations.html
+|   |           |   |   |       1-1-2-7-ridge-regression-l2-regularization.html
+|   |           |   |   |       1-1-2-8-lasso-regression-l1-regularization.html
+|   |           |   |   |       1-1-2-9-elastic-net-and-other-variants.html
+|   |           |   |   |       
+|   |           |   |   +---1-1-10-case-studies-and-implementations
+|   |           |   |   +---1-1-2-linear-and-logistic-regression
+|   |           |   |   +---1-1-3-decision-trees-and-random-forests
+|   |           |   |   +---1-1-4-support-vector-machines-and-kernel-methods
+|   |           |   |   +---1-1-5-evolution-and-theory-of-neural-networks
+|   |           |   |   +---1-1-6-deep-learning-in-practice
+|   |           |   |   +---1-1-7-theoretical-foundations
+|   |           |   |   +---1-1-8-explorations-in-neural-network-architectures
+|   |           |   |   \---1-1-9-comparative-analyses
+|   |           |   +---1-2-data-preprocessing-and-feature-engineering
+|   |           |   |   +---1-2-1-understanding-data-quality
+|   |           |   |   +---1-2-2-cleaning-and-normalization
+|   |           |   |   +---1-2-3-transformation-techniques
+|   |           |   |   +---1-2-4-feature-engineering
+|   |           |   |   +---1-2-5-novel-approaches-in-feature-engineering
+|   |           |   |   \---1-2-6-real-world-challenges-and-solutions
+|   |           |   \---1-3-optimization-techniques
+|   |           |       +---1-3-1-fundamentals-of-optimization
+|   |           |       +---1-3-2-convergence-and-efficiency
+|   |           |       +---1-3-3-advanced-optimizers
+|   |           |       +---1-3-4-optimization-in-different-contexts
+|   |           |       +---1-3-5-challenges-and-solutions-in-optimization
+|   |           |       \---1-3-6-meta-optimization-techniques
+|   |           +---2-advanced-topics
+|   |           |   +---2-1-deep-learning-specializations
+|   |           |   |   +---2-1-1-foundations-and-evolution-of-deep-learning
+|   |           |   |   +---2-1-2-convolutional-neural-networks
+|   |           |   |   +---2-1-3-recurrent-neural-networks
+|   |           |   |   +---2-1-4-generative-models
+|   |           |   |   +---2-1-5-transformers-and-attention-mechanisms
+|   |           |   |   +---2-1-6-specialized-architectures-and-applications
+|   |           |   |   +---2-1-7-comparative-studies-and-hybrid-models
+|   |           |   |   \---2-1-8-advanced-techniques-and-case-studies
+|   |           |   +---2-2-reinforcement-learning
+|   |           |   |   +---2-2-1-introduction-to-reinforcement-learning
+|   |           |   |   +---2-2-2-model-based-and-model-free-methods
+|   |           |   |   +---2-2-3-deep-reinforcement-learning
+|   |           |   |   +---2-2-4-exploration-and-exploitation
+|   |           |   |   +---2-2-5-multi-agent-systems-and-cooperative-learning
+|   |           |   |   \---2-2-6-real-world-applications-and-case-studies
+|   |           |   \---2-3-natural-language-processing
+|   |           |       +---2-3-1-introduction-to-nlp
+|   |           |       +---2-3-2-classical-nlp-techniques
+|   |           |       +---2-3-3-word-embeddings
+|   |           |       +---2-3-4-deep-dive-into-language-models
+|   |           |       +---2-3-5-unsupervised-and-semi-supervised-learning
+|   |           |       +---2-3-6-interdisciplinary-approaches
+|   |           |       \---2-3-7-challenges-and-future-directions
+|   |           +---3-ethical-implications
+|   |           |   +---3-1-philosophical-and-theoretical-underpinnings
+|   |           |   |   +---3-1-1-ethics-and-ai-philosophy
+|   |           |   |   +---3-1-2-major-ethical-theories-and-ai
+|   |           |   |   +---3-1-3-ethical-decision-making-in-ai
+|   |           |   |   +---3-1-4-moral-agency-and-responsibility
+|   |           |   |   +---3-1-5-integrating-ethics-into-ai-design-and-development
+|   |           |   |   \---3-1-6-philsophical-challenges-and-critiques
+|   |           |   +---3-2-bias-and-fairness
+|   |           |   |   +---3-2-1-understanding-bias-in-ai
+|   |           |   |   +---3-2-2-types-of-bias
+|   |           |   |   +---3-2-3-measuring-and-mitigating-bias
+|   |           |   |   +---3-2-4-strategies-for-fairness
+|   |           |   |   +---3-2-5-ethical-and-legal-considerations
+|   |           |   |   \---3-2-6-moving-forward-with-fair-ai
+|   |           |   +---3-3-privacy-and-data-governance
+|   |           |   |   +---3-3-1-data-privacy-in-the-age-of-ai
+|   |           |   |   +---3-3-2-challenges-in-data-privacy
+|   |           |   |   +---3-3-3-data-governance
+|   |           |   |   +---3-3-4-regulations-and-compliance
+|   |           |   |   +---3-3-5-ethical-and-societal-implications
+|   |           |   |   +---3-3-6-innovations-in-privacy-preserving-ai
+|   |           |   |   \---3-3-7-future-of-privacy-and-ai
+|   |           |   +---3-4-transparency-and-explainability
+|   |           |   |   +---3-4-1-the-importance-of-transparency
+|   |           |   |   +---3-4-2-challenges-to-achieving-transparency
+|   |           |   |   +---3-4-3-methods-for-enhancing-transparency
+|   |           |   |   +---3-4-4-explaining-ai-decisions
+|   |           |   |   +---3-4-5-sector-specific-explorations
+|   |           |   |   +---3-4-6-ethical-and-legal-aspects
+|   |           |   |   +---3-4-7-advancements-and-innovations
+|   |           |   |   \---3-4-8-preparing-for-a-transparent-ai-future
+|   |           |   +---3-5-accountability-and-responsibility
+|   |           |   |   +---3-5-1-assigning-responsibility-in-ai-systems
+|   |           |   |   +---3-5-2-models-of-responsibility-in-ai
+|   |           |   |   +---3-5-3-implementing-responsible-ai
+|   |           |   |   +---3-5-4-ethical-design-and-deployment
+|   |           |   |   +---3-5-5-continuous-monitoring-and-improvement
+|   |           |   |   +---3-5-6-case-studies-and-real-world-examples
+|   |           |   |   \---3-5-7-future-of-accountability-and-responsibility
+|   |           |   \---3-6-social-and-humanistic-implications
+|   |           |       +---3-6-1-ai-and-social-impact
+|   |           |       +---3-6-2-cultural-and-contextual-considerations-in-ai
+|   |           |       +---3-6-3-human-interactions-with-ai
+|   |           |       +---3-6-4-ethical-development-and-deployment
+|   |           |       +---3-6-5-case-studies-in-social-impact
+|   |           |       \---3-6-6-future-directions-and-challenges
+|   |           \---4-future-trends
+|   |               +---4-1-quantum-machine-learning
+|   |               |   +---4-1-1-quantum-computing-and-ml
+|   |               |   +---4-1-2-quantum-algorithms-for-machine-learning
+|   |               |   +---4-1-3-implementing-quantum-ml
+|   |               |   +---4-1-4-case-studies-and-experimental-results
+|   |               |   \---4-1-5-future-of-quantum-machine-learning
+|   |               +---4-2-neuro-symbolic-ai
+|   |               |   +---4-2-1-combining-neural-and-symbolic-ai
+|   |               |   +---4-2-2-theoretical-foundations
+|   |               |   +---4-2-3-integrations-challenges-and-strategies
+|   |               |   +---4-2-4-current-research-and-strategies
+|   |               |   +---4-2-5-potential-and-limitations
+|   |               |   \---4-2-6-future-of-neuro-symbolic-ai
+|   |               +---4-3-advanced-generative-models
+|   |               |   +---4-3-1-next-generation-gans-and-vaes
+|   |               |   +---4-3-2-techniques-for-innovations-in-generative-models
+|   |               |   +---4-3-3-applications-of-advanced-generative-models
+|   |               |   +---4-3-4-creative-ai
+|   |               |   +---4-3-5-ethical-and-societal-considerations
+|   |               |   \---4-3-6-future-of-generative-models
+|   |               +---4-4-ai-for-social-good
+|   |               |   +---4-4-1-ai-in-healthcare
+|   |               |   +---4-4-2-ai-in-environmental-science
+|   |               |   +---4-4-3-ai-in-education-and-accessibility
+|   |               |   +---4-4-4-ethical-ai-and-inclusivity
+|   |               |   +---4-4-5-ai-in-disaster-response-and-humanitarian-aid
+|   |               |   +---4-4-6-case-studies-in-ai-for-social-good
+|   |               |   \---4-4-7-challenges-and-future-directions
+|   |               +---4-5-interdisciplinary-ai
+|   |               |   +---4-5-1-ai-and-cognitive-science
+|   |               |   +---4-5-2-ai-in-humanities-and-social-sciences
+|   |               |   +---4-5-3-ai-in-new-frontiers
+|   |               |   +---4-5-4-ai-creative-industries
+|   |               |   +---4-5-5-ai-in-environmental-and-earth-sciences
+|   |               |   +---4-5-6-challenges-and-considerations
+|   |               |   \---4-5-7-future-of-interdisciplinary-ai
+|   |               +---4-6-infrastructure-and-hardware
+|   |               |   +---4-6-1-next-generation-hardware-for-ai
+|   |               |   +---4-6-2-decentralized-and-federated-learning
+|   |               |   +---4-6-3-scalability-and-efficiency
+|   |               |   +---4-6-4-innovative-architectures-and-designs
+|   |               |   \---4-6-5-future-of-ai-infrastructure-and-hardware
+|   |               \---4-7-theoretical-advances-in-ai
+|   |                   +---4-7-1-beyond-deep-learning
+|   |                   +---4-7-2-understanding-and-expanding-intelligence
+|   |                   +---4-7-3-limits-and-potentials-of-ai
+|   |                   +---4-7-4-challenges-and-future-directions
+|   |                   +---4-7-5-bridging-ai-with-other-disciplines
+|   |                   \---4-7-6-preparing-for-advanced-ai-futures
 |   \---__pycache__
 |           extensions.cpython-310.pyc
 |           forms.cpython-310.pyc
@@ -2734,18 +2871,13 @@ D:.
 +---local
 |   |   constants.py
 |   |   dev-notes.txt
+|   |   library.sql
 |   |   
 |   +---image archive
-|   |       2808365915.jpeg
-|   |       algorithmsdatastructures.jpg
-|   |       internetprogramming.jpg
-|   |       logo-128.ico
-|   |       logo-64.ico
-|   |       logo-draft.png
-|   |       OIG (1).jpg
-|   |       OIG (2).jpg
-|   |       OIG.jpg
-|   |       OIP.jpg
+|   |       machinelearningimage.jpeg
+|   |       omniverse-logo-128.ico
+|   |       omniverse-logo-64.ico
+|   |       omniverse-logo-draft.png
 |   |       
 |   +---library outlines
 |   |   +---archive
@@ -2757,12 +2889,6 @@ D:.
 |   |   |           contents.html
 |   |   |           exercises.html
 |   |   |           
-|   |   +---classical-mythology
-|   |   |   |   article-outline.docx
-|   |   |   |   
-|   |   |   +---articles
-|   |   |   |   \---1-what-is-myth
-|   |   |   \---lessons
 |   |   +---machine-learning
 |   |   |   |   1-what-is-machine-learning.html
 |   |   |   |   applications-of-machine-learning.docx
@@ -2780,12 +2906,11 @@ D:.
 |   |   |           ch2-ppt.pdf
 |   |   |           quiz2-ga.docx
 |   |   |           
-|   |   +---mathematics
-|   |   |   |   curriculum_outline.docx
-|   |   |   |   
-|   |   |   +---articles
-|   |   |   \---lessons
-|   |   \---psychology-of-learning
+|   |   \---mathematics
+|   |       |   curriculum_outline.docx
+|   |       |   
+|   |       +---articles
+|   |       \---lessons
 |   +---references
 |   |   |   canvas-instructions.docx
 |   |   |   curriculum-for-matthew.xlsx

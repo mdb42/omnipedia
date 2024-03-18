@@ -1,0 +1,13 @@
+body, html {
+    margin: 0;
+    padding: 0;
+    overflow: hidden; /* Prevent scrollbars from appearing */
+  }
+  
+  canvas {
+    display: block; /* Removes the margin around the canvas */
+    background: #000000; /* Light grey background */
+    width: 80%;
+    height: 80%;
+  }
+  

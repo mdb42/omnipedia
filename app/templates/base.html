@@ -8,7 +8,7 @@
     <meta name="keywords" content="Articles, Lessons, Study Guides, Library, Academics, Education, 
                                     Education Technology, Artificial Intelligence, AI, Large Language Model, LLM, 
                                     Agent, OpenAI, GPT, Simulation, Prompt Engineering, Mathematics, 
-                                    Machine Learning, Psychology, Mythology">
+                                    Machine Learning">
     <meta name="author" content="Omniverse Team">
     <title>{% block title %}Omnipedia{% endblock %}</title>
     <!-- Stylesheets -->
@@ -29,17 +29,21 @@
           <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
-          <ul class="navbar-nav me-auto">
+          <ul class="navbar-nav me-auto">            
+            <li class="nav-item"></li>
               <a class="nav-link" href="{{ url_for('gallery') }}">Gallery</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="{{ url_for('library') }}">Library</a>
+              <a class="nav-link" href="{{ url_for('machine_learning') }}">Machine Learning</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('mathematics') }}">Mathematics</a>
             </li>
             <li class="nav-item">
               <a class="nav-link" href="{{ url_for('about') }}">About</a>
             </li>
-            <li class="nav-item">
-              <a class="nav-link" href="{{ url_for('blog') }}">Blog</a>
+            <li class="nav-item"></li>
+              <a class="nav-link" href="{{ url_for('simulation') }}">Simulation</a>
             </li>
           </ul>
         </div>
@@ -63,7 +67,7 @@
     <!-- Footer -->
     {% block footer %}
     <div class="footer">
-        &copy; 2024 - Omniverse - <a href="{{ url_for('privacy') }}">Privacy</a>
+        &copy; 2024 - Omnipedia Tech - <a href="{{ url_for('privacy') }}">Privacy</a>
         <!-- Additional Footer Links and Information -->
     </div>
     {% endblock %}

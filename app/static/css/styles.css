@@ -13,27 +13,12 @@
   --footer-border-color: #34495e;
 }
 
-.custom-carousel {
-  background-color: var(--banner-bg-color);
-  color: var(--banner-text-color);
-}
-
-.custom-carousel .carousel-caption h5 {
-  color: var(--banner-heading-color)
-}
-
-.custom-carousel .carousel-caption p {
-  color: var(--banner-feature-text-color)
-}
-
-.overlay {
-  background-color: var(--banner-overlay-color);
-}
-
-
+/* Font size for larger screens */
 html {
   font-size: 14px;
 }
+
+/* Font size for smaller screens */
 @media (min-width: 768px) {
   html {
       font-size: 16px;
@@ -57,6 +42,7 @@ body {
     "footer";
   height: 100vh;
 }
+
 /* Default Page Container */
 .page-container {
   grid-area: content;
@@ -67,37 +53,13 @@ body {
   padding: 1rem;
   flex: 1;
 }
+
 /* Content style */
 .content-default {
   margin: 0 auto;
   margin-top: 30px;
   max-width: 1024px;
-  padding: 20px;
-}
-.code-block {
-  border: 1px solid #ccc;
-  padding: 16px;
-  border-radius: 4px;
-  background-color: #f9f9f9;
-  margin-bottom: 16px;
-  overflow-x: auto; /* Makes it scrollable horizontally if content overflows */
-}
-
-.code-block pre {
-  margin: 0;
-  font-family: "Courier New", monospace;
-  font-size: 0.9rem; /* Adjust the size as needed */
-}
-
-.code-block code {
-  word-wrap: break-word; /* Allows the words to break and wrap onto the next line */
-  white-space: pre-wrap; /* Respects multiple spaces and new lines, while allowing wrapping */
-}
-/* CSS for code block */
-pre {
-  white-space: pre-wrap; /* To wrap the text */
-  word-wrap: break-word; /* Breaks the word */
-  overflow-x: auto;      /* Scrollable horizontally if content overflows */
+  padding: 1rem;
 }
 
 /* CSS for responsive images */
@@ -106,11 +68,6 @@ img {
   height: auto;          /* Auto-adjusts the height */
 }
 
-.equation p {
-  font-size: 18px;
-  text-align: center;
-  margin: 10px 0;
-}
 /* Default font size for larger screens */
 .table-responsive {
   font-size: 12px;
@@ -122,12 +79,6 @@ img {
       font-size: 10px;
   }
 }
-@media only screen and (max-width: 768px) {
-  .equation p {
-    font-size: 8px;  /* Adjust as needed */
-  }
-}
-
 
 /* Navigation styles */
 nav {
@@ -142,6 +93,7 @@ nav {
   width: 100%;      /* Add this line */
   z-index: 1000;    /* Add this line, to ensure it's on top */
 }
+
 .nav-link {
   flex-grow: 1;
   display: flex;
@@ -149,11 +101,10 @@ nav {
   color:#ffffff;
   margin-top: 0.5rem;
   margin-bottom: 0.5rem;
-  margin-left: 1rem;
-  padding: 0.5rem 1rem;
+  margin-left: 0.5rem;
+  padding: 0.5rem 0.5rem;
   text-decoration: none;
 }
-
 
 .brand {
   font-family: 'Unispace', monospace;
@@ -210,10 +161,26 @@ nav a:hover {
 }
 
 
+/* Custom carousel styles */
+.custom-carousel {
+  background-color: var(--banner-bg-color);
+  color: var(--banner-text-color);
+}
+
+.custom-carousel .carousel-caption h5 {
+  color: var(--banner-heading-color)
+}
+
+.custom-carousel .carousel-caption p {
+  color: var(--banner-feature-text-color)
+}
+
+.overlay {
+  background-color: var(--banner-overlay-color);
+}
 
 
 /* Footer styles */
-
 .footer {
   position: relative;
   left: 0;
@@ -228,8 +195,59 @@ nav a:hover {
 }
 
 
-/* Topic Selection */
+/* Flash message container */
+.flashes {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid #ffffff;
+  border-radius: 4px;
+  text-align: center;
+}
 
+/* Flash message list item */
+.flashes li {
+  padding: 0.5rem;
+  margin-bottom: 0.5rem;
+  border-radius: 0.25rem;
+}
+
+/* Flash message success style */
+.flash.success {
+  background-color: #d4edda;
+  border: 1px solid #c3e6cb;
+  color: #155724;
+}
+
+/* Flash message danger style */
+.flash.danger {
+  background-color: #f8d7da;
+  border: 1px solid #f5c6cb;
+  color: #721c24;
+}
+
+/* Flash message error style */
+.flash.error {
+  background-color: #c0392b;
+}
+
+
+/* List formatting and line dividers */
+ul {
+  list-style-position: inside;
+}
+
+ol {
+  list-style-position: inside;
+}
+
+.hline {
+  width: 100%;
+  height: 1px;
+  background-color: #000000;
+  margin: 10px 0;
+}
+
+/* Topic Selection Image Button*/
 .topic-box img {
   max-width: 100%;  /* Previously 100% */
   max-height: 100%;
@@ -240,7 +258,6 @@ nav a:hover {
 .always-visible {
   font-size: 0.8em;  /* Adjust this value */
 }
-
 
 .img-link {
   position: relative;
@@ -348,55 +365,10 @@ nav a:hover {
   border-radius: 10px;
 }
 
-
-/* Flash message container */
-.flashes {
-  margin: 1rem 0;
-  padding: 1rem;
-  border: 1px solid #ffffff;
-  border-radius: 4px;
-  text-align: center;
+.article-nav-previous, .article-nav-next {
+  min-height: 4em; /* Adjust the value as needed */
+  display: flex;
+  align-items: center;
 }
-
-/* Flash message list item */
-.flashes li {
-  padding: 0.5rem;
-  margin-bottom: 0.5rem;
-  border-radius: 0.25rem;
-}
-
-/* Flash message success style */
-.flash.success {
-  background-color: #d4edda;
-  border: 1px solid #c3e6cb;
-  color: #155724;
-}
-
-/* Flash message danger style */
-.flash.danger {
-  background-color: #f8d7da;
-  border: 1px solid #f5c6cb;
-  color: #721c24;
-}
-
-/* Flash message error style */
-.flash.error {
-  background-color: #c0392b;
-}
-
-ul {
-  list-style-position: inside;
-}
-ol {
-  list-style-position: inside;
-}
-
-.hline {
-  width: 100%;
-  height: 1px;
-  background-color: #000000;
-  margin: 10px 0;
-}
-
 
 

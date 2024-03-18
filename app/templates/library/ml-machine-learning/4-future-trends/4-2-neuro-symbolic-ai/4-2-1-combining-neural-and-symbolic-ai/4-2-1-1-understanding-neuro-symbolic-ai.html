@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Omnipedia - Understanding Neuro-Symbolic AI{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="row">
+        <!-- Main Article Content -->
+        <main class="col-md-12 article-main-content">
+            <div class="content-default">
+
+                <!-- External navigation - Previous and Next -->
+                <div class="row">
+                    <div class="col-3 p-2">
+                        <a class="link article-nav-previous" href="{{ url_for('ml_4_1_5_2') }}">Preparing for a Quantum Future</a>
+                    </div>                    
+                    <div class="col-6 p-2">
+                    </div>
+                    <div class="col-3 p-2">
+                        <a class="link article-nav-next" href="{{ url_for('ml_4_2_1_2') }}">Motivations and Goals</a>
+                    </div>
+                </div>
+                <br>
+                <br>
+
+                <!-- Introduction to article context -->
+                <section class="article-context text-center">
+                    <h2 id="article-category">Future Trends</h2>
+                    <h3 id="article-topic">Neuro-Symbolic AI</h3>
+                    <h4 id="article-subtopic">Combining Neural and Symbolic AI</h4>
+                    <br><br>
+                    <h1 id="article-title">Understanding Neuro-Symbolic AI</h1>
+                </section>
+
+                <br>
+
+                <!-- Internal navigation outline -->
+                <div class="article-navigation text-center">
+                    <!-- Adjust internal references for the current article, done in this format below...-->
+                    <a href="#name-of-first-section">Introduction</a><br>
+                    <a href="#next-section">Next Section</a><br>
+
+                </div>
+                <br>
+
+                <!-- Article sections go here -->
+                <article id="1-1-1-2-evolution-of-algorithms">
+                    <!-- Section: Introduction -->
+                    <section id="name-of-first-section">
+                        <!-- Section content -->
+                        <h3 class="text-center">Introduction</h3>
+                        <!-- Paragraphs for this section-->
+                        <p id="opening-statement">
+                            <!-- Opening statement goes here -->
+                            This article is under construction. This is placeholder text for the first paragraph. 
+                            Writing effectively for technical web publishing demands clarity, precision, and accessibility. 
+                            As authors, it's our duty to bridge the complex world of technology with readers from varied 
+                            backgrounds. This means distilling intricate concepts into digestible, engaging content that 
+                            invites exploration and understanding. Our writing should aim to illuminate, not intimidate; 
+                            to guide, not gatekeep. Remember, the goal is to share knowledge in a way that is as inclusive 
+                            as it is informative. Crafting articles with these principles in mind ensures that we not only 
+                            convey our message but also foster a community of learning and curiosity.
+                        </p>
+
+                        <p id="next-paragraph-etc">
+                            <!-- Next paragraph goes here and so on -->
+                            To achieve this, start with a clear structure: introduce the topic, explain its importance, 
+                            then delve into the details before concluding with a summary or future implications. Use a
+                            nalogies and real-world examples to anchor abstract concepts to familiar experiences. Break 
+                            down jargon, define key terms, and, whenever possible, link to additional resources for deeper 
+                            dives. Visual aids, such as diagrams and code snippets, can greatly enhance comprehension and 
+                            retention. Above all, embrace the iterative process of writing; feedback is invaluable. Engage 
+                            with your audience, learn from their questions, and refine your approach. In doing so, you 
+                            contribute to a vibrant ecosystem where technology is demystified and knowledge flows freely.
+                        </p>
+
+                        <!-- More paragraphs as necessary -->
+
+                    </section>
+
+                    <section id="next-section">
+                        <!-- Section content -->
+                        <h3 class="text-center">Next Section</h3>
+                        <p id="beginning-of-next-section">
+                            Here is the beginning of the next section. This is where the first paragraph  of the section 
+                            will go... once it is written, which it has not been, yet.
+                        </p>
+
+                        <!-- More paragraphs as necessary -->
+
+                    </section>
+
+                    <!-- More sections as necessary -->
+
+                </article>
+
+                <br><br>
+
+                <!-- External navigation - Previous and Next -->
+                <div class="row">
+                    <div class="col-3 p-2">
+                        <a class="link article-nav-previous" href="{{ url_for('ml_4_1_5_2') }}">Preparing for a Quantum Future</a>
+                    </div>                    
+                    <div class="col-6 p-2">
+                    </div>
+                    <div class="col-3 p-2">
+                        <a class="link article-nav-next" href="{{ url_for('ml_4_2_1_2') }}">Motivations and Goals</a>
+                    </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}
+
+{% block flash_messages %}
+{{ super() }}
+{% endblock %}
+
+{% block footer %}
+{{ super() }}
+{% endblock %}
+```
