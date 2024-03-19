@@ -168,9 +168,9 @@ def ml_1_1_3_1():
 def ml_1_1_3_2():
     return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-3-decision-trees-and-random-forests/1-1-3-2-mathematical-formulations-of-trees.html')
 
-@app.route('/library/machine-learning/1-1-3-3-advanced-adapations-and-ensemble-methods')
+@app.route('/library/machine-learning/1-1-3-3-boosting-methods')
 def ml_1_1_3_3():
-    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-3-decision-trees-and-random-forests/1-1-3-3-advanced-adapations-and-ensemble-methods.html')
+    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-3-decision-trees-and-random-forests/1-1-3-3-boosting-methods.html')
 
 @app.route('/library/machine-learning/1-1-3-4-bagging-and-random-forests')
 def ml_1_1_3_4():
@@ -360,9 +360,9 @@ def ml_1_2_2_2():
 def ml_1_2_2_3():
     return render_template('/library/ml-machine-learning/1-essential-concepts/1-2-data-preprocessing-and-feature-engineering/1-2-2-cleaning-and-normalization/1-2-2-3-automating-data-cleaning.html')
 
-@app.route('/library/machine-learning/1-2-2-4-importance-of-data-cleaning')
+@app.route('/library/machine-learning/1-2-2-4-broadening-the-scope-of-data-cleaning')
 def ml_1_2_2_4():
-    return render_template('/library/ml-machine-learning/1-essential-concepts/1-2-data-preprocessing-and-feature-engineering/1-2-2-cleaning-and-normalization/1-2-2-4-importance-of-data-cleaning.html')
+    return render_template('/library/ml-machine-learning/1-essential-concepts/1-2-data-preprocessing-and-feature-engineering/1-2-2-cleaning-and-normalization/1-2-2-4-broadening-the-scope-of-data-cleaning.html')
 
 @app.route('/library/machine-learning/1-2-2-5-normalization-vs-standardization')
 def ml_1_2_2_5():
@@ -408,9 +408,9 @@ def ml_1_2_4_1():
 def ml_1_2_4_2():
     return render_template('/library/ml-machine-learning/1-essential-concepts/1-2-data-preprocessing-and-feature-engineering/1-2-4-feature-engineering/1-2-4-2-impact-on-modeling.html')
 
-@app.route('/library/machine-learning/1-2-4-3-techniques-for-feature-extraction')
+@app.route('/library/machine-learning/1-2-4-3-dimensionality-reduction')
 def ml_1_2_4_3():
-    return render_template('/library/ml-machine-learning/1-essential-concepts/1-2-data-preprocessing-and-feature-engineering/1-2-4-feature-engineering/1-2-4-3-techniques-for-feature-extraction.html')
+    return render_template('/library/ml-machine-learning/1-essential-concepts/1-2-data-preprocessing-and-feature-engineering/1-2-4-feature-engineering/1-2-4-3-dimensionality-reduction.html')
 
 @app.route('/library/machine-learning/1-2-4-4-feature-learning-with-deep-learning')
 def ml_1_2_4_4():

@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}Omnipedia - Techniques for Feature Extraction{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="row">
+        <!-- Main Article Content -->
+        <main class="col-md-12 article-main-content">
+            <div class="content-default">
+
+                <!-- External navigation - Previous and Next -->
+                <div class="row">
+                    <div class="col-3 p-2">
+                        <a class="link article-nav-previous" href="{{ url_for('ml_1_2_4_2') }}">Impact on Modeling</a>
+                    </div>
+                    <div class="col-6 p-2">
+                    </div>
+                    <div class="col-3 p-2">
+                        <a class="link article-nav-next" href="{{ url_for('ml_1_2_4_4') }}">Feature Learning with Deep
+                            Learning</a>
+                    </div>
+                </div>
+                <br>
+                <br>
+
+                <!-- Introduction to article context -->
+                <section class="article-context text-center">
+                    <h2 id="article-category">Essential Concepts</h2>
+                    <h3 id="article-topic">Data Preprocessing and Feature Engineering</h3>
+                    <h4 id="article-subtopic">Feature Engineering</h4>
+                    <br><br>
+                    <h1 id="article-title">Dimensionality Reduction</h1>
+                </section>
+
+                <br>
+
+                <!-- Internal navigation outline -->
+                <div class="article-navigation text-center">
+                    <!-- Adjust internal references for the current article, done in this format below...-->
+                    <a href="#principles-of-dimensionality-reduction">Principles of Dimensionality Reduction</a><br>
+                    <a href="#when-and-how-to-use">When and How to Use</a><br>
+                    <a href="#conclusion-maximizing-the-benefits">Conclusion: Maximizing the Benefits of Dimensionality
+                        Reduction</a><br>
+
+                </div>
+                <br>
+
+                <!-- Article sections go here -->
+                <article id="1-2-4-3-dimensionality-reduction">
+                    <!-- Section: Introduction -->
+                    <section id="principles-of-dimensionality-reduction">
+                        <h3 class="text-center">Principles of Dimensionality Reduction</h3>
+                        <p>Dimensionality reduction techniques are foundational to simplifying complex datasets,
+                            enhancing model interpretability, and improving computational efficiency. This section
+                            delves into the mathematical principles and objectives underlying methods like PCA, t-SNE,
+                            and UMAP. Each technique is discussed in terms of its approach to reducing data
+                            dimensionality, from PCA's variance maximization to t-SNE's and UMAP's focus on preserving
+                            data manifold structure in lower-dimensional spaces. By understanding these principles,
+                            practitioners can better navigate the landscape of dimensionality reduction and select the
+                            most appropriate method for their specific needs.</p>
+                    </section>
+
+                    <section id="when-and-how-to-use">
+                        <h3 class="text-center">When and How to Use</h3>
+                        <p>Choosing the right dimensionality reduction technique is critical for effectively simplifying
+                            data without losing meaningful information. This section provides guidance on the
+                            suitability of PCA, t-SNE, and UMAP for various types of data and analysis tasks. From PCA's
+                            effectiveness in linearly correlated data to t-SNE's and UMAP's capabilities in revealing
+                            complex, non-linear patterns in high-dimensional data, readers will learn how to match their
+                            data characteristics with the strengths of each method. Practical advice on how to apply
+                            these techniques, including parameter tuning and interpretation of results, will equip
+                            practitioners with the tools to implement dimensionality reduction successfully in their
+                            projects.</p>
+                    </section>
+
+                    <section id="conclusion-maximizing-the-benefits">
+                        <h3 class="text-center">Conclusion: Maximizing the Benefits of Dimensionality Reduction</h3>
+                        <p>In conclusion, dimensionality reduction plays a vital role in extracting meaningful insights
+                            from complex datasets and facilitating more efficient data analysis and machine learning
+                            processes. This article has outlined the fundamental principles of popular dimensionality
+                            reduction techniques and provided practical guidance on their application. As the demand for
+                            analyzing large and complex datasets continues to grow, mastering dimensionality reduction
+                            techniques will be increasingly important for data scientists and machine learning
+                            practitioners looking to enhance their analytical capabilities and derive deeper insights
+                            from their data.</p>
+                    </section>
+
+
+                    <!-- More sections as necessary -->
+
+                </article>
+
+                <br><br>
+
+                <!-- External navigation - Previous and Next -->
+                <div class="row">
+                    <div class="col-3 p-2">
+                        <a class="link article-nav-previous" href="{{ url_for('ml_1_2_4_2') }}">Impact on Modeling</a>
+                    </div>
+                    <div class="col-6 p-2">
+                    </div>
+                    <div class="col-3 p-2">
+                        <a class="link article-nav-next" href="{{ url_for('ml_1_2_4_4') }}">Feature Learning with Deep
+                            Learning</a>
+                    </div>
+                </div>
+        </main>
+    </div>
+</div>
+{% endblock %}
+
+{% block flash_messages %}
+{{ super() }}
+{% endblock %}
+
+{% block footer %}
+{{ super() }}
+{% endblock %}
+```

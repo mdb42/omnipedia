@@ -13,11 +13,12 @@
                 <div class="row">
                     <div class="col-3 p-2">
                         <a class="link article-nav-previous" href="{{ url_for('ml_1_1_4_5') }}">Kernel Applications</a>
-                    </div>                    
+                    </div>
                     <div class="col-6 p-2">
                     </div>
                     <div class="col-3 p-2">
-                        <a class="link article-nav-next" href="{{ url_for('ml_1_1_5_1') }}">From Perceptrons to Deep Networks</a>
+                        <a class="link article-nav-next" href="{{ url_for('ml_1_1_5_1') }}">From Perceptrons to Deep
+                            Networks</a>
                     </div>
                 </div>
                 <br>
@@ -37,58 +38,75 @@
                 <!-- Internal navigation outline -->
                 <div class="article-navigation text-center">
                     <!-- Adjust internal references for the current article, done in this format below...-->
-                    <a href="#name-of-first-section">Introduction</a><br>
-                    <a href="#next-section">Next Section</a><br>
-
+                    <a href="#introduction-to-advanced-svm-topics">Introduction</a><br>
+                    <a href="#multi-class-svms">Multi-Class SVMs</a><br>
+                    <a href="#svm-parameter-tuning">SVM Parameter Tuning</a><br>
+                    <a href="#recent-innovations-and-research">Recent Innovations and Research</a><br>
+                    <a href="#conclusion-expanding-the-horizons-of-svms">Conclusion: Expanding the Horizons of SVMs</a><br>
                 </div>
                 <br>
 
                 <!-- Article sections go here -->
-                <article id="1-1-1-2-evolution-of-algorithms">
+                <article id="1-1-4-6-advanced-methods-in-svms-and-kernel-methods">
                     <!-- Section: Introduction -->
-                    <section id="name-of-first-section">
-                        <!-- Section content -->
+                    <section id="introduction-to-advanced-svm-topics">
                         <h3 class="text-center">Introduction</h3>
-                        <!-- Paragraphs for this section-->
-                        <p id="opening-statement">
-                            <!-- Opening statement goes here -->
-                            This article is under construction. This is placeholder text for the first paragraph. 
-                            Writing effectively for technical web publishing demands clarity, precision, and accessibility. 
-                            As authors, it's our duty to bridge the complex world of technology with readers from varied 
-                            backgrounds. This means distilling intricate concepts into digestible, engaging content that 
-                            invites exploration and understanding. Our writing should aim to illuminate, not intimidate; 
-                            to guide, not gatekeep. Remember, the goal is to share knowledge in a way that is as inclusive 
-                            as it is informative. Crafting articles with these principles in mind ensures that we not only 
-                            convey our message but also foster a community of learning and curiosity.
-                        </p>
-
-                        <p id="next-paragraph-etc">
-                            <!-- Next paragraph goes here and so on -->
-                            To achieve this, start with a clear structure: introduce the topic, explain its importance, 
-                            then delve into the details before concluding with a summary or future implications. Use a
-                            nalogies and real-world examples to anchor abstract concepts to familiar experiences. Break 
-                            down jargon, define key terms, and, whenever possible, link to additional resources for deeper 
-                            dives. Visual aids, such as diagrams and code snippets, can greatly enhance comprehension and 
-                            retention. Above all, embrace the iterative process of writing; feedback is invaluable. Engage 
-                            with your audience, learn from their questions, and refine your approach. In doing so, you 
-                            contribute to a vibrant ecosystem where technology is demystified and knowledge flows freely.
-                        </p>
-
-                        <!-- More paragraphs as necessary -->
-
+                        <p>As a powerful tool in machine learning, Support Vector Machines (SVMs) and kernel methods
+                            continue to evolve, addressing increasingly complex problems and refining their
+                            capabilities. This article explores advanced topics in SVMs and kernel methods, including
+                            the adaptation of SVMs for multi-class classification, the intricacies of parameter tuning,
+                            and the forefront of research and innovations in this field. These advanced insights aim to
+                            equip practitioners with the knowledge to leverage SVMs more effectively in a broader range
+                            of applications.</p>
+                        <!-- Note: Offer an overview of the advanced topics covered, setting the stage for an in-depth exploration of multi-class SVMs, parameter tuning, and recent innovations. -->
+                    </section>
+                    <section id="multi-class-svms">
+                        <h3 class="text-center">Multi-Class SVMs</h3>
+                        <p>Originally designed for binary classification, SVMs can be adapted to tackle multi-class
+                            classification problems through various strategies. This section discusses the extension of
+                            SVMs to multi-class scenarios, focusing on one-vs-one, one-vs-all methods, and direct
+                            multi-class formulations. We'll examine the theoretical basis, practical implementation, and
+                            the comparative effectiveness of these approaches in handling multiple classes, providing
+                            guidance on selecting the most appropriate strategy based on specific problem
+                            characteristics.</p>
+                        <!-- Note: Detail the strategies for extending SVMs to multi-class classification, including theoretical and practical considerations. -->
                     </section>
 
-                    <section id="next-section">
-                        <!-- Section content -->
-                        <h3 class="text-center">Next Section</h3>
-                        <p id="beginning-of-next-section">
-                            Here is the beginning of the next section. This is where the first paragraph  of the section 
-                            will go... once it is written, which it has not been, yet.
-                        </p>
-
-                        <!-- More paragraphs as necessary -->
-
+                    <section id="svm-parameter-tuning">
+                        <h3 class="text-center">SVM Parameter Tuning</h3>
+                        <p>Effective SVM application requires careful tuning of its parameters, which can significantly
+                            impact model performance. This section provides insights into strategies for tuning SVM
+                            parameters, including the regularization parameter (C), kernel parameters (such as gamma in
+                            RBF kernels), and the use of grid search and cross-validation to find optimal parameter
+                            settings. We'll offer practical advice on navigating the parameter tuning process,
+                            emphasizing the balance between model complexity and generalization ability.</p>
+                        <!-- Note: Explore strategies for tuning SVM parameters, offering practical advice and highlighting the importance of this process. -->
                     </section>
+
+                    <section id="recent-innovations-and-research">
+                        <h3 class="text-center">Recent Innovations and Research</h3>
+                        <p>The landscape of SVMs and kernel methods is continually enriched by new research findings and
+                            technological advancements. This section highlights recent innovations and ongoing research
+                            in the field, including the development of new kernel functions, optimization techniques,
+                            and theoretical insights that push the boundaries of what's possible with SVMs. We'll touch
+                            on the implications of these advancements for future applications and the potential for SVMs
+                            to address even more complex and nuanced problems.</p>
+                        <!-- Note: Highlight recent advances and ongoing research in SVMs and kernel methods, discussing the implications for the future of these techniques. -->
+                    </section>
+
+                    <section id="conclusion-expanding-the-horizons-of-svms">
+                        <h3 class="text-center">Conclusion: Expanding the Horizons of SVMs</h3>
+                        <p>In conclusion, the exploration of advanced topics in SVMs and kernel methods reveals the
+                            dynamic and evolving nature of these powerful machine learning tools. From extending SVMs to
+                            multi-class classification problems to refining parameter tuning strategies and embracing
+                            recent innovations, the advancements discussed in this article showcase the growing
+                            capabilities and applications of SVMs. By staying informed of these developments,
+                            practitioners can continue to harness SVMs' power to solve complex challenges and drive
+                            progress in machine learning.</p>
+                        <!-- Note: Summarize the exploration of advanced SVM topics, emphasizing the ongoing evolution and expanding capabilities of SVMs. -->
+                    </section>
+
+
 
                     <!-- More sections as necessary -->
 
@@ -100,13 +118,14 @@
                 <div class="row">
                     <div class="col-3 p-2">
                         <a class="link article-nav-previous" href="{{ url_for('ml_1_1_4_5') }}">Kernel Applications</a>
-                    </div>                    
+                    </div>
                     <div class="col-6 p-2">
                     </div>
                     <div class="col-3 p-2">
-                        <a class="link article-nav-next" href="{{ url_for('ml_1_1_5_1') }}">From Perceptrons to Deep Networks</a>
+                        <a class="link article-nav-next" href="{{ url_for('ml_1_1_5_1') }}">From Perceptrons to Deep
+                            Networks</a>
                     </div>
-            </div>
+                </div>
         </main>
     </div>
 </div>

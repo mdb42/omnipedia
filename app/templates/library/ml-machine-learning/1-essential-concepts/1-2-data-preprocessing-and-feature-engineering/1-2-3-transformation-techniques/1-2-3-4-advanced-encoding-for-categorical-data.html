@@ -12,12 +12,14 @@
                 <!-- External navigation - Previous and Next -->
                 <div class="row">
                     <div class="col-3 p-2">
-                        <a class="link article-nav-previous" href="{{ url_for('ml_1_2_3_3') }}">Comparative Analysis of Transformation Methods</a>
-                    </div>                    
+                        <a class="link article-nav-previous" href="{{ url_for('ml_1_2_3_3') }}">Comparative Analysis of
+                            Transformation Methods</a>
+                    </div>
                     <div class="col-6 p-2">
                     </div>
                     <div class="col-3 p-2">
-                        <a class="link article-nav-next" href="{{ url_for('ml_1_2_3_5') }}">Transformations for Structured and Unstructured Data</a>
+                        <a class="link article-nav-next" href="{{ url_for('ml_1_2_3_5') }}">Transformations for
+                            Structured and Unstructured Data</a>
                     </div>
                 </div>
                 <br>
@@ -37,58 +39,52 @@
                 <!-- Internal navigation outline -->
                 <div class="article-navigation text-center">
                     <!-- Adjust internal references for the current article, done in this format below...-->
-                    <a href="#name-of-first-section">Introduction</a><br>
-                    <a href="#next-section">Next Section</a><br>
-
+                    <a href="#target-encoding">Target Encoding</a><br>
+                    <a href="#embedding-techniques">Embedding Techniques</a><br>
+                    <a href="#conclusion-comparing-advanced-techniques">Conclusion: Comparing Advanced Techniques</a><br>
                 </div>
                 <br>
 
                 <!-- Article sections go here -->
-                <article id="1-1-1-2-evolution-of-algorithms">
+                <article id="1-2-3-4-advanced-encoding-for-categorical-data">
                     <!-- Section: Introduction -->
-                    <section id="name-of-first-section">
-                        <!-- Section content -->
-                        <h3 class="text-center">Introduction</h3>
-                        <!-- Paragraphs for this section-->
-                        <p id="opening-statement">
-                            <!-- Opening statement goes here -->
-                            This article is under construction. This is placeholder text for the first paragraph. 
-                            Writing effectively for technical web publishing demands clarity, precision, and accessibility. 
-                            As authors, it's our duty to bridge the complex world of technology with readers from varied 
-                            backgrounds. This means distilling intricate concepts into digestible, engaging content that 
-                            invites exploration and understanding. Our writing should aim to illuminate, not intimidate; 
-                            to guide, not gatekeep. Remember, the goal is to share knowledge in a way that is as inclusive 
-                            as it is informative. Crafting articles with these principles in mind ensures that we not only 
-                            convey our message but also foster a community of learning and curiosity.
-                        </p>
-
-                        <p id="next-paragraph-etc">
-                            <!-- Next paragraph goes here and so on -->
-                            To achieve this, start with a clear structure: introduce the topic, explain its importance, 
-                            then delve into the details before concluding with a summary or future implications. Use a
-                            nalogies and real-world examples to anchor abstract concepts to familiar experiences. Break 
-                            down jargon, define key terms, and, whenever possible, link to additional resources for deeper 
-                            dives. Visual aids, such as diagrams and code snippets, can greatly enhance comprehension and 
-                            retention. Above all, embrace the iterative process of writing; feedback is invaluable. Engage 
-                            with your audience, learn from their questions, and refine your approach. In doing so, you 
-                            contribute to a vibrant ecosystem where technology is demystified and knowledge flows freely.
-                        </p>
-
-                        <!-- More paragraphs as necessary -->
-
+                    <section id="target-encoding">
+                        <h3 class="text-center">Target Encoding</h3>
+                        <p>Target encoding stands out as an advanced technique for processing categorical data, offering
+                            a unique advantage in capturing the intricate relationships between categorical features and
+                            the target outcome. This section discusses the principles of target encoding, where category
+                            levels are replaced with a statistic derived from the target variable, such as the mean.
+                            While target encoding can significantly improve model performance by incorporating
+                            meaningful information into the dataset, it also necessitates caution to avoid overfitting
+                            or leakage, especially in the presence of rare categories or when using data with a temporal
+                            component.</p>
+                        <!-- Note: Include strategies for mitigating the risks associated with target encoding, such as smoothing or cross-validation techniques. -->
                     </section>
 
-                    <section id="next-section">
-                        <!-- Section content -->
-                        <h3 class="text-center">Next Section</h3>
-                        <p id="beginning-of-next-section">
-                            Here is the beginning of the next section. This is where the first paragraph  of the section 
-                            will go... once it is written, which it has not been, yet.
-                        </p>
-
-                        <!-- More paragraphs as necessary -->
-
+                    <section id="embedding-techniques">
+                        <h3 class="text-center">Embedding Techniques</h3>
+                        <p>Embedding techniques, often employed within the realm of deep learning, offer a powerful
+                            solution for handling high-dimensional categorical data. Unlike traditional encoding methods
+                            that may lead to sparse matrices, embeddings provide a dense, low-dimensional space where
+                            categorical variables are represented as vectors. This section explores how embedding
+                            techniques can capture more complex patterns and relationships within the data, offering
+                            advantages in terms of model interpretability and performance. Embeddings are particularly
+                            valuable in tasks involving natural language processing or collaborative filtering, where
+                            categorical variables play a central role.</p>
+                        <!-- Note: Discuss the process of training embeddings as part of a neural network model and how pre-trained embeddings can be leveraged for new projects. -->
                     </section>
+
+                    <section id="conclusion-comparing-advanced-techniques">
+                        <h3 class="text-center">Conclusion: Comparing Advanced Techniques</h3>
+                        <p>In conclusion, both target encoding and embedding techniques present advanced methods for
+                            encoding categorical data, each with its unique strengths and considerations. This article
+                            has provided an overview of these techniques, highlighting how they can offer more nuanced
+                            representations of categorical variables and improve machine learning model performance. As
+                            the field of machine learning evolves, understanding and effectively applying these advanced
+                            encoding methods will be crucial for practitioners looking to enhance their models' accuracy
+                            and interpretability.</p>
+                    </section>
+
 
                     <!-- More sections as necessary -->
 
@@ -99,14 +95,16 @@
                 <!-- External navigation - Previous and Next -->
                 <div class="row">
                     <div class="col-3 p-2">
-                        <a class="link article-nav-previous" href="{{ url_for('ml_1_2_3_3') }}">Comparative Analysis of Transformation Methods</a>
-                    </div>                    
+                        <a class="link article-nav-previous" href="{{ url_for('ml_1_2_3_3') }}">Comparative Analysis of
+                            Transformation Methods</a>
+                    </div>
                     <div class="col-6 p-2">
                     </div>
                     <div class="col-3 p-2">
-                        <a class="link article-nav-next" href="{{ url_for('ml_1_2_3_5') }}">Transformations for Structured and Unstructured Data</a>
+                        <a class="link article-nav-next" href="{{ url_for('ml_1_2_3_5') }}">Transformations for
+                            Structured and Unstructured Data</a>
                     </div>
-            </div>
+                </div>
         </main>
     </div>
 </div>

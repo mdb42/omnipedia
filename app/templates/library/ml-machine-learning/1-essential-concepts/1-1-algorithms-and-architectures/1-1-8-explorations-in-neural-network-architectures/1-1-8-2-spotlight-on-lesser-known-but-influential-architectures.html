@@ -12,12 +12,14 @@
                 <!-- External navigation - Previous and Next -->
                 <div class="row">
                     <div class="col-3 p-2">
-                        <a class="link article-nav-previous" href="{{ url_for('ml_1_1_8_1') }}">Dissecting Famous Architectures</a>
-                    </div>                    
+                        <a class="link article-nav-previous" href="{{ url_for('ml_1_1_8_1') }}">Dissecting Famous
+                            Architectures</a>
+                    </div>
                     <div class="col-6 p-2">
                     </div>
                     <div class="col-3 p-2">
-                        <a class="link article-nav-next" href="{{ url_for('ml_1_1_8_3') }}">Transformers and Self-Attention</a>
+                        <a class="link article-nav-next" href="{{ url_for('ml_1_1_8_3') }}">Transformers and
+                            Self-Attention</a>
                     </div>
                 </div>
                 <br>
@@ -29,7 +31,7 @@
                     <h3 id="article-topic">Algorithms and Architectures</h3>
                     <h4 id="article-subtopic">Explorations in Neural Network Architectures</h4>
                     <br><br>
-                    <h1 id="article-title">Spotlight on Lesser Known but Influential Architectures</h1>
+                    <h1 id="article-title">Spotlight on Lesser-Known but Influential Architectures</h1>
                 </section>
 
                 <br>
@@ -37,58 +39,90 @@
                 <!-- Internal navigation outline -->
                 <div class="article-navigation text-center">
                     <!-- Adjust internal references for the current article, done in this format below...-->
-                    <a href="#name-of-first-section">Introduction</a><br>
-                    <a href="#next-section">Next Section</a><br>
+                    <a href="#introduction-to-lesser-known-architectures">Introduction</a><br>
+                    <a href="#inception-googlenet">Inception (GoogLeNet)</a><br>
+                    <a href="#densenet">DenseNet</a><br>
+                    <a href="#efficientnet">EfficientNet</a><br>
+                    <a href="#emerging-architectures">Emerging Architectures</a><br>
+                    <a href="#conclusion-celebrating-innovation-in-architecture">Conclusion: Celebrating Innovation in
+                        Architecture</a><br>
 
                 </div>
                 <br>
 
                 <!-- Article sections go here -->
-                <article id="1-1-1-2-evolution-of-algorithms">
+                <article id="1-1-8-2-spotlight-on-lesser-known-but-influential-architectures">
                     <!-- Section: Introduction -->
-                    <section id="name-of-first-section">
-                        <!-- Section content -->
+                    <section id="introduction-to-lesser-known-architectures">
                         <h3 class="text-center">Introduction</h3>
-                        <!-- Paragraphs for this section-->
-                        <p id="opening-statement">
-                            <!-- Opening statement goes here -->
-                            This article is under construction. This is placeholder text for the first paragraph. 
-                            Writing effectively for technical web publishing demands clarity, precision, and accessibility. 
-                            As authors, it's our duty to bridge the complex world of technology with readers from varied 
-                            backgrounds. This means distilling intricate concepts into digestible, engaging content that 
-                            invites exploration and understanding. Our writing should aim to illuminate, not intimidate; 
-                            to guide, not gatekeep. Remember, the goal is to share knowledge in a way that is as inclusive 
-                            as it is informative. Crafting articles with these principles in mind ensures that we not only 
-                            convey our message but also foster a community of learning and curiosity.
-                        </p>
-
-                        <p id="next-paragraph-etc">
-                            <!-- Next paragraph goes here and so on -->
-                            To achieve this, start with a clear structure: introduce the topic, explain its importance, 
-                            then delve into the details before concluding with a summary or future implications. Use a
-                            nalogies and real-world examples to anchor abstract concepts to familiar experiences. Break 
-                            down jargon, define key terms, and, whenever possible, link to additional resources for deeper 
-                            dives. Visual aids, such as diagrams and code snippets, can greatly enhance comprehension and 
-                            retention. Above all, embrace the iterative process of writing; feedback is invaluable. Engage 
-                            with your audience, learn from their questions, and refine your approach. In doing so, you 
-                            contribute to a vibrant ecosystem where technology is demystified and knowledge flows freely.
-                        </p>
-
-                        <!-- More paragraphs as necessary -->
-
+                        <p>While certain neural network architectures have gained widespread recognition for their
+                            foundational impact, the landscape of deep learning is continually enriched by lesser-known
+                            yet profoundly influential models. This article aims to spotlight these architectures,
+                            delving into their design principles, innovations, and the roles they play in advancing
+                            neural network efficiency and capability. By exploring architectures like Inception
+                            (GoogLeNet), DenseNet, and EfficientNet, alongside emerging models, readers will gain
+                            insight into the diverse and dynamic nature of deep learning research and development.</p>
+                        <!-- Note: Introduce the focus on lesser-known but influential neural network architectures. -->
                     </section>
 
-                    <section id="next-section">
-                        <!-- Section content -->
-                        <h3 class="text-center">Next Section</h3>
-                        <p id="beginning-of-next-section">
-                            Here is the beginning of the next section. This is where the first paragraph  of the section 
-                            will go... once it is written, which it has not been, yet.
-                        </p>
-
-                        <!-- More paragraphs as necessary -->
-
+                    <section id="inception-googlenet">
+                        <h3 class="text-center">Inception (GoogLeNet)</h3>
+                        <p>The Inception architecture, popularized by GoogLeNet, introduced the novel concept of the
+                            inception module, designed to optimize network depth and width while managing computational
+                            resource usage. This section discusses the inception module's design, how GoogLeNet's
+                            architecture facilitates the development of complex yet efficient network structures, and
+                            its broader influence on the field. The Inception architecture's innovative approach to
+                            layer design has inspired subsequent developments, pushing the envelope on what is
+                            achievable in neural network design.</p>
+                        <!-- Note: Discuss the design and impact of the Inception (GoogLeNet) architecture. -->
                     </section>
+
+                    <section id="densenet">
+                        <h3 class="text-center">DenseNet</h3>
+                        <p>DenseNet, short for Densely Connected Convolutional Networks, revolutionized neural network
+                            design by introducing densely connected convolutions. This architecture improves information
+                            flow between layers and significantly reduces the number of parameters needed, enhancing
+                            efficiency and reducing overfitting. This section explores DenseNet's approach to
+                            connectivity and parameter usage, highlighting its contributions to the development of deep
+                            networks that are both powerful and parsimonious.</p>
+                        <!-- Note: Explore the design and significance of the DenseNet architecture. -->
+                    </section>
+
+                    <section id="efficientnet">
+                        <h3 class="text-center">EfficientNet</h3>
+                        <p>EfficientNet stands out for its application of a compound scaling method, which
+                            systematically and simultaneously scales network width, depth, and resolution to achieve
+                            remarkable efficiency and effectiveness across various tasks. Detailing EfficientNet's
+                            scaling approach, this section examines how the architecture achieves superior performance
+                            with relatively fewer computational resources, marking a significant advancement in the
+                            quest for efficient and powerful neural networks.</p>
+                        <!-- Note: Detail the compound scaling method and impact of the EfficientNet architecture. -->
+                    </section>
+
+                    <section id="emerging-architectures">
+                        <h3 class="text-center">Emerging Architectures</h3>
+                        <p>The frontier of neural network design is constantly being expanded by innovative
+                            architectures that challenge conventional approaches and introduce novel solutions. This
+                            section highlights recent and lesser-known architectures that are notable for their unique
+                            design, efficiency, or performance in specific tasks or competitions. By showcasing these
+                            emerging models, we aim to provide a glimpse into the future directions of neural network
+                            innovation, emphasizing the ongoing exploration and experimentation that drives the field
+                            forward.</p>
+                        <!-- Note: Highlight emerging and innovative neural network architectures that are pushing the boundaries of the field. -->
+                    </section>
+
+                    <section id="conclusion-celebrating-innovation-in-architecture">
+                        <h3 class="text-center">Conclusion: Celebrating Innovation in Architecture</h3>
+                        <p>In conclusion, the exploration of lesser-known but influential architectures such as
+                            Inception (GoogLeNet), DenseNet, and EfficientNet, along with emerging models, underscores
+                            the rich diversity and innovation present in neural network design. These architectures not
+                            only contribute to the advancement of deep learning technology but also inspire continued
+                            research and development. As the field progresses, recognizing and understanding these
+                            innovations is crucial for appreciating the depth and dynamism of neural network
+                            architecture and its impact on the broader landscape of artificial intelligence.</p>
+                        <!-- Note: Summarize the exploration of lesser-known but influential and emerging neural network architectures. -->
+                    </section>
+
 
                     <!-- More sections as necessary -->
 
@@ -99,14 +133,16 @@
                 <!-- External navigation - Previous and Next -->
                 <div class="row">
                     <div class="col-3 p-2">
-                        <a class="link article-nav-previous" href="{{ url_for('ml_1_1_8_1') }}">Dissecting Famous Architectures</a>
-                    </div>                    
+                        <a class="link article-nav-previous" href="{{ url_for('ml_1_1_8_1') }}">Dissecting Famous
+                            Architectures</a>
+                    </div>
                     <div class="col-6 p-2">
                     </div>
                     <div class="col-3 p-2">
-                        <a class="link article-nav-next" href="{{ url_for('ml_1_1_8_3') }}">Transformers and Self-Attention</a>
+                        <a class="link article-nav-next" href="{{ url_for('ml_1_1_8_3') }}">Transformers and
+                            Self-Attention</a>
                     </div>
-            </div>
+                </div>
         </main>
     </div>
 </div>

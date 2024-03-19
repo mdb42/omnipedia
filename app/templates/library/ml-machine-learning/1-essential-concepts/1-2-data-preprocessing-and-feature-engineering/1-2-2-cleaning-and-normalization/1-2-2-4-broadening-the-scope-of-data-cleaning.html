@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}Omnipedia - Broadening the Scope of Data Cleaning{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="row">
+        <!-- Main Article Content -->
+        <main class="col-md-12 article-main-content">
+            <div class="content-default">
+
+                <!-- External navigation - Previous and Next -->
+                <div class="row">
+                    <div class="col-3 p-2">
+                        <a class="link article-nav-previous" href="{{ url_for('ml_1_2_2_3') }}">Automating Data
+                            Cleaning</a>
+                    </div>
+                    <div class="col-6 p-2">
+                    </div>
+                    <div class="col-3 p-2">
+                        <a class="link article-nav-next" href="{{ url_for('ml_1_2_2_5') }}">Normalization vs.
+                            Standardization</a>
+                    </div>
+                </div>
+                <br>
+                <br>
+
+                <!-- Introduction to article context -->
+                <section class="article-context text-center">
+                    <h2 id="article-category">Essential Concepts</h2>
+                    <h3 id="article-topic">Data Preprocessing and Feature Engineering</h3>
+                    <h4 id="article-subtopic">Cleaning and Normalization</h4>
+                    <br><br>
+                    <h1 id="article-title">Broadening the Scope of Data Cleaning</h1>
+                </section>
+
+                <br>
+
+                <!-- Internal navigation outline -->
+                <div class="article-navigation text-center">
+                    <!-- Adjust internal references for the current article, done in this format below...-->
+                    <a href="#overview-of-data-cleaning-importance">Overview of Data Cleaning Importance</a><br>
+                    <a href="#beyond-normalization-and-standardization">Beyond Normalization and Standardization</a><br>
+                    <a href="#practical-application-and-techniques">Practical Application and Techniques</a><br>
+                    <a href="#conclusion-the-essential-role-of-data-cleaning">Conclusion: The Essential Role of Data
+                        Cleaning</a><br>
+                </div>
+                <br>
+
+                <!-- Article sections go here -->
+                <article id="1-2-2-4-boradening-the-scope-of-data-cleaning">
+                    <!-- Section: Introduction -->
+                    <section id="overview-of-data-cleaning-importance">
+                        <h3 class="text-center">Overview of Data Cleaning Importance</h3>
+                        <p>Data cleaning is an expansive domain encompassing numerous practices essential for the
+                            preparation of data for machine learning. While normalization and standardization are
+                            pivotal, they represent just a fraction of the comprehensive data cleaning spectrum. This
+                            introductory section sets the stage for understanding the multifaceted nature of data
+                            cleaning, highlighting its critical role in ensuring data integrity, enhancing model
+                            performance, and facilitating efficient training processes.</p>
+                    </section>
+
+                    <!-- Expanded Focus -->
+                    <section id="beyond-normalization-and-standardization">
+                        <h3 class="text-center">Beyond Normalization and Standardization</h3>
+                        <p>While normalization and standardization are key to aligning the scale and distribution of
+                            data features, effective data cleaning also involves addressing issues like missing values,
+                            duplicate data, incorrect or inconsistent data entries, and more. This section delves into a
+                            variety of data cleaning practices, providing a broader perspective on the methods and
+                            techniques used to ensure data quality. By exploring these additional aspects, readers will
+                            gain a comprehensive view of the data cleaning landscape, appreciating its complexity and
+                            the necessity for a holistic approach.</p>
+                    </section>
+
+                    <!-- Application and Techniques -->
+                    <section id="practical-application-and-techniques">
+                        <h3 class="text-center">Practical Application and Techniques</h3>
+                        <p>Applying the right data cleaning techniques at the right time is crucial for maximizing the
+                            quality and usability of data. This section offers guidance on the practical application of
+                            a broad range of data cleaning techniques, discussing how to effectively integrate them into
+                            the data preparation workflow. From automated tools and software solutions to manual checks
+                            and balances, readers will learn how to customize their data cleaning processes to fit the
+                            specific needs of their machine learning projects, ensuring the data is optimally prepared
+                            for analysis and modeling.</p>
+                    </section>
+
+                    <!-- Conclusion -->
+                    <section id="conclusion-the-essential-role-of-data-cleaning">
+                        <h3 class="text-center">Conclusion: The Essential Role of Data Cleaning</h3>
+                        <p>In conclusion, data cleaning extends well beyond normalization and standardization,
+                            encompassing a wide array of techniques aimed at improving data quality. This article has
+                            broadened the perspective on data cleaning in machine learning, emphasizing its significance
+                            across various stages of data preparation and analysis. As the foundation of any successful
+                            machine learning project, rigorous and comprehensive data cleaning practices are
+                            indispensable for developing models that are both accurate and efficient. Embracing the full
+                            scope of data cleaning is essential for leveraging the true potential of machine learning.
+                        </p>
+                    </section>
+
+
+
+                    <!-- More sections as necessary -->
+
+                </article>
+
+                <br><br>
+
+                <!-- External navigation - Previous and Next -->
+                <div class="row">
+                    <div class="col-3 p-2">
+                        <a class="link article-nav-previous" href="{{ url_for('ml_1_2_2_3') }}">Automating Data
+                            Cleaning</a>
+                    </div>
+                    <div class="col-6 p-2">
+                    </div>
+                    <div class="col-3 p-2">
+                        <a class="link article-nav-next" href="{{ url_for('ml_1_2_2_5') }}">Normalization vs.
+                            Standardization</a>
+                    </div>
+                </div>
+        </main>
+    </div>
+</div>
+{% endblock %}
+
+{% block flash_messages %}
+{{ super() }}
+{% endblock %}
+
+{% block footer %}
+{{ super() }}
+{% endblock %}
+```

@@ -12,12 +12,14 @@
                 <!-- External navigation - Previous and Next -->
                 <div class="row">
                     <div class="col-3 p-2">
-                        <a class="link article-nav-previous" href="{{ url_for('ml_1_2_3_4') }}">Advanced Encoding for Categorical Data</a>
-                    </div>                    
+                        <a class="link article-nav-previous" href="{{ url_for('ml_1_2_3_4') }}">Advanced Encoding for
+                            Categorical Data</a>
+                    </div>
                     <div class="col-6 p-2">
                     </div>
                     <div class="col-3 p-2">
-                        <a class="link article-nav-next" href="{{ url_for('ml_1_2_3_6') }}">Enhancing Transformation Techniques Through Examples</a>
+                        <a class="link article-nav-next" href="{{ url_for('ml_1_2_3_6') }}">Enhancing Transformation
+                            Techniques Through Examples</a>
                     </div>
                 </div>
                 <br>
@@ -37,58 +39,71 @@
                 <!-- Internal navigation outline -->
                 <div class="article-navigation text-center">
                     <!-- Adjust internal references for the current article, done in this format below...-->
-                    <a href="#name-of-first-section">Introduction</a><br>
-                    <a href="#next-section">Next Section</a><br>
+                    <a href="#logarithmic-and-power-transformations">Logarithmic and Power Transformations</a><br>
+                    <a href="#binning-techniques">Binning Techniques</a><br>
+                    <a href="#fourier-and-wavelet-transforms-for-time-series">Fourier and Wavelet Transforms for Time
+                        Series</a><br>
+                    <a href="#feature-hashing-for-high-dimensional-data">Feature Hashing for High-Dimensional Data</a><br>
+                    <a href="#conclusion-enhancing-data-transformation">Conclusion: Enhancing Data Transformation</a><br>
+                    
 
                 </div>
                 <br>
 
                 <!-- Article sections go here -->
-                <article id="1-1-1-2-evolution-of-algorithms">
+                <article id="1-2-3-5-transformations-for-structured-and-unstructured-data">
                     <!-- Section: Introduction -->
-                    <section id="name-of-first-section">
-                        <!-- Section content -->
-                        <h3 class="text-center">Introduction</h3>
-                        <!-- Paragraphs for this section-->
-                        <p id="opening-statement">
-                            <!-- Opening statement goes here -->
-                            This article is under construction. This is placeholder text for the first paragraph. 
-                            Writing effectively for technical web publishing demands clarity, precision, and accessibility. 
-                            As authors, it's our duty to bridge the complex world of technology with readers from varied 
-                            backgrounds. This means distilling intricate concepts into digestible, engaging content that 
-                            invites exploration and understanding. Our writing should aim to illuminate, not intimidate; 
-                            to guide, not gatekeep. Remember, the goal is to share knowledge in a way that is as inclusive 
-                            as it is informative. Crafting articles with these principles in mind ensures that we not only 
-                            convey our message but also foster a community of learning and curiosity.
-                        </p>
-
-                        <p id="next-paragraph-etc">
-                            <!-- Next paragraph goes here and so on -->
-                            To achieve this, start with a clear structure: introduce the topic, explain its importance, 
-                            then delve into the details before concluding with a summary or future implications. Use a
-                            nalogies and real-world examples to anchor abstract concepts to familiar experiences. Break 
-                            down jargon, define key terms, and, whenever possible, link to additional resources for deeper 
-                            dives. Visual aids, such as diagrams and code snippets, can greatly enhance comprehension and 
-                            retention. Above all, embrace the iterative process of writing; feedback is invaluable. Engage 
-                            with your audience, learn from their questions, and refine your approach. In doing so, you 
-                            contribute to a vibrant ecosystem where technology is demystified and knowledge flows freely.
-                        </p>
-
-                        <!-- More paragraphs as necessary -->
-
+                    <section id="logarithmic-and-power-transformations">
+                        <h3 class="text-center">Logarithmic and Power Transformations</h3>
+                        <p>Logarithmic and power transformations are pivotal for addressing skewed data distributions
+                            and elucidating multiplicative relationships within data. This section provides step-by-step
+                            tutorials on implementing these transformations, demonstrating their effectiveness in
+                            normalizing data distributions and improving the linearity of relationships between
+                            variables. These techniques are particularly valuable for structured data, where such
+                            transformations can significantly enhance model accuracy and interpretability.</p>
                     </section>
 
-                    <section id="next-section">
-                        <!-- Section content -->
-                        <h3 class="text-center">Next Section</h3>
-                        <p id="beginning-of-next-section">
-                            Here is the beginning of the next section. This is where the first paragraph  of the section 
-                            will go... once it is written, which it has not been, yet.
-                        </p>
-
-                        <!-- More paragraphs as necessary -->
-
+                    <section id="binning-techniques">
+                        <h3 class="text-center">Binning Techniques</h3>
+                        <p>Binning and discretization offer powerful methods for transforming continuous variables into
+                            categorical or ordinal formats, facilitating their use in various machine learning models.
+                            This section explores fixed-width and adaptive binning methods, detailing their application
+                            and the considerations involved in choosing between these approaches. By categorizing
+                            continuous data into bins, practitioners can uncover patterns and relationships that might
+                            not be apparent in raw numerical data, adding depth to data analysis.</p>
                     </section>
+
+                    <section id="fourier-and-wavelet-transforms-for-time-series">
+                        <h3 class="text-center">Fourier and Wavelet Transforms for Time Series</h3>
+                        <p>Fourier and wavelet transforms represent advanced techniques for analyzing time series data,
+                            enabling the extraction of critical features such as trends, seasonality, and cyclic
+                            patterns. This section delves into the application of these transforms for noise reduction,
+                            capturing seasonality, and feature extraction, illustrating how they can be leveraged to
+                            refine time series analysis and enhance the predictive power of models.</p>
+                    </section>
+
+                    <section id="feature-hashing-for-high-dimensional-data">
+                        <h3 class="text-center">Feature Hashing for High-Dimensional Data</h3>
+                        <p>Feature hashing, also known as the hashing trick, provides a streamlined approach to handling
+                            high-dimensional data, reducing dimensionality while preserving the essential information.
+                            This section discusses the principles of feature hashing, its implementation, and its
+                            implications for model size and interpretability. By applying feature hashing, practitioners
+                            can manage large-scale datasets more efficiently, ensuring that models remain
+                            computationally feasible without sacrificing significant information.</p>
+                    </section>
+
+                    <section id="conclusion-enhancing-data-transformation">
+                        <h3 class="text-center">Conclusion: Enhancing Data Transformation</h3>
+                        <p>In conclusion, the array of transformation techniques for structured and unstructured data
+                            highlighted in this article offers practitioners a toolkit for addressing a wide range of
+                            data preparation challenges. From normalizing skewed distributions to discretizing
+                            continuous variables and analyzing time series data, these methods enhance the analytical
+                            value of data, improving the performance and interpretability of machine learning models. As
+                            data continues to grow in complexity and volume, leveraging these transformation techniques
+                            will be crucial for extracting meaningful insights and achieving robust analytical outcomes.
+                        </p>
+                    </section>
+
 
                     <!-- More sections as necessary -->
 
@@ -99,14 +114,16 @@
                 <!-- External navigation - Previous and Next -->
                 <div class="row">
                     <div class="col-3 p-2">
-                        <a class="link article-nav-previous" href="{{ url_for('ml_1_2_3_4') }}">Advanced Encoding for Categorical Data</a>
-                    </div>                    
+                        <a class="link article-nav-previous" href="{{ url_for('ml_1_2_3_4') }}">Advanced Encoding for
+                            Categorical Data</a>
+                    </div>
                     <div class="col-6 p-2">
                     </div>
                     <div class="col-3 p-2">
-                        <a class="link article-nav-next" href="{{ url_for('ml_1_2_3_6') }}">Enhancing Transformation Techniques Through Examples</a>
+                        <a class="link article-nav-next" href="{{ url_for('ml_1_2_3_6') }}">Enhancing Transformation
+                            Techniques Through Examples</a>
                     </div>
-            </div>
+                </div>
         </main>
     </div>
 </div>

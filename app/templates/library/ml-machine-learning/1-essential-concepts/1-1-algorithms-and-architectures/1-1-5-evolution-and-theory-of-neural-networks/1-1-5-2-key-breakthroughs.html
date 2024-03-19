@@ -12,12 +12,14 @@
                 <!-- External navigation - Previous and Next -->
                 <div class="row">
                     <div class="col-3 p-2">
-                        <a class="link article-nav-previous" href="{{ url_for('ml_1_1_5_1') }}">From Perceptrons to Deep Networks</a>
-                    </div>                    
+                        <a class="link article-nav-previous" href="{{ url_for('ml_1_1_5_1') }}">From Perceptrons to Deep
+                            Networks</a>
+                    </div>
                     <div class="col-6 p-2">
                     </div>
                     <div class="col-3 p-2">
-                        <a class="link article-nav-next" href="{{ url_for('ml_1_1_5_3') }}">Convolutional Neural Networks (CNNs)</a>
+                        <a class="link article-nav-next" href="{{ url_for('ml_1_1_5_3') }}">Convolutional Neural
+                            Networks (CNNs)</a>
                     </div>
                 </div>
                 <br>
@@ -37,58 +39,92 @@
                 <!-- Internal navigation outline -->
                 <div class="article-navigation text-center">
                     <!-- Adjust internal references for the current article, done in this format below...-->
-                    <a href="#name-of-first-section">Introduction</a><br>
-                    <a href="#next-section">Next Section</a><br>
+                    <a href="#introduction-to-key-breakthroughs">Introduction</a><br>
+                    <a href="#backpropagation">Backpropagation</a><br>
+                    <a href="#convolutional-neural-networks-cnn">Convolutional Neural Networks (CNNs)</a><br>
+                    <a href="#recurrent-neural-networks-and-lstms">Recurrent Neural Networks (RNNs) and LSTMs</a><br>
+                    <a href="#attention-and-transformers">Attention and Transformers</a><br>
+                    <a href="#conclusion-reflecting-on-neural-network-innovations">Conclusion: Reflecting on Neural Network
+                        Innovations</a><br>
 
                 </div>
                 <br>
 
                 <!-- Article sections go here -->
-                <article id="1-1-1-2-evolution-of-algorithms">
+                <article id="1-1-5-2-key-breakthroughs">
                     <!-- Section: Introduction -->
-                    <section id="name-of-first-section">
-                        <!-- Section content -->
+                    <section id="introduction-to-key-breakthroughs">
                         <h3 class="text-center">Introduction</h3>
-                        <!-- Paragraphs for this section-->
-                        <p id="opening-statement">
-                            <!-- Opening statement goes here -->
-                            This article is under construction. This is placeholder text for the first paragraph. 
-                            Writing effectively for technical web publishing demands clarity, precision, and accessibility. 
-                            As authors, it's our duty to bridge the complex world of technology with readers from varied 
-                            backgrounds. This means distilling intricate concepts into digestible, engaging content that 
-                            invites exploration and understanding. Our writing should aim to illuminate, not intimidate; 
-                            to guide, not gatekeep. Remember, the goal is to share knowledge in a way that is as inclusive 
-                            as it is informative. Crafting articles with these principles in mind ensures that we not only 
-                            convey our message but also foster a community of learning and curiosity.
-                        </p>
-
-                        <p id="next-paragraph-etc">
-                            <!-- Next paragraph goes here and so on -->
-                            To achieve this, start with a clear structure: introduce the topic, explain its importance, 
-                            then delve into the details before concluding with a summary or future implications. Use a
-                            nalogies and real-world examples to anchor abstract concepts to familiar experiences. Break 
-                            down jargon, define key terms, and, whenever possible, link to additional resources for deeper 
-                            dives. Visual aids, such as diagrams and code snippets, can greatly enhance comprehension and 
-                            retention. Above all, embrace the iterative process of writing; feedback is invaluable. Engage 
-                            with your audience, learn from their questions, and refine your approach. In doing so, you 
-                            contribute to a vibrant ecosystem where technology is demystified and knowledge flows freely.
-                        </p>
-
-                        <!-- More paragraphs as necessary -->
-
+                        <p>The landscape of neural networks and deep learning has been shaped by several key
+                            breakthroughs, each introducing new paradigms and capabilities that have expanded the
+                            field's horizons. This article explores these pivotal innovations, from the introduction of
+                            backpropagation, which enabled efficient learning in neural networks, to the development of
+                            specialized architectures like CNNs and RNNs, and the revolutionary impact of attention
+                            mechanisms and transformers. Understanding these breakthroughs provides a foundation for
+                            appreciating the current state and future potential of neural network technologies.</p>
+                        <!-- Note: Provide an overview of the significant breakthroughs in neural network development, setting the stage for detailed exploration. -->
+                    </section>
+                    <section id="backpropagation">
+                        <h3 class="text-center">Backpropagation</h3>
+                        <p>The introduction of backpropagation marked a turning point in neural network training,
+                            allowing models to adjust and learn from errors through gradient descent. This section
+                            discusses the development and impact of backpropagation, detailing the mathematical
+                            principles that enable it to efficiently propagate errors backward through the network to
+                            update weights. The implementation of backpropagation transformed neural networks into
+                            dynamic learning systems, capable of tackling more complex tasks than ever before.</p>
+                        <!-- Note: Detail the concept, development, and impact of backpropagation in neural network learning. -->
                     </section>
 
-                    <section id="next-section">
-                        <!-- Section content -->
-                        <h3 class="text-center">Next Section</h3>
-                        <p id="beginning-of-next-section">
-                            Here is the beginning of the next section. This is where the first paragraph  of the section 
-                            will go... once it is written, which it has not been, yet.
-                        </p>
-
-                        <!-- More paragraphs as necessary -->
-
+                    <section id="convolutional-neural-networks-cnn">
+                        <h3 class="text-center">Convolutional Neural Networks (CNNs)</h3>
+                        <p>Convolutional Neural Networks represent a significant advancement in neural network
+                            architecture, specifically designed to process data with a grid-like topology, such as
+                            images. This section explores the breakthrough of CNNs, focusing on their ability to
+                            recognize spatial hierarchies in data, which has led to their dominance in image processing
+                            and related tasks. We'll discuss the structure of CNNs, including convolutional layers and
+                            pooling layers, and how these components contribute to their success in handling
+                            high-dimensional spatial data.</p>
+                        <!-- Note: Explore the development, structure, and applications of CNNs in handling spatial data. -->
                     </section>
+
+                    <section id="recurrent-neural-networks-and-lstms">
+                        <h3 class="text-center">Recurrent Neural Networks (RNNs) and LSTMs</h3>
+                        <p>Recurrent Neural Networks and their refinement through Long Short-Term Memory (LSTM) networks
+                            marked a critical evolution in the ability of neural networks to process sequential data.
+                            This section highlights the development of RNNs for modeling time-dependent data and how
+                            LSTMs addressed the challenge of learning long-term dependencies. The discussion will cover
+                            the unique architecture of RNNs and LSTMs and their applications in domains requiring the
+                            analysis of sequential information, such as language modeling and time series prediction.
+                        </p>
+                        <!-- Note: Highlight the importance of RNNs and LSTMs in processing sequential data and addressing long-term dependencies. -->
+                    </section>
+
+                    <section id="attention-and-transformers">
+                        <h3 class="text-center">Attention and Transformers</h3>
+                        <p>The introduction of attention mechanisms and the development of transformer models have had a
+                            transformative impact on various domains, particularly in natural language processing (NLP).
+                            This section discusses the breakthrough of attention mechanisms, which allow models to focus
+                            on relevant parts of the input data, and the architecture of transformers, which leverage
+                            attention to achieve state-of-the-art results in tasks such as machine translation, text
+                            generation, and more. We'll delve into the principles behind transformers and their
+                            significance in pushing the boundaries of what's possible in NLP and beyond.</p>
+                        <!-- Note: Discuss the development and transformative impact of attention mechanisms and transformers, especially in NLP. -->
+                    </section>
+
+                    <section id="conclusion-reflecting-on-neural-network-innovations">
+                        <h3 class="text-center">Conclusion: Reflecting on Neural Network Innovations</h3>
+                        <p>In reflecting on the key breakthroughs in neural network and deep learning technologies, it's
+                            clear that each innovation has contributed to a significant expansion in the field's
+                            capabilities and applications. From the foundational concept of backpropagation to the
+                            architectural innovations of CNNs, RNNs, and the revolutionary introduction of attention and
+                            transformers, these developments have collectively propelled neural networks to the
+                            forefront of artificial intelligence research and application. As we look to the future,
+                            these breakthroughs not only represent milestones in our understanding and utilization of
+                            neural networks but also serve as a foundation for the next generation of advancements in
+                            the field.</p>
+                        <!-- Note: Summarize the exploration of significant breakthroughs in neural network technology, emphasizing their collective impact on the advancement of the field. -->
+                    </section>
+
 
                     <!-- More sections as necessary -->
 
@@ -99,14 +135,16 @@
                 <!-- External navigation - Previous and Next -->
                 <div class="row">
                     <div class="col-3 p-2">
-                        <a class="link article-nav-previous" href="{{ url_for('ml_1_1_5_1') }}">From Perceptrons to Deep Networks</a>
-                    </div>                    
+                        <a class="link article-nav-previous" href="{{ url_for('ml_1_1_5_1') }}">From Perceptrons to Deep
+                            Networks</a>
+                    </div>
                     <div class="col-6 p-2">
                     </div>
                     <div class="col-3 p-2">
-                        <a class="link article-nav-next" href="{{ url_for('ml_1_1_5_3') }}">Convolutional Neural Networks (CNNs)</a>
+                        <a class="link article-nav-next" href="{{ url_for('ml_1_1_5_3') }}">Convolutional Neural
+                            Networks (CNNs)</a>
                     </div>
-            </div>
+                </div>
         </main>
     </div>
 </div>

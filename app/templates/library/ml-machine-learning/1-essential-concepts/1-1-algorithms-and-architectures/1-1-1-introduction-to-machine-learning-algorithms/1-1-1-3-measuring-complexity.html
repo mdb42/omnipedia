@@ -12,8 +12,9 @@
                 <!-- External navigation - Previous and Next -->
                 <div class="row">
                     <div class="col-3 p-2">
-                        <a class="link article-nav-previous" href="{{ url_for('ml_1_1_1_2') }}">Evolution of Algorithms</a>
-                    </div>                    
+                        <a class="link article-nav-previous" href="{{ url_for('ml_1_1_1_2') }}">Evolution of
+                            Algorithms</a>
+                    </div>
                     <div class="col-6 p-2">
                     </div>
                     <div class="col-3 p-2">
@@ -37,60 +38,77 @@
                 <!-- Internal navigation outline -->
                 <div class="article-navigation text-center">
                     <!-- Adjust internal references for the current article, done in this format below...-->
-                    <a href="#name-of-first-section">Introduction</a><br>
-                    <a href="#next-section">Next Section</a><br>
-
+                    <a href="#introduction-to-measuring-complexity">Introduction</a><br>
+                    <a href="#metrics-for-measuring-complexity">Metrics for Measuring Complexity</a><br>
+                    <a href="#assessing-model-complexity">Assessing Model Complexity</a><br>
+                    <a href="#managing-complexity-in-model-development">Managing Complexity in Model Development</a><br>
+                    <a href="#practical-examples-and-case-studies">Practical Examples and Case Studies</a><br>
+                    <a href="#conclusion-reflections-on-model-complexity">Conclusion: Reflections on Model Complexity</a><br>
                 </div>
                 <br>
 
                 <!-- Article sections go here -->
-                <article id="1-1-1-2-evolution-of-algorithms">
+                <article id="1-1-1-3-measuring-complexity">
                     <!-- Section: Introduction -->
-                    <section id="name-of-first-section">
-                        <!-- Section content -->
+                    <section id="introduction-to-measuring-complexity">
                         <h3 class="text-center">Introduction</h3>
-                        <!-- Paragraphs for this section-->
-                        <p id="opening-statement">
-                            <!-- Opening statement goes here -->
-                            This article is under construction. This is placeholder text for the first paragraph. 
-                            Writing effectively for technical web publishing demands clarity, precision, and accessibility. 
-                            As authors, it's our duty to bridge the complex world of technology with readers from varied 
-                            backgrounds. This means distilling intricate concepts into digestible, engaging content that 
-                            invites exploration and understanding. Our writing should aim to illuminate, not intimidate; 
-                            to guide, not gatekeep. Remember, the goal is to share knowledge in a way that is as inclusive 
-                            as it is informative. Crafting articles with these principles in mind ensures that we not only 
-                            convey our message but also foster a community of learning and curiosity.
-                        </p>
-
-                        <p id="next-paragraph-etc">
-                            <!-- Next paragraph goes here and so on -->
-                            To achieve this, start with a clear structure: introduce the topic, explain its importance, 
-                            then delve into the details before concluding with a summary or future implications. Use a
-                            nalogies and real-world examples to anchor abstract concepts to familiar experiences. Break 
-                            down jargon, define key terms, and, whenever possible, link to additional resources for deeper 
-                            dives. Visual aids, such as diagrams and code snippets, can greatly enhance comprehension and 
-                            retention. Above all, embrace the iterative process of writing; feedback is invaluable. Engage 
-                            with your audience, learn from their questions, and refine your approach. In doing so, you 
-                            contribute to a vibrant ecosystem where technology is demystified and knowledge flows freely.
-                        </p>
-
-                        <!-- More paragraphs as necessary -->
-
+                        <p>This article delves into the methodologies and metrics used to measure the complexity of
+                            machine learning models. Understanding model complexity is crucial for optimizing
+                            performance, preventing overfitting, and ensuring efficient use of computational resources.
+                            We'll explore various dimensions of complexity, from model size and the number of parameters
+                            to training time and computational demands, offering insights into how these factors
+                            influence a model's behavior and performance.</p>
+                        <!-- Note: Set the stage for a deep dive into the aspects of model complexity, highlighting its importance in model selection and optimization. -->
+                    </section>
+                    <section id="metrics-for-measuring-complexity">
+                        <h3 class="text-center">Metrics for Measuring Complexity</h3>
+                        <p>In this section, we'll outline the key metrics used to quantify model complexity. This
+                            includes model size, reflecting the overall structure; the depth and the number of layers in
+                            neural networks; the number of parameters, indicating the model's capacity to learn; as well
+                            as training time and computational requirements, which bear on the practicality of model use
+                            and deployment.</p>
+                        <!-- Note: Detail each metric, providing examples of how they can be calculated and interpreted in the context of different types of machine learning models. -->
                     </section>
 
-                    <section id="next-section">
-                        <!-- Section content -->
-                        <h3 class="text-center">Next Section</h3>
-                        <p id="beginning-of-next-section">
-                            Here is the beginning of the next section. This is where the first paragraph  of the section 
-                            will go... once it is written, which it has not been, yet.
-                        </p>
-
-                        <!-- More paragraphs as necessary -->
-
+                    <section id="assessing-model-complexity">
+                        <h3 class="text-center">Assessing Model Complexity</h3>
+                        <p>Assessing the complexity of a model involves more than just quantitative measures; it
+                            requires understanding the trade-offs related to model performance, such as the balance
+                            between overfitting and underfitting. This section will offer practical guidance on how to
+                            evaluate and compare the complexity of different models, taking into account these
+                            trade-offs and the specific requirements of the task at hand.</p>
+                        <!-- Note: Discuss methods for assessing model complexity in practice, including comparative analysis and the consideration of specific application contexts. -->
                     </section>
 
-                    <!-- More sections as necessary -->
+                    <section id="managing-complexity-in-model-development">
+                        <h3 class="text-center">Managing Complexity in Model Development</h3>
+                        <p>Effectively managing model complexity is key to achieving optimal model performance. Here,
+                            we'll explore strategies for balancing complexity, such as simplifying models to prevent
+                            overfitting, using regularization techniques, and adopting model selection strategies that
+                            consider computational efficiency and learning capacity.</p>
+                        <!-- Note: Provide strategies for managing complexity during the model development process, emphasizing approaches to minimize overfitting while maintaining or enhancing model performance. -->
+                    </section>
+
+                    <section id="practical-examples-and-case-studies">
+                        <h3 class="text-center">Practical Examples and Case Studies</h3>
+                        <p>To illustrate the concepts discussed, this section will present practical examples and case
+                            studies showing how complexity metrics have been applied in real-world scenarios. We'll
+                            examine how different models were assessed and optimized for complexity, highlighting the
+                            decision-making process and outcomes.</p>
+                        <!-- Note: Use real-world examples and case studies to demonstrate the application of complexity measurement and management techniques in practical settings. -->
+                    </section>
+
+                    <section id="conclusion-reflections-on-model-complexity">
+                        <h3 class="text-center">Conclusion: Reflections on Model Complexity</h3>
+                        <p>In conclusion, measuring and managing model complexity are pivotal aspects of machine
+                            learning development. This article has provided an overview of the metrics and methodologies
+                            for assessing model complexity, along with practical advice for navigating the trade-offs
+                            involved in optimizing model performance. By thoughtfully measuring and managing complexity,
+                            practitioners can enhance the efficiency, effectiveness, and generalizability of machine
+                            learning models.</p>
+                        <!-- Note: Summarize the key points made throughout the article, reinforcing the importance of a nuanced approach to model complexity in machine learning. -->
+                    </section>
+
 
                 </article>
 
@@ -99,14 +117,15 @@
                 <!-- External navigation - Previous and Next -->
                 <div class="row">
                     <div class="col-3 p-2">
-                        <a class="link article-nav-previous" href="{{ url_for('ml_1_1_1_2') }}">Evolution of Algorithms</a>
-                    </div>                    
+                        <a class="link article-nav-previous" href="{{ url_for('ml_1_1_1_2') }}">Evolution of
+                            Algorithms</a>
+                    </div>
                     <div class="col-6 p-2">
                     </div>
                     <div class="col-3 p-2">
                         <a class="link article-nav-next" href="{{ url_for('ml_1_1_1_4') }}">Complexity's Impact</a>
                     </div>
-            </div>
+                </div>
         </main>
     </div>
 </div>
