@@ -480,9 +480,9 @@ def ml_1_3_1_1():
 def ml_1_3_1_2():
     return render_template('/library/ml-machine-learning/1-essential-concepts/1-3-optimization-techniques/1-3-1-fundamentals-of-optimization/1-3-1-2-optimization-landscape.html')
 
-@app.route('/library/machine-learning/1-3-1-3-gradient-descent-and-variants')
+@app.route('/library/machine-learning/1-3-1-3-intuition-and-mathematics-of-gradient-descent')
 def ml_1_3_1_3():
-    return render_template('/library/ml-machine-learning/1-essential-concepts/1-3-optimization-techniques/1-3-1-fundamentals-of-optimization/1-3-1-3-gradient-descent-and-variants.html')
+    return render_template('/library/ml-machine-learning/1-essential-concepts/1-3-optimization-techniques/1-3-1-fundamentals-of-optimization/1-3-1-3-intuition-and-mathematics-of-gradient-descent.html')
 
 @app.route('/library/machine-learning/1-3-1-4-exploring-variants-of-gradient-descent')
 def ml_1_3_1_4():

@@ -12,12 +12,14 @@
                 <!-- External navigation - Previous and Next -->
                 <div class="row">
                     <div class="col-3 p-2">
-                        <a class="link article-nav-previous" href="{{ url_for('ml_1_3_1_3') }}">Gradient Descent and Variants</a>
-                    </div>                    
+                        <a class="link article-nav-previous" href="{{ url_for('ml_1_3_1_3') }}">Intuition and
+                            Mathematics of Gradient Descent</a>
+                    </div>
                     <div class="col-6 p-2">
                     </div>
                     <div class="col-3 p-2">
-                        <a class="link article-nav-next" href="{{ url_for('ml_1_3_2_1') }}">Convergence in Optimization</a>
+                        <a class="link article-nav-next" href="{{ url_for('ml_1_3_2_1') }}">Convergence in
+                            Optimization</a>
                     </div>
                 </div>
                 <br>
@@ -37,58 +39,53 @@
                 <!-- Internal navigation outline -->
                 <div class="article-navigation text-center">
                     <!-- Adjust internal references for the current article, done in this format below...-->
-                    <a href="#name-of-first-section">Introduction</a><br>
-                    <a href="#next-section">Next Section</a><br>
+                    <a href="#batch-mini-batch-and-stochastic">Batch, Mini-Batch, and Stochastic</a> <br>
+                    <a href="#use-cases-and-suitability">Use Cases and Suitability</a> <br>
+                    <a href="#conclusion-navigating-the-variants">Conclusion: Navigating the Variants</a>
 
                 </div>
                 <br>
 
                 <!-- Article sections go here -->
-                <article id="1-1-1-2-evolution-of-algorithms">
+                <article id="1-3-1-4-exploring-variants-of-gradient-descent">
                     <!-- Section: Introduction -->
-                    <section id="name-of-first-section">
-                        <!-- Section content -->
-                        <h3 class="text-center">Introduction</h3>
-                        <!-- Paragraphs for this section-->
-                        <p id="opening-statement">
-                            <!-- Opening statement goes here -->
-                            This article is under construction. This is placeholder text for the first paragraph. 
-                            Writing effectively for technical web publishing demands clarity, precision, and accessibility. 
-                            As authors, it's our duty to bridge the complex world of technology with readers from varied 
-                            backgrounds. This means distilling intricate concepts into digestible, engaging content that 
-                            invites exploration and understanding. Our writing should aim to illuminate, not intimidate; 
-                            to guide, not gatekeep. Remember, the goal is to share knowledge in a way that is as inclusive 
-                            as it is informative. Crafting articles with these principles in mind ensures that we not only 
-                            convey our message but also foster a community of learning and curiosity.
-                        </p>
-
-                        <p id="next-paragraph-etc">
-                            <!-- Next paragraph goes here and so on -->
-                            To achieve this, start with a clear structure: introduce the topic, explain its importance, 
-                            then delve into the details before concluding with a summary or future implications. Use a
-                            nalogies and real-world examples to anchor abstract concepts to familiar experiences. Break 
-                            down jargon, define key terms, and, whenever possible, link to additional resources for deeper 
-                            dives. Visual aids, such as diagrams and code snippets, can greatly enhance comprehension and 
-                            retention. Above all, embrace the iterative process of writing; feedback is invaluable. Engage 
-                            with your audience, learn from their questions, and refine your approach. In doing so, you 
-                            contribute to a vibrant ecosystem where technology is demystified and knowledge flows freely.
-                        </p>
-
-                        <!-- More paragraphs as necessary -->
-
+                    <section id="batch-mini-batch-and-stochastic">
+                        <h3 class="text-center">Batch, Mini-Batch, and Stochastic</h3>
+                        <p>Gradient descent, a fundamental optimization technique in machine learning, comes in three
+                            primary variants: batch, mini-batch, and stochastic gradient descent. This section expands
+                            on the operational specifics of these variants, illuminating how each method processes data
+                            to minimize the cost function. From batch gradient descent, which processes the entire
+                            dataset in a single iteration, to stochastic gradient descent, which updates model
+                            parameters for every data point, and mini-batch gradient descent, which strikes a balance
+                            between the two, readers will learn about the trade-offs between convergence speed and
+                            computational efficiency that each variant presents.</p>
                     </section>
 
-                    <section id="next-section">
-                        <!-- Section content -->
-                        <h3 class="text-center">Next Section</h3>
-                        <p id="beginning-of-next-section">
-                            Here is the beginning of the next section. This is where the first paragraph  of the section 
-                            will go... once it is written, which it has not been, yet.
-                        </p>
-
-                        <!-- More paragraphs as necessary -->
-
+                    <section id="use-cases-and-suitability">
+                        <h3 class="text-center">Use Cases and Suitability</h3>
+                        <p>Choosing the appropriate variant of gradient descent is critical for optimizing machine
+                            learning model training. This section discusses the advantages and disadvantages of batch,
+                            mini-batch, and stochastic gradient descent, providing readers with practical guidance on
+                            selecting the right approach for different machine learning scenarios. Factors such as data
+                            size, problem complexity, and computational resources play a pivotal role in this
+                            decision-making process. By exploring the suitability of each gradient descent variant
+                            across various use cases, this discussion aims to assist practitioners in making informed
+                            choices that align with their project's specific requirements, thereby enhancing model
+                            training efficiency and effectiveness.</p>
                     </section>
+
+                    <section id="conclusion-navigating-the-variants">
+                        <h3 class="text-center">Conclusion: Navigating the Variants</h3>
+                        <p>In conclusion, understanding the nuances and operational differences among batch, mini-batch,
+                            and stochastic gradient descent is essential for effective machine learning model
+                            optimization. This article has provided an overview of these gradient descent variants,
+                            including the trade-offs they entail and guidance on their suitability for various
+                            scenarios. As practitioners continue to navigate the complex landscape of machine learning
+                            optimization, being well-informed about these variants and their applications will be
+                            crucial for tailoring the optimization process to meet the unique challenges of each
+                            project, ultimately leading to more successful and efficient model training outcomes.</p>
+                    </section>
+
 
                     <!-- More sections as necessary -->
 
@@ -99,14 +96,16 @@
                 <!-- External navigation - Previous and Next -->
                 <div class="row">
                     <div class="col-3 p-2">
-                        <a class="link article-nav-previous" href="{{ url_for('ml_1_3_1_3') }}">Gradient Descent and Variants</a>
-                    </div>                    
+                        <a class="link article-nav-previous" href="{{ url_for('ml_1_3_1_3') }}">Intuition and
+                            Mathematics of Gradient Descent</a>
+                    </div>
                     <div class="col-6 p-2">
                     </div>
                     <div class="col-3 p-2">
-                        <a class="link article-nav-next" href="{{ url_for('ml_1_3_2_1') }}">Convergence in Optimization</a>
+                        <a class="link article-nav-next" href="{{ url_for('ml_1_3_2_1') }}">Convergence in
+                            Optimization</a>
                     </div>
-            </div>
+                </div>
         </main>
     </div>
 </div>
