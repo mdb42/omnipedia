@@ -128,69 +128,69 @@ def machine_learning():
 def ml_1_1_1_1():
     return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-1-introduction-to-machine-learning-algorithms/1-1-1-1-beginners-guide-to-algorithms.html')
 
-@app.route('/library/machine-learning/1-1-1-2-evolution-of-algorithms')
+@app.route('/library/machine-learning/1-1-1-2-historical-evolution-of-machine-learning-algorithms')
 def ml_1_1_1_2():
-    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-1-introduction-to-machine-learning-algorithms/1-1-1-2-evolution-of-algorithms.html')
+    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-1-introduction-to-machine-learning-algorithms/1-1-1-2-historical-evolution-of-machine-learning-algorithms.html')
 
-@app.route('/library/machine-learning/1-1-1-3-measuring-complexity')
+@app.route('/library/machine-learning/1-1-1-3-evaluating-model-complexity')
 def ml_1_1_1_3():
-    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-1-introduction-to-machine-learning-algorithms/1-1-1-3-measuring-complexity.html')
+    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-1-introduction-to-machine-learning-algorithms/1-1-1-3-evaluating-model-complexity.html')
 
-@app.route('/library/machine-learning/1-1-1-4-complexitys-impact')
+@app.route('/library/machine-learning/1-1-1-4-impact-of-model-complexity-on-performance.html')
 def ml_1_1_1_4():
-    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-1-introduction-to-machine-learning-algorithms/1-1-1-4-complexitys-impact.html')
+    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-1-introduction-to-machine-learning-algorithms/1-1-1-4-impact-of-model-complexity-on-performance.html')
 
-@app.route('/library/machine-learning/1-1-2-1-loss-functions-explored')
+@app.route('/library/machine-learning/1-1-2-1-exploring-loss-functions')
 def ml_1_1_2_1():
-    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-2-linear-and-logistic-regression/1-1-2-1-loss-functions-explored.html')
+    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-2-linear-and-logistic-regression/1-1-2-1-exploring-loss-functions.html')
 
-@app.route('/library/machine-learning/1-1-2-2-optimization-techniques')
+@app.route('/library/machine-learning/1-1-2-2-optimization-techniques-gradient-descent-and-variants')
 def ml_1_1_2_2():
-    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-2-linear-and-logistic-regression/1-1-2-2-optimization-techniques.html')
+    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-2-linear-and-logistic-regression/1-1-2-2-optimization-techniques-gradient-descent-and-variants.html')
 
-@app.route('/library/machine-learning/1-1-2-3-polynomial-regression')
+@app.route('/library/machine-learning/1-1-2-3-understanding-polynomial-regression')
 def ml_1_1_2_3():
-    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-2-linear-and-logistic-regression/1-1-2-3-polynomial-regression.html')
+    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-2-linear-and-logistic-regression/1-1-2-3-understanding-polynomial-regression.html')
 
-@app.route('/library/machine-learning/1-1-2-4-regularization-techniques')
+@app.route('/library/machine-learning/1-1-2-4-regularization-techniques-to-prevent-overfitting')
 def ml_1_1_2_4():
-    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-2-linear-and-logistic-regression/1-1-2-4-regularization-techniques.html')
+    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-2-linear-and-logistic-regression/1-1-2-4-regularization-techniques-to-prevent-overfitting.html')
 
-@app.route('/library/machine-learning/1-1-2-5-mathematical-insights')
+@app.route('/library/machine-learning/1-1-2-5-mathematical-insights-on-linear-and-logistic-regression')
 def ml_1_1_2_5():
-    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-2-linear-and-logistic-regression/1-1-2-5-mathematical-insights.html')
+    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-2-linear-and-logistic-regression/1-1-2-5-mathematical-insights-on-linear-and-logistic-regression.html')
 
-@app.route('/library/machine-learning/1-1-3-1-intuitive-logic-of-decision-trees')
+@app.route('/library/machine-learning/1-1-3-1-intuitive-guide-to-decision-trees')
 def ml_1_1_3_1():
-    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-3-decision-trees-and-random-forests/1-1-3-1-intuitive-logic-of-decision-trees.html')
+    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-3-decision-trees-and-random-forests/1-1-3-1-intuitive-guide-to-decision-trees.html')
 
-@app.route('/library/machine-learning/1-1-3-2-mathematicsl-formulations-of-trees')
+@app.route('/library/machine-learning/1-1-3-2-mathematical-fundamentals-of-decision-tree-algorithms')
 def ml_1_1_3_2():
-    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-3-decision-trees-and-random-forests/1-1-3-2-mathematical-formulations-of-trees.html')
+    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-3-decision-trees-and-random-forests/1-1-3-2-mathematical-fundamentals-of-decision-tree-algorithms.html')
 
-@app.route('/library/machine-learning/1-1-3-3-boosting-methods')
+@app.route('/library/machine-learning/1-1-3-3-boosting-methods-in-decision-trees')
 def ml_1_1_3_3():
-    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-3-decision-trees-and-random-forests/1-1-3-3-boosting-methods.html')
+    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-3-decision-trees-and-random-forests/1-1-3-3-boosting-methods-in-decision-trees.html')
 
-@app.route('/library/machine-learning/1-1-3-4-bagging-and-random-forests')
+@app.route('/library/machine-learning/1-1-3-4-understanding-bagging-and-random-forests')
 def ml_1_1_3_4():
-    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-3-decision-trees-and-random-forests/1-1-3-4-bagging-and-random-forests.html')
+    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-3-decision-trees-and-random-forests/1-1-3-4-understanding-bagging-and-random-forests.html')
 
-@app.route('/library/machine-learning/1-1-3-5-practical-guides-and-mathematical-deep-dives')
+@app.route('/library/machine-learning/1-1-3-5-guides-and-insights-on-decision-trees-and-random-forests')
 def ml_1_1_3_5():
-    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-3-decision-trees-and-random-forests/1-1-3-5-practical-guides-and-mathematical-deep-dives.html')
+    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-3-decision-trees-and-random-forests/1-1-3-5-guides-and-insights-on-decision-trees-and-random-forests.html')
 
-@app.route('/library/machine-learning/1-1-3-6-real-world-applications-and-case-studies')
+@app.route('/library/machine-learning/1-1-3-6-machine-learning-in-action-decision-trees')
 def ml_1_1_3_6():
-    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-3-decision-trees-and-random-forests/1-1-3-6-real-world-applications-and-case-studies.html')
+    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-3-decision-trees-and-random-forests/1-1-3-6-machine-learning-in-action-decision-trees.html')
 
-@app.route('/library/machine-learning/1-1-4-1-understanding-the-geometry-of-svms')
+@app.route('/library/machine-learning/1-1-4-1-geometric-principles-of-support-vector-machines')
 def ml_1_1_4_1():
-    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-4-support-vector-machines-and-kernel-methods/1-1-4-1-understanding-the-geometry-of-svms.html')
+    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-4-support-vector-machines-and-kernel-methods/1-1-4-1-geometric-principles-of-support-vector-machines.html')
 
-@app.route('/library/machine-learning/1-1-4-2-hyperplane-optimization')
+@app.route('/library/machine-learning/1-1-4-2-optimizing-hyperplanes')
 def ml_1_1_4_2():
-    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-4-support-vector-machines-and-kernel-methods/1-1-4-2-hyperplane-optimization.html')
+    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-4-support-vector-machines-and-kernel-methods/1-1-4-2-optimizing-hyperplanes.html')
 
 @app.route('/library/machine-learning/1-1-4-3-understanding-the-kernel-trick')
 def ml_1_1_4_3():
@@ -200,15 +200,15 @@ def ml_1_1_4_3():
 def ml_1_1_4_4():
     return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-4-support-vector-machines-and-kernel-methods/1-1-4-4-kernel-types-and-their-uses.html')
 
-@app.route('/library/machine-learning/1-1-4-5-kernel-applications')
+@app.route('/library/machine-learning/1-1-4-5-practical-applications-of-kernel-methods')
 def ml_1_1_4_5():
-    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-4-support-vector-machines-and-kernel-methods/1-1-4-5-kernel-applications.html')
+    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-4-support-vector-machines-and-kernel-methods/1-1-4-5-practical-applications-of-kernel-methods.html')
 
-@app.route('/library/machine-learning/1-1-4-6-advanced-methods-in-svms-and-kernel-methods')
+@app.route('/library/machine-learning/1-1-4-6-advanced-techniques-multi-class-svms-and-parameter-tuning')
 def ml_1_1_4_6():
-    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-4-support-vector-machines-and-kernel-methods/1-1-4-6-advanced-methods-in-svms-and-kernel-methods.html')
+    return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-4-support-vector-machines-and-kernel-methods/1-1-4-6-advanced-techniques-multi-class-svms-and-parameter-tuning.html')
 
-@app.route('/library/machine-learning/1-1-5-1-evolution-and-theory-of-neural-networks')
+@app.route('/library/machine-learning/1-1-5-1-from-perceptrons-to-deep-networks')
 def ml_1_1_5_1():
     return render_template('/library/ml-machine-learning/1-essential-concepts/1-1-algorithms-and-architectures/1-1-5-evolution-and-theory-of-neural-networks/1-1-5-1-from-perceptrons-to-deep-networks.html')
 
