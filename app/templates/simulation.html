@@ -9,8 +9,9 @@
     <title>Simulation</title>
 </head>
 <body>
-    <canvas id="simulationCanvas" width="500" height="500" style="border:1px solid #000;"></canvas>
+    <canvas id="simulationCanvas" tabindex="0" width="500" height="500" style="border:1px solid #000;"></canvas>
 
-    <script src="{{ url_for('static', filename='js/simulation.js') }}"></script>
+    <!-- Load the CyberCat module -->
+    <script type="module" src="{{ url_for('static', filename='js/cybercat/cybercat.js') }}"></script>
 </body>
 </html>
