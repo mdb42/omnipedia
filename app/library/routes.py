@@ -1,7 +1,7 @@
-from app import app
+from . import library
 from flask import render_template
 
-@app.route('/library')
+@library.route('/library')
 def library_index():
     # Query the database for categories and articles
     categories = query_categories()
