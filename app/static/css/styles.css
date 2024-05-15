@@ -6,11 +6,10 @@
   --nav-bg-color: #34495e;
   --nav-link-color: #ffffff;
   --nav-link-hover-color: #1abc9c;
-  --footer-bg-color: #34495e;
-  --footer-text-color: #ffffff;
-  --footer-link-color: #ffffff;
-  --footer-link-hover-color: #1abc9c;
-  --footer-border-color: #34495e;
+  --panel-bg-color: #738da7;
+  --panel-text-color: #fffefe;
+  --footer-bg-color: #e9f0e7;
+  --footer-text-color: #000000;
 }
 
 /* Font size for larger screens */
@@ -21,7 +20,7 @@ html {
 /* Font size for smaller screens */
 @media (min-width: 768px) {
   html {
-      font-size: 16px;
+    font-size: 16px;
   }
 }
 
@@ -35,52 +34,21 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  grid-template-rows: auto 1fr;
-  grid-template-areas:
-    "nav"
-    "content"
-    "footer";
-  height: 100vh;
 }
 
-/* Default Page Container */
 .page-container {
-  grid-area: content;
+  flex: 1;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: top;
-  padding: 1rem;
-  flex: 1;
 }
 
-/* Content style */
 .content-default {
   margin: 0 auto;
   margin-top: 30px;
   max-width: 1024px;
-  padding: 1rem;
 }
 
-/* CSS for responsive images */
-img {
-  max-width: 100%;       /* Makes image fully responsive */
-  height: auto;          /* Auto-adjusts the height */
-}
-
-/* Default font size for larger screens */
-.table-responsive {
-  font-size: 12px;
-}
-
-/* Smaller font size for screens below 768px */
-@media (max-width: 767.98px) {
-  .table-responsive {
-      font-size: 10px;
-  }
-}
-
-/* Navigation styles */
+/* Navigation Bar styles */
 nav {
   grid-area: nav;
   display: flex;
@@ -89,16 +57,16 @@ nav {
   background-color: var(--nav-bg-color);
   padding: 1rem;
   position: relative;
-  top: 0;           /* Add this line */
-  width: 100%;      /* Add this line */
-  z-index: 1000;    /* Add this line, to ensure it's on top */
+  top: 0;
+  width: 100%;
+  z-index: 1000;
 }
 
 .nav-link {
   flex-grow: 1;
   display: flex;
   align-items: center;
-  color:#ffffff;
+  color: var(--nav-link-color);
   margin-top: 0.5rem;
   margin-bottom: 0.5rem;
   margin-left: 0.5rem;
@@ -120,9 +88,9 @@ nav {
 }
 
 a.navbar-brand {
-white-space: normal;
-text-align: center;
-word-break: break-all;
+  white-space: normal;
+  text-align: center;
+  word-break: break-all;
 }
 
 nav a {
@@ -138,62 +106,65 @@ nav a:hover {
   background-color: var(--nav-link-hover-color);
 }
 
-#nav-links.hidden {
+#nav-links.hide-nav {
   display: none;
 }
 
-.navbar-toggler {
+#menuButton.navbar-toggler {
   border-color: var(--nav-link-color);
 }
 
 .navbar-toggler-icon {
-  background-image: none;
+  filter: invert(1);
 }
 
-.navbar-toggler-icon::before {
-  content: "\2630";  /* Unicode for a hamburger icon */
-  font-size: 1.5rem;  /* Adjust size accordingly */
-  color: var(--nav-link-color);
+/* Remove the focus outline when the navbar toggle button is clicked */
+.navbar-toggler:focus {
+  outline: none;
+}
+
+/* Use a custom color for the outline when the navbar toggle button is focused */
+.navbar-toggler:focus-visible {
+  outline-color: var(--nav-link-color);
 }
 .navbar-toggler:focus {
   outline-color: var(--nav-link-color);
   box-shadow: 0 0 0 0.2rem var(--nav-link-color);
 }
 
-
-/* Custom carousel styles */
-.custom-carousel {
-  background-color: var(--banner-bg-color);
-  color: var(--banner-text-color);
+/* Sidebar styles */
+.sidebar {
+  background-color: var(--panel-bg-color);
+  color: var(--panel-text-color);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
-.custom-carousel .carousel-caption h5 {
-  color: var(--banner-heading-color)
+/* Make sidebars sticky */
+.sidebar-sticky {
+  position: sticky;
+  top: 0;
+  height: calc(100vh - 56px); /* Adjust based on your header height */
+  padding-top: 1rem;
 }
-
-.custom-carousel .carousel-caption p {
-  color: var(--banner-feature-text-color)
-}
-
-.overlay {
-  background-color: var(--banner-overlay-color);
-}
-
 
 /* Footer styles */
 .footer {
-  position: relative;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  background-color: rgb(225, 225, 225);   
-  color: #000000;    
+  background-color: var(--footer-bg-color);
+  color: var(--footer-text-color);
   line-height: 20px;
   white-space: nowrap;
   text-align: center;
   padding: 10px;
+  margin-top: auto; /* This ensures the footer sticks to the bottom */
 }
 
+/* CSS for responsive images */
+img {
+  max-width: 100%;       /* Makes image fully responsive */
+  height: auto;          /* Auto-adjusts the height */
+}
 
 /* Flash message container */
 .flashes {
@@ -230,14 +201,18 @@ nav a:hover {
   background-color: #c0392b;
 }
 
-
-/* List formatting and line dividers */
-ul {
-  list-style-position: inside;
+/* Custom carousel styles */
+.custom-carousel {
+  background-color: var(--banner-bg-color);
+  color: var(--banner-text-color);
 }
 
-ol {
-  list-style-position: inside;
+.custom-carousel .carousel-caption h5 {
+  color: var(--banner-heading-color)
+}
+
+.custom-carousel .carousel-caption p {
+  color: var(--banner-feature-text-color)
 }
 
 .hline {
@@ -246,129 +221,3 @@ ol {
   background-color: #000000;
   margin: 10px 0;
 }
-
-/* Topic Selection Image Button*/
-.topic-box img {
-  max-width: 100%;  /* Previously 100% */
-  max-height: 100%;
-  height: auto;
-}
-
-.overlay-content p,
-.always-visible {
-  font-size: 0.8em;  /* Adjust this value */
-}
-
-.img-link {
-  position: relative;
-  display: block;
-}
-
-/* General styles for rounded corners */
-.rounded {
-  border-radius: 10px;
-}
-
-.overlay-container {
-  position: relative;
-  overflow: hidden;
-  display: inline-block;
-}
-
-.overlay, .overlay-container, .always-visible {
-  border-radius: 10px;
-}
-
-.overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.6);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.overlay-container:hover .overlay {
-  opacity: 1;
-}
-
-.overlay-content {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  color: white;
-}
-
-.always-visible {
-  position: absolute;
-  width: 100%;
-  background: rgba(0, 0, 0, 0.8);
-  color: white;
-  text-align: center;
-  padding: 5px;
-  opacity: 0.9;
-}
-
-/* For the image and its border */
-.img-fluid.border.rounded {
-  border-radius: 10px;
-}
-
-/* For the overlay and its container */
-.overlay, .overlay-container {
-  border-radius: 10px;
-}
-
-/* For the always-visible text */
-.always-visible {
-  border-radius: 10px;
-}
-
-.overlay-container {
-  position: relative;
-}
-
-.overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.6);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.overlay-container:hover .overlay {
-  opacity: 1;
-}
-
-.overlay-content {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  color: white;
-}
-
-.always-visible {
-  position: absolute;
-  width: 100%;
-  background: rgba(0, 0, 0, 0.8);
-  color: white;
-  text-align: center;
-  padding: 5px;
-  opacity: 0.9;
-  border-radius: 10px;
-}
-
-.article-nav-previous, .article-nav-next {
-  min-height: 4em; /* Adjust the value as needed */
-  display: flex;
-  align-items: center;
-}
-
-
