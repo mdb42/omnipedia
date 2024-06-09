@@ -15,8 +15,8 @@ from .simulation import simulation as simulation_blueprint
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = secrets.token_hex(16)
-app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DB_CONNECTION_STRING')
-db = SQLAlchemy(app)
+# app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DB_CONNECTION_STRING')
+# db = SQLAlchemy(app)
 
 app.register_blueprint(auth_blueprint)
 app.register_blueprint(library_blueprint)
