@@ -3,6 +3,8 @@ import os
 # import dotenv
 import secrets
 
+from .auth.models import db
+
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 
@@ -13,14 +15,12 @@ from .simulation import simulation as simulation_blueprint
 
 # dotenv.load_dotenv()
 
-db = None
 
 def create_app():
-    global db
     app = Flask(__name__)
     app.config['SECRET_KEY'] = secrets.token_hex(16)
     app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('APPSETTING_DB_CONNECTION_STRING')
-    db = SQLAlchemy(app)
+    db.init_app(app)
     return app
 
 app = create_app()

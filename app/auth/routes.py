@@ -1,5 +1,6 @@
 from . import auth
 from flask import render_template, redirect, url_for, flash
+from .models import Account, Role, Permission
 from .forms import LoginForm, RegistrationForm
 
 @auth.route('/login', methods=['GET', 'POST'])
@@ -29,4 +30,9 @@ def settings():
     # User settings logic goes here
     pass
     return render_template('/auth/settings.html')
+
+@auth.route('/account_admin')
+def account_admin():
+    accounts = Account.query.all()
+    return render_template('/auth/account_admin.html', accounts=accounts)
 
