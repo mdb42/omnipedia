@@ -1,0 +1,111 @@
+/* Root colors and variables for light mode */
+:root {
+  /* General colors */
+  --bg-color: #ffffff;
+  --text-color: #333333;
+  --nav-bg-color: #34495e;
+  --nav-link-color: #ffffff;
+  --nav-link-hover-color: #1abc9c;
+  --nav-menu-bg-color: #677481;
+  --panel-bg-color: #738da7;
+  --panel-text-color: #fffefe;
+  --footer-bg-color: #e9f0e7;
+  --footer-text-color: #000000;
+
+  /* Flash messages colors */
+  --flash-success-bg: #d4edda;
+  --flash-success-border: #c3e6cb;
+  --flash-success-text: #155724;
+  --flash-danger-bg: #f8d7da;
+  --flash-danger-border: #f5c6cb;
+  --flash-danger-text: #721c24;
+  --flash-error-bg: #c0392b;
+}
+
+/* Font size for larger screens */
+html {
+  font-size: 14px;
+}
+
+/* Font size for smaller screens */
+@media (min-width: 576px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+/* General body styles */
+body {
+  font-family: "Roboto", sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.page-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Default text content styles */
+.content-default {
+  margin: 0 auto;
+  margin-top: 30px;
+  max-width: 1024px;
+}
+
+/* CSS for responsive images */
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Flash message container */
+.flashes {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid var(--bg-color);
+  border-radius: 4px;
+  text-align: center;
+}
+
+/* Flash message list item */
+.flashes li {
+  padding: 0.5rem;
+  margin-bottom: 0.5rem;
+  border-radius: 0.25rem;
+  background-color: var(--flash-success-bg);
+  color: var(--flash-success-text);
+}
+
+/* Flash message success style */
+.flash.success {
+  background-color: var(--flash-success-bg);
+  border: 1px solid var(--flash-success-border);
+  color: var(--flash-success-text);
+}
+
+/* Flash message danger style */
+.flash.danger {
+  background-color: var(--flash-danger-bg);
+  border: 1px solid var(--flash-danger-border);
+  color: var(--flash-danger-text);
+}
+
+/* Flash message error style */
+.flash.error {
+  background-color: var(--flash-error-bg);
+}
+
+/* Horizontal line */
+.hline {
+  width: 100%;
+  height: 1px;
+  background-color: #000000;
+  margin: 10px 0;
+}

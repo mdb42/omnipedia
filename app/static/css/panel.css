@@ -1,0 +1,18 @@
+
+
+/* Panel styles */
+.panel {
+    background-color: var(--panel-bg-color);
+    color: var(--panel-text-color);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  
+  /* Make panels sticky */
+  .panel-sticky {
+    position: sticky;
+    top: 0;
+    height: calc(100vh - 110px); /* Adjust based on your header height */
+    padding-top: 1rem;
+  }

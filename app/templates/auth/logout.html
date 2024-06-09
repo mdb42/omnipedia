@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}Omnipedia - Logout{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="content-default text-center">
+        <h2 class="display-4">Logout</h2>
+        <p>You have been logged out.</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block flash_messages %}
+    {{ super() }}
+{% endblock %}
+
+{% block footer %}
+    {{ super() }}
+{% endblock %}

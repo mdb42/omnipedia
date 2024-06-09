@@ -10,6 +10,12 @@ def login():
         pass
     return render_template('/auth/login.html', form=form)
 
+@auth.route('/logout')
+def logout():
+    # Logout logic goes here
+    pass
+    return render_template('/auth/logout.html')
+
 @auth.route('/register', methods=['GET', 'POST'])
 def register():
     form = RegistrationForm()
@@ -17,3 +23,10 @@ def register():
         # Registration logic goes here
         pass
     return render_template('/auth/register.html', form=form)
+
+@auth.route('/settings')
+def settings():
+    # User settings logic goes here
+    pass
+    return render_template('/auth/settings.html')
+

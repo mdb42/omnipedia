@@ -1,3 +1,4 @@
+# app/database/init-accounts.py
 import os
 import sys
 from sqlalchemy import create_engine

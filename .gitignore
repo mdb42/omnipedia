@@ -1,4 +1,5 @@
 local/
+app/database/
 .venv/
 .vscode/
 .env

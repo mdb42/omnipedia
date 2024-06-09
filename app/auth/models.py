@@ -1,3 +1,4 @@
+# app/auth/models.py
 from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Table
 from sqlalchemy.orm import declarative_base, relationship
 from datetime import datetime, timezone

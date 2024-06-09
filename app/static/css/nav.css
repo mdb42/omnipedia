@@ -1,0 +1,110 @@
+/* General Navigation Bar styles */
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--nav-bg-color);
+    padding: 1rem;
+    width: 100%;
+    z-index: 1000;
+    flex-wrap: nowrap;
+}
+
+/* Navbar brand and link styles */
+.navbar-brand, .nav-link {
+    color: var(--nav-link-color);
+    text-decoration: none;
+    padding: 0.6rem 1rem;
+    border-radius: 5px;
+    border: 1px solid transparent;
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+    margin: 0.5rem;
+}
+
+.navbar-brand:hover, .navbar-brand:focus, .nav-link:hover, .nav-link:focus {
+    background-color: var(--nav-link-hover-color);
+    color: #000000;
+    border-color: #000000;
+}
+
+.navbar-brand {
+    font-family: 'Unispace', monospace;
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+.navbar-toggler {
+    border: none;
+    padding: 0.5rem 1rem;
+    background-color: transparent;
+    color: var(--nav-link-color);
+    display: none;
+}
+
+.navbar-toggler:hover {
+    background-color: var(--nav-link-hover-color);
+}
+
+.navbar-toggler-icon {
+    background-image: url("data:image/svg+xml;charset=utf8,%3Csvg viewBox='0 0 30 30' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke='rgba(255, 255, 255, 1)' stroke-width='2' stroke-linecap='round' stroke-miterlimit='10' d='M4 7h22M4 15h22M4 23h22'/%3E%3C/svg%3E");
+}
+
+.nav-link {
+    margin: 0 0.3rem;
+}
+
+.user-icon {
+    color: var(--nav-link-color);
+    display: inline-block;
+    text-align: center;
+    line-height: 40px;
+    width: 40px;
+    height: 40px;
+    background-size: cover;
+    background-position: center;
+    border-radius: 50%;
+    border: 1px solid transparent;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.user-icon::after {
+    display: none;
+}
+
+.user-icon:hover {
+    background-color: var(--nav-link-hover-color);
+    color: #000000;
+    border-color: #000000;
+}
+
+.dropdown {
+    position: relative;
+}
+
+.dropdown-menu {
+    position: absolute;
+    right: 0;
+    left: auto;
+    transform: translateX(-108px);
+    background-color: var(--nav-menu-bg-color);
+    color: var(--nav-link-color);
+}
+
+.dropdown-menu a {
+    color: var(--nav-link-color);
+}
+
+.dropdown-menu a:hover, .dropdown-menu a:focus, .dropdown-menu a:active {
+    background-color: var(--nav-link-hover-color);
+    color: #000000;
+}
+
+@media (max-width: 768px) {
+    .navbar-toggler {
+        display: block;
+    }
+}
+
+.ms-auto {
+    margin-left: auto !important;
+}

@@ -1,4 +1,6 @@
 # __init__.py
+import os
+import dotenv
 import secrets
 
 from flask import Flask
@@ -9,14 +11,17 @@ from .library import library as library_blueprint
 from .gallery import gallery as gallery_blueprint
 from .simulation import simulation as simulation_blueprint
 
+dotenv.load_dotenv()
+
 app = Flask(__name__)
 app.config['SECRET_KEY'] = secrets.token_hex(16)
+app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DB_CONNECTION_STRING')
+
+db = SQLAlchemy(app)
 
 app.register_blueprint(auth_blueprint)
 app.register_blueprint(library_blueprint)
 app.register_blueprint(gallery_blueprint)
 app.register_blueprint(simulation_blueprint)
-
-# db = SQLAlchemy(app)
 
 from . import routes
