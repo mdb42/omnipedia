@@ -20,7 +20,7 @@ def create_app():
     app = Flask(__name__)
     app.config['SECRET_KEY'] = secrets.token_hex(16)
     app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('APPSETTING_DB_CONNECTION_STRING')
-    # db = SQLAlchemy(app)
+    db = SQLAlchemy(app)
     return app
 
 app = create_app()
