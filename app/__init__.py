@@ -11,7 +11,7 @@ from .library import library as library_blueprint
 from .gallery import gallery as gallery_blueprint
 from .simulation import simulation as simulation_blueprint
 
-dotenv.load_dotenv()
+# dotenv.load_dotenv()
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = secrets.token_hex(16)
