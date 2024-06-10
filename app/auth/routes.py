@@ -1,7 +1,9 @@
 from . import auth
 from flask import render_template, redirect, url_for, flash
-from .models import Account, Role, Permission
+from .models import db, Account, Role, Permission
 from .forms import LoginForm, RegistrationForm
+from werkzeug.security import generate_password_hash
+
 
 @auth.route('/login', methods=['GET', 'POST'])
 def login():
@@ -21,8 +23,12 @@ def logout():
 def register():
     form = RegistrationForm()
     if form.validate_on_submit():
-        # Registration logic goes here
-        pass
+        hashed_password = generate_password_hash(form.password.data, method='sha256')
+        new_account = Account(username=form.username.data, email=form.email.data, hashed_password=hashed_password)
+        db.session.add(new_account)
+        db.session.commit()
+        flash('Thanks for registering! Please log in.', 'success')
+        return redirect(url_for('auth.login'))
     return render_template('/auth/register.html', form=form)
 
 @auth.route('/settings')
