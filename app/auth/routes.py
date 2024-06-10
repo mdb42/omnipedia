@@ -10,7 +10,7 @@ from flask_mail import Mail, Message
 from itsdangerous import URLSafeTimedSerializer
 from flask import current_app
 from datetime import datetime, timezone
-import uuid
+import secrets
 
 @auth.route('/login', methods=['GET', 'POST'])
 def login():
@@ -45,7 +45,7 @@ def register():
                 username=form.username.data,
                 email=form.email.data,
                 hashed_password=hashed_password,
-                public_id=str(uuid.uuid4()),
+                public_id=str(secrets.token_hex(16)),
                 created_at=datetime.now(timezone.utc),
                 updated_at=datetime.now(timezone.utc)
             )
