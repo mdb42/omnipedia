@@ -1,13 +1,10 @@
 # app/auth/models.py
 
-from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Table
 from sqlalchemy.orm import relationship
 from flask_login import UserMixin
 from datetime import datetime, timezone
-from werkzeug.security import generate_password_hash, check_password_hash
-
-# Import db from main application file
-from app.extensions import db
+from app.extensions import db, logger
+import bcrypt
 
 # Association table for Role-Permission Many-to-Many relationship
 role_permission = db.Table(
@@ -38,21 +35,39 @@ class Permission(db.Model):
 
 class Account(db.Model, UserMixin):
     __tablename__ = 'account'
+    
+    # Identification Fields
     id = db.Column(db.Integer, primary_key=True)
+    public_id = db.Column(db.String(36), unique=True, nullable=False, index=True)
     username = db.Column(db.String(50), unique=True, nullable=False, index=True)
     hashed_password = db.Column(db.String(255), nullable=False)
-    email = db.Column(db.String(100), unique=True, nullable=False, index=True)
-    display_name = db.Column(db.String(100), nullable=True)
-    registration_date = db.Column(db.DateTime, default=datetime.now(timezone.utc))
-    last_login = db.Column(db.DateTime)
+    email = db.Column(db.String(320), unique=True, nullable=False, index=True)
+    
+    # Activity Fields
+    confirmed = db.Column(db.Boolean, default=False, index=True)
+    confirmed_on = db.Column(db.DateTime, nullable=True)
+    last_login = db.Column(db.DateTime, index=True)
     last_activity = db.Column(db.DateTime, onupdate=datetime.now(timezone.utc))
-    status = db.Column(db.String(50), default='active', nullable=False)
+    
+    # Profile Fields
     profile_image_url = db.Column(db.String(255), nullable=True)  # URL to a profile image
-    bio = db.Column(db.String(1000), nullable=True)  # Short biography or description
-    time_zone = db.Column(db.String(50), nullable=True)  # User's preferred time zone
     language = db.Column(db.String(50), default='English')  # User's preferred language
-    roles = db.relationship("Role", secondary=account_role, back_populates="accounts")
-
+    roles = relationship("Role", secondary=account_role, back_populates="accounts")
+    
+    # Security Fields
+    reset_password_token = db.Column(db.String(100), nullable=True)
+    reset_password_sent_at = db.Column(db.DateTime, nullable=True)
+    failed_login_attempts = db.Column(db.Integer, default=0)  # Track failed login attempts
+    account_locked = db.Column(db.Boolean, default=False, index=True)  # Indicate if the account is locked due to security reasons
+    
+    # Preferences Fields
+    email_notifications = db.Column(db.Boolean, default=True)  # User preference for email notifications
+    dark_mode = db.Column(db.Boolean, default=False)  # User preference for dark mode
+    
+    # Audit Fields
+    created_at = db.Column(db.DateTime, default=datetime.now(timezone.utc), nullable=False)
+    updated_at = db.Column(db.DateTime, default=datetime.now(timezone.utc), onupdate=datetime.now(timezone.utc), nullable=False)
+    
     def __repr__(self):
         return f'<Account {self.username}>'
     
@@ -63,31 +78,61 @@ class Account(db.Model, UserMixin):
         return self.roles
     
     def has_role(self, role_name):
-        for role in self.roles:
-            if role.name == role_name:
-                return True
-        return False
+        """
+        Check if the account has a specific role.
+
+        Args:
+            role_name (str): The name of the role to check.
+
+        Returns:
+            bool: True if the account has the role, False otherwise.
+        """
+        try:
+            return any(role.name == role_name for role in self.roles)
+        except Exception as e:
+            logger.error(f"Error checking role: {e}")
+            return False
     
     def has_permission(self, permission_name):
-        for role in self.roles:
-            for permission in role.permissions:
-                if permission.name == permission_name:
-                    return True
-        return False
-    
-    def is_active(self):
-        return self.status == 'active'
-    
-    def is_authenticated(self):
-        return True
-    
-    def is_anonymous(self):
-        return False
+        """
+        Check if the account has a specific permission.
+
+        Args:
+            permission_name (str): The name of the permission to check.
+
+        Returns:
+            bool: True if the account has the permission, False otherwise.
+        """
+        try:
+            return any(permission.name == permission_name for role in self.roles for permission in role.permissions)
+        except Exception as e:
+            logger.error(f"Error checking permission: {e}")
+            return False
     
     def set_password(self, password):
-        self.hashed_password = generate_password_hash(password)
+        """
+        Set the password for the account.
 
+        Args:
+            password (str): The password to set.
+        """
+        try:
+            self.hashed_password = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+        except Exception as e:
+            logger.error(f"Error setting password: {e}")
+    
     def check_password(self, password):
-        return check_password_hash(self.hashed_password, password)
+        """
+        Check if the provided password matches the account's password.
 
-# app/auth/forms.py
+        Args:
+            password (str): The password to check.
+
+        Returns:
+            bool: True if the password is correct, False otherwise.
+        """
+        try:
+            return bcrypt.checkpw(password.encode('utf-8'), self.hashed_password.encode('utf-8'))
+        except Exception as e:
+            logger.error(f"Error checking password: {e}")
+            return False

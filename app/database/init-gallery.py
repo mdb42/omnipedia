@@ -16,7 +16,7 @@ from gallery import db
 load_dotenv()
 
 # Set the DB_CONNECTION_STRING
-connection_string = os.getenv('DB_CONNECTION_STRING')
+connection_string = os.getenv('APPSETTING_DB_CONNECTION_STRING')
 
 # Create an engine, drop everything, and create the tables anew
 engine = create_engine(connection_string, echo=True)

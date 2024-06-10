@@ -14,7 +14,7 @@ from library.models import Base, Discipline, Module, Topic, Subtopic, Article
 load_dotenv()
 
 # Set the DB_CONNECTION_STRING
-connection_string = os.environ.get('DB_CONNECTION_STRING')
+connection_string = os.environ.get('APPSETTING_DB_CONNECTION_STRING')
 
 # Create an engine, drop everything, and create the tables anew
 engine = create_engine(connection_string, echo=True)

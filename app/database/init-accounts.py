@@ -5,26 +5,32 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.exc import SQLAlchemyError
 from dotenv import load_dotenv
+import bcrypt
+import uuid
+from datetime import datetime, timezone
 
 # Add the project root directory to sys.path
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
-from auth.models import Base, Account, Role, Permission, role_permission, account_role
+# Adjust the import statement to match the actual location of the auth package
+from app.auth.models import db, Account, Role, Permission, role_permission, account_role
 
 # Load environment variables
 load_dotenv()
 
-# Set the DB_CONNECTION_STRING
-connection_string = os.getenv('DB_CONNECTION_STRING')
+# Use the APPSETTING_DB_CONNECTION_STRING for test or deployment
+# Adjust to AZURE_DB_CONNECTION_STRING for affecting live database
+connection_string = os.getenv('AZURE_DB_CONNECTION_STRING')
 
 # Create an engine, drop everything, and create the tables anew
 engine = create_engine(connection_string, echo=True)
-Base.metadata.drop_all(engine, tables=[Account.__table__, Role.__table__, Permission.__table__, role_permission, account_role])
-Base.metadata.create_all(engine)
+db.metadata.drop_all(engine, tables=[Account.__table__, Role.__table__, Permission.__table__, role_permission, account_role])
+db.metadata.create_all(engine)
 
 # Create initial data
 Session = sessionmaker(bind=engine)
 session = Session()
+
 try:
     connection = engine.connect()
     print("Successfully connected!")
@@ -71,10 +77,38 @@ try:
     # Create test accounts
     ############################################
     accounts = [
-        Account(username='community_user_0', hashed_password='password', email='community@test.net', display_name='Community User'),
-        Account(username='creator_user_0', hashed_password='password', email='creator@test.net', display_name='Creator User'),
-        Account(username='admin_user_0', hashed_password='password', email='admin@test.net', display_name='Admin User'),
-        Account(username='owner_user_0', hashed_password='password', email='owner@test.net', display_name='Owner User')
+        Account(
+            username='community_user_0',
+            hashed_password=bcrypt.hashpw('password'.encode('utf-8'), bcrypt.gensalt()).decode('utf-8'),
+            email='community@test.net',
+            public_id=str(uuid.uuid4()),
+            created_at=datetime.now(timezone.utc),
+            updated_at=datetime.now(timezone.utc)
+        ),
+        Account(
+            username='creator_user_0',
+            hashed_password=bcrypt.hashpw('password'.encode('utf-8'), bcrypt.gensalt()).decode('utf-8'),
+            email='creator@test.net',
+            public_id=str(uuid.uuid4()),
+            created_at=datetime.now(timezone.utc),
+            updated_at=datetime.now(timezone.utc)
+        ),
+        Account(
+            username='admin_user_0',
+            hashed_password=bcrypt.hashpw('password'.encode('utf-8'), bcrypt.gensalt()).decode('utf-8'),
+            email='admin@test.net',
+            public_id=str(uuid.uuid4()),
+            created_at=datetime.now(timezone.utc),
+            updated_at=datetime.now(timezone.utc)
+        ),
+        Account(
+            username='owner_user_0',
+            hashed_password=bcrypt.hashpw('password'.encode('utf-8'), bcrypt.gensalt()).decode('utf-8'),
+            email='owner@test.net',
+            public_id=str(uuid.uuid4()),
+            created_at=datetime.now(timezone.utc),
+            updated_at=datetime.now(timezone.utc)
+        )
     ]
     session.add_all(accounts)
     session.commit()
