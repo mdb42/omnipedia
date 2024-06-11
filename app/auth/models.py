@@ -4,7 +4,7 @@ from sqlalchemy.orm import relationship
 from flask_login import UserMixin
 from datetime import datetime, timezone
 from app.extensions import db, logger
-import bcrypt
+from werkzeug.security import generate_password_hash, check_password_hash
 
 # Association table for Role-Permission Many-to-Many relationship
 role_permission = db.Table(
@@ -42,28 +42,28 @@ class Account(db.Model, UserMixin):
     username = db.Column(db.String(50), unique=True, nullable=False, index=True)
     hashed_password = db.Column(db.String(255), nullable=False)
     email = db.Column(db.String(320), unique=True, nullable=False, index=True)
-    
-    # Activity Fields
-    confirmed = db.Column(db.Boolean, default=False, index=True)
-    confirmed_on = db.Column(db.DateTime, nullable=True)
-    last_login = db.Column(db.DateTime, index=True)
-    last_activity = db.Column(db.DateTime, onupdate=datetime.now(timezone.utc))
-    
-    # Profile Fields
-    profile_image_url = db.Column(db.String(255), nullable=True)  # URL to a profile image
-    language = db.Column(db.String(50), default='English')  # User's preferred language
     roles = relationship("Role", secondary=account_role, back_populates="accounts")
+
+    # Confirmation Fields
+    activation_token = db.Column(db.String(255), nullable=True)
+    confirmed = db.Column(db.Boolean, default=False, index=True)
+    confirmed_at = db.Column(db.DateTime, nullable=True)
+    agreed_tos_at = db.Column(db.DateTime, nullable=True)
+
+    # Activity Fields
+    last_login_at = db.Column(db.DateTime, index=True)
+    last_login_ip = db.Column(db.String(45), nullable=True)
+    current_login_at = db.Column(db.DateTime, index=True)
+    current_login_ip = db.Column(db.String(45), nullable=True)
     
     # Security Fields
     reset_password_token = db.Column(db.String(100), nullable=True)
     reset_password_sent_at = db.Column(db.DateTime, nullable=True)
     failed_login_attempts = db.Column(db.Integer, default=0)  # Track failed login attempts
     account_locked = db.Column(db.Boolean, default=False, index=True)  # Indicate if the account is locked due to security reasons
-    
-    # Preferences Fields
-    email_notifications = db.Column(db.Boolean, default=True)  # User preference for email notifications
-    dark_mode = db.Column(db.Boolean, default=False)  # User preference for dark mode
-    
+    account_locked_at = db.Column(db.DateTime, nullable=True)  # Track when the account was locked
+    account_locked_until = db.Column(db.DateTime, nullable=True)  # Track when the account will be unlocked
+
     # Audit Fields
     created_at = db.Column(db.DateTime, default=datetime.now(timezone.utc), nullable=False)
     updated_at = db.Column(db.DateTime, default=datetime.now(timezone.utc), onupdate=datetime.now(timezone.utc), nullable=False)
@@ -116,11 +116,8 @@ class Account(db.Model, UserMixin):
         Args:
             password (str): The password to set.
         """
-        try:
-            self.hashed_password = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
-        except Exception as e:
-            logger.error(f"Error setting password: {e}")
-    
+        self.hashed_password = generate_password_hash(password)
+
     def check_password(self, password):
         """
         Check if the provided password matches the account's password.
@@ -131,8 +128,4 @@ class Account(db.Model, UserMixin):
         Returns:
             bool: True if the password is correct, False otherwise.
         """
-        try:
-            return bcrypt.checkpw(password.encode('utf-8'), self.hashed_password.encode('utf-8'))
-        except Exception as e:
-            logger.error(f"Error checking password: {e}")
-            return False
+        return check_password_hash(self.hashed_password, password)

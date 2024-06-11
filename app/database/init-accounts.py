@@ -5,9 +5,12 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.exc import SQLAlchemyError
 from dotenv import load_dotenv
-import bcrypt
+from werkzeug.security import generate_password_hash, check_password_hash
 import uuid
 from datetime import datetime, timezone
+
+# Load environment variables
+load_dotenv()
 
 # Add the project root directory to sys.path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
@@ -15,11 +18,10 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(
 # Adjust the import statement to match the actual location of the auth package
 from app.auth.models import db, Account, Role, Permission, role_permission, account_role
 
-# Load environment variables
-load_dotenv()
 
 # Use the APPSETTING_DB_CONNECTION_STRING for test or deployment
 # Adjust to AZURE_DB_CONNECTION_STRING for affecting live database
+# connection_string = os.getenv('APPSETTING_DB_CONNECTION_STRING')
 connection_string = os.getenv('AZURE_DB_CONNECTION_STRING')
 
 # Create an engine, drop everything, and create the tables anew
@@ -79,7 +81,7 @@ try:
     accounts = [
         Account(
             username='community_user_0',
-            hashed_password=bcrypt.hashpw('password'.encode('utf-8'), bcrypt.gensalt()).decode('utf-8'),
+            hashed_password=generate_password_hash('<removed>'),
             email='community@test.net',
             public_id=str(uuid.uuid4()),
             created_at=datetime.now(timezone.utc),
@@ -87,7 +89,7 @@ try:
         ),
         Account(
             username='creator_user_0',
-            hashed_password=bcrypt.hashpw('password'.encode('utf-8'), bcrypt.gensalt()).decode('utf-8'),
+            hashed_password=generate_password_hash('<removed>'),
             email='creator@test.net',
             public_id=str(uuid.uuid4()),
             created_at=datetime.now(timezone.utc),
@@ -95,7 +97,7 @@ try:
         ),
         Account(
             username='admin_user_0',
-            hashed_password=bcrypt.hashpw('password'.encode('utf-8'), bcrypt.gensalt()).decode('utf-8'),
+            hashed_password=generate_password_hash('<removed>'),
             email='admin@test.net',
             public_id=str(uuid.uuid4()),
             created_at=datetime.now(timezone.utc),
@@ -103,7 +105,7 @@ try:
         ),
         Account(
             username='owner_user_0',
-            hashed_password=bcrypt.hashpw('password'.encode('utf-8'), bcrypt.gensalt()).decode('utf-8'),
+            hashed_password=generate_password_hash('<removed>'),
             email='owner@test.net',
             public_id=str(uuid.uuid4()),
             created_at=datetime.now(timezone.utc),

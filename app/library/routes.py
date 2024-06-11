@@ -8,6 +8,10 @@ def library_index():
     articles = query_articles()
     return render_template('/library/library.html', categories=categories, articles=articles)
 
+@library.route('/library/content_manager')
+def content_manager():
+    return render_template('/library/content_manager.html')
+
 def query_categories():
     # Implement database query to fetch categories
     return []

@@ -60,11 +60,27 @@
             </a>
             <ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
                 <!-- User account actions -->
+
+                <!-- If logged out... -->
                 <li><a class="dropdown-item" href="{{ url_for('auth.login') }}">Login</a></li>
                 <li><a class="dropdown-item" href="{{ url_for('auth.register') }}">Register</a></li>
-                <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">Logout</a></li>
+
+                <!-- If logged in... -->
+                <li><a class="dropdown-item" href="{{ url_for('auth.profile') }}">Profile</a></li>
                 <li><a class="dropdown-item" href="{{ url_for('auth.settings') }}">Settings</a></li>
-                <li><a class="dropdown-item" href="{{ url_for('auth.account_admin') }}">Account Admin</a></li>
+
+                <!-- If logged in user has content management permission... -->
+                <li><a class="dropdown-item" href="{{ url_for('library.content_manager') }}">Content Manager</a></li>
+
+                <!-- If logged in user has account management permission... -->
+                <li><a class="dropdown-item" href="{{ url_for('auth.account_manager') }}">Account Manager</a></li>
+
+                <!-- If logged in user has system admin permission... -->
+                <li><a class="dropdown-item" href="{{ url_for('system_manager') }}">System Manager</a></li>                
+                
+                <!-- For all logged in users -->
+                <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">Logout</a></li>
+
             </ul>
         </div>
     </div>

@@ -2,22 +2,33 @@ from . import auth
 from flask import render_template, redirect, url_for, flash
 from .models import Account, Role, Permission
 from app.extensions import db, mail
-from .forms import LoginForm, RegistrationForm
-from werkzeug.security import generate_password_hash
-import bcrypt
-from flask_login import login_user
+from .forms import LoginForm, RegistrationForm, ChangePasswordForm
+from werkzeug.security import generate_password_hash, check_password_hash
+from flask_login import login_user, logout_user, login_required
 from flask_mail import Mail, Message
 from itsdangerous import URLSafeTimedSerializer
 from flask import current_app
 from datetime import datetime, timezone
 import secrets
 
+############################################
+# Auth routes for system management
+############################################
+@auth.route('/account_manager')
+def account_manager():
+    accounts = Account.query.all()
+    return render_template('/auth/account_manager.html', accounts=accounts)
+
+############################################
+# Auth routes accessible while logged out
+############################################
+
 @auth.route('/login', methods=['GET', 'POST'])
 def login():
     form = LoginForm()
     if form.validate_on_submit():
         user = Account.query.filter_by(username=form.username.data).first()
-        if user and bcrypt.checkpw(form.password.data.encode('utf-8'), user.hashed_password.encode('utf-8')):
+        if user and check_password_hash(user.hashed_password, form.password.data):
             login_user(user)
             flash('You have successfully logged in.', 'success')
             return redirect(url_for('index'))
@@ -28,9 +39,9 @@ def login():
 @auth.route('/logout')
 def logout():
     # Logout logic goes here
+    # logout_user()
     pass
-    return render_template('/auth/logout.html')
-
+    return render_template('/index.html')
 
 @auth.route('/register', methods=['GET', 'POST'])
 def register():
@@ -40,7 +51,7 @@ def register():
     if form.validate_on_submit():
         try:
             password = form.password.data.encode('utf-8')  # bcrypt requires the password to be bytes
-            hashed_password = bcrypt.hashpw(password, bcrypt.gensalt()).decode('utf-8')
+            hashed_password = generate_password_hash(password, method='sha256')
             new_account = Account(
                 username=form.username.data,
                 email=form.email.data,
@@ -87,6 +98,17 @@ def register():
     
     return render_template('/auth/register.html', form=form)
 
+@auth.route('/forgot_password')
+def forgot_password():
+    return render_template('/auth/forgot_password.html')
+
+############################################
+# Auth routes for account initialization
+############################################
+
+@auth.route('/activation')
+def activation():
+    return render_template('/auth/activation.html')
 
 def send_email(to, subject, template):
     msg = Message(
@@ -112,51 +134,16 @@ def confirm_email(token):
         flash('The confirmation link is invalid or has expired.', 'error')
     return redirect(url_for('index'))
 
-@auth.route('/unconfirmed')
-def unconfirmed():
-    return render_template('/auth/unconfirmed.html')
-
-@auth.route('/account_activation')
-def account_activation():
-    return render_template('/auth/account_activation.html')
-
 @auth.route('/resend_confirmation')
 def resend_confirmation():
     return render_template('/auth/resend_confirmation.html')
 
-@auth.route('/forgot_password')
-def forgot_password():
-    return render_template('/auth/forgot_password.html')
-
-@auth.route('/reset_password')
-def reset_password():
-    return render_template('/auth/reset_password.html')
-
-@auth.route('/change_password')
-def change_password():
-    return render_template('/auth/change_password.html')
-
+############################################
+# Auth routes accessible while logged in
+############################################
 @auth.route('/profile')
 def profile():
     return render_template('/auth/profile.html')
-
-@auth.route('/edit_profile')
-def edit_profile():
-    return render_template('/auth/edit_profile.html')
-
-@auth.route('/delete_account')
-def delete_account():
-    return render_template('/auth/delete_account.html')
-
-@auth.route('/roles')
-def roles():
-    roles = Role.query.all()
-    return render_template('/auth/roles.html', roles=roles)
-
-@auth.route('/permissions')
-def permissions():
-    permissions = Permission.query.all()
-    return render_template('/auth/permissions.html', permissions=permissions)
 
 @auth.route('/settings')
 def settings():
@@ -164,8 +151,36 @@ def settings():
     pass
     return render_template('/auth/settings.html')
 
-@auth.route('/account_admin')
-def account_admin():
-    accounts = Account.query.all()
-    return render_template('/auth/account_admin.html', accounts=accounts)
+
+############################################
+# Auth routes for account settings
+############################################
+@auth.route('/change_email')
+def change_email():
+    # Change email logic goes here
+    pass
+    return render_template('/auth/change_email.html')
+
+@auth.route('/change_password', methods=['GET', 'POST'])
+def change_password():
+    form = ChangePasswordForm()
+    if form.validate_on_submit():
+        # Change password logic goes here
+        pass
+    return render_template('/auth/change_password.html', form=form)
+
+@auth.route('/delete_account')
+def delete_account():
+    # Delete account logic goes here
+    pass
+    return render_template('/auth/delete_account.html')
+
+@auth.route('/reset_password')
+def reset_password():
+    # Reset password logic goes here
+    pass
+    return render_template('/auth/reset_password.html')
+
+
+
 
