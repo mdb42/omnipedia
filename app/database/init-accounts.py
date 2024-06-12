@@ -6,8 +6,8 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.exc import SQLAlchemyError
 from dotenv import load_dotenv
 from werkzeug.security import generate_password_hash, check_password_hash
-import uuid
 from datetime import datetime, timezone
+import secrets
 
 # Load environment variables
 load_dotenv()
@@ -76,57 +76,46 @@ try:
     session.commit()
 
     ############################################
-    # Create test accounts
+    # Create default accounts
     ############################################
+
     accounts = [
         Account(
-            username='community_user_0',
+            username='System',
+            email='system@omnipedia.tech',
             hashed_password=generate_password_hash('<removed>'),
-            email='community@test.net',
-            public_id=str(uuid.uuid4()),
+            public_id=secrets.token_hex(16),
             created_at=datetime.now(timezone.utc),
-            updated_at=datetime.now(timezone.utc)
+            updated_at=datetime.now(timezone.utc),
+            confirmed=True,
+            confirmed_at=datetime.now(timezone.utc)
         ),
         Account(
-            username='creator_user_0',
+            username='Tester',
+            email='tester@omnipedia.tech',
             hashed_password=generate_password_hash('<removed>'),
-            email='creator@test.net',
-            public_id=str(uuid.uuid4()),
+            public_id=secrets.token_hex(16),
             created_at=datetime.now(timezone.utc),
-            updated_at=datetime.now(timezone.utc)
-        ),
-        Account(
-            username='admin_user_0',
-            hashed_password=generate_password_hash('<removed>'),
-            email='admin@test.net',
-            public_id=str(uuid.uuid4()),
-            created_at=datetime.now(timezone.utc),
-            updated_at=datetime.now(timezone.utc)
-        ),
-        Account(
-            username='owner_user_0',
-            hashed_password=generate_password_hash('<removed>'),
-            email='owner@test.net',
-            public_id=str(uuid.uuid4()),
-            created_at=datetime.now(timezone.utc),
-            updated_at=datetime.now(timezone.utc)
+            updated_at=datetime.now(timezone.utc),
+            confirmed=True,
+            confirmed_at=datetime.now(timezone.utc)
         )
+
     ]
     session.add_all(accounts)
     session.commit()
 
     # Assign roles to accounts
     account_roles = {
-        'community_user_0': 'community',
-        'creator_user_0': 'creator',
-        'admin_user_0': 'admin',
-        'owner_user_0': 'owner'
+        'System': 'owner',
+        'Tester': 'community'
     }
     
     for account in accounts:
         role_name = account_roles[account.username]
         role = session.query(Role).filter_by(name=role_name).one()
         account.roles.append(role)
+    
     session.commit()
 
     ############################################

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,86 +23,100 @@
     <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
     {% block head %}{% endblock %}
 </head>
+
 <body>
 
-<!-- Navigation Bar -->
-<nav class="navbar navbar-expand-md">
-    <div class="container-fluid">
-        <!-- Hamburger Icon on the left -->
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        
-        <!-- Navbar brand next to the toggler -->
-        <a class="navbar-brand" href="{{ url_for('index') }}">Omnipedia.tech</a>
-        
-        <!-- Collapsible content -->
-        <div class="collapse navbar-collapse" id="navbarNavDropdown">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('gallery.gallery_index') }}">Gallery</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('library.library_index') }}">Library</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('simulation.simulation_index') }}">Simulation</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('about') }}">About</a>
-                </li>
-            </ul>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-md">
+        <div class="container-fluid">
+            <!-- Hamburger Icon on the left -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown"
+                aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Navbar brand next to the toggler -->
+            <a class="navbar-brand" href="{{ url_for('index') }}">Omnipedia.tech</a>
+
+            <!-- Collapsible content -->
+            <div class="collapse navbar-collapse" id="navbarNavDropdown">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('gallery.gallery_index') }}">Gallery</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('library.library_index') }}">Library</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('simulation.simulation_index') }}">Simulation</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('about') }}">About</a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- User account icon on the right -->
+            <div class="dropdown ms-auto">
+                <a class="dropdown-toggle user-icon" href="#" id="navbarDropdownMenuLink" role="button"
+                    data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fa fa-user"></i>
+                </a>
+                <ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+                    <!-- User account actions -->
+
+                    {% if 'logged_in' not in session %}
+                    <!-- If logged out... -->
+                    <li><a class="dropdown-item" href="{{ url_for('auth.login') }}">Login</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('auth.register') }}">Register</a></li>
+                    {% else %}
+                    <!-- If logged in... -->
+                    {% if session.get('confirmed', True) %}
+                    <!-- If confirmed and not locked... -->
+                    <li><a class="dropdown-item" href="{{ url_for('auth.profile') }}">Profile</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('auth.settings') }}">Settings</a></li>
+
+                    <!-- If logged in user has content management permission... -->
+                    {% if session.get('content_manager', False) %}
+                    <li><a class="dropdown-item" href="{{ url_for('library.content_manager') }}">Content Manager</a>
+                    </li>
+                    {% endif %}
+
+                    <!-- If logged in user has account management permission... -->
+                    {% if session.get('account_manager', False) %}
+                    <li><a class="dropdown-item" href="{{ url_for('auth.account_manager') }}">Account Manager</a></li>
+                    {% endif %}
+
+                    <!-- If logged in user has system admin permission... -->
+                    {% if session.get('system_manager', False) %}
+                    <li><a class="dropdown-item" href="{{ url_for('system_manager') }}">System Manager</a></li>
+                    {% endif %}
+
+                    <!-- For all logged in users -->
+                    <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">Logout</a></li>
+                    {% endif %}
+                    {% endif %}
+                </ul>
+            </div>
         </div>
-
-        <!-- User account icon on the right -->
-        <div class="dropdown ms-auto">
-            <a class="dropdown-toggle user-icon" href="#" id="navbarDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                <i class="fa fa-user"></i>
-            </a>
-            <ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-                <!-- User account actions -->
-
-                <!-- If logged out... -->
-                <li><a class="dropdown-item" href="{{ url_for('auth.login') }}">Login</a></li>
-                <li><a class="dropdown-item" href="{{ url_for('auth.register') }}">Register</a></li>
-
-                <!-- If logged in... -->
-                <li><a class="dropdown-item" href="{{ url_for('auth.profile') }}">Profile</a></li>
-                <li><a class="dropdown-item" href="{{ url_for('auth.settings') }}">Settings</a></li>
-
-                <!-- If logged in user has content management permission... -->
-                <li><a class="dropdown-item" href="{{ url_for('library.content_manager') }}">Content Manager</a></li>
-
-                <!-- If logged in user has account management permission... -->
-                <li><a class="dropdown-item" href="{{ url_for('auth.account_manager') }}">Account Manager</a></li>
-
-                <!-- If logged in user has system admin permission... -->
-                <li><a class="dropdown-item" href="{{ url_for('system_manager') }}">System Manager</a></li>                
-                
-                <!-- For all logged in users -->
-                <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">Logout</a></li>
-
-            </ul>
-        </div>
-    </div>
-</nav>
+    </nav>
 
 
 
 
-    
-  
+
+
     <!-- Flash Messages -->
     {% block flash_messages %}
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                <ul class="flashes">
-                {% for category, message in messages %}
-                    <li class="{{ category }}">{{ message }}</li>
-                {% endfor %}
-                </ul>
-            {% endif %}
-        {% endwith %}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <ul class="flashes">
+        {% for category, message in messages %}
+        <li class="{{ category }}">{{ message }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+    {% endwith %}
     {% endblock %}
 
     <div class="container-fluid">
@@ -133,9 +148,10 @@
     <script src="https://unpkg.com/@popperjs/core@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.min.js"></script>
     <script type="text/javascript" async
-      src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.1.2/es5/tex-mml-chtml.js">
-    </script>
+        src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.1.2/es5/tex-mml-chtml.js">
+        </script>
     <script src="{{ url_for('static', filename='js/index.js') }}"></script>
     {% block javascripts %}{% endblock %}
 </body>
+
 </html>

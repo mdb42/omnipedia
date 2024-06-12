@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Omnipedia Tech Account Activation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+        .container {
+            width: 80%;
+            margin: 0 auto;
+        }
+        .header {
+            background-color: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+        }
+        .content {
+            margin: 20px 0;
+        }
+        .footer {
+            background-color: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Omnipedia Tech</h1>
+        </div>
+        <div class="content">
+            <h1>Welcome, {{ username }}!</h1>
+            <p>Hello,</p>
+            <p>Thank you for registering with the email: {{ email }}. Please click the link below to confirm your registration:</p>
+            <p><a href="{{ url_for('auth.confirmation', token=token, _external=True) }}">Confirm Registration</a></p>
+            <p>If you received this email unexpectedly, please click the link below to report it:</p>
+            <p><a href="{{ url_for('auth.report_unexpected_email', username=username, email=email, _external=True) }}">Report Unexpected Email</a></p>
+        </div>
+        <div class="footer">
+            <p>&copy; {{ year }} Omnipedia Tech. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

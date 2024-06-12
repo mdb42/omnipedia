@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Omnipedia - Confirmation Resend{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="content-default text-center">
+        <p>
+            Confirmation email has been resent!<br><br>
+            Please check your email for the confirmation link.
+            If you don't see the email, please check your spam folder.
+        </p>
+        <br>
+        <!-- Button to resend confirmation email -->
+        <form action="{{ url_for('auth.confirmation_resend') }}">
+            <button type="submit" class="btn btn-primary">Resend Confirmation Email</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block flash_messages %}
+    {{ super() }}
+{% endblock %}
+
+{% block footer %}
+    {{ super() }}
+{% endblock %}

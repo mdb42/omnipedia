@@ -1,5 +1,5 @@
 # extensions.py
-from flask_mail import Mail
+from flask_mail import Mail, Message
 from flask_sqlalchemy import SQLAlchemy
 import logging
 

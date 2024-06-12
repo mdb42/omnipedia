@@ -21,6 +21,16 @@ account_role = db.Table(
 )
 
 class Role(db.Model):
+    """
+    Represents a role for an account.
+
+    Attributes:
+        id (int): The unique identifier for the role.
+        name (str): The name of the role.
+        permissions (list): The permissions associated with the role.
+        accounts (list): The accounts associated with the role.
+    
+    """
     __tablename__ = 'role'
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(50), unique=True, nullable=False)
@@ -28,12 +38,48 @@ class Role(db.Model):
     accounts = db.relationship("Account", secondary=account_role, back_populates="roles")
 
 class Permission(db.Model):
+    """
+    Represents a permission for an account.
+
+    Attributes:
+        id (int): The unique identifier for the permission.
+        name (str): The name of the permission.
+        roles (list): The roles associated with the permission.
+    """
     __tablename__ = 'permission'
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(50), unique=True, nullable=False)
     roles = db.relationship("Role", secondary=role_permission, back_populates="permissions")
 
 class Account(db.Model, UserMixin):
+    """
+    Represents a user account.
+
+    Attributes:
+        id (int): The unique identifier for the account.
+        public_id (str): The public identifier for the account.
+        username (str): The username for the account.
+        hashed_password (str): The hashed password for the account.
+        email (str): The email address for the account.
+        roles (list): The roles associated with the account.
+        activation_token (str): The activation token for the account.
+        confirmed (bool): Indicates if the account is confirmed.
+        confirmed_at (datetime): The date and time when the account was confirmed.
+        agreed_tos_at (datetime): The date and time when the account agreed to the terms of service.
+        last_login_at (datetime): The date and time of the last login.
+        last_login_ip (str): The IP address of the last login.
+        current_login_at (datetime): The date and time of the current login.
+        current_login_ip (str): The IP address of the current login.
+        reset_password_token (str): The reset password token for the account.
+        reset_password_sent_at (datetime): The date and time when the reset password token was sent.
+        failed_login_attempts (int): The number of failed login attempts.
+        account_locked (bool): Indicates if the account is locked.
+        account_locked_at (datetime): The date and time when the account was locked.
+        account_locked_until (datetime): The date and time when the account will be unlocked.
+        created_at (datetime): The date and time when the account was created.
+        updated_at (datetime): The date and time when the account was last updated.
+    """
+
     __tablename__ = 'account'
     
     # Identification Fields

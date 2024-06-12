@@ -4,182 +4,248 @@ from .models import Account, Role, Permission
 from app.extensions import db, mail
 from .forms import LoginForm, RegistrationForm, ChangePasswordForm
 from werkzeug.security import generate_password_hash, check_password_hash
-from flask_login import login_user, logout_user, login_required
+from flask_login import login_user, logout_user, login_required, current_user
 from flask_mail import Mail, Message
 from itsdangerous import URLSafeTimedSerializer
 from flask import current_app
 from datetime import datetime, timezone
 import secrets
+from sqlalchemy import or_
+from flask import request, session
 
-############################################
-# Auth routes for system management
-############################################
-@auth.route('/account_manager')
-def account_manager():
-    accounts = Account.query.all()
-    return render_template('/auth/account_manager.html', accounts=accounts)
-
-############################################
-# Auth routes accessible while logged out
-############################################
 
 @auth.route('/login', methods=['GET', 'POST'])
 def login():
+    # Critique: No major issues. It's a standard login function.
+    # Concerns: None.
+    # Next Steps: Consider adding a rate limit or lockout mechanism to prevent brute force attacks.
+
     form = LoginForm()
     if form.validate_on_submit():
         user = Account.query.filter_by(username=form.username.data).first()
         if user and check_password_hash(user.hashed_password, form.password.data):
             login_user(user)
             flash('You have successfully logged in.', 'success')
+            session['username'] = user.username
+            session['logged_in'] = True
+            session['public_id'] = user.public_id
+            session['email'] = user.email
+            session['confirmed'] = user.confirmed
+            session['system_manager'] = user.has_permission('admin_management')
+            session['content_manager'] = user.has_permission('content_management')
+            session['account_manager'] = user.has_permission('account_management')
+            session['content_reviewer'] = user.has_permission('content_feedback')
             return redirect(url_for('index'))
         else:
             flash('Invalid username or password.', 'error')
     return render_template('/auth/login.html', form=form)
 
+
+@auth.route('/password_forgot')
+def password_forgot():
+    # Critique: This function currently does nothing but render a template.
+    # Concerns: None.
+    # Next Steps: Implement a password reset mechanism.
+    return render_template('/auth/password_forgot.html')
+
+
 @auth.route('/logout')
+@login_required
 def logout():
-    # Logout logic goes here
-    # logout_user()
-    pass
+    # Critique: No major issues. It's a standard logout function.
+    # Concerns: None.
+    # Next Steps: None.
+    logout_user()
+    session.clear()
     return render_template('/index.html')
+
 
 @auth.route('/register', methods=['GET', 'POST'])
 def register():
-    print("Registering new account")
+    # Critique: This function is quite long and does a lot of things.
+    # Concerns: The function could be broken down into smaller, more manageable pieces.
+    # Next Steps: Consider refactoring to make the code more maintainable.
     s = URLSafeTimedSerializer(current_app.config['SECRET_KEY'])
     form = RegistrationForm()
     if form.validate_on_submit():
-        try:
-            password = form.password.data.encode('utf-8')  # bcrypt requires the password to be bytes
-            hashed_password = generate_password_hash(password, method='sha256')
-            new_account = Account(
-                username=form.username.data,
-                email=form.email.data,
-                hashed_password=hashed_password,
-                public_id=str(secrets.token_hex(16)),
-                created_at=datetime.now(timezone.utc),
-                updated_at=datetime.now(timezone.utc)
-            )
-            
-            # Check if username or email already exists
-            existing_user = Account.query.filter_by(username=new_account.username).first()
-            if existing_user:
-                flash('Username already exists. Please choose a different one.', 'error')
-                return render_template('/auth/register.html', form=form)
-            
-            existing_email = Account.query.filter_by(email=new_account.email).first()
-            if existing_email:
-                flash('Email already registered. Please use a different one or login.', 'error')
-                return render_template('/auth/register.html', form=form)
-            
-            db.session.add(new_account)
-            print(f"Session added: {new_account}")
-            db.session.commit()
-            print(f"Session committed: {new_account}")
+        password = form.password.data
+        hashed_password = generate_password_hash(password)
+        new_account = Account(
+            username=form.username.data,
+            email=form.email.data,
+            hashed_password=hashed_password,
+            public_id=str(secrets.token_hex(16)),
+            created_at=datetime.now(timezone.utc),
+            updated_at=datetime.now(timezone.utc),
+            activation_token=s.dumps(form.email.data, salt='email-confirm')
+        )
 
-            # Generate confirmation token and send confirmation email
-            token = s.dumps(new_account.email, salt='email-confirm')
-            print(f"Token: {token}")
-            confirm_url = url_for('auth.confirm_email', token=token, _external=True)
-            print(f"Confirm URL: {confirm_url}")
-            html = render_template('auth/account_activation.html', confirm_url=confirm_url)
-            print(f"HTML: {html}")
-            subject = "Please confirm your email"
-            print(f"Subject: {subject}")
-            send_email(new_account.email, subject, html)
-            print("Email sent")
+        existing_user = Account.query.filter(or_(Account.username == new_account.username, Account.email == new_account.email)).first()
+        if existing_user:
+            flash('Username or email already exists. Please choose a different one.', 'error')
+            return render_template('/auth/register.html', form=form)
 
-            flash('Thanks for registering! Email confirmation coming soon.', 'success')
-            return redirect(url_for('auth.confirm_email', token=token))
-        except Exception as e:
-            db.session.rollback()
-            flash('An unexpected error occurred. Please try again.', 'error')
-            print(e)
-    
+        db.session.add(new_account)
+        db.session.commit()
+
+        token = s.dumps(new_account.email, salt='email-confirm')
+        send_confirmation_email(new_account, token)
+
+        return redirect(url_for('auth.activation'))
     return render_template('/auth/register.html', form=form)
 
-@auth.route('/forgot_password')
-def forgot_password():
-    return render_template('/auth/forgot_password.html')
+def send_confirmation_email(user, token):
+    # Critique: The email recipient is hardcoded.
+    # Concerns: The email should be sent to the user's email, not a hardcoded one.
+    # Next Steps: Replace the hardcoded email with the user's email.
+    msg = Message(
+        'Account Confirmation',
+        sender='Omnipedia Tech <NoReply@omnipedia.tech>',
+        recipients=['owner@example.com']
+    )
 
-############################################
-# Auth routes for account initialization
-############################################
+    # We still need to define the token variable in the email template
+    msg.html = render_template(
+        'auth/confirmation_email.html', 
+        token=token, 
+        email=user.email, 
+        username=user.username, 
+        year=datetime.now().year
+    )
+    mail.send(msg)
+    flash('A confirmation link has been sent to your email address.', 'success')
+    return 'Confirmation email sent!'
+
+@auth.route('/confirmation_resend')
+def confirmation_resend():
+    # Critique: This function currently does nothing but render a template.
+    # Concerns: None.
+    # Next Steps: Implement a mechanism to resend the confirmation email.
+    return render_template('/auth/confirmation_resend.html')
+
+
+@auth.route('/report_unexpected_email')
+def report_unexpected_email():
+    # Critique: This function currently does nothing but render a template.
+    # Concerns: None.
+    # Next Steps: Implement a mechanism to handle unexpected emails.
+
+    username = request.args.get('username')
+    email = request.args.get('email')
+
+    # TODO: Flag the account for suspicious behavior or removal
+
+    return render_template('auth/report_unexpected_email.html', username=username, email=email)
 
 @auth.route('/activation')
 def activation():
+    # Critique: This function currently does nothing but render a template.
+    # Concerns: None.
+    # Next Steps: Implement a mechanism to handle account activation.
     return render_template('/auth/activation.html')
 
-def send_email(to, subject, template):
-    msg = Message(
-        subject,
-        recipients=[to],
-        html=template,
-        # sender=current_app.config['MAIL_DEFAULT_SENDER']
-    )
-    # mail.send(msg)
-    # print(f"Email sent to {to} with subject: {subject}")
-
-@auth.route('/confirm/<token>')
-def confirm_email(token):
-    try:
-        s = URLSafeTimedSerializer(current_app.config['SECRET_KEY'])
-        email = s.loads(token, salt='email-confirm', max_age=3600)
-        user = Account.query.filter_by(email=email).first()
-        user.email_confirmed = True
-        db.session.add(user)
+@auth.route('/confirmation/<token>')
+def confirmation(token):
+    # Critique: No major issues. It's a standard confirmation function.
+    # Concerns: None.
+    # Next Steps: None.
+    user = Account.query.filter_by(activation_token=token).first()
+    if user:
+        user.confirmed = True
+        user.confirmed_at = datetime.now(timezone.utc)
         db.session.commit()
-        # flash('Email confirmed. Thanks!', 'success')
-    except Exception as e:
-        flash('The confirmation link is invalid or has expired.', 'error')
-    return redirect(url_for('index'))
+        flash('Your account has been confirmed.', 'success')
+        return redirect(url_for('auth.confirmed'))
+    else:
+        flash('The confirmation link is invalid or has expired.', 'danger')
+        return redirect(url_for('auth.confirmation_invalid'))
 
-@auth.route('/resend_confirmation')
-def resend_confirmation():
-    return render_template('/auth/resend_confirmation.html')
+@auth.route('/confirmed')
+def confirmed():
+    # Critique: This function currently does nothing but render a template.
+    # Concerns: None.
+    # Next Steps: Implement a mechanism to display the user's profile.
+    return render_template('/auth/confirmed.html')
 
-############################################
-# Auth routes accessible while logged in
-############################################
+
+@auth.route('/confirmation_invalid')
+def confirmation_invalid():
+    # Critique: This function currently does nothing but render a template.
+    # Concerns: None.
+    # Next Steps: Implement a mechanism to handle invalid confirmation links.
+    return render_template('/auth/confirmation_invalid.html')
+
+
 @auth.route('/profile')
+@login_required
 def profile():
+    # Critique: This function currently does nothing but render a template.
+    # Concerns: None.
+    # Next Steps: Implement a mechanism to display the user's profile.
     return render_template('/auth/profile.html')
 
+
 @auth.route('/settings')
+@login_required
 def settings():
-    # User settings logic goes here
-    pass
+    # Critique: This function currently does nothing but render a template.
+    # Concerns: None.
+    # Next Steps: Implement a mechanism to handle user settings.
     return render_template('/auth/settings.html')
 
 
-############################################
-# Auth routes for account settings
-############################################
 @auth.route('/change_email')
+@login_required
 def change_email():
-    # Change email logic goes here
-    pass
+    # Critique: This function currently does nothing but render a template.
+    # Concerns: None.
+    # Next Steps: Implement a mechanism to handle email changes.
     return render_template('/auth/change_email.html')
 
-@auth.route('/change_password', methods=['GET', 'POST'])
-def change_password():
+
+@auth.route('/password_change', methods=['GET', 'POST'])
+@login_required
+def password_change():
+    # Critique: This function currently does nothing but render a template.
+    # Concerns: None.
+    # Next Steps: Implement a mechanism to handle password changes.
     form = ChangePasswordForm()
     if form.validate_on_submit():
-        # Change password logic goes here
+        # TODO: Change password logic goes here
         pass
-    return render_template('/auth/change_password.html', form=form)
+    return render_template('/auth/password_change.html', form=form)
 
 @auth.route('/delete_account')
+@login_required
 def delete_account():
-    # Delete account logic goes here
-    pass
+    # Critique: This function currently does nothing but render a template.
+    # Concerns: None.
+    # Next Steps: Implement a mechanism to handle account deletion.
+
+    # TODO: Delete account logic goes here
     return render_template('/auth/delete_account.html')
 
-@auth.route('/reset_password')
-def reset_password():
-    # Reset password logic goes here
-    pass
-    return render_template('/auth/reset_password.html')
+
+@auth.route('/password_reset')
+def password_reset():
+    # Critique: This function currently does nothing but render a template.
+    # Concerns: None.
+    # Next Steps: Implement a mechanism to handle password resets.
+    # TODO: Reset password logic goes here
+    return render_template('/auth/password_reset.html')
+
+
+@auth.route('/account_manager')
+@login_required
+def account_manager():
+    # Critique: No major issues. It's a standard account manager function.
+    # Concerns: None.
+    # Next Steps: None.
+    accounts = Account.query.all()
+    return render_template('/auth/account_manager.html', accounts=accounts)
+
+
+
 
 
 

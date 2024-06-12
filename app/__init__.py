@@ -1,28 +1,29 @@
 # __init__.py
 import os
-# import dotenv # Comment out for deployment
 import secrets
-
 from flask import Flask
 from flask_login import LoginManager
-
+from flask_mail import Message
 from .extensions import db, mail
-
 from .auth import auth as auth_blueprint
 from .library import library as library_blueprint
 from .gallery import gallery as gallery_blueprint
 from .simulation import simulation as simulation_blueprint
 
+# import dotenv # Comment out for deployment
 # dotenv.load_dotenv() # Comment out for deployment
 
 def create_app():
     app = Flask(__name__)
     app.config['SECRET_KEY'] = secrets.token_hex(16)
     app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('APPSETTING_DB_CONNECTION_STRING')
-    # app.config['MAIL_DEFAULT_SENDER'] = os.environ.get('APPSETTING_MAIL_DEFAULT_SENDER')
-    # app.config['MAIL_SERVER'] = os.environ.get('APPSETTING_MAIL_SERVER')
-    # app.config['MAIL_PORT'] = os.environ.get('APPSETTING_MAIL_PORT')
-    
+    app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+    app.config['MAIL_SERVER'] = os.environ.get('APPSETTING_MAIL_SERVER')
+    app.config['MAIL_PORT'] = os.environ.get('APPSETTING_MAIL_PORT')
+    app.config['MAIL_USE_TLS'] = os.environ.get('APPSETTING_MAIL_USE_TLS')
+    app.config['MAIL_USERNAME'] = os.environ.get('APPSETTING_MAIL_USERNAME')
+    app.config['MAIL_PASSWORD'] = os.environ.get('APPSETTING_MAIL_PASSWORD')
+
     db.init_app(app)
     mail.init_app(app)
 

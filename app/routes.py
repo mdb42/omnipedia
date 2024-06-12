@@ -1,6 +1,7 @@
 from app import app
-
+from flask_mail import Message
 from flask import render_template
+from app.extensions import mail
 
 @app.route('/')
 def index():
@@ -19,3 +20,19 @@ def about():
     return render_template('about.html')
 
 
+@app.route('/send-test-email')
+def send_test_email():
+    msg = Message(
+        'Hello from Flask-Mail',
+        sender='Omnipedia Tech <NoReply@omnipedia.tech>',
+        recipients=['owner@example.com']
+    )
+
+    # Plain text body
+    msg.body = 'This is a test email sent from a Flask application.'
+
+    # HTML body
+    msg.html = render_template('test_email.html')
+
+    mail.send(msg)
+    return 'Test email sent!'
