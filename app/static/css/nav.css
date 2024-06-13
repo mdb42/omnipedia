@@ -23,8 +23,8 @@ nav {
 
 .navbar-brand:hover, .navbar-brand:focus, .nav-link:hover, .nav-link:focus {
     background-color: var(--nav-link-hover-color);
-    color: #000000;
-    border-color: #000000;
+    color: var(--nav-link-hover-text-color); /* Use the new variable */
+    border-color: var(--nav-link-hover-border-color); /* Use the new variable */
 }
 
 .navbar-brand {
@@ -73,8 +73,8 @@ nav {
 
 .user-icon:hover {
     background-color: var(--nav-link-hover-color);
-    color: #000000;
-    border-color: #000000;
+    color: var(--nav-link-hover-text-color); /* Use the new variable */
+    border-color: var(--nav-link-hover-border-color); /* Use the new variable */
 }
 
 .dropdown {
@@ -87,7 +87,7 @@ nav {
     left: auto;
     transform: translateX(-108px);
     background-color: var(--nav-menu-bg-color);
-    color: var(--nav-link-color);
+    color: var(--nav-menu-text-color); /* Use the new variable */
 }
 
 .dropdown-menu a {
@@ -96,7 +96,7 @@ nav {
 
 .dropdown-menu a:hover, .dropdown-menu a:focus, .dropdown-menu a:active {
     background-color: var(--nav-link-hover-color);
-    color: #000000;
+    color: var(--nav-link-hover-text-color); /* Use the new variable */
 }
 
 @media (max-width: 768px) {

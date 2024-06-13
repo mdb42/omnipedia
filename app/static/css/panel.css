@@ -13,6 +13,6 @@
   .panel-sticky {
     position: sticky;
     top: 0;
-    height: calc(100vh - 110px); /* Adjust based on your header height */
+    height: calc(100vh - 120px); /* Adjust based on your header height */
     padding-top: 1rem;
   }

@@ -16,9 +16,15 @@
                 {{ form.password.label }}
                 {{ form.password(class="form-control") }}
             </div>
+            <br>
             <div class="form-group">
                 {{ form.submit(class="btn btn-primary") }}
             </div>
+            <br>
+            <!-- Link to Password Forgot page -->
+            <p>
+                <a href="{{ url_for('auth.password_reset') }}">Forgot Password?</a>
+            </p>
         </form>
     </div>
 </div>

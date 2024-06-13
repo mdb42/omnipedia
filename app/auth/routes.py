@@ -37,7 +37,7 @@ def login():
                 session['content_manager'] = user.has_permission('content_management')
                 session['account_manager'] = user.has_permission('account_management')
                 session['content_reviewer'] = user.has_permission('content_feedback')
-                
+                session['theme'] = 'light'  # Default to light theme                
                 # Reset failed login attempts
                 user.failed_login_attempts = 0
                 db.session.commit()
@@ -55,12 +55,7 @@ def login():
                 db.session.commit()
 
     return render_template('/auth/login.html', form=form)
-@auth.route('/password_forgot')
-def password_forgot():
-    # Critique: This function currently does nothing but render a template.
-    # Concerns: None.
-    # Next Steps: Implement a password reset mechanism.
-    return render_template('/auth/password_forgot.html')
+
 
 
 @auth.route('/logout')
@@ -71,6 +66,7 @@ def logout():
     # Next Steps: None.
     logout_user()
     session.clear()
+    flash('You have been logged out.', 'success')
     return render_template('/index.html')
 
 
@@ -216,6 +212,12 @@ def change_email():
     # Next Steps: Implement a mechanism to handle email changes.
     return render_template('/auth/change_email.html')
 
+@auth.route('/password_reset')
+def password_reset():
+    # Critique: This function currently does nothing but render a template.
+    # Concerns: None.
+    # Next Steps: Implement a password reset mechanism.
+    return render_template('/auth/password_reset.html')
 
 @auth.route('/password_change', methods=['GET', 'POST'])
 @login_required
@@ -238,15 +240,6 @@ def delete_account():
 
     # TODO: Delete account logic goes here
     return render_template('/auth/delete_account.html')
-
-
-@auth.route('/password_reset')
-def password_reset():
-    # Critique: This function currently does nothing but render a template.
-    # Concerns: None.
-    # Next Steps: Implement a mechanism to handle password resets.
-    # TODO: Reset password logic goes here
-    return render_template('/auth/password_reset.html')
 
 
 @auth.route('/account_manager')

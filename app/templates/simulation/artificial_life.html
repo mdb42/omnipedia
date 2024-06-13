@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Artificial Life Simulation</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/simulation.css') }}">
+</head>
+<body>
+    <div class="control-panel">
+        <button id="exitButton"><i class="fas fa-times"></i> Exit Simulation</button>
+    </div>
+    <div id="loadingScreen" class="loading-screen">
+        <div>Loading...</div>
+    </div>
+    <canvas id="simulationCanvas" tabindex="0" width="1920" height="1080"></canvas>
+    <script type="module">
+        import { ArtificialLife } from "{{ url_for('static', filename='js/artificial_life/artificial_life.js') }}";
+
+        // Exit button handler
+        document.getElementById('exitButton').addEventListener('click', function() {
+            window.location.href = "{{ url_for('simulation.simulation_index') }}";
+        });
+
+        // Initialize the simulation when the window loads
+        window.onload = async () => {
+            const canvas = document.getElementById("simulationCanvas");
+            const artificialLife = new ArtificialLife(canvas);
+            document.getElementById('loadingScreen').style.display = 'none';
+            artificialLife.start();
+        };
+    </script>
+</body>
+</html>

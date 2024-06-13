@@ -1,26 +1,178 @@
-/* Root colors and variables for light mode */
 :root {
+
+  /* Theme colors */
+  --color_1: #ececec;  /* Lightest */
+  --color_2: #7daca1;  /* Light */
+  --color_3: #446286;  /* Dark */
+  --color_4: #284464;  /* Darkest */
+
   /* General colors */
   --bg-color: #ffffff;
-  --text-color: #333333;
-  --nav-bg-color: #34495e;
-  --nav-link-color: #ffffff;
-  --nav-link-hover-color: #1abc9c;
-  --nav-menu-bg-color: #677481;
-  --panel-bg-color: #738da7;
-  --panel-text-color: #fffefe;
-  --footer-bg-color: #e9f0e7;
-  --footer-text-color: #000000;
+  --text-color: #000000;
+  --nav-bg-color: var(--color_4);
+  --nav-link-color: var(--color_1);
+  --nav-link-hover-color: var(--color_2);
+  --nav-link-hover-text-color: var(--color_4);
+  --nav-link-hover-border-color: var(--color_4);
+  --nav-menu-bg-color: var(--color_3);
+  --nav-menu-text-color: var(--color_4);
+  --panel-bg-color: var(--color_3);
+  --panel-text-color: var(--color_1);
+  --footer-bg-color: var(--color_2);
+  --footer-text-color: var(--color_4);
+  --button-primary-bg-color: var(--color_2);
+  --button-primary-text-color: var(--color_1);
+  --button-primary-hover-bg-color: var(--color_3);
 
-  /* Flash messages colors */
-  --flash-success-bg: #d4edda;
-  --flash-success-border: #c3e6cb;
-  --flash-success-text: #155724;
-  --flash-danger-bg: #f8d7da;
-  --flash-danger-border: #f5c6cb;
-  --flash-danger-text: #721c24;
-  --flash-error-bg: #c0392b;
+  /* Additional colors */
+  --heading-color: var(--color_4);
+  --subheading-color: var(--color_3);
+  --link-color: var(--color_3);
+  --link-hover-color: var(--color_2);
+  --border-color: var(--color_4);
+  --shadow-color: rgba(0, 0, 0, 0.1);
+  --highlight-color: var(--color_2);
+  --error-color: var(--color_4);
+  --success-color: var(--color_2);
+  --warning-color: var(--color_4);
+
+  /* Button colors */
+  --button-secondary-bg-color: var(--color_3);
+  --button-secondary-text-color: var(--color_1);
+  --button-secondary-hover-bg-color: var(--color_4);
+  --button-danger-bg-color: var(--color_4);
+  --button-danger-text-color: var(--color_1);
+
+  /* Form colors */
+  --input-bg-color: var(--color_1);
+  --input-border-color: var(--color_4);
+  --input-text-color: var(--color_4);
+  --input-focus-border-color: var(--color_2);
+  --input-error-border-color: var(--error-color);
+
+  /* Modal colors */
+  --modal-bg-color: var(--color_1);
+  --modal-header-bg-color: var(--color_3);
+  --modal-header-text-color: var(--color_1);
+  --modal-body-text-color: var(--color_4);
+  --modal-footer-bg-color: var(--color_2);
+  --modal-footer-text-color: var(--color_4);
+
+  /* Notification colors */
+  --notification-bg-color: var(--color_2);
+  --notification-text-color: var(--color_4);
+  --notification-border-color: var(--color_4);
+
+  /* Table colors */
+  --table-header-bg-color: var(--color_3);
+  --table-header-text-color: var(--color_1);
+  --table-row-bg-color: var(--color_1);
+  --table-row-alt-bg-color: var(--color_2);
+  --table-row-text-color: var(--color_4);
+  --table-border-color: var(--color_4);
+
+  /* Carousel specific colors */
+  --carousel-bg-color: var(--color_1);
+  --carousel-text-color: var(--color_4);
+  --carousel-caption-bg-color: rgba(0, 0, 0, 0.6);
+  --carousel-caption-text-color: var(--color_1);
+
+  /* Featured articles specific colors */
+  --card-bg-color: var(--color_1);
+  --card-border-color: var(--color_4);
+  --card-title-color: var(--heading-color);
+  --card-text-color: var(--text-color);
+  --card-hover-bg-color: #b9ddd5; 
 }
+
+:root.dark {
+  /* Theme colors */
+  --color_1: #1b1b1b;  /* Darkest */
+  --color_2: #303030;  /* Dark */
+  --color_3: #4d4d4d;  /* Light */
+  --color_4: #e0e0e0;  /* Lightest */
+
+  /* General colors */
+  --bg-color: var(--color_1);
+  --text-color: var(--color_4);
+  --nav-bg-color: var(--color_2);
+  --nav-link-color: var(--color_4);
+  --nav-link-hover-color: var(--color_1);
+  --nav-link-hover-text-color: var(--color_4);
+  --nav-link-hover-border-color: var(--color_4);
+  --nav-menu-bg-color: var(--color_3);
+  --nav-menu-text-color: var(--color_4);
+  --panel-bg-color: var(--color_3);
+  --panel-text-color: var(--color_1);
+  --footer-bg-color: var(--color_2);
+  --footer-text-color: var(--color_4);
+  --button-primary-bg-color: var(--color_2);
+  --button-primary-text-color: var(--color_4);
+  --button-primary-hover-bg-color: var(--color_3);
+
+  /* Additional colors */
+  --heading-color: var(--color_4);
+  --subheading-color: var(--color_3);
+  --link-color: var(--color_3);
+  --link-hover-color: var(--color_1);
+  --border-color: var(--color_4);
+  --shadow-color: rgba(0, 0, 0, 0.7);
+  --highlight-color: var(--color_2);
+  --error-color: var(--color_4);
+  --success-color: var(--color_2);
+  --warning-color: var(--color_4);
+
+  /* Button colors */
+  --button-secondary-bg-color: var(--color_3);
+  --button-secondary-text-color: var(--color_1);
+  --button-secondary-hover-bg-color: var(--color_4);
+  --button-danger-bg-color: var(--color_4);
+  --button-danger-text-color: var(--color_1);
+
+  /* Form colors */
+  --input-bg-color: var(--color_1);
+  --input-border-color: var(--color_4);
+  --input-text-color: var(--color_4);
+  --input-focus-border-color: var(--color_2);
+  --input-error-border-color: var(--error-color);
+
+  /* Modal colors */
+  --modal-bg-color: var(--color_1);
+  --modal-header-bg-color: var(--color_3);
+  --modal-header-text-color: var(--color_1);
+  --modal-body-text-color: var(--color_4);
+  --modal-footer-bg-color: var(--color_2);
+  --modal-footer-text-color: var(--color_4);
+
+  /* Notification colors */
+  --notification-bg-color: var(--color_2);
+  --notification-text-color: var(--color_4);
+  --notification-border-color: var(--color_4);
+
+  /* Table colors */
+  --table-header-bg-color: var(--color_3);
+  --table-header-text-color: var(--color_1);
+  --table-row-bg-color: var(--color_1);
+  --table-row-alt-bg-color: var(--color_2);
+  --table-row-text-color: var(--color_4);
+  --table-border-color: var(--color_4);
+
+  /* Carousel specific colors */
+  --carousel-bg-color: var(--color_1);
+  --carousel-text-color: var(--color_4);
+  --carousel-caption-bg-color: rgba(0, 0, 0, 0.6);
+  --carousel-caption-text-color: var(--color_4);
+
+  /* Featured articles specific colors */
+  --card-bg-color: var(--color_1);
+  --card-border-color: var(--color_4);
+  --card-title-color: var(--heading-color);
+  --card-text-color: var(--text-color);
+  --card-hover-bg-color: var(--color_2);
+}
+
+
+/* Global styles */
 
 /* Font size for larger screens */
 html {
@@ -59,6 +211,56 @@ body {
   max-width: 1024px;
 }
 
+/* Default text content styles for smaller screens */
+@media (max-width: 576px) {
+  .content-default {
+    margin: 0 auto;
+    margin-top: 20px;
+    padding: 0 10px;
+  }
+}
+
+/* Button styles */
+.btn {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  margin: 0.5rem 0;
+  border: none;
+  border-radius: 4px;
+  background-color: var(--button-primary-bg-color);
+  color: var(--button-primary-text-color);
+  font-size: 1rem;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* Button hover effect */
+.btn:hover {
+  background-color: var(--button-primary-hover-bg-color);
+}
+
+/* Button primary style */
+.btn.primary {
+  background-color: var(--button-primary-bg-color);
+}
+
+/* Button primary hover effect */
+.btn.primary:hover {
+  background-color: var(--button-primary-hover-bg-color);
+}
+
+/* Button secondary style */
+.btn.secondary {
+  background-color: var(--button-secondary-bg-color);
+  color: var(--button-secondary-text-color);
+}
+
+/* Button secondary hover effect */
+.btn.secondary:hover {
+  background-color: var(--button-secondary-hover-bg-color);
+}
+
 /* CSS for responsive images */
 img {
   max-width: 100%;
@@ -79,33 +281,91 @@ img {
   padding: 0.5rem;
   margin-bottom: 0.5rem;
   border-radius: 0.25rem;
-  background-color: var(--flash-success-bg);
-  color: var(--flash-success-text);
+  background-color: var(--success-color);
+  color: var(--text-color);
 }
 
 /* Flash message success style */
 .flash.success {
-  background-color: var(--flash-success-bg);
-  border: 1px solid var(--flash-success-border);
-  color: var(--flash-success-text);
+  background-color: var(--success-color);
+  border: 1px solid var(--success-color);
+  color: var(--text-color);
 }
 
 /* Flash message danger style */
 .flash.danger {
-  background-color: var(--flash-danger-bg);
-  border: 1px solid var(--flash-danger-border);
-  color: var(--flash-danger-text);
+  background-color: var(--error-color);
+  border: 1px solid var(--error-color);
+  color: var(--text-color);
 }
 
 /* Flash message error style */
 .flash.error {
-  background-color: var(--flash-error-bg);
+  background-color: var(--error-color);
 }
 
 /* Horizontal line */
 .hline {
   width: 100%;
   height: 1px;
-  background-color: #000000;
+  background-color: var(--border-color);
   margin: 10px 0;
+}
+
+/* Carousel styles */
+.carousel-section {
+  background-color: var(--carousel-bg-color);
+  color: var(--carousel-text-color);
+}
+
+.carousel-image {
+  object-fit: cover;
+}
+
+.carousel-caption {
+  background-color: var(--carousel-caption-bg-color);
+  color: var(--carousel-caption-text-color);
+  padding: 0.5rem;
+  border-radius: 5px;
+}
+
+.carousel-caption h3 {
+  color: var(--carousel-caption-text-color);
+}
+
+.carousel-caption p {
+  color: var(--carousel-caption-text-color);
+}
+
+/* Featured articles styles */
+.featured-articles {
+  background-color: var(--bg-color);
+  color: var(--text-color);
+}
+
+.card-title {
+  color: var(--card-title-color);
+}
+
+.card-text {
+  color: var(--card-text-color);
+}
+
+.card {
+  background-color: var(--card-bg-color);
+  border: 1px solid var(--card-border-color);
+  transition: background-color 0.3s ease;
+}
+
+.card:hover {
+  background-color: var(--card-hover-bg-color);
+}
+
+.btn-primary {
+  background-color: var(--button-primary-bg-color);
+  color: var(--button-primary-text-color);
+}
+
+.btn-primary:hover {
+  background-color: var(--button-primary-hover-bg-color);
 }

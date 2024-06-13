@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="{% if session['theme'] == 'dark' %}dark{% endif %}">
 
 <head>
     <meta charset="UTF-8">
@@ -67,44 +67,49 @@
 
                     {% if 'logged_in' not in session %}
                     <!-- If logged out... -->
-                    <li><a class="dropdown-item" href="{{ url_for('auth.login') }}">Login</a></li>
-                    <li><a class="dropdown-item" href="{{ url_for('auth.register') }}">Register</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('auth.login') }}"><i class="fas fa-sign-in-alt"></i> Login</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('auth.register') }}"><i class="fas fa-user-plus"></i> Register</a></li>
                     {% else %}
                     <!-- If logged in... -->
                     {% if session.get('confirmed', True) %}
                     <!-- If confirmed and not locked... -->
-                    <li><a class="dropdown-item" href="{{ url_for('auth.profile') }}">Profile</a></li>
-                    <li><a class="dropdown-item" href="{{ url_for('auth.settings') }}">Settings</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('auth.profile') }}"><i class="fas fa-user"></i> Profile</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('auth.settings') }}"><i class="fas fa-cog"></i> Settings</a></li>
 
                     <!-- If logged in user has content management permission... -->
                     {% if session.get('content_manager', False) %}
-                    <li><a class="dropdown-item" href="{{ url_for('library.content_manager') }}">Content Manager</a>
-                    </li>
+                    <li><a class="dropdown-item" href="{{ url_for('library.content_manager') }}"><i class="fas fa-tasks"></i> Content Manager</a></li>
                     {% endif %}
 
                     <!-- If logged in user has account management permission... -->
                     {% if session.get('account_manager', False) %}
-                    <li><a class="dropdown-item" href="{{ url_for('auth.account_manager') }}">Account Manager</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('auth.account_manager') }}"><i class="fas fa-users-cog"></i> Account Manager</a></li>
                     {% endif %}
 
                     <!-- If logged in user has system admin permission... -->
                     {% if session.get('system_manager', False) %}
-                    <li><a class="dropdown-item" href="{{ url_for('system_manager') }}">System Manager</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('system_manager') }}"><i class="fas fa-tools"></i> System Manager</a></li>
                     {% endif %}
 
+                    <!-- Theme toggle -->
+                    <li>
+                        <a class="dropdown-item" href="{{ url_for('toggle_theme') }}">
+                            {% if session['theme'] == 'dark' %}
+                            <i class="fas fa-sun"></i> Light Mode
+                            {% else %}
+                            <i class="fas fa-moon"></i> Dark Mode
+                            {% endif %}
+                        </a>
+                    </li>
+
                     <!-- For all logged in users -->
-                    <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">Logout</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
                     {% endif %}
                     {% endif %}
                 </ul>
             </div>
         </div>
     </nav>
-
-
-
-
-
 
     <!-- Flash Messages -->
     {% block flash_messages %}

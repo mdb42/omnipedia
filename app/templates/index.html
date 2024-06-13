@@ -3,127 +3,171 @@
 {% block title %}Omnipedia - Home{% endblock %}
 
 {% block content %}
-<!-- 
-    Welcome Section with Carousel 
--->
-<section id="carousel-banner">    
-    <div class="bg-light py-5"> 
-        <div class="container px-5"> 
-            <div class="row align-items-center justify-content-center"> 
-                <!-- Welcoming Text or Latest Highlights -->
-                <div class="col-lg-6 mb-5 mb-lg-0"> 
-                    <h1 class="display-6 fw-bold mb-2">Agents of the Omniverse</h1> 
-                    <p class="lead fw-normal text-muted mb-4"> Discover the latest GPT agent personas introduced 
-                        into the Omniverse. Content on Omnipedia is developed with these agents operating on 
-                        OpenAI's platform, and they are publicly accessible for interactions on ChatGPT. Contributions 
-                        and feedback are invited to refine our GPT configurations, and we're excited to be
-                        exploring new applications for language models in educational content generation pipelines
-                        and mult-agent interactive simulations.
-                    </p> 
-                </div>
-                <!-- 
-                    Carousel for Recent Content 
-                -->
-                <div class="col-lg-6">
-                    <div id="contentCarousel" class="carousel slide" data-bs-ride="carousel">
-                        <div class="carousel-inner">                        
-                            <!-- Slide 1 -->
-                            <div class="carousel-item active" data-bs-interval="5000" data-bs-pause="hover" data-bs-touch="true" data-bs-wrap="true">
-                                <a href="{{ url_for('gallery.logos') }}">
-                                    <img src="static/images/logos-banner.jpg" alt="Featured Content One" class="d-block w-100">
-                                    <div class="carousel-caption d-none d-md-block">
-                                        <h3>Logos</h3>
-                                        <p>An AI persona with an instruction set recursively defined on keywords related to logical and objective thought.</p>
-                                    </div>
-                                </a>
+
+<div class="page-container">
+    {% if 'logged_in' not in session %}
+    <!-- Content for logged out users -->
+    <section id="carousel-banner">    
+        <div class="carousel-section py-5"> 
+            <div class="container px-5"> 
+                <div class="row align-items-center justify-content-center"> 
+                    <!-- Welcoming Text or Latest Highlights -->
+                    <div class="col-lg-6 mb-5 mb-lg-0"> 
+                        <h1 class="display-6 fw-bold mb-2">Agents of the Omniverse</h1> 
+                        <p class="lead fw-normal mb-4"> Discover the latest GPT agent personas introduced 
+                            into the Omniverse. Content on Omnipedia is developed with these agents operating on 
+                            OpenAI's platform, and they are publicly accessible for interactions on ChatGPT. Contributions 
+                            and feedback are invited to refine our GPT configurations, and we're excited to be
+                            exploring new applications for language models in educational content generation pipelines
+                            and multi-agent interactive simulations.
+                        </p> 
+                    </div>
+                    <!-- Carousel for Recent Content -->
+                    <div class="col-lg-6">
+                        <div id="contentCarousel" class="carousel slide" data-bs-ride="carousel">
+                            <div class="carousel-inner">
+                                <!-- Slide 1 -->
+                                <div class="carousel-item active" data-bs-interval="5000">
+                                    <a href="{{ url_for('gallery.logos') }}">
+                                        <img src="{{ url_for('static', filename='images/logos-banner.jpg') }}" alt="Featured Content One" class="d-block w-100 carousel-image">
+                                    </a>
+                                </div>
+                                <!-- Slide 2 -->
+                                <div class="carousel-item" data-bs-interval="5000"> 
+                                    <a href="{{ url_for('gallery.pathos') }}">
+                                        <img src="{{ url_for('static', filename='images/pathos-banner.jpg') }}" class="d-block w-100 carousel-image" alt="Featured Content Two"> 
+                                    </a>
+                                </div>
+                                <!-- Slide 3 -->
+                                <div class="carousel-item" data-bs-interval="5000"> 
+                                    <a href="{{ url_for('gallery.ethos') }}">
+                                        <img src="{{ url_for('static', filename='images/ethos-banner.jpg') }}" class="d-block w-100 carousel-image" alt="Featured Content Three"> 
+                                    </a>
+                                </div>
+                                <!-- Slide 4 -->
+                                <div class="carousel-item" data-bs-interval="5000"> 
+                                    <a href="{{ url_for('gallery.mythos') }}">
+                                        <img src="{{ url_for('static', filename='images/mythos-banner.jpg') }}" class="d-block w-100 carousel-image" alt="Featured Content Four"> 
+                                    </a>
+                                </div>
                             </div>
-
-                            <!-- Slide 2 -->
-                            <div class="carousel-item" data-bs-interval="5000" data-bs-pause="hover" data-bs-touch="true" data-bs-wrap="true"> 
-                                <a href="{{ url_for('gallery.pathos') }}">
-                                    <img src="static/images/pathos-banner.jpg" class="d-block w-100" alt="Featured Content Two"> 
-                                    <div class="carousel-caption d-none d-md-block">
-                                        <h3>Pathos</h3>
-                                        <p>An AI persona with an instruction set recursively defined on keywords related to emotional poignancy and empathy.</p>
-                                    </div>
-                                </a>
-                            </div> 
-
-                            <!-- Slide 3 -->
-                            <div class="carousel-item" data-bs-interval="5000" data-bs-pause="hover" data-bs-touch="true" data-bs-wrap="true"> 
-                                <a href="{{ url_for('gallery.ethos') }}">
-                                    <img src="static/images/ethos-banner.jpg" class="d-block w-100" alt="Featured Content Three"> 
-                                    <div class="carousel-caption d-none d-md-block">
-                                        <h3>Ethos</h3>
-                                        <p>An AI persona with an instruction set recursively defined on keywords related to ethics and morality.</p>
-                                    </div>
-                                </a>
-                            </div>
-
-                            <!-- Slide 4 -->
-                            <div class="carousel-item" data-bs-interval="5000" data-bs-pause="hover" data-bs-touch="true" data-bs-wrap="true"> 
-                                <a href="{{ url_for('gallery.mythos') }}">
-                                    <img src="static/images/mythos-banner.jpg" class="d-block w-100" alt="Featured Content Four"> 
-                                    <div class="carousel-caption d-none d-md-block">
-                                        <h3>Mythos</h3>
-                                        <p>An AI persona with an instruction set recursively defined on keywords related to myth and legend.</p>
-                                    </div>
-                                </a>
-                            
-
+                            <!-- Carousel Controls -->
+                            <button class="carousel-control-prev" type="button" data-bs-target="#contentCarousel" data-bs-slide="prev"> 
+                                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                <span class="visually-hidden">Previous</span> 
+                            </button> 
+                            <button class="carousel-control-next" type="button" data-bs-target="#contentCarousel" data-bs-slide="next"> 
+                                <span class="carousel-control-next-icon" aria-hidden="true"></span> 
+                                <span class="visually-hidden">Next</span> 
+                            </button> 
                         </div> 
-                        <!-- Carousel Controls -->
-                        <button class="carousel-control-prev" type="button" data-bs-target="#contentCarousel" data-bs-slide="prev"> 
-                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                            <span class="visually-hidden">Previous</span> 
-                        </button> 
-                        <button class="carousel-control-next" type="button" data-bs-target="#contentCarousel" data-bs-slide="next"> 
-                            <span class="carousel-control-next-icon" aria-hidden="true"></span> 
-                            <span class="visually-hidden">Next</span> 
-                        </button> 
-                    </div> 
-                </div>
+                    </div>
+                </div> 
             </div> 
-        </div> 
-    </div>
-</section>
+        </div>
+    </section>
+    <section id="welcome-message">
+        <div class="content-default">
+            <h1 class="display-6 text-center">Welcome to the Omniverse</h1>
+            <p>
+                Omnipedia.tech is a platform to experiment with content creation processes for educational
+                topics and to explore projects in natural language processing, multi-agent simulations,
+                and interactive educational technology. In this design phase, we are focused
+                on developing content for a mathematics learning platform, graduate-level curriculum
+                in machine learning, undergraduate-level curriculum in the psychology of learning, and 
+                undergraduate-level curriculum in classical mythology. Participating in OpenAI's GPT Store
+                beta program, we will be developing GPT agents that are used to generate content for these
+                topics and more, and we appreciate your feedback and contributions to this project.                    
+            </p>
+        </div>
+    </section>
 
-    <div class="page-container">
-        <section id="welcome-message">
-            <div class="content-default">
-                <h1 class="display-6 text-center">Welcome to the Omniverse</h1>
-                <p>
-                    Omnipedia.tech is a platform to experiment with content creation processes for educational
-                    topics and to explore projects in natural language processing, multi-agent simulations,
-                    and interactive educational technology. In this design phase, we are focused
-                    on developing content for a mathematics learning platform, graduate-level curriculum
-                    in machine learning, undergraduate-level curriculum in the psychology of learning, and 
-                    undergraduate-level curriculum in classical mythology. Participating in OpenAI's GPT Store
-                    beta program, we will be developing GPT agents that are used to generate content for these
-                    topics and more, and we appreciate your feedback and contributions to this project.                    
-                </p>
+    <!-- News and Updates -->
+    <section id="news-updates" class="py-5">
+        <div class="content-default">
+            <h3 class="text-center">Latest News</h3>
+            <p> OpenAI is set to unveil the GPT Store, a revolutionary platform offering 
+                customizable applications based on its AI text-generating models like GPT-4. 
+                This platform aims to democratize AI app creation, enabling both seasoned 
+                developers and those without coding experience to create versatile GPTs for 
+                various purposes, from culinary advice to code generation. Although the 
+                exact monetization and revenue-sharing details are still under wraps, the 
+                launch signifies a strategic shift for OpenAI, potentially disrupting 
+                traditional consultancy models and heralding a new era of accessible AI tools​.
+            </p>               
+        </div>
+    </section>
+    {% else %}
+    <!-- Content for logged in users -->
+    <section id="user-dashboard" class="py-5">
+        <div class="content-default">
+            <h1 class="display-6 text-center">Welcome Back, {{ session.get('username', 'User') }}</h1>
+            <p>
+                Here are your latest updates and personalized content based on your interests and activities.
+            </p>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <h5 class="card-title">Your Recent Activity <i class="fas fa-history"></i></h5>
+                            <p class="card-text">View your recent interactions, articles read, and more.</p>
+                            <a href="#" class="btn btn-primary">View Activity</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <h5 class="card-title">Recommended for You <i class="fas fa-star"></i></h5>
+                            <p class="card-text">Check out these articles and resources tailored to your interests.</p>
+                            <a href="#" class="btn btn-primary">View Recommendations</a>
+                        </div>
+                    </div>
+                </div>
             </div>
-            
+        </div>
+    </section>
 
-        </section>
-
-        <!-- News and Updates -->
-        <section id="news-updates">
-            <div class="content-default">
-                <h3 class="text-center">Latest News</h3>
-                <p> OpenAI is set to unveil the GPT Store, a revolutionary platform offering 
-                    customizable applications based on its AI text-generating models like GPT-4. 
-                    This platform aims to democratize AI app creation, enabling both seasoned 
-                    developers and those without coding experience to create versatile GPTs for 
-                    various purposes, from culinary advice to code generation. Although the 
-                    exact monetization and revenue-sharing details are still under wraps, the 
-                    launch signifies a strategic shift for OpenAI, potentially disrupting 
-                    traditional consultancy models and heralding a new era of accessible AI tools​.
-                </p>               
+    <!-- Featured Articles Section -->
+    <section id="featured-articles" class="py-5">
+        <div class="content-default">
+            <h3 class="text-center">Roadmap Documents</h3>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card">
+                        <img src="{{ url_for('static', filename='images/gallery.jpg') }}" class="card-img-top" alt="Gallery">
+                        <div class="card-body">
+                            <h5 class="card-title">Persona Gallery <i class="fas fa-users"></i></h5>
+                            <p class="card-text">Explore our collection of GPT agent personas and see how they are being used to generate diverse content and interactions.</p>
+                            <a href="#" class="btn btn-primary">Read More</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <img src="{{ url_for('static', filename='images/library.jpg') }}" class="card-img-top" alt="Library">
+                        <div class="card-body">
+                            <h5 class="card-title">Article Library <i class="fas fa-book"></i></h5>
+                            <p class="card-text">Access a comprehensive library of articles generated by our GPT agents, covering a wide range of academic and technical topics.</p>
+                            <a href="#" class="btn btn-primary">Read More</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <img src="{{ url_for('static', filename='images/simulation.jpg') }}" class="card-img-top" alt="Simulation">
+                        <div class="card-body">
+                            <h5 class="card-title">Multi-Agent Simulation <i class="fas fa-robot"></i></h5>
+                            <p class="card-text">Dive into our multi-agent simulation projects, where language models interact to create dynamic and complex systems.</p>
+                            <a href="#" class="btn btn-primary">Read More</a>
+                        </div>
+                    </div>
+                </div>
             </div>
-        </section>
-
-    </div>
+        </div>
+    </section>
+    {% endif %}
+</div>
 {% endblock %}
 
 {% block flash_messages %}
@@ -134,4 +178,3 @@
     <!-- Footer with additional links and information -->
     {{ super() }}
 {% endblock %}
-```

@@ -1,3 +1,20 @@
+""""
+Persona Table:
+
+id (primary key)
+name (string)
+img_url (string)
+headline (string)
+description (text)
+configuration_prompt # JSON to track metadata. One to many for the sake of versioning
+created_at (timestamp)
+updated_at (timestamp)
+
+"""
+
+
+
+
 import os
 import sys
 import frontmatter

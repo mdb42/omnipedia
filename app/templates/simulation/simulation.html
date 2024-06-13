@@ -2,16 +2,45 @@
 
 {% block title %}Omnipedia - Simulation{% endblock %}
 
-{% block head%}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/simulation.css') }}">
-    <script src="{{ url_for('static', filename='js/simulation.js') }}"></script>
-{% endblock %}
-
 {% block content %}
     <div class="page-container">
-        <canvas id="simulationCanvas" tabindex="0" width="500" height="500" style="border:1px solid #000;"></canvas>
-        <script type="module" src="{{ url_for('static', filename='js/cybercat/cybercat.js') }}"></script>       
+        <div class="content-default">
+
+            <h1 class="display-4 text-center">Simulation Index</h1>
+            <br>
+            <p class="text-center">
+                Welcome to the Simulation Index page!
+            </p>
+            <br>
+            <!-- Table with links to simulation_cybercat and simulation_artificial_life -->
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Simulation</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><a href="{{ url_for('simulation.simulation_cybercat') }}">Cyber Cat</a></td>
+                            <td>Simulate a cybernetic cat.</td>
+                        </tr>
+                        <tr>
+                            <td><a href="{{ url_for('simulation.simulation_artificial_life') }}">Artificial Life</a></td>
+                            <td>Simulate artificial life.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            
+
+            
+        
+        </div>
+     
     </div>
+    </div>  
 {% endblock %}
 
 {% block flash_messages %}
@@ -21,3 +50,4 @@
 {% block footer %}
     {{ super() }}
 {% endblock %}
+```
