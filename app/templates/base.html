@@ -18,14 +18,12 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:400,700&display=swap">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/nav.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/panel.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/footer.css') }}">
     <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
     {% block head %}{% endblock %}
 </head>
 
 <body>
-
     <!-- Navigation Bar -->
     <nav class="navbar navbar-expand-md">
         <div class="container-fluid">
@@ -55,90 +53,80 @@
                     </li>
                 </ul>
             </div>
+            <!-- User account icon and status -->
+            <div class="navbar ms-auto user-section">
+                {% if 'logged_in' in session %}
+                <span class="username">{{ session.get('username', 'User') }}</span>
+                <div class="dropdown user-icon-section">
+                    <a class="dropdown-toggle user-icon" href="#" id="navbarDropdownMenuLink" role="button"
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fa fa-user"></i>
+                    </a>
+                    <ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+                        <!-- User account actions -->
+                        <li><a class="dropdown-item" href="{{ url_for('auth.profile') }}"><i class="fas fa-user"></i>
+                                Profile</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('auth.settings') }}"><i class="fas fa-cog"></i>
+                                Settings</a></li>
 
-            <!-- User account icon on the right -->
-            <div class="dropdown ms-auto">
-                <a class="dropdown-toggle user-icon" href="#" id="navbarDropdownMenuLink" role="button"
-                    data-bs-toggle="dropdown" aria-expanded="false">
-                    <i class="fa fa-user"></i>
-                </a>
-                <ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-                    <!-- User account actions -->
+                        <!-- If logged in user has content management permission... -->
+                        {% if session.get('content_manager', False) %}
+                        <li><a class="dropdown-item" href="{{ url_for('library.content_manager') }}"><i
+                                    class="fas fa-tasks"></i> Publishing</a></li>
+                        {% endif %}
 
-                    {% if 'logged_in' not in session %}
-                    <!-- If logged out... -->
-                    <li><a class="dropdown-item" href="{{ url_for('auth.login') }}"><i class="fas fa-sign-in-alt"></i> Login</a></li>
-                    <li><a class="dropdown-item" href="{{ url_for('auth.register') }}"><i class="fas fa-user-plus"></i> Register</a></li>
-                    {% else %}
-                    <!-- If logged in... -->
-                    {% if session.get('confirmed', True) %}
-                    <!-- If confirmed and not locked... -->
-                    <li><a class="dropdown-item" href="{{ url_for('auth.profile') }}"><i class="fas fa-user"></i> Profile</a></li>
-                    <li><a class="dropdown-item" href="{{ url_for('auth.settings') }}"><i class="fas fa-cog"></i> Settings</a></li>
+                        <!-- If logged in user has account management permission... -->
+                        {% if session.get('account_manager', False) %}
+                        <li><a class="dropdown-item" href="{{ url_for('auth.account_manager') }}"><i
+                                    class="fas fa-users-cog"></i> Admin</a></li>
+                        {% endif %}
 
-                    <!-- If logged in user has content management permission... -->
-                    {% if session.get('content_manager', False) %}
-                    <li><a class="dropdown-item" href="{{ url_for('library.content_manager') }}"><i class="fas fa-tasks"></i> Content Manager</a></li>
-                    {% endif %}
+                        <!-- If logged in user has system admin permission... -->
+                        {% if session.get('system_manager', False) %}
+                        <li><a class="dropdown-item" href="{{ url_for('system_manager') }}"><i class="fas fa-tools"></i>
+                                System</a></li>
+                        {% endif %}
 
-                    <!-- If logged in user has account management permission... -->
-                    {% if session.get('account_manager', False) %}
-                    <li><a class="dropdown-item" href="{{ url_for('auth.account_manager') }}"><i class="fas fa-users-cog"></i> Account Manager</a></li>
-                    {% endif %}
+                        <!-- Theme toggle -->
+                        <li>
+                            <a class="dropdown-item" href="{{ url_for('toggle_theme') }}">
+                                {% if session['theme'] == 'dark' %}
+                                <i class="fas fa-sun"></i> Light Mode
+                                {% else %}
+                                <i class="fas fa-moon"></i> Dark Mode
+                                {% endif %}
+                            </a>
+                        </li>
 
-                    <!-- If logged in user has system admin permission... -->
-                    {% if session.get('system_manager', False) %}
-                    <li><a class="dropdown-item" href="{{ url_for('system_manager') }}"><i class="fas fa-tools"></i> System Manager</a></li>
-                    {% endif %}
-
-                    <!-- Theme toggle -->
-                    <li>
-                        <a class="dropdown-item" href="{{ url_for('toggle_theme') }}">
-                            {% if session['theme'] == 'dark' %}
-                            <i class="fas fa-sun"></i> Light Mode
-                            {% else %}
-                            <i class="fas fa-moon"></i> Dark Mode
-                            {% endif %}
-                        </a>
-                    </li>
-
-                    <!-- For all logged in users -->
-                    <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
-                    {% endif %}
-                    {% endif %}
-                </ul>
+                        <!-- Logout -->
+                        <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i
+                                    class="fas fa-sign-out-alt"></i> Logout</a></li>
+                    </ul>
+                </div>
+                {% else %}
+                <a class="nav-link" href="{{ url_for('auth.login') }}">Login</a>
+                {% endif %}
             </div>
         </div>
     </nav>
 
     <!-- Flash Messages -->
     {% block flash_messages %}
-    {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-    <ul class="flashes">
-        {% for category, message in messages %}
-        <li class="{{ category }}">{{ message }}</li>
-        {% endfor %}
-    </ul>
-    {% endif %}
-    {% endwith %}
+    <div class="flash-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <ul class="flashes">
+            {% for category, message in messages %}
+            <li class="{{ category }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% endwith %}
+    </div>
     {% endblock %}
 
-    <div class="container-fluid">
-        <div class="row">
-            <!-- Left Panel -->
-            <div class="col-md-2 panel d-none d-md-block" id="left-panel">
-                {% block left_panel %}{% endblock %}
-            </div>
-            <!-- Main Content -->
-            <div class="col-md-8" id="main-content">
-                {% block content %}{% endblock %}
-            </div>
-            <!-- Right Panel -->
-            <div class="col-md-2 panel d-none d-md-block" id="right-panel">
-                {% block right_panel %}{% endblock %}
-            </div>
-        </div>
+    <div class="main-content">
+        {% block content %}{% endblock %}
     </div>
 
     <!-- Footer -->

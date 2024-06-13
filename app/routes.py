@@ -24,27 +24,6 @@ def about():
 def contact():
     return render_template('contact.html')
 
-@app.route('/subscribe_newsletter')
-def subscribe_newsletter():
-    return render_template('subscribe_newsletter.html')
-
-@app.route('/send-test-email')
-def send_test_email():
-    msg = Message(
-        'Hello from Flask-Mail',
-        sender='Omnipedia Tech <NoReply@omnipedia.tech>',
-        recipients=['owner@example.com']
-    )
-
-    # Plain text body
-    msg.body = 'This is a test email sent from a Flask application.'
-
-    # HTML body
-    msg.html = render_template('test_email.html')
-
-    mail.send(msg)
-    return 'Test email sent!'
-
 @app.errorhandler(OperationalError)
 def connection_error(error):
     print(f"Connection error: {error}")

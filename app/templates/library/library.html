@@ -2,26 +2,7 @@
 
 {% block title %}Omnipedia - Library{% endblock %}
 
-{% block left_panel %}
-<div class="panel-sticky">
-    <!-- Search Bar -->
-    <div class="search-bar mb-2">
-        <input type="text" class="form-control" id="search-field" placeholder="Search titles...">
-        <button id="advanced-search-toggle" class="btn btn-secondary mt-2">Advanced Search</button>
-        <div id="advanced-search-settings" class="mt-2" style="display: none;">
-            <!-- Advanced search filters here -->
-            <input type="text" class="form-control" id="filter-category" placeholder="Category">
-            <input type="date" class="form-control mt-2" id="filter-date" placeholder="Date">
-        </div>
-    </div>
-    <!-- Category Navigation -->
-    <div class="category-navigation">
-        <ul id="category-tree" class="list-group">
-            <!-- Dynamically loaded categories -->
-        </ul>
-    </div>
-</div>
-{% endblock %}
+
 
 {% block content %}
 <div class="page-container container-fluid flex flex-column">
@@ -31,15 +12,6 @@
 </div>
 {% endblock %}
 
-{% block right_panel %}
-<div class="panel-sticky">
-    <!-- Feedback and Comments Section -->
-    <div class="feedback-comments">
-        <h5>Feedback and Comments</h5>
-        <!-- Comment form and list -->
-    </div>
-</div>
-{% endblock %}
 
 {% block javascripts %}
     {{ super() }}

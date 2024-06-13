@@ -85,9 +85,9 @@ nav {
     position: absolute;
     right: 0;
     left: auto;
-    transform: translateX(-108px);
     background-color: var(--nav-menu-bg-color);
     color: var(--nav-menu-text-color); /* Use the new variable */
+    transform: translateX(-69%);
 }
 
 .dropdown-menu a {
