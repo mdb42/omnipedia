@@ -21,8 +21,8 @@ from app.auth.models import db, Account, Role, Permission, role_permission, acco
 
 # Use the APPSETTING_DB_CONNECTION_STRING for test or deployment
 # Adjust to AZURE_DB_CONNECTION_STRING for affecting live database
-# connection_string = os.getenv('APPSETTING_DB_CONNECTION_STRING')
-connection_string = os.getenv('AZURE_DB_CONNECTION_STRING')
+connection_string = os.getenv('APPSETTING_DB_CONNECTION_STRING')
+# connection_string = os.getenv('AZURE_DB_CONNECTION_STRING')
 
 # Create an engine, drop everything, and create the tables anew
 engine = create_engine(connection_string, echo=True)

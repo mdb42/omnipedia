@@ -8,7 +8,7 @@ from flask_login import login_user, logout_user, login_required, current_user
 from flask_mail import Mail, Message
 from itsdangerous import URLSafeTimedSerializer
 from flask import current_app
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import secrets
 from sqlalchemy import or_
 from flask import request, session
@@ -16,31 +16,45 @@ from flask import request, session
 
 @auth.route('/login', methods=['GET', 'POST'])
 def login():
-    # Critique: No major issues. It's a standard login function.
-    # Concerns: None.
-    # Next Steps: Consider adding a rate limit or lockout mechanism to prevent brute force attacks.
-
     form = LoginForm()
     if form.validate_on_submit():
         user = Account.query.filter_by(username=form.username.data).first()
-        if user and check_password_hash(user.hashed_password, form.password.data):
-            login_user(user)
-            flash('You have successfully logged in.', 'success')
-            session['username'] = user.username
-            session['logged_in'] = True
-            session['public_id'] = user.public_id
-            session['email'] = user.email
-            session['confirmed'] = user.confirmed
-            session['system_manager'] = user.has_permission('admin_management')
-            session['content_manager'] = user.has_permission('content_management')
-            session['account_manager'] = user.has_permission('account_management')
-            session['content_reviewer'] = user.has_permission('content_feedback')
-            return redirect(url_for('index'))
-        else:
-            flash('Invalid username or password.', 'error')
+        if user:
+            # Check if the account is locked and the lock duration has not expired
+            if user.account_locked and datetime.now(timezone.utc) < user.account_locked_until.replace(tzinfo=timezone.utc):
+                flash('Your account is locked. Please try again later.', 'error')
+                return render_template('/auth/login.html', form=form)
+
+            if check_password_hash(user.hashed_password, form.password.data) and user.confirmed:
+                login_user(user)
+                flash('You have successfully logged in.', 'success')
+                session['username'] = user.username
+                session['logged_in'] = True
+                session['public_id'] = user.public_id
+                session['email'] = user.email
+                session['confirmed'] = user.confirmed
+                session['system_manager'] = user.has_permission('admin_management')
+                session['content_manager'] = user.has_permission('content_management')
+                session['account_manager'] = user.has_permission('account_management')
+                session['content_reviewer'] = user.has_permission('content_feedback')
+                
+                # Reset failed login attempts
+                user.failed_login_attempts = 0
+                db.session.commit()
+
+                return redirect(url_for('index'))
+            else:
+                flash('Invalid username or password.', 'error')
+                user.failed_login_attempts += 1
+                user.last_failed_login = datetime.now(timezone.utc)
+                if user.failed_login_attempts >= 5:
+                    user.account_locked = True
+                    user.account_locked_at = datetime.now(timezone.utc)
+                    user.account_locked_until = user.account_locked_at + timedelta(days=1)
+                    flash('Your account has been locked due to too many failed login attempts.', 'error')
+                db.session.commit()
+
     return render_template('/auth/login.html', form=form)
-
-
 @auth.route('/password_forgot')
 def password_forgot():
     # Critique: This function currently does nothing but render a template.

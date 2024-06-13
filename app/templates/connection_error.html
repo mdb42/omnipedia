@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}Omnipedia - System Error{% endblock %}
+
+{% block content %}
+    <div class="page-container">
+        <div class="content-default">
+
+            <h1 class="display-4 text-center">System Error</h1>
+            <br>
+            <p class="text-center">
+                An unexpected error occurred. This is likely due to database connectivity issues
+                following a period of inactivity. Systems are restarting now. Please try again 
+                in a few moments.
+            <p>
+        </div>     
+    </div>
+{% endblock %}
+
+{% block flash_messages %}
+    {{ super() }}
+{% endblock %}
+
+{% block footer %}
+    {{ super() }}
+{% endblock %}
+```

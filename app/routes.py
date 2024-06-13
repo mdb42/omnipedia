@@ -2,6 +2,7 @@ from app import app
 from flask_mail import Message
 from flask import render_template
 from app.extensions import mail
+from sqlalchemy.exc import OperationalError
 
 @app.route('/')
 def index():
@@ -36,3 +37,9 @@ def send_test_email():
 
     mail.send(msg)
     return 'Test email sent!'
+
+@app.errorhandler(OperationalError)
+def connection_error(error):
+    print(f"Connection error: {error}")
+    return render_template('connection_error.html')
+
