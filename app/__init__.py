@@ -21,7 +21,6 @@ def create_app():
     app.config['MAIL_SERVER'] = os.environ.get('APPSETTING_MAIL_SERVER')
     app.config['MAIL_PORT'] = os.environ.get('APPSETTING_MAIL_PORT')
     app.config['MAIL_USE_TLS'] = os.environ.get('APPSETTING_MAIL_USE_TLS')
-    app.config['MAIL_USE_SSL'] = os.environ.get('APPSETTING_MAIL_USE_SSL')
     app.config['MAIL_USERNAME'] = os.environ.get('APPSETTING_MAIL_USERNAME')
     app.config['MAIL_PASSWORD'] = os.environ.get('APPSETTING_MAIL_PASSWORD')
 
