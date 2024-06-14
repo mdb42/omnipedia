@@ -2,7 +2,7 @@ from . import auth
 from flask import render_template, redirect, url_for, flash
 from .models import Account, Role, Permission
 from app.extensions import db, mail
-from .forms import LoginForm, RegistrationForm, ChangePasswordForm
+from .forms import LoginForm, RegistrationForm, ChangePasswordForm, PasswordResetForm
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_login import login_user, logout_user, login_required, current_user
 from flask_mail import Mail, Message
@@ -27,7 +27,6 @@ def login():
 
             if check_password_hash(user.hashed_password, form.password.data) and user.confirmed:
                 login_user(user)
-                flash('You have successfully logged in.', 'success')
                 session['username'] = user.username
                 session['logged_in'] = True
                 session['public_id'] = user.public_id
@@ -57,7 +56,6 @@ def login():
     return render_template('/auth/login.html', form=form)
 
 
-
 @auth.route('/logout')
 @login_required
 def logout():
@@ -66,9 +64,7 @@ def logout():
     # Next Steps: None.
     logout_user()
     session.clear()
-    flash('You have been logged out.', 'success')
     return render_template('/index.html')
-
 
 @auth.route('/register', methods=['GET', 'POST'])
 def register():
@@ -104,13 +100,24 @@ def register():
         return redirect(url_for('auth.activation'))
     return render_template('/auth/register.html', form=form)
 
+@auth.route('/password_reset', methods=['GET', 'POST'])
+def password_reset():
+    form = PasswordResetForm()
+    if form.validate_on_submit():
+        user = Account.query.filter_by(email=form.email.data).first()
+        if user:
+            s = URLSafeTimedSerializer(current_app.config['SECRET_KEY'])
+            token = s.dumps(user.email, salt='password-reset-salt')
+            send_password_reset_email(user, token)
+            flash('An email with password reset instructions has been sent to your email address.', 'info')
+        else:
+            flash('Email address not found.', 'error')
+    return render_template('/auth/password_reset.html', form=form)
+
 def send_confirmation_email(user, token):
-    # Critique: The email recipient is hardcoded.
-    # Concerns: The email should be sent to the user's email, not a hardcoded one.
-    # Next Steps: Replace the hardcoded email with the user's email.
     msg = Message(
         'Account Confirmation',
-        sender='Omnipedia Tech <NoReply@omnipedia.tech>',
+        sender='Omnipedia Tech <DoNotReply@omnipedia.tech>',
         recipients=['owner@example.com']
     )
 
@@ -126,13 +133,36 @@ def send_confirmation_email(user, token):
     flash('A confirmation link has been sent to your email address.', 'success')
     return 'Confirmation email sent!'
 
+    
+
+def send_password_reset_email(user, token):
+    msg = Message(
+        'Password Reset Instructions',
+        sender='Omnipedia Tech <DoNotReply@omnipedia.tech>',
+        recipients=['owner@example.com'] # Update before deployment
+    )
+    msg.html = render_template(
+        'auth/password_reset_email.html', 
+        token=token, 
+        email=user.email,
+        username=user.username,
+        year=datetime.now().year
+    )
+    try:
+        mail.send(msg)
+        return 'Password Reset Email Sent!'
+    except Exception as e:
+        print(f'Failed to send email: {e}')
+        return 'Failed to send password reset email.'
+
+
+
 @auth.route('/confirmation_resend')
 def confirmation_resend():
     # Critique: This function currently does nothing but render a template.
     # Concerns: None.
     # Next Steps: Implement a mechanism to resend the confirmation email.
     return render_template('/auth/confirmation_resend.html')
-
 
 @auth.route('/report_unexpected_email')
 def report_unexpected_email():
@@ -177,13 +207,35 @@ def confirmed():
     # Next Steps: Implement a mechanism to display the user's profile.
     return render_template('/auth/confirmed.html')
 
-
 @auth.route('/confirmation_invalid')
 def confirmation_invalid():
     # Critique: This function currently does nothing but render a template.
     # Concerns: None.
     # Next Steps: Implement a mechanism to handle invalid confirmation links.
     return render_template('/auth/confirmation_invalid.html')
+
+@auth.route('/password_reset/<token>', methods=['GET', 'POST'])
+def password_reset_token(token):
+    s = URLSafeTimedSerializer(current_app.config['SECRET_KEY'])
+    try:
+        email = s.loads(token, salt='password-reset-salt', max_age=86400)
+    except:
+        flash('The password reset link is invalid or has expired.', 'danger')
+        return redirect(url_for('auth.password_reset'))
+
+    user = Account.query.filter_by(email=email).first()
+    if user:
+        form = PasswordResetForm()
+        if form.validate_on_submit():
+            user.hashed_password = generate_password_hash(form.password.data)
+            db.session.commit()
+            flash('Your password has been reset.', 'success')
+            return redirect(url_for('auth.login'))
+        return render_template('/auth/password_reset_token.html', form=form, token=token)
+    else:
+        flash('User not found.', 'danger')
+        return redirect(url_for('auth.password_reset'))
+
 
 
 @auth.route('/profile')
@@ -211,13 +263,6 @@ def change_email():
     # Concerns: None.
     # Next Steps: Implement a mechanism to handle email changes.
     return render_template('/auth/change_email.html')
-
-@auth.route('/password_reset')
-def password_reset():
-    # Critique: This function currently does nothing but render a template.
-    # Concerns: None.
-    # Next Steps: Implement a password reset mechanism.
-    return render_template('/auth/password_reset.html')
 
 @auth.route('/password_change', methods=['GET', 'POST'])
 @login_required

@@ -53,6 +53,18 @@ nav {
     margin: 0 0.3rem;
 }
 
+
+/* Navbar user info */
+.username {
+    margin-right: 10px;
+    color: var(--nav-link-color);
+  }
+  
+  .user-icon-section {
+    display: flex;
+    align-items: center;
+  }
+
 .user-icon {
     color: var(--nav-link-color);
     display: inline-block;
@@ -107,4 +119,16 @@ nav {
 
 .ms-auto {
     margin-left: auto !important;
+}
+
+.nav-login {
+    display: flex;
+    align-items: center;
+    color: var(--nav-link-color);
+    text-decoration: none;
+    padding: 0.6rem 1rem;
+}
+
+.nav-login:hover {
+    text-decoration: underline;
 }

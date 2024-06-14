@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Omnipedia - Library Roadmap{% endblock %}
+
+{% block content %}
+<div class="page-container responsive-margins py-3">
+    <div class="text-center mx-auto">
+        <img src="{{ url_for('static', filename='images/library.jpg') }}" alt="Featured Content One" class="img-fluid" style="max-width: 50%; height: auto;">
+    </div>
+    <h1 class="display-4 py-3 text-center">Library Roadmap</h1>
+    <br>
+
+    <p class="text-center">
+        The Omnipedia Library is a collection of articles, essays, and other written works that are
+        generated with the help of our AI. The library is a work in progress and will be updated
+        regularly with new content.
+    <p>
+
+    <p class="text-center">
+        <a href="/">Return Home</a>
+    <p>
+</div>
+{% endblock %}
+
+{% block flash_messages %}
+{{ super() }}
+{% endblock %}
+
+{% block footer %}
+{{ super() }}
+{% endblock %}
+```

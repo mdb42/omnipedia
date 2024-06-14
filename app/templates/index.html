@@ -13,13 +13,11 @@
                 <div class="row align-items-center justify-content-center"> 
                     <!-- Welcoming Text or Latest Highlights -->
                     <div class="col-lg-6 mb-5 mb-lg-0"> 
-                        <h1 class="display-6 fw-bold mb-2">Agents of the Omniverse</h1> 
-                        <p class="lead fw-normal mb-4"> Discover the latest GPT agent personas introduced 
-                            into the Omniverse. Content on Omnipedia is developed with these agents operating on 
-                            OpenAI's platform, and they are publicly accessible for interactions on ChatGPT. Contributions 
-                            and feedback are invited to refine our GPT configurations, and we're excited to be
-                            exploring new applications for language models in educational content generation pipelines
-                            and multi-agent interactive simulations.
+                        <h1 class="text-center fw-bold mb-2">Welcome to the Omniverse</h1> 
+                        <p class="lead fw-normal mb-4"> 
+                            We are excited to be developing generative AI tools for academic content creation
+                            and interactive learning experiences. Stay tuned for updates on our progress and
+                            upcoming features.
                         </p> 
                     </div>
                     <!-- Carousel for Recent Content -->
@@ -28,26 +26,20 @@
                             <div class="carousel-inner">
                                 <!-- Slide 1 -->
                                 <div class="carousel-item active" data-bs-interval="5000">
-                                    <a href="{{ url_for('gallery.logos') }}">
-                                        <img src="{{ url_for('static', filename='images/logos-banner.jpg') }}" alt="Featured Content One" class="d-block w-100 carousel-image">
+                                    <a href="{{ url_for('gallery_roadmap') }}">
+                                        <img src="{{ url_for('static', filename='images/gallery.jpg') }}" alt="Gallery Roadmap" class="d-block w-100 carousel-image">
                                     </a>
                                 </div>
                                 <!-- Slide 2 -->
                                 <div class="carousel-item" data-bs-interval="5000"> 
-                                    <a href="{{ url_for('gallery.pathos') }}">
-                                        <img src="{{ url_for('static', filename='images/pathos-banner.jpg') }}" class="d-block w-100 carousel-image" alt="Featured Content Two"> 
+                                    <a href="{{ url_for('library_roadmap') }}">
+                                        <img src="{{ url_for('static', filename='images/library.jpg') }}" class="d-block w-100 carousel-image" alt="Library Roadmap"> 
                                     </a>
                                 </div>
                                 <!-- Slide 3 -->
                                 <div class="carousel-item" data-bs-interval="5000"> 
-                                    <a href="{{ url_for('gallery.ethos') }}">
-                                        <img src="{{ url_for('static', filename='images/ethos-banner.jpg') }}" class="d-block w-100 carousel-image" alt="Featured Content Three"> 
-                                    </a>
-                                </div>
-                                <!-- Slide 4 -->
-                                <div class="carousel-item" data-bs-interval="5000"> 
-                                    <a href="{{ url_for('gallery.mythos') }}">
-                                        <img src="{{ url_for('static', filename='images/mythos-banner.jpg') }}" class="d-block w-100 carousel-image" alt="Featured Content Four"> 
+                                    <a href="{{ url_for('simulation_roadmap') }}">
+                                        <img src="{{ url_for('static', filename='images/simulation.jpg') }}" class="d-block w-100 carousel-image" alt="Simulation Roadmap"> 
                                     </a>
                                 </div>
                             </div>
@@ -67,18 +59,20 @@
         </div>
     </section>
     <section id="welcome-message">
-        <div class="responsive-margins">
-            <h1 class="display-6 text-center py-1">Welcome to the Omniverse</h1>
+        <div class="responsive-margins text-center">
+            <h1 class="display-6 py-3">Become a Creator</h1>
             <p>
-                Omnipedia.tech is a platform to experiment with content creation processes for educational
-                topics and to explore projects in natural language processing, multi-agent simulations,
-                and interactive educational technology. In this design phase, we are focused
-                on developing content for a mathematics learning platform, graduate-level curriculum
-                in machine learning, undergraduate-level curriculum in the psychology of learning, and 
-                undergraduate-level curriculum in classical mythology. Participating in OpenAI's GPT Store
-                beta program, we will be developing GPT agents that are used to generate content for these
-                topics and more, and we appreciate your feedback and contributions to this project.                    
-            </p>
+                Why become a creator at Omnipedia?<br><br>
+                <strong>1. Share Your Knowledge</strong><br>
+                Share your knowledge and expertise with the world. Write articles, essays, and more.<br>
+
+                <strong>2. Learn and Grow</strong><br>
+                Learn new skills and grow your expertise in a supportive community of creators.<br>
+
+                <strong>3. Connect with Others</strong><br>
+                Connect with other creators and readers who share your interests and passions.<br><br>
+
+                <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Get Started</a>
         </div>
     </section>
     {% else %}
@@ -90,16 +84,16 @@
                 <div class="col-md-6">
                     <div class="card mb-4">
                         <div class="card-body">
-                            <h5 class="card-title">Your Recent Activity <i class="fas fa-history"></i></h5>
+                            <h5 class="card-title"><i class="fas fa-history"></i> Your Recent Activity</h5>
                             <p class="card-text">View your recent interactions, articles read, and more.</p>
-                            <a href="#" class="btn btn-primary">View Activity</a>
+                            <a href="" class="btn btn-primary">View Activity</a>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-6">
                     <div class="card mb-4">
                         <div class="card-body">
-                            <h5 class="card-title">Recommended for You <i class="fas fa-star"></i></h5>
+                            <h5 class="card-title"><i class="fas fa-star"></i> Recommended for You</h5>
                             <p class="card-text">Check out these articles and resources tailored to your interests.</p>
                             <a href="#" class="btn btn-primary">View Recommendations</a>
                         </div>
@@ -117,10 +111,10 @@
                 <div class="col-md-4">
                     <div class="card">
                         <img src="{{ url_for('static', filename='images/gallery.jpg') }}" class="card-img-top" alt="Gallery">
-                        <div class="card-body">
+                        <div class="card-body align-items-center">
                             <h5 class="card-title">Prompt Gallery <i class="fas fa-users"></i></h5>
-                            <p class="card-text">Language models personas and prompts.</p>
-                            <a href="#" class="btn btn-primary">Read More</a>
+                            <p class="card-text" >Language model prompts and personas.</p>
+                            <a href="{{ url_for('gallery_roadmap') }}" class="btn btn-primary">Roadmap</a>
                         </div>
                     </div>
                 </div>
@@ -130,7 +124,7 @@
                         <div class="card-body">
                             <h5 class="card-title">Article Library <i class="fas fa-book"></i></h5>
                             <p class="card-text">Generative AI for academic writing.</p>
-                            <a href="#" class="btn btn-primary">Read More</a>
+                            <a href="{{ url_for('library_roadmap')}}" class="btn btn-primary">Roadmap</a>
                         </div>
                     </div>
                 </div>
@@ -138,9 +132,9 @@
                     <div class="card">
                         <img src="{{ url_for('static', filename='images/simulation.jpg') }}" class="card-img-top" alt="Simulation">
                         <div class="card-body">
-                            <h5 class="card-title">Multi-Agent Simulation <i class="fas fa-robot"></i></h5>
+                            <h5 class="card-title">Simulation Platform <i class="fas fa-robot"></i></h5>
                             <p class="card-text">Multi-agent simulations for language models.</p>
-                            <a href="#" class="btn btn-primary">Read More</a>
+                            <a href="{{ url_for('simulation_roadmap')}}" class="btn btn-primary">Roadmap</a>
                         </div>
                     </div>
                 </div>

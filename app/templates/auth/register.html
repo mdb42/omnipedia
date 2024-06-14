@@ -4,30 +4,52 @@
 
 {% block content %}
 <div class="page-container">
-    <div class="content-default text-center">
+    <div class="responsive-margins text-center py-4">
         <h2 class="display-4">Register</h2>
-        <form method="post">
+        <div class="text-center mb-2">
+            <small>If you are under 13, please ask your parent or guardian to create an account for you.</small>
+        </div>
+        <form method="post" class="mx-auto" style="max-width: 300px;">
             {{ form.hidden_tag() }}
-            <div class="form-group">
+            <div class="form-group mb-2">
                 {{ form.username.label }}
-                {{ form.username(class="form-control") }}
+                <div class="d-flex justify-content-center">
+                    {{ form.username(class="form-control input-default-width") }}
+                </div>
             </div>
-            <div class="form-group">
+            <div class="form-group mb-2">
                 {{ form.email.label }}
-                {{ form.email(class="form-control") }}
+                <div class="d-flex justify-content-center">
+                    {{ form.email(class="form-control input-default-width") }}
+                </div>
             </div>
-            <div class="form-group">
+            <div class="form-group mb-2">
                 {{ form.password.label }}
-                {{ form.password(class="form-control") }}
+                <div class="d-flex justify-content-center">
+                    {{ form.password(class="form-control input-default-width") }}
+                </div>
             </div>
-            <div class="form-group">
+            <div class="form-group mb-2">
                 {{ form.confirm_password.label }}
-                {{ form.confirm_password(class="form-control") }}
+                <div class="d-flex justify-content-center">
+                    {{ form.confirm_password(class="form-control input-default-width") }}
+                </div>
             </div>
-            <div class="form-group">
+            <div class="form-card my-3">
+                <div class="form-group form-check text-center">
+                    {{ form.tos_agreement(class="form-check-input") }}
+                    <label class="form-check-label" for="tos_agreement">
+                        I agree to the <a href="{{ url_for('tos') }}" target="_blank">Terms of Service</a>
+                    </label>
+                </div>
+            </div>
+            <div class="form-group text-center">
                 {{ form.submit(class="btn btn-primary") }}
             </div>
         </form>
+        <div class="mt-3">
+            <p>Already have an account? <a href="{{ url_for('auth.login') }}">Login</a></p>
+        </div>
     </div>
 </div>
 {% endblock %}

@@ -35,3 +35,19 @@ def toggle_theme():
     session['theme'] = 'dark' if current_theme == 'light' else 'light'
     return redirect(request.referrer or url_for('index'))
 
+@app.route('/gallery_roadmap')
+def gallery_roadmap():
+    return render_template('gallery_roadmap.html')
+
+@app.route('/library_roadmap')
+def library_roadmap():
+    return render_template('library_roadmap.html')
+
+@app.route('/simulation_roadmap')
+def simulation_roadmap():
+    return render_template('simulation_roadmap.html')
+
+@app.route('/tos')
+def tos():
+    return render_template('tos.html')
+

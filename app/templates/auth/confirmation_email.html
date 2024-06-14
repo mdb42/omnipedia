@@ -5,23 +5,43 @@
     <style>
         body {
             font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
         }
         .container {
             width: 80%;
             margin: 0 auto;
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
         }
         .header {
-            background-color: #f8f9fa;
+            background-color: #007bff;
+            color: #ffffff;
             padding: 20px;
             text-align: center;
+            border-radius: 10px 10px 0 0;
         }
         .content {
             margin: 20px 0;
+            text-align: center;
         }
         .footer {
             background-color: #f8f9fa;
             padding: 20px;
             text-align: center;
+            border-radius: 0 0 10px 10px;
+            margin-top: 20px;
+        }
+        .button {
+            background-color: #007bff;
+            color: #ffffff;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            display: inline-block;
             margin-top: 20px;
         }
     </style>
@@ -33,11 +53,11 @@
         </div>
         <div class="content">
             <h1>Welcome, {{ username }}!</h1>
-            <p>Hello,</p>
-            <p>Thank you for registering with the email: {{ email }}. Please click the link below to confirm your registration:</p>
-            <p><a href="{{ url_for('auth.confirmation', token=token, _external=True) }}">Confirm Registration</a></p>
+            <p>Thank you for registering with the email: {{ email }}.</p>
+            <p>Please click the button below to confirm your registration:</p>
+            <a href="{{ url_for('auth.confirmation', token=token, _external=True) }}" class="button">Confirm Registration</a>
             <p>If you received this email unexpectedly, please click the link below to report it:</p>
-            <p><a href="{{ url_for('auth.report_unexpected_email', username=username, email=email, _external=True) }}">Report Unexpected Email</a></p>
+            <a href="{{ url_for('auth.report_unexpected_email', username=username, email=email, _external=True) }}" class="button">Report Unexpected Email</a>
         </div>
         <div class="footer">
             <p>&copy; {{ year }} Omnipedia Tech. All rights reserved.</p>
