@@ -3,99 +3,72 @@
 {% block title %}Omnipedia - Home{% endblock %}
 
 {% block content %}
-
+<!-- Main container for page content -->
 <div class="page-container">
     {% if 'logged_in' not in session %}
-    <!-- Content for logged out users -->
-    <section id="carousel-banner">    
-        <div class="carousel-section py-3"> 
-            <div class="container px-5"> 
-                <div class="row align-items-center justify-content-center"> 
-                    <!-- Welcoming Text or Latest Highlights -->
-                    <div class="col-lg-6 mb-5 mb-lg-0"> 
-                        <h1 class="text-center fw-bold mb-2">Welcome to the Omniverse</h1> 
-                        <p class="lead fw-normal mb-4"> 
+    <!-- Section for users who are not logged in -->
+    <section id="carousel-banner">
+        <div class="carousel-section py-3">
+            <div class="container responsive-margins">
+                <div class="row align-items-center justify-content-center">
+                    <!-- Welcoming Text for visitors -->
+                    <div class="col-lg-6 mb-5 mb-lg-0">
+                        <h1 class="text-center fw-bold mb-2">Welcome to the Omniverse</h1>
+                        <p class="lead fw-normal mb-4">
                             We are excited to be developing generative AI tools for academic content creation
                             and interactive learning experiences. Stay tuned for updates on our progress and
                             upcoming features.
-                        </p> 
+                        </p>
                     </div>
-                    <!-- Carousel for Recent Content -->
+                    <!-- Carousel for showcasing intro content -->
                     <div class="col-lg-6">
                         <div id="contentCarousel" class="carousel slide" data-bs-ride="carousel">
                             <div class="carousel-inner">
-                                <!-- Slide 1 -->
+                                <!-- Slide 1: Gallery Roadmap -->
                                 <div class="carousel-item active" data-bs-interval="5000">
                                     <a href="{{ url_for('gallery_roadmap') }}">
-                                        <img src="{{ url_for('static', filename='images/gallery.jpg') }}" alt="Gallery Roadmap" class="d-block w-100 carousel-image">
+                                        <img src="{{ url_for('static', filename='images/gallery.jpg') }}"
+                                            alt="Gallery Roadmap" class="d-block w-100 carousel-image">
+                                        <div class="carousel-caption">
+                                            <h5>Gallery Roadmap</h5>
+                                            <p>Explore our plans for the gallery.</p>
+                                        </div>
                                     </a>
                                 </div>
-                                <!-- Slide 2 -->
-                                <div class="carousel-item" data-bs-interval="5000"> 
+                                <!-- Slide 2: Library Roadmap -->
+                                <div class="carousel-item" data-bs-interval="5000">
                                     <a href="{{ url_for('library_roadmap') }}">
-                                        <img src="{{ url_for('static', filename='images/library.jpg') }}" class="d-block w-100 carousel-image" alt="Library Roadmap"> 
+                                        <img src="{{ url_for('static', filename='images/library.jpg') }}"
+                                            class="d-block w-100 carousel-image" alt="Library Roadmap">
+                                        <div class="carousel-caption">
+                                            <h5>Library Roadmap</h5>
+                                            <p>Discover our library's future developments.</p>
+                                        </div>
                                     </a>
                                 </div>
-                                <!-- Slide 3 -->
-                                <div class="carousel-item" data-bs-interval="5000"> 
+                                <!-- Slide 3: Simulation Roadmap -->
+                                <div class="carousel-item" data-bs-interval="5000">
                                     <a href="{{ url_for('simulation_roadmap') }}">
-                                        <img src="{{ url_for('static', filename='images/simulation.jpg') }}" class="d-block w-100 carousel-image" alt="Simulation Roadmap"> 
+                                        <img src="{{ url_for('static', filename='images/simulation.jpg') }}"
+                                            class="d-block w-100 carousel-image" alt="Simulation Roadmap">
+                                        <div class="carousel-caption">
+                                            <h5>Simulation Roadmap</h5>
+                                            <p>See what's coming to our simulation platform.</p>
+                                        </div>
                                     </a>
                                 </div>
                             </div>
                             <!-- Carousel Controls -->
-                            <button class="carousel-control-prev" type="button" data-bs-target="#contentCarousel" data-bs-slide="prev"> 
+                            <button class="carousel-control-prev" type="button" data-bs-target="#contentCarousel"
+                                data-bs-slide="prev">
                                 <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                                <span class="visually-hidden">Previous</span> 
-                            </button> 
-                            <button class="carousel-control-next" type="button" data-bs-target="#contentCarousel" data-bs-slide="next"> 
-                                <span class="carousel-control-next-icon" aria-hidden="true"></span> 
-                                <span class="visually-hidden">Next</span> 
-                            </button> 
-                        </div> 
-                    </div>
-                </div> 
-            </div> 
-        </div>
-    </section>
-    <section id="welcome-message">
-        <div class="responsive-margins text-center">
-            <h1 class="display-6 py-3">Become a Creator</h1>
-            <p>
-                Why become a creator at Omnipedia?<br><br>
-                <strong>1. Share Your Knowledge</strong><br>
-                Share your knowledge and expertise with the world. Write articles, essays, and more.<br>
-
-                <strong>2. Learn and Grow</strong><br>
-                Learn new skills and grow your expertise in a supportive community of creators.<br>
-
-                <strong>3. Connect with Others</strong><br>
-                Connect with other creators and readers who share your interests and passions.<br><br>
-
-                <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Get Started</a>
-        </div>
-    </section>
-    {% else %}
-    <!-- Content for logged in users -->
-    <section id="user-dashboard" class="py-1">
-        <div>
-            <h1 class="display-8 text-center">Welcome Back, {{ session.get('username', 'User') }}</h1>
-            <div class="row responsive-margins">
-                <div class="col-md-6">
-                    <div class="card mb-4">
-                        <div class="card-body">
-                            <h5 class="card-title"><i class="fas fa-history"></i> Your Recent Activity</h5>
-                            <p class="card-text">View your recent interactions, articles read, and more.</p>
-                            <a href="" class="btn btn-primary">View Activity</a>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="card mb-4">
-                        <div class="card-body">
-                            <h5 class="card-title"><i class="fas fa-star"></i> Recommended for You</h5>
-                            <p class="card-text">Check out these articles and resources tailored to your interests.</p>
-                            <a href="#" class="btn btn-primary">View Recommendations</a>
+                                <span class="visually-hidden">Previous</span>
+                            </button>
+                            <button class="carousel-control-next" type="button" data-bs-target="#contentCarousel"
+                                data-bs-slide="next">
+                                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                <span class="visually-hidden">Next</span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -103,25 +76,212 @@
         </div>
     </section>
 
+    <!-- Section for promoting user registration -->
+    <section id="welcome-message">
+        <div class="responsive-margins text-center">
+            <h1 class="display-6 py-3">Become a Creator</h1>
+            <p>
+                Why become a creator at Omnipedia?<br><br>
+                <strong>1. Share Your Knowledge</strong><br>
+                Share your knowledge and expertise with the world. Write articles, essays, and more.<br>
+                <strong>2. Learn and Grow</strong><br>
+                Learn new skills and grow your expertise in a supportive community of creators.<br>
+                <strong>3. Connect with Others</strong><br>
+                Connect with other creators and readers who share your interests and passions.<br><br>
+                <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Get Started</a>
+            </p>
+        </div>
+    </section>
+    {% else %}
+    
+    <!-- Personal Dashboard for logged-in users -->
+    <section id="user-dashboard" class="mt-4">
+        <div class="card mb-4 responsive-margins">
+            <div class="card-body text-center">
+                <h5 class="card-title">Personal Dashboard</h5>
+                <h6 class="display-8 text-center">Welcome Back, {{ session.get('username', 'User') }}</h6>
+                <div class="row justify-content-center">
+                    <div class="col-md-6 d-flex flex-column align-items-center">
+                        <h5><i class="fas fa-history"></i> Your Recent Activity</h5>
+                        <p>View your recent interactions, articles read, and more.</p>
+                        <a href="" class="btn btn-primary">View Activity</a>
+                    </div>
+                    <div class="col-md-6 d-flex flex-column align-items-center">
+                        <h5><i class="fas fa-star"></i> Recommended for You</h5>
+                        <p>Check out these articles and resources tailored to your interests.</p>
+                        <a href="#" class="btn btn-primary">View Recommendations</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- System Dashboard for users with system manager permissions -->
+    {% if session.get('system_manager') %}
+    <section id="system-dashboard" class="py-1">
+        <div class="card mb-4 responsive-margins">
+            <div class="card-body text-center">
+                <h5 class="card-title">System Dashboard</h5>
+                <div class="row justify-content-center">
+                    <!-- System Alerts -->
+                    <div class="col-md-6 d-flex flex-column align-items-center py-4">
+                        <h5><i class="fas fa-bell"></i> System Alerts</h5>
+                        <p>Monitor system alerts and notifications.</p>
+                        <a href="#" class="btn btn-primary">View Alerts</a>
+                    </div>
+                    <!-- Diagnostic Tools -->
+                    <div class="col-md-6 d-flex flex-column align-items-center py-4">
+                        <h5><i class="fas fa-tools"></i> Diagnostics Tools</h5>
+                        <p>Access system health and diagnostic tools.</p>
+                        <a href="#" class="btn btn-primary">View Diagnostics</a>
+                    </div>
+                    <!-- Server Status -->
+                    <div class="col-md-6 d-flex flex-column align-items-center py-4">
+                        <h5><i class="fas fa-server"></i> Server Status</h5>
+                        <p>Check the status of servers.</p>
+                        <a href="#" class="btn btn-primary">View Status</a>
+                    </div>
+                    <!-- Logs and Reports -->
+                    <div class="col-md-6 d-flex flex-column align-items-center py-4">
+                        <h5><i class="fas fa-file-alt"></i> Logs and Reports</h5>
+                        <p>Access system logs and reports.</p>
+                        <a href="#" class="btn btn-primary">View Logs</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Account Dashboard for users with account manager permissions -->
+    {% if session.get('account_manager') %}
+    <section id="account-dashboard" class="py-1">
+        <div class="card mb-4 responsive-margins">
+            <div class="card-body text-center">
+                <h5 class="card-title">Account Dashboard</h5>
+                <div class="row justify-content-center">
+                    <!-- Account Alerts -->
+                    <div class="col-md-6 d-flex flex-column align-items-center py-4">
+                        <h5><i class="fas fa-user-shield"></i> Account Alerts</h5>
+                        <p>Manage account alerts and notifications.</p>
+                        <a href="#" class="btn btn-primary">View Alerts</a>
+                    </div>
+                    <!-- User Activity -->
+                    <div class="col-md-6 d-flex flex-column align-items-center py-4">
+                        <h5><i class="fas fa-users"></i> User Activity</h5>
+                        <p>Monitor user activity and engagement.</p>
+                        <a href="#" class="btn btn-primary">View Activity</a>
+                    </div>
+                    <!-- Manage Accounts -->
+                    <div class="col-md-6 d-flex flex-column align-items-center py-4">
+                        <h5><i class="fas fa-user-cog"></i> Manage Accounts</h5>
+                        <p>Create, update, and delete user accounts.</p>
+                        <a href="#" class="btn btn-primary">Manage Accounts</a>
+                    </div>
+                    <!-- Permission Settings -->
+                    <div class="col-md-6 d-flex flex-column align-items-center py-4">
+                        <h5><i class="fas fa-user-lock"></i> Permission Settings</h5>
+                        <p>Manage user roles and permissions.</p>
+                        <a href="#" class="btn btn-primary">Manage Permissions</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Content Dashboard for users with content manager permissions -->
+    {% if session.get('content_manager') %}
+    <section id="content-dashboard" class="py-1">
+        <div class="card mb-4 responsive-margins">
+            <div class="card-body text-center">
+                <h5 class="card-title">Content Dashboard</h5>
+                <div class="row justify-content-center">
+                    <!-- Draft Queue -->
+                    <div class="col-md-6 d-flex flex-column align-items-center py-4">
+                        <h5><i class="fas fa-file-alt"></i> Draft Queue</h5>
+                        <p>Manage content drafts awaiting review.</p>
+                        <a href="#" class="btn btn-primary">View Drafts</a>
+                    </div>
+                    <!-- Review Queue -->
+                    <div class="col-md-6 d-flex flex-column align-items-center py-4">
+                        <h5><i class="fas fa-check"></i> Review Queue</h5>
+                        <p>Review and approve content submissions.</p>
+                        <a href="#" class="btn btn-primary">View Reviews</a>
+                    </div>
+                    <!-- Content Calendar -->
+                    <div class="col-md-6 d-flex flex-column align-items-center py-4">
+                        <h5><i class="fas fa-calendar-alt"></i> Content Calendar</h5>
+                        <p>Plan and schedule content releases.</p>
+                        <a href="#" class="btn btn-primary">View Calendar</a>
+                    </div>
+                    <!-- Content Analytics -->
+                    <div class="col-md-6 d-flex flex-column align-items-center py-4">
+                        <h5><i class="fas fa-chart-line"></i> Content Analytics</h5>
+                        <p>View performance metrics of published content.</p>
+                        <a href="#" class="btn btn-primary">View Analytics</a>
+                    </div>
+                    <!-- Content Outliner -->
+                    <div class="col-md-6 d-flex flex-column align-items-center py-4">
+                        <h5><i class="fas fa-sitemap"></i> Content Outliner</h5>
+                        <p>Outline and organize content structure.</p>
+                        <a href="#" class="btn btn-primary">Outline Content</a>
+                    </div>
+                    <!-- Citation Manager -->
+                    <div class="col-md-6 d-flex flex-column align-items-center py-4">
+                        <h5><i class="fas fa-book"></i> Citation Manager</h5>
+                        <p>Manage and format citations.</p>
+                        <a href="#" class="btn btn-primary">Manage Citations</a>
+                    </div>
+                    <!-- Plagiarism Checker -->
+                    <div class="col-md-6 d-flex flex-column align-items-center py-4">
+                        <h5><i class="fas fa-copy"></i> Plagiarism Checker</h5>
+                        <p>Ensure content originality.</p>
+                        <a href="#" class="btn btn-primary">Check Plagiarism</a>
+                    </div>
+                    <!-- Content Feedback -->
+                    <div class="col-md-6 d-flex flex-column align-items-center py-4">
+                        <h5><i class="fas fa-comments"></i> Content Feedback</h5>
+                        <p>Provide and view feedback on content drafts.</p>
+                        <a href="#" class="btn btn-primary">View Feedback</a>
+                    </div>
+                    <!-- AI Writing Assistant -->
+                    <div class="col-md-6 d-flex flex-column align-items-center py-4">
+                        <h5><i class="fas fa-robot"></i> AI Writing Assistant</h5>
+                        <p>Get assistance with content creation.</p>
+                        <a href="#" class="btn btn-primary">Launch Assistant</a>
+                    </div>
+                    <!-- Formatting Tools -->
+                    <div class="col-md-6 d-flex flex-column align-items-center py-4">
+                        <h5><i class="fas fa-pen-fancy"></i> Formatting Tools</h5>
+                        <p>Format content for various academic styles.</p>
+                        <a href="#" class="btn btn-primary">Format Content</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+    
     <!-- Featured Articles Section -->
     <section id="featured-articles">
         <div>
             <h3 class="text-center">Roadmap Documents</h3>
-            <div class="row responsive-margins">
+            <div class="row mx-auto mb-3">
                 <div class="col-md-4">
-                    <div class="card">
+                    <div class="card mt-2">
                         <img src="{{ url_for('static', filename='images/gallery.jpg') }}" class="card-img-top" alt="Gallery">
-                        <div class="card-body align-items-center">
+                        <div class="card-body text-center">
                             <h5 class="card-title">Prompt Gallery <i class="fas fa-users"></i></h5>
-                            <p class="card-text" >Language model prompts and personas.</p>
+                            <p class="card-text">Language model prompts and personas.</p>
                             <a href="{{ url_for('gallery_roadmap') }}" class="btn btn-primary">Roadmap</a>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="card">
+                    <div class="card mt-2">
                         <img src="{{ url_for('static', filename='images/library.jpg') }}" class="card-img-top" alt="Library">
-                        <div class="card-body">
+                        <div class="card-body text-center">
                             <h5 class="card-title">Article Library <i class="fas fa-book"></i></h5>
                             <p class="card-text">Generative AI for academic writing.</p>
                             <a href="{{ url_for('library_roadmap')}}" class="btn btn-primary">Roadmap</a>
@@ -129,9 +289,9 @@
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="card">
+                    <div class="card mt-2">
                         <img src="{{ url_for('static', filename='images/simulation.jpg') }}" class="card-img-top" alt="Simulation">
-                        <div class="card-body">
+                        <div class="card-body text-center">
                             <h5 class="card-title">Simulation Platform <i class="fas fa-robot"></i></h5>
                             <p class="card-text">Multi-agent simulations for language models.</p>
                             <a href="{{ url_for('simulation_roadmap')}}" class="btn btn-primary">Roadmap</a>
@@ -143,6 +303,7 @@
     </section>
     {% endif %}
 </div>
+
 {% endblock %}
 
 {% block flash_messages %}
@@ -150,6 +311,5 @@
 {% endblock %}
 
 {% block footer %}
-    <!-- Footer with additional links and information -->
     {{ super() }}
 {% endblock %}

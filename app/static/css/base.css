@@ -88,9 +88,9 @@
 
 .dark {
   /* Theme colors */
-  --color_1: #1b1b1b;  /* Darkest */
-  --color_2: #303030;  /* Dark */
-  --color_3: #4d4d4d;  /* Light */
+  --color_1: #2c2c2c;  /* Darkest */
+  --color_2: #494949;  /* Dark */
+  --color_3: #757575;  /* Light */
   --color_4: #e0e0e0;  /* Lightest */
 
   /* General colors */
@@ -107,9 +107,9 @@
   --panel-text-color: var(--color_1);
   --footer-bg-color: var(--color_2);
   --footer-text-color: var(--color_4);
-  --button-primary-bg-color: var(--color_2);
+  --button-primary-bg-color: var(--color_3);
   --button-primary-text-color: var(--color_4);
-  --button-primary-hover-bg-color: var(--color_3);
+  --button-primary-hover-bg-color: var(--color_1);
 
   /* Additional colors */
   --heading-color: var(--color_4);
@@ -275,6 +275,17 @@ body {
   background-color: var(--button-secondary-hover-bg-color);
 }
 
+/* Button danger style */
+.btn.danger {
+  background-color: var(--button-danger-bg-color);
+  color: var(--button-danger-text-color);
+}
+
+/* Button danger hover effect */
+.btn.danger:hover {
+  background-color: var(--button-danger-hover-bg-color);
+}
+
 /* CSS for responsive images */
 img {
   max-width: 100%;
@@ -301,7 +312,7 @@ img {
 
 /* Flash message success style */
 .flash.success {
-  background-color: var (--success-color);
+  background-color: var(--success-color);
   border: 1px solid var(--success-color);
   color: var(--text-color);
 }
@@ -310,7 +321,7 @@ img {
 .flash.danger {
   background-color: var(--error-color);
   border: 1px solid var(--error-color);
-  color: var (--text-color);
+  color: var(--text-color);
 }
 
 /* Flash message error style */
@@ -326,7 +337,6 @@ img {
   background-color: var(--border-color);
   margin: 10px 0;
 }
-
 /* Carousel styles */
 .carousel-section {
   background-color: var(--carousel-bg-color);
@@ -335,21 +345,49 @@ img {
 
 .carousel-image {
   object-fit: cover;
+  position: relative;
 }
 
 .carousel-caption {
-  background-color: var(--carousel-caption-bg-color);
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: rgba(0, 0, 0, 0.5); /* Opaque background */
   color: var(--carousel-caption-text-color);
-  padding: 0.5rem;
-  border-radius: 5px;
+  padding: 10px;
+  border-radius: 0 0 5px 5px;
+  text-align: center;
 }
 
-.carousel-caption h3 {
+.carousel-caption h5 {
   color: var(--carousel-caption-text-color);
+  margin: 0;
 }
 
 .carousel-caption p {
   color: var(--carousel-caption-text-color);
+  margin: 0;
+}
+
+.carousel-section .container {
+  max-width: 1200px;
+}
+
+.carousel-control-prev-icon,
+.carousel-control-next-icon {
+  background-color: rgba(0, 0, 0, 0.5);
+  border-radius: 50%;
+}
+
+@media (max-width: 576px) {
+  .carousel-caption h5 {
+      font-size: 1.2rem;
+  }
+
+  .carousel-caption p {
+      font-size: 0.9rem;
+  }
 }
 
 /* Featured articles styles */
@@ -369,6 +407,7 @@ img {
 .card {
   background-color: var(--card-bg-color);
   border: 1px solid var(--card-border-color);
+  color: var(--card-text-color);
   transition: background-color 0.3s ease;
 }
 
@@ -427,9 +466,3 @@ html, body {
 .justify-content-center {
   justify-content: center;
 }
-
-
-
-
-
-
