@@ -10,8 +10,8 @@ from .library import library as library_blueprint
 from .gallery import gallery as gallery_blueprint
 from .simulation import simulation as simulation_blueprint
 
-import dotenv # Comment out for deployment
-dotenv.load_dotenv() # Comment out for deployment
+# import dotenv # Comment out for deployment
+# dotenv.load_dotenv() # Comment out for deployment
 
 def create_app():
     app = Flask(__name__)
