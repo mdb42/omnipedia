@@ -3,30 +3,141 @@
 {% block title %}Omnipedia - Gallery{% endblock %}
 
 {% block content %}
-    <div class="page-container responsive-margins">
-            <h1 class="display-4 text-center">Gallery</h1>
-            <br>
-            <h2 class="text-center"> GPT Instructions</h2>
+<div class="page-container responsive-margins">
+    <!-- Header Section -->
+    <section id="gallery-header" class="text-center py-4">
+        <h1 class="display-4">Persona Gallery</h1>
+        <p class="lead">Explore our language model personas and chat with them at OpenAI.</p>
+    </section>
 
-            <h5 class="text-center">Recursively Formulated Aristotelian Agents:</h5>
-            <p class="text-center">
-                <p class="text-center">
-                    <a class="link" href="{{ url_for('gallery.logos') }}">Logos</a><br>
-                    <a class="link" href="{{ url_for('gallery.pathos') }}">Pathos</a><br>
-                    <a class="link" href="{{ url_for('gallery.ethos') }}">Ethos</a><br>
-                    <a class="link" href="{{ url_for('gallery.mythos') }}">Mythos</a><br>
-                </p>
+    <!-- GPT Personas Showcase -->
+    <section id="gpt-personas" class="py-4">
+        <div class="row">
+            <!-- Example persona card -->
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <img src="{{ url_for('static', filename='images/logos-gpt.jpg') }}" class="card-img-top" alt="Logos">
+                    <div class="card-body">
+                        <h5 class="card-title text-center">Logos</h5>
+                        <div class="scrollable-text">
+                            <p class="card-text">Logos is the logical and analytical persona, excelling in tasks that require clear reasoning and structured thought processes. This persona is perfect for problem-solving, data analysis, and decision-making scenarios.</p>
+                        </div>
+                        <div class="d-flex justify-content-around">
+                            <a href="https://chatgpt.com/g/g-AhOxkQ4Ms-logos" class="btn btn-primary">Chat</a>
+                            <a href="{{ url_for('index') }}" class="btn btn-secondary">Learn More</a>
+                            <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                                <i class="fas fa-id-card"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Repeat for other personas -->
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <img src="{{ url_for('static', filename='images/ethos-gpt.jpg') }}" class="card-img-top" alt="Ethos">
+                    <div class="card-body">
+                        <h5 class="card-title text-center">Ethos</h5>
+                        <div class="scrollable-text">
+                            <p class="card-text">Ethos is the ethical and moral persona, focusing on values, principles, and integrity. This persona is ideal for discussions on ethics, leadership, and persuasive communication grounded in credibility.</p>
+                        </div>
+                        <div class="d-flex justify-content-around">
+                            <a href="https://chatgpt.com/g/g-qKCk8lhbs-ethos" class="btn btn-primary">Chat</a>
+                            <a href="{{ url_for('index') }}" class="btn btn-secondary">Learn More</a>
+                            <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                                <i class="fas fa-id-card"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-            </p>
-            <br>     
-    </div>
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <img src="{{ url_for('static', filename='images/pathos-gpt.jpg') }}" class="card-img-top" alt="Pathos">
+                    <div class="card-body">
+                        <h5 class="card-title text-center">Pathos</h5>
+                        <div class="scrollable-text">
+                            <p class="card-text">Pathos is the emotional and empathetic persona, skilled at understanding and expressing emotions. This persona is great for tasks involving storytelling, emotional intelligence, and connecting with others on an emotional level.</p>
+                        </div>
+                        <div class="d-flex justify-content-around">
+                            <a href="https://chatgpt.com/g/g-U2GID3GXe-pathos" class="btn btn-primary">Chat</a>
+                            <a href="{{ url_for('index') }}" class="btn btn-secondary">Learn More</a>
+                            <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                                <i class="fas fa-id-card"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <img src="{{ url_for('static', filename='images/mythos-gpt.jpg') }}" class="card-img-top" alt="Mythos">
+                    <div class="card-body">
+                        <h5 class="card-title text-center">Mythos</h5>
+                        <div class="scrollable-text">
+                            <p class="card-text">Mythos is the storytelling and creative persona, excelling in crafting narratives and imaginative scenarios. This persona is perfect for creative writing, world-building, and developing engaging stories.</p>
+                        </div>
+                        <div class="d-flex justify-content-around">
+                            <a href="https://chatgpt.com/g/g-FUS3tUpTj-mythos" class="btn btn-primary">Chat</a>
+                            <a href="{{ url_for('index') }}" class="btn btn-secondary">Learn More</a>
+                            <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                                <i class="fas fa-id-card"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Next personas: Sesquipedalian, Naysayer -->
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <img src="{{ url_for('static', filename='images/sesquipedalian-gpt.jpg') }}" class="card-img-top" alt="Sesquipedalian">
+                    <div class="card-body">
+                        <h5 class="card-title text-center">Sesquipedalian</h5>
+                        <div class="scrollable-text">
+                            <p class="card-text">Sesquipedalian is the verbose and articulate persona, known for its expansive vocabulary and detailed explanations. This persona is ideal for tasks that require thorough descriptions, complex explanations, and rich language.</p>
+                        </div>
+                        <div class="d-flex justify-content-around">
+                            <a href="https://chatgpt.com/g/g-bX7CIwLg6-sesquipedalian" class="btn btn-primary">Chat</a>
+                            <a href="{{ url_for('index') }}" class="btn btn-secondary">Learn More</a>
+                            <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                                <i class="fas fa-id-card"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <img src="{{ url_for('static', filename='images/naysayer-gpt.jpg') }}" class="card-img-top" alt="Naysayer">
+                    <div class="card-body">
+                        <h5 class="card-title text-center">Naysayer</h5>
+                        <div class="scrollable-text">
+                            <p class="card-text">Naysayer is the skeptical and critical persona, adept at questioning assumptions and identifying flaws. This persona is great for critical analysis, debate preparation, and improving the robustness of arguments.</p>
+                        </div>
+                        <div class="d-flex justify-content-around">
+                            <a href="https://chatgpt.com/g/g-aIgIh5Tad-naysayer" class="btn btn-primary">Chat</a>
+                            <a href="{{ url_for('index') }}" class="btn btn-secondary">Learn More</a>
+                            <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                                <i class="fas fa-id-card"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
 {% endblock %}
 
 {% block flash_messages %}
-    {{ super() }}
+{{ super() }}
 {% endblock %}
 
 {% block footer %}
-    {{ super() }}
+{{ super() }}
 {% endblock %}
-```
+

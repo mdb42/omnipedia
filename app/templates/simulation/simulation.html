@@ -3,43 +3,213 @@
 {% block title %}Omnipedia - Simulation{% endblock %}
 
 {% block content %}
-<div class="page-container">
-    <div class="responsive-margins">
+<div class="page-container responsive-margins">
+    <!-- Header Section -->
+    <section id="simulation-header" class="text-center py-4">
+        <h1 class="display-4">Simulation Index</h1>
+        <p class="lead">Explore and interact with various simulations designed for learning and experimentation.</p>
+    </section>
 
-        <h1 class="display-4 text-center">Simulation Index</h1>
-        <br>
-        <p class="text-center">
-            Welcome to the Simulation Index page!
-        </p>
-        <br>
-        <!-- Table with links to simulation_cybercat and simulation_artificial_life -->
-        <div class="table-responsive">
-            <table class="table table-striped table-bordered">
-                <thead>
-                    <tr>
-                        <th>Simulation</th>
-                        <th>Description</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><a href="{{ url_for('simulation.simulation_cybercat') }}">Cyber Cat</a></td>
-                        <td>Simulate a cybernetic cat.</td>
-                    </tr>
-                    <tr>
-                        <td><a href="{{ url_for('simulation.simulation_artificial_life') }}">Artificial Life</a></td>
-                        <td>Simulate artificial life.</td>
-                    </tr>
-                </tbody>
-            </table>
+    <!-- Simulations Showcase -->
+    <section id="simulations" class="py-4">
+        <div class="row">
 
+            <!-- AI Village Simulation Card -->
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <img src="{{ url_for('static', filename='images/ai-village.jpg') }}" class="card-img-top" alt="AI Village">
+                    <div class="card-body">
+                        <h5 class="card-title text-center">AI Village</h5>
+                        <div class="scrollable-text">
+                            <p class="card-text">"Where digital neighbors become friends."<br>
+                                Step into a vibrant, interactive world where AI-powered characters live, work, and play.
+                                Build relationships, solve problems, and watch as the village evolves based on your
+                                choices and interactions. AI Village is a groundbreaking simulation that explores the
+                                complexities of social dynamics and decision-making in a richly simulated environment.</p>
+                        </div>
+                        <div class="d-flex justify-content-around">
+                            <a href="{{ url_for('index') }}" class="btn btn-primary">Start</a>
+                            <a href="{{ url_for('index') }}" class="btn btn-secondary">Learn More</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
+            <!-- Repeat for other simulation cards -->
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <img src="{{ url_for('static', filename='images/artificial-life.jpg') }}" class="card-img-top" alt="Artificial Life">
+                    <div class="card-body">
+                        <h5 class="card-title text-center">Artificial Life</h5>
+                        <div class="scrollable-text">
+                            <p class="card-text">"Discover the wonders of emergent complexity."<br>
+                                Embark on a journey into the fascinating realm of artificial life, where simple rules give
+                                rise to complex behaviors and ecosystems. Create virtual creatures, define their attributes,
+                                and observe as they interact, evolve, and adapt to their environment. Artificial Life is a
+                                powerful educational tool that demonstrates the principles of biology, evolution, and
+                                complexity science in a hands-on, interactive way.</p>
+                        </div>
+                        <div class="d-flex justify-content-around">
+                            <a href="{{ url_for('simulation.simulation_artificial_life') }}" class="btn btn-primary">Start</a>
+                            <a href="{{ url_for('index') }}" class="btn btn-secondary">Learn More</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
+            <!-- Add the other simulation cards here following the same structure -->
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <img src="{{ url_for('static', filename='images/text-adventure.jpg') }}" class="card-img-top" alt="Text-based Simulation">
+                    <div class="card-body">
+                        <h5 class="card-title text-center">Text-based Simulation</h5>
+                        <div class="scrollable-text">
+                            <p class="card-text">"Unleash your imagination, one command at a time."<br>
+                                Immerse yourself in a rich, text-based world where your words shape reality. Explore, solve
+                                puzzles, and interact with AI-driven characters in a vast, open-ended environment.
+                                Text-Based Worlds combines the power of natural language processing with the creativity of
+                                interactive fiction, offering a unique platform for learning, problem-solving, and
+                                imaginative play.</p>
+                        </div>
+                        <div class="d-flex justify-content-around">
+                            <a href="{{ url_for('index') }}" class="btn btn-primary">Start</a>
+                            <a href="{{ url_for('index') }}" class="btn btn-secondary">Learn More</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
+            <!-- Chess Simulation Card -->
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <img src="{{ url_for('static', filename='images/chess-with-bots.jpg') }}" class="card-img-top" alt="Chess Simulation">
+                    <div class="card-body">
+                        <h5 class="card-title text-center">Chess Simulation</h5>
+                        <div class="scrollable-text">
+                            <p class="card-text">"Challenge your mind, sharpen your skills."<br>
+                                Test your strategic mettle against AI-powered chess opponents that adapt to your skill level
+                                and playing style. Analyze your games, learn from your mistakes, and unlock new challenges
+                                as you progress. Chess with Bots is a comprehensive, AI-driven platform for mastering the
+                                game of kings and developing critical thinking skills that transfer to all areas of life.</p>
+                        </div>
+                        <div class="d-flex justify-content-around">
+                            <a href="{{ url_for('index') }}" class="btn btn-primary">Start</a>
+                            <a href="{{ url_for('index') }}" class="btn btn-secondary">Learn More</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Game Simulation Card -->
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <img src="{{ url_for('static', filename='images/ttrpg-simulator.jpg') }}" class="card-img-top" alt="Game Simulation">
+                    <div class="card-body">
+                        <h5 class="card-title text-center">TTRPG Simulation</h5>
+                        <div class="scrollable-text">
+                            <p class="card-text">"Embark on a quest limited only by your imagination."<br>
+                                Step into the role of a hero in an immersive, AI-driven tabletop RPG experience. Explore
+                                fantastical worlds, make critical decisions, and shape the story with your actions and
+                                choices. TTRPG Adventure leverages the power of language models to create dynamic,
+                                responsive stories that offer endless possibilities for adventure, learning, and personal
+                                growth.</p>
+                        </div>
+                        <div class="d-flex justify-content-around">
+                            <a href="{{ url_for('index') }}" class="btn btn-primary">Start</a>
+                            <a href="{{ url_for('index') }}" class="btn btn-secondary">Learn More</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CyberCat Simulation Card -->
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <img src="{{ url_for('static', filename='images/cybercat.jpg') }}" class="card-img-top" alt="CyberCat">
+                    <div class="card-body">
+                        <h5 class="card-title text-center">CyberCat</h5>
+                        <div class="scrollable-text">
+                            <p class="card-text">"Nurture a digital companion, learn the science of behavior."<br>
+                                Adopt and care for a virtual feline friend while exploring the principles of animal behavior
+                                and psychology. Train your CyberCat, observe its responses, and unlock new activities and
+                                accessories as you build a bond. CyberCat is a fun, engaging way to learn about positive
+                                reinforcement, conditioning, and the science of behavior in a safe, interactive environment.</p>
+                        </div>
+                        <div class="d-flex justify-content-around">
+                            <a href="{{ url_for('simulation.simulation_cybercat') }}" class="btn btn-primary">Start</a>
+                            <a href="{{ url_for('index') }}" class="btn btn-secondary">Learn More</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Classroom Simulation Card -->
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <img src="{{ url_for('static', filename='images/virtual-classroom.jpg') }}" class="card-img-top" alt="Classroom Simulation">
+                    <div class="card-body">
+                        <h5 class="card-title text-center">Virtual Classroom</h5>
+                        <div class="scrollable-text">
+                            <p class="card-text">"Experience the future of collaborative learning."<br>
+                                Join a global community of learners in a dynamic, AI-enhanced virtual classroom. Participate
+                                in interactive lessons, collaborate on projects, and receive personalized support and
+                                feedback from AI tutors. Virtual Classroom showcases the potential of AI to transform
+                                education, making high-quality, engaging learning experiences accessible to students everywhere.</p>
+                        </div>
+                        <div class="d-flex justify-content-around">
+                            <a href="{{ url_for('index') }}" class="btn btn-primary">Start</a>
+                            <a href="{{ url_for('index') }}" class="btn btn-secondary">Learn More</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Writer's Room Simulation Card -->
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <img src="{{ url_for('static', filename='images/writers-room.jpg') }}" class="card-img-top" alt="The Writer's Room">
+                    <div class="card-body">
+                        <h5 class="card-title text-center">Writer's Room</h5>
+                        <div class="scrollable-text">
+                            <p class="card-text">"Collaborate with AI to craft your masterpiece."<br>
+                                Unleash your creativity in an AI-powered writing environment that helps you generate ideas,
+                                develop characters, and refine your prose. Get feedback, suggestions, and inspiration from
+                                AI writing partners that understand your style and goals. Writer's Room is a groundbreaking
+                                platform for collaborative storytelling and creative expression, empowering writers of all
+                                levels to bring their visions to life.</p>
+                        </div>
+                        <div class="d-flex justify-content-around">
+                            <a href="{{ url_for('index') }}" class="btn btn-primary">Start</a>
+                            <a href="{{ url_for('index') }}" class="btn btn-secondary">Learn More</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Web Simulation Card -->
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <img src="{{ url_for('static', filename='images/web-sim.jpg') }}" class="card-img-top" alt="Web Simulation">
+                    <div class="card-body">
+                        <h5 class="card-title text-center">Web Simulation</h5>
+                        <div class="scrollable-text">
+                            <p class="card-text">"Explore the internet of tomorrow, today."<br>
+                                Discover a vast, interactive simulation of the World Wide Web, populated by AI-driven
+                                websites, services, and characters. Navigate, interact, and learn as you encounter new
+                                technologies, digital cultures, and online challenges. Web Sim is an immersive, educational
+                                platform that prepares learners for the opportunities and complexities of an increasingly
+                                digital world, fostering skills in digital literacy, critical thinking, and online collaboration.</p>
+                        </div>
+                        <div class="d-flex justify-content-around">
+                            <a href="{{ url_for('index') }}" class="btn btn-primary">Start</a>
+                            <a href="{{ url_for('index') }}" class="btn btn-secondary">Learn More</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
         </div>
-
-    </div>
+    </section>
 </div>
 {% endblock %}
 
@@ -50,4 +220,3 @@
 {% block footer %}
 {{ super() }}
 {% endblock %}
-```

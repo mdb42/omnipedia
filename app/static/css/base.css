@@ -109,7 +109,7 @@
   --footer-text-color: var(--color_4);
   --button-primary-bg-color: var(--color_3);
   --button-primary-text-color: var(--color_4);
-  --button-primary-hover-bg-color: var(--color_1);
+  --button-primary-hover-bg-color: #5f5f5f; 
 
   /* Additional colors */
   --heading-color: var(--color_4);
@@ -465,4 +465,25 @@ html, body {
 
 .justify-content-center {
   justify-content: center;
+}
+
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%; /* Ensure all cards have the same height */
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between; /* Ensures the buttons stay at the bottom */
+  flex-grow: 1;
+  height: 100%;
+}
+
+.scrollable-text {
+  flex-grow: 1; /* Allows the text to take up the remaining space */
+  max-height: 150px; /* Set the fixed height you want for the text area */
+  overflow-y: auto; /* Enable vertical scrolling */
 }

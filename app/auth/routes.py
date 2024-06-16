@@ -169,7 +169,6 @@ def password_reset_request():
             s = URLSafeTimedSerializer(current_app.config['SECRET_KEY'])
             token = s.dumps(user.email, salt='password-reset-salt')
             send_password_reset_email(user, token)
-            flash('An email with password reset instructions has been sent to your email address.', 'info')
         else:
             flash('Email address not found.', 'error')
     return render_template('auth/password_reset_request.html', form=form)
@@ -199,7 +198,7 @@ def send_password_reset_email(user, token):
 def password_reset(token):
     s = URLSafeTimedSerializer(current_app.config['SECRET_KEY'])
     try:
-        email = s.loads(token, salt='password-reset-salt', max_age=86400)
+        email = s.loads(token, salt='password-reset-salt', max_age=3600)
     except (SignatureExpired, BadSignature):
         flash('The password reset link is invalid or has expired.', 'danger')
         return redirect(url_for('auth.password_reset_request'))

@@ -36,13 +36,15 @@
             margin-top: 20px;
         }
         .button {
-            background-color: #2a4b6e;
+            background-color: #c0c9c7;
             color: #ffffff;
             padding: 10px 20px;
             text-decoration: none;
             border-radius: 5px;
             display: inline-block;
             margin-top: 20px;
+            font-size: 20px; /* Make the text bigger */
+            font-weight: bold; /* Make the text bold */
         }
     </style>
 </head>
@@ -54,13 +56,14 @@
         <div class="content">
             <h1>Welcome, {{ username }}!</h1>
             <p>Thank you for registering with the email: {{ email }}.</p>
-            <p>Please click the button below to confirm your registration:</p>
+            <p>Please click the button below to confirm your registration. Note that this link will expire after 24 hours:</p>
             <a href="{{ url_for('auth.confirmation', token=token, _external=True) }}" class="button">Confirm Registration</a>
             <p>If you received this email unexpectedly, please click the link below to report it:</p>
-            <a href="{{ url_for('auth.report_unexpected_email', username=username, email=email, _external=True) }}" class="button">Report Unexpected Email</a>
+            <a href="{{ url_for('auth.report_unexpected_email', username=username, email=email, _external=True) }}">Report Unexpected Email</a>
         </div>
         <div class="footer">
-            <p>&copy; {{ year }} Omnipedia Tech. All rights reserved.</p>
+            <p>&copy; {{ year }} <a href="https://omnipedia.tech">Omnipedia Tech</a>. All rights reserved.</p>
+            <p>For more information, please see our <a href="https://omnipedia.tech/privacy">Privacy Policy</a>.</p>
         </div>
     </div>
 </body>
