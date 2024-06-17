@@ -67,7 +67,7 @@ def keep_alive():
                 print("Database keep-alive query executed.")
             except Exception as e:
                 print(f"Error: {e}")
-            time.sleep(6000)  # Sleep for 1 hour
+            time.sleep(3000)  # Sleep for half an hour
 
 # Start the keep-alive thread
 threading.Thread(target=keep_alive, daemon=True).start()
