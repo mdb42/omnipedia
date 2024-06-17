@@ -4,7 +4,7 @@ nav {
     justify-content: space-between;
     align-items: center;
     background-color: var(--nav-bg-color);
-    padding: 1rem;
+    padding: 0.1rem 0.5rem; /* Reduced padding */
     width: 100%;
     z-index: 1000;
     flex-wrap: nowrap;
@@ -14,28 +14,29 @@ nav {
 .navbar-brand, .nav-link {
     color: var(--nav-link-color);
     text-decoration: none;
-    padding: 0.6rem 1rem;
+    padding: 0.25rem 0.5rem; /* Reduced padding */
     border-radius: 5px;
     border: 1px solid transparent;
     transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
-    margin: 0.5rem;
+    margin: 0.25rem; /* Reduced margin */
 }
 
 .navbar-brand:hover, .navbar-brand:focus, .nav-link:hover, .nav-link:focus {
     background-color: var(--nav-link-hover-color);
-    color: var(--nav-link-hover-text-color); /* Use the new variable */
-    border-color: var(--nav-link-hover-border-color); /* Use the new variable */
+    color: var(--nav-link-hover-text-color);
+    border-color: var(--nav-link-hover-border-color);
 }
 
 .navbar-brand {
     font-family: 'Unispace', monospace;
     font-weight: bold;
-    font-size: 1.2rem;
+    font-size: 1.1rem;
+    margin: 0.5rem;
 }
 
 .navbar-toggler {
     border: none;
-    padding: 0.5rem 1rem;
+    padding: 0.25rem 0.5rem; /* Reduced padding */
     background-color: transparent;
     color: var(--nav-link-color);
     display: none;
@@ -50,28 +51,27 @@ nav {
 }
 
 .nav-link {
-    margin: 0 0.3rem;
+    margin: 0.5 0.2rem;
 }
-
 
 /* Navbar user info */
 .username {
-    margin-right: 10px;
+    margin-right: 5px; /* Reduced margin */
     color: var(--nav-link-color);
-  }
-  
-  .user-icon-section {
+}
+
+.user-icon-section {
     display: flex;
     align-items: center;
-  }
+}
 
 .user-icon {
     color: var(--nav-link-color);
     display: inline-block;
     text-align: center;
-    line-height: 40px;
-    width: 40px;
-    height: 40px;
+    line-height: 30px; /* Reduced size */
+    width: 30px; /* Reduced size */
+    height: 30px; /* Reduced size */
     background-size: cover;
     background-position: center;
     border-radius: 50%;
@@ -85,8 +85,8 @@ nav {
 
 .user-icon:hover {
     background-color: var(--nav-link-hover-color);
-    color: var(--nav-link-hover-text-color); /* Use the new variable */
-    border-color: var(--nav-link-hover-border-color); /* Use the new variable */
+    color: var(--nav-link-hover-text-color);
+    border-color: var(--nav-link-hover-border-color);
 }
 
 .dropdown {
@@ -98,7 +98,7 @@ nav {
     right: 0;
     left: auto;
     background-color: var(--nav-menu-bg-color);
-    color: var(--nav-menu-text-color); /* Use the new variable */
+    color: var(--nav-menu-text-color);
     transform: translateX(-69%);
 }
 
@@ -108,7 +108,7 @@ nav {
 
 .dropdown-menu a:hover, .dropdown-menu a:focus, .dropdown-menu a:active {
     background-color: var(--nav-link-hover-color);
-    color: var(--nav-link-hover-text-color); /* Use the new variable */
+    color: var(--nav-link-hover-text-color);
 }
 
 @media (max-width: 768px) {
@@ -126,7 +126,7 @@ nav {
     align-items: center;
     color: var(--nav-link-color);
     text-decoration: none;
-    padding: 0.6rem 1rem;
+    padding: 0.4rem 0.8rem; /* Reduced padding */
 }
 
 .nav-login:hover {

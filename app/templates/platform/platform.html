@@ -6,8 +6,8 @@
 <div class="page-container responsive-margins">
     <!-- Header Section -->
     <section id="gallery-header" class="text-center py-4">
-        <h1 class="display-4">Gallery</h1>
-        <p class="lead">Explore our GPT personas, prompts, and more.</p>
+        <h1 class="display-4">Platform</h1>
+        <p class="lead">Tools for language model interactions.</p>
     </section>
 
     <!-- Prompts Sections -->
@@ -17,33 +17,49 @@
             <!-- Configuration Prompts -->
             <div class="col-md-4">
                 <h5 class="text-center">Configurations</h5>
-                <p class="text-center"><a href="{{ url_for('gallery.config_profiles') }}" class="btn btn-secondary">View Prompts</a></p>
+                <p class="text-center"><a href="{{ url_for('platform.config_profiles') }}" class="btn btn-secondary">View Prompts</a></p>
             </div>
             <!-- Task Instructions Prompts -->
             <div class="col-md-4">
                 <h5 class="text-center">Task Instructions</h5>
-                <p class="text-center"><a href="{{ url_for('gallery.task_instructions') }}" class="btn btn-secondary">View Prompts</a></p>
+                <p class="text-center"><a href="{{ url_for('platform.task_instructions') }}" class="btn btn-secondary">View Prompts</a></p>
             </div>
             <!-- Example Archive Prompts -->
             <div class="col-md-4">
                 <h5 class="text-center">Example Archive</h5>
-                <p class="text-center"><a href="{{ url_for('gallery.example_archive') }}" class="btn btn-secondary">View Prompts</a></p>
+                <p class="text-center"><a href="{{ url_for('platform.example_archive') }}" class="btn btn-secondary">View Prompts</a></p>
             </div>
             <!-- Data Preprocessing Prompts -->
             <div class="col-md-4">
                 <h5 class="text-center">Data Preprocessing</h5>
-                <p class="text-center"><a href="{{ url_for('gallery.data_preprocessing') }}" class="btn btn-secondary">View Prompts</a></p>
+                <p class="text-center"><a href="{{ url_for('platform.data_preprocessing') }}" class="btn btn-secondary">View Prompts</a></p>
             </div>
             <!-- Synthetic Data Prompts -->
             <div class="col-md-4">
                 <h5 class="text-center">Synthetic Data</h5>
-                <p class="text-center"><a href="{{ url_for('gallery.synthetic_data') }}" class="btn btn-secondary">View Prompts</a></p>
+                <p class="text-center"><a href="{{ url_for('platform.synthetic_data') }}" class="btn btn-secondary">View Prompts</a></p>
             </div>
             <!-- Prompt Generator -->
             <div class="col-md-4">
                 <h5 class="text-center">Prompt Generator</h5>
-                <p class="text-center"><a href="{{ url_for('gallery.prompt_generator') }}" class="btn btn-secondary">View Prompts</a></p>
+                <p class="text-center"><a href="{{ url_for('platform.prompt_generator') }}" class="btn btn-secondary">View Prompts</a></p>
             </div>
+        </div>
+    </section>
+
+    <!-- Visualization Section -->
+    <section id="visualization" class="py-4">
+        <h2 class="text-center">Visualization Tools</h2>
+        <p class="text-center">Explore visualizations of AI models and their outputs.</p>
+        <div class="text-center">
+            Coming Soon!
+            <!--
+            Chain of Thoughts
+            Tree of Thoughts
+            -->
+            <!--
+            <a href="{{ url_for('platform.visualizations') }}" class="btn btn-success">View Visualizations</a>
+            -->
         </div>
     </section>
 
@@ -54,7 +70,7 @@
         <div class="text-center">
             Coming Soon!
             <!--
-            <a href="{{ url_for('gallery.rlhf') }}" class="btn btn-info">Participate in Training</a>
+            <a href="{{ url_for('platform.rlhf') }}" class="btn btn-info">Participate in Training</a>
             -->
         </div>
     </section>
@@ -66,7 +82,7 @@
         <div class="text-center">
             Coming Soon!
             <!--
-            <a href="{{ url_for('gallery.chat') }}" class="btn btn-warning">Launch Chat</a>
+            <a href="{{ url_for('platform.chat') }}" class="btn btn-warning">Launch Chat</a>
             -->
         </div>
     </section>
