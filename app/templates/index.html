@@ -27,7 +27,7 @@
                                 <!-- Slide 1: Gallery Roadmap -->
                                 <div class="carousel-item active" data-bs-interval="5000">
                                     <a href="{{ url_for('gallery_roadmap') }}">
-                                        <img src="{{ url_for('static', filename='images/gallery.jpg') }}"
+                                        <img src="{{ url_for('get_image', filename='gallery.jpg') }}"
                                             alt="Gallery Roadmap" class="d-block w-100 carousel-image">
                                         <div class="carousel-caption">
                                             <h5>Gallery Roadmap</h5>
@@ -38,7 +38,7 @@
                                 <!-- Slide 2: Library Roadmap -->
                                 <div class="carousel-item" data-bs-interval="5000">
                                     <a href="{{ url_for('library_roadmap') }}">
-                                        <img src="{{ url_for('static', filename='images/library.jpg') }}"
+                                        <img src="{{ url_for('get_image', filename='library.jpg') }}"
                                             class="d-block w-100 carousel-image" alt="Library Roadmap">
                                         <div class="carousel-caption">
                                             <h5>Library Roadmap</h5>
@@ -49,7 +49,7 @@
                                 <!-- Slide 3: Simulation Roadmap -->
                                 <div class="carousel-item" data-bs-interval="5000">
                                     <a href="{{ url_for('simulation_roadmap') }}">
-                                        <img src="{{ url_for('static', filename='images/simulation.jpg') }}"
+                                        <img src="{{ url_for('get_image', filename='simulation.jpg') }}"
                                             class="d-block w-100 carousel-image" alt="Simulation Roadmap">
                                         <div class="carousel-caption">
                                             <h5>Simulation Roadmap</h5>
@@ -270,7 +270,7 @@
             <div class="row mx-auto mb-3">
                 <div class="col-md-4 mt-2">
                     <div class="card">
-                        <img src="{{ url_for('static', filename='images/gallery.jpg') }}" class="card-img-top" alt="Gallery">
+                        <img src="{{ url_for('get_image', filename='gallery.jpg') }}" class="card-img-top" alt="Gallery">
                         <div class="card-body text-center">
                             <h5 class="card-title">Prompt Gallery <i class="fas fa-users"></i></h5>
                             <p class="card-text">Language model prompts and personas.</p>
@@ -280,7 +280,7 @@
                 </div>
                 <div class="col-md-4  mt-2">
                     <div class="card">
-                        <img src="{{ url_for('static', filename='images/library.jpg') }}" class="card-img-top" alt="Library">
+                        <img src="{{ url_for('get_image', filename='library.jpg') }}" class="card-img-top" alt="Library">
                         <div class="card-body text-center">
                             <h5 class="card-title">Article Library <i class="fas fa-book"></i></h5>
                             <p class="card-text">Generative AI for academic writing.</p>
@@ -290,7 +290,7 @@
                 </div>
                 <div class="col-md-4 mt-2">
                     <div class="card">
-                        <img src="{{ url_for('static', filename='images/simulation.jpg') }}" class="card-img-top" alt="Simulation">
+                        <img src="{{ url_for('get_image', filename='simulation.jpg') }}" class="card-img-top" alt="Simulation">
                         <div class="card-body text-center">
                             <h5 class="card-title">Simulation Platform <i class="fas fa-robot"></i></h5>
                             <p class="card-text">Multi-agent simulations for language models.</p>
