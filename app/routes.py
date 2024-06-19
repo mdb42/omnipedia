@@ -1,12 +1,34 @@
+import os
 from app import app
-from flask_mail import Message
-from flask import render_template, session, redirect, request, url_for
-from app.extensions import mail
+from flask import render_template, session, redirect, request, url_for, send_file, abort
 from sqlalchemy.exc import OperationalError
+from io import BytesIO
+import requests
+
+# Load relevant environment variables
+IMAGES_BLOB_SAS_URL = os.getenv('APPSETTING_IMAGES_BLOB_SAS_URL')
 
 @app.route('/')
 def index():
     return render_template('index.html')
+
+@app.route('/image/<filename>')
+def get_image(filename):
+    try:
+        # Construct the full URL for the image
+        blob_url = f"{IMAGES_BLOB_SAS_URL.split('?')[0]}/{filename}?{IMAGES_BLOB_SAS_URL.split('?')[1]}"
+        
+        # Fetch the image from Azure Blob Storage
+        response = requests.get(blob_url)
+        if response.status_code != 200:
+            return abort(response.status_code)
+        
+        # Return the image as a response
+        return send_file(BytesIO(response.content), mimetype='image/jpeg')
+    except Exception as ex:
+        print(f"Exception: {ex}")
+        return abort(500)
+
 
 @app.route('/system_manager')
 def system_manager():

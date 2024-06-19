@@ -25,7 +25,6 @@
                         <select class="form-control" id="collection-select" name="collection">
                             <option value="">Select Collection</option>
                             <option value="curriculum">Curriculum</option>
-                            <option value="resources">Resources</option>
                             <option value="research">Research</option>
                             <option value="blog">Development</option>
                         </select>
@@ -52,7 +51,7 @@
                 <div class="row">
                     <!-- Example Category Card -->
                     
-                    <div class="col-md-6 mb-4">
+                    <div class="col-md-4 mb-4">
                         <div class="card">
                             <div class="card-body text-center">
                                 <h5 class="card-title">Curriculum</h5>
@@ -63,19 +62,8 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-6 mb-4">
-                        <div class="card">
-                            <div class="card-body text-center">
-                                <h5 class="card-title">Resources</h5>
-                                <p class="card-text">Lesson plans, activity guides, practice exercises.
-                                    <br>(Domain, Discipline, Subject, Topic, Subtopic, Resource)
-                                </p>
-                                <a href="{{ url_for('library.collection', collection='resources') }}" class="btn btn-primary">View Articles</a>
-                            </div>
-                        </div>
-                    </div>
                     <!-- Repeat for other categories -->
-                    <div class="col-md-6 mb-4">
+                    <div class="col-md-4 mb-4">
                         <div class="card">
                             <div class="card-body text-center">
                                 <h5 class="card-title">Research</h5>
@@ -86,7 +74,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-6 mb-4">
+                    <div class="col-md-4 mb-4">
                         <div class="card">
                             <div class="card-body text-center">
                                 <h5 class="card-title">Development</h5>

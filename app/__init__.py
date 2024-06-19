@@ -5,7 +5,6 @@ import threading
 import time
 from flask import Flask
 from flask_login import LoginManager
-from flask_mail import Message
 from sqlalchemy.sql import text
 from .extensions import db, mail
 from .auth import auth as auth_blueprint
@@ -22,14 +21,15 @@ from .simulation import simulation as simulation_blueprint
 def create_app():
     app = Flask(__name__)
     app.config['SECRET_KEY'] = secrets.token_hex(16)
-    app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('APPSETTING_DB_CONNECTION_STRING')
+    app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('APPSETTING_SQL_CONNECTION_STRING')
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
+    # Mail settings
     app.config['MAIL_SERVER'] = os.environ.get('APPSETTING_MAIL_SERVER')
     app.config['MAIL_PORT'] = os.environ.get('APPSETTING_MAIL_PORT')
     app.config['MAIL_USE_TLS'] = os.environ.get('APPSETTING_MAIL_USE_TLS')
     app.config['MAIL_USERNAME'] = os.environ.get('APPSETTING_MAIL_USERNAME')
     app.config['MAIL_PASSWORD'] = os.environ.get('APPSETTING_MAIL_PASSWORD')
-    app.config['TEST_MAIL_ADDRESS'] = os.environ.get('APPSETTING_TEST_EMAIL_ADDRESS')  # Used for recipients in testing
 
     db.init_app(app)
     mail.init_app(app)
