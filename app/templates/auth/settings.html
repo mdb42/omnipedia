@@ -3,10 +3,44 @@
 {% block title %}Omnipedia - Account Settings{% endblock %}
 
 {% block content %}
-<div class="page-container">
-    <div class="content-default text-center">
-        <h2 class="display-4">Account Settings</h2>
-        <p>This is the account settings page.</p>
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header text-center">
+                    <h2>Account Settings</h2>
+                </div>
+                <div class="card-body">
+                    <div class="settings-section mb-3">
+                        <h4>Account Information</h4>
+                        <form method="post" action="{{ url_for('auth.edit_profile', account_id=session.get('account_id')) }}">
+                            {{ form.hidden_tag() }}
+                            <div class="form-group">
+                                {{ form.username.label(class="form-control-label") }}
+                                {{ form.username(class="form-control") }}
+                            </div>
+                            <div class="form-group">
+                                {{ form.email.label(class="form-control-label") }}
+                                {{ form.email(class="form-control") }}
+                            </div>
+                            <div class="form-group">
+                                {{ form.submit(class="btn btn-primary") }}
+                            </div>
+                        </form>
+                    </div>
+                    <div class="settings-section mb-3">
+                        <h4>Security Information</h4>
+                        <p><strong>Failed Login Attempts:</strong> {{ current_user.failed_login_attempts }}</p>
+                        <p><strong>Account Locked:</strong> {{ 'Yes' if current_user.account_locked else 'No' }}</p>
+                        {% if current_user.account_locked %}
+                            <p><strong>Locked Until:</strong> {{ current_user.account_locked_until }}</p>
+                        {% endif %}
+                        <a href="{{ url_for('auth.password_change') }}" class="btn btn-danger mt-2">Change Password</a>
+                        <a href="{{ url_for('auth.delete_account', account_id=session.get('account_id')) }}" class="btn btn-danger mt-2">Delete Account</a>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 {% endblock %}

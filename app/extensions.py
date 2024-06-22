@@ -7,7 +7,8 @@ db = SQLAlchemy()
 mail = Mail()
 
 # Configure root logger
-logging.basicConfig(level=logging.INFO, handlers=[logging.StreamHandler()])
-logger = logging.getLogger().setLevel(logging.INFO)
+logging.basicConfig(level=logging.ERROR, handlers=[logging.StreamHandler()])
+logging.getLogger().setLevel(logging.ERROR)
+logger = logging.getLogger().setLevel(logging.ERROR)
 
 

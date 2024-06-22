@@ -3,11 +3,16 @@ nav {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background-color: var(--nav-bg-color);
     padding: 0.1rem 0.5rem; /* Reduced padding */
     width: 100%;
     z-index: 1000;
-    flex-wrap: nowrap;
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    background-color: var(--nav-bg-color);
+    justify-content: space-between;
 }
 
 /* Navbar brand and link styles */

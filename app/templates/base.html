@@ -64,14 +64,14 @@
                     </a>
                     <ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
                         <!-- User account actions -->
-                        <li><a class="dropdown-item" href="{{ url_for('auth.profile') }}"><i class="fas fa-user"></i>
+                        <li><a class="dropdown-item" href="{{ url_for('auth.profile', public_id=session.get('public_id')) }}"><i class="fas fa-user"></i>
                                 Profile</a></li>
                         <li><a class="dropdown-item" href="{{ url_for('auth.settings') }}"><i class="fas fa-cog"></i>
                                 Settings</a></li>
 
                         <!-- If logged in user has content management permission... -->
                         {% if session.get('content_manager', False) %}
-                        <li><a class="dropdown-item" href="{{ url_for('library.content_manager') }}"><i
+                        <li><a class="dropdown-item" href="{{ url_for('library.publisher') }}"><i
                                     class="fas fa-tasks"></i> Publishing</a></li>
                         {% endif %}
 

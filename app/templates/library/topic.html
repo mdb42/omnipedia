@@ -1,0 +1,73 @@
+{% extends 'library/library_base.html' %}
+
+{% block title %}Omnipedia - {{ topic.name }}{% endblock %}
+
+{% block content %}
+{{ super() }}
+{% endblock %}
+
+{% block library_nav_panel %}
+<h5 class="panel-title">Navigation</h5>
+<div class="search-widget">
+    <label for="search-bar">Search</label>
+    <form action="{{ url_for('library.search') }}" method="get" class="d-flex align-items-center">
+        <input type="text" name="query" placeholder="Search articles..." class="form-control" required>
+        <button type="submit" class="btn btn-primary btn-icon mx-1">
+            <i class="fas fa-search"></i>
+        </button>
+    </form>
+</div>
+<hr>
+<div class="outline-widget">
+    <div class="mb-2">
+        <a href="{{ url_for('library.module', module=module.code) }}">Back to {{ module.name }}</a>
+    </div>
+    <h6>Subtopics</h6>
+    <ul class="list-unstyled">
+        {% for subtopic in subtopics %}
+        <li><a href="{{ url_for('library.subtopic', subtopic=subtopic.code) }}">{{ subtopic.name }}</a></li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}
+
+{% block library_content_area %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('library.library_index') }}">Library</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('library.subject', subject=subject.code) }}">{{ subject.name }}</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('library.module', module=module.code) }}">{{ module.name }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ topic.name }}</li>
+    </ol>
+</nav>
+<section id="topic-header" class="mt-4">
+    <h1 class="display-4 text-center">{{ topic.name }}</h1>
+    <p>
+        {{ topic.description }}
+    </p>
+</section>
+
+<section id="subtopics" class="py-4">
+    <h2 class="text-center">Subtopics</h2>
+    <div class="row">
+        {% for subtopic in subtopics %}
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h5 class="card-title">{{ subtopic.name }}</h5>
+                    <p class="card-text">{{ subtopic.description }}</p>
+                    <a href="{{ url_for('library.subtopic', subtopic=subtopic.code) }}" class="btn btn-primary">View Articles</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
+
+{% block library_aux_panel %}
+<div class="disclaimer-widget">
+    <h5 class="panel-title">Disclaimer</h5>
+    <p class="panel-text">AI generated content can contain mistakes. Check important information.</p>
+</div>
+{% endblock %}

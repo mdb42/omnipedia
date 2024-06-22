@@ -1,0 +1,56 @@
+{% extends 'library/library_base.html' %}
+
+{% block title %}Omnipedia - Library{% endblock %}
+
+{% block content %}
+{{ super() }}
+{% endblock %}
+
+{% block library_nav_panel %}
+<h5 class="panel-title">Navigation</h5>
+<div class="search-widget">
+    <label for="search-bar">Search</label>
+    <form action="{{ url_for('library.search') }}" method="get" class="d-flex align-items-center">
+        <input type="text" name="query" placeholder="Search articles..." class="form-control" required>
+        <button type="submit" class="btn btn-primary btn-icon mx-1">
+            <i class="fas fa-search"></i>
+        </button>
+    </form>
+</div>
+<hr>
+<div class="outline-widget">
+    <form id="library-navigation-form">
+        <div class="form-group mb-2">
+            <label for="subject-select">Subject</label>
+            <select class="form-control" id="subject-select" name="subject">
+                <option value="">Select Subject</option>
+                <option value="machine_learning">Machine Learning</option>
+                <option value="mathematics">Mathematics</option>
+                <option value="natural_language_processing">Natural Language Processing</option>
+            </select>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block library_content_area %}
+<h1 class="display-4 text-center">{{ title }}</h1>
+<div class="article-content">
+    {{ content | safe }}
+</div>
+{% endblock %}
+
+{% block library_aux_panel %}
+<div class="disclaimer-widget">
+    <h5 class="panel-title">Disclaimer</h5>
+    <p class="panel-text">AI generated content can contain mistakes. Check important information.</p>
+</div>
+{% endblock %}
+
+{% block flash_messages %}
+{{ super() }}
+{% endblock %}
+
+{% block footer %}
+{{ super() }}
+{% endblock %}

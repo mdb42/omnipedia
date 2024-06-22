@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Omnipedia - Test Page{% endblock %}
+
+{% block content %}
+<div class="page-container responsive-margins py-3">
+    <h1 class="display-4 py-3 text-center">Test</h1>
+    <br>
+    <p class="text-center">
+        No link should direct users here. This is a test page.
+    </p>
+    <p class="text-center">
+        Testing the get_article route here...
+        <a href="{{ url_for('library.article', filename='test_article.html') }}">View Test Article</a>
+    </p>
+    <p class="text-center">
+        <a href="/">Return Home</a>
+    </p>
+</div>
+{% endblock %}
+
+{% block flash_messages %}
+{{ super() }}
+{% endblock %}
+
+{% block footer %}
+{{ super() }}
+{% endblock %}

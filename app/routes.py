@@ -4,9 +4,17 @@ from flask import render_template, session, redirect, request, url_for, send_fil
 from sqlalchemy.exc import OperationalError
 from io import BytesIO
 import requests
+from flask import render_template, abort
+import requests
+from bs4 import BeautifulSoup
 
 # Load relevant environment variables
 IMAGES_BLOB_SAS_URL = os.getenv('APPSETTING_IMAGES_BLOB_SAS_URL')
+ARTICLES_BLOB_SAS_URL = os.getenv('APPSETTING_ARTICLES_BLOB_SAS_URL')
+
+@app.route('/test')
+def test():
+    return render_template('test.html')
 
 @app.route('/')
 def index():
@@ -28,7 +36,6 @@ def get_image(filename):
     except Exception as ex:
         print(f"Exception: {ex}")
         return abort(500)
-
 
 @app.route('/system_manager')
 def system_manager():

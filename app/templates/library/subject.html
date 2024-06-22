@@ -1,0 +1,98 @@
+{% extends 'library/library_base.html' %}
+
+{% block title %}Omnipedia - {{ subject.name }}{% endblock %}
+
+{% block content %}
+{{ super() }}
+{% endblock %}
+
+{% block library_nav_panel %}
+<h5 class="panel-title">Navigation</h5>
+<div class="search-widget">
+    <label for="search-bar">Search</label>
+    <form action="{{ url_for('library.search') }}" method="get" class="d-flex align-items-center">
+        <input type="text" name="query" placeholder="Search articles..." class="form-control" required>
+        <button type="submit" class="btn btn-primary btn-icon mx-1">
+            <i class="fas fa-search"></i>
+        </button>
+    </form>
+</div>
+<hr>
+<div class="outline-widget">
+    <div class = "mb-2">
+        <a href="{{ url_for('library.library_index') }}">Back to Library</a>
+    </div>
+    <h6>Modules</h6>
+    <ul class="list-unstyled">
+        {% for module in modules %}
+        <li><a href="{{ url_for('library.module', module=module.code) }}">{{ module.name }}</a></li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}
+
+{% block library_content_area %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('library.library_index') }}">Library</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ subject.name }}</li>
+    </ol>
+  </nav>
+<section id="subject-header" class="mt-4">
+    <h1 class="display-4 text-center">{{ subject.name }}</h1>
+    <p>
+        {{ subject.description }}
+    </p>
+</section>
+
+<section id="modules" class="py-4">
+    <h2 class="text-center">Modules</h2>
+    <div class="row">
+        {% for module in modules %}
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h5 class="card-title">{{ module.name }}</h5>
+                    <p class="card-text">{{ module.description }}</p>
+                    <a href="{{ url_for('library.module', module=module.code) }}" class="btn btn-primary">View Topics</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+{% if featured_articles %}
+<section id="featured-articles" class="py-4">
+    <h2 class="text-center">Featured Articles</h2>
+    <div class="row">
+        {% for article in featured_articles %}
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h5 class="card-title">{{ article.title }}</h5>
+                    <p class="card-text">{{ article.description }}</p>
+                    <a href="{{ url_for('library.article', filename=article.file) }}" class="btn btn-primary">Read Article</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block library_aux_panel %}
+<div class="disclaimer-widget">
+    <h5 class="panel-title">Disclaimer</h5>
+    <p class="panel-text">AI generated content can contain mistakes. Check important information.</p>
+</div>
+{% endblock %}
+
+{% block flash_messages %}
+{{ super() }}
+{% endblock %}
+
+{% block footer %}
+{{ super() }}
+{% endblock %}

@@ -1,126 +1,82 @@
-{% extends 'base.html' %}
+{% extends 'library/library_base.html' %}
 
 {% block title %}Omnipedia - Library{% endblock %}
 
 {% block content %}
-<div class="container-fluid">
-    <div class="row py-1">
-        <!-- Left Column - Navigation -->
-        <div class="col-md-2">
-            <div class="library-nav-panel">
-                <h5 class="panel-title">Navigation</h5>
-                <!-- Search Form -->
-                <label for="search-bar">Search</label>
-                <form action="{{ url_for('library.search') }}" method="get" class="d-flex align-items-center">
-                    <input type="text" name="query" placeholder="Search articles..." class="form-control" required>
-                    <button type="submit" class="btn btn-primary btn-icon mx-1">
-                        <i class="fas fa-search"></i>
-                    </button>
-                </form>
-                <hr>
-                <!-- Dropdowns for Collections, Domain, Discipline, etc. -->
-                <form id="library-navigation-form">
-                    <div class="form-group mb-2">
-                        <label for="collection-select">Collection</label>
-                        <select class="form-control" id="collection-select" name="collection">
-                            <option value="">Select Collection</option>
-                            <option value="curriculum">Curriculum</option>
-                            <option value="research">Research</option>
-                            <option value="blog">Development</option>
-                        </select>
-                    </div>
-                    
-                </form>
-            </div>
-            
-        </div>
+{{ super() }}
+{% endblock %}
 
-        <!-- Middle Column - Collections and Articles -->
-        <div class="col-md-8 mb-4 library-content-panel">
-            <!-- Header Section -->
-            <section id="library-header" class="mt-4">
-                <h1 class="display-4 text-center">Omnipedia Library</h1>
-                <p>
-                    The Omnipedia Library offers a wide range of articles and resources on diverse subjects, including academic research, development updates, curricular materials, guides, case studies, and tutorials. Browse through our categories or search for specific articles to enhance your learning experience.
-                </p>
-            </section>
+{% block library_nav_panel %}
+<h5 class="panel-title">Navigation</h5>
+<div class="search-widget">
+    <label for="search-bar">Search</label>
+    <form action="{{ url_for('library.search') }}" method="get" class="d-flex align-items-center">
+        <input type="text" name="query" placeholder="Search articles..." class="form-control" required>
+        <button type="submit" class="btn btn-primary btn-icon mx-1">
+            <i class="fas fa-search"></i>
+        </button>
+    </form>
+</div>
+<hr>
+<div class="outline-widget">
+    <h6>Subjects</h6>
+    <ul class="list-unstyled">
+        {% for subject in subjects %}
+        <li><a href="{{ url_for('library.subject', subject=subject.code) }}">{{ subject.name }}</a></li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}
 
-            <!-- Collections Section -->
-            <section id="collections" class="py-4">
-                <h2 class="text-center">Collections</h2>
-                <div class="row">
-                    <!-- Example Category Card -->
-                    
-                    <div class="col-md-4 mb-4">
-                        <div class="card">
-                            <div class="card-body text-center">
-                                <h5 class="card-title">Curriculum</h5>
-                                <p class="card-text">Structured educational content created with the help of AI.<br>
-                                    (Domain, Discipline, Subject, Topic, Subtopic, Lesson)
-                                </p>
-                                <a href="{{ url_for('library.collection', collection='curriculum') }}" class="btn btn-primary">View Articles</a>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Repeat for other categories -->
-                    <div class="col-md-4 mb-4">
-                        <div class="card">
-                            <div class="card-body text-center">
-                                <h5 class="card-title">Research</h5>
-                                <p class="card-text">Academic research articles created with the help of AI.<br>
-                                    (Domain, Discipline, Subject, Topic, Subtopic, Paper)</p>
-                                </p>
-                                <a href="{{ url_for('library.collection', collection='research') }}" class="btn btn-primary">View Articles</a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-4 mb-4">
-                        <div class="card">
-                            <div class="card-body text-center">
-                                <h5 class="card-title">Development</h5>
-                                <p class="card-text">Development blog articles from the creators of Omnipedia.<br>
-                                     (Date, Author, Post)</p>
-                                <a href="{{ url_for('library.collection', collection='blog') }}" class="btn btn-primary">View Articles</a>
-                            </div>
-                        </div>
-                    </div>
+{% block library_content_area %}
+<section id="library-header" class="mt-4">
+    <h1 class="display-4 text-center">Omnipedia Library</h1>
+    <p>
+        The Omnipedia Library offers a wide range of articles and resources on diverse subjects, including
+        academic research, development updates, curricular materials, guides, case studies, and tutorials.
+        Browse through our categories or search for specific articles to enhance your learning experience.
+    </p>
+</section>
 
+<section id="featured-articles" class="py-4">
+    <h2 class="text-center">Featured Articles</h2>
+    <div class="row">
+        {% for article in featured_articles %}
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h5 class="card-title">{{ article.title }}</h5>
+                    <p class="card-text">{{ article.description }}</p>
+                    <a href="{{ url_for('library.article', filename=article.file) }}" class="btn btn-primary">Read Article</a>
                 </div>
-            </section>
-
-            <!-- Recently Added Articles Section -->
-            <section id="recent-articles" class="py-4">
-                <h2 class="text-center">Recently Added Articles</h2>
-                <div class="list-group">
-                    <!-- Example Article List Item -->
-                    <a href="{{ url_for('library.article', article_id=1) }}" class="list-group-item list-group-item-action">
-                        <h5 class="mb-1">The Wonders of Quantum Physics</h5>
-                        <p class="mb-1">An in-depth look at the fascinating world of quantum physics and its implications for our understanding of reality.</p>
-                        <small>Category: Academic</small>
-                    </a>
-                    <!-- Repeat for other articles -->
-                    <a href="{{ url_for('library.article', article_id=2) }}" class="list-group-item list-group-item-action">
-                        <h5 class="mb-1">The Rise of Artificial Intelligence</h5>
-                        <p class="mb-1">A comprehensive overview of the development and impact of artificial intelligence in modern society.</p>
-                        <small>Category: Academic</small>
-                    </a>
-                    <a href="{{ url_for('library.article', article_id=3) }}" class="list-group-item list-group-item-action">
-                        <h5 class="mb-1">The Renaissance: A Cultural Rebirth</h5>
-                        <p class="mb-1">An exploration of the Renaissance period, highlighting key figures and cultural achievements.</p>
-                        <small>Category: History</small>
-                    </a>
-                </div>
-            </section>
-        </div>
-
-        <!-- Right Column - Placeholder Content -->
-        <div class="col-md-2">
-            <div class="library-aux-panel">
-                <h5 class="panel-title">Disclaimer</h5>
-                <p class="panel-text">AI generated content can contain mistakes. Check important information.</p>
             </div>
         </div>
+        {% endfor %}
     </div>
+</section>
+
+<section id="subjects" class="py-4">
+    <h2 class="text-center">Subjects</h2>
+    <div class="row">
+        {% for subject in subjects %}
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h5 class="card-title">{{ subject.name }}</h5>
+                    <p class="card-text">{{ subject.description }}</p>
+                    <a href="{{ url_for('library.subject', subject=subject.code) }}" class="btn btn-primary">View Articles</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
+
+{% block library_aux_panel %}
+<div class="disclaimer-widget">
+    <h5 class="panel-title">Disclaimer</h5>
+    <p class="panel-text">AI generated content can contain mistakes. Check important information.</p>
 </div>
 {% endblock %}
 

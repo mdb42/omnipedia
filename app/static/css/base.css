@@ -224,7 +224,7 @@ body {
 
 .main-content {
   flex: 1;
-  padding-top: 5.2rem; /* Adjust padding to account for navbar height */
+  padding-top: 4.2rem; /* Adjust padding to account for navbar height */
 }
 
 .page-container {
@@ -241,22 +241,18 @@ html, body {
   flex-direction: column;
 }
 
-.fixed-top + .main-content {
-  padding-top: calc(var(--bs-navbar-height) + 1rem); /* Adjust based on navbar height */
-}
-
 /* Specific styles for library panels */
 .library-nav-panel, .library-aux-panel {
   position: sticky;
-  top: 5.5rem; /* Adjust based on the height of the navbar */
-  background-color: var(--card-bg-color);
-  border: 1px solid var(--border-color);
-  padding: 1rem;
-  border-radius: 5px;
+  top: 4.2rem; /* Adjust based on the height of the navbar */
+  height: calc(100vh - 8.2rem); /* Adjust based on the height of the navbar */
+  background-color: var(--bg-color);
+  padding: 0.5rem;
+  border-radius: 1px;
   z-index: 900; /* Ensure it's above other content but below the navbar */
 }
 
-.library-content-panel {
+.library-content-area {
   padding: 1rem;
 }
 
@@ -270,7 +266,7 @@ html, body {
 .library-nav-panel .panel-text,
 .library-aux-panel .panel-text {
   font-size: 1rem;
-  margin-top: 0.5rem;
+  /* margin-top: 0.5rem; */
 }
 
 @media (max-width: 768px) {
@@ -278,6 +274,49 @@ html, body {
       display: none; /* Hide on mobile */
   }
 }
+
+.search-widget {
+  margin: 1rem 0;
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  padding: 0.5rem;
+  background-color: var(--panel-bg-color);
+}
+
+.outline-widget {
+  margin: 1rem 0;
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  padding: 0.5rem;
+  background-color: var(--panel-bg-color);
+}
+
+.disclaimer-widget {
+  margin: 1rem 0;
+  padding: 0.5rem;
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  background-color: var(--panel-bg-color);
+}
+
+.breadcrumb {
+  background-color: var(--bg-color);
+  padding: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* Inline search button */
 .btn-icon {
@@ -313,12 +352,12 @@ html, body {
 }
 
 /* Button primary style */
-.btn.primary {
+.btn-primary {
   background-color: var(--button-primary-bg-color);
+  color: var(--button-primary-text-color);
 }
 
-/* Button primary hover effect */
-.btn.primary:hover {
+.btn-primary:hover {
   background-color: var(--button-primary-hover-bg-color);
 }
 
@@ -344,11 +383,31 @@ html, body {
   background-color: var(--button-danger-hover-bg-color);
 }
 
-/* CSS for responsive images */
+
+
+
+
+
+
+
 img {
   max-width: 100%;
   height: auto;
 }
+
+/* Horizontal line */
+.hline {
+  width: 100%;
+  height: 1px;
+  background-color: var(--border-color);
+  margin: 10px 0;
+}
+
+
+
+
+
+
 
 /* Flash message container */
 .flashes {
@@ -388,13 +447,10 @@ img {
   background-color: var(--error-color);
 }
 
-/* Horizontal line */
-.hline {
-  width: 100%;
-  height: 1px;
-  background-color: var(--border-color);
-  margin: 10px 0;
-}
+
+
+
+
 
 /* Carousel styles */
 .carousel-section {
@@ -449,6 +505,11 @@ img {
   }
 }
 
+
+
+
+
+
 /* Featured articles styles */
 .featured-articles {
   background-color: var(--bg-color);
@@ -474,14 +535,9 @@ img {
   background-color: var(--card-hover-bg-color);
 }
 
-.btn-primary {
-  background-color: var(--button-primary-bg-color);
-  color: var(--button-primary-text-color);
-}
 
-.btn-primary:hover {
-  background-color: var(--button-primary-hover-bg-color);
-}
+
+
 
 .form-card {
   background-color: var(--panel-bg-color);
@@ -508,6 +564,10 @@ img {
 .input-custom-width {
   max-width: 600px;
 }
+
+
+
+
 
 /* Center the form controls using flexbox */
 .d-flex {
