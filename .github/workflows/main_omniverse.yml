@@ -17,10 +17,10 @@ jobs:
     steps:
       - uses: actions/checkout@v3
 
-      - name: Set up Python version
-        uses: actions/setup-python@v2
+      - uses: actions/setup-python@v2
         with:
           python-version: '3.11'
+
 
       - name: Create and start virtual environment
         run: |
@@ -37,14 +37,14 @@ jobs:
         with:
           name: python-app
           path: |
-            . 
-            !venv/
+            .  # This means the current directory
+            !venv/  # Exclude the virtual environment    
 
   deploy:
     runs-on: ubuntu-latest
     needs: build
     environment:
-      name: 'Production'
+    name: 'Production'
       url: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
 
     steps:
@@ -52,7 +52,7 @@ jobs:
         uses: actions/download-artifact@v3
         with:
           name: python-app
-          path: .
+          path: .  # Current directory    
           
       - name: 'Deploy to Azure Web App'
         uses: azure/webapps-deploy@v2
