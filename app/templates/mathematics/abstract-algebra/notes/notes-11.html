@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+
+{% block title %}Omnipedia - W4D3 - September 13 Notes{% endblock %}
+
+{% block content %}
+<div class="page-container responsive-margins">
+    # Week 4 Friday
+    ### Read §3.1  
+    
+    ---
+    
+    **T/F**: $1 + 2x = 3$
+    
+    ---
+    
+    **Fact**: If $f$ and $g$ are polynomials in $\mathbb{R}[x]$, then  
+    $$\deg(fg) = \deg(f) + \deg(g).$$
+    
+    ---
+    
+    $$\mathbb{R}[x] = \{ a_0 + a_1x + \cdots + a_nx^n : n \in \mathbb{Z}, n \geq 0, \text{ each } a_i \in \mathbb{R} \}.$$
+    
+    ---
+    
+    **Note**: Never begin a proof with your conclusion.  
+    
+    **Example**: Prove $3 \mid p^2 + 2$  
+    $$\text{Proof:} \ 3 \mid p^2 + 2 \implies p^2 - 2 = 3k \ \text{for some } k \in \mathbb{Z} \implies \ldots \ (\text{incorrect method crossed out}).$$
+    
+    ---
+    
+    **Note**: Never end a proof with a fact that is known to be true.
+    
+    **Example**: Prove $-1 = 1$  
+    $$\text{Proof:} \ -1 = 1 \implies (-1)^2 = 1^2 \implies 1 = 1 \ \text{which we know to be true.} \ \square$$
+    
+    ---
+    
+    ---
+    
+    ### Definition: A ring  
+    A ring is a set equipped with two operations—usually referred to as addition and multiplication—satisfying the following axioms:
+    
+    - **Addition**: Closure, associativity, commutativity, identity, inverses.  
+    - **Multiplication**: Closure, associativity.  
+    - **Both**: Distributivity.
+    
+    ---
+    
+    $$a - b = a + (-b).$$
+    
+    ---
+    
+    ### Proposition:  
+    If $R$ is a ring, then $a \cdot 0_R = 0_R \ \forall a \in R$.
+    
+    ---
+    
+    **Proof**:  
+    $$a \cdot 0 \overset{\text{id}}{=} a \cdot 0 + 0$$  
+    $$a \cdot 0 + (a \cdot 0 - a \cdot 0)$$  
+    $$\overset{\text{assoc.}}{=} (a \cdot 0 + a \cdot 0) - a \cdot 0$$  
+    $$\overset{\text{dist.}}{=} a(0 + 0) - a \cdot 0$$ $$\overset{\text{indentity}}{=} a \cdot 0 - a \cdot 0$$$$\overset{\text{inverses}}{=} 0\; \blacksquare$$
+    
+     
+    ---
+    
+    ### Definition:  
+    Let $R$ be a ring with $1_R$ and suppose $a \in R$.  
+    An element $b \in R$ is a **multiplicative inverse** of $a$ provided that $ab = 1_R = ba$.
+    
+    ---
+    
+    **Example**:  
+    In $\mathbb{Z}$, does $2$ have a multiplicative inverse?  
+    No.
+    
+    **Example**:  
+    In $\mathbb{Q}$, does $2$ have a multiplicative inverse?  
+    Yes, $2 \cdot \frac{1}{2} = 1 = \frac{1}{2} \cdot 2$.
+    
+    ---
+    
+    **Fact (HW)**:  
+    If $a \in R$ has a multiplicative inverse, then it is unique; we denote it by $a^{-1}$.
+    
+    ---
+    
+    ### Definition:  
+    An element $a$ of a ring that has a multiplicative inverse is called a **unit**.
+    
+    ---
+    
+    **Question**: In $\mathbb{Z}[x]$, is $X$ a unit?  
+    **Answer**: No.
+    
+    ---
+    
+    Suppose **BWOC** that $X \cdot f = 1$ where $\deg(X \cdot f) = 0$ for some $f \in \mathbb{Z}[x]$.
+    
+    $$\deg(X) + \deg(f) = 0$$  
+    $$\deg(f) = -1 \quad \text{(Contradiction!)}$$
+    
+    ---
+    
+    $$X(a_0 + a_1 x + a_2 x^2 + \cdots + a_n x^n) = 1$$  
+    $$a_0 x + a_1 x^2 + a_2 x^3 + \cdots + a_n x^{n+1} = 1$$
+    
+    ---
+    
+    **Fact**: In $\mathbb{Z}[x]$, $\mathbb{Q}[x]$, $\mathbb{R}[x]$, $\mathbb{C}[x]$, no polynomial of positive degree can be a unit.
+    
+    **Fact**: If $R$ is an integral domain, then $R[x]$ has no units of positive degree.
+    
+    ---
+    
+    **Note**: The issue here is that $X^{-1} = \frac{1}{X}$ is not a polynomial.
+    
+    ---
+    
+    **Example**:  
+    $\begin{bmatrix} X \end{bmatrix}$ is a unit $\iff ad - bc \neq 0$.  
+    
+    ---
+    
+    **Question**: What are the units of $\mathbb{Z}$?  
+    $$ 1 \cdot 1 = 1 $$  
+    $$ (-1) \cdot (-1) = 1 $$  
+    $$ \{ \pm 1 \} $$  
+    
+    ---
+    
+    **Question**: What are the units of $\mathbb{Q}$?  
+    $$ \mathbb{Q} \setminus \{0\} $$  
+    
+    ---
+    
+    The most important type of ring:
+    
+    ---
+    
+    **Definition**:  
+    A nonzero **commutative ring** with identity is called a **field** provided that every nonzero element is a unit.
+    
+    ---
+    
+    **Intro** to Linear Algebra: Scalars come from $\mathbb{R}$.
+    
+    **Adv.** Linear Algebra: Scalars come from a field $\mathbb{F}$.
+    
+    ---
+    
+    **Field!**  
+    $\mathbb{Z}, \mathbb{Q}, \mathbb{R}, \mathbb{C}, 2\mathbb{Z}, M_2(\mathbb{R}), \mathbb{R}[x]$
+    
+    ---
+    
+    - $2 \neq 0$, but $2$ is not a unit.
+    - No identity in $2\mathbb{Z}$.  
+    - $X \neq 0$, but $X$ is not a unit in $\mathbb{R}[x]$.
+    
+    ---
+    
+    **Note**: It's not obvious that $\mathbb{C}$ is a field.
+    
+    ---
+    
+    $\mathbb{C} = \{ a + b i : a, b \in \mathbb{R}, i^2 = -1 \}$
+    
+    ---
+    
+    What are $a, b$ for $\left(1 + 2i \right)^{-1} = \frac{1}{1 + 2i}$?
+    
+    ---
+    
+    $$ \frac{1}{1+2i} \cdot \frac{1-2i}{1-2i} = \frac{1-2i}{1+4} = \frac{1-2i}{5} = \frac{1}{5} + \frac{-2}{5}i $$
+    
+    ---
+    
+    **Example**:  
+    $R = \mathbb{Z}$ with new $+$ and $\times$.  
+    
+    For $r, s \in \mathbb{Z}$, define $r \odot s = r \times s - 1$.  
+    $r \odot s = rs \Rightarrow rs - r + s$.
+    
+    ---
+    
+    We can prove that $R$ is a ring.
+    
+    ---
+    
+    $2 \odot 3 = 4$  
+    $2 \odot 3 = 11$  
+    
+    What’s $0_R$?  
+    **Scratch Work**
+    
+    We want $r \odot 0_R = r \ \forall r \in R.$  
+    $r + 0_R - 1 = r$  
+    $0_R = 1$
+    
+    ---
+    
+    **Proof**:  
+    $\forall r \in R$,  
+    $r \odot 1 = r + 1 - 1 = r$  
+    and $1 \odot r = 1r - 1 = r$.  
+    So $1$ is an additive identity, thus it is the additive identity.
+    
+    ---
+    
+    **Question**:  
+    Does $R$ have a $1_R$?
+    
+    $$a \odot b = ab + a + b$$  
+    Choose $b = 0$.  
+    $1_R = 0$.
+    
+    ---
+    
+    **Example**: Prove left distributivity:  
+    $$a \odot (b \oplus c) = \dots$$  
+    $$(a \odot b) \oplus (a \odot c) = \dots$$
+    
+</div>
+{% endblock %}

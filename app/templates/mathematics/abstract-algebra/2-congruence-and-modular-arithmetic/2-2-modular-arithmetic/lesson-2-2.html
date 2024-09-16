@@ -1,0 +1,586 @@
+{% extends 'base.html' %}
+
+{% block title %}Omnipedia - Modular Arithmetic{% endblock %}
+
+{% block content %}
+<div class="page-container responsive-margins">
+    <div class="text-center">
+        <h1 class="display-4 py-4">§2.2 Modular Arithmetic</h1>
+    </div>
+
+    <!-- Introduction to Modular Arithmetic -->
+    <div>
+        <h2>Introduction to Modular Arithmetic</h2>
+        <p>
+            The finite set \(\mathbb{Z}_n\) is closely related to the infinite set \(\mathbb{Z}\). So it is natural to
+            ask if it is possible to define addition and multiplication in \(\mathbb{Z}_n\) and do some reasonable kind
+            of arithmetic there. To define addition in \(\mathbb{Z}_n\), we must have some way of taking two classes in
+            \(\mathbb{Z}_n\) and producing another class—their sum. Because addition of integers is defined, the
+            following tentative definition seems worth investigating:
+        </p>
+        <p>
+            The sum of the classes \([a]\) and \([c]\) is the class containing \(a + c\), or in symbols:
+        </p>
+        <p class="text-center">
+            \([a] ⊕ [c] = [a + c]\),
+        </p>
+        <p>
+            where addition of classes is denoted by \(\oplus\) to distinguish it from ordinary addition of integers.
+        </p>
+        <p>
+            We can try a similar tentative definition for multiplication:
+        </p>
+        <p class="text-center">
+            The product of \([a]\) and \([c]\) is the class containing \(ac\):
+        </p>
+        <p class="text-center">
+            \([a] ⊙ [c] = [ac]\),
+        </p>
+        <p>
+            where \(\odot\) denotes multiplication of classes.
+        </p>
+    </div>
+
+    <div class="hline"></div>
+
+    <!-- Example 2.2.1: Modulo 5 Example -->
+    <div>
+        <h2>Example 2.2.1: Modulo 5 Arithmetic</h2>
+        <p>
+            In \(\mathbb{Z}_5\), we have \([3] ⊕ [4] = [3 + 4] = [7] = [2]\) and \([3] ⊙ [2] = [3 \cdot 2] = [6] =
+            [1]\).
+        </p>
+        <p>
+            Everything seems to work so far, but there is a possible difficulty. Every element of \(\mathbb{Z}_5\) can
+            be written in many different ways. In \(\mathbb{Z}_5\), for instance, \([3] = [13]\) and \([4] = [9]\). In
+            the preceding example, we saw that \([3] ⊕ [4] = [2]\) in \(\mathbb{Z}_5\). Do we get the same answer if we
+            use \([13]\) in place of \([3]\) and \([9]\) in place of \([4]\)? In this case, the answer is "yes" because:
+        </p>
+        <p class="text-center">
+            \([13] ⊕ [9] = [13 + 9] = [22] = [2]\).
+        </p>
+        <p>
+            But how do we know that the answer will be the same no matter which way we write the classes?
+        </p>
+        <p>
+            To get some idea of the kind of thing that might go wrong, consider these five classes of integers:
+        </p>
+        <ul>
+            <li>A = \(\{\dots, -14, -8, -2, 0, 6, 12, 18, \dots\}\)</li>
+            <li>B = \(\{\dots, -11, -7, -3, 1, 5, 9, 13, \dots\}\)</li>
+            <li>C = \(\{\dots, -9, -5, -1, 3, 7, 11, 15, \dots\}\)</li>
+            <li>D = \(\{\dots, -16, -10, -4, 2, 8, 14, 20, \dots\}\)</li>
+            <li>E = \(\{\dots, -18, -12, -6, 4, 10, 16, 22, \dots\}\)</li>
+        </ul>
+        <p>
+            These classes, like the classes in \(\mathbb{Z}_5\), have the following basic properties: Every integer is
+            in one of them, and any two of them are either disjoint or identical. Since 1 is in B and 7 is in C, we
+            could define \(B + C\) as the class containing \(1 + 7 = 8\), that is, \(B + C = D\). But B is also the
+            class containing \(-3\) and C the class containing 15, and so \(B + C\) ought to be the class containing
+            \(-3 + 15 = 12\). But 12 is in A, so that \(B + C = A\). Thus, you get different answers depending on which
+            "representatives" you choose from the classes B and C. Obviously, you can't have any meaningful concept of
+            addition if the answer is one thing this time and something else another time.
+        </p>
+    </div>
+
+    <div class="hline"></div>
+
+    <!-- Theorem 2.6: Independence of Class Representatives -->
+    <div>
+        <h2>Theorem 2.6: Independence of Class Representatives</h2>
+        <p>If \([a] = [b]\) and \([c] = [d]\) in \(\mathbb{Z}_n\), then:</p>
+        <p class="text-center">
+            \([a + c] = [b + d] \quad \text{and} \quad [ac] = [bd]\).
+        </p>
+
+        <h3>Proof of Theorem 2.6</h3>
+        <p>
+            Since \([a] = [b]\), we know that \(a \equiv b \pmod{n}\) by Theorem 2.3. Similarly, \([c] = [d]\) implies
+            that \(c \equiv d \pmod{n}\). Therefore, by Theorem 2.2:
+        </p>
+        <p class="text-center">
+            \(a + c \equiv b + d \pmod{n} \quad \text{and} \quad ac \equiv bd \pmod{n}\).
+        </p>
+        <p>Hence, by Theorem 2.3 again:</p>
+        <p class="text-center">
+            \([a + c] = [b + d] \quad \text{and} \quad [ac] = [bd]\). \(\blacksquare\)
+        </p>
+    </div>
+
+    <div class="hline"></div>
+
+    <!-- Definition: Modular Addition and Multiplication -->
+    <div>
+        <h2>Modular Addition and Multiplication</h2>
+        <p>
+            Addition and multiplication in \(\mathbb{Z}_n\) are defined by:
+        </p>
+        <p class="text-center">
+            \([a] \oplus [c] = [a + c] \quad \text{and} \quad [a] \odot [c] = [ac]\).
+        </p>
+    </div>
+
+    <div class="hline"></div>
+
+    <!-- Example 2: Addition and Multiplication Tables for ℤ₅ and ℤ₆ -->
+    <div>
+        <h2>Example 2: Addition and Multiplication Tables for \(\mathbb{Z}_5\) and \(\mathbb{Z}_6\)</h2>
+        <p>Here are the complete addition and multiplication tables for \(\mathbb{Z}_5\) (verify that these calculations
+            are correct):</p>
+
+        <!-- Row for Z5 Tables -->
+        <div class="row">
+            <!-- Addition Table for Z5 -->
+            <div class="col-lg-6 col-md-12 table-container">
+                <h3>Addition Table for \(\mathbb{Z}_5\)</h3>
+                <table class="table table-bordered text-center">
+                    <thead>
+                        <tr>
+                            <th>⊕</th>
+                            <th>[0]</th>
+                            <th>[1]</th>
+                            <th>[2]</th>
+                            <th>[3]</th>
+                            <th>[4]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>[0]</td>
+                            <td>[0]</td>
+                            <td>[1]</td>
+                            <td>[2]</td>
+                            <td>[3]</td>
+                            <td>[4]</td>
+                        </tr>
+                        <tr>
+                            <td>[1]</td>
+                            <td>[1]</td>
+                            <td>[2]</td>
+                            <td>[3]</td>
+                            <td>[4]</td>
+                            <td>[0]</td>
+                        </tr>
+                        <tr>
+                            <td>[2]</td>
+                            <td>[2]</td>
+                            <td>[3]</td>
+                            <td>[4]</td>
+                            <td>[0]</td>
+                            <td>[1]</td>
+                        </tr>
+                        <tr>
+                            <td>[3]</td>
+                            <td>[3]</td>
+                            <td>[4]</td>
+                            <td>[0]</td>
+                            <td>[1]</td>
+                            <td>[2]</td>
+                        </tr>
+                        <tr>
+                            <td>[4]</td>
+                            <td>[4]</td>
+                            <td>[0]</td>
+                            <td>[1]</td>
+                            <td>[2]</td>
+                            <td>[3]</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Multiplication Table for Z5 -->
+            <div class="col-lg-6 col-md-12 table-container">
+                <h3>Multiplication Table for \(\mathbb{Z}_5\)</h3>
+                <table class="table table-bordered text-center">
+                    <thead>
+                        <tr>
+                            <th>⊙</th>
+                            <th>[0]</th>
+                            <th>[1]</th>
+                            <th>[2]</th>
+                            <th>[3]</th>
+                            <th>[4]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>[0]</td>
+                            <td>[0]</td>
+                            <td>[0]</td>
+                            <td>[0]</td>
+                            <td>[0]</td>
+                            <td>[0]</td>
+                        </tr>
+                        <tr>
+                            <td>[1]</td>
+                            <td>[0]</td>
+                            <td>[1]</td>
+                            <td>[2]</td>
+                            <td>[3]</td>
+                            <td>[4]</td>
+                        </tr>
+                        <tr>
+                            <td>[2]</td>
+                            <td>[0]</td>
+                            <td>[2]</td>
+                            <td>[4]</td>
+                            <td>[1]</td>
+                            <td>[3]</td>
+                        </tr>
+                        <tr>
+                            <td>[3]</td>
+                            <td>[0]</td>
+                            <td>[3]</td>
+                            <td>[1]</td>
+                            <td>[4]</td>
+                            <td>[2]</td>
+                        </tr>
+                        <tr>
+                            <td>[4]</td>
+                            <td>[0]</td>
+                            <td>[4]</td>
+                            <td>[3]</td>
+                            <td>[2]</td>
+                            <td>[1]</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Row for Z6 Tables -->
+        <div class="row mt-4">
+            <!-- Addition Table for Z6 -->
+            <div class="col-lg-6 col-md-12 table-container">
+                <h3>Addition Table for \(\mathbb{Z}_6\)</h3>
+                <table class="table table-bordered text-center">
+                    <thead>
+                        <tr>
+                            <th>⊕</th>
+                            <th>[0]</th>
+                            <th>[1]</th>
+                            <th>[2]</th>
+                            <th>[3]</th>
+                            <th>[4]</th>
+                            <th>[5]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>[0]</td>
+                            <td>[0]</td>
+                            <td>[1]</td>
+                            <td>[2]</td>
+                            <td>[3]</td>
+                            <td>[4]</td>
+                            <td>[5]</td>
+                        </tr>
+                        <tr>
+                            <td>[1]</td>
+                            <td>[1]</td>
+                            <td>[2]</td>
+                            <td>[3]</td>
+                            <td>[4]</td>
+                            <td>[5]</td>
+                            <td>[0]</td>
+                        </tr>
+                        <tr>
+                            <td>[2]</td>
+                            <td>[2]</td>
+                            <td>[3]</td>
+                            <td>[4]</td>
+                            <td>[5]</td>
+                            <td>[0]</td>
+                            <td>[1]</td>
+                        </tr>
+                        <tr>
+                            <td>[3]</td>
+                            <td>[3]</td>
+                            <td>[4]</td>
+                            <td>[5]</td>
+                            <td>[0]</td>
+                            <td>[1]</td>
+                            <td>[2]</td>
+                        </tr>
+                        <tr>
+                            <td>[4]</td>
+                            <td>[4]</td>
+                            <td>[5]</td>
+                            <td>[0]</td>
+                            <td>[1]</td>
+                            <td>[2]</td>
+                            <td>[3]</td>
+                        </tr>
+                        <tr>
+                            <td>[5]</td>
+                            <td>[5]</td>
+                            <td>[0]</td>
+                            <td>[1]</td>
+                            <td>[2]</td>
+                            <td>[3]</td>
+                            <td>[4]</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Multiplication Table for Z6 -->
+            <div class="col-lg-6 col-md-12 table-container">
+                <h3>Multiplication Table for \(\mathbb{Z}_6\)</h3>
+                <table class="table table-bordered text-center">
+                    <thead>
+                        <tr>
+                            <th>⊙</th>
+                            <th>[0]</th>
+                            <th>[1]</th>
+                            <th>[2]</th>
+                            <th>[3]</th>
+                            <th>[4]</th>
+                            <th>[5]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>[0]</td>
+                            <td>[0]</td>
+                            <td>[0]</td>
+                            <td>[0]</td>
+                            <td>[0]</td>
+                            <td>[0]</td>
+                            <td>[0]</td>
+                        </tr>
+                        <tr>
+                            <td>[1]</td>
+                            <td>[0]</td>
+                            <td>[1]</td>
+                            <td>[2]</td>
+                            <td>[3]</td>
+                            <td>[4]</td>
+                            <td>[5]</td>
+                        </tr>
+                        <tr>
+                            <td>[2]</td>
+                            <td>[0]</td>
+                            <td>[2]</td>
+                            <td>[4]</td>
+                            <td>[0]</td>
+                            <td>[2]</td>
+                            <td>[4]</td>
+                        </tr>
+                        <tr>
+                            <td>[3]</td>
+                            <td>[0]</td>
+                            <td>[3]</td>
+                            <td>[0]</td>
+                            <td>[3]</td>
+                            <td>[0]</td>
+                            <td>[3]</td>
+                        </tr>
+                        <tr>
+                            <td>[4]</td>
+                            <td>[0]</td>
+                            <td>[4]</td>
+                            <td>[2]</td>
+                            <td>[0]</td>
+                            <td>[4]</td>
+                            <td>[2]</td>
+                        </tr>
+                        <tr>
+                            <td>[5]</td>
+                            <td>[0]</td>
+                            <td>[5]</td>
+                            <td>[4]</td>
+                            <td>[3]</td>
+                            <td>[2]</td>
+                            <td>[1]</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <p>
+            These tables are read like this: If \([a]\) appears in the left-hand vertical column and \([c]\) in the top
+            horizontal row of the addition table, for example, then the sum \([a] \oplus [c]\) appears at the
+            intersection of the horizontal row containing \([a]\) and the vertical column containing \([c]\).
+        </p>
+    </div>
+
+    <div class="hline"></div>
+
+    <!-- Properties of Modular Arithmetic -->
+    <div>
+        <h2>Properties of Modular Arithmetic</h2>
+        <p>
+            Now that addition and multiplication are defined in \(\mathbb{Z}_n\), we want to compare the properties of
+            these "miniature arithmetics" with the well-known properties of \(\mathbb{Z}\). The key facts about
+            arithmetic in \(\mathbb{Z}\) (and the usual titles for these properties) are as follows. For all \(a, b, c
+            \in \mathbb{Z}\):
+        </p>
+
+        <ol>
+            <li>If \(a, b \in \mathbb{Z}\), then \(a + b \in \mathbb{Z}\). <em>[Closure for addition]</em></li>
+            <li>\(a + (b + c) = (a + b) + c\). <em>[Associative addition]</em></li>
+            <li>\(a + b = b + a\). <em>[Commutative addition]</em></li>
+            <li>\(a + 0 = a = 0 + a\). <em>[Additive identity]</em></li>
+            <li>For each \(a \in \mathbb{Z}\), the equation \(a + x = 0\) has a solution in \(\mathbb{Z}\).</li>
+            <li>If \(a, b \in \mathbb{Z}\), then \(ab \in \mathbb{Z}\). <em>[Closure for multiplication]</em></li>
+            <li>\(a(bc) = (ab)c\). <em>[Associative multiplication]</em></li>
+            <li>\(a(b + c) = ab + ac\) and \((a + b)c = ac + bc\). <em>[Distributive laws]</em></li>
+            <li>\(ab = ba\). <em>[Commutative multiplication]</em></li>
+            <li>\(a \cdot 1 = a = 1 \cdot a\). <em>[Multiplicative identity]</em></li>
+            <li>If \(ab = 0\), then \(a = 0\) or \(b = 0\).</li>
+        </ol>
+
+        <p>
+            By using the tables in the preceding example, you can verify that the first ten of these properties hold in
+            \(\mathbb{Z}_5\) and \(\mathbb{Z}_6\) and that Property 11 holds in \(\mathbb{Z}_5\) and fails in
+            \(\mathbb{Z}_6\). But using tables is not a very efficient method of proof (especially for verifying
+            associativity or distributivity). So the proof that Properties 1-10 hold for any \(\mathbb{Z}_n\) is based
+            on the definition of the operations in \(\mathbb{Z}_n\) and on the fact that these properties are known to
+            be valid in \(\mathbb{Z}\).
+        </p>
+    </div>
+
+    <div class="hline"></div>
+
+    <!-- Theorem 2.7: Properties of Addition and Multiplication in ℤₙ -->
+    <div>
+        <h2>Theorem 2.7: Properties of Addition and Multiplication in \(\mathbb{Z}_n\)</h2>
+        <p>For any classes \([a], [b], [c]\) in \(\mathbb{Z}_n\):</p>
+
+        <ol>
+            <li>If \([a] \in \mathbb{Z}_n\) and \([b] \in \mathbb{Z}_n\), then \([a] \oplus [b] \in \mathbb{Z}_n\).</li>
+            <li>\([a] \oplus ([b] \oplus [c]) = ([a] \oplus [b]) \oplus [c]\).</li>
+            <li>\([a] \oplus [b] = [b] \oplus [a]\).</li>
+            <li>\([a] \oplus [0] = [a] = [0] \oplus [a]\).</li>
+            <li>For each \([a]\) in \(\mathbb{Z}_n\), the equation \([a] \oplus X = [0]\) has a solution in
+                \(\mathbb{Z}_n\).</li>
+            <li>If \([a] \in \mathbb{Z}_n\) and \([b] \in \(\mathbb{Z}_n\), then \([a] \odot [b] \in \(\mathbb{Z}_n\).
+            </li>
+            <li>\([a] \odot ([b] \odot [c]) = ([a] \odot [b]) \odot [c]\).</li>
+            <li>\([a] \odot ([b] \oplus [c]) = [a] \odot [b] \oplus [a] \odot [c]\) and \(([a] \oplus [b]) \odot [c] =
+                [a] \odot [c] \oplus [b] \odot [c]\).</li>
+            <li>\([a] \odot [b] = [b] \odot [a]\).</li>
+            <li>\([a] \odot [1] = [a] = [1] \odot [a]\).</li>
+        </ol>
+
+        <!-- Proof -->
+        <h3>Proof of Theorem 2.7</h3>
+        <p>Properties 1 and 6 are an immediate consequence of the definition of \(\oplus\) and \(\odot\) in
+            \(\mathbb{Z}_n\).</p>
+
+        <p>To prove Property 2, note that by the definition of addition,</p>
+        <p class="text-center">
+            \([a] \oplus ([b] \oplus [c]) = [a] \oplus [b + c] = [a + (b + c)]\).
+        </p>
+        <p>In \(\mathbb{Z}\), we know that \(a + (b + c) = (a + b) + c\). So the classes of these integers must be the
+            same in \(\mathbb{Z}_n\); that is, \([a + (b + c)] = [(a + b) + c]\). By the definition of addition in
+            \(\mathbb{Z}_n\), we have:</p>
+        <p class="text-center">
+            \([(a + b) + c] = [a + b] \oplus [c] = ([a] \oplus [b]) \oplus [c]\).
+        </p>
+        <p>This proves Property 2. The proofs of Properties 3, 7, 8, and 9 are analogous (Exercise 10).</p>
+
+        <p>Properties 4 and 10 are proved by direct calculation; for instance,</p>
+        <p class="text-center">
+            \([a] \odot [1] = [a \cdot 1] = [a]\).
+        </p>
+
+        <p>For Property 5, it is easy to see that \(X = [-a]\) is a solution of the equation since \([a] \oplus [-a] =
+            [a + (-a)] = [0]\). \(\blacksquare\)</p>
+    </div>
+
+    <div class="hline"></div>
+
+    <!-- Exponents and Equations -->
+    <div>
+        <h2>Exponents and Equations</h2>
+        <p>
+            The same exponent notation used in ordinary arithmetic is also used in \(\mathbb{Z}_n\). If \([a] \in
+            \mathbb{Z}_n\) and \(k\) is a positive integer, then \([a]^k\) denotes the product
+        </p>
+        <p class="text-center">
+            \([a] \odot [a] \odot [a] \odot \cdots \odot [a]\) \((k \text{ factors})\).
+        </p>
+    </div>
+
+    <div class="hline"></div>
+
+    <!-- Example 2.2.3: Exponents in ℤ₅ -->
+    <div>
+        <h2>Example 2.2.3: Exponents in \(\mathbb{Z}_5\)</h2>
+        <p>In \(\mathbb{Z}_5\), we have:</p>
+        <p class="text-center">
+            \([3]^2 = [3] \odot [3] = [4]\) and \([3]^4 = [3] \odot [3] \odot [3] \odot [3] = [1]\).
+        </p>
+        <p>
+            As noted earlier, the set \(\mathbb{Z}_n\) has exactly \(n\) elements. Consequently, any equation in
+            \(\mathbb{Z}_n\) can be solved by substituting each of these \(n\) elements into the equation to see which
+            ones are solutions.
+        </p>
+    </div>
+
+    <div class="hline"></div>
+
+    <!-- Example 2.2.4: Solving a Quadratic Equation in ℤ₆ -->
+    <div>
+        <h2>Example 2.2.4: Solving a Quadratic Equation in \(\mathbb{Z}_6\)</h2>
+        <p>To solve \(x^2 \oplus [5] \odot x = [0]\) in \(\mathbb{Z}_6\), substitute each of \([0], [1], [2], [3], [4],
+            [5]\) into the equation to see if it is a solution:</p>
+
+        <table class="table table-bordered text-center">
+            <thead>
+                <tr>
+                    <th>\(x\)</th>
+                    <th>\(x^2 \oplus [5] \odot x\)</th>
+                    <th>Is \(x^2 \oplus [5] \odot x = [0]?\)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>\([0]\)</td>
+                    <td>\([0] \odot [0] \oplus [5] \odot [0] = [0] \oplus [0] = [0]\)</td>
+                    <td>Yes; solution</td>
+                </tr>
+                <tr>
+                    <td>\([1]\)</td>
+                    <td>\([1] \odot [1] \oplus [5] \odot [1] = [1] \oplus [5] = [0]\)</td>
+                    <td>Yes; solution</td>
+                </tr>
+                <tr>
+                    <td>\([2]\)</td>
+                    <td>\([2] \odot [2] \oplus [5] \odot [2] = [4] \oplus [4] = [2]\)</td>
+                    <td>No</td>
+                </tr>
+                <tr>
+                    <td>\([3]\)</td>
+                    <td>\([3] \odot [3] \oplus [5] \odot [3] = [3] \oplus [3] = [0]\)</td>
+                    <td>Yes; solution</td>
+                </tr>
+                <tr>
+                    <td>\([4]\)</td>
+                    <td>\([4] \odot [4] \oplus [5] \odot [4] = [4] \oplus [2] = [0]\)</td>
+                    <td>Yes; solution</td>
+                </tr>
+                <tr>
+                    <td>\([5]\)</td>
+                    <td>\([5] \odot [5] \oplus [5] \odot [5] = [1] \oplus [1] = [2]\)</td>
+                    <td>No</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p>
+            So the equation has four solutions: \([0], [1], [3], [4]\).
+        </p>
+        <p>
+            Example 2.2.4 shows that solving equations in \(\mathbb{Z}_n\) may be quite different from solving equations
+            in \(\mathbb{Z}\). A quadratic equation in \(\mathbb{Z}\) has at most two solutions, whereas the quadratic
+            equation \(x^2 \oplus [5] \odot x = [0]\) has four solutions in \(\mathbb{Z}_6\).
+        </p>
+    </div>
+</div>
+
+</div>
+{% endblock %}

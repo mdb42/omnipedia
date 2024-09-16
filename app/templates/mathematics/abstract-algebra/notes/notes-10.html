@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+
+{% block title %}Omnipedia - W4D2 - September 11 Notes{% endblock %}
+
+{% block content %}
+<div class="page-container responsive-margins">
+    # Week 4 Wednesday
+    We are roughly in §§2.2, 3.1, 3.2.
+    
+    ### What is a ring?  
+    Consider the following properties of arithmetic in $\mathbb{Z}$:
+    
+    #### Addition:
+    
+    1. **Closure**:  
+       $\forall a, b \in \mathbb{Z}$, $a + b \in \mathbb{Z}$.
+    
+    2. **Associativity**:  
+       $\forall a, b, c \in \mathbb{Z}$, $(a + b) + c = a + (b + c)$.
+    
+    3. **Identity**:  
+       $\exists e \in \mathbb{Z}$, $\forall a \in \mathbb{Z}$, $a + e = a = e + a$.
+    
+    4. **Inverses**:  
+       $\forall a \in \mathbb{Z}$, $\exists b \in \mathbb{Z}$, such that $a + b = e = b + a$.
+    
+    5. **Commutativity**:  
+       $\forall a, b \in \mathbb{Z}$, $a + b = b + a$.
+    
+    #### Multiplication:
+    
+    6. **Closure**:  
+       $\forall a, b \in \mathbb{Z}$, $ab \in \mathbb{Z}$.
+    
+    7. **Associativity**:  
+       $\forall a, b, c \in \mathbb{Z}$, $(ab)c = a(bc)$.
+    
+    #### Both:
+    
+    8. **Distributivity**:  
+       $\forall a, b, c \in \mathbb{Z}$, $a(b + c) = ab + ac$  
+       and $(b + c)a = ba + ca$.
+    
+    ---
+    
+    Beware:  
+    $\mathbb{Z}$ is a set equipped with two operations $+$ and $\times$ satisfying the 8 properties above. $\mathbb{Z}$ is a **ring**.
+    
+    ---
+    ### Regarding Associativity:
+    We can add 3 numbers.  
+    $$ a + (b + c) \stackrel{\text{def}}{=} (a + b) + c = a + (b + c) $$
+    
+    ---
+    
+    ### Proposition: A ring can only have one additive identity.
+    
+    ---
+    
+    #### Proof:  
+    Suppose $e$ and $E$ are both additive identities.  
+    Then  
+    $$ e = e + E = E. $$
+    
+    Since $E$ is an additive identity, and $e$ is an additive identity. $\blacksquare$
+    
+    ---
+    
+    ### Notation:
+    If $R$ is a ring, we call the identity the **zero element** of $R$, and denote it by $0_R$ rather than $e$.
+    
+    ---
+    
+    ### Proposition:  
+    An element $a$ in a ring $R$ can have only one additive inverse.
+    
+    ---
+    
+    #### Proof:  
+    Suppose $b$ and $B$ are additive inverses for $a$.  
+    Then  
+    $$ b = b + 0_R = b + (a + B) = (b + a) + B = 0_R + B = B. $$
+    
+    Thus, $b = B$. $\blacksquare$
+    
+    ### Notation:  
+    The additive identity of $a$ is denoted $-a$, rather than $b$.
+    
+    ---
+    
+    ### Examples:
+    
+    - $2\mathbb{Z}$ $\rightarrow$ even numbers. Any $n\mathbb{Z}$ works.
+    - $\mathbb{Z}$
+    - $M_2(\mathbb{R})$ $\rightarrow$ 2x2 matrices with real entries.
+    - $\mathbb{Q}$
+    - $\mathbb{R}[x]$ $\rightarrow$ the set of all polynomials in one variable $x$ with coefficients from $\mathbb{R}$.
+    
+    **Question**:  
+    If $R = M_2(\mathbb{R})$, then $0_R = \begin{bmatrix} 0 & 0 \\ 0 & 0 \end{bmatrix}$.
+    
+    ---
+    
+    ### Note:
+    $\mathbb{Z}$ has another property.
+    
+    ---
+    
+    ### 9. Multiplicative Identity:
+    $$\exists i \in \mathbb{Z} : \forall a \in \mathbb{Z}, a \cdot i = a = i \cdot a.$$
+    
+    ---
+    
+    ### Fact/Notation:  
+    A ring $R$ can have at most one multiplicative identity; we call it $1_R$ rather than $i$.
+    
+    ---
+    
+    **Question**:  
+    If $R = M_2(\mathbb{R})$, then $1_R = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}$.
+    
+    ---
+    
+    ### Definition:
+    A ring that has a multiplicative identity is called a **ring with identity**.
+    
+    ---
+    
+    **Question**:  
+    Which example ring does not have identity?  
+    
+    ---
+    
+    **Answer**:  
+    $2\mathbb{Z}$ has no (multiplicative) identity.
+    
+    ---
+    
+    ### Note:
+    $\mathbb{Z}$ has another property.
+    
+    ---
+    
+    ### 10. Commutative Multiplication:  
+    $$\forall a, b \in \mathbb{Z}, a \cdot b = b \cdot a.$$
+    
+    ---
+    
+    ### Definition:  
+    A **commutative ring** is a ring with commutative multiplication.
+    
+    ---
+    
+    **Question**:  
+    Which example ring is not commutative?
+    
+    ---
+    
+    **Answer**:  
+    $M_2(\mathbb{R})$:  
+    $$\begin{bmatrix} 1 & 0 \\ 1 & 0 \end{bmatrix} \begin{bmatrix} 1 & 1 \\ 0 & 0 \end{bmatrix} = \begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}.$$
+    and
+    $$\begin{bmatrix} 1 & 1 \\ 0 & 0 \end{bmatrix} \begin{bmatrix} 1 & 0 \\ 1 & 0 \end{bmatrix} = \begin{bmatrix} 2 & 0 \\ 0 & 0 \end{bmatrix}.$$
+    but
+    $$\begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix} \neq \begin{bmatrix} 2 & 0 \\ 0 & 0 \end{bmatrix}.$$
+    
+    ---
+    
+    **Question**:  
+    Is the empty set a ring?
+    
+    ---
+    
+    **Answer**:  
+    No. Rings must have an additive identity.
+    
+    ---
+    
+    ### Definition:  
+    A ring consisting of only one element is called the **zero ring**, and we usually ignore it.
+    
+    ---
+    
+    ### Note:  
+    $\mathbb{Z}$ has another property.
+    
+    ---
+    
+    ### 11. Zero Factor Property (ZFP):  
+    $$\forall a, b \in \mathbb{Z}, \text{ if } ab = 0 \text{ then } a = 0 \text{ or } b = 0.$$
+    
+    ---
+    
+    **Question**:  
+    Which example doesn't have the ZFP?
+    
+    ---
+    
+    **Answer**:  
+    $M_2(\mathbb{R})$:  
+    $$\begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix} \begin{bmatrix} 0 & 0 \\ 0 & 1 \end{bmatrix} = \begin{bmatrix} 0 & 0 \\ 0 & 0 \end{bmatrix}$$  
+    but  
+    $$\begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix} \neq \begin{bmatrix} 0 & 0 \\ 0 & 1 \end{bmatrix} \text{ and } \begin{bmatrix} 0 & 0 \\ 0 & 1 \end{bmatrix} \neq \begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix}.$$
+    
+    ---
+    
+    ### Definition:  
+    A nonzero commutative ring with identity is called an **integral domain** provided that it has the **Zero Factor Property** (ZFP).
+    
+    ---
+    
+    **Question**:  
+    Which examples aren't integral domains?
+    
+    ---
+    
+    - $M_2(\mathbb{R})$: Since it doesn't have the ZFP and it's not commutative.
+    - $2\mathbb{Z}$: It is not an integral domain since it doesn't have an identity.
+    
+    ---
+    
+    $\mathbb{Z}$ is an integral domain since it has all 11 properties.
+    
+    ---
+    
+</div>
+{% endblock %}

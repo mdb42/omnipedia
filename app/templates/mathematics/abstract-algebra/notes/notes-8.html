@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block title %}Omnipedia - W3D2 - September 6 Notes{% endblock %}
+
+{% block content %}
+<div class="page-container responsive-margins">
+    # Week 3 Friday
+    ### Examples of Equivalence Relations
+    
+    ---
+    
+    We start with a visual depiction of an equivalence relation with the following points:
+    - $a \sim a$
+    - $a \sim b$
+    - $c \sim c$
+    - $d \sim d$
+    
+    Bad equivalence points (shown in **pink**), good equivalence classes (shown in **yellow**), with the equivalence relation $\pi(a) = [a]$.
+    
+    ---
+    
+    - **Cylinder**:  
+      $[a] = \{a, b\} = [b]$
+    
+    - **Möbius Strip**:  
+      $[a] \sim [b]$ creates a twist in the equivalence relation.
+    
+    - **Torus**:  
+      The torus is formed by connecting opposite edges of a rectangle in a cylindrical manner, then connecting the top and bottom ends of the cylinder. This creates a continuous surface without boundaries.
+    
+    - **Klein Bottle**:  
+      (Drawn in light gray) A non-orientable surface similar to the Möbius strip, but requiring four dimensions to exist without intersection.
+    
+    ---
+    
+    ### Other Equivalence Relations:
+    
+    ---
+    
+    - **Similar Triangles**:  
+      Triangles are equivalent if their corresponding angles are equal, and their sides are proportional.  
+      For example, the triangle $\frac{5}{4} \sim \frac{10}{8}$, showing proportionality in the sides.
+    
+    ---
+    
+    - **Coterminal Angles**:  
+      Angles are coterminal if they differ by a full rotation (i.e., multiples of $360^\circ$).  
+      For example: $10^\circ \sim 370^\circ$.
+    
+    ---
+    
+    - **Knots**:  
+      Knots are equivalent if one can be transformed into the other through deformation, without cutting the string or passing it through itself.
+    
+    ### Review of the Basic Theory of Equivalence Relations:
+    
+    ---
+    
+    **Definition**:  
+    A relation $\sim$ on a set $S$ is an **equivalence relation** provided that it is:  
+    
+    - **Reflexive**: $\forall a \in S$, $a \sim a$.  
+    - **Symmetric**: $\forall a, b \in S$, $a\sim b \implies b \sim a$.  
+    - **Transitive**: $\forall a, b, c \in S$, $a \sim b$ and $b \sim c \implies a \sim c$.
+    
+    ---
+    
+    **Definition**:  
+    Suppose $\sim$ is an equivalence relation on set $S$.  
+    Given $a \in S$, the **equivalence class** of $a$ is the set of all elements $b \in S$ that are equivalent to $a$.  
+    In symbols,  
+    $$ [a] = \{ b \in S : b \sim a \}. $$
+    
+    ---
+    
+    ---
+    
+    ### Theorem:  
+    Let $S$ be a set and let $\sim$ be an equivalence relation on $S$. Then $\forall a, b \in S$,  
+    $$ a \sim b \iff [a] = [b]. $$
+    
+    ---
+    
+    Next, we gather all the equivalence classes into one set:  
+    $$ \bar{S} = \{ [a] : a \in S \}. $$
+    
+    *Note*: This is smaller than $S$ because some elements get glued together.
+    
+    ---
+    
+    **Definition**:  
+    Define $\pi: S \to \bar{S}$ by $\pi(x) = [x]$.  
+    This is a **surjective** function.
+    
+    ---
+    
+    In $S$:  
+    $$ a \sim b \implies [a] = [b] $$
+    
+    ---
+    
+    In $\bar{S}$:  
+    $$ [a] = [b] $$
+    
+    ---
+    
+    **Example**:  
+    Let $S = \mathbb{Z} \times \mathbb{N} = \{(a, b) : a \in \mathbb{Z}, b \in \mathbb{N} \}$
+    
+    ---
+    
+    ---
+    
+    ### Define relation $\sim$ on $S$ by:  
+    $$(a, b) \sim (c, d) \iff ad - bc = 0 $$
+    
+    ---
+    
+    **Example**:  
+    $$(2, 3) \sim (2, 3) \quad 2 \cdot 3 - 3 \cdot 2 = 0 \quad \checkmark$$  
+    $$(2, 3) \not\sim (6, 1) \quad 2 \cdot 1 - 6 \cdot 3 = -16 \quad \times$$  
+    $$(2, 3) \sim (4, 6) \quad 2 \cdot 6 - 3 \cdot 4 = 0 \quad \checkmark$$
+    
+    ---
+    
+    Can show $[2, 3] = \{ (2, 3), (4, 6), (6, 9), (8, 12), \dots \}$
+    
+    ---
+    
+    ### Definition:  
+    $$ \frac{2}{3} = [ (2, 3) ] $$
+    
+    ### Definition:  
+    $$ \mathbb{Q} = \left\{ \frac{a}{b} : a \in \mathbb{Z}, b \in \mathbb{N} \right\} $$
+    
+    ---
+</div>
+{% endblock %}

@@ -1,0 +1,376 @@
+{% extends 'base.html' %}
+
+{% block title %}Omnipedia - Congruence and Congruence Classes{% endblock %}
+
+{% block content %}
+<div class="page-container responsive-margins">
+    <div class="text-center">
+        <h1 class="display-4 py-4">§2.1 Congruence and Congruence Classes</h1>
+    </div>
+
+    <div>
+        <h2>Definition of Congruence Modulo \(n\)</h3>
+            <p>
+                The concept of "congruence" may be thought of as a generalization of the equality relation.
+                Two integers <em>a</em> and <em>b</em> are equal if their difference is 0 or, equivalently,
+                if their difference is a multiple of 0. If <em>n</em> is a positive integer, we say that two integers
+                are congruent modulo <em>n</em> if their difference is a multiple of <em>n</em>.
+                To say that <em>a - b = nk</em> for some integer <em>k</em> means that <em>n</em> divides <em>a -
+                    b</em>.
+                So we have this formal definition:
+            </p>
+            <p>
+                <strong>Congruence Modulo \(n\):</strong> Let <em>a</em>, <em>b</em>, <em>n</em> be integers with <em>n
+                    &gt; 0</em>. Then <em>a</em> is congruent
+                to <em>b</em> modulo <em>n</em> (written "<em>a ≡ b (mod n)</em>"), provided that <em>n</em> divides
+                <em>a - b</em>.
+            </p>
+
+            <div class="hline"></div>
+
+            <div>
+
+                <h2>Example 2.1.1: Basic Modulo Calculations</h2>
+                <p>
+                    \( 17 ≡ 5 \pmod{6} \) because 6 divides \( 17 - 5 = 12 \). Similarly,
+                    \( 4 ≡ 25 \pmod{7} \) because 7 divides \( 4 - 25 = -21 \), and
+                    \( 6 ≡ -4 \pmod{5} \) because 5 divides \( 6 - (-4) = 10 \).
+                </p>
+            </div>
+            <div class="hline"></div>
+            <div>
+                <h2>Properties of Congruence</h2>
+                <p>
+                    In the notation "<em>a ≡ b (mod n)</em>", the symbols "≡" and "(mod n)" are really parts of a single
+                    symbol;
+                    "<em>a ≡ b</em>" by itself is meaningless. Some texts write "<em>a =<sub>n</sub> b</em>" instead of
+                    "<em>a ≡ b (mod n)</em>". Although this single-symbol notation is advantageous, we shall stick with
+                    the traditional
+                    "(mod n)" notation here.
+                </p>
+                <p>
+                    The symbol used to denote congruence looks very much like an equal sign. This is no accident since
+                    the relation of
+                    congruence has many of the same properties as the relation of equality. For example, we know that
+                    equality is:
+                </p>
+
+                <ul>
+                    <li><strong>Reflexive:</strong> <em>a = a</em> for every integer <em>a</em>;</li>
+                    <li><strong>Symmetric:</strong> if <em>a = b</em>, then <em>b = a</em>;</li>
+                    <li><strong>Transitive:</strong> if <em>a = b</em> and <em>b = c</em>, then <em>a = c</em>.</li>
+                </ul>
+
+                <p>
+                    We now see that congruence modulo <em>n</em> is also reflexive, symmetric, and transitive.
+                </p>
+            </div>
+
+            <div class="hline"></div>
+
+            <div>
+                <h2>Theorem 2.1: Congruence Properties Theorem</h2>
+                <p>Let <em>n</em> be a positive integer. For all <em>a, b, c</em> ∈ ℤ:</p>
+                <ol>
+                    <li>\(a ≡ a \pmod{n}\);</li>
+                    <li>if \(a ≡ b \pmod{n}\), then \(b ≡ a \pmod{n}\);</li>
+                    <li>if \(a ≡ b \pmod{n}\) and \(b ≡ c \pmod{n}\), then \(a ≡ c \pmod{n}\).</li>
+                </ol>
+
+                <h3>Proof of Theorem 2.1</h3>
+                <p>
+                    <strong>(1)</strong> To prove that \(a ≡ a \pmod{n}\), we must show that \(n \mid (a - a)\). But
+                    \(a - a = 0\) and \(n \mid 0\) (see Example 2 on page 9). Hence, \(n \mid (a - a)\) and \(a ≡ a
+                    \pmod{n}\).
+                </p>
+                <p>
+                    <strong>(2)</strong> \(a ≡ b \pmod{n}\) means that \(a - b = nk\) for some integer \(k\). Therefore,
+                    \(b - a = -(a - b) = -nk = n(-k)\). The first and last parts of this equation say that \(n \mid (b -
+                    a)\).
+                    Hence, \(b ≡ a \pmod{n}\).
+                </p>
+                <p>
+                    <strong>(3)</strong> If \(a ≡ b \pmod{n}\) and \(b ≡ c \pmod{n}\), then by the definition of
+                    congruence, there are
+                    integers \(k\) and \(t\) such that \(a - b = nk\) and \(b - c = nt\). Therefore:
+                </p>
+                <p class="text-center">
+                    \((a - b) + (b - c) = nk + nt\),<br>
+                    \(a - c = n(k + t).\)
+                </p>
+                <p>Thus, \(n \mid (a - c)\) and, hence, \(a ≡ c \pmod{n}\). ■</p>
+
+                <p>
+                    Several essential arithmetic and algebraic manipulations depend on this key fact:
+                </p>
+                <p class="text-center">
+                    If \(a = b\) and \(c = d\), then \(a + c = b + d\) and \(ac = bd\).
+                </p>
+                <p>We now show that the same thing is true for congruence.</p>
+            </div>
+
+            <div class="hline"></div>
+
+            <!-- Theorem 2.2: Congruence Properties -->
+            <div>
+                <h2>Theorem 2.2: Addition and Multiplication Congruence Theorem</h2>
+                <p>If \(a \equiv b \pmod{n}\) and \(c \equiv d \pmod{n}\), then:</p>
+                <ol>
+                    <li>\(a + c \equiv b + d \pmod{n}\);</li>
+                    <li>\(ac \equiv bd \pmod{n}\).</li>
+                </ol>
+
+                <h3>Proof of Theorem 2.2</h3>
+                <p>
+                    <strong>(1)</strong> To prove that \(a + c \equiv b + d \pmod{n}\), we must show that \(n\) divides
+                    \((a + c) - (b + d)\). Since \(a \equiv b \pmod{n}\) and \(c \equiv d \pmod{n}\), we know that \(n
+                    \mid (a - b)\)
+                    and \(n \mid (c - d)\). Hence, there are integers \(k\) and \(t\) such that:
+                </p>
+                <p class="text-center">
+                    \(a - b = nk \quad \text{and} \quad c - d = nt\).
+                </p>
+                <p>We use these facts to show that \(n\) divides \((a + c) - (b + d)\):</p>
+                <div class="text-center">
+                    \[
+                    \begin{aligned}
+                    (a + c) - (b + d) &= a + c - b - d \quad \text{[Arithmetic]} \\
+                    &= (a - b) + (c - d) \quad \text{[Rearrange terms]} \\
+                    &= nk + nt \quad \text{[Since \(a - b = nk\) and \(c - d = nt\)]} \\
+                    &= n(k + t) \quad \text{[Factor out \(n\)]}.
+                    \end{aligned}
+                    \]
+                </div>
+                <p>
+                    The last equation shows that \(n\) divides \((a + c) - (b + d)\). Hence, \(a + c \equiv b + d
+                    \pmod{n}\).
+                </p>
+
+                <p>
+                    <strong>(2)</strong> We must prove that \(n\) divides \(ac - bd\).
+                </p>
+                <div class="text-center">
+                    \[
+                    \begin{aligned}
+                    ac - bd &= ac + 0 - bd \\
+                    &= ac - bc + bc - bd \quad \text{[Since \(-bc + bc = 0\)]} \\
+                    &= (a - b)c + b(c - d) \quad \text{[Factor terms]} \\
+                    &= (nk)c + b(nt) \quad \text{[Since \(a - b = nk\) and \(c - d = nt\)]} \\
+                    &= n(kc + bt) \quad \text{[Factor out \(n\)]}.
+                    \end{aligned}
+                    \]
+                </div>
+                <p>
+                    The last equation shows that \(n \mid (ac - bd)\). Therefore, \(ac \equiv bd \pmod{n}\).
+                    \(\blacksquare\)
+                </p>
+            </div>
+
+            <div class="hline"></div>
+
+            <!-- Definition of Congruence Class -->
+            <div>
+                <h2>Definition of Congruence Class</h2>
+                <p>
+                    <strong>Congruence Class:</strong> Let \(a\) and \(n\) be integers with \(n > 0\). The congruence class of
+                    \(a\)
+                    modulo \(n\) (denoted \([a]\)) is the set of all integers that are congruent to \(a\) modulo \(n\).
+                    That is:
+                </p>
+                <p class="text-center">
+                    \([a] = \{ b \mid b \in \mathbb{Z} \text{ and } b ≡ a \pmod{n} \}\).
+                </p>
+                <p>
+                    To say that \(b ≡ a \pmod{n}\) means that \(b - a = kn\) for some integer \(k\), or equivalently,
+                    that
+                    \(b = a + kn\). Thus:
+                </p>
+                <p class="text-center">
+                    \([a] = \{ b \mid b ≡ a \pmod{n} \} = \{ b \mid b = a + kn \text{ with } k \in \mathbb{Z} \} \\
+                    = \{ a + kn \mid k \in \mathbb{Z} \}.\)
+                </p>
+                <p>
+                    <em>*Note:</em> The first two lines of this proof use a standard algebraic technique: rewrite 0 as
+                    \(-X + X\) for a suitable expression \(X\).
+                </p>
+            </div>
+
+            <div class="hline"></div>
+
+            <!-- Example 2.1.2: Congruence Modulo 5 -->
+            <div>
+                <h2>Example 2.1.2: Congruence Class Modulo 5</h2>
+                <p>In congruence modulo 5, we have:</p>
+                <p class="text-center">
+                    \([9] = \{9 + 5k \mid k \in \mathbb{Z}\} = \{9, 9 \pm 5, 9 \pm 10, 9 \pm 15, \dots\} \\
+                    = \{\dots, -11, -6, -1, 4, 9, 14, 19, 24, \dots\}.\)
+                </p>
+            </div>
+
+            <div class="hline"></div>
+
+            <!-- Example 2.1.3: Congruence Classes in Different Moduli -->
+            <div>
+                <h2>Example 2.1.3: Different Congruence Classes in Various Moduli</h2>
+                <p>
+                    The meaning of the symbol \([ \cdot ]\) depends on the context. For instance, in congruence modulo
+                    3, we have:
+                </p>
+                <p class="text-center">
+                    \([2] = \{2 + 3k \mid k \in \mathbb{Z}\} = \{\dots, -7, -4, -1, 2, 5, 8, \dots\},\)
+                </p>
+                <p>
+                    but in congruence modulo 5, the congruence class \([2]\) is the set:
+                </p>
+                <p class="text-center">
+                    \([2] = \{2 + 5k \mid k \in \mathbb{Z}\} = \{\dots, -13, -8, -3, 2, 7, 12, \dots\}.\)
+                </p>
+                <p>
+                    This ambiguity will not cause any difficulty when only one modulus is under discussion. On the few
+                    occasions when several moduli are discussed simultaneously, we avoid confusion by denoting the
+                    congruence class of \(a\) modulo \(n\) as \([a]_n\).
+                </p>
+            </div>
+
+            <div class="hline"></div>
+
+            <!-- Example 2.1.4: Equivalent Congruence Classes -->
+            <div>
+                <h2>Example 2.1.4: Equivalent Congruence Classes Modulo 3</h2>
+                <p>
+                    In congruence modulo 3, the congruence class:
+                </p>
+                <p class="text-center">
+                    \([2] = \{\dots, -7, -4, -1, 2, 5, 8, \dots\}.\)
+                </p>
+                <p>
+                    Notice, however, that \([-1]\) is the same class because:
+                </p>
+                <p class="text-center">
+                    \([-1] = \{-1 + 3k \mid k \in \mathbb{Z}\} = \{\dots, -7, -4, -1, 2, 5, \dots\}.\)
+                </p>
+                <p>
+                    Furthermore, \(2 ≡ -1 \pmod{3}\). This is an example of the following theorem.
+                </p>
+            </div>
+
+            <div class="hline"></div>
+
+            <!-- Theorem 2.3: Congruence and Equality of Classes -->
+            <div>
+                <h2>Theorem 2.3: Equivalence of Congruence and Congruence Classes</h2>
+                <p>
+                    \(a \equiv c \pmod{n}\) if and only if \([a] = [c]\).
+                </p>
+                <p>
+                    Since Theorem 2.3 is an "if and only if" statement, we must prove two different things:
+                </p>
+                <ol>
+                    <li>If \(a \equiv c \pmod{n}\), then \([a] = [c]\).</li>
+                    <li>If \([a] = [c]\), then \(a \equiv c \pmod{n}\).</li>
+                </ol>
+                <p>
+                    Neither of these proofs will use the definition of congruence. Instead, the proofs will use only the
+                    fact that congruence is reflexive, symmetric, and transitive (Theorem 2.1).
+                </p>
+
+                <!-- Proof of Theorem 2.3 -->
+                <h3>Proof of Theorem 2.3</h3>
+                <p>
+                    First, assume that \(a \equiv c \pmod{n}\). To prove that \([a] = [c]\), we first show that \([a]
+                    \subseteq [c]\). Let \(b \in [a]\). Then by definition \(b \equiv a \pmod{n}\). Since \(a \equiv c
+                    \pmod{n}\), we have \(b \equiv c \pmod{n}\) by transitivity. Therefore, \(b \in [c]\) and \([a]
+                    \subseteq [c]\). Reversing the roles of \(a\) and \(c\) in this argument, and using the fact that
+                    \(c \equiv a\) by symmetry, shows that \([c] \subseteq [a]\). Therefore, \([a] = [c]\).
+                </p>
+                <p>
+                    Conversely, assume that \([a] = [c]\). Since \(a \equiv a \pmod{n}\) by reflexivity, we have \(a \in
+                    [a]\) and hence \(a \in [c]\). By the definition of \([c]\), we see that \(a \equiv c \pmod{n}\).
+                    \(\blacksquare\)
+                </p>
+            </div>
+
+            <div class="hline"></div>
+
+            <!-- Corollary 2.4: Disjoint or Identical Classes -->
+            <div>
+                <h2>Corollary 2.4: Disjointness or Identity of Congruence Classes</h2>
+                <p>
+                    Two congruence classes modulo \(n\) are either disjoint or identical.
+                </p>
+
+                <!-- Proof of Corollary 2.4 -->
+                <h3>Proof of Corollary 2.4</h3>
+                <p>
+                    If \([a]\) and \([c]\) are disjoint, there is nothing to prove. Suppose that \([a] \cap [c]\) is
+                    nonempty. Then there is an integer \(b\) with \(b \in [a]\) and \(b \in [c]\). By the definition of
+                    congruence class, \(b \equiv a \pmod{n}\) and \(b \equiv c \pmod{n}\). Therefore, by symmetry and
+                    transitivity, \(a \equiv c \pmod{n}\). Hence, \([a] = [c]\) by Theorem 2.3. \(\blacksquare\)
+                </p>
+            </div>
+
+            <div class="hline"></div>
+
+            <!-- Corollary 2.5: Number of Distinct Congruence Classes -->
+            <div>
+                <h2>Corollary 2.5: Distinct Congruence Classes Modulo \(n\)</h2>
+                <p>Let \(n > 1\) be an integer and consider congruence modulo \(n\).</p>
+                <ol>
+                    <li>If \(a\) is any integer and \(r\) is the remainder when \(a\) is divided by \(n\), then \([a] =
+                        [r]\).</li>
+                    <li>There are exactly \(n\) distinct congruence classes, namely \([0], [1], [2], \dots, [n-1]\).
+                    </li>
+                </ol>
+
+                <!-- Proof of Corollary 2.5 -->
+                <h3>Proof of Corollary 2.5</h3>
+                <p>
+                    (1) Let \(a \in \mathbb{Z}\). By the Division Algorithm, \(a = nq + r\), with \(0 \leq r < n\).
+                        Thus, \(a - r=nq\), so that \(a \equiv r \pmod{n}\). By Theorem 2.3, \([a]=[r]\). </p>
+                        <p>
+                            (2) If \([a]\) is any congruence class, then (1) shows that \([a] = [r]\) with \(0 \leq r <
+                                n\). Hence, \([a]\) must be one of \([0], [1], [2], \dots, [n-1]\). </p>
+                                <p>
+                                    To complete the proof, we must show that these \(n\) classes are all distinct.
+                                    Suppose that \(s\) and \(t\) are distinct integers in the list \(0, 1, 2, \dots,
+                                    n-1\). Since \(s < t < n\), we have \(t - s\) as a positive integer less than \(n\).
+                                        Hence, \(n\) does not divide \(t - s\), which means \(t \not\equiv s \pmod{n}\).
+                                        Therefore, by Theorem 2.3, the classes \([0], [1], [2], \dots, [n-1]\) are all
+                                        distinct. \(\blacksquare\) </p>
+            </div>
+
+            <div class="hline"></div>
+
+            <!-- Definition: Congruence Classes -->
+            <div>
+                <h2>The Set \(\mathbb{Z}_n\) ("Z mod n")</h2>
+                <p>
+                    The set of all congruence classes modulo \(n\) is denoted \(\mathbb{Z}_n\) (which is read "Z mod
+                    n").
+                </p>
+                <p>
+                    There are several points to be careful about here. The elements of \(\mathbb{Z}_n\) are classes, not
+                    single integers. So the statement \([5] \in \mathbb{Z}_n\) is true, but the statement \(5 \in
+                    \mathbb{Z}_n\) is not. Furthermore, every element of \(\mathbb{Z}_n\) can be denoted in many
+                    different ways. For example, we know that:
+                </p>
+                <p class="text-center">
+                    \(2 \equiv 5 \pmod{3}, \quad 2 \equiv -1 \pmod{3}, \quad 2 \equiv 14 \pmod{3}.\)
+                </p>
+                <p>
+                    Therefore, by Theorem 2.3, \([2] = [5] = [-1] = [14]\) in \(\mathbb{Z}_3\). Even though each element
+                    of \(\mathbb{Z}_n\) (that is, each congruence class) has infinitely many different labels, there are
+                    only finitely many distinct classes by Corollary 2.5, which says in effect that:
+                </p>
+                <p class="text-center">
+                    The set \(\mathbb{Z}_n\) has exactly \(n\) elements.
+                </p>
+                <p>
+                    For example, the set \(\mathbb{Z}_3\) consists of the three elements \([0], [1], [2]\).
+                </p>
+            </div>
+    </div>
+
+
+</div>
+{% endblock %}

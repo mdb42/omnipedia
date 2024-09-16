@@ -597,3 +597,263 @@ img {
   max-height: 150px; /* Set the fixed height you want for the text area */
   overflow-y: auto; /* Enable vertical scrolling */
 }
+
+/* Abstract Algebra Styles */
+.unit-card {
+  background-color: var(--panel-bg-color);
+  color: var(--panel-text-color);
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+
+.lesson-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%; /* Ensure all cards have the same height */
+  background-color: var(--color_1);
+  color: var(--panel-text-color);
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  margin: 1rem 0;
+}
+
+.past-week-card {
+  background-color: #e7e7e7;
+  color: var(--panel-text-color);
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+
+.current-week-card {
+  background-color: #c5ebd4;
+  color: var(--panel-text-color);
+  border: 2px solid var(--border-color);
+  border-radius: 5px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+
+.upcoming-week-card {
+  background-color: #fdfdfd;
+  color: var(--panel-text-color);
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+
+.lesson-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.lesson-btn {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  font-size: 0.9rem;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: middle;
+  cursor: pointer;
+  user-select: none;
+  border: 1px solid var(--border-color);
+  border-radius: 0.25rem;
+  color: var(--button-primary-text-color);
+  background-color: var(--button-secondary-bg-color);
+  transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+  text-decoration: none;
+  margin: 0.25rem;
+  min-width: 60px;
+}
+
+.lesson-btn:hover {
+  color: var(--button-primary-text-color);
+  background-color: var(--button-secondary-hover-bg-color);
+  border-color: var(--border-color);
+}
+
+.lesson-btn:hover {
+  color: var(--button-primary-text-color);
+  background-color: var(--button-secondary-hover-bg-color);
+  border-color: var(--border-color);
+}
+
+.lesson-btn i {
+  margin-right: 0.5rem;
+  font-size: 1.25rem;
+}
+
+@media (max-width: 576px) {
+  .lesson-btn-group {
+      flex-direction: column;
+  }
+
+  .lesson-btn {
+      margin-right: 0;
+      margin-bottom: 0.5rem;
+  }
+
+  .lesson-btn:last-child {
+      margin-bottom: 0;
+  }
+}
+
+.lesson-card {
+  position: relative;
+  padding: 0; /* Remove padding */
+}
+
+.lesson-card h4 {
+  margin: 0;
+  padding: 10px 10px;
+  border-top-left-radius: 5px;
+  border-top-right-radius: 5px;
+  font-weight: 600;
+  color: #333;
+  border: 1px solid var(--border-color);
+  background: linear-gradient(to right, var(--pastel-color) 0%, var(--pastel-color-light) 100%);
+  font-size: 1rem;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: relative;
+  left: -1px;
+  right: -1px;
+  top: -1px;
+  width: calc(100% + 2px);
+}
+
+.card-body {
+  padding: 15px; /* Add padding to the card body instead */
+}
+
+.lesson-card:nth-child(3n+1) h4 {
+  --pastel-color: #f3c6d1;
+  --pastel-color-light: #FFE6EA;
+}
+
+.lesson-card:nth-child(3n+2) h4 {
+  --pastel-color: #b3dab3;
+  --pastel-color-light: #D6F5D6;
+}
+
+.lesson-card:nth-child(3n+3) h4 {
+  --pastel-color: #b8ceeb;
+  --pastel-color-light: #E6F2FF;
+}
+
+@media (min-width: 768px) {
+  .lesson-card h4 {
+      font-size: 1.1rem;
+      padding: 10px 15px;
+  }
+}
+
+.session-buttons {
+  display: flex;
+  justify-content: center;
+}
+
+.session-buttons .btn {
+  width: 70px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.session-buttons .btn span {
+  font-family: 'Courier New', monospace;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 767px) {
+  .session-buttons {
+      margin-bottom: 1.5rem;
+  }
+}
+
+.assignment-button {
+  display: block;
+  text-decoration: none;
+  width: 100%;
+  padding: 10px 15px;
+  background-color: var(--button-secondary-bg-color);
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  color: var(--button-primary-text-color);
+  text-align: left;
+  transition: background-color 0.3s ease;
+  cursor: pointer;
+}
+
+.assignment-button:hover {
+  background-color: var(--button-secondary-hover-bg-color);
+  text-decoration: none;
+  color: var(--button-primary-text-color);
+}
+
+.assignment-button h4 {
+  display: flex;
+  align-items: center;
+  margin: 0 0 5px 0;
+  font-size: 1.1rem;
+}
+
+.assignment-button h4 i {
+  margin-right: 0.5rem;
+}
+
+.assignment-button p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.assignment-button .due-date {
+  font-size: 0.8rem;
+  color: var(--text-muted-color);
+  margin-top: 5px;
+}
+
+.assignment-button {
+  /* existing styles */
+  transition: background-color 0.3s ease, opacity 0.3s ease;
+}
+
+.assignment-button.upcoming {
+  background-color: #f8f9fa;
+  color: #6c757d;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.session-buttons .btn.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+    /* Style to limit the width of tables */
+    .table-container {
+      max-width: 600px;
+      margin: 0 auto;
+  }
+
+  .table {
+      width: 100%;
+      table-layout: fixed; /* Ensures equal column widths */
+  }
+
+  .table th, .table td {
+      padding: 8px;
+      text-align: center;
+  }

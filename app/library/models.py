@@ -11,23 +11,36 @@ class Subject(db.Model):
     name = Column(String(255), nullable=False)
     description = Column(Text, nullable=True)
     
-    modules = relationship('Module', backref='subject', lazy='joined', cascade='all, delete-orphan')
+    areas = relationship('Area', backref='subject', lazy='joined', cascade='all, delete-orphan')
     
     def __repr__(self):
         return f'<Subject {self.name} ({self.code})>'
+
+class Area(db.Model):
+    __tablename__ = 'area'
+    
+    area_id = Column(Integer, primary_key=True)
+    subject_id = Column(Integer, ForeignKey('subject.subject_id', ondelete="CASCADE"), nullable=False, index=True)
+    code = Column(String(50), nullable=False, index=True)  # Area code like 'MTH-A'
+    name = Column(String(255), nullable=False)
+    description = Column(Text, nullable=True)
+    
+    modules = relationship('Module', backref='area', lazy='joined', cascade='all, delete-orphan')
+    
+    def __repr__(self):
+        return f'<Area {self.name} ({self.code})>'
 
 class Module(db.Model):
     __tablename__ = 'module'
     
     module_id = Column(Integer, primary_key=True)
-    subject_id = Column(Integer, ForeignKey('subject.subject_id', ondelete="CASCADE"), nullable=False, index=True)
+    area_id = Column(Integer, ForeignKey('area.area_id', ondelete="CASCADE"), nullable=False, index=True)
     code = Column(String(50), nullable=False, index=True)
     name = Column(String(255), nullable=False)
     sequence_number = Column(Integer, nullable=False)
     description = Column(Text, nullable=True)
     
     topics = relationship('Topic', backref='module', lazy='joined', cascade='all, delete-orphan')
-
 
 class Topic(db.Model):
     __tablename__ = 'topic'
@@ -97,6 +110,7 @@ class ArticleKeyword(db.Model):
 
 # Create indexes for frequently queried columns
 Index('idx_subject_code', Subject.code)
+Index('idx_area_code', Area.code)
 Index('idx_module_code', Module.code)
 Index('idx_topic_code', Topic.code)
 Index('idx_subtopic_code', Subtopic.code)

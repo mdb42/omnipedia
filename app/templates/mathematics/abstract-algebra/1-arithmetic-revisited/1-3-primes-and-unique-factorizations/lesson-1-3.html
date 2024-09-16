@@ -1,0 +1,364 @@
+{% extends 'base.html' %}
+
+{% block title %}Omnipedia - Primes and Unique Factorization{% endblock %}
+
+{% block content %}
+<div class="page-container responsive-margins">
+    <div class="text-center">
+        <h1 class="display-4 py-4">§1.3 Primes and Unique Factorization</h1>
+    </div>
+
+    <!-- Introduction to Primes and Unique Factorization -->
+    <div>
+        <h2>Definition of Prime</h2>
+        <p>
+            Every nonzero integer \(n\) except \(\pm 1\) has at least four distinct divisors, namely 1, \(-1\), \(n\),
+            and \(-n\).
+            Integers that have <em>only</em> these four divisors play a crucial role in number theory.
+        </p>
+        <p><strong>Prime:</strong> An integer \(p\) is said to be <strong>prime</strong> if \(p \neq 0\), \(\pm 1\), and the only divisors of
+            \(p\)
+            are \(\pm 1\) and \(\pm p\).
+        </p>
+    </div>
+
+    <div class="hline"></div>
+
+    <!-- Example 1: Prime Numbers -->
+    <div>
+        <h2>Example 1.3.1: Prime Numbers</h2>
+        <p>
+            The numbers \(3, -5, 7, -11, 13,\) and \(-17\) are prime, but 15 is not (because 15 has divisors other than
+            \(\pm 1\) and \(\pm 15\), such as 3 and 5).
+        </p>
+        <p>
+            The integer 4567 is prime, but proving this fact from the definition requires a tedious check of all its
+            possible divisors.
+            Fortunately, there are more efficient methods for determining whether an integer is prime, one of which is
+            discussed
+            at the end of this section.
+        </p>
+    </div>
+
+    <div class="hline"></div>
+
+    <!-- Reflection 1.3.1: Infinitely Many Distinct Primes -->
+    <div>
+        <h2>Infinitely Many Distinct Primes</h2>
+        <p>
+            It is not difficult to show that there are infinitely many distinct primes (Exercise 1.32). Because an
+            integer \(p\) has the same divisors as \(-p\), we see that:
+        </p>
+        <p class="text-center">
+            $$ p \text{ is prime if and only if } -p \text{ is prime.} $$
+        </p>
+        <p>
+            If \(p\) and \(q\) are both prime and \(p \mid q\), then \(p\) must be one of 1, \(-1\), \(q\), or \(-q\).
+            But since \(p\) is prime, \(p \neq \pm 1\). Hence:
+        </p>
+        <p class="text-center">
+            $$ \text{if } p \text{ and } q \text{ are prime and } p \mid q, \text{ then } p = \pm q. $$
+        </p>
+        <p>
+            Under what conditions does a divisor of a product \(bc\) necessarily divide \(b\) or \(c\)? Theorem 1.4 gave
+            one answer to this question. Here is another.
+        </p>
+    </div>
+
+    <div class="hline"></div>
+
+    <!-- Theorem 1.5: Primes Dividing a Product -->
+    <div>
+        <h2>Theorem 1.5: Primes Dividing a Product</h2>
+        <p>
+            Let \(p\) be an integer with \(p \neq 0, \pm 1\). Then \(p\) is prime if and only if it has the property:
+        </p>
+        <p class="text-center">
+            $$ \text{whenever } p \mid bc, \text{ then } p \mid b \text{ or } p \mid c. $$
+        </p>
+
+        <!-- Proof of Theorem 1.5 -->
+        <h3>Proof of Theorem 1.5</h3>
+        <p>Since this is an "if and only if" statement, there are two parts to the proof.</p>
+
+        <!-- Step 1 -->
+        <h4>Step 1: Assume that \(p\) is prime and prove that \(p\) has the property stated in the theorem.</h4>
+        <p>
+            <strong>Proof of Step 1:</strong> If \(p\) is prime and divides \(bc\), consider the gcd of \(p\) and \(b\).
+            Now, \((p, b)\) must be a positive divisor of the prime \(p\). So the only possibilities are \((p, b) = 1\)
+            and \((p, b) = \pm p\) (whichever is positive). If \((p, b) = \pm p\), then \(p \mid b\). If \((p, b) = 1\),
+            since \(p \mid bc\), we must have \(p \mid c\) by Theorem 1.4. In every case, therefore, \(p \mid b\) or \(p
+            \mid c\). Hence, \(p\) has the property stated in the theorem.
+        </p>
+
+        <!-- Step 2 -->
+        <h4>Step 2: Assume that \(p\) is an integer that has the property stated in the theorem and prove that \(p\) is
+            prime.</h4>
+        <p><strong>Proof of Step 2:</strong> This proof is left to the reader (Exercise 1.14). \(\blacksquare\)</p>
+    </div>
+
+    <div class="hline"></div>
+
+    <!-- Corollary 1.6: Prime Divisors in Products -->
+    <div>
+        <h2>Corollary 1.6: Prime Divisors in Products</h2>
+        <p>If \(p\) is prime and \(p \mid a_1a_2\cdots a_n\), then \(p\) divides at least one of the \(a_i\).</p>
+
+        <!-- Proof of Corollary 1.6 -->
+        <h3>Proof of Corollary 1.6</h3>
+        <p>
+            <strong>Proof:</strong> If \(p \mid a_1(a_2a_3 \cdots a_n)\), then \(p \mid a_1\) or \(p \mid (a_2a_3 \cdots
+            a_n)\) by Theorem 1.5. If \(p \mid a_1\), we are finished. If not, continue this process, using Theorem 1.5
+            repeatedly. After at most \(n\) steps, there must be an \(a_i\) that is divisible by \(p\). \(\blacksquare\)
+        </p>
+    </div>
+
+    <div class="hline"></div>
+
+    <!-- Examples of Prime Factorizations -->
+    <div>
+        <h2>Prime Factorizations</h2>
+        <p>
+            Choose an integer other than 0, \(\pm 1\). If you factor it "as much as possible," you will find that it is
+            a product of one or more primes. For example:
+        </p>
+        <p class="text-center">
+            $$ 12 = 4 \cdot 3 = 2 \cdot 2 \cdot 3, \\ 60 = 12 \cdot 5 = 2 \cdot 2 \cdot 3 \cdot 5, \\ 113 = 113 \text{
+            (prime)}. $$
+        </p>
+        <p>
+            In this context, we allow the possibility of a "product" with just one factor in case the number we begin
+            with is actually a prime. What was done in these examples can always be done.
+        </p>
+    </div>    
+
+    <div class="hline"></div>
+
+    <!-- Theorem 1.7: Every Integer is a Product of Primes -->
+    <div>
+        <h2>Theorem 1.7: Every Integer is a Product of Primes</h2>
+        <p>
+            Every integer \(n\) except 0, \(\pm 1\) is a product of primes.
+        </p>
+
+        <!-- Proof of Theorem 1.7 -->
+        <h3>Proof of Theorem 1.7</h3>
+        <p>
+            First note that if \(n\) is a product of primes, say \(n = p_1p_2\cdots p_k\), then \(-n = (-p_1)p_2\cdots
+            p_k\) is also a product of primes. Consequently, we need to prove the theorem only when \(n > 1\). The idea
+            of the proof can be summarized like this:
+        </p>
+        <p class="text-center">
+            <strong>Let \(S\) be the set of all integers greater than 1 that are not a product of primes. Show that
+                \(S\) is the empty set. Then, since there are no integers in \(S\), it must be the case that every
+                integer greater than 1 is a product of primes (otherwise, it would be in \(S\)).</strong>
+        </p>
+        <p><strong>Proof that \(S\) is empty:</strong> The proof is by contradiction: We assume that \(S\) is not empty
+            and use that assumption to reach a contradiction. So assume that \(S\) is not empty. Then \(S\) contains a
+            smallest integer \(m\) by the Well-Ordering Axiom. Since \(m \in S\), \(m\) is not itself prime. Hence \(m\)
+            must have positive divisors other than 1 or \(m\), say \(m = ab\) with \(1 < a < m\) and \(1 < b < m\).
+                Since both \(a\) and \(b\) are less than \(m\) (the smallest element of \(S\)), neither \(a\) nor \(b\)
+                is in \(S\). By the definition of \(S\), both \(a\) and \(b\) are the product of primes, say: </p>
+                <p class="text-center">
+                    $$ a = p_1p_2 \cdots p_r \quad \text{and} \quad b = q_1q_2 \cdots q_s, $$
+                </p>
+                <p>with \(r \geq 1\), \(s \geq 1\), and each \(p_h\), \(q_j\) prime. Therefore:</p>
+                <p class="text-center">
+                    $$ m = ab = p_1p_2 \cdots p_r q_1q_2 \cdots q_s $$
+                </p>
+                <p>is a product of primes, so that \(m \notin S\). We have reached a contradiction: \(m \in S\) and \(m
+                    \notin S\). Therefore, \(S\) must be empty. \(\blacksquare\)</p>
+    </div>
+
+    <div class="hline"></div>
+
+    <!-- Definition of Composite Numbers -->
+    <div>
+        <h2>Composite Numbers</h2>
+        <p>
+            An integer other than 0, \(\pm 1\) that is not prime is called <strong>composite</strong>. Although a
+            composite integer may have several different prime factorizations, such as:
+        </p>
+        <p class="text-center">
+            $$ \begin{aligned}
+            45 &= 3 \cdot 3 \cdot 5, \\
+            45 &= (-3) \cdot 5 \cdot (-3), \\
+            45 &= 5 \cdot 3 \cdot 3, \\
+            45 &= (-5) \cdot (-3) \cdot 3,
+            \end{aligned} $$
+        </p>
+        <p>
+            these factorizations are essentially the same. The only differences are the order of the factors and the
+            insertion of minus signs. You can readily convince yourself that every prime factorization of 45 has exactly
+            three prime factors, say \(q_1q_2q_3\). Furthermore, by rearranging and relabeling the \(q_j\)'s, you will
+            always have \(3 = \pm q_1\), \(3 = \pm q_2\), and \(5 = \pm q_3\). This is an example of the following
+            theorem.
+        </p>
+    </div>
+
+    <div class="hline"></div>
+
+    <!-- Theorem 1.8: The Fundamental Theorem of Arithmetic -->
+    <div>
+        <h2>Theorem 1.8: The Fundamental Theorem of Arithmetic</h2>
+        <p>
+            Every integer \(n\) except 0, \(\pm 1\) is a product of primes. This prime factorization is unique in the
+            following sense: If
+        </p>
+        <p class="text-center">
+            $$ n = p_1p_2\cdots p_r \quad \text{and} \quad n = q_1q_2\cdots q_s $$
+        </p>
+        <p>
+            with each \(p_i\), \(q_j\) prime, then \(r = s\) (that is, the number of factors is the same) and after
+            reordering and relabeling the \(q_j\)'s,
+        </p>
+        <p class="text-center">
+            $$ p_1 = \pm q_1, \quad p_2 = \pm q_2, \quad p_3 = \pm q_3, \quad \dots, \quad p_r = \pm q_r. $$
+        </p>
+        
+
+        <!-- Proof of Theorem 1.8 -->
+        <h3>Proof of Theorem 1.8</h3>
+        <p>
+            Every integer \(n\) except 0, \(\pm 1\) has at least one prime factorization by Theorem 1.7. Suppose that
+            \(n\) has two prime factorizations, as listed in the statement of the theorem. Then
+        </p>
+        <p class="text-center">
+            $$ p_1(p_2p_3 \cdots p_r) = q_1q_2q_3 \cdots q_s, $$
+        </p>
+        <p>
+            so that \(p_1 \mid q_1q_2 \cdots q_s\). By Corollary 1.6, \(p_1\) must divide one of the \(q_j\). By
+            reordering and relabeling the \(q_j\)'s if necessary, we may assume that \(p_1 \mid q_1\). Since \(p_1\) and
+            \(q_1\) are prime, we must have \(p_1 = \pm q_1\). Consequently,
+        </p>
+        <p class="text-center">
+            $$ \pm q_1p_2p_3 \cdots p_r = q_1q_2q_3 \cdots q_s. $$
+        </p>
+        <p>
+            Dividing both sides by \(q_1\) shows that
+        </p>
+        <p class="text-center">
+            $$ p_2(p_3p_4 \cdots p_r) = q_2q_3 \cdots q_s, $$
+        </p>
+        <p>
+            so that \(p_2 \mid q_2q_3 \cdots q_s\). By Corollary 1.6, \(p_2\) must divide one of the \(q_j\); as before,
+            we may assume \(p_2 \mid q_2\). Hence, \(p_2 = \pm q_2\) and
+        </p>
+        <p class="text-center">
+            $$ \pm q_2p_3p_4 \cdots p_r = q_2q_3q_4 \cdots q_s. $$
+        </p>
+        <p>
+            Dividing both sides by \(q_2\) shows that
+        </p>
+        <p class="text-center">
+            $$ p_3(\pm p_4 \cdots p_r) = q_3q_4 \cdots q_s. $$
+        </p>
+        <p>
+            We continue in this manner, repeatedly using Corollary 1.6 and eliminating one prime on each side at every
+            step. If \(r = s\), then this process leads to the desired conclusion: \(p_1 = \pm q_1\), \(p_2 = \pm q_2\),
+            \(\dots\), \(p_r = \pm q_r\). So to complete the proof of the theorem, we must show that \(r = s\).
+        </p>
+
+        <!-- Proof that r = s -->
+        <h4>Proof that \(r = s\)</h4>
+        <p>
+            The proof that \(r = s\) is a proof by contradiction: We assume that \(r \neq s\) (which means that \(r >
+            s\) or that \(r < s\)), and show that this assumption leads to a contradiction. </p>
+                <p>
+                    First, suppose that \(r > s\). Then after \(s\) steps of the preceding process, all the \(q_j\)'s
+                    will have been eliminated and the equation will read
+                </p>
+                <p class="text-center">
+                    $$ \pm p_{s+1}p_{s+2} \cdots p_r = 1. $$
+                </p>
+                <p>
+                    This equation says (among other things) that \(p_r \mid 1\). Since the only divisors of 1 are \(\pm
+                    1\), we have \(p_r = \pm 1\). However, since \(p_r\) is prime, we know that \(p_r \neq \pm 1\) by
+                    the definition of "prime." We have reached a contradiction (\(p_r = \pm 1\) and \(p_r \neq \pm 1\)).
+                    So \(r > s\) cannot occur. A similar argument shows that the assumption \(r < s\) also leads to a
+                        contradiction and, hence, cannot occur. Therefore, \(r=s\) is the only possibility, and the
+                        theorem is proved. \(\blacksquare\) </p>
+    </div>
+
+    <div class="hline"></div>
+
+    <!-- Corollary 1.9 -->
+    <div>
+        <h2>Corollary 1.9</h2>
+        <p>
+            Every integer \(n > 1\) can be written in one and only one way in the form
+        </p>
+        <p class="text-center">
+            $$ n = p_1p_2p_3 \cdots p_r, $$
+        </p>
+        <p>
+            where the \(p_i\) are positive primes such that \(p_1 \leq p_2 \leq p_3 \leq \dots \leq p_r\).
+        </p>
+        <p><strong>Proof:</strong> Exercise 1.12. \(\blacksquare\)</p>
+    </div>
+
+    <div class="hline"></div>
+
+    <!-- Primality Testing -->
+    <div>
+        <h2>Primality Testing</h2>
+        <p>
+            In theory, it is easy to determine if a positive integer \(n\) is prime. Just divide \(n\) by every integer
+            between 1 and \(n\) to see if \(n\) has a factor other than 1 or \(n\). Actually, you need only check prime
+            divisors because any factor of \(n\) (except 1) is divisible by at least one prime. The following primality
+            test greatly reduces the number of divisions that are necessary.
+        </p>
+    </div>    
+
+    <div class="hline"></div>
+
+    <!-- Theorem 1.10: Primality Test -->
+    <div>
+        <h2>Theorem 1.10: Primality Test</h2>
+        <p>
+            Let \(n > 1\). If \(n\) has no positive prime factor less than or equal to \(\sqrt{n}\), then \(n\) is
+            prime.
+        </p>
+        <p>Before proving this theorem, it may be helpful to see how it is used.</p>
+    </div>
+
+    <div class="hline"></div>
+
+    <!-- Example 1.3.2: Primality of 137 -->
+    <div>
+        <h2>Example 1.3.2: Primality of 137</h3>
+        <p>
+            To prove that 137 is prime, the theorem says that we must verify that 137 has no positive prime factors less
+            than or equal to \(\sqrt{137} \approx 11.7\); that is, we need only show that 2, 3, 5, 7, and 11 are not
+            factors of 137. You can easily verify that none of them divide 137. Hence, 137 is prime by Theorem 1.10.
+        </p>
+    </div>
+
+    <div class="hline"></div>
+
+    <!-- Proof of Theorem 1.10 -->
+    <div>
+        <h2>Proof of Theorem 1.10</h2>
+        <p>
+            The proof is by contradiction. Suppose that \(n\) is not prime. Then \(n\) has at least two positive prime
+            factors, say \(p_1\) and \(p_2\), so that \(n = p_1p_2k\) for some positive integer \(k\). By hypothesis,
+            \(n\) has no positive prime divisors less than or equal to \(\sqrt{n}\). Hence, \(p_1 > \sqrt{n}\) and \(p_2
+            > \sqrt{n}\). Therefore,
+        </p>
+        <p class="text-center">
+            $$ n = p_1p_2k \geq p_1p_2 > \sqrt{n}\sqrt{n} = n, $$
+        </p>
+        <p>
+            which says that \(n > n\), a contradiction. Since the assumption that \(n\) is not prime has led to a
+            contradiction, we conclude that \(n\) is prime. \(\blacksquare\)
+        </p>
+        <p>
+            Theorem 1.10 is useful when working by hand with relatively small numbers. Testing very large integers for
+            primality, however, requires a computer and techniques that are beyond the scope of this lesson.
+        </p>
+    </div>
+</div>
+
+
+</div>
+{% endblock %}

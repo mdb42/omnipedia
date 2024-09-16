@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block title %}Omnipedia - W1D2 - August 21 Notes{% endblock %}
+
+{% block content %}
+<div class="page-container responsive-margins">
+    # Week 1 Wednesday
+    _Read §1.1_
+    
+    ### The Well-Ordering Axiom
+    Every nonempty set of nonnegative integers contains a smallest element.
+    
+    **Example**: 
+    $$ \{ 3, 2, 4 \} $$
+    
+    - This statement is false if we replace "integers" with:
+        1. **Real Numbers** $ (0,1] $
+        2. **Rational Numbers** $ \{ 0.1, 0.01, 0.001, \dots \} $
+    
+    ### The Division Algorithm
+    $$ \forall a, b \in \mathbb{Z} \text{ with } b > 0, \, \exists! \, q, r \in \mathbb{Z} \text{ such that } a = bq + r $$
+    
+    Where:
+    $$ 0 \leq r < b $$
+    
+    Thus:
+    $$ a - bq = r $$
+    
+    **Example**: $13$ divided by $3$.
+    
+    ```
+    13 - 3 = 10
+    10 - 3 = 7
+    7 - 3 = 4
+    4 - 3 = 1
+    1 - 3 = -2
+    ```
+    - "Possible" quotients $\rightarrow$
+    - Quotient and remainder
+    - "Possible" remainders $\rightarrow R$
+    
+    ### Sketch of Proof:
+    1. Define the set of possible remainders:
+       $$ R = \{ a - bK : K \in \mathbb{Z} \} $$
+    
+       - Example: 
+       $$ R = \{ \ldots, 2, 1, 4, 7, 10, \ldots \} $$
+    
+    2. Argue that $R$ contains some nonnegative integers.
+    
+    3. By the WOA (Well-Ordering Axiom), $R$ must contain a smallest nonnegative element, call it $r$.
+    
+    4. Since $r \in R$, $r = a - bq$ for some $q \in \mathbb{Z}$.
+    
+    5. Argue that $0 \leq r < b$ and that $q$ and $r$ are unique.
+    
+    **Example**: Divide $7$ by $3$. Find $q, r$.
+    
+    $$ 7 = 3(2) + 1 \quad \text{and} \quad 0 \leq 1 < 3 $$
+    
+    **True/False**: If $a = bq + r$ then $q$ is the quotient and $r$ is the remainder.
+    
+    $$ 7 = 3(1) + 4 \quad \text{not remainder} \quad 0 \leq 4 / 3 $$
+    
+    **Example**: What day of the week will it be in 7001 days?
+    
+    $$ 7001 = 7(1000) + 1 $$  
+    A thousand weeks and **1 day**.
+    
+    Thursday
+    
+    #### College Algebra Example:  
+    $$ i = \sqrt{-1} $$
+    
+    - $i^0 = 1$
+    - $i^1 = i$
+    - $i^2 = -1$
+    - $i^3 = -i$
+    - $i^4 = 1 \quad (\text{4 acts like } 0)$
+    
+    - $i^{400} = i^{(4 \times 100)} = (i^4)^{100} = 1$
+    - $i^{401} = i^{(4 \times 100) + 1} = i^1 = i$
+    - $i^{402} = i^2 = -1$
+    - $i^{403} = i^3 = -i$
+    
+    ---
+    
+    **Example**: Find five numbers that have remainder $1$ when divided by $3$.
+    $$ 1, 4, 7, 10, 13 $$
+    
+    ---
+    
+    **Theorem (HW \#1.1.10)**: Let $n \in \mathbb{Z}$ with $n > 0$.  
+    Two integers leave the same remainder when divided by $n$ 
+    
+    $$ \Leftrightarrow $$  
+    Their difference is a multiple of $n$.
+    
+    **Example**: Let $a \in \mathbb{Z}$. Do $a + 1$ and $a + 19$ leave the same remainder when divided by $9$?
+    
+    Yes, 
+    $$ (a + 19) - (a + 1) = 18 = 2 \cdot 9 $$  
+    which is a multiple of $9$.
+    
+    ---
+    
+    **Example**: Find 3 more numbers with the same remainder.
+    
+    - $a - 8 \quad a + 1 \quad a + 10 \quad a + 19 \quad a + 28$
+    
+    ---
+    
+    Another way to view the theorem:  
+    Adding the divisor does not change the remainder.
+    
+    ### Proof & Theorem ($\Rightarrow$)
+    Suppose $a$ and $c$ are integers that leave the same remainder when divided by $n$ (modulo $n$). Call it $r$.
+    
+    **Goal**: Show $a - c$ is a multiple of $n$.
+    
+    By the Division Algorithm (D.A.), when $a$ is divided by $n$, there is a quotient $q_a \in \mathbb{Z}$ such that:
+    $$ a = nq_a + r $$
+    
+    Likewise, by the D.A., when $c$ is divided by $n$, there is a quotient $q_c \in \mathbb{Z}$ such that:
+    $$ c = nq_c + r $$
+    
+    So:
+    $$ a - c = (nq_a + r) - (nq_c + r) = n(q_a - q_c) $$
+    
+    Hence, $a - c$ is a multiple of $n$. $\blacksquare$
+</div>
+{% endblock %}

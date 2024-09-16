@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+
+{% block title %}Omnipedia - W2D3 - August 30 Notes{% endblock %}
+
+{% block content %}
+<div class="page-container responsive-margins">
+    # Week 2 Friday
+
+    ### Definition:
+    Let $p \in \mathbb{Z}$, $p \neq 0, \pm 1$. Then $p$ is **prime**, provided that for all $d \in \mathbb{Z}$, if $d \mid p$, then $d = \pm 1$ or $d = \pm p$.
+    
+    ---
+    
+    In advanced abstract algebra, this is not the definition of prime; it is the definition of **irreducible**.
+    
+    ---
+    
+    ### About $\pm$:
+    $\pm 2$ doesn’t make sense.  
+    Instead, think: "2 or -2."
+    
+    For example:  
+    $5 = \pm 2$ means $5 = 2$ or $5 = -2$.  
+    So $X = \pm 2$ means $X = 2$ or $X = -2$.
+    
+    ---
+    
+    **Example**: Find the following:
+    - $(3, 1) = 1$
+    - $(3, 2) = 1$
+    - $(3, 3) = 3$
+    - $(3, 4) = 1$
+    - $(3, 5) = 1$
+    - $(3, 6) = 3$
+    - $(3, 7) = 1$
+    - $(3, 8) = 1$
+    
+    This pattern holds since 3 is prime.
+    
+    ---
+    
+    ### Lemma:
+    If $p$ is prime, then...
+    For all $a \in \mathbb{Z}$, $(p, a) = 1$ or $(p, a) = |p|$.
+    
+    ---
+    
+    **Proof** (for positive primes):  
+    Let $p \in \mathbb{Z}^+$ and assume $p$ is prime. Let $a \in \mathbb{Z}$.  
+    Set $d = (p, a)$. **Goal**: $d = 1$ or $d = p$.
+    
+    Since $d$ is a GCD, it is a common divisor (CD), so $d \mid p$ and $d \mid a$.
+    
+    Since $p$ is prime and $d \mid p$, by the definition of primes,  
+    $d = \pm 1$ or $d = \pm p$. Since GCDs are always positive, $d = 1$ or $d = p$. $\blacksquare$
+    
+    ---
+    
+    ### Thm (Equivalent Condition for Primeness):
+    Let $p \in \mathbb{Z}$, $p \neq 0, \pm 1$. Then:
+    
+    $p$ is prime $\Leftrightarrow$ for all $a, b \in \mathbb{Z}$,  
+    $p \mid ab \Rightarrow p \mid a$ or $p \mid b$.
+    
+    This theorem is about divisors of $p$ and about multiples of $p$.
+    
+    ---
+    
+    This is the definition of primes in advanced abstract algebra.
+    
+    **Proof** ($\Rightarrow$ only):  
+    Assume $p$ is prime and assume $p > 0$ to make it easier. Let $a, b \in \mathbb{Z}$ and assume $p \mid ab$.  
+    **Goal**: $p \mid a$ or $p \mid b$.
+    
+    **Idea**: Consider $d = (p, a)$. By the Lemma, since $p$ is prime, $d = 1$ or $d = p$.
+    
+    - **Case $d = 1$**:  
+      Thus, we have $(p, a) = 1$ and $p \mid ab$.  
+      By Thm 1.4, $p \mid b$, as desired.
+    
+    - **Case $d = p$**:  
+      Since $d$ is the GCD, it's a common divisor (CD), so $d \mid p$ and $d \mid a$.  
+      But $d = p$, so $p \mid a$, as desired. $\blacksquare$
+    
+    ---
+    
+    ### The Zero Factor Property for $\mathbb{Z}$ (or $\mathbb{Q}, \mathbb{R}, \mathbb{C}$):
+    For all $a, b \in \mathbb{Z}$, if $ab = 0$, then $a = 0$ or $b = 0$.
+    
+    ---
+    
+    **Example**: Solve $X^2 = 5X - 6$.
+    
+    $$ X^2 - 5X + 6 = 0 $$  
+    $$(X - 3)(X - 2) = 0$$
+    
+    By the Zero Factor Property (ZFP), $X - 3 = 0$ or $X - 2 = 0$.
+    
+    So $X = 3$ or $X = 2$.
+    
+    ---
+    
+    **Note**: Primes have a similar property:
+    
+    - **ZFP**: $ab = 0 \Rightarrow a = 0$ or $b = 0$.
+    - **Prime**: $p \mid ab \Rightarrow p \mid a$ or $p \mid b$.
+    
+    ---
+    
+    **Example**:  
+    Find the integers such that $X^2 - 5X + 6$ is a multiple of 7.
+    
+    Since 7 is prime:
+    $$ 7 \mid (X^2 - 5X + 6) \Leftrightarrow 7 \mid (X - 3)(X - 2) $$  
+    $$ \Leftrightarrow 7 \mid (X - 3) \text{ or } 7 \mid (X - 2)  \Leftrightarrow $$  
+    $$ X - 3 = 7k \text{ or } X - 2 = 7k \text{ for some } k \in \mathbb{Z} $$  
+    $$ X = 7k + 3 \text{ or } X = 7k + 2 \text{ for some } k \in \mathbb{Z} $$
+    
+    Thus, $X$ has remainder 2 or 3 when divided by 7.
+    
+    ---
+    
+    ### Thm 1.8: The Fundamental Theorem of Arithmetic:
+    Every integer except 0 and $\pm 1$ can be expressed uniquely as a product of primes.
+    
+    ---
+    
+    **Note**: How about 7? Can it be expressed as a product of primes?  
+    "Yes," it's a product of 1 prime, itself.
+    
+    ---
+    
+    ### Uniqueness:
+    $$ 6 = (2)(3) = (3)(2) = (-2)(-3) = (-3)(-2) $$
+    
+    ---
+    
+    **Example**:  
+    $$ 40 = 2 \cdot 2 \cdot 2 \cdot 5 = 2^3 \cdot 5^1 $$$$ 40^2 = 2^6 \cdot 5^2 $$
+    
+    ---
+    
+    ### Lemma:
+    A squared integer will always have an even number of each prime factor.
+    
+    ---
+    
+    ### Theorem:
+    The number $\sqrt{2}$ is irrational.
+    
+    ---
+    
+    **Proof**:  
+    Suppose, by way of contradiction (BWOC), that $\sqrt{2} \in \mathbb{Q}$.
+    
+    Then $\sqrt{2} = \frac{a}{b}$ for some $a, b \in \mathbb{Z}$ with $b \neq 0$.
+    
+    Thus:
+    $$ b\sqrt{2} = a \quad \text{so} \quad 2b^2 = a^2 $$
+    
+    - $2b^2$: an odd number of factors of 2
+    - $a^2$: an even number of factors of 2
+    
+    By the Fundamental Theorem of Arithmetic, $a^2 = 2b^2$ cannot be expressed with an even number of factors of 2 and also an odd number of factors of 2. $\blacksquare$
+    
+    ---
+    
+    ### Define:
+    $$ N: \mathbb{Z} \to \mathbb{N} $$  
+    $N(a)$ = the number of factors of 2 in $a$.
+    
+    ---
+    
+    ### Lemma:
+    $$ N(ab) = N(a) + N(b) $$
+    
+    ---
+    
+    - $N(a^2) = 2N(a)$
+    - $N(2b^2) = N(2) + N(b^2) = 1 + 2N(b)$
+    
+    ---
+    
+    **Example**:  
+    $$ N(12) = 2 $$  
+    (since $12 = 2^2 \cdot 3$)
+</div>
+{% endblock %}

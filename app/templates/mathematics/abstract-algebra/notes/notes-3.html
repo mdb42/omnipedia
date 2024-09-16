@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block title %}Omnipedia - W1D3 - August 23 Notes{% endblock %}
+
+{% block content %}
+<div class="page-container responsive-margins">
+    # Week 1 Friday
+
+    _HW: Read §1.2_
+    
+    ### §1.2 Divisibility
+    
+    **Definition**:  
+    Let $a, b \in \mathbb{Z}$ with $b \neq 0$. We say $b$ divides $a$ and write:
+    $$ b \mid a $$  
+    provided that $a = bq$ for some $q \in \mathbb{Z}$.
+    
+    $$ \exists q \in \mathbb{Z} \text{ such that } a = bq $$
+    
+    **Synonyms**:
+    - $b$ divides $a$
+    - $b$ is a factor of $a$
+    - $a$ is a multiple of $b$
+    - When $a$ is divided by $b$, the remainder is $0$
+    
+    **Notation**: If $b \mid a$ is false, we write $b \nmid a$.
+    
+    **True/False**:  
+    $$ 6 / 3 = 2 $$  False!
+    
+    $$ 6 \mid 3 $$ is a statement, not a number.
+    
+    **Question**: Which is true:
+    - $6 \mid 3$
+    - $3 \mid 6$
+    
+    $$ 6 = 3q \text{ for } q \in \mathbb{Z}? $$  
+    Yes: $q = 2$.
+    
+    ---
+    
+    ### Common Properties (These are in HW 2)
+    
+    For all $a, b, c \in \mathbb{Z}$:
+    
+    1. If $a \mid b$ and $a \mid c$, then $a \mid (b + c)$.
+    
+    2. A more general version:
+       If $a \mid b$ and $a \mid c$, then $a \mid (br + cs)$ for all $r, s \in \mathbb{Z}$.
+    
+    This is the $\mathbb{Z}$-linear combination of $b$ and $c$.
+    
+    **Example**: If $a \mid b$ and $a \mid c$, then $a$ divides:
+    - $2b + 7c$
+    - $-3b + 0c$
+    - $5b - 11c$
+    
+    ---
+    
+    ### How to prove (1):
+    For all $a, b, c \in \mathbb{Z}$, if $a \mid b$ and $a \mid c$, then $a \mid (b + c)$.
+    
+    - "Let $a, b, c \in \mathbb{Z}$."
+    - Assume $a \mid b$ and $a \mid c$ $\Leftarrow$ hypothesis.
+    - Apply the definition of divides to those to get two equations.
+    - Examine $b + c$ and show that it has a factor of $a$.
+    
+    ---
+    
+    ### HW: Transitivity of "Divides"
+    If $a \mid b$ and $b \mid c$, then $a \mid c$.
+    
+    **Question**: Is "$=$" transitive?  
+    Yes.
+    
+    **Question**: Is "$\neq$" transitive?  
+    If $a \neq b$ and $b \neq c$, then $a \neq c$.
+    
+    Counterexample:
+    If $2 \neq 1$ and $2 \neq 1$, but $1 = 1$.
+    
+    ---
+    
+    ### HW: Prove or Disprove:
+    A) $a \mid b$ or $a \mid c \Rightarrow a \mid bc$
+    
+    B) $a \mid bc \Rightarrow a \mid b$ or $a \mid c$
+    
+    - e.g., $6 \mid 49$ but $6 \nmid 4$ and $6 \nmid 9$
+    
+    C) $a \mid c$ and $b \mid c \Rightarrow ab \mid c$
+    
+    - e.g., $2 \mid 2$ and $2 \mid 2$ but $2 \cdot 2 \nmid 2$
+    
+    ---
+    
+    **True/False**:  
+    $$ 3 \mid 1,002,001,002,000 $$
+    
+    Yes:  
+    **Theorem**: An integer is divisible by $3$  
+    $\Leftrightarrow$ The sum of its digits is divisible by $3$.
+    
+    ---
+    
+    **Lemma**:  
+    For all $i \in \mathbb{N}, 3 \mid (10^i - 1)$.
+    
+    One Way **Induction**:
+    
+    - Easiest Way:  
+    $$ 10^i - 1 = 1000 \ldots 000 - 1 $$
+    $$ = 999 \ldots 999 \quad \text{($i$ nines)} $$  
+    $$ = 3 \cdot (333 \ldots 333) \quad \text{($i$ threes)} $$
+    
+    ---
+    
+    ### Third Idea:
+    $$ a^n - b^n = (a - b)(a^{n-1}b + a^{n-2}b^2 + \ldots + a^1b^{n-1}) $$
+    
+    ---
+    
+    $$ 10^i - 1 = (10 - 1)(10^{i-1} + 10^{i-2} + \ldots + 10^0) $$  
+    $$ = 3 \cdot (3 \cdot 10^{i-1} + 3 \cdot 10^{i-2} + \ldots + 3 \cdot 10^0) $$  
+    which is a multiple of $3$.
+    
+    ---
+    
+    ### HW:
+    Suppose $n = D + S$ and $3 \mid D$.
+    
+    Then $3 \mid n \Leftrightarrow 3 \mid S$.
+    
+    ---
+    
+    Let $n \in \mathbb{Z}$ with decimal expansion $N = d_k d_{k-1} \dots d_1 d_0$.
+    
+    Then $3 \mid n \Leftrightarrow 3 \mid (d_k + d_{k-1} + \dots + d_1 + d_0)$.
+    
+    Proof: By the definition of the decimal number system,
+    
+    $$ N = 10^k d_k + 10^{k-1} d_{k-1} + \dots + 10^1 d_1 + d_0 $$
+    
+    $$ = (10^k - 1 + 1)d_k + (10^{k-1} - 1 + 1)d_{k-1} + \dots + (10^1 - 1 + 1)d_1 + d_0 $$
+    
+    $$ = (10^k - 1)d_k + (10^{k-1} - 1)d_{k-1} + \dots + (10^1 - 1)d_1 + d_k d_{k-1} \dots d_1 d_0 $$
+    
+    ---
+    
+    So $3 \mid (10^i - 1)$. Call this $D$.
+    
+    We have $n = D + S$.
+    
+    Since $3 \mid D$, by the **HW**,
+    
+    $$ 3 \mid n \Leftrightarrow 3 \mid S. \quad \blacksquare $$
+</div>
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block title %}Omnipedia - W2D1 - August 26 Notes{% endblock %}
+
+{% block content %}
+<div class="page-container responsive-margins">
+    # Week 2 Monday
+
+    Let’s assume: If $c \mid a$, then $c \leq |a|$.
+    
+    ---
+    
+    ### Greatest Common Divisors (GCDs)
+    
+    **Example**:  
+    $$ a = 2^3 \cdot 3^4 \cdot 7^0, \quad b = 2^5 \cdot 3^5 \cdot 7^{12} $$
+    
+    $$ GCD(a, b) = \text{Common bases, lowest power} = 3^4 $$
+    
+    $$ LCM(a, b) = \text{All bases, highest power} = 2^5 \cdot 3^5 \cdot 7^{12} $$
+    
+    $$ LCM(a, b) = \frac{ab}{GCD(a, b)} $$
+    
+    ---
+    
+    **Example**:  
+    $$ GCD(8, 12) = 4 $$
+    
+    Give 5 common divisors of 8 and 12 that are not the GCD:
+    
+    $$ -4, -2, -1, 1, 2, \textbf{4} \quad \text{(the GCD)} $$
+    
+    ---
+    
+    What about $GCD(4, 1)$?  
+    Rule: $(a, 1) = 1$.
+    
+    ### Definition:
+    Let $a, b \in \mathbb{Z}$, not both 0. The GCD of $a$ and $b$ is an integer $d$ such that:
+    
+    1. $d \mid a$ and $d \mid b$ (i.e., $d$ is a common divisor), and
+    2. For all $c \in \mathbb{Z}$, if $c \mid a$ and $c \mid b$, then $c \leq d$ (i.e., $d$ is greater than all other common divisors).
+    
+    ---
+    
+    ### Notation:
+    The GCD of $a$ and $b$ is denoted $(a, b)$.
+    
+    ---
+    
+    ### Some Simple Facts about GCDs:
+    
+    **Examples**:  
+    $$ (12, 20) = 4 $$  
+    $$ (-12, 20) = 4 $$  
+    $$ (12, -20) = 4 $$  
+    $$ (-12, -20) = 4 $$  
+    
+    $$ (a, b) = (|a|, |b|) $$
+    
+    $$ (4, 0) = 4 $$  
+    $$ (a, 0) = |a| $$  
+    $$ (4, 1) = 1 $$  
+    $$ (a, 1) = 1 $$  
+    ### Proof that $(12, 20) = 4$:
+    
+    1. **Need** $4 \mid 12$ and $4 \mid 20$.
+       - We have $12 = 4 \cdot 3$ and $20 = 4 \cdot 5$. ✔️
+    
+    2. Let $c \in \mathbb{Z}$ and assume $c \mid 12$ and $c \mid 20$.
+    
+       **Goal**: Show $c \leq 4$.
+    
+       - By definition of divisors, $12 = c q$ and $20 = c Q$ for some $q, Q \in \mathbb{Z}$.
+    
+       - We have:
+         $$ 4 = 2(12) - 20 = 2c q - c Q $$  
+         $$ = c(2q - Q) \quad \text{where} \quad (2q - Q) \in \mathbb{Z} $$
+    
+       - Which shows that $c \mid 4$. Thus $c \leq 4$. $\blacksquare$
+    
+    ---
+    
+    ### Lemma (HW):
+    If $a = bq + r$, then
+    $$ \text{Common divisors of } a \text{ and } b = \text{Common divisors of } b \text{ and } r $$
+    
+    Hence:
+    $$ (a, b) = (b, r) $$ 
+    So:
+    $$ (\text{dividend, divisor}) = (\text{divisor, remainder}) $$
+    
+    ---
+    
+    **Example**: Compute $(60, 42)$
+    - $(60, 42) = (42, 18)$
+    - $(42, 18) = (18, 6)$
+    - $(18, 6) = (6, 0)$
+    
+    Thus, $(60, 42) = 6$.
+    
+    ---
+    
+    ### Thm 1.2: The GCD Theorem
+    If $a, b \in \mathbb{Z}$, not both 0,  
+    then $(a, b) = au + bv$ for some $u, v \in \mathbb{Z}$.
+    
+    ---
+    
+    **Example**:
+    $$ (12, 20) = 12(2) + 20(-1) $$  
+    Thus, $(a, b) = 4$
+    
+    **Example**:
+    $$ (60, 42) = 60(-2) + 42(3) $$  
+    Thus, $(a, b) = 6$
+    
+    ---
+    
+    The Euclidean Algorithm to express GCDs as a linear combination.
+    
+    ### Example: 
+    Find $(710, 507)$, express as a linear combination.
+    
+    We start by applying the Euclidean Algorithm:
+    $$ 710 = 507(1) + 203 $$  
+    $$ 507 = 203(2) + 101 $$  
+    $$ 203 = 101(2) + 1 $$  
+    $$ 101 = 1(101) + 0 $$
+    
+    The last nonzero remainder is the GCD, so $(710, 507) = 1$.
+    
+    Now, express this as a linear combination:
+    
+    Starting from the last remainder:
+    $$ 1 = 203 + 101(-2) $$
+    
+    Substitute $203 = 507 - 2(203)$:
+    $$ 1 = 203 + [507 - 203(-2)](-2) $$  
+    $$ = 203(5) + 507(-2) $$
+    
+    Substitute $710 = 507 + 203(-1)$:
+    $$ 1 =   + 507(-2) $$  
+    $$ = 710(5) + 507(-7) $$
+    
+    Thus, the linear combination is:
+    $$ 710(5) + 507(-7) = 1 $$
+</div>
+{% endblock %}

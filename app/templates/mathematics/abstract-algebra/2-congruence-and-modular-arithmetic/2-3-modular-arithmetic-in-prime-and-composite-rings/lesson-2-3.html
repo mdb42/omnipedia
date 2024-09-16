@@ -1,0 +1,370 @@
+{% extends 'base.html' %}
+
+{% block title %}Omnipedia - Arithmetic in Prime and Composite Rings{% endblock %}
+
+{% block content %}
+<div class="page-container responsive-margins">
+  <div class="text-center">
+    <h1 class="display-4 py-4">§2.3 Arithmetic in ℤ<sub>p</sub> and ℤ<sub>n</sub></h1>
+  </div>
+
+  <div>
+    <h2>ℤ<sub>p</sub> (p Prime) and ℤ<sub>n</sub></h2>
+    <p>
+      We now present some facts about the structure of ℤ<sub>n</sub> (particularly when \(n\) is prime) that will
+      provide a model for our future work. First, however, we make a change of notation.
+    </p>
+    <p>
+      We have been very careful to distinguish integers in ℤ and classes in ℤ<sub>n</sub> and have even used different
+      symbols for the operations in the two systems. By now, however, you should be reasonably comfortable with the
+      fundamental ideas and familiar with arithmetic in ℤ<sub>n</sub>. So we shall adopt a new notation that is widely
+      used in mathematics, even though it has the flaw that the same symbol represents two totally different entities.
+    </p>
+    <p>
+      Whenever the context makes clear that we are dealing with ℤ<sub>n</sub>, we shall abbreviate the class notation
+      "[a]" and write simply "a." In ℤ<sub>6</sub>, for instance, we might say 6 = 0, which is certainly true for
+      classes in ℤ<sub>6</sub> even though it is nonsense if 6 and 0 are ordinary integers. We shall use an ordinary
+      plus sign for addition in ℤ<sub>n</sub> and either a small dot or juxtaposition for multiplication. For example,
+      in ℤ<sub>5</sub> we may write things like:
+    </p>
+    <p class="text-center">
+      \(4 + 1 = 0 \quad \text{or} \quad 3 \cdot 4 = 2 \quad \text{or} \quad 4 + 4 = 3\).
+    </p>
+    <p>
+      On those few occasions where this usage might cause confusion, we will return to the bracket notation for classes.
+    </p>
+    <p>
+      Working within \( \mathbb{Z}_p \), especially when \( p \) is prime, reveals key properties that differentiate it
+      from general modular systems like \( \mathbb{Z}_n \). These properties are foundational for understanding advanced
+      topics in number theory.
+    </p>
+  </div>
+
+  <div class="hline"></div>
+
+  <div class="section-spacing">
+    <h2>Example 2.3.1</h2>
+    <p>
+      In this new notation, the addition and multiplication tables for ℤ<sub>3</sub> are:
+    </p>
+
+    <div class="row">
+      <!-- Addition Table for Z3 -->
+      <div class="col-lg-6 col-md-12 table-container">
+        <h3>Addition Table for \(\mathbb{Z}_3\)</h3>
+        <table class="table table-bordered text-center">
+          <thead>
+            <tr>
+              <th>+</th>
+              <th>0</th>
+              <th>1</th>
+              <th>2</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>0</td>
+              <td>0</td>
+              <td>1</td>
+              <td>2</td>
+            </tr>
+            <tr>
+              <td>1</td>
+              <td>1</td>
+              <td>2</td>
+              <td>0</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>2</td>
+              <td>0</td>
+              <td>1</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Multiplication Table for Z3 -->
+      <div class="col-lg-6 col-md-12 table-container">
+        <h3>Multiplication Table for \(\mathbb{Z}_3\)</h3>
+        <table class="table table-bordered text-center">
+          <thead>
+            <tr>
+              <th>·</th>
+              <th>0</th>
+              <th>1</th>
+              <th>2</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+            </tr>
+            <tr>
+              <td>1</td>
+              <td>0</td>
+              <td>1</td>
+              <td>2</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>0</td>
+              <td>2</td>
+              <td>1</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="hline"></div>
+
+  <div class="section-spacing">
+    <h2>CAUTION: Exponents in \( \mathbb{Z}_n \)</h2>
+    <p>
+      **CAUTION:** Exponents are applied as ordinary integers, not modular elements. For instance, in \( \mathbb{Z}_3
+      \), \( 2^4 \) refers to multiplying 2 (in the integer sense) four times:
+    </p>
+    <p class="text-center">
+      \( 2 \cdot 2 \cdot 2 \cdot 2 = 16 \), and \( 16 \equiv 1 \pmod{3} \).
+    </p>
+    <p>
+      This is distinct from \( 2^1 = 2 \), even though in \( \mathbb{Z}_3 \), \( 4 \equiv 1 \). Be cautious about
+      interpreting exponents in modular arithmetic, as they follow regular integer rules, not modular equivalence.
+    </p>
+  </div>
+
+  <div class="hline"></div>
+
+  <div class="section-spacing">
+    <h2>The Structure of ℤ<sub>p</sub> When p Is Prime</h2>
+    <p>
+      Some of the \(\mathbb{Z}_n\) do not share all the nice properties of \(\mathbb{Z}\). For instance, the product of
+      nonzero integers in \(\mathbb{Z}\) is always nonzero, but in \(\mathbb{Z}_6\), we have \(2 \cdot 3 = 0\) even
+      though
+      \(2 \neq 0\) and \(3 \neq 0\). On the other hand, the multiplication table on page 34 shows that the product of
+      nonzero elements in \(\mathbb{Z}_5\) is always nonzero. Indeed, \(\mathbb{Z}_5\) has a much stronger property than
+      \(\mathbb{Z}\). When \(a \neq 0\), the equation \(ax = 1\) has a solution in \(\mathbb{Z}\) if and only if \(a =
+      \pm1\). But the multiplication table for \(\mathbb{Z}_5\) shows that, for any \(a \neq 0\), the equation \(ax =
+      1\)
+      has a solution in \(\mathbb{Z}_5\); for example:
+    </p>
+    <p class="text-center">
+      \(x = 3\) is a solution of \(2x = 1\) <br> \(x = 4\) is a solution of \(4x = 1\).
+    </p>
+    <p>
+      More generally, whenever \(n\) is prime, \(\mathbb{Z}_n\) has special properties:
+    </p>
+  </div>
+
+  <div class="hline"></div>
+
+  <div class="section-spacing">
+    <h2>Theorem 2.8</h2>
+    <p>If \(p > 1\) is an integer, then the following conditions are equivalent:*</p>
+    <ol>
+      <li>\(p\) is prime.</li>
+      <li>For any \(a \neq 0\) in \(\mathbb{Z}_p\), the equation \(ax = 1\) has a solution in \(\mathbb{Z}_p\).</li>
+      <li>Whenever \(bc = 0\) in \(\mathbb{Z}_p\), then \(b = 0\) or \(c = 0\).</li>
+    </ol>
+
+    <p>
+      The proof of this theorem illustrates the two basic techniques for proving statements that involve
+      \(\mathbb{Z}_n\):
+    </p>
+
+    <ul>
+      <li>Translate equations in \(\mathbb{Z}_n\) into equivalent congruence statements in \(\mathbb{Z}\). Then the
+        properties of congruence and arithmetic in \(\mathbb{Z}\) can be used. The bracket notation for elements of
+        \(\mathbb{Z}_n\) may be necessary to avoid confusion.</li>
+      <li>Use the arithmetic properties of \(\mathbb{Z}_n\) directly, without involving arithmetic in \(\mathbb{Z}\). In
+        this case, the bracket notation in \(\mathbb{Z}_n\) isn't needed.</li>
+    </ul>
+  </div>
+
+  <div class="hline"></div>
+
+  <div class="section-spacing">
+    <h3>Proof of Theorem 2.8</h3>
+    <p><strong>(1) ⇒ (2)</strong> We use the first technique. Suppose \(p\) is prime and \([a] \neq [0]\) in
+      \(\mathbb{Z}_p\). Then in \(\mathbb{Z}\), \(a \not\equiv 0 \pmod{p}\) by Theorem 2.3. Hence, \(p \nmid a\) by the
+      definition of congruence. Now the gcd of \(a\) and \(p\) is a positive divisor of \(p\) and thus must be either
+      \(p\) or 1. Since \((a, p)\) also divides \(a\) and \(p \nmid a\), we must have \((a, p) = 1\). By Theorem 1.2,
+      \(au
+      + pv = 1\) for some integers \(u\) and \(v\). Hence, \(au - 1 = p(-v)\), so that \(au \equiv 1 \pmod{p}\).
+      Therefore, \([au] = [1]\) in \(\mathbb{Z}_p\) by Theorem 2.3. Thus \([a][u] = [au] = [1]\), so that \(x = [u]\) is
+      a
+      solution of \([a]x = [1]\).</p>
+
+    <p><strong>(2) ⇒ (3)</strong> We use the second technique. Suppose \(ab = 0\) in \(\mathbb{Z}_p\). If \(a = 0\),
+      there
+      is nothing to prove. If \(a \neq 0\), then by (2) there exists \(u \in \mathbb{Z}_p\) such that \(au = 1\). Then:
+    </p>
+    <p class="text-center">
+      \(0 = u \cdot 0 = u(ab) = (ua)b = (au)b = 1 \cdot b = b\)
+    </p>
+    <p>In every case, therefore, we have \(a = 0\) or \(b = 0\).</p>
+
+    <p><strong>(3) ⇒ (1)</strong> Back to the first technique. Suppose that \(b\) and \(c\) are any integers and that
+      \(p
+      \mid bc\). Then \(bc \equiv 0 \pmod{p}\). So by Theorem 2.3:</p>
+    <p class="text-center">
+      \([b][c] = [bc] = [0]\) in \(\mathbb{Z}_p\).
+    </p>
+    <p>Hence, by (3), we have \([b] = [0]\) or \([c] = [0]\). Thus, \(b \equiv 0 \pmod{p}\) or \(c \equiv 0 \pmod{p}\)
+      by
+      Theorem 2.3, which means that \(p \mid b\) or \(p \mid c\) by the definition of congruence. Therefore, \(p\) is
+      prime by Theorem 1.5. \(\blacksquare\)</p>
+  </div>
+
+  <div class="hline"></div>
+
+  <div class="section-spacing">
+    <h2>The Structure of ℤ<sub>n</sub></h2>
+    <p>
+      When \(n\) is not prime, the equation \(ax = 1\) need not have a solution in \(\mathbb{Z}_n\). For instance, the
+      equation \(2x = 1\) has no solution in \(\mathbb{Z}_4\), as you can easily verify. The next result tells us
+      exactly
+      when \(ax = 1\) does have a solution in \(\mathbb{Z}_n\). For clarity, we use bracket notation.
+    </p>
+    <p><em>*See page 508 in Appendix A for the meaning of "the following conditions are equivalent" and what must be
+        done
+        to prove such a statement.</em></p>
+  </div>
+
+  <div class="hline"></div>
+
+  <!-- Theorem 2.9 -->
+  <div class="section-spacing">
+    <h2>Theorem 2.9</h2>
+    <p>
+      Let \(a\) and \(n\) be integers with \(n > 1\). Then:
+    </p>
+    <p class="text-center">
+      The equation \([a]x = [1]\) has a solution in \(\mathbb{Z}_n\) if and only if \((a, n) = 1\) in \(\mathbb{Z}\).
+    </p>
+
+    <h3>Proof of Theorem 2.9</h3>
+    <p>Since this is an "if and only if" statement, the proof has two parts.</p>
+
+    <p>First, we assume that the equation has a solution and show that \((a, n) = 1\).
+      If \([w]\) is a solution of \([a]x = [1]\), then:
+    </p>
+    <p class="text-center">
+      \([a][w] = [1]\)
+    </p>
+    <p class="text-center">
+      \(aw = [1] \quad \text{[Multiplication in } \mathbb{Z}_n]\)
+    </p>
+    <p class="text-center">
+      \(aw = 1 \ (\text{mod} \ n) \text{ in } \mathbb{Z} \quad \text{[Theorem 2.3]}\)
+    </p>
+    <p class="text-center">
+      \(aw - 1 = kn \text{ for some integer } k \quad \text{[Definition of congruence]}\)
+    </p>
+    <p class="text-center">
+      \(aw + n(-k) = 1 \quad \text{[Rearrange terms]}\)
+    </p>
+
+    <p>Denote \((a, n)\) by \(d\). Since \(d\) is a common divisor of \(a\) and \(n\), there are integers \(r\) and
+      \(s\) such that \(dr = a\) and \(ds = n\). So we have:</p>
+    <p class="text-center">
+      \(aw + n(-k) = 1\)
+    </p>
+    <p class="text-center">
+      \(d r w + d s(-k) = 1\)
+    </p>
+    <p class="text-center">
+      \(d(r w + s(-k)) = 1\)
+    </p>
+
+    <p>So \(d \mid 1\). Since \(d\) is positive by definition, we must have \(d = 1\), that is, \((a, n) = 1\).</p>
+
+    <p>
+      Now we assume that \((a, n) = 1\) and show that \([a]x = [1]\) has a solution in \(\mathbb{Z}_n\). Actually, we've
+      already done this. In the proof of \((1) \Rightarrow (2)\) of Theorem 2.8, the primeness of \(p\) is used only to
+      show that \((a, p) = 1\). From there on, the proof is valid in any \(\mathbb{Z}_n\) where \((a, n) = 1\), and
+      shows that \([a]x = [1]\) has a solution in \(\mathbb{Z}_n\).
+    </p>
+  </div>
+
+  <div class="hline"></div>
+
+  <!-- Units and Zero Divisors -->
+  <div class="section-spacing">
+    <h2>Units and Zero Divisors</h2>
+    <p>
+      Some special terminology is often used when dealing with certain equations. An element \(a\) in \(\mathbb{Z}_n\)
+      is called a <strong>unit</strong> if the equation \(ax = 1\) has a solution. An element \(a\) is a unit if there
+      is an element \(b\) in \(\mathbb{Z}_n\) such that \(ab = 1\). In other words, \(a\) is the inverse of \(b\). Note
+      that \(ab = 1\) also says that \(b\) is a unit (with inverse \(a\)).
+    </p>
+  </div>
+
+  <div class="hline"></div>
+
+  <!-- Example 2.3.2 -->
+  <div class="section-spacing">
+    <h2>Example 2.3.2</h2>
+    <p>
+      Both 2 and 8 are units in \(\mathbb{Z}_{15}\) because \(2 \cdot 8 = 1\). 8 is the inverse of 2 and 2 is the
+      inverse of 8. Similarly, 3 is a unit in \(\mathbb{Z}_4\) because \(3 \cdot 3 = 1\). So 3 is its own inverse.
+    </p>
+  </div>
+
+  <div class="hline"></div>
+  
+  <div class="section-spacing">
+    <h2>Example 2.3.3</h2>
+    <p>
+      Part (2) of Theorem 2.8 says that when \(p\) is prime, every nonzero element of \(\mathbb{Z}_p\) is a unit.
+    </p>
+  </div>
+
+  <div class="hline"></div>
+
+  <!-- Theorem 2.10: Restatement in Terms of Units -->
+  <div class="section-spacing">
+    <h2>Theorem 2.10</h2>
+    <p>
+      Let \(a\) and \(n\) be integers with \(n > 1\). Then:
+    </p>
+    <p class="text-center">
+      \([a] \text{ is a unit in } \mathbb{Z}_n \text{ if and only if } (a, n) = 1 \text{ in } \mathbb{Z}\).
+    </p>
+
+    <p>A nonzero element \(a\) of \(\mathbb{Z}_n\) is called a <strong>zero divisor</strong> if the equation \(ax = 0\)
+      has a nonzero solution (that is, if there is a nonzero element \(c\) in \(\mathbb{Z}_n\) such that \(ac = 0\)).
+    </p>
+  </div>
+
+  <div class="hline"></div>
+
+  <!-- Example 2.3.4: Zero Divisors in Z_15 and Z_4 -->
+  <div class="section-spacing">
+    <h2>Example 2.3.4</h2>
+    <p>
+      Both 3 and 5 are zero divisors in \(\mathbb{Z}_{15}\) because \(3 \cdot 5 = 0\). Similarly, 2 is a zero divisor in
+      \(\mathbb{Z}_4\) because \(2 \cdot 2 = 0\).
+    </p>
+  </div>
+
+  <div class="hline"></div>
+
+  <!-- Example 2.3.5: No Zero Divisors in Z_p -->
+  <div class="section-spacing">
+    <h2>Example 2.3.5</h2>
+    <p>
+      Part (3) of Theorem 2.8 says that when \(p\) is prime, there are no zero divisors in \(\mathbb{Z}_p\).
+    </p>
+  </div>
+
+</div>
+
+
+</div>
+{% endblock %}

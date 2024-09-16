@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Omnipedia - 2.2 Exercises{% endblock %}
+
+{% block content %}
+<div class="page-container responsive-margins">
+    #### Exercises
+
+    A. 1. Write out the addition and multiplication tables for
+          (a) ℤ₂    (b) ℤ₄    (c) ℤ₇    (d) ℤ₁₂
+    
+       In Exercises 2-8, solve the equation.
+    
+    2. x² ⊕ x = [0] in ℤ₄
+    3. x² = [1] in ℤ₈
+    4. x⁴ = [1] in ℤ₅
+    5. x² ⊕ [3] ⊙ x ⊕ [2] = [0] in ℤ₆
+    6. x² ⊕ [8] ⊙ x = [0] in ℤ₉
+    7. x³ ⊕ x² ⊕ x ⊕ [1] = [0] in ℤ₈
+    8. x³ + x² = [2] in ℤ₁₀
+    
+    9. (a) Find an element [a] in ℤ₇ such that every nonzero element of ℤ₇ is a power of [a].
+       (b) Do part (a) in ℤ₅.        (c) Can you do part (a) in ℤ₆?
+    
+    10. Prove parts 3, 7, 8, and 9 of Theorem 2.7.
+    
+    11. Solve the following equations.
+        (a) x ⊕ x ⊕ x = [0] in ℤ₃
+        (b) x ⊕ x ⊕ x ⊕ x = [0] in ℤ₄
+        (c) x ⊕ x ⊕ x ⊕ x ⊕ x = [0] in ℤ₅
+    
+    12. Prove or disprove: If [a] ⊙ [b] = [0] in ℤ<sub>n</sub>, then [a] = [0] or [b] = [0].
+    
+    13. Prove or disprove: If [a] ⊙ [b] = [a] ⊙ [c] and [a] ≠ [0] in ℤ<sub>n</sub>, then [b] = [c].
+    
+    B. 14. Solve the following equations.
+        (a) x² + x = [0] in ℤ₅
+        (b) x² + x = [0] in ℤ₆
+        (c) If p is prime, prove that the only solutions of x² + x = [0] in ℤ<sub>p</sub> are [0] and [p - 1].
+    
+    15. Compute the following products.
+        (a) ([a] ⊕ [b])² in ℤ₂
+        (b) ([a] ⊕ [b])³ in ℤ₃    [Hint: Exercise 11(a) may be helpful.]
+        (c) ([a] ⊕ [b])⁵ in ℤ₅    [Hint: See Exercise 11(c).]
+        (d) Based on the results of parts (a)–(c), what do you think ([a] ⊕ [b])<sup>r</sup> is equal to in ℤ<sub>r</sub>?
+    
+    16. (a) Find all [a] in ℤ₅ for which the equation [a] ⊙ x = [1] has a solution. Then do the same thing for
+        (b) ℤ₄        (c) ℤ₃        (d) ℤ₆
+    
+</div>
+{% endblock %}

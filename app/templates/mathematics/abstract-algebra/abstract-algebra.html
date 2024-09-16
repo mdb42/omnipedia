@@ -1,0 +1,767 @@
+{% extends 'base.html' %}
+
+{% block title %}Omnipedia - Abstract Algebra{% endblock %}
+
+{% block content %}
+<div class="page-container responsive-margins">
+    <div class="text-center">
+        <h1 class="display-4 py-4">Introduction to Abstract Algebra</h1>
+    </div>
+    <br>
+    <div>
+        <h2 class="text-center">Welcome</h2>
+        <p>
+            Greetings! This area is to support our collaboration in MTH 532 at Missouri State University. I'll do my
+            best to keep it updated after each class session. If you have any ideas for things to add or spot something
+            that needs correction, please let me know. I'm always open to contributions and suggestions.
+        </p>
+    </div>
+    <br>
+    <div class="hline"></div>
+    <br>
+    <div>
+        <h2 class="text-center">Resources</h2>
+    </div>
+    <div class="unit-card">
+        <div>
+            <h3 class="text-center">1. Arithmetic Revisited</h3>
+            <p>
+                This unit revisits fundamental concepts of arithmetic from an advanced perspective, laying the
+                groundwork for abstract algebra. We'll explore the Division Algorithm, divisibility, and prime numbers,
+                deepening our understanding of the integers' structure. These concepts are crucial for developing
+                algebraic thinking and will serve as a foundation for more complex algebraic structures we'll encounter
+                later in the course.
+            </p>
+        </div>
+        <div class="row">
+            <div class="col-md-4 text-center mb-3">
+                <div class="lesson-card">
+                    <h4>§1.1 The Division Algorithm</h4>
+                    <br>
+                    <div class="card-body">
+                        <div class="scrollable-text">
+                            <p>
+                                The Division Algorithm is a key concept in number theory that describes the relationship
+                                between a dividend, divisor, quotient, and remainder. It forms the basis for
+                                understanding divisibility and modular arithmetic.
+                            </p>
+                        </div>
+                        <div class="lesson-btn-group">
+                            <a href="{{ url_for('lesson_1_1') }}" class="lesson-btn"
+                                aria-label="Lesson 1.1 The Division Algorithm">
+                                <i class="fas fa-book" aria-hidden="true"></i> Lesson
+                            </a>
+                            <a href="{{ url_for('exercises_1_1') }}" class="lesson-btn"
+                                aria-label="Exercises 1.1 The Division Algorithm">
+                                <i class="fas fa-tasks" aria-hidden="true"></i> Exercises
+                            </a>
+                            <a href="{{ url_for('review_1_1') }}" class="lesson-btn"
+                                aria-label="Review 1.1 The Division Algorithm">
+                                <i class="fas fa-graduation-cap" aria-hidden="true"></i> Review
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-center mb-3">
+                <div class="lesson-card">
+                    <h4>§1.2 Divisibility</h4>
+                    <br>
+                    <div class="card-body">
+                        <div class="scrollable-text">
+                            <p>
+                                Divisibility is a fundamental property in number theory. It explores when one integer
+                                can be divided by another without a remainder, leading to important concepts like
+                                factors and multiples.
+                            </p>
+                        </div>
+                        <div class="lesson-btn-group">
+                            <a href="{{ url_for('lesson_1_2') }}" class="lesson-btn"
+                                aria-label="Lesson 1.2 Divisibility">
+                                <i class="fas fa-book" aria-hidden="true"></i> Lesson
+                            </a>
+                            <a href="{{ url_for('exercises_1_2') }}" class="lesson-btn"
+                                aria-label="Exercises 1.2 Divisibility">
+                                <i class="fas fa-tasks" aria-hidden="true"></i> Exercises
+                            </a>
+                            <a href="{{ url_for('review_1_2') }}" class="lesson-btn"
+                                aria-label="Review 1.2 Divisibility">
+                                <i class="fas fa-graduation-cap" aria-hidden="true"></i> Review
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-center mb-3">
+                <div class="lesson-card">
+                    <h4>§1.3 Primes</h4>
+                    <br>
+                    <div class="card-body">
+                        <div class="scrollable-text">
+                            <p>
+                                Prime numbers are the building blocks of arithmetic. This section explores their unique
+                                properties, methods of identification, and their crucial role in various mathematical
+                                applications.
+                            </p>
+                        </div>
+                        <div class="lesson-btn-group">
+                            <a href="{{ url_for('lesson_1_3') }}" class="lesson-btn" aria-label="Lesson 1.3 Primes">
+                                <i class="fas fa-book" aria-hidden="true"></i> Lesson
+                            </a>
+                            <a href="{{ url_for('exercises_1_3') }}" class="lesson-btn"
+                                aria-label="Exercises 1.3 Primes">
+                                <i class="fas fa-tasks" aria-hidden="true"></i> Exercises
+                            </a>
+                            <a href="{{ url_for('review_1_3') }}" class="lesson-btn" aria-label="Review 1.3 Primes">
+                                <i class="fas fa-graduation-cap" aria-hidden="true"></i> Review
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="unit-card">
+        <div>
+            <h3 class="text-center">2. Congruence and Modular Arithmetic</h3>
+            <p>
+                In this unit, we delve into the world of congruences and modular arithmetic, powerful tools that extend
+                our understanding of number relationships. We'll explore how numbers behave when divided by a fixed
+                value (the modulus), leading to the concept of congruence classes. This unit introduces a new way of
+                thinking about equality and sets the stage for group theory. Modular arithmetic has wide-ranging
+                applications, from cryptography to computer science, making it a crucial bridge between pure mathematics
+                and practical applications.
+            </p>
+        </div>
+        <div class="row">
+            <div class="col-md-4 text-center mb-3">
+                <div class="lesson-card">
+                    <h4>§2.1 Congruence</h4>
+                    <br>
+                    <div class="card-body">
+                        <div class="scrollable-text">
+                            <p>
+                                Congruence introduces a new way of comparing numbers based on their remainders. This
+                                concept is essential for understanding modular arithmetic and has applications in
+                                cryptography and computer science.
+                            </p>
+                        </div>
+                        <div class="lesson-btn-group">
+                            <a href="{{ url_for('lesson_2_1') }}" class="lesson-btn" aria-label="Lesson 2.1 Congruence">
+                                <i class="fas fa-book" aria-hidden="true"></i> Lesson
+                            </a>
+                            <a href="{{ url_for('exercises_2_1') }}" class="lesson-btn"
+                                aria-label="Exercises 2.1 Congruence">
+                                <i class="fa fa-tasks" aria-hidden="true"></i> Exercises
+                            </a>
+                            <a href="{{ url_for('review_2_1') }}" class="lesson-btn" aria-label="Review 2.1 Congruence">
+                                <i class="fas fa-graduation-cap" aria-hidden="true"></i> Review
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-center mb-3">
+                <div class="lesson-card">
+                    <h4>§2.2 Modular Arithmetic</h4>
+                    <br>
+                    <div class="card-body">
+                        <div class="scrollable-text">
+                            <p>
+                                Modular arithmetic is a system where numbers "wrap around" upon reaching a fixed value.
+                                It's widely used in computing and cryptography, providing a powerful tool for solving
+                                various mathematical problems.
+                            </p>
+                        </div>
+                        <div class="lesson-btn-group">
+                            <a href="{{ url_for('lesson_2_2') }}" class="lesson-btn"
+                                aria-label="Lesson 2.2 Modular Arithmetic">
+                                <i class="fas fa-book" aria-hidden="true"></i> Lesson
+                            </a>
+                            <a href="{{ url_for('exercises_2_2') }}" class="lesson-btn"
+                                aria-label="Exercises 2.2 Modular Arithmetic">
+                                <i class="fas fa-tasks" aria-hidden="true"></i> Exercises
+                            </a>
+                            <a href="{{ url_for('review_2_2') }}" class="lesson-btn"
+                                aria-label="Review 2.2 Modular Arithmetic">
+                                <i class="fas fa-graduation-cap" aria-hidden="true"></i> Review
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-center mb-3">
+                <div class="lesson-card">
+                    <h4>§2.3 Prime Modulus Arithmetic</h4>
+                    <br>
+                    <div class="card-body">
+                        <div class="scrollable-text">
+                            <p>
+                                Prime modulus arithmetic focuses on modular arithmetic with a prime modulus. This
+                                special case has unique properties that make it particularly useful in cryptography and
+                                number theory.
+                            </p>
+                        </div>
+                        <div class="lesson-btn-group">
+                            <a href="{{ url_for('lesson_2_3') }}" class="lesson-btn"
+                                aria-label="Lesson 2.3 Prime Modulus Arithmetic">
+                                <i class="fas fa-book" aria-hidden="true"></i> Lesson
+                            </a>
+                            <a href="{{ url_for('exercises_2_3') }}" class="lesson-btn"
+                                aria-label="Exercises 2.3 Prime Modulus Arithmetic">
+                                <i class="fas fa-tasks" aria-hidden="true"></i> Exercises
+                            </a>
+                            <a href="{{ url_for('review_2_3') }}" class="lesson-btn"
+                                aria-label="Review 2.3 Prime Modulus Arithmetic">
+                                <i class="fas fa-graduation-cap" aria-hidden="true"></i> Review
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="unit-card">
+        <div>
+            <h3 class="text-center">3. Rings</h3>
+            <p>
+                The Rings unit marks our first major step into abstract algebra proper. Here, we generalize the familiar
+                operations of addition and multiplication to more abstract settings. We'll study structures that behave
+                similarly to the integers but may have very different properties. This unit introduces you to the
+                axiomatic
+                approach in algebra, where we define structures based on the properties they satisfy rather than
+                concrete
+                examples. We'll explore various types of rings, their properties, and the relationships between
+                different
+                ring structures through isomorphisms and homomorphisms.
+            </p>
+        </div>
+        <br>
+        <div class="row">
+            <div class="col-md-4 text-center mb-3">
+                <div class="lesson-card">
+                    <h4>§3.1 Introduction to Rings</h4>
+                    <br>
+                    <div class="card-body">
+                        <div class="scrollable-text">
+                            <p>
+                                Rings are algebraic structures that generalize the arithmetic of numbers. This section
+                                introduces the concept of rings and their basic properties, setting the foundation for
+                                more advanced abstract algebra.
+                            </p>
+                        </div>
+                        <div class="lesson-btn-group">
+                            <a href="{{ url_for('lesson_3_1') }}" class="lesson-btn"
+                                aria-label="Lesson 3.1 Introduction to Rings">
+                                <i class="fas fa-book" aria-hidden="true"></i> Lesson
+                            </a>
+                            <a href="{{ url_for('exercises_3_1') }}" class="lesson-btn"
+                                aria-label="Exercises 3.1 Introduction to Rings">
+                                <i class="fas  fa-tasks" aria-hidden="true"></i> Exercises
+                            </a>
+                            <a href="{{ url_for('review_3_1') }}" class="lesson-btn"
+                                aria-label="Review 3.1 Introduction to Rings">
+                                <i class="fas fa-graduation-cap" aria-hidden="true"></i> Review
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-center mb-3">
+                <div class="lesson-card">
+                    <h4>§3.2 Basic Properties of Rings</h4>
+                    <br>
+                    <div class="card-body">
+                        <div class="scrollable-text">
+                            <p>
+                                This section delves deeper into the properties of rings, including concepts like
+                                identity elements, inverse elements, and the distributive law. These properties are
+                                crucial for understanding more complex ring structures.
+                            </p>
+                        </div>
+                        <div class="lesson-btn-group">
+                            <a href="{{ url_for('lesson_3_2') }}" class="lesson-btn"
+                                aria-label="Lesson 3.2 Basic Properties of Rings">
+                                <i class="fas fa-book" aria-hidden="true"></i> Lesson
+                            </a>
+                            <a href="{{ url_for('exercises_3_2') }}" class="lesson-btn"
+                                aria-label="Exercises 3.2 Basic Properties of Rings">
+                                <i class="fas fa-tasks" aria-hidden="true"></i> Exercises
+                            </a>
+                            <a href="{{ url_for('review_3_2') }}" class="lesson-btn"
+                                aria-label="Review 3.2 Basic Properties of Rings">
+                                <i class="fas fa-graduation-cap" aria-hidden="true"></i> Review
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-center mb-3">
+                <div class="lesson-card">
+                    <h4>§3.3 Isomorphisms and Homomorphisms</h4>
+                    <br>
+                    <div class="card-body">
+                        <div class="scrollable-text">
+                            <p>
+                                Isomorphisms and homomorphisms are functions that preserve the structure of rings. This
+                                section explores how these concepts allow us to compare and relate different ring
+                                structures.
+                            </p>
+                        </div>
+                        <div class="lesson-btn-group">
+                            <a href="{{ url_for('lesson_3_3') }}" class="lesson-btn"
+                                aria-label="Lesson 3.3 Isomorphisms and Homomorphisms">
+                                <i class="fas fa-book" aria-hidden="true"></i> Lesson
+                            </a>
+                            <a href="{{ url_for('exercises_3_3') }}" class="lesson-btn"
+                                aria-label="Exercises 3.3 Isomorphisms and Homomorphisms">
+                                <i class="fas fa-tasks" aria-hidden="true"></i> Exercises
+                            </a>
+                            <a href="{{ url_for('review_3_3') }}" class="lesson-btn"
+                                aria-label="Review 3.3 Isomorphisms and Homomorphisms">
+                                <i class="fas fa-graduation-cap" aria-hidden="true"></i> Review
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br>
+    <div class="hline"></div>
+    <br>
+    <div>
+        <h2 class="text-center">Coursework</h2>
+    </div>
+    <!-- This is the new format for the weekly cards. -->
+    <div class="row past-week-card">
+        <div class="col-md-4 text-center">
+            <h3>Week 1</h3>
+            <p>August 19 - August 23</p>
+        </div>
+        <div class="col-md-4 text-center">
+            <p>Session Notes:</p>
+            <div class="session-buttons">
+                <a href="{{ url_for('notes_1') }}" class="btn btn-outline-secondary btn-sm m-1">
+                    <i class="fas fa-book-open"></i> <span>Mon</span>
+                </a>
+                <a href="{{ url_for('notes_2') }}" class="btn btn-outline-secondary btn-sm m-1">
+                    <i class="fas fa-book-open"></i> <span>Wed</span>
+                </a>
+                <a href="{{ url_for('notes_3') }}" class="btn btn-outline-secondary btn-sm m-1">
+                    <i class="fas fa-book-open"></i> <span>Fri</span>
+                </a>
+            </div>
+        </div>
+        <div class="col-md-4 text-center">
+            <a href="{{ url_for('assignment_1') }}" class="assignment-button">
+                <h4><i class="fas fa-pencil-alt" aria-hidden="true"></i>Assignment 1</h4>
+                <p>Division Algorithm, Logic</p>
+                <p class="due-date">Submitted: August 28, 2024</p>
+            </a>
+        </div>
+    </div>
+    <!-- From here forward, we will use the information in the weeks below, but implementing the new format as demonstrated above.-->
+
+    <div class="row past-week-card">
+        <div class="col-md-4 text-center mb-3">
+            <h3>Week 2</h3>
+            <p>August 26 - August 30</p>
+        </div>
+        <div class="col-md-4 text-center">
+            <p>Session Notes:</p>
+            <div class="session-buttons">
+                <a href="{{ url_for('notes_4') }}" class="btn btn-outline-secondary btn-sm m-1">
+                    <i class="fas fa-book-open"></i> <span>Mon</span>
+                </a>
+                <a href="{{ url_for('notes_5') }}" class="btn btn-outline-secondary btn-sm m-1">
+                    <i class="fas fa-book-open"></i> <span>Wed</span>
+                </a>
+                <a href="{{ url_for('notes_6') }}" class="btn btn-outline-secondary btn-sm m-1">
+                    <i class="fas fa-book-open"></i> <span>Fri</span>
+                </a>
+            </div>
+        </div>
+        <div class="col-md-4 text-center">
+            <a href="{{ url_for('assignment_2') }}" class="assignment-button">
+                <h4><i class="fas fa-pencil-alt" aria-hidden="true"></i>Assignment 2</h4>
+                <p>Divisibility</p>
+                <p class="due-date">Submitted: September 4, 2024</p>
+            </a>
+        </div>
+    </div>
+    <div class="row past-week-card">
+        <div class="col-md-4 text-center mb-3">
+            <h3>Week 3</h3>
+            <p>September 2 - September 6</p>
+        </div>
+        <div class="col-md-4 text-center">
+            <p>Session Notes:</p>
+            <!-- Skipping a day for Labor Day -->
+
+            <div class="session-buttons"> </a>
+                <a href="{{ url_for('notes_7') }}" class="btn btn-outline-secondary btn-sm m-1">
+                    <i class="fas fa-book-open"></i> <span>Wed</span>
+                </a>
+                <a href="{{ url_for('notes_8') }}" class="btn btn-outline-secondary btn-sm m-1">
+                    <i class="fas fa-book-open"></i> <span>Fri</span>
+                </a>
+            </div>
+        </div>
+        <div class="col-md-4 text-center">
+            <a href="{{ url_for('assignment_3') }}" class="assignment-button">
+                <h4><i class="fas fa-pencil-alt" aria-hidden="true"></i>Assignment 3</h4>
+                <p>Primes</p>
+                <p class="due-date">Submitted: September 11, 2024</p>
+            </a>
+        </div>
+    </div>
+    <div class="row past-week-card">
+        <div class="col-md-4 text-center">
+            <h3>Week 4</h3>
+            <p>September 9 - September 13</p>
+        </div>
+        <div class="col-md-4 text-center">
+            <p>Session Notes:</p>
+            <div class="session-buttons">
+                <a href="{{ url_for('notes_9') }}" class="btn btn-outline-secondary btn-sm m-1">
+                    <i class="fas fa-book-open"></i> <span>Mon</span>
+                </a>
+                <a href="{{ url_for('notes_10') }}" class="btn btn-outline-secondary btn-sm m-1">
+                    <i class="fas fa-book-open"></i> <span>Wed</span>
+                </a>
+                <a href="{{ url_for('notes_11') }}" class="btn btn-outline-secondary btn-sm m-1">
+                    <i class="fas fa-book-open"></i> <span>Fri</span>
+                </a>
+            </div>
+        </div>
+        <div class="col-md-4 text-center">
+            <a href="{{ url_for('assignment_4') }}" class="assignment-button">
+                <h4><i class="fas fa-pencil-alt" aria-hidden="true"></i>Assignment 4</h4>
+                <p>Modular Arithmetic</p>
+                <p class="due-date">Submitted: September 18, 2024</p>
+            </a>
+        </div>
+    </div>
+    <!-- Current Week -->
+    <div class="row current-week-card">
+        <div class="col-md-4 text-center">
+            <h3>Week 5</h3>
+            <p>September 16 - September 20</p>
+        </div>
+        <div class="col-md-4 text-center">
+            <p>Session Notes:</p>
+            <div class="session-buttons">
+                <a href="{{ url_for('notes_12') }}" class="btn btn-outline-secondary btn-sm m-1">
+                    <i class="fas fa-book-open"></i> <span>Mon</span>
+                </a>
+                <a href="{{ url_for('notes_13') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <i class="fas fa-book-open"></i> <span>Wed</span>
+                </a>
+                <a href="{{ url_for('notes_14') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <i class="fas fa-book-open"></i> <span>Fri</span>
+                </a>
+            </div>
+        </div>
+        <div class="col-md-4 text-center">
+            <a href="{{ url_for('assignment_5') }}" class="assignment-button">
+                <h4><i class="fas fa-pencil-alt" aria-hidden="true"></i>Assignment 5</h4>
+                <p>Rings, Zero Divisors, Units</p>
+                <p class="due-date">Due: September 25, 2024</p>
+            </a>
+        </div>
+    </div>
+<!-- Upcoming Week -->
+<div class="row upcoming-week-card">
+    <div class="col-md-4 text-center">
+        <h3>Week 6</h3>
+        <p>September 23 - September 27</p>
+    </div>
+    <div class="col-md-4 text-center">
+        <p>Session Notes:</p>
+        <div class="session-buttons">
+            <a href="{{ url_for('notes_15') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                <i class="fas fa-book-open"></i> <span>Mon</span>
+            </a>
+            <a href="{{ url_for('notes_16') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                <i class="fas fa-book-open"></i> <span>Wed</span>
+            </a>
+            <a href="{{ url_for('notes_17') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                <i class="fas fa-book-open"></i> <span>Fri</span>
+            </a>
+        </div>
+    </div>
+    <div class="col-md-4 text-center">
+        <div class="assignment-button upcoming">
+            <h4><i class="fas fa-pencil-alt" aria-hidden="true"></i>Assignment 6</h4>
+            <p>Cryptography</p>
+            <p class="due-date">Not Yet Assigned</p>
+        </div>
+    </div>
+</div>
+    <div class="row upcoming-week-card">
+        <div class="col-md-4 text-center mb-3">
+            <h3>Week 7</h3>
+            <p>September 30 - October 4</p>
+        </div>
+        <div class="col-md-4 text-center">
+            <p>Session Notes:</p>
+            <div class="session-buttons">
+                <a href="{{ url_for('notes_18') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <i class="fas fa-book-open"></i> <span>Mon</span>
+                </a>
+                <a href="{{ url_for('notes_19') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <i class="fas fa-book-open"></i> <span>Wed</span>
+                </a>
+                <a href="{{ url_for('notes_20') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <i class="fas fa-book-open"></i> <span>Fri</span>
+                </a>
+            </div>
+        </div>
+        <div class="col-md-4 text-center">
+            <a href="{{ url_for('assignment_7') }}" class="assignment-button upcoming">
+                <h4><i class="fas fa-pencil-alt" aria-hidden="true"></i>Assignment 7</h4>
+                <p>Integral Domains, Fields, Polynomials, Matrices</p>
+                <p class="due-date">
+                    Not Yet Assigned
+                </p>
+            </a>
+        </div>
+    </div>
+    <div class="row upcoming-week-card">
+        <div class="col-md-4 text-center mb-3">
+            <h3>Week 8</h3>
+            <p>October 7 - October 11</p>
+        </div>
+        <div class="col-md-4 text-center">
+            <p>Session Notes:</p>
+            <div class="session-buttons">
+                <a href="{{ url_for('notes_21') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <i class="fas fa-book-open"></i> <span>Mon</span>
+                </a>
+                <a href="{{ url_for('notes_22') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <i class="fas fa-book-open"></i> <span>Wed</span>
+                </a>
+                <!-- Skipping a day for Fall Break -->
+            </div>
+        </div>
+        <div class="col-md-4 text-center">
+            <a href="{{ url_for('assignment_8') }}" class="assignment-button upcoming">
+                <h4><i class="fas fa-pencil-alt" aria-hidden="true"></i>Assignment 8</h4>
+                <p>Subrings, Quotient Rings</p>
+                <p class="due-date">
+                    Not Yet Assigned
+                </p>
+            </a>
+        </div>
+    </div>
+    <div class="row upcoming-week-card">
+        <div class="col-md-4 text-center mb-3">
+            <h3>Week 9</h3>
+            <p>October 14 - October 18</p>
+        </div>
+        <div class="col-md-4 text-center">
+            <p>Session Notes:</p>
+            <div class="session-buttons">
+                <a href="{{ url_for('notes_23') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <i class="fas fa-book-open"></i> <span>Mon</span>
+                </a>
+                <a href="{{ url_for('notes_24') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <i class="fas fa-book-open"></i> <span>Wed</span>
+                </a>
+                <a href="{{ url_for('notes_25') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <i class="fas fa-book-open"></i> <span>Fri</span>
+                </a>
+            </div>
+        </div>
+        <div class="col-md-4 text-center">
+            <a href="{{ url_for('assignment_9') }}" class="assignment-button upcoming">
+                <h4><i class="fas fa-pencil-alt" aria-hidden="true"></i>Assignment 9</h4>
+                <p>Ideals, Principal Ideals, Homomorphisms</p>
+                <p class="due-date">
+                    Not Yet Assigned
+                </p>
+            </a>
+        </div>
+    </div>
+    <div class="row upcoming-week-card">
+        <div class="col-md-4 text-center mb-3">
+            <h3>Week 10</h3>
+            <p>October 21 - October 25</p>
+        </div>
+        <div class="col-md-4 text-center">
+            <p>Session Notes:</p>
+            <div class="session-buttons">
+                <a href="{{ url_for('notes_26') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <i class="fas fa-book-open"></i> <span>Mon</span>
+                </a>
+                <a href="{{ url_for('notes_27') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <i class="fas fa-book-open"></i> <span>Wed</span>
+                </a>
+                <a href="{{ url_for('notes_28') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <i class="fas fa-book-open"></i> <span>Fri</span>
+                </a>
+            </div>
+        </div>
+        <div class="col-md-4 text-center">
+            <a href="{{ url_for('assignment_10') }}" class="assignment-button upcoming">
+                <h4><i class="fas fa-pencil-alt" aria-hidden="true"></i>Assignment 10</h4>
+                <p>More about Ideals, Congruence</p>
+                <p class="due-date">
+                    Not Yet Assigned
+                </p>
+            </a>
+        </div>
+    </div>
+
+    <div class="row upcoming-week-card">
+        <div class="col-md-4 text-center mb-3">
+            <h3>Week 11</h3>
+            <p>October 28 - November 1</p>
+        </div>
+        <div class="col-md-4 text-center">
+            <p>Session Notes:</p>
+            <div class="session-buttons">
+                <a href="{{ url_for('notes_29') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <i class="fas fa-book-open"></i> <span>Mon</span>
+                </a>
+                <a href="{{ url_for('notes_30') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <i class="fas fa-book-open"></i> <span>Wed</span>
+                </a>
+                <a href="{{ url_for('notes_31') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <i class="fas fa-book-open"></i> <span>Fri</span>
+                </a>
+            </div>
+        </div>
+        <div class="col-md-4 text-center">
+            <a href="{{ url_for('assignment_11') }}" class="assignment-button upcoming">
+                <h4><i class="fas fa-pencil-alt" aria-hidden="true"></i>Assignment 11</h4>
+                <p>First Isomorphism Theorem</p>
+                <p class="due-date">
+                    Not Yet Assigned
+                </p>
+            </a>
+        </div>
+    </div>
+
+    <div class="row upcoming-week-card">
+        <div class="col-md-4 text-center mb-3">
+            <h3>Week 12</h3>
+            <p>November 4 - November 8</p>
+        </div>
+        <div class="col-md-4 text-center">
+            <p>Session Notes:</p>
+            <div class="session-buttons">
+                <a href="{{ url_for('notes_32') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <i class="fas fa-book-open"></i> <span>Mon</span>
+                </a>
+                <a href="{{ url_for('notes_33') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <i class="fas fa-book-open"></i> <span>Wed</span>
+                </a>
+                <a href="{{ url_for('notes_34') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <i class="fas fa-book-open"></i> <span>Fri</span>
+                </a>
+            </div>
+        </div>
+        <div class="col-md-4 text-center">
+            <a href="{{ url_for('assignment_12') }}" class="assignment-button upcoming">
+                <h4><i class="fas fa-pencil-alt" aria-hidden="true"></i>Assignment 12</h4>
+                <p>Group Theory, Orders of Elements, Rubik's Cube</p>
+                <p class="due-date">
+                    Not Yet Assigned
+                </p>
+            </a>
+        </div>
+
+    </div>
+    <div class="row upcoming-week-card">
+        <div class="col-md-4 text-center mb-3">
+            <h3>Week 13</h3>
+            <p>November 11 - November 15</p>
+        </div>
+        <div class="col-md-4 text-center">
+            <p>Session Notes:</p>
+            <div class="session-buttons">
+                <a href="{{ url_for('notes_35') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <i class="fas fa-book-open"></i> <span>Mon</span>
+                </a>
+                <a href="{{ url_for('notes_36') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <i class="fas fa-book-open"></i> <span>Wed</span>
+                </a>
+                <a href="{{ url_for('notes_37') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <i class="fas fa-book-open"></i> <span>Fri</span>
+                </a>
+            </div>
+        </div>
+        <div class="col-md-4 text-center">
+            <a href="{{ url_for('assignment_13') }}" class="assignment-button upcoming">
+                <h4><i class="fas fa-pencil-alt" aria-hidden="true"></i>Assignment 13</h4>
+                <p>Cyclic Groups, Homomorphisms, Conjugation</p>
+                <p class="due-date">
+                    Not Yet Assigned
+                </p>
+            </a>
+        </div>
+    </div>
+    <div class="row upcoming-week-card">
+        <div class="col-md-4 text-center mb-3">
+            <h3>Week 14</h3>
+            <p>November 18 - November 22</p>
+        </div>
+        <div class="col-md-4 text-center">
+            <p>Session Notes:</p>
+            <div class="session-buttons">
+                <a href="{{ url_for('notes_38') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <i class="fas fa-book-open"></i> <span>Mon</span>
+                </a>
+                <a href="{{ url_for('notes_39') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <i class="fas fa-book-open"></i> <span>Wed</span>
+                </a>
+                <a href="{{ url_for('notes_40') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <i class="fas fa-book-open"></i> <span>Fri</span>
+                </a>
+            </div>
+        </div>
+        <div class="col-md-4 text-center">
+        </div>
+    </div>
+    <div class="row upcoming-week-card">
+        <div class="col-md-4 text-center mb-3">
+            <h3>Week 15</h3>
+            <p>November 25 - November 29</p>
+        </div>
+        <div class="col-md-4 text-center mb-3">
+        </div>
+        <div class="col-md-4 text-center mb-3">
+            Thanksgiving Break<br>
+        </div>
+    </div>
+    <div class="row upcoming-week-card">
+        <div class="col-md-4 text-center mb-3">
+            <h3>Week 16</h3>
+            <p>December 2 - December 6</p>
+        </div>
+        <div class="col-md-4 text-center">
+            <p>Session Notes:</p>
+            <div class="session-buttons">
+                <a href="{{ url_for('notes_41') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <i class="fas fa-book-open"></i> <span>Mon</span>
+                </a>
+                <a href="{{ url_for('notes_42') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <i class="fas fa-book-open"></i> <span>Wed</span>
+                </a>
+            </div>
+        </div>
+        <div class="col-md-4 text-center mb-3">
+            Final Exam<br>
+            Cayley's Theorem, Lagrange's Theorem, ...<br>
+        </div>
+    </div>
+    <div class="hline"></div>
+    <br>
+    <p class="text-center">
+        <a href="/">Return Home</a>
+    </p>
+    <br>
+</div>
+{% endblock %}
