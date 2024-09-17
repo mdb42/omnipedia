@@ -4,146 +4,243 @@
 
 {% block content %}
 <div class="page-container responsive-margins">
-    # Week 2 Monday
+   <div class="text-center">
+      <h1 class="display-4 py-4">Week 2 - Day 1: Greatest Common Divisors (GCD)</h1>
+   </div>
 
-    Let’s assume: If $c \mid a$, then $c \leq |a|$.
-    
-    ---
-    
-    ### Greatest Common Divisors (GCDs)
-    
-    **Example**:  
-    $$ a = 2^3 \cdot 3^4 \cdot 7^0, \quad b = 2^5 \cdot 3^5 \cdot 7^{12} $$
-    
-    $$ GCD(a, b) = \text{Common bases, lowest power} = 3^4 $$
-    
-    $$ LCM(a, b) = \text{All bases, highest power} = 2^5 \cdot 3^5 \cdot 7^{12} $$
-    
-    $$ LCM(a, b) = \frac{ab}{GCD(a, b)} $$
-    
-    ---
-    
-    **Example**:  
-    $$ GCD(8, 12) = 4 $$
-    
-    Give 5 common divisors of 8 and 12 that are not the GCD:
-    
-    $$ -4, -2, -1, 1, 2, \textbf{4} \quad \text{(the GCD)} $$
-    
-    ---
-    
-    What about $GCD(4, 1)$?  
-    Rule: $(a, 1) = 1$.
-    
-    ### Definition:
-    Let $a, b \in \mathbb{Z}$, not both 0. The GCD of $a$ and $b$ is an integer $d$ such that:
-    
-    1. $d \mid a$ and $d \mid b$ (i.e., $d$ is a common divisor), and
-    2. For all $c \in \mathbb{Z}$, if $c \mid a$ and $c \mid b$, then $c \leq d$ (i.e., $d$ is greater than all other common divisors).
-    
-    ---
-    
-    ### Notation:
-    The GCD of $a$ and $b$ is denoted $(a, b)$.
-    
-    ---
-    
-    ### Some Simple Facts about GCDs:
-    
-    **Examples**:  
-    $$ (12, 20) = 4 $$  
-    $$ (-12, 20) = 4 $$  
-    $$ (12, -20) = 4 $$  
-    $$ (-12, -20) = 4 $$  
-    
-    $$ (a, b) = (|a|, |b|) $$
-    
-    $$ (4, 0) = 4 $$  
-    $$ (a, 0) = |a| $$  
-    $$ (4, 1) = 1 $$  
-    $$ (a, 1) = 1 $$  
-    ### Proof that $(12, 20) = 4$:
-    
-    1. **Need** $4 \mid 12$ and $4 \mid 20$.
-       - We have $12 = 4 \cdot 3$ and $20 = 4 \cdot 5$. ✔️
-    
-    2. Let $c \in \mathbb{Z}$ and assume $c \mid 12$ and $c \mid 20$.
-    
-       **Goal**: Show $c \leq 4$.
-    
-       - By definition of divisors, $12 = c q$ and $20 = c Q$ for some $q, Q \in \mathbb{Z}$.
-    
-       - We have:
-         $$ 4 = 2(12) - 20 = 2c q - c Q $$  
-         $$ = c(2q - Q) \quad \text{where} \quad (2q - Q) \in \mathbb{Z} $$
-    
-       - Which shows that $c \mid 4$. Thus $c \leq 4$. $\blacksquare$
-    
-    ---
-    
-    ### Lemma (HW):
-    If $a = bq + r$, then
-    $$ \text{Common divisors of } a \text{ and } b = \text{Common divisors of } b \text{ and } r $$
-    
-    Hence:
-    $$ (a, b) = (b, r) $$ 
-    So:
-    $$ (\text{dividend, divisor}) = (\text{divisor, remainder}) $$
-    
-    ---
-    
-    **Example**: Compute $(60, 42)$
-    - $(60, 42) = (42, 18)$
-    - $(42, 18) = (18, 6)$
-    - $(18, 6) = (6, 0)$
-    
-    Thus, $(60, 42) = 6$.
-    
-    ---
-    
-    ### Thm 1.2: The GCD Theorem
-    If $a, b \in \mathbb{Z}$, not both 0,  
-    then $(a, b) = au + bv$ for some $u, v \in \mathbb{Z}$.
-    
-    ---
-    
-    **Example**:
-    $$ (12, 20) = 12(2) + 20(-1) $$  
-    Thus, $(a, b) = 4$
-    
-    **Example**:
-    $$ (60, 42) = 60(-2) + 42(3) $$  
-    Thus, $(a, b) = 6$
-    
-    ---
-    
-    The Euclidean Algorithm to express GCDs as a linear combination.
-    
-    ### Example: 
-    Find $(710, 507)$, express as a linear combination.
-    
-    We start by applying the Euclidean Algorithm:
-    $$ 710 = 507(1) + 203 $$  
-    $$ 507 = 203(2) + 101 $$  
-    $$ 203 = 101(2) + 1 $$  
-    $$ 101 = 1(101) + 0 $$
-    
-    The last nonzero remainder is the GCD, so $(710, 507) = 1$.
-    
-    Now, express this as a linear combination:
-    
-    Starting from the last remainder:
-    $$ 1 = 203 + 101(-2) $$
-    
-    Substitute $203 = 507 - 2(203)$:
-    $$ 1 = 203 + [507 - 203(-2)](-2) $$  
-    $$ = 203(5) + 507(-2) $$
-    
-    Substitute $710 = 507 + 203(-1)$:
-    $$ 1 =   + 507(-2) $$  
-    $$ = 710(5) + 507(-7) $$
-    
-    Thus, the linear combination is:
-    $$ 710(5) + 507(-7) = 1 $$
+   <div>
+      <p>In this session, we focus on the concept of the greatest common divisor (GCD). We’ll explore how to compute
+         GCDs, examine some key properties, and introduce the Euclidean Algorithm. We will also look at examples that
+         illustrate how to express the GCD as a linear combination of two numbers, which is crucial for understanding
+         number theory.</p>
+
+      <h2>Greatest Common Divisors (GCD)</h2>
+      <p>The greatest common divisor of two integers \(a\) and \(b\), denoted \((a, b)\), is the largest integer \(d\)
+         that divides both \(a\) and \(b\). To illustrate how GCDs work, let’s look at an example using prime
+         factorizations:</p>
+
+      <h3>Example: GCD and LCM of Two Numbers</h3>
+      <p>Consider the two integers:</p>
+      <div class="math-equation">
+         \[
+         a = 2^3 \cdot 3^4 \cdot 7^0, \quad b = 2^5 \cdot 3^5 \cdot 7^{12}.
+         \]
+      </div>
+      <p>To compute the GCD, we look at the common bases (2, 3, and 7) and take the lowest power for each base:</p>
+      <div class="math-equation">
+         \[
+         GCD(a, b) = 2^3 \cdot 3^4 \cdot 7^0 = 3^4.
+         \]
+      </div>
+      <p>Similarly, the least common multiple (LCM) is found by taking all bases and selecting the highest power of each
+         base:</p>
+      <div class="math-equation">
+         \[
+         LCM(a, b) = 2^5 \cdot 3^5 \cdot 7^{12}.
+         \]
+      </div>
+      <p>Notice that the GCD and LCM are related by the formula:</p>
+      <div class="math-equation">
+         \[
+         LCM(a, b) = \frac{ab}{GCD(a, b)}.
+         \]
+      </div>
+
+      <h3>Example: GCD of Simple Numbers</h3>
+      <p>Next, let’s compute the GCD of 8 and 12:</p>
+      <div class="math-equation">
+         \[
+         GCD(8, 12) = 4.
+         \]
+      </div>
+      <p>We can list several common divisors of 8 and 12: \(-4, -2, -1, 1, 2, 4\). Here, 4 is the greatest common
+         divisor. This example shows that negative numbers can also be common divisors, but we usually consider the
+         positive GCD.</p>
+
+      <h2>GCD of 1 and Any Integer</h2>
+      <p>An important special case is when one of the numbers is 1. The GCD of any integer and 1 is always 1. For
+         example:</p>
+      <div class="math-equation">
+         \[
+         GCD(4, 1) = 1.
+         \]
+      </div>
+      <p>This leads to the general rule: \(GCD(a, 1) = 1\) for any integer \(a\).</p>
+
+      <h2>Formal Definition of the GCD</h2>
+      <p>Let \(a, b \in \mathbb{Z}\), not both zero. The greatest common divisor (GCD) of \(a\) and \(b\), denoted
+         \(d\), is an integer that satisfies two properties:</p>
+      <ol>
+         <li>\(d \mid a\) and \(d \mid b\) (i.e., \(d\) divides both \(a\) and \(b\)).</li>
+         <li>For all \(c \in \mathbb{Z}\), if \(c \mid a\) and \(c \mid b\), then \(c \leq d\) (i.e., \(d\) is greater
+            than or equal to any other common divisor).</li>
+      </ol>
+
+      <h2>Notation and Simple GCD Facts</h2>
+      <p>The GCD of \(a\) and \(b\) is written \((a, b)\). We can establish a few basic facts about GCDs using this
+         notation:</p>
+
+      <h3>Examples</h3>
+      <div class="math-equation">
+         \[
+         (12, 20) = 4, \quad (-12, 20) = 4, \quad (12, -20) = 4, \quad (-12, -20) = 4.
+         \]
+      </div>
+      <p>This shows that the GCD is unaffected by the signs of the numbers. More generally, we can say:</p>
+      <div class="math-equation">
+         \[
+         (a, b) = (|a|, |b|).
+         \]
+      </div>
+      <p>Another useful fact is that \(GCD(a, 0) = |a|\). For example:</p>
+      <div class="math-equation">
+         \[
+         GCD(4, 0) = 4 \quad \text{and} \quad GCD(a, 0) = |a|.
+         \]
+      </div>
+      <p>This applies to any integer \(a\).</p>
+
+      <h2>Proof: GCD of 12 and 20 is 4</h2>
+      <p>Let’s prove that the GCD of 12 and 20 is indeed 4.</p>
+      <ol>
+         <li>We first verify that \(4 \mid 12\) and \(4 \mid 20\). Since \(12 = 4 \cdot 3\) and \(20 = 4 \cdot 5\), this
+            condition is satisfied.</li>
+         <li>Now, let \(c \in \mathbb{Z}\) and assume that \(c \mid 12\) and \(c \mid 20\). We need to show that \(c
+            \leq 4\).</li>
+         <li>By the definition of divisors, \(12 = cq\) and \(20 = cQ\) for some integers \(q\) and \(Q\). We can
+            express 4 as:</li>
+         <div class="math-equation">
+            \[
+            4 = 2(12) - 20 = 2cq - cQ = c(2q - Q).
+            \]
+         </div>
+         <li>Thus, \(c \mid 4\), meaning that \(c \leq 4\). Therefore, the greatest common divisor is 4.
+            \(\blacksquare\)</li>
+      </ol>
+
+      <h2>Lemma: Common Divisors and the Division Algorithm</h2>
+      <p>This lemma connects the GCD of two integers to their remainders from the division algorithm. Specifically, it
+         tells us that the common divisors of \(a\) and \(b\) are the same as the common divisors of \(b\) and the
+         remainder \(r\) when \(a\) is divided by \(b\). Formally:</p>
+      <div class="math-equation">
+         \[
+         \text{Common divisors of } a \text{ and } b = \text{Common divisors of } b \text{ and } r.
+         \]
+      </div>
+      <p>Thus, we can conclude that:</p>
+      <div class="math-equation">
+         \[
+         GCD(a, b) = GCD(b, r),
+         \]
+      </div>
+      <p>where \(r\) is the remainder when dividing \(a\) by \(b\). This is the foundation of the Euclidean Algorithm,
+         which allows us to repeatedly apply this lemma to reduce the size of the numbers we are working with until we
+         find the GCD.</p>
+
+      <h3>Example: Computing \(GCD(60, 42)\)</h3>
+      <p>Let’s compute the GCD of 60 and 42 using the lemma:</p>
+      <ul>
+         <li>We begin by dividing 60 by 42, giving a remainder of 18: \((60, 42) = (42, 18)\).</li>
+         <li>Next, divide 42 by 18, giving a remainder of 6: \((42, 18) = (18, 6)\).</li>
+         <li>Finally, divide 18 by 6, giving a remainder of 0: \((18, 6) = (6, 0)\).</li>
+      </ul>
+      <p>The last nonzero remainder is 6, so the GCD is \(GCD(60, 42) = 6\).</p>
+
+
+      <h2>GCD Theorem: Expressing the GCD as a Linear Combination</h2>
+      <p>One of the most important theorems regarding GCDs is that for any two integers \(a\) and \(b\), not both 0,
+         we can express their GCD as a linear combination of \(a\) and \(b\). This means that there exist integers
+         \(u\) and \(v\) such that:</p>
+      <div class="math-equation">
+         \[
+         GCD(a, b) = au + bv.
+         \]
+      </div>
+
+      <h3>Example: Expressing the GCD of 12 and 20 as a Linear Combination</h3>
+      <p>We already know that \(GCD(12, 20) = 4\). Now, we want to find integers \(u\) and \(v\) such that:</p>
+      <div class="math-equation">
+         \[
+         4 = 12u + 20v.
+         \]
+      </div>
+      <p>Using the Euclidean Algorithm, we compute the GCD step-by-step and then work backwards to express it as a
+         linear combination:</p>
+      <ul>
+         <li>First, divide 20 by 12: \(20 = 12(1) + 8\).</li>
+         <li>Next, divide 12 by 8: \(12 = 8(1) + 4\).</li>
+         <li>Finally, divide 8 by 4: \(8 = 4(2) + 0\).</li>
+      </ul>
+      <p>The last nonzero remainder is 4, so the GCD is 4. Now, we express 4 as a linear combination:</p>
+      <ol>
+         <li>From \(12 = 8(1) + 4\), we get \(4 = 12 - 8\).</li>
+         <li>Substitute \(8 = 20 - 12\) into this equation:</li>
+         <div class="math-equation">
+            \[
+            4 = 12 - (20 - 12) = 2(12) - 20.
+            \]
+         </div>
+         <li>Thus, we can express the GCD as \(4 = 12(2) + 20(-1)\).</li>
+      </ol>
+      <p>This linear combination tells us that the GCD of 12 and 20 can be written as \(4 = 12(2) + 20(-1)\).</p>
+
+      <h2>The Euclidean Algorithm: An Efficient Method for GCDs</h2>
+      <p>The Euclidean Algorithm is an efficient procedure to compute the GCD of two integers by repeatedly applying the
+         division algorithm. At each step, we replace the larger number with the remainder when it is divided by the
+         smaller number. This process continues until the remainder is zero, at which point the GCD is the last nonzero
+         remainder.</p>
+
+      <h3>Steps of the Euclidean Algorithm</h3>
+      <ol>
+         <li>Divide the larger number by the smaller number and record the quotient and remainder.</li>
+         <li>Replace the larger number with the smaller number, and replace the smaller number with the remainder from
+            step 1.</li>
+         <li>Repeat this process until the remainder is zero. The last nonzero remainder is the GCD.</li>
+      </ol>
+
+      <h3>Example: Applying the Euclidean Algorithm</h3>
+      <p>Let’s use the Euclidean Algorithm to find the GCD of 710 and 507. We start by applying the division algorithm
+         at each step:</p>
+      <ul>
+         <li>First, divide 710 by 507: \(710 = 507(1) + 203\).</li>
+         <li>Next, divide 507 by 203: \(507 = 203(2) + 101\).</li>
+         <li>Next, divide 203 by 101: \(203 = 101(2) + 1\).</li>
+         <li>Finally, divide 101 by 1: \(101 = 1(101) + 0\).</li>
+      </ul>
+      <p>The last nonzero remainder is 1, so the GCD of 710 and 507 is 1.</p>
+
+
+      <h3>Expressing 1 as a Linear Combination</h3>
+      <ol>
+         <li>Start with the equation \(1 = 203 - 101(2)\).</li>
+         <li>Substitute \(101 = 507 - 203(2)\) into this equation:</li>
+         <div class="math-equation">
+            \[
+            1 = 203 - = 203(5) - 507(2).
+            \]
+         </div>
+         <li>Finally, substitute \(203 = 710 - 507(1)\) into this equation:</li>
+         <div class="math-equation">
+            \[
+            1 = (710 - 507)(5) - 507(2) = 710(5) - 507(7).
+            \]
+         </div>
+      </ol>
+      <p>Thus, we have expressed the GCD of 710 and 507 as a linear combination:</p>
+      <div class="math-equation">
+         \[
+         1 = 710(5) - 507(7).
+         \]
+      </div>
+      <p>This method demonstrates the power of the Euclidean Algorithm not only in finding GCDs but also in
+         expressing them as linear combinations.</p>
+
+      <h2>Conclusion</h2>
+      <p>In this session, we explored how to compute the GCD of two integers, how to express the GCD as a linear
+         combination, and how to use the Euclidean Algorithm to solve GCD problems efficiently. These techniques are
+         foundational tools in number theory and have broad applications in topics such as modular arithmetic and
+         cryptography. Be sure to practice these methods in the homework assignments to gain proficiency!</p>
+
+   </div>
 </div>
 {% endblock %}

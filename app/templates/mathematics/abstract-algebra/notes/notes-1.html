@@ -4,41 +4,58 @@
 
 {% block content %}
 <div class="page-container responsive-margins">
-    # Week 1 Monday
+    <div class="text-center">
+        <h1 class="display-4 py-4">Week 1 - Day 1: Introduction to Abstract Algebra</h1>
+    </div>
+    <div>
+        <p><strong>Abstract Algebra</strong>: The study of algebraic structures, which can be thought of as sets equipped with one or more operations. These operations follow specific rules, often resembling those of arithmetic.</p>
 
-    **Abstract Algebra**: The study of algebraic structures.
-    
-    **Algebraic Structure**: A set equipped with one or more operations that satisfy rules similar to arithmetic.
-    
-    - 1 operation: **Group**
-    - 2 operations: **Ring**
-    
-    ### The Most Familiar Ring
-    $$ \mathbb{Z} = \{ \ldots, -1, 0, 1, 2, 3, \ldots \} $$
-    
-    **Operations**: $+$ and $ \times $
-    
-    **Operations on** $Z$: A function of two variables
-    $$ \mathbb{Z} \times \mathbb{Z} \to \mathbb{Z} $$
-    
-    $$ 2 + 3 = +(2, 3) = 5 $$
-    
-    $$ 2 \times 3 = \times(2, 3) = 6 $$
-    
-    The study of the ring $Z$: Number Theory.
-    
-    **Ring Theory Applications**: Cryptography
-    
-    ### Group Theory Applications
-    - **Rubik's Cube**
-    - **Knot Theory**:
-        - Every knot has a knot group.
-        - Different groups $\rightarrow$ Different knots
-    
-    - **Group Theory in the Bedroom**
-    
-    ### Sociology:
-    - Claude Lévi-Strauss
-    - André Weil
+        <h2>Algebraic Structures</h2>
+        <p>An <strong>algebraic structure</strong> consists of a set, together with one or more operations defined on it. These operations must follow certain rules or laws. The number of operations defines different structures:</p>
+        <ul>
+            <li><strong>Group</strong>: A set with one operation that satisfies the group axioms (closure, associativity, identity, and inverse).</li>
+            <li><strong>Ring</strong>: A set equipped with two operations (often addition and multiplication), where the addition forms an abelian group, and multiplication is associative.</li>
+        </ul>
+
+        <h2>The Most Familiar Ring</h2>
+        <p>One of the most familiar examples of a ring is the set of integers, denoted by \( \mathbb{Z} \):</p>
+        <div class="math-equation">
+            \[
+            \mathbb{Z} = \{ \ldots, -1, 0, 1, 2, 3, \ldots \}
+            \]
+        </div>
+        <p>In \( \mathbb{Z} \), we have two operations: addition and multiplication.</p>
+
+        <h3>Operations on \( \mathbb{Z} \)</h3>
+        <p>Both addition and multiplication are examples of <strong>binary operations</strong> because they take two elements from \( \mathbb{Z} \) and return another element from \( \mathbb{Z} \).</p>
+        <div class="math-equation">
+            \[
+            \mathbb{Z} \times \mathbb{Z} \to \mathbb{Z}
+            \]
+        </div>
+        <p>For example:</p>
+        <ul>
+            <li>\( 2 + 3 = +(2, 3) = 5 \)</li>
+            <li>\( 2 \times 3 = \times(2, 3) = 6 \)</li>
+        </ul>
+        <p>The study of the ring \( \mathbb{Z} \) is an essential part of <strong>Number Theory</strong>.</p>
+
+        <h3>Applications of Ring Theory</h3>
+        <p>Ring theory has various applications, notably in the field of cryptography, where the properties of rings help in the construction of secure communication systems.</p>
+
+        <h2>Group Theory Applications</h2>
+        <ul>
+            <li><strong>Rubik's Cube</strong>: The rotations of the Rubik's Cube can be modeled as a group.</li>
+            <li><strong>Knot Theory</strong>: Each knot has a corresponding knot group. Two different knots will have different groups, providing a method of distinguishing knots using algebraic structures.</li>
+            <li><strong>Group Theory in the Bedroom</strong>: A whimsical reference to how group theory can sometimes apply in unexpected real-life scenarios.</li>
+        </ul>
+
+        <h2>Sociological Connections</h2>
+        <p>Interestingly, abstract algebra has connections to fields like sociology, as illustrated by the work of:</p>
+        <ul>
+            <li><strong>Claude Lévi-Strauss</strong>: A structural anthropologist who applied algebraic structures to analyze kinship and mythological systems.</li>
+            <li><strong>André Weil</strong>: A mathematician, who along with others, was influenced by Lévi-Strauss and contributed to algebraic geometry.</li>
+        </ul>
+    </div>
 </div>
 {% endblock %}

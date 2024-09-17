@@ -4,223 +4,249 @@
 
 {% block content %}
 <div class="page-container responsive-margins">
-    # Week 4 Friday
-    ### Read §3.1  
-    
-    ---
-    
-    **T/F**: $1 + 2x = 3$
-    
-    ---
-    
-    **Fact**: If $f$ and $g$ are polynomials in $\mathbb{R}[x]$, then  
-    $$\deg(fg) = \deg(f) + \deg(g).$$
-    
-    ---
-    
-    $$\mathbb{R}[x] = \{ a_0 + a_1x + \cdots + a_nx^n : n \in \mathbb{Z}, n \geq 0, \text{ each } a_i \in \mathbb{R} \}.$$
-    
-    ---
-    
-    **Note**: Never begin a proof with your conclusion.  
-    
-    **Example**: Prove $3 \mid p^2 + 2$  
-    $$\text{Proof:} \ 3 \mid p^2 + 2 \implies p^2 - 2 = 3k \ \text{for some } k \in \mathbb{Z} \implies \ldots \ (\text{incorrect method crossed out}).$$
-    
-    ---
-    
-    **Note**: Never end a proof with a fact that is known to be true.
-    
-    **Example**: Prove $-1 = 1$  
-    $$\text{Proof:} \ -1 = 1 \implies (-1)^2 = 1^2 \implies 1 = 1 \ \text{which we know to be true.} \ \square$$
-    
-    ---
-    
-    ---
-    
-    ### Definition: A ring  
-    A ring is a set equipped with two operations—usually referred to as addition and multiplication—satisfying the following axioms:
-    
-    - **Addition**: Closure, associativity, commutativity, identity, inverses.  
-    - **Multiplication**: Closure, associativity.  
-    - **Both**: Distributivity.
-    
-    ---
-    
-    $$a - b = a + (-b).$$
-    
-    ---
-    
-    ### Proposition:  
-    If $R$ is a ring, then $a \cdot 0_R = 0_R \ \forall a \in R$.
-    
-    ---
-    
-    **Proof**:  
-    $$a \cdot 0 \overset{\text{id}}{=} a \cdot 0 + 0$$  
-    $$a \cdot 0 + (a \cdot 0 - a \cdot 0)$$  
-    $$\overset{\text{assoc.}}{=} (a \cdot 0 + a \cdot 0) - a \cdot 0$$  
-    $$\overset{\text{dist.}}{=} a(0 + 0) - a \cdot 0$$ $$\overset{\text{indentity}}{=} a \cdot 0 - a \cdot 0$$$$\overset{\text{inverses}}{=} 0\; \blacksquare$$
-    
-     
-    ---
-    
-    ### Definition:  
-    Let $R$ be a ring with $1_R$ and suppose $a \in R$.  
-    An element $b \in R$ is a **multiplicative inverse** of $a$ provided that $ab = 1_R = ba$.
-    
-    ---
-    
-    **Example**:  
-    In $\mathbb{Z}$, does $2$ have a multiplicative inverse?  
-    No.
-    
-    **Example**:  
-    In $\mathbb{Q}$, does $2$ have a multiplicative inverse?  
-    Yes, $2 \cdot \frac{1}{2} = 1 = \frac{1}{2} \cdot 2$.
-    
-    ---
-    
-    **Fact (HW)**:  
-    If $a \in R$ has a multiplicative inverse, then it is unique; we denote it by $a^{-1}$.
-    
-    ---
-    
-    ### Definition:  
-    An element $a$ of a ring that has a multiplicative inverse is called a **unit**.
-    
-    ---
-    
-    **Question**: In $\mathbb{Z}[x]$, is $X$ a unit?  
-    **Answer**: No.
-    
-    ---
-    
-    Suppose **BWOC** that $X \cdot f = 1$ where $\deg(X \cdot f) = 0$ for some $f \in \mathbb{Z}[x]$.
-    
-    $$\deg(X) + \deg(f) = 0$$  
-    $$\deg(f) = -1 \quad \text{(Contradiction!)}$$
-    
-    ---
-    
-    $$X(a_0 + a_1 x + a_2 x^2 + \cdots + a_n x^n) = 1$$  
-    $$a_0 x + a_1 x^2 + a_2 x^3 + \cdots + a_n x^{n+1} = 1$$
-    
-    ---
-    
-    **Fact**: In $\mathbb{Z}[x]$, $\mathbb{Q}[x]$, $\mathbb{R}[x]$, $\mathbb{C}[x]$, no polynomial of positive degree can be a unit.
-    
-    **Fact**: If $R$ is an integral domain, then $R[x]$ has no units of positive degree.
-    
-    ---
-    
-    **Note**: The issue here is that $X^{-1} = \frac{1}{X}$ is not a polynomial.
-    
-    ---
-    
-    **Example**:  
-    $\begin{bmatrix} X \end{bmatrix}$ is a unit $\iff ad - bc \neq 0$.  
-    
-    ---
-    
-    **Question**: What are the units of $\mathbb{Z}$?  
-    $$ 1 \cdot 1 = 1 $$  
-    $$ (-1) \cdot (-1) = 1 $$  
-    $$ \{ \pm 1 \} $$  
-    
-    ---
-    
-    **Question**: What are the units of $\mathbb{Q}$?  
-    $$ \mathbb{Q} \setminus \{0\} $$  
-    
-    ---
-    
-    The most important type of ring:
-    
-    ---
-    
-    **Definition**:  
-    A nonzero **commutative ring** with identity is called a **field** provided that every nonzero element is a unit.
-    
-    ---
-    
-    **Intro** to Linear Algebra: Scalars come from $\mathbb{R}$.
-    
-    **Adv.** Linear Algebra: Scalars come from a field $\mathbb{F}$.
-    
-    ---
-    
-    **Field!**  
-    $\mathbb{Z}, \mathbb{Q}, \mathbb{R}, \mathbb{C}, 2\mathbb{Z}, M_2(\mathbb{R}), \mathbb{R}[x]$
-    
-    ---
-    
-    - $2 \neq 0$, but $2$ is not a unit.
-    - No identity in $2\mathbb{Z}$.  
-    - $X \neq 0$, but $X$ is not a unit in $\mathbb{R}[x]$.
-    
-    ---
-    
-    **Note**: It's not obvious that $\mathbb{C}$ is a field.
-    
-    ---
-    
-    $\mathbb{C} = \{ a + b i : a, b \in \mathbb{R}, i^2 = -1 \}$
-    
-    ---
-    
-    What are $a, b$ for $\left(1 + 2i \right)^{-1} = \frac{1}{1 + 2i}$?
-    
-    ---
-    
-    $$ \frac{1}{1+2i} \cdot \frac{1-2i}{1-2i} = \frac{1-2i}{1+4} = \frac{1-2i}{5} = \frac{1}{5} + \frac{-2}{5}i $$
-    
-    ---
-    
-    **Example**:  
-    $R = \mathbb{Z}$ with new $+$ and $\times$.  
-    
-    For $r, s \in \mathbb{Z}$, define $r \odot s = r \times s - 1$.  
-    $r \odot s = rs \Rightarrow rs - r + s$.
-    
-    ---
-    
-    We can prove that $R$ is a ring.
-    
-    ---
-    
-    $2 \odot 3 = 4$  
-    $2 \odot 3 = 11$  
-    
-    What’s $0_R$?  
-    **Scratch Work**
-    
-    We want $r \odot 0_R = r \ \forall r \in R.$  
-    $r + 0_R - 1 = r$  
-    $0_R = 1$
-    
-    ---
-    
-    **Proof**:  
-    $\forall r \in R$,  
-    $r \odot 1 = r + 1 - 1 = r$  
-    and $1 \odot r = 1r - 1 = r$.  
-    So $1$ is an additive identity, thus it is the additive identity.
-    
-    ---
-    
-    **Question**:  
-    Does $R$ have a $1_R$?
-    
-    $$a \odot b = ab + a + b$$  
-    Choose $b = 0$.  
-    $1_R = 0$.
-    
-    ---
-    
-    **Example**: Prove left distributivity:  
-    $$a \odot (b \oplus c) = \dots$$  
-    $$(a \odot b) \oplus (a \odot c) = \dots$$
-    
+    <div class="text-center">
+        <h1 class="display-4 py-4">Week 4 - Day 3: Polynomials, Rings, and Units</h1>
+    </div>
+
+    <div>
+        <h2>Understanding Rings and Polynomials</h2>
+
+        <h3>True/False</h3>
+        <p>Consider the following statement:</p>
+        <div class="math-equation">
+            \[ 1 + 2x = 3. \]
+        </div>
+
+        <h3>Fact</h3>
+        <p>If \( f \) and \( g \) are polynomials in \( \mathbb{R}[x] \), then:</p>
+        <div class="math-equation">
+            \[ \deg(fg) = \deg(f) + \deg(g). \]
+        </div>
+
+        <h3>Polynomials in \( \mathbb{R}[x] \)</h3>
+        <p>A polynomial in \( \mathbb{R}[x] \) has the following form:</p>
+        <div class="math-equation">
+            \[ \mathbb{R}[x] = \left\{ a_0 + a_1x + \cdots + a_nx^n : n \in \mathbb{Z}, n \geq 0, \text{ each } a_i \in
+            \mathbb{R} \right\}. \]
+        </div>
+
+        <h3>Key Notes on Proofs</h3>
+        <p>When constructing proofs, avoid these two common pitfalls:</p>
+
+        <ul>
+            <li>**Never begin a proof with your conclusion.**</li>
+            <li>**Never end a proof with a fact that is already known to be true.**</li>
+        </ul>
+
+        <h4>Example</h4>
+        <p>Suppose we want to prove that \( 3 \mid p^2 + 2 \). A common but incorrect approach would be to start with
+            the conclusion:</p>
+        <div class="math-equation">
+            \[ 3 \mid p^2 + 2 \implies p^2 - 2 = 3k \quad \text{for some } k \in \mathbb{Z}. \]
+        </div>
+        <p>This is incorrect because we are assuming what we are trying to prove. Instead, work step-by-step from known
+            facts and gradually build toward the conclusion.</p>
+
+        <h4>Another Example</h4>
+        <p>Proving something false by ending with a known true statement doesn’t work:</p>
+        <div class="math-equation">
+            \[ -1 = 1 \implies (-1)^2 = 1^2 \implies 1 = 1. \]
+        </div>
+        <p>Just because the last statement is true doesn’t mean the first one is valid! This is an invalid proof
+            technique. \(\square\)</p>
+    </div>
+
+    <div>
+        <h2>Defining Rings</h2>
+        <p>A **ring** is a set equipped with two operations—typically called addition and multiplication—that satisfy
+            the following properties:</p>
+        <ul>
+            <li><strong>Addition</strong>: Closure, associativity, commutativity, identity, inverses.</li>
+            <li><strong>Multiplication</strong>: Closure, associativity.</li>
+            <li><strong>Both operations</strong>: Distributivity between addition and multiplication.</li>
+        </ul>
+
+        <p>For instance, subtraction in a ring is defined as:</p>
+        <div class="math-equation">
+            \[ a - b = a + (-b). \]
+        </div>
+
+        <h3>Proposition: Zero Multiplication in Rings</h3>
+        <p>If \( R \) is a ring, then for all \( a \in R \), we have:</p>
+        <div class="math-equation">
+            \[ a \cdot 0_R = 0_R. \]
+        </div>
+
+        <h4>Proof</h4>
+        <p>To prove this, we use the distributive and identity properties:</p>
+        <div class="math-equation">
+            \[ a \cdot 0 = a \cdot 0 + 0 \]
+        </div>
+        <p>Subtracting \( a \cdot 0 \) from both sides and applying associativity and distributivity, we ultimately get:
+        </p>
+        <div class="math-equation">
+            \[ 0 = a \cdot 0. \]
+        </div>
+        <p>Therefore, the proposition is true. \(\blacksquare\)</p>
+    </div>
+
+    <div>
+        <h2>Units and Multiplicative Inverses</h2>
+
+        <h3>Definition: Multiplicative Inverse</h3>
+        <p>Let \( R \) be a ring with a multiplicative identity \( 1_R \), and suppose \( a \in R \). An element \( b
+            \in R \) is called a **multiplicative inverse** of \( a \) if:</p>
+        <div class="math-equation">
+            \[ ab = 1_R = ba. \]
+        </div>
+
+        <h4>Examples</h4>
+        <p>In \( \mathbb{Z} \) (the integers), does 2 have a multiplicative inverse? The answer is <strong>No</strong>,
+            since there’s no integer \( b \) such that \( 2b = 1 \).</p>
+
+        <p>In \( \mathbb{Q} \) (the rational numbers), does 2 have a multiplicative inverse? Yes! In this case, \( 2
+            \cdot \frac{1}{2} = 1 \), so the inverse of 2 is \( \frac{1}{2} \).</p>
+
+        <h3>Fact (HW)</h3>
+        <p>If \( a \in R \) has a multiplicative inverse, then that inverse is unique. We denote it by \( a^{-1} \).</p>
+
+        <h3>Definition: Unit</h3>
+        <p>An element \( a \) in a ring \( R \) that has a multiplicative inverse is called a **unit**.</p>
+
+        <h4>Question</h4>
+        <p>In \( \mathbb{Z}[x] \), is \( X \) a unit?</p>
+        <p><strong>Answer:</strong> No. Let’s see why.</p>
+
+        <h4>Proof by Contradiction (BWOC)</h4>
+        <p>Suppose, by way of contradiction, that \( X \cdot f = 1 \) for some polynomial \( f \in \mathbb{Z}[x] \),
+            where \( \deg(X \cdot f) = 0 \). Then:</p>
+        <div class="math-equation">
+            \[ \deg(X) + \deg(f) = 0 \]
+        </div>
+        <p>This implies that \( \deg(f) = -1 \), which is a contradiction because a polynomial can't have a negative
+            degree. Thus, \( X \) is not a unit in \( \mathbb{Z}[x] \).</p>
+
+        <h3>Polynomials and Units</h3>
+        <p>Let’s expand on this. In \( \mathbb{Z}[x] \), \( \mathbb{Q}[x] \), \( \mathbb{R}[x] \), and \( \mathbb{C}[x]
+            \), no polynomial of positive degree can be a unit.</p>
+
+        <h4>Why?</h4>
+        <p>Because the inverse of a polynomial like \( X \) would have to be \( \frac{1}{X} \), which is not a
+            polynomial. This makes it impossible for polynomials with positive degrees to have multiplicative inverses.
+        </p>
+
+        <h4>Example</h4>
+        <p>Consider \( X(a_0 + a_1 x + a_2 x^2 + \cdots + a_n x^n) = 1 \). If you expand this, you get:</p>
+        <div class="math-equation">
+            \[ a_0 X + a_1 X^2 + \cdots = 1, \]
+        </div>
+        <p>which leads to contradictions because the left-hand side is a polynomial of degree greater than zero, while
+            the right-hand side is a constant.</p>
+
+        <h3>Units in \( \mathbb{Z} \) and \( \mathbb{Q} \)</h3>
+        <p>Let’s explore the units in specific rings:</p>
+
+        <h4>Question</h4>
+        <p>What are the units in \( \mathbb{Z} \)? The units are simply \( \{ \pm 1 \} \), because:</p>
+        <div class="math-equation">
+            \[ 1 \cdot 1 = 1 \quad \text{and} \quad (-1) \cdot (-1) = 1. \]
+        </div>
+
+        <h4>Question</h4>
+        <p>What are the units in \( \mathbb{Q} \)? The units are all nonzero rationals:</p>
+        <div class="math-equation">
+            \[ \mathbb{Q} \setminus \{0\}. \]
+        </div>
+    </div>
+    <div>
+        <h2>The Most Important Type of Ring: Fields</h2>
+
+        <h3>Definition: Field</h3>
+        <p>A nonzero **commutative ring** with identity is called a **field** if every nonzero element is a unit (i.e.,
+            every nonzero element has a multiplicative inverse).</p>
+
+        <h4>Application to Linear Algebra</h4>
+        <p>In introductory linear algebra, scalars typically come from the field \( \mathbb{R} \) (the real numbers).
+            However, in advanced linear algebra, scalars can come from any field \( \mathbb{F} \), making fields central
+            to more abstract linear algebra.</p>
+
+        <h3>Field Examples</h3>
+        <p>Some rings are fields, but others are not. Consider the following:</p>
+        <ul>
+            <li>In \( 2 \mathbb{Z} \) (the even integers), \( 2 \neq 0 \), but 2 is not a unit because there’s no
+                integer that multiplies with 2 to get 1.</li>
+            <li>\( 2 \mathbb{Z} \) doesn’t have an identity either, because there is no element \( e \) such that \( 2e
+                = e2 = e \) for all elements in \( 2 \mathbb{Z} \).</li>
+            <li>In \( \mathbb{R}[x] \), \( X \neq 0 \), but \( X \) is not a unit because, as discussed, no polynomial
+                with a positive degree can have an inverse.</li>
+        </ul>
+
+        <h3>Note: \( \mathbb{C} \) is a Field</h3>
+        <p>It might not be immediately obvious, but \( \mathbb{C} \), the set of complex numbers, is a field. Let’s
+            explore why.</p>
+
+        <h4>The Complex Numbers \( \mathbb{C} \)</h4>
+        <p>The complex numbers are defined as:</p>
+        <div class="math-equation">
+            \[ \mathbb{C} = \{ a + b i : a, b \in \mathbb{R}, i^2 = -1 \}. \]
+        </div>
+
+        <h4>Example: Inverse of a Complex Number</h4>
+        <p>What are the real numbers \( a \) and \( b \) for \( \left(1 + 2i \right)^{-1} = \frac{1}{1 + 2i} \)? To find
+            the inverse, we can use the trick of multiplying by the conjugate of the denominator:</p>
+        <div class="math-equation">
+            \[ \frac{1}{1 + 2i} \cdot \frac{1 - 2i}{1 - 2i} = \frac{1 - 2i}{1 + 4} = \frac{1 - 2i}{5} = \frac{1}{5} +
+            \frac{-2}{5}i. \]
+        </div>
+        <p>Thus, the inverse of \( 1 + 2i \) is \( \frac{1}{5} + \frac{-2}{5}i \).</p>
+
+        <h3>Rings with New Operations</h3>
+        <p>Let’s look at a new way of defining a ring with different operations.</p>
+
+        <h4>Example: A Modified Ring</h4>
+        <p>Consider \( R = \mathbb{Z} \) with new operations defined as follows:</p>
+        <ul>
+            <li>For \( r, s \in \mathbb{Z} \), define \( r \odot s = r \times s - 1 \).</li>
+            <li>Under this operation, \( r \odot s \) becomes \( rs - r + s \).</li>
+        </ul>
+
+        <h4>Proving \( R \) is a Ring</h4>
+        <p>Let’s explore whether this modified structure satisfies the properties of a ring:</p>
+        <ul>
+            <li><strong>Closure:</strong> We need to check whether \( r \odot s \in R \) for all \( r, s \in R \).</li>
+            <li><strong>Associativity:</strong> We check whether \( r \odot (s \odot t) = (r \odot s) \odot t \).</li>
+            <li><strong>Identity:</strong> What’s the additive identity? Let’s explore that next.</li>
+        </ul>
+
+        <h4>Finding the Identity \( 0_R \)</h4>
+        <p>What’s \( 0_R \), the additive identity? We want \( r \odot 0_R = r \) for all \( r \in R \). Let’s do some
+            scratch work:</p>
+        <div class="math-equation">
+            \[ r + 0_R - 1 = r. \]
+        </div>
+        <p>This implies that \( 0_R = 1 \).</p>
+
+        <h4>Finding \( 1_R \), the Multiplicative Identity</h4>
+        <p>Next, we need to determine whether \( R \) has a multiplicative identity, \( 1_R \). From the operation:</p>
+        <div class="math-equation">
+            \[ r \odot 1 = r + 1 - 1 = r \quad \text{and} \quad 1 \odot r = 1r - 1 = r. \]
+        </div>
+        <p>Thus, the number 1 serves as the identity in this ring.</p>
+
+        <h4>Does \( R \) have a \( 1_R \)?</h4>
+        <p>Let’s check if the ring has a multiplicative identity by setting \( a \odot b = ab + a + b \). If we choose
+            \( b = 0 \), then:</p>
+        <div class="math-equation">
+            \[ 1_R = 0. \]
+        </div>
+        <p>So, \( R \) does not have a traditional multiplicative identity under this operation.</p>
+
+        <h3>Proving Left Distributivity</h3>
+        <p>Let’s end with a final proof of distributivity in this modified ring:</p>
+        <div class="math-equation">
+            \[ a \odot (b \oplus c) = \dots \quad \text{and} \quad (a \odot b) \oplus (a \odot c) = \dots \]
+        </div>
+
+    </div>
 </div>
 {% endblock %}
