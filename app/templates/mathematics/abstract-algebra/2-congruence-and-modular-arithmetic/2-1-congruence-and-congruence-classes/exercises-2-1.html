@@ -4,82 +4,201 @@
 
 {% block content %}
 <div class="page-container responsive-margins">
-    #### Exercises
+    <div class="text-center">
+        <h1 class="display-4 py-4">§2.1 Exercises</h1>
+    </div>
 
-    **A.** 
-    1. Show that a<sup>p-1</sup> ≡ 1 (mod p) for the given p and a:
-       (a) a = 2, p = 5        (b) a = 4, p = 7        (c) a = 3, p = 11
-    
-    2. (a) If k ≡ 1 (mod 4), then what is 6k + 5 congruent to modulo 4?
-       (b) If r ≡ 3 (mod 10) and s ≡ -7 (mod 10), then what is 2r + 3s congruent to modulo 10?
-    
-    3. Every published book has a ten-digit ISBN-10 number (on the back cover or the copyright page) that is usually of the form x<sub>1</sub>x<sub>2</sub>x<sub>3</sub>x<sub>4</sub>x<sub>5</sub>x<sub>6</sub>x<sub>7</sub>x<sub>8</sub>x<sub>9</sub>-x<sub>10</sub> (where each x<sub>i</sub> is a single digit).* The first 9 digits identify the book. The last digit x<sub>10</sub> is a check digit; it is chosen so that
-    
-        10x<sub>1</sub> + 9x<sub>2</sub> + 8x<sub>3</sub> + 7x<sub>4</sub> + 6x<sub>5</sub> + 5x<sub>6</sub> + 4x<sub>7</sub> + 3x<sub>8</sub> + 2x<sub>9</sub> + x<sub>10</sub> ≡ 0 (mod 11).
-    
-        If an error is made when scanning or keying an ISBN number into a computer, the left side of the congruence will not be congruent to 0 modulo 11, and the number will be rejected as invalid.† Which of the following are apparently valid ISBN numbers?
-    
-        (a) 3-540-90518-9        (b) 0-031-10559-5        (c) 0-385-49596-X
-    
-        *Sometimes the last digit of an ISBN number is the letter X. In such cases, treat X as if it were the number 10.
-    
-    †The procedures in Exercises 3 and 4 will detect every single digit substitution error (for instance, if 3 is entered as 8 and no other error is made). They will detect about 90% of transposition errors (for instance, 74 is entered as 47 and no other error is made). However, they may not detect multiple errors.
-    
-    4. Virtually every item sold in a store has a 12-digit UPC barcode which is scanned at the checkout counter. The first 11 digits of a UPC number d<sub>1</sub>d<sub>2</sub>d<sub>3</sub> ··· d<sub>11</sub>d<sub>12</sub> identify the manufacturer and product. The last digit d<sub>12</sub> is a check digit which is chosen so that
-    
-       3d<sub>1</sub> + d<sub>2</sub> + 3d<sub>3</sub> + d<sub>4</sub> + 3d<sub>5</sub> + d<sub>6</sub> + 3d<sub>7</sub> + d<sub>8</sub> + 3d<sub>9</sub> + d<sub>10</sub> + 3d<sub>11</sub> + d<sub>12</sub> ≡ 0 (mod 10).
-    
-       If the congruence does not hold, an error has been made and the item must be scanned again, or the UPC code entered by hand. Which of the following UPC numbers were scanned incorrectly?
-    
-       (a) 037000356691        (b) 833732000625        (c) 040293673034
-    
-    5. (a) Which of [0], [1], [2], [3] is equal to [5<sup>2000</sup>] in ℤ<sub>4</sub>? [Hint: 5 ≡ 1 (mod 4); use Theorems 2.2 and 2.3.]
-    
-       (b) Which of [0], [1], [2], [3], [4] is equal to [4<sup>200</sup>] in ℤ<sub>5</sub>?
-    
-    6. If a ≡ b (mod n) and k | n, is it true that a ≡ b (mod k)? Justify your answer.
-    
-    7. If a ∈ ℤ, prove that a<sup>2</sup> is not congruent to 2 modulo 4 or to 3 modulo 4.
-    
-    8. Prove that every odd integer is congruent to 1 modulo 4 or to 3 modulo 4.
-    
-    9. Prove that
-       (a) (n - a)<sup>2</sup> ≡ a<sup>2</sup> (mod n)        (b) (2n - a)<sup>2</sup> ≡ a<sup>2</sup> (mod 4n)
-    
-    10. If a is a nonnegative integer, prove that a is congruent to its last digit mod 10 [for example, 27 ≡ 7 (mod 10)].
-    
-    **B.**
-    11. If a, b are integers such that a ≡ b (mod p) for every positive prime p, prove that a = b.
-    
-    12. If p ≥ 5 and p is prime, prove that [p] = [1] or [p] = [5] in ℤ<sub>6</sub>. [Hint: Theorem 2.3 and Corollary 2.5.]
-    
-    13. Prove that a ≡ b (mod n) if and only if a and b leave the same remainder when divided by n.
-    
-    14. (a) Prove or disprove: If ab ≡ 0 (mod n), then a ≡ 0 (mod n) or b ≡ 0 (mod n).
-    
-        (b) Do part (a) when n is prime.
-    
-    15. If (a, n) = 1, prove that there is an integer b such that ab ≡ 1 (mod n).
-    
-    16. If [a] = [1] in ℤ<sub>n</sub>, prove that (a, n) = 1. Show by example that the converse may be false.
-    
-    17. Prove that 10<sup>n</sup> ≡ (-1)<sup>n</sup> (mod 11) for every positive n.
-    
-    18. Use congruences (not a calculator) to show that (125698)(23797) ≠ 2891235306. [Hint: See Exercise 21.]
-    
-    19. Prove or disprove: If [a] = [b] in ℤ<sub>n</sub>, then (a, n) = (b, n).
-    
-    20. (a) Prove or disprove: If a<sup>2</sup> ≡ b<sup>2</sup> (mod n), then a ≡ b (mod n) or a ≡ -b (mod n).
-    
-        (b) Do part (a) when n is prime.
-    
-    21. (a) Show that 10<sup>n</sup> ≡ 1 (mod 9) for every positive n.
-        (b) Prove that every positive integer is congruent to the sum of its digits mod 9 [for example, 38 ≡ 11 (mod 9)].
-    
-    22. (a) Give an example to show that the following statement is false: If ab ≡ ac (mod n) and a ≢ 0 (mod n), then b ≡ c (mod n).
-        (b) Prove that the statement in part (a) is true whenever (a, n) = 1.
-    
-    EXCURSION: The Chinese Remainder Theorem (Section 14.1) may be covered at this point if desired.
-    
+    <!-- Exercise 1.1.A Section -->
+    <div>
+        <h2>Exercises 2.1.A</h2>
+
+        <div class="exercise" id="exercise-1">
+            <h3>Exercise 2.1.1</h3>
+            <p>Show that \(a^{p-1} \equiv 1 \pmod{p}\) for the given \(p\) and \(a\):</p>
+            <ul>
+                <li>(a) \(a = 2, p = 5\)</li>
+                <li>(b) \(a = 4, p = 7\)</li>
+                <li>(c) \(a = 3, p = 11\)</li>
+            </ul>
+        </div>
+
+        <div class="exercise" id="exercise-2">
+            <h3>Exercise 2.1.2</h3>
+            <p>(a) If \(k \equiv 1 \pmod{4}\), then what is \(6k + 5\) congruent to modulo 4?</p>
+            <p>(b) If \(r \equiv 3 \pmod{10}\) and \(s \equiv -7 \pmod{10}\), then what is \(2r + 3s\) congruent to
+                modulo 10?</p>
+        </div>
+
+        <div class="exercise" id="exercise-3">
+            <h3>Exercise 2.1.3</h3>
+            <p>
+                Every published book has a ten-digit ISBN-10 number (on the back cover or the copyright page) that is
+                usually of the form
+                \(x_1x_2x_3x_4x_5x_6x_7x_8x_9-x_{10}\) (where each \(x_i\) is a single digit).
+            </p>
+            <p>
+                The first 9 digits identify the book. The last digit \(x_{10}\) is a check digit; it is chosen so that:
+            </p>
+            <p class="text-center">
+                \(10x_1 + 9x_2 + 8x_3 + 7x_4 + 6x_5 + 5x_6 + 4x_7 + 3x_8 + 2x_9 + x_{10} \equiv 0 \pmod{11}.\)
+            </p>
+            <p>
+                If an error is made when scanning or keying an ISBN number into a computer, the left side of the
+                congruence will not be congruent to 0 modulo 11, and the number will be rejected as invalid.
+            </p>
+            <p>Which of the following are apparently valid ISBN numbers?</p>
+            <ul>
+                <li>(a) 3-540-90518-9</li>
+                <li>(b) 0-031-10559-5</li>
+                <li>(c) 0-385-49596-X</li>
+            </ul>
+        </div>
+
+        <div class="exercise" id="exercise-4">
+            <h3>Exercise 2.1.4</h3>
+            <p>
+                Virtually every item sold in a store has a 12-digit UPC barcode which is scanned at the checkout
+                counter. The first 11 digits of a UPC number \(d_1d_2d_3 \dots d_{11}d_{12}\) identify the manufacturer
+                and product. The last digit \(d_{12}\) is a check digit chosen so that:
+            </p>
+            <p class="text-center">
+                \(3d_1 + d_2 + 3d_3 + d_4 + 3d_5 + d_6 + 3d_7 + d_8 + 3d_9 + d_{10} + 3d_{11} + d_{12} \equiv 0
+                \pmod{10}.\)
+            </p>
+            <p>Which of the following UPC numbers were scanned incorrectly?</p>
+            <ul>
+                <li>(a) 037000356691</li>
+                <li>(b) 833732000625</li>
+                <li>(c) 040293673034</li>
+            </ul>
+        </div>
+
+        <div class="exercise" id="exercise-5">
+            <h3>Exercise 2.1.5</h3>
+            <p>(a) Which of \([0]\), \([1]\), \([2]\), \([3]\) is equal to \([5^{2000}]\) in \(\mathbb{Z}_4\)? [Hint:
+                \(5 \equiv 1 \pmod{4}\); use Theorems 2.2 and 2.3.]</p>
+            <p>(b) Which of \([0]\), \([1]\), \([2]\), \([3]\), \([4]\) is equal to \([4^{200}]\) in \(\mathbb{Z}_5\)?
+            </p>
+        </div>
+
+        <div class="exercise" id="exercise-6">
+            <h3>Exercise 2.1.6</h3>
+            <p>If \(a \equiv b \pmod{n}\) and \(k \mid n\), is it true that \(a \equiv b \pmod{k}\)? Justify your
+                answer.</p>
+        </div>
+
+        <div class="exercise" id="exercise-7">
+            <h3>Exercise 2.1.7</h3>
+            <p>If \(a \in \mathbb{Z}\), prove that \(a^2\) is not congruent to 2 modulo 4 or to 3 modulo 4.</p>
+        </div>
+
+        <div class="exercise" id="exercise-8">
+            <h3>Exercise 2.1.8</h3>
+            <p>Prove that every odd integer is congruent to 1 modulo 4 or to 3 modulo 4.</p>
+        </div>
+
+        <div class="exercise" id="exercise-9">
+            <h3>Exercise 2.1.9</h3>
+            <p>
+                Prove that:
+            <ul>
+                <li>(a) \((n - a)^2 \equiv a^2 \pmod{n}\)</li>
+                <li>(b) \((2n - a)^2 \equiv a^2 \pmod{4n}\)</li>
+            </ul>
+            </p>
+        </div>
+
+        <div class="exercise" id="exercise-10">
+            <h3>Exercise 2.1.10</h3>
+            <p>If \(a\) is a nonnegative integer, prove that \(a\) is congruent to its last digit mod 10. [For example,
+                \(27 \equiv 7 \pmod{10}\).]</p>
+        </div>
+    </div>
+
+    <!-- Part B -->
+    <!-- Exercise 1.1.A Section -->
+    <div>
+        <h2>Exercises 2.1.B</h2>
+
+        <div class="exercise" id="exercise-11">
+            <h3>Exercise 2.1.11</h3>
+            <p>If \(a, b\) are integers such that \(a \equiv b \pmod{p}\) for every positive prime \(p\), prove that \(a
+                = b\).</p>
+        </div>
+
+        <div class="exercise" id="exercise-12">
+            <h3>Exercise 2.1.12</h3>
+            <p>If \(p \geq 5\) and \(p\) is prime, prove that \([p] = [1]\) or \([p] = [5]\) in \(\mathbb{Z}_6\). [Hint:
+                Theorem 2.3 and Corollary 2.5.]</p>
+        </div>
+
+        <div class="exercise" id="exercise-13">
+            <h3>Exercise 2.1.13</h3>
+            <p>Prove that \(a \equiv b \pmod{n}\) if and only if \(a\) and \(b\) leave the same remainder when divided
+                by \(n\).</p>
+        </div>
+
+        <div class="exercise" id="exercise-14">
+            <h3>Exercise 2.1.14</h3>
+            <p>(a) Prove or disprove: If \(ab \equiv 0 \pmod{n}\), then \(a \equiv 0 \pmod{n}\) or \(b \equiv 0
+                \pmod{n}\).</p>
+            <p>(b) Do part (a) when \(n\) is prime.</p>
+        </div>
+
+        <div class="exercise" id="exercise-15">
+            <h3>Exercise 2.1.15</h3>
+            <p>If \((a, n) = 1\), prove that there is an integer \(b\) such that \(ab \equiv 1 \pmod{n}\).</p>
+        </div>
+
+        <div class="exercise" id="exercise-16">
+            <h3>Exercise 2.1.16</h3>
+            <p>If \([a] = [1]\) in \(\mathbb{Z}_n\), prove that \((a, n) = 1\). Show by example that the converse may be
+                false.</p>
+        </div>
+
+        <div class="exercise" id="exercise-17">
+            <h3>Exercise 2.1.17</h3>
+            <p>Prove that \(10^n \equiv (-1)^n \pmod{11}\) for every positive \(n\).</p>
+        </div>
+
+        <div class="exercise" id="exercise-18">
+            <h3>Exercise 2.1.18</h3>
+            <p>Use congruences (not a calculator) to show that \((125698)(23797) \neq 2891235306\). [Hint: See Exercise
+                21.]</p>
+        </div>
+
+        <div class="exercise" id="exercise-19">
+            <h3>Exercise 2.1.19</h3>
+            <p>Prove or disprove: If \([a] = [b]\) in \(\mathbb{Z}_n\), then \((a, n) = (b, n)\).</p>
+        </div>
+
+        <div class="exercise" id="exercise-20">
+            <h3>Exercise 2.1.20</h3>
+            <p>
+                (a) Prove or disprove: If \(a^2 \equiv b^2 \pmod{n}\), then \(a \equiv b \pmod{n}\) or \(a \equiv -b
+                \pmod{n}\).
+            </p>
+            <p>(b) Do part (a) when \(n\) is prime.</p>
+        </div>
+
+        <div class="exercise" id="exercise-21">
+            <h3>Exercise 2.1.21</h3>
+            <p>
+                (a) Show that \(10^n \equiv 1 \pmod{9}\) for every positive \(n\).
+            </p>
+            <p>
+                (b) Prove that every positive integer is congruent to the sum of its digits mod 9 [for example, \(38
+                \equiv 11 \pmod{9}\)].
+            </p>
+        </div>
+
+        <div class="exercise" id="exercise-22">
+            <h3>Exercise 2.1.22</h3>
+            <p>(a) Give an example to show that the following statement is false: If \(ab \equiv ac \pmod{n}\) and \(a
+                \not\equiv 0 \pmod{n}\), then \(b \equiv c \pmod{n}\).</p>
+            <p>(b) Prove that the statement in part (a) is true whenever \((a, n) = 1\).</p>
+        </div>
+    </div>
+
 </div>
 {% endblock %}

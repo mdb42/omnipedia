@@ -4,350 +4,789 @@
 
 {% block content %}
 <div class="page-container responsive-margins">
-    #### Exercises
+   <div class="text-center">
+      <h1 class="display-4 py-4">§3.1 Exercises</h1>
+   </div>
 
-    **A.1.** The following subsets of $\mathbb{Z}$ (with ordinary addition and multiplication) satisfy all but one of the axioms for a ring. In each case, which axiom fails?
-    
-    (a) The set $S$ of all odd integers and 0.  
-    (b) The set of nonnegative integers.
-    
-    ---
-    
-    **A.2.** Let $R = \{0, e, b, c\}$ with addition and multiplication defined by the tables on page 54. Assume associativity and distributivity and show that $R$ is a ring with identity. Is $R$ commutative? Is $R$ a field?
-    
-    ---
-    
-    3. Let $F = \{0, e, a, b, c\}$ with operations given by the following tables. Assume associativity and distributivity and show that $F$ is a field.
-    
-    | + | 0 | e | a | b | c |
-    |---|---|---|---|---|---|
-    | 0 | 0 | e | a | b | c |
-    | e | e | 0 | b | c | a |
-    | a | a | b | 0 | e | c |
-    | b | b | c | e | a | 0 |
-    | c | c | a | c | 0 | e |
-    
-    | $\cdot$ | 0 | e | a | b | c |
-    |---------|---|---|---|---|---|
-    | 0       | 0 | 0 | 0 | 0 | 0 |
-    | e       | 0 | e | a | b | c |
-    | a       | 0 | a | e | c | b |
-    | b       | 0 | b | c | e | a |
-    | c       | 0 | c | b | a | e |
-    
-    ---
-    
-    4. Find matrices $A$ and $C$ in $M(\mathbb{R})$ such that $AC = 0$, but $CA \neq 0$, where 0 is the zero matrix. [Hint: Example 6.]
-    
-    5. Which of the following six sets are subrings of $M(\mathbb{R})$? Which ones have an identity?
-    
-    (a) All matrices of the form $\begin{pmatrix} r & 0 \\ 0 & 0 \end{pmatrix}$ with $r \in \mathbb{Q}$.  
-    (b) All matrices of the form $\begin{pmatrix} a & b \\ c & 0 \end{pmatrix}$ with $a, b, c \in \mathbb{Z}$.  
-    (c) All matrices of the form $\begin{pmatrix} a & b \\ c & 0 \end{pmatrix}$ with $a, b, c \in \mathbb{R}$.  
-    (d) All matrices of the form $\begin{pmatrix} a & 0 \\ 0 & 0 \end{pmatrix}$ with $a \in \mathbb{R}$.  
-    (e) All matrices of the form $\begin{pmatrix} a & 0 \\ 0 & a \end{pmatrix}$ with $a \in \mathbb{R}$.  
-    (f) All matrices of the form $\begin{pmatrix} a & 0 \\ 0 & 0 \end{pmatrix}$ with $a \in \mathbb{R}$.
-    
-    ---
-    
-    6.  
-    (a) Show that the set $R$ of all multiples of 3 is a subring of $\mathbb{Z}$.  
-    (b) Let $k$ be a fixed integer. Show that the set of all multiples of $k$ is a subring of $\mathbb{Z}$.
-    
-    7. Let $K$ be the set of all integer multiples of $\sqrt{2}$, that is, all real numbers of the form $n\sqrt{2}$ with $n \in \mathbb{Z}$. Show that $K$ satisfies Axioms 1–5, but is not a ring.
-    
-    8. Is the subset $\{1, -1, i, -i\}$ a subring of $\mathbb{C}$?
-    
-    9. Let $R$ be a ring and consider the subset $R^*$ of $R \times R$ defined by $R^* = \{(r, r) \mid r \in R\}$.
-    
-    (a) If $R = \mathbb{Z}_6$, list the elements of $R^*$.  
-    (b) For any ring $R$, show that $R^*$ is a subring of $R \times R$.
-    
-    10. Is $S = \{(a, b) \mid a + b = 0\}$ a subring of $\mathbb{Z} \times \mathbb{Z}$? Justify your answer.
-    
-    11. Let $S$ be the subset of $M(\mathbb{R})$ consisting of all matrices of the form $\begin{pmatrix} a & a \\ b & b \end{pmatrix}$.
-    
-    (a) Prove that $S$ is a ring.  
-    (b) Show that $J = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$ is a **right identity** in $S$ (meaning that $AJ = A$ for every $A$ in $S$).  
-    (c) Show that $J$ is **not** a left identity in $S$ by finding a matrix $B$ in $S$ such that $JB \neq B$.
-    
-    For more information about $S$, see Exercise 41.
-    
-    ---
-    
-    12. Let $\mathbb{Z}[i]$ denote the set $\{a + bi \mid a, b \in \mathbb{Z}\}$. Show that $\mathbb{Z}[i]$ is a subring of $\mathbb{C}$.
-    
-    13. Let $\mathbb{Z}[\sqrt{2}]$ denote the set $\{a + b\sqrt{2} \mid a, b \in \mathbb{Z}\}$. Show that $\mathbb{Z}[\sqrt{2}]$ is a subring of $\mathbb{R}$. [See Example 20.]
-    
-    14. Let $T$ be the ring in Example 8. Let $S = \{f \in T \mid f(2) = 0\}$. Prove that $S$ is a subring of $T$.
-    
-    15. Write out the addition and multiplication tables for:  
-    (a) $\mathbb{Z}_2 \times \mathbb{Z}_3$  
-    (b) $\mathbb{Z}_2 \times \mathbb{Z}_2$  
-    (c) $\mathbb{Z}_3 \times \mathbb{Z}_3$
-    
-    16. Let $A = \begin{pmatrix} 1 & 1 \\ 1 & 0 \end{pmatrix}$ and $0 = \begin{pmatrix} 0 & 0 \\ 0 & 0 \end{pmatrix}$ in $M(\mathbb{R})$. Let $S$ be the set of all matrices $B$ such that $AB = 0$.
-    
-    (a) List three matrices in $S$. [Many correct answers are possible.]  
-    (b) Prove that $S$ is a subring of $M(\mathbb{R})$. [Hint: If $B$ and $C$ are in $S$, show that $B + C$ and $BC$ are in $S$ by computing $A(B + C)$ and $A(BC)$.]
-    
-    ---
-    
-    17. Define a new multiplication in $\mathbb{Z}$ by the rule: $ab = 0$ for all $a, b \in \mathbb{Z}$. Show that with ordinary addition and this new multiplication, $\mathbb{Z}$ is a commutative ring.
-    
-    18. Define a new multiplication in $\mathbb{Z}$ by the rule: $ab = 1$ for all $a, b \in \mathbb{Z}$. With ordinary addition and this new multiplication, is $\mathbb{Z}$ a ring?
-    
-    19. Let $S = \{a, b, c\}$ and let $P(S)$ be the set of all subsets of $S$; denote the elements of $P(S)$ as follows:
-    
-    $$
-    S = \{a, b, c\}; \quad D = \{a, b\}; \quad E = \{a, c\}; \quad F = \{b, c\};
-    $$
-    $$
-    A = \{a\}; \quad B = \{b\}; \quad C = \{c\}; \quad 0 = \varnothing.
-    $$
-    
-    Define addition and multiplication in $P(S)$ by these rules:
-    
-    $$
-    M + N = (M - N) \cup (N - M) \quad \text{and} \quad MN = M \cap N.
-    $$
-    
-    Write out the addition and multiplication tables for $P(S)$. Also, see Exercise 44.
-    
-    ---
-    
-    20. Show that the subset $R = \{0, 3, 6, 9, 12, 15\}$ of $\mathbb{Z}_{18}$ is a subring. Does $R$ have an identity?
-    
-    21. Show that the subset $S = \{0, 2, 4, 6, 8\}$ of $\mathbb{Z}_{10}$ is a subring. Does $S$ have an identity?
-    
-    22. Define a new addition $\oplus$ and multiplication $\odot$ on $\mathbb{Z}$ by
-    
-    $$
-    a \oplus b = a + b - 1 \quad \text{and} \quad a \odot b = ab + a + b,
-    $$
-    
-    where the operations on the right-hand side of the equal signs are ordinary addition, subtraction, and multiplication. Prove that, with the new operations $\oplus$ and $\odot$, $\mathbb{Z}$ is an integral domain.
-    
-    ---
-    
-    23. Let $E$ be the set of even integers with ordinary addition. Define a new multiplication $\star$ on $E$ by the rule "$a \star b = ab/2$" (where the product on the right is ordinary multiplication). Prove that with these operations $E$ is a commutative ring with identity.
-    
-    ---
-    
-    24. Define a new addition and multiplication on $\mathbb{Z}$ by
-    
-    $$
-    a \oplus b = a + b - 1 \quad \text{and} \quad a \odot b = ab - (a + b) + 2.
-    $$
-    
-    Prove that with these new operations $\mathbb{Z}$ is an integral domain.
-    
-    ---
-    
-    25. Define a new addition and multiplication on $\mathbb{Q}$ by
-    
-    $$
-    r \oplus s = r + s + 1 \quad \text{and} \quad r \odot s = rs + r + s.
-    $$
-    
-    Prove that with these new operations $\mathbb{Q}$ is a commutative ring with identity. Is it an integral domain?
-    
-    ---
-    
-    26. Let $L$ be the set of positive real numbers. Define a new addition and multiplication on $L$ by
-    
-    $$
-    a \oplus b = ab \quad \text{and} \quad a \odot b = a^{\log b}.
-    $$
-    
-    (a) Is $L$ a ring under these operations? If so, does $L$ have an identity?  
-    (b) Is $L$ a commutative ring?  
-    (c) Is $L$ a field?
-    
-    ---
-    
-    27. Let $S$ be the set of rational numbers that can be written with an odd denominator. Prove that $S$ is a subring of $\mathbb{Q}$ but is not a field.
-    
-    28. Let $p$ be a positive prime and let $R$ be the set of all rational numbers that can be written in the form $r/p^i$ with $r, i \in \mathbb{Z}$, and $i \geq 0$. Note that $\mathbb{Z} \subseteq R$ because each $n \in \mathbb{Z}$ can be written as $n/p^0$. Show that $R$ is a subring of $\mathbb{Q}$.
-    
-    ---
-    
-    29. The addition table and part of the multiplication table for a three-element ring are given below. Use the distributive laws to complete the multiplication table.
-    
-    | + | r | s | t |
-    |---|---|---|---|
-    | r | r | s | t |
-    | s | s | t | r |
-    | t | t | r | s |
-    
-    | $\cdot$ | r | s | t |
-    |---------|---|---|---|
-    | r       | r |   |   |
-    | s       |   |   |   |
-    | t       |   |   |   |
-    
-    ---
-    
-    30. Do Exercise 29 for this four-element ring:
-    
-    | + | w | x | y | z |
-    |---|---|---|---|---|
-    | w | w | x | y | z |
-    | x | x | w | z | y |
-    | y | y | z | w | x |
-    | z | z | y | x | w |
-    
-    | $\cdot$ | w | x | y | z |
-    |---------|---|---|---|---|
-    | w       |   |   |   |   |
-    | x       |   |   |   |   |
-    | y       |   |   |   |   |
-    | z       |   |   |   |   |
-    
-    31. A **scalar matrix** in $M(\mathbb{R})$ is a matrix of the form $\begin{pmatrix} k & 0 \\ 0 & k \end{pmatrix}$ for some real number $k$.
-    
-    (a) Prove that the set of scalar matrices is a subring of $M(\mathbb{R})$.  
-    (b) If $K$ is a scalar matrix, show that $KA = AK$ for every $A$ in $M(\mathbb{R})$.  
-    (c) If $K$ is a matrix in $M(\mathbb{R})$ such that $KA = AK$ for every $A$ in $M(\mathbb{R})$, show that $K$ is a scalar matrix.  
-       [Hint: If $K = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$, let $A = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$. Use the fact that $KA = AK$ to show that $b = 0$ and $c = 0$. Then make a similar argument with $A = \begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix}$ to show that $a = d$.]
-    
-    ---
-    
-    32. Let $R$ be a ring and let $Z(R) = \{a \in R \mid ar = ra \text{ for every } r \in R\}$. In other words, $Z(R)$ consists of all elements of $R$ that commute with every other element of $R$. Prove that $Z(R)$ is a subring of $R$. $Z(R)$ is called the **center** of the ring $R$. [Exercise 31 shows that the center of $M(\mathbb{R})$ is the subring of scalar matrices.]
-    
-    33. Prove Theorem 3.1.
-    
-    34. Show that $M(\mathbb{Z}_2)$ (all $2 \times 2$ matrices with entries in $\mathbb{Z}_2$) is a 16-element noncommutative ring with identity.
-    
-    35. Prove or disprove:  
-       (a) If $R$ and $S$ are integral domains, then $R \times S$ is an integral domain.  
-       (b) If $R$ and $S$ are fields, then $R \times S$ is a field.
-    
-    36. Let $T$ be the ring in Example 8 and let $f, g$ be given by
-    
-    $$
-    f(x) = \begin{cases} 
-    0 & \text{if } x \leq 2 \\
-    x - 2 & \text{if } x > 2 
-    \end{cases}
-    \quad \text{and} \quad
-    g(x) = \begin{cases} 
-    2 - x & \text{if } x \leq 2 \\
-    0 & \text{if } x > 2 
-    \end{cases}
-    $$
-    
-    Show that $f, g \in T$ and that $fg = 0_T$. Therefore $T$ is not an integral domain.
-    
-    37.  
-    (a) If $R$ is a ring, show that the ring $M(R)$ of all $2 \times 2$ matrices with entries in $R$ is a ring.  
-    (b) If $R$ has an identity, show that $M(R)$ also has an identity.
-    
-    38. If $R$ is a ring and $a \in R$, let $A_R = \{r \in R \mid ar = 0_R\}$. Prove that $A_R$ is a subring of $R$. $A_R$ is called the **right annihilator** of $a$. [For an example, see Exercise 16 in which the ring $S$ is the right annihilator of the matrix $A$.]
-    
-    39. Let $\mathbb{Q}(\sqrt{2}) = \{r + s\sqrt{2} \mid r, s \in \mathbb{Q}\}$. Show that $\mathbb{Q}(\sqrt{2})$ is a subfield of $\mathbb{R}$.  
-       [Hint: To show that the solution of $(r + s\sqrt{2})(r - s\sqrt{2}) = 1$ is actually in $\mathbb{Q}(\sqrt{2})$, multiply $(r + s\sqrt{2})$ by $(r - s\sqrt{2})/(r - s\sqrt{2})$.]
-    
-    40. Let $d$ be an integer that is not a perfect square. Show that $\mathbb{Q}(\sqrt{d}) = \{a + b\sqrt{d} \mid a, b \in \mathbb{Q}\}$ is a subfield of $\mathbb{C}$.  
-       [Hint: See Exercise 39.]
-    
-    41. Let $S$ be the ring in Exercise 11.  
-    (a) Verify that each of these matrices is a right identity in $S$:
-    
-    $$
-    \begin{pmatrix} \frac{1}{2} & \frac{1}{2} \\ \frac{1}{2} & \frac{1}{2} \end{pmatrix}, \quad \begin{pmatrix} .7 & .7 \\ .3 & .3 \end{pmatrix}, \quad \text{and} \quad \begin{pmatrix} 2 & -2 \\ -1 & 1 \end{pmatrix}.
-    $$
-    
-    (b) Prove that the matrix $\begin{pmatrix} x & y \\ y & x \end{pmatrix}$ is a right identity in $S$ if and only if $x + y = 1$.
-    
-    (c) If $x + y = 1$, show that $\begin{pmatrix} x & y \\ y & x \end{pmatrix}$ is not a left identity in $S$.
-    
-    ---
-    
-    42. A **division ring** is a (not necessarily commutative) ring $R$ with identity $1_R \neq 0_R$ that satisfies Axioms 11 and 12 (pages 48 and 49). Thus a field is a commutative division ring. See Exercise 43 for a noncommutative example. Suppose $R$ is a division ring and $a, b$ are nonzero elements of $R$.
-    
-    (a) If $bb = b$, prove that $b = 1_R$.  
-       [Hint: Let $u$ be the solution of $b \cdot x = 1_R$ and note that $b \cdot u = b^2 \cdot u$.]
-    
-    (b) If $u$ is the solution of the equation $ax = 1_R$, prove that $u$ is also a solution of the equation $xa = 1_R$.  
-       [Hint: Use part (a) with $b = u \cdot a$.]
-    
-    ---
-    
-    43. In the ring $M(\mathbb{C})$, let
-    
-    $$
-    I = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}, \quad i = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}, \quad j = \begin{pmatrix} 0 & i \\ i & 0 \end{pmatrix}, \quad k = \begin{pmatrix} 0 & i \\ -i & 0 \end{pmatrix}.
-    $$
-    
-    The product of a real number and a matrix is the matrix given by this rule:
-    
-    $$
-    r \begin{pmatrix} t & u \\ v & w \end{pmatrix} = \begin{pmatrix} rt & ru \\ rv & rw \end{pmatrix}.
-    $$
-    
-    The set $H$ of **real quaternions** consists of all matrices of the form
-    
-    $$
-    aI + bj + cj + dk = a \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} + b \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix} + c \begin{pmatrix} 0 & i \\ i & 0 \end{pmatrix} + d \begin{pmatrix} 0 & i \\ -i & 0 \end{pmatrix}
-    $$
-    
-    $$
-    = \begin{pmatrix} a & 0 \\ 0 & a \end{pmatrix} + \begin{pmatrix} 0 & bi \\ -bi & 0 \end{pmatrix} + \begin{pmatrix} 0 & c \\ -c & 0 \end{pmatrix} + \begin{pmatrix} 0 & di \\ -di & 0 \end{pmatrix}
-    $$
-    
-    $$
-    = \begin{pmatrix} a + bi & c + di \\ -c + di & a - bi \end{pmatrix},
-    $$
-    
-    where $a, b, c, d$ are real numbers.
-    
-    (a) Prove that
-    
-    $$
-    i^2 = j^2 = k^2 = -1 \quad \text{and} \quad ij = -ji = k, \quad jk = -kj = i, \quad ki = -ik = j.
-    $$
-    
-    (b) Show that $H$ is a noncommutative ring with identity.
-    
-    (c) Show that $H$ is a division ring (defined in Exercise 42).  
-       [Hint: If $M = aI + bi + cj + dk$, then verify that the solution of the equation $Mx = 1$ is the matrix $aI - bi - cj - dk$, where $r = 1 / (a^2 + b^2 + c^2 + d^2)$.]
-    
-    (d) Show that the equation $x^2 = -1$ has infinitely many solutions in $H$.  
-       [Hint: Consider quaternions of the form $0I + bi + cj + dk$, where $b^2 + c^2 + d^2 = 1$.]
-    
-    ---
-    
-    44. Let $S$ be a set and let $P(S)$ be the set of all subsets of $S$. Define addition and multiplication in $P(S)$ by the rules
-    
-    $$
-    M + N = (M - N) \cup (N - M) \quad \text{and} \quad MN = M \cap N.
-    $$
-    
-    (a) Prove that $P(S)$ is a commutative ring with identity.  
-       [The verification of additive associativity and distributivity is a bit messy, but an informal discussion using Venn diagrams is adequate for appreciating this example. See Exercise 19 for a special case.]
-    
-    (b) Show that every element of $P(S)$ satisfies the equations $x^2 = x$ and $x + x = 0_{P(S)}$.
-    
-    ---
-    
-    **C.45.** Let $C$ be the set $\mathbb{R} \times \mathbb{R}$ with the usual coordinatewise addition (as in Theorem 3.1) and a new multiplication given by
-    
-    $$
-    (a, b)(c, d) = (ac - bd, ad + bc).
-    $$
-    
-    Show that with these operations $C$ is a field.
-    
-    ---
-    
-    46. Let $r$ and $s$ be positive integers such that $r$ divides $ks + 1$ for some $k$ with $1 \leq k < r$. Prove that the subset $\{0, r, 2r, 3r, \dots, (s - 1)r\}$ of $\mathbb{Z}_s$ is a ring with identity $ks + 1$ under the usual addition and multiplication in $\mathbb{Z}_s$. Exercise 21 is a special case of this result.
-    
-    ---
-    
-    **Application:** Applications of the Chinese Remainder Theorem (Section 14.2) may be covered at this point if desired.
-    
-    ---
-    
+   <div>
+
+      <h2>Exercises 3.1.A</h2>
+
+      <div class="exercise" id="exercise-1">
+         <h3>Exercise 3.1.1</h3>
+         <p>The following subsets of \(\mathbb{Z}\) (with ordinary addition and multiplication) satisfy all but one of
+            the
+            axioms for a ring. In each case, which axiom fails?</p>
+         <ul>
+            <li>(a) The set \(S\) of all odd integers and 0.</li>
+            <li>(b) The set of nonnegative integers.</li>
+         </ul>
+      </div>
+
+      <div class="exercise" id="exercise-2">
+         <h3>Exercise 3.1.2</h3>
+         <p>Let \(R = \{0, e, b, c\}\) with addition and multiplication defined by the tables on page 54. Assume
+            associativity and distributivity and show that \(R\) is a ring with identity. Is \(R\) commutative? Is \(R\)
+            a
+            field?</p>
+      </div>
+
+      <div class="exercise" id="exercise-3">
+         <h3>Exercise 3.1.3</h3>
+         <p>Let \(F = \{0, e, a, b, c\}\) with operations given by the following tables. Assume associativity and
+            distributivity and show that \(F\) is a field.</p>
+
+         <div class="row">
+            <div class="col-md-6">
+               <h4>Addition Table</h4>
+               <table class="table table-bordered text-center">
+                  <thead>
+                     <tr>
+                        <th>+</th>
+                        <th>0</th>
+                        <th>e</th>
+                        <th>a</th>
+                        <th>b</th>
+                        <th>c</th>
+                     </tr>
+                  </thead>
+                  <tbody>
+                     <tr>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>e</td>
+                        <td>a</td>
+                        <td>b</td>
+                        <td>c</td>
+                     </tr>
+                     <tr>
+                        <td>e</td>
+                        <td>e</td>
+                        <td>0</td>
+                        <td>b</td>
+                        <td>c</td>
+                        <td>a</td>
+                     </tr>
+                     <tr>
+                        <td>a</td>
+                        <td>a</td>
+                        <td>b</td>
+                        <td>0</td>
+                        <td>e</td>
+                        <td>c</td>
+                     </tr>
+                     <tr>
+                        <td>b</td>
+                        <td>b</td>
+                        <td>c</td>
+                        <td>e</td>
+                        <td>a</td>
+                        <td>0</td>
+                     </tr>
+                     <tr>
+                        <td>c</td>
+                        <td>c</td>
+                        <td>a</td>
+                        <td>c</td>
+                        <td>0</td>
+                        <td>e</td>
+                     </tr>
+                  </tbody>
+               </table>
+            </div>
+
+            <div class="col-md-6">
+               <h4>Multiplication Table</h4>
+               <table class="table table-bordered text-center">
+                  <thead>
+                     <tr>
+                        <th>&#183;</th>
+                        <th>0</th>
+                        <th>e</th>
+                        <th>a</th>
+                        <th>b</th>
+                        <th>c</th>
+                     </tr>
+                  </thead>
+                  <tbody>
+                     <tr>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                     </tr>
+                     <tr>
+                        <td>e</td>
+                        <td>0</td>
+                        <td>e</td>
+                        <td>a</td>
+                        <td>b</td>
+                        <td>c</td>
+                     </tr>
+                     <tr>
+                        <td>a</td>
+                        <td>0</td>
+                        <td>a</td>
+                        <td>e</td>
+                        <td>c</td>
+                        <td>b</td>
+                     </tr>
+                     <tr>
+                        <td>b</td>
+                        <td>0</td>
+                        <td>b</td>
+                        <td>c</td>
+                        <td>e</td>
+                        <td>a</td>
+                     </tr>
+                     <tr>
+                        <td>c</td>
+                        <td>0</td>
+                        <td>c</td>
+                        <td>b</td>
+                        <td>a</td>
+                        <td>e</td>
+                     </tr>
+                  </tbody>
+               </table>
+            </div>
+         </div>
+      </div>
+
+
+      <div class="exercise" id="exercise-4">
+         <h3>Exercise 3.1.4</h3>
+         <p>Find matrices \(A\) and \(C\) in \(M(\mathbb{R})\) such that \(AC = 0\), but \(CA \neq 0\), where 0 is the
+            zero
+            matrix. <strong>Hint:</strong> Example 3.1.6.</p>
+      </div>
+
+      <div class="exercise" id="exercise-5">
+         <h3>Exercise 3.1.5</h3>
+         <p>Which of the following six sets are subrings of \(M(\mathbb{R})\)? Which ones have an identity?</p>
+         <ul>
+            <li>(a) All matrices of the form \(\begin{pmatrix} r & 0 \\ 0 & 0 \end{pmatrix}\) with \(r \in \mathbb{Q}\).
+            </li>
+            <li>(b) All matrices of the form \(\begin{pmatrix} a & b \\ c & 0 \end{pmatrix}\) with \(a, b, c \in
+               \mathbb{Z}\).</li>
+            <li>(c) All matrices of the form \(\begin{pmatrix} a & b \\ c & 0 \end{pmatrix}\) with \(a, b, c \in
+               \mathbb{R}\).</li>
+            <li>(d) All matrices of the form \(\begin{pmatrix} a & 0 \\ a & 0 \end{pmatrix}\) with \(a \in \mathbb{R}\).
+            </li>
+            <li>(e) All matrices of the form \(\begin{pmatrix} a & 0 \\ 0 & a \end{pmatrix}\) with \(a \in \mathbb{R}\).
+            </li>
+            <li>(f) All matrices of the form \(\begin{pmatrix} a & 0 \\ 0 & 0 \end{pmatrix}\) with \(a \in \mathbb{R}\).
+            </li>
+         </ul>
+      </div>
+
+      <div class="exercise" id="exercise-6">
+         <h3>Exercise 3.1.6</h3>
+         <ul>
+            <li>(a) Show that the set \(R\) of all multiples of 3 is a subring of \(\mathbb{Z}\).</li>
+            <li>(b) Let \(k\) be a fixed integer. Show that the set of all multiples of \(k\) is a subring of
+               \(\mathbb{Z}\).</li>
+         </ul>
+      </div>
+
+      <div class="exercise" id="exercise-7">
+         <h3>Exercise 3.1.7</h3>
+         <p>Let \(K\) be the set of all integer multiples of \(\sqrt{2}\), that is, all real numbers of the form
+            \(n\sqrt{2}\) with \(n \in \mathbb{Z}\). Show that \(K\) satisfies Axioms 1–5, but is not a ring.</p>
+      </div>
+
+      <div class="exercise" id="exercise-8">
+         <h3>Exercise 3.1.8</h3>
+         <p>Is the subset \(\{1, -1, i, -i\}\) a subring of \(\mathbb{C}\)?</p>
+      </div>
+
+      <div class="exercise" id="exercise-9">
+         <h3>Exercise 3.1.9</h3>
+         <p>Let \(R\) be a ring and consider the subset \(R^*\) of \(R \times R\) defined by \(R^* = \{(r, r) \mid r \in
+            R\}\).</p>
+         <ul>
+            <li>(a) If \(R = \mathbb{Z}_6\), list the elements of \(R^*\).</li>
+            <li>(b) For any ring \(R\), show that \(R^*\) is a subring of \(R \times R\).</li>
+         </ul>
+      </div>
+
+      <div class="exercise" id="exercise-10">
+         <h3>Exercise 3.1.10</h3>
+         <p>Is \(S = \{(a, b) \mid a + b = 0\}\) a subring of \(\mathbb{Z} \times \mathbb{Z}\)? Justify your answer.</p>
+      </div>
+
+
+
+      <div class="exercise" id="exercise-11">
+         <h3>Exercise 3.1.11</h3>
+         <p>Let \(S\) be the subset of \(M(\mathbb{R})\) consisting of all matrices of the form \(\begin{pmatrix} a & a
+            \\
+            b & b \end{pmatrix}\).</p>
+         <ul>
+            <li><strong>(a)</strong> Prove that \(S\) is a ring.</li>
+            <li><strong>(b)</strong> Show that \(J = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}\) is a <strong>right
+                  identity</strong> in \(S\) (meaning that \(AJ = A\) for every \(A\) in \(S\)).</li>
+            <li><strong>(c)</strong> Show that \(J\) is <strong>not</strong> a left identity in \(S\) by finding a
+               matrix
+               \(B\) in \(S\) such that \(JB \neq B\).</li>
+         </ul>
+         <p>For more information about \(S\), see Exercise 41.</p>
+      </div>
+
+      <div class="exercise" id="exercise-12">
+         <h3>Exercise 3.1.12</h3>
+         <p>Let \(\mathbb{Z}[i]\) denote the set \(\{a + bi \mid a, b \in \mathbb{Z}\}\). Show that \(\mathbb{Z}[i]\) is
+            a
+            subring of \(\mathbb{C}\).</p>
+      </div>
+
+      <div class="exercise" id="exercise-13">
+         <h3>Exercise 3.1.13</h3>
+         <p>Let \(\mathbb{Z}[\sqrt{2}]\) denote the set \(\{a + b\sqrt{2} \mid a, b \in \mathbb{Z}\}\). Show that
+            \(\mathbb{Z}[\sqrt{2}]\) is a subring of \(\mathbb{R}\). [See Example 3.1.20.]</p>
+      </div>
+
+      <div class="exercise" id="exercise-14">
+         <h3>Exercise 3.1.14</h3>
+         <p>Let \(T\) be the ring in Example 3.1.8. Let \(S = \{f \in T \mid f(2) = 0\}\). Prove that \(S\) is a subring of
+            \(T\).</p>
+      </div>
+
+      <div class="exercise" id="exercise-15">
+         <h3>Exercise 3.1.15</h3>
+         <p>Write out the addition and multiplication tables for:</p>
+         <ul>
+            <li><strong>(a)</strong> \(\mathbb{Z}_2 \times \mathbb{Z}_3\)</li>
+            <li><strong>(b)</strong> \(\mathbb{Z}_2 \times \mathbb{Z}_2\)</li>
+            <li><strong>(c)</strong> \(\mathbb{Z}_3 \times \mathbb{Z}_3\)</li>
+         </ul>
+      </div>
+
+      <div class="exercise" id="exercise-16">
+         <h3>Exercise 3.1.16</h3>
+         <p>Let \(A = \begin{pmatrix} 1 & 1 \\ 1 & 0 \end{pmatrix}\) and \(0 = \begin{pmatrix} 0 & 0 \\ 0 & 0
+            \end{pmatrix}\) in \(M(\mathbb{R})\). Let \(S\) be the set of all matrices \(B\) such that \(AB = 0\).</p>
+         <ul>
+            <li><strong>(a)</strong> List three matrices in \(S\). [Many correct answers are possible.]</li>
+            <li><strong>(b)</strong> Prove that \(S\) is a subring of \(M(\mathbb{R})\). [Hint: If \(B\) and \(C\) are
+               in
+               \(S\), show that \(B + C\) and \(BC\) are in \(S\) by computing \(A(B + C)\) and \(A(BC)\).]</li>
+         </ul>
+      </div>
+
+      <div class="exercise" id="exercise-17">
+         <h3>Exercise 3.1.17</h3>
+         <p>Define a new multiplication in \(\mathbb{Z}\) by the rule: \(ab = 0\) for all \(a, b \in \mathbb{Z}\). Show
+            that with ordinary addition and this new multiplication, \(\mathbb{Z}\) is a commutative ring.</p>
+      </div>
+
+      <div class="exercise" id="exercise-18">
+         <h3>Exercise 3.1.18</h3>
+         <p>Define a new multiplication in \(\mathbb{Z}\) by the rule: \(ab = 1\) for all \(a, b \in \mathbb{Z}\). With
+            ordinary addition and this new multiplication, is \(\mathbb{Z}\) a ring?</p>
+      </div>
+
+      <div class="exercise" id="exercise-19">
+         <h3>Exercise 3.1.19</h3>
+         <p>Let \(S = \{a, b, c\}\) and let \(P(S)\) be the set of all subsets of \(S\); denote the elements of \(P(S)\)
+            as
+            follows:</p>
+         <p>
+            \(S = \{a, b, c\}; \quad D = \{a, b\}; \quad E = \{a, c\}; \quad F = \{b, c\};
+            A = \{a\}; \quad B = \{b\}; \quad C = \{c\}; \quad 0 = \varnothing.\)
+         </p>
+         <p>Define addition and multiplication in \(P(S)\) by these rules:</p>
+         <p class="text-center">
+            \(M + N = (M - N) \cup (N - M) \quad and \quad (MN = M \cap N)\).
+         </p>
+         <p>Write out the addition and multiplication tables for \(P(S)\). Also, see Exercise 44.</p>
+      </div>
+   </div>
+
+   <div>
+      <h2>Exercises 3.1.B</h2>
+
+
+      <div class="exercise" id="exercise-20">
+         <h3>Exercise 3.1.20</h3>
+         <p>Show that the subset \(R = \{0, 3, 6, 9, 12, 15\}\) of \(\mathbb{Z}_{18}\) is a subring. Does \(R\) have an
+            identity?</p>
+      </div>
+
+      <div class="exercise" id="exercise-21">
+         <h3>Exercise 3.1.21</h3>
+         <p>Show that the subset \(S = \{0, 2, 4, 6, 8\}\) of \(\mathbb{Z}_{10}\) is a subring. Does \(S\) have an
+            identity?</p>
+      </div>
+
+      <div class="exercise" id="exercise-22">
+         <h3>Exercise 3.1.22</h3>
+         <p>Define a new addition \(\oplus\) and multiplication \(\odot\) on \(\mathbb{Z}\) by:</p>
+         <p class="text-center">
+            \(a \oplus b = a + b - 1 \quad \text{and} \quad a \odot b = ab + a + b,\)
+         </p>
+         <p>where the operations on the right-hand side of the equal signs are ordinary addition, subtraction, and
+            multiplication. Prove that, with the new operations \(\oplus\) and \(\odot\), \(\mathbb{Z}\) is an integral
+            domain.</p>
+      </div>
+
+      <div class="exercise" id="exercise-23">
+         <h3>Exercise 3.1.23</h3>
+         <p>Let \(E\) be the set of even integers with ordinary addition. Define a new multiplication \(\star\) on \(E\)
+            by
+            the rule " \(a \star b = ab/2\) " (where the product on the right is ordinary multiplication). Prove that
+            with
+            these operations \(E\) is a commutative ring with identity.</p>
+      </div>
+
+      <div class="exercise" id="exercise-24">
+         <h3>Exercise 3.1.24</h3>
+         <p>Define a new addition and multiplication on \(\mathbb{Z}\) by:</p>
+         <p class="text-center">
+            \(a \oplus b = a + b - 1 \quad \text{and} \quad a \odot b = ab - (a + b) + 2.\)
+         </p>
+         <p>Prove that with these new operations \(\mathbb{Z}\) is an integral domain.</p>
+      </div>
+
+      <div class="exercise" id="exercise-25">
+         <h3>Exercise 3.1.25</h3>
+         <p>Define a new addition and multiplication on \(\mathbb{Q}\) by:</p>
+         <p class="text-center">
+            \(r \oplus s = r + s + 1 \quad \text{and} \quad r \odot s = rs + r + s.\)
+         </p>
+         <p>Prove that with these new operations \(\mathbb{Q}\) is a commutative ring with identity. Is it an integral
+            domain?</p>
+      </div>
+
+      <div class="exercise" id="exercise-26">
+         <h3>Exercise 3.1.26</h3>
+         <p>Let \(L\) be the set of positive real numbers. Define a new addition and multiplication on \(L\) by:</p>
+         <p class="text-center">
+            \(a \oplus b = ab \quad \text{and} \quad a \odot b = a^{\log b}.\)
+         </p>
+         <ul>
+            <li><strong>(a)</strong> Is \(L\) a ring under these operations? If so, does \(L\) have an identity?</li>
+            <li><strong>(b)</strong> Is \(L\) a commutative ring?</li>
+            <li><strong>(c)</strong> Is \(L\) a field?</li>
+         </ul>
+      </div>
+
+      <div class="exercise" id="exercise-27">
+         <h3>Exercise 3.1.27</h3>
+         <p>Let \(S\) be the set of rational numbers that can be written with an odd denominator. Prove that \(S\) is a
+            subring of \(\mathbb{Q}\) but is not a field.</p>
+      </div>
+
+      <div class="exercise" id="exercise-28">
+         <h3>Exercise 3.1.28</h3>
+         <p>Let \(p\) be a positive prime and let \(R\) be the set of all rational numbers that can be written in the
+            form
+            \(r/p^i\) with \(r, i \in \mathbb{Z}\), and \(i \geq 0\). Note that \(\mathbb{Z} \subseteq R\) because each
+            \(n
+            \in \mathbb{Z}\) can be written as \(n/p^0\). Show that \(R\) is a subring of \(\mathbb{Q}\).</p>
+      </div>
+      <div class="exercise" id="exercise-29">
+         <h3>Exercise 3.1.29</h3>
+         <p>The addition table and part of the multiplication table for a three-element ring are given below. Use the
+            distributive laws to complete the multiplication table.</p>
+
+         <div class="row">
+            <div class="col-lg-6">
+               <h4>Addition Table</h4>
+               <table class="table table-bordered text-center">
+                  <thead>
+                     <tr>
+                        <th>+</th>
+                        <th>r</th>
+                        <th>s</th>
+                        <th>t</th>
+                     </tr>
+                  </thead>
+                  <tbody>
+                     <tr>
+                        <td>r</td>
+                        <td>r</td>
+                        <td>s</td>
+                        <td>t</td>
+                     </tr>
+                     <tr>
+                        <td>s</td>
+                        <td>s</td>
+                        <td>t</td>
+                        <td>r</td>
+                     </tr>
+                     <tr>
+                        <td>t</td>
+                        <td>t</td>
+                        <td>r</td>
+                        <td>s</td>
+                     </tr>
+                  </tbody>
+               </table>
+            </div>
+
+            <div class="col-lg-6">
+               <h4>Multiplication Table</h4>
+               <table class="table table-bordered text-center">
+                  <thead>
+                     <tr>
+                        <th>&#183;</th>
+                        <th>r</th>
+                        <th>s</th>
+                        <th>t</th>
+                     </tr>
+                  </thead>
+                  <tbody>
+                     <tr>
+                        <td>r</td>
+                        <td>r</td>
+                        <td></td>
+                        <td></td>
+                     </tr>
+                     <tr>
+                        <td>s</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                     </tr>
+                     <tr>
+                        <td>t</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                     </tr>
+                  </tbody>
+               </table>
+            </div>
+         </div>
+      </div>
+
+      <div class="exercise" id="exercise-30">
+         <h3>Exercise 3.1.30</h3>
+         <p>The addition table and part of the multiplication table for a four-element ring are given below. Use the
+            distributive laws to complete the multiplication table.</p>
+
+         <div class="row">
+            <div class="col-lg-6">
+               <h4>Addition Table</h4>
+               <table class="table table-bordered text-center">
+                  <thead>
+                     <tr>
+                        <th>+</th>
+                        <th>w</th>
+                        <th>x</th>
+                        <th>y</th>
+                        <th>z</th>
+                     </tr>
+                  </thead>
+                  <tbody>
+                     <tr>
+                        <td>w</td>
+                        <td>w</td>
+                        <td>x</td>
+                        <td>y</td>
+                        <td>z</td>
+                     </tr>
+                     <tr>
+                        <td>x</td>
+                        <td>x</td>
+                        <td>w</td>
+                        <td>z</td>
+                        <td>y</td>
+                     </tr>
+                     <tr>
+                        <td>y</td>
+                        <td>y</td>
+                        <td>z</td>
+                        <td>w</td>
+                        <td>x</td>
+                     </tr>
+                     <tr>
+                        <td>z</td>
+                        <td>z</td>
+                        <td>y</td>
+                        <td>x</td>
+                        <td>w</td>
+                     </tr>
+                  </tbody>
+               </table>
+            </div>
+
+            <div class="col-lg-6">
+               <h4>Multiplication Table</h4>
+               <table class="table table-bordered text-center">
+                  <thead>
+                     <tr>
+                        <th>&#183;</th>
+                        <th>w</th>
+                        <th>x</th>
+                        <th>y</th>
+                        <th>z</th>
+                     </tr>
+                  </thead>
+                  <tbody>
+                     <tr>
+                        <td>w</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                     </tr>
+                     <tr>
+                        <td>x</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                     </tr>
+                     <tr>
+                        <td>y</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                     </tr>
+                     <tr>
+                        <td>z</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                     </tr>
+                  </tbody>
+               </table>
+            </div>
+         </div>
+      </div>
+
+
+
+
+      <div class="exercise" id="exercise-31">
+         <h3>Exercise 3.1.31</h3>
+         <p>A **scalar matrix** in \(M(\mathbb{R})\) is a matrix of the form \(\begin{pmatrix} k & 0 \\ 0 & k
+            \end{pmatrix}\) for some real number \(k\).</p>
+
+         <ul>
+            <li>(a) Prove that the set of scalar matrices is a subring of \(M(\mathbb{R})\).</li>
+            <li>(b) If \(K\) is a scalar matrix, show that \(KA = AK\) for every \(A\) in \(M(\mathbb{R})\).</li>
+            <li>(c) If \(K\) is a matrix in \(M(\mathbb{R})\) such that \(KA = AK\) for every \(A\) in
+               \(M(\mathbb{R})\),
+               show that \(K\) is a scalar matrix.
+               [Hint: If \(K = \begin{pmatrix} a & b \\ c & d \end{pmatrix}\), let \(A = \begin{pmatrix} 0 & 1 \\ 0 & 0
+               \end{pmatrix}\). Use the fact that \(KA = AK\) to show that \(b = 0\) and \(c = 0\). Then make a similar
+               argument with \(A = \begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix}\) to show that \(a = d\).]
+            </li>
+         </ul>
+      </div>
+
+
+      <div class="exercise" id="exercise-32">
+         <h3>Exercise 3.1.32</h3>
+         <p>Let \(R\) be a ring and let \(Z(R) = \{a \in R \mid ar = ra \text{ for every } r \in R\}\). In other words,
+            \(Z(R)\) consists of all elements of \(R\) that commute with every other element of \(R\). Prove that
+            \(Z(R)\)
+            is a subring of \(R\). \(Z(R)\) is called the <strong>center</strong> of the ring \(R\). [Exercise 31 shows
+            that the center of \(M(\mathbb{R})\) is the subring of scalar matrices.]</p>
+      </div>
+
+      <div class="exercise" id="exercise-33">
+         <h3>Exercise 3.1.33</h3>
+         <p>Prove Theorem 3.1.</p>
+      </div>
+
+      <div class="exercise" id="exercise-34">
+         <h3>Exercise 3.1.34</h3>
+         <p>Show that \(M(\mathbb{Z}_2\) (all \(2 \times 2\) matrices with entries in \(\mathbb{Z}_2\)) is a 16-element
+            noncommutative ring with identity.</p>
+      </div>
+
+      <div class="exercise" id="exercise-35">
+         <h3>Exercise 3.1.35</h3>
+         <p>Prove or disprove:</p>
+         <ul>
+            <li>(a) If \(R\) and \(S\) are integral domains, then \(R \times S\) is an integral domain.</li>
+            <li>(b) If \(R\) and \(S\) are fields, then \(R \times S\) is a field.</li>
+         </ul>
+      </div>
+
+      <div class="exercise" id="exercise-3.1.36">
+         <h3>Exercise 3.1.36</h3>
+         <p>Let \( T \) be the ring in Example 3.1.8 and let \( f, g \) be given by:</p>
+         <div class="math-equation">
+            \[
+            f(x) =
+            \begin{cases}
+            0 & \text{if } x \leq 2 \\
+            x - 2 & \text{if } x > 2
+            \end{cases}
+            \quad
+            g(x) =
+            \begin{cases}
+            2 - x & \text{if } x \leq 2 \\
+            0 & \text{if } x > 2
+            \end{cases}
+            \]
+         </div>
+         <p>Show that \( f, g \in T \) and that \( fg = 0_T \). Therefore, \( T \) is not an integral domain.</p>
+      </div>
+
+
+      <div class="exercise" id="exercise-37">
+         <h3>Exercise 3.1.37</h3>
+         <p>(a) If \(R\) is a ring, show that the ring \(M(R)\) of all \(2 \times 2\) matrices with entries in \(R\) is
+            a
+            ring.</p>
+         <p>(b) If \(R\) has an identity, show that \(M(R)\) also has an identity.</p>
+      </div>
+
+      <div class="exercise" id="exercise-38">
+         <h3>Exercise 3.1.38</h3>
+         <p>If \(R\) is a ring and \(a \in R\), let \(A_R = \{r \in R \mid ar = 0_R\}\). Prove that \(A_R\) is a subring
+            of
+            \(R\). \(A_R\) is called the <strong>right annihilator</strong> of \(a\). [For an example, see Exercise 3.1.16
+            in
+            which the ring \(S\) is the right annihilator of the matrix \(A\).]</p>
+      </div>
+
+      <div class="exercise" id="exercise-39">
+         <h3>Exercise 3.1.39</h3>
+         <p>Let \(\mathbb{Q}(\sqrt{2}) = \{r + s\sqrt{2} \mid r, s \in \mathbb{Q}\}\). Show that
+            \(\mathbb{Q}(\sqrt{2})\)
+            is a subfield of \(\mathbb{R}\).</p>
+         <p>[Hint: To show that the solution of \((r + s\sqrt{2})(r - s\sqrt{2}) = 1\) is actually in
+            \(\mathbb{Q}(\sqrt{2})\), multiply \((r + s\sqrt{2})\) by \((r - s\sqrt{2})/(r - s\sqrt{2})\).]</p>
+      </div>
+
+      <div class="exercise" id="exercise-40">
+         <h3>Exercise 3.1.40</h3>
+         <p>Let \(d\) be an integer that is not a perfect square. Show that \(\mathbb{Q}(\sqrt{d}) = \{a + b\sqrt{d}
+            \mid
+            a, b \in \mathbb{Q}\}\) is a subfield of \(\mathbb{C}\).
+            [Hint: See Exercise 3.1.39.]</p>
+      </div>
+
+      <div class="exercise" id="exercise-3.1.41">
+         <h3>Exercise 3.1.41</h3>
+         <p>Let \( S \) be the ring in Exercise 3.1.11.</p>
+         <p>(a) Verify that each of these matrices is a right identity in \( S \):</p>
+         <div class="math-equation">
+            \[
+            \begin{pmatrix} \frac{1}{2} & \frac{1}{2} \\ \frac{1}{2} & \frac{1}{2} \end{pmatrix},
+            \quad \begin{pmatrix} 0.7 & 0.7 \\ 0.3 & 0.3 \end{pmatrix},
+            \quad \text{and} \quad
+            \begin{pmatrix} 2 & -2 \\ -1 & 1 \end{pmatrix}
+            \]
+         </div>
+         <p>(b) Prove that the matrix \(\begin{pmatrix} x & y \\ y & x \end{pmatrix}\) is a right identity in \( S \) if
+            and only if \( x + y = 1 \).</p>
+         <p>(c) If \( x + y = 1 \), show that \(\begin{pmatrix} x & y \\ y & x \end{pmatrix}\) is not a left identity in
+            \( S \).</p>
+      </div>
+
+
+      <div class="exercise" id="exercise-42">
+         <h3>Exercise 3.1.42</h3>
+         <p>A <strong>division ring</strong> is a (not necessarily commutative) ring \(R\) with identity \(1_R \neq
+            0_R\)
+            that satisfies Axioms 11 and 12 (pages 48 and 49). Thus, a field is a commutative division ring. See
+            Exercise
+            3.1.43 for a noncommutative example. Suppose \(R\) is a division ring and \(a, b\) are nonzero elements of
+            \(R\).
+         </p>
+         <p>(a) If \(bb = b\), prove that \(b = 1_R\).
+            [Hint: Let \(u\) be the solution of \(b \cdot x = 1_R\) and note that \(b \cdot u = b^2 \cdot u\).]</p>
+         <p>(b) If \(u\) is the solution of the equation \(ax = 1_R\), prove that \(u\) is also a solution of the
+            equation
+            \(xa = 1_R\).
+            [Hint: Use part (a) with \(b = u \cdot a\).]</p>
+      </div>
+
+      <div class="exercise" id="exercise-3.1.43">
+         <h3>Exercise 3.1.43</h3>
+         <p>In the ring \( M(\mathbb{C}) \), let</p>
+         <div class="math-equation">
+            \[
+            I = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix},
+            \quad i = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix},
+            \quad j = \begin{pmatrix} 0 & i \\ i & 0 \end{pmatrix},
+            \quad k = \begin{pmatrix} 0 & i \\ -i & 0 \end{pmatrix}
+            \]
+         </div>
+         <p>The product of a real number and a matrix is the matrix given by this rule:</p>
+         <div class="math-equation">
+            \[
+            r \begin{pmatrix} t & u \\ v & w \end{pmatrix} = \begin{pmatrix} rt & ru \\ rv & rw \end{pmatrix}
+            \]
+         </div>
+         <p>The set \( H \) of <strong>real quaternions</strong> consists of all matrices of the form</p>
+         <div class="math-equation">
+            \[
+            aI + bj + cj + dk =
+            a \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} +
+            b \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix} +
+            c \begin{pmatrix} 0 & i \\ i & 0 \end{pmatrix} +
+            d \begin{pmatrix} 0 & i \\ -i & 0 \end{pmatrix}
+            \]
+         </div>
+         <p>(a) Prove that</p>
+         <div class="math-equation">
+            \[
+            i^2 = j^2 = k^2 = -1 \quad \text{and} \quad ij = -ji = k, \quad jk = -kj = i, \quad ki = -ik = j
+            \]
+         </div>
+         <p>(b) Show that \( H \) is a noncommutative ring with identity.</p>
+         <p>(c) Show that \( H \) is a division ring (defined in Exercise 3.1.42).
+            [Hint: If \( M = aI + bi + cj + dk \), then verify that the solution of the equation \( Mx = 1 \) is the
+            matrix \( aI - bi - cj - dk \), where \( r = 1 / (a^2 + b^2 + c^2 + d^2) \).]</p>
+         <p>(d) Show that the equation \( x^2 = -1 \) has infinitely many solutions in \( H \).
+            [Hint: Consider quaternions of the form \( 0I + bi + cj + dk \), where \( b^2 + c^2 + d^2 = 1 \).]</p>
+      </div>
+
+      <div class="exercise" id="exercise-3.1.44">
+         <h3>Exercise 3.1.44</h3>
+         <p>Let \( S \) be a set and let \( P(S) \) be the set of all subsets of \( S \). Define addition and
+            multiplication in \( P(S) \) by the rules</p>
+         <div class="math-equation">
+            \[
+            M + N = (M - N) \cup (N - M) \quad \text{and} \quad MN = M \cap N
+            \]
+         </div>
+         <p>(a) Prove that \( P(S) \) is a commutative ring with identity.
+            [The verification of additive associativity and distributivity is a bit messy, but an informal discussion
+            using Venn diagrams is adequate for appreciating this example. See Exercise 3.1.19 for a special case.]</p>
+         <p>(b) Show that every element of \( P(S) \) satisfies the equations \( x^2 = x \) and \( x + x = 0_{P(S)} \).
+         </p>
+      </div>
+
+
+      <h2>Exercises 3.1.C</h2>
+
+      <div class="exercise" id="exercise-3.1.45">
+         <h3>Exercise 3.1.45</h3>
+         <p>Let \( C \) be the set \( \mathbb{R} \times \mathbb{R} \) with the usual coordinatewise addition (as in Theorem 3.1) and a new multiplication given by</p>
+         <div class="math-equation">
+             \[
+             (a, b)(c, d) = (ac - bd, ad + bc)
+             \]
+         </div>
+         <p>Show that with these operations \( C \) is a field.</p>
+     </div>
+     
+
+      <div class="exercise" id="exercise-46">
+         <h3>Exercise 3.1.46</h3>
+         <p>Let \(r\) and \(s\) be positive integers such that \(r\) divides \(ks + 1\) for some \(k\) with \(1 \leq k <
+               r\). Prove that the subset \(\{0, r, 2r, 3r, \dots, (s - 1)r\}\) of \(\mathbb{Z}_s\) is a ring with
+               identity \(ks + 1\) under the usual addition and multiplication in \(\mathbb{Z}_s\). Exercise 3.1.21 is a
+               special case of this result.</p>
+      </div>
+   </div>
+
+</div>
+
+
 </div>
 {% endblock %}
