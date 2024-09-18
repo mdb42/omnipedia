@@ -523,62 +523,40 @@
 
     <div class="hline"></div>
 
-    <!-- Example 2.2.4: Solving a Quadratic Equation in ℤ₆ -->
     <div>
         <h2>Example 2.2.4: Solving a Quadratic Equation in \(\mathbb{Z}_6\)</h2>
-        <p>To solve \(x^2 \oplus [5] \odot x = [0]\) in \(\mathbb{Z}_6\), substitute each of \([0], [1], [2], [3], [4],
-            [5]\) into the equation to see if it is a solution:</p>
+        <p>To solve \(x^2 \oplus [5] \odot x = [0]\) in \(\mathbb{Z}_6\), we substitute each of \([0], [1], [2], [3],
+            [4], [5]\) into the equation:</p>
 
-        <table class="table table-bordered text-center">
-            <thead>
-                <tr>
-                    <th>\(x\)</th>
-                    <th>\(x^2 \oplus [5] \odot x\)</th>
-                    <th>Is \(x^2 \oplus [5] \odot x = [0]?\)</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>\([0]\)</td>
-                    <td>\([0] \odot [0] \oplus [5] \odot [0] = [0] \oplus [0] = [0]\)</td>
-                    <td>Yes; solution</td>
-                </tr>
-                <tr>
-                    <td>\([1]\)</td>
-                    <td>\([1] \odot [1] \oplus [5] \odot [1] = [1] \oplus [5] = [0]\)</td>
-                    <td>Yes; solution</td>
-                </tr>
-                <tr>
-                    <td>\([2]\)</td>
-                    <td>\([2] \odot [2] \oplus [5] \odot [2] = [4] \oplus [4] = [2]\)</td>
-                    <td>No</td>
-                </tr>
-                <tr>
-                    <td>\([3]\)</td>
-                    <td>\([3] \odot [3] \oplus [5] \odot [3] = [3] \oplus [3] = [0]\)</td>
-                    <td>Yes; solution</td>
-                </tr>
-                <tr>
-                    <td>\([4]\)</td>
-                    <td>\([4] \odot [4] \oplus [5] \odot [4] = [4] \oplus [2] = [0]\)</td>
-                    <td>Yes; solution</td>
-                </tr>
-                <tr>
-                    <td>\([5]\)</td>
-                    <td>\([5] \odot [5] \oplus [5] \odot [5] = [1] \oplus [1] = [2]\)</td>
-                    <td>No</td>
-                </tr>
-            </tbody>
-        </table>
+        <p>For \([x] = [0]\):<br>
+            \([0]^2 \oplus [5] \odot [0] = [0] \oplus [0] = [0]\)<br>
+            Solution: Yes</p>
 
-        <p>
-            So the equation has four solutions: \([0], [1], [3], [4]\).
-        </p>
-        <p>
-            Example 2.2.4 shows that solving equations in \(\mathbb{Z}_n\) may be quite different from solving equations
+        <p>For \([x] = [1]\):<br>
+            \([1]^2 \oplus [5] \odot [1] = [1] \oplus [5] = [0]\)<br>
+            Solution: Yes</p>
+
+        <p>For \([x] = [2]\):<br>
+            \([2]^2 \oplus [5] \odot [2] = [4] \oplus [4] = [2]\)<br>
+            Solution: No</p>
+
+        <p>For \([x] = [3]\):<br>
+            \([3]^2 \oplus [5] \odot [3] = [3] \oplus [3] = [0]\)<br>
+            Solution: Yes</p>
+
+        <p>For \([x] = [4]\):<br>
+            \([4]^2 \oplus [5] \odot [4] = [4] \oplus [2] = [0]\)<br>
+            Solution: Yes</p>
+
+        <p>For \([x] = [5]\):<br>
+            \([5]^2 \oplus [5] \odot [5] = [1] \oplus [1] = [2]\)<br>
+            Solution: No</p>
+
+        <p>So the equation has four solutions: \([0], [1], [3], [4]\).</p>
+
+        <p>Example 2.2.4 shows that solving equations in \(\mathbb{Z}_n\) may be quite different from solving equations
             in \(\mathbb{Z}\). A quadratic equation in \(\mathbb{Z}\) has at most two solutions, whereas the quadratic
-            equation \(x^2 \oplus [5] \odot x = [0]\) has four solutions in \(\mathbb{Z}_6\).
-        </p>
+            equation \(x^2 \oplus [5] \odot x = [0]\) has four solutions in \(\mathbb{Z}_6\).</p>
     </div>
 </div>
 

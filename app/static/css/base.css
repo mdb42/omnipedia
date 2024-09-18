@@ -722,7 +722,7 @@ img {
   border: 1px solid var(--border-color);
   background: linear-gradient(to right, var(--pastel-color) 0%, var(--pastel-color-light) 100%);
   font-size: 1rem;
-  line-height: 1.2;
+  line-height: 1;
   overflow: hidden;
   text-overflow: ellipsis;
   position: relative;
@@ -733,7 +733,7 @@ img {
 }
 
 .card-body {
-  padding: 15px; /* Add padding to the card body instead */
+  padding: 10px; /* Add padding to the card body instead */
 }
 
 .lesson-card:nth-child(3n+1) h4 {
