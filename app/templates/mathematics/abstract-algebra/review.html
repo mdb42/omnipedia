@@ -1,0 +1,655 @@
+<div class="tab-pane fade" id="review" role="tabpanel" aria-labelledby="review-tab">
+    <!-- Review content here -->
+
+    <h2 class="text-center py-4">Review</h2>
+    <div>
+        <!-- Review Section Card -->
+        <div class="review-section-card">
+            <h3 class="text-center">§1.1 The Division Algorithm</h3>
+            <div class="review-content-card">
+                <h4>Well-Ordering Axiom</h4>
+                <p>Every nonempty set of nonnegative integers contains a smallest
+                    element.</p>
+            </div>
+            <div class="review-content-card">
+                <h4>Theorem 1.1: The Division Algorithm</h4>
+                <p>
+                    Let \(a, b\) be integers with \(b > 0\). Then there exist unique
+                    integers \(q\)
+                    and \(r\) such that:
+                    $$ a = bq + r \quad \text{and} \quad 0 \leq r < b. $$ </p>
+            </div>
+        </div>
+        <!-- More Review Content Cards as needed -->
+
+        <div class="review-section-card">
+            <h3 class="text-center">§1.2 Divisibility and the Greatest Common Divisor</h3>
+            <div class="review-content-card">
+
+                <h4>Definition of Divisibility</h4>
+                <p>
+                    Let \(a\) and \(b\) be integers with \(b \neq 0\). We say that \(b\) divides
+                    \(a\) (or
+                    that \(b\) is a
+                    divisor of \(a\), or that \(b\) is a factor of \(a\)) if \(a = bc\) for some
+                    integer
+                    \(c\). In symbols,
+                    "b
+                    divides a" is written \(b | a\) and "b does not divide a" is written \(b
+                    \nmid a\).
+                </p>
+            </div>
+            <div class="review-content-card">
+                <h4>Definition of Greatest Common Divisor</h4>
+                <p>
+                    Let \(a\) and \(b\) be integers, not both 0. The <strong>greatest common
+                        divisor
+                        (gcd)</strong> of \(a\)
+                    and
+                    \(b\) is the largest integer \(d\) that divides both \(a\) and \(b\). In
+                    other words,
+                    \(d\) is the gcd
+                    of
+                    \(a\) and \(b\) provided that:
+                </p>
+                <ol>
+                    <li>\(d | a\) and \(d | b\);</li>
+                    <li>If \(c | a\) and \(c | b\), then \(c \leq d\).</li>
+                </ol>
+            </div>
+            <div class="review-content-card">
+                <h4>Theorem 1.2: The Linear Combination of the GCD</h4>
+                <p>
+                    Let \(a\) and \(b\) be integers, not both 0, and let \(d\) be their greatest
+                    common
+                    divisor. Then there
+                    exist (not necessarily unique) integers \(u\) and \(v\) such that
+                </p>
+                <p class="text-center">
+                    $$ d = au + bv. $$
+                </p>
+            </div>
+            <div class="review-content-card">
+                <h4>Corollary 1.3: Conditions for the GCD</h4>
+                <p>
+                    Let \(a\) and \(b\) be integers, not both 0, and let \(d\) be a positive
+                    integer. Then
+                    \(d\) is the
+                    greatest
+                    common divisor of \(a\) and \(b\) if and only if \(d\) satisfies these
+                    conditions:
+                </p>
+                <ol>
+                    <li>\(d \mid a\) and \(d \mid b\);</li>
+                    <li>If \(c \mid a\) and \(c \mid b\), then \(c \mid d\).</li>
+                </ol>
+            </div>
+            <div class="review-content-card">
+                <h4>Theorem 1.4: Divisibility Condition</h4>
+                <p>
+                    If \(a \mid bc\) and \((a, b) = 1\), then \(a \mid c\).
+                </p>
+            </div>
+        </div>
+        <div class="review-section-card">
+            <h3 class="text-center">§1.3 Prime Numbers</h3>
+            <div class="review-content-card">
+                <h4>Definition of Prime</h4>
+                <p>
+                    An integer \(p\) is said to be <strong>prime</strong> if \(p \neq 0\), \(\pm
+                    1\), and
+                    the only
+                    divisors of
+                    \(p\) are \(\pm 1\) and \(\pm p\).
+                </p>
+            </div>
+            <div class="review-content-card">
+                <h4>Theorem 1.5: Primes Dividing a Product</h4>
+                <p>
+                    Let \(p\) be an integer with \(p \neq 0, \pm 1\). Then \(p\) is prime if and
+                    only if it
+                    has the
+                    property:
+                </p>
+                <p class="text-center">
+                    $$ \text{whenever } p \mid bc, \text{ then } p \mid b \text{ or } p \mid c.
+                    $$
+                </p>
+            </div>
+            <div class="review-content-card">
+                <h4>Corollary 1.6: Prime Divisors in Products</h4>
+                <p>If \(p\) is prime and \(p \mid a_1a_2\cdots a_n\), then \(p\) divides at
+                    least one of the
+                    \(a_i\).
+                </p>
+            </div>
+            <div class="review-content-card">
+                <h4>Theorem 1.7: Every Integer is a Product of Primes</h4>
+                <p>
+                    Every integer \(n\) except 0, \(\pm 1\) is a product of primes.
+                </p>
+            </div>
+            <div class="review-content-card">
+                <h4>Theorem 1.8: The Fundamental Theorem of Arithmetic</h4>
+                <p>
+                    Every integer \(n\) except 0, \(\pm 1\) is a product of primes. This prime
+                    factorization
+                    is unique
+                    in the
+                    following sense: If
+                </p>
+                <p class="text-center">
+                    $$ n = p_1p_2\cdots p_r \quad \text{and} \quad n = q_1q_2\cdots q_s $$
+                </p>
+                <p>
+                    with each \(p_i\), \(q_j\) prime, then \(r = s\) (that is, the number of
+                    factors is the
+                    same) and
+                    after
+                    reordering and relabeling the \(q_j\)'s,
+                </p>
+                <p class="text-center">
+                    $$ p_1 = \pm q_1, \quad p_2 = \pm q_2, \quad p_3 = \pm q_3, \quad \dots,
+                    \quad p_r = \pm
+                    q_r. $$
+                </p>
+            </div>
+            <div class="review-content-card">
+                <h4>Corollary 1.9: Unique Factorization</h4>
+                <p>
+                    Every integer \(n > 1\) can be written in one and only one way in the form
+                </p>
+                <p class="text-center">
+                    $$ n = p_1p_2p_3 \cdots p_r, $$
+                </p>
+                <p>
+                    where the \(p_i\) are positive primes such that \(p_1 \leq p_2 \leq p_3 \leq
+                    \dots \leq
+                    p_r\).
+                </p>
+            </div>
+            <div class="review-content-card">
+                <h4>Theorem 1.10: Primality Test</h4>
+                <p>
+                    Let \(n > 1\). If \(n\) has no positive prime factor less than or equal to
+                    \(\sqrt{n}\),
+                    then \(n\)
+                    is
+                    prime.
+                </p>
+            </div>
+        </div>
+        <div class="review-section-card">
+            <h3 class="text-center">§2.1 Congruence and Congruence Classes</h3>
+            <div class="review-content-card">
+                <h4>Definition of Congruence Modulo \(n\)</h4>
+                <p>
+                    Let <em>a</em>, <em>b</em>, <em>n</em> be integers with <em>n
+                        &gt; 0</em>. Then <em>a</em> is congruent
+                    to <em>b</em> modulo <em>n</em> (written "<em>a ≡ b (mod n)</em>"), provided
+                    that
+                    <em>n</em> divides
+                    <em>a - b</em>.
+                </p>
+            </div>
+            <div class="review-content-card">
+                <h4>Theorem 2.1: Congruence Properties Theorem</h4>
+                <p>Let <em>n</em> be a positive integer. For all <em>a, b, c</em> ∈ ℤ:</p>
+                <ol>
+                    <li>\(a ≡ a \pmod{n}\);</li>
+                    <li>if \(a ≡ b \pmod{n}\), then \(b ≡ a \pmod{n}\);</li>
+                    <li>if \(a ≡ b \pmod{n}\) and \(b ≡ c \pmod{n}\), then \(a ≡ c \pmod{n}\).
+                    </li>
+                </ol>
+            </div>
+            <div class="review-content-card">
+                <h4>Theorem 2.2: Addition and Multiplication Congruence Theorem</h4>
+                <p>If \(a \equiv b \pmod{n}\) and \(c \equiv d \pmod{n}\), then:</p>
+                <ol>
+                    <li>\(a + c \equiv b + d \pmod{n}\);</li>
+                    <li>\(ac \equiv bd \pmod{n}\).</li>
+                </ol>
+            </div>
+            <div class="review-content-card">
+                <h4>Definition of Congruence Class</h4>
+                <p>
+                    Let \(a\) and \(n\) be integers with \(n > 0\). The congruence class of
+                    \(a\)
+                    modulo \(n\) (denoted \([a]\)) is the set of all integers that are congruent
+                    to \(a\)
+                    modulo \(n\).
+                    That is:
+                </p>
+            </div>
+            <div class="review-content-card">
+                <h4>Theorem 2.3: Equivalence of Congruence and Congruence Classes</h4>
+                <p>
+                    \(a \equiv c \pmod{n}\) if and only if \([a] = [c]\).
+                </p>
+            </div>
+            <div class="review-content-card">
+                <h4>Corollary 2.4: Disjointness or Identity of Congruence Classes</h4>
+                <p>
+                    Two congruence classes modulo \(n\) are either disjoint or identical.
+                </p>
+            </div>
+            <div class="review-content-card">
+                <h4>Corollary 2.5: Distinct Congruence Classes Modulo \(n\)</h4>
+                <p>Let \(n > 1\) be an integer and consider congruence modulo \(n\).</p>
+                <ol>
+                    <li>If \(a\) is any integer and \(r\) is the remainder when \(a\) is divided
+                        by \(n\),
+                        then \([a] =
+                        [r]\).</li>
+                    <li>There are exactly \(n\) distinct congruence classes, namely \([0], [1],
+                        [2], \dots,
+                        [n-1]\).
+                    </li>
+                </ol>
+            </div>
+            <div class="review-content-card">
+                <h4>Definition of \(\mathbb{Z}_n\) ("Z mod n")</h4>
+                <p>
+                    The set of all congruence classes modulo \(n\) is denoted \(\mathbb{Z}_n\)
+                    (which is
+                    read "Z mod
+                    n").
+                </p>
+            </div>
+        </div>
+        <div class="review-section-card">
+            <h3 class="text-center">§2.2 Modular Arithmetic</h3>
+            <div class="review-content-card">
+                <h4>Theorem 2.6: Independence of Class Representatives</h4>
+                <p>If \([a] = [b]\) and \([c] = [d]\) in \(\mathbb{Z}_n\), then:</p>
+                <p class="text-center">
+                    \([a + c] = [b + d] \quad \text{and} \quad [ac] = [bd]\).
+                </p>
+            </div>
+            <div class="review-content-card">
+                <h4>Properties of Modular Arithmetic</h4>
+                <p>
+                    Now that addition and multiplication are defined in \(\mathbb{Z}_n\), we
+                    want to compare
+                    the properties
+                    of
+                    these "miniature arithmetics" with the well-known properties of
+                    \(\mathbb{Z}\). The key
+                    facts about
+                    arithmetic in \(\mathbb{Z}\) (and the usual titles for these properties) are
+                    as follows.
+                    For all \(a, b,
+                    c
+                    \in \mathbb{Z}\):
+                </p>
+
+                <ol>
+                    <li>If \(a, b \in \mathbb{Z}\), then \(a + b \in \mathbb{Z}\). <em>[Closure
+                            for
+                            addition]</em></li>
+                    <li>\(a + (b + c) = (a + b) + c\). <em>[Associative addition]</em></li>
+                    <li>\(a + b = b + a\). <em>[Commutative addition]</em></li>
+                    <li>\(a + 0 = a = 0 + a\). <em>[Additive identity]</em></li>
+                    <li>For each \(a \in \mathbb{Z}\), the equation \(a + x = 0\) has a solution
+                        in
+                        \(\mathbb{Z}\).</li>
+                    <li>If \(a, b \in \mathbb{Z}\), then \(ab \in \mathbb{Z}\). <em>[Closure for
+                            multiplication]</em></li>
+                    <li>\(a(bc) = (ab)c\). <em>[Associative multiplication]</em></li>
+                    <li>\(a(b + c) = ab + ac\) and \((a + b)c = ac + bc\). <em>[Distributive
+                            laws]</em></li>
+                    <li>\(ab = ba\). <em>[Commutative multiplication]</em></li>
+                    <li>\(a \cdot 1 = a = 1 \cdot a\). <em>[Multiplicative identity]</em></li>
+                    <li>If \(ab = 0\), then \(a = 0\) or \(b = 0\).</li>
+                </ol>
+            </div>
+            <!-- Pick up from here-->
+
+            <div class="review-content-card">
+                <h4>Theorem 2.7: Properties of Addition and Multiplication in \(\mathbb{Z}_n\)</h4>
+                <p>For any classes \([a], [b], [c]\) in \(\mathbb{Z}_n\):</p>
+
+                <ol>
+                    <li>If \([a] \in \mathbb{Z}_n\) and \([b] \in \mathbb{Z}_n\), then \([a] \oplus [b]
+                        \in \mathbb{Z}_n\).</li>
+                    <li>\([a] \oplus ([b] \oplus [c]) = ([a] \oplus [b]) \oplus [c]\).</li>
+                    <li>\([a] \oplus [b] = [b] \oplus [a]\).</li>
+                    <li>\([a] \oplus [0] = [a] = [0] \oplus [a]\).</li>
+                    <li>For each \([a]\) in \(\mathbb{Z}_n\), the equation \([a] \oplus X = [0]\) has a
+                        solution in
+                        \(\mathbb{Z}_n\).</li>
+                    <li>If \([a] \in \mathbb{Z}_n\) and \([b] \in \(\mathbb{Z}_n\), then \([a] \odot [b]
+                        \in \(\mathbb{Z}_n\).
+                    </li>
+                    <li>\([a] \odot ([b] \odot [c]) = ([a] \odot [b]) \odot [c]\).</li>
+                    <li>\([a] \odot ([b] \oplus [c]) = [a] \odot [b] \oplus [a] \odot [c]\) and \(([a]
+                        \oplus [b]) \odot [c] =
+                        [a] \odot [c] \oplus [b] \odot [c]\).</li>
+                    <li>\([a] \odot [b] = [b] \odot [a]\).</li>
+                    <li>\([a] \odot [1] = [a] = [1] \odot [a]\).</li>
+                </ol>
+            </div>
+        </div>
+        <div class=" review-section-card">
+            <h3 class="text-center">§2.3 Modular Arithmetic in Prime and Composite Rings</h3>
+            <div class="review-content-card">
+                <h4>Theorem 2.8: Prime \(p\) and Equivalent Conditions in ℤ<sub>p</sub></h4>
+                <p>If \(p > 1\) is an integer, then the following conditions are equivalent:*</p>
+                <ol>
+                    <li>\(p\) is prime.</li>
+                    <li>For any \(a \neq 0\) in \(\mathbb{Z}_p\), the equation \(ax = 1\) has a solution
+                        in \(\mathbb{Z}_p\).</li>
+                    <li>Whenever \(bc = 0\) in \(\mathbb{Z}_p\), then \(b = 0\) or \(c = 0\).</li>
+                </ol>
+            </div>
+            <div class="review-content-card">
+                <h4>Theorem 2.9: Solving \(ax=1\) in ℤ<sub>n</sub></h4>
+                <p>
+                    Let \(a\) and \(n\) be integers with \(n > 1\). Then:
+                </p>
+                <p class="text-center">
+                    The equation \([a]x = [1]\) has a solution in \(\mathbb{Z}_n\) if and only if \((a,
+                    n) = 1\) in \(\mathbb{Z}\).
+                </p>
+            </div>
+            <div class="review-content-card">
+                <h4>Theorem 2.10: Conditions for Units in ℤ<sub>n</sub></h4>
+                <p>
+                    Let \(a\) and \(n\) be integers with \(n > 1\). Then:
+                </p>
+                <p class="text-center">
+                    \([a] \text{ is a unit in } \mathbb{Z}_n \text{ if and only if } (a, n) = 1 \text{
+                    in } \mathbb{Z}\).
+                </p>
+
+                <p>A nonzero element \(a\) of \(\mathbb{Z}_n\) is called a <strong>zero divisor</strong>
+                    if the equation \(ax = 0\)
+                    has a nonzero solution (that is, if there is a nonzero element \(c\) in
+                    \(\mathbb{Z}_n\) such that \(ac = 0\)).
+                </p>
+            </div>
+        </div>
+        <div class="review-section-card">
+            <h3 class="text-center">§3.1 Introduction to Rings</h3>
+            <div class="review-content-card">
+                <h4>Definition of Rings</h4>
+                <p>
+                    A <strong>ring</strong> is a nonempty set \(R\) equipped with two operations*
+                    (usually written as addition
+                    and multiplication) that satisfy the following axioms. For all \(a, b, c \in R\):
+                </p>
+                <ol>
+                    <li>If \(a \in R\) and \(b \in R\), then \(a + b \in R\).
+                        <em>[Closure for addition]</em>
+                    </li>
+                    <li>\(a + (b + c) = (a + b) + c\).
+                        <em>[Associative addition]</em>
+                    </li>
+                    <li>\(a + b = b + a\).
+                        <em>[Commutative addition]</em>
+                    </li>
+                    <li>There is an element \(0_R\) in \(R\) such that \(a + 0_R = 0_R + a = a\) for
+                        every \(a \in R\).
+                        <em>[Additive identity or zero element]</em>
+                    </li>
+                    <li>For each \(a \in R\), the equation \(a + x = 0_R\) has a solution in \(R\).
+                        <em>[Additive inverse]</em>
+                    </li>
+                    <li>If \(a \in R\) and \(b \in R\), then \(ab \in R\).
+                        <em>[Closure for multiplication]</em>
+                    </li>
+                    <li>\(a(bc) = (ab)c\).
+                        <em>[Associative for multiplication]</em>
+                    </li>
+                    <li>\(a(b + c) = ab + ac\) and \((a + b)c = ac + bc\).
+                        <em>[Distributive laws]</em>
+                    </li>
+                </ol>
+                <p>
+                    A <strong>commutative ring</strong> is a ring \(R\) that satisfies this axiom:
+                </p>
+                <p class="text-center">
+                    \(ab = ba\) for all \(a, b \in R\).
+                    <em>[Commutative multiplication]</em>
+                </p>
+                <br>
+                <p>
+                    A <strong>ring with identity</strong> is a ring \(R\) that contains an element
+                    \(1_R\) satisfying this
+                    axiom:
+                </p>
+                <p class="text-center">
+                    \(a1_R = 1_Ra = a\) for all \(a \in R\).
+                    <em>[Multiplicative identity]</em>
+                </p>
+            </div>
+            <div class="review-content-card">
+                <h4>Definition of Integral Domain</h4>
+                <p>
+                    An <strong>integral domain</strong> is a commutative ring \(R\) with identity \(1_R
+                    \neq 0_R\) that satisfies
+                    this axiom:
+                </p>
+                <p class="text-center">
+                    Whenever \(a, b \in R\) and \(ab = 0_R\), then \(a = 0_R\) or \(b = 0_R\).
+                </p>
+            </div>
+            <div class="review-content-card">
+                <h4>Definition of Fields</h4>
+                <p>
+                    A <strong>field</strong> is a commutative ring \(R\) with identity \(1_R \neq 0_R\)
+                    that satisfies this axiom:
+                </p>
+                <p class="text-center">
+                    For each \(a \neq 0_R\) in \(R\), the equation \(ax = 1_R\) has a solution in \(R\).
+                </p>
+            </div>
+
+            <div class="review-content-card">
+                <h4>Theorem 3.1: Cartesian Product of Rings</h4>
+                <p>
+                    Let \(R\) and \(S\) be rings. Define addition and multiplication on the Cartesian
+                    product \(R \times S\) by:
+                </p>
+                <p class="text-center">
+                    \((r, s) + (r', s') = (r + r', s + s') \quad \text{and} \quad (r, s)(r', s') = (rr',
+                    ss')\).
+                </p>
+                <p>
+                    Then \(R \times S\) is a ring. If \(R\) and \(S\) are both commutative, then so is
+                    \(R \times S\). If both
+                    \(R\) and \(S\) have an identity, then so does \(R \times S\).
+                </p>
+            </div>
+
+            <div class="review-content-card">
+                <h4>Definition of Subrings</h4>
+                <p>
+                    If \(R\) is a ring and \(S\) is a subset of \(R\), then \(S\) may or may not itself
+                    be a ring under the
+                    operations in \(R\). In the ring \(\mathbb{Z}\) of integers, for example, the subset
+                    \(E\) of even integers is
+                    a ring, but the subset \(O\) of odd integers is not, as we saw in Examples 3 and 4.
+                    When a subset \(S\) of a
+                    ring \(R\) is itself a ring under the addition and multiplication in \(R\), then we
+                    say that \(S\) is a
+                    <strong>subring</strong> of \(R\).
+                </p>
+            </div>
+
+            <div class="review-content-card">
+                <h4>Theorem 3.2: Subring Test</h4>
+                <p>
+                    Suppose that \( R \) is a ring and that \( S \) is a subset of \( R \) such that:
+                </p>
+                <ol>
+                    <li> \( S \) is closed under addition (if \( a, b \in S \), then \( a + b \in S \));
+                    </li>
+                    <li> \( S \) is closed under multiplication (if \( a, b \in S \), then \( ab \in S
+                        \));</li>
+                    <li> \( 0_R \in S \);</li>
+                    <li> If \( a \in S \), then the solution of the equation \( a + x = 0_R \) is in \(
+                        S \).</li>
+                </ol>
+                <p>Then \( S \) is a subring of \( R \).</p>
+            </div>
+        </div>
+        <div class="review-section-card">
+            <h3 class="text-center">§3.2 Basic Properties of Rings</h3>
+
+            <div class="review-content-card">
+                <h4>Theorem 3.3: Existence of a Unique Solution</h4>
+                <p>
+                    For any element \(a\) in a ring \(R\), the equation \(a + x = 0_R\) has a unique
+                    solution.
+                </p>
+            </div>
+
+            <div class="review-content-card">
+                <h4>Theorem 3.4: Cancellation Property in Rings</h4>
+                <p>
+                    If \(a + b = a + c\) in a ring \(R\), then \(b = c\).
+                </p>
+            </div>
+
+            <div class="review-content-card">
+                <h4>Theorem 3.5: Properties of Zero and Negatives in Rings</h4>
+                <p>For any elements \(a\) and \(b\) of a ring \(R\), the following properties hold:</p>
+                <ol>
+                    <li>\(a \cdot 0_R = 0_R = 0_R \cdot a\). In particular, \(0_R \cdot 0_R = 0_R\).
+                    </li>
+                    <li>\(a \cdot (-b) = -(a \cdot b)\) and \((-a) \cdot b = -(a \cdot b)\).</li>
+                    <li>\(-(-a) = a\).</li>
+                    <li>\(-(a + b) = (-a) + (-b)\).</li>
+                    <li>\(- (a - b) = -a + b\).</li>
+                    <li>\(-(a \cdot b) = (-a) \cdot b\).</li>
+                    <li>If \(R\) has an identity, then \((-1_R) \cdot a = -a\).</li>
+                </ol>
+            </div>
+
+            <div class="review-content-card">
+                <h4>Theorem 3.6: Subring Conditions</h4>
+                <p>
+                    Let \(S\) be a nonempty subset of a ring \(R\) such that:
+                </p>
+                <ol>
+                    <li>\(S\) is closed under subtraction (if \(a, b \in S\), then \(a - b \in S\));
+                    </li>
+                    <li>\(S\) is closed under multiplication (if \(a, b \in S\), then \(ab \in S\)).
+                    </li>
+                </ol>
+
+                <p>
+                    Then \(S\) is a subring of \(R\).
+                </p>
+            </div>
+
+            <div class="review-content-card">
+                <h4>Definition of Zero Divisors</h4>
+                <p>
+                    An element \(a\) in a ring \(R\) is a <strong>zero divisor</strong> provided that:
+                </p>
+                <ol>
+                    <li>\(a \neq 0_R\);</li>
+                    <li>There exists a nonzero element \(c \in R\) such that \(ac = 0_R\) or \(ca =
+                        0_R\).</li>
+                </ol>
+            </div>
+
+            <div class="review-content-card">
+                <h4>Theorem 3.7: Cancelation in an Integral Domain</h4>
+                <p>
+                    Cancelation is valid in any integral domain \(R\): If \(a \neq 0_R\) and \(ab = ac\)
+                    in \(R\), then \(b =
+                    c\).
+                </p>
+            </div>
+
+            <div class="review-content-card">
+                <h4>Theorem 3.8: Every Field is an Integral Domain</h4>
+                <p>
+                    Every field \(F\) is an integral domain.
+                </p>
+            </div>
+
+            <div class="review-content-card">
+                <h4>Theorem 3.9: Every Finite Integral Domain is a Field</h4>
+                <p>
+                    Every finite integral domain \(R\) is a field.
+                </p>
+            </div>
+        </div>
+
+        <div class="review-section-card">
+            <h3 class="text-center">§3.3 Isomorphisms and Homomorphisms</h3>
+            <div class="review-content-card">
+                <h4>Definition of Isomorphism</h4>
+                <p>
+                    A ring \(R\) is <strong>isomorphic</strong> to a ring \(S\) (in symbols, \(R \cong
+                    S\)) if there is a function
+                    \(f: R \to S\) such that:
+                </p>
+                <ol>
+                    <li>\(f\) is injective;</li>
+                    <li>\(f\) is surjective;</li>
+                    <li>\(f(a + b) = f(a) + f(b)\) and \(f(ab) = f(a)f(b)\) for all \(a, b \in R\).</li>
+                </ol>
+                <p>
+                    In this case, the function \(f\) is called an <strong>isomorphism</strong>.
+                </p>
+            </div>
+
+            <div class="review-content-card">
+                <h4>Definition of Homomorphism</h4>
+
+                <p><strong>Homomorphism</strong>: Let \(R\) and \(S\) be rings. A function \(f: R \to
+                    S\) is said to be a
+                    <strong>homomorphism</strong> if:
+                </p>
+                <p class="text-center">
+                    \(f(a + b) = f(a) + f(b) \quad \text{and} \quad f(ab) = f(a)f(b)\)
+                </p>
+                <p>
+                    for all \(a, b \in R\).
+                </p>
+            </div>
+
+            <div class="review-content-card">
+                <h4>Theorem 3.10: Properties of Homomorphisms</h4>
+                <p>
+                    Let \(f: R \to S\) be a homomorphism of rings. Then:
+                </p>
+                <ol>
+                    <li>\(f(0_R) = 0_S\).</li>
+                    <li>\(f(-a) = -f(a)\) for every \(a \in R\).</li>
+                    <li>\(f(a - b) = f(a) - f(b)\) for all \(a, b \in R\).</li>
+                </ol>
+
+                <p>If \(R\) is a ring with identity and \(f\) is surjective, then:</p>
+                <ol start="4">
+                    <li>\(S\) is a ring with identity \(f(1_R)\).</li>
+                    <li>Whenever \(u\) is a unit in \(R\), then \(f(u)\) is a unit in \(S\) and
+                        \(f(u^{-1}) = (f(u))^{-1}\).</li>
+                </ol>
+            </div>
+
+            <div class="review-content-card">
+                <h4>Definition of an Image of a Homomorphism</h4>
+                <p>
+                    If \(f: R \to S\) is a function, then the <strong>image of \(f\)</strong> is this
+                    subset of \(S\):
+                </p>
+                <p class="text-center">
+                    \(Im f = \{s \in S \mid s = f(r) \text{ for some } r \in R\} = \{f(r) \mid r \in
+                    R\}.\)
+                </p>
+            </div>
+
+            <div class="review-content-card">
+                <h4>Corollary 3.11</h4>
+                <p>If \( f: R \to S \) is a homomorphism of rings, then the image of \( f \) is a
+                    subring of \( S \).</p>
+            </div>
+        </div>
+    </div>
+</div>

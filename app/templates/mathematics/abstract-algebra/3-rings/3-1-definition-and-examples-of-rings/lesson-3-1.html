@@ -710,64 +710,161 @@
 
    <div class="hline"></div>
 
-   <!-- Example 19: Subring of Matrices -->
+   <!-- Example 15: TBD -->
    <div>
-      <h2>Example 3.1.19: Subring of Matrices</h2>
+      <h2>Example 3.1.15: Rings of Matrices as Subrings</h2>
       <p>
-         Let \(S\) be the subset of \(M(\mathbb{R})\) consisting of all matrices of the form:
-      </p>
-      <p class="text-center">
-         \(\begin{pmatrix} a & 0 \\ b & c \end{pmatrix}\)
-      </p>
-      <p>
-         Then \(S\) is closed under addition and multiplication because:
-      </p>
-      <p class="text-center">
-         \(\begin{pmatrix} a & 0 \\ b & c \end{pmatrix} + \begin{pmatrix} r & 0 \\ s & t \end{pmatrix} = \begin{pmatrix}
-         a + r & 0 \\ b + s & c + t \end{pmatrix} \in S\)
-      </p>
-      <p class="text-center">
-         \(\begin{pmatrix} a & 0 \\ b & c \end{pmatrix} \begin{pmatrix} r & 0 \\ s & t \end{pmatrix} = \begin{pmatrix}
-         ar & 0 \\ br + cs & ct \end{pmatrix} \in S\)
-      </p>
-      <p>
-         The identity matrix is in \(S\) (let \(a = 1, b = 0, c = 1\)) and the solution of:
-      </p>
-      <p class="text-center">
-         \(\begin{pmatrix} a & 0 \\ b & c \end{pmatrix} + x = \begin{pmatrix} 0 & 0 \\ 0 & 0 \end{pmatrix}\)
-      </p>
-      <p>
-         is:
-      </p>
-      <p class="text-center">
-         \(x = \begin{pmatrix} -a & 0 \\ -b & -c \end{pmatrix} \in S\).
-      </p>
-      <p>
-         Hence \(S\) is a subring by Theorem 3.2.
+         The matrix rings \(M(\mathbb{Z})\) and \(M(\mathbb{Q})\) in Example 3.1.7 are subrings of \(M(\mathbb{R})\).
       </p>
    </div>
 
    <div class="hline"></div>
 
-   <!-- Example 20: Subring of √2 -->
+   <!-- Example 16: TBDs -->
    <div>
-      <h2>Example 3.1.20: Subring of \(\mathbb{Z}[\sqrt{2}]\)</h2>
+      <h2>Example 3.1.16: Subring of a Ring of Functions</h2>
       <p>
-         The set \(\mathbb{Z}[\sqrt{2}] = \{a + b\sqrt{2} \mid a, b \in \mathbb{Z}\}\) is a subring of \(\mathbb{R}\).
-         You can easily verify that:
-      </p>
-      <p class="text-center">
-         \((a + b\sqrt{2})(c + d\sqrt{2}) = ac + ad\sqrt{2} + bc\sqrt{2} + bd(\sqrt{2})^2\)
-      </p>
-      <p class="text-center">
-         = \((ac + 2bd) + (ad + bc)\sqrt{2} \in \mathbb{Z}[\sqrt{2}]\).
-      </p>
-      <p>
-         So \(\mathbb{Z}[\sqrt{2}]\) is closed under multiplication. See Exercise 3.1.13 for the rest of the proof.
+         The ring \(K\) in Example 3.1.12 is a subring of the ring of \(M(\mathbb{R})\).
       </p>
    </div>
 
-</div>
+   <div class="hline"></div>
+
+
+   <!-- Example 17: Subring of Continuous Functions -->
+   <div>
+      <h2>Example 3.1.17: Subring of Continuous Functions</h2>
+      <p>
+         Let \( T \) be the ring of all functions from \(\mathbb{R}\) to \(\mathbb{R}\) in Example 3.1.8. Then the
+         subset \( S \)
+         consisting of all <strong>continuous functions</strong> from \(\mathbb{R}\) to \(\mathbb{R}\) is a subring of
+         \( T \).
+         To prove this, you need one fact proved in calculus: the sum and product of continuous functions are also
+         continuous.
+         So \( S \) is closed under addition and multiplication (Axioms 1 and 6). You can readily verify the other
+         axioms.
+      </p>
+      <p>
+         Proving that a subset \( S \) of a ring \( R \) is actually a subring is easier than proving directly that \( S
+         \) is a ring.
+         For instance, since \( a + b = b + a \) for all elements of \( R \), this fact is also true when \( a, b \)
+         happen to be in the subset
+         \( S \). Thus, Axiom 3 (commutative addition) automatically holds in any subset \( S \) of a ring. In fact, to
+         prove that a subset
+         of a ring is actually a subring, you need only verify a few of the axioms for a ring, as the next theorem
+         shows.
+      </p>
+   </div>
+
+   <div class="hline"></div>
+
+   <div>
+      <h2>Theorem 3.2: Subring Test</h2>
+      <p>
+         Suppose that \( R \) is a ring and that \( S \) is a subset of \( R \) such that:
+      </p>
+      <ol>
+         <li> \( S \) is closed under addition (if \( a, b \in S \), then \( a + b \in S \));</li>
+         <li> \( S \) is closed under multiplication (if \( a, b \in S \), then \( ab \in S \));</li>
+         <li> \( 0_R \in S \);</li>
+         <li> If \( a \in S \), then the solution of the equation \( a + x = 0_R \) is in \( S \).</li>
+      </ol>
+      <p>Then \( S \) is a subring of \( R \).</p>
+      <p><strong>Note:</strong> Condition (iv) is important. To verify it, you need not show that the equation \( a + x
+         = 0_R \) has
+         a solution—we already know that it does because \( R \) is a ring. You need only show that this solution is an
+         element of
+         \( S \) (which implies that Axiom 5 holds for \( S \)).
+      </p>
+   </div>
+
+   <div>
+      <h3>Proof of Theorem 3.2</h3>
+      <p>
+         As noted before the theorem, Axioms 2, 3, 7, and 8 hold for all elements of \( R \), and so they necessarily
+         hold for
+         the elements of the subset \( S \). Axioms 1, 6, 4, and 5 hold by (i)–(iv).
+      </p>
+   </div>
+
+   <!-- Example 18: TBD -->
+   <div>
+      <h2>Example 3.1.18: Subring of Integers</h2>
+      <div>
+         <p>
+            The subset \( S = \{0, 3\} \) of \( \mathbb{Z}_6 \) is closed under addition and multiplication. \((0 + 0 =
+            0;
+            \, 0 + 3 = 3; \, 3 + 3 = 0)\). Similarly, \( 0 \cdot 0 = 0 = 0 \cdot 3 \) and \( 3 \cdot 3 = 3 \). By the
+            definition of \( S \), we have \( 0 \in S \). Finally, the equation \( 0 + x = 0 \) has a solution \( x = 0
+            \),
+            which is an element of \( S \). And the equation \( 3 + x = 0 \) has solution \( x = 3 \in S \). Therefore,
+            \( S
+            \) is a subring of \( \mathbb{Z}_6 \) by Theorem 3.2.
+         </p>
+      </div>
+
+      <!-- Example 19: Subring of Matrices -->
+      <div>
+         <h2>Example 3.1.19: Subring of Matrices</h2>
+         <p>
+            Let \(S\) be the subset of \(M(\mathbb{R})\) consisting of all matrices of the form:
+         </p>
+         <!-- continued... -->
+         <p class="text-center">
+            \(\begin{pmatrix} a & 0 \\ b & c \end{pmatrix}\)
+         </p>
+         <p>
+            Then \(S\) is closed under addition and multiplication because:
+         </p>
+         <p class="text-center">
+            \(\begin{pmatrix} a & 0 \\ b & c \end{pmatrix} + \begin{pmatrix} r & 0 \\ s & t \end{pmatrix} =
+            \begin{pmatrix}
+            a + r & 0 \\ b + s & c + t \end{pmatrix} \in S\)
+         </p>
+         <p class="text-center">
+            \(\begin{pmatrix} a & 0 \\ b & c \end{pmatrix} \begin{pmatrix} r & 0 \\ s & t \end{pmatrix} =
+            \begin{pmatrix}
+            ar & 0 \\ br + cs & ct \end{pmatrix} \in S\)
+         </p>
+         <p>
+            The identity matrix is in \(S\) (let \(a = 1, b = 0, c = 1\)) and the solution of:
+         </p>
+         <p class="text-center">
+            \(\begin{pmatrix} a & 0 \\ b & c \end{pmatrix} + x = \begin{pmatrix} 0 & 0 \\ 0 & 0 \end{pmatrix}\)
+         </p>
+         <p>
+            is:
+         </p>
+         <p class="text-center">
+            \(x = \begin{pmatrix} -a & 0 \\ -b & -c \end{pmatrix} \in S\).
+         </p>
+         <p>
+            Hence \(S\) is a subring by Theorem 3.2.
+         </p>
+      </div>
+
+      <div class="hline"></div>
+
+      <!-- Example 20: Subring of √2 -->
+      <div>
+         <h2>Example 3.1.20: Subring of \(\mathbb{Z}[\sqrt{2}]\)</h2>
+         <p>
+            The set \(\mathbb{Z}[\sqrt{2}] = \{a + b\sqrt{2} \mid a, b \in \mathbb{Z}\}\) is a subring of
+            \(\mathbb{R}\).
+            You can easily verify that:
+         </p>
+         <p class="text-center">
+            \((a + b\sqrt{2})(c + d\sqrt{2}) = ac + ad\sqrt{2} + bc\sqrt{2} + bd(\sqrt{2})^2\)
+         </p>
+         <p class="text-center">
+            = \((ac + 2bd) + (ad + bc)\sqrt{2} \in \mathbb{Z}[\sqrt{2}]\).
+         </p>
+         <p>
+            So \(\mathbb{Z}[\sqrt{2}]\) is closed under multiplication. See Exercise 3.1.13 for the rest of the proof.
+         </p>
+      </div>
+
+   </div>
 
 </div>
 {% endblock %}

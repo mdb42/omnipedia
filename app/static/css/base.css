@@ -857,3 +857,100 @@ img {
       padding: 8px;
       text-align: center;
   }
+
+
+/* Style for the tab navigation links */
+.nav-tab-link {
+  /* General Styling */
+  font-size: 1.2em; /* Increase font size for better readability */
+  font-weight: 500; /* Slightly bold font */
+  color:#a5a5a5; /* Text color */
+  background-color: #f8f9fa; /* Light background color for contrast */
+  border: 1px solid #ced1d4; /* Border color matching Bootstrap theme */
+  border-radius: 0.25rem 0.25rem 0 0; /* Rounded corners on top */
+  padding: 12px 20px; /* Padding for larger click area */
+  display: flex; /* Use flexbox for alignment */
+  align-items: center; /* Vertically align text and icon */
+  justify-content: center; /* Center the content horizontally */
+  cursor: pointer; /* Pointer cursor to indicate clickable area */
+  transition: all 0.3s ease; /* Smooth transition for hover effects */
+}
+
+/* Add hover effects to the tab links */
+.nav-tab-link:hover {
+  color: var(--color_4); /* Darker text color on hover */
+  background-color: #e9ecef; /* Slightly darker background */
+  border-color: #ced4da; /* Darker border on hover */
+}
+
+/* Active tab styling */
+.nav-tab-link.active {
+  color: var(--color_4  );
+  background-color: var(--color_1); /* Darker background color */
+  border-color: var(--color_4); /* Darker border color */
+}
+
+/* Styling for icons inside the tab links */
+.nav-tab-link i {
+  margin-right: 8px; /* Space between icon and text */
+  font-size: 1.4em; /* Slightly larger icon */
+}
+
+/* Responsive styling for mobile devices */
+@media (max-width: 576px) {
+  .nav-tab-link {
+      font-size: 1em; /* Reduce font size on smaller screens */
+      padding: 10px 15px; /* Adjust padding */
+  }
+
+  .nav-tab-link i {
+      font-size: 1.2em; /* Reduce icon size */
+      margin-right: 6px; /* Adjust spacing */
+  }
+}
+
+/* Review Section Styles */
+/* Review Section Card */
+.review-section-card {
+  margin-bottom: 30px;
+  padding: 20px;
+  background-color: #f8f9fa; /* Light background color */
+  border: 1px solid #e9ecef; /* Light border */
+  border-radius: 5px; /* Rounded corners */
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+}
+
+/* Review Content Card */
+.review-content-card {
+  padding: 15px;
+  border: 1px solid #dee2e6; /* Border color */
+  border-radius: 5px; /* Rounded corners */
+  background-color: #ffffff; /* White background */
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); /* Light shadow */
+  transition: transform 0.3s ease, box-shadow 0.3s ease; /* Smooth hover effects */
+}
+
+.review-content-card h4 {
+  font-size: 1.1em;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.review-content-card p {
+  font-size: 1em;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Hover Effects for Content Cards */
+.review-content-card:hover {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Slightly larger shadow */
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+  .review-content-card {
+      margin-bottom: 15px; /* Add spacing between cards */
+  }
+}
+

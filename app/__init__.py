@@ -19,7 +19,7 @@ from .simulation import simulation as simulation_blueprint
 # Note: Ensure environment variables are set in Azure App Service
 
 def create_app():
-    app = Flask(__name__)
+    app = Flask(__name__, template_folder='templates')
     app.config['SECRET_KEY'] = secrets.token_hex(16)
     app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('APPSETTING_SQL_CONNECTION_STRING')
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False

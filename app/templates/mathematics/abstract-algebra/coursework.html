@@ -1,0 +1,432 @@
+<div class="tab-pane fade" id="coursework" role="tabpanel" aria-labelledby="coursework-tab">
+    <!-- Coursework content here -->
+    <div>
+        <h2 class="text-center py-4">Coursework</h2>
+        <!-- This is the new format for the weekly cards. -->
+        <div class="row past-week-card">
+            <div class="col-md-4 text-center">
+                <h3>Week 1</h3>
+                <p>August 19 - August 23</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <p>Session Notes:</p>
+                <div class="session-buttons">
+                    <a href="{{ url_for('notes_1') }}" class="btn btn-outline-secondary btn-sm m-1">
+                        <i class="fas fa-book-open"></i> <span>Mon</span>
+                    </a>
+                    <a href="{{ url_for('notes_2') }}" class="btn btn-outline-secondary btn-sm m-1">
+                        <i class="fas fa-book-open"></i> <span>Wed</span>
+                    </a>
+                    <a href="{{ url_for('notes_3') }}" class="btn btn-outline-secondary btn-sm m-1">
+                        <i class="fas fa-book-open"></i> <span>Fri</span>
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <a href="{{ url_for('assignment_1') }}" class="assignment-button">
+                    <h4><i class="fas fa-pencil-alt" aria-hidden="true"></i>Assignment 1</h4>
+                    <p>Division Algorithm, Logic</p>
+                    <p class="due-date">Submitted: August 28, 2024</p>
+                </a>
+            </div>
+        </div>
+
+        <div class="row past-week-card">
+            <div class="col-md-4 text-center mb-3">
+                <h3>Week 2</h3>
+                <p>August 26 - August 30</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <p>Session Notes:</p>
+                <div class="session-buttons">
+                    <a href="{{ url_for('notes_4') }}" class="btn btn-outline-secondary btn-sm m-1">
+                        <i class="fas fa-book-open"></i> <span>Mon</span>
+                    </a>
+                    <a href="{{ url_for('notes_5') }}" class="btn btn-outline-secondary btn-sm m-1">
+                        <i class="fas fa-book-open"></i> <span>Wed</span>
+                    </a>
+                    <a href="{{ url_for('notes_6') }}" class="btn btn-outline-secondary btn-sm m-1">
+                        <i class="fas fa-book-open"></i> <span>Fri</span>
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <a href="{{ url_for('assignment_2') }}" class="assignment-button">
+                    <h4><i class="fas fa-pencil-alt" aria-hidden="true"></i>Assignment 2</h4>
+                    <p>Divisibility</p>
+                    <p class="due-date">Submitted: September 4, 2024</p>
+                </a>
+            </div>
+        </div>
+        <div class="row past-week-card">
+            <div class="col-md-4 text-center mb-3">
+                <h3>Week 3</h3>
+                <p>September 2 - September 6</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <p>Session Notes:</p>
+                <!-- Skipping a day for Labor Day -->
+
+                <div class="session-buttons"> </a>
+                    <a href="{{ url_for('notes_7') }}" class="btn btn-outline-secondary btn-sm m-1">
+                        <i class="fas fa-book-open"></i> <span>Wed</span>
+                    </a>
+                    <a href="{{ url_for('notes_8') }}" class="btn btn-outline-secondary btn-sm m-1">
+                        <i class="fas fa-book-open"></i> <span>Fri</span>
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <a href="{{ url_for('assignment_3') }}" class="assignment-button">
+                    <h4><i class="fas fa-pencil-alt" aria-hidden="true"></i>Assignment 3</h4>
+                    <p>Primes</p>
+                    <p class="due-date">Submitted: September 11, 2024</p>
+                </a>
+            </div>
+        </div>
+        <div class="row past-week-card">
+            <div class="col-md-4 text-center">
+                <h3>Week 4</h3>
+                <p>September 9 - September 13</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <p>Session Notes:</p>
+                <div class="session-buttons">
+                    <a href="{{ url_for('notes_9') }}" class="btn btn-outline-secondary btn-sm m-1">
+                        <i class="fas fa-book-open"></i> <span>Mon</span>
+                    </a>
+                    <a href="{{ url_for('notes_10') }}" class="btn btn-outline-secondary btn-sm m-1">
+                        <i class="fas fa-book-open"></i> <span>Wed</span>
+                    </a>
+                    <a href="{{ url_for('notes_11') }}" class="btn btn-outline-secondary btn-sm m-1">
+                        <i class="fas fa-book-open"></i> <span>Fri</span>
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <a href="{{ url_for('assignment_4') }}" class="assignment-button">
+                    <h4><i class="fas fa-pencil-alt" aria-hidden="true"></i>Assignment 4</h4>
+                    <p>Modular Arithmetic</p>
+                    <p class="due-date">Submitted: September 18, 2024</p>
+                </a>
+            </div>
+        </div>
+
+        <!-- Current Week -->
+        <div class="row current-week-card">
+            <div class="col-md-4 text-center">
+                <h3>Week 5</h3>
+                <p>September 16 - September 20</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <p>Session Notes:</p>
+                <div class="session-buttons">
+                    <a href="{{ url_for('notes_12') }}" class="btn btn-outline-secondary btn-sm m-1">
+                        <i class="fas fa-book-open"></i> <span>Mon</span>
+                    </a>
+                    <a href="{{ url_for('notes_13') }}" class="btn btn-outline-secondary btn-sm m-1">
+                        <i class="fas fa-book-open"></i> <span>Wed</span>
+                    </a>
+                    <a href="{{ url_for('notes_14') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                        <i class="fas fa-book-open"></i> <span>Fri</span>
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <a href="{{ url_for('assignment_5') }}" class="assignment-button">
+                    <h4><i class="fas fa-pencil-alt" aria-hidden="true"></i>Assignment 5</h4>
+                    <p>Rings, Zero Divisors, Units</p>
+                    <p class="due-date">Due: September 25, 2024</p>
+                </a>
+            </div>
+        </div>
+        <!-- Upcoming Week -->
+        <div class="row upcoming-week-card">
+            <div class="col-md-4 text-center">
+                <h3>Week 6</h3>
+                <p>September 23 - September 27</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <p>Session Notes:</p>
+                <div class="session-buttons">
+                    <a href="{{ url_for('notes_15') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                        <i class="fas fa-book-open"></i> <span>Mon</span>
+                    </a>
+                    <a href="{{ url_for('notes_16') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                        <i class="fas fa-book-open"></i> <span>Wed</span>
+                    </a>
+                    <a href="{{ url_for('notes_17') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                        <i class="fas fa-book-open"></i> <span>Fri</span>
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="assignment-button upcoming">
+                    <h4><i class="fas fa-pencil-alt" aria-hidden="true"></i>Assignment 6</h4>
+                    <p>Cryptography</p>
+                    <p class="due-date">Not Yet Assigned</p>
+                </div>
+            </div>
+        </div>
+        <div class="row upcoming-week-card">
+            <div class="col-md-4 text-center mb-3">
+                <h3>Week 7</h3>
+                <p>September 30 - October 4</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <p>Session Notes:</p>
+                <div class="session-buttons">
+                    <a href="{{ url_for('notes_18') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                        <i class="fas fa-book-open"></i> <span>Mon</span>
+                    </a>
+                    <a href="{{ url_for('notes_19') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                        <i class="fas fa-book-open"></i> <span>Wed</span>
+                    </a>
+                    <a href="{{ url_for('notes_20') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                        <i class="fas fa-book-open"></i> <span>Fri</span>
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <a href="{{ url_for('assignment_7') }}" class="assignment-button upcoming">
+                    <h4><i class="fas fa-pencil-alt" aria-hidden="true"></i>Assignment 7</h4>
+                    <p>Integral Domains, Fields, Polynomials, Matrices</p>
+                    <p class="due-date">
+                        Not Yet Assigned
+                    </p>
+                </a>
+            </div>
+        </div>
+        <div class="row upcoming-week-card">
+            <div class="col-md-4 text-center mb-3">
+                <h3>Week 8</h3>
+                <p>October 7 - October 11</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <p>Session Notes:</p>
+                <div class="session-buttons">
+                    <a href="{{ url_for('notes_21') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                        <i class="fas fa-book-open"></i> <span>Mon</span>
+                    </a>
+                    <a href="{{ url_for('notes_22') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                        <i class="fas fa-book-open"></i> <span>Wed</span>
+                    </a>
+                    <!-- Skipping a day for Fall Break -->
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <a href="{{ url_for('assignment_8') }}" class="assignment-button upcoming">
+                    <h4><i class="fas fa-pencil-alt" aria-hidden="true"></i>Assignment 8</h4>
+                    <p>Subrings, Quotient Rings</p>
+                    <p class="due-date">
+                        Not Yet Assigned
+                    </p>
+                </a>
+            </div>
+        </div>
+        <div class="row upcoming-week-card">
+            <div class="col-md-4 text-center mb-3">
+                <h3>Week 9</h3>
+                <p>October 14 - October 18</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <p>Session Notes:</p>
+                <div class="session-buttons">
+                    <a href="{{ url_for('notes_23') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                        <i class="fas fa-book-open"></i> <span>Mon</span>
+                    </a>
+                    <a href="{{ url_for('notes_24') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                        <i class="fas fa-book-open"></i> <span>Wed</span>
+                    </a>
+                    <a href="{{ url_for('notes_25') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                        <i class="fas fa-book-open"></i> <span>Fri</span>
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <a href="{{ url_for('assignment_9') }}" class="assignment-button upcoming">
+                    <h4><i class="fas fa-pencil-alt" aria-hidden="true"></i>Assignment 9</h4>
+                    <p>Ideals, Principal Ideals, Homomorphisms</p>
+                    <p class="due-date">
+                        Not Yet Assigned
+                    </p>
+                </a>
+            </div>
+        </div>
+        <div class="row upcoming-week-card">
+            <div class="col-md-4 text-center mb-3">
+                <h3>Week 10</h3>
+                <p>October 21 - October 25</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <p>Session Notes:</p>
+                <div class="session-buttons">
+                    <a href="{{ url_for('notes_26') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                        <i class="fas fa-book-open"></i> <span>Mon</span>
+                    </a>
+                    <a href="{{ url_for('notes_27') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                        <i class="fas fa-book-open"></i> <span>Wed</span>
+                    </a>
+                    <a href="{{ url_for('notes_28') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                        <i class="fas fa-book-open"></i> <span>Fri</span>
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <a href="{{ url_for('assignment_10') }}" class="assignment-button upcoming">
+                    <h4><i class="fas fa-pencil-alt" aria-hidden="true"></i>Assignment 10</h4>
+                    <p>More about Ideals, Congruence</p>
+                    <p class="due-date">
+                        Not Yet Assigned
+                    </p>
+                </a>
+            </div>
+        </div>
+
+        <div class="row upcoming-week-card">
+            <div class="col-md-4 text-center mb-3">
+                <h3>Week 11</h3>
+                <p>October 28 - November 1</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <p>Session Notes:</p>
+                <div class="session-buttons">
+                    <a href="{{ url_for('notes_29') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                        <i class="fas fa-book-open"></i> <span>Mon</span>
+                    </a>
+                    <a href="{{ url_for('notes_30') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                        <i class="fas fa-book-open"></i> <span>Wed</span>
+                    </a>
+                    <a href="{{ url_for('notes_31') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                        <i class="fas fa-book-open"></i> <span>Fri</span>
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <a href="{{ url_for('assignment_11') }}" class="assignment-button upcoming">
+                    <h4><i class="fas fa-pencil-alt" aria-hidden="true"></i>Assignment 11</h4>
+                    <p>First Isomorphism Theorem</p>
+                    <p class="due-date">
+                        Not Yet Assigned
+                    </p>
+                </a>
+            </div>
+        </div>
+
+        <div class="row upcoming-week-card">
+            <div class="col-md-4 text-center mb-3">
+                <h3>Week 12</h3>
+                <p>November 4 - November 8</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <p>Session Notes:</p>
+                <div class="session-buttons">
+                    <a href="{{ url_for('notes_32') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                        <i class="fas fa-book-open"></i> <span>Mon</span>
+                    </a>
+                    <a href="{{ url_for('notes_33') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                        <i class="fas fa-book-open"></i> <span>Wed</span>
+                    </a>
+                    <a href="{{ url_for('notes_34') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                        <i class="fas fa-book-open"></i> <span>Fri</span>
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <a href="{{ url_for('assignment_12') }}" class="assignment-button upcoming">
+                    <h4><i class="fas fa-pencil-alt" aria-hidden="true"></i>Assignment 12</h4>
+                    <p>Group Theory, Orders of Elements, Rubik's Cube</p>
+                    <p class="due-date">
+                        Not Yet Assigned
+                    </p>
+                </a>
+            </div>
+
+        </div>
+        <div class="row upcoming-week-card">
+            <div class="col-md-4 text-center mb-3">
+                <h3>Week 13</h3>
+                <p>November 11 - November 15</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <p>Session Notes:</p>
+                <div class="session-buttons">
+                    <a href="{{ url_for('notes_35') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                        <i class="fas fa-book-open"></i> <span>Mon</span>
+                    </a>
+                    <a href="{{ url_for('notes_36') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                        <i class="fas fa-book-open"></i> <span>Wed</span>
+                    </a>
+                    <a href="{{ url_for('notes_37') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                        <i class="fas fa-book-open"></i> <span>Fri</span>
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <a href="{{ url_for('assignment_13') }}" class="assignment-button upcoming">
+                    <h4><i class="fas fa-pencil-alt" aria-hidden="true"></i>Assignment 13</h4>
+                    <p>Cyclic Groups, Homomorphisms, Conjugation</p>
+                    <p class="due-date">
+                        Not Yet Assigned
+                    </p>
+                </a>
+            </div>
+        </div>
+        <div class="row upcoming-week-card">
+            <div class="col-md-4 text-center mb-3">
+                <h3>Week 14</h3>
+                <p>November 18 - November 22</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <p>Session Notes:</p>
+                <div class="session-buttons">
+                    <a href="{{ url_for('notes_38') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                        <i class="fas fa-book-open"></i> <span>Mon</span>
+                    </a>
+                    <a href="{{ url_for('notes_39') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                        <i class="fas fa-book-open"></i> <span>Wed</span>
+                    </a>
+                    <a href="{{ url_for('notes_40') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                        <i class="fas fa-book-open"></i> <span>Fri</span>
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+            </div>
+        </div>
+        <div class="row upcoming-week-card">
+            <div class="col-md-4 text-center mb-3">
+                <h3>Week 15</h3>
+                <p>November 25 - November 29</p>
+            </div>
+            <div class="col-md-4 text-center mb-3">
+            </div>
+            <div class="col-md-4 text-center mb-3">
+                Thanksgiving Break<br>
+            </div>
+        </div>
+        <div class="row upcoming-week-card">
+            <div class="col-md-4 text-center mb-3">
+                <h3>Week 16</h3>
+                <p>December 2 - December 6</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <p>Session Notes:</p>
+                <div class="session-buttons">
+                    <a href="{{ url_for('notes_41') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                        <i class="fas fa-book-open"></i> <span>Mon</span>
+                    </a>
+                    <a href="{{ url_for('notes_42') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                        <i class="fas fa-book-open"></i> <span>Wed</span>
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-4 text-center mb-3">
+                Final Exam<br>
+                Cayley's Theorem, Lagrange's Theorem, ...<br>
+            </div>
+        </div>
+        <div class="hline"></div>
+    </div>
+
+</div>

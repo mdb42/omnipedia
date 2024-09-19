@@ -1,18 +1,127 @@
 {% extends 'base.html' %}
 
-{% block title %}Omnipedia - Assignment 5{% endblock %}
+{% block title %}Assignment 5{% endblock %}
 
 {% block content %}
 <div class="page-container responsive-margins">
     <div class="text-center">
         <h1 class="display-4 py-4">Assignment 5</h1>
-    </div>
-    <br>
-    <div>
-        <h2 class="text-center">Welcome</h2>
         <p>
-            Here is where we'll put the assignment.
+            Submitted on 25 September 2024.
         </p>
+    </div>
+
+    <div class="container">
+        <!-- Begin Questions -->
+        <div class="assignment-question-card">
+            <h4>Question 1</h4>
+            <p>
+                Have you read Sections 3.1 and 3.2? Circle one: <strong>Yes / No.</strong> <br>
+                (Credit given only for an answer of “Yes”.)
+            </p>
+        </div>
+
+        <div class="assignment-question-card">
+            <h4>Question 2</h4>
+            <p>Write the units and zero divisors for each of the following rings:</p>
+            <ul>
+                <li>(a) \(\mathbb{Z}\):
+                    <ul>
+                        <li>Units:</li>
+                        <li>Zero Divisors:</li>
+                    </ul>
+                </li>
+                <li>(b) \(\mathbb{Q}\):
+                    <ul>
+                        <li>Units:</li>
+                        <li>Zero Divisors:</li>
+                    </ul>
+                </li>
+                <li>(c) \(\mathbb{Z}_7\):
+                    <ul>
+                        <li>Units:</li>
+                        <li>Zero Divisors:</li>
+                    </ul>
+                </li>
+                <li>(d) \(\mathbb{Z}_8\):
+                    <ul>
+                        <li>Units:</li>
+                        <li>Zero Divisors:</li>
+                    </ul>
+                </li>
+                <li>(e) \(\mathbb{Z}_{12}\):
+                    <ul>
+                        <li>Units:</li>
+                        <li>Zero Divisors:</li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+
+        <div class="assignment-question-card">
+            <h4>Question 3</h4>
+            <p>In \(\mathbb{Z}_{12}\):</p>
+            <ul>
+                <li>(a) Give an example of two zero divisors whose product is zero.</li>
+                <li>(b) Give an example of two zero divisors whose product is nonzero.</li>
+            </ul>
+        </div>
+
+        <div class="assignment-question-card">
+            <h4>Question 4</h4>
+            <p>
+                Define a new addition and multiplication on \( L = \mathbb{Z} \) by \( a \oplus b = a + b - 1 \) and \( a \otimes b = ab - (a + b) + 2 \). With these operations, \( L \) is a ring with identity. What is the additive identity \( 0_L \)? What is the multiplicative identity \( 1_L \)? Prove your answers are correct with two brief calculations.
+            </p>
+            <p>
+                \( 0_L = \) <br>
+                \( 1_L = \)
+            </p>
+        </div>
+
+        <div class="assignment-question-card">
+            <h4>Question 5</h4>
+            <p>
+                Prove that the left distributive property \( a \otimes (b \oplus c) = (a \otimes b) \oplus (a \otimes c) \) holds in the ring from the previous exercise.
+            </p>
+        </div>
+
+        <div class="assignment-question-card">
+            <h4>Question 6</h4>
+            <p>
+                Let \( R \) be a ring with identity. Prove that the multiplicative identity is unique, as follows: Assume that \( e \) and \( f \) are both multiplicative identities; show that \( e = f \).
+            </p>
+        </div>
+
+        <div class="assignment-question-card">
+            <h4>Question 7</h4>
+            <p>
+                Let \( R \) be a ring with identity and let \( a \) be a nonzero element of \( R \). Prove that if \( a \) has a multiplicative inverse, then it is unique, as follows: Assume that \( r \) and \( s \) are both multiplicative inverses for \( a \); show that \( r = s \).
+            </p>
+        </div>
+
+        <div class="assignment-question-card">
+            <h4>Question 8</h4>
+            <p>
+                Suppose \( a \) and \( b \) are units in a ring \( R \) with identity. Prove that \( ab \) is a unit.
+                <br>
+                <em>Note:</em> You are proving that the set of units of a ring is closed under multiplication. Look up the inverse of a product of matrices from linear algebra for a hint.
+            </p>
+        </div>
+
+        <div class="assignment-question-card">
+            <h4>Question 9</h4>
+            <p>
+                Suppose \( a \) is a unit in a commutative ring \( R \) with identity. Prove that \( a \) is not a zero divisor.
+            </p>
+        </div>
+
+        <div class="assignment-question-card">
+            <h4>Question 10</h4>
+            <p>
+                Suppose \( R \) is a ring containing zero divisors \( a \) and \( b \). Prove that \( ab \) is either 0 or a zero divisor.
+            </p>
+        </div>
+        <!-- End Questions -->
     </div>
 </div>
 {% endblock %}

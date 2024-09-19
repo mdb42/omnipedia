@@ -1,18 +1,93 @@
 {% extends 'base.html' %}
 
-{% block title %}Omnipedia - Assignment 2{% endblock %}
+{% block title %}Assignment 2{% endblock %}
 
 {% block content %}
 <div class="page-container responsive-margins">
     <div class="text-center">
         <h1 class="display-4 py-4">Assignment 2</h1>
-    </div>
-    <br>
-    <div>
-        <h2 class="text-center">Welcome</h2>
         <p>
-            Here is where we'll put the assignment.
+            Submitted on 4 September 2024.
         </p>
+    </div>
+
+    <div class="container">
+        <!-- Begin Questions -->
+        <div class="assignment-question-card">
+            <h4>Question 1</h4>
+            <p>
+                For integers \(a\) and \(b\) with \(b \neq 0\), state the definition of \(b\) divides \(a\).
+            </p>
+        </div>
+
+        <div class="assignment-question-card">
+            <h4>Question 2</h4>
+            <p>
+                Prove that for any integers \(a\), \(b\), \(r\), and \(s\), if \(a \mid b\) and \(a \mid c\), then \(a \mid br + cs\).
+            </p>
+        </div>
+
+        <div class="assignment-question-card">
+            <h4>Question 3</h4>
+            <p>
+                Prove that if \(a \mid b\) and \(b \mid c\), then \(a \mid c\).
+            </p>
+        </div>
+
+        <div class="assignment-question-card">
+            <h4>Question 4</h4>
+            <p>
+                Suppose we have arbitrary integers \(\ell\), \(s\), and \(d\) such that \(\ell \mid s\). Prove that 
+                \(\ell \mid s + d\) if and only if \(\ell \mid d\).
+            </p>
+        </div>
+
+        <div class="assignment-question-card">
+            <h4>Question 5</h4>
+            <p>
+                Suppose \(a = bq + r\). Prove the following equality of sets:
+                <br>
+                \{common divisors of \(a\) and \(b\)\} = \{common divisors of \(b\) and \(r\)\}.
+            </p>
+        </div>
+
+        <div class="assignment-question-card">
+            <h4>Question 6</h4>
+            <p>
+                Disprove: If \(a \mid bc\) then \(a \mid b\) or \(a \mid c\).
+            </p>
+        </div>
+
+        <div class="assignment-question-card">
+            <h4>Question 7</h4>
+            <p>
+                Disprove: If \(a \mid c\) and \(b \mid c\) then \(ab \mid c\).
+            </p>
+        </div>
+
+        <div class="assignment-question-card">
+            <h4>Question 8</h4>
+            <p>
+                Prove: If \(a \mid c\) and \(b \mid c\) and \((a, b) = 1\), then \(ab \mid c\).
+                <br>
+                <em>Hint:</em> \(c = bt\) (Why?), so \(a \mid bt\). Use Theorem 1.4.
+            </p>
+        </div>
+
+        <div class="assignment-question-card">
+            <h4>Question 9</h4>
+            <p>
+                Use the Euclidean Algorithm to find the greatest common divisor \(d\) of 657 and 306, and express \(d\) as a \(\mathbb{Z}\)-linear combination of 657 and 306.
+            </p>
+        </div>
+
+        <div class="assignment-question-card">
+            <h4>Question 10</h4>
+            <p>
+                Prove that for any natural number \(n\), \(6 \mid 7^n - 1\).
+            </p>
+        </div>
+        <!-- End Questions -->
     </div>
 </div>
 {% endblock %}
