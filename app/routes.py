@@ -447,3 +447,9 @@ def assignment_13():
     return render_template('mathematics/abstract-algebra/assignments/assignment-13/assignment-13.html')
 
 
+
+
+@app.route('/abstract_algebra/cellular_automata')
+def cellular_automata():
+    return render_template('mathematics/abstract-algebra/applications/cellular-automata.html')
+

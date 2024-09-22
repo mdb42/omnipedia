@@ -41,25 +41,6 @@ export class KeyboardHandler {
         this.canvas.removeEventListener("keyup", this.onKeyUp);
     }
 
-    render(jsonData) {
-        // Clear the canvas or a part of it where the text is going to be displayed
-        this.context.clearRect(0, 0, this.canvas.width, 200);
-
-        // Set text properties
-        this.context.font = '16px Arial';
-        this.context.fillStyle = 'black';
-        this.context.textAlign = 'left';
-        this.context.textBaseline = 'top';
-
-        // Display the JSON data
-        const textLines = jsonData.split('\n');
-        let yOffset = 10; // Start a little below the top of the canvas
-        textLines.forEach(line => {
-            this.context.fillText(line, 10, yOffset); // Indent text slightly from the left edge
-            yOffset += 20; // Move to the next line
-        });
-    }
-
     toString() {
         // Convert the Set of pressed keys to an array for stringification
         return JSON.stringify(Array.from(this.pressedKeys));

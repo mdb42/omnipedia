@@ -31,6 +31,11 @@
                     role="tab" aria-controls="review" aria-selected="false"><i class="fas fa-graduation-cap"></i>
                     Review</button>
             </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-tab-link" id="applications-tab" data-bs-toggle="tab" data-bs-target="#applications"
+                    type="button" role="tab" aria-controls="applications" aria-selected="false"><i
+                        class="fas fa-tools"></i> Applications</button>
+            </li>
         </ul>
 
         <!-- Tabs Content -->
@@ -38,6 +43,7 @@
             {% include 'mathematics/abstract-algebra/curriculum.html' %}
             {% include 'mathematics/abstract-algebra/coursework.html' %}
             {% include 'mathematics/abstract-algebra/review.html' %}
+            {% include 'mathematics/abstract-algebra/applications.html' %}
         </div>
 
     </div>
