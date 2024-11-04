@@ -143,6 +143,58 @@ def lesson_3_2():
 def lesson_3_3():
     return render_template('mathematics/abstract-algebra/3-rings/3-3-isomorphisms-and-homomorphisms/lesson-3-3.html')
 
+# Unit 4: Arithmetic in Polynomials
+@app.route('/abstract_algebra/4_1_polynomial_arithmetic_and_the_division_algorithm')
+def lesson_4_1():
+    return render_template('mathematics/abstract-algebra/4-arithmetic-in-polynomials/4-1-polynomial-arithmetic-and-the-division-algorithm/lesson-4-1.html')
+
+@app.route('/abstract_algebra/4_2_divisibility_in_polynomials')
+def lesson_4_2():
+    return render_template('mathematics/abstract-algebra/4-arithmetic-in-polynomials/4-2-divisibility-in-polynomials/lesson-4-2.html')
+
+@app.route('/abstract_algebra/4_3_irreducibles_and_unique_factorization')
+def lesson_4_3():
+    return render_template('mathematics/abstract-algebra/4-arithmetic-in-polynomials/4-3-irreducibles-and-unique-factorization/lesson-4-3.html')
+
+@app.route('/abstract_algebra/4_4_polynomial_functions_roots_and_reducibility')
+def lesson_4_4():
+    return render_template('mathematics/abstract-algebra/4-arithmetic-in-polynomials/4-4-polynomial-functions-roots-and-reducibility/lesson-4-4.html')
+
+@app.route('/abstract_algebra/4_5_irreducibility_in_polynomials_with_rational_coefficients')
+def lesson_4_5():
+    return render_template('mathematics/abstract-algebra/4-arithmetic-in-polynomials/4-5-irreducibility-in-polynomials-with-rational-coefficients/lesson-4-5.html')
+
+@app.route('/abstract_algebra/4_6_irreducibility_in_polynomials_with_real_and_complex_coefficients')
+def lesson_4_6():
+    return render_template('mathematics/abstract-algebra/4-arithmetic-in-polynomials/4-6-irreducibility-in-polynomials-with-real-and-complex-coefficients/lesson-4-6.html')
+
+# Unit 5: Congruence in Polynomials and Congruence Class Arithmetic
+
+@app.route('/abstract_algebra/5_1_congruence_in_polynomials_and_congruence_classes')
+def lesson_5_1():
+    return render_template('mathematics/abstract-algebra/5-congruence-in-polynomials-and-congruence-class-arithmetic/5-1-congruence-in-polynomials-and-congruence-classes/lesson-5-1.html')
+
+@app.route('/abstract_algebra/5_2_congruence_class_arithmetic')
+def lesson_5_2():
+    return render_template('mathematics/abstract-algebra/5-congruence-in-polynomials-and-congruence-class-arithmetic/5-2-congruence-class-arithmetic/lesson-5-2.html')
+
+@app.route('/abstract_algebra/5_3_structure_of_modular_arithmetic_with_irreducible_modulus')
+def lesson_5_3():
+    return render_template('mathematics/abstract-algebra/5-congruence-in-polynomials-and-congruence-class-arithmetic/5-3-structure-of-modular-arithmetic-with-irreducible-modulus/lesson-5-3.html')
+
+# Unit 6: Ideals and Quotient Rings
+@app.route('/abstract_algebra/6_1_ideals_and_congruence')
+def lesson_6_1():
+    return render_template('mathematics/abstract-algebra/6-ideals-and-quotient-rings/6-1-ideals-and-congruence/lesson-6-1.html')
+
+@app.route('/abstract_algebra/6_2_quotient_rings_and_homomorphisms')
+def lesson_6_2():
+    return render_template('mathematics/abstract-algebra/6-ideals-and-quotient-rings/6-2-quotient-rings-and-homomorphisms/lesson-6-2.html')
+
+@app.route('/abstract_algebra/6_3_structure_of_R_mod_I_when_I_is_prime_or_maximal')
+def lesson_6_3():
+    return render_template('mathematics/abstract-algebra/6-ideals-and-quotient-rings/6-3-structure-of-R-mod-I-when-I-is-prime-or-maximal/lesson-6-3.html')
+
 # Exercises for Abstract Algebra Lessons
 # Unit 1: Arithmetic Revisited
 @app.route('/abstract_algebra/exercises_1_1')
@@ -183,44 +235,53 @@ def exercises_3_2():
 def exercises_3_3():
     return render_template('mathematics/abstract-algebra/3-rings/3-3-isomorphisms-and-homomorphisms/exercises-3-3.html')
 
+@app.route('/abstract_algebra/exercises_4_1')
+def exercises_4_1():
+    return render_template('mathematics/abstract-algebra/4-arithmetic-in-polynomials/4-1-polynomial-arithmetic-and-the-division-algorithm/exercises-4-1.html')
 
-# Study Guides for Abstract Algebra
-@app.route('/abstract_algebra/review_1_1')
-def review_1_1():
-    return render_template('mathematics/abstract-algebra/1-arithmetic-revisited/1-1-the-division-algorithm/review-1-1.html')
+@app.route('/abstract_algebra/exercises_4_2')
+def exercises_4_2():
+    return render_template('mathematics/abstract-algebra/4-arithmetic-in-polynomials/4-2-divisibility-in-polynomials/exercises-4-2.html')
 
-@app.route('/abstract_algebra/review_1_2')
-def review_1_2():
-    return render_template('mathematics/abstract-algebra/1-arithmetic-revisited/1-2-divisibility/review-1-2.html')
+@app.route('/abstract_algebra/exercises_4_3')
+def exercises_4_3():
+    return render_template('mathematics/abstract-algebra/4-arithmetic-in-polynomials/4-3-irreducibles-and-unique-factorization/exercises-4-3.html')
 
-@app.route('/abstract_algebra/review_1_3')
-def review_1_3():
-    return render_template('mathematics/abstract-algebra/1-arithmetic-revisited/1-3-primes-and-unique-factorizations/review-1-3.html')
+@app.route('/abstract_algebra/exercises_4_4')
+def exercises_4_4():
+    return render_template('mathematics/abstract-algebra/4-arithmetic-in-polynomials/4-4-polynomial-functions-roots-and-reducibility/exercises-4-4.html')
 
-@app.route('/abstract_algebra/review_2_1')
-def review_2_1():
-    return render_template('mathematics/abstract-algebra/2-congruence-and-modular-arithmetic/2-1-congruence-and-congruence-classes/review-2-1.html')
+@app.route('/abstract_algebra/exercises_4_5')
+def exercises_4_5():
+    return render_template('mathematics/abstract-algebra/4-arithmetic-in-polynomials/4-5-irreducibility-in-polynomials-with-rational-coefficients/exercises-4-5.html')
 
-@app.route('/abstract_algebra/review_2_2')
-def review_2_2():
-    return render_template('mathematics/abstract-algebra/2-congruence-and-modular-arithmetic/2-2-modular-arithmetic/review-2-2.html')
+@app.route('/abstract_algebra/exercises_4_6')
+def exercises_4_6():
+    return render_template('mathematics/abstract-algebra/4-arithmetic-in-polynomials/4-6-irreducibility-in-polynomials-with-real-and-complex-coefficients/exercises-4-6.html')
 
-@app.route('/abstract_algebra/review_2_3')
-def review_2_3():
-    return render_template('mathematics/abstract-algebra/2-congruence-and-modular-arithmetic/2-3-modular-arithmetic-in-prime-and-composite-rings/review-2-3.html')
+@app.route('/abstract_algebra/exercises_5_1')
+def exercises_5_1():
+    return render_template('mathematics/abstract-algebra/5-congruence-in-polynomials-and-congruence-class-arithmetic/5-1-congruence-in-polynomials-and-congruence-classes/exercises-5-1.html')
 
-@app.route('/abstract_algebra/review_3_1')
-def review_3_1():
-    return render_template('mathematics/abstract-algebra/3-rings/3-1-definition-and-examples-of-rings/review-3-1.html')
+@app.route('/abstract_algebra/exercises_5_2')
+def exercises_5_2():
+    return render_template('mathematics/abstract-algebra/5-congruence-in-polynomials-and-congruence-class-arithmetic/5-2-congruence-class-arithmetic/exercises-5-2.html')
 
-@app.route('/abstract_algebra/review_3_2')
-def review_3_2():
-    return render_template('mathematics/abstract-algebra/3-rings/3-2-basic-properties-of-rings/review-3-2.html')
+@app.route('/abstract_algebra/exercises_5_3')
+def exercises_5_3():
+    return render_template('mathematics/abstract-algebra/5-congruence-in-polynomials-and-congruence-class-arithmetic/5-3-structure-of-modular-arithmetic-with-irreducible-modulus/exercises-5-3.html')
 
-@app.route('/abstract_algebra/review_3_3')
-def review_3_3():
-    return render_template('mathematics/abstract-algebra/3-rings/3-3-isomorphisms-and-homomorphisms/review-3-3.html')
+@app.route('/abstract_algebra/exercises_6_1')
+def exercises_6_1():
+    return render_template('mathematics/abstract-algebra/6-ideals-and-quotient-rings/6-1-ideals-and-congruence/exercises-6-1.html')
 
+@app.route('/abstract_algebra/exercises_6_2')
+def exercises_6_2():
+    return render_template('mathematics/abstract-algebra/6-ideals-and-quotient-rings/6-2-quotient-rings-and-homomorphisms/exercises-6-2.html')
+
+@app.route('/abstract_algebra/exercises_6_3')
+def exercises_6_3():
+    return render_template('mathematics/abstract-algebra/6-ideals-and-quotient-rings/6-3-structure-of-R-mod-I-when-I-is-prime-or-maximal/exercises-6-3.html')
 
 # Session Notes for Abstract Algebra
 @app.route('/abstract_algebra/notes_w1d1')

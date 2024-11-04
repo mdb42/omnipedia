@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}Omnipedia - 4.2 Exercises{% endblock %}
+
+{% block content %}
+<div class="page-container responsive-margins">
+   <div class="text-center">
+      <h1 class="display-4 py-4">§4.2 Exercises</h1>
+   </div>
+   <p class="lead">Note: \(F\) denotes a field.</p>
+   <div>
+      <h2>Exercises 4.2.A</h2>
+
+      <div class="exercise" id="exercise-4.2.1">
+         <h3>Exercise 4.2.1</h3>
+         <p>If \(f(x) \in F[x]\), show that every nonzero constant polynomial divides \(f(x)\).</p>
+      </div>
+
+      <div class="exercise" id="exercise-4.2.2">
+         <h3>Exercise 4.2.2</h3>
+         <p>If \(f(x) = c_n x^n + \dots + c_0\) with \(c_n \neq 0_F\), what is the gcd of \(f(x)\) and \(0\)?</p>
+      </div>
+
+      <div class="exercise" id="exercise-4.2.3">
+         <h3>Exercise 4.2.3</h3>
+         <p>If \(a, b \in F\) and \(a \neq b\), show that \(x + a\) and \(x + b\) are relatively prime in \(F[x]\).</p>
+      </div>
+
+      <div class="exercise" id="exercise-4.2.4">
+         <h3>Exercise 4.2.4</h3>
+         <p>(a) Let \(f(x), g(x) \in F[x]\). If \(f(x) | g(x)\) and \(g(x) | f(x)\), show that \(f(x) = cg(x)\) for some
+            nonzero \(c \in F\).</p>
+         <p>(b) If \(f(x)\) and \(g(x)\) in part (a) are monic, show that \(f(x) = g(x)\).</p>
+      </div>
+
+      <div class="exercise" id="exercise-4.2.5">
+         <h3>Exercise 4.2.5</h3>
+         <p>The <strong>Euclidean Algorithm</strong> for finding gcd's is described for integers in Exercise 15 of Section 1.2. The
+            process given there also works for polynomials over a field, with one minor adjustment. For integers, the
+            last nonzero remainder is the gcd. For polynomials, the last nonzero remainder is the common divisor of
+            highest degree, but it may not be monic. In that case, multiply it by the inverse of its leading coefficient
+            to obtain the gcd. Use the Euclidean Algorithm to find the gcd of the given polynomials:</p>
+         <ol>
+            <li>(a) \(x^4 - x^3 - x^2 + 1$ and $x^3 - 1\) in \(\mathbb{Q}[x]\)</li>
+            <li>(b) \(x^5 + x^4 + 2x^3 - x^2 - x - 2\) and \(x^4 + 2x^3 + 5x^2 + 4x + 4\) in \(\mathbb{Q}[x]\)</li>
+            <li>(c) \(x^4 + 3x^3 + 2x + 4$ and $x^2 - 1\) in \(\mathbb{Z}_5[x]\)</li>
+            <li>(d) \(4x^4 + 2x^3 + 6x^2 + 4x + 5\) and \(3x^3 + 5x^2 + 6x\) in \(\mathbb{Z}_7[x]\)</li>
+         </ol>
+      </div>
+
+      <div class="exercise" id="exercise-4.2.6">
+         <h3>Exercise 4.2.6</h3>
+         <p>Express each of the gcd's in Exercise 5 as a linear combination of the two polynomials.</p>
+      </div>
+
+   </div>
+
+   <div>
+      <h2>Exercises 4.2.B</h2>
+
+      <div class="exercise" id="exercise-4.2.7">
+         <h3>Exercise 4.2.7</h3>
+         <p>Let \(f(x) \in F[x]\) and assume that \(f(x)g(x)\) for every nonconstant \(g(x) \in F[x]\). Show that
+            \(f(x)\) is a constant polynomial. (*Hint:* \(f(x)\) must divide both \(x + 1\) and \(x - 1\).</p>
+      </div>
+
+      <div class="exercise" id="exercise-4.2.8">
+         <h3>Exercise 4.2.8</h3>
+         <p>Let \(f(x), g(x) \in F[x]\), not both zero, and let \(d(x)\) be their gcd. If \(h(x)\) is a common divisor
+            of \(f(x)\) and \(g(x)\) of highest possible degree, then prove that \(h(x) = c d(x)\) for some nonzero \(c
+            \in F\).</p>
+      </div>
+
+      <div class="exercise" id="exercise-4.2.9">
+         <h3>Exercise 4.2.9</h3>
+         <p>If \(f(x) \neq 0_F\) and \(f(x)\) is relatively prime to \(0_F\), what can be said about \(f(x)\)?</p>
+      </div>
+
+      <div class="exercise" id="exercise-4.2.10">
+         <h3>Exercise 4.2.10</h3>
+         <p>Find the gcd of \(x + a + b\) and \(x^3 - 3abx + a^3 + b^3\) in \(\mathbb{Q}[x]\).</p>
+      </div>
+
+      <div class="exercise" id="exercise-4.2.11">
+         <h3>Exercise 4.2.11</h3>
+         <p>Fill in the details of the proof of Theorem 4.8.</p>
+      </div>
+
+      <div class="exercise" id="exercise-4.2.12">
+         <h3>Exercise 4.2.12</h3>
+         <p>Prove Corollary 4.9.</p>
+      </div>
+
+      <div class="exercise" id="exercise-4.2.13">
+         <h3>Exercise 4.2.13</h3>
+         <p>Prove Theorem 4.10.</p>
+      </div>
+
+      <div class="exercise" id="exercise-4.2.14">
+         <h3>Exercise 4.2.14</h3>
+         <p>Let \(f(x), g(x), h(x) \in F[x]\), with \(f(x)\) and \(g(x)\) relatively prime. If \(f(x) | h(x)\) and
+            \(g(x) | h(x)\), prove that the gcd of \(f(x)h(x)\) and \(g(x)\) is the same as the gcd of \(h(x)\) and
+            \(g(x)\).</p>
+      </div>
+
+      <div class="exercise" id="exercise-4.2.15">
+         <h3>Exercise 4.2.15</h3>
+         <p>Let \(f(x), g(x), h(x) \in F[x]\), with \(f(x)\) and \(g(x)\) relatively prime. If \(f(x) | h(x)\) and
+            \(g(x) | h(x)\), prove that \(h(x) = f(x)g(x)\).</p>
+      </div>
+
+      <div class="exercise" id="exercise-4.2.16">
+         <h3>Exercise 4.2.16</h3>
+         <p>Let \(f(x), g(x), h(x) \in F[x]\), with \(f(x)\) and \(g(x)\) relatively prime. Prove that the gcd of
+            \(f(x)h(x)\) and \(g(x)\) is the same as the gcd of \(h(x)\) and \(g(x)\).</p>
+      </div>
+   </div>
+</div>
+{% endblock %}

@@ -113,7 +113,7 @@
         </div>
 
         <!-- Current Week -->
-        <div class="row current-week-card">
+        <div class="row past-week-card">
             <div class="col-md-4 text-center">
                 <h3>Week 5</h3>
                 <p>September 16 - September 20</p>
@@ -141,7 +141,7 @@
             </div>
         </div>
         <!-- Upcoming Week -->
-        <div class="row upcoming-week-card">
+        <div class="row past-week-card">
             <div class="col-md-4 text-center">
                 <h3>Week 6</h3>
                 <p>September 23 - September 27</p>
@@ -149,26 +149,26 @@
             <div class="col-md-4 text-center">
                 <p>Session Notes:</p>
                 <div class="session-buttons">
-                    <a href="{{ url_for('notes_15') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <a href="{{ url_for('notes_15') }}" class="btn btn-outline-secondary btn-sm m-1">
                         <i class="fas fa-book-open"></i> <span>Mon</span>
                     </a>
-                    <a href="{{ url_for('notes_16') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <a href="{{ url_for('notes_16') }}" class="btn btn-outline-secondary btn-sm m-1">
                         <i class="fas fa-book-open"></i> <span>Wed</span>
                     </a>
-                    <a href="{{ url_for('notes_17') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <a href="{{ url_for('notes_17') }}" class="btn btn-outline-secondary btn-sm m-1">
                         <i class="fas fa-book-open"></i> <span>Fri</span>
                     </a>
                 </div>
             </div>
             <div class="col-md-4 text-center">
-                <div class="assignment-button upcoming">
+                <a href="{{ url_for('assignment_6') }}" class="assignment-button">
                     <h4><i class="fas fa-pencil-alt" aria-hidden="true"></i>Assignment 6</h4>
                     <p>Cryptography</p>
-                    <p class="due-date">Not Yet Assigned</p>
-                </div>
+                    <p class="due-date">Due: October 2, 2024</p>
+                </a>
             </div>
         </div>
-        <div class="row upcoming-week-card">
+        <div class="row past-week-card">
             <div class="col-md-4 text-center mb-3">
                 <h3>Week 7</h3>
                 <p>September 30 - October 4</p>
@@ -176,28 +176,28 @@
             <div class="col-md-4 text-center">
                 <p>Session Notes:</p>
                 <div class="session-buttons">
-                    <a href="{{ url_for('notes_18') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <a href="{{ url_for('notes_18') }}" class="btn btn-outline-secondary btn-sm m-1">
                         <i class="fas fa-book-open"></i> <span>Mon</span>
                     </a>
-                    <a href="{{ url_for('notes_19') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <a href="{{ url_for('notes_19') }}" class="btn btn-outline-secondary btn-sm m-1">
                         <i class="fas fa-book-open"></i> <span>Wed</span>
                     </a>
-                    <a href="{{ url_for('notes_20') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <a href="{{ url_for('notes_20') }}" class="btn btn-outline-secondary btn-sm m-1">
                         <i class="fas fa-book-open"></i> <span>Fri</span>
                     </a>
                 </div>
             </div>
             <div class="col-md-4 text-center">
-                <a href="{{ url_for('assignment_7') }}" class="assignment-button upcoming">
+                <a href="{{ url_for('assignment_7') }}" class="assignment-button">
                     <h4><i class="fas fa-pencil-alt" aria-hidden="true"></i>Assignment 7</h4>
                     <p>Integral Domains, Fields, Polynomials, Matrices</p>
                     <p class="due-date">
-                        Not Yet Assigned
+                        Due: October 9, 2024
                     </p>
                 </a>
             </div>
         </div>
-        <div class="row upcoming-week-card">
+        <div class="row past-week-card">
             <div class="col-md-4 text-center mb-3">
                 <h3>Week 8</h3>
                 <p>October 7 - October 11</p>
@@ -205,26 +205,26 @@
             <div class="col-md-4 text-center">
                 <p>Session Notes:</p>
                 <div class="session-buttons">
-                    <a href="{{ url_for('notes_21') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <a href="{{ url_for('notes_21') }}" class="btn btn-outline-secondary btn-sm m-1">
                         <i class="fas fa-book-open"></i> <span>Mon</span>
                     </a>
-                    <a href="{{ url_for('notes_22') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <a href="{{ url_for('notes_22') }}" class="btn btn-outline-secondary btn-sm m-1">
                         <i class="fas fa-book-open"></i> <span>Wed</span>
                     </a>
                     <!-- Skipping a day for Fall Break -->
                 </div>
             </div>
             <div class="col-md-4 text-center">
-                <a href="{{ url_for('assignment_8') }}" class="assignment-button upcoming">
+                <a href="{{ url_for('assignment_8') }}" class="assignment-button">
                     <h4><i class="fas fa-pencil-alt" aria-hidden="true"></i>Assignment 8</h4>
                     <p>Subrings, Quotient Rings</p>
                     <p class="due-date">
-                        Not Yet Assigned
+                        Due: October 16, 2024
                     </p>
                 </a>
             </div>
         </div>
-        <div class="row upcoming-week-card">
+        <div class="row past-week-card">
             <div class="col-md-4 text-center mb-3">
                 <h3>Week 9</h3>
                 <p>October 14 - October 18</p>
@@ -232,28 +232,28 @@
             <div class="col-md-4 text-center">
                 <p>Session Notes:</p>
                 <div class="session-buttons">
-                    <a href="{{ url_for('notes_23') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <a href="{{ url_for('notes_23') }}" class="btn btn-outline-secondary btn-sm m-1">
                         <i class="fas fa-book-open"></i> <span>Mon</span>
                     </a>
-                    <a href="{{ url_for('notes_24') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <a href="{{ url_for('notes_24') }}" class="btn btn-outline-secondary btn-sm m-1">
                         <i class="fas fa-book-open"></i> <span>Wed</span>
                     </a>
-                    <a href="{{ url_for('notes_25') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <a href="{{ url_for('notes_25') }}" class="btn btn-outline-secondary btn-sm m-1">
                         <i class="fas fa-book-open"></i> <span>Fri</span>
                     </a>
                 </div>
             </div>
             <div class="col-md-4 text-center">
-                <a href="{{ url_for('assignment_9') }}" class="assignment-button upcoming">
+                <a href="{{ url_for('assignment_9') }}" class="assignment-button">
                     <h4><i class="fas fa-pencil-alt" aria-hidden="true"></i>Assignment 9</h4>
                     <p>Ideals, Principal Ideals, Homomorphisms</p>
                     <p class="due-date">
-                        Not Yet Assigned
+                        Due: October 23, 2024
                     </p>
                 </a>
             </div>
         </div>
-        <div class="row upcoming-week-card">
+        <div class="row current-week-card">
             <div class="col-md-4 text-center mb-3">
                 <h3>Week 10</h3>
                 <p>October 21 - October 25</p>
@@ -261,7 +261,7 @@
             <div class="col-md-4 text-center">
                 <p>Session Notes:</p>
                 <div class="session-buttons">
-                    <a href="{{ url_for('notes_26') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">
+                    <a href="{{ url_for('notes_26') }}" class="btn btn-outline-secondary btn-sm m-1">
                         <i class="fas fa-book-open"></i> <span>Mon</span>
                     </a>
                     <a href="{{ url_for('notes_27') }}" class="btn btn-outline-secondary btn-sm m-1 disabled">

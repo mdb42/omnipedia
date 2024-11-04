@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Omnipedia - 4.6 Exercises{% endblock %}
+
+{% block content %}
+<div class="page-container responsive-margins">
+   <div class="text-center">
+      <h1 class="display-4 py-4">§4.6 Exercises</h1>
+   </div>
+   <div>
+      <h2>Exercises 4.6.A</h2>
+
+      <div class="exercise" id="exercise-4.6.1">
+         <h3>Exercise 4.6.1</h3>
+         <p>Find all the roots in \(\mathbb{C}\) of each polynomial (one root is already given):</p>
+
+         <p>(a) \(x^4 - 3x^3 + x^2 + 7x - 30\); root: \(1 - 2i\)</p>
+
+         <p>(b) \(x^4 - 2x^3 - x^2 + 6x - 6\); root: \(1 + i\)</p>
+
+         <p>(c) \(x^4 - 4x^3 + 3x^2 + 14x + 26\); root: \(3 + 2i\)</p>
+
+      </div>
+
+      <div class="exercise" id="exercise-4.6.2">
+         <h3>Exercise 4.6.2</h3>
+         <p>Find a polynomial in \(\mathbb{R}[x]\) that satisfies the given conditions:</p>
+
+         <p>(a) Monic of degree 3 with 2 and \(3 + i\) as roots</p>
+
+         <p>(b) Monic of least possible degree with \(1 - i\) and 2 as roots</p>
+
+         <p>(c) Monic of least possible degree with 3 and \(4i - 1\) as roots</p>
+
+      </div>
+
+      <div class="exercise" id="exercise-4.6.3">
+         <h3>Exercise 4.6.3</h3>
+         <p>Factor each polynomial as a product of irreducible polynomials in \(\mathbb{Q}[x]\), in \(\mathbb{R}[x]\),
+            and in \(\mathbb{C}[x]\):</p>
+
+         <p>(a) \(x^4 - 2\)</p>
+
+         <p>(b) \(x^3 + 1\)</p>
+
+         <p>(c) \(x^3 - x^2 - 5x + 5\)</p>
+      </div>
+
+      <div class="exercise" id="exercise-4.6.4">
+         <h3>Exercise 4.6.4</h3>
+         <p>Factor \(x^2 + x + 1 + i\) in \(\mathbb{C}[x]\).</p>
+      </div>
+
+   </div>
+
+   <div>
+      <h2>Exercises 4.6.B</h2>
+
+      <div class="exercise" id="exercise-4.6.5">
+         <h3>Exercise 4.6.5</h3>
+         <p>Show that a polynomial of odd degree in \(\mathbb{R}[x]\) with no multiple roots must have an odd number of
+            real roots.</p>
+      </div>
+
+      <div class="exercise" id="exercise-4.6.6">
+         <h3>Exercise 4.6.6</h3>
+         <p>Let \(f(x) = ax^2 + bx + c \in \mathbb{R}[x]\) with \(a \neq 0\). Prove that the roots of \(f(x)\) in
+            \(\mathbb{C}\) are</p>
+
+         \[
+         \frac{-b + \sqrt{b^2 - 4ac}}{2a} \quad \text{and} \quad \frac{-b - \sqrt{b^2 - 4ac}}{2a}.
+         \]
+
+         <p><strong>Hint:</strong> Show that \(ax^2 + bx + c = 0\) is equivalent to \(x^2 + (b/a)x = -c/a\); then
+            complete the square to find \(x\).</p>
+      </div>
+
+      <div class="exercise" id="exercise-4.6.7">
+         <h3>Exercise 4.6.7</h3>
+         <p>Prove that every \(ax^2 + bx + c \in \mathbb{R}[x]\) with \(b^2 - 4ac < 0\) is irreducible in
+               \(\mathbb{R}[x]\). <strong>Hint:</strong> See Exercise 6.</p>
+      </div>
+
+      <div class="exercise" id="exercise-4.6.8">
+         <h3>Exercise 4.6.8</h3>
+         <p>If \(a + bi\) is a root of \(x^3 - 3x^2 + 2ix + i - 1 \in \mathbb{C}[x]\), then is it true that \(a - bi\)
+            is also a root?</p>
+      </div>
+   </div>
+</div>
+{% endblock %}
