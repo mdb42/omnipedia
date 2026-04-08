@@ -6,10 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- SEO Meta Tags -->
     <meta name="description" content="Omnipedia: Generative AI for Academic Content.">
-    <meta name="keywords" content="Articles, Lessons, Study Guides, Library, Academics, Education, 
-                                    Education Technology, Artificial Intelligence, AI, Large Language Model, LLM, 
-                                    Agent, OpenAI, GPT, Simulation, Prompt Engineering, Mathematics, 
-                                    Machine Learning">
+    <meta name="keywords" content="Information Retrieval, Data Science, Technical Writing, 
+                             Mathematics Education, Computer Science, Machine Learning,
+                             Artificial Intelligence, LLM Integration, Document Processing,
+                             Educational Technology, Academic Resources, Interactive Learning,
+                             Text Analysis, Data Visualization, Neural Networks,
+                             Programming Tutorials, Research Tools">
     <meta name="author" content="Omniverse Team">
     <title>{% block title %}Omnipedia{% endblock %}</title>
     <!-- Stylesheets -->
@@ -42,18 +44,9 @@
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url_for('platform.platform_index') }}">Platform</a>
                     </li>
-                    <!-- Hidden until further development
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('gallery.gallery_index') }}">Gallery</a>
+                        <a class="nav-link" href="{{ url_for('about') }}">About</a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('simulation.simulation_index') }}">Simulation</a>
-                    </li>
-                    -->
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('abstract_algebra') }}">Abstract Algebra</a>
-                    </li>
-                    
                 </ul>
             </div>
             <!-- User account icon and status -->
@@ -135,8 +128,7 @@
     <!-- Footer -->
     {% block footer %}
     <div class="footer mt-4">
-        &copy; 2024 - Omnipedia Tech - <a href="{{ url_for('privacy') }}">Privacy</a>
-        <!-- Additional Footer Links and Information -->
+        &copy; {{ now.year }} - Omnipedia Tech - <a href="{{ url_for('privacy') }}">Privacy</a>
     </div>
     {% endblock %}
 

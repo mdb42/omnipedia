@@ -1,22 +1,21 @@
-# __init__.py
+# app/__init__.py
 import os
 import secrets
 import threading
 import time
+from datetime import datetime
 from flask import Flask
 from flask_login import LoginManager
 from sqlalchemy.sql import text
 from .extensions import db, mail
 from .auth import auth as auth_blueprint
-from .library import library as library_blueprint
-from .gallery import gallery as gallery_blueprint
 from .platform import platform as platform_blueprint
-from .simulation import simulation as simulation_blueprint
+from .library import library as library_blueprint
 
-# Environment variables for local development
-# import dotenv  # Comment out for deployment
-# dotenv.load_dotenv()  # Comment out for deployment
-# Note: Ensure environment variables are set in Azure App Service
+#### Environment variables for local development
+import dotenv  # Comment out for deployment
+dotenv.load_dotenv()  # Comment out for deployment
+#### Note: Ensure environment variables are set in Azure App Service
 
 def create_app():
     app = Flask(__name__, template_folder='templates')
@@ -44,16 +43,18 @@ def create_app():
     @login_manager.user_loader
     def load_user(account_id):
         return Account.query.get(int(account_id))
+    
+    @app.context_processor
+    def inject_now():
+        return {'now': datetime.now()}
 
     return app
 
 app = create_app()
 
 app.register_blueprint(auth_blueprint)
-app.register_blueprint(gallery_blueprint)
-app.register_blueprint(library_blueprint)
 app.register_blueprint(platform_blueprint)
-app.register_blueprint(simulation_blueprint)
+app.register_blueprint(library_blueprint)
 
 from . import routes
 

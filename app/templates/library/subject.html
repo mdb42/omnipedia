@@ -12,22 +12,22 @@
     <label for="search-bar">Search</label>
     <form action="{{ url_for('library.search') }}" method="get" class="d-flex align-items-center">
         <input type="text" name="query" placeholder="Search articles..." class="form-control" required>
-        <button type="submit" class="btn btn-primary btn-icon mx-1">
+        <button type="submit" class="btn btn-primary btn-icon mx-1" title="Search">
             <i class="fas fa-search"></i>
         </button>
     </form>
 </div>
 <hr>
 <div class="outline-widget">
+    <h6>Topics</h6>
+    <ul class="list-unstyled">
+        {% for topic in topics %}
+        <li><a href="{{ url_for('library.topic', subject_url_name=subject.url_name, topic_url_name=topic.url_name) }}">{{ topic.name }}</a></li>
+        {% endfor %}
+    </ul>
     <div class = "mb-2">
         <a href="{{ url_for('library.library_index') }}">Back to Library</a>
     </div>
-    <h6>Modules</h6>
-    <ul class="list-unstyled">
-        {% for module in modules %}
-        <li><a href="{{ url_for('library.module', module=module.code) }}">{{ module.name }}</a></li>
-        {% endfor %}
-    </ul>
 </div>
 {% endblock %}
 
@@ -38,23 +38,23 @@
       <li class="breadcrumb-item active" aria-current="page">{{ subject.name }}</li>
     </ol>
   </nav>
-<section id="subject-header" class="mt-4">
-    <h1 class="display-4 text-center">{{ subject.name }}</h1>
+<section id="subject-header">
+    <h1 class="display-6 text-center">{{ subject.name }}</h1>
     <p>
         {{ subject.description }}
     </p>
 </section>
 
-<section id="modules" class="py-4">
-    <h2 class="text-center">Modules</h2>
+<section id="areas" class="py-4">
+    <h2 class="text-center">Topics</h2>
     <div class="row">
-        {% for module in modules %}
-        <div class="col-md-4 mb-4">
+        {% for topic in topics %}
+        <div class="col-md-6 mb-4">
             <div class="card">
                 <div class="card-body text-center">
-                    <h5 class="card-title">{{ module.name }}</h5>
-                    <p class="card-text">{{ module.description }}</p>
-                    <a href="{{ url_for('library.module', module=module.code) }}" class="btn btn-primary">View Topics</a>
+                    <h5 class="card-title">{{ topic.name }}</h5>
+                    <p class="card-text">{{ topic.description }}</p>
+                    <a href="{{ url_for('library.topic', subject_url_name=subject.url_name, topic_url_name=topic.url_name) }}" class="btn btn-primary">{{ topic.name }}</a>
                 </div>
             </div>
         </div>
@@ -62,24 +62,6 @@
     </div>
 </section>
 
-{% if featured_articles %}
-<section id="featured-articles" class="py-4">
-    <h2 class="text-center">Featured Articles</h2>
-    <div class="row">
-        {% for article in featured_articles %}
-        <div class="col-md-4 mb-4">
-            <div class="card">
-                <div class="card-body text-center">
-                    <h5 class="card-title">{{ article.title }}</h5>
-                    <p class="card-text">{{ article.description }}</p>
-                    <a href="{{ url_for('library.article', filename=article.file) }}" class="btn btn-primary">Read Article</a>
-                </div>
-            </div>
-        </div>
-        {% endfor %}
-    </div>
-</section>
-{% endif %}
 {% endblock %}
 
 {% block library_aux_panel %}

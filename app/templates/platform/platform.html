@@ -3,88 +3,49 @@
 {% block title %}Omnipedia - Platform{% endblock %}
 
 {% block content %}
-<div class="page-container responsive-margins">
+<div class="page-container responsive-margins text-center">
     <!-- Header Section -->
-    <section id="gallery-header" class="text-center py-4">
+    <section id="projects-header" class="text-center py-4">
         <h1 class="display-4">Platform</h1>
-        <p class="lead">Tools for language model interactions.</p>
+        <p class="lead">Welcome to the future of Omnipedia.</p>
+        <p>Here lies the foundation of a powerful, AI-driven document revision platform. The vision? Seamless, intelligent, and intuitive content management.</p>
     </section>
 
-    <!-- Prompts Sections -->
-    <section id="prompts" class="py-4">
-        <h2 class="text-center">Prompt Engineering</h2>
-        <div class="row">
-            <!-- Configuration Prompts -->
-            <div class="col-md-4">
-                <h5 class="text-center">Configurations</h5>
-                <p class="text-center"><a href="{{ url_for('platform.config_profiles') }}" class="btn btn-secondary">View Prompts</a></p>
-            </div>
-            <!-- Task Instructions Prompts -->
-            <div class="col-md-4">
-                <h5 class="text-center">Task Instructions</h5>
-                <p class="text-center"><a href="{{ url_for('platform.task_instructions') }}" class="btn btn-secondary">View Prompts</a></p>
-            </div>
-            <!-- Example Archive Prompts -->
-            <div class="col-md-4">
-                <h5 class="text-center">Example Archive</h5>
-                <p class="text-center"><a href="{{ url_for('platform.example_archive') }}" class="btn btn-secondary">View Prompts</a></p>
-            </div>
-            <!-- Data Preprocessing Prompts -->
-            <div class="col-md-4">
-                <h5 class="text-center">Data Preprocessing</h5>
-                <p class="text-center"><a href="{{ url_for('platform.data_preprocessing') }}" class="btn btn-secondary">View Prompts</a></p>
-            </div>
-            <!-- Synthetic Data Prompts -->
-            <div class="col-md-4">
-                <h5 class="text-center">Synthetic Data</h5>
-                <p class="text-center"><a href="{{ url_for('platform.synthetic_data') }}" class="btn btn-secondary">View Prompts</a></p>
-            </div>
-            <!-- Prompt Generator -->
-            <div class="col-md-4">
-                <h5 class="text-center">Prompt Generator</h5>
-                <p class="text-center"><a href="{{ url_for('platform.prompt_generator') }}" class="btn btn-secondary">View Prompts</a></p>
-            </div>
-        </div>
+    <!-- Developer Message -->
+    <section id="developer-message" class="py-3">
+        <h2>Dear Developer,</h2>
+        <p>This space is your playground. Your mission: create a document editor that not only revises markdown files from blob storage but evolves with user needs.</p>
+        <ul>
+            <li><strong>Frontend Framework:</strong> React (Yes, you're learning it!)</li>
+            <li><strong>Backend:</strong> Flask with SQL tracking</li>
+            <li><strong>Storage:</strong> Blob for document versions</li>
+            <li><strong>Key Features:</strong>
+                <ul>
+                    <li>Load documents dynamically</li>
+                    <li>Instruction-based revision interface</li>
+                    <li>Version control with an intuitive selector</li>
+                </ul>
+            </li>
+        </ul>
+        <p>Remember, simplicity is key, but scalability is king.</p>
     </section>
 
-    <!-- Visualization Section -->
-    <section id="visualization" class="py-4">
-        <h2 class="text-center">Visualization Tools</h2>
-        <p class="text-center">Explore visualizations of AI models and their outputs.</p>
-        <div class="text-center">
-            Coming Soon!
-            <!--
-            Chain of Thoughts
-            Tree of Thoughts
-            -->
-            <!--
-            <a href="{{ url_for('platform.visualizations') }}" class="btn btn-success">View Visualizations</a>
-            -->
-        </div>
+    <!-- Project Blueprint -->
+    <section id="project-blueprint" class="py-3">
+        <h2>Project Blueprint</h2>
+        <p>Think of this as your north star. Steps to achieve greatness:</p>
+        <ol>
+            <li>Set up a basic React editor with markdown rendering.</li>
+            <li>Integrate with Flask API to fetch and save documents.</li>
+            <li>Implement user input-driven revision processing.</li>
+            <li>Enhance with features like collaboration and AI suggestions.</li>
+        </ol>
     </section>
 
-    <!-- RLHF Training Section -->
-    <section id="rlhf-training" class="py-4">
-        <h2 class="text-center">RLHF Projects</h2>
-        <p class="text-center">Participate in Reinforcement Learning from Human Feedback (RLHF) projects to improve AI models.</p>
-        <div class="text-center">
-            Coming Soon!
-            <!--
-            <a href="{{ url_for('platform.rlhf') }}" class="btn btn-info">Participate in Training</a>
-            -->
-        </div>
-    </section>
-
-    <!-- Chat Interface Section -->
-    <section id="chat-interface" class="py-4">
-        <h2 class="text-center">Omnipedia Chat</h2>
-        <p class="text-center">Interact with our GPT personas directly through our simulation-integrated chat interface.</p>
-        <div class="text-center">
-            Coming Soon!
-            <!--
-            <a href="{{ url_for('platform.chat') }}" class="btn btn-warning">Launch Chat</a>
-            -->
-        </div>
+    <!-- Secret Message to Aliens -->
+    <section id="secret-message" class="py-3 text-center">
+        <h2>Secret Message to Aliens</h2>
+        <p>"If you're reading this, teach me React!"</p>
     </section>
 </div>
 {% endblock %}

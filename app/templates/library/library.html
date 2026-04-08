@@ -1,6 +1,6 @@
 {% extends 'library/library_base.html' %}
 
-{% block title %}Omnipedia - Library{% endblock %}
+{% block title %}Omnipedia{% endblock %}
 
 {% block content %}
 {{ super() }}
@@ -12,7 +12,7 @@
     <label for="search-bar">Search</label>
     <form action="{{ url_for('library.search') }}" method="get" class="d-flex align-items-center">
         <input type="text" name="query" placeholder="Search articles..." class="form-control" required>
-        <button type="submit" class="btn btn-primary btn-icon mx-1">
+        <button type="submit" class="btn btn-primary btn-icon mx-1" title="Search">
             <i class="fas fa-search"></i>
         </button>
     </form>
@@ -22,55 +22,39 @@
     <h6>Subjects</h6>
     <ul class="list-unstyled">
         {% for subject in subjects %}
-        <li><a href="{{ url_for('library.subject', subject=subject.code) }}">{{ subject.name }}</a></li>
+        <li><a href="{{ url_for('library.subject', subject_url_name=subject.url_name) }}">{{ subject.name }}</a></li>
         {% endfor %}
     </ul>
 </div>
 {% endblock %}
 
 {% block library_content_area %}
-<section id="library-header" class="mt-4">
-    <h1 class="display-4 text-center">Omnipedia Library</h1>
-    <p>
-        The Omnipedia Library offers a wide range of articles and resources on diverse subjects, including
-        academic research, development updates, curricular materials, guides, case studies, and tutorials.
-        Browse through our categories or search for specific articles to enhance your learning experience.
-    </p>
-</section>
-
-<section id="featured-articles" class="py-4">
-    <h2 class="text-center">Featured Articles</h2>
-    <div class="row">
-        {% for article in featured_articles %}
-        <div class="col-md-4 mb-4">
-            <div class="card">
-                <div class="card-body text-center">
-                    <h5 class="card-title">{{ article.title }}</h5>
-                    <p class="card-text">{{ article.description }}</p>
-                    <a href="{{ url_for('library.article', filename=article.file) }}" class="btn btn-primary">Read Article</a>
-                </div>
-            </div>
+<section id="banner-message">
+    <div class="container">
+        <div class="jumbotron text-center">
+            <h1 class="display-6">Omnipedia</h1>
+            <div class="lead">A comprehensive library of educational resources.</div>
         </div>
-        {% endfor %}
     </div>
 </section>
-
-<section id="subjects" class="py-4">
-    <h2 class="text-center">Subjects</h2>
+<hr>
+<section id="subjects">
+    <h2 class="text-center">Library Subjects</h2>
     <div class="row">
         {% for subject in subjects %}
-        <div class="col-md-4 mb-4">
+        <div class="col-md-6 mb-4">
             <div class="card">
                 <div class="card-body text-center">
                     <h5 class="card-title">{{ subject.name }}</h5>
                     <p class="card-text">{{ subject.description }}</p>
-                    <a href="{{ url_for('library.subject', subject=subject.code) }}" class="btn btn-primary">View Articles</a>
+                    <a href="{{ url_for('library.subject', subject_url_name=subject.url_name) }}" class="btn btn-primary">{{subject.name}}</a>
                 </div>
             </div>
         </div>
         {% endfor %}
     </div>
 </section>
+
 {% endblock %}
 
 {% block library_aux_panel %}

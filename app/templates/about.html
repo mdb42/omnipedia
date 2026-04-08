@@ -3,28 +3,42 @@
 {% block title %}Omnipedia - About{% endblock %}
 
 {% block content %}
-<div class="page-container responsive-margins">
-    <h1 class="display-4 text-center">About the Site</h1>
-    <br>
-    <p>Hello. My name is Matthew, and I am the founder of the Omniverse project and the creator of this website.
-        This site was created at first just for hosting projects and study aids for my courses, and now it is being
-        expanded to include resources related to OpenAI's GPT Store and my continued work with students in mathematics.
-    </p>
+<div class="page-container responsive-margins text-center">
+    <!-- Header Section -->
+    <section id="about-header" class="text-center py-4">
+        <h1 class="display-4">About Omnipedia</h1>
+        <p class="lead">The ever-expanding vault of knowledge, curiosity, and occasional late-night coding epiphanies.</p>
+    </section>
 
-    <p>The earliest versions of the Omniverse project began when I was a child, first learning
-        to read and write and program on my family's Commodore 64. At first it was just a text adventure game, and
-        the project evolved as a graph-based world simulation with agents navigating the graph and
-        interacting with the world and with each other. Now with generative text, these agents can build their world
-        themselves from within while they navigate through it. I took the word Omniverse to mean the set of all
-        possible worlds, real or imagined, but I also appreciate an interpretation of the word as the set of all
-        possible words or expressions. It's maybe a lofty title for a project that is still yet just a platform
-        for simple articles, but I hope to build it into something more. I'm excited to experiment with projects in
-        this space, and I'll try to keep this site updated with my progress.
-    </p>
+    <!-- Introduction -->
+    <section id="about-intro" class="py-3">
+        <h2>What is Omnipedia?</h2>
+        <p>Omnipedia is a labor of love, a work in progress, and a place where knowledge meets innovation. Whether you're here to explore academic subjects, tinker with AI-driven document revisions, or simply marvel at the absurdity of learning, you've come to the right place.</p>
+    </section>
 
-    <p class="text-center">Feel free to explore, and thank you for visiting!</p>
+    <!-- The Mission -->
+    <section id="about-mission" class="py-3">
+        <h2>Our Mission</h2>
+        <p>To build a platform that turns ideas into structured, meaningful content—while having a little fun along the way. Because learning shouldn't be boring, right?</p>
+    </section>
 
+    <!-- Who's Behind This? -->
+    <section id="about-creator" class="py-3">
+        <h2>Who's Behind Omnipedia?</h2>
+        <p>Just one human, battling deadlines, wrangling markdown files, and occasionally wondering if AI will eventually write this page better. (Spoiler: It might.)</p>
+    </section>
 
+    <!-- What’s Next? -->
+    <section id="about-future" class="py-3">
+        <h2>What’s Next?</h2>
+        <p>Big plans. Bigger dreams. More caffeine. The roadmap includes expanding content, refining the AI-driven document revision tools, and maybe—just maybe—a chat feature that does more than say "Hello, World!"</p>
+    </section>
+
+    <!-- Fun Fact -->
+    <section id="fun-fact" class="py-3 text-center">
+        <h2>Fun Fact</h2>
+        <p>At least one version of this page has contained a secret message to future archaeologists. Keep revising and you might find it.</p>
+    </section>
 </div>
 {% endblock %}
 
@@ -35,4 +49,3 @@
 {% block footer %}
 {{ super() }}
 {% endblock %}
-```

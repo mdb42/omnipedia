@@ -506,10 +506,6 @@ img {
 }
 
 
-
-
-
-
 /* Featured articles styles */
 .featured-articles {
   background-color: var(--bg-color);
@@ -566,7 +562,72 @@ img {
 }
 
 
+    /* Style to limit the width of tables */
+    .table-container {
+      max-width: 600px;
+      margin: 0 auto;
+  }
 
+  .table {
+      width: 100%;
+      table-layout: fixed; /* Ensures equal column widths */
+  }
+
+  .table th, .table td {
+      padding: 8px;
+      text-align: center;
+  }
+
+
+/* Style for the tab navigation links */
+.nav-tab-link {
+  /* General Styling */
+  font-size: 1.2em; /* Increase font size for better readability */
+  font-weight: 500; /* Slightly bold font */
+  color:#a5a5a5; /* Text color */
+  background-color: #f8f9fa; /* Light background color for contrast */
+  border: 1px solid #ced1d4; /* Border color matching Bootstrap theme */
+  border-radius: 0.25rem 0.25rem 0 0; /* Rounded corners on top */
+  padding: 12px 20px; /* Padding for larger click area */
+  display: flex; /* Use flexbox for alignment */
+  align-items: center; /* Vertically align text and icon */
+  justify-content: center; /* Center the content horizontally */
+  cursor: pointer; /* Pointer cursor to indicate clickable area */
+  transition: all 0.3s ease; /* Smooth transition for hover effects */
+}
+
+/* Add hover effects to the tab links */
+.nav-tab-link:hover {
+  color: var(--color_4); /* Darker text color on hover */
+  background-color: #e9ecef; /* Slightly darker background */
+  border-color: #ced4da; /* Darker border on hover */
+}
+
+/* Active tab styling */
+.nav-tab-link.active {
+  color: var(--color_4  );
+  background-color: var(--color_1); /* Darker background color */
+  border-color: var(--color_4); /* Darker border color */
+}
+
+/* Styling for icons inside the tab links */
+.nav-tab-link i {
+  margin-right: 8px; /* Space between icon and text */
+  font-size: 1.4em; /* Slightly larger icon */
+}
+
+/* Responsive styling for mobile devices */
+@media (max-width: 576px) {
+  .nav-tab-link {
+      font-size: 1em; /* Reduce font size on smaller screens */
+      padding: 10px 15px; /* Adjust padding */
+  }
+
+  .nav-tab-link i {
+      font-size: 1.2em; /* Reduce icon size */
+      margin-right: 6px; /* Adjust spacing */
+  }
+}
 
 
 /* Center the form controls using flexbox */
@@ -842,72 +903,7 @@ img {
   pointer-events: none;
 }
 
-    /* Style to limit the width of tables */
-    .table-container {
-      max-width: 600px;
-      margin: 0 auto;
-  }
 
-  .table {
-      width: 100%;
-      table-layout: fixed; /* Ensures equal column widths */
-  }
-
-  .table th, .table td {
-      padding: 8px;
-      text-align: center;
-  }
-
-
-/* Style for the tab navigation links */
-.nav-tab-link {
-  /* General Styling */
-  font-size: 1.2em; /* Increase font size for better readability */
-  font-weight: 500; /* Slightly bold font */
-  color:#a5a5a5; /* Text color */
-  background-color: #f8f9fa; /* Light background color for contrast */
-  border: 1px solid #ced1d4; /* Border color matching Bootstrap theme */
-  border-radius: 0.25rem 0.25rem 0 0; /* Rounded corners on top */
-  padding: 12px 20px; /* Padding for larger click area */
-  display: flex; /* Use flexbox for alignment */
-  align-items: center; /* Vertically align text and icon */
-  justify-content: center; /* Center the content horizontally */
-  cursor: pointer; /* Pointer cursor to indicate clickable area */
-  transition: all 0.3s ease; /* Smooth transition for hover effects */
-}
-
-/* Add hover effects to the tab links */
-.nav-tab-link:hover {
-  color: var(--color_4); /* Darker text color on hover */
-  background-color: #e9ecef; /* Slightly darker background */
-  border-color: #ced4da; /* Darker border on hover */
-}
-
-/* Active tab styling */
-.nav-tab-link.active {
-  color: var(--color_4  );
-  background-color: var(--color_1); /* Darker background color */
-  border-color: var(--color_4); /* Darker border color */
-}
-
-/* Styling for icons inside the tab links */
-.nav-tab-link i {
-  margin-right: 8px; /* Space between icon and text */
-  font-size: 1.4em; /* Slightly larger icon */
-}
-
-/* Responsive styling for mobile devices */
-@media (max-width: 576px) {
-  .nav-tab-link {
-      font-size: 1em; /* Reduce font size on smaller screens */
-      padding: 10px 15px; /* Adjust padding */
-  }
-
-  .nav-tab-link i {
-      font-size: 1.2em; /* Reduce icon size */
-      margin-right: 6px; /* Adjust spacing */
-  }
-}
 
 /* Review Section Styles */
 /* Review Section Card */
@@ -954,3 +950,27 @@ img {
   }
 }
 
+#subjects .card {
+  margin-bottom: 20px;
+}
+
+#subjects .card-body {
+  padding: 20px;
+}
+
+#subjects .card-title i {
+  color: #007bff;
+  margin-right: 10px;
+  vertical-align: middle;
+}
+
+#subjects .card-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#subjects .card-title i.fa-lg {
+  color: var(--color_3);
+  font-size: 1.5em;
+}
