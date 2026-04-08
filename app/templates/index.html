@@ -1,13 +1,40 @@
-{% extends 'base.html' %}
-
-{% block title %}Omnipedia - Redirecting{% endblock %}
-
-{% block content %}
-<div class="page-container responsive-margins py-5 text-center">
-    <h1>Redirecting to Library...</h1>
-    <p>If you're seeing this page, you should be automatically redirected to the Omnipedia Library.</p>
-    <p>If you are not redirected, please <a href="{{ url_for('library.library_index') }}">click here</a>.</p>
-    <hr>
-    <p class="text-muted"><small>Note: This is a fallback page. If you're encountering this regularly, please contact the system administrator.</small></p>
-</div>
-{% endblock %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Omniverse</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #0f0f0f;
+            color: #e8e8e8;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            text-align: center;
+            padding: 2rem;
+        }
+        h1 {
+            font-size: 3rem;
+            font-weight: 300;
+            letter-spacing: 0.1em;
+            margin-bottom: 1rem;
+        }
+        p {
+            font-size: 1.1rem;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Omniverse</h1>
+        <p>Coming soon.</p>
+    </div>
+</body>
+</html>
