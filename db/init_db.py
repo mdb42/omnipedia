@@ -14,7 +14,6 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from app import app
 from app.extensions import db
-import app.wiki.models  # ensure models are registered  # noqa: F401
 
 with app.app_context():
     db.create_all()
