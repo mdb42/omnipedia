@@ -1,2 +1,6 @@
 flask
 gunicorn
+flask-sqlalchemy
+pyodbc
+mistune
+python-dotenv

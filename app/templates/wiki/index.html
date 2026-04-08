@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Wiki — omnipedia.tech{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Wiki</h1>
+        <p>An open writing space for ideas, analysis, and reference.</p>
+    </div>
+
+    <div class="search-bar">
+        <input class="search-input" type="text" placeholder="Search articles…" id="search-input">
+        <button class="btn btn-primary" onclick="location.href='/wiki/api/search?q='+document.getElementById('search-input').value">Search</button>
+    </div>
+
+    <ul class="article-list">
+        {% for a in articles %}
+        <li class="article-item">
+            <a href="{{ url_for('wiki.article', slug=a.slug) }}">{{ a.title }}</a>
+            <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                {% for tag in a.tags %}
+                <span class="tag">{{ tag.name }}</span>
+                {% endfor %}
+                <span class="article-item-meta">{{ a.updated_at.strftime('%Y-%m-%d') }}</span>
+            </div>
+        </li>
+        {% else %}
+        <li class="article-item" style="color:var(--text-muted);">No articles yet.</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}

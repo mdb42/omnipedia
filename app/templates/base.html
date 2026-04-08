@@ -1,145 +1,71 @@
 <!DOCTYPE html>
-<html lang="en" class="{% if session['theme'] == 'dark' %}dark{% endif %}">
-
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- SEO Meta Tags -->
-    <meta name="description" content="Omnipedia: Generative AI for Academic Content.">
-    <meta name="keywords" content="Information Retrieval, Data Science, Technical Writing, 
-                             Mathematics Education, Computer Science, Machine Learning,
-                             Artificial Intelligence, LLM Integration, Document Processing,
-                             Educational Technology, Academic Resources, Interactive Learning,
-                             Text Analysis, Data Visualization, Neural Networks,
-                             Programming Tutorials, Research Tools">
-    <meta name="author" content="Omniverse Team">
-    <title>{% block title %}Omnipedia{% endblock %}</title>
-    <!-- Stylesheets -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:400,700&display=swap">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/nav.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/footer.css') }}">
-    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
+    <title>{% block title %}omnipedia.tech{% endblock %}</title>
+
+    <!-- KaTeX -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <!-- highlight.js (atom-one-dark) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <!-- Site styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+
     {% block head %}{% endblock %}
 </head>
-
 <body>
-    <!-- Navigation Bar -->
-    <nav class="navbar navbar-expand-md fixed-top">
-        <div class="container-fluid">
-            <!-- Hamburger Icon on the left -->
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown"
-                aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
 
-            <!-- Navbar brand next to the toggler -->
-            <a class="navbar-brand" href="{{ url_for('index') }}">Omnipedia.tech</a>
-
-            <!-- Collapsible content -->
-            <div class="collapse navbar-collapse" id="navbarNavDropdown">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('platform.platform_index') }}">Platform</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('about') }}">About</a>
-                    </li>
-                </ul>
-            </div>
-            <!-- User account icon and status -->
-            <div class="navbar ms-auto user-section">
-                {% if 'logged_in' in session %}
-                <span class="username">{{ session.get('username', 'User') }}</span>
-                <div class="dropdown user-icon-section">
-                    <a class="dropdown-toggle user-icon" href="#" id="navbarDropdownMenuLink" role="button"
-                        data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="fa fa-user"></i>
+    <nav class="nav">
+        <div class="nav-inner">
+            <a class="nav-brand" href="{{ url_for('index') }}">omnipedia.tech</a>
+            <ul class="nav-links">
+                <li>
+                    <a href="{{ url_for('wiki.index') }}"
+                       class="{{ 'active' if request.endpoint and request.endpoint.startswith('wiki.') }}">
+                        Wiki
                     </a>
-                    <ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-                        <!-- User account actions -->
-                        <li><a class="dropdown-item" href="{{ url_for('auth.profile', public_id=session.get('public_id')) }}"><i class="fas fa-user"></i>
-                                Profile</a></li>
-                        <li><a class="dropdown-item" href="{{ url_for('auth.settings') }}"><i class="fas fa-cog"></i>
-                                Settings</a></li>
-
-                        <!-- If logged in user has content management permission... -->
-                        {% if session.get('content_manager', False) %}
-                        <li><a class="dropdown-item" href="{{ url_for('library.publisher') }}"><i
-                                    class="fas fa-tasks"></i> Publishing</a></li>
-                        {% endif %}
-
-                        <!-- If logged in user has account management permission... -->
-                        {% if session.get('account_manager', False) %}
-                        <li><a class="dropdown-item" href="{{ url_for('auth.account_manager') }}"><i
-                                    class="fas fa-users-cog"></i> Admin</a></li>
-                        {% endif %}
-
-                        <!-- If logged in user has system admin permission... -->
-                        {% if session.get('system_manager', False) %}
-                        <li><a class="dropdown-item" href="{{ url_for('system_manager') }}"><i class="fas fa-tools"></i>
-                                System</a></li>
-                        {% endif %}
-
-                        <!-- Theme toggle -->
-                        <li>
-                            <a class="dropdown-item" href="{{ url_for('toggle_theme') }}">
-                                {% if session['theme'] == 'dark' %}
-                                <i class="fas fa-sun"></i> Light Mode
-                                {% else %}
-                                <i class="fas fa-moon"></i> Dark Mode
-                                {% endif %}
-                            </a>
-                        </li>
-
-                        <!-- Logout -->
-                        <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i
-                                    class="fas fa-sign-out-alt"></i> Logout</a></li>
-                    </ul>
-                </div>
-                {% else %}
-                <a class="nav-login" href="{{ url_for('auth.login') }}">Login</a>
-                {% endif %}
-            </div>
+                </li>
+                <li>
+                    <a href="{{ url_for('academics') }}"
+                       class="{{ 'active' if request.endpoint and (request.endpoint == 'academics' or request.endpoint.startswith('academics.')) }}">
+                        Academics
+                    </a>
+                </li>
+            </ul>
         </div>
     </nav>
 
-    <!-- Flash Messages -->
-    {% block flash_messages %}
-    <div class="flash-container">
-        {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-        <ul class="flashes">
-            {% for category, message in messages %}
-            <li class="{{ category }}">{{ message }}</li>
-            {% endfor %}
-        </ul>
-        {% endif %}
-        {% endwith %}
-    </div>
-    {% endblock %}
-
-    <div class="main-content">
+    <main class="main">
         {% block content %}{% endblock %}
-    </div>
+    </main>
 
-    <!-- Footer -->
-    {% block footer %}
-    <div class="footer mt-4">
-        &copy; {{ now.year }} - Omnipedia Tech - <a href="{{ url_for('privacy') }}">Privacy</a>
-    </div>
-    {% endblock %}
+    <footer class="footer">
+        &copy; {{ now.year }} omnipedia.tech
+    </footer>
 
-    <!-- Scripts -->
-    <script src="https://unpkg.com/@popperjs/core@2"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.min.js"></script>
-    <script type="text/javascript" async
-        src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.1.2/es5/tex-mml-chtml.js">
-        </script>
-    <script src="{{ url_for('static', filename='js/index.js') }}"></script>
-    {% block javascripts %}{% endblock %}
+    <!-- highlight.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+
+    <!-- KaTeX auto-render -->
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    { left: "$$",  right: "$$",  display: true  },
+                    { left: "$",   right: "$",   display: false },
+                    { left: "\\[", right: "\\]", display: true  },
+                    { left: "\\(", right: "\\)", display: false }
+                ],
+                throwOnError: false
+            });
+        });
+    </script>
+
+    {% block scripts %}{% endblock %}
 </body>
-
 </html>
