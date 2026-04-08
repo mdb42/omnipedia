@@ -5,16 +5,6 @@
 {% block content %}
 <div class="container">
 
-    <nav class="breadcrumb">
-        <a href="{{ url_for('wiki.index') }}">Wiki</a>
-        <span class="breadcrumb-sep">›</span>
-        {% if article.category %}
-        <span>{{ article.category }}</span>
-        <span class="breadcrumb-sep">›</span>
-        {% endif %}
-        <span>{{ article.title }}</span>
-    </nav>
-
     <div class="article-header">
         <h1>{{ article.title }}</h1>
         <div class="article-meta">
@@ -26,7 +16,6 @@
         </div>
     </div>
 
-    <!-- Table of contents -->
     {% if toc | length > 1 %}
     <div class="toc">
         <div class="toc-title">Contents</div>
@@ -43,6 +32,17 @@
     <div class="prose">
         {{ body_html | safe }}
     </div>
+
+    {% if backlinks %}
+    <div class="backlinks">
+        <h3 class="backlinks-title">Linked from</h3>
+        <ul class="backlinks-list">
+            {% for b in backlinks %}
+            <li><a href="{{ url_for('wiki.article', slug=b.slug) }}">{{ b.title }}</a></li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
 
 </div>
 {% endblock %}

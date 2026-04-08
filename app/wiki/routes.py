@@ -7,18 +7,17 @@ from mistune.plugins.formatting import strikethrough as plugin_strikethrough
 from flask import render_template
 from . import wiki
 from .models import Article, Tag
+from .links import process_wikilinks, get_backlinks
 
 # ── Markdown renderer ───────────────────────────────────────────────────────
 
 def _heading_id(text):
-    """Derive an anchor ID from heading text (strips inline HTML first)."""
     clean = re.sub(r'<[^>]+>', '', text)
     clean = re.sub(r'[^\w\s-]', '', clean.lower()).strip()
     return re.sub(r'[\s_-]+', '-', clean)
 
 
 class _AnchorRenderer(mistune.HTMLRenderer):
-    """Adds id= attributes to headings for TOC anchor links."""
     def heading(self, text, level, **attrs):
         hid = _heading_id(text)
         return f'<h{level} id="{hid}">{text}</h{level}>\n'
@@ -35,7 +34,6 @@ def render_md(text):
 
 
 def extract_toc(body):
-    """Return a list of {level, title, id} dicts from markdown headings."""
     toc = []
     for line in body.splitlines():
         m = re.match(r'^(#{1,3})\s+(.+)$', line)
@@ -62,7 +60,6 @@ CATEGORY_ORDER = [
 
 
 def _sort_categories(cat_dict):
-    """Return items ordered by CATEGORY_ORDER, unknowns appended alphabetically."""
     ordered = {c: cat_dict[c] for c in CATEGORY_ORDER if c in cat_dict}
     extras  = {c: cat_dict[c] for c in sorted(cat_dict) if c not in ordered}
     return {**ordered, **extras}
@@ -100,9 +97,16 @@ def index():
 @wiki.route('/<slug>')
 def article(slug):
     a = Article.query.filter_by(slug=slug, is_published=True).first_or_404()
+
+    # Process wikilinks before markdown rendering
+    processed_body = process_wikilinks(a.body)
+    body_html      = render_md(processed_body)
+    backlinks      = get_backlinks(a.id)
+
     return render_template(
         'wiki/article.html',
         article=a,
-        body_html=render_md(a.body),
+        body_html=body_html,
         toc=extract_toc(a.body),
+        backlinks=backlinks,
     )

@@ -6,14 +6,15 @@ on all write operations (POST, PUT, DELETE).
 
 Endpoints
 ---------
-GET  /wiki/api/articles              list all published articles (no body)
-GET  /wiki/api/articles/<slug>       fetch one article with body
-GET  /wiki/api/search?q=&tag=&cat=   full-text + tag + category filter
-GET  /wiki/api/tags                  list all tags
-GET  /wiki/api/categories            list all categories
-POST /wiki/api/articles              create article          [auth]
-PUT  /wiki/api/articles/<slug>       replace article         [auth]
-DELETE /wiki/api/articles/<slug>     delete article          [auth]
+GET  /wiki/api/articles                     list all published articles (no body)
+GET  /wiki/api/articles/<slug>              fetch one article with body
+GET  /wiki/api/articles/<slug>/backlinks    articles that link to this one
+GET  /wiki/api/search?q=&tag=&cat=          full-text + tag + category filter
+GET  /wiki/api/tags                         list all tags
+GET  /wiki/api/categories                   list all categories
+POST /wiki/api/articles                     create article          [auth]
+PUT  /wiki/api/articles/<slug>              replace article         [auth]
+DELETE /wiki/api/articles/<slug>            delete article          [auth]
 """
 
 import os
@@ -21,10 +22,11 @@ import re
 from datetime import datetime, timezone
 
 from flask import jsonify, request, abort
-from sqlalchemy import or_
+from sqlalchemy import or_, text
 
 from . import wiki
 from .models import Article, Tag
+from .links import update_article_links, get_backlinks
 from app.extensions import db
 
 
@@ -57,7 +59,7 @@ def _get_or_create_tags(names):
     return tags
 
 
-# ── Read endpoints (no auth) ─────────────────────────────────────────────────
+# ── Read endpoints ───────────────────────────────────────────────────────────
 
 @wiki.route('/api/articles')
 def api_list():
@@ -72,6 +74,12 @@ def api_list():
 def api_get(slug):
     a = Article.query.filter_by(slug=slug, is_published=True).first_or_404()
     return jsonify(a.to_dict(include_body=True))
+
+
+@wiki.route('/api/articles/<slug>/backlinks')
+def api_backlinks(slug):
+    a = Article.query.filter_by(slug=slug, is_published=True).first_or_404()
+    return jsonify(get_backlinks(a.id))
 
 
 @wiki.route('/api/search')
@@ -112,7 +120,7 @@ def api_categories():
     return jsonify([r[0] for r in rows])
 
 
-# ── Write endpoints (auth required) ─────────────────────────────────────────
+# ── Write endpoints ──────────────────────────────────────────────────────────
 
 @wiki.route('/api/articles', methods=['POST'])
 def api_create():
@@ -137,6 +145,10 @@ def api_create():
     a.tags = _get_or_create_tags(data.get('tags', []))
     db.session.add(a)
     db.session.commit()
+
+    update_article_links(a.id, a.body)
+    db.session.commit()
+
     return jsonify(a.to_dict()), 201
 
 
@@ -154,6 +166,10 @@ def api_update(slug):
 
     a.updated_at = datetime.now(timezone.utc)
     db.session.commit()
+
+    update_article_links(a.id, a.body)
+    db.session.commit()
+
     return jsonify(a.to_dict())
 
 
@@ -161,6 +177,12 @@ def api_update(slug):
 def api_delete(slug):
     _require_key()
     a = Article.query.filter_by(slug=slug).first_or_404()
+
+    # Remove link records manually (no CASCADE defined on the FK)
+    db.session.execute(
+        text("DELETE FROM wiki_links WHERE source_id = :id OR target_id = :id"),
+        {'id': a.id},
+    )
     db.session.delete(a)
     db.session.commit()
     return '', 204

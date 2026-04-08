@@ -549,6 +549,55 @@ a:hover { text-decoration: underline; }
 }
 
 /* ============================================================
+   Wiki links
+   ============================================================ */
+.prose a                { color: var(--accent); }
+.prose a:hover          { text-decoration: underline; }
+.prose a.wikilink-new   {
+    color: #e06c6c;
+    text-decoration: none;
+    border-bottom: 1px dashed #e06c6c;
+}
+.prose a.wikilink-new:hover { text-decoration: none; border-bottom-style: solid; }
+
+/* ============================================================
+   Backlinks
+   ============================================================ */
+.backlinks {
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+}
+.backlinks-title {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.65rem;
+}
+.backlinks-list {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+.backlinks-list a {
+    font-size: 0.82rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text-muted);
+    padding: 0.2em 0.6em;
+    transition: border-color 0.15s, color 0.15s;
+}
+.backlinks-list a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    text-decoration: none;
+}
+
+/* ============================================================
    Utilities
    ============================================================ */
 .text-muted  { color: var(--text-muted); }
