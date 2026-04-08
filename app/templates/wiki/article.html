@@ -8,6 +8,10 @@
     <nav class="breadcrumb">
         <a href="{{ url_for('wiki.index') }}">Wiki</a>
         <span class="breadcrumb-sep">›</span>
+        {% if article.category %}
+        <span>{{ article.category }}</span>
+        <span class="breadcrumb-sep">›</span>
+        {% endif %}
         <span>{{ article.title }}</span>
     </nav>
 
@@ -15,11 +19,26 @@
         <h1>{{ article.title }}</h1>
         <div class="article-meta">
             <span>updated {{ article.updated_at.strftime('%Y-%m-%d') }}</span>
+            {% if article.category %}<span class="tag tag-accent">{{ article.category }}</span>{% endif %}
             {% for tag in article.tags %}
             <span class="tag">{{ tag.name }}</span>
             {% endfor %}
         </div>
     </div>
+
+    <!-- Table of contents -->
+    {% if toc | length > 1 %}
+    <div class="toc">
+        <div class="toc-title">Contents</div>
+        <ol class="toc-list">
+            {% for item in toc %}
+            <li class="toc-item toc-h{{ item.level }}">
+                <a href="#{{ item.id }}">{{ item.title }}</a>
+            </li>
+            {% endfor %}
+        </ol>
+    </div>
+    {% endif %}
 
     <div class="prose">
         {{ body_html | safe }}

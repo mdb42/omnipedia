@@ -6,12 +6,14 @@ on all write operations (POST, PUT, DELETE).
 
 Endpoints
 ---------
-GET  /api/wiki/articles              list all published articles (no body)
-GET  /api/wiki/articles/<slug>       fetch one article with body
-GET  /api/wiki/search?q=&tag=        full-text + tag filter
-POST /api/wiki/articles              create article          [auth]
-PUT  /api/wiki/articles/<slug>       replace article         [auth]
-DELETE /api/wiki/articles/<slug>     delete article          [auth]
+GET  /wiki/api/articles              list all published articles (no body)
+GET  /wiki/api/articles/<slug>       fetch one article with body
+GET  /wiki/api/search?q=&tag=&cat=   full-text + tag + category filter
+GET  /wiki/api/tags                  list all tags
+GET  /wiki/api/categories            list all categories
+POST /wiki/api/articles              create article          [auth]
+PUT  /wiki/api/articles/<slug>       replace article         [auth]
+DELETE /wiki/api/articles/<slug>     delete article          [auth]
 """
 
 import os
@@ -26,7 +28,7 @@ from .models import Article, Tag
 from app.extensions import db
 
 
-# ── helpers ────────────────────────────────────────────────────────────────
+# ── Helpers ──────────────────────────────────────────────────────────────────
 
 def _require_key():
     expected = os.environ.get('APPSETTING_WIKI_API_KEY', '')
@@ -55,7 +57,7 @@ def _get_or_create_tags(names):
     return tags
 
 
-# ── routes ─────────────────────────────────────────────────────────────────
+# ── Read endpoints (no auth) ─────────────────────────────────────────────────
 
 @wiki.route('/api/articles')
 def api_list():
@@ -74,8 +76,9 @@ def api_get(slug):
 
 @wiki.route('/api/search')
 def api_search():
-    q   = request.args.get('q', '').strip()
+    q   = request.args.get('q',   '').strip()
     tag = request.args.get('tag', '').strip().lower()
+    cat = request.args.get('cat', '').strip()
 
     query = Article.query.filter_by(is_published=True)
 
@@ -86,10 +89,30 @@ def api_search():
         )
     if tag:
         query = query.join(Article.tags).filter(Tag.name == tag)
+    if cat:
+        query = query.filter(Article.category.ilike(f'%{cat}%'))
 
     results = query.order_by(Article.updated_at.desc()).all()
     return jsonify([a.to_dict() for a in results])
 
+
+@wiki.route('/api/tags')
+def api_tags():
+    tags = Tag.query.order_by(Tag.name).all()
+    return jsonify([t.name for t in tags])
+
+
+@wiki.route('/api/categories')
+def api_categories():
+    rows = (db.session.query(Article.category)
+            .filter(Article.is_published == True, Article.category != None)  # noqa: E711
+            .distinct()
+            .order_by(Article.category)
+            .all())
+    return jsonify([r[0] for r in rows])
+
+
+# ── Write endpoints (auth required) ─────────────────────────────────────────
 
 @wiki.route('/api/articles', methods=['POST'])
 def api_create():
@@ -108,6 +131,7 @@ def api_create():
         slug         = slug,
         title        = title,
         body         = data.get('body', ''),
+        category     = data.get('category'),
         is_published = data.get('is_published', True),
     )
     a.tags = _get_or_create_tags(data.get('tags', []))
@@ -124,6 +148,7 @@ def api_update(slug):
 
     if 'title'        in data: a.title        = data['title'].strip()
     if 'body'         in data: a.body         = data['body']
+    if 'category'     in data: a.category     = data['category']
     if 'is_published' in data: a.is_published = data['is_published']
     if 'tags'         in data: a.tags         = _get_or_create_tags(data['tags'])
 

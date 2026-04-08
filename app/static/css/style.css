@@ -435,6 +435,83 @@ a:hover { text-decoration: underline; }
 .project-title { font-size: 0.9rem; flex: 1; }
 
 /* ============================================================
+   Tag filters (wiki index)
+   ============================================================ */
+.tag-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1.75rem;
+}
+.tag-filter {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    padding: 0.25em 0.7em;
+    transition: border-color 0.15s, color 0.15s;
+}
+.tag-filter:hover        { border-color: var(--accent); color: var(--accent); }
+.tag-filter.active       { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+
+/* ============================================================
+   Category sections (wiki index)
+   ============================================================ */
+.category-section { margin-bottom: 2.5rem; }
+.category-heading {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 0 0 0.6rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+}
+
+/* ============================================================
+   Article list item (right-side meta)
+   ============================================================ */
+.article-item-right {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+/* ============================================================
+   Table of contents
+   ============================================================ */
+.toc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: inline-block;
+    margin-bottom: 2rem;
+    min-width: 200px;
+    max-width: 100%;
+    padding: 1rem 1.25rem 1.1rem;
+}
+.toc-title {
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.65rem;
+    text-transform: uppercase;
+}
+.toc-list  { list-style: none; margin: 0; padding: 0; }
+.toc-item  { margin-bottom: 0.3rem; line-height: 1.4; }
+.toc-item a { color: var(--text-muted); font-size: 0.875rem; }
+.toc-item a:hover { color: var(--accent); text-decoration: none; }
+.toc-h2    { padding-left: 0; }
+.toc-h3    { padding-left: 1rem; font-size: 0.82rem; }
+
+/* ============================================================
    Breadcrumb
    ============================================================ */
 .breadcrumb {
