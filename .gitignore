@@ -4,4 +4,6 @@ app/database/
 .vscode/
 .env
 setup_requirements.bat
-```
+wiki-vault/
+__pycache__/
+*.pyc

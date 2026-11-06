@@ -22,12 +22,6 @@
             <a class="nav-brand" href="{{ url_for('index') }}">omnipedia.tech</a>
             <ul class="nav-links">
                 <li>
-                    <a href="{{ url_for('wiki.index') }}"
-                       class="{{ 'active' if request.endpoint and request.endpoint.startswith('wiki.') }}">
-                        Wiki
-                    </a>
-                </li>
-                <li>
                     <a href="{{ url_for('academics') }}"
                        class="{{ 'active' if request.endpoint and (request.endpoint == 'academics' or request.endpoint.startswith('academics.')) }}">
                         Academics
