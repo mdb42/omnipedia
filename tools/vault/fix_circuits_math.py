@@ -2,7 +2,7 @@
 tools/vault/fix_circuits_math.py
 -----------------------
 Repairs doubled-math notation in:
-  wiki-vault/Anthropic/Research/2021-12-22 A Mathematical Framework for Transformer Circuits/...md
+  wiki-vault/_notes/Anthropic/Research/2021-12-22 A Mathematical Framework for Transformer Circuits/...md
 
 The page was copy/pasted from MathJax-rendered HTML. Each math expression
 appears twice in succession: a plain ASCII fallback, immediately followed by
@@ -28,8 +28,9 @@ from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-PATH = Path(
-    "wiki-vault/Anthropic/Research/"
+from vault_paths import RESEARCH_DIR  # noqa: E402
+
+PATH = RESEARCH_DIR / (
     "2021-12-22 A Mathematical Framework for Transformer Circuits/"
     "2021-12-22 A Mathematical Framework for Transformer Circuits.md"
 )

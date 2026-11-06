@@ -2,7 +2,7 @@
 tools/vault/normalize_frontmatter.py
 ---------------------------
 Adds a uniform frontmatter schema to every article in
-wiki-vault/Anthropic/Research/<folder>/<article>.md.
+wiki-vault/_notes/Anthropic/Research/<folder>/<article>.md.
 
 Existing fields are preserved verbatim. Missing fields are populated from
 Research.md where possible (title, category, source) or derived from the
@@ -40,7 +40,7 @@ from pathlib import Path
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT          = Path(__file__).resolve().parents[2]
-RESEARCH_DIR  = ROOT / "wiki-vault" / "Anthropic" / "Research"
+from vault_paths import RESEARCH_DIR  # noqa: E402
 INDEX_FILE    = RESEARCH_DIR / "Research.md"
 
 

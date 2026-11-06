@@ -1,8 +1,8 @@
 """
 tools/vault/scrape_anthropic.py
 ----------------------
-Populates wiki-vault/Anthropic/Research/*.md files by fetching content from
-the URLs listed in wiki-vault/Anthropic/Anthropic.md.
+Populates wiki-vault/_notes/Anthropic/Research/*.md files by fetching content from
+the URLs listed in wiki-vault/_notes/Anthropic/Anthropic.md.
 
 Usage:
     python tools/vault/scrape_anthropic.py                  # fetch all empty files
@@ -36,8 +36,7 @@ except Exception:
 # ── Configuration ────────────────────────────────────────────────────────────
 
 ROOT          = Path(__file__).resolve().parents[2]
-VAULT_ROOT    = ROOT / "wiki-vault" / "Anthropic"
-RESEARCH_DIR  = VAULT_ROOT / "Research"
+from vault_paths import ANTHROPIC_DIR as VAULT_ROOT, RESEARCH_DIR  # noqa: E402
 INDEX_FILE    = RESEARCH_DIR / "Research.md"
 
 USER_AGENT = (

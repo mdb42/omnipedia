@@ -25,7 +25,7 @@ from pathlib import Path
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT         = Path(__file__).resolve().parents[2]
-RESEARCH_DIR = ROOT / "wiki-vault" / "Anthropic" / "Research"
+from vault_paths import RESEARCH_DIR  # noqa: E402
 
 
 AUTHOR_LINE_RE = re.compile(r"\*\*Authors[:\*]+\s*([^\n*]+)")

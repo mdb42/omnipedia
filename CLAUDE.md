@@ -14,9 +14,11 @@ Personal site (Flask) hosted on Azure App Service as `Omniverse`.
 - `app/` — the hosted site. No database; pages are Jinja templates extending `base.html`
   (KaTeX math and highlight.js are loaded globally).
 - `tools/` — local-only development tooling, never deployed.
-  - `tools/vault/` — scripts that maintain the Obsidian vault (run from repo root).
+  - `tools/vault/` — scripts that maintain the Obsidian vault. Vault locations live in
+    `tools/vault/vault_paths.py`; update it if the vault is reorganized.
 - `wiki-vault/` — local Obsidian vault (gitignored, ~12 GB). Reference material and drafts
-  for content authoring; nothing in it is published directly.
+  for content authoring; nothing in it is published directly. The user reorganizes it freely.
+  Academics page drafts: `wiki-vault/_projects/4. ENG 684 Portfolio Webpage/Academics.md`.
 - `requirements.txt` is production only (pinned). `requirements-dev.txt` adds local tooling deps.
 
 ## History
