@@ -1,0 +1,38 @@
+{% extends 'academics/_course.html' %}
+
+{#-
+  Course write-up template. Sections: Overview, Topics, Projects, Takeaways.
+  Copy a <section class="portfolio-project"> block per project.
+  Remove each <p class="placeholder"> as its content is filled in.
+-#}
+
+{% block course_body %}
+
+<section id="overview">
+    <h2>Overview</h2>
+    <p>Principles and applications of programs inspired by biological principles. Genetic
+       algorithms and their use in search and optimization. Problem representation, operators,
+       and control. Artificial life and the use of evolutionary computation in robotics.</p>
+    <p class="placeholder">A few sentences on what the course was like and what you focused on.</p>
+</section>
+
+<section id="topics">
+    <h2>Topics</h2>
+    <p class="placeholder">Key concepts covered, in your own words.</p>
+</section>
+
+<section id="projects">
+    <h2>Projects</h2>
+
+    <section class="portfolio-project">
+        <h3>Project Title</h3>
+        <p class="placeholder">Summary of the project, with a link to code, report, or demo.</p>
+    </section>
+</section>
+
+<section id="takeaways">
+    <h2>Takeaways</h2>
+    <p class="placeholder">What you learned and where you have applied it since.</p>
+</section>
+
+{% endblock %}

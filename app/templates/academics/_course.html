@@ -1,0 +1,27 @@
+{#- Shared layout for course pages. Course templates extend this and fill
+    `course_body`. `course` comes from COURSES in app/routes.py. -#}
+{% extends 'base.html' %}
+
+{% block title %}{{ course.code }} {{ course.title }} — omnipedia.tech{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumb">
+        <a href="{{ url_for('academics') }}">Academics</a>
+        <span class="breadcrumb-sep">/</span>
+        <span>{{ course.code }}</span>
+    </nav>
+
+    <header class="article-header">
+        <h1>{{ course.title }}</h1>
+        <div class="article-meta">
+            <span class="tag">{{ course.code }}</span>
+            <span>Professor {{ course.professor }}</span>
+        </div>
+    </header>
+
+    <article class="prose">
+        {% block course_body %}{% endblock %}
+    </article>
+</div>
+{% endblock %}

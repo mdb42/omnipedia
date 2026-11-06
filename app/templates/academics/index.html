@@ -9,48 +9,14 @@
         <p>Graduate coursework and projects, organized by course.</p>
     </div>
 
-    <details class="accordion">
-        <summary class="accordion-header">
-            <span class="accordion-title">Information Retrieval</span>
-            <span class="tag">CSC 790</span>
-        </summary>
-        <div class="accordion-body">
-            <p class="text-muted">Professor Mohammed Belkouche</p>
-            <p>An introduction to indexing and information retrieval systems, covering text processing,
-               Boolean search, the vector space model, IR system evaluation, probabilistic search,
-               text classification, clustering, and web crawling.</p>
-            <p class="text-muted">Write-up in progress.</p>
-        </div>
-    </details>
-
-    <details class="accordion">
-        <summary class="accordion-header">
-            <span class="accordion-title">Evolutionary Computing</span>
-            <span class="tag">CSC 742</span>
-        </summary>
-        <div class="accordion-body">
-            <p class="text-muted">Professor Rahul Dubey</p>
-            <p>Principles and applications of programs inspired by biological principles. Genetic
-               algorithms and their use in search and optimization. Problem representation, operators,
-               and control. Artificial life and the use of evolutionary computation in robotics.</p>
-            <p class="text-muted">Write-up in progress.</p>
-        </div>
-    </details>
-
-    <details class="accordion">
-        <summary class="accordion-header">
-            <span class="accordion-title">AI in the Workplace</span>
-            <span class="tag">ENG 684</span>
-        </summary>
-        <div class="accordion-body">
-            <p class="text-muted">Professor Leslie Seawright</p>
-            <p>This course explores the role of artificial intelligence in professional and technical
-               communication, focusing on how AI tools can enhance writing, editing, and content creation
-               across various genres. Students will gain hands-on experience with AI platforms for text,
-               image, video, and presentation development. The course also examines multimodal AI
-               applications and their impact on workplace communication and productivity.</p>
-            <p class="text-muted">Write-up in progress.</p>
-        </div>
-    </details>
+    <div class="card-grid">
+        {% for c in courses %}
+        <a class="card" href="{{ url_for('course', slug=c.slug) }}">
+            <div class="card-title">{{ c.title }}</div>
+            <div class="card-meta">{{ c.code }} · Professor {{ c.professor }}</div>
+            <div class="card-excerpt">{{ c.summary }}</div>
+        </a>
+        {% endfor %}
+    </div>
 </div>
 {% endblock %}

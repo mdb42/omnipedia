@@ -28,8 +28,9 @@ jobs:
         run: |
           python -c "
           from app import app
+          from app.routes import COURSES
           c = app.test_client()
-          for p in ('/', '/academics'):
+          for p in ['/', '/academics'] + ['/academics/' + x['slug'] for x in COURSES]:
               r = c.get(p)
               print(p, r.status_code)
               assert r.status_code == 200, p
