@@ -25,8 +25,6 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Smoke test (app imports and static pages render)
-        env:
-          APPSETTING_SQL_CONNECTION_STRING: 'sqlite://'
         run: |
           python -c "
           from app import app
@@ -45,6 +43,7 @@ jobs:
           path: |
             .
             !.git/
+            !tools/
 
   deploy:
     if: github.event_name != 'pull_request'
