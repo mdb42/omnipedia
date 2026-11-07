@@ -29,7 +29,7 @@ Personal site (Flask) hosted on Azure App Service as `Omniverse`.
   - Article sources: CSC 790 articles are written from `wiki-vault/_notes/IR Information Retrieval/`
     and `IR Draft Notes/`. Those notes cite internal course slides and have garbled math; write in
     our own words, cite the textbook and original papers, and verify formulas and numbers.
-    House style: no em-dashes; avoid "delve", "moreover", "landscape", "journey".
+    Follow `docs/wiki-style-guide.md`. Write topics in course order, one at a time.
 - `tools/` — local-only development tooling, never deployed.
   - `tools/vault/` — scripts that maintain the Obsidian vault. Vault locations live in
     `tools/vault/vault_paths.py`; update it if the vault is reorganized.
