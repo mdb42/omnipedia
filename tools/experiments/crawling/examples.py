@@ -1,0 +1,52 @@
+"""Small worked examples for the Web Crawling wiki articles. Standard library only."""
+from urllib.robotparser import RobotFileParser
+from sitecrawl import normalize, pagerank, shingles, jaccard
+
+print("== robots.txt (course example), Python's urllib.robotparser")
+rules = """User-agent: *
+Disallow: /private/
+Disallow: /confidential/
+Disallow: /other/
+Allow: /other/public/
+
+User-agent: FavoredCrawler
+Disallow:
+""".splitlines()
+rp = RobotFileParser(); rp.parse(rules)
+for agent in ("AnyBot", "FavoredCrawler"):
+    for path in ("/index.html", "/private/a.html", "/other/b.html", "/other/public/c.html"):
+        print(f"  {agent:15s} {path:22s} {'allowed' if rp.can_fetch(agent, 'http://mysite.com' + path) else 'disallowed'}")
+# RFC 9309: the most specific (longest) matching rule wins, so /other/public/ is allowed.
+rp2 = RobotFileParser(); rp2.parse(["User-agent: *", "Allow: /other/public/", "Disallow: /other/"])
+print("  with Allow listed first:", "allowed" if rp2.can_fetch("AnyBot", "http://mysite.com/other/public/c.html") else "disallowed")
+
+print("== URL normalization")
+for base, href in [("http://Example.COM:80/a/b.html", "../c.html#sec2"),
+                   ("https://example.com/a/", "HTTPS://EXAMPLE.com:443/a/?q=1"),
+                   ("http://example.com/a/b.html", "mailto:x@example.com"),
+                   ("http://example.com", "")]:
+    print(f"  {base} + {href!r} -> {normalize(base, href)}")
+
+print("== shingles")
+d1 = "a rose is a rose is a rose"
+d2 = "a rose is a flower which is a rose"
+for k in (2, 3):
+    s1, s2 = shingles(d1, k), shingles(d2, k)
+    print(f"  k={k}: |S1|={len(s1)} |S2|={len(s2)} shared={len(s1 & s2)} union={len(s1 | s2)} Jaccard={jaccard(s1, s2):.3f}")
+    print("   ", sorted(s1), sorted(s2))
+
+print("== PageRank on four pages")
+out = {"A": {"B", "C"}, "B": {"C"}, "C": {"A"}, "D": {"C"}}
+for d in (0.85, 1.0 - 1e-12):
+    pr, it = pagerank(out, d=d)
+    print(f"  d={d:.2f}: " + ", ".join(f"{u} {v:.3f}" for u, v in sorted(pr.items())) + f" ({it} iterations)")
+
+print("== freshness: two pages changing as Poisson processes, 10 visits a day in total")
+import math
+F = lambda lam, visits: (1 - math.exp(-lam / visits)) / (lam / visits) if visits else 0.0
+lams = (9.0, 1.0)
+for name, alloc in (("uniform", (5, 5)), ("proportional", (9, 1))):
+    f = [F(l, v) for l, v in zip(lams, alloc)]
+    print(f"  {name:12s} visits {alloc}: freshness {f[0]:.3f} and {f[1]:.3f}, mean {sum(f) / 2:.3f}")
+best = max(((x / 100, 10 - x / 100) for x in range(1, 1000)), key=lambda a: F(9, a[0]) + F(1, a[1]))
+print(f"  best split {best[0]:.2f} / {best[1]:.2f} visits: mean {(F(9, best[0]) + F(1, best[1])) / 2:.3f}")
