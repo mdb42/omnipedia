@@ -23,14 +23,8 @@
             <ul class="nav-links">
                 <li>
                     <a href="{{ url_for('academics') }}"
-                       class="{{ 'active' if request.endpoint in ('academics', 'course') }}">
+                       class="{{ 'active' if request.endpoint in ('academics', 'course', 'wiki_article') }}">
                         Academics
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ url_for('wiki_index') }}"
-                       class="{{ 'active' if request.endpoint in ('wiki_index', 'wiki_article') }}">
-                        Wiki
                     </a>
                 </li>
             </ul>

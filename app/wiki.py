@@ -6,7 +6,15 @@ Each article is `<slug>.md` with a simple frontmatter block:
     title: Okapi BM25
     summary: One-sentence description shown in listings.
     tags: information retrieval, ranking
+    topic: probabilistic-retrieval
     ---
+
+Optional keys:
+  - type: topic      marks a topic landing page (an overview plus a curated list
+                     of articles, written as [[links]] in the body).
+  - topic: <slug>    the article's primary topic page, used for the breadcrumb.
+                     Articles can still be linked from any number of pages.
+  - course: <slug>   on a topic page, the course it belongs to (see COURSES).
 
 Body syntax: Markdown, plus
   - [[slug]] or [[slug|link text]] links to another article. Links to articles
@@ -82,6 +90,9 @@ class Wiki:
                 'title': meta.get('title', path.stem.replace('-', ' ').title()),
                 'summary': meta.get('summary', ''),
                 'tags': meta['tags'],
+                'type': meta.get('type', 'article'),
+                'topic': meta.get('topic'),
+                'course': meta.get('course'),
                 'body': body,
                 'links': {m.group(1).strip() for m in _WIKILINK.finditer(body)},
             }

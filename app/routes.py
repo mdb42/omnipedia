@@ -50,7 +50,8 @@ def course(slug):
     course = COURSES_BY_SLUG.get(slug)
     if course is None:
         abort(404)
-    return render_template(f'academics/{slug}.html', course=course)
+    topics = {a['slug']: True for a in wiki.all() if a['type'] == 'topic'}
+    return render_template(f'academics/{slug}.html', course=course, topics=topics)
 
 
 @app.route('/wiki/')
@@ -63,4 +64,18 @@ def wiki_article(slug):
     article = wiki.get(slug)
     if article is None:
         abort(404)
-    return render_template('wiki/article.html', article=article)
+    return render_template('wiki/article.html', article=article, trail=_trail(article))
+
+
+def _trail(article):
+    """Breadcrumb: Academics / course / topic, following the article's primary
+    topic and that topic's course. Falls back to the wiki index."""
+    trail = []
+    topic = wiki.get(article['topic']) if article['topic'] else None
+    if topic:
+        trail.append((topic['title'], f"/wiki/{topic['slug']}"))
+    course = COURSES_BY_SLUG.get((topic or article)['course'] or '')
+    if course:
+        trail.insert(0, (course['code'], f"/academics/{course['slug']}"))
+        trail.insert(0, ('Academics', '/academics'))
+    return trail or [('Wiki', '/wiki/')]

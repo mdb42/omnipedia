@@ -2,6 +2,7 @@
 title: Binary Independence Model
 summary: The classic probabilistic retrieval model. It represents documents as sets of terms, assumes terms are independent given relevance, and turns the Probability Ranking Principle into a sum of per-term weights.
 tags: information retrieval, probabilistic models, ranking
+topic: probabilistic-retrieval
 ---
 
 The **Binary Independence Model** (BIM) is the first complete probabilistic model of retrieval, developed by Stephen Robertson and Karen Spärck Jones in 1976. It takes the [[probability-ranking-principle|Probability Ranking Principle]] literally: rank documents by $P(R = 1 \mid d, q)$. Two simplifying assumptions, given in its name, make that probability computable. The result is a ranking function that is a plain sum of term weights, and in the special case where nothing is known about relevance, those weights become [[tf-idf|inverse document frequency]]. That connection is one of the most useful results in the field, because it shows that a heuristic widely used in practice has a probabilistic justification.

@@ -2,6 +2,7 @@
 title: Okapi BM25
 summary: The ranking function that extended the Binary Independence Model with term frequency saturation and document length normalization, and has remained the standard lexical baseline for three decades.
 tags: information retrieval, probabilistic models, ranking
+topic: probabilistic-retrieval
 ---
 
 **Okapi BM25** ("Best Match 25") is a ranking function for keyword search. It scores a document by summing, over the query terms it contains, a weight that combines how rare the term is in the collection, how often it occurs in the document, and how long the document is relative to the average. It was developed by Stephen Robertson, Steve Walker, and colleagues for the Okapi system at City University London and reached its standard form at TREC-3 in 1994. It is the default similarity in Lucene, and therefore in Elasticsearch, OpenSearch, and Solr. Thirty years later it is still the baseline that new retrieval methods are measured against, and it often beats neural retrievers on collections they were not trained for.

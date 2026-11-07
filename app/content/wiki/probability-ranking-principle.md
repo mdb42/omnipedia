@@ -2,6 +2,7 @@
 title: Probability Ranking Principle
 summary: Why a search engine should sort documents by their probability of relevance, when that ordering is provably optimal, and where the assumptions behind it break down.
 tags: information retrieval, probabilistic models, ranking
+topic: probabilistic-retrieval
 ---
 
 The **Probability Ranking Principle** (PRP) is the theoretical justification for ranked retrieval. It says that a system answering a query should order documents by decreasing probability of relevance to the user's information need, and that under certain conditions no other ordering can do better. Stephen Robertson gave it its standard formulation in 1977, crediting the idea to William Cooper. Every probabilistic retrieval model, from the [[binary-independence-model|Binary Independence Model]] to [[okapi-bm25|BM25]], is an attempt to estimate the quantity the PRP says to sort by.

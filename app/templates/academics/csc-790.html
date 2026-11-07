@@ -1,10 +1,9 @@
 {% extends 'academics/_course.html' %}
 
 {#-
-  CSC 790 course page. The course content lives in wiki articles
-  (app/content/wiki/*.md); this page is the guided tour through them.
-  To link a topic once its article exists, wrap the name in an <a> to
-  url_for('wiki_article', slug=...). Unwritten topics stay as plain text.
+  CSC 790 course page. Course content lives in app/content/wiki/: one topic
+  landing page per outline entry (type: topic), each listing its articles.
+  The outline below links a topic automatically once its page exists.
   Remove each <p class="placeholder"> as its content is filled in.
 -#}
 
@@ -21,23 +20,31 @@
 <section id="topics">
     <h2>Topics</h2>
     <p>The course followed the sequence of Manning, Raghavan, and Schütze's <em>Introduction to
-       Information Retrieval</em>, building a working search engine one layer at a time. I have
-       rewritten my study notes as a set of linked articles in the <a href="{{ url_for('wiki_index') }}">wiki</a>.
-       Topics with an article are linked below; the rest are in progress.</p>
-    <ol>
-        <li><strong>Foundations.</strong> What retrieval systems do and how a search engine is put together.</li>
-        <li><strong>Text processing and indexing.</strong> Tokenization, normalization, stemming, and the inverted index.</li>
-        <li><strong>Boolean retrieval.</strong> Posting list intersection, phrase queries, and query optimization.</li>
-        <li><strong>The vector space model.</strong> TF-IDF weighting and cosine similarity.</li>
-        <li><strong>Evaluation.</strong> Precision, recall, MAP, and nDCG.</li>
-        <li><strong>Probabilistic retrieval.</strong>
-            <a href="{{ url_for('wiki_article', slug='probability-ranking-principle') }}">Probability Ranking Principle</a>,
-            <a href="{{ url_for('wiki_article', slug='binary-independence-model') }}">Binary Independence Model</a>, and
-            <a href="{{ url_for('wiki_article', slug='okapi-bm25') }}">Okapi BM25</a>.</li>
-        <li><strong>Text classification.</strong> Naive Bayes and feature selection.</li>
-        <li><strong>Clustering.</strong> K-means and cluster evaluation.</li>
-        <li><strong>Web crawling.</strong> Crawler architecture, politeness, and distributed crawling.</li>
-        <li><strong>Topic modeling.</strong> LSA, pLSA, and LDA.</li>
+       Information Retrieval</em>, building a working search engine one layer at a time. I am rewriting
+       my study notes as a page for each topic, each one leading to detailed articles on its concepts.
+       Topics without a link are still in progress.</p>
+    {#- Each topic links to its landing page once it exists (type: topic in
+        app/content/wiki/). Planned slugs, in order:
+        information-retrieval-foundations, text-processing-and-indexing, boolean-retrieval,
+        vector-space-model, retrieval-evaluation, probabilistic-retrieval, text-classification,
+        text-clustering, web-crawling, topic-modeling.
+        `topics` maps slug -> exists, so links appear automatically. -#}
+    {% set outline = [
+        ('information-retrieval-foundations', 'Foundations', 'What retrieval systems do and how a search engine is put together.'),
+        ('text-processing-and-indexing', 'Text processing and indexing', 'Tokenization, normalization, stemming, and the inverted index.'),
+        ('boolean-retrieval', 'Boolean retrieval', 'Posting list intersection, phrase queries, and query optimization.'),
+        ('vector-space-model', 'The vector space model', 'TF-IDF weighting and cosine similarity.'),
+        ('retrieval-evaluation', 'Evaluation', 'Precision, recall, MAP, and nDCG.'),
+        ('probabilistic-retrieval', 'Probabilistic retrieval', 'The Probability Ranking Principle, the Binary Independence Model, and BM25.'),
+        ('text-classification', 'Text classification', 'Naive Bayes and feature selection.'),
+        ('text-clustering', 'Clustering', 'K-means and cluster evaluation.'),
+        ('web-crawling', 'Web crawling', 'Crawler architecture, politeness, and distributed crawling.'),
+        ('topic-modeling', 'Topic modeling', 'LSA, pLSA, and LDA.'),
+    ] %}
+    <ol class="topic-outline">
+        {% for slug, name, desc in outline %}
+        <li>{% if topics.get(slug) %}<a href="{{ url_for('wiki_article', slug=slug) }}"><strong>{{ name }}</strong></a>{% else %}<strong>{{ name }}</strong>{% endif %}. {{ desc }}</li>
+        {% endfor %}
     </ol>
 </section>
 
@@ -80,7 +87,7 @@
 </section>
 
 {# AI-use note, matching the ENG 684 page. Revise as the articles are reviewed. #}
-<p class="ai-disclosure"><strong>How the articles were made.</strong> The wiki articles began as my
+<p class="ai-disclosure"><strong>How the topic pages were made.</strong> The topic pages and articles began as my
    course notes, which I expanded with help from Claude (Anthropic) while studying. For this site, Claude
    rewrote them as articles, checked the formulas and worked examples against the textbook and original
    papers, and drafted the wording. I review and revise each article before it is published.</p>

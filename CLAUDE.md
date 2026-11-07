@@ -22,6 +22,10 @@ Personal site (Flask) hosted on Azure App Service as `Omniverse`.
     soft labels only, no hierarchy). Body: Markdown, `$...$`/`$$...$$` math (KaTeX), and
     `[[slug]]` or `[[slug|text]]` links; links to unwritten articles render as plain text.
     Every article is covered by the smoke test automatically.
+  - Structure: a course page's topic outline links to topic landing pages (`type: topic`,
+    `course: <course slug>`), each an overview plus a curated list of articles; planned
+    articles are listed as `[[links]]` before they exist. Articles set `topic: <slug>` for
+    their breadcrumb (Academics / course / topic / article). No Wiki item in the nav.
   - Article sources: CSC 790 articles are written from `wiki-vault/_notes/IR Information Retrieval/`
     and `IR Draft Notes/`. Those notes cite internal course slides and have garbled math; write in
     our own words, cite the textbook and original papers, and verify formulas and numbers.

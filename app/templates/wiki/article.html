@@ -5,8 +5,10 @@
 {% block content %}
 <div class="container">
     <nav class="breadcrumb">
-        <a href="{{ url_for('wiki_index') }}">Wiki</a>
+        {% for label, href in trail %}
+        <a href="{{ href }}">{{ label }}</a>
         <span class="breadcrumb-sep">/</span>
+        {% endfor %}
         <span>{{ article.title }}</span>
     </nav>
 
