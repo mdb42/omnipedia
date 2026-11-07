@@ -1,0 +1,129 @@
+---
+title: The Inverted Index
+summary: The data structure behind nearly every search engine. Why scanning text and the term-document incidence matrix do not scale, the dictionary and postings lists, building an index by sorting term-document pairs, dictionary data structures, and what postings can store.
+tags: information retrieval, indexing, inverted index, data structures
+topic: text-processing-and-indexing
+---
+
+Which of Shakespeare's plays contain the words *Brutus* and *Caesar* but not *Calpurnia*? Manning, Raghavan, and Schütze (2008, §1.1) open their textbook with this question because it shows why retrieval needs an index. For one person with a computer and the complete works, the obvious method is to scan the text of every play, the way the Unix tool `grep` does. That works for a few megabytes. It does not work for a billion documents, it does not work when thousands of queries arrive every second, and it gives no help with queries such as *Romans* within a few words of *countrymen*, or with ranking the results.
+
+The alternative is to process the collection once, in advance, into a structure that answers such questions without reading the text again. This article builds that structure in two stages, first the incidence matrix, which is simple and does not scale, then the **inverted index**, which scales and is used by almost every search engine. The [[search-engine-architecture|architecture article]] introduced the inverted index on four sentences. Here it is constructed systematically.
+
+## The term-document incidence matrix
+
+The simplest index records, for every term and every document, whether the term occurs in the document. Arranged with terms as rows and documents as columns, this is the **term-document incidence matrix**. Part of the matrix for six of Shakespeare's plays (Manning, Raghavan, and Schütze, 2008, §1.1):
+
+| | Antony and Cleopatra | Julius Caesar | The Tempest | Hamlet | Othello | Macbeth |
+|---|---|---|---|---|---|---|
+| Antony | 1 | 1 | 0 | 0 | 0 | 1 |
+| Brutus | 1 | 1 | 0 | 1 | 0 | 0 |
+| Caesar | 1 | 1 | 0 | 1 | 1 | 1 |
+| Calpurnia | 0 | 1 | 0 | 0 | 0 | 0 |
+| Cleopatra | 1 | 0 | 0 | 0 | 0 | 0 |
+| mercy | 1 | 0 | 1 | 1 | 1 | 1 |
+| worser | 1 | 0 | 1 | 1 | 1 | 0 |
+
+Each row is a bit vector saying which documents contain a term, and each column is a bit vector saying which terms a document contains. A Boolean query becomes bitwise operations on rows, so the question about *Brutus*, *Caesar*, and *Calpurnia* can be answered without touching the text. [[boolean-retrieval|Boolean retrieval]] works through that computation.
+
+The matrix fails on size. Consider a modest collection of $N = 1$ million documents, each about 1,000 words long, with a vocabulary of $M = 500{,}000$ distinct terms. The matrix has
+
+$$M \times N = 500{,}000 \times 1{,}000{,}000 = 5 \times 10^{11}$$
+
+cells, half a trillion. But the collection contains only about $10^{9}$ tokens in total, so at most $10^{9}$ cells can contain a 1, and fewer still, since repeated words in a document share a cell. At least 99.8 percent of the matrix is zeros. The matrix is extremely **sparse**, as [[term-statistics|Zipf's law]] predicts: most terms are rare, so most rows are almost entirely empty. Storing it explicitly wastes nearly all of its space recording what is not there.
+
+## The inverted index
+
+The solution is to store only the 1s. For each term, record the list of documents that contain it. That is the inverted index, so called because it inverts the natural organization of a collection: a document lists the terms it contains, and the index lists, for each term, the documents that contain it.
+
+The index has two parts:
+
+- The **dictionary**, also called the vocabulary or lexicon, contains every term. For each term it stores the **document frequency** $\mathit{df}_t$, the number of documents containing it, and a pointer to its postings list.
+- The **postings lists**, one per term, contain the identifiers of the documents in which the term occurs. Each entry is a **posting**. Together the lists form the **postings file**.
+
+Each document is identified by a **document identifier** (docID), usually an integer assigned in the order documents are indexed. Postings lists are kept **sorted by docID**. Sorting is what makes queries efficient. Two sorted lists can be intersected in a single pass, advancing through both at once, in time proportional to their combined length, which is the merge algorithm developed in [[boolean-retrieval|Boolean retrieval]].
+
+## Building an index by sorting
+
+The basic construction method has four steps (Manning, Raghavan, and Schütze, 2008, §1.2):
+
+1. Collect the documents to be indexed.
+2. Tokenize each document.
+3. Apply linguistic preprocessing (stop words, normalization, stemming) to produce index terms.
+4. Index the documents: produce a list of (term, docID) pairs, sort it, and group it into a dictionary and postings.
+
+Take a small collection, from the exercises in chapter 1 of the same textbook:
+
+| docID | Text |
+|---|---|
+| 1 | New home sales top forecasts |
+| 2 | Home sales rise in July |
+| 3 | Increase in home sales in July |
+| 4 | July new home sales rise |
+
+After lowercasing, removing *in*, and stemming with the original Porter algorithm, the documents produce these (term, docID) pairs, in document order:
+
+```text
+(new,1) (home,1) (sale,1) (top,1) (forecast,1)
+(home,2) (sale,2) (rise,2) (juli,2)
+(increas,3) (home,3) (sale,3) (juli,3)
+(juli,4) (new,4) (home,4) (sale,4) (rise,4)
+```
+
+(*July* stems to `juli` because the Porter stemmer turns a final *y* after a consonant into *i*, and *increase* loses its final *e*. See [[porter-stemmer|the Porter stemmer]].) Sorting the pairs by term, then by docID, brings all occurrences of each term together, in docID order:
+
+```text
+(forecast,1) (home,1) (home,2) (home,3) (home,4) (increas,3)
+(juli,2) (juli,3) (juli,4) (new,1) (new,4) (rise,2) (rise,4)
+(sale,1) (sale,2) (sale,3) (sale,4) (top,1)
+```
+
+Grouping consecutive pairs with the same term, and merging repeated pairs from the same document, gives the index:
+
+| Term | $\mathit{df}$ | Postings |
+|---|---|---|
+| forecast | 1 | 1 |
+| home | 4 | 1, 2, 3, 4 |
+| increas | 1 | 3 |
+| juli | 3 | 2, 3, 4 |
+| new | 2 | 1, 4 |
+| rise | 2 | 2, 4 |
+| sale | 4 | 1, 2, 3, 4 |
+| top | 1 | 1 |
+
+The query `new AND rise` intersects the lists for `new` (1, 4) and `rise` (2, 4) and returns document 4.
+
+Sorting is the expensive step. For a collection whose pairs fit in memory, it is a single in-memory sort. For one whose pairs do not, it must be done in blocks and merged, which is the subject of [[index-construction|index construction]].
+
+## Storing the dictionary
+
+The dictionary is consulted for every query term, so it must support fast lookup. There are two main choices (Manning, Raghavan, and Schütze, 2008, §3.1):
+
+- A **hash table** maps each term directly to its entry, giving lookup in constant expected time. It cannot find terms by prefix, since similar terms hash to unrelated positions, and it must be rebuilt or resized as the vocabulary grows.
+- A **search tree**, usually a B-tree in disk-based systems, keeps terms in sorted order. Lookup takes logarithmic time, and the tree supports prefix and range queries, such as all terms beginning with *auto*, which [[spelling-correction|wildcard and spelling queries]] need.
+
+Large systems often use a sorted array of terms, searched by binary search and stored compactly, as described in [[index-compression|index compression]]. Since the dictionary is much smaller than the postings, it can usually be kept in memory even when the postings cannot.
+
+## Storing the postings
+
+Postings lists vary enormously in length, from a single document for most terms to nearly every document for the most common ones. Two in-memory representations are common: linked lists, which make insertion cheap, and variable-length arrays, which use less space and are faster to scan because their contents are contiguous in memory (Manning, Raghavan, and Schütze, 2008, §1.2). On disk, each term's postings are stored as one contiguous run, so that a query reads each list with a single sequential read.
+
+A posting can carry more than a docID, and what it carries determines what the system can do. The [[search-engine-architecture|architecture article]] showed how each ranking model depends on particular statistics. In summary:
+
+| Posting contents | Enables |
+|---|---|
+| docID only | [[boolean-retrieval|Boolean retrieval]] |
+| docID and term frequency | Weighted ranking such as [[tf-idf|TF-IDF]] and [[okapi-bm25|BM25]] |
+| docID, term frequency, and positions | Phrase and proximity queries, through a positional index |
+| Any of the above, separated by field | Searching or weighting titles, headings, or anchor text separately |
+
+Collection-level statistics live elsewhere: the dictionary stores each term's document frequency, and a separate table stores each document's length and any document-level scores. Most systems also keep a **forward index**, mapping each document to its terms, or a copy of the document text, for generating snippets and computing features that depend on the whole document.
+
+## Why the inverted index won
+
+Other structures have been proposed for text search, notably **signature files**, which store a compact bit pattern for each document, and **suffix arrays**, which index every position in the text. After a careful comparison, Zobel, Moffat, and Ramamohanarao (1998) concluded that inverted files were faster, smaller, and more flexible than signature files for nearly every task. Suffix arrays support arbitrary substring search, but they are large and hard to update. The inverted index is space-efficient because it stores only what occurs, and it is query-efficient because a query reads only the postings of its own terms. It also extends naturally to everything retrieval needs: frequencies, positions, fields, and compression. The next two articles cover how to build one for a collection too large for memory and how to make it small.
+
+## References
+
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 1.1–1.2 and 3.1. Cambridge University Press.
+- Zobel, J., and Moffat, A. (2006). Inverted files for text search engines. *ACM Computing Surveys*, 38(2), article 6.
+- Zobel, J., Moffat, A., and Ramamohanarao, K. (1998). Inverted files versus signature files for text indexing. *ACM Transactions on Database Systems*, 23(4), 453–490.

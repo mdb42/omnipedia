@@ -49,7 +49,7 @@ The most persistent difficulty in retrieval follows from synonymy at scale. In a
 
 A system that matches only literal terms will therefore miss a large share of the relevant documents for almost any query. Much of the field's history consists of methods for closing that gap:
 
-- normalizing words so that variants match, as stemming conflates *retrieve*, *retrieval*, and *retrieving* (covered in [[text-processing-and-indexing|text processing]]);
+- normalizing words so that variants match, as stemming conflates *retrieve*, *retrieval*, and *retrieving* (covered in [[stemming-and-lemmatization|stemming and lemmatization]]);
 - weighting terms so that the distinctive ones count most ([[tf-idf|TF-IDF]] and its successors);
 - expanding queries with related terms, from thesauri or from the top results themselves ([[relevance-feedback|relevance feedback]] and [[query-expansion|query expansion]]);
 - controlled vocabularies, in which each document is assigned standard subject headings, such as the U.S. National Library of Medicine's Medical Subject Headings;

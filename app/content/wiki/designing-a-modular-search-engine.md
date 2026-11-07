@@ -27,7 +27,7 @@ A small search engine divides naturally into the following components. Each corr
 |---|---|---|
 | Document source | Reads documents from files, a database, or a crawler, and yields (identifier, text) pairs | [[web-crawling|Web crawling]] |
 | Analyzer | Turns text into index terms: tokenization, normalization, stop words, stemming | [[text-processing-and-indexing|Text processing]] |
-| Index | Stores postings and collection statistics; builds, saves, and loads itself | [[text-processing-and-indexing|Indexing]] |
+| Index | Stores postings and collection statistics; builds, saves, and loads itself | [[inverted-index|The inverted index]] |
 | Query parser | Turns a query string into a structured query: terms, operators, phrases | [[boolean-retrieval|Boolean retrieval]] |
 | Ranker | Scores documents for a query using only the index interface | [[vector-space-model|Vector space]], [[probabilistic-retrieval|probabilistic]] |
 | Presenter | Formats results, with titles and snippets | |
