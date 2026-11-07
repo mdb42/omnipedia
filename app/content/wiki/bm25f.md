@@ -11,7 +11,7 @@ A web page has a title, headings, a body, a URL, and the anchor text of links po
 
 BM25's term frequency component, $\frac{\mathit{tf}\,(k_1 + 1)}{\mathit{tf} + k_1}$ for a document of average length, saturates. It rises quickly for the first few occurrences and then levels off at $k_1 + 1$. The saturation encodes the idea, from the [[two-poisson-model|2-Poisson model]], that once a document is clearly about a term's concept, further occurrences add little.
 
-Adding per-field scores applies the saturation separately in each field. Each field then contributes its own nearly full share for its first occurrence, and the sum can far exceed what any amount of evidence in a single field could produce. With two fields weighted title 3 and body 1, and $k_1 = 1.2$, the most a term can contribute is $(3 + 1) \times 2.2 = 8.8$ times its IDF under per-field summing, four times the maximum of 2.2 that BM25 allows for one field. A document that mentions a query term once in the title and once in the body is treated as though it contained two independent, nearly saturated pieces of evidence. Robertson and colleagues argued that occurrences in different fields are evidence about the same underlying question, whether the document is about the term, and should be combined before the diminishing returns are applied.
+Adding per-field scores applies the saturation separately in each field. Each field's first occurrence then receives the steep early part of its own curve, and the sum can far exceed what any amount of evidence in a single field could produce. With two fields weighted title 3 and body 1, and $k_1 = 1.2$, the most a term can contribute is $(3 + 1) \times 2.2 = 8.8$ times its IDF under per-field summing, four times the maximum of 2.2 that BM25 allows for one field. A document that mentions a query term once in the title and once in the body is treated as though it contained two independent, nearly saturated pieces of evidence. Robertson and colleagues argued that occurrences in different fields are evidence about the same underlying question, whether the document is about the term, and should be combined before the diminishing returns are applied.
 
 Adding per-field scores also makes the field weights hard to interpret. Doubling a field's weight does not double that field's influence on the ranking in any consistent way, because the weight multiplies a value that has already been saturated.
 
@@ -25,7 +25,7 @@ where $\mathit{tf}_{t,f,d}$ is the number of occurrences of $t$ in field $f$ of 
 
 $$\mathrm{BM25F}(d, q) = \sum_{t \in q} \mathrm{IDF}(t)\, \frac{\widetilde{\mathit{tf}}_{t,d}\,(k_1 + 1)}{\widetilde{\mathit{tf}}_{t,d} + k_1}.$$
 
-Length normalization has moved inside the field sum, so each field is normalized by its own typical length. A long body and a long title are long in different senses, and a single document-level length would conflate them. Robertson and Zaragoza (2009) present the formula without the $(k_1 + 1)$ factor, which only rescales scores and does not change the ranking.
+Length normalization has moved inside the field sum, so each field is normalized by its own typical length. A long body and a long title are long in different senses, and a single document-level length would conflate them. The original 2004 proposal normalized by a single document length. The per-field form shown here was used by Zaragoza and colleagues (2004) at TREC and is the version given by Robertson and Zaragoza (2009), who also omit the $(k_1 + 1)$ factor, which only rescales scores and does not change the ranking.
 
 ## A worked comparison
 
@@ -37,7 +37,7 @@ Take two fields, title with weight 3 and $b = 0.5$, and body with weight 1 and $
 | Y | 0 | 4 | 3.385 | 4.000 | 3.385 |
 | Z (body twice the average length) | 1 | 4 | 8.885 | 5.286 | 3.586 |
 
-All fields are of average length except Z's body. Under per-field summing, X scores more than twice as high as Y, because its single title occurrence and single body occurrence each receive a nearly full, unsaturated contribution. Under BM25F, a title occurrence is worth three body occurrences, as the weights say, so X's pseudo frequency of 4 equals Y's, and the two documents score the same. Z has one more title occurrence than Y. Its body is long, so its four body occurrences are discounted by the length normalization. BM25F ranks it a little above X and Y, while per-field summing puts it far ahead.
+All fields are of average length except Z's body. Under per-field summing, X scores more than twice as high as Y, because its single title occurrence and single body occurrence each receive the steep first step of a separate saturation curve. Under BM25F, a title occurrence is worth three body occurrences, as the weights say, so X's pseudo frequency of 4 equals Y's, and the two documents score the same. Z has one more title occurrence than Y. Its body is long, so its four body occurrences are discounted by the length normalization. BM25F ranks it a little above X and Y. Per-field summing ranks it about 11 percent above X and far above Y, so the two methods disagree most about Y, the document whose evidence is all in one field.
 
 ## Choosing the weights
 

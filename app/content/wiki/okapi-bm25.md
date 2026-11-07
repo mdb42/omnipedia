@@ -79,17 +79,18 @@ Manning, Raghavan, and Schütze suggest $k_1$ (and $k_3$) between 1.2 and 2 and 
 ## Variants
 
 - **[[bm25f|BM25F]]** handles documents with fields such as title, body, and anchor text. It combines weighted term frequencies across fields first and saturates once, instead of adding separate per-field scores.
-- **BM25L** and **BM25+** (Lv and Zhai, 2011) address a bias against very long documents. With strong length normalization, a term in a long document can contribute almost nothing, so a long relevant document may score below a short one that lacks the term. BM25+ adds a small constant lower bound to the contribution of any term that occurs at all.
+- **BM25L** and **BM25+** (Lv and Zhai, 2011a, 2011b) address a bias against very long documents. With strong length normalization, a term in a long document can contribute almost nothing, so a long relevant document may score below a short one that lacks the term. BM25+ adds a small constant lower bound to the contribution of any term that occurs at all.
 
 ## Why it still matters
 
-BM25 has no learned parameters beyond $k_1$ and $b$, needs no training data, indexes quickly, and explains its scores term by term. On the Cranfield collection, with default parameters, it reaches the highest mean average precision of the classical models compared in [[comparing-ranking-models|comparing ranking models]], and [[implementing-bm25|implementing BM25]] gives a tested implementation. Neural retrievers outperform it on the collections they were trained on, but the BEIR benchmark (Thakur and colleagues, 2021) showed that across a varied set of unseen domains BM25 remained a strong, and often superior, baseline. Production systems therefore commonly combine the two: BM25 retrieves a candidate set cheaply, and a neural model re-ranks it, or the two rankings are fused in hybrid search. Retrieval-augmented generation systems use the same pattern to find passages for a language model.
+BM25 has no learned parameters beyond $k_1$ and $b$, needs no training data, indexes quickly, and explains its scores term by term. On the Cranfield collection, with default parameters, it reaches the highest mean average precision of the classical models compared in [[comparing-ranking-models|comparing ranking models]], and [[implementing-bm25|implementing BM25]] gives a tested implementation. Neural retrievers outperform it on the collections they were trained on, but the BEIR benchmark (Thakur and colleagues, 2021) showed that across a varied set of unseen domains BM25 remained competitive with the neural retrievers of the time, and better on several collections. Production systems therefore commonly combine the two: BM25 retrieves a candidate set cheaply, and a neural model re-ranks it, or the two rankings are fused in hybrid search. Retrieval-augmented generation systems use the same pattern to find passages for a language model.
 
 BM25 also embodies the gap the [[probability-ranking-principle|Probability Ranking Principle]] leaves open. Its scores are not probabilities, but they track the probability of relevance closely enough, across enough collections, that the ordering they produce is very hard to beat without training data.
 
 ## References
 
-- Lv, Y., and Zhai, C. (2011). Lower-bounding term frequency normalization. In *Proceedings of CIKM 2011*, 7–16.
+- Lv, Y., and Zhai, C. (2011a). When documents are very long, BM25 fails! In *Proceedings of SIGIR 2011*, 1103–1104.
+- Lv, Y., and Zhai, C. (2011b). Lower-bounding term frequency normalization. In *Proceedings of CIKM 2011*, 7–16.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, section 11.4.3. Cambridge University Press.
 - Robertson, S. E., and Walker, S. (1994). Some simple effective approximations to the 2-Poisson model for probabilistic weighted retrieval. In *Proceedings of SIGIR 1994*, 232–241.
 - Robertson, S. E., Walker, S., Jones, S., Hancock-Beaulieu, M., and Gatford, M. (1995). Okapi at TREC-3. In *Overview of the Third Text REtrieval Conference (TREC-3)*, NIST Special Publication 500-225, 109–126.

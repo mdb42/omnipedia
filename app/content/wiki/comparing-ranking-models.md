@@ -5,11 +5,11 @@ tags: information retrieval, evaluation, BM25, TF-IDF, experiment
 topic: probabilistic-retrieval
 ---
 
-The course presents four models of retrieval in sequence: [[boolean-model|Boolean retrieval]], the [[vector-space-model|vector space model]] with [[tf-idf|TF-IDF]] weighting, the [[binary-independence-model|Binary Independence Model]], and [[okapi-bm25|BM25]]. Each was motivated by the shortcomings of the one before. This article tests those motivations directly, by running all four on the same test collection with the same text processing and measuring them with the methods of [[retrieval-evaluation|evaluation]]. The experiment is small, but it is a real one, and its results agree with what the field found at much larger scale.
+The course presents four models of retrieval in sequence: [[boolean-model|Boolean retrieval]], the [[vector-space-model|vector space model]] with [[tf-idf|TF-IDF]] weighting, the [[binary-independence-model|Binary Independence Model]], and [[okapi-bm25|BM25]]. Ranking was introduced to overcome exact matching, and BM25 to add term frequency and length to the BIM. This article tests those motivations directly, by running all four on the same test collection with the same text processing and measuring them with the methods of [[retrieval-evaluation|evaluation]]. The experiment is small, but it is a real one, and its results agree with what the field found at much larger scale.
 
 ## Setup
 
-**Collection.** The Cranfield collection: 1,400 abstracts of aerodynamics papers and 225 queries, each a natural-language question written by a researcher, with graded relevance judgments (see [[test-collections|test collections]]), loaded with the ir_datasets library (MacAvaney et al., 2021). Grades 1 to 4 were treated as relevant for binary measures, and the grade was used as the gain for nDCG. Queries have 7.2 relevant documents on average.
+**Collection.** The Cranfield collection, from the experiments that founded test-collection evaluation (Cleverdon, 1967): 1,400 abstracts of aerodynamics papers and 225 queries, each a natural-language question written by a researcher, with graded relevance judgments (see [[test-collections|test collections]]), loaded with the ir_datasets library (MacAvaney et al., 2021). Grades 1 to 4 were treated as relevant for binary measures, and the grade was used as the gain for nDCG. Queries have 7.2 relevant documents on average.
 
 **Text processing.** Every model used the same analysis: lowercase, split on non-alphanumeric characters, remove a 33-word stop list (Lucene's English list), and stem with the original [[porter-stemmer|Porter algorithm]]. The documents average 111.6 tokens after processing, and the vocabulary has 4,803 terms.
 
@@ -19,10 +19,10 @@ The course presents four models of retrieval in sequence: [[boolean-model|Boolea
 |---|---|
 | Boolean AND | documents containing every query term, in document order |
 | TF-IDF | cosine similarity with lnc.ltc weighting (see [[tf-idf-variants|variants of TF-IDF]]) |
-| BIM | Robertson-Spärck Jones weight with no relevance information: $p_t = 0.5$, smoothed $u_t$, as in my HW04 |
+| BIM | Robertson–Spärck Jones weight with no relevance information: $p_t = 0.5$, smoothed $u_t$, as in my HW04 |
 | BM25 | $k_1 = 1.2$, $b = 0.75$, Lucene's IDF (see [[implementing-bm25|implementing BM25]]) |
 
-**Measures.** Mean average precision over the top 1,000 results, precision at 10, and nDCG at 10, with paired randomization tests on per-query average precision (see [[significance-testing|significance testing]]).
+**Measures.** Mean average precision over the top 1,000 results (the feedback and variant experiments in other articles rank all 1,400 documents, which makes no practical difference here), precision at 10, and nDCG at 10, with paired randomization tests on per-query average precision (see [[significance-testing|significance testing]]).
 
 ## Results
 
@@ -43,7 +43,7 @@ Pairwise comparisons on average precision:
 
 ## What the results show
 
-**Boolean AND fails on natural-language queries.** The Cranfield queries are full questions, such as "what similarity laws must be obeyed when constructing aeroelastic models of heated high speed aircraft". Even after stop-word removal, requiring every word to appear in a document returns nothing for 216 of the 225 queries. This is the feast-or-famine problem of the [[boolean-model|Boolean model]], in its famine form. Boolean retrieval was designed for short queries carefully composed by expert searchers, not for questions in plain language, and on such questions ranked retrieval is not merely better but the only approach that works at all.
+**Boolean AND fails on natural-language queries.** The Cranfield queries are full questions, such as "what similarity laws must be obeyed when constructing aeroelastic models of heated high speed aircraft". Even after stop-word removal, requiring every word to appear in a document returns nothing for 216 of the 225 queries. This is the feast-or-famine problem of the [[boolean-model|Boolean model]], in its famine form. Boolean retrieval was designed for short queries carefully composed by expert searchers, not for questions in plain language. On such questions, ranked retrieval returns useful results where strict conjunction returns none.
 
 **Term frequency matters.** The BIM sees only whether a term is present. TF-IDF and BM25 also count how often it occurs and correct for document length. Both beat the BIM decisively, by about a third in MAP, and on most queries individually. This reproduces the finding, from the early TREC evaluations, that binary probabilistic weighting fell short of weighting that used term frequency, which was the motivation for BM25.
 
@@ -62,7 +62,7 @@ Tuning gained 0.004 on the queries it was tuned on and 0.003 on the unseen ones.
 
 ## Adding relevance information
 
-The BIM was designed to use relevance judgments, and the comparison above denies it any. [[relevance-feedback|Relevance feedback]] supplies them. Using the judgments of each query's top 10 documents raised the BIM's effectiveness on the remaining documents by nearly half, and Rocchio feedback with TF-IDF more than doubled it. [[pseudo-relevance-feedback|Pseudo-relevance feedback]], which needs no judgments, raised BM25's MAP from 0.307 to 0.328, while harming 90 of the 225 queries.
+The BIM was designed to use relevance judgments, and the comparison above denies it any. [[relevance-feedback|Relevance feedback]] supplies them. Using the judgments of each query's top 10 documents raised the BIM's effectiveness on the remaining documents by nearly half, and Rocchio feedback with TF-IDF more than doubled it. [[pseudo-relevance-feedback|Pseudo-relevance feedback]], which needs no judgments, raised BM25's MAP from 0.307 to 0.324 with settings fixed in advance, while harming 91 of the 225 queries.
 
 ## Limits of the comparison
 
@@ -73,7 +73,7 @@ The results should be read with the limits of the experiment in mind:
 - **Default settings.** Each model was run largely with standard settings. A model tuned more carefully may close or widen a gap.
 - **No modern methods.** [[learning-to-rank|Learned rankers]] and neural models, which exceed all four on collections they are trained for, are outside the course and this comparison.
 
-Within those limits, the experiment shows each step of the course's progression doing what it was designed to do. Ranking rescues the questions Boolean retrieval cannot answer. Term frequency and length normalization improve on binary weighting. And BM25 matches or exceeds the best-tuned vector space weighting without needing relevance information.
+Within those limits, the experiment shows each step of the course's progression doing what it was designed to do. Ranking answers the questions that strict Boolean matching cannot, term frequency and length normalization improve on binary weighting, and BM25 with default settings matches or slightly exceeds standard TF-IDF weighting without needing relevance information.
 
 ## References
 

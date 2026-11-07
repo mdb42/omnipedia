@@ -22,7 +22,7 @@ The **joint probability** $P(A, B)$ is the probability that both $A$ and $B$ occ
 
 $$P(A \mid B) = \frac{P(A, B)}{P(B)}, \qquad \text{provided } P(B) > 0.$$
 
-Conditioning restricts attention to the outcomes in which $B$ happened. $P(x_t = 1 \mid R = 1)$ is the fraction of relevant documents that contain $t$. $P(R = 1 \mid x_t = 1)$ is the fraction of documents containing $t$ that are relevant. These are different quantities, and confusing them is the most common error in probabilistic reasoning. Retrieval needs the second, but data about relevant documents naturally gives the first.
+Conditioning restricts attention to the outcomes in which $B$ happened. $P(x_t = 1 \mid R = 1)$ is the fraction of relevant documents that contain $t$. $P(R = 1 \mid x_t = 1)$ is the fraction of documents containing $t$ that are relevant. These are different quantities, and confusing them is a common error in probabilistic reasoning. Retrieval needs the second, but data about relevant documents naturally gives the first.
 
 Rearranging the definition gives the **chain rule**, $P(A, B) = P(A \mid B)\, P(B) = P(B \mid A)\, P(A)$. It extends to any number of events:
 
@@ -74,7 +74,7 @@ Suppose a second term appears in 60 percent of relevant documents and 10 percent
 
 $$\log 0.0101 + \log 16 + \log 6 = -4.595 + 2.773 + 1.792 = -0.031,$$
 
-using natural logarithms. That corresponds to odds of 0.970 and a probability of 0.492. Two pieces of moderate evidence together raise a 1 percent prior to nearly even odds. Real terms are not conditionally independent, since terms about the same subject tend to occur together, so this calculation overcounts correlated evidence. The models work anyway because ranking depends only on the order of the scores, a point taken up in the [[binary-independence-model|BIM article]].
+using natural logarithms. That corresponds to odds of 0.970 and a probability of 0.492. Two pieces of evidence that are each strong but individually insufficient together raise a 1 percent prior to nearly even odds. Real terms are not conditionally independent, since terms about the same subject tend to occur together, so this calculation overcounts correlated evidence. The models work anyway because ranking depends only on the order of the scores, a point taken up in the [[binary-independence-model|BIM article]].
 
 ## Estimating probabilities from counts
 

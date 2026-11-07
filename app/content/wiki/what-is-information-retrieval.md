@@ -59,7 +59,7 @@ None of these solves the problem completely. Each trades some precision for reca
 
 ### Effectiveness and efficiency at once
 
-A retrieval system has two objectives that pull against each other. **Effectiveness** is the quality of the ranking: how well it places relevant documents above non-relevant ones. **Efficiency** is the cost of producing it: response time, memory, disk, and machines. A web search engine is expected to answer within a few hundred milliseconds over billions of documents, so a ranking method that is more accurate but ten times slower may be unusable. Much of the engineering in later topics, such as compressed indexes, early termination, and multi-stage ranking, exists to make effective models affordable.
+A retrieval system has two objectives that pull against each other. **Effectiveness** is the quality of the ranking: how well it places relevant documents above nonrelevant ones. **Efficiency** is the cost of producing it: response time, memory, disk, and machines. A web search engine is expected to answer within a few hundred milliseconds over billions of documents, so a ranking method that is more accurate but ten times slower may be unusable. Much of the engineering in later topics, such as compressed indexes, early termination, and multi-stage ranking, exists to make effective models affordable.
 
 ## What retrieval is not
 

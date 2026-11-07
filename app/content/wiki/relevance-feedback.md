@@ -1,13 +1,13 @@
 ---
 title: Relevance Feedback
-summary: Improving a query from the searcher's judgments of initial results. Rocchio's vector-space method and probabilistic reweighting with the Robertson-Spärck Jones weight, choosing expansion terms, evaluating on the residual collection, an experiment on the Cranfield collection, and why explicit feedback is rarely used.
+summary: Improving a query from the searcher's judgments of initial results. Rocchio's vector-space method and probabilistic reweighting with the Robertson–Spärck Jones weight, choosing expansion terms, evaluating on the residual collection, an experiment on the Cranfield collection, and why explicit feedback is rarely used.
 tags: information retrieval, relevance feedback, query expansion, probabilistic models
 topic: probabilistic-retrieval
 ---
 
 Searchers often find it hard to write a query that describes what they want, but easy to recognize a good document when they see one. **Relevance feedback** exploits that asymmetry. The system shows initial results, the searcher marks some of them relevant or not, and the system uses those judgments to build a better query and search again. The judgments supply what the original query lacked: examples of the vocabulary that relevant documents actually use.
 
-Relevance feedback is one of the oldest ideas in retrieval and one of the most reliably effective, and it connects the course's two families of models. This article describes how feedback works in the vector space and probabilistic models, how to evaluate it fairly, and what an experiment on the Cranfield collection shows.
+Relevance feedback dates from the SMART experiments of the 1960s, has been effective in experiment after experiment, and connects the course's two families of models. This article covers how feedback works in each and how to evaluate it fairly, then reports an experiment on the Cranfield collection.
 
 ## Two ways to use judgments
 
@@ -22,13 +22,9 @@ Rocchio's method (Rocchio, 1971), described with a worked example in [[vector-sp
 
 ### In the probabilistic model: the RSJ weight
 
-The [[binary-independence-model|Binary Independence Model]] was designed for feedback. Its term weight
+The [[binary-independence-model|Binary Independence Model]] was designed for feedback. Its Robertson–Spärck Jones term weight, derived in that article, depends on $S$, the number of documents judged relevant, and $s$, the number of those that contain the term. Without judgments, $S = s = 0$ and the weight reduces to an IDF. With judgments, terms that occur in many relevant documents gain weight. The BIM article's example shows *fish* rising from 1.39 to 3.28 when nine of ten relevant documents contain it. In [[okapi-bm25|BM25]], the same weight replaces the IDF component.
 
-$$c_t = \log \frac{(s + \tfrac12) / (S - s + \tfrac12)}{(\mathit{df}_t - s + \tfrac12) / (N - \mathit{df}_t - S + s + \tfrac12)}$$
-
-uses $S$, the number of documents judged relevant, and $s$, the number of those that contain term $t$. Without judgments, $S = s = 0$ and the weight reduces to an IDF. With judgments, terms that occur in many relevant documents gain weight. The BIM article's example shows *fish* rising from 1.39 to 3.28 when nine of ten relevant documents contain it. In [[okapi-bm25|BM25]], the same weight replaces the IDF component.
-
-For expansion, candidate terms from the relevant documents must be ranked. Robertson (1990) proposed ranking them by their **offer weight**, $s \times c_t$, which balances how strongly a term indicates relevance against how many relevant documents it would help find. The top 10 to 30 candidates are typically added.
+For expansion, candidate terms from the relevant documents must be ranked. Robertson (1990) analyzed term selection and proposed ranking candidates by $c_t (p_t - u_t)$, a term's weight times the difference between its probabilities in relevant and nonrelevant documents. The Okapi experiments used an approximation, the **offer weight** $s \times c_t$, which balances how strongly a term indicates relevance against how many relevant documents it would help find. The top 10 to 30 candidates are typically added.
 
 ## Evaluating feedback fairly
 
@@ -42,15 +38,15 @@ The Cranfield collection has 1,400 documents and 225 queries with relevance judg
 
 | Method | Residual MAP before | Residual MAP after | Queries improved | Queries harmed |
 |---|---|---|---|---|
-| BIM, reweighted with the RSJ weight | 0.095 | 0.140 | 112 | 32 |
+| BIM, reweighted with the RSJ weight | 0.095 | 0.140 | 111 | 32 |
 | BM25, with the RSJ weight replacing IDF | 0.115 | 0.157 | 133 | 59 |
 | TF-IDF, with Rocchio ($\alpha = 1$, $\beta = 0.75$, $\gamma = 0.15$) | 0.114 | 0.258 | 151 | 45 |
 
 All three improvements are statistically significant by a paired randomization test (see [[significance-testing|significance testing]]). Three observations follow:
 
 - **Feedback works.** Even reweighting alone, without adding any terms, raises the BIM's residual effectiveness by nearly half, and BM25's by more than a third.
-- **Expansion matters more than reweighting.** Rocchio, which adds terms from the judged documents, more than doubles residual MAP. The two reweighting methods only change the influence of the original query words. On a collection of technical abstracts, where relevant documents use a specialized vocabulary the query may not, new terms are the larger gain.
-- **Feedback needs something to learn from.** For 56 of the 225 queries, the BIM's top 10 contained no relevant document. Feedback then has no positive examples, and the reweighted query can only move away from the nonrelevant ones.
+- **Expansion appears to matter more than reweighting.** Rocchio, which adds every term of the judged documents, more than doubles residual MAP, while the two reweighting methods only change the influence of the original query words. The comparison is not perfectly controlled, since Rocchio also starts from a different model and uses the nonrelevant documents, but the size of the gap suggests that on technical abstracts, where relevant documents use vocabulary the query may not, new terms are the larger gain.
+- **Feedback needs something to learn from.** For 56 of the 225 queries, the BIM's top 10 contained no relevant document. The RSJ reweighting then has no positive examples, falls back to the IDF weights, and leaves the ranking unchanged.
 
 ## Why searchers rarely use it
 

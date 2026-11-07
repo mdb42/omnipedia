@@ -5,7 +5,7 @@ tags: information retrieval, probabilistic models, ranking
 topic: probabilistic-retrieval
 ---
 
-The **Binary Independence Model** (BIM) is the classic probabilistic model of retrieval, developed by Stephen Robertson and Karen Spärck Jones in 1976. It takes the [[probability-ranking-principle|Probability Ranking Principle]] literally: rank documents by $P(R = 1 \mid d, q)$. Two simplifying assumptions, given in its name, make that probability computable. The result is a ranking function that is a plain sum of term weights, and in the special case where nothing is known about relevance, those weights become [[tf-idf|inverse document frequency]]. That connection is one of the most useful results in the field, because it shows that a heuristic widely used in practice has a probabilistic justification.
+The **Binary Independence Model** (BIM) is the classic probabilistic model of retrieval, developed by Stephen Robertson and Karen Spärck Jones in 1976. It takes the [[probability-ranking-principle|Probability Ranking Principle]] literally: rank documents by $P(R = 1 \mid d, q)$. Two simplifying assumptions, given in its name, make that probability computable. The result is a ranking function that is a plain sum of term weights, and in the special case where nothing is known about relevance, those weights become [[tf-idf|inverse document frequency]]. That connection matters because it gives a probabilistic justification for a heuristic widely used in practice.
 
 ## Assumptions
 
@@ -17,7 +17,7 @@ $$P(\vec{x} \mid R, q) = \prod_{t=1}^{M} P(x_t \mid R, q).$$
 
 This is the same conditional independence assumption that underlies [[naive-bayes|Naive Bayes]] classification, and it is false in the same way. "Hong" and "Kong" are not independent. Like Naive Bayes, the BIM often ranks well anyway, because a ranking needs only the *order* of the scores to be right, not the probabilities themselves.
 
-A third assumption is usually left implicit: terms that do not appear in the query are distributed identically in relevant and non-relevant documents, so they cannot affect the ranking.
+A third assumption is usually left implicit: terms that do not appear in the query are distributed identically in relevant and nonrelevant documents, so they cannot affect the ranking.
 
 ## Deriving the ranking function
 
@@ -36,7 +36,7 @@ $$O(R \mid \vec{x}, \vec{q}) = O(R \mid \vec{q}) \cdot \prod_{t=1}^{M} \frac{P(x
 Now name the two probabilities that matter for each term:
 
 - $p_t = P(x_t = 1 \mid R = 1, \vec{q})$, the probability that term $t$ appears in a **relevant** document.
-- $u_t = P(x_t = 1 \mid R = 0, \vec{q})$, the probability that it appears in a **non-relevant** document.
+- $u_t = P(x_t = 1 \mid R = 0, \vec{q})$, the probability that it appears in a **nonrelevant** document.
 
 Assuming $p_t = u_t$ for terms not in the query, those terms contribute a factor of 1 and drop out. For query terms, split the product by whether the term is present in the document:
 
@@ -50,7 +50,7 @@ The last product depends only on the query, so it is constant across documents a
 
 $$\mathrm{RSV}_d = \sum_{t:\, x_t = q_t = 1} c_t, \qquad c_t = \log \frac{p_t (1 - u_t)}{u_t (1 - p_t)} = \log \frac{p_t}{1 - p_t} + \log \frac{1 - u_t}{u_t}.$$
 
-Each matching query term adds a fixed weight $c_t$. The weight is a **log odds ratio**: the log odds of the term appearing in a relevant document, minus the log odds of it appearing in a non-relevant one. A term that appears much more often in relevant documents gets a large positive weight, a term that appears equally often in both gets a weight near zero, and a term that is more common in non-relevant documents gets a negative weight. Because the score is a sum over terms the document contains, it can be computed directly from the postings lists of an [[inverted-index|inverted index]], visiting only documents that contain at least one query term.
+Each matching query term adds a fixed weight $c_t$. The weight is a **log odds ratio**: the log odds of the term appearing in a relevant document, minus the log odds of it appearing in a nonrelevant one. A term that appears much more often in relevant documents gets a large positive weight, a term that appears equally often in both gets a weight near zero, and a term that is more common in nonrelevant documents gets a negative weight. Because the score is a sum over terms the document contains, it can be computed directly from the postings lists of an [[inverted-index|inverted index]], visiting only documents that contain at least one query term.
 
 ## Estimating the term weights
 
@@ -58,7 +58,7 @@ Each matching query term adds a fixed weight $c_t$. The weight is a **log odds r
 
 Suppose that for a query we know which documents are relevant. For each query term, a contingency table summarizes the collection:
 
-| | Relevant | Non-relevant | Total |
+| | Relevant | Nonrelevant | Total |
 |---|---|---|---|
 | Term present ($x_t = 1$) | $s$ | $\mathrm{df}_t - s$ | $\mathrm{df}_t$ |
 | Term absent ($x_t = 0$) | $S - s$ | $(N - \mathrm{df}_t) - (S - s)$ | $N - \mathrm{df}_t$ |
@@ -81,7 +81,7 @@ Without relevance information, *fish* looks like a weak term because it appears 
 
 At query time there are usually no judgments at all. Two approximations recover a usable model.
 
-- **Non-relevant documents look like the collection.** Relevant documents are a tiny fraction of most collections, so the term statistics of non-relevant documents are close to those of the collection as a whole: $u_t \approx \mathrm{df}_t / N$.
+- **Nonrelevant documents look like the collection.** Relevant documents are a tiny fraction of most collections, so the term statistics of nonrelevant documents are close to those of the collection as a whole: $u_t \approx \mathrm{df}_t / N$.
 - **A neutral guess for $p_t$.** With no evidence about relevant documents, Croft and Harper (1979) set $p_t = 0.5$ for every query term, which makes $\log \frac{p_t}{1 - p_t} = 0$.
 
 The weight then reduces to
@@ -98,9 +98,9 @@ Between full judgments and none, the model can bootstrap its own evidence by ass
 
 ## In practice
 
-My implementation for CSC 790 ([HW04 on GitHub](https://github.com/mdb42/information-retrieval/tree/main/HW04)) uses the no-judgment form: $p_t = 0.5$ and a smoothed $u_t = (\mathrm{df}_t + 0.5)/(N + 1)$, which makes each term's weight $\log_{10} \frac{N - \mathrm{df}_t + 0.5}{\mathrm{df}_t + 0.5}$. Scores are accumulated only over documents that appear in at least one query term's postings. Three details are worth noting for anyone reusing the code:
+My implementation for CSC 790 ([HW04 on GitHub](https://github.com/mdb42/information-retrieval/tree/main/HW04)) uses the no-judgment form: $p_t = 0.5$ and a smoothed $u_t = (\mathrm{df}_t + 0.5)/(N + 1)$, which makes each term's weight $\log_{10} \frac{N - \mathrm{df}_t + 0.5}{\mathrm{df}_t + 0.5}$. The program collects every document that appears in at least one query term's postings and computes a score for each. Three details are worth noting for anyone reusing the code:
 
-- **Negative weights.** With $p_t$ fixed at 0.5, any term in more than half the collection gets a negative weight, so a document containing it is ranked lower. A stop list removes most such terms, but not all.
+- **Negative weights.** As described above, any term in more than half the collection gets a negative weight. A stop list removes most such terms, but not all.
 - **Unused judgments.** The assignment supplied relevance labels for each query's documents. The program loads them only to print beside each result. Feeding them into the Robertson–Spärck Jones weight above would turn the same code into relevance feedback.
 - **Comment labels.** The code's comments describe $p_t$ as the probability of the term "in the collection" and $u_t$ as the probability "in the document". In the model they are the probabilities of the term in relevant and nonrelevant documents, respectively.
 

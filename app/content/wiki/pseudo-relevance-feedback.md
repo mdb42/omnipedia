@@ -9,7 +9,7 @@ topic: probabilistic-retrieval
 
 ## Methods
 
-**Probabilistic feedback.** Croft and Harper (1979) proposed using the top-ranked documents to estimate the [[binary-independence-model|Binary Independence Model]]'s probability $p_t$, which is unknown without judgments. The top $k$ documents stand in for the relevant set, and the Robertson-Spärck Jones weight is computed from them.
+**Probabilistic feedback.** Croft and Harper (1979) proposed using the top-ranked documents to estimate the [[binary-independence-model|Binary Independence Model]]'s probability $p_t$, which is unknown without judgments. The top $k$ documents stand in for the relevant set, and the Robertson–Spärck Jones weight is computed from them.
 
 **Term-based expansion.** More commonly, candidate terms from the top $k$ documents are scored by how frequent they are in those documents, often multiplied by their IDF. The highest-scoring terms are added to the query with a reduced weight. Rocchio's formula, with the top $k$ documents as the relevant set and no nonrelevant set, is one instance.
 
@@ -30,8 +30,8 @@ On the Cranfield collection, with BM25 as the initial ranking and the setup of [
 
 The $p$ values are from a paired randomization test against BM25 without feedback. Several patterns appear:
 
-- **The average gain is real but modest.** The best setting raised MAP from 0.307 to 0.328, a gain significant at the 0.01 level.
-- **Many queries are harmed.** Even in the best setting, feedback hurt 90 of 225 queries. The average conceals a large redistribution: many queries gain, many lose.
+- **The average gain is real but modest.** The first setting, chosen in advance, raised MAP from 0.307 to 0.324, significant at the 0.05 level. The best of the four, 0.328, was selected on the same queries it is reported on, so it slightly overstates what a tuned setting would achieve on new queries.
+- **Many queries are harmed.** In every setting, feedback hurt at least 90 of the 225 queries. The average conceals a large redistribution: many queries gain, many lose.
 - **Conservative settings work better.** Fewer feedback documents, fewer expansion terms, and a lower weight for the added terms gave the best results. With expansion terms weighted equally with the original query, feedback harmed more queries than it helped, and the average gain was no longer significant.
 
 ## Query drift
@@ -44,7 +44,7 @@ Even successful expansions carry noise. For query 2, about structural and aeroel
 
 Since pseudo-relevance feedback helps queries whose initial results are good and hurts queries whose initial results are poor, the ideal system would apply it selectively. **Query performance prediction** estimates, without judgments, how good a query's initial results are. One example is the clarity score of Cronen-Townsend, Zhou, and Croft (2002), which measures how different the language of the top documents is from the collection as a whole. Such predictions can decide whether to apply feedback or how strongly to weight it. In practice, predictions are noisy enough that many systems apply feedback uniformly with conservative settings, accepting some losses for the average gain.
 
-Pseudo-relevance feedback has a cost as well: a second retrieval with a longer query, which roughly doubles query processing time. In systems that rerank with neural models, its role has partly shifted. It may be used to expand queries before first-stage retrieval, where improving recall matters most. Or it may be replaced by learned query or document expansion.
+Pseudo-relevance feedback has a cost as well: a second retrieval with a query several times longer, which can take longer than the first retrieval did. In systems that rerank with neural models, its role has partly shifted. It may be used to expand queries before first-stage retrieval, where improving recall matters most. Or it may be replaced by learned query or document expansion.
 
 ## References
 

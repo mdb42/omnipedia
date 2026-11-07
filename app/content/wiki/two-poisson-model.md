@@ -44,7 +44,7 @@ The three parameters can be estimated from the observed counts with the expectat
 | heat | 306 | 0.170 | 3.81 | 0.065 |
 | boundary | 469 | 0.240 | 3.71 | 0.144 |
 
-The mixture's predictions for *flutter* are 1,344.0, 7.0, 3.2, 5.7, 7.9, 8.6, and 23.6 documents at counts 0 through 6 or more. They are nearly identical to the observed 1,344, 7, 3, 8, 8, 8, and 22. About 3.6 percent of the documents, roughly 50, are elite for *flutter* and mention it about five and a half times on average. The rest almost never mention it. For the other three terms, the fit is similarly close. *Boundary*, a very common concept in aerodynamics, has nearly a quarter of the collection in its elite set.
+The mixture's predictions for *flutter* are 1,344.0, 7.0, 3.2, 5.7, 7.9, 8.6, and 23.6 documents at counts 0 through 6 or more. They are nearly identical to the observed 1,344, 7, 3, 8, 8, 8, and 22. About 3.6 percent of the documents, roughly 50, are elite for *flutter* and mention it about five and a half times on average. The rest almost never mention it. For the other three terms, the mixture is far closer than a single Poisson but not exact. For *shock* it predicts 22 documents with two occurrences where there are 38, and for *boundary* it misses the counts at three and four occurrences by about a dozen documents each. Two classes capture most of the structure, not all of it. *Boundary*, a very common concept in aerodynamics, has nearly a quarter of the collection in its elite set.
 
 ## Eliteness and relevance
 
@@ -58,13 +58,13 @@ Robertson and Walker (1994) took a different approach. Instead of estimating the
 
 $$\frac{\mathit{tf}\,(k_1 + 1)}{\mathit{tf} + k_1}.$$
 
-It is 0 at $\mathit{tf} = 0$, increases with every occurrence, and approaches $k_1 + 1$ as $\mathit{tf}$ grows. The single parameter $k_1$ controls how quickly it saturates. They then added document length normalization, motivated by the same model. A long document has more chances to contain a term at the non-elite rate, so its counts should be discounted. The result, after experiments at TREC, was BM25 (see [[okapi-bm25|Okapi BM25]]). Robertson and Zaragoza (2009) describe this as approximating the model's shape rather than the model itself, and they credit the approach with BM25's success: it keeps the behavior that the theory predicts while avoiding parameters that cannot be estimated.
+It is 0 at $\mathit{tf} = 0$, increases with every occurrence, and approaches $k_1 + 1$ as $\mathit{tf}$ grows. The single parameter $k_1$ controls how quickly it saturates. They then added document length normalization, motivated by the same model. If a document is long because it is verbose, both of its Poisson rates are higher in proportion to its length, so its counts should be scaled down to be comparable with a shorter document's. The result, after experiments at TREC, was BM25 (see [[okapi-bm25|Okapi BM25]]). Robertson and Zaragoza (2009) describe this as approximating the model's shape rather than the model itself, and they credit the approach with BM25's success: it keeps the behavior that the theory predicts while avoiding parameters that cannot be estimated.
 
 The data in this article show why saturation is right. For a term like *flutter*, a document with 2 occurrences is very probably elite, and one with 20 is no more elite than one with 6. Linear term frequency, as in raw [[tf-idf|TF-IDF]], keeps rewarding repetition long after eliteness is settled. The saturating curve stops.
 
 ## Limits
 
-The 2-Poisson model is itself a simplification. It ignores document length, although longer documents naturally contain more occurrences. It assumes exactly two classes, though some terms seem to have degrees of aboutness. And it treats each term separately, ignoring that elite sets for related terms overlap. Its lasting value is not as a model to estimate but as an explanation: it accounts for why term frequency matters, why its effect should diminish, and why document length interacts with it.
+The 2-Poisson model is itself a simplification. It ignores document length, although longer documents naturally contain more occurrences. It assumes exactly two classes, though some terms seem to have degrees of aboutness. And it treats each term separately, ignoring that elite sets for related terms overlap. Its lasting value is not as a model to estimate but as an explanation of why term frequency matters and why its effect should diminish.
 
 ## References
 

@@ -7,7 +7,7 @@ topic: probabilistic-retrieval
 
 The [[binary-independence-model|Binary Independence Model]] and [[okapi-bm25|BM25]] estimate the probability of relevance from the query terms a document contains, treating the terms as independent and the query as a flat list. Real information needs have structure. A searcher may want documents about heat transfer *or* heat flux, *and* about turbine blades. They may count a phrase as more important than its separate words, or one concept as twice as important as another. **Bayesian inference networks**, introduced to retrieval by Howard Turtle and W. Bruce Croft (1990, 1991), represent such structure explicitly. Documents, terms, query concepts, and the information need become nodes in a network, and ranking becomes probabilistic inference: for each document, compute the belief that observing it satisfies the information need.
 
-The model was implemented in the INQUERY system (Callan, Croft, and Harding, 1992), which performed strongly in early TREC evaluations, and its query language survives in the Indri search engine. This article describes the network, the way beliefs are estimated and combined, and what the model contributed.
+The model was implemented in the INQUERY system (Callan, Croft, and Harding, 1992), which performed strongly in early TREC evaluations, and its query language survives in the Indri search engine.
 
 ## Bayesian networks in brief
 
@@ -37,7 +37,7 @@ The belief that concept $r_k$ is present in document $d_j$ is estimated from ter
 
 $$\mathrm{bel}(r_k \mid d_j) = \alpha + (1 - \alpha) \cdot \mathit{ntf}_{k,j} \cdot \mathit{nidf}_k,$$
 
-with $\alpha = 0.4$. Here $\mathit{ntf}$ is a saturating, length-normalized term frequency between 0 and 1, and $\mathit{nidf}$ is IDF scaled to lie between 0 and 1. The default belief means that a term absent from a document still has belief 0.4 rather than 0. Absence of a word is weak evidence that the concept is absent, since the document may express it in other words. This choice makes a strict conjunction partly satisfiable by a document that lacks one term, which is a large part of why the model ranks well.
+with $\alpha = 0.4$. Here $\mathit{ntf}$ is a saturating, length-normalized term frequency between 0 and 1, and $\mathit{nidf}$ is IDF scaled to lie between 0 and 1. The default belief means that a term absent from a document still has belief 0.4 rather than 0. Absence of a word is weak evidence that the concept is absent, since the document may express it in other words. This choice makes a strict conjunction partly satisfiable by a document that lacks one term, softening the AND operator in the way the worked example below shows.
 
 ## Query operators
 
@@ -72,7 +72,7 @@ A second document contains *heat* with belief 0.62 but neither *transfer* nor *f
 
 The inference network gave retrieval a single probabilistic framework in which several kinds of evidence could be combined. These included multiple document representations, multiple query formulations, phrases, proximity operators, and field restrictions. Its structured query language let expert searchers state their needs precisely and still receive ranked results, a combination that suited professional search well.
 
-Its limits are the usual ones for probabilistic models. The operators assume independence among their inputs, which is no more true here than in the BIM. Term beliefs come from heuristic formulas rather than estimated probabilities, with constants such as the default belief tuned by experiment. And the network's structure is fixed by the query language rather than learned.
+Its limits are the usual ones for probabilistic models. The operators assume independence among their inputs, which is no more true here than in the BIM, so the network models the structure of the query rather than dependence between terms. Term beliefs come from heuristic formulas rather than estimated probabilities, with constants such as the default belief tuned by experiment, and the network's structure is fixed by the query language rather than learned.
 
 ## Descendants
 

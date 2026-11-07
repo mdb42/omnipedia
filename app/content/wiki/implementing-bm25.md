@@ -79,7 +79,7 @@ The implementation returns exactly these scores. Documents 2 and 4 match the sam
 
 Kamphuis, de Vries, Boytsov, and Lin (2020) catalogued the variants of BM25 implemented in widely used systems and compared them on many test collections. The differences include:
 
-- **The IDF.** The original Robertson-Spärck Jones form, $\log \frac{N - \mathit{df} + 0.5}{\mathit{df} + 0.5}$, is negative for terms in more than half the collection. Lucene adds 1 inside the logarithm to keep it positive. Others use $\log(N/\mathit{df})$.
+- **The IDF.** The original Robertson–Spärck Jones form, $\log \frac{N - \mathit{df} + 0.5}{\mathit{df} + 0.5}$, is negative for terms in more than half the collection. Lucene adds 1 inside the logarithm to keep it positive. Others use $\log(N/\mathit{df})$.
 - **The $(k_1 + 1)$ factor.** It scales every score by the same constant and so cannot change a ranking. Recent versions of Lucene omit it.
 - **Document length.** Some systems store lengths exactly. Lucene stores them in a single byte, with lossy encoding, so documents of somewhat different lengths are normalized identically.
 - **Repeated query terms.** A term appearing twice in the query may be counted twice, counted once, or weighted by a saturated query frequency with the parameter $k_3$.
