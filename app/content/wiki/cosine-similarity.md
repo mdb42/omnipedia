@@ -11,7 +11,7 @@ This article sets up the vector representation, defines cosine similarity, and w
 
 ## Documents as vectors
 
-Fix a vocabulary of $M$ terms. A document $d$ becomes a vector $\vec{V}(d)$ with one component per term, where the component for term $t$ is a weight, typically the [[tf-idf|TF-IDF]] weight of $t$ in $d$, and 0 if $t$ does not occur. A collection of $N$ documents is then an $M \times N$ **term-document matrix**, with one column per document. The matrix is enormously sparse, since each document contains a tiny fraction of the vocabulary. It is never stored as a matrix, but the [[inverted-index|inverted index]] stores the same nonzero entries, organized by row.
+Fix a vocabulary of $M$ terms. A document $d$ becomes a vector $\vec{V}(d)$ with one component per term, where the component for term $t$ is a weight, typically the [[tf-idf|TF-IDF]] weight of $t$ in $d$, and 0 if $t$ does not occur. A collection of $N$ documents is then an $M \times N$ **term-document matrix**, with one column per document. The matrix is very sparse, since each document contains a tiny fraction of the vocabulary. It is never stored as a matrix, but the [[inverted-index|inverted index]] stores the same nonzero entries, organized by row.
 
 A query is treated the same way. The query `jealous gossip` is a vector with nonzero components for *jealous* and *gossip* and zeros elsewhere. Representing queries and documents in the same space is what makes it possible to compare them with a single measure.
 
@@ -84,11 +84,11 @@ A query is scored against each document in the same way. The query `jealous goss
 
 *Wuthering Heights* ranks first, narrowly. It uses *gossip* more than *Sense and Sensibility* does, even though its normalized *jealous* weight is lower. *Pride and Prejudice* ranks last because it never uses *gossip*, although it does use *jealous*. Unlike a [[boolean-model|Boolean AND]], cosine similarity gives the document partial credit for matching one of the two terms.
 
-Normalizing the query vector does not change the ranking, since it divides every document's score by the same constant. It is kept so that scores are true cosines and can be compared across queries.
+Normalizing the query vector does not change the ranking, since it divides every document's score by the same constant. It is kept so that scores are true cosines, between 0 and 1. Scores for different queries are still not comparable in any calibrated sense.
 
-## Properties worth remembering
+## Properties
 
-- **Partial matching.** Any document sharing at least one term with the query receives a positive score, and documents matching more of the query, or matching its more heavily weighted terms, score higher.
+- **Partial matching.** Any document sharing at least one term with the query receives a positive score, provided that term has a nonzero weight (a term in every document has IDF zero and contributes nothing), and documents matching more of the query, or matching its more heavily weighted terms, score higher.
 - **Length independence, and its side effect.** Normalization removes the advantage long documents would otherwise have. In practice it overcorrects: on real collections, cosine normalization tends to rank short documents too highly relative to how often they are relevant. [[tf-idf-variants|Pivoted length normalization]] addresses this.
 - **Symmetry.** $\text{sim}(a, b) = \text{sim}(b, a)$, so the same measure compares documents with each other, which is the basis of [[document-similarity|finding similar documents]] and of [[text-clustering|clustering]].
 - **Term independence.** Each term is its own dimension, orthogonal to every other, so *car* and *automobile* are as unrelated as *car* and *banana*. This is the model's central limitation, discussed in [[vector-space-model-limits|strengths and limits of the vector space model]].

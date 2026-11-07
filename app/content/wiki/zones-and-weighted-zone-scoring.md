@@ -20,7 +20,7 @@ A field is indexed separately from the text, in a structure suited to its values
 - **Separate dictionaries.** Build a separate inverted index for each zone, or equivalently qualify each term with its zone in a single dictionary: `william.author`, `william.title`, `william.body`, each with its own postings list.
 - **Zones in the postings.** Keep one dictionary entry per term and record, in each posting, which zones of the document contain the term: `william → 2.author, 2.title, 3.author, 4.title, ...`.
 
-The second encoding keeps the dictionary small and, more importantly, puts all of a term's zone information for a document in one place. That is exactly what a scoring function needs when it combines evidence from several zones (Manning, Raghavan, and Schütze, 2008, §6.1).
+The second encoding keeps the dictionary small and puts all of a term's zone information for a document in one place. That is exactly what a scoring function needs when it combines evidence from several zones (Manning, Raghavan, and Schütze, 2008, §6.1).
 
 ## Weighted zone scoring
 
@@ -70,7 +70,7 @@ Setting the derivative to zero, $-2(n_{10r} + n_{01n})(1 - g) + 2(n_{10n} + n_{0
 
 $$g = \frac{n_{10r} + n_{01n}}{n_{10r} + n_{10n} + n_{01r} + n_{01n}}.$$
 
-The formula has a clear reading. The numerator counts the examples in which trusting the title gives the right answer: the title matched and the document was relevant, or only the body matched and the document was not. The denominator counts all examples in which the two zones disagree. The optimal weight on the title is the fraction of disagreements that the title gets right.
+The formula can be read directly. The numerator counts the examples in which trusting the title gives the right answer: the title matched and the document was relevant, or only the body matched and the document was not. The denominator counts all examples in which the two zones disagree. The optimal weight on the title is the fraction of disagreements that the title gets right.
 
 ### A worked example
 
@@ -101,7 +101,7 @@ The same approach generalizes. With more zones, or with features that are not Bo
 
 ## Zones in ranked models
 
-Weighted zone scoring uses only whether each zone matches. The rest of this topic develops scores based on how often each term occurs and how informative it is, beginning with [[tf-idf|TF-IDF]]. The two ideas combine naturally. A score can be computed per zone with TF-IDF and the zone scores combined with weights. Or, as in [[bm25f|BM25F]] (Robertson, Zaragoza, and Taylor, 2004), term frequencies from different zones can be weighted and summed before a single score is computed. Every major web and enterprise search engine weights at least the title and anchor text separately from the body (see [[how-web-search-answers-a-query|how a web search engine answers a query]]).
+Weighted zone scoring uses only whether each zone matches. The rest of this topic develops scores based on how often each term occurs and how informative it is, beginning with [[tf-idf|TF-IDF]]. The two ideas combine naturally. A score can be computed per zone with TF-IDF and the zone scores combined with weights. Or, as in [[bm25f|BM25F]] (Robertson, Zaragoza, and Taylor, 2004), term frequencies from different zones can be weighted and summed before a single score is computed. Web search engines weight the title and the anchor text of incoming links separately from the body (see [[how-web-search-answers-a-query|how a web search engine answers a query]]), and enterprise and product search engines commonly weight titles and other fields.
 
 ## References
 

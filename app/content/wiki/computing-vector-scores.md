@@ -13,7 +13,7 @@ This article describes the standard algorithm, **CosineScore**, from Manning, Ra
 
 CosineScore processes the query one term at a time, accumulating partial scores:
 
-1. Create an **accumulator** for each document, initially zero.
+1. Prepare an **accumulator** for each document, initially zero, created when the document is first encountered.
 2. For each query term $t$:
    - compute the query weight $w_{t,q}$;
    - fetch the postings list of $t$;
@@ -27,7 +27,7 @@ Dividing by the query vector's length is unnecessary, because it scales every sc
 
 ## An implementation
 
-The following Python implementation uses logarithmic term frequency for document weights and IDF for query weights. This is one of the standard combinations described in [[tf-idf-variants|variants of TF-IDF]].
+The following Python implementation uses logarithmic term frequency for document weights and IDF alone for query weights, ignoring how many times a term appears in the query. In the SMART notation of [[tf-idf-variants|variants of TF-IDF]] this is lnc.btn, a simple choice that keeps the example short.
 
 ```python
 import heapq
@@ -88,7 +88,7 @@ The final step needs only the $K$ best documents, typically 10 to 1,000, not a f
 
 CosineScore is **term-at-a-time**: it reads one postings list completely, then the next, and keeps an accumulator for every document seen so far. Its memory use grows with the number of documents that contain any query term, which for a query with a common term can be a large fraction of the collection.
 
-The alternative, compared with it by Turtle and Flood (1995), is **document-at-a-time** evaluation: open all of the query terms' postings lists at once and advance through them together in docID order, as in [[postings-intersection|multi-way intersection]]. Each document's full score is computed when it is reached and then either placed in the top-$K$ heap or discarded. Only $K$ documents need to be held in memory at a time, and since each document's score is known as soon as it is reached, the algorithm can skip documents that cannot enter the top $K$. Large search engines mostly use document-at-a-time evaluation for these reasons (see [[search-at-scale|search at scale]]).
+The alternative, compared with it by Turtle and Flood (1995), is **document-at-a-time** evaluation: open all of the query terms' postings lists at once and advance through them together in docID order, as in [[postings-intersection|multi-way intersection]]. Each document's full score is computed when it is reached and then either placed in the top-$K$ heap or discarded. Only $K$ documents need to be held in memory at a time. With an upper bound on how much each term can contribute to a score, the algorithm can also skip documents that cannot enter the top $K$, as the MaxScore and WAND methods do. Large search engines mostly use document-at-a-time evaluation for these reasons (see [[search-at-scale|search at scale]]).
 
 ## Shortcuts when exact scores cost too much
 
@@ -97,7 +97,7 @@ For very large collections, even the postings of a query's terms are too long to
 - **Index elimination.** Skip query terms with low IDF, like *sale* above, since their contributions are small and their postings lists long. Or consider only documents that contain several of the query terms.
 - **Champion lists.** For each term, precompute a short list of the documents with the highest weights for it, and score only documents on the query terms' champion lists.
 - **Static quality ordering.** Order postings by a query-independent quality score, such as [[pagerank|PageRank]], so that processing can stop early with good documents already found.
-- **Tiered indexes.** Search a small index of high-quality documents first, and consult the rest only if it returns too few results.
+- **Tiered indexes.** Divide each postings list into tiers by term weight, for example documents in which the term occurs more than 20 times in the first tier, and consult lower tiers only if the first returns too few results.
 
 Ranking does not require exact scores, only the right order at the top. That is why approximate methods are acceptable in practice, and why exact methods such as WAND, which skip documents only when they provably cannot reach the top $K$, are often fast enough not to need them.
 

@@ -5,7 +5,7 @@ tags: information retrieval, vector space model, relevance feedback, Rocchio
 topic: vector-space-model
 ---
 
-The vector space model replaced the [[boolean-model|Boolean model]] as the default in research systems in the 1970s and became the foundation of ranked retrieval. Its central picture of documents and queries as directions in a space of terms, compared by the angle between them, is still how many people first think about search, and it returns, in a new form, in the dense embeddings of neural retrieval. It also rests on assumptions that are plainly false, and its failures are as instructive as its successes. This article assesses the model, describes the best-known way of improving its queries, and traces where its ideas went.
+The vector space model replaced the [[boolean-model|Boolean model]] as the default in research systems in the 1970s and became the foundation of ranked retrieval. Its central picture of documents and queries as directions in a space of terms, compared by the angle between them, is still how many people first think about search, and it returns, in a new form, in the dense embeddings of neural retrieval. It also rests on assumptions that are known to be false, and its failures are as instructive as its successes. This article assesses the model, describes the best-known way of improving its queries, and traces where its ideas went.
 
 ## Strengths
 
@@ -21,11 +21,11 @@ The model treats every term as a separate dimension, at right angles to every ot
 
 The opposite problem, polysemy, is equally invisible. *Jaguar* the animal and *Jaguar* the car share a dimension, so a query about one matches documents about the other.
 
-Raghavan and Wong (1986) made a related criticism. Treating terms as orthogonal basis vectors is inconsistent with the evident fact that terms are correlated, and the model gives no account of how its geometry relates to relevance. Each choice, the weights, the similarity measure, the normalization, is justified by experiment rather than derived from a definition of what makes a document relevant.
+Raghavan and Wong (1986) made a related criticism: treating terms as orthogonal basis vectors is inconsistent with the evident fact that terms are correlated.
 
 ## No theory of relevance
 
-That last point is the model's deepest limitation. The vector space model says what to compute, a similarity, but not why similarity should predict relevance. As a result, there is no principled answer to questions such as how term frequency should be scaled, what IDF should be, or how long documents should be treated. Each was settled by trying alternatives on test collections, as the history of [[tf-idf-variants|weighting variants]] shows. [[probabilistic-retrieval|Probabilistic retrieval]] starts instead from the probability that a document is relevant, and it derives a weighting closely resembling TF-IDF, along with explanations for its components. The two approaches converge in practice. The difference is whether the formula comes from a model of relevance or from experiment.
+A more fundamental limitation concerns relevance itself. The vector space model says what to compute, a similarity, but not why similarity should predict relevance. As a result, there is no principled answer to questions such as how term frequency should be scaled, what IDF should be, or how long documents should be treated. Each was settled by trying alternatives on test collections, as the history of [[tf-idf-variants|weighting variants]] shows. [[probabilistic-retrieval|Probabilistic retrieval]] starts instead from the probability that a document is relevant, and it derives a weighting closely resembling TF-IDF, along with explanations for its components. The two approaches converge in practice. The difference is whether the formula comes from a model of relevance or from experiment.
 
 ## Improving the query: Rocchio relevance feedback
 
@@ -48,7 +48,7 @@ A searcher interested in the animal types `jaguar`. Over the terms (*jaguar*, *c
 
 The revised query keeps *jaguar*, adds *cat* with a substantial weight, gives *speed* a small one, and assigns *car* a negative weight that is clipped to zero. Documents about the animal that never use the word *jaguar* can now be retrieved through *cat*, which partly addresses vocabulary mismatch.
 
-Relevance feedback works well when the relevant documents resemble one another and differ from the nonrelevant ones. It fails when relevant documents fall into several distinct groups, or when the initial query retrieves nothing relevant to learn from. Searchers are also often unwilling to make the judgments. **Pseudo-relevance feedback** avoids that by assuming the top few results are relevant. [[relevance-feedback|Relevance feedback]] and [[pseudo-relevance-feedback|pseudo-relevance feedback]] are treated fully in later articles.
+Relevance feedback works well when the relevant documents resemble one another and differ from the nonrelevant ones. It fails when relevant documents fall into several distinct groups, or when the initial query retrieves nothing relevant to learn from. Searchers are also often unwilling to make the judgments. **Pseudo-relevance feedback** avoids that by assuming the top few results are relevant. [[relevance-feedback|Relevance feedback]] and [[pseudo-relevance-feedback|pseudo-relevance feedback]] have their own articles, which extend this treatment to probabilistic models.
 
 ## Descendants
 

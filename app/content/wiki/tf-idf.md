@@ -5,7 +5,7 @@ tags: information retrieval, vector space model, TF-IDF, term weighting
 topic: vector-space-model
 ---
 
-For the query `best car insurance`, the words do not matter equally. *Insurance* says the most about what the user wants, *car* narrows it, and *best* appears in so many documents that it barely distinguishes one from another. Within a single document, a word that appears ten times is probably more central than one that appears once. A ranking function needs to capture both observations: how important a term is within a document, and how informative the term is across the collection. **TF-IDF** weighting combines them, and its two components, term frequency and inverse document frequency, underlie most of the ranking functions in this course.
+For the query `best car insurance`, the words do not matter equally. *Car* and *insurance* say what the user wants, while *best* appears in so many documents, on every subject, that it does less to distinguish one from another. Within a single document, a word that appears ten times is probably more central than one that appears once. A ranking function needs to capture both observations: how important a term is within a document, and how informative the term is across the collection. **TF-IDF** weighting combines them, and its two components, term frequency and inverse document frequency, underlie most of the ranking functions in this course.
 
 This article defines both components and their product, following Manning, Raghavan, and Schütze (2008, §6.2). The [[cosine-similarity|next article]] uses the resulting weights as the coordinates of document vectors, and [[tf-idf-variants|variants of TF-IDF]] refines how each component is computed.
 
@@ -17,7 +17,7 @@ A first ranking function simply adds up the term frequencies of the query terms:
 
 $$\text{score}(q, d) = \sum_{t \in q} \mathit{tf}_{t,d}.$$
 
-This **overlap score** has a clear flaw. All terms count equally, so a document that uses *best* forty times outscores one that uses *insurance* five times, even though *insurance* is far more informative for the query.
+This **overlap score** has a flaw. All terms count equally, so a match on a word that appears in nearly every document counts as much as a match on a word that appears in very few, although the rare word says far more about whether the document is on topic.
 
 ## Inverse document frequency
 
@@ -38,7 +38,7 @@ Manning, Raghavan, and Schütze (2008, §6.2.1) give document frequencies from t
 | insurance | 19,241 | 1.62 |
 | best | 25,235 | 1.50 |
 
-The differences are modest because all four terms are moderately common. For a term such as *the*, present in nearly every document, the weight would be close to zero, and for a rare technical term it would be several times larger.
+The differences are modest because all four terms are moderately common. (The textbook's tables draw on different versions of the Reuters data, which is why *insurance* has a different document frequency here than in the comparison described in [[term-statistics|term statistics]].) For a term such as *the*, present in nearly every document, the weight would be close to zero, and for a rare technical term it would be several times larger.
 
 The idea originated with Karen Spärck Jones (1972), who showed experimentally that weighting terms by a decreasing function of how many documents they occur in improved retrieval. She called the property **term specificity**.
 
@@ -79,7 +79,7 @@ IDF was introduced as an empirical observation, and several later arguments expl
 - **Probability of relevance.** The [[binary-independence-model|Binary Independence Model]] derives a term weight from the probabilities that a term appears in relevant and nonrelevant documents. When nothing is known about which documents are relevant, the weight reduces to approximately $\log(N/\mathit{df}_t)$. IDF is what the probabilistic model prescribes in the absence of relevance information.
 - **Discrimination.** A term that occurs in nearly every document divides the collection into one large group and a few exceptions, which does little to separate relevant from nonrelevant documents. A term in few documents divides it sharply.
 
-TF-IDF is therefore not just a heuristic that happened to work. It approximates quantities that more principled models derive, which is one reason it has lasted. Its components survive, in refined forms, in [[okapi-bm25|BM25]] and in many features used by learned rankers.
+These arguments explain why TF-IDF works: it approximates quantities that more principled models derive, which is one reason it has lasted. Its components survive, in refined forms, in [[okapi-bm25|BM25]] and in many features used by learned rankers.
 
 ## References
 

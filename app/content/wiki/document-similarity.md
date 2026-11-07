@@ -32,13 +32,13 @@ Each document's vector is weighted and its length precomputed once, so each comp
 
 I wrote three implementations behind a common interface, with a factory that chooses among them at run time (see [[designing-a-modular-search-engine|designing a modular search engine]]):
 
-- **Standard**: a single-process loop over the upper triangle of the pair matrix. Each document is stored as a dictionary of term weights. For each pair, the code intersects the two dictionaries' keys, skips pairs with no common terms, computes the dot product over the shared terms, and keeps the best $k$ pairs in a min-heap. Documents are processed in batches to improve cache behavior.
-- **Parallel**: the same computation divided among worker processes, each handling a range of documents, with the partial top-$k$ lists merged at the end.
+- **Standard**: a single-process loop over the upper triangle of the pair matrix. Each document is stored as a dictionary of term weights. For each pair, the code intersects the two dictionaries' keys, skips pairs with no common terms, computes the dot product over the shared terms, and keeps the best $k$ pairs in a min-heap.
+- **Parallel**: the same computation divided into tiles, each covering a block of documents compared against another block. Each task copies its blocks' weight vectors to a worker process, the worker returns every pair with nonzero similarity, and the parent process selects the top $k$ with a heap.
 - **Sparse**: the weighted collection as a sparse matrix in compressed sparse row (CSR) format, with all pairwise cosines computed at once by scikit-learn's `cosine_similarity`, and the top $k$ selected with NumPy's `argpartition`, which finds the largest values without fully sorting.
 
 ## Benchmarks
 
-I measured all three on collections of increasing size, on my own machine. Times are in seconds:
+I measured all three on collections of increasing size, on my own machine. Times are in seconds. Because the program computes all three weighting schemes on every run, each time covers three all-pairs passes plus building the model:
 
 | Documents | Standard | Parallel | Sparse |
 |---|---|---|---|
@@ -50,21 +50,19 @@ I measured all three on collections of increasing size, on my own machine. Times
 | 15,000 | 449.50 | 101.26 | 20.97 |
 | 30,000 | 1,928.29 | 368.93 | 55.89 |
 
-Three observations stand out.
-
 **The quadratic growth is visible.** From 1,000 to 30,000 documents, the standard implementation's time grew by a factor of 678, approaching the factor of 901 in the number of pairs.
 
-**Parallelism has a fixed cost.** Starting worker processes and moving data between them costs several seconds, so the parallel version was four times slower than the standard one at 1,000 documents. The two crossed at about 2,500 documents, and beyond that point parallelism paid off, reaching a fivefold speedup at 30,000. The factory's threshold for choosing the parallel version came from this measurement.
+**Parallelism has a fixed cost.** Starting worker processes, copying weight vectors to them, and returning every nonzero pair to the parent costs several seconds, so the parallel version was four times slower than the standard one at 1,000 documents. The two crossed between 2,000 and 3,000 documents, and beyond that parallelism paid off, reaching a fivefold speedup at 30,000. The factory's threshold of 2,500 documents for choosing the parallel version came from this measurement.
 
-**Vectorized code beats hand-parallelized code.** The sparse implementation, running in a single process, was the fastest at every size, by a factor of 35 over the standard version at 30,000 documents and nearly 7 over the parallel one. The work is the same, but it runs in compiled sparse-matrix routines rather than a Python loop that handles one term of one pair at a time. For numerical work in Python, moving the inner loop into an optimized library is usually worth more than adding processes.
+**Sparse matrices win twice.** The sparse implementation, running in a single process, was the fastest at every size, by a factor of 35 over the standard version at 30,000 documents and nearly 7 over the parallel one. Part of the advantage is that its arithmetic runs in compiled routines rather than a Python loop. The other part is that it does less work. Multiplying the weighted document matrix by its transpose only combines documents that share a term, so pairs with nothing in common are never visited. That is the inverted-index strategy described below, carried out by a sparse-matrix library.
 
 ## The memory wall
 
-The sparse implementation computes the entire similarity matrix at once. Its time is excellent, but its memory grows with the number of document pairs that share at least one term. In a collection where common words survive [[stop-words|stop-word removal]], a large fraction of pairs share some term, so the "sparse" result can be nearly dense. At 30,000 documents, a dense matrix of 4-byte floats would need 3.6 gigabytes. At a million documents it would need 4 terabytes. The time cost is quadratic, and so, unless the computation is restructured, is the memory cost. The standard remedy is to process the matrix in blocks of rows, keeping only each block's best candidates before moving on, which preserves the speed of vectorized code while bounding memory.
+The sparse implementation computes the entire similarity matrix at once. Its time is excellent, but its memory grows with the number of document pairs that share at least one term. In a collection where common words survive [[stop-words|stop-word removal]], a large fraction of pairs share some term, so the "sparse" result can be nearly dense. At 30,000 documents, a dense matrix of 4-byte floats would need 3.6 gigabytes, and a nearly full sparse matrix would need more, since it stores an index alongside each value. At a million documents the dense matrix would need 4 terabytes. The time cost is quadratic, and so, unless the computation is restructured, is the memory cost. The standard remedy is to process the matrix in blocks of rows, keeping only each block's best candidates before moving on, which preserves the speed of vectorized code while bounding memory.
 
 ## Skipping pairs with the inverted index
 
-All three implementations consider every pair, even pairs that share no terms and whose similarity is therefore zero. The [[inverted-index|inverted index]] lets an algorithm touch only pairs that share a term. Treat each document in turn as a query, and accumulate dot products from the postings lists of its terms, exactly as in [[computing-vector-scores|computing vector scores]]. Every pair that shares no term is never visited.
+The standard and parallel implementations consider every pair, even pairs that share no terms and whose similarity is therefore zero. They check for shared terms before computing anything, but the check itself is made for every pair. The [[inverted-index|inverted index]] lets an algorithm touch only pairs that share a term. Treat each document in turn as a query, and accumulate dot products from the postings lists of its terms, exactly as in [[computing-vector-scores|computing vector scores]]. Every pair that shares no term is never visited.
 
 The work then depends on the postings lists rather than on $N^2$. A term with document frequency $\mathit{df}_t$ contributes a partial product to each of the roughly $\mathit{df}_t^2 / 2$ pairs of documents containing it. Rare terms cost almost nothing, while a very common term costs nearly as much as the full quadratic computation. Since common terms also have low IDF and contribute little to similarity, practical systems drop or down-weight them, accepting slightly approximate scores in exchange for a large saving.
 

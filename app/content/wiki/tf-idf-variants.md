@@ -37,7 +37,7 @@ $$\mathit{ntf}_{t,d} = a + (1 - a)\,\frac{\mathit{tf}_{t,d}}{\mathit{tf}_{\max}(
 
 where $\mathit{tf}_{\max}(d)$ is the frequency of the document's most frequent term and $a$ is a smoothing constant, typically 0.4 or 0.5. The smoothing keeps any term that occurs from getting a weight near zero. With $a = 0.4$ and $\mathit{tf}_{\max} = 10$, a term occurring once gets 0.46, five times 0.7, and ten times 1.0.
 
-The idea is that a long document repeats everything more often, so its counts should be scaled relative to its own most frequent term. The method has known weaknesses (Manning, Raghavan, and Schütze, 2008, §6.4.2). A single unusually frequent term, such as a name repeated throughout a document, lowers the weights of all the others. And a document whose term frequencies are spread evenly is treated differently from one with a peaked distribution, even when the two are about the same subject. It is used less than the other variants. **Augmented term frequency**, its form with $a = 0.5$, appears in classic query weighting schemes.
+The idea is that a long document repeats everything more often, so its counts should be scaled relative to its own most frequent term. The method has known weaknesses (Manning, Raghavan, and Schütze, 2008, §6.4.2). A single unusually frequent term, such as a name repeated throughout a document, lowers the weights of all the others. And it cannot tell apart documents whose term frequencies are distributed very differently: a document with one dominant term and one whose terms are spread evenly can receive similar weights, although they probably differ in what they are about. It is used less than the other variants. **Augmented term frequency**, its form with $a = 0.5$, appears in classic query weighting schemes.
 
 ## The SMART notation
 
@@ -54,7 +54,7 @@ A widely used combination is **lnc.ltc**. Documents get logarithmic term frequen
 
 ### A worked lnc.ltc example
 
-Manning, Raghavan, and Schütze (2008, §6.4.3) score the query `best car insurance` against the document *car insurance auto insurance*, in a collection of $N = 1{,}000{,}000$ documents:
+Manning, Raghavan, and Schütze (2008, §6.4.3) score the query `best car insurance` against the document *car insurance auto insurance*, using hypothetical document frequencies in a collection of $N = 1{,}000{,}000$ documents:
 
 | Term | $\mathit{df}$ | Query: $\mathit{tf}$ | Query: $\mathit{tf}$ weight × IDF | Query: normalized | Document: $\mathit{tf}$ | Document: $1 + \log \mathit{tf}$ | Document: normalized | Product |
 |---|---|---|---|---|---|---|---|---|
