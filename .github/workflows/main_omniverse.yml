@@ -28,9 +28,12 @@ jobs:
         run: |
           python -c "
           from app import app
-          from app.routes import COURSES
+          from app.routes import COURSES, wiki
           c = app.test_client()
-          for p in ['/', '/academics'] + ['/academics/' + x['slug'] for x in COURSES]:
+          pages = ['/', '/academics', '/wiki/']
+          pages += ['/academics/' + x['slug'] for x in COURSES]
+          pages += ['/wiki/' + a['slug'] for a in wiki.all()]
+          for p in pages:
               r = c.get(p)
               print(p, r.status_code)
               assert r.status_code == 200, p

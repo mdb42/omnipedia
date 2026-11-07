@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ article.title }} — omnipedia.tech{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumb">
+        <a href="{{ url_for('wiki_index') }}">Wiki</a>
+        <span class="breadcrumb-sep">/</span>
+        <span>{{ article.title }}</span>
+    </nav>
+
+    <header class="article-header">
+        <h1>{{ article.title }}</h1>
+        {% if article.tags %}
+        <div class="article-meta">
+            {% for t in article.tags %}<span class="tag">{{ t }}</span>{% endfor %}
+        </div>
+        {% endif %}
+        {% if article.summary %}<p class="wiki-summary">{{ article.summary }}</p>{% endif %}
+    </header>
+
+    <article class="prose">
+        {{ article.html }}
+
+        {% if article.backlinks %}
+        <aside class="backlinks">
+            <div class="backlinks-title">Linked from</div>
+            <ul class="backlinks-list">
+                {% for b in article.backlinks %}
+                <li><a href="{{ url_for('wiki_article', slug=b.slug) }}">{{ b.title }}</a></li>
+                {% endfor %}
+            </ul>
+        </aside>
+        {% endif %}
+    </article>
+</div>
+{% endblock %}

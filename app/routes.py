@@ -1,5 +1,8 @@
 from app import app
+from app.wiki import Wiki
 from flask import abort, render_template
+
+wiki = Wiki()
 
 # Course pages: each entry needs a matching template at
 # templates/academics/<slug>.html. Order here is display order.
@@ -48,3 +51,16 @@ def course(slug):
     if course is None:
         abort(404)
     return render_template(f'academics/{slug}.html', course=course)
+
+
+@app.route('/wiki/')
+def wiki_index():
+    return render_template('wiki/index.html', articles=wiki.all())
+
+
+@app.route('/wiki/<slug>')
+def wiki_article(slug):
+    article = wiki.get(slug)
+    if article is None:
+        abort(404)
+    return render_template('wiki/article.html', article=article)

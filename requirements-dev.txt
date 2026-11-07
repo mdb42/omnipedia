@@ -2,5 +2,4 @@
 requests==2.32.4
 beautifulsoup4==4.13.4
 markdownify==1.2.2
-markdown==3.7
 pymupdf==1.25.5

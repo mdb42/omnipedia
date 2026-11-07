@@ -553,12 +553,12 @@ a:hover { text-decoration: underline; }
    ============================================================ */
 .prose a                { color: var(--accent); }
 .prose a:hover          { text-decoration: underline; }
-.prose a.wikilink-new   {
-    color: #e06c6c;
-    text-decoration: none;
-    border-bottom: 1px dashed #e06c6c;
+/* Link to an article that does not exist yet: plain text, dotted underline. */
+.prose .wikilink-new {
+    color: var(--text);
+    border-bottom: 1px dotted var(--text-muted);
+    cursor: help;
 }
-.prose a.wikilink-new:hover { text-decoration: none; border-bottom-style: solid; }
 
 /* ============================================================
    Backlinks
@@ -650,3 +650,9 @@ a:hover { text-decoration: underline; }
     border-radius: 4px;
     padding: 0.75rem 1rem;
 }
+
+/* ============================================================
+   Wiki articles
+   ============================================================ */
+.wiki-summary { color: var(--text-muted); font-size: 1.05rem; margin-top: 0.5rem; }
+

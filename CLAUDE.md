@@ -6,8 +6,8 @@ Personal site (Flask) hosted on Azure App Service as `Omniverse`.
 
 - **Every push to `main` deploys to production** via `.github/workflows/main_omniverse.yml`.
   Work on a branch; open a PR to run the build + smoke test without deploying.
-- The smoke test imports the app and requests `/`, `/academics`, and every course page in
-  `COURSES`. Add other new public pages to it.
+- The smoke test imports the app and requests `/`, `/academics`, `/wiki/`, every course page in
+  `COURSES`, and every wiki article. Add other new public pages to it.
 - `tools/` is excluded from the deploy artifact.
 
 ## Layout
@@ -17,6 +17,15 @@ Personal site (Flask) hosted on Azure App Service as `Omniverse`.
   - Course pages: register in `COURSES` (`app/routes.py`), add
     `templates/academics/<slug>.html` extending `academics/_course.html`.
     `eng-684.html` follows the ENG 684 portfolio rubric; `<p class="placeholder">` marks unfilled text.
+  - Wiki: Markdown articles in `app/content/wiki/<slug>.md`, served at `/wiki/<slug>` by
+    `app/wiki.py` (loaded at startup). Frontmatter: `title`, `summary`, `tags` (comma-separated,
+    soft labels only, no hierarchy). Body: Markdown, `$...$`/`$$...$$` math (KaTeX), and
+    `[[slug]]` or `[[slug|text]]` links; links to unwritten articles render as plain text.
+    Every article is covered by the smoke test automatically.
+  - Article sources: CSC 790 articles are written from `wiki-vault/_notes/IR Information Retrieval/`
+    and `IR Draft Notes/`. Those notes cite internal course slides and have garbled math; write in
+    our own words, cite the textbook and original papers, and verify formulas and numbers.
+    House style: no em-dashes; avoid "delve", "moreover", "landscape", "journey".
 - `tools/` — local-only development tooling, never deployed.
   - `tools/vault/` — scripts that maintain the Obsidian vault. Vault locations live in
     `tools/vault/vault_paths.py`; update it if the vault is reorganized.

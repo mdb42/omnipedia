@@ -1,8 +1,10 @@
 {% extends 'academics/_course.html' %}
 
 {#-
-  Course write-up template. Sections: Overview, Topics, Projects, Takeaways.
-  Copy a <section class="portfolio-project"> block per project.
+  CSC 790 course page. The course content lives in wiki articles
+  (app/content/wiki/*.md); this page is the guided tour through them.
+  To link a topic once its article exists, wrap the name in an <a> to
+  url_for('wiki_article', slug=...). Unwritten topics stay as plain text.
   Remove each <p class="placeholder"> as its content is filled in.
 -#}
 
@@ -18,15 +20,57 @@
 
 <section id="topics">
     <h2>Topics</h2>
-    <p class="placeholder">Key concepts covered, in your own words.</p>
+    <p>The course followed the sequence of Manning, Raghavan, and Schütze's <em>Introduction to
+       Information Retrieval</em>, building a working search engine one layer at a time. I have
+       rewritten my study notes as a set of linked articles in the <a href="{{ url_for('wiki_index') }}">wiki</a>.
+       Topics with an article are linked below; the rest are in progress.</p>
+    <ol>
+        <li><strong>Foundations.</strong> What retrieval systems do and how a search engine is put together.</li>
+        <li><strong>Text processing and indexing.</strong> Tokenization, normalization, stemming, and the inverted index.</li>
+        <li><strong>Boolean retrieval.</strong> Posting list intersection, phrase queries, and query optimization.</li>
+        <li><strong>The vector space model.</strong> TF-IDF weighting and cosine similarity.</li>
+        <li><strong>Evaluation.</strong> Precision, recall, MAP, and nDCG.</li>
+        <li><strong>Probabilistic retrieval.</strong>
+            <a href="{{ url_for('wiki_article', slug='probability-ranking-principle') }}">Probability Ranking Principle</a>,
+            <a href="{{ url_for('wiki_article', slug='binary-independence-model') }}">Binary Independence Model</a>, and
+            <a href="{{ url_for('wiki_article', slug='okapi-bm25') }}">Okapi BM25</a>.</li>
+        <li><strong>Text classification.</strong> Naive Bayes and feature selection.</li>
+        <li><strong>Clustering.</strong> K-means and cluster evaluation.</li>
+        <li><strong>Web crawling.</strong> Crawler architecture, politeness, and distributed crawling.</li>
+        <li><strong>Topic modeling.</strong> LSA, pLSA, and LDA.</li>
+    </ol>
 </section>
 
 <section id="projects">
     <h2>Projects</h2>
 
     <section class="portfolio-project">
-        <h3>Project Title</h3>
-        <p class="placeholder">Summary of the project, with a link to code, report, or demo.</p>
+        <h3>Sentiment and Search over Goodreads Reviews</h3>
+        <p class="project-meta">Term project with James R. Brown ·
+            <a href="https://github.com/mdb42/goodreads">GitHub repository</a></p>
+        <p>Using the UCSD Book Graph dataset (Wan and McAuley, 2018), we built a desktop tool in Python
+           and PyQt6 that loads Goodreads data into SQLite and indexes 1.26 million reviews (540,135 distinct
+           terms) for search with the Binary Independence Model. On top of the index we trained a
+           multinomial Naive Bayes classifier to predict a review's star rating from its text. On 120,000
+           reviews it chose the correct rating out of five 61% of the time, against 20% for chance, with
+           most errors among the 2-, 3-, and 4-star reviews where sentiment is mixed. A K-means analysis of
+           reviewers separated them into groups by review length and rating, and the most verbose reviewers
+           also gave the lowest ratings.</p>
+        <p class="placeholder">Your role in the project and what you would do differently now.</p>
+    </section>
+
+    <section class="portfolio-project">
+        <h3>Homework: Building a Search Engine</h3>
+        <p class="project-meta"><a href="https://github.com/mdb42/information-retrieval">GitHub repository</a></p>
+        <p>Four assignments built a search engine from the ground up, and the Goodreads project reused
+           their code:</p>
+        <ul>
+            <li><a href="https://github.com/mdb42/information-retrieval/tree/main/HW01">HW01</a>: an inverted index with tokenization and stemming.</li>
+            <li><a href="https://github.com/mdb42/information-retrieval/tree/main/HW02">HW02</a>: Boolean query parsing and processing.</li>
+            <li><a href="https://github.com/mdb42/information-retrieval/tree/main/HW03">HW03</a>: document similarity in the vector space model, with TF-IDF and sublinear weighting and parallel implementations.</li>
+            <li><a href="https://github.com/mdb42/information-retrieval/tree/main/HW04">HW04</a>: probabilistic ranking with the
+                <a href="{{ url_for('wiki_article', slug='binary-independence-model') }}">Binary Independence Model</a>.</li>
+        </ul>
     </section>
 </section>
 
@@ -34,5 +78,11 @@
     <h2>Takeaways</h2>
     <p class="placeholder">What you learned and where you have applied it since.</p>
 </section>
+
+{# AI-use note, matching the ENG 684 page. Revise as the articles are reviewed. #}
+<p class="ai-disclosure"><strong>How the articles were made.</strong> The wiki articles began as my
+   course notes, which I expanded with help from Claude (Anthropic) while studying. For this site, Claude
+   rewrote them as articles, checked the formulas and worked examples against the textbook and original
+   papers, and drafted the wording. I review and revise each article before it is published.</p>
 
 {% endblock %}
