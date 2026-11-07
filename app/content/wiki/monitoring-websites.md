@@ -28,7 +28,7 @@ A monitor for one page needs only a few steps, run on a schedule:
 4. **Fingerprint it** with a hash, and compare with the saved fingerprint.
 5. **Save the new state**, including the validators and a copy of the text, and **report** any change.
 
-Extracting a part of the page before fingerprinting is the key decision. Whole pages change constantly for reasons that don't matter: timestamps, advertisements, rotating recommendations, hidden security tokens in forms. A fingerprint of the whole page would report a change on nearly every visit. A fingerprint of the one element being watched reports only changes to it.
+Extracting a part of the page before fingerprinting is the key decision. Whole pages change constantly for reasons that do not matter: timestamps, advertisements, rotating recommendations, hidden security tokens in forms. A fingerprint of the whole page would report a change on nearly every visit. A fingerprint of the one element being watched reports only changes to it.
 
 ## A tested implementation
 
@@ -75,11 +75,11 @@ Run 3 shows why the selector matters: the page had changed, the server sent it i
 
 ## Practical points
 
-- **Schedule, don't loop.** Run the script from cron on Linux or macOS, or Task Scheduler on Windows, rather than leaving a program running with a sleep loop. A failed run then does not stop future ones.
+- **Schedule rather than loop.** Run the script from cron on Linux or macOS, or Task Scheduler on Windows, rather than leaving a program running with a sleep loop. A failed run then does not stop future ones.
 - **Choose the interval from the change rate.** A page that changes weekly does not need checking every minute. The [[crawl-freshness|freshness]] analysis applies: frequent checks of a slowly changing page buy almost nothing. Hourly or daily is right for most purposes.
 - **Identify yourself.** Use a `User-Agent` naming the program, with a way to contact you, so the site's operator can see what is visiting.
 - **Back off on errors.** On status 429 or 503, or repeated failures, wait longer before the next attempt. Never retry in a tight loop.
-- **Know the robots.txt parser's limits.** Python's `urllib.robotparser` applies the first matching rule rather than the most specific one, as described in [[crawler-politeness|politeness and robots.txt]]. It can be stricter than the standard, which is safe for a monitor.
+- **Know the robots.txt parser's limits.** Python's `urllib.robotparser` applies the first matching rule rather than the most specific one, as described in [[crawler-politeness|politeness and robots.txt]]. It also ignores wildcards in paths, so it can be either stricter or more permissive than the standard. Reading the target's robots.txt by eye is a sensible check.
 - **Scripted pages.** If the watched content does not appear in the HTML the server sends, the page builds it with JavaScript. Look for the underlying data request first. Rendering with a headless browser, through a library such as Playwright, works but is far heavier, for the monitor and the site alike, as described in [[deep-web|the deep web]].
 - **Keep history if it matters.** A JSON file of last states is enough for a few pages. A small SQLite table of every observed version, with timestamps, makes it possible to see when and how often something changed, and `difflib` in the Python standard library can show exactly what changed between versions.
 

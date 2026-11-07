@@ -34,7 +34,7 @@ A crawl discovers not only pages but the links between them, and the link graph 
 - **out-links**: which pages does page $p$ link to?
 - **in-links**: which pages link to page $p$?
 
-A **connectivity server** answers them (Bharat, Broder, Henzinger, Kumar, and Venkatasubramanian, 1998). It stores two adjacency lists for every page, its out-links and its in-links, with each page identified by an integer rather than its URL. The difficulty is size. A web of four billion pages with an average of ten links each, storing each link as a pair of 32-bit page identifiers, needs $4 \times 10^9 \times 10 \times 8$ bytes, about 320 gigabytes, for the links in one direction. The lists should fit in memory for fast access, so they must be compressed.
+A **connectivity server** answers them (Bharat, Broder, Henzinger, Kumar, and Venkatasubramanian, 1998). It stores two adjacency lists for every page, its out-links and its in-links, with each page identified by an integer rather than its URL. The difficulty is size. A web of four billion pages with an average of ten links each, storing both ends of each link as 32-bit page identifiers, needs $4 \times 10^9 \times 10 \times 8$ bytes, about 320 gigabytes (Manning, Raghavan, and Schütze, 2008, §20.4). The lists should fit in memory for fast access, so they must be compressed.
 
 ### Compressing the link graph
 

@@ -50,3 +50,10 @@ for name, alloc in (("uniform", (5, 5)), ("proportional", (9, 1))):
     print(f"  {name:12s} visits {alloc}: freshness {f[0]:.3f} and {f[1]:.3f}, mean {sum(f) / 2:.3f}")
 best = max(((x / 100, 10 - x / 100) for x in range(1, 1000)), key=lambda a: F(9, a[0]) + F(1, a[1]))
 print(f"  best split {best[0]:.2f} / {best[1]:.2f} visits: mean {(F(9, best[0]) + F(1, best[1])) / 2:.3f}")
+
+print("== cases where urllib.robotparser is more permissive than RFC 9309")
+def can(lines, path, agent="Bot"):
+    r = RobotFileParser(); r.parse(lines); return r.can_fetch(agent, "http://x.com" + path)
+print("  Allow /a/ then Disallow /a/b/, path /a/b/x allowed:", can(["User-agent: *", "Allow: /a/", "Disallow: /a/b/"], "/a/b/x"))
+print("  Disallow /*.pdf, path /f.pdf allowed:", can(["User-agent: *", "Disallow: /*.pdf"], "/f.pdf"))
+print("  two groups for Bot, second disallows /b/, path /b/1 allowed:", can(["User-agent: Bot", "Disallow: /a/", "", "User-agent: Bot", "Disallow: /b/"], "/b/1"))

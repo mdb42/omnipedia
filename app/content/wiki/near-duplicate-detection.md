@@ -11,7 +11,7 @@ The web repeats itself. The same news story runs on dozens of sites, the same do
 
 An exact copy can be found with a **fingerprint**: a hash of the page's content, such as 64 bits of a cryptographic hash. Two pages with different fingerprints certainly differ. Two pages with the same fingerprint are, with overwhelming probability, identical. The [[crawler-architecture|crawler]]'s "content seen?" test keeps the fingerprints of all fetched pages and checks each new page against them.
 
-Exact fingerprints are brittle. A copy that differs only in a date, an advertisement, or a navigation menu gets an entirely different hash. Most duplication on the web is of this kind, so exact matching alone misses most of it.
+Exact fingerprints are brittle. A copy that differs only in a date, an advertisement, or a navigation menu gets an entirely different hash. Broder, Glassman, Manasse, and Zweig (1997) found many such near-copies in a large web crawl, and exact matching alone misses them.
 
 ## Shingling
 
@@ -33,17 +33,17 @@ $$P\left[\min_{s \in S_1} h(s) = \min_{s \in S_2} h(s)\right] = J(S_1, S_2).$$
 
 The reason is that the shingle with the smallest hash in the union $S_1 \cup S_2$ is equally likely to be any element of the union. The two minimums agree exactly when that shingle lies in the intersection, which happens with probability $\lvert S_1 \cap S_2 \rvert / \lvert S_1 \cup S_2 \rvert$.
 
-One hash function gives an estimate that is either right or wrong. With $m$ independent hash functions, the sketch of a document is its $m$ minimum values, and the fraction of positions where two sketches agree estimates $J$, with a standard error of about $\sqrt{J(1-J)/m}$. Manning, Raghavan, and Schütze (2008, §19.6) use sketches of 200 values. A page of thousands of words is reduced to 200 numbers, and comparing two pages costs 200 comparisons regardless of their length.
+With one hash function, the estimate is either 0 or 1. With $m$ independent hash functions, the sketch of a document is its $m$ minimum values, and the fraction of positions where two sketches agree estimates $J$, with a standard error of about $\sqrt{J(1-J)/m}$. Manning, Raghavan, and Schütze (2008, §19.6) use sketches of 200 values. A page of thousands of words is reduced to 200 numbers, and comparing two pages costs 200 comparisons regardless of their length.
 
-Even with sketches, comparing all pairs is quadratic. Large systems avoid it by grouping sketches that share values, for example by sorting on each sketch position or by hashing groups of positions together, so that only pages likely to be similar are compared at all. This idea is called **locality-sensitive hashing**.
+Even with sketches, comparing all pairs is quadratic. Large systems avoid it by grouping sketches that share values, for example by sorting on each sketch position or by hashing groups of positions together, so that only pages likely to be similar are compared at all. Hashing groups of sketch positions together is a form of **locality-sensitive hashing**.
 
 ## Simhash
 
-A different fingerprint, **simhash** (Charikar, 2002), maps each document to a single short bit string in such a way that similar documents get strings that differ in few bits. Manku, Jain, and Das Sarma (2007) used 64-bit simhash fingerprints to detect near-duplicates among 8 billion web pages, treating two pages as near-duplicates if their fingerprints differed in at most 3 bit positions. A single 64-bit fingerprint per page is far more compact than a sketch of 200 values, at the cost of a coarser measure of similarity.
+A different fingerprint, **simhash** (Charikar, 2002), maps each document's weighted features to a single short bit string in such a way that documents with high cosine similarity get strings that differ in few bits. Manku, Jain, and Das Sarma (2007) used 64-bit simhash fingerprints to detect near-duplicates among 8 billion web pages, treating two pages as near-duplicates if their fingerprints differed in at most 3 bit positions. A single 64-bit fingerprint per page is far more compact than a sketch of 200 values, at the cost of a coarser measure of similarity.
 
 ## Duplicates on this site
 
-The pages fetched in the [[crawler-architecture|crawl of this site]] were tested the same way. No two of the 82 pages had the same exact fingerprint. For 2,000 randomly sampled pairs of pages, out of 3,321 possible, the 4-shingle Jaccard coefficient was:
+The pages fetched in the [[crawler-architecture|crawl of this site]] were tested the same way. No two of the 82 pages, crawled before this topic was written, had the same exact fingerprint. For 2,000 randomly sampled pairs of pages, out of 3,321 possible, the 4-shingle Jaccard coefficient was:
 
 | Text compared | Mean | Maximum |
 |---|---|---|
@@ -52,7 +52,7 @@ The pages fetched in the [[crawler-architecture|crawl of this site]] were tested
 
 The site has no near-duplicates, as expected for a set of distinct articles. The most similar sampled pair was two topic pages, Boolean Retrieval and Text Processing and Indexing, which share structural phrases such as their section headings. Their exact coefficient on main content was 0.036, and a 200-value MinHash sketch estimated it as 0.045, within the expected error of about 0.013.
 
-The navigation and footer raised the similarity of every pair only slightly, because they are short compared with the articles. On sites with long menus, sidebars, and footers and short main content, such as product listings, shared boilerplate can make unrelated pages look alike. Extracting the main content before fingerprinting is then important, and it is also the basis of the change detection in [[monitoring-websites|monitoring websites]].
+The navigation and footer raised the similarity of pairs only slightly on average, because they are short compared with the articles. On sites with long menus, sidebars, and footers and short main content, such as product listings, shared boilerplate can make unrelated pages look alike. Extracting the main content before fingerprinting is then important, and it is also the basis of the change detection in [[monitoring-websites|monitoring websites]].
 
 ## References
 

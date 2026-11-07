@@ -1,6 +1,6 @@
 ---
 title: Politeness and robots.txt
-summary: How a crawler avoids burdening the sites it visits. Rate limits and one connection per host, identifying the crawler, and the Robots Exclusion Protocol, with its rules for matching, error handling, and caching as standardized in RFC 9309, and a pitfall in Python's parser.
+summary: How a crawler avoids burdening the sites it visits. Rate limits and one connection per host, identifying the crawler, and the Robots Exclusion Protocol, with its rules for matching, error handling, and caching as standardized in RFC 9309, and where Python's parser departs from the standard.
 tags: information retrieval, web crawling, robots.txt
 topic: web-crawling
 ---
@@ -9,7 +9,7 @@ A crawler is a guest on every server it visits. Each request costs the server so
 
 ## Rate limits
 
-The most important rule is the simplest: don't send requests to one server too quickly. Common practice is to keep at most one connection open to a host at a time and to wait between requests to the same host. A common heuristic, described by Manning, Raghavan, and Schütze (2008, §20.2.3) in their account of the Mercator crawler's design (Heydon and Najork, 1999), sets the wait adaptively, at about ten times the duration of the last fetch from that host. A server that responds slowly, perhaps because it is busy, is automatically visited less often.
+The most important rule is the simplest: requests to one server must not be sent too quickly. Common practice is to keep at most one connection open to a host at a time and to wait between requests to the same host. A common heuristic, described by Manning, Raghavan, and Schütze (2008, §20.2.3) in their account of the Mercator crawler's design (Heydon and Najork, 1999), sets the wait adaptively, at about ten times the duration of the last fetch from that host. A server that responds slowly, perhaps because it is busy, is automatically visited less often.
 
 A crawler with many threads must enforce this across all of them. The [[crawler-architecture|URL frontier]] does it by keeping a separate queue for each host and giving each queue to one thread at a time.
 
@@ -54,7 +54,7 @@ The status code of the robots.txt request matters:
 
 - **Success (2xx):** parse and obey the file.
 - **Unavailable (4xx, such as 404):** the site has no rules, and the crawler may fetch anything.
-- **Unreachable (5xx or network failure):** the crawler must assume that everything is disallowed. If the error persists for more than 30 days, it may fall back to a cached copy, or treat the file as unavailable.
+- **Unreachable (5xx or network failure):** the crawler must assume that everything is disallowed. If the error persists for a long period, for which the RFC gives 30 days as an example, it may fall back to a cached copy, or treat the file as unavailable.
 
 The asymmetry is deliberate. A missing file is a statement that there are no restrictions. A server error says nothing, and an unreachable server is a poor one to start crawling. Crawlers may cache robots.txt, but generally for no more than 24 hours, so that changes take effect within a day.
 
@@ -66,9 +66,15 @@ Many robots.txt files contain a `Crawl-delay` line giving a number of seconds to
 
 The protocol is a request, not a lock. A malicious crawler can ignore it, and a robots.txt file listing private paths tells everyone where they are. It is not a security mechanism, and content that must not be fetched needs authentication. It is also not a statement of legal permission. Terms of service, copyright, and data protection law apply whether or not a path is disallowed.
 
-## A pitfall in Python's parser
+## Pitfalls in Python's parser
 
-Python's standard library includes a robots.txt parser, `urllib.robotparser`. Run on the file above, it disallows `/other/public/c.html`. The parser applies the first rule in the file that matches the path, as the original convention did, and the `Disallow: /other/` line comes first. Under RFC 9309, the longer `Allow` rule wins and the path is allowed. Listing the `Allow` line before the `Disallow` line makes Python's parser agree with the standard. The difference errs toward fetching less, so it is safe for a polite crawler, but a crawler that needs the standard's behavior must use a parser that implements longest-match. The check is in `tools/experiments/crawling/examples.py` in the site repository.
+Python's standard library includes a robots.txt parser, `urllib.robotparser`, which predates RFC 9309 and differs from it in several ways:
+
+- **It applies the first matching rule in the file, not the most specific one.** Run on the file above, it disallows `/other/public/c.html`, because the `Disallow: /other/` line comes first. Under RFC 9309, the longer `Allow` rule wins and the path is allowed. In the opposite order, `Allow: /a/` followed by `Disallow: /a/b/`, it allows `/a/b/x`, which the standard disallows.
+- **It ignores the wildcards** `*` and `$` in paths, so a rule such as `Disallow: /*.pdf` matches nothing and every PDF is allowed.
+- **It does not merge groups** that name the same crawler. Only the first such group is used.
+
+The differences err in both directions, so Python's parser can fetch more than a site has asked to allow, as well as less. A crawler that must follow the standard needs a parser that implements it, such as the `protego` package, and a small program can at least read the target site's robots.txt by eye to see whether any of these cases arise. The checks are in `tools/experiments/crawling/examples.py` in the site repository.
 
 ## References
 

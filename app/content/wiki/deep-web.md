@@ -7,7 +7,7 @@ topic: web-crawling
 
 A crawler finds pages by following links, so it can only reach pages that something links to, and only in the form a plain HTTP request returns. Everything else is the **deep web**, also called the hidden or invisible web: content that is publicly reachable, or reachable by some users, but not by following links from the pages a search engine already knows. The deep web is not the same as the "dark web", which refers to sites reachable only through anonymizing networks such as Tor. Most of the deep web is ordinary: library catalogs, flight schedules, court records, product databases, and anything behind a login.
 
-## What a crawler can't reach
+## What a crawler cannot reach
 
 The course divided deep web content into three kinds.
 
@@ -21,7 +21,7 @@ A great deal of public information is reached only by filling in a form. A fligh
 
 ### Scripted pages
 
-Many sites send a nearly empty HTML page and build the visible content in the browser with JavaScript, fetching data from the server as the page runs. A crawler that downloads the HTML and parses it, as the [[crawler-architecture|crawl loop]] describes, sees only the empty shell and the script tags. Links created by scripts are equally invisible. The course notes mention Flash, which caused the same problem until browsers stopped supporting it.
+Many sites send a nearly empty HTML page and build the visible content in the browser with JavaScript, fetching data from the server as the page runs. A crawler that downloads the HTML and parses it, as the [[crawler-architecture|crawl loop]] describes, sees only the empty shell and the script tags. Links created by scripts are equally invisible. Flash, a browser plug-in, caused the same problem until browsers stopped supporting it.
 
 ## How large is it?
 

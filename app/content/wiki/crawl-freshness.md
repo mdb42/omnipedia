@@ -15,7 +15,7 @@ Cho and Garcia-Molina found that the changes of an individual page were well des
 
 ## Measuring freshness
 
-Cho and Garcia-Molina (2003) defined two measures of how current a collection is:
+Cho and Garcia-Molina (2003a) defined two measures of how current a collection is:
 
 - **Freshness** is the fraction of the collection's pages whose copies are up to date, that is, identical to the live page.
 - **Age** is how long a page's copy has been out of date, zero for a current copy, averaged over the collection.
@@ -30,7 +30,7 @@ Just after a visit the copy is certainly fresh, and it becomes less likely to be
 
 ## Proportional is not optimal
 
-A crawler has a fixed budget of fetches per day. The intuitive policy is to visit each page in proportion to how often it changes, so that a page changing ten times as often is visited ten times as often. Cho and Garcia-Molina (2003) showed that this **proportional** policy is worse for freshness than simply visiting every page equally often.
+A crawler has a fixed budget of fetches per day. The intuitive policy is to visit each page in proportion to how often it changes, so that a page changing ten times as often is visited ten times as often. Cho and Garcia-Molina (2003a) showed that this **proportional** policy is worse for freshness than simply visiting every page equally often.
 
 A two-page example shows why. One page changes 9 times a day on average and the other once a day, and the crawler can make 10 visits a day in total.
 
@@ -40,9 +40,9 @@ A two-page example shows why. One page changes 9 times a day on average and the 
 | Proportional | 9 and 1 | 0.632 | 0.632 | 0.632 |
 | Best split | 6.89 and 3.11 | 0.558 | 0.855 | 0.707 |
 
-The proportional policy spends 9 visits keeping the fast page fresh 63 percent of the time. Moving four of those visits to the slow page costs the fast page some freshness but raises the slow page from 63 to 91 percent. Each visit to a page that changes very often buys little, because its copy goes stale again almost immediately. The best allocation, found by searching all splits, still gives the fast page more visits than the slow one, but far fewer than in proportion to its change rate.
+The proportional policy spends 9 visits keeping the fast page fresh 63 percent of the time. Moving four of those visits to the slow page costs the fast page some freshness but raises the slow page from 63 to 91 percent. Each visit to a page that changes very often buys little, because its copy goes stale again almost immediately. The best allocation, found by searching splits in steps of 0.01 visits, still gives the fast page more visits than the slow one, but far fewer than in proportion to its change rate.
 
-In general, Cho and Garcia-Molina showed that the optimal policy visits pages with moderate change rates most, and visits pages that change extremely often *less* than slower ones, since keeping them fresh is a losing battle. A real crawler also weighs each page by its importance. A stale copy of a popular page costs more than a stale copy of an obscure one, so important pages get more visits than their change rate alone would justify.
+In general, Cho and Garcia-Molina showed that the policy that maximizes freshness visits pages with moderate change rates most, and visits pages that change extremely often *less* than slower ones, since keeping them fresh is a losing battle. A real crawler also weighs each page by its importance. A stale copy of a popular page costs more than a stale copy of an obscure one, so important pages get more visits than their change rate alone would justify.
 
 Estimating the change rate is itself a problem, because the crawler sees a page only when it visits. If the page differs from the last visit, it has changed at least once, but the crawler cannot tell how many times. Cho and Garcia-Molina (2003b) give estimators that correct for the changes a crawler misses between visits.
 
@@ -59,7 +59,7 @@ Each of these depends on the site's cooperation and honesty. A server that sends
 ## References
 
 - Cho, J., and Garcia-Molina, H. (2000). The evolution of the web and implications for an incremental crawler. In *Proceedings of VLDB 2000*, 200–209.
-- Cho, J., and Garcia-Molina, H. (2003). Effective page refresh policies for web crawlers. *ACM Transactions on Database Systems*, 28(4), 390–426.
+- Cho, J., and Garcia-Molina, H. (2003a). Effective page refresh policies for web crawlers. *ACM Transactions on Database Systems*, 28(4), 390–426.
 - Cho, J., and Garcia-Molina, H. (2003b). Estimating frequency of change. *ACM Transactions on Internet Technology*, 3(3), 256–290.
 - Fetterly, D., Manasse, M., Najork, M., and Wiener, J. L. (2003). A large-scale study of the evolution of web pages. In *Proceedings of WWW 2003*, 669–678.
 - Fielding, R., Nottingham, M., and Reschke, J. (2022). *HTTP Semantics*. RFC 9110, Internet Engineering Task Force.

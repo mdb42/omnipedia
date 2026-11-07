@@ -5,7 +5,7 @@ tags: information retrieval, web crawling
 topic: web-crawling
 ---
 
-A **web crawler**, also called a spider or robot, is a program that finds and downloads web pages automatically. For a search engine, it is the first stage of the pipeline described in [[search-engine-architecture|search engine architecture]]: the crawler gathers pages, the indexer builds an [[inverted-index|inverted index]] from them, and the query processor searches that index. A search engine can only return pages its crawler has fetched, and only in the form in which it last fetched them. The goal of a crawler is to gather as many useful pages as possible, quickly and efficiently, and to keep them current (Manning, Raghavan, and Schütze, 2008, §20.1).
+A **web crawler**, also called a spider or robot, is a program that finds and downloads web pages automatically. For a search engine, it is the first stage of the pipeline described in [[search-engine-architecture|search engine architecture]]: the crawler gathers pages, the indexer builds an [[inverted-index|inverted index]] from them, and the query processor searches that index. A search engine can only return pages its crawler has fetched, and only in the form in which it last fetched them. The goal of a crawler is to gather as many useful pages as possible, quickly and efficiently, together with the link structure that connects them (Manning, Raghavan, and Schütze, 2008, §20.1).
 
 ## URLs
 
@@ -62,12 +62,13 @@ Beyond the two essentials, a crawler serving a search engine should have several
 
 ## What a crawler cannot reach
 
-Following links reaches only pages that some other reachable page links to. Pages behind logins, pages generated in response to form submissions, and content that appears only after a script runs in the browser are not reached this way. Together they make up the [[deep-web|deep web]], which is far larger than the part search engines index.
+Following links reaches only pages that some other reachable page links to. Pages behind logins, pages generated in response to form submissions, and content that appears only after a script runs in the browser are not reached this way. Together they make up the [[deep-web|deep web]], which Bergman (2001) estimated to be hundreds of times larger than the part search engines index.
 
-A small instance of the same limit appeared when this site was crawled for [[crawler-architecture|crawler architecture]]. The crawler found every one of the site's 77 wiki articles, because every article is linked from a topic page or from another article. It did not find the wiki's index page at `/wiki/`, because no page links to it. A page that exists but is not linked is invisible to a crawler, unless the site lists it in a sitemap or someone submits it directly.
+A small instance of the same limit appeared when this site was crawled for [[crawler-architecture|crawler architecture]]. The crawler found every one of the 77 wiki articles the site had at the time, because every article is linked from a topic page or from another article. It did not find the wiki's index page at `/wiki/`, because no page links to it. A page that exists but is not linked is invisible to a crawler, unless the site lists it in a sitemap or someone submits it directly.
 
 ## References
 
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 20.1–20.2. Cambridge University Press.
+- Bergman, M. K. (2001). The deep web: Surfacing hidden value. *Journal of Electronic Publishing*, 7(1).
 - Najork, M., and Wiener, J. L. (2001). Breadth-first crawling yields high-quality pages. In *Proceedings of the Tenth International World Wide Web Conference (WWW10)*, 114–118.
 - Olston, C., and Najork, M. (2010). Web crawling. *Foundations and Trends in Information Retrieval*, 4(3), 175–246.

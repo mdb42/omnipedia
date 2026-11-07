@@ -67,8 +67,11 @@ def crawl(seed):
     s = requests.Session(); s.headers["User-Agent"] = AGENT
     root = normalize(seed, "/")
     rp = RobotFileParser(); robots = s.get(urljoin(root, "/robots.txt"))
-    rp.parse(robots.text.splitlines() if robots.status_code == 200 else [])
-    print(f"robots.txt status {robots.status_code}; all allowed: {robots.status_code != 200}")
+    if robots.status_code >= 500:  # RFC 9309: unreachable means disallow everything
+        rp.disallow_all = True
+    else:
+        rp.parse(robots.text.splitlines() if robots.status_code == 200 else [])
+    print(f"robots.txt status {robots.status_code}; all allowed: {400 <= robots.status_code < 500}")
 
     frontier = collections.deque([(root, 0)]); seen = {root}
     host = urlsplit(root).netloc; last = 0.0
