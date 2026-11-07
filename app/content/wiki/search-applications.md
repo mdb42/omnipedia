@@ -15,7 +15,7 @@ The canonical task is **ad hoc retrieval**: a person with a temporary need submi
 
 **Web search** operates over the largest and most heterogeneous collection: billions of pages of every quality, written in many languages, many of them designed to manipulate rankings. Its distinctive resources are the link graph and the behavior of very large numbers of users. Its distinctive problems are scale, spam, and freshness. The [[how-web-search-answers-a-query|web search article]] covers it in detail.
 
-**Desktop and personal search** operates over the opposite kind of collection: one person's files, email, and messages. The collection is small, private, and made up of many formats. It has no link graph and almost no shared behavioral data, since each collection has a single user. The searcher usually knows that the item exists and is trying to find it again, a task called **known-item search**. Recall therefore matters a great deal, and cues the person remembers, such as when the item was received, who sent it, or what kind of file it was, are often more useful than its content. [[enterprise-personal-and-product-search|Personal search]] is examined further in a later article.
+**Desktop and personal search** operates over the opposite kind of collection: one person's files, email, and messages. The collection is small, private, and made up of many formats. It has no link graph and almost no shared behavioral data, since each collection has a single user. The searcher usually knows that the item exists and is trying to find it again, a task called **known-item search**, examined in [[enterprise-personal-and-product-search|enterprise, personal, and product search]].
 
 Between these extremes lie enterprise search, product search, digital libraries, and the specialized professional systems surveyed in the following two articles.
 
@@ -35,9 +35,9 @@ Belkin and Croft (1992) argued that filtering and retrieval are "two sides of th
 
 Some applications do not answer a query at all. They organize a collection so that people can browse it, or so that later retrieval works better.
 
-**Classification**, also called categorization, assigns documents to predefined categories: a news article to *sports* or *politics*, an email to *spam* or *not spam*, a medical paper to its subject headings. The categories are fixed in advance, and a classifier learns to assign them from labeled examples. This is supervised learning, and its classic text methods are the subject of [[text-classification|text classification]]: Naive Bayes, which shares its conditional independence assumption with the [[binary-independence-model|Binary Independence Model]], and feature selection, which identifies the terms that best separate the classes. Sahami, Dumais, Heckerman, and Horvitz (1998) applied Naive Bayes to junk email, an approach that became the basis of statistical spam filtering.
+**Classification**, also called categorization, assigns documents to predefined categories: a news article to *sports* or *politics*, an email to *spam* or *not spam*, a medical paper to its subject headings. The categories are fixed in advance, and a classifier learns to assign them from labeled examples. This is supervised learning, and its classic text methods are the subject of [[text-classification|text classification]]: [[naive-bayes|Naive Bayes]], which shares its conditional independence assumption with the [[binary-independence-model|Binary Independence Model]], and feature selection, which identifies the terms that best separate the classes. Sahami, Dumais, Heckerman, and Horvitz (1998) applied Naive Bayes to junk email, an approach that became the basis of statistical spam filtering.
 
-**Clustering** groups documents by similarity without predefined categories. The groups emerge from the data, which makes clustering unsupervised. It serves two purposes in retrieval. As a browsing interface, it shows the structure of a collection or a result set: the Scatter/Gather system clustered search results so that users could choose groups to explore further (Cutting, Karger, Pedersen, and Tukey, 1992). As a retrieval aid, it relies on the **cluster hypothesis**: documents that are similar to each other tend to be relevant to the same requests (van Rijsbergen, 1979). If that holds, retrieving a whole cluster can find relevant documents that share few words with the query. [[text-clustering|Clustering]] covers K-means, hierarchical methods, and how clusters are evaluated.
+**Clustering** groups documents by similarity without predefined categories. The groups emerge from the data, which makes clustering unsupervised. It serves two purposes in retrieval. As a browsing interface, it shows the structure of a collection or a result set. The Scatter/Gather system clustered a collection so that users could browse it by choosing clusters and having the system re-cluster their choices (Cutting, Karger, Pedersen, and Tukey, 1992), and was later applied to clustering search results (Hearst and Pedersen, 1996). As a retrieval aid, it relies on the **cluster hypothesis**: documents that are similar to each other tend to be relevant to the same requests (van Rijsbergen, 1979). If that holds, retrieving a whole cluster can find relevant documents that share few words with the query. [[text-clustering|Clustering]] covers K-means, hierarchical methods, and how clusters are evaluated.
 
 The distinction between them is the source of the categories. Classification needs labeled training data and produces categories that people defined in advance. Clustering needs no labels and produces groups that people must then interpret. My [Goodreads project](https://github.com/mdb42/goodreads) used both: a classifier to predict a review's star rating from its text, and a clustering of reviewers by their reviewing behavior.
 
@@ -72,7 +72,7 @@ Sometimes the answer to a need is a person, not a document. **Expert finding** r
 
 **Question answering** (QA) returns an answer rather than a document. For `Who wrote the Federalist Papers?` the ideal response is three names, not a ranked list of pages. The TREC QA track, starting in 1999, evaluated systems on short factual questions (Voorhees, 1999). The architecture that emerged has been stable ever since: retrieve documents or passages likely to contain the answer, extract candidate answers from them, and rank the candidates. IBM's Watson, which won the quiz show *Jeopardy!* in 2011, was an elaborate version of that pipeline (Ferrucci et al., 2010). Neural reading-comprehension models replaced the extraction step with a model that reads a passage and identifies the answer span. Chen, Fisch, Weston, and Bordes (2017) combined such a reader with a TF-IDF retriever over Wikipedia.
 
-Retrieval-augmented generation extends the same design: retrieve passages, then have a language model generate an answer from them. The retrieval step largely determines the quality of the answer, since a generator cannot use evidence it was never given, and an answer that cites retrieved passages can be checked against them. Question answering thus brings the course full circle. The most advanced answering systems still begin with the ranked retrieval of passages.
+Retrieval-augmented generation extends the same design: retrieve passages, then have a language model generate an answer from them. The retrieval step largely determines the quality of the answer, since a generator cannot use evidence it was never given, and an answer that cites retrieved passages can be checked against them. The most capable answering systems still begin with the ranked retrieval of passages.
 
 ## Beyond text: multimedia retrieval
 
@@ -82,7 +82,7 @@ Images, audio, and video have no words to index, so multimedia retrieval must ei
 
 **Content-based retrieval** compares features computed from the media itself: color, texture, and shape for images, and spectral fingerprints for audio. Audio fingerprinting is a notable success. A recording can be identified from a few seconds of noisy audio by matching patterns of spectral peaks against an index of fingerprints (Wang, 2003). For general image retrieval, Smeulders and colleagues (2000) identified the **semantic gap**: low-level features capture what an image looks like, not what it depicts, so two images can look alike while showing different things, and the reverse.
 
-Learned representations have narrowed that gap. Models trained on large collections of images with their captions map images and text into a shared vector space, so that a text query can be compared directly with images (Radford et al., 2021). Retrieval then becomes nearest-neighbor search in that space, the same operation as the [[history-of-information-retrieval|dense text retrieval]] described in the history.
+Learned representations have narrowed that gap. Models trained on large collections of images with their captions map images and text into a shared vector space, so that a text query can be compared directly with images (Radford et al., 2021). Retrieval then becomes nearest-neighbor search in that space, the same operation as dense text retrieval, described in the [[history-of-information-retrieval|history]].
 
 ## How the applications relate
 
@@ -96,7 +96,7 @@ The applications differ along a few dimensions:
 | Classification | None (categories defined in advance) | Organizational | Category labels |
 | Clustering | None | Exploratory | Groups of similar documents |
 | Summarization | Optional (query-biased) | Condensation | Shorter text |
-| Information extraction | Schema of facts to fill | Structured data | Records |
+| Information extraction | Schema of facts to fill | Facts in queryable form | Records |
 | Topic detection and tracking | None, or example stories | Ongoing events | Stories grouped by event |
 | Expert finding | Explicit | Temporary | Ranked people |
 | Question answering | Explicit question | Temporary | Answer, with sources |
@@ -114,6 +114,7 @@ The common elements explain why the course spends most of its time on ad hoc ret
 - Cutting, D. R., Karger, D. R., Pedersen, J. O., and Tukey, J. W. (1992). Scatter/Gather: A cluster-based approach to browsing large document collections. In *Proceedings of SIGIR 1992*, 318–329.
 - Ferrucci, D., Brown, E., Chu-Carroll, J., et al. (2010). Building Watson: An overview of the DeepQA project. *AI Magazine*, 31(3), 59–79.
 - Grishman, R., and Sundheim, B. (1996). Message Understanding Conference-6: A brief history. In *Proceedings of COLING 1996*, 466–471.
+- Hearst, M. A., and Pedersen, J. O. (1996). Reexamining the cluster hypothesis: Scatter/Gather on retrieval results. In *Proceedings of SIGIR 1996*, 76–84.
 - Luhn, H. P. (1958). A business intelligence system. *IBM Journal of Research and Development*, 2(4), 314–319.
 - Luhn, H. P. (1958). The automatic creation of literature abstracts. *IBM Journal of Research and Development*, 2(2), 159–165.
 - Nenkova, A., and McKeown, K. (2011). Automatic summarization. *Foundations and Trends in Information Retrieval*, 5(2–3), 103–233.

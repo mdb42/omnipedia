@@ -57,7 +57,7 @@ A system cannot observe a person's situation, prior knowledge, or emotional stat
 
 The last assumption is the most consequential for ranking. If relevance is a property of each document alone, the best ranking simply orders documents by their individual probability of relevance, which is the [[probability-ranking-principle|Probability Ranking Principle]]. Cognitive relevance violates the assumption. Ten near-duplicate copies of the best document would each be judged relevant, but a ranking that lists all ten serves the reader worse than one that lists the best document followed by nine different ones. Methods for result **diversification** and **novelty** address this directly, and so do evaluation measures that penalize redundancy.
 
-The simplification is not naive. It makes it possible to compare two systems on the same queries with the same judgments, which is the basis of the experimental method described in [[retrieval-evaluation|evaluation]]. The field has repeatedly found that systems which perform better under the simplified definition also tend to perform better for real users, although the agreement is imperfect and it weakens for tasks far from topical search.
+The simplification is not naive. It makes it possible to compare two systems on the same queries with the same judgments, which is the basis of the experimental method described in [[retrieval-evaluation|evaluation]]. Whether systems that score better under the simplified definition also serve real users better is less certain. User studies have found that improvements measured this way do not always produce better performance on real search tasks (Hersh et al., 2000; Turpin and Hersh, 2001), a gap the [[retrieval-evaluation|evaluation topic]] examines.
 
 ## People disagree, and it matters less than expected
 
@@ -88,11 +88,11 @@ Each later topic handles relevance in a different way, and the differences are a
 - [[boolean-retrieval|Boolean retrieval]] treats relevance as satisfaction of a logical condition. A document either meets the query or does not, which matches relevance only when the searcher can state the need exactly.
 - The [[vector-space-model|vector space model]] replaces the condition with a degree of similarity between query and document. Similarity is a heuristic stand-in for topical relevance, with no explicit model of what relevance is.
 - [[retrieval-evaluation|Evaluation]] makes relevance operational through assessors' judgments and builds measures such as precision, recall, and nDCG on top of them. Graded judgments enter here, since nDCG rewards placing highly relevant documents above marginally relevant ones.
-- [[probabilistic-retrieval|Probabilistic retrieval]] models relevance directly, as a random variable whose probability the system estimates from term statistics. It is the only family in the course that names relevance in its equations.
+- [[probabilistic-retrieval|Probabilistic retrieval]] models relevance directly, as a random variable whose probability the system estimates from term statistics. It is the only family of ranking models in the course that names relevance in its equations.
 - [[relevance-feedback|Relevance feedback]] uses relevance judgments from the searcher, rather than an assessor, to revise the query. It is the clearest case of a system responding to the searcher's own sense of relevance during a search.
 - [[text-classification|Text classification]] reverses the setting: relevance to a standing category is learned from labeled examples, as in spam filtering or routing documents to the right team.
 
-Ultimately a system is built to be useful, and relevance is the measurable stand-in for usefulness. Manning, Raghavan, and Schütze (2008, §8.6) call the true objective **user utility**, and note that relevance is a proxy for it. The rest of the course works mostly with topical relevance, binary or graded, because that is what can be modeled and measured. The kinds of relevance it leaves out are the reason the field's problems remain open.
+Ultimately a system is built to be useful, and relevance is the measurable stand-in for usefulness. Manning, Raghavan, and Schütze (2008, §8.6) call the true objective **user utility**, and note that relevance is a proxy for it. The rest of the course works mostly with topical relevance, binary or graded, because that is what can be modeled and measured. The kinds of relevance it leaves out mark where those models are most likely to fail.
 
 ## References
 
@@ -101,6 +101,7 @@ Ultimately a system is built to be useful, and relevance is the measurable stand
 - Belkin, N. J. (1980). Anomalous states of knowledge as a basis for information retrieval. *Canadian Journal of Information Science*, 5, 133–143.
 - Cooper, W. S. (1971). A definition of relevance for information retrieval. *Information Storage and Retrieval*, 7(1), 19–37.
 - Harter, S. P. (1992). Psychological relevance and information science. *Journal of the American Society for Information Science*, 43(9), 602–615.
+- Hersh, W., Turpin, A., Price, S., Chan, B., Kraemer, D., Sacherek, L., and Olson, D. (2000). Do batch and user evaluations give the same results? In *Proceedings of SIGIR 2000*, 17–24.
 - Joachims, T., Granka, L., Pan, B., Hembrooke, H., and Gay, G. (2005). Accurately interpreting clickthrough data as implicit feedback. In *Proceedings of SIGIR 2005*, 154–161.
 - Kuhlthau, C. C. (1991). Inside the search process: Information seeking from the user's perspective. *Journal of the American Society for Information Science*, 42(5), 361–371.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 8.1, 8.5, and 8.6. Cambridge University Press.
@@ -108,5 +109,6 @@ Ultimately a system is built to be useful, and relevance is the measurable stand
 - Saracevic, T. (1975). Relevance: A review of and a framework for the thinking on the notion in information science. *Journal of the American Society for Information Science*, 26(6), 321–343.
 - Saracevic, T. (2007). Relevance: A review of the literature and a framework for thinking on the notion in information science. Part II: Nature and manifestations of relevance. *Journal of the American Society for Information Science and Technology*, 58(13), 1915–1933.
 - Taylor, R. S. (1968). Question-negotiation and information seeking in libraries. *College and Research Libraries*, 29(3), 178–194.
+- Turpin, A. H., and Hersh, W. (2001). Why batch and user evaluations do not give the same results. In *Proceedings of SIGIR 2001*, 225–231.
 - Voorhees, E. M. (2000). Variations in relevance judgments and the measurement of retrieval effectiveness. *Information Processing and Management*, 36(5), 697–716.
 - Wilson, P. (1973). Situational relevance. *Information Storage and Retrieval*, 9(8), 457–471.

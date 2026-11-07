@@ -13,7 +13,7 @@ This article follows a single query through that process. It builds on the gener
 
 ### Short queries, quick decisions
 
-Studies of search logs established early what web queries look like. In an analysis of nearly a billion AltaVista queries, Silverstein, Henzinger, Marais, and Moricz (1999) found an average query length of about 2.35 terms. In 85 percent of cases the user looked only at the first page of results, and most sessions contained a single query. Later studies of other engines found similar figures. Query lengths have grown somewhat since, especially with spoken and conversational queries, but the core pattern holds. A query is a few words, most people read only the top of the results, and the system has a single chance to get the first few results right.
+Studies of search logs established early what web queries look like. In an analysis of about a billion search requests to AltaVista, Silverstein, Henzinger, Marais, and Moricz (1999) found an average query length of about 2.35 terms. In 85 percent of cases the user looked only at the first page of results, and most sessions contained a single query. Later studies of other engines found similar figures. Query lengths have grown somewhat since, especially with spoken and conversational queries, but the core pattern holds. A query is a few words, most people read only the top of the results, and the system has a single chance to get the first few results right.
 
 Two consequences follow. First, the system must infer most of the need, because the query states little of it. Second, ranking quality at the top of the list matters far more than quality deeper down. Evaluation measures for web search, introduced in [[retrieval-evaluation|evaluation]], weight the top positions heavily for this reason.
 
@@ -51,7 +51,7 @@ The trade-off is the familiar one between recall and precision, applied at the s
 
 The rewritten query is executed against the [[inverted-index|inverted index]]. On the web, even a precise query matches far too many pages to score carefully. A two-word query can match millions. The engine therefore first retrieves a manageable set of **candidates** using a fast, simple criterion, and ranks only those carefully.
 
-Several techniques keep this step fast. Most web engines treat a multi-word query as a conjunction by default, retrieving pages that contain all the terms, and relax the condition only if too few pages match. Postings lists can be ordered so that the highest-quality or highest-scoring documents appear first, allowing the engine to stop reading a list early once it has enough good candidates. The index can also be divided into **tiers**: a small first tier holds the highest-quality pages and answers most queries, and the larger tiers are consulted only when the first returns too few results (Manning, Raghavan, and Schütze, 2008, §7.2). The aim at this stage is high recall at low cost: it must not lose the documents that would rank highest, but it does not need to order them correctly.
+Most web engines treat a multi-word query as a conjunction by default, retrieving pages that contain all the terms, and relax the condition only if too few pages match. Tiered indexes and early termination, described in [[search-at-scale|search at scale]], keep this step fast. The aim at this stage is high recall at low cost: it must not lose the documents that would rank highest, but it does not need to order them correctly.
 
 ## Ranking with many signals
 
@@ -75,7 +75,7 @@ Some signals become important only for certain queries. Freshness barely matters
 
 No hand-written formula combines this many signals well across every kind of query. Web engines use [[learning-to-rank|learning to rank]]: each candidate becomes a vector of signal values, and a model trained on human relevance judgments and on behavioral data learns how to combine them. The classical retrieval models of this course survive inside these systems as features: BM25 computed over each field is among the strongest inputs.
 
-Ranking is also done in stages. A cheap function scores all candidates, and progressively more expensive models, up to neural models that read the query and page text together, re-rank only the best few hundred (Wang, Lin, and Metzler, 2011). The [[search-at-scale|scale article]] describes this cascade in more detail.
+Ranking is also done in stages: a cheap function scores all candidates, and progressively more expensive models re-rank smaller and smaller subsets (Wang, Lin, and Metzler, 2011). In current systems the final stages include neural models that read the query and page text together. The [[search-at-scale|scale article]] describes this cascade in more detail.
 
 ## Assembling the results page
 
@@ -89,7 +89,7 @@ Results are also checked against one another, not only against the query. For an
 
 ### Snippets
 
-Each result is shown with a title, a URL, and a **snippet**. Tombros and Sanderson (1998) showed that query-biased summaries, built from the passages of a document that contain the query terms, let users judge relevance more accurately and quickly than fixed summaries such as the first lines of a page. For the query `symptoms of influenza`, a snippet listing the symptoms helps the user choose a result and may answer the question without a click. Generating snippets requires the document text, so engines keep a compressed copy of each page and generate snippets only for the few results actually shown (Turpin, Tsegay, Hawking, and Williams, 2007).
+The query-dependent snippets described in the [[search-engine-architecture|architecture article]] are not only a convenience. Tombros and Sanderson (1998) showed that query-biased summaries let users judge relevance more accurately and quickly than fixed summaries such as the first lines of a page. On the web they also change what a click means: a snippet that answers the question removes the need to click at all, so a query with no clicks may be a success rather than a failure. Generating snippets requires the document text, so engines keep a compressed copy of each page and generate snippets only for the few results actually shown (Turpin, Tsegay, Hawking, and Williams, 2007).
 
 ### Beyond ten links
 
@@ -99,7 +99,7 @@ A modern results page is assembled from several sources. **Vertical** results, s
 
 The results page is also a measurement. The engine logs the query, the ranking, and the user's behavior: which results were clicked, how long the user stayed on a page before returning, and whether they reformulated the query. A query rewritten immediately suggests the first ranking failed. A click followed by a long visit and no further search suggests success. These logs train the spelling corrector, the query rewriter, the intent classifiers, and the ranking model itself. They also feed controlled experiments, in which a small fraction of traffic sees a modified ranker and its behavior is compared with that of users who see the current one.
 
-The loop has hazards. A page that ranks highly is clicked more because it ranks highly, and a model trained naively on clicks learns to keep it there. Engines counter this by correcting for position bias, by randomizing some rankings to collect unbiased evidence, and by combining behavioral data with judgments from trained human raters. The loop also creates an incentive for manipulation, since anyone who can fake clicks or links can influence rankings. That is why web search has always been, in part, an adversarial problem.
+The loop has hazards. Because of the position bias described in the [[relevance|relevance article]], a model trained naively on clicks learns to keep its current top results where they are. Engines counter this by correcting for position bias, by randomizing some rankings to collect unbiased evidence, and by combining behavioral data with judgments from trained human raters. The loop also creates an incentive for manipulation, since anyone who can fake clicks or links can influence rankings. That is why web search has always been, in part, an adversarial problem.
 
 ## Summary
 
@@ -125,7 +125,7 @@ The classical models covered in the rest of the course appear inside this proces
 - Cucerzan, S., and Brill, E. (2004). Spelling correction as an iterative process that exploits the collective knowledge of web users. In *Proceedings of EMNLP 2004*, 293–300.
 - Dong, A., Chang, Y., Zheng, Z., Mishne, G., Bai, J., Zhang, R., Buchner, K., Liao, C., and Diaz, F. (2010). Towards recency ranking in web search. In *Proceedings of WSDM 2010*, 11–20.
 - Jones, R., Rey, B., Madani, O., and Greiner, W. (2006). Generating query substitutions. In *Proceedings of WWW 2006*, 387–396.
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, chapters 7, 19, and 21. Cambridge University Press.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, chapters 19 and 21. Cambridge University Press.
 - Ntoulas, A., Najork, M., Manasse, M., and Fetterly, D. (2006). Detecting spam web pages through content analysis. In *Proceedings of WWW 2006*, 83–92.
 - Rose, D. E., and Levinson, D. (2004). Understanding user goals in web search. In *Proceedings of WWW 2004*, 13–19.
 - Silverstein, C., Henzinger, M., Marais, H., and Moricz, M. (1999). Analysis of a very large web search engine query log. *SIGIR Forum*, 33(1), 6–12.

@@ -25,7 +25,7 @@ The **query process** runs online, once for each query:
 2. **Ranking** uses the index to find candidate documents and orders them by an estimate of relevance.
 3. **Evaluation** logs and measures what happened, so that the system can be monitored and improved.
 
-The course presents the same structure as a pipeline:
+The same structure is often drawn as a single pipeline:
 
 ```text
 crawl → parse and analyze → index → parse and expand query → retrieve and rank → present results
@@ -142,7 +142,7 @@ The pipeline diagram suggests independent stages, each passing its output to the
 | Phrase and proximity queries | The position of each occurrence of each term |
 | Field weighting (title versus body) | Postings separated by field, or field information in each posting |
 
-None of these can be added at query time. If term positions were not stored, the query `"new york university"` cannot be distinguished from a document that mentions *new* in one paragraph and *York University* in another, short of re-reading every candidate document. Adding the capability means rebuilding the index. A positional index is typically two to four times larger than one that records only document IDs and frequencies (Manning, Raghavan, and Schütze, 2008, §2.4), so the decision trades storage and speed for query capability, and it has to be made before the system is in use.
+None of these can be added at query time. If term positions are not stored, then for the phrase query `"new york university"` a document containing the phrase cannot be distinguished from one that mentions *new* in one paragraph and *York University* in another, short of re-reading every candidate document. Adding the capability means rebuilding the index. A positional index is typically two to four times larger than one that records only document IDs and frequencies (Manning, Raghavan, and Schütze, 2008, §2.4), so the decision trades storage and speed for query capability, and it has to be made before the system is in use.
 
 **Analysis errors cannot be repaired downstream.** If the stemmer conflates *university* and *universe*, no ranking function can tell them apart, because the index no longer contains the distinction. If it fails to conflate *warmer* and *warm*, no ranking function can recover the match. Choosing stop words has the same character: removing *the* and *who* saves space but makes the band *The Who* unsearchable. These decisions sit at the start of the pipeline and are easy to overlook, but they bound the effectiveness of everything after them.
 

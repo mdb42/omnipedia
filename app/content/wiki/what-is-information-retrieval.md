@@ -52,7 +52,7 @@ A system that matches only literal terms will therefore miss a large share of th
 - normalizing words so that variants match, as stemming conflates *retrieve*, *retrieval*, and *retrieving* (covered in [[text-processing-and-indexing|text processing]]);
 - weighting terms so that the distinctive ones count most ([[tf-idf|TF-IDF]] and its successors);
 - expanding queries with related terms, from thesauri or from the top results themselves ([[relevance-feedback|relevance feedback]] and [[query-expansion|query expansion]]);
-- controlled vocabularies, in which trained indexers assign standard subject headings, as the U.S. National Library of Medicine does with its Medical Subject Headings;
+- controlled vocabularies, in which each document is assigned standard subject headings, such as the U.S. National Library of Medicine's Medical Subject Headings;
 - representations learned from data, from latent semantic indexing (see [[topic-modeling|topic modeling]]) to the dense neural embeddings used in current systems.
 
 None of these solves the problem completely. Each trades some precision for recall, or some efficiency for effectiveness, and the right trade depends on the collection and its users.
@@ -67,7 +67,7 @@ Retrieval overlaps with several neighboring fields. The boundaries are not sharp
 
 ### Databases
 
-The clearest contrast is with database management systems. C. J. van Rijsbergen (1979, ch. 1) drew it as a distinction between *data retrieval* and *information retrieval*:
+The clearest contrast is with database management systems. C. J. van Rijsbergen (1979, ch. 1) drew it as a distinction between *data retrieval* and *information retrieval*. The table below adapts his comparison:
 
 | | Data retrieval (databases) | Information retrieval |
 |---|---|---|
@@ -100,7 +100,7 @@ That relationship has changed. Retrieval now uses NLP for query understanding, e
 
 A recommender system suggests items without an explicit query, using a person's past behavior, the behavior of similar people, or the features of the items themselves. A list of films "you might like" is a recommendation; a search for `science fiction films about first contact` is retrieval.
 
-Belkin and Croft (1992) argued that the two are "two sides of the same coin." **Information filtering**, in which a standing profile is matched against a stream of new documents, uses the same representations and matching functions as ad hoc retrieval, applied with the roles of query and collection reversed: the query is persistent and the documents arrive over time. Hans Peter Luhn proposed such a system, *selective dissemination of information*, in 1958 (see [[history-of-information-retrieval|the history]]). Modern systems blur the line further. Search results are personalized using a person's history, and recommendations are retrieved by treating the person's profile as an implicit query.
+Recommendation is closely related to **information filtering**, in which a standing profile is matched against a stream of new documents using the same representations and matching functions as retrieval. [[search-applications|Search applications]] describes filtering and its relationship to ad hoc search. Modern systems blur the line further. Search results are personalized using a person's history, and recommendations are retrieved by treating the person's profile as an implicit query.
 
 ### Summary of the distinctions
 
@@ -114,7 +114,7 @@ Several concerns follow from that role, and they appear throughout the later top
 
 **Bias.** Rankings learned from data reproduce the patterns in the data. Safiya Noble (2018) documented searches for terms describing Black women that returned demeaning and sexualized results, an outcome produced by the interaction of popularity signals, advertising, and the content that existed to be ranked. Image searches for occupations have shown similar skews in gender and race.
 
-**Personalization and filter bubbles.** Tailoring results to each person's history improves relevance by most measures, but Eli Pariser (2011) argued that it can also narrow the range of views a person encounters, since the system learns to show more of whatever was clicked before. The size of this effect in practice remains debated. The mechanism itself is not.
+**Personalization and filter bubbles.** Tailoring results to each person's history improves relevance by most measures, but Eli Pariser (2011) argued that it can also narrow the range of views a person encounters, since the system learns to show more of whatever was clicked before. How strongly this happens in practice is still disputed.
 
 **Fairness to providers.** Rankings allocate attention, and attention has economic value. A system that always favors already-popular items concentrates exposure, so that newer or smaller sources struggle to be seen at all, regardless of their quality.
 
@@ -128,7 +128,6 @@ The [[relevance|next article]] examines relevance closely, since every model and
 
 ## References
 
-- Belkin, N. J., and Croft, W. B. (1992). Information filtering and information retrieval: Two sides of the same coin? *Communications of the ACM*, 35(12), 29–38.
 - Croft, W. B., Metzler, D., and Strohman, T. (2010). *Search Engines: Information Retrieval in Practice*, chapter 1. Addison-Wesley.
 - Furnas, G. W., Landauer, T. K., Gomez, L. M., and Dumais, S. T. (1987). The vocabulary problem in human-system communication. *Communications of the ACM*, 30(11), 964–971.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, chapter 1. Cambridge University Press.

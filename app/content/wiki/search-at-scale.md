@@ -5,7 +5,7 @@ tags: information retrieval, web search, distributed systems, efficiency
 topic: information-retrieval-foundations
 ---
 
-In 2003, engineers at Google reported that answering a single query read hundreds of megabytes of data and consumed tens of billions of CPU cycles (Barroso, Dean, and Hölzle, 2003). A single processor of that era, running at one or two gigahertz, would have needed more than ten seconds for that much work. The engine answered in a fraction of a second, thousands of times per second, because each query was split across many machines, and each machine handled only its share. The web has grown by orders of magnitude since, and the same principles still apply.
+In 2003, engineers at Google reported that answering a single query read hundreds of megabytes of data and consumed tens of billions of CPU cycles (Barroso, Dean, and Hölzle, 2003). A single processor of that era, running at one or two gigahertz, would have needed several seconds or more for that much work. The engine answered in a fraction of a second, thousands of times per second, because each query was split across many machines, and each machine handled only its share. The web has grown by orders of magnitude since, and the same principles still apply.
 
 This article describes how retrieval is distributed. It covers how the index is divided among machines, how copies of it absorb query load, how caching avoids repeating work, how ranking is staged so that expensive models see few documents, and how the index is kept current. The ideas apply at every scale. A company running a search cluster with a handful of nodes makes the same decisions as a web search engine, with smaller numbers.
 

@@ -176,7 +176,7 @@ BooleanAnd [('d1', 1.0), ('d2', 1.0)]
 TfIdf [('d1', 0.551), ('d2', 0.551), ('d3', 0.125), ('d4', 0.125)]
 ```
 
-which matches the hand computation in the architecture article. Adding BM25 later means writing one new `Ranker` subclass. It will need the average document length, which can be computed from `doc_length` and `num_docs` or added to the interface as a method. Either way, the analyzer, the index, and the search engine are unchanged.
+which matches the hand computation in the architecture article. Adding BM25 later means writing one new `Ranker` subclass. It also needs the average document length, which the interface above does not provide: a ranker cannot sum `doc_length` without a way to list the documents. The fix is to add one method, such as `avg_doc_length`, to `Index` and implement it once in each index class. That is the normal way an interface grows. A new model reveals a statistic it needs, the index learns to supply it, and the analyzer and search engine are unchanged.
 
 ## Testing
 

@@ -38,7 +38,7 @@ Without links and clicks, enterprise ranking depends on evidence the web lacks o
 - **Metadata**: author, department, document type, creation and modification dates, and the source system. A query for a policy should prefer the official policy repository over a personal folder.
 - **Freshness**: for policies, procedures, and documentation, the newest version is usually the one wanted.
 - **Organizational structure**: documents from the searcher's own team or project, or from colleagues they work with, are more likely to be relevant.
-- **Curated results**: administrators can pin the authoritative answer for frequent queries. Web engines avoid this kind of manual curation, but for an organization's handful of most frequent queries it is often the most effective intervention.
+- **Curated results**: administrators can pin the authoritative answer for frequent queries. Web engines use manual curation sparingly, because their query volume is too large for it, but for an organization's handful of most frequent queries it is often the most effective intervention.
 
 Enterprise search is also where [[search-applications|expert finding]] matters most, since knowing which colleague understands a system is often more valuable than any document about it. Evaluation is difficult for the same reasons ranking is. There are few queries per topic, relevance depends on organizational knowledge, and test collections are hard to build from confidential data. Organizations often rely on indirect measures such as queries that return no results, queries reformulated immediately, and satisfaction surveys.
 

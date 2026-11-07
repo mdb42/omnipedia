@@ -5,7 +5,7 @@ tags: information retrieval, foundations, history
 topic: information-retrieval-foundations
 ---
 
-The methods taught in an information retrieval course were not designed together. Each one answered a specific problem at a specific time, under the constraints of the hardware and the data then available. Inverse document frequency came from a study of why some index terms were more useful than others. BM25 was refined over several years of a competitive evaluation. PageRank answered the problem that text matching alone could not separate good web pages from bad ones. Knowing which problem a method was built for explains both why it works and where it fails.
+The methods taught in an information retrieval course were not designed together. Each one answered a specific problem at a specific time, under the constraints of the hardware and the data then available. Inverse document frequency came from a study of why some index terms were more useful than others. BM25 was refined over several years of a shared evaluation. PageRank answered the problem that text matching alone could not separate good web pages from bad ones. Knowing which problem a method was built for explains both why it works and where it fails.
 
 This article follows the field through its main problems. It draws on the histories by Sanderson and Croft (2012) and Harman (2019), which give fuller accounts.
 
@@ -39,7 +39,7 @@ The first large operational systems used **Boolean retrieval**: a query combines
 
 Boolean retrieval suited these settings. Searches were run by trained intermediaries, typically librarians, who could build long and precise queries. Results were predictable and could be explained, and the computers of the time could evaluate set operations on sorted lists efficiently. The model's weaknesses were also clear. It offers no ranking, so a query either returns too many documents to read or too few to be useful, and the searcher adjusts the query by trial and error. A document that satisfies four of five ANDed terms is excluded entirely.
 
-Professional searchers kept Boolean retrieval for decades. Manning, Raghavan, and Schütze (2008, §1.4) note that Westlaw made ranked natural-language search available in 1992, yet Boolean "terms and connectors" search remained the default for many users well into the 2000s. The [[boolean-retrieval|Boolean retrieval topic]] covers the model and its query processing.
+Professional searchers kept Boolean retrieval for decades after ranked alternatives appeared, for reasons described in [[search-in-professional-domains|search in professional domains]]. The [[boolean-retrieval|Boolean retrieval topic]] covers the model and its query processing.
 
 ## Ranking
 
@@ -67,11 +67,11 @@ The answer was to use the structure of the web itself. A hyperlink is a judgment
 
 The web also brought query logs. A search engine serving millions of people records which queries they issue, which results they click, and when they reformulate. These logs provided a new source of evidence about relevance, and at a scale no assessor pool could match.
 
-Statistical **language models** for retrieval appeared in the same period (Ponte and Croft, 1998). Instead of estimating the probability of relevance, they rank documents by the probability that a language model estimated from the document would generate the query. This gave the field a third principled family of models alongside vector space and probabilistic relevance.
+Statistical **[[language-models-for-retrieval|language models]]** for retrieval appeared in the same period (Ponte and Croft, 1998). Instead of estimating the probability of relevance, they rank documents by the probability that a language model estimated from the document would generate the query. This gave the field a third principled family of models alongside vector space and probabilistic relevance.
 
 ## Learning to rank
 
-By the 2000s, web search engines used hundreds of signals: several text-matching scores for different fields, link-based authority, freshness, URL structure, click statistics, and spam indicators. Combining them by hand-tuned formulas did not scale. **Learning to rank** treats the combination as a supervised machine learning problem: given queries, documents represented as feature vectors, and relevance labels, learn a function that orders documents well. Early work dates to Fuhr (1989), but the approach became standard in industry in the mid-2000s with methods such as RankNet (Burges et al., 2005) and the gradient-boosted tree rankers that followed it. Liu (2009) surveys the methods. The classical models did not disappear; their scores became features in the learned ranker.
+By the 2000s, web search engines used hundreds of signals: several text-matching scores for different fields, link-based authority, freshness, URL structure, click statistics, and spam indicators. Combining them by hand-tuned formulas did not scale. **[[learning-to-rank|Learning to rank]]** treats the combination as a supervised machine learning problem: given queries, documents represented as feature vectors, and relevance labels, learn a function that orders documents well. Early work dates to Fuhr (1989), but the approach became standard in industry in the mid-2000s with methods such as RankNet (Burges et al., 2005) and the gradient-boosted tree rankers that followed it. Liu (2009) surveys the methods. The classical models did not disappear; their scores became features in the learned ranker.
 
 ## Neural retrieval
 
@@ -105,7 +105,6 @@ Three patterns run through this history and recur throughout the course.
 - Luhn, H. P. (1957). A statistical approach to mechanized encoding and searching of literary information. *IBM Journal of Research and Development*, 1(4), 309–317.
 - Luhn, H. P. (1958). The automatic creation of literature abstracts. *IBM Journal of Research and Development*, 2(2), 159–165.
 - Luhn, H. P. (1958). A business intelligence system. *IBM Journal of Research and Development*, 2(4), 314–319.
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, section 1.4. Cambridge University Press.
 - Maron, M. E., and Kuhns, J. L. (1960). On relevance, probabilistic indexing and information retrieval. *Journal of the ACM*, 7(3), 216–244.
 - Nogueira, R., and Cho, K. (2019). Passage re-ranking with BERT. arXiv:1901.04085.
 - Ponte, J. M., and Croft, W. B. (1998). A language modeling approach to information retrieval. In *Proceedings of SIGIR 1998*, 275–281.
