@@ -1,0 +1,104 @@
+---
+title: Feature Selection
+summary: Choosing which terms a classifier should use. Why to select features, mutual information and the χ² statistic computed on the textbook's worked example, frequency-based selection, the terms each method picks for a Reuters category, how selection affects accuracy on Reuters, and the pitfalls of selecting features on test data.
+tags: information retrieval, text classification, feature selection, mutual information
+topic: text-classification
+---
+
+The training stories of the Reuters-21578 collection contain 18,135 distinct terms after stemming. A classifier deciding whether a story is about grain does not need most of them. *Wheat*, *tonne*, *corn*, and *USDA* say a great deal about grain, while *Tuesday* and *spokesman* say nothing. **Feature selection** keeps a subset of the terms and discards the rest before the classifier is trained. This article explains the reasons for doing so, the two standard measures for choosing terms, and what selection actually does to accuracy on Reuters, which turns out to be less than the textbook suggests.
+
+## Why select features
+
+Feature selection serves two purposes (Manning, Raghavan, and Schütze, 2008, §13.5):
+
+- **Efficiency.** Fewer features mean smaller models and faster training and classification. For methods whose cost grows with the number of features, the saving can be large.
+- **Removing noise features.** A term that by chance occurs more often in one class's training documents can mislead the classifier on new documents, a form of overfitting. Removing such **noise features** can improve accuracy.
+
+The usual procedure is simple. For each class, compute a utility score for every term, rank the terms by it, and keep the top $k$. In a multilabel setting, each binary classifier gets its own set of features. The measures differ in what "utility" means.
+
+## Mutual information
+
+**Mutual information** (MI) measures how much knowing whether a term occurs in a document reduces uncertainty about whether the document belongs to the class. Let $U$ be a random variable that is 1 if the document contains term $t$ and 0 otherwise, and $C$ one that is 1 if the document is in class $c$ and 0 otherwise. Then
+
+$$I(U; C) = \sum_{e_t \in \{1, 0\}} \sum_{e_c \in \{1, 0\}} P(U = e_t, C = e_c) \log_2 \frac{P(U = e_t, C = e_c)}{P(U = e_t)\, P(C = e_c)}.$$
+
+The measure is zero when the term's occurrence is independent of the class and largest when the term predicts the class perfectly. In terms of document counts $N_{11}$ (documents containing the term and in the class), $N_{10}$ (containing the term, not in the class), $N_{01}$ (in the class, not containing the term), and $N_{00}$ (neither), with $N$ the total, it is
+
+$$I = \frac{N_{11}}{N} \log_2 \frac{N N_{11}}{N_{1.} N_{.1}} + \frac{N_{01}}{N} \log_2 \frac{N N_{01}}{N_{0.} N_{.1}} + \frac{N_{10}}{N} \log_2 \frac{N N_{10}}{N_{1.} N_{.0}} + \frac{N_{00}}{N} \log_2 \frac{N N_{00}}{N_{0.} N_{.0}},$$
+
+where $N_{1.} = N_{11} + N_{10}$ is the number of documents containing the term, $N_{.1} = N_{11} + N_{01}$ the number in the class, and similarly for $N_{0.}$ and $N_{.0}$. A cell with a count of zero contributes zero, since $x \log x \to 0$ as $x \to 0$. The other three cells must still be included. Skipping the whole term when one cell is zero is a common implementation mistake.
+
+### A worked example
+
+Manning, Raghavan, and Schütze (2008, §13.5.1) take the class *poultry* and the term *export* in a Reuters collection:
+
+| | In *poultry* | Not in *poultry* |
+|---|---|---|
+| Contains *export* | $N_{11} = 49$ | $N_{10} = 27{,}652$ |
+| Lacks *export* | $N_{01} = 141$ | $N_{00} = 774{,}106$ |
+
+With $N = 801{,}948$, the formula gives $I \approx 0.0001105$ bits. The value is tiny in absolute terms because *poultry* is a rare class, so even a perfect predictor of it could remove little uncertainty about a random document. Only the ranking of MI values among terms matters for selection.
+
+Mutual information in this sense, an expectation over all four cells, is what other authors call **information gain**. The name "mutual information" is sometimes used instead for the *pointwise* quantity $\log \frac{P(t, c)}{P(t)\,P(c)}$, which looks at only one cell. In Yang and Pedersen's (1997) comparison, information gain was among the best selection measures and pointwise mutual information among the worst, because it favors rare terms. Comparisons across papers should check which quantity is meant.
+
+## The χ² statistic
+
+The **χ² test** of independence asks whether the term's occurrence and the class's occurrence are independent. It compares the observed count in each cell with the count expected if they were:
+
+$$X^2 = \sum_{e_t \in \{0, 1\}} \sum_{e_c \in \{0, 1\}} \frac{(N_{e_t e_c} - E_{e_t e_c})^2}{E_{e_t e_c}},$$
+
+where the expected count $E_{e_t e_c}$ is $N$ times the product of the two marginal probabilities. For a two-by-two table there is a direct formula:
+
+$$X^2 = \frac{N (N_{11} N_{00} - N_{10} N_{01})^2}{(N_{11} + N_{01})(N_{11} + N_{10})(N_{10} + N_{00})(N_{01} + N_{00})}.$$
+
+For *export* and *poultry*, the expected count of documents in both is
+
+$$E_{11} = N \times \frac{N_{1.}}{N} \times \frac{N_{.1}}{N} \approx 6.6,$$
+
+but 49 are observed. The formula gives $X^2 \approx 284$, far above 10.83, the value needed to reject independence at the 0.001 level. *Export* is strongly associated with *poultry*, as one might expect for a category about the poultry trade.
+
+χ² is a statistical test used here as a ranking score, and it has a known weakness for that use. Its significance values are unreliable for terms with very small expected counts, so it tends to over-rank rare terms. In practice this matters less than one might fear, since what is used is the ranking, not the significance level.
+
+## Frequency
+
+The simplest measure keeps the terms that occur in the most documents of the class. It is cheap, and it removes rare terms that are likely to be noise. But it also keeps common words that occur everywhere, which have no power to distinguish the class.
+
+## What each method selects
+
+For the Reuters category *grain*, the ten terms each method chose from the training stories, after stemming:
+
+| Method | Top ten terms |
+|---|---|
+| Mutual information | agricultur, corn, crop, depart, export, grain, lt, tonn, usda, wheat |
+| χ² | agricultur, barlei, corn, crop, farmer, grain, maiz, tonn, usda, wheat |
+| Frequency | agricultur, corn, export, from, grain, ha, mln, tonn, wheat, year |
+
+χ² picks the most specific vocabulary, such as *barley*, *maize*, and *farmer*. Frequency picks generic words that happen to be common in grain stories, such as *from*, *has* (stemmed to `ha`), *mln*, and *year*. Mutual information's list includes `lt`, which is not a word at all. It is a fragment of the HTML entity `&lt;`, used in the Reuters text to encode the angle brackets around company names. Because company names are rare in grain stories and common elsewhere, its *absence* is informative, and mutual information, which rewards negative as well as positive association, ranks it highly. The example is a reminder that feature selection inherits every artifact of [[tokenization|tokenization]].
+
+## The effect on accuracy
+
+Multinomial Naive Bayes was trained on the ten largest Reuters categories with the top $k$ features per category under each measure, and evaluated on the standard test stories:
+
+| Features per category | MI micro / macro F1 | χ² micro / macro F1 | Frequency micro / macro F1 |
+|---|---|---|---|
+| 10 | 0.781 / 0.686 | 0.787 / 0.638 | 0.742 / 0.652 |
+| 50 | 0.680 / 0.557 | 0.798 / 0.716 | 0.771 / 0.659 |
+| 100 | 0.676 / 0.548 | 0.746 / 0.651 | 0.776 / 0.666 |
+| 500 | 0.710 / 0.576 | 0.711 / 0.576 | 0.792 / 0.668 |
+| 1,000 | 0.735 / 0.602 | 0.723 / 0.587 | 0.778 / 0.649 |
+| 5,000 | 0.779 / 0.650 | 0.781 / 0.654 | 0.807 / 0.686 |
+| All 18,135 | 0.835 / 0.721 | | |
+
+In this setup, no feature set beat using all the features. The textbook reports a curve on Reuters that peaks at a few hundred features and then declines (Manning, Raghavan, and Schütze, 2008, §13.5). That pattern did not appear here, and the curves are not even monotonic. The likely reason is the multinomial model's sensitivity to how many of a document's tokens survive selection. With a restricted vocabulary, many test documents keep only a handful of tokens, and the decision rests on very little evidence.
+
+The results still show the main practical value of selection. With only 50 features per category, 0.3 percent of the vocabulary, χ² selection came within 0.005 of the full model's macro-F1. Yang and Pedersen (1997) reported the same finding with other classifiers: information gain and χ² could remove the great majority of terms with little or no loss of accuracy. Selection buys efficiency cheaply, and whether it also improves accuracy depends on the classifier, the collection, and the measure. Forman (2003), in a larger comparison, found the best measure depended on the goal, and that measures differed most when classes were small. The [[bernoulli-naive-bayes|Bernoulli model]], whose scores multiply over every vocabulary term, benefits from selection far more than the multinomial model does.
+
+## Selecting on training data only
+
+Feature selection uses the class labels, so it is part of training. Selecting features using all the labeled data, then splitting the data for training and testing or for cross-validation, lets the test labels influence which features the classifier sees. Test results then overstate how the classifier will do on new data. Selection must be repeated inside each training split, using only that split's labels (see [[classification-evaluation|evaluating classifiers]]).
+
+## References
+
+- Forman, G. (2003). An extensive empirical study of feature selection metrics for text classification. *Journal of Machine Learning Research*, 3, 1289–1305.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, section 13.5. Cambridge University Press.
+- Yang, Y., and Pedersen, J. O. (1997). A comparative study on feature selection in text categorization. In *Proceedings of ICML 1997*, 412–420.
