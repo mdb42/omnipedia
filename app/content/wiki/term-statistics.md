@@ -71,11 +71,11 @@ For the Reuters RCV1 collection, Manning, Raghavan, and Schütze fit $k = 44$ an
 
 $$M = 44 \times 1{,}000{,}020^{0.49} \approx 38{,}323$$
 
-distinct terms. The actual count is 38,365, a close fit. Extrapolating to the whole collection, roughly 800,000 documents averaging about 200 tokens each, or 160 million tokens, predicts
+distinct terms. The actual count is 38,365, a close fit. Extrapolating to the whole collection, which the textbook describes as about $10^{8}$ tokens, predicts
 
-$$M = 44 \times (1.6 \times 10^{8})^{0.49} \approx 460{,}756$$
+$$M = 44 \times (10^{8})^{0.49} \approx 365{,}976$$
 
-terms, which is in the range of the collection's actual vocabulary of about 400,000 terms after normalization.
+terms, close to the collection's actual vocabulary of about 400,000 terms.
 
 ### Consequences for indexing
 
@@ -118,6 +118,7 @@ def heaps_fit(stream, every=1000):
     return 10 ** log_k, b
 
 
+texts = [...]  # the documents, as a list of strings
 stream = [t for text in texts for t in tokens(text)]
 counts = Counter(stream)
 print(zipf_slope(counts), heaps_fit(stream))

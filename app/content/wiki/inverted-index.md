@@ -99,7 +99,7 @@ Sorting is the expensive step. For a collection whose pairs fit in memory, it is
 The dictionary is consulted for every query term, so it must support fast lookup. There are two main choices (Manning, Raghavan, and Schütze, 2008, §3.1):
 
 - A **hash table** maps each term directly to its entry, giving lookup in constant expected time. It cannot find terms by prefix, since similar terms hash to unrelated positions, and it must be rebuilt or resized as the vocabulary grows.
-- A **search tree**, usually a B-tree in disk-based systems, keeps terms in sorted order. Lookup takes logarithmic time, and the tree supports prefix and range queries, such as all terms beginning with *auto*, which [[spelling-correction|wildcard and spelling queries]] need.
+- A **search tree**, usually a B-tree in disk-based systems, keeps terms in sorted order. Lookup takes logarithmic time, and the tree supports prefix and range queries, such as all terms beginning with *auto*, which [[spelling-correction|spelling correction]] and wildcard queries need.
 
 Large systems often use a sorted array of terms, searched by binary search and stored compactly, as described in [[index-compression|index compression]]. Since the dictionary is much smaller than the postings, it can usually be kept in memory even when the postings cannot.
 
@@ -113,7 +113,7 @@ A posting can carry more than a docID, and what it carries determines what the s
 |---|---|
 | docID only | [[boolean-retrieval|Boolean retrieval]] |
 | docID and term frequency | Weighted ranking such as [[tf-idf|TF-IDF]] and [[okapi-bm25|BM25]] |
-| docID, term frequency, and positions | Phrase and proximity queries, through a positional index |
+| docID, term frequency, and positions | Phrase and proximity queries, through a [[boolean-retrieval|positional index]] |
 | Any of the above, separated by field | Searching or weighting titles, headings, or anchor text separately |
 
 Collection-level statistics live elsewhere: the dictionary stores each term's document frequency, and a separate table stores each document's length and any document-level scores. Most systems also keep a **forward index**, mapping each document to its terms, or a copy of the document text, for generating snippets and computing features that depend on the whole document.

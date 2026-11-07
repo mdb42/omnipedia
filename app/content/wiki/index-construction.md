@@ -40,7 +40,7 @@ BSBI has a weakness: it needs the mapping from terms to termIDs for the whole co
 
 Because each block has its own dictionary of actual terms, no global termID mapping is needed, and blocks can be arbitrarily large given enough memory. Because postings are appended directly to the list for their term, the pairs never need sorting. Only each block's distinct terms are sorted, and there are far fewer of those. Documents are processed in docID order, so each list is already sorted by docID. The running time is linear in the collection size, $\Theta(T)$. Postings can also be compressed as blocks are written, which reduces the disk traffic of the merge.
 
-The algorithm is simple enough that most straightforward indexers, including the dictionary-of-lists indexers written in course projects, are essentially SPIMI without the block flushing. They work until the collection outgrows memory. The [[building-an-indexing-pipeline|pipeline article]] discusses this in the context of my own homework.
+The algorithm is simple enough that most straightforward indexers, including the indexers built on a dictionary of lists or sets in course projects, are essentially SPIMI without the block flushing. They work until the collection outgrows memory. The [[building-an-indexing-pipeline|pipeline article]] discusses this in the context of my own homework.
 
 ## Distributed indexing
 

@@ -5,7 +5,7 @@ tags: information retrieval, text processing, stemming, algorithms
 topic: text-processing-and-indexing
 ---
 
-Martin Porter's suffix-stripping algorithm (Porter, 1980) is short enough to print on two pages, and it has been the default English stemmer in retrieval systems for over four decades. Its rules are simple, but the way they are conditioned is clever. Each rule removes or replaces a suffix only if what remains is long enough, measured in a specific way, to be plausibly a stem. That condition is what lets the algorithm turn *replacement* into `replac` while leaving *cement* alone.
+Martin Porter's suffix-stripping algorithm (Porter, 1980) is short enough to print on two pages, and it has been the default English stemmer in retrieval systems for over four decades. Its rules are simple, and their power comes from how they are conditioned. Each rule removes or replaces a suffix only if what remains is long enough, measured in a specific way, to be plausibly a stem. That condition is what lets the algorithm turn *replacement* into `replac` while leaving *cement* alone.
 
 This article presents the algorithm in full, following Porter's paper and using its own examples, then traces several words through it. The [[stemming-and-lemmatization|stemming and lemmatization]] article compares Porter's algorithm with other stemmers and summarizes its effect on retrieval.
 
@@ -178,13 +178,9 @@ All these stems were checked against the NLTK implementation of the original alg
 
 ## Strengths and faults
 
-Porter's own evaluation reduced a vocabulary of 10,000 words to 6,370 distinct stems, merging about a third of the words, and he reported retrieval performance on a standard test collection comparable to a far more elaborate suffix-removal system (Porter, 1980). The algorithm's strengths are its compactness, its speed (one pass per step, with no dictionary), and its conservatism compared with iterative stemmers such as Lancaster.
+Porter's own evaluation reduced a vocabulary of 10,000 words to 6,370 distinct stems, merging about a third of the words, and he reported retrieval performance on a standard test collection comparable to a far more elaborate suffix-removal system (Porter, 1980). It needs no dictionary and runs in one pass per step, and it conflates far less aggressively than iterative stemmers such as Lancaster. Its typical errors, over-stemming derived words such as *general* and *generous* and under-stemming irregular forms such as *ran* and *run*, are described in [[stemming-and-lemmatization|stemming and lemmatization]]. The original algorithm also gives odd results on some short words: *news* becomes `new`, *was* becomes `wa`, and *ice* becomes `ic`.
 
-Its faults are well documented:
-
-- **Over-stemming of derivations.** All seven forms *operate*, *operating*, *operates*, *operation*, *operative*, *operatives*, and *operational* reduce to `oper`. *General* and *generous* reduce to `gener`, and *university* and *universe* to `univers`.
-- **Under-stemming of irregular forms.** *Ran* and *run*, *better* and *good*, *corpora* and *corpus* are untouched. No suffix rule can relate them.
-- **Odd results on short words.** In the original algorithm, *news* becomes `new`, *was* becomes `wa`, and *ice* becomes `ic`.
+One further property matters in practice: the algorithm is not **idempotent**. Applying it to its own output can shorten a stem further, so *university* becomes `univers`, and `univers` becomes `univ`. Code that stems a term that has already been stemmed will look up the wrong term, as [[building-an-indexing-pipeline|my first indexer]] did.
 
 ## Implementations and variants
 

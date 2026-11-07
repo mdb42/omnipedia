@@ -57,7 +57,7 @@ A **k-gram index** maps each sequence of $k$ characters to the dictionary terms 
 | boardroom | `$b` `bo` `rd` | 12 | 0.250 |
 | abroad | `d$` | 11 | 0.091 |
 
-Terms above a threshold, say 0.4, are kept. Only they are compared by edit distance: *board*, *bored*, and *lord* are at distance 1 from `bord`, and *border* is at distance 2. The remaining tie among *board*, *bored*, and *lord* is broken by frequency, following the second principle. The k-gram index is built once, from the dictionary, and it is small, because it indexes terms rather than documents. The same structure also supports **wildcard queries** such as `bo*d`, by intersecting the postings of the k-grams the pattern requires.
+Terms above a threshold, say 0.4, are kept. Only they are compared by edit distance: *board*, *bored*, and *lord* are at distance 1 from `bord`, and *border* is at distance 2. The remaining tie among *board*, *bored*, and *lord* is broken by frequency, following the second principle. The k-gram index is built once, from the dictionary, and it is small, because it indexes terms rather than documents. The same structure also supports **wildcard queries** such as `bo*d`. Intersecting the postings of the k-grams the pattern requires, here `$b`, `bo`, and `d$`, yields candidates such as *board*, *bold*, and *bored*. The candidates must then be checked against the pattern itself, since a term can contain all the required k-grams without matching it. *Billboard* begins with *b*, contains *bo*, and ends with *d*, so it has all three k-grams, but it does not begin with *bo* (Manning, Raghavan, and Schütze, 2008, §3.2).
 
 ## Context-sensitive correction
 
@@ -89,7 +89,7 @@ Some results, computed with this procedure:
 | Lee, Leigh | L000, L200 |
 | Chebyshev, Tchebycheff | C121, T212 |
 
-The failures are as instructive as the successes. Soundex keeps the first letter, so variants that differ in their first letter, such as *Chebyshev* and *Tchebycheff*, can never match. It also knows nothing about silent letters, so the *gh* in *Leigh* separates it from *Lee*. More elaborate algorithms such as Metaphone apply many more pronunciation rules. Zobel and Dart (1996), comparing methods for matching personal names, found that phonetic codes alone performed worse than string-distance measures, and proposed a measure combining the two. For retrieval, phonetic matching is mainly useful as an additional source of candidates for name searches, not as a replacement for edit distance.
+The failures show the algorithm's assumptions. Soundex keeps the first letter, so variants that differ in their first letter, such as *Chebyshev* and *Tchebycheff*, can never match. It also knows nothing about silent letters, so the *gh* in *Leigh* separates it from *Lee*. More elaborate algorithms such as Metaphone apply many more pronunciation rules. Zobel and Dart (1996), comparing methods for matching personal names, found that phonetic codes alone performed worse than string-distance measures, and proposed a measure combining the two. For retrieval, phonetic matching is mainly useful as an additional source of candidates for name searches, not as a replacement for edit distance.
 
 ## Where correction fits
 

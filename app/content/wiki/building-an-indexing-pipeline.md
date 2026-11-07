@@ -5,7 +5,7 @@ tags: information retrieval, indexing, implementation, Python
 topic: text-processing-and-indexing
 ---
 
-The first assignment in the course was to build an inverted index over a directory of text documents. It had to remove stop words, stem terms, report the most frequent terms and the index's memory use, and save the index for later use. My solution, [HW01 in the information-retrieval repository](https://github.com/mdb42/information-retrieval/tree/main/HW01), does all of that in about 450 lines of Python using NLTK. It works, and on the assignment's collection it produces sensible results. Reading it again after writing the rest of this topic shows how many of the decisions discussed in the earlier articles are made in a few lines of an ordinary indexer, often without being noticed as decisions at all.
+The first assignment in the course was to build an inverted index over a directory of text documents. It had to remove stop words, stem terms, report the most frequent terms and the index's memory use, and save the index for later use. My solution, [HW01 in the information-retrieval repository](https://github.com/mdb42/information-retrieval/tree/main/HW01), does all of that in about 600 lines of Python using NLTK, including a parser for Boolean queries. It works, and on the assignment's collection it produces sensible results. Reading it again after writing the rest of this topic shows how many of the decisions discussed in the earlier articles are made in a few lines of an ordinary indexer, often without being noticed as decisions at all.
 
 This article walks through the pipeline stage by stage. For each stage it describes what the code does, which concept from the topic it embodies, and what I would change. The aim is not to criticize a homework assignment, which met its requirements, but to show where the theory of this topic meets real code.
 
@@ -40,7 +40,7 @@ tokens = [self.stemmer.stem(word.lower())
           if word.isalpha() and word.lower() not in self.stopwords]
 ```
 
-This line performs [[tokenization|tokenization]], [[token-normalization|case folding]], [[stop-words|stop-word removal]], and [[stemming-and-lemmatization|stemming]], in that order. The order is sound: stop words are checked after lowercasing, so *The* and *the* both match the list, and before stemming, so the list is compared with words rather than stems.
+This line performs [[tokenization|tokenization]], [[token-normalization|case folding]], [[stop-words|stop-word removal]], and [[stemming-and-lemmatization|stemming]], in the order recommended in the [[stop-words|stop words]] article.
 
 The `isalpha()` filter has a larger effect than it appears to. It keeps only tokens made entirely of letters. Applied to the example sentence from the [[tokenization|tokenization article]],
 
@@ -52,9 +52,9 @@ NLTK's tokenizer produces fifteen tokens, and `isalpha()` keeps five of them: *l
 
 ## Stemming consistently
 
-The stemmer is NLTK's `PorterStemmer()` with no arguments. By default, that class applies NLTK's extensions to the original Porter algorithm, and it gives different stems from the original for words such as *dying*, *skies*, *news*, and *ice* (see [[porter-stemmer|the Porter stemmer]]). That is fine, provided queries are stemmed by the same object with the same settings. In HW01 they are: the query parser receives the index's stemmer and stop list. It repeats the tokenizing and filtering rules in its own code, though, so the two copies match only as long as nobody changes one of them. In later assignments, as [[designing-a-modular-search-engine|designing a modular search engine]] describes, query processing reached into the index's private preprocessing method to achieve the same guarantee.
+The stemmer is NLTK's `PorterStemmer()` with no arguments. By default, that class applies NLTK's extensions to the original Porter algorithm, and it gives different stems from the original for words such as *dying*, *skies*, *news*, and *ice* (see [[porter-stemmer|the Porter stemmer]]). That is fine, provided queries are stemmed in exactly the same way. In HW01 the query parser takes the index's stop list but creates its own `PorterStemmer()` with the same default settings, and repeats the tokenizing and filtering rules in its own code. Rereading it for this article turned up a bug the duplication made easy to miss: the parser stems each query term twice, once when it tokenizes the query and again when it looks the term up. The Porter stemmer is not idempotent. Stemming a stem can shorten it further: *university* becomes `univers`, and `univers` becomes `univ`. A query for *university* therefore looks up `univ`, which is not in the index, and silently matches nothing. *Decisively* goes from `decis` to `deci` in the same way. Most words survive a second stemming unchanged, which is why the bug passed testing. In later assignments, as [[designing-a-modular-search-engine|designing a modular search engine]] describes, query processing reached into the index's private preprocessing method to achieve the same guarantee.
 
-**What I would change:** make the analyzer, the combination of tokenizer, filter, stop list, and stemmer, a separate object that is saved with the index, so that any program that loads the index also loads the exact analysis that built it.
+**What I would change:** make the analyzer, the combination of tokenizer, filter, stop list, and stemmer, a separate object that is saved with the index, so that any program that loads the index also loads the exact analysis that built it. Queries then pass through that one analyzer exactly once.
 
 ## Representing postings
 
@@ -85,7 +85,7 @@ The index is saved with `pickle` and can be exported to JSON for inspection. Pic
 
 ## Building in parallel
 
-The parallel mode divides the files into chunks, gives each chunk to a worker process with a starting docID, and merges the workers' partial indexes. This is a small-scale version of the distributed indexing described in [[index-construction|index construction]]. Workers parse their portion of the collection independently, and a final step combines the results. Because each chunk receives a contiguous range of docIDs, merging preserves docID order. For a collection of a few thousand short files, the overhead of starting processes and transferring partial indexes between them can outweigh the gain. The benefit appears as collections grow, which is why the later assignments chose between sequential and parallel builds automatically based on the number of documents.
+The parallel mode divides the files into chunks, gives each chunk to a worker process with a starting docID, and merges the workers' partial indexes. It resembles the parsing phase of the distributed indexing described in [[index-construction|index construction]]: workers parse their portions of the collection independently. Unlike MapReduce indexing, which partitions the work by term range and inverts each range in parallel, HW01 divides the work by document and merges all the partial indexes in a single process. Because each chunk receives a contiguous range of docIDs, the merged postings could be kept in docID order if they were stored as sorted lists rather than sets. For a collection of a few thousand short files, the overhead of starting processes and transferring partial indexes between them can outweigh the gain. The benefit appears as collections grow, which is why the later assignments chose between sequential and parallel builds automatically based on the number of documents.
 
 ## Summary of changes
 
@@ -95,11 +95,11 @@ The parallel mode divides the files into chunks, gives each chunk to a worker pr
 | Document order | Directory listing order | Sorted filenames |
 | Skipping files | Different rules in sequential and parallel builds | One shared rule |
 | Token filter | Letters only | Explicit rules for punctuation, digits, apostrophes, and hyphens |
-| Analysis | Stemmer created inside the index | Analyzer object saved with the index and shared with queries |
+| Analysis | Rules duplicated in index and query parser; queries stemmed twice | Analyzer object saved with the index and applied once to each query |
 | Postings | Set of docIDs | Sorted array of docIDs with term frequencies |
 | Storage | Pickle | Documented format with gap and variable byte encoding |
 
-None of these changes was needed to complete the assignment. Each becomes necessary as soon as the collection is larger, messier, or longer-lived than a homework directory, and each corresponds to a principle from earlier in this topic. The indexer then becomes the foundation for the [[boolean-retrieval|Boolean retrieval]] assignment that follows.
+None of these changes was needed to complete the assignment. Each becomes necessary once a collection outgrows a homework directory, and each corresponds to a principle from earlier in this topic. The indexer then becomes the foundation for the [[boolean-retrieval|Boolean retrieval]] assignment that follows.
 
 ## References
 

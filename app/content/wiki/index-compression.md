@@ -51,7 +51,7 @@ Frequent terms, which have the longest lists, have the smallest gaps, often 1. R
 
 ## Variable byte codes
 
-**Variable byte** (VB) encoding uses a whole number of bytes for each gap. The low 7 bits of each byte carry data, and the high bit, the **continuation bit**, marks the last byte of a number. In the convention of Manning, Raghavan, and Schütze, it is set to 1 on the last byte and 0 on the others. To encode a gap, split its binary representation into 7-bit groups:
+**Variable byte** (VB) encoding uses a whole number of bytes for each gap. The low 7 bits of each byte carry data, and the high bit, the **continuation bit**, marks the last byte of a number. In the convention of Manning, Raghavan, and Schütze, it is set to 1 on the last byte and 0 on the others. Many implementations use the opposite convention, setting the bit to 1 when more bytes follow. Either works, as long as the encoder and decoder agree. To encode a gap, split its binary representation into 7-bit groups:
 
 | Gap | VB encoding |
 |---|---|
