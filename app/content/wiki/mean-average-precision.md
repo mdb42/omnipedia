@@ -47,7 +47,7 @@ AP is **top-heavy**: a relevant document contributes more when it is ranked earl
 | Swap ranks 2 and 3, moving the 2nd relevant document from 3 to 2 | 0.589 |
 | Swap ranks 9 and 10, moving the 4th relevant document from 9 to 10 | 0.513 |
 
-Promoting a relevant document by one position near the top raises AP by 0.067. Demoting one by a position near the bottom lowers it by only 0.009.
+A one-position move changes AP by 0.067 near the top of this ranking and by only 0.009 near the bottom.
 
 AP also approximates the **area under the uninterpolated precision-recall curve**, since each relevant document advances recall by $1/R$ and contributes the precision at that point. A single number thus summarizes the entire curve. Buckley and Voorhees (2000) found MAP to be among the most stable measures for comparing systems: it ranks systems consistently across different topic sets, and it distinguishes small differences reliably. That combination is why it became standard.
 
@@ -66,7 +66,7 @@ The arithmetic mean lets large gains on easy queries hide failures on hard ones.
 | System A | 0.40 | 0.40 | 0.40 | 0.02 | 0.305 | 0.189 |
 | System B | 0.38 | 0.38 | 0.38 | 0.20 | 0.335 | 0.324 |
 
-System B is slightly worse on three queries and much better on the fourth, where System A nearly fails. MAP prefers B by a little. The **geometric mean average precision** (GMAP), the geometric mean of the per-query AP values, prefers B by a lot, because a geometric mean is dominated by its smallest values. GMAP was introduced for TREC's Robust track, whose aim was to improve the worst-performing queries rather than the average (Robertson, 2006). An AP of zero makes the geometric mean zero, so in practice a small constant is added to each AP before taking the logarithm.
+System B is slightly worse on three queries and much better on the fourth, where System A nearly fails. MAP prefers B by a little. The **geometric mean average precision** (GMAP), the geometric mean of the per-query AP values, prefers B by a lot, because a geometric mean is dominated by its smallest values. GMAP was introduced in TREC's Robust track, whose aim was to improve the worst-performing queries rather than the average (Voorhees, 2005), and Robertson (2006) later analyzed its properties. An AP of zero makes the geometric mean zero, so in practice a small constant is added to each AP before taking the logarithm.
 
 ## Other user models
 
@@ -79,3 +79,4 @@ Moffat and Zobel (2008) argued that a measure should be based on an explicit mod
 - Moffat, A., and Zobel, J. (2008). Rank-biased precision for measurement of retrieval effectiveness. *ACM Transactions on Information Systems*, 27(1), article 2.
 - Robertson, S. (2006). On GMAP: And other transformations. In *Proceedings of CIKM 2006*, 78–83.
 - Robertson, S. (2008). A new interpretation of average precision. In *Proceedings of SIGIR 2008*, 689–690.
+- Voorhees, E. M. (2005). The TREC robust retrieval track. *SIGIR Forum*, 39(1), 11–20.

@@ -69,18 +69,18 @@ The ranking is nearly ideal. Its main fault is placing a grade-2 document above 
 ## Properties
 
 - **Graded and top-weighted.** nDCG uses the degree of relevance and the position, unlike precision at $k$, which uses neither, and AP, which uses only position.
-- **No total relevant count needed at the cutoff.** nDCG@10 needs grades for the top ten results and an ideal ranking, but not an exhaustive count of relevant documents. That suits large collections where only the top of each ranking is judged.
+- **Focused on the top.** DCG@10 needs grades only for the ten results shown. The ideal ranking still depends on knowing the best-graded documents for the topic, so incomplete judgments can distort nDCG through its denominator, as the pitfalls below explain.
 - **Comparable across queries,** because each query is normalized to its own ideal.
 
 ## Pitfalls
 
-- **Which formula?** The two gain functions give different values, and implementations also differ in their discounts. Järvelin and Kekäläinen's original applied no discount to ranks below the logarithm's base. Published nDCG values are comparable only when the formula is stated, and evaluation tools should be checked for which form they compute.
+- **Which formula?** The two gain functions give different values, and implementations also differ in their discounts. Järvelin and Kekäläinen's original applied no discount to ranks up to the logarithm's base. Published nDCG values are comparable only when the formula is stated, and evaluation tools should be checked for which form they compute.
 - **What counts as ideal?** The ideal ranking should be built from all the judged documents for the query, not only from those the system retrieved. Building it from the retrieved documents alone makes a system that retrieves few relevant documents look perfect.
 - **Queries with nothing relevant.** If no judged document has a positive grade, IDCG is zero and nDCG is undefined. Tools handle this differently, by skipping such queries or by scoring them 0 or 1, which can shift averages.
 
 ## Related measures
 
-**Expected reciprocal rank** (Chapelle, Metzler, Zhang, and Grinspan, 2009) assumes a **cascade** model of users, who read down the ranking and stop as soon as they are satisfied, with highly relevant documents more likely to satisfy them. A highly relevant document near the top then reduces the value of everything below it, since the user has probably stopped. It generalizes [[ranked-retrieval-evaluation|reciprocal rank]] to graded relevance. [[mean-average-precision|Rank-biased precision]] makes a similar assumption with binary relevance. These measures, nDCG, and average precision differ mainly in their assumptions about how people read results, which is why choosing among them means choosing a model of the user.
+**Expected reciprocal rank** (Chapelle, Metzler, Zhang, and Grinspan, 2009) assumes a **cascade** model of users, who read down the ranking and stop as soon as they are satisfied, with highly relevant documents more likely to satisfy them. A highly relevant document near the top then reduces the value of everything below it, since the user has probably stopped. It generalizes [[ranked-retrieval-evaluation|reciprocal rank]] to graded relevance. [[mean-average-precision|Rank-biased precision]] uses a different model, in which the user stops after each result with a fixed probability, whatever the result contained. These measures, nDCG, and average precision differ mainly in their assumptions about how people read results, which is why choosing among them means choosing a model of the user.
 
 ## References
 

@@ -30,7 +30,7 @@ Precision at $k$ is the number of relevant documents in the top $k$ divided by $
 
 ## The precision-recall curve
 
-Plotting precision against recall, one point per rank, gives a **precision-recall curve**. Its characteristic shape is a sawtooth. Each relevant document raises both recall and precision, a step up and to the right. Each nonrelevant document leaves recall unchanged and lowers precision, a drop straight down. In the table, precision rises to 0.667 at rank 3, falls to 0.4 by rank 5, rises to 0.5 at rank 6, and so on.
+Plotting precision against recall, one point per rank, gives a **precision-recall curve**. Its characteristic shape is a sawtooth. Each relevant document raises recall and does not lower precision, a step to the right and usually up. Each nonrelevant document leaves recall unchanged and lowers precision, a drop straight down. In the table, precision rises to 0.667 at rank 3, falls to 0.4 by rank 5, rises to 0.5 at rank 6, and so on.
 
 ### Interpolation
 
@@ -82,7 +82,7 @@ Each measure models a different user:
 | Recall at $k$ | passes the top $k$ to a later stage, or must find everything within $k$ |
 | R-precision | reads as many results as there are relevant documents |
 | Reciprocal rank | stops at the first relevant result |
-| [[mean-average-precision|Average precision]] | keeps reading until all relevant documents are found |
+| [[mean-average-precision|Average precision]] | wants every relevant document, and values finding each one early |
 | [[ndcg|nDCG]] | reads with declining attention, and values some documents more than others |
 
 No measure is correct in general. A measure should be chosen to match the task, and reporting several, as TREC does, shows whether a conclusion depends on the choice.

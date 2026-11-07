@@ -5,7 +5,7 @@ tags: information retrieval, evaluation, implementation, Python
 topic: retrieval-evaluation
 ---
 
-The measures in this topic are short formulas, and implementing them looks trivial. Yet hand-written evaluation code is a common source of wrong results in retrieval experiments. It may divide average precision by the wrong count, or build the ideal ranking for nDCG from the wrong documents. It may break ties differently from the standard tools, or silently skip topics with no relevant documents. Each mistake changes the numbers, often in a direction that flatters the system being tested. This article gives a compact implementation of the main measures, tested against the worked examples in the other articles of this topic, and describes the file formats and standard tools that make results comparable across research groups. The course had no evaluation assignment, so this article supplies the code one would have produced.
+The measures in this topic are short formulas, and implementing them looks trivial. Yet hand-written evaluation code is a common source of wrong results in retrieval experiments. It may divide average precision by the wrong count, or build the ideal ranking for nDCG from the wrong documents. It may break ties differently from the standard tools, or silently skip topics with no relevant documents. Each mistake changes the numbers, often in a direction that flatters the system being tested. This article gives a compact implementation of the main measures, tested against the worked examples in the other articles of this topic, and describes the file formats and standard tools that make results comparable across research groups.
 
 ## The TREC formats
 
@@ -120,11 +120,11 @@ Several details in this code prevent the common mistakes:
 
 The implementation reproduces the worked examples from the other articles. Encoding the two example queries from [[ranked-retrieval-evaluation|evaluating ranked results]] and [[mean-average-precision|mean average precision]] as qrels and run lines, with the never-retrieved relevant document of the first query included in its qrels, and evaluating at $k = 5$:
 
-| Topic | P@5 | R@5 | AP | RR |
-|---|---|---|---|---|
-| 1 | 0.400 | 0.400 | 0.522 | 1.000 |
-| 2 | 0.400 | 0.667 | 0.425 | 0.500 |
-| Mean | 0.400 | 0.533 | 0.474 | 0.750 |
+| Topic | P@5 | R@5 | AP | RR | nDCG@5 |
+|---|---|---|---|---|---|
+| 1 | 0.400 | 0.400 | 0.522 | 1.000 | 0.509 |
+| 2 | 0.400 | 0.667 | 0.425 | 0.500 | 0.478 |
+| Mean | 0.400 | 0.533 | 0.474 | 0.750 | 0.493 |
 
 These match the hand calculations: AP 0.522 and 0.425, MAP 0.474, and MRR 0.75. On the graded example from [[ndcg|nDCG]], `ndcg_at` returns 0.961 with linear gain and 0.949 with exponential gain, again matching. Tests like these, built from small cases computed by hand, are the cheapest protection against evaluation bugs, and every measure should have one.
 

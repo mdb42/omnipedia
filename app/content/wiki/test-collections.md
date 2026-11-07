@@ -5,7 +5,7 @@ tags: information retrieval, evaluation, test collections, TREC
 topic: retrieval-evaluation
 ---
 
-Suppose a new stemmer is proposed, and the question is whether it improves retrieval. Trying it on a few queries and looking at the results is not enough. The person looking knows which system is which, a few queries prove little, and the next person to try it will choose different queries. A fair comparison needs the same documents, the same information needs, and the same judgments of which documents satisfy each need, fixed in advance and shared by everyone. That combination is a **test collection**. Comparing systems by running them against test collections is called the **Cranfield paradigm**, after the experiments in which Cyril Cleverdon introduced it in the 1960s (see [[history-of-information-retrieval|the history]]).
+Suppose a new stemmer is proposed, and the question is whether it improves retrieval. Trying it on a few queries and looking at the results is not enough: a few queries prove little, and the next person to try it will choose different ones. A fair comparison needs the same documents, the same information needs, and the same judgments of which documents satisfy each need, fixed in advance and shared by everyone. That combination is a **test collection**. Comparing systems by running them against test collections is called the **Cranfield paradigm**, after the experiments in which Cyril Cleverdon introduced it, run from the late 1950s to the mid-1960s (see [[history-of-information-retrieval|the history]]).
 
 This article describes what a test collection contains, surveys the collections that shaped the field, and sets out the rules for using one fairly. The articles that follow define the measures computed from it.
 

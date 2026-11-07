@@ -5,7 +5,7 @@ tags: information retrieval, evaluation, A/B testing, interleaving, clicks
 topic: retrieval-evaluation
 ---
 
-A [[test-collections|test collection]] measures a system against fixed judgments made by assessors. A search engine with millions of users can measure something closer to what it actually cares about: how real people respond to its results. If a new ranking function leads users to click better results sooner, reformulate less, and return more often, it is better for those users, whatever the assessors would have said. **Online evaluation** compares systems by exposing them to live traffic and measuring behavior. It is how web search engines, online stores, and large applications decide whether to ship a change.
+A [[test-collections|test collection]] measures a system against fixed judgments made by assessors. A search engine with millions of users can measure something closer to what it actually cares about: how real people respond to its results. If a new ranking function leads users to find what they want sooner and come back more often, it is better for those users, whatever the assessors would have said. **Online evaluation** compares systems by exposing them to live traffic and measuring behavior. It is how large search services and online stores decide whether to ship a change.
 
 ## A/B testing
 
@@ -13,7 +13,7 @@ The simplest design is the **controlled experiment**, or A/B test. Users are ran
 
 Typical metrics for search include:
 
-- **Click-through rate**: the fraction of queries with at least one click on a result.
+- **Click rate**: the fraction of queries with at least one click on a result. (Click-through rate more often means clicks per result shown, and definitions vary.)
 - **Time to first click**, and **rank of first click**: how quickly users find something worth opening.
 - **Reformulation rate**: how often users immediately rewrite a query, a sign the first results failed.
 - **Satisfied clicks**: clicks after which the user stays on the page for a while, often defined by a dwell time threshold such as 30 seconds, rather than returning at once. Fox and colleagues (2005) found dwell time and how a session ended to be among the best behavioral predictors of users' own satisfaction ratings.
@@ -55,11 +55,11 @@ Because each comparison is made within one user's single interaction, interleavi
 
 ## Evaluating from logs
 
-Running a live experiment for every idea is slow, and showing users a bad ranking has a cost. **Counterfactual evaluation** estimates how a new ranker would have performed using logs collected while a different system was serving. The logs must record how likely the old system was to show each result, which usually means it occasionally randomized its rankings. Results the new ranker would show are then reweighted by how likely the old system was to show them (Li, Chu, Langford, and Wang, 2011). **Click models**, probabilistic models of how users scan and click, separate the effect of position from the effect of relevance. They can turn logged clicks into estimated relevance judgments or simulate user behavior for offline evaluation (Chuklin, Markov, and de Rijke, 2015).
+Running a live experiment for every idea is slow, and showing users a bad ranking has a cost. **Counterfactual evaluation** estimates how a new ranker would have performed using logs collected while a different system was serving. This requires that the old system randomized some of what it showed. Li, Chu, Langford, and Wang (2011) evaluated news recommendation by **replay**: from logs collected while articles were chosen at random, keep only the events in which the logged choice matches what the new policy would have chosen, and average the outcomes of those events. More general estimators reweight each logged outcome by the inverse of the probability that the old system showed it. **Click models**, probabilistic models of how users scan and click, separate the effect of position from the effect of relevance. They can turn logged clicks into estimated relevance judgments or simulate user behavior for offline evaluation (Chuklin, Markov, and de Rijke, 2015).
 
 ## Online and offline together
 
-Online and offline evaluation answer different questions, and mature organizations use both:
+Online and offline evaluation answer different questions, and organizations that can run both use both. They do not always agree. User studies have found that improvements on batch measures do not always produce better performance on real search tasks (Hersh et al., 2000; Turpin and Hersh, 2001), the gap noted in [[relevance|relevance]].
 
 | | Offline (test collections) | Online (live users) |
 |---|---|---|
@@ -77,7 +77,9 @@ A common practice uses offline evaluation to screen ideas cheaply and safely, th
 - Chapelle, O., Joachims, T., Radlinski, F., and Yue, Y. (2012). Large-scale validation and analysis of interleaved search evaluation. *ACM Transactions on Information Systems*, 30(1), article 6.
 - Chuklin, A., Markov, I., and de Rijke, M. (2015). *Click Models for Web Search*. Morgan & Claypool.
 - Fox, S., Karnawat, K., Mydland, M., Dumais, S., and White, T. (2005). Evaluating implicit measures to improve web search. *ACM Transactions on Information Systems*, 23(2), 147–168.
+- Hersh, W., Turpin, A., Price, S., Chan, B., Kraemer, D., Sacherek, L., and Olson, D. (2000). Do batch and user evaluations give the same results? In *Proceedings of SIGIR 2000*, 17–24.
 - Kohavi, R., Longbotham, R., Sommerfield, D., and Henne, R. M. (2009). Controlled experiments on the web: Survey and practical guide. *Data Mining and Knowledge Discovery*, 18(1), 140–181.
 - Li, J., Huffman, S., and Tokuda, A. (2009). Good abandonment in mobile and PC internet search. In *Proceedings of SIGIR 2009*, 43–50.
 - Li, L., Chu, W., Langford, J., and Wang, X. (2011). Unbiased offline evaluation of contextual-bandit-based news article recommendation algorithms. In *Proceedings of WSDM 2011*, 297–306.
+- Turpin, A. H., and Hersh, W. (2001). Why batch and user evaluations do not give the same results. In *Proceedings of SIGIR 2001*, 225–231.
 - Radlinski, F., Kurup, M., and Joachims, T. (2008). How does clickthrough data reflect retrieval quality? In *Proceedings of CIKM 2008*, 43–52.

@@ -5,7 +5,7 @@ tags: information retrieval, evaluation, statistics, significance testing
 topic: retrieval-evaluation
 ---
 
-System B has a mean average precision of 0.470 on ten topics, and system A has 0.434. Is B better? The answer depends on more than the two means. Average precision varies enormously from topic to topic: the same system may score 0.9 on an easy topic and 0.05 on a hard one, and the difference between two systems is usually much smaller than the difference between topics. A difference of 0.036 could be a real improvement, or it could be the result of which ten topics happened to be chosen. **Significance testing** is the standard way to decide, by asking how likely a difference this large would be if the two systems were really equally effective.
+System B has a mean average precision of 0.470 on ten topics, and system A has 0.434. Is B better? The answer depends on more than the two means. Average precision varies greatly from topic to topic: the same system may score 0.9 on an easy topic and 0.05 on a hard one, and the difference between two systems is usually much smaller than the difference between topics. A difference of 0.036 could be a real improvement, or it could be the result of which ten topics happened to be chosen. **Significance testing** is the standard way to decide, by asking how likely a difference this large would be if the two systems were really equally effective.
 
 The course did not cover significance testing, but anyone comparing retrieval systems needs it. This article explains the reasoning, works three common tests on one example, and covers the pitfalls.
 
@@ -82,7 +82,7 @@ The tests use different information and make different assumptions. The sign tes
 
 ## How many topics?
 
-Fewer topics mean noisier comparisons. Voorhees and Buckley (2002) estimated, from TREC data, how often a conclusion that one system beats another would reverse on a different set of topics of the same size. With 50 topics, the conventional size of a TREC track, a difference in MAP had to be fairly large, in their estimates around 5 percentage points or more in absolute terms, before the error rate became small. With 25 topics the required difference was larger still. Small topic sets can show a significant difference, as this example does, but small effects measured on them are fragile. Sakai (2016), reviewing a decade of papers in SIGIR and TOIS, found that many experiments were too small to detect the effects they reported reliably, and recommended choosing the number of topics in advance from the size of difference to be detected.
+Fewer topics mean noisier comparisons. Voorhees and Buckley (2002) estimated, from TREC data, how often a conclusion that one system beats another would reverse on a different set of topics of the same size. With 50 topics, the conventional size of a TREC track, a difference in MAP had to be fairly large, several points in absolute terms, before the error rate became small. With 25 topics the required difference was larger still. Small topic sets can show a significant difference, as this example does, but small effects measured on them are fragile. Sakai (2016), reviewing a decade of papers in SIGIR and TOIS, found that many experiments were too small to detect the effects they reported reliably, and recommended choosing the number of topics in advance from the size of difference to be detected.
 
 ## Pitfalls
 
