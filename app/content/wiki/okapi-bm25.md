@@ -14,7 +14,7 @@ The [[binary-independence-model|Binary Independence Model]] derives a principled
 - **Term frequency.** A review that uses *mystery* twelve times is more likely to be about mysteries than one that uses it once.
 - **Document length.** A long document contains more terms simply because it is long, so raw counts favor it unfairly.
 
-The obvious fix, multiplying the weight by raw term frequency, overcorrects: the twelfth occurrence of a word is not twelve times as informative as the first. Robertson and Walker's route to a better function went through the **2-Poisson model** (Harter, 1975). It holds that for any term, documents divide into those that are actually *about* the concept ("elite" for that term) and those that mention it incidentally, with term counts in each group following a different Poisson distribution. The full model has too many parameters to estimate, so Robertson and Walker (1994) designed a simple function with the same shape: it starts at zero, rises with term frequency, and levels off at an asymptote. That function is the heart of BM25.
+The obvious fix, multiplying the weight by raw term frequency, overcorrects: the twelfth occurrence of a word is not twelve times as informative as the first. Robertson and Walker's route to a better function went through the [[two-poisson-model|2-Poisson model]], in which documents are either *elite* for a term, actually about its concept, or not, and term counts follow a different Poisson distribution in each group. The full model has too many parameters to estimate, so Robertson and Walker (1994) designed a simple function with the same shape: it starts at zero, rises with term frequency, and levels off at an asymptote. That function is the heart of BM25.
 
 ## The scoring function
 
@@ -78,22 +78,20 @@ Manning, Raghavan, and Schütze suggest $k_1$ (and $k_3$) between 1.2 and 2 and 
 
 ## Variants
 
-- **BM25F** (Robertson, Zaragoza, and Taylor, 2004) handles documents with fields such as title, body, and anchor text. Rather than scoring each field and adding the scores, which counts a term's saturation separately per field, it combines weighted term frequencies across fields first and saturates once.
+- **[[bm25f|BM25F]]** handles documents with fields such as title, body, and anchor text. It combines weighted term frequencies across fields first and saturates once, instead of adding separate per-field scores.
 - **BM25L** and **BM25+** (Lv and Zhai, 2011) address a bias against very long documents. With strong length normalization, a term in a long document can contribute almost nothing, so a long relevant document may score below a short one that lacks the term. BM25+ adds a small constant lower bound to the contribution of any term that occurs at all.
 
 ## Why it still matters
 
-BM25 has no learned parameters beyond $k_1$ and $b$, needs no training data, indexes quickly, and explains its scores term by term. Neural retrievers outperform it on the collections they were trained on, but the BEIR benchmark (Thakur and colleagues, 2021) showed that across a varied set of unseen domains BM25 remained a strong, and often superior, baseline. Production systems therefore commonly combine the two: BM25 retrieves a candidate set cheaply, and a neural model re-ranks it, or the two rankings are fused in hybrid search. Retrieval-augmented generation systems use the same pattern to find passages for a language model.
+BM25 has no learned parameters beyond $k_1$ and $b$, needs no training data, indexes quickly, and explains its scores term by term. On the Cranfield collection, with default parameters, it reaches the highest mean average precision of the classical models compared in [[comparing-ranking-models|comparing ranking models]], and [[implementing-bm25|implementing BM25]] gives a tested implementation. Neural retrievers outperform it on the collections they were trained on, but the BEIR benchmark (Thakur and colleagues, 2021) showed that across a varied set of unseen domains BM25 remained a strong, and often superior, baseline. Production systems therefore commonly combine the two: BM25 retrieves a candidate set cheaply, and a neural model re-ranks it, or the two rankings are fused in hybrid search. Retrieval-augmented generation systems use the same pattern to find passages for a language model.
 
 BM25 also embodies the gap the [[probability-ranking-principle|Probability Ranking Principle]] leaves open. Its scores are not probabilities, but they track the probability of relevance closely enough, across enough collections, that the ordering they produce is very hard to beat without training data.
 
 ## References
 
-- Robertson, S. E., and Walker, S. (1994). Some simple effective approximations to the 2-Poisson model for probabilistic weighted retrieval. *Proceedings of SIGIR 1994*, 232–241.
-- Robertson, S. E., Walker, S., Jones, S., Hancock-Beaulieu, M., and Gatford, M. (1995). Okapi at TREC-3. *Proceedings of the Third Text REtrieval Conference (TREC-3)*.
-- Robertson, S., and Zaragoza, H. (2009). The probabilistic relevance framework: BM25 and beyond. *Foundations and Trends in Information Retrieval*, 3(4), 333–389.
-- Harter, S. P. (1975). A probabilistic approach to automatic keyword indexing. *Journal of the American Society for Information Science*, 26(4–5).
-- Robertson, S., Zaragoza, H., and Taylor, M. (2004). Simple BM25 extension to multiple weighted fields. *Proceedings of CIKM 2004*, 42–49.
-- Lv, Y., and Zhai, C. (2011). Lower-bounding term frequency normalization. *Proceedings of CIKM 2011*, 7–16.
-- Thakur, N., Reimers, N., Rücklé, A., Srivastava, A., and Gurevych, I. (2021). BEIR: A heterogeneous benchmark for zero-shot evaluation of information retrieval models. *NeurIPS 2021 Datasets and Benchmarks Track*.
+- Lv, Y., and Zhai, C. (2011). Lower-bounding term frequency normalization. In *Proceedings of CIKM 2011*, 7–16.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, section 11.4.3. Cambridge University Press.
+- Robertson, S. E., and Walker, S. (1994). Some simple effective approximations to the 2-Poisson model for probabilistic weighted retrieval. In *Proceedings of SIGIR 1994*, 232–241.
+- Robertson, S. E., Walker, S., Jones, S., Hancock-Beaulieu, M., and Gatford, M. (1995). Okapi at TREC-3. In *Overview of the Third Text REtrieval Conference (TREC-3)*, NIST Special Publication 500-225, 109–126.
+- Robertson, S., and Zaragoza, H. (2009). The probabilistic relevance framework: BM25 and beyond. *Foundations and Trends in Information Retrieval*, 3(4), 333–389.
+- Thakur, N., Reimers, N., Rücklé, A., Srivastava, A., and Gurevych, I. (2021). BEIR: A heterogeneous benchmark for zero-shot evaluation of information retrieval models. In *Proceedings of the NeurIPS 2021 Datasets and Benchmarks Track*.

@@ -5,7 +5,7 @@ tags: information retrieval, probabilistic models, ranking
 topic: probabilistic-retrieval
 ---
 
-The **Binary Independence Model** (BIM) is the first complete probabilistic model of retrieval, developed by Stephen Robertson and Karen Spärck Jones in 1976. It takes the [[probability-ranking-principle|Probability Ranking Principle]] literally: rank documents by $P(R = 1 \mid d, q)$. Two simplifying assumptions, given in its name, make that probability computable. The result is a ranking function that is a plain sum of term weights, and in the special case where nothing is known about relevance, those weights become [[tf-idf|inverse document frequency]]. That connection is one of the most useful results in the field, because it shows that a heuristic widely used in practice has a probabilistic justification.
+The **Binary Independence Model** (BIM) is the classic probabilistic model of retrieval, developed by Stephen Robertson and Karen Spärck Jones in 1976. It takes the [[probability-ranking-principle|Probability Ranking Principle]] literally: rank documents by $P(R = 1 \mid d, q)$. Two simplifying assumptions, given in its name, make that probability computable. The result is a ranking function that is a plain sum of term weights, and in the special case where nothing is known about relevance, those weights become [[tf-idf|inverse document frequency]]. That connection is one of the most useful results in the field, because it shows that a heuristic widely used in practice has a probabilistic justification.
 
 ## Assumptions
 
@@ -88,26 +88,32 @@ The weight then reduces to
 
 $$c_t = \log \frac{1 - u_t}{u_t} = \log \frac{N - \mathrm{df}_t}{\mathrm{df}_t} \approx \log \frac{N}{\mathrm{df}_t},$$
 
-which is **inverse document frequency**. The ad hoc weight used in the [[vector-space-model|vector space model]] falls out of a probabilistic derivation as the special case of knowing nothing about relevance. The column "without" in the table above uses this form.
+which is **inverse document frequency**. The heuristic weight of [[tf-idf|TF-IDF]] falls out of a probabilistic derivation as the special case of knowing nothing about relevance. The column "without" in the table above uses this form.
 
 The exact form $\log \frac{N - \mathrm{df}_t}{\mathrm{df}_t}$ has a property the approximation hides: it is negative for any term that appears in more than half the collection. Under the model, a document containing such a term is slightly *less* likely to be relevant. Implementations usually either remove those terms as stopwords or switch to a variant that is always positive, a choice that resurfaces in [[okapi-bm25|BM25]].
 
-### Pseudo-relevance feedback
+### Between the two
 
-Between full judgments and none, the model can bootstrap its own evidence. Rank with the IDF weights, assume the top $k$ results $V$ are relevant, and re-estimate $p_t$ from the $|V_t|$ of them that contain each term, smoothed as $p_t = (|V_t| + \tfrac12) / (|V| + 1)$. Re-rank and repeat. This often helps, and fails when the initial top $k$ is dominated by a wrong sense of the query, since the iteration then reinforces the mistake.
+Between full judgments and none, the model can bootstrap its own evidence by assuming the top-ranked documents are relevant and re-estimating $p_t$ from them. That is [[pseudo-relevance-feedback|pseudo-relevance feedback]]. Using judgments from a real user is [[relevance-feedback|relevance feedback]], which on the Cranfield collection raised the BIM's effectiveness on the documents the user had not yet seen by nearly half.
 
 ## In practice
 
-My implementation for CSC 790 ([HW04 on GitHub](https://github.com/mdb42/information-retrieval/tree/main/HW04)) uses the no-judgment form: $p_t = 0.5$ and a smoothed $u_t = (\mathrm{df}_t + 0.5)/(N + 1)$, with scores accumulated only over documents that appear in at least one query term's postings. The same model later served as the search engine in the [Goodreads project](https://github.com/mdb42/goodreads), where it answered single queries over an index of 1,260,776 book reviews and 540,135 distinct terms in about 1.8 seconds on one machine, in Python.
+My implementation for CSC 790 ([HW04 on GitHub](https://github.com/mdb42/information-retrieval/tree/main/HW04)) uses the no-judgment form: $p_t = 0.5$ and a smoothed $u_t = (\mathrm{df}_t + 0.5)/(N + 1)$, which makes each term's weight $\log_{10} \frac{N - \mathrm{df}_t + 0.5}{\mathrm{df}_t + 0.5}$. Scores are accumulated only over documents that appear in at least one query term's postings. Three details are worth noting for anyone reusing the code:
+
+- **Negative weights.** With $p_t$ fixed at 0.5, any term in more than half the collection gets a negative weight, so a document containing it is ranked lower. A stop list removes most such terms, but not all.
+- **Unused judgments.** The assignment supplied relevance labels for each query's documents. The program loads them only to print beside each result. Feeding them into the Robertson–Spärck Jones weight above would turn the same code into relevance feedback.
+- **Comment labels.** The code's comments describe $p_t$ as the probability of the term "in the collection" and $u_t$ as the probability "in the document". In the model they are the probabilities of the term in relevant and nonrelevant documents, respectively.
+
+The same model later served as the search engine in the [Goodreads project](https://github.com/mdb42/goodreads), where it answered single queries over an index of 1,260,776 book reviews and 540,135 distinct terms in about 1.8 seconds on one machine, in Python.
 
 ## Strengths and limitations
 
 The BIM has a clear derivation in which every assumption is stated, and it shows that IDF has a probabilistic meaning. It can use relevance information when it has some and degrade gracefully when it has none.
 
-Its weaknesses come straight from the binary representation. A document that mentions *fish* forty times scores the same as one that mentions it once in passing, and a long document has more chances to contain any given term, which the model does nothing to correct. In early large-scale experiments, including the first TREC evaluations, binary probabilistic weighting fell short of schemes that used term frequency. Fixing those two weaknesses within the probabilistic framework is what produced [[okapi-bm25|Okapi BM25]].
+Its weaknesses come straight from the binary representation. A document that mentions *fish* forty times scores the same as one that mentions it once in passing, and a long document has more chances to contain any given term, which the model does nothing to correct. In early large-scale experiments, including the first TREC evaluations, binary probabilistic weighting fell short of schemes that used term frequency. The same happens on the Cranfield collection: without relevance information, the BIM reaches a mean average precision of 0.220, against 0.294 for TF-IDF and 0.307 for BM25 (see [[comparing-ranking-models|comparing ranking models]]). Fixing those two weaknesses within the probabilistic framework is what produced [[okapi-bm25|Okapi BM25]].
 
 ## References
 
-- Robertson, S. E., and Spärck Jones, K. (1976). Relevance weighting of search terms. *Journal of the American Society for Information Science*, 27(3), 129–146.
 - Croft, W. B., and Harper, D. J. (1979). Using probabilistic models of document retrieval without relevance information. *Journal of Documentation*, 35(4), 285–295.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 11.3–11.4. Cambridge University Press.
+- Robertson, S. E., and Spärck Jones, K. (1976). Relevance weighting of search terms. *Journal of the American Society for Information Science*, 27(3), 129–146.
