@@ -95,7 +95,7 @@ Bit-level codes produce smaller indexes, but decoding them means extracting indi
 - **PForDelta** encodes blocks of, typically, 128 gaps with a fixed bit width chosen to fit most of them, and stores the few large exceptions separately, so that most values can be decoded with no branching (Zukowski, Héman, Nes, and Boncz, 2006).
 - **SIMD codecs** decode several integers at once using the vector instructions of modern processors, reaching billions of integers per second (Lemire and Boytsov, 2015).
 
-Pibiri and Venturini (2021) survey these and other methods. Production search engines typically use block-based codes of this kind, often combined with skip information that lets a query jump over blocks it does not need, which connects compression to the [[boolean-retrieval|skip pointers]] used in postings intersection.
+Pibiri and Venturini (2021) survey these and other methods. Production search engines typically use block-based codes of this kind, often combined with skip information that lets a query jump over blocks it does not need, which connects compression to the [[skip-pointers|skip pointers]] used in postings intersection.
 
 ## Making gaps smaller
 

@@ -23,7 +23,7 @@ The simplest index records, for every term and every document, whether the term 
 | mercy | 1 | 0 | 1 | 1 | 1 | 1 |
 | worser | 1 | 0 | 1 | 1 | 1 | 0 |
 
-Each row is a bit vector saying which documents contain a term, and each column is a bit vector saying which terms a document contains. A Boolean query becomes bitwise operations on rows, so the question about *Brutus*, *Caesar*, and *Calpurnia* can be answered without touching the text. [[boolean-retrieval|Boolean retrieval]] works through that computation.
+Each row is a bit vector saying which documents contain a term, and each column is a bit vector saying which terms a document contains. A Boolean query becomes bitwise operations on rows, so the question about *Brutus*, *Caesar*, and *Calpurnia* can be answered without touching the text. [[boolean-model|The Boolean retrieval model]] works through that computation.
 
 The matrix fails on size. Consider a modest collection of $N = 1$ million documents, each about 1,000 words long, with a vocabulary of $M = 500{,}000$ distinct terms. The matrix has
 
@@ -40,7 +40,7 @@ The index has two parts:
 - The **dictionary**, also called the vocabulary or lexicon, contains every term. For each term it stores the **document frequency** $\mathit{df}_t$, the number of documents containing it, and a pointer to its postings list.
 - The **postings lists**, one per term, contain the identifiers of the documents in which the term occurs. Each entry is a **posting**. Together the lists form the **postings file**.
 
-Each document is identified by a **document identifier** (docID), usually an integer assigned in the order documents are indexed. Postings lists are kept **sorted by docID**. Sorting is what makes queries efficient. Two sorted lists can be intersected in a single pass, advancing through both at once, in time proportional to their combined length, which is the merge algorithm developed in [[boolean-retrieval|Boolean retrieval]].
+Each document is identified by a **document identifier** (docID), usually an integer assigned in the order documents are indexed. Postings lists are kept **sorted by docID**. Sorting is what makes queries efficient. Two sorted lists can be intersected in a single pass, advancing through both at once, in time proportional to their combined length, which is the merge algorithm developed in [[postings-intersection|intersecting postings lists]].
 
 ## Building an index by sorting
 
@@ -113,7 +113,7 @@ A posting can carry more than a docID, and what it carries determines what the s
 |---|---|
 | docID only | [[boolean-retrieval|Boolean retrieval]] |
 | docID and term frequency | Weighted ranking such as [[tf-idf|TF-IDF]] and [[okapi-bm25|BM25]] |
-| docID, term frequency, and positions | Phrase and proximity queries, through a [[boolean-retrieval|positional index]] |
+| docID, term frequency, and positions | Phrase and proximity queries, through a [[phrase-queries|positional index]] |
 | Any of the above, separated by field | Searching or weighting titles, headings, or anchor text separately |
 
 Collection-level statistics live elsewhere: the dictionary stores each term's document frequency, and a separate table stores each document's length and any document-level scores. Most systems also keep a **forward index**, mapping each document to its terms, or a copy of the document text, for generating snippets and computing features that depend on the whole document.

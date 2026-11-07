@@ -1,0 +1,94 @@
+---
+title: Boolean Search in Practice
+summary: Where Boolean retrieval is used today and how it has been extended. Professional query languages with truncation and proximity operators, the evidence comparing Boolean and ranked search, extended Boolean and fuzzy models that grade matches, required and optional clauses in modern engines, and the implicit AND of web search.
+tags: information retrieval, Boolean retrieval, legal search, web search
+topic: boolean-retrieval
+---
+
+A lawyer looking for cases about whether a host is liable for injuries caused by a drunk guest might type, into a legal research service,
+
+```text
+host! /p (responsib! liab!) /p (intoxicat! drunk!) /p guest
+```
+
+This is a Boolean query in the language of Westlaw's "terms and connectors" search (Manning, Raghavan, and Schütze, 2008, §1.4). The `!` truncates a word, so `liab!` matches *liable* and *liability*. A space between words means OR, not AND. `/p` requires its operands to appear in the same paragraph, and `/s` in the same sentence. Every part of the query is under the searcher's control, and every retrieved case can be explained by the terms it matched. Such queries are written by trained professionals, often over many iterations, and they remain in heavy use decades after ranked retrieval became the default elsewhere.
+
+This article surveys how the [[boolean-model|Boolean model]] is used and extended in practice: in professional query languages, in the long comparison between Boolean and ranked retrieval, in models that give Boolean queries graded scores, and in the query handling of modern search engines.
+
+## Professional query languages
+
+Commercial search services for law, medicine, patents, and news developed query languages that extend AND, OR, and NOT with operators suited to expert searching:
+
+- **Truncation and wildcards.** `employe!` matches *employee*, *employer*, and *employment*. The searcher controls the conflation explicitly, instead of relying on a [[stemming-and-lemmatization|stemmer]].
+- **Proximity.** `/3` (within three words), `/s` (same sentence), and `/p` (same paragraph) are stronger than AND and weaker than an exact phrase. They require a [[phrase-queries|positional index]] that records sentence and paragraph boundaries.
+- **Field restrictions.** Searches can be limited to a case's title, its headnotes, the judge, or the date, or to a medical article's subject headings.
+- **Phrases.** Quotation marks require an exact sequence: `"trade secret"`.
+
+Two further queries from the same source show the style. For the need "requirements for disabled people to be able to access a workplace":
+
+```text
+disab! /p access! /s work-site work-place (employment /3 place)
+```
+
+and for "legal theories involved in preventing the disclosure of trade secrets by employees formerly employed by a competing company":
+
+```text
+"trade secret" /s disclos! /s prevent /s employe!
+```
+
+These queries are long, precise, and hard to write. A searcher who knows the vocabulary of the field and the operators of the system can retrieve a focused set of documents, and can document exactly what was searched. That is why, as [[search-in-professional-domains|search in professional domains]] describes, legal researchers, patent examiners, and systematic reviewers continue to prefer them.
+
+## Boolean or ranked?
+
+Whether expert Boolean queries retrieve better results than ranked retrieval was debated for decades, and the evidence mostly favors ranking, with qualifications.
+
+Turtle (1994) compared the two on legal collections. Experienced searchers wrote Boolean queries for a set of research problems, and the same problems were expressed as natural-language descriptions and run through a ranked retrieval system. The ranked natural-language queries retrieved more relevant documents near the top of their rankings than the expert Boolean queries did. Blair and Maron's earlier study (1985) had shown that expert Boolean searchers greatly overestimated their own recall. The experimental literature since TREC has generally found ranked retrieval more effective, on average, than unranked Boolean retrieval for typical information needs.
+
+The qualifications explain why Boolean search persists. Averages hide tasks where control and reproducibility matter more than average effectiveness, such as a systematic review that must report its search exactly. Experts often use Boolean queries iteratively, inspecting results and refining the query, which a single-query comparison does not capture. And many professional systems now combine the two, allowing a Boolean query to define the set of documents and ranking the documents within it.
+
+## Grading Boolean matches
+
+Several models keep the structure of a Boolean query but replace its yes-or-no answer with a score, so that results can be ranked.
+
+**Fuzzy-set retrieval** assigns each document a membership weight between 0 and 1 for each term, rather than simply 0 or 1, and evaluates AND as the minimum of its operands' weights and OR as the maximum (Kraft and Buell, 1983). A document strongly associated with every term of a conjunction scores high, and one weakly associated with any term scores low.
+
+**The extended Boolean model** of Salton, Fox, and Wu (1983) interpolates between strict Boolean logic and the averaging of the [[vector-space-model|vector space model]]. For term weights $w_1, \dots, w_n$ in $[0, 1]$ and a parameter $p \ge 1$, the **p-norm** scores are
+
+$$\mathrm{sim}_{\mathrm{OR}} = \left(\frac{w_1^p + \dots + w_n^p}{n}\right)^{1/p}, \qquad \mathrm{sim}_{\mathrm{AND}} = 1 - \left(\frac{(1 - w_1)^p + \dots + (1 - w_n)^p}{n}\right)^{1/p}.$$
+
+The parameter $p$ controls how strict the operators are. For a document containing one of two ANDed terms fully ($w_1 = 1$) and the other not at all ($w_2 = 0$):
+
+| $p$ | AND score | OR score |
+|---|---|---|
+| 1 | 0.500 | 0.500 |
+| 2 | 0.293 | 0.707 |
+| 5 | 0.129 | 0.871 |
+| 50 | 0.014 | 0.986 |
+
+At $p = 1$, AND and OR are the same, both equal to the average of the weights, as in a vector space model. As $p$ grows, AND approaches the strict Boolean answer of 0 for a document missing a term, and OR approaches 1 for a document containing any term. Intermediate values give partial credit: a document missing one term of a conjunction is ranked below one that has both, but above one that has neither. The model performed well in experiments but was rarely adopted in commercial systems, which tended to keep strict Boolean semantics for filtering and use separate functions for ranking.
+
+## Required and optional clauses
+
+Modern search libraries expose a practical descendant of these ideas. In Lucene and the engines built on it, a query is a combination of clauses, each marked as **required** (must match), **prohibited** (must not match), or **optional** (should match). Required and prohibited clauses act as Boolean AND and AND NOT, defining which documents qualify. Optional clauses do not restrict the set, unless a minimum number of them is required to match, but each one that matches adds to the document's score. A query can therefore combine an exact Boolean filter with a ranked preference, for example requiring a product category, excluding out-of-stock items, and ranking the rest by text relevance. The Boolean model survives as the filter, and ranking operates within it.
+
+## The implicit AND of web search
+
+Web search engines present a single box, but a Boolean model operates behind it (Manning, Raghavan, and Schütze, 2008, §1.4). By default, a query of several words is treated as an AND, and the engine first looks for pages containing every word. That default is then relaxed in several ways:
+
+- A page can match a word it does not contain if the word appears in the **anchor text** of links pointing to it.
+- Query words are expanded with **variants**: other inflections, spelling corrections, and synonyms (see [[how-web-search-answers-a-query|how a web search engine answers a query]]).
+- If too few pages contain all the words, the engine **relaxes the conjunction**, accepting pages that contain most of them.
+
+Above all, the matching pages are **ranked**, so the size of the result set no longer matters. The searcher reads the top results, not the whole set. That removes the feast-or-famine problem described in [[boolean-model|the Boolean retrieval model]], which was the main difficulty of using Boolean systems. Explicit operators remain for those who want them: quotation marks for phrases, a minus sign for NOT, and restrictions such as `site:`. In effect, web search turned Boolean retrieval from the interface into an internal step. It selects candidates, and ranking decides what the user sees.
+
+## From exact match to ranking
+
+The history of Boolean search follows the course's direction. Exact matching gave way to graded matching, first in experimental models such as p-norms and then in the ranked models that dominate today. The next topic, the [[vector-space-model|vector space model]], develops the graded alternative from first principles: represent documents and queries as weighted vectors, and rank documents by their similarity to the query.
+
+## References
+
+- Blair, D. C., and Maron, M. E. (1985). An evaluation of retrieval effectiveness for a full-text document-retrieval system. *Communications of the ACM*, 28(3), 289–299.
+- Kraft, D. H., and Buell, D. A. (1983). Fuzzy sets and generalized Boolean retrieval systems. *International Journal of Man-Machine Studies*, 19(1), 45–56.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, section 1.4. Cambridge University Press.
+- Salton, G., Fox, E. A., and Wu, H. (1983). Extended Boolean information retrieval. *Communications of the ACM*, 26(11), 1022–1036.
+- Turtle, H. (1994). Natural language vs. Boolean query evaluation: A comparison of retrieval performance. In *Proceedings of SIGIR 1994*, 212–220.

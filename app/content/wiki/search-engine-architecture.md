@@ -99,7 +99,7 @@ The simplest retrieval model is Boolean. The query `arctic AND climat AND warm` 
 
 $$\{d1, d2, d4\} \cap \{d1, d2, d3\} \cap \{d1, d2\} = \{d1, d2\}.$$
 
-The result is a set, with no order and no partial credit: d3, which is about a warming climate, and d4, which is about the Arctic, are both excluded. [[boolean-retrieval|Boolean retrieval]] covers how such intersections are computed efficiently.
+The result is a set, with no order and no partial credit: d3, which is about a warming climate, and d4, which is about the Arctic, are both excluded. [[postings-intersection|Intersecting postings lists]] covers how such intersections are computed efficiently.
 
 A ranked model scores every document that contains at least one query term. A simple score sums, over the query terms in a document, the term frequency times a weight for the term's rarity:
 

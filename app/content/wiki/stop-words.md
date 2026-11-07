@@ -33,7 +33,7 @@ General lists are wrong in specialized collections, in both directions. In a col
 
 Removing stop words at indexing time has three benefits:
 
-- **A smaller index.** The postings lists of the most frequent terms are the longest, so dropping a few dozen terms removes a disproportionate share of the postings. The saving is largest in a [[boolean-retrieval|positional index]], which stores every occurrence of every term, so its size is proportional to collection frequency. It is smaller in an index that stores one posting per document, whose size is proportional to document frequency.
+- **A smaller index.** The postings lists of the most frequent terms are the longest, so dropping a few dozen terms removes a disproportionate share of the postings. The saving is largest in a [[phrase-queries|positional index]], which stores every occurrence of every term, so its size is proportional to collection frequency. It is smaller in an index that stores one posting per document, whose size is proportional to document frequency.
 - **Faster queries.** A query containing *the* would otherwise have to read and merge one of the longest lists in the index.
 - **Less noise in ranking.** Without weighting, matches on function words would contribute as much to a document's score as matches on content words.
 
