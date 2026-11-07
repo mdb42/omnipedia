@@ -38,13 +38,13 @@ HAC needs the similarity of two clusters, not only of two documents. The choice,
 - **Single linkage** uses the similarity of the *most* similar pair, one document from each cluster. Two clusters are close if any of their members are close.
 - **Complete linkage** uses the similarity of the *least* similar pair. Two clusters are close only if all their members are close.
 - **Average linkage** uses the average similarity over all pairs with one document in each cluster. The textbook's group-average variant averages over all pairs in the merged cluster, including pairs within each original cluster. The two behave similarly.
-- **Centroid linkage** uses the similarity of the two clusters' centroids.
+- **Centroid linkage** uses the similarity of the two clusters' centroids. With dot-product similarity on unit vectors, the average over cross pairs equals the dot product of the two centroids, so average linkage in this form and centroid linkage coincide. Centroid linkage can produce *inversions*, merges at a higher similarity than an earlier merge, so its dendrogram heights need not decrease toward the top.
 
 ### Chaining and outliers
 
 Single linkage has a well-known weakness, **chaining**. Because one close pair is enough to merge two clusters, a sequence of documents each similar to the next can join documents at the two ends that have nothing in common. Single-link clusters tend to be long and straggly, and on text it often grows one giant cluster that absorbs documents one at a time. Single-link HAC is equivalent to building a minimum spanning tree of the documents and removing its longest edges.
 
-Complete linkage avoids chaining. It prefers compact clusters of roughly equal diameter, but it is sensitive to outliers. A single document unlike all the others makes its cluster dissimilar to every other, so it is held apart until the end. Average linkage is a compromise between the two, and it is usually the best choice for text (Manning, Raghavan, and Schütze, 2008, §17.3).
+Complete linkage avoids chaining. It prefers compact clusters of roughly equal diameter, but it is sensitive to outliers. A single document unlike all the others makes its cluster dissimilar to every other, so it is held apart until the end. Average linkage is a compromise between the two, and Manning, Raghavan, and Schütze (2008, chapter 17) recommend group-average clustering for documents.
 
 ## Cost
 
@@ -60,10 +60,10 @@ The four methods were compared on a random sample of 600 stories from the six-ca
 |---|---|---|---|---|
 | Single linkage | 0.523 | 0.018 | 0.379 | 595, 1, 1, 1, 1, 1 |
 | Complete linkage | 0.532 | 0.036 | 0.394 | 577, 9, 5, 4, 3, 2 |
-| Average linkage | 0.725 | 0.369 | 0.689 | 308, 261, 9, 9, 8, 5 |
+| Average (centroid) linkage | 0.725 | 0.369 | 0.689 | 308, 261, 9, 9, 8, 5 |
 | K-means | 0.753 | 0.409 | 0.691 | |
 
-Single linkage chained almost everything into one cluster and left five individual stories apart at the top of the tree. Its NMI of 0.018 says the clusters carry almost no information about the categories. Complete linkage did little better at this cut: its last merges also joined a few small groups of atypical stories to the main body. In both, the six-cluster cut separates outliers, not categories. Their trees may hold sensible groups at lower levels, but a cut at six clusters does not find them.
+Single linkage chained almost everything into one cluster and left five individual stories apart at the top of the tree. Its NMI of 0.018 says the clusters carry almost no information about the categories. Complete linkage ran into a property of sparse text vectors. Many pairs of stories share no terms and have similarity exactly zero, and once clusters grow, nearly every pair of clusters contains such a pair. The last 27 merges all took place at complete-link similarity zero, so which clusters merged, and the six-cluster cut, were decided by how ties were broken, not by the data. In both cases the cut at six clusters does not reflect the categories, though the trees may hold sensible groups at lower levels.
 
 Average linkage produced two large clusters and four small ones, with scores close to K-means. K-means was slightly better on all three measures. On this collection the choice of linkage mattered far more than the choice between average-link HAC and K-means.
 

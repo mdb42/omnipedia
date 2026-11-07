@@ -75,15 +75,19 @@ if __name__ == "__main__":
         print(f"  K={K:2d} RSS {best:.1f}")
     a, rss, _ = min((kmeans(X, 6, np.random.default_rng(s), "kmeans++") for s in range(10)), key=lambda r: r[1])
     print("contingency (rows clusters, cols classes):", CATS)
-    for k in range(6): print(k, list(np.bincount(gold[a == k], minlength=6)))
+    for k in range(6):
+        top = np.argsort(-X[a == k].mean(0))[:10]
+        print(k, [int(v) for v in np.bincount(gold[a == k], minlength=6)], [vocab[i] for i in top])
     # hierarchical on a sample
     rng = np.random.default_rng(0); idx = rng.choice(N, 600, replace=False); S = X[idx]; G = gold[idx]
     sim = S @ S.T
     for method in ("single", "complete", "average"):
         n = len(S); M = sim.copy(); np.fill_diagonal(M, -np.inf)
+        merge_sims = []
         size = np.ones(n); members = {i: [i] for i in range(n)}; alive = np.ones(n, bool)
         while alive.sum() > 6:
             i, j = np.unravel_index(np.argmax(M), M.shape)
+            merge_sims.append(M[i, j])
             if method == "single": new = np.maximum(M[i], M[j])
             elif method == "complete": new = np.minimum(M[i], M[j])
             else: new = (size[i] * M[i] + size[j] * M[j]) / (size[i] + size[j])
@@ -93,6 +97,7 @@ if __name__ == "__main__":
         a = np.empty(n, int)
         for c, mem in enumerate(members.values()): a[mem] = c
         sizes = sorted((len(m) for m in members.values()), reverse=True)
-        print(f"HAC {method:8s} purity {purity(a, G):.3f} NMI {nmi(a, G):.3f} RI {rand_index(a, G):.3f} sizes {sizes}")
+        zero = sum(1 for v in merge_sims if v <= 1e-12)
+        print(f"HAC {method:8s} purity {purity(a, G):.3f} NMI {nmi(a, G):.3f} RI {rand_index(a, G):.3f} sizes {sizes} merges at similarity 0: {zero} of {len(merge_sims)}")
     a, _, _ = min((kmeans(S, 6, np.random.default_rng(s), "kmeans++") for s in range(10)), key=lambda r: r[1])
     print(f"K-means on same sample purity {purity(a, G):.3f} NMI {nmi(a, G):.3f} RI {rand_index(a, G):.3f}")

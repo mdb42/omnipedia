@@ -17,7 +17,7 @@ A good clustering has members close to their centroids. K-means measures this wi
 
 $$\mathrm{RSS} = \sum_{k=1}^{K} \sum_{\vec{x} \in \omega_k} \lvert \vec{x} - \vec{\mu}(\omega_k) \rvert^2.$$
 
-Smaller RSS means tighter clusters, and K-means tries to minimize it. Finding the clustering with the smallest possible RSS is computationally hard. It is NP-hard even for two clusters in general dimensions, so K-means settles for a heuristic that improves the clustering step by step.
+Smaller RSS means tighter clusters, and K-means tries to minimize it. Finding the clustering with the smallest possible RSS is computationally hard. It is NP-hard even for two clusters in general dimensions, (Aloise, Deshpande, Hansen, and Popat, 2009), so K-means settles for a heuristic that improves the clustering step by step.
 
 ## The algorithm
 
@@ -65,10 +65,11 @@ Text adds a wrinkle. Document vectors are sparse, but centroids, averages of man
 
 ## Related algorithms
 
-K-means is a special case of a more general method. The **expectation-maximization** (EM) algorithm fits a mixture of probability distributions. The [[two-poisson-model|2-Poisson model]] of term frequency was fitted this way. With Gaussian clusters of equal, fixed variance, as the variance shrinks, EM becomes K-means: the soft assignment of each document to clusters by probability becomes the hard assignment to the nearest centroid. EM with a full mixture model gives a **soft clustering**, assigning each document a degree of membership in every cluster (Manning, Raghavan, and Schütze, 2008, §16.5).
+K-means is a special case of a more general method. The **expectation-maximization** (EM) algorithm fits a mixture of probability distributions. The [[two-poisson-model|2-Poisson model]] of term frequency can be fitted this way, as it was in that article. With Gaussian clusters of equal, fixed variance, as the variance shrinks, EM becomes K-means: the soft assignment of each document to clusters by probability becomes the hard assignment to the nearest centroid. EM with a full mixture model gives a **soft clustering**, assigning each document a degree of membership in every cluster (Manning, Raghavan, and Schütze, 2008, §16.5).
 
 ## References
 
+- Aloise, D., Deshpande, A., Hansen, P., and Popat, P. (2009). NP-hardness of Euclidean sum-of-squares clustering. *Machine Learning*, 75(2), 245–248.
 - Lloyd, S. P. (1982). Least squares quantization in PCM. *IEEE Transactions on Information Theory*, 28(2), 129–137.
 - MacQueen, J. (1967). Some methods for classification and analysis of multivariate observations. In *Proceedings of the Fifth Berkeley Symposium on Mathematical Statistics and Probability*, 281–297.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 16.4–16.5. Cambridge University Press.

@@ -39,7 +39,7 @@ The hypothesis can be tested with relevance judgments. Voorhees (1985) proposed 
 
 ### A test on Cranfield
 
-The test was run on the Cranfield collection of 1,400 aerodynamics abstracts, using the 225 queries and their relevance judgments, with documents represented as length-normalized TF-IDF vectors (logarithmic term frequency) after the text processing described in [[comparing-ranking-models|comparing ranking models]]. For each of the 1,606 relevant documents belonging to queries with at least two relevant documents, the five most similar other documents in the collection were found by [[cosine-similarity|cosine similarity]]:
+The test was run on the Cranfield collection of 1,400 aerodynamics abstracts, using the 225 queries and their relevance judgments, with documents represented as length-normalized TF-IDF vectors (logarithmic term frequency) after the text processing described in [[comparing-ranking-models|comparing ranking models]]. For each of the 1,606 relevance judgments (query and relevant document pairs) belonging to queries with at least two relevant documents, the five most similar other documents in the collection were found by [[cosine-similarity|cosine similarity]]:
 
 | Measure | Value |
 |---|---|
@@ -51,7 +51,7 @@ The test was run on the Cranfield collection of 1,400 aerodynamics abstracts, us
 
 A relevant document's nearest neighbors are about 36 times as likely to be relevant to the same query as a randomly chosen document is. Documents relevant to the same query are, on average, about three and a half times as similar to each other as they are to the rest of the collection. On Cranfield, the cluster hypothesis holds strongly.
 
-The test also shows its limits. Nearly a third of the relevant documents had no relevant document among their five nearest neighbors, so similarity is a strong signal but far from a guarantee. Voorhees found that the strength of the effect varied across collections, and that collections where the hypothesis held well were not always ones where cluster-based retrieval beat document-based retrieval. A related property is used constantly without being called clustering. [[pseudo-relevance-feedback|Pseudo-relevance feedback]] assumes that documents near the top-ranked ones are relevant too, which is the cluster hypothesis applied to a ranking.
+The test also shows its limits. Nearly a third of the relevant documents had no relevant document among their five nearest neighbors, so similarity is a strong signal but far from a guarantee. Voorhees found that the strength of the effect varied across collections, and that collections where the hypothesis held well were not always ones where cluster-based retrieval beat document-based retrieval. A related property is used constantly without being called clustering. [[pseudo-relevance-feedback|Pseudo-relevance feedback]] assumes that the top-ranked documents are relevant and retrieves more documents like them, which is the cluster hypothesis applied to a ranking.
 
 ## The rest of this topic
 

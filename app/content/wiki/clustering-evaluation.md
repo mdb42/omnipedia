@@ -1,6 +1,6 @@
 ---
 title: Evaluating Clusterings
-summary: How to tell whether a clustering is good. Internal criteria and their limits, and the external criteria purity, normalized mutual information, the Rand index, and the F measure, each computed on the textbook's worked example and on K-means clusterings of Reuters.
+summary: How to tell whether a clustering is good. Internal criteria and their limits, and the external criteria purity, normalized mutual information, the Rand index, and the F measure, each computed on the textbook's worked example, and their behavior on K-means clusterings of Reuters.
 tags: information retrieval, clustering, evaluation
 topic: text-clustering
 ---
@@ -41,7 +41,7 @@ Purity is easy to understand and has one serious flaw: more clusters always help
 
 ## Normalized mutual information
 
-**Mutual information** measures how much knowing a document's cluster tells you about its class:
+**Mutual information** measures how much a document's cluster reveals about its class:
 
 $$I(\Omega; C) = \sum_k \sum_j \frac{\lvert \omega_k \cap c_j \rvert}{N} \log \frac{N \lvert \omega_k \cap c_j \rvert}{\lvert \omega_k \rvert \lvert c_j \rvert}.$$
 
@@ -49,7 +49,7 @@ It is the same quantity used for [[feature-selection|feature selection]], here m
 
 $$\mathrm{NMI}(\Omega, C) = \frac{I(\Omega; C)}{[H(\Omega) + H(C)]/2}.$$
 
-The entropy $H(\Omega)$ grows with the number of clusters, so the denominator penalizes fragmentation. NMI ranges from 0, when the clusters tell you nothing about the classes, to 1, when they match exactly. Other normalizations are also used, such as the geometric mean of the two entropies (Strehl and Ghosh, 2002), so NMI values from different sources are not always comparable. For the example, NMI is 0.365, the textbook's 0.36.
+The entropy $H(\Omega)$ grows with the number of clusters, so the denominator penalizes fragmentation. NMI ranges from 0, when the clusters carry no information about the classes, to 1, when they match exactly. Other normalizations are also used, such as the geometric mean of the two entropies (Strehl and Ghosh, 2002), so NMI values from different sources are not always comparable. For the example, NMI is 0.365, the textbook's 0.36.
 
 ## The Rand index
 
@@ -66,7 +66,7 @@ $$\mathrm{RI} = \frac{TP + TN}{TP + FP + FN + TN}.$$
 
 In the example, the 17 documents form 136 pairs. Pairs in the same cluster number $\binom{6}{2} + \binom{6}{2} + \binom{5}{2} = 40$. Of these, the true positives are pairs of the same class within a cluster: $\binom{5}{2} + \binom{4}{2} + \binom{3}{2} + \binom{2}{2} = 20$, so FP is 20. Counting the same-class pairs split across clusters gives FN = 24, which leaves TN = 72. The Rand index is $(20 + 72)/136 \approx 0.68$.
 
-Because most pairs in a collection with several classes belong to different classes, true negatives dominate, and the Rand index tends to be high even for poor clusterings. The **adjusted Rand index** (Hubert and Arabie, 1985) corrects for this by subtracting the value expected for a random clustering with the same cluster sizes, so that chance agreement scores near zero.
+Because most pairs in a collection with several classes belong to different classes, true negatives dominate, and the Rand index tends to be high even for poor clusterings. The **adjusted Rand index** (Hubert and Arabie, 1985) corrects for this by subtracting the value expected for a random clustering with the same cluster and class sizes and rescaling, so that chance agreement scores near zero and perfect agreement 1.
 
 ## The F measure
 
@@ -86,7 +86,7 @@ The other caution is the classes themselves. A low external score can mean the a
 |---|---|---|---|
 | Purity | 0 to 1 | Yes, reaching 1 at one document per cluster | 0.71 |
 | NMI | 0 to 1 | No, the normalization penalizes fragmentation | 0.36 |
-| Rand index | 0 to 1 | Inflated by the many true negatives | 0.68 |
+| Rand index | 0 to 1 | Not directly, but inflated by the many true negatives | 0.68 |
 | F measure | 0 to 1 | Adjustable through β | $F_1$ 0.48, $F_5$ 0.46 |
 
 The script that recomputes the example is `tools/experiments/clustering/textbook_eval.py` in the site repository.
