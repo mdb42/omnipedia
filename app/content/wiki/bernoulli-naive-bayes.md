@@ -5,7 +5,7 @@ tags: information retrieval, text classification, Naive Bayes, probabilistic mod
 topic: text-classification
 ---
 
-[[naive-bayes|Naive Bayes]] needs a model of how a class generates a document, and there are two natural choices. The **multinomial** model treats a document as a sequence of words drawn one at a time from the class's distribution over the vocabulary, so repeated words count repeatedly. The **Bernoulli** model treats a document as the outcome of one coin flip per vocabulary term, heads if the term appears and tails if not, so it records which terms are present and, just as importantly, which are absent. The two can classify the same document differently, and they behave differently as the vocabulary grows. This article describes the Bernoulli model, compares the two, and then takes up a broader question: why a classifier based on an assumption everyone knows to be false works as well as it does.
+[[naive-bayes|Naive Bayes]] needs a model of how a class generates a document, and there are two natural choices. The **multinomial** model treats a document as a sequence of words drawn one at a time from the class's distribution over the vocabulary, so repeated words count repeatedly. The **Bernoulli** model treats a document as the outcome of one coin flip per vocabulary term, heads if the term appears and tails if not, so it records which terms are present and also which are absent. The two can classify the same document differently, and they behave differently as the vocabulary grows. This article describes the Bernoulli model, compares the two, and then takes up a broader question: why a classifier based on an assumption known to be false works as well as it does.
 
 ## The Bernoulli model
 
@@ -51,7 +51,7 @@ The Reuters experiments used throughout this topic show the same pattern. Using 
 | 500 | 0.673 | 0.536 |
 | 1,000 | 0.664 | 0.530 |
 
-The Bernoulli model is best with 50 features and degrades steadily as more are added. The multinomial model with all 18,135 features reaches 0.835 micro-F1 and 0.721 macro-F1. The Bernoulli model suits short documents and small, carefully chosen vocabularies, and the multinomial model suits everything else.
+Of the sizes tried, the Bernoulli model does best with 50 features and degrades steadily as more are added. At 50 features it actually beats the multinomial model with the same features (0.789 against 0.680 micro-F1). But the multinomial model with all 18,135 features reaches 0.835 micro-F1 and 0.721 macro-F1, better than any Bernoulli setting. The Bernoulli model suits short documents and small, carefully chosen vocabularies, and the multinomial model suits everything else.
 
 ## Why Naive Bayes works
 
@@ -63,7 +63,7 @@ Both models assume that terms occur independently given the class. For text this
 
 **The probabilities are poorly calibrated.** The price of double counting is that Naive Bayes's probability estimates are extreme, usually very close to 0 or 1 (Manning, Raghavan, and Schütze, 2008, §13.4). A Naive Bayes classifier that reports 0.999 is not right 99.9 percent of the time. Where calibrated probabilities matter, as in setting a threshold that trades precision for recall, or combining a classifier's output with other evidence, the scores must be recalibrated or another method used.
 
-**Simple models resist overfitting.** With little training data, a model with few assumptions about how features interact cannot fit noise in those interactions. Naive Bayes therefore does relatively well on small training sets, which is common in practice.
+**Simple models resist overfitting.** With little training data, a model with few parameters, one probability per term per class and nothing for interactions between terms, cannot fit noise in those interactions. Naive Bayes therefore does relatively well on small training sets, which is common in practice.
 
 Its weaknesses are also well understood. Rennie, Shih, Teevan, and Karger (2003) identified several systematic biases in multinomial Naive Bayes for text, such as favoring classes with more training data. They showed that simple corrections, including training on the complement of each class and transforming term frequencies, brought it close to support vector machines. On the Reuters categories here, a [[vector-space-classification|k-nearest-neighbor classifier]] does better, which is typical of comparisons between Naive Bayes and stronger methods.
 

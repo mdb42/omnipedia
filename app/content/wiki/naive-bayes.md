@@ -5,7 +5,7 @@ tags: information retrieval, text classification, Naive Bayes, probabilistic mod
 topic: text-classification
 ---
 
-Naive Bayes is the classifier most text classification courses teach first, and for good reason. It is derived in a few lines from Bayes' rule, it trains in a single pass over the data, it handles tens of thousands of features without difficulty, and it is often surprisingly accurate. On the ten largest categories of the Reuters-21578 news collection, the version built in this article reaches a micro-averaged F1 of 0.835. It rests on the same conditional independence assumption as the [[binary-independence-model|Binary Independence Model]]: the terms of a document are treated as independent of one another once the class is known. This article derives the classifier, explains how its probabilities are estimated, and works through the textbook's example, following Manning, Raghavan, and Schütze (2008, §13.2). The [[probability-for-information-retrieval|probability primer]] covers the background.
+Naive Bayes is the classifier most text classification courses teach first. It is derived in a few lines from Bayes' rule, it trains in a single pass over the data, it handles tens of thousands of features without difficulty, and it is often more accurate than its assumptions would suggest. On the ten largest categories of the Reuters-21578 news collection, the version built in this article reaches a micro-averaged F1 of 0.835. It rests on the same conditional independence assumption as the [[binary-independence-model|Binary Independence Model]]: the terms of a document are treated as independent of one another once the class is known. This article derives the classifier, explains how its probabilities are estimated, and works through the textbook's example, following Manning, Raghavan, and Schütze (2008, §13.2). The [[probability-for-information-retrieval|probability primer]] covers the background.
 
 ## From Bayes' rule to a classifier
 
@@ -89,7 +89,7 @@ Training reads every token once to count it, then computes a probability for eve
 
 ## Results on Reuters-21578
 
-The experiments in this topic use the ten largest categories of Reuters-21578 with its standard training and test split: 7,769 training stories and 3,019 test stories. A separate binary classifier was trained for each category, as is usual for multilabel collections. Text was lowercased, tokenized into alphabetic words, filtered with a short stop list, and stemmed with the original [[porter-stemmer|Porter algorithm]]. With all 18,135 terms of the training vocabulary and add-one smoothing, multinomial Naive Bayes reached a micro-averaged F1 of 0.835 and a macro-averaged F1 of 0.721 on the test stories.
+The experiments in this topic use the ten largest categories of Reuters-21578 with its standard training and test split: 7,769 training stories and 3,019 test stories. A separate binary classifier was trained for each category, as is usual for multilabel collections. Text was lowercased, tokenized into alphabetic words, filtered with a short stop list (Lucene's English list plus *said*) and by removing one-letter tokens, and stemmed with the original [[porter-stemmer|Porter algorithm]]. With all 18,135 terms of the training vocabulary and add-one smoothing, multinomial Naive Bayes reached a micro-averaged F1 of 0.835 and a macro-averaged F1 of 0.721 on the test stories.
 
 The per-category results show where it struggles:
 

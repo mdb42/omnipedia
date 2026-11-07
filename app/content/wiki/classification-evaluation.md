@@ -16,7 +16,7 @@ For a binary classifier deciding whether documents belong to class $c$, each tes
 A collection with many classes produces a precision, recall, and F1 for each. There are two ways to summarize them (Manning, Raghavan, and Schütze, 2008, §13.6):
 
 - **Macro-averaging** computes the measure for each class, then averages the per-class values. Every class counts equally.
-- **Micro-averaging** pools the counts of all classes, the total true positives, false positives, and false negatives, into one table, then computes the measure once. Every *decision* counts equally, so large classes dominate.
+- **Micro-averaging** pools the counts of all classes, the total true positives, false positives, and false negatives, into one table, then computes the measure once. Every positive decision and every missed positive counts equally, so large classes dominate.
 
 The textbook's example has two classes:
 
@@ -29,7 +29,7 @@ The textbook's example has two classes:
 
 The micro average is close to the large class's precision, and the macro average gives the small class equal weight.
 
-On the ten largest Reuters categories, multinomial [[naive-bayes|Naive Bayes]] scored a micro-averaged F1 of 0.835 and a macro-averaged F1 of 0.721. The gap reflects the per-category results. The two largest categories, *earn* and *acq*, together hold most of the test decisions and are classified almost perfectly, with F1 above 0.94. Small categories such as *corn* and *wheat* score below 0.6. The micro average says the classifier makes mostly correct decisions. The macro average says it is much weaker on small categories. Which matters depends on the application: a system routing news to desks of equal importance should care about the macro average, while one measuring the overall error rate of an automated pipeline might report the micro average. Reporting both is standard.
+On the ten largest Reuters categories, multinomial [[naive-bayes|Naive Bayes]] scored a micro-averaged F1 of 0.835 and a macro-averaged F1 of 0.721. The gap reflects the per-category results. The two largest categories, *earn* and *acq*, together hold 65 percent of the positive test instances, 1,806 of 2,787, and are classified almost perfectly, with F1 above 0.94. Small categories such as *corn* and *wheat* score below 0.6. The micro average says the classifier makes mostly correct decisions. The macro average says it is much weaker on small categories. Which matters depends on the application: a system routing news to desks of equal importance should care about the macro average, while one measuring the overall error rate of an automated pipeline might report the micro average. Reporting both is standard.
 
 ## Multiclass problems
 
@@ -41,7 +41,7 @@ For ordered classes, such as ratings from one to five stars, the confusion matri
 
 A score means little without a point of comparison. Useful baselines include:
 
-- **The majority class**, always predicting the most common class. For skewed multiclass problems this can be surprisingly strong. If 40 percent of reviews have five stars, always predicting five stars is 40 percent accurate.
+- **The majority class**, always predicting the most common class. For skewed multiclass problems this can be strong. In the [[goodreads-rating-prediction|Goodreads project]], 36.1 percent of reviews have four stars, so always predicting four stars is 36.1 percent accurate.
 - **Chance**, predicting classes at random. For five equally likely classes, chance accuracy is 20 percent. This is the right comparison only when the classes are roughly balanced. When they are not, the majority-class baseline is the honest one.
 - **A simple standard method**, such as Naive Bayes, which any more elaborate method should be shown to beat.
 
@@ -58,9 +58,9 @@ The size of the gap can be measured directly. The Naive Bayes classifiers traine
 | The training stories | 0.861 | 0.772 |
 | The held-out test stories | 0.835 | 0.721 |
 
-Evaluating on training data overstated micro-F1 by 0.026 and macro-F1 by 0.051. The inflation is largest for the small categories, where the classifier has fit its few training examples most closely. Naive Bayes is a simple model, so its gap is modest. For flexible models, which can memorize their training data, evaluation on training data can be arbitrarily misleading.
+Evaluating on training data overstated micro-F1 by 0.026 and macro-F1 by 0.051. The larger gap in the macro average suggests the inflation is greater for the small categories, where the classifier fits its few training examples most closely. Naive Bayes is a simple model, so its gap is modest. For flexible models, which can memorize their training data, evaluation on training data can be arbitrarily misleading.
 
-When labeled data is scarce, **k-fold cross-validation** makes better use of it. Divide the data into $k$ parts, train on $k - 1$ of them and test on the remaining one, rotate through all $k$ parts, and average the results. Every document is used for testing exactly once, and never by a model that was trained on it. Any step that uses the labels, such as feature selection or parameter tuning, must happen inside each training fold, not once before the folds are made. For parameter tuning, a third set, a **development set**, is held out from training and used to choose parameters, so that the test set is touched only once, at the end.
+When labeled data is scarce, **k-fold cross-validation** makes better use of it. Divide the data into $k$ parts, train on $k - 1$ of them and test on the remaining one, rotate through all $k$ parts, and average the results. Every document is used for testing exactly once, and never by a model that was trained on it. Any step that uses the labels must happen inside each training fold, as [[feature-selection|feature selection]] explains. For parameter tuning, a third set, a **development set**, is held out from training and used to choose parameters, so that the test set is touched only once, at the end.
 
 ## Beyond accuracy
 

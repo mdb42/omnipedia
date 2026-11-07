@@ -36,7 +36,7 @@ The classes in the Reuters-21578 collection, used for the experiments in this to
 
 **Hand-written rules.** An expert writes rules, often Boolean expressions over terms, that assign classes. Well-crafted rules can be very accurate, and for narrow, stable categories they remain in use. But they are expensive to write and maintain. Each rule needs someone who understands both the domain and the rule language, and rules must be revised as vocabulary changes.
 
-**Supervised learning.** People label a training set, which requires domain knowledge but no technical skill, and an algorithm learns the classifier. The effort shifts from writing rules to labeling examples, which is cheaper, scales better, and can be repeated whenever the categories or vocabulary change. Learned classifiers are now the standard approach, and Sebastiani (2002) documented how they came to match or exceed hand-written rules on standard benchmarks.
+**Supervised learning.** People label a training set, which requires domain knowledge but no technical skill, and an algorithm learns the classifier. The effort shifts from writing rules to labeling examples, which is cheaper and can be repeated whenever the categories or vocabulary change. Learned classifiers are now the standard approach, and Sebastiani (2002) documented how they came to match or exceed hand-written rules on standard benchmarks.
 
 In practice the approaches are often combined. Rules handle cases that must never be wrong, learned classifiers handle the rest, and people review uncertain cases, whose labels then become new training data.
 
