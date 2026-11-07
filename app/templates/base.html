@@ -20,6 +20,11 @@
     <nav class="nav">
         <div class="nav-inner">
             <a class="nav-brand" href="{{ url_for('index') }}">omnipedia.tech</a>
+            {% if request.endpoint not in ('index', 'search') %}
+            <form class="search-form nav-search" action="{{ url_for('search') }}" method="get" role="search">
+                <input class="search-input" type="search" name="q" placeholder="Search" aria-label="Search the wiki" autocomplete="off">
+            </form>
+            {% endif %}
             <ul class="nav-links">
                 <li>
                     <a href="{{ url_for('academics') }}"

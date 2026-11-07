@@ -39,6 +39,20 @@ jobs:
               assert r.status_code == 200, p
           "
 
+      - name: Search test (every article is the top result for its own title)
+        run: |
+          python -c "
+          from app import app
+          from app.routes import wiki, search_index
+          c = app.test_client()
+          for p in ['/search', '/search?q=bm25', '/search?q=%22inverted+index%22', '/search?q=zzzzqx']:
+              assert c.get(p).status_code == 200, p
+          bad = [a['slug'] for a in wiki.all()
+                 if [h['slug'] for h in search_index.search(a['title'], 1)['hits']] != [a['slug']]]
+          print(search_index.N, 'articles indexed;', len(bad), 'not found by title:', bad)
+          assert not bad
+          "
+
       - name: Upload artifact for deployment jobs
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4

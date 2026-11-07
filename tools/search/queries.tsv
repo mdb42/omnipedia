@@ -1,0 +1,61 @@
+# query	best article	(known-item test queries for tuning the site search; the second half is held out)
+bm25	okapi-bm25
+porter stemmer	porter-stemmer
+inverted index	inverted-index
+pagerank	pagerank
+cosine similarity	cosine-similarity
+naive bayes	naive-bayes
+k-means	k-means
+robots.txt	crawler-politeness
+mean average precision	mean-average-precision
+ndcg	ndcg
+spelling correction	spelling-correction
+skip pointers	skip-pointers
+stop words	stop-words
+zipf's law	term-statistics
+latent semantic indexing	latent-semantic-indexing
+deep web	deep-web
+tf-idf	tf-idf
+boolean retrieval	boolean-retrieval
+near duplicate pages shingling	near-duplicate-detection
+how often should a crawler revisit a page	crawl-freshness
+pooling relevance judgments kappa	relevance-judgments
+statistical significance test for comparing two systems	significance-testing
+choosing the number of clusters	k-means-in-practice
+predicting star ratings goodreads	goodreads-rating-prediction
+compressing postings lists with variable byte codes	index-compression
+mutual information chi-square feature selection	feature-selection
+binary independence model	binary-independence-model
+pseudo relevance feedback	pseudo-relevance-feedback
+interleaving a/b testing clicks	online-evaluation
+url frontier politeness queues	crawler-architecture
+mapreduce index construction	index-construction
+how to evaluate a classifier	classification-evaluation
+dirichlet prior topic proportions	latent-dirichlet-allocation
+topic coherence npmi perplexity	evaluating-topic-models
+single link complete link dendrogram	hierarchical-clustering
+lemmatization	stemming-and-lemmatization
+tokenization	tokenization
+probability ranking principle	probability-ranking-principle
+rocchio algorithm	relevance-feedback
+query likelihood smoothing topic model	topic-models-beyond-lda
+phrase queries positional index	phrase-queries
+purity normalized mutual information rand index	clustering-evaluation
+eliteness poisson	two-poisson-model
+sublinear tf pivoted normalization	tf-idf-variants
+cranfield experiments test collection	test-collections
+watch a web page for changes	monitoring-websites
+precision recall f measure	precision-and-recall
+inference network inquery	inference-network-model
+weighted zone scoring	zones-and-weighted-zone-scoring
+singular value decomposition	latent-semantic-indexing
+heaps law vocabulary growth	term-statistics
+k nearest neighbors classifier	vector-space-classification
+multinomial versus bernoulli	bernoulli-naive-bayes
+field weights title body bm25f	bm25f
+host splitter connectivity server	distributed-crawling
+document at a time scoring heap	computing-vector-scores
+postings intersection algorithm	postings-intersection
+evaluating clusters	clustering-evaluation
+expectation maximization aspect model	probabilistic-latent-semantic-analysis
+reviewer clustering review length	goodreads-reviewer-clustering

@@ -656,3 +656,49 @@ a:hover { text-decoration: underline; }
    ============================================================ */
 .wiki-summary { color: var(--text-muted); font-size: 1.05rem; margin-top: 0.5rem; }
 
+
+
+/* ============================================================
+   Search
+   ============================================================ */
+.search-form { display: flex; gap: 0.5rem; }
+.search-input {
+    flex: 1;
+    min-width: 0;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.4rem 0.75rem;
+    font: inherit;
+    font-size: 0.9rem;
+}
+.search-input:focus { outline: none; border-color: var(--accent); }
+.search-input::placeholder { color: var(--text-muted); }
+.search-button {
+    background: var(--accent-dim);
+    color: var(--text);
+    border: 1px solid var(--accent-dim);
+    border-radius: 6px;
+    padding: 0 1.1rem;
+    font: inherit;
+    cursor: pointer;
+}
+.search-button:hover { border-color: var(--accent); }
+.nav-search { flex: 0 1 260px; margin: 0 1.5rem 0 auto; }
+.search-form-large .search-input { font-size: 1.05rem; padding: 0.7rem 1rem; }
+.hero-search { max-width: 560px; margin: 2rem auto 0; }
+.search-page { padding-top: 2rem; }
+.search-stats { color: var(--text-muted); font-size: 0.875rem; margin: 1.25rem 0 0.5rem; }
+.search-time { margin-left: 0.75rem; opacity: 0.7; }
+.search-help { color: var(--text-muted); margin-top: 1.25rem; }
+.search-results { list-style: none; }
+.search-result { padding: 1rem 0; border-bottom: 1px solid var(--border); }
+.search-result-title { font-size: 1.1rem; font-weight: 600; }
+.search-result .tag { margin-left: 0.5rem; vertical-align: middle; }
+.search-result-url { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); }
+.search-snippet { margin-top: 0.35rem; font-size: 0.925rem; }
+.search-snippet mark { background: none; color: var(--text); font-weight: 700; }
+@media (max-width: 640px) {
+    .nav-search { flex-basis: 140px; margin-right: 0.75rem; }
+}

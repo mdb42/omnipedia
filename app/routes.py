@@ -1,8 +1,10 @@
 from app import app
+from app.search import SearchIndex
 from app.wiki import Wiki
-from flask import abort, render_template
+from flask import abort, render_template, request
 
 wiki = Wiki()
+search_index = SearchIndex(wiki.all())
 
 # Course pages: each entry needs a matching template at
 # templates/academics/<slug>.html. Order here is display order.
@@ -52,6 +54,13 @@ def course(slug):
         abort(404)
     topics = {a['slug']: True for a in wiki.all() if a['type'] == 'topic'}
     return render_template(f'academics/{slug}.html', course=course, topics=topics)
+
+
+@app.route('/search')
+def search():
+    q = request.args.get('q', '').strip()[:200]
+    results = search_index.search(q) if q else None
+    return render_template('search.html', q=q, results=results, index=search_index)
 
 
 @app.route('/wiki/')
