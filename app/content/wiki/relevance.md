@@ -65,7 +65,7 @@ If relevance depends on the judge, two assessors given the same documents and th
 
 The striking result was what this did to system comparisons. When Voorhees ranked the participating retrieval systems by their scores under each assessor's judgments, the ranking of systems barely changed. Absolute scores moved substantially, but the order of systems was stable, because disagreements tended to concern borderline documents that affected all systems roughly equally. This is why test collections remain useful even though their judgments are not "true" in any absolute sense: they support comparison between systems, not absolute measurement of quality.
 
-[[retrieval-evaluation|The evaluation topic]] returns to this with the statistics used to measure assessor agreement, such as Cohen's kappa, and with **pooling**, the method that makes judging large collections feasible by judging only the documents that some system ranked highly.
+[[relevance-judgments|Relevance judgments, pooling, and agreement]] returns to this with the kappa statistic for measuring assessor agreement, and with **pooling**, the method that makes judging large collections feasible by judging only the documents that some system ranked highly.
 
 ## What systems can observe
 
