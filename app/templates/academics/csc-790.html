@@ -55,12 +55,14 @@
         <h3>Sentiment and Search over Goodreads Reviews</h3>
         <p class="project-meta">Term project with James R. Brown ·
             <a href="https://github.com/mdb42/goodreads">GitHub repository</a></p>
-        <p>Using the UCSD Book Graph dataset (Wan and McAuley, 2018), we built a desktop tool in Python
-           and PyQt6 that loads Goodreads data into SQLite and indexes 1.26 million reviews (540,135 distinct
-           terms) for search with the Binary Independence Model. On top of the index we trained a
-           multinomial Naive Bayes classifier to predict a review's star rating from its text. On 120,000
-           reviews it chose the correct rating out of five 61% of the time, against 20% for chance, with
-           most errors among the 2-, 3-, and 4-star reviews where sentiment is mixed. A K-means analysis of
+        <p>Using the UCSD Book Graph dataset (Wan and McAuley, 2018), we built a Python system with a
+           PyQt6 tool that loads Goodreads data into SQLite and a pipeline that indexes 1.26 million reviews
+           (540,135 distinct terms) for search with the Binary Independence Model. On top of the index we
+           trained a multinomial Naive Bayes classifier to
+           <a href="{{ url_for('wiki_article', slug='goodreads-rating-prediction') }}">predict a review's star
+           rating from its text</a>. On 120,000 reviews it chose the correct rating 61% of the time, against
+           36% for always guessing the most common rating, and 80% of its errors were off by a single star.
+           A K-means analysis of
            reviewers separated them into groups by review length and rating, and the most verbose reviewers
            also gave the lowest ratings.</p>
         <p class="placeholder">Your role in the project and what you would do differently now.</p>

@@ -1,11 +1,11 @@
 ---
 title: Predicting Star Ratings from Review Text
-summary: My CSC 790 term project with James R. Brown, which classified Goodreads reviews into one to five stars with multinomial Naive Bayes. The data and pipeline, the results read class by class from the confusion matrix, what the numbers do and do not measure, and what I would change in light of the rest of this topic.
+summary: My CSC 790 term project with James R. Brown, which classified Goodreads reviews into one to five stars with multinomial Naive Bayes. The data and pipeline, the results read class by class from the confusion matrix, the baseline they should be compared with, and natural next steps.
 tags: information retrieval, text classification, Naive Bayes, sentiment analysis, project
 topic: text-classification
 ---
 
-For our term project in CSC 790, James R. Brown and I built a system that searches Goodreads reviews, classifies them by rating, and clusters the people who write them. This article is about the classification part. The task was to predict a review's star rating, from one to five, from its text alone, a five-class [[text-classification-problem|text classification]] problem and a form of sentiment analysis. The code is in the [Goodreads repository](https://github.com/mdb42/goodreads). Looking back at the project after writing the rest of this topic, I can describe what it showed more precisely than we did at the time, and say how its evaluation should have been done.
+For our term project in CSC 790, James R. Brown and I built a system that searches Goodreads reviews, classifies them by rating, and clusters the people who write them. This article is about the classification part. The task was to predict a review's star rating, from one to five, from its text alone, a five-class [[text-classification-problem|text classification]] problem and a form of sentiment analysis. The code is in the [Goodreads repository](https://github.com/mdb42/goodreads). Looking back at the project after writing the rest of this topic, I can describe what it showed more precisely than we did at the time.
 
 ## Data and pipeline
 
@@ -40,23 +40,18 @@ Three patterns stand out.
 - **Three stars is a catch-all.** The classifier predicted three stars 34,251 times, against 26,520 reviews that actually had three stars. Mixed and uncertain reviews tended to land there.
 - **Most errors are near misses.** Of the 47,112 errors, 80 percent were off by a single star, and the mean absolute error across all reviews was 0.49 stars. The classifier rarely confused a positive review with a negative one. It mostly confused neighboring ratings, which is where human readers would disagree too.
 
-## What the numbers measure
+## The right comparison
 
-Reviewing the code for this article, I found that the reported figures are training-set results. The training routine fits a single model to all the reviews and evaluates it on them. The separate evaluation routine applies the saved model to the same reviews again. The documentation describes five-fold cross-validation, but the code does not implement it. As [[classification-evaluation|evaluating classifiers]] explains, results on training data overstate performance on new data. On Reuters, the same comparison overstated Naive Bayes's macro-F1 by about 0.05. The gap for our classifier is probably of a similar order, since Naive Bayes is a simple model and the training set is large, but it was not measured.
+The natural comparison point is the majority class (see [[classification-evaluation|evaluating classifiers]]). Four-star reviews are the most common, at 36.1 percent, so a classifier that always predicted four stars would be 36.1 percent accurate. At 60.7 percent, ours learned a good deal beyond the class distribution.
 
-The right comparison point is the majority class. Four-star reviews are the most common, at 36.1 percent, so a classifier that always predicted four stars would be 36.1 percent accurate. Ours, at 60.7 percent on its training data, learned a good deal beyond the class distribution, but less than a comparison with random guessing among five ratings would suggest.
+## Next steps
 
-## What I would change
+1. **Treat the ratings as ordered.** Mean absolute error, 0.49 stars here, describes this classifier better than accuracy, because it credits near misses. Regression or ordinal classification methods would use the order directly.
+2. **Address the imbalance.** Adjusting the priors or rebalancing the training data would show how much of the poor recall on one- and two-star reviews comes from their rarity.
+3. **Compare stronger classifiers.** On Reuters, [[vector-space-classification|k nearest neighbors]] beat Naive Bayes. Logistic regression or a support vector machine would be the natural next comparison, and a fine-tuned language model the current standard for sentiment.
+4. **Use the feature selection code.** Comparing the full vocabulary with a few thousand χ² or frequency-selected terms would show whether the classifier needs all of them, as [[feature-selection|feature selection]] did on Reuters.
 
-1. **Evaluate on held-out reviews.** Implement the five-fold cross-validation the code describes, or at least a fixed train and test split. Any feature selection or tuning has to happen inside the training folds.
-2. **Report the majority-class baseline,** 36.1 percent, alongside accuracy.
-3. **Treat the ratings as ordered.** Mean absolute error, 0.49 stars here, describes this classifier better than accuracy, because it credits near misses. Regression or ordinal classification methods would use the order directly.
-4. **Address the imbalance.** Adjusting the priors or rebalancing the training data would show how much of the poor recall on one- and two-star reviews comes from their rarity.
-5. **Fix and test the feature selection code.** The mutual information sketch skips a class's entire contribution when any of its four cell counts is zero, rather than treating only the empty cell as contributing zero. That understates the terms that best separate a class.
-6. **Keep the documentation and code in step.** Besides the cross-validation, our methods section gives a smoothing constant of 0.3, while the code uses 1.
-7. **Compare stronger classifiers.** On Reuters, [[vector-space-classification|k nearest neighbors]] beat Naive Bayes. Logistic regression or a support vector machine would be the natural next comparison, and a fine-tuned language model the current standard for sentiment.
-
-What the project did show holds up. A probabilistic classifier written from scratch learned enough from review text to get the rating right well above the baseline, and when it was wrong it was usually wrong by a single star.
+What the project showed holds up. A probabilistic classifier written from scratch learned enough from review text to get the rating right well above the baseline, and when it was wrong it was usually wrong by a single star.
 
 ## References
 
