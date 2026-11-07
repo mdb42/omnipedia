@@ -11,7 +11,7 @@ A collection of news stories contains thousands of distinct words, but far fewer
 
 The retrieval models of earlier topics match words. Two failures follow from that, and both are as old as automatic indexing (Deerwester, Dumais, Furnas, Landauer, and Harshman, 1990):
 
-- **Synonymy.** Different words can mean the same thing. A query for *car* misses documents that say only *automobile*, and a searcher's word for a concept often differs from an author's. Furnas, Landauer, Gomez, and Dumais (1987) found that two people chose the same name for a familiar object less than 20 percent of the time.
+- **Synonymy.** Different words can mean the same thing. A query for *car* misses documents that say only *automobile*, and a searcher's word for a concept often differs from an author's. Furnas, Landauer, Gomez, and Dumais (1987) found that two people spontaneously chose the same word for the same thing less than 20 percent of the time.
 - **Polysemy.** The same word can mean different things. A query for *jaguar* matches documents about the animal, the car, and the operating system, which share the word but nothing else.
 
 [[vector-space-model-limits|The limits of the vector space model]] traced both to its treatment of every term as an independent dimension. The remedy that topic models offer is to find dimensions that correspond to meaning. If *car* and *automobile* both belong to the same topic, documents using either word are close on that topic. If *jaguar* belongs partly to an animal topic and partly to a car topic, the other words in a document decide which applies.
@@ -31,13 +31,13 @@ Fitting a topic model to a collection means working backward: given only the wor
 
 Topic modeling is unsupervised, like [[text-clustering|clustering]]. No categories or labeled examples are given, and people must interpret what is found. The difference is in what a document is allowed to be. [[k-means|K-means]] assigns each document to exactly one cluster. A topic model gives each document a degree of membership in every topic, a **soft** or **mixed-membership** assignment. That suits documents, which often cover several subjects, and it also lets the same word belong to several topics, which handles polysemy.
 
-The topics also differ from the categories of [[text-classification-problem|classification]]. Someone defined the Reuters categories with a purpose. A topic model finds whatever patterns of co-occurrence are strongest in the collection, and those may cut across the categories people would choose. In the Reuters experiment described in [[latent-dirichlet-allocation|latent Dirichlet allocation]], the single category of earnings reports was divided among several topics, one for results tables, one for dividend announcements, and one for the language of quarterly earnings.
+The topics also differ from the categories of [[text-classification-problem|classification]]. Someone defined the Reuters categories with a purpose. A topic model finds whatever patterns of co-occurrence are strongest in the collection, and those may cut across the categories people would choose. In the Reuters experiment described in [[latent-dirichlet-allocation|latent Dirichlet allocation]], the single category of earnings reports was divided among several topics, among them results tables, dividend announcements, stock splits, and the language of quarterly earnings.
 
 ## Preparing text
 
 The probabilistic models work with word counts, so documents are represented as **bags of words**, ignoring order. Preparation follows the [[text-processing-and-indexing|text processing]] pipeline with a few differences in emphasis:
 
-- **Stop words matter more.** Words such as *the* and *said* appear in every document. A topic model will otherwise spread them across all topics or gather them into a topic of their own. Collections usually need additional, collection-specific stop words. For Reuters, abbreviations such as *mln*, *dlrs*, and *pct* were removed as well.
+- **Stop words matter more.** Words such as *the* and *said* appear in nearly every document. A topic model will otherwise spread them across all topics or gather them into a topic of their own. Collections usually need additional, collection-specific stop words. For Reuters, abbreviations such as *mln*, *dlrs*, and *pct* were removed as well.
 - **Very rare and very common words are usually dropped.** A word in two documents cannot establish a co-occurrence pattern, and a word in half of them distinguishes nothing.
 - **Stemming is often skipped.** It reduces the vocabulary, but stemmed words make topics harder to read, and readability is the point of many applications.
 - **Weighting depends on the model.** LSI is usually applied to [[tf-idf|TF-IDF]] weighted vectors. LDA and pLSA model raw counts, since their probabilities are defined over word occurrences.

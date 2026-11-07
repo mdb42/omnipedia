@@ -9,7 +9,7 @@ topic: topic-modeling
 
 ## The generative story
 
-LDA imagines that a collection was produced by a random process. With $K$ topics and a vocabulary of $V$ words:
+LDA imagines that a collection was produced by a random process. With $K$ topics and a vocabulary of $V$ words (the [[probabilistic-latent-semantic-analysis|pLSA]] article calls the vocabulary size $M$):
 
 1. For each topic $k$, draw a distribution over words $\phi_k \sim \mathrm{Dirichlet}(\beta)$.
 2. For each document $d$:
@@ -20,7 +20,7 @@ LDA imagines that a collection was produced by a random process. With $K$ topics
 
 No one believes documents are written this way. Word order is ignored, and topics do not choose words independently. The story is a device: if documents had been produced like this, the topics and proportions that best explain the observed words are the ones worth finding. Only the words $w$ are observed. The topics $\phi$, the proportions $\theta$, and the assignments $z$ are all latent, and fitting LDA means inferring them.
 
-The difference from pLSA is step 2.1. In pLSA, each document's proportions are free parameters. In LDA they are random variables drawn from one shared distribution, controlled by a single parameter $\alpha$. The model's parameters are just $\alpha$ and $\beta$, and every document, seen or unseen, gets a probability by averaging over the proportions it might have had.
+The difference from pLSA is step 2.1. In pLSA, each document's proportions are free parameters. In LDA they are random variables drawn from one shared distribution, controlled by a single parameter $\alpha$. The notation follows the smoothed version of the model (Blei, Ng, and Jordan, 2003, §5.4) and Griffiths and Steyvers (2004). In Blei, Ng, and Jordan's main presentation, $\beta$ names the topic-word matrix itself and the prior on it is $\eta$, as in scikit-learn. The model's parameters are just $\alpha$ and $\beta$, and every document, seen or unseen, gets a probability by averaging over the proportions it might have had.
 
 ## The Dirichlet distribution
 
@@ -37,7 +37,7 @@ Every component has the same expected value, $1/K$. What $\alpha$ controls is ho
 | 1 | 0.18 |
 | 10 | 0.08 |
 
-With $\alpha$ below 1, draws are **sparse**, concentrated on a few components. With $\alpha = 0.05$, a typical document puts about two-thirds of its weight on one topic. With $\alpha$ well above 1, draws are close to uniform, and every document is a little of everything. Small values suit text, since most documents are about a few things. Griffiths and Steyvers (2004) used $\alpha = 50/K$ and $\beta = 0.1$, and scikit-learn's defaults are $1/K$ for both. A small $\beta$ makes each topic concentrate on a modest set of words. (The table's values come from 10,000 draws for each setting; `dirichlet_demo.py` in `tools/experiments/topics/`.)
+With $\alpha$ below 1, draws are **sparse**, concentrated on a few components. With $\alpha = 0.05$, a typical document puts about two-thirds of its weight on one topic. With $\alpha$ well above 1, draws are close to uniform, and every document is a little of everything. Small values suit text, since most documents are about a few things. Settings in practice vary: Griffiths and Steyvers (2004) used $\alpha = 50/K$, which is above 1 for fewer than 50 topics and so favors broader mixtures, with $\beta = 0.1$, while scikit-learn's defaults are $1/K$ for both. A small $\beta$ makes each topic concentrate on a modest set of words. (The table's values come from 10,000 draws for each setting; `dirichlet_demo.py` in `tools/experiments/topics/`.)
 
 The Dirichlet is also the **conjugate prior** of the multinomial: after observing counts, the posterior is again Dirichlet, with the counts added to the parameters. That property is what makes the inference below tractable, and it gives $\alpha$ and $\beta$ an interpretation as **pseudo-counts**, imaginary observations added to every topic in every document and to every word in every topic, the same idea as the add-one smoothing of [[naive-bayes|Naive Bayes]].
 
@@ -67,9 +67,9 @@ The values of $\alpha$ and $\beta$ affect the topics found, and they can be lear
 
 ## Twenty topics in Reuters
 
-LDA was fitted to the 7,769 training stories of Reuters-21578, after lowercasing, keeping words of at least three letters, removing English stop words and a few Reuters-specific abbreviations (*mln*, *dlrs*, *pct*, *shr*, and others), and keeping the 6,855 words that appear in at least 5 stories and at most half of them. The model used $K = 20$, priors $\alpha = \beta = 1/K$, and 30 passes of batch variational inference. The labels below are interpretations of the top words, and the category is the one most common among the stories where the topic has the largest weight.
+LDA was fitted to the 7,769 training stories of Reuters-21578, after lowercasing, keeping words of at least three letters, removing English stop words and a few Reuters-specific abbreviations (*mln*, *dlrs*, *pct*, *shr*, and others), and keeping the 6,855 words that appear in at least 5 stories and at most half of them. The model used $K = 20$, priors $\alpha = \beta = 1/K$, and 30 passes of batch variational inference. The labels below are interpretations of the top words. The average weight is the topic's mean proportion across stories, each story counting equally. The category is the one most common among the stories where the topic has the largest weight, with the share of those stories that carry it; stories can have several categories.
 
-| Topic | Top words | Share of words | Most common category |
+| Topic | Top words | Average weight | Most common category |
 |---|---|---|---|
 | Earnings tables | loss profit qtr revs oper note avg shrs sales includes | 15.6% | earn (98%) |
 | Interest rates | bank rate banks market money rates central dealers fed week | 7.4% | interest (46%) |
@@ -95,12 +95,12 @@ LDA was fitted to the 7,769 training stories of Reuters-21578, after lowercasing
 Most topics are immediately recognizable. Several patterns are typical of LDA:
 
 - **Large categories are split by their language.** Earnings reports, the largest Reuters category, appear as four topics: results tables, dividend announcements, stock splits, and the prose of quarterly reports. Acquisitions appear as three: sales of units and assets, purchases of stakes, and takeover bids. As with [[k-means-in-practice|K-means on Reuters]], distinct vocabularies within one category are easier to separate than small categories with overlapping language.
-- **Topics follow co-occurrence, not meaning.** "Trade policy" includes *usair*, an airline with no connection to trade policy, because it co-occurred with the topic's other words in a group of stories. "Currencies and Japan" combines two subjects that often appeared in the same stories.
+- **Topics follow co-occurrence, not meaning.** "Trade policy" includes *usair*, which appears in 43 training stories, 42 of them about acquisitions, so its place in a trade topic is an artifact of the fit, not a theme. "Currencies and Japan" combines two subjects that often appeared in the same stories.
 - **Some topics are mixtures or junk.** "Metals and mixed" combines steel, copper, and French and German currencies. One topic, of *dutch*, *guilders*, *hughes*, *court*, and *turkey*, has no coherent subject at all, and its coherence score, discussed in [[evaluating-topic-models|evaluating topic models]], is the only negative one among the twenty.
 
 ### One story's mixture
 
-The story `training/1000`, about a raised bid for Viacom, is labeled `acq`. Its inferred mixture is 35 percent takeover bids, 33 percent British companies, 19 percent stock splits, and 12 percent earnings tables. The first is right. The second is a mistake: the story is not about a British company, but it uses *bid*, *shares*, and *group*, which that topic also favors. Across the training set, 71 percent of stories had a single topic above one-half of their mixture, and stories had on average 2.3 topics with more than a tenth of their weight, which is close to what the prior with $\alpha = 1/K$ predicts, 2.25 topics above a tenth for random draws.
+The story `training/1000`, about a raised bid for Viacom, is labeled `acq`. Its inferred mixture is 35 percent takeover bids, 33 percent British companies, 19 percent stock splits, and 12 percent earnings tables. The first is right. The second is a mistake: nothing in the story concerns a British company. A short story gives inference little evidence, and words shared by several topics, such as *bid*, can be credited to the wrong one. Across the training set, 71 percent of stories had a single topic above one-half of their mixture, and stories had on average 2.3 topics with more than a tenth of their weight, which is close to what the prior with $\alpha = 1/K$ predicts, 2.25 topics above a tenth for random draws.
 
 The script is `reuters_lda.py` in `tools/experiments/topics/` in the site repository.
 

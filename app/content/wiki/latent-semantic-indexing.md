@@ -17,7 +17,7 @@ $$C = U \Sigma V^{\mathsf{T}}.$$
 - $\Sigma$ is an $r \times r$ diagonal matrix of **singular values** $\sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_r > 0$.
 - $V^{\mathsf{T}}$ is an $r \times N$ matrix with orthonormal rows: one column for each document.
 
-The columns of $U$ are eigenvectors of $CC^{\mathsf{T}}$, the term co-occurrence matrix, whose entry for two terms measures how often they appear in the same documents. The columns of $V$ are eigenvectors of $C^{\mathsf{T}}C$, the document similarity matrix. The singular values are the square roots of their shared eigenvalues. Each dimension is a pattern of co-occurrence: a direction in term space along which documents vary together, with $\sigma_k$ measuring how much of the collection it accounts for.
+The columns of $U$ are eigenvectors of $CC^{\mathsf{T}}$, the term co-occurrence matrix, whose entry for two terms measures how often they appear in the same documents. The columns of $V$ are eigenvectors of $C^{\mathsf{T}}C$, the document similarity matrix. The singular values are the square roots of their shared eigenvalues. Each dimension is a pattern of co-occurrence: a direction in term space along which documents vary together, with $\sigma_k^2$ its share of the squared Frobenius norm of $C$, a measure of how much of the collection it accounts for.
 
 ## Low-rank approximation
 
@@ -41,7 +41,7 @@ Manning, Raghavan, and Schütze (2008, §18.4) use five terms and six documents:
 | voyage | 1 | 0 | 0 | 1 | 1 | 0 |
 | trip | 0 | 0 | 0 | 1 | 0 | 1 |
 
-The singular values are 2.16, 1.59, 1.28, 1.00, and 0.39. Keeping $k = 2$, the documents' coordinates in the reduced space, the columns of $\Sigma_2 V_2^{\mathsf{T}}$, are:
+The singular values are 2.16, 1.59, 1.28, 1.00, and 0.39. Keeping $k = 2$, the documents' coordinates in the reduced space, the columns of $\Sigma_2 V_2^{\mathsf{T}}$, which equal $U_2^{\mathsf{T}} C$, are:
 
 | | $d_1$ | $d_2$ | $d_3$ | $d_4$ | $d_5$ | $d_6$ |
 |---|---|---|---|---|---|---|
@@ -58,7 +58,7 @@ $$\vec{q}_k = \Sigma_k^{-1} U_k^{\mathsf{T}} \vec{q}.$$
 
 Documents are then ranked by the cosine between $\vec{q}_k$ and their columns of $V_k^{\mathsf{T}}$. In the example, the query *boat ocean* matches only $d_1$ and $d_2$ in the original space. In the reduced space, $d_3$, which contains only *ship*, scores 0.94, while the travel documents score below zero.
 
-Whether to scale by $\Sigma_k^{-1}$, by $\Sigma_k$, or not at all is a choice the theory does not settle, and it matters in practice, as the Cranfield experiment below shows. Without scaling, $U_k^{\mathsf{T}}\vec{x}$ is simply the projection of a vector onto the subspace spanned by the first $k$ dimensions, and every dimension keeps the weight it has in the data.
+The table above used the unscaled coordinates $U_k^{\mathsf{T}}\vec{x} = \Sigma_k V_k^{\mathsf{T}}$, while the query formula uses coordinates scaled by $\Sigma_k^{-1}$. In this example the cosine of $d_2$ and $d_3$ is 0.94 either way. Whether to scale by $\Sigma_k^{-1}$, by $\Sigma_k$, or not at all is a choice the theory does not settle, and it matters in practice, as the Cranfield experiment below shows. Without scaling, $U_k^{\mathsf{T}}\vec{x}$ is simply the projection of a vector onto the subspace spanned by the first $k$ dimensions, and every dimension keeps the weight it has in the data.
 
 A new document can be **folded in** the same way, mapped into the existing space without recomputing the SVD. Folding in is cheap, but the dimensions do not change to reflect the new documents, so after many additions the SVD must be recomputed.
 
@@ -77,17 +77,17 @@ LSI was tested on the Cranfield collection of 1,400 aerodynamics abstracts and 2
 | LSI, $k = 800$ | 0.287 | 0.228 |
 | [[okapi-bm25|BM25]], for comparison | 0.307 | |
 
-These LSI runs project without scaling. Scaling by $\Sigma_k^{-1}$, as in the textbook's formula, did worse at every $k$, for example 0.327 at $k = 100$ and 0.170 at $k = 800$, because it inflates the weakest dimensions, which are the noisiest.
+These LSI runs project without scaling. Scaling by $\Sigma_k^{-1}$, as in the textbook's formula, did worse at every $k$, for example 0.327 at $k = 100$ and 0.170 at $k = 800$, probably because it inflates the weakest dimensions, which are the noisiest. The first 100 of the 1,398 dimensions hold 30.8 percent of the squared Frobenius norm, and the first 500 hold 72.5 percent, so even a good reduction discards most of the matrix.
 
 Every value of $k$ tested beat the full-space cosine, and every value from 50 to 500 also beat BM25, the strongest model in [[comparing-ranking-models|comparing ranking models]], though at $k = 500$ only barely. At $k = 100$, LSI was better than BM25 on 142 of the 225 queries, and a randomization test gave $p < 0.0001$. The best $k$ was chosen on the same queries it is reported on, which slightly overstates it, but the gain does not depend on a single lucky choice. Mixing the full-space and LSI scores did no better than LSI alone.
 
 ### Where the gain came from
 
-The usual explanation for LSI is that it retrieves relevant documents that share no words with the query. On Cranfield, that is not what happened. Only 61 of the 1,612 relevant query-document pairs share no term at all. Of the 2,250 documents LSI placed in the top ten for the 225 queries, just one shared no term with its query, and it was not relevant. LSI improved the ranking among documents that already matched.
+The usual explanation for LSI is that it retrieves relevant documents that share no words with the query. On Cranfield, that is not what happened. Only 61 of the 1,612 relevant query-document pairs share no term at all. Of the 2,250 top-ten results LSI returned for the 225 queries, just one shared no term with its query, and it was not relevant. LSI improved the ranking among documents that already matched.
 
 A plausible reading is that the projection changes how much each match counts. In the full space, a match on a rare term that happens to appear in the query carries a large IDF weight even if the document is about something else. In the reduced space, a term counts through the dimensions it loads on, so a match on terms central to the query's subject, and supported by the document's other terms, counts for more than an isolated match. This is a form of smoothing, related in spirit to [[pseudo-relevance-feedback|pseudo-relevance feedback]], which also raised MAP on Cranfield, from 0.307 to 0.324, by using the vocabulary of documents that match well.
 
-Cranfield is small and confined to one field, where patterns of co-occurrence are strong and consistent. Reported results on larger and more varied collections have been mixed: Dumais's experiments on TREC collections found LSI competitive with conventional term matching but not reliably better (Manning, Raghavan, and Schütze, 2008, §18.4).
+Cranfield is small and confined to one field, where patterns of co-occurrence are strong and consistent. On larger and more varied collections, results have been more modest. In Dumais's experiments on TREC, LSI achieved precision at or above that of the median participant, was the top system on about a fifth of the topics, and was reported slightly better on average than standard vector space retrieval at about 350 dimensions (Dumais, 1995; Manning, Raghavan, and Schütze, 2008, §18.4). The textbook also notes cases where it fell short of conventional indexing.
 
 ## Costs and limits
 
@@ -102,5 +102,6 @@ The experiments are `iir_lsi.py` and `cranfield_lsi.py` in `tools/experiments/to
 
 - Deerwester, S., Dumais, S. T., Furnas, G. W., Landauer, T. K., and Harshman, R. (1990). Indexing by latent semantic analysis. *Journal of the American Society for Information Science*, 41(6), 391–407.
 - Dumais, S. T. (1995). Latent semantic indexing (LSI): TREC-3 report. In *Proceedings of the Third Text REtrieval Conference (TREC-3)*. NIST Special Publication 500-225.
+- Dumais, S. T. (1993). LSI meets TREC: A status report. In *Proceedings of the First Text REtrieval Conference (TREC-1)*. NIST Special Publication 500-207.
 - Eckart, C., and Young, G. (1936). The approximation of one matrix by another of lower rank. *Psychometrika*, 1(3), 211–218.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, chapter 18. Cambridge University Press.

@@ -16,7 +16,7 @@ $$P(w \mid d) = \sum_{z=1}^{K} P(w \mid z)\, P(z \mid d).$$
 - $P(w \mid z)$ is the topic's distribution over words, shared by all documents.
 - $P(z \mid d)$ is the document's mixture of topics, its own set of proportions.
 
-Each document's word distribution is a weighted average of $K$ topic distributions. With a vocabulary of $M$ words, all of a collection's document distributions are forced to lie in the $K$-dimensional region spanned by the topics, which is the probabilistic counterpart of LSI's rank-$k$ subspace. Unlike LSI's dimensions, the topics and the mixture weights are probabilities: nonnegative, summing to 1, and readable as "this document is two-thirds about the sea".
+Each document's word distribution is a weighted average of $K$ topic distributions. With a vocabulary of $M$ words, every word distribution is a point in an $(M-1)$-dimensional simplex, and the model forces all of a collection's document distributions into the $(K-1)$-dimensional sub-simplex whose corners are the $K$ topics, which is the probabilistic counterpart of LSI's rank-$k$ subspace. Unlike LSI's dimensions, the topics and the mixture weights are probabilities: nonnegative, summing to 1, and readable as "this document is two-thirds about the sea".
 
 ## Fitting the model
 
@@ -31,7 +31,7 @@ $$P(z \mid d, w) = \frac{P(w \mid z)\, P(z \mid d)}{\sum_{z'} P(w \mid z')\, P(z
 - **M-step.** Re-estimate the parameters from the expected counts, as if each occurrence were divided among topics in those proportions:
 $$P(w \mid z) \propto \sum_{d} n(d, w)\, P(z \mid d, w), \qquad P(z \mid d) \propto \sum_{w} n(d, w)\, P(z \mid d, w).$$
 
-Each round can only increase the likelihood, so EM converges, but, like [[k-means|K-means]], only to a local maximum that depends on the starting point.
+Each round never decreases the likelihood, so EM converges, but, like [[k-means|K-means]], only to a local maximum that depends on the starting point.
 
 ### The example
 
@@ -53,7 +53,7 @@ For retrieval, Hofmann (1999a) compared queries and documents through their topi
 pLSA sits between LSI and the models that followed:
 
 - **LSI.** Both factor the term-document matrix into $K$ factors. LSI minimizes squared error, which corresponds to Gaussian noise, and allows negative values. pLSA maximizes a multinomial likelihood, suited to counts, and keeps everything nonnegative.
-- **Nonnegative matrix factorization.** Factoring a nonnegative matrix into two nonnegative matrices, with the generalized Kullback–Leibler divergence as the measure of error, has the same fixed points as pLSA's EM (Gaussier and Goutte, 2005). NMF is described in [[topic-models-beyond-lda|topic models beyond LDA]].
+- **Nonnegative matrix factorization.** Factoring a nonnegative matrix into two nonnegative matrices, with the generalized Kullback–Leibler divergence as the measure of error, optimizes the same objective as pLSA, and a pLSA solution is, after normalization, a solution of that NMF problem (Gaussier and Goutte, 2005). NMF is described in [[topic-models-beyond-lda|topic models beyond LDA]].
 - **LDA.** pLSA is a special case of LDA, the maximum a posteriori estimate when the Dirichlet prior on topic mixtures is uniform (Girolami and Kabán, 2003).
 
 ## Why pLSA was not the end

@@ -15,7 +15,7 @@ $$\mathrm{perplexity} = \exp\left( - \frac{\sum_d \log p(\mathbf{w}_d)}{\sum_d N
 
 where $\mathbf{w}_d$ is the sequence of words in held-out document $d$ and $N_d$ its length. Lower is better. A perplexity of 2,000 means the model is, on average, as uncertain about each word as if it were choosing uniformly among 2,000 equally likely words.
 
-Computing $p(\mathbf{w}_d)$ for LDA is itself hard, since it requires averaging over all possible topic proportions for the document. Wallach, Murray, Salakhutdinov, and Mimno (2009) compared methods for estimating it and found that several in common use were badly biased. Many implementations, including scikit-learn's, report perplexity computed from the variational lower bound on the likelihood, which gives an upper bound on the true perplexity rather than the value itself.
+Computing $p(\mathbf{w}_d)$ for LDA is itself hard, since it requires averaging over all possible topic proportions for the document. Wallach, Murray, Salakhutdinov, and Mimno (2009) compared methods for estimating it and found that several in common use were badly biased. Many implementations, including scikit-learn's, report perplexity computed from a variational lower bound on the likelihood, which gives an upper bound on the true perplexity rather than the value itself. scikit-learn's bound also includes a corpus-wide term for the topic-word distributions, with consequences shown below.
 
 Perplexity also measures prediction, not meaning. A model can predict words well with topics no person would find sensible.
 
@@ -32,7 +32,7 @@ Their central finding was that held-out likelihood and human interpretability ca
 
 Human evaluation is slow and expensive, so automatic **coherence** measures were developed to approximate it. Most score a topic by how often its top words occur together in documents, on the reasoning that a coherent topic's words belong to the same subject and so co-occur.
 
-- **UMass coherence** (Mimno, Wallach, Talley, Leenders, and McCallum, 2011) uses co-document frequencies from the collection the model was fitted to, $\sum \log \frac{D(w_i, w_j) + 1}{D(w_j)}$ over pairs of top words, where $D$ counts documents.
+- **UMass coherence** (Mimno, Wallach, Talley, Leenders, and McCallum, 2011) uses co-document frequencies from the collection the model was fitted to, $\sum \log \frac{D(w_i, w_j) + 1}{D(w_j)}$ over ordered pairs of top words with $w_j$ ranked above $w_i$, where $D$ counts documents. The measure is asymmetric.
 - **PMI coherence** (Newman, Lau, Grieser, and Baldwin, 2010) averages the [[feature-selection|pointwise mutual information]] between pairs of top words, estimated from a large external corpus such as Wikipedia.
 - **NPMI coherence** normalizes each pair's PMI by $-\log P(w_i, w_j)$, so it ranges from −1, for words that never appear together, through 0, for independence, to 1, for words that always appear together (Bouma, 2009). Lau, Newman, and Baldwin (2014) found it among the measures that best matched human judgments.
 
@@ -44,27 +44,27 @@ Coherence measures are proxies too. Hoyle and colleagues (2021) found that autom
 
 ## On Reuters
 
-The [[latent-dirichlet-allocation|LDA model of Reuters]] was fitted with five values of $K$ to the 7,769 training stories, and evaluated on the 3,019 test stories. Coherence is the average NPMI of each topic's ten most probable words, with probabilities estimated from document co-occurrence in the training stories.
+The [[latent-dirichlet-allocation|LDA model of Reuters]] was fitted with five values of $K$ to the 7,769 training stories, and evaluated on the 3,019 test stories. Held-out perplexity was measured by **document completion** (Wallach, Murray, Salakhutdinov, and Mimno, 2009): each test story's words were split in half at random, the story's topic proportions were inferred from the first half, and the second half, 78,587 words in all, was scored with the fitted topics. Coherence is the average NPMI of each topic's ten most probable words, with probabilities estimated from document co-occurrence in the training stories.
 
-| Topics $K$ | Test perplexity | Training perplexity | Mean NPMI |
+| Topics $K$ | Held-out perplexity (document completion) | scikit-learn's reported test perplexity | Mean NPMI |
 |---|---|---|---|
-| 5 | 2,158 | 1,649 | 0.203 |
-| 10 | 2,240 | 1,478 | 0.242 |
-| 20 | 2,376 | 1,308 | 0.251 |
-| 40 | 2,916 | 1,241 | 0.208 |
-| 80 | 4,319 | 1,239 | 0.122 |
+| 5 | 1,517 | 2,158 | 0.203 |
+| 10 | 1,339 | 2,240 | 0.242 |
+| 20 | 1,174 | 2,376 | 0.251 |
+| 40 | 1,096 | 2,916 | 0.208 |
+| 80 | 1,066 | 4,319 | 0.122 |
 
-The two criteria point in different directions:
+Three things stand out:
 
-- **Training perplexity fell steadily as $K$ grew**, as more topics fit the training stories more closely, and stopped improving after about 40.
-- **Test perplexity rose at every step**, so by this measure five topics is best. The gap between training and test widens with $K$, the pattern of a model that fits its training data at the expense of new data. Part of the rise may also come from the variational bound, which can loosen as $K$ grows, so the comparison should be read with care.
+- **Held-out perplexity improved at every step**, quickly up to 20 topics and slowly after that. More topics let the model predict new stories' words better, with diminishing returns.
+- **scikit-learn's own figure pointed the opposite way.** Its `perplexity` method uses the variational bound on the likelihood of the whole model, which includes a term for the topic-word distributions themselves. That term does not depend on the documents scored, grows with the number of topics, and is divided by the number of words in the test set, so the reported value rises with $K$ for reasons that have nothing to do with prediction. Read naively, it would suggest that five topics is best and that the model overfits. The document-completion measure shows neither.
 - **Coherence peaked at 20 topics.** With five or ten topics, each topic must cover several subjects, and its top words co-occur less. With 40 or 80, topics fragment into narrow, sometimes accidental word groups.
 
-Five topics are too few for a collection with dozens of subjects, so each must combine several. Twenty topics give the readable list in the LDA article. For exploring a collection, which is what most topic models are used for, coherence and inspection pointed to the more useful choice, as Chang and colleagues would predict.
+So the measures disagree in the way Chang and colleagues found. Prediction kept improving as topics were added, while the topics became less interpretable after 20. Five topics are too few for a collection with dozens of subjects, so each must combine several. Twenty topics give the readable list in the LDA article. For exploring a collection, which is what most topic models are used for, coherence and inspection pointed to the more useful choice. The episode also shows why an evaluation number should be understood before it is trusted: the convenient figure from the library would have led to the wrong conclusion.
 
 ### Scoring individual topics
 
-Coherence is also useful topic by topic, to flag ones not worth reading. Among the twenty topics, scores ranged from 0.391 for energy production (*oil*, *gas*, *energy*, *reserves*, *production*) down to 0.076 for the mixed topic of metals and European currencies. One topic scored −0.329: *department*, *dutch*, *guilders*, *credit*, *hughes*, *court*, *baker*, *bonus*, *ccc*, *turkey*. These words rarely occur in the same stories, and no person would call them a subject. Coherence flagged exactly the topic that inspection does.
+Coherence is also useful topic by topic, to flag ones not worth reading. Apart from one topic, scores among the twenty ranged from 0.391 for energy production (*oil*, *gas*, *energy*, *reserves*, *production*) down to 0.076 for the mixed topic of metals and European currencies. One topic scored −0.329: *department*, *dutch*, *guilders*, *credit*, *hughes*, *court*, *baker*, *bonus*, *ccc*, *turkey*. These words rarely occur in the same stories, and no person would call them a subject. Coherence flagged exactly the topic that inspection does.
 
 The same measure applied to [[latent-semantic-indexing|LSI]] on the same stories, scoring the ten terms with the largest positive weight in each of 20 dimensions, gave a mean of 0.097, against 0.251 for LDA with 20 topics. LSI's dimensions are contrasts between groups of words, not groups of words in their own right, so their top terms are not meant to form a subject, and the score reflects that.
 
@@ -79,7 +79,7 @@ No method settles $K$. In practice it is chosen by:
 
 Nonparametric models, described in [[topic-models-beyond-lda|topic models beyond LDA]], infer the number of topics from the data, though they have parameters of their own that influence how many they find.
 
-The experiment is `reuters_lda.py` in `tools/experiments/topics/` in the site repository.
+The experiments are `reuters_lda.py` and `reuters_perplexity.py` in `tools/experiments/topics/` in the site repository.
 
 ## References
 
