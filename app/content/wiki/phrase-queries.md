@@ -7,7 +7,7 @@ topic: boolean-retrieval
 
 A user searching for `"stanford university"` wants documents about the university. A document containing the sentence *The inventor Stanford Ovshinsky never went to university* contains both words and satisfies `stanford AND university`, but it is not about the institution (Manning, Raghavan, and Schütze, 2008, §2.4). The [[boolean-model|Boolean model]] as described so far cannot tell the difference, because its postings record only which documents contain each term, not where.
 
-**Phrase queries**, usually marked with quotation marks, ask for words in a specific sequence. **Proximity queries** ask for words within some distance of each other, in either order. Both are common and both are natural for users. Many queries name things, such as *New York*, *machine learning*, or *Department of Defense*, whose words mean something only together. This article describes the two ways of extending the index to support such queries, the algorithm for answering them, and how production systems combine the approaches.
+**Phrase queries**, usually marked with quotation marks, ask for words in a specific sequence. **Proximity queries** ask for words within some distance of each other, in either order. Many queries name things, such as *New York*, *machine learning*, or *Department of Defense*, whose words mean something only together. This article describes the two ways of extending the index to support such queries and how production systems combine them.
 
 ## Biword indexes
 
@@ -88,7 +88,7 @@ A positional index is much larger than a document-level one, because it stores a
 
 ## Combining the approaches
 
-Williams, Zobel, and Bahle (2004) combined the two methods. Their index includes biword entries for a selected set of phrases, chosen because they are frequent in queries or expensive to evaluate positionally, typically those containing very common words, and uses the positional index for everything else. On a realistic mix of web queries, the combined index answered phrase queries in about a quarter of the time of a positional index alone, at the cost of about a quarter more space. Indexing common-word pairs, as described in [[stop-words|stop words]], applies the same idea specifically to phrases that contain stop words.
+Williams, Zobel, and Bahle (2004) combined the approaches. Their index adds entries for a selected set of word pairs, chosen because they are frequent in queries or expensive to evaluate positionally, typically pairs containing very common words, alongside a positional index and an auxiliary index of the words that follow each word. On a realistic mix of web queries, the combined index answered phrase queries in about a quarter of the time of a positional index alone, at the cost of about a quarter more space. Indexing common-word pairs, as described in [[stop-words|stop words]], applies the same idea specifically to phrases that contain stop words.
 
 ## Positions beyond Boolean queries
 

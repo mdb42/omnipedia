@@ -11,7 +11,7 @@ Which of Shakespeare's plays contain *Brutus* and *Caesar* but not *Calpurnia*? 
 Brutus AND Caesar AND NOT Calpurnia
 ```
 
-and the answer is a set of plays, every one of which satisfies the condition exactly. There is no "best" match and no ranking, and a play that mentions *Calpurnia* once in passing is excluded as firmly as one about her. This is the **Boolean retrieval model**, the first model in the course and the one on which the earliest operational search systems were built (Manning, Raghavan, and Schütze, 2008, §1.1). This article defines the model, shows how it is evaluated, and explains why its exactness is both its main strength and its main weakness.
+and the answer is a set of plays, every one of which satisfies the condition exactly. There is no "best" match and no ranking, and a play that mentions *Calpurnia* once in passing is excluded as firmly as one about her. This is the **Boolean retrieval model**, the first model in the course and the one on which the earliest operational search systems were built (Manning, Raghavan, and Schütze, 2008, §1.1). This article defines the model and its evaluation, then explains why its exactness is both its main strength and its main weakness.
 
 ## The model
 
@@ -66,7 +66,7 @@ A **disjunctive normal form** (DNF) query is an OR of AND clauses. CNF is the na
 
 ## Strengths
 
-The Boolean model persisted in commercial systems for decades, and it remains the default for many professional searchers. It has real advantages:
+The Boolean model persisted in commercial systems for decades, and it remains the default for many professional searchers, for these reasons:
 
 - **Control.** The searcher states exactly which documents qualify. Nothing is retrieved for reasons the searcher cannot see.
 - **Predictability and reproducibility.** The same query on the same collection always returns the same set. A systematic review can report its search and others can rerun it, as described in [[search-in-professional-domains|search in professional domains]].
@@ -94,7 +94,7 @@ William Cooper (1988) argued that these problems are inherent in the model rathe
 
 The model did not disappear when ranked retrieval replaced it as the default. It survives in three roles:
 
-1. **Candidate selection.** Most ranked systems first retrieve the documents that contain the query terms, often all of them, as an implicit AND, then score only those candidates. The operations of this topic produce that candidate set.
+1. **Candidate selection.** Ranked systems first gather candidate documents from the postings of the query terms, then score only those candidates. Web search engines typically require all the terms, an implicit AND, while many other engines accept documents containing any of them, an OR, and rely on ranking to order them. Either way, the operations of this topic produce the candidate set.
 2. **Filters and facets.** Structured restrictions are applied exactly, as Boolean conditions on fields.
 3. **Explicit operators.** Quotation marks, minus signs, and advanced-search forms on web search engines are Boolean operators offered to users who want control.
 

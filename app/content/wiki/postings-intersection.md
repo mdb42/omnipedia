@@ -12,7 +12,7 @@ Brutus     1, 2, 4, 11, 31, 45, 173, 174
 Calpurnia  2, 31, 54, 101
 ```
 
-the answer is documents 2 and 31. Finding it efficiently is the central operation of query processing. AND queries in the [[boolean-model|Boolean model]] need it, and so does nearly every ranked system, which uses it to find candidate documents before scoring them. This article gives the standard algorithms for intersection and the other set operations, and analyzes their cost.
+the answer is documents 2 and 31. Finding it efficiently is the central operation of query processing. AND queries in the [[boolean-model|Boolean model]] need it, and so do ranked systems that require all query terms to be present, as web search engines usually do. This article gives the standard algorithms for intersection and the other set operations, and analyzes their cost.
 
 ## The merge algorithm
 

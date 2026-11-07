@@ -20,7 +20,7 @@ This article surveys how the [[boolean-model|Boolean model]] is used and extende
 Commercial search services for law, medicine, patents, and news developed query languages that extend AND, OR, and NOT with operators suited to expert searching:
 
 - **Truncation and wildcards.** `employe!` matches *employee*, *employer*, and *employment*. The searcher controls the conflation explicitly, instead of relying on a [[stemming-and-lemmatization|stemmer]].
-- **Proximity.** `/3` (within three words), `/s` (same sentence), and `/p` (same paragraph) are stronger than AND and weaker than an exact phrase. They require a [[phrase-queries|positional index]] that records sentence and paragraph boundaries.
+- **Proximity.** `/3` (within three words), `/s` (same sentence), and `/p` (same paragraph) are stronger than AND and weaker than an exact phrase. All of them require a [[phrase-queries|positional index]], and the sentence and paragraph operators also require it to record sentence and paragraph boundaries.
 - **Field restrictions.** Searches can be limited to a case's title, its headnotes, the judge, or the date, or to a medical article's subject headings.
 - **Phrases.** Quotation marks require an exact sequence: `"trade secret"`.
 
@@ -36,7 +36,7 @@ and for "legal theories involved in preventing the disclosure of trade secrets b
 "trade secret" /s disclos! /s prevent /s employe!
 ```
 
-These queries are long, precise, and hard to write. A searcher who knows the vocabulary of the field and the operators of the system can retrieve a focused set of documents, and can document exactly what was searched. That is why, as [[search-in-professional-domains|search in professional domains]] describes, legal researchers, patent examiners, and systematic reviewers continue to prefer them.
+Queries like these take skill to write. A searcher who knows the vocabulary of the field and the operators of the system can retrieve a focused set of documents, and can document exactly what was searched. That is why, as [[search-in-professional-domains|search in professional domains]] describes, legal researchers, patent examiners, and systematic reviewers continue to prefer them.
 
 ## Boolean or ranked?
 
@@ -65,11 +65,11 @@ The parameter $p$ controls how strict the operators are. For a document containi
 | 5 | 0.129 | 0.871 |
 | 50 | 0.014 | 0.986 |
 
-At $p = 1$, AND and OR are the same, both equal to the average of the weights, as in a vector space model. As $p$ grows, AND approaches the strict Boolean answer of 0 for a document missing a term, and OR approaches 1 for a document containing any term. Intermediate values give partial credit: a document missing one term of a conjunction is ranked below one that has both, but above one that has neither. The model performed well in experiments but was rarely adopted in commercial systems, which tended to keep strict Boolean semantics for filtering and use separate functions for ranking.
+At $p = 1$, AND and OR are the same, both equal to the average of the weights, as in a vector space model. As $p$ grows, AND approaches the strict Boolean answer of 0 for a document missing a term, and OR approaches 1 for a document containing any term. In the limit $p \to \infty$, the p-norm operators become exactly the minimum and maximum of the fuzzy-set model. Intermediate values give partial credit: a document missing one term of a conjunction is ranked below one that has both, but above one that has neither. The model performed well in experiments but was rarely adopted in commercial systems, which tended to keep strict Boolean semantics for filtering and use separate functions for ranking.
 
 ## Required and optional clauses
 
-Modern search libraries expose a practical descendant of these ideas. In Lucene and the engines built on it, a query is a combination of clauses, each marked as **required** (must match), **prohibited** (must not match), or **optional** (should match). Required and prohibited clauses act as Boolean AND and AND NOT, defining which documents qualify. Optional clauses do not restrict the set, unless a minimum number of them is required to match, but each one that matches adds to the document's score. A query can therefore combine an exact Boolean filter with a ranked preference, for example requiring a product category, excluding out-of-stock items, and ranking the rest by text relevance. The Boolean model survives as the filter, and ranking operates within it.
+Modern search libraries expose a practical descendant of these ideas. In Lucene and the engines built on it, a query is a combination of clauses, each marked as **required** (must match), **prohibited** (must not match), or **optional** (should match). Required and prohibited clauses act as Boolean AND and AND NOT, defining which documents qualify. When a query has at least one required clause, optional clauses do not restrict the set, unless a minimum number of them is required to match, but each one that matches adds to the document's score. A query made only of optional clauses behaves like an OR: a document must match at least one of them. A query can therefore combine an exact Boolean filter with a ranked preference, for example requiring a product category, excluding out-of-stock items, and ranking the rest by text relevance. The Boolean model survives as the filter, and ranking operates within it.
 
 ## The implicit AND of web search
 
@@ -79,7 +79,7 @@ Web search engines present a single box, but a Boolean model operates behind it 
 - Query words are expanded with **variants**: other inflections, spelling corrections, and synonyms (see [[how-web-search-answers-a-query|how a web search engine answers a query]]).
 - If too few pages contain all the words, the engine **relaxes the conjunction**, accepting pages that contain most of them.
 
-Above all, the matching pages are **ranked**, so the size of the result set no longer matters. The searcher reads the top results, not the whole set. That removes the feast-or-famine problem described in [[boolean-model|the Boolean retrieval model]], which was the main difficulty of using Boolean systems. Explicit operators remain for those who want them: quotation marks for phrases, a minus sign for NOT, and restrictions such as `site:`. In effect, web search turned Boolean retrieval from the interface into an internal step. It selects candidates, and ranking decides what the user sees.
+Most importantly, the matching pages are **ranked**, so the size of the result set no longer matters. The searcher reads the top results, not the whole set. That removes the feast-or-famine problem described in [[boolean-model|the Boolean retrieval model]], which was the main difficulty of using Boolean systems. Explicit operators remain for those who want them: quotation marks for phrases, a minus sign for NOT, and restrictions such as `site:`. In effect, web search turned Boolean retrieval from the interface into an internal step. It selects candidates, and ranking decides what the user sees.
 
 ## From exact match to ranking
 

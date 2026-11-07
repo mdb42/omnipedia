@@ -23,16 +23,16 @@ The effect of the order can be bounded for the frequencies above, $\mathit{df}_a
 
 | Plan | Linear merge, upper bound on comparisons | With galloping search, approximately |
 |---|---|---|
-| $(b \cap c) \cap a$ | $(100{,}000 + 500{,}000) + (100{,}000 + 1{,}000) = 701{,}000$ | |
+| $(b \cap c) \cap a$ | $(100{,}000 + 500{,}000) + (100{,}000 + 1{,}000) = 701{,}000$ | $100{,}000 \log_2 500{,}000 + 1{,}000 \log_2 100{,}000 \approx 1{,}910{,}000$ |
 | $(a \cap b) \cap c$ | $(1{,}000 + 100{,}000) + (1{,}000 + 500{,}000) = 602{,}000$ | $1{,}000 \log_2 100{,}000 + 1{,}000 \log_2 500{,}000 \approx 35{,}500$ |
 
-With a plain [[postings-intersection|linear merge]], the order changes the worst case only modestly, because every long list is scanned to the end in either plan. The large gain comes from combining the order with intersection by search: once the intermediate result is small, each of its few documents can be looked up in the long list in logarithmic time. Ordering and search-based intersection work together. Neither achieves much without the other.
+With a plain [[postings-intersection|linear merge]], the order changes the worst case only modestly, because every long list is scanned to the end in either plan. The large gain comes from combining the order with intersection by search: once the intermediate result is small, each of its few documents can be looked up in the long list in logarithmic time. With search, the two orders differ by a factor of about fifty. Ordering and search-based intersection work together. Neither achieves much without the other.
 
 ## Mixed queries: estimating OR clauses
 
 Queries in [[boolean-model|conjunctive normal form]], an AND of OR clauses, are common in practice. Their clauses must be ordered too, but the size of an OR clause's result is not stored anywhere. It must be estimated. The size of `A OR B` lies between $\max(\mathit{df}_A, \mathit{df}_B)$, if one term's documents include all of the other's, and $\mathit{df}_A + \mathit{df}_B$, if the two never co-occur. The usual estimate is the sum, a conservative upper bound.
 
-Manning, Raghavan, and Schütze (2008, §1.3) give an example query
+An exercise in Manning, Raghavan, and Schütze (2008, §1.3) uses the query
 
 ```text
 (tangerine OR trees) AND (marmalade OR skies) AND (kaleidoscope OR eyes)

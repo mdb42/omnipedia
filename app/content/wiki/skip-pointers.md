@@ -39,9 +39,9 @@ Take a long postings list containing every multiple of 3 from 3 to 147, which ha
 | 129 | 141 | step through 132, 135, 138 to 141 |
 | 141 | 141 | equal: add 141 |
 
-Counting each docID comparison and each skip check, the plain merge needs 49 comparisons for this pair of lists and the skip-aware version needs 28, using four skips. The saving here is modest because the long list is short. For a list of a million postings and a query term with a handful, the proportion skipped is far larger.
+The plain merge needs 49 comparisons for this pair of lists. The skip-aware version makes 24 docID comparisons and 6 skip checks, 4 of which succeed, for 30 in all. The saving here is modest because the long list is short. For a list of a million postings and a query term with a handful, the proportion skipped is far larger.
 
-The example also shows a limitation. Skips can only be taken from positions that have skip pointers. At 42, the pointer is between skip positions, so the algorithm must step forward one entry at a time until it reaches one. Two-level and multi-level skip structures, in which some skips span many shorter skips, reduce this.
+The example also shows a limitation. Skips can only be taken from positions that have skip pointers. At 42, the pointer is between skip positions, so the algorithm must step forward one entry at a time until it reaches one. Denser skips reduce this stepping but cover less ground each. Multi-level structures get both, combining short skips at the lowest level with long skips above them that span many short ones.
 
 ## Where to place the skips
 
@@ -62,7 +62,7 @@ Skip pointers have three further limitations:
 
 In a real index, postings are [[index-compression|compressed]] as sequences of gaps, and a gap can only be turned into a docID by adding up all the gaps before it. A skip pointer in a compressed list must therefore record two things: the docID at its target and the byte offset where decoding can resume. With both, the intersection can jump into the middle of a compressed list and continue decoding from there. Moffat and Zobel (1996) introduced this design, calling the result a **self-indexing** inverted file, and showed that it made queries substantially faster despite the extra space.
 
-Modern systems store postings in fixed-size compressed blocks, typically of 128 docIDs, and keep for each block the largest docID it contains. Skipping then means skipping whole blocks: if a block's largest docID is smaller than the docID being sought, the block is never decompressed. Lucene combines this with multi-level skip lists over the blocks. Ranked retrieval extends the idea further. **Block-max indexes** also store, for each block, the highest score any document in it can receive, so a query that only needs the top results can skip blocks that cannot contain any of them (Ding and Suel, 2011). The basic principle of skip pointers is unchanged: store a little extra information so that most of a long list is never examined.
+Modern systems store postings in fixed-size compressed blocks, typically of 128 docIDs, and keep for each block the largest docID it contains. Skipping then means skipping whole blocks: if a block's largest docID is smaller than the docID being sought, the block is never decompressed. Lucene has long used multi-level skip data over such blocks, and recent versions use a simpler two-level layout stored alongside the postings. Ranked retrieval extends the idea further. **Block-max indexes** also store, for each block, the highest score any document in it can receive, so a query that only needs the top results can skip blocks that cannot contain any of them (Ding and Suel, 2011). The basic principle of skip pointers is unchanged: store a little extra information so that most of a long list is never examined.
 
 ## References
 

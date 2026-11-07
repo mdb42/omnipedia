@@ -87,7 +87,7 @@ The parser produces a **query tree**. `paper OR date AND book` parses to
 ("OR", ("TERM", "paper"), ("AND", ("TERM", "date"), ("TERM", "book")))
 ```
 
-with AND grouped below OR, as the grammar requires. Operators are recognized only in capitals, the convention of many search systems, so that *and* and *or* in a query such as `rock and roll` are treated as words rather than operators.
+with AND grouped below OR, as the grammar requires. Operators are recognized only in capitals, the convention of many search systems, so that lowercase *and* and *or* are treated as ordinary words rather than operators. (In this grammar, the words of `rock and roll` would still need operators between them, as discussed under malformed queries below.)
 
 ## Evaluating the tree
 
@@ -114,7 +114,7 @@ On the example postings, with five documents in the collection:
 | `NOT paper AND book` | 3, 4 |
 | `paper AND NOT (date OR book)` | 1 |
 
-This evaluator uses Python sets for clarity. A production evaluator works on sorted postings lists with the [[postings-intersection|merge algorithms]], reorders the tree's children before evaluating them, as described in [[boolean-query-optimization|optimizing Boolean queries]], and turns `x AND NOT y` into a single difference operation rather than computing a complement.
+This evaluator uses Python sets for clarity, and it assumes that any leaves whose words analysis would discard, such as stop words, have already been removed from the tree, for reasons explained below. A production evaluator works on sorted postings lists with the [[postings-intersection|merge algorithms]], reorders the tree's children before evaluating them, as described in [[boolean-query-optimization|optimizing Boolean queries]], and turns `x AND NOT y` into a single difference operation rather than computing a complement.
 
 Separating parsing from evaluation, so that the parser produces a tree and the evaluator consumes it, is what makes those optimizations possible. A parser that computes sets while it parses commits to the order in which the query was written.
 
@@ -130,27 +130,29 @@ Users type incomplete queries. A parser should reject them with a message that e
 
 The last is a design decision rather than an error in any absolute sense. Many systems, including web search engines, treat adjacent terms as an implicit AND. Supporting that means changing the `term` rule to continue whenever the next token begins a factor, not only when it is AND.
 
-Writing a parser also avoids a tempting shortcut. Converting a query to a Python expression and calling `eval()` appears to work, but it executes whatever the user typed as code, which is a serious security hole, and it ties the query language to Python's syntax. The course project explicitly required parsing queries without `eval()`.
+Writing a parser also avoids a tempting shortcut. Converting a query to a Python expression and calling `eval()` appears to work, but it executes whatever the user typed as code, which is a serious security hole, and it ties the query language to Python's syntax.
 
 ## Analysis inside queries
 
 Each query term must be analyzed exactly as document terms were: tokenized, case-folded, checked against the stop list, and stemmed (see [[text-processing-and-indexing|text processing and indexing]]). Two complications arise in Boolean queries.
 
-**Analyze each term exactly once.** If analysis happens both when the query is tokenized and again when a term is looked up, terms are stemmed twice. The [[porter-stemmer|Porter stemmer]] is not idempotent: *defense* stems to `defens`, and `defens` stems to `defen`, which is not in the index.
+**Analyze each term exactly once.** If analysis happens both when the query is tokenized and again when a term is looked up, terms are stemmed twice, and the [[porter-stemmer|Porter stemmer]] is not idempotent, so a second pass can produce a stem that is not in the index.
 
 **Decide what a removed stop word means.** If analysis discards a query word, the tree loses a leaf, and the operator above it is left with a missing operand. Treating the missing operand as an empty set is wrong for AND, because `x AND ∅` is always empty, so `Department AND of AND Defense` would return nothing. The removed word should instead act as the identity element of its operator: the set of all documents for AND, the empty set for OR. The simplest implementation removes the leaf and its operator from the tree before evaluation, so that the query becomes `Department AND Defense`.
 
 ## Lessons from my assignment
 
-The second assignment in the course was to answer Boolean queries over the HW01 index. For each query of two to four words, the program generated every combination of AND and OR between the words, evaluated each, and ordered the results by TF-IDF score. My solution, [HW02 on GitHub](https://github.com/mdb42/information-retrieval/tree/main/HW02), contains a hand-written recursive-descent parser. It handles AND, OR, NOT, and parentheses, computes NOT by subtracting from the set of all documents, and never calls `eval()`. Testing its parser class against a small stand-in index, for this article, showed three problems.
+The second assignment in the course was to answer Boolean queries over an extended version of the HW01 index, which added term frequencies and changed the preprocessing. For each query of two to four words, the program generated every combination of AND and OR between the words, evaluated each, and ordered the results by TF-IDF score. Submissions were checked against expected answers for a set of searches on a provided dataset. Precedence had not yet been covered in the course, and the expected answers assumed the operators were applied left to right. An earlier version of my parser that followed the conventional precedence did not match them. It also evaluated set expressions in a way that could have executed injected code, so I set it aside. My submitted solution, [HW02 on GitHub](https://github.com/mdb42/information-retrieval/tree/main/HW02), contains a hand-written recursive-descent parser. It handles AND, OR, NOT, and parentheses, computes NOT by subtracting from the set of all documents, never calls `eval()`, and matched the expected answers.
 
-**Precedence differs from the documentation.** The parser's docstring states the precedence as NOT > AND > OR, but AND and OR are handled in the same loop, so they are evaluated strictly left to right. `paper OR date AND book` is evaluated as `(paper OR date) AND book` and returns document 3 instead of 1, 2, and 3. Either reading is defensible if it is the intended one, but the code and its documentation disagree, and a user who reads the docstring will misread the results.
+Testing the parser class in isolation for this article, against a small stand-in index, shows how it behaves beyond the assignment's searches. The stand-in only approximates the assignment's data and preprocessing, so these tests describe the parser, not what the graded runs returned. Three points are worth noting.
 
-**Dropped words empty AND queries.** The query tokenizer drops stop words and, like the HW01 indexer, any token that is not purely alphabetic. `Department AND of AND Defense` becomes `depart AND AND defens`. When the parser meets the second AND where it expects a term, it returns an empty set, and the intersection with an empty set is empty. The same happens to `word-occurrence AND frequency`, because the hyphenated word fails the letters-only test and disappears. Three of the assignment's five queries contain such a word: *basis of recommendations*, *Department of Defense*, and *word-occurrence frequency*. In each, the combinations that join the dropped word with AND return nothing.
+**Precedence is left to right.** AND and OR are handled in the same loop and applied in the order written, as the assignment's expected answers required, so `paper OR date AND book` is evaluated as `(paper OR date) AND book` and returns document 3 rather than 1, 2, and 3. The parser's docstring, however, still describes the conventional precedence NOT > AND > OR. Reusing the parser outside the assignment would mean either updating the documentation or adding a precedence level for AND, as in the grammar above.
+
+**Dropped words become empty operands.** The query tokenizer drops stop words and any token that is not purely alphabetic, a filter carried over from HW01 that the HW02 index itself no longer applied. `Department AND of AND Defense` becomes `depart AND AND defens`. When the parser meets the second AND where it expects a term, it returns an empty set, and the intersection with an empty set is empty. The hyphenated *word-occurrence* fails the letters-only test and disappears in the same way, so `word-occurrence AND frequency` returns nothing, even though the index probably contains the hyphenated term. With OR elsewhere in the expression the result is not always empty, but it is still wrong: `basis AND of OR recommendations` returns every document containing *recommendations* and loses those containing only *basis*. Three of the assignment's five queries contain such a word: *basis of recommendations*, *Department of Defense*, and *word-occurrence frequency*.
 
 **Terms are stemmed twice.** The double-stemming error described in [[building-an-indexing-pipeline|building an indexing pipeline]] carried over from HW01: the parser stems each term when tokenizing the query and again when looking it up. For the assignment's queries, *defense* becomes `defen` and *purpose* becomes `purpo`, neither of which is in the index. Those two words therefore never match any document, so in *Department of Defense* and *general purpose computer programs*, every combination that requires either word returns nothing.
 
-Each problem is silent. The program runs, returns plausible results for most combinations, and gives no sign that some answers are wrong. The remedies are the ones described above: one rule per precedence level, a separate analysis step applied to each leaf exactly once, and removal of stop-word leaves before evaluation. A small set of tests with hand-computed answers, like the table in the evaluation section, would have caught all three.
+The last two problems are silent. The parser runs, returns plausible results for most combinations, and gives no sign that some answers are missing. The remedies are the ones described above: one rule per precedence level, a separate analysis step applied to each leaf exactly once, and removal of stop-word leaves before evaluation. A small set of tests with hand-computed answers, like the table in the evaluation section, catches all three.
 
 ## References
 
