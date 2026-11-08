@@ -47,9 +47,9 @@ The cumulative share first reaches one half at rank 474. These figures describe 
 
 Zipf's law also predicts how many terms are rare. If a term's rank is approximately $c/f$ when its frequency is $f$, then the number of terms with frequency exactly $f$ is approximately
 
-$$\frac{c}{f} - \frac{c}{f+1} = \frac{c}{f(f+1)},$$
+$$\frac{c}{f} - \frac{c}{f+1} = \frac{c}{f(f+1)}.$$
 
-so the proportion of the vocabulary occurring exactly $f$ times is about $1/(f(f+1))$: one half for $f = 1$, one sixth for $f = 2$, one twelfth for $f = 3$. Croft, Metzler, and Strohman (2010, §4.2) use this argument to conclude that about half of the distinct terms in a large collection occur only once. Such terms are called **hapax legomena**. They include genuine rare words, but also names, misspellings, codes, and tokenization accidents, and they make up much of the dictionary while contributing very little to the postings.
+The rarest terms, with frequency 1, sit at rank about $c$, so the vocabulary has about $c$ terms, and the proportion of the vocabulary occurring exactly $f$ times is about $1/(f(f+1))$: one half for $f = 1$, one sixth for $f = 2$, one twelfth for $f = 3$. This is an idealized estimate. Real frequencies are integers, and the tail of a finite collection is shaped by sampling and by text processing, so measured proportions differ. Croft, Metzler, and Strohman (2010, §4.2) use this argument to conclude that about half of the distinct terms in a large collection occur only once. Such terms are called **hapax legomena**. They include genuine rare words, but also names, misspellings, codes, and tokenization accidents, and they make up much of the dictionary while contributing very little to the postings.
 
 ### Consequences for indexing
 
@@ -79,7 +79,7 @@ terms, close to the collection's actual vocabulary of about 400,000 terms.
 
 ### Consequences for indexing
 
-The important property of Heaps' law is that $b < 1$ but $b > 0$. Vocabulary grows more slowly than the collection, roughly with its square root, but it never stops growing. Doubling a collection's size increases its vocabulary by a factor of about $2^{0.5} \approx 1.4$. New names, products, technical terms, and misspellings keep appearing however much text has already been seen. This has practical consequences:
+The important property of Heaps' law is that $b < 1$ but $b > 0$. Vocabulary grows more slowly than the collection, roughly with its square root, but under the law it never stops growing. Doubling a collection's size increases its vocabulary by a factor of about $2^{0.5} \approx 1.4$. New names, products, technical terms, and misspellings keep appearing however much text has already been seen. This has practical consequences:
 
 - **Dictionary size.** The dictionary of a large collection does not level off at the size of a natural-language vocabulary. A web-scale index has hundreds of millions of distinct terms, and the dictionary must be designed to hold them, which is one motivation for [[index-compression|dictionary compression]].
 - **Dynamic indexes.** A system that adds documents over time will keep encountering terms it has never seen, so an indexer cannot fix its vocabulary in advance. The [[index-construction|index construction]] algorithms are designed with this in mind.
@@ -87,7 +87,7 @@ The important property of Heaps' law is that $b < 1$ but $b > 0$. Vocabulary gro
 
 ## Measuring them on a collection
 
-Both laws are straight lines on logarithmic axes, so their parameters can be estimated by linear regression on the logarithms. The following code fits both to any list of texts:
+Both laws are straight lines on logarithmic axes, so their parameters can be estimated by linear regression on the logarithms. A least-squares fit in log space is a quick diagnostic, not a rigorous estimate of a power-law exponent: its result depends on which ranks are included, and the many tied low-frequency terms in the tail pull on the slope. The following code fits both to a list of texts large enough to give several Heaps' law checkpoints:
 
 ```python
 import re
@@ -128,7 +128,7 @@ Applied to the articles of this wiki, at a point when it held 28 articles and 51
 
 ## How the two laws relate
 
-Zipf's law and Heaps' law are not independent. A vocabulary with a long tail of rare terms is exactly a vocabulary that keeps growing, because every new stretch of text draws some terms from that tail for the first time. Under suitable assumptions, Heaps' law can be derived from a Zipf-like frequency distribution (van Leijenhorst and van der Weide, 2005). Together they describe the basic statistical situation every indexer faces. A small set of terms accounts for most of the text and most of the postings. A vast and still-growing set of rare terms accounts for most of the vocabulary. The [[inverted-index|inverted index]], its construction, and its compression are all shaped by having to handle both at once.
+Zipf's law and Heaps' law are not independent. A vocabulary with a long tail of rare terms is exactly a vocabulary that keeps growing, because every new stretch of text draws some terms from that tail for the first time. Under suitable assumptions, Heaps' law can be derived from a Zipf-like frequency distribution (van Leijenhorst and van der Weide, 2005). Together they describe the basic statistical situation every indexer faces. A small set of terms accounts for most of the text and the longest postings lists. A vast and still-growing set of rare terms accounts for most of the vocabulary. The [[inverted-index|inverted index]], its construction, and its compression are all shaped by having to handle both at once.
 
 ## References
 

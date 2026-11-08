@@ -5,7 +5,7 @@ tags: information retrieval, text processing, stemming, algorithms
 topic: text-processing-and-indexing
 ---
 
-Martin Porter's suffix-stripping algorithm (Porter, 1980) is short enough to print on two pages, and it has been the default English stemmer in retrieval systems for over four decades. Its rules are simple, and their power comes from how they are conditioned. Each rule removes or replaces a suffix only if what remains is long enough, measured in a specific way, to be plausibly a stem. That condition is what lets the algorithm turn *replacement* into `replac` while leaving *cement* alone.
+Martin Porter's suffix-stripping algorithm (Porter, 1980) is short enough to print on two pages, and it has been the most widely used English stemmer in retrieval systems for over four decades. Its rules are simple, and their power comes from how they are conditioned. Each rule removes or replaces a suffix only if what remains is long enough, measured in a specific way, to be plausibly a stem. That condition is what lets the algorithm turn *replacement* into `replac` while leaving *cement* alone.
 
 This article presents the algorithm in full, following Porter's paper and using its own examples, then traces several words through it. The [[stemming-and-lemmatization|stemming and lemmatization]] article compares Porter's algorithm with other stemmers and summarizes its effect on retrieval.
 
@@ -17,7 +17,7 @@ Write a maximal run of consonants as $C$ and a maximal run of vowels as $V$. Eve
 
 $$[C](VC)^m[V],$$
 
-an optional initial run of consonants, then $m$ repetitions of a vowel run followed by a consonant run, then an optional final run of vowels. The number $m$ is the **measure** of the word or stem. Roughly, it counts syllables that end in a consonant. Porter's examples:
+an optional initial run of consonants, then $m$ repetitions of a vowel run followed by a consonant run, then an optional final run of vowels. The number $m$ is the **measure** of the word or stem. Roughly, it counts syllables that end in a consonant, but it is computed from letters alone, not from pronunciation. Porter's examples:
 
 | Measure | Examples |
 |---|---|
@@ -44,7 +44,7 @@ Within each step, when several rules match, only the one with the **longest** ma
 
 ## The five steps
 
-The steps below list every rule, with Porter's example for each.
+The steps below list every rule, with Porter's example for each. Each example shows the effect of that rule alone, not the final stem: *relational* becomes *relate* in step 2 and ends as `relat` after step 5a.
 
 ### Step 1: plurals and past participles
 
@@ -112,7 +112,7 @@ Every rule has the condition $m > 0$:
 
 ### Step 4: removing suffixes from long stems
 
-Step 4 removes a final suffix when the remaining stem has $m > 1$, which requires at least two consonant-ending syllables:
+Step 4 removes a final suffix when the remaining stem has $m > 1$, which requires at least two $VC$ sequences:
 
 | Suffix | Example | Suffix | Example |
 |---|---|---|---|
@@ -178,13 +178,13 @@ All these stems were checked against the NLTK implementation of the original alg
 
 ## Strengths and faults
 
-Porter's own evaluation reduced a vocabulary of 10,000 words to 6,370 distinct stems, merging about a third of the words, and he reported retrieval performance on a standard test collection comparable to a far more elaborate suffix-removal system (Porter, 1980). It needs no dictionary and runs in one pass per step, and it conflates far less aggressively than iterative stemmers such as Lancaster. Its typical errors, over-stemming derived words such as *general* and *generous* and under-stemming irregular forms such as *ran* and *run*, are described in [[stemming-and-lemmatization|stemming and lemmatization]]. The original algorithm also gives odd results on some short words: *news* becomes `new`, *was* becomes `wa`, and *ice* becomes `ic`.
+Porter's own evaluation reduced a vocabulary of 10,000 words to 6,370 distinct stems, shrinking the vocabulary by about a third. On the Cranfield 200 test collection, retrieval with its stems was slightly better than with a much more elaborate suffix-removal system, though the difference was small (Porter, 1980). The vocabulary reduction measures conflation, not retrieval effectiveness. It needs no dictionary and runs in one pass per step, and it conflates far less aggressively than iterative stemmers such as Lancaster. Its typical errors, over-stemming derived words such as *general* and *generous* and under-stemming irregular forms such as *ran* and *run*, are described in [[stemming-and-lemmatization|stemming and lemmatization]]. The original algorithm also gives odd results on some short words: *news* becomes `new`, *was* becomes `wa`, and *ice* becomes `ic`.
 
 One further property matters in practice: the algorithm is not **idempotent**. Applying it to its own output can shorten a stem further, so *university* becomes `univers`, and `univers` becomes `univ`. Code that stems a term that has already been stemmed will look up the wrong term, as [[building-an-indexing-pipeline|my first indexer]] did.
 
 ## Implementations and variants
 
-Porter later observed that many published implementations of his algorithm contained errors, and he distributed reference implementations to address this. Even correct implementations may differ deliberately. NLTK's `PorterStemmer`, for instance, applies by default a set of extensions to the original algorithm, and an option selects the original. The two modes give different stems for some words:
+Porter later observed that many published implementations of his algorithm contained errors, and he distributed reference implementations to address this. Those reference implementations themselves depart from the published rules in three minor points, inherited from his original BCPL program: they add a step 2 rule LOGI → LOG, replace ABLI → ABLE with BLI → BLE, and leave words of one or two letters alone, apart from removing a final *s*, as Porter documents on his algorithm page. "The Porter stemmer" can therefore mean the published algorithm or the reference code. Even correct implementations may differ deliberately. NLTK's `PorterStemmer`, for instance, applies by default a set of extensions to the original algorithm, and an option selects the original. The two modes give different stems for some words:
 
 | Word | Original algorithm | NLTK default |
 |---|---|---|

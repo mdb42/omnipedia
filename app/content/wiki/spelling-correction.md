@@ -14,9 +14,9 @@ These techniques belong with text processing because they extend [[token-normali
 Correction rests on two principles:
 
 1. **Prefer the nearest alternative.** Among dictionary terms, choose those closest to what was typed, by some measure of distance between strings.
-2. **Among equally near alternatives, prefer the more common one.** If *board* and *bored* are both one edit from `bord`, choose the one that occurs more often, in the collection or, better, in the query log, since the query log reflects what people actually search for.
+2. **Among equally near alternatives, prefer the more common one.** If *board* and *bored* are both one edit from `bord`, choose the one that occurs more often, in the collection or in the query log, which reflects what people actually search for but can underrepresent rare and specialized terms.
 
-A system can also correct a term even when it is in the dictionary, since a valid word can still be the wrong one, as discussed under context-sensitive correction below.
+These principles give a strict order, distance first and frequency second. The noisy channel model described below combines the two into one probability, so a slightly farther but much more likely word can win. A system can also correct a term even when it is in the dictionary, since a valid word can still be the wrong one, as discussed under context-sensitive correction below.
 
 ## Edit distance
 
@@ -40,7 +40,7 @@ where $[a_i \ne b_j]$ is 1 if the characters differ and 0 if they are equal. For
 
 The bottom-right cell gives the distance, 3. The computation fills a table of $(|a|+1)(|b|+1)$ cells, so it takes time proportional to the product of the lengths.
 
-Two refinements are common. **Damerau–Levenshtein distance** also counts the transposition of two adjacent characters as a single operation (Damerau, 1964), since swapped letters are among the most common typing errors. Under it, `retreival` is at distance 1 from *retrieval* rather than 2. **Weighted edit distance** assigns different costs to different operations. Substituting a letter with one next to it on the keyboard, such as *m* for *n*, can cost less than substituting a distant one, so that the measure reflects which errors people actually make.
+Two refinements are common. **Damerau–Levenshtein distance** also counts the transposition of two adjacent characters as a single operation (Damerau, 1964), since swapped letters are among the most common typing errors. Under it, `retreival` is at distance 1 from *retrieval* rather than 2. Two versions are in use. The restricted version, also called optimal string alignment, never edits a substring more than once and can give a larger distance than the unrestricted one: *ca* and *abc* are at distance 3 under the restricted version and 2 under the unrestricted one. **Weighted edit distance** assigns different costs to different operations. Substituting a letter with one next to it on the keyboard, such as *m* for *n*, can cost less than substituting a distant one, so that the measure reflects which errors people actually make.
 
 ## Finding candidates with a k-gram index
 
@@ -57,21 +57,21 @@ A **k-gram index** maps each sequence of $k$ characters to the dictionary terms 
 | boardroom | `$b` `bo` `rd` | 12 | 0.250 |
 | abroad | `d$` | 11 | 0.091 |
 
-Terms above a threshold, say 0.4, are kept. Only they are compared by edit distance: *board*, *bored*, and *lord* are at distance 1 from `bord`, and *border* is at distance 2. The remaining tie among *board*, *bored*, and *lord* is broken by frequency, following the second principle. The k-gram index is built once, from the dictionary, and it is small, because it indexes terms rather than documents. The same structure also supports **wildcard queries** such as `bo*d`. Intersecting the postings of the k-grams the pattern requires, here `$b`, `bo`, and `d$`, yields candidates such as *board*, *bold*, and *bored*. The candidates must then be checked against the pattern itself, since a term can contain all the required k-grams without matching it. *Billboard* begins with *b*, contains *bo*, and ends with *d*, so it has all three k-grams, but it does not begin with *bo* (Manning, Raghavan, and Schütze, 2008, §3.2).
+Terms above a threshold, say 0.4, are kept. Only they are compared by edit distance: *board*, *bored*, and *lord* are at distance 1 from `bord`, and *border* is at distance 2. The remaining tie among *board*, *bored*, and *lord* is broken by frequency, following the second principle. The threshold is a heuristic, not a guarantee: a correct term that shares few k-grams with the typo, as often happens with short words, falls below it and is never considered. The k-gram index is built once, from the dictionary, and it is small, because it indexes terms rather than documents. The same structure also supports **wildcard queries** such as `bo*d`. Intersecting the postings of the k-grams the pattern requires, here `$b`, `bo`, and `d$`, yields candidates such as *board*, *bold*, and *bored*. The candidates must then be checked against the pattern itself, since a term can contain all the required k-grams without matching it. *Billboard* begins with *b*, contains *bo*, and ends with *d*, so it has all three k-grams, but it does not begin with *bo* (Manning, Raghavan, and Schütze, 2008, §3.2).
 
 ## Context-sensitive correction
 
 Isolated-term correction cannot fix an error that produces a real word. In `flew form Heathrow`, every word is correctly spelled, and the error is that *form* should be *from* (Manning, Raghavan, and Schütze, 2008, §3.3.5). Correcting it requires context: among the variants of each query word, find the combination that is most common as a phrase in the collection or the query log. *Flew from Heathrow* is far more frequent than *flew form Heathrow*.
 
-The **noisy channel model** gives this reasoning a probabilistic form (Kernighan, Church, and Gale, 1990). Treat the typed query $q$ as the output of a noisy channel applied to an intended query $w$, and choose the $w$ that maximizes
+The **noisy channel model** gives this reasoning a probabilistic form. Kernighan, Church, and Gale (1990) applied it to isolated misspelled words; with a language model over phrases rather than single words, the same formula takes context into account. Treat the typed query $q$ as the output of a noisy channel applied to an intended query $w$, and choose the $w$ that maximizes
 
 $$P(w \mid q) \propto P(q \mid w)\, P(w),$$
 
-where $P(w)$, the **language model**, measures how likely the intended query is, estimated from query logs or text, and $P(q \mid w)$, the **error model**, measures how likely the typed string is as a corruption of the intended one, estimated from observed pairs of errors and corrections. Brill and Moore (2000) improved the error model by allowing edits of multi-character substrings, such as *ph* typed as *f*. Web search engines estimate both models from their query logs, as the [[how-web-search-answers-a-query|web search article]] describes, which lets them correct names and new terms that no dictionary contains.
+where $P(w)$, the **language model**, measures how likely the intended query is, estimated from query logs or text, and $P(q \mid w)$, the **error model**, measures how likely the typed string is as a corruption of the intended one, estimated from observed pairs of errors and corrections. Brill and Moore (2000) improved the error model by allowing edits of multi-character substrings, such as *ph* typed as *f*. Web search engines can estimate both models from their query logs, as the [[how-web-search-answers-a-query|web search article]] describes, which lets them correct names and new terms that no fixed dictionary contains, once enough users have searched for them.
 
 ## Phonetic matching and Soundex
 
-Names are often misspelled in ways that preserve their sound: *Smith* and *Smyth*, *Herman* and *Hermann*. **Phonetic algorithms** map strings to codes so that names that sound alike receive the same code. The oldest is **Soundex**, patented by Robert Russell in 1918 and used for decades to index United States census records. The common American version works as follows:
+Names are often misspelled in ways that preserve their sound: *Smith* and *Smyth*, *Herman* and *Hermann*. **Phonetic algorithms** map strings to codes intended to give names that sound alike the same code. The match is approximate: similar-sounding names can receive different codes, and different names can share one. The oldest is **Soundex**, patented by Robert Russell in 1918 and used for decades to index United States census records. The common American version works as follows:
 
 1. Keep the first letter.
 2. Replace the remaining letters with digits: *b, f, p, v* → 1; *c, g, j, k, q, s, x, z* → 2; *d, t* → 3; *l* → 4; *m, n* → 5; *r* → 6. Vowels, *h*, *w*, and *y* get no digit.
@@ -89,7 +89,7 @@ Some results, computed with this procedure:
 | Lee, Leigh | L000, L200 |
 | Chebyshev, Tchebycheff | C121, T212 |
 
-The failures show the algorithm's assumptions. Soundex keeps the first letter, so variants that differ in their first letter, such as *Chebyshev* and *Tchebycheff*, can never match. It also knows nothing about silent letters, so the *gh* in *Leigh* separates it from *Lee*. More elaborate algorithms such as Metaphone apply many more pronunciation rules. Zobel and Dart (1996), comparing methods for matching personal names, found that phonetic codes alone performed worse than string-distance measures, and proposed a measure combining the two. For retrieval, phonetic matching is mainly useful as an additional source of candidates for name searches, not as a replacement for edit distance.
+The failures show the algorithm's assumptions. Soundex keeps the first letter, so variants that differ in their first letter, such as *Chebyshev* and *Tchebycheff*, can never match. It also knows nothing about silent letters, so the *gh* in *Leigh* separates it from *Lee*. More elaborate algorithms such as Metaphone apply many more pronunciation rules. Zobel and Dart (1996), comparing methods for matching personal names, found that on their data phonetic codes alone performed worse than string-distance measures, and proposed a measure combining the two. For retrieval, phonetic matching is mainly useful as an additional source of candidates for name searches, not as a replacement for edit distance.
 
 ## Where correction fits
 

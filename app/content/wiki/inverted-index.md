@@ -29,7 +29,7 @@ The matrix fails on size. Consider a modest collection of $N = 1$ million docume
 
 $$M \times N = 500{,}000 \times 1{,}000{,}000 = 5 \times 10^{11}$$
 
-cells, half a trillion. But the collection contains only about $10^{9}$ tokens in total, so at most $10^{9}$ cells can contain a 1, and fewer still, since repeated words in a document share a cell. At least 99.8 percent of the matrix is zeros. The matrix is extremely **sparse**, as [[term-statistics|Zipf's law]] predicts: most terms are rare, so most rows are almost entirely empty. Storing it explicitly wastes nearly all of its space recording what is not there.
+cells, half a trillion. But the collection contains only about $10^{9}$ tokens in total, so at most $10^{9}$ cells can contain a 1, and fewer still, since repeated words in a document share a cell. At least 99.8 percent of the matrix is zeros. The matrix is extremely **sparse**, and [[term-statistics|Zipf's law]] describes how the 1s are spread: most terms are rare, so most rows are almost entirely empty. Storing it explicitly wastes nearly all of its space recording what is not there.
 
 ## The inverted index
 
@@ -40,7 +40,7 @@ The index has two parts:
 - The **dictionary**, also called the vocabulary or lexicon, contains every term. For each term it stores the **document frequency** $\mathit{df}_t$, the number of documents containing it, and a pointer to its postings list.
 - The **postings lists**, one per term, contain the identifiers of the documents in which the term occurs. Each entry is a **posting**. Together the lists form the **postings file**.
 
-Each document is identified by a **document identifier** (docID), usually an integer assigned in the order documents are indexed. Postings lists are kept **sorted by docID**. Sorting is what makes queries efficient. Two sorted lists can be intersected in a single pass, advancing through both at once, in time proportional to their combined length, which is the merge algorithm developed in [[postings-intersection|intersecting postings lists]].
+Each document is identified by a **document identifier** (docID), usually an integer assigned in the order documents are indexed. Postings lists are kept **sorted by docID**. Sorting is what makes Boolean queries efficient. Two sorted lists can be intersected in a single pass, advancing through both at once, in time proportional to their combined length, which is the merge algorithm developed in [[postings-intersection|intersecting postings lists]].
 
 ## Building an index by sorting
 
@@ -105,7 +105,7 @@ Large systems often use a sorted array of terms, searched by binary search and s
 
 ## Storing the postings
 
-Postings lists vary enormously in length, from a single document for most terms to nearly every document for the most common ones. Two in-memory representations are common: linked lists, which make insertion cheap, and variable-length arrays, which use less space and are faster to scan because their contents are contiguous in memory (Manning, Raghavan, and Schütze, 2008, §1.2). On disk, each term's postings are stored as one contiguous run, so that a query reads each list with a single sequential read.
+Postings lists vary enormously in length, from a single document for most terms to nearly every document for the most common ones. Two in-memory representations are common: linked lists, which make insertion cheap, and variable-length arrays, which use less space and are faster to scan because their contents are contiguous in memory (Manning, Raghavan, and Schütze, 2008, §1.2). In a simple static index on disk, each term's postings are stored as one contiguous run, so that a query reads each list sequentially. Indexes that are updated or compressed in blocks may split a list across several segments or blocks.
 
 A posting can carry more than a docID, and what it carries determines what the system can do. The [[search-engine-architecture|architecture article]] showed how each ranking model depends on particular statistics. In summary:
 
@@ -116,11 +116,11 @@ A posting can carry more than a docID, and what it carries determines what the s
 | docID, term frequency, and positions | Phrase and proximity queries, through a [[phrase-queries|positional index]] |
 | Any of the above, separated by field | Searching or weighting titles, headings, or anchor text separately |
 
-Collection-level statistics live elsewhere: the dictionary stores each term's document frequency, and a separate table stores each document's length and any document-level scores. Most systems also keep a **forward index**, mapping each document to its terms, or a copy of the document text, for generating snippets and computing features that depend on the whole document.
+Collection-level statistics live elsewhere: the dictionary stores each term's document frequency, and a separate table stores each document's length and any document-level scores. Many systems also keep a **forward index**, mapping each document to its terms, or a copy of the document text, for generating snippets and computing features that depend on the whole document.
 
 ## Why the inverted index won
 
-Other structures have been proposed for text search, notably **signature files**, which store a compact bit pattern for each document, and **suffix arrays**, which index every position in the text. After a careful comparison, Zobel, Moffat, and Ramamohanarao (1998) concluded that inverted files were faster, smaller, and more flexible than signature files for nearly every task. Suffix arrays support arbitrary substring search, but they are large and hard to update. The inverted index is space-efficient because it stores only what occurs, and it is query-efficient because a query reads only the postings of its own terms. It also extends naturally to everything retrieval needs: frequencies, positions, fields, and compression. The next two articles cover how to build one for a collection too large for memory and how to make it small.
+Other structures have been proposed for text search, notably **signature files**, which store a compact bit pattern for each document, and **suffix arrays**, which index every position in the text. After a careful comparison, Zobel, Moffat, and Ramamohanarao (1998) concluded that inverted files were faster, smaller, and more flexible than signature files for the text-indexing workloads they studied. Suffix arrays support arbitrary substring search, but they are large and hard to update. The inverted index is space-efficient because it stores only what occurs, and it is query-efficient because a query reads only the postings of its own terms. It also extends naturally to everything retrieval needs: frequencies, positions, fields, and compression. The next two articles cover how to build one for a collection too large for memory and how to make it small.
 
 ## References
 
