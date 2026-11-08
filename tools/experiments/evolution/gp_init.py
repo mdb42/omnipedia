@@ -1,0 +1,214 @@
+"""Initialization and variation in tree-based GP: measurements for the article
+gp-initialization-and-variation.
+
+Uses gp.py (same directory); conventions (depth of root = 0, grow's terminal probability
+|T|/(|T|+|F|), ramped half-and-half round robin) are documented there.
+
+Primitive sets
+  A: F = {+, -, *, %}, T = {x, R}, R an ephemeral constant uniform on [-1, 1).
+  B: F = {+, -, *, %}, T = {x1, ..., x8, R}  (many terminals).
+
+Part 1. Shape distributions over 10,000 trees each (seed 1 for every method):
+        full with depth limits ramped 2..6 (2,000 per depth), grow with limit 6,
+        ramped half-and-half 2..6, all on set A; grow with limit 6 on set B.
+        Depth histogram, size quantiles and mean, a binned size histogram, the share of
+        single-node trees and the share of structural duplicates (constants ignored).
+        Also ramped half-and-half with grow's root forced to be a function (a common
+        variant).
+        For grow, the expected size without a depth limit (Luke 2000, Theorem 1):
+        g = p * b, where p = |F|/(|F|+|T|) and b = mean arity; E = 1/(1-g) if g < 1.
+Part 2. Crossover-point bias on the ramped half-and-half population of Part 1:
+        share of leaves, and the expected size of the subtree a crossover point selects,
+        exactly (averaged over trees), under uniform selection and under the 90/10 rule.
+Part 3. Worked examples of each operator on two fixed parents.
+Part 4. Effect on size: 10,000 applications of each operator to parents drawn uniformly
+        from the Part 1 ramped population (the same 10,000 pairs for every operator, drawn
+        with seed 2; operator randomness from seed 3): mean parent and child size, mean
+        change, share of children larger / smaller than their (first) parent, and share
+        identical to it.
+
+Run: python tools/experiments/evolution/gp_init.py   (about half a minute)
+"""
+import random
+import statistics
+import sys
+from collections import Counter
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gp  # noqa: E402
+
+N = 10000
+
+
+def set_a():
+    return gp.arithmetic_set(("x",), erc=(-1.0, 1.0))
+
+
+def set_b():
+    return gp.arithmetic_set(tuple(f"x{i}" for i in range(1, 9)), erc=(-1.0, 1.0))
+
+
+def shape(t):
+    """Prefix string with every constant replaced by R."""
+    if not t.children:
+        return "R" if isinstance(t.prim, gp.Constant) else t.prim.name
+    return "(" + " ".join([t.prim.name] + [shape(c) for c in t.children]) + ")"
+
+
+BINS = [(1, 1), (3, 3), (5, 7), (9, 15), (17, 31), (33, 63), (65, 127)]
+
+
+def describe(name, trees):
+    depths = Counter(t.depth() for t in trees)
+    sizes = [t.size() for t in trees]
+    q = statistics.quantiles(sizes, n=4)
+    shapes = Counter(shape(t) for t in trees)
+    dup = len(trees) - len(shapes)
+    print(f"  {name}")
+    print("    depth:", "  ".join(f"{d}:{depths.get(d, 0)}" for d in range(7)))
+    print(f"    size: min {min(sizes)}  Q1 {q[0]:g}  median {statistics.median(sizes):g}  "
+          f"Q3 {q[2]:g}  max {max(sizes)}  mean {statistics.mean(sizes):.2f}")
+    hist = [sum(lo <= s <= hi for s in sizes) for lo, hi in BINS]
+    print("    size bins:", "  ".join(f"{lo}-{hi}:{h}" if lo != hi else f"{lo}:{h}"
+                                      for (lo, hi), h in zip(BINS, hist)))
+    print(f"    single-node trees {sizes.count(1) / len(trees):.1%};  structural duplicates "
+          f"{dup / len(trees):.1%} ({len(shapes)} distinct shapes)")
+    return sizes
+
+
+def part1():
+    print("Part 1. Shape distributions (10,000 trees each)")
+    a, b = set_a(), set_b()
+    rng = random.Random(1)
+    full = [gp.full(a, 2 + i % 5, rng) for i in range(N)]
+    describe("full, depth limits 2..6, set A", full)
+    rng = random.Random(1)
+    grow = [gp.grow(a, 6, rng) for _ in range(N)]
+    describe("grow, limit 6, set A", grow)
+    rng = random.Random(1)
+    rhh = gp.ramped_half_and_half(a, N, rng, 2, 6)
+    describe("ramped half-and-half 2..6, set A", rhh)
+    rng = random.Random(1)
+    k = 5
+    rootf = []
+    for i in range(N):
+        d = 2 + i % k
+        if (i // k) % 2 == 0:
+            rootf.append(gp.full(a, d, rng))
+        else:  # grow below a root that is always a function
+            f = rng.choice(a.functions)
+            rootf.append(gp.Node(f, [gp.grow(a, d - 1, rng) for _ in range(f.arity)]))
+    describe("ramped half-and-half 2..6, set A, grow root always a function", rootf)
+    rng = random.Random(1)
+    growb = [gp.grow(b, 6, rng) for _ in range(N)]
+    describe("grow, limit 6, set B (9 terminals)", growb)
+    for name, ps in (("A", a), ("B", b)):
+        nF, nT = len(ps.functions), len(ps.terminals)
+        p = nF / (nF + nT)
+        g = p * 2
+        e = f"{1 / (1 - g):.3f}" if g < 1 else "infinite"
+        print(f"  unbounded grow, set {name}: p = {nF}/{nF + nT} = {p:.4f}, g = {g:.4f}, "
+              f"expected size {e}")
+    print()
+    return rhh
+
+
+def part2(rhh):
+    print("Part 2. Crossover-point bias (ramped half-and-half population)")
+    leaf_share, uni, koza = [], [], []
+    total_nodes = total_leaves = 0
+    for t in rhh:
+        ns = gp.nodes(t)
+        sizes = [n.size() for n in ns]
+        leaves = [s for n, s in zip(ns, sizes) if not n.children]
+        internal = [s for n, s in zip(ns, sizes) if n.children]
+        total_nodes += len(ns)
+        total_leaves += len(leaves)
+        leaf_share.append(len(leaves) / len(ns))
+        uni.append(statistics.mean(sizes))
+        koza.append(0.9 * statistics.mean(internal) + 0.1 * 1 if internal else 1.0)
+    pl = statistics.mean(leaf_share)
+    print(f"  leaves: {total_leaves / total_nodes:.1%} of all nodes; mean per-tree share "
+          f"{pl:.1%}")
+    print(f"  uniform selection: P(point is a leaf) = {pl:.3f} on average; "
+          f"P(both points leaves) for two independent parents = {pl ** 2:.3f}")
+    print(f"  90/10 rule: P(point is a leaf) = 0.100; both leaves = 0.010")
+    print(f"  expected size of the selected subtree, averaged over trees: uniform "
+          f"{statistics.mean(uni):.2f}, 90/10 {statistics.mean(koza):.2f}")
+    print()
+
+
+def part3():
+    print("Part 3. Worked examples")
+    ps = set_a()
+    p1 = gp.parse("(+ (* x x) (- x 1))", ps)
+    p2 = gp.parse("(* (+ x 0.5) (% x 2))", ps)
+    print("  P1 =", gp.to_prefix(p1), "  nodes:",
+          ", ".join(f"{i}:{gp.to_prefix(n)}" for i, n in enumerate(gp.nodes(p1))))
+    print("  P2 =", gp.to_prefix(p2), "  nodes:",
+          ", ".join(f"{i}:{gp.to_prefix(n)}" for i, n in enumerate(gp.nodes(p2))))
+    print("  crossover, P1 point 4, P2 point 1:",
+          gp.to_prefix(gp.replace_at(p1, 4, gp.subtree_at(p2, 1))))
+    print("  crossover, P2 point 1, P1 point 4:",
+          gp.to_prefix(gp.replace_at(p2, 1, gp.subtree_at(p1, 4))))
+    print("  crossover, P1 point 2 (leaf), P2 point 6 (leaf):",
+          gp.to_prefix(gp.replace_at(p1, 2, gp.subtree_at(p2, 6))))
+    new = gp.parse("(% x (+ x x))", ps)
+    print("  subtree mutation, P1 point 1, new subtree", gp.to_prefix(new), ":",
+          gp.to_prefix(gp.replace_at(p1, 1, new)))
+    pm = p1.copy()
+    pm.children[0].prim = ps.by_name["%"]
+    print("  point mutation, P1 node 1 * -> %:", gp.to_prefix(pm))
+    print("  hoist, P1 point 4:", gp.to_prefix(gp.subtree_at(p1, 4)))
+    print("  shrink, P1 point 1 -> x:", gp.to_prefix(gp.replace_at(p1, 1, gp.parse("x", ps))))
+    # the library's random versions, seeded, for the record
+    rng = random.Random(3)
+    print("  seeded library calls (seed 3): crossover",
+          gp.to_prefix(gp.crossover(p1, p2, rng)), "| subtree mutation",
+          gp.to_prefix(gp.subtree_mutation(p1, ps, rng)), "| point mutation (rate 0.3)",
+          gp.to_prefix(gp.point_mutation(p1, ps, rng, 0.3)), "| hoist",
+          gp.to_prefix(gp.hoist_mutation(p1, rng)), "| shrink",
+          gp.to_prefix(gp.shrink_mutation(p1, ps, rng)))
+    print()
+
+
+def part4(rhh):
+    print("Part 4. Effect of each operator on size (10,000 applications each)")
+    ps = set_a()
+    ops = {
+        "subtree crossover, 90/10": lambda a, b, r: gp.crossover(a, b, r, 0.9),
+        "subtree crossover, uniform": lambda a, b, r: gp.crossover(a, b, r, None),
+        "subtree mutation (grow, depth 4)": lambda a, b, r: gp.subtree_mutation(a, ps, r),
+        "point mutation (rate 0.1)": lambda a, b, r: gp.point_mutation(a, ps, r, 0.1),
+        "hoist mutation": lambda a, b, r: gp.hoist_mutation(a, r),
+        "shrink mutation": lambda a, b, r: gp.shrink_mutation(a, ps, r),
+    }
+    pick = random.Random(2)
+    pairs = [(rhh[pick.randrange(N)], rhh[pick.randrange(N)]) for _ in range(N)]
+    print("  operator                           parent  child  change  larger smaller same")
+    for name, op in ops.items():
+        rng = random.Random(3)
+        ps_, cs, larger, smaller, same = [], [], 0, 0, 0
+        for a, b in pairs:
+            c = op(a, b, rng)
+            ps_.append(a.size())
+            cs.append(c.size())
+            larger += c.size() > a.size()
+            smaller += c.size() < a.size()
+            same += gp.to_prefix(c, 17) == gp.to_prefix(a, 17)
+        mp, mc = statistics.mean(ps_), statistics.mean(cs)
+        print(f"  {name:34s} {mp:6.2f} {mc:6.2f} {mc - mp:+7.2f}  {larger / N:6.1%} "
+              f"{smaller / N:6.1%} {same / N:5.1%}")
+    print()
+
+
+def main():
+    rhh = part1()
+    part2(rhh)
+    part3()
+    part4(rhh)
+
+
+if __name__ == "__main__":
+    main()
