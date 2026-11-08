@@ -106,6 +106,8 @@ With $\eta = 2$ and $u = 0.3$, $\beta = 0.6^{1/3} = 0.8434$, a contracting cross
 
 Deb and Agrawal found that real-coded GAs using SBX performed as well as or better than binary-coded GAs with one-point crossover on the test problems they studied. Because the children's spread is proportional to the parents' distance, SBX searches widely while the population is spread out and finely once it has converged. Deb and Beyer (2001) showed that this gives a real-valued GA with SBX, even without mutation, a self-adaptive behaviour similar to that of self-adaptive [[mu-lambda-selection-and-self-adaptation|evolution strategies]]. BLX-α shares the property.
 
+Implementations differ in a detail the formulas above leave open. For a vector of variables, the pair of values that SBX produces for each variable can be assigned to the two children in a fixed order, as written here, or swapped at random for each variable, as in Deb's own NSGA-II code. The swap mixes the two parents' variables between children much as uniform crossover does, and it can change results substantially: in the [[nsga-ii|NSGA-II]] article's experiments, it is the difference between converging to the ZDT1 front and stopping far from it.
+
 ### Mutation for real values
 
 **Uniform mutation** replaces a value with one drawn uniformly from the variable's range. **Gaussian mutation** adds normally distributed noise, $x' = x + \sigma z$ with $z$ drawn from the standard normal distribution; with $x = 3$, $\sigma = 0.5$ and $z = -1.2$, $x' = 2.4$. The step size $\sigma$ is the critical parameter, and evolution strategies adapt it during the run, as described in [[one-fifth-success-rule|the 1/5 success rule]].
