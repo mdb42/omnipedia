@@ -41,7 +41,7 @@ The idea is that a long document repeats everything more often, so its counts sh
 
 ## The SMART notation
 
-The SMART system named each weighting scheme with three letters for documents and three for queries, written `ddd.qqq`. The first letter gives the term frequency component, the second the document frequency component, and the third the normalization (Salton and Buckley, 1988; Manning, Raghavan, and Schütze, 2008, §6.4.3):
+The SMART system named each weighting scheme with three letters for documents and three for queries, written `ddd.qqq`. The first letter gives the term frequency component, the second the document frequency component, and the third the normalization (Manning, Raghavan, and Schütze, 2008, §6.4.3). Salton and Buckley (1988) used an earlier version of the notation with different letters, in which their recommended scheme is written `tfc.nfx`. The letters below follow the later SMART usage:
 
 | Letter | Term frequency | Letter | Document frequency | Letter | Normalization |
 |---|---|---|---|---|---|
@@ -54,7 +54,7 @@ A widely used combination is **lnc.ltc**. Documents get logarithmic term frequen
 
 ### A worked lnc.ltc example
 
-Manning, Raghavan, and Schütze (2008, §6.4.3) score the query `best car insurance` against the document *car insurance auto insurance*, using hypothetical document frequencies in a collection of $N = 1{,}000{,}000$ documents:
+Manning, Raghavan, and Schütze (2008, Example 6.4 in §6.3.2) score the query `best car insurance` against a document containing *auto* and *car* once and *insurance* twice, such as *car insurance auto insurance*, using hypothetical document frequencies in a collection of $N = 1{,}000{,}000$ documents. They use a simpler weighting; under lnc.ltc the calculation is:
 
 | Term | $\mathit{df}$ | Query: $\mathit{tf}$ | Query: $\mathit{tf}$ weight × IDF | Query: normalized | Document: $\mathit{tf}$ | Document: $1 + \log \mathit{tf}$ | Document: normalized | Product |
 |---|---|---|---|---|---|---|---|---|

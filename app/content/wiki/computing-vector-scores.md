@@ -92,7 +92,7 @@ The alternative, compared with it by Turtle and Flood (1995), is **document-at-a
 
 ## Shortcuts when exact scores cost too much
 
-For very large collections, even the postings of a query's terms are too long to process completely. Manning, Raghavan, and Schütze (2008, §7.1) describe heuristics that return the top $K$ documents approximately, accepting a small risk of missing one of the true top $K$ in exchange for much less work:
+For very large collections, even the postings of a query's terms are too long to process completely. Manning, Raghavan, and Schütze (2008, §§7.1 and 7.2.1) describe heuristics that return the top $K$ documents approximately, accepting a small risk of missing one of the true top $K$ in exchange for much less work:
 
 - **Index elimination.** Skip query terms with low IDF, like *sale* above, since their contributions are small and their postings lists long. Or consider only documents that contain several of the query terms.
 - **Champion lists.** For each term, precompute a short list of the documents with the highest weights for it, and score only documents on the query terms' champion lists.
@@ -103,5 +103,5 @@ Ranking does not require exact scores, only the right order at the top. That is 
 
 ## References
 
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 6.3.3 and 7.1. Cambridge University Press.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 6.3.3, 7.1, and 7.2.1. Cambridge University Press.
 - Turtle, H., and Flood, J. (1995). Query evaluation: Strategies and optimizations. *Information Processing and Management*, 31(6), 831–850.
