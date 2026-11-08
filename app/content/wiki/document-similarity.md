@@ -50,7 +50,7 @@ I measured all three on collections of increasing size, on my own machine. Times
 | 15,000 | 449.50 | 101.26 | 20.97 |
 | 30,000 | 1,928.29 | 368.93 | 55.89 |
 
-**The quadratic growth is visible.** From 1,000 to 30,000 documents, the standard implementation's time grew by a factor of 678, approaching the factor of 901 in the number of pairs.
+**The quadratic growth is visible.** From 1,000 to 30,000 documents, the standard implementation's time grew by a factor of 679, approaching the factor of 901 in the number of pairs.
 
 **Parallelism has a fixed cost.** Starting worker processes, copying weight vectors to them, and returning every nonzero pair to the parent costs several seconds, so the parallel version was four times slower than the standard one at 1,000 documents. The two crossed between 2,000 and 3,000 documents, and beyond that parallelism paid off, reaching a fivefold speedup at 30,000. The factory's threshold of 2,500 documents for choosing the parallel version came from this measurement.
 
