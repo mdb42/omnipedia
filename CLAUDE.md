@@ -5,9 +5,13 @@ Personal site (Flask) hosted on Azure App Service as `Omniverse`.
 ## Deploys
 
 - **Every push to `main` deploys to production** via `.github/workflows/main_omniverse.yml`.
-  Work on a branch; open a PR to run the build + smoke test without deploying.
+  Work on a branch and open a PR with `gh pr create`; PRs run the build and all tests without
+  deploying. Merge only with the user's approval, after the checks pass (`gh pr checks`).
 - The smoke test imports the app and requests `/`, `/academics`, `/wiki/`, every course page in
   `COURSES`, and every wiki article. Add other new public pages to it.
+- The search tests (`tools/search/test_search.py`, `tools/search/test_parity.py`) also run in CI.
+  Every article must be the top search result for its own title, so a new article fails the
+  build if its title is not distinctive.
 - `tools/` is excluded from the deploy artifact.
 
 ## Layout
@@ -30,6 +34,11 @@ Personal site (Flask) hosted on Azure App Service as `Omniverse`.
     and `IR Draft Notes/`. Those notes cite internal course slides and have garbled math; write in
     our own words, cite the textbook and original papers, and verify formulas and numbers.
     Follow `docs/wiki-style-guide.md`. Write topics in course order, one at a time.
+  - Search: `app/search.py` builds a fielded positional index from the wiki at startup and ranks
+    with BM25F (stemmer in `app/porter.py`, query language and parser in `app/query.py`).
+    `/search` serves results; `/search-index.json` exports precomputed weights for the instant
+    results in `app/static/js/search-core.js`, which must rank like the server (parity test).
+    Nothing needs rebuilding when articles change. Tuning queries: `tools/search/queries.tsv`.
 - `tools/` — local-only development tooling, never deployed.
   - `tools/vault/` — scripts that maintain the Obsidian vault. Vault locations live in
     `tools/vault/vault_paths.py`; update it if the vault is reorganized.

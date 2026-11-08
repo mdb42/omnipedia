@@ -22,7 +22,7 @@ COURSES = [
         'title':     'Information Retrieval',
         'professor': 'Mohammed Belkouche',
         'summary':   'Indexing, search models, evaluation, classification, '
-                     'clustering, and web crawling.',
+                     'clustering, web crawling, and topic modeling.',
     },
     {
         'slug':      'csc-742',
