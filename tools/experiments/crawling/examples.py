@@ -1,4 +1,5 @@
 """Small worked examples for the Web Crawling wiki articles. Standard library only."""
+import sys
 from urllib.robotparser import RobotFileParser
 from sitecrawl import normalize, pagerank, shingles, jaccard
 
@@ -51,7 +52,7 @@ for name, alloc in (("uniform", (5, 5)), ("proportional", (9, 1))):
 best = max(((x / 100, 10 - x / 100) for x in range(1, 1000)), key=lambda a: F(9, a[0]) + F(1, a[1]))
 print(f"  best split {best[0]:.2f} / {best[1]:.2f} visits: mean {(F(9, best[0]) + F(1, best[1])) / 2:.3f}")
 
-print("== cases where urllib.robotparser is more permissive than RFC 9309")
+print(f"== cases where urllib.robotparser (before Python 3.13.14 / 3.14.5; this is {sys.version.split()[0]}) is more permissive than RFC 9309")
 def can(lines, path, agent="Bot"):
     r = RobotFileParser(); r.parse(lines); return r.can_fetch(agent, "http://x.com" + path)
 print("  Allow /a/ then Disallow /a/b/, path /a/b/x allowed:", can(["User-agent: *", "Allow: /a/", "Disallow: /a/b/"], "/a/b/x"))

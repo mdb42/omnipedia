@@ -11,17 +11,17 @@ A single machine running the [[crawler-architecture|crawler architecture]] descr
 
 The natural unit of division is the **host**. Each crawler node is made responsible for a set of hosts, and it fetches every URL on those hosts and no others. Assigning by host, rather than by individual URL, has two advantages. [[crawler-politeness|Politeness]] stays local, since all requests to a host come from one node, which can enforce the delay between them without consulting the others. Caches stay effective, since the node that crawls a host also holds its robots.txt rules and DNS results.
 
-A simple assignment hashes the host name and takes the result modulo the number of nodes. Simple modular hashing reassigns almost every host when a node is added or fails. UbiCrawler (Boldi, Codenotti, Santini, and Vigna, 2004) used **consistent hashing** instead, which moves only the hosts belonging to the node that left or joined. Geographic distribution can refine the assignment, giving each data center the hosts that are close to it on the network.
+A simple assignment hashes the host name and takes the result modulo the number of nodes. Simple modular hashing reassigns almost every host when a node is added or fails. UbiCrawler (Boldi, Codenotti, Santini, and Vigna, 2004) used **consistent hashing** instead, which moves only the hosts of a node that leaves, or the hosts taken over by a node that joins. Geographic distribution can refine the assignment, giving each data center the hosts that are close to it on the network.
 
 ## Exchanging URLs
 
-A node parsing a page finds links to hosts it is not responsible for. Manning, Raghavan, and Schütze (2008, §20.2.4) add a **host splitter** to the crawler, after the URL filter: each link is sent to the node that owns its host, and links received from other nodes enter the local duplicate URL elimination and frontier like any others.
+A node parsing a page finds links to hosts it is not responsible for. Manning, Raghavan, and Schütze (2008, §20.2.1) add a **host splitter** to the crawler, after the URL filter: each link is sent to the node that owns its host, and links received from other nodes enter the local duplicate URL elimination and frontier like any others.
 
 The exchange would be expensive if every link were sent separately, but two properties keep it manageable. Most links point to pages on the same host, so most links found by a node are its own. In the [[crawler-architecture|crawl of this site]], only 34 of 1,640 links pointed elsewhere, though a single site is an extreme case. The links that must be sent can also be batched, and links to very popular pages, which appear on many hosts, can be filtered locally with a cache of URLs known to be already seen, so they are not sent repeatedly.
 
 ## Duplicate content across nodes
 
-Duplicate URL elimination partitions naturally by host, since a URL belongs to one host. The "content seen?" test does not. Two copies of a page usually live on different hosts, and so on different nodes. The fingerprints of fetched pages are therefore partitioned by the fingerprint itself, not by host: each node sends the fingerprint of every page it fetches to the node responsible for that range of fingerprints, which answers whether it has been seen before (Manning, Raghavan, and Schütze, 2008, §20.2.4). For [[near-duplicate-detection|near-duplicates]], the sketch values can be partitioned the same way.
+Duplicate URL elimination partitions naturally by host, since a URL belongs to one host. The "content seen?" test does not. Two copies of a page can live on different hosts, and so on different nodes. The fingerprints of fetched pages are therefore partitioned by the fingerprint itself, not by host: each node sends the fingerprint of every page it fetches to the node responsible for that fingerprint, chosen for example by taking the fingerprint modulo the number of nodes, which answers whether it has been seen before (Manning, Raghavan, and Schütze, 2008, §20.2.1). Most of these tests are therefore remote calls, though lookups can be batched. For [[near-duplicate-detection|near-duplicates]], the sketch values can be partitioned the same way.
 
 ## From crawl to index
 
@@ -44,14 +44,14 @@ The compression methods exploit regularities of the web graph (Manning, Raghavan
 - **Gaps.** As with postings lists in [[index-compression|index compression]], a sorted adjacency list can be stored as the differences between successive identifiers, which are small and encode in few bits.
 - **Similarity.** Pages on the same host often have nearly identical link lists, since they share navigation menus. A list can be encoded as a reference to a similar, earlier list plus the differences.
 
-The Link Database (Randall, Stata, Wiener, and Wickremesinghe, 2002) and the WebGraph framework (Boldi and Vigna, 2004) combined these ideas and reduced large crawled web graphs to a few bits per link, small enough to hold billions of links in the memory of one machine.
+The Link Database (Randall, Stata, Wickremesinghe, and Wiener, 2002) and the WebGraph framework (Boldi and Vigna, 2004) combined these ideas and reduced large crawled web graphs to a few bits per link, small enough to hold billions of links in the memory of one machine.
 
-This site's link graph shows the same regularities on a small scale. Of the 1,115 distinct links among its 82 pages, 162 point to just two pages, the home page and the Academics page, which are linked from every page's navigation menu, and another 78 point to the CSC 790 course page. Every wiki article's out-link list contains the same few entries, exactly the redundancy that reference compression removes.
+This site's link graph showed the same regularities on a small scale. When the site had 82 pages, of the 1,115 distinct links among them, 162 point to just two pages, the home page and the Academics page, which are linked from every page's navigation menu, and another 78 pointed to the CSC 790 course page. Every wiki article's out-link list contained the same few entries, exactly the redundancy that reference compression removes.
 
 ## References
 
 - Bharat, K., Broder, A., Henzinger, M., Kumar, P., and Venkatasubramanian, S. (1998). The connectivity server: Fast access to linkage information on the web. In *Proceedings of the Seventh International World Wide Web Conference (WWW7)*, 469–477.
 - Boldi, P., Codenotti, B., Santini, M., and Vigna, S. (2004). UbiCrawler: A scalable fully distributed web crawler. *Software: Practice and Experience*, 34(8), 711–726.
 - Boldi, P., and Vigna, S. (2004). The WebGraph framework I: Compression techniques. In *Proceedings of WWW 2004*, 595–602.
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 20.2.4 and 20.4. Cambridge University Press.
-- Randall, K. H., Stata, R., Wiener, J. L., and Wickremesinghe, R. G. (2002). The Link Database: Fast access to graphs of the web. In *Proceedings of the Data Compression Conference (DCC 2002)*, 122–131.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 20.2.1 and 20.4. Cambridge University Press.
+- Randall, K. H., Stata, R., Wickremesinghe, R. G., and Wiener, J. L. (2002). The Link Database: Fast access to graphs of the web. In *Proceedings of the Data Compression Conference (DCC 2002)*, 122–131.

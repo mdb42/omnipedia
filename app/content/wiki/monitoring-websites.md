@@ -13,8 +13,8 @@ Before writing code that reads pages designed for people, look for something des
 
 - **Feeds.** Many sites that publish updates, such as news, blogs, release notes, and announcements, offer an RSS or Atom feed, often linked in the page's HTML header. A feed lists recent changes directly.
 - **Interfaces.** Many sites offer an API, a documented interface that returns data, often in JSON. Scripted pages usually load their data from such an interface even when it is not documented, and the browser's developer tools show the requests.
-- **Sitemaps.** A sitemap, often named in robots.txt, lists a site's pages with last-modified dates.
-- **Notifications.** Some services will send email or call a web address of yours when something changes.
+- **Sitemaps.** A sitemap, often named in robots.txt, lists a site's pages, often with last-modified dates.
+- **Notifications.** Some services will send email or call a web address supplied by the subscriber when something changes.
 
 These are more stable than page layouts, cheaper for the site, and usually permitted explicitly. Also read the site's terms of service. Some forbid automated access, and robots.txt is not the only statement of a site's wishes.
 
@@ -22,8 +22,8 @@ These are more stable than page layouts, cheaper for the site, and usually permi
 
 A monitor for one page needs only a few steps, run on a schedule:
 
-1. **Check robots.txt**, and stop if the page is disallowed.
-2. **Fetch the page conditionally**, sending the `ETag` and `Last-Modified` values saved from the last fetch. If the server answers 304 (Not Modified), stop: nothing has changed and almost nothing was transferred.
+1. **Check robots.txt** (Koster, Illyes, Zeller, and Sassman, 2022), and stop if the page is disallowed.
+2. **Fetch the page conditionally** (Fielding, Nottingham, and Reschke, 2022, §13), sending the `ETag` and `Last-Modified` values saved from the last fetch. If the server answers 304 (Not Modified), stop: nothing has changed and almost nothing was transferred.
 3. **Extract the part that matters**, with a CSS selector, and normalize its whitespace.
 4. **Fingerprint it** with a hash, and compare with the saved fingerprint.
 5. **Save the new state**, including the validators and a copy of the text, and **report** any change.
@@ -32,7 +32,7 @@ Extracting a part of the page before fingerprinting is the key decision. Whole p
 
 ## A tested implementation
 
-The following is the core of `tools/experiments/crawling/monitor.py` in the site repository, using the `requests` and `beautifulsoup4` packages.
+The following is the core of `tools/experiments/crawling/monitor.py` in the site repository, using the `requests` package and Beautiful Soup (`beautifulsoup4`; Richardson).
 
 ```python
 AGENT = "omnipedia-monitor/0.1 (+https://omnipedia.tech)"
@@ -77,9 +77,9 @@ Run 3 shows why the selector matters: the page had changed, the server sent it i
 
 - **Schedule rather than loop.** Run the script from cron on Linux or macOS, or Task Scheduler on Windows, rather than leaving a program running with a sleep loop. A failed run then does not stop future ones.
 - **Choose the interval from the change rate.** A page that changes weekly does not need checking every minute. The [[crawl-freshness|freshness]] analysis applies: frequent checks of a slowly changing page buy almost nothing. Hourly or daily is right for most purposes.
-- **Identify yourself.** Use a `User-Agent` naming the program, with a way to contact you, so the site's operator can see what is visiting.
+- **Identify the monitor.** Use a `User-Agent` naming the program, with a way to contact its operator, so the site's operator can see what is visiting.
 - **Back off on errors.** On status 429 or 503, or repeated failures, wait longer before the next attempt. Never retry in a tight loop.
-- **Know the robots.txt parser's limits.** Python's `urllib.robotparser` applies the first matching rule rather than the most specific one, as described in [[crawler-politeness|politeness and robots.txt]]. It also ignores wildcards in paths, so it can be either stricter or more permissive than the standard. Reading the target's robots.txt by eye is a sensible check.
+- **Know the robots.txt parser's limits.** Before Python 3.13.14 and 3.14.5, both released in 2026, `urllib.robotparser` applied the first matching rule rather than the most specific one, as described in [[crawler-politeness|politeness and robots.txt]]. It also ignored wildcards in paths, so it could be either stricter or more permissive than the standard. Older versions remain in wide use, so checking the version, or reading the target's robots.txt by eye, is a sensible check.
 - **Scripted pages.** If the watched content does not appear in the HTML the server sends, the page builds it with JavaScript. Look for the underlying data request first. Rendering with a headless browser, through a library such as Playwright, works but is far heavier, for the monitor and the site alike, as described in [[deep-web|the deep web]].
 - **Keep history if it matters.** A JSON file of last states is enough for a few pages. A small SQLite table of every observed version, with timestamps, makes it possible to see when and how often something changed, and `difflib` in the Python standard library can show exactly what changed between versions.
 

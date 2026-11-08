@@ -19,7 +19,7 @@ The PageRank of page $p$ is the probability of being there:
 
 $$PR(p) = \frac{1 - d}{N} + d \sum_{q \to p} \frac{PR(q)}{L(q)},$$
 
-where the sum is over pages $q$ that link to $p$ and $L(q)$ is the number of out-links of $q$. Each page divides its PageRank equally among the pages it links to, and every page also receives an equal share of the teleportation. The PageRanks of all pages sum to 1. Brin and Page's paper wrote the first term as $1 - d$, without dividing by $N$, which scales every value by $N$ but gives the same ranking.
+where the sum is over pages $q$ that link to $p$ and $L(q)$ is the number of out-links of $q$. Each page divides its PageRank equally among the pages it links to, and every page also receives an equal share of the teleportation. The PageRanks of all pages sum to 1. Brin and Page's paper wrote the first term as $1 - d$, without dividing by $N$, while also stating that the PageRanks sum to 1. With that first term they sum to $N$ instead, which scales every value by $N$ but gives the same ranking.
 
 The formula as written assumes every page has at least one out-link. A dangling page sends the surfer to a random page, so its PageRank is spread evenly over all $N$ pages, adding $d \sum_{q \text{ dangling}} PR(q)/N$ to every page.
 
@@ -70,7 +70,7 @@ Every stochastic matrix has 1 as an eigenvalue, because $G\mathbf{1} = \mathbf{1
 - **Rank can be trapped.** If a group of pages links only within itself, a surfer who enters it never leaves, and the group absorbs all of the PageRank that flows into it. If the graph contains two such groups, there are infinitely many stationary distributions, one for each way of dividing the probability between them.
 - **The walk can oscillate.** Two pages that link only to each other send a surfer who starts on the first to the second, then back, forever. The distribution alternates between $(1, 0)$ and $(0, 1)$ and never settles.
 
-Teleportation removes all three problems at once. Every entry of $G$ is at least $(1 - d)/N > 0$, so from any page the surfer can reach any other page in a single step. The **Perron–Frobenius theorem** states that a matrix with all entries positive has a largest eigenvalue that is real, positive, and simple, with an eigenvector whose entries are all positive. For a stochastic matrix that eigenvalue is 1, and every other eigenvalue has modulus strictly less than 1. In Markov chain terms, $G$ is **irreducible**, since every page can reach every other, and **aperiodic**, since the walk does not cycle with a fixed period, and such a chain has a unique stationary distribution that it approaches from any start.
+Teleportation removes all three problems at once. Every entry of $G$ is at least $(1 - d)/N > 0$, so from any page the surfer can reach any other page in a single step. The **Perron–Frobenius theorem** states that a matrix with all entries positive has an eigenvalue of largest modulus that is real, positive, and simple, with an eigenvector whose entries are all positive. For a stochastic matrix that eigenvalue is 1, and every other eigenvalue has modulus strictly less than 1. In Markov chain terms, $G$ is **irreducible**, since every page can reach every other, and **aperiodic**, since the walk does not cycle with a fixed period, and such a chain has a unique stationary distribution that it approaches from any start.
 
 ## Power iteration
 
@@ -98,7 +98,7 @@ The error after $k$ iterations shrinks roughly in proportion to $\lvert \lambda_
 
 Real graphs usually do better than the bound. The eigenvalues of the example's $G$ are $1$, $-0.425 \pm 0.425i$, and $0$. The second has modulus $0.601$, which is $0.85$ times the modulus $0.707$ of the corresponding eigenvalue of $P$. At that rate, a reduction by $10^{10}$ needs about 45 iterations, close to the 47 observed. The complex pair also explains the swings in the table. Complex eigenvalues make the error rotate as it shrinks, which appears as values that overshoot and come back.
 
-The bound also shows the cost of a damping factor close to 1. Raising $d$ gives the link structure more weight relative to teleportation, but it slows convergence, and it makes the result more sensitive to small changes in the graph and to groups of pages that trap rank.
+The bound also shows the cost of a damping factor close to 1. Raising $d$ gives the link structure more weight relative to teleportation, but it slows convergence, and it makes the result more sensitive to small changes in the graph and to groups of pages that trap rank (Langville and Meyer, 2006).
 
 ## PageRank as a linear system
 
@@ -116,7 +116,7 @@ The surfer lands on a random page, then follows $k$ links before the next jump, 
 
 ## Personalized PageRank
 
-Nothing requires the surfer to teleport uniformly. Replacing the uniform jump with a probability vector $v$ over pages gives
+Nothing requires the surfer to teleport uniformly, and Page, Brin, Motwani, and Winograd (1999) already proposed biasing the jump. Replacing the uniform jump with a probability vector $v$ over pages gives
 
 $$G_v = dP + (1 - d)\, \mathbf{1} v^{\mathsf{T}}, \qquad \pi = (1 - d)\, v^{\mathsf{T}} (I - dP)^{-1}.$$
 
