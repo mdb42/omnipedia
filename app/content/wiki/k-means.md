@@ -17,7 +17,7 @@ A good clustering has members close to their centroids. K-means measures this wi
 
 $$\mathrm{RSS} = \sum_{k=1}^{K} \sum_{\vec{x} \in \omega_k} \lvert \vec{x} - \vec{\mu}(\omega_k) \rvert^2.$$
 
-Smaller RSS means tighter clusters, and K-means tries to minimize it. Finding the clustering with the smallest possible RSS is computationally hard. It is NP-hard even for two clusters in general dimensions, (Aloise, Deshpande, Hansen, and Popat, 2009), so K-means settles for a heuristic that improves the clustering step by step.
+Smaller RSS means tighter clusters, and K-means tries to minimize it. Finding the clustering with the smallest possible RSS is computationally hard. It is NP-hard even for two clusters in general dimensions (Aloise, Deshpande, Hansen, and Popat, 2009), so K-means settles for a heuristic that improves the clustering step by step.
 
 ## The algorithm
 
@@ -51,7 +51,7 @@ Each step can only lower RSS or leave it unchanged (Manning, Raghavan, and Schü
 - **The assignment step** moves each document to its nearest centroid. A document's contribution to RSS is its squared distance to its own cluster's centroid, so moving it to a nearer centroid can only reduce that contribution.
 - **The update step** moves each centroid to the mean of its members. For a fixed set of points, the mean is the point that minimizes the sum of squared distances to them, so this too can only reduce RSS.
 
-RSS therefore never increases. There are finitely many ways to assign $N$ documents to $K$ clusters, so the algorithm cannot keep improving forever. It must reach a clustering where neither step changes anything. In practice it usually converges in a few dozen iterations or fewer. A small amount of care is needed with ties. A document equally close to two centroids should stay where it is, so the algorithm does not cycle.
+RSS therefore never increases. There are finitely many ways to assign $N$ documents to $K$ clusters, so the algorithm cannot keep improving forever. It must reach a clustering where neither step changes anything. In most cases it quickly reaches convergence, or a clustering close enough to it that further iterations would move only a few documents (Manning, Raghavan, and Schütze, 2008, §16.4). A small amount of care is needed with ties. A document equally close to two centroids should stay where it is, so the algorithm does not cycle.
 
 ## Local minima
 

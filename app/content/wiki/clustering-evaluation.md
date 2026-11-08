@@ -37,7 +37,7 @@ $$\mathrm{purity}(\Omega, C) = \frac{1}{N} \sum_k \max_j \lvert \omega_k \cap c_
 
 where $\Omega = \{\omega_1, \dots, \omega_K\}$ are the clusters and $C = \{c_1, \dots, c_J\}$ the classes. In the example the majorities are 5, 4, and 3, so purity is $12/17 \approx 0.71$.
 
-Purity is easy to understand and has one serious flaw: more clusters always help. With one document per cluster, every cluster is pure, and purity is 1. Purity can only compare clusterings with the same number of clusters.
+Purity is easy to understand and has one serious flaw: it rewards many clusters. Splitting a cluster never lowers purity, and with one document per cluster, every cluster is pure, and purity is 1. Purity can only compare clusterings with the same number of clusters.
 
 ## Normalized mutual information
 
@@ -49,7 +49,7 @@ It is the same quantity used for [[feature-selection|feature selection]], here m
 
 $$\mathrm{NMI}(\Omega, C) = \frac{I(\Omega; C)}{[H(\Omega) + H(C)]/2}.$$
 
-The entropy $H(\Omega)$ grows with the number of clusters, so the denominator penalizes fragmentation. NMI ranges from 0, when the clusters carry no information about the classes, to 1, when they match exactly. Other normalizations are also used, such as the geometric mean of the two entropies (Strehl and Ghosh, 2002), so NMI values from different sources are not always comparable. For the example, NMI is 0.365, the textbook's 0.36.
+The entropy $H(\Omega)$ tends to grow with the number of clusters, so the denominator penalizes fragmentation. NMI ranges from 0, when the clusters carry no information about the classes, to 1, when they match exactly. Other normalizations are also used, such as the geometric mean of the two entropies (Strehl and Ghosh, 2002), so NMI values from different sources are not always comparable. For the example, NMI is 0.365, the textbook's 0.36.
 
 ## The Rand index
 
@@ -76,7 +76,7 @@ The F measure lets an evaluator weigh the two kinds of error. Separating similar
 
 ## The measures on Reuters
 
-The measures disagree in useful ways. On the six-category Reuters collection in [[k-means-in-practice|K-means in practice]], ten random-start K-means runs with $K = 6$ gave purity from 0.703 to 0.804 and NMI from 0.372 to 0.496, while the Rand index stayed between 0.659 and 0.721. The lowest-RSS clustering found with k-means++ split the large `earn` category into four clusters and merged four small categories into one. Its purity was 0.745, because most clusters are dominated by one category, while its NMI was only 0.382, because the clusters say little about which of the small categories a story belongs to.
+The measures disagree in useful ways. On the six-category Reuters collection in [[k-means-in-practice|K-means in practice]], ten random-start K-means runs with $K = 6$ gave purity from 0.703 to 0.804 and NMI from 0.372 to 0.496, while the Rand index stayed between 0.659 and 0.721. The lowest-RSS clustering found with k-means++ split the large `earn` category into four clusters and put nearly all of three small categories, and three quarters of a fourth, into one. Its purity was 0.745, because most clusters are dominated by one category, while its NMI was only 0.382, because the clusters say little about which of the small categories a story belongs to.
 
 The other caution is the classes themselves. A low external score can mean the algorithm failed, or that it found a different and equally sensible structure. Reading the contingency table, and the terms that characterize each cluster, is usually more informative than any single number.
 

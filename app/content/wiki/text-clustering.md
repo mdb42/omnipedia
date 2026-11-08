@@ -26,7 +26,7 @@ The central algorithm is **K-means**: choose $K$ cluster centers, assign each do
 ### Judging and comparing
 
 - [[clustering-evaluation|Evaluating clusterings]]: internal and external criteria, purity, normalized mutual information, the Rand index, and the F measure, with the textbook's worked example.
-- [[hierarchical-clustering|Hierarchical clustering]]: agglomerative clustering, single, complete, and average linkage, dendrograms, and a comparison with K-means.
+- [[hierarchical-clustering|Hierarchical clustering]]: agglomerative clustering, single, complete, average, and centroid linkage, dendrograms, and a comparison with K-means.
 
 ### A project
 
