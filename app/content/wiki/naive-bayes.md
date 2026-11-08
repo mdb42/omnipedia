@@ -101,7 +101,7 @@ The per-category results show where it struggles:
 | ship | 0.765 | trade | 0.532 |
 | grain | 0.710 | corn | 0.495 |
 
-Large categories with distinctive vocabulary, such as *earn* and *acq* (acquisitions), are classified almost perfectly. Small categories that overlap with others, such as *wheat* and *corn*, which are subsets of *grain*, are much harder, because their stories share most of their vocabulary with stories about grain in general. [[classification-evaluation|Evaluating classifiers]] explains the two averages, and [[vector-space-classification|vector space classification]] compares other classifiers on the same data.
+Large categories with distinctive vocabulary, such as *earn* and *acq* (acquisitions), are classified almost perfectly. Small categories that overlap with others, such as *wheat* and *corn*, nearly all of whose stories are also labeled *grain*, are much harder, because their stories share most of their vocabulary with stories about grain in general. [[classification-evaluation|Evaluating classifiers]] explains the two averages, and [[vector-space-classification|vector space classification]] compares other classifiers on the same data.
 
 ## References
 

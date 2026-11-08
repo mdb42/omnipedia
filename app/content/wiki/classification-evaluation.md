@@ -13,7 +13,7 @@ For a binary classifier deciding whether documents belong to class $c$, each tes
 
 ## Combining classes: micro and macro
 
-A collection with many classes produces a precision, recall, and F1 for each. There are two ways to summarize them (Manning, Raghavan, and Schütze, 2008, §13.6):
+A collection with many classes produces a precision, recall, and F1 for each. There are two ways to summarize them (Manning, Raghavan, and Schütze, 2008, §13.6; Sebastiani, 2002):
 
 - **Macro-averaging** computes the measure for each class, then averages the per-class values. Every class counts equally.
 - **Micro-averaging** pools the counts of all classes, the total true positives, false positives, and false negatives, into one table, then computes the measure once. Every positive decision and every missed positive counts equally, so large classes dominate.
@@ -49,7 +49,7 @@ A classifier's accuracy should be reported alongside the majority-class baseline
 
 ## Train, test, and the cost of evaluating on training data
 
-A classifier is fitted to its training data, so its performance on that data overstates its performance on new documents, a gap caused by overfitting. Reported results must come from a **test set** kept entirely apart from training, including from any tuning of parameters or [[feature-selection|selection of features]].
+A classifier is fitted to its training data, so its performance on that data overstates its performance on new documents, a gap caused by overfitting. Reported results must come from a **test set** kept entirely apart from training, including from any tuning of parameters or [[feature-selection|selection of features]] (Manning, Raghavan, and Schütze, 2008, §13.6; Sebastiani, 2002).
 
 The size of the gap can be measured directly. The Naive Bayes classifiers trained on Reuters were evaluated twice, once on the 7,769 training stories they were built from and once on the 3,019 held-out test stories:
 
@@ -60,7 +60,7 @@ The size of the gap can be measured directly. The Naive Bayes classifiers traine
 
 Evaluating on training data overstated micro-F1 by 0.026 and macro-F1 by 0.051. The larger gap in the macro average suggests the inflation is greater for the small categories, where the classifier fits its few training examples most closely. Naive Bayes is a simple model, so its gap is modest. For flexible models, which can memorize their training data, evaluation on training data can be arbitrarily misleading.
 
-When labeled data is scarce, **k-fold cross-validation** makes better use of it. Divide the data into $k$ parts, train on $k - 1$ of them and test on the remaining one, rotate through all $k$ parts, and average the results. Every document is used for testing exactly once, and never by a model that was trained on it. Any step that uses the labels must happen inside each training fold, as [[feature-selection|feature selection]] explains. For parameter tuning, a third set, a **development set**, is held out from training and used to choose parameters, so that the test set is touched only once, at the end.
+When labeled data is scarce, **k-fold cross-validation** makes better use of it. Divide the data into $k$ parts, train on $k - 1$ of them and test on the remaining one, rotate through all $k$ parts, and average the results (Sebastiani, 2002). Every document is used for testing exactly once, and never by a model that was trained on it. Any step that uses the labels must happen inside each training fold, as [[feature-selection|feature selection]] explains. For parameter tuning, a third set, a **development set**, is held out from training and used to choose parameters, so that the test set is touched only once, at the end.
 
 ## Beyond accuracy
 

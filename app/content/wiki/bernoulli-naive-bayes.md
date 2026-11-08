@@ -36,11 +36,11 @@ $$\hat{P}(\textit{China} \mid d) \propto \tfrac{3}{4} \times 0.8 \times 0.2 \tim
 
 $$\hat{P}(\textit{Japan} \mid d) \propto \tfrac{1}{4} \times \left(\tfrac{2}{3}\right)^3 \times \left(1 - \tfrac{1}{3}\right)^3 \approx 0.022.$$
 
-The Bernoulli model chooses *Japan*. Two features of the model produce the reversal. It ignores the three occurrences of *Chinese*, counting the term once, so the evidence that drove the multinomial decision shrinks. And it counts absences: *Beijing*, *Macao*, and *Shanghai* each appear in China documents, so their absence from the test document counts against *China*. Which answer is right depends on whether repetition and absence carry information in the collection at hand.
+The Bernoulli model chooses *Japan*. The decisive difference is that it ignores the three occurrences of *Chinese*, counting the term once. In the multinomial model those occurrences multiplied the odds for *China* by $(27/14)^3 \approx 7.2$; here the single presence of *Chinese* multiplies them only by $0.8/(2/3) = 1.2$, far too little to offset *Japan* and *Tokyo*, which are present in the one Japan document but in none of the China documents. The model also counts absences: *Beijing*, *Macao*, and *Shanghai* each appear in China documents, so their absence from the test document counts against *China*, though the decision would be *Japan* even without them. Which answer is right depends on whether repetition and absence carry information in the collection at hand.
 
 ## Which model is better?
 
-McCallum and Nigam (1998) compared the two on several text collections. The Bernoulli model performed well with small vocabularies, but its accuracy fell as the vocabulary grew. The multinomial model improved with larger vocabularies and was better overall. The reason is the absence terms. With a vocabulary of tens of thousands of terms, the product over absent terms dominates the Bernoulli score, and most of those absences are uninformative. Long documents also suffer, since a long document is likely to contain many terms that are rare in its class.
+McCallum and Nigam (1998) compared the two on several text collections. The Bernoulli model performed well with small vocabularies, but its accuracy fell as the vocabulary grew. The multinomial model improved with larger vocabularies and was better overall. One reason is the absence terms. With a vocabulary of tens of thousands of terms, the product over absent terms dominates the Bernoulli score, and most of those absences are uninformative. Long documents also suffer, since a long document is likely to contain many terms that are rare in its class.
 
 The Reuters experiments used throughout this topic show the same pattern. Using the terms selected by mutual information for each category (see [[feature-selection|feature selection]]):
 
@@ -65,7 +65,7 @@ Both models assume that terms occur independently given the class. For text this
 
 **Simple models resist overfitting.** With little training data, a model with few parameters, one probability per term per class and nothing for interactions between terms, cannot fit noise in those interactions. Naive Bayes therefore does relatively well on small training sets, which is common in practice.
 
-Its weaknesses are also well understood. Rennie, Shih, Teevan, and Karger (2003) identified several systematic biases in multinomial Naive Bayes for text, such as favoring classes with more training data. They showed that simple corrections, including training on the complement of each class and transforming term frequencies, brought it close to support vector machines. On the Reuters categories here, a [[vector-space-classification|k-nearest-neighbor classifier]] does better, which is typical of comparisons between Naive Bayes and stronger methods.
+Its weaknesses are also well understood. Rennie, Shih, Teevan, and Karger (2003) identified several systematic biases in multinomial Naive Bayes for text, such as favoring classes with more training data. They showed that simple corrections, including training on the complement of each class and transforming term frequencies, brought it close to support vector machines. On the Reuters categories here, a [[vector-space-classification|k-nearest-neighbor classifier]] with 10 or more neighbors does better, which is typical of comparisons between Naive Bayes and stronger methods.
 
 ## References
 

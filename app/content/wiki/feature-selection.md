@@ -30,7 +30,7 @@ where $N_{1.} = N_{11} + N_{10}$ is the number of documents containing the term,
 
 ### A worked example
 
-Manning, Raghavan, and Schütze (2008, §13.5.1) take the class *poultry* and the term *export* in a Reuters collection:
+Manning, Raghavan, and Schütze (2008, §13.5.1) take the class *poultry* and the term *export* in the Reuters-RCV1 collection:
 
 | | In *poultry* | Not in *poultry* |
 |---|---|---|
@@ -57,7 +57,7 @@ $$E_{11} = N \times \frac{N_{1.}}{N} \times \frac{N_{.1}}{N} \approx 6.6,$$
 
 but 49 are observed. The formula gives $X^2 \approx 284$, far above 10.83, the value needed to reject independence at the 0.001 level. *Export* is strongly associated with *poultry*, as one might expect for a category about the poultry trade.
 
-χ² is a statistical test used here as a ranking score, and it has a known weakness for that use. Its significance values are unreliable for terms with very small expected counts, so it tends to over-rank rare terms. In practice this matters less than one might fear, since what is used is the ranking, not the significance level.
+χ² is a statistical test used here as a ranking score. The statistical objections to that use, such as the many tests run at once and the missing continuity correction for a two-by-two table, matter little, since only the ranking is used, not the significance level (Manning, Raghavan, and Schütze, 2008, §13.5.2). A real weakness is that a test of significance favors rare terms. A term that occurs in only a few documents, all of them in the class, is highly significant but says little about most documents, so χ² selects more such rare terms than mutual information does (§13.5.5).
 
 ## Frequency
 
@@ -89,7 +89,7 @@ Multinomial Naive Bayes was trained on the ten largest Reuters categories with t
 | 5,000 | 0.779 / 0.650 | 0.781 / 0.654 | 0.807 / 0.686 |
 | All 18,135 | 0.835 / 0.721 | | |
 
-In this setup, no feature set beat using all the features. The textbook reports that on a larger Reuters collection, RCV1, multinomial Naive Bayes with a few dozen features selected by mutual information outperformed the same classifier with all features (Manning, Raghavan, and Schütze, 2008, §13.5). That did not happen here, and the curves are not even monotonic. Mutual information does worst between 50 and 100 features, where χ² does best. A plausible reason is that mutual information rewards negative association as well as positive, so it selects terms like `lt` whose *absence* indicates the class. A multinomial classifier can only use the terms present in a document, so such features waste much of a small budget.
+In this setup, no feature set beat using all the features. The textbook reports that on a larger Reuters collection, RCV1, multinomial Naive Bayes with 10 to 100 features selected by mutual information outperformed the same classifier with all features by about 0.1 in F1 (Manning, Raghavan, and Schütze, 2008, §13.5.1). That did not happen here, and the curves are not even monotonic. Mutual information does worst between 50 and 100 features, where χ² does best. A plausible reason is that mutual information rewards negative association as well as positive, so it selects terms like `lt` whose *absence* indicates the class. A multinomial classifier can only use the terms present in a document, so such features waste much of a small budget.
 
 The results still show the main practical value of selection. With only 50 features per category, 0.3 percent of the vocabulary, χ² selection came within 0.005 of the full model's macro-F1, though 0.037 below it on micro-F1, and the result was sensitive to the exact number of features. Yang and Pedersen (1997) reported the same finding with other classifiers: information gain and χ² could remove the great majority of terms with little or no loss of accuracy. Selection buys efficiency cheaply, and whether it also improves accuracy depends on the classifier, the collection, and the measure. Forman (2003), in a larger comparison, found a measure called bi-normal separation best overall, especially for highly skewed classes, with information gain a strong choice when only a few features are kept. The [[bernoulli-naive-bayes|Bernoulli model]], whose scores multiply over every vocabulary term, benefits from selection far more than the multinomial model does.
 

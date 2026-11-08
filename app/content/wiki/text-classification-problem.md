@@ -5,7 +5,7 @@ tags: information retrieval, text classification, machine learning
 topic: text-classification
 ---
 
-An analyst wants to follow news about multicore computer chips. Running the same search every morning is tedious, so the search is saved and run automatically on each day's new articles. Matching documents are delivered, and the rest are discarded. That saved search is a **standing query**, and it divides each day's news into two classes: relevant to multicore chips, and not (Manning, Raghavan, and Schütze, 2008, §13.1). A standing query written as keywords, such as `multicore AND (chip OR processor)`, will miss articles that say *multi-core* or *dual-core CPU*. It can be refined by hand, but each refinement adds rules that someone must maintain. The alternative is to show the system examples of articles that do and do not belong, and let it learn the distinction.
+An analyst wants to follow news about multicore computer chips. Running the same search every morning is tedious, so the search is saved and run automatically on each day's new articles. Matching documents are delivered, and the rest are discarded. That saved search is a **standing query**, and it divides each day's news into two classes: relevant to multicore chips, and not (Manning, Raghavan, and Schütze, 2008, ch. 13). A standing query written as keywords, such as `multicore AND (chip OR processor)`, will miss articles that say *multi-core* or *dual-core CPU*. It can be refined by hand, but each refinement adds rules that someone must maintain. The alternative is to show the system examples of articles that do and do not belong, and let it learn the distinction.
 
 That is **text classification**: assigning documents to categories fixed in advance. This article defines the problem and its variants, compares the ways of solving it, and surveys where it is used.
 
@@ -28,7 +28,7 @@ The task comes in several shapes:
 - **Multilabel** (any-of) classification assigns each document to any number of classes, including none. A news story about a wheat export deal can be about *grain*, *wheat*, and *trade* at once. Multilabel problems are usually decomposed into one binary classifier per class, each deciding independently whether its class applies.
 - **Hierarchical** classification assigns documents to classes arranged in a taxonomy, such as the subject headings of a library or a product catalog, where the structure can be used to share evidence between related classes.
 
-The classes in the Reuters-21578 collection, used for the experiments in this topic, are multilabel. A story can belong to several of 90 topic categories, so classifiers for it are built one class at a time.
+The classes in the standard ModApte split of the Reuters-21578 collection, used for the experiments in this topic, are multilabel. A story can belong to several of 90 topic categories, so classifiers for it are built one class at a time.
 
 ## Three ways to classify
 
@@ -36,7 +36,7 @@ The classes in the Reuters-21578 collection, used for the experiments in this to
 
 **Hand-written rules.** An expert writes rules, often Boolean expressions over terms, that assign classes. Well-crafted rules can be very accurate, and for narrow, stable categories they remain in use. But they are expensive to write and maintain. Each rule needs someone who understands both the domain and the rule language, and rules must be revised as vocabulary changes.
 
-**Supervised learning.** People label a training set, which requires domain knowledge but no technical skill, and an algorithm learns the classifier. The effort shifts from writing rules to labeling examples, which is cheaper and can be repeated whenever the categories or vocabulary change. Learned classifiers are now the standard approach, and Sebastiani (2002) documented how they came to match or exceed hand-written rules on standard benchmarks.
+**Supervised learning.** People label a training set, which requires domain knowledge but no technical skill, and an algorithm learns the classifier. The effort shifts from writing rules to labeling examples, which is cheaper and can be repeated whenever the categories or vocabulary change. Learned classifiers are now the standard approach. Sebastiani (2002) described how they became dominant in research from the early 1990s, reaching effectiveness comparable to that of human experts with far less expert labor.
 
 In practice the approaches are often combined. Rules handle cases that must never be wrong, learned classifiers handle the rest, and people review uncertain cases, whose labels then become new training data.
 
@@ -48,7 +48,7 @@ Most text classifiers in this course represent a document the way the [[vector-s
 
 Classification is among the most widely deployed applications of retrieval methods:
 
-- **Spam filtering**, the most familiar binary classifier, which statistical methods took over in the late 1990s (see [[search-applications|search applications]]);
+- **Spam filtering**, the most familiar binary classifier, which began moving to statistical methods in the late 1990s (see [[search-applications|search applications]]);
 - **Routing and topic categorization** of news, support tickets, and documents into the queues or folders where they belong;
 - **Sentiment analysis**, deciding whether a review or post is positive or negative, or how many stars it gives, as in my [[goodreads-rating-prediction|Goodreads project]];
 - **Language identification**, an early step of [[document-delineation|text processing]];
@@ -60,5 +60,5 @@ Each of these replaces a judgment that would otherwise require a person to read 
 
 ## References
 
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, section 13.1. Cambridge University Press.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, chapter 13 introduction and section 13.1. Cambridge University Press.
 - Sebastiani, F. (2002). Machine learning in automated text categorization. *ACM Computing Surveys*, 34(1), 1–47.
