@@ -11,7 +11,7 @@ Every measure in this topic is computed against **relevance judgments**: someone
 
 In TREC, each topic is usually written by the assessor who later judges it, so that the person deciding relevance is the person whose need the topic describes. Assessors judge each document against the topic's narrative, which states what counts as relevant (see [[test-collections|test collections]]). They see documents one at a time, typically without knowing which system retrieved them or how highly, so that their judgments are not influenced by the systems being compared.
 
-Judgments are usually binary. Graded judgments, needed for [[ndcg|nDCG]], cost more, since assessors must also decide how relevant each document is, and agreement between assessors is lower for fine distinctions.
+Judgments are usually binary. Graded judgments, which [[ndcg|nDCG]] is designed to use, cost more, since assessors must also decide how relevant each document is, and agreement between assessors is lower for fine distinctions.
 
 ## Pooling
 
@@ -34,7 +34,7 @@ the pool is {3, 5, 7, 9, 12, 15, 18, 22, 40}: nine documents to judge instead of
 
 ### Is pooling reliable?
 
-Pooling misses relevant documents that no participating system ranked highly, and it treats them as nonrelevant. Zobel (1998) estimated that TREC pools missed a substantial fraction of relevant documents for many topics. He also found that the comparisons between systems remained reliable. The missing documents lowered every system's recall, but rarely changed which system ranked above which. For systems that took part in building the pool, pooled judgments support comparison well.
+Pooling misses relevant documents that no participating system ranked highly, and it treats them as nonrelevant. Zobel (1998) estimated that TREC pools missed a substantial fraction of relevant documents for many topics. He also found that the comparisons between systems remained reliable. Measured recall was therefore overestimated for every system, but the missing documents rarely changed which system ranked above which. For systems that took part in building the pool, pooled judgments support comparison well.
 
 Two risks remain:
 
@@ -73,7 +73,7 @@ Then
 
 $$\kappa = \frac{0.925 - 0.6653}{1 - 0.6653} = 0.776.$$
 
-The judges agreed on 92.5 percent of documents, but much of that is expected from chance, because both judged most documents relevant. Kappa reports the agreement beyond chance. Manning, Raghavan, and Schütze describe values above 0.8 as good agreement, 0.67 to 0.8 as fair, and below 0.67 as a sign of a problem with the judging. By that scale this pair's agreement is fair. They note that agreement on TREC and similar collections has generally fallen in the fair range. (A common variant, Cohen's kappa, computes chance agreement from each judge's own rates rather than pooled rates. The two give similar values when the judges' rates are similar.)
+The judges agreed on 92.5 percent of documents, but much of that is expected from chance, because both judged most documents relevant. Kappa reports the agreement beyond chance. Manning, Raghavan, and Schütze describe values above 0.8 as good agreement, 0.67 to 0.8 as fair, and below 0.67 as a dubious basis for evaluation. By that scale this pair's agreement is fair. They note that agreement on TREC and similar collections has generally fallen in the fair range. (A common variant, Cohen's kappa, computes chance agreement from each judge's own rates rather than pooled rates. The two give similar values when the judges' rates are similar.)
 
 As [[relevance|relevance]] describes, Voorhees (2000) found that substituting one assessor's judgments for another's changed systems' scores substantially but rarely changed the order of systems. Moderate agreement is enough for comparative evaluation, which is what test collections are for.
 

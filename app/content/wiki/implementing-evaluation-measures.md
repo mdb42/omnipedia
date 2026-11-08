@@ -5,7 +5,7 @@ tags: information retrieval, evaluation, implementation, Python
 topic: retrieval-evaluation
 ---
 
-The measures in this topic are short formulas, and implementing them looks trivial. Yet hand-written evaluation code is a common source of wrong results in retrieval experiments. It may divide average precision by the wrong count, or build the ideal ranking for nDCG from the wrong documents. It may break ties differently from the standard tools, or silently skip topics with no relevant documents. Each mistake changes the numbers, often in a direction that flatters the system being tested. This article gives a compact implementation of the main measures, tested against the worked examples in the other articles of this topic, and describes the file formats and standard tools that make results comparable across research groups.
+The measures in this topic are short formulas, and implementing them looks trivial. Yet hand-written evaluation code is a common source of wrong results in retrieval experiments. It may divide average precision by the wrong count, or build the ideal ranking for nDCG from the wrong documents. It may break ties differently from the standard tools, or silently skip topics with no relevant documents. Each mistake changes the numbers, often in a direction that flatters the system being tested. This article gives a compact implementation of the main measures, as defined by Manning, Raghavan, and Schütze (2008, chapter 8), tested against the worked examples in the other articles of this topic, and describes the file formats and standard tools that make results comparable across research groups.
 
 ## The TREC formats
 
@@ -28,7 +28,7 @@ A **run** file holds a system's rankings:
 401 Q0 LA052390-0089 2 13.91 mysystem
 ```
 
-The fields are the topic, the literal `Q0`, the document identifier, the rank, the score, and a name for the run. The standard tool, `trec_eval`, ignores the rank column and orders each topic's documents by score, breaking ties by document identifier. Runs whose scores contain ties can therefore be evaluated in a different order from the one their author intended, and tools differ in the direction of the tie-break. The implementation below breaks ties by ascending identifier, which need not match trec_eval. The safe practice is to make scores strictly decreasing, so that no tie-break is needed.
+The fields are the topic, the literal `Q0`, the document identifier, the rank, the score, and a name for the run. The standard tool, `trec_eval`, ignores the rank column and orders each topic's documents by score, breaking ties by document identifier in descending order. Runs whose scores contain ties can therefore be evaluated in a different order from the one their author intended, and other tools may break ties differently. The implementation below breaks ties by ascending identifier, so it orders tied documents differently from trec_eval. The safe practice is to make scores strictly decreasing, so that no tie-break is needed.
 
 ## An implementation
 
@@ -110,7 +110,7 @@ def evaluate(qrels, run, k=10):
 
 Several details in this code prevent the common mistakes:
 
-- **The topics come from the qrels, not the run.** A topic the system returned nothing for still counts, with a score of zero. Iterating over the run's topics instead would silently drop failures and inflate the mean.
+- **The topics come from the qrels, not the run.** A topic the system returned nothing for still counts, with a score of zero. Iterating over the run's topics instead would silently drop failures and inflate the mean. By default, trec_eval averages only over topics that appear in both the run and the qrels; its `-c` option includes the missing topics with scores of zero.
 - **Average precision divides by every relevant document in the qrels,** including those never retrieved, as explained in [[mean-average-precision|mean average precision]].
 - **Unjudged documents count as nonrelevant**, through `judged.get(d, 0)`. This is the standard convention, with the consequences discussed in [[relevance-judgments|relevance judgments, pooling, and agreement]].
 - **The ideal ranking for nDCG uses all judged documents for the topic,** not only the retrieved ones, as explained in [[ndcg|nDCG]].

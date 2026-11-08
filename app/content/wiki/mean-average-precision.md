@@ -49,7 +49,7 @@ AP is **top-heavy**: a relevant document contributes more when it is ranked earl
 
 A one-position move changes AP by 0.067 near the top of this ranking and by only 0.009 near the bottom.
 
-AP also approximates the **area under the uninterpolated precision-recall curve**, since each relevant document advances recall by $1/R$ and contributes the precision at that point. A single number thus summarizes the entire curve. Buckley and Voorhees (2000) found MAP to be among the most stable measures for comparing systems: it ranks systems consistently across different topic sets, and it distinguishes small differences reliably. That combination is why it became standard.
+AP also approximates the **area under the uninterpolated precision-recall curve**, since each relevant document advances recall by $1/R$ and contributes the precision at that point. A single number thus summarizes the entire curve. Buckley and Voorhees (2000) found MAP to be among the most stable measures for comparing systems: it ranks systems consistently across different topic sets, with about half the error rate of precision at 30 documents. That combination is why it became standard.
 
 ## Weaknesses
 
