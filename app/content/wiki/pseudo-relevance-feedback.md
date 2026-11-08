@@ -15,7 +15,7 @@ topic: probabilistic-retrieval
 
 **Local context analysis** (Xu and Croft, 1996) chose expansion terms by how often they co-occurred with query terms in the top-ranked *passages*, which reduced the influence of off-topic parts of long documents.
 
-**Relevance models** (Lavrenko and Croft, 2001) put pseudo-relevance feedback on a probabilistic footing within [[language-models-for-retrieval|language modeling]]. They estimate a distribution over words for the relevant class, weighting each top document by how well it matches the query. The variant called **RM3**, which interpolates the estimated relevance model with the original query, became a standard strong baseline. Lin (2018) noted that many published neural ranking results were compared against weaker baselines than BM25 with RM3, and so overstated their gains.
+**Relevance models** (Lavrenko and Croft, 2001) put pseudo-relevance feedback on a probabilistic footing within [[language-models-for-retrieval|language modeling]]. They estimate a distribution over words for the relevant class, weighting each top document by how well it matches the query. The variant called **RM3** (Abdul-Jaleel et al., 2004), which interpolates the estimated relevance model with the original query, became a standard strong baseline. Lin (2018) argued that neural ranking papers often reported gains over weak baselines, and showed that a well-tuned BM25 with RM3 matched or exceeded the neural results reported in two such papers.
 
 ## An experiment on Cranfield
 
@@ -36,7 +36,7 @@ The $p$ values are from a paired randomization test against BM25 without feedbac
 
 ## Query drift
 
-The failures have a common cause. If the top documents are not mostly relevant, the expansion terms come from whatever they are about, and the revised query moves toward that subject. This is **query drift**. The worst case in the experiment was query 134, which asks whether creep buckling results for different structures can be correlated within a single theory. The initial BM25 ranking scored well, with an average precision of 0.524, but only one of its top 10 documents was relevant. The expansion added terms such as *column*, *imperfection*, *hoop*, *strength*, and *load*, the vocabulary of the nonrelevant documents about column and shell buckling. The revised query retrieved more of those, and average precision fell to 0.088.
+The failures have a common cause. If the top documents are not mostly relevant, the expansion terms come from whatever they are about, and the revised query moves toward that subject. This is **query drift**. The worst case in the experiment was query 134, which asks whether creep buckling results for different structures can be correlated within a single theory. The initial BM25 ranking scored well, with an average precision of 0.524, but only one of its top 10 documents was relevant. The expansion added terms such as *column*, *imperfection*, *hoop*, *strength*, and *load*, the vocabulary of the nonrelevant documents about the creep buckling of columns and weight-strength analysis. The revised query retrieved more of those, and average precision fell to 0.088.
 
 Even successful expansions carry noise. For query 2, about structural and aeroelastic problems of high-speed aircraft, the added terms were *aerodynamic*, *thermo*, *during*, *model*, *research*, *plant*, *angular*, *airplane*, *wing*, and *control*. Several are sensible, and others, such as *during* and *research*, are generic words that happened to be frequent in the top documents.
 
@@ -48,6 +48,7 @@ Pseudo-relevance feedback has a cost as well: a second retrieval with a query se
 
 ## References
 
+- Abdul-Jaleel, N., Allan, J., Croft, W. B., Diaz, F., Larkey, L., Li, X., Smucker, M. D., and Wade, C. (2004). UMass at TREC 2004: Novelty and HARD. In *Proceedings of TREC 2004*.
 - Croft, W. B., and Harper, D. J. (1979). Using probabilistic models of document retrieval without relevance information. *Journal of Documentation*, 35(4), 285–295.
 - Cronen-Townsend, S., Zhou, Y., and Croft, W. B. (2002). Predicting query performance. In *Proceedings of SIGIR 2002*, 299–306.
 - Lavrenko, V., and Croft, W. B. (2001). Relevance-based language models. In *Proceedings of SIGIR 2001*, 120–127.

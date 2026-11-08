@@ -5,7 +5,7 @@ tags: information retrieval, probability, probabilistic models
 topic: probabilistic-retrieval
 ---
 
-One percent of the documents in a collection are relevant to a query. A particular term appears in 80 percent of the relevant documents but only 5 percent of the others. If a document contains the term, how likely is it to be relevant? The answer, about 14 percent, follows from a few rules of probability. The same rules, applied term by term, produce the [[binary-independence-model|Binary Independence Model]] and the weight of every term in [[okapi-bm25|BM25]]. This article reviews the probability that the derivations in this topic rely on, using retrieval examples throughout.
+One percent of the documents in a collection are relevant to a query. A particular term appears in 80 percent of the relevant documents but only 5 percent of the others. If a document contains the term, how likely is it to be relevant? The answer, about 14 percent, follows from a few rules of probability. The same rules, applied term by term, produce the [[binary-independence-model|Binary Independence Model]] and the weight of every term in [[okapi-bm25|BM25]]. This article reviews the probability that the derivations in this topic rely on, using retrieval examples throughout and following Manning, Raghavan, and Schütze (2008, §11.1 and §11.3.2).
 
 ## Events, random variables, and the basic rules
 
@@ -14,7 +14,7 @@ A **probability** $P(A)$ measures how likely an event $A$ is, on a scale from 0 
 - The probabilities of all possible outcomes sum to 1.
 - The **complement** of $A$, the event that $A$ does not happen, has probability $P(\bar{A}) = 1 - P(A)$.
 
-A **random variable** assigns a value to each outcome. Retrieval models use binary random variables almost exclusively. $R$ is 1 if a document is relevant and 0 if not, and $x_t$ is 1 if a document contains term $t$ and 0 if not. Writing $P(R = 1)$ means the probability that a document drawn at random is relevant.
+A **random variable** assigns a value to each outcome. Many retrieval models use binary random variables. $R$ is 1 if a document is relevant and 0 if not, and $x_t$ is 1 if a document contains term $t$ and 0 if not. Writing $P(R = 1)$ means the probability that a document drawn at random is relevant.
 
 ## Joint and conditional probability
 
@@ -72,7 +72,7 @@ The BIM and [[naive-bayes|Naive Bayes]] assume that terms are conditionally inde
 
 Suppose a second term appears in 60 percent of relevant documents and 10 percent of nonrelevant ones, a likelihood ratio of 6. If the two terms are conditionally independent given relevance, a document containing both has posterior log odds
 
-$$\log 0.0101 + \log 16 + \log 6 = -4.595 + 2.773 + 1.792 = -0.031,$$
+$$\log 0.0101 + \log 16 + \log 6 = -4.5951 + 2.7726 + 1.7918 \approx -0.031,$$
 
 using natural logarithms. That corresponds to odds of 0.970 and a probability of 0.492. Two pieces of evidence that are each strong but individually insufficient together raise a 1 percent prior to nearly even odds. Real terms are not conditionally independent, since terms about the same subject tend to occur together, so this calculation overcounts correlated evidence. The models work anyway because ranking depends only on the order of the scores, a point taken up in the [[binary-independence-model|BIM article]].
 
@@ -80,7 +80,7 @@ using natural logarithms. That corresponds to odds of 0.970 and a probability of
 
 Models need numbers for quantities like $P(x_t = 1 \mid R = 1)$. The natural estimate is a relative frequency. If 8 of 10 known relevant documents contain $t$, estimate 0.8. This is the **maximum likelihood estimate**, the value that makes the observed data most probable.
 
-Maximum likelihood estimates fail on small samples. If none of 10 relevant documents contains a term, the estimate is 0, and a log odds weight becomes infinite. If all 10 contain it, $1 - p = 0$ and the weight is again infinite. **Smoothing** adds a small pseudo-count to each outcome so that no estimate is exactly 0 or 1. Adding $\tfrac{1}{2}$ to each count, as in the Robertson–Spärck Jones weight, gives
+Maximum likelihood estimates fail on small samples. If none of 10 relevant documents contains a term, the estimate is 0, and a log odds weight becomes infinite. If all 10 contain it, $1 - p = 0$ and the weight is again infinite. **Smoothing** adds a small pseudo-count to each outcome so that no estimate is exactly 0 or 1. Adding $\tfrac{1}{2}$ to each count, as in the Robertson–Spärck Jones weight (Robertson and Spärck Jones, 1976), gives
 
 $$\hat{p} = \frac{s + \tfrac{1}{2}}{S + 1}$$
 
@@ -98,5 +98,5 @@ for a term in $s$ of $S$ relevant documents. Adding 1 instead (**Laplace smoothi
 
 ## References
 
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, section 11.1. Cambridge University Press.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 11.1 and 11.3.2. Cambridge University Press.
 - Robertson, S. E., and Spärck Jones, K. (1976). Relevance weighting of search terms. *Journal of the American Society for Information Science*, 27(3), 129–146.
