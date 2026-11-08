@@ -18,7 +18,28 @@
 
 <section id="topics">
     <h2>Topics</h2>
-    <p class="placeholder">Key concepts covered, in your own words.</p>
+    <p>The course followed the standard arc of the field, from a single hill climber to populations,
+       multiple objectives, evolved programs, and evolved neural networks. Each topic below leads to a
+       page of detailed articles. Topics without a link are still in progress.</p>
+    {#- Each topic links to its landing page once it exists (type: topic in
+        app/content/wiki/). `topics` maps slug -> exists, so links appear automatically.
+        Plan: wiki-vault/_projects/ec-wiki-plan.md. -#}
+    {% set outline = [
+        ('evolutionary-computing-foundations', 'Foundations', 'The evolutionary algorithm loop, its history, fitness landscapes, and the No Free Lunch theorems.'),
+        ('local-search', 'Local search', 'Hill climbing, local optima, and ways to escape them.'),
+        ('genetic-algorithms', 'Genetic algorithms', 'Encoding, selection, crossover, mutation, and constraint handling.'),
+        ('multi-objective-optimization', 'Multi-objective optimization', 'Pareto dominance, NSGA-II, and measuring the quality of a Pareto front.'),
+        ('genetic-programming', 'Genetic programming', 'Evolving program trees, symbolic regression, and bloat.'),
+        ('neuroevolution', 'Neuroevolution', 'Evolving neural network weights and topologies with NEAT and HyperNEAT.'),
+        ('parallel-and-coevolutionary-algorithms', 'Parallel and coevolutionary algorithms', 'Island models, and populations that evolve against or alongside each other.'),
+        ('evolution-strategies', 'Evolution strategies', 'Self-adaptive mutation and CMA-ES.'),
+        ('evolutionary-computing-frontiers', 'Recent trends and applications', 'Quality diversity, evolutionary robotics, and evolution guided by language models.'),
+    ] %}
+    <ol class="topic-outline">
+        {% for slug, name, desc in outline %}
+        <li>{% if topics.get(slug) %}<a href="{{ url_for('wiki_article', slug=slug) }}"><strong>{{ name }}</strong></a>{% else %}<strong>{{ name }}</strong>{% endif %}. {{ desc }}</li>
+        {% endfor %}
+    </ol>
 </section>
 
 <section id="projects">
