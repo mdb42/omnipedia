@@ -11,7 +11,7 @@ With a typical English stop list, the query `to be or not to be` disappears enti
 
 ## Why common words carry little information
 
-A term helps retrieval when its presence distinguishes documents that are about something from documents that are not. *The* appears in nearly every English document of any length, so knowing that a document contains *the* says almost nothing about it. Luhn (1958) made this argument when he proposed that the most frequent words in a text lie outside the band of words that indicate its content. As described in [[term-statistics|term statistics]], the most frequent terms of a collection also have the longest postings lists. Under an idealized Zipf distribution over 400,000 terms, the 25 most frequent terms account for about 28 percent of all tokens. A short list of words therefore accounts for a large share of the work an index does.
+A term helps retrieval when its presence distinguishes documents that are about something from documents that are not. *The* appears in nearly every English document of any length, so knowing that a document contains *the* says almost nothing about it. Luhn (1958) made this argument when he proposed that the most frequent words in a text lie outside the band of words that indicate its content. As described in [[term-statistics|term statistics]], the most frequent terms of a collection also occur in nearly every document, so they have the longest postings lists. Under an idealized Zipf distribution over 400,000 terms, the 25 most frequent terms account for about 28 percent of all tokens. A short list of words therefore accounts for a large share of the work an index does.
 
 ## Building a stop list
 
@@ -21,9 +21,9 @@ The usual procedure is simple (Manning, Raghavan, and Schütze, 2008, §2.2.2):
 2. Sort the terms by frequency and take the most frequent ones as candidates.
 3. Review the candidates by hand, removing any that carry meaning in the collection's domain.
 
-Several published lists were built this way and became standards. C. J. van Rijsbergen's textbook (1979) included a list of about 250 English words, the SMART system used one of 571, and Fox (1989) derived a list of 421 words from the frequencies of the Brown corpus. Lists for other languages are built the same way, and they must be: a stop list is specific to a language, and applying an English list to French or German text removes nothing useful.
+Several published lists were built this way and became standards. C. J. van Rijsbergen's textbook (1979) included a list of about 250 English words, the SMART system used one of 571, and Fox (1989) derived a list of 421 words from the frequencies of the Brown corpus. Lists for other languages are built the same way, and they must be: a stop list is specific to a language, and applying an English list to French or German text leaves most of their function words in place.
 
-Frequency alone is a crude criterion. A list can also be derived from document frequency, by choosing the terms with the lowest [[tf-idf|inverse document frequency]], or from how evenly a term is spread across documents. Lo, He, and Ounis (2005) compared such statistical methods for building collection-specific lists.
+Frequency alone is a crude criterion. A list can also be derived from document frequency, by choosing the terms with the lowest [[tf-idf|inverse document frequency]], or from how evenly a term is spread across documents. Lo, He, and Ounis (2005) proposed a method that samples terms and scores how informative each is by Kullback–Leibler divergence, compared it with frequency-based lists on four TREC collections, and found the best results by merging an automatically derived list with a classical one.
 
 ### Domain-specific stop words
 
@@ -45,15 +45,15 @@ The costs are the queries in the opening paragraph. Removal fails whenever funct
 - **Relations**: *flights to London* versus *flights from London*, *with* and *without* in a product search.
 - **Words that are stop words in one sense and content words in another**: *can* (a container), *will* (a legal document), *US* (the country), *IT* (the field), *vitamin A*.
 
-These losses are permanent. A word removed at indexing time cannot be recovered at query time, because the index no longer records where it occurred. No later improvement in query processing or ranking can restore the phrase *to be or not to be* to an index that discarded every word in it.
+These losses are permanent for that index. A word removed at indexing time cannot be recovered at query time, because the index no longer records where it occurred. No later improvement in query processing or ranking can restore the phrase *to be or not to be* to an index that discarded every word in it. The only remedy is to rebuild the index from the original text, if it was kept.
 
 ## Why practice changed
 
 Manning, Raghavan, and Schütze (2008, §2.2.2) describe the trend in information retrieval systems as moving from large stop lists of 200 to 300 terms, to very small lists of 7 to 12 terms, to no stop list at all. They note that web search engines generally do not use stop lists. The reasons are developments covered later in the course, which reduce what removal gains while its costs stay the same:
 
 - **Compression.** The postings lists of frequent terms consist of very small gaps between document numbers, which [[index-compression|compression]] stores in very few bits. The long lists of common words therefore cost much less space than their length suggests.
-- **Term weighting.** Weighting schemes such as [[tf-idf|TF-IDF]] and [[okapi-bm25|BM25]] give common terms weights close to zero. In the standard form $\log(N/\mathit{df})$, a term occurring in every document has an inverse document frequency of exactly zero. Weighting removes the noise in ranking without discarding the words.
-- **Efficient query processing.** Techniques that process postings in order of their contribution to the score, and stop early when remaining contributions cannot change the top results, avoid reading most of a common term's long list (see [[search-at-scale|search at scale]]).
+- **Term weighting.** Weighting schemes such as [[tf-idf|TF-IDF]] and [[okapi-bm25|BM25]] give terms that occur in most documents very low weights. The exact treatment differs between IDF formulas; some BM25 variants would make such weights negative unless they are floored or shifted. In the standard TF-IDF form $\log(N/\mathit{df})$, a term occurring in every document has an inverse document frequency of exactly zero. Weighting removes the noise in ranking without discarding the words.
+- **Efficient query processing.** Techniques that process postings in order of their contribution to the score, and stop early when remaining contributions cannot change the top results, can often avoid reading most of a common term's long list (see [[search-at-scale|search at scale]]).
 
 Open-source search libraries reflect this shift. Lucene's English analyzer applies a list of only 33 words, and Elasticsearch's standard analyzer applies no stop list by default.
 
@@ -62,14 +62,14 @@ Open-source search libraries reflect this shift. Lucene's English analyzer appli
 Several techniques keep stop words available for the queries that need them while limiting their cost:
 
 - **Remove stop words at query time, not at indexing time.** The index keeps every word. Ordinary queries ignore stop words, while phrase queries and queries consisting mostly of stop words use them. The decision can then be made per query, and changed later without rebuilding the index.
-- **Index common-word pairs.** A word pair that contains a stop word, such as *the who* or *to be*, can be indexed as a single term in addition to its parts. Such pairs are much rarer than the stop words alone, so phrase queries containing them are answered from short lists. Lucene's common-grams filter implements this approach.
+- **Index common-word pairs.** A word pair that contains a stop word, such as *the who* or *to be*, can be indexed as a single term in addition to its parts. The pairs add terms and postings to the index, but they are much rarer than the stop words alone, so phrase queries containing them are answered from short lists. Lucene's common-grams filter implements this approach.
 - **Rely on weighting.** Keep stop words in both the index and the query and let low weights make them nearly irrelevant to ranking, except when they distinguish one phrase from another.
 
 For a small system, such as a course project indexing a few thousand documents, removing a short stop list remains a reasonable simplification, as long as it is applied identically to documents and queries and its effect on phrase queries is understood. For anything larger or longer-lived, the more flexible choice is to keep the words and decide how to treat them at query time.
 
 ## Stop words and neural rankers
 
-Neural ranking models give a further reason to keep function words. A model such as BERT reads the query and document as sentences, and words like *to*, *from*, *not*, and *without* are part of what the sentence means. Dai and Callan (2019) found that a BERT-based ranker performed better on longer, natural-language versions of queries than on short keyword versions, the reverse of the usual pattern for classical models, and that removing stop words from the queries hurt the neural ranker. The words a bag-of-words model treats as noise carry structure that a model of language can use. In systems that retrieve candidates with a classical model and re-rank them with a neural one, the index must therefore keep stop words for the second stage even if the first stage gives them little weight.
+Neural ranking models give a further reason to keep function words. A model such as BERT reads the query and document as sentences, and words like *to*, *from*, *not*, and *without* are part of what the sentence means. Dai and Callan (2019) found that a BERT-based ranker performed better on longer, natural-language versions of queries than on short keyword versions, the reverse of the usual pattern for classical models, and that removing stop words from the queries hurt the neural ranker. The words a bag-of-words model treats as noise carry structure that a model of language can use. In systems that retrieve candidates with a classical model and re-rank them with a neural one, the second stage must therefore see the original text with its stop words, taken from a document store if necessary, even if the first-stage index drops them or gives them little weight.
 
 ## Where stop-word removal fits in the pipeline
 
