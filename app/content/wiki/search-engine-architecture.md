@@ -23,7 +23,7 @@ The **query process** runs online, once for each query:
 
 1. **User interaction** accepts the query, transforms it into terms using the same analysis applied to the documents, and later presents the results.
 2. **Ranking** uses the index to find candidate documents and orders them by an estimate of relevance.
-3. **Evaluation** logs and measures what happened, so that the system can be monitored and improved.
+3. **Evaluation** logs queries and interactions and, mostly offline, measures effectiveness and efficiency from those logs, so that the system can be monitored and improved.
 
 The same structure is often drawn as a single pipeline:
 
@@ -35,7 +35,7 @@ The first three stages form the document's path into the system. The last three 
 
 ### Why the work is split this way
 
-The split exists because the two processes face different constraints. Indexing can be slow, because it runs once per document, in the background, and can be spread across many machines. Query processing must be fast, because a person is waiting. Anything that does not depend on the query should therefore be computed at indexing time: tokenizing documents, counting terms, computing document lengths and collection statistics, and, on the web, computing link-based authority scores. The query process is left with only the work that genuinely depends on the query.
+The split exists because the two processes face different constraints. Indexing can be slow, because it runs in the background, ahead of any query, and can be spread across many machines. Query processing must be fast, because a person is waiting. Anything that does not depend on the query should therefore be computed at indexing time: tokenizing documents, counting terms, computing document lengths and collection statistics, and, on the web, computing link-based authority scores. The query process is left with only the work that genuinely depends on the query.
 
 The split is less clean in practice. A news search engine must make new articles searchable within minutes, so indexing becomes a continuous process that merges small fresh indexes into a large main one. Caches store the results of frequent queries, which in effect precomputes part of the query process. The [[search-at-scale|article on search at scale]] covers these mechanisms. The conceptual division still holds: work that can be moved before the query arrives should be.
 
@@ -89,7 +89,7 @@ The index is "inverted" because it reverses the natural organization of the coll
 
 ### Query processing
 
-Suppose the query is `arctic climate warming`. The query goes through the same analysis as the documents and becomes `arctic`, `climat`, `warm`. This consistency is essential. If documents were stemmed and queries were not, `warming` would match nothing, because the index contains only `warm`. Every analysis decision made at indexing time must be mirrored at query time.
+Suppose the query is `arctic climate warming`. The query goes through the same analysis as the documents and becomes `arctic`, `climat`, `warm`. This consistency is essential. If documents were stemmed and queries were not, `warming` would match nothing, because the index contains only `warm`. Every normalization that changes the form of index terms, such as case folding or stemming, must be mirrored at query time.
 
 Query processing in real systems does more than this. It may correct spelling, recognize phrases and named entities, expand the query with synonyms, or rewrite it entirely. The [[how-web-search-answers-a-query|article on web search]] describes these steps.
 
@@ -126,13 +126,13 @@ The ranking is d1 and d2 tied, then d3 and d4 tied. Even this tiny example shows
 
 ### Presentation
 
-The final stage turns the ranking into something a person can use. Each result is shown with a title, a link, and a **snippet**. The best snippets are **query-dependent**: rather than showing the first lines of the document, the system selects passages that contain the query terms. For a query such as `symptoms of influenza`, a snippet listing the symptoms lets the searcher judge the result, or even satisfy the need, without opening the page. Generating snippets requires access to the document text at query time, so search engines keep a cached copy of each document alongside the index.
+The final stage turns the ranking into something a person can use. Each result is shown with a title, a link, and a **snippet**. The best snippets are **query-dependent**: rather than showing the first lines of the document, the system selects passages that contain the query terms. For a query such as `symptoms of influenza`, a snippet listing the symptoms lets the searcher judge the result, or even satisfy the need, without opening the page. Generating snippets requires access to the document text at query time, so search engines keep the text of each document, as a cached copy or in a separate document store, alongside the index.
 
 ## How the stages constrain one another
 
 The pipeline diagram suggests independent stages, each passing its output to the next. In practice each stage limits what the stages after it can do, and the most important limits are set at indexing time.
 
-**A ranking function can only use what the index stored.** The scoring above needed term frequencies and document frequencies; an index that recorded only which documents contain each term could support Boolean retrieval but not this ranking. The requirements grow with the model:
+**A ranking function can use only the document information that indexing stored.** The scoring above needed term frequencies and document frequencies; an index that recorded only which documents contain each term could support Boolean retrieval but not this ranking. The requirements grow with the model:
 
 | Capability | What the index must store |
 |---|---|
@@ -144,9 +144,9 @@ The pipeline diagram suggests independent stages, each passing its output to the
 
 None of these can be added at query time. If term positions are not stored, then for the phrase query `"new york university"` a document containing the phrase cannot be distinguished from one that mentions *new* in one paragraph and *York University* in another, short of re-reading every candidate document. Adding the capability means rebuilding the index. A positional index is typically two to four times larger than one that records only document IDs and frequencies (Manning, Raghavan, and Schütze, 2008, §2.4), so the decision trades storage and speed for query capability, and it has to be made before the system is in use.
 
-**Analysis errors cannot be repaired downstream.** If the stemmer conflates *university* and *universe*, no ranking function can tell them apart, because the index no longer contains the distinction. If it fails to conflate *warmer* and *warm*, no ranking function can recover the match. Choosing stop words has the same character: removing *the* and *who* saves space but makes the band *The Who* unsearchable. These decisions sit at the start of the pipeline and are easy to overlook, but they bound the effectiveness of everything after them.
+**Ranking cannot repair analysis errors.** If the stemmer conflates *university* and *universe* and the index stores only stems, no ranking function can tell them apart, because the index no longer contains the distinction. If it fails to conflate *warmer* and *warm*, no ranking function can recover the match; only a change outside ranking, such as query expansion, can add it back. Choosing stop words has the same character: removing *the* and *who* saves space but makes the band *The Who* unsearchable. These decisions sit at the start of the pipeline and are easy to overlook, but they bound the effectiveness of everything after them.
 
-**The query must be analyzed like the documents.** Any difference between document and query analysis, such as a different tokenizer, a different stemmer version, or a stop-word list applied to one but not the other, produces silent mismatches. Well-designed systems define one analysis component and use it on both paths, a principle the [[designing-a-modular-search-engine|article on modular design]] builds into the structure of the code.
+**The query must be analyzed like the documents.** Any unintended difference between document and query analysis, such as a different tokenizer, a different stemmer version, or a stop-word list applied to one but not the other, produces silent mismatches. Well-designed systems define one analysis component and use it on both paths, a principle the [[designing-a-modular-search-engine|article on modular design]] builds into the structure of the code.
 
 **Presentation feeds back into ranking.** What people click, skip, and reformulate is logged, and those logs become training data for ranking and query suggestion. [[relevance-feedback|Relevance feedback]] makes the loop explicit by asking the searcher to mark relevant results and re-running the query. The pipeline is therefore closer to a cycle: the output of the last stage changes the behavior of the earlier ones over time.
 

@@ -13,7 +13,7 @@ This article examines three settings that share that predicament in different fo
 
 ### What is missing
 
-Fagin and colleagues (2003) studied search on IBM's intranet and found that it differed from the web in ways that undermined web ranking methods. Intranet documents are written to record or announce information, not to attract readers, so they are rarely linked and their links say little about quality. Many queries have only one correct answer, such as a particular form or policy, so a ranking that returns many reasonable documents but not that one has failed. And there is no spam, which removes one of the problems web engines spend most effort on, but also means that signals designed to detect spam provide no useful information here.
+Fagin and colleagues (2003) studied search on IBM's intranet and found that it differed from the web in ways that undermined web ranking methods. Intranet documents are written to record or announce information, not to attract readers, so they are rarely linked and their links say little about quality. Many queries have only one correct answer, such as a particular form or policy, so a ranking that returns many reasonable documents but not that one has failed. And there is little or no spam, which removes one of the problems web engines spend most effort on, but also means that signals designed to detect spam provide little useful information here.
 
 Hawking (2004) catalogued further difficulties:
 
@@ -29,7 +29,7 @@ The defining technical requirement of enterprise search is that results must res
 - **Early binding** records each document's access control list in the index, and the query is restricted to documents the searcher may read. Retrieval is efficient, but the index must be updated whenever permissions change, and permissions in many organizations change constantly.
 - **Late binding** retrieves results without regard to permissions and checks each one against the source system before displaying it. Permissions are always current, but checks are slow, and if most top results are filtered out, the system must retrieve many more to fill a page.
 
-Real systems mix the two, indexing coarse permissions such as group membership and checking fine-grained ones at query time. Access control also affects ranking in a less obvious way. Statistics such as document frequency computed over the whole collection can leak information about documents a user cannot see, so careful systems compute them only over what each user may read.
+Real systems mix the two, indexing coarse permissions such as group membership and checking fine-grained ones at query time. Access control also affects ranking in a less obvious way. Statistics such as document frequency computed over the whole collection can leak information about documents a user cannot see, so some security-sensitive systems compute them only over what each user may read.
 
 ### What enterprise ranking relies on
 
@@ -46,7 +46,7 @@ Enterprise search is also where [[search-applications|expert finding]] matters m
 
 ### Re-finding, not finding
 
-Personal search covers one person's documents, email, photos, messages, and browsing history, on a device or in a cloud account. Its most distinctive feature is the task. People mostly search their own collections to **re-find** something they have seen before. Even on the web, re-finding is common: Teevan, Adar, Jones, and Potts (2007) found that roughly 40 percent of the queries in a Yahoo log were attempts to find information the same user had found before.
+Personal search covers one person's documents, email, photos, messages, and browsing history, on a device or in a cloud account. Its most distinctive feature is the task. People mostly search their own collections to **re-find** something they have seen before. Even on the web, re-finding is common: Teevan, Adar, Jones, and Potts (2007) found, in a year of Yahoo logs from 114 users, that as many as 40 percent of queries were attempts to find information the same user had found before, judged by whether the user clicked the same results again.
 
 Re-finding changes what matters. The searcher knows the item exists, so recall matters a great deal: if the system fails to return it, the user knows the system failed. The searcher also remembers things about the item other than its content: roughly when they saw it, who sent it, what kind of file it was, what they were working on at the time. Dumais and colleagues (2003), studying Microsoft's Stuff I've Seen system, found that people used dates and people's names heavily as retrieval cues, and often preferred results sorted by date rather than by computed relevance.
 
@@ -56,7 +56,7 @@ People often do not search their own collections at all. Teevan and colleagues (
 
 ### Constraints
 
-Personal collections bring their own technical constraints. Indexing must run on the user's device or under strict privacy guarantees. File formats vary widely, and many items, such as photos and voice memos, have little or no text unless it is extracted. There is no collective behavior to learn from, since each collection has one user, but that user's own history is rich evidence: items opened recently or often are likely targets. Evaluation is especially hard, because no two people's collections are alike and the collections are private, so most evaluations rely on user studies and logged behavior rather than shared test collections (Elsweiler and Ruthven, 2007).
+Personal collections bring their own technical constraints. Indexing must run on the user's device or under strict privacy guarantees. File formats vary widely, and many items, such as photos and voice memos, have little or no text unless it is extracted. There is little collective behavior to learn from about any particular item, since each collection has one user, but that user's own history is rich evidence: items opened recently or often are likely targets. Evaluation is especially hard, because no two people's collections are alike and the collections are private, so most evaluations rely on user studies and logged behavior rather than shared test collections (Elsweiler and Ruthven, 2007).
 
 ## Product search
 
@@ -64,7 +64,7 @@ Personal collections bring their own technical constraints. Indexing must run on
 
 In product search the collection is a catalog. Each item is a structured record with a title, a description, a brand, a category, a price, attributes such as size and color, images, and customer ratings and reviews. Queries are short and often name attributes rather than describe a topic: `samsung phone blue` is a request for products where the brand is Samsung, the type is phone, and the color is blue. Product search therefore combines the two traditions distinguished in [[what-is-information-retrieval|What information retrieval is]]. It uses exact filtering on structured attributes, as a database would, and ranked matching over text.
 
-**Query understanding** is central. The engine must recognize that `blue` is a color attribute and not a word to be matched in descriptions, that `iphone 15 case` asks for a case and not a phone, and that `running shoes size 10` specifies a size to filter on. Sondhi and colleagues (2018) developed a taxonomy of e-commerce queries for this purpose, distinguishing queries that name a specific product, a category, or attributes, and queries that are exploratory.
+**Query understanding** is central. The engine must recognize that `blue` is a color attribute and not a word to be matched in descriptions, that `iphone 15 case` asks for a case and not a phone, and that `running shoes size 10` specifies a size to filter on. Beyond attributes, the engine must also recognize what kind of shopping task a query represents. Sondhi and colleagues (2018) analyzed Walmart query logs and proposed five task types: shallow exploration, targeted purchase, major-item shopping, minor-item shopping, and hard-choice shopping.
 
 **Faceted navigation** complements the query. After an initial search, the interface shows counts for the values of each attribute (brands, price ranges, sizes, ratings), and the user narrows the results by selecting values. Hearst (2006) argued that facets built from meaningful categories support exploration better than automatically generated clusters, because users understand them immediately and can combine them freely. Faceted search requires that the index store attribute values in a form that supports fast counting, an indexing decision of the kind discussed in the [[search-engine-architecture|architecture article]].
 
@@ -78,7 +78,7 @@ Ranking toward purchases introduces specific hazards:
 - **Intent varies.** A broad query such as `gift ideas` is exploratory, and users click many items and buy few. A specific query such as a model number is navigational, and users buy quickly. Treating clicks and purchases the same way across both kinds of query trains the model on very different behavior.
 - **Conflicting objectives.** The ranking that maximizes immediate revenue may differ from the one that best serves the customer, for instance by favoring higher-margin products over better matches. Tsagkias and colleagues (2020) discuss these tensions among the open problems in e-commerce search.
 
-Product search also cannot return nothing. A query with no exact matches typically falls back to relaxing some query terms or attributes, since an empty page loses the sale. The decision of which constraints to relax is itself a ranking problem: a customer searching for `red leather jacket size m` may accept a different shade of red, but probably not a different size.
+Product search also tries hard not to return nothing. A query with no exact matches typically falls back to relaxing some query terms or attributes, since an empty page loses the sale. The decision of which constraints to relax is itself a ranking problem: a customer searching for `red leather jacket size m` may accept a different shade of red, but probably not a different size.
 
 ## Comparing the three settings
 
@@ -91,7 +91,7 @@ Product search also cannot return nothing. A query with no exact matches typical
 | Distinctive constraint | Spam, scale | Access control | Privacy | Attribute structure, inventory |
 | What success means | User satisfied | Right document found | Known item found | Purchase |
 
-The table makes the general lesson explicit. A ranking method depends on evidence, and the evidence available differs from one setting to another. Methods that depend on links or crowd behavior perform poorly where links and crowds are absent. Methods that depend only on text, such as [[okapi-bm25|BM25]], transfer everywhere, which is one reason they remain the default in open-source search engines and the first stage of most production systems. The settings also differ in what counts as success, and that difference determines the measures used to evaluate them, a theme developed in [[retrieval-evaluation|evaluation]].
+The table makes the general lesson explicit. A ranking method depends on evidence, and the evidence available differs from one setting to another. Methods that depend on links or crowd behavior perform poorly where links and crowds are absent. Methods that depend only on text, such as [[okapi-bm25|BM25]], transfer everywhere, which is one reason they remain the default in open-source search engines and the first stage of many production systems. The settings also differ in what counts as success, and that difference determines the measures used to evaluate them, a theme developed in [[retrieval-evaluation|evaluation]].
 
 ## References
 
@@ -105,4 +105,4 @@ The table makes the general lesson explicit. A ranking method depends on evidenc
 - Sorokina, D., and Cantu-Paz, E. (2016). Amazon search: The joy of ranking products. In *Proceedings of SIGIR 2016*, 459–460.
 - Teevan, J., Adar, E., Jones, R., and Potts, M. A. S. (2007). Information re-retrieval: Repeat queries in Yahoo's logs. In *Proceedings of SIGIR 2007*, 151–158.
 - Teevan, J., Alvarado, C., Ackerman, M. S., and Karger, D. R. (2004). The perfect search engine is not enough: A study of orienteering behavior in directed search. In *Proceedings of CHI 2004*, 415–422.
-- Tsagkias, M., King, T. H., Kallumadi, S., Murdock, V., and de Rijke, M. (2020). Challenges and research opportunities in eCommerce search and recommendations. *SIGIR Forum*, 54(1), 1–23.
+- Tsagkias, M., King, T. H., Kallumadi, S., Murdock, V., and de Rijke, M. (2020). Challenges and research opportunities in eCommerce search and recommendations. *SIGIR Forum*, 54(1), article 2, 1–23.

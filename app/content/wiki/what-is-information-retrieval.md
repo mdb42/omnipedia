@@ -45,7 +45,7 @@ Queries add a further layer: **underspecification**. A two-word query rarely say
 
 ### Vocabulary mismatch
 
-The most persistent difficulty in retrieval follows from synonymy at scale. In a series of experiments, Furnas, Landauer, Gomez, and Dumais (1987) asked people to name common objects and operations, such as the commands a text editor should have or the keywords for recipes. They found that two people chose the same main word for the same thing less than 20 percent of the time. An author describing "novel oncological therapies" and a searcher asking for "effective cancer treatments" may mean the same thing and share no words.
+The most persistent difficulty in retrieval follows from synonymy at scale. In a series of experiments, Furnas, Landauer, Gomez, and Dumais (1987) asked people to name common objects and operations, such as the commands a text editor should have or the keywords for recipes. Across five such domains, they found that two people spontaneously chose the same main word for the same thing less than 20 percent of the time. An author describing "novel oncological therapies" and a searcher asking for "effective cancer treatments" may mean the same thing and share no words.
 
 A system that matches only literal terms will therefore miss a large share of the relevant documents for almost any query. Much of the field's history consists of methods for closing that gap:
 
@@ -55,7 +55,7 @@ A system that matches only literal terms will therefore miss a large share of th
 - controlled vocabularies, in which each document is assigned standard subject headings, such as the U.S. National Library of Medicine's Medical Subject Headings;
 - representations learned from data, from latent semantic indexing (see [[topic-modeling|topic modeling]]) to the dense neural embeddings used in current systems.
 
-None of these solves the problem completely. Each trades some precision for recall, or some efficiency for effectiveness, and the right trade depends on the collection and its users.
+None of these solves the problem completely. Each has costs, often some precision traded for recall or some efficiency for effectiveness, and whether a method helps depends on the collection and its users.
 
 ### Effectiveness and efficiency at once
 
@@ -86,7 +86,7 @@ SELECT name FROM employees
 WHERE hire_date >= '2025-07-01' AND salary > 50000;
 ```
 
-has a correct answer, and any system that returns a different set of rows is broken. A retrieval query such as `employees who might lead the new analytics team` has no correct answer, only better and worse rankings. The difference shapes the data structures each field uses: databases rely on B-trees and hash indexes over typed fields, while retrieval systems rely on the inverted index over terms. It also shapes how each is evaluated. A database is tested for correctness. A retrieval system is measured statistically against human judgments, as described in [[retrieval-evaluation|evaluation]].
+has a correct answer, and any system that returns a different set of rows is broken. A retrieval query such as `employees who might lead the new analytics team` has no single correct answer that follows from the query itself, only better and worse rankings. The difference shapes the data structures each field uses: databases rely on B-trees and hash indexes over typed fields, while retrieval systems rely on the inverted index over terms. It also shapes how each is evaluated. A database is tested for correctness. A retrieval system is measured statistically against human judgments, as described in [[retrieval-evaluation|evaluation]].
 
 In practice the two converge. Most relational databases now offer full-text search, and most search engines support structured filters, such as restricting results to a price range or a date. An online store's search box usually runs a retrieval model over product descriptions and database-style filters over attributes in the same request. The distinction remains useful as a way of identifying which part of a problem is exact and which part depends on judgment.
 
@@ -94,7 +94,7 @@ In practice the two converge. Most relational databases now offer full-text sear
 
 Natural language processing (NLP) aims to analyze, understand, and generate human language: parsing, translation, summarization, sentiment analysis. Retrieval aims to find documents that serve a need, which may or may not require understanding them deeply. For decades the two fields developed largely apart. Retrieval research found that statistical methods, which treat a document as a weighted collection of words, outperformed the linguistically sophisticated methods available at the time for ranking documents. Early experiments in which syntactic phrases or semantic analysis were added to indexing often produced small or inconsistent gains.
 
-That relationship has changed. Retrieval now uses NLP for query understanding, entity recognition, and spelling correction, and neural language models trained on large corpora produce document representations that match meaning rather than surface words. In the other direction, retrieval supplies NLP systems with evidence: question answering and retrieval-augmented generation both begin by retrieving passages for a language model to read. The fields now share methods, but the questions they ask remain different. Retrieval asks which documents to show and in what order.
+That relationship has changed. Retrieval now uses NLP for query understanding, entity recognition, and spelling correction, and neural language models trained on large corpora produce document representations that capture similarity of meaning beyond surface words, though they can still miss exact terms that lexical matching would catch. In the other direction, retrieval supplies NLP systems with evidence: question answering and retrieval-augmented generation both begin by retrieving passages for a language model to read. The fields now share methods, but the questions they ask remain different. Retrieval asks which documents to show and in what order.
 
 ### Recommender systems
 
@@ -118,7 +118,7 @@ Several concerns follow from that role, and they appear throughout the later top
 
 **Fairness to providers.** Rankings allocate attention, and attention has economic value. A system that always favors already-popular items concentrates exposure, so that newer or smaller sources struggle to be seen at all, regardless of their quality.
 
-**Opacity.** A Boolean query or a TF-IDF score can be explained term by term. A ranking produced by a learned model with thousands of features, or by a neural network, usually cannot, which makes errors and biases harder to find and correct.
+**Opacity.** A Boolean query or a TF-IDF score can be explained term by term. A ranking produced by a learned model with thousands of features, or by a neural network, cannot be decomposed so directly. Explanation methods such as feature attribution approximate why a model scored a document as it did, but they do not fully account for its behavior, which makes errors and biases harder to find and correct.
 
 Olteanu and colleagues (2019) organized these concerns as FACTS-IR: fairness, accountability, confidentiality, transparency, and safety. The practical consequence for system builders is that optimizing a single effectiveness metric is not the whole job. Every design choice in a ranking system, including which signals to use, what to optimize, and how to evaluate, encodes a judgment about whose needs count.
 

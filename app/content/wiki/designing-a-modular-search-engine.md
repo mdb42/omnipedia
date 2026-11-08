@@ -15,7 +15,7 @@ Modularity is good general practice, but retrieval has three specific reasons to
 
 **Experiments compare one component at a time.** Retrieval research advances by controlled comparison: hold the collection, the queries, the relevance judgments, and the text analysis fixed, change one thing, and measure the difference. If the ranking function cannot be swapped without also changing the tokenizer, a difference in effectiveness cannot be attributed to the ranking function. The experimental method described in [[retrieval-evaluation|evaluation]] requires a system whose parts can be varied independently.
 
-**Documents and queries must be analyzed identically.** As the [[search-engine-architecture|architecture article]] showed, a query must pass through exactly the same tokenization, stop-word removal, and stemming as the documents, or terms silently fail to match. The most reliable way to guarantee that is to have one analysis component that both paths call. Duplicating the analysis code in two places invites the two copies to drift apart.
+**Documents and queries must be analyzed identically.** As the [[search-engine-architecture|architecture article]] showed, a query must pass through exactly the same tokenization, stop-word removal, and stemming as the documents, or terms silently fail to match. Deliberate query-side additions, such as synonym expansion, are a separate design decision; the danger is accidental differences. The most reliable way to guarantee that is to have one analysis component that both paths call. Duplicating the analysis code in two places invites the two copies to drift apart.
 
 **The index is a contract.** Each ranking model needs particular statistics from the index: postings, term frequencies, document frequencies, document lengths. If ranking code reads the index's internal data structures directly, then changing how the index stores postings, for instance by compressing them or moving them to disk, breaks every ranking model at once. If ranking code asks the index for statistics through a defined interface, the index can change freely behind it.
 
@@ -90,6 +90,8 @@ class InMemoryIndex(Index):
         self._lengths = {}
 
     def add(self, doc_id, text):
+        if doc_id in self._lengths:
+            raise ValueError(f"document already indexed: {doc_id}")
         terms = self.analyzer.analyze(text)
         self._lengths[doc_id] = len(terms)
         for term, tf in Counter(terms).items():
@@ -108,6 +110,8 @@ class InMemoryIndex(Index):
     def num_docs(self):
         return len(self._lengths)
 ```
+
+The sketch rejects a second `add` with an identifier already in the index. Simply overwriting would leave the old version's postings in place, so that a replaced document would still match terms it no longer contains. Supporting updates properly requires a delete operation that removes those postings and adjusts the collection statistics.
 
 **Rankers** share one method. A Boolean conjunction and a TF-IDF scorer are interchangeable because both use only the index interface:
 
@@ -137,6 +141,8 @@ class TfIdf(Ranker):
         return dict(scores)
 ```
 
+Because `TfIdf` loops over the analyzed query terms, a term that appears twice in the query contributes twice to each score, which amounts to weighting query terms by their frequency in the query. Iterating over `set(query_terms)` would treat the query as a set instead.
+
 The **search engine** connects the parts. It analyzes the query with the same analyzer the index used, asks the ranker for scores, and sorts them. Ties are broken by document identifier, so the output is deterministic:
 
 ```python
@@ -149,6 +155,8 @@ class SearchEngine:
         scores = self.ranker.score(terms, self.index)
         return sorted(scores.items(), key=lambda item: (-item[1], item[0]))[:k]
 ```
+
+Nothing in these classes checks that the analyzer given to `SearchEngine` is the one the index was built with. Both would satisfy their interfaces, and a mismatch would only lower effectiveness without raising an error. A larger system records the analyzer configuration with the index and builds the query analyzer from it.
 
 Running both rankers on the example collection:
 
@@ -190,7 +198,7 @@ def test_tfidf_matches_hand_computation():
     assert abs(results["d3"] - 0.125) < 1e-3
 ```
 
-Other useful tests check properties that should hold for any correct implementation: that a document containing none of the query terms is never returned, that the analyzer produces the same terms for a word whether it appears in a document or a query, that saving and loading an index leaves every statistic unchanged, and that two index implementations return identical postings for the same collection. The last kind of test is what makes it safe to replace a simple index with a faster one.
+Other useful tests check properties that should hold for any correct implementation: that a document containing none of the query terms is never returned, that the analyzer produces the same terms for a word whether it appears in a document or a query, that adding a document identifier twice is rejected without changing the index, that saving and loading an index, for implementations that support it, leaves every statistic unchanged, and that two index implementations return identical postings for the same collection. The last kind of test is what makes it safe to replace a simple index with a faster one.
 
 Beyond unit tests, the **evaluator** provides the end-to-end test. Given a set of queries with relevance judgments, it computes measures such as precision and average precision for each ranker. Whenever a component changes, rerunning the evaluation shows whether effectiveness improved, worsened, or stayed the same.
 
