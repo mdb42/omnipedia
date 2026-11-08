@@ -13,7 +13,7 @@ This article follows a single query through that process. It builds on the gener
 
 ### Short queries, quick decisions
 
-Studies of search logs established early what web queries look like. In an analysis of about a billion search requests to AltaVista, Silverstein, Henzinger, Marais, and Moricz (1999) found an average query length of about 2.35 terms. In 85 percent of cases the user looked only at the first page of results, and most sessions contained a single query. Later studies of other engines found similar figures. Query lengths have grown somewhat since, especially with spoken and conversational queries, but the core pattern holds. A query is a few words, most people read only the top of the results, and the system has a single chance to get the first few results right.
+Studies of search logs established early what web queries look like. In an analysis of about a billion search requests to AltaVista, Silverstein, Henzinger, Marais, and Moricz (1999) found that distinct queries averaged 2.35 terms. For 85 percent of queries, only the first page of results was requested, and most sessions contained a single query. Later studies of other engines found similar figures. Query lengths have grown somewhat since, especially with spoken and conversational queries, but the core pattern holds. A query is a few words, most people read only the top of the results, and the system has a single chance to get the first few results right.
 
 Two consequences follow. First, the system must infer most of the need, because the query states little of it. Second, ranking quality at the top of the list matters far more than quality deeper down. Evaluation measures for web search, introduced in [[retrieval-evaluation|evaluation]], weight the top positions heavily for this reason.
 
@@ -31,7 +31,7 @@ The taxonomy matters because each intent calls for a different ranking. A naviga
 
 ## Understanding the query
 
-Before the index is consulted, the query is analyzed and often altered. The analysis begins with the same normalization applied to documents, as described in the [[search-engine-architecture|architecture article]]: tokenization, case folding, and the same treatment of word variants. Web engines then go further.
+Before the index is consulted, the query is analyzed and often altered. The analysis begins with normalization compatible with that applied to documents, as described in the [[search-engine-architecture|architecture article]]: tokenization, case folding, and a matching treatment of word variants. Web engines then go further.
 
 **Spelling correction.** A large fraction of queries contain misspellings. Query logs provide the best evidence for correcting them, since a misspelled query that users frequently retype in one particular corrected form reveals its own correction. Cucerzan and Brill (2004) built a spelling corrector of this kind from query logs rather than a dictionary, which also handled names and new terms that no dictionary contains. [[spelling-correction|Spelling correction and phonetic matching]] covers the edit-distance and k-gram methods behind spelling correction.
 
@@ -51,7 +51,7 @@ The trade-off is the familiar one between recall and precision, applied at the s
 
 The rewritten query is executed against the [[inverted-index|inverted index]]. On the web, even a precise query matches far too many pages to score carefully. A two-word query can match millions. The engine therefore first retrieves a manageable set of **candidates** using a fast, simple criterion, and ranks only those carefully.
 
-Most web engines treat a multi-word query as a conjunction by default, retrieving pages that contain all the terms, and relax the condition only if too few pages match. Tiered indexes and early termination, described in [[search-at-scale|search at scale]], keep this step fast. The aim at this stage is high recall at low cost: it must not lose the documents that would rank highest, but it does not need to order them correctly.
+A common lexical strategy treats a multi-word query as a conjunction, retrieving pages that contain all the terms, and relaxes the condition only if too few pages match. Modern engines also draw candidates from other sources, such as the rewritten forms of the query and learned representations of meaning, so a candidate need not contain every term the user typed. Tiered indexes and early termination, described in [[search-at-scale|search at scale]], keep this step fast. The aim at this stage is high recall at low cost: it must not lose the documents that would rank highest, but it does not need to order them correctly.
 
 ## Ranking with many signals
 
@@ -59,7 +59,7 @@ The candidates are then scored. Web ranking combines evidence of two kinds.
 
 **Query-dependent signals** describe the relationship between the query and a page:
 
-- **Text match**: how well the page's words match the query, measured by functions such as [[tf-idf|TF-IDF]] and [[okapi-bm25|BM25]], computed separately for the title, headings, body, and URL. Matches in the title count more than matches in the body.
+- **Text match**: how well the page's words match the query, measured by functions such as [[tf-idf|TF-IDF]] and [[okapi-bm25|BM25]], computed for the title, headings, body, and URL, either separately or combined across fields as in [[bm25f|BM25F]]. Matches in the title count more than matches in the body.
 - **Proximity**: whether the query terms appear close together, which distinguishes a page about *climate policy* from one that mentions *climate* and *policy* in different sections.
 - **Anchor text**: the words in links that point to the page. Anchor text often describes a page better than the page describes itself, because it is written by other people for readers who have not yet seen the page. A company's home page may not contain the phrase *car manufacturer*, but links to it often do. Brin and Page (1998) identified anchor text as one of the main sources of Google's early quality.
 - **Click history**: how users responded when the page was shown for this or similar queries. As discussed in the [[relevance|article on relevance]], clicks are biased toward higher positions, so they are useful mainly as relative evidence.
@@ -68,7 +68,7 @@ The candidates are then scored. Web ranking combines evidence of two kinds.
 
 - **Link-based authority**, such as [[pagerank|PageRank]], which treats a link as an endorsement and rates a page highly if pages that are themselves highly rated link to it.
 - **Quality and spam indicators** computed when the page is indexed. Ntoulas, Najork, Manasse, and Fetterly (2006) showed that spam pages can be detected from content features alone, such as unusually repetitive text or words copied from popular queries.
-- **Freshness**, recorded as the time a page was created or last changed.
+- **Freshness**, estimated from when a page was created or last substantively changed.
 - **Page properties** such as language, the region it targets, and whether it loads quickly and displays well on a phone.
 
 Some signals become important only for certain queries. Freshness barely matters for `barack obama biography` and dominates for `best budget smartphone`, where a review from two years ago describes phones no longer sold. For a query about a news event, the most useful pages may be only hours old, and the engine must recognize that a query has become newsworthy before links and clicks have accumulated (Dong et al., 2010). Location matters for `pizza delivery` and not for `pythagorean theorem`.
@@ -81,15 +81,15 @@ Ranking is also done in stages: a cheap function scores all candidates, and prog
 
 ### Removing duplicates
 
-Much of the web is copied. The same article appears on many sites, the same page is reachable at several URLs, and mirrors reproduce entire sites. A results page that shows five copies of one article wastes four positions. Engines detect exact duplicates with fingerprints of the page content, and near-duplicates with **shingling**: each page is reduced to a sample of its overlapping word sequences, and pages that share most of their sample are treated as copies (Broder, Glassman, Manasse, and Zweig, 1997). Much of this work happens at indexing time, so that only one representative of each cluster of copies is ranked. [[web-crawling|Web crawling]] covers the method in detail.
+Much of the web is copied. The same article appears on many sites, the same page is reachable at several URLs, and mirrors reproduce entire sites. A results page that shows five copies of one article wastes four positions. Engines detect exact duplicates with fingerprints of the page content, and near-duplicates with **shingling**: each page is reduced to a sample of its overlapping word sequences, and pages that share most of their sample are treated as copies (Broder, Glassman, Manasse, and Zweig, 1997). Much of this work happens at indexing time, so that clusters of copies are already known when the results page is assembled and can be collapsed to a single representative. [[web-crawling|Web crawling]] covers the method in detail.
 
 ### Diversity
 
-Results are also checked against one another, not only against the query. For an ambiguous query such as `jaguar`, a ranking that places the ten most relevant pages about the car first fails every user who meant the animal. Diversification methods select each result to be both relevant and different from those already selected. Carbonell and Goldstein (1998) introduced the approach as **maximal marginal relevance**, which scores a document by its relevance minus its similarity to documents already chosen. This is a practical answer to the problem raised in the [[relevance|relevance article]]: a document's value depends on what the user has already seen.
+Results are also checked against one another, not only against the query. For an ambiguous query such as `jaguar`, a ranking that places the ten most relevant pages about the car first fails every user who meant the animal. Diversification methods select each result to be both relevant and different from those already selected. Carbonell and Goldstein (1998) introduced the approach as **maximal marginal relevance**, which scores a document by its relevance minus its similarity to documents already chosen. At each step, MMR selects the candidate $d$ that maximizes $\lambda\,\mathrm{sim}_1(d, q) - (1 - \lambda) \max_{d' \in S} \mathrm{sim}_2(d, d')$, where $q$ is the query, $S$ is the set of documents already selected, $\mathrm{sim}_1$ and $\mathrm{sim}_2$ are similarity functions that need not be the same, and $\lambda$ between 0 and 1 sets the balance between relevance and novelty. This is a practical answer to the problem raised in the [[relevance|relevance article]]: a document's value depends on what the user has already seen.
 
 ### Snippets
 
-The query-dependent snippets described in the [[search-engine-architecture|architecture article]] are not only a convenience. Tombros and Sanderson (1998) showed that query-biased summaries let users judge relevance more accurately and quickly than fixed summaries such as the first lines of a page. On the web they also change what a click means: a snippet that answers the question removes the need to click at all, so a query with no clicks may be a success rather than a failure. Generating snippets requires the document text, so engines keep a compressed copy of each page and generate snippets only for the few results actually shown (Turpin, Tsegay, Hawking, and Williams, 2007).
+The query-dependent snippets described in the [[search-engine-architecture|architecture article]] are not only a convenience. Tombros and Sanderson (1998) showed that query-biased summaries let users judge relevance more accurately and quickly than fixed summaries such as the first lines of a page. On the web they also change what a click means: a snippet that answers the question removes the need to click at all, so a query with no clicks may be a success rather than a failure. Generating snippets requires the document text, so engines typically store the text of each page, often compressed, and generate snippets only for the few results actually shown (Turpin, Tsegay, Hawking, and Williams, 2007).
 
 ### Beyond ten links
 
@@ -99,7 +99,7 @@ A modern results page is assembled from several sources. **Vertical** results, s
 
 The results page is also a measurement. The engine logs the query, the ranking, and the user's behavior: which results were clicked, how long the user stayed on a page before returning, and whether they reformulated the query. A query rewritten immediately suggests the first ranking failed. A click followed by a long visit and no further search suggests success. These logs train the spelling corrector, the query rewriter, the intent classifiers, and the ranking model itself. They also feed controlled experiments, in which a small fraction of traffic sees a modified ranker and its behavior is compared with that of users who see the current one.
 
-The loop has hazards. Because of the position bias described in the [[relevance|relevance article]], a model trained naively on clicks learns to keep its current top results where they are. Engines counter this by correcting for position bias, by randomizing some rankings to collect unbiased evidence, and by combining behavioral data with judgments from trained human raters. The loop also creates an incentive for manipulation, since anyone who can fake clicks or links can influence rankings. That is why web search has always been, in part, an adversarial problem.
+The loop has hazards. Because of the position bias described in the [[relevance|relevance article]], a model trained naively on clicks learns to keep its current top results where they are. Engines counter this by correcting for position bias, by randomizing some rankings to collect unbiased evidence, and by combining behavioral data with judgments from trained human raters. The loop also creates an incentive for manipulation, since anyone who can fake clicks or links can influence rankings. That is why web search has always been, in part, an adversarial problem. Finally, query logs record what people search for, which can be sensitive, so their collection and retention carry privacy obligations.
 
 ## Summary
 
