@@ -16,7 +16,7 @@ $$P(w \mid d) = \sum_{z=1}^{K} P(w \mid z)\, P(z \mid d).$$
 - $P(w \mid z)$ is the topic's distribution over words, shared by all documents.
 - $P(z \mid d)$ is the document's mixture of topics, its own set of proportions.
 
-Each document's word distribution is a weighted average of $K$ topic distributions. With a vocabulary of $M$ words, every word distribution is a point in an $(M-1)$-dimensional simplex, and the model forces all of a collection's document distributions into the $(K-1)$-dimensional sub-simplex whose corners are the $K$ topics, which is the probabilistic counterpart of LSI's rank-$k$ subspace. Unlike LSI's dimensions, the topics and the mixture weights are probabilities: nonnegative, summing to 1, and readable as "this document is two-thirds about the sea".
+Each document's word distribution is a weighted average of $K$ topic distributions. With a vocabulary of $M$ words, every word distribution is a point in an $(M-1)$-dimensional simplex, and the model forces all of a collection's document distributions into the sub-simplex whose corners are the $K$ topics, of at most $K-1$ dimensions, which is the probabilistic counterpart of LSI's rank-$k$ subspace. Unlike LSI's dimensions, the topics and the mixture weights are probabilities: nonnegative, summing to 1, and readable as "this document is two-thirds about the sea".
 
 ## Fitting the model
 
@@ -35,14 +35,14 @@ Each round never decreases the likelihood, so EM converges, but, like [[k-means|
 
 ### The example
 
-Applied to the five-term, six-document matrix of the LSI article (terms *ship*, *boat*, *ocean*, *voyage*, *trip*) with $K = 2$, EM run from 20 random starts reached two different solutions. The better one, with log-likelihood −10.55, found:
+Applied to the five-term, six-document matrix of the LSI article (terms *ship*, *boat*, *ocean*, *voyage*, *trip*) with $K = 2$, EM run from 20 random starts reached four different solutions. The best one, with log-likelihood −10.55, found:
 
 | Topic | Word probabilities |
 |---|---|
 | Sea | ship 0.40, ocean 0.40, boat 0.20 |
 | Travel | voyage 0.60, trip 0.40 |
 
-Documents $d_2$ (*boat ocean*) and $d_3$ (*ship*) are entirely sea, and $d_4$, $d_5$, and $d_6$ entirely travel. Document $d_1$, containing *ship*, *ocean*, and *voyage*, is two-thirds sea and one-third travel. The topics are the same division LSI's second dimension found, but expressed as distributions with no negative values. Some starts converged to a worse solution, with log-likelihood −11.61, showing the local maxima directly. The script is `plsa_toy.py` in `tools/experiments/topics/`.
+Documents $d_2$ (*boat ocean*) and $d_3$ (*ship*) are entirely sea, and $d_4$, $d_5$, and $d_6$ entirely travel. Document $d_1$, containing *ship*, *ocean*, and *voyage*, is two-thirds sea and one-third travel. The topics are the same division LSI's second dimension found, but expressed as distributions with no negative values. The other starts converged to worse solutions, with log-likelihoods −11.37, −11.61, and −12.14, showing the local maxima directly. The script is `plsa_toy.py` in `tools/experiments/topics/`.
 
 ### Using it for retrieval
 

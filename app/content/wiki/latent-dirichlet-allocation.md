@@ -20,7 +20,7 @@ LDA imagines that a collection was produced by a random process. With $K$ topics
 
 No one believes documents are written this way. Word order is ignored, and topics do not choose words independently. The story is a device: if documents had been produced like this, the topics and proportions that best explain the observed words are the ones worth finding. Only the words $w$ are observed. The topics $\phi$, the proportions $\theta$, and the assignments $z$ are all latent, and fitting LDA means inferring them.
 
-The difference from pLSA is step 2.1. In pLSA, each document's proportions are free parameters. In LDA they are random variables drawn from one shared distribution, controlled by a single parameter $\alpha$. The notation follows the smoothed version of the model (Blei, Ng, and Jordan, 2003, §5.4) and Griffiths and Steyvers (2004). In Blei, Ng, and Jordan's main presentation, $\beta$ names the topic-word matrix itself and the prior on it is $\eta$, as in scikit-learn. The model's parameters are just $\alpha$ and $\beta$, and every document, seen or unseen, gets a probability by averaging over the proportions it might have had.
+The difference from pLSA is step 2.1. In pLSA, each document's proportions are free parameters. In LDA they are random variables drawn from one shared distribution, controlled by a single parameter $\alpha$. The notation follows the smoothed version of the model (Blei, Ng, and Jordan, 2003, §5.4) and Griffiths and Steyvers (2004). In Blei, Ng, and Jordan's paper, $\beta$ names the topic-word matrix itself, and in the smoothed version the prior on it is $\eta$, as in scikit-learn. The model's parameters are just $\alpha$ and $\beta$, and every document, seen or unseen, gets a probability by averaging over the proportions it might have had.
 
 ## The Dirichlet distribution
 
@@ -55,7 +55,7 @@ Here $n_{d,k}^{-i}$ is the number of other words in document $d$ assigned to top
 
 $$\hat{\phi}_{k,w} = \frac{n_{k,w} + \beta}{n_k + V\beta}, \qquad \hat{\theta}_{d,k} = \frac{n_{d,k} + \alpha}{n_d + K\alpha}.$$
 
-The sampler is short to implement and widely used, as in the MALLET toolkit.
+The sampler is short to implement and widely used, as in the MALLET toolkit (McCallum, 2002).
 
 ### Variational inference
 
@@ -96,7 +96,7 @@ Most topics are immediately recognizable. Several patterns are typical of LDA:
 
 - **Large categories are split by their language.** Earnings reports, the largest Reuters category, appear as four topics: results tables, dividend announcements, stock splits, and the prose of quarterly reports. Acquisitions appear as three: sales of units and assets, purchases of stakes, and takeover bids. As with [[k-means-in-practice|K-means on Reuters]], distinct vocabularies within one category are easier to separate than small categories with overlapping language.
 - **Topics follow co-occurrence, not meaning.** "Trade policy" includes *usair*, which appears in 43 training stories, 42 of them about acquisitions, so its place in a trade topic is an artifact of the fit, not a theme. "Currencies and Japan" combines two subjects that often appeared in the same stories.
-- **Some topics are mixtures or junk.** "Metals and mixed" combines steel, copper, and French and German currencies. One topic, of *dutch*, *guilders*, *hughes*, *court*, and *turkey*, has no coherent subject at all, and its coherence score, discussed in [[evaluating-topic-models|evaluating topic models]], is the only negative one among the twenty.
+- **Some topics are mixtures or junk.** "Metals and mixed" combines steel, copper, and European currencies (francs and marks). One topic, of *dutch*, *guilders*, *hughes*, *court*, and *turkey*, has no coherent subject at all, and its coherence score, discussed in [[evaluating-topic-models|evaluating topic models]], is the only negative one among the twenty.
 
 ### One story's mixture
 
