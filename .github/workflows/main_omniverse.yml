@@ -39,6 +39,19 @@ jobs:
               assert r.status_code == 200, p
           "
 
+      - name: Article text check (no tabs or control characters, which signal a mangled LaTeX escape)
+        run: |
+          python -c "
+          import pathlib, re
+          bad = re.compile(rb'[\x00-\x08\x0b\x0c\x0e-\x1f\t]|\r(?!\n)')
+          hits = [(p.name, m.start()) for p in sorted(pathlib.Path('app/content/wiki').glob('*.md'))
+                  for m in bad.finditer(p.read_bytes())]
+          for h in hits:
+              print('bad character:', h)
+          assert not hits
+          print('articles clean')
+          "
+
       - name: Search tests (query language, spelling, every article first for its title)
         run: |
           python -c "
