@@ -5,7 +5,7 @@ tags: information retrieval, web crawling, architecture
 topic: web-crawling
 ---
 
-The [[what-a-web-crawler-does|crawl loop]] is short: take a URL, fetch it, extract links, add them to the list. A crawler that must run for months, fetch hundreds of pages a second, and stay [[crawler-politeness|polite]] to every host divides that loop into modules, each solving one problem. This article follows the architecture in Manning, Raghavan, and Schütze (2008, §20.2), which is based on the Mercator crawler (Heydon and Najork, 1999), and then shows the same steps in a small crawl of this site.
+The [[what-a-web-crawler-does|crawl loop]] is short: take a URL, fetch it, extract links, add them to the list. A crawler that must run for months, fetch hundreds of pages a second, and stay [[crawler-politeness|polite]] to every host divides that loop into modules, each solving one problem. This article follows the architecture in Manning, Raghavan, and Schütze (2008, §20.2), which is based on the Mercator crawler (Heydon and Najork, 1999; Najork and Heydon, 2002), and then shows the same steps in a small crawl of this site. Olston and Najork (2010) survey the field more broadly.
 
 ## The modules
 
@@ -53,21 +53,21 @@ Further steps are tempting but depend on the site. Removing a trailing slash, so
 
 ### URL filter and duplicate elimination
 
-The **URL filter** discards links the crawler should not fetch: those disallowed by the host's robots.txt, which the filter caches for each host, and those excluded by the crawler's own rules, such as other domains in a focused crawl, file types it cannot use, or URLs that are suspiciously long or deep. **Duplicate URL elimination** then checks each surviving link against the set of URLs already seen. On a large crawl this set holds billions of URLs, so it is stored as fingerprints of URLs, sorted and kept largely on disk, with a cache in memory.
+The **URL filter** discards links the crawler should not fetch: those disallowed by the host's robots.txt, which the filter caches for each host, and those excluded by the crawler's own rules, such as other domains in a focused crawl, file types it cannot use, or URLs that are suspiciously long or deep. Since a URL may wait in the frontier for days while the host's robots.txt changes, Manning, Raghavan, and Schütze (2008, §20.2.1) repeat the robots.txt check immediately before the fetch. **Duplicate URL elimination** then checks each surviving link against the set of URLs already seen. On a large crawl this set holds billions of URLs, so it is stored as fingerprints of URLs, sorted and kept largely on disk, with a cache in memory (Heydon and Najork, 1999).
 
 ## The URL frontier
 
-The frontier decides the order of the crawl, and it has two competing jobs. It should fetch important pages first and revisit pages that change often. It must also never send two requests to the same host at once and must wait between requests to a host. Mercator's frontier separates the two jobs into two sets of queues (Manning, Raghavan, and Schütze, 2008, §20.2.3).
+The frontier decides the order of the crawl, and it has two competing jobs. It should fetch important pages first and revisit pages that change often. It must also never send two requests to the same host at once and must wait between requests to a host. Mercator's frontier separates the two jobs into two sets of queues (Najork and Heydon, 2002; Manning, Raghavan, and Schütze, 2008, §20.2.3).
 
-- **Front queues handle priority.** Each new URL is given a priority from 1 to $F$, based on signals such as its estimated quality or how often its page has changed, and placed in the front queue for that priority. When URLs are needed, a selector picks a front queue, favoring the high-priority ones but taking from all of them.
+- **Front queues handle priority.** Each new URL is given a priority from 1 to $F$, based on signals such as its estimated quality or how often its page has changed, and placed in the front queue for that priority. When a back queue needs refilling, a selector picks a front queue, favoring the high-priority ones but taking from all of them.
 - **Back queues handle politeness.** Each back queue holds URLs from a single host, and a table records which host each queue serves. URLs taken from the front queues are routed to the back queue of their host, and when a back queue empties, it is assigned a new host.
 - **A heap schedules the hosts.** Each back queue has an entry in a heap, keyed by the earliest time its host may be contacted again. A thread takes the back queue at the top of the heap, waits if that time has not yet arrived, fetches one URL, and puts the queue back with a new time, set by the delay rules of [[crawler-politeness|politeness]].
 
-With this design, priority decides which URLs reach the back queues and politeness decides when each host is visited. Manning, Raghavan, and Schütze suggest about three times as many back queues as crawler threads, so that threads rarely wait for a host to become available.
+With this design, priority decides which URLs reach the back queues and politeness decides when each host is visited. Mercator's designers used about three times as many back queues as crawler threads, so that threads rarely wait for a host to become available.
 
 ## A crawl of this site
 
-To see these steps on real pages, a small crawler was run against a copy of this site served on the local machine, never against an outside server. It used a first-in, first-out frontier, the URL normalization above, robots.txt checking, a 0.1-second delay between requests, and a restriction to the site's own host. The crawl was made while the site had 77 wiki articles, before this topic was written. The site has no robots.txt, and the request for it, not counted in the table, returned 404, which under RFC 9309 means everything may be fetched. The script treats a server error on robots.txt as disallowing everything, as the RFC requires, but relies on Python's parser for matching rules, with the limits described in [[crawler-politeness|politeness and robots.txt]].
+To see these steps on real pages, a small crawler was run against a copy of this site served on the local machine, never against an outside server. It used a first-in, first-out frontier, the URL normalization above, robots.txt checking, a 0.1-second delay between requests, and a restriction to the site's own host. The crawl was made while the site had 77 wiki articles, before this topic was written. The site has no robots.txt, and the request for it, not counted in the table, returned 404, which under RFC 9309 means everything may be fetched. The script treats a server error on robots.txt as disallowing everything, as the RFC requires, but relies on Python's parser for matching rules, with the limits of its older versions described in [[crawler-politeness|politeness and robots.txt]].
 
 | Measure | Value |
 |---|---|
@@ -84,10 +84,11 @@ Starting from the home page, the crawl reached 1 page at depth 1, 3 at depth 2, 
 
 The 24 discarded files show a simple inefficiency. The crawler wanted only HTML, but it learned each file's type from the response, after downloading it in full. Checking the URL's extension first, or reading the headers and closing the connection before the body arrives, would have saved most of that transfer. On a large crawl, decisions like this one determine how much bandwidth goes to pages that will actually be indexed.
 
-The same crawl's link graph is used in [[pagerank|PageRank]], and its pages in [[near-duplicate-detection|near-duplicate detection]]. The script is `tools/experiments/crawling/sitecrawl.py` in the site repository.
+The same crawl's pages are used in [[near-duplicate-detection|near-duplicate detection]]. The script is `tools/experiments/crawling/sitecrawl.py` in the site repository.
 
 ## References
 
 - Heydon, A., and Najork, M. (1999). Mercator: A scalable, extensible web crawler. *World Wide Web*, 2(4), 219–229.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, section 20.2. Cambridge University Press.
+- Najork, M., and Heydon, A. (2002). High-performance web crawling. In J. Abello, P. M. Pardalos, and M. G. C. Resende (Eds.), *Handbook of Massive Data Sets*, 25–45. Kluwer Academic Publishers.
 - Olston, C., and Najork, M. (2010). Web crawling. *Foundations and Trends in Information Retrieval*, 4(3), 175–246.

@@ -16,20 +16,20 @@ The course treated crawling briefly, as the stage that feeds the indexing and ra
 
 ### What a crawler does
 
-- [[what-a-web-crawler-does|What a web crawler does]]: the crawl loop, and the features a crawler must provide (robustness and politeness) and should provide (quality, scale, efficiency, distribution, freshness, and extensibility).
+- [[what-a-web-crawler-does|What a web crawler does]]: the crawl loop, the parts of a URL, and the features a crawler must provide (robustness and politeness) and should provide (quality, scale, efficiency, distribution, freshness, and extensibility).
 - [[crawler-politeness|Politeness and robots.txt]]: rate limits, identifying the crawler, and the Robots Exclusion Protocol as standardized in RFC 9309.
 
 ### How a crawler is built
 
 - [[crawler-architecture|Crawler architecture]]: the modules of a crawler, URL normalization, the URL frontier with its priority and politeness queues, and a crawl of this site.
-- [[near-duplicate-detection|Near-duplicate detection]]: fingerprints, shingling, the Jaccard coefficient, and estimating it with MinHash.
+- [[near-duplicate-detection|Near-duplicate detection]]: fingerprints, shingling, the Jaccard coefficient, estimating it with MinHash, and simhash.
 - [[crawl-freshness|Freshness and recrawling]]: how often pages change, measuring freshness, and why revisiting pages in proportion to their change rate is not optimal.
 
 ### The web beyond the crawl
 
 - [[deep-web|The deep web]]: content behind forms, logins, and scripts, and how crawlers reach some of it.
 - [[distributed-crawling|Distributed crawling and connectivity servers]]: dividing the web among machines, and storing the link graph for fast queries.
-- [[pagerank|PageRank]]: ranking pages by the links that point to them, with the random surfer model and a computation on this site's link graph.
+- [[pagerank|PageRank]]: ranking pages by the links that point to them, with the random surfer model, power iteration, personalized PageRank, and HITS, worked through on a four-page example.
 
 ### In practice
 

@@ -37,7 +37,7 @@ Surfacing raises politeness questions. Every generated query costs the site a da
 
 ### Rendering scripts
 
-To see a scripted page as a person does, a crawler must run it, by loading the page in a **headless browser**, a browser with no display, and reading the document after the scripts have run. Major search engines now render pages this way. Rendering costs far more than parsing HTML, in processing time and in the additional requests the scripts make, so crawlers typically fetch and parse first and render later, and only pages that appear to need it. For a small crawler or a [[monitoring-websites|site monitor]], the alternative is often better: the data a script displays usually comes from a request to the site's own interface, which can be fetched directly.
+To see a scripted page as a person does, a crawler must run it, by loading the page in a **headless browser**, a browser with no display, and reading the document after the scripts have run. Major search engines now render pages this way. Rendering costs far more than parsing HTML, in processing time and in the additional requests the scripts make, so crawlers typically fetch and parse first and render later, from a separate queue. Google, for example, queues every successfully fetched page for rendering in a headless Chromium, and a page may wait there for some time before its scripts are run. For a small crawler or a [[monitoring-websites|site monitor]], the alternative is often better: the data a script displays usually comes from a request to the site's own interface, which can be fetched directly.
 
 ### Sitemaps and feeds
 

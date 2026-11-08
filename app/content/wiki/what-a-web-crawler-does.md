@@ -19,6 +19,8 @@ Many different URLs can name the same page. The host is case-insensitive, the de
 
 ## The crawl loop
 
+The basic operation is the same for any crawler (Manning, Raghavan, and Schütze, 2008, §20.2):
+
 1. **Start from seeds.** The crawl begins with a set of **seed URLs**, typically well-known, well-connected pages.
 2. **Choose a URL.** The crawler takes a URL from the **URL frontier**, its list of URLs discovered but not yet fetched.
 3. **Fetch.** It downloads the page over HTTP, following redirects and handling errors.
@@ -34,7 +36,7 @@ Manning, Raghavan, and Schütze (2008, §20.1.1) name two features that any craw
 
 ### Robustness
 
-The web contains **spider traps**: parts of sites that generate an unbounded number of distinct URLs. A calendar with a "next month" link on every page has no last page. A site that puts a session identifier in every URL makes each visit's links look new. A misconfigured server that returns the same page for any path under a directory can be crawled at `/a/`, `/a/a/`, `/a/a/a/`, and so on. Some traps are deliberate, built to waste the resources of crawlers that ignore the site's rules.
+The web contains **spider traps**: parts of sites that generate an unbounded number of distinct URLs. A calendar with a "next month" link on every page has no last page. A site that puts a session identifier in every URL makes each visit's links look new. A misconfigured server that returns the same page, with the same relative links, for any path under a directory can be crawled at `/a/`, `/a/a/`, `/a/a/a/`, and so on. Some traps are deliberate, built by spammers to fill a search engine's index with their pages or to waste the resources of crawlers that ignore the site's rules (Olston and Najork, 2010, §6.2).
 
 A crawler has no general way to tell that a site is infinite, so it defends itself with limits and checks:
 
@@ -51,12 +53,12 @@ Every request consumes the server's bandwidth and processing time. A crawler fet
 
 ## Features a crawler should provide
 
-Beyond the two essentials, a crawler serving a search engine should have several further qualities (Manning, Raghavan, and Schütze, 2008, §20.1.1):
+Beyond the two essentials, a crawler serving a search engine should have several further qualities (Manning, Raghavan, and Schütze, 2008, §20.1.2):
 
 - **Quality.** Much of the web is spam, duplicates, or of little use. The crawler should be biased toward useful pages, fetching them first and revisiting them more often.
 - **Scalability.** Adding machines or bandwidth should increase the crawl rate roughly in proportion.
 - **Performance and efficiency.** The crawler should make good use of processors, storage, and network bandwidth. A machine waiting on a slow server should be fetching from others in the meantime.
-- **Distributed operation.** No single machine can crawl the web, so the crawler should run on many machines, possibly in several locations, as described in [[distributed-crawling|distributed crawling]].
+- **Distributed operation.** A crawl of the web is too large to finish quickly on one machine, so the crawler should be able to run on many machines, possibly in several locations, as described in [[distributed-crawling|distributed crawling]].
 - **Freshness.** Pages change and disappear. The crawler should run continuously and revisit each page at a rate suited to how often it changes, a problem treated in [[crawl-freshness|freshness and recrawling]].
 - **Extensibility.** New formats, protocols, and kinds of content keep appearing. A modular design lets one part of the crawler change without rebuilding the rest.
 
@@ -70,5 +72,5 @@ A small instance of the same limit appeared when this site was crawled for [[cra
 
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 20.1–20.2. Cambridge University Press.
 - Bergman, M. K. (2001). The deep web: Surfacing hidden value. *Journal of Electronic Publishing*, 7(1).
-- Najork, M., and Wiener, J. L. (2001). Breadth-first crawling yields high-quality pages. In *Proceedings of the Tenth International World Wide Web Conference (WWW10)*, 114–118.
+- Najork, M., and Wiener, J. L. (2001). Breadth-first search crawling yields high-quality pages. In *Proceedings of the Tenth International World Wide Web Conference (WWW10)*, 114–118.
 - Olston, C., and Najork, M. (2010). Web crawling. *Foundations and Trends in Information Retrieval*, 4(3), 175–246.

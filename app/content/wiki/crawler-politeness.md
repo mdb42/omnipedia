@@ -9,7 +9,7 @@ A crawler is a guest on every server it visits. Each request costs the server so
 
 ## Rate limits
 
-The most important rule is the simplest: requests to one server must not be sent too quickly. Common practice is to keep at most one connection open to a host at a time and to wait between requests to the same host. A common heuristic, described by Manning, Raghavan, and Schütze (2008, §20.2.3) in their account of the Mercator crawler's design (Heydon and Najork, 1999), sets the wait adaptively, at about ten times the duration of the last fetch from that host. A server that responds slowly, perhaps because it is busy, is automatically visited less often.
+The most important rule is the simplest: requests to one server must not be sent too quickly. Common practice is to keep at most one connection open to a host at a time and to wait between requests to the same host. A common heuristic, described by Manning, Raghavan, and Schütze (2008, §20.2.3) and used in production crawls by the Mercator crawler (Najork and Heydon, 2002), sets the wait adaptively, at about ten times the duration of the last fetch from that host. A server that responds slowly, perhaps because it is busy, is automatically visited less often.
 
 A crawler with many threads must enforce this across all of them. The [[crawler-architecture|URL frontier]] does it by keeping a separate queue for each host and giving each queue to one thread at a time.
 
@@ -23,7 +23,7 @@ Every HTTP request carries a `User-Agent` header. A polite crawler sends a name 
 
 Martijn Koster proposed the **Robots Exclusion Protocol** in 1994, and crawlers followed it for nearly three decades as an informal convention. It was standardized as RFC 9309 in 2022 (Koster, Illyes, Zeller, and Sassman, 2022). A site publishes its rules in a plain text file at the root of the host, such as `https://example.com/robots.txt`. A crawler fetches that file before anything else on the host and obeys it.
 
-The file consists of groups. Each group begins with one or more `User-agent` lines naming the crawlers it applies to, followed by `Allow` and `Disallow` rules giving path prefixes. A group for `*` applies to any crawler without a group of its own. A `Sitemap` line, outside the groups, gives the location of a sitemap listing the site's URLs.
+The file consists of groups. Each group begins with one or more `User-agent` lines naming the crawlers it applies to, followed by `Allow` and `Disallow` rules giving path prefixes. A group for `*` applies to any crawler without a group of its own. A `Sitemap` line, which belongs to no group, gives the location of a sitemap listing the site's URLs.
 
 ```
 User-agent: *
@@ -68,17 +68,17 @@ The protocol is a request, not a lock. A malicious crawler can ignore it, and a 
 
 ## Pitfalls in Python's parser
 
-Python's standard library includes a robots.txt parser, `urllib.robotparser`, which predates RFC 9309 and differs from it in several ways:
+Python's standard library includes a robots.txt parser, `urllib.robotparser`, which predates RFC 9309. Until 2026 it differed from the standard in several ways:
 
-- **It applies the first matching rule in the file, not the most specific one.** Run on the file above, it disallows `/other/public/c.html`, because the `Disallow: /other/` line comes first. Under RFC 9309, the longer `Allow` rule wins and the path is allowed. In the opposite order, `Allow: /a/` followed by `Disallow: /a/b/`, it allows `/a/b/x`, which the standard disallows.
-- **It ignores the wildcards** `*` and `$` in paths, so a rule such as `Disallow: /*.pdf` matches nothing and every PDF is allowed.
-- **It does not merge groups** that name the same crawler. Only the first such group is used.
+- **It applied the first matching rule in the file, not the most specific one.** Run on the file above, it disallowed `/other/public/c.html`, because the `Disallow: /other/` line comes first. Under RFC 9309, the longer `Allow` rule wins and the path is allowed. In the opposite order, `Allow: /a/` followed by `Disallow: /a/b/`, it allowed `/a/b/x`, which the standard disallows.
+- **It did not support the wildcards** `*` and `$` in paths, treating them as ordinary characters, so a rule such as `Disallow: /*.pdf` matched nothing and every PDF was allowed.
+- **It did not merge groups** that name the same crawler. Only the first such group was used.
 
-The differences err in both directions, so Python's parser can fetch more than a site has asked to allow, as well as less. A crawler that must follow the standard needs a parser that implements it, such as the `protego` package, and a small program can at least read the target site's robots.txt by eye to see whether any of these cases arise. The checks are in `tools/experiments/crawling/examples.py` in the site repository.
+Python 3.15 and the maintenance releases 3.13.14 and 3.14.5 implement the longest match, the wildcards, and the merging of groups. Older versions, including every release of 3.12 and earlier, still behave as described, and their differences err in both directions, so the parser can fetch more than a site has asked to allow, as well as less. A crawler that must follow the standard on such a version needs a parser that implements it, such as the `protego` package, or at least a reading of the target site's robots.txt by eye to see whether any of these cases arise. In every version, a 401 or 403 response for robots.txt makes the parser disallow the whole site, where RFC 9309 treats any 4xx response as meaning that there are no rules. The checks are in `tools/experiments/crawling/examples.py` in the site repository.
 
 ## References
 
-- Heydon, A., and Najork, M. (1999). Mercator: A scalable, extensible web crawler. *World Wide Web*, 2(4), 219–229.
 - Koster, M. (1994). A standard for robot exclusion. Published on the web at robotstxt.org.
 - Koster, M., Illyes, G., Zeller, H., and Sassman, L. (2022). *Robots Exclusion Protocol*. RFC 9309, Internet Engineering Task Force.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 20.1–20.2. Cambridge University Press.
+- Najork, M., and Heydon, A. (2002). High-performance web crawling. In J. Abello, P. M. Pardalos, and M. G. C. Resende (Eds.), *Handbook of Massive Data Sets*, 25–45. Kluwer Academic Publishers.
