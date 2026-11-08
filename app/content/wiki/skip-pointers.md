@@ -39,7 +39,7 @@ Take a long postings list containing every multiple of 3 from 3 to 147, which ha
 | 129 | 141 | step through 132, 135, 138 to 141 |
 | 141 | 141 | equal: add 141 |
 
-The plain merge needs 49 comparisons for this pair of lists. The skip-aware version makes 24 docID comparisons and 6 skip checks, 4 of which succeed, for 30 in all. The saving here is modest because the long list is short. For a list of a million postings and a query term with a handful, the proportion skipped is far larger.
+The plain merge needs 49 comparisons for this pair of lists. The skip-aware version makes 24 docID comparisons and 8 skip checks, 4 of which succeed, for 32 in all. (The failed checks at 24 and 87 are each made twice, once to end a run of skips and again before the single step.) The saving here is modest because the long list is short. For a list of a million postings and a query term with a handful, the proportion skipped is far larger.
 
 The example also shows a limitation. Skips can only be taken from positions that have skip pointers. At 42, the pointer is between skip positions, so the algorithm must step forward one entry at a time until it reaches one. Denser skips reduce this stepping but cover less ground each. Multi-level structures get both, combining short skips at the lowest level with long skips above them that span many short ones.
 
@@ -54,7 +54,7 @@ A simple heuristic that works well in practice is to place $\sqrt{L}$ evenly spa
 
 Skip pointers have three further limitations:
 
-- **They help only intersection.** A union must output every posting from both lists, so there is nothing to skip. AND NOT can skip in the list being subtracted, but not in the list being kept.
+- **They do not help union.** A union must output every posting from both lists, so there is nothing to skip. AND NOT can skip in the list being subtracted, but not in the list being kept.
 - **They are easiest to build in static indexes.** Inserting postings into a list changes the positions skips point to. In a dynamic index, skip pointers are usually rebuilt when segments are merged rather than maintained continuously (see [[index-construction|index construction]]).
 - **Their benefit depends on hardware.** A skip saves comparisons but costs storage and memory traffic. If a whole postings list must be read from disk anyway, the time saved in comparisons may be small compared with the time spent reading. The benefit is largest when lists are in memory and the comparison work dominates.
 

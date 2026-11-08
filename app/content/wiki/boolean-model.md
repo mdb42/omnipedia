@@ -11,7 +11,7 @@ Which of Shakespeare's plays contain *Brutus* and *Caesar* but not *Calpurnia*? 
 Brutus AND Caesar AND NOT Calpurnia
 ```
 
-and the answer is a set of plays, every one of which satisfies the condition exactly. There is no "best" match and no ranking, and a play that mentions *Calpurnia* once in passing is excluded as firmly as one about her. This is the **Boolean retrieval model**, the first model in the course and the one on which the earliest operational search systems were built (Manning, Raghavan, and Schütze, 2008, §1.1). This article defines the model and its evaluation, then explains why its exactness is both its main strength and its main weakness.
+and the answer is a set of plays, every one of which satisfies the condition exactly. There is no "best" match and no ranking, and a play that mentions *Calpurnia* once in passing is excluded as firmly as one about her. This is the **Boolean retrieval model**, the first model in the course and the one that large commercial search services offered as their main or only option for three decades, until the early 1990s (Manning, Raghavan, and Schütze, 2008, §1.4). This article defines the model and its evaluation, then explains why its exactness is both its main strength and its main weakness.
 
 ## The model
 
@@ -72,7 +72,7 @@ The Boolean model persisted in commercial systems for decades, and it remains th
 - **Predictability and reproducibility.** The same query on the same collection always returns the same set. A systematic review can report its search and others can rerun it, as described in [[search-in-professional-domains|search in professional domains]].
 - **Explainability.** Every retrieved document can be justified by pointing at the terms that satisfied the query.
 - **Efficiency.** Set operations on sorted lists are fast and need only document identifiers in the index, not frequencies or positions.
-- **Natural fit for structured conditions.** Restrictions such as a date range, a document type, or a jurisdiction are exact conditions, and every search engine applies them as Boolean filters, even when it ranks the text matches.
+- **Natural fit for structured conditions.** Restrictions such as a date range, a document type, or a jurisdiction are exact conditions, and search engines apply them as Boolean filters, even when it ranks the text matches.
 
 ## Weaknesses
 
@@ -96,12 +96,12 @@ The model did not disappear when ranked retrieval replaced it as the default. It
 
 1. **Candidate selection.** Ranked systems first gather candidate documents from the postings of the query terms, then score only those candidates. Web search engines typically require all the terms, an implicit AND, while many other engines accept documents containing any of them, an OR, and rely on ranking to order them. Either way, the operations of this topic produce the candidate set.
 2. **Filters and facets.** Structured restrictions are applied exactly, as Boolean conditions on fields.
-3. **Explicit operators.** Quotation marks, minus signs, and advanced-search forms on web search engines are Boolean operators offered to users who want control.
+3. **Explicit operators.** Quotation marks, minus signs, and advanced-search forms on web search engines are Boolean and phrase operators offered to users who want control.
 
 [[boolean-search-in-practice|Boolean search in practice]] describes these uses, and the [[vector-space-model|vector space model]] takes up the alternative: a graded score that ranks every document by how well it matches.
 
 ## References
 
-- Cooper, W. S. (1988). Getting beyond Boole. *Information Processing and Management*, 24(3), 243–248.
 - Blair, D. C., and Maron, M. E. (1985). An evaluation of retrieval effectiveness for a full-text document-retrieval system. *Communications of the ACM*, 28(3), 289–299.
+- Cooper, W. S. (1988). Getting beyond Boole. *Information Processing and Management*, 24(3), 243–248.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 1.1, 1.3, and 1.4. Cambridge University Press.
