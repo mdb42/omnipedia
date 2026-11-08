@@ -11,7 +11,7 @@ A query word in a document's title says more than the same word buried in its bo
 
 Many documents carry **metadata**: structured attributes such as author, title, publication date, language, and format. Each attribute is a **field** with a limited set of values. Fields support **parametric search**, which restricts results by field values: articles by a particular author, published after 2020, in English. A digital library's advanced search form, with a box for each field, is the familiar interface.
 
-A field is indexed separately from the text, in a structure suited to its values. Dates and numbers need range queries, so they are typically indexed in a search tree such as a B-tree, which can return every document dated between two values. A parametric query combined with a text query is evaluated as an intersection: the documents that satisfy the field conditions, intersected with those that match the text. This is the [[boolean-model|Boolean]] filtering that survives inside every ranked search engine.
+A field is indexed separately from the text, in a structure suited to its values. Dates and numbers need range queries, so they are typically indexed in a search tree such as a B-tree, which can return every document dated between two values. A parametric query combined with a text query is evaluated as an intersection: the documents that satisfy the field conditions, intersected with those that match the text. This is the [[boolean-model|Boolean]] filtering that survives inside ranked search engines.
 
 ## Zones
 
@@ -41,11 +41,11 @@ With three zones weighted author 0.2, title 0.3, and body 0.5, the example weigh
 
 The ranking is $d_4$, $d_1$, $d_3$, $d_2$. A match in the body counts for more than a match in the author field here because the weights say so. Choosing the weights is the hard part.
 
-The scores can be computed in one pass over the postings, by intersecting the query terms' postings document by document and adding $g_i$ for every zone in which all terms occur. This is a small extension of the [[postings-intersection|merge algorithm]] when zones are encoded in the postings.
+When a zone matches only if it contains all the query terms, the scores can be computed in one pass over the postings, by intersecting the query terms' postings document by document and adding $g_i$ for every zone in which all terms occur. This is a small extension of the [[postings-intersection|merge algorithm]] when zones are encoded in the postings.
 
 ## Learning the weights
 
-Weights could be set by intuition, but they can also be learned from examples of relevance. This is the simplest instance of **machine-learned relevance**, which the course meets again in [[learning-to-rank|learning to rank]] (Manning, Raghavan, and Schütze, 2008, §6.1.2).
+Weights could be set by intuition, but they can also be learned from examples of relevance. This is a simple instance of **machine-learned relevance**, which the course meets again in [[learning-to-rank|learning to rank]] (Manning, Raghavan, and Schütze, 2008, §6.1.2).
 
 Suppose there are two zones, title and body, so the score is
 

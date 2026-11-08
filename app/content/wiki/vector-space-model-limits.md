@@ -56,9 +56,9 @@ The model's ideas did not disappear when other models surpassed it. They were re
 
 **Latent semantic indexing** (Deerwester et al., 1990) attacks the independence assumption directly. It factors the term-document matrix into a small number of latent dimensions, so that terms which occur in similar documents, such as *car* and *automobile*, are mapped close together. Queries and documents are compared by cosine in that reduced space. It is the first of the methods in [[topic-modeling|topic modeling]].
 
-**BM25** keeps the vector space model's ingredients, a dampened term frequency, an IDF, and a tunable length normalization, but derives their form from a probabilistic model (see [[okapi-bm25|Okapi BM25]]). In many respects it is a pivoted, saturated TF-IDF with a theory behind it.
+**BM25** keeps the vector space model's ingredients, a dampened term frequency, an IDF, and a tunable length normalization, but motivates their form with a probabilistic model (see [[okapi-bm25|Okapi BM25]]). In many respects it is a pivoted, saturated TF-IDF with a theory behind it.
 
-**Dense retrieval** returns to vectors and cosines, but with learned representations. A neural encoder maps queries and documents to vectors of a few hundred dimensions in which related meanings lie close together. Retrieval is then nearest-neighbor search by dot product or cosine (see [[history-of-information-retrieval|the history]]). The geometry is the vector space model's. What changed is that the dimensions are learned from data rather than defined as words, which addresses the vocabulary mismatch that orthogonal term dimensions could not.
+**Dense retrieval** returns to vectors and cosines, but with learned representations. A neural encoder maps queries and documents to vectors of several hundred to a few thousand dimensions in which related meanings lie close together. Retrieval is then nearest-neighbor search by dot product or cosine (see [[history-of-information-retrieval|the history]]). The geometry is the vector space model's. What changed is that the dimensions are learned from data rather than defined as words, which addresses the vocabulary mismatch that orthogonal term dimensions could not.
 
 ## References
 

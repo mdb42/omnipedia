@@ -40,7 +40,7 @@ Manning, Raghavan, and Schütze (2008, §6.2.1) give document frequencies from t
 
 The differences are modest because all four terms are moderately common. (The textbook's tables draw on different versions of the Reuters data, which is why *insurance* has a different document frequency here than in the comparison described in [[term-statistics|term statistics]].) For a term such as *the*, present in nearly every document, the weight would be close to zero, and for a rare technical term it would be several times larger.
 
-The idea originated with Karen Spärck Jones (1972), who showed experimentally that weighting terms by a decreasing function of how many documents they occur in improved retrieval. She called the property **term specificity**.
+The idea originated with Karen Spärck Jones (1972), who showed experimentally that weighting terms by a decreasing function of how many documents they occur in improved retrieval. She presented this as a statistical interpretation of **term specificity**: a term's specificity is judged by how many documents it is used in, not by its meaning.
 
 ## Combining them
 
@@ -54,7 +54,7 @@ $$\text{score}(q, d) = \sum_{t \in q} \text{tf-idf}_{t,d}.$$
 
 ### A worked example
 
-Consider three documents with these term frequencies, from an exercise in chapter 6 of Manning, Raghavan, and Schütze (2008), weighted with the Reuters IDF values above:
+Consider three documents with these term frequencies, from Exercise 6.10 of Manning, Raghavan, and Schütze (2008), weighted with the Reuters IDF values above:
 
 | | car | auto | insurance | best |
 |---|---|---|---|---|
@@ -73,13 +73,13 @@ IDF affects ranking only when a query has more than one term. For a query of one
 
 ## Why IDF works
 
-IDF was introduced as an empirical observation, and several later arguments explain why it works (Robertson, 2004):
+IDF was introduced as an empirical observation, and several later arguments have tried to explain why it works. Robertson (2004) reviews them:
 
-- **Information theory.** If a term occurs in a fraction $\mathit{df}_t / N$ of documents, then $\log(N/\mathit{df}_t)$ is the information, in the sense of Shannon, gained on learning that a document contains it. Rare terms are surprising and therefore informative.
+- **Information theory.** If a term occurs in a fraction $\mathit{df}_t / N$ of documents, then $\log(N/\mathit{df}_t)$ is the information, in the sense of Shannon, gained on learning that a document contains it. Rare terms are surprising and therefore informative. Robertson finds justifications along these lines problematic, and regards the probabilistic argument as the sounder one.
 - **Probability of relevance.** The [[binary-independence-model|Binary Independence Model]] derives a term weight from the probabilities that a term appears in relevant and nonrelevant documents. When nothing is known about which documents are relevant, the weight reduces to approximately $\log(N/\mathit{df}_t)$. IDF is what the probabilistic model prescribes in the absence of relevance information.
 - **Discrimination.** A term that occurs in nearly every document divides the collection into one large group and a few exceptions, which does little to separate relevant from nonrelevant documents. A term in few documents divides it sharply.
 
-These arguments explain why TF-IDF works: it approximates quantities that more principled models derive, which is one reason it has lasted. Its components survive, in refined forms, in [[okapi-bm25|BM25]] and in many features used by learned rankers.
+These arguments, the probabilistic one above all, suggest why TF-IDF works: it approximates quantities that more principled models derive, which is one reason it has lasted. Its components survive, in refined forms, in [[okapi-bm25|BM25]] and in many features used by learned rankers.
 
 ## References
 

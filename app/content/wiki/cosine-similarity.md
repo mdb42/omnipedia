@@ -5,13 +5,13 @@ tags: information retrieval, vector space model, cosine similarity, ranking
 topic: vector-space-model
 ---
 
-Take a document and append a copy of it to itself. The new document says exactly the same things, in the same proportions, but every term frequency has doubled. A measure of similarity that treats the two as very different has missed the point. Yet if documents are points in space, with term frequencies as coordinates, the doubled document lies twice as far from the origin, and its distance from any query changes. Measuring the **angle** between vectors rather than the distance between points makes the two documents identical, because doubling a vector does not change its direction. That is the core idea of **cosine similarity**, the measure the vector space model uses to compare documents with queries and with one another.
+Take a document and append a copy of it to itself. The new document says exactly the same things, in the same proportions, but every term frequency has doubled. A measure of similarity that treats the two as very different has missed the point. Yet if documents are points in space, with term frequencies as coordinates, the doubled document lies twice as far from the origin, and its distance from any query changes. Measuring the **angle** between vectors rather than the distance between points makes the two documents identical, because doubling a vector does not change its direction. That is the core idea of **cosine similarity**, the measure the vector space model (Salton, Wong, and Yang, 1975) uses to compare documents with queries and with one another.
 
-This article sets up the vector representation, defines cosine similarity, and works through comparisons using examples from Manning, Raghavan, and Schütze (2008, §6.3). How to compute it efficiently for a whole collection is the subject of [[computing-vector-scores|computing vector scores]].
+This article sets up the vector representation, defines cosine similarity, and works through comparisons adapting examples from Manning, Raghavan, and Schütze (2008, §6.3). How to compute it efficiently for a whole collection is the subject of [[computing-vector-scores|computing vector scores]].
 
 ## Documents as vectors
 
-Fix a vocabulary of $M$ terms. A document $d$ becomes a vector $\vec{V}(d)$ with one component per term, where the component for term $t$ is a weight, typically the [[tf-idf|TF-IDF]] weight of $t$ in $d$, and 0 if $t$ does not occur. A collection of $N$ documents is then an $M \times N$ **term-document matrix**, with one column per document. The matrix is very sparse, since each document contains a tiny fraction of the vocabulary. It is never stored as a matrix, but the [[inverted-index|inverted index]] stores the same nonzero entries, organized by row.
+Fix a vocabulary of $M$ terms. A document $d$ becomes a vector $\vec{V}(d)$ with one component per term, where the component for term $t$ is a weight, typically the [[tf-idf|TF-IDF]] weight of $t$ in $d$, and 0 if $t$ does not occur. A collection of $N$ documents is then an $M \times N$ **term-document matrix**, with one column per document. The matrix is very sparse, since each document contains a tiny fraction of the vocabulary. A search engine does not store it as a matrix; the [[inverted-index|inverted index]] stores the same nonzero entries, organized by row.
 
 A query is treated the same way. The query `jealous gossip` is a vector with nonzero components for *jealous* and *gossip* and zeros elsewhere. Representing queries and documents in the same space is what makes it possible to compare them with a single measure.
 
@@ -44,7 +44,7 @@ Normalization also connects angle and distance. For unit vectors, $\lvert \vec{v
 
 ## Comparing three novels
 
-Manning, Raghavan, and Schütze (2008, §6.3.1) compare three novels, Jane Austen's *Sense and Sensibility* (SaS) and *Pride and Prejudice* (PaP) and Emily Brontë's *Wuthering Heights* (WH), using four terms:
+Manning, Raghavan, and Schütze (2008, §6.3.1) compare three novels, Jane Austen's *Sense and Sensibility* (SaS) and *Pride and Prejudice* (PaP) and Emily Brontë's *Wuthering Heights* (WH), using the counts of three terms, *affection*, *jealous*, and *gossip*. The table below adds a fourth, *wuthering*, which occurs only in WH:
 
 | Term | SaS | PaP | WH |
 |---|---|---|---|
@@ -53,7 +53,7 @@ Manning, Raghavan, and Schütze (2008, §6.3.1) compare three novels, Jane Auste
 | gossip | 2 | 0 | 6 |
 | wuthering | 0 | 0 | 38 |
 
-Following the textbook, weight each count with logarithmic term frequency, $1 + \log_{10} \mathit{tf}$ (explained in [[tf-idf-variants|variants of TF-IDF]]), with no IDF. Normalize each vector to unit length:
+The textbook normalizes the raw counts directly. Here, instead, weight each count with logarithmic term frequency, $1 + \log_{10} \mathit{tf}$ (explained in [[tf-idf-variants|variants of TF-IDF]]), with no IDF. Normalize each vector to unit length:
 
 | Term | SaS | PaP | WH |
 |---|---|---|---|
@@ -70,7 +70,7 @@ The cosine similarities are the dot products of the columns:
 | SaS and WH | 0.789 |
 | PaP and WH | 0.694 |
 
-The two Austen novels are the most similar pair, which matches what a reader would expect. The same comparison using raw counts instead of logarithms is instructive. It gives 0.999 for SaS and PaP, but only about 0.47 for each Austen novel with *Wuthering Heights*. The raw count of *affection*, 115 in SaS, dominates the vectors, so any two documents that use *affection* heavily look nearly identical, and *Wuthering Heights* looks very different mainly because of one term. Dampening term frequency spreads the weight more evenly across terms.
+The two Austen novels are the most similar pair, which matches what a reader would expect. The same comparison using raw counts instead of logarithms is instructive. It gives 0.999 for SaS and PaP, but only about 0.47 for each Austen novel with *Wuthering Heights*. (The textbook, with raw counts and only the first three terms, reports 0.999 and 0.888.) The raw count of *affection*, 115 in SaS, dominates the vectors, so any two documents that use *affection* heavily look nearly identical, and *Wuthering Heights* looks very different mainly because of one term. Dampening term frequency spreads the weight more evenly across terms.
 
 ## Scoring a query
 
