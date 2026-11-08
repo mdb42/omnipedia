@@ -9,7 +9,7 @@ A search for `jaguar` returns pages about the animal, the car, and a version of 
 
 ## Clustering as unsupervised learning
 
-A clustering algorithm takes a set of documents and a measure of similarity and partitions the documents into groups, or **clusters**. Documents within a cluster should be similar to each other, and documents in different clusters dissimilar (Manning, Raghavan, and Schütze, 2008, §16.1). No labels are given. The algorithm discovers the structure, and its output is only as meaningful as the similarity measure and representation behind it. That is the essential difference from [[text-classification-problem|classification]]. A classifier learns categories that people defined and labeled. A clustering finds groups that people must then interpret, and the groups need not correspond to any categories a person would have chosen.
+A clustering algorithm takes a set of documents and a measure of similarity and partitions the documents into groups, or **clusters**. Documents within a cluster should be similar to each other, and documents in different clusters dissimilar (Manning, Raghavan, and Schütze, 2008, chapter 16). No labels are given. The algorithm discovers the structure, and its output is only as meaningful as the similarity measure and representation behind it. That is the essential difference from [[text-classification-problem|classification]]. A classifier learns categories that people defined and labeled. A clustering finds groups that people must then interpret, and the groups need not correspond to any categories a person would have chosen.
 
 Clusterings differ along two dimensions:
 
@@ -21,7 +21,7 @@ Clusterings differ along two dimensions:
 Manning, Raghavan, and Schütze (2008, §16.1) list several uses in retrieval:
 
 - **Search result clustering.** Group the top results for a query by subject, so that an ambiguous query's different senses become visible. Scatter/Gather applied this idea to retrieval results (Hearst and Pedersen, 1996), and some search engines have presented clustered results.
-- **Collection browsing.** Organize a collection into a hierarchy of clusters that people can explore without knowing what to search for, as the original Scatter/Gather system did for whole collections (Cutting, Karger, Pedersen, and Tukey, 1992).
+- **Collection browsing.** Organize a collection into clusters, or a hierarchy of them, that people can explore without knowing what to search for. The original Scatter/Gather system clustered whole collections and reclustered the groups a user selected (Cutting, Karger, Pedersen, and Tukey, 1992).
 - **Language modeling and smoothing.** Estimate a document's term statistics partly from the documents in its cluster, which helps for short documents with few words of their own.
 - **Cluster-based retrieval.** Compare the query with cluster centroids rather than every document, and retrieve whole clusters. This can save work, and, if similar documents share relevance, it can find relevant documents that share little vocabulary with the query.
 
@@ -61,6 +61,6 @@ The [[k-means|K-means algorithm]] is the standard method for flat clustering. [[
 
 - Cutting, D. R., Karger, D. R., Pedersen, J. O., and Tukey, J. W. (1992). Scatter/Gather: A cluster-based approach to browsing large document collections. In *Proceedings of SIGIR 1992*, 318–329.
 - Hearst, M. A., and Pedersen, J. O. (1996). Reexamining the cluster hypothesis: Scatter/Gather on retrieval results. In *Proceedings of SIGIR 1996*, 76–84.
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 16.1–16.2. Cambridge University Press.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, chapter 16 introduction and section 16.1. Cambridge University Press.
 - van Rijsbergen, C. J. (1979). *Information Retrieval*, 2nd edition, chapter 3. Butterworths.
 - Voorhees, E. M. (1985). The cluster hypothesis revisited. In *Proceedings of SIGIR 1985*, 188–196.

@@ -5,7 +5,7 @@ tags: information retrieval, clustering, K-means, project
 topic: text-clustering
 ---
 
-Our CSC 790 term project, by James R. Brown and me, analyzed Goodreads reviews from the UCSD Book Graph (Wan and McAuley, 2018). Alongside searching the reviews and [[goodreads-rating-prediction|predicting their star ratings]], the project clustered the people who wrote them. The question was whether reviewers fall into recognizable types, distinguished by how much they write, how they rate, and how often they review. The clustering was my partner's part of the project, and this article describes what it did and what it found, using the concepts of this topic. The code is in the [Goodreads repository](https://github.com/mdb42/goodreads).
+Our CSC 790 term project, by James R. Brown and me, analyzed Goodreads reviews from the UCSD Book Graph (Wan and McAuley, 2018; Wan et al., 2019). Alongside searching the reviews and [[goodreads-rating-prediction|predicting their star ratings]], the project clustered the people who wrote them. The question was whether reviewers fall into recognizable types, distinguished by how much they write, how they rate, and how often they review. The clustering was my partner's part of the project, and this article describes what it did and what it found, using the concepts of this topic. The code is in the [Goodreads repository](https://github.com/mdb42/goodreads).
 
 ## What was clustered
 
@@ -32,9 +32,9 @@ The 15,394 reviewers are sorted here by the average length of their reviews, and
 
 ## Why length shaped the clusters
 
-The four features were used in their original units. Review lengths run to thousands, while average ratings lie between 1 and 5 and rating variances below 2. Euclidean distance adds up squared differences in each feature, so it is dominated by whichever feature varies most in absolute terms. Between the centroids of clusters 3 and 1, the squared difference in average length is about 470,000, and the squared differences in the other three features together come to about 4. Length accounts for more than 99.99 percent of the distance. The clustering is therefore, in effect, a division of the reviewers into bands of review length. The other three features can then be compared across those bands.
+The four features were used in their original units. Review lengths run to thousands, while average ratings lie between 1 and 5 and rating variances below 2. Euclidean distance adds up squared differences in each feature, so it is dominated by whichever feature varies most in absolute terms. Between the centroids of clusters 3 and 1, the squared difference in average length is about 470,000, and the squared differences in the other three features together come to about 4. Length accounts for more than 99.99 percent of the squared distance. The clustering is therefore, in effect, a division of the reviewers into bands of review length. The other three features can then be compared across those bands.
 
-That is a legitimate and readable result. Grouping by the dominant feature produces bands with clear boundaries, and the averages of the other features within each band show how they vary with length. It does mean that the clusters should be read as length bands rather than as types defined by all four features together. [[k-means-in-practice|K-means in practice]] describes the alternative. Rescaling each feature, for example to zero mean and unit variance, before clustering lets all four influence the result equally.
+That is a legitimate and readable result. Grouping by the dominant feature produces bands with clear boundaries, and the averages of the other features within each band show how they vary with length. It does mean that the clusters should be read as length bands rather than as types defined by all four features together. [[k-means-in-practice|K-means in practice]] describes the alternative. Rescaling each feature, for example to zero mean and unit variance, before clustering puts all four on comparable scales, so that each can influence the result.
 
 ## What the clusters show
 
@@ -52,10 +52,11 @@ The natural extensions use methods from this topic:
 
 1. **Standardize the features** before clustering, so that rating behavior and review counts shape the clusters as well as length.
 2. **Choose K from the data**, by comparing the residual sum of squares or another criterion across values of K, as described in [[k-means-in-practice|K-means in practice]].
-3. **Run several restarts** and keep the clustering with the lowest residual sum of squares, since K-means finds only a local minimum.
+3. **Run several restarts** and keep the clustering with the lowest residual sum of squares, since K-means finds only a local minimum (Manning, Raghavan, and Schütze, 2008, §16.4).
 4. **Cluster reviewers by what they write**, using the vocabulary of their reviews as [[tf-idf|TF-IDF]] vectors, which would group reviewers by the kinds of books they discuss and the language they use.
 
 ## References
 
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, chapter 16. Cambridge University Press.
 - Wan, M., and McAuley, J. (2018). Item recommendation on monotonic behavior chains. In *Proceedings of RecSys 2018*, 86–94.
+- Wan, M., Misra, R., Nakashole, N., and McAuley, J. (2019). Fine-grained spoiler detection from large-scale review corpora. In *Proceedings of ACL 2019*, 2605–2610.

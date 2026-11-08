@@ -9,7 +9,7 @@ The [[k-means|K-means algorithm]] is fully specified once three things are fixed
 
 ## The experiment
 
-The test collection is the Reuters-21578 newswire collection used in [[text-classification|text classification]], restricted to stories with exactly one category from six: `earn` (earnings reports), `acq` (acquisitions), `crude` (oil), `trade`, `money-fx` (currency markets), and `interest` (interest rates). That leaves 7,487 stories, from the training and test portions together. The categories are very unequal in size: 3,918 `earn` stories and 2,292 `acq`, against 271 to 373 for each of the other four.
+The test collection is the Reuters-21578 newswire collection (Lewis, 1997) used in [[text-classification|text classification]], restricted to stories with exactly one category from six: `earn` (earnings reports), `acq` (acquisitions), `crude` (oil), `trade`, `money-fx` (currency markets), and `interest` (interest rates). That leaves 7,487 stories, from the training and test portions together. The categories are very unequal in size: 3,918 `earn` stories and 2,292 `acq`, against 271 to 373 for each of the other four.
 
 Each story was lowercased, split into alphabetic tokens, filtered against a short stop list, and stemmed with the [[porter-stemmer|Porter stemmer]]. Tokens of one letter were dropped. The 3,000 most widespread terms appearing in at least three stories became the features, weighted by [[tf-idf|TF-IDF]] with logarithmic term frequency and normalized to unit length. On unit vectors, squared Euclidean distance is $2 - 2\cos\theta$, so K-means distances follow [[cosine-similarity|cosine similarity]].
 
@@ -83,11 +83,11 @@ In practice $K$ is often set by the application. A search result clustering inte
 
 K-means uses Euclidean distance, which adds up squared differences in each feature. A feature measured in large units therefore outweighs one measured in small units, regardless of which matters more. TF-IDF vectors mostly avoid the problem. Every coordinate is a term weight in the same units, the differences in scale that IDF introduces are intended, and length normalization removes differences in document length. Clustering other kinds of objects, described by features in different units, usually requires **standardizing** each feature, subtracting its mean and dividing by its standard deviation, so that each has the same spread.
 
-The [[goodreads-reviewer-clustering|Goodreads reviewer clustering]] shows what happens otherwise. Its features were average review length, in characters, with values in the thousands, and three features on scales of a few units. Length accounted for more than 99.99 percent of the distances, and the clusters became bands of review length.
+The [[goodreads-reviewer-clustering|Goodreads reviewer clustering]] shows what happens otherwise. Its features were average review length, as recorded in the dataset (most likely in characters), with values in the thousands, and three features on scales of a few units to about ten. Length accounted for more than 99.99 percent of the distances, and the clusters became bands of review length.
 
 ## Spherical K-means
 
-For text, what matters is usually the direction of a document vector, not its length. Standard K-means on unit vectors produces centroids that are shorter than unit length, since the mean of unit vectors pointing in different directions is shorter than any of them. **Spherical K-means** (Dhillon and Modha, 2001) normalizes each centroid back to unit length after the update step and assigns documents by cosine similarity to the centroids. It maximizes the total cosine similarity between documents and their centroids, Standard K-means on unit vectors assigns a document by its Euclidean distance to centroids of varying length, which is not the same as assigning by cosine, so the two can produce different clusterings.
+For text, what matters is usually the direction of a document vector, not its length. Standard K-means on unit vectors produces centroids that are shorter than unit length, since the mean of unit vectors pointing in different directions is shorter than any of them. **Spherical K-means** (Dhillon and Modha, 2001) normalizes each centroid back to unit length after the update step and assigns documents by cosine similarity to the centroids. It maximizes the total cosine similarity between documents and their centroids. Standard K-means on unit vectors assigns a document by its Euclidean distance to centroids of varying length, which is not the same as assigning by cosine, so the two can produce different clusterings.
 
 ## Summary
 
@@ -103,5 +103,5 @@ The experiment script is `tools/experiments/clustering/reuters_kmeans.py` in the
 
 - Arthur, D., and Vassilvitskii, S. (2007). k-means++: The advantages of careful seeding. In *Proceedings of the Eighteenth Annual ACM-SIAM Symposium on Discrete Algorithms (SODA)*, 1027–1035.
 - Dhillon, I. S., and Modha, D. S. (2001). Concept decompositions for large sparse text data using clustering. *Machine Learning*, 42(1–2), 143–175.
-- Lewis, D. D. Reuters-21578 text categorization test collection, distribution 1.0.
+- Lewis, D. D. (1997). Reuters-21578 text categorization test collection, distribution 1.0.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, section 16.4. Cambridge University Press.

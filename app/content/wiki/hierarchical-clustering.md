@@ -5,7 +5,7 @@ tags: information retrieval, clustering, hierarchical clustering, algorithms
 topic: text-clustering
 ---
 
-[[k-means|K-means]] produces a flat set of $K$ clusters. Many uses of clustering want a hierarchy instead: broad groups at the top for an overview, divided into narrower ones for a closer look. Browsing a collection, as in the original Scatter/Gather system, works this way, and so do taxonomies of topics. **Hierarchical clustering** builds that structure directly, as a tree of nested clusters, and does not need the number of clusters in advance. This article follows Manning, Raghavan, and Schütze (2008, chapter 17).
+[[k-means|K-means]] produces a flat set of $K$ clusters. Many uses of clustering want a hierarchy instead: broad groups at the top for an overview, divided into narrower ones for a closer look. Browsing a collection works this way, and so do taxonomies of topics; the original Scatter/Gather system produced such levels on the fly, by reclustering the groups a user selected. **Hierarchical clustering** builds that structure directly, as a tree of nested clusters, and does not need the number of clusters in advance. This article follows Manning, Raghavan, and Schütze (2008, chapter 17).
 
 ## Agglomerative clustering
 
@@ -37,18 +37,18 @@ HAC needs the similarity of two clusters, not only of two documents. The choice,
 
 - **Single linkage** uses the similarity of the *most* similar pair, one document from each cluster. Two clusters are close if any of their members are close.
 - **Complete linkage** uses the similarity of the *least* similar pair. Two clusters are close only if all their members are close.
-- **Average linkage** uses the average similarity over all pairs with one document in each cluster. The textbook's group-average variant averages over all pairs in the merged cluster, including pairs within each original cluster. The two behave similarly.
-- **Centroid linkage** uses the similarity of the two clusters' centroids. With dot-product similarity on unit vectors, the average over cross pairs equals the dot product of the two centroids, so average linkage in this form and centroid linkage coincide. Centroid linkage can produce *inversions*, merges at a higher similarity than an earlier merge, so its dendrogram heights need not decrease toward the top.
+- **Average linkage** uses the average similarity over all pairs with one document in each cluster. The textbook's group-average variant averages over all pairs in the merged cluster, including pairs within each original cluster.
+- **Centroid linkage** uses the similarity of the two clusters' centroids. With dot-product similarity on unit vectors, the average over cross pairs equals the dot product of the two centroids, so average linkage in this form and centroid linkage coincide. When centroids are compared by a distance instead, as in the textbook's example, centroid linkage can produce *inversions*, merges at a higher similarity than an earlier merge, so its dendrogram heights need not decrease toward the top. With dot-product similarity this cannot happen, because a merged cluster's similarity to any other cluster is a weighted average of its two parts' similarities.
 
 ### Chaining and outliers
 
 Single linkage has a well-known weakness, **chaining**. Because one close pair is enough to merge two clusters, a sequence of documents each similar to the next can join documents at the two ends that have nothing in common. Single-link clusters tend to be long and straggly, and on text it often grows one giant cluster that absorbs documents one at a time. Single-link HAC is equivalent to building a minimum spanning tree of the documents and removing its longest edges.
 
-Complete linkage avoids chaining. It prefers compact clusters of roughly equal diameter, but it is sensitive to outliers. A single document unlike all the others makes its cluster dissimilar to every other, so it is held apart until the end. Average linkage is a compromise between the two, and Manning, Raghavan, and Schütze (2008, chapter 17) recommend group-average clustering for documents.
+Complete linkage avoids chaining. It prefers compact clusters with small diameters, but it is sensitive to outliers. A single document far from the rest greatly increases the diameter of any cluster it could join, and can change the whole clustering. Average linkage is a compromise between the two, and Manning, Raghavan, and Schütze (2008, chapter 17) recommend group-average clustering for documents.
 
 ## Cost
 
-Naive HAC computes all $N^2$ document similarities, then at each of $N - 1$ merges scans every pair of clusters for the most similar, which costs $O(N^3)$ in total. Keeping a priority queue of similarities for each cluster reduces this to $O(N^2 \log N)$, and single linkage can be done in $O(N^2)$. Every version needs the $N^2$ similarity matrix, so memory is quadratic as well.
+Naive HAC computes all $N^2$ document similarities, then at each of $N - 1$ merges scans every pair of clusters for the most similar, which costs $O(N^3)$ in total. Keeping a priority queue of similarities for each cluster reduces this to $O(N^2 \log N)$, and single linkage can be done in $O(N^2)$. These algorithms keep the $N 	imes N$ similarity matrix, so memory is quadratic as well.
 
 That cost decides when HAC can be used. For the few hundred results of a query, it is fast. For a collection of millions of documents, the similarity matrix alone is far too large, and K-means, linear in $N$, is the practical choice. A common hybrid clusters a sample with HAC, uses the resulting clusters as starting centroids, and runs K-means on the whole collection. The Buckshot algorithm of Scatter/Gather works this way (Cutting, Karger, Pedersen, and Tukey, 1992).
 
