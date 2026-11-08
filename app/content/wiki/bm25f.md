@@ -11,9 +11,9 @@ A web page has a title, headings, a body, a URL, and the anchor text of links po
 
 BM25's term frequency component, $\frac{\mathit{tf}\,(k_1 + 1)}{\mathit{tf} + k_1}$ for a document of average length, saturates. It rises quickly for the first few occurrences and then levels off at $k_1 + 1$. The saturation encodes the idea, from the [[two-poisson-model|2-Poisson model]], that once a document is clearly about a term's concept, further occurrences add little.
 
-Adding per-field scores applies the saturation separately in each field. Each field's first occurrence then receives the steep early part of its own curve, and the sum can far exceed what any amount of evidence in a single field could produce. With two fields weighted title 3 and body 1, and $k_1 = 1.2$, the most a term can contribute is $(3 + 1) \times 2.2 = 8.8$ times its IDF under per-field summing, four times the maximum of 2.2 that BM25 allows for one field. A document that mentions a query term once in the title and once in the body is treated as though it contained two independent, nearly saturated pieces of evidence. Robertson and colleagues argued that occurrences in different fields are evidence about the same underlying question, whether the document is about the term, and should be combined before the diminishing returns are applied.
+Adding per-field scores applies the saturation separately in each field. Each field's first occurrence then receives the steep early part of its own curve, and the sum can far exceed what any amount of evidence in a single field could produce. With two fields weighted title 3 and body 1, and $k_1 = 1.2$, the most a term can contribute is $(3 + 1) \times 2.2 = 8.8$ times its IDF under per-field summing, four times the maximum of 2.2 that BM25 allows for one field. A document that mentions a query term once in the title and once in the body is treated as though it contained two independent pieces of evidence, each scored on the steep early part of its own curve. Robertson and colleagues argued that occurrences in different fields are evidence about the same underlying question, whether the document is about the term, and should be combined before the diminishing returns are applied.
 
-Adding per-field scores also makes the field weights hard to interpret. Doubling a field's weight does not double that field's influence on the ranking in any consistent way, because the weight multiplies a value that has already been saturated.
+Adding per-field scores also makes the field weights hard to interpret. The weight multiplies a value that has already been saturated, so it scales the field's maximum contribution along with its first occurrence and has no reading in terms of occurrences. In BM25F, described next, an integer weight has a simple reading: a weight of 3 counts the field as if its text appeared three times (Robertson and Zaragoza, 2009, sec. 3.6.4).
 
 ## The BM25F formula
 
@@ -25,7 +25,7 @@ where $\mathit{tf}_{t,f,d}$ is the number of occurrences of $t$ in field $f$ of 
 
 $$\mathrm{BM25F}(d, q) = \sum_{t \in q} \mathrm{IDF}(t)\, \frac{\widetilde{\mathit{tf}}_{t,d}\,(k_1 + 1)}{\widetilde{\mathit{tf}}_{t,d} + k_1}.$$
 
-Length normalization has moved inside the field sum, so each field is normalized by its own typical length. A long body and a long title are long in different senses, and a single document-level length would conflate them. The original 2004 proposal normalized by a single document length. The per-field form shown here was used by Zaragoza and colleagues (2004) at TREC and is the version given by Robertson and Zaragoza (2009), who also omit the $(k_1 + 1)$ factor, which only rescales scores and does not change the ranking.
+Length normalization has moved inside the field sum, so each field is normalized by its own typical length. A long body and a long title are long in different senses, and a single document-level length would conflate them. The original 2004 proposal normalized by a single document length, the weighted sum of the field lengths. The per-field form shown here was used by Zaragoza and colleagues (2004) at TREC and is the version given by Robertson and Zaragoza (2009), who also omit the $(k_1 + 1)$ factor, which only rescales scores and does not change the ranking.
 
 ## A worked comparison
 
@@ -41,7 +41,7 @@ All fields are of average length except Z's body. Under per-field summing, X sco
 
 ## Choosing the weights
 
-BM25F has more parameters than BM25: a weight and a length normalization parameter for every field, plus $k_1$. They are tuned on queries with relevance judgments, usually by optimizing a measure such as [[ndcg|nDCG]] over a grid or with coordinate search, one parameter at a time. Typical findings give high weights to the title and to anchor text, which are short and written to describe the page, and lower weights to the body. Anchor text is aggregated from all links pointing to a page, so its length varies enormously, and it usually needs strong length normalization.
+BM25F has more parameters than BM25: a weight and a length normalization parameter for every field, plus $k_1$. They are tuned on queries with relevance judgments, usually by optimizing a measure such as [[ndcg|nDCG]] over a grid or with coordinate search, one parameter at a time. Typical findings give high weights to the title and to anchor text, which are short and written to describe the page, and lower weights to the body. Anchor text is aggregated from all links pointing to a page, so its length varies enormously. Fields of such different lengths were the reason for giving each field its own $b$ (Zaragoza et al., 2004).
 
 The number of parameters makes overfitting a real risk, and the [[test-collections|test collection]] discipline of tuning on development queries and reporting on separate test queries matters more here than for plain BM25.
 

@@ -5,9 +5,9 @@ tags: information retrieval, probabilistic models, ranking
 topic: probabilistic-retrieval
 ---
 
-Four documents have probabilities of relevance 0.2, 0.9, 0.5, and 0.6, and a user will read some number of them from the top of a list. In what order should they be shown? Intuition says highest probability first, and the intuition is right. The **Probability Ranking Principle** (PRP) states it precisely, and proves that under stated conditions no other ordering does better. The principle is the theoretical justification for ranked retrieval. Every model in this topic, from the [[binary-independence-model|Binary Independence Model]] to [[okapi-bm25|BM25]], is an attempt to estimate the quantity the PRP says to sort by.
+Four documents have probabilities of relevance 0.2, 0.9, 0.5, and 0.6, and a user will read some number of them from the top of a list. In what order should they be shown? Intuition says highest probability first, and the intuition is right. The **Probability Ranking Principle** (PRP) states it precisely, and under stated conditions no other ordering does better. The principle is the theoretical justification for ranked retrieval. Every model in this topic, from the [[binary-independence-model|Binary Independence Model]] to [[okapi-bm25|BM25]], is an attempt to estimate the quantity the PRP says to sort by.
 
-The idea that retrieval should rank by probability of relevance goes back to Maron and Kuhns (1960). Stephen Robertson (1977) gave the principle its standard formulation and proof, crediting it to William Cooper. This article states the principle, demonstrates why it holds, extends it to unequal costs, and examines the assumptions it depends on, following Manning, Raghavan, and Schütze (2008, §11.2). The [[probability-for-information-retrieval|probability primer]] reviews the notation.
+The idea that retrieval should rank by probability of relevance goes back to Maron and Kuhns (1960). Stephen Robertson (1977) gave the principle its standard statement, which he credited to William Cooper, and showed that it is optimal under certain assumptions but can fail when they do not hold. This article states the principle, demonstrates why it holds, extends it to unequal costs, and examines the assumptions it depends on, following Manning, Raghavan, and Schütze (2008, §11.2). The [[probability-for-information-retrieval|probability primer]] reviews the notation.
 
 ## The principle
 
@@ -44,7 +44,7 @@ What the costs change is where to stop. Retrieving a document is worthwhile when
 
 $$C_0 (1 - p_d) < C_1\, p_d \quad\Longleftrightarrow\quad p_d > \frac{C_0}{C_0 + C_1}.$$
 
-With equal costs the threshold is 0.5, the Bayes rule above. If missing a relevant document is nine times as costly as reading a nonrelevant one, $C_1 = 9 C_0$, the threshold falls to $1/10$: every document with at least a 10 percent chance of relevance is worth reviewing. This is the decision a filtering system or a technology-assisted legal review must make (see [[search-in-professional-domains|search in professional domains]]). It depends on the costs, not on the ranking.
+With equal costs the threshold is 0.5, the Bayes rule above. If missing a relevant document is nine times as costly as reading a nonrelevant one, $C_1 = 9 C_0$, the threshold falls to $1/10$: every document with more than a 10 percent chance of relevance is worth reviewing. This is the decision a filtering system or a technology-assisted legal review must make (see [[search-in-professional-domains|search in professional domains]]). It depends on the costs, not on the ranking.
 
 ## Assumptions the proof depends on
 

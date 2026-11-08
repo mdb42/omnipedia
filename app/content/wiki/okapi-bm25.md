@@ -5,7 +5,7 @@ tags: information retrieval, probabilistic models, ranking
 topic: probabilistic-retrieval
 ---
 
-**Okapi BM25** ("Best Match 25") is a ranking function for keyword search. It scores a document by summing, over the query terms it contains, a weight that combines how rare the term is in the collection, how often it occurs in the document, and how long the document is relative to the average. It was developed by Stephen Robertson, Steve Walker, and colleagues for the Okapi system at City University London and reached its standard form at TREC-3 in 1994. It is the default similarity in Lucene, and therefore in Elasticsearch, OpenSearch, and Solr. Thirty years later it is still the baseline that new retrieval methods are measured against, and it often beats neural retrievers on collections they were not trained for.
+**Okapi BM25** ("Best Match 25") is a ranking function for keyword search. It scores a document by summing, over the query terms it contains, a weight that combines how rare the term is in the collection, how often it occurs in the document, and how long the document is relative to the average. It was developed by Stephen Robertson, Steve Walker, and colleagues for the Okapi system at City University London and reached its standard form at TREC-3 in 1994 (Robertson and colleagues, 1995). It is the default similarity in Lucene, and therefore in Elasticsearch, OpenSearch, and Solr. Thirty years later it is still the baseline that new retrieval methods are measured against, and it has often beaten neural retrievers on collections they were not trained for.
 
 ## From BIM to BM25
 
@@ -70,7 +70,7 @@ The original formulation also saturates term frequency in the query, with a thir
 
 $$\frac{(k_3 + 1)\,\mathrm{tf}_{t,q}}{k_3 + \mathrm{tf}_{t,q}}$$
 
-For short keyword queries, where each term appears once, this factor is 1 and is usually omitted. It matters when the "query" is a paragraph or a whole document, as in finding similar documents.
+For short keyword queries, where each term appears once, this factor is 1 and is usually omitted. It matters when the "query" is a paragraph or a whole document, as in finding similar documents. Even there, Robertson and Walker (1994) found that a very large $k_3$, which makes the factor linear in query term frequency, worked best, and Robertson and Zaragoza (2009) summarize the experiments as showing that saturation in the query is unimportant. Many implementations therefore simply count a repeated query term again.
 
 ## Tuning
 

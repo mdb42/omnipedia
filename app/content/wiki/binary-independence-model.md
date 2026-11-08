@@ -5,7 +5,7 @@ tags: information retrieval, probabilistic models, ranking
 topic: probabilistic-retrieval
 ---
 
-The **Binary Independence Model** (BIM) is the classic probabilistic model of retrieval, developed by Stephen Robertson and Karen Spärck Jones in 1976. It takes the [[probability-ranking-principle|Probability Ranking Principle]] literally: rank documents by $P(R = 1 \mid d, q)$. Two simplifying assumptions, given in its name, make that probability computable. The result is a ranking function that is a plain sum of term weights, and in the special case where nothing is known about relevance, those weights become [[tf-idf|inverse document frequency]]. That connection matters because it gives a probabilistic justification for a heuristic widely used in practice.
+The **Binary Independence Model** (BIM) is the classic probabilistic model of retrieval, developed by Stephen Robertson and Karen Spärck Jones (1976). It takes the [[probability-ranking-principle|Probability Ranking Principle]] literally: rank documents by $P(R = 1 \mid d, q)$. Two simplifying assumptions, given in its name, make that probability computable. The result is a ranking function that is a plain sum of term weights, and in the special case where nothing is known about relevance, those weights become [[tf-idf|inverse document frequency]]. That connection matters because it gives a probabilistic justification for a heuristic widely used in practice.
 
 ## Assumptions
 
@@ -17,11 +17,11 @@ $$P(\vec{x} \mid R, q) = \prod_{t=1}^{M} P(x_t \mid R, q).$$
 
 This is the same conditional independence assumption that underlies [[naive-bayes|Naive Bayes]] classification, and it is false in the same way. "Hong" and "Kong" are not independent. Like Naive Bayes, the BIM often ranks well anyway, because a ranking needs only the *order* of the scores to be right, not the probabilities themselves.
 
-A third assumption is usually left implicit: terms that do not appear in the query are distributed identically in relevant and nonrelevant documents, so they cannot affect the ranking.
+A third assumption is easy to overlook: terms that do not appear in the query are distributed identically in relevant and nonrelevant documents, so they cannot affect the ranking.
 
 ## Deriving the ranking function
 
-Start from the quantity the PRP says to rank by and apply Bayes' rule:
+The derivation follows Manning, Raghavan, and Schütze (2008, §11.3.1). Start from the quantity the PRP says to rank by and apply Bayes' rule:
 
 $$P(R = 1 \mid \vec{x}, \vec{q}) = \frac{P(\vec{x} \mid R = 1, \vec{q}) \, P(R = 1 \mid \vec{q})}{P(\vec{x} \mid \vec{q})}.$$
 
@@ -82,7 +82,7 @@ Without relevance information, *fish* looks like a weak term because it appears 
 At query time there are usually no judgments at all. Two approximations recover a usable model.
 
 - **Nonrelevant documents look like the collection.** Relevant documents are a tiny fraction of most collections, so the term statistics of nonrelevant documents are close to those of the collection as a whole: $u_t \approx \mathrm{df}_t / N$.
-- **A neutral guess for $p_t$.** With no evidence about relevant documents, Croft and Harper (1979) set $p_t = 0.5$ for every query term, which makes $\log \frac{p_t}{1 - p_t} = 0$.
+- **A neutral guess for $p_t$.** With no evidence about relevant documents, Croft and Harper (1979) assumed that $p_t$ is the same for every query term. The usual choice is $p_t = 0.5$, which makes $\log \frac{p_t}{1 - p_t} = 0$.
 
 The weight then reduces to
 
@@ -110,10 +110,11 @@ The same model later served as the search engine in the [Goodreads project](http
 
 The BIM has a clear derivation in which every assumption is stated, and it shows that IDF has a probabilistic meaning. It can use relevance information when it has some and degrade gracefully when it has none.
 
-Its weaknesses come straight from the binary representation. A document that mentions *fish* forty times scores the same as one that mentions it once in passing, and a long document has more chances to contain any given term, which the model does nothing to correct. In early large-scale experiments, including the first TREC evaluations, binary probabilistic weighting fell short of schemes that used term frequency. The same happens on the Cranfield collection: without relevance information, the BIM reaches a mean average precision of 0.220, against 0.294 for TF-IDF and 0.307 for BM25 (see [[comparing-ranking-models|comparing ranking models]]). Fixing those two weaknesses within the probabilistic framework is what produced [[okapi-bm25|Okapi BM25]].
+Its weaknesses come straight from the binary representation. A document that mentions *fish* forty times scores the same as one that mentions it once in passing, and a long document has more chances to contain any given term, which the model does nothing to correct. In experiments on the TREC-2 ad hoc topics, binary weights reached an average precision of 0.199, against 0.300 once term frequency and document length were added (Robertson and Walker, 1994). The same happens on the Cranfield collection: without relevance information, the BIM reaches a mean average precision of 0.220, against 0.294 for TF-IDF and 0.307 for BM25 (see [[comparing-ranking-models|comparing ranking models]]). Fixing those two weaknesses within the probabilistic framework is what produced [[okapi-bm25|Okapi BM25]].
 
 ## References
 
 - Croft, W. B., and Harper, D. J. (1979). Using probabilistic models of document retrieval without relevance information. *Journal of Documentation*, 35(4), 285–295.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 11.3–11.4. Cambridge University Press.
 - Robertson, S. E., and Spärck Jones, K. (1976). Relevance weighting of search terms. *Journal of the American Society for Information Science*, 27(3), 129–146.
+- Robertson, S. E., and Walker, S. (1994). Some simple effective approximations to the 2-Poisson model for probabilistic weighted retrieval. In *Proceedings of SIGIR 1994*, 232–241.

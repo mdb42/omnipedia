@@ -45,12 +45,12 @@ The Cranfield collection has 1,400 documents and 225 queries with relevance judg
 All three improvements are statistically significant by a paired randomization test (see [[significance-testing|significance testing]]). Three observations follow:
 
 - **Feedback works.** Even reweighting alone, without adding any terms, raises the BIM's residual effectiveness by nearly half, and BM25's by more than a third.
-- **Expansion appears to matter more than reweighting.** Rocchio, which adds every term of the judged documents, more than doubles residual MAP, while the two reweighting methods only change the influence of the original query words. The comparison is not perfectly controlled, since Rocchio also starts from a different model and uses the nonrelevant documents, but the size of the gap suggests that on technical abstracts, where relevant documents use vocabulary the query may not, new terms are the larger gain.
+- **Expansion appears to matter more than reweighting.** Rocchio, which adds the terms of the judged relevant documents, more than doubles residual MAP, while the two reweighting methods only change the influence of the original query words. The comparison is not perfectly controlled, since Rocchio also starts from a different model and uses the nonrelevant documents, but the size of the gap suggests that on technical abstracts, where relevant documents use vocabulary the query may not, new terms are the larger gain.
 - **Feedback needs something to learn from.** For 56 of the 225 queries, the BIM's top 10 contained no relevant document. The RSJ reweighting then has no positive examples, falls back to the IDF weights, and leaves the ranking unchanged.
 
 ## Why searchers rarely use it
 
-Despite its effectiveness, explicit relevance feedback is rarely used in practice. Studies of web search logs found that few searchers used "more like this" features even when they were offered (Spink, Jansen, and Ozmultu, 2000). Judging documents takes effort, and searchers prefer to reformulate the query themselves. Feedback queries are also long, which makes them slower to evaluate. And searchers may not understand why the new results differ, which reduces trust.
+Despite its effectiveness, explicit relevance feedback is rarely used in practice. A study of the Excite search engine's logs found that few searchers used its "more like this" feedback option even though it was offered with every result (Spink, Jansen, and Ozmultu, 2000). Judging documents takes effort, and searchers prefer to reformulate the query themselves. Feedback queries are also long, which makes them slower to evaluate. And searchers may not understand why the new results differ, which reduces trust.
 
 The idea survived in less demanding forms:
 

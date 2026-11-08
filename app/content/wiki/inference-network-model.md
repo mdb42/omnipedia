@@ -22,11 +22,12 @@ The **document network** is built once, at indexing time:
 - **document nodes** $d_j$, one per document, representing the event that the document is observed;
 - **representation nodes** $r_k$, one per index term or concept, representing the event that the concept is present.
 
-An edge from $d_j$ to $r_k$ carries the probability that the concept is present given the document, the term's **belief** in that document.
+An edge from $d_j$ to $r_k$ carries the probability that the concept is present given the document, the term's **belief** in that document. The original network also has text representation nodes between the two layers, one for each form of a document's text, such as an abstract or a full text. With one text form per document, as assumed here, they can be left out.
 
 The **query network** is built for each query:
 
 - **query concept nodes**, which combine representation nodes according to the query's operators;
+- **query nodes**, one for each query, when several formulations of the same need are combined;
 - a single **information need node** $I$ at the top.
 
 To rank documents, each document node in turn is set to true, meaning that this document is observed, with all others false. The beliefs are then propagated up through the network to compute $P(I \mid d_j)$. Documents are ranked by that belief. Since only one document is observed at a time and each representation node depends only on that document, propagation reduces to evaluating the query's operators on the term beliefs, which is fast.
@@ -52,7 +53,7 @@ The query network combines beliefs with operators, each a canonical form of cond
 | `#wsum` | $\sum_i w_i p_i \,/\, \sum_i w_i$ | weighted average |
 | `#max` | $\max_i p_i$ | strongest single concept |
 
-With beliefs restricted to 0 and 1, `#and`, `#or`, and `#not` reduce to Boolean logic. With graded beliefs they give graded scores. `#sum` and `#wsum` behave like the vector space model's weighted sums. One network thus contains the Boolean, vector space, and probabilistic approaches as special cases, which was one of the model's main theoretical attractions. Turtle and Croft showed that combining several representations or query formulations in one network improved effectiveness over any one alone.
+With beliefs restricted to 0 and 1, `#and`, `#or`, and `#not` reduce to Boolean logic. With graded beliefs they give graded scores. `#sum` and `#wsum` behave like the vector space model's weighted sums. One network thus contains the Boolean, vector space, and probabilistic approaches as special cases, which was one of the model's main theoretical attractions. Turtle and Croft (1991) showed that combining several formulations of the same query, such as a natural language and a Boolean version, in one network improved effectiveness over any one alone.
 
 ### A worked example
 
@@ -76,11 +77,13 @@ Its limits are the usual ones for probabilistic models. The operators assume ind
 
 ## Descendants
 
-The model's query language and combination of evidence carried forward. Metzler and Croft (2004) combined inference networks with [[language-models-for-retrieval|language models]] in the **Indri** search engine, which keeps INQUERY's operators but estimates the beliefs at the representation nodes from smoothed language models instead of the TF-IDF formula. Indri's structured queries, with operators for phrases, unordered windows, weighted combinations, and fields, were widely used in research. They form the basis of influential models of term dependence, which reward query terms that appear near one another. In that sense the inference network's main legacy is a language for expressing how evidence should be combined, which [[learning-to-rank|learning to rank]] later replaced with combinations learned from data.
+The model's query language and combination of evidence carried forward. Metzler and Croft (2004) combined inference networks with [[language-models-for-retrieval|language models]], keeping most of INQUERY's operators but estimating the beliefs at the representation nodes from smoothed language models instead of the TF-IDF formula. The combined model was implemented in the **Indri** search engine (Croft, Metzler, and Strohman, 2010, §7.4). Indri's structured queries, with operators for phrases, unordered windows, weighted combinations, and fields, were widely used in research. They form the basis of influential models of term dependence, which reward query terms that appear near one another, such as the Markov random field model of Metzler and Croft (2005). In that sense the inference network's main legacy is a language for expressing how evidence should be combined, which [[learning-to-rank|learning to rank]] later replaced with combinations learned from data.
 
 ## References
 
 - Callan, J. P., Croft, W. B., and Harding, S. M. (1992). The INQUERY retrieval system. In *Proceedings of the Third International Conference on Database and Expert Systems Applications (DEXA)*, 78–83.
+- Croft, W. B., Metzler, D., and Strohman, T. (2010). *Search Engines: Information Retrieval in Practice*, section 7.4. Addison-Wesley.
 - Metzler, D., and Croft, W. B. (2004). Combining the language model and inference network approaches to retrieval. *Information Processing and Management*, 40(5), 735–750.
+- Metzler, D., and Croft, W. B. (2005). A Markov random field model for term dependencies. In *Proceedings of SIGIR 2005*, 472–479.
 - Turtle, H., and Croft, W. B. (1990). Inference networks for document retrieval. In *Proceedings of SIGIR 1990*, 1–24.
 - Turtle, H., and Croft, W. B. (1991). Evaluation of an inference network-based retrieval model. *ACM Transactions on Information Systems*, 9(3), 187–222.

@@ -18,7 +18,7 @@ Two parts of this do not depend on the query:
 - $\mathrm{IDF}(t)$ depends only on the term and the collection, so it can be stored in the dictionary with each term.
 - $K_d$ depends only on the document's length, the average length, and the parameters, so it can be stored in an array indexed by document.
 
-Precomputing both leaves, for each posting $(d, \mathit{tf})$ of each query term, a single expression to evaluate. The postings must store term frequencies, which an index built only for [[boolean-model|Boolean retrieval]] does not (see [[inverted-index|the inverted index]]).
+Precomputing both leaves, for each posting $(d, \mathit{tf})$ of each query term, a single expression to evaluate. The postings must store term frequencies, which an index built only for [[boolean-model|Boolean retrieval]] need not (see [[inverted-index|the inverted index]]).
 
 ## An implementation
 
@@ -77,18 +77,18 @@ The implementation returns exactly these scores. Documents 2 and 4 match the sam
 
 ## Variants that share a name
 
-Kamphuis, de Vries, Boytsov, and Lin (2020) catalogued the variants of BM25 implemented in widely used systems and compared them on many test collections. The differences include:
+Kamphuis, de Vries, Boytsov, and Lin (2020) compared eight variants of BM25, drawn from the literature and from widely used systems, on three newswire test collections. The differences among implementations include:
 
 - **The IDF.** The original Robertson–Spärck Jones form, $\log \frac{N - \mathit{df} + 0.5}{\mathit{df} + 0.5}$, is negative for terms in more than half the collection. Lucene adds 1 inside the logarithm to keep it positive. Others use $\log(N/\mathit{df})$.
-- **The $(k_1 + 1)$ factor.** It scales every score by the same constant and so cannot change a ranking. Recent versions of Lucene omit it.
+- **The $(k_1 + 1)$ factor.** It scales every score by the same constant and so cannot change a ranking (Robertson and Zaragoza, 2009). Lucene has omitted it since version 8.
 - **Document length.** Some systems store lengths exactly. Lucene stores them in a single byte, with lossy encoding, so documents of somewhat different lengths are normalized identically.
-- **Repeated query terms.** A term appearing twice in the query may be counted twice, counted once, or weighted by a saturated query frequency with the parameter $k_3$.
+- **Repeated query terms.** A term appearing twice in the query may be counted twice, counted once, or weighted by a saturated query frequency with the parameter $k_3$. Robertson and Zaragoza (2009) report that the saturation was found unimportant, so counting each occurrence as a separate term is the usual choice.
 
-They found that the differences in effectiveness among the variants were small and mostly not statistically significant. The variant still matters for reproducibility, since two papers reporting "BM25" on the same collection can produce different numbers.
+They found that the differences in effectiveness among the variants were small and that none was statistically significant. The variant still matters for reproducibility, since two papers reporting "BM25" on the same collection can produce different numbers.
 
 ### How much they matter on Cranfield
 
-Running the variants on the Cranfield collection, with the setup of [[comparing-ranking-models|comparing ranking models]], confirms this:
+Running the variants on the Cranfield collection, with the setup of [[comparing-ranking-models|comparing ranking models]], gives a similar picture:
 
 | Variant | MAP | Difference from Lucene form | $p$ |
 |---|---|---|---|
@@ -98,7 +98,7 @@ Running the variants on the Cranfield collection, with the setup of [[comparing-
 | Without the $(k_1 + 1)$ factor | 0.3066 | 0 | 1.0 |
 | Query terms deduplicated | 0.3063 | −0.0003 | 0.87 |
 
-Removing the constant factor changes nothing, as expected. Only the original IDF makes a measurable difference, and it is small. On Cranfield only one term, *flow*, occurs in more than half the documents, and its negative weight penalizes documents about the collection's most common subject. On collections where stop-word removal is light, more terms cross the halfway point and the effect grows. Counting repeated query terms twice, which matters for 66 of the 225 queries, makes no meaningful difference.
+Removing the constant factor changes nothing, as expected. Only the original IDF makes a measurable difference, and it is small. On Cranfield only one term, *flow*, occurs in more than half the documents, and its negative weight penalizes documents about the collection's most common subject. On collections where stop-word removal is light, more terms cross the halfway point and the effect can grow. Counting repeated query terms twice, which matters for 66 of the 225 queries, makes no meaningful difference.
 
 ## Scaling up
 
@@ -108,7 +108,7 @@ The implementation above keeps everything in memory and scores every document th
 2. **Document-at-a-time evaluation with dynamic pruning**, using each term's maximum possible contribution, which BM25's bounded saturation makes easy to compute. Methods such as WAND skip documents that cannot enter the top $k$ (see [[computing-vector-scores|computing vector scores]] and [[search-at-scale|search at scale]]).
 3. **Precomputed impacts.** Some systems store, in place of the term frequency, the term's entire BM25 contribution to the document, quantized to a few bits. Scoring then becomes pure addition, at the cost of fixing $k_1$ and $b$ at indexing time.
 
-For research, toolkits such as Anserini, built on Lucene, and its Python interface Pyserini provide BM25 with documented settings and published baselines on standard collections, which makes results reproducible.
+For research, toolkits such as Anserini (Yang, Fang, and Lin, 2017), built on Lucene, and its Python interface Pyserini provide BM25 with documented settings and published baselines on standard collections, which makes results reproducible.
 
 ## References
 

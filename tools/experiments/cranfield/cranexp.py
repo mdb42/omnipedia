@@ -65,9 +65,12 @@ def ap(rank, judged):
         if judged.get(d, 0) > 0: h += 1; s += h / k
     return s / R if R else 0
 def p_at(rank, judged, k=10): return sum(1 for d in rank[:k] if judged.get(d, 0) > 0) / k
+def gain(grade):
+    # Cranfield grades run 1 (complete answer) to 4 (minimum interest); -1 is no interest.
+    return 5 - grade if grade > 0 else 0
 def ndcg(rank, judged, k=10):
-    dcg = sum(judged.get(d, 0) / math.log2(i + 1) for i, d in enumerate(rank[:k], 1))
-    ideal = sorted(judged.values(), reverse=True)[:k]
+    dcg = sum(gain(judged.get(d, 0)) / math.log2(i + 1) for i, d in enumerate(rank[:k], 1))
+    ideal = sorted((gain(g) for g in judged.values()), reverse=True)[:k]
     idcg = sum(g / math.log2(i + 1) for i, g in enumerate(ideal, 1))
     return dcg / idcg if idcg else 0
 

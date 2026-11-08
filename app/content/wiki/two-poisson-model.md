@@ -50,15 +50,15 @@ The mixture's predictions for *flutter* are 1,344.0, 7.0, 3.2, 5.7, 7.9, 8.6, an
 
 The model's central idea is **eliteness**: a hidden property of a document-term pair, whether the document is about the term's concept. Term frequency is evidence of eliteness, and eliteness, not frequency itself, is what relates to relevance. A document relevant to a query about flutter is likely to be elite for *flutter*. Seeing the word many times makes eliteness more probable, but only up to a point. Once a document is clearly elite, further occurrences say little more.
 
-Robertson, van Rijsbergen, and Porter (1981) built a retrieval model on this idea. Each query term's weight depended on the probabilities of eliteness in relevant and nonrelevant documents, combined with the two Poisson distributions. The resulting weight, as a function of term frequency, has a definite shape: zero when the term is absent, rising with frequency, and leveling off toward a maximum. But the full model needed several parameters per term that could not be estimated without relevance information, and it did not perform well in experiments.
+Robertson, van Rijsbergen, and Porter (1981) built a retrieval model on this idea. Each query term's weight depended on the probabilities of eliteness in relevant and nonrelevant documents, combined with the two Poisson distributions. The resulting weight, as a function of term frequency, has a definite shape: zero when the term is absent, rising with frequency, and leveling off toward a maximum. But the full model needed four parameters per term, none of them directly observable because eliteness is hidden, and in experiments it gained little over simpler weights.
 
 ## From the model to BM25
 
 Robertson and Walker (1994) took a different approach. Instead of estimating the 2-Poisson model, they designed a simple function with the same qualitative shape:
 
-$$\frac{\mathit{tf}\,(k_1 + 1)}{\mathit{tf} + k_1}.$$
+$$\frac{\mathit{tf}}{\mathit{tf} + k_1}.$$
 
-It is 0 at $\mathit{tf} = 0$, increases with every occurrence, and approaches $k_1 + 1$ as $\mathit{tf}$ grows. The single parameter $k_1$ controls how quickly it saturates. They then added document length normalization, motivated by the same model. If a document is long because it is verbose, both of its Poisson rates are higher in proportion to its length, so its counts should be scaled down to be comparable with a shorter document's. The result, after experiments at TREC, was BM25 (see [[okapi-bm25|Okapi BM25]]). Robertson and Zaragoza (2009) describe this as approximating the model's shape rather than the model itself, and they credit the approach with BM25's success: it keeps the behavior that the theory predicts while avoiding parameters that cannot be estimated.
+It is 0 at $\mathit{tf} = 0$, increases with every occurrence, and approaches 1 as $\mathit{tf}$ grows. The single parameter $k_1$ controls how quickly it saturates. They multiplied it by the Robertson–Spärck Jones weight of the [[binary-independence-model|Binary Independence Model]], which stands in for the model's asymptotic maximum. They then added document length normalization, motivated by the same model. If a document is long because it is verbose, both of its Poisson rates are higher in proportion to its length, so its counts should be scaled down to be comparable with a shorter document's. The result, after experiments at TREC, was BM25 (see [[okapi-bm25|Okapi BM25]]), which also scales the saturation function by $k_1 + 1$ so that a single occurrence in a document of average length keeps the binary model's weight. Robertson and Zaragoza (2009) describe this step as fitting a simple curve to the shape of the model's weight function rather than estimating the model itself. The approach keeps the behavior that the theory predicts while avoiding parameters that cannot be estimated.
 
 The data in this article show why saturation is right. For a term like *flutter*, a document with 2 occurrences is very probably elite, and one with 20 is no more elite than one with 6. Linear term frequency, as in raw [[tf-idf|TF-IDF]], keeps rewarding repetition long after eliteness is settled. The saturating curve stops.
 
@@ -68,7 +68,7 @@ The 2-Poisson model is itself a simplification. It ignores document length, alth
 
 ## References
 
-- Bookstein, A., and Swanson, D. R. (1974). Probabilistic models for automatic indexing. *Journal of the American Society for Information Science*, 25(5), 312–318.
+- Bookstein, A., and Swanson, D. R. (1974). Probabilistic models for automatic indexing. *Journal of the American Society for Information Science*, 25(5), 312–316.
 - Harter, S. P. (1975). A probabilistic approach to automatic keyword indexing. Part I: On the distribution of specialty words in a technical literature. *Journal of the American Society for Information Science*, 26(4), 197–206.
 - Robertson, S. E., van Rijsbergen, C. J., and Porter, M. F. (1981). Probabilistic models of indexing and searching. In R. N. Oddy et al. (Eds.), *Information Retrieval Research*, 35–56. Butterworths.
 - Robertson, S. E., and Walker, S. (1994). Some simple effective approximations to the 2-Poisson model for probabilistic weighted retrieval. In *Proceedings of SIGIR 1994*, 232–241.
