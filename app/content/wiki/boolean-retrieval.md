@@ -10,19 +10,19 @@ The Boolean model is the oldest retrieval model still in everyday use, and the s
 
 This topic is also where the [[inverted-index|inverted index]] built in [[text-processing-and-indexing|text processing and indexing]] is first put to work. Answering a Boolean query is a matter of combining postings lists, and the algorithms for doing that efficiently are used by every retrieval model that follows. These algorithms include the linear merge, skip pointers that jump over parts of long lists, and query plans that process the rarest terms first. Ranked retrieval finds its candidate documents with the same operations, intersecting postings for conjunctive queries and merging them for disjunctive ones. Positional indexes, introduced here for phrase queries, support the proximity features that later ranking functions use.
 
-The topic ends with the model's limits. A Boolean query either retrieves too many documents to read or too few to be useful, and the searcher can only adjust the query by trial and error. The [[vector-space-model|vector space model]], the next topic, replaces the yes-or-no decision with a graded score.
+The topic ends with the model's limits. A Boolean query tends to retrieve either too many documents to read or too few to be useful, and the searcher can only adjust the query by trial and error. The [[vector-space-model|vector space model]], the next topic, replaces the yes-or-no decision with a graded score.
 
 ## Articles
 
 ### The model
 
-- [[boolean-model|The Boolean retrieval model]]: queries as logical expressions, documents as sets of terms, evaluation with the incidence matrix, and the strengths and weaknesses of exact matching.
+- [[boolean-model|The Boolean retrieval model]]: queries as logical expressions, documents as sets of terms, evaluation with the incidence matrix, normal forms, and the strengths and weaknesses of exact matching.
 
 ### Processing queries
 
-- [[postings-intersection|Intersecting postings lists]]: the linear merge for AND, and the corresponding algorithms for OR and AND NOT, with their costs.
+- [[postings-intersection|Intersecting postings lists]]: the linear merge for AND, the corresponding algorithms for OR and AND NOT, their costs, and intersection by search when one list is much shorter.
 - [[skip-pointers|Skip pointers]]: shortcuts within postings lists that let an intersection jump over entries that cannot match, where to place them, and when they help.
-- [[boolean-query-optimization|Optimizing Boolean queries]]: processing terms in order of increasing document frequency, estimating the size of OR clauses, and adaptive intersection algorithms.
+- [[boolean-query-optimization|Optimizing Boolean queries]]: processing terms in order of increasing document frequency, estimating the size of OR clauses, where to apply NOT, rewriting queries with Boolean identities, and adaptive intersection.
 - [[phrase-queries|Phrase and proximity queries]]: biword indexes, positional indexes, the positional intersection algorithm, and proximity operators.
 - [[parsing-boolean-queries|Parsing and evaluating Boolean queries]]: a grammar with operator precedence, a recursive-descent parser, query trees, and lessons from my course assignment.
 
@@ -42,5 +42,5 @@ My Boolean query processor for the course is [HW02 on GitHub](https://github.com
 
 ## References
 
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, chapter 1 and sections 2.3–2.4. Cambridge University Press.
 - Croft, W. B., Metzler, D., and Strohman, T. (2010). *Search Engines: Information Retrieval in Practice*, section 7.1. Addison-Wesley.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, chapter 1 and sections 2.3–2.4. Cambridge University Press.

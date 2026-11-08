@@ -12,7 +12,7 @@ Brutus     1, 2, 4, 11, 31, 45, 173, 174
 Calpurnia  2, 31, 54, 101
 ```
 
-the answer is documents 2 and 31. Finding it efficiently is the central operation of query processing. AND queries in the [[boolean-model|Boolean model]] need it, and so do ranked systems that require all query terms to be present, as web search engines usually do. This article gives the standard algorithms for intersection and the other set operations, and analyzes their cost.
+the answer is documents 2 and 31. Finding it efficiently is the central operation of query processing. AND queries in the [[boolean-model|Boolean model]] need it, and so do ranked systems that require all query terms to be present, as web search engines have traditionally done. This article gives the standard algorithms for intersection and the other set operations, and analyzes their cost.
 
 ## The merge algorithm
 
@@ -59,7 +59,7 @@ Eight comparisons produce the answer `2, 31`. The last two Brutus postings, 173 
 
 ### Cost
 
-Each comparison advances at least one pointer, so the number of comparisons is at most the sum of the list lengths. For lists of lengths $x$ and $y$, the merge takes $O(x + y)$ time. This bound is the reason postings are kept sorted. Intersecting unsorted lists would require sorting them first or building a hash table of one list, and neither approach suits lists stored on disk and read sequentially.
+Each comparison advances at least one pointer, so the number of comparisons is at most the sum of the list lengths. For lists of lengths $x$ and $y$, the merge takes $O(x + y)$ time. This bound is a main reason postings are kept sorted. Intersecting unsorted lists would require sorting them first or building a hash table of one list, and neither approach suits lists stored on disk and read sequentially.
 
 The result of an intersection is never longer than the shorter input. That property is what makes the order of operations matter in multi-term queries, the subject of [[boolean-query-optimization|optimizing Boolean queries]].
 

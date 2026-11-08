@@ -21,7 +21,7 @@ The rule works because an intersection is never longer than its shorter input. S
 
 The effect of the order can be bounded for the frequencies above, $\mathit{df}_a = 1{,}000$, $\mathit{df}_b = 100{,}000$, and $\mathit{df}_c = 500{,}000$:
 
-| Plan | Linear merge, upper bound on comparisons | With galloping search, approximately |
+| Plan | Linear merge, upper bound on comparisons | With binary search, approximately |
 |---|---|---|
 | $(b \cap c) \cap a$ | $(100{,}000 + 500{,}000) + (100{,}000 + 1{,}000) = 701{,}000$ | $100{,}000 \log_2 500{,}000 + 1{,}000 \log_2 100{,}000 \approx 1{,}910{,}000$ |
 | $(a \cap b) \cap c$ | $(1{,}000 + 100{,}000) + (1{,}000 + 500{,}000) = 602{,}000$ | $1{,}000 \log_2 100{,}000 + 1{,}000 \log_2 500{,}000 \approx 35{,}500$ |

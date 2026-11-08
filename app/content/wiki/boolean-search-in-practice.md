@@ -42,7 +42,7 @@ Queries like these take skill to write. A searcher who knows the vocabulary of t
 
 Whether expert Boolean queries retrieve better results than ranked retrieval was debated for decades, and the evidence mostly favors ranking, with qualifications.
 
-Turtle (1994) compared the two on legal collections. Experienced searchers wrote Boolean queries for a set of research problems, and the same problems were expressed as natural-language descriptions and run through a ranked retrieval system. The ranked natural-language queries retrieved more relevant documents near the top of their rankings than the expert Boolean queries did. Blair and Maron's earlier study (1985) had shown that expert Boolean searchers greatly overestimated their own recall. The experimental literature since TREC has generally found ranked retrieval more effective, on average, than unranked Boolean retrieval for typical information needs.
+Turtle (1994) compared the two on legal collections. Experienced searchers wrote Boolean queries for a set of research problems, and the same problems were expressed as natural-language descriptions and run through a ranked retrieval system. The ranked natural-language queries retrieved more relevant documents near the top of their rankings than the expert Boolean queries did. Blair and Maron's earlier study (1985) of a full-text litigation support system had shown that its Boolean searchers greatly overestimated their own recall: they believed their searches had found at least 75 percent of the relevant documents, when about 20 percent had been found. The experimental literature since TREC has generally found ranked retrieval more effective, on average, than unranked Boolean retrieval for typical information needs.
 
 The qualifications explain why Boolean search persists. Averages hide tasks where control and reproducibility matter more than average effectiveness, such as a systematic review that must report its search exactly. Experts often use Boolean queries iteratively, inspecting results and refining the query, which a single-query comparison does not capture. And many professional systems now combine the two, allowing a Boolean query to define the set of documents and ranking the documents within it.
 
@@ -73,13 +73,13 @@ Modern search libraries expose a practical descendant of these ideas. In Lucene 
 
 ## The implicit AND of web search
 
-Web search engines present a single box, but a Boolean model operates behind it (Manning, Raghavan, and Schütze, 2008, §1.4). By default, a query of several words is treated as an AND, and the engine first looks for pages containing every word. That default is then relaxed in several ways:
+Web search engines present a single box, but a Boolean model has traditionally operated behind it. By default, a query of several words was treated as an AND, and the engine first looked for pages containing every word. That default was then relaxed in several ways:
 
 - A page can match a word it does not contain if the word appears in the **anchor text** of links pointing to it.
 - Query words are expanded with **variants**: other inflections, spelling corrections, and synonyms (see [[how-web-search-answers-a-query|how a web search engine answers a query]]).
 - If too few pages contain all the words, the engine **relaxes the conjunction**, accepting pages that contain most of them.
 
-Most importantly, the matching pages are **ranked**, so the size of the result set no longer matters. The searcher reads the top results, not the whole set. That removes the feast-or-famine problem described in [[boolean-model|the Boolean retrieval model]], which was the main difficulty of using Boolean systems. Explicit operators remain for those who want them: quotation marks for phrases, a minus sign for NOT, and restrictions such as `site:`. In effect, web search turned Boolean retrieval from the interface into an internal step. It selects candidates, and ranking decides what the user sees.
+Most importantly, the matching pages are **ranked**, so the size of the result set no longer matters. The searcher reads the top results, not the whole set. That removes the feast-or-famine problem described in [[boolean-model|the Boolean retrieval model]], which was the main difficulty of using Boolean systems. Explicit operators remain for those who want them: quotation marks for phrases, a minus sign for NOT, and restrictions such as `site:`. Few searchers use them (Manning, Raghavan, and Schütze, 2008, §1.4). In effect, web search turned Boolean retrieval from the interface into an internal step. It selects candidates, and ranking decides what the user sees.
 
 ## From exact match to ranking
 
