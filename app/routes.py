@@ -1,10 +1,17 @@
 from app import app
 from app.search import SearchIndex
 from app.wiki import Wiki
-from flask import abort, render_template, request
+import gzip
+import hashlib
+import json
+
+from flask import Response, abort, render_template, request
 
 wiki = Wiki()
 search_index = SearchIndex(wiki.all())
+_INDEX_JSON = json.dumps(search_index.export(), separators=(',', ':'), ensure_ascii=False).encode('utf-8')
+_INDEX_GZ = gzip.compress(_INDEX_JSON, 9)
+INDEX_VERSION = hashlib.sha256(_INDEX_JSON).hexdigest()[:12]
 
 # Course pages: each entry needs a matching template at
 # templates/academics/<slug>.html. Order here is display order.
@@ -62,6 +69,28 @@ def search():
     exact = request.args.get('exact') == '1'
     results = search_index.search(q, correct=not exact) if q else None
     return render_template('search.html', q=q, results=results, index=search_index)
+
+
+@app.route('/search-index.json')
+def search_index_json():
+    """The browser's copy of the index. The URL carries the version, so it can
+    be cached for a long time and changes whenever the content does."""
+    etag = INDEX_VERSION
+    if request.if_none_match.contains(etag):
+        return Response(status=304)
+    gz = 'gzip' in request.headers.get('Accept-Encoding', '')
+    resp = Response(_INDEX_GZ if gz else _INDEX_JSON, mimetype='application/json')
+    if gz:
+        resp.headers['Content-Encoding'] = 'gzip'
+    resp.headers['Vary'] = 'Accept-Encoding'
+    resp.headers['Cache-Control'] = 'public, max-age=31536000, immutable' if request.args.get('v') == etag else 'no-cache'
+    resp.set_etag(etag)
+    return resp
+
+
+@app.context_processor
+def _search_version():
+    return {'search_index_version': INDEX_VERSION}
 
 
 @app.route('/wiki/')

@@ -1,0 +1,93 @@
+/* Instant results under every search box (form.search-form). The index is
+ * fetched the first time a box gets focus. Without JavaScript, or before the
+ * index arrives, the form simply submits to /search. */
+(function () {
+  'use strict';
+  var script = document.currentScript;
+  var indexUrl = script.getAttribute('data-index');
+  var loading = null, index = null;
+
+  function load() {
+    if (!loading) {
+      loading = fetch(indexUrl)
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (data) { index = new window.SiteSearch.Index(data); return index; })
+        .catch(function () { loading = null; return null; });
+    }
+    return loading;
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+
+  document.querySelectorAll('form.search-form').forEach(function (form) {
+    var input = form.querySelector('input[name=q]');
+    var box = el('div', 'search-suggest');
+    box.id = 'search-suggest-' + Math.random().toString(36).slice(2, 8);
+    box.setAttribute('role', 'listbox');
+    box.hidden = true;
+    form.classList.add('search-form-live');
+    form.appendChild(box);
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-controls', box.id);
+    input.setAttribute('aria-expanded', 'false');
+    var items = [], active = -1;
+
+    function close() {
+      box.hidden = true; active = -1;
+      input.setAttribute('aria-expanded', 'false');
+      input.removeAttribute('aria-activedescendant');
+    }
+
+    function setActive(i) {
+      items.forEach(function (it, j) { it.classList.toggle('active', j === i); it.setAttribute('aria-selected', j === i); });
+      active = i;
+      if (i >= 0) input.setAttribute('aria-activedescendant', items[i].id);
+      else input.removeAttribute('aria-activedescendant');
+    }
+
+    function render() {
+      var q = input.value;
+      if (!index || !q.trim() || /["()]|\b(AND|OR|NOT)\b|(^|\s)[+-]|\w:|\*/.test(q)) { close(); return; }
+      var hits = index.search(q, 8);
+      box.textContent = '';
+      items = hits.map(function (h, i) {
+        var a = el('a', 'search-suggest-item');
+        a.href = '/wiki/' + h.slug;
+        a.id = box.id + '-' + i;
+        a.setAttribute('role', 'option');
+        var title = el('span', 'search-suggest-title', h.title);
+        if (h.type === 'topic') title.appendChild(el('span', 'tag tag-accent', 'topic'));
+        a.appendChild(title);
+        a.appendChild(el('span', 'search-suggest-summary', h.summary));
+        box.appendChild(a);
+        return a;
+      });
+      var all = el('a', 'search-suggest-all', hits.length ? 'All results for “' + q.trim() + '”' : 'Search for “' + q.trim() + '”');
+      all.href = '/search?q=' + encodeURIComponent(q.trim());
+      all.id = box.id + '-all';
+      all.setAttribute('role', 'option');
+      box.appendChild(all);
+      items.push(all);
+      setActive(-1);
+      box.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+    }
+
+    input.addEventListener('focus', function () { load().then(function () { if (document.activeElement === input) render(); }); });
+    input.addEventListener('input', function () { if (index) render(); else load().then(render); });
+    input.addEventListener('keydown', function (e) {
+      if (box.hidden) return;
+      if (e.key === 'ArrowDown') { e.preventDefault(); setActive((active + 1) % items.length); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active <= 0 ? items.length - 1 : active - 1); }
+      else if (e.key === 'Escape') { close(); }
+      else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); window.location.href = items[active].href; }
+    });
+    input.addEventListener('blur', function () { setTimeout(close, 150); });
+  });
+})();

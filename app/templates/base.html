@@ -65,6 +65,11 @@
         });
     </script>
 
+    <!-- Instant search (app/static/js; index from /search-index.json) -->
+    <script src="{{ url_for('static', filename='js/search-core.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/search-ui.js') }}" defer
+            data-index="{{ url_for('search_index_json', v=search_index_version) }}"></script>
+
     {% block scripts %}{% endblock %}
 </body>
 </html>

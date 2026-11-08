@@ -48,6 +48,7 @@ jobs:
               assert c.get(p).status_code == 200, p
           "
           python tools/search/test_search.py
+          python tools/search/test_parity.py
 
       - name: Upload artifact for deployment jobs
         if: github.event_name != 'pull_request'

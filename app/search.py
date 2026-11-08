@@ -307,6 +307,34 @@ class SearchIndex:
                     return True
         return False
 
+    # ---- export for the browser -----------------------------------------
+    def export(self):
+        """A compact index for the search box's instant results
+        (app/static/js/search-core.js). BM25F gives each (term, article) pair a
+        fixed contribution, so the weights are precomputed here and the browser
+        only adds them up: its ranking is the server's, with no stemmer or
+        BM25F code in JavaScript. Typed words are mapped to index terms through
+        the vocabulary, so a word the wiki never uses matches nothing there
+        (the full results page still corrects and stems it)."""
+        term_ids = {t: i for i, t in enumerate(sorted(self.postings))}
+        postings = [None] * len(term_ids)
+        for t, i in term_ids.items():
+            flat = []
+            for d in sorted(self.postings[t]):
+                flat += [d, round(self._bm25f([t], d), 4)]
+            postings[i] = flat
+        words = []
+        for w in self.words:
+            t = self._stems(w)
+            words.append([w, term_ids.get(t, -1), self.word_freq[w]])
+        return {
+            'stop': sorted(STOP),
+            'docs': [[d['slug'], d['title'], d['type'], d['summary']] for d in self.docs],
+            'titleTerms': [sorted(term_ids[t] for t in d['title_terms'] if t in term_ids) for d in self.docs],
+            'postings': postings,
+            'words': words,
+        }
+
     # ---- spelling ------------------------------------------------------
     def suggest(self, query):
         """Return (corrected query, confident), or (None, False).
