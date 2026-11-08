@@ -48,7 +48,7 @@ Complete linkage avoids chaining. It prefers compact clusters with small diamete
 
 ## Cost
 
-Naive HAC computes all $N^2$ document similarities, then at each of $N - 1$ merges scans every pair of clusters for the most similar, which costs $O(N^3)$ in total. Keeping a priority queue of similarities for each cluster reduces this to $O(N^2 \log N)$, and single linkage can be done in $O(N^2)$. These algorithms keep the $N 	imes N$ similarity matrix, so memory is quadratic as well.
+Naive HAC computes all $N^2$ document similarities, then at each of $N - 1$ merges scans every pair of clusters for the most similar, which costs $O(N^3)$ in total. Keeping a priority queue of similarities for each cluster reduces this to $O(N^2 \log N)$, and single linkage can be done in $O(N^2)$. These algorithms keep the $N \times N$ similarity matrix, so memory is quadratic as well.
 
 That cost decides when HAC can be used. For the few hundred results of a query, it is fast. For a collection of millions of documents, the similarity matrix alone is far too large, and K-means, linear in $N$, is the practical choice. A common hybrid clusters a sample with HAC, uses the resulting clusters as starting centroids, and runs K-means on the whole collection. The Buckshot algorithm of Scatter/Gather works this way (Cutting, Karger, Pedersen, and Tukey, 1992).
 
