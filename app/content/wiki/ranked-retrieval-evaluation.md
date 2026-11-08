@@ -64,7 +64,7 @@ Its weaknesses are the other side of the same property. It ignores the order wit
 
 ## Reciprocal rank
 
-Some needs are satisfied by a single document, as for a known-item search, a navigational query, or a question with one answer. For these, what matters is how far down the first relevant result appears. The **reciprocal rank** is $1/k$, where $k$ is the rank of the first relevant document, and 0 if none is retrieved. Averaged over queries it is the **mean reciprocal rank** (MRR), introduced for evaluating question answering at TREC (Voorhees, 1999). In the example the first result is relevant, so the reciprocal rank is 1. If the first relevant result had been at rank 2, it would be 0.5.
+Some needs are satisfied by a single document, as for a known-item search, a navigational query, or a question with one answer. For these, what matters is how far down the first relevant result appears. The **reciprocal rank** is $1/k$, where $k$ is the rank of the first relevant document, and 0 if none is retrieved. Averaged over queries it is the **mean reciprocal rank** (MRR), the measure used to evaluate question answering at TREC (Voorhees, 1999). In the example the first result is relevant, so the reciprocal rank is 1. If the first relevant result had been at rank 2, it would be 0.5.
 
 MRR drops steeply with rank. Moving the first relevant result from rank 1 to rank 2 halves the score, while moving it from 9 to 10 barely changes it. That matches user behavior for single-answer needs, since few users read far down a list.
 

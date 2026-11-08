@@ -7,7 +7,7 @@ topic: retrieval-evaluation
 
 For the query `jaguar habitat`, a recent survey of jaguar populations by range country is more useful than a general article about big cats that mentions jaguars, and both are more useful than a page about the car. Binary judgments flatten all of this to relevant or not. Precision, recall, and [[mean-average-precision|average precision]] then reward a system equally for ranking the survey or the general article first. Most real search tasks have degrees of relevance, and a measure should reward placing the most relevant documents at the top.
 
-**Discounted cumulative gain** (DCG), introduced by Järvelin and Kekäläinen (2002), does this. Its normalized form, **nDCG**, is the standard measure for web search evaluation and for most learning-to-rank research. It rests on two ideas. Documents contribute **gain** in proportion to how relevant they are, and the gain is **discounted** by how far down the ranking a document appears, because users are less likely to reach it.
+**Discounted cumulative gain** (DCG), introduced by Järvelin and Kekäläinen (2000), does this. Its normalized form, **nDCG** (Järvelin and Kekäläinen, 2002), is the standard measure for web search evaluation and for most learning-to-rank research. It rests on two ideas. Documents contribute **gain** in proportion to how relevant they are, and the gain is **discounted** by how far down the ranking a document appears, because users are less likely to reach it.
 
 ## Graded judgments
 
@@ -41,7 +41,7 @@ DCG values cannot be compared across queries. A query with many highly relevant 
 
 $$\mathrm{nDCG}@k = \frac{\mathrm{DCG}@k}{\mathrm{IDCG}@k}.$$
 
-nDCG lies between 0 and 1, and equals 1 exactly when the ranking puts documents in order of decreasing grade.
+nDCG lies between 0 and 1, and equals 1 exactly when the grades of the top $k$ results match those of the ideal ranking.
 
 ## A worked example
 
@@ -86,5 +86,6 @@ The ranking is nearly ideal. Its main fault is placing a grade-2 document above 
 
 - Burges, C., Shaked, T., Renshaw, E., Lazier, A., Deeds, M., Hamilton, N., and Hullender, G. (2005). Learning to rank using gradient descent. In *Proceedings of ICML 2005*, 89–96.
 - Chapelle, O., Metzler, D., Zhang, Y., and Grinspan, P. (2009). Expected reciprocal rank for graded relevance. In *Proceedings of CIKM 2009*, 621–630.
+- Järvelin, K., and Kekäläinen, J. (2000). IR evaluation methods for retrieving highly relevant documents. In *Proceedings of SIGIR 2000*, 41–48.
 - Järvelin, K., and Kekäläinen, J. (2002). Cumulated gain-based evaluation of IR techniques. *ACM Transactions on Information Systems*, 20(4), 422–446.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, section 8.4. Cambridge University Press.
