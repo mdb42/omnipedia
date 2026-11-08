@@ -59,7 +59,8 @@ def course(slug):
 @app.route('/search')
 def search():
     q = request.args.get('q', '').strip()[:200]
-    results = search_index.search(q) if q else None
+    exact = request.args.get('exact') == '1'
+    results = search_index.search(q, correct=not exact) if q else None
     return render_template('search.html', q=q, results=results, index=search_index)
 
 

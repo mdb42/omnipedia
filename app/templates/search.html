@@ -11,6 +11,19 @@
     </form>
 
     {% if results %}
+        {% if results.corrected_from %}
+        <p class="search-correction">
+            Showing results for <a href="{{ url_for('search', q=results.query) }}"><strong>{{ results.query }}</strong></a>.
+            Search instead for <a href="{{ url_for('search', q=results.corrected_from, exact=1) }}">{{ results.corrected_from }}</a>.
+        </p>
+        {% elif results.suggestion %}
+        <p class="search-correction">
+            Did you mean <a href="{{ url_for('search', q=results.suggestion) }}"><strong>{{ results.suggestion }}</strong></a>?
+        </p>
+        {% endif %}
+        {% for note in results.notes %}
+        <p class="search-note">{{ note }}</p>
+        {% endfor %}
         <p class="search-stats">
             {% if results.total %}
                 {{ results.total }} result{{ '' if results.total == 1 else 's' }}
@@ -30,10 +43,22 @@
             </li>
             {% endfor %}
         </ol>
-    {% elif not q %}
-        <p class="search-help">
-            Searches {{ index.N }} wiki articles. Put words in "quotation marks" to find an exact phrase.
-        </p>
+    {% endif %}
+    {% if not q or (results and not results.total) %}
+        <div class="search-help">
+            <p>Searches {{ index.N }} wiki articles. Results are ranked with
+               <a href="{{ url_for('wiki_article', slug='bm25f') }}">BM25F</a>, and misspelled words are
+               <a href="{{ url_for('wiki_article', slug='spelling-correction') }}">corrected</a>.</p>
+            <table class="search-syntax">
+                <tr><td><code>okapi bm25</code></td><td>articles with any of the words, best matches first</td></tr>
+                <tr><td><code>"inverted index"</code></td><td>an exact <a href="{{ url_for('wiki_article', slug='phrase-queries') }}">phrase</a></td></tr>
+                <tr><td><code>+stemmer</code></td><td>the word must appear</td></tr>
+                <tr><td><code>bm25 -bm25f</code></td><td>leave out articles with a word or phrase</td></tr>
+                <tr><td><code>title:pagerank</code></td><td>the word must be in the title (also <code>summary:</code>, <code>heading:</code>, <code>body:</code>)</td></tr>
+                <tr><td><code>crawl*</code></td><td>any word beginning with <em>crawl</em></td></tr>
+                <tr><td><code>(stemming OR lemmatization) AND NOT porter</code></td><td><a href="{{ url_for('wiki_article', slug='parsing-boolean-queries') }}">Boolean</a> queries; NOT binds tightest, then AND, then OR</td></tr>
+            </table>
+        </div>
     {% endif %}
 </div>
 {% endblock %}

@@ -702,3 +702,10 @@ a:hover { text-decoration: underline; }
 @media (max-width: 640px) {
     .nav-search { flex-basis: 140px; margin-right: 0.75rem; }
 }
+
+.search-correction { margin-top: 1rem; }
+.search-note { color: var(--text-muted); font-size: 0.85rem; margin-top: 0.4rem; }
+.search-syntax { margin-top: 0.75rem; border-collapse: collapse; font-size: 0.9rem; }
+.search-syntax td { padding: 0.3rem 1rem 0.3rem 0; vertical-align: top; border: none; }
+.search-syntax td:first-child { white-space: nowrap; }
+@media (max-width: 640px) { .search-syntax td:first-child { white-space: normal; } }

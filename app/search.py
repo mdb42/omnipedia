@@ -10,8 +10,10 @@ The pipeline follows the site's own articles:
     saturation is applied;
   - query-dependent snippets with the matched words highlighted.
 
-Query syntax: free text, plus "quoted phrases", which a result must contain.
+Query syntax is described in app/query.py. Unknown words get spelling
+suggestions from the index vocabulary (a bigram index, then edit distance).
 """
+import bisect
 import math
 import re
 import time
@@ -23,6 +25,7 @@ from markupsafe import Markup, escape
 from functools import lru_cache
 
 from app.porter import stem as _porter_stem
+from app.query import parse as parse_query, word_spans
 
 
 @lru_cache(maxsize=None)
@@ -127,6 +130,16 @@ class SearchIndex:
         self.length = lengths
         self.avg = {f: (sum(lengths[f]) / self.N) or 1.0 for f in FIELDS}
         self.df = {t: len(p) for t, p in self.postings.items()}
+        # Surface vocabulary, for prefix queries and spelling suggestions.
+        self.word_freq = Counter()
+        for counts in self.surface.values():
+            self.word_freq.update(counts)
+        self.words = sorted(self.word_freq)
+        self.gram_index = defaultdict(list)
+        for w in self.words:
+            if w.isalpha():
+                for g in _bigrams(w):
+                    self.gram_index[g].append(w)
         self.build_ms = (time.perf_counter() - t0) * 1000
 
     # ---- ranking -------------------------------------------------------
@@ -146,47 +159,135 @@ class SearchIndex:
         return score
 
     # ---- queries -------------------------------------------------------
-    @staticmethod
-    def parse(query):
-        """Return (terms, phrases): all stemmed query terms, and the stemmed
-        quoted phrases. Stop words inside phrases keep their positions."""
-        phrases = []
-        for m in re.finditer(r'"([^"]+)"', query):
-            toks = tokens(m.group(1))
-            phrases.append([stem(t) if t not in STOP else None for t in toks])
-        loose = re.sub(r'"[^"]*"', ' ', query)
-        terms = [stem(t) for t in tokens(loose) if t not in STOP]
-        for p in phrases:
-            terms += [t for t in p if t]
-        if not terms:  # a query of nothing but stop words
-            terms = [stem(t) for t in tokens(query)]
-        seen = set()
-        terms = [t for t in terms if not (t in seen or seen.add(t))]
-        return terms, phrases
+    def _stems(self, word):
+        """A surface word to its index term, or None for a stop word."""
+        w = fold(word)
+        return None if w in STOP else stem(w)
 
-    def search(self, query, limit=20):
+    def _docs_with(self, term, field=None):
+        p = self.postings.get(term, {})
+        return {d for d, fp in p.items() if field is None or field in fp}
+
+    def expand_prefix(self, prefix, limit=64):
+        """Index terms for the surface words that start with prefix, most frequent first."""
+        prefix = fold(prefix)
+        i = bisect.bisect_left(self.words, prefix)
+        found = []
+        while i < len(self.words) and self.words[i].startswith(prefix):
+            found.append(self.words[i])
+            i += 1
+        found.sort(key=lambda w: -self.word_freq[w])
+        terms = []
+        for w in found:
+            t = self._stems(w)
+            if t and t in self.postings and t not in terms:
+                terms.append(t)
+            if len(terms) >= limit:
+                break
+        return terms
+
+    def evaluate(self, node):
+        """Documents matching a query tree node."""
+        kind = node[0]
+        if kind == 'term':
+            t = self._stems(node[1])
+            return set(range(self.N)) if t is None else self._docs_with(t, node[2])
+        if kind == 'prefix':
+            out = set()
+            for t in self.expand_prefix(node[1]):
+                out |= self._docs_with(t, node[2])
+            return out
+        if kind == 'phrase':
+            phrase = [self._stems(w) for w in node[1]]
+            real = [t for t in phrase if t]
+            if not real:
+                return set(range(self.N))
+            cand = set.intersection(*(self._docs_with(t, node[2]) for t in real))
+            fields = (node[2],) if node[2] else FIELDS
+            return {d for d in cand if self._phrase_ok(phrase, d, fields)}
+        if kind == 'not':
+            return set(range(self.N)) - self.evaluate(node[1])
+        if kind == 'and':
+            out = self.evaluate(node[1][0])
+            for child in node[1][1:]:
+                out &= self.evaluate(child)
+            return out
+        if kind == 'or':
+            out = set()
+            for child in node[1]:
+                out |= self.evaluate(child)
+            return out
+        raise ValueError(kind)
+
+    def positive_terms(self, node, negated=False):
+        """Index terms in the query that a result should be scored on:
+        everything not under a NOT."""
+        kind = node[0]
+        if kind == 'term':
+            t = self._stems(node[1])
+            return [] if negated or t is None else [t]
+        if kind == 'prefix':
+            return [] if negated else self.expand_prefix(node[1], limit=16)
+        if kind == 'phrase':
+            return [] if negated else [t for t in map(self._stems, node[1]) if t]
+        if kind == 'not':
+            return self.positive_terms(node[1], not negated)
+        if kind in ('and', 'or'):
+            return [t for c in node[1] for t in self.positive_terms(c, negated)]
+        if kind == 'free':
+            _, should, must, must_not = node
+            return [t for c in should + must for t in self.positive_terms(c)]
+        return []
+
+    def match(self, tree):
+        """Documents matching a whole query tree."""
+        if tree is None:
+            return set()
+        if tree[0] != 'free':
+            return self.evaluate(tree)
+        _, should, must, must_not = tree
+        should = [n for n in should if n[0] != 'term' or self._stems(n[1]) is not None]
+        if not should and not must:
+            return set()
+        if must:
+            docs = self.evaluate(('and', must)) if len(must) > 1 else self.evaluate(must[0])
+        else:
+            docs = set()
+            for node in should:
+                docs |= self.evaluate(node)
+        for node in must_not:
+            docs -= self.evaluate(node)
+        return docs
+
+    def search(self, query, limit=20, correct=True):
         t0 = time.perf_counter()
-        terms, phrases = self.parse(query)
-        candidates = set()
-        for t in terms:
-            candidates |= set(self.postings.get(t, {}))
-        results = []
-        for d in candidates:
-            if not all(self._phrase_ok(p, d) for p in phrases):
-                continue
-            results.append((self._bm25f(terms, d), d))
-        # A query that is exactly an article's title (after stemming) is a
-        # navigational query: that article goes first.
-        qset = frozenset(terms)
-        results.sort(key=lambda x: (self.docs[x[1]]['title_terms'] != qset, -x[0],
-                                    self.docs[x[1]]['title'].lower()))
-        hits = [{**{k: self.docs[d][k] for k in ('slug', 'title', 'summary', 'type')},
-                 'score': round(s, 3), 'snippet': self.snippet(d, terms)}
-                for s, d in results[:limit]]
-        return {'query': query, 'terms': terms, 'total': len(results), 'hits': hits,
-                'ms': round((time.perf_counter() - t0) * 1000, 2)}
+        tree, notes = parse_query(query)
+        notes = [f'Query adjusted: {n}.' for n in notes]
+        terms = list(dict.fromkeys(self.positive_terms(tree))) if tree else []
+        docs = self.match(tree)
+        results = sorted(((self._bm25f(terms, d), d) for d in docs),
+                         key=lambda x: (self.docs[x[1]]['title_terms'] != frozenset(terms), -x[0],
+                                        self.docs[x[1]]['title'].lower()))
+        out = {'query': query, 'terms': terms, 'total': len(results), 'notes': notes,
+               'mode': 'boolean' if tree and tree[0] != 'free' else 'free',
+               'suggestion': None, 'corrected_from': None}
+        if correct:
+            suggestion, confident = self.suggest(query)
+            if suggestion and (confident or not results):
+                fixed = self.search(suggestion, limit, correct=False)
+                if fixed['total']:
+                    fixed.update(corrected_from=query, ms=round((time.perf_counter() - t0) * 1000, 2))
+                    return fixed
+            out['suggestion'] = suggestion
+        if tree is not None and not terms and not results and not notes:
+            out['notes'] = ['Only very common words were searched for, and they are not indexed. Add a more specific word.']
+        out['hits'] = [{**{k: self.docs[d][k] for k in ('slug', 'title', 'summary', 'type')},
+                        'score': round(s, 3), 'snippet': self.snippet(d, terms)}
+                       for s, d in results[:limit]]
+        out['ms'] = round((time.perf_counter() - t0) * 1000, 2)
+        return out
 
-    def _phrase_ok(self, phrase, doc):
+    def _phrase_ok(self, phrase, doc, fields=FIELDS):
         """Phrase check that allows for stop words: positions are counted with
         stop words included, so gaps are matched by offset."""
         pairs = [(k, t) for k, t in enumerate(phrase) if t]
@@ -195,7 +296,7 @@ class SearchIndex:
         fps = [self.postings.get(t, {}).get(doc) for _, t in pairs]
         if any(not fp for fp in fps):
             return False
-        for f in FIELDS:
+        for f in fields:
             plists = [fp.get(f) for fp in fps]
             if any(p is None for p in plists):
                 continue
@@ -205,6 +306,89 @@ class SearchIndex:
                 if all(start - k0 + k in sets[j] for j, (k, _) in enumerate(pairs)):
                     return True
         return False
+
+    # ---- spelling ------------------------------------------------------
+    def suggest(self, query):
+        """Return (corrected query, confident), or (None, False).
+
+        A word is corrected when its index term is unknown (confident), or
+        when it occurs in at most two articles and a far more common
+        alternative exists (a suggestion only). Alternatives are, first, a
+        split into two words that appear together in the wiki (kmeans ->
+        k means), otherwise the closest word within edit distance 1 (2 for
+        words of 6+ letters), preferring words that co-occur with the rest of
+        the query, then frequent words."""
+        spans = word_spans(query)
+        terms = [self._stems(w) for _, _, w in spans]
+        context = set()
+        for t in terms:
+            if t in self.postings and self.df[t] > 2:
+                context |= set(self.postings[t])
+        pieces, last, changed, confident = [], 0, False, False
+        for (start, end, word), t in zip(spans, terms):
+            w = fold(word)
+            if t is None or len(w) < 3 or w.isdigit():
+                continue
+            df = self.df.get(t, 0)
+            if df > 2:
+                # The stemmer may already have absorbed a typo (politness and
+                # politeness both stem to polit). Results are right; still
+                # offer the usual spelling if the typed word never occurs.
+                if not self.word_freq.get(w) and w.isalpha():
+                    forms = [f for f, _ in self.surface[t].most_common() if edit_distance(w, f) <= 2]
+                    if forms:
+                        pieces += [query[last:start], forms[0].capitalize() if word[:1].isupper() else forms[0]]
+                        last, changed = end, True
+                continue
+            fix = self._split(w, rare=df > 0) or self._nearest(w, context, rare=df > 0)
+            if not fix:
+                continue
+            pieces += [query[last:start], fix.capitalize() if word[:1].isupper() else fix]
+            last, changed = end, True
+            confident = confident or df == 0
+        if not changed:
+            return None, False
+        return ''.join(pieces) + query[last:], confident
+
+    def _split(self, w, rare=False):
+        own = self.word_freq.get(w, 0)
+        best = None
+        for i in range(1, len(w)):
+            a, b = w[:i], w[i:]
+            if self.word_freq.get(a) and self.word_freq.get(b):
+                ta, tb = self._stems(a), self._stems(b)
+                together = self.evaluate(('phrase', [a, b], None)) if ta and tb else ()
+                if together and (not rare or len(together) >= 5):
+                    score = min(self.word_freq[a], self.word_freq[b])
+                    if best is None or score > best[0]:
+                        best = (score, f'{a} {b}')
+        return best[1] if best else None
+
+    def _nearest(self, w, context, rare=False):
+        own = self.word_freq.get(w, 0)
+        grams = _bigrams(w)
+        counts = Counter()
+        for g in grams:
+            for cand in self.gram_index.get(g, ()):
+                counts[cand] += 1
+        max_d = 1 if len(w) < 6 else 2
+        best = None
+        for cand, shared in counts.items():
+            if shared / (len(grams) + len(_bigrams(cand)) - shared) < 0.3:
+                continue
+            if cand == w or abs(len(cand) - len(w)) > max_d:
+                continue
+            if rare and (self.word_freq[cand] < 10 * max(own, 1) or self.df.get(self._stems(cand), 0) < 5):
+                continue
+            d = edit_distance(w, cand)
+            if d > max_d:
+                continue
+            t = self._stems(cand)
+            overlap = len(context & set(self.postings.get(t, {}))) if context else 0
+            key = (d, -overlap, -self.word_freq[cand], cand)
+            if best is None or key < best:
+                best = key
+        return best[3] if best else None
 
     # ---- snippets ------------------------------------------------------
     def snippet(self, doc, terms, width=240):
@@ -225,6 +409,26 @@ class SearchIndex:
             if len(text) < width // 2 and best + 1 < len(sents):
                 text += ' ' + sents[best + 1]
         return highlight(trim(text, want, width), want)
+
+
+def _bigrams(word):
+    w = f'${word}$'
+    return {w[i:i + 2] for i in range(len(w) - 1)}
+
+
+def edit_distance(a, b):
+    """Damerau-Levenshtein distance (optimal string alignment): insertions,
+    deletions, substitutions, and transpositions of adjacent letters."""
+    prev2, prev = None, list(range(len(b) + 1))
+    for i in range(1, len(a) + 1):
+        cur = [i] + [0] * len(b)
+        for j in range(1, len(b) + 1):
+            cost = a[i - 1] != b[j - 1]
+            cur[j] = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)
+            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
+                cur[j] = min(cur[j], prev2[j - 2] + 1)
+        prev2, prev = prev, cur
+    return prev[-1]
 
 
 def trim(text, want, width):
