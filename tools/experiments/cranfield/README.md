@@ -35,3 +35,15 @@ example, no data needed) and ../search/ (BM25F worked example, and BM25F traced 
 index with bm25f_site.py, run from the repository root with the project's virtual environment).
 
 Set IR_DATASETS_HOME to control where the collection is cached.
+
+Retrieval-evaluation articles (test-collections, relevance-judgments, significance-testing,
+online-evaluation). evalruns.py defines twelve runs shared by the others; each script writes
+data/<name>.json for its figure script in tools/figures/:
+
+    python collection_stats.py    # Cranfield's structure; tuning BM25 on half the queries (30 splits)
+    python pooling.py             # pool depth, leave-one-out and narrow pools, kappa, simulated assessors
+    python significance.py        # t, sign, Wilcoxon, randomization, bootstrap; stemming; topic-set size
+    python interleaving_sim.py    # position bias and A/B vs team-draft interleaving with simulated users
+
+tools/experiments/online/online_examples.py (no data) has the A/B sample sizes and the
+team-draft traces.

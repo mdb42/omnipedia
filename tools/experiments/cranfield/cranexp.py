@@ -66,7 +66,8 @@ def ap(rank, judged):
     return s / R if R else 0
 def p_at(rank, judged, k=10): return sum(1 for d in rank[:k] if judged.get(d, 0) > 0) / k
 def gain(grade):
-    # Cranfield grades run 1 (complete answer) to 4 (minimum interest); -1 is no interest.
+    # Cranfield grades run 1 (complete answer) to 4 (minimum interest). The readme does not
+    # define -1; it is treated as judged nonrelevant (see the test-collections article).
     return 5 - grade if grade > 0 else 0
 def ndcg(rank, judged, k=10):
     dcg = sum(gain(judged.get(d, 0)) / math.log2(i + 1) for i, d in enumerate(rank[:k], 1))
