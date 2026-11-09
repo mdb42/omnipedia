@@ -250,20 +250,25 @@ INDICATORS = [
 ]
 
 
+def simulate():
+    """The fifty runs of part 3: their point sets, indicator scores and owning algorithm."""
+    rng = np.random.default_rng(SEED)
+    runs, scores, owner = [], [], []
+    for a, (_, gen) in enumerate(ALGORITHMS):
+        for _ in range(N_RUNS):
+            pts = gen(rng)
+            runs.append(pts)
+            scores.append([fn(pts) for _, fn, _ in INDICATORS])
+            owner.append(a)
+    return runs, np.array(scores), np.array(owner)
+
+
 def part3():
     print("\nPart 3. Five hypothetical algorithms, ten runs each, five indicators")
     print(f"Seed {SEED}; {N_POINTS} points per run before removing dominated ones; "
           f"HV reference point {HV_REF}.")
-    rng = np.random.default_rng(SEED)
     names = [n for n, _ in ALGORITHMS]
-    scores, owner = [], []
-    for a, (_, gen) in enumerate(ALGORITHMS):
-        for _ in range(N_RUNS):
-            pts = gen(rng)
-            scores.append([fn(pts) for _, fn, _ in INDICATORS])
-            owner.append(a)
-    scores = np.array(scores)
-    owner = np.array(owner)
+    _, scores, owner = simulate()
 
     print("\nMedian indicator value over the ten runs (HV larger is better; others smaller):")
     print(f"{'':<10}" + "".join(f"{ind:>9}" for ind, _, _ in INDICATORS))
@@ -321,7 +326,38 @@ def part3():
         print_ranks(names, all_ranks(c))
 
 
+# ---------------------------------------------------------------------------
+# Part 4: the smallest case, small enough to sort by hand
+# ---------------------------------------------------------------------------
+
+# Two algorithms, four runs each, scored on GD and IGD (both minimized). The values
+# are chosen by hand, not simulated, so that the Olympic rule and the other three disagree.
+SMALL_RUNS = [
+    ("X", "x1", 0.02, 0.20), ("X", "x2", 0.20, 0.03), ("X", "x3", 0.30, 0.30), ("X", "x4", 0.40, 0.45),
+    ("Y", "y1", 0.08, 0.08), ("Y", "y2", 0.10, 0.12), ("Y", "y3", 0.12, 0.10), ("Y", "y4", 0.09, 0.15),
+]
+
+
+def part4():
+    print("\nPart 4. Two algorithms, four runs each, two indicators (GD, IGD), sorted by hand")
+    V = np.array([[g, i] for _, _, g, i in SMALL_RUNS])
+    owner = np.array([0 if a == "X" else 1 for a, _, _, _ in SMALL_RUNS])
+    level = nondominated_levels(V)
+    for (a, r, g, i), lv in zip(SMALL_RUNS, level):
+        doms = [SMALL_RUNS[j][1] for j in range(len(V)) if dominates(V[j], V[[k for k in range(len(V)) if SMALL_RUNS[k][1] == r][0]])]
+        print(f"  {r}: GD {g:.2f}, IGD {i:.2f}, level {lv + 1}, dominated by {', '.join(doms) or 'none'}")
+    counts = level_counts(level, owner, 2)
+    print("  counts:", {"X": counts[0].tolist(), "Y": counts[1].tolist()})
+    cw = np.cumsum(counts, axis=1)
+    print("  cumulative:", {"X": cw[0].tolist(), "Y": cw[1].tolist()}, " totals:", cw.sum(axis=0).tolist())
+    lin, ex, ad = linear_scores(counts), exponential_scores(counts), adaptive_scores(counts)
+    for k, n in enumerate("XY"):
+        print(f"  {n}: linear {lin[k]}, exponential {ex[k]:.4f}, adaptive {ad[k]:.4f}")
+    print_ranks(["X", "Y"], all_ranks(counts))
+
+
 if __name__ == "__main__":
     part1()
     part2()
     part3()
+    part4()

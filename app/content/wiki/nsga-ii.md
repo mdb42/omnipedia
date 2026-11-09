@@ -44,6 +44,22 @@ Step 1 makes $N(N-1)/2$ comparisons of $M$ objectives each, $O(MN^2)$. In step 3
 
 In the example, the counts are $n = 0$ for A to E, $n_F = 1$ (dominated by B), $n_G = 2$ (B and C), $n_H = 1$ (D) and $n_I = 5$ (B, C, D, G and H). B dominates F, G and I; C dominates G and I; D dominates H and I; G and H each dominate I. The first front is {A, B, C, D, E}. Processing it, B lowers $n_F$ to 0 and C lowers $n_G$ to 0, and D lowers $n_H$ to 0, so the second front is {F, G, H}. Processing that, G and H lower $n_I$ from 2 to 0, and the third front is {I}.
 
+The whole procedure fits in one table. The columns $n$ and $S$ are the result of step 1; the next two columns show each count after the members of a front have been processed, with a dash once the point has been placed:
+
+| Point | $(f_1, f_2)$ | $n_p$ | $S_p$ | $n$ after front 1 | $n$ after front 2 | Front |
+|---|---|---|---|---|---|---|
+| A | (1, 8) | 0 | none | – | – | 1 |
+| B | (2, 5) | 0 | F, G, I | – | – | 1 |
+| C | (4, 4) | 0 | G, I | – | – | 1 |
+| D | (6, 2) | 0 | H, I | – | – | 1 |
+| E | (9, 1) | 0 | none | – | – | 1 |
+| F | (3, 7) | 1 | none | 0 | – | 2 |
+| G | (5, 5) | 2 | I | 0 | – | 2 |
+| H | (7, 3) | 1 | I | 0 | – | 2 |
+| I | (8, 6) | 5 | none | 2 | 0 | 3 |
+
+Two checks are worth making when tracing the procedure by hand. The column $n_p$ sums to the total length of the sets $S_p$, here 9, since each domination relation is counted once from each end. And every count reaches zero exactly when the last of the point's dominators has been placed, so a point's front is one more than the largest front among its dominators: I's dominators lie on fronts 1 and 2, so I lies on front 3. That rule is a useful definition of rank in its own right, and it shows why the fronts are layers. A point on front $k$ is dominated by some point on front $k - 1$, but never by a point on front $k$ or later.
+
 ## Crowding distance
 
 Within a front, NSGA-II prefers solutions in sparsely populated regions. It estimates density by the **crowding distance**, roughly the perimeter of the box whose corners are a solution's two neighbours along the front (Deb et al., 2002, §III-B). For a front $\mathcal{I}$ of $l$ solutions:
@@ -81,7 +97,36 @@ The algorithm starts from a random population $P_0$ of size $N$, sorted into fro
 
 The published pseudocode prints the loop condition in step 3 as "until $\lvert P_{t+1} \rvert + \lvert \mathcal{F}_i \rvert \le N$", but the accompanying text makes clear that fronts are admitted for as long as the condition holds, which is how the step is written here. Because parents compete with their offspring, a solution that is non-dominated in $R_t$ can only leave the population if at least $N$ other members of $R_t$ are also non-dominated, which is the elitism that NSGA had lacked. Sorting dominates the cost of a generation, $O(M(2N)^2) = O(MN^2)$. The sorting can stop as soon as the admitted fronts hold $N$ members.
 
+This elitism is weaker than it may sound. It guarantees that a non-dominated solution is never displaced by a dominated one, but when the first front alone holds more than $N$ members, crowding removes some non-dominated solutions, and nothing remembers them. Suppose the nine designs of the example were reduced to $N = 4$: C, the most crowded member of the first front, is discarded, and A, B, D and E survive. If a later offspring lands at $(4.5, 4.5)$, none of A, B, D or E dominates it, so it can enter the population, although C, which the algorithm once held, dominates it. The population has accepted a solution worse than one it had already found. With a fixed population size this cannot be ruled out, since some non-dominated solutions must be forgotten, and the bounded archives of algorithms such as SPEA2, described in [[multi-objective-evolutionary-algorithms|multi-objective evolutionary algorithms]], face the same problem whenever they are truncated.
+
 For the example with $N = 7$, the first front's five members fit ($5 \le 7$). The second front does not ($5 + 3 > 7$), so it is truncated to two members by crowding distance: F and H, with infinite distance, beat G, with 2. The survivors are A, B, C, D, E, F and H. G is rejected although neither F nor H dominates it, because it lies between the two solutions that hold the front's extremes. The script `tools/experiments/evolution/nsga2.py` in the site repository prints all of these counts, fronts and distances.
+
+{{figure: sorting-example.svg | The nine designs. Left: the three fronts, each drawn as the boundary of the region its members dominate; every point on a later front lies inside the region dominated by an earlier one. Right: the crowding cuboids (dashed) of the interior points of fronts 1 and 2, with each point's crowding distance, and the survivors for N = 7 filled. G's cuboid spans the whole second front, giving it the largest finite distance of all, yet it is rejected, because F and H are the front's boundary points and their infinite distance always wins.}}
+
+The demo below runs the same procedure step by step. It starts from the nine designs; drag any point, or select it and use the arrow keys, to see how the counts, fronts, distances and survivors change, and move the slider to change $N$.
+
+{{demo: nsga2-sorting | Fast non-dominated sorting, crowding distance and survivor selection on the nine designs. Step reveals one front at a time, with each point's remaining domination count in the table, then the crowding distances, then the survivors (hollow markers are rejected).}}
+
+Two experiments are worth trying. First, with the original points, lower $N$ to 4 and then 3. The first front no longer fits, and its members leave in order of crowding distance: C (0.9286) goes first, then B (0.9464), and the extremes A and E are never removed while an interior point remains. Second, reset and drag G to $(5, 3)$. G is now non-dominated and joins the first front, which grows to six members, and H, now dominated by G as well as D, stays on the second front with F. G's arrival also changes its neighbours' distances: C falls to 0.6607 and D to 0.7857, and G itself, squeezed between C and D, has the smallest, 0.5357. With $N = 7$, G survives with the whole first front. With $N = 5$, it is the first to go. A design that was rejected for being dominated is, after the move, rejected for being crowded. (F and H, both boundary points of the second front, tie at infinite distance; the demo, like the script, keeps whichever comes first in the front, a detail the paper leaves open.)
+
+### One generation on ZDT1, traced
+
+The example above is a hand-made set of nine points. In a real run the merged population $R_t$ holds $2N$ members, half of them parents and half their offspring. The script `tools/experiments/evolution/nsga2_trace.py` follows the first survivor selection of a small run: ZDT1 (defined below) with $n = 30$ variables, $N = 10$, the reference operators, and seed 0. The ten random parents $P_0$ and their ten offspring $Q_0$ form $R_0$, which sorts into fronts of 7, 6, 4 and 3 members. The first front fits, leaving three places for the six members of the second front, which are ranked by crowding distance within that front:
+
+| Member | Origin | $(f_1, f_2)$ | Crowding distance | Kept |
+|---|---|---|---|---|
+| f | parent | (0.010, 5.960) | $\infty$ | yes |
+| r | offspring | (0.927, 3.124) | $\infty$ | yes |
+| c | parent | (0.405, 4.563) | 1.009 | yes |
+| s | offspring | (0.688, 3.487) | 0.938 | no |
+| m | offspring | (0.177, 4.769) | 0.923 | no |
+| g | parent | (0.861, 3.312) | 0.388 | no |
+
+Values are rounded to three decimals. The two extremes survive as always, and c, which sits in the widest gap of the front, takes the last place. The new population $P_1$ holds six parents and four offspring; three of the offspring entered on the first front.
+
+{{figure: one-generation.svg | The first survivor selection of a run with N = 10 on ZDT1. Left: the 20 members of R0, parents as circles and offspring as triangles, sorted into four fronts, each drawn with its own colour and line style. Right: P1, with rejected members hollow and the crowding distances of the second front's members labelled. All seven first-front members survive, and three of the six second-front members join them.}}
+
+Several offspring share their $f_1$ value exactly with a parent, m with h for example. In ZDT problems $f_1 = x_1$, and a child keeps its parent's $x_1$ unless that variable is crossed, which happens with probability $0.9 \times 0.5$, or mutated, with probability $1/30$. Such a child differs from its parent only in $f_2$, and so it either dominates the parent or is dominated by it, which is why parents and offspring so often land on adjacent fronts at the same $f_1$, as on the left of the figure.
 
 ## Constrained domination
 
@@ -152,7 +197,31 @@ The basic operators did much worse:
 
 With the basic operators the populations were still far from the front after 250 generations, with GD around 0.15 to 0.28, and on ZDT2 the final first front held a median of only 83.5 of the 100 members.
 
+The difference is visible in the populations themselves. The script `nsga2_trace.py` reruns the ZDT1 experiment, the same 30 seeds and therefore the same runs, and records the GD of the population's first front after every generation.
+
+{{figure: zdt1-populations.svg | The population of the run with seed 0 on ZDT1 at generations 0, 10, 50 and 250, with the true front dashed. With the reference operators (left) the population has nearly reached the front by generation 50 and lies on it at 250. With the basic operators (right) it keeps a good spread, since selection is the same, but advances slowly: at generation 250 it is still above the front, at a distance the reference runs had passed by generation 50.}}
+
+{{figure: gd-by-generation.svg | Median GD of the first front over the 30 runs on ZDT1, by generation, with the interquartile range shaded (log scale). The basic operators improve slowly and never reach a GD of 0.01; the reference operators reach it in all 30 runs, at a median of generation 118, and the basic operators with exchange at a median of generation 73, after which they level off near 0.0005.}}
+
+Medians and interquartile ranges at selected generations, rounded to three significant figures:
+
+| Generation | Reference | Basic | Basic with exchange |
+|---|---|---|---|
+| 0 | 2.76 (2.69 to 2.84) | 2.76 (2.69 to 2.84) | 2.76 (2.69 to 2.84) |
+| 25 | 0.449 (0.421 to 0.495) | 2.15 (2.05 to 2.23) | 0.352 (0.331 to 0.376) |
+| 50 | 0.124 (0.105 to 0.144) | 1.81 (1.72 to 1.91) | 0.0679 (0.0574 to 0.0875) |
+| 100 | 0.0162 (0.0144 to 0.0185) | 1.29 (1.20 to 1.35) | 0.00228 (0.00207 to 0.00254) |
+| 250 | 0.00124 (0.00115 to 0.00140) | 0.278 (0.225 to 0.340) | 0.000525 (0.000371 to 0.000629) |
+
+The three variants start from the same random populations, so they agree at generation 0. By generation 25 the basic operators have reduced GD by about a fifth, and the other two by a factor of six or more.
+
 Adding only the exchange closed the whole gap: the basic operators with exchange did as well as the reference operators, slightly better in GD. So on these problems the bounded form of the distributions was not needed to reach the reference results, and the random assignment of values to children was. A likely explanation is this. Without the exchange, SBX with $\eta_c = 20$ makes children that are near-copies of their parents, each variable moved only slightly toward or away from the other parent's value, so progress toward $g = 1$ falls largely to mutation, which changes about one variable per child. With the exchange, each child takes about half of its crossed variables from the other parent's side, a recombination much like uniform crossover, and good values of different variables, found in different individuals, can be combined. The ZDT functions reward this, since $g$ is a sum over separate variables. The small edge of the basic-with-exchange variant may come from clipping, which places children exactly on the bound $x_i = 0$ where the optimum lies.
+
+The exchange is easiest to see with two variables. The script `nsga2_trace.py` crosses the parents $p_1 = (0.2, 0.7)$ and $p_2 = (0.7, 0.2)$ 4,000 times with $\eta_c = 20$, each variable crossed with probability 0.5 as in the experiment, and records the first child before mutation.
+
+{{figure: sbx-children.svg | Where SBX puts the first child of p1 = (0.2, 0.7) and p2 = (0.7, 0.2), 600 of 4,000 crossings drawn. Left: the basic operator keeps every child next to p1. Right: with the exchange, each crossed variable's value comes from the p2 side half the time, so children also appear at the two other corners of the box spanned by the parents, (0.2, 0.2) and (0.7, 0.7), combining one variable from each parent.}}
+
+Without the exchange, every child lay nearer $p_1$ than $p_2$ in both variables, and 26% were exact copies of $p_1$, the crossings in which neither variable was crossed. With it, 57% lay nearer $p_1$ in both variables, 37% took one variable from the $p_2$ side, and 7% took both. These are close to the values expected when each variable independently ends up on the $p_2$ side with probability $0.5 \times 0.5 = 0.25$: $0.75^2 = 56\%$, $2 \times 0.75 \times 0.25 = 38\%$ and $0.25^2 = 6\%$, rounded. In 30 dimensions the same mechanism moves about a quarter of the variables of a crossed pair to the other parent's side, which is what lets good values found in different individuals meet in one.
 
 ### Comparison with the paper
 

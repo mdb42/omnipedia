@@ -142,6 +142,8 @@ a:hover { text-decoration: underline; }
     border-radius: 4px;
     padding: 0.15em 0.4em;
 }
+/* Long inline paths and identifiers may break rather than widen the page on phones. */
+.prose :not(pre) > code { overflow-wrap: anywhere; }
 
 /* Code blocks */
 .prose pre, pre {
