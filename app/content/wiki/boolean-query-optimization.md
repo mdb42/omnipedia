@@ -1,6 +1,6 @@
 ---
 title: Optimizing Boolean Queries
-summary: Choosing the order in which to evaluate a Boolean query. Processing terms by increasing document frequency, estimating the size of OR clauses, where to apply NOT, rewriting queries with Boolean identities, and why ordering matters most when combined with search-based intersection.
+summary: Choosing the order in which to evaluate a Boolean query. Processing terms by increasing document frequency, estimating the size of OR clauses, where to apply NOT, rewriting queries with Boolean identities, why ordering matters most when combined with search-based intersection, general cost bounds, and the plans measured on random postings with every intermediate result size.
 tags: information retrieval, Boolean retrieval, query processing, optimization
 topic: boolean-retrieval
 ---
@@ -28,9 +28,37 @@ The effect of the order can be bounded for the frequencies above, $\mathit{df}_a
 
 With a plain [[postings-intersection|linear merge]], the order changes the worst case only modestly, because every long list is scanned to the end in either plan. The large gain comes from combining the order with intersection by search: once the intermediate result is small, each of its few documents can be looked up in the long list in logarithmic time. With search, the two orders differ by a factor of about fifty. Ordering and search-based intersection work together. Neither achieves much without the other.
 
+### The bounds in general
+
+The same reasoning gives bounds for any conjunction. Sort the $t$ terms so that $f_1 \le f_2 \le \dots \le f_t$, where $f_i$ is the document frequency of the $i$-th, and write $r_i$ for the size of the intermediate result after the first $i$ terms have been intersected. Every $r_i \le f_1$, since an intersection is no longer than its shorter input. Step $i$ intersects a result of size $r_{i-1}$ with a list of size $f_i$, so
+
+$$\text{merge cost} \le \sum_{i=2}^{t} (r_{i-1} + f_i) \le (t - 1)\, f_1 + \sum_{i=2}^{t} f_i,$$
+
+$$\text{search cost} \approx \sum_{i=2}^{t} r_{i-1} \log_2 f_i \le f_1 \sum_{i=2}^{t} \log_2 f_i.$$
+
+The merge bound is dominated by the sum of all the list lengths, which no order can avoid, since each list is read to the end. The search bound is proportional to the shortest list, $f_1$, and only logarithmic in the others, so it is the search bound that the choice of first term controls. A third saving applies to both: if any intermediate result is empty, evaluation stops, because nothing can survive later intersections. Manning, Raghavan, and Schütze's algorithm (2008, Figure 1.7) stops in this way, and starting with the rarest terms makes an early empty result more likely.
+
+### Measured on random postings
+
+The bounds assume the worst intermediate sizes. The actual sizes depend on how the terms co-occur. If terms occur independently, a document contains both $a$ and $b$ with probability $(\mathit{df}_a / N)(\mathit{df}_b / N)$, so the expected size of their intersection in a collection of $N$ documents is
+
+$$|a \cap b| \approx \frac{\mathit{df}_a \, \mathit{df}_b}{N}.$$
+
+With $N = 1{,}000{,}000$ and the frequencies above, that gives $|a \cap b| \approx 100$, $|a \cap c| \approx 500$, $|b \cap c| \approx 50{,}000$, and $|a \cap b \cap c| \approx 50$. To check the plans against these sizes, each term's documents were drawn at random from a million, and each plan was run with the merge, binary search, and galloping search of [[postings-intersection|intersecting postings lists]], counting docID comparisons. In each step, the shorter of the two inputs is searched for in the longer. The table gives medians over 30 seeded runs; the interquartile ranges are within 2 percent of the medians for the costs.
+
+| Plan | First result (median) | Final result (median) | Merge | Binary search | Galloping |
+|---|---|---|---|---|---|
+| $(a \cap b) \cap c$ | 104 | 51 | 598,260 | 17,082 | 15,117 |
+| $(a \cap c) \cap b$ | 498 | 51 | 600,315 | 25,182 | 24,576 |
+| $(b \cap c) \cap a$ | 49,972 | 51 | 600,906 | 1,784,374 | 464,593 |
+
+Four things stand out. The merge costs about 600,000 comparisons whatever the order, as the bound predicts. The rarest-first plan, $(a \cap b) \cap c$, is the cheapest with search, and the plan that starts with the two common terms costs about a hundred times as much with binary search. The rarest-first plan with binary search costs about half its bound of 35,500, because the intermediate result is about 100 documents, not the 1,000 the bound allows. And galloping softens the penalty of a bad plan, cutting the cost of $(b \cap c)$ by a factor of almost four over binary search, because intersecting 100,000 entries with 500,000 is a case of similar lengths, where galloping behaves like a merge. The script is `tools/experiments/boolean/query_optimization.py`.
+
+Real terms are not independent. *San* and *Francisco* co-occur far more often than their frequencies predict, and two words from unrelated fields far less. The rarest-first rule does not depend on the estimate, since it uses only the guaranteed bound $r_i \le f_1$, which is one reason it is the standard heuristic.
+
 ## Mixed queries: estimating OR clauses
 
-Queries in [[boolean-model|conjunctive normal form]], an AND of OR clauses, are common in practice. Their clauses must be ordered too, but the size of an OR clause's result is not stored anywhere. It must be estimated. The size of `A OR B` lies between $\max(\mathit{df}_A, \mathit{df}_B)$, if one term's documents include all of the other's, and $\mathit{df}_A + \mathit{df}_B$, if the two never co-occur. The usual estimate is the sum, a conservative upper bound.
+Queries in [[boolean-model|conjunctive normal form]], an AND of OR clauses, are common in practice. Their clauses must be ordered too, but the size of an OR clause's result is not stored anywhere. It must be estimated. The size of `A OR B` lies between $\max(\mathit{df}_A, \mathit{df}_B)$, if one term's documents include all of the other's, and $\mathit{df}_A + \mathit{df}_B$, if the two never co-occur. The usual estimate is the sum, a conservative upper bound (Manning, Raghavan, and Schütze, 2008, §1.3). If the collection size $N$ is known and the terms are assumed independent, inclusion and exclusion give a closer estimate, $\mathit{df}_A + \mathit{df}_B - \mathit{df}_A \, \mathit{df}_B / N$, which subtracts the documents expected to contain both. For rare terms the correction is negligible, and the sum serves as well.
 
 An exercise in Manning, Raghavan, and Schütze (2008, §1.3) uses the query
 

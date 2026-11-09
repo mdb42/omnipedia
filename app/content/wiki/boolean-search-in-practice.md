@@ -1,6 +1,6 @@
 ---
 title: Boolean Search in Practice
-summary: Where Boolean retrieval is used today and how it has been extended. Professional query languages with truncation and proximity operators, the evidence comparing Boolean and ranked search, extended Boolean and fuzzy models that grade matches, required and optional clauses in modern engines, and the implicit AND of web search.
+summary: Where Boolean retrieval is used today and how it has been extended. Professional query languages with truncation and proximity operators, the evidence comparing Boolean and ranked search, extended Boolean and fuzzy models that grade matches, with the p-norm's limit derived and five documents ranked at several values of p, required and optional clauses in modern engines, and the implicit AND of web search.
 tags: information retrieval, Boolean retrieval, legal search, web search
 topic: boolean-retrieval
 ---
@@ -11,7 +11,17 @@ A lawyer looking for cases about whether a host is liable for injuries caused by
 host! /p (responsib! liab!) /p (intoxicat! drunk!) /p guest
 ```
 
-This is a Boolean query in the language of Westlaw's "terms and connectors" search (Manning, Raghavan, and Schütze, 2008, §1.4). The `!` truncates a word, so `liab!` matches *liable* and *liability*. A space between words means OR, not AND. `/p` requires its operands to appear in the same paragraph, and `/s` in the same sentence. Every part of the query is under the searcher's control, and every retrieved case can be explained by the terms it matched. Such queries are written by trained professionals, often over many iterations, and they remain in heavy use decades after ranked retrieval became the default elsewhere.
+This is a Boolean query in the language of Westlaw's "terms and connectors" search (Manning, Raghavan, and Schütze, 2008, §1.4). The `!` truncates a word, so `liab!` matches *liable* and *liability*. A space between words means OR, not AND. `/p` requires its operands to appear in the same paragraph, and `/s` in the same sentence. Read piece by piece:
+
+| Part | Meaning |
+|---|---|
+| `host!` | any word beginning *host*: host, hosts, hosted, but also hostage and hostile, which the query accepts too; requiring the other terms in the same paragraph makes such false matches rare |
+| `/p` | the terms on either side must occur in the same paragraph |
+| `(responsib! liab!)` | *responsib-* OR *liab-*: responsible, responsibility, liable, liability |
+| `(intoxicat! drunk!)` | *intoxicat-* OR *drunk-*: intoxicated, intoxication, drunk, drunken |
+| `guest` | the word *guest* |
+
+Without the paragraph conditions, the query is a conjunction of four concepts, each written as an OR of variants, `host* AND (responsib* OR liab*) AND (intoxicat* OR drunk*) AND guest`. That is the [[boolean-model|conjunctive normal form]] expert searchers favour. The `/p` connectors then tighten each AND to co-occurrence within a paragraph, which requires a [[phrase-queries|positional index]] that records paragraph boundaries. Every part of the query is under the searcher's control, and every retrieved case can be explained by the terms it matched. Such queries are written by trained professionals, often over many iterations, and they remain in heavy use decades after ranked retrieval became the default elsewhere.
 
 This article surveys how the [[boolean-model|Boolean model]] is used and extended in practice: in professional query languages, in the long comparison between Boolean and ranked retrieval, in models that give Boolean queries graded scores, and in the query handling of modern search engines.
 
@@ -65,7 +75,31 @@ The parameter $p$ controls how strict the operators are. For a document containi
 | 5 | 0.129 | 0.871 |
 | 50 | 0.014 | 0.986 |
 
-At $p = 1$, AND and OR are the same, both equal to the average of the weights, as in a vector space model. As $p$ grows, AND approaches the strict Boolean answer of 0 for a document missing a term, and OR approaches 1 for a document containing any term. In the limit $p \to \infty$, the p-norm operators become exactly the minimum and maximum of the fuzzy-set model. Intermediate values give partial credit: a document missing one term of a conjunction is ranked below one that has both, but above one that has neither. The model performed well in experiments but was rarely adopted in commercial systems, which tended to keep strict Boolean semantics for filtering and use separate functions for ranking.
+At $p = 1$, AND and OR are the same, both equal to the average of the weights, as in a vector space model. As $p$ grows, AND approaches the strict Boolean answer of 0 for a document missing a term, and OR approaches 1 for a document containing any term. In the limit $p \to \infty$, the p-norm operators become exactly the minimum and maximum of the fuzzy-set model. Intermediate values give partial credit: a document missing one term of a conjunction is ranked below one that has both, but above one that has neither.
+
+The limit follows from a short argument. Let $w_{\max}$ be the largest weight. Every term of the OR sum is at most $w_{\max}^p$, and at least one equals it, so
+
+$$\frac{w_{\max}^p}{n} \le \frac{w_1^p + \dots + w_n^p}{n} \le w_{\max}^p, \qquad\text{hence}\qquad \frac{w_{\max}}{n^{1/p}} \le \mathrm{sim}_{\mathrm{OR}} \le w_{\max}.$$
+
+As $p \to \infty$, $n^{1/p} \to 1$, so $\mathrm{sim}_{\mathrm{OR}} \to w_{\max}$. The AND formula applies the same mean to the complements $1 - w_i$, whose largest value is $1 - w_{\min}$, so $\mathrm{sim}_{\mathrm{AND}} \to 1 - (1 - w_{\min}) = w_{\min}$. Large $p$ makes the mean attend only to the extreme weight, which for AND is the worst-matched term.
+
+### Ranking five documents
+
+The effect on a ranking shows best with several documents. Take a query `t1 AND t2` and five documents with these term weights:
+
+| Document | $w_1$ | $w_2$ | Strict Boolean | $p = 1$ | $p = 2$ | $p = 5$ | $p = \infty$ |
+|---|---|---|---|---|---|---|---|
+| A | 1.0 | 1.0 | match | 1.000 | 1.000 | 1.000 | 1.000 |
+| B | 0.8 | 0.6 | match | 0.700 | 0.684 | 0.650 | 0.600 |
+| C | 1.0 | 0.0 | no match | 0.500 | 0.293 | 0.129 | 0.000 |
+| D | 0.5 | 0.5 | match | 0.500 | 0.500 | 0.500 | 0.500 |
+| E | 0.3 | 0.2 | match | 0.250 | 0.248 | 0.243 | 0.200 |
+
+Strict Boolean retrieval returns A, B, D, and E as an unordered set and drops C, which lacks $t_2$ entirely. The p-norm ranks all five. At $p = 1$, C ties with D: a perfect match on one term and none on the other averages to the same 0.5 as a half match on both. At $p = 2$, C falls below D, and from $p = 5$ on it falls below E, a weak match on both terms. Throughout, D scores exactly 0.5, because a document with equal weights has the same mean for every $p$. The parameter thus sets how heavily a missing term is penalized, from not at all ($p = 1$) to completely ($p = \infty$). For `t1 OR t2` the movement is reversed: C rises from 0.500 at $p = 1$ to 0.871 at $p = 5$ and passes B, since one strong match is what OR rewards.
+
+{{figure: pnorm-contours.svg | Curves along which a two-term AND (left) and OR (right) scores exactly 0.5, for p from 1 to infinity, with the five documents placed by their weights. At p = 1 both curves are the same diagonal. As p grows, the AND curve bends toward the corner at (0.5, 0.5), so documents near the axes, such as C, fall below it; the OR curve bends the other way, so C rises above it. D lies on every curve.}}
+
+Points above and to the right of a curve score more than 0.5. The figure makes the geometry of the model visible: p-norm AND rewards balance across terms, and OR rewards the single best term, with $p$ controlling how strongly. All the scores in this section come from `tools/experiments/boolean/pnorm.py`. The model performed well in experiments but was rarely adopted in commercial systems, which tended to keep strict Boolean semantics for filtering and use separate functions for ranking.
 
 ## Required and optional clauses
 
