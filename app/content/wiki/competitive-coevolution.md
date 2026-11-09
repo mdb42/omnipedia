@@ -23,7 +23,13 @@ Coevolutionary systems come in two arrangements. In a **one-population** system,
 
 An early and widely cited demonstration that coevolution can improve an optimizer came from Danny Hillis (1990), on a problem with a long history. A **sorting network** sorts $n$ numbers with a fixed sequence of compare-exchange operations, each of which compares the values on two lines and swaps them if they are out of order. For 16 inputs, Bose and Nelson gave a 65-comparator network in 1962. Batcher, and independently Floyd and Knuth, reduced this to 63 in 1964; Shapiro found 62 in 1969, and Green found 60 later the same year. Hillis cites Green's 60 as the best known.
 
-A network can be checked exactly, because by the 0-1 principle it sorts every input if and only if it sorts all $2^{n}$ sequences of zeros and ones, 65,536 for 16 inputs. Hillis evolved candidate networks, scoring each by the fraction of test inputs it sorted, in populations of 65,536 individuals on a Connection Machine, for up to 5,000 generations. The genotype was diploid, so a network had between 60 and 120 comparators; individuals lived on a two-dimensional toroidal grid and mated with nearby individuals; the better half survived each generation (truncation selection at 50%). Because most known minimal 16-input networks begin with the same 32 comparators, the initial population was homozygous for those 32, with the rest random. The search therefore began from the shared first half of the known solutions, a detail that matters when reading the result.
+A small network shows how the operations work. The network below sorts four inputs with five comparators. Each vertical bar compares the values on its two wires and leaves the smaller on the upper wire. Following the input $(3, 1, 4, 2)$ from left to right: the first comparator swaps 3 and 1, giving $(1, 3, 4, 2)$; the second swaps 4 and 2, giving $(1, 3, 2, 4)$; the third and fourth find their pairs already in order; and the last swaps the middle two, giving $(1, 2, 3, 4)$. The sequence of comparators is fixed in advance and does not depend on the data, which is what makes such networks attractive in hardware, and what makes them a natural genome: a list of wire pairs.
+
+{{figure: sorting-networks.svg | Left: a four-input sorting network traced on the input 3, 1, 4, 2; numbers in orange mark the comparators that swapped their values, and the output on the right is sorted. Right: a 19-comparator network for eight inputs, the size of the smallest known, drawn so that comparators that touch disjoint wires share a column; it needs six such parallel steps.}}
+
+A network can be checked exactly, because of the **0-1 principle**: a comparator network sorts every input if and only if it sorts all $2^{n}$ sequences of zeros and ones, 65,536 for 16 inputs rather than $16!$, about $2 \times 10^{13}$, permutations. The reason is that a comparator commutes with any non-decreasing function $g$ applied to every value: comparing $g(a)$ and $g(b)$ puts $g(\min(a, b))$ on the upper wire and $g(\max(a, b))$ on the lower. If a network leaves some input unsorted, with a larger value $x$ above a smaller $y$ on its output wires, then thresholding every value at $y$ (1 if greater than $y$, 0 otherwise) gives a binary input whose output has a 1 above a 0, so the network also fails on that binary input. Removing the last comparator of the four-input network illustrates it. The shortened network fails 16 of the 24 permutations, every one of them leaving $(1, 3, 2, 4)$, and it fails exactly the four binary inputs 0101, 0110, 1001 and 1010, each producing 0101. Thresholding the failed output $(1, 3, 2, 4)$ at 2 gives 0101 (these examples are computed by `tools/experiments/evolution/competitive_examples.py`).
+
+Hillis evolved candidate networks, scoring each by the fraction of test inputs it sorted, in populations of 65,536 individuals on a Connection Machine, for up to 5,000 generations. The genotype was diploid, so a network had between 60 and 120 comparators; individuals lived on a two-dimensional toroidal grid and mated with nearby individuals; the better half survived each generation (truncation selection at 50%). Because most known minimal 16-input networks begin with the same 32 comparators, the initial population was homozygous for those 32, with the rest random. The search therefore began from the shared first half of the known solutions, a detail that matters when reading the result.
 
 Without coevolution, the best networks found had 65 comparators, no better than Bose and Nelson's. Hillis identified two sources of waste. Populations converged on a few local optima and stopped there, and after the first generations most randomly chosen test cases were sorted correctly by almost every network, so they no longer distinguished good networks from bad ones.
 
@@ -33,11 +39,37 @@ His remedy was a second population. **Hosts** were sorting networks; **parasites
 
 Robert Axelrod's work on the **iterated prisoner's dilemma** is the other early landmark, from political science rather than computing. In each round two players simultaneously cooperate or defect. Mutual cooperation pays each 3, mutual defection 1, and a defector facing a cooperator receives 5 while the cooperator receives 0. In a single round defection is always the better reply, but over many rounds two players who cooperate do better than two who defect.
 
+| | Opponent cooperates | Opponent defects |
+|---|---|---|
+| **Cooperate** | 3 | 0 |
+| **Defect** | 5 | 1 |
+
+(Payoff to the row player.) Whatever the opponent does, defecting pays 2 more than cooperating against a cooperator and 1 more against a defector, which is why a single round has defection as its only equilibrium. Repetition changes this, because a player's moves can now depend on what the other did before. **Tit for tat** cooperates on the first move and then copies the opponent's previous move. Against a player who always defects, it is exploited exactly once: over five rounds the moves are CDDDD against DDDDD, and the scores 4 against 9. Against itself, it cooperates throughout and earns 3 per round.
+
 Axelrod (1980a) invited game theorists to submit strategies to a round-robin computer tournament. The 14 entries and a random strategy played each other, and the winner was the simplest entry, **tit for tat**, submitted by Anatol Rapoport: cooperate on the first move, then copy the opponent's previous move. A second tournament drew 62 entries from six countries, and tit for tat, again submitted by Rapoport, won again (Axelrod, 1980b). A strategy's tournament score is relative fitness in its plainest form.
 
 Axelrod then let a [[simple-genetic-algorithm|genetic algorithm]] search for strategies (Axelrod, 1997, ch. 1, first published in 1987). A strategy was a rule for the next move given the last three moves of both players: $4^3 = 64$ possible histories, each with a gene for cooperate or defect, plus six genes for the hypothetical history before the game began, 70 genes in all. In the first experiments the environment was fixed: each of 20 individuals played games of 151 moves against eight strategies from the second tournament, chosen because scores against these eight predicted scores against the full field. In 40 runs of 50 generations, most of the evolved populations resembled tit for tat, and in 11 runs the median strategy did substantially better than tit for tat by exploiting one of the eight representatives, at the cost of somewhat less cooperation with two others.
 
 In a second experiment the environment was the evolving population itself: each individual played every other member of its population, a one-population competitive coevolution. In a typical one of the ten runs, the population first moved away from cooperation, since defection is the best reply to unresponsive opponents, and average scores fell. After about 10 to 20 generations, strategies that reciprocated cooperation appeared, did well against each other without being exploited for long, and spread, and the average score rose again. The decline and recovery happened with no change in the rules of the game, only in the population that defined each strategy's fitness.
+
+Three fixed strategies are enough to see why the order of events makes sense. Take ALLC (always cooperate), ALLD (always defect) and tit for tat (TFT), and games of 151 moves as in Axelrod's experiments. The score of the row strategy against the column strategy is:
+
+| | ALLC | ALLD | TFT |
+|---|---|---|---|
+| **ALLC** | 453 | 0 | 453 |
+| **ALLD** | 755 | 151 | 155 |
+| **TFT** | 453 | 150 | 453 |
+
+No row is best against every column. ALLD is the best reply to ALLC, and TFT and ALLC are the best replies to TFT. A strategy's fitness is therefore its average over whatever opponents the population contains, and the ranking changes with the population. Averaging the rows with the shares of the three strategies as weights (computed by `competitive_examples.py`, one decimal):
+
+| Shares of ALLC, ALLD, TFT | ALLC | ALLD | TFT |
+|---|---|---|---|
+| 0.8, 0.1, 0.1 | 407.7 | **634.6** | 422.7 |
+| 0.1, 0.8, 0.1 | 90.6 | **211.8** | 210.6 |
+| 0.1, 0.45, 0.45 | 249.2 | 213.2 | **316.6** |
+| 0.1, 0.1, 0.8 | 407.7 | 214.6 | **422.7** |
+
+In a population of unconditional cooperators, defection pays best and spreads, as in the first phase of Axelrod's coevolutionary runs. Once defectors dominate, they mostly meet each other and earn 1 per move, and the comparison that matters is between ALLD and TFT. TFT loses only one move to each defector and earns 3 per move against its own kind. In a population of just these two, TFT's average exceeds ALLD's when its share $x$ satisfies $453x + 150(1 - x) > 155x + 151(1 - x)$, that is, when $x > 1/299 \approx 0.0033$. A third of a percent of reciprocators, meeting each other, is enough for them to outscore the defectors. These are fixed strategies and expected scores, not Axelrod's evolving 70-gene rules, but they show the mechanism he described: the fitness of a strategy is set by the population it lives in, and the population is set by the fitness of its strategies.
 
 ## Keeping the arms race going
 
@@ -54,6 +86,8 @@ A parasite that every host beats is worth little; one that only a single host be
 ### Shared sampling
 
 Playing every host against every parasite is expensive, so hosts are usually tested against a sample of parasites. A random sample wastes contests on weak parasites, and a sample of the parasites with the highest fitness tends to draw many near-copies from one niche. **Shared sampling** builds the sample greedily. Each candidate parasite's score is a sum over the opponents it beat in the previous generation, with opponent $k$ counted as $1/(1 + b_k)$, where $b_k$ is the number of parasites already in the sample that beat $k$. The highest-scoring parasite is added and the counts are updated. Each new member of the sample is therefore one that beats opponents the sample so far does not cover.
+
+A small example of our own shows the difference. Five hosts, $A$ to $E$, and three candidate parasites: parasite 1 beat hosts $A$, $B$ and $C$ in the previous generation, parasite 2 is a near-copy that beat the same three, and parasite 3 beat $D$ and $E$. A sample of two chosen by number of hosts beaten takes parasites 1 and 2, with 3 wins each, and tests nothing that would trouble $D$ or $E$. Shared sampling starts the same way. With the sample empty, every $b_k$ is 0, the scores are 3, 3 and 2, and parasite 1 enters. Now $b_A = b_B = b_C = 1$, so each of parasite 2's wins counts $1/2$ and its score falls to $3/2$, while parasite 3's wins are over hosts no sampled parasite beats and still count 1 each, for a score of 2. Parasite 3 enters, and the sample of two covers all five hosts.
 
 ### Hall of fame
 
@@ -124,7 +158,11 @@ At the end of the runs:
 | Coevolve | 0.935 [0.887, 0.959] | 0.978 [0.964, 0.984] | 16 of 30 | 1 |
 | Hall | 0.927 [0.885, 0.950] | 0.970 [0.961, 0.979] | 7 of 30 | 0 |
 
-(Values are medians with the interquartile range in brackets.) Four observations, all specific to this setup:
+(Values are medians with the interquartile range in brackets.)
+
+{{figure: relative-external.svg | Medians over 30 runs, with interquartile bands, of three measures per generation. With a fixed test set (top left) the score on the tests the algorithm sees climbs above 0.9 while the mean external score stops near 0.75: the two measures separate within 50 generations. With fresh random tests and with coevolving parasites the score on the tests and the external score stay together near 0.8, and the best network in the population (dotted) climbs highest under coevolution.}}
+
+Four observations, all specific to this setup:
 
 **The fixed test set shows the measures diverging.** The score on the 16 training tests rose from 0.48 to 0.91, while the mean external score reached 0.75 by generation 50 and then stayed between 0.74 and 0.76, and the median best network in the population reached 0.923 at generation 50 and never exceeded it. For the last 450 generations the algorithm reported a training score above 0.9 while making no progress on the actual problem. The fixed tests became the easy tests Hillis described: once the population sorted them, they no longer separated good networks from bad.
 
