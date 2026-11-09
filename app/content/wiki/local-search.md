@@ -12,9 +12,9 @@ This topic treats local search on its own terms before populations enter the pic
 
 ## Articles
 
-- [[hill-climbing|Hill climbing]]: first-improvement, steepest-ascent, first-choice, and stochastic variants; local optima, plateaus, and ridges; and the (1+1) evolutionary algorithm as a hill climber with a global mutation operator.
-- [[escaping-local-optima|Escaping local optima]]: sideways moves, random restarts, simulated annealing, tabu search, and iterated local search, compared at equal evaluation budgets, and why a population is another answer to the same problem.
-- [[hill-climbing-8-queens-8-puzzle|Hill climbing on 8-queens and the 8-puzzle]]: the course's first assignment rebuilt as a reproducible experiment, with success rates, the effect of sideways moves and restarts, and why plateaus and local minima defeat it on the 8-puzzle.
+- [[hill-climbing|Hill climbing]]: first-improvement, steepest-ascent, first-choice, and stochastic variants, traced step by step on a small grid and measured on a 100-city tour; local optima, plateaus, and ridges, with their basins of attraction drawn; and the (1+1) evolutionary algorithm as a hill climber with a global mutation operator.
+- [[escaping-local-optima|Escaping local optima]]: sideways moves, random restarts, simulated annealing, tabu search, and iterated local search, compared at equal evaluation budgets, and why a population is another answer to the same problem. Includes the Boltzmann distribution behind annealing, Hajek's cooling condition worked exactly on a small example, a traced tabu search, and an interactive comparison of hill climbing and annealing.
+- [[hill-climbing-8-queens-8-puzzle|Hill climbing on 8-queens and the 8-puzzle]]: the course's first assignment rebuilt as a reproducible experiment, with success rates, the effect of sideways moves and restarts, and why plateaus and local minima defeat it on the 8-puzzle. Includes worked boards and an interactive 8-queens board that shows the heuristic value of every move.
 
 ## Related topics
 
