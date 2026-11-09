@@ -20,12 +20,31 @@ A NEAT genome has two lists. **Node genes** name the network's inputs, outputs a
 
 The network it expresses has the direct connections from inputs 1 and 3 to the output, and paths from inputs 1 and 2 through hidden node 5. The disabled gene 2→4 records a connection that a mutation split.
 
+{{figure: genome-and-network.svg | The six-gene genome as NEAT stores it, and the network it expresses. Node genes list the neurons; each connection gene names its two endpoints and carries an innovation number in the top corner. Gene 2 is disabled (dashed box): it stays in the genome, so its history is kept, but the network has only a dotted trace where the connection 2→4 used to be.}}
+
+Unlike the [[fixed-topology-neuroevolution|fixed-topology genome]], where position 7 always means the same weight, a NEAT genome has no fixed positions. Its length changes as the network grows, and two genomes of the same length can describe different networks. What gives a gene its identity is its innovation number, described below.
+
 **Mutation** changes weights, as in any neuroevolution system, and it changes structure in two ways:
 
 - **Add connection.** A new connection gene with a random weight joins two previously unconnected nodes.
 - **Add node.** An existing connection is split: the old gene is disabled, a new node is placed where the connection was, and two new connection genes are added. The connection into the new node gets weight 1 and the connection out of it gets the old connection's weight.
 
+{{figure: structural-mutations.svg | The two structural mutations applied to the six-gene genome, with the genes and connections they create outlined in yellow. Adding a connection appends one gene. Adding a node disables the gene it splits (gene 3, 3→4), adds node 6, and appends two genes, 3→6 with weight 1 and 6→4 with the old weight. Each new gene takes the next innovation number from a global counter; in a run, this genome's new genes would carry whatever numbers the counter had reached, not necessarily 7 and 8.}}
+
 The add-node rule is chosen to change the network's function as little as possible. The new node does add a nonlinearity, so the function changes slightly, but the node is connected and working from the start, rather than being dead structure that would have to be wired in later.
+
+### How much an added node changes the function
+
+"Slightly" depends on the activation function and on the signals involved, and a small example shows how much. Take a minimal XOR genome, the starting point of every run below: inputs $x_1$ and $x_2$, a bias input fixed at 1, and one output, with weights 2 from each input and $-1$ from the bias. Through the steepened sigmoid $s(z) = 1/(1 + e^{-4.9z})$ it computes OR. Splitting its connection from $x_1$ disables that gene and routes $x_1$ through a new hidden node $h = s(1 \cdot x_1)$, whose output reaches the output unit with the old weight 2. The values, from `tools/experiments/evolution/neat_worked.py` (Part 1), rounded to four decimals:
+
+| $x_1$ | $x_2$ | output before | $h = s(x_1)$ | output after |
+|---|---|---|---|---|
+| 0 | 0 | 0.0074 | 0.5000 | 0.5000 |
+| 0 | 1 | 0.9926 | 0.5000 | 0.9999 |
+| 1 | 0 | 0.9926 | 0.9926 | 0.9921 |
+| 1 | 1 | 1.0000 | 0.9926 | 1.0000 |
+
+Where $x_1 = 1$ the new path passes almost the same signal as the old connection, since $s(1) = 0.9926$, and the outputs barely move. Where $x_1 = 0$ the old connection carried $2 \times 0 = 0$, but the new node outputs $s(0) = 0.5$, so the path now carries $2 \times 0.5 = 1$, and the output for $(0, 0)$ jumps from 0.0074 to 0.5. The fitness falls from 8.8674 to 6.2101. The rule would preserve the function exactly only if the new node passed its input through unchanged, which a sigmoid centred at zero never does. This is the cost that the next section's markings cannot remove and that [[speciation-in-neat|speciation]] exists to absorb: the mutated network is worse than its parent until its new weights are tuned, here by a bias into the new node or a change in the weights around it.
 
 ## Historical markings
 
@@ -45,9 +64,17 @@ The paper's Figure 4 crosses these two parents. Nodes 1 to 3 are inputs, 4 the o
 | Parent 2 | 1→4 | 2→4 off | 3→4 | 2→5 | 5→4 off | 5→6 | 6→4 | | 3→5 | 1→6 |
 | Kind | match | match | match | match | match | disjoint | disjoint | disjoint | excess | excess |
 
+{{figure: crossover-alignment.svg | The parents of the paper's Figure 4 lined up by innovation number, with the two children the rules produce. The dotted line marks parent 1's largest innovation number, 8: unmatched genes to its left are disjoint, those to its right excess. With equal fitness the paper's child keeps every gene; when parent 1 is fitter, the child keeps only parent 1's unmatched gene 8 and so has parent 1's shape. Genes 2 and 5 are disabled in at least one parent, so each is disabled in the child with probability 0.75.}}
+
 Parent 1's largest number is 8. Genes 1 to 5 match. Genes 6 and 7, present only in parent 2, and gene 8, present only in parent 1, lie within both parents' ranges and are disjoint. Genes 9 and 10 lie beyond parent 1's largest number and are excess. In parent 2, gene 5 (5→4) is disabled and genes 6 and 7 route the same path through a new node 6: the trace of an add-node mutation. Both lineages also added connections of their own (gene 8 in parent 1, genes 9 and 10 in parent 2).
 
 In the figure the parents are equally fit, and the caption states that in that case disjoint and excess genes are also inherited at random; the offspring shown has all ten genes. Without any analysis of the networks' shapes, the child combines the structure the parents share with the structure each added. The reimplementation (`tools/experiments/evolution/neat_xor.py`, Part 1) follows the same rules but, for equal fitness, includes each disjoint or excess gene with probability 0.5 rather than all of them. With numpy seed 0 the equal-fitness child received genes 1 to 5 and, of the five unmatched genes, only gene 10 (1→6); its gene 5 came out disabled, as the 75% rule makes likely when one parent has it disabled. When parent 1 is made the fitter, the child takes genes 1 to 5 from either parent and, among the rest, only parent 1's gene 8 (1→5), so it has parent 1's shape. A child built with gene 10 but without genes 6 and 7 contains a connection to node 6 with no path out of it; such dangling structure is harmless in a feed-forward evaluation and can be connected later by mutation.
+
+Alignment by innovation number costs one merge of two sorted lists, linear in the genomes' lengths, and needs no comparison of network shapes at all. It also degrades gracefully: two genomes that share no history line up as nothing but disjoint and excess genes, and crossover then hands the child the fitter parent's structure intact, rather than a mixture of unrelated parts.
+
+{{demo: neat-crossover | Two NEAT genomes aligned by innovation number, with their networks drawn above. Apply add-connection and add-node mutations to either parent, choose which parent is fitter, and cross them; the readout classifies every gene and computes the compatibility distance with the paper's coefficients. Reset restores the parents of Figure 4.}}
+
+The demo treats every mutation as happening in the same generation, so the same structural mutation made in both parents receives the same innovation number, the rule described under historical markings. Mutating both parents in the same way and then crossing them shows the point of that rule: the shared new genes count as matching, not as two disjoint genes.
 
 ## Speciation, in brief
 
@@ -64,6 +91,10 @@ For the Figure 4 parents, $E = 2$, $D = 3$ and $N = 1$, so even with identical w
 Many earlier systems that evolved topology started from random networks, which gives structural diversity from the first generation. Stanley and Miikkulainen argue that it also fills the population with nodes and connections that no evaluation has justified, so the search runs in more dimensions than the problem needs, and nothing in recombination pushes the networks back toward small ones. Some systems penalized size in the fitness function, but, as the paper notes, how large the penalty should be is hard to know, and it changes the problem being solved.
 
 NEAT instead starts every genome with no hidden nodes, the inputs connected directly to the outputs, and adds structure only by mutation. Structure that does not help is not selected, so networks grow only as far as fitness rewards. The paper argues that this keeps the dimension of the weight space small throughout the run, not just at the end, and that this, more than the size of the final network, is where the speed comes from. Starting minimally depends on speciation: without protection, the first structural mutations would not survive, and the population would stay at its minimal form. The process of growing structure over generations is often called **complexification**. A comparable concern arises in genetic programming, where trees tend to [[bloat-in-genetic-programming|grow without improving fitness]].
+
+{{figure: growth.svg | Hidden nodes per genome over the first 100 generations of XOR, median over the runs of the reimplementation (seeds 0 to 29) that had not yet solved the task. Every genome starts with none. The population mean rises steadily to about 3 by generation 40, while the best genome of each generation has no hidden node until about generation 12 and only 1 or 2 until generation 80. The counts along the bottom show how many runs were still going; later generations describe only the slow runs.}}
+
+The figure shows complexification on XOR with the reimplementation described below. Taking the median over the runs still going, the population's mean number of hidden nodes per genome was 1.41 at generation 10, 2.71 at generation 25 and 3.06 at generation 50, and its mean number of enabled connections grew from the initial 3 to 6.17, 9.65 and 11.89 at the same generations (`neat_worked.py`, Part 2). The best network of each generation lagged behind: its median number of hidden nodes was still 0 at generation 10 and reached 1 by generation 25. Structure appears in the population first, and only some of it becomes part of the best network once its weights are tuned, which is the sequence speciation is meant to allow. The rise after generation 80 belongs to the few slow runs, which keep adding structure while they wait on the plateau described in the reimplementation section.
 
 ## What the paper reports
 
@@ -100,6 +131,12 @@ The paper leaves other details open, and each choice made here is documented in 
 | Slowest successful run | 13,459 evaluations | 123,972 evaluations | |
 
 The first 30 seeds alone give a median of 8,348 evaluations [3,657, 14,587], 4 hidden nodes [2, 4] and no failures, close to the full 100.
+
+{{figure: evaluations-100.svg | Evaluations needed to solve XOR in each of the 100 seeded runs of the reimplementation, as a cumulative count on a log scale. Thirty runs finished within the paper's mean of 4,755 evaluations and 67 within the paper's slowest run of 13,459; the remaining third form a long tail reaching 123,972 evaluations, and one run did not finish.}}
+
+{{figure: xor-solutions.svg | Two XOR solutions found by the reimplementation, with positive weights as solid blue arrows and negative weights as dashed orange arrows, line width growing with the weight's magnitude. Seed 1 found the minimal structure in generation 8: one hidden node, which receives both inputs and the bias, and direct connections from all three to the output. Seed 2 took 64 generations and grew four hidden nodes, chained in depth, with 18 enabled connections, more than XOR needs.}}
+
+The seed 1 network is worth reading. Its hidden node computes $s(-1.23 x_1 + 1.74 x_2 - 1.12)$, which is near 1 only for the input $(0, 1)$, and the output adds $2.24$ times that to $1.05 x_1 - 1.34 x_2 - 0.56$. On $(1, 0)$ the direct path alone gives $1.05 - 0.56 = 0.49$, so the output is 0.92. On $(0, 1)$ the direct path is negative, $-1.34 - 0.56 = -1.90$, and the hidden node must make up the difference, which leaves the output at only 0.77. The network solves XOR by the paper's criterion, every output on the correct side of 0.5, with margins that further weight tuning would widen; it is not the clean OR-and-NAND construction a person would write.
 
 The reimplementation does what the paper says NEAT does: starting from networks with no hidden units, it grew the hidden structure that XOR requires in 99 of 100 runs, and in 16 runs it found the minimal one-hidden-node solution. It did so less efficiently than the paper reports. Its median run took about twice the paper's mean number of evaluations, its mean was about three times the paper's, and its solutions were larger, with 4.23 hidden nodes on average against 2.35. The distribution has a long right tail that the paper's runs did not show: the slowest of our 99 successes took 123,972 evaluations, against the paper's worst of 13,459, and one run did not finish within 1,000 generations.
 

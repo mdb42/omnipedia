@@ -17,6 +17,10 @@ Stanley (2007) starts from developmental biology. In an embryo, cells learn wher
 
 A composition of many functions is naturally drawn as a graph: coordinates enter at the inputs, each node applies a function to the weighted sum of its inputs, and the output is the value of the pattern at that point. That graph is a neural network in all but name, with one difference: an ordinary artificial neural network generally uses sigmoids (and sometimes Gaussians) at its nodes, while the composition graph may use any of a set of canonical functions at each node. Stanley named it a **compositional pattern-producing network** to avoid implying that it models a brain. To draw a two-dimensional image, the CPPN is queried once per pixel with that pixel's coordinates, and the output sets its intensity. Each pixel is computed independently of every other, so there is no simulated growth and no interaction between neighbouring cells; the cost is one network activation per point (Stanley, 2007, §3.2 and §3.5).
 
+{{figure: cppn-composition.svg | A three-node CPPN with the pattern each node produces over the square, black for -1 and white for +1. The input x is a left-to-right gradient. A Gaussian node fed by x turns it into a bright vertical band, symmetric about the centre line because the Gaussian is even. The output node adds the band (weight 3), the vertical gradient y (weight 2) and a bias of -1, and passes the sum through a sigmoid: a symmetric shape that fades toward the bottom.}}
+
+Querying one pixel by hand shows what "compose" means. With $\mathrm{gauss}(z) = e^{-z^2}$ and the signed sigmoid $\mathrm{sigmoid}(z) = 2/(1 + e^{-z}) - 1$, the CPPN in the figure computes $\mathrm{sigmoid}(3\,\mathrm{gauss}(2.5x) + 2y - 1)$. At the point $(0.5, 0.5)$ the hidden node receives $2.5 \times 0.5 = 1.25$ and outputs $e^{-1.5625} = 0.2096$; the output node's sum is $3 \times 0.2096 + 2 \times 0.5 - 1 = 0.6288$, and the pixel's value is $\mathrm{sigmoid}(0.6288) = 0.3045$. At the mirror point $(-0.5, 0.5)$ the hidden node receives $-1.25$, and because the Gaussian is even it outputs the same 0.2096, so every later value is identical. At the centre the Gaussian peaks at 1 and the pixel is $\mathrm{sigmoid}(2) = 0.7616$. Nothing in the network says "be symmetric"; the symmetry is a consequence of an even function sitting between $x$ and everything downstream of it. (Values from `tools/experiments/evolution/cppn_worked.py`, rounded to four decimals.)
+
 The choice of activation functions is what gives CPPNs their bias toward natural-looking regularity. Stanley (2007, §2.2) lists the regularities he wanted an encoding to produce, and each has a simple functional source:
 
 | Regularity | Function that produces it |
@@ -40,7 +44,15 @@ The script `tools/experiments/evolution/cppn_patterns.py` renders five CPPNs wri
 | $\sin(4\pi x)\,\mathrm{gauss}(2y - x)$ | the same bump repeated four times, each copy higher than the last | 1.959 | 0.411 ($p = 0.5$) |
 | $\sin(5\pi d)\,\mathrm{gauss}(1.5d)$ | concentric rings fading outward | 0.000 | |
 
+{{figure: five-cppns.svg | The five hand-built CPPNs rendered at 96 by 96 pixels. Pattern 1 is exactly mirror-symmetric, pattern 2 repeats exactly every 0.5 in x, pattern 3 mirrors a set of stripes about the centre line, pattern 4 repeats a bump whose height shifts from copy to copy, and pattern 5 depends only on the distance from the centre and so is symmetric about every axis through it.}}
+
+Only the first of the five is a CPPN in the strict sense of Stanley's (2007) formulation, in which every node applies its function to a weighted sum of its inputs. The other four multiply two functions, a step outside that formulation; they are written as formulas so that each isolates one regularity, and an evolved CPPN would have to produce a similar effect by composition instead.
+
 The first image is exactly symmetric because $x$ enters only through a Gaussian. The second repeats exactly with period 0.5 and is not symmetric (its mirror error is the full range of the pattern), because the sine is odd. The third composes a symmetric function, $\lvert x \rvert$, into a periodic one, Stanley's example of two sets of segments with opposite polarity. The fourth shows repetition with variation: the sine places four bumps, and the Gaussian of $2y - x$ moves each one vertically by an amount that depends on $x$. The brightest pixel in the column of each crest lies at $y = -0.432$, $-0.179$, $0.053$ and $0.305$, so the motif repeats but no two copies are identical. The fifth is symmetric about both axes because it depends only on $d$. Small formulas, a few nodes each, give patterns whose regularity is exact, and the regularity follows from the functions chosen, not from anything pixel-by-pixel.
+
+{{demo: cppn-editor | A CPPN with two hidden nodes, rendered on the same 96 by 96 grid as the figures. Choose a node, change its function, and drag the weights of its incoming connections; H2 can also take H1 as input, so functions can be composed. The readout gives the network as formulas and its left-right mirror error. Preset 1 is the article's first CPPN.}}
+
+Two experiments with the demo make the article's table concrete. Starting from preset 1, give the hidden node H1 any weight from $y$: the band tilts, and the mirror error, 0.000 before, becomes positive, because $x$ now reaches the output through a sum that is no longer even in $x$. Or change H1's function from gauss to linear: the band becomes a left-to-right ramp and the symmetry disappears for the same reason. Symmetry survives any edit that keeps $x$ entering only through even functions: changing the weight from $x$ into H1, or the weights of the output node's existing connections from H1, $y$ and the bias, reshapes the pattern but leaves the mirror error at 0. For this CPPN, then, a mutation of an existing weight can vary the pattern but cannot break its symmetry; only a new connection, such as one from $y$ into the Gaussian node or one from $x$ straight to the output, or a change of the hidden node's function, can.
 
 ## CPPN-NEAT and interactive evolution
 
@@ -68,7 +80,21 @@ The second part of `cppn_patterns.py` shows the mechanism on a one-dimensional s
 
 $$w(x_1, x_2) = 1.4\,\mathrm{gauss}\big(2.5\,(x_1 - x_2)\big) - 0.4,$$
 
-which excites outputs near each input and weakly inhibits distant ones. On five neurons per row, with coordinates $-1, -0.5, 0, 0.5, 1$, the raw outputs are 1 on the diagonal, $-0.107$ for neighbours 0.5 apart, $-0.397$ at distance 1 and $-0.400$ beyond. After the 0.2 threshold and rescaling, the diagonal weights are 3.000, neighbouring connections are not expressed (their magnitude is below 0.2), and the rest are $-0.740$ or $-0.750$. The resulting matrix is a band: the same rule in every row, shifted.
+which excites outputs near each input and weakly inhibits distant ones. The threshold and rescaling of Gauci and Stanley (2007), implemented in the script as a linear map, turn a raw output $r$ into a weight
+
+$$w = \begin{cases} 0 & \text{if } |r| \le 0.2, \\ \mathrm{sign}(r)\,\dfrac{|r| - 0.2}{1 - 0.2} \times 3 & \text{otherwise,} \end{cases}$$
+
+so that raw outputs from 0.2 to 1 in magnitude map linearly onto weights from 0 to 3. Three queries into the output neuron at $x_2 = 0$, from `cppn_worked.py`:
+
+| Source $x_1$ | $x_1 - x_2$ | $\mathrm{gauss}(2.5(x_1 - x_2))$ | Raw $r$ | Expressed weight |
+|---|---|---|---|---|
+| 0 | 0 | 1.0000 | 1.000 | $(1 - 0.2)/0.8 \times 3 = 3.000$ |
+| $-0.5$ | $-0.5$ | 0.2096 | $-0.107$ | none ($\lvert r \rvert \le 0.2$) |
+| $-1$ | $-1$ | 0.0019 | $-0.397$ | $-(0.397 - 0.2)/0.8 \times 3 = -0.740$ |
+
+On five neurons per row, with coordinates $-1, -0.5, 0, 0.5, 1$, the raw outputs are 1 on the diagonal, $-0.107$ for neighbours 0.5 apart, $-0.397$ at distance 1 and $-0.400$ beyond. After the 0.2 threshold and rescaling, the diagonal weights are 3.000, neighbouring connections are not expressed (their magnitude is below 0.2), and the rest are $-0.740$ or $-0.750$. The resulting matrix is a band: the same rule in every row, shifted.
+
+{{figure: substrate-weights.svg | Above, the five-neuron substrate with every expressed connection: each input excites the output directly above it with weight 3 (solid) and inhibits every output at least 1 away with a weight of about -0.74 (dashed), while outputs 0.5 away get no connection. Below, the full weight matrix for 9, 17 and 65 neurons per row, with each input's row in the matrix and each output's column. The band of excitation, the unconnected gap beside it and the uniform inhibition beyond have the same width in coordinates at every resolution; only the number of connections that draw them grows.}}
 
 The same CPPN, queried without change on rows of 5, 9, 17, 33 and 65 neurons, gives:
 
