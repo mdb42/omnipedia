@@ -37,7 +37,21 @@ The output is $r_0 = 7 = 2^2 + 2 + 1$. Instructions 2, 4 and 7 write to $r_3$, w
 
 Brameier and Banzhaf (2007, ch. 3) call an instruction **effective** if it can influence the program output for some input, and distinguish two kinds of non-effective code, or **introns**. A **structural intron** writes to a register that is not effective at that point in the program: no later instruction on the path to the output reads its result. A **semantic intron** writes to an effective register but leaves its value unchanged, as $r_2 := r_2 \cdot 1$ does here. Structural introns arise from the imperative form itself and have no counterpart in tree GP, where every node is connected to the root.
 
-Structural introns can be found exactly with one backward pass. Start with the set of effective registers $\{r_0\}$ and walk backward. An instruction whose destination is in the set is effective; its destination leaves the set and its operand registers join it. Here instruction 7 (writing $r_3$) is an intron; 6 is effective, giving $\{r_2\}$; 5 is effective; 4 is an intron; 3 is effective, giving $\{r_1, r_0\}$; 2 is an intron; 1 is effective. Semantic introns cannot be found this way, because detecting them depends on what the operations compute.
+Structural introns can be found exactly with one backward pass. Start with the set of effective registers $\{r_0\}$ and walk backward. An instruction whose destination is in the set is effective; its destination leaves the set and its operand registers join it. An instruction whose destination is not in the set is an intron and leaves the set unchanged:
+
+| Instruction | Destination | Effective set before | Decision | Effective set after |
+|---|---|---|---|---|
+| 7: $r_3 := r_3 \cdot r_3$ | $r_3$ | $\{r_0\}$ | intron | $\{r_0\}$ |
+| 6: $r_0 := r_2 + 1$ | $r_0$ | $\{r_0\}$ | effective | $\{r_2\}$ |
+| 5: $r_2 := r_2 \cdot 1$ | $r_2$ | $\{r_2\}$ | effective | $\{r_2\}$ |
+| 4: $r_3 := r_2 - r_1$ | $r_3$ | $\{r_2\}$ | intron | $\{r_2\}$ |
+| 3: $r_2 := r_1 \cdot r_0$ | $r_2$ | $\{r_2\}$ | effective | $\{r_0, r_1\}$ |
+| 2: $r_3 := r_0 \cdot r_0$ | $r_3$ | $\{r_0, r_1\}$ | intron | $\{r_0, r_1\}$ |
+| 1: $r_1 := r_0 + 1$ | $r_1$ | $\{r_0, r_1\}$ | effective | $\{r_0\}$ |
+
+The set left at the end, $\{r_0\}$, lists the registers whose initial values the program uses: only the input. Instruction 4 is the instructive case. It reads $r_2$ and $r_1$, both of which carry effective values at that point, but it writes $r_3$, and the only later reader of $r_3$ is instruction 7, itself an intron. Reading useful values does not make an instruction useful; what matters is whether its result reaches the output. Semantic introns cannot be found this way, because detecting them depends on what the operations compute.
+
+{{figure: lgp-dataflow.svg | The seven instructions as a column, with a line for each register value that one instruction writes and a later one reads, routed to the right. Solid boxes and lines carry values that reach the output; hatched boxes and dashed lines are structural introns. The input r0 from the start feeds the effective instructions 1 and 3, so one value is used twice. Instructions 2, 4 and 7 form a separate chain through r3 that ends without reaching the output, however useful the values it reads.}}
 
 Two consequences follow. First, the evaluator can remove the structural introns from a copy of the program and execute only the effective code, while the full genotype, introns included, stays in the population (Brameier and Banzhaf, 2007, ch. 3). The script confirms that the four effective instructions, and the three left after also deleting the semantic intron, compute the same values as the full program. Second, a mutation that changes only the operator or operands of a structural intron is neutral. The functional structure of a linear program is also not restricted to a tree: in the example, $r_0$ is read by both instruction 1 and instruction 3, so one stored value feeds two later computations, and the data flow forms a directed acyclic graph (Brameier and Banzhaf, 2007, ch. 3).
 
@@ -61,6 +75,8 @@ Use one row of six nodes with $l = 6$, two connections per node, and functions n
 | 7 | 5 6 2 | node 5 $\cdot$ node 6 | 21 | inactive |
 
 Decoding traces back from the output gene: node 6 reads node 4 and input 1, node 4 reads node 2 and input 0, and node 2 reads both inputs. The **active nodes** 2, 4 and 6 spell $((x + 1) \cdot x) + 1$. The output does not depend on nodes 3, 5 and 7, and their nine genes are not expressed.
+
+{{figure: cgp-graph.svg | Top: the genotype drawn as a graph. Each node takes two inputs from the program inputs or from nodes to its left. Solid nodes and arrows are active: following the output back reaches nodes 6, 4 and 2, which compute ((x + 1) times x) + 1. The hatched nodes 3, 5 and 7, and the dashed arrows into them, are present in the genotype but unused. Bottom: the same genotype after the single output gene is changed from 6 to 7. Node 7 reads nodes 5 and 6, node 5 reads node 3, and every node becomes active at once.}}
 
 ### Neutrality
 
@@ -104,6 +120,10 @@ The 14-codon genome `42 118 6 205 64 33 147 91 140 17 200 9 75 13` decodes as fo
 | 14 | 13 | 13 mod 2 = 1 | `<v>` | `1` |
 
 The phenotype is `(((x+1)*x)+1)`. After codon 8 the partial sentence is `(((x+1)<o><e>)<o><e>)`: the leftmost rule fills the expression from the inside out.
+
+{{figure: ge-derivation.svg | The derivation tree built by the mapping. Each nonterminal is labelled with the number of the codon that chose its expansion. Codons 1 to 3 open three nested brackets, codons 4 to 8 complete the innermost x + 1, and the later codons fill the remaining operator and operand slots on the way back out. The leaves, read from left to right, spell the program.}}
+
+The codon numbers in the figure follow a depth-first, left-to-right walk of the derivation tree, which is the same order as a preorder traversal of a program tree. This is why each codon's meaning depends on all the earlier ones: the position of a codon in the genome does not say where in the program it acts, only how many expansions came before it.
 
 ### Redundancy, wrapping and ripple
 

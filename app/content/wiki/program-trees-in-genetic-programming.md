@@ -34,7 +34,41 @@ Two measures of a tree recur throughout GP. The **depth** of a node is the numbe
 
 The tree has size 7 and depth 2. Prefix notation mirrors the tree directly: each pair of brackets is a subtree, and its first symbol is that subtree's root. When every function has a fixed arity the brackets are redundant, because the arity of each symbol says how many of the following subexpressions belong to it, so a tree can be stored as the flat sequence `+ * x x + x 1` (Poli, Langdon and McPhee, 2008, §2.1). Many GP systems store trees this way, as a flat array in preorder, because it is compact and fast to copy. The same idea, a tree serialized so that operators precede their operands, appears in the [[parsing-boolean-queries|query trees]] that a search engine builds from a Boolean query.
 
-A tree is run by an interpreter that evaluates each node after its arguments, usually by a recursive traversal from the root (Poli, Langdon and McPhee, 2008, §3.3, Algorithm 3.1). For functions without side effects the order of evaluation among siblings does not matter. For functions with side effects, such as a robot's MOVE, it does, and the interpreter can treat some primitives as macros that receive their arguments unevaluated, so that a conditional, for example, runs only the branch it chooses.
+{{figure: expression-tree.svg | The tree of x squared plus x plus 1 drawn twice. Left: each node's preorder index in brackets, with the depth bands; the preorder sequence is the order in which the indices 0 to 6 are read, root first, then the whole left subtree, then the right. Right: the value each node returns at x = 2 and, in the small circles, the order in which a recursive interpreter finishes the nodes. Leaves finish first, the root last, and the root's value, 7, is the program's output.}}
+
+A useful habit when reading GP output is to translate between the three forms. The bracketed prefix form is the tree read top-down; the infix form is what a person would write; the preorder index of a node is its position in the flat sequence, and it is how the operators described in [[gp-initialization-and-variation|initialization and variation in genetic programming]] address crossover and mutation points. In the left panel, the subtree rooted at index 4 occupies indices 4 to 6, a contiguous block of the flat sequence. Every subtree is contiguous in preorder, which is why a subtree can be cut out of, or spliced into, a flat array with one slice.
+
+### Running a tree
+
+A tree is run by an interpreter that evaluates each node after its arguments, usually by a recursive traversal from the root (Poli, Langdon and McPhee, 2008, §3.3, Algorithm 3.1). The call on the root asks for the values of its two children, each child asks for its own children's values, and the recursion bottoms out at the leaves. Values then flow back up. At $x = 2$, nodes finish in this order (printed by Part 8 of the script):
+
+| Finishes | Node (preorder index) | Arguments | Returns |
+|---|---|---|---|
+| 1 | `x` [2] | | 2 |
+| 2 | `x` [3] | | 2 |
+| 3 | `*` [1] | 2, 2 | 4 |
+| 4 | `x` [5] | | 2 |
+| 5 | `1` [6] | | 1 |
+| 6 | `+` [4] | 2, 1 | 3 |
+| 7 | `+` [0] | 4, 3 | 7 |
+
+The output is $7 = 2^2 + 2 + 1$. The finishing order is a postorder traversal: every node appears after all of its descendants.
+
+The flat preorder array can be run without recursion and without brackets. Scan it from right to left with a stack: a terminal pushes its value, and a function of arity $k$ pops $k$ values (the first popped is its first argument), applies itself, and pushes the result.
+
+| Read | Stack afterwards (top at right) |
+|---|---|
+| `1` | 1 |
+| `x` | 1, 2 |
+| `+` | 3 |
+| `x` | 3, 2 |
+| `x` | 3, 2, 2 |
+| `*` | 3, 4 |
+| `+` | 7 |
+
+Each function finds exactly its arguments on top of the stack because, read backward, a subtree's arguments are complete before its root is reached. This is the reason fixed arities make the brackets redundant, and it is the evaluation scheme that stack-based GP adopts as its representation, with the program written in postfix order and read left to right (see [[gp-representations-beyond-trees|genetic programming beyond trees]]).
+
+For functions without side effects the order of evaluation among siblings does not matter. For functions with side effects, such as a robot's MOVE, it does, and the interpreter can treat some primitives as macros that receive their arguments unevaluated, so that a conditional, for example, runs only the branch it chooses.
 
 ## Function and terminal sets
 
@@ -103,7 +137,9 @@ A program's fitness usually depends on its behavior over many inputs or situatio
 | `(+ (* x x) 1)` | 2.00 | 1.25 | 1.00 | 1.25 | 2.00 | 3.00 |
 | `(+ (% x x) (* x (+ x 1)))` | 1.00 | 0.75 | 1.00 | 1.75 | 3.00 | 0.00 |
 
-The second and third programs each contain part of the answer, $x(x+1)$ and $x^2 + 1$, but score worse than the cruder `(+ x 1)`. Fitness rewards behavior, not the presence of useful parts, which is why the way GP recombines parts matters.
+{{figure: fitness-cases.svg | The four programs of the table (solid curves, squares at the fitness cases) against the target x squared plus x plus 1 (dashed curve, circles). Each vertical segment is the absolute error at one fitness case, and the program's error is the total length of its five segments. The cruder x plus 1 lies close to the target near the middle and so has shorter segments in total than either program that contains a correct piece of the answer. The last program passes through every case.}}
+
+The second and third programs each contain part of the answer, $x(x+1)$ and $x^2 + 1$, but score worse than the cruder `(+ x 1)`. The figure shows why. `(* x (+ x 1))` has exactly the right shape and is wrong by the same amount, 1, at every case, so its five errors add up to 5. `(+ (* x x) 1)` is exact at $x = 0$ but misses the linear term, which costs $\lvert x \rvert$ at each case, a total of 3. `(+ x 1)` misses the quadratic term instead, which costs $x^2$, small near the middle of the interval: $1 + 0.25 + 0 + 0.25 + 1 = 2.5$. Fitness rewards behavior, not the presence of useful parts, which is why the way GP recombines parts matters: a crossover that replaces the `x` of a parent `(+ 1 x)` with the `(* x (+ x 1))` of another produces the target, but nothing in either parent's fitness says which parts to keep.
 
 Setting up a GP run is conventionally described as a short list of **preparatory steps**, which Poli, Langdon and McPhee (2008, ch. 3) give as five decisions:
 
@@ -132,13 +168,20 @@ The familiar bound $2^{d+1} - 1$ is the case $a = 2$, and it holds only when no 
 
 With mixed arities even a **full** tree, one whose leaves all lie at the same depth, has no fixed size. The script draws 10,000 full trees of depth 4 over {+, −, ×, %, sin, cos}, four binary functions and two unary ones. Their sizes range from 5 to 31, the two bounds, with median 18 and mean 17.83. Each function node has $b = (4 \cdot 2 + 2 \cdot 1)/6 = 5/3$ children on average, so the expected size is $\sum_{i=0}^{4} b^i = 17.79$, in line with the sample.
 
-The number of distinct trees grows far faster. With $|T|$ terminals and the function set $F$, the number of trees of depth at most $d$ satisfies $N_0 = |T|$ and $N_d = |T| + \sum_{f \in F} N_{d-1}^{\,\mathrm{arity}(f)}$. For {+, −, ×, %} and {$x$, 1}:
+The number of distinct trees grows far faster. The count follows from one observation: a tree of depth at most $d$ is either a single terminal, or a function whose every argument is a tree of depth at most $d - 1$. The two cases do not overlap, and in the second the arguments can be chosen independently. With $|T|$ terminals and the function set $F$, the number $N_d$ of trees of depth at most $d$ therefore satisfies
+
+$$N_0 = |T|, \qquad N_d = |T| + \sum_{f \in F} N_{d-1}^{\,\mathrm{arity}(f)}.$$
+
+For {+, −, ×, %} and {$x$, 1}, $|T| = 2$ and there are four binary functions, so $N_d = 2 + 4 N_{d-1}^2$. Step by step: $N_1 = 2 + 4 \cdot 2^2 = 18$ (the two terminals and the $4 \times 2 \times 2 = 16$ trees such as `(+ x 1)`), $N_2 = 2 + 4 \cdot 18^2 = 1{,}298$, and $N_3 = 2 + 4 \cdot 1{,}298^2 = 6{,}739{,}218$. Because the previous count is squared at every step, $\log N_d$ roughly doubles with each extra level of depth:
 
 | Depth at most | 0 | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|---|
 | Distinct trees | 2 | 18 | 1,298 | 6,739,218 | about $1.8 \times 10^{14}$ |
+| Distinct functions they compute | 2 | 10 | 131 | 14,494 | |
 
-Many of these trees compute the same function, but the count shows why GP cannot enumerate even shallow programs and why limits on depth or size are part of every practical system. Without them, trees tend to grow during a run without improving fitness, the problem of [[bloat-in-genetic-programming|bloat]].
+Many of these trees compute the same function. The last row, from Part 9 of the script, counts the different functions: two trees are counted once if their values at eight fixed values of $x$, computed exactly in rational arithmetic, are equal. Of the 18 trees of depth at most 1, `(+ x 1)` and `(+ 1 x)` compute the same function, `(- x x)` and `(- 1 1)` both compute 0, and `(* x 1)`, `(% x 1)` and `x` all compute $x$; after all such merges, 10 functions remain. At depth 3, about 465 trees on average compute each distinct function. (The count at depth 4 is beyond this simple method: it would combine every pair of the 14,494 depth-3 functions under four operators.) This redundancy is part of what makes GP's search space easier than its raw size suggests: a search that reaches a function can reach it through many trees.
+
+Even so, the count shows why GP cannot enumerate even shallow programs and why limits on depth or size are part of every practical system. Without them, trees tend to grow during a run without improving fitness, the problem of [[bloat-in-genetic-programming|bloat]].
 
 ## How GP differs from a genetic algorithm
 

@@ -20,6 +20,15 @@ Part 6. Size of the search space: number of distinct trees of depth <= d over {+
         and {x, 1}.
 Part 7. GP vs GA: crossing a tree with itself. All point pairs of
         (+ (* x x) (+ x 1)) with itself: how many distinct children, and their sizes.
+Part 8. Running a tree at x = 2: the recursive interpreter's order of evaluation (each node
+        after its arguments, children left to right), and the flat preorder sequence
+        + * x x + x 1 executed with a stack, scanning from right to left.
+Part 9. Trees against functions: the number of distinct trees of depth <= d over
+        {+, -, *, %} and {x, 1}, and the number of distinct functions they compute, for
+        d = 0..3. Two trees compute the same function here when their values at eight fixed
+        points (x = -2.7, -1.3, -0.6, 0.35, 0.8, 1.9, 2.6, 3.3) are equal, computed
+        exactly with rational arithmetic (twelve points give the same counts). A function is determined by the functions of its children, so the depth-d
+        functions are built from the distinct depth-(d-1) functions, not from all trees.
 
 Run: python tools/experiments/evolution/gp_trees.py
 """
@@ -202,6 +211,64 @@ def part7(ps):
     print()
 
 
+def part8(ps):
+    print("Part 8. Running (+ (* x x) (+ x 1)) at x = 2")
+    t = gp.parse("(+ (* x x) (+ x 1))", ps)
+    order = []
+
+    def ev(n, idx):
+        vals = []
+        nxt = idx + 1
+        for c in n.children:
+            v, nxt = ev(c, nxt)
+            vals.append(v)
+        v = gp.evaluate(n, {"x": 2.0})
+        order.append((idx, n.prim.name, vals, v))
+        return v, nxt
+    ev(t, 0)
+    print("  recursive interpreter, in the order nodes finish (preorder index, symbol, args, value):")
+    for k, (idx, name, vals, v) in enumerate(order, 1):
+        print(f"    {k}: node {idx} {name} args {vals} -> {v:g}")
+    seq = [n.prim for n in gp.nodes(t)]
+    stack = []
+    print("  flat preorder, scanned right to left with a stack (top at the right):")
+    for p in reversed(seq):
+        if p.arity == 0:
+            stack.append(gp.evaluate(gp.Node(p), {"x": 2.0}))
+        else:
+            args = [stack.pop() for _ in range(p.arity)]
+            stack.append(p.fn(*args))
+        print(f"    read {p.name:>2}: stack {[f'{v:g}' for v in stack]}")
+    print()
+
+
+def part9():
+    print("Part 9. Distinct trees and distinct functions, {+,-,*,%} and {x, 1}")
+    # Exact rational arithmetic: with floats, rounding residues such as (x+1)*x - (x*x + x)
+    # = 1e-16 instead of 0 would count as extra functions (14,505 instead of 14,494).
+    from fractions import Fraction
+    xs = tuple(Fraction(s) for s in ("-2.7", "-1.3", "-0.6", "0.35", "0.8", "1.9", "2.6", "3.3"))
+
+    def pdiv(a, b):
+        return Fraction(1) if b == 0 else a / b
+    ops = [lambda a, b: a + b, lambda a, b: a - b, lambda a, b: a * b, pdiv]
+    funcs = {xs, tuple(Fraction(1) for _ in xs)}
+    for d in range(4):
+        n = gp.count_trees([2, 2, 2, 2], 2, d)
+        print(f"  depth <= {d}: {n:,} trees, {len(funcs):,} distinct functions")
+        if d == 3:
+            break
+        vals = list(funcs)
+        new = set(funcs)
+        for op in ops:
+            for u in vals:
+                for v in vals:
+                    new.add(tuple(op(a, b) for a, b in zip(u, v)))
+        funcs = new
+    print(f"  trees per function at depth <= 3: {n / len(funcs):.1f}")
+    print()
+
+
 def main():
     ps = gp.arithmetic_set(("x",))
     part1(ps)
@@ -211,6 +278,8 @@ def main():
     part5()
     part6()
     part7(ps)
+    part8(ps)
+    part9()
 
 
 if __name__ == "__main__":
