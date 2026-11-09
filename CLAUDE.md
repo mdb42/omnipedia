@@ -33,7 +33,8 @@ Personal site (Flask) hosted on Azure App Service as `Omniverse`.
   - Article sources: CSC 790 articles are written from `wiki-vault/_notes/IR Information Retrieval/`
     and `IR Draft Notes/`. Those notes cite internal course slides and have garbled math; write in
     our own words, cite the textbook and original papers, and verify formulas and numbers.
-    Follow `docs/wiki-style-guide.md`. Write topics in course order, one at a time.
+    Follow `docs/wiki-style-guide.md`. Write topics in course order, one at a time. Audit each
+    new topic with `docs/citation-audit.md` before it ships.
   - Search: `app/search.py` builds a fielded positional index from the wiki at startup and ranks
     with BM25F (stemmer in `app/porter.py`, query language and parser in `app/query.py`).
     `/search` serves results; `/search-index.json` exports precomputed weights for the instant
