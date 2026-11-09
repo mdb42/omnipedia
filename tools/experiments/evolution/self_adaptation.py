@@ -79,7 +79,9 @@ def q(vals, fmt="{:.2f}"):
     return (fmt + " (" + fmt + " to " + fmt + ")").format(med, lo, hi)
 
 
-def run(fname, mu, lam, sel, kind, seed):
+def run(fname, mu, lam, sel, kind, seed, trace=None):
+    """trace: an optional list; each generation appends (evaluations, sigma*, best f,
+    the parents' mean step-size vector or scalar) to it (used by the figure script)."""
     coef, budget, checks = COEF[fname], BUDGET[fname], CHECKS[fname]
     n = N
     rng = np.random.default_rng(seed)
@@ -149,6 +151,8 @@ def run(fname, mu, lam, sel, kind, seed):
             sig_g = float(np.exp(np.mean(np.log(ms))))
         star = sig * n / R if R > 0 else float("nan")
         star_all.append(star)
+        if trace is not None:
+            trace.append((evals, star, float(F.min()), S.mean(axis=0).copy() if kind != "csa" else sigma_csa))
         for t in checks:
             if t not in rec and evals >= t:
                 rec[t] = (F.min(), star, sig_g)
