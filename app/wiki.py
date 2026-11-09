@@ -33,6 +33,7 @@ import re
 from pathlib import Path
 
 import markdown
+from markdown.extensions.toc import slugify as toc_slugify
 from markupsafe import Markup
 
 CONTENT_DIR = Path(__file__).parent / 'content' / 'wiki'
@@ -184,8 +185,13 @@ class Wiki:
             return f'<span class="wikilink-new" title="Article not written yet">{label}</span>'
 
         body = _WIKILINK.sub(link, body)
+        def slugify(value, separator):
+            # Headings with math hold stash placeholders here; use the TeX source instead.
+            value = re.sub(r'\x00(\d+)\x00', lambda m: ' ' + re.sub(r'[\\${}^_]', ' ', stash[int(m.group(1))]) + ' ', value)
+            return toc_slugify(value, separator)
+
         html = markdown.markdown(body, extensions=['fenced_code', 'tables', 'toc', 'footnotes', 'sane_lists'],
-                                 extension_configs={'toc': {'permalink': False}})
+                                 extension_configs={'toc': {'permalink': False, 'slugify': slugify}})
         return Markup(restore(html, code_pass=False))
 
     def get(self, slug):
