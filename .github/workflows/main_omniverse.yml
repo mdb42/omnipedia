@@ -42,6 +42,11 @@ jobs:
                      if not os.path.isfile(os.path.join('app', 'static', s))]
           print('figures and demos referenced:', sum(len(a['assets']) for a in wiki.all()), 'missing:', missing)
           assert not missing
+          import re
+          unexpanded = [(a['slug'], m.group(0)) for a in wiki.all()
+                        for m in re.finditer(r'\{\{\s*(figure|video|demo)\b[^\n]{0,40}', str(a['html']))]
+          print('unexpanded shortcodes (each must be alone on its line):', unexpanded)
+          assert not unexpanded
           "
 
       - name: Article text check (no tabs or control characters, which signal a mangled LaTeX escape)

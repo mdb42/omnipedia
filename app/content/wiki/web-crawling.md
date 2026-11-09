@@ -16,24 +16,24 @@ The course treated crawling briefly, as the stage that feeds the indexing and ra
 
 ### What a crawler does
 
-- [[what-a-web-crawler-does|What a web crawler does]]: the crawl loop, the parts of a URL, and the features a crawler must provide (robustness and politeness) and should provide (quality, scale, efficiency, distribution, freshness, and extensibility).
-- [[crawler-politeness|Politeness and robots.txt]]: rate limits, identifying the crawler, and the Robots Exclusion Protocol as standardized in RFC 9309.
+- [[what-a-web-crawler-does|What a web crawler does]]: the crawl loop, traced on a small web with a spider trap, the parts of a URL, and the features a crawler must provide (robustness and politeness) and should provide (quality, scale, efficiency, distribution, freshness, and extensibility).
+- [[crawler-politeness|Politeness and robots.txt]]: rate limits and what they cost a crawler, identifying the crawler, and the Robots Exclusion Protocol as standardized in RFC 9309.
 
 ### How a crawler is built
 
-- [[crawler-architecture|Crawler architecture]]: the modules of a crawler, URL normalization, the URL frontier with its priority and politeness queues, and a crawl of this site.
-- [[near-duplicate-detection|Near-duplicate detection]]: fingerprints, shingling, the Jaccard coefficient, estimating it with MinHash, and simhash.
-- [[crawl-freshness|Freshness and recrawling]]: how often pages change, measuring freshness, and why revisiting pages in proportion to their change rate is not optimal.
+- [[crawler-architecture|Crawler architecture]]: the modules of a crawler, URL normalization, the URL frontier with its priority and politeness queues traced step by step and in an interactive demo, and a crawl of this site.
+- [[near-duplicate-detection|Near-duplicate detection]]: fingerprints, shingling, the Jaccard coefficient, estimating it with MinHash, banding, and simhash, each worked by hand on two sentences.
+- [[crawl-freshness|Freshness and recrawling]]: how often pages change, deriving expected freshness and age, and why revisiting pages in proportion to their change rate is not optimal, with the optimal rates found by a Lagrange multiplier.
 
 ### The web beyond the crawl
 
-- [[deep-web|The deep web]]: content behind forms, logins, and scripts, and how crawlers reach some of it.
-- [[distributed-crawling|Distributed crawling and connectivity servers]]: dividing the web among machines, and storing the link graph for fast queries.
-- [[pagerank|PageRank]]: ranking pages by the links that point to them, with the random surfer model, power iteration, personalized PageRank, and HITS, worked through on a four-page example.
+- [[deep-web|The deep web]]: content behind forms, logins, and scripts, and how crawlers reach some of it, including the informativeness test for surfacing forms.
+- [[distributed-crawling|Distributed crawling and connectivity servers]]: dividing the web among machines with consistent hashing, and storing the link graph compactly for fast queries.
+- [[pagerank|PageRank]]: ranking pages by the links that point to them, built up from the link matrix through the stochastic and Google matrices to the eigenvector, with the Perron-Frobenius argument, power iteration and its convergence rate, the random surfer as a Markov chain, personalized PageRank, and HITS, all worked through on a five-page example with an interactive demo.
 
 ### In practice
 
-- [[monitoring-websites|Monitoring websites]]: watching specific pages for changes, politely, with conditional requests and content fingerprints.
+- [[monitoring-websites|Monitoring websites]]: watching specific pages for changes, politely, with conditional requests and content fingerprints, and choosing how often to check.
 
 ## Related topics
 

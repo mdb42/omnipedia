@@ -73,6 +73,21 @@ It was tested against a page served from a local test server, watching an elemen
 
 Run 3 shows why the selector matters: the page had changed, the server sent it in full, and the monitor correctly ignored the change. Run 5 covers the most common way monitors fail. When a site is redesigned, the selector stops matching, and a monitor that treated "nothing found" as empty text would either report a false change or, worse, silently watch nothing.
 
+## How often to check
+
+The [[crawl-freshness|freshness]] model gives a monitor's schedule a simple arithmetic. Suppose the watched element changes on average once a week, at random times, as a Poisson process, and the monitor checks it every $I$ hours. Two quantities matter: how long a change goes unnoticed, and how many requests the monitor makes.
+
+The first has an exact answer that does not depend on the change rate. Changes of a Poisson process fall uniformly in time, so a change is equally likely to happen at any point between two checks, and the time until the next check is uniform between 0 and $I$. The mean delay before a change is noticed is $I/2$. The second is just $8{,}760 / I$ checks a year, and the fraction of them that find anything is the probability of at least one change in $I$ hours, $1 - e^{-\lambda I}$ with $\lambda = 1/168$ per hour.
+
+| Check every | Checks a year | Checks that find a change | Mean delay before a change is noticed |
+|---|---|---|---|
+| 5 minutes | 105,120 | 0.05% | 2.5 minutes |
+| 1 hour | 8,760 | 0.6% | 30 minutes |
+| 6 hours | 1,460 | 3.5% | 3 hours |
+| 1 day | 365 | 13.3% | 12 hours |
+
+Going from daily to five-minute checks multiplies the requests by 288 to cut the delay from 12 hours to 2.5 minutes, and 99.95 percent of those checks find nothing. Whether that is worth it depends on what a delay costs, a concert ticket going on sale against a policy document being revised, but the table makes the price visible. Conditional requests lower the price of the empty checks, since a 304 response carries no body, though each still costs the server a request. A simulation of one year of weekly changes, 30 runs, agreed with the $I/2$ delays: the median of the runs' mean delays was 29.4 minutes for hourly checks and 181 minutes for checks every six hours. The table is computed by `tools/experiments/crawling/monitor_schedule.py`.
+
 ## Practical points
 
 - **Schedule rather than loop.** Run the script from cron on Linux or macOS, or Task Scheduler on Windows, rather than leaving a program running with a sleep loop. A failed run then does not stop future ones.

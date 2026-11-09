@@ -58,3 +58,12 @@ def can(lines, path, agent="Bot"):
 print("  Allow /a/ then Disallow /a/b/, path /a/b/x allowed:", can(["User-agent: *", "Allow: /a/", "Disallow: /a/b/"], "/a/b/x"))
 print("  Disallow /*.pdf, path /f.pdf allowed:", can(["User-agent: *", "Disallow: /*.pdf"], "/f.pdf"))
 print("  two groups for Bot, second disallows /b/, path /b/1 allowed:", can(["User-agent: Bot", "Disallow: /a/", "", "User-agent: Bot", "Disallow: /b/"], "/b/1"))
+
+print("== RFC 9309 longest match on the course example (no wildcards), for the table in /wiki/crawler-politeness")
+STAR_GROUP = [("Disallow", "/private/"), ("Disallow", "/confidential/"), ("Disallow", "/other/"), ("Allow", "/other/public/")]
+for path in ("/index.html", "/private/a.html", "/other/b.html", "/other/public/c.html", "/otherwise.html"):
+    hits = [(kind, pat) for kind, pat in STAR_GROUP if path.startswith(pat)]
+    # longest pattern wins; on equal length, Allow wins
+    best = max(hits, key=lambda h: (len(h[1]), h[0] == "Allow")) if hits else None
+    verdict = "allowed" if best is None or best[0] == "Allow" else "disallowed"
+    print(f"  {path:22s} matches {[f'{k}: {p} ({len(p)})' for k, p in hits]} -> {verdict}")

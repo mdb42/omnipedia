@@ -11,7 +11,13 @@ A crawler is a guest on every server it visits. Each request costs the server so
 
 The most important rule is the simplest: requests to one server must not be sent too quickly. Common practice is to keep at most one connection open to a host at a time and to wait between requests to the same host. A common heuristic, described by Manning, Raghavan, and Schütze (2008, §20.2.3) and used in production crawls by the Mercator crawler (Najork and Heydon, 2002), sets the wait adaptively, at about ten times the duration of the last fetch from that host. A server that responds slowly, perhaps because it is busy, is automatically visited less often.
 
-A crawler with many threads must enforce this across all of them. The [[crawler-architecture|URL frontier]] does it by keeping a separate queue for each host and giving each queue to one thread at a time.
+The rule has a simple consequence. If a fetch from a host takes $d$ seconds and the crawler then waits $10d$ before the next, each cycle lasts $11d$, of which the server spends $d$ serving the crawler. Whatever the server's speed, the crawler occupies it at most $1/11$, about 9 percent, of the time. In absolute terms the rate adapts: a host that answers in 0.1 seconds can be fetched once every 1.1 seconds, about 78,500 times a day, while one that takes half a second is fetched at most once every 5.5 seconds, about 15,700 times a day. If the server slows down under load, the crawler slows down with it, without having to detect the load.
+
+A crawler with many threads must enforce this across all of them. The [[crawler-architecture|URL frontier]] does it by keeping a separate queue for each host and giving each queue to one thread at a time. The timeline below comes from the small frontier traced in [[crawler-architecture|crawler architecture]]: one thread, four hosts with different response times, and the ten-times rule.
+
+{{figure: politeness-timeline.svg | Fetches (solid bars) and enforced waits (hatched) for four hosts served by one crawler thread. Each wait is ten times the fetch before it, so the slow host b.org is not visited again for 5 seconds. The thread switches between hosts during the waits, and is idle when no host is due.}}
+
+Two things are visible in it. Requests to any one host are spread out, while the thread moves between hosts to fill the waits. And with only four hosts, the thread is idle much of the time, busy for 2.4 of the 6.2 seconds, because every host is still in its waiting period. Politeness costs a crawler nothing in total throughput only when it has many hosts to choose from.
 
 Servers can also ask a crawler to slow down. A response with status 429 (Too Many Requests) or 503 (Service Unavailable), especially with a `Retry-After` header, means the crawler should back off from that host, not retry at once.
 
@@ -47,6 +53,18 @@ RFC 9309 settles several points that the original convention left open:
 - **The most specific rule wins.** When several rules match a path, the one with the longest path pattern applies, regardless of the order of the lines. That is why `/other/public/c.html` is allowed above: `Allow: /other/public/` is longer than `Disallow: /other/`. If an `Allow` and a `Disallow` match equally, `Allow` applies.
 - **A crawler obeys one group.** It uses the group whose `User-agent` matches its name, compared without regard to case, and only if there is none, the `*` group. The rules of its own group are not combined with those of the `*` group, though several groups naming the same crawler are merged into one.
 - **Paths are case-sensitive**, and `*` (any characters) and `$` (end of the path) may be used in patterns.
+
+Applied to the example file, a crawler without a group of its own uses the `*` group, finds every rule whose path is a prefix of the requested path, and keeps the longest:
+
+| Path requested | Rules that match (pattern length) | Longest | Result |
+|---|---|---|---|
+| `/index.html` | none | | allowed |
+| `/private/a.html` | `Disallow: /private/` (9) | `Disallow` | disallowed |
+| `/other/b.html` | `Disallow: /other/` (7) | `Disallow` | disallowed |
+| `/other/public/c.html` | `Disallow: /other/` (7), `Allow: /other/public/` (14) | `Allow` | allowed |
+| `/otherwise.html` | none | | allowed |
+
+The last row is a reminder that rules are prefixes of the path as characters, not directories. `Disallow: /other/` does not match `/otherwise.html`, because of the final slash, but `Disallow: /other` would.
 
 ### When the file is missing or unreachable
 

@@ -30,6 +30,42 @@ The basic operation is the same for any crawler (Manning, Raghavan, and Schütze
 
 If the frontier is a first-in, first-out queue, the crawl is a breadth-first traversal of the web graph from the seeds. Breadth-first order has a useful property beyond simplicity. Important pages tend to have many incoming links, so they are reached early from many directions. Najork and Wiener (2001) found, on a crawl of 328 million pages, that breadth-first crawling discovered pages with high [[pagerank|PageRank]] early. Production crawlers replace the simple queue with a prioritized frontier, but breadth-first order is a sound baseline.
 
+### A small crawl, step by step
+
+The loop fits in a few lines. Leaving out fetching and parsing, which a later article covers, the bookkeeping is a queue of URLs to fetch and a set of URLs already seen:
+
+```python
+frontier = deque([seed])        # URLs discovered but not yet fetched, first in, first out
+seen = {seed}                   # every URL ever added to the frontier
+while frontier:
+    url = frontier.popleft()
+    for link in links_on(url):  # fetch and parse
+        if link not in seen and allowed(link):
+            seen.add(link)
+            frontier.append(link)
+```
+
+A URL is marked as seen when it is added to the frontier, not when it is fetched, so that a page linked from many places enters the queue only once.
+
+Consider a toy web of six pages on two hosts, a university (`uni.edu`) and a library (`lib.org`), plus a calendar on `cal.org` whose page for each month links to the next month, so that it has no last page. The university's news page links to the calendar. The crawler starts from `uni.edu/` and, as a defense against spider traps like the calendar (described under robustness below), admits at most 4 URLs per host to the frontier. In the table, "added" lists the links that entered the frontier; links to URLs already seen are not listed.
+
+| Step | Fetched (depth) | Added to the frontier | Frontier afterward |
+|---|---|---|---|
+| 1 | `uni.edu/` (0) | `uni.edu/courses`, `uni.edu/news`, `lib.org/` | courses, news, lib.org/ |
+| 2 | `uni.edu/courses` (1) | `uni.edu/csc790` | news, lib.org/, csc790 |
+| 3 | `uni.edu/news` (1) | `cal.org/?m=1` | lib.org/, csc790, m=1 |
+| 4 | `lib.org/` (1) | `lib.org/catalog` | csc790, m=1, catalog |
+| 5 | `uni.edu/csc790` (2) | none (its one link, to the catalog, is already seen) | m=1, catalog |
+| 6 | `cal.org/?m=1` (2) | `cal.org/?m=2` | catalog, m=2 |
+| 7 | `lib.org/catalog` (2) | none | m=2 |
+| 8 | `cal.org/?m=2` (3) | `cal.org/?m=3` | m=3 |
+| 9 | `cal.org/?m=3` (4) | `cal.org/?m=4` | m=4 |
+| 10 | `cal.org/?m=4` (5) | none: `cal.org/?m=5` refused, host limit reached | empty |
+
+{{figure: toy-crawl.svg | The toy crawl drawn by depth from the seed. Numbers give the order of fetching, and each arrow is the link through which a page was first discovered. All six real pages are reached by depth 2; below that the crawl only descends the calendar, one month per level, until the per-host limit refuses cal.org/?m=5.}}
+
+The trace shows three things. Breadth-first order finished every page at depth 1 before any at depth 2, so the six pages of real content were all fetched within the first seven steps. The calendar, by contrast, contributed a new page at every level, and without the limit the crawl would never end: run without it, the same crawl is still descending the calendar after 12 steps, at depth 7. And the limit is blunt. A limit of 3 URLs per host would also have stopped the trap, but it would have refused `uni.edu/csc790`, a real page, because `uni.edu` reached its quota first. Every defense against traps is a trade between the pages it saves fetching and the pages it misses. The trace is computed by `tools/experiments/crawling/crawl_trace.py` in the site repository.
+
 ## Features a crawler must provide
 
 Manning, Raghavan, and Schütze (2008, §20.1.1) name two features that any crawler on the open web must have.
