@@ -1,0 +1,106 @@
+"""Traces for the parsing-boolean-queries article.
+
+1. The article's recursive-descent parser, instrumented to print each rule call and the
+   token it sees, for `paper OR date AND book`.
+2. The site's own query parser (app/query.py) on example queries.
+
+Run from the repository root with the site's virtual environment (app/ imports Flask):
+    .venv/Scripts/python.exe tools/experiments/boolean/parsing.py
+"""
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+
+TOKEN = re.compile(r"\s*(\(|\)|AND\b|OR\b|NOT\b|[^\s()]+)")
+
+
+def tokenize(query):
+    return [m.group(1) for m in TOKEN.finditer(query)]
+
+
+class TracingParser:
+    """The article's parser, with a call log."""
+
+    def __init__(self, tokens):
+        self.tokens, self.pos, self.depth, self.log = tokens, 0, 0, []
+
+    def peek(self):
+        return self.tokens[self.pos] if self.pos < len(self.tokens) else None
+
+    def take(self, expected=None):
+        tok = self.peek()
+        if tok is None or (expected and tok != expected):
+            raise SyntaxError(f"expected {expected or 'a term'} at position {self.pos}, found {tok}")
+        self.pos += 1
+        return tok
+
+    def enter(self, rule):
+        self.log.append(('  ' * self.depth) + f'{rule}  (next token: {self.peek()})')
+        self.depth += 1
+
+    def leave(self, node):
+        self.depth -= 1
+        self.log.append(('  ' * self.depth) + f'-> {node}')
+        return node
+
+    def expr(self):
+        self.enter('expr')
+        node = self.term()
+        while self.peek() == "OR":
+            self.take("OR")
+            node = ("OR", node, self.term())
+        return self.leave(node)
+
+    def term(self):
+        self.enter('term')
+        node = self.factor()
+        while self.peek() == "AND":
+            self.take("AND")
+            node = ("AND", node, self.factor())
+        return self.leave(node)
+
+    def factor(self):
+        self.enter('factor')
+        if self.peek() == "NOT":
+            self.take("NOT")
+            return self.leave(("NOT", self.factor()))
+        if self.peek() == "(":
+            self.take("(")
+            node = self.expr()
+            self.take(")")
+            return self.leave(node)
+        return self.leave(("TERM", self.take()))
+
+
+def evaluate(node, postings, all_docs):
+    op = node[0]
+    if op == "TERM":
+        return postings.get(node[1], set())
+    if op == "NOT":
+        return all_docs - evaluate(node[1], postings, all_docs)
+    left = evaluate(node[1], postings, all_docs)
+    right = evaluate(node[2], postings, all_docs)
+    return left & right if op == "AND" else left | right
+
+
+if __name__ == '__main__':
+    p = TracingParser(tokenize('paper OR date AND book'))
+    tree = p.expr()
+    print('\n'.join(p.log))
+    print('tree:', tree)
+    postings = {'paper': {1, 2}, 'date': {2, 3}, 'book': {3, 4}}
+    alld = {1, 2, 3, 4, 5}
+    for q in ['paper OR date AND book', '(paper OR date) AND book', 'NOT paper AND book',
+              'paper AND NOT (date OR book)', 'NOT a AND b OR c']:
+        t = TracingParser(tokenize(q)).expr()
+        print(f'{q!r}: {t} -> {sorted(evaluate(t, postings, alld))}')
+
+    from app.query import parse
+    print('\n== the site parser (app/query.py)')
+    for q in ['paper OR date AND book', 'paper OR date book', 'NOT a AND b OR c',
+              '(stemming OR lemmatization) AND NOT porter', '"inverted index" -bm25 OR title:pagerank',
+              'crawl* AND NOT robots.txt', 'paper AND', '(paper OR date', 'a AND OR b',
+              'paper date', '(1+1)-ES']:
+        print(f'{q!r}\n    -> {parse(q)}')

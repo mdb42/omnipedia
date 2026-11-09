@@ -1,13 +1,15 @@
 ---
 title: Parsing and Evaluating Boolean Queries
-summary: Turning a query string into a tree and evaluating it against an index. Operator precedence, a grammar and a tested recursive-descent parser, error handling, stop words and analysis inside queries, and lessons from my course assignment.
+summary: Turning a query string into a tree and evaluating it against an index. Operator precedence and associativity, a grammar and a tested recursive-descent parser traced call by call, error handling, stop words and analysis inside queries, the parser behind this site's search box and its known limitations, and lessons from my course assignment.
 tags: information retrieval, Boolean retrieval, parsing, implementation
 topic: boolean-retrieval
 ---
 
 What does `paper OR date AND book` mean? Read with AND binding more tightly than OR, as in most programming languages and in logic, it is `paper OR (date AND book)`. Read strictly left to right, it is `(paper OR date) AND book`. With the postings `paper` → {1, 2}, `date` → {2, 3}, and `book` → {3, 4}, the first reading returns documents 1, 2, and 3, and the second returns only document 3. A Boolean search system has to choose one reading, document it, and implement it consistently. The choice belongs to the **parser**, the component that turns a query string into a structure the system can evaluate.
 
-This article builds a small parser and evaluator for Boolean queries, discusses the decisions that arise when queries pass through text analysis, and reviews the parser I wrote for the course's second assignment.
+{{figure: parse-trees.svg | The two readings of paper OR date AND book as trees, each node labelled with the documents it evaluates to. With AND binding tighter, AND joins date and book into {3}, and OR adds paper's {1, 2} to give {1, 2, 3}. Read left to right, OR forms {1, 2, 3} first and AND with book cuts it to {3}. Same words, same postings, different trees, different answers.}}
+
+This article builds a small parser and evaluator for Boolean queries, traces it on that query, discusses the decisions that arise when queries pass through text analysis, describes the parser behind this site's own search box, and reviews the parser I wrote for the course's second assignment.
 
 ## Precedence and grammar
 
@@ -20,6 +22,8 @@ factor  := NOT factor | "(" expr ")" | WORD
 ```
 
 Each rule handles one operator and delegates tighter-binding operators to the rule below it. An `expr` is a sequence of `term`s joined by OR. A `term` is a sequence of `factor`s joined by AND. A `factor` is a negation, a parenthesized expression, or a word. Because OR appears only at the top level, AND always groups first.
+
+Precedence decides how different operators group. **Associativity** decides how a run of the same operator groups: `a AND b AND c` could be `(a AND b) AND c` or `a AND (b AND c)`. For Boolean AND and OR the choice cannot change the answer, since intersection and union are associative, so a parser may pick either. The loops in the grammar build left-leaning trees, which is the conventional choice. An optimizer is free to regroup the terms anyway, as [[boolean-query-optimization|optimizing Boolean queries]] describes, and this freedom is exactly what lets it intersect the rarest lists first.
 
 ## A recursive-descent parser
 
@@ -87,7 +91,28 @@ The parser produces a **query tree**. `paper OR date AND book` parses to
 ("OR", ("TERM", "paper"), ("AND", ("TERM", "date"), ("TERM", "book")))
 ```
 
-with AND grouped below OR, as the grammar requires. Operators are recognized only in capitals, the convention of many search systems, so that lowercase *and* and *or* are treated as ordinary words rather than operators. (In this grammar, the words of `rock and roll` would still need operators between them, as discussed under malformed queries below.)
+with AND grouped below OR, as the grammar requires. Tracing the calls shows how. The tokens are `paper`, `OR`, `date`, `AND`, `book`. Each line below is a call to one of the three rule functions, indented by its depth and showing the next unread token, followed by the value it returns:
+
+```text
+expr    (next token: paper)
+  term    (next token: paper)
+    factor    (next token: paper)
+    -> ('TERM', 'paper')
+  -> ('TERM', 'paper')                      the next token is OR, so term stops
+  [expr consumes OR]
+  term    (next token: date)
+    factor    (next token: date)
+    -> ('TERM', 'date')
+    [term consumes AND]
+    factor    (next token: book)
+    -> ('TERM', 'book')
+  -> ('AND', ('TERM', 'date'), ('TERM', 'book'))
+-> ('OR', ('TERM', 'paper'), ('AND', ('TERM', 'date'), ('TERM', 'book')))
+```
+
+The decisive moment is the second call to `term`. Having been called by `expr` to read one operand of OR, it keeps consuming `AND factor` pairs before returning, so `date AND book` is complete before `expr` builds the OR node. The first call to `term` returned after one factor because the token after `paper` was OR, which `term` does not handle. Precedence is encoded in which function owns which loop.
+
+Operators are recognized only in capitals, the convention of many search systems, so that lowercase *and* and *or* are treated as ordinary words rather than operators. (In this grammar, the words of `rock and roll` would still need operators between them, as discussed under malformed queries below.)
 
 ## Evaluating the tree
 
@@ -139,6 +164,50 @@ Each query term must be analyzed exactly as document terms were: tokenized, case
 **Analyze each term exactly once.** If analysis happens both when the query is tokenized and again when a term is looked up, terms are stemmed twice, and the [[porter-stemmer|Porter stemmer]] is not idempotent, so a second pass can produce a stem that is not in the index.
 
 **Decide what a removed stop word means.** If analysis discards a query word, the tree loses a leaf, and the operator above it is left with a missing operand. Treating the missing operand as an empty set is wrong for AND, because `x AND ∅` is always empty, so `Department AND of AND Defense` would return nothing. The removed word should instead act as the identity element of its operator: the set of all documents for AND, the empty set for OR. The simplest implementation removes the leaf and its operator from the tree before evaluation, so that the query becomes `Department AND Defense`.
+
+## The parser behind this site's search
+
+The search box on this site accepts the same kind of Boolean query, and its parser makes several of the decisions discussed above differently. A query that contains AND, OR, or NOT in capitals, or a parenthesis, is parsed as Boolean. Any other query is treated as free text and ranked, in the style of a web search engine. The Boolean grammar is
+
+```text
+or_expr  := and_expr ( OR and_expr )*
+and_expr := not_expr ( [AND] not_expr )*
+not_expr := NOT not_expr | primary
+primary  := "(" or_expr ")" | atom
+```
+
+It has the same three precedence levels as the grammar above, with two changes. The brackets around AND make it optional, so adjacent terms are joined by an implicit AND, the extension suggested under malformed queries. And the loops collect all the operands of a run into one node, `('and', [x, y, z])`, rather than nesting binary nodes, so a flattened conjunction is produced directly. An atom can be more than a word: a quoted phrase, a word with a field prefix such as `title:`, a prefix pattern such as `crawl*`, or a word with a leading minus, which the parser reads as NOT. Words are left unanalyzed in the tree and are stemmed when the index evaluates it. Run on example queries, the parser produces these trees:
+
+| Query | Tree |
+|---|---|
+| `paper OR date AND book` | `or[paper, and[date, book]]` |
+| `paper OR date book` | `or[paper, and[date, book]]` |
+| `NOT a AND b OR c` | `or[and[not a, b], c]` |
+| `(stemming OR lemmatization) AND NOT porter` | `and[or[stemming, lemmatization], not porter]` |
+| `"inverted index" -bm25 OR title:pagerank` | `or[and[phrase "inverted index", not bm25], title:pagerank]` |
+| `crawl* AND NOT robots.txt` | `and[prefix crawl, not phrase "robots txt"]` |
+
+The second query gives the same tree as the first, because the implicit AND binds as tightly as the explicit one. In the fifth, the minus sign and the space both behave as their Boolean equivalents, and the field restriction travels with its word. In the last, `robots.txt` is one written word but two tokens, so it becomes a two-word phrase.
+
+The other difference is error handling. This parser never rejects a query. It repairs what it can and reports each repair as a note shown above the results:
+
+| Query | Parsed as | Note |
+|---|---|---|
+| `(paper OR date` | `or[paper, date]` | added a missing ")" |
+| `a AND OR b` | `and[a, b]` | ignored OR with nothing before it |
+| `paper AND` | `paper` | none |
+
+The design choice is the opposite of the strict parser's: a search box used by the public should return something useful for an imperfect query, and the note keeps the repair visible. The third row shows that the choice is not applied consistently. The dangling AND is dropped without a note, although the module's documentation says each repair is reported.
+
+### Limitations of the site's parser
+
+Testing the parser and index together shows three behaviours that are not correct, and which a reader using the search box should know about.
+
+- **A hyphen after a closing parenthesis is read as NOT.** The lexer splits `(1+1)-ES`, the name of an evolution strategy, into `(1+1)` and `-ES`, and the second token is an atom with a leading minus. The query becomes `and[phrase "1 1", not ES]`, which excludes pages that mention ES, the opposite of what was meant. Writing the name as a quoted phrase, `"1+1 ES"`, avoids the problem.
+- **A stop word becomes the set of all documents, under any operator.** When a query word is a stop word, the index evaluates it as every document. That is the identity element for AND, as recommended in the section on analysis inside queries, so `the AND pagerank` returns the same articles as `pagerank`. But for OR the identity is the empty set, and `the OR pagerank` returns every article on the site.
+- **Words in non-Latin scripts match nothing.** The tokenizer keeps only the letters a to z and the digits after accent folding, so the index contains no Greek letters. A query word such as μ is not a stop word, so it is looked up, finds no postings, and evaluates to the empty set. `pagerank AND μ` therefore returns nothing.
+
+None of these is a parsing error in the narrow sense. Each comes from a boundary between components: the lexer and the atom syntax in the first, the analyzer and the evaluator in the second and third. The fixes are the ones this article recommends, applied at those boundaries: analyze each leaf once, decide in the tree what a removed word means for its operator, and test the parser and index together on queries with hand-computed answers. The examples above come from `tools/experiments/boolean/parsing.py`, which runs the site's parser in `app/query.py`.
 
 ## Lessons from my assignment
 

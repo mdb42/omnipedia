@@ -16,15 +16,15 @@ The topic ends with the model's limits. A Boolean query tends to retrieve either
 
 ### The model
 
-- [[boolean-model|The Boolean retrieval model]]: queries as logical expressions, documents as sets of terms, evaluation with the incidence matrix, normal forms, and the strengths and weaknesses of exact matching.
+- [[boolean-model|The Boolean retrieval model]]: queries as logical expressions, documents as sets of terms, evaluation with the incidence matrix worked row by row, queries as regions of a Venn diagram, normal forms and their exponential blow-up, and the strengths and weaknesses of exact matching.
 
 ### Processing queries
 
-- [[postings-intersection|Intersecting postings lists]]: the linear merge for AND, the corresponding algorithms for OR and AND NOT, their costs, and intersection by search when one list is much shorter.
-- [[skip-pointers|Skip pointers]]: shortcuts within postings lists that let an intersection jump over entries that cannot match, where to place them, and when they help.
-- [[boolean-query-optimization|Optimizing Boolean queries]]: processing terms in order of increasing document frequency, estimating the size of OR clauses, where to apply NOT, rewriting queries with Boolean identities, and adaptive intersection.
-- [[phrase-queries|Phrase and proximity queries]]: biword indexes, positional indexes, the positional intersection algorithm, and proximity operators.
-- [[parsing-boolean-queries|Parsing and evaluating Boolean queries]]: a grammar with operator precedence, a recursive-descent parser, query trees, and lessons from my course assignment.
+- [[postings-intersection|Intersecting postings lists]]: the linear merge for AND, the corresponding algorithms for OR and AND NOT, their costs, and intersection by binary or galloping search when one list is much shorter, measured against the merge.
+- [[skip-pointers|Skip pointers]]: shortcuts within postings lists that let an intersection jump over entries that cannot match, the square-root rule for placing them derived as a cost trade-off and tested by experiment, and when they help.
+- [[boolean-query-optimization|Optimizing Boolean queries]]: processing terms in order of increasing document frequency, estimating the size of OR clauses, where to apply NOT, rewriting queries with Boolean identities, and adaptive intersection, with every plan for a three-term query measured.
+- [[phrase-queries|Phrase and proximity queries]]: biword indexes, positional indexes, the positional merge and window algorithms traced on positions, and proximity operators.
+- [[parsing-boolean-queries|Parsing and evaluating Boolean queries]]: a grammar with operator precedence, a recursive-descent parser traced call by call, query trees, the parser behind this site's search box, and lessons from my course assignment.
 
 ### In practice
 
