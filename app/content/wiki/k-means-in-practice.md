@@ -33,7 +33,28 @@ The standard remedy is **restarts**: run K-means several times and keep the resu
 
 ## k-means++
 
-Random starting points can fall close together, in one dense region, leaving other regions without a centroid. **k-means++** (Arthur and Vassilvitskii, 2007) spreads them out. It picks the first centroid at random. Each later centroid is chosen at random with probability proportional to its squared distance from the nearest centroid already chosen, so points far from all existing centroids are likely to be picked. Arthur and Vassilvitskii proved that the expected RSS of this initialization alone is within a factor of $O(\log K)$ of the optimum, a guarantee random initialization lacks.
+Random starting points can fall close together, in one dense region, leaving other regions without a centroid. **k-means++** (Arthur and Vassilvitskii, 2007) spreads them out. It picks the first centroid uniformly at random. Each later centroid is chosen at random with probability proportional to $D(x)^2$, the squared distance from a document $x$ to the nearest centroid already chosen:
+
+$$P(x \text{ is chosen next}) = \frac{D(x)^2}{\sum_{x'} D(x')^2}.$$
+
+Points far from all existing centroids are therefore likely to be picked, and a point that is already a centroid has $D(x) = 0$ and cannot be picked again. Arthur and Vassilvitskii (2007, Theorem 3.1) proved that the expected RSS of this seeding alone, before any K-means iterations, is at most $8(\ln K + 2)$ times the optimum, a guarantee random initialization lacks; the iterations that follow can only lower it.
+
+### k-means++ on the small examples
+
+[[k-means|The K-means algorithm]] gives two small cases where the starting points decide the outcome, and k-means++ can be worked out exactly on both.
+
+**The rectangle.** Four points at $(0, 0)$, $(0, 2)$, $(6, 0)$ and $(6, 2)$, with $K = 2$. K-means ends in the bad top-and-bottom clustering (RSS 36, against 4 for the left-and-right one) exactly when both seeds are on the same side. Random seeding picks two of the four points, and 2 of the 6 possible pairs are on the same side, so it fails with probability $1/3$. With k-means++, suppose the first seed is $(0, 0)$. The squared distances to the other points are
+
+| Candidate | $(0, 2)$ | $(6, 0)$ | $(6, 2)$ | Total |
+|---|---|---|---|---|
+| $D(x)^2$ | 4 | 36 | 40 | 80 |
+| Probability | 0.05 | 0.45 | 0.50 | 1 |
+
+so the second seed lands on the same side with probability $4/80 = 0.05$. By symmetry the same holds whichever corner comes first, and k-means++ fails with probability 0.05 instead of 0.33. Making the rectangle wider makes the bad clustering worse and k-means++ *less* likely to fall into it: with width $w$ and height 2, the failure probability is $4/(8 + 2w^2)$, which shrinks as the bad clustering's RSS, $w^2$, grows. That is the idea behind the guarantee: the seeding is most careful exactly where a mistake would cost most.
+
+**The six points.** On the six points $A$ to $F$ of that article, 7 of the 15 seed pairs lead to the optimum (RSS 7.875) and 8 to the local minimum $\{A, B, C\}$, $\{D, E, F\}$ (RSS 10.67), so random seeding succeeds with probability $7/15 = 0.47$. Working through the $D^2$ probabilities for each of the six possible first seeds gives a success probability of 0.54 for k-means++, only a little better. Here the two outcomes have similar RSS, and both kinds of seed pair are spread out, so spreading the seeds does not separate good starts from bad ones. k-means++ protects against seeds bunched in one group, not against every poor start.
+
+### Ten runs on Reuters
 
 The same ten runs with k-means++ seeding:
 
@@ -45,7 +66,39 @@ The same ten runs with k-means++ seeding:
 | Rand index | 0.652 | 0.778 |
 | Iterations to converge | 15 | 54 |
 
-k-means++ found a slightly lower RSS, both at best and at worst, and needed at most 54 iterations against 69. Its range of purity and NMI was, if anything, wider. Its lowest-RSS run had purity 0.745, NMI 0.382, and RI 0.652, lower on all three than the lowest-RSS random run. k-means++ does what it promises, finding tighter clusters faster, but tighter clusters are not necessarily the ones that match the categories people chose.
+In these ten runs k-means++ found a slightly lower RSS, both at best and at worst, and needed at most 54 iterations against 69. Its range of purity and NMI was, if anything, wider. Its lowest-RSS run had purity 0.745, NMI 0.382, and RI 0.652, lower on all three than the lowest-RSS random run. Ten runs are too few to say whether those differences are real, which the next section tests with more.
+
+## Thirty seeds: seeding and restarts measured
+
+The comparison above rests on ten runs of each kind, and the extremes of ten runs are noisy. Repeating it with 30 seeds for each seeding method, and reporting the median and interquartile range (the middle half of the 30 values), rounded as shown:
+
+| Measure | Random seeds | k-means++ |
+|---|---|---|
+| RSS | 6,559 (6,549 to 6,575) | 6,571 (6,563 to 6,583) |
+| Purity | 0.784 (0.740 to 0.802) | 0.782 (0.742 to 0.828) |
+| NMI | 0.459 (0.401 to 0.509) | 0.486 (0.433 to 0.553) |
+| Rand index | 0.703 (0.662 to 0.737) | 0.730 (0.700 to 0.763) |
+| Adjusted Rand index | 0.305 (0.215 to 0.395) | 0.374 (0.301 to 0.455) |
+| Iterations | 28.5 (21 to 39) | 26.5 (21 to 47) |
+
+On this collection, k-means++ does **not** find tighter clusterings than random seeding. Its median RSS over these 30 runs is slightly higher, and over a larger set of 150 runs of each kind the two RSS distributions are practically identical (medians 6,567 and 6,568, and a Mann-Whitney test finds no difference, $p = 0.70$). Both methods reached the same lowest RSS, 6,526.9, in some run. The guarantee of Arthur and Vassilvitskii bounds how bad the seeding can be in expectation; it does not promise an improvement on a collection where random seeds already do well, as they evidently do here with six clusters and categories of very unequal size. What k-means++ did change here is the kind of local minimum found: its median NMI and adjusted Rand index are higher, so its clusterings agree somewhat better with the categories at the same RSS.
+
+**Restarts** were measured the same way. For each of 30 replicates, K-means was run $r$ times from different seeds and the lowest-RSS result kept:
+
+| Seeding | Restarts $r$ | RSS | NMI | Adjusted Rand |
+|---|---|---|---|---|
+| Random | 1 | 6,559 (6,549 to 6,575) | 0.459 (0.401 to 0.509) | 0.305 (0.215 to 0.395) |
+| Random | 3 | 6,548 (6,533 to 6,554) | 0.425 (0.397 to 0.490) | 0.276 (0.205 to 0.335) |
+| Random | 5 | 6,544 (6,533 to 6,550) | 0.425 (0.397 to 0.479) | 0.273 (0.205 to 0.328) |
+| k-means++ | 1 | 6,571 (6,563 to 6,583) | 0.486 (0.433 to 0.553) | 0.374 (0.301 to 0.455) |
+| k-means++ | 3 | 6,549 (6,541 to 6,556) | 0.457 (0.404 to 0.503) | 0.294 (0.243 to 0.365) |
+| k-means++ | 5 | 6,542 (6,533 to 6,547) | 0.435 (0.397 to 0.474) | 0.286 (0.207 to 0.341) |
+
+Restarts do their job: keeping the best of five runs lowers the median RSS by about 15 to 30 and narrows its spread. But agreement with the categories goes the other way. With either seeding, the best of five has lower NMI and adjusted Rand index than a single run. On Reuters the lowest-RSS clusterings are the ones that split the large `earn` category into several tight groups and merge the small categories, so minimizing RSS harder moves the result away from the editors' categories. Across all 300 runs, RSS and NMI are positively correlated (Spearman's $\rho = 0.30$): a *worse* RSS goes with a *better* match to the labels.
+
+{{figure: rss-vs-nmi.svg | RSS against NMI for 150 runs with random seeds and 150 with k-means++ seeds, K = 6. The two seeding methods cover the same range of RSS. The runs with the lowest RSS, at the left, do not have the highest NMI; if anything the trend runs the other way.}}
+
+None of this makes restarts or k-means++ a mistake. Without labels, RSS is the only guide, and both reliably find low-RSS clusterings. The experiment shows what that objective means on a particular collection: tight clusters, not necessarily the categories a person had in mind.
 
 ## What K-means found
 
@@ -72,10 +125,16 @@ K-means needs $K$ in advance, and RSS cannot choose it directly, because RSS alw
 |---|---|---|---|---|---|---|---|---|---|---|
 | RSS | 6,848 | 6,684 | 6,639 | 6,591 | 6,529 | 6,474 | 6,399 | 6,354 | 6,284 | 6,199 |
 
+Repeating this with 30 k-means++ runs for each $K$ from 2 to 50 shows the whole curve and how much it varies from run to run. With two or three clusters all 30 runs found the same clustering; from four clusters on, the runs spread out, and the lowest of 30 runs is 20 to 40 below the median.
+
+{{figure: rss-by-k.svg | RSS against the number of clusters K on Reuters, the median of 30 k-means++ runs with its interquartile range as a band, and the lowest of the 30. RSS falls as K grows, steeply from two to three clusters and then steadily, with no knee and nothing special at six, the number of categories.}}
+
 Two approaches are common (Manning, Raghavan, and Schütze, 2008, §16.4.1):
 
 - **Look for a knee.** Plot RSS against $K$ and choose the point after which adding clusters helps much less. Here the largest drop is from two clusters to three. After that, RSS falls by roughly 15 to 60 per added cluster with no clear knee, and nothing in the curve points to six, the number of categories.
 - **Penalize complexity.** Choose the $K$ that minimizes $\mathrm{RSS}(K) + \lambda K$, where the penalty $\lambda$ charges for each additional cluster. The Akaike information criterion gives one principled choice, $\lambda = 2M$ for $M$ dimensions. With $M = 3{,}000$ that penalty is 6,000 per cluster, far more than any drop in the table, so AIC would choose the smallest $K$ here. The general difficulty is that the answer depends on $\lambda$, which moves the choice of $K$ to a choice of $\lambda$.
+
+With labels available, the external measures can be plotted against $K$ as well, and on Reuters the adjusted Rand index peaks at $K = 6$, the number of categories ([[clustering-evaluation|evaluating clusterings]] shows the curves). But labels are exactly what clustering usually lacks, and a measure that needs them cannot choose $K$ for an unlabeled collection.
 
 In practice $K$ is often set by the application. A search result clustering interface has room for perhaps five to ten clusters, and a browsing hierarchy for a manageable number of branches at each level.
 
@@ -89,15 +148,22 @@ The [[goodreads-reviewer-clustering|Goodreads reviewer clustering]] shows what h
 
 For text, what matters is usually the direction of a document vector, not its length. Standard K-means on unit vectors produces centroids that are shorter than unit length, since the mean of unit vectors pointing in different directions is shorter than any of them. **Spherical K-means** (Dhillon and Modha, 2001) normalizes each centroid back to unit length after the update step and assigns documents by cosine similarity to the centroids. It maximizes the total cosine similarity between documents and their centroids. Standard K-means on unit vectors assigns a document by its Euclidean distance to centroids of varying length, which is not the same as assigning by cosine, so the two can produce different clusterings.
 
+A two-dimensional example shows how much shorter centroids get and why it matters. The mean of two orthogonal unit vectors, $(1, 0)$ and $(0, 1)$, is $(0.5, 0.5)$, of length $0.707$; a cluster whose members point in many directions has a centroid shorter still. For a unit document $\vec{x}$ and a centroid $\vec{\mu}$ at angle $\theta$,
+
+$$\lvert \vec{x} - \vec{\mu} \rvert^2 = 1 + \lvert \vec{\mu} \rvert^2 - 2 \lvert \vec{\mu} \rvert \cos\theta,$$
+
+which depends on the centroid's length as well as its direction. Take $\vec{x} = (1, 0)$, a short centroid $\vec{\mu}_1 = (0.3, 0)$ pointing exactly along it, and a unit-length centroid $\vec{\mu}_2$ at 35°. By cosine, $\vec{\mu}_1$ is the better match, 1 against 0.819. By squared distance, $\vec{\mu}_2$ is nearer, 0.362 against 0.490 (rounded to three decimals). Standard K-means sends the document to $\vec{\mu}_2$, and spherical K-means to $\vec{\mu}_1$. In general, standard K-means on text favors the tight clusters, whose centroids are long, over loose ones pointing the same way.
+
 ## Summary
 
 - Run K-means several times and keep the lowest RSS, but expect clusterings with similar RSS to differ substantially.
-- k-means++ seeding gives slightly tighter clusters at almost no cost, and is the default in widely used libraries such as scikit-learn.
+- k-means++ seeding guards against seeds bunched in one region, at almost no cost, and is the default in widely used libraries such as scikit-learn. On Reuters it did not lower RSS compared with random seeds, but it found clusterings closer to the categories.
+- Keeping the lowest RSS of several runs lowers RSS reliably; on Reuters it also lowered agreement with the categories.
 - RSS always decreases with $K$, so $K$ must come from a knee, a penalty, or the application.
 - Put features on comparable scales before clustering, or the largest one will decide the result.
 - K-means minimizes RSS, and on real collections that can mean splitting large categories and merging small ones.
 
-The experiment script is `tools/experiments/clustering/reuters_kmeans.py` in the site repository.
+The experiment scripts are `tools/experiments/clustering/reuters_kmeans.py` (the ten-run tables, the contingency table and RSS by $K$) and `reuters_restarts.py` (the 30-seed measurements), and the small examples are computed by `lloyd_worked.py`, all in the site repository.
 
 ## References
 

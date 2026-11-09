@@ -16,17 +16,17 @@ The central algorithm is **K-means**: choose $K$ cluster centers, assign each do
 
 ### The idea
 
-- [[cluster-hypothesis|Clustering and the cluster hypothesis]]: what clustering is for, hard and soft, flat and hierarchical clustering, and a test of the cluster hypothesis on Cranfield.
+- [[cluster-hypothesis|Clustering and the cluster hypothesis]]: what clustering is for, hard and soft, flat and hierarchical clustering, and the cluster hypothesis tested on Cranfield four ways: nearest neighbors, similarity distributions, one query traced, and K-means clusters.
 
 ### K-means
 
-- [[k-means|The K-means algorithm]]: the objective, the two alternating steps, a worked example, why the algorithm always converges, and its cost.
-- [[k-means-in-practice|K-means in practice]]: initialization and restarts, k-means++, choosing K, feature scaling, and spherical K-means for text, with experiments on Reuters.
+- [[k-means|The K-means algorithm]]: the objective, the two alternating steps, six points traced by hand, the proof that each step lowers RSS, local minima, an interactive demo, and its cost.
+- [[k-means-in-practice|K-means in practice]]: initialization and restarts, k-means++ worked out exactly on small examples, choosing K, feature scaling, and spherical K-means for text, with experiments on Reuters.
 
 ### Judging and comparing
 
-- [[clustering-evaluation|Evaluating clusterings]]: internal and external criteria, purity, normalized mutual information, the Rand index, and the F measure, with the textbook's worked example.
-- [[hierarchical-clustering|Hierarchical clustering]]: agglomerative clustering, single, complete, average, and centroid linkage, dendrograms, and a comparison with K-means.
+- [[clustering-evaluation|Evaluating clusterings]]: internal and external criteria, purity, normalized mutual information, the Rand index, the adjusted Rand index, and the F measure, computed step by step on the textbook's example, and what each makes of degenerate and random clusterings.
+- [[hierarchical-clustering|Hierarchical clustering]]: agglomerative clustering traced by hand under single, complete, average, and centroid linkage, dendrograms, chaining and inversions, the priority-queue algorithm, and a comparison with K-means.
 
 ### A project
 
