@@ -195,6 +195,8 @@ class Wiki:
 
         html = markdown.markdown(body, extensions=['fenced_code', 'tables', 'toc', 'footnotes', 'sane_lists'],
                                  extension_configs={'toc': {'permalink': False, 'slugify': slugify}})
+        # Wide tables scroll inside their own box instead of widening the page on phones.
+        html = html.replace('<table>', '<div class="table-wrap"><table>').replace('</table>', '</table></div>')
         return Markup(restore(html, code_pass=False))
 
     def get(self, slug):

@@ -1,0 +1,408 @@
+{
+ "what_is_ir": {
+  "rows": [
+   {
+    "id": "A",
+    "text": "Arctic climate in 2023: a record warm summer, with a closing section on tropical biodiversity hotspots.",
+    "relevant": false,
+    "present": [
+     "climate",
+     "arctic",
+     "biodiversity"
+    ]
+   },
+   {
+    "id": "B",
+    "text": "Climate change and Arctic biodiversity: an assessment of species at risk.",
+    "relevant": true,
+    "present": [
+     "climate",
+     "arctic",
+     "biodiversity"
+    ]
+   },
+   {
+    "id": "C",
+    "text": "Warming tundra lets red foxes push north into the range of the Arctic fox.",
+    "relevant": true,
+    "present": [
+     "arctic"
+    ]
+   },
+   {
+    "id": "D",
+    "text": "Shrinking sea ice leaves polar bears and ringed seals with less habitat.",
+    "relevant": true,
+    "present": []
+   },
+   {
+    "id": "E",
+    "text": "Biodiversity in tropical rainforests is declining with deforestation.",
+    "relevant": false,
+    "present": [
+     "biodiversity"
+    ]
+   },
+   {
+    "id": "F",
+    "text": "Ice cores record the Arctic climate of the last 100,000 years.",
+    "relevant": false,
+    "present": [
+     "climate",
+     "arctic"
+    ]
+   }
+  ],
+  "boolean": [
+   "A",
+   "B"
+  ],
+  "precision": 0.5,
+  "recall": 0.3333333333333333,
+  "ranked": [
+   "A",
+   "B",
+   "F",
+   "C",
+   "E",
+   "D"
+  ],
+  "scan_days": 11.574074074074074,
+  "scan_pb": 1.0
+ },
+ "relevance": {
+  "A": [
+   "a",
+   "b",
+   "c",
+   "e",
+   "g",
+   "j",
+   "l"
+  ],
+  "B": [
+   "a",
+   "c",
+   "d",
+   "g",
+   "j",
+   "k"
+  ],
+  "overlap": 0.4444444444444444,
+  "scores": {
+   "S1": [
+    0.8,
+    0.8
+   ],
+   "S2": [
+    0.6,
+    0.4
+   ],
+   "S3": [
+    0.2,
+    0.2
+   ]
+  },
+  "order_a": [
+   "S1",
+   "S2",
+   "S3"
+  ],
+  "order_b": [
+   "S1",
+   "S2",
+   "S3"
+  ],
+  "prefs": [
+   [
+    3,
+    2
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    4
+   ]
+  ]
+ },
+ "mmr_exact": 0.8235294117647058,
+ "mmr": {
+  "1.0": {
+   "chosen": [
+    "car1",
+    "car2",
+    "car3"
+   ],
+   "steps": [
+    {
+     "scores": {
+      "car1": 0.9,
+      "car2": 0.85,
+      "car3": 0.8,
+      "cat1": 0.7,
+      "cat2": 0.6
+     },
+     "red": {
+      "car1": 0.0,
+      "car2": 0.0,
+      "car3": 0.0,
+      "cat1": 0.0,
+      "cat2": 0.0
+     },
+     "pick": "car1"
+    },
+    {
+     "scores": {
+      "car2": 0.85,
+      "car3": 0.8,
+      "cat1": 0.7,
+      "cat2": 0.6
+     },
+     "red": {
+      "car2": 0.8,
+      "car3": 0.8,
+      "cat1": 0.1,
+      "cat2": 0.1
+     },
+     "pick": "car2"
+    },
+    {
+     "scores": {
+      "car3": 0.8,
+      "cat1": 0.7,
+      "cat2": 0.6
+     },
+     "red": {
+      "car3": 0.8,
+      "cat1": 0.1,
+      "cat2": 0.1
+     },
+     "pick": "car3"
+    }
+   ]
+  },
+  "0.7": {
+   "chosen": [
+    "car1",
+    "cat1",
+    "car2"
+   ],
+   "steps": [
+    {
+     "scores": {
+      "car1": 0.63,
+      "car2": 0.595,
+      "car3": 0.5599999999999999,
+      "cat1": 0.48999999999999994,
+      "cat2": 0.42
+     },
+     "red": {
+      "car1": 0.0,
+      "car2": 0.0,
+      "car3": 0.0,
+      "cat1": 0.0,
+      "cat2": 0.0
+     },
+     "pick": "car1"
+    },
+    {
+     "scores": {
+      "car2": 0.3549999999999999,
+      "car3": 0.3199999999999999,
+      "cat1": 0.4599999999999999,
+      "cat2": 0.38999999999999996
+     },
+     "red": {
+      "car2": 0.8,
+      "car3": 0.8,
+      "cat1": 0.1,
+      "cat2": 0.1
+     },
+     "pick": "cat1"
+    },
+    {
+     "scores": {
+      "car2": 0.3549999999999999,
+      "car3": 0.3199999999999999,
+      "cat2": 0.17999999999999994
+     },
+     "red": {
+      "car2": 0.8,
+      "car3": 0.8,
+      "cat2": 0.8
+     },
+     "pick": "car2"
+    }
+   ]
+  },
+  "0.5": {
+   "chosen": [
+    "car1",
+    "cat1",
+    "car2"
+   ],
+   "steps": [
+    {
+     "scores": {
+      "car1": 0.45,
+      "car2": 0.425,
+      "car3": 0.4,
+      "cat1": 0.35,
+      "cat2": 0.3
+     },
+     "red": {
+      "car1": 0.0,
+      "car2": 0.0,
+      "car3": 0.0,
+      "cat1": 0.0,
+      "cat2": 0.0
+     },
+     "pick": "car1"
+    },
+    {
+     "scores": {
+      "car2": 0.024999999999999967,
+      "car3": 0.0,
+      "cat1": 0.3,
+      "cat2": 0.25
+     },
+     "red": {
+      "car2": 0.8,
+      "car3": 0.8,
+      "cat1": 0.1,
+      "cat2": 0.1
+     },
+     "pick": "cat1"
+    },
+    {
+     "scores": {
+      "car2": 0.024999999999999967,
+      "car3": 0.0,
+      "cat2": -0.10000000000000003
+     },
+     "red": {
+      "car2": 0.8,
+      "car3": 0.8,
+      "cat2": 0.8
+     },
+     "pick": "car2"
+    }
+   ]
+  },
+  "0.3": {
+   "chosen": [
+    "car1",
+    "cat1",
+    "car2"
+   ],
+   "steps": [
+    {
+     "scores": {
+      "car1": 0.27,
+      "car2": 0.255,
+      "car3": 0.24,
+      "cat1": 0.21,
+      "cat2": 0.18
+     },
+     "red": {
+      "car1": 0.0,
+      "car2": 0.0,
+      "car3": 0.0,
+      "cat1": 0.0,
+      "cat2": 0.0
+     },
+     "pick": "car1"
+    },
+    {
+     "scores": {
+      "car2": -0.30499999999999994,
+      "car3": -0.31999999999999995,
+      "cat1": 0.14,
+      "cat2": 0.11
+     },
+     "red": {
+      "car2": 0.8,
+      "car3": 0.8,
+      "cat1": 0.1,
+      "cat2": 0.1
+     },
+     "pick": "cat1"
+    },
+    {
+     "scores": {
+      "car2": -0.30499999999999994,
+      "car3": -0.31999999999999995,
+      "cat2": -0.37999999999999995
+     },
+     "red": {
+      "car2": 0.8,
+      "car3": 0.8,
+      "cat2": 0.8
+     },
+     "pick": "car2"
+    }
+   ]
+  }
+ },
+ "mmr_switch": 0.83,
+ "budget": [
+  [
+   "network, client to front end and back",
+   60
+  ],
+  [
+   "front end, query parsing and spelling",
+   10
+  ],
+  [
+   "fan-out to index shards",
+   5
+  ],
+  [
+   "candidate retrieval and first-stage scoring on each shard",
+   50
+  ],
+  [
+   "merge at the broker",
+   5
+  ],
+  [
+   "re-ranking of the top few hundred",
+   40
+  ],
+  [
+   "snippets from document servers",
+   20
+  ],
+  [
+   "page assembly",
+   10
+  ]
+ ],
+ "budget_total": 200,
+ "funnel": [
+  [
+   "pages in the index",
+   50000000000.0
+  ],
+  [
+   "pages matching the query terms",
+   20000000.0
+  ],
+  [
+   "candidates scored by the first stage",
+   100000.0
+  ],
+  [
+   "re-ranked by the expensive model",
+   300
+  ],
+  [
+   "shown on the first page",
+   10
+  ]
+ ]
+}

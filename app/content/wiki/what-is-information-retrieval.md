@@ -35,11 +35,17 @@ A **collection**, or corpus, is the set of documents the system can search. Coll
 
 From these five terms comes the basic shape of a retrieval system. It processes the collection in advance into an **index**, a data structure that maps terms to the documents containing them. When a query arrives, the system analyzes it the same way it analyzed the documents, uses the index to find candidate documents, scores each one by an estimate of its relevance, and returns a **ranked list**. The [[search-engine-architecture|architecture article]] follows a small collection through each of these steps.
 
+{{figure: ir-problem.svg | The retrieval problem. The need exists only in the searcher's head; the system sees the query, a few words standing in for it, and answers from an index built before the query arrived. Success is judged at the end of the loop, by the person reading the ranked list, who may then reformulate and try again. Every arrow loses information, which is why retrieval estimates relevance rather than computing it.}}
+
+The figure makes one asymmetry plain. Everything the system works with (the query, the index, the scores) is on the right of the diagram, and the standard it is judged by is on the left, where the system cannot reach. The rest of the field follows from that gap. Retrieval models are methods for guessing well across it, and [[retrieval-evaluation|evaluation]] is the method for measuring, after the fact, how good the guesses were.
+
 ## Why retrieval is hard
 
 ### Ambiguity
 
 Natural language does not map words to meanings one to one. **Polysemy** is one word with several meanings: `python` may refer to a snake or a programming language, and `bank` to a river's edge or a financial institution. **Synonymy** is several words with one meaning: *car* and *automobile*, *heart attack* and *myocardial infarction*. Polysemy produces false matches, documents that contain the query word in the wrong sense. Synonymy produces misses, relevant documents that express the idea in other words.
+
+{{figure: polysemy-synonymy.svg | Why word matching fails in both directions. Left: a query about the programming language and a page about the snake reduce to the same index term, so the page matches although it is useless (a false match). Right: a query for car and a page about automobiles share no index term, so the page is never found although it is exactly what was wanted (a miss). The matcher compares only the grey boxes.}}
 
 Queries add a further layer: **underspecification**. A two-word query rarely says which sense is intended, what kind of document is wanted, or how much the person already knows. `java` could be a request for a programming tutorial, a travel guide to the Indonesian island, or the history of coffee. The system must commit to a ranking anyway, which is why web engines often diversify the top results to cover several plausible readings.
 
@@ -57,9 +63,30 @@ A system that matches only literal terms will therefore miss a large share of th
 
 None of these solves the problem completely. Each has costs, often some precision traded for recall or some efficiency for effectiveness, and whether a method helps depends on the collection and its users.
 
+### The opening example in miniature
+
+The thesis student from the start of this article can be reduced to a collection small enough to inspect. Six one-sentence documents stand in for the literature. Three of them (B, C and D) serve the student's need, which is evidence about how a changing climate is altering Arctic species; the other three do not. The query is the obvious one, `climate arctic biodiversity`.
+
+| Doc | Text | Query words present | Serves the need? |
+|---|---|---|---|
+| A | Arctic climate in 2023: a record warm summer, with a closing section on tropical biodiversity hotspots. | climate, arctic, biodiversity | no |
+| B | Climate change and Arctic biodiversity: an assessment of species at risk. | climate, arctic, biodiversity | yes |
+| C | Warming tundra lets red foxes push north into the range of the Arctic fox. | arctic | yes |
+| D | Shrinking sea ice leaves polar bears and ringed seals with less habitat. | none | yes |
+| E | Biodiversity in tropical rainforests is declining with deforestation. | biodiversity | no |
+| F | Ice cores record the Arctic climate of the last 100,000 years. | climate, arctic | no |
+
+A system that demands every query word, as a Boolean AND does, retrieves A and B. Half of what it returns is useless, because A contains the three words without the relationship between them. And it finds only one of the three documents the student needs. In the vocabulary of [[precision-and-recall|precision and recall]], the result has precision $1/2 = 0.50$ and recall $1/3 \approx 0.33$.
+
+Ranking by the number of query words present does better on recall, since nothing is excluded, but the order is poor: A and B (three words each), then F (two), then C and E (one each), then D (none). The student must read all six documents to find all three useful ones. Each failure has a different cause. A is a false match: the words are present but not the relationship. C is a partial mismatch: the author wrote *warming* and *range* where the query said *climate* and *biodiversity*. D is a complete mismatch: it is entirely about Arctic species losing habitat to a warming climate and shares no word with the query at all. No weighting of the query's words can lift D above anything, because there is nothing to weight. Only a method that brings in words the searcher did not type, or that represents meaning rather than words, can find it.
+
+The example is contrived, but the pattern is general, and the later topics take it apart one piece at a time. [[tf-idf|Term weighting]] makes the rarer and more telling words count for more. [[relevance-feedback|Relevance feedback]] would let the student mark B as good and add its words *species* and *risk* to the query; in a real collection many relevant documents share such words, though in this tiny one neither C nor D does. Representations learned from data can place *polar bears losing sea-ice habitat* near *Arctic biodiversity* without a shared word.
+
 ### Effectiveness and efficiency at once
 
 A retrieval system has two objectives that pull against each other. **Effectiveness** is the quality of the ranking: how well it places relevant documents above nonrelevant ones. **Efficiency** is the cost of producing it: response time, memory, disk, and machines. A web search engine is expected to answer within a few hundred milliseconds over billions of documents, so a ranking method that is more accurate but ten times slower may be unusable. Much of the engineering in later topics, such as compressed indexes, early termination, and multi-stage ranking, exists to make effective models affordable.
+
+A rough calculation shows why the index is not optional. Suppose, for illustration, a collection of 50 billion web pages averaging 20 kilobytes of text each. That is $5 \times 10^{10} \times 2 \times 10^{4} = 10^{15}$ bytes, a petabyte. Reading it once at a sustained gigabyte per second takes $10^{6}$ seconds, about 11.6 days, for a single query. An inverted index answers the same query by reading only the lists of documents for the query's few terms, and at web scale even those lists are divided among thousands of machines. The sizes here are round numbers chosen to make the arithmetic easy, not measurements of any engine, but no plausible choice changes the conclusion: scanning is out of the question by a factor of millions.
 
 ## What retrieval is not
 
@@ -87,6 +114,17 @@ WHERE hire_date >= '2025-07-01' AND salary > 50000;
 ```
 
 has a correct answer, and any system that returns a different set of rows is broken. A retrieval query such as `employees who might lead the new analytics team` has no single correct answer that follows from the query itself, only better and worse rankings. The difference shapes the data structures each field uses: databases rely on B-trees and hash indexes over typed fields, while retrieval systems rely on the inverted index over terms. It also shapes how each is evaluated. A database is tested for correctness. A retrieval system is measured statistically against human judgments, as described in [[retrieval-evaluation|evaluation]].
+
+The same collection often supports both kinds of request. The difference lies in whether the request can be checked mechanically against the stored data:
+
+| Collection | A data-retrieval request | An information-retrieval request |
+|---|---|---|
+| Library catalogue | Books by Salton published after 1980 | A readable introduction to how search engines rank pages |
+| Email archive | Messages from the finance team sent in May | The message in which someone agreed to the new budget |
+| Online shop | Running shoes, size 10, under 80 dollars | Shoes comfortable enough to stand in all day |
+| Court records | Cases filed in this district in 2024 | Earlier rulings on facts like these |
+
+Each request on the left has an answer that any correct system returns exactly. Each request on the right needs a judgment about the meaning of text, and two careful people could disagree about the best answer.
 
 In practice the two converge. Most relational databases now offer full-text search, and most search engines support structured filters, such as restricting results to a price range or a date. An online store's search box usually runs a retrieval model over product descriptions and database-style filters over attributes in the same request. The distinction remains useful as a way of identifying which part of a problem is exact and which part depends on judgment.
 

@@ -29,6 +29,63 @@ Ad hoc search reverses when the need is persistent and the documents are new. A 
 
 **Routing** directs each document to one or more destinations, such as sending a customer message to the right support team or a news story to the right desk. Routing can be framed as ranking the profiles for each document, the reverse of ranking the documents for a query.
 
+### Filtering as a decision: a worked example
+
+Because a filter produces a set rather than an order, the ranking measures of [[ranked-retrieval-evaluation|ranked evaluation]] cannot score it. The TREC 2002 filtering track used a **linear utility** instead: a credit of 2 for each relevant document delivered and a debit of 1 for each non-relevant document delivered (Robertson and Soboroff, 2002, §2.3),
+
+$$\text{T11U} = 2R^{+} - N^{+},$$
+
+where $R^{+}$ is the number of relevant documents delivered and $N^{+}$ the number of non-relevant ones. A document that is discarded earns nothing either way.
+
+The two weights determine the decision rule. Suppose the filter estimates that an arriving document is relevant with probability $p$. Delivering it earns 2 with probability $p$ and loses 1 with probability $1 - p$, so its expected contribution is
+
+$$2p - (1 - p) = 3p - 1.$$
+
+Discarding it contributes 0. Delivery is worthwhile exactly when $3p - 1 > 0$, that is, when $p > 1/3$, which is the rule the track report states for this measure. With a credit $a$ and a debit $b$ in general, the same argument gives the threshold $p > b / (a + b)$. A user who finds non-relevant documents more costly raises $b$, and the threshold rises with it.
+
+Consider twelve documents arriving for one profile, five of them relevant. The filter's estimates, the judgments, and the decisions at the threshold $1/3$ are:
+
+| Arrival | Estimate $p$ | Relevant? | Expected gain $3p - 1$ | Decision | Realized gain |
+|---|---|---|---|---|---|
+| 1 | 0.55 | no | +0.65 | deliver | −1 |
+| 2 | 0.92 | yes | +1.76 | deliver | +2 |
+| 3 | 0.09 | no | −0.73 | discard | 0 |
+| 4 | 0.41 | yes | +0.23 | deliver | +2 |
+| 5 | 0.74 | no | +1.22 | deliver | −1 |
+| 6 | 0.28 | no | −0.16 | discard | 0 |
+| 7 | 0.63 | yes | +0.89 | deliver | +2 |
+| 8 | 0.15 | no | −0.55 | discard | 0 |
+| 9 | 0.81 | yes | +1.43 | deliver | +2 |
+| 10 | 0.37 | no | +0.11 | deliver | −1 |
+| 11 | 0.22 | yes | −0.34 | discard | 0 |
+| 12 | 0.04 | no | −0.88 | discard | 0 |
+
+The filter delivers seven documents, four relevant and three not, for $\text{T11U} = 2 \times 4 - 3 = 5$. Document 11 shows what a filter gives up. It is relevant, but its estimate fell below the threshold when it arrived, and it is gone. A ranking system would have placed it ninth, where a persistent reader could still find it.
+
+Utility is unbounded below and its scale depends on how many relevant documents a topic has, so the track normalized it before averaging over topics. The best possible utility is $\text{MaxU} = 2 \times 5 = 10$, delivering every relevant document and nothing else, and the normalized utility is $\text{T11NU} = 5 / 10 = 0.5$. The scaled utility clips it at a floor $\text{MinNU} = -0.5$, below which the user is assumed to have stopped reading, and rescales to the range 0 to 1:
+
+$$\text{T11SU} = \frac{\max(\text{T11NU}, \text{MinNU}) - \text{MinNU}}{1 - \text{MinNU}} = \frac{0.5 + 0.5}{1.5} = 0.667.$$
+
+A filter that delivers nothing scores $\text{T11SU} = 0.5 / 1.5 = 0.333$, a baseline that a poor filter can fall below.
+
+Moving the threshold trades deliveries against mistakes. Expected utility is the sum of $3p - 1$ over the delivered documents; realized utility uses the judgments (values computed by `tools/experiments/foundations/filtering_utility.py`, expected utility rounded to two places and T11SU to three):
+
+| Threshold | Delivered | Relevant | Non-relevant | T11U | Expected utility | T11SU |
+|---|---|---|---|---|---|---|
+| 0 (deliver all) | 12 | 5 | 7 | 3 | 3.63 | 0.533 |
+| 0.20 | 9 | 5 | 4 | 6 | 5.79 | 0.733 |
+| 1/3 | 7 | 4 | 3 | 5 | 6.29 | 0.667 |
+| 0.39 | 6 | 4 | 2 | 6 | 6.18 | 0.733 |
+| 0.50 | 5 | 3 | 2 | 4 | 5.95 | 0.600 |
+| 0.80 | 2 | 2 | 0 | 4 | 3.19 | 0.600 |
+| 0.95 (deliver none) | 0 | 0 | 0 | 0 | 0.00 | 0.333 |
+
+{{figure: filtering-utility.svg | Utility of the twelve-document stream as the delivery threshold moves from 0 to 1. The solid expected-utility curve peaks at the threshold one third, where it reaches 6.29. The dashed realized utility jumps by plus 2 or minus 1 each time the threshold passes a relevant or non-relevant document, and on this short stream it happens to peak elsewhere, at 6.}}
+
+The expected utility is highest at $1/3$, as the derivation requires: every document above that threshold adds a positive expected gain and every document below it a negative one. On a finite stream the maximum is a plateau, here every threshold from 0.28 up to just below 0.37, the nearest estimates on either side of $1/3$. The realized utility on this stream peaks at other thresholds, because twelve documents are too few for chance to average out. The rule is right on average only if the estimates are **calibrated**, meaning that among documents given $p = 0.4$, about 40 percent are relevant. Early in a profile's life the filter has seen little feedback and its estimates are poor, which is why adaptive filtering systems spend much of their effort learning where to set the threshold.
+
+### Filtering and retrieval compared
+
 Belkin and Croft (1992) argued that filtering and retrieval are "two sides of the same coin." The representations, matching functions, and term weights are the same, but the roles of the query and the collection are exchanged. The practical differences come from the time dimension. Profiles last long enough to learn from feedback, and collection statistics such as document frequency must be estimated from a stream that is still arriving. Filtering also leads naturally to classification, since a profile trained on labeled examples of wanted and unwanted documents is a classifier.
 
 ## Organizing collections: classification and clustering
@@ -103,6 +160,32 @@ The applications differ along a few dimensions:
 | Multimedia retrieval | Text or example media | Temporary | Ranked media |
 
 The common elements explain why the course spends most of its time on ad hoc retrieval. The representations built in [[text-processing-and-indexing|text processing]], the weighting and similarity of the [[vector-space-model|vector space model]], the probability estimates of [[probabilistic-retrieval|probabilistic retrieval]], and the measures of [[retrieval-evaluation|evaluation]] transfer to nearly all of these tasks with modest changes. Classification and clustering get topics of their own because they introduce learning from labeled examples and from structure in unlabeled data, which the rest of the field has drawn on increasingly.
+
+### Ad hoc search across settings
+
+Ad hoc search itself varies a great deal with the setting, and the variation follows from a few properties of the collection and the task. The two tables below summarize the settings examined in this topic. The first describes what the system searches and how people ask; the second, what success means and how it is measured. Each row condenses the article that treats the setting in detail: [[how-web-search-answers-a-query|web search]], [[enterprise-personal-and-product-search|enterprise, personal, and product search]], and [[search-in-professional-domains|search in professional domains]].
+
+| Setting | Collection | Typical query | Freshness |
+|---|---|---|---|
+| Web | Billions of pages, open, partly adversarial | Short keywords; navigational, informational, or transactional | News pages change many times a day; most pages far less often |
+| Enterprise | An organization's repositories, versioned and permissioned | Short; often for one official document | The current version of a policy or procedure |
+| Personal | One person's files, mail, and messages | A known item, remembered by date, sender, or type | Items just received |
+| Product | A structured catalog of records | Product type plus attributes | Prices and stock change continuously |
+| Legal | Case law and statutes; in discovery, a party's files and mail | Boolean with proximity operators; in discovery, a request for responsive documents | Later decisions change what is good law |
+| Patent | Patents and technical literature in many languages | A whole patent application | Prior art is fixed by the filing date |
+| Systematic review | Literature databases such as MEDLINE | A long Boolean strategy of controlled and free-text terms | Searches are rerun before publication |
+
+| Setting | Priority | Cost of a miss | Typical evaluation |
+|---|---|---|---|
+| Web | Precision in the first few results | Low: other good pages exist | Graded judgments at the top ([[ndcg|nDCG]]), clicks and [[online-evaluation|online experiments]] |
+| Enterprise | Finding the one right document | A wrong or obsolete answer | Indirect: queries with no results, reformulations, surveys |
+| Personal | The one known item | The user knows the system failed | User studies and logged behavior |
+| Product | Precision toward a purchase | A lost sale | Purchases and other behavioral measures |
+| Legal discovery | Recall at acceptable precision | Documents withheld that should have been produced | Recall and precision estimated from sampled review |
+| Patent | Recall | An invalid patent or a lost dispute | Recall and recall-oriented measures such as PRES |
+| Systematic review | Recall | A biased summary of the evidence | Recall, and the number of citations screened |
+
+Read down the "Priority" column and the settings divide into two groups. Where one good answer satisfies the need (web, product) or the target is a single item (enterprise, personal), the measures concentrate on the top of the ranking. Where the task is to find everything (legal discovery, patents, systematic reviews), the measures are built on [[precision-and-recall|recall]], and searchers accept long result lists and Boolean query languages to get it. The same split separates the evaluation measures of [[retrieval-evaluation|evaluation]]: precision at $k$ and nDCG for the first group, recall and recall-oriented measures for the second.
 
 ## References
 

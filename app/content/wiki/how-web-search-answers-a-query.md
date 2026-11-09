@@ -47,6 +47,16 @@ How visibly the engine changes the query is itself a design decision. There are 
 
 The trade-off is the familiar one between recall and precision, applied at the scale of an entire query. Each added term or substitution finds more pages, and each risks drifting from what the user meant.
 
+## Where the query physically goes
+
+Before following the query through ranking, it helps to see the machines it passes through. A widely cited public account of a large engine's serving path is the one Google engineers gave in 2003 (Barroso, Dean, and Hölzle, 2003, pp. 22–23). When a user submits a query, the browser's DNS lookup is answered by a load-balancing system that picks one of several clusters around the world, taking into account the user's distance from each and the capacity each has free. From then on the query stays inside that cluster. A hardware load balancer passes it to one of many identical web servers, which coordinates everything else and finally formats the results page.
+
+{{figure: query-serving.svg | The path of a query through a web search engine, as described by Barroso, Dean, and Hölzle (2003). DNS picks a cluster, a load balancer picks a web server, and the web server runs two phases: index servers, one pool per shard, return their best document identifiers, and document servers turn the merged top identifiers into titles, URLs and snippets. A spell checker and an ad server work on the same query in parallel.}}
+
+Query execution then has two phases. In the first, the query goes to the **index servers**. The index is too large for one machine, so it is split into **shards**, each holding the complete inverted index for a random subset of the documents, and each shard is served by a pool of identical replicas. One replica of every shard receives the query, intersects the postings lists of the query words for its own documents, scores the matches, and returns its best document identifiers. The web server merges these lists into one ranking. In the second phase, the top identifiers go to the **document servers**, which are sharded the same way and hold copies of the pages themselves. They fetch each page and produce its title, URL and query-specific snippet. Meanwhile the web server has also sent the query to a spell-checking service and to an ad-serving system, and it assembles all of these into the page.
+
+Each stage of this article maps onto that picture. Query understanding happens at the web server and its helper services. Candidate retrieval and the first rounds of scoring happen inside each index shard, close to the postings. Snippets are made by the document servers, after ranking, and only for the handful of results that will be shown. The design is from 2003, and engines have since added caches, index tiers and more ranking stages, which [[search-at-scale|search at scale]] describes, but the shape of sharded index lookup, merging, and then a separate pass over the winners is still the natural way to divide the work in a document-partitioned engine.
+
 ## Retrieving candidates
 
 The rewritten query is executed against the [[inverted-index|inverted index]]. On the web, even a precise query matches far too many pages to score carefully. A two-word query can match millions. The engine therefore first retrieves a manageable set of **candidates** using a fast, simple criterion, and ranks only those carefully.
@@ -77,6 +87,32 @@ No hand-written formula combines this many signals well across every kind of que
 
 Ranking is also done in stages: a cheap function scores all candidates, and progressively more expensive models re-rank smaller and smaller subsets (Wang, Lin, and Metzler, 2011). In current systems the final stages include neural models that read the query and page text together. The [[search-at-scale|scale article]] describes this cascade in more detail.
 
+The arithmetic behind the cascade is easiest to see with numbers attached. The table below follows one query through the stages. The counts are illustrative orders of magnitude chosen for the arithmetic, not figures published for any engine:
+
+| Stage | Documents considered | Cost per document |
+|---|---|---|
+| Pages in the index | 50,000,000,000 | none: never touched |
+| Pages containing the query terms | 20,000,000 | a few postings entries |
+| Candidates scored by a cheap first-stage function | 100,000 | a BM25-like sum over postings |
+| Re-ranked by a learned model with hundreds of features | 300 | feature lookup and a model evaluation |
+| Shown on the first page | 10 | snippet generation from the stored page |
+
+Each stage but the last cuts the set by a factor of a hundred or more, and each spends far more per document than the stage before. An expensive model that would take a millisecond per document is unaffordable over twenty million matches (more than five hours of computation) but costs a third of a second over 300, and that work can itself be spread across machines. The same reasoning sets the **latency budget**. A results page expected in about 200 milliseconds might, again for illustration, divide its time like this:
+
+| Step | Milliseconds |
+|---|---|
+| Network, from browser to front end and back | 60 |
+| Front end: parsing, spelling, query rewriting | 10 |
+| Sending the query to every index shard | 5 |
+| Candidate retrieval and first-stage scoring, in parallel on each shard | 50 |
+| Merging the shards' results | 5 |
+| Re-ranking the top few hundred | 40 |
+| Snippets from the document servers | 20 |
+| Assembling the page | 10 |
+| Total | 200 |
+
+The point of such a budget is that every stage has one, so a new ranking feature is judged not only by how much it improves the ranking but by whether it fits in its slot. The first-stage slot is also only as fast as the slowest shard, since the merge must wait for all of them, a problem that [[search-at-scale|search at scale]] treats under tail latency.
+
 ## Assembling the results page
 
 ### Removing duplicates
@@ -86,6 +122,20 @@ Much of the web is copied. The same article appears on many sites, the same page
 ### Diversity
 
 Results are also checked against one another, not only against the query. For an ambiguous query such as `jaguar`, a ranking that places the ten most relevant pages about the car first fails every user who meant the animal. Diversification methods select each result to be both relevant and different from those already selected. Carbonell and Goldstein (1998) introduced the approach as **maximal marginal relevance**, which scores a document by its relevance minus its similarity to documents already chosen. At each step, MMR selects the candidate $d$ that maximizes $\lambda\,\mathrm{sim}_1(d, q) - (1 - \lambda) \max_{d' \in S} \mathrm{sim}_2(d, d')$, where $q$ is the query, $S$ is the set of documents already selected, $\mathrm{sim}_1$ and $\mathrm{sim}_2$ are similarity functions that need not be the same, and $\lambda$ between 0 and 1 sets the balance between relevance and novelty. This is a practical answer to the problem raised in the [[relevance|relevance article]]: a document's value depends on what the user has already seen.
+
+A small example shows the selection at work. Five candidates for `jaguar` have been retrieved: three pages about the car (car1, car2, car3) and two about the animal (cat1, cat2). Their similarities to the query, $\mathrm{sim}_1$, are 0.90, 0.85, 0.80, 0.70 and 0.60. Pages about the same sense are similar to each other ($\mathrm{sim}_2 = 0.8$) and pages about different senses are not ($\mathrm{sim}_2 = 0.1$). These numbers are invented to make the arithmetic clear. With $\lambda = 1$, MMR ignores novelty and returns car1, car2, car3: every one of the top three is about the car. With $\lambda = 0.7$, the selection goes as follows.
+
+| Candidate | Step 1 | Step 2 | Step 3 |
+|---|---|---|---|
+| car1 | **0.630** | chosen | chosen |
+| car2 | 0.595 | 0.355 | **0.355** |
+| car3 | 0.560 | 0.320 | 0.320 |
+| cat1 | 0.490 | **0.460** | chosen |
+| cat2 | 0.420 | 0.390 | 0.180 |
+
+At step 1 nothing has been selected, so the penalty is zero and each score is $0.7 \times \mathrm{sim}_1$; car1 wins. At step 2 every remaining car page pays a penalty of $0.3 \times 0.8 = 0.24$ for its similarity to car1, while the animal pages pay only $0.3 \times 0.1 = 0.03$. car2 drops to $0.595 - 0.24 = 0.355$ and cat1 to $0.49 - 0.03 = 0.46$, so cat1 is chosen. At step 3, cat2 is now penalized for resembling cat1 ($0.42 - 0.24 = 0.18$), and car2 takes third place. The result, car1, cat1, car2, gives a user who meant the animal a relevant page in second place.
+
+The balance point can be found exactly. cat1 beats car2 at step 2 when $0.7\lambda - 0.1(1 - \lambda) > 0.85\lambda - 0.8(1 - \lambda)$, which simplifies to $\lambda < 0.7/0.85 \approx 0.82$. Above that value the second car page is relevant enough to outweigh its redundancy. In a real engine $\lambda$ is tuned, and the similarities come from the ranking model and from document representations rather than being assigned by hand.
 
 ### Snippets
 
@@ -118,6 +168,7 @@ The classical models covered in the rest of the course appear inside this proces
 ## References
 
 - Arguello, J., Diaz, F., Callan, J., and Crespo, J.-F. (2009). Sources of evidence for vertical selection. In *Proceedings of SIGIR 2009*, 315–322.
+- Barroso, L. A., Dean, J., and Hölzle, U. (2003). Web search for a planet: The Google cluster architecture. *IEEE Micro*, 23(2), 22–28.
 - Brin, S., and Page, L. (1998). The anatomy of a large-scale hypertextual Web search engine. *Computer Networks and ISDN Systems*, 30(1–7), 107–117.
 - Broder, A. (2002). A taxonomy of web search. *SIGIR Forum*, 36(2), 3–10.
 - Broder, A. Z., Glassman, S. C., Manasse, M. S., and Zweig, G. (1997). Syntactic clustering of the Web. *Computer Networks and ISDN Systems*, 29(8–13), 1157–1166.

@@ -29,6 +29,17 @@ The defining technical requirement of enterprise search is that results must res
 - **Early binding** records each document's access control list in the index, and the query is restricted to documents the searcher may read. Retrieval is efficient, but the index must be updated whenever permissions change, and permissions in many organizations change constantly.
 - **Late binding** retrieves results without regard to permissions and checks each one against the source system before displaying it. Permissions are always current, but checks are slow, and if most top results are filtered out, the system must retrieve many more to fill a page.
 
+The cost of late binding is easy to estimate. Suppose a searcher may read a fraction $a$ of the documents that match a query, and that readable documents are scattered through the ranking independently of score. To fill a page of 10 results, the system must check candidates one at a time until 10 have passed. The number checked follows a negative binomial distribution with mean $10/a$ (values from `tools/experiments/foundations/product_search.py`, rounded to whole candidates):
+
+| Readable fraction $a$ | Candidates checked, mean | 95th percentile |
+|---|---|---|
+| 0.9 | 11 | 13 |
+| 0.5 | 20 | 28 |
+| 0.2 | 50 | 76 |
+| 0.05 | 200 | 311 |
+
+An employee who may read most of the collection costs one or two extra checks per page. A contractor with access to one document in twenty costs about two hundred, each a call to a source system, and occasionally more than three hundred. The users with the narrowest permissions get the slowest searches, and the ranking must retrieve deep enough to supply them.
+
 Real systems mix the two, indexing coarse permissions such as group membership and checking fine-grained ones at query time. Access control also affects ranking in a less obvious way. Statistics such as document frequency computed over the whole collection can leak information about documents a user cannot see, so some security-sensitive systems compute them only over what each user may read.
 
 ### What enterprise ranking relies on
@@ -68,6 +79,51 @@ In product search the collection is a catalog. Each item is a structured record 
 
 **Faceted navigation** complements the query. After an initial search, the interface shows counts for the values of each attribute (brands, price ranges, sizes, ratings), and the user narrows the results by selecting values. Hearst (2006) argued that facets built from meaningful categories support exploration better than automatically generated clusters, because users understand them immediately and can combine them freely. Faceted search requires that the index store attribute values in a form that supports fast counting, an indexing decision of the kind discussed in the [[search-engine-architecture|architecture article]].
 
+### A worked example: facets on a small catalog
+
+A store sells the twelve items below. Each record has a title, a brand, a price, an average rating, and the sizes in stock.
+
+| Item | Title | Brand | Price (USD) | Rating | Sizes |
+|---|---|---|---|---|---|
+| P1 | Brooks Ghost 15 running shoe | Brooks | 140 | 4.6 | 9, 10, 11 |
+| P2 | Brooks Adrenaline GTS running shoe | Brooks | 140 | 4.5 | 10, 11 |
+| P3 | Brooks trail running shoe Cascadia | Brooks | 130 | 4.2 | 9 |
+| P4 | Asics Gel-Kayano running shoe | Asics | 160 | 4.7 | 9, 10 |
+| P5 | Asics Novablast running shoe | Asics | 140 | 4.4 | 11 |
+| P6 | Asics running socks, 3 pack | Asics | 20 | 4.3 | 9, 10, 11 |
+| P7 | Saucony Ride running shoe | Saucony | 140 | 4.5 | 10 |
+| P8 | Saucony Kinvara lightweight running shoe | Saucony | 120 | 4.1 | 9, 10, 11 |
+| P9 | Saucony Peregrine trail shoe | Saucony | 135 | 4.4 | 10, 11 |
+| P10 | Nike Pegasus running shoe | Nike | 130 | 4.3 | 9, 10, 11 |
+| P11 | Nike Vaporfly racing shoe for running | Nike | 250 | 4.6 | 10 |
+| P12 | Nike basketball shoe | Nike | 120 | 4.4 | 10, 11 |
+
+**Text matching.** The query `running shoes`, with a plural *s* removed so that *shoes* matches *shoe*, and both words required, matches nine items: everything except the socks P6 (no *shoe*), the trail shoe P9 (no *running*), and the basketball shoe P12. Matching on *running* alone would have returned the socks, which is the attribute problem of query understanding in miniature: the query names a product type, and the type is *shoe*.
+
+**Counting facet values.** Over the nine matches, the facet counts are:
+
+| Facet | Values (count) |
+|---|---|
+| Brand | Asics (2), Brooks (3), Nike (2), Saucony (2) |
+| Size in stock | 9 (5), 10 (7), 11 (5) |
+| Price (USD) | under 125 (1), 125 to 149 (6), 150 and up (2) |
+| Rating | 4.5 and up (5) |
+
+The size counts add to 17, not 9, because size is **multi-valued**: P1 is in stock in three sizes and is counted under each. Brand and price are single-valued, so their counts add to 9.
+
+**Selecting values.** Facet interfaces conventionally combine selections with OR within a facet and AND across facets. Ticking Brooks and Saucony means "Brooks or Saucony", and adding size 10 means "and in stock in size 10". The question is what the brand counts should show once Brooks is ticked. If they are counted over the current results, every other brand shows 0, and the interface no longer tells the shopper that adding Saucony would bring in two more shoes. The usual remedy is to compute each facet's counts with every selection applied except that facet's own. Ticking Brooks, then Saucony, then size 10:
+
+| Selection | Results | Brand counts | Size counts |
+|---|---|---|---|
+| none | 9 | Asics 2, Brooks 3, Nike 2, Saucony 2 | 9: 5, 10: 7, 11: 5 |
+| Brooks | 3 (P1, P2, P3) | Asics 2, Brooks 3, Nike 2, Saucony 2 | 9: 2, 10: 2, 11: 2 |
+| Brooks or Saucony | 5 (P1, P2, P3, P7, P8) | unchanged | 9: 3, 10: 4, 11: 3 |
+| Brooks or Saucony, size 10 | 4 (P1, P2, P7, P8) | Asics 1, Brooks 2, Nike 2, Saucony 2 | 9: 3, 10: 4, 11: 3 |
+
+In the last row the brand counts ignore the brand selection but apply the size filter, so they answer "how many size-10 running shoes does each brand have", and Asics drops to 1 because only P4 comes in size 10. The size counts ignore the size selection but apply the brand filter. Each count is the number of results the shopper would get if that value were the only one ticked in its facet, with the other facets' selections kept: Asics (1) means one size-10 running shoe from Asics, P4. That is what makes the counts useful for deciding where to click next. Computing them costs one pass over the matches for each facet, which is why engines that support faceting keep each document's attribute values in a structure that can be read quickly for counting.
+
+{{demo: facet-explorer | The twelve-item catalog with live facet counts. Type a query, tick facet values, and switch the counting rule to see why each facet's counts ignore that facet's own selection: counted over the current results only, every unticked brand drops to zero.}}
+
 ### Ranking toward a purchase
 
 Relevance in product search is entangled with commercial outcomes. Among many products that match `running shoes`, the store prefers to rank first those that the customer is likely to buy. That makes behavioral data the main source of training signal. Sorokina and Cantu-Paz (2016) described how Amazon's product search trains ranking models on behavioral labels, with purchases as the strongest evidence of relevance, using features such as text match, sales history, ratings, and price, and training separate models for different product categories because what predicts a purchase differs between books and electronics.
@@ -79,6 +135,29 @@ Ranking toward purchases introduces specific hazards:
 - **Conflicting objectives.** The ranking that maximizes immediate revenue may differ from the one that best serves the customer, for instance by favoring higher-margin products over better matches. Tsagkias and colleagues (2020) discuss these tensions among the open problems in e-commerce search.
 
 Product search also tries hard not to return nothing. A query with no exact matches typically falls back to relaxing some query terms or attributes, since an empty page loses the sale. The decision of which constraints to relax is itself a ranking problem: a customer searching for `red leather jacket size m` may accept a different shade of red, but probably not a different size.
+
+A six-item catalog of outerwear makes the choice concrete. The query asks for four constraints: type jacket, material leather, color red, size M.
+
+| Item | Type | Material | Color | Size |
+|---|---|---|---|---|
+| J1 | jacket | leather | burgundy | M |
+| J2 | jacket | leather | red | L |
+| J3 | jacket | leather | black | M |
+| J4 | jacket | suede | red | M |
+| J5 | jacket | denim | red | M |
+| J6 | coat | leather | red | M |
+
+No item satisfies all four. Each single relaxation returns something different:
+
+| Relaxation | Results | What the customer gets |
+|---|---|---|
+| Widen red to similar shades | J1 | The right jacket in burgundy |
+| Drop the color | J1, J3 | Includes a black jacket |
+| Drop the material | J4, J5 | Red jackets in suede and denim |
+| Drop the type | J6 | A red leather coat |
+| Drop the size | J2 | A jacket that does not fit |
+
+Every relaxation returns a result, so "return something" does not decide among them. The order of preference encodes knowledge about the domain: colors have near neighbors that customers often accept, size is a hard requirement for clothing, and material and type sit in between. One source for such an order is behavior: which substitutes customers actually buy after a relaxed query, another place where product search depends on behavioral data.
 
 ## Comparing the three settings
 

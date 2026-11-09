@@ -35,6 +35,8 @@ A small search engine divides naturally into the following components. Each corr
 
 The dependencies run in one direction. The index depends on the analyzer. The ranker depends on the index interface, not on any particular index. The search engine connects an analyzer, an index, and a ranker, and the evaluator depends only on the search engine's ability to answer queries. Nothing depends on the presenter, so the same engine can drive a command-line interface, a web page, or an evaluation script.
 
+{{figure: modules-sketch.svg | The components in the table, with the classes of the sketch below, and what each one uses. The sketch has no separate query parser: the search engine passes the query through the analyzer. Every arrow points downward or sideways toward more basic components, so there are no cycles. The two dashed boxes are interfaces: the search engine and the rankers depend only on them, and any class that implements them, such as InMemoryIndex or TfIdf, can be substituted.}}
+
 ## A working sketch
 
 The following Python code implements the core of this design. It is deliberately small, but it runs, and it reproduces the four-document example from the [[search-engine-architecture|architecture article]].
@@ -213,6 +215,30 @@ My homework solutions for the course, in the [information-retrieval repository](
 **Interfaces should be narrow.** The `BaseIndex` in HW03 declares fourteen abstract methods and properties, including JSON export, memory usage reporting, and the per-file processing step. Every new implementation must provide all of them, even those unrelated to retrieval, which makes alternative implementations expensive to write. A better division keeps the interface that rankers depend on small, as in the sketch above, and moves reporting and persistence into separate interfaces or helper functions.
 
 **Abstractions should follow implementations.** The abstract classes were most useful where at least two real implementations existed, as with the standard and parallel indexes. Where only one implementation was ever written, the abstraction mostly added code. A reasonable rule is to write the first version concretely and extract an interface when the second version arrives, at which point it is clear which operations actually vary.
+
+## A second example: this site's search engine
+
+The search box on this site is a small engine of the same kind, and it makes a useful comparison with the sketch, because it divides the work differently in one important place. It indexes the wiki's articles when the site starts, ranks them with [[bm25f|BM25F]] over four fields (title, summary, headings, and body), answers Boolean and phrase queries, suggests spelling corrections, and gives instant results in the browser as a query is typed. The modules, as of November 2026, and the checks that hold them together:
+
+{{figure: modules-site.svg | The modules of this site's search engine and the checks around them. The server side runs from routes.py down to the stemmer and the article files. The browser's instant search does not call the server's code at all: it fetches the index that SearchIndex exports, and the parity test runs both sides on the same queries to confirm they rank alike.}}
+
+| Module | Public interface | Input | Used by |
+|---|---|---|---|
+| `porter.py` | `stem(word)` | One lowercase word | `search.py`; `check_porter.py` compares it with NLTK's implementation |
+| `query.py` | `parse(query)` returns a tree and repair notes | The raw query string | `SearchIndex.search` |
+| `wiki.py` | `Wiki().all()` returns article records | The Markdown files | `routes.py`, which hands the records to `SearchIndex` |
+| `search.py` | `SearchIndex(articles)`, with `search(query)`, `suggest(query)`, `export()` | Article records | `routes.py`, `evaluate.py`, `test_parity.py` |
+| `search-core.js` | `new Index(data).search(text)` | The exported index | `search-ui.js` in the browser, and the parity test under Node |
+
+Several of the article's points show up in this code.
+
+**The parser does not analyze.** `query.py` turns `(stemming OR lemmatization) AND NOT porter` into a tree of operators over the words as typed. It never lowercases, removes stop words, or stems; the index does that when it evaluates the tree, with the same folding, stop list, and stemmer it used when indexing. The parser can therefore be tested on its own, as pure syntax, and it cannot analyze a word differently from the index, because it does not analyze at all. The remaining risk is the one this article warns of: inside `SearchIndex`, indexing and query evaluation call the shared folding, stop-list, and stemming functions from two separate code paths, so a divergence between them would surface only as a failing test, such as an article that no longer ranks first for its own title.
+
+**Ranking is not a separate component.** Here the site departs from the sketch. BM25F is a method of `SearchIndex`, with its field weights and parameters as module constants, rather than a `Ranker` behind an interface. Swapping in another model would mean editing the index class. That is the lesson about abstractions from the course code applied in reverse: the site has one ranking function, tuned once, and an interface with a single implementation would add code without adding a choice. If a second ranker were ever wanted, for comparison on the known-item queries, extracting the interface would be the first step.
+
+**The export is a contract, and a test enforces it.** BM25F gives each pair of a term and an article a fixed contribution to the score, so `export()` precomputes those weights, and the browser's code only adds them up. The browser therefore needs no stemmer and no BM25F of its own, and it cannot rank differently from the server unless the export or the adding is wrong. `test_parity.py` checks exactly that: it runs `search-core.js` under Node and `SearchIndex.search` in Python on every article title, cut off at several lengths, and on the known-item queries, and fails if any ranking differs. It is the same kind of test recommended above for two index implementations, applied across two languages.
+
+**The evaluator is a script over judged queries.** `evaluate.py` measures mean reciprocal rank and success at 1 and 3 on a file of known-item queries, each paired with the one article that should come first. The BM25F weights were tuned on the first half of the file and checked on the held-out second half, the controlled comparison described at the start of this article, in miniature.
 
 ## How production systems divide the work
 

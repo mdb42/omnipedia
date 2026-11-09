@@ -47,6 +47,47 @@ Medical search serves several groups with different needs. Researchers search th
 
 **Systematic reviews.** A systematic review aims to find every study addressing a clinical question, then assess and combine them. Its searches are written by information specialists as long Boolean queries combining MeSH headings and free-text terms, and they deliberately trade precision for recall: a search may return thousands of citations, of which a few dozen are eventually included. The query must be reported in full so that others can reproduce it. These requirements explain why reviewers continue to use Boolean databases even when ranked systems retrieve more relevant documents on the first page, and why the effort has shifted toward ranking and classifying the retrieved citations to speed up screening, as the CLEF eHealth technology-assisted review tasks evaluated (Kanoulas et al., 2017).
 
+### A search strategy, block by block
+
+Systematic review searches are built from **concept blocks**. The question is split into its parts, typically the population, the intervention, and the type of study wanted. Each block collects every way that part might be expressed, joined by OR: a controlled-vocabulary heading, its narrower headings, and free-text words with truncation. The blocks are then joined by AND, so that a citation must mention each part in some form. OR within a block raises recall; AND across blocks raises precision.
+
+Take the question "Do exercise programs reduce pain in knee osteoarthritis, judged from randomized controlled trials?" A small strategy for it, in a generic Boolean notation (`*` truncates a word, `[MeSH]` searches the indexers' heading, and "exploded" includes the headings beneath it):
+
+| Block | Concept | Terms joined by OR |
+|---|---|---|
+| P | Population: knee osteoarthritis | Osteoarthritis, Knee [MeSH]; "knee osteoarthritis"; "osteoarthritis of the knee" |
+| P2 | P, widened | P; gonarthrosis |
+| I1 | Intervention, one word | `exercis*` |
+| I2 | I1 plus the heading | Exercise Therapy [MeSH, not exploded]; `exercis*` |
+| I3 | I2 widened | Exercise Therapy [MeSH, exploded]; `exercis*`; `strengthen*`; walking; "tai chi"; training |
+| D1 | Design, by indexing | Randomized Controlled Trial [publication type] |
+| D2 | D1 plus free text | D1; `random*` |
+
+The headings are real MeSH descriptors. Exploding *Exercise Therapy* brings in narrower descriptors such as *Resistance Training*, *Endurance Training*, and *Muscle Stretching Exercises* (checked against the National Library of Medicine's MeSH data, November 2026). Real strategies are much longer, with dozens of terms per block, but the structure is the same.
+
+To see what each choice does, the strategies were run over a toy collection of 30 invented citations, each with a title, headings, and a publication type, judged by the review's criterion. Ten are relevant: randomized trials of exercise in knee osteoarthritis. The other twenty are near misses of the kinds a real search turns up: the right population and intervention in a cohort study, review, or protocol; the right population and design with a drug, brace, or injection; and the right intervention and design in hip osteoarthritis, back pain, or rheumatoid arthritis. Two of the relevant records are hard on purpose. One is too recent to have been indexed, so it has no headings or publication type. The other calls the condition *gonarthrosis* and never says *knee osteoarthritis*. The results (computed by `tools/experiments/foundations/review_strategy.py`; recall and precision rounded to two places):
+
+| Strategy | Retrieved | Relevant retrieved | Recall | Precision | Missed |
+|---|---|---|---|---|---|
+| A: P | 23 | 9 | 0.90 | 0.39 | the gonarthrosis record |
+| B: P AND I1 | 9 | 4 | 0.40 | 0.44 | strengthening, walking, tai chi, cycling, programme, gonarthrosis |
+| C: P AND I2 | 10 | 5 | 0.50 | 0.50 | as B, less the programme record |
+| D: P AND I3 | 14 | 9 | 0.90 | 0.64 | the gonarthrosis record |
+| E: P AND I3 AND D1 | 8 | 8 | 0.80 | 1.00 | gonarthrosis, the unindexed trial |
+| F: P AND I3 AND D2 | 10 | 9 | 0.90 | 0.90 | the gonarthrosis record |
+| G: P2 AND I3 AND D2 | 11 | 10 | 1.00 | 0.91 | none |
+
+{{figure: review-strategies.svg | Recall against precision for the seven strategies on the toy collection. Adding a narrow intervention block (B, C) cuts recall from 0.9 to 0.4 or 0.5; widening it with exploded headings and synonyms (D) restores recall; the design filter by publication type alone (E) reaches perfect precision but loses the unindexed trial; adding free-text design terms and the synonym gonarthrosis (G) finds all ten.}}
+
+Several lessons that hold for real searches show up even at this size.
+
+- **AND costs recall unless every block is complete.** Strategy B keeps only the trials whose titles say *exercise*. Trials of quadriceps strengthening, walking, tai chi, or cycling are exercise trials, and a block that misses their vocabulary silently removes them. A block is only as good as its list of synonyms.
+- **Explosion is query expansion along the hierarchy.** Exploding *Exercise Therapy* in I3 matches the trials indexed only under *Resistance Training* or *Endurance Training*, which the unexploded heading in I2 misses. In this toy collection those two trials also say *strengthening* and *training* in their titles, so I3's free-text words would have found them anyway; in a real database many records carry a narrower heading without the corresponding word, and explosion is what finds them.
+- **Controlled vocabulary and free text cover each other's gaps.** The publication-type filter D1 is precise, but it cannot find a citation that has not been indexed yet. Adding the free-text word `random*` in D2 recovers it, at the cost of one protocol that mentions a randomized trial it has not yet run.
+- **A missing synonym defeats every other refinement.** Strategies A through F all miss the gonarthrosis trial, because the population block never names it. Only adding the word, in G, reaches full recall, and nothing in the output of F signals that anything was missing. That is Blair and Maron's finding in miniature: the searcher cannot see what the search failed to find.
+
+The toy precision is far higher than in practice. A real review's search of a database of tens of millions of citations commonly returns thousands of records for a few dozen included studies, so the number of records screened for each included study, the reciprocal of precision, runs into the dozens or hundreds. That workload is what technology-assisted screening aims to reduce.
+
 **Clinical decision support.** TREC's Clinical Decision Support track (2014–2016) gave systems a patient case description and asked them to retrieve articles that would help diagnose, test, or treat the patient. Case descriptions are long and full of findings that may or may not be relevant, so the difficulty lies in deciding which parts of a long query matter.
 
 **Consumers and safety.** Patients describe conditions in everyday language, and the literature uses clinical language: *heart attack* and *myocardial infarction*, *high blood pressure* and *hypertension*. Researchers have built consumer health vocabularies that map one to the other (Zeng and Tse, 2006). Medical search also adds a criterion that most domains lack: a highly ranked document that is wrong can cause harm. Evaluation for health search has therefore begun to measure whether systems promote correct and credible information over misinformation, not only whether results are on topic.

@@ -1,0 +1,168 @@
+"""The four-document collection of /wiki/search-engine-architecture run through this site's own
+search engine (app/search.py), stage by stage, plus a snapshot of the live wiki index.
+
+Part 1 is deterministic: it builds a SearchIndex over the four example sentences (each placed in
+the body field, with empty titles and summaries) and prints
+  - the tokens, the stop words removed and the stems of each document (app.search.analyze);
+  - the positional postings (term -> {doc: {field: [positions]}}) for the query terms;
+  - the query tree from app/query.py, the index terms, and the Boolean match set;
+  - each document's BM25F score, term by term, with the length normalizer and pseudo frequency;
+  - the TF-IDF scores of the article's hand-worked example, for comparison;
+  - the ranking, the snippets, and the precomputed per-(term, doc) weights the browser receives.
+Part 2 builds the index over the current wiki and prints its size, build time and one query; those
+numbers move as the wiki changes and are reported in the article as a dated snapshot.
+
+Writes data/site_engine_trace.json. Run from the repository root:
+    .venv/Scripts/python.exe tools/experiments/foundations/site_engine_trace.py
+"""
+import json
+import math
+import statistics
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT))
+import app.search as S  # noqa: E402
+
+DOCS = {
+    'd1': 'Arctic sea ice is declining as the climate warms.',
+    'd2': 'A warming climate threatens Arctic seabirds and their food.',
+    'd3': 'Climate models predict warmer winters in Europe.',
+    'd4': 'Seabirds of the Arctic: a field guide.',
+}
+QUERY = 'arctic climate warming'
+
+
+def toy_index():
+    arts = [{'slug': k, 'title': '', 'summary': '', 'body': v, 'tags': []} for k, v in DOCS.items()]
+    return S.SearchIndex(arts)
+
+
+def part1():
+    out = {'docs': DOCS, 'query': QUERY}
+    ix = toy_index()
+    names = list(DOCS)
+    print('== Part 1: the four documents through app/search.py')
+    print('stop list size', len(S.STOP))
+    analysis = {}
+    for k, text in DOCS.items():
+        toks = S.tokens(text)
+        stops = [t for t in toks if t in S.STOP]
+        terms = S.analyze(text)
+        analysis[k] = {'tokens': toks, 'stopped': stops, 'terms': terms, 'length': len(toks)}
+        print(f'{k}: tokens {toks}\n    stop words {stops}\n    terms {terms}  (length counted {len(toks)})')
+    out['analysis'] = analysis
+    print('average body length', ix.avg['body'])
+    out['avg_body'] = ix.avg['body']
+
+    tree, notes = S.parse_query(QUERY)
+    terms = list(dict.fromkeys(ix.positive_terms(tree)))
+    print('query tree', tree, 'notes', notes)
+    print('index terms', terms)
+    out['tree'] = repr(tree)
+    out['terms'] = terms
+
+    post = {}
+    for t in terms:
+        p = {names[d]: fp['body'] for d, fp in sorted(ix.postings[t].items())}
+        post[t] = {'df': ix.df[t], 'idf': ix.idf(t), 'postings': p}
+        print(f'  {t}: df {ix.df[t]}  idf ln(1 + (N - df + 0.5)/(df + 0.5)) = {ix.idf(t):.4f}  postings {p}')
+    out['postings'] = post
+
+    matched = sorted(ix.match(tree))
+    print('free-text match set (any term):', [names[d] for d in matched])
+    btree, _ = S.parse_query('arctic AND climate AND warming')
+    bset = sorted(ix.match(btree))
+    print('Boolean AND match set:', [names[d] for d in bset])
+    out['match_any'] = [names[d] for d in matched]
+    out['match_and'] = [names[d] for d in bset]
+
+    scores = {}
+    for d in matched:
+        k = names[d]
+        L = ix.length['body'][d]
+        Bn = 1 - S.B['body'] + S.B['body'] * L / ix.avg['body']
+        rows = []
+        for t in terms:
+            fp = ix.postings[t].get(d)
+            if not fp:
+                continue
+            tf = len(fp['body'])
+            pseudo = S.WEIGHTS['body'] * tf / Bn
+            sat = pseudo / (S.K1 + pseudo)
+            contrib = ix.idf(t) * sat
+            assert abs(contrib - ix._bm25f([t], d)) < 1e-12
+            rows.append({'term': t, 'tf': tf, 'pseudo': pseudo, 'sat': sat, 'contrib': contrib})
+        total = ix._bm25f(terms, d)
+        scores[k] = {'length': L, 'norm': Bn, 'rows': rows, 'total': total}
+        print(f'  {k}: length {L}, normalizer B = {Bn:.4f}; ' +
+              '; '.join(f"{r['term']} tf {r['tf']} pseudo {r['pseudo']:.4f} sat {r['sat']:.4f} -> {r['contrib']:.4f}"
+                        for r in rows) + f'  total {total:.4f}')
+    out['bm25f'] = scores
+
+    # TF-IDF of the article's hand-worked example: tf * log10(N/df)
+    N = len(DOCS)
+    tfidf = {}
+    for d in matched:
+        k = names[d]
+        s = sum(len(ix.postings[t][d]['body']) * math.log10(N / ix.df[t]) for t in terms if d in ix.postings[t])
+        tfidf[k] = s
+    print('TF-IDF (article formula):', {k: round(v, 3) for k, v in tfidf.items()})
+    out['tfidf'] = tfidf
+
+    res = ix.search(QUERY)
+    print('search() ranking:', [(h['slug'], h['score']) for h in res['hits']])
+    for h in res['hits']:
+        print('   snippet', h['slug'], str(h['snippet']))
+    out['ranking'] = [{'slug': h['slug'], 'score': h['score'], 'snippet': str(h['snippet'])} for h in res['hits']]
+
+    exp = ix.export()
+    tid = {t: i for i, t in enumerate(sorted(ix.postings))}
+    ex = {t: exp['postings'][tid[t]] for t in terms}
+    print('browser export (postings as [doc, weight, ...]):', ex)
+    out['export'] = ex
+    out['vocab'] = sorted(ix.postings)
+    print('vocabulary', len(ix.postings), sorted(ix.postings))
+
+    # Spelling: a typo in the query
+    sres = ix.search('arctic climat warmng')
+    print('typo query ->', sres.get('corrected_from'), '->', sres['query'], sres['terms'])
+    return out
+
+
+def part2():
+    from app.routes import wiki
+    print('\n== Part 2: the live wiki index (a snapshot; changes with the wiki)')
+    arts = wiki.all()
+    times = []
+    for _ in range(5):
+        t0 = time.perf_counter()
+        ix = S.SearchIndex(arts)
+        times.append((time.perf_counter() - t0) * 1000)
+    npost = sum(len(p) for p in ix.postings.values())
+    npos = sum(len(v) for p in ix.postings.values() for fp in p.values() for v in fp.values())
+    ntok = sum(sum(ix.length[f]) for f in S.FIELDS)
+    q = 'how a search engine answers a query'
+    qt = []
+    for _ in range(20):
+        r = ix.search(q)
+        qt.append(r['ms'])
+    snap = {'articles': ix.N, 'terms': len(ix.postings), 'postings': npost, 'positions': npos,
+            'tokens': ntok, 'build_ms_median': statistics.median(times),
+            'query': q, 'query_terms': r['terms'], 'matched': r['total'],
+            'query_ms_median': statistics.median(qt),
+            'top': [(h['slug'], h['score']) for h in r['hits'][:5]],
+            'df': {t: ix.df[t] for t in r['terms']}}
+    for k, v in snap.items():
+        print(' ', k, v)
+    return snap
+
+
+if __name__ == '__main__':
+    data = part1()
+    data['live'] = part2()
+    out = Path(__file__).resolve().parent / 'data'
+    out.mkdir(exist_ok=True)
+    (out / 'site_engine_trace.json').write_text(json.dumps(data, indent=1), encoding='utf-8')
