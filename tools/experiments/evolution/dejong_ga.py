@@ -69,6 +69,24 @@ FUNCS = {
     "f4": ("noisy quartic", f4, 4, (-1.28, 1.28)),
 }
 
+# Extension, not part of the assignment: De Jong's F5, Shekel's foxholes, run with the same GA.
+FOX = [-32, -16, 0, 16, 32]
+HOLES = [(FOX[(j - 1) % 5], FOX[(j - 1) // 5]) for j in range(1, 26)]  # (a_1j, a_2j)
+
+
+def f5(x, rng=None):
+    s = 1 / 500 + sum(1 / (j + (x[0] - a1) ** 6 + (x[1] - a2) ** 6)
+                      for j, (a1, a2) in enumerate(HOLES, 1))
+    return 1 / s
+
+
+def hole_of(x):
+    """Index j (1..25) of the foxhole nearest to x."""
+    return min(range(1, 26), key=lambda j: (x[0] - HOLES[j - 1][0]) ** 2 + (x[1] - HOLES[j - 1][1]) ** 2)
+
+
+EXTENSION = {"f5": ("Shekel's foxholes (De Jong's F5)", f5, 2, (-65.536, 65.536))}
+
 
 def decode(chrom, n, bits, lo, hi):
     xs = []
@@ -97,8 +115,10 @@ def spin(pop, probs, rng):
     return pop[-1][:]
 
 
-def run(fid, bits, seed):
-    _, func, n, (lo, hi) = FUNCS[fid]
+def run(fid, bits, seed, trace=None):
+    """One run. If `trace` is a list, append per generation (best so far, population mean
+    of f); this draws no random numbers, so traced and untraced runs are identical."""
+    _, func, n, (lo, hi) = {**FUNCS, **EXTENSION}[fid]
     rng = random.Random(seed)
     L = n * bits
     pop = [[rng.randint(0, 1) for _ in range(L)] for _ in range(POP)]
@@ -111,6 +131,8 @@ def run(fid, bits, seed):
             fits.append(f)
             if f < best_f:
                 best, best_f = c[:], f
+        if trace is not None:
+            trace.append((best_f, sum(fits) / len(fits)))
         probs = roulette_probs(fits)
         last_copies = POP * probs[min(range(POP), key=lambda i: fits[i])]
         new = []
@@ -134,8 +156,11 @@ def run(fid, bits, seed):
 
 def grid_floor(fid, bits):
     """Best noise-free value representable on the b-bit grid."""
-    _, func, n, (lo, hi) = FUNCS[fid]
+    _, func, n, (lo, hi) = {**FUNCS, **EXTENSION}[fid]
     step = (hi - lo) / (2 ** bits - 1)
+    if fid == "f5":  # search the grid points around the deepest hole, (-32, -32)
+        k = round((-32 - lo) / step)
+        return min(f5([lo + a * step, lo + b * step]) for a in range(k - 3, k + 4) for b in range(k - 3, k + 4))
     if fid == "f3":
         return n * math.floor(lo)  # the grid includes the bound L itself
     if fid in ("f1", "f4"):
@@ -190,6 +215,20 @@ def main():
                 line += f"; expected copies of best in last generation median {np.median(copies):.2f}"
             print(line)
         print(f"  A(16-bit better than 8-bit) = {a12(res[16], res[8]):.2f}")
+
+    print("\nExtension: f5, Shekel's foxholes (De Jong's F5, n = 2, [-65.536, 65.536]), same GA")
+    for j in (1, 2, 6, 25):
+        print(f"  value at the centre of hole {j:2d} {HOLES[j - 1]}: {f5(HOLES[j - 1]):.4f}")
+    print(f"  value at (0, 50), between holes: {f5([0, 50]):.4f}; at (8, 8): {f5([8, 8]):.4f}")
+    for bits in (8, 16):
+        runs = [run("f5", bits, s) for s in range(RUNS)]
+        best = [r[0] for r in runs]
+        holes = [hole_of(r[1]) for r in runs]
+        q1, med, q3 = np.percentile(best, [25, 50, 75])
+        counts = {j: holes.count(j) for j in sorted(set(holes))}
+        print(f"  {bits:>2}-bit: grid floor {fmt(grid_floor('f5', bits))}; best found median {fmt(med)} "
+              f"[{fmt(q1)}, {fmt(q3)}], min {fmt(min(best))}, max {fmt(max(best))}; "
+              f"runs ending in hole 1: {holes.count(1)}/{RUNS}; holes reached (hole: runs) {counts}")
 
 
 if __name__ == "__main__":

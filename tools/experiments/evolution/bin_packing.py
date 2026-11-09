@@ -122,7 +122,9 @@ def better(a, b):
     return g1 < g2
 
 
-def assignment_ga(w, cap, pop_size, generations, rng):
+def assignment_ga(w, cap, pop_size, generations, rng, trace=None):
+    """If `trace` is a list, append the best bin count found so far after each generation's
+    evaluation (draws no random numbers, so traced and untraced runs are identical)."""
     n = len(w)
     pop = [[rng.randint(0, n - 1) for _ in range(n)] for _ in range(pop_size)]
     best, best_fit = None, (float("inf"), float("inf"))
@@ -131,6 +133,8 @@ def assignment_ga(w, cap, pop_size, generations, rng):
         for c, f in zip(pop, fits):
             if better(f, best_fit):
                 best, best_fit = c[:], f
+        if trace is not None:
+            trace.append(best_fit[0])
         pool = []
         for _ in range(pop_size):
             i, j = rng.sample(range(pop_size), 2)
@@ -196,7 +200,8 @@ def swap_mutation(c, rng):
     return c
 
 
-def permutation_ga(w, cap, pop_size, generations, rng):
+def permutation_ga(w, cap, pop_size, generations, rng, trace=None):
+    """`trace` as in assignment_ga."""
     n = len(w)
     pop = []
     for _ in range(pop_size):
@@ -209,6 +214,8 @@ def permutation_ga(w, cap, pop_size, generations, rng):
         for c, f in zip(pop, fits):
             if f < best_fit:
                 best, best_fit = c[:], f
+        if trace is not None:
+            trace.append(best_fit[0])
         elite = pop[min(range(pop_size), key=lambda i: fits[i])][:]
 
         def pick():

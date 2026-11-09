@@ -1,13 +1,13 @@
 ---
 title: A Genetic Algorithm for Bin Packing
-summary: My CSC 742 assignment on a genetic algorithm that assigns items to bins, rerun and extended. What the submitted GA found and why it stopped at about four times the optimum, the lower bound and First Fit Decreasing that put those numbers in context, and a permutation encoding with a first-fit decoder that reaches the optimum on the same instances.
+summary: My CSC 742 assignment on a genetic algorithm that assigns items to bins, rerun and extended. What the submitted GA found and why it stopped at about four times the optimum, the lower bound and First Fit Decreasing that put those numbers in context, and a permutation encoding with a first-fit decoder that reaches the optimum on the same instances, with first fit traced on a small example and a crossover that breaks two optimal parents.
 tags: evolutionary computation, genetic algorithms, bin packing, combinatorial optimization, project
 topic: genetic-algorithms
 ---
 
 The third assignment in CSC 742 set a bin packing problem in the language of an online shop. Orders weighing between 0 and 2 kg each are to be packed into boxes that hold at most 10 kg, using as few boxes as possible. The assignment fixed most of the design. An individual is a list of integers, one per item, giving the bin that item goes into, with bin labels from 0 to $N - 1$ for $N$ items. Two quantities are computed for each individual: $f$, the number of distinct bins used, and $g$, the number of bins whose load exceeds the capacity. Parents are chosen by binary tournaments with feasibility-first rules, followed by one- or two-point crossover and a mutation that reassigns a gene to a random bin. The GA was to run with a population of 20 for 50 generations on 10, 25, 50 and 100 items, with variations in population size and run length.
 
-This article reports what I submitted, explains why it stopped far from the optimum, and compares it with a classical heuristic, a lower bound, and a different encoding. The experiment script is `tools/experiments/evolution/bin_packing.py` in the site repository.
+This article reports what I submitted, explains why it stopped far from the optimum, and compares it with a classical heuristic, a lower bound, and a different encoding. The experiment script is `tools/experiments/evolution/bin_packing.py` in the site repository; the figures and the small worked examples come from `tools/figures/genetic-algorithm-bin-packing.py`.
 
 ## The submitted algorithm
 
@@ -35,6 +35,25 @@ An upper bound comes from **First Fit Decreasing** (FFD): sort the items from he
 
 $$\mathrm{FFD}(I) \le \tfrac{11}{9}\,\mathrm{OPT}(I) + \tfrac{6}{9}.$$
 
+A small instance shows how the bound and first fit work, and why the order of the items matters. Take eight items A to H weighing 6, 5, 5, 4, 4, 3, 2 and 1 kg, and boxes of 10 kg. The total is 30 kg, so $L_1 = \lceil 30 / 10 \rceil = 3$: no packing can use fewer than three bins, and a three-bin packing must fill every bin exactly. First fit in decreasing order places the items like this:
+
+| Item | Weight | Placed in | Bin loads afterwards |
+|---|---|---|---|
+| A | 6 | bin 1 (new) | 6 |
+| B | 5 | bin 2 (new; does not fit in bin 1) | 6, 5 |
+| C | 5 | bin 2 | 6, 10 |
+| D | 4 | bin 1 | 10, 10 |
+| E | 4 | bin 3 (new) | 10, 10, 4 |
+| F | 3 | bin 3 | 10, 10, 7 |
+| G | 2 | bin 3 | 10, 10, 9 |
+| H | 1 | bin 3 | 10, 10, 10 |
+
+Three bins, equal to $L_1$, so this packing is optimal. The same rule applied in increasing order, H first, fills bin 1 with H, G, F and E (1 + 2 + 3 + 4 = 10), puts D and C in bin 2 (9 kg), and then has no room for B or A anywhere: B opens bin 3, and A, at 6 kg, does not fit with B and opens bin 4. Four bins.
+
+{{figure: first-fit.svg | First fit on the eight-item example in two orders. Taking the items from heaviest to lightest fills three bins exactly, which matches the lower bound and is optimal. Taking them from lightest to heaviest packs the small items together early, leaving the 5 and 6 kg items to open bins of their own: four bins.}}
+
+Large items placed first leave the small ones to fill the gaps; small items placed first use up the space that the large ones needed. That is the reasoning behind sorting before packing, and it is also why an encoding that chooses the order, as the one later in this article does, can reach good packings with a simple decoder.
+
 When FFD and $L_1$ agree, both equal the optimum. On the twenty instances of the submission, they agree on nineteen. For the baseline instances, the optimum is 2, 3, 6 and 11 bins, against the GA's 3, 7, 18 and 42; the report's estimate of "approximately 10" for 100 items was close but the optimum is 11. The ratio to the optimum grows with the problem: 1.5, 2.3, 3.0 and 3.8. The single exception is the short run's 100-item instance, whose weights total 99.98 kg, so that $L_1 = 10$ while FFD uses 11. Ten bins would have only 0.024 kg of free space among them, and neither bound settles whether such a packing exists.
 
 The same check shows something that a table of single runs cannot. Because every configuration drew its own weights, each row of the table above was run on different instances. The large-population and long-run configurations both reached 37 bins on 100 items, but against optima of 10 and 12. Differences between rows mix the effect of the parameters with the luck of the instance, and with one seed per row the two cannot be separated.
@@ -50,11 +69,39 @@ To separate them, the script fixes the four baseline instances and reruns the su
 | 50 | 55.10 kg | 6 | 17.5 [17, 19] | 15 to 20 |
 | 100 | 101.24 kg | 11 | 42 [41, 43] | 38 to 47 |
 
-The baseline's single results (3, 7, 18, 42) are typical of the distribution. More computation helps, slowly. On the 100-item instance the median falls to 33 bins with a population of 40 for 100 generations, and to 20 bins with a population of 100 for 500 generations, fifty times the original budget, which is still nearly twice the optimum.
+The baseline's single results (3, 7, 18, 42) are typical of the distribution. More computation helps, slowly.
+
+{{figure: convergence.svg | Best bin count found so far per generation, median over 30 runs with the band from the first to the third quartile. Left, the 100-item baseline instance: the assignment GA starts at a median of 58 bins and is still falling steadily at 42 when the 50 generations end; the permutation GA described below is at the optimum of 11 from its first generation. Right, the harder 120-item triplet instance discussed further down: the permutation GA starts below First Fit Decreasing's 47 bins, improves to 42, and never reaches the optimum of 40.}}
+
+The left panel shows the shape of the assignment GA's progress on 100 items: medians of 58 bins after the first generation, 53 after 10, 48 after 25 and 42 after 50, about one bin every three generations with no sign of levelling off. The runs were stopped, not converged. On the 100-item instance the median falls to 33 bins with a population of 40 for 100 generations, and to 20 bins with a population of 100 for 500 generations, fifty times the original budget, which is still nearly twice the optimum.
 
 ## Why the assignment encoding struggles
 
+What a stalled run looks like is clearest on the 25-item instance. The run with seed 0 ended with 7 bins, against an optimum of 3:
+
+{{figure: packings.svg | Two packings of the same 25 items into boxes of 10 kg, with each item drawn as a block of its weight; blue blocks weigh at least 1 kg, green ones less. Left, the best packing found by the assignment GA with seed 0: seven bins, of which only one is more than half full and two hold a single small item. Right, First Fit Decreasing: three bins, two of them essentially full.}}
+
+The GA's bins hold 8.10, 4.98, 4.95, 4.81, 3.81, 0.50 and 0.35 kg. The last two each contain one light item, and emptying either would save a bin, but nothing in the search rewards moving a 0.35 kg item into a bin that has room for it until the move is made, and a random reset of that one gene is far more likely to open a new bin than to pick one of the six labels in use. The paragraphs below take these effects one at a time.
+
 **The encoding is highly redundant.** Bin labels carry no meaning, so any packing can be written under many relabelings. A packing of 100 items into 11 bins, with labels drawn from 0 to 99, has $100 \times 99 \times \dots \times 90 \approx 5.7 \times 10^{21}$ encodings. Two parents that contain the same good bin under different labels cannot pass it on together: two-point crossover copies a stretch of labels from one parent into the other, and the copied labels mean different bins in the receiving parent. What crossover transmits is "item 17 is in bin 4", a fact whose meaning depends on where the rest of bin 4 sits in the same chromosome, rather than "items 17, 23 and 61 belong together", which is the information a good packing contains. This is the motivation for representations in which the bins themselves are the units of inheritance.
+
+The eight-item example makes this concrete. Both parents below describe the same optimal packing, {A, D}, {B, C} and {E, F, G, H}, each bin holding exactly 10 kg, under different labels. Gene $i$ is the label of item $i$'s bin, in the order A to H. Two-point crossover with cuts after positions 2 and 5 swaps the genes of C, D and E:
+
+| | A | B | C | D | E | F | G | H |
+|---|---|---|---|---|---|---|---|---|
+| Parent 1 | 0 | 1 | 1 | 0 | 2 | 2 | 2 | 2 |
+| Parent 2 | 5 | 0 | 0 | 5 | 3 | 3 | 3 | 3 |
+| Child 1 | 0 | 1 | **0** | **5** | **3** | 2 | 2 | 2 |
+| Child 2 | 5 | 0 | **1** | **0** | **2** | 3 | 3 | 3 |
+
+Grouping the items by label gives the bins, written as label: items (load in kg):
+
+- Parent 1: 0: AD (10), 1: BC (10), 2: EFGH (10).
+- Parent 2: 5: AD (10), 0: BC (10), 3: EFGH (10).
+- Child 1: 0: AC (11, overfull), 1: B (5), 5: D (4), 3: E (4), 2: FGH (6).
+- Child 2: 5: A (6), 0: BD (9), 1: C (5), 2: E (4), 3: FGH (6).
+
+Two optimal, identical packings produce children with five bins each, one of them infeasible. Label 0 means "the bin of A and D" in parent 1 and "the bin of B and C" in parent 2, so copying C's label from parent 2 into parent 1 sends C to A's bin. With a permutation of the items and a decoder, two parents that are the same packing in the same order produce that packing again.
 
 **The objective gives almost no guidance.** The fitness is the number of distinct labels. It falls by one only when a bin is emptied completely, and a bin of three items is emptied only if all three move elsewhere. Partial progress, such as moving two of the three, scores exactly the same as no progress, so selection cannot reward it.
 
@@ -81,7 +128,7 @@ The instance class matters more than the parameter settings. Falkenauer contribu
 | 60 | 20 | 24 | 21 [21, 21] | 0 of 30 |
 | 120 | 40 | 47 | 42 [42, 42] | 0 of 30 |
 
-Here FFD is far from the optimum, the permutation GA improves on it substantially, and neither reaches the optimum in any run. Falkenauer's (1996) **grouping genetic algorithm** was designed for problems of this kind: a GA "heavily modified to suit the structure of grouping problems", in which the genes represent groups, here bins, so that the operators can pass on whole bins. He combined it with a local optimization inspired by the dominance criterion of Martello and Toth, and reports that the combination outperformed both of its components. Building that representation is the natural next step for this experiment.
+Here FFD is far from the optimum, the permutation GA improves on it substantially, and neither reaches the optimum in any run. On the 120-item instance the best of the GA's 50 random initial orders already gives a median of 44 bins, three fewer than FFD; evolution then gains two more bins over 200 generations, most of the way in two steps (the right panel of the convergence figure above). Falkenauer's (1996) **grouping genetic algorithm** was designed for problems of this kind: a GA "heavily modified to suit the structure of grouping problems", in which the genes represent groups, here bins, so that the operators can pass on whole bins. He combined it with a local optimization inspired by the dominance criterion of Martello and Toth, and reports that the combination outperformed both of its components. Building that representation is the natural next step for this experiment.
 
 ## Lessons
 

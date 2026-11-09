@@ -76,14 +76,48 @@ Goldberg (1989, ch. 1) works this example through by hand. The initial populatio
 | 01000 | 8 | 64 | 0.0547 | 0.219 |
 | 10011 | 19 | 361 | 0.3085 | 1.234 |
 
-Suppose the four spins of the wheel select strings 1, 2, 2 and 4, so the pool is 01101, 11000, 11000, 10011. String 2 receives two copies, close to its expected 1.97; string 3, with an expectation of 0.22, receives none. The first pair, 01101 and 11000, crosses at site 4. The second pair, 11000 and 10011, crosses at site 2:
+**Spinning the wheel.** Laying the four fitness values end to end gives each string an interval of the number line from 0 to the total fitness, 1,170:
+
+| String | Interval of $r$ | Width |
+|---|---|---|
+| 1: 01101 | $[0, 169)$ | 169 |
+| 2: 11000 | $[169, 745)$ | 576 |
+| 3: 01000 | $[745, 809)$ | 64 |
+| 4: 10011 | $[809, 1170)$ | 361 |
+
+A spin draws $u$ uniformly from $[0, 1)$, sets $r = 1170\,u$, and selects the string whose interval contains $r$. Four spins with $u = 0.10, 0.35, 0.55$ and $0.85$, for example, give $r = 117.0, 409.5, 643.5$ and $994.5$, which select strings 1, 2, 2 and 4. Bending the number line into a circle gives the wheel.
+
+{{figure: roulette-wheel.svg | The roulette wheel for Goldberg's population. Each string's slot is proportional to its fitness, so 11000 takes almost half the wheel and 01000 only 5.5 percent. The four arrows are the example spins, which land in slots 1, 2, 2 and 4.}}
+
+Suppose the four spins of the wheel select strings 1, 2, 2 and 4, as in the example, so the pool is 01101, 11000, 11000, 10011. String 2 receives two copies, close to its expected 1.97; string 3, with an expectation of 0.22, receives none.
+
+The expected copies are only averages. Since the four spins are independent, the number of copies string $i$ receives is binomial, with 4 trials and success probability $p_i$:
+
+| String | $p_i$ | 0 copies | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|---|
+| 1: 01101 | 0.1444 | 0.536 | 0.362 | 0.092 | 0.010 | 0.000 |
+| 2: 11000 | 0.4923 | 0.066 | 0.258 | 0.375 | 0.242 | 0.059 |
+| 3: 01000 | 0.0547 | 0.799 | 0.185 | 0.016 | 0.001 | 0.000 |
+| 4: 10011 | 0.3085 | 0.229 | 0.408 | 0.273 | 0.081 | 0.009 |
+
+(Probabilities rounded to three places; entries shown as 0.000 are below 0.0005.) The best string, 11000, is lost altogether in 6.6 percent of generations, and in another 25.8 percent it receives only one copy although it expects nearly two. The pool used here, one copy of string 1, two of string 2 and one of string 4 in any order, has probability $\binom{4}{1}\binom{3}{2}\, p_1\, p_2^2\, p_4 = 12 \times 0.1444 \times 0.4923^2 \times 0.3085 = 0.130$. This sampling noise, separate from selection itself, is what [[selection-pressure-and-premature-convergence|stochastic universal sampling]] was designed to reduce.
+
+**Crossover.** The first pair, 01101 and 11000, crosses at site 4. The second pair, 11000 and 10011, crosses at site 2:
 
 | Pair | Site | Children | $x$ | $f(x)$ |
 |---|---|---|---|---|
 | 0110\|1 and 1100\|0 | 4 | 01100, 11001 | 12, 25 | 144, 625 |
 | 11\|000 and 10\|011 | 2 | 11011, 10000 | 27, 16 | 729, 256 |
 
-With $p_m = 0.001$ and 20 bits in the population, the probability that no bit flips is $0.999^{20} = 0.980$, so mutation leaves all four children alone. In one generation the total fitness has risen from 1,170 to 1,754, the mean from 292.5 to 438.5, and the maximum from 576 to 729. Two of the children, 11001 and 11011, are better than any parent. Crossover combined the leading 11 of 11000 with the trailing ones of 01101 and 10011, which no single parent had together.
+Bit by bit, the first child takes positions 1 to 4 of its first parent and position 5 of its second: 0110 from 01101 and 0 from 11000, giving 01100. The second child takes the complementary pieces, 1100 from 11000 and 1 from 01101, giving 11001. A cut at site $k$ always produces two children that between them hold exactly the bits of the two parents, position by position.
+
+**Mutation.** With $p_m = 0.001$ and 20 bits in the population, the expected number of flips is $20 \times 0.001 = 0.02$, and the probability that no bit flips is $0.999^{20} = 0.980$, so mutation leaves all four children alone.
+
+**The result.** In one generation the total fitness has risen from 1,170 to 1,754, the mean from 292.5 to 438.5, and the maximum from 576 to 729. Two of the children, 11001 and 11011, are better than any parent. Crossover combined the leading 11 of 11000 with the trailing ones of 01101 and 10011, which no single parent had together. The [[schema-theorem|schema theorem]] article follows three patterns of bits, such as "first bit 1", through this same generation and compares their counts with what the theorem predicts.
+
+The demo below runs the same algorithm. It starts from Goldberg's four strings, so its first table repeats the selection probabilities above; each press of Step spins the wheel four times, crosses the pairs and mutates the children, showing the cut sites and any flipped bits. Its random numbers come from its own seeded generator, so its runs differ from the Python script's.
+
+{{demo: sga-x2 | One generation at a time of the simple GA on $f(x) = x^2$ over 5-bit strings. Raise the mutation rate or choose a larger population to see how often the optimum 11111 is found, and watch how quickly a population of four loses a bit value for good.}}
 
 ## A seeded run
 
@@ -126,9 +160,11 @@ Its weaknesses come from two of its choices: fitness-proportional selection and 
 | 0.01 | ones | yes | 89.5 [88, 91.75] | 89.5 [88, 91.75] | 0 |
 | 0.01 | ones + 100 | no | 71 [70, 72] | 63.5 [61, 65] | 28 of 30 |
 
-Three weaknesses show in these numbers.
+Three weaknesses show in these numbers, and the figure follows the $p_m = 0.01$ runs generation by generation.
 
-**Selection pressure fades.** Fitness-proportional selection gives the best string $f_{\max} / \bar{f}$ expected copies. Early in a run, fitness values differ a lot and the best strings multiply quickly. Later, when the population's fitness values lie close together, the ratio is close to 1: in the final generation of the runs without elitism, its median was 1.05 for $p_m = 0.001$ and 1.13 for $p_m = 0.01$. Selection then barely distinguishes good strings from average ones, and after 10,000 evaluations no run without elitism had found a string with more than 82 ones. Eiben and Smith (2015, ch. 5) describe this loss of selection pressure as a known drawback of fitness-proportional selection.
+{{figure: onemax-runs.svg | OneMax with 100 bits, population 50, $p_c = 0.6$, $p_m = 0.01$, 30 seeds; lines are medians and bands the interquartile range. (a) The best string in the population. Without elitism the median stops near 70 ones after about 50 generations, and adding 100 to every fitness value holds it near 63; with elitism it keeps climbing. (b) The best string's expected number of copies, $f_{\max}/\bar{f}$, falls from about 1.22 to 1.13 in the plain runs and stays near 1.06 when 100 is added.}}
+
+**Selection pressure fades.** Fitness-proportional selection gives the best string $f_{\max} / \bar{f}$ expected copies. Early in a run, fitness values differ a lot and the best strings multiply quickly. Later, when the population's fitness values lie close together, the ratio is close to 1: in the final generation of the runs without elitism, its median was 1.05 for $p_m = 0.001$ and 1.13 for $p_m = 0.01$. On OneMax the ratio has a simple reading. In the final generation of a typical plain run, the best string has about 70 ones and the population mean is about 62, so the best expects $70/62 \approx 1.13$ copies, only slightly more than an average string. Mutation pulls the other way: a string with $k$ ones loses on average $p_m k$ ones and gains $p_m (L - k)$, a net change of $0.01 \times (38 - 62) = -0.24$ ones per generation for a string at the mean. Selection that barely favours the best string can only just offset that loss, and the population stalls where the two balance. Selection then barely distinguishes good strings from average ones, and after 10,000 evaluations no run without elitism had found a string with more than 82 ones. Eiben and Smith (2015, ch. 5) describe this loss of selection pressure as a known drawback of fitness-proportional selection.
 
 **Results depend on how fitness is expressed.** Adding 100 to every fitness value changes no comparison between strings, but it shrinks the ratio $f_{\max} / \bar{f}$ further (a median of 1.02 for $p_m = 0.001$), and the median best-ever result fell from 74 to 67. The algorithm is not invariant to translating the fitness function, so the choice of transformation for a minimization problem, such as $1/(1 + f)$, quietly sets the selection pressure. Rank-based and tournament selection depend only on the order of fitness values, which removes this problem.
 
