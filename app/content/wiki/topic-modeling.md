@@ -12,7 +12,7 @@ Every retrieval model so far has treated words as independent dimensions. A docu
 
 The topic follows the historical sequence. **Latent semantic indexing** (1990) used linear algebra, factoring the term-document matrix with the singular value decomposition. **Probabilistic latent semantic analysis** (1999) recast the idea as a statistical model. **Latent Dirichlet allocation** (2003) made that model fully generative, and became the standard method for exploring large text collections. Measuring whether a topic model is any good turns out to be as hard as fitting one.
 
-The course ran out of time before reaching this topic, so these articles were written from the textbook and the original papers rather than from lectures. The experiments test the methods on the collections used in earlier topics: LSI for retrieval on Cranfield, and LDA, LSI, and nonnegative matrix factorization for topic discovery on Reuters.
+The course ran out of time before reaching this topic, so these articles were written from the textbook and the original papers rather than from lectures. The experiments test the methods on the collections used in earlier topics: LSI for retrieval on Cranfield, and LDA, LSI, and nonnegative matrix factorization for topic discovery on Reuters. Alongside them, one tiny collection runs through every article, the textbook's six documents over the words *ship*, *boat*, *ocean*, *voyage*, and *trip*, small enough that each method can be worked by hand: its SVD computed in full, two iterations of pLSA's EM traced, and LDA's Gibbs sampler stepped word by word and checked against the exact posterior.
 
 ## Articles
 
@@ -22,13 +22,13 @@ The course ran out of time before reaching this topic, so these articles were wr
 
 ### The models
 
-- [[latent-semantic-indexing|Latent semantic indexing]]: the singular value decomposition, low-rank approximation, the textbook's worked example, folding in queries, and an experiment on Cranfield in which LSI outperformed BM25.
-- [[probabilistic-latent-semantic-analysis|Probabilistic latent semantic analysis]]: the aspect model, fitting it with expectation-maximization, and why it overfits and has no model for new documents.
-- [[latent-dirichlet-allocation|Latent Dirichlet allocation]]: the generative process, Dirichlet priors, inference by Gibbs sampling and variational methods, and twenty topics found in Reuters.
+- [[latent-semantic-indexing|Latent semantic indexing]]: the singular value decomposition built from an eigendecomposition, low-rank approximation, the textbook's worked example computed step by step, folding in queries, and an experiment on Cranfield in which LSI outperformed BM25.
+- [[probabilistic-latent-semantic-analysis|Probabilistic latent semantic analysis]]: the aspect model and its geometry, expectation-maximization derived and run by hand, and why it overfits and has no model for new documents.
+- [[latent-dirichlet-allocation|Latent Dirichlet allocation]]: the generative process and plate notation, Dirichlet priors, collapsed Gibbs sampling derived, traced, and explored in an interactive demo, variational inference, and twenty topics found in Reuters.
 
 ### Judging and extending
 
-- [[evaluating-topic-models|Evaluating topic models]]: held-out perplexity, human judgments, coherence measures, choosing the number of topics, and where these disagree on Reuters.
+- [[evaluating-topic-models|Evaluating topic models]]: held-out perplexity derived and computed, human judgments by word and topic intrusion, coherence measures worked by hand, choosing the number of topics, and where these disagree on Reuters.
 - [[topic-models-beyond-lda|Topic models beyond LDA]]: topic models in retrieval, correlated, dynamic, supervised, and nonparametric models, nonnegative matrix factorization, and neural and embedding-based topic models.
 
 ## Related topics

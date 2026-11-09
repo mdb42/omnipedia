@@ -25,7 +25,34 @@ The probabilistic topic models share a simple picture (Blei, 2012):
 
 Fitting a topic model to a collection means working backward: given only the words of the documents, find topics and mixtures that would plausibly have produced them. The topics are **latent**, never observed directly, and inferred from the way words co-occur across many documents. Words that often appear in the same documents end up in the same topics.
 
+### A small example
+
+The articles in this topic share one tiny collection, taken from Manning, Raghavan, and Schütze (2008, §18.4): six documents over five words, $d_1$ = *ship ocean voyage*, $d_2$ = *boat ocean*, $d_3$ = *ship*, $d_4$ = *voyage trip*, $d_5$ = *voyage*, and $d_6$ = *trip*. Two topics describe it well. A sea topic gives *ship* and *ocean* probability 0.4 each and *boat* 0.2. A travel topic gives *voyage* 0.6 and *trip* 0.4. Documents $d_2$ and $d_3$ are entirely sea, $d_4$ to $d_6$ entirely travel, and $d_1$ is two-thirds sea and one-third travel. These are the values that [[probabilistic-latent-semantic-analysis|probabilistic latent semantic analysis]] finds when fitted to the six documents.
+
+The mixture picture says that each document's word distribution is its topics' distributions averaged with its own weights. For $d_1$:
+
+$$P(\text{ship} \mid d_1) = \tfrac{2}{3} \times 0.4 + \tfrac{1}{3} \times 0 = 0.267, \qquad P(\text{voyage} \mid d_1) = \tfrac{2}{3} \times 0 + \tfrac{1}{3} \times 0.6 = 0.2.$$
+
+Doing this for every word and document is a matrix product: a words-by-documents table of probabilities equals a words-by-topics table times a topics-by-documents table.
+
+{{figure: factorization.svg | The six-document example as a matrix product. Left, each document's observed word frequencies. Next, the fitted model's word probabilities, which equal the topics (a 5-by-2 table) times the mixtures (a 2-by-6 table). Two topics cannot reproduce every document exactly: d2 contains "boat" and "ocean" but its fitted distribution spreads over all three sea words, and d1's fitted distribution gives "boat" probability although d1 does not contain it.}}
+
+The model is not a copy of the data. $d_3$ contains only *ship*, but the model gives it a 0.2 chance of *boat*, because it is a sea document and sea documents use *boat*. That is how a topic model handles synonymy: a query for *boat* can match $d_3$ through the sea topic, though the word never appears in it.
+
 [[latent-semantic-indexing|Latent semantic indexing]] reaches a related representation by linear algebra instead of probability. Its dimensions are not distributions, and a document's coordinates on them can be negative, but the purpose is the same: a few dimensions, learned from co-occurrence, that capture what documents are about better than individual words do.
+
+### How the models compare
+
+Every model in this topic factors the term-document matrix into a small number of dimensions. They differ in what the factors may contain and in what they optimize:
+
+| Model | Factors | Entries | Fitted by | New documents |
+|---|---|---|---|---|
+| [[latent-semantic-indexing|LSI]] (1990) | term patterns × weights × document patterns | any sign | least squares (SVD) | folded in by projection |
+| [[probabilistic-latent-semantic-analysis|pLSA]] (1999) | $P(w \mid z)$ × $P(z \mid d)$ | probabilities | maximum likelihood (EM) | folded in by re-running EM |
+| [[latent-dirichlet-allocation|LDA]] (2003) | $\phi$ × $\theta$, with Dirichlet priors | probabilities | Bayesian inference (sampling or variational) | have a probability under the model |
+| NMF ([[topic-models-beyond-lda|beyond LDA]]) | nonnegative × nonnegative | nonnegative weights | least squares or KL divergence | fitted with the topics fixed |
+
+Reading down the table is reading the history: each model kept its predecessor's factorization and changed what was wrong with it.
 
 ## Topic models, clustering, and classification
 
