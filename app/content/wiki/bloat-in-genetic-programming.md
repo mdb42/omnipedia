@@ -23,7 +23,22 @@ Much of the extra code in a bloated program does nothing. Programs evolved in th
 
 By analogy with the stretches of DNA that are removed before a gene is translated, such code is called an **intron**. Poli, Langdon and McPhee (2008, §11.3.1) use the broader distinction between **active code** and **inactive code**: inactive code is code that is not executed, or is executed but its output is then discarded. A subtree such as `(- x x)` inside `(* (- x x) z)` is the reverse case: it is active and makes the whole of $z$ inactive, whatever $z$ contains. The distinction can depend on the fitness cases. A subtree whose effect is invisible on every case is inactive as far as selection can tell, even if it would matter for other inputs.
 
+A whole program shows how much of this can accumulate. Seed 9 of the quartic runs in the symbolic regression article found the exact target at generation 14 with a 27-node program:
+
+    (+ (+ (+ (rlog (exp x)) (* (* x x) (exp (rlog (- x x))))) (- x x))
+       (* (* x x) (+ x (* x x))))
+
+{{figure: intron-tree.svg | Seed 9's 27-node program for the quartic, which computes x to the fourth plus x cubed plus x squared plus x exactly. The 12 hatched nodes with dashed outlines can be deleted without changing the output: an addition of x minus x, a logarithm of an exponential wrapped around x, and a multiplication by the exponential of the protected logarithm of zero, which is 1. The 15 solid nodes alone compute the same function.}}
+
+Read from the leaves up, the left half of the tree is $\mathrm{rlog}(e^x) + x^2 \cdot e^{\mathrm{rlog}(0)} + 0 = x + x^2 \cdot 1 + 0$, and the right half is $x^2 (x + x^2) = x^3 + x^4$. Deleting the three detours, 12 nodes in all, leaves the 15-node program `(+ (+ x (* x x)) (* (* x x) (+ x (* x x))))` with the same values (the figure script checks this at 41 points). So 44% of this solution, found at generation 14, was code that did nothing. Selection could not see that code: it was carried along inside programs that were selected for what the rest of their code computed.
+
 Introns change what crossover does. A crossover point inside inactive code changes nothing about the program's behavior, so the child has the parent's fitness. As programs fill with inactive code, a growing share of crossovers become neutral.
+
+The uncontrolled runs of the experiment below let this be measured. After every generation, `tools/experiments/evolution/gp_curves.py` performs 200 extra crossovers between tournament winners of that generation, outside the run, and counts how many children have exactly the same error as their first parent.
+
+{{figure: neutral-crossover.svg | For each of the 30 uncontrolled runs, the share of 200 test crossovers per generation whose child has exactly the error of its first parent. At generation 0 the share is about 0.2 in every run. Afterwards the runs split: in 9 runs (solid lines) it climbs above 0.5 by generation 50, and in some passes 0.9, while in the other 21 (dashed) it stays mostly below 0.2. The median over all runs (thick line) stays near 0.1.}}
+
+The result is less uniform than the simple story suggests. At generation 0 about a fifth of crossovers are neutral (median 0.198), and about two thirds of those (median 0.120 of all crossovers) return an exact copy of the parent because the two exchanged subtrees were identical. In nine runs the share then climbed past one half, and these are runs in which programs became mostly inactive code: the run with seed 27 found an exact solution and by generation 50 left 97% of crossovers neutral. In the other 21 runs it stayed low, even though their programs were, if anything, larger (median mean size 635 nodes at generation 50, against 400 in the nine). A likely reason, which the script does not test, is that in those runs much of the extra code was active but nearly irrelevant, such as long chains of operations whose effect on the output was small but not zero, so that almost any change to it changed the error a little. Exact neutrality is one way bloat shows itself, not the only one.
 
 ## Why programs grow
 
@@ -47,6 +62,25 @@ with $\Phi(\ell, t)$ the proportion of programs of size $\ell$ in generation $t$
 
 The reason is short. A child made by crossover is its first parent with one subtree replaced by a subtree of the second. If both parents are drawn by the same selection and the crossover point in each is chosen by a rule that looks only at that parent, the removed subtree and the inserted subtree have the same expected size, so the child's expected size is that of a selected parent. The experiment below checks this numerically.
 
+### A four-program example
+
+The equation can be checked exactly on a population small enough to enumerate. Take four programs over $\{+, \times\}$ and $x$, with errors chosen for the example, and select parents by tournaments of size 2 drawn with replacement. With $N$ programs ranked from best ($r = 1$) to worst, the program of rank $r$ wins a tournament when both entrants are ranked $r$ or worse but not both worse, which has probability $\bigl((N - r + 1)^2 - (N - r)^2\bigr)/N^2$. The numbers below are printed by `tools/experiments/evolution/bloat_toy.py`:
+
+| Program | Tree | Size $\ell$ | Error | $P(\text{selected})$ |
+|---|---|---|---|---|
+| A | `(+ x (* x x))` | 5 | 1 | 7/16 |
+| B | `(+ (* x x) (* x (+ x x)))` | 9 | 2 | 5/16 |
+| C | `(* x x)` | 3 | 3 | 3/16 |
+| D | `x` | 1 | 4 | 1/16 |
+
+The population's mean size is $\mu(t) = (5 + 9 + 3 + 1)/4 = 4.5$. The size evolution equation predicts
+
+$$E[\mu(t + 1)] = 5 \cdot \tfrac{7}{16} + 9 \cdot \tfrac{5}{16} + 3 \cdot \tfrac{3}{16} + 1 \cdot \tfrac{1}{16} = \tfrac{90}{16} = 5.625.$$
+
+The script then enumerates every possible crossover: each ordered pair of parents with its probability, and each pair of crossover points. It finds the expected child size to be exactly $45/8 = 5.625$, both with crossover points chosen uniformly over the nodes and with Koza's 90/10 rule. If the parents are drawn uniformly instead, without selection, the expected child size is exactly 4.5, the current mean. Crossover moved nothing; selection added 1.125 nodes, because the two best programs, A and B, are also the two largest.
+
+The same enumeration shows what crossover does to the rest of the distribution. Under uniform crossover points, 15.4% of the children are a single node, such as the child of B and D in which the root of B is the crossover point and `x` is inserted, although the only single-node program, D, is chosen as a parent only 6.25% of the time. These are the small programs that the crossover bias theory, below, says crossover keeps producing and selection keeps discarding.
+
 **Crossover bias.** Dignum and Poli (2007) built on the equation. Crossover does not change the mean size, but it does change the rest of the size distribution: repeated crossover pushes a population toward a Lagrange distribution of the second kind, in which small programs are much more frequent than long ones, and it creates a high proportion of very small programs, down to single nodes (Poli, Langdon and Dignum, 2007; Poli, Langdon and McPhee, 2008, §11.3.1). In almost every problem of practical interest, very small programs have no chance of solving it, so selection rejects them, which gives programs of above-average size an advantage. Since crossover keeps producing small programs and selection keeps discarding them, the mean size keeps rising. Dignum and Poli (2007) also found that bloat is more marked when the initial population already has the size distribution that crossover prefers (Poli, Langdon and McPhee, 2008, §5.1.2).
 
 These accounts are not exclusive. Protection and removal bias describe what the extra code is and how it is carried; the search-space argument and crossover bias describe why selection ends up favoring larger programs; the size evolution equation states the condition every account must meet.
@@ -58,6 +92,12 @@ Practitioners had to control bloat long before its causes were understood, and P
 **Size and depth limits.** The simplest control is a hard limit on the depth or size of offspring. In a common implementation, used by Koza (1992), an offspring that exceeds the limit is discarded and a parent is returned instead. This has a side effect: parents that are more likely to produce oversized children are copied more often, so the population fills with programs that sit just under the limit. Depth limits produce bushy, nearly full trees, and size limits produce long, thin ones (Poli, Langdon and McPhee, 2008, §11.3.2). Alternatives are to give an oversized offspring a fitness of zero, or to retry the operation with new crossover points or new parents.
 
 **Parsimony pressure.** Size can be made part of fitness. Poli, Langdon and McPhee (2008, §11.3.2) write the method, credited to Koza (1992) and to Zhang and Mühlenbein (1995), as $f(x) - c\,\ell(x)$, with $f$ the original fitness, $\ell$ the program's size and $c$ the **parsimony coefficient**; for an error to be minimized, the equivalent is $e(x) + c\,\ell(x)$. The difficulty is the coefficient. Too small, and runs still bloat; too large, and GP minimizes size at the expense of fitness and converges toward tiny, useless programs. Good values depend on the problem, the primitives and the other parameters. Zhang and Mühlenbein (1995) adjusted the coefficient during the run. Poli and McPhee (2008) derived it from the size evolution equation: their **covariant parsimony pressure** recomputes $c = \mathrm{Cov}(\ell, f) / \mathrm{Var}(\ell)$ every generation, from the covariance of size and fitness and the variance of size in the population, which holds the mean program size near its initial value, apart from a small drift (Poli, Langdon and McPhee, 2008, §11.3.2). Treating size as a second objective rather than a penalty leads to Pareto-based methods, in which a program survives if no other is at least as small and as fit and strictly better in one of the two (see [[pareto-dominance|Pareto dominance]]); the parsimony penalty is the [[constraint-handling-in-evolutionary-algorithms|penalty method]] of constrained optimization applied to a soft limit on size.
+
+Why $c = \mathrm{Cov}(\ell, f)/\mathrm{Var}(\ell)$ holds the mean size is easiest to see under fitness-proportionate selection, where program $i$ is chosen with probability $f_i / \sum_j f_j$. (The derivation below is ours, for this simplest case.) The size evolution equation then gives
+
+$$E[\mu(t + 1)] = \frac{\sum_i \ell_i f_i}{\sum_i f_i} = \frac{\overline{\ell f}}{\bar{f}} = \mu(t) + \frac{\mathrm{Cov}(\ell, f)}{\bar{f}},$$
+
+using $\overline{\ell f} = \bar{\ell}\bar{f} + \mathrm{Cov}(\ell, f)$, with means and covariance taken over the population. The mean size grows exactly when size and fitness are positively correlated. Replacing $f$ by $f' = f - c\,\ell$ changes the covariance to $\mathrm{Cov}(\ell, f') = \mathrm{Cov}(\ell, f) - c\,\mathrm{Var}(\ell)$, which is zero for the covariant choice of $c$, and then $E[\mu(t + 1)] = \mu(t)$. On the four-program example above, with fitness $f = 5 - \text{error}$, that is 4, 3, 2 and 1 for A to D: $\mathrm{Cov}(\ell, f) = 2.25$ and $\bar{f} = 2.5$, so proportionate selection predicts a mean size of $4.5 + 2.25/2.5 = 5.4$. With $\mathrm{Var}(\ell) = 8.75$, the coefficient is $c = 2.25/8.75 = 0.2571$, the penalized fitnesses are 2.714, 0.686, 1.229 and 0.743, and the predicted mean size is exactly 4.5. The large program B, second best on error, becomes the least likely parent. The penalty is not aimed at any particular program; it cancels, on average, the advantage that size has been getting from its correlation with fitness. Since $c$ is recomputed from each generation's population, the control adapts as that correlation changes.
 
 **Lexicographic parsimony pressure.** Luke and Panait (2002) avoided the coefficient by using size only to break ties: in a tournament, the fitter program wins, and when two programs are equally fit, the smaller one wins. The method depends only on the ranking of fitness values, not on their scale. In their experiments it reduced tree size while keeping good fitness, particularly when combined with Koza-style depth limits. Its effect depends on how often ties occur, which is often in problems with few distinct fitness values and rarely in regression, where errors are continuous.
 
@@ -88,6 +128,10 @@ Mean program size in the population, median over 30 runs with the first and thir
 | Tarpeian 0.3 | 13.3 | 6.6 [6.2, 7.9] | 14.6 [10.6, 19.3] | 16.5 [14.1, 50.3] | 24.6 [13.6, 117.6] | 34.4 [13.6, 226.9] |
 | Tarpeian 0.6 | 13.3 | 4.1 [4.0, 4.1] | 4.0 [4.0, 4.1] | 4.1 [4.0, 4.1] | 4.0 [4.0, 4.1] | 4.0 [4.0, 4.1] |
 | Lexicographic | 13.3 | 15.5 [11.7, 20.6] | 31.5 [24.1, 53.8] | 62.2 [25.6, 184.7] | 151.1 [22.9, 381.8] | 274.6 [21.4, 861.7] |
+
+{{figure: size-growth.svg | Left: the population's mean program size per generation, on a logarithmic scale, median over 30 runs, for four of the conditions; the shaded bands are the interquartile ranges of the uncontrolled and the parsimony runs. Without control the mean size keeps climbing to about 500 nodes; the depth limit levels off near 48, parsimony pressure near 22, and the Tarpeian method first shrinks the programs and then lets them grow slowly. Right: the best error in the population. The four conditions reach similar errors by generation 30, apart from the slower Tarpeian runs, while their sizes differ by more than a factor of ten.}}
+
+The two panels together are the definition of bloat made visible: in the uncontrolled runs, size rises steeply after generation 10 and keeps rising after generation 30, while the best error falls only slowly, from 0.212 to 0.139 over the last 20 generations.
 
 Best error in the population at generation 50, the number of runs in which some program scored all 20 hits, and the size of the best program at generation 50:
 

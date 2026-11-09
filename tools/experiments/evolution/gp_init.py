@@ -26,6 +26,13 @@ Part 4. Effect on size: 10,000 applications of each operator to parents drawn un
         with seed 2; operator randomness from seed 3): mean parent and child size, mean
         change, share of children larger / smaller than their (first) parent, and share
         identical to it.
+Part 5. Expected sizes under a depth limit, derived and checked. In grow, every node above
+        the limit is a function with probability p = |F|/(|F|+|T|) and then has b children,
+        so the expected number of nodes at depth i is g^i with g = p b, for i <= D, and every
+        node at depth D is a terminal; the expected size is sum_{i=0}^{D} g^i. Printed for
+        D = 2..6 on set A against the mean of 10,000 grow trees per depth (random.Random(5)),
+        for D = 6 on set B, and combined into the expected mean size of the ramped
+        half-and-half population (half full trees of size 2^(D+1) - 1, half grow).
 
 Run: python tools/experiments/evolution/gp_init.py   (about half a minute)
 """
@@ -154,6 +161,9 @@ def part3():
           gp.to_prefix(gp.replace_at(p2, 1, gp.subtree_at(p1, 4))))
     print("  crossover, P1 point 2 (leaf), P2 point 6 (leaf):",
           gp.to_prefix(gp.replace_at(p1, 2, gp.subtree_at(p2, 6))))
+    big = gp.replace_at(p1, 2, p2)
+    print(f"  crossover, P1 point 2 (leaf), P2 point 0 (root): {gp.to_prefix(big)}, "
+          f"size {big.size()}, depth {big.depth()}")
     new = gp.parse("(% x (+ x x))", ps)
     print("  subtree mutation, P1 point 1, new subtree", gp.to_prefix(new), ":",
           gp.to_prefix(gp.replace_at(p1, 1, new)))
@@ -203,11 +213,34 @@ def part4(rhh):
     print()
 
 
+def part5():
+    print("Part 5. Expected sizes under a depth limit")
+    full_sizes, grow_exp = [], []
+    for name, ps in (("A", set_a()), ("B", set_b())):
+        nF, nT = len(ps.functions), len(ps.terminals)
+        g = nF / (nF + nT) * 2
+        depths = range(2, 7) if name == "A" else (6,)
+        for D in depths:
+            e = sum(g ** i for i in range(D + 1))
+            rng = random.Random(5)
+            m = statistics.mean(gp.grow(ps, D, rng).size() for _ in range(N))
+            print(f"  set {name}, grow, limit {D}: g = {g:.4f}, expected size {e:.3f}, "
+                  f"measured mean {m:.3f}")
+            if name == "A":
+                grow_exp.append(e)
+                full_sizes.append(2 ** (D + 1) - 1)
+    fm, gm = statistics.mean(full_sizes), statistics.mean(grow_exp)
+    print(f"  ramped 2..6, set A: full mean {fm:.3f}, grow expected mean {gm:.3f}, "
+          f"ramped expected mean {(fm + gm) / 2:.3f}")
+    print()
+
+
 def main():
     rhh = part1()
     part2(rhh)
     part3()
     part4(rhh)
+    part5()
 
 
 if __name__ == "__main__":
