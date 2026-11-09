@@ -1,0 +1,217 @@
+"""Program trees: worked examples for the article program-trees-in-genetic-programming.
+
+Uses gp.py (same directory). Deterministic: the only sampling (Part 5) uses
+random.Random(742).
+
+Part 1. One program, (+ (* x x) (+ x 1)), in prefix, linear prefix and infix form, with its
+        size, depth and the depth of every node.
+Part 2. Fitness cases: four programs evaluated against x^2 + x + 1 at
+        x = -1, -0.5, 0, 0.5, 1; fitness = sum of absolute errors.
+Part 3. Protected division: (% x (- x x)) and (% 1 (- x 0.3)) near x = 0.3.
+Part 4. Closure and types: every subtree crossover between
+        P1 = (if (> x 0) x (- 0 x)) and P2 = (+ x 1), in both directions, checked against
+        the types num and bool. Counts how many children are ill-typed, and how many
+        crossover-point pairs a strongly typed system (points must return the same type)
+        would allow. Also the four-argument IFLTE version of |x|.
+Part 5. Node-count bounds by depth: maximum size for largest arity 2 and 3, minimum size of a
+        tree of depth exactly d for smallest arity 1 and 2; and sizes of 10,000 full trees of
+        depth 4 over {+, -, *, %, sin, cos} (mixed arity).
+Part 6. Size of the search space: number of distinct trees of depth <= d over {+, -, *, %}
+        and {x, 1}.
+Part 7. GP vs GA: crossing a tree with itself. All point pairs of
+        (+ (* x x) (+ x 1)) with itself: how many distinct children, and their sizes.
+
+Run: python tools/experiments/evolution/gp_trees.py
+"""
+import math
+import random
+import statistics
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gp  # noqa: E402
+
+
+def part1(ps):
+    print("Part 1. One program in three notations")
+    t = gp.parse("(+ (* x x) (+ x 1))", ps)
+    print("  prefix:       ", gp.to_prefix(t))
+    print("  linear prefix:", " ".join(n.prim.name for n in gp.nodes(t)))
+    print("  infix:        ", gp.to_infix(t))
+    print("  size", t.size(), " depth", t.depth())
+    print("  preorder nodes with depths:",
+          ", ".join(f"{n.prim.name}@{d}" for n, d in zip(gp.nodes(t), gp.node_depths(t))))
+    print()
+
+
+def part2(ps):
+    print("Part 2. Fitness cases for the target x^2 + x + 1")
+    xs = [-1.0, -0.5, 0.0, 0.5, 1.0]
+    target = [x * x + x + 1 for x in xs]
+    print("  x       :", "  ".join(f"{x:6.2f}" for x in xs))
+    print("  target  :", "  ".join(f"{y:6.2f}" for y in target))
+    for s in ["(+ x 1)", "(* x (+ x 1))", "(+ (* x x) 1)", "(+ (% x x) (* x (+ x 1)))"]:
+        t = gp.parse(s, ps)
+        out = [gp.evaluate(t, {"x": x}) for x in xs]
+        err = sum(abs(o - y) for o, y in zip(out, target))
+        print(f"  {s:28s}", "  ".join(f"{o:6.2f}" for o in out), f"  error {err:.2f}")
+    print()
+
+
+def part3(ps):
+    print("Part 3. Protected division")
+    t = gp.parse("(% x (- x x))", ps)
+    print("  (% x (- x x)) at x = -2, 0, 3.5:",
+          [gp.evaluate(t, {"x": x}) for x in (-2.0, 0.0, 3.5)])
+    try:
+        x = 3.5
+        x / (x - x)
+    except ZeroDivisionError as e:
+        print("  unprotected x / (x - x):", type(e).__name__, e)
+    t = gp.parse("(% 1 (- x 0.3))", ps)
+    for x in (0.29, 0.2999, 0.3, 0.3001, 0.31):
+        print(f"  (% 1 (- x 0.3)) at x = {x}: {gp.evaluate(t, {'x': x}):.6g}")
+    print()
+
+
+def typed_set():
+    num_fns = [
+        gp.Function("+", 2, lambda a, b: a + b, "+"),
+        gp.Function("-", 2, lambda a, b: a - b, "-"),
+        gp.Function(">", 2, lambda a, b: a > b, ">"),
+        gp.Function("if", 3, lambda c, a, b: a if c else b),
+    ]
+    return gp.PrimitiveSet(num_fns, [gp.Variable("x"), gp.Constant(0.0), gp.Constant(1.0)])
+
+
+RET = {"+": "num", "-": "num", ">": "bool", "if": "num"}
+ARGS = {"+": ["num", "num"], "-": ["num", "num"], ">": ["num", "num"],
+        "if": ["bool", "num", "num"]}
+
+
+def rtype(n):
+    return RET.get(n.prim.name, "num")
+
+
+def well_typed(n, want="num"):
+    if rtype(n) != want:
+        return False
+    return all(well_typed(c, a) for c, a in zip(n.children, ARGS.get(n.prim.name, [])))
+
+
+def slot_types(t):
+    """Required type at each preorder position (root must be num)."""
+    out = []
+
+    def walk(n, want):
+        out.append(want)
+        for c, a in zip(n.children, ARGS.get(n.prim.name, [])):
+            walk(c, a)
+    walk(t, "num")
+    return out
+
+
+def part4():
+    print("Part 4. Closure: untyped crossover with a Boolean-valued function")
+    ps = typed_set()
+    p1 = gp.parse("(if (> x 0) x (- 0 x))", ps)
+    p2 = gp.parse("(+ x 1)", ps)
+    print("  P1 =", gp.to_prefix(p1), " evaluates |x|:",
+          [gp.evaluate(p1, {"x": x}) for x in (-2.0, 0.0, 3.0)])
+    total = bad = typed_ok = 0
+    examples = []
+    for a, b in ((p1, p2), (p2, p1)):
+        slots = slot_types(a)
+        bn = gp.nodes(b)
+        for i in range(a.size()):
+            for j in range(b.size()):
+                child = gp.replace_at(a, i, bn[j])
+                total += 1
+                ok = well_typed(child)
+                if not ok:
+                    bad += 1
+                    examples.append(gp.to_prefix(child))
+                if rtype(bn[j]) == slots[i]:
+                    typed_ok += 1
+                    assert ok
+    print(f"  crossover-point pairs (both directions): {total}; ill-typed children: {bad}"
+          f" ({bad / total:.0%})")
+    print(f"  pairs a strongly typed system allows: {typed_ok}; all of them give "
+          f"well-typed children")
+    print("  ill-typed children:", "; ".join(examples))
+    iflte = gp.Function("iflte", 4, lambda a, b, c, d: c if a < b else d)
+    ps4 = gp.PrimitiveSet([iflte, gp.Function("-", 2, lambda a, b: a - b)],
+                          [gp.Variable("x"), gp.Constant(0.0)])
+    t = gp.parse("(iflte x 0 (- 0 x) x)", ps4)
+    print("  numeric-only alternative", gp.to_prefix(t), "at x = -2, 0, 3:",
+          [gp.evaluate(t, {"x": x}) for x in (-2.0, 0.0, 3.0)])
+    print()
+
+
+def part5():
+    print("Part 5. Node counts by depth")
+    print("  d   max(a=2)  max(a=3)  min exact d (m=2)  min exact d (m=1)")
+    for d in range(7):
+        print(f"  {d}   {gp.max_nodes([2], d):8d}  {gp.max_nodes([3], d):8d}"
+              f"  {1 + 2 * d:17d}  {1 + d:17d}")
+    fns = [gp.Function(n, 2, f) for n, f in
+           (("+", lambda a, b: a + b), ("-", lambda a, b: a - b),
+            ("*", lambda a, b: a * b), ("%", gp.pdiv))]
+    fns += [gp.Function("sin", 1, math.sin), gp.Function("cos", 1, math.cos)]
+    ps = gp.PrimitiveSet(fns, [gp.Variable("x")])
+    rng = random.Random(742)
+    sizes = [gp.full(ps, 4, rng).size() for _ in range(10000)]
+    q = statistics.quantiles(sizes, n=4)
+    print(f"  10,000 full trees of depth 4 over {{+,-,*,%,sin,cos}}: size min {min(sizes)}, "
+          f"Q1 {q[0]:.0f}, median {statistics.median(sizes):.0f}, Q3 {q[2]:.0f}, "
+          f"max {max(sizes)}, mean {statistics.mean(sizes):.2f}; "
+          f"bounds for depth 4: {1 + 4} to {gp.max_nodes([2], 4)}")
+    # expected size of a full tree: each function node has expected arity 10/6
+    b = (4 * 2 + 2 * 1) / 6
+    print(f"  expected size from mean arity b = {b:.4f}: "
+          f"sum b^i, i=0..4 = {sum(b ** i for i in range(5)):.2f}")
+    print()
+
+
+def part6():
+    print("Part 6. Distinct trees of depth <= d over {+,-,*,%} and {x, 1}")
+    for d in range(5):
+        n = gp.count_trees([2, 2, 2, 2], 2, d)
+        print(f"  d = {d}: {n:,}" + (f"  (about 10^{math.log10(n):.1f})" if n > 1e6 else ""))
+    print()
+
+
+def part7(ps):
+    print("Part 7. Crossing a tree with itself")
+    t = gp.parse("(+ (* x x) (+ x 1))", ps)
+    ns = gp.nodes(t)
+    kids = [gp.to_prefix(gp.replace_at(t, i, ns[j]))
+            for i in range(len(ns)) for j in range(len(ns))]
+    sizes = sorted({gp.parse(k, ps).size() for k in kids})
+    distinct = set(kids)
+    print(f"  {len(kids)} point pairs, {len(distinct)} distinct children "
+          f"(the parent itself is {sum(k == gp.to_prefix(t) for k in kids)} of them); "
+          f"child sizes {sizes}")
+    rng = random.Random(742)
+    for _ in range(3):
+        i, j = rng.randrange(len(ns)), rng.randrange(len(ns))
+        print(f"  points {i},{j}: {gp.to_prefix(gp.replace_at(t, i, ns[j]))}")
+    a = "11010011"
+    print(f"  GA one-point crossover of {a} with itself gives {a} at every cut point")
+    print()
+
+
+def main():
+    ps = gp.arithmetic_set(("x",))
+    part1(ps)
+    part2(ps)
+    part3(ps)
+    part4()
+    part5()
+    part6()
+    part7(ps)
+
+
+if __name__ == "__main__":
+    main()
