@@ -29,7 +29,8 @@ and the IR-1.1 overview), plus decisions made while publishing them (November 20
 
 - Precise observation over inflated language. Let the technical content carry the interest.
 - Do not use em-dashes. Do not use "delve", "realm", "landscape", "journey", "tapestry", "crucial",
-  "pivotal", "moreover", "furthermore". Avoid reflexive groups of three and sentences that open with
+  "pivotal", "moreover", "furthermore". The exceptions are the technical terms "fitness landscape" and
+  Wright's "adaptive landscape" in evolutionary computation. Avoid reflexive groups of three and sentences that open with
   a stack of adjectives.
 - Titles are specific and descriptive. Avoid "Advanced"; say what makes the content advanced.
 
