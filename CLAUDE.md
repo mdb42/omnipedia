@@ -35,6 +35,9 @@ Personal site (Flask) hosted on Azure App Service as `Omniverse`.
     our own words, cite the textbook and original papers, and verify formulas and numbers.
     Follow `docs/wiki-style-guide.md`. Write topics in course order, one at a time. Audit each
     new topic with `docs/citation-audit.md` before it ships.
+    CSC 742 (Evolutionary Computing) articles come from `wiki-vault/_notes/CSC 742 Evolutionary Computing/`
+    on the same terms; the plan and known errors in those notes are in `wiki-vault/_projects/ec-wiki-plan.md`.
+    Experiments for both courses live in `tools/experiments/` (seeded; 30 runs, median and IQR).
   - Search: `app/search.py` builds a fielded positional index from the wiki at startup and ranks
     with BM25F (stemmer in `app/porter.py`, query language and parser in `app/query.py`).
     `/search` serves results; `/search-index.json` exports precomputed weights for the instant
