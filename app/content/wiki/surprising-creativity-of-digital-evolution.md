@@ -96,9 +96,29 @@ The genetic algorithm uses a population of 60, all initialized to the buggy prog
 
 Under F1 every run reached perfect fitness, and no run produced a sorter: the best program sorted at most 1.9 percent of the held-out lists. In 29 of the 30 runs at least 99 percent of the outputs were in order, so the programs were satisfying the test by losing or duplicating elements. The program from seed 0 keeps the two buggy passes and adds DROP 1 and COPY 0. After two passes the last two positions hold the two largest values in order; deleting position 1 and copying the first value over the second produces a four-element list in which the first two entries are equal and both are no larger than the last two. It turns [42, 7, 93, 7, 15] into [7, 7, 42, 93], which is in order and wrong. The honest repair also scores 1 under F1, so evolution was not forced into the hack. It found it first, plausibly because it needs two particular instructions where the repair needs three in a fixed order.
 
+The difference is easiest to see on a list the buggy program gets wrong. On the reversed list [50, 40, 30, 20, 10], the three programs run as follows (each row is the list after one pass or one further instruction; the first seven instructions, the two passes, are shared):
+
+| Step | Buggy program | Honest repair | Evolved under F1 (seed 0) |
+|---|---|---|---|
+| start | [50, 40, 30, 20, 10] | same | same |
+| after pass 1 (CSWAP 0, 1, 2, 3) | [40, 30, 20, 10, 50] | same | same |
+| after pass 2 (CSWAP 0, 1, 2) | [30, 20, 10, 40, 50] | same | same |
+| CSWAP 0 | | [20, 30, 10, 40, 50] | |
+| CSWAP 1 | | [20, 10, 30, 40, 50] | |
+| CSWAP 0 | | [10, 20, 30, 40, 50] | |
+| DROP 1 | | | [30, 10, 40, 50] |
+| COPY 0 | | | [30, 30, 40, 50] |
+| order (F1 score) | 0.50 | 1.00 | 1.00 |
+| elements kept | 1.00 | 1.00 | 0.60 |
+| F3 score | 0.75 | 1.00 | 0.80 |
+
+The buggy program leaves two of its four adjacent pairs out of order, so it scores 0.5 under F1 on this list. The repair and the hack both score 1.0; only the contents of the output tell them apart. The hack works on every input for the reason given above: after two passes the two largest values sit at the end in order, and the first value, copied twice, is no larger than either of them. The traces are printed by `tools/figures/surprising-creativity-of-digital-evolution.py`.
+
 The patch F2 closed that loophole and opened another. Deletion now scores zero, so the runs found programs that keep five elements and copy values over one another until the list is in order: seed 0 turns [42, 7, 93, 7, 15] into [7, 42, 42, 93, 93]. In 26 of 30 runs at least 99 percent of outputs were in order while at most 2.6 percent were correct. This is the pattern of the carbon-structure anecdote, where each patch to the energy model produced a new violation of physics.
 
 F3 tests what was actually wanted, that the output is ordered and contains what the input contained. Twenty-five of the 30 runs produced true sorters, correct on all 1,000 held-out lists. The other five reached perfect training fitness and sorted only 89.7 to 91.2 percent of the held-out lists: their programs happened to sort all 16 training lists without sorting every list. A finite test set is itself a specification, and a search can overfit to it as it does to any other.
+
+{{figure: spec-gaming-outcomes.svg | All 90 evolved programs, 30 per fitness function, placed by what they actually do on 1,000 held-out lists: the fraction sorted correctly (horizontal) and the fraction of input elements kept (vertical). Every one of them had a perfect training fitness. The F1 programs (circles) and F2 programs (squares) sit at the left edge, sorting almost nothing correctly while losing or overwriting about 20 to 50 percent of the elements; the F3 programs (triangles) sit at the top right, 25 of them exactly at (1, 1) and five slightly to the left. Training fitness alone cannot distinguish the left cluster from the right.}}
 
 The example is constructed: the instruction set was chosen so that a cheap hack exists. The point it illustrates is not that evolution prefers hacks but that, when an unintended maximum of the fitness function is reachable, the algorithm has no way to tell it from the intended one.
 

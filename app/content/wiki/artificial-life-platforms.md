@@ -21,6 +21,22 @@ Artificial life platforms remove that loop. Individuals copy themselves using th
 
 Tierra runs its organisms on a virtual computer designed for evolution (Ray, 1991). Its machine language has 32 instructions and no numeric operands, so every instruction fits in five bits and a mutated instruction is still a valid instruction. Jumps and calls do not use numeric addresses. A JMP is followed by a short pattern of no-operation instructions of two kinds, NOP-0 and NOP-1, and the processor searches nearby memory for the complementary pattern and jumps there; Ray called this **addressing by template**, by analogy with how molecules bind to complementary shapes. A mutation that changes a template therefore changes where control goes, without breaking the instruction set.
 
+The whole instruction set fits in a table. It is listed in Ray (1991, Appendix B) with a one-line comment for each instruction; the grouping here is ours:
+
+| Group | Instructions (opcode, hexadecimal) | Effect |
+|---|---|---|
+| Templates | `nop_0` (00), `nop_1` (01) | nothing; runs of them mark addresses |
+| Bits of cx | `or1` (02), `shl` (03), `zero` (04) | flip the low bit of cx; shift cx left; set cx to 0 |
+| Condition | `if_cz` (05) | execute the next instruction only if cx = 0 |
+| Arithmetic | `sub_ab` (06), `sub_ac` (07), `inc_a` (08), `inc_b` (09), `dec_c` (0a), `inc_c` (0b) | cx = ax − bx; ax = ax − cx; increment or decrement one register |
+| Stack | `push_ax` to `push_dx` (0c to 0f), `pop_ax` to `pop_dx` (10 to 13) | push a register; pop into a register |
+| Control | `jmp` (14), `jmpb` (15), `call` (16), `ret` (17) | jump to the complementary template (`jmpb` searches backward only); call a procedure there; return |
+| Moves | `mov_cd` (18), `mov_ab` (19), `mov_iab` (1a) | dx = cx; bx = ax; copy the instruction at address bx to address ax |
+| Addresses | `adr` (1b), `adrb` (1c), `adrf` (1d) | put the address of the complementary template in ax, searching outward, backward or forward |
+| Life cycle | `mal` (1e), `divide` (1f) | allocate memory for a daughter; split off the daughter as an independent cell |
+
+The CPU has four registers (ax and bx for addresses, cx and dx for numbers), a ten-word stack and an instruction pointer (Ray, 1991, Appendix A). There are no constants: the only way to get the number 4 into a register is to build it, `zero`, `or1`, `shl`, `shl`, which is exactly how the ancestor begins.
+
 The memory, called the **soup**, held 60,000 instructions in most of Ray's runs. Each organism has exclusive write access to its own block of memory and to one daughter block it allocates when it reproduces. Read and execute access are not protected: an organism can examine and run the code of its neighbors but cannot overwrite it. Ray called this a semi-permeable membrane.
 
 Three operating-system services complete the world:
@@ -33,9 +49,32 @@ Three operating-system services complete the world:
 
 The ancestor is 80 instructions long, and 48 of them are no-ops used as templates: groups of four mark its beginning and end, its copy procedure and its loops. It finds its two end templates, subtracts their addresses to get its size, allocates a daughter block of that size, calls its copy procedure, and divides. Its first replication takes 839 instructions. The soup fills with about 375 copies after roughly 400,000 executed instructions, the reaper starts, and evolution begins (Ray, 1991).
 
+### The ancestor, traced
+
+Ray (1991, Appendix C) lists the ancestor instruction by instruction, with its opcode and a comment. Typed into a small interpreter of our own (`tools/experiments/evolution/tierra_ancestor.py`), which implements the instructions as Ray's comments describe them, it copies itself exactly, and it takes 839 instructions to its first `divide` and 813 for each later replication, the counts Ray reports. The interpreter matches those counts only under one convention, that an instruction such as `adrb` does not skip the template written after it, which then runs as four no-ops; skipping the template gives 827 and 809. The ancestor's program, in its own address space of 0 to 79, runs as follows:
+
+| Addresses | Instructions | What happens | Registers afterwards |
+|---|---|---|---|
+| 0–3 | `nop_1` × 4 | beginning template, 1 1 1 1 | |
+| 4–8 | `zero`, `or1`, `shl`, `shl`, `mov_cd` | build the template length | cx = 4, dx = 4 |
+| 9–13 | `adrb` + template 0 0 0 0 | search backward for 1 1 1 1; ax is set just past it | ax = 4, cx = 4 |
+| 14–15 | `sub_ac`, `mov_ab` | back up by the template length; save the start | ax = 0, bx = 0 |
+| 16–20 | `adrf` + template 0 0 0 1 | search forward for 1 1 1 0, the end template at 75–78 | ax = 79 |
+| 21–22 | `inc_a`, `sub_ab` | include the final separator; size = end − start | ax = 80, cx = 80 |
+| 23–26 | template 1 1 0 1 | marks the reproduction loop | |
+| 27 | `mal` | allocate 80 cells for the daughter | ax = start of the daughter (80 in our interpreter, which places it right after the mother) |
+| 28–32 | `call` + template 0 0 1 1 | call the procedure marked 1 1 0 0 (40–43) | |
+| 44–74 | copy procedure | push ax, bx, cx; loop: `mov_iab`, `dec_c`, `if_cz`, `jmp` (exit), `inc_a`, `inc_b`, `jmp` (loop); then pop and `ret` | 80 instructions copied |
+| 33 | `divide` | the daughter becomes an independent cell | |
+| 34–38 | `jmp` + template 0 0 1 0 | back to the reproduction loop, 1 1 0 1 | |
+
+Nothing in the program refers to an absolute address. The beginning, the end, the copy procedure and both loops are found by searching for complementary templates, so the same code runs unchanged wherever in the soup a daughter happens to be placed. Of the 813 instructions in a later replication, 798 are spent in the copy loop (addresses 47 to 66), about ten per instruction copied; allocating, calling, dividing and jumping back cost the other 15.
+
+The first parasite follows from this design with one bit flip. The copy procedure's template at 40–43 is 1 1 0 0. Flipping the low-order bit of instruction 42 makes it 1 1 1 0, the same pattern as the end template. Run in the interpreter, the mutant's `adrf` now stops at the first 1 1 1 0 it meets, at 40, and the mutant computes its size as 45, the number Ray gives. Its daughter, the first 45 instructions, has lost the copy procedure. Run alone, its `call` finds no 1 1 0 0 template anywhere and nothing is copied. Placed in memory right after an intact ancestor, its `call` finds the host's template 1 1 0 0, executes the host's copy procedure (host addresses 44 to 74) with its own registers, and produces an exact copy of itself, 489 instructions after it starts. That is the informational parasitism Ray describes: the parasite does not damage the host's code, it borrows it.
+
 Ray traced, by genotype, a sequence of ecological relationships:
 
-- **Parasites.** The copy procedure is marked by the template 1 1 0 0. A single mutation of the low-order bit of instruction 42 changes it to 1 1 1 0, the template that marks the end of the organism. The mutant measures itself as 45 instructions long, copies only those, and its daughter, genotype 0045aaa, lacks the copy procedure. It cannot replicate alone. Placed among intact organisms, it finds the copy template in a neighbor, within a search limit of a few hundred instructions, and executes the neighbor's copy code to copy itself. Ray calls these obligate parasites that harm their hosts only as competitors. They typically appear within the first few million instructions of a run.
+- **Parasites.** The one-bit mutant traced above measures itself as 45 instructions long, and its daughter, genotype 0045aaa, lacks the copy procedure and cannot replicate alone. Placed among intact organisms, it finds the copy template in a neighbor, within a search limit of a few hundred instructions, and executes the neighbor's copy code to copy itself. Ray calls these obligate parasites that harm their hosts only as competitors. They typically appear within the first few million instructions of a run.
 - **Immunity and its circumvention.** Some 79-instruction genotypes resist the parasite: when 0045aaa is placed between two of them, it reproduces briefly and is then eliminated, whereas with the ancestor it coexists in a stable cycle. Soups dominated by these immune types were occasionally invaded by 51-instruction parasites that had evolved a way around the immunity.
 - **Hyper-parasites.** Genotype 0080gai differs from the ancestor by 19 instructions and can replicate on its own. Two changes let it exploit parasites. Its copy procedure jumps back into its reproduction loop instead of returning, so a parasite that calls it never gets its instruction pointer back. And after each copy it re-examines itself, writing its own location and size into the CPU registers. A parasite's CPU that has passed through this code holds the hyper-parasite's location and size, and from then on copies the hyper-parasite's genome instead of its own. In Ray's runs hyper-parasites drove the parasites to extinction.
 - **Sociality and cheating.** The resulting communities were relatively uniform genetically, and in them **social hyper-parasites** of 61 instructions evolved. They jump back to a template at the end of the preceding organism, so they replicate only when a similar organism sits just before them in memory. They are 24 percent smaller than the ancestor, partly because their templates shrank from four instructions to three. Their cooperation was then exploited by **cheaters**, hyper-hyper-parasites such as the 27-instruction 0027aab, which sit between social organisms and capture the instruction pointer as it is passed along.

@@ -9,11 +9,52 @@ In March 2006 three small NASA spacecraft were launched carrying an X-band anten
 
 ## The ST5 antenna
 
-NASA's Space Technology 5 (ST5) mission flew three micro-satellites, each about 53 cm across and 25 kg when fueled, to test new technologies while measuring the magnetosphere. Each carried two antennas, one on top and one on the bottom. The original requirements, for a highly elliptical orbit, asked for a right-hand circularly polarized gain of at least 0 dBic at elevations from 40° to 80° in every azimuth, a voltage standing wave ratio (VSWR) below 1.2 at the transmit frequency of 8470 MHz and below 1.5 at the receive frequency of 7209.125 MHz, a 50-ohm input impedance, a mass under 165 g, and a fit inside a cylinder 15.24 cm in diameter and height (Hornby, Globus, Linden, and Lohn, 2006).
+NASA's Space Technology 5 (ST5) mission flew three micro-satellites, each about 53 cm across and 25 kg when fueled, to test new technologies while measuring the magnetosphere. Each carried two antennas, one on top and one on the bottom. The original requirements, for a highly elliptical orbit, asked for a right-hand circularly polarized gain of at least 0 dBic at angles θ from 40° to 80° in every azimuth (Hornby and colleagues write θ and call these angles elevations; their statement below, that the four-arm design has a null at the zenith that rules it out for the new requirement at small θ, indicates that θ is measured from the zenith, so θ = 0° points straight up), a voltage standing wave ratio (VSWR) below 1.2 at the transmit frequency of 8470 MHz and below 1.5 at the receive frequency of 7209.125 MHz, a 50-ohm input impedance, a mass under 165 g, and a fit inside a cylinder 15.24 cm in diameter and height (Hornby, Globus, Linden, and Lohn, 2006).
 
 The team did not let evolution search all possible antennas. Engineers chose the class first: monopole wire antennas. Two evolutionary algorithms were used, one with a fixed-length vector of real-valued parameters and one with a tree-structured generative representation, in which each node is a construction operator such as "add a wire of this length" or "rotate by this angle about an axis", and executing the tree draws the antenna (Hornby, Lohn, and Linden, 2011). For the original requirements the search was restricted to four identical arms, each rotated 90° from its neighbors, so that only one arm had to be evolved. Fitness multiplied three penalty terms, for VSWR, for gain error, and for the number of sampled directions in which gain fell below the minimum, and the algorithm minimized the product. The best design, ST5-3-10, met the requirements and was on track to fly.
 
-Then the launch vehicle changed, putting the spacecraft in a much lower orbit and adding a requirement of at least −5 dBic at elevations from 0° to 40°. The four-arm symmetric design has a null at the zenith, so the team changed the representation to a single, non-branching arm (branching designs had also proved hard to fabricate precisely), replaced the outlier term with one that rewarded a gain pattern smooth in azimuth, since the spacecraft spin at about 40 revolutions per minute, and rewrote the gain penalty with separate targets and weights for each elevation band. In less than a month they evolved a new design, ST5-33-142-7, whose compliance was confirmed in an anechoic chamber at NASA Goddard Space Flight Center. It flew on the mission launched on 22 March 2006, and the designers describe it as the first computer-evolved antenna deployed for any application (Hornby, Globus, Linden, and Lohn, 2006; Hornby, Lohn, and Linden, 2011).
+Then the launch vehicle changed, putting the spacecraft in a much lower orbit and adding a requirement of at least −5 dBic at θ from 0° to 40°, the cone around the zenith. The four-arm symmetric design has a null at the zenith, so the team changed the representation to a single, non-branching arm (branching designs had also proved hard to fabricate precisely), replaced the outlier term with one that rewarded a gain pattern smooth in azimuth, since the spacecraft spin at about 40 revolutions per minute, and rewrote the gain penalty with separate targets and weights for each elevation band. In less than a month they evolved a new design, ST5-33-142-7, whose compliance was confirmed in an anechoic chamber at NASA Goddard Space Flight Center. It flew on the mission launched on 22 March 2006, and the designers describe it as the first computer-evolved antenna deployed for any application (Hornby, Globus, Linden, and Lohn, 2006; Hornby, Lohn, and Linden, 2011).
+
+### The design problem in numbers
+
+Set side by side, the requirements show how much of the problem was fixed before evolution started (Hornby, Globus, Linden, and Lohn, 2006, §II):
+
+| Requirement | Original orbit | After the orbit changed |
+|---|---|---|
+| Gain, right-hand circular polarization | ≥ 0 dBic for 40° ≤ θ ≤ 80°, all azimuths | also ≥ −5 dBic for 0° ≤ θ ≤ 40° |
+| VSWR at the transmit frequency, 8470 MHz | < 1.2 | unchanged |
+| VSWR at the receive frequency, 7209.125 MHz | < 1.5 | unchanged |
+| Input impedance | 50 Ω at both frequencies | unchanged |
+| Mass | < 165 g | unchanged |
+| Size | inside a cylinder 15.24 cm in diameter and height | unchanged |
+| Antenna class searched | monopole wire, four identical arms 90° apart | monopole wire, one non-branching arm |
+| Fitness, minimized | VSWR term × gain-error term × outlier count | VSWR term × gain-error term × smoothness term |
+
+The table separates what the engineers decided from what evolution decided. The frequencies, impedance, mass and envelope came from the mission; the antenna class, the symmetry and the form of the fitness function came from the antenna designers; only the shape of the wire inside those limits came from search.
+
+The revised gain term shows how engineering judgement was written into the fitness function. Gain was computed every 5° in θ and in azimuth $\phi$. For the elevation index $i$ (so $\theta = 5i°$, $i = 0, \dots, 18$) and a computed gain $g$ at one sample direction, the paper gives the penalty as (Hornby, Globus, Linden, and Lohn, 2006, §II.B)
+
+$$\text{penalty}_i(g) = w_i \times \begin{cases} 0 & g \ge t_i, \\ t_i - g & o_i \le g < t_i, \\ (t_i - o_i) + 3\,(o_i - g) & g < o_i, \end{cases}$$
+
+where $t_i$ is a target gain and $o_i$ an outlier level below it. For $i = 0$ to 16 ($\theta$ up to 80°), $t_i = 2.0$ dBic and $o_i = 0.0$ dBic; for $i = 17$ and 18 ($\theta = 85°$ and 90°, near the horizon on that reading of θ), $t_i = -3.0$ and $o_i = -5.0$. The target sits 2 dB above the original 0 dBic requirement, so a design is pushed to keep a margin, and below the outlier level the penalty grows three times as fast, so a single deep gap costs more than a uniform shortfall of the same total. The weights $w_i$ differ by band and by angle:
+
+| θ (index $i$) | Weight, low band | Weight, high band |
+|---|---|---|
+| 0° to 35° (0 to 7) | 0.1 | 0.4 |
+| 40° to 60° (8 to 12) | 1.0 | 3.0 |
+| 65° (13) | 1.0 | 3.5 |
+| 70° (14) | 1.0 | 4.0 |
+| 75° (15) | 1.0 | 3.5 |
+| 80° (16) | 1.0 | 3.0 |
+| 85° and 90° (17, 18) | 0.05 | 0.2 |
+
+The heaviest weights fall on 40° to 80°, the band of the original requirement, and peak at 70° in the high band. The gain term of the fitness is the sum of these penalties over all sampled directions.
+
+A worked case: at θ = 70° in the high band ($w = 4.0$), a computed gain of 2.5 dBic costs nothing; 1.0 dBic meets the 0 dBic requirement but misses the target, and costs $4.0 \times (2.0 - 1.0) = 4.0$; −1.0 dBic violates the requirement and costs $4.0 \times ((2.0 - 0.0) + 3 \times (0.0 + 1.0)) = 20.0$. The same −1.0 dBic at θ = 85° in the high band costs nothing, because there the target is −3.0 dBic. These values are computed by `tools/figures/evolved-designs-in-engineering.py`.
+
+{{figure: st5-penalty.svg | The revised ST5 gain penalty for one sample direction, as a function of the computed gain, for three elevation angles and bands. Above the 2 dBic target the penalty is zero; between the target and the 0 dBic outlier level it rises with slope equal to the weight; below the outlier level it rises three times as steeply. The weight sets how much each direction matters, from 4.0 at θ = 70° in the high band to 0.4 at θ = 15°.}}
+
+The third term changed for a physical reason. The spacecraft spin at about 40 revolutions per minute, so a gain pattern that varies around the azimuth produces a signal that fluctuates with every turn. The smoothness term is a weighted sum, over elevations, of the standard deviation of the gain around the azimuth, using the same weights as the gain penalty (Hornby, Globus, Linden, and Lohn, 2006, §II.B). The VSWR term was kept from the original system. It applies strong pressure while the VSWR is above the required 1.2 (transmit) and 1.5 (receive), reduced pressure below 1.15 and 1.25, and no pressure to go below 1.1 (Hornby, Globus, Linden, and Lohn, 2006, §II.A). That graded shape, like the target and outlier levels of the gain term, encodes the designers' view of how much margin is worth having, and the fitness function, not the search algorithm, is the part of the system the authors changed when the requirements changed.
 
 The comparison with the conventional design is part of the record. The mission had hired a contractor, who produced a quadrifilar helix antenna. On a spacecraft mock-up, two contractor antennas achieved 38% efficiency, one of each achieved 80%, and two evolved antennas achieved 93%; the evolved antenna needed no phasing circuit, and it took about three person-months to design and fabricate against about five for the conventional one. The authors attribute the speed of the redesign to "minimal changes" to their evolutionary system, "mostly in the fitness function" (Hornby, Globus, Linden, and Lohn, 2006). [[limits-of-the-evolutionary-metaphor|The limits of the evolutionary metaphor]] uses the same project to make that point about where engineering knowledge lives.
 
@@ -67,6 +108,8 @@ The effect of the budget can be seen in a small experiment, `tools/experiments/e
 | Rastrigin | Random search | 49.6 [42.2, 55.9] | 43.3 [37.7, 50.4] | 38.9 [33.4, 46.5] | 34.4 [29, 38.8] |
 | Rastrigin | (1+1)-ES | 52.8 [42.6, 58.6] | 35.1 [31.5, 42.4] | 19.5 [14, 27.9] | 15.9 [9.97, 26] |
 | Rastrigin | Bayesian optimization | 33.3 [23.2, 44.4] | 25.8 [20.2, 35.3] | 19.8 [14.4, 25.9] | 12.5 [8.74, 16.2] |
+
+{{figure: budget-curves.svg | The same runs evaluation by evaluation: the best value found so far, median over 30 runs (lines) with the interquartile range (bands), on a log scale. On the ellipsoid, Bayesian optimization (solid) pulls ahead within the first 25 evaluations, and from about 100 evaluations on its median is roughly ten times lower than the evolution strategy's (dashed). On Rastrigin's function its lead shrinks after about 75 evaluations, the two bands overlap for most of the budget, and random search (dotted) stalls on both.}}
 
 On the smooth ellipsoid, Bayesian optimization was ahead at every budget; comparing every Bayesian run with every evolution strategy run, it found the better point in 80 to 96% of the 900 pairs, depending on the budget. On Rastrigin's function its lead was large at 25 evaluations (83% of pairs) and had nearly vanished by 100 (52%), recovering partly by 200 (64%), and neither method came close to the global minimum. The price was computation: with 199 points observed, one Bayesian proposal took a median 0.092 s on the machine that ran the script, against about 5 microseconds for an evolution strategy step. When an evaluation takes hours, 0.1 s per proposal is negligible and the sample efficiency is decisive; when an evaluation takes microseconds, the evolution strategy can make thousands of evaluations in the time Bayesian optimization makes one proposal, and the cubic cost of the Gaussian process in the number of points makes Bayesian optimization expensive at large budgets in any case.
 

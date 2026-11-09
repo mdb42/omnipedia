@@ -21,6 +21,21 @@ All three systems run the same cycle, shown here in AlphaEvolve's form (Novikov 
 
 Steps 1, 4 and 5 are an evolutionary algorithm: a population, selection biased toward good scores, and heritable variation. Steps 2 and 3 are the variation operator. A [[program-trees-in-genetic-programming|tree-based GP]] system would replace them with subtree crossover and point mutation. Here they are replaced by a model that reads the parent and writes a modified version.
 
+{{figure: loop.svg | AlphaEvolve's loop, drawn from the description in Novikov et al. (2025, Figs. 1 and 2). The program database supplies a parent and inspirations, the prompt sampler turns them into a prompt, the language models answer with a diff that is applied to make a child, and the evaluators score the child before it is stored. The user supplies only the starting program, the evaluation code and optional context. The left column is the evolutionary algorithm; the right column is the mutation operator.}}
+
+The paper gives the controller loop as six lines of pseudocode (Novikov et al., 2025, Fig. 2), which make the correspondence exact:
+
+```python
+parent_program, inspirations = database.sample()
+prompt = prompt_sampler.build(parent_program, inspirations)
+diff = llm.generate(prompt)
+child_program = apply_diff(parent_program, diff)
+results = evaluator.execute(child_program)
+database.add(child_program, results)
+```
+
+Read as a genetic algorithm, `database.sample` is parent selection, the next three lines are mutation, `evaluator.execute` is the fitness function, and `database.add` is where survivor selection takes place (the paper does not say whether, or how, programs are ever removed). The `inspirations` are the one part with no standard counterpart: they are other programs placed in the prompt so that the model can borrow from them, which makes the operator closer to a many-parent recombination than to mutation of one parent.
+
 ## Evolution through large models
 
 Lehman, Gordon, Jain, Ndousse, Yeh and Stanley (2022) argued that a language model trained on code changes approximates the changes a human programmer would make, and so makes a far better mutation operator than random edits. They used a **diff model**, a 300-million-parameter model trained on code changes from GitHub, prompted with a program and a commit message, drawn at random from a short list, saying for example that the function that builds the program's robot was changed.
@@ -44,6 +59,31 @@ Its results:
 - **Online bin packing.** Starting from best fit, FunSearch evolved heuristics that choose a bin for each arriving item. They used fewer bins than first fit and best fit on the four OR-Library datasets and on instances drawn from a Weibull distribution, generalizing to larger instances than those they were evolved on; on 100,000-item Weibull instances the result was 0.03% above the lower bound on the optimum. The evolved heuristics avoid leaving small gaps that later items are unlikely to fill. (First fit is also the decoder in this site's [[genetic-algorithm-bin-packing|genetic algorithm for bin packing]], an offline problem.)
 
 The discovered programs were short and readable, and simplifying by hand the program that produced the 512-cap gave an explicit construction of it.
+
+### Cap sets and the priority function, worked
+
+The cap set problem is small enough to try by hand in two dimensions. $\mathbb{Z}_3^2$ has 9 points and 12 lines of three points each (rows, columns, and diagonals that wrap around modulo 3). The points $(0,0), (0,1), (1,0), (1,1)$ form a cap: any third point on a line through two of them lies outside the set. For instance, $(0,0)$ and $(1,1)$ lie on the line completed by $(2,2)$, and $(0,0) + (1,1) + (2,2) = (3,3) \equiv (0,0)$, which is the sum-to-zero test. No set of five points avoids all 12 lines, so 4 is the maximum; Romera-Paredes et al. (2024, Fig. 3) draw this cap with its lines. The script `tools/experiments/evolution/cap_sets.py` checks, over every triple of distinct points in $\mathbb{Z}_3^2$ and $\mathbb{Z}_3^3$, that the triple is collinear exactly when it sums to zero, and finds by exhaustive search that the largest caps have sizes 4 and 9. Beyond that, exhaustive search becomes hopeless, and the exact maximum is known only for $n \le 6$ (Romera-Paredes et al., 2024).
+
+FunSearch did not search over sets. Its user-written skeleton is a greedy loop that never changes. It is shown here abridged from Romera-Paredes et al. (2024, Fig. 2a): the `main` and `evaluate` functions, the docstrings and the `utils_capset.` module prefix are left out, and the comments are ours.
+
+```python
+def solve(n):
+    elements = get_all_elements(n)                  # every vector of Z_3^n
+    scores = [priority(el, n) for el in elements]
+    elements = elements[np.argsort(scores, kind='stable')[::-1]]
+    capset = []
+    for element in elements:                        # highest priority first
+        if can_be_added(element, capset):           # completes no line
+            capset.append(element)
+    return capset
+
+def priority(element, n):                           # the only function evolved
+    return 0.0
+```
+
+All the search happens inside `priority`. How much that one function matters can be seen in four dimensions, where 20 is the best known size (Romera-Paredes et al., 2024, Fig. 4a) and the greedy loop is all there is. With vectors visited in lexicographic order, the loop builds a cap of 16. Over 1,000 random priority functions (seeded), it built caps of 16 in 94 cases, 17 in 585 and 18 in 321. None reached 20. The loop guarantees a valid cap; whether it is a large one depends on the order in which the priority function offers vectors.
+
+In eight dimensions the same skeleton with the constant priority above produces a cap of 256 (ties are broken by the stable sort, so the loop takes vectors in reverse lexicographic order). The priority function that FunSearch evolved, a few dozen lines printed in the paper (Fig. 4b), gives a large bonus to vectors with no zero coordinates, and its score also depends on whether the same entry appears in mirrored positions $i$ and $-i$ (the $i$-th position counted from the end), which raises the priority of a vector with no zeros. Transcribed and run in the skeleton by our script, it produces a valid cap of exactly 512, the published result. Nothing about the problem changed between the two runs except the priority function, and every candidate was scored by the same `evaluate`: the size of the cap if it is a cap set.
 
 ## AlphaEvolve
 
@@ -76,7 +116,7 @@ The evaluator is the requirement on which everything else depends. It is what th
 
 The following are the paper's claims, stated as the paper gives them.
 
-**Matrix multiplication.** Multiplying an $m \times n$ matrix by an $n \times p$ matrix with $r$ scalar multiplications corresponds to a rank-$r$ decomposition of a fixed three-dimensional tensor. AlphaEvolve evolved the code of a gradient-based decomposition search, starting from a standard initializer, loss and Adam optimizer, with candidates scored by the lowest rank reached on a set of targets and the fraction of random seeds that reached it. Entries were rounded to integers or half-integers so that decompositions were exact. It improved the best known rank for 14 targets and matched or improved the best known for every $\langle m, n, p \rangle$ with all three at most 5. For two $4 \times 4$ matrices, applying Strassen's algorithm recursively gives 49 multiplications and works over any field; AlphaTensor had found 47, but only for arithmetic modulo 2 (Fawzi et al., 2022). AlphaEvolve found a decomposition of rank 48 that uses complex numbers and so applies to complex and real matrices, the first improvement over 49 in fields of characteristic 0 in 56 years (Novikov et al., 2025, §3.1 and Table 2). Dumas, Pernet and Sedoglavic (2025) later transformed it into a 48-multiplication algorithm with rational coefficients, valid over any ring whose characteristic is not 2.
+**Matrix multiplication.** Multiplying an $m \times n$ matrix by an $n \times p$ matrix with $r$ scalar multiplications corresponds to a rank-$r$ decomposition of a fixed three-dimensional tensor. AlphaEvolve evolved the code of a gradient-based decomposition search, starting from a standard initializer, loss and Adam optimizer, with candidates scored by the lowest rank reached on a set of targets and the fraction of random seeds that reached it. Entries were rounded to integers or half-integers so that decompositions were exact. It improved the best known rank for 14 targets and matched or improved the best known for every $\langle m, n, p \rangle$ with all three at most 5. For two $4 \times 4$ matrices, applying Strassen's algorithm recursively gives 49 multiplications and works over any field; AlphaTensor had found 47, but only for arithmetic modulo 2 (Fawzi et al., 2022). AlphaEvolve found a decomposition of rank 48 that uses complex numbers and so applies to complex and real matrices, the first improvement over 49 in fields of characteristic 0 in 56 years (Novikov et al., 2025, §3.1 and Table 2). Dumas, Pernet and Sedoglavic (2025) later transformed it into a 48-multiplication algorithm with rational coefficients, valid over any ring whose characteristic is not 2. The section below works through what these ranks mean.
 
 **Mathematics.** On more than 50 open problems in analysis, geometry, combinatorics and number theory, AlphaEvolve matched the best known construction in about 75% of cases and found a better one in about 20%, starting each time from a simple or random construction (§3.2). Examples:
 
@@ -93,7 +133,37 @@ The following are the paper's claims, stated as the paper gives them.
 
 **Ablations** (§4). Removing any one component made results worse: no evolution (the same initial program fed repeatedly to the model), no problem context in the prompt, or using only a single small model, each tested on the tensor and kissing-number tasks; and no meta-prompt evolution, or evolving only a loss function instead of the whole file, tested on the tensor task alone. Each configuration was run three times.
 
-## An assessment
+### The matrix multiplication result, worked through
+
+**Strassen's seven products.** Multiplying two $2 \times 2$ matrices in the ordinary way computes each of the four entries $c_{ik} = a_{i1} b_{1k} + a_{i2} b_{2k}$ with two multiplications, eight in all. Strassen's 1969 algorithm, as presented by Fawzi et al. (2022, Fig. 1), uses seven, at the price of more additions:
+
+| Product | Definition |
+|---|---|
+| $M_1$ | $(a_{11} + a_{22})(b_{11} + b_{22})$ |
+| $M_2$ | $(a_{21} + a_{22})\, b_{11}$ |
+| $M_3$ | $a_{11}(b_{12} - b_{22})$ |
+| $M_4$ | $a_{22}(b_{21} - b_{11})$ |
+| $M_5$ | $(a_{11} + a_{12})\, b_{22}$ |
+| $M_6$ | $(a_{21} - a_{11})(b_{11} + b_{12})$ |
+| $M_7$ | $(a_{12} - a_{22})(b_{21} + b_{22})$ |
+
+$$c_{11} = M_1 + M_4 - M_5 + M_7, \quad c_{12} = M_3 + M_5, \quad c_{21} = M_2 + M_4, \quad c_{22} = M_1 - M_2 + M_3 + M_6.$$
+
+With $A = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}$ and $B = \begin{pmatrix} 5 & 6 \\ 7 & 8 \end{pmatrix}$, the products are $M_1 = 5 \cdot 13 = 65$, $M_2 = 7 \cdot 5 = 35$, $M_3 = 1 \cdot (-2) = -2$, $M_4 = 4 \cdot 2 = 8$, $M_5 = 3 \cdot 8 = 24$, $M_6 = 2 \cdot 11 = 22$ and $M_7 = (-2) \cdot 15 = -30$. Then $c_{11} = 65 + 8 - 24 - 30 = 19$, $c_{12} = -2 + 24 = 22$, $c_{21} = 35 + 8 = 43$ and $c_{22} = 65 - 35 - 2 + 22 = 50$, which is $AB$. To check that the cross terms cancel in general, expand $c_{12} = M_3 + M_5 = a_{11} b_{12} - a_{11} b_{22} + a_{11} b_{22} + a_{12} b_{22} = a_{11} b_{12} + a_{12} b_{22}$; the other three entries cancel the same way.
+
+Saving one multiplication in eight matters because nothing in the formulas uses commutativity: the entries can themselves be matrices. A $4 \times 4$ matrix is a $2 \times 2$ matrix of $2 \times 2$ blocks, so Strassen's formulas multiply it with seven block products, each of which is again a $2 \times 2$ product done with seven scalar multiplications: $7 \times 7 = 49$, against $4^3 = 64$ for the ordinary method. Applied recursively to $n \times n$ matrices, the count is $7^{\log_2 n} = n^{\log_2 7} \approx n^{2.807}$. This is the "rank 49" that stood for 4 × 4 matrices. Our script `tools/experiments/evolution/matmul_tensor.py` runs the recursion on integer matrices, counts 49 scalar products and checks the result against the ordinary product.
+
+**The tensor.** Every bilinear algorithm of this kind can be written down as numbers. Index the four entries of $A$, of $B$ and of $C$, and form a $4 \times 4 \times 4$ array $\mathcal{T}$ with a 1 at position $(a_{ij}, b_{jk}, c_{ik})$ for every term $a_{ij} b_{jk}$ that contributes to $c_{ik}$, and 0 elsewhere. The $2 \times 2$ tensor has eight ones, one per multiplication of the ordinary method.
+
+{{figure: tensor-222.svg | The 2 × 2 matrix multiplication tensor, shown as one 4 × 4 slice per entry of C: rows are entries of A, columns entries of B. Each slice has two ones, because each entry of C is a sum of two products, for example c11 = a11 b11 + a12 b21. Eight ones in all.}}
+
+A rank-one tensor $u \otimes v \otimes w$ has entries $u_x v_y w_z$, and it describes one multiplication: form the combination $\sum_x u_x a_x$ of entries of $A$, the combination $\sum_y v_y b_y$ of entries of $B$, multiply the two numbers, and add $w_z$ times the product to each entry $c_z$ of $C$. A sum of $R$ rank-one tensors that equals $\mathcal{T}$ exactly is therefore an algorithm with $R$ multiplications, and the least such $R$ is the **rank** of the tensor (Fawzi et al., 2022). The ordinary method is the decomposition into eight rank-one tensors, one per 1. Strassen's algorithm is a decomposition into seven, whose factor vectors are the columns of three $4 \times 7$ matrices:
+
+{{figure: strassen-factors.svg | Strassen's algorithm as three factor matrices. Column r of U says which entries of A are added or subtracted to form the left factor of product Mr, column r of V does the same for B, and column r of W says where the product is added into C (row c11 has +1 under M1, M4 and M7 and −1 under M5). Summing the seven outer products of the columns reproduces the eight ones of the tensor above, and every other entry cancels to zero.}}
+
+For two $4 \times 4$ matrices the tensor is $16 \times 16 \times 16$ with 64 ones, and recursive Strassen gives a decomposition of rank 49. The search that AlphaEvolve's evolved program carries out is for three $16 \times R$ factor matrices whose rank-one terms sum exactly to that tensor, with $R$ as small as possible. The decomposition it found has $R = 48$. The paper notes that algorithms with fewer than 49 multiplications were known, but that they do not correspond to decompositions of this tensor and cannot be applied recursively to larger matrices (Novikov et al., 2025, §3.1, footnote 3); the tensor rank is the count that recursion multiplies.
+
+The rank-48 factors are published by Google DeepMind in the notebook `mathematical_results.ipynb` that accompanies the paper (repository `google-deepmind/alphaevolve_results` on GitHub, materials licensed CC-BY 4.0); our script reads a copy of them, stored with that attribution. The notebook indexes the entries of $C$ in transposed order, $c_{ki}$ in place of $c_{ik}$, which relabels the third factor and changes nothing else. Every entry has real and imaginary parts in $\{-\tfrac12, 0, \tfrac12\}$, so the nine possible values run from $-\tfrac12 - \tfrac12 i$ to $\tfrac12 + \tfrac12 i$. Our script reads them and checks them in two independent ways. The sum of the 48 rank-one terms equals the $16 \times 16 \times 16$ tensor exactly, entry for entry. Run as an algorithm, it multiplies 1,000 pairs of random complex $4 \times 4$ matrices with 48 multiplications each and agrees with the ordinary product to within $1.1 \times 10^{-14}$, which is floating-point rounding. Every one of the 48 left-hand combinations has complex coefficients, so even when $A$ and $B$ are real, the 48 multiplications are of complex numbers, and a complex multiplication carried out in real arithmetic takes more than one real multiplication. The later version with rational coefficients by Dumas, Pernet and Sedoglavic (2025), whose title stresses "non-complex multiplications," removed that qualification.
 
 ### What is evolutionary about it
 
@@ -120,6 +190,7 @@ LLM-guided evolution does not replace the classical methods on problems where a 
 
 - Dumas, J.-G., Pernet, C., and Sedoglavic, A. (2025). A non-commutative algorithm for multiplying 4x4 matrices using 48 non-complex multiplications. arXiv:2506.13242.
 - Fawzi, A., Balog, M., Huang, A., Hubert, T., Romera-Paredes, B., Barekatain, M., Novikov, A., Ruiz, F. J. R., Schrittwieser, J., Swirszcz, G., Silver, D., Hassabis, D., and Kohli, P. (2022). Discovering faster matrix multiplication algorithms with reinforcement learning. *Nature*, 610(7930), 47–53.
+- Google DeepMind (2025). alphaevolve_results: mathematical_results.ipynb (section "Rank-48 decomposition of <4,4,4> over 0.5*C"). https://github.com/google-deepmind/alphaevolve_results. Software Apache 2.0; other materials CC-BY 4.0.
 - Lehman, J., Gordon, J., Jain, S., Ndousse, K., Yeh, C., and Stanley, K. O. (2022). Evolution through large models. arXiv:2206.08896. Published in Banzhaf, W., Machado, P., and Zhang, M. (eds.), *Handbook of Evolutionary Machine Learning*, 331–366, Springer, 2023.
 - Novikov, A., Vũ, N., Eisenberger, M., Dupont, E., Huang, P.-S., Wagner, A. Z., Shirobokov, S., Kozlovskii, B., Ruiz, F. J. R., Mehrabian, A., Kumar, M. P., See, A., Chaudhuri, S., Holland, G., Davies, A., Nowozin, S., Kohli, P., and Balog, M. (2025). AlphaEvolve: a coding agent for scientific and algorithmic discovery. arXiv:2506.13131.
 - Romera-Paredes, B., Barekatain, M., Novikov, A., Balog, M., Kumar, M. P., Dupont, E., Ruiz, F. J. R., Ellenberg, J. S., Wang, P., Fawzi, O., Kohli, P., and Fawzi, A. (2024). Mathematical discoveries from program search with large language models. *Nature*, 625(7995), 468–475.
