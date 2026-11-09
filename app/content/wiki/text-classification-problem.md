@@ -19,6 +19,8 @@ Manning, Raghavan, and Schütze (2008, §13.1) define the problem formally. Give
 
 a learning method produces a **classifier** $\gamma: \mathbb{X} \to \mathbb{C}$ that maps documents to classes. The aim is not to label the training documents correctly, which is trivial, but to label *new* documents correctly. A classifier that memorizes its training set and fails on new documents is said to **overfit**. Whether it generalizes is measured on a **test set** of labeled documents kept apart from training, as described in [[classification-evaluation|evaluating classifiers]].
 
+The experiments in this topic fill in each symbol concretely. The documents are Reuters-21578 news stories, each represented as the bag of its stemmed terms after stop words are removed; a median training story has 58 tokens and 38 distinct terms. The classes are the collection's topic categories, such as *earn*, *grain*, and *ship*. The training set is the 7,769 stories of the standard training split, and the test set the 3,019 stories of the test split. The learning method is [[naive-bayes|Naive Bayes]] or one of the [[vector-space-classification|vector space classifiers]], and the classifier it produces for *grain* is a function that reads a story and answers yes or no.
+
 ## Variants
 
 The task comes in several shapes:
@@ -28,7 +30,11 @@ The task comes in several shapes:
 - **Multilabel** (any-of) classification assigns each document to any number of classes, including none. A news story about a wheat export deal can be about *grain*, *wheat*, and *trade* at once. Multilabel problems are usually decomposed into one binary classifier per class, each deciding independently whether its class applies.
 - **Hierarchical** classification assigns documents to classes arranged in a taxonomy, such as the subject headings of a library or a product catalog, where the structure can be used to share evidence between related classes.
 
-The classes in the standard ModApte split of the Reuters-21578 collection, used for the experiments in this topic, are multilabel. A story can belong to several of 90 topic categories, so classifiers for it are built one class at a time.
+The classes in the standard ModApte split of the Reuters-21578 collection, used for the experiments in this topic, are multilabel. A story can belong to several of 90 topic categories, so classifiers for it are built one class at a time. Of the 10,788 stories in the split, 9,160 carry exactly one category, 1,173 carry two, and the rest between three and fifteen. The experiments use the ten largest categories, whose sizes differ by a factor of sixteen:
+
+{{figure: reuters-categories.svg | The ten largest Reuters-21578 categories, with the number of training stories (upper bars) and test stories (lower bars) labeled with each. Earn alone has 2,877 training stories; corn has 181. A classifier for a small category sees few positive examples and is judged on few test stories.}}
+
+The labels overlap in ways that make some categories hard to separate. Of the 283 stories labeled *wheat*, 280 are also labeled *grain*, and of the 237 labeled *corn*, 235 are. Of the 582 *grain* stories, 146 are about neither wheat nor corn. A classifier for *wheat* must therefore learn not "is this about grain?", which nearly every positive and many negative examples share, but the narrower "is this about wheat in particular?". The per-category results in [[naive-bayes|Naive Bayes classification]] show the consequence: *wheat* and *corn* are among the hardest categories.
 
 ## Three ways to classify
 
@@ -37,6 +43,18 @@ The classes in the standard ModApte split of the Reuters-21578 collection, used 
 **Hand-written rules.** An expert writes rules, often Boolean expressions over terms, that assign classes. Well-crafted rules can be very accurate, and for narrow, stable categories they remain in use. But they are expensive to write and maintain. Each rule needs someone who understands both the domain and the rule language, and rules must be revised as vocabulary changes.
 
 **Supervised learning.** People label a training set, which requires domain knowledge but no technical skill, and an algorithm learns the classifier. The effort shifts from writing rules to labeling examples, which is cheaper and can be repeated whenever the categories or vocabulary change. Learned classifiers are now the standard approach. Sebastiani (2002) described how they became dominant in research from the early 1990s, reaching effectiveness comparable to that of human experts with far less expert labor.
+
+### A rule against a learner
+
+Hand-written rules should not be underestimated. For the Reuters category *grain*, consider the rule "assign *grain* if the story contains *grain*, *wheat*, or *corn*", applied to stemmed terms. Chosen without looking at the test stories, it scores as follows (computed by `tools/experiments/reuters/reuters_more.py`):
+
+| | Precision | Recall | F1 |
+|---|---|---|---|
+| Rule, on the 7,769 training stories | 0.837 | 0.891 | 0.864 |
+| Rule, on the 3,019 test stories | 0.895 | 0.799 | 0.844 |
+| Naive Bayes, all 18,135 terms, on the test stories | 0.566 | 0.953 | 0.710 |
+
+Three words beat a classifier trained on the whole vocabulary. The rule is precise because these words rarely occur outside grain stories, and most of the 30 test stories it misses name a particular grain instead, such as rice (14 of them), maize (9), or barley (5). The learned classifier finds almost every grain story but also assigns many others, a bias in where its decision threshold sits; [[classification-evaluation|evaluating classifiers]] shows that moving the threshold, chosen on held-out training data, raises its F1 to 0.807. The comparison is fair to the rule only for a category that a few words define. Writing equally good rules for *acq* (acquisitions) or *money-fx*, which no short list of words defines, is likely to be much harder, and doing so for all 90 categories, and maintaining the rules as the news changes, is the cost that learning avoids.
 
 In practice the approaches are often combined. Rules handle cases that must never be wrong, learned classifiers handle the rest, and people review uncertain cases, whose labels then become new training data.
 

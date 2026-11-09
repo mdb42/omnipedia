@@ -1,0 +1,411 @@
+"""Further Reuters-21578 experiments for the Text Classification articles (enrichment pass).
+
+Same documents, text processing and classifiers as reuters_nb.py, recomputed with sparse
+matrices so that many settings can be swept quickly. The script first checks that it
+reproduces reuters_nb.py's headline numbers. Writes data/reuters_more.json.
+
+    python reuters_more.py      (set NLTK_DATA_DIR if the data is elsewhere)
+
+Contents: collection statistics; per-category counts for multinomial NB; feature selection
+curves (MI, chi-square, frequency, and MI restricted to positively associated terms) for
+multinomial and Bernoulli NB; the 2x2 tables of a few grain terms; MI against chi-square for
+every term of grain; the smoothing constant alpha on a development split; calibration of NB's
+posteriors; the largest linear weights for grain; a precision-recall trade-off by threshold;
+a single-label multiclass confusion matrix; a hand-written rule for grain; 10-fold
+cross-validation on the training set.
+"""
+import collections
+import json
+import math
+import random
+from pathlib import Path
+
+import numpy as np
+from scipy import sparse
+
+from reuters_nb import TOP10, labels, test_ids, tokens, train_ids
+from nltk.corpus import reuters
+
+OUT = {}
+vocab = sorted({t for f in train_ids for t in tokens[f]})
+idx = {t: i for i, t in enumerate(vocab)}
+Vn = len(vocab)
+
+
+def count_matrix(ids):
+    rows, cols, vals = [], [], []
+    for r, f in enumerate(ids):
+        for t, n in collections.Counter(t for t in tokens[f] if t in idx).items():
+            rows.append(r); cols.append(idx[t]); vals.append(n)
+    return sparse.csr_matrix((np.array(vals, float), (rows, cols)), shape=(len(ids), Vn))
+
+
+Xtr, Xte = count_matrix(train_ids), count_matrix(test_ids)
+Btr, Bte = (Xtr > 0).astype(float).tocsr(), (Xte > 0).astype(float).tocsr()
+Ytr = {c: np.array([c in labels[f] for f in train_ids]) for c in TOP10}
+Yte = {c: np.array([c in labels[f] for f in test_ids]) for c in TOP10}
+
+
+# ---------- classifiers in linear form ----------
+def mult_weights(X, y, mask, alpha=1.0):
+    """Multinomial NB as a linear classifier: log-odds = b + x . w over the masked terms."""
+    pos = np.asarray(X[y].sum(0)).ravel()[mask]
+    neg = np.asarray(X[~y].sum(0)).ravel()[mask]
+    k = mask.sum()
+    lp = np.log((pos + alpha) / (pos.sum() + alpha * k))
+    ln = np.log((neg + alpha) / (neg.sum() + alpha * k))
+    b = math.log(y.mean() / (1 - y.mean()))
+    return lp - ln, b
+
+
+def bern_weights(Bm, y, mask):
+    """Bernoulli NB: log-odds = const + sum over present terms of log[p(1-q) / (q(1-p))]."""
+    p = (np.asarray(Bm[y].sum(0)).ravel()[mask] + 1) / (y.sum() + 2)
+    q = (np.asarray(Bm[~y].sum(0)).ravel()[mask] + 1) / ((~y).sum() + 2)
+    const = math.log(y.mean() / (1 - y.mean())) + np.log((1 - p) / (1 - q)).sum()
+    return np.log(p * (1 - q) / (q * (1 - p))), const
+
+
+def scores(X, mask, w, b):
+    return X[:, np.flatnonzero(mask)] @ w + b
+
+
+def prf(pred, y):
+    tp = int((pred & y).sum()); fp = int((pred & ~y).sum()); fn = int((~pred & y).sum())
+    p = tp / (tp + fp) if tp + fp else 0.0; r = tp / (tp + fn) if tp + fn else 0.0
+    return tp, fp, fn, p, r, (2 * p * r / (p + r) if p + r else 0.0)
+
+
+def micro_macro(results):
+    TP = sum(r[0] for r in results.values()); FP = sum(r[1] for r in results.values())
+    FN = sum(r[2] for r in results.values())
+    return 2 * TP / (2 * TP + FP + FN), float(np.mean([r[5] for r in results.values()]))
+
+
+# ---------- feature scores (same formulas and tie-breaking as reuters_nb.select) ----------
+N = len(train_ids)
+df = np.asarray(Btr.sum(0)).ravel()
+order_alpha = np.arange(Vn)            # vocab is sorted, so index order is alphabetical order
+
+
+def table(c):
+    y = Ytr[c]
+    N11 = np.asarray(Btr[y].sum(0)).ravel(); N10 = df - N11
+    N01 = y.sum() - N11; N00 = N - N11 - N10 - N01
+    return N11, N10, N01, N00
+
+
+def mi_of(N11, N10, N01, N00):
+    N1_, N0_, N_1, N_0 = N11 + N10, N01 + N00, N11 + N01, N10 + N00
+    tot = np.zeros_like(N11, dtype=float)
+    for n, a, b in ((N11, N1_, N_1), (N01, N0_, N_1), (N10, N1_, N_0), (N00, N0_, N_0)):
+        with np.errstate(divide="ignore", invalid="ignore"):
+            term = np.where(n > 0, n / N * np.log2(N * n / (a * b)), 0.0)
+        tot += term
+    return tot
+
+
+def chi2_of(N11, N10, N01, N00):
+    num = N * (N11 * N00 - N10 * N01) ** 2
+    den = (N11 + N01) * (N11 + N10) * (N10 + N00) * (N01 + N00)
+    return np.where(den > 0, num / np.where(den > 0, den, 1), 0.0)
+
+
+def score_terms(c, method):
+    N11, N10, N01, N00 = (a.astype(float) for a in table(c))
+    if method == "freq":
+        return N11
+    if method == "mi":
+        return mi_of(N11, N10, N01, N00)
+    if method == "chi2":
+        return chi2_of(N11, N10, N01, N00)
+    if method == "mi+":     # MI, but only for terms positively associated with the class
+        s = mi_of(N11, N10, N01, N00)
+        return np.where(N11 * N00 > N10 * N01, s, -1.0)
+    raise ValueError(method)
+
+
+def top_mask(s, k):
+    m = np.zeros(Vn, bool)
+    m[np.lexsort((order_alpha, -s))[:k]] = True
+    return m
+
+
+TERM_SCORES = {(c, m): score_terms(c, m) for c in TOP10 for m in ("mi", "chi2", "freq", "mi+")}
+ALL = np.ones(Vn, bool)
+
+
+def run(model, masks, alpha=1.0, Xtrain=None, Ytrain=None, Xtest=None, Ytest=None):
+    res = {}
+    for c in TOP10:
+        mask = masks[c]
+        if model == "mult":
+            w, b = mult_weights(Xtr if Xtrain is None else Xtrain, (Ytr if Ytrain is None else Ytrain)[c], mask, alpha)
+            s = scores(Xte if Xtest is None else Xtest, mask, w, b)
+        else:
+            w, b = bern_weights(Btr, Ytr[c], mask)
+            s = scores(Bte, mask, w, b)
+        res[c] = prf(np.asarray(s).ravel() > 0, (Yte if Ytest is None else Ytest)[c])
+    return res
+
+
+# ---------- 0. reproduce reuters_nb.py ----------
+full = run("mult", {c: ALL for c in TOP10})
+mi_, ma_ = micro_macro(full)
+print(f"check: multinomial all features micro {mi_:.3f} macro {ma_:.3f} (reuters_nb: 0.835 / 0.721)")
+chk = micro_macro(run("mult", {c: top_mask(TERM_SCORES[(c, 'chi2')], 50) for c in TOP10}))
+print(f"check: chi2 k=50 micro {chk[0]:.3f} macro {chk[1]:.3f} (reuters_nb: 0.798 / 0.716)")
+chk = micro_macro(run("bern", {c: top_mask(TERM_SCORES[(c, 'mi')], 50) for c in TOP10}))
+print(f"check: Bernoulli mi k=50 micro {chk[0]:.3f} macro {chk[1]:.3f} (reuters_nb: 0.789 / 0.679)")
+
+# ---------- 1. collection statistics ----------
+all_train = [f for f in reuters.fileids() if f.startswith("training/")]
+nlab = collections.Counter(len(labels[f]) for f in train_ids + test_ids)
+print("\nlabels per story (all 90 categories, train+test):", dict(sorted(nlab.items())))
+top10_lab = collections.Counter(len(labels[f] & set(TOP10)) for f in train_ids + test_ids)
+print("top-10 labels per story:", dict(sorted(top10_lab.items())))
+for c in ("wheat", "corn"):
+    s = [f for f in train_ids + test_ids if c in labels[f]]
+    print(f"  {c}: {len(s)} stories, {sum('grain' in labels[f] for f in s)} also labeled grain")
+g = [f for f in train_ids + test_ids if "grain" in labels[f]]
+print(f"  grain: {len(g)} stories, {sum('wheat' in labels[f] for f in g)} also wheat, {sum('corn' in labels[f] for f in g)} also corn,"
+      f" {sum(not (labels[f] & {'wheat', 'corn'}) for f in g)} neither")
+lens = [len(tokens[f]) for f in train_ids]
+print(f"  training story length after processing: median {np.median(lens):.0f}, mean {np.mean(lens):.1f} tokens;"
+      f" distinct terms per story median {np.median([len(set(tokens[f])) for f in train_ids]):.0f}")
+OUT["stats"] = {"labels_per_story": dict(nlab), "top10_per_story": dict(top10_lab),
+                "sizes": {c: [int(Ytr[c].sum()), int(Yte[c].sum())] for c in TOP10},
+                "median_len": float(np.median(lens))}
+
+# ---------- 2. per-category counts, multinomial NB, all features ----------
+print("\nper-category counts, multinomial NB, all features")
+for c in TOP10:
+    tp, fp, fn, p, r, f1 = full[c]
+    print(f"  {c:9s} test pos {int(Yte[c].sum()):4d}  TP {tp:4d} FP {fp:4d} FN {fn:4d}  P {p:.3f} R {r:.3f} F1 {f1:.3f}")
+TP = sum(v[0] for v in full.values()); FP = sum(v[1] for v in full.values()); FN = sum(v[2] for v in full.values())
+mP = TP / (TP + FP); mR = TP / (TP + FN)
+MP = np.mean([v[3] for v in full.values()]); MR = np.mean([v[4] for v in full.values()])
+print(f"  pooled TP {TP} FP {FP} FN {FN}: micro P {mP:.3f} R {mR:.3f} F1 {2*mP*mR/(mP+mR):.3f}")
+print(f"  macro P {MP:.3f} R {MR:.3f}; mean of per-class F1 {np.mean([v[5] for v in full.values()]):.3f};"
+      f" F1 of macro P and R {2*MP*MR/(MP+MR):.3f}")
+TN = {c: len(test_ids) - sum(full[c][:3]) for c in TOP10}
+print("  accuracy per category:", {c: round((full[c][0] + TN[c]) / len(test_ids), 3) for c in TOP10})
+OUT["per_class"] = {c: list(full[c]) for c in TOP10}
+
+# ---------- 3. feature selection curves ----------
+KS = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000]
+curves = {}
+print("\nfeature selection curves (micro / macro F1)")
+for model, methods in (("mult", ("mi", "chi2", "freq", "mi+")), ("bern", ("mi", "chi2"))):
+    for m in methods:
+        pts = []
+        for k in KS:
+            pts.append(micro_macro(run(model, {c: top_mask(TERM_SCORES[(c, m)], k) for c in TOP10})))
+        curves[f"{model}-{m}"] = pts
+        print(f"  {model} {m:4s} " + "  ".join(f"{k}:{a:.3f}/{b:.3f}" for k, (a, b) in zip(KS, pts)))
+bern_all = micro_macro(run("bern", {c: ALL for c in TOP10}))
+print(f"  bern all {Vn}: {bern_all[0]:.3f}/{bern_all[1]:.3f}; mult all: {mi_:.3f}/{ma_:.3f}")
+OUT.update(KS=KS, curves=curves, bern_all=bern_all, mult_all=[mi_, ma_], V=Vn)
+# How many of the top-50 MI terms per category are negatively associated
+neg50 = {}
+for c in TOP10:
+    m = top_mask(TERM_SCORES[(c, "mi")], 50)
+    N11, N10, N01, N00 = (a.astype(float) for a in table(c))
+    neg50[c] = int((m & (N11 * N00 < N10 * N01)).sum())
+print("  negatively associated terms among the top 50 by MI:", neg50)
+OUT["neg50"] = neg50
+
+# ---------- 4. 2x2 tables for grain terms ----------
+print("\n2x2 tables for grain (training set, N = %d)" % N)
+N11, N10, N01, N00 = table("grain")
+cells = {}
+for t in ("wheat", "tonn", "lt", "barlei", "from", "mln"):
+    i = idx[t]
+    a, b_, c_, d = (float(x[i]) for x in (N11, N10, N01, N00))
+    m = float(mi_of(*(np.array([v]) for v in (a, b_, c_, d)))[0])
+    x2 = float(chi2_of(*(np.array([v]) for v in (a, b_, c_, d)))[0])
+    rank_mi = int(np.flatnonzero(np.lexsort((order_alpha, -TERM_SCORES[("grain", "mi")])) == i)[0]) + 1
+    rank_x2 = int(np.flatnonzero(np.lexsort((order_alpha, -TERM_SCORES[("grain", "chi2")])) == i)[0]) + 1
+    contrib = []
+    N1_, N0_, N_1, N_0 = a + b_, c_ + d, a + c_, b_ + d
+    for n, r1, r2 in ((a, N1_, N_1), (c_, N0_, N_1), (b_, N1_, N_0), (d, N0_, N_0)):
+        contrib.append(n / N * math.log2(N * n / (r1 * r2)) if n else 0.0)
+    exp = [N1_ * N_1 / N, N1_ * N_0 / N, N0_ * N_1 / N, N0_ * N_0 / N]
+    cells[t] = {"N11": a, "N10": b_, "N01": c_, "N00": d, "mi": m, "chi2": x2, "rank_mi": rank_mi, "rank_chi2": rank_x2,
+                "mi_cells_11_01_10_00": contrib, "expected_11_10_01_00": exp}
+    print(f"  {t:7s} N11 {a:4.0f} N10 {b_:5.0f} N01 {c_:4.0f} N00 {d:5.0f}  MI {m:.5f} (rank {rank_mi})  chi2 {x2:8.1f} (rank {rank_x2})"
+          f"  MI cells 11/01/10/00 {[round(x, 5) for x in contrib]}  E {[round(x, 1) for x in exp]}")
+OUT["grain_cells"] = cells
+mi_g, x2_g = TERM_SCORES[("grain", "mi")], TERM_SCORES[("grain", "chi2")]
+OUT["grain_scatter"] = {"df": df.astype(int).tolist(), "mi": mi_g.tolist(), "chi2": x2_g.tolist(), "vocab": vocab}
+top50mi, top50x2 = top_mask(mi_g, 50), top_mask(x2_g, 50)
+print(f"  grain top-50 overlap MI/chi2: {(top50mi & top50x2).sum()}; median df of top 50: MI {np.median(df[top50mi]):.0f},"
+      f" chi2 {np.median(df[top50x2]):.0f}")
+x2top100 = top_mask(x2_g, 100)
+print("  chi2 top-100 terms for grain with df <= 3:", [vocab[i] for i in np.flatnonzero(x2top100 & (df <= 3))])
+
+# ---------- 5. smoothing constant alpha: development split of the training set ----------
+rng = random.Random(790)
+dev_pick = set(rng.sample(range(N), N // 5))
+tr_rows = np.array([i for i in range(N) if i not in dev_pick]); dv_rows = np.array(sorted(dev_pick))
+ALPHAS = [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0, 30.0]
+alpha_res = []
+print("\nsmoothing alpha (all features): dev micro/macro (trained on 80% of training), test micro/macro (trained on all training)")
+for a in ALPHAS:
+    dv = micro_macro(run("mult", {c: ALL for c in TOP10}, a, Xtr[tr_rows], {c: Ytr[c][tr_rows] for c in TOP10},
+                         Xtr[dv_rows], {c: Ytr[c][dv_rows] for c in TOP10}))
+    te = micro_macro(run("mult", {c: ALL for c in TOP10}, a))
+    alpha_res.append((a, dv, te))
+    print(f"  alpha {a:<6} dev {dv[0]:.3f}/{dv[1]:.3f}  test {te[0]:.3f}/{te[1]:.3f}")
+OUT["alpha"] = alpha_res
+
+# ---------- 6. calibration of the posterior ----------
+post, ys = [], []
+for c in TOP10:
+    w, b = mult_weights(Xtr, Ytr[c], ALL)
+    s = np.asarray(scores(Xte, ALL, w, b)).ravel()
+    post.append(1 / (1 + np.exp(-np.clip(s, -700, 700)))); ys.append(Yte[c])
+post = np.concatenate(post); ys = np.concatenate(ys)
+bins = [0, 1e-6, 1e-3, 0.1, 0.5, 0.9, 1 - 1e-3, 1 - 1e-6, 1.0000001]
+calib = []
+print("\ncalibration of multinomial NB posteriors (10 categories x 3,019 test stories)")
+for lo, hi in zip(bins[:-1], bins[1:]):
+    sel = (post >= lo) & (post < hi)
+    calib.append((lo, hi, int(sel.sum()), float(ys[sel].mean()) if sel.any() else None, float(post[sel].mean()) if sel.any() else None))
+    print(f"  [{lo:.6g}, {min(hi,1):.6g}): n {sel.sum():5d}  mean predicted {post[sel].mean() if sel.any() else float('nan'):.4f}"
+          f"  observed positive fraction {ys[sel].mean() if sel.any() else float('nan'):.3f}")
+extreme = float(((post < 1e-3) | (post > 1 - 1e-3)).mean())
+print(f"  share of posteriors below 0.001 or above 0.999: {extreme:.3f}")
+mid = (post >= 0.001) & (post <= 0.999)
+# Ten equal-width bins for the reliability plot
+rel = []
+for k in range(10):
+    lo, hi = k / 10, (k + 1) / 10
+    sel = (post >= lo) & ((post < hi) if k < 9 else (post <= hi))
+    rel.append((lo, hi, int(sel.sum()), float(ys[sel].mean()) if sel.any() else None, float(post[sel].mean()) if sel.any() else None))
+print("  ten bins:", [(r[0], r[2], None if r[3] is None else round(r[3], 3)) for r in rel])
+OUT["calib"] = {"bins": calib, "ten": rel, "extreme": extreme}
+# Log-odds magnitude: median |score|
+s_all = np.log(post / (1 - post + 1e-300) + 1e-300)
+
+# ---------- 7. linear weights for grain ----------
+w, b = mult_weights(Xtr, Ytr["grain"], ALL)
+o = np.argsort(-w)
+pos_cnt = np.asarray(Xtr[Ytr["grain"]].sum(0)).ravel(); neg_cnt = np.asarray(Xtr[~Ytr["grain"]].sum(0)).ravel()
+print(f"\ngrain weights: bias {b:.3f}; tokens in grain {pos_cnt.sum():.0f}, elsewhere {neg_cnt.sum():.0f}")
+top_pos = [(vocab[i], float(w[i]), int(pos_cnt[i]), int(neg_cnt[i])) for i in o[:12]]
+top_neg = [(vocab[i], float(w[i]), int(pos_cnt[i]), int(neg_cnt[i])) for i in o[::-1][:12]]
+# strongest weights among terms that occur at least 20 times overall (rare-term weights are noisy)
+freq_ok = (pos_cnt + neg_cnt) >= 20
+o2 = [i for i in o if freq_ok[i]]
+top_pos20 = [(vocab[i], float(w[i]), int(pos_cnt[i]), int(neg_cnt[i])) for i in o2[:12]]
+top_neg20 = [(vocab[i], float(w[i]), int(pos_cnt[i]), int(neg_cnt[i])) for i in o2[::-1][:12]]
+for name, lst in (("top", top_pos), ("bottom", top_neg), ("top (>=20 occ.)", top_pos20), ("bottom (>=20 occ.)", top_neg20)):
+    print(f"  {name}: " + ", ".join(f"{t} {x:+.2f} ({p}/{n})" for t, x, p, n in lst))
+for t in ("tonn", "wheat", "grain", "lt", "share", "from", "year", "mln"):
+    print(f"  w[{t}] = {w[idx[t]]:+.3f}  counts grain {pos_cnt[idx[t]]:.0f}, not grain {neg_cnt[idx[t]]:.0f}")
+OUT["grain_weights"] = {"b": b, "top": top_pos20, "bottom": top_neg20}
+
+# ---------- 8. precision-recall trade-off by threshold ----------
+OUT["pr"] = {}
+for c in ("grain", "wheat", "corn", "trade"):
+    w, b = mult_weights(Xtr, Ytr[c], ALL)
+    s = np.asarray(scores(Xte, ALL, w, b)).ravel(); y = Yte[c]
+    o = np.argsort(-s, kind="stable"); ss, yy = s[o], y[o]
+    tp = np.cumsum(yy); k = np.arange(1, len(yy) + 1)
+    P = tp / k; R = tp / y.sum(); F = np.where(P + R > 0, 2 * P * R / np.maximum(P + R, 1e-12), 0)
+    # only at positions where the threshold actually separates scores
+    cut = np.r_[ss[1:] < ss[:-1], True]
+    P, R, F, ss, k = P[cut], R[cut], F[cut], ss[cut], k[cut]
+    d = prf(s > 0, y)
+    best = int(np.argmax(F))
+    # average precision (non-interpolated)
+    ap = float(np.sum((np.cumsum(yy) / np.arange(1, len(yy) + 1))[yy]) / y.sum())
+    # threshold chosen on the dev split (trained on 80% of training), applied to the full model
+    w2, b2 = mult_weights(Xtr[tr_rows], Ytr[c][tr_rows], ALL)
+    sd = np.asarray(scores(Xtr[dv_rows], ALL, w2, b2)).ravel(); yd = Ytr[c][dv_rows]
+    cands = np.unique(sd)
+    fd = [prf(sd >= th, yd)[5] for th in cands]
+    th_dev = float(cands[int(np.argmax(fd))])
+    dd = prf(s >= th_dev, y)
+    print(f"\nPR by threshold, {c}: default (log odds > 0) P {d[3]:.3f} R {d[4]:.3f} F1 {d[5]:.3f};"
+          f" best on test at log odds {ss[best]:.1f}: P {P[best]:.3f} R {R[best]:.3f} F1 {F[best]:.3f}; AP {ap:.3f};"
+          f" threshold from dev {th_dev:.1f} -> test P {dd[3]:.3f} R {dd[4]:.3f} F1 {dd[5]:.3f}")
+    curve = {"P": P.tolist(), "R": R.tolist(), "F": F.tolist(), "th": ss.tolist()} if c == "grain" else {}   # figure uses grain only
+    OUT["pr"][c] = {**curve, "default": d[3:], "best": [float(ss[best]), float(P[best]), float(R[best]), float(F[best])],
+                    "ap": ap, "dev_th": th_dev, "dev": dd[3:]}
+
+# ---------- 9. single-label multiclass confusion matrix ----------
+R8 = ["acq", "crude", "earn", "grain", "interest", "money-fx", "ship", "trade"]
+def single(ids):
+    return [(i, next(iter(labels[f]))) for i, f in enumerate(ids) if len(labels[f]) == 1 and next(iter(labels[f])) in R8]
+str_, ste = single(train_ids), single(test_ids)
+rows_tr = np.array([i for i, _ in str_]); ytr8 = np.array([R8.index(c) for _, c in str_])
+rows_te = np.array([i for i, _ in ste]); yte8 = np.array([R8.index(c) for _, c in ste])
+Xa, Xb = Xtr[rows_tr], Xte[rows_te]
+Wm = np.zeros((len(R8), Vn)); pri = np.zeros(len(R8))
+for j in range(len(R8)):
+    cnt = np.asarray(Xa[ytr8 == j].sum(0)).ravel()
+    Wm[j] = np.log((cnt + 1) / (cnt.sum() + Vn)); pri[j] = math.log((ytr8 == j).mean())
+S = np.asarray(Xb @ Wm.T) + pri
+pred = S.argmax(1)
+CM = np.zeros((len(R8), len(R8)), int)
+for a, p_ in zip(yte8, pred):
+    CM[a, p_] += 1
+acc = float((pred == yte8).mean())
+maj = float(np.bincount(yte8).max() / len(yte8))
+pcs = []
+for j in range(len(R8)):
+    tp = CM[j, j]; p = tp / CM[:, j].sum() if CM[:, j].sum() else 0; r = tp / CM[j].sum()
+    pcs.append((R8[j], int(CM[j].sum()), float(p), float(r), float(2 * p * r / (p + r) if p + r else 0)))
+print(f"\nsingle-label 8-class: train {len(rows_tr)} test {len(rows_te)}; accuracy {acc:.3f}; majority baseline {maj:.3f};"
+      f" macro F1 {np.mean([x[4] for x in pcs]):.3f}")
+print("  rows true, columns predicted:", R8)
+for j in range(len(R8)):
+    print(f"  {R8[j]:9s}", " ".join(f"{v:4d}" for v in CM[j]), f"  P {pcs[j][2]:.3f} R {pcs[j][3]:.3f} F1 {pcs[j][4]:.3f}")
+OUT["cm"] = {"classes": R8, "M": CM.tolist(), "acc": acc, "majority": maj, "per": pcs,
+             "n_train": int(len(rows_tr)), "n_test": int(len(rows_te))}
+
+# ---------- 10. a hand-written rule for grain ----------
+rule_terms = ["grain", "wheat", "corn"]
+def rule(Bm):
+    return np.asarray(Bm[:, [idx[t] for t in rule_terms]].sum(1)).ravel() > 0
+for nm, Bm, Y in (("training", Btr, Ytr), ("test", Bte, Yte)):
+    r_ = prf(rule(Bm), Y["grain"])
+    print(f"\nrule 'grain OR wheat OR corn' for grain on {nm}: TP {r_[0]} FP {r_[1]} FN {r_[2]} P {r_[3]:.3f} R {r_[4]:.3f} F1 {r_[5]:.3f}")
+    OUT[f"rule_{nm}"] = r_
+missed = [f for f in test_ids if "grain" in labels[f] and not set(rule_terms) & set(tokens[f])]
+mc = collections.Counter(t for f in missed for t in set(tokens[f]))
+print(f"  test grain stories the rule misses: {len(missed)}; of them containing rice {mc['rice']}, maiz {mc['maiz']}, barlei {mc['barlei']}")
+print(f"  NB grain on test: P {full['grain'][3]:.3f} R {full['grain'][4]:.3f} F1 {full['grain'][5]:.3f}")
+
+# ---------- 11. 10-fold cross-validation on the training set ----------
+rng = random.Random(742)
+perm = list(range(N)); rng.shuffle(perm)
+folds = [np.array(sorted(perm[i::10])) for i in range(10)]
+cv = []
+for i in range(10):
+    te_r = folds[i]; tr_r = np.array(sorted(set(range(N)) - set(te_r.tolist())))
+    cv.append(micro_macro(run("mult", {c: ALL for c in TOP10}, 1.0, Xtr[tr_r], {c: Ytr[c][tr_r] for c in TOP10},
+                              Xtr[te_r], {c: Ytr[c][te_r] for c in TOP10})))
+cva = np.array(cv)
+print(f"\n10-fold CV on training: micro mean {cva[:,0].mean():.3f} (min {cva[:,0].min():.3f}, max {cva[:,0].max():.3f});"
+      f" macro mean {cva[:,1].mean():.3f} (min {cva[:,1].min():.3f}, max {cva[:,1].max():.3f})")
+OUT["cv"] = cv
+
+Path(__file__).with_name("data").mkdir(exist_ok=True)
+def rounded(x):
+    """Six significant digits keeps the file small; every printed number above uses full precision."""
+    if isinstance(x, float):
+        return float(f"{x:.6g}")
+    if isinstance(x, dict):
+        return {k: rounded(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [rounded(v) for v in x]
+    if isinstance(x, (np.floating, np.integer)):
+        return rounded(x.item())
+    return x
+
+
+json.dump(rounded(OUT), open(Path(__file__).with_name("data") / "reuters_more.json", "w"), separators=(",", ":"))
+print("\nwrote data/reuters_more.json")

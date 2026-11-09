@@ -16,18 +16,18 @@ This topic develops Naive Bayes in its two forms, shows how to choose which term
 
 ### The problem
 
-- [[text-classification-problem|The text classification problem]]: standing queries, hand-written rules versus learning, binary, multiclass, and multilabel tasks, and training and test data.
+- [[text-classification-problem|The text classification problem]]: standing queries, hand-written rules versus learning (with a three-word rule that beats Naive Bayes on one category), binary, multiclass, and multilabel tasks, and training and test data.
 
 ### Naive Bayes
 
-- [[naive-bayes|Naive Bayes classification]]: Bayes' rule applied to documents, the multinomial model, add-one smoothing, computing in log space, and the textbook's worked example.
-- [[bernoulli-naive-bayes|The Bernoulli model and why Naive Bayes works]]: the second event model, why the two can disagree, and why a classifier built on a false assumption classifies well.
+- [[naive-bayes|Naive Bayes classification]]: Bayes' rule applied to documents, the multinomial model's generative story and estimates, add-one smoothing and how the smoothing constant changes decisions, computing in log space, Naive Bayes as a linear classifier, and the textbook's worked example carried through every step.
+- [[bernoulli-naive-bayes|The Bernoulli model and why Naive Bayes works]]: the second event model, why the two can disagree, how its weights are the Binary Independence Model's, and why a classifier built on a false assumption classifies well while its probabilities are badly calibrated.
 
 ### Doing it well
 
-- [[feature-selection|Feature selection]]: mutual information, the χ² statistic, and frequency, with the textbook's worked example and an experiment on Reuters.
-- [[classification-evaluation|Evaluating classifiers]]: per-class precision and recall, micro- and macro-averaging, confusion matrices, baselines, and why a classifier must be tested on documents it was not trained on.
-- [[vector-space-classification|Vector space classification]]: Rocchio and k nearest neighbors, compared with Naive Bayes on Reuters, and a note on linear classifiers.
+- [[feature-selection|Feature selection]]: mutual information, the χ² statistic, and frequency, worked by hand on Reuters counts, with experiments showing why mutual information suits the multinomial model poorly.
+- [[classification-evaluation|Evaluating classifiers]]: per-class precision and recall, micro- and macro-averaging computed on Reuters, the decision threshold and the precision-recall trade-off, confusion matrices, baselines, cross-validation, and why a classifier must be tested on documents it was not trained on.
+- [[vector-space-classification|Vector space classification]]: Rocchio and k nearest neighbors, their decision regions in an interactive two-dimensional example, a comparison with Naive Bayes on Reuters, and linear classifiers and the bias-variance trade-off.
 
 ### A project
 
