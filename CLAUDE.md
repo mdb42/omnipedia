@@ -26,6 +26,11 @@ Personal site (Flask) hosted on Azure App Service as `Omniverse`.
     soft labels only, no hierarchy). Body: Markdown, `$...$`/`$$...$$` math (KaTeX), and
     `[[slug]]` or `[[slug|text]]` links; links to unwritten articles render as plain text.
     Every article is covered by the smoke test automatically.
+    Visuals: `{{figure: name.svg | Caption}}`, `{{video: <YouTube id> | Caption}}` and
+    `{{demo: name | Caption}}`, each on its own line. Figures are SVGs made by
+    `tools/figures/<slug>.py` (shared style in `tools/figures/wikifig.py`, run with the system
+    Python, which has matplotlib) into `app/static/wiki/<slug>/`; demos are plain JS in
+    `app/static/wiki/demos/`. CI fails on a missing file. See the style guide's visuals section.
   - Structure: a course page's topic outline links to topic landing pages (`type: topic`,
     `course: <course slug>`), each an overview plus a curated list of articles; planned
     articles are listed as `[[links]]` before they exist. Articles set `topic: <slug>` for

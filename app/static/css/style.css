@@ -656,6 +656,52 @@ a:hover { text-decoration: underline; }
    ============================================================ */
 .wiki-summary { color: var(--text-muted); font-size: 1.05rem; margin-top: 0.5rem; }
 
+/* Figures, videos and interactive demos ({{figure: ...}} etc. in articles) */
+.prose figure { margin: 1.75rem 0; }
+.prose figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+}
+.prose figcaption {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    line-height: 1.55;
+    margin-top: 0.6rem;
+}
+.video-frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--surface);
+}
+.video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.wiki-demo .demo {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface);
+    padding: 1rem;
+    overflow-x: auto;
+}
+.demo button, .demo select, .demo input {
+    font: inherit;
+    font-size: 0.875rem;
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.3rem 0.7rem;
+}
+.demo button { cursor: pointer; }
+.demo button:hover { border-color: var(--accent-dim); }
+.demo input[type="range"] { padding: 0; accent-color: var(--accent); }
+.demo .demo-controls { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; margin-bottom: 0.75rem; }
+.demo .demo-readout { font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted); }
+.demo svg { display: block; max-width: 100%; height: auto; }
+
 
 
 /* ============================================================

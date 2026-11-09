@@ -38,12 +38,44 @@ and the IR-1.1 overview), plus decisions made while publishing them (November 20
 
 - Each course topic has a landing page (`type: topic`): an overview of the topic, then a curated,
   grouped list of articles. Planned articles are listed before they exist.
-- Articles run about 2,000 to 5,000 words. Split longer material into linked articles.
+- Articles run about 2,000 to 6,000 words. Split longer material into linked articles, unless a
+  single derivation or worked example needs the room.
 - No numbering (such as "IR-1.1.1") in titles or URLs. Order lives on the topic page.
 - Explain each concept fully once, in the topic where the course teaches it. Elsewhere, summarize in
   a sentence or two and link to it. Topics are written in course order, so later articles can build
   on earlier ones.
 - End with a References section.
+
+## Figures, tables, worked examples and demos
+
+Articles are meant to teach, so a picture or a fully worked example is worth adding wherever it
+lets the reader see what the prose describes. Add them where they earn their place, not by quota.
+
+- **Worked examples.** Carry one small example through the article from start to finish: the same
+  five documents, the same four-page link graph, the same 8-bit genome. Show the intermediate
+  values, not just the answer, so the reader can redo the calculation by hand. Compute every number
+  with a script (keep it in `tools/experiments/` or alongside the figure script) and state the
+  rounding.
+- **Derivations.** When a method rests on mathematics (PageRank's eigenvector, the BM25 weight from
+  the binary independence model, the schema theorem, CMA-ES's covariance update), walk through the
+  derivation step by step, saying why each step is taken, before stating the result.
+- **Tables** (Markdown pipe tables) for small matrices, step-by-step traces, and comparisons. Keep
+  them narrow enough for a phone; split a wide table rather than squeezing it.
+- **Figures** are SVG files made by a script, never drawn by hand in an image editor, so they can be
+  regenerated and checked. Write `tools/figures/<slug>.py` using `tools/figures/wikifig.py` (the site
+  palette, dark theme, deterministic output); it saves to `app/static/wiki/<slug>/`. Embed with
+  `{{figure: name.svg | Caption}}` on its own line. The caption says what to notice, not only what is
+  drawn, and doubles as alt text. Plot the article's own example or experiment data, label lines
+  directly, and never rely on colour alone. Diagrams (graphs, trees, pipelines) can be drawn with
+  matplotlib or written as SVG by the script; keep text at least 11 px.
+- **Videos.** `{{video: <YouTube id> | Caption}}` embeds a privacy-enhanced YouTube player. Use for the
+  author's own presentations, or for a canonical recording (a paper's official demo) where one exists.
+- **Interactive demos.** `{{demo: name | Caption}}` mounts `app/static/wiki/demos/<name>.js` into the
+  figure. Use one where manipulating the idea teaches more than a still picture: stepping power
+  iteration, dragging BM25's parameters, watching k-means move. Demos are plain JavaScript with no
+  libraries, find their container with `document.querySelectorAll('.demo[data-demo="<name>"]')`, draw
+  with SVG in the site palette, work with keyboard and touch, and fit a 360 px screen. The same idea
+  must also be explained in the prose, so the article stands without JavaScript.
 
 ## Sources and accuracy
 

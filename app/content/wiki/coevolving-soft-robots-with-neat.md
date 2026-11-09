@@ -9,6 +9,8 @@ The final project in CSC 742 was open-ended. I chose to implement [[neat-augment
 
 This article describes the project as submitted and reports its numbers as the report gives them. It then considers what kind of evidence those numbers are, one run per stage, and what a controlled experiment answering the project's questions would look like.
 
+{{video: 0xLV44NyVAY | My CSC 742 project presentation, "Coevolving Neural Networks and Body Morphologies for Soft Robotics using EvolutionGym".}}
+
 ## Evolving bodies and brains
 
 Evolving a robot's body together with its controller goes back to Sims (1994), whose virtual creatures were built from blocks connected by joints. A directed-graph genotype described both the morphology and the neural circuitry that drove the joints, and selection for swimming, walking, jumping or following produced a variety of locomotion strategies. Later work replaced rigid blocks with soft material. Cheney, MacCurdy, Clune and Lipson (2013) evolved robots made of soft voxels in four materials, two passive and two that expand and contract periodically in opposite phase. The body was encoded by a [[cppns-and-hyperneat|compositional pattern-producing network]] evolved with NEAT (CPPN-NEAT). Selected for speed, these robots moved faster than robots evolved with a direct voxel-by-voxel encoding, and their shapes looked more natural. Control in that study was fixed: the muscle voxels actuated on a set periodic cycle, and only the body evolved.
