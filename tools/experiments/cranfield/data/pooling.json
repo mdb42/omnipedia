@@ -1,0 +1,872 @@
+{
+ "systems": [
+  "BM25",
+  "BM25 unstemmed",
+  "BM25 b=0",
+  "BM25 k1=3",
+  "BM25 stop words kept",
+  "TF-IDF",
+  "TF-IDF unstemmed",
+  "BIM",
+  "QL Dirichlet",
+  "QL unstemmed",
+  "Coordination",
+  "Raw TF"
+ ],
+ "true_map": {
+  "BM25": 0.30656712166906414,
+  "BM25 unstemmed": 0.28222554139697076,
+  "BM25 b=0": 0.2706262469903116,
+  "BM25 k1=3": 0.31125160607530367,
+  "BM25 stop words kept": 0.3058319465155577,
+  "TF-IDF": 0.2941688494226603,
+  "TF-IDF unstemmed": 0.27389350928071676,
+  "BIM": 0.22043846448205615,
+  "QL Dirichlet": 0.2769897414825362,
+  "QL unstemmed": 0.254887406639704,
+  "Coordination": 0.17200503151877014,
+  "Raw TF": 0.02880768909240709
+ },
+ "true_order": [
+  "BM25 k1=3",
+  "BM25",
+  "BM25 stop words kept",
+  "TF-IDF",
+  "BM25 unstemmed",
+  "QL Dirichlet",
+  "TF-IDF unstemmed",
+  "BM25 b=0",
+  "QL unstemmed",
+  "BIM",
+  "Coordination",
+  "Raw TF"
+ ],
+ "depth": [
+  {
+   "k": 1,
+   "pool_mean": 3.8266666666666667,
+   "pool_max_possible": 12,
+   "found_frac": 0.1098014888337469,
+   "best_single_frac": 0.04652605459057072,
+   "judged_frac_of_collection": 0.0027333333333333333
+  },
+  {
+   "k": 2,
+   "pool_mean": 7.506666666666667,
+   "pool_max_possible": 24,
+   "found_frac": 0.21277915632754343,
+   "best_single_frac": 0.10794044665012408,
+   "judged_frac_of_collection": 0.005361904761904762
+  },
+  {
+   "k": 3,
+   "pool_mean": 11.075555555555555,
+   "pool_max_possible": 36,
+   "found_frac": 0.2692307692307692,
+   "best_single_frac": 0.1575682382133995,
+   "judged_frac_of_collection": 0.00791111111111111
+  },
+  {
+   "k": 5,
+   "pool_mean": 17.76,
+   "pool_max_possible": 60,
+   "found_frac": 0.337468982630273,
+   "best_single_frac": 0.22952853598014888,
+   "judged_frac_of_collection": 0.012685714285714286
+  },
+  {
+   "k": 10,
+   "pool_mean": 33.702222222222225,
+   "pool_max_possible": 120,
+   "found_frac": 0.45347394540942926,
+   "best_single_frac": 0.3393300248138958,
+   "judged_frac_of_collection": 0.024073015873015875
+  },
+  {
+   "k": 15,
+   "pool_mean": 49.013333333333335,
+   "pool_max_possible": 180,
+   "found_frac": 0.5167493796526055,
+   "best_single_frac": 0.4119106699751861,
+   "judged_frac_of_collection": 0.03500952380952381
+  },
+  {
+   "k": 20,
+   "pool_mean": 63.82222222222222,
+   "pool_max_possible": 240,
+   "found_frac": 0.5570719602977667,
+   "best_single_frac": 0.456575682382134,
+   "judged_frac_of_collection": 0.045587301587301586
+  },
+  {
+   "k": 30,
+   "pool_mean": 93.05333333333333,
+   "pool_max_possible": 360,
+   "found_frac": 0.6234491315136477,
+   "best_single_frac": 0.5272952853598015,
+   "judged_frac_of_collection": 0.06646666666666666
+  },
+  {
+   "k": 50,
+   "pool_mean": 148.38666666666666,
+   "pool_max_possible": 600,
+   "found_frac": 0.7047146401985112,
+   "best_single_frac": 0.6004962779156328,
+   "judged_frac_of_collection": 0.10599047619047618
+  },
+  {
+   "k": 75,
+   "pool_mean": 215.21333333333334,
+   "pool_max_possible": 900,
+   "found_frac": 0.7580645161290323,
+   "best_single_frac": 0.6612903225806451,
+   "judged_frac_of_collection": 0.15372380952380954
+  },
+  {
+   "k": 100,
+   "pool_mean": 277.1066666666667,
+   "pool_max_possible": 1200,
+   "found_frac": 0.8045905707196029,
+   "best_single_frac": 0.7121588089330024,
+   "judged_frac_of_collection": 0.19793333333333335
+  },
+  {
+   "k": 150,
+   "pool_mean": 392.50666666666666,
+   "pool_max_possible": 1800,
+   "found_frac": 0.8504962779156328,
+   "best_single_frac": 0.7667493796526055,
+   "judged_frac_of_collection": 0.28036190476190476
+  },
+  {
+   "k": 200,
+   "pool_mean": 498.4222222222222,
+   "pool_max_possible": 2400,
+   "found_frac": 0.8821339950372209,
+   "best_single_frac": 0.8089330024813896,
+   "judged_frac_of_collection": 0.356015873015873
+  }
+ ],
+ "never_retrieved": 16,
+ "unique_at_10": {
+  "BM25": {
+   "unique_docs_per_query": 0.017777777777777778,
+   "unique_relevant_total": 0
+  },
+  "BM25 unstemmed": {
+   "unique_docs_per_query": 0.41333333333333333,
+   "unique_relevant_total": 9
+  },
+  "BM25 b=0": {
+   "unique_docs_per_query": 0.4488888888888889,
+   "unique_relevant_total": 7
+  },
+  "BM25 k1=3": {
+   "unique_docs_per_query": 0.4266666666666667,
+   "unique_relevant_total": 18
+  },
+  "BM25 stop words kept": {
+   "unique_docs_per_query": 0.14666666666666667,
+   "unique_relevant_total": 2
+  },
+  "TF-IDF": {
+   "unique_docs_per_query": 0.28,
+   "unique_relevant_total": 9
+  },
+  "TF-IDF unstemmed": {
+   "unique_docs_per_query": 0.5066666666666667,
+   "unique_relevant_total": 4
+  },
+  "BIM": {
+   "unique_docs_per_query": 1.1866666666666668,
+   "unique_relevant_total": 5
+  },
+  "QL Dirichlet": {
+   "unique_docs_per_query": 0.4088888888888889,
+   "unique_relevant_total": 4
+  },
+  "QL unstemmed": {
+   "unique_docs_per_query": 0.6933333333333334,
+   "unique_relevant_total": 3
+  },
+  "Coordination": {
+   "unique_docs_per_query": 2.528888888888889,
+   "unique_relevant_total": 10
+  },
+  "Raw TF": {
+   "unique_docs_per_query": 8.462222222222222,
+   "unique_relevant_total": 17
+  }
+ },
+ "toy_pool": [
+  3,
+  5,
+  7,
+  9,
+  12,
+  15,
+  18,
+  22,
+  40
+ ],
+ "loo": {
+  "10": {
+   "rows": {
+    "BM25": {
+     "map_pool": 0.43846802009861646,
+     "map_loo": 0.43846802009861646,
+     "rank_pool": 3,
+     "rank_loo": 3
+    },
+    "BM25 unstemmed": {
+     "map_pool": 0.4031907828916322,
+     "map_loo": 0.4033905480790047,
+     "rank_pool": 5,
+     "rank_loo": 5
+    },
+    "BM25 b=0": {
+     "map_pool": 0.3833823671395268,
+     "map_loo": 0.3828023717476068,
+     "rank_pool": 8,
+     "rank_loo": 8
+    },
+    "BM25 k1=3": {
+     "map_pool": 0.4414050932122603,
+     "map_loo": 0.43921705568239205,
+     "rank_pool": 1,
+     "rank_loo": 2
+    },
+    "BM25 stop words kept": {
+     "map_pool": 0.4398352554761939,
+     "map_loo": 0.4392426628836014,
+     "rank_pool": 2,
+     "rank_loo": 2
+    },
+    "TF-IDF": {
+     "map_pool": 0.4241045171646289,
+     "map_loo": 0.42365680825958735,
+     "rank_pool": 4,
+     "rank_loo": 4
+    },
+    "TF-IDF unstemmed": {
+     "map_pool": 0.39224821785561725,
+     "map_loo": 0.3918352328467989,
+     "rank_pool": 7,
+     "rank_loo": 7
+    },
+    "BIM": {
+     "map_pool": 0.31028266308774954,
+     "map_loo": 0.30973593179141495,
+     "rank_pool": 10,
+     "rank_loo": 10
+    },
+    "QL Dirichlet": {
+     "map_pool": 0.4026147032902605,
+     "map_loo": 0.40247419194974915,
+     "rank_pool": 6,
+     "rank_loo": 6
+    },
+    "QL unstemmed": {
+     "map_pool": 0.36859380903255134,
+     "map_loo": 0.36825725566822015,
+     "rank_pool": 9,
+     "rank_loo": 9
+    },
+    "Coordination": {
+     "map_pool": 0.24848054472848613,
+     "map_loo": 0.24616310002288572,
+     "rank_pool": 11,
+     "rank_loo": 11
+    },
+    "Raw TF": {
+     "map_pool": 0.04110686943333238,
+     "map_loo": 0.03459364079513625,
+     "rank_pool": 12,
+     "rank_loo": 12
+    }
+   },
+   "tau_pool_vs_true": 0.9696969696969697,
+   "max_drop": 0.006513228638196131,
+   "rank_changes": 1
+  },
+  "20": {
+   "rows": {
+    "BM25": {
+     "map_pool": 0.4018411673782706,
+     "map_loo": 0.4018411673782706,
+     "rank_pool": 2,
+     "rank_loo": 2
+    },
+    "BM25 unstemmed": {
+     "map_pool": 0.3678458654267638,
+     "map_loo": 0.36793633731371095,
+     "rank_pool": 5,
+     "rank_loo": 5
+    },
+    "BM25 b=0": {
+     "map_pool": 0.35250911463028833,
+     "map_loo": 0.3520286865529882,
+     "rank_pool": 8,
+     "rank_loo": 8
+    },
+    "BM25 k1=3": {
+     "map_pool": 0.4076725769930399,
+     "map_loo": 0.40788953674953854,
+     "rank_pool": 1,
+     "rank_loo": 1
+    },
+    "BM25 stop words kept": {
+     "map_pool": 0.4011333068649647,
+     "map_loo": 0.4013380593383446,
+     "rank_pool": 3,
+     "rank_loo": 3
+    },
+    "TF-IDF": {
+     "map_pool": 0.3883834946999703,
+     "map_loo": 0.3898816863756645,
+     "rank_pool": 4,
+     "rank_loo": 4
+    },
+    "TF-IDF unstemmed": {
+     "map_pool": 0.357059538414154,
+     "map_loo": 0.35737832256541563,
+     "rank_pool": 7,
+     "rank_loo": 7
+    },
+    "BIM": {
+     "map_pool": 0.2872464170641278,
+     "map_loo": 0.2873316306049674,
+     "rank_pool": 10,
+     "rank_loo": 10
+    },
+    "QL Dirichlet": {
+     "map_pool": 0.3641089432456018,
+     "map_loo": 0.365257774663009,
+     "rank_pool": 6,
+     "rank_loo": 6
+    },
+    "QL unstemmed": {
+     "map_pool": 0.3303983011970691,
+     "map_loo": 0.3328880741548983,
+     "rank_pool": 9,
+     "rank_loo": 9
+    },
+    "Coordination": {
+     "map_pool": 0.22569825274111613,
+     "map_loo": 0.22556045544489686,
+     "rank_pool": 11,
+     "rank_loo": 11
+    },
+    "Raw TF": {
+     "map_pool": 0.03900969556362836,
+     "map_loo": 0.03499811508026195,
+     "rank_pool": 12,
+     "rank_loo": 12
+    }
+   },
+   "tau_pool_vs_true": 1.0,
+   "max_drop": 0.00401158048336641,
+   "rank_changes": 0
+  },
+  "50": {
+   "rows": {
+    "BM25": {
+     "map_pool": 0.3576067204443221,
+     "map_loo": 0.3576067204443221,
+     "rank_pool": 2,
+     "rank_loo": 2
+    },
+    "BM25 unstemmed": {
+     "map_pool": 0.3291484376880413,
+     "map_loo": 0.32968358123659824,
+     "rank_pool": 5,
+     "rank_loo": 5
+    },
+    "BM25 b=0": {
+     "map_pool": 0.31485057317086157,
+     "map_loo": 0.3152145531772846,
+     "rank_pool": 8,
+     "rank_loo": 8
+    },
+    "BM25 k1=3": {
+     "map_pool": 0.3642544146196647,
+     "map_loo": 0.36520177835004136,
+     "rank_pool": 1,
+     "rank_loo": 1
+    },
+    "BM25 stop words kept": {
+     "map_pool": 0.3561988618351456,
+     "map_loo": 0.3561586480602903,
+     "rank_pool": 3,
+     "rank_loo": 3
+    },
+    "TF-IDF": {
+     "map_pool": 0.34551956050196636,
+     "map_loo": 0.34560686832520776,
+     "rank_pool": 4,
+     "rank_loo": 4
+    },
+    "TF-IDF unstemmed": {
+     "map_pool": 0.3205470170524455,
+     "map_loo": 0.32056061751334475,
+     "rank_pool": 7,
+     "rank_loo": 7
+    },
+    "BIM": {
+     "map_pool": 0.25362481754767163,
+     "map_loo": 0.2554727593417273,
+     "rank_pool": 10,
+     "rank_loo": 10
+    },
+    "QL Dirichlet": {
+     "map_pool": 0.3205625193652527,
+     "map_loo": 0.32133318479997164,
+     "rank_pool": 6,
+     "rank_loo": 6
+    },
+    "QL unstemmed": {
+     "map_pool": 0.2944952977401045,
+     "map_loo": 0.2946450043858832,
+     "rank_pool": 9,
+     "rank_loo": 9
+    },
+    "Coordination": {
+     "map_pool": 0.19921374210362486,
+     "map_loo": 0.1993323457909658,
+     "rank_pool": 11,
+     "rank_loo": 11
+    },
+    "Raw TF": {
+     "map_pool": 0.03485340221025086,
+     "map_loo": 0.03253177938953713,
+     "rank_pool": 12,
+     "rank_loo": 12
+    }
+   },
+   "tau_pool_vs_true": 1.0,
+   "max_drop": 0.0023216228207137285,
+   "rank_changes": 0
+  }
+ },
+ "narrow": {
+  "members": [
+   "BM25",
+   "BM25 b=0",
+   "BM25 k1=3",
+   "BM25 stop words kept"
+  ],
+  "by_depth": {
+   "5": {
+    "map_narrow": {
+     "BM25": 0.48920305817524595,
+     "BM25 unstemmed": 0.4447049572742201,
+     "BM25 b=0": 0.4346330181465977,
+     "BM25 k1=3": 0.4901580659717913,
+     "BM25 stop words kept": 0.4921452703203991,
+     "TF-IDF": 0.45294463301016785,
+     "TF-IDF unstemmed": 0.4047925580669707,
+     "BIM": 0.3438180553944207,
+     "QL Dirichlet": 0.4485268937244093,
+     "QL unstemmed": 0.40302176921881205,
+     "Coordination": 0.27423012408872993,
+     "Raw TF": 0.03931930124152944
+    },
+    "map_full_pool": {
+     "BM25": 0.4622696486454912,
+     "BM25 unstemmed": 0.43711110092704486,
+     "BM25 b=0": 0.4056873366176964,
+     "BM25 k1=3": 0.4633682059029065,
+     "BM25 stop words kept": 0.4629760417716135,
+     "TF-IDF": 0.4411384549503411,
+     "TF-IDF unstemmed": 0.41849259618916196,
+     "BIM": 0.3264134634305834,
+     "QL Dirichlet": 0.4293578673839748,
+     "QL unstemmed": 0.4056872598442451,
+     "Coordination": 0.26949117479571727,
+     "Raw TF": 0.044562381376474926
+    },
+    "unjudged_top10": {
+     "BM25": 0.3288888888888887,
+     "BM25 unstemmed": 0.4653333333333331,
+     "BM25 b=0": 0.3537777777777776,
+     "BM25 k1=3": 0.36977777777777787,
+     "BM25 stop words kept": 0.32622222222222197,
+     "TF-IDF": 0.4159999999999999,
+     "TF-IDF unstemmed": 0.5120000000000001,
+     "BIM": 0.4742222222222221,
+     "QL Dirichlet": 0.42933333333333334,
+     "QL unstemmed": 0.5315555555555556,
+     "Coordination": 0.5813333333333333,
+     "Raw TF": 0.9306666666666675
+    },
+    "found_frac": 0.271712158808933,
+    "order_narrow": [
+     "BM25 stop words kept",
+     "BM25 k1=3",
+     "BM25",
+     "TF-IDF",
+     "QL Dirichlet",
+     "BM25 unstemmed",
+     "BM25 b=0",
+     "TF-IDF unstemmed",
+     "QL unstemmed",
+     "BIM",
+     "Coordination",
+     "Raw TF"
+    ],
+    "tau_vs_true": 0.8787878787878788
+   },
+   "10": {
+    "map_narrow": {
+     "BM25": 0.46251804903820193,
+     "BM25 unstemmed": 0.4196301005962657,
+     "BM25 b=0": 0.4072012980720529,
+     "BM25 k1=3": 0.4673129788397894,
+     "BM25 stop words kept": 0.46423491880320056,
+     "TF-IDF": 0.43777285099592905,
+     "TF-IDF unstemmed": 0.39753823004332267,
+     "BIM": 0.3230412627056534,
+     "QL Dirichlet": 0.41901355278935387,
+     "QL unstemmed": 0.37697015566623054,
+     "Coordination": 0.2582714706791527,
+     "Raw TF": 0.03732130455533565
+    },
+    "map_full_pool": {
+     "BM25": 0.43846802009861646,
+     "BM25 unstemmed": 0.4031907828916322,
+     "BM25 b=0": 0.3833823671395268,
+     "BM25 k1=3": 0.4414050932122603,
+     "BM25 stop words kept": 0.4398352554761939,
+     "TF-IDF": 0.4241045171646289,
+     "TF-IDF unstemmed": 0.39224821785561725,
+     "BIM": 0.31028266308774954,
+     "QL Dirichlet": 0.4026147032902605,
+     "QL unstemmed": 0.36859380903255134,
+     "Coordination": 0.24848054472848613,
+     "Raw TF": 0.04110686943333238
+    },
+    "unjudged_top10": {
+     "BM25": 0.0,
+     "BM25 unstemmed": 0.20977777777777795,
+     "BM25 b=0": 0.0,
+     "BM25 k1=3": 0.0,
+     "BM25 stop words kept": 0.0,
+     "TF-IDF": 0.1346666666666668,
+     "TF-IDF unstemmed": 0.2893333333333334,
+     "BIM": 0.2257777777777779,
+     "QL Dirichlet": 0.15688888888888908,
+     "QL unstemmed": 0.3204444444444445,
+     "Coordination": 0.3777777777777781,
+     "Raw TF": 0.8817777777777791
+    },
+    "found_frac": 0.3870967741935484,
+    "order_narrow": [
+     "BM25 k1=3",
+     "BM25 stop words kept",
+     "BM25",
+     "TF-IDF",
+     "BM25 unstemmed",
+     "QL Dirichlet",
+     "BM25 b=0",
+     "TF-IDF unstemmed",
+     "QL unstemmed",
+     "BIM",
+     "Coordination",
+     "Raw TF"
+    ],
+    "tau_vs_true": 0.9393939393939394
+   },
+   "20": {
+    "map_narrow": {
+     "BM25": 0.42841008161051025,
+     "BM25 unstemmed": 0.38640890227346153,
+     "BM25 b=0": 0.376328104486635,
+     "BM25 k1=3": 0.43532985496330906,
+     "BM25 stop words kept": 0.4292037782241188,
+     "TF-IDF": 0.41266652829302725,
+     "TF-IDF unstemmed": 0.37326760443112406,
+     "BIM": 0.3003707290664735,
+     "QL Dirichlet": 0.3880600692290167,
+     "QL unstemmed": 0.3485978950332568,
+     "Coordination": 0.23891533032638113,
+     "Raw TF": 0.036898701348358286
+    },
+    "map_full_pool": {
+     "BM25": 0.4018411673782706,
+     "BM25 unstemmed": 0.3678458654267638,
+     "BM25 b=0": 0.35250911463028833,
+     "BM25 k1=3": 0.4076725769930399,
+     "BM25 stop words kept": 0.4011333068649647,
+     "TF-IDF": 0.3883834946999703,
+     "TF-IDF unstemmed": 0.357059538414154,
+     "BIM": 0.2872464170641278,
+     "QL Dirichlet": 0.3641089432456018,
+     "QL unstemmed": 0.3303983011970691,
+     "Coordination": 0.22569825274111613,
+     "Raw TF": 0.03900969556362836
+    },
+    "unjudged_top10": {
+     "BM25": 0.0,
+     "BM25 unstemmed": 0.06133333333333328,
+     "BM25 b=0": 0.0,
+     "BM25 k1=3": 0.0,
+     "BM25 stop words kept": 0.0,
+     "TF-IDF": 0.01822222222222223,
+     "TF-IDF unstemmed": 0.12177777777777783,
+     "BIM": 0.06933333333333323,
+     "QL Dirichlet": 0.03822222222222221,
+     "QL unstemmed": 0.15555555555555572,
+     "Coordination": 0.19466666666666682,
+     "Raw TF": 0.8217777777777786
+    },
+    "found_frac": 0.48945409429280395,
+    "order_narrow": [
+     "BM25 k1=3",
+     "BM25 stop words kept",
+     "BM25",
+     "TF-IDF",
+     "QL Dirichlet",
+     "BM25 unstemmed",
+     "BM25 b=0",
+     "TF-IDF unstemmed",
+     "QL unstemmed",
+     "BIM",
+     "Coordination",
+     "Raw TF"
+    ],
+    "tau_vs_true": 0.9090909090909091
+   },
+   "50": {
+    "map_narrow": {
+     "BM25": 0.3787759350631148,
+     "BM25 unstemmed": 0.3452616889909542,
+     "BM25 b=0": 0.33270211871430017,
+     "BM25 k1=3": 0.3895347830885649,
+     "BM25 stop words kept": 0.3790076813934453,
+     "TF-IDF": 0.36982919299020756,
+     "TF-IDF unstemmed": 0.33812597011674694,
+     "BIM": 0.2664926820412577,
+     "QL Dirichlet": 0.34461627864058586,
+     "QL unstemmed": 0.31278612788344345,
+     "Coordination": 0.21259468421008312,
+     "Raw TF": 0.033691970844006464
+    },
+    "map_full_pool": {
+     "BM25": 0.3576067204443221,
+     "BM25 unstemmed": 0.3291484376880413,
+     "BM25 b=0": 0.31485057317086157,
+     "BM25 k1=3": 0.3642544146196647,
+     "BM25 stop words kept": 0.3561988618351456,
+     "TF-IDF": 0.34551956050196636,
+     "TF-IDF unstemmed": 0.3205470170524455,
+     "BIM": 0.25362481754767163,
+     "QL Dirichlet": 0.3205625193652527,
+     "QL unstemmed": 0.2944952977401045,
+     "Coordination": 0.19921374210362486,
+     "Raw TF": 0.03485340221025086
+    },
+    "unjudged_top10": {
+     "BM25": 0.0,
+     "BM25 unstemmed": 0.008000000000000002,
+     "BM25 b=0": 0.0,
+     "BM25 k1=3": 0.0,
+     "BM25 stop words kept": 0.0,
+     "TF-IDF": 0.0013333333333333335,
+     "TF-IDF unstemmed": 0.027555555555555555,
+     "BIM": 0.003999999999999999,
+     "QL Dirichlet": 0.002666666666666667,
+     "QL unstemmed": 0.044444444444444425,
+     "Coordination": 0.031999999999999994,
+     "Raw TF": 0.6880000000000002
+    },
+    "found_frac": 0.6259305210918115,
+    "order_narrow": [
+     "BM25 k1=3",
+     "BM25 stop words kept",
+     "BM25",
+     "TF-IDF",
+     "BM25 unstemmed",
+     "QL Dirichlet",
+     "TF-IDF unstemmed",
+     "BM25 b=0",
+     "QL unstemmed",
+     "BIM",
+     "Coordination",
+     "Raw TF"
+    ],
+    "tau_vs_true": 0.9696969696969697
+   }
+  }
+ },
+ "kappa_textbook": {
+  "n": 400,
+  "PA": 0.925,
+  "p1": 0.8,
+  "p2": 0.775,
+  "p_rel_pooled": 0.7875,
+  "PE_pooled": 0.6653125,
+  "kappa_pooled": 0.7759103641456584,
+  "PE_cohen": 0.665,
+  "kappa_cohen": 0.7761194029850748
+ },
+ "kappa_prevalence": {
+  "n": 400,
+  "PA": 0.925,
+  "p1": 0.0625,
+  "p2": 0.0625,
+  "p_rel_pooled": 0.0625,
+  "PE_pooled": 0.8828125,
+  "kappa_pooled": 0.3600000000000004,
+  "PE_cohen": 0.8828125,
+  "kappa_cohen": 0.3600000000000004
+ },
+ "kappa_biased_judges": {
+  "n": 400,
+  "PA": 0.85,
+  "p1": 0.175,
+  "p2": 0.025,
+  "p_rel_pooled": 0.1,
+  "PE_pooled": 0.8200000000000001,
+  "kappa_pooled": 0.16666666666666627,
+  "PE_cohen": 0.80875,
+  "kappa_cohen": 0.21568627450980393
+ },
+ "assessor": {
+  "keep": {
+   "1": 0.9,
+   "2": 0.8,
+   "3": 0.6,
+   "4": 0.4
+  },
+  "add": 0.04,
+  "pool_k": 20,
+  "tau": {
+   "median": 0.9090909090909091,
+   "q1": 0.9090909090909091,
+   "q3": 0.9393939393939394
+  },
+  "mean_abs_change": {
+   "median": 0.06714220583083029,
+   "q1": 0.06470007501097493,
+   "q3": 0.07237471777577936
+  },
+  "mean_rel_change": {
+   "median": 0.3061272818616254,
+   "q1": 0.2928719441076838,
+   "q3": 0.33429264895406213
+  },
+  "jaccard": {
+   "median": 0.45343995949104876,
+   "q1": 0.4459739339614656,
+   "q3": 0.4648057840053244
+  },
+  "kappa": {
+   "median": 0.5996662894428952,
+   "q1": 0.5899698518609904,
+   "q3": 0.6053439197537399
+  },
+  "swaps": {
+   "median": 3.0,
+   "q1": 2.0,
+   "q3": 3.0
+  },
+  "seed0_maps": {
+   "BM25": 0.2182405065194769,
+   "BM25 unstemmed": 0.2023859381839755,
+   "BM25 b=0": 0.20229324020399958,
+   "BM25 k1=3": 0.22138554483191353,
+   "BM25 stop words kept": 0.21768428937116124,
+   "TF-IDF": 0.2128991739528611,
+   "TF-IDF unstemmed": 0.19745524189868044,
+   "BIM": 0.17113591050422847,
+   "QL Dirichlet": 0.19852242739614803,
+   "QL unstemmed": 0.17897362425039565,
+   "Coordination": 0.14459219096495352,
+   "Raw TF": 0.056821620078073114
+  },
+  "median_run_maps": {
+   "BM25": 0.22394733128511568,
+   "BM25 unstemmed": 0.20831600662253508,
+   "BM25 b=0": 0.20420475507764066,
+   "BM25 k1=3": 0.22660849985082546,
+   "BM25 stop words kept": 0.22311115783154642,
+   "TF-IDF": 0.21676621589729803,
+   "TF-IDF unstemmed": 0.20417034300657683,
+   "BIM": 0.17271185253124133,
+   "QL Dirichlet": 0.20140370483923203,
+   "QL unstemmed": 0.18742817075618023,
+   "Coordination": 0.14808358937303973,
+   "Raw TF": 0.05597972611602548
+  },
+  "median_run_tau": 0.9090909090909091
+ },
+ "biased_assessor": {
+  "tau": {
+   "median": 0.42424242424242425,
+   "q1": 0.3939393939393939,
+   "q3": 0.42424242424242425
+  },
+  "rank_tfidf_unstemmed": {
+   "median": 1.0,
+   "q1": 1.0,
+   "q3": 1.0
+  },
+  "rank_tfidf_unstemmed_all": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "jaccard": {
+   "median": 0.4836426179408635,
+   "q1": 0.4749418656058234,
+   "q3": 0.4881799888774427
+  },
+  "kappa": {
+   "median": 0.6330652000314378,
+   "q1": 0.6260411295007942,
+   "q3": 0.6371911555456269
+  },
+  "true_rank_tfidf_unstemmed": 7,
+  "median_run_maps": {
+   "BM25": 0.39275705143338985,
+   "BM25 unstemmed": 0.43352102630366135,
+   "BM25 b=0": 0.32065117057739145,
+   "BM25 k1=3": 0.40420762923025483,
+   "BM25 stop words kept": 0.38746688426221415,
+   "TF-IDF": 0.4060337254220165,
+   "TF-IDF unstemmed": 0.4578280889937341,
+   "BIM": 0.2731233250334474,
+   "QL Dirichlet": 0.38411801442813026,
+   "QL unstemmed": 0.42196748398198997,
+   "Coordination": 0.20941996845644578,
+   "Raw TF": 0.02980427266471748
+  }
+ }
+}

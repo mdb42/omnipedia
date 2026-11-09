@@ -16,7 +16,7 @@ The method rests on the simplified notion of relevance discussed in [[relevance|
 
 ### The method
 
-- [[test-collections|Test collections and the Cranfield paradigm]]: documents, topics, and judgments; the major collections from Cranfield to TREC and MS MARCO; and the rules for using them fairly.
+- [[test-collections|Test collections and the Cranfield paradigm]]: documents, topics, and judgments; how the Cranfield collection was built and what it contains, measured; the major collections from Cranfield to TREC and MS MARCO; and the rules for using them fairly, with an experiment on tuning against the test topics.
 
 ### Measures
 
@@ -27,9 +27,9 @@ The method rests on the simplified notion of relevance discussed in [[relevance|
 
 ### Judgments and comparisons
 
-- [[relevance-judgments|Relevance judgments, pooling, and agreement]]: how judgments are collected, pooling and its biases, measuring agreement with kappa, and crowdsourced and model-generated judgments.
-- [[significance-testing|Comparing systems with significance tests]]: per-query variation, the paired t-test, the sign test, and the randomization test on a worked example.
-- [[online-evaluation|Online evaluation]]: A/B tests, click-based measures, interleaving, and how online and offline evaluation relate.
+- [[relevance-judgments|Relevance judgments, pooling, and agreement]]: how judgments are collected, pooling simulated on Cranfield and its biases, the kappa statistic derived and worked, what substituting one assessor for another does to system rankings, and crowdsourced and model-generated judgments.
+- [[significance-testing|Comparing systems with significance tests]]: per-query variation; the paired t-test, sign test, Wilcoxon test, randomization test, and bootstrap worked step by step; a real comparison on Cranfield; how many topics are needed; and multiple comparisons.
+- [[online-evaluation|Online evaluation]]: A/B tests and how many users they need, click-based measures and position bias, team-draft interleaving with an interactive demo, and how online and offline evaluation relate.
 
 ### Doing it
 

@@ -1,0 +1,856 @@
+{
+ "structure": {
+  "docs": 1400,
+  "queries": 225,
+  "judged_pairs_listed": 1837,
+  "relevant_pairs": 1612,
+  "rel_per_query_mean": 7.164444444444444,
+  "rel_per_query_quartiles": [
+   4.0,
+   6,
+   9.0
+  ],
+  "rel_per_query_min": 1,
+  "rel_per_query_max": 39,
+  "rel_hist": [
+   [
+    1,
+    6
+   ],
+   [
+    2,
+    29
+   ],
+   [
+    3,
+    19
+   ],
+   [
+    4,
+    26
+   ],
+   [
+    5,
+    28
+   ],
+   [
+    6,
+    22
+   ],
+   [
+    7,
+    14
+   ],
+   [
+    8,
+    14
+   ],
+   [
+    9,
+    15
+   ],
+   [
+    10,
+    8
+   ],
+   [
+    11,
+    7
+   ],
+   [
+    12,
+    5
+   ],
+   [
+    13,
+    6
+   ],
+   [
+    14,
+    8
+   ],
+   [
+    15,
+    5
+   ],
+   [
+    16,
+    2
+   ],
+   [
+    17,
+    2
+   ],
+   [
+    18,
+    2
+   ],
+   [
+    19,
+    1
+   ],
+   [
+    20,
+    1
+   ],
+   [
+    24,
+    2
+   ],
+   [
+    28,
+    1
+   ],
+   [
+    32,
+    1
+   ],
+   [
+    39,
+    1
+   ]
+  ],
+  "queries_with_le3_rel": 54,
+  "queries_with_ge20_rel": 6,
+  "grades": [
+   [
+    -1,
+    225
+   ],
+   [
+    1,
+    128
+   ],
+   [
+    2,
+    387
+   ],
+   [
+    3,
+    734
+   ],
+   [
+    4,
+    363
+   ]
+  ],
+  "neg_entries": 225,
+  "neg_queries": 225,
+  "neg_docs": [
+   [
+    "954",
+    4
+   ],
+   [
+    "492",
+    3
+   ],
+   [
+    "498",
+    3
+   ],
+   [
+    "516",
+    3
+   ],
+   [
+    "536",
+    3
+   ]
+  ],
+  "query_words_mean": 17.364444444444445,
+  "query_words_quartiles": [
+   12.0,
+   17,
+   22.0
+  ],
+  "query_terms_after_analysis_mean": 11.986666666666666,
+  "doc_words_mean": 173.71714285714285,
+  "doc_words_quartiles": [
+   108.75,
+   153.5,
+   225.0
+  ],
+  "near_empty_docs": 2,
+  "pairs_total": 315000,
+  "share_grade_1_2": 0.3194789081885856,
+  "neg_doc_rank1": 91,
+  "neg_doc_top10": 162
+ },
+ "example": {
+  "qid": "1",
+  "text": "what similarity laws must be obeyed when constructing aeroelastic models\nof heated high speed aircraft .",
+  "judged": [
+   [
+    "29",
+    2
+   ],
+   [
+    "31",
+    2
+   ],
+   [
+    "57",
+    2
+   ],
+   [
+    "184",
+    2
+   ],
+   [
+    "378",
+    2
+   ],
+   [
+    "859",
+    2
+   ],
+   [
+    "875",
+    2
+   ],
+   [
+    "12",
+    3
+   ],
+   [
+    "30",
+    3
+   ],
+   [
+    "37",
+    3
+   ],
+   [
+    "51",
+    3
+   ],
+   [
+    "56",
+    3
+   ],
+   [
+    "66",
+    3
+   ],
+   [
+    "95",
+    3
+   ],
+   [
+    "102",
+    3
+   ],
+   [
+    "185",
+    3
+   ],
+   [
+    "497",
+    3
+   ],
+   [
+    "858",
+    3
+   ],
+   [
+    "876",
+    3
+   ],
+   [
+    "879",
+    3
+   ],
+   [
+    "880",
+    3
+   ],
+   [
+    "13",
+    4
+   ],
+   [
+    "14",
+    4
+   ],
+   [
+    "15",
+    4
+   ],
+   [
+    "52",
+    4
+   ],
+   [
+    "142",
+    4
+   ],
+   [
+    "195",
+    4
+   ],
+   [
+    "462",
+    4
+   ],
+   [
+    "486",
+    -1
+   ]
+  ],
+  "titles": {
+   "12": "some structural and aerelastic considerations of high speed flight .",
+   "13": "similarity laws for stressing heated wings .",
+   "14": "piston theory - a new aerodynamic tool for the aeroelastician .",
+   "15": "on two-dimensional panel flutter .",
+   "29": "a simple model study of transient temperature and thermal stress distribution due to aerodynamic heating .",
+   "30": "photo-thermoelastic investigation of transient thermal stresses in a multiweb wing structure .",
+   "31": "thermal buckling of supersonic wing panels .",
+   "37": "a new technique for investigating heat transfer and surface phenomena under hypersonic flow conditions .",
+   "51": "theory of aircraft structural models subjected to aerodynamic heating and external loads .",
+   "52": "procedure for calculating flutter at high supersonic speed including camber deflections, and comparison with experimental results .",
+   "56": "an analysis of the applicability of the hypersonic similarity law to the study of the flow about bodies of revolution at zero angle of attack .",
+   "57": "applicability of the hypersonic similarity rule to pressure distributions which include the effects of rotation for bodies of revolution at zero angle of attack .",
+   "66": "some effects of joint conductivity on the temperature and thermal stresses in aerodynamically heated skin-stiffener combinations .",
+   "95": "temperature distribution and thermal stresses in a model of a supersonic wing .",
+   "102": "advantages and limitations of models .",
+   "142": "the problem of aerodynamic heating .",
+   "184": "scale models for thermo-aeroelastic research .",
+   "185": "some possibilities of using gas mixtures other than in aerodynamic research .",
+   "195": "correlation of theoretical and photo-thermoelastic results on thermal stresses in idealized wing structure .",
+   "378": "engineering relations for friction and heat transfer to surfaces in high velocity flow .",
+   "462": "photo-thermoelasticity .",
+   "486": "similarity laws for aerothermoelastic testing .",
+   "497": "theoretical and experimental investigation of thermal stresses in hypersonic aircraft wing structures .",
+   "858": "experimental investigation at mach numbers 3. 0 of the effects of thermal stress and buckling on the flutter of four-bay aluminium alloy panels with length-width ratios of 10 .",
+   "859": "flutter of aerodynamically heated aluminium-alloy and stainless steel panels with length-width ratio of 10 at mach 3. 0.",
+   "875": "models for aeroelastic investigation .",
+   "876": "on flutter testing in high speed wind tunnels .",
+   "879": "flutter model testing at transonic speeds .",
+   "880": "the design and testing of supersonic flutter models ."
+  }
+ },
+ "tuning": {
+  "grid": {
+   "k1": [
+    0.3,
+    0.6,
+    0.9,
+    1.2,
+    1.5,
+    2.0,
+    3.0
+   ],
+   "b": [
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0
+   ]
+  },
+  "map_grid_all": {
+   "0.3,0.0": 0.25168552259494575,
+   "0.3,0.25": 0.2562009367019957,
+   "0.3,0.5": 0.26449504535489654,
+   "0.3,0.75": 0.2726704341783981,
+   "0.3,1.0": 0.2748838937360189,
+   "0.6,0.0": 0.2598878517911357,
+   "0.6,0.25": 0.27170430234609183,
+   "0.6,0.5": 0.28349304233744216,
+   "0.6,0.75": 0.28984809135037487,
+   "0.6,1.0": 0.29061955619886715,
+   "0.9,0.0": 0.26715511871345704,
+   "0.9,0.25": 0.2831387970738575,
+   "0.9,0.5": 0.2944008549163428,
+   "0.9,0.75": 0.30048752841649123,
+   "0.9,1.0": 0.2976575757211593,
+   "1.2,0.0": 0.2706262469903116,
+   "1.2,0.25": 0.28982724409380295,
+   "1.2,0.5": 0.30114014261144856,
+   "1.2,0.75": 0.30656712166906414,
+   "1.2,1.0": 0.30268009549549246,
+   "1.5,0.0": 0.27533496129241086,
+   "1.5,0.25": 0.29403057283270406,
+   "1.5,0.5": 0.30384514548912533,
+   "1.5,0.75": 0.3101818953459259,
+   "1.5,1.0": 0.30558971892205383,
+   "2.0,0.0": 0.28083392585516115,
+   "2.0,0.25": 0.30055771958121635,
+   "2.0,0.5": 0.3092340351508569,
+   "2.0,0.75": 0.310840042324055,
+   "2.0,1.0": 0.3049090094158143,
+   "3.0,0.0": 0.28759711954180955,
+   "3.0,0.25": 0.30377944193434137,
+   "3.0,0.5": 0.31199248265356017,
+   "3.0,0.75": 0.31125160607530367,
+   "3.0,1.0": 0.30838440343180923
+  },
+  "best_on_all": [
+   3.0,
+   0.5
+  ],
+  "map_best_on_all": 0.31199248265356017,
+  "map_default_all": 0.30656712166906414,
+  "splits": [
+   {
+    "seed": 0,
+    "best": [
+     2.0,
+     0.75
+    ],
+    "dev_default": 0.30216022028152933,
+    "dev_best": 0.3092650306566051,
+    "test_default": 0.3109350239292757,
+    "test_best": 0.3124011158351557,
+    "dev_gain": 0.007104810375075765,
+    "test_gain": 0.0014660919058799848,
+    "optimism": -0.003136085178550574
+   },
+   {
+    "seed": 1,
+    "best": [
+     2.0,
+     0.75
+    ],
+    "dev_default": 0.3235195514410278,
+    "dev_best": 0.3307088994037618,
+    "test_default": 0.2897647133995074,
+    "test_best": 0.29114701583797375,
+    "dev_gain": 0.007189347962734016,
+    "test_gain": 0.0013823024384663762,
+    "optimism": 0.03956188356578805
+   },
+   {
+    "seed": 2,
+    "best": [
+     3.0,
+     0.5
+    ],
+    "dev_default": 0.2696894912884452,
+    "dev_best": 0.2822531670051049,
+    "test_default": 0.3431184013383504,
+    "test_best": 0.34146861851751525,
+    "dev_gain": 0.012563675716659672,
+    "test_gain": -0.0016497828208351661,
+    "optimism": -0.059215451512410366
+   },
+   {
+    "seed": 3,
+    "best": [
+     2.0,
+     0.75
+    ],
+    "dev_default": 0.3087596190906677,
+    "dev_best": 0.31263353717595016,
+    "test_default": 0.3043940268795103,
+    "test_best": 0.30906241910801724,
+    "dev_gain": 0.0038739180852824795,
+    "test_gain": 0.004668392228506957,
+    "optimism": 0.0035711180679329213
+   },
+   {
+    "seed": 4,
+    "best": [
+     2.0,
+     0.75
+    ],
+    "dev_default": 0.3008440725054302,
+    "dev_best": 0.3068269183541276,
+    "test_default": 0.3122395243799226,
+    "test_best": 0.314817651922567,
+    "dev_gain": 0.0059828458486974045,
+    "test_gain": 0.002578127542644415,
+    "optimism": -0.007990733568439379
+   },
+   {
+    "seed": 5,
+    "best": [
+     3.0,
+     0.5
+    ],
+    "dev_default": 0.2893595230774962,
+    "dev_best": 0.30173404989108044,
+    "test_default": 0.3236224406270784,
+    "test_best": 0.3221601328252208,
+    "dev_gain": 0.012374526813584252,
+    "test_gain": -0.0014623078018575764,
+    "optimism": -0.020426082934140388
+   },
+   {
+    "seed": 6,
+    "best": [
+     3.0,
+     0.5
+    ],
+    "dev_default": 0.3247760318405409,
+    "dev_best": 0.3318642170226931,
+    "test_default": 0.2885193522955652,
+    "test_best": 0.2922966043407907,
+    "dev_gain": 0.007088185182152207,
+    "test_gain": 0.0037772520452254987,
+    "optimism": 0.0395676126819024
+   },
+   {
+    "seed": 7,
+    "best": [
+     1.5,
+     0.75
+    ],
+    "dev_default": 0.31580901977782644,
+    "dev_best": 0.3202805658337115,
+    "test_default": 0.29740701026922917,
+    "test_best": 0.30017259362351906,
+    "dev_gain": 0.004471546055885067,
+    "test_gain": 0.002765583354289891,
+    "optimism": 0.02010797221019245
+   },
+   {
+    "seed": 8,
+    "best": [
+     3.0,
+     0.75
+    ],
+    "dev_default": 0.292550827238537,
+    "dev_best": 0.30576638534266554,
+    "test_default": 0.3204593780957814,
+    "test_best": 0.31668828503154633,
+    "dev_gain": 0.013215558104128555,
+    "test_gain": -0.003771093064235065,
+    "optimism": -0.010921899688880798
+   },
+   {
+    "seed": 9,
+    "best": [
+     3.0,
+     0.5
+    ],
+    "dev_default": 0.3045883606195323,
+    "dev_best": 0.31532285497404544,
+    "test_default": 0.30852837155886575,
+    "test_best": 0.3086915826544947,
+    "dev_gain": 0.010734494354513124,
+    "test_gain": 0.00016321109562894565,
+    "optimism": 0.006631272319550741
+   },
+   {
+    "seed": 10,
+    "best": [
+     3.0,
+     0.75
+    ],
+    "dev_default": 0.31637681049286664,
+    "dev_best": 0.32315687617139627,
+    "test_default": 0.29684424425078215,
+    "test_best": 0.29945169235174235,
+    "dev_gain": 0.006780065678529623,
+    "test_gain": 0.002607448100960197,
+    "optimism": 0.02370518381965392
+   },
+   {
+    "seed": 11,
+    "best": [
+     1.5,
+     0.75
+    ],
+    "dev_default": 0.32387792828678863,
+    "dev_best": 0.32589337436743554,
+    "test_default": 0.28940950803025783,
+    "test_best": 0.2946094559617749,
+    "dev_gain": 0.00201544608064691,
+    "test_gain": 0.005199947931517068,
+    "optimism": 0.03128391840566064
+   },
+   {
+    "seed": 12,
+    "best": [
+     3.0,
+     0.5
+    ],
+    "dev_default": 0.3015349722128648,
+    "dev_best": 0.3111115626997516,
+    "test_default": 0.3115547388291911,
+    "test_best": 0.3128656068555647,
+    "dev_gain": 0.009576590486886805,
+    "test_gain": 0.0013108680263735906,
+    "optimism": -0.0017540441558130948
+   },
+   {
+    "seed": 13,
+    "best": [
+     3.0,
+     1.0
+    ],
+    "dev_default": 0.30345092918756966,
+    "dev_best": 0.31277563428018096,
+    "test_default": 0.3096557372259438,
+    "test_best": 0.3040320330334229,
+    "dev_gain": 0.009324705092611296,
+    "test_gain": -0.005623704192520895,
+    "optimism": 0.008743601246758048
+   },
+   {
+    "seed": 14,
+    "best": [
+     3.0,
+     0.5
+    ],
+    "dev_default": 0.306944126461068,
+    "dev_best": 0.3198737534483266,
+    "test_default": 0.30619345320265323,
+    "test_best": 0.30418095761803904,
+    "dev_gain": 0.01292962698725858,
+    "test_gain": -0.0020124955846141934,
+    "optimism": 0.015692795830287543
+   },
+   {
+    "seed": 15,
+    "best": [
+     2.0,
+     0.75
+    ],
+    "dev_default": 0.29121131513755616,
+    "dev_best": 0.2972274912593648,
+    "test_default": 0.321787036107373,
+    "test_best": 0.3243321283350751,
+    "dev_gain": 0.0060161761218086585,
+    "test_gain": 0.0025450922277020505,
+    "optimism": -0.02710463707571026
+   },
+   {
+    "seed": 16,
+    "best": [
+     3.0,
+     0.75
+    ],
+    "dev_default": 0.2709709514596577,
+    "dev_best": 0.28011039606174487,
+    "test_default": 0.3418482815226351,
+    "test_best": 0.34211723015953843,
+    "dev_gain": 0.009139444602087154,
+    "test_gain": 0.00026894863690335447,
+    "optimism": -0.06200683409779356
+   },
+   {
+    "seed": 17,
+    "best": [
+     3.0,
+     0.5
+    ],
+    "dev_default": 0.31074864843336225,
+    "dev_best": 0.3156059916632878,
+    "test_default": 0.30242259956639705,
+    "test_best": 0.3084109515996705,
+    "dev_gain": 0.004857343229925537,
+    "test_gain": 0.00598835203327347,
+    "optimism": 0.007195040063617264
+   },
+   {
+    "seed": 18,
+    "best": [
+     3.0,
+     0.5
+    ],
+    "dev_default": 0.31619308332437557,
+    "dev_best": 0.3232208530954472,
+    "test_default": 0.2970263455151273,
+    "test_best": 0.3008634783217778,
+    "dev_gain": 0.0070277697710716125,
+    "test_gain": 0.0038371328066504895,
+    "optimism": 0.022357374773669392
+   },
+   {
+    "seed": 19,
+    "best": [
+     3.0,
+     0.5
+    ],
+    "dev_default": 0.31899394290240185,
+    "dev_best": 0.3226709250106478,
+    "test_default": 0.29425027230504824,
+    "test_best": 0.3014085397863578,
+    "dev_gain": 0.003676982108245963,
+    "test_gain": 0.007158267481309544,
+    "optimism": 0.021262385224290026
+   },
+   {
+    "seed": 20,
+    "best": [
+     3.0,
+     0.5
+    ],
+    "dev_default": 0.3101294199765318,
+    "dev_best": 0.3160445537425297,
+    "test_default": 0.30303634812537944,
+    "test_best": 0.307976270600776,
+    "dev_gain": 0.005915133765997893,
+    "test_gain": 0.004939922475396541,
+    "optimism": 0.00806828314175373
+   },
+   {
+    "seed": 21,
+    "best": [
+     3.0,
+     0.75
+    ],
+    "dev_default": 0.2968692585814729,
+    "dev_best": 0.30140514471508567,
+    "test_default": 0.3161791629594202,
+    "test_best": 0.32101093060932456,
+    "dev_gain": 0.0045358861336127765,
+    "test_gain": 0.004831767649904339,
+    "optimism": -0.019605785894238892
+   },
+   {
+    "seed": 22,
+    "best": [
+     3.0,
+     0.75
+    ],
+    "dev_default": 0.28418123396525574,
+    "dev_best": 0.2929202196540615,
+    "test_default": 0.32875490417195397,
+    "test_best": 0.3294207678379504,
+    "dev_gain": 0.008738985688805767,
+    "test_gain": 0.0006658636659964134,
+    "optimism": -0.03650054818388887
+   },
+   {
+    "seed": 23,
+    "best": [
+     3.0,
+     0.5
+    ],
+    "dev_default": 0.3093132825562366,
+    "dev_best": 0.32074295658859725,
+    "test_default": 0.30384526309062776,
+    "test_best": 0.30331944654095666,
+    "dev_gain": 0.01142967403236067,
+    "test_gain": -0.0005258165496710987,
+    "optimism": 0.01742351004764059
+   },
+   {
+    "seed": 24,
+    "best": [
+     3.0,
+     0.75
+    ],
+    "dev_default": 0.29455784200653207,
+    "dev_best": 0.3008195666149721,
+    "test_default": 0.31847012452042384,
+    "test_best": 0.3215913266023574,
+    "dev_gain": 0.006261724608440045,
+    "test_gain": 0.0031212020819335606,
+    "optimism": -0.020771759987385285
+   },
+   {
+    "seed": 25,
+    "best": [
+     1.5,
+     0.75
+    ],
+    "dev_default": 0.3083803614434502,
+    "dev_best": 0.31109632738244625,
+    "test_default": 0.3047699282643633,
+    "test_best": 0.30927555562831294,
+    "dev_gain": 0.0027159659389960344,
+    "test_gain": 0.00450562736394966,
+    "optimism": 0.0018207717541333102
+   },
+   {
+    "seed": 26,
+    "best": [
+     3.0,
+     1.0
+    ],
+    "dev_default": 0.30373827050518115,
+    "dev_best": 0.3160251015086851,
+    "test_default": 0.3093709387518509,
+    "test_best": 0.3008113221520736,
+    "dev_gain": 0.012286831003503973,
+    "test_gain": -0.008559616599777276,
+    "optimism": 0.015213779356611501
+   },
+   {
+    "seed": 27,
+    "best": [
+     3.0,
+     0.5
+    ],
+    "dev_default": 0.30284031351164187,
+    "dev_best": 0.3131781297844314,
+    "test_default": 0.3102609492233234,
+    "test_best": 0.31081732797517403,
+    "dev_gain": 0.010337816272789513,
+    "test_gain": 0.0005563787518506058,
+    "optimism": 0.0023608018092573513
+   },
+   {
+    "seed": 28,
+    "best": [
+     3.0,
+     0.75
+    ],
+    "dev_default": 0.2921229913475139,
+    "dev_best": 0.3041796534651709,
+    "test_default": 0.3208834278284769,
+    "test_best": 0.31826097503401884,
+    "dev_gain": 0.012056662117656991,
+    "test_gain": -0.0026224527944580522,
+    "optimism": -0.014081321568847949
+   },
+   {
+    "seed": 29,
+    "best": [
+     3.0,
+     0.5
+    ],
+    "dev_default": 0.29659812720848205,
+    "dev_best": 0.3030083257690373,
+    "test_default": 0.31644789493972975,
+    "test_best": 0.32089713372494516,
+    "dev_gain": 0.006410198560555247,
+    "test_gain": 0.004449238785215415,
+    "optimism": -0.01788880795590786
+   }
+  ],
+  "dev_gain": {
+   "median": 0.007096497778613986,
+   "q1": 0.005932061786672771,
+   "q3": 0.010635324834082222
+  },
+  "test_gain": {
+   "median": 0.0020055920667910176,
+   "q1": -0.0003535596383460876,
+   "q3": 0.004296212290574183
+  },
+  "optimism": {
+   "median": 0.0029659599385951363,
+   "q1": -0.016936936359142882,
+   "q3": 0.016990831493302327
+  },
+  "test_gain_negative": 8,
+  "chosen": [
+   [
+    "3.0,0.5",
+    13
+   ],
+   [
+    "3.0,0.75",
+    7
+   ],
+   [
+    "2.0,0.75",
+    5
+   ],
+   [
+    "1.5,0.75",
+    3
+   ],
+   [
+    "3.0,1.0",
+    2
+   ]
+  ]
+ }
+}
