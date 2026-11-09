@@ -43,6 +43,7 @@ _WIKILINK = re.compile(r'\[\[([^\]|]+)(?:\|([^\]]+))?\]\]')
 _DISPLAY_MATH = re.compile(r'\$\$(.+?)\$\$', re.S)
 _INLINE_MATH = re.compile(r'(?<![\\$])\$(?!\s)([^$\n]+?)(?<!\s)\$(?!\d)')
 _FENCE = re.compile(r'^```.*?^```[^\n]*$', re.S | re.M)
+_INLINE_CODE = re.compile(r'(?<!`)(`+)(?!`)[^\n]+?(?<!`)\1(?!`)')
 SHORTCODE = re.compile(
     r'^\{\{\s*(figure|video|demo)\s*:\s*([^|}\n]+?)\s*(?:\|\s*([^\n]*?))?\s*\}\}[ \t]*$', re.M)
 _ASSET_NAME = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]*$')
@@ -78,6 +79,8 @@ def _protect(body):
 
     # Fenced code first, so $ inside code is left alone; then math.
     body = _FENCE.sub(lambda m: keep(m), body)
+    # Inline code too, so `$b` and `d$` in one line are not read as math.
+    body = _INLINE_CODE.sub(lambda m: keep(m), body)
     code_count = len(stash)
     body = _DISPLAY_MATH.sub(keep_math, body)
     body = _INLINE_MATH.sub(keep_math, body)

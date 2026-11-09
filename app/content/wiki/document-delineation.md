@@ -34,6 +34,26 @@ A computer stores text as numbers. A **character encoding** is the rule that map
 
 **UTF-8**, designed by Ken Thompson and Rob Pike in 1992 (Pike and Thompson, 1993; Yergeau, 2003), uses one to four bytes per character. Its design has several properties that matter for text processing. Every ASCII file is already valid UTF-8, so existing English text needed no conversion. The first byte of each character announces how many bytes follow, and the following bytes always have the form `10xxxxxx`, which can never be mistaken for a first byte, so a program can find character boundaries starting from any point in a stream. And byte sequences that are invalid UTF-8 are easy to detect, which makes UTF-8 one of the few encodings that can be partly recognized from the bytes alone. It has become the dominant encoding on the web and the usual internal representation in text processing systems. **UTF-16**, used internally by Windows, Java, and JavaScript, uses two bytes for most characters and four for the rest.
 
+### How UTF-8 packs a code point
+
+The properties above follow directly from the bit layout that RFC 3629 specifies (Yergeau, 2003, §3). A code point is written in binary, and its bits are poured into the `x` positions of one of four patterns, chosen by how many bits the code point needs:
+
+| Code points | Bits needed | Byte pattern |
+|---|---|---|
+| U+0000 to U+007F | up to 7 | `0xxxxxxx` |
+| U+0080 to U+07FF | up to 11 | `110xxxxx 10xxxxxx` |
+| U+0800 to U+FFFF | up to 16 | `1110xxxx 10xxxxxx 10xxxxxx` |
+| U+10000 to U+10FFFF | up to 21 | `11110xxx 10xxxxxx 10xxxxxx 10xxxxxx` |
+
+Take *é*, U+00E9. In binary, hexadecimal E9 is `11101001`, eight bits, too many for the one-byte pattern, so the two-byte pattern is used. Its eleven payload positions take the code point padded on the left to eleven bits, `00011101001`. The first five bits, `00011`, fill the first byte and the remaining six, `101001`, fill the second:
+
+| | Prefix | Payload | Byte | Hex |
+|---|---|---|---|---|
+| First byte | `110` | `00011` | `11000011` | C3 |
+| Second byte | `10` | `101001` | `10101001` | A9 |
+
+The euro sign U+20AC needs fourteen bits, more than the two-byte pattern's eleven, so it takes the three-byte pattern. Padded on the left to that pattern's sixteen payload positions it is `0010 0000 1010 1100`, split four, six, and six: `0010`, `000010`, `101100`. The bytes are `1110 0010` (E2), `10 000010` (82), and `10 101100` (AC), as in the table above. Reading in the other direction, a decoder that sees a byte beginning `1110` knows that exactly two continuation bytes beginning `10` must follow. That is what makes damage detectable.
+
 ### Detecting the encoding
 
 The decoder must know the encoding before it can produce characters, and documents do not always say. The evidence, roughly in order of reliability, is the following, although each format defines its own precedence rules:
@@ -51,6 +71,17 @@ Decoding errors take three common forms:
 - **Replacement characters**: a decoder that meets an invalid byte sequence can substitute U+FFFD, the replacement character (displayed as �). The text survives, but the affected words no longer match anything.
 - **Silent deletion**: a decoder told to ignore errors drops the invalid bytes. *résumé* read as UTF-8 with errors ignored, from a file actually in Latin-1, becomes *rsum*.
 
+All three can be produced, and their mechanics seen exactly, from the two byte sequences that encode *résumé*. In UTF-8 it is the eight bytes shown at the top of this article. In Latin-1 it is six bytes, `72 E9 73 75 6D E9`, with *é* as the single byte E9. The table shows each failure and the tokens an indexer would then extract, using a tokenizer that lowercases and keeps runs of letters and digits:
+
+| Bytes | Decoded as | Error handling | Text | Tokens indexed |
+|---|---|---|---|---|
+| UTF-8 | UTF-8 | | résumé | `résumé` |
+| UTF-8 | Windows-1252 | | rÃ©sumÃ© | `rã`, `sumã` |
+| Latin-1 | UTF-8 | replace | r�sum� | `r`, `sum` |
+| Latin-1 | UTF-8 | ignore | rsum | `rsum` |
+
+The mojibake arises byte by byte. Windows-1252 maps every byte to a character, so the UTF-8 pair C3 A9 becomes two characters, Ã (C3) and © (A9), and the © then acts as a token boundary. The other two failures come from the validity rule. The Latin-1 byte E9 is `11101001`, which in UTF-8 announces a three-byte character, but the next byte, 73 (`01110011`, the letter *s*), does not begin with `10`. The decoder must reject the sequence and either substitute U+FFFD or drop the byte. The errors also compound. Text that has been mis-decoded once and saved again as UTF-8 can be mis-decoded a second time, and *résumé* becomes *rÃƒÂ©sumÃƒÂ©*. Each round makes the damage harder to reverse.
+
 All three corrupt index terms without raising an error. A robust indexer records how each document was decoded, counts decoding errors, and reports documents with many of them, since a sudden rise usually means a misidentified encoding rather than damaged files. The [[building-an-indexing-pipeline|pipeline article]] shows how a reasonable default in my own course code produced the third kind of failure.
 
 ## Formats and text extraction
@@ -61,9 +92,19 @@ Before text can be tokenized it has to be extracted from the file format that co
 
 **Extracting text** raises different problems in each format:
 
-- **HTML** mixes content with markup, scripts, styles, and **boilerplate**: navigation menus, footers, advertisements, and links repeated on every page of a site. Indexing boilerplate makes every page of a site match the words in its menu. Boilerplate detection classifies blocks of a page as content or not using shallow features such as text density and link density (Kohlschütter, Fankhauser, and Nejdl, 2010). HTML structure is also useful evidence: titles, headings, and the anchor text of links can be indexed as separate fields and weighted more heavily in ranking.
+- **HTML** mixes content with markup, scripts, styles, and **boilerplate**: navigation menus, footers, advertisements, and links repeated on every page of a site. Indexing boilerplate makes every page of a site match the words in its menu. Boilerplate detection classifies blocks of a page as content or not using shallow features such as text density and link density (Kohlschütter, Fankhauser, and Nejdl, 2010). HTML structure is also useful evidence: titles, headings, and the anchor text of links can be indexed as separate fields and weighted more heavily in ranking. Markup languages also escape some characters as **entities**, such as `&lt;` for `<` and `&amp;` for `&`, which must be decoded back into characters before tokenization.
 - **PDF** describes where glyphs appear on a page, not the order in which they should be read. Unless the file is tagged with its logical structure, extractors must reconstruct reading order. In a two-column paper, reading straight across the page interleaves the two columns line by line. Extractors must also rejoin words hyphenated across line breaks, drop running headers, footers, and page numbers, and map ligature glyphs such as *ﬁ* back to their letters. A scanned PDF contains only images of pages and needs optical character recognition, which introduces its own errors.
 - **Office documents** are structured XML inside an archive, so their text is easier to extract, but embedded objects such as charts, images, and other documents need their own handling.
+
+Undecoded entities give a concrete example of an extraction error that reaches the index. The Reuters-21578 newswire collection, as distributed with the NLTK toolkit and used for experiments throughout this wiki, still contains the SGML entity `&lt;` wherever the original stories marked a company name with an angle bracket:
+
+```text
+NATIONAL AMUSEMENTS AGAIN UPS VIACOM &lt;VIA> BID
+  Viacom International Inc said &lt;National
+  Amusements Inc> has again raised the value of its offer for
+```
+
+The entity occurs 8,694 times in 6,067 of the 10,788 stories. A tokenizer that keeps runs of letters turns every occurrence into the term `lt`, which becomes the sixteenth most frequent term in the collection and appears in 56 percent of the documents, more than most genuine words (see the frequency chart in [[stop-words|stop words]]). It does no visible harm to a reader of the text, and it would go unnoticed in an index unless someone looked at the most frequent terms, which is one of the cheapest checks an indexer can run. The numbers were computed by the script `tools/experiments/textproc/delineation.py`.
 
 Extraction should also collect **metadata**: title, author, creation date, and language where the format records them. Metadata supports fielded search and filtering, but embedded fields are often missing, stale, or inherited from a template (a report whose author is whoever created the template), so they need checking before they are trusted. General-purpose toolkits such as Apache Tika bundle format detection and extraction for hundreds of formats behind one interface.
 
@@ -73,7 +114,47 @@ Most later stages are language-specific. A stop-word list, a stemmer, and a toke
 
 Language identification is a classification problem, and short sequences of characters are strong evidence for it. Cavnar and Trenkle (1994) built a profile of each language from its most frequent character **n-grams**, typically sequences of one to five characters, and classified a document by comparing its own n-gram profile with each language's. Sequences such as *th*, *ing*, and *the* are characteristic of English, *sch* and *ung* of German, *ção* of Portuguese. The method needs no dictionary and tolerates misspellings. Later identifiers replaced the profile comparison with statistical or neural classifiers, but most still use character or byte n-grams as their features. Scripts give an even simpler first cut: text in Cyrillic, Greek, Hangul, or Devanagari can be narrowed down from the Unicode code-point ranges alone.
 
+### The method worked through
+
+Cavnar and Trenkle's procedure is simple enough to follow by hand (1994, §3.1 and §3.2).
+
+**N-grams.** The text is split into tokens consisting only of letters and apostrophes. Each token is padded with a blank in front and blanks behind, written here as `_`, and every n-gram of one to five characters is taken from it. For the word *text* this gives the letters themselves and
+
+```text
+bigrams     _t  te  ex  xt  t_
+trigrams    _te tex ext xt_ t__
+4-grams     _tex text ext_ xt__ t___
+5-grams     _text text_ ext__ xt___ t____
+```
+
+The padding makes the beginnings and endings of words visible: `_t` records a word starting with *t*, and `e_` a word ending in *e*.
+
+**Profiles.** All n-grams in a text are counted and sorted by frequency, most frequent first, and only their order is kept. A language's profile is the top of this list for a sample of text in that language. Cavnar and Trenkle observed that the top 300 or so n-grams of a profile are almost always characteristic of the language, and that from about rank 300 onward they begin to describe the subject of the text instead; in their language tests they compared profiles of 100 to 400 n-grams. The reproduction here keeps 300. To reproduce the method, profiles were built here for nine languages from the first half of each language's translation of the Universal Declaration of Human Rights, about 5,000 characters each. The first entries of the English profile are the single letters *e t n a o i r s h l*, then `e_`, the end of a word in *e*. Single letters dominate the top of every profile, and the n-grams that most distinguish languages come a little further down.
+
+**The out-of-place distance.** A document's own profile is compared with each language profile. For every n-gram in the document's profile, the distance adds how far its rank there is from its rank in the language profile. An n-gram absent from the language profile adds a fixed maximum, here 300, the profile size; the paper leaves the exact value open. The language with the smallest total wins. The sentence *Everyone has the right to education.* has 152 distinct n-grams. The first eight, compared with the English and German profiles (ranks counted from 0):
+
+| n-gram | Rank in sentence | English rank | Adds | German rank | Adds |
+|---|---|---|---|---|---|
+| `e` | 0 | 0 | 0 | 0 | 0 |
+| `t` | 1 | 1 | 0 | 4 | 3 |
+| `h` | 2 | 8 | 6 | 7 | 5 |
+| `o` | 3 | 4 | 1 | 46 | 43 |
+| `_e` | 4 | 126 | 122 | 104 | 100 |
+| `_t` | 5 | 17 | 12 | absent | 300 |
+| `a` | 6 | 3 | 3 | 6 | 0 |
+| `e_` | 7 | 10 | 3 | 27 | 20 |
+
+Summed over all 152 n-grams, the distance is 20,332 to English and 33,797 to German. Most of the difference comes from absences: 44 of the sentence's n-grams are missing from the English profile and 103 from the German one, contributing 13,200 and 30,900. French is second-closest at 31,426. The method identifies a language mainly by which of its characteristic letter sequences a text contains, and only secondarily by how often.
+
+### Short texts and close relatives
+
 The method has known weaknesses. Accuracy falls sharply on very short texts, such as queries, social media posts, and titles, because they contain few n-grams (Baldwin and Lui, 2010). Closely related languages such as Spanish and Portuguese, or Malay and Indonesian, share many n-grams. And many documents mix languages: an English paper quoting German, an email in Spanish with an English signature, a web page in Hindi with English navigation. Systems that care about such documents identify language per passage rather than per file.
+
+The reproduction makes the first two weaknesses measurable. Snippets of whole words, at least a chosen number of characters long, were cut at random positions from the second half of each translation, which the profiles had not seen, and classified among the nine languages. Each run classified 50 snippets per language at each length, and 30 runs with different random seeds give the spread.
+
+{{figure: langid-length.svg | Share of text snippets assigned to the correct one of nine languages, against snippet length in characters, for the n-gram profile method. The line is the median over 30 seeded runs and the narrow band the interquartile range. Five-character snippets are identified correctly about 64 percent of the time, twenty-character snippets 85 percent, and 400-character snippets 97 percent, far above the 11 percent of guessing.}}
+
+At 20 characters, about the length of a typical search query, the median accuracy is 85 percent (interquartile range 84 to 86), rising to 97 percent at 400 characters. Nearly all of the errors are confusions between close relatives. At 20 characters, Malay and Indonesian were mistaken for each other 996 times over the 30 runs, Spanish for Portuguese 234 times, and German for Dutch 71 times. Even full sentences can be close calls. *Setiap orang berhak mendapat pendidikan* ('everyone has the right to education') is assigned to Malay with a distance of 25,808 against 26,289 for Indonesian, and every word in it is used in both languages. These numbers come from small profiles, so they are lower than those of production identifiers trained on far more text, but the shape is general. Cavnar and Trenkle reported 99.8 percent accuracy on Usenet articles using profiles of 400 n-grams (§4.3), and they found accuracy only slightly lower for articles under 300 bytes. Articles of that size are still long compared with a query. The script that produced the figure, `tools/experiments/textproc/delineation.py`, also prints the full distance tables.
 
 ## What counts as a document
 
@@ -90,7 +171,7 @@ Whatever the unit, each one receives a **document identifier**, the number used 
 
 ## Summary
 
-Before tokenization begins, a document has been decoded from bytes, extracted from its format, assigned a language, and cut into the units the index will return. Each of these steps can fail silently, and each failure removes words from the index or adds wrong ones. The next article, on [[tokenization|tokenization]], takes the decoded character sequence and splits it into tokens.
+Before tokenization begins, a document has been decoded from bytes, extracted from its format, assigned a language, and cut into the units the index will return. Each of these steps can fail silently, and each failure removes words from the index or adds wrong ones. The next article, on [[tokenization|tokenization]], takes the decoded character sequence and splits it into tokens. The [[stemming-and-lemmatization|stemming article]] ends by following one sentence through every stage, from its bytes to its index terms.
 
 ## References
 

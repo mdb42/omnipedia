@@ -47,6 +47,10 @@ jobs:
                         for m in re.finditer(r'\{\{\s*(figure|video|demo)\b[^\n]{0,40}', str(a['html']))]
           print('unexpanded shortcodes (each must be alone on its line):', unexpanded)
           assert not unexpanded
+          import pathlib
+          heavy = [(str(p), p.stat().st_size // 1024) for p in pathlib.Path('app/static/wiki').rglob('*') if p.is_file() and p.stat().st_size > 1024 * 1024]
+          print('wiki static files over 1 MB (rasterize dense artists in the figure script):', heavy)
+          assert not heavy
           "
 
       - name: Article text check (no tabs or control characters, which signal a mangled LaTeX escape)

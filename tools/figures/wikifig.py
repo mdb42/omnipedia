@@ -99,6 +99,10 @@ def save(fig, slug, name):
                     or len(coll.get_offsets()) > RASTER_POINTS
                     or len(coll.get_paths()) > RASTER_POINTS):
                 coll.set_rasterized(True)
+        for line in ax.lines:
+            n = len(line.get_xdata())
+            if n > 5000 or (n > RASTER_POINTS and line.get_marker() not in (None, '', 'None', ' ')):
+                line.set_rasterized(True)
     fig.savefig(path, format='svg', bbox_inches='tight', pad_inches=0.08, dpi=150, metadata={'Date': None})
     plt.close(fig)
     size = path.stat().st_size

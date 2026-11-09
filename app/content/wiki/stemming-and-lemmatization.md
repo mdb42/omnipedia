@@ -23,6 +23,20 @@ Word forms vary in two ways.
 
 **Lemmatization** reduces words to their dictionary form, the **lemma**, using a vocabulary and a morphological analysis of the word. It typically handles inflection only. Manning, Raghavan, and Schütze give examples: *am*, *are*, and *is* all lemmatize to *be*, and *car*, *cars*, *car's*, and *cars'* all lemmatize to *car*. A lemmatizer depends on the part of speech: *saw* is the lemma *saw* as a noun and *see* as a verb, and *meeting* is a noun in *the meeting ran late* and a form of *meet* in *we are meeting*. Resolving such cases needs part-of-speech information, which requires analyzing the sentence, not just the word.
 
+A real lemmatizer shows both the power and the dependence on part of speech. NLTK's interface to the WordNet lexical database takes a word and a part of speech and returns the lemma; the Porter stemmer takes only the word:
+
+| Word | Lemma as noun | Lemma as verb or adjective | Porter stem |
+|---|---|---|---|
+| are | are | be (verb) | `ar` |
+| meeting | meeting | meet (verb) | `meet` |
+| better | better | good (adjective) | `better` |
+| corpora | corpus | | `corpora` |
+| ran | | run (verb) | `ran` |
+| dying | | die (verb) | `dy` |
+| saw | saw | saw (verb) | `saw` |
+
+With the right part of speech, the lemmatizer handles exactly the irregular forms that defeat a stemmer: *are* to *be*, *better* to *good*, *corpora* to *corpus*, *ran* to *run*. With the wrong one it does nothing, so *are* treated as a noun stays *are*. The last row shows that even the part of speech is not always enough. *Saw* as a verb can be the past tense of *see* or the present tense of *saw* (to cut wood), WordNet lists both *saw* and *see* as possible verb lemmas, and NLTK's lemmatizer, which returns the shortest candidate without looking at the context, returns the first of the two equally short ones, *saw*. Only the sentence (*I saw her* or *they saw the logs*) decides.
+
 The usual trade-offs follow. Stemmers are fast, need no dictionary, and handle unknown words, but they make errors and produce stems that are not words. Lemmatizers produce real words and typically make fewer conflation errors, but need a lexicon, often need context to choose a part of speech, are usually slower, and merge fewer forms. For retrieval, where stems never need to be shown to anyone, stemming has been the usual choice.
 
 ## The main stemmers
@@ -61,6 +75,36 @@ Stemming makes two kinds of error, which Paice (1994) proposed measuring separat
 
 Reducing one error increases the other. A stemmer conservative enough to keep *university* and *universe* apart will also miss some legitimate merges. There is no setting that eliminates both.
 
+### Measuring conflation on a real vocabulary
+
+The trade-off can be measured by running several methods over the same vocabulary. The vocabulary here is every alphabetic word of two or more letters in Reuters-21578, lowercased: 28,390 distinct words. Besides the stemmers in the table above, the comparison includes Harman's (1991) **S stemmer**, which only removes plural endings by three rules (*-ies* to *-y*, *-es* to *-e*, and a final *-s* dropped, each with a few exceptions), and the WordNet lemmatizer applied without context, trying the noun, verb, and adjective readings in turn:
+
+| Method | Distinct terms | Reduction | Classes of two or more words | Largest class |
+|---|---|---|---|---|
+| None | 28,390 | | | |
+| S stemmer | 25,493 | 10.2% | 2,894 | 3 words |
+| WordNet lemmatizer | 22,763 | 19.8% | 3,498 | 8 words (*be*) |
+| Porter | 20,906 | 26.4% | 3,979 | 13 words (`oper`) |
+| Snowball English | 20,868 | 26.5% | 3,927 | 14 words (`oper`) |
+| Lancaster | 18,054 | 36.4% | 3,949 | 36 words (`fin`) |
+
+The classes themselves show what the numbers mean. These are the Reuters words, among those occurring at least three times, that each stemmer puts in the same class as a probe word:
+
+| Probe | Porter | Snowball | Lancaster |
+|---|---|---|---|
+| general | general, generally, generate, generated, generates, generating, generation, generic, generous | general, generale, generally | the Porter class plus gen, gene, generale, generalised |
+| operational | oper, operable, operate, operated, operates, operating, operation, operational, operations, operative, operator, operators | the same | the same plus op, ope, open, opened, opening, openness, opens, operatorship, operatorships |
+| news | new, news | news | new, newly, news |
+| ran | ran | ran | ran |
+
+Snowball's revised rules split *general* from *generate* and *generous*, which Porter's merge. Lancaster adds *open* to the class of *operate*, an error no query would want. And no stemmer connects *ran* to *run*, which the lemmatizer does.
+
+To count both kinds of error, the lemmatizer's output can serve as a rough reference. Two words are a **same-lemma pair** if the lemmatizer maps them to the same lemma, as with *policy* and *policies* or *is* and *are*. Among the 8,135 Reuters words that occur at least five times and appear in WordNet, there are 3,766 such pairs. For each stemmer, two quantities are counted: the share of same-lemma pairs that it leaves in different classes, an under-merging rate; and the number of pairs it merges although their lemmas differ. The second count mixes real over-stemming (*general* and *generous*) with derivational merges that are often wanted (*operate* and *operation*), so it measures aggressiveness rather than error.
+
+{{figure: stemmer-tradeoff.svg | For each method, the share of same-lemma word pairs it leaves apart (vertical axis) against the number of pairs it merges across different lemmas (horizontal axis), on the Reuters vocabulary. The S stemmer merges almost nothing extra but leaves 71 percent of inflected pairs apart. Porter and Snowball leave about 11 percent apart while merging about 2,000 cross-lemma pairs. Lancaster leaves slightly fewer apart, 10 percent, at the cost of over 6,000 extra merges.}}
+
+The figure shows the shape of the trade-off. Moving from the S stemmer to Porter cuts the under-merging rate from 70.7 percent to 11.0 percent for about 1,920 additional merges. Moving on to Lancaster gains less than one percentage point for more than 4,000 further merges. The pairs that every stemmer leaves apart are the irregular ones, led by forms of *be* and *have* and pairs such as *rise* and *rose*, which only a lemmatizer can join. (All numbers in this section come from `tools/experiments/textproc/stemming.py`; the S stemmer follows the rules as Harman lists them in a later report, applying them only to words of three or more letters (Harman, 1992).)
+
 ## Does stemming help retrieval?
 
 For English, the answer from experiments is that stemming helps somewhat on average, and the average hides large variation between queries.
@@ -75,10 +119,33 @@ Two refinements address over-stemming. **Corpus-based stemming** starts from an 
 
 Search libraries generally offer a choice. Lucene and Elasticsearch provide the Porter and Snowball stemmers, a lighter stemmer based on Krovetz's, and minimal stemmers that remove only plurals. Light stemming, or none, is a common default where precision matters. Neural retrieval models typically do not stem. They see text through [[tokenization|subword tokens]] and can learn from data that *running* and *ran* are related, which addresses the same problem by different means, though without a guarantee that every related form is matched. For a classical inverted index over English text, a conservative stemmer such as Porter or Snowball remains a reasonable default, provided documents and queries are analyzed consistently, most simply by applying the same stemmer to both.
 
+## The whole pipeline on one sentence
+
+Stemming is the last of the text-processing stages, so this is the place to follow one sentence through all of them, from its bytes to its index terms. The sentence is
+
+> The CEO’s résumé listed “state-of-the-art” operational ﬁndings.
+
+It was chosen to exercise each stage: a typographic apostrophe and curly quotation marks, two accented letters, a hyphenated phrase, the *ﬁ* ligature that PDF extraction often produces, function words, and endings for the stemmer. Each row of the table applies one stage to the output of the row before:
+
+| Stage | Result |
+|---|---|
+| Bytes (UTF-8) | 73 bytes for 63 characters. The six non-ASCII characters take 2 or 3 bytes each: ’ `E2 80 99`, é `C3 A9` (twice), “ `E2 80 9C`, ” `E2 80 9D`, ﬁ `EF AC 81` |
+| Decoded as Windows-1252 by mistake | The CEOâ€™s rÃ©sumÃ© listed â€œstate-of-the-artâ€� operational ï¬�ndings. |
+| Decoded correctly, then NFKC | The CEO’s résumé listed “state-of-the-art” operational findings. (only the ligature changes) |
+| Tokens (UAX #29) | `The` `CEO’s` `résumé` `listed` `state` `of` `the` `art` `operational` `findings` |
+| Case folded | `the` `ceo’s` `résumé` `listed` `state` `of` `the` `art` `operational` `findings` |
+| Diacritics and possessive removed | `the` `ceo` `resume` `listed` `state` `of` `the` `art` `operational` `findings` |
+| Stop words removed (Lucene's list) | `ceo` `resume` `listed` `state` `art` `operational` `findings` |
+| Porter stems | `ceo` `resum` `list` `state` `art` `oper` `find` |
+| WordNet lemmas, instead of stems | `ceo` `resume` `list` `state` `art` `operational` `finding` |
+
+The second row is the failure from the [[document-delineation|delineation article]] in a fuller form: the two bytes of each *é*, and the three bytes of each quotation mark and of the ligature, become separate wrong characters, and two bytes that Windows-1252 leaves undefined become replacement characters. With correct decoding, each later stage removes some distinctions. NFKC turns the ligature into *fi*, so that *findings* can match at all, and the tokenizer keeps *CEO’s* whole because it never breaks at an apostrophe between letters, which is why a separate rule must strip the possessive. Case folding, accent removal, and the stop list take the ten tokens down to seven terms. The stemmer then merges *operational* with every word in its large `oper` class, the over-stemming described above, while the lemmatizer leaves it alone but turns *findings* into *finding* rather than *find*, since it is a noun. Each of the seven final terms is what the [[inverted-index|inverted index]] records for this sentence, and a query reaches the sentence only if its own words pass through the same stages to the same terms. (The rows are computed by `tools/experiments/textproc/stemming.py`.)
+
 ## References
 
 - Braschler, M., and Ripplinger, B. (2004). How effective is stemming and decompounding for German text retrieval? *Information Retrieval*, 7(3–4), 291–316.
 - Harman, D. (1991). How effective is suffixing? *Journal of the American Society for Information Science*, 42(1), 7–15.
+- Harman, D. (1992). Automatic indexing. NIST Interagency Report 4873, table 3, "An 'S' stemmer". National Institute of Standards and Technology.
 - Hull, D. A. (1996). Stemming algorithms: A case study for detailed evaluation. *Journal of the American Society for Information Science*, 47(1), 70–84.
 - Krovetz, R. (1993). Viewing morphology as an inference process. In *Proceedings of SIGIR 1993*, 191–202.
 - Lovins, J. B. (1968). Development of a stemming algorithm. *Mechanical Translation and Computational Linguistics*, 11(1–2), 22–31.

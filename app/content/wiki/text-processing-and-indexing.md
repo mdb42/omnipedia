@@ -21,22 +21,22 @@ Throughout the topic the central trade-off is the one introduced in [[what-is-in
 ### Tokens and terms
 
 - [[tokenization|Tokenization]]: words, tokens, types, and terms; hyphens, apostrophes, numbers, and names; languages without spaces and with long compounds; and subword tokenization.
-- [[term-statistics|Term statistics: Zipf's law and Heaps' law]]: how term frequencies are distributed, how vocabulary grows with collection size, and what both laws imply for indexing.
+- [[term-statistics|Term statistics: Zipf's law and Heaps' law]]: how term frequencies are distributed, how vocabulary grows with collection size, both laws fitted to the Reuters-21578 news collection, why Heaps' law follows from Zipf's, and what both laws imply for indexing.
 - [[stop-words|Stop words]]: how stop lists are built, what removing common words gains and costs, and why web search largely abandoned them.
 - [[token-normalization|Token normalization]]: equivalence classes, case folding, accents and Unicode normalization, and asymmetric expansion.
 - [[stemming-and-lemmatization|Stemming and lemmatization]]: reducing words to shared stems or dictionary forms, the main stemming algorithms, and what experiments show about their effect on retrieval.
 - [[porter-stemmer|The Porter stemmer]]: the measure of a stem, the five steps of rules, and worked examples of the algorithm's successes and failures.
-- [[spelling-correction|Spelling correction and phonetic matching]]: edit distance, k-gram indexes, context-sensitive correction, and Soundex.
+- [[spelling-correction|Spelling correction and phonetic matching]]: edit distance and its dynamic-programming table (with an interactive demo), k-gram indexes on a real dictionary, the noisy channel model worked through, and Soundex.
 
 ### The inverted index
 
-- [[inverted-index|The inverted index]]: from the term-document incidence matrix to dictionaries and postings lists, building an index by sorting, and what each postings entry can store.
-- [[index-construction|Index construction]]: building indexes larger than memory with blocked sort-based and single-pass in-memory indexing, distributed indexing, and keeping an index up to date.
-- [[index-compression|Index compression]]: dictionary compression, gap encoding, variable byte and Elias gamma codes, and why compression makes search faster as well as smaller.
+- [[inverted-index|The inverted index]]: from the term-document incidence matrix to dictionaries and postings lists, building an index by sorting, dictionary lookup, and what each postings entry can store.
+- [[index-construction|Index construction]]: building indexes larger than memory with blocked sort-based and single-pass in-memory indexing, each traced on a small example, distributed indexing, and keeping an index up to date, with the merge costs simulated on a real collection.
+- [[index-compression|Index compression]]: dictionary compression, gap encoding, variable byte and Elias gamma codes worked bit by bit on real postings lists, sizes measured on a whole collection, and why compression makes search faster as well as smaller.
 
 ### Building one
 
-- [[building-an-indexing-pipeline|Building an indexing pipeline]]: the decisions in a working indexer, illustrated with my course homework, and what I would change.
+- [[building-an-indexing-pipeline|Building an indexing pipeline]]: the decisions in a working indexer, illustrated with my course homework and measured on a news collection, and what I would change.
 
 ## Related topics
 
