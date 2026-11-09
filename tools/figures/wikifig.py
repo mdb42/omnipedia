@@ -88,7 +88,20 @@ def save(fig, slug, name):
         raise ValueError('wiki figures are SVG')
     path = OUT / slug / name
     path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path, format='svg', bbox_inches='tight', pad_inches=0.08, metadata={'Date': None})
+    # Dense point clouds become an embedded image (axes and text stay vector):
+    # 10,000 vector dots made one figure 1.6 MB.
+    for ax in fig.axes:
+        for coll in ax.collections:
+            if len(coll.get_offsets()) > RASTER_POINTS:
+                coll.set_rasterized(True)
+    fig.savefig(path, format='svg', bbox_inches='tight', pad_inches=0.08, dpi=150, metadata={'Date': None})
     plt.close(fig)
-    print('wrote', path)
+    size = path.stat().st_size
+    print('wrote', path, f'({size // 1024} KB)')
+    if size > MAX_BYTES:
+        print(f'WARNING: {name} is over {MAX_BYTES // 1024} KB; thin the data or rasterize heavy artists')
     return path
+
+
+RASTER_POINTS = 500
+MAX_BYTES = 300 * 1024

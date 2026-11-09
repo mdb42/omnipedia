@@ -30,6 +30,34 @@ Suppose $A$ algorithms are compared on one test problem using $M$ indicators, wi
 
 Step 5 is the [[nsga-ii|non-dominated sorting]] used by NSGA-II (Deb, Pratap, Agarwal, and Meyarivan, 2002), applied to runs rather than to candidate solutions. Level 1 holds the runs whose indicator vectors no other run dominates; level 2 holds those dominated only by level-1 runs; and so on. Step 6 produces an $A \times L$ count matrix, where $L$ is the number of levels and each row sums to $R$. For several problems, the paper sorts each problem separately and adds the count matrices level by level, so that level 1 means "on the first level of its own problem".
 
+### The method at its smallest
+
+Before the paper's own example, it helps to watch steps 3 to 6 on a case small enough to sort by hand. The case is mine, with numbers chosen to make a point rather than produced by any real optimizer. Two algorithms, X and Y, are each run four times, and each run is scored on two indicators, [[hypervolume-and-generational-distance|GD and IGD]], both to be minimized. Step 4 stacks the eight runs into eight two-dimensional points:
+
+| Run | GD | IGD | Dominated by | Level |
+|---|---|---|---|---|
+| $x_1$ | 0.02 | 0.20 | none | 1 |
+| $x_2$ | 0.20 | 0.03 | none | 1 |
+| $x_3$ | 0.30 | 0.30 | $x_1, x_2, y_1, y_2, y_3, y_4$ | 3 |
+| $x_4$ | 0.40 | 0.45 | every other run | 4 |
+| $y_1$ | 0.08 | 0.08 | none | 1 |
+| $y_2$ | 0.10 | 0.12 | $y_1$ | 2 |
+| $y_3$ | 0.12 | 0.10 | $y_1$ | 2 |
+| $y_4$ | 0.09 | 0.15 | $y_1$ | 2 |
+
+Step 5 sorts them. No run is better than $x_1$ on GD, none is better than $x_2$ on IGD, and nothing is better than $y_1$ on both, so these three are mutually non-dominated and form level 1. Removing them leaves $y_2$, $y_3$ and $y_4$ undominated: each is beaten only by $y_1$. They form level 2. Then $x_3$, which every Y run beats on both indicators, forms level 3, and $x_4$, worse than $x_3$ on both, forms level 4.
+
+{{figure: small-example.svg | The eight runs of X (circles) and Y (squares) in indicator space, both axes to be minimized. Each staircase bounds the region dominated by one level. X has two specialist runs on level 1, one excellent on GD and one on IGD, and two poor runs on levels 3 and 4; Y has one run on level 1 and three close behind it on level 2.}}
+
+Step 6 counts each algorithm's runs per level:
+
+| | Level 1 | Level 2 | Level 3 | Level 4 |
+|---|---|---|---|---|
+| X | 2 | 0 | 1 | 1 |
+| Y | 1 | 3 | 0 | 0 |
+
+X has more runs on the first level, and Y has no run below the second. Which is better depends on how the levels are weighed, and that is the job of the ranking rules. The section after next returns to X and Y with all four rules.
+
 ### Four ranking rules
 
 The count matrix must still be turned into a ranking. The paper's example has two algorithms, each with 31 runs:
@@ -59,7 +87,22 @@ The cumulative counts are $20, 30, 31$ for $a_1$ and $15, 29, 31$ for $a_2$, wit
 
 $$\text{Adaptive}(a_1) = \tfrac{20}{35} + \tfrac{30}{59} + \tfrac{31}{62} = 1.58, \qquad \text{Adaptive}(a_2) = \tfrac{15}{35} + \tfrac{29}{59} + \tfrac{31}{62} = 1.42.$$
 
-All four rules prefer $a_1$ here. They differ in how much the lower levels count: nothing unless there is a tie under the Olympic rule, a little under the exponential rule, and steadily under the linear rule. The paper presents the method as free of parameters and scalable, since any number of algorithms, runs, and indicators can be included without new settings, and as applicable to any setting where several metrics must be combined into one ranking.
+All four rules prefer $a_1$ here. They differ in how much the lower levels count: nothing unless there is a tie under the Olympic rule, a little under the exponential rule, and steadily under the linear rule.
+
+### When the rules disagree
+
+The paper's example is one where every rule agrees. X and Y, from the small example above, are one where they do not. With $L = 4$ levels, the linear weights are 4, 3, 2, 1 and the exponential weights $1, \tfrac{1}{2}, \tfrac{1}{4}, \tfrac{1}{8}$. The cumulative counts are $2, 2, 3, 4$ for X and $1, 4, 4, 4$ for Y, with totals $3, 6, 7, 8$. Rounded to four decimals:
+
+| Rule | X | Y | Winner |
+|---|---|---|---|
+| Olympic (level-1 count) | 2 | 1 | X |
+| Linear | $2 \cdot 4 + 0 \cdot 3 + 1 \cdot 2 + 1 \cdot 1 = 11$ | $1 \cdot 4 + 3 \cdot 3 = 13$ | Y |
+| Exponential | $2 + 0 + \tfrac{1}{4} + \tfrac{1}{8} = 2.375$ | $1 + \tfrac{3}{2} = 2.5$ | Y |
+| Adaptive | $\tfrac{2}{3} + \tfrac{2}{6} + \tfrac{3}{7} + \tfrac{4}{8} = 1.9286$ | $\tfrac{1}{3} + \tfrac{4}{6} + \tfrac{4}{7} + \tfrac{4}{8} = 2.0714$ | Y |
+
+The Olympic rule rewards X's two specialist runs and ignores everything else, since the level-1 counts differ. The other three rules see that half of X's runs are poor and prefer Y's consistency. The average of the four ranks, the paper's recommended summary, puts Y first: Y's mean rank is $(2 + 1 + 1 + 1)/4 = 1.25$ and X's is 1.75. The same tension decides the middle of the paper's overall ranking, as the experiments below show. The script `tools/experiments/evolution/pareto_ranking.py` computes this example in its part 4.
+
+The paper presents the method as free of parameters and scalable, since any number of algorithms, runs, and indicators can be included without new settings, and as applicable to any setting where several metrics must be combined into one ranking.
 
 ## The experiments
 
@@ -69,7 +112,11 @@ The paper ranks the ten algorithms entered in the 2018 IEEE CEC competition on m
 
 **One number of objectives at a time.** Summing the counts over the 15 problems gives 300 runs per algorithm. At 10 objectives CVEA3 had the most level-1 runs, 274. At 15 objectives fastCAR had the most, 238, and ranked first under all four rules. HHcMOEA, with 232 level-1 runs, was second by the Olympic rule but sixth by the linear rule, because 40 of its runs sat on levels 6 to 12.
 
-**Overall.** Summing over all 45 problem instances gives 900 runs per algorithm spread over at most 18 levels. FastCAR and HHcMOEA each had 747 runs on level 1; the Olympic rule separates them at level 2, where fastCAR had 83 and HHcMOEA 53. The overall ranks were:
+**Overall.** Summing over all 45 problem instances gives 900 runs per algorithm spread over at most 18 levels. FastCAR and HHcMOEA each had 747 runs on level 1; the Olympic rule separates them at level 2, where fastCAR had 83 and HHcMOEA 53.
+
+{{figure: table-iv-levels.svg | Where each algorithm's 900 runs fall, from the level counts in the paper's Table IV, with the algorithms in order of their average rank (in parentheses). Each bar accumulates runs from level 1 at the left to level 18 at the right, and the number at the end is the runs on levels 7 to 18. The axis starts at 400 runs. FastCAR and HHcMOEA tie on level 1, but HHcMOEA has twice as many runs in the deep tail. AGE-II has more level-1 runs than KnEA and AMPDEA, which ranks it above them under the Olympic rule, but its 29 runs on level 7 or below drop it to seventh under the linear and adaptive rules.}}
+
+The overall ranks were:
 
 | Rule | AGE-II | AMPDEA | BCE-IBEA | CVEA3 | fastCAR | HHcMOEA | KnEA | RPEA | RSEA | RVEA |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -114,6 +161,8 @@ To see the method at work on a case where the answer is known, the script `tools
 - **Erratic:** $x$ evenly spaced with $N(0, 0.01)$ jitter; on each run, with probability one half, $o = 0.005 + \lvert N(0, 0.005) \rvert$, otherwise $o = 0.12 + \lvert N(0, 0.005) \rvert$.
 - **Weak:** $x$ uniform on $[0.2, 0.8]$, $o = 0.10 + \lvert N(0, 0.02) \rvert$; behind the front and covering its middle.
 
+{{figure: example-runs.svg | The five hypothetical algorithms in objective space. Large markers are each algorithm's first run, small faint markers its other nine. Narrow hugs the front but covers only a stretch of it, Wide and Weak stay behind it, Random covers it unevenly, and Erratic's runs are either on the front or well behind it.}}
+
 The median indicator values over the ten runs were:
 
 | | HV | GD | IGD | SP | Δ |
@@ -134,6 +183,16 @@ Random has the best hypervolume and IGD, the two indicators that combine closene
 | Erratic | 2 | 3 | 3 | 2 | 0 | 0 |
 | Weak | 0 | 0 | 1 | 2 | 5 | 2 |
 
+With six levels, the linear weights run from 6 down to 1. The scores, with the exponential and adaptive ones rounded to four decimals, are:
+
+| | Linear | Exponential | Adaptive |
+|---|---|---|---|
+| Narrow | 54 | 7.0000 | 2.2377 |
+| Erratic | 45 | 4.5000 | 1.5552 |
+| Wide | 37 | 2.6250 | 0.9893 |
+| Random | 32 | 1.5625 | 0.7405 |
+| Weak | 22 | 0.8750 | 0.4774 |
+
 All four rules agree on Narrow, Erratic, Wide, Random, Weak, in that order. Ranking by each indicator alone, using the mean over the ten runs as the competition did, gives quite different orders:
 
 | Ranked by | Narrow | Wide | Random | Erratic | Weak |
@@ -146,6 +205,8 @@ All four rules agree on Narrow, Erratic, Wide, Random, Weak, in that order. Rank
 | Δ | 5 | 2 | 3 | 1 | 4 |
 
 The method puts Narrow first, although Narrow is worst on IGD and Δ and fourth on hypervolume. The reason is GD. Narrow's largest GD over its ten runs, 0.0081, is smaller than the smallest GD of any run by any other algorithm, 0.0121. A run of another algorithm can dominate a Narrow run only by being no worse on every indicator, including GD, so no Narrow run is dominated by another algorithm's run, and every one of them sits on level 1 or 2, where only other Narrow runs dominate it. This is the exploit the paper warns of, produced here without any tuning, by an algorithm that simply converges to a small part of the front. Removing GD and sorting on the other four indicators moves Narrow to third and Erratic to first, under all four rules.
+
+{{figure: indicator-space.svg | Two projections of the fifty runs' indicator vectors. Left: GD against IGD. Every Narrow run lies to the left of every other run, so no other algorithm's run can be at least as good on GD, and none can dominate a Narrow run, however poor its IGD. Right: hypervolume against IGD, the competition's two indicators. The runs lie roughly along one curve, because both indicators reward closeness and coverage together, so sorting on these two alone gives 29 levels, nearly a total order, with Erratic's best runs on the first three.}}
 
 Random, the best algorithm by the two indicators that measure closeness and coverage together, ranks fourth. Every one of its ten runs is dominated by at least one of Erratic's runs, which is better on all five indicators at once; Erratic's own five poor runs are in turn dominated by runs of Wide. With only the hypervolume and IGD, the competition's two indicators, the sort gives 29 levels, nearly a total order of the 50 runs. Random then rises to second under three rules, behind Erratic, and to first under the linear rule.
 

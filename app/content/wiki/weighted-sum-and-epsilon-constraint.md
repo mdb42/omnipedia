@@ -25,6 +25,13 @@ Its basic results (Miettinen, 1999, Part II, §3.1): a minimizer is weakly Paret
 
 The geometry explains both results. In objective space, with two objectives, the points of equal weighted sum $w_1 f_1 + w_2 f_2 = c$ form a straight line with slope $-w_1 / w_2$. Minimizing the sum means sliding that line toward the origin, keeping its slope, until it last touches the attainable set $Z$. The touching point is the solution. The weights fix only the direction of the line. A point is reachable exactly when some line touches $Z$ there and has all of $Z$ on one side.
 
+Two worked cases show the picture in numbers. Take $w = 0.5$, so the lines have slope $-1$.
+
+- On the convex front $f_2 = 1 - \sqrt{f_1}$, the sum along the front is $0.5 f_1 + 0.5 (1 - \sqrt{f_1})$. Its derivative with respect to $f_1$ is $0.5 - 0.25 / \sqrt{f_1}$, which is zero at $\sqrt{f_1} = 0.5$. The minimizer is $(f_1, f_2) = (0.25, 0.5)$ and the minimum is $0.375$. The line $0.5 f_1 + 0.5 f_2 = 0.375$ touches the front there and nowhere else, and lies below it everywhere else, since the front is convex.
+- On the nonconvex front $f_2 = 1 - f_1^2$, the sum along the front is $0.5 f_1 + 0.5 (1 - f_1^2)$. Its second derivative is $-1$, so it is a concave function of $f_1$ and has no interior minimum: its smallest value on $[0, 1]$ is at an end. Both ends give $0.5$, and the midpoint $f_1 = 0.5$ gives $0.625$, which is worse. The line $0.5 f_1 + 0.5 f_2 = 0.5$ is the chord from $(0, 1)$ to $(1, 0)$. The same holds for every $w$: the second derivative of $w f_1 + (1 - w)(1 - f_1^2)$ is $-2(1 - w) \le 0$, so only the ends can win. At $w = 0.3$ the end values are $0.70$ at $f_1 = 0$ and $0.30$ at $f_1 = 1$, and $(1, 0)$ wins outright.
+
+{{figure: weighted-sum-geometry.svg | Level lines of the weighted sum, with the attainable set shaded. Left: on the convex ZDT1 front, the line of slope −1 (w = 0.5) slides toward the origin until it touches the front at (0.25, 0.5). Right: on the nonconvex ZDT2 front, the w = 0.5 line is the chord between the two ends and touches the front only there, and the w = 0.3 line touches only (1, 0). The shaded lens between the chord and the curve shows the interior of the front, which lies behind the chord for every slope and is never reached.}}
+
 ### Why only the convex hull is reachable
 
 The **convex hull** of the front is the smallest convex set containing it. A front point is reachable when it lies on the lower-left boundary of that hull, the part facing the ideal point, where a supporting line of the kind just described can touch it. Points of a concave stretch of the front, such as the curve in the opening example, lie on the far side of the hull, behind the chord that joins the ends of the stretch. They cannot be reached.
@@ -47,6 +54,26 @@ $$f_1 = \left(\frac{1 - w}{2w}\right)^2,$$
 
 clipped to $f_1 = 1$ when this exceeds 1, which happens for every $w \le 1/3$. With 101 weights $w = 0, 0.01, \dots, 1$, the script below finds that 34 weights land on the single endpoint $f_1 = 1$, 8 land in $0.5 \le f_1 < 1$, 20 in $0.1 \le f_1 < 0.5$, and 39 in $0 \le f_1 < 0.1$. Half the range of $f_1$ receives 8 distinct solutions; the first tenth receives 39. Rescaling the objectives changes which weights land where but does not remove the effect, since any rescaling of a curved front still has slopes concentrated somewhere. Das and Dennis (1998) later proposed normal-boundary intersection, which spaces points evenly on the convex hull of the single-objective optima and intersects the front with lines normal to that hull, to obtain an even spread.
 
+### Units decide what a weight means
+
+A weight multiplies a quantity measured in some unit, so the same weight means different things in different units. The [[pareto-dominance|cantilever beam]] shows this. Its front is $f_2 = K / f_1^2$ with $K = 0.3940$, weight $f_1$ in kilograms between 0.4394 and 3.0631, and deflection $f_2$ in millimetres. Minimizing $w f_1 + (1 - w) K / f_1^2$, the derivative $w - 2(1 - w) K / f_1^3$ vanishes at
+
+$$f_1 = \left( \frac{2 (1 - w) K}{w} \right)^{1/3},$$
+
+clipped to the front's range. Measuring weight in grams multiplies $f_1$ by 1000 inside the sum, which divides the expression in the brackets by 1000. Normalizing each objective by its range on the front, as described in [[pareto-dominance|Pareto dominance]], multiplies the expression in the brackets by the ratio of the weight range to the deflection range, $2.6237 / 1.9989 = 1.3126$. The script `tools/experiments/evolution/scalarization_beam.py` evaluates the closed form and confirms each value by direct search over 2,000,001 evenly spaced beam weights $f_1$ along the front. Whatever units the sum uses, the table reports the chosen beam in kilograms and millimetres, rounded to four decimals:
+
+| $w$ | kg and mm: weight, deflection | normalized: weight, deflection | g and mm: weight |
+|---|---|---|---|
+| 0.1 | 1.9212, 0.1067 | 2.1035, 0.0890 | 0.4394 |
+| 0.3 | 1.2251, 0.2625 | 1.3413, 0.2190 | 0.4394 |
+| 0.5 | 0.9236, 0.4618 | 1.0113, 0.3852 | 0.4394 |
+| 0.7 | 0.6964, 0.8124 | 0.7625, 0.6777 | 0.4394 |
+| 0.9 | 0.4440, 1.9981 | 0.4862, 1.6668 | 0.4394 |
+
+Kilograms and normalized units give similar answers here, because the two objectives happen to have ranges of similar size. In grams, the weight term swamps the deflection term, and every $w$ from 0.0092 upward returns the lightest beam. Nothing about the beam changed; only the unit did. Normalizing before weighting removes the dependence on units, but the weights still express a trade-off between normalized quantities, which a decision maker has to interpret.
+
+{{figure: beam-units.svg | The beam's Pareto front with the weighted-sum solutions for w = 0.1, 0.3, 0.5, 0.7 and 0.9. In kilograms and millimetres (circles, labelled with w) and in normalized units (squares) the five weights spread along the front. With weight measured in grams, all five land on the lightest beam (triangle).}}
+
 ## The ε-constraint method
 
 The **ε-constraint method**, usually credited to Haimes, Lasdon, and Wismer (1971), keeps one objective and turns the others into constraints:
@@ -54,6 +81,23 @@ The **ε-constraint method**, usually credited to Haimes, Lasdon, and Wismer (19
 $$\min_{\mathbf{x} \in S} \; f_\ell(\mathbf{x}) \quad \text{subject to} \quad f_j(\mathbf{x}) \le \varepsilon_j \text{ for all } j \ne \ell.$$
 
 Its results (Miettinen, 1999, Part II, §3.2): every minimizer is weakly Pareto optimal, and a unique minimizer is Pareto optimal. A point $\mathbf{x}^*$ is Pareto optimal if and only if it solves the ε-constraint problem for every choice of $\ell$, with $\varepsilon_j = f_j(\mathbf{x}^*)$. In particular, every Pareto-optimal point can be found, whether or not the problem is convex. Geometrically, the constraint cuts off the part of objective space beyond $\varepsilon$, and the minimizer is the best remaining point in the kept objective. Nothing in that operation depends on the front's curvature.
+
+On the nonconvex front $f_2 = 1 - f_1^2$, keeping $f_2$ and bounding $f_1 \le 0.5$ asks for the lowest $f_2$ among points with $f_1$ at most 0.5. Since $f_2$ falls as $f_1$ rises along the front, the answer sits on the bound: $(0.5, 0.75)$, a point in the middle of the stretch that no weighted sum can reach.
+
+{{figure: epsilon-constraint.svg | The ε-constraint method on the nonconvex ZDT2 front with ε = 0.5. The constraint f1 ≤ 0.5 removes the grey part of objective space, and minimizing f2 over what remains moves straight down the line f1 = 0.5 to the front at (0.5, 0.75).}}
+
+The constraint form is also how engineers often state the problem in the first place. For the [[pareto-dominance|cantilever beam]], "the lightest beam that deflects at most $\varepsilon$" keeps weight as the objective and bounds deflection. On the front $f_2 = 0.3940 / f_1^2$, the bound is active at the optimum, so the answer is $f_1 = \sqrt{0.3940 / \varepsilon}$, and the diameter at $l = 200$ mm follows from the weight. From `scalarization_beam.py`:
+
+| ε (mm) | Weight (kg) | Diameter (mm) |
+|---|---|---|
+| 2.00 | 0.4438 | 19.03 |
+| 1.00 | 0.6277 | 22.63 |
+| 0.50 | 0.8877 | 26.92 |
+| 0.25 | 1.2553 | 32.01 |
+| 0.10 | 1.9849 | 40.25 |
+| 0.05 | 2.8070 | 47.86 |
+
+Halving the allowed deflection multiplies the weight by $\sqrt{2} = 1.414$ each time, which the table shows from 2 mm down to 0.25 mm. A bound of 2.0409 mm or more, the nadir deflection, returns the lightest feasible beam, and a bound below 0.0420 mm, the ideal deflection, has no feasible solution.
 
 The method has its own costs. The bounds must be chosen within the range of the front, between the [[pareto-dominance|ideal and nadir]] values: a bound below the ideal value makes the problem infeasible, and one above the nadir value has no effect. With $M$ objectives, a grid of $k$ values per constrained objective needs $k^{M-1}$ solves, many of them infeasible or redundant. The added constraints make each subproblem harder for some solvers than an unconstrained one. And even spacing of $\varepsilon$ gives even spacing in the constrained objective, not along the front, so steep parts of the front are sampled sparsely.
 
@@ -64,6 +108,10 @@ A third family measures distance to a reference point rather than a weighted tot
 $$\min_{\mathbf{x} \in S} \; \max_{i = 1, \dots, M} \; w_i \big(f_i(\mathbf{x}) - z_i^{**}\big).$$
 
 Its level sets are the corners of boxes centered on the reference point, not straight lines, so they can reach into a concave stretch of the front. Every Pareto-optimal point is a solution for some positive weights, convex or not, but a solution may be only weakly Pareto optimal (Miettinen, 1999, Part II, §3.4). Adding a small term $\rho \sum_i (f_i - z_i^{**})$, with $\rho > 0$, gives the **augmented Tchebycheff** problem, whose solutions are Pareto optimal; the price is that, for a given $\rho$, Pareto-optimal points where the trade-off rate between objectives is very large may no longer be reachable (Miettinen, 1999, Part II, §3.4).
+
+The equal-weight case can be solved by hand. With $w_1 = w_2 = 0.5$ and the reference point at the ideal point $(0, 0)$, as in the sweep below, the problem is to minimize $0.5 \max(f_1, f_2)$ along the front. Moving along the front, $f_1$ rises while $f_2$ falls, so the larger of the two is smallest where they are equal: the solution lies where the front crosses the diagonal $f_1 = f_2$. On $f_2 = 1 - f_1^2$, setting $f_1 = 1 - f_1^2$ gives $f_1^2 + f_1 - 1 = 0$, whose positive root is $f_1 = (\sqrt{5} - 1)/2 = 0.6180$. On $f_2 = 1 - \sqrt{f_1}$, substituting $t = \sqrt{f_1}$ gives $t^2 + t - 1 = 0$, the same equation, so $t = 0.6180$ and $f_1 = t^2 = 0.3820$. Other weights tilt the diagonal: the corner of the level set moves along the ray $w_1 f_1 = w_2 f_2$, and on a connected front such as these the solution is where that ray meets the front, whatever the front's curvature.
+
+{{figure: tchebycheff.svg | The weighted Tchebycheff method on the nonconvex ZDT2 front with equal weights and reference point (0, 0). Its level sets are L-shaped: the upper and right edges of squares whose lower-left corner is the reference point, so their outer corners lie on the diagonal (dotted). Shrinking the square until it last touches the attainable set stops at (0.618, 0.618), where the diagonal meets the front, a point the weighted sum cannot reach.}}
 
 Wierzbicki (1980) generalized this into **achievement scalarizing functions**. The decision maker supplies a reference point $\mathbf{q}$ of aspiration levels, the objective values he or she would like to reach, and the method minimizes a function such as
 
@@ -86,6 +134,8 @@ The script `tools/experiments/evolution/scalarization.py` in the site repository
 | Weighted sum | 8 | 34.1% | 2 | 100.0% |
 | ε-constraint | 11 | 22.7% | 11 | 14.5% |
 | Augmented Tchebycheff | 11 | 20.1% | 11 | 12.0% |
+
+{{figure: scalarization-sweep.svg | Where eleven evenly spaced parameter values land on each front, one row per method. The weighted sum bunches its eight distinct ZDT1 solutions near f1 = 0 and reaches only the two ends of ZDT2. The ε-constraint points are evenly spaced in f1, so they thin out where the front is steep. The Tchebycheff points are the most evenly spread along both curves.}}
 
 On the convex front, the weighted sum reaches eight distinct points: four weights ($w \le 0.3$) all give the endpoint $(1, 0)$, and the others give $f_1$ = 0.5625, 0.25, 0.1111, 0.0459, 0.0156, 0.0031 and 0, crowding toward $f_1 = 0$. On the nonconvex front it reaches only the two endpoints, so the gap between them is the whole front. The ε-constraint method reaches $f_1 = \varepsilon$ exactly on both problems, which is even in $f_1$ but leaves its largest gap where the front is steepest: near $f_1 = 0$ on ZDT1, where $f_2$ falls from 1 to 0.6838 between the first two points, and near $f_1 = 1$ on ZDT2. The Tchebycheff weights give the most even spread of the three on both fronts. With equal weights its solution is the point where $f_1 = f_2$: 0.3820 on ZDT1 and 0.6180 on ZDT2, which are $1/\varphi^2$ and $1/\varphi$ for the golden ratio $\varphi$, and which the mirror symmetry maps onto each other.
 
