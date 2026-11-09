@@ -87,7 +87,7 @@ The usual explanation for LSI is that it retrieves relevant documents that share
 
 A plausible reading is that the projection changes how much each match counts. In the full space, a match on a rare term that happens to appear in the query carries a large IDF weight even if the document is about something else. In the reduced space, a term counts through the dimensions it loads on, so a match on terms central to the query's subject, and supported by the document's other terms, counts for more than an isolated match. This is a form of smoothing, related in spirit to [[pseudo-relevance-feedback|pseudo-relevance feedback]], which also raised MAP on Cranfield, from 0.307 to 0.324, by using the vocabulary of documents that match well.
 
-Cranfield is small and confined to one field, where patterns of co-occurrence are strong and consistent. On larger and more varied collections, results have been more modest. In Dumais's experiments on TREC, LSI achieved precision at or above that of the median participant, was the top system on about a fifth of the topics, and was reported slightly better on average than standard vector space retrieval at about 350 dimensions (Dumais, 1995; Manning, Raghavan, and Schütze, 2008, §18.4). The textbook also notes cases where it fell short of conventional indexing.
+Cranfield is small and confined to one field, where patterns of co-occurrence are strong and consistent. On larger and more varied collections, results have been more modest. In Dumais's experiments on TREC, LSI achieved precision at or above that of the median participant, its best routing run had the top score on about a fifth of the topics, and it was reported slightly better on average than standard vector space retrieval at about 350 dimensions (Dumais, 1993, 1995; Manning, Raghavan, and Schütze, 2008, §18.4). The textbook also notes cases where it fell short of conventional indexing.
 
 ## Costs and limits
 
@@ -101,7 +101,7 @@ The experiments are `iir_lsi.py` and `cranfield_lsi.py` in `tools/experiments/to
 ## References
 
 - Deerwester, S., Dumais, S. T., Furnas, G. W., Landauer, T. K., and Harshman, R. (1990). Indexing by latent semantic analysis. *Journal of the American Society for Information Science*, 41(6), 391–407.
-- Dumais, S. T. (1995). Latent semantic indexing (LSI): TREC-3 report. In *Proceedings of the Third Text REtrieval Conference (TREC-3)*. NIST Special Publication 500-225.
-- Dumais, S. T. (1993). LSI meets TREC: A status report. In *Proceedings of the First Text REtrieval Conference (TREC-1)*. NIST Special Publication 500-207.
+- Dumais, S. T. (1993). LSI meets TREC: A status report. In *Proceedings of the First Text REtrieval Conference (TREC-1)*, 137–152. NIST Special Publication 500-207.
+- Dumais, S. T. (1995). Latent semantic indexing (LSI): TREC-3 report. In *Proceedings of the Third Text REtrieval Conference (TREC-3)*, 219–230. NIST Special Publication 500-225.
 - Eckart, C., and Young, G. (1936). The approximation of one matrix by another of lower rank. *Psychometrika*, 1(3), 211–218.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, chapter 18. Cambridge University Press.

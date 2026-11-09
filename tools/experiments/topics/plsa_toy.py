@@ -8,7 +8,7 @@ C = np.array([[1, 0, 1, 0, 0, 0],
               [1, 0, 0, 1, 1, 0],
               [0, 0, 0, 1, 0, 1]], dtype=float)   # n(w, d)
 M, N = C.shape; K = 2
-best = None
+best, lls = None, []
 for seed in range(20):
     rng = np.random.default_rng(seed)
     pw_z = rng.random((M, K)); pw_z /= pw_z.sum(0)          # P(w|z)
@@ -22,8 +22,9 @@ for seed in range(20):
         pz_d = weighted.sum(0); pz_d /= pz_d.sum(0)
     ll = float((C * np.log((pw_z @ pz_d) + 1e-300)).sum())
     if best is None or ll > best[0]: best = (ll, pw_z.copy(), pz_d.copy(), seed)
-    if seed < 5: print(f"seed {seed}: log-likelihood {ll:.4f}")
+    print(f"seed {seed}: log-likelihood {ll:.4f}"); lls.append(round(ll, 2))
 ll, pw_z, pz_d, seed = best
+print("distinct solutions (log-likelihood):", sorted(set(lls), reverse=True))
 print(f"best of 20 starts (seed {seed}): log-likelihood {ll:.4f}")
 for k in range(K):
     print(f"topic {k}: " + ", ".join(f"{t} {p:.2f}" for t, p in sorted(zip(terms, pw_z[:, k]), key=lambda x: -x[1])))

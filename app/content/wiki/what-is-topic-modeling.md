@@ -9,7 +9,7 @@ A collection of news stories contains thousands of distinct words, but far fewer
 
 ## The problem topic models address
 
-The retrieval models of earlier topics match words. Two failures follow from that, and both are as old as automatic indexing (Deerwester, Dumais, Furnas, Landauer, and Harshman, 1990):
+The retrieval models of earlier topics match words. Two failures follow from that, and both motivated latent semantic indexing (Deerwester, Dumais, Furnas, Landauer, and Harshman, 1990; Manning, Raghavan, and Schütze, 2008, §18.4):
 
 - **Synonymy.** Different words can mean the same thing. A query for *car* misses documents that say only *automobile*, and a searcher's word for a concept often differs from an author's. Furnas, Landauer, Gomez, and Dumais (1987) found that two people spontaneously chose the same word for the same thing less than 20 percent of the time.
 - **Polysemy.** The same word can mean different things. A query for *jaguar* matches documents about the animal, the car, and the operating system, which share the word but nothing else.
@@ -38,9 +38,9 @@ The topics also differ from the categories of [[text-classification-problem|clas
 The probabilistic models work with word counts, so documents are represented as **bags of words**, ignoring order. Preparation follows the [[text-processing-and-indexing|text processing]] pipeline with a few differences in emphasis:
 
 - **Stop words matter more.** Words such as *the* and *said* appear in nearly every document. A topic model will otherwise spread them across all topics or gather them into a topic of their own. Collections usually need additional, collection-specific stop words. For Reuters, abbreviations such as *mln*, *dlrs*, and *pct* were removed as well.
-- **Very rare and very common words are usually dropped.** A word in two documents cannot establish a co-occurrence pattern, and a word in half of them distinguishes nothing.
+- **Very rare and very common words are usually dropped.** A word in two documents gives too little evidence of a co-occurrence pattern, and a word in half of them distinguishes nothing.
 - **Stemming is often skipped.** It reduces the vocabulary, but stemmed words make topics harder to read, and readability is the point of many applications.
-- **Weighting depends on the model.** LSI is usually applied to [[tf-idf|TF-IDF]] weighted vectors. LDA and pLSA model raw counts, since their probabilities are defined over word occurrences.
+- **Weighting depends on the model.** LSI is usually applied to weighted vectors, such as [[tf-idf|TF-IDF]]. LDA and pLSA model raw counts, since their probabilities are defined over word occurrences.
 
 ## What topic models are used for
 

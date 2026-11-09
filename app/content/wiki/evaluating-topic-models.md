@@ -15,7 +15,7 @@ $$\mathrm{perplexity} = \exp\left( - \frac{\sum_d \log p(\mathbf{w}_d)}{\sum_d N
 
 where $\mathbf{w}_d$ is the sequence of words in held-out document $d$ and $N_d$ its length. Lower is better. A perplexity of 2,000 means the model is, on average, as uncertain about each word as if it were choosing uniformly among 2,000 equally likely words.
 
-Computing $p(\mathbf{w}_d)$ for LDA is itself hard, since it requires averaging over all possible topic proportions for the document. Wallach, Murray, Salakhutdinov, and Mimno (2009) compared methods for estimating it and found that several in common use were badly biased. Many implementations, including scikit-learn's, report perplexity computed from a variational lower bound on the likelihood, which gives an upper bound on the true perplexity rather than the value itself. scikit-learn's bound also includes a corpus-wide term for the topic-word distributions, with consequences shown below.
+Computing $p(\mathbf{w}_d)$ for LDA is itself hard, since it requires averaging over all possible topic proportions for the document. Wallach, Murray, Salakhutdinov, and Mimno (2009) compared methods for estimating it and found that those in common use, the harmonic mean method most of all, were inaccurate enough to change the outcome of model comparisons. Many implementations, including scikit-learn's, report perplexity computed from a variational lower bound on the likelihood, which gives an upper bound on the true perplexity rather than the value itself. scikit-learn's bound also includes a corpus-wide term for the topic-word distributions, with consequences shown below.
 
 Perplexity also measures prediction, not meaning. A model can predict words well with topics no person would find sensible.
 
@@ -26,7 +26,7 @@ Chang, Boyd-Graber, Gerrish, Wang, and Blei (2009) measured interpretability dir
 - **Word intrusion.** Show the five most probable words of a topic plus one *intruder*, a word that is probable in another topic but not this one. If the topic is coherent, people readily spot the word that does not belong. If it is a jumble, they guess.
 - **Topic intrusion.** Show a document's title and opening, three topics prominent in it, and one that is not. People who can spot the intruding topic find the document's assigned topics meaningful.
 
-Their central finding was that held-out likelihood and human interpretability can move in opposite directions. Across models and numbers of topics, the settings with better predictive likelihood often produced topics people found harder to interpret. A model tuned only for perplexity is not tuned for what most users of topic models want.
+They fitted pLSI, LDA, and the correlated topic model with 50, 100, and 150 topics to New York Times and Wikipedia articles. Their central finding was that held-out likelihood did not predict interpretability and could run against it. The correlated topic model had the best predictive likelihood, but its topics fared worst with people, and plots of the human scores against likelihood showed no gain, and often a loss, as likelihood improved. A model tuned only for perplexity is not tuned for what most users of topic models want.
 
 ## Coherence measures
 
@@ -44,7 +44,7 @@ Coherence measures are proxies too. Hoyle and colleagues (2021) found that autom
 
 ## On Reuters
 
-The [[latent-dirichlet-allocation|LDA model of Reuters]] was fitted with five values of $K$ to the 7,769 training stories, and evaluated on the 3,019 test stories. Held-out perplexity was measured by **document completion** (Wallach, Murray, Salakhutdinov, and Mimno, 2009): each test story's words were split in half at random, the story's topic proportions were inferred from the first half, and the second half, 78,587 words in all, was scored with the fitted topics. Coherence is the average NPMI of each topic's ten most probable words, with probabilities estimated from document co-occurrence in the training stories.
+The [[latent-dirichlet-allocation|LDA model of Reuters]] was fitted with five values of $K$ to the 7,769 training stories, and evaluated on the 3,019 test stories. Held-out perplexity was measured by **document completion** (Rosen-Zvi, Griffiths, Steyvers, and Smyth, 2004; Wallach, Murray, Salakhutdinov, and Mimno, 2009): each test story's words were split in half at random, the story's topic proportions were inferred from the first half, and the second half, 78,587 words in all from the 3,017 stories long enough to split, was scored with the fitted topics. The inferred proportions serve as a point estimate, a simpler approximation than the estimators Wallach and colleagues recommend, but one that scores only the held-out words. Coherence is the average NPMI of each topic's ten most probable words, with probabilities estimated from document co-occurrence in the training stories.
 
 | Topics $K$ | Held-out perplexity (document completion) | scikit-learn's reported test perplexity | Mean NPMI |
 |---|---|---|---|
@@ -60,7 +60,7 @@ Three things stand out:
 - **scikit-learn's own figure pointed the opposite way.** Its `perplexity` method uses the variational bound on the likelihood of the whole model, which includes a term for the topic-word distributions themselves. That term does not depend on the documents scored, grows with the number of topics, and is divided by the number of words in the test set, so the reported value rises with $K$ for reasons that have nothing to do with prediction. Read naively, it would suggest that five topics is best and that the model overfits. The document-completion measure shows neither.
 - **Coherence peaked at 20 topics.** With five or ten topics, each topic must cover several subjects, and its top words co-occur less. With 40 or 80, topics fragment into narrow, sometimes accidental word groups.
 
-So the measures disagree in the way Chang and colleagues found. Prediction kept improving as topics were added, while the topics became less interpretable after 20. Five topics are too few for a collection with dozens of subjects, so each must combine several. Twenty topics give the readable list in the LDA article. For exploring a collection, which is what most topic models are used for, coherence and inspection pointed to the more useful choice. The episode also shows why an evaluation number should be understood before it is trusted: the convenient figure from the library would have led to the wrong conclusion.
+So the measures disagree much as Chang and colleagues found, with coherence standing in for human judgment. Prediction kept improving as topics were added, while coherence fell after 20. Five topics are too few for a collection with dozens of subjects, so each must combine several. Twenty topics give the readable list in the LDA article. For exploring a collection, which is what most topic models are used for, coherence and inspection pointed to the more useful choice. The episode also shows why an evaluation number should be understood before it is trusted: the convenient figure from the library would have led to the wrong conclusion.
 
 ### Scoring individual topics
 
@@ -89,4 +89,5 @@ The experiments are `reuters_lda.py` and `reuters_perplexity.py` in `tools/exper
 - Lau, J. H., Newman, D., and Baldwin, T. (2014). Machine reading tea leaves: Automatically evaluating topic coherence and topic model quality. In *Proceedings of EACL 2014*, 530–539.
 - Mimno, D., Wallach, H. M., Talley, E., Leenders, M., and McCallum, A. (2011). Optimizing semantic coherence in topic models. In *Proceedings of EMNLP 2011*, 262–272.
 - Newman, D., Lau, J. H., Grieser, K., and Baldwin, T. (2010). Automatic evaluation of topic coherence. In *Proceedings of NAACL-HLT 2010*, 100–108.
+- Rosen-Zvi, M., Griffiths, T., Steyvers, M., and Smyth, P. (2004). The author-topic model for authors and documents. In *Proceedings of UAI 2004*, 487–494.
 - Wallach, H. M., Murray, I., Salakhutdinov, R., and Mimno, D. (2009). Evaluation methods for topic models. In *Proceedings of ICML 2009*, 1105–1112.
