@@ -1,0 +1,142 @@
+---
+title: Constraint Handling in Evolutionary Algorithms
+summary: How an evolutionary algorithm copes with candidates that violate constraints. Static, dynamic and adaptive penalties and the death penalty, Deb's feasibility rules for tournament selection, stochastic ranking, repair, decoders and feasibility-preserving operators, with a seeded comparison of penalty weights and Deb's rules on the benchmark problem g06.
+tags: evolutionary computation, genetic algorithms, constrained optimization, penalty functions
+topic: genetic-algorithms
+---
+
+Consider a two-variable problem that has served as a benchmark for constrained evolutionary algorithms since the 1990s. It asks for the minimum of $f(x) = (x_1 - 10)^3 + (x_2 - 20)^3$ over the box $13 \le x_1 \le 100$, $0 \le x_2 \le 100$, subject to two constraints: the point must lie outside the circle of radius 10 around $(5, 5)$ and inside the circle of radius 9.1 around $(6, 5)$. The feasible region is the thin crescent between the two circles, and it covers 0.0067% of the box. A population of 50 points scattered uniformly over the box contains no feasible point at all with probability 0.997. The objective, meanwhile, keeps decreasing toward the corner $(13, 0)$, which lies just outside the crescent. An [[what-is-evolutionary-computation|evolutionary algorithm]] (EA) that knows only the objective will find that corner, not the answer.
+
+Most real optimization problems have constraints of this kind: capacities, budgets, physical limits, compatibility rules. They pose a particular difficulty for EAs, because the variation operators are blind to them. Two feasible parents can have an infeasible child, and nothing in mutation or crossover knows where the feasible region is (Eiben and Smith, 2015, ch. 13). Constraint handling is the set of techniques that decide what the algorithm does with infeasible candidates. This article describes the main families, then compares several of them on the problem above.
+
+## The constrained problem
+
+A constrained optimization problem asks to
+
+$$\text{minimize } f(x) \quad \text{subject to} \quad g_j(x) \le 0, \; j = 1, \dots, J, \qquad h_k(x) = 0, \; k = 1, \dots, K,$$
+
+with $x$ in a box of lower and upper bounds. The **feasible region** is the set of points satisfying every constraint. Bounds are usually easy to enforce directly, by clipping or by sampling within them. The other constraints are the hard part. Equality constraints are commonly relaxed to inequalities $\lvert h_k(x) \rvert - \varepsilon \le 0$ for a small tolerance $\varepsilon$, since a randomly varied point almost never satisfies an equality exactly (Coello Coello, 2002).
+
+Most methods measure how far a point is from feasibility by its **constraint violation**,
+
+$$\mathrm{CV}(x) = \sum_{j=1}^{J} \max\big(0,\, g_j(x)\big),$$
+
+with equality constraints included in their relaxed form. $\mathrm{CV}(x) = 0$ exactly when $x$ is feasible. Since constraints are often measured in different units, they are usually normalized first, for example by dividing each one by a constant of its own size, so that no single constraint dominates the sum.
+
+In the mid-1990s, Michalewicz and Schoenauer (1996) surveyed the evolutionary methods proposed for such problems, found the experimental results on many test cases disappointing, and proposed a set of eleven test cases for future comparisons. Surveys of that period sorted the methods into four categories: preserving feasibility, penalty functions, searching for feasibility, and hybrids (Koziel and Michalewicz, 1999). Koziel and Michalewicz added **decoders** as a fifth. Coello Coello (2002) gave a longer survey, organized as penalty functions, special representations and operators, repair algorithms, separation of objectives and constraints, and hybrid methods. The sections below follow roughly that order.
+
+## Penalty functions
+
+The most common approach turns the constrained problem into an unconstrained one by adding a penalty for violation:
+
+$$F(x) = f(x) + R \cdot P(x),$$
+
+where $P(x) \ge 0$ measures the violation and is zero for feasible points, and $R > 0$ is a weight. The EA then minimizes $F$ as if there were no constraints. A common choice of $P$ is the **quadratic loss** $\sum_j \max(0, g_j(x))^2$ (Runarsson and Yao, 2000); another is the linear sum $\mathrm{CV}(x)$.
+
+The difficulty is the choice of $R$. If it is too small, infeasible points with good objective values score better than feasible ones, and the algorithm converges to an infeasible solution. If it is too large, any feasible point beats every infeasible one, which discourages the algorithm from exploring through infeasible regions and makes it hard to move between separate feasible regions (Runarsson and Yao, 2000). Where the constrained optimum lies on the boundary of the feasible region, as it usually does, there is a further subtlety from classical optimization. The minimizer of a quadratic penalty function generally differs from the constrained solution for every finite weight, so the penalized optimum is slightly infeasible however large $R$ is. A linear penalty is **exact**: if $x^*$ is a strict local solution that satisfies the usual first-order conditions and $R$ exceeds the largest of its Lagrange multipliers, then $x^*$ is a local minimizer of $f + R \cdot \mathrm{CV}$ (Nocedal and Wright, 2006, §17.2). The multipliers are not known in advance, so the threshold is not either. Both effects appear in the experiment below.
+
+The variants differ in how they set $R$.
+
+**Static penalties** keep the weights fixed for the whole run. Homaifar, Qi, and Lai (1994) defined several levels of violation for each constraint, each level with its own coefficient that grows with the level. The method needs many parameters, $m(2l + 1)$ for $m$ constraints and $l$ levels according to Coello Coello (2002), and their values depend on the problem.
+
+**The death penalty** rejects infeasible points outright, in effect giving them infinite penalty. It is simple and costs nothing to compute, and it has been popular with evolution strategies. It is limited to problems whose feasible region is convex and a reasonably large part of the search space, and it uses no information from infeasible points. If the initial population contains no feasible point, all candidates are equally bad and the search has nothing to follow (Coello Coello, 2002).
+
+**Dynamic penalties** make the weight a function of the generation number $t$. Joines and Houck (1994) evaluated individuals with
+
+$$F(x) = f(x) + (C\, t)^{\alpha} \sum_j \max\big(0, g_j(x)\big)^{\beta},$$
+
+with $C = 0.5$ and $\alpha, \beta \in \{1, 2\}$ in their experiments. The penalty starts mild, letting the population explore infeasible regions, and grows until infeasible points cannot compete. The results were sensitive to $\alpha$ and $\beta$, and settings that worked for the authors led to premature convergence on other problems (Coello Coello, 2002).
+
+**Adaptive penalties** adjust the weight using feedback from the search. In the scheme of Ben Hadj-Alouane and Bean (1997), the weight $\lambda(t)$ is divided by a factor $\beta_1 > 1$ if the best individual of each of the last $k$ generations was feasible, multiplied by $\beta_2 > 1$ if it was infeasible in each of them, and left unchanged otherwise, with $\beta_1 \ne \beta_2$ to avoid cycling. If the search keeps finding only feasible solutions, the penalty is presumably larger than needed. If it keeps finding only infeasible ones, it is too small.
+
+## Deb's feasibility rules
+
+Deb (2000) removed the penalty weight altogether by observing that tournament selection never needs a fitness value, only a decision about which of two individuals is better. In a binary tournament between two solutions, his method applies three rules:
+
+1. A feasible solution is preferred to an infeasible one.
+2. Of two feasible solutions, the one with the better objective value is preferred.
+3. Of two infeasible solutions, the one with the smaller constraint violation is preferred.
+
+Equivalently, each individual receives the fitness
+
+$$F(x) = \begin{cases} f(x) & \text{if } x \text{ is feasible,} \\ f_{\text{worst}} + \mathrm{CV}(x) & \text{otherwise,} \end{cases}$$
+
+for minimization, where $f_{\text{worst}}$ is the objective value of the worst feasible solution in the current population, or zero if there is none. Every infeasible individual then ranks below every feasible one, and infeasible individuals are ranked among themselves by violation alone, without any reference to the objective. No weight is needed. Deb normalized the constraints so that violations of different constraints are comparable (Coello Coello, 2002).
+
+The rules push the population toward the feasible region first and toward the optimum second. Their weakness is the same infinite preference for feasibility. A population can collapse onto the first feasible region it finds and lose the diversity it needs to improve. Deb's method relied on niching to maintain diversity, and Coello Coello (2002) noted that niching combined with higher than usual mutation rates appears necessary to avoid stagnation. The same principle, under the name constrained domination, governs the selection of the multi-objective algorithm [[nsga-ii|NSGA-II]] (Deb, Pratap, Agarwal, and Meyarivan, 2002), and the [[genetic-algorithm-bin-packing|bin-packing genetic algorithm]] written for this course used the same three rules, with the number of overfilled bins as the violation.
+
+## Stochastic ranking
+
+Runarsson and Yao (2000) looked at the choice between objective and penalty as a question of which one dominates the comparison of two individuals. A large penalty weight means that comparisons involving infeasible individuals are decided almost always by the penalty, a small one that they are decided almost always by the objective. **Stochastic ranking** makes that balance explicit with a single probability $P_f$.
+
+The population is ranked by a procedure like bubble sort. In each sweep, adjacent individuals are compared in turn. If both are feasible, they are compared by objective value. Otherwise, with probability $P_f$ they are compared by objective value, and with probability $1 - P_f$ by penalty, here the quadratic loss. The worse individual of each pair moves down. Sweeps repeat up to $\lambda$ times for a population of $\lambda$, and stop early if a whole sweep changes nothing. Selection then takes the top of the ranking. With $P_f = 0$ the ranking is the over-penalized one, which, like Deb's rules, places every feasible individual above every infeasible one. With $P_f$ close to 1 the constraints are ignored in comparisons involving infeasible individuals. Runarsson and Yao argued that $P_f$ should be below $1/2$ to bias the search against infeasible solutions, and they used $P_f = 0.45$.
+
+They tested the method inside a $(30, 200)$ [[mu-lambda-selection-and-self-adaptation|evolution strategy]] on thirteen benchmark problems, g01 to g13, with 30 runs per problem and at most $200 \times 1{,}750 = 350{,}000$ evaluations per run. On g06, the problem of the introduction, it found the optimum in 20 of the 30 runs, with mean $-6875.940$, while the decoder-based method of Koziel and Michalewicz (1999) reported a mean of $-6342.6$ and never found the optimum. Their broader conclusion was that suitable ranking alone, without specialized variation operators, improved performance significantly on their benchmarks.
+
+## Repair, decoders and feasibility-preserving operators
+
+Penalties and ranking rules keep infeasible individuals in the population and judge them. The remaining families avoid judging them, by turning them into feasible ones or by never producing them.
+
+**Repair** maps an infeasible individual to a nearby feasible one, usually with a problem-specific heuristic: drop items from an overfull knapsack, move a clashing exam to a free slot. The repaired version is evaluated. A design question is whether it also replaces the original in the population, which makes the search Lamarckian. Coello Coello (2002) reports a rule of thumb from combinatorial problems, that replacing about 5% of the originals with their repaired versions works best, and a 15% rule reported for numerical problems with nonlinear constraints. Repair works well when a cheap repair heuristic exists, and it can bias the search when the heuristic always lands in the same part of the feasible region.
+
+A **decoder** changes the representation so that every genotype maps to a feasible solution. The chromosome becomes a set of instructions for building a solution rather than the solution itself. For bin packing, a permutation of the items, decoded by placing each item in turn into the first bin with room for it, always gives a feasible packing, and the EA searches over permutations. Koziel and Michalewicz (1999) built a general decoder for continuous problems, a homomorphous mapping from an $n$-dimensional cube onto the feasible region. Coello Coello (2002) noted its costs: an extra parameter, a binary search for the boundary of the feasible region at each decoding, and a loss of locality on non-convex regions, where a small change in the cube can produce a large change in the decoded point.
+
+**Feasibility-preserving operators** keep the population feasible by construction. If the constraint is that a tour visits every city exactly once, a tour represented as a permutation and changed only by operators that turn permutations into permutations never violates it. More generally, initializing inside the feasible region and using operators that are closed over it, such as arithmetic crossover over a convex region, keeps every individual feasible. Both decoders and preserving operators depend on knowing the structure of the feasible region, which is why they are effective where they apply and unavailable for constraints that are known only through a black-box function.
+
+## A worked example: g06
+
+The problem of the introduction is g06 in the numbering of Runarsson and Yao (2000), also part of the CEC 2006 benchmark suite (Liang et al., 2006):
+
+$$\begin{aligned}
+\text{minimize}\quad & f(x) = (x_1 - 10)^3 + (x_2 - 20)^3 \\
+\text{subject to}\quad & g_1(x) = -(x_1 - 5)^2 - (x_2 - 5)^2 + 100 \le 0, \\
+& g_2(x) = (x_1 - 6)^2 + (x_2 - 5)^2 - 82.81 \le 0, \\
+& 13 \le x_1 \le 100, \quad 0 \le x_2 \le 100.
+\end{aligned}$$
+
+Both constraints are active at the optimum, which is the lower intersection of the two circles. Setting $g_1 = g_2 = 0$ and subtracting gives $(x_1 - 5)^2 - (x_1 - 6)^2 = 100 - 82.81$, that is $2x_1 - 11 = 17.19$, so $x_1^* = 14.095$. Then $x_2^* = 5 - \sqrt{100 - 9.095^2} = 0.8429608$, and $f(x^*) = -6961.81388$.
+
+The script `tools/experiments/evolution/constraints.py` in the site repository checks these values and compares constraint-handling methods on this problem. Constraints are normalized as $g_1 / 100$ and $g_2 / 82.81$, and $\mathrm{CV}$ is the sum of their positive parts. Of $10^7$ points drawn uniformly from the box, 675 were feasible, a fraction of 0.0067%. The unconstrained minimum over the box is at the corner $(13, 0)$, with $f = -7973$ and normalized violation 0.11 of the first constraint. The Lagrange multipliers of the two normalized constraints at $x^*$ are about $1.10 \times 10^5$ and $1.02 \times 10^5$, so a linear penalty $f + R \cdot \mathrm{CV}$ is guaranteed to be exact for $R$ above about $1.1 \times 10^5$.
+
+All methods share one real-coded genetic algorithm and differ only in how two individuals are compared. The population of 50 is initialized uniformly in the box. Parents are chosen by 50 binary tournaments (see [[selection-pressure-and-premature-convergence|selection pressure and premature convergence]]). Pairs of parents undergo simulated binary crossover (Deb and Agrawal, 1995; see [[crossover-and-mutation-operators|crossover and mutation operators]]) with probability 0.9 and distribution index 15, and each variable of each child undergoes polynomial mutation with probability 0.5 and distribution index 20. The children replace the parents, except that the best individual of the previous generation replaces the worst child. Each run lasts 1,000 generations, or 50,050 evaluations, and returns the best individual of its final population by its own comparison rule. Each method was run with the same 30 seeds.
+
+| Method | Runs returning a feasible point | $f$ of feasible returns, median (IQR) | Infeasible returns: median $f$, median CV |
+|---|---|---|---|
+| Deb's rules | 30 of 30 | −6910.58 (−6932.68 to −6897.00) | none |
+| Quadratic penalty, $R = 10^2$ | 0 of 30 | | −7973.00, 0.11 |
+| Quadratic penalty, $R = 10^4$ | 0 of 30 | | −7953.54, 0.011 |
+| Quadratic penalty, $R = 10^6$ | 0 of 30 | | −7952.18, 0.010 |
+| Quadratic penalty, $R = 10^8$ | 0 of 30 | | −7070.96, 0.0010 |
+| Quadratic penalty, $R = 10^{10}$ | 24 of 30 | −6935.68 (−6947.24 to −6922.72) | −6952.78, $6.9 \times 10^{-6}$ |
+| Linear penalty, $R = 10^4$ | 0 of 30 | | −7953.22, 0.0098 |
+| Linear penalty, $R = 10^5$ | 0 of 30 | | −7553.91, 0.0057 |
+| Linear penalty, $R = 10^6$ | 28 of 30 | −6923.49 (−6937.71 to −6908.39) | −6960.35, $1.5 \times 10^{-5}$ |
+| Death penalty | 24 of 30 | −6752.42 (−6824.56 to −6368.93) | 82,462.81, 33.8 |
+
+Several points stand out.
+
+**Penalty weights span many orders of magnitude.** The quadratic penalty needed a weight of $10^{10}$ before most runs returned a feasible point. Below that, every run converged on an infeasible point with an objective value better than the true optimum, and the algorithm did exactly what it was asked to do: it minimized $F$. For weights up to $10^6$, the runs returned points on the bottom edge $x_2 = 0$, near $x_1 = 13.6$. These points lie just inside the first circle, violating $g_1$ by about 1% of its scale, and their objective values are almost 1,000 units better than the optimum. The linear penalty behaved as the exactness threshold predicts: at $R = 10^5$, just below the multipliers, no run was feasible, and at $R = 10^6$, 28 of 30 were.
+
+**Large weights still return slightly infeasible points.** The infeasible returns at the largest weights violate the constraints by about $10^{-5}$, and their objective values, −6952.78 and −6960.35, beat the feasible optimum. Whether such a point counts as a solution depends on the tolerance the application allows. In a benchmark that requires exact feasibility, it does not.
+
+**Deb's rules needed no tuning and were feasible in every run, but did not reach the optimum.** The median returned value, −6910.58, was 51 above $f^*$, and no run of any method came within 1 of it within this budget. Once the population was inside the crescent, the rules discarded any child that stepped outside it, and the crescent is narrowest near the optimum. This is the loss of diversity that Deb addressed with niching, which this experiment did not include.
+
+**The death penalty is random search until a feasible point appears.** With no feasible point in the initial population, every tournament between two infeasible points is a tie. The six runs that never stumbled on the crescent returned an arbitrary infeasible point, and the others could begin to improve only once one of their children had landed in it.
+
+These numbers describe one plain genetic algorithm on one problem at one budget. They should not be read as a ranking of the methods. Runarsson and Yao (2000) reached the optimum in two-thirds of their runs with an evolution strategy, self-adapted step sizes and seven times the budget. The lessons that do carry over concern the mechanisms: the weight of a penalty is a real parameter with a threshold that depends on the problem, quadratic penalties are never exact, and comparison rules that put feasibility first trade tuning for a risk of stagnation.
+
+## References
+
+- Ben Hadj-Alouane, A., and Bean, J. C. (1997). A genetic algorithm for the multiple-choice integer program. *Operations Research*, 45(1), 92–101.
+- Coello Coello, C. A. (2002). Theoretical and numerical constraint-handling techniques used with evolutionary algorithms: A survey of the state of the art. *Computer Methods in Applied Mechanics and Engineering*, 191(11–12), 1245–1287.
+- Deb, K. (2000). An efficient constraint handling method for genetic algorithms. *Computer Methods in Applied Mechanics and Engineering*, 186(2–4), 311–338.
+- Deb, K., and Agrawal, R. B. (1995). Simulated binary crossover for continuous search space. *Complex Systems*, 9(2), 115–148.
+- Deb, K., Pratap, A., Agarwal, S., and Meyarivan, T. (2002). A fast and elitist multiobjective genetic algorithm: NSGA-II. *IEEE Transactions on Evolutionary Computation*, 6(2), 182–197.
+- Eiben, A. E., and Smith, J. E. (2015). *Introduction to Evolutionary Computing*, 2nd ed., chapter 13. Springer.
+- Homaifar, A., Qi, C. X., and Lai, S. H. (1994). Constrained optimization via genetic algorithms. *Simulation*, 62(4), 242–253.
+- Joines, J. A., and Houck, C. R. (1994). On the use of non-stationary penalty functions to solve nonlinear constrained optimization problems with GA's. In *Proceedings of the First IEEE Conference on Evolutionary Computation*, 579–584. IEEE.
+- Koziel, S., and Michalewicz, Z. (1999). Evolutionary algorithms, homomorphous mappings, and constrained parameter optimization. *Evolutionary Computation*, 7(1), 19–44.
+- Liang, J. J., Runarsson, T. P., Mezura-Montes, E., Clerc, M., Suganthan, P. N., Coello Coello, C. A., and Deb, K. (2006). *Problem definitions and evaluation criteria for the CEC 2006 special session on constrained real-parameter optimization*. Technical report, Nanyang Technological University, Singapore.
+- Michalewicz, Z., and Schoenauer, M. (1996). Evolutionary algorithms for constrained parameter optimization problems. *Evolutionary Computation*, 4(1), 1–32.
+- Nocedal, J., and Wright, S. J. (2006). *Numerical Optimization*, 2nd ed., section 17.2. Springer.
+- Runarsson, T. P., and Yao, X. (2000). Stochastic ranking for constrained evolutionary optimization. *IEEE Transactions on Evolutionary Computation*, 4(3), 284–294.
