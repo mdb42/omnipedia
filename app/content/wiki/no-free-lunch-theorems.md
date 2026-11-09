@@ -1,6 +1,6 @@
 ---
 title: No Free Lunch Theorems
-summary: What Wolpert and Macready proved about search algorithms averaged over all problems, the sharpened theorem for sets closed under permutation, why such sets are rare, what the theorems do and do not imply for evolutionary algorithms, and why they fail in continuous domains. Checked by exhaustive enumeration of all 6,561 functions on a three-bit search space.
+summary: What Wolpert and Macready proved about search algorithms averaged over all problems, the sharpened theorem for sets closed under permutation, why such sets are rare, what the theorems do and do not imply for evolutionary algorithms, and why they fail in continuous domains. Proved by a counting argument shown in full on three points, and checked by exhaustive enumeration of all 6,561 functions on a three-bit search space.
 tags: evolutionary computation, optimization, search, theory
 topic: evolutionary-computing-foundations
 ---
@@ -29,6 +29,32 @@ This is Theorem 1 of Wolpert and Macready (1997). They define algorithms as dete
 
 The reason is easiest to see probabilistically. Choosing $f$ uniformly from $\mathcal{F}$ is the same as choosing each value $f(x)$ independently and uniformly from $Y$. Whatever the algorithm has seen so far, the values at the points it has not yet visited are still independent and uniform. So whichever unvisited point it picks next, the value it observes is a fresh uniform draw. Every algorithm, however clever, observes a sequence of independent uniform values. Picking points at random without replacement does exactly as well.
 
+### The whole theorem on three points
+
+The smallest interesting case can be written out completely. Let $X = \{p, q, r\}$ and $Y = \{0, 1\}$, so there are $2^3 = 8$ functions. Algorithm F evaluates $p$, $q$, $r$ in that order. Algorithm A is adaptive: it evaluates $q$ first, then $r$ if $f(q) = 1$ and $p$ otherwise, and then the remaining point. The table lists, for every function, the points each algorithm visits and the sequence of values it observes (script `tools/experiments/evolution/nfl_small.py`).
+
+| $f(p)\,f(q)\,f(r)$ | F visits | F sees | A visits | A sees |
+|---|---|---|---|---|
+| 000 | p q r | 000 | q p r | 000 |
+| 001 | p q r | 001 | q p r | 001 |
+| 010 | p q r | 010 | q r p | 100 |
+| 011 | p q r | 011 | q r p | 110 |
+| 100 | p q r | 100 | q p r | 010 |
+| 101 | p q r | 101 | q p r | 011 |
+| 110 | p q r | 110 | q r p | 101 |
+| 111 | p q r | 111 | q r p | 111 |
+
+On five of the eight functions the two algorithms see different sequences, but each column of observed sequences contains each of the eight possible sequences exactly once. So any performance measure, computed from the sequences, has the same distribution for both: for example, the best of the first two values is 1 on 6 of the 8 functions for both algorithms, and the best of the first value alone on 4.
+
+The table is an instance of a counting argument that proves the theorem for deterministic algorithms in general.
+
+1. Fix a deterministic, non-revisiting algorithm and run it on $f$ until it has evaluated every point. It observes a sequence of $\lvert X \rvert$ values.
+2. The sequence determines $f$. The algorithm's first point is fixed; the first value determines its second point; the first two values determine its third; and so on. Replaying the algorithm against the sequence recovers which point received each value, which is all of $f$.
+3. So different functions give different sequences. There are $\lvert Y \rvert^{\lvert X \rvert}$ functions and $\lvert Y \rvert^{\lvert X \rvert}$ possible sequences, so the map from functions to sequences is a bijection: as $f$ runs over all functions, the algorithm sees every sequence exactly once.
+4. Therefore each possible sequence of $m$ first values occurs for exactly $\lvert Y \rvert^{\lvert X \rvert - m}$ functions, for every algorithm.
+
+The algorithm decides only which function produces which sequence, not which sequences occur. For the two algorithms of the introduction, and for a hill descender that follows the worst point seen, each of the 6,561 functions on three bits gives a distinct sequence, as step 3 requires. Step 4 gives the first table below directly: the best of $m$ values is at most $v$ exactly when all $m$ values are at most $v$, which happens for a fraction $\bigl((v+1)/\lvert Y \rvert\bigr)^m$ of the functions.
+
 The enumeration confirms this for the two algorithms of the introduction. The table gives, for each $m$, how many of the 6,561 functions leave each algorithm with best value 0, 1, or 2, and the mean.
 
 | $m$ | Fixed order: 0 / 1 / 2 | Hill climber: 0 / 1 / 2 | Mean best |
@@ -45,6 +71,8 @@ The counts can be checked by hand. The best of $m$ values is 0 only if all $m$ a
 The theorem averages over all functions. A natural question is whether it holds for smaller sets, and Schumacher, Vose, and Whitley (2001) answered it exactly. A **permutation** $\sigma$ of $X$ shuffles the points, and $f \circ \sigma$ is the function that takes the same values at the shuffled positions. A set of functions $F$ is **closed under permutation** (c.u.p.) if $f \circ \sigma$ is in $F$ for every $f \in F$ and every permutation $\sigma$. The **sharpened NFL theorem** states that all algorithms have the same performance distribution averaged uniformly over $F$ if and only if $F$ is closed under permutation.
 
 Closure under permutation has a simple description. Two functions are permutations of each other exactly when they take each value the same number of times, that is, when they have the same histogram of values. A set is c.u.p. exactly when it is a union of whole histogram classes (Igel and Toussaint, 2003). For example, the 168 functions on the three-bit space that take the value 2 once, 1 twice, and 0 five times form one class. On that set, the fixed order and the hill climber again give identical histograms. Both need 4.5 evaluations on average to find the single point with value 2, and the number needed is spread evenly over 1 to 8, 21 functions each. That average matches a general formula Igel and Toussaint (2004) summarize: averaged over all functions with $k$ optimal points out of $\lvert X \rvert$, any non-revisiting algorithm needs $(\lvert X \rvert + 1)/(k + 1)$ evaluations to find one, here $9/2$.
+
+The formula has a short derivation. Write $n = \lvert X \rvert$. Averaged over all placements of the $k$ optimal points, the order in which an algorithm visits points does not matter: until it finds an optimum it has seen only non-optimal values, and the optima are equally likely to be at any point it has not yet visited. So it may as well use a fixed order, and the $k$ optimal points sit at uniformly random positions in it. They divide the $n - k$ other points into $k + 1$ gaps: before the first optimum, between consecutive optima, and after the last. By symmetry the gaps have equal expected size, $(n - k)/(k + 1)$. The algorithm evaluates the whole first gap and then the first optimum, so it needs $(n - k)/(k + 1) + 1 = (n + 1)/(k + 1)$ evaluations on average. Enumerating all placements for $n = 8$ gives exactly $9/2$, $3$ and $9/4$ for $k = 1$, 2 and 3.
 
 Igel and Toussaint (2004) extended the result to non-uniform distributions over functions. All algorithms perform equally, for every performance measure, if and only if functions with the same histogram are equally likely. The condition is again about symmetry: no arrangement of a given set of values may be favored over another.
 
@@ -69,6 +97,8 @@ The enumeration shows the effect on a small scale. Restrict the three-bit exampl
 | 4 | 1.503 | 1.542 |
 | 5 | 1.561 | 1.594 |
 | 8 | 1.654 | 1.654 |
+
+{{figure: mean-best.svg | Mean best value found after m evaluations, for the fixed order, the hill climber, and a hill descender that follows the worst point seen. Over all 6,561 functions (left) the three curves lie exactly on top of each other. Over the 743 smooth functions (right) they separate from the third evaluation on: the hill climber is ahead, the descender behind, and all three meet again at m = 8, when every point has been seen.}}
 
 The hill climber needs 2.370 evaluations on average to find a maximum, against 2.501 for the fixed order. The advantage is small, as might be expected on eight points, and it is not uniform: after four evaluations the hill climber is stuck at 0 on 17 functions, against 16 for the fixed order. But the equality that held for every $m$ and every count is gone, because the hill climber's assumption, that good points have good neighbors, is built into the set of problems. The script is `tools/experiments/evolution/nfl_check.py` in the site repository.
 

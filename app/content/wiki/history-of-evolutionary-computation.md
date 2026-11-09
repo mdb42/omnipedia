@@ -9,6 +9,8 @@ The evolutionary algorithms taught today share one loop, described in [[what-is-
 
 This article follows those problems. Many popular accounts reduce the history to a list of names and years; the dates here are taken from the original publications. Fogel (1998) reprints many of the early papers with commentary, and Beyer and Schwefel (2002) give a first-hand account of evolution strategies.
 
+{{figure: timeline.svg | The events of this article on one time axis, one row per line of work. The early proposals of 1948 to 1962 had no successors in their own row. Evolution strategies, evolutionary programming and genetic algorithms all start between 1962 and 1964 and run in parallel for two decades. Genetic programming begins in 1985, the same year as the first genetic algorithms conference, and the shaded band from 1985 to 1999 marks the conferences and journals through which the schools merged into one field.}}
+
 ## Evolution as a kind of search
 
 The idea that evolution is a search process, and that a machine might use the same process, predates any working implementation. In 1948 Alan Turing wrote a report for the National Physical Laboratory, "Intelligent Machinery," on how a machine might come to show intelligent behaviour. It remained unpublished until 1969 (Turing, 1969). In it Turing distinguished three kinds of search: the intellectual search carried out by a brain, the cultural search carried out by a community, and the "genetical or evolutionary search" by which nature looks for a combination of genes, judged by its survival value.
@@ -54,6 +56,19 @@ The same year, Kenneth De Jong's dissertation studied how genetic algorithms beh
 ### Genetic programming
 
 Friedberg's goal of evolving programs returned in the 1980s with a different representation. Cramer (1985) presented two languages for evolving programs at the first International Conference on Genetic Algorithms; in the second, programs had a tree structure and crossover exchanged subtrees, because he judged the first too sensitive to the position of each element for crossover to pass on useful substructures. John Koza developed the idea into **genetic programming**: programs represented as trees of functions and terminals, in the style of Lisp expressions, with crossover that swaps subtrees between parents. His book *Genetic Programming: On the Programming of Computers by Means of Natural Selection* (Koza, 1992) demonstrated the method on a wide range of problems and established it as a fourth branch. Where Friedberg had credited individual instructions, tree crossover moves whole subexpressions, the functional groups that Minsky had argued were the real carriers of credit. The [[program-trees-in-genetic-programming|program trees]] article describes the representation.
+
+### The schools side by side
+
+Each school's defaults follow from its first problem. The table restates the sections above; the [[what-is-evolutionary-computation|evolutionary algorithm loop]] shows how the same scheme accommodates all four.
+
+| School | First problem | What an individual is | Main source of variation |
+|---|---|---|---|
+| Evolution strategies | Shapes in air flow, measured in noisy experiments | A vector of real-valued parameters | Gaussian mutation of all variables at once, with adapted step sizes |
+| Evolutionary programming | Predicting the next symbol of a sequence | A finite-state machine | Mutation alone: add or delete a state, change a transition |
+| Genetic algorithms | A general theory of adaptation | A fixed-length string | Crossover, with mutation in support |
+| Genetic programming | Writing programs | A tree of functions and terminals | Crossover that swaps subtrees |
+
+Read by column, the table suggests a reason for the slow merger beyond the language and geography described below, though this is an interpretation rather than a documented cause. Evolution strategies came from experimental optimization of a few real-valued variables, and their early theory concerned the size of mutation steps, as in Rechenberg's one-fifth rule. Genetic algorithms came from a theory of adaptation, and their early theory concerned how selection and crossover process patterns of bits, as in Holland's schema theorem. The two communities were answering different questions with what turned out to be the same loop.
 
 ## One field
 
