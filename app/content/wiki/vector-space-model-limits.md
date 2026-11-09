@@ -1,6 +1,6 @@
 ---
 title: Strengths and Limits of the Vector Space Model
-summary: What the vector space model does well, the assumptions behind it, and where they fail. Term independence and vocabulary mismatch, the lack of a theory of relevance, Rocchio relevance feedback with a worked example, and the model's descendants in latent semantic indexing, BM25, and dense retrieval.
+summary: What the vector space model does well, the assumptions behind it, and where they fail. Term independence and vocabulary mismatch, the lack of a theory of relevance, Rocchio relevance feedback with two worked examples, and the model's descendants in latent semantic indexing, BM25, and dense retrieval.
 tags: information retrieval, vector space model, relevance feedback, Rocchio
 topic: vector-space-model
 ---
@@ -18,6 +18,10 @@ The vector space model replaced the [[boolean-model|Boolean model]] as the defau
 ## The independence assumption
 
 The model treats every term as a separate dimension, at right angles to every other. Geometrically, that says terms are unrelated: *car* is no closer to *automobile* than to *banana*. A query about cars has a cosine of zero with a document that only says *automobile*. This is the [[what-is-information-retrieval|vocabulary mismatch problem]] in geometric form, and the model can do nothing about it without help.
+
+The running example of this topic, introduced in [[tf-idf|TF-IDF weighting]], has the problem built in. Its page $d_3$ is about auto insurance and says *auto* three times, but the query `best car insurance` asks for *car*, and the *auto* axis is at right angles to the *car* axis. Of $d_3$'s weight, only the parts on *best* and *insurance* count toward its cosine with the query, 0.516 under TF-IDF weighting (see [[cosine-similarity|cosine similarity]]). Its three occurrences of *auto* lengthen its vector and so, if anything, lower its score.
+
+The model's own data contradicts the assumption. Read the count matrix by rows instead of columns, so that each term is a vector over the four documents: *car* is $(1, 5, 0, 3)$ and *auto* is $(0, 1, 3, 0)$. Their cosine is 0.267, not 0, because they occur together in the car review. In a large collection, words with related meanings co-occur far more than unrelated ones, and that co-occurrence is exactly what the orthogonal axes ignore.
 
 The opposite problem, polysemy, is equally invisible. *Jaguar* the animal and *Jaguar* the car share a dimension, so a query about one matches documents about the other.
 
@@ -48,6 +52,34 @@ A searcher interested in the animal types `jaguar`. Over the terms (*jaguar*, *c
 
 The revised query keeps *jaguar*, adds *cat* with a substantial weight, gives *speed* a small one, and assigns *car* a negative weight that is clipped to zero. Documents about the animal that never use the word *jaguar* can now be retrieved through *cat*, which partly addresses vocabulary mismatch.
 
+### Rocchio on the running example
+
+Return to the query `best car insurance` and the four documents of this topic's running example. Suppose the searcher sees the ranked list and marks the headline $d_1$ and the auto-insurance page $d_3$ relevant and the car review $d_2$ nonrelevant. With every vector weighted by TF-IDF and normalized to unit length (the normalized table in [[cosine-similarity|cosine similarity]]), and the same $\alpha$, $\beta$ and $\gamma$:
+
+| Term | $\alpha \vec{q}_0$ | $\beta \times$ centroid of $d_1, d_3$ | $\gamma \times d_2$ | $\vec{q}_m$ |
+|---|---|---|---|---|
+| auto | 0 | 0.310 | 0.061 | 0.249 |
+| best | 0.358 | 0.043 | 0.051 | 0.350 |
+| car | 0.358 | 0.106 | 0.127 | 0.336 |
+| insurance | 0.862 | 0.461 | 0 | 1.323 |
+| loan | 0 | 0 | 0 | 0 |
+| rate | 0 | 0.254 | 0 | 0.254 |
+
+(Rounded to three decimals from unrounded values.) The revised query has learned *auto* from $d_3$, which is the vocabulary mismatch being repaired, and it has strengthened *insurance*, which both relevant documents share. It has also picked up *rate*, which appears in the relevant headline only by accident of its wording; feedback adds whatever the relevant documents contain, wanted or not. *Car* is weakened slightly, because the nonrelevant review is mostly *car*.
+
+{{figure: rocchio-plane.svg | The Rocchio update seen in the plane of two of the six terms, insurance and auto (the other four coordinates are not shown). The original query points along insurance. The relevant documents d1 and d3 (circles) have their centroid (plus sign) up and to the left, the nonrelevant review d2 (cross) lies on the auto axis, and the revised query is pulled toward the relevant centroid, gaining a component on auto that the original query lacked.}}
+
+The cosines of the documents with the original and revised queries:
+
+| Document | With $\vec{q}_0$ | With $\vec{q}_m$ |
+|---|---|---|
+| $d_1$ | 0.686 | 0.802 |
+| $d_2$ | 0.425 | 0.348 |
+| $d_3$ | 0.516 | 0.671 |
+| $d_4$ | 0.086 | 0.117 |
+
+Both relevant documents gain and the nonrelevant review loses, which is what the update was built to do. The car-loan page gains a little through *rate*. The ranking itself does not change here, since it was already right, but the gap between the relevant and nonrelevant documents has widened from 0.091 (0.516 against 0.425) to 0.323 (0.671 against 0.348). On a real collection that margin is what lets documents using *auto*, and never *car*, climb into the results.
+
 Relevance feedback works well when the relevant documents resemble one another and differ from the nonrelevant ones. It fails when relevant documents fall into several distinct groups, or when the initial query retrieves nothing relevant to learn from. Searchers are also often unwilling to make the judgments. **Pseudo-relevance feedback** avoids that by assuming the top few results are relevant. [[relevance-feedback|Relevance feedback]] and [[pseudo-relevance-feedback|pseudo-relevance feedback]] have their own articles, which extend this treatment to probabilistic models.
 
 ## Descendants
@@ -59,6 +91,8 @@ The model's ideas did not disappear when other models surpassed it. They were re
 **BM25** keeps the vector space model's ingredients, a dampened term frequency, an IDF, and a tunable length normalization, but motivates their form with a probabilistic model (see [[okapi-bm25|Okapi BM25]]). In many respects it is a pivoted, saturated TF-IDF with a theory behind it.
 
 **Dense retrieval** returns to vectors and cosines, but with learned representations. A neural encoder maps queries and documents to vectors of several hundred to a few thousand dimensions in which related meanings lie close together. Retrieval is then nearest-neighbor search by dot product or cosine (see [[history-of-information-retrieval|the history]]). The geometry is the vector space model's. What changed is that the dimensions are learned from data rather than defined as words, which addresses the vocabulary mismatch that orthogonal term dimensions could not.
+
+The running-example numbers are computed by `tools/experiments/vsm/running_example.py` in the site repository, and the figure by `tools/figures/vector-space-model-limits.py`.
 
 ## References
 

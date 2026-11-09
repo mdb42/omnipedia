@@ -1,6 +1,6 @@
 ---
 title: Finding Similar Documents
-summary: Comparing every pair of documents in a collection with cosine similarity. Why the problem is quadratic, three implementations and their benchmarks from my course assignment, sparse matrices, inverted-index methods that skip pairs sharing no terms, and approximate methods for very large collections.
+summary: Comparing every pair of documents in a collection with cosine similarity. Why the problem is quadratic, three implementations and their benchmarks from my course assignment, sparse matrices, inverted-index methods that skip pairs sharing no terms, how many pairs share a term in Reuters-21578, what the weighting changes on a four-document example, and approximate methods for very large collections.
 tags: information retrieval, vector space model, cosine similarity, implementation, performance
 topic: vector-space-model
 ---
@@ -56,9 +56,13 @@ I measured all three on collections of increasing size, on my own machine. Times
 
 **Sparse matrices win twice.** The sparse implementation, running in a single process, was the fastest at every size, by a factor of 35 over the standard version at 30,000 documents and nearly 7 over the parallel one. Part of the advantage is that its arithmetic runs in compiled routines rather than a Python loop. The other part is that it does less work. Multiplying the weighted document matrix by its transpose only combines documents that share a term, so pairs with nothing in common are never visited. That is the inverted-index strategy described below, carried out by a sparse-matrix library.
 
+{{figure: benchmarks.svg | The benchmark table on logarithmic axes. On such a plot a cost proportional to N squared is a straight line of slope 2, drawn dotted through the standard implementation's first point. The standard implementation follows it closely. The parallel version starts high, because of its fixed start-up cost, and crosses the standard one near 3,000 documents. The sparse version is lowest at every size.}}
+
+Logarithmic axes turn the question "how fast does the cost grow?" into "how steep is the line?". If time is $c N^a$, then $\log(\text{time}) = \log c + a \log N$, a straight line of slope $a$. Over the three largest sizes, the slopes are 2.05 for the standard implementation, 1.46 for the parallel one and 1.35 for the sparse one. The standard implementation is in the quadratic regime already. The other two grow more slowly over this range, presumably because part of their time goes to work that grows roughly linearly with $N$, such as building the weighted vectors and starting workers, and because pairs with no shared term cost the sparse product nothing. As $N$ grows, the quadratic part must eventually dominate, and their slopes should approach 2 as well.
+
 ## The memory wall
 
-The sparse implementation computes the entire similarity matrix at once. Its time is excellent, but its memory grows with the number of document pairs that share at least one term. In a collection where common words survive [[stop-words|stop-word removal]], a large fraction of pairs share some term, so the "sparse" result can be nearly dense. At 30,000 documents, a dense matrix of 4-byte floats would need 3.6 gigabytes, and a nearly full sparse matrix would need more, since it stores an index alongside each value. At a million documents the dense matrix would need 4 terabytes. The time cost is quadratic, and so, unless the computation is restructured, is the memory cost. The standard remedy is to process the matrix in blocks of rows, keeping only each block's best candidates before moving on, which preserves the speed of vectorized code while bounding memory.
+The sparse implementation computes the entire similarity matrix at once. Its time is excellent, but its memory grows with the number of document pairs that share at least one term. In a collection where common words survive [[stop-words|stop-word removal]], a large fraction of pairs share some term, so the "sparse" result can be nearly dense. In the 10,788 news stories of Reuters-21578, 84% of the 58 million pairs share at least one word even after a 33-word stop list is removed, because words such as *said* occur in most stories (measurements below). At 30,000 documents, a dense matrix of 4-byte floats would need 3.6 gigabytes, and a nearly full sparse matrix would need more, since it stores an index alongside each value. At a million documents the dense matrix would need 4 terabytes. The time cost is quadratic, and so, unless the computation is restructured, is the memory cost. The standard remedy is to process the matrix in blocks of rows, keeping only each block's best candidates before moving on, which preserves the speed of vectorized code while bounding memory.
 
 ## Skipping pairs with the inverted index
 
@@ -66,15 +70,47 @@ The standard and parallel implementations consider every pair, even pairs that s
 
 The work then depends on the postings lists rather than on $N^2$. A term with document frequency $\mathit{df}_t$ contributes a partial product to each of the roughly $\mathit{df}_t^2 / 2$ pairs of documents containing it. Rare terms cost almost nothing, while a very common term costs nearly as much as the full quadratic computation. Since common terms also have low IDF and contribute little to similarity, practical systems drop or down-weight them, accepting slightly approximate scores in exchange for a large saving.
 
+### Counting the work
+
+The running example of this topic (four documents, introduced in [[tf-idf|TF-IDF weighting]]) shows the accounting on a small scale. Its postings lists have document frequencies 2 (*auto*), 3 (*best*), 3 (*car*), 2 (*insurance*), 1 (*loan*) and 2 (*rate*), so the terms generate $1 + 3 + 3 + 1 + 0 + 1 = 9$ partial products, one for each pair of documents within each list. There are only $4 \times 3 / 2 = 6$ pairs, and every one of them shares at least one term, so the inverted-index method skips nothing here and does more multiplications than comparing every pair would. A pair that shares $m$ terms receives $m$ partial products, one from each shared term's list.
+
+On a real collection the balance depends on the common terms. The table counts, for all 10,788 documents of Reuters-21578 (words lowercased, no stemming), the pairs that share at least one word and the partial products the inverted-index method would compute, $\sum_t \mathit{df}_t(\mathit{df}_t - 1)/2$:
+
+| Terms indexed | Pairs sharing a term | Partial products | Products per pair |
+|---|---|---|---|
+| all words | 90.0% | 492.6 million | 8.47 |
+| 33-word stop list removed | 84.2% | 254.9 million | 4.38 |
+| also words in more than 10% of documents (60 words) | 42.0% | 68.4 million | 1.18 |
+| also words in more than 5% of documents (197 words) | 25.3% | 31.8 million | 0.55 |
+
+"Products per pair" divides the partial products by all 58,185,078 pairs. With every word indexed, the inverted-index method skips only the 10% of pairs that share nothing, and it computes more than eight partial products for every pair in the collection, because nearly every pair shares *of*, *the* or *to* and each shared word adds a product. Removing the stop list halves that, and *said* (in 6,784 of the 10,788 stories) becomes the commonest term. Dropping the 197 words that occur in more than 5% of the stories, under 1% of the vocabulary of about 29,000 words, cuts the products by a factor of eight more, and three-quarters of all pairs are then never touched. The saving that makes the inverted-index method fast comes from setting aside a small number of very common terms, and the cost is that similarities are computed without them.
+
 When only pairs above a similarity threshold are wanted, much more can be skipped. Bayardo, Ma, and Srikant (2007) showed how to index only part of each vector, the part needed to guarantee that any pair above the threshold is found, so that most low-similarity pairs are never considered. Their method computes the exact answer far faster than examining all pairs.
 
 ## Approximate methods
 
-For web-scale collections, even these methods are too slow, and systems accept approximate answers. **Locality-sensitive hashing** assigns each document short signatures chosen so that similar documents are likely to share them. Candidate pairs are then only those that share a signature, and only they are compared exactly. MinHash signatures estimate the overlap between documents' sets of word sequences, the basis of [[how-web-search-answers-a-query|near-duplicate detection]] on the web (Broder, 1997). Random-projection signatures estimate cosine similarity directly (Charikar, 2002). Both reduce the problem from all pairs to the few pairs that matter.
+For web-scale collections, even these methods are too slow, and systems accept approximate answers. **Locality-sensitive hashing** assigns each document short signatures chosen so that similar documents are likely to share them. Candidate pairs are then only those that share a signature, and only they are compared exactly. MinHash signatures estimate the overlap between documents' sets of word sequences, the basis of [[near-duplicate-detection|near-duplicate detection]] on the web (Broder, 1997). Random-projection signatures estimate cosine similarity directly (Charikar, 2002). Both reduce the problem from all pairs to the few pairs that matter.
 
 ## What the weighting changes
 
-The three weighting schemes find different "most similar" pairs. With raw term frequency, documents that share heavily repeated common terms look similar regardless of subject. IDF reduces the influence of terms that appear everywhere, so pairs are matched on distinctive vocabulary. Sublinear weighting further reduces the influence of any one repeated term. In a collection containing exact or near duplicates, those pairs rank at the top under every scheme, with cosine values at or near 1, which is why duplicate detection is often the first practical use of an all-pairs comparison.
+The three weighting schemes find different "most similar" pairs. With raw term frequency, documents that share heavily repeated common terms look similar regardless of subject. IDF reduces the influence of terms that appear everywhere, so pairs are matched on distinctive vocabulary. Sublinear weighting further reduces the influence of any one repeated term.
+
+The running example shows all three effects on its six pairs. The cosines below use the three HW03 schemes, each with cosine normalization (nnc, ntc and ltc in the SMART notation of [[tf-idf-variants|variants of TF-IDF]]), rounded to three decimals:
+
+| Pair | tf | tf-idf | wf-idf |
+|---|---|---|---|
+| $d_1$, $d_2$ (headline, car review) | 0.527 | 0.239 | 0.148 |
+| $d_1$, $d_3$ (headline, auto insurance) | 0.309 | 0.374 | 0.439 |
+| $d_1$, $d_4$ (headline, car loans) | 0.562 | 0.275 | 0.324 |
+| $d_2$, $d_3$ (car review, auto insurance) | 0.244 | **0.376** | **0.632** |
+| $d_2$, $d_4$ (car review, car loans) | **0.563** | 0.154 | 0.149 |
+| $d_3$, $d_4$ (auto insurance, car loans) | 0.087 | 0.011 | 0.031 |
+
+With raw counts, the most similar pair is the car review and the car-loan page, which share the repeated words *car* and *best*, and the three pairs involving *car* fill the top. IDF demotes *car* and *best*, which are in three of the four documents, and the pairs linked by rarer words rise: the headline and the auto-insurance page share *insurance*, and the car review and the auto-insurance page share *auto*. Sublinear weighting then reduces the car review's five occurrences of *car*, which makes its vector point more toward *auto* and *best*, and the review and the auto-insurance page become the clear top pair. That is a reminder of what these measures see. The two documents are not about the same thing; they share two words, one of them rare in this collection, and nothing in the vectors records that one page is about buying a car and the other about insuring one.
+
+In a collection containing exact or near duplicates, those pairs rank at the top under every scheme, with cosine values at or near 1, which is why duplicate detection is often the first practical use of an all-pairs comparison.
+
+The running-example cosines and pair counts are computed by `tools/experiments/vsm/running_example.py`, the Reuters counts by `tools/experiments/vsm/reuters_pairs.py` (exact, no sampling), and the figure by `tools/figures/document-similarity.py`, all in the site repository.
 
 ## References
 
