@@ -33,9 +33,15 @@ crawl → parse and analyze → index → parse and expand query → retrieve an
 
 The first three stages form the document's path into the system. The last three form the query's path.
 
+{{figure: two-processes.svg | The two processes of a search engine. The indexing process (top) turns documents into an index before any query arrives; the query process (bottom) consults only the index. The dashed line marks the one piece of code both share: text analysis, which must treat a query exactly as it treated the documents. The grey labels name the functions of this site's own search engine that do each job, traced later in this article.}}
+
+The search box at the top of this site is a complete, small instance of the diagram. When the site starts, `app/wiki.py` reads the article files (acquisition), `app/search.py` strips their Markdown and analyzes the text (transformation), and the `SearchIndex` class builds an inverted index with term positions, stored separately for the title, summary, headings and body of each article (index creation). A query is parsed by `app/query.py`, analyzed by the same function used on the articles, scored with BM25F, and returned with highlighted snippets. Its evaluation runs offline: a file of about sixty known-item queries, each paired with the article it should find, scores the ranking whenever its parameters are tuned (`tools/search/evaluate.py`), and the build fails if any article is not the top result for its own title. Because nothing in it is hidden, it can be traced stage by stage, which [a later section](#the-same-collection-in-this-sites-search-engine) does.
+
 ### Why the work is split this way
 
 The split exists because the two processes face different constraints. Indexing can be slow, because it runs in the background, ahead of any query, and can be spread across many machines. Query processing must be fast, because a person is waiting. Anything that does not depend on the query should therefore be computed at indexing time: tokenizing documents, counting terms, computing document lengths and collection statistics, and, on the web, computing link-based authority scores. The query process is left with only the work that genuinely depends on the query.
+
+The principle can be pushed further than it first appears. In BM25 and its relatives, the contribution a term makes to a document's score depends only on the term and the document, not on the other words of the query. It can therefore be computed once, at indexing time, for every term and every document that contains it. This site does exactly that for the instant results that appear as a reader types: the server exports, for each term, the list of articles containing it with each article's precomputed contribution, and the browser answers a query by adding up the numbers for its terms. The browser contains no stemmer and no scoring formula (a typed word is mapped to its index term through an exported word list), yet for any word the wiki uses it ranks exactly as the server does, because every part of the score that could be computed in advance was. The price is flexibility: changing a ranking parameter means recomputing the exported weights.
 
 The split is less clean in practice. A news search engine must make new articles searchable within minutes, so indexing becomes a continuous process that merges small fresh indexes into a large main one. Caches store the results of frequent queries, which in effect precomputes part of the query process. The [[search-at-scale|article on search at scale]] covers these mechanisms. The conceptual division still holds: work that can be moved before the query arrives should be.
 
@@ -127,6 +133,78 @@ The ranking is d1 and d2 tied, then d3 and d4 tied. Even this tiny example shows
 ### Presentation
 
 The final stage turns the ranking into something a person can use. Each result is shown with a title, a link, and a **snippet**. The best snippets are **query-dependent**: rather than showing the first lines of the document, the system selects passages that contain the query terms. For a query such as `symptoms of influenza`, a snippet listing the symptoms lets the searcher judge the result, or even satisfy the need, without opening the page. Generating snippets requires access to the document text at query time, so search engines keep the text of each document, as a cached copy or in a separate document store, alongside the index.
+
+## The same collection in this site's search engine
+
+The walk-through above used a scoring formula simple enough to compute by hand. A working engine differs in its details, and seeing exactly where is the best preparation for the later topics. This section feeds the same four sentences to this site's own search code (`app/search.py`), each sentence placed in the body field of an otherwise empty article, and records what every stage produces. The numbers come from `tools/experiments/foundations/site_engine_trace.py`, which builds the index with the site's own classes; scores are rounded to four decimal places.
+
+### Analysis
+
+The engine folds accents and case, splits the text into runs of letters and digits, drops the words on a 33-word stop list, and stems the rest with the Porter algorithm. Its stop list is longer than the eight words used above, but for these sentences it removes the same words, so the index terms are identical to the table in [Text analysis](#text-analysis):
+
+| ID | Tokens (stop words in brackets) | Length |
+|---|---|---|
+| d1 | arctic sea ice [is] declining [as] [the] climate warms | 9 |
+| d2 | [a] warming climate threatens arctic seabirds [and] [their] food | 9 |
+| d3 | climate models predict warmer winters [in] europe | 7 |
+| d4 | seabirds [of] [the] arctic [a] field guide | 7 |
+
+One detail is easy to miss. The engine removes stop words from the index but still counts their positions, so a document's length is its number of tokens including stop words, and the term *climat* sits at position 7 of d1, not position 4. Counting positions this way keeps phrase queries correct when a phrase contains a stop word, as [[phrase-queries|phrase queries]] explains. The average length of the four documents is $(9 + 9 + 7 + 7)/4 = 8$.
+
+### Index
+
+The index stores, for each term, each document that contains it and the positions where it occurs, per field. For the query's three terms, with every occurrence in the body field:
+
+| Term | $df$ | Postings (document: positions) |
+|---|---|---|
+| arctic | 3 | d1: [0], d2: [4], d4: [3] |
+| climat | 3 | d1: [7], d2: [2], d3: [0] |
+| warm | 2 | d1: [8], d2: [1] |
+
+The term frequencies of the earlier table are the lengths of these position lists. The whole vocabulary is 16 terms, the same 16 as before.
+
+### Parsing the query
+
+The query `arctic climate warming` goes first to the query parser, which recognizes the site's query language: quoted phrases, `+` and `-` signs, field prefixes such as `title:`, and the Boolean operators AND, OR and NOT. This query has none of them, so the parser returns a *free-text* query, in which any document containing at least one term is a candidate. Analysis then turns the three words into the index terms `arctic`, `climat` and `warm`, by the same function that analyzed the documents. Had the query been typed as `arctic AND climate AND warming`, the parser would have built a Boolean tree instead, and only d1 and d2, the intersection computed earlier, would have matched.
+
+### Scoring
+
+The engine ranks with [[bm25f|BM25F]], a variant of [[okapi-bm25|BM25]] for documents with several fields. With only a body field it reduces to BM25 with $k_1 = 1.2$ and $b = 0.5$. Each term contributes
+
+$$\text{IDF}(t) \cdot \frac{tf'}{k_1 + tf'}, \qquad tf' = \frac{tf}{1 - b + b \cdot L_d / \bar L},$$
+
+where $L_d$ is the document's length and $\bar L$ the average length. Three differences from the hand-worked TF-IDF score are visible in this formula, and the trace shows each of them.
+
+**A different IDF.** The engine uses $\text{IDF}(t) = \ln\left(1 + \frac{N - df_t + 0.5}{df_t + 0.5}\right)$, the form used by Lucene. It never reaches zero, so even a term found in every document counts a little. For *arctic* and *climat*, $\ln(1 + 1.5/3.5) = 0.3567$; for *warm*, $\ln(1 + 2.5/2.5) = \ln 2 = 0.6931$. The rarer term still counts about twice as much.
+
+**Length normalization.** The divisor $1 - b + b L_d/\bar L$ is $1.0625$ for d1 and d2, which are longer than average, and $0.9375$ for d3 and d4, which are shorter. A single occurrence in a short document is worth slightly more than one in a long document.
+
+**Saturation.** $tf'/(k_1 + tf')$ grows with term frequency but can never exceed 1, so the tenth occurrence of a word adds far less than the first.
+
+| Document | Divisor | $tf'$ | $tf'/(k_1 + tf')$ | Term contributions | Score |
+|---|---|---|---|---|---|
+| d1 | 1.0625 | 0.9412 | 0.4396 | arctic 0.1568, climat 0.1568, warm 0.3047 | 0.6182 |
+| d2 | 1.0625 | 0.9412 | 0.4396 | arctic 0.1568, climat 0.1568, warm 0.3047 | 0.6182 |
+| d3 | 0.9375 | 1.0667 | 0.4706 | climat 0.1678 | 0.1678 |
+| d4 | 0.9375 | 1.0667 | 0.4706 | arctic 0.1678 | 0.1678 |
+
+The ranking agrees with the hand computation, d1 and d2 tied above d3 and d4 tied. (The engine breaks exact ties alphabetically by title; these documents have no titles, so they keep their original order.) On this query the refinements change the scores but not the order. On others they change the order. For the one-word query `arctic`, TF-IDF gives d1, d2 and d4 the same score of 0.125, while BM25F puts d4 first (0.1678 against 0.1568), because d4 is shorter: one occurrence among 7 tokens counts for more than one among 9. Whether that is the right call is exactly the kind of question [[retrieval-evaluation|evaluation]] exists to answer.
+
+### Snippets and spelling
+
+Each result is shown with the sentence that contains the most distinct query terms, with the matching words highlighted. Here every document is a single sentence, so d2's snippet is the whole sentence with *warming*, *climate* and *Arctic* marked: the highlighter stems each word of the sentence and marks those whose stems are query terms, so the query word *warming* also lights up *warms* in d1.
+
+The engine also corrects spelling before it gives up on a word. For the query `arctic climat warmng`, the stem of *warmng* is not in the index, so the engine looks for an indexed word within a small edit distance and finds *warming*, one insertion away. *climat* is a subtler case: it stems to an indexed term, so it would match, but no document ever uses the word as typed, and the engine offers the usual spelling *climate*. It runs the corrected query `arctic climate warming` and says so above the results ("Showing results for ..."), the second of the three rewriting policies described in [[how-web-search-answers-a-query|how a web search engine answers a query]]. [[spelling-correction|Spelling correction]] covers the methods.
+
+### Try it
+
+The demo below runs the same pipeline on the same four documents, for any query. It shows the stop words dropped, the stems, the postings each term retrieves, the Boolean intersection, and the ranking under both the article's TF-IDF score and the site's BM25F. Queries worth trying: `warmer winters`, which only d3 matches, because the stemmer keeps *warmer* apart from *warm*; `the seabirds of europe`, whose Boolean intersection is empty while the ranked list still has three documents; and `arctic`, where the two scores disagree. The demo treats every query as free text: it has no query parser, so quotes, signs and the words AND, OR and NOT are not operators here (the last three are stop words and vanish). Its stemmer gives the same stems as the site's on every word the wiki uses, and `tools/experiments/foundations/pipeline_trace_check.py` compares its scores with the engine's.
+
+{{demo: pipeline-trace | The search pipeline stage by stage on the four-document collection. Type a query or choose an example; every stage updates. The scores agree with this site's search engine on the same documents to every printed digit.}}
+
+### At full size
+
+The same code indexes the whole wiki when the site starts. In November 2026, when it held 152 articles and topic pages, the index had roughly 9,000 distinct terms, 90,000 postings (term and article pairs) and 300,000 recorded positions, built from about 420,000 tokens in a second or two. A query such as `how a search engine answers a query` matched every article, because *how* occurs in nearly all of them, and was ranked in a few milliseconds on a laptop, with this article's neighbour [[how-web-search-answers-a-query|how a web search engine answers a query]] first. These figures are a snapshot and move as the wiki grows; the second part of `site_engine_trace.py` recomputes them for the current wiki. A collection of this size needs none of the machinery of [[search-at-scale|search at scale]]: one process holds the whole index in memory, and a query touches only a handful of postings lists.
 
 ## How the stages constrain one another
 

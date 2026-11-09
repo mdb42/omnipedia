@@ -46,6 +46,20 @@ Because relevance depends on so much, researchers have distinguished several kin
 
 When people are asked how they actually judge documents, they name many criteria besides topic. In a study of academic users, Carol Barry (1994) found criteria including the depth and scope of a document, its novelty to the reader, the reputation of its author and source, its recency, its clarity, and whether it was available to obtain. Relevance as people experience it is a combination of these factors, and they weight them differently for different tasks.
 
+### The opening example, judged several ways
+
+The three documents from the start of this article make the distinctions concrete. Suppose the conservation biologist has already read the 2009 report, the student is writing for a general audience, and the journalist is checking a figure quoted in the press.
+
+| Document | Topical | Biologist | Student | Journalist |
+|---|---|---|---|---|
+| 2009 conservation report | yes | no: already read | partly: dated, but readable | yes: the original source of the figure |
+| Recent peer-reviewed study | yes | yes: new results | no: too technical | yes: the current figure |
+| Magazine summary | yes | no: nothing new | yes: written for this reader | yes: shows how the figure was reported |
+
+Every cell in the Topical column is "yes": an assessor judging topicality alone would mark all three documents relevant, and so would a system that matches *jaguar*, *habitat* and *loss*. The other columns are situational judgments, and on every one of the three documents at least two of the readers disagree. No single ranking of the three is best for all three people, and no system that sees only the query can tell which person is asking.
+
+Cognitive relevance adds an ordering effect. Once the biologist has read the study, the magazine summary carries nothing new, so its value depends on what came before it in the list. Had the magazine piece come first, it would have told the biologist something, and the study would still have added detail. Relevance in this sense belongs to a sequence of documents, not to a document alone, which is exactly what the field's standard simplification, described next, sets aside.
+
 ## The simplification the field relies on
 
 A system cannot observe a person's situation, prior knowledge, or emotional state. To make retrieval tractable to build and to measure, the field has worked mostly with a narrower notion, made operational by the Cranfield experiments of the 1960s and carried into every test collection since (see [[history-of-information-retrieval|the history]]). In this version:
@@ -65,6 +79,25 @@ The simplification is not naive. It makes it possible to compare two systems on 
 
 If relevance depends on the judge, two assessors given the same documents and the same need should disagree. They do. Ellen Voorhees (2000) had TREC topics judged by additional assessors and compared their judgments. The sets of documents that different assessors marked relevant overlapped by less than half: for pairs of assessors on TREC-4 topics, the size of the intersection divided by the size of the union averaged between about 0.42 and 0.49.
 
+A small constructed example shows what an overlap of that size means. Two assessors judge the same twelve pooled documents, labelled a to l, for one topic. Assessor A marks seven relevant, assessor B six:
+
+| | Relevant documents | Count |
+|---|---|---|
+| Assessor A | a, b, c, e, g, j, l | 7 |
+| Assessor B | a, c, d, g, j, k | 6 |
+| Both | a, c, g, j | 4 |
+| Either | a, b, c, d, e, g, j, k, l | 9 |
+
+The overlap is $4/9 \approx 0.44$, inside the range Voorhees measured. The assessors agree on only four of the nine documents that either of them thought relevant, and each would call the other's judgments wrong on five documents. Now score three systems by precision at 5, the fraction of each system's top five that is relevant, under each assessor's judgments:
+
+| System | Top five | P@5 under A | P@5 under B |
+|---|---|---|---|
+| S1 | a, c, g, b, d | 0.8 | 0.8 |
+| S2 | a, e, j, f, h | 0.6 | 0.4 |
+| S3 | f, i, k, l, h | 0.2 | 0.2 |
+
+S2's score falls by a third when the judges change, yet the order of the systems is S1, S2, S3 under both. That is the pattern Voorhees found at scale, across many topics and real assessors. The example is built to show it and proves nothing by itself; [[relevance-judgments|relevance judgments, pooling, and agreement]] repeats the experiment on the Cranfield collection with simulated second assessors. There, random disagreement swaps only systems with nearly equal scores, but an assessor whose disagreements happen to favour one system can reorder the comparison.
+
 The striking result was what this did to system comparisons. When Voorhees ranked the participating retrieval systems by their scores under each assessor's judgments, the ranking of systems barely changed. Absolute scores moved substantially, but the order of systems was stable, apparently because the disagreements did not systematically favor some systems over others. This is why test collections remain useful even though their judgments are not "true" in any absolute sense: they support comparison between systems, not absolute measurement of quality. In measurement terms, Voorhees's result concerns reliability, whether comparisons are stable when the judges change. The user studies of Hersh and Turpin concern validity, whether those comparisons predict how well people complete real tasks.
 
 [[relevance-judgments|Relevance judgments, pooling, and agreement]] returns to this with the kappa statistic for measuring assessor agreement, and with **pooling**, the method that makes judging large collections feasible by judging only the documents that some system ranked highly.
@@ -82,6 +115,12 @@ Since the need itself is hidden, a working system estimates relevance from signa
 | The person's history and location | Situational relevance | Needs that depart from past behavior |
 
 Click data deserves particular caution. People click the top results more often whatever they contain, so a raw click count largely measures where a result was shown. Joachims and colleagues (2005) showed with eye-tracking that clicks are informative mainly as *relative* judgments: because people tend to scan results from the top down, a click on the third result after passing over the first two suggests that the third was preferred to the two above it. Treating clicks as absolute relevance labels trains a system to repeat its own past rankings.
+
+Joachims and colleagues turned that observation into explicit rules for reading clicks (2005, §5.3). The simplest, "Click > Skip Above", says that a clicked result is preferred to every result ranked above it that was not clicked. Their own example is a ranking of seven results in which the user clicks the first, third and fifth.
+
+{{figure: click-preferences.svg | The Click > Skip Above rule on the example of Joachims and colleagues: seven results, clicks on l1, l3 and l5. Each arrow points from a clicked result to an unclicked result above it, giving three preferences: l3 over l2, l5 over l2, and l5 over l4. The rule says nothing about l1, since nothing above it was passed over, or about l6 and l7, which the user may never have read.}}
+
+The rule extracts three preferences and no absolute judgments. It does not say that l1 is relevant, only that nothing suggests it was worse than what lay below it, and it says nothing at all about results below the last click. In the first phase of their study, preferences extracted this way agreed in direction with judges' explicit preferences between result summaries 80.8 percent of the time. Chance would give 50 percent, and two judges agreed with each other 89.5 percent of the time, so clicks read as relative preferences come fairly close to explicit judgments. Relative evidence of this kind is what [[online-evaluation|online evaluation]] and click-trained rankers are built on.
 
 ## Where relevance appears in the course
 

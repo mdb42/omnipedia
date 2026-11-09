@@ -22,7 +22,7 @@ This topic surveys the field before the rest of the course examines its parts. I
 
 - [[search-engine-architecture|The architecture of a search engine]]: the indexing process and the query process, a small collection carried through the whole pipeline, and how the contents of the index limit what ranking can do.
 - [[how-web-search-answers-a-query|How a web search engine answers a query]]: navigational, informational, and transactional queries; candidate generation, scoring, duplicate removal, and snippets; and the ways engines rewrite queries.
-- [[search-at-scale|Search at scale]]: caching, replication, partitioning the index by document or by term, multi-stage ranking, and the index as a periodically refreshed snapshot.
+- [[search-at-scale|Search at scale]]: caching, replication, partitioning the index by document or by term, multi-stage ranking, tail latency, and the index as a periodically refreshed snapshot, with the sizes worked out for a billion-document index.
 
 ### Where search is used
 
@@ -32,7 +32,7 @@ This topic surveys the field before the rest of the course examines its parts. I
 
 ### Building one
 
-- [[designing-a-modular-search-engine|Designing a modular search engine]]: separating text analysis, indexing, query processing, and ranking behind interfaces so that each can be replaced and tested on its own.
+- [[designing-a-modular-search-engine|Designing a modular search engine]]: separating text analysis, indexing, query processing, and ranking behind interfaces so that each can be replaced and tested on its own, with this site's own search engine as a second example.
 
 ## What comes next
 

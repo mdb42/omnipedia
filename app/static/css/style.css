@@ -163,12 +163,19 @@ a:hover { text-decoration: underline; }
 }
 
 /* Tables */
+.prose .table-wrap {
+    overflow-x: auto;
+    margin: 1.5rem 0;
+}
 .prose table {
     width: 100%;
     border-collapse: collapse;
     margin: 1.5rem 0;
     font-size: 0.9rem;
 }
+.prose .table-wrap > table { margin: 0; }
+/* Long display equations scroll rather than overflow on phones. */
+.prose .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.2rem 0; }
 .prose th {
     background: var(--surface-2);
     color: #e6edf3;

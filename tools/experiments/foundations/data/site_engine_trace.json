@@ -1,0 +1,375 @@
+{
+ "docs": {
+  "d1": "Arctic sea ice is declining as the climate warms.",
+  "d2": "A warming climate threatens Arctic seabirds and their food.",
+  "d3": "Climate models predict warmer winters in Europe.",
+  "d4": "Seabirds of the Arctic: a field guide."
+ },
+ "query": "arctic climate warming",
+ "analysis": {
+  "d1": {
+   "tokens": [
+    "arctic",
+    "sea",
+    "ice",
+    "is",
+    "declining",
+    "as",
+    "the",
+    "climate",
+    "warms"
+   ],
+   "stopped": [
+    "is",
+    "as",
+    "the"
+   ],
+   "terms": [
+    "arctic",
+    "sea",
+    "ic",
+    "declin",
+    "climat",
+    "warm"
+   ],
+   "length": 9
+  },
+  "d2": {
+   "tokens": [
+    "a",
+    "warming",
+    "climate",
+    "threatens",
+    "arctic",
+    "seabirds",
+    "and",
+    "their",
+    "food"
+   ],
+   "stopped": [
+    "a",
+    "and",
+    "their"
+   ],
+   "terms": [
+    "warm",
+    "climat",
+    "threaten",
+    "arctic",
+    "seabird",
+    "food"
+   ],
+   "length": 9
+  },
+  "d3": {
+   "tokens": [
+    "climate",
+    "models",
+    "predict",
+    "warmer",
+    "winters",
+    "in",
+    "europe"
+   ],
+   "stopped": [
+    "in"
+   ],
+   "terms": [
+    "climat",
+    "model",
+    "predict",
+    "warmer",
+    "winter",
+    "europ"
+   ],
+   "length": 7
+  },
+  "d4": {
+   "tokens": [
+    "seabirds",
+    "of",
+    "the",
+    "arctic",
+    "a",
+    "field",
+    "guide"
+   ],
+   "stopped": [
+    "of",
+    "the",
+    "a"
+   ],
+   "terms": [
+    "seabird",
+    "arctic",
+    "field",
+    "guid"
+   ],
+   "length": 7
+  }
+ },
+ "avg_body": 8.0,
+ "tree": "('free', [('term', 'arctic', None), ('term', 'climate', None), ('term', 'warming', None)], [], [])",
+ "terms": [
+  "arctic",
+  "climat",
+  "warm"
+ ],
+ "postings": {
+  "arctic": {
+   "df": 3,
+   "idf": 0.3566749439387324,
+   "postings": {
+    "d1": [
+     0
+    ],
+    "d2": [
+     4
+    ],
+    "d4": [
+     3
+    ]
+   }
+  },
+  "climat": {
+   "df": 3,
+   "idf": 0.3566749439387324,
+   "postings": {
+    "d1": [
+     7
+    ],
+    "d2": [
+     2
+    ],
+    "d3": [
+     0
+    ]
+   }
+  },
+  "warm": {
+   "df": 2,
+   "idf": 0.6931471805599453,
+   "postings": {
+    "d1": [
+     8
+    ],
+    "d2": [
+     1
+    ]
+   }
+  }
+ },
+ "match_any": [
+  "d1",
+  "d2",
+  "d3",
+  "d4"
+ ],
+ "match_and": [
+  "d1",
+  "d2"
+ ],
+ "bm25f": {
+  "d1": {
+   "length": 9,
+   "norm": 1.0625,
+   "rows": [
+    {
+     "term": "arctic",
+     "tf": 1,
+     "pseudo": 0.9411764705882353,
+     "sat": 0.43956043956043955,
+     "contrib": 0.15678019513790434
+    },
+    {
+     "term": "climat",
+     "tf": 1,
+     "pseudo": 0.9411764705882353,
+     "sat": 0.43956043956043955,
+     "contrib": 0.15678019513790434
+    },
+    {
+     "term": "warm",
+     "tf": 1,
+     "pseudo": 0.9411764705882353,
+     "sat": 0.43956043956043955,
+     "contrib": 0.3046800793670089
+    }
+   ],
+   "total": 0.6182404696428176
+  },
+  "d2": {
+   "length": 9,
+   "norm": 1.0625,
+   "rows": [
+    {
+     "term": "arctic",
+     "tf": 1,
+     "pseudo": 0.9411764705882353,
+     "sat": 0.43956043956043955,
+     "contrib": 0.15678019513790434
+    },
+    {
+     "term": "climat",
+     "tf": 1,
+     "pseudo": 0.9411764705882353,
+     "sat": 0.43956043956043955,
+     "contrib": 0.15678019513790434
+    },
+    {
+     "term": "warm",
+     "tf": 1,
+     "pseudo": 0.9411764705882353,
+     "sat": 0.43956043956043955,
+     "contrib": 0.3046800793670089
+    }
+   ],
+   "total": 0.6182404696428176
+  },
+  "d3": {
+   "length": 7,
+   "norm": 0.9375,
+   "rows": [
+    {
+     "term": "climat",
+     "tf": 1,
+     "pseudo": 1.0666666666666667,
+     "sat": 0.47058823529411764,
+     "contrib": 0.16784703244175642
+    }
+   ],
+   "total": 0.16784703244175642
+  },
+  "d4": {
+   "length": 7,
+   "norm": 0.9375,
+   "rows": [
+    {
+     "term": "arctic",
+     "tf": 1,
+     "pseudo": 1.0666666666666667,
+     "sat": 0.47058823529411764,
+     "contrib": 0.16784703244175642
+    }
+   ],
+   "total": 0.16784703244175642
+  }
+ },
+ "tfidf": {
+  "d1": 0.5509074688805811,
+  "d2": 0.5509074688805811,
+  "d3": 0.12493873660829993,
+  "d4": 0.12493873660829993
+ },
+ "ranking": [
+  {
+   "slug": "d1",
+   "score": 0.618,
+   "snippet": "<mark>Arctic</mark> sea ice is declining as the <mark>climate</mark> <mark>warms</mark>."
+  },
+  {
+   "slug": "d2",
+   "score": 0.618,
+   "snippet": "A <mark>warming</mark> <mark>climate</mark> threatens <mark>Arctic</mark> seabirds and their food."
+  },
+  {
+   "slug": "d3",
+   "score": 0.168,
+   "snippet": "<mark>Climate</mark> models predict warmer winters in Europe."
+  },
+  {
+   "slug": "d4",
+   "score": 0.168,
+   "snippet": "Seabirds of the <mark>Arctic</mark>: a field guide."
+  }
+ ],
+ "export": {
+  "arctic": [
+   0,
+   0.1568,
+   1,
+   0.1568,
+   3,
+   0.1678
+  ],
+  "climat": [
+   0,
+   0.1568,
+   1,
+   0.1568,
+   2,
+   0.1678
+  ],
+  "warm": [
+   0,
+   0.3047,
+   1,
+   0.3047
+  ]
+ },
+ "vocab": [
+  "arctic",
+  "climat",
+  "declin",
+  "europ",
+  "field",
+  "food",
+  "guid",
+  "ic",
+  "model",
+  "predict",
+  "sea",
+  "seabird",
+  "threaten",
+  "warm",
+  "warmer",
+  "winter"
+ ],
+ "live": {
+  "articles": 152,
+  "terms": 9316,
+  "postings": 92761,
+  "positions": 300017,
+  "tokens": 422921,
+  "build_ms_median": 1666.45309998421,
+  "query": "how a search engine answers a query",
+  "query_terms": [
+   "how",
+   "search",
+   "engin",
+   "answer",
+   "queri"
+  ],
+  "matched": 152,
+  "query_ms_median": 3.0999999999999996,
+  "top": [
+   [
+    "how-web-search-answers-a-query",
+    2.083
+   ],
+   [
+    "search-engine-architecture",
+    2.044
+   ],
+   [
+    "search-at-scale",
+    2.013
+   ],
+   [
+    "information-retrieval-foundations",
+    2.002
+   ],
+   [
+    "what-is-information-retrieval",
+    1.98
+   ]
+  ],
+  "df": {
+   "how": 149,
+   "search": 124,
+   "engin": 66,
+   "answer": 92,
+   "queri": 83
+  }
+ }
+}

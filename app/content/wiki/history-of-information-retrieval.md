@@ -9,6 +9,8 @@ The methods taught in an information retrieval course were not designed together
 
 This article follows the field through its main problems. It draws on the histories by Sanderson and Croft (2012) and Harman (2019), which give fuller accounts.
 
+{{figure: timeline.svg | The events described in this article on two time axes, 1928 to 1988 above and 1987 to 2030 below, each marked by the kind of problem it addressed. Notice the long gap between the ranking models of the 1970s and TREC in 1992, the period when the models existed but had not been shown to work at scale, and how closely the web, learned and neural milestones crowd together after it.}}
+
 ## Before computers: too much to read
 
 The problem predates digital computers. Scientific publication grew rapidly in the first half of the twentieth century, and by the end of the Second World War it was clear that researchers could no longer keep up with the literature in their own fields.
@@ -19,7 +21,7 @@ Machines for searching documents already existed. Emanuel Goldberg patented a "s
 
 ## Counting words
 
-The first ideas that still appear in modern systems came from Hans Peter Luhn at IBM in the late 1950s. Luhn (1957) proposed that the frequency of a word in a document indicates how important the word is to it, and that a request could be matched against documents by the overlap of their words, with no human indexer in between. In 1958 he applied the same statistics to produce abstracts automatically. That paper included an observation that later reappeared as stop-word removal and term weighting: the most frequent words in a text, such as articles and prepositions, carry little meaning, the rarest words are too rare to be reliable, and the significant words lie in between.
+The first ideas that still appear in modern systems came from Hans Peter Luhn at IBM in the late 1950s. Luhn (1957) proposed that the frequency of a word in a document indicates how important the word is to it, and that a request could be matched against documents by the overlap of their words, with no human indexer in between. In 1958 he applied the same statistics to produce abstracts automatically. That paper included an observation that later reappeared as stop-word removal and term weighting: the most frequent words in a text, such as articles and prepositions, carry little meaning, the rarest words are too rare to be reliable, and the significant words lie in between. [[term-statistics|Term statistics]] sets this band against the word-frequency distribution of a real collection.
 
 Luhn also proposed **selective dissemination of information** (1958): each reader's interests would be stored as a profile, and new documents would be matched against all profiles as they arrived. This is information filtering, the standing-query counterpart of search that underlies alerting services and news feeds today.
 
@@ -78,6 +80,26 @@ By the 2000s, web search engines used hundreds of signals: several text-matching
 The most recent shift replaces hand-designed representations with learned ones. Word embeddings, which came into wide use after word2vec (Mikolov et al., 2013) made them cheap to train on large corpora, represented words as vectors in which related words lie close together, offering a partial answer to vocabulary mismatch. In 2019, Nogueira and Cho showed that the pretrained language model BERT, fine-tuned to judge whether a passage answers a query, substantially outperformed previous methods at re-ranking candidates retrieved by BM25. **Dense retrieval** followed: queries and documents are each encoded as a single vector, and retrieval becomes a nearest-neighbor search in that vector space (Karpukhin et al., 2020). Unlike the re-ranker, which reads the query and passage together, this design encodes documents independently of any query, so their vectors can be computed and indexed in advance. **Retrieval-augmented generation** connects retrieval to large language models, which answer a question by reading passages a retriever has supplied (Lewis et al., 2020).
 
 These methods have not made the classical ones obsolete. On the BEIR benchmark, which tests systems on collections different from those they were trained on, BM25 remained competitive with, and on several collections better than, the dense retrievers of the time (Thakur et al., 2021). Production systems commonly use a fast lexical method to retrieve candidates and a neural model to re-rank them.
+
+## Problems, answers, and where they are taught
+
+The history can be read backwards as a guide to the course. Each row below pairs a problem with the idea that answered it and the article where that idea is worked through in detail.
+
+| Problem | Answer | Where in this course |
+|---|---|---|
+| Human indexing is slow and inconsistent | Index documents by the words they contain, weighted by frequency (Luhn, 1957) | [[term-statistics|Term statistics]], [[inverted-index|the inverted index]] |
+| No way to tell which indexing method works | A test collection with relevance judgments, scored by recall and precision (Cranfield, 1960s) | [[test-collections|Test collections]], [[precision-and-recall|precision and recall]] |
+| Boolean queries return all or nothing, unordered | Score every document by similarity to the query (SMART; Salton, Wong, and Yang, 1975) | [[vector-space-model|The vector space model]] |
+| Common words swamp the match | Weight terms by how few documents contain them (Spärck Jones, 1972) | [[tf-idf|TF-IDF]] |
+| Ranking has no principled justification | Rank by probability of relevance (Robertson, 1977; Robertson and Spärck Jones, 1976) | [[probability-ranking-principle|The probability ranking principle]], [[binary-independence-model|the binary independence model]] |
+| The searcher's query is a poor statement of the need | Move the query toward documents the searcher marks relevant (Rocchio, 1971) | [[relevance-feedback|Relevance feedback]] |
+| Results on small collections may not hold at scale | Large shared collections, pooled judgments, yearly comparison (TREC, 1992) | [[relevance-judgments|Relevance judgments and pooling]] |
+| Long documents and repeated words distort scores | Saturating term frequency and length normalization (BM25, TREC-3) | [[okapi-bm25|Okapi BM25]] |
+| Text matching cannot separate good pages from bad | Treat links as endorsements (PageRank, 1998; HITS, 1999) | [[pagerank|PageRank]] |
+| Hundreds of signals are too many to combine by hand | Learn the combination from judged examples (learning to rank, from Fuhr, 1989) | [[learning-to-rank|Learning to rank]] (planned) |
+| Words differ even when meanings match | Learned vector representations and dense retrieval (2013 onward) | [[topic-modeling|Topic modeling]] covers the earlier, latent-semantic form |
+
+The course retraces much of this sequence, with one large exception: evaluation, which came early in history, is taught after the first ranking models, once there are rankings to compare. Reading each method as the answer to a problem its predecessor could not solve is often the quickest way into it.
 
 ## Patterns in the history
 
