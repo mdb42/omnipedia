@@ -28,7 +28,7 @@ Manning, Raghavan, and Schütze (2008, §2.2) distinguish four related notions:
 - A **term** is a type, possibly normalized, that is included in the index's dictionary.
 - A **word**, in ordinary usage, is any of these, which is why the more precise terms are needed.
 
-For the phrase *to sleep perchance to dream* there are five tokens, four types (*to* appears twice), and, if *to* is a stop word, three terms. The distinction matters because each stage counts something different. Document length is measured in tokens. Vocabulary size is measured in types. The index dictionary contains terms, which are types after [[token-normalization|normalization]] and [[stemming-and-lemmatization|stemming]] have merged some of them and [[stop-words|stop-word removal]] has discarded others.
+For the phrase *to sleep perchance to dream* there are five tokens, four types (*to* appears twice), and, if *to* is a stop word, three terms. The distinction matters because each stage counts something different. Document length is measured in tokens, and even that count depends on the tokenizer: the sentence at the top of this article is 10 tokens split on whitespace, 20 as runs of letters and digits, and 15 under NLTK. Vocabulary size is measured in types. The index dictionary contains terms, which are types after [[token-normalization|normalization]] and [[stemming-and-lemmatization|stemming]] have merged some of them and [[stop-words|stop-word removal]] has discarded others.
 
 ## Problems in English
 
@@ -48,6 +48,40 @@ English separates most words with spaces, which makes tokenization look easy. Th
 
 Most tokenizers for space-separated languages are **rule-based**: regular expressions or finite-state automata that recognize token patterns, together with exception lists for known abbreviations and special forms. The Unicode Standard defines default rules for word boundaries in Unicode Standard Annex #29, covering many scripts at once (though not the word segmentation of Chinese, Japanese, or Thai, described below), and the standard tokenizer of the Lucene search library implements those rules. Rules are fast and deterministic, so the same rules can be applied identically at indexing and query time, which is why search engines prefer them to statistical tokenizers for space-separated text.
 
+### Four tokenizers on the hard cases
+
+The problems above are easiest to compare side by side. The table runs the hard cases through three rule-based tokenizers: the one this site's own search uses, which lowercases, removes accents, and keeps runs of the letters *a* to *z* and digits; the Unicode default word boundaries of UAX #29 (computed with the `regex` module for Python, whose word-boundary mode follows that annex); and NLTK's `word_tokenize`. Splitting on whitespace is omitted, because it returns every one of these strings unchanged.
+
+| Input | This site's search | UAX #29 | NLTK |
+|---|---|---|---|
+| `state-of-the-art` | `state` `of` `the` `art` | `state` `of` `the` `art` | `state-of-the-art` |
+| `O'Neill's` | `o` `neill` `s` | `O'Neill's` | `O'Neill` `'s` |
+| `wasn't` | `wasn` `t` | `wasn't` | `was` `n't` |
+| `3.14` | `3` `14` | `3.14` | `3.14` |
+| `1,000.50` | `1` `000` `50` | `1,000.50` | `1,000.50` |
+| `3/20/91` | `3` `20` `91` | `3` `20` `91` | `3/20/91` |
+| `U.S.A.` | `u` `s` `a` | `U.S.A` | `U.S.A` `.` |
+| `C++` | `c` | `C` | `C++` |
+| `www.example.com` | `www` `example` `com` | `www.example.com` | `www.example.com` |
+| `jo@example.com` | `jo` `example` `com` | `jo` `example.com` | `jo` `@` `example.com` |
+| `#IR2026` | `ir2026` | `IR2026` | `#` `IR2026` |
+| `naïve` | `naive` | `naïve` | `naïve` |
+| `ﬁnd` (ligature) | `find` | `ﬁnd` | `ﬁnd` |
+| `研究生命起源` | (nothing) | `研` `究` `生` `命` `起` `源` | `研究生命起源` |
+
+Each tokenizer embodies a different idea of what a token is. UAX #29 never breaks between letters joined by an apostrophe or a period, or between digits joined by a period or a comma, so it keeps contractions, decimals, abbreviations, and host names whole, and it splits at every hyphen and slash. It treats each Chinese character as a separate word, since it does not attempt dictionary segmentation. NLTK applies English-specific conventions: it splits off possessive *'s* and the *n't* of contractions, which keeps *was* matchable, and leaves hyphenated words and dates whole. This site's tokenizer is the bluntest, which suits a small English-language wiki: its users search for words rather than version numbers, and its accent and ligature folding comes for free from the [[token-normalization|normalization]] it applies first. It cannot index Chinese at all. None of the three keeps `C++`.
+
+The choice changes the vocabulary of a real collection substantially. On the 10,788 stories of Reuters-21578, the tokenizers produce the following counts (computed with `tools/experiments/textproc/tokenizers.py`; "lowercased types" lowercases each type afterwards, to separate the effect of splitting from the effect of [[token-normalization|case folding]]):
+
+| Tokenizer | Tokens | Types | Lowercased types |
+|---|---|---|---|
+| Split on whitespace | 1,378,305 | 84,873 | 73,249 |
+| UAX #29 | 1,403,026 | 60,203 | 49,530 |
+| NLTK `word_tokenize` | 1,549,426 | 62,856 | 52,230 |
+| This site's search | 1,476,858 | 30,953 | 30,953 |
+
+Whitespace splitting has the most types because punctuation stays attached: *said* appears as `said` 16,662 times, but also as `said.` 7,885 times and `said,` 614 times, three types for one word. Stripping punctuation from the two ends of each whitespace token collapses 19,026 types. NLTK produces the most tokens because it makes separate tokens of punctuation marks and of clitics such as *'s* and *n't*. The site's tokenizer has by far the fewest types, mainly because it breaks every number at its decimal point and commas, and Reuters is full of figures such as *1,000.50*, each of which would otherwise be a type of its own. Under UAX #29, 18,373 types (30.5 percent) contain a digit, against 1,779 under the site's tokenizer. A financial newswire may well want those figures searchable, so the smaller vocabulary is not simply better.
+
 ## Languages without spaces
 
 Chinese and Japanese are written without spaces between words, and Thai has no spaces between words within a sentence. For these languages, tokenization means **word segmentation**, and it is ambiguous. Manning, Raghavan, and Schütze (2008, §2.2.1) give the example of the two characters 和尚. As a single word they mean *monk*. As two words, 和 and 尚, they mean *and* and *still*. Only context decides.
@@ -56,6 +90,28 @@ There are two main strategies:
 
 - **Segment into words** using a dictionary, a statistical model trained on segmented text, or both. The simplest dictionary method, **maximum matching**, scans left to right and takes the longest dictionary word at each position. It works well on ordinary text but fails on ambiguous sequences and on words missing from the dictionary, such as new names.
 - **Index character n-grams** instead of words, usually overlapping pairs of characters. Every two-character word is then indexed exactly, and longer words are matched as sequences of overlapping pairs. No segmentation decisions are made, so no segmentation errors can occur, but the index is larger, and pairs that span a word boundary produce spurious matches.
+
+### Maximum matching worked through
+
+A small example shows both strategies and how maximum matching fails. The string 研究生命起源 means 'research the origin of life'. Suppose the dictionary contains 研究 (*research*), 研究生 (*graduate student*), 生命 (*life*), 命 (*fate*), and 起源 (*origin*), with no word longer than three characters. **Forward maximum matching** starts at the left and, at each position, tries the longest candidate first:
+
+| Position | Candidates tried, longest first | Taken |
+|---|---|---|
+| 1 | 研究生, 研究, 研 | 研究生 |
+| 4 | 命起源, 命起, 命 | 命 |
+| 5 | 起源, 起 | 起源 |
+
+The result, 研究生 / 命 / 起源, reads 'graduate student / fate / origin'. The greedy first choice took 研究生 because it is a longer dictionary word than 研究, and the stranded 命 had to stand alone. **Backward maximum matching** runs the same procedure from the right end:
+
+| Ending at | Candidates tried, longest first | Taken |
+|---|---|---|
+| 6 | 命起源, 起源 | 起源 |
+| 4 | 究生命, 生命 | 生命 |
+| 2 | 研究 | 研究 |
+
+It produces the intended 研究 / 生命 / 起源. Neither direction is right in general, and a common heuristic runs both and prefers the segmentation with fewer words, or the one with fewer single characters, when they disagree. Statistical segmenters resolve such cases by scoring whole segmentations with word and context probabilities instead of committing greedily.
+
+The bigram alternative indexes 研究, 究生, 生命, 命起, and 起源. A query for 生命 (*life*) or 研究 (*research*) matches exactly, with no segmentation decision to get wrong. The pairs 究生 and 命起 are not words, so they are the price: they inflate the index, and a query that happens to contain the same pair matches this text spuriously. (The worked example is computed by `tools/experiments/textproc/tokenizers.py`.)
 
 Experiments on Chinese retrieval have found that overlapping character bigrams perform about as well as word segmentation, and that combining the two often performs best (Kwok, 1997). Japanese adds another complication: it mixes three scripts, kanji, hiragana, and katakana, and the same word may be written in more than one of them, so a query in one script may need to match documents in another.
 

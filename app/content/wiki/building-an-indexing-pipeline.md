@@ -18,7 +18,9 @@ with open(filepath, 'r', encoding='utf-8', errors='ignore') as f:
     text = f.read()
 ```
 
-Specifying UTF-8 is right for most modern text. The `errors='ignore'` argument is the risky part. It tells Python to drop any bytes that are not valid UTF-8, without reporting them. A file saved in Latin-1 containing *résumé* would be read as *rsum*, the silent deletion described in [[document-delineation|from bytes to documents]]. The program never fails, and the corrupted terms simply enter the index.
+Specifying UTF-8 is right for most modern text. The `errors='ignore'` argument is the risky part. It tells Python to drop any bytes that are not valid UTF-8, without reporting them. A file saved in Latin-1 containing *résumé* would be read as *rsum*, the silent deletion described in [[document-delineation|from bytes to documents]]. The program never fails, and the corrupted terms simply enter the index. The bytes are easy to inspect: Latin-1 stores *é* as the single byte `0xE9`, which can never stand alone in valid UTF-8. Decoding `r\xe9sum\xe9` with `errors='ignore'` yields `rsum`. With `errors='replace'` it yields `r�sum�`, in which the two replacement characters, U+FFFD, mark exactly where the damage is.
+
+To make the rest of this article concrete, the measurements below run HW01's choices over a larger collection than the assignment's: Reuters-21578 (Lewis, 1997), 10,788 news stories, which the [[term-statistics|term statistics]] and [[index-compression|index compression]] articles also use. The scripts apply the same NLTK tokenizer, filter, and stemmer, without stop-word removal.
 
 **What I would change:** decode with `errors='replace'`, count the replacement characters in each file, and report files with many of them. Those are almost certainly in another encoding and can be re-read with the right one. Choosing documents by extension is also fragile. The course project's later requirement to handle several formats calls for a dispatcher that identifies each file's format and passes it to an appropriate text extractor.
 
@@ -46,13 +48,25 @@ The `isalpha()` filter has a larger effect than it appears to. It keeps only tok
 
 > O'Neill's state-of-the-art C++ library wasn't released until 3/20/91 (see www.example.com).
 
-NLTK's tokenizer produces fifteen tokens, and `isalpha()` keeps five of them: *library*, *was*, *released*, *until*, and *see*. *O'Neill*, *state-of-the-art*, *C++*, the date, and the web address are all discarded, along with the punctuation the filter was meant to remove. For the assignment's documents, this was a reasonable way to keep the vocabulary clean. For a general collection, it makes names with apostrophes, hyphenated terms, every number, and every technical identifier unsearchable.
+NLTK's tokenizer produces fifteen tokens, and `isalpha()` keeps five of them: *library*, *was*, *released*, *until*, and *see*. *O'Neill*, *state-of-the-art*, *C++*, the date, and the web address are all discarded, along with the punctuation the filter was meant to remove. On Reuters-21578 the tokenizer produces 1,549,426 tokens. The filter keeps the 82.4 percent that are purely alphabetic and removes 9.9 percent that are pure punctuation, as intended. It also removes another 7.7 percent, 119,961 tokens, that contain letters or digits. Seven in ten of those are numbers, which in a financial newswire carry much of the content: prices, quantities, and dates. The most common of the rest are the possessive *'s*, which NLTK splits off as a token of its own, and the abbreviation *U.S.*, which occurs 4,919 times and is unsearchable after filtering. For the assignment's documents, this was a reasonable way to keep the vocabulary clean. For a general collection, it makes names with apostrophes, hyphenated terms, every number, and every technical identifier unsearchable.
 
 **What I would change:** replace the filter with explicit rules. Drop pure punctuation, keep tokens that contain letters or digits, and decide deliberately what to do with apostrophes and hyphens, for example by indexing both the joined form and its parts. The query side must apply exactly the same rules, which leads to the next point.
 
 ## Stemming consistently
 
-The stemmer is NLTK's `PorterStemmer()` with no arguments. By default, that class applies NLTK's extensions to the original Porter algorithm, and it gives different stems from the original for words such as *dying*, *skies*, *news*, and *ice* (see [[porter-stemmer|the Porter stemmer]]). That is fine, provided queries are stemmed in exactly the same way. In HW01 the query parser takes the index's stop list but creates its own `PorterStemmer()` with the same default settings, and repeats the tokenizing and filtering rules in its own code. Rereading it for this article turned up a bug the duplication made easy to miss: the parser stems each query term twice, once when it tokenizes the query and again when it looks the term up. The Porter stemmer is not idempotent. Stemming a stem can shorten it further: *university* becomes `univers`, and `univers` becomes `univ`. A query for *university* therefore looks up `univ`, which is not in the index, and silently matches nothing. *Decisively* goes from `decis` to `deci` in the same way. Most words survive a second stemming unchanged, which is why the bug passed testing. In later assignments, as [[designing-a-modular-search-engine|designing a modular search engine]] describes, query processing reached into the index's private preprocessing method to achieve the same guarantee.
+The stemmer is NLTK's `PorterStemmer()` with no arguments. By default, that class applies NLTK's extensions to the original Porter algorithm, and it gives different stems from the original for words such as *dying*, *skies*, *news*, and *ice* (see [[porter-stemmer|the Porter stemmer]]). That is fine, provided queries are stemmed in exactly the same way. In HW01 the query parser takes the index's stop list but creates its own `PorterStemmer()` with the same default settings, and repeats the tokenizing and filtering rules in its own code. Rereading it for this article turned up a bug the duplication made easy to miss: the parser stems each query term twice, once when it tokenizes the query and again when it looks the term up. The Porter stemmer is not idempotent. Stemming a stem can shorten it further: *university* becomes `univers`, and `univers` becomes `univ`. A query for *university* therefore looks up `univ`, which is not in the index, and silently matches nothing. *Decisively* goes from `decis` to `deci` in the same way. Most words survive a second stemming unchanged, which is why the bug passed testing.
+
+Reuters-21578 shows how often they do not. Of the collection's 27,959 distinct lowercase words, 1,060 (3.8 percent) have a stem that changes when stemmed again, and these words account for 2.0 percent of all word occurrences. For 792 of them the doubly stemmed form is not a term in the index at all, so a query silently matches nothing. The other 268 are worse in a different way, because the second stem is another word's stem. Examples of both kinds:
+
+| Query word | Indexed as | Looked up as | Result |
+|---|---|---|---|
+| increase | `increas` | `increa` | matches only the misspellings *increaes* and *increas* |
+| because | `becaus` | `becau` | no match |
+| house | `hous` | `hou` | no match |
+| financial | `financi` | `financ` | matches *finance* |
+| japanese | `japanes` | `japan` | matches *Japan* |
+
+*Increase* is the most frequent affected word in the collection, and a query for it finds only the few stories in which the wire misspelled it. Querying *japanese* returns the stories that mention *Japan*, which look plausible and hide the error. In later assignments, as [[designing-a-modular-search-engine|designing a modular search engine]] describes, query processing reached into the index's private preprocessing method to achieve the same guarantee.
 
 **What I would change:** make the analyzer, the combination of tokenizer, filter, stop list, and stemmer, a separate object that is saved with the index, so that any program that loads the index also loads the exact analysis that built it. Queries then pass through that one analyzer exactly once.
 
@@ -77,7 +91,17 @@ Sets were a natural choice for the assignment. Python intersects them directly, 
 
 The assignment required reporting the index's memory use. The code walks the index recursively, summing `sys.getsizeof` over every dictionary, set, and integer, and also reports the size of the index when serialized with `pickle`, labeled "Pickled (Compressed) Size".
 
-The recursive measurement is the right approach for Python, since `getsizeof` alone reports only the outer container. The label is not quite right, though. Pickle is a serialization format, not a compression method. The pickled index is smaller than the in-memory one only because it omits Python's per-object overhead. Compressing it, with a general-purpose compressor such as gzip or with the integer codes of [[index-compression|index compression]], would shrink it much further. The comparison between in-memory size, serialized size, and compressed size is itself instructive, and worth reporting as three separate numbers.
+The recursive measurement is the right approach for Python, since `getsizeof` alone reports only the outer container. The label is not quite right, though. Pickle is a serialization format, not a compression method. The pickled index is smaller than the in-memory one mainly because it omits Python's per-object overhead, and also because pickle writes each small integer with a one-byte opcode followed by one or two bytes of value, a crude variable-length code of its own. Compressing it, with a general-purpose compressor such as gzip or with the integer codes of [[index-compression|index compression]], would shrink it much further. The comparison between in-memory size, serialized size, and compressed size is itself instructive, and worth reporting as separate numbers. For the Reuters-21578 index built HW01's way, with 20,540 terms and 666,541 postings (sizes in megabytes, millions of bytes, rounded to two decimals):
+
+| Representation | Size | Per posting |
+|---|---|---|
+| Dictionary of sets, in memory (recursive `getsizeof`) | 44.50 MB | 67 bytes |
+| Pickle of the same dictionary | 2.25 MB | 3.4 bytes |
+| Pickle compressed with gzip, level 9 | 1.34 MB | 2.0 bytes |
+| Postings as sorted 32-bit arrays (payload only) | 2.67 MB | 4 bytes |
+| Postings as variable byte gaps (payload only) | 0.76 MB | 1.1 bytes |
+
+The in-memory form is about sixty times the size of the variable-byte postings. Most of that is the fixed cost of a Python set for every term: 45.8 percent of the terms occur in only one story, and each of those pays more than two hundred bytes for a container holding a single docID. The last two rows count only the postings, not the dictionary of terms, so they understate a complete index somewhat; the 20,540 terms themselves add 124,199 characters, about 0.12 MB as a single string.
 
 ## Saving and loading
 
@@ -106,3 +130,4 @@ None of these changes was needed to complete the assignment. Each becomes necess
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, chapters 1–2. Cambridge University Press.
 - Python Software Foundation. *The Python Standard Library*: `pickle`, `array`, and `sys.getsizeof`. https://docs.python.org/3/library/
 - Bird, S., Klein, E., and Loper, E. (2009). *Natural Language Processing with Python*. O'Reilly Media.
+- Lewis, D. D. (1997). Reuters-21578 text categorization test collection, distribution 1.0.

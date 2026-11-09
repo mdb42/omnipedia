@@ -13,6 +13,12 @@ With a typical English stop list, the query `to be or not to be` disappears enti
 
 A term helps retrieval when its presence distinguishes documents that are about something from documents that are not. *The* appears in nearly every English document of any length, so knowing that a document contains *the* says almost nothing about it. Luhn (1958) made this argument when he proposed that the most frequent words in a text lie outside the band of words that indicate its content. As described in [[term-statistics|term statistics]], the most frequent terms of a collection also occur in nearly every document, so they have the longest postings lists. Under an idealized Zipf distribution over 400,000 terms, the 25 most frequent terms account for about 28 percent of all tokens. A short list of words therefore accounts for a large share of the work an index does.
 
+A real collection behaves much the same. In Reuters-21578, the 10,788 newswire stories used for the [[term-statistics|term statistics]] article, tokenized the same way (lowercased runs of letters), the 25 most frequent of 29,187 terms make up 32.3 percent of the 1,330,267 tokens. The 30 most frequent are shown below, marked by whether two widely used stop lists contain them: the 33-word English list of the Lucene search library (which this site's own search also uses) and the 198-word English list distributed with NLTK.
+
+{{figure: top-terms.svg | The 30 most frequent terms of Reuters-21578 as a share of all tokens, marked by stop list. Solid bars are on Lucene's 33-word list and NLTK's 198-word list, hatched bars on NLTK's list only, and dotted bars on neither. Function words such as the, of, and to lead, but 11 of the top 30, including said, mln, vs, dlrs, pct, and cts, are on neither list, and lt, s, and u are fragments rather than words.}}
+
+Three kinds of term crowd the top of the list. The first are function words, which every general stop list contains. The second are the house vocabulary of a financial newswire: *said*, *mln* (million), *vs* (versus, in tables of results), *dlrs* (dollars), *pct* (percent), *cts* (cents), *shr* (share), and *net*. *Said* occurs in 63 percent of the stories, nearly as many as *the* (64 percent). These are stop words for this collection and for no general list. The third are fragments created by earlier stages: `s` from possessives and from *U.S.*, `u` from *U.S.*, and `lt` from an undecoded markup entity, described in the [[document-delineation|delineation article]]. A ranked frequency list is therefore a diagnostic of the whole pipeline as well as the raw material for a stop list.
+
 ## Building a stop list
 
 The usual procedure is simple (Manning, Raghavan, and Schütze, 2008, §2.2.2):
@@ -37,6 +43,19 @@ Removing stop words at indexing time has three benefits:
 - **Faster queries.** A query containing *the* would otherwise have to read and merge one of the longest lists in the index.
 - **Less noise in ranking.** Without weighting, matches on function words would contribute as much to a document's score as matches on content words.
 
+The difference between the two kinds of index can be measured. In a positional index every token is a posting, so a stop list saves the share of tokens it covers. In an index with one posting per document, it saves the share of document postings, the sum of the listed terms' document frequencies. On Reuters:
+
+| Stop list | Tokens removed | Document postings removed |
+|---|---|---|
+| Lucene, 33 words | 26.2% | 14.3% |
+| NLTK, 198 words | 34.3% | 23.2% |
+| The 33 most frequent terms | 35.8% | 19.1% |
+| The 198 most frequent terms | 57.2% | 42.8% |
+
+{{figure: stoplist-savings.svg | Share of tokens (solid line) and of document postings (dashed line) removed by a stop list made of the k most frequent terms of Reuters-21578, for k from 1 to 1,000 on a logarithmic axis. The circles and squares mark Lucene's 33-word list and NLTK's 198-word list. At every size a stop list removes a larger share of a positional index than of a document-level one, and the published lists save less than frequency-derived lists of the same size because they contain words that are rare in this collection.}}
+
+The positional saving is about twice the document-level saving for short lists, because the most frequent words occur many times in each document that contains them: *the* averages ten occurrences per story that contains it. The published lists save less than the frequency-derived lists of the same length, because they are not tuned to this collection. Only 146 of NLTK's 198 entries ever appear as tokens (some, such as *wasn't*, contain an apostrophe that this tokenizer splits on, and others, such as *yourselves*, are rare in news), while the newswire's own frequent terms, such as *said* and *mln*, are on neither list. (Computed by `tools/experiments/textproc/stopwords.py`.)
+
 ## What removal costs
 
 The costs are the queries in the opening paragraph. Removal fails whenever function words carry the meaning:
@@ -44,6 +63,19 @@ The costs are the queries in the opening paragraph. Removal fails whenever funct
 - **Phrases and names**: *The Who*, *Let It Be*, *President of the United States*, *To be or not to be*.
 - **Relations**: *flights to London* versus *flights from London*, *with* and *without* in a product search.
 - **Words that are stop words in one sense and content words in another**: *can* (a container), *will* (a legal document), *US* (the country), *IT* (the field), *vitamin A*.
+
+What survives depends on the list. Applied to the opening queries, the two lists used above leave:
+
+| Query | After Lucene's 33 words | After NLTK's 198 words |
+|---|---|---|
+| to be or not to be | (nothing) | (nothing) |
+| the who | who | (nothing) |
+| flights to london | flights london | flights london |
+| flights from london | flights from london | flights london |
+| vitamin a | vitamin | vitamin |
+| let it be | let | let |
+
+The short list happens to keep *who* and *from*, so with it *The Who* survives as one word and the two flight queries stay distinct. The longer list loses both. Neither list can save *to be or not to be*.
 
 These losses are permanent for that index. A word removed at indexing time cannot be recovered at query time, because the index no longer records where it occurred. No later improvement in query processing or ranking can restore the phrase *to be or not to be* to an index that discarded every word in it. The only remedy is to rebuild the index from the original text, if it was kept.
 
@@ -54,6 +86,20 @@ Manning, Raghavan, and Schütze (2008, §2.2.2) describe the trend in informatio
 - **Compression.** The postings lists of frequent terms consist of very small gaps between document numbers, which [[index-compression|compression]] stores in very few bits. The long lists of common words therefore cost much less space than their length suggests.
 - **Term weighting.** Weighting schemes such as [[tf-idf|TF-IDF]] and [[okapi-bm25|BM25]] give terms that occur in most documents very low weights. The exact treatment differs between IDF formulas; some BM25 variants would make such weights negative unless they are floored or shifted. In the standard TF-IDF form $\log(N/\mathit{df})$, a term occurring in every document has an inverse document frequency of exactly zero. Weighting removes the noise in ranking without discarding the words.
 - **Efficient query processing.** Techniques that process postings in order of their contribution to the score, and stop early when remaining contributions cannot change the top results, can often avoid reading most of a common term's long list (see [[search-at-scale|search at scale]]).
+
+The weighting argument is easy to check with numbers. With base-10 logarithms and the $N = 10{,}788$ Reuters stories:
+
+| Term | Document frequency | $\log_{10}(N/\mathit{df})$ |
+|---|---|---|
+| of | 7,622 | 0.151 |
+| the | 6,951 | 0.191 |
+| said | 6,784 | 0.201 |
+| not | 2,480 | 0.638 |
+| oil | 1,038 | 1.017 |
+| wheat | 327 | 1.518 |
+| cocoa | 78 | 2.141 |
+
+A match on *cocoa* is worth about eleven times a match on *the*. In this collection *the* does not reach zero weight, because 3,837 stories, about a third, never use it: most of them are short tables of company results (median length 29 words) such as `Shr 14 cts vs nine cts`, but weighting has already done most of what removal would. *Said* is weighted like a stop word without being on any list. *Not*, on both lists, carries more than three times the weight of *the*, and removing it would discard a word whose presence can reverse the meaning of a query.
 
 Open-source search libraries reflect this shift. Lucene's English analyzer applies a list of only 33 words, and Elasticsearch's standard analyzer applies no stop list by default.
 

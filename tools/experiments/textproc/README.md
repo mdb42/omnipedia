@@ -1,0 +1,22 @@
+# Text processing experiments
+
+Scripts behind the worked examples and figures in the text-processing wiki articles
+(document-delineation, tokenization, token-normalization, stop-words,
+stemming-and-lemmatization, porter-stemmer). Local only; `tools/` is not deployed.
+
+Setup (once), with the system python (nltk 3.9, regex):
+
+    python -c "import nltk; [nltk.download(p, download_dir='nltk_data') for p in ['reuters', 'udhr', 'stopwords', 'wordnet', 'omw-1.4', 'words', 'punkt_tab']]"
+
+Run from this directory with NLTK_DATA_DIR pointing at that download:
+
+    python delineation.py     # UTF-8 bit layout, decoding failures, Reuters &lt; entities, n-gram language ID
+    python tokenizers.py      # four tokenizers on edge cases and on Reuters; maximum matching
+    python normalization.py   # Unicode forms, case folding, asymmetric expansion, Reuters vocabulary by rule
+    python stopwords.py       # Reuters top terms, stop-list savings, IDF, example queries
+    python stemming.py        # conflation by six methods, WordNet comparison, one sentence through the pipeline
+    python porter_trace.py [words]   # Porter (1980) with a step-by-step trace
+    python porter_stats.py <outdir>  # checks against app/porter.py and NLTK; step and idempotence statistics
+    node porter_js_check.js <outdir>/porter_words.txt   # the demo's JavaScript port against app/porter.py
+
+The figure scripts in `tools/figures/` for these articles import these modules.
