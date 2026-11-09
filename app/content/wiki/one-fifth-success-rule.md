@@ -29,6 +29,8 @@ The sphere $f(\mathbf{x}) = \lVert \mathbf{x} \rVert^2$ makes the problem clear.
 - If $\sigma$ is very small compared with $R/n$, the surface of the ball looks flat from the parent's position, and almost exactly half of all mutations land on the improving side. The success probability approaches 1/2, but each success moves the parent only a distance of order $\sigma$, so progress is slow.
 - If $\sigma$ is large compared with $R/n$, nearly every mutation overshoots the ball. Successes become rare, and progress is slow again.
 
+{{figure: geometry.svg | One generation of the (1+1)-ES drawn in two dimensions, with 150 sampled offspring for each of three step sizes. The parent (green dot) sits at distance R from the optimum (plus sign), and the shaded disk holds every point better than the parent. With a small step, about half the offspring land in the disk, but each moves only a short way. With a large step, most overshoot the disk and fail. In ten or a hundred dimensions the same picture holds with σ measured against R/n instead of R, because nearly all of a random step's length is then sideways, and sideways movement carries the offspring away from the optimum.}}
+
 Between the two lies a band of step sizes with useful progress, which Rechenberg (1973) called the **evolution window** (Beyer and Schwefel, 2002, §4.1.1). The difficulty is that the window moves. As the parent approaches the optimum, $R$ shrinks, and a step size that was well placed becomes too large. The run with $\sigma = 0.01$ in the introduction did well while $R$ was large, then stopped near $f = 10^{-3.8}$, where $R \approx 0.013$ and $\sigma n / R \approx 8$. There, the asymptotic formula given below puts the success probability at about $4 \times 10^{-5}$, so a success takes tens of thousands of evaluations on average. Beyer and Schwefel (2002, §4.1.1) show the same effect, and note that the strategy with constant $\sigma$ is still globally convergent in principle (Rechenberg, 1973). Convergence in the limit is of no practical use if each further digit of accuracy costs ten times more than the last.
 
 ## Rechenberg's progress-rate analysis
@@ -41,7 +43,26 @@ On the sphere, the natural quantities are normalized by $R$ and $n$. Write $\sig
 
 $$\varphi^*(\sigma^*) = \frac{\sigma^*}{\sqrt{2\pi}} \, e^{-\sigma^{*2}/8} \;-\; \frac{\sigma^{*2}}{2} \left( 1 - \Phi\!\left(\frac{\sigma^*}{2}\right) \right), \qquad P_s(\sigma^*) = 1 - \Phi\!\left(\frac{\sigma^*}{2}\right),$$
 
-where $\Phi$ is the standard normal distribution function and $P_s$ the success probability. The intuition behind $P_s$: for large $n$, the change in $f$ caused by a mutation is approximately normal, its mean is proportional to $\sigma^2$ (the cost of moving sideways), and its standard deviation is proportional to $\sigma$ (the gain or loss along the direction to the optimum). In normalized terms the improvement exceeds the cost with probability $1 - \Phi(\sigma^*/2)$.
+where $\Phi$ is the standard normal distribution function and $P_s$ the success probability. Both formulas follow from a short calculation, which shows where the normalization comes from.
+
+#### Deriving the curve
+
+Put the optimum at the origin and the parent $\mathbf{x}$ at distance $R$. Split the mutation vector $\mathbf{z}$ into its component toward the optimum, $z_1 = -\mathbf{x}^\top\mathbf{z}/R$, which is standard normal, and the $n - 1$ components perpendicular to it.
+
+1. **Expand the offspring's squared distance.** With $\mathbf{y} = \mathbf{x} + \sigma\mathbf{z}$,
+   $$\lVert \mathbf{y} \rVert^2 = R^2 + 2\sigma\,\mathbf{x}^\top\mathbf{z} + \sigma^2 \lVert \mathbf{z} \rVert^2 = R^2 - 2\sigma R\, z_1 + \sigma^2 \lVert \mathbf{z} \rVert^2.$$
+   The middle term is the gain from moving toward the optimum; it is linear in $\sigma$ and has a random sign. The last term is the cost of the step's length, which is quadratic in $\sigma$ and always positive.
+2. **Replace $\lVert \mathbf{z} \rVert^2$ by $n$.** It is a sum of $n$ squared standard normals, with mean $n$ and standard deviation $\sqrt{2n}$, so its relative fluctuation vanishes as $n$ grows. The cost term becomes $\sigma^2 n$: almost all of a random step is sideways.
+3. **Find the natural scale.** The gain $2\sigma R z_1$ and the cost $\sigma^2 n$ are of the same size when $\sigma$ is of order $R/n$. That is why the step size is measured as $\sigma^* = \sigma n / R$. Multiplying the improvement $R^2 - \lVert \mathbf{y} \rVert^2$ by $n / (2R^2)$ gives the normalized improvement
+   $$Q = \frac{n\,(R^2 - \lVert \mathbf{y} \rVert^2)}{2R^2} \approx \sigma^* z_1 - \frac{\sigma^{*2}}{2},$$
+   a normal random variable with mean $-\sigma^{*2}/2$ and standard deviation $\sigma^*$.
+4. **Success probability.** The offspring is accepted when $Q > 0$, that is when $z_1 > \sigma^*/2$, which happens with probability $P_s = 1 - \Phi(\sigma^*/2)$.
+5. **Progress.** The new distance is $R' = R\sqrt{1 - 2Q/n} \approx R(1 - Q/n)$ for large $n$, so an accepted offspring moves the parent $R - R' \approx RQ/n$ closer, and a rejected one moves it not at all. Hence $\varphi^* = n\,\mathrm{E}[R - R']/R \approx \mathrm{E}[Q\, \mathbb{1}(Q > 0)]$.
+6. **Evaluate the expectation.** With $a = \sigma^*/2$ and $\phi$ the standard normal density, $\mathrm{E}[z_1 \mathbb{1}(z_1 > a)] = \phi(a)$ and $P(z_1 > a) = 1 - \Phi(a)$, so
+   $$\varphi^* = \sigma^* \phi\!\left(\tfrac{\sigma^*}{2}\right) - \frac{\sigma^{*2}}{2}\left(1 - \Phi\!\left(\tfrac{\sigma^*}{2}\right)\right),$$
+   which is the formula above, since $\phi(\sigma^*/2) = e^{-\sigma^{*2}/8}/\sqrt{2\pi}$.
+
+The approximation that matters most is the one in step 2, and it can be checked directly. The script `tools/experiments/evolution/one_fifth_worked.py` drew 200,000 mutations at $\sigma^* = 1.224$ from a parent at distance 1 and computed $Q$ exactly. The model predicts a mean of $-0.749$, a standard deviation of $1.224$, and $P(Q > 0) = 0.270$. For $n = 1000$ the sample gave $-0.751$, $1.228$ and $0.271$; for $n = 100$, $-0.749$, $1.225$ and $0.272$; for $n = 10$, $-0.747$, $1.269$ and $0.290$. In ten dimensions the spread of $\lVert \mathbf{z} \rVert^2$ is still large enough to widen $Q$ and lift the success probability by two points.
 
 The curve gives these values:
 
@@ -51,6 +72,10 @@ The curve gives these values:
 | $P_s$ | 0.401 | 0.309 | **0.270** | 0.159 | 0.067 | 0.023 |
 
 The maximum progress, $\varphi^* \approx 0.202$, is reached at $\sigma^* \approx 1.224$, where the success probability is about 0.27. Beyer and Schwefel (2002, §4.1.2) give the same optimal success probability, $\hat{P}_s \approx 0.27$. To check the asymptotic formula at the dimensions used below, the experiment script drew 200,000 mutations at $\sigma^* = 1.224$ from a parent at distance 1. The estimates were $\varphi^* = 0.214$ and $P_s = 0.290$ for $n = 10$, $0.208$ and $0.277$ for $n = 30$, and $0.203$ and $0.272$ for $n = 100$, approaching the limit as $n$ grows.
+
+{{figure: progress-rate.svg | Left: the normalized progress rate (solid) and success probability (dashed) of the (1+1)-ES on the sphere as functions of the normalized step size, in the limit of many dimensions, with Monte Carlo estimates for n = 10 as open markers (20,000 mutations each). Progress peaks at 0.202 for a step size of 1.224, where 27 percent of offspring succeed; the shaded band, the evolution window, keeps at least 90 percent of that peak. Right: the same progress rate plotted against the success probability. The curve is flat near its top, so aiming at a success probability of 1/5 instead of 0.27 gives up only 7 percent of the progress.}}
+
+The right-hand panel answers a question the table raises: if 0.27 is optimal on the sphere, how much does aiming at 0.2 cost? Eliminating $\sigma^*$ through $\sigma^* = 2\Phi^{-1}(1 - P_s)$ gives $\varphi^*$ as a function of $P_s$ alone. At $P_s = 0.2$, $\sigma^* = 1.683$ and $\varphi^* = 0.188$, 92.8% of the maximum; at the corridor's 0.184, $\varphi^* = 0.181$, 89.3%. Any success probability between 0.187 and 0.349 keeps at least 90% of the best progress. The rule's target does not have to be exact. What it has to do is keep $\sigma^*$ inside the window as $R$ changes by many orders of magnitude, and that is what a fixed $\sigma$ cannot do.
 
 Two consequences follow from the normalization. The progress per generation is $\varphi = \varphi^* R / n$: it is proportional to the remaining distance, so the distance shrinks by a constant factor per generation, and it is inversely proportional to $n$. Both are among the results Beyer and Schwefel attribute to Rechenberg.
 
@@ -79,6 +104,29 @@ $$\sigma \leftarrow \sigma \exp\!\left( \alpha \, \frac{\mathbb{1}[\text{success
 
 With $p_{\text{target}} = 1/5$ and $\alpha = 1/3$, the values used in their simulations, a success multiplies $\sigma$ by $e^{1/3} \approx 1.40$ and a failure by $e^{-1/12} \approx 0.92$. Four failures undo one success, so $\sigma$ is stationary on average exactly when one generation in five succeeds. Glasmachers (2020) attributes this variant of the (1+1)-ES to Kern et al. (2004) and analyzes the general form, with separate constants for success and failure. Auger and Hansen also point out that a converging run settles below the target: $\sigma$ must keep shrinking as the parent approaches the optimum, which requires slightly more failures than the target allows, so the success rate actually achieved is somewhat less than 1/5.
 
+### The per-generation rule, generation by generation
+
+The first generations of one run show the rule finding the window. Seed 0 of the sphere experiment below, $n = 10$, starts at $f = 16.6391$, so $R = 4.0791$, with $\sigma = 1.2$ and hence $\sigma^* = 1.2 \times 10 / 4.0791 = 2.942$, well above the window. The table lists the step size used in each generation, the offspring's value, the outcome, and the step size and normalized step size after the update (values rounded to four and three decimals; from `one_fifth_worked.py`):
+
+| Generation | $\sigma$ used | $f(\mathbf{y})$ | Outcome | $\sigma$ after | $\sigma^*$ after |
+|---|---|---|---|---|---|
+| 1 | 1.2000 | 37.4157 | failure | 1.1041 | 2.707 |
+| 2 | 1.1041 | 21.8605 | failure | 1.0158 | 2.490 |
+| 3 | 1.0158 | 25.8605 | failure | 0.9346 | 2.291 |
+| 4 | 0.9346 | 29.5501 | failure | 0.8598 | 2.108 |
+| ... | | | 7 more failures | | |
+| 12 | 0.4798 | 16.9879 | failure | 0.4415 | 1.082 |
+| 13 | 0.4415 | 20.3930 | failure | 0.4062 | 0.996 |
+| 14 | 0.4062 | 16.8662 | failure | 0.3737 | 0.916 |
+| 15 | 0.3737 | 14.7445 | **success** | 0.5215 | 1.358 |
+| 16 | 0.5215 | 20.9675 | failure | 0.4798 | 1.250 |
+| ... | | | 5 more failures | | |
+| 22 | 0.3163 | 17.1113 | failure | 0.2910 | 0.758 |
+| 23 | 0.2910 | 11.1470 | **success** | 0.4062 | 1.217 |
+| 24 | 0.4062 | 15.9300 | failure | 0.3737 | 1.119 |
+
+Each failure multiplies $\sigma$ by $e^{-1/12} = 0.9200$ and each success by $e^{1/3} = 1.3956$. Fourteen failures in a row brought $\sigma^*$ from 2.94 down into the evolution window, which on the figure above runs from 0.78 to 1.78, and on to 0.92; the first success, at generation 15, then raised it to 1.36, partly because $\sigma$ grew and partly because $R$ shrank. After 24 generations, with 2 successes and 22 failures, $\sigma = 1.2\, e^{2/3 - 22/12} = 0.3737$, which depends only on the counts, not their order. The rule never needs to know $R$. It sees only the stream of successes and failures, and the step size follows from them.
+
 ## Experiment: the sphere
 
 Script: `tools/experiments/evolution/one_plus_one_es.py`. Each of 30 runs (seeds 0 to 29) starts from a point drawn uniformly from $[-2, 2]^n$ with $\sigma_0 = 1.2$, and has a budget of $300n$ evaluations. Six step-size rules were compared: two fixed values of $\sigma$; an "oracle" that sets $\sigma = 1.224 R/n$ before every mutation using the known optimum; the block rule with $G = n$ and $a = 0.85$ or $a = 0.817$; and the per-generation rule with $\alpha = 1/3$. Medians over 30 runs, with interquartile ranges in parentheses:
@@ -100,6 +148,10 @@ Four observations stand out.
 - **The oracle approached the theoretical rate.** Its rates of 0.229 and 0.214 lie slightly above the asymptotic 0.202, as the finite-$n$ estimates above predict. (Measuring progress on the logarithmic scale also adds a little, since $\ln(R/R') \ge (R - R')/R$.)
 - **The per-generation rule reached 70 to 78 percent of the oracle's rate**, 0.161 of 0.229 for $n = 10$ and 0.167 of 0.214 for $n = 30$, with success rates of 0.161 and 0.187, below the target of 0.2 as Auger and Hansen's argument predicts. Going from $n = 10$ to $n = 30$ multiplied the evaluations to $10^{-8}$ by 2.97.
 - **The block rule ran at the limit of its decrease factor.** Our analysis of these runs: $\sigma$ can fall by at most a factor $a$ per block of $n$ evaluations, so in steady state the normalized rate cannot exceed $\ln(1/a)$, which is 0.163 for $a = 0.85$ and 0.202 for $a = 0.817$. The measured rates, 0.112 to 0.144, were below these caps, and success rates of 0.10 to 0.12 show that $\sigma$ was lagging behind, larger than optimal for most of the run. The smaller factor, 0.817, was faster at both dimensions.
+
+{{figure: run-trace.svg | One run (seed 0, n = 10) under four step-size rules. Top: the parent's value on a log scale. Both fixed step sizes stall, the oracle and the 1/5 rule fall in straight lines, and the oracle's line is steeper. Bottom: the normalized step size, also on a log scale, against the evolution window (shaded). The fixed σ = 0.01 starts far below the window, crosses it while the run makes its fastest progress, and then rises above it as R keeps shrinking, which is exactly when the run stalls. The 1/5 rule keeps σ* bouncing around 2, near the upper edge of the window, and the oracle holds it at 1.224.}}
+
+The bottom panel explains the gap between the per-generation rule and the oracle. Over evaluations 300 to 3,000 of this run, the rule's $\sigma^*$ had a median of 2.22, with 90% of values between 1.09 and 4.22. That is about what the success rate predicts. The rule settled at a success rate of 0.161 rather than 0.2, for the reason Auger and Hansen give, and on the asymptotic curve a success probability of 0.161 corresponds to $\sigma^* = 1.98$ and $\varphi^* = 0.168$, 83% of the maximum. The measured rate, 0.161 against the oracle's 0.229 in ten dimensions, is lower again, 70% of the oracle's, since $\sigma^*$ fluctuates widely instead of staying at one value, and the excursions to 3 or 4 make little progress.
 
 ## Linear convergence
 
@@ -125,6 +177,10 @@ whose curvature differs by a factor $\kappa$ between the flattest axis ($i = 1$)
 | $10^6$ | not reached in $10^6$ | 0.0010 | 0.200 |
 
 The late rate is measured between $f = 10^{-8}$ and $10^{-20}$, or over the second half of the budget for runs that did not get there. Every run still converged linearly, and the success rate stayed at the target. The rule did exactly what it was designed to do, and the convergence rate fell by a factor of about 7 at $\kappa = 10^2$, about 360 at $10^4$, and about 14,000 at $10^6$. With $\kappa = 10^6$ the median $f$ after a million evaluations was $10^{-0.2}$. At the end of those runs the parent was a median of about 800,000 times farther from the optimum along the flattest axis than along the steepest: the search had converged in the steep directions and was crawling along the flat one. At the late rate measured, another eight decades would take on the order of ten million evaluations.
+
+{{figure: ellipsoid-axes.svg | Distance to the optimum along three coordinate axes, and the step size, for one run (seed 0) of the 1/5 rule on the ellipsoid with condition number one million. Both axes are logarithmic. The step size drops by two orders of magnitude within the first thousand evaluations and keeps falling, held down by the steep directions, and the steepest coordinate converges along with it. The middle axis, about two thousand times flatter than the steepest, only starts to converge after about 10,000 evaluations, and the flattest axis is still at a distance of about 0.45 after a million evaluations, almost where it started.}}
+
+The figure shows the mechanism in one run. A mutation changes $f$ by a gain along the gradient, linear in $\sigma$, minus a cost $\sigma^2 \sum_i \kappa_i z_i^2$, which is quadratic in $\sigma$ and dominated by the steepest directions, the same balance as in the derivation for the sphere. Holding the success rate at 1/5 keeps the two comparable, which pins $\sigma$ near the size of the gradient divided by the largest curvature. At the end of this run $\sigma$ was $1.3 \times 10^{-6}$, while the flattest coordinate, which by then accounted for about two thirds of $f = 0.298$, was still 0.45 from the optimum: steps of that size move it by a few millionths per generation. In this run $|x_{10}|$ fell from $10^{0.24}$ to $10^{-5.9}$ over a million evaluations, $|x_5|$ from $10^{0.10}$ to $10^{-5.7}$, and $|x_1|$ only from $10^{-0.26}$ to $10^{-0.35}$.
 
 Beyer and Schwefel (2002, §4.2) list the rule's other restrictions. It controls a single strategy parameter. It requires that the success probability exceed 1/5 for small enough step sizes; where it does not, $\sigma$ keeps shrinking and the search stagnates prematurely (Schwefel, 1995, pp. 116 f., as cited there). A parent near the tip of a narrow feasible cone is an example of our own: for every $\sigma$, only a small fraction of directions are both feasible and improving. And it is usually used only in the (1+1)-ES, since other strategies have different optimal success probabilities. Glasmachers (2020) characterizes the functions on which the (1+1)-ES with success-based step-size control converges to a critical point, and shows that it can converge prematurely with positive probability on some others.
 
