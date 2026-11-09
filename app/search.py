@@ -26,6 +26,7 @@ from functools import lru_cache
 
 from app.porter import stem as _porter_stem
 from app.query import parse as parse_query, word_spans
+from app.wiki import SHORTCODE
 
 
 @lru_cache(maxsize=None)
@@ -70,6 +71,7 @@ def plain_text(markdown_body, titles):
     """Markdown to (headings, body) plain text. Math and code are dropped,
     wiki links become their visible text."""
     body = _FENCE.sub(' ', markdown_body)
+    body = SHORTCODE.sub(lambda m: m.group(3) or ' ', body)  # figures, videos, demos: keep the caption
     body = _DISPLAY_MATH.sub(' ', body)
     body = _INLINE_MATH.sub(' … ', body)  # keep a visible gap in snippets
     body = _WIKILINK.sub(lambda m: (m.group(2) or titles.get(m.group(1).strip(), m.group(1))), body)

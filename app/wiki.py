@@ -21,6 +21,12 @@ Body syntax: Markdown, plus
     that do not exist yet render as muted, unlinked text (.wikilink-new), so
     the page never links to a 404.
   - $inline$ and $$display$$ math, rendered client-side by KaTeX.
+  - Block shortcodes, each alone on its own line:
+        {{figure: name.svg | Caption}}    image in app/static/wiki/<slug>/
+        {{video: <YouTube id> | Caption}} privacy-enhanced YouTube embed
+        {{demo: name | Caption}}          interactive demo, app/static/wiki/demos/<name>.js
+    Captions take inline Markdown, math and [[links]]. A figure's alt text is
+    its caption as plain text. CI checks that every referenced file exists.
 Articles are loaded once at startup.
 """
 import re
@@ -36,6 +42,10 @@ _WIKILINK = re.compile(r'\[\[([^\]|]+)(?:\|([^\]]+))?\]\]')
 _DISPLAY_MATH = re.compile(r'\$\$(.+?)\$\$', re.S)
 _INLINE_MATH = re.compile(r'(?<![\\$])\$(?!\s)([^$\n]+?)(?<!\s)\$(?!\d)')
 _FENCE = re.compile(r'^```.*?^```[^\n]*$', re.S | re.M)
+SHORTCODE = re.compile(
+    r'^\{\{\s*(figure|video|demo)\s*:\s*([^|}\n]+?)\s*(?:\|\s*([^\n]*?))?\s*\}\}[ \t]*$', re.M)
+_ASSET_NAME = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]*$')
+_YOUTUBE_ID = re.compile(r'^[A-Za-z0-9_-]{11}$')
 
 
 def _parse(text):
@@ -77,7 +87,56 @@ def _protect(body):
             return stash[i] if (i < code_count) == code_pass else m.group(0)
         return re.sub(r'\x00(\d+)\x00', put, html)
 
-    return body, restore
+    return body, restore, stash
+
+
+def _attr(text):
+    return (text.replace('&', '&amp;').replace('"', '&quot;')
+            .replace('<', '&lt;').replace('>', '&gt;'))
+
+
+def _plain_caption(caption, stash):
+    """A caption as plain text for alt and title attributes: math as its TeX
+    source without dollar signs, [[links]] as their text, Markdown marks dropped."""
+    def math(m):
+        src = stash[int(m.group(1))]
+        return src.replace('&lt;', '<').replace('&gt;', '>').replace('&amp;', '&').strip('$').strip()
+    text = _WIKILINK.sub(lambda m: m.group(2) or m.group(1), caption)
+    text = re.sub(r'[*_`]', '', text)  # math is still stashed here, so its _ and * survive
+    text = re.sub(r'\x00(\d+)\x00', math, text)
+    return re.sub(r'\s+', ' ', text).strip()
+
+
+def _caption_html(caption):
+    if not caption:
+        return ''
+    html = markdown.markdown(caption).strip()
+    html = re.sub(r'\A<p>(.*)</p>\Z', r'\1', html, flags=re.S)
+    return f'<figcaption>{html}</figcaption>'
+
+
+def _shortcode_html(kind, arg, caption, stash, slug, assets):
+    alt = _attr(_plain_caption(caption, stash))
+    cap = _caption_html(caption)
+    if kind == 'video':
+        if not _YOUTUBE_ID.match(arg):
+            raise ValueError(f'{slug}: bad YouTube id {arg!r}')
+        return ('<figure class="wiki-video"><div class="video-frame">'
+                f'<iframe src="https://www.youtube-nocookie.com/embed/{arg}" title="{alt}" loading="lazy" '
+                'allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" '
+                'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>'
+                f'{cap}</figure>')
+    if not _ASSET_NAME.match(arg):
+        raise ValueError(f'{slug}: bad {kind} name {arg!r}')
+    if kind == 'figure':
+        src = f'wiki/{slug}/{arg}'
+        assets.append(src)
+        return f'<figure class="wiki-figure"><img src="/static/{src}" alt="{alt}" loading="lazy">{cap}</figure>'
+    src = f'wiki/demos/{arg}.js'
+    assets.append(src)
+    return (f'<figure class="wiki-demo"><div class="demo" data-demo="{arg}">'
+            '<noscript>This interactive demo needs JavaScript.</noscript></div>'
+            f'{cap}</figure><script src="/static/{src}" defer></script>')
 
 
 class Wiki:
@@ -100,10 +159,19 @@ class Wiki:
             a['backlinks'] = sorted(
                 (b for b in self.articles.values() if a['slug'] in b['links']),
                 key=lambda b: b['title'].lower())
-            a['html'] = self._render(a['body'])
+            a['assets'] = []
+            a['html'] = self._render(a['body'], a['slug'], a['assets'])
 
-    def _render(self, body):
-        body, restore = _protect(body)
+    def _render(self, body, slug='', assets=None):
+        """Article Markdown to HTML. Static files referenced by shortcodes are
+        appended to `assets` (paths relative to app/static)."""
+        body, restore, stash = _protect(body)
+        assets = [] if assets is None else assets
+        # Shortcodes are expanded while code is stashed, so code blocks keep them literal.
+        body = SHORTCODE.sub(
+            lambda m: '\n\n' + _shortcode_html(m.group(1), m.group(2).strip(), (m.group(3) or '').strip(),
+                                               stash, slug, assets) + '\n\n',
+            body)
         # Code fences go back in before Markdown so they render as code blocks.
         body = restore(body, code_pass=True)
 

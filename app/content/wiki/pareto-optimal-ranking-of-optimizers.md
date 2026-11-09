@@ -9,6 +9,8 @@ For the paper presentation in CSC 742 I chose "A Novel Pareto-optimal Ranking Me
 
 The presentation followed the paper's structure: the motivation, the ten indicators the paper uses, the ranking procedure, its four ranking rules on the paper's small example, and the experiments on the 2018 CEC competition. This article covers the same ground from the paper itself, recomputes the paper's overall ranking from its published counts, and adds a small worked example of my own that shows where the method is sensitive.
 
+{{video: _VlyEfDcHZs | My CSC 742 presentation of the paper: the motivation, the ten indicators, the ranking procedure and its four ranking rules, and the CEC 2018 experiments.}}
+
 ## The problem
 
 A multi-objective optimizer returns a set of trade-offs, not a single value, so comparing two optimizers means comparing two sets. Quality indicators make the comparison numeric, and each captures some aspects of quality and misses others. Generational distance sees only closeness to the true front, spacing sees only evenness, the hypervolume combines several properties but depends on a reference point. Zitzler, Thiele, Laumanns, Fonseca, and Grunert da Fonseca (2003) proved that no finite set of unary indicators can, in general, establish that one approximation set is better than another. In practice studies report several indicators, and the rankings they imply can conflict.

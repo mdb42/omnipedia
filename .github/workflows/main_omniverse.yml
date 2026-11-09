@@ -37,6 +37,11 @@ jobs:
               r = c.get(p)
               print(p, r.status_code)
               assert r.status_code == 200, p
+          import os
+          missing = [(a['slug'], s) for a in wiki.all() for s in a['assets']
+                     if not os.path.isfile(os.path.join('app', 'static', s))]
+          print('figures and demos referenced:', sum(len(a['assets']) for a in wiki.all()), 'missing:', missing)
+          assert not missing
           "
 
       - name: Article text check (no tabs or control characters, which signal a mangled LaTeX escape)

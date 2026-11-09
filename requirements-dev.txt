@@ -6,3 +6,4 @@ pymupdf==1.25.5
 ir_datasets==0.6.3
 nltk==3.10.4
 scikit-learn==1.5.2
+matplotlib==3.10.1
