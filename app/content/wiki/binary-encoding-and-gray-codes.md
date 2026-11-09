@@ -54,6 +54,10 @@ Bit-flip mutation at the usual low rates changes one bit or none in most offspri
 
 The two grid points closest to zero, where the sphere function has its minimum, are as far apart as two 8-bit strings can be. Moving from one to the other by mutation requires flipping all eight bits at once. Caruana and Schaffer (1988) called such a gap a **Hamming cliff**. Cliffs are not rare. Over all 255 pairs of adjacent integers on an 8-bit grid, 128 pairs differ in one bit, 64 in two, 32 in three, and so on, down to the single pair 127 and 128 that differs in all eight. The converse also holds: a single bit flip can move a long way. Flipping the leading bit of any string moves $k$ by 128, half the range.
 
+The pattern is easier to see on 5 bits. Adding 1 to $k$ flips the trailing run of ones to zeros and the 0 before it to a 1, so the number of bits that change is one more than the number of trailing ones in $k$. Half of all integers end in 0 and change one bit, a quarter end in 01 and change two, and so on, up to $k = 15$ (01111), whose successor 16 (10000) differs in all five.
+
+{{figure: adjacent-distance.svg | How many bits differ between the codes of $k$ and $k + 1$ on a 5-bit grid. Under standard binary (bars) the count follows a ruler pattern, with cliffs of four bits at 7 to 8 and 23 to 24 and of five bits at 15 to 16. Under the reflected Gray code (dashed line) every step is a single bit.}}
+
 ## The reflected Gray code
 
 A **Gray code** orders the bit strings so that consecutive integers always differ in exactly one bit. The usual one, the **binary reflected Gray code**, takes its name from its construction: the $n$-bit list is the $(n-1)$-bit list with a 0 prefixed, followed by the same list in reverse order with a 1 prefixed. Frank Gray patented it for pulse code communication (Gray, 1953). For three bits:
@@ -63,6 +67,16 @@ A **Gray code** orders the bit strings so that consecutive integers always diffe
 | Binary | 000 | 001 | 010 | 011 | 100 | 101 | 110 | 111 |
 | Gray | 000 | 001 | 011 | 010 | 110 | 111 | 101 | 100 |
 
+The construction can be carried out by hand. Start from the 1-bit list 0, 1. Prefix it with 0, then append the list in reverse order prefixed with 1:
+
+| Step | List |
+|---|---|
+| 1 bit | 0, 1 |
+| 2 bits: 0 + (0, 1), then 1 + (1, 0) | 00, 01, 11, 10 |
+| 3 bits: 0 + (00, 01, 11, 10), then 1 + (10, 11, 01, 00) | 000, 001, 011, 010, 110, 111, 101, 100 |
+
+Each half of the list is a Gray code by the previous step, so consecutive entries within a half differ in one bit. At the join, the last entry of the first half and the first entry of the second half are the same $(n-1)$-bit string, with prefixes 0 and 1, so they too differ in one bit. Induction on $n$ gives the property for every length. The last entry, 100, also differs from the first, 000, in one bit, so the code is cyclic.
+
 **Conversion.** From binary $b_1 \dots b_n$ to Gray $g_1 \dots g_n$, keep the first bit and XOR each later bit with the one before it:
 
 $$g_1 = b_1, \qquad g_i = b_{i-1} \oplus b_i \quad (i = 2, \dots, n).$$
@@ -71,11 +85,36 @@ As an operation on integers, $g = k \oplus \lfloor k / 2 \rfloor$, that is, `k ^
 
 $$b_1 = g_1, \qquad b_i = b_{i-1} \oplus g_i, \quad \text{so} \quad b_i = g_1 \oplus g_2 \oplus \dots \oplus g_i.$$
 
-For example, $k = 10$ is 1010 in binary, and its Gray code is $1,\ 1 \oplus 0,\ 0 \oplus 1,\ 1 \oplus 0 = 1111$. Decoding 1111 gives $b = 1,\ 1 \oplus 1,\ 0 \oplus 1,\ 1 \oplus 1 = 1010$, back to 10. In a GA, Gray coding changes only the step from bits to the integer $k$. The strings, the operators and the linear map from $k$ to $x$ stay the same.
+For example, $k = 10$ is 1010 in binary, and its Gray code is $1,\ 1 \oplus 0,\ 0 \oplus 1,\ 1 \oplus 0 = 1111$. Decoding 1111 gives $b = 1,\ 1 \oplus 1,\ 0 \oplus 1,\ 1 \oplus 1 = 1010$, back to 10. A 5-bit example, $k = 13$ (binary 01101), traced one position at a time in both directions:
+
+| $i$ | $b_i$ | Encode: $g_i = b_{i-1} \oplus b_i$ | Decode: $b_i = g_1 \oplus \dots \oplus g_i$ |
+|---|---|---|---|
+| 1 | 0 | $g_1 = b_1 = 0$ | $0$ |
+| 2 | 1 | $0 \oplus 1 = 1$ | $0 \oplus 1 = 1$ |
+| 3 | 1 | $1 \oplus 1 = 0$ | $1 \oplus 0 = 1$ |
+| 4 | 0 | $1 \oplus 0 = 1$ | $1 \oplus 1 = 0$ |
+| 5 | 1 | $0 \oplus 1 = 1$ | $0 \oplus 1 = 1$ |
+
+So 13 has the Gray code 01011, and decoding accumulates a running XOR of the Gray bits (each row's decode value is the previous row's value XOR $g_i$), recovering 01101. The rule has a simple reading: after the first bit, which is copied, a Gray bit is 1 exactly where the binary string changes value from the position before. In a GA, Gray coding changes only the step from bits to the integer $k$. The strings, the operators and the linear map from $k$ to $x$ stay the same.
 
 The cliff at the origin disappears: 127 and 128 have the Gray codes 01000000 and 11000000, one bit apart. What Gray coding does not do is make every one-bit move a small one. The eight integers one flip away from 127 are 126 and 128, its two grid neighbors, but also 0, 64, 96, 112, 120 and 124. Under binary they are 63, 95, 111, 119, 123, 125, 126 and 255. Both codes give each string $n$ neighbors spread over the whole range. Gray coding guarantees only that the two grid neighbors are among them.
 
-That guarantee has a precise consequence. Every point that is a local minimum under one-bit-flip moves in the Gray-coded space is also a local minimum on the grid itself (with neighbors $k \pm 1$ in each variable), because its grid neighbors are among its Gray neighbors. Gray coding can add no local minima beyond those of the grid; it can only remove some. Standard binary offers no such guarantee. On Rosenbrock's function F2 with 8 bits per variable, a grid of 65,536 points, the counts of strict local minima are:
+{{figure: one-flip-neighbors.svg | Every move a single bit flip can make on 5 bits. Each column shows the five integers reachable from string $k$. Squares mark moves to $k - 1$ or $k + 1$. Under binary (a) only 32 of the 160 moves are to a grid neighbor, and 15 and 16, the pair across the largest cliff, cannot reach each other. Under Gray (b) all 62 neighbor moves are present, on the two diagonals beside the main one, while the other moves still jump across the range.}}
+
+### A cliff that traps a local search
+
+A small example shows what a cliff does to a search that moves by single bit flips. Minimize $f(k) = (k - 15)^2$ over the 5-bit integers $0, \dots, 31$. On the grid the function has one minimum, $k = 15$, and falls steadily toward it from both sides. Under standard binary, 15 is 01111 and its successor 16 is 10000. The five one-flip neighbors of 16 are 0, 17, 18, 20 and 24, with $f$ values 225, 4, 9, 25 and 81, all worse than $f(16) = 1$. So 16 is a **local minimum** under binary coding: no single bit flip improves it, although it sits next to the global minimum on the grid. Under Gray coding, 16 is 11000 and 15 is 01000, one flip apart, and 16 is not a local minimum.
+
+Steepest descent makes the difference concrete. Starting from a string, move to the best of its five one-flip neighbors as long as that neighbor is strictly better, and stop otherwise. Run from each of the 32 starting strings:
+
+| Coding | Strict local minima | Starts ending at 15 | Starts ending at 16 |
+|---|---|---|---|
+| Standard binary | 15, 16 | 17 | 15 |
+| Reflected Gray | 15 | 32 | 0 |
+
+Under binary, nearly half of the starts, including every start from 16 to 27, end on the wrong side of the cliff. From 24 (11000), for instance, the best flip clears the second bit and lands on 16 (10000), where the search stops. Under Gray coding every start reaches 15; from 24 (Gray 10100) the path is 24, 23, 16, 15, each step a single flip. A genetic algorithm is not a steepest-descent search, but at low mutation rates its offspring are mostly one or two flips from their parents, and the same trap applies to it whenever crossover cannot supply the missing bits.
+
+The example is one case of a general rule. Gray coding's guarantee that both grid neighbors are one flip away has a precise consequence. Every point that is a local minimum under one-bit-flip moves in the Gray-coded space is also a local minimum on the grid itself (with neighbors $k \pm 1$ in each variable), because its grid neighbors are among its Gray neighbors. Gray coding can add no local minima beyond those of the grid; it can only remove some. Standard binary offers no such guarantee. On Rosenbrock's function F2 with 8 bits per variable, a grid of 65,536 points, the counts of strict local minima are:
 
 | Neighborhood | Local minima |
 |---|---|

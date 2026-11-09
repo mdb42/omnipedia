@@ -20,7 +20,7 @@ A population changes what search can do. Hill climbing keeps one candidate and s
 ### Operators and selection
 
 - [[selection-pressure-and-premature-convergence|Selection pressure and premature convergence]]: roulette, stochastic universal sampling, ranking, and tournament selection; takeover time; elitism; and niching methods that preserve diversity.
-- [[crossover-and-mutation-operators|Crossover and mutation operators]]: binary, real-coded, and permutation operators, from one-point and uniform crossover to BLX-α, simulated binary crossover, PMX, and order crossover.
+- [[crossover-and-mutation-operators|Crossover and mutation operators]]: binary, real-coded, and permutation operators, from one-point and uniform crossover to BLX-α, simulated binary crossover, PMX, order and cycle crossover, with an interactive demo of the permutation operators and an experiment on the mutation rate.
 
 ### Theory and constraints
 

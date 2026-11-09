@@ -11,14 +11,16 @@ This article states the theorem precisely, checks it against a running algorithm
 
 ## Schemata
 
-A **schema** (plural schemata) over binary strings of length $l$ is a string over the three symbols $\{0, 1, *\}$. The symbol $*$ is a wildcard. A binary string is an **instance** of a schema if it agrees with the schema at every position where the schema has a 0 or a 1. For $l = 6$, the schema $H = $ `1**0*1` has the instances `100001`, `100011`, `101001`, and five others, all the strings with 1 in the first position, 0 in the fourth and 1 in the sixth. Geometrically, a schema is a hyperplane of the $l$-dimensional hypercube of binary strings, which is why the literature also speaks of hyperplane sampling.
+A **schema** (plural schemata) over binary strings of length $l$ is a string over the three symbols $\{0, 1, *\}$. The symbol $*$ is a wildcard. A binary string is an **instance** of a schema if it agrees with the schema at every position where the schema has a 0 or a 1. For $l = 6$, the schema $H = $ `1**0*1` has the instances `100001`, `100011`, `101001`, and five others, all the strings with 1 in the first position, 0 in the fourth and 1 in the sixth. Geometrically, a schema is a hyperplane of the $l$-dimensional hypercube of binary strings, which is why the literature also speaks of hyperplane sampling. For $l = 3$ the picture can be drawn. The eight strings are the corners of a cube, and two corners are joined by an edge when they differ in one bit. A schema of order 1 such as `1**` fixes one coordinate and is a face of four corners; a schema of order 2 such as `*10` fixes two and is an edge of two corners; a schema of order 3 is a single corner; and `***` is the whole cube.
+
+{{figure: hypercube.svg | The 3-bit strings as the corners of a cube. The schema 1** is the shaded face of the four strings beginning with 1, *10 is the highlighted edge joining 010 and 110, and the fully specified schema 011 is a single corner. Each fixed position halves the region, so a schema of order $o$ holds $2^{3-o}$ strings.}}
 
 Two numbers describe a schema:
 
 - The **order** $o(H)$ is the number of fixed positions, those holding a 0 or a 1. For `1**0*1` it is 3. A schema of order $o$ has $2^{l - o}$ instances, so low-order schemata are large regions of the search space.
 - The **defining length** $\delta(H)$ is the distance between the first and the last fixed position. For `1**0*1` the fixed positions are 1 and 6, so $\delta(H) = 5$. A schema with a single fixed position has defining length 0.
 
-There are $3^l$ schemata. Each string is an instance of exactly $2^l$ of them, since each of its positions can either be kept or replaced by a wildcard. A population of $n$ strings therefore contains instances of at least $2^l$ and at most $n \cdot 2^l$ distinct schemata.
+There are $3^l$ schemata. Each string is an instance of exactly $2^l$ of them, since each of its positions can either be kept or replaced by a wildcard. A population of $n$ strings therefore contains instances of at least $2^l$ and at most $n \cdot 2^l$ distinct schemata. The four 5-bit strings of Goldberg's (1989, ch. 1) $x^2$ example, 01101, 11000, 01000 and 10011, used in the [[simple-genetic-algorithm|simple genetic algorithm]] article, between them match 99 of the $3^5 = 243$ schemata on 5 bits, between the bounds of 32 and 128. The total falls short of 128 because schemata shared by several strings, such as `*****` or `***0*`, are counted once.
 
 ## The theorem
 
@@ -31,6 +33,8 @@ $$n \cdot \frac{m(H, t)\, f(H, t)}{n\, \bar{f}(t)} = m(H, t)\, \frac{f(H, t)}{\b
 A schema whose instances are above average in the current population gains copies in expectation, and one below average loses them.
 
 **Crossover.** One-point crossover, applied to a pair with probability $p_c$, cuts both parents at one of the $l - 1$ positions between bits, chosen uniformly, and swaps the tails. An instance of $H$ is guaranteed to pass the schema intact to one of its two children if the cut falls outside the stretch between the first and last fixed positions. Only $\delta(H)$ of the $l - 1$ cut points fall inside it, so the probability that the schema survives crossover is at least $1 - p_c\, \delta(H) / (l - 1)$. It is "at least" because a cut inside the stretch does not always destroy the schema: when the mate carries the same values at the fixed positions beyond the cut, the child is still an instance.
+
+{{figure: cut-sites.svg | The four cut sites of a 5-bit string, numbered by the bit after which the cut falls. For *10** only site 2 separates the two fixed positions, so a random cut threatens the schema with probability 1/4. For 1***0 every site lies between the fixed positions, so the bound treats every crossover as destroying it.}}
 
 **Mutation.** Bit-flip mutation flips each bit independently with probability $p_m$. An instance survives if none of its $o(H)$ fixed positions flips, which happens with probability $(1 - p_m)^{o(H)}$.
 
@@ -51,6 +55,32 @@ Three features of the statement matter for everything that follows:
 - $f(H, t)$ is the **observed** average fitness of the instances present in the population, not the average fitness of the schema over all $2^{l - o(H)}$ of its instances in the search space. Once selection has acted, the instances in the population are not a uniform sample of the schema, and the two averages can differ greatly.
 
 The usual verbal summary is that short, low-order schemata with above-average fitness receive exponentially increasing numbers of trials in subsequent generations. The exponential part comes from treating the factor on the right as a constant $1 + c$ with $c > 0$, so that $m(H, t) \ge m(H, 0)(1 + c)^t$. That reading assumes the schema stays above average by a fixed margin, which it cannot do for long: as its instances spread, they make up more of the population, and $f(H, t) / \bar{f}(t)$ falls toward 1.
+
+## A worked generation
+
+Every quantity in the theorem can be computed by hand for the four strings of Goldberg's $x^2$ example, with $p_c = 1$ and $p_m = 0.001$ as in the [[simple-genetic-algorithm|simple genetic algorithm]] article. The population has fitness values 169, 576, 64 and 361, mean $\bar{f} = 292.5$. Take three schemata:
+
+| Schema | $o(H)$ | $\delta(H)$ | Instances | $m(H, 0)$ | $f(H, 0)$ | $f(H,0)/\bar{f}$ |
+|---|---|---|---|---|---|---|
+| `1****` | 1 | 0 | 11000, 10011 | 2 | 468.5 | 1.602 |
+| `*10**` | 2 | 1 | 11000, 01000 | 2 | 320 | 1.094 |
+| `1***0` | 2 | 4 | 11000 | 1 | 576 | 1.969 |
+
+The theorem is a product of three factors, and each can be evaluated in turn. Selection alone gives $m \cdot f(H)/\bar{f}$ expected instances in the mating pool. Crossover multiplies this by $1 - p_c\,\delta/(l-1) = 1 - \delta/4$, and mutation by $(1 - p_m)^{o}$. The last two columns compare the resulting bound with the exact conditional expectation, computed by enumerating every pair of parents, every cut site and every pattern of mutations, and with the count in the next generation of the hand-worked example in the simple GA article, whose children were 01100, 11001, 11011 and 10000:
+
+| Schema | After selection | Crossover factor | Bound | Exact expectation | Hand-worked count |
+|---|---|---|---|---|---|
+| `1****` | 3.203 | 1 | 3.200 | 3.201 | 3 |
+| `*10**` | 2.188 | 0.75 | 1.638 | 2.230 | 2 |
+| `1***0` | 1.969 | 0 | 0.000 | 1.751 | 1 |
+
+(Rounded to three places.) The three rows show three degrees of looseness.
+
+- **`1****` cannot be disrupted.** With a single fixed position, no cut separates anything, and the bound misses the exact value only by the small chance that mutation turns a 0 into a 1 at the first position, which the bound ignores.
+- **`*10**` is disrupted less often than the bound assumes.** Only a cut at site 2 can separate its fixed positions, and even then a child is an instance whenever the parent supplying the left part has a 1 at position 2 and the parent supplying the right part has a 0 at position 3. Weighted by selection probability, 69 percent of parents have the first and 86 percent the second, so a cut at site 2 yields an instance with probability $0.691 \times 0.856 = 0.592$, more than the 0.547 chance that a selected parent is an instance in the first place. The cut creates more instances than it destroys.
+- **`1***0` is rebuilt by every crossover.** All four cut sites lie inside its defining length, so the bound is 0. But a child is an instance whenever it takes its first bit from a string beginning with 1 and its last bit from a string ending in 0, wherever the cut falls. These have selection probability 0.801 and 0.547, so each of the four children is an instance with probability 0.438, giving 1.752 expected instances before mutation and 1.751 after. In the hand-worked generation the single instance, 10000, came from crossing 10011, which is not an instance, with 11000 at site 2.
+
+The weaker, linearized form of the theorem gives $1.969 \times (1 - 1 - 2 \times 0.001) = -0.004$ for `1***0`, a negative bound on a count, true but empty. The example also shows that the theorem's quantities refer to a single generation: by the next one, `1****` has three instances out of four and its fitness ratio has dropped from 1.602 to $(625 + 729 + 256)/3 / 438.5 = 1.224$.
 
 ## The bound in a running algorithm
 
@@ -75,6 +105,10 @@ At each generation the script computes the bound, records the count actually pro
 "Expected count below bound" counts the cases in which the Monte Carlo estimate fell more than three standard errors below the bound. There were none, as the theorem requires. The rest of the table shows its two limitations.
 
 **The bound is loose, and its looseness depends on the schema.** For $H_1$, which crossover cannot disrupt, the bound is within a few percent of the true expectation. For $H_4$, whose fixed positions are at the two ends of the string, the bound assumes that almost every crossover destroys the schema. At the first generation of run 0, $H_4$ had 12 instances with fitness ratio $f(H, t) / \bar{f}(t) = 1.088$, so the bound was $12 \times 1.088 \times 0.1758 = 2.30$, while the expected count was 12.47. A cut between the two fixed positions still leaves an instance among the two children whenever the mate has a 1 at either end, which in a random population is true of three strings in four. Crossover between two non-members can also create an instance. The bound ignores both.
+
+{{figure: schema-run.svg | One seeded run (run 0) of the 16-bit experiment, generation by generation. Circles are the expected number of instances in the next generation, estimated from 2,000 simulated transitions; the dashed line is the schema theorem's bound; crosses are the counts the run actually produced. (a) For H1 the bound lies just under the expectation, and the realized count falls below it in 12 of the 30 generations. (b) For H4 the bound stays between 2.1 and 3.9 while 11.6 to 20.2 instances are expected and 11 to 22 occur.}}
+
+The same run shows why the "exponentially increasing trials" reading fails in practice. H1 was above average in every one of the 30 generations, with a fitness ratio between 1.007 and 1.117, yet its count did not grow exponentially: it wandered between 15 and 29 of the 40 strings. Selection adds $m(H,t)\,(f(H,t)/\bar{f}(t) - 1)$ instances in expectation, which in this run ranged from 0.14 to 2.7 and was below 1.3 in most generations. Mutation at the fixed position removes 6.25 percent of instances, one to two per generation, and returns some from the non-members. The realized count, meanwhile, missed its expectation by four or more instances in 5 of the 30 generations, and by 9 at generation 8 (15 instead of 23.96). Selection's push is smaller than the noise around it.
 
 **A single run is not an expectation.** The count in the next generation is a sum of many random events, and its spread around the expectation is roughly of the order of the square root of the count. Where the bound is nearly tight, as for $H_1$, the realized count fell below it in more than a third of the generations. For $H_4$ the bound was so loose that only one realized count, in 899 cases, fell below it.
 
@@ -114,7 +148,7 @@ The schema theorem, read correctly, is a true and modest statement: in one gener
 - Bertoni, A., and Dorigo, M. (1993). Implicit parallelism in genetic algorithms. *Artificial Intelligence*, 61(2), 307–314.
 - Eiben, A. E., and Smith, J. E. (2015). *Introduction to Evolutionary Computing*, 2nd ed., chapter 16. Springer.
 - Fogel, D. B., and Ghozeil, A. (1997). Schema processing under proportional selection in the presence of random effects. *IEEE Transactions on Evolutionary Computation*, 1(4), 290–293.
-- Goldberg, D. E. (1989). *Genetic Algorithms in Search, Optimization, and Machine Learning*, chapter 2. Addison-Wesley.
+- Goldberg, D. E. (1989). *Genetic Algorithms in Search, Optimization, and Machine Learning*, chapters 1 and 2. Addison-Wesley.
 - Grefenstette, J. J., and Baker, J. E. (1989). How genetic algorithms work: A critical look at implicit parallelism. In J. D. Schaffer (Ed.), *Proceedings of the Third International Conference on Genetic Algorithms*, 20–27. Morgan Kaufmann.
 - Holland, J. H. (1975). *Adaptation in Natural and Artificial Systems*. University of Michigan Press.
 - Mühlenbein, H. (1991). Evolution in time and space: The parallel genetic algorithm. In G. J. E. Rawlins (Ed.), *Foundations of Genetic Algorithms*, 316–337. Morgan Kaufmann.

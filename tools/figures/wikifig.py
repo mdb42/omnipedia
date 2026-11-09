@@ -22,6 +22,8 @@ import matplotlib
 
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.collections import QuadMesh  # noqa: E402
+from matplotlib.contour import ContourSet  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'app' / 'static' / 'wiki'
@@ -88,11 +90,14 @@ def save(fig, slug, name):
         raise ValueError('wiki figures are SVG')
     path = OUT / slug / name
     path.parent.mkdir(parents=True, exist_ok=True)
-    # Dense point clouds become an embedded image (axes and text stay vector):
-    # 10,000 vector dots made one figure 1.6 MB.
+    # Dense artists become an embedded image (axes and text stay vector):
+    # 10,000 vector dots made one figure 1.6 MB, and a pcolormesh/contourf
+    # surface made another 94 MB.
     for ax in fig.axes:
         for coll in ax.collections:
-            if len(coll.get_offsets()) > RASTER_POINTS:
+            if (isinstance(coll, (QuadMesh, ContourSet))
+                    or len(coll.get_offsets()) > RASTER_POINTS
+                    or len(coll.get_paths()) > RASTER_POINTS):
                 coll.set_rasterized(True)
     fig.savefig(path, format='svg', bbox_inches='tight', pad_inches=0.08, dpi=150, metadata={'Date': None})
     plt.close(fig)

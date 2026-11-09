@@ -19,13 +19,36 @@ and in $n$ selections it receives on average $n p_i = f_i / \bar{f}$ copies, its
 
 The scheme depends on the absolute values of fitness, not only their order, and that causes two problems. Take four individuals with fitness 1, 2, 3 and 4. Their expected copies are 0.4, 0.8, 1.2 and 1.6. Add 100 to every value, a change that leaves the ranking and the optimum untouched, and the expected copies become 0.985, 0.995, 1.005 and 1.015. Selection has almost vanished. The same thing happens during a run: early on, a single individual far above the mean can take most of the wheel and fill the population within a few generations, while late in a run, when fitness values cluster closely, the wheel becomes nearly uniform and selection stops pushing. The second effect undermined the course's binary GA on De Jong's test functions, as [[de-jong-test-functions-ga|that article]] measures.
 
-A short calculation shows why. Selection changes the mean fitness from $\bar{f}$ to the fitness-weighted mean $\sum f_i^2 / \sum f_i = \bar{f} + \sigma^2/\bar{f}$, where $\sigma$ is the standard deviation of fitness in the population. The gain in units of $\sigma$ is therefore $\sigma/\bar{f}$, the coefficient of variation: 0.447 for the values 1 to 4, and 0.011 for 101 to 104.
+A short calculation shows why. Let $\sigma$ be the standard deviation of fitness in the population (with divisor $n$, so $\sigma^2 = \frac{1}{n}\sum_i f_i^2 - \bar{f}^2$). The mean fitness of a selected parent is the average of the $f_i$ weighted by their selection probabilities:
 
-**Scaling** repairs this by transforming fitness before selection. **Windowing** subtracts the worst fitness of the current or a recent generation. **Sigma scaling** uses $f' = \max(f - (\bar{f} - c\,\sigma), 0)$ with a constant $c$, often 2, which makes selection depend only on how many standard deviations an individual lies above the mean (Goldberg, 1989; Eiben and Smith, 2015, ch. 5). On both sets of four values above, sigma scaling with $c = 2$ gives the same expected copies, 0.33, 0.78, 1.22 and 1.67.
+$$\bar{f}_{\text{sel}} = \sum_{i=1}^{n} p_i f_i = \frac{\sum_i f_i^2}{\sum_i f_i}.$$
+
+Both sums can be written in terms of the population's mean and variance. The denominator is $\sum_i f_i = n \bar{f}$. Rearranging the definition of $\sigma^2$ gives the numerator, $\sum_i f_i^2 = n(\sigma^2 + \bar{f}^2)$. Dividing,
+
+$$\bar{f}_{\text{sel}} = \frac{n(\sigma^2 + \bar{f}^2)}{n \bar{f}} = \bar{f} + \frac{\sigma^2}{\bar{f}}.$$
+
+The gain from selection, $\bar{f}_{\text{sel}} - \bar{f} = \sigma^2 / \bar{f}$, measured in units of $\sigma$, is therefore $\sigma/\bar{f}$, the coefficient of variation. For the values 1 to 4, $\bar{f} = 2.5$ and $\sigma = 1.118$, so the mean after selection is $30/10 = 3.0 = 2.5 + 1.25/2.5$ and the standardized gain is $1.118/2.5 = 0.447$. For 101 to 104, $\sigma$ is the same but $\bar{f} = 102.5$, so the mean after selection is 102.512 and the standardized gain is 0.011. Adding a constant to fitness leaves $\sigma$ unchanged and inflates $\bar{f}$, and the selection differential shrinks in proportion.
+
+**Scaling** repairs this by transforming fitness before selection. **Windowing** subtracts the worst fitness of the current or a recent generation. **Sigma scaling** uses $f' = \max(f - (\bar{f} - c\,\sigma), 0)$ with a constant $c$, often 2, which makes selection depend only on how many standard deviations an individual lies above the mean (Goldberg, 1989; Eiben and Smith, 2015, ch. 5). On the values 1 to 4 with $c = 2$, the baseline is $\bar{f} - 2\sigma = 2.5 - 2.236 = 0.264$, the scaled values are 0.736, 1.736, 2.736 and 3.736, with sum 8.944, and the expected copies are $4 \times 0.736/8.944 = 0.33$, then 0.78, 1.22 and 1.67. On 101 to 104 the baseline is $102.5 - 2.236 = 100.264$, the scaled values are the same four numbers, and so are the expected copies.
 
 ### Sampling: roulette wheel and stochastic universal sampling
 
 Selection probabilities say how many copies each individual should receive on average; a **sampling algorithm** turns them into actual counts. Spinning the wheel $n$ times independently gives each individual a binomially distributed number of copies, so an individual expected to receive 1.6 copies receives none with probability $(1 - 0.4)^4 \approx 0.13$ in a population of four. Baker (1987) analyzed this sampling error and proposed **stochastic universal sampling** (SUS): a single spin of a wheel with $n$ equally spaced pointers. Every individual then receives either the floor or the ceiling of its expected number of copies, and the expected count is still exact. SUS can be used with any scheme that assigns selection probabilities, including the ranking schemes below.
+
+The difference shows on the four-string population of the [[simple-genetic-algorithm|simple genetic algorithm]] article, Goldberg's $x^2$ example, whose strings expect 0.578, 1.969, 0.219 and 1.234 copies. Lay these expectations end to end on a line from 0 to 4. Independent spins drop four points at random on the line. SUS draws one offset $u$ uniformly from $[0, 1)$ and places pointers at $u$, $u + 1$, $u + 2$ and $u + 3$.
+
+{{figure: sampling.svg | The two samplers on Goldberg's four strings, with each string's interval as wide as its expected number of copies. Above, four independent spins (at the positions used in the simple GA article). Below, SUS with offset 0.4: the pointers are exactly one unit apart, so an interval of width 1.969 always contains one or two of them, never zero or three.}}
+
+Since the pointers are one unit apart, an interval of width $e$ contains either $\lfloor e \rfloor$ or $\lfloor e \rfloor + 1$ of them, the second with probability $e - \lfloor e \rfloor$. The distributions of the number of copies under the two samplers are then:
+
+| String | Expected | Independent spins, P(0 to 4 copies) | SUS |
+|---|---|---|---|
+| 1: 01101 | 0.578 | 0.536, 0.362, 0.092, 0.010, 0.000 | P(0) = 0.422, P(1) = 0.578 |
+| 2: 11000 | 1.969 | 0.066, 0.258, 0.375, 0.242, 0.059 | P(1) = 0.031, P(2) = 0.969 |
+| 3: 01000 | 0.219 | 0.799, 0.185, 0.016, 0.001, 0.000 | P(0) = 0.781, P(1) = 0.219 |
+| 4: 10011 | 1.234 | 0.229, 0.408, 0.273, 0.081, 0.009 | P(1) = 0.766, P(2) = 0.234 |
+
+(Probabilities are rounded to three places.) Under independent spins the best string is lost with probability 0.066; under SUS it is never lost and receives two copies 97 percent of the time. Both samplers give the same expected counts, so both implement the same selection scheme. They differ only in the noise around those counts, and that noise is what the takeover experiment below shows to matter.
 
 ## Rank-based selection
 
@@ -45,6 +68,28 @@ Goldberg and Deb (1991) showed that, under their model, in which a population is
 
 **Truncation selection** keeps the best fraction $T$ of the population and selects uniformly among them; everything below the threshold is discarded. It is the selection of animal and plant breeding, and Mühlenbein and Schlierkamp-Voosen (1993) built their breeder genetic algorithm on it. The survivor selection of evolution strategies, keeping the best $\mu$ of $\lambda$ offspring, is truncation of the same kind (see [[mu-lambda-selection-and-self-adaptation|$(\mu,\lambda)$ selection and self-adaptation]]).
 
+## The schemes side by side
+
+The four-individual example used above makes the schemes easy to compare by hand. The table gives the expected number of copies of each individual, worst to best, when the fitness values are 1, 2, 3 and 4, and when they are 101, 102, 103 and 104. Tournaments draw their contestants with replacement. Values are rounded to three places, except the tournament with $k = 3$, whose values are exact.
+
+| Scheme | Fitness 1, 2, 3, 4 | Fitness 101 to 104 |
+|---|---|---|
+| Fitness-proportional | 0.400, 0.800, 1.200, 1.600 | 0.985, 0.995, 1.005, 1.015 |
+| Sigma scaling, $c = 2$ | 0.329, 0.776, 1.224, 1.671 | the same |
+| Linear ranking, $s = 1.5$ | 0.500, 0.833, 1.167, 1.500 | the same |
+| Linear ranking, $s = 2$ | 0.000, 0.667, 1.333, 2.000 | the same |
+| Tournament, $k = 2$ | 0.250, 0.750, 1.250, 1.750 | the same |
+| Tournament, $k = 3$ | 0.0625, 0.4375, 1.1875, 2.3125 | the same |
+| Truncation, $T = 0.5$ | 0, 0, 2, 2 | the same |
+
+Only fitness-proportional selection changes between the two columns. Every other scheme depends on the order of the fitness values, or, for sigma scaling, on their distances measured in standard deviations, and both are unchanged by adding a constant. The tournament entries follow from counting: with $k$ contestants drawn with replacement, the individual of rank $i$ (1 for the worst) wins when every contestant has rank at most $i$ and not every contestant has rank at most $i - 1$, which has probability $(i/n)^k - ((i-1)/n)^k$. For $k = 3$ and the best of four, that is $1 - (3/4)^3 = 0.578$, or 2.3125 expected copies.
+
+In a larger population the same comparison becomes a curve. The figure plots expected copies against rank in a population of 100 with one individual in each fitness class $i/100$, the setting of the takeover experiment below.
+
+{{figure: copies-by-rank.svg | Expected copies by rank in a population of 100 whose fitness values are evenly spaced. Proportional selection on $f = i/n$ is almost identical to binary tournament, both giving the best about 1.98 copies. Adding 1 to every fitness value flattens the proportional line so the best expects only 1.33. Ranking with $s = 1.5$ is a gentler straight line, a tournament of 4 gives the best 3.94 copies and the individual at the median rank about half a copy, and truncation is a step from 0 to 2.}}
+
+The coincidence of the two top lines is not general. Proportional selection behaves like binary tournament here only because fitness happens to be proportional to rank and to start near zero; shift the fitness values, as the dashed line shows, and the match is gone.
+
 ## Takeover time
 
 Goldberg and Deb (1991) compared selection schemes by the **takeover time** $t^*$: the number of generations selection alone needs to grow a single best individual until it occupies $n - 1$ places in a population of $n$. They wrote difference equations for the expected proportion $P_t$ of the best class. For a tournament of size $k$, an individual outside the best class is selected only if all $k$ contestants come from outside it, so $1 - P_{t+1} = (1 - P_t)^k$. For linear ranking with parameter $c_0$ (the expected copies of the best individual, which is $s$ above), $P_{t+1} = P_t \left[ c_0 - (c_0 - 1) P_t \right]$. Solving from $P_0 = 1/n$ to $(n-1)/n$ gives the approximations in their Table 2:
@@ -58,6 +103,18 @@ Goldberg and Deb (1991) compared selection schemes by the **takeover time** $t^*
 | Tournament of size $k$ | $\frac{1}{\ln k} \left[ \ln n + \ln (\ln n) \right]$ |
 
 The fitness-proportional results assume $n$ individuals spread evenly over the unit interval, with the best at $x = 1$. The ranking formula for $c_0 < 2$ comes from a logistic differential-equation approximation; Goldberg and Deb give it with the natural logarithm and note that base 2 corrects the approximation's early overshoot but overestimates the late phase. The contrast in orders of growth is the main result: ranking and tournament selection take over in $O(\log n)$ generations, fitness-proportional selection in $O(n \log n)$. Goldberg and Deb add a caution. A real GA must assemble good solutions from parts while selection is acting, so takeover time does not predict how fast a GA finds the optimum. It gives an idea of how long a GA can run before mutation becomes its main means of exploration.
+
+### Deriving the tournament formula
+
+The tournament entry in the table can be derived in a few lines, and the derivation shows where the $\ln \ln n$ term comes from. Write $Q_t = 1 - P_t$ for the proportion of the population outside the best class.
+
+1. **One generation.** A tournament selects an individual outside the best class only if all $k$ contestants come from outside it. Contestants are drawn independently, so in expectation $Q_{t+1} = Q_t^k$.
+2. **Unrolling.** Applying the recursion $t$ times multiplies the exponents: $Q_t = Q_0^{k^t}$, with $Q_0 = 1 - 1/n$. The outside share shrinks doubly exponentially.
+3. **The stopping condition.** Takeover means $P_t = (n-1)/n$, that is $Q_t = 1/n$. Taking logarithms of $Q_0^{k^t} = 1/n$ gives $k^t \ln(1 - 1/n) = -\ln n$.
+4. **Approximating.** For large $n$, $\ln(1 - 1/n) \approx -1/n$ (for $n = 100$ the two are 0.01005 and 0.01000). Then $k^t / n \approx \ln n$, so $k^t \approx n \ln n$.
+5. **Solving for $t$.** Taking logarithms once more, $t \ln k \approx \ln n + \ln \ln n$, which is Goldberg and Deb's formula, $t^* \approx (\ln n + \ln \ln n)/\ln k$.
+
+For $n = 100$ and $k = 2$, the exact solution of step 3 is $t = 8.840$ and the approximation gives 8.847. Following the recursion one generation at a time shows the shape of takeover: the best class's proportion $P_t$ is 0.010, 0.020, 0.039, 0.077, 0.149, 0.275, 0.474, 0.724, 0.924 and 0.994 for $t = 0, \dots, 9$ (rounded to three places). It roughly doubles each generation while it is small, since $1 - (1 - P)^2 \approx 2P$, and then closes the remaining gap in two or three generations, the logistic shape common to all the schemes.
 
 ### Takeover time measured
 
@@ -74,6 +131,8 @@ The script `tools/experiments/evolution/takeover.py` in the site repository runs
 | Tournament, $k = 8$ | 2.9 | 3 | 3.0 [3.0, 3.8] | 0 of 30 |
 | Truncation, $T = 0.5$ | | 7 | 7.0 [6.0, 8.0] | 6 of 30 |
 
+{{figure: takeover-curves.svg | The proportion of the population held by the best class, generation by generation, for a population of 100. Lines follow the expected-proportion recursion and markers give the median over those of the 30 simulated runs in which the best survived; the horizontal axis is logarithmic and shows $t + 1$. Tournaments of size 4 and 2 take over in about 5 and 9 generations, ranking with $s = 1.5$ in about 17, and proportional selection with SUS in several hundred.}}
+
 For ranking and tournament selection, the medians agree with the theory to within a generation or two. With $n = 1000$ they grow only slightly, as $O(\log n)$ predicts: 13 generations for binary tournament (theory 12.8) and 5 for $k = 8$ (theory 4.3).
 
 Fitness-proportional selection with independent spins departs from the theory completely. The best individual was lost in 17 of 30 runs, and in the other 13 it took over in a median of 100 generations, not 459. Both effects come from sampling error. The best individual starts with an expected 1.98 copies, and the number it actually receives is close to a Poisson count with that mean, which is zero about 14% of the time. Later, the top classes have nearly equal fitness, the wheel barely distinguishes them, and their numbers wander at random, a process population geneticists call **genetic drift**. Drift, not selection, then decides which class fills the population, and it does so faster than selection would. With SUS, which removes most of the sampling error, no run lost the best individual and the median of 397.5 generations came much closer to the prediction. At $n = 1000$ the gap is larger still: 544 generations with independent spins, with the best lost in 21 runs, against 6,484 with SUS and a prediction of 6,907.
@@ -87,6 +146,8 @@ Takeover time looks at the best individual only. Blickle and Thiele (1996) chara
 $$I = \frac{\bar{f}_{\text{sel}} - \bar{f}}{\sigma}.$$
 
 For comparison, they computed $I$ on a population whose fitness follows the standard normal distribution. For a tournament of size $k$, $I$ is the expected maximum of $k$ standard normal values, $1/\sqrt{\pi} \approx 0.5642$ for $k = 2$. For linear ranking, $I = (s - 1)/\sqrt{\pi}$, so ranking with $s = 2$ and binary tournament have the same intensity. For truncation with threshold $T$, $I = \varphi(z)/T$, where $z$ is the point above which a fraction $T$ of the standard normal lies and $\varphi$ is the standard normal density. Fitness-proportional selection is not invariant to translation, so it has no standardized value; the calculation above gives $\sigma/\bar{f}$ for it.
+
+The binary tournament value can be checked by hand. For two numbers, $\max(X_1, X_2) = \frac{1}{2}(X_1 + X_2) + \frac{1}{2}|X_1 - X_2|$. If $X_1$ and $X_2$ are independent standard normal values, the first term has expectation 0. The difference $X_1 - X_2$ is normal with mean 0 and variance 2, and the mean absolute value of a normal variable with standard deviation $s$ is $s\sqrt{2/\pi}$, so $\mathbb{E}|X_1 - X_2| = \sqrt{2} \cdot \sqrt{2/\pi} = 2/\sqrt{\pi}$. Halving it gives $I = 1/\sqrt{\pi} = 0.5642$. The same value for linear ranking with $s = 2$ is no coincidence: Goldberg and Deb's equivalence of the two schemes in expectation, described above, carries over to their effect on a normal population.
 
 Blickle and Thiele also defined the **loss of diversity** $p_d$, the fraction of the population not selected. Their formulas give the smallest loss the expected numbers of copies allow: summed over the individuals expected to receive fewer than one copy, the shortfall of each one's expectation below one, as a fraction of the population. This gives $p_d = k^{-1/(k-1)} - k^{-k/(k-1)}$ for tournaments, $(s - 1)/4$ for linear ranking, and $1 - T$ for truncation.
 
