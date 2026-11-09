@@ -1,6 +1,6 @@
 ---
 title: Zones and Weighted Zone Scoring
-summary: Using document structure in retrieval. Metadata fields and parametric search, zone indexes, scoring documents by which zones match the query, and learning the zone weights from relevance judgments, with a derivation and a worked example.
+summary: Using document structure in retrieval. Metadata fields and parametric search, zone indexes, scoring documents by which zones match the query, and learning the zone weights from relevance judgments, with a derivation, a traced ZoneScore merge, the learned weight read as a regression, and a three-zone example.
 tags: information retrieval, vector space model, ranking, zones, machine learning
 topic: vector-space-model
 ---
@@ -43,6 +43,26 @@ The ranking is $d_4$, $d_1$, $d_3$, $d_2$. A match in the body counts for more t
 
 When a zone matches only if it contains all the query terms, the scores can be computed in one pass over the postings, by intersecting the query terms' postings document by document and adding $g_i$ for every zone in which all terms occur. This is a small extension of the [[postings-intersection|merge algorithm]] when zones are encoded in the postings.
 
+### A traced example
+
+Manning, Raghavan, and Schütze (2008, Figure 6.4) give this procedure as ZoneScore. Here it is applied to the two-word query `william shakespeare`, with the weights above and postings that record, for each document, the zones containing the term:
+
+| Term | Postings: document (zones) |
+|---|---|
+| william | 1 (author, title), 2 (author), 3 (title, body), 4 (body), 5 (author, body) |
+| shakespeare | 1 (title, body), 2 (author, body), 3 (title, body), 5 (body), 6 (title) |
+
+The merge walks both lists in docID order. Documents 4 and 6 appear in only one list and are passed over. For each document in both, a zone matches when both terms occur in it:
+
+| Document | Zones with william | Zones with shakespeare | Zones with both | Score |
+|---|---|---|---|---|
+| 1 | author, title | title, body | title | 0.3 |
+| 2 | author | author, body | author | 0.2 |
+| 3 | title, body | title, body | title, body | 0.3 + 0.5 = 0.8 |
+| 5 | author, body | body | body | 0.5 |
+
+The ranking is 3, 5, 1, 2. Document 1 contains both words, but never in the same zone except the title, so it collects only the title's weight; its *william* in the author field and *shakespeare* in the body are separate pieces of evidence that this scoring ignores. Document 2 has both words in the author field, perhaps a book by an author named William Shakespeare, and gets the author weight. Whether a match "in a zone" should require all the query terms, as here, or count terms separately, is a design choice, and the second option leads toward the term-weighted scores of the rest of this topic.
+
 ## Learning the weights
 
 Weights could be set by intuition, but they can also be learned from examples of relevance. This is a simple instance of **machine-learned relevance**, which the course meets again in [[learning-to-rank|learning to rank]] (Manning, Raghavan, and Schütze, 2008, §6.1.2).
@@ -66,9 +86,13 @@ Let $n_{10r}$ and $n_{10n}$ count the relevant and nonrelevant examples of the f
 
 $$\varepsilon(g) = (n_{10r} + n_{01n})(1 - g)^2 + (n_{10n} + n_{01r})\, g^2 + \text{constant}.$$
 
-Setting the derivative to zero, $-2(n_{10r} + n_{01n})(1 - g) + 2(n_{10n} + n_{01r})\, g = 0$, gives
+The first group is the examples that would be scored perfectly by putting all the weight on the title, and the second those that would be scored perfectly by putting it all on the body. The error is a parabola in $g$, and the two groups pull its lowest point in opposite directions.
+
+Setting the derivative to zero, $-2(n_{10r} + n_{01n})(1 - g) + 2(n_{10n} + n_{01r})\, g = 0$, and collecting the terms in $g$, $(n_{10r} + n_{01n} + n_{10n} + n_{01r})\, g = n_{10r} + n_{01n}$, gives
 
 $$g = \frac{n_{10r} + n_{01n}}{n_{10r} + n_{10n} + n_{01r} + n_{01n}}.$$
+
+The second derivative, $2(n_{10r} + n_{01n} + n_{10n} + n_{01r})$, is positive whenever there is at least one example in which the zones disagree, so this point is a minimum, not a maximum. It also lies between 0 and 1 automatically, since the numerator is part of the denominator. If the zones never disagree, the denominator is zero and the training data says nothing about $g$.
 
 The formula can be read directly. The numerator counts the examples in which trusting the title gives the right answer: the title matched and the document was relevant, or only the body matched and the document was not. The denominator counts all examples in which the two zones disagree. The optimal weight on the title is the fraction of disagreements that the title gets right.
 
@@ -97,11 +121,65 @@ Evaluating the error at several values of $g$ confirms the minimum:
 
 In this training data, a title match is the more reliable signal, and the learned weight puts more than two-thirds of the score on it.
 
-The same approach generalizes. With more zones, or with features that are not Boolean, minimizing squared error over the weights is a linear regression. Replacing the squared error with measures closer to ranking quality, and the linear combination with richer models, leads to modern learned ranking functions.
+{{figure: error-curve.svg | The squared error of the ten training examples as a function of the title weight g. It is the sum of two parabolas: the error on the five examples that favour the title, which falls to zero at g = 1, and the error on the two that favour the body, which is zero at g = 0. Their sum is lowest at g = 5/7, where the error is 1.429; the dots are the values in the table.}}
+
+Here the constant is 0: the two examples in which both zones matched were relevant, and the one in which neither matched was not, so the score was exactly right for all three whatever $g$ is. With other data the constant can be positive, which raises the whole curve without moving its minimum.
+
+### What the learned weight means
+
+With $g = 5/7$, the scoring function gives four possible scores, one for each pattern of matches:
+
+| Title matches | Body matches | Score | Fraction relevant in training |
+|---|---|---|---|
+| yes | yes | 1 | 2 of 2 |
+| yes | no | $g \approx 0.714$ | 2 of 3, 0.667 |
+| no | yes | $1 - g \approx 0.286$ | 1 of 4, 0.250 |
+| no | no | 0 | 0 of 1 |
+
+Squared error is minimized, for any group of examples given the same score, by setting that score to the group's fraction of relevant examples. If the title-only and body-only scores could be chosen separately, least squares would set them to 0.667 and 0.250, the last column. They cannot, because both depend on the single weight $g$: title-only examples want $g = 0.667$, and body-only examples want $1 - g = 0.250$, that is, $g = 0.75$. The learned weight is the compromise, the average of the two wishes weighted by how many examples hold each: $(3 \times 0.667 + 4 \times 0.75) / 7 = 5/7$. This is the same formula as before, rewritten, and it shows what the scores approximate: the probability that a document with a given pattern of matches is relevant.
+
+### The same result as a regression
+
+The derivation can be redone in a form that extends to any number of zones. Substitute $1 - g$ for the body weight and rearrange the error of one example:
+
+$$r - \big(g\, s_T + (1 - g)\, s_B\big) = (r - s_B) - g\,(s_T - s_B).$$
+
+With $x = s_T - s_B$ and $y = r - s_B$, this is $y - g x$, so minimizing the total squared error is fitting a straight line through the origin, $y = g x$, by least squares. The answer is the familiar $g = \sum x y / \sum x^2$. Examples in which the zones agree have $x = 0$ and drop out. A title-only example has $x = 1$ and $y = r$, and a body-only example has $x = -1$ and $y = r - 1$, so $\sum xy = n_{10r} + n_{01n}$ and $\sum x^2$ is the number of disagreements, which is the formula again. In the worked example, $\sum xy = 5$ and $\sum x^2 = 7$.
+
+### Three zones
+
+With author, title and body zones, weights $g_A$, $g_T$ and $g_B = 1 - g_A - g_T$, the same substitution gives
+
+$$r - s_B = g_A (s_A - s_B) + g_T (s_T - s_B) + \text{error},$$
+
+a linear regression of $y = r - s_B$ on two variables $x_1 = s_A - s_B$ and $x_2 = s_T - s_B$, again through the origin. Take twenty training examples:
+
+| $s_A$ | $s_T$ | $s_B$ | Relevant? | Count |
+|---|---|---|---|---|
+| 1 | 1 | 1 | yes | 2 |
+| 0 | 1 | 1 | yes | 3 |
+| 0 | 1 | 0 | yes | 2 |
+| 0 | 1 | 0 | no | 1 |
+| 0 | 0 | 1 | yes | 2 |
+| 0 | 0 | 1 | no | 4 |
+| 1 | 0 | 0 | yes | 1 |
+| 1 | 0 | 0 | no | 2 |
+| 1 | 0 | 1 | no | 1 |
+| 0 | 0 | 0 | no | 2 |
+
+The least-squares weights solve the **normal equations** $\left(\sum \vec{x}\,\vec{x}^{\mathsf{T}}\right) \vec{g} = \sum y\, \vec{x}$, sums taken over the examples with their counts:
+
+$$\begin{pmatrix} 12 & 6 \\ 6 & 10 \end{pmatrix} \begin{pmatrix} g_A \\ g_T \end{pmatrix} = \begin{pmatrix} 5 \\ 7 \end{pmatrix}.$$
+
+The determinant is $12 \times 10 - 6 \times 6 = 84$, so $g_A = (5 \times 10 - 6 \times 7)/84 = 2/21 \approx 0.095$ and $g_T = (12 \times 7 - 6 \times 5)/84 = 9/14 \approx 0.643$, which leaves $g_B = 11/42 \approx 0.262$. The total squared error is 3.024, against 3.900 for the weights 0.2, 0.3 and 0.5 used earlier and 3.778 for equal thirds. A search over a grid of all weight triples summing to 1, in steps of 0.005, finds the same minimum. In this data an author match is weak evidence of relevance (one relevant example of three when only the author matched), and the learned weights nearly ignore it.
+
+Here the solution happened to fall inside the allowed region, with every weight between 0 and 1. With other data, unconstrained least squares can return a negative weight, and the weights must then be found by least squares subject to the constraints. The approach generalizes further. With features that are not Boolean, such as a TF-IDF score per zone, the same regression applies unchanged. Replacing the squared error with measures closer to ranking quality, and the linear combination with richer models, leads to modern learned ranking functions.
 
 ## Zones in ranked models
 
 Weighted zone scoring uses only whether each zone matches. The rest of this topic develops scores based on how often each term occurs and how informative it is, beginning with [[tf-idf|TF-IDF]]. The two ideas combine naturally. A score can be computed per zone with TF-IDF and the zone scores combined with weights. Or, as in [[bm25f|BM25F]] (Robertson, Zaragoza, and Taylor, 2004), term frequencies from different zones can be weighted and summed before a single score is computed. Web search engines weight the title and the anchor text of incoming links separately from the body (see [[how-web-search-answers-a-query|how a web search engine answers a query]]), and enterprise and product search engines commonly weight titles and other fields.
+
+The worked examples are computed by `tools/experiments/vsm/zones.py` in the site repository, and the figure by `tools/figures/zones-and-weighted-zone-scoring.py`.
 
 ## References
 
