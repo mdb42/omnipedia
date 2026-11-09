@@ -19,6 +19,34 @@ Optimization means finding a point that makes a given objective function as larg
 
 A familiar consequence is that well-adapted organisms carry obvious imperfections. Selection explains adaptation, but it does not imply optimality.
 
+### A worked example: selection that lowers mean fitness
+
+When fitness values are fixed, selection does behave like an optimizer of one quantity. [[natural-selection-for-computer-scientists|Natural selection for computer scientists]] derives that mean fitness then rises each generation by $\operatorname{Var}(w)/\bar w$, the variance in fitness divided by its mean. The derivation needs every type's fitness to stay the same as frequencies change. When fitness depends on what the rest of the population is doing, nothing guarantees a rise, and a small model shows mean fitness falling all the way to its minimum.
+
+Take a large population of two heritable types. A **cooperator** pays a cost $c$ to produce a benefit $b$ that is shared at random over the whole population; a **defector** pays nothing and produces nothing. If $p$ is the frequency of cooperators, every individual receives $b\,p$, so
+
+$$w_C = 1 + b\,p - c, \qquad w_D = 1 + b\,p, \qquad \bar w = p\, w_C + (1 - p)\, w_D = 1 + (b - c)\, p.$$
+
+At every frequency a defector is fitter than a cooperator, by exactly $c$, so selection always favours defectors and $p$ falls toward 0. But mean fitness $1 + (b - c)p$ is largest when $p = 1$, everyone cooperating, as long as the benefit exceeds the cost. Selection drives the population to the point of lowest mean fitness.
+
+With $b = 0.5$, $c = 0.1$ and 99% cooperators at the start, the recursion $p' = p\, w_C / \bar w$ gives the following (computed by `tools/experiments/evolution/selection_not_optimizer.py`, rounded to four decimals):
+
+| Generation | Cooperators $p$ | $w_C$ | $w_D$ | Mean fitness $\bar w$ |
+|---|---|---|---|---|
+| 0 | 0.9900 | 1.3950 | 1.4950 | 1.3960 |
+| 20 | 0.9610 | 1.3805 | 1.4805 | 1.3844 |
+| 40 | 0.8566 | 1.3283 | 1.4283 | 1.3426 |
+| 60 | 0.5667 | 1.1834 | 1.2834 | 1.2267 |
+| 80 | 0.1831 | 0.9915 | 1.0915 | 1.0732 |
+| 100 | 0.0291 | 0.9145 | 1.0145 | 1.0116 |
+| 150 | 0.0002 | 0.9001 | 1.0001 | 1.0001 |
+
+Cooperators fall below half in generation 64 and below 1% in generation 111, and mean fitness falls from 1.396 to 1.000. In the first generation the formula for fixed fitness values would predict a rise of $\operatorname{Var}(w)/\bar w \approx 0.00007$; mean fitness instead falls from 1.396000 to 1.395716, because the act of selecting changes everyone's fitness.
+
+{{figure: mean-fitness.svg | Left: cooperators, though they make everyone fitter, decline from 99% to nearly zero within about 110 generations, while defectors take over. Right: the population's mean fitness falls from 1.396 to 1.000 along the way (solid), in contrast with the rise of mean fitness under constant fitness values with s = 0.1 (dashed). Selection favours the type that is fitter relative to the others, not the state that is best for the population.}}
+
+An EA designer facing this payoff structure would simply maximize $\bar w$ and set $p = 1$. Natural selection cannot, because it compares the types present against each other, generation by generation, rather than evaluating the population as a whole. A fixed fitness function of a single candidate, the defining choice of an EA, is what removes this gap.
+
 An EA becomes an optimizer through choices that have no counterpart in nature. The designer writes a fitness function, holds it constant for the run, keeps the population size fixed, often preserves the best individual unchanged (elitism), and stops when a target is reached or a budget is spent. These choices are what make the result a solution to a stated problem. They also mean that EAs inherit drift and short-sightedness without inheriting the vast populations and timescales that let natural evolution produce complex adaptations. The drift experiment in the companion article shows the effect directly: with a population of 50 and no mutation, fitness-proportional selection on a 100-bit problem fixed a median of 30 bits at the wrong value over 30 runs.
 
 ## A fitness function is a statement of intent

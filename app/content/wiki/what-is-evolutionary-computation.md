@@ -34,6 +34,10 @@ Most EAs, whatever their family, follow the same scheme (Eiben and Smith, 2015, 
 
 Two forces drive the loop. **Variation** (recombination and mutation) creates new candidates and so maintains diversity. **Selection** (of parents and of survivors) favours the better candidates and so pushes quality upward. Neither works alone. Selection without variation can only pick among what already exists, and variation without selection is random search.
 
+{{figure: loop.svg | The general scheme as a cycle. The population is evaluated, parents are selected from it, recombined and mutated into λ offspring, the offspring are evaluated, and survivor selection forms the next population of μ, drawing on the parents too in the (μ + λ) scheme. The two selection steps (blue outlines) only choose among existing candidates; the two variation steps (orange outlines) are the only places where new candidates appear.}}
+
+The two kinds of step pull in opposite directions, which is why their balance is the main tuning question in every EA. Selection concentrates the population on what it already does well, and in doing so it removes the differences that variation needs. Variation spreads the population out again, and in doing so it mostly produces candidates that are worse than their parents. The sections below take the parts of the scheme one at a time, and the traced run after them shows how they interact.
+
 ### Representation
 
 A candidate solution exists at two levels. The **phenotype** is the solution itself: a wing shape, a timetable, a program. The **genotype** is its encoding inside the algorithm: a string of bits, a vector of real numbers, a permutation, or a tree. Choosing the representation means choosing the genotype space and the mapping from genotype to phenotype, and it is often the most consequential design decision, because the variation operators act on genotypes. A mutation that changes one bit should usually change the phenotype only a little; when it does not, search becomes erratic. [[binary-encoding-and-gray-codes|Binary encoding and Gray codes]] gives a concrete case.
@@ -82,7 +86,30 @@ Bit positions are numbered 1 to 8 from the left. The run below is produced by th
 | C | 01001100 | 3 |
 | D | 11101100 | 5 |
 
-**Generation 1.** The first tournament draws B and D and picks D (fitness 5); the second draws C and A, a tie at 3, and picks C. One-point crossover cuts after bit 7. Since D and C agree on bit 8, the children are copies of their parents, 11101100 and 01001100. Mutation leaves the first unchanged and flips bits 7 and 8 of the second, giving 01001111, fitness 5. The next two tournaments pick D and B. Crossover after bit 6 gives 11101110 (D's first six bits, B's last two) and 01100100. Mutation leaves the first alone, at fitness 6, and flips bits 3 and 4 of the second, giving 01010100, fitness 3.
+### What the operators will do, on average
+
+Before following the random choices of one run, it helps to compute what the operators do to this population in expectation. Each figure below is exact and comes from the script `tools/experiments/evolution/loop_arithmetic.py`.
+
+**Selection.** A binary tournament draws two individuals uniformly with replacement, so there are $4 \times 4 = 16$ equally likely ordered draws, and keeps the fitter one (the first drawn, on a tie). D, the best, wins every draw that contains it. The draws that miss D are the $3 \times 3 = 9$ draws from A, B and C, so D wins with probability $1 - 9/16 = 7/16$. B wins when D is absent and B is present: the 9 draws from A, B and C minus the 4 draws from A and C alone, so $5/16$. A and C split the remaining $4/16$ equally, $1/8$ each. One generation runs four tournaments, two for each of the two crossovers that make the four children, so the expected number of times each individual is chosen as a parent is four times its probability of winning:
+
+| Individual | Fitness | Tournament: P(win); times chosen | Fitness-proportional: $f_i / \sum f$; times chosen |
+|---|---|---|---|
+| A | 3 | 1/8; 0.50 | 3/15; 0.80 |
+| B | 4 | 5/16; 1.25 | 4/15; 1.07 |
+| C | 3 | 1/8; 0.50 | 3/15; 0.80 |
+| D | 5 | 7/16; 1.75 | 5/15; 1.33 |
+
+The "times chosen" columns are expected values over the four draws of one generation, rounded to two decimals.
+
+The tournament gives the best individual three and a half times as many expected offspring as the worst ones, while the fitness-proportional rule of the classical genetic algorithm gives it only $5/3$ times as many, since it compares fitness values rather than ranks. This ratio is one way of measuring **selection pressure**. A stronger pressure climbs faster and loses diversity faster, and the trace below shows both.
+
+**Mutation.** With $p_m = 1/8$ on 8 bits, the number of flipped bits follows a binomial distribution with mean $8 \times 1/8 = 1$. A child is left unchanged with probability $(7/8)^8 = 0.344$, has exactly one bit flipped with probability $8 \cdot (1/8)(7/8)^7 = 0.393$, two with probability 0.196, and three or more with probability 0.067 (rounded to three decimals). So about a third of all children are exact copies of what crossover produced. The same holds for long strings: with $p_m = 1/L$, the probability of no flip is $(1 - 1/L)^L$, which tends to $1/e \approx 0.368$ as $L$ grows (0.364 for $L = 50$).
+
+**Crossover.** One-point crossover of two parents can only produce something new where the parents differ, and only when the cut separates two such positions. D (11101100) and C (01001100) differ only at positions 1 and 3. A cut after bit 1 or bit 2 separates them; a cut after bit 3 or later, five of the seven possible cuts, returns two exact copies of the parents. Crossover between similar parents is mostly a copying operation, which is why it loses its power as a population converges.
+
+### The run
+
+**Generation 1.** The first tournament draws B and D and picks D (fitness 5); the second draws C and A, a tie at 3, and picks C. One-point crossover cuts after bit 7, one of the five cuts that change nothing for this pair: the children are copies of their parents, 11101100 and 01001100. Mutation leaves the first unchanged and flips bits 7 and 8 of the second, giving 01001111, fitness 5. The next two tournaments pick D and B. Crossover after bit 6 gives 11101110 (D's first six bits, B's last two) and 01100100. Mutation leaves the first alone, at fitness 6, and flips bits 3 and 4 of the second, giving 01010100, fitness 3.
 
 The pool now holds the four parents (3, 4, 3, 5) and four children (5, 5, 6, 3). Keeping the best four gives 11101110 (6), 11101100 (5, parent D), 11101100 (5, D's unchanged copy), and 01001111 (5). Mean fitness has risen from 3.75 to 5.25, and the population already holds two identical genotypes.
 
@@ -99,6 +126,10 @@ The pool now holds the four parents (3, 4, 3, 5) and four children (5, 5, 6, 3).
 | 2 | 6 | 5.25 | 12 |
 | 3 | 6 | 5.75 | 16 |
 | 4 | 8 | 6.75 | 20 |
+
+{{figure: trace-populations.svg | The four strings of the population after each generation of the traced run, ones filled, zeros dark, fitness at the right of each row. A cross under a column marks a position where no string has a one, so that crossover alone could never fix it: position 8 in generation 0, position 4 in generation 1 after A was eliminated, and position 4 again in generation 2. By generation 3 every column holds a one somewhere, and generation 4 assembles them into 11111111.}}
+
+The four tournaments of generation 1 were won by D twice, and by C and B once each, against expected counts of 1.75 for D, 1.25 for B and 0.5 each for A and C. The run then went the way the averages point: D's genes spread through the population, and A's left it.
 
 Each part of the scheme shows up in this short run. Selection let the fitter strings reproduce more often and kept the population from losing ground. Mutation supplied ones that the population lacked: no initial string had a one in position 8 until mutation created one in generation 1, and the one in position 4 of 11111100 also came from mutation, after A, the only initial string with a one there, had been eliminated. Recombination joined two partial solutions, a string that was right in its first five positions and a string that was right in its last three, into one that was right everywhere. The run also shows the loss of diversity that selection causes: by generation 1 the population already contained duplicates, and generation 2 produced nothing usable.
 
@@ -119,6 +150,10 @@ The same script runs four methods on OneMax with $L = 50$, thirty times each wit
 | $(1+1)$ EA | 30 of 30 | 411 | 385 to 501 |
 | Population EA | 30 of 30 | 650 | 600 to 700 |
 | Bit-by-bit | 30 of 30 | 51 | 51 to 51 |
+
+{{figure: cost-curves.svg | Best fitness found so far against the number of evaluations, on a logarithmic axis, for the four methods on 50-bit OneMax: the median of 30 runs as a line and the interquartile range as a shaded band. Random search flattens out in the high 30s. The (1+1) EA climbs quickly at first and slowly at the end, the population EA follows the same shape later, and the bit-by-bit method rises in a straight run to 50 after 51 evaluations.}}
+
+The curves show where each method spends its evaluations. A random string has about 25 ones, with a standard deviation of $\sqrt{50 \cdot \tfrac14} \approx 3.5$, and the best of $m$ independent strings creeps up only slowly with $m$: the median best was 31 after 20 draws, 36 after 1,000 and 37 after 1,500. The $(1+1)$ EA reached a median of 42 after 100 evaluations, 47 after 200 and 49 after 400. Its last few ones cost the most, because once only $i$ zeros remain, an improving mutation must flip one of those $i$ positions without flipping a one elsewhere, which happens with probability at least $i/(eL)$ per evaluation; the [[fitness-landscapes|fitness landscapes]] article turns this bound into the $e L \ln L$ estimate of the run time. The population EA follows the same shape, shifted to the right: it evaluates 20 children per generation, and early on most of them duplicate progress another child has already made.
 
 Random search never comes close: the chance that a random 50-bit string is all ones is $2^{-50}$, and after 100,000 draws the best string found typically has 40 ones. Both evolutionary methods solve every run in a few hundred evaluations. Their cost has been analysed exactly: Droste, Jansen, and Wegener (2002) proved that the $(1+1)$ EA needs $\Theta(L \log L)$ evaluations in expectation on OneMax, and on every linear function of the bits. The logarithmic factor comes from the end of the run, when only a few zeros remain and a random mutation rarely hits one of them.
 

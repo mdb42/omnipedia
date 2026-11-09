@@ -96,33 +96,41 @@ def trace(seed=4, L=8, mu=4, generations=6):
 # ------------------------------------------------- part 2: 30 seeded runs
 
 
-def random_search(L, rng, budget):
+def random_search(L, rng, budget, hist=None):
     best = -1
     for e in range(1, budget + 1):
         f = onemax([rng.randint(0, 1) for _ in range(L)])
         best = max(best, f)
+        if hist is not None:
+            hist.append(best)
         if best == L:
             return e, best
     return None, best
 
 
-def one_plus_one(L, rng, budget):
+def one_plus_one(L, rng, budget, hist=None):
     x = [rng.randint(0, 1) for _ in range(L)]
     fx = onemax(x)
     e = 1
+    if hist is not None:
+        hist.append(fx)
     while fx < L and e < budget:
         y, _ = mutate(x, 1 / L, rng)
         fy = onemax(y)
         e += 1
         if fy >= fx:
             x, fx = y, fy
+        if hist is not None:
+            hist.append(fx)
     return (e if fx == L else None), fx
 
 
-def population_ea(L, rng, budget, mu=20):
+def population_ea(L, rng, budget, mu=20, hist=None):
     pop = [[rng.randint(0, 1) for _ in range(L)] for _ in range(mu)]
     fits = [onemax(x) for x in pop]
     e = mu
+    if hist is not None:  # best so far, recorded once per evaluation
+        hist.extend(max(fits[:k + 1]) for k in range(mu))
     while max(fits) < L and e < budget:
         children = []
         while len(children) < mu:
@@ -133,6 +141,8 @@ def population_ea(L, rng, budget, mu=20):
             children.append(mutate(c2, 1 / L, rng)[0])
         cf = [onemax(c) for c in children]
         e += mu
+        if hist is not None:
+            hist.extend(max(hist[-1], max(cf[:k + 1])) for k in range(mu))
         pool, pool_f = pop + children, fits + cf
         order = sorted(range(len(pool)), key=lambda i: -pool_f[i])[:mu]
         pop = [pool[i] for i in order]
@@ -140,10 +150,12 @@ def population_ea(L, rng, budget, mu=20):
     return (e if max(fits) == L else None), max(fits)
 
 
-def bitwise(L, rng, budget):
+def bitwise(L, rng, budget, hist=None):
     x = [rng.randint(0, 1) for _ in range(L)]
     fx = onemax(x)
     e = 1
+    if hist is not None:
+        hist.append(fx)
     for i in range(L):
         x[i] = 1 - x[i]
         f = onemax(x)
@@ -152,6 +164,8 @@ def bitwise(L, rng, budget):
             fx = f
         else:
             x[i] = 1 - x[i]
+        if hist is not None:
+            hist.append(fx)
     return (e if fx == L else None), fx
 
 
