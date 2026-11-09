@@ -13,7 +13,20 @@ topic: topic-modeling
 
 $$P(w \mid d) = \lambda\, P_{\text{doc}}(w \mid d) + (1 - \lambda) \sum_{k} P(w \mid z = k)\, P(z = k \mid d).$$
 
-The second term lets a document about oil exploration give some probability to *drilling* even if it never uses the word, because its topics do. Wei and Croft reported improvements over query likelihood alone on all five TREC collections they tested, with effectiveness close to that of relevance models, the probabilistic form of [[pseudo-relevance-feedback|pseudo-relevance feedback]], on most of them. The cost is fitting a topic model to the whole collection, and the topic term must be combined with exact matching, not substituted for it. Topic models have since been used more for exploring collections than for ranking, and dense neural representations took over the role of matching beyond shared words.
+The second term lets a document about oil exploration give some probability to *drilling* even if it never uses the word, because its topics do.
+
+The six-document example of the [[latent-semantic-indexing|LSI]] and [[probabilistic-latent-semantic-analysis|pLSA]] articles shows the effect in miniature. Take the one-word query *boat*, the two pLSA topics (sea: *ship* 0.4, *boat* 0.2, *ocean* 0.4; travel: *voyage* 0.6, *trip* 0.4), and, for illustration, $\lambda = 0.7$ with an unsmoothed document estimate:
+
+| Document | $P_{\text{doc}}(\text{boat} \mid d)$ | $\sum_k P(\text{boat} \mid k) P(k \mid d)$ | Mixture |
+|---|---|---|---|
+| $d_2$ = *boat ocean* | 0.500 | 0.200 | 0.410 |
+| $d_3$ = *ship* | 0 | 0.200 | 0.060 |
+| $d_1$ = *ship ocean voyage* | 0 | 0.133 | 0.040 |
+| $d_4$, $d_5$, $d_6$ (travel) | 0 | 0 | 0 |
+
+The document containing *boat* still ranks first, by far, because the exact-match term carries most of the weight. Behind it, the topic term separates the documents that lack the word: $d_3$, entirely about the sea, gets more than $d_1$, which is one-third travel, and the travel documents get nothing. With word matching alone, those five documents would tie at zero. The values are from `beyond_toy.py` in `tools/experiments/topics/`.
+
+Wei and Croft reported improvements over query likelihood alone on all five TREC collections they tested, with effectiveness close to that of relevance models, the probabilistic form of [[pseudo-relevance-feedback|pseudo-relevance feedback]], on most of them. The cost is fitting a topic model to the whole collection, and the topic term must be combined with exact matching, not substituted for it. Topic models have since been used more for exploring collections than for ranking, and dense neural representations took over the role of matching beyond shared words.
 
 ## Extensions of LDA
 
@@ -31,6 +44,21 @@ Every model above needs $K$ in advance. The **hierarchical Dirichlet process** (
 
 **Nonnegative matrix factorization** (NMF) factors the document-term matrix $X$, of size documents by terms, into two nonnegative matrices, $X \approx WH$, where each row of $H$ is a topic's weights over terms and each row of $W$ is a document's weights over topics (Lee and Seung, 1999). Like LSI, it is a low-rank approximation. Unlike LSI, it allows no negative values, so a document can only be built up by adding topics, never by subtracting them, and the factors read as parts. With the Kullback–Leibler divergence as its measure of error, NMF is closely related to [[probabilistic-latent-semantic-analysis|pLSA]].
 
+### NMF on the six-document example
+
+Factoring the example's $5 \times 6$ term-document count matrix (here terms by documents, so the term factor comes first) with two components shows both the parts-based reading and the role of the error measure. With the generalized KL divergence (multiplicative updates, best of 20 random starts), the term factor is
+
+| | ship | boat | ocean | voyage | trip |
+|---|---|---|---|---|---|
+| Component 1 | 0.742 | 0.371 | 0.742 | 0 | 0 |
+| Component 2 | 0 | 0 | 0 | 1.537 | 1.025 |
+
+and the document factor gives $d_1$ weights 1.078 and 0.390, $d_2$ 1.078 and 0, $d_3$ 0.539 and 0, and the travel documents weight only on component 2. Every entry is nonnegative, and the components are the sea and travel word groups. Dividing each component's term weights by their sum (0.742 + 0.371 + 0.742 = 1.855 for the first, 1.537 + 1.025 = 2.562 for the second) turns them into $P(w \mid z)$ = (0.4, 0.2, 0.4) and (0.6, 0.4). Multiplying the document weights by the same sums gives expected counts, $d_1$'s being $1.078 \times 1.855 = 2.0$ and $0.390 \times 2.562 = 1.0$, so its mixture is (0.667, 0.333): exactly the best pLSA solution, with the same log-likelihood, −10.549, as Gaussier and Goutte (2005) predict.
+
+With squared error instead, the solution changes. The first component becomes *ship* 0.63, *boat* 0.28, *ocean* 0.73, and *voyage* 0.36, absorbing part of *voyage* to fit $d_1$ better, and the Frobenius error is 1.736. That is close to, but above, the 1.668 of LSI's rank-2 approximation, which by the Eckart–Young theorem no rank-2 matrix can beat; the difference, 0.068, is the cost of requiring every entry to be nonnegative.
+
+### NMF on Reuters
+
 NMF is fast, deterministic with a fixed initialization, and often gives readable topics. On the same Reuters training stories as the LDA experiment, NMF with 20 topics, applied to TF-IDF weights with scikit-learn's default squared-error objective rather than the KL divergence, reached a mean NPMI coherence of 0.288, against 0.251 for LDA, and its least coherent topic scored 0.020 against LDA's −0.329.
 
 The comparison has a catch that coherence does not show. About half of NMF's twenty topics described the formats of earnings reports: dividend notices, tables of revenue and share counts, notes on discontinued operations, half-year figures, and so on. Several are highly coherent, because those notices use fixed phrases; the dividend topic scored 0.476. NMF had one topic for acquisitions where LDA had three, and none for coffee and cocoa, which LDA found. Coherence scores each topic alone, so it can reward narrow, formulaic topics and does not penalize a model for leaving subjects out. Judging a model also requires asking what it covers.
@@ -43,7 +71,7 @@ The comparison has a catch that coherence does not show. About half of NMF's twe
 
 Embedding-based methods are often preferred for short or informal text, where word co-occurrence is sparse, though, as Hoyle and colleagues (2021) caution, claims of better topics need checking with people. LDA remains widely used where its properties matter: a clear probabilistic model, mixed membership, and results that can be reproduced and explained.
 
-The NMF comparison is `reuters_nmf.py` in `tools/experiments/topics/` in the site repository.
+The NMF comparison is `reuters_nmf.py`, and the small examples are `beyond_toy.py`, in `tools/experiments/topics/` in the site repository.
 
 ## References
 
