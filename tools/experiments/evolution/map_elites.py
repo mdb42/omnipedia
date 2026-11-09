@@ -95,7 +95,8 @@ def mutate(rng, x):
     return np.clip(x + rng.normal(0.0, SIGMA, x.shape), 0.0, 1.0)
 
 
-def run_map_elites(seed):
+def run_map_elites(seed, checkpoints=CHECKPOINTS, snapshots=False):
+    """With snapshots=True, each checkpoint also stores copies of the archive (q and x)."""
     rng = np.random.default_rng(seed)
     arch, out, used = Archive(), {}, 0
     while used < EVALS:
@@ -108,12 +109,12 @@ def run_map_elites(seed):
         q, c = evaluate(kids)
         arch.insert(kids, q, c)
         used += BATCH
-        if used in CHECKPOINTS:
-            out[used] = arch.stats()
+        if used in checkpoints:
+            out[used] = dict(arch.stats(), q=arch.q.copy(), x=arch.x.copy()) if snapshots else arch.stats()
     return out
 
 
-def run_ga(seed, pop_size=100):
+def run_ga(seed, pop_size=100, checkpoints=CHECKPOINTS, snapshots=False):
     rng = np.random.default_rng(seed)
     arch, out = Archive(), {}
     pop = rng.random((pop_size, N_JOINTS))
@@ -133,12 +134,12 @@ def run_ga(seed, pop_size=100):
         if q[best] > kq[worst]:
             kids[worst], kq[worst] = pop[best], q[best]
         pop, q = kids, kq
-        if used in CHECKPOINTS:
-            out[used] = arch.stats()
+        if used in checkpoints:
+            out[used] = dict(arch.stats(), q=arch.q.copy(), x=arch.x.copy()) if snapshots else arch.stats()
     return out
 
 
-def run_random(seed):
+def run_random(seed, checkpoints=CHECKPOINTS, snapshots=False):
     rng = np.random.default_rng(seed)
     arch, out, used = Archive(), {}, 0
     while used < EVALS:
@@ -146,8 +147,8 @@ def run_random(seed):
         q, c = evaluate(xs)
         arch.insert(xs, q, c)
         used += BATCH
-        if used in CHECKPOINTS:
-            out[used] = arch.stats()
+        if used in checkpoints:
+            out[used] = dict(arch.stats(), q=arch.q.copy(), x=arch.x.copy()) if snapshots else arch.stats()
     return out
 
 

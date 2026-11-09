@@ -59,10 +59,11 @@ def decode(u):
     return f, a1, a2, p2
 
 
-def simulate(u, mscale, muscale, kscale, tau):
+def simulate(u, mscale, muscale, kscale, tau, trace=None):
     """Vectorised over rows. u: (R, 4); mscale, muscale: (R, 3); kscale, tau: (R,).
     tau is the actuator lag time constant in seconds (0 means no lag).
-    Returns centre-of-mass displacement in cm, shape (R,)."""
+    Returns centre-of-mass displacement in cm, shape (R,). If trace is a list, the mass
+    positions (R, 3) are appended to it every 10 ms (for figures)."""
     f, a1, a2, p2 = decode(u)
     R = f.shape[0]
     m = M0 * mscale
@@ -90,6 +91,8 @@ def simulate(u, mscale, muscale, kscale, tau):
         F -= fric * np.tanh(v / EPS)
         v += DT * F / m
         x += DT * v
+        if trace is not None and (s + 1) % 10 == 0:
+            trace.append(x.copy())
     xc = (m * x).sum(1) / m.sum(1)
     return 100.0 * (xc - x0)
 
