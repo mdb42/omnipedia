@@ -24,18 +24,18 @@ A thread runs through all of these models. Each one introduces an assumption it 
 - [[binary-independence-model|The Binary Independence Model]]: documents as sets of terms, the derivation of the retrieval status value, the Robertson–Spärck Jones weight, and how IDF emerges.
 - [[two-poisson-model|The 2-Poisson model and eliteness]]: the model of term frequency behind BM25's saturation curve, tested on real term counts.
 - [[okapi-bm25|Okapi BM25]]: term frequency saturation, document length normalization, the IDF component, and tuning.
-- [[bm25f|BM25F]]: extending BM25 to documents with fields such as title, body, and anchor text.
+- [[bm25f|BM25F]]: extending BM25 to documents with fields such as title, body, and anchor text, traced on this site's own search index.
 - [[inference-network-model|Bayesian inference networks]]: retrieval as inference over a network of documents, concepts, and queries, as in the INQUERY system.
 
 ### Using relevance information
 
-- [[relevance-feedback|Relevance feedback]]: re-estimating term weights and expanding queries from documents a user has judged, with results on Cranfield.
-- [[pseudo-relevance-feedback|Pseudo-relevance feedback]]: assuming the top results are relevant, and when that assumption backfires.
+- [[relevance-feedback|Relevance feedback]]: Rocchio and Ide drawn in two dimensions, re-estimating term weights and expanding queries from documents a user has judged, with results on Cranfield.
+- [[pseudo-relevance-feedback|Pseudo-relevance feedback]]: assuming the top results are relevant, which queries gain and which lose, and how query drift happens.
 
 ### In practice
 
-- [[implementing-bm25|Implementing BM25]]: a tested implementation over an inverted index, what to precompute, and the variants that different systems compute under the same name.
-- [[comparing-ranking-models|Comparing ranking models]]: Boolean retrieval, TF-IDF, the BIM, and BM25 on the Cranfield collection, with significance tests and parameter tuning.
+- [[implementing-bm25|Implementing BM25]]: a tested implementation over an inverted index, accumulators and pruning traced by hand, the effect of $k_1$ and $b$, and the variants that different systems compute under the same name.
+- [[comparing-ranking-models|Comparing ranking models]]: Boolean retrieval, TF-IDF, the BIM, and BM25 on the Cranfield collection, with precision-recall curves, per-query differences, significance tests, and parameter tuning.
 
 ## Related topics
 

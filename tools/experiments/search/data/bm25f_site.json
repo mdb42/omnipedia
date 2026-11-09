@@ -1,0 +1,39 @@
+{
+ "query": "watch a web page for changes",
+ "terms": [
+  "watch",
+  "web",
+  "page",
+  "chang"
+ ],
+ "docs": {
+  "monitoring-websites": {
+   "bm25f": [
+    2.5713,
+    1.0278,
+    1.4923,
+    0.2482
+   ],
+   "perfield": [
+    3.8519,
+    1.5551,
+    2.5927,
+    0.4074
+   ]
+  },
+  "web-crawling": {
+   "bm25f": [
+    2.0796,
+    1.1975,
+    1.4438,
+    0.2211
+   ],
+   "perfield": [
+    2.0796,
+    12.2494,
+    2.1587,
+    0.2211
+   ]
+  }
+ }
+}

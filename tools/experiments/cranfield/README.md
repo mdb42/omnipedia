@@ -15,4 +15,23 @@ Run from this directory (ir_datasets downloads Cranfield on first use):
     python twopois.py   # single vs 2-Poisson fits to term frequency distributions
     python bm25var.py   # BM25 implementation variants
 
+Worked examples for the enriched articles (query 185, "experimental studies on panel flutter",
+is the running example). Each writes its numbers to data/ for the figure scripts in
+tools/figures/, which run with a Python that has matplotlib:
+
+    python probability_primer.py  # probability-for-information-retrieval (parts 1-3 need no data)
+    python prp_examples.py        # probability-ranking-principle (needs no data)
+    python bim_example.py         # binary-independence-model: contingency tables, RSJ weights, patterns
+    python twopois_eliteness.py   # two-poisson-model: EM trace, P(elite | tf), eliteness weight
+    python bm25_example.py        # okapi-bm25: worked score; refreshes the bm25-tuner demo's data
+    python infnet_example.py      # inference-network-model: INQUERY beliefs, operators, MAP
+    python bm25_impl.py           # implementing-bm25: toy trace, pruning on Cranfield, k1 x b grid
+    python compare_detail.py      # comparing-ranking-models: PR curves, per-query AP, CI, query 17
+    python feedback_detail.py     # relevance-feedback: query 180 RSJ trace, Ide/Rocchio variants, expansion
+    python prf_detail.py          # pseudo-relevance-feedback: query 2 trace, per-query, grid, query 134
+
+Related scripts outside this directory: ../feedback/rocchio2d.py (the two-term Rocchio and Ide
+example, no data needed) and ../search/ (BM25F worked example, and BM25F traced on the site's own
+index with bm25f_site.py, run from the repository root with the project's virtual environment).
+
 Set IR_DATASETS_HOME to control where the collection is cached.
