@@ -15,7 +15,16 @@ INDEX_VERSION = hashlib.sha256(_INDEX_JSON).hexdigest()[:12]
 
 # Course pages: each entry needs a matching template at
 # templates/academics/<slug>.html. Order here is display order.
+# 'professor' is optional (None hides it).
 COURSES = [
+    {
+        'slug':      'eng-684',
+        'code':      'ENG 684',
+        'title':     'AI in the Workplace',
+        'professor': 'Leslie Seawright',
+        'summary':   'AI tools in professional and technical communication: '
+                     'writing, design, video, and multimodal content.',
+    },
     {
         'slug':      'csc-790',
         'code':      'CSC 790',
@@ -33,12 +42,21 @@ COURSES = [
                      'search, optimization, artificial life, and robotics.',
     },
     {
-        'slug':      'eng-684',
-        'code':      'ENG 684',
-        'title':     'AI in the Workplace',
-        'professor': 'Leslie Seawright',
-        'summary':   'AI tools in professional and technical communication: '
-                     'writing, design, video, and multimodal content.',
+        'slug':      'mth-645',
+        'code':      'MTH 645',
+        'title':     'Applied Statistics',
+        'professor': 'Yincai Su',
+        'summary':   'Statistics for health and medicine: describing data, rates, '
+                     'diagnostic tests, distributions, confidence intervals, '
+                     'hypothesis tests, analysis of variance, and proportions.',
+    },
+    {
+        'slug':      'mth-532',
+        'code':      'MTH 532',
+        'title':     'Abstract Algebra',
+        'professor': 'Mark Rogers',
+        'summary':   'Rings first: arithmetic in the integers, congruence, rings, '
+                     'polynomials and fields, ideals, and groups, with full proofs.',
     },
 ]
 COURSES_BY_SLUG = {c['slug']: c for c in COURSES}
@@ -68,6 +86,10 @@ SECTIONS = ('wiki', 'library')
 SECTION_ALIASES = {'research': 'library'}
 # Slugs that were renamed: old slug -> current slug (served as 301 redirects).
 SLUG_ALIASES = {'anthropic-research-library': 'anthropic-research'}
+# Pages that became course pages: old slug -> course page URL (301s from
+# /wiki/, /library/ and /research/; /api/page/ answers 404 naming the new URL).
+MOVED_TO_COURSE = {'abstract-algebra': '/academics/mth-532',
+                   'applied-statistics': '/academics/mth-645'}
 
 
 def _section_arg():
@@ -79,6 +101,14 @@ def _section_arg():
 def _get(slug):
     """The article for a slug, following renamed slugs."""
     return wiki.get(SLUG_ALIASES.get(slug, slug))
+
+
+def _missing(slug):
+    """Response for a slug with no article: a redirect if the page moved to
+    a course page, otherwise 404."""
+    if slug in MOVED_TO_COURSE:
+        return redirect(MOVED_TO_COURSE[slug], 301)
+    abort(404)
 
 
 @app.route('/search')
@@ -121,7 +151,7 @@ def wiki_index():
 def wiki_article(slug):
     article = _get(slug)
     if article is None:
-        abort(404)
+        return _missing(slug)
     if article['section'] != 'wiki' or article['slug'] != slug:
         return redirect(article['url'], 301)
     return render_template('wiki/article.html', article=article, trail=_trail(article))
@@ -138,7 +168,7 @@ def library():
 def library_article(slug):
     article = _get(slug)
     if article is None:
-        abort(404)
+        return _missing(slug)
     if article['section'] != 'library' or article['slug'] != slug:
         return redirect(article['url'], 301)
     return render_template('wiki/article.html', article=article, trail=_trail(article))
@@ -154,7 +184,7 @@ def research_redirect():
 def research_article_redirect(slug):
     article = _get(slug)
     if article is None:
-        abort(404)
+        return _missing(slug)
     return redirect(article['url'], 301)
 
 
@@ -206,6 +236,10 @@ def api_search():
 def api_page(slug):
     a = _get(slug)
     if a is None:
+        if slug in MOVED_TO_COURSE:
+            url = SITE + MOVED_TO_COURSE[slug]
+            return jsonify({'error': f'{slug} is now a course page, not readable here: {url}',
+                            'moved_to': url}), 404
         return jsonify({'error': 'no page ' + slug}), 404
     offset = _int_arg('offset', 0, 0, 10 ** 6)
     max_chars = _int_arg('max_chars', 30000, 1000, 60000)
@@ -237,8 +271,9 @@ OPENAPI = {
     'info': {
         'title': 'omnipedia.tech search',
         'version': '1.0.0',
-        'description': ('Search and read omnipedia.tech: course notes on information retrieval and '
-                        'evolutionary computing (section "wiki") and the library (section "library"), including reading '
+        'description': ('Search and read omnipedia.tech: course notes on information retrieval, '
+                        'evolutionary computing, applied statistics and abstract algebra (section "wiki") '
+                        'and the library (section "library"), including reading '
                         'notes on published AI research. Every result links to its page; '
                         'cite those links.'),
     },
@@ -276,7 +311,10 @@ OPENAPI = {
             'responses': {
                 '200': {'description': 'The page', 'content': {'application/json': {
                     'schema': {'$ref': '#/components/schemas/Page'}}}},
-                '404': {'description': 'No page with that slug'}},
+                '404': {'description': ('No page with that slug. If the page became a course page, '
+                                         '"moved_to" gives its URL.'),
+                        'content': {'application/json': {'schema': {'type': 'object', 'properties': {
+                            'error': {'type': 'string'}, 'moved_to': {'type': 'string'}}}}}}},
         }},
     },
     'components': {'schemas': {

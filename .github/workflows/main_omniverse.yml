@@ -48,6 +48,13 @@ jobs:
           assert c.get('/research').status_code == 301 and c.get('/research').location.endswith('/library')
           assert c.get('/research/anthropic-research-library').location.endswith('/library/anthropic-research')
           assert c.get('/api/search?q=constitution&section=research').get_json()['results'][0]['section'] == 'library'
+          for old, new in [('abstract-algebra', '/academics/mth-532'), ('applied-statistics', '/academics/mth-645')]:
+              for prefix in ('/library/', '/wiki/'):
+                  r = c.get(prefix + old)
+                  assert r.status_code == 301 and r.location.endswith(new), (prefix + old, r.status_code, r.location)
+              r = c.get('/api/page/' + old)
+              assert r.status_code == 404 and r.get_json()['moved_to'].endswith(new), old
+          assert c.get('/library/division-algorithm').location.endswith('/wiki/division-algorithm')
           import os
           missing = [(a['slug'], s) for a in wiki.all() for s in a['assets']
                      if not os.path.isfile(os.path.join('app', 'static', s))]

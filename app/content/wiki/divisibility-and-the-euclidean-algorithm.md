@@ -2,7 +2,7 @@
 title: Divisibility and the Euclidean Algorithm
 summary: Divisibility and its basic laws, the greatest common divisor, and Euclid's method of finding it by repeated division, with proofs that it stops and that it is correct. Bezout's identity, that the gcd is a combination of the two numbers, proved through the extended Euclidean algorithm; the integer combinations of two numbers as the multiples of their gcd; relatively prime integers and cancellation; solving linear equations in integers; and Lamé's bound on the number of steps, with Fibonacci numbers as the worst case.
 tags: abstract algebra, number theory, greatest common divisor, Euclidean algorithm, Bezout's identity, proofs
-topic: abstract-algebra
+topic: arithmetic-in-the-integers
 ---
 
 A rectangular floor measures 1729 by 1001 units, and it is to be covered by square tiles, all of the same size, with no cutting. A square of side $s$ fits exactly along both edges when $s$ divides both 1729 and 1001, so the largest tile that works has side equal to the greatest common divisor of the two numbers. Listing divisors finds it:

@@ -16,7 +16,7 @@
         <h1>{{ course.title }}</h1>
         <div class="article-meta">
             <span class="tag">{{ course.code }}</span>
-            <span>Professor {{ course.professor }}</span>
+            {% if course.professor %}<span>Professor {{ course.professor }}</span>{% endif %}
         </div>
     </header>
 

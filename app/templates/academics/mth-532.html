@@ -1,0 +1,90 @@
+{% extends 'academics/_course.html' %}
+
+{#-
+  Course write-up. Sections: Overview, How the articles are written, Topics,
+  Takeaways, References. Remove each <p class="placeholder"> as its content is
+  filled in. Unit plan: docs/course-plans/mth-532.md.
+-#}
+
+{% block course_body %}
+
+<section id="overview">
+    <h2>Overview</h2>
+    <p>Fall 2024. Offered as a graduate course; taken for undergraduate credit.</p>
+    <p>Abstract algebra studies sets equipped with operations that obey a few stated rules, and asks
+       what follows from the rules alone. The integers with addition and multiplication are the model.
+       Many other systems obey the same rules or a subset of them: the remainders on division by 12,
+       polynomials, matrices, the symmetries of a square, the moves of a Rubik's cube. A theorem proved
+       from the rules holds in all of them at once. Two kinds of structure dominate a first course. A
+       <strong>ring</strong> has an addition and a multiplication that behave much like those of the
+       integers. A <strong>group</strong> has a single operation that can always be undone, as a
+       symmetry can be reversed.</p>
+    <p>The course taught rings first, following Hungerford's <em>Abstract Algebra: An
+       Introduction</em> (3rd ed., 2014). It opened with the arithmetic of the integers, because nearly
+       every idea in ring theory is first an idea about whole numbers: division with remainder, greatest
+       common divisors, primes and unique factorization, and arithmetic with remainders. Rings were then
+       defined to capture what those arguments used, and the theory was applied to public-key
+       cryptography and to polynomials, where the same ideas build new number systems such as the
+       finite fields. Groups came last, with the symmetries of polygons and the Rubik's cube as
+       examples, and the course ended with quotient groups and the first isomorphism theorem, the group
+       version of a result already seen for rings.</p>
+</section>
+
+<section id="how-written">
+    <h2>How the articles are written</h2>
+    <p>The articles are written for a reader meeting proofs in algebra for the first time. Every result
+       that the course proved is stated precisely and proved in full, with each step justified and each
+       symbol defined, and the proofs and examples are our own rather than the textbook's. Each article
+       carries one example of its own from beginning to end, so that the reader can follow a single case
+       through every definition and theorem. The first unit, for instance, follows the numbers 1729 and
+       1001 from the Euclidean algorithm to their prime factorizations.</p>
+    <p>Every computed example is checked by a script in the site's repository
+       (<code>tools/experiments/abstract-algebra/</code>, one per article), which prints the numbers that
+       the article uses, and figures are drawn by scripts from the same data. Definitions and theorems are
+       cited to the course text and to Judson's free textbook <em>Abstract Algebra: Theory and
+       Applications</em>, which the reader can consult online; historical claims are cited to the
+       original sources. Each article says which sections of the course text it corresponds to.</p>
+    <p>The articles do not work the textbook's exercises or the course's assignments. Where an exercise
+       establishes a result that later material needs, the result is stated as a proposition and proved
+       with different numbers.</p>
+</section>
+
+<section id="topics">
+    <h2>Topics</h2>
+    <p>The units below are in the order the course covered them. Each leads to a page of detailed
+       articles; units without a link are still being written.</p>
+    {#- Each unit links to its topic page once it exists (type: topic, course: mth-532,
+        in app/content/wiki/). `topics` maps slug -> exists, so links appear automatically. -#}
+    {% set outline = [
+        ('arithmetic-in-the-integers', 'Arithmetic in the integers', 'The division algorithm, the greatest common divisor and the Euclidean algorithm, and unique factorization into primes.'),
+        ('congruence-and-modular-arithmetic', 'Congruence and modular arithmetic', 'Equivalence relations, congruence modulo $n$, and the integers modulo $n$, with their units and zero divisors.'),
+        ('rings', 'Rings', 'The definition and first properties of a ring, integral domains and fields, subrings and direct products.'),
+        ('public-key-cryptography', 'Public-key cryptography', "Fermat's little theorem and the RSA cryptosystem."),
+        ('polynomial-arithmetic', 'Polynomial arithmetic', 'Polynomial rings, division with remainder over a field, and irreducible polynomials.'),
+        ('polynomial-congruence-and-field-extensions', 'Congruence in polynomial rings and field extensions', 'Congruence modulo a polynomial and the fields built from irreducible polynomials.'),
+        ('ring-homomorphisms-and-the-chinese-remainder-theorem', 'Homomorphisms and the Chinese remainder theorem', 'Maps that respect both ring operations, isomorphisms, and the Chinese remainder theorem.'),
+        ('ideals-and-quotient-rings', 'Ideals and quotient rings', 'Ideals, principal ideal domains, quotient rings, and the first isomorphism theorem for rings.'),
+        ('groups', 'Groups', "Dihedral, symmetric and Rubik's cube groups, subgroups, cyclic groups, homomorphisms, and Cayley's theorem."),
+        ('cosets-and-quotient-groups', 'Cosets, normal subgroups and quotient groups', "Lagrange's theorem, quotient groups, and the first isomorphism theorem for groups."),
+    ] %}
+    <ol class="topic-outline">
+        {% for slug, name, desc in outline %}
+        <li>{% if topics.get(slug) %}<a href="{{ url_for('wiki_article', slug=slug) }}"><strong>{{ name }}</strong></a>{% else %}<strong>{{ name }}</strong>{% endif %}. {{ desc }}</li>
+        {% endfor %}
+    </ol>
+</section>
+
+<section id="takeaways">
+    <h2>Takeaways</h2>
+    <p class="placeholder">What you learned and where you have applied it since.</p>
+</section>
+
+<section id="references">
+    <h2>References</h2>
+    <ul>
+        <li>Hungerford, T. W. (2014). <em>Abstract Algebra: An Introduction</em> (3rd ed.). Brooks/Cole, Cengage Learning. The course text.</li>
+        <li>Judson, T. W. (2026). <em>Abstract Algebra: Theory and Applications</em> (annual edition, August 2026). Free online at judsonbooks.org.</li>
+    </ul>
+</section>
+
+{% endblock %}

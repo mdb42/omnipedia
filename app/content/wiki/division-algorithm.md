@@ -2,7 +2,7 @@
 title: The Division Algorithm
 summary: Why every integer divided by a positive integer leaves exactly one quotient and one remainder. The well-ordering principle, a full proof of existence and uniqueness, the floor formula, why programming languages disagree about negative remainders, sorting the integers by remainder, and the result that two integers leave the same remainder exactly when their difference is a multiple of the divisor, with applications to last digits.
 tags: abstract algebra, number theory, integers, division algorithm, well-ordering, proofs
-topic: abstract-algebra
+topic: arithmetic-in-the-integers
 ---
 
 A hundred eggs are packed into cartons of twelve. Eight cartons fill up and four eggs are left over, which is the statement
@@ -11,9 +11,9 @@ $$100 = 12 \cdot 8 + 4.$$
 
 The **division algorithm** says that this can always be done, and in only one way: for any integer $a$ and any positive integer $b$, there is exactly one way to write $a = bq + r$ with a remainder $r$ satisfying $0 \le r < b$. The name is traditional and slightly misleading. The result is a theorem, not a procedure, although its proof suggests a procedure and the next article turns it into one.
 
-The statement looks too familiar to need proof, and that is the reason to prove it carefully. It is the first place where the course takes a fact from school arithmetic and asks what it rests on. The answer is a single property of the nonnegative integers, the well-ordering principle, which also underlies proof by induction. Nearly everything in this unit follows from the division algorithm: greatest common divisors and the [[divisibility-and-the-euclidean-algorithm|Euclidean algorithm]], the [[fundamental-theorem-of-arithmetic|unique factorization of integers into primes]], and the [[congruence-modulo-n|arithmetic of remainders]] that becomes the ring $\mathbb{Z}_n$. The same statement for polynomials drives the second half of the ring theory in this collection.
+The statement looks too familiar to need proof, and that is the reason to prove it carefully. It is the first place where the course takes a fact from school arithmetic and asks what it rests on. The answer is a single property of the nonnegative integers, the well-ordering principle, which also underlies proof by induction. Nearly everything in this unit follows from the division algorithm: greatest common divisors and the [[divisibility-and-the-euclidean-algorithm|Euclidean algorithm]], the [[fundamental-theorem-of-arithmetic|unique factorization of integers into primes]], and the [[congruence-modulo-n|arithmetic of remainders]] that becomes the ring $\mathbb{Z}_n$. The same statement for polynomials drives the second half of the ring theory in the course.
 
-This is the first article of the [[abstract-algebra|Abstract Algebra]] collection; in the course text it is §1.1 (Hungerford, 2014, Theorem 1.1).
+This is the first article of [[arithmetic-in-the-integers|Arithmetic in the Integers]], the first unit of the course notes for MTH 532, Abstract Algebra; in the course text it is §1.1 (Hungerford, 2014, Theorem 1.1).
 
 ## The well-ordering principle
 
@@ -81,7 +81,7 @@ $$b(q - q') = r' - r.$$
 
 Both remainders lie in the interval from $0$ to $b - 1$, so their difference satisfies $-b < r' - r < b$. Hence $-b < b(q - q') < b$, and dividing by the positive number $b$ gives $-1 < q - q' < 1$. The only integer strictly between $-1$ and $1$ is $0$, so $q = q'$. Then $r' - r = b \cdot 0 = 0$, so $r = r'$. $\blacksquare$
 
-The two halves of the proof use different facts. Existence needs well-ordering, and uniqueness needs only arithmetic and the length of the window $0 \le r < b$. Any window of $b$ consecutive integers would give existence and uniqueness equally well. The window $-b/2 < r \le b/2$, for instance, gives the remainder of smallest absolute value. The convention $0 \le r < b$ is the standard one, and it is the one used throughout this collection.
+The two halves of the proof use different facts. Existence needs well-ordering, and uniqueness needs only arithmetic and the length of the window $0 \le r < b$. Any window of $b$ consecutive integers would give existence and uniqueness equally well. The window $-b/2 < r \le b/2$, for instance, gives the remainder of smallest absolute value. The convention $0 \le r < b$ is the standard one, and it is the one used throughout these notes.
 
 ## A picture and a formula
 
@@ -106,7 +106,7 @@ Programming languages provide integer division and remainder operators, and they
 | 23 | $-7$ | $-4$, $-5$ | $-3$, 2 | $-3$, 2 |
 | $-23$ | $-7$ | 3, $-2$ | 3, $-2$ | 4, 5 |
 
-For a positive divisor, Python agrees with the theorem and C does not when the dividend is negative. A program that computes a day of the week as `n % 7` in C can produce negative "days" for negative `n`. The last column extends the theorem to negative divisors: for any nonzero $b$ there are unique $q$ and $r$ with $a = bq + r$ and $0 \le r < \lvert b \rvert$, which follows from the theorem applied to the positive divisor $\lvert b \rvert$. Neither language implements that convention for negative divisors. In this collection divisors are positive unless stated otherwise.
+For a positive divisor, Python agrees with the theorem and C does not when the dividend is negative. A program that computes a day of the week as `n % 7` in C can produce negative "days" for negative `n`. The last column extends the theorem to negative divisors: for any nonzero $b$ there are unique $q$ and $r$ with $a = bq + r$ and $0 \le r < \lvert b \rvert$, which follows from the theorem applied to the positive divisor $\lvert b \rvert$. Neither language implements that convention for negative divisors. In these notes divisors are positive unless stated otherwise.
 
 ## Remainders sort the integers
 
@@ -166,7 +166,7 @@ The existence proof hides a procedure: subtract $b$ from $a$ repeatedly (or add 
 
 ## Where it leads
 
-The division algorithm is used throughout the collection:
+The division algorithm is used throughout the course:
 
 - The Euclidean algorithm for greatest common divisors is the division algorithm applied repeatedly, and its correctness rests on the fact that the common divisors of $a$ and $b$ are the common divisors of $b$ and $r$ ([[divisibility-and-the-euclidean-algorithm]]).
 - Unique factorization into primes rests on the greatest common divisor, and so on the division algorithm ([[fundamental-theorem-of-arithmetic]]).
