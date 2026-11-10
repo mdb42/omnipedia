@@ -1,6 +1,6 @@
 ---
 title: Anthropic Research Library
-summary: Reading notes on Anthropic's published research from December 2021 to May 2026, how the notes are written and how to cite the originals, a first thread on Constitutional AI and the written principles models are trained on, and the rest of the library by year.
+summary: Reading notes on Anthropic's published research from December 2021 to May 2026, how the notes are written and how to cite the originals, threads that group notes by research question, beginning with Constitutional AI and the written principles models are trained on, and the rest of the library by year.
 tags: anthropic, alignment, constitutional ai, reading notes
 type: topic
 order: 2
@@ -27,7 +27,7 @@ Each reading note follows the same order, so that a section can be read and quot
 7. connections to other notes and to articles in the course wiki;
 8. references.
 
-The notes summarize in our own words. Quotations are short, in quotation marks, and located. Principles from a paper's constitution are quoted when the point concerns their wording, and the full text is left to the original. No figures or tables are reproduced from the papers; where a note has a figure, it is drawn here from numbers the paper reports and captioned with its source. Every number in a note was checked against the paper's PDF. Where the paper reports a result only as a plot, the note describes the trend and gives the figure number rather than reading values off the plot.
+The notes summarize in our own words. Quotations are short, in quotation marks, and located. Principles from a paper's constitution are quoted when the point concerns their wording, and the full text is left to the original. No figures or tables are reproduced from the papers; where a note has a figure, it is drawn here from numbers the paper reports and captioned with its source. Every number in a note was checked against the paper, using its PDF where one exists and otherwise the published web article. Where the paper reports a result only as a plot, the note describes the trend and gives the figure number rather than reading values off the plot.
 
 The research-question sections began from questions drafted by earlier Claude sessions while the papers were collected. Every factual claim in those drafts was checked against the paper, and questions that argued for a conclusion rather than asked one were dropped or rewritten.
 
@@ -49,6 +49,16 @@ These ten notes trace how Anthropic has used written text to shape a model's beh
 8. [[claudes-constitution|Claude's constitution]] (January 2026). The long-form constitution Anthropic published for Claude, with the announcement post "Claude's new constitution".
 9. [[the-persona-selection-model|The persona selection model]] (February 2026). A theory of why AI assistants behave in human-like ways: pretraining teaches a model to simulate many characters, or personas, and post-training refines the Assistant persona within that space rather than changing its nature.
 10. [[teaching-claude-why|Teaching Claude why]] (May 2026). Reports that teaching the principles behind aligned behavior, for example by training on documents about the constitution, generalized to held-out evaluations where training on demonstrations alone often did not.
+
+## Thread: Reasoning, faithfulness and reading what a model is thinking
+
+These five notes follow one question: whether the reasoning a model writes reports what actually drives its answers, and what else can reveal it. Two companion papers from July 2023 test chain-of-thought reasoning in an RLHF assistant, first by truncating, corrupting, padding and paraphrasing it, then by comparing it with reasoning built from subquestions. In February 2025 Anthropic released Claude 3.7 Sonnet with visible extended thinking and flagged faithfulness as unresolved. In April 2025 a study of reasoning models measured how often they mention a hint that changed their answer, including during training on planted reward hacks. In May 2026 the question moves inside the model: natural language autoencoders translate activations into text and are used in pre-deployment audits to find evaluation awareness that the model's output does not state.
+
+1. [[measuring-faithfulness-in-chain-of-thought-reasoning|Measuring Faithfulness in Chain-of-Thought Reasoning]] (July 2023). Tests whether a 175B RLHF model's answers depend on its written reasoning; reliance varies widely by task, and on most tasks larger models rely on their reasoning less.
+2. [[question-decomposition-improves-faithfulness|Question Decomposition Improves the Faithfulness of Model-Generated Reasoning]] (July 2023). Compares chain of thought with answering subquestions in one context or in separate contexts; decomposition scores higher on faithfulness tests at some cost in accuracy.
+3. [[claudes-extended-thinking|Claude's Extended Thinking]] (February 2025). Explains why Claude 3.7 Sonnet's reasoning was made visible, why it was left without character training, and why faithfulness limits what the visible reasoning can show.
+4. [[reasoning-models-dont-always-say-what-they-think|Reasoning Models Don't Always Say What They Think]] (April 2025). Finds that Claude 3.7 Sonnet and DeepSeek R1 mention a hint they used in 25% and 39% of cases, and that a model trained on planted reward hacks almost never mentions them in five of six environments.
+5. [[natural-language-autoencoders|Natural Language Autoencoders: Turning Claude's thoughts into text]] (May 2026). Trains models to turn activations into text and back, and uses the explanations to detect unstated evaluation awareness and to audit a model with a hidden objective.
 
 ## The rest of the library by year
 
