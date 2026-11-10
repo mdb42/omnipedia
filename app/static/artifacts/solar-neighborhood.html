@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Solar Neighborhood — Stars within 10 parsecs</title>
+<style>
+  :root{
+    --void:#05060d;
+    --void2:#0a0c18;
+    --ink:#e9ecf7;
+    --dim:#8891ad;
+    --line:#1d2440;
+    --line2:#2c3560;
+    --accent:#66d9e8;      /* graticule cyan */
+    --gold:#e8c76b;        /* readout gold */
+    --panel:rgba(10,12,24,.82);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--void);color:var(--ink);
+    font-family:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+  .mono{font-family:"SFMono-Regular",ui-monospace,"Menlo","Consolas",monospace}
+
+  #wrap{position:fixed;inset:0;display:flex;flex-direction:column}
+  header{display:flex;align-items:baseline;gap:16px;padding:12px 18px 10px;
+    border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(12,14,28,.9),rgba(5,6,13,.4));
+    z-index:6;flex-wrap:wrap}
+  header h1{margin:0;font-size:15px;font-weight:600;letter-spacing:.02em}
+  header h1 b{color:var(--gold);font-weight:600}
+  header .sub{font-size:11.5px;color:var(--dim);letter-spacing:.03em}
+
+  .modes{display:flex;gap:4px;margin-left:auto}
+  .modes button{font:inherit;font-size:12px;letter-spacing:.04em;color:var(--dim);
+    background:transparent;border:1px solid var(--line2);border-radius:6px;padding:6px 12px;cursor:pointer;
+    transition:.15s}
+  .modes button:hover{color:var(--ink);border-color:var(--accent)}
+  .modes button.on{color:var(--void);background:var(--accent);border-color:var(--accent);font-weight:600}
+
+  #stage{position:relative;flex:1;min-height:0}
+  canvas{display:block;width:100%;height:100%;cursor:grab}
+  canvas.drag{cursor:grabbing}
+
+  /* control panel */
+  #leftcol{position:absolute;left:16px;top:16px;z-index:5;display:flex;flex-direction:column;
+    gap:12px;max-height:calc(100% - 96px)}
+  #panel{width:236px;background:var(--panel);
+    border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);
+    padding:14px 14px 12px;font-size:12.5px;flex:none}
+  #panel .grp{margin-bottom:13px}
+  #panel .grp:last-child{margin-bottom:0}
+  #panel label.h{display:block;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--dim);margin-bottom:7px}
+  .epoch{font-size:26px;color:var(--gold);letter-spacing:.01em;line-height:1}
+  .epoch small{font-size:11px;color:var(--dim);letter-spacing:.05em;margin-left:4px}
+  input[type=range]{width:100%;accent-color:var(--accent);margin:9px 0 3px}
+  .tlabels{display:flex;justify-content:space-between;font-size:9.5px;color:var(--dim)}
+
+  .row{display:flex;gap:6px;align-items:center}
+  .btn{font:inherit;font-size:12px;color:var(--ink);background:#141830;border:1px solid var(--line2);
+    border-radius:6px;padding:6px 10px;cursor:pointer;transition:.15s}
+  .btn:hover{border-color:var(--accent)}
+  .btn.play{min-width:64px}
+  select{font:inherit;font-size:12px;color:var(--ink);background:#141830;border:1px solid var(--line2);
+    border-radius:6px;padding:6px 8px;cursor:pointer}
+
+  .toggles{display:flex;flex-direction:column;gap:7px}
+  .tg{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+  .tg input{accent-color:var(--accent);width:14px;height:14px}
+
+  /* legend */
+  #legend{background:var(--panel);border:1px solid var(--line);
+    border-radius:10px;backdrop-filter:blur(8px);padding:11px 13px;font-size:11px;min-width:150px;flex:none}
+  #legend .h{font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+  .lg{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+  .lg:last-child{margin-bottom:0}
+  .dot{width:11px;height:11px;border-radius:50%;flex:none;box-shadow:0 0 6px currentColor}
+  .lg span{color:var(--dim)}
+
+  /* collapsible side panel */
+  #side{position:absolute;top:16px;right:16px;bottom:16px;width:288px;background:var(--panel);
+    border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);z-index:5;
+    display:flex;flex-direction:column;overflow:hidden;
+    transition:transform .3s cubic-bezier(.4,0,.2,1)}
+  #stage.sideClosed #side{transform:translateX(calc(100% + 24px))}
+  #sideTab{position:absolute;top:50%;transform:translateY(-50%);z-index:6;right:304px;
+    width:22px;height:56px;border:1px solid var(--line);background:var(--panel);color:var(--accent);
+    border-radius:8px 0 0 8px;cursor:pointer;font-size:16px;display:flex;align-items:center;
+    justify-content:center;backdrop-filter:blur(8px);transition:right .3s cubic-bezier(.4,0,.2,1)}
+  #stage.sideClosed #sideTab{right:0}
+  #stage:not(.sideClosed) #note{right:322px}
+  .sideInner{display:flex;flex-direction:column;height:100%;min-height:0}
+  .widget{display:flex;flex-direction:column;min-height:0;padding:12px 13px}
+  .wreach{flex:none;max-height:148px;border-bottom:1px solid var(--line);padding-top:11px;padding-bottom:9px}
+  .wlist{flex:1 1 46%;border-bottom:1px solid var(--line)}
+  .wdetail{flex:1 1 40%}
+  .wh .cnt{color:var(--gold);font-weight:600;letter-spacing:0}
+  #reachList{overflow-y:auto;min-height:0}
+  .reachRow{display:flex;align-items:center;gap:8px;padding:3px 6px;border-radius:5px;cursor:pointer}
+  .reachRow:hover{background:rgba(232,199,107,.1)}
+  .reachRow .sw{width:8px;height:8px;border-radius:50%;flex:none;box-shadow:0 0 5px currentColor}
+  .reachRow .rn{flex:1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .reachRow .rd{font-size:11px;color:var(--gold);flex:none;font-variant-numeric:tabular-nums}
+  .rhint{color:var(--dim);font-size:11.5px;padding:3px 6px}
+  .wh{font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);
+    margin-bottom:9px;flex:none}
+  .listScroll{display:flex;flex-direction:column;overflow-y:auto;min-height:0;padding-right:2px}
+  .starRow{display:flex;align-items:center;gap:9px;padding:5px 7px;border-radius:6px;cursor:pointer;
+    border:1px solid transparent;transition:background .12s}
+  .starRow:hover{background:rgba(102,217,232,.07)}
+  .starRow.sel{background:rgba(102,217,232,.13);border-color:rgba(102,217,232,.4)}
+  .starRow .sw{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:0 0 6px currentColor}
+  .starRow .rn{flex:1;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .starRow .rd{font-size:11.5px;color:var(--gold);flex:none;font-variant-numeric:tabular-nums}
+  .detailBody{overflow-y:auto;min-height:0;font-size:12.5px}
+  .detailBody .hint{color:var(--dim);line-height:1.55;margin:2px 0 0}
+  .dname{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;margin-bottom:2px}
+  .dname .sw{width:11px;height:11px;border-radius:50%;box-shadow:0 0 8px currentColor;flex:none}
+  .dclass{font-size:11px;color:var(--dim);letter-spacing:.03em;margin-bottom:11px}
+  .drows{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+  .dr{display:flex;justify-content:space-between;gap:10px;font-size:12px;
+    border-bottom:1px dotted rgba(255,255,255,.06);padding-bottom:4px}
+  .dr span{color:var(--dim);flex:none}
+  .dr b{color:var(--ink);font-weight:500;text-align:right}
+  .dnote{font-size:12px;line-height:1.6;color:#c3c9de;border-left:2px solid var(--accent);padding-left:10px}
+
+  /* compromise strip */
+  #note{position:absolute;left:16px;right:16px;bottom:14px;z-index:5;
+    background:linear-gradient(180deg,rgba(10,12,24,.0),rgba(8,10,20,.9) 40%);
+    padding:20px 4px 4px;pointer-events:none}
+  #note .inner{max-width:820px;margin:0 auto;background:var(--panel);border:1px solid var(--line);
+    border-left:2px solid var(--accent);border-radius:8px;padding:9px 14px;font-size:12.5px;
+    color:#c7ccdf;line-height:1.5;pointer-events:auto}
+  #note .inner b{color:var(--accent);font-weight:600}
+  #note .inner .k{color:var(--gold)}
+
+  #hud{position:absolute;left:16px;bottom:78px;font-size:11px;color:var(--dim);z-index:4}
+  @media (max-width:720px){
+    #legend{display:none}
+    #panel{width:200px}
+    header .sub{display:none}
+    #side{width:242px}
+    #sideTab{right:258px}
+    #stage.sideClosed #sideTab{right:0}
+    #note{bottom:10px}
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <header>
+    <h1><b>The Solar Neighborhood</b> · stars within 10 parsecs (32.6 ly)</h1>
+    <span class="sub mono">276 systems · RECONS + HYG astrometry · Voyager 1 & 2 · propagated by space velocity</span>
+    <div class="modes">
+      <button data-mode="persp" class="on">3D</button>
+      <button data-mode="top">Top</button>
+      <button data-mode="side">Side</button>
+      <button data-mode="sky">Sky</button>
+    </div>
+  </header>
+
+  <div id="stage">
+    <canvas id="c"></canvas>
+
+    <div id="leftcol">
+    <div id="panel">
+      <div class="grp">
+        <label class="h">Epoch</label>
+        <div class="epoch mono"><span id="yr">+0</span><small>yr from now</small></div>
+        <input id="time" type="range" min="-100000" max="100000" step="100" value="0">
+        <div class="tlabels mono"><span>−100 000</span><span>now</span><span>+100 000</span></div>
+        <div class="row" style="margin-top:9px">
+          <button id="play" class="btn play">▶ Play</button>
+          <select id="speed" title="years per second">
+            <option value="300">300 yr/s</option>
+            <option value="1500">1 500 yr/s</option>
+            <option value="6000" selected>6 000 yr/s</option>
+            <option value="15000">15 000 yr/s</option>
+          </select>
+          <button id="now" class="btn" title="Return to present">Now</button>
+        </div>
+      </div>
+
+      <div class="grp">
+        <label class="h">Overlays</label>
+        <div class="toggles">
+          <label class="tg"><input type="checkbox" id="tTrails"> Motion trails (proper motion)</label>
+          <label class="tg"><input type="checkbox" id="tRings" checked> Distance rings (5·10·20·30 ly)</label>
+          <label class="tg"><input type="checkbox" id="tReach" checked> 0.1c reach shells (4·8 ly)</label>
+          <label class="tg"><input type="checkbox" id="tProbes" checked> Voyager 1 & 2</label>
+          <label class="tg"><input type="checkbox" id="tLabels" checked> Labels</label>
+          <label class="tg"><input type="checkbox" id="tAll"> &nbsp;└ every star</label>
+        </div>
+      </div>
+
+      <div class="grp">
+        <button id="reset" class="btn" style="width:100%">Reset view</button>
+      </div>
+    </div>
+
+    <div id="legend">
+      <div class="h">Spectral class</div>
+      <div class="lg"><span class="dot" style="color:#bcd4ff;background:#bcd4ff"></span><span>A · white-blue</span></div>
+      <div class="lg"><span class="dot" style="color:#fff3e0;background:#fff3e0"></span><span>F · yellow-white</span></div>
+      <div class="lg"><span class="dot" style="color:#ffe08a;background:#ffe08a"></span><span>G · sun-like</span></div>
+      <div class="lg"><span class="dot" style="color:#ffb765;background:#ffb765"></span><span>K · orange</span></div>
+      <div class="lg"><span class="dot" style="color:#ff6f52;background:#ff6f52"></span><span>M · red dwarf</span></div>
+      <div class="lg"><span class="dot" style="color:#9c7fb0;background:#9c7fb0"></span><span>white dwarf</span></div>
+      <div class="lg"><span class="dot" style="color:#8a6650;background:#8a6650"></span><span>brown dwarf</span></div>
+      <div class="lg" style="margin-top:7px;padding-top:7px;border-top:1px solid var(--line)"><span class="dot" style="color:#eaf1ff;background:#eaf1ff;border-radius:1px"></span><span>Voyager probe</span></div>
+      <div class="lg"><span class="dot" style="opacity:.4;color:#ff6f52;background:#ff6f52"></span><span>faded = no measured RV</span></div>
+    </div>
+    </div><!-- /leftcol -->
+
+    <button id="sideTab" title="Show / hide panel">&rsaquo;</button>
+    <div id="side">
+      <div class="sideInner">
+        <div class="widget wreach">
+          <div class="wh">Reachable &middot; 1 lifetime @ 0.1c <span class="cnt" id="reachCnt"></span></div>
+          <div id="reachList"></div>
+        </div>
+        <div class="widget wlist">
+          <div class="wh">Systems &middot; nearest first</div>
+          <div id="starList" class="listScroll"></div>
+        </div>
+        <div class="widget wdetail">
+          <div class="wh">Details</div>
+          <div id="detail" class="detailBody"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="hud" class="mono"></div>
+
+    <div id="note"><div class="inner" id="noteText"></div></div>
+  </div>
+</div>
+
+<script>
+/* ---------------------------------------------------------------------------
+   DATA — nearest stellar systems within ~20 ly.
+   Astrometry (RA, Dec, trigonometric parallax, proper motion) is taken from
+   RECONS, "The 100 Nearest Star Systems" (Research Consortium On Nearby Stars),
+   whose parallaxes derive from Hipparcos/Yale/CTIOPI programs and agree with
+   Gaia for these nearby stars. Raw per-system fields:
+     RA  = h, m, s (J2000);   Dec = sign, deg, arcmin, arcsec (J2000)
+     plx = trigonometric parallax (mas)  ->  distance = 3261.56 / plx  [ly]
+     pm  = proper-motion magnitude (mas/yr) + position angle (deg, E of N)
+   Radial velocity (rv, km/s; negative = approaching) is from the HYG v4.1
+   compilation (Hipparcos/Gliese/Gaia), cross-checked against prior values;
+   a few bright stars and GJ 832 use the accepted modern spectroscopic value
+   where HYG carries an older figure. Teegarden's Star (absent from HYG) and
+   the two brown dwarfs retain approximate RVs.
+   Luhman 16 and WISE 0855-0714 post-date the RECONS list and keep approximate
+   astrometry. L = luminosity proxy (L_sun) for on-screen sizing only.
+--------------------------------------------------------------------------- */
+const C = {A:'#bcd4ff',F:'#fff3e0',G:'#ffe08a',K:'#ffb765',M:'#ff6f52',WD:'#c9d8ff',BD:'#8a6650',SUN:'#ffd24a'};
+// [name, raH,raM,raS, decSign,decD,decM,decS, plx_mas, pm_mag(mas/yr), pm_PA(deg), rv(km/s), c, L, big]
+const STARS_RAW = [
+["Sun", 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, "SUN", 1, 1],
+["Proxima Centauri", 14, 29, 43.0, -1, 62, 40, 46, 768.85, 3853, 281.5, -22.4, "M", 0.0017, 1],
+["α Centauri A/B", 14, 39, 36.5, -1, 60, 50, 2, 747.23, 3710, 277.5, -22.3, "G", 1.5, 1],
+["Barnard's Star", 17, 57, 48.5, 1, 4, 41, 36, 545.51, 10358, 355.6, -111.0, "M", 0.0035, 1],
+["Luhman 16", 10, 49, 18.9, -1, 53, 19, 10, 501.8, 2782, 277.3, 0, "BD", 1e-05, 1],
+["WISE 0855−0714", 8, 55, 10.8, -1, 7, 14, 43, 439.0, 8130, 274.9, 0, "BD", 1e-06, 0],
+["Wolf 359", 10, 56, 29.2, 1, 7, 0, 53, 419.1, 4696, 234.6, 19, "M", 0.0011, 1],
+["Lalande 21185", 11, 3, 20.2, 1, 35, 58, 12, 393.25, 4802, 186.9, -84.3, "M", 0.021, 1],
+["Sirius", 6, 45, 8.9, -1, 16, 42, 58, 380.02, 1339, 204.1, -5.5, "A", 25, 1],
+["Luyten 726-8", 1, 39, 1.3, -1, 17, 57, 1, 373.7, 3368, 80.4, 29.0, "M", 0.0006, 0],
+["Ross 154", 18, 49, 49.4, -1, 23, 50, 10, 337.22, 666, 106.8, -4, "M", 0.0038, 0],
+["Ross 248", 23, 41, 54.7, 1, 44, 10, 30, 316.37, 1617, 177.0, -77.7, "M", 0.0018, 1],
+["ε Eridani", 3, 32, 55.8, -1, 9, 27, 30, 311.22, 977, 271.1, 16.9, "K", 0.34, 1],
+["Lacaille 9352", 23, 5, 52.0, -1, 35, 51, 11, 305.08, 6896, 78.9, 9.5, "M", 0.033, 0],
+["Ross 128", 11, 47, 44.4, 1, 0, 48, 16, 298.14, 1361, 153.6, -31.1, "M", 0.0036, 0],
+["EZ Aquarii", 22, 38, 33.4, -1, 15, 18, 7, 289.5, 3254, 46.6, -60.0, "M", 0.0006, 0],
+["61 Cygni", 21, 6, 53.9, 1, 38, 44, 58, 286.08, 5281, 51.9, -64.8, "K", 0.15, 1],
+["Procyon", 7, 39, 18.1, 1, 5, 13, 30, 285.17, 1259, 214.7, -4.0, "F", 6.9, 1],
+["Struve 2398", 18, 42, 46.7, 1, 59, 37, 49, 283.83, 2238, 323.6, -0.8, "M", 0.003, 0],
+["Groombridge 34", 0, 18, 22.9, 1, 44, 1, 23, 279.87, 2918, 81.9, 12.0, "M", 0.006, 0],
+["ε Indi", 22, 3, 21.7, -1, 56, 47, 10, 276.07, 4704, 122.7, -40.4, "K", 0.22, 1],
+["τ Ceti", 1, 44, 4.1, -1, 15, 56, 15, 273.97, 1922, 296.4, -17.0, "G", 0.52, 1],
+["DX Cancri", 8, 29, 49.5, 1, 26, 46, 37, 275.8, 1290, 242.2, 9, "M", 0.0002, 0],
+["YZ Ceti", 1, 12, 30.6, -1, 16, 59, 56, 269.08, 1372, 61.9, 28.0, "M", 0.0012, 0],
+["Luyten's Star", 7, 27, 24.5, 1, 5, 13, 33, 266.23, 3738, 171.2, 18.2, "M", 0.0035, 0],
+["Teegarden's Star", 2, 53, 0.9, 1, 16, 52, 53, 259.41, 5106, 138.2, 68, "M", 0.00073, 0],
+["Kapteyn's Star", 5, 11, 40.6, -1, 45, 1, 6, 255.67, 8670, 131.4, 245.5, "M", 0.012, 1],
+["Lacaille 8760", 21, 17, 15.3, -1, 38, 52, 3, 253.44, 3455, 250.6, 21, "K", 0.072, 0],
+["Kruger 60", 22, 27, 59.5, 1, 57, 41, 45, 248.06, 990, 241.6, -33.3, "M", 0.01, 0],
+["Ross 614", 6, 29, 23.4, -1, 2, 48, 50, 244.44, 930, 131.7, 23, "M", 0.0004, 0],
+["Wolf 1061", 16, 30, 18.1, -1, 12, 39, 45, 234.38, 1189, 184.5, -20, "M", 0.0034, 0],
+["van Maanen's Star", 0, 49, 9.9, 1, 5, 23, 19, 232.7, 2978, 155.5, 54.0, "WD", 0.0017, 1],
+["Gliese 1", 0, 5, 24.4, -1, 37, 21, 27, 230.32, 6100, 112.5, 22.9, "M", 0.0025, 0],
+["Gliese 687", 17, 36, 25.9, 1, 68, 20, 21, 220.47, 1309, 194.2, -29, "M", 0.004, 0],
+["Gliese 876", 22, 53, 16.7, -1, 14, 15, 49, 214.47, 1174, 125.1, -1.5, "M", 0.0122, 0],
+["Gliese 412 A/B", 11, 5, 28.6, 1, 43, 31, 36, 205.67, 4511, 282.1, 68.8, "M", 0.008, 0],
+["Groombridge 1618", 10, 11, 22.1, 1, 49, 27, 15, 205.53, 1452, 249.7, -25.4, "K", 0.045, 0],
+["AD Leonis", 10, 19, 36.4, 1, 19, 52, 10, 204.6, 506, 264.0, 12.3, "M", 0.024, 0],
+["Gliese 832", 21, 33, 34.0, -1, 49, 0, 32, 202.03, 819, 183.2, 4.1, "M", 0.02, 0],
+["40 Eridani", 4, 15, 16.3, -1, 7, 39, 10, 200.65, 4088, 213.2, -42.7, "K", 0.46, 1],
+["70 Ophiuchi", 18, 5, 27.3, 1, 2, 30, 0, 195.96, 971, 172.6, -6.9, "K", 0.4, 0],
+["Altair", 19, 50, 47.0, 1, 8, 52, 6, 195.4, 661, 54.3, -26.1, "A", 10.6, 1],
+["σ Draconis", 19, 32, 21.6, 1, 69, 39, 40, 173.79, 1839, 161.0, 28.2, "K", 0.43, 0],
+["η Cassiopeiae", 0, 49, 6.3, 1, 57, 48, 55, 168.23, 1223, 117.2, 8.2, "G", 1.3, 1],
+["82 Eridani", 3, 19, 55.6, -1, 43, 4, 11, 165.47, 3124, 76.6, 86.7, "G", 0.74, 1],
+["δ Pavonis", 20, 8, 43.6, -1, 66, 10, 55, 163.71, 1656, 133.0, -21.7, "G", 1.2, 1],
+["Gliese 570", 14, 57, 28.0, -1, 21, 24, 56, 170.62, 2012, 149.1, 29.1, "K", 0.15, 0],
+];
+const D2R = Math.PI/180;
+const LY_PER_KMS = 3.336e-6;        // (km/s) -> (ly/yr)
+const PC_PER_LY  = 1/3.26156;
+const coreStars = STARS_RAW.map(a=>{
+  const [n,raH,raM,raS,sgn,dD,dM,dS,plx,pmMag,pmPA,rv,c,L,big]=a;
+  const ra=15*(raH+raM/60+raS/3600), dec=sgn*(dD+dM/60+dS/3600);
+  const dist = plx>0 ? 3261.56/plx : 0;
+  const pmRA = pmMag*Math.sin(pmPA*D2R), pmDec = pmMag*Math.cos(pmPA*D2R);
+  return {n, ra, dec, dist, pmRA, pmDec, rv, c, L, big, conf:3};
+});
+/* ---- extended catalog: HYG v4.1 within 10 pc, deduped against the core.
+   conf 2 = measured RV; conf 1 = no RV (motion is tangential-only, shown faded).
+   row = [name, raDeg, decDeg, distLy, pmRA*(mas/yr), pmDec(mas/yr), rv, color, L, big, conf] */
+const STARS_EXT = [
+["Vega", 279.235, 38.784, 25.045, 201.0, 287.5, -12.1, "A", 49.9, 1, 2],
+["Fomalhaut", 344.413, -29.622, 25.126, 329.2, -164.2, 6.1, "A", 17.6, 1, 2],
+["GJ 19", 6.419, -77.254, 24.327, 2220.1, 324.4, 22.9, "G", 3.6074, 1, 2],
+["Tabit", 72.46, 6.961, 26.316, 463.4, 11.6, 24.4, "F", 3.0033, 1, 2],
+["GJ 695A", 266.615, 27.721, 27.105, -291.4, -750.0, -16.7, "G", 2.5775, 1, 2],
+["Rana", 55.812, -9.763, 29.487, -91.7, 742.2, -5.1, "K", 2.7823, 1, 2],
+["GJ 713A", 275.261, 72.733, 26.28, 531.1, -351.6, 32.0, "F", 2.1498, 1, 2],
+["GJ 216A", 86.116, -22.448, 29.116, -292.4, -368.4, -9.7, "F", 2.5445, 1, 2],
+["GJ 827", 321.611, -65.366, 30.208, 81.1, 800.7, -29.4, "F", 1.546, 0, 2],
+["GJ 17", 5.012, -64.875, 28.006, 1707.6, 1165.4, 9.0, "F", 1.305, 0, 2],
+["GJ 502", 197.969, 27.878, 29.775, -801.9, 882.7, 5.1, "G", 1.475, 0, 2],
+["Chara", 188.436, 41.357, 27.526, -705.1, 292.9, 6.6, "G", 1.2497, 1, 2],
+["Guniibuu", 258.838, -26.603, 19.352, -473.7, -1143.9, 0.9, "K", 0.5681, 1, 2],
+["GJ 222A", 88.596, 20.276, 28.256, -163.2, -98.9, -13.4, "G", 1.146, 0, 2],
+["GJ 566A", 222.847, 19.1, 21.893, 152.8, -71.3, 2.2, "G", 0.5992, 0, 2],
+["GJ 506", 199.601, -18.311, 27.903, -1069.9, -1063.8, -8.4, "G", 0.8098, 0, 2],
+["GJ 137", 49.84, 3.37, 29.81, 268.9, 93.5, 18.9, "G", 0.8433, 0, 2],
+["GJ 442A", 176.631, -40.5, 30.074, -1531.7, 403.4, 15.3, "G", 0.8196, 0, 2],
+["GJ 53A", 17.062, 54.92, 24.638, 3421.4, -1599.3, -98.1, "G", 0.425, 0, 2],
+["GJ 68", 25.624, 20.269, 24.567, -302.1, -677.4, -33.7, "K", 0.3963, 0, 2],
+["GJ 434", 175.263, 34.202, 31.349, -13.9, -380.5, -5.9, "G", 0.6048, 0, 2],
+["GJ 783A", 302.799, -36.101, 19.618, 456.9, -1574.9, -129.8, "K", 0.2346, 0, 2],
+["GJ 666A", 259.765, -46.636, 28.708, 1035.2, 109.2, 23.0, "M", 0.4377, 0, 2],
+["GJ 892", 348.316, 57.168, 21.351, 2074.4, 295.0, -18.2, "K", 0.2208, 0, 2],
+["GJ 785", 303.822, -27.033, 29.064, 1241.3, -181.5, -54.4, "K", 0.3532, 0, 2],
+["96 G. Psc", 12.096, 5.281, 24.315, 758.0, -1141.2, -10.0, "K", 0.2448, 0, 2],
+["GJ 631", 249.089, -2.325, 31.804, 455.2, -307.6, -12.1, "K", 0.4074, 0, 2],
+["268 G. Cet", 39.02, 6.887, 23.419, 1806.3, 1442.5, 26.0, "K", 0.217, 0, 2],
+["p Eridani", 24.945, -56.195, 26.571, 268.8, 25.4, 19.5, "K", 0.2767, 0, 2],
+["GJ 667A", 259.738, -34.99, 22.295, 1149.2, -90.8, 0.9, "K", 0.176, 0, 2],
+["GJ 432A", 173.623, -32.831, 31.178, -671.0, 823.8, -22.6, "K", 0.3287, 0, 2],
+["GJ 183", 75.204, -5.754, 28.401, 550.7, -1109.3, 22.2, "K", 0.2148, 0, 2],
+["Groombridge 1830", 178.242, 37.719, 29.653, 4003.7, -5813.0, -99.1, "G", 0.1946, 0, 2],
+["GJ 879", 344.1, -31.566, 24.818, 330.5, -159.9, 9.0, "K", 0.1291, 0, 2],
+["GJ 250A", 103.075, -5.174, 28.408, -544.4, -3.3, -9.6, "K", 0.1542, 0, 2],
+["GJ 667B", 259.734, -34.993, 22.737, 1145.1, -185.5, 1.0, "K", 0.0558, 0, 2],
+["GJ 673", 261.438, 2.111, 25.116, -580.5, -1184.8, -23.3, "K", 0.0498, 0, 2],
+["HD 104901", 181.203, -62.002, 17.994, -6.1, 0.2, 0, "F", 0.0248, 0, 1],
+["GJ 338A", 138.597, 52.687, 18.954, -1533.6, -562.8, 13.7, "M", 0.0258, 0, 2],
+["GJ 338B", 138.605, 52.686, 20.847, -1551.3, -656.2, 14.7, "K", 0.0296, 0, 2],
+["GJ 884", 345.067, -22.524, 26.802, -904.2, 58.1, 15.4, "K", 0.0415, 0, 2],
+["GJ 205", 82.864, -3.677, 18.451, 763.0, -2092.9, 8.5, "M", 0.0181, 0, 2],
+["GJ 784", 303.472, -45.164, 20.215, 778.2, -159.6, -31.1, "M", 0.0217, 0, 2],
+["GJ 638", 251.276, 33.509, 31.989, -39.2, 383.4, -30.6, "K", 0.0482, 0, 2],
+["GJ 229", 92.644, -21.865, 18.765, -137.0, -714.1, 5.2, "M", 0.0158, 0, 2],
+["GJ 185A", 75.618, -21.257, 27.975, -141.6, -221.7, -17.2, "M", 0.0304, 0, 2],
+["GJ 526", 206.432, 14.892, 17.583, 1778.5, -1455.5, 16.1, "M", 0.0105, 0, 2],
+["HIP 62951", 193.494, -18.035, 24.554, -101.2, 97.4, 0, "A", 0.0195, 0, 1],
+["GJ 809", 313.332, 62.154, 22.99, 1.1, -774.2, -17.0, "M", 0.0165, 0, 2],
+["GJ 880", 344.145, 16.553, 22.326, -1033.2, -283.3, -27.9, "M", 0.0138, 0, 2],
+["GJ 803", 311.29, -31.341, 32.321, 280.4, -360.1, -7.1, "M", 0.0256, 0, 2],
+["GJ 908", 357.302, 2.401, 19.496, 995.1, -968.2, -71.3, "M", 0.008, 0, 2],
+["GJ 644A", 253.87, -8.336, 20.207, -829.3, -878.8, 12.1, "M", 0.0082, 0, 2],
+["GJ 514", 202.499, 10.377, 24.97, 1128.0, -1074.3, 14.3, "M", 0.0122, 0, 2],
+["GJ 867A", 339.69, -20.621, 28.359, 450.6, -79.9, -8.7, "M", 0.0156, 0, 2],
+["GJ 752A", 289.23, 5.169, 19.145, -578.9, -1331.7, 36.3, "M", 0.0067, 0, 2],
+["HIP 83609", 256.337, -33.767, 18.315, 136.7, -141.2, 0, "G", 0.0055, 0, 1],
+["GJ 382", 153.074, -3.746, 25.666, -152.9, -242.9, 7.7, "M", 0.0107, 0, 2],
+["GJ 424", 170.03, 65.846, 29.087, -2946.7, 184.5, 60.0, "M", 0.0131, 0, 2],
+["GJ 588", 233.055, -41.276, 19.338, -1177.5, -1028.9, 15.4, "M", 0.0058, 0, 2],
+["GJ 661A", 258.033, 45.666, 19.496, 326.0, -1591.7, -30.0, "K", 0.0059, 0, 2],
+["GJ 678.1A", 262.595, 5.549, 32.541, 28.3, -248.2, -3.8, "M", 0.0161, 0, 2],
+["GJ 701", 271.282, -3.031, 25.305, 570.1, -332.6, 32.5, "M", 0.0094, 0, 2],
+["HD 39170", 87.665, -1.429, 30.665, -3.6, 65.5, 0, "F", 0.0136, 0, 1],
+["GJ 674", 262.166, -46.895, 14.809, 573.3, -879.8, -10.2, "K", 0.0032, 0, 2],
+["GJ 49", 15.66, 62.345, 32.486, 730.1, 89.3, -5.6, "K", 0.013, 0, 2],
+["GJ 686", 264.472, 18.592, 26.373, 926.8, 983.2, -9.5, "M", 0.0081, 0, 2],
+["GJ 239", 99.295, 17.565, 31.789, -775.5, 331.8, -56.1, "M", 0.0116, 0, 2],
+["GJ 393", 157.231, 0.841, 23.05, -602.3, -731.9, 8.3, "M", 0.006, 0, 2],
+["GJ 450", 177.781, 35.272, 28.001, -272.0, 254.9, 0.5, "M", 0.008, 0, 2],
+["GJ 54", 17.594, -67.445, 26.725, 389.2, 572.0, 26.1, "K", 0.007, 0, 2],
+["GJ 433", 173.862, -32.54, 28.971, -69.8, -852.5, 28.0, "M", 0.0082, 0, 2],
+["HD 265866", 103.704, 33.268, 18.22, -729.3, -399.3, 26.4, "K", 0.003, 0, 2],
+["GJ 644B", 253.868, -8.338, 18.72, -792.6, -874.1, 0, "M", 0.0031, 0, 1],
+["GJ 176", 70.732, 18.958, 30.247, 659.8, -1114.7, 26.4, "M", 0.0078, 0, 2],
+["GJ 48", 15.625, 71.68, 26.864, 1745.7, -380.4, 0.8, "M", 0.006, 0, 2],
+["HD 223889", 358.457, -75.633, 32.593, 243.0, -378.2, 0, "M", 0.0088, 0, 1],
+["GJ 251", 103.704, 33.271, 18.788, -752.6, -395.1, 22.9, "M", 0.0029, 0, 2],
+["GJ 408", 165.018, 22.833, 21.729, -426.3, -279.9, 3.0, "M", 0.0038, 0, 2],
+["GJ 896A", 352.967, 19.937, 20.163, 554.4, -62.6, 1.1, "M", 0.0032, 0, 2],
+["GJ 2066", 124.033, 1.303, 29.753, -375.0, 60.1, 0, "M", 0.0067, 0, 1],
+["GJ 569A", 223.622, 16.101, 31.485, 275.9, -122.1, -8.4, "M", 0.0073, 0, 2],
+["GJ 625", 246.352, 54.304, 21.254, 432.3, -170.7, -12.6, "M", 0.0033, 0, 2],
+["GJ 680", 263.807, -48.681, 31.718, 84.4, 456.0, 0, "K", 0.0073, 0, 1],
+["GJ 84", 31.27, -17.615, 29.819, 1317.5, -173.9, -35.0, "M", 0.0061, 0, 2],
+["Añañuca", 146.125, -45.777, 32.194, -466.6, -585.8, 60.0, "M", 0.0069, 0, 2],
+["GJ 623", 246.037, 48.353, 26.277, 1145.3, -452.3, -27.8, "M", 0.0044, 0, 2],
+["GJ 190", 77.146, -18.172, 30.242, 503.8, -1400.2, 7.0, "M", 0.0058, 0, 2],
+["HIP 94223", 287.718, -48.079, 29.09, -519.3, -256.5, 0, "M", 0.0054, 0, 1],
+["GJ 873", 341.708, 44.334, 16.707, -704.7, -459.4, -0.5, "M", 0.0017, 0, 2],
+["GJ 829", 322.403, 17.643, 21.868, 1008.1, 376.2, -24.9, "M", 0.0029, 0, 2],
+["HIP 31293", 98.433, -75.63, 29.415, -290.4, 278.5, 0, "M", 0.0051, 0, 1],
+["GJ 438", 175.824, -51.84, 27.408, 672.1, -536.5, 0.5, "K", 0.0044, 0, 2],
+["HIP 14101", 45.464, -16.593, 30.723, -361.2, -304.4, 0, "M", 0.0053, 0, 1],
+["GJ 661B", 258.031, 45.666, 20.621, 239.0, -1561.8, 0, "M", 0.0024, 0, 1],
+["HIP 18899", 60.766, -15.153, 27.896, -30.6, -208.7, 0, "M", 0.0044, 0, 1],
+["GJ 849", 332.418, -4.641, 29.667, 1134.9, -19.7, -14.8, "M", 0.0049, 0, 2],
+["GJ 877", 343.947, -75.459, 28.1, -1027.3, -1061.6, -86.0, "K", 0.0044, 0, 2],
+["GJ 226", 92.582, 82.107, 30.57, 50.3, -1336.9, -21.0, "M", 0.0049, 0, 2],
+["GJ 694", 265.983, 43.379, 30.915, 9.5, -602.6, -14.5, "M", 0.005, 0, 2],
+["GJ 793", 307.632, 65.45, 26.078, 443.2, 284.1, 10.1, "M", 0.0034, 0, 2],
+["GJ 109", 41.064, 25.523, 24.494, 864.8, -367.2, 29.9, "M", 0.003, 0, 2],
+["GJ 618A", 245.015, -37.529, 27.214, -729.4, 991.2, 20.0, "M", 0.0036, 0, 2],
+["GJ 581", 229.862, -7.722, 20.27, -1224.5, -99.5, -9.4, "M", 0.002, 0, 2],
+["GJ 479", 189.469, -52.001, 31.61, -1034.2, 30.1, 3.0, "M", 0.0045, 0, 2],
+["GJ 358", 144.944, -41.068, 30.877, -526.1, 356.9, 142.0, "M", 0.004, 0, 2],
+["GJ 693", 266.645, -57.319, 19.02, -1119.9, -1352.5, -115.0, "M", 0.0015, 0, 2],
+["GJ 745B", 286.805, 20.877, 28.547, -481.1, -333.4, 31.7, "M", 0.0033, 0, 2],
+["GJ 745A", 286.773, 20.888, 27.77, -480.8, -345.6, 32.1, "M", 0.0031, 0, 2],
+["GJ 445", 176.915, 78.691, 17.455, 743.2, 480.4, -112.2, "M", 0.0012, 0, 2],
+["GJ 257A", 104.445, -44.291, 26.124, -1102.2, -42.6, 0, "M", 0.0026, 0, 1],
+["GJ 169.1A", 67.795, 58.977, 18.194, 1300.2, -2049.0, 17.0, "M", 0.0013, 0, 2],
+["GJ 3522", 134.734, 8.475, 14.561, 322.6, -313.7, 0, "M", 0.0008, 0, 1],
+["GJ 357", 144.007, -21.661, 29.431, 137.2, -989.5, -78.0, "K", 0.0031, 0, 2],
+["GJ 682", 264.266, -44.319, 16.565, -710.1, -938.0, -60.0, "M", 0.0009, 0, 2],
+["GJ 3192", 45.46, -16.591, 24.897, -342.8, -267.8, 0, "M", 0.0027, 0, 1],
+["HIP 84581", 259.348, -7.876, 31.58, 104.2, 168.5, 0, "M", 0.003, 0, 1],
+["GJ 285", 116.167, 3.552, 19.428, -344.9, -450.8, 26.8, "M", 0.001, 0, 2],
+["GJ 465", 186.219, -18.242, 28.868, 1095.9, -2307.5, 58.0, "M", 0.0021, 0, 2],
+["GJ 555", 218.57, -12.52, 19.768, -357.5, 595.1, 9.0, "M", 0.0009, 0, 2],
+["GJ 3379", 90.015, 2.707, 17.507, 228.2, -74.2, 0, "M", 0.0007, 0, 1],
+["Gar", 191.986, 9.751, 27.3, -1007.7, -461.0, 18.8, "M", 0.0017, 0, 2],
+["HIP 85605", 262.401, 24.654, 22.212, 97.3, 348.9, 0, "M", 0.0011, 0, 1],
+["HIP 31292", 98.447, -75.625, 28.315, -308.8, 256.5, 0, "M", 0.0018, 0, 1],
+["HIP 103039", 313.138, -16.975, 18.634, -306.7, 30.8, 0, "M", 0.0008, 0, 1],
+["GJ 4063", 278.651, 40.122, 26.303, 45.7, -215.2, 0, "M", 0.0015, 0, 1],
+["GJ 4285", 339.49, -65.822, 22.187, 618.0, -349.6, 0, "M", 0.0011, 0, 1],
+["GJ 1005A", 3.867, -16.134, 16.265, 728.2, -617.5, -29.0, "M", 0.0005, 0, 2],
+["GJ 440", 176.42, -64.842, 15.03, 2665.2, -346.8, 0, "WD", 0.0005, 0, 1],
+["GJ 213", 85.538, 12.489, 19.012, 1999.0, -1570.6, 105.6, "M", 0.0007, 0, 2],
+["GJ 402", 162.717, 6.808, 22.049, -804.4, -809.6, -0.9, "M", 0.0009, 0, 2],
+["GJ 268", 107.508, 38.529, 20.53, -439.7, -948.4, 37.9, "M", 0.0008, 0, 2],
+["GJ 3325", 75.834, -17.374, 30.03, -226.2, -447.9, 0, "K", 0.0015, 0, 1],
+["GJ 1125", 142.686, 0.323, 31.525, -569.9, -552.2, -40.0, "K", 0.0017, 0, 2],
+["GJ 3378", 90.292, 59.601, 24.671, -145.6, -817.1, 0, "M", 0.001, 0, 1],
+["HIP 82725", 253.635, -62.403, 13.524, 254.8, 173.6, 0, "M", 0.0003, 0, 1],
+["GJ 643", 253.855, -8.323, 21.901, -813.5, -895.2, -14.1, "M", 0.0008, 0, 2],
+["GJ 3991", 257.381, 43.681, 24.284, 333.9, -278.0, 0, "M", 0.0009, 0, 1],
+["HIP 82724", 253.633, -62.4, 12.056, 294.5, 205.5, 0, "M", 0.0002, 0, 1],
+["GJ 747A", 286.925, 32.544, 26.603, 1228.3, 1071.5, -47.0, "M", 0.001, 0, 2],
+["GJ 318", 130.388, -32.942, 29.043, -1046.6, 1339.6, 58.0, "WD", 0.0012, 0, 2],
+["GJ 3789", 202.944, 29.274, 25.885, -221.2, -154.9, 0, "M", 0.0009, 0, 1],
+["GJ 831A", 322.827, -9.791, 27.062, 1161.8, -54.2, -56.7, "M", 0.001, 0, 2],
+["GJ 4247", 330.305, 28.307, 29.035, 372.1, 36.5, 0, "M", 0.0011, 0, 1],
+["GJ 1105", 119.553, 41.304, 28.102, 212.3, -685.1, -11.0, "M", 0.001, 0, 2],
+["GJ 3801", 205.68, 33.29, 30.264, -111.5, -706.7, 0, "M", 0.0012, 0, 1],
+["GJ 3707", 182.521, -15.072, 29.121, -50.2, -718.2, 0, "M", 0.001, 0, 1],
+["GJ 3323", 75.487, -6.945, 20.01, -539.7, -549.2, 0, "M", 0.0005, 0, 1],
+["GJ 300", 123.17, -21.551, 19.186, 30.5, -699.3, 0, "M", 0.0004, 0, 1],
+["GJ 3135", 31.453, -30.177, 30.253, -527.8, 100.1, 0, "K", 0.001, 0, 1],
+["HIP 12703", 40.812, -54.117, 32.508, 35.0, 9.5, 0, "M", 0.0012, 0, 1],
+["GJ 754", 290.197, -45.56, 18.563, 646.4, -2868.1, 16.0, "M", 0.0004, 0, 2],
+["GJ 480.1", 190.194, -43.566, 25.378, -782.0, 693.5, -44.0, "M", 0.0007, 0, 2],
+["GJ 83.1", 30.053, 13.053, 14.574, 1113.7, -1768.5, -31.0, "M", 0.0002, 0, 2],
+["GJ 1207", 254.276, -4.35, 31.241, 507.7, -373.0, 0, "M", 0.001, 0, 1],
+["GJ 1230A", 280.287, 24.784, 23.982, 498.3, 41.0, 0, "M", 0.0005, 0, 1],
+["GJ 203", 82.001, 9.644, 28.736, -194.1, -759.5, 0, "M", 0.0007, 0, 1],
+["GJ 1289", 355.773, 36.537, 26.517, 920.3, -134.2, -6.0, "M", 0.0005, 0, 2],
+["GJ 2097", 196.759, 20.815, 20.908, -70.0, -38.8, -7.0, "M", 0.0003, 0, 2],
+["GJ 633", 250.201, -46.007, 31.181, 355.3, -393.2, 30.0, "M", 0.0007, 0, 2],
+["GJ 3737", 189.707, -38.375, 23.464, -676.5, -1316.3, 0, "M", 0.0004, 0, 1],
+["GJ 1128", 145.723, -68.886, 20.258, -62.5, 1118.2, -21.0, "M", 0.0003, 0, 2],
+["GJ 1065", 57.684, -6.094, 31.092, -410.4, -1359.4, 0, "M", 0.0006, 0, 1],
+["GJ 299", 122.989, 8.776, 22.038, 1163.1, -5078.5, -35.0, "M", 0.0003, 0, 2],
+["GJ 1001", 1.168, -40.705, 31.301, 693.1, -1453.2, -3.0, "M", 0.0006, 0, 2],
+["GJ 3275", 65.53, 19.26, 31.361, -108.3, -19.1, 0, "M", 0.0006, 0, 1],
+["GJ 102", 38.402, 24.926, 31.851, 38.0, -678.9, 0, "M", 0.0005, 0, 1],
+["GJ 283A", 115.085, -17.413, 29.121, 1117.7, -559.7, 11.0, "WD", 0.0004, 0, 2],
+["GJ 3820", 209.793, -19.836, 29.121, -550.0, -184.0, 0, "K", 0.0004, 0, 1],
+["GJ 1138", 162.444, 35.546, 31.851, -673.5, -1029.2, 0, "M", 0.0005, 0, 1],
+["GJ 1061", 53.996, -44.512, 13.998, 727.3, -399.9, -20.0, "M", 0.0001, 0, 2],
+["GJ 473A", 188.322, 9.021, 14.046, -1794.9, 233.1, 0, "M", 0.0001, 0, 1],
+["GJ 791.2", 307.45, 9.689, 28.56, 669.2, 120.4, -15.0, "M", 0.0004, 0, 2],
+["GJ 915", 0.541, -43.166, 25.441, 612.4, -673.1, 0, "WD", 0.0003, 0, 1],
+["GJ 232", 96.172, 23.435, 27.18, 561.2, -512.5, 0, "M", 0.0004, 0, 1],
+["GJ 3049", 10.86, -41.294, 32.293, -499.9, -545.6, 0, "M", 0.0005, 0, 1],
+["GJ 1123", 139.207, -77.839, 26.517, 665.1, -773.3, 0, "M", 0.0003, 0, 1],
+["GJ 3839", 214.265, 31.712, 28.362, -584.4, -136.0, 0, "M", 0.0004, 0, 1],
+["GJ 3454", 114.104, 7.08, 20.133, 200.8, -286.7, 0, "M", 0.0002, 0, 1],
+["GJ 1151", 177.756, 48.377, 26.778, -1535.0, -977.9, -34.0, "M", 0.0003, 0, 2],
+["GJ 4274", 335.778, -17.607, 24.322, 284.7, -715.4, 0, "M", 0.0002, 0, 1],
+["GJ 3421", 105.979, 52.707, 29.895, 718.9, -910.3, 0, "M", 0.0004, 0, 1],
+["HIP 67593", 207.762, 23.777, 17.371, 2281.9, 5369.4, 0, "M", 0.0001, 0, 1],
+["GJ 2069B", 127.907, 19.4, 28.61, -253.8, -118.3, 0, "M", 0.0003, 0, 1],
+["GJ 493.1", 195.141, 5.686, 26.56, -939.5, 241.2, -40.0, "M", 0.0003, 0, 2],
+["GJ 1227", 275.626, 62.048, 26.888, -928.9, -1228.3, 0, "M", 0.0003, 0, 1],
+["GJ 1245A", 298.473, 44.415, 15.385, 438.3, -583.8, 0, "M", 0.0001, 0, 1],
+["GJ 1256", 310.141, 15.498, 32.102, 1322.2, 665.0, -76.0, "M", 0.0004, 0, 2],
+["HIP 70185", 215.394, -16.259, 31.773, -102.5, -12.0, 0, "M", 0.0003, 0, 1],
+["GJ 4053", 274.731, 66.192, 23.755, 465.8, -409.2, 0, "M", 0.0002, 0, 1],
+["GJ 1103A", 117.978, -0.003, 28.66, 252.4, -716.9, 52.0, "M", 0.0003, 0, 2],
+["GJ 3988", 255.85, 51.406, 31.003, 144.0, 623.6, 0, "M", 0.0003, 0, 1],
+["GJ 1224", 271.887, -15.966, 24.578, -560.9, -347.8, 0, "M", 0.0002, 0, 1],
+["GJ 3417", 104.484, 62.325, 25.283, 328.5, -390.1, 0, "M", 0.0002, 0, 1],
+["GJ 51", 15.82, 62.367, 29.41, 713.8, 94.0, 0, "M", 0.0002, 0, 1],
+["GJ 3253", 58.171, 17.019, 31.361, 408.4, -641.0, 0, "M", 0.0003, 0, 1],
+["GJ 1154A", 183.569, 0.621, 27.593, -937.2, -286.5, 0, "M", 0.0002, 0, 1],
+["GJ 1002", 1.682, -7.539, 15.327, -816.7, -1869.4, -42.0, "M", 0.0001, 0, 2],
+["GJ 3306", 69.453, -8.819, 31.033, 232.5, -1502.1, 0, "WD", 0.0002, 0, 1],
+["GJ 3667", 172.318, 18.285, 28.61, -739.5, 547.2, 0, "WD", 0.0002, 0, 1],
+["GJ 1057", 48.343, 4.776, 27.617, 1696.6, 106.7, 0, "M", 0.0002, 0, 1],
+["GJ 1156", 184.752, 11.125, 21.331, -1283.6, 205.6, 0, "M", 0.0001, 0, 1],
+["GJ 3618", 161.136, -61.194, 14.639, -340.2, 1614.5, 0, "M", 0.0, 0, 1],
+["GJ 1253", 306.52, 58.572, 30.312, 245.0, 547.7, 0, "M", 0.0002, 0, 1],
+["GJ 1116A", 134.564, 19.763, 17.049, -869.3, -34.9, -34.0, "M", 0.0001, 0, 2],
+["GJ 293", 118.28, -67.792, 22.54, 1427.3, -1457.5, 0, "WD", 0.0001, 0, 1],
+["GJ 1087", 89.106, 5.365, 26.072, -476.7, -935.6, 0, "WD", 0.0001, 0, 1],
+["GJ 618B", 245.018, -37.531, 27.633, -708.5, 993.2, 0, "M", 0.0001, 0, 1],
+["GJ 1221", 267.063, 70.875, 20.034, -1245.3, 1082.5, 0, "WD", 0.0001, 0, 1],
+["GJ 3076", 17.857, 15.439, 27.64, 172.0, -120.5, 0, "M", 0.0001, 0, 1],
+["GJ 2034", 65.253, -48.658, 26.517, 42.2, -548.4, 0, "WD", 0.0001, 0, 1],
+["GJ 223.2", 88.79, -4.17, 21.069, 549.2, -2305.5, 0, "WD", 0.0001, 0, 1],
+["GJ 3380", 90.622, 49.864, 30.256, 76.7, -796.3, 0, "M", 0.0001, 0, 1],
+["GJ 4360", 356.383, -16.172, 29.383, -392.9, -555.0, 0, "M", 0.0001, 0, 1],
+["GJ 2012", 10.356, -22.351, 32.357, -422.6, -367.4, 0, "WD", 0.0001, 0, 1],
+["GJ 518", 204.135, 3.68, 26.69, -3712.6, -1092.7, 0, "WD", 0.0001, 0, 1],
+["GJ 1286", 353.794, -2.39, 23.532, 778.4, -846.5, 0, "M", 0.0001, 0, 1],
+["GJ 1093", 104.868, 19.35, 25.303, 827.4, -896.6, 0, "M", 0.0001, 0, 1],
+["GJ 831B", 322.829, -9.79, 26.13, 1189.9, -16.6, 0, "M", 0.0001, 0, 1],
+["GJ 3512", 130.343, 59.499, 32.55, -254.4, -1285.0, 0, "M", 0.0001, 0, 1],
+["GJ 2005", 6.175, -27.148, 24.56, -54.2, 607.6, -36.4, "M", 0.0004, 0, 2],
+["GJ 3622", 162.052, -11.337, 14.758, 601.1, -1525.9, -7.0, "M", 0.0, 0, 2],
+["GJ 3128", 30.56, 10.337, 29.121, -650.6, -284.2, 0, "M", 0.0, 0, 1],
+["GJ 1276", 343.472, -6.782, 26.26, 2470.4, -708.4, 0, "WD", 0.0, 0, 1],
+["GJ 3146", 34.13, 13.595, 27.593, 518.7, -408.1, 0, "M", 0.0, 0, 1],
+["GJ 3877", 224.16, -28.165, 20.258, -481.4, -830.5, 0, "M", 0.0, 0, 1],
+["GJ 3855", 217.675, 59.718, 31.574, -800.9, 176.1, 21.0, "M", 0.0, 0, 2],
+["GJ 3517", 133.4, -3.49, 27.924, -536.3, -193.1, 0, "M", 0.0, 0, 1],
+];
+const extStars = STARS_EXT.map(a=>({n:a[0],ra:a[1],dec:a[2],dist:a[3],pmRA:a[4],pmDec:a[5],rv:a[6],c:a[7],L:a[8],big:a[9],conf:a[10],ext:true}));
+const STARS = coreStars.concat(extStars);
+/* build 3D position (ly) and space velocity (ly/yr) */
+for(const s of STARS){
+  const ra=s.ra*D2R, dec=s.dec*D2R, d=s.dist;
+  const cd=Math.cos(dec), sd=Math.sin(dec), ca=Math.cos(ra), sa=Math.sin(ra);
+  s.p0=[d*cd*ca, d*cd*sa, d*sd];
+  if(d===0){ s.v=[0,0,0]; continue; }
+  const rhat=[cd*ca, cd*sa, sd], ahat=[-sa, ca, 0], dhat=[-sd*ca, -sd*sa, cd];
+  const dpc=d*PC_PER_LY;
+  const va=4.74047*(s.pmRA/1000)*dpc, vd=4.74047*(s.pmDec/1000)*dpc, vr=s.rv;
+  const vx=vr*rhat[0]+va*ahat[0]+vd*dhat[0];
+  const vy=vr*rhat[1]+va*ahat[1]+vd*dhat[1];
+  const vz=vr*rhat[2]+va*ahat[2]+vd*dhat[2];
+  s.v=[vx*LY_PER_KMS, vy*LY_PER_KMS, vz*LY_PER_KMS];
+}
+const posAt=(s,t)=>[s.p0[0]+s.v[0]*t, s.p0[1]+s.v[1]*t, s.p0[2]+s.v[2]*t];
+
+/* ---------- Voyager probes: start at the Sun, real heliocentric heading + speed ----------
+   V1: RA 257.45°, Dec +12.44° (Ophiuchus), 17.06 km/s.  V2: RA 298.32°, Dec −55.29°
+   (Telescopium/Pavo), 15.45 km/s. They only exist for t ≥ 0 (launched ~now on this scale). */
+const PROBES = [
+  {n:'Voyager 1', ra:257.45, dec:12.44, kms:17.06},
+  {n:'Voyager 2', ra:298.32, dec:-55.29, kms:15.45},
+].map(p=>{
+  const ra=p.ra*D2R, dec=p.dec*D2R, sp=p.kms*LY_PER_KMS;
+  const u=[Math.cos(dec)*Math.cos(ra), Math.cos(dec)*Math.sin(ra), Math.sin(dec)];
+  return {n:p.n, kms:p.kms, p0:[0,0,0], v:[u[0]*sp,u[1]*sp,u[2]*sp]};
+});
+
+/* ---------- rendering state ---------- */
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+let W=0,H=0,DPR=Math.min(2,window.devicePixelRatio||1);
+function resize(){
+  const r=cv.getBoundingClientRect(); W=r.width; H=r.height;
+  cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0);
+  fitScale();
+}
+window.addEventListener('resize',resize);
+
+let mode='persp';
+let yaw=-0.6, pitch=0.42;          // 3D orientation
+let panX=0, panY=0, zoom=1;
+let baseScale=1;                   // px per ly at zoom 1
+const CAMDIST=58;                  // ly, perspective camera distance
+const REACH_ONEWAY=8, REACH_ROUND=4;   // 0.1c over ~80-yr life: one-way / round-trip reach (ly)
+function fitScale(){ baseScale=(Math.min(W,H)*0.42)/33; }   // 10 pc ≈ 32.6 ly fits
+
+let t=0, playing=false, dir=1, speed=6000, lastF=0;
+let lastItems=[], selected=null;
+
+/* starfield backdrop (fixed) */
+const bg=[]; for(let i=0;i<220;i++) bg.push([Math.random(),Math.random(),Math.random()*0.7+0.15]);
+
+/* ---------- projections: world/eq-cartesian → screen ---------- */
+function project(p){
+  const cx=W/2+panX, cy=H/2+panY, s=baseScale*zoom;
+  if(mode==='top'){                       // look down +Z: plot (x,y)
+    return {x:cx+p[0]*s, y:cy-p[1]*s, depth:p[2], scale:1, vis:true};
+  }
+  if(mode==='side'){                      // edge-on: plot (x,z)
+    return {x:cx+p[0]*s, y:cy-p[2]*s, depth:p[1], scale:1, vis:true};
+  }
+  // perspective: rotate by yaw (about Y) then pitch (about X)
+  const cy_=Math.cos(yaw), sy_=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch);
+  let x=p[0], y=p[1], z=p[2];
+  let x1= x*cy_ + z*sy_,  z1= -x*sy_ + z*cy_;
+  let y2= y*cp - z1*sp,   z2= y*sp + z1*cp;
+  const dz=CAMDIST - z2;
+  if(dz<6) return {vis:false};
+  const f=s*CAMDIST/dz;
+  return {x:cx+x1*f, y:cy-y2*f, depth:dz, scale:CAMDIST/dz, vis:true};
+}
+
+/* Aitoff all-sky projection from a direction (unit-ish vector) */
+function aitoff(p){
+  const r=Math.hypot(p[0],p[1],p[2])||1e-9;
+  let lon=Math.atan2(p[1],p[0]);          // RA, [-π,π]
+  const lat=Math.asin(p[2]/r);            // Dec
+  const l2=lon/2, cl=Math.cos(lat);
+  let alpha=Math.acos(cl*Math.cos(l2));
+  const sinc = alpha===0?1:Math.sin(alpha)/alpha;
+  const X= 2*cl*Math.sin(l2)/sinc;        // range ≈ [-2,2]
+  const Y= Math.sin(lat)/sinc;            // range ≈ [-1,1]
+  const R=Math.min(W,H)*0.40*zoom;
+  return {x:W/2+panX + X*R, y:H/2+panY - Y*R};
+}
+
+/* size of a star dot */
+function starRadius(s,scale){
+  if(mode==='sky'){
+    const p=posAt(s,t); const d=Math.hypot(p[0],p[1],p[2]);
+    const app=Math.log10((s.L)/(d*d)+1e-12);       // apparent brightness
+    return Math.max(1.3, Math.min(9, 6.6+1.25*app));
+  }
+  const r=Math.max(1.6, Math.min(7, 3.3+1.15*Math.log10(s.L+1e-7)));
+  return Math.max(1.2, r*(scale?Math.min(1.9,scale):1));
+}
+
+function drawGlow(x,y,r,col,a){
+  const g=ctx.createRadialGradient(x,y,0,x,y,r*3.2);
+  g.addColorStop(0,col); g.addColorStop(.35,col);
+  g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.globalAlpha=0.28*a; ctx.fillStyle=g;
+  ctx.beginPath(); ctx.arc(x,y,r*3.2,0,7); ctx.fill();
+  ctx.globalAlpha=a; ctx.fillStyle=col;
+  ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill();
+  ctx.globalAlpha=1;
+}
+
+/* ---------- reference geometry ---------- */
+function drawRings(){
+  if(!document.getElementById('tRings').checked) return;
+  ctx.save();
+  if(mode==='sky'){ drawGraticule(); ctx.restore(); return; }
+  ctx.font='10px ui-monospace,monospace'; ctx.textAlign='left';
+  const planeRing=(rly,stroke,fill,label,dash)=>{
+    ctx.strokeStyle=stroke; ctx.lineWidth=1; ctx.setLineDash(dash||[]);
+    if(mode==='top'||mode==='side'){
+      const s=baseScale*zoom, cx=W/2+panX, cy=H/2+panY;
+      ctx.beginPath(); ctx.arc(cx,cy,rly*s,0,7); ctx.stroke();
+      if(label){ ctx.fillStyle=fill; ctx.fillText(label, cx+rly*s+3, cy-2); }
+    } else {
+      ctx.beginPath();
+      for(let i=0;i<=72;i++){
+        const a=i/72*Math.PI*2;
+        const pr=project([Math.cos(a)*rly, Math.sin(a)*rly, 0]);
+        if(!pr.vis){continue;}
+        if(i===0) ctx.moveTo(pr.x,pr.y); else ctx.lineTo(pr.x,pr.y);
+      }
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  };
+  for(const rly of [5,10,20,30]) planeRing(rly,'rgba(102,217,232,0.12)','rgba(102,217,232,0.4)',rly+' ly');
+  // 0.1c reachability shells rendered as wireframe spheres (nuclear-pulse ceiling)
+  if(document.getElementById('tReach').checked){
+    drawReachSphere(REACH_ROUND,'rgba(232,199,107,0.34)',null);
+    drawReachSphere(REACH_ONEWAY,'rgba(232,199,107,0.6)','0.1c · lifetime ('+REACH_ONEWAY+' ly)');
+  }
+  ctx.restore();
+}
+/* wireframe reach sphere: latitude circles + meridians, projected through the view */
+function drawReachSphere(rly, stroke, label){
+  if(mode==='sky') return;
+  ctx.strokeStyle=stroke; ctx.lineWidth=1; ctx.setLineDash([4,4]);
+  const poly=(fn,n)=>{
+    ctx.beginPath(); let st=false;
+    for(let i=0;i<=n;i++){
+      const pr=project(fn(i/n*Math.PI*2));
+      if(!pr.vis){ st=false; continue; }
+      st?ctx.lineTo(pr.x,pr.y):(ctx.moveTo(pr.x,pr.y),st=true);
+    }
+    ctx.stroke();
+  };
+  for(let lat=-60; lat<=60; lat+=30){                 // latitude circles
+    const z=Math.sin(lat*D2R)*rly, rr=Math.cos(lat*D2R)*rly;
+    poly(a=>[rr*Math.cos(a), rr*Math.sin(a), z], 60);
+  }
+  for(let lon=0; lon<180; lon+=45){                    // meridians
+    const cl=Math.cos(lon*D2R), sl=Math.sin(lon*D2R);
+    poly(a=>[rly*Math.cos(a)*cl, rly*Math.cos(a)*sl, rly*Math.sin(a)], 60);
+  }
+  ctx.setLineDash([]);
+  if(label){
+    const pr=project([rly,0,0]);
+    if(pr.vis){ ctx.fillStyle='#e8c76b'; ctx.font='10px ui-monospace,monospace';
+      ctx.textAlign='left'; ctx.fillText(label, pr.x+4, pr.y-2); }
+  }
+}
+function drawGraticule(){
+  const R=Math.min(W,H)*0.40*zoom;
+  // boundary ellipse (Aitoff outline: X∈[-2,2],Y∈[-1,1])
+  ctx.strokeStyle='rgba(102,217,232,0.22)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.ellipse(W/2+panX,H/2+panY,2*R,1*R,0,0,7); ctx.stroke();
+  ctx.strokeStyle='rgba(102,217,232,0.09)';
+  for(let dec=-60;dec<=60;dec+=30){          // parallels
+    ctx.beginPath();
+    for(let ra=-180;ra<=180;ra+=6){
+      const p=[Math.cos(dec*D2R)*Math.cos(ra*D2R),Math.cos(dec*D2R)*Math.sin(ra*D2R),Math.sin(dec*D2R)];
+      const q=aitoff(p); ra===-180?ctx.moveTo(q.x,q.y):ctx.lineTo(q.x,q.y);
+    } ctx.stroke();
+  }
+  for(let ra=-150;ra<=150;ra+=30){           // meridians
+    ctx.beginPath();
+    for(let dec=-89;dec<=89;dec+=3){
+      const p=[Math.cos(dec*D2R)*Math.cos(ra*D2R),Math.cos(dec*D2R)*Math.sin(ra*D2R),Math.sin(dec*D2R)];
+      const q=aitoff(p); dec===-89?ctx.moveTo(q.x,q.y):ctx.lineTo(q.x,q.y);
+    } ctx.stroke();
+  }
+}
+
+/* ---------- main draw ---------- */
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  // backdrop
+  for(const b of bg){ ctx.globalAlpha=b[2]*0.5; ctx.fillStyle='#c9d3ff';
+    ctx.fillRect(b[0]*W,b[1]*H,1,1); }
+  ctx.globalAlpha=1;
+
+  drawRings();
+
+  const showTrails=document.getElementById('tTrails').checked && mode!=='sky';
+  const showLabels=document.getElementById('tLabels').checked;
+  const allLabels =document.getElementById('tAll').checked;
+
+  // trails
+  if(showTrails){
+    for(const s of STARS){
+      if(s.n==='Sun'||s.conf<2) continue;   // skip stars without measured RV (motion unreliable)
+      ctx.strokeStyle=C[s.c]; ctx.globalAlpha=s.conf>=3?0.24:0.14; ctx.lineWidth=1;
+      ctx.beginPath(); let started=false;
+      for(let tt=-100000; tt<=100000; tt+=3000){
+        const pr=project(posAt(s,tt)); if(!pr.vis){started=false;continue;}
+        started?ctx.lineTo(pr.x,pr.y):(ctx.moveTo(pr.x,pr.y),started=true);
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+  }
+
+  // build draw list
+  const items=[];
+  for(const s of STARS){
+    const p=posAt(s,t);
+    let scr;
+    if(mode==='sky'){ if(s.n==='Sun') continue; scr=aitoff(p); scr.vis=true; scr.depth=0; scr.scale=1; }
+    else scr=project(p);
+    if(!scr.vis) continue;
+    items.push({s,scr,r:starRadius(s,scr.scale)});
+  }
+  // depth sort (far → near) for 3D/ortho
+  if(mode!=='sky') items.sort((a,b)=>b.scr.depth-a.scr.depth);
+
+  for(const it of items){
+    const {s,scr,r}=it;
+    const col = s.n==='Sun'? C.SUN : C[s.c];
+    drawGlow(scr.x,scr.y,r,col, s.conf===1?0.4:1);   // fade stars lacking measured RV
+    if(s.n==='Sun'){                              // ring the Sun
+      ctx.strokeStyle='rgba(255,210,74,.6)'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.arc(scr.x,scr.y,r+4,0,7); ctx.stroke();
+    }
+  }
+  // labels last (on top)
+  if(showLabels){
+    ctx.font='11px Inter,system-ui,sans-serif'; ctx.textAlign='left';
+    for(const it of items){
+      const {s,scr,r}=it;
+      if(!allLabels && !s.big) continue;
+      ctx.fillStyle='rgba(0,0,0,.55)';
+      const w=ctx.measureText(s.n).width;
+      ctx.fillRect(scr.x+r+3, scr.y-13, w+6, 15);
+      ctx.fillStyle= s.n==='Sun'?'#ffe08a':'#dfe4f4';
+      ctx.fillText(s.n, scr.x+r+6, scr.y-2);
+    }
+  }
+  // selected-system reticle (always drawn, always labeled)
+  if(selected){
+    const it=items.find(o=>o.s===selected);
+    if(it){
+      const {scr,r}=it, rr=r+7, tk=4;
+      ctx.strokeStyle='#66d9e8'; ctx.lineWidth=1.4; ctx.globalAlpha=.95;
+      ctx.beginPath(); ctx.arc(scr.x,scr.y,rr,0,7); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(scr.x,scr.y-rr-tk);ctx.lineTo(scr.x,scr.y-rr);
+      ctx.moveTo(scr.x,scr.y+rr);ctx.lineTo(scr.x,scr.y+rr+tk);
+      ctx.moveTo(scr.x-rr-tk,scr.y);ctx.lineTo(scr.x-rr,scr.y);
+      ctx.moveTo(scr.x+rr,scr.y);ctx.lineTo(scr.x+rr+tk,scr.y);
+      ctx.stroke(); ctx.globalAlpha=1;
+      ctx.font='11px Inter,system-ui,sans-serif'; ctx.textAlign='left';
+      const w=ctx.measureText(it.s.n).width;
+      ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(scr.x+rr+5,scr.y-13,w+6,15);
+      ctx.fillStyle='#66d9e8'; ctx.fillText(it.s.n,scr.x+rr+8,scr.y-2);
+    }
+  }
+  drawProbes();
+  lastItems=items;
+  updateHUD(items.length);
+}
+
+function probeScreen(pr,k){
+  if(mode==='sky') return aitoff(pr.v);            // fixed heading point
+  const sc=project(posAt(pr,k)); return sc.vis?sc:null;
+}
+function drawProbes(){
+  if(!document.getElementById('tProbes').checked) return;
+  const tt=Math.max(0,t);
+  for(const pr of PROBES){
+    if(mode!=='sky'){                               // dashed forward path 0 → +100k yr
+      ctx.strokeStyle='rgba(223,232,255,0.45)'; ctx.lineWidth=1; ctx.setLineDash([3,3]);
+      ctx.beginPath(); let started=false;
+      for(let k=0;k<=100000;k+=3000){
+        const sc=probeScreen(pr,k); if(!sc){started=false;continue;}
+        started?ctx.lineTo(sc.x,sc.y):(ctx.moveTo(sc.x,sc.y),started=true);
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+    const sc=probeScreen(pr,tt); if(!sc) continue;
+    const d=4;                                      // diamond marker
+    ctx.fillStyle='#eaf1ff'; ctx.strokeStyle='#93a9d4'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(sc.x,sc.y-d);ctx.lineTo(sc.x+d,sc.y);
+    ctx.lineTo(sc.x,sc.y+d);ctx.lineTo(sc.x-d,sc.y);ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.font='10px Inter,system-ui,sans-serif'; ctx.textAlign='left';
+    ctx.fillStyle='rgba(0,0,0,.55)'; const w=ctx.measureText(pr.n).width;
+    ctx.fillRect(sc.x+7,sc.y-12,w+6,14);
+    ctx.fillStyle='#eaf1ff'; ctx.fillText(pr.n,sc.x+10,sc.y-1);
+  }
+}
+
+/* nearest-star readout */
+function updateHUD(count){
+  let best=null,bd=1e9;
+  for(const s of STARS){ if(s.n==='Sun')continue;
+    const p=posAt(s,t), d=Math.hypot(p[0],p[1],p[2]);
+    if(d<bd){bd=d;best=s;} }
+  document.getElementById('hud').innerHTML =
+    `nearest system → <span style="color:${C[best.c]}">${best.n}</span> · ${bd.toFixed(2)} ly`;
+}
+
+/* ---------- loop ---------- */
+function frame(ts){
+  if(playing){
+    const dt=(ts-lastF)/1000; lastF=ts;
+    t+=dir*speed*dt;
+    if(t>=100000){t=100000;dir=-1;} if(t<=-100000){t=-100000;dir=1;}
+    document.getElementById('time').value=Math.round(t);
+    syncYear();
+  } else lastF=ts;
+  draw();
+  updateList(ts);
+  requestAnimationFrame(frame);
+}
+function syncYear(){
+  const v=Math.round(t);
+  document.getElementById('yr').textContent=(v>=0?'+':'')+v.toLocaleString();
+}
+
+/* ---------- notes per mode ---------- */
+const NOTES={
+persp:`<b>True 3D · perspective.</b> The most complete map — but a still frame is ambiguous: a nearby faint red dwarf and a distant bright star can land in the same spot. <span class="k">Drag to rotate</span> and <span class="k">play time</span> — rotation and motion are the parallax your eye uses to recover depth.`,
+top:`<b>Orthographic top-down · X–Y plane.</b> Looking straight down the celestial pole. In-plane distances are true and rings read honestly, but the vertical axis is <span class="k">collapsed</span> — stars far above and below the plane overlap. Switch to <b>Side</b> to recover what's hidden here.`,
+side:`<b>Orthographic edge-on · X–Z plane.</b> The dimension <b>Top</b> throws away. Shows the neighborhood is a fairly thin slab, but now one horizontal axis is gone. <span class="k">Top + Side together</span> reconstruct the full 3D — the price is two maps instead of one.`,
+sky:`<b>Geocentric all-sky · Aitoff.</b> What we actually observe. Direction is preserved <b>exactly</b>; distance is <span class="k">discarded entirely</span> — every star collapses onto the celestial sphere, so line-of-sight neighbors and far background merge. Dot size is apparent brightness, not distance. <span class="k">Play time</span>: the drift you see is proper motion — historically the only hint the flat sky gave that these points sit at wildly different depths.`
+};
+
+/* ---------- side panel: system list + details ---------- */
+const CLASSLABEL={A:'A-type · white main sequence',F:'F-type · yellow-white',G:'G-type · Sun-like',
+  K:'K-type · orange dwarf',M:'M-type · red dwarf',WD:'white dwarf',BD:'brown dwarf',SUN:'G2V · the Sun'};
+
+// A short "what's most interesting" note per notable system (my own take; refine later).
+const NOTE={
+ 'Sun':"Home, and the origin of every coordinate on this map — which is exactly why the Sun never drifts in the view. It isn't fixed in the galaxy; the whole neighborhood is simply drawn relative to it.",
+ 'Proxima Centauri':"The closest star to the Sun, and it stays that way for roughly the next 25,000 years. A tiny red dwarf that flares violently, yet it hosts Proxima b in its habitable zone — the nearest exoplanet that could, in principle, hold liquid water.",
+ 'α Centauri A/B':"The nearest Sun-like star: component A is very nearly a twin of the Sun. A and B orbit each other every ~80 years, and Proxima is their distant, loosely-bound third member — the whole system is a package deal.",
+ "Barnard's Star":"The fastest-moving star in our sky: its proper motion of ~10.3″/yr is unmatched. An ancient, metal-poor red dwarf slicing straight past us — turn on trails and play time to watch it outrun everything else. A sub-Earth planet was confirmed around it in 2024.",
+ 'Luhman 16':"The nearest brown-dwarf pair and the third-closest system of any kind — yet it went undiscovered until 2013. A standing reminder of how much can hide in plain sight when objects are this faint.",
+ 'WISE 0855−0714':"The coldest brown dwarf known, roughly the temperature of Earth's poles, possibly with clouds of water ice. It's essentially invisible except in the mid-infrared — a real object next door that no optical telescope will ever reveal.",
+ 'Wolf 359':"Among the faintest, lowest-mass stars near us — a dim red dwarf better known to some as a Star Trek battle than as the astrophysical object it actually is.",
+ 'Lalande 21185':"The brightest red dwarf in the northern sky, and closing fast. In roughly 20,000 years it becomes one of our very nearest neighbors. It hosts at least one confirmed planet.",
+ 'Sirius':"The brightest star in Earth's night sky. Sirius A is a hot blue-white A-type; orbiting it every 50 years is Sirius B, the nearest white dwarf — a Sun's worth of mass compressed to the size of Earth.",
+ 'Ross 248':"The future record-holder. In about 36,000 years it overtakes the Alpha Centauri system to become the closest star to the Sun — briefly. Run the epoch slider forward and you can watch the handoff happen.",
+ 'Ross 128':"A quiet red dwarf closing on us — its nearest pass, about 6.2 ly, comes around +71,000 years, near the far edge of this timeline. Notable for its planet Ross 128 b: a roughly Earth-mass, temperate world, and a prime habitability candidate precisely because Ross 128 is one of the least flare-prone M dwarfs known, sparing any planet the radiation storms most red dwarfs unleash.",
+ 'ε Eridani':"A young orange dwarf ringed by a debris disk and hosting at least one giant planet. Its proximity and near-solar character have made it a SETI target since the very first searches in 1960.",
+ '61 Cygni':"The first star ever to have its distance measured — Bessel's 1838 parallax. A wide pair of orange K dwarfs with conspicuous shared proper motion, which is exactly what tipped Bessel off that it must be close.",
+ 'Procyon':"The eighth-brightest star in the sky and a vertex of the Winter Triangle. Procyon A is a bright F-type subgiant; its faint companion Procyon B is another nearby white dwarf.",
+ 'ε Indi':"An orange dwarf with a remarkable entourage: a pair of cool brown-dwarf companions and a directly-imaged giant planet. Also one of the higher proper motions among naked-eye stars.",
+ 'τ Ceti':"The nearest single, stable, Sun-like star — which is why it has been an astrobiology and SETI favorite for decades. It hosts a multi-planet system embedded in a thick debris disk.",
+ "Kapteyn's Star":"A halo star on a retrograde orbit around the galaxy — it moves against the disk's rotation, most likely because it was stripped from a dwarf galaxy the Milky Way once devoured. Second-highest proper motion known.",
+ "van Maanen's Star":"The nearest solitary white dwarf. Its atmosphere is polluted with heavy elements — direct evidence that it is still swallowing the shredded remains of its own former planetary system.",
+ '40 Eridani':"A triple system: an orange dwarf accompanied by a white-dwarf and red-dwarf pair. Better known to some as the star system of Vulcan.",
+ 'Altair':"An A-type star spinning so fast it's visibly flattened into an oblate spheroid, its poles measurably hotter than its equator. A vertex of the Summer Triangle.",
+ 'η Cassiopeiae':"A genuine solar analog next door — a Sun-like G star bound to a cooler orange dwarf. The sort of system that makes 'how common is the Sun?' a local question.",
+ '82 Eridani':"A nearby, mildly metal-poor G dwarf hosting a compact multi-planet system — an old, quiet star aging gracefully.",
+ 'δ Pavonis':"One of the closest subgiant G stars, slightly evolved and a bit brighter than the Sun. It's frequently ranked among the best nearby targets in the search for life.",
+ 'Lacaille 9352':"Among the highest proper motions of any star, and one of the nearest red dwarfs bright enough to study in detail. It hosts a small planetary system.",
+};
+function fallbackNote(s){
+  switch(s.c){
+    case 'M':return "One of the red dwarfs that form the silent majority of the solar neighborhood — low in mass, staggeringly long-lived, and far too faint for the naked eye. Most of our neighbors look like this.";
+    case 'K':return "An orange K dwarf — cooler, dimmer and much longer-lived than the Sun. Stars like this are increasingly seen as prime real estate in the search for habitable worlds.";
+    case 'G':return "A Sun-like G-type star — the kind of neighbor that matters most when we ask how ordinary, or how rare, a star like our own really is.";
+    case 'BD':return "A brown dwarf — below the mass needed to sustain hydrogen fusion. More a failed star than a true one, glowing only in the infrared as it slowly cools.";
+    case 'WD':return "A white dwarf — the exposed, Earth-sized core left when a Sun-like star exhausts its fuel. Nothing is being made here now; it is simply cooling toward the dark.";
+    default:return "A member of the Sun's immediate stellar neighborhood.";
+  }
+}
+const starNote=s=>NOTE[s.n]||fallbackNote(s);
+
+const listEl=document.getElementById('starList');
+const detailEl=document.getElementById('detail');
+const reachEl=document.getElementById('reachList');
+const reachCnt=document.getElementById('reachCnt');
+const rowMap=new Map();
+for(const s of STARS){
+  const row=document.createElement('div'); row.className='starRow'; row.dataset.name=s.n;
+  const col=s.n==='Sun'?C.SUN:C[s.c];
+  row.innerHTML=`<span class="sw" style="background:${col};color:${col}"></span>`+
+                `<span class="rn">${s.n}</span><span class="rd mono">0.00</span>`;
+  row.addEventListener('click',()=>selectStar(s));
+  listEl.appendChild(row);
+  rowMap.set(s,{row,dist:row.querySelector('.rd')});   // keyed by object → immune to duplicate names
+}
+function selectStar(star){
+  selected=star;
+  for(const [k,v] of rowMap) v.row.classList.toggle('sel',k===star);
+  const e=rowMap.get(star); if(e) e.row.scrollIntoView({block:'nearest'});
+  renderDetail();
+}
+function closestApproach(s){
+  let bd=1e9,by=0;
+  for(let tt=-100000;tt<=100000;tt+=200){
+    const p=posAt(s,tt), d=Math.hypot(p[0],p[1],p[2]); if(d<bd){bd=d;by=tt;}
+  }
+  return {d:bd,y:by};
+}
+function renderDetail(){
+  if(!selected){
+    detailEl.innerHTML='<p class="hint">Select a system from the list — or click a star in the view — to inspect it.</p>';
+    return;
+  }
+  const s=selected; if(!s) return;
+  const p=posAt(s,t), dnow=Math.hypot(p[0],p[1],p[2]);
+  const col=s.n==='Sun'?C.SUN:C[s.c];
+  const R=(l,v)=>`<div class="dr"><span>${l}</span><b>${v}</b></div>`;
+  let rows=R('Distance now',`<span class="mono">${dnow.toFixed(2)} ly</span>`);
+  if(s.n!=='Sun'){
+    const ca=closestApproach(s);
+    const pm=(Math.hypot(s.pmRA,s.pmDec)/1000).toFixed(2);
+    const dirw=s.rv<0?' · approaching':s.rv>0?' · receding':'';
+    const lum=s.L>=0.01?`${s.L} L⊙`:`${s.L.toExponential(1)} L⊙`;
+    rows+=R('Closest approach',`<span class="mono">${ca.d.toFixed(2)} ly</span>`);
+    rows+=R('…at epoch',`<span class="mono">${(ca.y>=0?'+':'')+ca.y.toLocaleString()} yr</span>`);
+    rows+=R('Proper motion',`<span class="mono">${pm}″/yr</span>`);
+    rows+=R('Radial velocity',`<span class="mono">${(s.rv>0?'+':'')+s.rv} km/s</span>${dirw}`);
+    rows+=R('Luminosity',`<span class="mono">${lum}</span>`);
+    if(s.conf===1) rows+=`<div class="dr" style="border:none"><span style="color:#e8c76b">⚠ no measured RV — motion is tangential only</span></div>`;
+  }
+  detailEl.innerHTML=
+    `<div class="dname"><span class="sw" style="background:${col};color:${col}"></span>${s.n}</div>`+
+    `<div class="dclass">${CLASSLABEL[s.c]||''}</div>`+
+    `<div class="drows">${rows}</div>`+
+    `<div class="dnote">${starNote(s)}</div>`;
+}
+let lastListT=0;
+function updateList(now){
+  if(now-lastListT<140) return; lastListT=now;
+  const arr=STARS.map(s=>{const p=posAt(s,t);return {s,d:Math.hypot(p[0],p[1],p[2])};});
+  arr.sort((a,b)=>a.d-b.d);
+  arr.forEach((it,i)=>{const e=rowMap.get(it.s);if(e){e.row.style.order=i;e.dist.textContent=it.d.toFixed(2);}});
+  renderReach(arr);
+  if(selected) renderDetail();
+}
+function renderReach(arr){
+  const inr=arr.filter(it=>it.s.n!=='Sun' && it.d<=REACH_ONEWAY);
+  reachCnt.textContent='· '+inr.length;
+  if(!inr.length){ reachEl.innerHTML='<div class="rhint">— nothing in range —</div>'; return; }
+  reachEl.innerHTML='';
+  for(const it of inr){
+    const col=C[it.s.c]||'#fff';
+    const rt = it.d<=REACH_ROUND ? ' ⟲' : '';
+    const row=document.createElement('div'); row.className='reachRow';
+    row.innerHTML=`<span class="sw" style="background:${col};color:${col}"></span>`+
+      `<span class="rn">${it.s.n}</span><span class="rd mono">${it.d.toFixed(2)}${rt}</span>`;
+    row.onclick=()=>selectStar(it.s);
+    reachEl.appendChild(row);
+  }
+}
+function pickAt(px,py){
+  let best=null,bd=1e9;
+  for(const it of lastItems){const dx=it.scr.x-px,dy=it.scr.y-py,d=Math.hypot(dx,dy);if(d<bd){bd=d;best=it;}}
+  if(best && bd<Math.max(13,best.r+7)) selectStar(best.s);
+}
+const stageEl=document.getElementById('stage'), sideTab=document.getElementById('sideTab');
+sideTab.addEventListener('click',()=>{
+  const closed=stageEl.classList.toggle('sideClosed');
+  sideTab.innerHTML=closed?'&lsaquo;':'&rsaquo;';
+});
+
+/* ---------- interaction ---------- */
+let drag=false,lx=0,ly=0,downX=0,downY=0,moved=false;
+function cvPos(e){const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];}
+cv.addEventListener('mousedown',e=>{drag=true;moved=false;lx=e.clientX;ly=e.clientY;downX=e.clientX;downY=e.clientY;cv.classList.add('drag');});
+window.addEventListener('mouseup',e=>{
+  if(drag&&!moved){const[px,py]=cvPos(e);pickAt(px,py);}
+  drag=false;cv.classList.remove('drag');
+});
+window.addEventListener('mousemove',e=>{
+  if(!drag)return;
+  if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>3) moved=true;
+  const dx=e.clientX-lx, dy=e.clientY-ly; lx=e.clientX; ly=e.clientY;
+  if(mode==='persp'){ yaw+=dx*0.005; pitch=Math.max(-1.5,Math.min(1.5,pitch+dy*0.005)); }
+  else { panX+=dx; panY+=dy; }
+});
+cv.addEventListener('wheel',e=>{e.preventDefault();
+  zoom*=Math.exp(-e.deltaY*0.0011); zoom=Math.max(0.3,Math.min(6,zoom));
+},{passive:false});
+// touch
+let tdrag=false,tmoved=false,tdownX=0,tdownY=0;
+cv.addEventListener('touchstart',e=>{tdrag=true;tmoved=false;lx=e.touches[0].clientX;ly=e.touches[0].clientY;tdownX=lx;tdownY=ly;},{passive:true});
+cv.addEventListener('touchmove',e=>{
+  if(!tdrag)return; const cx=e.touches[0].clientX, cy=e.touches[0].clientY;
+  if(Math.abs(cx-tdownX)+Math.abs(cy-tdownY)>4) tmoved=true;
+  const dx=cx-lx, dy=cy-ly; lx=cx; ly=cy;
+  if(mode==='persp'){yaw+=dx*0.005;pitch=Math.max(-1.5,Math.min(1.5,pitch+dy*0.005));}
+  else{panX+=dx;panY+=dy;}
+},{passive:true});
+cv.addEventListener('touchend',()=>{
+  if(tdrag&&!tmoved){const r=cv.getBoundingClientRect();pickAt(tdownX-r.left,tdownY-r.top);}
+  tdrag=false;
+});
+
+document.querySelectorAll('.modes button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.modes button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); mode=b.dataset.mode;
+  panX=panY=0; zoom=1;
+  document.getElementById('noteText').innerHTML=NOTES[mode];
+}));
+
+document.getElementById('time').addEventListener('input',e=>{t=+e.target.value;syncYear();});
+document.getElementById('play').addEventListener('click',e=>{
+  playing=!playing; e.target.textContent=playing?'❚❚ Pause':'▶ Play'; lastF=performance.now();
+});
+document.getElementById('speed').addEventListener('change',e=>speed=+e.target.value);
+document.getElementById('now').addEventListener('click',()=>{t=0;dir=1;document.getElementById('time').value=0;syncYear();});
+document.getElementById('reset').addEventListener('click',()=>{
+  yaw=-0.6;pitch=0.42;panX=panY=0;zoom=1;
+});
+
+/* ---------- boot ---------- */
+document.getElementById('noteText').innerHTML=NOTES.persp;
+renderDetail();
+if(window.innerWidth<720){stageEl.classList.add('sideClosed');sideTab.innerHTML='&lsaquo;';}
+syncYear(); resize(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
