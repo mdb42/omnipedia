@@ -226,6 +226,9 @@ a:hover { text-decoration: underline; }
     font-size: 0.8rem;
     color: var(--text-muted);
 }
+.footer p { margin: 0.2rem 0; }
+.footer a { color: var(--text-muted); }
+.footer a:hover { color: var(--accent); }
 
 /* ============================================================
    Home — Hero

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact — omnipedia.tech{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Contact</h1>
+    </div>
+    <article class="prose">
+        <p>Found a mistake, a broken link, or something that could be explained better? Please write to
+           <a href="mailto:{{ email }}">{{ email }}</a>. It helps to include the page's address and the
+           passage in question.</p>
+        <p>Much of this site is written with AI assistance, so corrections are especially welcome. Pages are
+           fixed and republished when an error is confirmed.</p>
+    </article>
+</div>
+{% endblock %}

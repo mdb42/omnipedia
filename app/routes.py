@@ -174,6 +174,11 @@ def research_article_redirect(slug):
     return redirect(article['url'], 301)
 
 
+@app.route('/contact')
+def contact():
+    return render_template('contact.html', email=CONTACT_EMAIL)
+
+
 @app.route('/privacy')
 def privacy():
     return render_template('privacy.html')
@@ -182,6 +187,7 @@ def privacy():
 # ---- JSON API, for assistants and other tools (described at /openapi.json) ----
 
 SITE = 'https://omnipedia.tech'
+CONTACT_EMAIL = 'omniverse.web@proton.me'
 
 
 def _int_arg(name, default, lo, hi):
