@@ -1,0 +1,174 @@
+---
+title: Data Science
+summary: A collection on the working methods of data science, from Python, SQL and data wrangling through probability, regression, model evaluation, supervised and unsupervised learning, trees, ensembles and neural networks, with worked examples on public data computed by published scripts.
+tags: data science, statistics, machine learning, regression, Python
+type: topic
+order: 3
+---
+
+Data science is the practice of answering questions with data: collecting it, getting it into a usable shape, looking at it, building models that describe or predict it, and checking whether those models deserve to be believed. Most of its methods are older than the name. Least squares dates from the early nineteenth century, and logistic regression and the perceptron were both in use by the 1960s. What changed is the scale of the data and the cheapness of computation, which turned a statistician's toolkit into an everyday engineering activity and added the software and database skills needed to apply it.
+
+This collection follows a standard introductory sequence in fourteen topics. The early topics are tools: Python and its numerical libraries, SQL, and the work of cleaning and restructuring data. The middle topics are the statistical core: probability, inference, exploratory analysis and regression. The later topics are machine learning: how to evaluate a model honestly, then the main families of supervised and unsupervised methods, decision trees, ensembles and neural networks, and a closing look at artificial intelligence more broadly.
+
+## How these articles are written
+
+Each article teaches one method from first principles, as a textbook chapter would, and derives the results a student needs, with every symbol defined. Examples use public data that anyone can obtain, such as the datasets shipped with scikit-learn or the UCI Machine Learning Repository, or synthetic data generated with a fixed random seed. Every number in an article is produced by a script in the site's repository (`tools/experiments/data-science/`), and the figures are drawn from the same scripts' output, so each example can be rerun and checked. Definitions and results are cited to standard textbooks, chiefly James, Witten, Hastie and Tibshirani, *An Introduction to Statistical Learning* (2nd ed., 2021), and to the original papers where a method has one.
+
+Some concepts are already covered in depth by the course wiki on this site, written for information retrieval. Where that is so, the articles here link to the existing article instead of repeating it: for example [[k-means]], [[hierarchical-clustering]], [[naive-bayes]], [[classification-evaluation|evaluating classifiers]] and [[significance-testing|significance tests]].
+
+Articles not yet written appear below as plain text.
+
+## Introduction to Data Science
+
+What the field is, where it came from and how a project runs, from the first question to a deployed model, along with the people who do the work and the obligations that come with handling data about people.
+
+- [[history-of-data-science|A Historical Overview of Data Science]]
+- [[why-data-science|Why Data Science]]
+- [[careers-in-data-science|Careers in Data Science]]
+- [[data-science-lifecycle|The Data Science Lifecycle]]
+- [[ethics-in-data-science|Ethics in Data Science]]
+
+## Python for Data Science
+
+Python is the common language of the field because of its libraries rather than its speed. This topic covers the language features that analysis code uses most, and the three packages almost every later article relies on: NumPy for arrays, pandas for tables and matplotlib for plots.
+
+- [[python-and-jupyter|Programming with Python and Jupyter]]
+- [[python-data-types|Python Data Types]]
+- [[python-functions|Python Functions]]
+- [[python-packages-for-data-science|Data Science Packages]]
+- [[numpy|The NumPy Package]]
+- [[pandas|The pandas Package]]
+- [[matplotlib|The matplotlib Package]]
+
+## Probability and Statistics
+
+The language for reasoning about uncertainty. How samples are drawn and what they can say about a population, how to summarize data, the rules of probability and the common distributions, and how to turn a sample into an estimate or a test with a stated margin of error.
+
+- [[data-collection-and-sampling|Data Collection and Sampling]]
+- [[descriptive-statistics|Descriptive Statistics]]
+- [[probability-fundamentals|Probability Fundamentals]]
+- [[probability-distributions|Probability Distributions]]
+- [[statistical-inference|Inferential Statistics]]
+- [[inference-for-proportions-and-means|Inference for Proportions and Means]]
+
+## SQL for Data Science
+
+Much of the world's structured data lives in relational databases, and SQL is how it is retrieved. The topic moves from the relational model through filtering, aggregation, joins and subqueries to running queries from Python.
+
+- [[relational-databases|Relational Databases]]
+- [[simple-sql-queries|Simple SQL Queries]]
+- [[sql-operators-and-clauses|Special Operators and Clauses]]
+- [[sql-aggregate-functions|Aggregate Functions]]
+- [[sql-joins|Join Queries]]
+- [[sql-subqueries|Subqueries]]
+- [[sql-queries-in-python|Queries in Python]]
+
+## Data Wrangling
+
+Raw data is rarely ready for analysis. Wrangling is the work of summarizing it by groups, reshaping and rescaling it, repairing missing and inconsistent values, and combining it with other sources, together with the storage systems that hold data at scale.
+
+- [[introduction-to-data-wrangling|Introduction to Data Wrangling]]
+- [[grouping-and-pivot-tables|Exploring Data with Groups and Pivot Tables]]
+- [[structuring-data|Structuring Data]]
+- [[cleaning-data|Cleaning Data]]
+- [[enriching-data|Enriching Data]]
+- [[data-engineering|Data Engineering]]
+
+## Data Exploration
+
+Looking at data before modeling it. The topic covers plots for one feature and for several, the principles that make a chart honest and readable, the tools used to make them, a systematic routine for exploratory analysis, and the detection of outliers.
+
+- [[visualizing-one-feature|Visualizing Data with One Feature]]
+- [[visualizing-multiple-features|Visualizing Data with Multiple Features]]
+- [[data-visualization-best-practices|Best Practices for Visualizing Data]]
+- [[data-visualization-tools|Tools for Visualizing Data]]
+- [[exploratory-data-analysis|Performing Exploratory Data Analysis]]
+- [[detecting-outliers|Detecting Outliers]]
+
+## Regression
+
+Regression models how an outcome depends on one or more inputs. The topic starts with the vocabulary of inputs, outputs and residuals, derives the least-squares line and its connection to correlation, examines what must hold for its standard errors and intervals to be trusted, extends the model to several inputs, polynomial terms and interactions, and ends with logistic regression for yes-or-no outcomes. The running examples are a diabetes study of 442 patients and the 23 space shuttle flights before the Challenger accident.
+
+- [[introduction-to-regression|Introduction to Regression]]
+- [[simple-linear-regression|Simple Linear Regression]]
+- [[linear-regression-assumptions|Linear Regression Assumptions]]
+- [[multiple-linear-regression|Multiple Linear Regression]]
+- [[logistic-regression|Logistic Regression]]
+
+## Evaluating Model Performance
+
+A model is only as good as the evidence that it works on data it has not seen. This topic covers the bias-variance tradeoff, the metrics and loss functions used for classification and regression, the division of data into training, validation and test sets, cross-validation and the bootstrap, and how to choose among candidate models. The course wiki's [[classification-evaluation|Evaluating Classifiers]] treats several of the same ideas for text classification.
+
+- [[bias-variance-tradeoff|The Bias-Variance Tradeoff]]
+- [[binary-classification-metrics|Binary Classification Metrics]]
+- [[classification-loss-functions|Loss Functions for Classification]]
+- [[regression-loss-functions|Loss Functions for Regression]]
+- [[training-validation-and-test-sets|Training, Validation, and Test Sets]]
+- [[cross-validation|Cross-Validation]]
+- [[bootstrap-method|The Bootstrap Method]]
+- [[model-selection|Model Selection]]
+
+## Supervised Learning
+
+Methods that learn from labeled examples to predict a label or a number for new ones. After an overview of the setup, the topic covers three classifiers built on different ideas: nearness, probability and a separating margin. Naive Bayes is covered by the course wiki's article, written for text.
+
+- [[introduction-to-supervised-learning|Introduction to Supervised Learning]]
+- [[k-nearest-neighbors|K-Nearest Neighbors]]
+- [[naive-bayes|Naive Bayes Classification]]
+- [[support-vector-machines|Support Vector Machines]]
+
+## Unsupervised Learning
+
+Methods that find structure in data without labels: groups of similar instances, dense regions and the points that fall outside them, and a smaller number of underlying dimensions. K-means and hierarchical clustering are covered by the course wiki's articles.
+
+- [[introduction-to-unsupervised-learning|Introduction to Unsupervised Learning]]
+- [[k-means|K-Means Clustering]] (see also [[k-means-in-practice]])
+- [[hierarchical-clustering|Hierarchical Clustering]]
+- [[dbscan-outlier-detection|Detecting Outliers Using DBSCAN]]
+- [[factor-analysis|Factor Analysis]]
+- [[principal-component-analysis|Principal Component Analysis]]
+
+## Decision Trees
+
+Trees predict by asking a sequence of yes-or-no questions about the inputs. They are easy to read, handle numbers and categories alike, and are the building block of the strongest ensemble methods. The topic covers trees for numeric and categorical outcomes and the random forest.
+
+- [[introduction-to-decision-trees|Introduction to Decision Trees]]
+- [[regression-trees|Regression Trees]]
+- [[classification-trees|Classification Trees]]
+- [[random-forests|Random Forests]]
+
+## Artificial Neural Networks
+
+From the single perceptron, a linear classifier much like logistic regression, to networks with hidden layers and nonlinear activations that can approximate a wide range of functions. Deeper networks are taken further in [[language-models-from-scratch]].
+
+- [[introduction-to-neural-networks|Introduction to Artificial Neural Networks]]
+- [[single-layer-perceptron|The Single-Layer Perceptron]]
+- [[activation-functions|Nonlinear Activation Functions]]
+- [[multilayer-perceptron|The Multilayer Perceptron]]
+
+## Ensemble Techniques
+
+Combining many models often beats the best single one. Bagging averages models trained on resampled data to reduce variance, boosting fits models in sequence to correct earlier errors, and stacking learns how to combine different kinds of model.
+
+- [[introduction-to-ensemble-models|Introduction to Ensemble Models]]
+- [[boosting|Boosting]]
+- [[bagging|Bagging]]
+- [[stacking|Stacking]]
+
+## Artificial Intelligence
+
+A closing topic on the wider field that data science feeds into: machine learning in general, the two application areas of vision and language, generative models and how they are prompted, and the risks that come with deploying them. The library's [[anthropic-research]] collection covers current research on language models in depth.
+
+- [[introduction-to-artificial-intelligence|Introduction to Artificial Intelligence]]
+- [[machine-learning-overview|Machine Learning]]
+- [[computer-vision|Computer Vision]]
+- [[natural-language-processing|Natural Language Processing]]
+- [[ai-risks-and-ethics|Risks and Ethics in AI]]
+- [[generative-ai|Generative AI]]
+- [[prompt-engineering|Prompt Engineering]]
+
+## References
+
+- Hastie, T., Tibshirani, R., and Friedman, J. (2009). *The Elements of Statistical Learning: Data Mining, Inference, and Prediction* (2nd ed.). Springer.
+- James, G., Witten, D., Hastie, T., and Tibshirani, R. (2021). *An Introduction to Statistical Learning with Applications in R* (2nd ed.). Springer.
+- Gelman, A., Hill, J., and Vehtari, A. (2020). *Regression and Other Stories*. Cambridge University Press.
