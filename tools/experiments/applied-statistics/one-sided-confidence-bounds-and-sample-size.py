@@ -1,0 +1,173 @@
+"""Numbers for the Library article one-sided-confidence-bounds-and-sample-size.
+
+Part 1: one-sided 95% bounds for Student's sleep data (statdata.SLEEP).
+Part 2: coverage of one-sided 95% t bounds (normal population and NHANES systolic blood
+  pressure, n = 10), and what happens when the side is chosen after seeing which way the sample
+  mean falls relative to a reference value mu0 (normal population, n = 10, t bounds).
+Part 3: sample size for a two-sided interval of a given half-width E: the z formula, the
+  t iteration, and the probability ("assurance") that the realized t interval is at least as
+  narrow as planned, exactly under normality (chi-squared) and by simulation. Examples: the
+  sleep data (planning sigma 1.23 h, E = 0.5 h) and NHANES systolic blood pressure (sigma 20.12
+  mm Hg, E = 2 mm Hg).
+Simulations: 30 seeds x 10,000 samples, median and IQR.
+Writes data/one-sided-confidence-bounds-and-sample-size.json for the figure script.
+
+Run: python tools/experiments/applied-statistics/one-sided-confidence-bounds-and-sample-size.py
+"""
+import math
+import os
+import sys
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import statdata as sd  # noqa: E402
+
+SLUG = 'one-sided-confidence-bounds-and-sample-size'
+SEEDS = range(30)
+REPS = 10_000
+
+print('=== Part 1: one-sided bounds, sleep data ===')
+d = sd.sleep_differences()
+n = len(d)
+dbar, s = d.mean(), d.std(ddof=1)
+se = s / math.sqrt(n)
+t95 = sd.t(0.95, n - 1)
+t975 = sd.t(0.975, n - 1)
+print(f'dbar = {dbar:.3f}, s_d = {s:.4f}, SE = {se:.4f}')
+print(f't_(9,0.95) = {t95:.4f}: lower bound {dbar - t95 * se:.3f}, upper bound {dbar + t95 * se:.3f}')
+print(f't_(9,0.975) = {t975:.4f}: two-sided 95% [{dbar - t975 * se:.3f}, {dbar + t975 * se:.3f}]')
+print(f't_(9,0.99) = {sd.t(0.99, 9):.4f}: 99% lower bound {dbar - sd.t(0.99, 9) * se:.3f}')
+print(f'z_0.95 = {sd.z(0.95):.4f}, z_0.975 = {sd.z(0.975):.4f}, z_0.99 = {sd.z(0.99):.4f}')
+# the largest one-sided level whose lower bound is still above zero
+lev0 = sd.t_cdf(dbar / se, n - 1)
+print(f'lower bound reaches 0 at confidence level {lev0:.5f} (one-sided p-value {1 - lev0:.5f})')
+
+print('\n=== Part 2a: coverage of one-sided 95% t bounds, n = 10 ===')
+pop, _ = sd.nhanes_sbp()
+mu_sbp, sigma_sbp = pop.mean(), pop.std()
+for kind in ('normal', 'sbp'):
+    lo_c, hi_c = [], []
+    for seed in SEEDS:
+        r = np.random.default_rng(500 + seed)
+        if kind == 'normal':
+            x, mu = r.standard_normal((REPS, 10)), 0.0
+        else:
+            x, mu = r.choice(pop, (REPS, 10)), mu_sbp
+        xb = x.mean(axis=1)
+        sem = x.std(axis=1, ddof=1) / math.sqrt(10)
+        lo_c.append(np.mean(xb - t95 * sem <= mu))
+        hi_c.append(np.mean(xb + t95 * sem >= mu))
+    a = sd.median_iqr(lo_c)
+    b = sd.median_iqr(hi_c)
+    print(f'{kind:6s}: lower bound covers {a[0]:.4f} (IQR {a[1]:.4f}-{a[2]:.4f}); '
+          f'upper bound covers {b[0]:.4f} (IQR {b[1]:.4f}-{b[2]:.4f})')
+
+print('\n=== Part 2b: side chosen after looking (normal population, sigma = 1, n = 10) ===')
+offsets = [0.0, 0.25, 0.5, 1.0, 2.0, 3.0]  # (mu - mu0) in units of sigma/sqrt(n)
+post = {}
+for off in offsets:
+    miss = []
+    for seed in SEEDS:
+        r = np.random.default_rng(700 + seed)
+        x = r.standard_normal((REPS, 10))
+        mu = 0.0
+        mu0 = mu - off / math.sqrt(10)
+        xb = x.mean(axis=1)
+        sem = x.std(axis=1, ddof=1) / math.sqrt(10)
+        lower_chosen = xb > mu0
+        missed = np.where(lower_chosen, xb - t95 * sem > mu, xb + t95 * sem < mu)
+        miss.append(missed.mean())
+    m, q1, q3 = sd.median_iqr(miss)
+    post[off] = m
+    print(f'mu - mu0 = {off:.2f} SE: miss rate {m:.4f} (IQR {q1:.4f}-{q3:.4f})')
+
+print('\n=== Part 3: sample size ===')
+
+
+def n_z(sigma, E, p):
+    raw = (sd.z(p) * sigma / E) ** 2
+    return raw, math.ceil(raw)
+
+
+def n_t_iter(sigma, E, p, start):
+    steps, nn = [], start
+    for _ in range(20):
+        tq = sd.t(p, nn - 1)
+        raw = (tq * sigma / E) ** 2
+        nxt = math.ceil(raw)
+        steps.append((nn, tq, raw, nxt))
+        if nxt == nn:
+            break
+        nn = nxt
+    return steps
+
+
+def assurance_normal(nn, sigma, E, p=0.975):
+    """P(t_{n-1,p} S / sqrt(n) <= E) when the data are normal with SD sigma."""
+    tq = sd.t(p, nn - 1)
+    c = (E * math.sqrt(nn) / (tq * sigma)) ** 2 * (nn - 1)
+    return sd.chi2_cdf(c, nn - 1)
+
+
+examples = {'sleep': (1.23, 0.5), 'sbp': (round(float(sigma_sbp), 2), 2.0)}
+out3 = {}
+for name, (sigma, E) in examples.items():
+    raw, nz = n_z(sigma, E, 0.975)
+    print(f'\n[{name}] sigma = {sigma}, E = {E}: z formula n = (1.96 * {sigma} / {E})^2 = {raw:.2f} -> {nz}')
+    steps = n_t_iter(sigma, E, 0.975, nz)
+    for nn, tq, r_, nxt in steps:
+        print(f'   t iteration: n = {nn}, t_(n-1,0.975) = {tq:.4f}, (t*sigma/E)^2 = {r_:.2f} -> {nxt}')
+    nt = steps[-1][3]
+    a_norm = assurance_normal(nt, sigma, E)
+    print(f'   with n = {nt}: P(realized half-width <= E) under normality = {a_norm:.4f}')
+    # smallest n with 90% assurance
+    nn = nt
+    while assurance_normal(nn, sigma, E) < 0.90:
+        nn += 1
+    print(f'   smallest n with assurance >= 0.90: {nn} (assurance {assurance_normal(nn, sigma, E):.4f}); '
+          f'that is {nn / nt:.2f} times the t-iteration n')
+    out3[name] = {'nz': nz, 'nt': nt, 'n90': nn, 'a': a_norm}
+    if name == 'sbp':
+        sims = []
+        for seed in SEEDS:
+            r = np.random.default_rng(900 + seed)
+            x = r.choice(pop, (REPS, nt))
+            hw = sd.t(0.975, nt - 1) * x.std(axis=1, ddof=1) / math.sqrt(nt)
+            sims.append(np.mean(hw <= E))
+        m, q1, q3 = sd.median_iqr(sims)
+        print(f'   NHANES population, n = {nt}: share of t intervals with half-width <= {E}: '
+              f'{m:.4f} (IQR {q1:.4f}-{q3:.4f})')
+        sims = []
+        for seed in SEEDS:
+            r = np.random.default_rng(950 + seed)
+            x = r.choice(pop, (REPS, nn))
+            hw = sd.t(0.975, nn - 1) * x.std(axis=1, ddof=1) / math.sqrt(nn)
+            sims.append(np.mean(hw <= E))
+        m, q1, q3 = sd.median_iqr(sims)
+        print(f'   NHANES population, n = {nn}: share with half-width <= {E}: {m:.4f} (IQR {q1:.4f}-{q3:.4f})')
+        kurt = ((pop - mu_sbp) ** 4).mean() / sigma_sbp ** 4
+        print(f'   NHANES SBP kurtosis = {kurt:.2f} (normal: 3)')
+    else:
+        sims = []
+        for seed in SEEDS:
+            r = np.random.default_rng(800 + seed)
+            x = r.normal(0, sigma, (REPS, nt))
+            hw = sd.t(0.975, nt - 1) * x.std(axis=1, ddof=1) / math.sqrt(nt)
+            sims.append(np.mean(hw <= E))
+        m, q1, q3 = sd.median_iqr(sims)
+        print(f'   simulated (normal, n = {nt}): {m:.4f} (IQR {q1:.4f}-{q3:.4f})')
+
+print('\n[sbp] other half-widths, 95% two-sided, z formula:')
+curve = []
+for E in (1, 2, 3, 4, 5, 6, 8, 10):
+    raw, nz = n_z(round(float(sigma_sbp), 2), E, 0.975)
+    raw1, nz1 = n_z(round(float(sigma_sbp), 2), E, 0.95)
+    curve.append((E, nz, nz1))
+    print(f'   E = {E:2d}: two-sided n = {nz} ({raw:.1f}); one-sided 95% bound within E: n = {nz1} ({raw1:.1f})')
+
+sd.save(SLUG, {
+    'dbar': dbar, 'se': se, 't95': t95, 't975': t975, 'd': d.tolist(),
+    'post_offsets': offsets, 'post_miss': [post[o] for o in offsets],
+    'curve': curve, 'sigma_sbp': float(sigma_sbp),
+})

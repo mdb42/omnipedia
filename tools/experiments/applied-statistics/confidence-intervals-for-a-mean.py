@@ -1,0 +1,140 @@
+"""Numbers for the Library article confidence-intervals-for-a-mean.
+
+Part 1: Student's sleep data (statdata.SLEEP; Student 1908, from Cushny and Peebles 1905).
+  The ten differences, their mean and standard deviation (divisor n - 1, and Student's divisor
+  n), the standard error, the t statistic and Student's z, 90/95/99% t intervals, and the
+  interval that wrongly uses z with s.
+Part 2: critical values t_{n-1, 1-a/2} for several n, from statdata (checked against scipy).
+Part 3: why n - 1: the average of the sample variance with divisor n - 1 and n, n = 5.
+Part 4: coverage of the 95% interval xbar +/- 1.96 s/sqrt(n) and of the t interval, for a normal
+  population, the NHANES systolic blood pressure population and a lognormal population, over
+  30 seeds x 10,000 samples (median and IQR); and the correlation of xbar and s in each.
+Writes data/confidence-intervals-for-a-mean.json for the figure script.
+
+Run: python tools/experiments/applied-statistics/confidence-intervals-for-a-mean.py
+"""
+import math
+import os
+import sys
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import statdata as sd  # noqa: E402
+
+SLUG = 'confidence-intervals-for-a-mean'
+SEEDS = range(30)
+REPS = 10_000
+
+print('=== Part 1: Student\'s sleep data ===')
+d = sd.sleep_differences()
+n = len(d)
+dbar = d.mean()
+s = d.std(ddof=1)
+s_student = d.std(ddof=0)
+se = s / math.sqrt(n)
+print('col 1:', [a for _, a, _ in sd.SLEEP])
+print('col 2:', [b for _, _, b in sd.SLEEP])
+print('differences d:', d.tolist())
+print(f'n = {n}, sum d = {d.sum():.1f}, dbar = {dbar:.3f}')
+print('deviations d - dbar:', np.round(d - dbar, 2).tolist())
+print(f'sum of squared deviations = {((d - dbar) ** 2).sum():.3f}')
+print(f's_d (divisor n-1) = {s:.4f}; Student\'s s (divisor n) = {s_student:.4f}')
+print(f'SE = s_d/sqrt(n) = {se:.4f}')
+c1 = np.array([a for _, a, _ in sd.SLEEP])
+c2 = np.array([b for _, _, b in sd.SLEEP])
+print(f'col 1 mean {c1.mean():.2f}, Student s {c1.std():.2f}; col 2 mean {c2.mean():.2f}, Student s {c2.std():.2f}')
+z_student = dbar / s_student
+t_stat = dbar / se
+print(f'Student\'s z = dbar / s(divisor n) = {z_student:.4f}; t = dbar/SE = {t_stat:.4f}; '
+      f'z*sqrt(n-1) = {z_student * math.sqrt(n - 1):.4f}')
+print(f'P(T_9 <= {t_stat:.3f}) = {sd.t_cdf(t_stat, n - 1):.5f}')
+for lev in (0.90, 0.95, 0.99):
+    tq = sd.t(1 - (1 - lev) / 2, n - 1)
+    print(f'  {lev:.0%}: t_(9,{1 - (1 - lev) / 2}) = {tq:.4f}, margin = {tq * se:.4f}, '
+          f'interval [{dbar - tq * se:.3f}, {dbar + tq * se:.3f}]')
+z95 = sd.z(0.975)
+print(f'  wrong: dbar +/- 1.96*SE = [{dbar - z95 * se:.3f}, {dbar + z95 * se:.3f}] (margin {z95 * se:.4f})')
+t95 = sd.t(0.975, n - 1)
+print(f'  ratio of t to z margins: {t95 / z95:.3f}')
+
+print('\n=== Part 2: critical values ===')
+crit = {}
+for nn in (2, 3, 5, 10, 15, 20, 30, 50, 100, 1000):
+    row = [sd.t(p, nn - 1) for p in (0.95, 0.975, 0.995)]
+    crit[nn] = row
+    print(f'n = {nn:4d}, df = {nn - 1:4d}: t_0.95 = {row[0]:.3f}, t_0.975 = {row[1]:.3f}, t_0.995 = {row[2]:.3f}')
+print(f'normal: z_0.95 = {sd.z(0.95):.3f}, z_0.975 = {sd.z(0.975):.3f}, z_0.995 = {sd.z(0.995):.3f}')
+print(f't_9 variance = 9/7 = {9 / 7:.4f}; P(|T_9| > 1.96) = {2 * (1 - sd.t_cdf(1.96, 9)):.4f}; '
+      f'P(|T_4| > 1.96) = {2 * (1 - sd.t_cdf(1.96, 4)):.4f}')
+
+print('\n=== Part 3: divisor n - 1 versus n (normal population, sigma^2 = 1, n = 5) ===')
+v1, v0 = [], []
+for seed in SEEDS:
+    r = np.random.default_rng(seed)
+    x = r.standard_normal((REPS, 5))
+    v1.append(x.var(axis=1, ddof=1).mean())
+    v0.append(x.var(axis=1, ddof=0).mean())
+m1, a1, b1 = sd.median_iqr(v1)
+m0, a0, b0 = sd.median_iqr(v0)
+print(f'mean of s^2 (n-1): median {m1:.4f} (IQR {a1:.4f} to {b1:.4f}); theory 1')
+print(f'mean of s^2 (n):   median {m0:.4f} (IQR {a0:.4f} to {b0:.4f}); theory (n-1)/n = 0.8')
+
+print('\n=== Part 4: coverage of xbar +/- 1.96 s/sqrt(n) and of the t interval ===')
+pop, _ = sd.nhanes_sbp()
+mu_sbp = pop.mean()
+LN_S = 1.0
+mu_ln = math.exp(LN_S ** 2 / 2)
+skew_ln = (math.exp(LN_S ** 2) + 2) * math.sqrt(math.exp(LN_S ** 2) - 1)
+print(f'lognormal population: log-SD {LN_S}, mean {mu_ln:.4f}, skewness {skew_ln:.2f}')
+
+
+def draw(kind, r, size):
+    if kind == 'normal':
+        return r.standard_normal(size), 0.0
+    if kind == 'sbp':
+        return r.choice(pop, size), mu_sbp
+    return r.lognormal(0.0, LN_S, size), mu_ln
+
+
+NS = (3, 5, 10, 20, 30, 50, 100)
+cov = {}
+for kind in ('normal', 'sbp', 'lognormal'):
+    for nn in NS:
+        tq = sd.t(0.975, nn - 1)
+        cz, ct = [], []
+        for seed in SEEDS:
+            r = np.random.default_rng(10_000 + 100 * nn + seed)
+            x, mu = draw(kind, r, (REPS, nn))
+            xb = x.mean(axis=1)
+            sem = x.std(axis=1, ddof=1) / math.sqrt(nn)
+            cz.append(np.mean(np.abs(xb - mu) <= z95 * sem))
+            ct.append(np.mean(np.abs(xb - mu) <= tq * sem))
+        mz, qz1, qz3 = sd.median_iqr(cz)
+        mt, qt1, qt3 = sd.median_iqr(ct)
+        cov[f'{kind}_{nn}'] = {'z': [mz, qz1, qz3], 't': [mt, qt1, qt3]}
+        print(f'{kind:9s} n = {nn:3d}: z with s {mz:.4f} (IQR {qz1:.4f}-{qz3:.4f}); '
+              f't {mt:.4f} (IQR {qt1:.4f}-{qt3:.4f})')
+
+print('\n=== Correlation of xbar and s, n = 10 (seed 0, 10,000 samples) ===')
+for kind in ('normal', 'sbp', 'lognormal'):
+    r = np.random.default_rng(0)
+    x, mu = draw(kind, r, (REPS, 10))
+    print(f'{kind:9s}: corr(xbar, s) = {np.corrcoef(x.mean(axis=1), x.std(axis=1, ddof=1))[0, 1]:.3f}')
+# where the lognormal t interval misses at n = 10
+r = np.random.default_rng(1)
+x, mu = draw('lognormal', r, (REPS, 10))
+xb = x.mean(axis=1)
+sem = x.std(axis=1, ddof=1) / math.sqrt(10)
+tq = sd.t(0.975, 9)
+print(f'lognormal n=10, t interval: misses below mu (interval too low) {np.mean(xb + tq * sem < mu):.4f}, '
+      f'above mu {np.mean(xb - tq * sem > mu):.4f}')
+
+grid = np.linspace(-5, 5, 401)
+sd.save(SLUG, {
+    'd': d.tolist(), 'dbar': dbar, 'se': se, 't95': t95, 'z95': z95,
+    'grid': grid.tolist(),
+    'pdf_normal': [math.exp(-g * g / 2) / math.sqrt(2 * math.pi) for g in grid],
+    'pdf_t': {str(df): [sd.t_pdf(g, df) for g in grid] for df in (1, 4, 9)},
+    'NS': list(NS), 'coverage': cov,
+})
