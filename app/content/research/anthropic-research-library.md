@@ -1,0 +1,193 @@
+---
+title: Anthropic Research Library
+summary: Reading notes on Anthropic's published research from December 2021 to May 2026, how the notes are written and how to cite the originals, a first thread on Constitutional AI and the written principles models are trained on, and the rest of the library by year.
+tags: anthropic, alignment, constitutional ai, reading notes
+type: topic
+order: 2
+---
+
+This collection holds reading notes on the research Anthropic has published, one note per paper or post. The source list is the set of items on Anthropic's research page (anthropic.com/research), collected for this library in May 2026: 125 items, the first dated 1 December 2021 ("A General Language Assistant as a Laboratory for Alignment") and the last dated 14 May 2026 ("2028: Two scenarios for global AI leadership"). The list is a snapshot. Anthropic has published more since, and items added later will be noted as such.
+
+## What the library covers
+
+Anthropic files each research item under a team label. In the snapshot, the counts are Alignment 40, Interpretability 30, Societal Impacts 18, Economic Research 11, Policy 11, Announcements 6, Science 4, Product 3, Evaluations 1, and Frontier Red Team 1. The output grew over the period: 2 items in December 2021, 11 in 2022, 18 in 2023, 24 in 2024, 38 in 2025, and 32 in January to mid-May 2026.
+
+The items differ in kind. Some are full technical papers with an arXiv version, such as the Constitutional AI paper (arXiv:2212.08073). Interpretability work often appears first as a long article on the Transformer Circuits Thread (transformer-circuits.pub), with a summary post on anthropic.com. Others are blog posts, data reports such as the Anthropic Economic Index series, or announcements. A note on a short post is correspondingly short.
+
+## How the notes are written
+
+Each reading note follows the same order, so that a section can be read and quoted on its own:
+
+1. the question the paper asks and why it mattered when it appeared;
+2. what the paper does, with every term of art defined;
+3. what it finds, each result with its location in the paper (section, figure, table or appendix);
+4. the written principles, prompts or instructions the system was trained or prompted with, where the paper has any, and what the paper says about how their wording mattered;
+5. limitations, as the authors state them and as later work showed;
+6. research questions the paper raises, each with a note on what evidence would answer it;
+7. connections to other notes and to articles in the course wiki;
+8. references.
+
+The notes summarize in our own words. Quotations are short, in quotation marks, and located. Principles from a paper's constitution are quoted when the point concerns their wording, and the full text is left to the original. No figures or tables are reproduced from the papers; where a note has a figure, it is drawn here from numbers the paper reports and captioned with its source. Every number in a note was checked against the paper's PDF. Where the paper reports a result only as a plot, the note describes the trend and gives the figure number rather than reading values off the plot.
+
+The research-question sections began from questions drafted by earlier Claude sessions while the papers were collected. Every factual claim in those drafts was checked against the paper, and questions that argued for a conclusion rather than asked one were dropped or rewritten.
+
+## Citing the originals
+
+Cite the paper, not the note. Each note's header links to the original, and its References section gives a full citation with the arXiv identifier and version where one exists. Locations in a note (for example, "Section 3.5" or "Appendix C") refer to that version. Section and appendix letters are usually stable across arXiv versions, but page numbers and footnote numbers can change, so a quotation should be checked against the version being cited. The date in a note's header is the date Anthropic lists for the item, which can differ by a few days from the arXiv submission date given in References.
+
+## Thread: Constitutional AI and written principles
+
+These ten notes trace how Anthropic has used written text to shape a model's behavior. The sequence runs from a hand-written prompt (2021), through preference labels collected from crowdworkers (2022), to a short list of natural-language principles that a model applies to its own outputs to produce training data (2022). Later work tested instructions given at inference time (2023), compared broad and narrow principles (2023), drew principles from public input (2023), trained for character traits (2024), replaced the list with a long explanatory constitution (2026), and reported on training models on the reasons behind desired behavior (2026). Read in order, the notes show what each step changed in where the principles are written, how they enter training, and what was measured about their wording.
+
+1. [[a-general-language-assistant-as-a-laboratory-for-alignment|A General Language Assistant as a Laboratory for Alignment]] (December 2021). Defines the helpful, honest and harmless (HHH) criteria, conditions models on a 4,600-word prompt of example conversations, and compares imitation learning with preference modeling.
+2. [[training-a-helpful-and-harmless-assistant-with-rlhf|Training a Helpful and Harmless Assistant with Reinforcement Learning from Human Feedback]] (April 2022). Trains an assistant with reinforcement learning from human feedback, leaving crowdworkers to interpret "helpful" and "harmless", and documents the tension between the two.
+3. [[constitutional-ai-harmlessness-from-ai-feedback|Constitutional AI: Harmlessness from AI Feedback]] (December 2022). Replaces human harmlessness labels with feedback a model generates from short written principles, 16 for a critique-and-revision stage and 16 for a reinforcement learning stage.
+4. [[the-capacity-for-moral-self-correction|The Capacity for Moral Self-Correction in Large Language Models]] (February 2023). Tests whether a one-sentence instruction at inference time reduces measured bias, across model size and amount of RLHF training.
+5. [[specific-versus-general-principles-for-constitutional-ai|Specific versus General Principles for Constitutional AI]] (October 2023). Compares principles written against five specific traits with principles that ask only what is best for humanity.
+6. [[collective-constitutional-ai|Collective Constitutional AI: Aligning a Language Model with Public Input]] (October 2023). Drafts a constitution from principles proposed and voted on by about 1,000 members of the American public, with the Collective Intelligence Project, and trains a model on it.
+7. [[claudes-character|Claude's Character]] (June 2024). Describes the character training added for Claude 3, aimed at traits such as curiosity, open-mindedness and thoughtfulness.
+8. [[claudes-constitution|Claude's constitution]] (January 2026). The long-form constitution Anthropic published for Claude, with the announcement post "Claude's new constitution".
+9. [[the-persona-selection-model|The persona selection model]] (February 2026). A theory of why AI assistants behave in human-like ways: pretraining teaches a model to simulate many characters, or personas, and post-training refines the Assistant persona within that space rather than changing its nature.
+10. [[teaching-claude-why|Teaching Claude why]] (May 2026). Reports that teaching the principles behind aligned behavior, for example by training on documents about the constitution, generalized to held-out evaluations where training on demonstrations alone often did not.
+
+## The rest of the library by year
+
+The remaining items, in order of publication, with Anthropic's team label. Each title becomes a link when its note is written.
+
+### 2021
+
+- [[a-mathematical-framework-for-transformer-circuits|A Mathematical Framework for Transformer Circuits]] (Interpretability, 2021-12-22)
+
+### 2022
+
+- [[predictability-and-surprise-in-large-generative-models|Predictability and Surprise in Large Generative Models]] (Societal Impacts, 2022-02-15)
+- [[in-context-learning-and-induction-heads|In-context Learning and Induction Heads]] (Interpretability, 2022-03-08)
+- [[learning-from-repeated-data|Scaling Laws and Interpretability of Learning from Repeated Data]] (Interpretability, 2022-05-21)
+- [[softmax-linear-units|Softmax Linear Units]] (Interpretability, 2022-06-17)
+- [[language-models-mostly-know-what-they-know|Language Models (Mostly) Know What They Know]] (Alignment, 2022-07-11)
+- [[red-teaming-language-models-to-reduce-harms|Red Teaming Language Models to Reduce Harms: Methods, Scaling Behaviors, and Lessons Learned]] (Societal Impacts, 2022-08-22)
+- [[toy-models-of-superposition|Toy Models of Superposition]] (Interpretability, 2022-09-14)
+- [[measuring-progress-on-scalable-oversight|Measuring Progress on Scalable Oversight for Large Language Models]] (Alignment, 2022-11-04)
+- [[model-written-evaluations|Discovering Language Model Behaviors with Model-Written Evaluations]] (Alignment, 2022-12-19)
+
+### 2023
+
+- [[superposition-memorization-and-double-descent|Superposition, Memorization, and Double Descent]] (Interpretability, 2023-01-05)
+- [[privileged-bases-in-the-transformer-residual-stream|Privileged Bases in the Transformer Residual Stream]] (Interpretability, 2023-03-16)
+- [[distributed-representations-composition-and-superposition|Distributed Representations: Composition & Superposition]] (Interpretability, 2023-05-04)
+- [[circuits-updates-may-2023|Circuits Updates (May 2023)]] (Interpretability, 2023-05-24)
+- [[interpretability-dreams|Interpretability Dreams]] (Interpretability, 2023-05-24)
+- [[subjective-global-opinions-in-language-models|Towards Measuring the Representation of Subjective Global Opinions in Language Models]] (Societal Impacts, 2023-06-29)
+- [[measuring-faithfulness-in-chain-of-thought-reasoning|Measuring Faithfulness in Chain-of-Thought Reasoning]] (Alignment, 2023-07-18)
+- [[question-decomposition-improves-faithfulness|Question Decomposition Improves the Faithfulness of Model-Generated Reasoning]] (Alignment, 2023-07-18)
+- [[tracing-model-outputs-to-the-training-data|Tracing Model Outputs to the Training Data]] (Alignment, 2023-08-08)
+- [[llm-generalization-with-influence-functions|Studying Large Language Model Generalization with Influence Functions]] (Alignment, 2023-08-08)
+- [[challenges-in-evaluating-ai-systems|Challenges in evaluating AI systems]] (Policy, 2023-10-04)
+- [[decomposing-language-models-into-understandable-components|Decomposing Language Models Into Understandable Components]] (Interpretability, 2023-10-05)
+- [[towards-monosemanticity|Towards Monosemanticity: Decomposing Language Models With Dictionary Learning]] (Interpretability, 2023-10-05)
+- [[towards-understanding-sycophancy-in-language-models|Towards Understanding Sycophancy in Language Models]] (Alignment, 2023-10-23)
+- [[discrimination-in-language-model-decisions|Evaluating and Mitigating Discrimination in Language Model Decisions]] (Societal Impacts, 2023-12-07)
+
+### 2024
+
+- [[sleeper-agents|Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training]] (Alignment, 2024-01-14)
+- [[reflections-on-qualitative-research|Reflections on Qualitative Research]] (Interpretability, 2024-03-08)
+- [[many-shot-jailbreaking|Many-shot jailbreaking]] (Alignment, 2024-04-02)
+- [[measuring-the-persuasiveness-of-language-models|Measuring the Persuasiveness of Language Models]] (Societal Impacts, 2024-04-09)
+- [[simple-probes-can-catch-sleeper-agents|Simple probes can catch sleeper agents]] (Alignment, 2024-04-23)
+- [[circuits-updates-april-2024|Circuits Updates (April 2024)]] (Interpretability, 2024-04-26)
+- [[mapping-the-mind-of-a-large-language-model|Mapping the Mind of a Large Language Model]] (Interpretability, 2024-05-21)
+- [[testing-and-mitigating-elections-related-risks|Testing and mitigating elections-related risks]] (Policy, 2024-06-06)
+- [[the-engineering-challenges-of-scaling-interpretability|The engineering challenges of scaling interpretability]] (Interpretability, 2024-06-13)
+- [[sycophancy-to-subterfuge|Sycophancy to subterfuge: Investigating reward tampering in language models]] (Alignment, 2024-06-17)
+- [[circuits-updates-june-2024|Circuits Updates (June 2024)]] (Interpretability, 2024-06-28)
+- [[circuits-updates-july-2024|Circuits Updates (July 2024)]] (Interpretability, 2024-07-31)
+- [[circuits-updates-august-2024|Circuits Updates (August 2024)]] (Interpretability, 2024-09-06)
+- [[circuits-updates-september-2024|Circuits Updates (September 2024)]] (Interpretability, 2024-10-01)
+- [[using-dictionary-learning-features-as-classifiers|Using dictionary learning features as classifiers]] (Interpretability, 2024-10-16)
+- [[sabotage-evaluations-for-frontier-models|Sabotage evaluations for frontier models]] (Alignment, 2024-10-18)
+- [[developing-a-computer-use-model|Developing a computer use model]] (Announcements, 2024-10-22)
+- [[evaluating-feature-steering|Evaluating feature steering: A case study in mitigating social biases]] (Societal Impacts, 2024-10-25)
+- [[raising-the-bar-on-swe-bench-verified-with-claude-3-5-sonnet|Raising the bar on SWE-bench Verified with Claude 3.5 Sonnet]] (Product, 2024-10-30)
+- [[a-statistical-approach-to-model-evaluations|A statistical approach to model evaluations]] (Evaluations, 2024-11-19)
+- [[clio-privacy-preserving-insights|Clio: A system for privacy-preserving insights into real-world AI use]] (Societal Impacts, 2024-12-12)
+- [[alignment-faking-in-large-language-models|Alignment faking in large language models]] (Alignment, 2024-12-18)
+- [[building-effective-agents|Building effective agents]] (Product, 2024-12-19)
+
+### 2025
+
+- [[constitutional-classifiers|Constitutional Classifiers: Defending against universal jailbreaks]] (Alignment, 2025-02-03)
+- [[the-anthropic-economic-index|The Anthropic Economic Index]] (Societal Impacts, 2025-02-10)
+- [[insights-on-crosscoder-model-diffing|Insights on Crosscoder Model Diffing]] (Interpretability, 2025-02-20)
+- [[claudes-extended-thinking|Claude’s extended thinking]] (Announcements, 2025-02-24)
+- [[forecasting-rare-language-model-behaviors|Forecasting rare language model behaviors]] (Alignment, 2025-02-25)
+- [[auditing-language-models-for-hidden-objectives|Auditing language models for hidden objectives]] (Alignment, 2025-03-13)
+- [[anthropic-economic-index-insights-from-claude-3-7-sonnet|Anthropic Economic Index: Insights from Claude 3.7 Sonnet]] (Societal Impacts, 2025-03-27)
+- [[tracing-the-thoughts-of-a-large-language-model|Tracing the thoughts of a large language model]] (Interpretability, 2025-03-27)
+- [[reasoning-models-dont-always-say-what-they-think|Reasoning models don’t always say what they think]] (Alignment, 2025-04-03)
+- [[anthropic-education-report-how-university-students-use-claude|Anthropic Education Report: How university students use Claude]] (Announcements, 2025-04-08)
+- [[values-in-the-wild|Values in the wild: Discovering and analyzing values in real-world language model interactions]] (Societal Impacts, 2025-04-21)
+- [[exploring-model-welfare|Exploring model welfare]] (Alignment, 2025-04-24)
+- [[anthropic-economic-index-ais-impact-on-software-development|Anthropic Economic Index: AI’s impact on software development]] (Societal Impacts, 2025-04-28)
+- [[open-sourcing-circuit-tracing-tools|Open-sourcing circuit tracing tools]] (Interpretability, 2025-05-29)
+- [[shade-arena|SHADE-Arena: Evaluating sabotage and monitoring in LLM agents]] (Alignment, 2025-06-16)
+- [[confidential-inference-via-trusted-virtual-machines|Confidential Inference via Trusted Virtual Machines]] (Announcements, 2025-06-18)
+- [[agentic-misalignment|Agentic Misalignment: How LLMs could be insider threats]] (Alignment, 2025-06-20)
+- [[how-people-use-claude-for-support-advice-and-companionship|How people use Claude for support, advice, and companionship]] (Societal Impacts, 2025-06-27)
+- [[project-vend-can-claude-run-a-small-shop|Project Vend: Can Claude run a small shop? (And why does that matter?)]] (Frontier Red Team, 2025-06-27)
+- [[persona-vectors|Persona vectors: Monitoring and controlling character traits in language models]] (Interpretability, 2025-08-01)
+- [[ending-a-rare-subset-of-conversations|Claude Opus 4 and 4.1 can now end a rare subset of conversations]] (Alignment, 2025-08-15)
+- [[anthropic-education-report-how-educators-use-claude|Anthropic Education Report: How educators use Claude]] (Societal Impacts, 2025-08-27)
+- [[economic-index-geographic-and-enterprise-adoption|Anthropic Economic Index report: Uneven geographic and enterprise AI adoption]] (Economic Research, 2025-09-15)
+- [[economic-index-us-and-global-economy|Anthropic Economic Index: Tracking AI’s role in the US and global economy]] (Economic Research, 2025-09-15)
+- [[building-ai-for-cyber-defenders|Building AI for cyber defenders]] (Policy, 2025-10-03)
+- [[petri-open-source-auditing-tool|Petri: An open-source auditing tool to accelerate AI safety research]] (Alignment, 2025-10-06)
+- [[a-small-number-of-samples-can-poison-llms-of-any-size|A small number of samples can poison LLMs of any size]] (Alignment, 2025-10-09)
+- [[preparing-for-ais-economic-impact|Preparing for AI’s economic impact: exploring policy responses]] (Policy, 2025-10-14)
+- [[signs-of-introspection-in-large-language-models|Signs of introspection in large language models]] (Interpretability, 2025-10-29)
+- [[commitments-on-model-deprecation-and-preservation|Commitments on model deprecation and preservation]] (Alignment, 2025-11-04)
+- [[project-fetch|Project Fetch: Can Claude train a robot dog?]] (Policy, 2025-11-12)
+- [[from-shortcuts-to-sabotage|From shortcuts to sabotage: natural emergent misalignment from reward hacking]] (Alignment, 2025-11-21)
+- [[mitigating-the-risk-of-prompt-injections-in-browser-use|Mitigating the risk of prompt injections in browser use]] (Product, 2025-11-24)
+- [[estimating-ai-productivity-gains-from-claude-conversations|Estimating AI productivity gains from Claude conversations]] (Economic Research, 2025-11-25)
+- [[how-ai-is-transforming-work-at-anthropic|How AI is transforming work at Anthropic]] (Societal Impacts, 2025-12-02)
+- [[introducing-anthropic-interviewer|Introducing Anthropic Interviewer: What 1,250 professionals told us about working with AI]] (Societal Impacts, 2025-12-04)
+- [[project-vend-phase-two|Project Vend: Phase two]] (Policy, 2025-12-18)
+- [[bloom-automated-behavioral-evaluations|Introducing Bloom: an open source tool for automated behavioral evaluations]] (Alignment, 2025-12-19)
+
+### 2026
+
+- [[next-generation-constitutional-classifiers|Next-generation Constitutional Classifiers: More efficient protection against universal jailbreaks]] (Alignment, 2026-01-09)
+- [[economic-index-new-building-blocks|Anthropic Economic Index: New building blocks for understanding AI use]] (Economic Research, 2026-01-15)
+- [[anthropic-economic-index-report-economic-primitives|Anthropic Economic Index report: Economic primitives]] (Economic Research, 2026-01-15)
+- [[the-assistant-axis|The assistant axis: situating and stabilizing the character of large language models]] (Interpretability, 2026-01-19)
+- [[disempowerment-patterns-in-real-world-ai-usage|Disempowerment patterns in real-world AI usage]] (Alignment, 2026-01-28)
+- [[how-ai-assistance-impacts-the-formation-of-coding-skills|How AI assistance impacts the formation of coding skills]] (Alignment, 2026-01-29)
+- [[india-country-brief|India Country Brief: The Anthropic Economic Index]] (Economic Research, 2026-02-16)
+- [[measuring-ai-agent-autonomy-in-practice|Measuring AI agent autonomy in practice]] (Societal Impacts, 2026-02-18)
+- [[anthropic-education-report-the-ai-fluency-index|Anthropic Education Report: The AI Fluency Index]] (Announcements, 2026-02-23)
+- [[model-deprecation-update-for-claude-opus-3|An update on our model deprecation commitments for Claude Opus 3]] (Alignment, 2026-02-25)
+- [[labor-market-impacts-of-ai|Labor market impacts of AI: A new measure and early evidence]] (Economic Research, 2026-03-05)
+- [[partnering-with-mozilla-to-improve-firefoxs-security|Partnering with Mozilla to improve Firefox’s security]] (Policy, 2026-03-06)
+- [[a-diff-tool-for-ai|A “diff” tool for AI: Finding behavioral differences in new models]] (Interpretability, 2026-03-13)
+- [[introducing-our-science-blog|Introducing our Science Blog]] (Science, 2026-03-23)
+- [[long-running-claude-for-scientific-computing|Long-running Claude for scientific computing]] (Science, 2026-03-23)
+- [[vibe-physics|Vibe physics: The AI grad student]] (Science, 2026-03-23)
+- [[anthropic-economic-index-report-learning-curves|Anthropic Economic Index report: Learning curves]] (Economic Research, 2026-03-24)
+- [[how-australia-uses-claude|How Australia Uses Claude: Findings from the Anthropic Economic Index]] (Economic Research, 2026-03-31)
+- [[emotion-concepts-and-their-function-in-a-large-language-model|Emotion concepts and their function in a large language model]] (Interpretability, 2026-04-02)
+- [[trustworthy-agents-in-practice|Trustworthy agents in practice]] (Policy, 2026-04-09)
+- [[automated-alignment-researchers|Automated Alignment Researchers: Using large language models to scale scalable oversight]] (Alignment, 2026-04-14)
+- [[announcing-the-anthropic-economic-index-survey|Announcing the Anthropic Economic Index Survey]] (Economic Research, 2026-04-22)
+- [[what-81-000-people-told-us-about-the-economics-of-ai|What 81,000 people told us about the economics of AI]] (Economic Research, 2026-04-22)
+- [[biomysterybench|Evaluating Claude’s bioinformatics research capabilities with BioMysteryBench]] (Science, 2026-04-29)
+- [[how-people-ask-claude-for-personal-guidance|How people ask Claude for personal guidance]] (Societal Impacts, 2026-04-30)
+- [[natural-language-autoencoders|Natural Language Autoencoders: Turning Claude's thoughts into text]] (Interpretability, 2026-05-07)
+- [[donating-our-open-source-alignment-tool|Donating our open-source alignment tool]] (Alignment, 2026-05-07)
+- [[focus-areas-for-the-anthropic-institute|Focus areas for The Anthropic Institute]] (Policy, 2026-05-07)
+- [[two-scenarios-for-global-ai-leadership|2028: Two scenarios for global AI leadership]] (Policy, 2026-05-14)
+
+## References
+
+- Anthropic. Research. https://www.anthropic.com/research (list of research items; snapshot used for this library collected May 2026).
+- Bai, Y., Kadavath, S., Kundu, S., et al. (2022). Constitutional AI: Harmlessness from AI Feedback. arXiv:2212.08073.
