@@ -281,7 +281,16 @@ random.seed(42)
 torch.manual_seed(42)
 ```
 
-One gap remains in this and the following step files: the generation code at the end creates its starting tensor with `torch.zeros((1, 1), dtype=torch.long)` on the CPU. On a GPU machine the model's weights are on the GPU, and PyTorch refuses to mix devices, so that last call fails; adding `device=device` fixes it. The finished program's `generate_text` function creates its prompts with `.to(device)`.
+Moving the model is only half of the change. The generation code at the end of the file was written in `train_gpt_2_5.py`, before the program had a device, and creates its starting tensor as `torch.zeros((1, 1), dtype=torch.long)`, which places it on the CPU. The lecture writes the same line at the same stage, in a notebook that runs on the CPU; its scripts, written once the code moves to a GPU, create the tensor with `device=device` (Karpathy, 2023). The walkthrough carried the move to the GPU into the model and into `get_batch`, where every batch is created, and its earlier generation line kept the CPU form. On a computer without a GPU both tensors are on the CPU and the program runs exactly as before. On a computer with a CUDA GPU the model's weights are on the GPU, and the first operation that combines the two, the embedding lookup, stops with the error "Expected all tensors to be on the same device". Code that places tensors on a device is fully exercised only on a machine that has more than one. The change, made in 2026 for this edition and carried through every later step file with this code, creates the tensor where the model is:
+
+```python
+idx = torch.zeros((1, 1), dtype=torch.long, device=device)
+generated_sequence = model.generate(idx, max_new_tokens=100)
+generated_text = decode(generated_sequence[0].tolist())
+print(generated_text)
+```
+
+Once a program has a `device`, every tensor it creates must be given that device, either with the `device` argument, as here, or with `.to(device)`, as `get_batch` does.
 
 ## Estimating the loss over many batches
 
@@ -340,6 +349,6 @@ This loop, with the hyperparameters at the top of the file, is the template the 
 ## References
 
 - Brown, P. F., Cocke, J., Della Pietra, S. A., Della Pietra, V. J., Jelinek, F., Lafferty, J. D., Mercer, R. L., and Roossin, P. S. (1990). A statistical approach to machine translation. *Computational Linguistics*, 16(2), 79–85.
-- Karpathy, A. (2023). Let's build GPT: from scratch, in code, spelled out [Video lecture]. https://www.youtube.com/watch?v=kCc8FmEb1nY. Code: https://github.com/karpathy/ng-video-lecture
+- Karpathy, A. (2023). Let's build GPT: from scratch, in code, spelled out [Video lecture]. https://www.youtube.com/watch?v=kCc8FmEb1nY. Code: https://github.com/karpathy/ng-video-lecture (`bigram.py`, `gpt.py`) and the companion notebook linked from the video's description, https://colab.research.google.com/drive/1JMLa53HDuA-i7ZBmqV7ZnA3c_fvtXnx-
 - Kingma, D. P., and Ba, J. (2015). Adam: A method for stochastic optimization. In *Proceedings of the 3rd International Conference on Learning Representations (ICLR 2015)*. arXiv:1412.6980.
 - Code for this article: [gpt_text_model/steps/2_the_bigram_model](https://github.com/mdb42/ml-demos/tree/master/gpt_text_model/steps/2_the_bigram_model) in github.com/mdb42/ml-demos.

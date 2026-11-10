@@ -1,11 +1,11 @@
 ---
 title: BPE Tokenization for the Shakespeare GPT
-summary: The later version of the Shakespeare GPT that reads byte-level BPE subword tokens instead of characters. What changes in the code, how the vocabulary size moves most of the parameters into the embedding table and LM head, why per-token and per-character losses cannot be compared directly, and smaller fixes.
+summary: The later version of the Shakespeare GPT that reads byte-level BPE subword tokens instead of characters. What changes in the code, how the vocabulary size moves most of the parameters into the embedding table and LM head, why per-token and per-character losses cannot be compared directly, and the changes that let it run dependably again and again, next to the character-level program.
 tags: language models, tokenization, byte-pair encoding, subword units, PyTorch, tutorial
 topic: language-models-from-scratch
 ---
 
-The character-level model built in [[language-models-from-scratch|the walkthrough]] spends its capacity learning to spell: every word must be assembled one letter at a time, and a context of 256 characters holds only a few lines of verse. Large language models instead read **subword tokens**, frequent words and pieces of words, so that common words cost one token and rare ones a few. A later version of the program in the same repository, [train_gpt_tokenized.py](https://github.com/mdb42/ml-demos/blob/master/gpt_text_model/train_gpt_tokenized.py), swaps the character vocabulary for a byte-level byte-pair-encoding (BPE) tokenizer trained on the same text and keeps the Transformer unchanged. This article describes what changes and what the change implies. The walkthrough itself does not cover this version, so everything here is read from the code; no model was trained or tokenizer run for this article.
+The character-level model built in [[language-models-from-scratch|the walkthrough]] spends its capacity learning to spell: every word must be assembled one letter at a time, and a context of 256 characters holds only a few lines of verse. Large language models instead read **subword tokens**, frequent words and pieces of words, so that common words cost one token and rare ones a few. A later version of the program in the same repository, [train_gpt_tokenized.py](https://github.com/mdb42/ml-demos/blob/master/gpt_text_model/train_gpt_tokenized.py), swaps the character vocabulary for a byte-level byte-pair-encoding (BPE) tokenizer trained on the same text and keeps the Transformer unchanged. This article describes what changes and what the change implies. The walkthrough itself does not cover this version, so everything here is read from the code. No model was trained for this article; the tokenizer was trained once for this edition, with version 0.23.3 of the `tokenizers` library, to check the statements about it below (the script is `tools/experiments/gpt/bpe_check.py` in this site's repository).
 
 The code is in the same folder as the character-level program, [gpt_text_model](https://github.com/mdb42/ml-demos/tree/master/gpt_text_model). The code blocks are excerpts of the unified diff from `train_gpt.py` to `train_gpt_tokenized.py`, generated from the files.
 
@@ -22,14 +22,22 @@ The character vocabulary and the `stoi`/`itos` dictionaries are replaced by a to
 ```diff
 --- train_gpt.py
 +++ train_gpt_tokenized.py
-@@ -8,10 +8,16 @@
+@@ -7,17 +7,23 @@
+ import torch.nn.functional as F
  
+-# The Gutenberg datasets contain characters (Greek, Hebrew, ...) that a narrower output encoding cannot show.
+-# Print them as "?" rather than crash when output goes to a file or pipe.
 +# Import the ByteLevelBPETokenizer from Hugging Face's tokenizers library
 +try:
 +    from tokenizers import ByteLevelBPETokenizer
 +except ImportError:
 +    raise ImportError("Please install the tokenizers library with: pip install tokenizers")
 +
++# A sampled sequence of byte-level tokens need not be valid UTF-8, and decodes to text containing U+FFFD.
++# Print such characters as "?" rather than crash when output goes to a file or pipe in a narrower encoding.
+ if hasattr(sys.stdout, 'reconfigure'):  # Not every stdout has it (IDLE, Jupyter)
+     sys.stdout.reconfigure(errors='replace')
+ 
  # Updated Hyperparameters
 -batch_size = 64  # Increased batch size
 -block_size = 256  # Increased block size for more context
@@ -46,17 +54,19 @@ The character vocabulary and the `stoi`/`itos` dictionaries are replaced by a to
 +num_heads = 6            # Increased number of attention heads
 +dropout_rate = 0.2       # Dropout rate for regularization
  eval_interval = 100
-@@ -69,22 +67,39 @@
+ eval_iters = 100
+@@ -73,24 +71,44 @@
+ 
  ####################################################################################################
 -# Load the Dataset and Create Vocabulary
 -
--with open(data_file, 'r') as f:
 +# GPT-2 Style BPE Tokenization Setup
 +
 +# Define a directory to store (or load) the BPE tokenizer files
 +bpe_dir = os.path.join(data_dir, "bpe")
 +vocab_file = os.path.join(bpe_dir, "vocab.json")
 +merges_file = os.path.join(bpe_dir, "merges.txt")
++special_tokens = ["<|pad|>", "<|unk|>", "<|bos|>", "<|eos|>"]
 +
 +# If the BPE model files do not exist, train a new tokenizer on the dataset.
 +if not os.path.exists(vocab_file) or not os.path.exists(merges_file):
@@ -64,12 +74,14 @@ The character vocabulary and the `stoi`/`itos` dictionaries are replaced by a to
 +    print("Training new BPE tokenizer...")
 +    tokenizer = ByteLevelBPETokenizer()
 +    # You can adjust vocab_size as needed; GPT-2 used 50,257 tokens by default.
-+    tokenizer.train(files=[data_file], vocab_size=50257, min_frequency=2, special_tokens=["<|pad|>", "<|unk|>", "<|bos|>", "<|eos|>"])
++    tokenizer.train(files=[data_file], vocab_size=50257, min_frequency=2, special_tokens=special_tokens)
 +    tokenizer.save_model(bpe_dir)
 +    print(f"Tokenizer saved to {bpe_dir}.")
 +else:
 +    print("Loading existing BPE tokenizer...")
 +    tokenizer = ByteLevelBPETokenizer(vocab_file, merges_file)
++    # The saved files do not mark the special tokens as special, so register them again
++    tokenizer.add_special_tokens(special_tokens)
 +
 +# Get the vocabulary size from the tokenizer
 +vocab_size = tokenizer.get_vocab_size()
@@ -84,7 +96,7 @@ The character vocabulary and the `stoi`/`itos` dictionaries are replaced by a to
 +    return tokenizer.decode(token_ids)
 +
 +# Read the dataset and encode it into token IDs
-+with open(data_file, 'r', encoding='utf-8') as f:
+ with open(data_file, 'r', encoding='utf-8') as f:
      text = f.read()
  
 -chars = sorted(list(set(text)))
@@ -104,11 +116,14 @@ The character vocabulary and the `stoi`/`itos` dictionaries are replaced by a to
 -
 +# Encode the entire text; note that this produces a long list of token IDs.
  data = torch.tensor(encode(text), dtype=torch.long)
+ 
 ```
 
-The training call asks for `vocab_size=50257`, GPT-2's size, with `min_frequency=2`, so that a pair must occur at least twice to be merged, and four special tokens, `<|pad|>`, `<|unk|>`, `<|bos|>` and `<|eos|>`. The requested size is an upper limit rather than a guarantee: merges stop when no remaining pair is frequent enough, and on a text of about a million characters that can happen before 50,257 is reached. The program does not print the resulting vocabulary size, but `vocab_size = tokenizer.get_vocab_size()` passes whatever it is to the model.
+The training call asks for `vocab_size=50257`, GPT-2's size, with `min_frequency=2`, so that a pair must occur at least twice to be merged, and four special tokens, `<|pad|>`, `<|unk|>`, `<|bos|>` and `<|eos|>`. The requested size is an upper limit rather than a guarantee: merges stop when no remaining pair is frequent enough, and on a text of about a million characters that can happen before 50,257 is reached. The program does not print the resulting vocabulary size, but `vocab_size = tokenizer.get_vocab_size()` passes whatever it is to the model. On tiny-shakespeare the merges stop at 12,715 tokens, a quarter of the requested size, and the whole text becomes 306,651 tokens, about 0.27 per character.
 
-`encode` and `decode` keep their names and roles, so the rest of the program is unaffected: the whole text is still encoded into one long tensor, now of token IDs, and split 90/10 into training and validation by position, now counted in tokens. The download also gains `encoding='utf-8'`, which matters on Windows for any text that is not pure ASCII.
+The `special_tokens` list and the call to `add_special_tokens` in the `else` branch were added in 2026 for this edition. On the first run, the freshly trained tokenizer treats the four special tokens as special: the string `<|bos|>` encodes as the single token 2. On every later run the tokenizer is rebuilt from `vocab.json` and `merges.txt`. Those files keep the special tokens' IDs but not the fact that they are special, so in the original version the reloaded tokenizer split `<|bos|>` into six ordinary tokens, `[31, 95, 69, 1040, 95, 33]`, the pieces `<`, `|`, `b`, `os`, `|` and `>`. The `<|bos|>` sample prompt therefore meant one thing on the first run and another on every run after it, and nothing reported an error. A program run once from a clean folder, as an experiment with a new tokenizer, never meets this; it appears only when the saved tokenizer is reused. Registering the tokens again with `add_special_tokens` after loading restores the first run's behaviour; they keep their IDs, and the vocabulary is unchanged. The general point is that a saved tokenizer is only as complete as the format it is saved in. `save_model` writes only the vocabulary and the merges, while the library's `save` method writes a single `tokenizer.json` with the whole configuration, special tokens included, which a tokenizer loaded with `Tokenizer.from_file` keeps. Encoding a few test strings before saving and again after reloading, and comparing the results, catches this class of problem.
+
+`encode` and `decode` keep their names and roles, so the rest of the program is unaffected: the whole text is still encoded into one long tensor, now of token IDs, and split 90/10 into training and validation by position, now counted in tokens. The text is read and written as UTF-8, as in the character-level program ([[tiny-shakespeare-data-pipeline]] explains why).
 
 ## What the vocabulary size does to the model
 
@@ -122,10 +137,11 @@ parameters, where 769 = 384 + 384 + 1. With the 65-character vocabulary this giv
 |---|---|---|
 | 65 (characters) | 10,788,929 | 0.5% |
 | 5,000 | 14,583,944 | 26% |
+| 12,715 (reached on tiny-shakespeare) | 20,516,779 | 48% |
 | 20,000 | 26,118,944 | 59% |
 | 50,257 (if reached) | 49,386,577 | 78% |
 
-At GPT-2's full vocabulary size, more than three quarters of the parameters would sit in the two vocabulary-sized layers, and the model would have about 49 million parameters to fit on about a megabyte of text. Each token's embedding row is trained only when that token appears, so rows for tokens that occur a handful of times receive few updates. The program prints the actual parameter count when training starts, which reveals the vocabulary size indirectly. This is one reason models trained on small corpora use smaller vocabularies, and why `vocab_size` is the first setting worth reducing in experiments with this program.
+With the vocabulary actually reached, almost half the parameters are in these two layers, and the model is nearly twice the size of the character-level one. At GPT-2's full vocabulary size, more than three quarters of the parameters would sit in the two vocabulary-sized layers, and the model would have about 49 million parameters to fit on about a megabyte of text. Each token's embedding row is trained only when that token appears, so rows for tokens that occur a handful of times receive few updates. The program prints the actual parameter count when training starts, which reveals the vocabulary size indirectly. This is one reason models trained on small corpora use smaller vocabularies, and why `vocab_size` is the first setting worth reducing in experiments with this program.
 
 ## What the context length now means
 
@@ -139,7 +155,7 @@ The fair comparison converts both to the same unit. The total loss over a valida
 
 $$\text{loss per character} = \text{loss per token} \times \frac{\text{number of tokens}}{\text{number of characters}}.$$
 
-For example, if the tokenizer turned the validation text into a quarter as many tokens as it has characters, a per-token loss of 5.0 would correspond to 1.25 nats per character, better than the character model, while a per-token loss of 6.4 would correspond to 1.6, worse. (These figures illustrate the conversion; they are not results from this program.) The same issue arises with perplexity, discussed for topic models in [[evaluating-topic-models]]: perplexity per token and perplexity per word or per character measure uncertainty over different units.
+For example, if the tokenizer turned the validation text into a quarter as many tokens as it has characters (for the whole text the ratio is 0.27), a per-token loss of 5.0 would correspond to 1.25 nats per character, better than the character model, while a per-token loss of 6.4 would correspond to 1.6, worse. (These figures illustrate the conversion; they are not results from this program.) The same issue arises with perplexity, discussed for topic models in [[evaluating-topic-models]]: perplexity per token and perplexity per word or per character measure uncertainty over different units.
 
 ## Prompts for generation
 
@@ -148,7 +164,7 @@ The sample prompts change to suit tokens:
 ```diff
 --- train_gpt.py
 +++ train_gpt_tokenized.py
-@@ -320,7 +331,6 @@
+@@ -326,7 +340,6 @@
      scenarios = {
 -        "Start with 'A'": "A",
 -        "Start with 'The'": "The",
@@ -162,76 +178,28 @@ The sample prompts change to suit tokens:
 
 Two details deserve care. The prompt `<|bos|> ` uses one of the special tokens as a "beginning of sequence" marker, but the training text contains no such marker anywhere, so the model has never seen it in context and has no learned statistics for what follows it; it starts from a token sequence unlike anything in its training data. And the prompts `The ` and `To be, or not to be, that is the ` end with a space. In GPT-2's scheme the space belongs to the start of the next word's token, so a prompt that ends in a bare space ends with a token that, in the training text, almost always occurs fused with a following word; dropping the trailing space usually gives a more natural continuation. (As [[scaling-the-shakespeare-gpt]] notes, *Hamlet* is not in tiny-shakespeare, so the third prompt is unfamiliar in any tokenization.)
 
-## Smaller fixes in this version
+## Other changes in this version
 
-The tokenized program also cleans up several rough edges of the character-level one.
+The tokenized program was written after the character-level one, and several of its changes are improvements that the character-level one could use as well: `torch.load` with `map_location`, a start-up that survives a missing checkpoint folder, whole prompts for the `generate` command, and an explicit UTF-8 encoding. For this edition, in 2026, those improvements were carried back to `train_gpt.py`, as [[scaling-the-shakespeare-gpt]] describes, so they no longer appear in the diff between the two programs. What remains is specific to this version.
 
 **A clearer local name.** Inside the attention head and `compute_loss`, `B, T, C = x.shape` reused the name of the global embedding size `C`. That was harmless, since the local value equals the global one in the head, but confusing; the new version calls it `C_`:
 
 ```diff
 --- train_gpt.py
 +++ train_gpt_tokenized.py
-@@ -114,3 +129,3 @@
+@@ -119,3 +137,3 @@
      def forward(self, x):
 -        B, T, C = x.shape
 +        B, T, C_ = x.shape
  
 ```
 
-**Loading a GPU checkpoint on a CPU.** `torch.load` now maps the saved tensors to the current device, so a checkpoint written on a GPU machine loads on one without a GPU:
+**Clearer progress reports.** Training prints the parameter count and configuration at the start, and formats each evaluation as a progress report:
 
 ```diff
 --- train_gpt.py
 +++ train_gpt_tokenized.py
-@@ -306,4 +316,5 @@
- # Load the Model
-+
- def load_checkpoint(model, optimizer, checkpoint_path):
--    checkpoint = torch.load(checkpoint_path)
-+    checkpoint = torch.load(checkpoint_path, map_location=device)
-     model.load_state_dict(checkpoint['model_state_dict'])
-```
-
-**The first run without checkpoints.** The character-level `main` called `os.path.exists(None)` when no checkpoint folder existed, which raises a `TypeError`; the new version checks for `None` first:
-
-```diff
---- train_gpt.py
-+++ train_gpt_tokenized.py
-@@ -418,11 +432,9 @@
-     print(generated_text)
--    pass
- 
- def main():
--    # Attempt to load from a checkpoint
-+    # Attempt to load from the latest checkpoint if one exists
-     start_epoch = 0
-     checkpoint_path = get_path_to_latest_checkpoint()
--    if os.path.exists(checkpoint_path):
-+    if checkpoint_path and os.path.exists(checkpoint_path):
-         start_epoch = load_checkpoint(model, optimizer, checkpoint_path)
--
-     run()
-```
-
-**Whole prompts.** The `generate` command now passes everything after the command word as the prompt, not just the first word:
-
-```diff
---- train_gpt.py
-+++ train_gpt_tokenized.py
-@@ -397,3 +412,4 @@
-         elif command.startswith("generate"):
--            prompt = command.split()[1]
-+            # Everything after the command is taken as the prompt.
-+            prompt = command[len("generate "):]
-             generate(prompt)
-```
-
-**Clearer progress reports.** Training prints the parameter count and configuration at the start, and formats each evaluation as a progress report. The final checkpoint after the last step, which the character-level version saved, is no longer written; the last saved checkpoint is the one at step 9,900:
-
-```diff
---- train_gpt.py
-+++ train_gpt_tokenized.py
-@@ -338,4 +347,12 @@
+@@ -345,4 +357,12 @@
  
 -# Update the training loop to call the generate_text_scenarios function at each checkpoint
  def train_model(start_step=0):
@@ -245,7 +213,7 @@ The tokenized program also cleans up several rough edges of the character-level 
 +    print(f"    - Embedding dimension: {C}")
 +
      for step in range(start_step, num_train_steps):
-@@ -350,13 +367,13 @@
+@@ -357,6 +377,10 @@
              losses = estimate_loss()
 -            print(f"Step {step}, Train Loss: {losses['train']}, Val Loss: {losses['val']}")
 -            # Save checkpoint at each evaluation interval
@@ -259,16 +227,59 @@ The tokenized program also cleans up several rough edges of the character-level 
 -            # Generate text after saving the checkpoint
 +            print("\n[+] Generating sample text...")
              generate_text()
- 
--    # Save the final model after training
--    save_checkpoint(model, optimizer, num_train_steps)
--
- def get_path_to_latest_checkpoint():
--    """Return the path to the latest checkpoint file"""
-     checkpoint_dir = 'checkpoints'
 ```
 
-One caution for anyone running both programs: they save to the same `checkpoints` folder with the same file names, and the tokenized program loads the latest checkpoint it finds at start-up. A character-level checkpoint has embedding and LM-head matrices of the wrong shape for the BPE model, so loading it fails. Running each version in its own working directory, or giving each its own checkpoint folder, avoids this.
+The original version of this program also left out the save after the training loop that the character-level program makes, so the last 99 steps of a run, those after the checkpoint at step 9,900, were not kept when the program exited; the samples printed during training were unaffected. The save was restored for this edition and no longer shows in the diff.
+
+**A checkpoint folder of its own.** In the original version both programs saved to the same `checkpoints` folder under the same file names, and each loads the latest checkpoint it finds at start-up. Each works on its own; run one after the other in the same working directory, the tokenized program stops at start-up with a "size mismatch" error from `load_state_dict`: a character-level checkpoint has an embedding table and LM head with 65 rows, and the BPE model needs one per token. The tokenized program now keeps its checkpoints in `checkpoints_bpe`:
+
+```diff
+--- train_gpt.py
++++ train_gpt_tokenized.py
+@@ -298,5 +312,4 @@
+ 
+-def save_checkpoint(model, optimizer, epoch, checkpoint_dir='checkpoints'):
+-    if not os.path.exists(checkpoint_dir):
+-        os.makedirs(checkpoint_dir)
++def save_checkpoint(model, optimizer, epoch, checkpoint_dir='checkpoints_bpe'):  # Kept apart from the character model's checkpoints
++    os.makedirs(checkpoint_dir, exist_ok=True)
+     checkpoint_path = os.path.join(checkpoint_dir, f'model_epoch_{epoch}.pth')
+@@ -367,7 +391,5 @@
+ def get_path_to_latest_checkpoint():
+-    """Return the path to the latest checkpoint file"""
+-    checkpoint_dir = 'checkpoints'
++    checkpoint_dir = 'checkpoints_bpe'
+     if not os.path.exists(checkpoint_dir):
+         return None
+-
+     # Only files named like model_epoch_<step>.pth, so other files in the folder are ignored
+@@ -424,3 +444,3 @@
+     print(f"Loading model from epoch {epoch}")
+-    checkpoint_path = f'checkpoints/model_epoch_{epoch}.pth'
++    checkpoint_path = f'checkpoints_bpe/model_epoch_{epoch}.pth'
+     if os.path.exists(checkpoint_path):
+```
+
+A checkpoint's file name here records a step but not which model the file belongs to, so two models that share a folder can load each other's files. Separate folders are the simplest remedy. A sturdier one, used by nanoGPT, saves the model's configuration in the checkpoint and builds the model from it when resuming (Karpathy, 2022), so that the weights and the model they are loaded into always match.
+
+**No vocabulary check on prompts.** The character-level `generate` refuses a prompt containing a character outside its 65-character vocabulary. The tokenized one needs no such check, because a byte-level tokenizer can encode any string:
+
+```diff
+--- train_gpt.py
++++ train_gpt_tokenized.py
+@@ -429,9 +449,4 @@
+         print(f"Checkpoint not found: {checkpoint_path}")
+-    pass
+ 
+ def generate(prompt="The", max_tokens=256):
+-    unknown = sorted(set(prompt) - set(stoi))
+-    if unknown:
+-        print(f"Not in the vocabulary, cannot encode: {unknown}")
+-        return
+     print(f"Generating text from prompt: {prompt}")
+```
+
+**Printing what the model writes.** The first lines of the first diff above set `sys.stdout.reconfigure(errors='replace')` in both programs, with a different reason in each comment. The tokens of a byte-level model stand for sequences of bytes, not characters, and a sampled sequence of them need not be valid UTF-8; `decode` replaces each invalid sequence with U+FFFD, the Unicode replacement character. When the output went to a file or a pipe, Python on Windows (before version 3.15, which defaults to UTF-8) encoded it in the locale's code page, here cp1252, which has no code for U+FFFD, so a test run for this edition, with its output redirected, stopped partway through training with a `UnicodeEncodeError` while printing a sample. This happens only when the output is redirected, which the program's interactive use does not do. With `errors='replace'`, a character the output encoding cannot represent is printed as `?` instead. The character-level program received the same line, because the Project Gutenberg texts in its catalogue contain Greek and Hebrew characters, which cp1252 cannot encode either, and a model trained on them can reproduce them. Output generated by a model is text the program has not seen before, and code that prints it has to cope with anything the model can produce, which for a byte-level model includes byte sequences that are not text at all.
 
 ## What the switch does and does not change
 
@@ -276,6 +287,7 @@ Switching from characters to subword tokens changes what the model has to learn,
 
 ## References
 
+- Karpathy, A. (2022). nanoGPT [Software repository, MIT license]. https://github.com/karpathy/nanoGPT. Cited: `train.py` (the model configuration saved in each checkpoint).
 - Radford, A., Wu, J., Child, R., Luan, D., Amodei, D., and Sutskever, I. (2019). Language models are unsupervised multitask learners. OpenAI technical report. Cited: Section 2.2 (byte-level BPE, base vocabulary of 256, no merges across character categories), Section 2.3 (vocabulary of 50,257). Tokenizer code: https://github.com/openai/gpt-2/blob/master/src/encoder.py
 - Sennrich, R., Haddow, B., and Birch, A. (2016). Neural machine translation of rare words with subword units. In *Proceedings of ACL 2016*, 1715–1725.
 - Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., and Polosukhin, I. (2017). Attention is all you need. In *Advances in Neural Information Processing Systems 30*. arXiv:1706.03762. Cited: Table 3 caption (per-wordpiece perplexities).
