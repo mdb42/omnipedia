@@ -16,11 +16,21 @@
     return text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
   }
 
+  // Greek letters become their names, as the server does (app/query.py GREEK);
+  // the map comes with the exported index.
+  var greek = {};
+
   function tokens(text) {
-    return fold(text).match(/[a-z0-9]+/g) || [];
+    var t = fold(text).replace(/[\u0370-\u03ff]/g, function (c) {
+      return greek[c] ? ' ' + greek[c] + ' ' : c;
+    });
+    return t.match(/[a-z0-9]+/g) || [];
   }
 
   function Index(data) {
+    if (data.greek) greek = data.greek;
+    this.titleBonus = data.titleBonus || 0;
+    this.titleSets = data.titleTerms.map(function (ts) { return new Set(ts); });
     this.docs = data.docs;
     this.postings = data.postings;
     this.words = data.words;                       // sorted [word, termId, freq]
@@ -52,7 +62,8 @@
   // The query's index terms, in order, without repeats.
   Index.prototype.queryTerms = function (text) {
     var toks = tokens(text);
-    var open = toks.length && /[\p{L}\p{N}]$/u.test(text);    // still typing the last word
+    // Still typing the last word (a Greek letter is a whole symbol, not a prefix).
+    var open = toks.length && /[\p{L}\p{N}]$/u.test(text) && !/[\u0370-\u03ff]$/.test(fold(text));
     var terms = [], self = this;
     function add(t) { if (terms.indexOf(t) < 0) terms.push(t); }
     toks.forEach(function (tok, i) {
@@ -75,9 +86,16 @@
       for (var k = 0; k < p.length; k += 2) scores.set(p[k], (scores.get(p[k]) || 0) + p[k + 1]);
     }, this);
     var key = terms.slice().sort(function (a, b) { return a - b; }).join(',');
-    var docs = this.docs, titleKeys = this.titleKeys;
+    var docs = this.docs, titleKeys = this.titleKeys, titleSets = this.titleSets, bonus = this.titleBonus;
+    // SearchIndex.title_bonus: a title holding every query term, scaled by coverage.
+    function titleBonus(d) {
+      var T = titleSets[d];
+      if (!terms.length || !T.size) return 0;
+      for (var i = 0; i < terms.length; i++) if (!T.has(terms[i])) return 0;
+      return bonus * terms.length / T.size;
+    }
     var ranked = Array.from(scores.entries()).map(function (e) {
-      return { doc: e[0], score: e[1], exact: titleKeys[e[0]] === key };
+      return { doc: e[0], score: e[1] + titleBonus(e[0]), exact: titleKeys[e[0]] === key };
     });
     ranked.sort(function (a, b) {
       if (a.exact !== b.exact) return a.exact ? -1 : 1;

@@ -327,11 +327,11 @@
  ],
  "live": {
   "articles": 152,
-  "terms": 9316,
-  "postings": 92761,
-  "positions": 300017,
-  "tokens": 422921,
-  "build_ms_median": 1666.45309998421,
+  "terms": 9573,
+  "postings": 97132,
+  "positions": 327426,
+  "tokens": 460424,
+  "build_ms_median": 1750.8645000052638,
   "query": "how a search engine answers a query",
   "query_terms": [
    "how",
@@ -341,34 +341,34 @@
    "queri"
   ],
   "matched": 152,
-  "query_ms_median": 3.0999999999999996,
+  "query_ms_median": 3.205,
   "top": [
    [
     "how-web-search-answers-a-query",
-    2.083
+    3.726
    ],
    [
     "search-engine-architecture",
-    2.044
+    2.025
    ],
    [
     "search-at-scale",
-    2.013
+    1.994
    ],
    [
     "information-retrieval-foundations",
-    2.002
+    1.98
    ],
    [
     "what-is-information-retrieval",
-    1.98
+    1.962
    ]
   ],
   "df": {
-   "how": 149,
+   "how": 150,
    "search": 124,
    "engin": 66,
-   "answer": 92,
+   "answer": 94,
    "queri": 83
   }
  }

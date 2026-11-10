@@ -41,7 +41,7 @@ def tfidf(q):
 
 def bim(q):
     sc = collections.defaultdict(float)
-    for t in set(q):
+    for t in sorted(set(q)):   # fixed order: summing in set order made ties depend on the hash seed
         if t not in postings: continue
         u = (df[t] + 0.5) / (N + 1)
         w = math.log10(0.5 * (1 - u) / (0.5 * u))
