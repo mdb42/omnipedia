@@ -1,5 +1,5 @@
 """File-based wiki: Markdown articles in app/content/wiki/, served at /wiki/<slug>,
-and in app/content/research/, served at /research/<slug>. Slugs are unique across
+and in app/content/library/, served at /library/<slug>. Slugs are unique across
 both sections, so [[slug]] links work in either direction.
 
 Each article is `<slug>.md` with a simple frontmatter block:
@@ -17,8 +17,8 @@ Optional keys:
   - topic: <slug>    the article's primary topic page, used for the breadcrumb.
                      Articles can still be linked from any number of pages.
   - course: <slug>   on a topic page, the course it belongs to (see COURSES).
-  - order: <n>       on a research topic page, its position on /research.
-  - date, authors, source: on a research reading note, the paper it discusses
+  - order: <n>       on a library topic page, its position on /library.
+  - date, authors, source: on a library reading note, the paper it discusses
                      (shown in a header; `source` is the URL of the original).
 
 Body syntax: Markdown, plus
@@ -43,7 +43,7 @@ from markdown.extensions.toc import slugify as toc_slugify
 from markupsafe import Markup
 
 CONTENT_DIR = Path(__file__).parent / 'content' / 'wiki'
-SECTIONS = {'wiki': CONTENT_DIR, 'research': Path(__file__).parent / 'content' / 'research'}
+SECTIONS = {'wiki': CONTENT_DIR, 'library': Path(__file__).parent / 'content' / 'library'}
 _HEADING = re.compile(r'<h([23]) id="([^"]+)">(.*?)</h\1>', re.S)
 _TAG = re.compile(r'<[^>]+>')
 

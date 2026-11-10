@@ -43,8 +43,10 @@ Personal site (Flask) hosted on Azure App Service as `Omniverse`.
     CSC 742 (Evolutionary Computing) articles come from `wiki-vault/_notes/CSC 742 Evolutionary Computing/`
     on the same terms; the plan and known errors in those notes are in `wiki-vault/_projects/ec-wiki-plan.md`.
     Experiments for both courses live in `tools/experiments/` (seeded; 30 runs, median and IQR).
-  - Research: `app/content/research/<slug>.md`, served at `/research/<slug>`, landing page `/research`
-    (research topic pages, `type: topic`, ordered by `order:`). Same syntax as the wiki; slugs are
+  - Library (formerly Research): `app/content/library/<slug>.md`, served at `/library/<slug>`, landing
+    page `/library` (collection pages, `type: topic`, ordered by `order:`). Old `/research` URLs and
+    `section=research` still work (301s and an alias in `app/routes.py`); renamed slugs go in
+    `SLUG_ALIASES` there. Same syntax as the wiki; slugs are
     unique across both sections and `[[links]]` cross between them. Reading notes on papers add
     `date`, `authors`, `source` (URL of the original) to the frontmatter. Notes summarize in our own
     words with short attributed quotes; never republish papers or figures. Sources: Anthropic papers

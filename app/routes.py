@@ -63,12 +63,22 @@ def course(slug):
     return render_template(f'academics/{slug}.html', course=course, topics=topics)
 
 
-SECTIONS = ('wiki', 'research')
+SECTIONS = ('wiki', 'library')
+# Old names still accepted, so bookmarked searches and assistants keep working.
+SECTION_ALIASES = {'research': 'library'}
+# Slugs that were renamed: old slug -> current slug (served as 301 redirects).
+SLUG_ALIASES = {'anthropic-research-library': 'anthropic-research'}
 
 
 def _section_arg():
     section = request.args.get('section', '').strip().lower()
+    section = SECTION_ALIASES.get(section, section)
     return section if section in SECTIONS else None
+
+
+def _get(slug):
+    """The article for a slug, following renamed slugs."""
+    return wiki.get(SLUG_ALIASES.get(slug, slug))
 
 
 @app.route('/search')
@@ -109,29 +119,43 @@ def wiki_index():
 
 @app.route('/wiki/<slug>')
 def wiki_article(slug):
-    article = wiki.get(slug)
+    article = _get(slug)
     if article is None:
         abort(404)
-    if article['section'] != 'wiki':
+    if article['section'] != 'wiki' or article['slug'] != slug:
+        return redirect(article['url'], 301)
+    return render_template('wiki/article.html', article=article, trail=_trail(article))
+
+
+@app.route('/library')
+def library():
+    topics = sorted((a for a in wiki.all('library') if a['type'] == 'topic'),
+                    key=lambda a: (a['order'], a['title'].lower()))
+    return render_template('library/index.html', topics=topics)
+
+
+@app.route('/library/<slug>')
+def library_article(slug):
+    article = _get(slug)
+    if article is None:
+        abort(404)
+    if article['section'] != 'library' or article['slug'] != slug:
         return redirect(article['url'], 301)
     return render_template('wiki/article.html', article=article, trail=_trail(article))
 
 
 @app.route('/research')
-def research():
-    topics = sorted((a for a in wiki.all('research') if a['type'] == 'topic'),
-                    key=lambda a: (a['order'], a['title'].lower()))
-    return render_template('research/index.html', topics=topics)
+@app.route('/research/')
+def research_redirect():
+    return redirect('/library', 301)
 
 
 @app.route('/research/<slug>')
-def research_article(slug):
-    article = wiki.get(slug)
+def research_article_redirect(slug):
+    article = _get(slug)
     if article is None:
         abort(404)
-    if article['section'] != 'research':
-        return redirect(article['url'], 301)
-    return render_template('wiki/article.html', article=article, trail=_trail(article))
+    return redirect(article['url'], 301)
 
 
 @app.route('/privacy')
@@ -174,7 +198,7 @@ def api_search():
 
 @app.route('/api/page/<slug>')
 def api_page(slug):
-    a = wiki.get(slug)
+    a = _get(slug)
     if a is None:
         return jsonify({'error': 'no page ' + slug}), 404
     offset = _int_arg('offset', 0, 0, 10 ** 6)
@@ -208,8 +232,8 @@ OPENAPI = {
         'title': 'omnipedia.tech search',
         'version': '1.0.0',
         'description': ('Search and read omnipedia.tech: course notes on information retrieval and '
-                        'evolutionary computing (section "wiki") and research notes, including reading notes '
-                        'on published AI research (section "research"). Every result links to its page; '
+                        'evolutionary computing (section "wiki") and the library (section "library"), including reading '
+                        'notes on published AI research. Every result links to its page; '
                         'cite those links.'),
     },
     'servers': [{'url': SITE}],
@@ -224,8 +248,8 @@ OPENAPI = {
                 {'name': 'q', 'in': 'query', 'required': True,
                  'schema': {'type': 'string', 'maxLength': 200}, 'description': 'The search query.'},
                 {'name': 'section', 'in': 'query', 'required': False,
-                 'schema': {'type': 'string', 'enum': ['wiki', 'research']},
-                 'description': 'Search only the course wiki or only the research section.'},
+                 'schema': {'type': 'string', 'enum': ['wiki', 'library']},
+                 'description': 'Search only the course wiki or only the library.'},
                 {'name': 'limit', 'in': 'query', 'required': False,
                  'schema': {'type': 'integer', 'minimum': 1, 'maximum': 20, 'default': 5},
                  'description': 'Number of pages to return.'},
@@ -279,6 +303,6 @@ def _trail(article):
     if course:
         trail.insert(0, (course['code'], f"/academics/{course['slug']}"))
         trail.insert(0, ('Academics', '/academics'))
-    if article['section'] == 'research':
-        trail.insert(0, ('Research', '/research'))
+    if article['section'] == 'library':
+        trail.insert(0, ('Library', '/library'))
     return trail or [('Wiki', '/wiki/')]
