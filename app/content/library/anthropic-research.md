@@ -229,7 +229,7 @@ The remaining items, in order of publication, with Anthropic's team label. Each 
 - [[exploring-model-welfare|Exploring model welfare]] (Alignment, 2025-04-24)
 - [[anthropic-economic-index-ais-impact-on-software-development|Anthropic Economic Index: AI’s impact on software development]] (Societal Impacts, 2025-04-28)
 - [[open-sourcing-circuit-tracing-tools|Open-sourcing circuit tracing tools]] (Interpretability, 2025-05-29)
-- [[shade-arena|SHADE-Arena: Evaluating sabotage and monitoring in LLM agents]] (Alignment, 2025-06-16)
+- [[shade-arena|SHADE-Arena: Evaluating Sabotage and Monitoring in LLM Agents]] (Alignment, 2025-06-16)
 - [[confidential-inference-via-trusted-virtual-machines|Confidential Inference via Trusted Virtual Machines]] (Announcements, 2025-06-18)
 - [[agentic-misalignment|Agentic Misalignment: How LLMs could be insider threats]] (Alignment, 2025-06-20)
 - [[how-people-use-claude-for-support-advice-and-companionship|How people use Claude for support, advice, and companionship]] (Societal Impacts, 2025-06-27)
