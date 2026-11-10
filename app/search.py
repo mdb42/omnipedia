@@ -25,7 +25,7 @@ from markupsafe import Markup, escape
 from functools import lru_cache
 
 from app.porter import stem as _porter_stem
-from app.query import parse as parse_query, word_spans
+from app.query import parse as parse_query, word_spans, greek_names, GREEK
 from app.wiki import SHORTCODE
 
 
@@ -33,11 +33,15 @@ from app.wiki import SHORTCODE
 def stem(word):
     return _porter_stem(word)
 
-FIELDS = ('title', 'summary', 'headings', 'body')
+MATH_WEIGHT = 0.1
+FIELDS = ('title', 'summary', 'headings', 'body', 'math')
 # Tuned on the first half of tools/search/queries.tsv (tools/search/evaluate.py --tune).
-WEIGHTS = {'title': 12.0, 'summary': 1.0, 'headings': 4.0, 'body': 1.0}
-B = {'title': 0.5, 'summary': 0.5, 'headings': 0.5, 'body': 0.5}
+# math holds the names of Greek letters used in an article's mathematics (see
+# math_words); its low weight keeps them from outranking prose uses of a word.
+WEIGHTS = {'title': 12.0, 'summary': 1.0, 'headings': 4.0, 'body': 1.0, 'math': MATH_WEIGHT}
+B = {'title': 0.5, 'summary': 0.5, 'headings': 0.5, 'body': 0.5, 'math': 0.5}
 K1 = 1.2
+TITLE_BONUS = 2.0   # see SearchIndex.title_bonus
 
 STOP = frozenset("""a an and are as at be but by for if in into is it no not of on or
 such that the their then there these they this to was will with""".split())
@@ -59,7 +63,24 @@ def fold(text):
 
 
 def tokens(text):
-    return _TOKEN.findall(fold(text))
+    """Lowercase alphanumeric tokens; a Greek letter becomes its name (μ -> mu)."""
+    return _TOKEN.findall(greek_names(fold(text)))
+
+
+# Greek letters written as TeX commands inside math ($\mu$, \lambda), indexed by
+# name so that "mu lambda" or "(μ,λ)" finds the articles that use them.
+_TEX_GREEK = re.compile(r'\\(?:var)?(' + '|'.join(sorted(set(GREEK.values()))) + r')(?![A-Za-z])', re.I)
+
+
+def math_words(markdown_body):
+    """The Greek-letter names used in an article's mathematics."""
+    names = []
+    body = _FENCE.sub(' ', markdown_body)
+    for m in list(_DISPLAY_MATH.finditer(body)) + list(_INLINE_MATH.finditer(_DISPLAY_MATH.sub(' ', body))):
+        span = m.group(0)
+        names += [g.lower() for g in _TEX_GREEK.findall(span)]
+        names += [GREEK[c] for c in fold(span) if c in GREEK]
+    return names
 
 
 def analyze(text):
@@ -112,6 +133,8 @@ class SearchIndex:
                 'summary': a['summary'] + ' ' + ' '.join(a.get('tags', [])),
                 'headings': ' '.join(headings),
                 'body': ' '.join(paragraphs),
+                # Names of the Greek letters in the math: indexed, never shown in snippets.
+                'math': ' '.join(math_words(a['body'])),
             }
             self.docs.append({'slug': a['slug'], 'title': a['title'], 'summary': a['summary'],
                               'title_terms': frozenset(analyze(a['title'])),
@@ -160,10 +183,25 @@ class SearchIndex:
             score += self.idf(t) * tf / (K1 + tf)
         return score
 
+    def title_bonus(self, terms, doc):
+        """A bonus, outside BM25's saturation, for a title that contains every
+        query term, larger the more of the title the query covers. BM25F
+        alone let an article that mentions "bm25" fifty times outrank the one
+        titled "Okapi BM25" (tools/search/evaluate.py; flat for weights 0.5 to 8)."""
+        title = self.docs[doc]['title_terms']
+        if not terms or not title or not set(terms) <= title:
+            return 0.0
+        return TITLE_BONUS * len(set(terms)) / len(title)
+
     # ---- queries -------------------------------------------------------
     def _stems(self, word):
-        """A surface word to its index term, or None for a stop word."""
-        w = fold(word)
+        """A surface word to its index term, or None for a stop word (or a
+        word with no letters or digits). A word in a script the index does
+        not hold (привет, 检索) keeps its folded form, a term that matches
+        nothing, rather than being ignored like a stop word."""
+        w = ''.join(tokens(word))
+        if not w:
+            return fold(word).strip() or None
         return None if w in STOP else stem(w)
 
     def _docs_with(self, term, field=None):
@@ -189,11 +227,13 @@ class SearchIndex:
         return terms
 
     def evaluate(self, node):
-        """Documents matching a query tree node."""
+        """Documents matching a query tree node, or None if the node places no
+        constraint (it holds only stop words, which are not indexed). None is
+        neutral: AND skips it, OR ignores it, NOT of it is also None."""
         kind = node[0]
         if kind == 'term':
             t = self._stems(node[1])
-            return set(range(self.N)) if t is None else self._docs_with(t, node[2])
+            return None if t is None else self._docs_with(t, node[2])
         if kind == 'prefix':
             out = set()
             for t in self.expand_prefix(node[1]):
@@ -203,23 +243,33 @@ class SearchIndex:
             phrase = [self._stems(w) for w in node[1]]
             real = [t for t in phrase if t]
             if not real:
-                return set(range(self.N))
+                return None
             cand = set.intersection(*(self._docs_with(t, node[2]) for t in real))
             fields = (node[2],) if node[2] else FIELDS
             return {d for d in cand if self._phrase_ok(phrase, d, fields)}
         if kind == 'not':
-            return set(range(self.N)) - self.evaluate(node[1])
-        if kind == 'and':
-            out = self.evaluate(node[1][0])
-            for child in node[1][1:]:
-                out &= self.evaluate(child)
-            return out
-        if kind == 'or':
-            out = set()
-            for child in node[1]:
-                out |= self.evaluate(child)
+            inner = self.evaluate(node[1])
+            return None if inner is None else set(range(self.N)) - inner
+        if kind in ('and', 'or'):
+            parts = [p for p in (self.evaluate(c) for c in node[1]) if p is not None]
+            if not parts:
+                return None
+            out = set(parts[0])
+            for p in parts[1:]:
+                out = out & p if kind == 'and' else out | p
             return out
         raise ValueError(kind)
+
+    def stop_words_in(self, node):
+        """Surface stop words in a Boolean tree (ignored when matching)."""
+        kind = node[0]
+        if kind == 'term':
+            return [node[1]] if self._stems(node[1]) is None and tokens(node[1]) else []
+        if kind == 'not':
+            return self.stop_words_in(node[1])
+        if kind in ('and', 'or'):
+            return [w for c in node[1] for w in self.stop_words_in(c)]
+        return []
 
     def positive_terms(self, node, negated=False):
         """Index terms in the query that a result should be scored on:
@@ -246,28 +296,29 @@ class SearchIndex:
         if tree is None:
             return set()
         if tree[0] != 'free':
-            return self.evaluate(tree)
+            return self.evaluate(tree) or set()
         _, should, must, must_not = tree
-        should = [n for n in should if n[0] != 'term' or self._stems(n[1]) is not None]
-        if not should and not must:
+        docs = self.evaluate(('and', must)) if must else None
+        if docs is None:
+            docs = self.evaluate(('or', should)) if should else None
+        if docs is None:
             return set()
-        if must:
-            docs = self.evaluate(('and', must)) if len(must) > 1 else self.evaluate(must[0])
-        else:
-            docs = set()
-            for node in should:
-                docs |= self.evaluate(node)
         for node in must_not:
-            docs -= self.evaluate(node)
+            docs -= self.evaluate(node) or set()
         return docs
 
     def search(self, query, limit=20, correct=True):
         t0 = time.perf_counter()
         tree, notes = parse_query(query)
         notes = [f'Query adjusted: {n}.' for n in notes]
+        if tree is not None and tree[0] != 'free':
+            ignored = list(dict.fromkeys(w.lower() for w in self.stop_words_in(tree)))
+            if ignored:
+                notes.append('Ignored ' + ', '.join(f'"{w}"' for w in ignored)
+                             + ': very common words are not indexed.')
         terms = list(dict.fromkeys(self.positive_terms(tree))) if tree else []
         docs = self.match(tree)
-        results = sorted(((self._bm25f(terms, d), d) for d in docs),
+        results = sorted(((self._bm25f(terms, d) + self.title_bonus(terms, d), d) for d in docs),
                          key=lambda x: (self.docs[x[1]]['title_terms'] != frozenset(terms), -x[0],
                                         self.docs[x[1]]['title'].lower()))
         out = {'query': query, 'terms': terms, 'total': len(results), 'notes': notes,
@@ -331,6 +382,8 @@ class SearchIndex:
             words.append([w, term_ids.get(t, -1), self.word_freq[w]])
         return {
             'stop': sorted(STOP),
+            'titleBonus': TITLE_BONUS,
+            'greek': GREEK,
             'docs': [[d['slug'], d['title'], d['type'], d['summary']] for d in self.docs],
             'titleTerms': [sorted(term_ids[t] for t in d['title_terms'] if t in term_ids) for d in self.docs],
             'postings': postings,
@@ -357,8 +410,8 @@ class SearchIndex:
         pieces, last, changed, confident = [], 0, False, False
         for (start, end, word), t in zip(spans, terms):
             w = fold(word)
-            if t is None or len(w) < 3 or w.isdigit():
-                continue
+            if t is None or len(w) < 3 or w.isdigit() or len(tokens(word)) != 1:
+                continue    # μsec is searched as "mu sec", not corrected to "sec"
             df = self.df.get(t, 0)
             if df > 2:
                 # The stemmer may already have absorbed a typo (politness and

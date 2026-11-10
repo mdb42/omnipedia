@@ -23,6 +23,11 @@ joined by AND. The parser is a recursive-descent parser for
 and it never fails: a missing ")" is supplied, a stray ")" or a dangling
 operator is dropped, and each repair is reported in `notes`.
 
+Parentheses group only when they stand apart from a word: "(a OR b)" groups,
+but "(1+1)-ES", "(μ,λ)-ES" and "f(x)" are single written words, searched as
+their parts. Greek letters are searched by name (μ as "mu"), matching the
+names the index gives Greek letters in the articles' mathematics.
+
 The parser produces a tree of tuples:
     ('term', surface_word, field)      ('phrase', [surface_words], field)
     ('prefix', surface_prefix, field)  ('not', node)
@@ -30,17 +35,71 @@ The parser produces a tree of tuples:
 Words are left unanalyzed here; the index stems them when it evaluates the tree.
 """
 import re
+import unicodedata
 
 FIELD_NAMES = {'title': 'title', 'intitle': 'title', 'summary': 'summary',
                'heading': 'headings', 'headings': 'headings', 'body': 'body', 'text': 'body'}
 OPERATORS = {'AND', 'OR', 'NOT'}
 
 _LEXEME = re.compile(r'''
-    (?P<paren>[()])
-  | (?P<atom>[+-]?(?:[A-Za-z]+:)?"[^"]*"?)
-  | (?P<word>[^\s()"]+)
+    (?P<atom>[+-]?(?:[A-Za-z]+:)?"[^"]*"?)
+  | (?P<chunk>[^\s"]+)
 ''', re.X)
 _WORDS = re.compile(r'[^\W_]+')
+MAX_DEPTH = 16          # deeper parentheses are ignored (with a note)
+# An operator written against a parenthesis, as in (a)OR(b) or x)AND y.
+_OP_AT_PAREN = re.compile(r'(?:(?<=\))|^)(AND|OR|NOT|&&|\|\|)(?=\(|$)')
+
+# Greek letters by name (capitals are matched too).
+GREEK = {'α': 'alpha', 'β': 'beta', 'γ': 'gamma', 'δ': 'delta', 'ε': 'epsilon', 'ϵ': 'epsilon',
+         'ζ': 'zeta', 'η': 'eta', 'θ': 'theta', 'ϑ': 'theta', 'ι': 'iota', 'κ': 'kappa',
+         'λ': 'lambda', 'μ': 'mu', 'ν': 'nu', 'ξ': 'xi', 'ο': 'omicron', 'π': 'pi', 'ρ': 'rho',
+         'σ': 'sigma', 'ς': 'sigma', 'τ': 'tau', 'υ': 'upsilon', 'φ': 'phi', 'ϕ': 'phi',
+         'χ': 'chi', 'ψ': 'psi', 'ω': 'omega'}
+_GREEK_CHAR = re.compile('[µͰ-Ͽἀ-῿]')   # with accented forms and µ
+
+
+def _greek_name(m):
+    base = unicodedata.normalize('NFKD', m.group(0))[:1].lower()    # ά -> α, µ -> μ, Σ -> σ
+    return ' ' + GREEK[base] + ' ' if base in GREEK else m.group(0)
+
+
+def greek_names(text):
+    """Replace each Greek letter with its name, as a separate word."""
+    return _GREEK_CHAR.sub(_greek_name, text)
+
+
+def words(text):
+    """The searchable words of a piece of query text, Greek letters named."""
+    return _WORDS.findall(greek_names(text))
+
+
+def _balanced(text):
+    depth = 0
+    for c in text:
+        depth += (c == '(') - (c == ')')
+        if depth < 0:
+            return False
+    return depth == 0
+
+
+def _split_parens(chunk):
+    """Leading "(" and trailing ")" of a whitespace-separated chunk are
+    grouping parentheses only if what they enclose is balanced; otherwise the
+    parentheses belong to the word, as in (1+1)-ES or f(x)."""
+    if set(chunk) <= set('()'):
+        return list(chunk)
+    tail = re.search(r'\)([^\w()*]+)$', chunk)        # "(a OR b)," : punctuation after ")"
+    if tail:
+        return _split_parens(chunk[:tail.start(1)]) + [tail.group(1)]
+    lead = len(chunk) - len(chunk.lstrip('('))
+    trail = len(chunk) - len(chunk.rstrip(')'))
+    for r in range(trail, -1, -1):
+        for l in range(lead, -1, -1):
+            inner = chunk[l:len(chunk) - r]
+            if inner and _balanced(inner):
+                return ['('] * l + [inner] + [')'] * r
+    return [chunk]
 
 
 def lex(query):
@@ -48,14 +107,24 @@ def lex(query):
     out = []
     for m in _LEXEME.finditer(query):
         text = m.group(0)
-        if m.group('paren'):
-            out.append((text, text))
-        elif text in OPERATORS:
-            out.append(('OP', text))
-        elif text in ('&&', '||'):
-            out.append(('OP', 'AND' if text == '&&' else 'OR'))
-        else:
+        if m.group('atom'):
             out.append(('ATOM', text))
+            continue
+        for part in _OP_AT_PAREN.split(text):     # (a)OR(b), x)AND NOT y
+            if not part:
+                continue
+            pieces = _split_parens(part)
+            if part[:2] in ('-(', '+(') and _split_parens(part[1:])[0] == '(':
+                pieces = (['NOT'] if part[0] == '-' else []) + _split_parens(part[1:])  # -(a OR b)
+            for piece in pieces:
+                if piece in ('(', ')'):
+                    out.append((piece, piece))
+                elif piece in OPERATORS:
+                    out.append(('OP', piece))
+                elif piece in ('&&', '||'):
+                    out.append(('OP', 'AND' if piece == '&&' else 'OR'))
+                else:
+                    out.append(('ATOM', piece))
     return out
 
 
@@ -70,21 +139,21 @@ def parse_atom(text):
     if m and m.group(1).lower() in FIELD_NAMES:
         field, text = FIELD_NAMES[m.group(1).lower()], m.group(2)
     if text.startswith('"'):
-        words = _WORDS.findall(text.strip('"'))
-        if not words:
+        ws = words(text.strip('"'))
+        if not ws:
             return sign, None
-        return sign, ('phrase', words, field) if len(words) > 1 else ('term', words[0], field)
-    if text.endswith('*') and len(_WORDS.findall(text)) == 1:
-        word = _WORDS.findall(text)[0]
+        return sign, ('phrase', ws, field) if len(ws) > 1 else ('term', ws[0], field)
+    if text.endswith('*') and len(words(text)) == 1:
+        word = words(text)[0]
         if len(word) >= 2:
             return sign, ('prefix', word, field)
-    words = _WORDS.findall(text)
-    if not words:
+    ws = words(text)
+    if not ws:
         return sign, None
-    if len(words) == 1:
-        return sign, ('term', words[0], field)
-    # k-means, tf-idf, robots.txt: one written word, several tokens
-    return sign, ('phrase', words, field)
+    if len(ws) == 1:
+        return sign, ('term', ws[0], field)
+    # k-means, tf-idf, robots.txt, (1+1)-ES: one written word, several tokens
+    return sign, ('phrase', ws, field)
 
 
 def is_boolean(lexemes):
@@ -124,6 +193,7 @@ class _BooleanParser:
     def __init__(self, lexemes):
         self.toks = lexemes
         self.i = 0
+        self.depth = 0
         self.notes = []
 
     def peek(self):
@@ -150,7 +220,10 @@ class _BooleanParser:
         parts = [self.and_expr()]
         while self.peek() == ('OP', 'OR'):
             self.take()
-            parts.append(self.and_expr())
+            nxt = self.and_expr()
+            if nxt is None:
+                self.notes.append('ignored OR with nothing after it')
+            parts.append(nxt)
         parts = [p for p in parts if p is not None]
         if not parts:
             return None
@@ -162,7 +235,10 @@ class _BooleanParser:
             kind, text = self.peek()
             if (kind, text) == ('OP', 'AND'):
                 self.take()
-                parts.append(self.not_expr())
+                nxt = self.not_expr()
+                if nxt is None and self.peek()[1] not in ('AND', 'OR'):
+                    self.notes.append('ignored AND with nothing after it')
+                parts.append(nxt)
             elif kind in ('ATOM', '(') or (kind, text) == ('OP', 'NOT'):
                 parts.append(self.not_expr())    # implicit AND
             else:
@@ -186,7 +262,15 @@ class _BooleanParser:
         kind, text = self.peek()
         if kind == '(':
             self.take()
+            if self.depth >= MAX_DEPTH:
+                if 'ignored parentheses nested too deeply' not in self.notes:
+                    self.notes.append('ignored parentheses nested too deeply')
+                while self.peek()[0] == '(':       # iteratively, so no query is too deep
+                    self.take()
+                return self.not_expr()
+            self.depth += 1
             node = self.or_expr()
+            self.depth -= 1
             if self.peek()[0] == ')':
                 self.take()
             else:
@@ -201,7 +285,7 @@ class _BooleanParser:
         if kind == 'OP':                         # AND/OR where a term belongs
             self.take()
             self.notes.append(f'ignored {text} with nothing before it')
-            return self.primary()
+            return self.not_expr()
         return None
 
 

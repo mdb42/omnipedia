@@ -25,6 +25,8 @@ for line in (ROOT / "tools/search/queries.tsv").read_text(encoding="utf-8").spli
     if line.strip() and not line.startswith("#"):
         q = line.split("\t")[0]
         queries.add(q); queries.add(q[:max(3, len(q) // 2)])
+# Greek letters, capitals, and words with parentheses inside them.
+queries |= {"μ", "μ λ", "Σ", "sigma", "(1+1)-ES", "(μ,λ)-ES", "f(x)", "bm25", "BM25 okapi"}
 queries = sorted(q for q in queries if q.strip())
 
 

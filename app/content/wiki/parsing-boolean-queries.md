@@ -1,6 +1,6 @@
 ---
 title: Parsing and Evaluating Boolean Queries
-summary: Turning a query string into a tree and evaluating it against an index. Operator precedence and associativity, a grammar and a tested recursive-descent parser traced call by call, error handling, stop words and analysis inside queries, the parser behind this site's search box and its known limitations, and lessons from my course assignment.
+summary: Turning a query string into a tree and evaluating it against an index. Operator precedence and associativity, a grammar and a tested recursive-descent parser traced call by call, error handling, stop words and analysis inside queries, the parser behind this site's search box and the bugs that testing it found, and lessons from my course assignment.
 tags: information retrieval, Boolean retrieval, parsing, implementation
 topic: boolean-retrieval
 ---
@@ -195,19 +195,20 @@ The other difference is error handling. This parser never rejects a query. It re
 |---|---|---|
 | `(paper OR date` | `or[paper, date]` | added a missing ")" |
 | `a AND OR b` | `and[a, b]` | ignored OR with nothing before it |
-| `paper AND` | `paper` | none |
+| `paper AND` | `paper` | ignored AND with nothing after it |
 
-The design choice is the opposite of the strict parser's: a search box used by the public should return something useful for an imperfect query, and the note keeps the repair visible. The third row shows that the choice is not applied consistently. The dangling AND is dropped without a note, although the module's documentation says each repair is reported.
+The design choice is the opposite of the strict parser's: a search box used by the public should return something useful for an imperfect query, and the note keeps the repair visible. Nesting is capped at 16 levels of parentheses, beyond which further opening parentheses are ignored with a note, so that no query the search box accepts (it keeps the first 200 characters) can exhaust the recursion of the parser.
 
-### Limitations of the site's parser
+### Bugs found by testing the parser and index together
 
-Testing the parser and index together shows three behaviours that are not correct, and which a reader using the search box should know about.
+When this article was first written, testing the parser and index together showed four behaviours that were not correct. All four have since been fixed, and they are kept here because each is a small lesson in where such bugs come from.
 
-- **A hyphen after a closing parenthesis is read as NOT.** The lexer splits `(1+1)-ES`, the name of an evolution strategy, into `(1+1)` and `-ES`, and the second token is an atom with a leading minus. The query becomes `and[phrase "1 1", not ES]`, which excludes pages that mention ES, the opposite of what was meant. Writing the name as a quoted phrase, `"1+1 ES"`, avoids the problem.
-- **A stop word becomes the set of all documents, under any operator.** When a query word is a stop word, the index evaluates it as every document. That is the identity element for AND, as recommended in the section on analysis inside queries, so `the AND pagerank` returns the same articles as `pagerank`. But for OR the identity is the empty set, and `the OR pagerank` returns every article on the site.
-- **Words in non-Latin scripts match nothing.** The tokenizer keeps only the letters a to z and the digits after accent folding, so the index contains no Greek letters. A query word such as μ is not a stop word, so it is looked up, finds no postings, and evaluates to the empty set. `pagerank AND μ` therefore returns nothing.
+- **A hyphen after a closing parenthesis was read as NOT.** The lexer treated every parenthesis as grouping, so it split `(1+1)-ES`, the name of an evolution strategy, into `(1+1)` and `-ES`, and the second token was an atom with a leading minus. The query became `and[phrase "1 1", not ES]`, which excluded pages that mention ES, the opposite of what was meant. The lexer now splits the query at spaces first and treats a leading `(` or trailing `)` of a chunk as grouping only if what they enclose is balanced. `(1+1)-ES` and `f(x)` are single written words, searched by their parts, while `(a OR b)` still groups, and `-(a OR b)` negates the group. An operator written against a parenthesis, as in `(a)OR(b)`, and punctuation after a closing one, as in `(a OR b), c`, are split off first.
+- **A stop word became the set of all documents, under any operator.** The index evaluated a stop word as every document. That is the identity element for AND, as the section on analysis inside queries recommends, but for OR the identity is the empty set, and `the OR pagerank` returned every article on the site. The evaluator now returns "no constraint" for a node that holds only stop words, and each operator decides what that means: AND and OR skip it, and NOT of it is also no constraint. `the OR pagerank` returns the same articles as `pagerank`, with a note that "the" was ignored.
+- **Greek letters matched nothing.** The tokenizer kept only the letters a to z and the digits after accent folding, so a query word such as μ was looked up, found no postings, and evaluated to the empty set. Greek letters are now replaced by their names on both sides: μ in a query is searched as "mu", and the index adds the names of the Greek letters used in each article's mathematics, written there as TeX commands such as `\mu`. A search for `(μ,λ)-ES` or `mu lambda` now finds the evolution-strategy articles.
+- **A dangling AND was dropped without a note**, although the module's documentation said every repair is reported. The note is now added.
 
-None of these is a parsing error in the narrow sense. Each comes from a boundary between components: the lexer and the atom syntax in the first, the analyzer and the evaluator in the second and third. The fixes are the ones this article recommends, applied at those boundaries: analyze each leaf once, decide in the tree what a removed word means for its operator, and test the parser and index together on queries with hand-computed answers. The examples above come from `tools/experiments/boolean/parsing.py`, which runs the site's parser in `app/query.py`.
+None of these was a parsing error in the narrow sense. Each came from a boundary between components: the lexer and the atom syntax in the first, the analyzer and the evaluator in the second and third, the parser's documentation and its behaviour in the fourth. The fixes are the ones this article recommends, applied at those boundaries: analyze each leaf once, decide in the tree what a removed word means for its operator, and test the parser and index together on queries with hand-computed answers. Each fix now has a regression test in `tools/search/test_search.py`. The examples above come from `tools/experiments/boolean/parsing.py`, which runs the site's parser in `app/query.py`.
 
 ## Lessons from my assignment
 

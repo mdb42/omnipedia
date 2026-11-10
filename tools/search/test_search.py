@@ -32,6 +32,44 @@ tree, _ = parse('-"k-means" title:x crawl* +y z')
 check("free-text modifiers", tree == ("free", [("prefix", "crawl", None), ("term", "z", None)],
       [("term", "x", "title"), ("term", "y", None)], [("phrase", ["k", "means"], None)]))
 
+# --- parentheses inside a word are part of the word
+tree, _ = parse("(1+1)-ES")
+check("(1+1)-ES is one free-text word", tree[0] == "free" and not tree[3])
+check("(1+1)-ES finds its article", slugs("(1+1)-ES")[:1] == ["one-fifth-success-rule"])
+check("f(x) is free text", parse("f(x)")[0][0] == "free")
+check("grouping still works", parse("(a OR b) c")[0] == ("and", [("or", [("term", "a", None), ("term", "b", None)]), ("term", "c", None)]))
+check("-( negates a group", parse("-(a OR b) c")[0] == ("and", [("not", ("or", [("term", "a", None), ("term", "b", None)])), ("term", "c", None)]))
+r = s.search("(" * 200 + "pagerank")
+check("deep nesting is capped, not a crash", r["hits"][:1] and r["hits"][0]["slug"] == "pagerank" and r["notes"])
+check("deep nesting keeps NOT", parse("(" * 20 + "NOT a" + ")" * 20)[0] == ("not", ("term", "a", None)))
+check("no recursion limit on parentheses", s.search("(" * 5000 + "pagerank")["total"] > 0)
+check("NOT after a dropped operator", parse("a AND OR NOT b")[0] == ("and", [("term", "a", None), ("not", ("term", "b", None))]))
+ab = ("or", [("term", "a", None), ("term", "b", None)])
+check("operator against parentheses", parse("(a)OR(b)")[0] == ab
+      and parse("(a OR b)AND NOT c")[0] == ("and", [ab, ("not", ("term", "c", None))]))
+check("punctuation after a group", parse("(a OR b), c")[0] == ("and", [ab, ("term", "c", None)]))
+check("-word(with)parens is an excluded word", parse("evolution -(1+1)-ES")[0]
+      == ("free", [("term", "evolution", None)], [], [("phrase", ["1", "1", "ES"], None)]))
+
+# --- Greek letters are searched by name, in text and in math
+check("mu = μ", slugs("μ") == slugs("mu") and slugs("mu"))
+check("Λ = lambda", slugs("Λ") == slugs("lambda"))
+check("Greek in math is findable", "mu-lambda-selection-and-self-adaptation" in slugs("mu lambda")[:10])
+check("math names do not outrank prose", slugs("delta")[:1] == ["index-compression"])
+check("accented Greek, micro sign", parse("ά µ")[0] == ("free", [("term", "alpha", None), ("term", "mu", None)], [], []))
+check("a word with a Greek letter is not spelling-corrected", s.search("μsec")["corrected_from"] is None)
+check("unindexed script matches nothing", s.search("pagerank AND привет")["total"] == 0
+      and s.search("привет")["notes"] == [])
+
+# --- stop words are neutral in Boolean queries, and repairs are reported
+check("stop word OR term", set(slugs("the OR pagerank")) == set(slugs("pagerank")) and s.search("the OR pagerank")["notes"])
+check("stop word AND term", set(slugs("the AND pagerank")) == set(slugs("pagerank")))
+check("NOT stop word matches nothing", s.search("NOT the")["total"] == 0)
+check("dangling AND reported", any("AND" in n for n in s.search("paper AND")["notes"]))
+
+# --- a title that holds every query word ranks first
+check("bm25 -> Okapi BM25", slugs("bm25")[:1] == ["okapi-bm25"])
+
 # --- matching semantics
 all_bm25 = set(slugs("bm25"))
 check("exclusion removes", "bm25f" in all_bm25 and "bm25f" not in slugs("bm25 -bm25f"))
