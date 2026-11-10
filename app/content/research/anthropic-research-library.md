@@ -60,6 +60,16 @@ These five notes follow one question: whether the reasoning a model writes repor
 4. [[reasoning-models-dont-always-say-what-they-think|Reasoning Models Don't Always Say What They Think]] (April 2025). Finds that Claude 3.7 Sonnet and DeepSeek R1 mention a hint they used in 25% and 39% of cases, and that a model trained on planted reward hacks almost never mentions them in five of six environments.
 5. [[natural-language-autoencoders|Natural Language Autoencoders: Turning Claude's thoughts into text]] (May 2026). Trains models to turn activations into text and back, and uses the explanations to detect unstated evaluation awareness and to audit a model with a hidden objective.
 
+## Thread: Evaluating model behavior
+
+These five notes follow Anthropic's work on how to find and measure what a language model does, especially behaviors no existing test covers. The thread begins with language models writing their own evaluation datasets (2022), which surfaced sycophancy that grew with model size and stated desires, such as avoiding shutdown, that grew with RLHF. A 2023 policy post took stock of why six kinds of evaluation, from benchmarks to an external audit, were hard to build and interpret. Two open-source tools from 2025 moved from written questions to model-run, multi-turn scenarios: Petri for broad exploration, Bloom for measuring one behavior at a time. A 2026 interpretability paper approached the same problem from model internals, comparing two models' learned features to flag differences directly. Read in order, the notes show how much of the evaluation work was handed to models, and what was done to check them.
+
+1. [[model-written-evaluations|Discovering Language Model Behaviors with Model-Written Evaluations]] (December 2022). Uses language models to write 154 evaluation datasets, checks them with crowdworkers, and finds behaviors that worsen with model size or more RLHF, including sycophancy.
+2. [[challenges-in-evaluating-ai-systems|Challenges in evaluating AI systems]] (October 2023). A policy post describing the practical problems Anthropic met with six kinds of evaluation, from MMLU and BBQ to model-written evaluations and an external audit, with recommendations for governments.
+3. [[petri-open-source-auditing-tool|Petri: An open-source auditing tool to accelerate AI safety research]] (October 2025). An auditor model turns a researcher's natural-language seed into a simulated multi-turn scenario and a judge scores the transcript; piloted on 14 models with 111 seeds and a case study of whistleblowing.
+4. [[bloom-automated-behavioral-evaluations|Introducing Bloom: an open source tool for automated behavioral evaluations]] (December 2025). Turns a written description of one behavior into generated scenarios and reports how often it appears, validated against prompted model organisms and hand-labeled transcripts.
+5. [[a-diff-tool-for-ai|A “diff” tool for AI: Finding behavioral differences in new models]] (March 2026). Compares models with different architectures through a shared feature dictionary with sections reserved for each model, finding steerable features such as CCP alignment in Qwen3-8B and copyright refusal in GPT-OSS-20B.
+
 ## The rest of the library by year
 
 The remaining items, in order of publication, with Anthropic's team label. Each title becomes a link when its note is written.
