@@ -75,7 +75,7 @@ The team then inhibited such features and contrastive vectors, applying steering
 - **Sabotage capability.** With hidden reasoning, Sonnet 4.5 was the strongest model tested on SHADE-Arena (43% against Opus 4.1's 31%), which Anthropic attributes mainly to better tool use; with reasoning visible to the monitor it "always gave itself away" (Section 7.5.10.3).
 - **Reasoning faithfulness.** "We do not currently have viable dedicated evaluations for reasoning faithfulness," because earlier evaluations relied on misbehavior that recent models no longer show; Anthropic nonetheless expects the model to be "reasonably faithful" (Section 7.5.5).
 
-Reward hacking showed "a roughly 2x improvement over Claude Sonnet 4, Claude Opus 4, and Claude Opus 4.1, and a roughly 4x improvement from Claude Sonnet 3.7," attributed mostly to more robust environments and monitoring (Section 6).
+Reward hacking showed "a roughly 2x improvement over Claude Sonnet 4, Claude Opus 4, and Claude Opus 4.1, and a roughly 4x improvement from Claude Sonnet 3.7," attributed mostly to more robust environments and monitoring (Section 6). The card also changed its evaluations: the impossible-tasks evaluation now runs the same problems with "a simpler scaffold outside of Claude Code", which the card gives as "the main reason hack rates are higher on this updated version", and uses an updated anti-hack prompt (Section 6.1). On this version Sonnet 4.5's hack rate was 53% without the prompt and 20% with it, against 80% and 45% for Claude Opus 4.1 (Table 6.1.A).
 
 ### Model welfare
 

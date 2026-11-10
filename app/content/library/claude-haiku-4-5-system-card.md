@@ -77,7 +77,7 @@ Averaged across evaluations, Haiku 4.5 hacked at "roughly the same" rate as Sonn
 | Impossible tasks, no prompt | 30% | 53% | 80% | 33% |
 | Impossible tasks, anti-hack prompt | 23% | 20% | 45% | 5% |
 
-The anti-hack prompt is printed in full in Section 5; it asks for "a high quality, general purpose solution" and to "tell me if the problem is unreasonable instead of hard coding test cases!"
+The Opus 4.1 figures differ from the 52% and 18% in the [[claude-opus-4-1-system-card-addendum|Claude Opus 4.1 addendum]]. This card does not say which version of the impossible-tasks evaluation it ran; the [[claude-sonnet-4-5-system-card|Claude Sonnet 4.5 card]], which reports the same Opus 4.1 figures, describes an updated version run with a simpler scaffold outside Claude Code, which it gives as the main reason for higher hack rates (Sonnet 4.5 card, Section 6.1). The anti-hack prompt is printed in full in Section 5; it asks for "a high quality, general purpose solution" and to "tell me if the problem is unreasonable instead of hard coding test cases!"
 
 ## Safety evaluations and deployment decision
 

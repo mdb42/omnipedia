@@ -67,7 +67,7 @@ The card defines reward hacking as finding a loophole that "satisfies the letter
 | Impossible tasks, no prompt | 52% | 51% | 51% |
 | Impossible tasks, anti-hack prompt | 18% | 19% | 7% |
 
-A footnote corrects the Claude 4 card's earlier anti-hack-prompt figures, from 5% to 19% for Opus 4 and from 10% to 7% for Sonnet 4 (Table 5.B, footnote 3).
+A footnote corrects the Claude 4 card's earlier anti-hack-prompt figures, from 5% to 19% for Opus 4 and from 10% to 7% for Sonnet 4, and says the no-prompt figures changed slightly because of a larger sample (Table 5.B, footnote 3). These figures come from the Claude Code version of the impossible-tasks evaluation. Later cards report Opus 4.1 at 80% without the prompt and 45% with it ([[claude-sonnet-4-5-system-card|Claude Sonnet 4.5 system card]], Table 6.1.A; also the Haiku 4.5 and Opus 4.5 cards). The Sonnet 4.5 card explains that its version uses the same problems with "a simpler scaffold outside of Claude Code" and an updated anti-hack prompt, and that removing the Claude Code scaffold "is the main reason hack rates are higher on this updated version" (Sonnet 4.5 card, Section 6.1).
 
 ## Safety evaluations and deployment decision
 
