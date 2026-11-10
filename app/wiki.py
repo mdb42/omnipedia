@@ -1,4 +1,6 @@
-"""File-based wiki: Markdown articles in app/content/wiki/, served at /wiki/<slug>.
+"""File-based wiki: Markdown articles in app/content/wiki/, served at /wiki/<slug>,
+and in app/content/research/, served at /research/<slug>. Slugs are unique across
+both sections, so [[slug]] links work in either direction.
 
 Each article is `<slug>.md` with a simple frontmatter block:
 
@@ -15,6 +17,9 @@ Optional keys:
   - topic: <slug>    the article's primary topic page, used for the breadcrumb.
                      Articles can still be linked from any number of pages.
   - course: <slug>   on a topic page, the course it belongs to (see COURSES).
+  - order: <n>       on a research topic page, its position on /research.
+  - date, authors, source: on a research reading note, the paper it discusses
+                     (shown in a header; `source` is the URL of the original).
 
 Body syntax: Markdown, plus
   - [[slug]] or [[slug|link text]] links to another article. Links to articles
@@ -29,6 +34,7 @@ Body syntax: Markdown, plus
     its caption as plain text. CI checks that every referenced file exists.
 Articles are loaded once at startup.
 """
+import html as htmllib
 import re
 from pathlib import Path
 
@@ -37,6 +43,30 @@ from markdown.extensions.toc import slugify as toc_slugify
 from markupsafe import Markup
 
 CONTENT_DIR = Path(__file__).parent / 'content' / 'wiki'
+SECTIONS = {'wiki': CONTENT_DIR, 'research': Path(__file__).parent / 'content' / 'research'}
+_HEADING = re.compile(r'<h([23]) id="([^"]+)">(.*?)</h\1>', re.S)
+_TAG = re.compile(r'<[^>]+>')
+
+
+def _passages(html, title):
+    """An article's rendered HTML split at its h2/h3 headings into plain-text
+    passages: [{'heading', 'anchor', 'text'}]. The text before the first heading
+    is the introduction, under the article's title. Math stays as TeX source."""
+    parts, pos, heading, anchor = [], 0, title, ''
+    for m in _HEADING.finditer(html):
+        parts.append((heading, anchor, html[pos:m.start()]))
+        heading, anchor, pos = htmllib.unescape(_TAG.sub('', m.group(3))).strip(), m.group(2), m.end()
+    parts.append((heading, anchor, html[pos:]))
+    out = []
+    for heading, anchor, chunk in parts:
+        chunk = re.sub(r'<script.*?</script>', ' ', chunk, flags=re.S)
+        chunk = re.sub(r'</(p|li|tr|h4|figcaption|pre|blockquote)>', '\n', chunk)
+        text = htmllib.unescape(_TAG.sub(' ', chunk))
+        text = '\n'.join(re.sub(r'[ \t]+', ' ', line).strip() for line in text.splitlines())
+        text = re.sub(r'\n{2,}', '\n', text).strip()
+        if text:
+            out.append({'heading': heading, 'anchor': anchor, 'text': text})
+    return out
 
 _FRONTMATTER = re.compile(r'\A---\s*\n(.*?)\n---\s*\n', re.S)
 _WIKILINK = re.compile(r'\[\[([^\]|]+)(?:\|([^\]]+))?\]\]')
@@ -144,27 +174,41 @@ def _shortcode_html(kind, arg, caption, stash, slug, assets):
 
 
 class Wiki:
-    def __init__(self, content_dir=CONTENT_DIR):
+    def __init__(self, content_dir=None):
+        """content_dir: a single directory, loaded as the wiki section (tests);
+        by default both sections in SECTIONS."""
+        dirs = SECTIONS if content_dir is None else {'wiki': Path(content_dir)}
         self.articles = {}
-        for path in sorted(content_dir.glob('*.md')):
-            meta, body = _parse(path.read_text(encoding='utf-8'))
-            self.articles[path.stem] = {
-                'slug': path.stem,
-                'title': meta.get('title', path.stem.replace('-', ' ').title()),
-                'summary': meta.get('summary', ''),
-                'tags': meta['tags'],
-                'type': meta.get('type', 'article'),
-                'topic': meta.get('topic'),
-                'course': meta.get('course'),
-                'body': body,
-                'links': {m.group(1).strip() for m in _WIKILINK.finditer(body)},
-            }
+        for section, directory in dirs.items():
+            for path in sorted(Path(directory).glob('*.md')):
+                if path.stem in self.articles:
+                    raise ValueError(f'duplicate slug {path.stem!r} in {section} and '
+                                     f'{self.articles[path.stem]["section"]}')
+                meta, body = _parse(path.read_text(encoding='utf-8'))
+                self.articles[path.stem] = {
+                    'slug': path.stem,
+                    'section': section,
+                    'url': f'/{section}/{path.stem}',
+                    'title': meta.get('title', path.stem.replace('-', ' ').title()),
+                    'summary': meta.get('summary', ''),
+                    'tags': meta['tags'],
+                    'type': meta.get('type', 'article'),
+                    'topic': meta.get('topic'),
+                    'course': meta.get('course'),
+                    'order': int(meta['order']) if meta.get('order', '').isdigit() else 999,
+                    'date': meta.get('date', ''),
+                    'authors': meta.get('authors', ''),
+                    'source': meta.get('source', ''),
+                    'body': body,
+                    'links': {m.group(1).strip() for m in _WIKILINK.finditer(body)},
+                }
         for a in self.articles.values():
             a['backlinks'] = sorted(
                 (b for b in self.articles.values() if a['slug'] in b['links']),
                 key=lambda b: b['title'].lower())
             a['assets'] = []
             a['html'] = self._render(a['body'], a['slug'], a['assets'])
+            a['passages'] = _passages(str(a['html']), a['title'])
 
     def _render(self, body, slug='', assets=None):
         """Article Markdown to HTML. Static files referenced by shortcodes are
@@ -184,7 +228,7 @@ class Wiki:
             target = self.articles.get(slug)
             label = (text or (target['title'] if target else slug)).strip()
             if target:
-                return f'<a class="wikilink" href="/wiki/{slug}">{label}</a>'
+                return f'<a class="wikilink" href="{target["url"]}">{label}</a>'
             return f'<span class="wikilink-new" title="Article not written yet">{label}</span>'
 
         body = _WIKILINK.sub(link, body)
@@ -202,5 +246,6 @@ class Wiki:
     def get(self, slug):
         return self.articles.get(slug)
 
-    def all(self):
-        return sorted(self.articles.values(), key=lambda a: a['title'].lower())
+    def all(self, section=None):
+        return sorted((a for a in self.articles.values() if section is None or a['section'] == section),
+                      key=lambda a: a['title'].lower())

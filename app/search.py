@@ -137,6 +137,8 @@ class SearchIndex:
                 'math': ' '.join(math_words(a['body'])),
             }
             self.docs.append({'slug': a['slug'], 'title': a['title'], 'summary': a['summary'],
+                              'section': a.get('section', 'wiki'), 'url': a.get('url', '/wiki/' + a['slug']),
+                              'passages': a.get('passages', []),
                               'title_terms': frozenset(analyze(a['title'])),
                               'type': a.get('type', 'article'), 'sentences': sentences,
                               'sentence_terms': [frozenset(analyze(x)) for x in sentences]})
@@ -307,7 +309,8 @@ class SearchIndex:
             docs -= self.evaluate(node) or set()
         return docs
 
-    def search(self, query, limit=20, correct=True):
+    def search(self, query, limit=20, correct=True, section=None):
+        """section: 'wiki' or 'research' to search one section only."""
         t0 = time.perf_counter()
         tree, notes = parse_query(query)
         notes = [f'Query adjusted: {n}.' for n in notes]
@@ -318,6 +321,8 @@ class SearchIndex:
                              + ': very common words are not indexed.')
         terms = list(dict.fromkeys(self.positive_terms(tree))) if tree else []
         docs = self.match(tree)
+        if section:
+            docs = {d for d in docs if self.docs[d]['section'] == section}
         results = sorted(((self._bm25f(terms, d) + self.title_bonus(terms, d), d) for d in docs),
                          key=lambda x: (self.docs[x[1]]['title_terms'] != frozenset(terms), -x[0],
                                         self.docs[x[1]]['title'].lower()))
@@ -327,18 +332,33 @@ class SearchIndex:
         if correct:
             suggestion, confident = self.suggest(query)
             if suggestion and (confident or not results):
-                fixed = self.search(suggestion, limit, correct=False)
+                fixed = self.search(suggestion, limit, correct=False, section=section)
                 if fixed['total']:
                     fixed.update(corrected_from=query, ms=round((time.perf_counter() - t0) * 1000, 2))
                     return fixed
             out['suggestion'] = suggestion
         if tree is not None and not terms and not results and not notes:
             out['notes'] = ['Only very common words were searched for, and they are not indexed. Add a more specific word.']
-        out['hits'] = [{**{k: self.docs[d][k] for k in ('slug', 'title', 'summary', 'type')},
+        out['hits'] = [{**{k: self.docs[d][k] for k in ('slug', 'title', 'summary', 'type', 'section', 'url')},
+                        'doc': d,
                         'score': round(s, 3), 'snippet': self.snippet(d, terms)}
                        for s, d in results[:limit]]
         out['ms'] = round((time.perf_counter() - t0) * 1000, 2)
         return out
+
+    def passages(self, doc, terms, k=2, width=1200):
+        """The k passages (sections under one heading) of a document that hold
+        the most distinct query terms, as dicts with heading, anchor and text.
+        Text longer than width is trimmed around its first match."""
+        want = set(terms)
+        scored = []
+        for i, p in enumerate(self.docs[doc]['passages']):
+            found = want & set(analyze(p['heading'] + ' ' + p['text']))
+            scored.append((-len(found), i, p))
+        scored.sort(key=lambda x: (x[0], x[1]))
+        picked = sorted((x for x in scored[:k] if x[0] < 0 or not want), key=lambda x: x[1]) or scored[:1]
+        return [{**{key: p[key] for key in ('heading', 'anchor')},
+                 'text': trim(' '.join(p['text'].split()), want, width)} for _, _, p in picked]
 
     def _phrase_ok(self, phrase, doc, fields=FIELDS):
         """Phrase check that allows for stop words: positions are counted with
@@ -384,7 +404,7 @@ class SearchIndex:
             'stop': sorted(STOP),
             'titleBonus': TITLE_BONUS,
             'greek': GREEK,
-            'docs': [[d['slug'], d['title'], d['type'], d['summary']] for d in self.docs],
+            'docs': [[d['slug'], d['title'], d['type'], d['summary'], d['url']] for d in self.docs],
             'titleTerms': [sorted(term_ids[t] for t in d['title_terms'] if t in term_ids) for d in self.docs],
             'postings': postings,
             'words': words,

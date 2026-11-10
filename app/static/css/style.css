@@ -794,3 +794,10 @@ a:hover { text-decoration: underline; }
     text-overflow: ellipsis;
 }
 .search-suggest-all { border-top: 1px solid var(--border); font-size: 0.85rem; color: var(--accent) !important; }
+
+/* Research reading notes: the paper discussed */
+.paper-meta { color: var(--text-muted); font-size: 0.9rem; margin-top: 0.4rem; }
+
+/* Search: choose a section */
+.search-sections { display: flex; gap: 1rem; font-size: 0.9rem; margin: 0.75rem 0 0.25rem; color: var(--text-muted); }
+.search-sections strong { color: var(--text); }

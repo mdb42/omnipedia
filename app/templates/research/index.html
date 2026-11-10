@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Research — omnipedia.tech{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Research</h1>
+        <p>Writing outside the curriculum: topics of interest, earlier projects, and a library of reading
+           notes on published AI research. Everything here is searchable alongside the course wiki
+           (<a href="{{ url_for('search', section='research') }}">search only this section</a>).</p>
+    </div>
+
+    <p class="ai-disclosure">The reading notes in this section are written with AI assistance, from the
+       original papers, and checked against them. They summarize and discuss; they are not substitutes for
+       the papers, and each links to its original. Cite the original works, not these notes.</p>
+
+    {% if topics %}
+    <div class="card-grid">
+        {% for t in topics %}
+        <a class="card" href="{{ t.url }}">
+            <div class="card-title">{{ t.title }}</div>
+            {% if t.tags %}<div class="card-meta">{{ t.tags | join(' · ') }}</div>{% endif %}
+            <div class="card-excerpt">{{ t.summary }}</div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p>Collections are on their way.</p>
+    {% endif %}
+</div>
+{% endblock %}

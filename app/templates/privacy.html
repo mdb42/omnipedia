@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}Privacy — omnipedia.tech{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Privacy</h1>
+    </div>
+    <article class="prose">
+        <p>This site has no accounts, sets no cookies, and runs no analytics or advertising.</p>
+        <p>Searches, including those made through the search API at <code>/api/search</code> by assistants
+           and other tools, are processed to return results and are not stored by the site. The hosting
+           provider may keep standard web server logs, which record requests such as the address that was
+           visited.</p>
+        <p>Embedded videos are served from YouTube's privacy-enhanced domain (youtube-nocookie.com) and load
+           only on pages that include them.</p>
+    </article>
+</div>
+{% endblock %}
