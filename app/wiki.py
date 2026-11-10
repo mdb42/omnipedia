@@ -30,7 +30,7 @@ Body syntax: Markdown, plus
         {{figure: name.svg | Caption}}    image in app/static/wiki/<slug>/
         {{video: <YouTube id> | Caption}} privacy-enhanced YouTube embed
         {{demo: name | Caption}}          interactive demo, app/static/wiki/demos/<name>.js
-        {{artifact: name.html | Caption}} standalone page in app/static/artifacts/, shown in a
+        {{artifact: name.html | Caption}} standalone page in app/static/artifacts/ (section parked; see tools/artifacts/), shown in a
                                           sandboxed frame with a link to open it full screen
     Captions take inline Markdown, math and [[links]]. A figure's alt text is
     its caption as plain text. CI checks that every referenced file exists.
@@ -45,8 +45,7 @@ from markdown.extensions.toc import slugify as toc_slugify
 from markupsafe import Markup
 
 CONTENT_DIR = Path(__file__).parent / 'content' / 'wiki'
-SECTIONS = {'wiki': CONTENT_DIR, 'library': Path(__file__).parent / 'content' / 'library',
-            'artifacts': Path(__file__).parent / 'content' / 'artifacts'}
+SECTIONS = {'wiki': CONTENT_DIR, 'library': Path(__file__).parent / 'content' / 'library'}
 _HEADING = re.compile(r'<h([23]) id="([^"]+)">(.*?)</h\1>', re.S)
 _TAG = re.compile(r'<[^>]+>')
 

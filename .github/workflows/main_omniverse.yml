@@ -30,7 +30,7 @@ jobs:
           from app import app
           from app.routes import COURSES, wiki
           c = app.test_client()
-          pages = ['/', '/academics', '/wiki/', '/library', '/artifacts', '/contact', '/privacy', '/openapi.json']
+          pages = ['/', '/academics', '/wiki/', '/library', '/contact', '/privacy', '/openapi.json']
           pages += ['/academics/' + x['slug'] for x in COURSES]
           pages += [a['url'] for a in wiki.all()]
           pages += ['/api/search?q=pagerank', '/api/search?q=bm25&section=wiki&limit=3', '/api/page/pagerank']

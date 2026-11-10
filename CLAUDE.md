@@ -53,11 +53,8 @@ Personal site (Flask) hosted on Azure App Service as `Omniverse`.
     in `wiki-vault/_notes/Anthropic/Research/` (the `Questions.md` files there are reflections by
     earlier Claude sessions, not the user's writing), the Karpathy GPT walkthrough
     `wiki-vault/how-to-build-a-gpt.docx` with code in github.com/mdb42/ml-demos (`gpt_text_model/`).
-  - Artifacts: interactive pages made with Claude. Each is a standalone HTML file in
-    `app/static/artifacts/` plus a page `app/content/artifacts/<slug>.md` (served at `/artifacts/<slug>`,
-    listed newest first on `/artifacts` by `date:`) that embeds it with `{{artifact: file.html | Caption}}`
-    (a sandboxed frame plus an "open full screen" link) and says what it shows, its data sources, its
-    limits and how it was made. Read every line of an artifact before adding it.
+  - Artifacts: parked (not deployed) in `tools/artifacts/` until they get a dedicated full-screen
+    presentation; see its README. Read every line of an artifact before adding it.
   - JSON API for assistants (the user's chatbot): `/api/search?q=&section=&limit=` (pages with their
     best passages) and `/api/page/<slug>?offset=&max_chars=` (a page section by section), described
     for tool use at `/openapi.json`; `/privacy` covers it. Keep the schema in `app/routes.py` in step.
