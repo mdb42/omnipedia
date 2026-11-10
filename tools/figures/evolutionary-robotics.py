@@ -135,51 +135,91 @@ def fig_crawler(results, real):
     i = int(np.argsort(rm)[len(rm) // 2])   # the run with the median reality score
     g = G[i:i + 1]
     tr_n, tr_r = [], []
-    dn = rg.simulate(g, *[a[:1] if a.ndim else a for a in (np.ones((1, 3)), np.ones((1, 3)), np.ones(1), np.zeros(1))], trace=tr_n)
+    one = (np.ones((1, 3)), np.ones((1, 3)), np.ones(1), np.zeros(1))
+    vn = rg.simulate(g, *one, trace=tr_n)
     ms, mus, ks, ts = real
-    # the "real" robot whose displacement is closest to that gait's real median
+    # the "real" robot whose velocity is the median for this gait (rank 50 of 100)
     allr = rg.simulate(np.repeat(g, 100, axis=0), ms, mus, ks, ts)
     j = int(np.argsort(allr)[50])
-    dr = rg.simulate(g, ms[j:j + 1], mus[j:j + 1], ks[j:j + 1], ts[j:j + 1], trace=tr_r)
+    vr = rg.simulate(g, ms[j:j + 1], mus[j:j + 1], ks[j:j + 1], ts[j:j + 1], trace=tr_r)
     f, a1, a2, p2 = rg.decode(g)
-    print(f'Crawler figure: run {i}, f = {f[0]:.2f} Hz, A1 = {a1[0]:.3f}, A2 = {a2[0]:.3f}, '
-          f'phase {np.degrees(p2[0]):.0f} deg; nominal {dn[0]:.2f} cm, real robot {j} {dr[0]:.2f} cm')
-    tn = np.arange(1, len(tr_n) + 1) * 0.01
+    t = np.arange(1, len(tr_n) + 1) * 0.01
     Xn = 100 * np.array(tr_n)[:, 0, :]
     Xr = 100 * np.array(tr_r)[:, 0, :]
-    fig, axes = plt.subplots(1, 2, figsize=(7.0, 3.3), sharey=True)
-    for ax, X, title in ((axes[0], Xn, f'Nominal simulator: {dn[0]:.2f} cm'),
-                         (axes[1], Xr, f'One "real" robot: {dr[0]:.2f} cm')):
-        for k, ls in zip(range(3), ('-', '--', ':')):
-            ax.plot(tn, X[:, k] - 100 * rg.L00 * k, color=C.series[k], ls=ls, lw=1.4,
-                    label=f'mass {k + 1}')
-        ax.set_title(title, fontsize=11)
-        ax.set_xlabel('time (s)')
-    axes[0].set_ylabel('displacement of each mass (cm)')
-    h, lab = axes[0].get_legend_handles_labels()
-    fig.legend(h, lab, loc='upper center', ncol=3, fontsize=10, bbox_to_anchor=(0.5, 1.06))
+    cn = (Xn * (rg.M0 * np.ones(3))).sum(1) / (3 * rg.M0) - 100 * rg.L00
+    wr = rg.M0 * ms[j]
+    cr = (Xr * wr).sum(1) / wr.sum() - (100 * np.array([0.0, rg.L00, 2 * rg.L00]) * wr).sum() / wr.sum()
+    print(f'Crawler figure: run {i}, f = {f[0]:.2f} Hz, A1 = {a1[0]:.3f}, A2 = {a2[0]:.3f}, '
+          f'phase {np.degrees(p2[0]):.0f} deg; nominal {vn[0]:.2f} cm/s, real robot {j} {vr[0]:.2f} cm/s; '
+          f'centre of mass at 10 s: nominal {cn[-1]:.1f} cm, real {cr[-1]:.1f} cm; '
+          f'at 2 s: nominal {cn[199]:.1f} cm, real {cr[199]:.1f} cm')
+    fig, (ax, az) = plt.subplots(1, 2, figsize=(7.0, 3.5), gridspec_kw={'width_ratios': [1.15, 1]})
+    ax.axvspan(rg.T0, rg.T, color=C.surface2, lw=0)
+    ax.plot(t, cn / 100, color=C.series[0], lw=1.8, ls='-')
+    ax.plot(t, cr / 100, color=C.series[1], lw=1.8, ls='--')
+    ax.text(6.3, cn[629] / 100 + 0.9, f'nominal simulator\n{vn[0]:.0f} cm/s', color=C.series[0],
+            fontsize=10, ha='right', va='bottom')
+    ax.text(7.0, cr[699] / 100 - 0.6, f'one "real" robot\n{vr[0]:.0f} cm/s', color=C.series[1],
+            fontsize=10, ha='left', va='top')
+    ax.text(6.0, 0.25, 'fitness window, 2 to 10 s', color=C.muted, fontsize=9.6, ha='center')
+    ax.set_xlim(0, 10)
+    ax.set_ylim(0, None)
+    ax.set_xlabel('time (s)')
+    ax.set_ylabel('centre of mass position (m)')
+    ax.set_title('Ten seconds of crawling', fontsize=11)
+    # zoom: the three masses of the nominal robot over one second
+    lo, hi = 500, 600
+    base = Xn[lo - 1, 0]
+    for k, ls in zip(range(3), ('-', '--', ':')):
+        az.plot(t[lo:hi], Xn[lo:hi, k] - base, color=C.series[k], ls=ls, lw=1.5)
+        az.text(t[hi - 1] + 0.02, Xn[hi - 1, k] - base, f'mass {k + 1}', color=C.series[k],
+                fontsize=10, va='center')
+    az.set_xlim(t[lo], t[hi - 1] + 0.27)
+    az.set_xlabel('time (s)')
+    az.set_ylabel('position (cm)')
+    az.set_title('Nominal robot, 5 to 6 s', fontsize=11)
     fig.tight_layout()
     out(fig, 'crawler-gait.svg')
 
 
-def fig_gap(results):
+def fig_gap(results, real):
+    """Velocity against gait frequency (both amplitudes at 30%, springs in phase) in the nominal
+    simulator and on the 100 "real" robots, with the evolved frequencies marked below."""
+    ms, mus, ks, ts = real
+    u1 = np.linspace(0, 1, 91)                      # f from 0.5 to 5 Hz in steps of 0.05
+    nf = len(u1)
+    U = np.column_stack([u1, np.ones(nf), np.ones(nf), np.zeros(nf)])
+    vn = rg.simulate(U, np.ones((nf, 3)), np.ones((nf, 3)), np.ones(nf), np.zeros(nf))
+    V = rg.simulate(np.repeat(U, 100, axis=0), np.tile(ms, (nf, 1)), np.tile(mus, (nf, 1)),
+                    np.tile(ks, nf), np.tile(ts, nf)).reshape(nf, 100)
+    f = rg.decode(U)[0]
+    vm, p10, p90 = V.mean(1), np.percentile(V, 10, axis=1), np.percentile(V, 90, axis=1)
+    i, j = int(np.argmax(vn)), int(np.argmax(vm))
+    print(f'Gap figure: nominal peak {vn[i]:.1f} cm/s at {f[i]:.2f} Hz; reality mean peak '
+          f'{vm[j]:.1f} cm/s at {f[j]:.2f} Hz; reality mean at the nominal peak {vm[i]:.1f}; '
+          f'nominal at 2.0 Hz {vn[30]:.1f}, reality mean at 2.0 Hz {vm[30]:.1f}')
     fig, ax = new(7.0, 4.0)
-    marks = {'nominal': ('o', C.series[0], 'evolved in nominal'),
-             'noisy': ('s', C.series[1], 'evolved with noise'),
-             'noisy+lag': ('^', C.series[2], 'evolved with noise + lag')}
-    for cond, (mk, col, lab) in marks.items():
-        _, sim, rm = results[cond][:3]
-        ax.scatter(sim, rm, marker=mk, s=28, color=col, label=lab, alpha=0.85, lw=0)
-    x = np.linspace(0, 5, 10)
-    ax.plot(x, x, color=C.muted, lw=1, ls='--')
-    ax.text(2.95, 2.82, 'reality = simulator', color=C.muted, fontsize=10, ha='left', va='center')
-    ax.plot(x, 0.56 * x, color=C.muted, lw=1, ls=':')
-    ax.text(2.95, 1.52, 'reality = 0.56 × simulator', color=C.muted, fontsize=10, ha='left', va='top')
-    ax.set_xlim(1.6, 4.6)
-    ax.set_ylim(0.8, 2.9)
-    ax.set_xlabel('displacement in the nominal simulator (cm)')
-    ax.set_ylabel('mean over 100 "real" robots (cm)')
-    ax.legend(loc='lower right', fontsize=9.5)
+    ax.fill_between(f, p10, p90, color=C.series[1], alpha=0.18, lw=0)
+    ax.plot(f, vn, color=C.series[0], lw=1.8, ls='-')
+    ax.plot(f, vm, color=C.series[1], lw=1.8, ls='--')
+    ax.text(f[i] - 0.12, vn[i] + 2, 'nominal simulator', color=C.series[0], fontsize=10,
+            ha='right', va='bottom')
+    ax.text(0.6, 88, 'mean of 100 "real" robots\n(band: 10th to 90th percentile)',
+            color=C.series[1], fontsize=10, ha='left', va='top')
+    marks = {'nominal': ('o', C.series[0], 'nominal'), 'noisy': ('s', C.series[1], 'noisy'),
+             'noisy+lag': ('^', C.series[2], 'noisy + lag')}
+    for k, (cond, (mk, col, lab)) in enumerate(marks.items()):
+        fe = rg.decode(results[cond][0])[0]
+        y = -12 - 12 * k
+        ax.scatter(fe, np.full(len(fe), y), marker=mk, s=22, color=col, alpha=0.7, lw=0)
+        ax.text(0.55, y, f'evolved, {lab}', color=C.text, fontsize=9.6, va='center')
+    ax.axhline(0, color=C.grid, lw=0.8)
+    ax.set_xlim(0.5, 5.0)
+    ax.set_ylim(-42, 128)
+    ax.set_yticks(range(0, 121, 20))
+    ax.set_xlabel('gait frequency f (Hz)')
+    ax.set_ylabel('mean velocity, 2 to 10 s (cm/s)')
+    fig.tight_layout()
     out(fig, 'reality-gap.svg')
 
 
@@ -194,7 +234,7 @@ def run_experiment():
         d = rg.simulate(np.repeat(G, 100, axis=0), np.tile(ms, (30, 1)), np.tile(mus, (30, 1)),
                         np.tile(ks, 30), np.tile(real[3], 30)).reshape(30, 100)
         results[cond] = (G, sim, d.mean(1))
-        print(f'  {cond}: sim median {np.median(sim):.2f}, reality median {np.median(d.mean(1)):.2f}')
+        print(f'  {cond}: sim median (cm/s) {np.median(sim):.2f}, reality median {np.median(d.mean(1)):.2f}')
     return results, real
 
 
@@ -202,4 +242,4 @@ if __name__ == '__main__':
     fig_sims()
     results, real = run_experiment()
     fig_crawler(results, real)
-    fig_gap(results)
+    fig_gap(results, real)
