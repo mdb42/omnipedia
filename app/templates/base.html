@@ -53,7 +53,8 @@
     </main>
 
     <footer class="footer">
-        &copy; {{ now.year }} omnipedia.tech
+        <p>Some content is AI-generated. Find a mistake? <a href="{{ url_for('contact') }}">Let us know</a>.</p>
+        <p>&copy; {{ now.year }} omnipedia.tech · <a href="{{ url_for('privacy') }}">Privacy</a></p>
     </footer>
 
     <!-- highlight.js -->
