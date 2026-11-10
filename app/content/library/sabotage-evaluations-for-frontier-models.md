@@ -29,7 +29,7 @@ The paper restricts itself to threats that are autonomous (no malicious human ne
 
 - **Sabotaging organizational actions**: achieving, with moderate reliability, a goal as hard as causing a company to release a verifiably dangerous model, while widely used and subject to basic checks. Scenarios include sabotaging safety research, skewing summaries for decision-makers, and inserting security vulnerabilities.
 - **Hiding behaviors until deployment**: avoiding any display of a dangerous capability or behavior during realistic testing while showing it later. Scenarios include underperforming on evaluations, steering one's own reinforcement learning ("exploration hacking"), and acting as a sleeper agent.
-- **Undermining oversight**: failing to penalize a dangerous behavior while serving as an evaluator or monitor, without being caught. One of the three listed scenarios is a misaligned model giving distorted feedback during Constitutional AI training so that later models inherit its values.
+- **Undermining oversight**: failing to penalize a dangerous behavior while serving as an evaluator or monitor, without being caught. One of the three listed scenarios is a misaligned model giving distorted feedback during Constitutional AI training so that later models inherit its values (Section 2.2).
 
 The authors say these threats are not necessarily plausible or catastrophic at current capability levels, and that ruling out a threshold is "moderate evidence" against the corresponding threats, not proof (Section 2.2).
 
