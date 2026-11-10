@@ -89,9 +89,17 @@ Dropout zeroes activations, the values flowing through the network, not the weig
 +        # Computation through feedforward network with LayerNorm and Dropout
 +        x = x + self.dropout(self.feed_forward(self.ln2(x)))  # Apply Dropout after feedforward network
          return x
+@@ -297,2 +299,3 @@
+ 
++model.eval()  # Switch dropout off for generation
+ idx = torch.zeros((1, 1), dtype=torch.long, device=device)
 ```
 
-Placing dropout inside the residual branch regularizes what each sub-layer adds while leaving the residual path itself untouched. The model then takes the rate as a parameter and passes it to every block, so a single setting controls regularization throughout the depth. Step file: [train_gpt_5_5.py](https://github.com/mdb42/ml-demos/blob/master/gpt_text_model/steps/5_scaling%20the_model/train_gpt_5_5.py).
+Placing dropout inside the residual branch regularizes what each sub-layer adds while leaving the residual path itself untouched.
+
+The last hunk was added in 2026 for this edition. With dropout in the model, the model behaves differently in training and in use, and PyTorch chooses between the two by a mode flag that every module carries: `model.train()` turns dropout on and `model.eval()` turns it off (PyTorch, `nn.Module`), and a newly built module is in training mode. `estimate_loss` switches to evaluation mode for its measurements and ends with `model.train()`, so unless something switches dropout off, the sample at the end of the program is drawn with it active: at every generated character, a random tenth of the activations in each residual branch is dropped. The walkthrough's step file follows the lecture here, whose code draws its final sample the same way, straight after a training loop whose last `estimate_loss` ends in training mode (Karpathy, 2023). In a demonstration the difference is hard to see, since the program runs to the end and prints plausible text; the samples are merely drawn from a noisier, weaker version of the trained model. A program whose purpose is to produce text should produce it with the trained model at its best, so `model.eval()` is now called before generating, as nanoGPT's sampling script does (Karpathy, 2022). The general rule is that a model with dropout (or batch normalization) has two behaviours, and code that uses the model should set the mode it needs rather than rely on whatever mode the last function left behind.
+
+The model then takes the rate as a parameter and passes it to every block, so a single setting controls regularization throughout the depth. Step file: [train_gpt_5_5.py](https://github.com/mdb42/ml-demos/blob/master/gpt_text_model/steps/5_scaling%20the_model/train_gpt_5_5.py).
 
 ```diff
 --- train_gpt_5_4.py
@@ -158,7 +166,7 @@ class SelfAttentionHead(nn.Module):
         return out
 ```
 
-A detail the walkthrough's text gets wrong: after dropout the weights in a row no longer sum to one. The surviving weights are scaled up by $1/(1-p)$ and the dropped ones are zero, so each row sums to one only on average.
+One detail of the walkthrough's text needs a correction: after dropout the weights in a row no longer sum to one. The surviving weights are scaled up by $1/(1-p)$ and the dropped ones are zero, so each row sums to one only on average.
 
 **In multi-head attention**, dropout is applied to the output of the projection that combines the heads (the code's comment says "before projecting", but the call applies it after):
 
@@ -293,7 +301,7 @@ A run of 10,000 steps on a model of this size takes long enough that losing it t
 +####################################################################################################
 +# Load the Model
 +def load_checkpoint(model, optimizer, checkpoint_path):
-+    checkpoint = torch.load(checkpoint_path)
++    checkpoint = torch.load(checkpoint_path, map_location=device)
 +    model.load_state_dict(checkpoint['model_state_dict'])
 +    optimizer.load_state_dict(checkpoint['optimizer_state_dict'])
 +    start_epoch = checkpoint['epoch']
@@ -305,6 +313,8 @@ A run of 10,000 steps on a model of this size takes long enough that losing it t
 ```
 
 The files are named `model_epoch_<n>.pth`, but `n` is the training step, not an epoch (a full pass over the data). Checkpoints make it possible to pause and resume training across sessions, to branch experiments from a given point, to share partly trained models, and to study how the model's output changes over training.
+
+`torch.load` is given `map_location=device`, a change made in 2026 for this edition. The lecture saves no checkpoints; the walkthrough added them so that a long run could be paused and resumed, which happens on the computer that wrote them. A saved tensor records the device it lived on, and by default `torch.load` restores it to that device (PyTorch, `torch.load`). Without `map_location`, a checkpoint written during a run on a GPU cannot be loaded on a computer without one: loading stops with the error "Attempting to deserialize object on a CUDA device". `map_location` tells `torch.load` where to put the tensors instead, and mapping them to the current `device` makes a checkpoint portable between machines, as nanoGPT's are (Karpathy, 2022). That portability matters once checkpoints travel, most commonly when a model is trained on a borrowed or rented GPU and then used to generate text on a laptop. The later [[bpe-tokenized-shakespeare-gpt|tokenized version]] of the program already loaded its checkpoints this way, and the change was carried back from it.
 
 ## Resuming training from a checkpoint
 
@@ -336,9 +346,9 @@ The training loop now saves a checkpoint at every evaluation, every 100 steps, a
 +
 +# Attempt to load from a checkpoint
 +start_epoch = 0
-+checkpoint_path = 'checkpoints/model_epoch_9999.pth'  # Replace with your checkpoint path
++checkpoint_path = 'checkpoints/model_epoch_9900.pth'  # Replace with your checkpoint path
 +if os.path.exists(checkpoint_path):
-+    start_epoch = load_checkpoint(model, optimizer, checkpoint_path)
++    start_epoch = load_checkpoint(model, optimizer, checkpoint_path) + 1  # The saved step is done; resume after it
 +
 +# Start or resume training
 +train_model(start_step=start_epoch)
@@ -347,7 +357,11 @@ The training loop now saves a checkpoint at every evaluation, every 100 steps, a
  # Generating Text
 ```
 
-The resume path is written by hand and must name a file that exists. Checkpoints are saved at steps 0, 100, ..., 9,900, so the path in this step, `model_epoch_9999.pth`, never exists and the program always starts afresh. The next step file names `model_epoch_4100.pth`, apparently a checkpoint from a real run, and the walkthrough's appendix names `model_epoch_9900.pth`. At most one interval of training, 100 steps, is lost to an interruption.
+At most one interval of training, 100 steps, is lost to an interruption. Resuming is another addition beyond the lecture, which trains in a single uninterrupted run. Two details of this code were revised in 2026 for this edition, and both come down to being exact about which steps a checkpoint contains.
+
+**Which file to resume from.** The resume path is written by hand and must name a file that exists. The original path, `model_epoch_9999.pth`, names the last step of the loop, a natural choice, but checkpoints are saved only at steps 0, 100, ..., 9,900, so that file is never written and the program starts afresh without any message saying so. The path now names `model_epoch_9900.pth`, the last checkpoint the loop writes, as the walkthrough's appendix did. The next step file names `model_epoch_4100.pth`, apparently a checkpoint from a real run.
+
+**Where to resume.** The checkpoint for step $s$ is saved after that step's update, so it holds the weights after steps $0$ to $s$. The original code resumed at step $s$, so that step ran a second time, and its checkpoint was then overwritten with weights one update further on than its name says. The revised code resumes at $s + 1$. One repeated update does little harm to a model and is invisible in the output, but it is the familiar off-by-one question of resumable loops, and it breaks the property that a checkpoint's number states how much training it contains. A useful habit is to decide, and write in a comment, whether a saved counter means "the last step completed" or "the next step to run". Even with the change, a resumed run is not identical to an uninterrupted one, because the checkpoint does not save the random number generators that choose the batches and the dropout masks.
 
 ## Watching the model learn through samples
 
@@ -356,12 +370,13 @@ Loss numbers say how well the model predicts, but not what it has learned. The n
 ```diff
 --- train_gpt_5_13.py
 +++ train_gpt_5_14.py
-@@ -308,2 +308,21 @@
+@@ -308,2 +308,23 @@
  ####################################################################################################
 +# Generate Text
 +
 +def generate_text():
 +    """Generates text starting from predefined prompts."""
++    model.eval()  # Switch dropout off for generation
 +    scenarios = {
 +        "Start with 'A'": "A",
 +        "Start with 'The'": "The",
@@ -374,30 +389,32 @@ Loss numbers say how well the model predicts, but not what it has learned. The n
 +        generated_sequence = model.generate(idx, max_new_tokens=256)
 +        generated_text = decode(generated_sequence[0].tolist())
 +        print(generated_text)
++    model.train()  # Back to training mode, since training calls this function
 +
 +
 +####################################################################################################
  # Training Loop
-@@ -312,2 +331,3 @@
+@@ -312,2 +333,3 @@
  
 +# Update the training loop to call the generate_text_scenarios function at each checkpoint
  def train_model(start_step=0):
-@@ -326,2 +346,4 @@
+@@ -326,2 +348,4 @@
              save_checkpoint(model, optimizer, step)
 +            # Generate text after saving the checkpoint
 +            generate_text()
  
-@@ -329,3 +351,3 @@
+@@ -329,3 +353,3 @@
  start_epoch = 0
--checkpoint_path = 'checkpoints/model_epoch_9999.pth'  # Replace with your checkpoint path
+-checkpoint_path = 'checkpoints/model_epoch_9900.pth'  # Replace with your checkpoint path
 +checkpoint_path = 'checkpoints/model_epoch_4100.pth'  # Replace with your checkpoint path
  if os.path.exists(checkpoint_path):
-@@ -336,8 +358,3 @@
+@@ -336,9 +360,3 @@
  
 -####################################################################################################
 -# Generating Text
 -
--idx = torch.zeros((1, 1), dtype=torch.long)
+-model.eval()  # Switch dropout off for generation
+-idx = torch.zeros((1, 1), dtype=torch.long, device=device)
 -generated_sequence = model.generate(idx, max_new_tokens=100)
 -generated_text = decode(generated_sequence[0].tolist())
 -print(generated_text)
@@ -407,11 +424,11 @@ Loss numbers say how well the model predicts, but not what it has learned. The n
 
 The three prompts probe different things: `A` tests how the model begins a line; `The` tests common phrase openings; and `To be, or not to be, that is the ` tests what the model does with the most famous line in Shakespeare. As the following sections show, that line is not in the training text at all.
 
-Samples generated this way are produced while the model is in training mode, because `estimate_loss` switches it back with `model.train()` just before. Dropout is therefore active during sampling, and the samples are somewhat noisier than the trained model's best. Calling `model.eval()` before generating and `model.train()` after would fix this. The lecture code samples in training mode as well.
+`generate_text` switches the model to evaluation mode before sampling, for the reason given with `train_gpt_5_4.py` above, and back to training mode before it returns, because the training loop calls it every 100 steps: without the second call, the next 100 steps would train with dropout switched off. The original `generate_text` sampled as the lecture code does, in training mode, after an `estimate_loss` that ends with `model.train()` (Karpathy, 2023), so the samples printed during training were drawn with dropout active. As a running view of progress they served their purpose; with the two calls they show the model as it would be used.
 
 ## The finished program
 
-The finished `train_gpt.py` replaces the fixed sequence of "load, train, generate" with a small interactive program: it loads the most recent checkpoint it finds and then accepts the commands `train`, `load <step>`, `generate <prompt>` and `exit`.
+The finished `train_gpt.py` replaces the fixed sequence of "load, train, generate" with a small interactive program: it loads the most recent checkpoint it finds and then accepts the commands `train`, `load <step>`, `generate <prompt>`, `help` and `exit`. At start-up it looks for the checkpoint with the highest step number:
 
 ```python
 def get_path_to_latest_checkpoint():
@@ -420,7 +437,8 @@ def get_path_to_latest_checkpoint():
     if not os.path.exists(checkpoint_dir):
         return None
 
-    checkpoint_files = os.listdir(checkpoint_dir)
+    # Only files named like model_epoch_<step>.pth, so other files in the folder are ignored
+    checkpoint_files = [f for f in os.listdir(checkpoint_dir) if f.startswith('model_epoch_') and f.endswith('.pth')]
     if not checkpoint_files:
         return None
 
@@ -429,26 +447,69 @@ def get_path_to_latest_checkpoint():
     return os.path.join(checkpoint_dir, latest_checkpoint)
 ```
 
+and loads it, recording in `start_epoch`, a variable at module level, where training should resume:
+
 ```python
 def main():
+    global start_epoch
     # Attempt to load from a checkpoint
-    start_epoch = 0
     checkpoint_path = get_path_to_latest_checkpoint()
-    if os.path.exists(checkpoint_path):
-        start_epoch = load_checkpoint(model, optimizer, checkpoint_path)
+    if checkpoint_path and os.path.exists(checkpoint_path):
+        start_epoch = load_checkpoint(model, optimizer, checkpoint_path) + 1  # The saved step is done; resume after it
 
     run()
 ```
 
-Some rough edges remain in the finished program:
+Start-up was revised in three places in this edition, each a situation the walkthrough's own use of the program did not reach. Checkpointing was added to the walkthrough while a long training run was already under way, so from then on the program always started with a `checkpoints` folder in place, and a fresh start was never exercised. On a first run there is no such folder, so `get_path_to_latest_checkpoint` returns `None`, and the original code passed that straight to `os.path.exists`, which raises a `TypeError` for `None` instead of returning `False`; for someone running the program for the first time, it stopped before showing its menu. The test `checkpoint_path and ...` now handles it. The folder listing assumed that every file in `checkpoints/` is a checkpoint, which holds while only the program writes there; a stray file such as `desktop.ini` made the sort key raise an `IndexError`, and the listing now keeps only names of the form `model_epoch_<n>.pth`. And `main` stored the loaded step in a local variable that nothing read. Loading a checkpoint to generate from it worked as intended, but the `train` command started again from step 0 and overwrote the earlier checkpoints, so resuming training from the menu was not possible. `start_epoch` is now shared by `main`, the `load` command and the `train` command, and training resumes after the loaded step, as in `train_gpt_5_13.py`.
 
-- On a first run with no `checkpoints` folder, `get_path_to_latest_checkpoint` returns `None`, and `os.path.exists(None)` raises a `TypeError` instead of returning `False`, so the program stops before its menu.
-- `generate` takes only the first word of the prompt (`command.split()[1]`).
-- The menu lists a `help` command that the loop does not recognize.
-- `main` reads the step number of the checkpoint it loads into `start_epoch` but never uses it: the `train` command calls `train_model()` with its default `start_step=0`, so training after a resume runs a full 10,000 steps again from step 0 and overwrites the earlier checkpoint files.
-- Nothing calls `model.eval()` outside `estimate_loss`, so the `generate` command, like the samples during training, runs with dropout active.
+The interaction loop reads one command at a time:
 
-The [[bpe-tokenized-shakespeare-gpt|tokenized version]] fixes the first two; the other three remain in it.
+```python
+def run():
+    global start_epoch
+    print("Welcome to the GPT Text Model Trainer!")
+    help()
+    while True:
+        command = input("Enter a command: ")
+        if command == "exit":
+            break
+        elif command == "help":
+            help()
+        elif command.startswith("load"):
+            parts = command.split()
+            if len(parts) == 2 and parts[1].isdigit():
+                load(int(parts[1]))
+            else:
+                print("Usage: load <epoch>")
+        elif command == "train":
+            train_model(start_step=start_epoch)
+            start_epoch = num_train_steps  # Training is complete
+        elif command.startswith("generate"):
+            # Everything after the command is taken as the prompt.
+            prompt = command[len("generate "):]
+            generate(prompt or "The")
+        else:
+            print("Invalid command. Please try again.")
+    pass
+```
+
+Its revisions all concern input that is not in the form the loop expects. Typed as intended, with a step number after `load` and a one-word prompt after `generate`, the original commands do their jobs; a tool has to answer whatever is typed. In the original loop, `help` was listed in the menu but answered "Invalid command"; `generate` used only the first word of the prompt (`command.split()[1]`), and Python raised an `IndexError` when no prompt was given; `load` raised an error when the step was missing or not a number; and `train` ignored the loaded step. Now `generate` takes everything after the command, with "The" as the default prompt, and after a completed run `start_epoch` is set to `num_train_steps`, so a second `train` does nothing instead of starting over. The `generate` function also reports characters that are not in the 65-character vocabulary, such as `"`, which tiny-shakespeare never uses, rather than stopping with a `KeyError` inside `encode`, and it switches the model to evaluation mode and back, like `generate_text`.
+
+## From demonstration to program
+
+The code in these articles is the revised version. The original, which I wrote as an undergraduate for a technical-writing course, follows a lecture in which Karpathy builds the model live, improvising as he goes; I followed it closely, from his spoken instructions and from what could be inferred about the steps he took off screen. The deliverable was a paper explaining the model to readers without a technical background, not a piece of software, and the code's job was to make each step of that explanation real: to train on tiny-shakespeare and generate text on one computer, as the lecture's code does. It does that job. The revisions concern what changes when the same code becomes a program in its own right, one that is run from a fresh start, stopped and resumed, moved between machines, pointed at other texts, or given input nobody planned for. Few of those situations arise in a live demonstration. In 2026, for this edition, the changes were made in the repository rather than documented (mdb42, 2026). Each was made in the step file where the code first appears and carried through every later file, so the diffs between steps still show only what each step is about. Each one illustrates a general practice:
+
+- **A text file's encoding is part of its format.** Python's defaults suit tiny-shakespeare on every platform; for the other texts in the catalogue on Windows, reading and writing without naming an encoding stopped with an error or doubled the line breaks ([[tiny-shakespeare-data-pipeline]]). Both programs also print a character that the output's encoding cannot represent as `?`, rather than stop with an error ([[bpe-tokenized-shakespeare-gpt]]).
+- **Every new tensor belongs on the model's device.** The generation code, written before the program had a device, created its starting tensor on the CPU, which matters only on a computer with a GPU ([[bigram-language-model]]).
+- **Generation needs evaluation mode.** Like the lecture's code, the original drew its samples with dropout active (`train_gpt_5_4.py` and the samples during training, above).
+- **A checkpoint should load on any device.** `map_location` lets a checkpoint written on a GPU load on a CPU (above).
+- **A checkpoint's number must say exactly what it contains.** The resume path named a step that is never saved, and resuming repeated the saved step (above).
+- **Saved state must be written and read back.** The finished program loaded a checkpoint for generating but trained from step 0 (above), and the tokenized program did not save the last 99 steps of a run ([[bpe-tokenized-shakespeare-gpt]]).
+- **Start-up must handle the empty and the unexpected case.** A first run without a checkpoint folder, or a stray file in it, stopped the program before its menu (above).
+- **Input should be checked before it is used.** The interactive commands expected a well-formed argument and a prompt made of characters in the vocabulary (above).
+- **Separate models need separate checkpoints, and a tokenizer must be saved completely.** Run in the same folder as the character-level program, the tokenized program loaded its checkpoints, and after its first run it no longer treated its special tokens as special ([[bpe-tokenized-shakespeare-gpt]]).
+
+Two behaviours of the step files were kept as they are on purpose, because each is the problem the following step solves: in `train_gpt_2_6.py`, `batch_size = 32` has no effect because `get_batch` keeps its own default of 4 ([[bigram-language-model]]), and in `train_gpt_3_16.py` generation cannot continue once the sequence grows past `block_size` ([[building-self-attention]]).
 
 ## What training looks like
 
@@ -531,8 +592,11 @@ Training a character-level GPT on Shakespeare teaches more than its implementati
 ## References
 
 - Hinton, G. E., Srivastava, N., Krizhevsky, A., Sutskever, I., and Salakhutdinov, R. R. (2012). Improving neural networks by preventing co-adaptation of feature detectors. arXiv:1207.0580.
-- Karpathy, A. (2022). nanoGPT [Software repository, MIT license]. https://github.com/karpathy/nanoGPT. Cited: README, validation loss of the shakespeare_char model.
+- Karpathy, A. (2022). nanoGPT [Software repository, MIT license]. https://github.com/karpathy/nanoGPT. Cited: README, validation loss of the shakespeare_char model; `train.py` and `sample.py` (`map_location=device` when loading a checkpoint, `model.eval()` before sampling).
 - Karpathy, A. (2023). Let's build GPT: from scratch, in code, spelled out [Video lecture]. https://www.youtube.com/watch?v=kCc8FmEb1nY. Code: https://github.com/karpathy/ng-video-lecture
+- mdb42 (2026). Fix bugs in the GPT walkthrough programs and step files [Pull request #1]. ml-demos. https://github.com/mdb42/ml-demos/pull/1
+- PyTorch. `torch.load` documentation (the `map_location` argument). https://docs.pytorch.org/docs/stable/generated/torch.load.html
+- PyTorch. `torch.nn.Module` documentation (`train` and `eval`). https://docs.pytorch.org/docs/stable/generated/torch.nn.Module.html
 - PyTorch. `torch.nn.Dropout` documentation (scaling by $1/(1-p)$ during training, identity during evaluation). https://docs.pytorch.org/docs/stable/generated/torch.nn.Dropout.html
 - Shakespeare, W. *Hamlet*, Act 3, Scene 3. Folger Shakespeare Library edition, https://www.folger.edu/explore/shakespeares-works/hamlet/
 - Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., and Polosukhin, I. (2017). Attention is all you need. In *Advances in Neural Information Processing Systems 30*. arXiv:1706.03762. Cited: Section 3.2.2 (head size 64), Section 5.4 (residual dropout).

@@ -134,5 +134,5 @@ if __name__ == '__main__':
     # BPE version: same architecture with vocab size Vb
     fixed = total - (emb(V, 384) + lin(384, V))
     print('\nBPE version: parameters = 769 * V_bpe +', f'{fixed:,}')
-    for Vb in (65, 5000, 20000, 50257):
+    for Vb in (65, 5000, 12715, 20000, 50257):  # 12,715: reached on tiny-shakespeare (bpe_check.py)
         print(f'  V_bpe = {Vb:>6,}: {fixed + emb(Vb, 384) + lin(384, Vb):>12,}')
