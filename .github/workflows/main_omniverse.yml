@@ -30,7 +30,7 @@ jobs:
           from app import app
           from app.routes import COURSES, wiki
           c = app.test_client()
-          pages = ['/', '/academics', '/wiki/', '/research', '/privacy', '/openapi.json']
+          pages = ['/', '/academics', '/wiki/', '/library', '/privacy', '/openapi.json']
           pages += ['/academics/' + x['slug'] for x in COURSES]
           pages += [a['url'] for a in wiki.all()]
           pages += ['/api/search?q=pagerank', '/api/search?q=bm25&section=wiki&limit=3', '/api/page/pagerank']
@@ -45,6 +45,9 @@ jobs:
           assert page['sections'] and page['next_offset'], page['next_offset']
           assert c.get('/api/page/no-such-page').status_code == 404
           assert c.get('/api/search').status_code == 400
+          assert c.get('/research').status_code == 301 and c.get('/research').location.endswith('/library')
+          assert c.get('/research/anthropic-research-library').location.endswith('/library/anthropic-research')
+          assert c.get('/api/search?q=constitution&section=research').get_json()['results'][0]['section'] == 'library'
           import os
           missing = [(a['slug'], s) for a in wiki.all() for s in a['assets']
                      if not os.path.isfile(os.path.join('app', 'static', s))]

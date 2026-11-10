@@ -310,7 +310,7 @@ class SearchIndex:
         return docs
 
     def search(self, query, limit=20, correct=True, section=None):
-        """section: 'wiki' or 'research' to search one section only."""
+        """section: 'wiki' or 'library' to search one section only."""
         t0 = time.perf_counter()
         tree, notes = parse_query(query)
         notes = [f'Query adjusted: {n}.' for n in notes]
