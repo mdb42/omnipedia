@@ -30,13 +30,21 @@ jobs:
           from app import app
           from app.routes import COURSES, wiki
           c = app.test_client()
-          pages = ['/', '/academics', '/wiki/']
+          pages = ['/', '/academics', '/wiki/', '/research', '/privacy', '/openapi.json']
           pages += ['/academics/' + x['slug'] for x in COURSES]
-          pages += ['/wiki/' + a['slug'] for a in wiki.all()]
+          pages += [a['url'] for a in wiki.all()]
+          pages += ['/api/search?q=pagerank', '/api/search?q=bm25&section=wiki&limit=3', '/api/page/pagerank']
           for p in pages:
               r = c.get(p)
               print(p, r.status_code)
               assert r.status_code == 200, p
+          import json
+          api = c.get('/api/search?q=pagerank').get_json()
+          assert api['results'] and api['results'][0]['passages'], api
+          page = c.get('/api/page/pagerank?max_chars=2000').get_json()
+          assert page['sections'] and page['next_offset'], page['next_offset']
+          assert c.get('/api/page/no-such-page').status_code == 404
+          assert c.get('/api/search').status_code == 400
           import os
           missing = [(a['slug'], s) for a in wiki.all() for s in a['assets']
                      if not os.path.isfile(os.path.join('app', 'static', s))]
@@ -58,7 +66,7 @@ jobs:
           python -c "
           import pathlib, re
           bad = re.compile(rb'[\x00-\x08\x0b\x0c\x0e-\x1f\t]|\r(?!\n)')
-          hits = [(p.name, m.start()) for p in sorted(pathlib.Path('app/content/wiki').glob('*.md'))
+          hits = [(p.name, m.start()) for p in sorted(pathlib.Path('app/content').glob('*/*.md'))
                   for m in bad.finditer(p.read_bytes())]
           for h in hits:
               print('bad character:', h)

@@ -7,8 +7,16 @@
     <form class="search-form search-form-large" action="{{ url_for('search') }}" method="get" role="search">
         <input class="search-input" type="search" name="q" value="{{ q }}" placeholder="Search the wiki"
                aria-label="Search the wiki" autocomplete="off" {% if not q %}autofocus{% endif %}>
+        {% if section %}<input type="hidden" name="section" value="{{ section }}">{% endif %}
         <button class="search-button" type="submit">Search</button>
     </form>
+    {% if q %}
+    <nav class="search-sections" aria-label="Search in">
+        {% for key, label in (('', 'Everything'), ('wiki', 'Course wiki'), ('research', 'Research')) %}
+        {% if (section or '') == key %}<strong>{{ label }}</strong>{% else %}<a href="{{ url_for('search', q=q, section=key or None) }}">{{ label }}</a>{% endif %}
+        {% endfor %}
+    </nav>
+    {% endif %}
 
     {% if results %}
         {% if results.corrected_from %}
@@ -36,9 +44,9 @@
         <ol class="search-results">
             {% for hit in results.hits %}
             <li class="search-result">
-                <a class="search-result-title" href="{{ url_for('wiki_article', slug=hit.slug) }}">{{ hit.title }}</a>
+                <a class="search-result-title" href="{{ hit.url }}">{{ hit.title }}</a>
                 {% if hit.type == 'topic' %}<span class="tag tag-accent">topic</span>{% endif %}
-                <div class="search-result-url">/wiki/{{ hit.slug }}</div>
+                <div class="search-result-url">{{ hit.url }}</div>
                 <p class="search-snippet">{{ hit.snippet }}</p>
             </li>
             {% endfor %}

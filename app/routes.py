@@ -5,7 +5,7 @@ import gzip
 import hashlib
 import json
 
-from flask import Response, abort, render_template, request
+from flask import Response, abort, jsonify, redirect, render_template, request
 
 wiki = Wiki()
 search_index = SearchIndex(wiki.all())
@@ -63,12 +63,21 @@ def course(slug):
     return render_template(f'academics/{slug}.html', course=course, topics=topics)
 
 
+SECTIONS = ('wiki', 'research')
+
+
+def _section_arg():
+    section = request.args.get('section', '').strip().lower()
+    return section if section in SECTIONS else None
+
+
 @app.route('/search')
 def search():
     q = request.args.get('q', '').strip()[:200]
     exact = request.args.get('exact') == '1'
-    results = search_index.search(q, correct=not exact) if q else None
-    return render_template('search.html', q=q, results=results, index=search_index)
+    section = _section_arg()
+    results = search_index.search(q, correct=not exact, section=section) if q else None
+    return render_template('search.html', q=q, results=results, index=search_index, section=section)
 
 
 @app.route('/search-index.json')
@@ -95,7 +104,7 @@ def _search_version():
 
 @app.route('/wiki/')
 def wiki_index():
-    return render_template('wiki/index.html', articles=wiki.all())
+    return render_template('wiki/index.html', articles=wiki.all('wiki'))
 
 
 @app.route('/wiki/<slug>')
@@ -103,7 +112,160 @@ def wiki_article(slug):
     article = wiki.get(slug)
     if article is None:
         abort(404)
+    if article['section'] != 'wiki':
+        return redirect(article['url'], 301)
     return render_template('wiki/article.html', article=article, trail=_trail(article))
+
+
+@app.route('/research')
+def research():
+    topics = sorted((a for a in wiki.all('research') if a['type'] == 'topic'),
+                    key=lambda a: (a['order'], a['title'].lower()))
+    return render_template('research/index.html', topics=topics)
+
+
+@app.route('/research/<slug>')
+def research_article(slug):
+    article = wiki.get(slug)
+    if article is None:
+        abort(404)
+    if article['section'] != 'research':
+        return redirect(article['url'], 301)
+    return render_template('wiki/article.html', article=article, trail=_trail(article))
+
+
+@app.route('/privacy')
+def privacy():
+    return render_template('privacy.html')
+
+
+# ---- JSON API, for assistants and other tools (described at /openapi.json) ----
+
+SITE = 'https://omnipedia.tech'
+
+
+def _int_arg(name, default, lo, hi):
+    try:
+        return max(lo, min(hi, int(request.args.get(name, default))))
+    except ValueError:
+        return default
+
+
+def _link(article_url, anchor=''):
+    return SITE + article_url + ('#' + anchor if anchor else '')
+
+
+@app.route('/api/search')
+def api_search():
+    q = request.args.get('q', '').strip()[:200]
+    if not q:
+        return jsonify({'error': 'missing q'}), 400
+    limit = _int_arg('limit', 5, 1, 20)
+    r = search_index.search(q, limit=limit, section=_section_arg())
+    results = [{
+        'title': h['title'], 'url': SITE + h['url'], 'section': h['section'], 'type': h['type'],
+        'summary': h['summary'], 'score': h['score'],
+        'passages': [{'heading': p['heading'], 'url': _link(h['url'], p['anchor']), 'text': p['text']}
+                     for p in search_index.passages(h['doc'], r['terms'])],
+    } for h in r['hits']]
+    return jsonify({'query': r['query'], 'corrected_from': r['corrected_from'], 'notes': r['notes'],
+                    'total': r['total'], 'results': results})
+
+
+@app.route('/api/page/<slug>')
+def api_page(slug):
+    a = wiki.get(slug)
+    if a is None:
+        return jsonify({'error': 'no page ' + slug}), 404
+    offset = _int_arg('offset', 0, 0, 10 ** 6)
+    max_chars = _int_arg('max_chars', 30000, 1000, 60000)
+    parts, used, more = [], 0, False
+    for i, p in enumerate(a['passages'][offset:], start=offset):
+        size = len(p['text']) + len(p['heading'])
+        if parts and used + size > max_chars:
+            more = True
+            break
+        parts.append({'index': i, 'heading': p['heading'], 'url': _link(a['url'], p['anchor']), 'text': p['text']})
+        used += size
+    return jsonify({'title': a['title'], 'url': SITE + a['url'], 'section': a['section'],
+                    'summary': a['summary'], 'tags': a['tags'],
+                    'date': a['date'], 'authors': a['authors'], 'source': a['source'],
+                    'sections': parts, 'total_sections': len(a['passages']),
+                    'next_offset': parts[-1]['index'] + 1 if more else None})
+
+
+@app.route('/openapi.json')
+def openapi():
+    return jsonify(OPENAPI)
+
+
+_PASSAGE = {'type': 'object', 'properties': {
+    'heading': {'type': 'string'}, 'url': {'type': 'string'}, 'text': {'type': 'string'}}}
+
+OPENAPI = {
+    'openapi': '3.1.0',
+    'info': {
+        'title': 'omnipedia.tech search',
+        'version': '1.0.0',
+        'description': ('Search and read omnipedia.tech: course notes on information retrieval and '
+                        'evolutionary computing (section "wiki") and research notes, including reading notes '
+                        'on published AI research (section "research"). Every result links to its page; '
+                        'cite those links.'),
+    },
+    'servers': [{'url': SITE}],
+    'paths': {
+        '/api/search': {'get': {
+            'operationId': 'searchSite',
+            'summary': 'Search the site; returns ranked pages with their best-matching passages.',
+            'description': ('Keyword search ranked with BM25F. Use a few specific keywords rather than a whole '
+                            'question, and search again with different words if the results miss. Supports '
+                            '"exact phrases", -excluded words, title:word, prefix*, and AND, OR, NOT.'),
+            'parameters': [
+                {'name': 'q', 'in': 'query', 'required': True,
+                 'schema': {'type': 'string', 'maxLength': 200}, 'description': 'The search query.'},
+                {'name': 'section', 'in': 'query', 'required': False,
+                 'schema': {'type': 'string', 'enum': ['wiki', 'research']},
+                 'description': 'Search only the course wiki or only the research section.'},
+                {'name': 'limit', 'in': 'query', 'required': False,
+                 'schema': {'type': 'integer', 'minimum': 1, 'maximum': 20, 'default': 5},
+                 'description': 'Number of pages to return.'},
+            ],
+            'responses': {'200': {'description': 'Search results', 'content': {'application/json': {
+                'schema': {'$ref': '#/components/schemas/SearchResults'}}}}},
+        }},
+        '/api/page/{slug}': {'get': {
+            'operationId': 'readPage',
+            'summary': 'Read a whole page, section by section. The slug is the last part of a result URL.',
+            'parameters': [
+                {'name': 'slug', 'in': 'path', 'required': True, 'schema': {'type': 'string'}},
+                {'name': 'offset', 'in': 'query', 'required': False, 'schema': {'type': 'integer', 'default': 0},
+                 'description': 'First section to return; pass next_offset from the previous response to continue.'},
+                {'name': 'max_chars', 'in': 'query', 'required': False,
+                 'schema': {'type': 'integer', 'minimum': 1000, 'maximum': 60000, 'default': 30000}},
+            ],
+            'responses': {
+                '200': {'description': 'The page', 'content': {'application/json': {
+                    'schema': {'$ref': '#/components/schemas/Page'}}}},
+                '404': {'description': 'No page with that slug'}},
+        }},
+    },
+    'components': {'schemas': {
+        'Passage': _PASSAGE,
+        'SearchResults': {'type': 'object', 'properties': {
+            'query': {'type': 'string'}, 'corrected_from': {'type': ['string', 'null']},
+            'notes': {'type': 'array', 'items': {'type': 'string'}}, 'total': {'type': 'integer'},
+            'results': {'type': 'array', 'items': {'type': 'object', 'properties': {
+                'title': {'type': 'string'}, 'url': {'type': 'string'}, 'section': {'type': 'string'},
+                'type': {'type': 'string'}, 'summary': {'type': 'string'}, 'score': {'type': 'number'},
+                'passages': {'type': 'array', 'items': {'$ref': '#/components/schemas/Passage'}}}}}}},
+        'Page': {'type': 'object', 'properties': {
+            'title': {'type': 'string'}, 'url': {'type': 'string'}, 'section': {'type': 'string'},
+            'summary': {'type': 'string'}, 'tags': {'type': 'array', 'items': {'type': 'string'}},
+            'date': {'type': 'string'}, 'authors': {'type': 'string'}, 'source': {'type': 'string'},
+            'sections': {'type': 'array', 'items': {'$ref': '#/components/schemas/Passage'}},
+            'total_sections': {'type': 'integer'}, 'next_offset': {'type': ['integer', 'null']}}},
+    }},
+}
 
 
 def _trail(article):
@@ -112,9 +274,11 @@ def _trail(article):
     trail = []
     topic = wiki.get(article['topic']) if article['topic'] else None
     if topic:
-        trail.append((topic['title'], f"/wiki/{topic['slug']}"))
+        trail.append((topic['title'], topic['url']))
     course = COURSES_BY_SLUG.get((topic or article)['course'] or '')
     if course:
         trail.insert(0, (course['code'], f"/academics/{course['slug']}"))
         trail.insert(0, ('Academics', '/academics'))
+    if article['section'] == 'research':
+        trail.insert(0, ('Research', '/research'))
     return trail or [('Wiki', '/wiki/')]

@@ -58,7 +58,7 @@
       box.textContent = '';
       items = hits.map(function (h, i) {
         var a = el('a', 'search-suggest-item');
-        a.href = '/wiki/' + h.slug;
+        a.href = h.url;
         a.id = box.id + '-' + i;
         a.setAttribute('role', 'option');
         var title = el('span', 'search-suggest-title', h.title);

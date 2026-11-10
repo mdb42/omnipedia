@@ -32,6 +32,12 @@
                         Academics
                     </a>
                 </li>
+                <li>
+                    <a href="{{ url_for('research') }}"
+                       class="{{ 'active' if request.endpoint in ('research', 'research_article') }}">
+                        Research
+                    </a>
+                </li>
             </ul>
         </div>
     </nav>

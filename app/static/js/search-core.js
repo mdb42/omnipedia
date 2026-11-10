@@ -105,7 +105,7 @@
     });
     return ranked.slice(0, limit || 8).map(function (r) {
       var d = docs[r.doc];
-      return { slug: d[0], title: d[1], type: d[2], summary: d[3], score: r.score };
+      return { slug: d[0], title: d[1], type: d[2], summary: d[3], url: d[4] || '/wiki/' + d[0], score: r.score };
     });
   };
 

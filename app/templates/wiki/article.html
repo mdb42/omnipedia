@@ -20,6 +20,12 @@
         </div>
         {% endif %}
         {% if article.summary %}<p class="wiki-summary">{{ article.summary }}</p>{% endif %}
+        {% if article.source or article.authors %}
+        <p class="paper-meta">
+            {% if article.authors %}{{ article.authors }}{% endif %}{% if article.date %} · {{ article.date }}{% endif %}
+            {% if article.source %} · <a href="{{ article.source }}" rel="noopener">original</a>{% endif %}
+        </p>
+        {% endif %}
     </header>
 
     <article class="prose">
@@ -30,7 +36,7 @@
             <div class="backlinks-title">Linked from</div>
             <ul class="backlinks-list">
                 {% for b in article.backlinks %}
-                <li><a href="{{ url_for('wiki_article', slug=b.slug) }}">{{ b.title }}</a></li>
+                <li><a href="{{ b.url }}">{{ b.title }}</a></li>
                 {% endfor %}
             </ul>
         </aside>
