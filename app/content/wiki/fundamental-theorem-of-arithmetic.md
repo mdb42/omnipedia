@@ -2,14 +2,14 @@
 title: Primes and the Fundamental Theorem of Arithmetic
 summary: Prime numbers defined by their divisors and characterized by Euclid's lemma, with full proofs that every integer other than 0 and plus or minus 1 factors into primes and that the factorization is unique. Why uniqueness needs proof (the even integers, where it fails), divisibility, gcd, lcm and divisor counts read from prime exponents, the irrationality of log base 2 of 3, Euclid's proof that the primes never run out, trial division and the sieve of Eratosthenes, and how the primes thin out.
 tags: abstract algebra, number theory, prime numbers, unique factorization, Euclid's lemma, proofs
-topic: abstract-algebra
+topic: arithmetic-in-the-integers
 ---
 
 The number 60 is divisible by 10, and it is the product $4 \cdot 15$. Yet 10 divides neither 4 nor 15. The factors of 10, a 2 and a 5, have been split between the two numbers: the 2 sits in 4 and the 5 in 15. A number that cannot be split this way, because it has no factors to share out, can never divide a product without dividing one of the factors. Those numbers are the primes, and this property of theirs, known since Euclid, is what makes every integer factor into primes in essentially one way.
 
 That last claim, the **fundamental theorem of arithmetic**, is so familiar from school that it can seem to need no proof. Gauss thought otherwise. In the *Disquisitiones Arithmeticae* he stated it as a theorem, remarking that its uniqueness half "is usually assumed tacitly", and wrongly so (Gauss, 1801, art. 16; our translation). This article proves both halves, shows a number system in which the uniqueness half fails, and then uses unique factorization to compute with divisors, to prove an irrationality result, and to count the primes.
 
-The article completes the first unit of the [[abstract-algebra|Abstract Algebra]] collection, after [[division-algorithm|the division algorithm]] and [[divisibility-and-the-euclidean-algorithm|divisibility and the Euclidean algorithm]], and covers §1.3 of the course text (Hungerford, 2014). It uses the laws of divisibility, Bezout's identity and the cancellation theorem from the previous article.
+The article completes [[arithmetic-in-the-integers|Arithmetic in the Integers]], the first unit of the MTH 532 Abstract Algebra notes, after [[division-algorithm|the division algorithm]] and [[divisibility-and-the-euclidean-algorithm|divisibility and the Euclidean algorithm]], and covers §1.3 of the course text (Hungerford, 2014). It uses the laws of divisibility, Bezout's identity and the cancellation theorem from the previous article.
 
 ## Primes
 
@@ -179,7 +179,7 @@ Euclid's theorem says the primes never stop, and the sieve shows them becoming s
 | 100,000 | 9,592 | 8,685.9 | 1.104 |
 | 1,000,000 | 78,498 | 72,382.4 | 1.084 |
 
-The **prime number theorem**, proved in 1896 by Hadamard and, independently, by de la Vallée Poussin, states that the ratio $\pi(x) / (x / \ln x)$ tends to 1 as $x$ grows: near a large number $x$, roughly one integer in $\ln x$ is prime. From 1,000 on, the table shows the ratio falling toward 1, slowly. The proof uses complex analysis and lies outside this collection.
+The **prime number theorem**, proved in 1896 by Hadamard and, independently, by de la Vallée Poussin, states that the ratio $\pi(x) / (x / \ln x)$ tends to 1 as $x$ grows: near a large number $x$, roughly one integer in $\ln x$ is prime. From 1,000 on, the table shows the ratio falling toward 1, slowly. The proof uses complex analysis and lies outside this course.
 
 Simple questions about primes remain open. Goldbach's conjecture, from a 1742 letter to Euler, that every even integer greater than 2 is the sum of two primes, has been verified for all even numbers up to $4 \times 10^{18}$ but not proved (Judson, 2026, §2.2.3). Whether there are infinitely many **twin primes**, pairs such as 41 and 43 that differ by 2, is also unknown.
 

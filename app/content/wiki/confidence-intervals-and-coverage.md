@@ -2,7 +2,7 @@
 title: Confidence Intervals and Coverage
 summary: What a confidence interval for a mean is and what its confidence level promises. The interval derived from the sampling distribution of the mean, a population of 5,247 adults' blood pressures from NHANES used to draw 100 intervals and then 300,000, coverage at three confidence levels, why the 95% describes the method rather than any one interval, the price of higher confidence, and what happens to coverage when the sample is not random.
 tags: statistics, biostatistics, confidence intervals, coverage, sampling distribution, NHANES
-topic: applied-statistics
+topic: confidence-intervals
 ---
 
 A health department wants to know the average systolic blood pressure of the adults it serves. Measuring everyone is out of the question, so it measures a random sample of 25 and finds a mean of 128.9 mm Hg. That number is the department's best single guess, but it is almost certainly not the true average: another 25 adults would have given a different mean. A useful report says how far off the guess might be. The standard way to say it is a **confidence interval**, a range computed from the sample, such as 121.0 to 136.8 mm Hg, together with a **confidence level**, such as 95%, that describes how reliable the method of computing such ranges is.
@@ -58,7 +58,7 @@ will land on $\mu$ with probability $1 - \alpha$. Once a sample has been drawn a
 
 $$\bar{x} \pm z_{1-\alpha/2}\frac{\sigma}{\sqrt{n}}.$$
 
-This is the interval given for a normal population with known standard deviation in the NIST/SEMATECH *e-Handbook of Statistical Methods* (§7.1.4), which writes $\bar{Y}$ and $N$ for the sample mean and sample size. Its parts have names. The **point estimate** is $\bar{x}$. The **margin of error** is $z_{1-\alpha/2}\,\sigma/\sqrt{n}$, the critical value times the standard error. The interval is point estimate plus or minus margin of error, a form that recurs for almost every interval in this collection.
+This is the interval given for a normal population with known standard deviation in the NIST/SEMATECH *e-Handbook of Statistical Methods* (§7.1.4), which writes $\bar{Y}$ and $N$ for the sample mean and sample size. Its parts have names. The **point estimate** is $\bar{x}$. The **margin of error** is $z_{1-\alpha/2}\,\sigma/\sqrt{n}$, the critical value times the standard error. The interval is point estimate plus or minus margin of error, a form that recurs for almost every interval in this course.
 
 The trick of the derivation is worth naming because it is used again and again. The quantity $Z$ involves the unknown $\mu$ but has a known distribution; such a quantity is called a **pivot**. A probability statement about the pivot is inverted into a statement about the parameter. [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]] uses the same inversion with a different pivot when $\sigma$ is unknown.
 

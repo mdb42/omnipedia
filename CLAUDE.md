@@ -42,11 +42,19 @@ Personal site (Flask) hosted on Azure App Service as `Omniverse`.
     new topic with `docs/citation-audit.md` before it ships.
     CSC 742 (Evolutionary Computing) articles come from `wiki-vault/_notes/CSC 742 Evolutionary Computing/`
     on the same terms; the plan and known errors in those notes are in `wiki-vault/_projects/ec-wiki-plan.md`.
-    Experiments for both courses live in `tools/experiments/` (seeded; 30 runs, median and IQR).
+    MTH 645 (Applied Statistics) articles come from `wiki-vault/_notes/applied-stats/` and MTH 532
+    (Abstract Algebra) articles from `wiki-vault/_notes/abstract-algebra/`, on the same terms. Never
+    publish solutions to course homework, assignments or the textbooks' exercises; where an exercise
+    proves a result later material needs, state it as a proposition and prove it with other numbers.
+    Their unit plans (topic slugs and planned articles) are in `docs/course-plans/`; course texts:
+    Pagano, Gauvreau and Mattie, *Principles of Biostatistics* (3rd ed., 2022), and Hungerford,
+    *Abstract Algebra: An Introduction* (3rd ed., 2014).
+    Experiments for the CS courses live in `tools/experiments/` (seeded; 30 runs, median and IQR);
+    the math courses' scripts are in `tools/experiments/applied-statistics/` and `abstract-algebra/`.
   - Library (formerly Research): `app/content/library/<slug>.md`, served at `/library/<slug>`, landing
     page `/library` (collection pages, `type: topic`, ordered by `order:`). Old `/research` URLs and
     `section=research` still work (301s and an alias in `app/routes.py`); renamed slugs go in
-    `SLUG_ALIASES` there. Same syntax as the wiki; slugs are
+    `SLUG_ALIASES` there; slugs that became course pages go in `MOVED_TO_COURSE`. Same syntax as the wiki; slugs are
     unique across both sections and `[[links]]` cross between them. Reading notes on papers add
     `date`, `authors`, `source` (URL of the original) to the frontmatter. Notes summarize in our own
     words with short attributed quotes; never republish papers or figures. Sources: Anthropic papers

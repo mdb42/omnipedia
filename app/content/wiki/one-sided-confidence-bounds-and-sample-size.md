@@ -2,7 +2,7 @@
 title: One-Sided Confidence Bounds and Sample Size
 summary: Confidence bounds that limit a mean from one side only, derived from the same pivot as two-sided intervals and worked on Student's sleep data; their link to one-sided tests, why the side must be chosen before the data are seen (choosing afterwards doubles the miss rate), and how to choose a sample size for a target margin of error, with the t iteration and the chance that the finished interval is as narrow as planned.
 tags: statistics, biostatistics, confidence intervals, one-sided bounds, sample size, study design
-topic: applied-statistics
+topic: confidence-intervals
 ---
 
 Some questions about a mean have only one interesting direction. A trial of a sleeping drug wants to know how much sleep the drug adds at the least; whether it might add a great deal is welcome but not the point. A safety study of a contaminant wants to know how high the average exposure could be; a low value needs no warning. For questions like these, a two-sided interval spends half its error allowance on the side nobody asked about. A **one-sided confidence bound** puts all of it on the side that matters.

@@ -6,14 +6,14 @@
 <div class="container">
     <div class="page-header">
         <h1>Academics</h1>
-        <p>Graduate coursework and projects, organized by course.</p>
+        <p>Coursework and projects, organized by course.</p>
     </div>
 
     <div class="card-grid">
         {% for c in courses %}
         <a class="card" href="{{ url_for('course', slug=c.slug) }}">
             <div class="card-title">{{ c.title }}</div>
-            <div class="card-meta">{{ c.code }} · Professor {{ c.professor }}</div>
+            <div class="card-meta">{{ c.code }}{% if c.professor %} · Professor {{ c.professor }}{% endif %}</div>
             <div class="card-excerpt">{{ c.summary }}</div>
         </a>
         {% endfor %}

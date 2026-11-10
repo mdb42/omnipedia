@@ -2,7 +2,7 @@
 title: Confidence Intervals for a Mean: z and t
 summary: The interval for a population mean when the standard deviation is known (z) and when it must be estimated from the sample (t). Why substituting s for sigma breaks the z interval for small samples, Student's 1908 solution, the t distribution derived from the sampling distribution with every step shown, why the divisor is n - 1, Student's own sleep-drug data worked by hand, and how well the t interval holds up for skewed populations.
 tags: statistics, biostatistics, confidence intervals, t distribution, Student, degrees of freedom
-topic: applied-statistics
+topic: confidence-intervals
 ---
 
 [[confidence-intervals-and-coverage|Confidence Intervals and Coverage]] built the interval
