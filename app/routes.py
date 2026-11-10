@@ -63,7 +63,7 @@ def course(slug):
     return render_template(f'academics/{slug}.html', course=course, topics=topics)
 
 
-SECTIONS = ('wiki', 'library')
+SECTIONS = ('wiki', 'library', 'artifacts')
 # Old names still accepted, so bookmarked searches and assistants keep working.
 SECTION_ALIASES = {'research': 'library'}
 # Slugs that were renamed: old slug -> current slug (served as 301 redirects).
@@ -140,6 +140,22 @@ def library_article(slug):
     if article is None:
         abort(404)
     if article['section'] != 'library' or article['slug'] != slug:
+        return redirect(article['url'], 301)
+    return render_template('wiki/article.html', article=article, trail=_trail(article))
+
+
+@app.route('/artifacts')
+def artifacts():
+    items = sorted(wiki.all('artifacts'), key=lambda a: (a['date'] or ''), reverse=True)
+    return render_template('artifacts/index.html', items=items)
+
+
+@app.route('/artifacts/<slug>')
+def artifact_page(slug):
+    article = _get(slug)
+    if article is None:
+        abort(404)
+    if article['section'] != 'artifacts' or article['slug'] != slug:
         return redirect(article['url'], 301)
     return render_template('wiki/article.html', article=article, trail=_trail(article))
 
@@ -233,7 +249,8 @@ OPENAPI = {
         'version': '1.0.0',
         'description': ('Search and read omnipedia.tech: course notes on information retrieval and '
                         'evolutionary computing (section "wiki") and the library (section "library"), including reading '
-                        'notes on published AI research. Every result links to its page; '
+                        'notes on published AI research, and artifacts (section "artifacts"), interactive '
+                        'pages made with Claude. Every result links to its page; '
                         'cite those links.'),
     },
     'servers': [{'url': SITE}],
@@ -248,8 +265,8 @@ OPENAPI = {
                 {'name': 'q', 'in': 'query', 'required': True,
                  'schema': {'type': 'string', 'maxLength': 200}, 'description': 'The search query.'},
                 {'name': 'section', 'in': 'query', 'required': False,
-                 'schema': {'type': 'string', 'enum': ['wiki', 'library']},
-                 'description': 'Search only the course wiki or only the library.'},
+                 'schema': {'type': 'string', 'enum': ['wiki', 'library', 'artifacts']},
+                 'description': 'Search only the course wiki, the library, or the artifacts.'},
                 {'name': 'limit', 'in': 'query', 'required': False,
                  'schema': {'type': 'integer', 'minimum': 1, 'maximum': 20, 'default': 5},
                  'description': 'Number of pages to return.'},
@@ -305,4 +322,6 @@ def _trail(article):
         trail.insert(0, ('Academics', '/academics'))
     if article['section'] == 'library':
         trail.insert(0, ('Library', '/library'))
+    if article['section'] == 'artifacts':
+        trail.insert(0, ('Artifacts', '/artifacts'))
     return trail or [('Wiki', '/wiki/')]

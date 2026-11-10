@@ -30,6 +30,8 @@ Body syntax: Markdown, plus
         {{figure: name.svg | Caption}}    image in app/static/wiki/<slug>/
         {{video: <YouTube id> | Caption}} privacy-enhanced YouTube embed
         {{demo: name | Caption}}          interactive demo, app/static/wiki/demos/<name>.js
+        {{artifact: name.html | Caption}} standalone page in app/static/artifacts/, shown in a
+                                          sandboxed frame with a link to open it full screen
     Captions take inline Markdown, math and [[links]]. A figure's alt text is
     its caption as plain text. CI checks that every referenced file exists.
 Articles are loaded once at startup.
@@ -43,7 +45,8 @@ from markdown.extensions.toc import slugify as toc_slugify
 from markupsafe import Markup
 
 CONTENT_DIR = Path(__file__).parent / 'content' / 'wiki'
-SECTIONS = {'wiki': CONTENT_DIR, 'library': Path(__file__).parent / 'content' / 'library'}
+SECTIONS = {'wiki': CONTENT_DIR, 'library': Path(__file__).parent / 'content' / 'library',
+            'artifacts': Path(__file__).parent / 'content' / 'artifacts'}
 _HEADING = re.compile(r'<h([23]) id="([^"]+)">(.*?)</h\1>', re.S)
 _TAG = re.compile(r'<[^>]+>')
 
@@ -75,7 +78,7 @@ _INLINE_MATH = re.compile(r'(?<![\\$])\$(?!\s)([^$\n]+?)(?<!\s)\$(?!\d)')
 _FENCE = re.compile(r'^```.*?^```[^\n]*$', re.S | re.M)
 _INLINE_CODE = re.compile(r'(?<!`)(`+)(?!`)[^\n]+?(?<!`)\1(?!`)')
 SHORTCODE = re.compile(
-    r'^\{\{\s*(figure|video|demo)\s*:\s*([^|}\n]+?)\s*(?:\|\s*([^\n]*?))?\s*\}\}[ \t]*$', re.M)
+    r'^\{\{\s*(figure|video|demo|artifact)\s*:\s*([^|}\n]+?)\s*(?:\|\s*([^\n]*?))?\s*\}\}[ \t]*$', re.M)
 _ASSET_NAME = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]*$')
 _YOUTUBE_ID = re.compile(r'^[A-Za-z0-9_-]{11}$')
 
@@ -162,6 +165,13 @@ def _shortcode_html(kind, arg, caption, stash, slug, assets):
                 f'{cap}</figure>')
     if not _ASSET_NAME.match(arg):
         raise ValueError(f'{slug}: bad {kind} name {arg!r}')
+    if kind == 'artifact':
+        src = f'artifacts/{arg}'
+        assets.append(src)
+        return (f'<figure class="wiki-artifact"><div class="artifact-frame">'
+                f'<iframe src="/static/{src}" title="{alt}" loading="lazy" sandbox="allow-scripts"></iframe>'
+                f'</div>{cap}<p class="artifact-open"><a href="/static/{src}">Open full screen</a></p>'
+                '</figure>')
     if kind == 'figure':
         src = f'wiki/{slug}/{arg}'
         assets.append(src)

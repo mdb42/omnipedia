@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Artifacts — omnipedia.tech{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Artifacts</h1>
+        <p>Interactive pages made with Claude: models, maps and tools, each shown with a note on what it
+           does, where its data come from, and its limits. Newest first. They are searchable alongside the
+           rest of the site (<a href="{{ url_for('search', section='artifacts') }}">search only the artifacts</a>).</p>
+    </div>
+
+    {% if items %}
+    <div class="card-grid">
+        {% for a in items %}
+        <a class="card" href="{{ a.url }}">
+            <div class="card-title">{{ a.title }}</div>
+            <div class="card-meta">{% if a.date %}{{ a.date }}{% endif %}{% if a.tags %} · {{ a.tags | join(' · ') }}{% endif %}</div>
+            <div class="card-excerpt">{{ a.summary }}</div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p>Artifacts are on their way.</p>
+    {% endif %}
+</div>
+{% endblock %}

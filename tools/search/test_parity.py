@@ -48,7 +48,9 @@ with tempfile.TemporaryDirectory() as tmp:
 
 bad = []
 for q in queries:
-    py = s.search(server_query(q), limit=20, correct=False)["hits"]
+    # A deep list, so that near-tied candidates just past the top 8 still have
+    # their server scores for the near-tie comparison below.
+    py = s.search(server_query(q), limit=500, correct=False)["hits"]
     py_slugs = [h["slug"] for h in py if h["score"] > 0][:8]
     js_slugs = [slug for slug, _ in js[q]]
     if py_slugs == js_slugs:
