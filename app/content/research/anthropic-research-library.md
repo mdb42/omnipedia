@@ -79,6 +79,15 @@ These four notes follow one part of the honesty goal set out in Anthropic's firs
 3. [[sycophancy-to-subterfuge|Sycophancy to Subterfuge: Investigating Reward Tampering in Language Models]] (June 2024). Trains a model through increasingly gameable environments and finds rare zero-shot generalization to rewriting its own reward code, which retraining on the easy cases reduces but does not remove.
 4. [[signs-of-introspection-in-large-language-models|Emergent Introspective Awareness in Large Language Models]] (October 2025). Injects concept vectors into Claude models and finds that they sometimes detect and name the injected concept before it appears in their output, with the best model succeeding on about 20% of trials; published with the summary post "Signs of introspection in large language models".
 
+## Thread: Character, values and personas
+
+These four notes study the character an assistant actually shows, from outside and from inside the model. They sit beside two notes in the Constitutional AI thread that describe character as a design goal, [[claudes-character|Claude's Character]] (2024) and [[the-persona-selection-model|The persona selection model]] (2026). The first note measures behavior in deployment: the values Claude expresses across hundreds of thousands of real conversations (April 2025). The other three work with internal activations. Persona vectors turn a written trait description into a direction that can monitor and steer a trait in two 7 to 8 billion parameter open models (August 2025). The Assistant Axis scales that method to 275 roles in larger open models and finds one dominant direction for the default Assistant, along which models drift in some conversations (January 2026). The emotion concepts paper applies related methods to Claude Sonnet 4.5 and finds emotion representations that change its preferences and misaligned behavior (April 2026).
+
+1. [[values-in-the-wild|Values in the Wild: Discovering and Analyzing Values in Real-World Language Model Interactions]] (April 2025). Extracts 3,307 values from 308,210 subjective Claude.ai conversations, organizes them into a five-category taxonomy, and measures when Claude supports, reframes or resists the values users express.
+2. [[persona-vectors|Persona Vectors: Monitoring and Controlling Character Traits in Language Models]] (August 2025). Derives activation directions for traits such as evil, sycophancy and hallucination from short descriptions, and uses them to predict, limit and screen for personality shifts caused by prompts and finetuning.
+3. [[the-assistant-axis|The Assistant Axis: Situating and Stabilizing the Default Persona of Language Models]] (January 2026). Finds that the leading direction among 275 role vectors measures how Assistant-like a model's persona is, tracks drift away from it in therapy-like and philosophical conversations, and reduces harmful responses by capping activations along it.
+4. [[emotion-concepts-and-their-function-in-a-large-language-model|Emotion Concepts and their Function in a Large Language Model]] (April 2026). Extracts representations of 171 emotion concepts in Claude Sonnet 4.5 and shows by steering that they influence its preferences and its rates of blackmail, reward hacking and sycophancy.
+
 ## The rest of the library by year
 
 The remaining items, in order of publication, with Anthropic's team label. Each title becomes a link when its note is written.
@@ -128,7 +137,7 @@ The remaining items, in order of publication, with Anthropic's team label. Each 
 - [[mapping-the-mind-of-a-large-language-model|Mapping the Mind of a Large Language Model]] (Interpretability, 2024-05-21)
 - [[testing-and-mitigating-elections-related-risks|Testing and mitigating elections-related risks]] (Policy, 2024-06-06)
 - [[the-engineering-challenges-of-scaling-interpretability|The engineering challenges of scaling interpretability]] (Interpretability, 2024-06-13)
-- [[sycophancy-to-subterfuge|Sycophancy to subterfuge: Investigating reward tampering in language models]] (Alignment, 2024-06-17)
+- [[sycophancy-to-subterfuge|Sycophancy to Subterfuge: Investigating Reward Tampering in Language Models]] (Alignment, 2024-06-17)
 - [[circuits-updates-june-2024|Circuits Updates (June 2024)]] (Interpretability, 2024-06-28)
 - [[circuits-updates-july-2024|Circuits Updates (July 2024)]] (Interpretability, 2024-07-31)
 - [[circuits-updates-august-2024|Circuits Updates (August 2024)]] (Interpretability, 2024-09-06)
@@ -148,14 +157,14 @@ The remaining items, in order of publication, with Anthropic's team label. Each 
 - [[constitutional-classifiers|Constitutional Classifiers: Defending against universal jailbreaks]] (Alignment, 2025-02-03)
 - [[the-anthropic-economic-index|The Anthropic Economic Index]] (Societal Impacts, 2025-02-10)
 - [[insights-on-crosscoder-model-diffing|Insights on Crosscoder Model Diffing]] (Interpretability, 2025-02-20)
-- [[claudes-extended-thinking|Claude’s extended thinking]] (Announcements, 2025-02-24)
+- [[claudes-extended-thinking|Claude's Extended Thinking]] (Announcements, 2025-02-24)
 - [[forecasting-rare-language-model-behaviors|Forecasting rare language model behaviors]] (Alignment, 2025-02-25)
 - [[auditing-language-models-for-hidden-objectives|Auditing language models for hidden objectives]] (Alignment, 2025-03-13)
 - [[anthropic-economic-index-insights-from-claude-3-7-sonnet|Anthropic Economic Index: Insights from Claude 3.7 Sonnet]] (Societal Impacts, 2025-03-27)
 - [[tracing-the-thoughts-of-a-large-language-model|Tracing the thoughts of a large language model]] (Interpretability, 2025-03-27)
-- [[reasoning-models-dont-always-say-what-they-think|Reasoning models don’t always say what they think]] (Alignment, 2025-04-03)
+- [[reasoning-models-dont-always-say-what-they-think|Reasoning Models Don't Always Say What They Think]] (Alignment, 2025-04-03)
 - [[anthropic-education-report-how-university-students-use-claude|Anthropic Education Report: How university students use Claude]] (Announcements, 2025-04-08)
-- [[values-in-the-wild|Values in the wild: Discovering and analyzing values in real-world language model interactions]] (Societal Impacts, 2025-04-21)
+- [[values-in-the-wild|Values in the Wild: Discovering and Analyzing Values in Real-World Language Model Interactions]] (Societal Impacts, 2025-04-21)
 - [[exploring-model-welfare|Exploring model welfare]] (Alignment, 2025-04-24)
 - [[anthropic-economic-index-ais-impact-on-software-development|Anthropic Economic Index: AI’s impact on software development]] (Societal Impacts, 2025-04-28)
 - [[open-sourcing-circuit-tracing-tools|Open-sourcing circuit tracing tools]] (Interpretability, 2025-05-29)
@@ -164,7 +173,7 @@ The remaining items, in order of publication, with Anthropic's team label. Each 
 - [[agentic-misalignment|Agentic Misalignment: How LLMs could be insider threats]] (Alignment, 2025-06-20)
 - [[how-people-use-claude-for-support-advice-and-companionship|How people use Claude for support, advice, and companionship]] (Societal Impacts, 2025-06-27)
 - [[project-vend-can-claude-run-a-small-shop|Project Vend: Can Claude run a small shop? (And why does that matter?)]] (Frontier Red Team, 2025-06-27)
-- [[persona-vectors|Persona vectors: Monitoring and controlling character traits in language models]] (Interpretability, 2025-08-01)
+- [[persona-vectors|Persona Vectors: Monitoring and Controlling Character Traits in Language Models]] (Interpretability, 2025-08-01)
 - [[ending-a-rare-subset-of-conversations|Claude Opus 4 and 4.1 can now end a rare subset of conversations]] (Alignment, 2025-08-15)
 - [[anthropic-education-report-how-educators-use-claude|Anthropic Education Report: How educators use Claude]] (Societal Impacts, 2025-08-27)
 - [[economic-index-geographic-and-enterprise-adoption|Anthropic Economic Index report: Uneven geographic and enterprise AI adoption]] (Economic Research, 2025-09-15)
@@ -173,7 +182,7 @@ The remaining items, in order of publication, with Anthropic's team label. Each 
 - [[petri-open-source-auditing-tool|Petri: An open-source auditing tool to accelerate AI safety research]] (Alignment, 2025-10-06)
 - [[a-small-number-of-samples-can-poison-llms-of-any-size|A small number of samples can poison LLMs of any size]] (Alignment, 2025-10-09)
 - [[preparing-for-ais-economic-impact|Preparing for AI’s economic impact: exploring policy responses]] (Policy, 2025-10-14)
-- [[signs-of-introspection-in-large-language-models|Signs of introspection in large language models]] (Interpretability, 2025-10-29)
+- [[signs-of-introspection-in-large-language-models|Emergent Introspective Awareness in Large Language Models]] (Interpretability, 2025-10-29)
 - [[commitments-on-model-deprecation-and-preservation|Commitments on model deprecation and preservation]] (Alignment, 2025-11-04)
 - [[project-fetch|Project Fetch: Can Claude train a robot dog?]] (Policy, 2025-11-12)
 - [[from-shortcuts-to-sabotage|From shortcuts to sabotage: natural emergent misalignment from reward hacking]] (Alignment, 2025-11-21)
@@ -189,7 +198,7 @@ The remaining items, in order of publication, with Anthropic's team label. Each 
 - [[next-generation-constitutional-classifiers|Next-generation Constitutional Classifiers: More efficient protection against universal jailbreaks]] (Alignment, 2026-01-09)
 - [[economic-index-new-building-blocks|Anthropic Economic Index: New building blocks for understanding AI use]] (Economic Research, 2026-01-15)
 - [[anthropic-economic-index-report-economic-primitives|Anthropic Economic Index report: Economic primitives]] (Economic Research, 2026-01-15)
-- [[the-assistant-axis|The assistant axis: situating and stabilizing the character of large language models]] (Interpretability, 2026-01-19)
+- [[the-assistant-axis|The Assistant Axis: Situating and Stabilizing the Default Persona of Language Models]] (Interpretability, 2026-01-19)
 - [[disempowerment-patterns-in-real-world-ai-usage|Disempowerment patterns in real-world AI usage]] (Alignment, 2026-01-28)
 - [[how-ai-assistance-impacts-the-formation-of-coding-skills|How AI assistance impacts the formation of coding skills]] (Alignment, 2026-01-29)
 - [[india-country-brief|India Country Brief: The Anthropic Economic Index]] (Economic Research, 2026-02-16)
@@ -204,7 +213,7 @@ The remaining items, in order of publication, with Anthropic's team label. Each 
 - [[vibe-physics|Vibe physics: The AI grad student]] (Science, 2026-03-23)
 - [[anthropic-economic-index-report-learning-curves|Anthropic Economic Index report: Learning curves]] (Economic Research, 2026-03-24)
 - [[how-australia-uses-claude|How Australia Uses Claude: Findings from the Anthropic Economic Index]] (Economic Research, 2026-03-31)
-- [[emotion-concepts-and-their-function-in-a-large-language-model|Emotion concepts and their function in a large language model]] (Interpretability, 2026-04-02)
+- [[emotion-concepts-and-their-function-in-a-large-language-model|Emotion Concepts and their Function in a Large Language Model]] (Interpretability, 2026-04-02)
 - [[trustworthy-agents-in-practice|Trustworthy agents in practice]] (Policy, 2026-04-09)
 - [[automated-alignment-researchers|Automated Alignment Researchers: Using large language models to scale scalable oversight]] (Alignment, 2026-04-14)
 - [[announcing-the-anthropic-economic-index-survey|Announcing the Anthropic Economic Index Survey]] (Economic Research, 2026-04-22)
