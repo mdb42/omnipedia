@@ -1,0 +1,203 @@
+"""Data and distribution functions shared by the Applied Statistics experiment scripts.
+
+Data
+- nhanes_sbp(): systolic blood pressure of the adults (age 18 and over) examined in the
+  National Health and Nutrition Examination Survey (NHANES) 2017-2018, from the CDC's public
+  files DEMO_J.xpt (demographics) and BPX_J.xpt (blood pressure). Each adult's value is the mean
+  of their available systolic readings BPXSY1-BPXSY3 (mm Hg); adults with no reading are dropped.
+  The files are downloaded once into the system temporary directory and checked by SHA-256.
+  The scripts treat these 5,247 adults as a finite population to sample from. That is a
+  teaching device: NHANES is a complex survey, and estimates for the US population would need
+  its sampling weights, which are ignored here.
+- SLEEP: Student (1908), Illustration I, from Cushny and Peebles (1905): additional hours of
+  sleep for ten patients under two drugs (Student's columns 1 and 2) and the differences 2 - 1.
+
+Distributions (no scipy): normal via statistics.NormalDist; Student's t and chi-squared CDFs
+via the regularized incomplete beta and gamma functions, quantiles by bisection. Checked
+against scipy 1.17.1 by check_against_scipy.py (run in a venv that has scipy).
+"""
+import hashlib
+import json
+import math
+import tempfile
+import urllib.request
+from pathlib import Path
+from statistics import NormalDist
+
+import numpy as np
+
+DATA = Path(__file__).resolve().parent / 'data'
+N01 = NormalDist()
+
+NHANES = {
+    'DEMO_J.xpt': ('https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/DEMO_J.xpt',
+                   'c0b46e0345ea19404928656277c8b0d10b0cca348a9b2fe4fc3c67e8b7ee73ec'),
+    'BPX_J.xpt': ('https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/BPX_J.xpt',
+                  'f98f1d9a4c18173e715c749b4294f6f1525140d5ad5751316bb17cc038fb3423'),
+}
+
+# Student (1908), p. 20 of the reprint: patient, column 1, column 2, difference (2 - 1)
+SLEEP = [
+    (1, 0.7, 1.9), (2, -1.6, 0.8), (3, -0.2, 1.1), (4, -1.2, 0.1), (5, -0.1, -0.1),
+    (6, 3.4, 4.4), (7, 3.7, 5.5), (8, 0.8, 1.6), (9, 0.0, 4.6), (10, 2.0, 3.4),
+]
+
+
+def sleep_differences():
+    return np.array([round(b - a, 1) for _, a, b in SLEEP])
+
+
+def _fetch(name):
+    url, sha = NHANES[name]
+    path = Path(tempfile.gettempdir()) / f'nhanes-2017-2018-{name}'
+    if not path.exists():
+        urllib.request.urlretrieve(url, path)
+    got = hashlib.sha256(path.read_bytes()).hexdigest()
+    if got != sha:
+        raise RuntimeError(f'{name}: SHA-256 {got} does not match {sha}; the CDC file changed')
+    return path
+
+
+def nhanes_sbp():
+    """Return an array of systolic blood pressure (mm Hg), one value per examined adult."""
+    import pandas as pd
+    demo = pd.read_sas(_fetch('DEMO_J.xpt'), format='xport')
+    bpx = pd.read_sas(_fetch('BPX_J.xpt'), format='xport')
+    m = bpx.merge(demo[['SEQN', 'RIDAGEYR']], on='SEQN')
+    adults = m[m.RIDAGEYR >= 18]
+    sbp = adults[['BPXSY1', 'BPXSY2', 'BPXSY3']].mean(axis=1, skipna=True)
+    keep = sbp.notna()
+    return sbp[keep].to_numpy(), adults.RIDAGEYR[keep].to_numpy()
+
+
+# ---- distributions -------------------------------------------------------------------------
+
+def z(p):
+    """Standard normal quantile z_p, so that P(Z <= z_p) = p."""
+    return N01.inv_cdf(p)
+
+
+def _betacf(a, b, x):
+    """Continued fraction for the incomplete beta function (modified Lentz)."""
+    tiny = 1e-300
+    qab, qap, qam = a + b, a + 1.0, a - 1.0
+    c, d = 1.0, 1.0 - qab * x / qap
+    d = 1.0 / (d if abs(d) > tiny else tiny)
+    h = d
+    for m in range(1, 1000):
+        m2 = 2 * m
+        aa = m * (b - m) * x / ((qam + m2) * (a + m2))
+        d = 1.0 + aa * d
+        d = 1.0 / (d if abs(d) > tiny else tiny)
+        c = 1.0 + aa / c
+        c = c if abs(c) > tiny else tiny
+        h *= d * c
+        aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2))
+        d = 1.0 + aa * d
+        d = 1.0 / (d if abs(d) > tiny else tiny)
+        c = 1.0 + aa / c
+        c = c if abs(c) > tiny else tiny
+        delta = d * c
+        h *= delta
+        if abs(delta - 1.0) < 1e-15:
+            break
+    return h
+
+
+def betainc(a, b, x):
+    """Regularized incomplete beta I_x(a, b)."""
+    if x <= 0:
+        return 0.0
+    if x >= 1:
+        return 1.0
+    lbt = math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b) + a * math.log(x) + b * math.log1p(-x)
+    if x < (a + 1) / (a + b + 2):
+        return math.exp(lbt) * _betacf(a, b, x) / a
+    return 1.0 - math.exp(lbt) * _betacf(b, a, 1 - x) / b
+
+
+def t_cdf(t, df):
+    """P(T <= t) for Student's t with df degrees of freedom."""
+    tail = 0.5 * betainc(df / 2.0, 0.5, df / (df + t * t))
+    return 1.0 - tail if t > 0 else tail
+
+
+def t_pdf(t, df):
+    return math.exp(math.lgamma((df + 1) / 2) - math.lgamma(df / 2)
+                    - 0.5 * math.log(df * math.pi) - (df + 1) / 2 * math.log1p(t * t / df))
+
+
+def _bisect(f, lo, hi, tol=1e-12):
+    flo = f(lo)
+    for _ in range(300):
+        mid = 0.5 * (lo + hi)
+        fm = f(mid)
+        if (fm > 0) == (flo > 0):
+            lo, flo = mid, fm
+        else:
+            hi = mid
+        if hi - lo < tol:
+            break
+    return 0.5 * (lo + hi)
+
+
+def t(p, df):
+    """Student's t quantile t_{df, p}, so that P(T <= t_{df,p}) = p."""
+    if p == 0.5:
+        return 0.0
+    if p < 0.5:
+        return -t(1 - p, df)
+    hi = 1.0
+    while t_cdf(hi, df) < p:
+        hi *= 2
+    return _bisect(lambda x: t_cdf(x, df) - p, 0.0, hi)
+
+
+def gammainc_lower(a, x):
+    """Regularized lower incomplete gamma P(a, x)."""
+    if x <= 0:
+        return 0.0
+    if x < a + 1:
+        term = total = 1.0 / a
+        ap = a
+        for _ in range(10000):
+            ap += 1
+            term *= x / ap
+            total += term
+            if abs(term) < abs(total) * 1e-16:
+                break
+        return total * math.exp(-x + a * math.log(x) - math.lgamma(a))
+    # continued fraction for the upper function Q
+    tiny = 1e-300
+    b = x + 1 - a
+    c = 1 / tiny
+    d = 1 / b
+    h = d
+    for i in range(1, 10000):
+        an = -i * (i - a)
+        b += 2
+        d = an * d + b
+        d = 1 / (d if abs(d) > tiny else tiny)
+        c = b + an / c
+        c = c if abs(c) > tiny else tiny
+        delta = d * c
+        h *= delta
+        if abs(delta - 1) < 1e-16:
+            break
+    return 1.0 - math.exp(-x + a * math.log(x) - math.lgamma(a)) * h
+
+
+def chi2_cdf(x, df):
+    return gammainc_lower(df / 2.0, x / 2.0)
+
+
+def save(slug, obj):
+    DATA.mkdir(exist_ok=True)
+    path = DATA / f'{slug}.json'
+    path.write_text(json.dumps(obj, indent=1, default=float), encoding='utf-8')
+    print('wrote', path)
+
+
+def median_iqr(values):
+    q1, med, q3 = np.percentile(values, [25, 50, 75])
+    return med, q1, q3
