@@ -98,6 +98,15 @@ These five notes follow Anthropic's work on reading a language model's internal 
 4. [[mapping-the-mind-of-a-large-language-model|Mapping the Mind of a Large Language Model]] (May 2024). Summary post and paper (Scaling Monosemanticity) extracting up to 34 million features from Claude 3 Sonnet's middle layer; features are multilingual and multimodal, and clamping them steers behavior.
 5. [[tracing-the-thoughts-of-a-large-language-model|Tracing the thoughts of a large language model]] (March 2025). Summary post for Circuit Tracing and On the Biology of a Large Language Model, which build attribution graphs in Claude 3.5 Haiku; the method gives useful insight on about a quarter of prompts tried.
 
+## Thread: Red teaming, jailbreaks and classifier defenses
+
+These four notes follow how Anthropic has tried to find and block harmful outputs that safety training misses. In 2022, crowdworkers red teamed dialogue models of three sizes and four types (a plain model and three safety interventions), and the attacks were released as a dataset. In 2024, a single long-context attack, many-shot jailbreaking, was shown to work on several companies' models, with success growing as a power law in the number of examples and surviving targeted fine-tuning. In 2025 the defense moved outside the model: input and output classifiers, trained on synthetic data generated from a written constitution of restricted and permitted content, were tested by a paid bug-bounty red team. In 2026 a follow-up reported attacks that evaded those classifiers and replaced them with exchange classifiers, a two-stage cascade and activation probes, reducing cost and refusals.
+
+1. [[red-teaming-language-models-to-reduce-harms|Red Teaming Language Models to Reduce Harms: Methods, Scaling Behaviors, and Lessons Learned]] (August 2022). Releases 38,961 crowdworker attacks on plain, prompted, rejection-sampling and RLHF models; only the RLHF models get harder to red team with size, and the HHH prompt makes no significant difference.
+2. [[many-shot-jailbreaking|Many-shot Jailbreaking]] (April 2024). Shows that hundreds of faux compliant dialogues in one prompt jailbreak Claude 2.0 and other models, with a power-law dependence on the number of shots that alignment fine-tuning shifts but does not flatten.
+3. [[constitutional-classifiers|Constitutional Classifiers: Defending against universal jailbreaks]] (February 2025). Trains classifiers from a constitution of restricted and permitted content categories; no bug-bounty participant found a universal jailbreak of the prototype, and an improved system blocked over 95% of held-out attacks at a 0.38% increase in refusals.
+4. [[next-generation-constitutional-classifiers|Next-generation Constitutional Classifiers: More efficient protection against universal jailbreaks]] (January 2026). Replaces separate input and output classifiers with exchange classifiers, a cascade and linear probes; the production system flagged 0.05% of traffic at about 40 times less compute than a single exchange classifier.
+
 ## The rest of the library by year
 
 The remaining items, in order of publication, with Anthropic's team label. Each title becomes a link when its note is written.
@@ -140,7 +149,7 @@ The remaining items, in order of publication, with Anthropic's team label. Each 
 
 - [[sleeper-agents|Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training]] (Alignment, 2024-01-14)
 - [[reflections-on-qualitative-research|Reflections on Qualitative Research]] (Interpretability, 2024-03-08)
-- [[many-shot-jailbreaking|Many-shot jailbreaking]] (Alignment, 2024-04-02)
+- [[many-shot-jailbreaking|Many-shot Jailbreaking]] (Alignment, 2024-04-02)
 - [[measuring-the-persuasiveness-of-language-models|Measuring the Persuasiveness of Language Models]] (Societal Impacts, 2024-04-09)
 - [[simple-probes-can-catch-sleeper-agents|Simple probes can catch sleeper agents]] (Alignment, 2024-04-23)
 - [[circuits-updates-april-2024|Circuits Updates (April 2024)]] (Interpretability, 2024-04-26)
@@ -164,7 +173,7 @@ The remaining items, in order of publication, with Anthropic's team label. Each 
 
 ### 2025
 
-- [[constitutional-classifiers|Constitutional Classifiers: Defending against universal jailbreaks]] (Alignment, 2025-02-03)
+- [[constitutional-classifiers|Constitutional Classifiers: Defending against Universal Jailbreaks across Thousands of Hours of Red Teaming]] (Alignment, 2025-02-03)
 - [[the-anthropic-economic-index|The Anthropic Economic Index]] (Societal Impacts, 2025-02-10)
 - [[insights-on-crosscoder-model-diffing|Insights on Crosscoder Model Diffing]] (Interpretability, 2025-02-20)
 - [[claudes-extended-thinking|Claude's Extended Thinking]] (Announcements, 2025-02-24)
@@ -205,7 +214,7 @@ The remaining items, in order of publication, with Anthropic's team label. Each 
 
 ### 2026
 
-- [[next-generation-constitutional-classifiers|Next-generation Constitutional Classifiers: More efficient protection against universal jailbreaks]] (Alignment, 2026-01-09)
+- [[next-generation-constitutional-classifiers|Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks]] (Alignment, 2026-01-09)
 - [[economic-index-new-building-blocks|Anthropic Economic Index: New building blocks for understanding AI use]] (Economic Research, 2026-01-15)
 - [[anthropic-economic-index-report-economic-primitives|Anthropic Economic Index report: Economic primitives]] (Economic Research, 2026-01-15)
 - [[the-assistant-axis|The Assistant Axis: Situating and Stabilizing the Default Persona of Language Models]] (Interpretability, 2026-01-19)
