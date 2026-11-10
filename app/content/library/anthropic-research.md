@@ -279,7 +279,7 @@ The remaining items, in order of publication, with Anthropic's team label. Each 
 - [[automated-alignment-researchers|Automated Alignment Researchers: Using large language models to scale scalable oversight]] (Alignment, 2026-04-14)
 - [[announcing-the-anthropic-economic-index-survey|Announcing the Anthropic Economic Index Survey]] (Economic Research, 2026-04-22)
 - [[what-81-000-people-told-us-about-the-economics-of-ai|What 81,000 people told us about the economics of AI]] (Economic Research, 2026-04-22)
-- [[biomysterybench|Evaluating Claude’s bioinformatics research capabilities with BioMysteryBench]] (Science, 2026-04-29)
+- [[biomysterybench|Evaluating Claude's bioinformatics research capabilities with BioMysteryBench]] (Science, 2026-04-29)
 - [[how-people-ask-claude-for-personal-guidance|How people ask Claude for personal guidance]] (Societal Impacts, 2026-04-30)
 - [[natural-language-autoencoders|Natural Language Autoencoders: Turning Claude's thoughts into text]] (Interpretability, 2026-05-07)
 - [[donating-our-open-source-alignment-tool|Donating our open-source alignment tool]] (Alignment, 2026-05-07)
