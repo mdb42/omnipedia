@@ -130,7 +130,7 @@ Methods that find structure in data without labels: groups of similar instances,
 
 ## Decision Trees
 
-Trees predict by asking a sequence of yes-or-no questions about the inputs. They are easy to read, handle numbers and categories alike, and are the building block of the strongest ensemble methods. The topic covers trees for numeric and categorical outcomes and the random forest.
+Trees predict by asking a sequence of yes-or-no questions about the inputs. They are easy to read, handle numbers and categories alike, and are the building block of the strongest ensemble methods. The topic derives how a tree chooses its splits, by residual sum of squares for numeric outcomes and by the Gini index or entropy for categories, how a large tree is pruned back by cost-complexity pruning and cross-validation, and why averaging many decorrelated trees in a random forest reduces their variance. The examples include breast cancer biopsies, the diabetes study, the Challenger flights and a three-class wine data set.
 
 - [[introduction-to-decision-trees|Introduction to Decision Trees]]
 - [[regression-trees|Regression Trees]]
