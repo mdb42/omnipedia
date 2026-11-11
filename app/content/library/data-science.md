@@ -110,7 +110,7 @@ A model is only as good as the evidence that it works on data it has not seen. T
 
 ## Supervised Learning
 
-Methods that learn from labeled examples to predict a label or a number for new ones. After an overview of the setup, the topic covers three classifiers built on different ideas: nearness, probability and a separating margin. Naive Bayes is covered by the course wiki's article, written for text.
+Methods that learn from labeled examples to predict a label or a number for new ones. The overview derives the best possible predictions, the regression function and the Bayes classifier, and computes the Bayes error rate of a simulated problem that the later articles use as a benchmark. Three classifiers built on different ideas follow: nearness, probability and a separating margin. k-nearest neighbors is worked with distances, scaling, weighted votes and the curse of dimensionality computed; support vector machines are derived from the maximal margin to soft margins and kernels. Naive Bayes is covered by the course wiki's article, written for text, and the overview works its Gaussian version for measurements by hand on the wine data.
 
 - [[introduction-to-supervised-learning|Introduction to Supervised Learning]]
 - [[k-nearest-neighbors|K-Nearest Neighbors]]
