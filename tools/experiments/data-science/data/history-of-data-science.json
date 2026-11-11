@@ -1,0 +1,112 @@
+{
+ "graunt": {
+  "deaths_20y": 229250,
+  "pct_dead_before_6": 36,
+  "life_table_start": 100,
+  "dead_by_6": 36,
+  "alive_at_76": 1
+ },
+ "nightingale": {
+  "deaths": 5359,
+  "wounds": 373,
+  "disease": 4986,
+  "zymotic": 4465,
+  "zymotic_share_of_disease": 0.8955074207781789,
+  "zymotic_share_of_all": 0.8331778316850159,
+  "disease_to_wounds": 13.367292225201073
+ },
+ "snow": {
+  "Southwark and Vauxhall": {
+   "houses": 40046,
+   "deaths": 1263,
+   "printed_rate": 315,
+   "recomputed_rate": 315.3873045997103
+  },
+  "Lambeth": {
+   "houses": 26107,
+   "deaths": 98,
+   "printed_rate": 37,
+   "recomputed_rate": 37.537825104378136
+  },
+  "Rest of London": {
+   "houses": 256423,
+   "deaths": 1422,
+   "printed_rate": 59,
+   "recomputed_rate": 55.45524387437944
+  },
+  "ratio_printed": 8.513513513513514,
+  "ratio_recomputed": 8.401853429780243
+ },
+ "timeline": [
+  [
+   1662,
+   "Graunt: Bills of Mortality",
+   0
+  ],
+  [
+   1855,
+   "Snow: cholera and water supply",
+   1
+  ],
+  [
+   1858,
+   "Nightingale: army mortality",
+   0
+  ],
+  [
+   1962,
+   "Tukey: \"The Future of Data Analysis\"",
+   1
+  ],
+  [
+   1966,
+   "Naur: \"datalogy\"",
+   0
+  ],
+  [
+   1974,
+   "Naur: \"data science\" (dealing with data)",
+   1
+  ],
+  [
+   1993,
+   "Chambers: \"greater statistics\"",
+   0
+  ],
+  [
+   1997,
+   "Wu: \"Statistics = Data Science?\"",
+   1
+  ],
+  [
+   2000,
+   "CRISP-DM 1.0 guide",
+   0
+  ],
+  [
+   2001,
+   "Cleveland: action plan; Breiman: two cultures",
+   1
+  ],
+  [
+   2008,
+   "Patil and Hammerbacher: \"data scientist\"",
+   0
+  ],
+  [
+   2012,
+   "Davenport and Patil, HBR",
+   1
+  ],
+  [
+   2015,
+   "First U.S. Chief Data Scientist",
+   0
+  ],
+  [
+   2017,
+   "Donoho: \"50 Years of Data Science\"",
+   1
+  ]
+ ]
+}
