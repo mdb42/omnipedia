@@ -53,7 +53,7 @@ The language for reasoning about uncertainty. How samples are drawn and what the
 
 ## SQL for Data Science
 
-Much of the world's structured data lives in relational databases, and SQL is how it is retrieved. The topic moves from the relational model through filtering, aggregation, joins and subqueries to running queries from Python.
+Much of the world's structured data lives in relational databases, and SQL is how it is retrieved. The topic moves from the relational model through filtering, aggregation, joins and subqueries to running queries from Python, on one database built from eleven NHANES 2017-2018 tables in SQLite. It starts from Codd's 1970 paper and normalizes the survey's prescription file, which stores one diagnosis 2,483 times, into first, second and third normal form. The later articles keep returning to NULL and SQL's three-valued logic, which makes a condition and its negation together miss 1,231 people and a `NOT IN` query return nothing at all, and to the number of rows a join produces, which decides whether a mean blood pressure is computed per person or per pill. Along the way the queries reproduce the grouped means computed in pandas in [[grouping-and-pivot-tables|Exploring Data with Groups and Pivot Tables]] to the hundredth, demonstrate SQL injection on a copy of the database, and note where SQLite, PostgreSQL, MySQL and SQL Server differ.
 
 - [[relational-databases|Relational Databases]]
 - [[simple-sql-queries|Simple SQL Queries]]

@@ -1,0 +1,396 @@
+{
+ "schema": {
+  "race": {
+   "rows": 6,
+   "cols": [
+    [
+     "code",
+     "INTEGER",
+     1
+    ],
+    [
+     "label",
+     "TEXT",
+     0
+    ]
+   ],
+   "fks": []
+  },
+  "person": {
+   "rows": 9254,
+   "cols": [
+    [
+     "seqn",
+     "INTEGER",
+     1
+    ],
+    [
+     "sex",
+     "TEXT",
+     0
+    ],
+    [
+     "age",
+     "INTEGER",
+     0
+    ],
+    [
+     "race",
+     "INTEGER",
+     0
+    ],
+    [
+     "status",
+     "INTEGER",
+     0
+    ],
+    [
+     "education",
+     "INTEGER",
+     0
+    ],
+    [
+     "income_ratio",
+     "REAL",
+     0
+    ]
+   ],
+   "fks": [
+    [
+     "race",
+     "race",
+     "code"
+    ]
+   ]
+  },
+  "exam": {
+   "rows": 8704,
+   "cols": [
+    [
+     "seqn",
+     "INTEGER",
+     1
+    ],
+    [
+     "weight",
+     "REAL",
+     0
+    ],
+    [
+     "height",
+     "REAL",
+     0
+    ],
+    [
+     "bmi",
+     "REAL",
+     0
+    ],
+    [
+     "waist",
+     "REAL",
+     0
+    ]
+   ],
+   "fks": [
+    [
+     "seqn",
+     "person",
+     "seqn"
+    ]
+   ]
+  },
+  "bp_reading": {
+   "rows": 19959,
+   "cols": [
+    [
+     "seqn",
+     "INTEGER",
+     1
+    ],
+    [
+     "reading",
+     "INTEGER",
+     2
+    ],
+    [
+     "sbp",
+     "REAL",
+     0
+    ],
+    [
+     "dbp",
+     "REAL",
+     0
+    ]
+   ],
+   "fks": [
+    [
+     "seqn",
+     "exam",
+     "seqn"
+    ]
+   ]
+  },
+  "lab": {
+   "rows": 7435,
+   "cols": [
+    [
+     "seqn",
+     "INTEGER",
+     1
+    ],
+    [
+     "chol",
+     "REAL",
+     0
+    ],
+    [
+     "hdl",
+     "REAL",
+     0
+    ],
+    [
+     "hba1c",
+     "REAL",
+     0
+    ]
+   ],
+   "fks": [
+    [
+     "seqn",
+     "exam",
+     "seqn"
+    ]
+   ]
+  },
+  "smoking": {
+   "rows": 6724,
+   "cols": [
+    [
+     "seqn",
+     "INTEGER",
+     1
+    ],
+    [
+     "smq020",
+     "INTEGER",
+     0
+    ],
+    [
+     "smq040",
+     "INTEGER",
+     0
+    ]
+   ],
+   "fks": [
+    [
+     "seqn",
+     "person",
+     "seqn"
+    ]
+   ]
+  },
+  "questionnaire": {
+   "rows": 9254,
+   "cols": [
+    [
+     "seqn",
+     "INTEGER",
+     1
+    ],
+    [
+     "health",
+     "INTEGER",
+     0
+    ],
+    [
+     "rx_use",
+     "INTEGER",
+     0
+    ]
+   ],
+   "fks": [
+    [
+     "seqn",
+     "person",
+     "seqn"
+    ]
+   ]
+  },
+  "drug": {
+   "rows": 666,
+   "cols": [
+    [
+     "drug_id",
+     "TEXT",
+     1
+    ],
+    [
+     "name",
+     "TEXT",
+     0
+    ]
+   ],
+   "fks": []
+  },
+  "prescription": {
+   "rows": 14434,
+   "cols": [
+    [
+     "rx_id",
+     "INTEGER",
+     1
+    ],
+    [
+     "seqn",
+     "INTEGER",
+     0
+    ],
+    [
+     "drug_id",
+     "TEXT",
+     0
+    ],
+    [
+     "days",
+     "INTEGER",
+     0
+    ]
+   ],
+   "fks": [
+    [
+     "drug_id",
+     "drug",
+     "drug_id"
+    ],
+    [
+     "seqn",
+     "person",
+     "seqn"
+    ]
+   ]
+  },
+  "condition": {
+   "rows": 241,
+   "cols": [
+    [
+     "icd10",
+     "TEXT",
+     1
+    ],
+    [
+     "description",
+     "TEXT",
+     0
+    ]
+   ],
+   "fks": []
+  },
+  "rx_reason": {
+   "rows": 15565,
+   "cols": [
+    [
+     "rx_id",
+     "INTEGER",
+     1
+    ],
+    [
+     "position",
+     "INTEGER",
+     2
+    ],
+    [
+     "icd10",
+     "TEXT",
+     0
+    ]
+   ],
+   "fks": [
+    [
+     "icd10",
+     "condition",
+     "icd10"
+    ],
+    [
+     "rx_id",
+     "prescription",
+     "rx_id"
+    ]
+   ]
+  }
+ },
+ "raw": {
+  "rows": 19643,
+  "cols": 13,
+  "people": 9254,
+  "used_rows": 14434,
+  "users": 4045,
+  "max_rows": 22,
+  "second": 1070,
+  "third": 187,
+  "combo": 1073,
+  "hyp": 2483,
+  "cells": 255359,
+  "norm_cells": 106245
+ },
+ "integrity": {
+  "dup_pk": "IntegrityError: UNIQUE constraint failed: drug.drug_id",
+  "orphan_on": "IntegrityError: FOREIGN KEY constraint failed",
+  "null_name": "IntegrityError: NOT NULL constraint failed: drug.name",
+  "orphan_off": "OK",
+  "fk_check": [
+   [
+    "prescription",
+    14435,
+    "person",
+    1
+   ]
+  ],
+  "null_pk_rows": 2
+ },
+ "multiset": {
+  "rows": 9254,
+  "distinct": 2,
+  "female": 4697
+ },
+ "order": {
+  "before": [
+   [
+    94117,
+    74.8
+   ],
+   [
+    97938,
+    86.2
+   ],
+   [
+    100082,
+    72.6
+   ],
+   [
+    102778,
+    84.4
+   ]
+  ],
+  "after": [
+   [
+    100082,
+    72.6
+   ],
+   [
+    94117,
+    74.8
+   ],
+   [
+    102778,
+    84.4
+   ],
+   [
+    97938,
+    86.2
+   ]
+  ]
+ },
+ "typing": "IntegrityError: cannot store TEXT value in REAL column exam_strict.weight"
+}

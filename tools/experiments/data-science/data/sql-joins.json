@@ -1,0 +1,14 @@
+{
+ "venn": {
+  "smoking": 6724,
+  "lab": 7435,
+  "inner": 6401,
+  "left": 6724,
+  "right": 7435,
+  "full": 7758,
+  "smoking_only": 323,
+  "lab_only": 1034
+ },
+ "emulated_equal": true,
+ "old_sqlite": "SQLite 3.38.4\nOperationalError RIGHT and FULL OUTER JOINs are not currently supported"
+}
