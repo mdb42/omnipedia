@@ -13,8 +13,23 @@
   class is an equal mixture of three round normal distributions (standard deviation 0.6) with the
   centres below, and the classes are equally likely, so the Bayes classifier and its error rate
   can be computed exactly.
+- faithful(): the Old Faithful geyser data as distributed with R (datasets::faithful; Haerdle,
+  1991; see also Azzalini and Bowman, 1990): 272 eruptions, eruption time and waiting time to
+  the next eruption, both in minutes. Downloaded once from the Rdatasets archive
+  (vincentarelbundock.github.io/Rdatasets) into the system temporary directory and checked by
+  SHA-256.
+- holzinger(): nine mental ability tests taken by 301 seventh- and eighth-grade children at two
+  Chicago-area schools (Holzinger and Swineford, 1939), from the Rdatasets copy of sem::HS.data
+  (originally from the MBESS package). The nine are the subset popularised by Joreskog (1969)
+  and shipped as lavaan::HolzingerSwineford1939 (x1-x9; correlations agree to within 0.003):
+  HS.data columns visual, cubes, flags (lavaan's "lozenges"), paragrap, sentence, wordm,
+  addition, counting, straight.
 """
+import csv
+import hashlib
 import json
+import tempfile
+import urllib.request
 from pathlib import Path
 
 import numpy as np
@@ -96,6 +111,19 @@ def mixture_posterior(X):
     return f1 / (f0 + f1)
 
 
+def jsonable(obj):
+    """Convert numpy arrays and scalars inside dicts and lists to plain Python for json."""
+    if isinstance(obj, dict):
+        return {k: jsonable(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [jsonable(v) for v in obj]
+    if isinstance(obj, np.ndarray):
+        return jsonable(obj.tolist())
+    if isinstance(obj, np.generic):
+        return obj.item()
+    return obj
+
+
 def save(slug, obj):
     DATA.mkdir(exist_ok=True)
     path = DATA / f'{slug}.json'
@@ -109,3 +137,53 @@ def ols(X, y):
     b = np.linalg.solve(A.T @ A, A.T @ y)
     f = A @ b
     return b, f, y - f
+
+
+RDATASETS = {
+    'faithful': ('https://vincentarelbundock.github.io/Rdatasets/csv/datasets/faithful.csv',
+                 '5043db1e2c51c8e8fd67e0868c768ae589770cc76ad0ac0c5b7afd1fca31fc57'),
+    'HS.data': ('https://vincentarelbundock.github.io/Rdatasets/csv/sem/HS.data.csv',
+                '8bfa14d52131ccddde6b13d9a40adbebd6f2702de0cca9ee43ecb3d6a7335a64'),
+    'Harman74.cor': ('https://vincentarelbundock.github.io/Rdatasets/csv/datasets/Harman74.cor.csv',
+                     'd60daf81e5581d4feb86ad171ca746c34bec2627e68e1c0cf250b134bb39f94e'),
+}
+
+
+def _rdataset(name):
+    url, sha = RDATASETS[name]
+    path = Path(tempfile.gettempdir()) / f'rdatasets-{name}.csv'
+    if not path.exists():
+        urllib.request.urlretrieve(url, path)
+    got = hashlib.sha256(path.read_bytes()).hexdigest()
+    if got != sha:
+        raise RuntimeError(f'{name}: SHA-256 {got} does not match {sha}; the file changed')
+    with open(path, newline='', encoding='utf-8') as f:
+        return list(csv.DictReader(f))
+
+
+def faithful():
+    """Return an array of shape (272, 2): eruption time, waiting time (minutes)."""
+    return np.array([[float(r['eruptions']), float(r['waiting'])] for r in _rdataset('faithful')])
+
+
+HOLZINGER = [('visual', 'visual perception'), ('cubes', 'cubes'), ('flags', 'lozenges'),
+             ('paragrap', 'paragraph comprehension'), ('sentence', 'sentence completion'),
+             ('wordm', 'word meaning'), ('addition', 'speeded addition'),
+             ('counting', 'speeded counting of dots'),
+             ('straight', 'straight and curved capitals')]
+
+
+def holzinger():
+    """Return (X, names, school): 301 x 9 raw scores, the lavaan-style test names, school names."""
+    rows = _rdataset('HS.data')
+    X = np.array([[float(r[c]) for c, _ in HOLZINGER] for r in rows])
+    return X, [n for _, n in HOLZINGER], [r['school'] for r in rows]
+
+
+def harman74():
+    """Return (names, R): Harman's 24-test correlation matrix for the 145 Grant-White children
+    (R datasets::Harman74.cor), as published, for comparison with holzinger()."""
+    rows = _rdataset('Harman74.cor')
+    names = [r['rownames'] for r in rows]
+    R = np.array([[float(r['cov.' + c]) for c in names] for r in rows])
+    return names, R
