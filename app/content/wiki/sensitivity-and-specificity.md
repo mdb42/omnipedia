@@ -1,0 +1,171 @@
+---
+title: Sensitivity and Specificity
+summary: How the accuracy of a diagnostic or screening test is measured against a reference standard. The 2 x 2 table, sensitivity and specificity as conditional probabilities and why accuracy is a poor summary; what changes when the reference standard is itself a definition, shown by reading the same table with each test as the reference; Wilson intervals and the number of cases a study needs; how sensitivity depends on the severity and make-up of the cases, spectrum bias in studies of severe cases and healthy controls, and verification bias with the Begg-Greenes correction. Worked on HbA1c as a screen for undiagnosed diabetes, defined by fasting glucose, in NHANES adults.
+tags: statistics, biostatistics, diagnostic tests, screening, sensitivity, specificity, reference standard, spectrum bias, verification bias, confidence intervals, diabetes, HbA1c, fasting plasma glucose, NHANES
+topic: screening-and-diagnostic-tests
+---
+
+The National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 drew blood from a subsample of adults who had fasted overnight, and measured two things in it that are used to diagnose diabetes. Fasting plasma glucose (FPG) is the concentration of glucose in the blood after at least eight hours without food. Glycated hemoglobin (HbA1c) is the percentage of hemoglobin that has glucose attached to it; because a red blood cell lives about three months, it reflects average glucose over that period. The American Diabetes Association (ADA) accepts either as a criterion for diabetes: an FPG of 126 mg/dL or more, or an HbA1c of 6.5% or more (ADA, 2025, Table 2.1).
+
+Among the 1,975 adults in that subsample who had never been told by a doctor that they had diabetes, 115 had an FPG of at least 126 mg/dL and 79 had an HbA1c of at least 6.5%. Only 54 met both. Two accepted definitions of the same disease, applied to the same blood, disagree about 86 people. This article asks how well one measurement detects a condition defined by another, and develops the two numbers medicine uses for the answer, sensitivity and specificity. The remaining articles of [[screening-and-diagnostic-tests|this unit]] turn them into the probability that a patient with a given result has the disease, summarize a result by a likelihood ratio, and trace the trade-off between the two numbers as the cut-off moves.
+
+## The test, the condition and the reference standard
+
+Three things have to be fixed before any accuracy can be measured.
+
+- The **index test** is the procedure being evaluated, together with its rule for calling a result positive. Here it is HbA1c, positive at 6.5% or more.
+- The **target condition** is what the test is meant to detect: diabetes not yet diagnosed.
+- The **reference standard** is the best available way of deciding who has the target condition. Here it is a single FPG of 126 mg/dL or more.
+
+The adults studied are those who would be screened in practice: adults without a diagnosis. Of the 2,366 nonpregnant adults aged 18 to 80 who met NHANES's fasting criterion of 8 to 24 hours and had both blood measurements and an answer to the diabetes question, 391 already had a diagnosis and are set aside; their glucose reflects treatment, and nobody screens a person already known to have the disease. The remaining 1,975 adults are treated as a random sample of adults without a diagnosis. NHANES is a complex survey whose sampling weights would be needed for estimates about the U.S. population; as in the other units of this course, the weights are ignored, so the figures describe these adults (NCHS, 2020a, 2020b, 2020c).
+
+The reference standard deserves suspicion before it is used. Diabetes is a disease of chronically raised blood glucose, and its diagnostic criteria are thresholds on glucose measurements, chosen by expert committees. "Diabetes" in this article therefore means "FPG of 126 mg/dL or more on the morning of the NHANES examination," which is a definition rather than an independent fact about the patient. Three consequences follow. First, the ADA does not diagnose diabetes from one abnormal value: without unequivocal hyperglycemia it requires two abnormal results, either the same test on two occasions or two different tests, which may come from the same sample (ADA, 2025, Table 2.1). A single NHANES glucose is not a clinical diagnosis. Second, FPG varies from day to day, so some of the 115 would not meet the threshold on another morning. Third, HbA1c and FPG measure different things (a three-month average and a morning snapshot), so their disagreement is partly a difference between two definitions and not only error in one of them. The ADA acknowledges that the cut-points of the different tests identify groups with incomplete concordance (ADA, 2025). Choosing FPG as the reference is a modeling decision, made here because it lets the methods be shown on real data; a later section reverses it.
+
+## The 2 by 2 table
+
+Each adult falls into one of four cells, according to the test result and the reference standard. Following the layout of the course notes, the test result is in the rows and the reference in the columns:
+
+| HbA1c | FPG $\ge$ 126 (diabetes) | FPG $<$ 126 (no diabetes) | Total |
+|---|---|---|---|
+| $\ge 6.5\%$ (positive) | 54 (true positives, TP) | 25 (false positives, FP) | 79 |
+| $< 6.5\%$ (negative) | 61 (false negatives, FN) | 1,835 (true negatives, TN) | 1,896 |
+| Total | 115 | 1,860 | 1,975 |
+
+The **prevalence** of the condition among the adults tested is $(\mathrm{TP} + \mathrm{FN})/N = 115/1{,}975 = 0.0582$.
+
+Write $D$ for the event that a randomly chosen adult has the condition and $T^+$ and $T^-$ for a positive and a negative test. The two standard measures of accuracy condition on the truth.
+
+**Sensitivity** is the probability that the test is positive in a person who has the condition:
+
+$$\mathrm{Se} = P(T^+ \mid D) = \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FN}} = \frac{54}{115} = 0.4696.$$
+
+**Specificity** is the probability that the test is negative in a person who does not:
+
+$$\mathrm{Sp} = P(T^- \mid D^c) = \frac{\mathrm{TN}}{\mathrm{TN} + \mathrm{FP}} = \frac{1{,}835}{1{,}860} = 0.9866.$$
+
+Their complements are the two error rates. The **false negative rate** $1 - \mathrm{Se} = 0.5304$ is the share of the condition the test misses; the **false positive rate** $1 - \mathrm{Sp} = 0.0134$ is the share of people without the condition it flags. Both denominators are column totals, which is the point of the definitions: sensitivity is computed entirely within the diseased column and specificity entirely within the other, so neither depends on how the population is divided between the two columns. Each is a property of how the test behaves in one kind of person. Yerushalmy (1947), writing on the assessment of diagnosis by X-ray, gave the two quantities the names in use today.
+
+HbA1c at 6.5% is a specific test with low sensitivity. It almost never flags an adult whose fasting glucose is normal, but it misses more than half of the adults whose fasting glucose is in the diabetic range. The figure shows why: the HbA1c values of the two groups overlap, and the threshold sits in the upper tail of the larger group and near the middle of the smaller.
+
+{{figure: hba1c-by-status.svg | HbA1c among the 1,860 adults with FPG below 126 mg/dL (top) and the 115 with FPG of 126 or more (bottom), each as a share of its own group. The dashed line is the 6.5% cut-off; bars to its right are test positives. Almost all of the top group lies left of the line (specificity 0.987), but so does more than half of the bottom group (sensitivity 0.470): the median HbA1c of the cases, 6.4%, is below the cut-off.}}
+
+### Why not accuracy?
+
+The proportion of correct results, $(\mathrm{TP} + \mathrm{TN})/N = 1{,}889/1{,}975 = 0.9565$, looks impressive. A "test" that calls everybody negative is correct for all 1,860 adults without the condition, an accuracy of $0.9418$. Accuracy is a weighted average of sensitivity and specificity, $\pi\,\mathrm{Se} + (1 - \pi)\,\mathrm{Sp}$ with $\pi$ the prevalence, and when the condition is uncommon the weight falls almost entirely on specificity. It hides exactly the failure that matters in screening, the missed cases, and it changes with prevalence even when the test does not. The library's [[binary-classification-metrics|Binary Classification Metrics]] makes the same point for machine-learning classifiers, and the course wiki's [[classification-evaluation|Evaluating Classifiers]] gives the information retrieval vocabulary, in which sensitivity is called recall.
+
+## The same table, read the other way
+
+Suppose instead that HbA1c of 6.5% or more is taken as the definition of diabetes and FPG is the test under evaluation. Nothing in the data changes; the table is transposed. The sensitivity of FPG is now the share of the HbA1c-positive adults whom FPG also flags, $54/79 = 0.6835$, and its specificity is $1{,}835/1{,}896 = 0.9678$.
+
+| Index test | Reference | Sensitivity | Specificity |
+|---|---|---|---|
+| HbA1c $\ge 6.5\%$ | FPG $\ge 126$ | 0.470 | 0.987 |
+| FPG $\ge 126$ | HbA1c $\ge 6.5\%$ | 0.684 | 0.968 |
+
+Each test looks imperfect when the other is called the truth: HbA1c misses 53% of the adults whose FPG is diabetic, and FPG misses 32% of the adults whose HbA1c is, while whichever test is chosen as the reference is perfect by definition. Neither statement is wrong; each is a statement about agreement with a chosen reference. When the reference is itself a measurement with error, every disagreement is booked as an error of the index test, so an imperfect reference makes a test look worse than it is, and a test that shares the reference's errors (for example, a second glucose measurement taken the same morning) can look better than it is. Reports of diagnostic accuracy should therefore always name the reference standard, and claims such as "HbA1c misses half of diabetes" should be read as "HbA1c at 6.5% misses about half of the adults whose single fasting glucose is 126 or more." Where no test is an acceptable reference, latent class models estimate the accuracy of several tests at once by treating the true state as unobserved; they are beyond this course.
+
+## Confidence intervals
+
+Sensitivity and specificity are proportions, each estimated from its own column. Sensitivity is $x = 54$ successes in $n = 115$ trials, where $n$ is the number of people with the condition, not the size of the study. All the methods of [[confidence-intervals-for-a-proportion|Confidence Intervals for a Proportion]] apply, and so do its warnings. The Wald interval $\hat{p} \pm 1.96\sqrt{\hat{p}(1-\hat{p})/n}$ covers less often than it claims when $n$ is small or $\hat{p}$ is near 0 or 1, both common for accuracy estimates; Wilson's score interval does not have that defect.
+
+| Measure | Estimate | Wald 95% | Wilson 95% |
+|---|---|---|---|
+| Sensitivity, $54/115$ | 0.4696 | (0.3784, 0.5608) | (0.3808, 0.5603) |
+| Specificity, $1{,}835/1{,}860$ | 0.9866 | (0.9813, 0.9918) | (0.9802, 0.9909) |
+| Sensitivity, ages 18–39, $6/12$ | 0.500 | (0.217, 0.783) | (0.254, 0.746) |
+
+With 115 cases the two methods nearly agree for sensitivity. For specificity, close to 1, the Wilson interval is shifted downward, because a proportion near 1 is more uncertain below than above. For the 12 cases aged 18 to 39 both intervals are centered on 0.5 and very wide, Wald's wider still; with so few cases neither says more than that the sensitivity in this group lies somewhere between about a quarter and three quarters.
+
+The width of the sensitivity interval depends on the number of cases, and in a screening population cases are scarce. Solving $1.96\sqrt{p(1-p)/n} = h$ for $n$ gives the number of cases needed for a margin of error $h$: with $p = 0.470$ it is 383 cases for $h = 0.05$ and 96 for $h = 0.10$. At a prevalence of 5.8%, collecting 383 cases means screening about 6,578 adults. A study that wants a precise sensitivity in a low-prevalence setting must be large, or must recruit cases separately, which brings the problem of the next section.
+
+## What sensitivity depends on
+
+Sensitivity and specificity do not depend on the prevalence, but they are not fixed properties of a test either. Sensitivity is an average over the people who have the condition, and if the test detects some of them more easily than others, the average depends on who they are.
+
+Splitting the 115 cases by their fasting glucose shows how strongly the case mix matters:
+
+| FPG of the case (mg/dL) | Cases | HbA1c $\ge 6.5\%$ | Sensitivity (Wilson 95%) | Median HbA1c |
+|---|---|---|---|---|
+| 126–139 | 59 | 15 | 0.254 (0.161, 0.378) | 6.1% |
+| 140–179 | 39 | 24 | 0.615 (0.459, 0.751) | 6.8% |
+| 180 and over | 17 | 15 | 0.882 (0.657, 0.967) | 8.7% |
+
+HbA1c detects severe hyperglycemia reliably and mild hyperglycemia rarely. Half of the screen-detected cases are mild, so the overall sensitivity is low. In a population where undiagnosed diabetes is typically found late and severe, the same test would be far more sensitive.
+
+By age the differences are smaller. Sensitivity is 0.500 (6 of 12) at ages 18 to 39, 0.439 (18 of 41) at 40 to 59 and 0.484 (30 of 62) at 60 and over, and the intervals overlap heavily. Specificity is higher in the youngest group, 0.9945 (727 of 731), than at 40 to 59, 0.9813 (576 of 587), or at 60 and over, 0.9815 (532 of 542): adults over 40 whose fasting glucose is below the threshold cross 6.5% more often than younger ones. The course notes write this dependence as $\mathrm{Sensitivity}(x) = P(T^+ \mid D, X = x)$ for a patient characteristic $x$, which is the right way to think of it. A reported sensitivity is an average over the case mix of the study that produced it.
+
+{{figure: sensitivity-spectrum.svg | Sensitivity of HbA1c at 6.5% with 95% Wilson intervals. By age group it barely changes; by the fasting glucose of the case it rises from 0.25 to 0.88; and among adults already diagnosed whose FPG is 126 or more, a group of severe cases, it is 0.84. The count of positives over cases is at the right.}}
+
+### Spectrum bias
+
+The dependence becomes a bias when a study of a test recruits a different spectrum of patients from the one in which the test will be used. The cheapest design for a new test collects clear cases, often from a specialty clinic, and clear non-cases, often healthy volunteers, and tests both: a diagnostic case-control study. Ransohoff and Feinstein (1978) drew attention to the problem under the name of the "spectrum" of patients studied, and it is now usually called **spectrum bias**.
+
+The NHANES data can imitate the design. Take as cases the 264 adults who had already been diagnosed with diabetes and whose fasting glucose was still 126 or more (median FPG 165 mg/dL, median HbA1c 7.55%), and as controls the 444 adults aged 18 to 39 with no diagnosis and an FPG below 100, the normal range. HbA1c at 6.5% is positive in 223 of the cases and negative in 443 of the controls:
+
+| Design | Sensitivity | Specificity |
+|---|---|---|
+| Screening population (1,975 adults) | 0.470 (0.381, 0.560) | 0.9866 (0.9802, 0.9909) |
+| Severe cases and young healthy controls | 0.845 (0.796, 0.883) | 0.9977 (0.9874, 0.9996) |
+
+These cases imitate the design only roughly. Most adults with a diagnosis are being treated, and treatment lowers both glucose and HbA1c, so the cases are the diagnosed adults whose glucose stayed high, treated or not, and their HbA1c reflects months of treatment as well as the disease. The comparison shows the direction and rough size of the bias, not the accuracy a particular case-control study would report.
+
+The test has not changed. The cases are easier to detect because they are further from the threshold, and the controls are easier to clear because the hard non-cases, older adults with glucose just below the diabetic range, were left out. A reader who took the second row to a screening program would expect HbA1c to catch 84% of undiagnosed diabetes and would find it catches under half. The defense is in the design: evaluate a test in a consecutive or random series of the patients in whom it will be used, as the NHANES screening population does, and report the spectrum of the patients studied.
+
+### Verification bias
+
+A second bias arises when the reference standard is not applied to everyone. In clinical studies the reference is often costly or invasive (a biopsy, an angiogram), and clinicians tend to order it for patients whose index test was positive. If only the verified patients are analyzed, the cases that the test missed are mostly never found, and the test looks more sensitive than it is. This is **verification bias**, also called work-up bias.
+
+NHANES measured FPG on everyone, so its data have no verification bias; the script imposes an invented verification rule on them to show the effect. Every adult with a positive HbA1c was "verified" by having the FPG reference recorded, and each adult with a negative HbA1c was verified with probability 0.10. Over 30 seeds, the sensitivity computed from the verified adults alone had a median of 0.900 (interquartile range 0.885 to 0.915), nearly double the true 0.470, while specificity fell to a median of 0.880 (0.875 to 0.885), because all 25 false positives were kept and only a tenth of the 1,835 true negatives.
+
+Begg and Greenes (1983) gave the correction for the case where the decision to verify depends only on the test result. Within each test result, the verified patients are then a random sample of all patients with that result, so $P(D \mid T^+)$ and $P(D \mid T^-)$ can be estimated from the verified patients, while $P(T^+)$ can be estimated from everyone tested. Bayes' theorem, from [[conditional-probability-and-total-probability|Conditional Probability and the Law of Total Probability]], recombines them:
+
+$$\mathrm{Se} = P(T^+ \mid D) = \frac{P(T^+)\,P(D \mid T^+)}{P(T^+)\,P(D \mid T^+) + P(T^-)\,P(D \mid T^-)},$$
+
+and similarly for specificity with $D^c$ in place of $D$. In the simulation the corrected sensitivity had a median of 0.481 (0.438 to 0.518) and the corrected specificity 0.9866, centered on the true values; the spread in sensitivity comes from estimating $P(D \mid T^-)$ from about 190 verified negatives. The correction fails if verification also depends on something related to disease that the analyst does not see, such as how ill the patient looked.
+
+## Screening and confirmation
+
+Which property matters more depends on what the test is for. A **screening test** is applied to people without symptoms to find those who should be examined further; a missed case may not be found again for years, while a false positive costs a confirmatory test, so screening favors sensitivity. A **confirmatory test** is applied to people who screened positive, to decide on a diagnosis and treatment; a false positive now means a wrong diagnosis, so it favors specificity. The ADA's rule that a diagnosis needs two abnormal results is a confirmation step of this kind (ADA, 2025).
+
+On that view HbA1c at 6.5% is a poor screen and a reasonable confirmer: positive results are usually confirmed by fasting glucose, but most cases are missed. A lower HbA1c cut-off, such as the prediabetes boundary of 5.7%, trades specificity for sensitivity; [[roc-curves-for-diagnostic-tests|ROC Curves for Diagnostic Tests]] traces that trade-off over every cut-off. Whether a positive result means the person probably has the condition is a different question, which sensitivity and specificity cannot answer by themselves; it is the subject of [[predictive-values-and-bayes-theorem|Predictive Values and Bayes' Theorem]].
+
+## Corrections to the course notes
+
+The unit's notes define sensitivity and specificity, the 2 by 2 table and the false positive rate as here, and their list of the factors that move sensitivity (disease stage, patient characteristics, laboratory conditions) and their call to account for spectrum bias agree with the sections above. Their confidence interval for sensitivity is the Wald interval $p \pm 1.96\sqrt{p(1-p)/n}$ with $n$ the number of diseased people; that is correct as an approximation, and stated more precisely, it is unreliable for the small numbers of cases and the proportions near 1 typical of accuracy studies, where the Wilson interval is the better choice. The notes' formula for the probability that at least one of several tests detects a case, $1 - \prod(1 - \mathrm{Se}_i)$, holds when the tests' results are independent within the diseased; [[likelihood-ratios-for-diagnostic-tests|Likelihood Ratios for Diagnostic Tests]] shows how far that can fail for two real measurements.
+
+## Summary
+
+| Quantity | Definition | Here |
+|---|---|---|
+| Prevalence | $(\mathrm{TP} + \mathrm{FN})/N$ | 0.0582 |
+| Sensitivity | $P(T^+ \mid D) = \mathrm{TP}/(\mathrm{TP} + \mathrm{FN})$ | 0.470 |
+| Specificity | $P(T^- \mid D^c) = \mathrm{TN}/(\mathrm{TN} + \mathrm{FP})$ | 0.987 |
+| False negative rate | $1 - \mathrm{Se}$ | 0.530 |
+| False positive rate | $1 - \mathrm{Sp}$ | 0.013 |
+| Accuracy | $\pi\,\mathrm{Se} + (1 - \pi)\,\mathrm{Sp}$ | 0.956 |
+
+## In Python
+
+```python
+from scipy.stats import binomtest
+
+tp, fp, fn, tn = 54, 25, 61, 1835            # HbA1c >= 6.5% against FPG >= 126 mg/dL
+for name, x, n in [('sensitivity', tp, tp + fn), ('specificity', tn, tn + fp)]:
+    ci = binomtest(x, n).proportion_ci(confidence_level=0.95, method='wilson')
+    print(name, round(x / n, 4), round(ci.low, 4), round(ci.high, 4))
+# sensitivity 0.4696 0.3808 0.5603
+# specificity 0.9866 0.9802 0.9909
+```
+
+Every number in this article is computed by `tools/experiments/applied-statistics/sensitivity-and-specificity.py` in the site's repository, from the NHANES files loaded by `screendata.py`; the intervals were checked against scipy 1.15.2.
+
+## References
+
+- American Diabetes Association Professional Practice Committee (2025). 2. Diagnosis and classification of diabetes: Standards of Care in Diabetes–2025. *Diabetes Care*, 48(Suppl. 1), S27–S49. https://doi.org/10.2337/dc25-S002
+- Begg, C. B., and Greenes, R. A. (1983). Assessment of diagnostic tests when disease verification is subject to selection bias. *Biometrics*, 39(1), 207–215.
+- National Center for Health Statistics (2020a). *NHANES 2017–2018 Laboratory Data: Plasma Fasting Glucose (GLU_J)*. Data documentation and codebook. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/GLU_J.htm
+- National Center for Health Statistics (2020b). *NHANES 2017–2018 Laboratory Data: Glycohemoglobin (GHB_J)*. Data documentation and codebook. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/GHB_J.htm
+- National Center for Health Statistics (2020c). *National Health and Nutrition Examination Survey 2017–2018*: DEMO_J and DIQ_J data files. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
+- Pagano, M., Gauvreau, K., and Mattie, H. (2022). *Principles of Biostatistics* (3rd ed.). CRC Press. The course text.
+- Ransohoff, D. F., and Feinstein, A. R. (1978). Problems of spectrum and bias in evaluating the efficacy of diagnostic tests. *New England Journal of Medicine*, 299(17), 926–930.
+- Yerushalmy, J. (1947). Statistical problems in assessing methods of medical diagnosis, with special reference to X-ray techniques. *Public Health Reports*, 62(40), 1432–1449.
