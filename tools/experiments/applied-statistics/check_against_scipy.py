@@ -2,7 +2,8 @@
 
 Run with a Python that has scipy (the experiment scripts themselves do not need it):
     python tools/experiments/applied-statistics/check_against_scipy.py
-Prints the largest absolute differences; all should be below 1e-9.
+Prints the largest absolute differences; all should be below 1e-9, except the studentized
+range (below 1e-7 for the CDF and 1e-6 for quantiles).
 """
 import os
 import sys
@@ -50,3 +51,11 @@ for d, n1, n2 in [(0.2378, 278, 278), (0.5, 64, 64), (1.0, 10, 20)]:
     c = stats.t.ppf(0.975, df)
     ref = stats.nct.sf(c, df, nc) + stats.nct.cdf(-c, df, nc)
     print(f'two-sample power d={d}, n=({n1},{n2}): statdata {sd.two_sample_t_power(d, n1, n2, 0.05):.10f} scipy {ref:.10f}')
+
+worst_r = worst_rq = 0.0
+for k, df in [(2, 10), (3, 12), (4, 36), (6, 20), (8, 72), (4, 5), (10, 200)]:
+    for x in [1.0, 2.5, 3.8, 5.0]:
+        worst_r = max(worst_r, abs(sd.ptukey(x, k, df) - stats.studentized_range.cdf(x, k, df)))
+    worst_rq = max(worst_rq, abs(sd.qtukey(0.95, k, df) - stats.studentized_range.ppf(0.95, k, df)))
+print(f'max |studentized range cdf diff| = {worst_r:.2e} (interpolated normal table; below 1e-7); '
+      f'max |0.95 quantile diff| = {worst_rq:.2e}')
