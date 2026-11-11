@@ -1,0 +1,94 @@
+"""Every computed example in the wiki article "Basic Properties of Rings"
+(app/content/wiki/basic-properties-of-rings.md). Plain Python, no randomness.
+
+Run with the system Python:
+    python tools/experiments/abstract-algebra/basic-properties-of-rings.py
+"""
+from fractions import Fraction as F
+from itertools import product
+
+
+def mul(A, B):
+    return tuple(tuple(sum(A[i][k] * B[k][j] for k in range(2)) for j in range(2)) for i in range(2))
+
+
+def add(*Ms):
+    return tuple(tuple(sum(M[i][j] for M in Ms) for j in range(2)) for i in range(2))
+
+
+def scal(c, A):
+    return tuple(tuple(c * x for x in row) for row in A)
+
+
+def neg(A):
+    return scal(-1, A)
+
+
+I = ((1, 0), (0, 1))
+
+print('== (-1)(-1) = 1 in Z_21: 20 * 20 =', 20 * 20, '=', f'21*{400 // 21} + {400 % 21}')
+print('   (-a)(-b) = ab in Z_21 for all a, b:',
+      all(((21 - a) % 21) * ((21 - b) % 21) % 21 == a * b % 21 for a in range(21) for b in range(21)))
+
+print('\n== Sign rules in matrices: A(-B) = -(AB) = (-A)B and (-A)(-B) = AB')
+A = ((1, 1), (0, 1))
+B = ((1, 0), (1, 1))
+print('  A =', A, ' B =', B)
+print('  AB =', mul(A, B), ' BA =', mul(B, A))
+print('  A(-B) =', mul(A, neg(B)), ' (-A)B =', mul(neg(A), B), ' (-A)(-B) =', mul(neg(A), neg(B)))
+
+print('\n== (A + B)^2 versus A^2 + 2AB + B^2')
+S = add(A, B)
+print('  A + B =', S, ' (A + B)^2 =', mul(S, S))
+print('  A^2 =', mul(A, A), ' B^2 =', mul(B, B))
+print('  A^2 + 2AB + B^2 =', add(mul(A, A), scal(2, mul(A, B)), mul(B, B)))
+print('  A^2 + AB + BA + B^2 =', add(mul(A, A), mul(A, B), mul(B, A), mul(B, B)))
+
+print('\n== Multiples and powers: in Z_21, 5 * 4 (as 4+4+4+4+4) and 4^3')
+print('  5*4 =', 5 * 4 % 21, ' 4^3 =', 4 ** 3 % 21, ' (-5)*4 =', (-5 * 4) % 21, ' = -(5*4):', (-(5 * 4)) % 21)
+print('  rules (m + n)a = ma + na, m(na) = (mn)a, n(a + b) = na + nb hold mod 21 for m, n in -5..5, a, b in Z_21:',
+      all(((m + n) * a) % 21 == (m * a + n * a) % 21 and (m * (n * a)) % 21 == (m * n * a) % 21
+          and (n * (a + b)) % 21 == (n * a + n * b) % 21
+          for m in range(-5, 6) for n in range(-5, 6) for a in range(21) for b in range(21)))
+
+print('\n== A unit in M_2(R): C = [[3, 1], [4, 2]]')
+C = ((F(3), F(1)), (F(4), F(2)))
+det = C[0][0] * C[1][1] - C[0][1] * C[1][0]
+Cinv = ((C[1][1] / det, -C[0][1] / det), (-C[1][0] / det, C[0][0] / det))
+print('  det =', det, ' inverse =', [[str(x) for x in r] for r in Cinv])
+print('  C Cinv =', [[str(x) for x in r] for r in mul(C, Cinv)], ' Cinv C =', [[str(x) for x in r] for r in mul(Cinv, C)])
+
+print('\n== Zero divisors in M_2(R): D = [[1, 2], [2, 4]], E = [[2, -2], [-1, 1]]')
+D = ((1, 2), (2, 4))
+E = ((2, -2), (-1, 1))
+print('  DE =', mul(D, E), ' det D =', D[0][0] * D[1][1] - D[0][1] * D[1][0], ' det E =', E[0][0] * E[1][1] - E[0][1] * E[1][0])
+
+print('\n== Gaussian integers: units, by search over |a|, |b| <= 20')
+def gmul(z, w):
+    (a, b), (c, d) = z, w
+    return (a * c - b * d, a * d + b * c)
+box = [(a, b) for a in range(-20, 21) for b in range(-20, 21)]
+units = sorted({z for z in box for w in box if gmul(z, w) == (1, 0)})
+print('  units found:', units)
+N = lambda z: z[0] ** 2 + z[1] ** 2
+z, w = (2, 1), (1, -1)
+print('  z = 2 + i, w = 1 - i: zw =', gmul(z, w), ' N(z), N(w), N(zw) =', N(z), N(w), N(gmul(z, w)))
+print('  N(zw) = N(z)N(w) for all z, w with |a|, |b| <= 6:',
+      all(N(gmul(z, w)) == N(z) * N(w) for z in product(range(-6, 7), repeat=2) for w in product(range(-6, 7), repeat=2)))
+print('  1/(2 + i) =', 1 / complex(2, 1), '(not a Gaussian integer)')
+
+print('\n== Functions R -> R: f(x) = |x| + x and g(x) = |x| - x')
+xs = [x / 4 for x in range(-40, 41)]
+f = lambda x: abs(x) + x
+g = lambda x: abs(x) - x
+print('  max |f(x) g(x)| on a grid from -10 to 10:', max(abs(f(x) * g(x)) for x in xs))
+print('  f(3), g(3), f(-3), g(-3):', f(3), g(3), f(-3), g(-3))
+u = lambda x: x * x + 1
+print('  u(x) = x^2 + 1 and its reciprocal 1/(x^2 + 1) at x = 0, 1, 2:', [(u(x), F(1, u(x))) for x in (0, 1, 2)])
+print('  for comparison, the inverse function of h(x) = 2x + 1 is (x - 1)/2; h(3) =', 2 * 3 + 1,
+      ', reciprocal 1/h(3) =', F(1, 7), ', inverse function at 3:', F(3 - 1, 2))
+
+print('\n== Group of units of Z_21: closed under products (spot: 4 * 5 = 20) and inverses')
+U = [a for a in range(1, 21) if any(a * x % 21 == 1 for x in range(21))]
+print('  units:', U, len(U))
+print('  closed under multiplication:', all(a * b % 21 in U for a in U for b in U))
