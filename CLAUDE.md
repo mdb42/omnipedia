@@ -74,6 +74,10 @@ Personal site (Flask) hosted on Azure App Service as `Omniverse`.
 - `tools/` — local-only development tooling, never deployed.
   - `tools/vault/` — scripts that maintain the Obsidian vault. Vault locations live in
     `tools/vault/vault_paths.py`; update it if the vault is reorganized.
+  - `tools/analysis/` — content analysis over all pages (corpus model, inventory, link graph,
+    references, lint): `.venv/Scripts/python.exe -m tools.analysis all`, reports in the gitignored
+    `tools/analysis/out/`. See its README. Review passes are recorded in `docs/review-ledger.tsv`
+    (`-m tools.analysis ledger add ...`).
 - `wiki-vault/` — local Obsidian vault (gitignored, ~12 GB). Reference material and drafts
   for content authoring; nothing in it is published directly. The user reorganizes it freely.
   Academics page drafts: `wiki-vault/_projects/4. ENG 684 Portfolio Webpage/Academics.md`.
