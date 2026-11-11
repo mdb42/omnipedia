@@ -30,4 +30,5 @@ Each test has a counterpart in an earlier unit: the signed-rank test in [[paired
 - Mann, H. B., and Whitney, D. R. (1947). On a test of whether one of two random variables is stochastically larger than the other. *The Annals of Mathematical Statistics*, 18(1), 50–60.
 - NIST/SEMATECH. *e-Handbook of Statistical Methods*, §7.4.1 (the Kruskal-Wallis test). National Institute of Standards and Technology. https://www.itl.nist.gov/div898/handbook/
 - Pagano, M., Gauvreau, K., and Mattie, H. (2022). *Principles of Biostatistics* (3rd ed.). CRC Press. The course text.
+- Student (1908). The probable error of a mean. *Biometrika*, 6(1), 1–25.
 - Wilcoxon, F. (1945). Individual comparisons by ranking methods. *Biometrics Bulletin*, 1(6), 80–83.

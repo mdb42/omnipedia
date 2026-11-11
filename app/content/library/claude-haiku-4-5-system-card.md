@@ -113,3 +113,4 @@ On harmlessness, Haiku 4.5's benign-request refusal rate was 0.02% against Haiku
 
 - Anthropic. (2025, October). *System card: Claude Haiku 4.5*. https://www-cdn.anthropic.com/7aad69bf12627d42234e01ee7c36305dc2f6a970.pdf
 - Anthropic. (2025, October 15). *Introducing Claude Haiku 4.5* [announcement; source of the release date]. https://www.anthropic.com/news/claude-haiku-4-5
+- Askell, A., Bai, Y., Chen, A., Drain, D., Ganguli, D., Henighan, T., et al. (2021). *A general language assistant as a laboratory for alignment*. arXiv:2112.00861. https://arxiv.org/abs/2112.00861

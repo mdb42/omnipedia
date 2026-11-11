@@ -14,10 +14,10 @@ This article describes that loop in the general form given by Eiben and Smith (2
 Eiben and Smith (2015, ch. 1) classify problems by viewing a system as a black box with three parts: an **input**, a **model** that transforms it, and an **output**. A problem arises when one of the three is unknown.
 
 - **Optimization.** The model is known, and so is the desired output or a measure of how good an output is. The task is to find the input that produces the best output. Designing a wing shape for a known flow simulator, or a timetable for a known set of constraints, is an optimization problem.
-- **Modelling** (system identification). Inputs and their corresponding outputs are known, and the model that connects them is sought. Fitting a formula to measured data, as in [[symbolic-regression|symbolic regression]], or learning a classifier from labelled examples are modelling problems.
+- **Modeling** (system identification). Inputs and their corresponding outputs are known, and the model that connects them is sought. Fitting a formula to measured data, as in [[symbolic-regression|symbolic regression]], or learning a classifier from labeled examples are modeling problems.
 - **Simulation.** The model and the inputs are known, and the task is to compute the outputs, often to ask what would happen under conditions that have not been observed.
 
-The classification matters because an EA is, at heart, an optimizer. A modelling problem becomes an optimization problem once the candidate models are treated as the inputs and the error on the known examples as the quantity to minimize, which is how genetic programming fits formulas to data. Simulation is different. There an evolutionary process can itself be the model being run, as in studies of artificial life, where the interest lies in what evolves rather than in a single best answer.
+The classification matters because an EA is, at heart, an optimizer. A modeling problem becomes an optimization problem once the candidate models are treated as the inputs and the error on the known examples as the quantity to minimize, which is how genetic programming fits formulas to data. Simulation is different. There an evolutionary process can itself be the model being run, as in studies of artificial life, where the interest lies in what evolves rather than in a single best answer.
 
 ## The general scheme
 
@@ -32,7 +32,7 @@ Most EAs, whatever their family, follow the same scheme (Eiben and Smith, 2015, 
     4. **Evaluate** the offspring.
     5. **Select survivors** from parents and offspring to form the next population.
 
-Two forces drive the loop. **Variation** (recombination and mutation) creates new candidates and so maintains diversity. **Selection** (of parents and of survivors) favours the better candidates and so pushes quality upward. Neither works alone. Selection without variation can only pick among what already exists, and variation without selection is random search.
+Two forces drive the loop. **Variation** (recombination and mutation) creates new candidates and so maintains diversity. **Selection** (of parents and of survivors) favors the better candidates and so pushes quality upward. Neither works alone. Selection without variation can only pick among what already exists, and variation without selection is random search.
 
 {{figure: loop.svg | The general scheme as a cycle. The population is evaluated, parents are selected from it, recombined and mutated into λ offspring, the offspring are evaluated, and survivor selection forms the next population of μ, drawing on the parents too in the (μ + λ) scheme. The two selection steps (blue outlines) only choose among existing candidates; the two variation steps (orange outlines) are the only places where new candidates appear.}}
 
@@ -52,7 +52,7 @@ The **population** is a multiset of genotypes: the same genotype may appear more
 
 ### Parent selection
 
-**Parent selection** chooses which individuals reproduce. It is biased toward better individuals but is usually probabilistic, so that weaker individuals keep a small chance of reproducing. That chance matters: an individual that is poor today may carry parts of a better solution, and a selection rule that always picks the best few collapses diversity quickly. **Tournament selection**, used in the example below, draws $k$ individuals at random and keeps the best of them. How strongly selection favours the best is the subject of [[selection-pressure-and-premature-convergence|selection pressure and premature convergence]].
+**Parent selection** chooses which individuals reproduce. It is biased toward better individuals but is usually probabilistic, so that weaker individuals keep a small chance of reproducing. That chance matters: an individual that is poor today may carry parts of a better solution, and a selection rule that always picks the best few collapses diversity quickly. **Tournament selection**, used in the example below, draws $k$ individuals at random and keeps the best of them. How strongly selection favors the best is the subject of [[selection-pressure-and-premature-convergence|selection pressure and premature convergence]].
 
 ### Variation: recombination and mutation
 
@@ -75,7 +75,7 @@ An EA has no natural stopping point, because it cannot in general recognize the 
 - **Parent selection:** binary tournament ($k = 2$), drawing with replacement.
 - **Recombination:** one-point crossover on every pair of parents.
 - **Mutation:** bit-flip with $p_m = 1/8$.
-- **Survivor selection:** $(\mu + \lambda)$ with $\lambda = 4$; ties are broken in favour of parents.
+- **Survivor selection:** $(\mu + \lambda)$ with $\lambda = 4$; ties are broken in favor of parents.
 
 Bit positions are numbered 1 to 8 from the left. The run below is produced by the script `tools/experiments/evolution/onemax_loop.py` in the site repository, with seed 4. The initial population, drawn at random:
 
@@ -155,7 +155,7 @@ The same script runs four methods on OneMax with $L = 50$, thirty times each wit
 
 The curves show where each method spends its evaluations. A random string has about 25 ones, with a standard deviation of $\sqrt{50 \cdot \tfrac14} \approx 3.5$, and the best of $m$ independent strings creeps up only slowly with $m$: the median best was 31 after 20 draws, 36 after 1,000 and 37 after 1,500. The $(1+1)$ EA reached a median of 42 after 100 evaluations, 47 after 200 and 49 after 400. Its last few ones cost the most, because once only $i$ zeros remain, an improving mutation must flip one of those $i$ positions without flipping a one elsewhere, which happens with probability at least $i/(eL)$ per evaluation; the [[fitness-landscapes|fitness landscapes]] article turns this bound into the $e L \ln L$ estimate of the run time. The population EA follows the same shape, shifted to the right: it evaluates 20 children per generation, and early on most of them duplicate progress another child has already made.
 
-Random search never comes close: the chance that a random 50-bit string is all ones is $2^{-50}$, and after 100,000 draws the best string found typically has 40 ones. Both evolutionary methods solve every run in a few hundred evaluations. Their cost has been analysed exactly: Droste, Jansen, and Wegener (2002) proved that the $(1+1)$ EA needs $\Theta(L \log L)$ evaluations in expectation on OneMax, and on every linear function of the bits. The logarithmic factor comes from the end of the run, when only a few zeros remain and a random mutation rarely hits one of them.
+Random search never comes close: the chance that a random 50-bit string is all ones is $2^{-50}$, and after 100,000 draws the best string found typically has 40 ones. Both evolutionary methods solve every run in a few hundred evaluations. Their cost has been analyzed exactly: Droste, Jansen, and Wegener (2002) proved that the $(1+1)$ EA needs $\Theta(L \log L)$ evaluations in expectation on OneMax, and on every linear function of the bits. The logarithmic factor comes from the end of the run, when only a few zeros remain and a random mutation rarely hits one of them.
 
 Two results in the table are warnings. First, the population EA, with its crossover and its twenty individuals, needed more evaluations than the single-string $(1+1)$ EA. A population costs evaluations every generation, and on a problem this simple the extra exploration it buys is not needed. Second, the bit-by-bit method needed exactly $L + 1 = 51$ evaluations every time, about an eighth of the EA's cost. It exploits a fact that the EA ignores: in OneMax every bit contributes to fitness independently of every other. When a problem has structure of that kind, a method designed to use it will beat a general-purpose search.
 
@@ -164,7 +164,7 @@ Two results in the table are warnings. First, the population EA, with its crosso
 The scheme above asks very little of the problem: a representation that variation operators can act on, and an evaluation function. Nothing in it uses derivatives, convexity, or a closed-form model. That makes EAs suited to problems where those are unavailable:
 
 - **Black-box evaluation.** The quality of a candidate is known only by computing it, through a simulation, a physical experiment, or a game played against an opponent. The first evolution strategies optimized physical shapes in air flow this way (Beyer and Schwefel, 2002).
-- **Many local optima.** A method that only moves uphill from one point, such as [[hill-climbing|hill climbing]], stops at the first peak it reaches, as [[k-means|K-means]] stops at a local minimum of its objective. A population spread over the search space, together with recombination, can reach regions a single trajectory would not. [[fitness-landscapes|Fitness landscapes]] makes this picture precise and shows its limits.
+- **Many local optima.** A method that only moves uphill from one point, such as [[hill-climbing|hill climbing]], stops at the first peak it reaches, as [[k-means|k-means]] stops at a local minimum of its objective. A population spread over the search space, together with recombination, can reach regions a single trajectory would not. [[fitness-landscapes|Fitness landscapes]] makes this picture precise and shows its limits.
 - **Structured or mixed search spaces.** Programs, neural network topologies, schedules and circuit layouts have no natural gradient. Representations and operators can be designed for them, as in genetic programming and neuroevolution.
 - **Several objectives at once.** A population can hold many trade-offs between conflicting goals in a single run, which is the basis of [[multi-objective-evolutionary-algorithms|multi-objective evolutionary algorithms]].
 - **Noisy or changing evaluations.** Because selection compares many individuals over many generations, the occasional mismeasured fitness does not derail a run.

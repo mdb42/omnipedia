@@ -141,23 +141,23 @@ The minimum of a cross-validation curve, 3,226.3, is not an honest estimate of t
 2. For each outer fold $k$: on the other $K - 1$ folds, run an ordinary (inner) cross-validation to choose the hyperparameter; fit the model with that value to those $K - 1$ folds; predict the outer fold $k$.
 3. Average the outer-fold errors.
 
-On the diabetes data, with ten outer folds and ten inner folds, the nested estimate is 3,301.0, against 3,226.3 for the minimum of the curve: the curve's minimum understates the tuned model's error by about 2%. The values of $k$ chosen in the ten outer training parts were 17, 19, 20, 20, 20, 21, 21, 21, 32 and 68, a reminder that the tuning itself is variable. Varma and Simon (2006) showed the effect is large when many settings are searched and the signal is weak: on simulated gene-expression data with no difference between classes, the cross-validated error of tuned classifiers was below 30% for a sizable share of data sets, while nested cross-validation gave "an almost unbiased estimate of the true error."
+On the diabetes data, with ten outer folds and ten inner folds, the nested estimate is 3,301.0, against 3,226.3 for the minimum of the curve: the curve's minimum understates the tuned model's error by about 2%. The values of $k$ chosen in the ten outer training parts were 17, 19, 20, 20, 20, 21, 21, 21, 32 and 68, a reminder that the tuning itself is variable. Varma and Simon (2006) showed the effect is large when many settings are searched and the signal is weak: on simulated gene-expression data with no difference between classes, the cross-validated error of tuned classifiers was below 30% for a sizable share of datasets, while nested cross-validation gave "an almost unbiased estimate of the true error."
 
-The same experiment can be run on data with no signal at all. Fifty cases have ten inputs and an outcome drawn independently of them from a standard normal distribution, so no prediction can beat the true mean of 0, whose expected squared error is 1. Nearest-neighbor regression with $k$ from 1 to 40 is tuned by 10-fold cross-validation, over 300 simulated data sets:
+The same experiment can be run on data with no signal at all. Fifty cases have ten inputs and an outcome drawn independently of them from a standard normal distribution, so no prediction can beat the true mean of 0, whose expected squared error is 1. Nearest-neighbor regression with $k$ from 1 to 40 is tuned by 10-fold cross-validation, over 300 simulated datasets:
 
-| Estimate | Mean over 300 data sets |
+| Estimate | Mean over 300 datasets |
 |---|---|
 | Minimum of the cross-validation curve | 0.985 |
 | Nested cross-validation | 1.057 |
 | True error of the tuned model | 1.063 |
 
-The minimum of the curve claims an error below 1 in 54.7% of the data sets, better than any possible predictor; the nested estimate is within 0.006 of the truth on average.
+The minimum of the curve claims an error below 1 in 54.7% of the datasets, better than any possible predictor; the nested estimate is within 0.006 of the truth on average.
 
 Nested cross-validation estimates the error of the procedure; it does not choose the final hyperparameter. That is still done by an ordinary cross-validation on all the data, as above. When the data allow a separate test set, the test set does the same job as the outer loop.
 
 ## Variants
 
-- **Stratified K-fold**, for classification, makes each fold's class proportions match the whole data set's. It removes one source of noise between folds, and matters most with rare classes. The course wiki's [[classification-evaluation|Evaluating Classifiers]] shows the fold-to-fold variation of text classification scores.
+- **Stratified K-fold**, for classification, makes each fold's class proportions match the whole dataset's. It removes one source of noise between folds, and matters most with rare classes. The course wiki's [[classification-evaluation|Evaluating Classifiers]] shows the fold-to-fold variation of text classification scores.
 - **Repeated K-fold** runs the procedure several times with different random folds and averages, reducing the variance due to the fold assignment, as measured above.
 - **Monte Carlo cross-validation** (repeated random subsampling) draws a fresh random training and validation split each time. Observations can be held out several times or never.
 - **Leave-$p$-out** holds out every possible subset of $p$ observations. With $p = 1$ it is LOOCV; with $p = 2$ it already needs $n(n - 1)/2$ fits, and it is used mainly where pairs are natural, for example to estimate the area under an ROC curve, which compares pairs of cases.

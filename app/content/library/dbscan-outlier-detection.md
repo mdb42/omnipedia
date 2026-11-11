@@ -70,7 +70,7 @@ Each point triggers one region query. With a linear scan, a query compares a poi
 
 Because clusters grow by chains of neighbors, their shape is whatever the chain follows. The figure compares k-means and DBSCAN on two standard synthetic examples of 400 points each (seed 742): two interleaved half-moons and two concentric rings.
 
-{{figure: shapes.svg | Two interleaved half-moons (top) and two concentric rings (bottom), 400 points each. k-means with k = 2 (left) cuts each data set with a straight boundary, because each point goes to the nearer of two centers. DBSCAN with Eps = 0.2 and MinPts = 4 (right) follows each shape and recovers the generating groups exactly.}}
+{{figure: shapes.svg | Two interleaved half-moons (top) and two concentric rings (bottom), 400 points each. k-means with k = 2 (left) cuts each dataset with a straight boundary, because each point goes to the nearer of two centers. DBSCAN with Eps = 0.2 and MinPts = 4 (right) follows each shape and recovers the generating groups exactly.}}
 
 The **adjusted Rand index** (ARI), which compares a clustering with known groups and is 1 for perfect agreement and near 0 for chance (see [[clustering-evaluation|Evaluating Clusterings]]), measures the difference. k-means scores 0.263 on the moons and −0.002 on the rings: on the rings it does no better than chance, since no straight line separates a ring from the disk inside it. DBSCAN with $\varepsilon = 0.2$ scores 1.000 on both. The choice of $\varepsilon$ matters, though. On the moons, $\varepsilon = 0.1$ is too small and breaks the data into four clusters with 15 noise points (ARI 0.490), and $\varepsilon = 0.25$ is large enough to bridge the gap between the moons and merges everything into one cluster (ARI 0.000). The rings are more forgiving: every $\varepsilon$ from 0.15 to 0.25 recovers them exactly.
 
@@ -125,7 +125,7 @@ The Data Exploration topic's [[detecting-outliers|Detecting Outliers]] covers ou
 
 ## Where one density threshold fails
 
-DBSCAN uses one value of $\varepsilon$ and MinPts for the whole data set, so it assumes that every cluster is at least as dense as the threshold and that clusters are separated by regions sparser than it. Ester et al. (1996, §4) chose the parameters to suit the "thinnest", least dense cluster, and noted that two clusters of different density that lie close together may then be merged.
+DBSCAN uses one value of $\varepsilon$ and MinPts for the whole dataset, so it assumes that every cluster is at least as dense as the threshold and that clusters are separated by regions sparser than it. Ester et al. (1996, §4) chose the parameters to suit the "thinnest", least dense cluster, and noted that two clusters of different density that lie close together may then be merged.
 
 {{figure: density.svg | Two tight clusters 0.26 apart at their nearest points, and one diffuse cluster to the right (seed 742), clustered with MinPts = 4. With Eps = 0.2 (left), the tight clusters are separated but 91 of the 100 diffuse points are noise, apart from a few fragments. With Eps = 0.5 (right), the diffuse cluster is found, but the tight pair merges into one cluster.}}
 

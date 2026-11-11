@@ -83,7 +83,7 @@ NOT Calpurnia               101111
 result                      100111
 ```
 
-Four plays now qualify: *Antony and Cleopatra*, *Hamlet*, *Othello*, and *Macbeth*. *Othello* and *Macbeth* mention Caesar but not Brutus, so the OR admits them. One change of operator doubled the result, a small instance of the "feast or famine" behaviour described below.
+Four plays now qualify: *Antony and Cleopatra*, *Hamlet*, *Othello*, and *Macbeth*. *Othello* and *Macbeth* mention Caesar but not Brutus, so the OR admits them. One change of operator doubled the result, a small instance of the "feast or famine" behavior described below.
 
 A NOT can also apply to a whole subexpression. The query from Exercise 1.5 of the same book is evaluated from the inside out:
 
@@ -106,7 +106,7 @@ Bitwise evaluation is fast, but as the [[inverted-index|inverted index]] article
 
 Three terms divide the collection into eight regions, one for each combination of *contains* and *does not contain*. Each play falls into exactly one region, determined by its column of the matrix.
 
-{{figure: venn.svg | The three circles are the plays containing Brutus, Caesar, and Calpurnia. The shaded region, inside Brutus and Caesar but outside Calpurnia, holds the answer to Brutus AND Caesar AND NOT Calpurnia: Antony and Cleopatra and Hamlet. Julius Caesar sits in the centre, inside all three, and The Tempest lies outside every circle. Four regions are empty for these six plays.}}
+{{figure: venn.svg | The three circles are the plays containing Brutus, Caesar, and Calpurnia. The shaded region, inside Brutus and Caesar but outside Calpurnia, holds the answer to Brutus AND Caesar AND NOT Calpurnia: Antony and Cleopatra and Hamlet. Julius Caesar sits in the center, inside all three, and The Tempest lies outside every circle. Four regions are empty for these six plays.}}
 
 | Brutus | Caesar | Calpurnia | Plays in the region | Satisfies the query? |
 |---|---|---|---|---|

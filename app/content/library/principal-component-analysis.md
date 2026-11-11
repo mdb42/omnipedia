@@ -115,7 +115,7 @@ There is no single right answer, because the purpose decides it (James et al., 2
 
 {{figure: scree.svg | Left: the 13 eigenvalues of the wine correlation matrix, a scree plot, with the line at eigenvalue 1 used by the Kaiser criterion. Right: the proportion of variance explained by each component (bars) and the cumulative proportion (line). Two components carry 55.4%, five carry 80.2%, and eight 92.0%; there is no sharp elbow.}}
 
-The rules disagree here, between two and eight components, which is typical of real data. The last components of a data set are often described as noise, but that is an assumption, not a property of PCA: a component with little variance can still matter, as the separation of two cultivars might, and the next section shows that the amount of variance a direction has depends on the units the variables happen to be measured in.
+The rules disagree here, between two and eight components, which is typical of real data. The last components of a dataset are often described as noise, but that is an assumption, not a property of PCA: a component with little variance can still matter, as the separation of two cultivars might, and the next section shows that the amount of variance a direction has depends on the units the variables happen to be measured in.
 
 ## Standardize first, usually
 

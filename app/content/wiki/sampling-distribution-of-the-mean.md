@@ -27,7 +27,7 @@ Three different distributions are involved, and most confusion about sampling co
 
 These adults are treated as a complete population to draw samples from, as in [[confidence-intervals-and-coverage|Confidence Intervals and Coverage]]. That is a teaching device: NHANES is itself a sample of the US population, designed so that national estimates use sampling weights, and nothing here estimates national blood pressure. Its value is that the population is real, not a textbook curve, and its parameters are known exactly, so every claim about the sampling distribution can be checked against the truth.
 
-{{figure: three-distributions.svg | The three distributions on one axis. Top: the population of 5,247 adults, skewed to the right, with standard deviation 20.1 mm Hg. Middle: one random sample of 25 from it, a ragged copy of the population with two adults above 195 mm Hg; its mean is 135.4. Bottom: the means of 10,000 such samples. They are centered on the population mean (grey line), five times less spread out than the adults, and nearly symmetric although the population is not.}}
+{{figure: three-distributions.svg | The three distributions on one axis. Top: the population of 5,247 adults, skewed to the right, with standard deviation 20.1 mm Hg. Middle: one random sample of 25 from it, a ragged copy of the population with two adults above 195 mm Hg; its mean is 135.4. Bottom: the means of 10,000 such samples. They are centered on the population mean (gray line), five times less spread out than the adults, and nearly symmetric although the population is not.}}
 
 Notation follows the course. The observations of a sample, before it is drawn, are random variables $X_1, \ldots, X_n$, and their mean
 
@@ -100,7 +100,7 @@ The simulation checks the formula on the full NHANES population. For each sample
 | 25 | 126.35 | 4.016 (3.990 to 4.047) | 4.025 |
 | 64 | 126.37 | 2.521 (2.504 to 2.531) | 2.516 |
 
-{{figure: sample-size.svg | Sampling distributions of the mean for samples of 4, 16 and 64 adults, 10,000 samples each, all centered on the population mean of 126.4 mm Hg (grey line). Each quadrupling of the sample size halves the spread: standard errors 10.1, 5.0 and 2.5 mm Hg. The distribution for n = 4 still shows the population's right skew; for n = 64 it is close to symmetric.}}
+{{figure: sample-size.svg | Sampling distributions of the mean for samples of 4, 16 and 64 adults, 10,000 samples each, all centered on the population mean of 126.4 mm Hg (gray line). Each quadrupling of the sample size halves the spread: standard errors 10.1, 5.0 and 2.5 mm Hg. The distribution for n = 4 still shows the population's right skew; for n = 64 it is close to symmetric.}}
 
 ## Sampling without replacement: the finite population correction
 

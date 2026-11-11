@@ -144,7 +144,7 @@ The cost of that merge is the problem. Each merge rewrites the entire main index
 
 **Logarithmic merging.** Instead of a single main index, keep a series of indexes of sizes $n$, $2n$, $4n$, $8n$, and so on, with at most one of each size. When the in-memory index fills, write it to disk as an index of size $n$. If an index of that size already exists, merge the two into one of size $2n$. If one of size $2n$ already exists, merge again into one of size $4n$, and so on, like carrying digits when adding 1 in binary. Each posting is merged at most about $\log_2(T/n)$ times, so the total work falls to $\Theta(T \log(T/n))$. The price is that a query must consult up to $\log_2(T/n)$ indexes instead of two. Lester, Moffat, and Zobel (2005) analyzed a family of such **geometric partitioning** schemes, which let a system trade update cost against query cost.
 
-The first few flushes show the binary-counter behaviour. Write $I_0, I_1, I_2, \dots$ for on-disk indexes of sizes $n, 2n, 4n, \dots$:
+The first few flushes show the binary-counter behavior. Write $I_0, I_1, I_2, \dots$ for on-disk indexes of sizes $n, 2n, 4n, \dots$:
 
 | Flush | Before | Merges | After | Postings written | Indexes on disk |
 |---|---|---|---|---|---|

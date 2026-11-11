@@ -1,5 +1,5 @@
 ---
-title: The K-means Algorithm
+title: The k-means Algorithm
 summary: The standard flat clustering algorithm. The residual sum of squares objective, the assignment and update steps, a worked example traced by hand, the proof that the algorithm converges, why it finds only a local minimum, and what it costs on text.
 tags: information retrieval, clustering, K-means, algorithms
 topic: text-clustering
@@ -17,13 +17,13 @@ A good clustering has members close to their centroids. K-means measures this wi
 
 $$\mathrm{RSS} = \sum_{k=1}^{K} \sum_{\vec{x} \in \omega_k} \lvert \vec{x} - \vec{\mu}(\omega_k) \rvert^2.$$
 
-Each inner sum is the RSS of one cluster, written $\mathrm{RSS}_k$. Smaller RSS means tighter clusters, and K-means tries to minimize it. The distances are squared, which has two consequences used below: the best single point to represent a cluster is exactly its mean, and a document far from its centroid costs far more than one near it, so outliers pull hard on the result.
+Each inner sum is the RSS of one cluster, written $\mathrm{RSS}_k$. Smaller RSS means tighter clusters, and k-means tries to minimize it. The distances are squared, which has two consequences used below: the best single point to represent a cluster is exactly its mean, and a document far from its centroid costs far more than one near it, so outliers pull hard on the result.
 
 Finding the clustering with the smallest possible RSS is computationally hard. It is NP-hard even for two clusters in general dimensions (Aloise, Deshpande, Hansen, and Popat, 2009), and the number of candidate clusterings grows explosively: six points can be split into two nonempty clusters in $2^5 - 1 = 31$ ways, and a few thousand documents into six clusters in more ways than there are atoms in the universe. K-means settles for a heuristic that improves the clustering step by step.
 
 ## The algorithm
 
-The algorithm is usually credited to Stuart Lloyd, who described it in 1957 in a report published only in 1982 (Lloyd, 1982), and to James MacQueen, who gave it the name K-means (MacQueen, 1967).
+The algorithm is usually credited to Stuart Lloyd, who described it in 1957 in a report published only in 1982 (Lloyd, 1982), and to James MacQueen, who gave it the name k-means (MacQueen, 1967).
 
 1. **Initialize.** Choose $K$ starting centroids, for example $K$ documents picked at random. These are called the **seeds**.
 2. **Assign.** Assign each document to the cluster whose centroid is nearest.
@@ -73,7 +73,7 @@ and RSS falls to 20.7.
 
 RSS fell at every step. That is not a coincidence, and the next section shows why. This clustering is also the best possible one: checking all 31 ways of splitting the six points in two, none has RSS below 7.875. The next best, $\{A, B, C\}$ and $\{D, E, F\}$, has 10.67, and it will reappear below.
 
-## Why K-means converges
+## Why k-means converges
 
 The argument has three parts: the assignment step never increases RSS, the update step never increases RSS, and RSS cannot decrease forever (Manning, Raghavan, and Schütze, 2008, §16.4).
 
@@ -117,13 +117,13 @@ Convergence is guaranteed, but only to a **local minimum**: a clustering that ne
 
 Neither step can improve this clustering. The only point near the boundary is $C$, at squared distance $1.17^2 + 1.67^2 \approx 4.14$ from the first centroid and $1.33^2 + 1.67^2 \approx 4.56$ from the second, so it stays; the centroids are already the means; and so the algorithm stops, at an RSS 35 percent above the optimum of 7.875. Of the 15 possible pairs of seeds, 7 lead to the optimum and 8 to this local minimum.
 
-{{figure: local-minimum.svg | Two fixed points of K-means on the same six points. Seeded with A and B, it finds the best clustering (left, RSS 7.875). Seeded with D and E, it stops at a different clustering (right, RSS 10.67) that neither step can improve: C is slightly nearer its own centroid than the other one.}}
+{{figure: local-minimum.svg | Two fixed points of k-means on the same six points. Seeded with A and B, it finds the best clustering (left, RSS 7.875). Seeded with D and E, it stops at a different clustering (right, RSS 10.67) that neither step can improve: C is slightly nearer its own centroid than the other one.}}
 
-How much worse can a local minimum be? Without limit. Take four points at the corners of a rectangle 6 wide and 2 high, $(0, 0)$, $(0, 2)$, $(6, 0)$ and $(6, 2)$, with $K = 2$. The natural clustering pairs the two left corners and the two right corners, with RSS $4 \times 1^2 = 4$. If both seeds are left corners, the first assignment pairs each left corner with the right corner at the same height, giving top and bottom clusters with centroids $(3, 0)$ and $(3, 2)$. Every point is 3 from its own centroid and $\sqrt{13} \approx 3.6$ from the other, so nothing moves, and K-means stops with RSS $4 \times 3^2 = 36$, nine times the optimum. Stretching the rectangle makes the ratio as large as desired.
+How much worse can a local minimum be? Without limit. Take four points at the corners of a rectangle 6 wide and 2 high, $(0, 0)$, $(0, 2)$, $(6, 0)$ and $(6, 2)$, with $K = 2$. The natural clustering pairs the two left corners and the two right corners, with RSS $4 \times 1^2 = 4$. If both seeds are left corners, the first assignment pairs each left corner with the right corner at the same height, giving top and bottom clusters with centroids $(3, 0)$ and $(3, 2)$. Every point is 3 from its own centroid and $\sqrt{13} \approx 3.6$ from the other, so nothing moves, and k-means stops with RSS $4 \times 3^2 = 36$, nine times the optimum. Stretching the rectangle makes the ratio as large as desired.
 
-The result depends on the starting centroids, and starting from points that lie in the same natural group can split that group in two and merge two others. The standard remedies are to run K-means several times from different starting points and keep the clustering with the lowest RSS, and to choose starting points more carefully. [[k-means-in-practice|K-means in practice]] works out how much careful seeding (k-means++) helps on these two examples and measures both remedies on Reuters news stories.
+The result depends on the starting centroids, and starting from points that lie in the same natural group can split that group in two and merge two others. The standard remedies are to run k-means several times from different starting points and keep the clustering with the lowest RSS, and to choose starting points more carefully. [[k-means-in-practice|K-means in practice]] works out how much careful seeding (k-means++) helps on these two examples and measures both remedies on Reuters news stories.
 
-## Stepping through K-means
+## Stepping through k-means
 
 The demo runs the algorithm one half-iteration at a time on the six points above, on the rectangle, or on three blobs of points. The shaded regions show which centroid is nearest each part of the plane, so they are the regions the next assignment step will use. Dragging a point, or clicking an empty spot to add one, restarts the run from the same seeds. With seeds A and B, the readout repeats the RSS sequence of the worked example; with seeds D and E it ends at 10.67.
 
@@ -131,13 +131,13 @@ The demo runs the algorithm one half-iteration at a time on the six points above
 
 ## Cost
 
-Each iteration computes the distance from each of $N$ documents to each of $K$ centroids, in a space of $M$ dimensions, so the assignment step costs $O(KNM)$. The update step adds each document to one centroid, $O(NM)$. With $I$ iterations the total is $O(IKNM)$, linear in the number of documents, which is what makes K-means practical for large collections (Manning, Raghavan, and Schütze, 2008, §16.4). For scale: the Reuters experiment in [[k-means-in-practice|K-means in practice]] has $N = 7{,}487$ stories, $M = 3{,}000$ terms and $K = 6$, so one assignment step is about 135 million multiply-adds, a fraction of a second on a laptop.
+Each iteration computes the distance from each of $N$ documents to each of $K$ centroids, in a space of $M$ dimensions, so the assignment step costs $O(KNM)$. The update step adds each document to one centroid, $O(NM)$. With $I$ iterations the total is $O(IKNM)$, linear in the number of documents, which is what makes k-means practical for large collections (Manning, Raghavan, and Schütze, 2008, §16.4). For scale: the Reuters experiment in [[k-means-in-practice|K-means in practice]] has $N = 7{,}487$ stories, $M = 3{,}000$ terms and $K = 6$, so one assignment step is about 135 million multiply-adds, a fraction of a second on a laptop.
 
 Text adds a wrinkle. Document vectors are sparse, but centroids, averages of many documents, are dense, since they contain every term that appears in any member. Distance computations with dense centroids lose the advantage of sparsity. Implementations often keep only each centroid's highest-weighted terms, or use the [[cosine-similarity|dot product]] between a sparse document and a dense centroid, which costs time proportional to the number of terms in the document rather than the vocabulary. The dot product is enough because, for a unit-length document $\vec{x}$, $\lvert \vec{x} - \vec{\mu} \rvert^2 = 1 - 2\, \vec{x} \cdot \vec{\mu} + \lvert \vec{\mu} \rvert^2$, and $\lvert \vec{\mu} \rvert^2$ is computed once per centroid per iteration.
 
 ## Related algorithms
 
-K-means is a special case of a more general method. The **expectation-maximization** (EM) algorithm fits a mixture of probability distributions. The [[two-poisson-model|2-Poisson model]] of term frequency can be fitted this way, as it was in that article. With Gaussian clusters of equal, fixed variance, as the variance shrinks, EM becomes K-means: the soft assignment of each document to clusters by probability becomes the hard assignment to the nearest centroid. EM with a full mixture model gives a **soft clustering**, assigning each document a degree of membership in every cluster (Manning, Raghavan, and Schütze, 2008, §16.5).
+K-means is a special case of a more general method. The **expectation-maximization** (EM) algorithm fits a mixture of probability distributions. The [[two-poisson-model|2-Poisson model]] of term frequency can be fitted this way, as it was in that article. With Gaussian clusters of equal, fixed variance, as the variance shrinks, EM becomes k-means: the soft assignment of each document to clusters by probability becomes the hard assignment to the nearest centroid. EM with a full mixture model gives a **soft clustering**, assigning each document a degree of membership in every cluster (Manning, Raghavan, and Schütze, 2008, §16.5).
 
 The worked example and both local-minimum examples are recomputed by `tools/experiments/clustering/lloyd_worked.py` in the site repository.
 

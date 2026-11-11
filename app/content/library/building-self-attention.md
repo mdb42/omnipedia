@@ -45,7 +45,7 @@ When we read "To be or not to", every earlier word shapes our expectation of the
  
 ```
 
-The averages are computed and then not used: the logits are still read from the token table, so the model's behaviour is unchanged. The first three steps of this phase are demonstrations of how to compute a causal average efficiently, written inside the forward pass so that the code is in place when the result is finally used. The double loop over batch and time is also slow: it performs B × T separate small operations in Python.
+The averages are computed and then not used: the logits are still read from the token table, so the model's behavior is unchanged. The first three steps of this phase are demonstrations of how to compute a causal average efficiently, written inside the forward pass so that the code is in place when the result is finally used. The double loop over batch and time is also slow: it performs B × T separate small operations in Python.
 
 ## The same average as one matrix product
 
@@ -333,7 +333,7 @@ In one formula, with $M$ the mask (0 on and below the diagonal, $-\infty$ above)
 
 $$\text{head}(X) = \operatorname{softmax}\!\left(\frac{Q K^\top}{\sqrt{d_k}} + M\right) V, \qquad Q = X W^Q,\; K = X W^K,\; V = X W^V,$$
 
-which is the scaled dot-product attention of Vaswani et al. (2017, Equation 1), with the decoder's masking: "masking out (setting to −∞) all values in the input of the softmax which correspond to illegal connections" (Section 3.2.3). The projections have no bias (`bias=False`), as in the lecture code. The query-key-value split is like a library search: the query is the question, the keys are the catalogue entries it is matched against, and the values are the contents of the books, mixed into the answer in proportion to how well each entry matched.
+which is the scaled dot-product attention of Vaswani et al. (2017, Equation 1), with the decoder's masking: "masking out (setting to −∞) all values in the input of the softmax which correspond to illegal connections" (Section 3.2.3). The projections have no bias (`bias=False`), as in the lecture code. The query-key-value split is like a library search: the query is the question, the keys are the catalog entries it is matched against, and the values are the contents of the books, mixed into the answer in proportion to how well each entry matched.
 
 ## A worked example of masked attention
 

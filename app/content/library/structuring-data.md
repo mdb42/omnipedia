@@ -1,6 +1,6 @@
 ---
 title: Structuring Data
-summary: Giving data a consistent shape, type and scale. Tidy data (each variable a column, each observation a row, each kind of observational unit a table) and the common ways real files break it; reshaping between wide and long layouts with melt, wide_to_long and pivot; headers that hold values or two variables at once; types, ordered codes and one-hot encoding; dates and epidemiological weeks; and rescaling by z-scores, minimum and maximum, or median and interquartile range, with the effect of units on nearest neighbours measured. Worked on NHANES blood pressure readings, Census population files and NCHS weekly death counts.
+summary: Giving data a consistent shape, type and scale. Tidy data (each variable a column, each observation a row, each kind of observational unit a table) and the common ways real files break it; reshaping between wide and long layouts with melt, wide_to_long and pivot; headers that hold values or two variables at once; types, ordered codes and one-hot encoding; dates and epidemiological weeks; and rescaling by z-scores, minimum and maximum, or median and interquartile range, with the effect of units on nearest neighbors measured. Worked on NHANES blood pressure readings, Census population files and NCHS weekly death counts.
 tags: data science, data wrangling, tidy data, reshaping, melt, pivot, wide and long data, data types, dates, feature scaling, standardization, normalization, one-hot encoding, pandas
 topic: data-science
 ---
@@ -11,7 +11,7 @@ NHANES records up to three blood pressure readings for each person examined. Its
 
 ## Tidy data
 
-Wickham (2014) starts from the observation that the same values can be laid out in many tables, and that a vocabulary of rows and columns cannot say which layout is right. He adds semantics: "Every value belongs to a variable and an observation. A variable contains all values that measure the same underlying attribute (like height, temperature, duration) across units. An observation contains all values measured on the same unit (like a person, or a day, or a race) across attributes." A data set is **tidy** when its layout matches its meaning:
+Wickham (2014) starts from the observation that the same values can be laid out in many tables, and that a vocabulary of rows and columns cannot say which layout is right. He adds semantics: "Every value belongs to a variable and an observation. A variable contains all values that measure the same underlying attribute (like height, temperature, duration) across units. An observation contains all values measured on the same unit (like a person, or a day, or a race) across attributes." A dataset is **tidy** when its layout matches its meaning:
 
 1. Each variable forms a column.
 2. Each observation forms a row.
@@ -21,7 +21,7 @@ Wickham notes that this is Codd's third normal form from relational database des
 
 Tidiness matters because most operations act on whole variables. A mean, a filter, a grouping or a model formula names columns. If a variable is spread over several columns, or several variables are packed into one, each operation needs a special case, and in Wickham's words this "slows analysis and invites errors". In tidy data every variable can be reached the same way.
 
-Wickham lists the five most common ways real data sets are messy:
+Wickham lists the five most common ways real datasets are messy:
 
 - column headers are values, not variable names;
 - multiple variables are stored in one column;
@@ -43,7 +43,7 @@ long = pd.wide_to_long(wide, stubnames=["sys", "dia"], i="SEQN", j="reading", se
 
 `wide_to_long` handles the case where several variables (systolic and diastolic) share the same suffixes; `pd.melt` handles one variable at a time and is the more general tool. For the 5,247 adults, the wide table has 5,247 rows and 7 columns; the long one has 15,741 rows (three per adult) and 4 columns: `SEQN`, `reading`, `sys` and `dia`.
 
-{{figure: wide-and-long.svg | The same readings of three adults in wide form (one row per person, the reading number hidden in the column names) and long form (one row per reading, the reading number a column of its own). The colour bar and the repeated SEQN both mark which person a row belongs to. Missing readings become explicit rows of NaN in long form.}}
+{{figure: wide-and-long.svg | The same readings of three adults in wide form (one row per person, the reading number hidden in the column names) and long form (one row per reading, the reading number a column of its own). The color bar and the repeated SEQN both mark which person a row belongs to. Missing readings become explicit rows of NaN in long form.}}
 
 The figure shows something the wide form hides. Adult 93705 has only a third reading and adult 93708 only a second and third; in long form each missing reading is a row with `NaN`, and dropping those rows leaves 15,146 readings. Among the adults, 4,730 have all three systolic readings, 439 have two and 78 have one.
 
@@ -122,7 +122,7 @@ The examples use the 5,176 adults with a height, a weight and a systolic pressur
 
 ### Units decide distances
 
-Consider the nearest neighbor of each adult by height and weight, measured by Euclidean distance. The squared distance between two people adds the squared difference in height to the squared difference in weight. With height in centimetres and weight in kilograms, the two variances are $10.04^2$ and $22.89^2$, so on average weight contributes 83.9% of a squared distance and height 16.1%. Express height in metres instead, a choice with no bearing on the people, and height's share falls to 0.002%; distance becomes weight alone. For about 84% of the adults, the nearest neighbor changes when height is converted from centimetres to metres. (Measurements recorded to 0.1 cm and 0.1 kg produce ties: 7% of the adults have two or more equally near neighbors, so shares like this one move by a point or two with the rule for breaking ties.) For the first adult in the table (158.3 cm, 79.5 kg), the nearest neighbor in centimetres is a person of 158.2 cm and 79.9 kg; in metres it is a person of exactly the same weight but 159.8 cm tall.
+Consider the nearest neighbor of each adult by height and weight, measured by Euclidean distance. The squared distance between two people adds the squared difference in height to the squared difference in weight. With height in centimeters and weight in kilograms, the two variances are $10.04^2$ and $22.89^2$, so on average weight contributes 83.9% of a squared distance and height 16.1%. Express height in meters instead, a choice with no bearing on the people, and height's share falls to 0.002%; distance becomes weight alone. For about 84% of the adults, the nearest neighbor changes when height is converted from centimeters to meters. (Measurements recorded to 0.1 cm and 0.1 kg produce ties: 7% of the adults have two or more equally near neighbors, so shares like this one move by a point or two with the rule for breaking ties.) For the first adult in the table (158.3 cm, 79.5 kg), the nearest neighbor in centimeters is a person of 158.2 cm and 79.9 kg; in meters it is a person of exactly the same weight but 159.8 cm tall.
 
 A distance computed on raw features therefore reflects the units in which they happened to be recorded. Rescaling puts the features on a common footing.
 
@@ -132,7 +132,7 @@ A distance computed on raw features therefore reflects the units in which they h
 
 $$z_i = \frac{x_i - \bar{x}}{s},$$
 
-where $\bar{x}$ is the feature's mean and $s$ its standard deviation. The result has mean 0 and standard deviation 1, and units cancel, so the choice of centimetres or metres no longer matters. For the first adult, aged 66 with a systolic pressure of 202, the z-scores are 0.878 for age, $-0.814$ for height, $-0.133$ for weight and 3.809 for systolic pressure: an unusually high pressure stands out at once.
+where $\bar{x}$ is the feature's mean and $s$ its standard deviation. The result has mean 0 and standard deviation 1, and units cancel, so the choice of centimeters or meters no longer matters. For the first adult, aged 66 with a systolic pressure of 202, the z-scores are 0.878 for age, $-0.814$ for height, $-0.133$ for weight and 3.809 for systolic pressure: an unusually high pressure stands out at once.
 
 **Min-max scaling**, often called normalization, maps each feature onto $[0, 1]$:
 
@@ -148,11 +148,11 @@ The first adult's values become 0.496, $-0.523$, 0.018 and 3.189. [[measures-of-
 
 Standardization is the usual default for distance and variance-based methods. Min-max scaling suits features with natural bounds. Robust scaling suits features with long tails or outliers that should not set the scale. None of them changes the shape of a distribution: a skewed feature stays skewed. Changing shape needs a transformation such as the logarithm or the Box–Cox family, which [[normal-distribution|The Normal Distribution]] covers for blood pressure and body mass index.
 
-Standardizing height and weight changes the nearest neighbor of about 30% of the adults compared with the raw centimetre and kilogram values, and standardizing all four features, compared with the same four in raw units, changes it for 34.8%. There is no neutral choice. Raw units weight features by their spread in whatever units were used; standardization weights them equally. If one feature is known to matter more, weighting it more is legitimate, but it should be a decision.
+Standardizing height and weight changes the nearest neighbor of about 30% of the adults compared with the raw centimeter and kilogram values, and standardizing all four features, compared with the same four in raw units, changes it for 34.8%. There is no neutral choice. Raw units weight features by their spread in whatever units were used; standardization weights them equally. If one feature is known to matter more, weighting it more is legitimate, but it should be a decision.
 
 ### Two details
 
-**Which standard deviation.** A sample standard deviation divides by $n - 1$ and a population one by $n$. pandas' `std()` uses $n - 1$ by default; scikit-learn's `StandardScaler` and `preprocessing.scale` use $n$ (scikit-learn developers, n.d.). For 5,176 adults the two differ by a factor of $\sqrt{n/(n-1)} = 1.000097$, which is negligible here but not for small data sets, and it explains why z-scores computed in the two libraries do not match exactly.
+**Which standard deviation.** A sample standard deviation divides by $n - 1$ and a population one by $n$. pandas' `std()` uses $n - 1$ by default; scikit-learn's `StandardScaler` and `preprocessing.scale` use $n$ (scikit-learn developers, n.d.). For 5,176 adults the two differ by a factor of $\sqrt{n/(n-1)} = 1.000097$, which is negligible here but not for small datasets, and it explains why z-scores computed in the two libraries do not match exactly.
 
 **Fit on the training data.** When data are split for model evaluation, the means, standard deviations, minima and maxima used for scaling must be computed from the training set alone and then applied unchanged to the test set. Otherwise information from the test set leaks into the model. In a 70/30 split of these adults (seed 0), the training set's weight has mean 82.86 kg and standard deviation 23.08, against 82.54 and 22.89 for all the data; the difference is small, but the principle does not depend on its size. [[training-validation-and-test-sets|Training, Validation, and Test Sets]] covers the split, and scikit-learn's `fit` and `transform` methods enforce the order.
 

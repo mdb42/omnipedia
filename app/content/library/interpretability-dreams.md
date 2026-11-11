@@ -68,3 +68,6 @@ The final section, "Beauty and Curiosity", gives a second motive. Against the vi
 
 - Olah, C. (2023, May 24). Interpretability Dreams. Transformer Circuits Thread. https://transformer-circuits.pub/2023/interpretability-dreams/index.html. Section names in this note refer to this web version. Anthropic landing page: https://www.anthropic.com/research/interpretability-dreams
 - Elhage, N., Hume, T., Olsson, C., et al. (2022). Toy Models of Superposition. Transformer Circuits Thread. https://transformer-circuits.pub/2022/toy_model/index.html
+- Olah, C., Cammarata, N., Schubert, L., Goh, G., Petrov, M., and Carter, S. (2020). Zoom In: An Introduction to Circuits. *Distill*, 5(3). https://doi.org/10.23915/distill.00024.001. Cited as the essay cites it.
+- Voss, C., Cammarata, N., Goh, G., Petrov, M., Schubert, L., Egan, B., Lim, S. K., and Olah, C. (2021). Branch Specialization. *Distill*, 6(4). https://doi.org/10.23915/distill.00024.008. Cited as the essay cites it.
+- Bills, S., Cammarata, N., Mossing, D., Tillman, H., Gao, L., Goh, G., Sutskever, I., Leike, J., Wu, J., and Saunders, W. (2023). Language models can explain neurons in language models. OpenAI, 9 May 2023. https://openaipublic.blob.core.windows.net/neuron-explainer/paper/index.html. Cited as the essay cites it.

@@ -45,7 +45,7 @@ The figure makes one asymmetry plain. Everything the system works with (the quer
 
 Natural language does not map words to meanings one to one. **Polysemy** is one word with several meanings: `python` may refer to a snake or a programming language, and `bank` to a river's edge or a financial institution. **Synonymy** is several words with one meaning: *car* and *automobile*, *heart attack* and *myocardial infarction*. Polysemy produces false matches, documents that contain the query word in the wrong sense. Synonymy produces misses, relevant documents that express the idea in other words.
 
-{{figure: polysemy-synonymy.svg | Why word matching fails in both directions. Left: a query about the programming language and a page about the snake reduce to the same index term, so the page matches although it is useless (a false match). Right: a query for car and a page about automobiles share no index term, so the page is never found although it is exactly what was wanted (a miss). The matcher compares only the grey boxes.}}
+{{figure: polysemy-synonymy.svg | Why word matching fails in both directions. Left: a query about the programming language and a page about the snake reduce to the same index term, so the page matches although it is useless (a false match). Right: a query for car and a page about automobiles share no index term, so the page is never found although it is exactly what was wanted (a miss). The matcher compares only the gray boxes.}}
 
 Queries add a further layer: **underspecification**. A two-word query rarely says which sense is intended, what kind of document is wanted, or how much the person already knows. `java` could be a request for a programming tutorial, a travel guide to the Indonesian island, or the history of coffee. The system must commit to a ranking anyway, which is why web engines often diversify the top results to cover several plausible readings.
 
@@ -119,7 +119,7 @@ The same collection often supports both kinds of request. The difference lies in
 
 | Collection | A data-retrieval request | An information-retrieval request |
 |---|---|---|
-| Library catalogue | Books by Salton published after 1980 | A readable introduction to how search engines rank pages |
+| Library catalog | Books by Salton published after 1980 | A readable introduction to how search engines rank pages |
 | Email archive | Messages from the finance team sent in May | The message in which someone agreed to the new budget |
 | Online shop | Running shoes, size 10, under 80 dollars | Shoes comfortable enough to stand in all day |
 | Court records | Cases filed in this district in 2024 | Earlier rulings on facts like these |

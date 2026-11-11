@@ -5,7 +5,7 @@ tags: data science, data wrangling, exploratory data analysis, pandas, groupby, 
 topic: data-science
 ---
 
-The 5,247 adults examined in the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018, built from the raw files in [[introduction-to-data-wrangling|Introduction to Data Wrangling]], have a mean systolic blood pressure of 126.36 mm Hg. That one number hides most of what the data say. Men average 127.41 and women 125.37; adults aged 18 to 39 average 114.83 and those 60 and over 136.85. Split once more, by sex within age, the comparison between men and women reverses: men have the higher pressure among younger adults, women among the oldest. Most first questions about a data set have this form. Which groups differ, and by how much, and does the answer change when the groups are cut more finely?
+The 5,247 adults examined in the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018, built from the raw files in [[introduction-to-data-wrangling|Introduction to Data Wrangling]], have a mean systolic blood pressure of 126.36 mm Hg. That one number hides most of what the data say. Men average 127.41 and women 125.37; adults aged 18 to 39 average 114.83 and those 60 and over 136.85. Split once more, by sex within age, the comparison between men and women reverses: men have the higher pressure among younger adults, women among the oldest. Most first questions about a dataset have this form. Which groups differ, and by how much, and does the answer change when the groups are cut more finely?
 
 This article covers the tools for answering them: the split-apply-combine strategy and its implementation in pandas, frequency and contingency tables, pivot tables, and the trap that comes with comparing groups that differ in composition. It is part of exploring, the first step of wrangling, because grouped summaries reveal not only patterns but problems: groups that are too small, codes that should not be there, keys that are missing.
 
@@ -17,7 +17,7 @@ Wickham (2011) named a pattern that appears throughout data analysis: "you break
 
 The three steps, on nine of the adults, the first three in the file from each age group:
 
-{{figure: split-apply-combine.svg | Split-apply-combine on nine adults. The rows are split by age group, the mean systolic pressure is computed within each group, and the three results are combined into one table with a row per group. Each colour marks a group, and the group name is also printed on every row.}}
+{{figure: split-apply-combine.svg | Split-apply-combine on nine adults. The rows are split by age group, the mean systolic pressure is computed within each group, and the three results are combined into one table with a row per group. Each color marks a group, and the group name is also printed on every row.}}
 
 - **Split** the rows into groups by the value of one or more key variables, here age group.
 - **Apply** a function to each group separately, here the mean of systolic pressure: (111.33 + 113.33 + 118.67)/3 = 114.44 for the youngest group, 132.22 for the middle group and 153.89 for the oldest.

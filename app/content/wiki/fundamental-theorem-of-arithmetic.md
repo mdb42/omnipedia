@@ -61,9 +61,9 @@ The proof is a disguised recursive procedure: split $n$ into two smaller factors
 
 *Proof.* By induction on $r$.
 
-*Case $r = 1$.* Then $p_1 = q_1 (q_2 \cdots q_s)$, so $q_1$ is a divisor of the prime $p_1$. It is not $\pm 1$, since $q_1$ is prime, so $q_1 = \pm p_1$. If $s \ge 2$, cancelling gives $q_2 \cdots q_s = \pm 1$, which is impossible because each $\lvert q_j \rvert \ge 2$ makes the left side at least 2 in absolute value. So $s = 1$ and $p_1 = \pm q_1$.
+*Case $r = 1$.* Then $p_1 = q_1 (q_2 \cdots q_s)$, so $q_1$ is a divisor of the prime $p_1$. It is not $\pm 1$, since $q_1$ is prime, so $q_1 = \pm p_1$. If $s \ge 2$, canceling gives $q_2 \cdots q_s = \pm 1$, which is impossible because each $\lvert q_j \rvert \ge 2$ makes the left side at least 2 in absolute value. So $s = 1$ and $p_1 = \pm q_1$.
 
-*Inductive step.* Let $r \ge 2$ and assume the theorem for products of $r - 1$ primes. The prime $p_r$ divides $p_1 \cdots p_r = q_1 \cdots q_s$, so by the corollary to Euclid's lemma it divides some $q_j$. Renumber the $q$'s so that $p_r \mid q_s$. Since $q_s$ is prime and $p_r \neq \pm 1$, $p_r = \pm q_s$; write $q_s = \varepsilon p_r$ with $\varepsilon = \pm 1$. Then $s \ge 2$, since otherwise $p_1 \cdots p_{r-1} p_r = \varepsilon p_r$ would give $p_1 \cdots p_{r-1} = \varepsilon = \pm 1$, impossible as before. Cancelling the nonzero factor $p_r$ from both sides,
+*Inductive step.* Let $r \ge 2$ and assume the theorem for products of $r - 1$ primes. The prime $p_r$ divides $p_1 \cdots p_r = q_1 \cdots q_s$, so by the corollary to Euclid's lemma it divides some $q_j$. Renumber the $q$'s so that $p_r \mid q_s$. Since $q_s$ is prime and $p_r \neq \pm 1$, $p_r = \pm q_s$; write $q_s = \varepsilon p_r$ with $\varepsilon = \pm 1$. Then $s \ge 2$, since otherwise $p_1 \cdots p_{r-1} p_r = \varepsilon p_r$ would give $p_1 \cdots p_{r-1} = \varepsilon = \pm 1$, impossible as before. Canceling the nonzero factor $p_r$ from both sides,
 
 $$p_1 \cdots p_{r-1} = (\varepsilon q_1)\, q_2 \cdots q_{s-1}.$$
 

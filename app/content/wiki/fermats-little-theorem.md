@@ -63,7 +63,7 @@ $$a^{p-1} \cdot \bigl(1 \cdot 2 \cdots (p - 1)\bigr) = 1 \cdot 2 \cdots (p - 1).
 
 Write $P = 1 \cdot 2 \cdots (p - 1)$, an element of $\mathbb{Z}_p$. It is a product of units, so it is a unit, and multiplying both sides of $a^{p-1} P = P$ by $P^{-1}$ gives $a^{p-1} = 1$ in $\mathbb{Z}_p$. Read as a statement about integers, this says $a^{p-1} \equiv 1 \pmod p$. $\blacksquare$
 
-The proof never needed the value of $P$. [[units-and-zero-divisors-in-zn|Wilson's theorem]] supplies it, $P = (p - 1)! = -1$, and in $\mathbb{Z}_{11}$ the two sides of the proof's equation are both $10! = 3{,}628{,}800 \equiv 10 = -1$, while $5^{10} = 9{,}765{,}625 \equiv 1 \pmod{11}$. The course text gives the same rearrangement argument in the language of congruences, cancelling the product $P$ with a cancellation lemma for primes (Hungerford, 2014, Lemmas 13.1 and 13.2). The script for this article checks the theorem for every prime below 200 and every $a$ not divisible by it.
+The proof never needed the value of $P$. [[units-and-zero-divisors-in-zn|Wilson's theorem]] supplies it, $P = (p - 1)! = -1$, and in $\mathbb{Z}_{11}$ the two sides of the proof's equation are both $10! = 3{,}628{,}800 \equiv 10 = -1$, while $5^{10} = 9{,}765{,}625 \equiv 1 \pmod{11}$. The course text gives the same rearrangement argument in the language of congruences, canceling the product $P$ with a cancellation lemma for primes (Hungerford, 2014, Lemmas 13.1 and 13.2). The script for this article checks the theorem for every prime below 200 and every $a$ not divisible by it.
 
 ### A form for every integer
 

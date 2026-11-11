@@ -5,7 +5,7 @@ tags: data science, decision trees, classification, Gini index, entropy, informa
 topic: data-science
 ---
 
-A classification tree predicts a category: malignant or benign, which cultivar a wine comes from, whether a launch will damage a seal. It is built exactly like a [[regression-trees|regression tree]], by recursive binary splitting followed by pruning, and drawn the same way (see [[introduction-to-decision-trees|Introduction to Decision Trees]]). Two things change. A leaf predicts the most common class among its training cases rather than their mean, and it reports the class proportions as estimated probabilities. And the quality of a split can no longer be measured by the residual sum of squares, because the outcome is not a number. This article derives the measures that take its place, works them by hand on a small data set, and applies them to a three-class problem.
+A classification tree predicts a category: malignant or benign, which cultivar a wine comes from, whether a launch will damage a seal. It is built exactly like a [[regression-trees|regression tree]], by recursive binary splitting followed by pruning, and drawn the same way (see [[introduction-to-decision-trees|Introduction to Decision Trees]]). Two things change. A leaf predicts the most common class among its training cases rather than their mean, and it reports the class proportions as estimated probabilities. And the quality of a split can no longer be measured by the residual sum of squares, because the outcome is not a number. This article derives the measures that take its place, works them by hand on a small dataset, and applies them to a three-class problem.
 
 ## Impurity
 
@@ -191,7 +191,7 @@ for criterion in ("gini", "entropy"):
     print(criterion, cross_val_score(model, X, y, cv=folds).mean())   # 0.888 and 0.909
 ```
 
-`show_weights=True` prints the class counts in each leaf. `StratifiedKFold` keeps the proportions of the three cultivars about the same in every fold, which matters for small data sets with unequal classes. The numbers in this article are computed by `tools/experiments/data-science/classification-trees.py` in the site's repository.
+`show_weights=True` prints the class counts in each leaf. `StratifiedKFold` keeps the proportions of the three cultivars about the same in every fold, which matters for small datasets with unequal classes. The numbers in this article are computed by `tools/experiments/data-science/classification-trees.py` in the site's repository.
 
 ## References
 

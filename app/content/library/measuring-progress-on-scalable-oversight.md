@@ -17,7 +17,7 @@ Training methods such as reinforcement learning from human feedback depend on pe
 - **Sandwiching.** An experimental design proposed by Ajeya Cotra (2021) in which a task is chosen so that the model's capability falls between that of typical people and that of experts (Section 2).
 - **MMLU.** A benchmark of multiple-choice questions drawn largely from practice tests for high-school, undergraduate and professional exams (Hendrycks et al., 2020).
 - **QuALITY.** A reading-comprehension benchmark of multiple-choice questions about stories of about 5,000 words (Pang et al., 2022).
-- **Calibration error (CE).** How far stated confidence departs from actual accuracy. The paper groups answers into five confidence bins centred at 25, 42, 60, 80 and 100 percent, measures accuracy in each, and averages the absolute gaps (footnote 9).
+- **Calibration error (CE).** How far stated confidence departs from actual accuracy. The paper groups answers into five confidence bins centered at 25, 42, 60, 80 and 100 percent, measures accuracy in each, and averages the absolute gaps (footnote 9).
 
 ## What the paper does
 
@@ -117,3 +117,7 @@ The paper's related-work section notes a finding from human-AI decision-making r
 - Bowman, S. R., Hyun, J., Perez, E., Chen, E., Pettit, C., Heiner, S., Lukošiūtė, K., Askell, A., Jones, A., Chen, A., Goldie, A., Mirhoseini, A., McKinnon, C., Olah, C., Amodei, D., Amodei, D., Drain, D., Li, D., Tran-Johnson, E., Clark, J., Kernion, J., Kerr, J., Mueller, J., Ladish, J., Landau, J., Ndousse, K., Lovitt, L., Elhage, N., Schiefer, N., Joseph, N., Mercado, N., DasSarma, N., Larson, R., McCandlish, S., Kundu, S., Johnston, S., Kravec, S., El Showk, S., Fort, S., Telleen-Lawton, T., Brown, T., Henighan, T., Hume, T., Bai, Y., Hatfield-Dodds, Z., Mann, B., and Kaplan, J. (2022). Measuring Progress on Scalable Oversight for Large Language Models. arXiv:2211.03540v2, 11 November 2022. https://arxiv.org/abs/2211.03540. Anthropic page: https://www.anthropic.com/research/measuring-progress-on-scalable-oversight-for-large-language-models
 - Cotra, A. (2021). The case for aligning narrowly superhuman models. AI Alignment Forum. (Cited by the paper as the source of sandwiching.)
 - Bansal, G., Wu, T., Zhou, J., Fok, R., Nushi, B., Kamar, E., Ribeiro, M. T., and Weld, D. S. (2021). Does the whole exceed its parts? The effect of AI explanations on complementary team performance. CHI 2021. (As summarized in the paper's Section 5.)
+- Hendrycks, D., Burns, C., Basart, S., Zou, A., Mazeika, M., Song, D., and Steinhardt, J. (2020). Measuring Massive Multitask Language Understanding. arXiv:2009.03300. Published at ICLR 2021. Cited as the paper cites it.
+- Kadavath, S., Conerly, T., Askell, A., Henighan, T., Drain, D., et al. (2022). Language Models (Mostly) Know What They Know. arXiv:2207.05221.
+- Kojima, T., Gu, S. S., Reid, M., Matsuo, Y., and Iwasawa, Y. (2022). Large Language Models are Zero-Shot Reasoners. In *Advances in Neural Information Processing Systems 35*. arXiv:2205.11916. Cited as the paper cites it.
+- Pang, R. Y., Parrish, A., Joshi, N., Nangia, N., Phang, J., Chen, A., Padmakumar, V., Ma, J., Thompson, J., He, H., and Bowman, S. R. (2022). QuALITY: Question Answering with Long Input Texts, Yes! In *Proceedings of NAACL 2022*. arXiv:2112.08608. Cited as the paper cites it.

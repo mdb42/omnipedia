@@ -35,7 +35,7 @@ The course ran out of time before reaching this topic, so these articles were wr
 
 - [[vector-space-model-limits|Limits of the vector space model]] describes the vocabulary problem that LSI was designed to address.
 - [[text-clustering|Text clustering]] solves the hard version of the same problem, one group per document.
-- [[two-poisson-model|The 2-Poisson model]] and [[k-means|K-means]] introduced the mixture models and expectation-maximization that pLSA and LDA build on.
+- [[two-poisson-model|The 2-Poisson model]] and [[k-means|k-means]] introduced the mixture models and expectation-maximization that pLSA and LDA build on.
 
 ## Course materials
 

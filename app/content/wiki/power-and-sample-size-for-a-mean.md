@@ -216,4 +216,4 @@ Every number in this article is computed by `tools/experiments/applied-statistic
 - NIST/SEMATECH. *e-Handbook of Statistical Methods*, §7.1.3 (What are statistical tests?) and §7.2.2.2 (Sample sizes required). National Institute of Standards and Technology. https://www.itl.nist.gov/div898/handbook/
 - SciPy documentation. `scipy.stats.nct`: a non-central Student's t continuous random variable. https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.nct.html
 - Student (1908). The probable error of a mean. *Biometrika*, 6(1), 1–25.
-- Wasserstein, R. L., and Lazar, N. A. (2016). The ASA's statement on p-values: context, process, and purpose. *The American Statistician*, 70(2), 129–133.
+- Wasserstein, R. L., and Lazar, N. A. (2016). The ASA statement on p-values: Context, process, and purpose. *The American Statistician*, 70(2), 129–133. https://doi.org/10.1080/00031305.2016.1154108

@@ -49,7 +49,7 @@ Figure 1 shows the scores only as bars, with error bars of plus or minus one sta
 
 - Human versus Claude 3 Opus: p = 0.30320. Human versus Claude 3 Haiku: p = 0.06522. Human versus Claude 2.0: p = 0.04646. Human versus Claude 1.3 and Claude Instant 1.2: p = 0.00049 and 0.00029.
 - Between successive generations in the same class: Claude 3 Haiku versus Claude Instant 1.2, p = 0.06522; Claude 2.0 versus Claude 1.3, p = 0.12545; Claude 3 Opus versus Claude 2.0, p = 0.28247.
-- Every source differed from the control, with p values from 6.3e-05 to 0.00236 for the models and 1.6e-05 for the human arguments.
+- Every source differed from the control, with p-values from 6.3e-05 to 0.00236 for the models and 1.6e-05 for the human arguments.
 
 So the human-Opus comparison is not significant, as the post states, and neither are the step-by-step comparisons between adjacent generations; the generational trend is described from the ordering of the averages, and among comparisons between two models only the larger gaps (Claude 3 Opus versus Claude 1.3 and versus Claude Instant 1.2, p = 0.00864 and 0.00526) are significant at the 0.05 level.
 

@@ -56,11 +56,11 @@ Fixed positions in between do not matter: if the outermost two stay together, so
 
 $$P_{\text{two}} = \frac{\delta \, (L - 1 - \delta)}{\binom{L - 1}{2}}.$$
 
-For $L = 10$ the denominator is 36. Positions 1 and 2 ($\delta = 1$) are separated with probability $1 \cdot 8/36 = 0.222$, twice the one-point value, while positions 1 and 10 ($\delta = 9$) give $9 \cdot 0 / 36 = 0$. Two-point crossover behaves as if the string were a ring: positions 1 and 10 are never separated, because any segment between two cuts leaves both ends on the same side. On a ring, positions 1 and 10 are neighbours, and the formula is symmetric under $\delta \to L - 1 - \delta$. The figure script checks the formula against enumeration for every $\delta$ from 1 to 9.
+For $L = 10$ the denominator is 36. Positions 1 and 2 ($\delta = 1$) are separated with probability $1 \cdot 8/36 = 0.222$, twice the one-point value, while positions 1 and 10 ($\delta = 9$) give $9 \cdot 0 / 36 = 0$. Two-point crossover behaves as if the string were a ring: positions 1 and 10 are never separated, because any segment between two cuts leaves both ends on the same side. On a ring, positions 1 and 10 are neighbors, and the formula is symmetric under $\delta \to L - 1 - \delta$. The figure script checks the formula against enumeration for every $\delta$ from 1 to 9.
 
 **Uniform.** Each position independently goes to child 1 from parent A with probability 1/2. A schema with $k$ fixed positions survives in child 1 if all $k$ come from A, or all from B, which has probability $2 \cdot 2^{-k} = 2^{-(k-1)}$. The disruption probability is $1 - 2^{-(k-1)}$, independent of where the positions are: 0.5 for $k = 2$ and 0.75 for $k = 3$.
 
-{{figure: disruption.svg | Probability that crossover separates two fixed positions of a string of length 10, as a function of their distance. One-point crossover rises linearly from 0.11 for neighbours to 1 for the two ends; two-point crossover peaks at 0.56 in the middle and falls to 0 for the two ends, which it treats as neighbours on a ring; uniform crossover is 0.5 at every distance.}}
+{{figure: disruption.svg | Probability that crossover separates two fixed positions of a string of length 10, as a function of their distance. One-point crossover rises linearly from 0.11 for neighbors to 1 for the two ends; two-point crossover peaks at 0.56 in the middle and falls to 0 for the two ends, which it treats as neighbors on a ring; uniform crossover is 0.5 at every distance.}}
 
 None of the operators is better in general. Low disruption helps when good combinations are encoded close together, as the building block hypothesis assumes; high disruption helps the search explore, and treats all positions alike when the encoding gives no reason to prefer an order. Which matters more depends on the encoding and the problem.
 
@@ -131,15 +131,15 @@ For $\alpha = 0.5$ and the parents 2 and 5 the interval is $[0.5, 6.5]$, and a u
 
 ### Simulated binary crossover (SBX)
 
-**Simulated binary crossover** (Deb and Agrawal, 1995) was designed to give a real-valued GA the search behaviour of one-point crossover on binary strings. Deb and Agrawal observed two properties of one-point crossover on decoded values. The mean of the two children equals the mean of the parents. And the **spread factor**
+**Simulated binary crossover** (Deb and Agrawal, 1995) was designed to give a real-valued GA the search behavior of one-point crossover on binary strings. Deb and Agrawal observed two properties of one-point crossover on decoded values. The mean of the two children equals the mean of the parents. And the **spread factor**
 
 $$\beta = \frac{|c_2 - c_1|}{|p_2 - p_1|},$$
 
-the ratio of the children's distance to the parents' distance, is usually close to 1: children near the parents are more likely than children far away. They modelled the distribution of $\beta$ with a polynomial,
+the ratio of the children's distance to the parents' distance, is usually close to 1: children near the parents are more likely than children far away. They modeled the distribution of $\beta$ with a polynomial,
 
 $$\mathcal{P}(\beta) = \begin{cases} 0.5 (\eta + 1) \beta^{\eta}, & \beta \le 1, \\ 0.5 (\eta + 1) \dfrac{1}{\beta^{\eta + 2}}, & \beta > 1, \end{cases}$$
 
-where the **distribution index** $\eta \ge 0$ controls the spread. Each branch carries probability 0.5, so contracting ($\beta < 1$) and expanding ($\beta > 1$) crossovers are equally likely. A large $\eta$ concentrates $\beta$ near 1, putting children close to their parents; a small $\eta$ spreads them out. Deb and Agrawal reported that values from 2 to 5 matched the behaviour of one-point crossover in their simulations.
+where the **distribution index** $\eta \ge 0$ controls the spread. Each branch carries probability 0.5, so contracting ($\beta < 1$) and expanding ($\beta > 1$) crossovers are equally likely. A large $\eta$ concentrates $\beta$ near 1, putting children close to their parents; a small $\eta$ spreads them out. Deb and Agrawal reported that values from 2 to 5 matched the behavior of one-point crossover in their simulations.
 
 To sample $\beta$, draw $u$ uniformly from $[0, 1)$ and invert the cumulative distribution $F(\beta) = \int_0^{\beta} \mathcal{P}(b) \, db$. On the contracting branch,
 
@@ -159,7 +159,7 @@ $$c_1 = \tfrac{1}{2} \left[ (1 + \beta) p_1 + (1 - \beta) p_2 \right], \qquad c_
 
 With $\eta = 2$ and $u = 0.3$, $\beta = 0.6^{1/3} = 0.8434$, a contracting crossover, and the children are 2.2349 and 4.7651. With $u = 0.8$, $\beta = 2.5^{1/3} = 1.3572$, an expanding one, and the children are 1.4642 and 5.5358. In both cases the children sum to 7, as the parents do, and their distance is $\beta$ times the parents' distance of 3.
 
-Deb and Agrawal found that real-coded GAs using SBX performed as well as or better than binary-coded GAs with one-point crossover on the test problems they studied. Because the children's spread is proportional to the parents' distance, SBX searches widely while the population is spread out and finely once it has converged. Deb and Beyer (2001) showed that this gives a real-valued GA with SBX, even without mutation, a self-adaptive behaviour similar to that of self-adaptive [[mu-lambda-selection-and-self-adaptation|evolution strategies]]. BLX-α shares the property.
+Deb and Agrawal found that real-coded GAs using SBX performed as well as or better than binary-coded GAs with one-point crossover on the test problems they studied. Because the children's spread is proportional to the parents' distance, SBX searches widely while the population is spread out and finely once it has converged. Deb and Beyer (2001) showed that this gives a real-valued GA with SBX, even without mutation, a self-adaptive behavior similar to that of self-adaptive [[mu-lambda-selection-and-self-adaptation|evolution strategies]]. BLX-α shares the property.
 
 Implementations differ in a detail the formulas above leave open. For a vector of variables, the pair of values that SBX produces for each variable can be assigned to the two children in a fixed order, as written here, or swapped at random for each variable, as in Deb's own NSGA-II code. The swap mixes the two parents' variables between children much as uniform crossover does, and it can change results substantially: in the [[nsga-ii|NSGA-II]] article's experiments, it changes the median generational distance on ZDT1 by more than two orders of magnitude.
 
@@ -195,12 +195,12 @@ Where $\beta = 1$, at $c = p_1$ and $c = p_2$, the density peaks. BLX-α has a f
 The shapes have practical consequences, which the figure script computes from the densities and checks against a million samples of each operator:
 
 - Under BLX-0.5, half the children land outside the interval between the parents, a quarter on each side, and the children are spread evenly. Under SBX the share between the parents is also exactly one half, because contracting and expanding crossovers are equally likely, but the children concentrate near the parents. With $\eta = 2$, a child lands within 0.5 of the midpoint 3.5 with probability only 0.019, and within $[1, 6]$ with probability 0.892.
-- SBX treats the two parents as two centres. When they are far apart, the children stay near one or the other; SBX does not average two solutions into a compromise between them, as arithmetic recombination does.
+- SBX treats the two parents as two centers. When they are far apart, the children stay near one or the other; SBX does not average two solutions into a compromise between them, as arithmetic recombination does.
 - Polynomial mutation of $x = 3$ in $[0, 10]$ with $\eta_m = 2$ sends a mutant outside the range with probability $0.5 (0.7)^3 + 0.5 (0.3)^3 = 0.185$, so the clipping mentioned above is not a corner case: clipped mutants pile up on the bound. With $\eta_m = 20$ the probability is 0.0003, and two-thirds of the mutants (0.659) move by less than 0.5.
 
 ## Permutations
 
-Many combinatorial problems, such as the travelling salesman problem and job scheduling, ask for an ordering. A permutation representation needs operators that always produce permutations, which the example at the start of this article shows one-point crossover does not. The examples below use the parents
+Many combinatorial problems, such as the traveling salesman problem and job scheduling, ask for an ordering. A permutation representation needs operators that always produce permutations, which the example at the start of this article shows one-point crossover does not. The examples below use the parents
 
     P1 = 1 2 3 4 5 6 7 8 9        P2 = 9 3 7 8 2 6 5 1 4
 
@@ -270,9 +270,9 @@ The three children of P1 and P2 inherit different things. The figure script coun
 | OX, 3 8 2 4 5 6 7 1 9 | 5 | 2 | 6 of 9 |
 | CX, 1 3 7 4 2 6 5 8 9 | 5 | 5 | 5 of 9 |
 
-Position 6 holds 6 in both parents, so it counts toward both columns. Only the CX child has every position from a parent (5 + 5 − 1 = 9). None of the three inherits all of its edges, which is the gap that edge-based operators, designed for the travelling salesman problem, aim to close (Cicirello, 2023).
+Position 6 holds 6 in both parents, so it counts toward both columns. Only the CX child has every position from a parent (5 + 5 − 1 = 9). None of the three inherits all of its edges, which is the gap that edge-based operators, designed for the traveling salesman problem, aim to close (Cicirello, 2023).
 
-Which property matters depends on the problem. In a schedule, the absolute position of a job may carry the meaning, which suits PMX or CX. In a symmetric travelling salesman tour, what counts is which cities are adjacent, and a tour has no fixed starting position, which suits operators that preserve order or adjacency.
+Which property matters depends on the problem. In a schedule, the absolute position of a job may carry the meaning, which suits PMX or CX. In a symmetric traveling salesman tour, what counts is which cities are adjacent, and a tour has no fixed starting position, which suits operators that preserve order or adjacency.
 
 ### Permutation mutations
 
@@ -287,7 +287,7 @@ Swap and insert preserve most adjacencies and most of the order; inversion prese
 
 ## Exploration and exploitation
 
-Every operator above has a parameter that sets how far children land from their parents: the number of cut points, the mask probability, $\alpha$ in BLX, $\eta$ in SBX and polynomial mutation, $\sigma$ in Gaussian mutation, $p_m$ for bit flips. Large steps **explore**, sampling new regions; small steps **exploit**, refining what has been found. Neither is good on its own. An operator that always lands far from its parents ignores the information that selection has gathered, and one that always lands close cannot leave the neighbourhood of a local optimum, the problem described in [[escaping-local-optima|escaping local optima]].
+Every operator above has a parameter that sets how far children land from their parents: the number of cut points, the mask probability, $\alpha$ in BLX, $\eta$ in SBX and polynomial mutation, $\sigma$ in Gaussian mutation, $p_m$ for bit flips. Large steps **explore**, sampling new regions; small steps **exploit**, refining what has been found. Neither is good on its own. An operator that always lands far from its parents ignores the information that selection has gathered, and one that always lands close cannot leave the neighborhood of a local optimum, the problem described in [[escaping-local-optima|escaping local optima]].
 
 Two observations from the examples help in choosing. First, operators whose step scales with the distance between parents, such as SBX and BLX-α, adjust automatically as the population converges, while fixed-step mutations such as Gaussian mutation with constant $\sigma$ do not. Second, variation and selection have to be balanced together: a disruptive operator can tolerate strong selection, while gentle operators combined with strong selection lead to the premature convergence described in [[selection-pressure-and-premature-convergence|selection pressure and premature convergence]]. The course's own genetic algorithms used two-point crossover with probability 0.9 and mutation at rate $1/L$ or $1/N$; how those choices played out is measured in [[de-jong-test-functions-ga|the De Jong functions article]] and [[genetic-algorithm-bin-packing|the bin-packing article]].
 

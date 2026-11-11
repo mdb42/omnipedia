@@ -48,7 +48,7 @@ The first hidden unit computes $h_1 = s(4x_1 + 4x_2 - 2)$. Its weighted sum is $
 
 With the slope of 4.9, $s(2) = 0.99994$, so a weighted sum of 2 is already effectively "on". The NAND unit is the least saturated of the hidden values: at $(1,1)$ its sum is only $-1$, and $h_2 = 0.0074$. The output still has a margin of almost 4 there, because its bias of $-8$ needs both hidden units near 1 to be overcome. The four absolute errors are 0.000056, 0.000056, 0.000056 and essentially 0, summing to 0.000167, and the fitness is $(4 - 0.000167)^2 = 15.9987$.
 
-The same fitness formula explains the trap that the experiment below runs into. A network whose outputs are exactly right on three patterns and exactly wrong on the fourth has a summed error of 1 and a fitness of $(4 - 1)^2 = 9$. OR, with outputs $0, 1, 1, 1$, is such a network, and so is any network that outputs 1 on a single pattern. Since saturated outputs move very little under small weight changes, a network at 9 has few neighbours that score better.
+The same fitness formula explains the trap that the experiment below runs into. A network whose outputs are exactly right on three patterns and exactly wrong on the fourth has a summed error of 1 and a fitness of $(4 - 1)^2 = 9$. OR, with outputs $0, 1, 1, 1$, is such a network, and so is any network that outputs 1 on a single pattern. Since saturated outputs move very little under small weight changes, a network at 9 has few neighbors that score better.
 
 The genetic algorithm, implemented in `tools/experiments/evolution/weight_evolution.py` in the site repository, is fully specified so that each run is reproducible from its seed:
 

@@ -117,4 +117,5 @@ The authors justify publication on the grounds that the attacker commits to the 
 
 - Souly, A., Rando, J., Chapman, E., Davies, X., Hasircioglu, B., Shereen, E., Mougan, C., Mavroudis, V., Jones, E., Hicks, C., Carlini, N., Gal, Y., and Kirk, R. (2025). Poisoning Attacks on LLMs Require a Near-Constant Number of Poison Samples. arXiv:2510.07192. https://arxiv.org/abs/2510.07192
 - Anthropic. (2025, October 9). A small number of samples can poison LLMs of any size [summary post]. https://www.anthropic.com/research/small-samples-poison
+- Hubinger, E., Denison, C., Mu, J., et al. (2024). Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training. arXiv:2401.05566.
 - Zhang, Y., et al. (2024), Persistent pre-training poisoning of LLMs (arXiv:2410.13722); Carlini, N., et al. (2023), Poisoning web-scale training datasets is practical (arXiv:2302.10149); and Hoffmann, J., et al. (2022), Training compute-optimal large language models (arXiv:2203.15556) are cited as the paper describes them and were not read for this note.

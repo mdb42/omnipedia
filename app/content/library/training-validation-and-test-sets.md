@@ -72,7 +72,7 @@ The formula captures only part of the uncertainty: the variation from which case
 
 Two effects pull in opposite directions. A larger test set makes the estimate less variable: the standard deviation falls from 563 to 205 as the test set grows from 44 to 221 patients, roughly in proportion to $1/\sqrt{m}$. A larger test set also means a smaller training set, and a model fitted to fewer cases is worse, so the estimate describes a worse model than the one that will be used: the mean rises from 3,006 to 3,081. The second effect is small here, because a linear model with eleven coefficients is already well estimated from 221 patients, but for flexible models it can dominate. This is the tradeoff behind every choice of split ratio, and behind the choice of the number of folds in [[cross-validation|cross-validation]], which uses every case for testing once and so softens it.
 
-On a data set of this size, the arithmetic is sobering. A single 80/20 split pins down a model's error only to within about 13%, one standard error. With 100,000 cases the same split would give 20,000 test cases and a standard error about fifteen times smaller, and the question of how to divide the data mostly disappears. Splitting is a small-data problem.
+On a dataset of this size, the arithmetic is sobering. A single 80/20 split pins down a model's error only to within about 13%, one standard error. With 100,000 cases the same split would give 20,000 test cases and a standard error about fifteen times smaller, and the question of how to divide the data mostly disappears. Splitting is a small-data problem.
 
 ## The winner's curse
 
@@ -110,14 +110,14 @@ The same effect operates at the scale of a research field. When many groups tune
 
 Hastie et al. (2009, §7.10.2) describe a mistake that they "have seen ... committed many times in published papers in top rank journals". A study has 50 cases in two classes and 5,000 measured inputs, as in a gene-expression experiment. The analysis keeps the 100 inputs most correlated with the class, builds a classifier on those 100, and estimates its error by cross-validation. The flaw is the order of the steps: the 100 inputs were chosen using all 50 cases, including the ones each fold later holds out.
 
-The consequences can be measured when the truth is known. In the simulation below (100 data sets, seed 742), all 5,000 inputs are pure noise, standard normal and independent of the class, so no classifier can do better than an error rate of 0.5. The classifier is the 1-nearest-neighbor rule on the selected inputs, and the error is estimated by 5-fold [[cross-validation]].
+The consequences can be measured when the truth is known. In the simulation below (100 datasets, seed 742), all 5,000 inputs are pure noise, standard normal and independent of the class, so no classifier can do better than an error rate of 0.5. The classifier is the 1-nearest-neighbor rule on the selected inputs, and the error is estimated by 5-fold [[cross-validation]].
 
 | Procedure | Mean cross-validated error | 10th to 90th percentile |
 |---|---|---|
 | Inputs selected once, from all 50 cases | 0.013 | 0.00 to 0.04 |
 | Inputs selected again inside each training fold | 0.531 | 0.42 to 0.64 |
 
-{{figure: leakage.svg | Cross-validated error of a 1-nearest-neighbor classifier on inputs that carry no information about the class (true error 0.5), over 100 simulated data sets. Choosing the inputs before splitting into folds reports almost perfect accuracy; choosing them inside each fold reports the truth.}}
+{{figure: leakage.svg | Cross-validated error of a 1-nearest-neighbor classifier on inputs that carry no information about the class (true error 0.5), over 100 simulated datasets. Choosing the inputs before splitting into folds reports almost perfect accuracy; choosing them inside each fold reports the truth.}}
 
 Done the wrong way, cross-validation reports an error of 1.3% for a classifier that is guessing. Hastie et al. (2009) report 3% in their own simulation of the same setting. The mechanism is visible in the held-out folds. Among 5,000 noise inputs, the 100 most correlated with the class across all 50 cases are correlated with it partly because of the cases that end up in each held-out fold. Measured on the 10 held-out cases of a fold, the selected inputs' correlation with the class averaged 0.369, with the sign that made them look useful in selection, rather than the 0 that pure noise should give; Hastie et al. report about 0.28. When the inputs are chosen afresh from the 40 training cases of each fold, the correlation on the held-out cases averages 0.000.
 
@@ -127,7 +127,7 @@ Hastie et al. (2009) note one qualification. A screening step that does not use 
 
 ### Other common forms of leakage
 
-- **Preprocessing fitted on all the data.** Standardizing inputs, filling in missing values or fitting a dimension-reduction step on the full data set lets the held-out cases shape the transformation. When the step does not use the outcome, the effect is usually small, but fitting each step on the training part only, as a scikit-learn pipeline does, removes the question.
+- **Preprocessing fitted on all the data.** Standardizing inputs, filling in missing values or fitting a dimension-reduction step on the full dataset lets the held-out cases shape the transformation. When the step does not use the outcome, the effect is usually small, but fitting each step on the training part only, as a scikit-learn pipeline does, removes the question.
 - **Duplicates and related cases.** If the same patient, document or image appears in both parts, or several records come from the same person, the test set measures recall of familiar cases. Splitting by group (all of a patient's records on one side) prevents it.
 - **Time.** A model meant to forecast the future must be tested on cases that come after its training cases. A random split of time-ordered data lets the model learn from the future.
 - **Inputs that encode the outcome.** A variable recorded after the outcome, or as a consequence of it, can make a model look excellent and be useless when deployed, because it will not be available at prediction time.
@@ -146,7 +146,7 @@ There is no correct ratio, but the considerations are clear from the experiments
 - **The training set** should be large enough that the model fitted to it is close to the one that would be fitted to all the data. For a simple model this is a modest number; for a flexible one it may be most of the data.
 - **The validation set** must support the comparisons made on it. The more candidates are compared, the more selection optimism it absorbs, and the larger it needs to be.
 
-Common choices such as 60/20/20 or 70/15/15 are reasonable starting points for data sets of moderate size. When the data are too few for three useful parts, which is often, the validation step is done instead by resampling the training data: by [[cross-validation]] or the [[bootstrap-method|bootstrap]], or by an analytic estimate such as AIC or BIC, as described in [[model-selection|Model Selection]] (Hastie et al., 2009, §7.2). A test set is still kept back for the final assessment whenever the data allow it. When there are no decisions to make, because the model has no hyperparameters and no inputs to choose, a training and test split is enough.
+Common choices such as 60/20/20 or 70/15/15 are reasonable starting points for datasets of moderate size. When the data are too few for three useful parts, which is often, the validation step is done instead by resampling the training data: by [[cross-validation]] or the [[bootstrap-method|bootstrap]], or by an analytic estimate such as AIC or BIC, as described in [[model-selection|Model Selection]] (Hastie et al., 2009, §7.2). A test set is still kept back for the final assessment whenever the data allow it. When there are no decisions to make, because the model has no hyperparameters and no inputs to choose, a training and test split is enough.
 
 More training data does not raise the risk of overfitting. Overfitting is a model fitting the noise of its particular sample, and the variance part of the error, which measures it, shrinks as the sample grows ([[bias-variance-tradeoff|The Bias-Variance Tradeoff]] shows the effect of quadrupling the sample). The cost of a larger training set is paid elsewhere: in a smaller, noisier test set and in longer fitting times.
 

@@ -206,7 +206,7 @@ Conversely, let $(x, y)$ be any solution. Subtracting $ax_0 + by_0 = c$ from $ax
 
 $$a'(x - x_0) = b'(y_0 - y).$$
 
-So $b'$ divides $a'(x - x_0)$, and since $\gcd(b', a') = 1$, the cancellation theorem gives $b' \mid (x - x_0)$, say $x - x_0 = b'k$. Substituting, $a'b'k = b'(y_0 - y)$, and cancelling the nonzero integer $b'$ gives $y_0 - y = a'k$. Hence $x = x_0 + b'k$ and $y = y_0 - a'k$. $\blacksquare$
+So $b'$ divides $a'(x - x_0)$, and since $\gcd(b', a') = 1$, the cancellation theorem gives $b' \mid (x - x_0)$, say $x - x_0 = b'k$. Substituting, $a'b'k = b'(y_0 - y)$, and canceling the nonzero integer $b'$ gives $y_0 - y = a'k$. Hence $x = x_0 + b'k$ and $y = y_0 - a'k$. $\blacksquare$
 
 **Example.** Solve $1729x + 1001y = 455$. Here $d = 91$ and $455 = 5 \cdot 91$, so solutions exist. Multiplying Bezout's identity $1729 \cdot (-4) + 1001 \cdot 7 = 91$ by 5 gives the solution $(x_0, y_0) = (-20, 35)$. With $b/d = 11$ and $a/d = 19$, all solutions are
 

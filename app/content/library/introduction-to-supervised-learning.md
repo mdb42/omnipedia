@@ -11,7 +11,7 @@ Every method in the Regression topic of this collection is supervised learning, 
 
 ## The setup
 
-Each example is an **instance**, one row of a data set: one wine, one patient, one email. It has an **output** $y$, the quantity to be predicted, and a vector of $p$ **inputs** $x = (x_1, \dots, x_p)$ from which the prediction is made. The inputs are also called predictors or features, and the output the response, target or label (James, Witten, Hastie and Tibshirani, 2021, §2.1); [[introduction-to-regression|Introduction to Regression]] discusses these names and why calling an input "independent" does not make it a cause. An instance whose output is known is **labeled**. The **training set** is a collection of $n$ labeled instances,
+Each example is an **instance**, one row of a dataset: one wine, one patient, one email. It has an **output** $y$, the quantity to be predicted, and a vector of $p$ **inputs** $x = (x_1, \dots, x_p)$ from which the prediction is made. The inputs are also called predictors or features, and the output the response, target or label (James, Witten, Hastie and Tibshirani, 2021, §2.1); [[introduction-to-regression|Introduction to Regression]] discusses these names and why calling an input "independent" does not make it a cause. An instance whose output is known is **labeled**. The **training set** is a collection of $n$ labeled instances,
 
 $$\mathcal{T} = \{(x_1, y_1), (x_2, y_2), \dots, (x_n, y_n)\},$$
 

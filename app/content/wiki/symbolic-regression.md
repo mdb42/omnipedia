@@ -104,7 +104,7 @@ The quartic run with seed 11 shows what a run looks like from the inside. The sc
 | 16 | `(+ (+ (sin (sin x)) (* x x)) (* x (* (sin x) (* x (exp x)))))` | 17 | 0.4526 |
 | 45 | `(+ x (* x (+ x (* x (+ x (* x x))))))` | 13 | 0.0000 |
 
-{{figure: quartic-run.svg | Left: the best program of generations 0, 1, 5 and 16 of the quartic run with seed 11, against the target (wide grey curve) and the 20 fitness cases (dots). Each generation's best program bends closer to the target, and by generation 5 the curves are hard to tell apart except near x = 1. Right: the best error per generation. It falls fast for five generations, then slowly, and from generation 16 it stays at 0.45 or briefly just above (the best program is not guaranteed to survive, since the run keeps no elite) until generation 45, when crossover produces the exact quartic.}}
+{{figure: quartic-run.svg | Left: the best program of generations 0, 1, 5 and 16 of the quartic run with seed 11, against the target (wide gray curve) and the 20 fitness cases (dots). Each generation's best program bends closer to the target, and by generation 5 the curves are hard to tell apart except near x = 1. Right: the best error per generation. It falls fast for five generations, then slowly, and from generation 16 it stays at 0.45 or briefly just above (the best program is not guaranteed to survive, since the run keeps no elite) until generation 45, when crossover produces the exact quartic.}}
 
 The early programs show how GP uses its vocabulary. None of them is a polynomial, but all of them behave like one near 0, which is where most of the fitness cases lie. Expanding each in a Taylor series about 0 (the script fits the coefficients numerically, rounded to three decimals) shows what each generation has learned:
 
@@ -164,7 +164,7 @@ A model found by fitting data has to be judged on data it was not fitted to. For
 
 Inside the sampled interval the successful programs interpolate well. Outside it, only the five exact ones are reliable, and the median error of the successful runs is 0.62 because half of them are approximations. Extrapolation is where an approximation and the true law part company, and it is also where a formula is most useful, since data inside the interval could be interpolated without one.
 
-Overfitting appears when the data contain noise. The script's fourth part draws one data set of 20 points with $x$ uniform on $[-1, 1]$ and $y = x^2 + x + 1$ plus Gaussian noise with standard deviation 0.1. GP runs as before, without the hits criterion, for all 50 generations, and each generation the program with the lowest training error is scored on 401 noise-free points of the target. The true function itself has a training mean absolute error of 0.0723 on this sample, because the noise is in the data; any program with lower training error is fitting the noise.
+Overfitting appears when the data contain noise. The script's fourth part draws one dataset of 20 points with $x$ uniform on $[-1, 1]$ and $y = x^2 + x + 1$ plus Gaussian noise with standard deviation 0.1. GP runs as before, without the hits criterion, for all 50 generations, and each generation the program with the lowest training error is scored on 401 noise-free points of the target. The true function itself has a training mean absolute error of 0.0723 on this sample, because the noise is in the data; any program with lower training error is fitting the noise.
 
 | Generation | Training MAE | Test MAE | Program size |
 |---|---|---|---|
@@ -190,7 +190,7 @@ Schmidt and Lipson (2009) applied symbolic regression to motion-tracking data fr
 
 Comparisons across methods became more systematic with SRBench (La Cava et al., 2021), an open benchmark of 14 symbolic regression methods and 7 machine learning methods on 252 regression problems. Each method was given a fixed budget, for the real-world problems 500,000 evaluations or 48 hours per training run. The findings include:
 
-- On real-world data sets with no known model, four of the five most accurate methods were GP-based, and the most accurate was Operon, a GP system with nonlinear least-squares optimization of constants. Operon, FEAT and SBP-GP were significantly more accurate than LightGBM, and Operon and SBP-GP more accurate than XGBoost, while the models of the top methods other than SBP-GP were one to three orders of magnitude smaller than those of the tree ensembles.
+- On real-world datasets with no known model, four of the five most accurate methods were GP-based, and the most accurate was Operon, a GP system with nonlinear least-squares optimization of constants. Operon, FEAT and SBP-GP were significantly more accurate than LightGBM, and Operon and SBP-GP more accurate than XGBoost, while the models of the top methods other than SBP-GP were one to three orders of magnitude smaller than those of the tree ensembles.
 - On synthetic problems with known equations from physics and dynamical systems, AI Feynman, a physics-inspired method that is not GP-based, recovered the exact equation in 53% of noise-free cases, about twice as often as the next method. At noise levels above 0.01, four other methods recovered exact solutions more often.
 - Operon, the most accurate on real-world data, rarely recovered the exact equations of the synthetic problems, despite finding many models with near-perfect test scores.
 

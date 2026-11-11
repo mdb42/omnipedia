@@ -186,7 +186,7 @@ Both conditions translate into statements about ideals. By the proposition on di
 
 **Proposition.** In an integral domain every prime element is irreducible. In a principal ideal domain every irreducible element is prime.
 
-*Proof.* Let $p$ be prime and $p = ab$. Then $p \mid ab$, so $p$ divides one factor, say $a = pc$. Then $p = pcb$, and cancelling $p \neq 0$ in the integral domain gives $cb = 1$, so $b$ is a unit. So $p$ is irreducible.
+*Proof.* Let $p$ be prime and $p = ab$. Then $p \mid ab$, so $p$ divides one factor, say $a = pc$. Then $p = pcb$, and canceling $p \neq 0$ in the integral domain gives $cb = 1$, so $b$ is a unit. So $p$ is irreducible.
 
 Now let $D$ be a principal ideal domain, $p$ irreducible, and $p \mid ab$ with $p \nmid a$. The ideal $(p, a)$ is principal, say $(p, a) = (d)$. Then $d \mid p$, so $p = de$, and by irreducibility $d$ or $e$ is a unit. If $e$ were a unit, then $d = pe^{-1}$ and $p$ would divide $d$, which divides $a$, contrary to $p \nmid a$. So $d$ is a unit, $(p, a) = D$, and $1 = pr + as$ for some $r, s \in D$. Multiplying by $b$ gives $b = p(rb) + (ab)s$, and $p$ divides both terms. So $p \mid b$. $\blacksquare$
 

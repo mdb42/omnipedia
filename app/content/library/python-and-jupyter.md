@@ -5,7 +5,7 @@ tags: data science, Python, Jupyter, notebooks, IPython, bytecode, reproducibili
 topic: data-science
 ---
 
-Suppose an analysis notebook has three cells. The first selects the adults of the 2017 to 2018 National Health and Nutrition Examination Survey (NHANES) who have a systolic blood pressure reading, the second converts the readings from millimetres of mercury to kilopascals, and the third prints their mean:
+Suppose an analysis notebook has three cells. The first selects the adults of the 2017 to 2018 National Health and Nutrition Examination Survey (NHANES) who have a systolic blood pressure reading, the second converts the readings from millimeters of mercury to kilopascals, and the third prints their mean:
 
 ```python
 bp = adults.loc[:, ["age", "sbp"]].dropna()     # cell A
@@ -55,11 +55,11 @@ def avg(a, b):
     return (a + b) / 2
 ```
 
-compiles in Python 3.13 to six instructions: `RESUME`, `LOAD_FAST_LOAD_FAST` (load both arguments), `BINARY_OP` (add), `LOAD_CONST` (the 2), `BINARY_OP` (divide) and `RETURN_VALUE`, as the standard library's `dis` module shows. Nothing in the instructions says what kind of numbers `a` and `b` are. Each `BINARY_OP` discovers the types of its operands when it runs and dispatches to the right addition, integer, floating-point, or the concatenation of two lists. That run-time dispatch is what makes Python flexible, and repeated for every element of a large data set, it is also what makes Python loops slow.
+compiles in Python 3.13 to six instructions: `RESUME`, `LOAD_FAST_LOAD_FAST` (load both arguments), `BINARY_OP` (add), `LOAD_CONST` (the 2), `BINARY_OP` (divide) and `RETURN_VALUE`, as the standard library's `dis` module shows. Nothing in the instructions says what kind of numbers `a` and `b` are. Each `BINARY_OP` discovers the types of its operands when it runs and dispatches to the right addition, integer, floating-point, or the concatenation of two lists. That run-time dispatch is what makes Python flexible, and repeated for every element of a large dataset, it is also what makes Python loops slow.
 
 ### Names, objects and dynamic typing
 
-An assignment such as `predicted = 90` is often described as storing 90 "in" a variable. A more accurate model, and one that explains much of Python's behaviour, is that the program contains **objects**, each with a type, a value and an identity, and **names** that are bound to objects. The assignment creates (or finds) an integer object with value 90 and binds the name `predicted` to it. A name has no type of its own: `predicted = "ninety"` later in the program binds the same name to a string object. This is what **dynamic typing** means. It does not mean that types are loose: `"120" + 1` raises `TypeError: can only concatenate str (not "int") to str`, because a string and an integer cannot be added and Python does not guess. Python is dynamically but strongly typed.
+An assignment such as `predicted = 90` is often described as storing 90 "in" a variable. A more accurate model, and one that explains much of Python's behavior, is that the program contains **objects**, each with a type, a value and an identity, and **names** that are bound to objects. The assignment creates (or finds) an integer object with value 90 and binds the name `predicted` to it. A name has no type of its own: `predicted = "ninety"` later in the program binds the same name to a string object. This is what **dynamic typing** means. It does not mean that types are loose: `"120" + 1` raises `TypeError: can only concatenate str (not "int") to str`, because a string and an integer cannot be added and Python does not guess. Python is dynamically but strongly typed.
 
 Binding several names to one object is where the model matters. After
 

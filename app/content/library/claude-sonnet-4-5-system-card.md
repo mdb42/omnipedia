@@ -123,3 +123,4 @@ The white-box section adds that steering strengths were tuned ad hoc and that mo
 
 - Anthropic. (2025, September). *System card: Claude Sonnet 4.5* (changelog updated 10 October and 3 December 2025). https://www-cdn.anthropic.com/963373e433e489a87a10c823c52a0a013e9172dd.pdf
 - Anthropic. (2025, September 29). *Introducing Claude Sonnet 4.5* [announcement; source of the release date]. https://www.anthropic.com/news/claude-sonnet-4-5
+- Askell, A., Bai, Y., Chen, A., Drain, D., Ganguli, D., Henighan, T., et al. (2021). *A general language assistant as a laboratory for alignment*. arXiv:2112.00861. https://arxiv.org/abs/2112.00861

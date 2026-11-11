@@ -5,7 +5,7 @@ tags: data science, data engineering, ETL, ELT, data warehouse, data lake, lakeh
 topic: data-science
 ---
 
-Every data set in this topic arrived as a file from a public agency: a SAS transport file from the National Center for Health Statistics, a CSV from the Census Bureau, a CSV exported from a government data portal. Someone designed those files, chose their formats and columns, built the systems that produce them, and keeps those systems running. In an organization that analyzes its own data, the corresponding work is **data engineering**: building and maintaining the systems that collect data, store it, move it, transform it into usable tables, and give analysts access to it.
+Every dataset in this topic arrived as a file from a public agency: a SAS transport file from the National Center for Health Statistics, a CSV from the Census Bureau, a CSV exported from a government data portal. Someone designed those files, chose their formats and columns, built the systems that produce them, and keeps those systems running. In an organization that analyzes its own data, the corresponding work is **data engineering**: building and maintaining the systems that collect data, store it, move it, transform it into usable tables, and give analysts access to it.
 
 Analysts rarely build these systems, but they work inside them every day, and the systems shape what arrives: which columns exist, what types they have, how fresh they are, how far they can be trusted. This article introduces data engineering from an analyst's point of view. It starts with files, which every analyst handles, measures what different layouts do with a real file, and moves outward to pipelines, warehouses and lakes, and distributed computation. It ends with the practice that connects them all to reproducible analysis: knowing exactly which data an analysis used.
 
@@ -121,7 +121,7 @@ The 54 totals equal those of a pandas `groupby`. On a cluster the pairs would be
 
 **Spark.** MapReduce writes intermediate results to disk between steps, which is slow for computations that pass over the same data many times, such as iterative model fitting. Zaharia et al. (2012) introduced resilient distributed datasets, collections partitioned across a cluster and kept in memory, which recover from failures by recomputing lost partitions from the operations that produced them. Their system, Spark, ran some iterative applications up to 20 times faster than Hadoop. Spark is now usually used through its DataFrame and SQL interfaces, including PySpark from Python, which look much like pandas but run on a cluster.
 
-For the data sets in this topic, which fit comfortably in a laptop's memory, none of this is needed; pandas on one machine is simpler and faster. The point at which distributed systems pay for their complexity is far beyond the size of most analyses.
+For the datasets in this topic, which fit comfortably in a laptop's memory, none of this is needed; pandas on one machine is simpler and faster. The point at which distributed systems pay for their complexity is far beyond the size of most analyses.
 
 ## Reproducibility: knowing which data were used
 

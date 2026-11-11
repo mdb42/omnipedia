@@ -117,7 +117,7 @@ $$\mathrm{AUC} = \frac{87.5}{112} = 0.781,$$
 
 the same value as the trapezoid area under the curve and as scikit-learn's `roc_auc_score`. This count is the Mann-Whitney $U$ statistic divided by the number of pairs, which is why the AUC is also called the concordance or $c$ statistic.
 
-{{figure: roc.svg | Left: the ROC curve of the 23 Challenger flights, ranked by temperature, with three cutoffs labelled; the shaded area is the AUC, 0.781. Right: the logistic model on the 190 test masses, AUC 0.964, with the cutoffs 0.5, 0.31 (Youden, chosen on the training set) and 0.1 marked. The dotted diagonal is a classifier that ignores its input.}}
+{{figure: roc.svg | Left: the ROC curve of the 23 Challenger flights, ranked by temperature, with three cutoffs labeled; the shaded area is the AUC, 0.781. Right: the logistic model on the 190 test masses, AUC 0.964, with the cutoffs 0.5, 0.31 (Youden, chosen on the training set) and 0.1 marked. The dotted diagonal is a classifier that ignores its input.}}
 
 ### The biopsy classifier
 

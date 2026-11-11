@@ -195,7 +195,7 @@ Controlling the family-wise error rate means accepting more Type II errors. The 
 
 Averaged over the six differences, unadjusted tests detected 41.3% and the protected procedures between 22.2% (Bonferroni) and 24.3% (Holm and Tukey). Protection roughly halves the power of each comparison in this design. Holm's procedure and Tukey's gain a few points on Bonferroni's, and neither dominates the other: Tukey's is ahead for the largest differences, Holm's for the smaller ones, because once Holm's procedure has rejected the large differences it tests the rest against relaxed thresholds.
 
-The remedy for low power is the same as for a single test, a larger sample, planned with the multiple comparisons in mind: a study that intends to compare every pair among four groups should compute its [[sample-size-for-comparing-two-means|sample size]] at the corrected significance level, not at 0.05. Ten adults per age group are far too few to resolve differences of 5 to 10 mm Hg between neighbouring age groups, with or without correction.
+The remedy for low power is the same as for a single test, a larger sample, planned with the multiple comparisons in mind: a study that intends to compare every pair among four groups should compute its [[sample-size-for-comparing-two-means|sample size]] at the corrected significance level, not at 0.05. Ten adults per age group are far too few to resolve differences of 5 to 10 mm Hg between neighboring age groups, with or without correction.
 
 ## Choosing a procedure
 

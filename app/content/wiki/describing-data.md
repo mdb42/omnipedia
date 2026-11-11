@@ -20,7 +20,7 @@ The examples use one population throughout: the 5,247 adults examined in the Nat
 
 ## How this unit relates to the Data Science collection
 
-The Library's [[data-science|Data Science]] collection has its own articles on [[descriptive-statistics|summarizing data with pandas]] and, in its Data Exploration topic, on [[visualizing-one-feature|visualizing data with one feature]], [[exploratory-data-analysis|exploratory data analysis]] and [[detecting-outliers|detecting outliers]]. The two treatments are meant to complement each other. This unit defines the summaries and graphs, proves their properties and ties them to the kinds of measurement found in health data. The Data Science articles focus on the working routine of exploring a new data set with pandas and plotting libraries, many variables at a time, and link back here for the definitions.
+The Library's [[data-science|Data Science]] collection has its own articles on [[descriptive-statistics|summarizing data with pandas]] and, in its Data Exploration topic, on [[visualizing-one-feature|visualizing data with one feature]], [[exploratory-data-analysis|exploratory data analysis]] and [[detecting-outliers|detecting outliers]]. The two treatments are meant to complement each other. This unit defines the summaries and graphs, proves their properties and ties them to the kinds of measurement found in health data. The Data Science articles focus on the working routine of exploring a new dataset with pandas and plotting libraries, many variables at a time, and link back here for the definitions.
 
 ## Related topics
 

@@ -101,7 +101,7 @@ The derivation in the first line deserves unpacking. Zipf's law gives frequency 
 
 From $f = 3$ on, the prediction is close. At $f = 1$ it is too high, the same shortfall seen in the 36 percent of this wiki's terms that occur once, reported below. The 10,559 hapax legomena are 36 percent of the dictionary but only 0.8 percent of the tokens. A random sample of 25 of them shows the mixture described above: misspellings (*certian*, *microgrpahics*), surnames and company names (*haarmann*, *jepson*, *sobey*), ticker-like codes (*cvsi*, *rhds*), and ordinary but uncommon words (*augers*, *custody*, *unflappable*).
 
-### Consequences for indexing
+### Consequences of Zipf's law for indexing
 
 The shape of the distribution explains several design decisions:
 
@@ -150,7 +150,7 @@ A hundred times the text yields only about eleven times the vocabulary. This kin
 
 The order of the text matters as well. Shuffling all the tokens of the collection into a random order, which destroys the grouping of words into stories and of stories into weeks of news, and refitting gives $b = 0.465$ (median over 30 shuffles with different random seeds, interquartile range 0.463 to 0.467). Halfway through the shuffled stream the vocabulary already holds a median of 22,387 terms, against 20,553 in the original order. In real text, rare words cluster: a story about a company names it several times, and a news event introduces its vocabulary at the time it happens. New terms are therefore revealed later than random sampling would reveal them, and the real curve keeps climbing longer.
 
-### Consequences for indexing
+### Consequences of Heaps' law for indexing
 
 The important property of Heaps' law is that $b < 1$ but $b > 0$. Vocabulary grows more slowly than the collection, roughly with its square root, but under the law it never stops growing. Doubling a collection's size increases its vocabulary by a factor of about $2^{0.5} \approx 1.4$. New names, products, technical terms, and misspellings keep appearing however much text has already been seen. This has practical consequences:
 

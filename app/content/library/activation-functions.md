@@ -44,7 +44,7 @@ has the same S shape but runs from −1 to 1 and passes through the origin. It i
 
 $$\tanh(z) = 2\,\sigma(2z) - 1,$$
 
-which holds numerically to within $4 \times 10^{-16}$ on $[-6, 6]$. Its derivative is $\tanh'(z) = 1 - \tanh^2(z)$, equal to 1 at the origin, 0.4200 at $z = \pm 1$, 0.0099 at $\pm 3$ and $1.8 \times 10^{-4}$ at $\pm 5$. Being symmetric about the origin, tanh produces outputs that average near zero, which LeCun, Bottou, Orr and Müller (1998, §4.4) give as the reason that "symmetric sigmoids such as hyperbolic tangent often converge faster than the standard logistic function", the same reason inputs should be centred. Its derivative is up to four times larger than the sigmoid's. But it saturates just the same: for large $|z|$ the derivative of tanh falls faster than the sigmoid's.
+which holds numerically to within $4 \times 10^{-16}$ on $[-6, 6]$. Its derivative is $\tanh'(z) = 1 - \tanh^2(z)$, equal to 1 at the origin, 0.4200 at $z = \pm 1$, 0.0099 at $\pm 3$ and $1.8 \times 10^{-4}$ at $\pm 5$. Being symmetric about the origin, tanh produces outputs that average near zero, which LeCun, Bottou, Orr and Müller (1998, §4.4) give as the reason that "symmetric sigmoids such as hyperbolic tangent often converge faster than the standard logistic function", the same reason inputs should be centered. Its derivative is up to four times larger than the sigmoid's. But it saturates just the same: for large $|z|$ the derivative of tanh falls faster than the sigmoid's.
 
 ## Vanishing gradients
 
@@ -182,8 +182,8 @@ For hidden layers the choice is less fixed. ReLU is the usual default for feed-f
 | Function | Range | Derivative | Largest derivative | Notes |
 |---|---|---|---|---|
 | step | {0, 1} | 0 (undefined at 0) | none | no gradient; perceptron only |
-| sigmoid | (0, 1) | $\sigma(1 - \sigma)$ | 0.25 | saturates; not centred; binary outputs |
-| tanh | (−1, 1) | $1 - \tanh^2$ | 1 | saturates; centred |
+| sigmoid | (0, 1) | $\sigma(1 - \sigma)$ | 0.25 | saturates; not centered; binary outputs |
+| tanh | (−1, 1) | $1 - \tanh^2$ | 1 | saturates; centered |
 | ReLU | [0, ∞) | 0 or 1 | 1 | cheap, sparse; units can die |
 | leaky ReLU | (−∞, ∞) | $\alpha$ or 1 | 1 | no dead units |
 | GELU | [−0.17, ∞) | $\Phi + z\varphi$ | 1.13 | smooth, not monotone; transformers |

@@ -7,7 +7,7 @@ topic: data-science
 
 Of the 5,247 NHANES 2017 to 2018 adults with a systolic blood pressure reading, how many have a mean reading of at least 130 mm Hg? In plain Python the answer is one line, `sum(v >= 130 for v in sbp)`, which returns 1,900. The line works because of three facts about Python's built-in types: a comparison produces a Boolean, a Boolean is an integer (`True` counts as 1), and `sum` adds integers. A different line, `0.1 + 0.2 == 0.3`, returns `False`, because of a fourth fact, about how computers store fractions.
 
-This article covers the built-in types that analysis code is built from: numbers, strings, the four containers (lists, tuples, sets and dictionaries), and the relation between names and the objects they refer to. It concentrates on the behaviour that produces wrong answers rather than error messages. [[python-and-jupyter|Programming with Python and Jupyter]] introduces names and objects; [[numpy|The NumPy Package]] and [[pandas|The pandas Package]] build arrays and tables on top of these types, and change some of their rules.
+This article covers the built-in types that analysis code is built from: numbers, strings, the four containers (lists, tuples, sets and dictionaries), and the relation between names and the objects they refer to. It concentrates on the behavior that produces wrong answers rather than error messages. [[python-and-jupyter|Programming with Python and Jupyter]] introduces names and objects; [[numpy|The NumPy Package]] and [[pandas|The pandas Package]] build arrays and tables on top of these types, and change some of their rules.
 
 Every result here comes from `tools/experiments/data-science/python-data-types.py` in the site's repository, run with Python 3.13.5 on an Intel Core i9-9900K. The data are the 5,533 adults examined in NHANES 2017 to 2018, joined from the public files as in [[exploratory-data-analysis|Performing Exploratory Data Analysis]].
 
@@ -48,7 +48,7 @@ Three habits follow. Compare floats with a tolerance, `math.isclose(a, b)` or `n
 
 Summation deserves a note because it is the commonest operation in statistics. Adding 0.1 ten times in a loop gives 0.9999999999999999. The built-in `sum` gave the same until Python 3.11; from Python 3.12 it "uses Neumaier summation to improve accuracy and commutativity" (Python Software Foundation, 2023), and `sum([0.1] * 10)` returns 1.0, as the script shows under Python 3.13 (Python Software Foundation, 2025d); the same call under Python 3.11 returns 0.9999999999999999. `math.fsum`, which tracks the rounding error of every addition, returns 1.0 in both versions. The same program can therefore print different final digits under different Python versions, a reason to state versions alongside results.
 
-Python's `round` uses **round half to even**, rounding a value exactly halfway between two candidates "toward the even choice" (Python Software Foundation, 2025d): `round(0.5)` is 0, `round(1.5)` is 2 and `round(2.5)` is 2. Rounding halves to the even neighbour avoids the upward bias that always rounding halves up introduces into sums of rounded values.
+Python's `round` uses **round half to even**, rounding a value exactly halfway between two candidates "toward the even choice" (Python Software Foundation, 2025d): `round(0.5)` is 0, `round(1.5)` is 2 and `round(2.5)` is 2. Rounding halves to the even neighbor avoids the upward bias that always rounding halves up introduces into sums of rounded values.
 
 ### NaN
 

@@ -1,6 +1,6 @@
 ---
 title: Introduction to Decision Trees
-summary: What a decision tree is and how it predicts. The parts of a tree, a tree as a partition of the input space into rectangles, classification and regression trees, how trees are grown greedily, why depth controls overfitting, and the two weaknesses that motivate ensembles, axis-aligned boundaries and instability, worked on a breast cancer data set of 569 tumors and a diabetes study of 442 patients.
+summary: What a decision tree is and how it predicts. The parts of a tree, a tree as a partition of the input space into rectangles, classification and regression trees, how trees are grown greedily, why depth controls overfitting, and the two weaknesses that motivate ensembles, axis-aligned boundaries and instability, worked on a breast cancer dataset of 569 tumors and a diabetes study of 442 patients.
 tags: data science, decision trees, classification, regression, CART, overfitting
 topic: data-science
 ---
@@ -98,7 +98,7 @@ This variability is what statisticians call the **variance** of the method, and 
 
 ## When to use a single tree
 
-A single tree earns its place when the model has to be read and checked by people: a triage rule, a screening protocol or a model a regulator will review. Its strengths are those listed by James et al. (2021, §8.1.4): it is easy to explain, by their account even easier than a linear regression, it can be drawn and read by non-experts, and it can handle categorical inputs without indicator variables. It also captures interactions without being told which to look for. A shallow tree is also a good first look at a new data set, because the variables it chooses and the thresholds it finds are a quick summary of what matters. When prediction accuracy is the goal and interpretation is secondary, an ensemble of trees, [[random-forests|random forests]] or [[boosting]], is almost always the better choice.
+A single tree earns its place when the model has to be read and checked by people: a triage rule, a screening protocol or a model a regulator will review. Its strengths are those listed by James et al. (2021, §8.1.4): it is easy to explain, by their account even easier than a linear regression, it can be drawn and read by non-experts, and it can handle categorical inputs without indicator variables. It also captures interactions without being told which to look for. A shallow tree is also a good first look at a new dataset, because the variables it chooses and the thresholds it finds are a quick summary of what matters. When prediction accuracy is the goal and interpretation is secondary, an ensemble of trees, [[random-forests|random forests]] or [[boosting]], is almost always the better choice.
 
 ## In Python
 

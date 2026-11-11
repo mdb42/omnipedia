@@ -134,7 +134,7 @@ For the Reuters category *grain*, the ten terms each method chose from the train
 
 The textbook's remark that χ² prefers rarer terms can be seen by plotting every term's score against the number of training stories that contain it:
 
-{{figure: scores-by-df.svg | Mutual information (left) and χ² (right) for every term and the category grain, against the number of training stories containing the term, both on log scales. The 50 top-scoring terms under each measure are coloured. The median document frequency of the top 50 is 178 stories for mutual information and 63 for χ², whose top terms sit further left. The isolated point at the far right is lt, which occurs in more than half the stories.}}
+{{figure: scores-by-df.svg | Mutual information (left) and χ² (right) for every term and the category grain, against the number of training stories containing the term, both on log scales. The 50 top-scoring terms under each measure are colored. The median document frequency of the top 50 is 178 stories for mutual information and 63 for χ², whose top terms sit further left. The isolated point at the far right is lt, which occurs in more than half the stories.}}
 
 Under χ², the 50 selected terms have a median document frequency of 63; under mutual information, 178. The two lists share 37 of their 50 terms. The preference is relative, not extreme: none of χ²'s top 100 terms for *grain* occurs in fewer than four training stories.
 

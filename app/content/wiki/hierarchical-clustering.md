@@ -1,6 +1,6 @@
 ---
 title: Hierarchical Clustering
-summary: Building a tree of clusters by repeatedly merging the two most similar. The agglomerative algorithm traced by hand under single, complete, average, and centroid linkage, dendrograms and where to cut them, chaining, outliers and inversions, the priority-queue algorithm and its cost, and a comparison with K-means on Reuters news stories.
+summary: Building a tree of clusters by repeatedly merging the two most similar. The agglomerative algorithm traced by hand under single, complete, average, and centroid linkage, dendrograms and where to cut them, chaining, outliers and inversions, the priority-queue algorithm and its cost, and a comparison with k-means on Reuters news stories.
 tags: information retrieval, clustering, hierarchical clustering, algorithms
 topic: text-clustering
 ---
@@ -15,9 +15,9 @@ The common approach is bottom-up, or **hierarchical agglomerative clustering** (
 2. Find the two most similar clusters and merge them.
 3. Repeat until a single cluster contains everything.
 
-Each merge is recorded, so the result is a binary tree with documents at the leaves and the whole collection at the root. $N$ documents take exactly $N - 1$ merges. Unlike K-means, HAC has no random starting point. Given the same documents and similarity measure, it always produces the same tree, apart from ties.
+Each merge is recorded, so the result is a binary tree with documents at the leaves and the whole collection at the root. $N$ documents take exactly $N - 1$ merges. Unlike k-means, HAC has no random starting point. Given the same documents and similarity measure, it always produces the same tree, apart from ties.
 
-The opposite, top-down approach is **divisive clustering**: start with one cluster and repeatedly split one in two, for example with K-means using $K = 2$ (bisecting K-means). It is less common, though Steinbach, Karypis, and Kumar (2000) found bisecting K-means competitive with the best agglomerative methods on text, and it can be faster when only the top levels of the tree are needed.
+The opposite, top-down approach is **divisive clustering**: start with one cluster and repeatedly split one in two, for example with k-means using $K = 2$ (bisecting k-means). It is less common, though Steinbach, Karypis, and Kumar (2000) found bisecting k-means competitive with the best agglomerative methods on text, and it can be faster when only the top levels of the tree are needed.
 
 ## Similarity between clusters
 
@@ -135,7 +135,7 @@ With $N - 1$ merges, the total is $O(N^2 \log N)$. In the example, $c$'s queue s
 
 Single linkage can be done in $O(N^2)$. It has a property the others lack, which the textbook calls best-merge persistence: if $j$ is the best partner of $k$, and $j$ then merges with some other cluster, the merged cluster is still the best partner of $k$, since single-link distance to it is the smaller of the two old distances. It is therefore enough to remember one best partner per cluster instead of a whole queue (Manning, Raghavan, and Schütze, 2008, §17.2.1). Complete linkage does not have this property, because a merge can make a cluster's former best partner worse. In practice the difference matters less than the notation suggests: all these algorithms compute $O(N^2)$ document similarities, and computing a similarity between two documents costs far more than a comparison inside a queue. They also keep the $N \times N$ similarity matrix, so memory is quadratic as well.
 
-That cost decides when HAC can be used. For the few hundred results of a query, it is fast: 600 documents have about 180,000 distinct pairs. For a collection of a million documents, the similarity matrix has $5 \times 10^{11}$ distinct pairs, about 2 terabytes at four bytes each, and K-means, linear in $N$, is the practical choice. A common hybrid clusters a sample with HAC, uses the resulting clusters as starting centroids, and runs K-means on the whole collection. The Buckshot algorithm of Scatter/Gather works this way (Cutting, Karger, Pedersen, and Tukey, 1992).
+That cost decides when HAC can be used. For the few hundred results of a query, it is fast: 600 documents have about 180,000 distinct pairs. For a collection of a million documents, the similarity matrix has $5 \times 10^{11}$ distinct pairs, about 2 terabytes at four bytes each, and k-means, linear in $N$, is the practical choice. A common hybrid clusters a sample with HAC, uses the resulting clusters as starting centroids, and runs k-means on the whole collection. The Buckshot algorithm of Scatter/Gather works this way (Cutting, Karger, Pedersen, and Tukey, 1992).
 
 ## Comparison on Reuters
 
@@ -148,9 +148,9 @@ The four methods were compared on a random sample of 600 stories from the six-ca
 | Average (centroid) linkage | 0.725 | 0.369 | 0.689 | 308, 261, 9, 9, 8, 5 |
 | K-means | 0.753 | 0.409 | 0.691 | |
 
-Single linkage chained almost everything into one cluster and left five individual stories apart at the top of the tree, the same behaviour as in the chaining figure, at scale. Its NMI of 0.018 says the clusters carry almost no information about the categories. Complete linkage ran into a property of sparse text vectors. Many pairs of stories share no terms and have similarity exactly zero, and once clusters grow, nearly every pair of clusters contains such a pair. The last 27 merges all took place at complete-link similarity zero, so which clusters merged, and the six-cluster cut, were decided by how ties were broken, not by the data. In both cases the cut at six clusters does not reflect the categories, though the trees may hold sensible groups at lower levels.
+Single linkage chained almost everything into one cluster and left five individual stories apart at the top of the tree, the same behavior as in the chaining figure, at scale. Its NMI of 0.018 says the clusters carry almost no information about the categories. Complete linkage ran into a property of sparse text vectors. Many pairs of stories share no terms and have similarity exactly zero, and once clusters grow, nearly every pair of clusters contains such a pair. The last 27 merges all took place at complete-link similarity zero, so which clusters merged, and the six-cluster cut, were decided by how ties were broken, not by the data. In both cases the cut at six clusters does not reflect the categories, though the trees may hold sensible groups at lower levels.
 
-Average linkage produced two large clusters and four small ones, with scores close to K-means. K-means was slightly better on all three measures. On this collection the choice of linkage mattered far more than the choice between average-link HAC and K-means.
+Average linkage produced two large clusters and four small ones, with scores close to k-means. K-means was slightly better on all three measures. On this collection the choice of linkage mattered far more than the choice between average-link HAC and k-means.
 
 ## When to use which
 

@@ -144,7 +144,7 @@ whose long axis points at 30° and whose curvature differs by a factor of 100 be
 
 **Move the mean.** The weighted step of the three best is
 $$\langle \mathbf{y} \rangle_w = 0.6370\,\mathbf{y}_3 + 0.2846\,\mathbf{y}_5 + 0.0784\,\mathbf{y}_6 = (0.9947,\ -0.6906),$$
-and the new mean is $\mathbf{m} + \sigma\langle \mathbf{y} \rangle_w = (-1.0053,\ 1.3094)$, where $f = 267.8829$. Note that the mean is better than all but the best sample; averaging has cancelled part of the samples' sideways scatter.
+and the new mean is $\mathbf{m} + \sigma\langle \mathbf{y} \rangle_w = (-1.0053,\ 1.3094)$, where $f = 267.8829$. Note that the mean is better than all but the best sample; averaging has canceled part of the samples' sideways scatter.
 
 **Step-size path and $\sigma$.** With $\mathbf{C} = \mathbf{I}$, $\mathbf{C}^{-1/2}\langle \mathbf{y} \rangle_w = \langle \mathbf{y} \rangle_w$, and the path starts at zero, so $\mathbf{p}_\sigma = \sqrt{c_\sigma(2 - c_\sigma)\mu_{\text{eff}}}\,\langle \mathbf{y} \rangle_w = 1.1859 \times (0.9947, -0.6906) = (1.1797,\ -0.8191)$. Its length is 1.4362, which is 1.1450 times the reference length, so
 $$\sigma \leftarrow 1 \times \exp\!\Bigl(\tfrac{0.4462}{1.4462}\,(1.1450 - 1)\Bigr) = 1.0458.$$
@@ -161,7 +161,7 @@ $$\mathbf{C} \leftarrow 0.7596\,\mathbf{I} + \underbrace{\begin{pmatrix} 0.2670 
 
 **Over more generations.** Continuing the same run, the axis ratio was 2.13 after 5 generations, 4.30 after 20, 8.54 after 30 and 11.15 after 60, by which time the long axis pointed at 29.4°, within a degree of the valley, and $f(\mathbf{m})$ was $2.9 \times 10^{-10}$. The mean first reached $f \le 10^{-8}$ in generation 50, after 300 evaluations. With the rank-one update switched off it took 83 generations, with the rank-μ update switched off 59, and with $\sigma$ held fixed at 1 also 83; in the last case the covariance matrix shrinks to do the step size's job, more slowly.
 
-{{figure: snapshots.svg | Six moments of the same run on the rotated ellipse (contours in grey). In each panel the dashed ellipse is the distribution the generation sampled from, the dots are its six samples (orange: the three selected), the solid ellipse is the updated distribution and the green dot its new mean. Early on, the ellipse stretches in the direction the mean is travelling. By generation 25 it has turned to lie along the valley at 30 degrees, with an axis ratio of 8, approaching the ideal 10, and from then on it shrinks while keeping its shape. The last three panels are zoomed in by the factor shown.}}
+{{figure: snapshots.svg | Six moments of the same run on the rotated ellipse (contours in gray). In each panel the dashed ellipse is the distribution the generation sampled from, the dots are its six samples (orange: the three selected), the solid ellipse is the updated distribution and the green dot its new mean. Early on, the ellipse stretches in the direction the mean is traveling. By generation 25 it has turned to lie along the valley at 30 degrees, with an axis ratio of 8, approaching the ideal 10, and from then on it shrinks while keeping its shape. The last three panels are zoomed in by the factor shown.}}
 
 {{demo: cma-es-2d | CMA-ES on a two-dimensional function, one generation per step. Choose the rotated ellipse, Rosenbrock's function or the sphere; switch off the rank-one update, the rank-μ update or step-size control to see what each contributes; and zoom to follow the distribution once it has shrunk. With seed 1, the first step on the ellipse is the generation worked out above.}}
 

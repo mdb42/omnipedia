@@ -70,4 +70,4 @@ The post reports one score per model with no repeated runs or uncertainty, compa
 
 - Schluntz, E. (2024). *Raising the bar on SWE-bench Verified with Claude 3.5 Sonnet*. Anthropic. Listed 30 October 2024; page dated 6 January 2025. https://www.anthropic.com/research/swe-bench-sonnet
 - Anthropic. (2024). *Model Card Addendum: Claude 3.5 Haiku and Upgraded Claude 3.5 Sonnet*, Section 2.2, Table 2. https://www-cdn.anthropic.com/c7822cdc35ad788ec87e14b3a9d45010f1f86c38.pdf
-- Anthropic. (2024, December 19). *Building effective agents*. https://www.anthropic.com/research/building-effective-agents
+- Schluntz, E., and Zhang, B. (2024, December 19). *Building effective agents*. Anthropic. https://www.anthropic.com/research/building-effective-agents

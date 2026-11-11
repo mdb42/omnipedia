@@ -109,11 +109,11 @@ For each problem below, $\gamma$ is the largest margin of any unit vector $\math
 |---|---|---|---|---|---|
 | AND | 1.732 | 0.2425 | 51.0 | 17.5 (15.0–20.0) | 22 |
 | Iris, setosa or not, raw petal sizes | 7.342 | 0.2685 | 747.7 | 8.0 (4.0–11.8) | 20 |
-| Iris, petal sizes centred | 3.476 | 0.4014 | 75.0 | 2.0 (1.0–4.0) | 6 |
+| Iris, petal sizes centered | 3.476 | 0.4014 | 75.0 | 2.0 (1.0–4.0) | 6 |
 
-Every run stayed well inside the bound. The iris rows show the bound's sensitivity to how the inputs are expressed. With raw petal measurements in centimetres, the longest input has length 7.34, mostly because a petal 6.9 cm long is far from the origin, and the constant input 1 is small beside the measurements. Subtracting the mean petal length (3.758 cm) and width (1.199 cm) moves the data around the origin, halves $R$ and increases $\gamma$, cutting the bound tenfold; the runs speed up too, from a median of 8 mistakes to 2. Centring and scaling the inputs, as [[k-nearest-neighbors|K-Nearest Neighbors]] shows for distances, matters for perceptrons and for neural networks generally.
+Every run stayed well inside the bound. The iris rows show the bound's sensitivity to how the inputs are expressed. With raw petal measurements in centimeters, the longest input has length 7.34, mostly because a petal 6.9 cm long is far from the origin, and the constant input 1 is small beside the measurements. Subtracting the mean petal length (3.758 cm) and width (1.199 cm) moves the data around the origin, halves $R$ and increases $\gamma$, cutting the bound tenfold; the runs speed up too, from a median of 8 mistakes to 2. Centering and scaling the inputs, as [[k-nearest-neighbors|K-Nearest Neighbors]] shows for distances, matters for perceptrons and for neural networks generally.
 
-{{figure: iris-bound.svg | Left: the 150 iris flowers by petal length and width. The solid line is the boundary of the unit vector u with the largest margin γ in the augmented space; the dashed line is where one run of the perceptron stopped, the first line it found with every flower on its correct side. Right: mistakes made before convergence in 30 random orders (dots, log scale) against the theorem's bound (bars), for raw and centred inputs.}}
+{{figure: iris-bound.svg | Left: the 150 iris flowers by petal length and width. The solid line is the boundary of the unit vector u with the largest margin γ in the augmented space; the dashed line is where one run of the perceptron stopped, the first line it found with every flower on its correct side. Right: mistakes made before convergence in 30 random orders (dots, log scale) against the theorem's bound (bars), for raw and centered inputs.}}
 
 ## When no separating hyperplane exists
 

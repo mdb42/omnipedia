@@ -39,11 +39,11 @@ Accuracy is reported raw and weighted by how strongly the feature fired on its s
 
 ### The sort eval
 
-The sort eval asks whether a feature's top examples let Claude predict where else it fires, and whether similar features can be told apart ("Sort eval"). Two features are chosen, either at random or as a random feature and its nearest neighbour by decoder cosine similarity, the latter being a harder test of the SAE's "semantic resolution". Claude is shown the top ten dataset examples for each feature and one further example that activates one of them, and asked which feature it belongs to.
+The sort eval asks whether a feature's top examples let Claude predict where else it fires, and whether similar features can be told apart ("Sort eval"). Two features are chosen, either at random or as a random feature and its nearest neighbor by decoder cosine similarity, the latter being a harder test of the SAE's "semantic resolution". Claude is shown the top ten dataset examples for each feature and one further example that activates one of them, and asked which feature it belongs to.
 
 ### Sanity checks
 
-After iterating on the method, "particularly the system prompts", the authors report that both evals pass these checks: in most cases where Claude guessed wrong, a human labeller also found the task hard; Claude's chain-of-thought reasoning looked reasonable; and scores improved with more SAE training steps, improved with more features, and correlated with the SAE's evaluation loss. No scores for these checks are given in the text.
+After iterating on the method, "particularly the system prompts", the authors report that both evals pass these checks: in most cases where Claude guessed wrong, a human labeler also found the task hard; Claude's chain-of-thought reasoning looked reasonable; and scores improved with more SAE training steps, improved with more features, and correlated with the SAE's evaluation loss. No scores for these checks are given in the text.
 
 ## Comparing six SAE variants
 
@@ -84,7 +84,7 @@ Emmanuel Ameisen and Joshua Batson (edited by Adam Jermyn) report trying to repr
 
 **Claude 3 Sonnet.** On the production model the method worked in some cases, again better for earlier layers. A feature for "sheet" in spreadsheet contexts produced a definition of a thin, flat piece of material, missing the spreadsheet aspect; a feature on the parenthesis in ".bind(" in code produced "to tie or fasten". The authors found the method succeeded less often on larger models and was more sensitive to scale.
 
-**Failures.** A layer 3 feature that fired on "of" in colour contexts could not be explained by injection at any scale or prompt tried, although the team's Claude-based autointerpretability tool labelled it "Color, shade, hue, tint, pigment". The authors suggest injection may depend on aspects of a feature not visible in dataset examples, which could make it useful for revealing them, and say they will keep the technique for cases where it adds information.
+**Failures.** A layer 3 feature that fired on "of" in color contexts could not be explained by injection at any scale or prompt tried, although the team's Claude-based autointerpretability tool labeled it "Color, shade, hue, tint, pigment". The authors suggest injection may depend on aspects of a feature not visible in dataset examples, which could make it useful for revealing them, and say they will keep the technique for cases where it adds information.
 
 ## The prompts used
 
@@ -94,7 +94,7 @@ Prompts written by the team drive every measurement in the first two items, and 
 - **Contrastive judgment.** The system prompt describes the feature as a "neuron" that "activates for a specific concept", explains how the dataset examples are formatted, warns that activity "may be influenced just as much by the surrounding context as the activating token", and asks Claude to think step by step and end with "ANSWER: 1" or "ANSWER: 2", guessing if unsure.
 - **Sort judgment.** The same structure for two neurons and one query example.
 
-The update says the authors iterated on the method, "particularly the system prompts", until the sanity checks passed, but does not show earlier versions or report how prompt changes moved the scores. The concept list, also hand-written, determines what the contrastive eval tests. In the self-explaining item, the prompt template ("The meaning of the word X is", or "Repeat X 4 times") is part of the method, and the authors report sweeping prompts as well as scales for the colour feature without success.
+The update says the authors iterated on the method, "particularly the system prompts", until the sanity checks passed, but does not show earlier versions or report how prompt changes moved the scores. The concept list, also hand-written, determines what the contrastive eval tests. In the self-explaining item, the prompt template ("The meaning of the word X is", or "Repeat X 4 times") is part of the method, and the authors report sweeping prompts as well as scales for the color feature without success.
 
 ## Limitations and open questions
 
@@ -109,7 +109,7 @@ The update says the authors iterated on the method, "particularly the system pro
 
 1. **Do the evals agree with human judgments feature by feature?** The sanity check reports that humans also struggled where Claude failed. A study in which people perform the same contrastive and sort tasks on a sample of features, with agreement rates reported, would quantify how well the automated scores stand in for human ones.
 2. **How sensitive are the scores to the wording of the system prompts?** The prompts were iterated until checks passed. Re-running the evals with paraphrased prompts, or with features called "features" instead of "neurons", and comparing variant rankings, would show whether conclusions depend on the wording.
-3. **Does the concept list bias the contrastive eval?** The list was a rough first pass. Comparing scores on the hand-written list with scores on a list sampled from a large concept inventory would show whether the choice of concepts favours some SAE types.
+3. **Does the concept list bias the contrastive eval?** The list was a rough first pass. Comparing scores on the hand-written list with scores on a list sampled from a large concept inventory would show whether the choice of concepts favors some SAE types.
 4. **Can any eval separate the newer SAE variants?** The current evals cannot. Downstream tasks such as steering or circuit tracing with each variant, scored on success, would test whether the variants differ in ways the evals miss.
 5. **Why does self-explanation fail more often in larger models?** The authors report the trend without explanation. Measuring success by layer and by injection scale across models of several sizes, with a fixed set of features, would show whether depth, scale sensitivity or model size drives it.
 

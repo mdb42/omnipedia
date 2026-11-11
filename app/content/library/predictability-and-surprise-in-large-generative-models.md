@@ -122,3 +122,4 @@ Section 4 proposes five interventions, each with an implementation path:
 - Anthropic. (2022, February 15). Predictability and Surprise in Large Generative Models [research page]. https://www.anthropic.com/research/predictability-and-surprise-in-large-generative-models
 - Kaplan, J., McCandlish, S., Henighan, T., Brown, T. B., Chess, B., Child, R., Gray, S., Radford, A., Wu, J., and Amodei, D. (2020). Scaling Laws for Neural Language Models. arXiv:2001.08361. Cited here only as the paper's source for its Figure 1.
 - Schaeffer, R., Miranda, B., and Koyejo, S. (2023). Are Emergent Abilities of Large Language Models a Mirage? arXiv:2304.15004. Cited for its argument that apparent emergent abilities can be produced by the choice of metric.
+- Dressel, J., and Farid, H. (2018). The accuracy, fairness, and limits of predicting recidivism. *Science Advances*, 4(1), eaao5580. https://doi.org/10.1126/sciadv.aao5580. Cited as the paper cites it.

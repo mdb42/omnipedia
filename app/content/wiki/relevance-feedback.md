@@ -112,7 +112,7 @@ For query 180, the ten best candidates from the three judged relevant documents 
 | air | 3 | 184 | 3.848 | 11.545 |
 | determin | 3 | 299 | 3.258 | 9.775 |
 
-The judged documents are about measuring the density of the upper atmosphere from satellite orbits, and the candidates say so: *perigee*, *orbit*, *satellite*, *density*. None of these appear in the query. The offer weight favors terms found in all three documents: nine of the ten have $s = 3$, and a term in only two needs a much higher weight to compete, as *200* (presumably an altitude in kilometres, and in only 7 documents) does. The list also shows the method's weakness: generic words such as *chang* and *determin* qualify simply by being in every judged document.
+The judged documents are about measuring the density of the upper atmosphere from satellite orbits, and the candidates say so: *perigee*, *orbit*, *satellite*, *density*. None of these appear in the query. The offer weight favors terms found in all three documents: nine of the ten have $s = 3$, and a term in only two needs a much higher weight to compete, as *200* (presumably an altitude in kilometers, and in only 7 documents) does. The list also shows the method's weakness: generic words such as *chang* and *determin* qualify simply by being in every judged document.
 
 ## Evaluating feedback fairly
 

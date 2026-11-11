@@ -154,7 +154,7 @@ Let $u(p)$ be the probability that A is eventually fixed when its frequency is $
 
 $$u(p) \approx u(p) + u'(p)\, \mathrm{E}[\Delta p] + \tfrac12 u''(p)\, \mathrm{E}[\Delta p^2],$$
 
-and with the two numbers above, after cancelling $u(p)$ and dividing by $p(1-p)$:
+and with the two numbers above, after canceling $u(p)$ and dividing by $p(1-p)$:
 
 $$s\, u'(p) + \frac{1}{2N} u''(p) = 0.$$
 

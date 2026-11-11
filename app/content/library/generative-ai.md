@@ -7,7 +7,7 @@ topic: data-science
 
 None of the 80 digits below was written by a person.
 
-{{figure: generated-digits.svg | Eighty handwritten digits drawn from a simple generative model, eight for each class 0 to 9. Each class is modelled as a normal distribution in the first 20 principal components of 1,797 real 8 × 8 digits; a sample is a random point from that distribution, mapped back to pixels. The digits are recognizable, varied and blurry, and no two are alike.}}
+{{figure: generated-digits.svg | Eighty handwritten digits drawn from a simple generative model, eight for each class 0 to 9. Each class is modeled as a normal distribution in the first 20 principal components of 1,797 real 8 × 8 digits; a sample is a random point from that distribution, mapped back to pixels. The digits are recognizable, varied and blurry, and no two are alike.}}
 
 Each was produced by drawing a random point from a probability distribution fitted to the 1,797 scanned digits that ship with scikit-learn (Alpaydin and Kaynak, 1998), and turning the point back into 64 pixels. They are recognizable as digits, they vary the way handwriting varies, and none of them is a copy of a training image. They are also blurry and speckled, which is the subject of most of this article: the step from a model that can produce digits like these to models that produce photographs, fluent essays and working code.
 
@@ -64,7 +64,7 @@ The library's [[language-models-from-scratch|Language Models from Scratch]] buil
 
 ## Scaling
 
-Language models improved for several years mostly by being made larger and trained on more data, and the improvement turned out to be strikingly regular. Kaplan et al. (2020) trained transformer language models from 768 to 1.5 billion non-embedding parameters on up to 23 billion tokens of web text, and found that the test loss followed power laws in model size, data set size and training compute, "with some trends spanning more than seven orders of magnitude", while details such as the width and depth of the network mattered little within a wide range (abstract, §3). When performance is limited only by the number of non-embedding parameters $N$, the loss in nats per token is about
+Language models improved for several years mostly by being made larger and trained on more data, and the improvement turned out to be strikingly regular. Kaplan et al. (2020) trained transformer language models from 768 to 1.5 billion non-embedding parameters on up to 23 billion tokens of web text, and found that the test loss followed power laws in model size, dataset size and training compute, "with some trends spanning more than seven orders of magnitude", while details such as the width and depth of the network mattered little within a wide range (abstract, §3). When performance is limited only by the number of non-embedding parameters $N$, the loss in nats per token is about
 
 $$L(N) = \left(\frac{N_c}{N}\right)^{\alpha_N}, \qquad \alpha_N \approx 0.076, \quad N_c \approx 8.8 \times 10^{13}$$
 

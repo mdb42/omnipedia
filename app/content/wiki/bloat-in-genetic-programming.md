@@ -1,6 +1,6 @@
 ---
 title: Bloat in Genetic Programming
-summary: Why the programs in a genetic programming population grow without getting better. Introns, the replication-accuracy, removal-bias and search-space explanations, the size evolution equation and the crossover bias theory, and the controls used in practice (depth limits, parsimony pressure, lexicographic parsimony, the Tarpeian method, operator equalisation), measured over 30 seeded runs of Koza's quartic.
+summary: Why the programs in a genetic programming population grow without getting better. Introns, the replication-accuracy, removal-bias and search-space explanations, the size evolution equation and the crossover bias theory, and the controls used in practice (depth limits, parsimony pressure, lexicographic parsimony, the Tarpeian method, operator equalization), measured over 30 seeded runs of Koza's quartic.
 tags: evolutionary computation, genetic programming, bloat, introns, parsimony
 topic: genetic-programming
 ---
@@ -103,7 +103,7 @@ using $\overline{\ell f} = \bar{\ell}\bar{f} + \mathrm{Cov}(\ell, f)$, with mean
 
 **The Tarpeian method.** Poli (2003) controlled bloat by acting directly on the selection probabilities in the size evolution equation. Each program whose size is above the population average is, with a fixed probability $p$, given the worst possible fitness, which keeps it from becoming a parent. The name comes from the Tarpeian Rock in Rome, from which traitors were thrown. Only the oversized programs are penalized, and only some of them, at random; the others compete normally. Programs that are penalized need not be evaluated, which saves time (Poli, Langdon and McPhee, 2008, §11.3.2). The rate $p$ sets the strength of the control.
 
-**Operator equalisation.** Dignum and Poli (2008) turned the analysis of size distributions into a control. Operator equalisation controls how GP samples each class of program lengths, which biases the search toward shorter or longer programs or toward specific lengths. The authors describe this as total control over the length distribution, freeing GP from bloat, and they reported that simple length biases could significantly improve the best fitness found for particular classes of problems.
+**Operator equalization.** Dignum and Poli (2008) turned the analysis of size distributions into a control. Operator equalization controls how GP samples each class of program lengths, which biases the search toward shorter or longer programs or toward specific lengths. The authors describe this as total control over the length distribution, freeing GP from bloat, and they reported that simple length biases could significantly improve the best fitness found for particular classes of problems.
 
 **Variation operators.** Some operators limit growth themselves. Size-fair crossover chooses the second crossover point so that the inserted subtree is not much larger than the removed one, and hoist and shrink mutation never make a tree larger (Poli, Langdon and McPhee, 2008, §11.3.2; see [[gp-initialization-and-variation|initialization and variation in genetic programming]]).
 
@@ -168,7 +168,7 @@ Over all 1,500 pairs of a run and a generation $t = 0, \dots, 49$, the median re
 | 30 | 263.1 | 266.8 | 258.7 |
 | 40 | 260.6 | 248.4 | 249.2 |
 
-The remaining error is the sampling noise of a single generation of 500 offspring. At generation 10, selection favoured programs 8.7 nodes larger than the population average, and the next generation was larger by almost exactly that amount. At generation 40 it favoured smaller programs, and the mean size fell. Beyond that noise, crossover did not move the mean size; the change came from which programs were selected.
+The remaining error is the sampling noise of a single generation of 500 offspring. At generation 10, selection favored programs 8.7 nodes larger than the population average, and the next generation was larger by almost exactly that amount. At generation 40 it favored smaller programs, and the mean size fell. Beyond that noise, crossover did not move the mean size; the change came from which programs were selected.
 
 ## Bloat and generalization
 

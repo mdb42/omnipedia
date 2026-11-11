@@ -1,6 +1,6 @@
 ---
 title: Congruence Modulo n
-summary: Two integers are congruent modulo n when their difference is a multiple of n. The definition and its three equivalent forms, the proof that congruence is an equivalence relation with exactly n classes, the rules for adding, multiplying and raising congruences to powers, when a common factor can be cancelled, and applications to the calendar, to checking multiplication by digit sums, and to polynomials with no integer roots.
+summary: Two integers are congruent modulo n when their difference is a multiple of n. The definition and its three equivalent forms, the proof that congruence is an equivalence relation with exactly n classes, the rules for adding, multiplying and raising congruences to powers, when a common factor can be canceled, and applications to the calendar, to checking multiplication by digit sums, and to polynomials with no integer roots.
 tags: abstract algebra, number theory, congruence, modular arithmetic, equivalence relations, proofs
 topic: congruence-and-modular-arithmetic
 ---
@@ -170,7 +170,7 @@ Equations allow cancellation of a nonzero common factor: if $ca = cb$ and $c \ne
 
 $$4 \cdot 5 = 20 \equiv 8 = 4 \cdot 2 \pmod{12},$$
 
-but $5 \not\equiv 2 \pmod{12}$. The factor 4 is not congruent to 0, yet it cannot be cancelled. The problem is that 4 shares a factor with the modulus. What cancellation does give is a congruence modulo a smaller number, and in the best case modulo $n$ itself.
+but $5 \not\equiv 2 \pmod{12}$. The factor 4 is not congruent to 0, yet it cannot be canceled. The problem is that 4 shares a factor with the modulus. What cancellation does give is a congruence modulo a smaller number, and in the best case modulo $n$ itself.
 
 **Proposition.** Let $n$ be a positive integer, $c$ an integer, and $d = \gcd(c, n)$. Then
 
@@ -184,12 +184,12 @@ Suppose $ca \equiv cb \pmod n$, so $c(a - b) = nk$ for some integer $k$. Dividin
 
 Conversely, if $a - b = n'm$, then $c(a - b) = d c' n' m = n (c' m)$, so $ca \equiv cb \pmod n$. $\blacksquare$
 
-In the example, $d = \gcd(4, 12) = 4$, and $4 \cdot 5 \equiv 4 \cdot 2 \pmod{12}$ gives exactly $5 \equiv 2 \pmod 3$, which is true. When the common factor is relatively prime to the modulus, as with $7 \cdot 11 = 77 \equiv 5$ and $7 \cdot 23 = 161 \equiv 5$ modulo 12, cancellation is allowed, and indeed $11 \equiv 23 \pmod{12}$. The script checks the proposition for every $n$ and $c$ from 1 to 30 and every $a, b$ from 0 to 30. In the language of the next articles, the factors that can always be cancelled are the [[units-and-zero-divisors-in-zn|units]] of the integers modulo $n$, and the obstruction is the existence of zero divisors.
+In the example, $d = \gcd(4, 12) = 4$, and $4 \cdot 5 \equiv 4 \cdot 2 \pmod{12}$ gives exactly $5 \equiv 2 \pmod 3$, which is true. When the common factor is relatively prime to the modulus, as with $7 \cdot 11 = 77 \equiv 5$ and $7 \cdot 23 = 161 \equiv 5$ modulo 12, cancellation is allowed, and indeed $11 \equiv 23 \pmod{12}$. The script checks the proposition for every $n$ and $c$ from 1 to 30 and every $a, b$ from 0 to 30. In the language of the next articles, the factors that can always be canceled are the [[units-and-zero-divisors-in-zn|units]] of the integers modulo $n$, and the obstruction is the existence of zero divisors.
 
 ## Where it leads
 
 - The congruence classes modulo $n$, with addition and multiplication defined by representatives, form the integers modulo $n$ ([[modular-arithmetic]]). The theorem on sums and products is exactly what makes those operations well defined.
-- Which factors can be cancelled, and which linear congruences $ax \equiv b$ can be solved, is settled in [[units-and-zero-divisors-in-zn]].
+- Which factors can be canceled, and which linear congruences $ax \equiv b$ can be solved, is settled in [[units-and-zero-divisors-in-zn]].
 - Powers modulo a prime repeat with a period dividing $p - 1$, as the powers of 3 modulo 7 did ([[fermats-little-theorem]]); the [[rsa-cryptosystem|RSA cryptosystem]] is built on this.
 - Simultaneous congruences to different moduli, such as finding a number that is 2 modulo 5 and 4 modulo 9, are the subject of the [[chinese-remainder-theorem|Chinese remainder theorem]].
 

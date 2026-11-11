@@ -112,7 +112,7 @@ A common temptation is to test as data arrive and stop as soon as $p < 0.05$. Th
 |---|---|---|---|---|---|---|
 | Chance of a false rejection | 0.050 | 0.086 | 0.111 | 0.146 | 0.198 | 0.286 |
 
-{{figure: optional-stopping.svg | The chance that a true null hypothesis is rejected when a two-sided t test at 0.05 is run after every 10 observations and data collection stops at the first p below 0.05. One look keeps the promised 5%. Two looks give 8.6%, and ten looks, up to 100 observations, give 19.8%. Median of 30 runs of 10,000 simulated studies.}}
+{{figure: optional-stopping.svg | The chance that a true null hypothesis is rejected when a two-sided t-test at 0.05 is run after every 10 observations and data collection stops at the first p below 0.05. One look keeps the promised 5%. Two looks give 8.6%, and ten looks, up to 100 observations, give 19.8%. Median of 30 runs of 10,000 simulated studies.}}
 
 Each look is another chance for the $p$-value, which wanders when $H_0$ is true, to dip below 0.05, and the chances accumulate. With ten looks the real error rate is four times the stated one, and with a test after every observation it passes 28%. Designs that must monitor accumulating data, such as clinical trials with planned interim analyses, plan the looks in advance and use stopping boundaries that demand more evidence than a single test would, chosen so that the overall Type I error rate is controlled (ICH E9, 1998, §3.4 and §4.5); the problem is not looking but looking without accounting for it.
 
@@ -171,4 +171,4 @@ Every number in this article is computed by `tools/experiments/applied-statistic
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: Demographic Variables and Sample Weights (DEMO_J) and Blood Pressure (BPX_J) data files. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
 - Neyman, J., and Pearson, E. S. (1933). On the problem of the most efficient tests of statistical hypotheses. *Philosophical Transactions of the Royal Society of London, Series A*, 231, 289–337.
 - NIST/SEMATECH. *e-Handbook of Statistical Methods*, §7.1.3 (What are statistical tests?). National Institute of Standards and Technology. https://www.itl.nist.gov/div898/handbook/
-- Wasserstein, R. L., and Lazar, N. A. (2016). The ASA's statement on p-values: context, process, and purpose. *The American Statistician*, 70(2), 129–133.
+- Wasserstein, R. L., and Lazar, N. A. (2016). The ASA statement on p-values: Context, process, and purpose. *The American Statistician*, 70(2), 129–133. https://doi.org/10.1080/00031305.2016.1154108

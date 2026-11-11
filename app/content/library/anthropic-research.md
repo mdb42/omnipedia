@@ -52,6 +52,10 @@ These ten notes trace how Anthropic has used written text to shape a model's beh
 9. [[the-persona-selection-model|The persona selection model]] (February 2026). A theory of why AI assistants behave in human-like ways: pretraining teaches a model to simulate many characters, or personas, and post-training refines the Assistant persona within that space rather than changing its nature.
 10. [[teaching-claude-why|Teaching Claude why]] (May 2026). Reports that teaching the principles behind aligned behavior, for example by training on documents about the constitution, generalized to held-out evaluations where training on demonstrations alone often did not.
 
+The evidence map gathers, question by question, what the notes in this thread and the others report about written principles:
+
+- [[written-principles-and-model-behavior|Written Principles and Model Behavior: An Evidence Map]]. An index rather than a reading note: what the papers report about prompts, principles and constitutions, with numbers, short quotations and their locations in the originals.
+
 ## Thread: Reasoning, faithfulness and reading what a model is thinking
 
 These five notes follow one question: whether the reasoning a model writes reports what actually drives its answers, and what else can reveal it. Two companion papers from July 2023 test chain-of-thought reasoning in an RLHF assistant, first by truncating, corrupting, padding and paraphrasing it, then by comparing it with reasoning built from subquestions. In February 2025 Anthropic released Claude 3.7 Sonnet with visible extended thinking and flagged faithfulness as unresolved. In April 2025 a study of reasoning models measured how often they mention a hint that changed their answer, including during training on planted reward hacks. In May 2026 the question moves inside the model: natural language autoencoders translate activations into text and are used in pre-deployment audits to find evaluation awareness that the model's output does not state.

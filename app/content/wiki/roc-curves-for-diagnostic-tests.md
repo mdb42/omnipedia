@@ -104,7 +104,7 @@ The ROC curve shows the options; choosing among them needs a criterion.
 
 Youden (1950) proposed rating a test by $J = \mathrm{Se} + \mathrm{Sp} - 1$, the vertical distance from the diagonal to the point on the curve. Choosing the cut-off that maximizes $J$ treats a point of sensitivity and a point of specificity as equally valuable. For HbA1c the maximum, $J = 0.6312$, is at 6.0% (sensitivity 0.748, false positive rate 0.117), with 5.9% close behind at 0.6284. The point closest to the corner $(0, 1)$, another common criterion, is 5.9% here. The ADA's 6.5% gives $J = 0.456$.
 
-A cut-off chosen to maximize $J$ on a data set gives an optimistic estimate of $J$ on that data set, for the same reason that a model looks better on its training data; the honest estimate comes from new data or cross-validation, as the library's [[binary-classification-metrics|Binary Classification Metrics]] illustrates. More basically, Youden's criterion ignores both the prevalence and the consequences of the two errors.
+A cut-off chosen to maximize $J$ on a dataset gives an optimistic estimate of $J$ on that dataset, for the same reason that a model looks better on its training data; the honest estimate comes from new data or cross-validation, as the library's [[binary-classification-metrics|Binary Classification Metrics]] illustrates. More basically, Youden's criterion ignores both the prevalence and the consequences of the two errors.
 
 ### Expected cost
 

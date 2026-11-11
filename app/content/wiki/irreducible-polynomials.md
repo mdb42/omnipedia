@@ -65,7 +65,7 @@ with every $p_i$ and $q_j$ irreducible, then $r = s$, and after the $q_j$ are re
 
 *Proof of uniqueness.* By induction on $r$. If $r = 1$, then $p_1 = q_1 \cdots q_s$ is irreducible. If $s \ge 2$, it would be the product of $q_1$ and $q_2 \cdots q_s$, both of positive degree and so of lower degree than $p_1$, contradicting irreducibility; so $s = 1$ and $q_1 = p_1$.
 
-Now let $r \ge 2$ and assume the statement for products of $r - 1$ irreducibles. Since $p_1$ divides $q_1 q_2 \cdots q_s$, the corollary gives $p_1 \mid q_j$ for some $j$; renumber so that $j = 1$. As $q_1$ is irreducible and $p_1$ is not a constant, $p_1$ is an associate of $q_1$: $q_1 = c\, p_1$ for a nonzero constant $c$. Substituting and cancelling the nonzero factor $p_1$, which is allowed in the integral domain $F[x]$, gives
+Now let $r \ge 2$ and assume the statement for products of $r - 1$ irreducibles. Since $p_1$ divides $q_1 q_2 \cdots q_s$, the corollary gives $p_1 \mid q_j$ for some $j$; renumber so that $j = 1$. As $q_1$ is irreducible and $p_1$ is not a constant, $p_1$ is an associate of $q_1$: $q_1 = c\, p_1$ for a nonzero constant $c$. Substituting and canceling the nonzero factor $p_1$, which is allowed in the integral domain $F[x]$, gives
 
 $$p_2 p_3 \cdots p_r = (c\, q_2) q_3 \cdots q_s.$$
 

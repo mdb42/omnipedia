@@ -1,6 +1,6 @@
 ---
 title: Evaluating Clusterings
-summary: How to tell whether a clustering is good. Internal criteria and their limits, and the external criteria purity, normalized mutual information, the Rand index, the adjusted Rand index, and the F measure, each computed step by step on the textbook's worked example, what each makes of degenerate and random clusterings, and how they behave on K-means clusterings of Reuters as the number of clusters grows.
+summary: How to tell whether a clustering is good. Internal criteria and their limits, and the external criteria purity, normalized mutual information, the Rand index, the adjusted Rand index, and the F measure, each computed step by step on the textbook's worked example, what each makes of degenerate and random clusterings, and how they behave on k-means clusterings of Reuters as the number of clusters grows.
 tags: information retrieval, clustering, evaluation
 topic: text-clustering
 ---
@@ -9,7 +9,7 @@ A classifier can be checked against the right answers. A clustering, by definiti
 
 ## Internal and external criteria
 
-An **internal criterion** scores a clustering by its own geometry: how similar documents are within clusters and how dissimilar across them. The residual sum of squares that [[k-means|K-means]] minimizes is one. Internal criteria need no labels, but a high score does not mean the clustering is useful. A clustering can be tight and well separated along a dimension no one cares about. Internal criteria also favor whichever algorithm optimizes them, so they cannot fairly compare algorithms.
+An **internal criterion** scores a clustering by its own geometry: how similar documents are within clusters and how dissimilar across them. The residual sum of squares that [[k-means|k-means]] minimizes is one. Internal criteria need no labels, but a high score does not mean the clustering is useful. A clustering can be tight and well separated along a dimension no one cares about. Internal criteria also favor whichever algorithm optimizes them, so they cannot fairly compare algorithms.
 
 An **external criterion** compares the clustering with a set of classes chosen by people, such as the categories of a labeled collection. This measures what usually matters, whether the clusters correspond to distinctions people make, but it requires labels, and it assumes that the given classes are the right answer. As [[k-means-in-practice|K-means in practice]] shows on Reuters, an algorithm can find coherent groups that simply differ from the editors' categories.
 
@@ -154,11 +154,11 @@ None of the measures is wrong; each answers a narrower question than "is this a 
 
 ## The measures on Reuters
 
-The measures disagree in useful ways on real data as well. On the six-category Reuters collection in [[k-means-in-practice|K-means in practice]], ten random-start K-means runs with $K = 6$ gave purity from 0.703 to 0.804 and NMI from 0.372 to 0.496, while the Rand index stayed between 0.659 and 0.721. The lowest-RSS clustering found with k-means++ split the large `earn` category into four clusters and put nearly all of three small categories, and three quarters of a fourth, into one. Its purity was 0.745, because most clusters are dominated by one category, while its NMI was only 0.382, because the clusters say little about which of the small categories a story belongs to.
+The measures disagree in useful ways on real data as well. On the six-category Reuters collection in [[k-means-in-practice|K-means in practice]], ten random-start k-means runs with $K = 6$ gave purity from 0.703 to 0.804 and NMI from 0.372 to 0.496, while the Rand index stayed between 0.659 and 0.721. The lowest-RSS clustering found with k-means++ split the large `earn` category into four clusters and put nearly all of three small categories, and three quarters of a fourth, into one. Its purity was 0.745, because most clusters are dominated by one category, while its NMI was only 0.382, because the clusters say little about which of the small categories a story belongs to.
 
 The blind spots found on seventeen documents show up at scale when the number of clusters varies. The same collection was clustered with $K$ from 2 to 50, with 30 k-means++ runs for each $K$, and every clustering was also compared with a random clustering of the same cluster sizes:
 
-{{figure: measures-by-k.svg | Four external measures against the number of clusters on Reuters, the median of 30 K-means runs with the interquartile range as a band. Purity keeps rising with K, the Rand index and NMI flatten and then fall slowly, and the adjusted Rand index peaks at six clusters, the number of categories. Dotted lines are random clusterings of the same sizes: purity 0.52, NMI and ARI near 0.}}
+{{figure: measures-by-k.svg | Four external measures against the number of clusters on Reuters, the median of 30 k-means runs with the interquartile range as a band. Purity keeps rising with K, the Rand index and NMI flatten and then fall slowly, and the adjusted Rand index peaks at six clusters, the number of categories. Dotted lines are random clusterings of the same sizes: purity 0.52, NMI and ARI near 0.}}
 
 | $K$ | Purity | NMI | Rand index | Adjusted Rand |
 |---|---|---|---|---|

@@ -94,4 +94,4 @@ The post states its own limits briefly: PVT is time- and resource-intensive, mod
 ## References
 
 - Anthropic. (2024, June 6). *Testing and mitigating elections-related risks*. https://www.anthropic.com/news/testing-and-mitigating-elections-related-risks. Evaluations: https://huggingface.co/datasets/Anthropic/election_questions
-- Perez, E., Ringer, S., Lukošiūtė, K., Nguyen, K., Chen, E., et al. (2023). Discovering Language Model Behaviors with Model-Written Evaluations. In *Findings of the Association for Computational Linguistics: ACL 2023*. arXiv:2212.09251.
+- Perez, E., Ringer, S., Lukošiūtė, K., Nguyen, K., Chen, E., et al. (2022). Discovering Language Model Behaviors with Model-Written Evaluations. arXiv:2212.09251. Published in *Findings of the Association for Computational Linguistics: ACL 2023*.

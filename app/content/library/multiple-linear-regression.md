@@ -113,11 +113,11 @@ A straight line cannot follow a curve, but a model that is linear in its coeffic
 
 $$\hat{y} = b_0 + b_1 x + b_2 x^2,$$
 
-which is a parabola in $x$. It is still a linear regression, because $\hat{y}$ is a linear combination of the columns $1$, $x$ and $x^2$ with unknown coefficients, and the normal equations solve for them as before. The second of Anscombe's (1973) data sets, which a straight line fits with $R^2 = 0.666$, is fitted by a quadratic with $R^2 = 1.00000$ to five decimals:
+which is a parabola in $x$. It is still a linear regression, because $\hat{y}$ is a linear combination of the columns $1$, $x$ and $x^2$ with unknown coefficients, and the normal equations solve for them as before. The second of Anscombe's (1973) datasets, which a straight line fits with $R^2 = 0.666$, is fitted by a quadratic with $R^2 = 1.00000$ to five decimals:
 
 $$\hat{y} = -5.9957 + 2.7808\,x - 0.12671\,x^2.$$
 
-{{figure: quadratic-fit.svg | Anscombe's second data set. The straight line (dashed) misses the curve; the quadratic passes through every point.}}
+{{figure: quadratic-fit.svg | Anscombe's second dataset. The straight line (dashed) misses the curve; the quadratic passes through every point.}}
 
 With several inputs, a **polynomial of degree $d$** includes every product of inputs whose powers add up to at most $d$. For two inputs and degree 2 the columns are $1, x_1, x_2, x_1^2, x_1 x_2, x_2^2$: the squares bend the surface and the product is an interaction. The number of columns, including the constant, is $\binom{p + d}{d}$. With 3 inputs that is 10 for degree 2 and 20 for degree 3; with 10 inputs it is 66 and 286.
 

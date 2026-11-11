@@ -15,7 +15,7 @@ This article examines three settings that share that predicament in different fo
 
 Fagin and colleagues (2003) studied search on IBM's intranet and found that it differed from the web in ways that undermined web ranking methods. Intranet documents are written to record or announce information, not to attract readers, so they are rarely linked and their links say little about quality. Many queries have only one correct answer, such as a particular form or policy, so a ranking that returns many reasonable documents but not that one has failed. And there is little or no spam, which removes one of the problems web engines spend most effort on, but also means that signals designed to detect spam provide little useful information here.
 
-Hawking (2004) catalogued further difficulties:
+Hawking (2004) cataloged further difficulties:
 
 - **Heterogeneous content.** An organization's information lives in document repositories, file shares, wikis, email, ticketing systems, databases, and chat. Each needs a connector to extract its content and metadata, and the formats differ widely.
 - **Duplicates and versions.** The same document exists in many drafts and copies, and the current version must outrank the obsolete ones.

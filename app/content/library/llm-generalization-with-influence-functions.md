@@ -127,3 +127,7 @@ The authors list most of these themselves (Section 1, Section 5, Section 6):
 
 - Grosse, R., Bae, J., Anil, C., Elhage, N., Tamkin, A., Tajdini, A., Steiner, B., Li, D., Durmus, E., Perez, E., Hubinger, E., Lukošiūtė, K., Nguyen, K., Joseph, N., McCandlish, S., Kaplan, J., and Bowman, S. R. (2023). Studying Large Language Model Generalization with Influence Functions. arXiv:2308.03296. https://arxiv.org/abs/2308.03296. Section, figure and appendix numbers in this note refer to arXiv version 1.
 - Anthropic. (2023, August 8). Tracing Model Outputs to the Training Data. https://www.anthropic.com/research/influence-functions
+- Bae, J., Ng, N., Lo, A., Ghassemi, M., and Grosse, R. (2022). If Influence Functions are the Answer, Then What is the Question? In *Advances in Neural Information Processing Systems 35*. arXiv:2209.05364. Cited as the paper cites it.
+- Hampel, F. R. (1974). The influence curve and its role in robust estimation. *Journal of the American Statistical Association*, 69(346), 383–393. https://doi.org/10.1080/01621459.1974.10482962. Cited as the paper cites it.
+- Kadavath, S., Conerly, T., Askell, A., Henighan, T., Drain, D., et al. (2022). Language Models (Mostly) Know What They Know. arXiv:2207.05221.
+- Koh, P. W., and Liang, P. (2017). Understanding Black-box Predictions via Influence Functions. In *Proceedings of the 34th International Conference on Machine Learning (ICML 2017)*. arXiv:1703.04730. Cited as the paper cites it.

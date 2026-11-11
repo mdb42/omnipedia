@@ -42,6 +42,11 @@ class LintRules(unittest.TestCase):
         self.assertEqual(len(found), 1)  # K-means at a sentence start is not a variant
         self.assertTrue(found[0].startswith('dataset'))
 
+    def test_term_variants_skip_link_targets(self):
+        ctx = {'terms': lint.load_terms(), 'term_counts': {}}
+        raw = raw_for('Weights such as [[tf-idf|TF-IDF]] and TF-IDF again.\n')
+        self.assertEqual(list(lint.check_terms({'slug': 'x'}, raw, ctx)), [])
+
     def test_shortcode_alone(self):
         raw = raw_for('{{figure: a.svg | Fine.}}\nText {{figure: b.svg | Not alone.}}\n')
         page = {'figures': [], 'videos': [], 'demos': [], 'artifacts': []}

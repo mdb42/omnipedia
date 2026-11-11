@@ -34,7 +34,7 @@ Kandel et al. (2012) offer a related division of an analysis into five tasks, di
 
 Organizations that analyze data routinely build **pipelines** that do much of this work automatically. The classic form is **extract, transform, load** (ETL): extract data from the operational systems that record day-to-day transactions, transform it into consistent, cleaned tables, and load it into a database designed for analysis, the data warehouse. Chaudhuri and Dayal (1997), in an early survey of data warehousing, describe its back end as tools "for extracting, cleaning and loading data into a data warehouse". A pipeline runs on a schedule, on the same sources each time, and is maintained as software. A variant, **ELT**, loads the raw data first and transforms it inside the analytical database.
 
-Wrangling, in the sense of this topic, is usually the ad hoc counterpart: one analyst, one question, a data set that may never be processed again. The two are layers rather than rivals. An analyst often wrangles data that a pipeline has already loaded into a warehouse, because the warehouse was built for questions other than the one at hand. [[data-engineering|Data Engineering]] covers pipelines, warehouses and the file formats they use.
+Wrangling, in the sense of this topic, is usually the ad hoc counterpart: one analyst, one question, a dataset that may never be processed again. The two are layers rather than rivals. An analyst often wrangles data that a pipeline has already loaded into a warehouse, because the warehouse was built for questions other than the one at hand. [[data-engineering|Data Engineering]] covers pipelines, warehouses and the file formats they use.
 
 ## Reading and inspecting data in pandas
 

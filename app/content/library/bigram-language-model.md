@@ -59,7 +59,7 @@ Embeddings usually map tokens into a smaller space, as the next phase will do. H
 
 The forward pass looks up the row of every input character. With an input batch `idx` of shape (B, T), where B is the batch size and T the sequence length, the output has shape (B, T, C), where C, the number of "channels", is here the vocabulary size. For the batch of 4 sequences of 8 characters from phase 1, the logits have shape (4, 8, 65): for each of the 32 positions, a score for each of the 65 possible next characters.
 
-These scores are **logits**: real numbers, not probabilities. If the model learns its job, the row for `q` will hold a large logit for `u`, and after `To b` the row for `b` will favour `e`, though the bigram model sees only the `b`. The same input and output shapes carry through to the final Transformer; only the computation between them changes.
+These scores are **logits**: real numbers, not probabilities. If the model learns its job, the row for `q` will hold a large logit for `u`, and after `To b` the row for `b` will favor `e`, though the bigram model sees only the `b`. The same input and output shapes carry through to the final Transformer; only the computation between them changes.
 
 ## Cross-entropy loss
 
@@ -166,7 +166,7 @@ Generation runs the model on the text so far, keeps only the logits at the last 
 +print(generated_text)
 ```
 
-Generation starts from a (1, 1) tensor holding index 0, which is the newline character (the first character in sorted order), a natural "start of a speech" in this text. Sampling, rather than always taking the most probable character, lets the model produce varied continuations of the same start, the behaviour seen in the two poems on the [[language-models-from-scratch|collection page]]. Before training, the output is random characters; the same function later shows what the model has learned.
+Generation starts from a (1, 1) tensor holding index 0, which is the newline character (the first character in sorted order), a natural "start of a speech" in this text. Sampling, rather than always taking the most probable character, lets the model produce varied continuations of the same start, the behavior seen in the two poems on the [[language-models-from-scratch|collection page]]. Before training, the output is random characters; the same function later shows what the model has learned.
 
 The bigram model computes logits for every position of the growing sequence and then discards all but the last, which is wasteful for a model that only looks at one character. The code is written this way so that it keeps working unchanged once the model looks at more context.
 
@@ -315,7 +315,7 @@ def estimate_loss():
     return {split: sum(losses[split]) / eval_iters for split in losses}
 ```
 
-Two calls make the estimate cheaper and cleaner. `torch.no_grad()` stops PyTorch from recording the operations needed for backpropagation, which saves memory and time when no update follows. `model.eval()` switches layers that behave differently in training, such as dropout (added in phase 5), to their evaluation behaviour; `model.train()` switches them back. The bigram model has no such layers yet, but the habit is in place before it matters.
+Two calls make the estimate cheaper and cleaner. `torch.no_grad()` stops PyTorch from recording the operations needed for backpropagation, which saves memory and time when no update follows. `model.eval()` switches layers that behave differently in training, such as dropout (added in phase 5), to their evaluation behavior; `model.train()` switches them back. The bigram model has no such layers yet, but the habit is in place before it matters.
 
 The two averages answer different questions. The training loss says how well the model fits the text it learns from; the validation loss says how well that carries over to text it has never seen. A widening gap between them is the signature of overfitting, which becomes a real risk only once the model is large enough to memorize, in [[scaling-the-shakespeare-gpt]].
 

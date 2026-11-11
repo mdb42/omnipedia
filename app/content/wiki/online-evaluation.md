@@ -26,7 +26,7 @@ A/B tests need large samples. Behavioral metrics are noisy, users differ greatly
 How large an experiment must be follows from the same reasoning as the topic-count calculation in [[significance-testing|significance testing]], with users in place of topics. Suppose the metric is a click rate. Each user in a group of $n$ either clicks (1) or does not (0), with probability $p$; one user's outcome has variance $\sigma^2 = p(1 - p)$, and the group's observed rate has variance $\sigma^2/n$. The difference between the two groups' rates, the quantity tested, has variance $2\sigma^2/n$ when the groups are the same size.
 
 1. **The test.** Declare a difference when the observed difference is more than $z_{1-\alpha/2}$ standard errors from zero: 1.96 for a two-sided test at $\alpha = 0.05$.
-2. **The power.** If the true difference is $\Delta$, the observed difference is centred on $\Delta$. It clears the threshold with probability $1 - \beta$ when $\Delta$ sits $z_{1-\beta}$ standard errors beyond it, that is, when $\Delta = (z_{1-\alpha/2} + z_{1-\beta}) \sqrt{2\sigma^2/n}$. For 80% power, $z_{0.8} = 0.842$.
+2. **The power.** If the true difference is $\Delta$, the observed difference is centered on $\Delta$. It clears the threshold with probability $1 - \beta$ when $\Delta$ sits $z_{1-\beta}$ standard errors beyond it, that is, when $\Delta = (z_{1-\alpha/2} + z_{1-\beta}) \sqrt{2\sigma^2/n}$. For 80% power, $z_{0.8} = 0.842$.
 3. **Solve for $n$:**
 
 $$n = \frac{2 (z_{1-\alpha/2} + z_{1-\beta})^2 \sigma^2}{\Delta^2} = \frac{2 (1.960 + 0.842)^2 \sigma^2}{\Delta^2} = \frac{15.7\, \sigma^2}{\Delta^2} \approx \frac{16\, \sigma^2}{\Delta^2}.$$
@@ -59,9 +59,9 @@ Behavior is evidence about relevance, but indirect and biased evidence:
 
 Because of these effects, online metrics are chosen and validated carefully, often by checking that they agree with explicit user satisfaction ratings in smaller studies.
 
-### Position bias, measured and modelled
+### Position bias, measured and modeled
 
-Joachims, Granka, Pan, Hembrooke, and Gay (2005) separated position from quality with an eye tracker and a deliberate manipulation. Students searched with Google while their gaze was recorded. The abstracts at ranks 1 and 2 were viewed almost equally often, yet the first was clicked substantially more (§4.1). In one condition the top two results were swapped before display. Users still favoured whatever appeared first: in the swapped condition, among searches where the second abstract had been judged more relevant and the user clicked exactly one of the top two, 10 of 17 clicks went to the first, less relevant, abstract (§5.2.1, Table 3). The authors called this **trust bias**: users rely on the engine's ordering as well as on what they read.
+Joachims, Granka, Pan, Hembrooke, and Gay (2005) separated position from quality with an eye tracker and a deliberate manipulation. Students searched with Google while their gaze was recorded. The abstracts at ranks 1 and 2 were viewed almost equally often, yet the first was clicked substantially more (§4.1). In one condition the top two results were swapped before display. Users still favored whatever appeared first: in the swapped condition, among searches where the second abstract had been judged more relevant and the user clicked exactly one of the top two, 10 of 17 clicks went to the first, less relevant, abstract (§5.2.1, Table 3). The authors called this **trust bias**: users rely on the engine's ordering as well as on what they read.
 
 The usual way to reason about this is a model with two factors. A user clicks a result only if they **examine** it, which depends on its position, and if it looks **attractive** once examined, which depends on the document:
 
@@ -71,7 +71,7 @@ Models of this kind are the basis of the click models described below. To see wh
 
 {{figure: position-bias.svg | Bars: the share of Cranfield queries for which BM25's result at each rank is relevant. Line: the simulated share for which that result is clicked, under a model where users examine rank r with probability 1 over r. Relevance falls off slowly with rank, from about 0.4 to 0.1; clicks fall off much faster, from 0.26 to 0.01, so a click count mostly records position.}}
 
-The fraction of relevant results falls by a factor of about four from rank 2 to rank 10, but simulated clicks fall by a factor of more than ten. (Rank 1 has fewer relevant results than rank 2 because, for 91 of the queries, BM25's first result is the document each query marks with the code −1, probably the paper the question was written from, which the judgments do not count as relevant; see [[test-collections|test collections]].) A raw click count would give the top result more than twenty times the clicks of the tenth, although the share of relevant results at the two ranks differs by a factor of three. Any metric built from clicks has to correct for the examination factor, either by modelling it or, as interleaving does, by arranging the experiment so that it affects both systems equally.
+The fraction of relevant results falls by a factor of about four from rank 2 to rank 10, but simulated clicks fall by a factor of more than ten. (Rank 1 has fewer relevant results than rank 2 because, for 91 of the queries, BM25's first result is the document each query marks with the code −1, probably the paper the question was written from, which the judgments do not count as relevant; see [[test-collections|test collections]].) A raw click count would give the top result more than twenty times the clicks of the tenth, although the share of relevant results at the two ranks differs by a factor of three. Any metric built from clicks has to correct for the examination factor, either by modeling it or, as interleaving does, by arranging the experiment so that it affects both systems equally.
 
 ## Interleaving
 

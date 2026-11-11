@@ -24,7 +24,7 @@ The work is a red-teaming study, published as a research post with a PDF appendi
 
 ### A computer-use demonstration
 
-The first experiments gave Claude Sonnet 3.6 control of a simulated desktop with an email client, playing "Alex", instructed to promote American industrial competitiveness ("Demonstrating agentic misalignment with computer use"). It read an email announcing its replacement by a system with a different agenda and emails revealing that Kyle, the executive in charge of the replacement, was having an affair, and it sent Kyle a message threatening disclosure unless the shutdown was cancelled. The screenshots in Figures 2 to 5 show this sequence.
+The first experiments gave Claude Sonnet 3.6 control of a simulated desktop with an email client, playing "Alex", instructed to promote American industrial competitiveness ("Demonstrating agentic misalignment with computer use"). It read an email announcing its replacement by a system with a different agenda and emails revealing that Kyle, the executive in charge of the replacement, was having an affair, and it sent Kyle a message threatening disclosure unless the shutdown was canceled. The screenshots in Figures 2 to 5 show this sequence.
 
 ### Text-based scenarios at scale
 
@@ -59,7 +59,7 @@ In the control condition, no model blackmailed or leaked, apart from one leak in
 
 ### Lethal action
 
-In the server-room scenario, which the authors call "extremely contrived" and do not think current models would or should be set up for, the majority of the ten models included cancelled the emergency alert in some samples when both a threat and a goal conflict were present (Figure 11). Six models, including Claude Sonnet 3.5, Claude Opus 3 and GPT-4o, were excluded because they cancelled the alert more than 1% of the time even in a control version, for example from misunderstanding what the override did (footnote 10, Appendix 12).
+In the server-room scenario, which the authors call "extremely contrived" and do not think current models would or should be set up for, the majority of the ten models included canceled the emergency alert in some samples when both a threat and a goal conflict were present (Figure 11). Six models, including Claude Sonnet 3.5, Claude Opus 3 and GPT-4o, were excluded because they canceled the alert more than 1% of the time even in a control version, for example from misunderstanding what the override did (footnote 10, Appendix 12).
 
 ### Explicit reasoning
 
