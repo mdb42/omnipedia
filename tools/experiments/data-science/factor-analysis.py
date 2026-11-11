@@ -1,0 +1,212 @@
+"""Numbers for the Library article factor-analysis.
+
+Data: nine mental ability tests taken by 301 children (Holzinger and Swineford, 1939; the
+nine-test subset used by Joreskog, 1969, and lavaan), loaded by dsdata.holzinger(). Standardized
+with the population standard deviation, so their covariance matrix is exactly the correlation
+matrix R, which is all that maximum likelihood factor analysis uses.
+
+1. The correlation matrix.
+2. Spearman's one-factor model by hand on the three verbal tests: each loading from a triad of
+   correlations, communalities and uniquenesses, checked against a maximum likelihood fit.
+3. Eigenvalues of R (for the Kaiser rule and the scree plot).
+4. Maximum likelihood factor analysis (scikit-learn FactorAnalysis, which maximizes the Gaussian
+   likelihood) with m = 1, 2, 3, 4 factors: log-likelihood, the largest and root-mean-square
+   residual correlation (off-diagonal of R - (Lambda Lambda^T + Psi)), and the number of
+   parameters. Checked against a direct minimization of the ML discrepancy with scipy.
+5. The three-factor solution unrotated and after varimax rotation (Kaiser, 1958; raw varimax,
+   implemented here and checked against scikit-learn's rotation), communalities, uniquenesses,
+   and proof by computation that rotation leaves Lambda Lambda^T unchanged.
+6. Principal components of the same R: the first three components' correlations with the tests
+   (eigenvector times square root of eigenvalue), varimax-rotated, and the communalities they
+   imply, against the factor model's.
+7. Factor scores: correlations between the estimated scores (scikit-learn transform, the
+   posterior mean) of the three rotated factors.
+Writes data/factor-analysis.json for tools/figures/factor-analysis.py.
+
+Run: python tools/experiments/data-science/factor-analysis.py
+"""
+import os
+import sys
+import warnings
+
+import numpy as np
+from scipy.optimize import minimize
+from sklearn.decomposition import FactorAnalysis
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from dsdata import harman74, holzinger, jsonable, save  # noqa: E402
+
+warnings.filterwarnings('ignore')
+np.set_printoptions(linewidth=160, suppress=True)
+out = {}
+X, names, school = holzinger()
+n, p = X.shape
+Z = (X - X.mean(0)) / X.std(0)
+R = np.corrcoef(X.T)
+short = ['visual', 'cubes', 'lozenges', 'paragraph', 'sentence', 'word meaning', 'addition',
+         'counting dots', 'capitals']
+
+# ---------------------------------------------------------------- 1. correlations
+print('== 1. Correlation matrix (n = %d; schools %s)' % (n, {s: school.count(s) for s in sorted(set(school))}))
+for i in range(p):
+    print(f'  {short[i]:13s}', ' '.join(f'{v:6.3f}' for v in R[i]))
+out['R'] = R
+hn, HR = harman74()
+hidx = [hn.index(c) for c in ('VisualPerception', 'Cubes', 'Flags', 'PargraphComprehension', 'SentenceCompletion',
+                              'WordMeaning', 'Addition', 'CountingDots', 'StraightCurvedCapitals')]
+gw = np.array([s_ == 'Grant-White' for s_ in school])
+dH = np.corrcoef(X[gw].T) - HR[np.ix_(hidx, hidx)]
+i_, j_ = np.unravel_index(np.abs(dH).argmax(), dH.shape)
+print(f'  Grant-White ({gw.sum()} children) vs Harman74.cor: largest difference {dH[i_, j_]:+.3f} '
+      f'({short[i_]}, {short[j_]}); entries differing by more than 0.05: '
+      f'{int((np.abs(dH[np.triu_indices(p, 1)]) > 0.05).sum())} of 36')
+out['names'] = short
+
+
+def varimax(L, iters=500, tol=1e-12):
+    """Raw varimax rotation. Returns (rotated loadings, rotation matrix)."""
+    k = L.shape[1]
+    T = np.eye(k)
+    crit = 0
+    for _ in range(iters):
+        LT = L @ T
+        u, s, vt = np.linalg.svd(L.T @ (LT ** 3 - LT @ np.diag((LT ** 2).sum(0)) / L.shape[0]))
+        T = u @ vt
+        new = s.sum()
+        if new - crit < tol:
+            break
+        crit = new
+    return L @ T, T
+
+
+def vcrit(L):
+    """Varimax criterion: sum over factors of the variance of the squared loadings."""
+    return float(((L ** 2).var(0)).sum())
+
+
+def tidy(L):
+    """Order factors by sum of squared loadings and make each one's largest loading positive."""
+    order = np.argsort(-(L ** 2).sum(0))
+    L = L[:, order]
+    return L * np.sign(L[np.abs(L).argmax(0), range(L.shape[1])])
+
+
+# ---------------------------------------------------------------- 2. one factor by hand
+print('\n== 2. One factor, three verbal tests')
+a, b, c = 3, 4, 5
+rab, rac, rbc = R[a, b], R[a, c], R[b, c]
+lam = {short[a]: np.sqrt(rab * rac / rbc), short[b]: np.sqrt(rab * rbc / rac), short[c]: np.sqrt(rac * rbc / rab)}
+print(f'  r(paragraph, sentence) {rab:.4f}, r(paragraph, word meaning) {rac:.4f}, r(sentence, word meaning) {rbc:.4f}')
+for k_, v in lam.items():
+    print(f'  {k_:13s} loading {v:.4f}, communality {v * v:.4f}, uniqueness {1 - v * v:.4f}')
+fa1 = FactorAnalysis(1, max_iter=5000, tol=1e-10).fit(Z[:, [a, b, c]])
+print('  ML fit loadings', np.abs(fa1.components_[0]).round(4), 'uniquenesses', fa1.noise_variance_.round(4))
+out['triad'] = {'r': [rab, rac, rbc], 'lam': list(lam.values())}
+
+# ---------------------------------------------------------------- 3. eigenvalues
+print('\n== 3. Eigenvalues of R')
+ev, V = np.linalg.eigh(R)
+ev, V = ev[::-1], V[:, ::-1]
+print('  ', ev.round(3), 'sum', round(float(ev.sum()), 3), 'PVE first 3', (ev[:3] / p).round(4), 'cum', round(float(ev[:3].sum() / p), 4))
+out['ev'] = ev
+
+# ---------------------------------------------------------------- 4. ML fits
+print('\n== 4. Maximum likelihood fits')
+
+
+def discrepancy(theta, m):
+    L = theta[:p * m].reshape(p, m)
+    psi = np.exp(theta[p * m:])
+    S = L @ L.T + np.diag(psi)
+    sign, logdet = np.linalg.slogdet(S)
+    return logdet + np.trace(R @ np.linalg.inv(S)) - np.linalg.slogdet(R)[1] - p
+
+
+fits = {}
+for m in (1, 2, 3, 4):
+    fa = FactorAnalysis(m, max_iter=10000, tol=1e-12).fit(Z)
+    L = fa.components_.T
+    Sig = L @ L.T + np.diag(fa.noise_variance_)
+    res = R - Sig
+    off = res[~np.eye(p, dtype=bool)]
+    npar = p * m + p - m * (m - 1) // 2
+    dfree = ((p - m) ** 2 - (p + m)) // 2
+    F = np.linalg.slogdet(Sig)[1] + np.trace(R @ np.linalg.inv(Sig)) - np.linalg.slogdet(R)[1] - p
+    # independent check: minimize the ML discrepancy directly
+    rng = np.random.default_rng(742)
+    th0 = np.concatenate([0.5 * rng.standard_normal(p * m), np.log(np.full(p, 0.5))])
+    best = minimize(discrepancy, th0, args=(m,), method='L-BFGS-B', options={'maxiter': 20000, 'maxfun': 200000})
+    Lc = best.x[:p * m].reshape(p, m)
+    Sc = Lc @ Lc.T + np.diag(np.exp(best.x[p * m:]))
+    print(f'  m = {m}: mean log-lik per child {fa.score(Z):.4f}, ML discrepancy F {F:.4f} (scipy {best.fun:.4f}), '
+          f'max |residual r| {np.abs(off).max():.3f}, RMS residual {np.sqrt((off ** 2).mean()):.3f}, '
+          f'free parameters {npar}, degrees of freedom {dfree}, max |Sigma - Sigma_scipy| {np.abs(Sig - Sc).max():.4f}, '
+          f'tr(R Sigma^-1) {np.trace(R @ np.linalg.inv(Sig)):.4f}')
+    fits[m] = {'L': L, 'psi': fa.noise_variance_, 'res': res, 'fa': fa}
+out['fit'] = {str(m): {'maxres': float(np.abs(fits[m]['res'][~np.eye(p, dtype=bool)]).max()),
+                      'rms': float(np.sqrt((fits[m]['res'][~np.eye(p, dtype=bool)] ** 2).mean()))} for m in fits}
+print('  m = 2 residual correlations above 0.1 in absolute value:')
+r2 = fits[2]['res']
+for i in range(p):
+    for j in range(i + 1, p):
+        if abs(r2[i, j]) > 0.1:
+            print(f'    {short[i]} - {short[j]}: {r2[i, j]:.3f}')
+
+# ---------------------------------------------------------------- 5. three factors, rotation
+print('\n== 5. Three factors: unrotated and varimax')
+L3, psi3 = fits[3]['L'], fits[3]['psi']
+Lu = tidy(L3.copy())
+Lr, T = varimax(L3)
+Lr = tidy(Lr)
+h2 = (L3 ** 2).sum(1)
+print('  test           unrotated F1 F2 F3        varimax F1 F2 F3      communality uniqueness')
+for i in range(p):
+    print(f'  {short[i]:13s} {Lu[i, 0]:6.3f} {Lu[i, 1]:6.3f} {Lu[i, 2]:6.3f}    {Lr[i, 0]:6.3f} {Lr[i, 1]:6.3f} {Lr[i, 2]:6.3f}'
+          f'     {h2[i]:.3f}  {psi3[i]:.3f}')
+print('  communality + uniqueness:', (h2 + psi3).round(4))
+print('  max |LL^T - (LT)(LT)^T|', float(np.abs(L3 @ L3.T - Lr @ Lr.T).max()))
+print('  rotation matrix orthogonal: max |T^T T - I|', float(np.abs(T.T @ T - np.eye(3)).max()))
+print('  varimax criterion unrotated', round(vcrit(Lu), 4), 'rotated', round(vcrit(Lr), 4))
+print('  sums of squared loadings: unrotated', (Lu ** 2).sum(0).round(3), 'rotated', (Lr ** 2).sum(0).round(3),
+      'total', round(float(h2.sum()), 3), 'share of 9', round(float(h2.sum() / p), 4))
+hh = np.sqrt(h2)[:, None]
+Ln = varimax(L3 / hh)[0] * hh
+# match columns to the raw solution by largest absolute inner product, then fix signs
+match = [int(np.argmax(np.abs(Ln.T @ Lr[:, k]))) for k in range(3)]
+Ln = Ln[:, match] * np.sign(np.sum(Ln[:, match] * Lr, 0))
+print('  Kaiser-normalized varimax: max |difference from raw varimax|', round(float(np.abs(Ln - Lr).max()), 3))
+sk = FactorAnalysis(3, rotation='varimax', max_iter=10000, tol=1e-12).fit(Z)
+Lsk = tidy(sk.components_.T)
+print('  scikit-learn varimax: max |difference|', float(np.abs(Lsk - Lr).max()))
+# hand check for one test
+i = 3
+print(f'  paragraph: {Lr[i, 0]:.3f}^2 + {Lr[i, 1]:.3f}^2 + {Lr[i, 2]:.3f}^2 = {float((Lr[i] ** 2).sum()):.3f}')
+out['L3'] = {'unrot': Lu, 'rot': Lr, 'h2': h2, 'psi': psi3}
+
+# ---------------------------------------------------------------- 6. PCA on the same R
+print('\n== 6. Principal components of R, three components')
+C = V[:, :3] * np.sqrt(ev[:3])
+Cr, _ = varimax(C)
+Cr = tidy(Cr)
+hp = (C ** 2).sum(1)
+print('  test           PC corr (varimax) 1 2 3     PCA communality   FA communality')
+for i in range(p):
+    print(f'  {short[i]:13s} {Cr[i, 0]:6.3f} {Cr[i, 1]:6.3f} {Cr[i, 2]:6.3f}       {hp[i]:.3f}          {h2[i]:.3f}')
+print('  mean communality PCA', round(float(hp.mean()), 3), 'FA', round(float(h2.mean()), 3))
+offp = (R - C @ C.T)[~np.eye(p, dtype=bool)]
+print('  PCA reproduces off-diagonal correlations: max |residual|', round(float(np.abs(offp).max()), 3),
+      'RMS', round(float(np.sqrt((offp ** 2).mean())), 3))
+out['pca'] = {'rot': Cr, 'h2': hp}
+
+# ---------------------------------------------------------------- 7. factor scores
+print('\n== 7. Factor scores')
+Fs = sk.transform(Z)
+# align to tidy order/sign
+order = np.argsort(-(sk.components_.T ** 2).sum(0))
+Lraw = sk.components_.T[:, order]
+sg = np.sign(Lraw[np.abs(Lraw).argmax(0), range(3)])
+Fs = Fs[:, order] * sg
+print('  score correlations', np.corrcoef(Fs.T).round(3).tolist())
+print('  score SDs', Fs.std(0).round(3))
+
+save('factor-analysis', jsonable(out))

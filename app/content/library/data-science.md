@@ -119,7 +119,7 @@ Methods that learn from labeled examples to predict a label or a number for new 
 
 ## Unsupervised Learning
 
-Methods that find structure in data without labels: groups of similar instances, dense regions and the points that fall outside them, and a smaller number of underlying dimensions. K-means and hierarchical clustering are covered by the course wiki's articles.
+Methods that find structure in data without labels: groups of similar instances, dense regions and the points that fall outside them, and a smaller number of underlying dimensions. The overview puts all three questions to the wine data with the cultivar hidden, shows how much the answers depend on scaling, works the silhouette by hand, and checks the clusters by resampling, where a stable answer can still be the wrong one. K-means and hierarchical clustering are covered by the course wiki's articles, written for text, along with [[clustering-evaluation|measures for comparing clusterings]]. DBSCAN is worked from its original definitions on twelve points and on the eruptions of the Old Faithful geyser; principal components are derived as eigenvectors of the covariance matrix and through the singular value decomposition, which the course wiki's [[latent-semantic-indexing|Latent Semantic Indexing]] derives in full; and factor analysis is fitted to nine mental ability tests from 1939 and compared with principal components on the same correlations.
 
 - [[introduction-to-unsupervised-learning|Introduction to Unsupervised Learning]]
 - [[k-means|K-Means Clustering]] (see also [[k-means-in-practice]])
