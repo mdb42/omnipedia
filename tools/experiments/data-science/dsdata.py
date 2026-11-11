@@ -9,6 +9,10 @@
   Learning Repository, "Challenger USA Space Shuttle O-Ring" (donated by David Draper, 1993),
   file o-ring-erosion-or-blowby.data. Columns: O-rings at risk (6), O-rings with thermal distress
   (erosion or blowby), launch temperature (deg F), leak-check pressure (psi), flight order.
+- MIXTURE: a simulated two-class problem in two inputs for the Supervised Learning articles. Each
+  class is an equal mixture of three round normal distributions (standard deviation 0.6) with the
+  centres below, and the classes are equally likely, so the Bayes classifier and its error rate
+  can be computed exactly.
 """
 import json
 from pathlib import Path
@@ -57,6 +61,39 @@ def challenger():
     """Return (temperature, pressure, any_distress 0/1, distress count, flight)."""
     a = np.array(CHALLENGER, float)
     return a[:, 2], a[:, 3], (a[:, 1] > 0).astype(float), a[:, 1], a[:, 4]
+
+
+MIXTURE = {
+    'centres': [[(-1.0, 1.0), (0.0, 2.5), (1.5, 0.0)],      # class 0
+                [(1.0, -1.0), (2.2, 1.2), (0.2, 0.6)]],     # class 1
+    'sd': 0.6,
+}
+
+
+def mixture_sample(n_per_class, rng):
+    """Draw n_per_class cases of each class. Returns (X, y), shuffled."""
+    X, y = [], []
+    for k, centres in enumerate(MIXTURE['centres']):
+        comp = rng.integers(0, len(centres), n_per_class)
+        X.append(np.array(centres)[comp] + MIXTURE['sd'] * rng.standard_normal((n_per_class, 2)))
+        y.append(np.full(n_per_class, k))
+    X, y = np.vstack(X), np.concatenate(y)
+    order = rng.permutation(len(y))
+    return X[order], y[order]
+
+
+def mixture_density(X, k):
+    """Density of class k at the rows of X."""
+    X = np.atleast_2d(X)
+    s2 = MIXTURE['sd'] ** 2
+    d = [np.exp(-((X - np.array(c)) ** 2).sum(1) / (2 * s2)) / (2 * np.pi * s2) for c in MIXTURE['centres'][k]]
+    return np.mean(d, axis=0)
+
+
+def mixture_posterior(X):
+    """Pr(Y = 1 | X = x) for the simulated mixture (equal priors)."""
+    f0, f1 = mixture_density(X, 0), mixture_density(X, 1)
+    return f1 / (f0 + f1)
 
 
 def save(slug, obj):
