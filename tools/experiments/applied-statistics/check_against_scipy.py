@@ -1,4 +1,4 @@
-"""Check statdata's t and chi-squared functions against scipy.
+"""Check statdata's t, F and chi-squared functions against scipy.
 
 Run with a Python that has scipy (the experiment scripts themselves do not need it):
     python tools/experiments/applied-statistics/check_against_scipy.py
@@ -37,3 +37,16 @@ for d, n in [(0.5, 34), (0.4991, 26), (1.0, 11)]:
     c = stats.t.ppf(0.975, n - 1)
     ref = stats.nct.sf(c, n - 1, d * n ** 0.5) + stats.nct.cdf(-c, n - 1, d * n ** 0.5)
     print(f'power d={d}, n={n}: statdata {sd.t_test_power(d, n, 0.05):.10f} scipy {ref:.10f}')
+
+worst_f = worst_fq = 0.0
+for d1, d2 in [(1, 1), (4, 9), (9, 9), (9, 39), (24, 24), (11, 29), (99, 99)]:
+    for x in [0.2, 0.5, 1.0, 1.7, 3.0, 8.0]:
+        worst_f = max(worst_f, abs(sd.f_cdf(x, d1, d2) - stats.f.cdf(x, d1, d2)))
+    for p in [0.025, 0.05, 0.5, 0.95, 0.975]:
+        worst_fq = max(worst_fq, abs(sd.f(p, d1, d2) - stats.f.ppf(p, d1, d2)))
+print(f'max |F cdf diff| = {worst_f:.2e}; max |F quantile diff| = {worst_fq:.2e}')
+for d, n1, n2 in [(0.2378, 278, 278), (0.5, 64, 64), (1.0, 10, 20)]:
+    df, nc = n1 + n2 - 2, d / (1 / n1 + 1 / n2) ** 0.5
+    c = stats.t.ppf(0.975, df)
+    ref = stats.nct.sf(c, df, nc) + stats.nct.cdf(-c, df, nc)
+    print(f'two-sample power d={d}, n=({n1},{n2}): statdata {sd.two_sample_t_power(d, n1, n2, 0.05):.10f} scipy {ref:.10f}')

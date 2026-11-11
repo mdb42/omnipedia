@@ -9,10 +9,12 @@ Data
   The scripts treat these 5,247 adults as a finite population to sample from. That is a
   teaching device: NHANES is a complex survey, and estimates for the US population would need
   its sampling weights, which are ignored here.
+- nhanes_adults(): the same 5,247 adults as a table with sex (DEMO_J RIAGENDR: 1 male, 2 female),
+  age, the three systolic readings BPXSY1-BPXSY3 (missing readings as NaN) and their mean.
 - SLEEP: Student (1908), Illustration I, from Cushny and Peebles (1905): additional hours of
   sleep for ten patients under two drugs (Student's columns 1 and 2) and the differences 2 - 1.
 
-Distributions (no scipy): normal via statistics.NormalDist; Student's t and chi-squared CDFs
+Distributions (no scipy): normal via statistics.NormalDist; Student's t, F and chi-squared CDFs
 via the regularized incomplete beta and gamma functions, quantiles by bisection; the
 noncentral t CDF (for the power of t tests) by numerical integration over the chi-squared
 variable. Checked against scipy 1.17.1 by check_against_scipy.py (run in a venv that has scipy).
@@ -69,6 +71,21 @@ def nhanes_sbp():
     sbp = adults[['BPXSY1', 'BPXSY2', 'BPXSY3']].mean(axis=1, skipna=True)
     keep = sbp.notna()
     return sbp[keep].to_numpy(), adults.RIDAGEYR[keep].to_numpy()
+
+
+def nhanes_adults():
+    """Return a DataFrame, one row per examined adult with at least one systolic reading:
+    columns sex (1 male, 2 female), age, sbp1, sbp2, sbp3 (NaN where missing) and sbp (their
+    mean). The same adults, in the same order, as nhanes_sbp()."""
+    import pandas as pd
+    demo = pd.read_sas(_fetch('DEMO_J.xpt'), format='xport')
+    bpx = pd.read_sas(_fetch('BPX_J.xpt'), format='xport')
+    m = bpx.merge(demo[['SEQN', 'RIDAGEYR', 'RIAGENDR']], on='SEQN')
+    adults = m[m.RIDAGEYR >= 18]
+    out = pd.DataFrame({'sex': adults.RIAGENDR, 'age': adults.RIDAGEYR, 'sbp1': adults.BPXSY1,
+                        'sbp2': adults.BPXSY2, 'sbp3': adults.BPXSY3})
+    out['sbp'] = out[['sbp1', 'sbp2', 'sbp3']].mean(axis=1, skipna=True)
+    return out[out.sbp.notna()].reset_index(drop=True)
 
 
 # ---- distributions -------------------------------------------------------------------------
@@ -154,6 +171,21 @@ def t(p, df):
     return _bisect(lambda x: t_cdf(x, df) - p, 0.0, hi)
 
 
+def f_cdf(x, d1, d2):
+    """P(F <= x) for the F distribution with d1 and d2 degrees of freedom."""
+    if x <= 0:
+        return 0.0
+    return betainc(d1 / 2.0, d2 / 2.0, d1 * x / (d1 * x + d2))
+
+
+def f(p, d1, d2):
+    """F quantile F_{d1,d2,p}, so that P(F <= F_{d1,d2,p}) = p."""
+    hi = 1.0
+    while f_cdf(hi, d1, d2) < p:
+        hi *= 2
+    return _bisect(lambda x: f_cdf(x, d1, d2) - p, 0.0, hi)
+
+
 def gammainc_lower(a, x):
     """Regularized lower incomplete gamma P(a, x)."""
     if x <= 0:
@@ -222,6 +254,20 @@ def t_test_power(delta_over_sigma, n, alpha, sided=2):
     sided=1: reject when t > t_{n-1,1-a} (the alternative mu > mu0)."""
     df = n - 1
     nc = delta_over_sigma * math.sqrt(n)
+    if sided == 2:
+        c = t(1 - alpha / 2, df)
+        return 1 - nct_cdf(c, df, nc) + nct_cdf(-c, df, nc)
+    c = t(1 - alpha, df)
+    return 1 - nct_cdf(c, df, nc)
+
+
+def two_sample_t_power(delta_over_sigma, n1, n2, alpha, sided=2):
+    """Power of the pooled two-sample t test of H0: mu1 = mu2 for two normal populations with a
+    common standard deviation sigma whose means differ by delta (delta_over_sigma = delta/sigma).
+    The statistic is noncentral t with n1 + n2 - 2 df and noncentrality
+    delta / (sigma sqrt(1/n1 + 1/n2))."""
+    df = n1 + n2 - 2
+    nc = delta_over_sigma / math.sqrt(1.0 / n1 + 1.0 / n2)
     if sided == 2:
         c = t(1 - alpha / 2, df)
         return 1 - nct_cdf(c, df, nc) + nct_cdf(-c, df, nc)
