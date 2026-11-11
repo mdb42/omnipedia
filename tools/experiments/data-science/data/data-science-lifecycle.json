@@ -1,0 +1,115 @@
+{
+ "steps": [
+  [
+   "participants in the demographics file",
+   9254
+  ],
+  [
+   "in the fasting glucose file",
+   3036
+  ],
+  [
+   "fasted 8 to 24 hours (fasting weight above zero)",
+   2711
+  ],
+  [
+   "with a fasting glucose result",
+   2711
+  ],
+  [
+   "aged 18 or over",
+   2387
+  ],
+  [
+   "not pregnant",
+   2371
+  ],
+  [
+   "with an HbA1c result",
+   2368
+  ],
+  [
+   "answered the diabetes question (yes, no or borderline)",
+   2366
+  ],
+  [
+   "never told they have diabetes",
+   1975
+  ]
+ ],
+ "n": 1975,
+ "diabetic_fpg": 115,
+ "prevalence": 0.05822784810126582,
+ "hashes": {
+  "DEMO_J.xpt": "c0b46e0345ea19404928656277c8b0d10b0cca348a9b2fe4fc3c67e8b7ee73ec",
+  "DIQ_J.xpt": "1ecbf5360dfc331d1efbf32198553dc30e9a1f4cff0a907ed30ca72bac797f89",
+  "GLU_J.xpt": "5b38897d0d7bfbc69dd9ca74ffdaf2f6a9bed5a91d4a7bf46e07f1332cc3379e",
+  "GHB_J.xpt": "35f07094573a0061a03ed609a5a363b34eb1b1c7065d1623b43d72e132a8a654"
+ },
+ "auc": 0.8893712014960262,
+ "youden": {
+  "J": 0.6311594202898552,
+  "cut": 6.0,
+  "se": 0.7478260869565218,
+  "sp": 0.8833333333333333
+ },
+ "table": {
+  "tp": 54,
+  "fp": 25,
+  "fn": 61,
+  "tn": 1835,
+  "se": 0.46956521739130436,
+  "sp": 0.9865591397849462,
+  "ppv": 0.6835443037974683,
+  "npv": 0.9678270042194093,
+  "pos_rate": 0.04
+ },
+ "groups": {
+  "18-39": {
+   "n": 743,
+   "cases": 12,
+   "prevalence": 0.016150740242261104,
+   "positives": 10,
+   "pos_rate": 0.013458950201884253,
+   "true_pos": 6,
+   "rogan_gladen": 3.9660207892636126e-05,
+   "ppv_observed": 0.6,
+   "ppv_predicted": 0.3644737299680519,
+   "se_group": 0.5,
+   "sp_group": 0.9945280437756497
+  },
+  "60 and over": {
+   "n": 604,
+   "cases": 62,
+   "prevalence": 0.10264900662251655,
+   "positives": 40,
+   "pos_rate": 0.06622516556291391,
+   "true_pos": 30,
+   "rogan_gladen": 0.11572349627332869,
+   "ppv_observed": 0.75,
+   "ppv_predicted": 0.7998530607421719,
+   "se_group": 0.4838709677419355,
+   "sp_group": 0.981549815498155
+  }
+ },
+ "label_shift": [
+  {
+   "prevalence": 0.02,
+   "pos_rate": 0.02256334735857876,
+   "ppv": 0.41621946418581546,
+   "npv": 0.989146411050266
+  },
+  {
+   "prevalence": 0.05822784810126582,
+   "pos_rate": 0.03999999999999999,
+   "ppv": 0.6835443037974686,
+   "npv": 0.9678270042194093
+  },
+  {
+   "prevalence": 0.15,
+   "pos_rate": 0.08185951379149134,
+   "ppv": 0.860434900555405,
+   "npv": 0.9133409117815166
+  }
+ ]
+}

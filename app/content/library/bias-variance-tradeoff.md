@@ -198,7 +198,7 @@ variance = np.mean(preds.var(axis=0))
 print(bias2, variance, bias2 + variance + sigma ** 2)   # about 0.0036, 0.0186, 0.112
 ```
 
-The polynomial is fitted in the Legendre basis on $[-1, 1]$, which gives the same fitted values as powers of $x$ but avoids the numerical trouble that powers cause at high degrees. The loop draws different noise from the published script, which generates all 10,000 training sets at once, so the printed values agree with the table to about three decimals. For nearest neighbors, scikit-learn's `KNeighborsRegressor(n_neighbors=k)` fits the model, and a `StandardScaler` in a pipeline puts the inputs on a common scale. The numbers in this article are computed by `tools/experiments/data-science/bias-variance-tradeoff.py` in the site's repository.
+The polynomial is fitted in the Legendre basis on $[-1, 1]$, which gives the same fitted values as powers of $x$ but avoids the numerical trouble that powers cause at high degrees. The loop draws different noise from the article's script, which generates all 10,000 training sets at once, so the printed values agree with the table to about three decimals. For nearest neighbors, scikit-learn's `KNeighborsRegressor(n_neighbors=k)` fits the model, and a `StandardScaler` in a pipeline puts the inputs on a common scale. The numbers in this article are computed by `tools/experiments/data-science/bias-variance-tradeoff.py` in the site's repository.
 
 ## References
 
