@@ -65,7 +65,7 @@ Much of the world's structured data lives in relational databases, and SQL is ho
 
 ## Data Wrangling
 
-Raw data is rarely ready for analysis. Wrangling is the work of summarizing it by groups, reshaping and rescaling it, repairing missing and inconsistent values, and combining it with other sources, together with the storage systems that hold data at scale.
+Raw data is rarely ready for analysis. Wrangling is the work of summarizing it by groups, reshaping and rescaling it, repairing missing and inconsistent values, and combining it with other sources, together with the storage systems that hold data at scale. The examples are real public files with real problems: NHANES health survey records with refusal codes and a file format whose zeros a reader can lose, Census population tables that store totals beside their parts, and weekly death counts with suppressed cells, joined to give state death rates checked against the published national rate.
 
 - [[introduction-to-data-wrangling|Introduction to Data Wrangling]]
 - [[grouping-and-pivot-tables|Exploring Data with Groups and Pivot Tables]]

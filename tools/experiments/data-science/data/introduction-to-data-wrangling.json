@@ -1,0 +1,86 @@
+{
+ "raw": {
+  "demo": [
+   9254,
+   46
+  ],
+  "bpx": [
+   8704,
+   21
+  ],
+  "nonnull": {
+   "BPXSY1": 6302,
+   "BPXSY2": 6563,
+   "BPXSY3": 6538,
+   "BPXDI1": 6302
+  }
+ },
+ "extremes": {
+  "di_min": 0.0,
+  "di_max": 136.0,
+  "sy_min": 72.0,
+  "sy_max": 228.0
+ },
+ "join": {
+  "both": 8704,
+  "left_only": 550,
+  "right_only": 0
+ },
+ "funnel": {
+  "all": 9254,
+  "adults": 5856,
+  "examined": 5533,
+  "no_sbp": 286,
+  "kept": 5247
+ },
+ "validate": {
+  "rules": {
+   "BPXSY1": {
+    "sys_le_dia": 0,
+    "dia_without_sys": 0
+   },
+   "BPXSY2": {
+    "sys_le_dia": 0,
+    "dia_without_sys": 0
+   },
+   "BPXSY3": {
+    "sys_le_dia": 0,
+    "dia_without_sys": 0
+   }
+  },
+  "all_even": true
+ },
+ "zeros": {
+  "readings": 83,
+  "adults": 53,
+  "dbp_zero_in": 72.12,
+  "dbp": 72.49,
+  "dbp_missing": 15
+ },
+ "result": {
+  "18-39": {
+   "n": 1745,
+   "sbp": 114.8,
+   "dbp": 69.8
+  },
+  "40-59": {
+   "n": 1579,
+   "sbp": 126.3,
+   "dbp": 77.4
+  },
+  "60 and over": {
+   "n": 1923,
+   "sbp": 136.8,
+   "dbp": 70.9
+  }
+ },
+ "overall": {
+  "sbp": 126.4,
+  "dbp": 72.5
+ },
+ "no_filter": {
+  "n": 6714,
+  "min_age": 8.0,
+  "sbp": 121.7
+ }
+}

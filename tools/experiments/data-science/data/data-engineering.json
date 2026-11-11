@@ -1,0 +1,106 @@
+{
+ "files": {
+  "DEMO_J.xpt": {
+   "bytes": 3412720,
+   "sha256": "c0b46e0345ea19404928656277c8b0d10b0cca348a9b2fe4fc3c67e8b7ee73ec"
+  },
+  "BPX_J.xpt": {
+   "bytes": 1466000,
+   "sha256": "f98f1d9a4c18173e715c749b4294f6f1525140d5ad5751316bb17cc038fb3423"
+  },
+  "nst-est2019-alldata.csv": {
+   "bytes": 74085,
+   "sha256": "d4ba7fe9f8a351418cda2b6209aa05d6fef0f7132803196862e4732dad6c2a8c"
+  },
+  "weekly deaths CSV": {
+   "bytes": 2441167,
+   "sha256": "4917c1141fc48c64160d92ce912c9971e22d57571840b266412f715b1252edca"
+  }
+ },
+ "table_hash": {
+  "shape": [
+   16902,
+   5
+  ],
+  "h1": "10da050cd5b05c845ee2a10f34389f9f21c369d6574e0d7a8c5c50b7b2dda270",
+  "h2": "652dfc10a6e0c80dfe48958787c705c2c2cd2188be97858c4b6cdc663d5f053e",
+  "diff_bits": 130,
+  "pinned": "10da050cd5b05c845ee2a10f34389f9f21c369d6574e0d7a8c5c50b7b2dda270"
+ },
+ "layout": {
+  "csv": 2441167,
+  "row_z": 375208,
+  "col_z": 237857,
+  "one_col": 29054,
+  "flag_col": 2258,
+  "date_col": 2677,
+  "jur_col": 1098,
+  "n_cols": 30
+ },
+ "roundtrip": {
+  "before": {
+   "SEQN": "int64",
+   "RIDAGEYR": "int64",
+   "BPXSY1": "float64",
+   "BPXDI1": "float64",
+   "sex": "category",
+   "exam_date": "datetime64[s]",
+   "reading_ok": "bool",
+   "ratio": "float64"
+  },
+  "after": {
+   "SEQN": "int64",
+   "RIDAGEYR": "int64",
+   "BPXSY1": "float64",
+   "BPXDI1": "float64",
+   "sex": "object",
+   "exam_date": "object",
+   "reading_ok": "bool",
+   "ratio": "float64"
+  },
+  "ratio_exact": false,
+  "ratio_ndiff": 384,
+  "ratio_n": 4899,
+  "ratio_maxrel": 8.326672684688674e-17,
+  "exact_rt": true,
+  "rows": 5533,
+  "bytes": 320225,
+  "header": "SEQN,RIDAGEYR,BPXSY1,BPXDI1,sex,exam_date,reading_ok,ratio",
+  "line1": "93705,66,,,female,2018-01-01,False,"
+ },
+ "schema": {
+  "SEQN unique": 0,
+  "sex in {1, 2}": 0,
+  "age 0-80": 0,
+  "systolic even, 60-260 or blank": 0,
+  "diastolic below systolic": 0,
+  "self-reported weight 50-700 lb or blank": 113
+ },
+ "elt": {
+  "loaded": 16902,
+  "result": 52,
+  "agree": true,
+  "cols": [
+   "jurisdiction_of_occurrence",
+   "mmwr_year",
+   "mmwr_week",
+   "week_ending_date",
+   "all__cause",
+   "natural_cause"
+  ]
+ },
+ "star": {
+  "fact": [
+   219726,
+   4
+  ],
+  "jur": 54,
+  "week": 313,
+  "cause": 13
+ },
+ "mapreduce": {
+  "keys": 54,
+  "agree": true,
+  "pairs": 2808
+ }
+}

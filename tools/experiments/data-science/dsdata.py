@@ -24,6 +24,21 @@
   and shipped as lavaan::HolzingerSwineford1939 (x1-x9; correlations agree to within 0.003):
   HS.data columns visual, cubes, flags (lavaan's "lozenges"), paragrap, sentence, wordm,
   addition, counting, straight.
+- Data Wrangling files (public, downloaded once into the system temporary directory and checked
+  by SHA-256):
+  nhanes(name): an NHANES file as a DataFrame, read by the Applied Statistics helper
+  statdata.read_xpt(), which restores the exact zeros that pandas.read_sas(format='xport')
+  returns as tiny positive numbers. 2017-2018 files DEMO_J, BPX_J, BMX_J, HUQ_J (registered in
+  statdata and descdata) and WHQ_J (weight history: self-reported height and weight); the
+  2015-2016 demographics DEMO_I.
+  nhanes_raw(name): the same file read by pandas.read_sas alone, to show the zero problem.
+  census_2019(): Census Bureau Vintage 2019 national and state population totals,
+  nst-est2019-alldata.csv (estimates for July 1, 2010-2019).
+  census_2021_path(): the Vintage 2021 state file by age, sex, race and Hispanic origin,
+  sc-est2021-alldata6.csv, as pinned in the Applied Statistics helper ratedata.py.
+  weekly_deaths_raw(): the NCHS file "Weekly Counts of Deaths by State and Select Causes,
+  2014-2019" (data.cdc.gov 3yf8-kanr) exactly as published, all 30 columns; the parsed table
+  is checked through distdata.weekly_deaths(), which pins it by SHA-256.
 """
 import csv
 import hashlib
@@ -187,3 +202,92 @@ def harman74():
     names = [r['rownames'] for r in rows]
     R = np.array([[float(r['cov.' + c]) for c in names] for r in rows])
     return names, R
+
+
+# ---- Data Wrangling: NHANES, Census and NCHS files -------------------------------------------
+
+_AS = Path(__file__).resolve().parent.parent / 'applied-statistics'
+
+WRANGLE_FILES = {
+    'WHQ_J.xpt': ('https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/WHQ_J.xpt',
+                  '7e1037070a4cc89d29a0f083e21f2ded15003d3d2dfbcf182dfd1df7282ea3d4'),
+    'DEMO_I.xpt': ('https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2015/DataFiles/DEMO_I.xpt',
+                   'c9297c6c37ae8f78f29be9568fa2a03cf3b112616a39afee04030fc775a66a0d'),
+}
+CENSUS_2019 = ('https://www2.census.gov/programs-surveys/popest/datasets/2010-2019/national/totals/'
+               'nst-est2019-alldata.csv',
+               'd4ba7fe9f8a351418cda2b6209aa05d6fef0f7132803196862e4732dad6c2a8c')
+
+
+def _statdata():
+    import sys
+    if str(_AS) not in sys.path:
+        sys.path.insert(0, str(_AS))
+    import statdata
+    import descdata  # noqa: F401  (registers BMX_J and HUQ_J)
+    for name, spec in WRANGLE_FILES.items():
+        statdata.NHANES.setdefault(name, spec)
+    return statdata
+
+
+def _fetch_pinned(url, sha, local):
+    path = Path(tempfile.gettempdir()) / local
+    if not path.exists():
+        urllib.request.urlretrieve(url, path)
+    got = hashlib.sha256(path.read_bytes()).hexdigest()
+    if got != sha:
+        raise RuntimeError(f'{local}: SHA-256 {got} does not match {sha}; the file changed')
+    return path
+
+
+def nhanes_path(name):
+    """Local path of a pinned NHANES file, downloaded and checked by SHA-256."""
+    sd = _statdata()
+    if name == 'DEMO_I.xpt':
+        url, sha = WRANGLE_FILES[name]
+        return _fetch_pinned(url, sha, 'nhanes-2015-2016-DEMO_I.xpt')
+    return sd._fetch(name)
+
+
+def nhanes(name):
+    """An NHANES file read through statdata.read_xpt (exact zeros)."""
+    sd = _statdata()
+    if name == 'DEMO_I.xpt':
+        import pandas as pd
+        d = pd.read_sas(nhanes_path(name), format='xport')
+        num = d.select_dtypes('number').columns
+        d[num] = d[num].mask(d[num].abs() < 1e-30, 0.0)
+        return d
+    return sd.read_xpt(name)
+
+
+def nhanes_raw(name):
+    """The same file read by pandas.read_sas(format='xport') with no correction."""
+    import pandas as pd
+    return pd.read_sas(nhanes_path(name), format='xport')
+
+
+def census_2019():
+    import pandas as pd
+    url, sha = CENSUS_2019
+    return pd.read_csv(_fetch_pinned(url, sha, 'census-nst-est2019-alldata.csv'))
+
+
+def census_2019_path():
+    url, sha = CENSUS_2019
+    return _fetch_pinned(url, sha, 'census-nst-est2019-alldata.csv')
+
+
+def census_2021_path():
+    _statdata()
+    import ratedata
+    return ratedata._fetch_census()
+
+
+def weekly_deaths_raw():
+    """The published CSV as pandas reads it, after distdata has checked the parsed table."""
+    import pandas as pd
+    _statdata()
+    import distdata
+    distdata.weekly_deaths()
+    return pd.read_csv(Path(tempfile.gettempdir()) / 'nchs-weekly-deaths-2014-2019-3yf8-kanr.csv')
