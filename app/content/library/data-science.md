@@ -45,10 +45,10 @@ Python is the common language of the field because of its libraries rather than 
 The language for reasoning about uncertainty. How samples are drawn and what they can say about a population, how to summarize data, the rules of probability and the common distributions, and how to turn a sample into an estimate or a test with a stated margin of error. The Applied Statistics course pages cover the same ground at more depth, starting with [[describing-data|Descriptive Statistics]] (types of data, tables and graphs, measures of center and spread), and the articles here link to them for definitions and proofs.
 
 - [[data-collection-and-sampling|Data Collection and Sampling]]
-- [[descriptive-statistics|Descriptive Statistics with pandas]]
+- [[descriptive-statistics|Summarizing Data with pandas]]
 - [[probability-fundamentals|Probability Fundamentals]]
-- [[probability-distributions|Probability Distributions]]
-- [[statistical-inference|Inferential Statistics]]
+- [[probability-distributions|Probability Distributions in SciPy]]
+- [[statistical-inference|Inferential Statistics in Python]]
 - [[inference-for-proportions-and-means|Inference for Proportions and Means]]
 
 ## SQL for Data Science
