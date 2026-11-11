@@ -1,0 +1,276 @@
+"""Numbers for the Library article bootstrap-method.
+
+1. Inclusion: probability that a given case appears in a bootstrap sample, 1 - (1 - 1/n)^n, for
+   n = 5, 10, 25, 442; checked by drawing 10,000 bootstrap samples of 442 (seed 742).
+2. Diabetes (dsdata.diabetes()): median BMI of the 442 patients; bootstrap SE and 95% percentile
+   interval of the median from B = 2,000 resamples. Least-squares slope of progression on BMI:
+   classical SE, pairs-bootstrap SE (B = 2,000), heteroskedasticity-robust (HC0) SE; percentile
+   interval and the classical t interval. Monte Carlo spread of the bootstrap SE of the slope for
+   B = 25, 50, 100, 200, 1,000 (200 repetitions each).
+3. Checks by simulation, where the population is known: exponential population with mean 1.
+   (a) Median of n = 25: the true SD of the sample median (200,000 samples) against bootstrap SEs
+   (B = 1,000) from 1,000 samples. (b) Coverage of nominal 95% intervals for the mean, n = 10, 20,
+   40, 80: t interval and bootstrap percentile interval (B = 2,000), 4,000 samples each; and for the
+   median, n = 25 and 80, percentile interval. (c) The sample maximum of n = 50 uniform values:
+   share of bootstrap maxima equal to the sample maximum.
+4. Prediction error. (a) Simulation: x ~ U(0, 1), y = sin(5x) + N(0, 0.3^2), n = 40; cubic least
+   squares and 1-nearest-neighbor regression. For 1,000 training sets (seed 742) and B = 200:
+   training error, the naive bootstrap estimate (models fitted to bootstrap samples, tested on the
+   whole training set), the leave-one-out bootstrap Err(1), the .632 and .632+ estimators, and
+   10-fold CV, against the true conditional error Err_T. (b) The no-information example of Hastie
+   et al. (2009, sec. 7.11): n = 50 in two equal classes, five standard normal inputs independent
+   of the class, 1-nearest-neighbor classification; 200 data sets, B = 200.
+   (c) Diabetes, linear regression on ten inputs, B = 200 bootstrap rounds: per-round OOB MSE (mean,
+   SD, OOB set sizes), Err(1), the .632 estimate.
+Writes data/bootstrap-method.json for tools/figures/bootstrap-method.py.
+
+Run: python tools/experiments/data-science/bootstrap-method.py
+"""
+import os
+import sys
+
+import numpy as np
+from numpy.polynomial import legendre as L
+from scipy import stats
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from dsdata import diabetes, save  # noqa: E402
+
+rng = np.random.default_rng(742)
+X, y, names = diabetes()
+n = len(y)
+out = {}
+
+print('=== 1. Inclusion probability ===')
+for m in (5, 10, 25, 442):
+    print(f'n = {m}: P(in sample) = {1 - (1 - 1 / m) ** m:.4f}')
+idx = rng.integers(0, n, (10_000, n))
+distinct = np.array([len(np.unique(r)) for r in idx]) / n
+print(f'442: mean share of distinct cases in 10,000 resamples {distinct.mean():.4f} '
+      f'(range {distinct.min():.4f}-{distinct.max():.4f}); e^-1 = {np.exp(-1):.4f}')
+counts = np.bincount(idx[0], minlength=n)
+print('first resample: cases appearing 0,1,2,3,4+ times:', [int(np.sum(counts == k)) for k in range(4)],
+      int(np.sum(counts >= 4)))
+out['incl'] = dict(share=distinct.mean(), counts0=[int(np.sum(counts == k)) for k in range(5)])
+
+print('\n=== 2. Diabetes: median BMI, slope of progression on BMI ===')
+bmi = X[:, 2]
+B = 2000
+bi = rng.integers(0, n, (B, n))
+med = np.median(bmi)
+bmed = np.median(bmi[bi], axis=1)
+print(f'median BMI {med:.2f}; bootstrap SE {bmed.std(ddof=1):.3f}; 95% percentile interval '
+      f'{np.percentile(bmed, 2.5):.2f}-{np.percentile(bmed, 97.5):.2f}; distinct bootstrap medians {len(np.unique(bmed))}')
+A = np.column_stack([np.ones(n), bmi])
+b = np.linalg.lstsq(A, y, rcond=None)[0]
+e = y - A @ b
+s2 = e @ e / (n - 2)
+XtXi = np.linalg.inv(A.T @ A)
+se_cl = np.sqrt(s2 * XtXi[1, 1])
+meat = (A * e[:, None] ** 2).T @ A
+se_hc0 = np.sqrt((XtXi @ meat @ XtXi)[1, 1])
+
+
+def slope(ii):
+    a, yy = bmi[ii], y[ii]
+    ac = a - a.mean()
+    return (ac * (yy - yy.mean())).sum() / (ac ** 2).sum()
+
+
+bsl = np.array([slope(r) for r in bi])
+t = stats.t.ppf(0.975, n - 2)
+print(f'slope {b[1]:.3f}; classical SE {se_cl:.3f}; bootstrap SE {bsl.std(ddof=1):.3f}; HC0 SE {se_hc0:.3f}')
+print(f'percentile interval {np.percentile(bsl, 2.5):.2f}-{np.percentile(bsl, 97.5):.2f}; '
+      f't interval {b[1] - t * se_cl:.2f}-{b[1] + t * se_cl:.2f}; bias estimate {bsl.mean() - b[1]:+.3f}')
+out['dia'] = dict(med=med, se_med=bmed.std(ddof=1), ci_med=[np.percentile(bmed, 2.5), np.percentile(bmed, 97.5)],
+                  nmed=int(len(np.unique(bmed))), slope=b[1], se_cl=se_cl, se_boot=bsl.std(ddof=1), se_hc0=se_hc0,
+                  ci_pct=[np.percentile(bsl, 2.5), np.percentile(bsl, 97.5)], ci_t=[b[1] - t * se_cl, b[1] + t * se_cl],
+                  boot_slopes=bsl.tolist())
+mc = {}
+for Bm in (25, 50, 100, 200, 1000):
+    ses = [np.std([slope(r) for r in rng.integers(0, n, (Bm, n))], ddof=1) for _ in range(200)]
+    mc[Bm] = (float(np.mean(ses)), float(np.std(ses, ddof=1)))
+    print(f'B = {Bm:4d}: bootstrap SE of the slope averages {mc[Bm][0]:.3f}, SD across repetitions {mc[Bm][1]:.3f} '
+          f'({mc[Bm][1] / mc[Bm][0] * 100:.1f}%)')
+out['mcB'] = mc
+
+print('\n=== 3a. SE of the median, exponential population, n = 25 ===')
+true_sd = np.median(rng.exponential(1, (200_000, 25)), axis=1).std(ddof=1)
+bse = []
+for r in range(1000):
+    s = rng.exponential(1, 25)
+    bse.append(np.median(s[rng.integers(0, 25, (1000, 25))], axis=1).std(ddof=1))
+bse = np.array(bse)
+print(f'true SD of the sample median {true_sd:.4f}; bootstrap SE: mean {bse.mean():.4f}, median {np.median(bse):.4f}, '
+      f'10th-90th {np.percentile(bse, 10):.4f}-{np.percentile(bse, 90):.4f}')
+out['medsim'] = dict(true=true_sd, mean=bse.mean(), median=float(np.median(bse)),
+                     p10=float(np.percentile(bse, 10)), p90=float(np.percentile(bse, 90)), all=bse.tolist())
+
+print('\n=== 3b. Coverage of 95% intervals, exponential population (mean 1, median ln 2) ===')
+cov = {}
+for m in (10, 20, 40, 80):
+    ct = cp = 0
+    R = 4000
+    for r in range(R):
+        s = rng.exponential(1, m)
+        tq = stats.t.ppf(0.975, m - 1)
+        se = s.std(ddof=1) / np.sqrt(m)
+        ct += (s.mean() - tq * se <= 1 <= s.mean() + tq * se)
+        bm = s[rng.integers(0, m, (2000, m))].mean(1)
+        lo, hi = np.percentile(bm, [2.5, 97.5])
+        cp += (lo <= 1 <= hi)
+    cov[m] = (ct / R, cp / R)
+    print(f'mean, n = {m:2d}: t interval {ct / R:.3f}, percentile interval {cp / R:.3f}')
+covmed = {}
+for m in (25, 80):
+    c = 0
+    R = 4000
+    for r in range(R):
+        s = rng.exponential(1, m)
+        bm = np.median(s[rng.integers(0, m, (2000, m))], axis=1)
+        lo, hi = np.percentile(bm, [2.5, 97.5])
+        c += (lo <= np.log(2) <= hi)
+    covmed[m] = c / R
+    print(f'median, n = {m}: percentile interval {c / R:.3f}')
+out['cov'] = dict(mean=cov, median=covmed)
+
+print('\n=== 3c. The sample maximum ===')
+s = rng.uniform(0, 1, 50)
+bmax = s[rng.integers(0, 50, (10_000, 50))].max(1)
+print(f'share of bootstrap maxima equal to the sample maximum: {np.mean(bmax == s.max()):.4f} '
+      f'(1 - (1 - 1/50)^50 = {1 - 0.98 ** 50:.4f})')
+out['max'] = dict(share=float(np.mean(bmax == s.max())), theory=1 - 0.98 ** 50)
+
+print('\n=== 4a. Prediction error estimates, simulation ===')
+SIG, NS, RS, BB = 0.3, 40, 1000, 200
+grid = np.linspace(0, 1, 2001)
+fg = np.sin(5 * grid)
+
+
+def fit_predict(method, xtr, ytr, xev):
+    if method == 'cubic':
+        c = np.linalg.lstsq(L.legvander(2 * xtr - 1, 3), ytr, rcond=None)[0]
+        return L.legvander(2 * xev - 1, 3) @ c
+    return ytr[np.abs(xev[:, None] - xtr[None, :]).argmin(1)]
+
+
+def boot_estimates(method, x, yy, B, rng):
+    m = len(x)
+    err = np.mean((fit_predict(method, x, yy, x) - yy) ** 2)
+    loss_sum = np.zeros(m)
+    loss_cnt = np.zeros(m)
+    naive = []
+    for _ in range(B):
+        ii = rng.integers(0, m, m)
+        p = fit_predict(method, x[ii], yy[ii], x)
+        L_ = (p - yy) ** 2
+        naive.append(L_.mean())
+        oob = np.ones(m, bool)
+        oob[ii] = False
+        loss_sum[oob] += L_[oob]
+        loss_cnt[oob] += 1
+    ok = loss_cnt > 0
+    err1 = np.mean(loss_sum[ok] / loss_cnt[ok])
+    e632 = 0.368 * err + 0.632 * err1
+    fit_all = fit_predict(method, x, yy, x)
+    gamma = np.mean((yy[:, None] - fit_all[None, :]) ** 2)          # no-information error
+    err1c = min(err1, gamma)
+    R = (err1c - err) / (gamma - err) if (err1c > err and gamma > err) else 0.0
+    w = 0.632 / (1 - 0.368 * R)
+    e632p = (1 - w) * err + w * err1c
+    return dict(train=err, naive=np.mean(naive), err1=err1, e632=e632, e632p=e632p)
+
+
+def cv10(method, x, yy, rng):
+    sq = np.empty(len(x))
+    for f in np.array_split(rng.permutation(len(x)), 10):
+        msk = np.ones(len(x), bool)
+        msk[f] = False
+        sq[f] = (fit_predict(method, x[msk], yy[msk], x[f]) - yy[f]) ** 2
+    return sq.mean()
+
+
+pe = {}
+for method in ('cubic', '1nn'):
+    rec = {k: [] for k in ('train', 'naive', 'err1', 'e632', 'e632p', 'cv10', 'ET')}
+    for r in range(RS):
+        x = rng.uniform(0, 1, NS)
+        yy = np.sin(5 * x) + rng.normal(0, SIG, NS)
+        est = boot_estimates(method, x, yy, BB, rng)
+        for k, v in est.items():
+            rec[k].append(v)
+        rec['cv10'].append(cv10(method, x, yy, rng))
+        rec['ET'].append(SIG ** 2 + np.mean((fit_predict(method, x, yy, grid) - fg) ** 2))
+    rec = {k: np.array(v) for k, v in rec.items()}
+    Err = rec['ET'].mean()
+    print(f'{method}: expected error {Err:.4f}')
+    pe[method] = dict(Err=Err)
+    for k in ('train', 'naive', 'err1', 'e632', 'e632p', 'cv10'):
+        v = rec[k]
+        pe[method][k] = dict(mean=v.mean(), bias=v.mean() - Err, sd=v.std(ddof=1),
+                             rms=float(np.sqrt(np.mean((v - rec['ET']) ** 2))))
+        print(f'  {k:6s}: mean {v.mean():.4f}  bias {v.mean() - Err:+.4f}  SD {v.std(ddof=1):.4f}  '
+              f'RMS diff from Err_T {pe[method][k]["rms"]:.4f}')
+out['pe'] = pe
+
+print('\n=== 4b. No-information 1-NN classification ===')
+recs = {k: [] for k in ('train', 'naive', 'err1', 'e632', 'e632p')}
+cls = np.repeat([0, 1], 25)
+for r in range(200):
+    Xc = rng.standard_normal((50, 5))
+    err = 0.0
+    loss_sum = np.zeros(50)
+    loss_cnt = np.zeros(50)
+    naive = []
+    for _ in range(200):
+        ii = rng.integers(0, 50, 50)
+        d = ((Xc[:, None, :] - Xc[ii][None, :, :]) ** 2).sum(2)
+        pred = cls[ii][d.argmin(1)]
+        L_ = (pred != cls).astype(float)
+        naive.append(L_.mean())
+        oob = np.ones(50, bool)
+        oob[ii] = False
+        loss_sum[oob] += L_[oob]
+        loss_cnt[oob] += 1
+    ok = loss_cnt > 0
+    err1 = np.mean(loss_sum[ok] / loss_cnt[ok])
+    p1 = q1 = 0.5
+    gamma = p1 * (1 - q1) + (1 - p1) * q1
+    err1c = min(err1, gamma)
+    R = (err1c - err) / (gamma - err) if err1c > err else 0.0
+    w = 0.632 / (1 - 0.368 * R)
+    for k, v in (('train', err), ('naive', np.mean(naive)), ('err1', err1), ('e632', 0.632 * err1),
+                 ('e632p', (1 - w) * err + w * err1c)):
+        recs[k].append(v)
+for k, v in recs.items():
+    print(f'  {k:6s}: mean {np.mean(v):.3f}')
+out['noinfo'] = {k: float(np.mean(v)) for k, v in recs.items()}
+
+print('\n=== 4c. Diabetes, linear regression on ten inputs, 200 bootstrap rounds ===')
+A1 = np.column_stack([np.ones(n), X])
+bfull = np.linalg.lstsq(A1, y, rcond=None)[0]
+train = np.mean((A1 @ bfull - y) ** 2)
+per_round, sizes = [], []
+loss_sum = np.zeros(n)
+loss_cnt = np.zeros(n)
+for _ in range(200):
+    ii = rng.integers(0, n, n)
+    oob = np.ones(n, bool)
+    oob[ii] = False
+    bb = np.linalg.lstsq(A1[ii], y[ii], rcond=None)[0]
+    L_ = (A1 @ bb - y) ** 2
+    per_round.append(L_[oob].mean())
+    sizes.append(int(oob.sum()))
+    loss_sum[oob] += L_[oob]
+    loss_cnt[oob] += 1
+per_round = np.array(per_round)
+err1 = np.mean(loss_sum / loss_cnt)
+print(f'training MSE {train:.1f}; per-round OOB MSE mean {per_round.mean():.1f} SD {per_round.std(ddof=1):.1f} '
+      f'2.5-97.5 pct {np.percentile(per_round, 2.5):.1f}-{np.percentile(per_round, 97.5):.1f}; '
+      f'OOB sizes {min(sizes)}-{max(sizes)} (mean {np.mean(sizes):.1f})')
+print(f'Err(1) {err1:.1f}; .632 estimate {0.368 * train + 0.632 * err1:.1f}; min OOB count per case {loss_cnt.min():.0f}')
+out['dia_pe'] = dict(train=train, mean=per_round.mean(), sd=per_round.std(ddof=1), lo=np.percentile(per_round, 2.5),
+                     hi=np.percentile(per_round, 97.5), smin=min(sizes), smax=max(sizes), smean=float(np.mean(sizes)),
+                     err1=err1, e632=0.368 * train + 0.632 * err1)
+
+save('bootstrap-method', out)
