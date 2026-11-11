@@ -1,0 +1,203 @@
+---
+title: Congruence-Class Arithmetic in Polynomial Rings
+summary: The congruence classes modulo a polynomial p(x) as a ring F[x]/(p(x)). The proof that adding and multiplying classes through representatives is well defined, rules that look reasonable and are not, the ring laws, the copy of F inside, and the class of x as a new element that satisfies p. The complex numbers as R[x]/(x^2 + 1) and Q(sqrt 2) as Q[x]/(x^2 - 2), units found by Bezout's identity, zero divisors from a reducible modulus, and two rings with eight elements side by side.
+tags: abstract algebra, polynomials, quotient rings, congruence classes, complex numbers, units, zero divisors, proofs
+topic: polynomial-congruence-and-field-extensions
+---
+
+Multiply $3 + 2i$ by $1 - 4i$ by the usual rules: expand, and replace $i^2$ by $-1$.
+
+$$(3 + 2i)(1 - 4i) = 3 - 12i + 2i - 8i^2 = 11 - 10i.$$
+
+Now multiply the polynomials $3 + 2x$ and $1 - 4x$ in $\mathbb{R}[x]$ and divide by $x^2 + 1$:
+
+$$(3 + 2x)(1 - 4x) = -8x^2 - 10x + 3 = (x^2 + 1)(-8) + (11 - 10x).$$
+
+The remainder is the complex product with $x$ in place of $i$. That is no coincidence: replacing $i^2$ by $-1$ is the same as discarding multiples of $x^2 + 1$, which is [[congruence-modulo-a-polynomial|congruence modulo $x^2 + 1$]]. The complex numbers can be described as the congruence classes modulo $x^2 + 1$, added and multiplied through representatives. The same construction with $x^2 - 2$ over the rationals produces the numbers $a + b\sqrt{2}$, and with other moduli it produces number systems that were not known in advance, including finite fields.
+
+This article sets up the construction. It follows [[modular-arithmetic|the integers modulo $n$]] step by step: classes form a set, the operations on classes are well defined, and the laws of arithmetic are inherited from $F[x]$. Then it shows what is new. The ring of classes contains a copy of $F$ and an element, the class of $x$, that satisfies the modulus as an equation. Which classes have inverses is decided by Bezout's identity, as it was for [[units-and-zero-divisors-in-zn|units in $\mathbb{Z}_n$]].
+
+This is the second article of [[polynomial-congruence-and-field-extensions|Congruence in Polynomial Rings and Field Extensions]] in the MTH 532 notes. It covers §5.2 of the course text (Hungerford, 2014). Throughout, $F$ is a field and $p(x) \in F[x]$ is a polynomial of degree $d \ge 1$.
+
+## The set $F[x]/(p(x))$
+
+**Definition.** $F[x]/(p(x))$ is the set of congruence classes of $F[x]$ modulo $p(x)$.
+
+The notation, read "$F[x]$ modulo $p(x)$", says how the set was made, as $\mathbb{Z}/n\mathbb{Z}$ does for the integers modulo $n$; the parentheses around $p(x)$ stand for the set of its multiples. By [[congruence-modulo-a-polynomial|the theorem on classes]], each class contains exactly one polynomial that is 0 or of degree less than $d$, so
+
+$$F[x]/(p(x)) = \{\, [a_0 + a_1 x + \cdots + a_{d-1}x^{d-1}] : a_0, \ldots, a_{d-1} \in F \,\},$$
+
+with different coefficient lists giving different classes. Over a field with $q$ elements the set has $q^d$ elements; over $\mathbb{Q}$, $\mathbb{R}$ or $\mathbb{C}$ it is infinite. As with $\mathbb{Z}_n$, the elements are sets of polynomials, and $[x^2] = [-1]$ in $\mathbb{R}[x]/(x^2 + 1)$ is a true equation between sets, though $x^2 \neq -1$ as polynomials.
+
+## Adding and multiplying classes
+
+The definitions are the ones used for integers:
+
+$$[f(x)] + [g(x)] = [f(x) + g(x)], \qquad [f(x)] \cdot [g(x)] = [f(x)g(x)].$$
+
+Each says: choose a representative of each class, combine the representatives in $F[x]$, and take the class of the result. The choice must not matter. In the opening example, $[3 + 2x]$ is also the class of $x^3 + 3x + 3$ (add $x(x^2 + 1)$), and $[1 - 4x]$ is also the class of $-5x^2 - 4x - 4$ (subtract $5(x^2 + 1)$). The product of these representatives is the degree 5 polynomial
+
+$$-5x^5 - 4x^4 - 19x^3 - 27x^2 - 24x - 12,$$
+
+and the script finds its remainder on division by $x^2 + 1$ to be $11 - 10x$ again.
+
+### The operations are well defined
+
+**Theorem.** If $[f] = [f']$ and $[g] = [g']$ in $F[x]/(p(x))$, then $[f + g] = [f' + g']$ and $[fg] = [f'g']$. Consequently the rules above define an addition and a multiplication on $F[x]/(p(x))$.
+
+*Proof.* Equal classes have congruent representatives, so $f \equiv f'$ and $g \equiv g' \pmod p$. By the theorem on sums and products of congruences in [[congruence-modulo-a-polynomial]], $f + g \equiv f' + g'$ and $fg \equiv f'g'$, and congruent polynomials have equal classes. $\blacksquare$
+
+This is Hungerford's Theorem 5.6, and it is the integer proof with the integer theorem on congruences replaced by its polynomial twin. It has the same practical meaning: arithmetic in $F[x]/(p(x))$ can be carried out on the remainders, reducing modulo $p(x)$ after each step.
+
+### Rules that are not well defined
+
+Several natural operations on polynomials ignore this test and fail it. Modulo $x^2 + 1$ in $\mathbb{R}[x]$, the polynomials $x^2 + 1$ and $0$ lie in the same class, and so do $x^2$ and $-1$.
+
+- **Evaluation at a number.** The rule $[h] \mapsto h(0)$ assigns the value $1$ to the class of $x^2 + 1$ and the value $0$ to the class of $0$, which is the same class. Evaluation at $1$ fails the same way on $x^2$ and $-1$.
+- **The derivative.** The rule $[h] \mapsto [h']$ sends $[x^2 + 1]$ to $[2x]$ and $[0]$ to $[0]$, and $2x \not\equiv 0$.
+- **The degree.** The class of $x^2$ contains polynomials of every degree from 0 (namely $-1$) upward, so "the degree of a class" means nothing, although the degree of its standard representative does.
+
+Each rule fails because it does not ignore multiples of $p(x)$. Evaluation at a number $c$ does ignore them when $p(c) = 0$, since then every multiple $k(x)p(x)$ has the value $k(c) \cdot 0 = 0$. That observation is the source of the two isomorphisms later in this article.
+
+## The laws of arithmetic
+
+**Theorem.** $F[x]/(p(x))$, with the operations above, is a commutative ring with identity $[1]$, and $[1] \neq [0]$.
+
+*Proof.* Closure holds because each operation produces a class. For the other laws, let $\pi(h) = [h]$ be the map from $F[x]$ to $F[x]/(p(x))$ that sends each polynomial to its class. The definitions of the operations, now known to be well defined, say exactly that
+
+$$\pi(f + g) = \pi(f) + \pi(g), \qquad \pi(fg) = \pi(f)\,\pi(g).$$
+
+Every law of a commutative ring with identity is an equation between expressions built from elements with sums and products, such as $[f]([g] + [h]) = [f][g] + [f][h]$. Applying the two rules from the inside out turns each side into $\pi$ of the corresponding expression in $F[x]$, here $\pi(f(g + h))$ and $\pi(fg + fh)$. These are equal, because the law holds in $F[x]$, which is a [[polynomial-rings|commutative ring with identity]]. The zero, the identity and the negatives are $[0]$, $[1]$ and $[-f]$, because $f + 0 = f$, $f \cdot 1 = f$ and $f + (-f) = 0$ in $F[x]$. Finally, $1$ and $0$ are different polynomials of degree less than $d$ (here $d \ge 1$ is used), so their classes are different. $\blacksquare$
+
+The argument is the one given for $\mathbb{Z}_n$ in [[modular-arithmetic]]: any identity among sums and products that holds in $F[x]$ holds among the classes. The theorem is the first half of Hungerford's Theorem 5.7. For the two eight-element rings in the last section, the script also checks commutativity, associativity and distributivity on every pair and triple of elements.
+
+## A copy of $F$, and the class of $x$
+
+The constants of $F$ sit inside $F[x]$, and their classes behave exactly like the constants.
+
+**Proposition.** The map $\iota(c) = [c]$ from $F$ to $F[x]/(p(x))$ is one-to-one and satisfies $\iota(a + b) = \iota(a) + \iota(b)$ and $\iota(ab) = \iota(a)\,\iota(b)$. Its image $\{[c] : c \in F\}$ is a subring isomorphic to $F$.
+
+*Proof.* The two equations are the definitions of the operations applied to constant polynomials. If $[a] = [b]$, then $p \mid a - b$, and $a - b$ is a constant, so it is 0 or has degree 0; a nonzero polynomial divisible by $p$ has degree at least $d \ge 1$. So $a - b = 0$. The image contains $[0]$ and is closed under subtraction and multiplication by the two equations, so it is a [[subrings-and-direct-products|subring]], and $\iota$ is a bijection onto it that respects both operations. $\blacksquare$
+
+This is the second half of Hungerford's Theorem 5.7. It allows a convention like the one for $\mathbb{Z}_n$: write $c$ for the class $[c]$, and regard $F$ as a subset of $F[x]/(p(x))$. In $\mathbb{Z}_3[x]/(p(x))$, for instance, $[2] + [2] = [1]$ and $[2][2] = [1]$, just as $2 + 2 = 1$ and $2 \cdot 2 = 1$ in $\mathbb{Z}_3$, so nothing is lost by dropping the brackets. With this convention $F[x]/(p(x))$ is a ring containing $F$ (Hungerford's Theorem 5.8).
+
+The class of $x$ is the one genuinely new element, and it pays to give it a name. Let
+
+$$\alpha = [x].$$
+
+By the definition of the operations, $[a_0 + a_1 x + \cdots + a_k x^k] = a_0 + a_1\alpha + \cdots + a_k\alpha^k$, so every element of $F[x]/(p(x))$ is a polynomial expression in $\alpha$ with coefficients in $F$, and the standard representatives give each element exactly one expression
+
+$$a_0 + a_1\alpha + \cdots + a_{d-1}\alpha^{d-1}, \qquad a_i \in F.$$
+
+The same calculation applied to the modulus itself gives
+
+$$p(\alpha) = [p(x)] = [0] = 0,$$
+
+since $p(x) \equiv 0 \pmod{p(x)}$. So $\alpha$ is a root of $p$ in the new ring, whether or not $p$ has a root in $F$. That one line is the heart of [[finite-fields-and-field-extensions|the third article]], where it becomes Kronecker's theorem. For computing it gives the reduction rule: if $p$ is monic, $\alpha^d = -(c_{d-1}\alpha^{d-1} + \cdots + c_0)$, the rule "replace $x^2$ by 2" of the previous article now written as an equation.
+
+## Two familiar fields
+
+### $\mathbb{R}[x]/(x^2 + 1)$ and the complex numbers
+
+Here $\alpha^2 = -1$, and the elements are $a + b\alpha$ with $a, b \in \mathbb{R}$. Multiplying and replacing $\alpha^2$,
+
+$$(a + b\alpha)(c + d\alpha) = ac + (ad + bc)\alpha + bd\alpha^2 = (ac - bd) + (ad + bc)\alpha,$$
+
+which is the rule for multiplying complex numbers, with $\alpha$ in the role of $i$. Sums agree as well. So the map $a + b\alpha \mapsto a + bi$ is a bijection from $\mathbb{R}[x]/(x^2 + 1)$ onto $\mathbb{C}$ that respects both operations: the two rings are the same up to the names of their elements. Hungerford (2014, §5.3) and Judson (2026, Example 21.1.14) both make this identification, and the course text adds that one could take it as the definition of $\mathbb{C}$, which removes any doubt about whether a number whose square is $-1$ exists: the class of $x$ is one.
+
+### $\mathbb{Q}[x]/(x^2 - 2)$ and $\mathbb{Q}(\sqrt 2)$
+
+Here $\alpha^2 = 2$, the elements are $a + b\alpha$ with $a, b \in \mathbb{Q}$, and
+
+$$(a + b\alpha)(c + d\alpha) = (ac + 2bd) + (ad + bc)\alpha.$$
+
+The opening computation of [[congruence-modulo-a-polynomial]], $(1 + \alpha)^5 = 41 + 29\alpha$, took place in this ring. The comparison is now with the set of real numbers
+
+$$\mathbb{Q}(\sqrt 2) = \{\, a + b\sqrt 2 : a, b \in \mathbb{Q} \,\}.$$
+
+Both identifications are cases of one argument, based on the observation that evaluation at a root of the modulus is well defined.
+
+**Proposition.** Let $F$ be a subfield of a field $E$, and let $c \in E$ be a root of $p(x)$. Then
+
+$$\varphi([h(x)]) = h(c)$$
+
+is a well-defined map from $F[x]/(p(x))$ to $E$ that respects sums and products. If no nonzero polynomial over $F$ of degree less than $d$ has $c$ as a root, then $\varphi$ is one-to-one, and its image is $\{a_0 + a_1 c + \cdots + a_{d-1}c^{d-1} : a_i \in F\}$.
+
+*Proof.* Well defined: if $[h] = [h']$, then $h' = h + kp$ for some $k$, and $h'(c) = h(c) + k(c)p(c) = h(c)$. Evaluation at $c$ respects sums and products of polynomials ([[polynomial-rings|evaluation]] needs only that $E$ is commutative), so $\varphi([f] + [g]) = \varphi([f + g]) = (f + g)(c) = f(c) + g(c)$, and likewise for products. For the second statement, write a class through its standard representative $r$, which is 0 or of degree less than $d$. If $\varphi([r]) = r(c) = 0$ with $r \neq 0$, then $r$ is a nonzero polynomial of degree less than $d$ with root $c$, which the hypothesis excludes. So $\varphi([r]) = 0$ only for $[r] = 0$, and if $\varphi([r]) = \varphi([s])$, then $\varphi([r - s]) = 0$ and $[r] = [s]$. The image consists of the values $r(c)$, which are the listed expressions. $\blacksquare$
+
+For $\mathbb{R}[x]/(x^2 + 1)$, take $E = \mathbb{C}$ and $c = i$. A nonzero real polynomial of degree less than 2 is $a + bx$ with $a$ and $b$ not both 0, and $a + bi = 0$ forces $a = b = 0$; so $\varphi$ is one-to-one, and its image is all of $\mathbb{C}$.
+
+For $\mathbb{Q}[x]/(x^2 - 2)$, take $E = \mathbb{R}$ and $c = \sqrt 2$. If $a + b\sqrt 2 = 0$ with $a, b$ rational and not both 0, then $b \neq 0$ and $\sqrt 2 = -a/b$ would be rational, which the [[irreducible-polynomials|rational root test]] rules out, since $x^2 - 2$ has no rational roots. So $\varphi$ is a bijection from $\mathbb{Q}[x]/(x^2 - 2)$ onto $\mathbb{Q}(\sqrt 2)$ that respects both operations. In the language of a later unit, $\varphi$ is a [[ring-homomorphisms|ring homomorphism]], and both identifications are instances of the [[first-isomorphism-theorem-for-rings|first isomorphism theorem]] (Judson, 2026, Proposition 21.1.12).
+
+Under $\varphi$, the running example $f(x) = (x^2 - 2)(x^2 + x + 1)$ of the previous unit has the class $[f] = 0$ in $\mathbb{Q}[x]/(x^2 - 2)$, which says that $f(\sqrt 2) = 0$.
+
+## Units
+
+In $\mathbb{Z}_n$ the class $[a]$ has an inverse exactly when $\gcd(a, n) = 1$, and the inverse comes from Bezout's identity. The same holds here.
+
+**Theorem.** Let $h(x) \in F[x]$. The class $[h(x)]$ is a unit of $F[x]/(p(x))$ if and only if $\gcd(h(x), p(x)) = 1$.
+
+*Proof.* If $\gcd(h, p) = 1$, [[polynomial-division-algorithm|Bezout's identity]] gives $u$ and $v$ with $hu + pv = 1$. Then $hu \equiv 1 \pmod p$, so $[h][u] = [1]$.
+
+Conversely, if $[h][u] = [1]$, then $hu - 1 = pv$ for some $v$, that is, $hu - pv = 1$. Every common divisor of $h$ and $p$ divides $1$, so it is a nonzero constant, and the monic gcd is 1. $\blacksquare$
+
+The first half is Hungerford's Theorem 5.9; the converse is the integer argument again. The proof finds the inverse: run the [[polynomial-division-algorithm|extended Euclidean algorithm]] on $h$ and $p$ and read off $u$.
+
+In $\mathbb{Q}[x]/(x^2 - 2)$, take $h = x + 3$. One division, $x^2 - 2 = (x + 3)(x - 3) + 7$, leaves the constant remainder 7, so
+
+$$(x + 3)(3 - x) + (x^2 - 2) = 7, \qquad \text{hence} \qquad (x + 3) \cdot \tfrac{1}{7}(3 - x) \equiv 1 \pmod{x^2 - 2},$$
+
+and $[x + 3]^{-1} = \tfrac{3}{7} - \tfrac{1}{7}\alpha$. Under $\varphi$ this is the familiar rationalization $1/(3 + \sqrt 2) = (3 - \sqrt 2)/7$, and the script confirms both numerically, $0.2265409\ldots$ in each case. The same class has other names: $x^2 + x + 1 \equiv x + 3 \pmod{x^2 - 2}$, so the second factor of the running example $f$ has the same inverse.
+
+In $\mathbb{Q}[x]/(f(x))$, with the running example itself as the modulus, the class of $x$ is a unit, since the irreducible $x$ does not divide $f$ (because $f(0) = -2 \neq 0$). Here the inverse can be read off directly: $f(x) = x(x^3 + x^2 - x - 2) - 2$, so $x \cdot \tfrac{1}{2}(x^3 + x^2 - x - 2) \equiv 1 \pmod f$.
+
+## Zero divisors and a reducible modulus
+
+The class $[x^2 - 2]$ in $\mathbb{Q}[x]/(f(x))$ is not a unit, since $\gcd(x^2 - 2, f) = x^2 - 2$. It is something worse:
+
+$$[x^2 - 2]\,[x^2 + x + 1] = [f(x)] = 0,$$
+
+although neither factor is 0, because neither $x^2 - 2$ nor $x^2 + x + 1$ is divisible by $f$, which has larger degree. A factorization of the modulus becomes a pair of zero divisors, just as $4 \cdot 6 = 24$ became $[4][6] = 0$ in $\mathbb{Z}_{24}$. As for $\mathbb{Z}_n$, every nonzero class is one or the other.
+
+**Theorem.** Every nonzero element of $F[x]/(p(x))$ is either a unit or a zero divisor, and not both.
+
+*Proof.* Let $[h] \neq 0$ be a non-unit, so $d = \gcd(h, p) \neq 1$ by the previous theorem, and $\deg d \ge 1$. Write $p = dp'$ and $h = dh'$. Then
+
+$$h\,p' = d h' p' = h'\,p \equiv 0 \pmod p,$$
+
+so $[h][p'] = 0$. And $[p'] \neq 0$: $p'$ is nonzero with $\deg p' = \deg p - \deg d < \deg p$, so $p$ does not divide it. Hence $[h]$ is a zero divisor. A unit is never a zero divisor: if $[h][u] = 1$ and $[h][g] = 0$, then $[g] = [u][h][g] = 0$. $\blacksquare$
+
+Reducing the running example modulo 3 gives a finite case to count. In $\mathbb{Z}_3[x]$,
+
+$$\bar f(x) = x^4 + x^3 + 2x^2 + x + 1 = (x + 2)^2 (x^2 + 1),$$
+
+so $\mathbb{Z}_3[x]/(\bar f)$ has $3^4 = 81$ elements. The script sorts them: 48 units (the classes of polynomials sharing no factor with $\bar f$), 32 zero divisors, and the zero class, with no nonzero element in both groups or in neither. For example $[x + 2]\,[(x + 2)(x^2 + 1)] = 0$, where $(x + 2)(x^2 + 1) = x^3 + 2x^2 + x + 2$, and $[x]$ is a unit with inverse $[2x^3 + 2x^2 + x + 2]$. The count of units mirrors Euler's $\varphi$ function: $81 \cdot (1 - \tfrac{1}{3})(1 - \tfrac{1}{9}) = 48$, where $3$ and $9$ are the sizes of $\mathbb{Z}_3[x]$ modulo the distinct irreducible factors $x + 2$ and $x^2 + 1$. The reason is the same as for $\varphi$, the [[chinese-remainder-theorem|Chinese remainder theorem]], whose polynomial form splits this ring into pieces modulo $(x + 2)^2$ and $x^2 + 1$.
+
+## Two rings with eight elements
+
+Over $\mathbb{Z}_2$, every cubic modulus gives a ring with $2^3 = 8$ elements, and whether the modulus factors changes everything. The modulus $x^3 + x^2 + 1$ of the previous article is irreducible. The modulus $x^3 + x$ factors as $x(x + 1)^2$.
+
+{{figure: eight-element-tables.svg | The multiplication tables of $\mathbb{Z}_2[x]/(x^3 + x^2 + 1)$ and $\mathbb{Z}_2[x]/(x^3 + x)$, with each class written as its representative of degree less than 3. Left: the only zeros are in the row and column of 0, and every other row contains exactly one 1, so every nonzero element is a unit. Right: zeros appear inside the table, and only the rows of $1$ and $x^2 + x + 1$ contain a 1. Each row without a 1 contains a zero in some nonzero column.}}
+
+The tables show the theorem at work. On the left, the script finds 7 units and no zero divisors. On the right it finds 2 units, $1$ and $x^2 + x + 1$ (the polynomials that are nonzero at both $x = 0$ and $x = 1$, hence divisible by neither $x$ nor $x + 1$), and 5 zero divisors. Some of the products are $[x][x^2 + 1] = [x^3 + x] = 0$ and $[x + 1][x^2 + x] = 0$, and the class $[x^2 + x]$ is even a nonzero element whose square is zero, since $(x^2 + x)^2 = x^4 + x^2 = x(x^3 + x)$. Nothing like that can happen in a field, and the next article proves that the left-hand ring is one.
+
+## Parallels with the integers
+
+| $\mathbb{Z}_n = \mathbb{Z}/(n)$ | $F[x]/(p(x))$ |
+|---|---|
+| $n$ elements, represented by $0, \ldots, n - 1$ | represented by the polynomials of degree less than $d$ (and 0); $q^d$ elements over a field with $q$ elements |
+| operations well defined by the theorem on congruences | the same theorem for polynomials |
+| every element is a sum $[1] + \cdots + [1]$ | every element is a polynomial expression in $\alpha = [x]$ over $F$, and $p(\alpha) = 0$ |
+| $[a]$ a unit if and only if $\gcd(a, n) = 1$ | $[h]$ a unit if and only if $\gcd(h, p) = 1$ |
+| zero divisors from a factorization of $n$ | zero divisors from a factorization of $p(x)$ |
+
+## Where it leads
+
+- When $p(x)$ is irreducible, every nonzero class is relatively prime to it and so a unit: $F[x]/(p(x))$ is a field, it contains a root of $p(x)$, and over $\mathbb{Z}_p$ it is a finite field with $p^d$ elements ([[finite-fields-and-field-extensions]]).
+- The map $\varphi$ above is a [[ring-homomorphisms|ring homomorphism]], and the identifications with $\mathbb{C}$ and $\mathbb{Q}(\sqrt 2)$ are the leading examples of the [[first-isomorphism-theorem-for-rings|first isomorphism theorem]].
+- The set of multiples of $p(x)$ is an ideal, and $F[x]/(p(x))$ is a quotient ring; [[quotient-rings]] carries the construction to any commutative ring and any ideal.
+
+## References
+
+- Hungerford, T. W. (2014). *Abstract Algebra: An Introduction* (3rd ed.), §5.2 and the end of §5.3. Brooks/Cole, Cengage Learning. The course text: the operations on classes are well defined (Theorem 5.6); $F[x]/(p(x))$ is a commutative ring with identity containing a subring isomorphic to $F$ (Theorem 5.7), identified with $F$ (Theorem 5.8); classes relatively prime to the modulus are units (Theorem 5.9); $\mathbb{R}[x]/(x^2 + 1)$ and $\mathbb{C}$.
+- Judson, T. W. (2026). *Abstract Algebra: Theory and Applications* (annual edition, August 2026). Proposition 21.1.12 ($F(\alpha) \cong F[x]/\langle p(x) \rangle$ for the minimal polynomial $p(x)$ of $\alpha$, by the evaluation homomorphism and the first isomorphism theorem) and Example 21.1.14 ($\mathbb{R}[x]/\langle x^2 + 1 \rangle$ identified with $\mathbb{C}$). Free online at judsonbooks.org.
