@@ -1,0 +1,157 @@
+{
+ "nhanes_joins": {
+  "demo_bpx_left": {
+   "rows": 9254,
+   "both": 8704,
+   "left_only": 550,
+   "right_only": 0
+  },
+  "demo_bpx_inner": {
+   "rows": 8704,
+   "both": 8704,
+   "left_only": 0,
+   "right_only": 0
+  },
+  "demo_whq_outer": {
+   "rows": 9254,
+   "both": 6161,
+   "left_only": 3093,
+   "right_only": 0
+  },
+  "whq_bmx_outer": {
+   "rows": 9037,
+   "both": 5828,
+   "right_only": 2876,
+   "left_only": 333
+  },
+  "bmx_not_whq_max_age": 15.0
+ },
+ "blowup": {
+  "weekly": 2808,
+  "census": 236844,
+  "joined": 12315888,
+  "per_state": 4644,
+  "summed": 12965606820,
+  "true": 5721228,
+  "message": "Merge keys are not unique in right dataset; not a many-to-one merge"
+ },
+ "first_join": {
+  "counts": {
+   "both": 53,
+   "right_only": 4,
+   "left_only": 1
+  },
+  "left_only": [
+   "New York City"
+  ],
+  "right_only": [
+   "Midwest Region",
+   "Northeast Region",
+   "South Region",
+   "West Region"
+  ]
+ },
+ "rates": {
+  "rows": 53,
+  "us_deaths": 2845957,
+  "us_pop": 328239523,
+  "us_crude": 867.0,
+  "published": 869.7,
+  "scaled": 869.4,
+  "lowest": [
+   {
+    "name": "Utah",
+    "crude": 602.9
+   },
+   {
+    "name": "Alaska",
+    "crude": 615.5
+   },
+   {
+    "name": "California",
+    "crude": 680.2
+   }
+  ],
+  "highest": [
+   {
+    "name": "West Virginia",
+    "crude": 1273.2
+   },
+   {
+    "name": "Tennessee",
+    "crude": 1105.7
+   },
+   {
+    "name": "Maine",
+    "crude": 1102.4
+   }
+  ],
+  "ny": 792.2,
+  "pr": 917.9,
+  "states_pop": 328239523
+ },
+ "stack": {
+  "i": [
+   9971,
+   47
+  ],
+  "j": [
+   9254,
+   46
+  ],
+  "stacked": [
+   19225,
+   52
+  ],
+  "only_i": [
+   "DMDHRAGE",
+   "DMDHRBR4",
+   "DMDHREDU",
+   "DMDHRMAR",
+   "DMDHSEDU"
+  ],
+  "only_j": [
+   "DMDHRAGZ",
+   "DMDHREDZ",
+   "DMDHRMAZ",
+   "DMDHSEDZ"
+  ],
+  "inner_cols": 42,
+  "dist_i": {
+   "1": 0.006,
+   "2": 0.401,
+   "3": 0.37,
+   "4": 0.223
+  },
+  "dist_j": {
+   "1": 0.013,
+   "2": 0.369,
+   "3": 0.364,
+   "4": 0.255
+  }
+ },
+ "bmi_check": {
+  "n": 8005,
+  "maxdiff": 0.05,
+  "mismatch": 0
+ },
+ "cut": {
+  "dropped": 144,
+  "age18": 144,
+  "right_closed": {
+   "(18, 40]": 1906,
+   "(40, 60]": 1797,
+   "(60, 80]": 2009
+  },
+  "left_closed": {
+   "[18, 40)": 1974,
+   "[40, 60)": 1732,
+   "[60, 81)": 2150
+  }
+ },
+ "obese": {
+  "n": 5434,
+  "obese": 2236,
+  "pct": 41.1
+ }
+}

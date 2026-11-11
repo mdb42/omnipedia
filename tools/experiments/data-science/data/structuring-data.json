@@ -1,0 +1,273 @@
+{
+ "tidy": {
+  "wide": [
+   5247,
+   7
+  ],
+  "long": [
+   15741,
+   4
+  ],
+  "long_obs": 15146,
+  "three": 4730,
+  "by_reading": {
+   "1": 125.74,
+   "2": 125.4,
+   "3": 124.96
+  },
+  "readings_per_adult": {
+   "1": 78,
+   "2": 439,
+   "3": 4730
+  },
+  "first3": [
+   {
+    "SEQN": 93705.0,
+    "sys_1": null,
+    "sys_2": null,
+    "sys_3": 202.0,
+    "dia_1": null,
+    "dia_2": null,
+    "dia_3": 62.0
+   },
+   {
+    "SEQN": 93706.0,
+    "sys_1": 112.0,
+    "sys_2": 114.0,
+    "sys_3": 108.0,
+    "dia_1": 74.0,
+    "dia_2": 70.0,
+    "dia_3": 76.0
+   },
+   {
+    "SEQN": 93708.0,
+    "sys_1": null,
+    "sys_2": 138.0,
+    "sys_3": 144.0,
+    "dia_1": null,
+    "dia_2": 78.0,
+    "dia_3": 76.0
+   }
+  ]
+ },
+ "d12": {
+  "n": 4811,
+  "mean": 0.34,
+  "higher": 44.9,
+  "equal": 16.1
+ },
+ "census": {
+  "shape": [
+   236844,
+   12
+  ],
+  "per_state": 4644,
+  "sum_all": 1327574980,
+  "total": 331893745,
+  "ratio": 4.0,
+  "melted": [
+   473688,
+   7
+  ],
+  "detail": [
+   210528,
+   7
+  ]
+ },
+ "types_csv": {
+  "state_default": "int64",
+  "state_first": 1,
+  "region_dtype": "object",
+  "region_values": [
+   "0",
+   "1",
+   "2",
+   "3",
+   "4",
+   "X"
+  ]
+ },
+ "weekly": {
+  "shape": [
+   16902,
+   30
+  ],
+  "causes": 11,
+  "long": [
+   185922,
+   6
+  ],
+  "double_space": [
+   "All  Cause"
+  ]
+ },
+ "dates": {
+  "first": "10/25/2014",
+  "mismatched_rows": 108,
+  "mismatched": [
+   {
+    "MMWR Year": 2014,
+    "MMWR Week": 53,
+    "Week Ending Date": "01/03/2015"
+   },
+   {
+    "MMWR Year": 2015,
+    "MMWR Week": 52,
+    "Week Ending Date": "01/02/2016"
+   }
+  ],
+  "weeks": {
+   "2014": 53,
+   "2015": 52,
+   "2016": 52,
+   "2017": 52,
+   "2018": 52,
+   "2019": 52
+  },
+  "week1": {
+   "2014": "01/04/2014",
+   "2015": "01/10/2015",
+   "2016": "01/09/2016",
+   "2017": "01/07/2017",
+   "2018": "01/06/2018",
+   "2019": "01/05/2019"
+  }
+ },
+ "income": {
+  "counts": {
+   "1": 282,
+   "2": 252,
+   "3": 399,
+   "4": 536,
+   "5": 529,
+   "6": 960,
+   "7": 893,
+   "8": 607,
+   "9": 573,
+   "10": 441,
+   "12": 328,
+   "13": 120,
+   "14": 829,
+   "15": 1624,
+   "77": 170,
+   "99": 220,
+   "NaN": 491
+  },
+  "code_mean": 12.5,
+  "detailed": 7925,
+  "coarse": 448,
+  "special": 390,
+  "blank": 491,
+  "median": "$45,000-54,999"
+ },
+ "types": {
+  "mem_float": 222096,
+  "mem_typed": 55868
+ },
+ "onehot": {
+  "cols": 6,
+  "drop_first": 5,
+  "dropped": "race_Mexican American"
+ },
+ "scale_desc": {
+  "age": {
+   "mean": 49.75,
+   "std": 18.52,
+   "min": 18.0,
+   "max": 80.0,
+   "median": 51.0,
+   "iqr": 30.25
+  },
+  "height_cm": {
+   "mean": 166.47,
+   "std": 10.04,
+   "min": 139.0,
+   "max": 197.7,
+   "median": 166.0,
+   "iqr": 14.72
+  },
+  "weight_kg": {
+   "mean": 82.54,
+   "std": 22.89,
+   "min": 36.2,
+   "max": 219.6,
+   "median": 79.0,
+   "iqr": 28.12
+  },
+  "sbp": {
+   "mean": 126.19,
+   "std": 19.9,
+   "min": 72.67,
+   "max": 238.0,
+   "median": 123.33,
+   "iqr": 24.67
+  }
+ },
+ "ddof_ratio": 1.000097,
+ "scale_row": {
+  "raw": {
+   "age": 66.0,
+   "height_cm": 158.3,
+   "weight_kg": 79.5,
+   "sbp": 202.0
+  },
+  "z": {
+   "age": 0.878,
+   "height_cm": -0.814,
+   "weight_kg": -0.133,
+   "sbp": 3.809
+  },
+  "mm": {
+   "age": 0.774,
+   "height_cm": 0.329,
+   "weight_kg": 0.236,
+   "sbp": 0.782
+  },
+  "rb": {
+   "age": 0.496,
+   "height_cm": -0.523,
+   "weight_kg": 0.018,
+   "sbp": 3.189
+  }
+ },
+ "minmax_weight": {
+  "max": 219.6,
+  "below_half": 0.957,
+  "median": 0.233
+ },
+ "nn": {
+  "cm_vs_m": 84.0,
+  "cm_vs_z": 30.0,
+  "four_raw_vs_z": 34.8,
+  "adult1": {
+   "height_cm": 158.3,
+   "weight_kg": 79.5
+  },
+  "nn_m": {
+   "height_cm": 159.8,
+   "weight_kg": 79.5
+  },
+  "nn_cm": {
+   "height_cm": 158.2,
+   "weight_kg": 79.9
+  }
+ },
+ "var_share": {
+  "cm": {
+   "height_cm": 0.1613,
+   "weight_kg": 0.8387
+  },
+  "m": {
+   "height_cm": 1.9e-05,
+   "weight_kg": 0.999981
+  }
+ },
+ "split": {
+  "n_train": 3623,
+  "n_test": 1553,
+  "mu_tr": 82.86,
+  "sd_tr": 23.08,
+  "mu_all": 82.54,
+  "sd_all": 22.89
+ }
+}
