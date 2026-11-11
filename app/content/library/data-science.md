@@ -148,11 +148,11 @@ From the single perceptron, a linear classifier much like logistic regression, t
 
 ## Ensemble Techniques
 
-Combining many models often beats the best single one. Bagging averages models trained on resampled data to reduce variance, boosting fits models in sequence to correct earlier errors, and stacking learns how to combine different kinds of model.
+Combining many models often beats the best single one, provided the members are better than chance and their errors differ. The topic works out those conditions for votes and averages, then the three standard methods: bagging averages models fitted to bootstrap samples and reduces their variance, boosting fits simple models in sequence, each aimed at the errors of the ensemble so far, and stacking learns how to combine different kinds of model from their cross-validated predictions. AdaBoost is derived from the exponential loss and gradient boosting from gradient descent, both worked by hand. The examples include breast cancer biopsies, the diabetes study and Friedman's simulated regression problem.
 
 - [[introduction-to-ensemble-models|Introduction to Ensemble Models]]
-- [[boosting|Boosting]]
 - [[bagging|Bagging]]
+- [[boosting|Boosting]]
 - [[stacking|Stacking]]
 
 ## Artificial Intelligence
