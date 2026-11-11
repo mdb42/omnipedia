@@ -26,3 +26,14 @@ print(f'max |t quantile diff| = {worst_q:.2e}')
 print(f'max |t cdf diff|      = {worst_c:.2e}')
 print(f'max |chi2 cdf diff|   = {worst_x:.2e}')
 print(f'normal quantile 0.975: {sd.z(0.975):.12f} vs {stats.norm.ppf(0.975):.12f}')
+
+worst_n = 0.0
+for df in [1, 4, 9, 24, 49, 199]:
+    for nc in [0.0, 0.5, 1.578, 2.8, 5.0]:
+        for x in [-3, -1.5, 0, 1.2, 2.26, 4.0]:
+            worst_n = max(worst_n, abs(sd.nct_cdf(x, df, nc) - stats.nct.cdf(x, df, nc)))
+print(f'max |noncentral t cdf diff| = {worst_n:.2e}')
+for d, n in [(0.5, 34), (0.4991, 26), (1.0, 11)]:
+    c = stats.t.ppf(0.975, n - 1)
+    ref = stats.nct.sf(c, n - 1, d * n ** 0.5) + stats.nct.cdf(-c, n - 1, d * n ** 0.5)
+    print(f'power d={d}, n={n}: statdata {sd.t_test_power(d, n, 0.05):.10f} scipy {ref:.10f}')
