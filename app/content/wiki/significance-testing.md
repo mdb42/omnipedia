@@ -123,7 +123,7 @@ The **bootstrap** takes a different route to the same question. It treats the te
 Two things are read from it:
 
 - A **confidence interval.** The 2.5th and 97.5th percentiles of 100,000 resampled means are 0.017 and 0.053 (identical to three decimals over 30 seeds). This is the percentile interval, the bootstrap's counterpart of the t interval [0.014, 0.058], and here it is narrower.
-- A **p-value by the shift method** (Smucker, Allan, and Carterette, 2007, §2.4). The bootstrap distribution is centred on the observed mean, not on zero. The shift method moves it to have mean zero, takes that as the null distribution, and counts the resampled means at least 0.036 from zero. Here that gives $p = 0.00016$ (median of 30 seeds; IQR 0.00014 to 0.00019), almost a hundred times smaller than the randomization test's 0.014.
+- A **p-value by the shift method** (Smucker, Allan, and Carterette, 2007, §2.4). The bootstrap distribution is centered on the observed mean, not on zero. The shift method moves it to have mean zero, takes that as the null distribution, and counts the resampled means at least 0.036 from zero. Here that gives $p = 0.00016$ (median of 30 seeds; IQR 0.00014 to 0.00019), almost a hundred times smaller than the randomization test's 0.014.
 
 {{figure: bootstrap-vs-randomization.svg | Two null distributions for the same ten differences. Both are drawn as probability densities, so their heights can be compared. Bars: the randomization distribution. Line: the shifted bootstrap distribution from 2,000 resamples, which is visibly narrower and taller. The dashed lines mark the observed difference of plus or minus 0.036; the randomization distribution still has a little mass beyond them, the bootstrap almost none.}}
 

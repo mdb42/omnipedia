@@ -12,7 +12,7 @@ df = pd.DataFrame({"sbp": [202.0, 121.0, 101.0], "age": [66, 18, 75]})
 df["sbp"][df["age"] > 60] = 0.0
 ```
 
-set the systolic pressures of the two people over 60 to zero under pandas 2.2.3, printing two warnings, and change nothing under pandas 3.1.1, printing a different warning. Both runs used Python 3.13.5 on the same computer; only the installed version of one library differed. An analysis that relies on the first behaviour gives a different answer, without an error, when someone reruns it after an upgrade.
+set the systolic pressures of the two people over 60 to zero under pandas 2.2.3, printing two warnings, and change nothing under pandas 3.1.1, printing a different warning. Both runs used Python 3.13.5 on the same computer; only the installed version of one library differed. An analysis that relies on the first behavior gives a different answer, without an error, when someone reruns it after an upgrade.
 
 Python's role in data science rests on libraries that are not part of Python: NumPy, pandas, matplotlib, SciPy, scikit-learn and many more, each released on its own schedule and each depending on others. This article explains how Python loads them, how they are installed, how environments keep them separate, and how versions are recorded so that an analysis can be rerun with the libraries it was written for. It ends with a map of the core packages. [[python-and-jupyter|Programming with Python and Jupyter]] describes the notebook side of the same reproducibility problem.
 
@@ -112,7 +112,7 @@ The pandas section of the script prints:
 | `df["sbp"][df["age"] > 60] = 0` | changes `df` (`FutureWarning`, `SettingWithCopyWarning`) | leaves `df` unchanged (`ChainedAssignmentError` warning) |
 | `df.loc[df["age"] > 60, "sbp"] = 0` | changes `df` | changes `df` |
 
-The first row is pandas 3's new default string type and the next two are its copy-on-write rules; [[pandas|The pandas Package]] explains both. The last row is the form that works in every version, and it is what both kinds of warning recommend. Two lessons follow. State the versions with the results, as this collection's articles do when a number depends on them. And treat warnings as information: pandas 2.2 announced the change in behaviour with a `FutureWarning` on exactly the line that later changed.
+The first row is pandas 3's new default string type and the next two are its copy-on-write rules; [[pandas|The pandas Package]] explains both. The last row is the form that works in every version, and it is what both kinds of warning recommend. Two lessons follow. State the versions with the results, as this collection's articles do when a number depends on them. And treat warnings as information: pandas 2.2 announced the change in behavior with a `FutureWarning` on exactly the line that later changed.
 
 Pinning code is half of reproducibility. The other half is pinning data, recording exactly which input files an analysis read, which [[data-engineering|Data Engineering]] covers with the cryptographic hashes this site's scripts check before using any public file.
 
@@ -122,7 +122,7 @@ Harris et al. (2020) draw the scientific Python ecosystem as layers: a foundatio
 
 **NumPy** (`import numpy as np`) provides the n-dimensional array, fixed-width numerical types, fast element-wise arithmetic, linear algebra and random number generation. Almost every other package here stores its numbers in NumPy arrays. [[numpy|The NumPy Package]].
 
-**pandas** (`import pandas as pd`) provides labelled tables (`DataFrame`) and columns (`Series`), with reading and writing of files and databases, alignment by label, missing-value handling, grouping, reshaping and joins. [[pandas|The pandas Package]] introduces it, and the Data Wrangling articles use it throughout, from [[introduction-to-data-wrangling|Introduction to Data Wrangling]] to [[enriching-data|Enriching Data]]; [[sql-queries-in-python|Queries in Python]] connects it to SQL databases.
+**pandas** (`import pandas as pd`) provides labeled tables (`DataFrame`) and columns (`Series`), with reading and writing of files and databases, alignment by label, missing-value handling, grouping, reshaping and joins. [[pandas|The pandas Package]] introduces it, and the Data Wrangling articles use it throughout, from [[introduction-to-data-wrangling|Introduction to Data Wrangling]] to [[enriching-data|Enriching Data]]; [[sql-queries-in-python|Queries in Python]] connects it to SQL databases.
 
 **matplotlib** (`import matplotlib.pyplot as plt`) draws figures, from quick plots to publication graphics, and saves them as PNG, SVG or PDF. Every figure on this site is drawn with it. [[matplotlib|The matplotlib Package]].
 

@@ -244,7 +244,7 @@ Cortes and Vapnik (1995, Table 2) report the experiment that showed what the com
 
 The method's strengths follow from its construction. The training problem is convex, so the solution does not depend on a random start. Only support vectors enter the fitted classifier, which makes it compact when they are few. Kernels give flexible boundaries without forming large feature vectors.
 
-The limitations are as clear. Training cost grows quickly with the number of cases: scikit-learn's documentation says that `SVC`'s fit time "scales at least quadratically with the number of samples and may be impractical beyond tens of thousands of samples" (scikit-learn developers, 2024). For large data sets with a linear boundary, specialized linear solvers such as scikit-learn's `LinearSVC` are faster. Results depend on scaling and on two or more tuning parameters. The scores are not probabilities without an extra calibration step. And a kernel machine is hard to interpret: its boundary is a weighted sum of similarities to dozens or hundreds of training cases, which says little about how any single input affects the outcome.
+The limitations are as clear. Training cost grows quickly with the number of cases: scikit-learn's documentation says that `SVC`'s fit time "scales at least quadratically with the number of samples and may be impractical beyond tens of thousands of samples" (scikit-learn developers, 2024). For large datasets with a linear boundary, specialized linear solvers such as scikit-learn's `LinearSVC` are faster. Results depend on scaling and on two or more tuning parameters. The scores are not probabilities without an extra calibration step. And a kernel machine is hard to interpret: its boundary is a weighted sum of similarities to dozens or hundreds of training cases, which says little about how any single input affects the outcome.
 
 ## In Python
 
@@ -277,6 +277,7 @@ print(svc.dual_coef_[0][:5])          # alpha_i * y_i for the first five
 ## References
 
 - Aeberhard, S., and Forina, M. (1992). Wine [Data set]. UCI Machine Learning Repository. https://doi.org/10.24432/C5PC7J
+- Boser, B. E., Guyon, I. M., and Vapnik, V. N. (1992). A training algorithm for optimal margin classifiers. In *Proceedings of the Fifth Annual Workshop on Computational Learning Theory (COLT 1992)*, 144–152. https://doi.org/10.1145/130385.130401. Cited by attribution (Cortes and Vapnik, 1995).
 - Cortes, C., and Vapnik, V. (1995). Support-vector networks. *Machine Learning*, 20(3), 273–297.
 - Hastie, T., Tibshirani, R., and Friedman, J. (2009). *The Elements of Statistical Learning: Data Mining, Inference, and Prediction* (2nd ed.). Springer.
 - James, G., Witten, D., Hastie, T., and Tibshirani, R. (2021). *An Introduction to Statistical Learning with Applications in R* (2nd ed.). Springer.

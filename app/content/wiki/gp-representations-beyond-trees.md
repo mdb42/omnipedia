@@ -17,7 +17,7 @@ In tree GP the genotype is the program: variation operators act directly on the 
 
 **Linear genetic programming** represents a program as a sequence of instructions for a register machine, in the style of an imperative language or of machine code (Brameier and Banzhaf, 2007). The typical instruction has three addresses, $r_i := r_j \;\mathit{op}\; r_k$: it reads two registers, or a register and a constant, applies an operator, and writes the result to a destination register. Some registers hold the program inputs before execution, additional **calculation registers** are initialized to a fixed value, such as 1, before each run on a fitness case, constants live in write-protected registers, and one register is designated the output (Brameier and Banzhaf, 2007, ch. 2).
 
-### Worked example
+### Worked example in linear GP
 
 Let register $r_0$ hold the input $x$ and serve as the output, let $r_1, r_2, r_3$ be calculation registers set to 1, and let "1" denote a constant. The program has seven instructions. The trace shows the registers after each one, for $x = 2$:
 
@@ -59,7 +59,7 @@ Two consequences follow. First, the evaluator can remove the structural introns 
 
 **Cartesian genetic programming** (CGP), introduced by Miller and Thomson (2000) after Miller's work on evolving Boolean functions with the same kind of encoding, makes the graph explicit. Nodes sit on a grid of $n_r$ rows and $n_c$ columns. Each node has a function and connections to program inputs or to nodes in earlier columns, which keeps the graph acyclic, and the **levels-back** parameter $l$ limits how many columns back a connection may reach. The genotype is a fixed-length list of integers. With $n_n$ connections per node and $n_o$ program outputs, its length is $n_r n_c (n_n + 1) + n_o$, but the program it encodes can have any size from zero nodes up to the whole grid (Miller and Thomson, 2000). Miller and Thomson note that the most freely connected form is a single row with $l = n_c$, in which any node can take input from any node to its left. Miller (2011) describes this original form of CGP in full.
 
-### Worked example
+### Worked example in Cartesian GP
 
 Use one row of six nodes with $l = 6$, two connections per node, and functions numbered 0 for $+$, 1 for $-$ and 2 for $\times$. The inputs are numbered 0 for $x$ and 1 for the constant 1.0, the same pair of inputs Miller and Thomson (2000) used for symbolic regression, and the nodes are numbered 2 to 7. Each node is written as two connection genes followed by a function gene, and one output gene comes last, for $1 \cdot 6 \cdot 3 + 1 = 19$ genes:
 
@@ -92,7 +92,7 @@ $$\text{choice} = \text{codon} \bmod (\text{number of productions for the nonter
 
 Mapping ends when no nonterminals remain. If the codons run out first, **wrapping** reads the genome again from its beginning, up to a set number of times; an individual still incomplete after that is invalid and receives the worst fitness (O'Neill and Ryan, 2001). Because the grammar only ever produces sentences of the language, every valid individual is a syntactically correct program, whatever the language.
 
-### Worked example
+### Worked example in grammatical evolution
 
 The grammar has three nonterminals:
 
@@ -121,7 +121,7 @@ The 14-codon genome `42 118 6 205 64 33 147 91 140 17 200 9 75 13` decodes as fo
 
 The phenotype is `(((x+1)*x)+1)`. After codon 8 the partial sentence is `(((x+1)<o><e>)<o><e>)`: the leftmost rule fills the expression from the inside out.
 
-{{figure: ge-derivation.svg | The derivation tree built by the mapping. Each nonterminal is labelled with the number of the codon that chose its expansion. Codons 1 to 3 open three nested brackets, codons 4 to 8 complete the innermost x + 1, and the later codons fill the remaining operator and operand slots on the way back out. The leaves, read from left to right, spell the program.}}
+{{figure: ge-derivation.svg | The derivation tree built by the mapping. Each nonterminal is labeled with the number of the codon that chose its expansion. Codons 1 to 3 open three nested brackets, codons 4 to 8 complete the innermost x + 1, and the later codons fill the remaining operator and operand slots on the way back out. The leaves, read from left to right, spell the program.}}
 
 The codon numbers in the figure follow a depth-first, left-to-right walk of the derivation tree, which is the same order as a preorder traversal of a program tree. This is why each codon's meaning depends on all the earlier ones: the position of a codon in the genome does not say where in the program it acts, only how many expansions came before it.
 
@@ -143,7 +143,7 @@ The script runs a smaller version on the grammar above: 30 random 20-codon genot
 
 A fourth family executes programs on a stack. Stack-based GP predates Push (Perkis, 1994), but the most developed system is **Push**, a language designed for evolving programs (Spector and Robinson, 2002). A Push program is a sequence of literals and instructions. A literal is pushed onto the stack for its type, and an instruction takes its arguments from the top of the relevant stacks and pushes its result. There is a separate stack for each type, such as integers, floats and booleans, so an instruction always receives arguments of the right type. An instruction that finds too few arguments on its stack does nothing, which makes every sequence of instructions a runnable program, and every mutation or crossover yields a valid offspring.
 
-### Worked example
+### Worked example in Push
 
 Let the instruction `x` push the input onto the float stack. The postfix program `x 1.0 FLOAT.+ x FLOAT.* 1.0 FLOAT.+` runs as follows at $x = 2$:
 

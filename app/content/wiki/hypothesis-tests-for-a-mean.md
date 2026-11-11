@@ -200,4 +200,4 @@ print(z, 2 * (1 - NormalDist().cdf(abs(z))))      # 0.626, 0.531
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: Demographic Variables and Sample Weights (DEMO_J) and Blood Pressure (BPX_J) data files. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
 - NIST/SEMATECH. *e-Handbook of Statistical Methods*, §7.1.3.1 (Critical values and p values), §7.2.2 (Are the data consistent with the assumed process mean?) and §7.2.2.1 (Confidence interval approach). National Institute of Standards and Technology. https://www.itl.nist.gov/div898/handbook/
 - Student (1908). The probable error of a mean. *Biometrika*, 6(1), 1–25.
-- Wasserstein, R. L., and Lazar, N. A. (2016). The ASA's statement on p-values: context, process, and purpose. *The American Statistician*, 70(2), 129–133.
+- Wasserstein, R. L., and Lazar, N. A. (2016). The ASA statement on p-values: Context, process, and purpose. *The American Statistician*, 70(2), 129–133. https://doi.org/10.1080/00031305.2016.1154108

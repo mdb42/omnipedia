@@ -27,7 +27,7 @@ Take a large population of two heritable types. A **cooperator** pays a cost $c$
 
 $$w_C = 1 + b\,p - c, \qquad w_D = 1 + b\,p, \qquad \bar w = p\, w_C + (1 - p)\, w_D = 1 + (b - c)\, p.$$
 
-At every frequency a defector is fitter than a cooperator, by exactly $c$, so selection always favours defectors and $p$ falls toward 0. But mean fitness $1 + (b - c)p$ is largest when $p = 1$, everyone cooperating, as long as the benefit exceeds the cost. Selection drives the population to the point of lowest mean fitness.
+At every frequency a defector is fitter than a cooperator, by exactly $c$, so selection always favors defectors and $p$ falls toward 0. But mean fitness $1 + (b - c)p$ is largest when $p = 1$, everyone cooperating, as long as the benefit exceeds the cost. Selection drives the population to the point of lowest mean fitness.
 
 With $b = 0.5$, $c = 0.1$ and 99% cooperators at the start, the recursion $p' = p\, w_C / \bar w$ gives the following (computed by `tools/experiments/evolution/selection_not_optimizer.py`, rounded to four decimals):
 
@@ -43,7 +43,7 @@ With $b = 0.5$, $c = 0.1$ and 99% cooperators at the start, the recursion $p' = 
 
 Cooperators fall below half in generation 64 and below 1% in generation 111, and mean fitness falls from 1.396 to 1.000. In the first generation the formula for fixed fitness values would predict a rise of $\operatorname{Var}(w)/\bar w \approx 0.00007$; mean fitness instead falls from 1.396000 to 1.395716, because the act of selecting changes everyone's fitness.
 
-{{figure: mean-fitness.svg | Left: cooperators, though they make everyone fitter, decline from 99% to nearly zero within about 110 generations, while defectors take over. Right: the population's mean fitness falls from 1.396 to 1.000 along the way (solid), in contrast with the rise of mean fitness under constant fitness values with s = 0.1 (dashed). Selection favours the type that is fitter relative to the others, not the state that is best for the population.}}
+{{figure: mean-fitness.svg | Left: cooperators, though they make everyone fitter, decline from 99% to nearly zero within about 110 generations, while defectors take over. Right: the population's mean fitness falls from 1.396 to 1.000 along the way (solid), in contrast with the rise of mean fitness under constant fitness values with s = 0.1 (dashed). Selection favors the type that is fitter relative to the others, not the state that is best for the population.}}
 
 An EA designer facing this payoff structure would simply maximize $\bar w$ and set $p = 1$. Natural selection cannot, because it compares the types present against each other, generation by generation, rather than evaluating the population as a whole. A fixed fitness function of a single candidate, the defining choice of an EA, is what removes this gap.
 

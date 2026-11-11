@@ -7,7 +7,7 @@ topic: data-science
 
 Choose one adult at random from the 5,182 whose blood pressure the National Health and Nutrition Examination Survey (NHANES) measured in 2017 and 2018. The probability that this person has hypertension is the share of the 5,182 who do, 2,837 of them, or 0.5475. For a finite population and a uniformly random choice, every probability is a share of people, and every rule of probability becomes a statement about counts that a few lines of pandas can check. That makes a data table a good place to learn the rules. It also makes it a place where they are easy to misapply, because the counts include missing values, overlapping groups and conditional shares computed in the wrong direction.
 
-Probability enters data science in two further ways. Data are modelled as outcomes of random processes, which is the subject of [[probability-distributions|Probability Distributions in SciPy]]; and probabilities that are hard to compute are estimated by simulating the process many times, which is the subject of the second half of this article. The axioms and the rules derived from them are proved in the Applied Statistics pages [[rules-of-probability|The Rules of Probability]] and [[conditional-probability-and-total-probability|Conditional Probability and the Law of Total Probability]], with the topic overview at [[probability|Probability]]; here they are stated briefly and put to work.
+Probability enters data science in two further ways. Data are modeled as outcomes of random processes, which is the subject of [[probability-distributions|Probability Distributions in SciPy]]; and probabilities that are hard to compute are estimated by simulating the process many times, which is the subject of the second half of this article. The axioms and the rules derived from them are proved in the Applied Statistics pages [[rules-of-probability|The Rules of Probability]] and [[conditional-probability-and-total-probability|Conditional Probability and the Law of Total Probability]], with the topic overview at [[probability|Probability]]; here they are stated briefly and put to work.
 
 ## Events as masks
 
@@ -93,7 +93,7 @@ $$\frac{365}{365} \times \frac{364}{365} \times \cdots \times \frac{343}{365} = 
 
 since the $i$-th person must avoid the $i$ birthdays already taken. One minus this product is 0.5073. The probability passes one half at 23 people, reaches 0.7063 at 30, 0.9704 at 50 and 0.9901 at 57. It is high because 23 people form $\binom{23}{2} = 253$ pairs, each a chance of a match.
 
-The simulation draws all the birthdays at once as a $100{,}000 \times 23$ array of integers from 0 to 364, sorts each row and looks for equal neighbours:
+The simulation draws all the birthdays at once as a $100{,}000 \times 23$ array of integers from 0 to 364, sorts each row and looks for equal neighbors:
 
 ```python
 rng = np.random.default_rng(seed)
@@ -125,7 +125,7 @@ The relative standard error, $\sqrt{(1-p)/(mp)}$, is 20% with 10,000 simulations
 
 Exact calculation is better when it is available: it has no Monte Carlo error and shows how the answer depends on its inputs. Simulation is better when the process is too complicated to analyze, such as a sampling design with several stages ([[data-collection-and-sampling|Data Collection and Sampling]] compares four by simulation), a statistic without a known distribution ([[bootstrap-method|The Bootstrap Method]]) or a test whose error rates under a violated assumption are in question ([[type-i-and-type-ii-errors|Type I and Type II Errors]]). Doing both, where possible, is the best check on each: a simulation that disagrees with an exact answer by more than its Monte Carlo error has found a bug in one of them.
 
-## Corrections to the notes
+## Corrections to the course notes
 
 The unit's notes cover the definitions and rules accurately and are stated more precisely here in three places. They say the classical definition (outcomes counted) and the long-run frequency interpretation lead to the same value; they do when the outcomes are in fact equally likely, which the classical definition assumes rather than establishes. They say a probability of 0 means an event is impossible; that holds for finitely many outcomes, but a continuous variable takes each single value with probability 0, and it does take one of them. And they say the way to verify independence is to check whether the multiplication rule holds for the observed probabilities; in data it will not hold exactly even when the events are independent, so the check needs a test, as noted above. The notes' screening example uses figures from their course text; [[predictive-values-and-bayes-theorem|Predictive Values and Bayes' Theorem]] works the same reasoning on public data.
 

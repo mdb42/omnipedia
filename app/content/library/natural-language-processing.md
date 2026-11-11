@@ -1,6 +1,6 @@
 ---
 title: Natural Language Processing
-summary: How programs analyze and generate text. The tasks, the processing pipeline and where the course wiki covers each step, bags of words and the synonym problem shown with three sentences, word vectors computed from co-occurrence counts in the million-word Brown corpus with their neighbours, their antonym problem and a failed analogy, word2vec, attention and the transformer, encoders such as BERT and decoders such as GPT, and the caveats that apply to every evaluation of a language system.
+summary: How programs analyze and generate text. The tasks, the processing pipeline and where the course wiki covers each step, bags of words and the synonym problem shown with three sentences, word vectors computed from co-occurrence counts in the million-word Brown corpus with their neighbors, their antonym problem and a failed analogy, word2vec, attention and the transformer, encoders such as BERT and decoders such as GPT, and the caveats that apply to every evaluation of a language system.
 tags: data science, natural language processing, NLP, word embeddings, transformers, attention, language models
 topic: data-science
 ---
@@ -47,9 +47,9 @@ $$\text{PMI}(w, c) = \log_2 \frac{p(w, c)}{p(w)\, p(c)},$$
 where $p(w, c)$ is the share of all co-occurrence counts in cell $(w, c)$ and $p(w)$, $p(c)$ are the shares of the row and column totals. Positive values mean the pair occurs together more often than chance. Setting negative values to zero gives **positive PMI** (PPMI).
 3. **Compress.** A truncated singular value decomposition, computed exactly, keeps the 100 strongest dimensions of the PPMI matrix, as in [[principal-component-analysis|principal component analysis]] and [[latent-semantic-indexing|LSI]]. Each word is now a dense vector of 100 numbers, normalized to length 1, called a **word embedding**.
 
-Similar words should now have vectors that point in similar directions. The five nearest neighbours by cosine similarity, for a few words, are:
+Similar words should now have vectors that point in similar directions. The five nearest neighbors by cosine similarity, for a few words, are:
 
-| Word (count) | Nearest neighbours (cosine) |
+| Word (count) | Nearest neighbors (cosine) |
 |---|---|
 | monday (68) | friday 0.84, tuesday 0.84, wednesday 0.83, sunday 0.82, night 0.80 |
 | walked (159) | ran 0.82, climbed 0.81, rolled 0.78, moved 0.77, drove 0.77 |
@@ -62,13 +62,13 @@ Nobody told the program that Monday is a day, that *walked* is a verb of motion 
 
 **Similar is not synonymous.** The cosine between *wonderful* and *terrible* is 0.51 and between *good* and *bad* 0.64, because opposites appear in the same contexts (*the film was ___*). Distributional similarity measures relatedness of use, and antonyms are closely related in use. A sentiment classifier built on such vectors must learn the difference from labeled data.
 
-**Rare words get poor vectors.** *Film* occurs 96 times in the corpus and *movie* only 29, and their cosine is a modest 0.31; *king* (88 occurrences) has as its nearest neighbours the names Lewis and Morgan and the words *finally* and *letter*, which reflects how the word happens to be used in this corpus more than what it means.
+**Rare words get poor vectors.** *Film* occurs 96 times in the corpus and *movie* only 29, and their cosine is a modest 0.31; *king* (88 occurrences) has as its nearest neighbors the names Lewis and Morgan and the words *finally* and *letter*, which reflects how the word happens to be used in this corpus more than what it means.
 
 **Analogies need far more data.** Mikolov, Chen, Corrado and Dean (2013, §1) cite the finding, from earlier work by Mikolov, Yih and Zweig (2013), that vector("King") − vector("Man") + vector("Woman") is closest to the vector of *Queen*. With the Brown vectors, the five words closest to that combination are *shelley*, *lewis*, *katie*, *jane* and *marriage*; *queen* ranks 95th. The regularity is a property of vectors trained on billions of words, not of the method alone.
 
 ### word2vec
 
-Mikolov et al. (2013) made word vectors cheap to train at that scale. Their two architectures replace counting and factorization with a shallow network trained on a prediction task: the continuous bag-of-words (CBOW) model predicts a word from its neighbours, and the skip-gram model predicts the neighbours from the word (§3). The trained weights of the network are the word vectors. They report learning high-quality vectors from a 1.6-billion-word data set in less than a day, and they introduced a test of 8,869 semantic and 10,675 syntactic analogy questions on which skip-gram did particularly well on the semantic part (abstract, §4.1, §4.3). Later analysis showed that methods of this kind are closely related to factorizing a shifted PMI matrix like the one above, which is part of why the count-based example behaves like a small word2vec; that analysis is cited here by attribution (Levy and Goldberg, 2014). The library's essay note on [[distributed-representations-composition-and-superposition|distributed representations]] discusses how such vectors encode many features in a few dimensions.
+Mikolov et al. (2013) made word vectors cheap to train at that scale. Their two architectures replace counting and factorization with a shallow network trained on a prediction task: the continuous bag-of-words (CBOW) model predicts a word from its neighbors, and the skip-gram model predicts the neighbors from the word (§3). The trained weights of the network are the word vectors. They report learning high-quality vectors from a 1.6-billion-word dataset in less than a day, and they introduced a test of 8,869 semantic and 10,675 syntactic analogy questions on which skip-gram did particularly well on the semantic part (abstract, §4.1, §4.3). Later analysis showed that methods of this kind are closely related to factorizing a shifted PMI matrix like the one above, which is part of why the count-based example behaves like a small word2vec; that analysis is cited here by attribution (Levy and Goldberg, 2014). The library's essay note on [[distributed-representations-composition-and-superposition|distributed representations]] discusses how such vectors encode many features in a few dimensions.
 
 ## Words in context: attention and the transformer
 
@@ -96,7 +96,7 @@ Every evaluation of a language system rests on a test set and a measure, and bot
 
 **The measure.** Classification tasks can be scored with the measures of [[binary-classification-metrics|Binary Classification Metrics]] and the course wiki's [[classification-evaluation|Evaluating Classifiers]]. Generated text is harder. Translation is scored by BLEU, which counts overlapping word sequences with reference translations, and summarization by similar overlap measures; both reward matching a reference more than being correct or useful. Human judgments are better and costlier, and they disagree, as the course wiki's [[relevance-judgments|Relevance Judgments, Pooling, and Agreement]] shows for search.
 
-**The test set.** Models trained on large crawls of the web may have seen the test set. Brown et al. (2020, §4) studied this "data contamination" for GPT-3, noting that it is "a growing problem when training high capacity models on datasets such as Common Crawl, which can potentially include content from test datasets simply because such content often exists on the web" (§1). A model can also score well by exploiting surface patterns: Geirhos et al. (2020, §1) cite a language model that "may appear to have learned to reason" but drops to chance performance when superficial correlations are removed from the data set.
+**The test set.** Models trained on large crawls of the web may have seen the test set. Brown et al. (2020, §4) studied this "data contamination" for GPT-3, noting that it is "a growing problem when training high capacity models on datasets such as Common Crawl, which can potentially include content from test datasets simply because such content often exists on the web" (§1). A model can also score well by exploiting surface patterns: Geirhos et al. (2020, §1) cite a language model that "may appear to have learned to reason" but drops to chance performance when superficial correlations are removed from the dataset.
 
 **The prompt.** For models used through prompts, the score depends on how the question is asked. Zhao, Wallace, Feng, Klein and Singh (2021, abstract) found that for GPT-3 "the choice of prompt format, training examples, and even the order of the training examples can cause accuracy to vary from near chance to near state-of-the-art". The [[prompt-engineering|prompt engineering article]] returns to this.
 

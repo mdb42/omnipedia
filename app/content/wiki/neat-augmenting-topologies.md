@@ -44,7 +44,7 @@ The add-node rule is chosen to change the network's function as little as possib
 | 1 | 0 | 0.9926 | 0.9926 | 0.9921 |
 | 1 | 1 | 1.0000 | 0.9926 | 1.0000 |
 
-Where $x_1 = 1$ the new path passes almost the same signal as the old connection, since $s(1) = 0.9926$, and the outputs barely move. Where $x_1 = 0$ the old connection carried $2 \times 0 = 0$, but the new node outputs $s(0) = 0.5$, so the path now carries $2 \times 0.5 = 1$, and the output for $(0, 0)$ jumps from 0.0074 to 0.5. The fitness falls from 8.8674 to 6.2101. The rule would preserve the function exactly only if the new node passed its input through unchanged, which a sigmoid centred at zero never does. This is the cost that the next section's markings cannot remove and that [[speciation-in-neat|speciation]] exists to absorb: the mutated network is worse than its parent until its new weights are tuned, here by a bias into the new node or a change in the weights around it.
+Where $x_1 = 1$ the new path passes almost the same signal as the old connection, since $s(1) = 0.9926$, and the outputs barely move. Where $x_1 = 0$ the old connection carried $2 \times 0 = 0$, but the new node outputs $s(0) = 0.5$, so the path now carries $2 \times 0.5 = 1$, and the output for $(0, 0)$ jumps from 0.0074 to 0.5. The fitness falls from 8.8674 to 6.2101. The rule would preserve the function exactly only if the new node passed its input through unchanged, which a sigmoid centered at zero never does. This is the cost that the next section's markings cannot remove and that [[speciation-in-neat|speciation]] exists to absorb: the mutated network is worse than its parent until its new weights are tuned, here by a bias into the new node or a change in the weights around it.
 
 ## Historical markings
 

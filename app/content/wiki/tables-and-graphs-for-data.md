@@ -7,7 +7,7 @@ topic: describing-data
 
 A list of 5,247 blood pressures is complete and unreadable. Before anything is estimated or tested, the list has to be turned into something a person can take in: a table of how many values fall in each range, or a picture of the same thing. Done well, the table or graph shows at a glance where the values are centered, how widely they spread, whether they are symmetric, whether a few are far from the rest, and how groups differ. Done carelessly, it can hide all of that or invent features that are not there.
 
-This article builds the standard tables and graphs on one data set, the mean systolic blood pressures of the 5,247 adults examined in the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018, described in [[types-of-numerical-data|Types of Numerical Data]]. Each graph answers a question about a distribution, and the kind of variable decides which graphs can answer it.
+This article builds the standard tables and graphs on one dataset, the mean systolic blood pressures of the 5,247 adults examined in the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018, described in [[types-of-numerical-data|Types of Numerical Data]]. Each graph answers a question about a distribution, and the kind of variable decides which graphs can answer it.
 
 ## Frequency tables
 
@@ -64,7 +64,7 @@ With too few bins the histogram is a few blocks, and the asymmetry of the distri
 
 Several rules choose the number of bins from the data. Each gives a starting point, not an answer:
 
-- **Sturges's rule**: $k = 1 + \log_2 n$ bins, equivalently $1 + 3.322\log_{10} n$. For $n = 5247$, $1 + \log_2 5247 = 13.36$, rounded up to 14 bins, each $165.3/14 = 11.81$ mm Hg wide over the range from 72.7 to 238.0. The rule depends only on $n$. It is the default of R's `hist` function, and the NumPy documentation notes that it assumes roughly normal data and gives too few bins for large data sets that are not normal (NumPy, `histogram_bin_edges`).
+- **Sturges's rule**: $k = 1 + \log_2 n$ bins, equivalently $1 + 3.322\log_{10} n$. For $n = 5247$, $1 + \log_2 5247 = 13.36$, rounded up to 14 bins, each $165.3/14 = 11.81$ mm Hg wide over the range from 72.7 to 238.0. The rule depends only on $n$. It is the default of R's `hist` function, and the NumPy documentation notes that it assumes roughly normal data and gives too few bins for large datasets that are not normal (NumPy, `histogram_bin_edges`).
 - **Scott's rule**: bin width $h = \sigma\,(24\sqrt{\pi}/n)^{1/3} \approx 3.49\,\sigma n^{-1/3}$, using the standard deviation. Here $h = 4.04$ mm Hg, or 41 bins.
 - **Freedman–Diaconis rule**: $h = 2\,\mathrm{IQR}\;n^{-1/3}$, using the interquartile range, the width of the middle half of the data, which an extreme value cannot inflate. Here the IQR is 24.67 mm Hg and $h = 2.84$, or 59 bins.
 

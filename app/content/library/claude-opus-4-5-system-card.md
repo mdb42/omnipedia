@@ -110,3 +110,4 @@ Opus 4.5 was released under ASL-3 after a comprehensive assessment. The Frontier
 
 - Anthropic. (2025, November). *System card: Claude Opus 4.5* (changelog updated through 5 December 2025). https://www-cdn.anthropic.com/bf10f64990cfda0ba858290be7b8cc6317685f47.pdf
 - Anthropic. (2025, November 24). *Introducing Claude Opus 4.5* [announcement; source of the release date]. https://www.anthropic.com/news/claude-opus-4-5
+- Askell, A., Bai, Y., Chen, A., Drain, D., Ganguli, D., Henighan, T., et al. (2021). *A general language assistant as a laboratory for alignment*. arXiv:2112.00861. https://arxiv.org/abs/2112.00861

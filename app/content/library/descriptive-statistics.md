@@ -52,7 +52,7 @@ With 5,247 values the two divisors differ in the fifth significant figure. With 
 
 ## Quantiles: nine definitions
 
-A quantile of a sample is not uniquely defined. The $q$ quantile should have a fraction $q$ of the data below it, but with $n$ values there is usually no single point that does this exactly, and the definitions in use differ in how they choose or interpolate between neighbouring values. [[measures-of-center-and-spread|Measures of Center and Spread]] works through the three most common definitions by hand. NumPy implements the nine of Hyndman and Fan's (1996) survey, numbered in its documentation as there, alongside four older options (`lower`, `higher`, `midpoint` and `nearest`) kept for backward compatibility. On ten systolic pressures drawn at random from the adults (99.33, 124.67, 130.00, 145.33, 147.33, 150.67, 154.00, 156.00, 168.00 and 184.00 mm Hg):
+A quantile of a sample is not uniquely defined. The $q$ quantile should have a fraction $q$ of the data below it, but with $n$ values there is usually no single point that does this exactly, and the definitions in use differ in how they choose or interpolate between neighboring values. [[measures-of-center-and-spread|Measures of Center and Spread]] works through the three most common definitions by hand. NumPy implements the nine of Hyndman and Fan's (1996) survey, numbered in its documentation as there, alongside four older options (`lower`, `higher`, `midpoint` and `nearest`) kept for backward compatibility. On ten systolic pressures drawn at random from the adults (99.33, 124.67, 130.00, 145.33, 147.33, 150.67, 154.00, 156.00, 168.00 and 184.00 mm Hg):
 
 | NumPy `method` | Hyndman–Fan type | Q1 | Q3 | IQR |
 |---|---|---|---|---|
@@ -73,7 +73,7 @@ The interquartile range runs from 21.7 to 31.3 mm Hg depending on the definition
 
 {{figure: quantile-methods.svg | First (circles) and third (squares) quartiles of ten systolic pressures under NumPy's nine methods; dotted lines mark the data values. Types 1 and 3 always return a data value and type 2 a data value or the mean of two; the others interpolate. The default, type 7 (orange), gives the narrowest interquartile range, 21.7 mm Hg, and type 3 the widest, 31.3.}}
 
-The differences shrink as $n$ grows, because neighbouring order statistics move closer together. On all 5,247 systolic pressures the nine methods give exactly the same quartiles, 112.00 and 136.67, because these values are averages of a few even-numbered readings and are heavily tied. A quartile reported to more precision than the gap between neighbouring data values, or compared across programs on a small sample, needs its definition stated.
+The differences shrink as $n$ grows, because neighboring order statistics move closer together. On all 5,247 systolic pressures the nine methods give exactly the same quartiles, 112.00 and 136.67, because these values are averages of a few even-numbered readings and are heavily tied. A quartile reported to more precision than the gap between neighboring data values, or compared across programs on a small sample, needs its definition stated.
 
 ## Shape: skewness and kurtosis
 
@@ -149,7 +149,7 @@ The table reports the size of each group, the count behind each statistic and th
 
 ## Weighted summaries
 
-When rows stand for different numbers of people, as in a survey with sampling weights, summaries must be weighted. [[data-collection-and-sampling|Data Collection and Sampling]] explains NHANES's weights; for the 5,182 adults analysed there, the unweighted mean systolic pressure is 126.48 mm Hg and the weighted mean, `np.average(sbp, weights=w)`, is 123.47: the sample has more older adults than the population it represents.
+When rows stand for different numbers of people, as in a survey with sampling weights, summaries must be weighted. [[data-collection-and-sampling|Data Collection and Sampling]] explains NHANES's weights; for the 5,182 adults analyzed there, the unweighted mean systolic pressure is 126.48 mm Hg and the weighted mean, `np.average(sbp, weights=w)`, is 123.47: the sample has more older adults than the population it represents.
 
 A weighted quantile is the value at which the cumulative share of the weights first reaches $q$. Since NumPy 2.0, `np.quantile` and `np.percentile` accept `weights`, but only with `method="inverted_cdf"` (type 1); with the default method they raise an error. The weighted median systolic pressure is 121.00 against 123.33 unweighted, and the weighted quartiles 110.67 and 132.67 against 112.00 and 136.67. pandas has no weighted quantile or weighted standard deviation; the weighted mean is `(df.x * df.w).sum() / df.w.sum()` and the weighted variance $\sum_k w_k (x_k - \bar{x}_w)^2 / \sum_k w_k$, here a standard deviation of 17.96 against 20.07 unweighted. Each such number describes the population; its standard error needs the survey design, not a formula for independent observations.
 
@@ -163,7 +163,7 @@ A weighted quantile is the value at which the cumulative share of the weights fi
 6. Remember that pairwise statistics use different rows; check the complete-case count.
 7. If rows carry weights, weight the summaries, and do not use their simple-random-sample standard errors.
 
-## Corrections to the notes
+## Corrections to the course notes
 
 The unit's notes give the standard definitions and pandas methods correctly; a few points are stated more precisely here. They describe the standard deviation as how far "on average" an observation lies from the mean; it is the root mean square of the deviations, which is at least as large as their average absolute size (for the systolic pressures, 20.12 with divisor $n$, against a mean absolute deviation of 15.47 mm Hg). They note that pandas' `kurtosis()` uses Fisher's definition; it is also bias-adjusted, so it differs from scipy's default, as the table above shows. Their rule that a right-skewed distribution has its mean above its median holds for these data but not universally, as [[measures-of-center-and-spread|Measures of Center and Spread]] shows with exceptions.
 

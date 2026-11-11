@@ -77,7 +77,7 @@ The section on research by other groups highlights, among other work:
 
 ## Limitations and open questions
 
-- **Preliminary by design.** Every item is labelled informal, and the update asks not to be read as a mature paper. Most results come from toy models or synthetic data.
+- **Preliminary by design.** Every item is labeled informal, and the update asks not to be read as a mature paper. Most results come from toy models or synthetic data.
 - **Synthetic tests only for the information metric.** The bounce was shown on synthetic data with a known number of factors; whether it appears in real activations was left open. The later paper [[towards-monosemanticity|Towards Monosemanticity]] (October 2023) reports in its section on whether the autoencoder is working that the team's total-information metric "did not generally correlate with subjective feature interpretability or activation sparsity", and its future-work section says the information-based proposal had not yet shown "compelling signs of life" on real data.
 - **Autoencoder versus dictionary learning.** The trade-off between the stronger dictionary-learning algorithms and the more fragile autoencoders was unresolved here. Towards Monosemanticity chose sparse autoencoders, repeating the concern that iterative methods might be "too strong", and its appendix reports that adding a learned bias was needed for its autoencoder to reproduce the "bounce plots" on toy problems.
 - **Attention superposition.** Towards Monosemanticity's future-work section says a clear example of extracting structure from attention layers had not yet been established, citing this update and a later one.

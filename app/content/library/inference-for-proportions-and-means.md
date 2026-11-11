@@ -1,6 +1,6 @@
 ---
 title: Inference for Proportions and Means
-summary: The four standard comparisons, one proportion, two proportions, one mean and two means, carried out in scipy and statsmodels on samples from NHANES adults, with the defaults that decide the answer. A proportion test in statsmodels that is a Wald test unless prop_var is set, with a true error rate of 5.4% against 3.6% for the exact test; an interval function that defaults to the Wald interval; Yates's correction on by default in chi2_contingency; ttest_ind pooling variances by default, which rejected a true null 12% of the time with unequal groups; paired data analysed as independent; and a difference of 1.8 mm Hg that is highly significant and practically small.
+summary: The four standard comparisons, one proportion, two proportions, one mean and two means, carried out in scipy and statsmodels on samples from NHANES adults, with the defaults that decide the answer. A proportion test in statsmodels that is a Wald test unless prop_var is set, with a true error rate of 5.4% against 3.6% for the exact test; an interval function that defaults to the Wald interval; Yates's correction on by default in chi2_contingency; ttest_ind pooling variances by default, which rejected a true null 12% of the time with unequal groups; paired data analyzed as independent; and a difference of 1.8 mm Hg that is highly significant and practically small.
 tags: data science, statistics, hypothesis testing, confidence intervals, proportions, t-test, Welch's t-test, paired t-test, chi-squared test, scipy, statsmodels, effect size, NHANES
 topic: data-science
 ---
@@ -44,7 +44,7 @@ The Wald test rejects too often, partly because a sample with 1 or 2 events has 
 
 For the interval, statsmodels' `proportion_confint` defaults to `method="normal"`, the Wald interval, while scipy's `binomtest(...).proportion_ci()` defaults to the exact (Clopper–Pearson) interval:
 
-{{figure: proportion-intervals.svg | Seven 95% intervals for the share with hypertension from the same sample, 53 of 80, with the two library defaults in orange. The Wald interval is centred on the sample proportion, the only one symmetric about it, while the others are pulled toward one half; Clopper-Pearson is the widest. All exclude the null value 0.545 and contain the population share 0.584.}}
+{{figure: proportion-intervals.svg | Seven 95% intervals for the share with hypertension from the same sample, 53 of 80, with the two library defaults in orange. The Wald interval is centered on the sample proportion, the only one symmetric about it, while the others are pulled toward one half; Clopper-Pearson is the widest. All exclude the null value 0.545 and contain the population share 0.584.}}
 
 | Method | statsmodels `method=` | scipy `method=` | 95% interval | Width |
 |---|---|---|---|---|
@@ -76,7 +76,7 @@ Unlike the one-sample case, statsmodels' two-sample `proportions_ztest` uses the
 
 For a mean the standard procedure is the one-sample $t$-test and interval ([[hypothesis-tests-for-a-mean|Hypothesis Tests for a Mean]]). A sample of 40 adults (seed 6) has mean systolic pressure 125.08 mm Hg and standard deviation 17.60. Against $H_0: \mu = 120$, scipy's `ttest_1samp(x, 120)` gives $t = 1.8267$ on 39 degrees of freedom and $p = 0.0754$, with 95% interval 119.455 to 130.712 from its `confidence_interval()` method; statsmodels' `DescrStatsW(x).ttest_mean(120)` and `tconfint_mean()` return the same. Here the libraries agree, and the remaining traps are elsewhere.
 
-**Missing values.** With one NaN appended to the sample, `ttest_1samp` returns a p-value of NaN under its default `nan_policy="propagate"`; `nan_policy="omit"` drops the missing value and returns 0.0754 again. pandas' `mean()` would have skipped it silently. The scipy behaviour is the safer one, since it forces a decision, but code that passes pandas columns to scipy needs `dropna()` or `nan_policy="omit"` made explicit.
+**Missing values.** With one NaN appended to the sample, `ttest_1samp` returns a p-value of NaN under its default `nan_policy="propagate"`; `nan_policy="omit"` drops the missing value and returns 0.0754 again. pandas' `mean()` would have skipped it silently. The scipy behavior is the safer one, since it forces a decision, but code that passes pandas columns to scipy needs `dropna()` or `nan_policy="omit"` made explicit.
 
 **Return values.** scipy's tests return a result object that unpacks into the statistic and p-value (`t, p = ttest_1samp(...)`) and also carries `df` and `confidence_interval()`. statsmodels' `ttest_mean` and its two-sample `ttest_ind` return a plain tuple of three values: statistic, p-value and degrees of freedom. Code that unpacks two values from a statsmodels test fails.
 
@@ -123,7 +123,7 @@ With all 5,182 adults, men's mean systolic pressure, 127.40 mm Hg, exceeds women
 
 The recommendations follow the course pages linked above: Wilson's interval for a proportion, the exact or score test for small samples, and Welch's test whenever the variances may differ. Whatever is chosen, the function and its arguments belong in the report, since the same data can give different p-values under different defaults, and a reader cannot reproduce a number without knowing which one was used.
 
-## Corrections to the notes
+## Corrections to the course notes
 
 The unit's notes describe the four scenarios and the functions clearly and are stated more precisely here in four places. They describe `equal_var=False` as the default of scipy's `ttest_ind`; the default is `equal_var=True`, the pooled test, and Welch's test must be requested. They say scipy's $t$-tests do not return confidence intervals; current versions return them through the result's `confidence_interval()` method, as shown above. They present statsmodels' default `prop_var=False` as a minor variant of the standard test; for one sample it makes the test a Wald test, which holds its level less well than the score test in small samples. And they say every test and interval agree; that holds when both come from the same statistic, but statsmodels' default interval for a proportion (Wald) and the score test do not share a standard error and can disagree near the boundary. The notes' worked examples use datasets from their course text; the examples here use public NHANES data.
 

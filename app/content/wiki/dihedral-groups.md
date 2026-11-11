@@ -1,11 +1,11 @@
 ---
 title: Dihedral Groups
-summary: The symmetries of a regular polygon with n sides form the dihedral group D_n of order 2n, n rotations and n reflections. Labelling the vertices by the integers modulo n turns every symmetry into a map x -> x + k or x -> k - x, which proves the count, gives the relations r^n = s^2 = 1 and sr = r^(-1) s, and reduces every calculation to arithmetic modulo n; worked products in D_8, the octagon's group, its Cayley table, orders of rotations and reflections, which mirror lines pass through vertices, products of reflections, matrices, and D_n as permutations of the vertices.
+summary: The symmetries of a regular polygon with n sides form the dihedral group D_n of order 2n, n rotations and n reflections. Labeling the vertices by the integers modulo n turns every symmetry into a map x -> x + k or x -> k - x, which proves the count, gives the relations r^n = s^2 = 1 and sr = r^(-1) s, and reduces every calculation to arithmetic modulo n; worked products in D_8, the octagon's group, its Cayley table, orders of rotations and reflections, which mirror lines pass through vertices, products of reflections, matrices, and D_n as permutations of the vertices.
 tags: abstract algebra, groups, dihedral groups, symmetry, rotations, reflections, generators and relations, Cayley tables, proofs
 topic: groups
 ---
 
-A stop sign is a regular octagon. Take one that has been unbolted from its post, lift it, move it about, and lay it back in its outline. The motions that end with the sign covering the outline exactly, regarded only for where they leave it, are its symmetries. Turning it through any multiple of 45 degrees works, which gives eight. Flipping it over about a line through the centre also works, provided the line passes through two opposite corners or through the midpoints of two opposite sides, which gives eight more. These sixteen motions can be combined, one after another, and each can be undone, so by [[definition-of-a-group|the definition]] they form a group. It is the dihedral group $D_8$, and the regular polygon with $n$ sides has in the same way a dihedral group $D_n$ with $2n$ elements.
+A stop sign is a regular octagon. Take one that has been unbolted from its post, lift it, move it about, and lay it back in its outline. The motions that end with the sign covering the outline exactly, regarded only for where they leave it, are its symmetries. Turning it through any multiple of 45 degrees works, which gives eight. Flipping it over about a line through the center also works, provided the line passes through two opposite corners or through the midpoints of two opposite sides, which gives eight more. These sixteen motions can be combined, one after another, and each can be undone, so by [[definition-of-a-group|the definition]] they form a group. It is the dihedral group $D_8$, and the regular polygon with $n$ sides has in the same way a dihedral group $D_n$ with $2n$ elements.
 
 The dihedral groups are the simplest nonabelian groups to picture, and they are also the simplest to compute in, because a single idea does all the work: number the corners $0, 1, \ldots, n - 1$ around the polygon and treat the numbers as elements of $\mathbb{Z}_n$. Every rotation then adds a constant, every reflection subtracts from a constant, and composing symmetries becomes arithmetic modulo $n$. This article proves that there are exactly $2n$ symmetries, derives the rules for multiplying them, and uses the octagon as its running example.
 
@@ -13,11 +13,11 @@ This is the second article of [[groups|Groups]]. The course text introduces the 
 
 ## Symmetries of a regular polygon
 
-Fix $n \ge 3$ and let $P$ be the regular $n$-gon centred at the origin of the plane with vertices
+Fix $n \ge 3$ and let $P$ be the regular $n$-gon centered at the origin of the plane with vertices
 
 $$v_k = \left(\cos \tfrac{2\pi k}{n}, \; \sin \tfrac{2\pi k}{n}\right), \qquad k = 0, 1, \ldots, n - 1,$$
 
-numbered counterclockwise. Vertex labels are read modulo $n$, so that vertex $n$ is vertex 0 and vertex $-1$ is vertex $n - 1$; the neighbours of vertex $k$ are $k + 1$ and $k - 1$. A **symmetry** of $P$ is a distance-preserving map of the plane onto itself that carries $P$ onto $P$. The symmetries of $P$ form a group under composition (see [[definition-of-a-group|groups of transformations]]), called the **dihedral group** $D_n$. The product $fg$ of two symmetries is the composite $f \circ g$: first $g$, then $f$.
+numbered counterclockwise. Vertex labels are read modulo $n$, so that vertex $n$ is vertex 0 and vertex $-1$ is vertex $n - 1$; the neighbors of vertex $k$ are $k + 1$ and $k - 1$. A **symmetry** of $P$ is a distance-preserving map of the plane onto itself that carries $P$ onto $P$. The symmetries of $P$ form a group under composition (see [[definition-of-a-group|groups of transformations]]), called the **dihedral group** $D_n$. The product $fg$ of two symmetries is the composite $f \circ g$: first $g$, then $f$.
 
 Two kinds of symmetry are visible at once.
 
@@ -26,9 +26,9 @@ Two kinds of symmetry are visible at once.
 
 These are $2n$ maps, and each carries the set of vertices onto itself, hence the polygon onto itself. The theorem below shows that there are no others.
 
-The proof needs one fact from plane geometry, which is taken as known: every distance-preserving map of the plane has the form $y \mapsto Ay + c$ for an invertible $2 \times 2$ matrix $A$ and a vector $c$, and one that fixes the origin is linear (Judson, 2026, §12.2 and Lemma 12.2.2). Such a map carries line segments onto line segments. The vertices of $P$ are its corners, the points of $P$ that do not lie strictly inside a segment joining two other points of $P$, so a symmetry of $P$, which carries $P$ onto $P$ and segments onto segments, carries vertices to vertices. A further consequence is that every symmetry $f$ of $P$ fixes the centre: $f$ permutes the vertices, and a map of the form $y \mapsto Ay + c$ sends the average of points to the average of their images, so it sends the average of the vertices, which is the origin, to the average of the same vertices in another order, which is again the origin. So $f$ is linear, and a linear map of the plane is determined by its values on two vectors that are not multiples of each other, such as $v_0$ and $v_1$. **A symmetry is therefore determined by where it sends vertices 0 and 1.**
+The proof needs one fact from plane geometry, which is taken as known: every distance-preserving map of the plane has the form $y \mapsto Ay + c$ for an invertible $2 \times 2$ matrix $A$ and a vector $c$, and one that fixes the origin is linear (Judson, 2026, §12.2 and Lemma 12.2.2). Such a map carries line segments onto line segments. The vertices of $P$ are its corners, the points of $P$ that do not lie strictly inside a segment joining two other points of $P$, so a symmetry of $P$, which carries $P$ onto $P$ and segments onto segments, carries vertices to vertices. A further consequence is that every symmetry $f$ of $P$ fixes the center: $f$ permutes the vertices, and a map of the form $y \mapsto Ay + c$ sends the average of points to the average of their images, so it sends the average of the vertices, which is the origin, to the average of the same vertices in another order, which is again the origin. So $f$ is linear, and a linear map of the plane is determined by its values on two vectors that are not multiples of each other, such as $v_0$ and $v_1$. **A symmetry is therefore determined by where it sends vertices 0 and 1.**
 
-A symmetry also preserves adjacency: two vertices are neighbours exactly when their distance is the side length of $P$, the smallest distance between distinct vertices, and distances are preserved.
+A symmetry also preserves adjacency: two vertices are neighbors exactly when their distance is the side length of $P$, the smallest distance between distinct vertices, and distances are preserved.
 
 **Theorem.** For $n \ge 3$ the dihedral group $D_n$ has exactly $2n$ elements. Each symmetry acts on the vertex labels by one of the maps
 
@@ -36,13 +36,13 @@ $$x \mapsto x + k \quad \text{or} \quad x \mapsto k - x \qquad (\text{modulo } n
 
 for some $k$ in $\{0, 1, \ldots, n - 1\}$; the first is the rotation through $2\pi k/n$ and the second is the reflection in the line at angle $\pi k/n$.
 
-*Proof.* Let $f$ be a symmetry and let $\phi$ be the permutation of $\mathbb{Z}_n$ it induces, $f(v_x) = v_{\phi(x)}$. Put $k = \phi(0)$. Since vertex 1 is a neighbour of vertex 0, $\phi(1)$ is a neighbour of $k$, so $\phi(1) = k + 1$ or $\phi(1) = k - 1$; these are different vertices because $n \ge 3$.
+*Proof.* Let $f$ be a symmetry and let $\phi$ be the permutation of $\mathbb{Z}_n$ it induces, $f(v_x) = v_{\phi(x)}$. Put $k = \phi(0)$. Since vertex 1 is a neighbor of vertex 0, $\phi(1)$ is a neighbor of $k$, so $\phi(1) = k + 1$ or $\phi(1) = k - 1$; these are different vertices because $n \ge 3$.
 
 Suppose $\phi(1) = k + 1$. Then $\phi$ agrees with the map $x \mapsto x + k$ at 0 and at 1, and so $f$ agrees with the rotation through $2\pi k/n$ at $v_0$ and $v_1$. Both are symmetries, so by the observation in bold above they are equal. If instead $\phi(1) = k - 1$, then $f$ agrees with the reflection $x \mapsto k - x$ at $v_0$ and $v_1$, and so $f$ is that reflection.
 
 So every symmetry is one of the $2n$ rotations and reflections listed above. These $2n$ maps are different from each other, because they differ in where they send vertex 0 or vertex 1: the rotation $x \mapsto x + k$ sends $(0, 1)$ to $(k, k + 1)$ and the reflection $x \mapsto k - x$ sends $(0, 1)$ to $(k, k - 1)$, and the $2n$ pairs $(k, k \pm 1)$ are distinct. Hence $\lvert D_n \rvert = 2n$. $\blacksquare$
 
-The count has a simple reading: a symmetry may put vertex 0 at any of the $n$ vertices, and vertex 1 at either neighbour of that one, after which there is no further freedom. The script for this article confirms the theorem's combinatorial core for $n = 3, \ldots, 10$ by listing every permutation of $\mathbb{Z}_n$ that preserves adjacency: there are exactly $2n$, and they are exactly the maps $x \mapsto \pm x + k$.
+The count has a simple reading: a symmetry may put vertex 0 at any of the $n$ vertices, and vertex 1 at either neighbor of that one, after which there is no further freedom. The script for this article confirms the theorem's combinatorial core for $n = 3, \ldots, 10$ by listing every permutation of $\mathbb{Z}_n$ that preserves adjacency: there are exactly $2n$, and they are exactly the maps $x \mapsto \pm x + k$.
 
 ## Two generators and their relations
 
@@ -132,7 +132,7 @@ $$2x \equiv k \pmod n.$$
 
 This is a linear congruence, and [[units-and-zero-divisors-in-zn|the theory of $ax = b$ in $\mathbb{Z}_n$]] counts its solutions: there are $\gcd(2, n)$ of them if $\gcd(2, n)$ divides $k$, and none otherwise.
 
-- **$n$ odd.** Then $\gcd(2, n) = 1$, so 2 is a unit modulo $n$ and every reflection fixes exactly one vertex. Its mirror line runs from that vertex through the centre to the midpoint of the opposite side. In the heptagon, for example, $r s$ fixes vertex 4, since $2 \cdot 4 = 8 \equiv 1 \pmod 7$.
+- **$n$ odd.** Then $\gcd(2, n) = 1$, so 2 is a unit modulo $n$ and every reflection fixes exactly one vertex. Its mirror line runs from that vertex through the center to the midpoint of the opposite side. In the heptagon, for example, $r s$ fixes vertex 4, since $2 \cdot 4 = 8 \equiv 1 \pmod 7$.
 - **$n$ even.** Then $\gcd(2, n) = 2$. For even $k$ the reflection $r^k s$ fixes the two opposite vertices $k/2$ and $k/2 + n/2$; for odd $k$ it fixes no vertex, and its mirror line joins the midpoints of two opposite sides. So half of the $n$ reflections are of each kind.
 
 {{figure: reflection-axes.svg | The mirror lines of the regular heptagon (left) and octagon (right), with vertices numbered counterclockwise from 0. The reflection r^k s is reflection in the line at angle 180k/n degrees. With n = 7 odd, each of the 7 lines passes through one vertex and the midpoint of the opposite side. With n = 8 even, the lines for even k pass through two opposite vertices (solid) and those for odd k through the midpoints of two opposite sides (dashed), four of each.}}

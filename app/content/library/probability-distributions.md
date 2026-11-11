@@ -130,7 +130,7 @@ The negative binomial matches the tail and most of the excess at zero; it still 
 
 `dist.rvs(size=..., random_state=rng)` draws random values, reproducibly when `rng` is a seeded NumPy Generator: `stats.binom(10, 0.5475).rvs(size=8, random_state=np.random.default_rng(0))` returns 5, 6, 8, 9, 4, 3, 5, 5 on every run. Simulation from fitted distributions is the basis of parametric bootstrap methods and of checking a model by comparing data simulated from it with the data observed; [[probability-fundamentals|Probability Fundamentals]] covers Generators and the Monte Carlo error of such simulations.
 
-## Corrections to the notes
+## Corrections to the course notes
 
 The unit's notes give the definitions and scipy calls accurately; a few points are stated more precisely here. They compute "greater than" probabilities as `1 - cdf(k)`, which is correct but loses precision in the far tail, where `sf(k)` should be used, and they leave the strict and non-strict inequalities for discrete variables to the reader, which is where the `sf(k - 1)` rule comes in. They describe the pdf's value as used "for plotting"; it is also what maximum likelihood fitting and Bayes' theorem for continuous variables work with. Their exam-score and ball-bearing examples come from the course text; the examples here use NHANES data.
 

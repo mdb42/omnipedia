@@ -39,9 +39,9 @@ Before fitting anything, the first step is to plot the output against each input
 
 ### Why the plot comes first
 
-Anscombe (1973) made the case for plotting with four small data sets, each of eleven points, that share nearly every summary statistic. In all four the inputs have mean 9.00 and variance 11.00, the outputs have mean 7.50 and variance about 4.12, the correlation is 0.816 (0.817 for the fourth set, to three decimals), and the least-squares line is $\hat{y} = 3.00 + 0.500\,x$. The numbers were recomputed for this article from Anscombe's published table.
+Anscombe (1973) made the case for plotting with four small datasets, each of eleven points, that share nearly every summary statistic. In all four the inputs have mean 9.00 and variance 11.00, the outputs have mean 7.50 and variance about 4.12, the correlation is 0.816 (0.817 for the fourth set, to three decimals), and the least-squares line is $\hat{y} = 3.00 + 0.500\,x$. The numbers were recomputed for this article from Anscombe's published table.
 
-{{figure: anscombe-quartet.svg | Anscombe's quartet. All four data sets have the same means, variances, correlation and least-squares line (orange), yet only the first is described well by that line. The second is a smooth curve, the third is a line with one outlier, and in the fourth a single point determines the slope.}}
+{{figure: anscombe-quartet.svg | Anscombe's quartet. All four datasets have the same means, variances, correlation and least-squares line (orange), yet only the first is described well by that line. The second is a smooth curve, the third is a line with one outlier, and in the fourth a single point determines the slope.}}
 
 Only the first set is the kind of data the summary suggests. The second set follows a smooth curve exactly, so its form is not linear. The third lies on a straight line except for one point, which tilts the fitted line away from the other ten. In the fourth set, ten points share the same input value and the eleventh sits far to the right; the slope of the fitted line is determined entirely by that one point. A correlation of 0.816 describes all four equally, and describes three of them badly. The lesson is the reason for the order of work in every later article: plot, describe, then model.
 

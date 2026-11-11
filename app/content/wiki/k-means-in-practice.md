@@ -1,17 +1,17 @@
 ---
 title: K-means in Practice
-summary: The decisions K-means leaves to its user. Choosing starting centroids, restarts, and k-means++, choosing the number of clusters, scaling features, and spherical K-means for text, with experiments on Reuters news stories that show what each choice changes.
+summary: The decisions k-means leaves to its user. Choosing starting centroids, restarts, and k-means++, choosing the number of clusters, scaling features, and spherical k-means for text, with experiments on Reuters news stories that show what each choice changes.
 tags: information retrieval, clustering, K-means, experiments
 topic: text-clustering
 ---
 
-The [[k-means|K-means algorithm]] is fully specified once three things are fixed: the starting centroids, the number of clusters $K$, and the vectors being clustered. The algorithm makes none of these choices itself, and each one changes the result. This article covers them in turn and measures their effect on a real collection.
+The [[k-means|k-means algorithm]] is fully specified once three things are fixed: the starting centroids, the number of clusters $K$, and the vectors being clustered. The algorithm makes none of these choices itself, and each one changes the result. This article covers them in turn and measures their effect on a real collection.
 
 ## The experiment
 
 The test collection is the Reuters-21578 newswire collection (Lewis, 1997) used in [[text-classification|text classification]], restricted to stories with exactly one category from six: `earn` (earnings reports), `acq` (acquisitions), `crude` (oil), `trade`, `money-fx` (currency markets), and `interest` (interest rates). That leaves 7,487 stories, from the training and test portions together. The categories are very unequal in size: 3,918 `earn` stories and 2,292 `acq`, against 271 to 373 for each of the other four.
 
-Each story was lowercased, split into alphabetic tokens, filtered against a short stop list, and stemmed with the [[porter-stemmer|Porter stemmer]]. Tokens of one letter were dropped. The 3,000 most widespread terms appearing in at least three stories became the features, weighted by [[tf-idf|TF-IDF]] with logarithmic term frequency and normalized to unit length. On unit vectors, squared Euclidean distance is $2 - 2\cos\theta$, so K-means distances follow [[cosine-similarity|cosine similarity]].
+Each story was lowercased, split into alphabetic tokens, filtered against a short stop list, and stemmed with the [[porter-stemmer|Porter stemmer]]. Tokens of one letter were dropped. The 3,000 most widespread terms appearing in at least three stories became the features, weighted by [[tf-idf|TF-IDF]] with logarithmic term frequency and normalized to unit length. On unit vectors, squared Euclidean distance is $2 - 2\cos\theta$, so k-means distances follow [[cosine-similarity|cosine similarity]].
 
 The categories play no part in the clustering. They are used afterward to judge it, with purity, normalized mutual information (NMI), and the Rand index (RI), which [[clustering-evaluation|evaluating clusterings]] defines. All three range from 0 to 1, higher meaning closer agreement with the categories.
 
@@ -29,7 +29,7 @@ K-means converges to a local minimum of the residual sum of squares (RSS), and w
 
 RSS varies by only about one percent, but the clusterings differ a great deal. Purity ranges over ten points and NMI over twelve. Many quite different partitions of the collection have nearly the same RSS, and the starting point decides which one is found.
 
-The standard remedy is **restarts**: run K-means several times and keep the result with the lowest RSS. This is sound, since RSS is the quantity K-means is trying to minimize and the only one available when there are no labels. It does not guarantee the clustering a person would prefer. Of the ten random runs, the one with the lowest RSS had purity 0.788, good but not the best of the ten.
+The standard remedy is **restarts**: run k-means several times and keep the result with the lowest RSS. This is sound, since RSS is the quantity k-means is trying to minimize and the only one available when there are no labels. It does not guarantee the clustering a person would prefer. Of the ten random runs, the one with the lowest RSS had purity 0.788, good but not the best of the ten.
 
 ## k-means++
 
@@ -37,11 +37,11 @@ Random starting points can fall close together, in one dense region, leaving oth
 
 $$P(x \text{ is chosen next}) = \frac{D(x)^2}{\sum_{x'} D(x')^2}.$$
 
-Points far from all existing centroids are therefore likely to be picked, and a point that is already a centroid has $D(x) = 0$ and cannot be picked again. Arthur and Vassilvitskii (2007, Theorem 3.1) proved that the expected RSS of this seeding alone, before any K-means iterations, is at most $8(\ln K + 2)$ times the optimum, a guarantee random initialization lacks; the iterations that follow can only lower it.
+Points far from all existing centroids are therefore likely to be picked, and a point that is already a centroid has $D(x) = 0$ and cannot be picked again. Arthur and Vassilvitskii (2007, Theorem 3.1) proved that the expected RSS of this seeding alone, before any k-means iterations, is at most $8(\ln K + 2)$ times the optimum, a guarantee random initialization lacks; the iterations that follow can only lower it.
 
 ### k-means++ on the small examples
 
-[[k-means|The K-means algorithm]] gives two small cases where the starting points decide the outcome, and k-means++ can be worked out exactly on both.
+[[k-means|The k-means algorithm]] gives two small cases where the starting points decide the outcome, and k-means++ can be worked out exactly on both.
 
 **The rectangle.** Four points at $(0, 0)$, $(0, 2)$, $(6, 0)$ and $(6, 2)$, with $K = 2$. K-means ends in the bad top-and-bottom clustering (RSS 36, against 4 for the left-and-right one) exactly when both seeds are on the same side. Random seeding picks two of the four points, and 2 of the 6 possible pairs are on the same side, so it fails with probability $1/3$. With k-means++, suppose the first seed is $(0, 0)$. The squared distances to the other points are
 
@@ -83,7 +83,7 @@ The comparison above rests on ten runs of each kind, and the extremes of ten run
 
 On this collection, k-means++ does **not** find tighter clusterings than random seeding. Its median RSS over these 30 runs is slightly higher, and over a larger set of 150 runs of each kind the two RSS distributions are practically identical (medians 6,567 and 6,568, and a Mann-Whitney test finds no difference, $p = 0.70$). Both methods reached the same lowest RSS, 6,526.9, in some run. The guarantee of Arthur and Vassilvitskii bounds how bad the seeding can be in expectation; it does not promise an improvement on a collection where random seeds already do well, as they evidently do here with six clusters and categories of very unequal size. What k-means++ did change here is the kind of local minimum found: its median NMI and adjusted Rand index are higher, so its clusterings agree somewhat better with the categories at the same RSS.
 
-**Restarts** were measured the same way. For each of 30 replicates, K-means was run $r$ times from different seeds and the lowest-RSS result kept:
+**Restarts** were measured the same way. For each of 30 replicates, k-means was run $r$ times from different seeds and the lowest-RSS result kept:
 
 | Seeding | Restarts $r$ | RSS | NMI | Adjusted Rand |
 |---|---|---|---|---|
@@ -100,7 +100,7 @@ Restarts do their job: keeping the best of five runs lowers the median RSS by ab
 
 None of this makes restarts or k-means++ a mistake. Without labels, RSS is the only guide, and both reliably find low-RSS clusterings. The experiment shows what that objective means on a particular collection: tight clusters, not necessarily the categories a person had in mind.
 
-## What K-means found
+## What k-means found
 
 The lowest-RSS k-means++ clustering, as a contingency table of clusters against categories:
 
@@ -113,9 +113,9 @@ The lowest-RSS k-means++ clustering, as a contingency table of clusters against 
 | 5 | 513 | 0 | 0 | 0 | 0 | 0 |
 | 6 | 779 | 221 | 279 | 326 | 305 | 268 |
 
-K-means divided `earn` into four nearly pure clusters and put all of `trade`, nearly all of `money-fx` and `interest`, and three quarters of `crude` together in one. The highest-weighted terms of each centroid show why. The four `earn` clusters are dividend announcements (`qtly`, `div`, `payout`), results reporting a loss, and two kinds of results tables, one marked by `st` and `qtr` (from "1st qtr", once the digits are stripped) and one by `nine` and `mth` (nine-month figures). These are formulaic notices with distinctive vocabularies, which K-means separates easily. The mixed cluster's top terms are `rate`, `billion`, `bank`, `trade`, and `market`, the shared language of economic news.
+K-means divided `earn` into four nearly pure clusters and put all of `trade`, nearly all of `money-fx` and `interest`, and three quarters of `crude` together in one. The highest-weighted terms of each centroid show why. The four `earn` clusters are dividend announcements (`qtly`, `div`, `payout`), results reporting a loss, and two kinds of results tables, one marked by `st` and `qtr` (from "1st qtr", once the digits are stripped) and one by `nine` and `mth` (nine-month figures). These are formulaic notices with distinctive vocabularies, which k-means separates easily. The mixed cluster's top terms are `rate`, `billion`, `bank`, `trade`, and `market`, the shared language of economic news.
 
-From K-means's point of view, this is a good clustering. Here, splitting a large, internally varied category lowered RSS more than separating four small categories with overlapping vocabulary. The clusters are coherent. They are just not the categories the Reuters editors chose. This is the general difficulty of judging a clustering against labels, taken up in [[clustering-evaluation|evaluating clusterings]].
+From k-means's point of view, this is a good clustering. Here, splitting a large, internally varied category lowered RSS more than separating four small categories with overlapping vocabulary. The clusters are coherent. They are just not the categories the Reuters editors chose. This is the general difficulty of judging a clustering against labels, taken up in [[clustering-evaluation|evaluating clusterings]].
 
 ## Choosing K
 
@@ -144,19 +144,19 @@ K-means uses Euclidean distance, which adds up squared differences in each featu
 
 The [[goodreads-reviewer-clustering|Goodreads reviewer clustering]] shows what happens otherwise. Its features were average review length, as recorded in the dataset (most likely in characters), with values in the thousands, and three features on scales of a few units to about ten. Length accounted for more than 99.99 percent of the distances, and the clusters became bands of review length.
 
-## Spherical K-means
+## Spherical k-means
 
-For text, what matters is usually the direction of a document vector, not its length. Standard K-means on unit vectors produces centroids that are shorter than unit length, since the mean of unit vectors pointing in different directions is shorter than any of them. **Spherical K-means** (Dhillon and Modha, 2001) normalizes each centroid back to unit length after the update step and assigns documents by cosine similarity to the centroids. It maximizes the total cosine similarity between documents and their centroids. Standard K-means on unit vectors assigns a document by its Euclidean distance to centroids of varying length, which is not the same as assigning by cosine, so the two can produce different clusterings.
+For text, what matters is usually the direction of a document vector, not its length. Standard k-means on unit vectors produces centroids that are shorter than unit length, since the mean of unit vectors pointing in different directions is shorter than any of them. **Spherical k-means** (Dhillon and Modha, 2001) normalizes each centroid back to unit length after the update step and assigns documents by cosine similarity to the centroids. It maximizes the total cosine similarity between documents and their centroids. Standard k-means on unit vectors assigns a document by its Euclidean distance to centroids of varying length, which is not the same as assigning by cosine, so the two can produce different clusterings.
 
 A two-dimensional example shows how much shorter centroids get and why it matters. The mean of two orthogonal unit vectors, $(1, 0)$ and $(0, 1)$, is $(0.5, 0.5)$, of length $0.707$; a cluster whose members point in many directions has a centroid shorter still. For a unit document $\vec{x}$ and a centroid $\vec{\mu}$ at angle $\theta$,
 
 $$\lvert \vec{x} - \vec{\mu} \rvert^2 = 1 + \lvert \vec{\mu} \rvert^2 - 2 \lvert \vec{\mu} \rvert \cos\theta,$$
 
-which depends on the centroid's length as well as its direction. Take $\vec{x} = (1, 0)$, a short centroid $\vec{\mu}_1 = (0.3, 0)$ pointing exactly along it, and a unit-length centroid $\vec{\mu}_2$ at 35°. By cosine, $\vec{\mu}_1$ is the better match, 1 against 0.819. By squared distance, $\vec{\mu}_2$ is nearer, 0.362 against 0.490 (rounded to three decimals). Standard K-means sends the document to $\vec{\mu}_2$, and spherical K-means to $\vec{\mu}_1$. In general, standard K-means on text favors the tight clusters, whose centroids are long, over loose ones pointing the same way.
+which depends on the centroid's length as well as its direction. Take $\vec{x} = (1, 0)$, a short centroid $\vec{\mu}_1 = (0.3, 0)$ pointing exactly along it, and a unit-length centroid $\vec{\mu}_2$ at 35°. By cosine, $\vec{\mu}_1$ is the better match, 1 against 0.819. By squared distance, $\vec{\mu}_2$ is nearer, 0.362 against 0.490 (rounded to three decimals). Standard k-means sends the document to $\vec{\mu}_2$, and spherical k-means to $\vec{\mu}_1$. In general, standard k-means on text favors the tight clusters, whose centroids are long, over loose ones pointing the same way.
 
 ## Summary
 
-- Run K-means several times and keep the lowest RSS, but expect clusterings with similar RSS to differ substantially.
+- Run k-means several times and keep the lowest RSS, but expect clusterings with similar RSS to differ substantially.
 - k-means++ seeding guards against seeds bunched in one region, at almost no cost, and is the default in widely used libraries such as scikit-learn. On Reuters it did not lower RSS compared with random seeds, but it found clusterings closer to the categories.
 - Keeping the lowest RSS of several runs lowers RSS reliably; on Reuters it also lowered agreement with the categories.
 - RSS always decreases with $K$, so $K$ must come from a knee, a penalty, or the application.

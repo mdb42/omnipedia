@@ -1,6 +1,6 @@
 ---
 title: Integral Domains and Fields
-summary: The commutative rings in which products of nonzero elements are nonzero (integral domains) and in which every nonzero element can be inverted (fields). Proofs that every field is an integral domain, that a ring is an integral domain exactly when nonzero factors can be cancelled, and that every finite integral domain is a field; the rings Z_n[i] of Gaussian integers modulo n as a running example, with a field of nine elements and the theorem that Z_p[i] is a field exactly when -1 has no square root modulo p, which for an odd prime p happens exactly when p leaves remainder 3 on division by 4.
+summary: The commutative rings in which products of nonzero elements are nonzero (integral domains) and in which every nonzero element can be inverted (fields). Proofs that every field is an integral domain, that a ring is an integral domain exactly when nonzero factors can be canceled, and that every finite integral domain is a field; the rings Z_n[i] of Gaussian integers modulo n as a running example, with a field of nine elements and the theorem that Z_p[i] is a field exactly when -1 has no square root modulo p, which for an odd prime p happens exactly when p leaves remainder 3 on division by 4.
 tags: abstract algebra, rings, integral domains, fields, cancellation, zero divisors, finite fields, proofs
 topic: rings
 ---
@@ -64,7 +64,7 @@ So $\mathbb{Z}$ and $\mathbb{Z}[i]$, which sit inside the field $\mathbb{C}$ and
 
 ## Cancellation
 
-In ordinary algebra a nonzero factor can be cancelled from both sides of an equation. In $\mathbb{Z}_{21}$ it cannot always: $14 \cdot 1 = 14$ and $14 \cdot 4 = 56 = 14$, but $1 \neq 4$. Cancellation is exactly the property that defines integral domains, phrased differently.
+In ordinary algebra a nonzero factor can be canceled from both sides of an equation. In $\mathbb{Z}_{21}$ it cannot always: $14 \cdot 1 = 14$ and $14 \cdot 4 = 56 = 14$, but $1 \neq 4$. Cancellation is exactly the property that defines integral domains, phrased differently.
 
 **Theorem.** Let $R$ be a commutative ring with identity $1_R \neq 0_R$. Then $R$ is an integral domain if and only if cancellation holds: whenever $a \neq 0$ and $ab = ac$, then $b = c$.
 
@@ -74,7 +74,7 @@ $$a(b - c) = ab - ac = 0$$
 
 by the rules of signs. Since $a \neq 0$ and $R$ has no zero divisors, $b - c = 0$, that is, $b = c$.
 
-Conversely, suppose cancellation holds, and let $ab = 0$. If $a = 0$ we are done. If $a \neq 0$, write the equation as $ab = a \cdot 0$, which is true because $a \cdot 0 = 0$. Cancelling $a$ gives $b = 0$. $\blacksquare$
+Conversely, suppose cancellation holds, and let $ab = 0$. If $a = 0$ we are done. If $a \neq 0$, write the equation as $ab = a \cdot 0$, which is true because $a \cdot 0 = 0$. Canceling $a$ gives $b = 0$. $\blacksquare$
 
 The first half is the course text's Theorem 3.7, and the equivalence is Judson's Proposition 16.2.4.
 
@@ -112,7 +112,7 @@ The norm $N(a + bi) = a^2 + b^2$, now an element of $\mathbb{Z}_n$, is still mul
 
 $$(2 + i)(2 - i) = 4 - i^2 = 4 + 1 = 5 = 0.$$
 
-The script finds 8 zero divisors and 16 units among the 24 nonzero elements of $\mathbb{Z}_5[i]$; every nonzero element is one or the other. Cancellation fails accordingly: $(2 + i) \cdot 1 = 2 + i$ and $(2 + i)(3 + 4i) = 2 + 11i = 2 + i$, but $1 \neq 3 + 4i$. The difference of the two cancelled factors, $(3 + 4i) - 1 = 2 + 4i = 2 - i$, is the partner that $2 + i$ sends to zero.
+The script finds 8 zero divisors and 16 units among the 24 nonzero elements of $\mathbb{Z}_5[i]$; every nonzero element is one or the other. Cancellation fails accordingly: $(2 + i) \cdot 1 = 2 + i$ and $(2 + i)(3 + 4i) = 2 + 11i = 2 + i$, but $1 \neq 3 + 4i$. The difference of the two canceled factors, $(3 + 4i) - 1 = 2 + 4i = 2 - i$, is the partner that $2 + i$ sends to zero.
 
 {{figure: z3i-z5i.svg | Left: the multiplication table of Z_3[i], the Gaussian integers modulo 3. Only row 0 and column 0 contain zeros, and every other row contains exactly one 1 (blue), so every nonzero element has an inverse: Z_3[i] is a field with 9 elements. Right: the 25 x 25 multiplication table of Z_5[i], marking only products equal to 0 (orange) and 1 (blue). The rows with orange cells away from the edge, such as the row of 2 + i, belong to the 8 zero divisors; they contain no 1.}}
 
@@ -182,7 +182,7 @@ Conversely, suppose $x^2 = -1$ in $\mathbb{Z}_p$. Then $x \neq 1$ and $x \neq -1
 
 $$Q_a = \{a, \; xa, \; -a, \; -xa\}.$$
 
-Its four elements are different: two of them being equal would mean, after cancelling the nonzero factor $a$ in the field $\mathbb{Z}_p$, that $1 = x$, $1 = -1$, $1 = -x$ or $x = -x$, and each of these is impossible ($x = -x$ would give $2x = 0$, so $x = 0$, but $0^2 \neq -1$). Each $Q_a$ consists of nonzero elements, and multiplying its elements by $x$ or by $-1$ gives elements of $Q_a$ again, because $x \cdot xa = -a$ and $x \cdot (-xa) = a$. So if $b$ lies in $Q_a$, then $xb$, $-b$ and $-xb$ lie in $Q_a$ too, and $Q_b = Q_a$, since both sets have four elements: for example $b = xa$ gives $Q_b = \{xa, -a, -xa, a\}$. Hence two of these sets are either equal or disjoint, and they split the $p - 1$ nonzero elements of $\mathbb{Z}_p$ into disjoint blocks of four, as in [[equivalence-relations-and-partitions|a partition]]. Therefore $4 \mid p - 1$, that is, $p \equiv 1 \pmod 4$.
+Its four elements are different: two of them being equal would mean, after canceling the nonzero factor $a$ in the field $\mathbb{Z}_p$, that $1 = x$, $1 = -1$, $1 = -x$ or $x = -x$, and each of these is impossible ($x = -x$ would give $2x = 0$, so $x = 0$, but $0^2 \neq -1$). Each $Q_a$ consists of nonzero elements, and multiplying its elements by $x$ or by $-1$ gives elements of $Q_a$ again, because $x \cdot xa = -a$ and $x \cdot (-xa) = a$. So if $b$ lies in $Q_a$, then $xb$, $-b$ and $-xb$ lie in $Q_a$ too, and $Q_b = Q_a$, since both sets have four elements: for example $b = xa$ gives $Q_b = \{xa, -a, -xa, a\}$. Hence two of these sets are either equal or disjoint, and they split the $p - 1$ nonzero elements of $\mathbb{Z}_p$ into disjoint blocks of four, as in [[equivalence-relations-and-partitions|a partition]]. Therefore $4 \mid p - 1$, that is, $p \equiv 1 \pmod 4$.
 
 The last sentence of the theorem follows from the previous theorem, since an odd prime leaves remainder 1 or 3 on division by 4. $\blacksquare$
 

@@ -7,7 +7,7 @@ topic: data-science
 
 A least-squares line can be computed for any set of points with at least two distinct input values. The formulas of [[simple-linear-regression|Simple Linear Regression]] always return a slope, an intercept, standard errors and a $p$-value, whether or not the data resemble the model those numbers assume. The line itself is defined without any assumptions: it is the line with the smallest residual sum of squares. But everything said about its uncertainty, the standard errors, confidence intervals, prediction intervals and tests, is derived from a model of how the data were generated, and is only as good as that model.
 
-This article states the assumptions, shows how to check each one with plots of the residuals, and measures what goes wrong when one fails. The running examples are the regression of disease progression on body mass index (BMI) for 442 diabetes patients (Efron, Hastie, Johnstone and Tibshirani, 2004), whose least-squares line is $\widehat{\text{progression}} = -117.77 + 10.233 \times \text{BMI}$, and Anscombe's (1973) four data sets, introduced in [[introduction-to-regression|Introduction to Regression]]. A seeded simulation then shows, for each kind of failure, how often the textbook 95% interval for the slope actually contains the true slope.
+This article states the assumptions, shows how to check each one with plots of the residuals, and measures what goes wrong when one fails. The running examples are the regression of disease progression on body mass index (BMI) for 442 diabetes patients (Efron, Hastie, Johnstone and Tibshirani, 2004), whose least-squares line is $\widehat{\text{progression}} = -117.77 + 10.233 \times \text{BMI}$, and Anscombe's (1973) four datasets, introduced in [[introduction-to-regression|Introduction to Regression]]. A seeded simulation then shows, for each kind of failure, how often the textbook 95% interval for the slope actually contains the true slope.
 
 ## The model behind the numbers
 
@@ -57,7 +57,7 @@ Among the four mathematical assumptions, the order matters in practice. If the f
 
 Two plots do most of the work. The **residuals-versus-fitted plot** puts $\hat{y}_i$ on the horizontal axis and $e_i$ on the vertical, with a reference line at zero. With one input, plotting against $x$ shows the same pattern, but plotting against the fitted values carries over unchanged to models with many inputs. If the assumptions hold, the points form a horizontal band of even width around zero, with no curve, no funnel and no clusters. The **normal Q-Q plot** sorts the residuals and plots them against the quantiles a normal sample of the same size would have; if the residuals are close to normal, the points fall close to a straight line.
 
-{{figure: residual-patterns.svg | Residual plots from four synthetic data sets, each fitted with a straight line, showing the characteristic sign of each failure. A U-shape means the form is wrong. A funnel means the variance grows with the fitted value. Long runs of residuals on one side of zero, plotted in time order, mean the errors are correlated. A few residuals far from the rest suggest heavy-tailed errors.}}
+{{figure: residual-patterns.svg | Residual plots from four synthetic datasets, each fitted with a straight line, showing the characteristic sign of each failure. A U-shape means the form is wrong. A funnel means the variance grows with the fitted value. Long runs of residuals on one side of zero, plotted in time order, mean the errors are correlated. A few residuals far from the rest suggest heavy-tailed errors.}}
 
 ### Linearity
 
@@ -97,7 +97,7 @@ An outlier is a reason to investigate, not to delete. It may be a recording erro
 
 ## What a failure costs: a simulation
 
-How much does each failure matter? The question can be answered directly by simulating data where the truth is known. Each scenario below generates 10,000 data sets of $n = 30$ points with inputs drawn uniformly between 0 and 1 and a true line $y = 1 + 2x$, fits a least-squares line to each, and records whether the usual 95% interval for the slope, $b_1 \pm t_{0.975,\,28}\,\mathrm{SE}(b_1)$, contains the true slope 2. If the interval is right, it should do so 95% of the time. The errors differ by scenario:
+How much does each failure matter? The question can be answered directly by simulating data where the truth is known. Each scenario below generates 10,000 datasets of $n = 30$ points with inputs drawn uniformly between 0 and 1 and a true line $y = 1 + 2x$, fits a least-squares line to each, and records whether the usual 95% interval for the slope, $b_1 \pm t_{0.975,\,28}\,\mathrm{SE}(b_1)$, contains the true slope 2. If the interval is right, it should do so 95% of the time. The errors differ by scenario:
 
 - **All assumptions hold:** independent standard normal errors.
 - **Variance grows with $x$:** normal errors with standard deviation $2x$.
@@ -117,7 +117,7 @@ How much does each failure matter? The question can be answered directly by simu
 
 In every scenario the average estimated slope is within 0.013 of the true value 2, so least squares remains unbiased in all of them. What fails is the reported uncertainty.
 
-- **Correlated errors are the most damaging.** The slope actually varies with a standard deviation of 1.509 across data sets, but its reported standard error averages 0.497, three times too small, and the nominal 95% interval contains the truth only half the time. HC3 does not help, because it corrects for unequal variance, not dependence.
+- **Correlated errors are the most damaging.** The slope actually varies with a standard deviation of 1.509 across datasets, but its reported standard error averages 0.497, three times too small, and the nominal 95% interval contains the truth only half the time. HC3 does not help, because it corrects for unequal variance, not dependence.
 - **Unequal variance** costs a few points of coverage, 0.921 instead of 0.95, and the HC3 interval brings it to 0.937.
 - **Non-normal errors** barely matter for the slope's interval at $n = 30$: coverage is 0.950 for heavy tails and 0.954 for skewed errors. The heavy tails make the slope less precise, an actual standard deviation of 1.118 against 0.652 with normal errors, but the reported standard error tracks that loss.
 

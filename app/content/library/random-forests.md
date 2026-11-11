@@ -141,7 +141,7 @@ The OOB $R^2$ values (0.425, 0.453 and 0.445 for $m = 10$, 3 and 1) are close to
 
 A random forest keeps most of what makes trees convenient: no scaling of inputs, natural handling of interactions and of several classes, and few assumptions about the form of the relationship. It adds stability and accuracy, works well with default settings, gives an error estimate for free, and grows its trees independently, so they can be built in parallel. Breiman (2001) also reported that forests were "relatively robust to outliers and noise".
 
-The costs are the loss of the single interpretable tree, a model that is large to store and slower to evaluate (500 trees of about 21 leaves each for the breast cancer forest, against one tree of 22), and the limitations it inherits from trees: like every tree, a forest predicts a constant beyond the range of its training data, and a forest of deep trees can still fit noise in small data sets. The main alternative ensemble of trees is [[boosting]], which grows trees in sequence, each correcting the errors of those before, rather than independently.
+The costs are the loss of the single interpretable tree, a model that is large to store and slower to evaluate (500 trees of about 21 leaves each for the breast cancer forest, against one tree of 22), and the limitations it inherits from trees: like every tree, a forest predicts a constant beyond the range of its training data, and a forest of deep trees can still fit noise in small datasets. The main alternative ensemble of trees is [[boosting]], which grows trees in sequence, each correcting the errors of those before, rather than independently.
 
 ## In Python
 

@@ -33,6 +33,7 @@ BANNED = re.compile(r'\b(delv(?:e|es|ed|ing)|realms?|landscapes?|journeys?|tapes
                     r'pivotal|moreover|furthermore)\b', re.I)
 BANNED_OK = re.compile(r'(?:fitness|adaptive)[\s-]+$', re.I)  # technical terms allowed by the style guide
 _URL = re.compile(r'https?://\S+|\]\([^)]*\)')
+_LINK_TARGET = re.compile(r'\[\[[^\]|]*')
 _CONTROL = re.compile(r'[\x00-\x08\x0b\x0c\x0e-\x1f\t]|\r(?!\n)')
 _LIST_SHALLOW = re.compile(r'^ {1,3}(?:[-*+]|\d+\.) ')
 _SHORTCODE_START = re.compile(r'\{\{\s*(?:figure|video|demo|artifact)\b')
@@ -249,6 +250,7 @@ def check_terms(page, raw, ctx):
         for ln, line, in_refs in _lines(raw):
             if in_refs:
                 continue
+            line = _LINK_TARGET.sub(lambda m: FILL * len(m.group(0)), line)  # [[tf-idf|...]]: a slug, not prose
             for v, pat in group['patterns']:
                 for m in pat.finditer(line):
                     if group['case_only'].get(v) and _SENTENCE_START.search(line[:m.start()]):

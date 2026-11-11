@@ -56,11 +56,11 @@ clipped to $f_1 = 1$ when this exceeds 1, which happens for every $w \le 1/3$. W
 
 ### Units decide what a weight means
 
-A weight multiplies a quantity measured in some unit, so the same weight means different things in different units. The [[pareto-dominance|cantilever beam]] shows this. Its front is $f_2 = K / f_1^2$ with $K = 0.3940$, weight $f_1$ in kilograms between 0.4394 and 3.0631, and deflection $f_2$ in millimetres. Minimizing $w f_1 + (1 - w) K / f_1^2$, the derivative $w - 2(1 - w) K / f_1^3$ vanishes at
+A weight multiplies a quantity measured in some unit, so the same weight means different things in different units. The [[pareto-dominance|cantilever beam]] shows this. Its front is $f_2 = K / f_1^2$ with $K = 0.3940$, weight $f_1$ in kilograms between 0.4394 and 3.0631, and deflection $f_2$ in millimeters. Minimizing $w f_1 + (1 - w) K / f_1^2$, the derivative $w - 2(1 - w) K / f_1^3$ vanishes at
 
 $$f_1 = \left( \frac{2 (1 - w) K}{w} \right)^{1/3},$$
 
-clipped to the front's range. Measuring weight in grams multiplies $f_1$ by 1000 inside the sum, which divides the expression in the brackets by 1000. Normalizing each objective by its range on the front, as described in [[pareto-dominance|Pareto dominance]], multiplies the expression in the brackets by the ratio of the weight range to the deflection range, $2.6237 / 1.9989 = 1.3126$. The script `tools/experiments/evolution/scalarization_beam.py` evaluates the closed form and confirms each value by direct search over 2,000,001 evenly spaced beam weights $f_1$ along the front. Whatever units the sum uses, the table reports the chosen beam in kilograms and millimetres, rounded to four decimals:
+clipped to the front's range. Measuring weight in grams multiplies $f_1$ by 1000 inside the sum, which divides the expression in the brackets by 1000. Normalizing each objective by its range on the front, as described in [[pareto-dominance|Pareto dominance]], multiplies the expression in the brackets by the ratio of the weight range to the deflection range, $2.6237 / 1.9989 = 1.3126$. The script `tools/experiments/evolution/scalarization_beam.py` evaluates the closed form and confirms each value by direct search over 2,000,001 evenly spaced beam weights $f_1$ along the front. Whatever units the sum uses, the table reports the chosen beam in kilograms and millimeters, rounded to four decimals:
 
 | $w$ | kg and mm: weight, deflection | normalized: weight, deflection | g and mm: weight |
 |---|---|---|---|
@@ -72,7 +72,7 @@ clipped to the front's range. Measuring weight in grams multiplies $f_1$ by 1000
 
 Kilograms and normalized units give similar answers here, because the two objectives happen to have ranges of similar size. In grams, the weight term swamps the deflection term, and every $w$ from 0.0092 upward returns the lightest beam. Nothing about the beam changed; only the unit did. Normalizing before weighting removes the dependence on units, but the weights still express a trade-off between normalized quantities, which a decision maker has to interpret.
 
-{{figure: beam-units.svg | The beam's Pareto front with the weighted-sum solutions for w = 0.1, 0.3, 0.5, 0.7 and 0.9. In kilograms and millimetres (circles, labelled with w) and in normalized units (squares) the five weights spread along the front. With weight measured in grams, all five land on the lightest beam (triangle).}}
+{{figure: beam-units.svg | The beam's Pareto front with the weighted-sum solutions for w = 0.1, 0.3, 0.5, 0.7 and 0.9. In kilograms and millimeters (circles, labeled with w) and in normalized units (squares) the five weights spread along the front. With weight measured in grams, all five land on the lightest beam (triangle).}}
 
 ## The ε-constraint method
 
@@ -84,7 +84,7 @@ Its results (Miettinen, 1999, Part II, §3.2): every minimizer is weakly Pareto 
 
 On the nonconvex front $f_2 = 1 - f_1^2$, keeping $f_2$ and bounding $f_1 \le 0.5$ asks for the lowest $f_2$ among points with $f_1$ at most 0.5. Since $f_2$ falls as $f_1$ rises along the front, the answer sits on the bound: $(0.5, 0.75)$, a point in the middle of the stretch that no weighted sum can reach.
 
-{{figure: epsilon-constraint.svg | The ε-constraint method on the nonconvex ZDT2 front with ε = 0.5. The constraint f1 ≤ 0.5 removes the grey part of objective space, and minimizing f2 over what remains moves straight down the line f1 = 0.5 to the front at (0.5, 0.75).}}
+{{figure: epsilon-constraint.svg | The ε-constraint method on the nonconvex ZDT2 front with ε = 0.5. The constraint f1 ≤ 0.5 removes the gray part of objective space, and minimizing f2 over what remains moves straight down the line f1 = 0.5 to the front at (0.5, 0.75).}}
 
 The constraint form is also how engineers often state the problem in the first place. For the [[pareto-dominance|cantilever beam]], "the lightest beam that deflects at most $\varepsilon$" keeps weight as the objective and bounds deflection. On the front $f_2 = 0.3940 / f_1^2$, the bound is active at the optimum, so the answer is $f_1 = \sqrt{0.3940 / \varepsilon}$, and the diameter at $l = 200$ mm follows from the weight. From `scalarization_beam.py`:
 

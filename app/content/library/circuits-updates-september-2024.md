@@ -35,7 +35,7 @@ In the top-scoring head, about 80% of ordinal tokens map most strongly to their 
 
 ### Independent components analysis of heads
 
-Because both successor heads mixed succession with category membership, the team looked for shared patterns across all heads ("Independent Components Analysis"). It flattened and stacked every head's ordinal matrix and applied ICA, chosen because component loadings were expected to be sparse and heavy-tailed rather than Gaussian, and somewhat independent, allowing for heads to share functions in superposition. Each component acts as a "meta-head", and each real head is a weighted sum of components. The item notes dictionary learning would also be plausible, and would separate some behaviours that ICA merges.
+Because both successor heads mixed succession with category membership, the team looked for shared patterns across all heads ("Independent Components Analysis"). It flattened and stacked every head's ordinal matrix and applied ICA, chosen because component loadings were expected to be sparse and heavy-tailed rather than Gaussian, and somewhat independent, allowing for heads to share functions in superposition. Each component acts as a "meta-head", and each real head is a weighted sum of components. The item notes dictionary learning would also be plausible, and would separate some behaviors that ICA merges.
 
 Three kinds of component stand out: a succession component with some bleed between related lists (1 to 2, "two" or "second"); an induction component that repeats the token, with similar bleed (Monday to Monday or "Mon"); and category components, for example one that maps every English number and numeral to a near-uniform mix of small numbers while making each Roman numeral suppress all Roman numerals. The authors call these descriptions not entirely clean. The heads that scored highest by weight inspection also had the largest coefficients on the succession component.
 
@@ -62,7 +62,7 @@ The authors present this as a possible answer to the feature coverage problem: S
 ## Limitations and open questions
 
 - **One small model for successor heads.** The replication uses one 18-layer model, and the authors list unanswered questions about the contexts in which the heads are used.
-- **Disagreeing methods.** Attribution agreed poorly with the other three methods except on the top head, and the reason is not analysed.
+- **Disagreeing methods.** Attribution agreed poorly with the other three methods except on the top head, and the reason is not analyzed.
 - **Thin reporting on oversampling.** The bioweapons item is four short paragraphs long, with no numbers, no description of the synthetic data, and no comparison of other features before and after; whether oversampling one topic costs coverage of others is not discussed.
 
 ## Research questions

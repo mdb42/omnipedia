@@ -57,7 +57,10 @@ The whitepaper is general rather than a description of Anthropic's systems.
 
 ## How it connects
 
-This item is about infrastructure security and is not connected by either document to other notes in the library. The post links to Anthropic's ASL-3 activation announcement for the egress bandwidth controls it mentions.
+This item is about infrastructure security, and neither document links to other notes in the library. The nearest notes are:
+
+- **ASL-3.** The post links to Anthropic's ASL-3 activation announcement, which has no note here, for the egress bandwidth controls it mentions. [[claude-opus-4-and-sonnet-4-system-card|The Claude Opus 4 and Sonnet 4 system card]] records the deployment decision of the same period: Claude Opus 4 under the ASL-3 Standard (May 2025).
+- **User privacy.** [[clio-privacy-preserving-insights|Clio]] protects users' privacy at a different point: in the analysis of conversations after the fact, where analysts see only aggregate patterns, rather than during inference.
 
 ## References
 

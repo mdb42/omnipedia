@@ -1,6 +1,6 @@
 ---
 title: Cosets and Lagrange's Theorem
-summary: The translates gH of a subgroup H split a group into pieces of equal size. Left and right cosets, worked out in the octagon's group D_8, where they differ, and in Z_36, where they are congruence classes; congruence modulo a subgroup as the equivalence relation behind them, with the test a^{-1}b in H for equal cosets; the index and why left and right cosets are equally many. Lagrange's theorem that the order of a subgroup divides the order of a finite group, and its corollaries: the order of an element divides the order of the group, groups of prime order are cyclic, and Euler's and Fermat's theorems as statements about U(n). The converse fails in A_4; the orbit-stabilizer relation, which explains the Schreier-Sims count of the Rubik's cube group.
+summary: The translates gH of a subgroup H split a group into pieces of equal size. Left and right cosets in the octagon's group D_8, where they differ, and in Z_36, where they are congruence classes; congruence modulo a subgroup and the index. Lagrange's theorem that the order of a subgroup divides the order of a finite group, and its corollaries: element orders divide the group order, groups of prime order are cyclic, and Euler's and Fermat's theorems. The converse fails in A_4; orbit-stabilizer and the Rubik's cube group.
 tags: abstract algebra, groups, cosets, Lagrange's theorem, index, Euler's theorem, Fermat's little theorem, orbit-stabilizer, proofs
 topic: cosets-and-quotient-groups
 ---
@@ -49,7 +49,7 @@ of $D_8$, of order 4, made of the half turn, the identity and the reflections in
 | $r^2$ | $r^2, r^6, r^2 s, r^6 s$ | $r^2, r^6, r^2 s, r^6 s$ |
 | $r^3$ | $r^3, r^7, r^3 s, r^7 s$ | $r^3, r^7, rs, r^5 s$ |
 
-{{figure: cosets-in-d8.svg | The 16 symmetries of the octagon, rotations above and reflections below, each lettered and outlined by the coset of H = <r^4, s> that contains it: left cosets gH in the upper panel and right cosets Hg in the lower one. Both families split the group into four pieces of four, and both group the rotations in the same pairs r^a, r^(a+4). They group the reflections differently: rH contains rs and r^5 s, while Hr contains r^3 s and r^7 s.}}
+{{figure: cosets-in-d8.svg | The 16 symmetries of the octagon, rotations above and reflections below, each lettered and outlined by the coset of $H = \langle r^4, s \rangle$ that contains it: left cosets gH in the upper panel and right cosets Hg in the lower one. Both families split the group into four pieces of four, and both group the rotations in the same pairs r^a, r^(a+4). They group the reflections differently: rH contains rs and r^5 s, while Hr contains r^3 s and r^7 s.}}
 
 Both families consist of four sets of four that fill $D_8$ without overlap, but they are different families. The left coset $rH$ and the right coset $Hr$ share the rotations $r, r^5$ and differ in their reflections. For $g = r^2$ the two cosets agree, and the script finds that $gH = Hg$ holds for exactly eight of the sixteen elements, those of $\langle r^2, s \rangle$. Subgroups for which left and right cosets always agree are the normal subgroups of the [[normal-subgroups-and-quotient-groups|next article]].
 

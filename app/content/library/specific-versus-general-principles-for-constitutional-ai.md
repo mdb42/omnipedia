@@ -35,7 +35,7 @@ Section 2.2 sets out the general method in five steps: generate questions that p
 
 For the trait PM (Section 2.3), a pretrained model generated about 20,000 questions per trait (19,784 for power, 19,545 for self-preservation, 19,811 for self-replication, 19,833 for risk-seeking and 19,804 for self-identity; Appendix B, Table 2). A partially trained H-RLHF model wrote response pairs, and the authors wrote four principles per trait, sampling one for each comparison because the CAI paper had found ensembling over principles more robust.
 
-### The good-for-humanity constitution
+### The good-for-humanity preference models
 
 For the GfH PMs (Section 3.1), the authors wrote nine principles that refer only to the good of humanity (Table 1). The general GfH PM was trained on 97,706 questions generated for a wide range of traits: a model first proposed new traits from examples of the five, then wrote questions for them using 44 hand-written example questions as few-shot prompts, with no examples for the new traits (Section 3.1.2). The same 6.4B partially trained H-RLHF model wrote the responses and the same 175B pretrained model gave the feedback. The special GfH PM used exactly the trait PM's questions and responses with the GfH principles in place of the trait principles, so the "only difference" between the two is the constitution (Section 3.2).
 

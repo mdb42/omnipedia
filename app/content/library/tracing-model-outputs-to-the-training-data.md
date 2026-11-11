@@ -42,7 +42,7 @@ The post closes with two directions: extending influence functions from pretrain
 The post does not mention several findings and caveats that the paper states:
 
 - the limitations the paper lists in its introduction, which say influence functions approximate a local quantity (the proximal Bregman response function) rather than the effect of retraining, and so would miss nonlinear training phenomena such as the formation of complex circuits (Section 1);
-- that the influence analysis used pretrained models only, while the responses studied came from a fine-tuned assistant, and that the analysed models were smaller than that assistant, so the authors are unsure how far the conclusions carry over (Section 5);
+- that the influence analysis used pretrained models only, while the responses studied came from a fine-tuned assistant, and that the analyzed models were smaller than that assistant, so the authors are unsure how far the conclusions carry over (Section 5);
 - the paper's word-ordering result, which its abstract calls a surprising limitation: influence nearly vanishes when the order of key phrases is flipped (Section 5.3.4);
 - the role-playing analysis, in which the paper reads its results as weak evidence against the hypothesis that the misaligned-AI role-play it studied comes from sophisticated agent representations and planning, and as supporting imitation of training text (Section 5.3.5).
 

@@ -61,7 +61,7 @@ The table also shows a pattern that the averages hide. Recall is above 0.84 for 
 
 ## The threshold and the precision-recall trade-off
 
-A binary classifier usually computes a score and compares it with a threshold. Naive Bayes computes the log odds $\log \hat{P}(c \mid d)/\hat{P}(\bar{c} \mid d)$ and says yes when it is above 0, which corresponds to a posterior probability above 0.5. Nothing requires that threshold. Raising it makes the classifier say yes less often, which usually raises precision and lowers recall, and lowering it does the opposite. Sweeping the threshold over every score traces the classifier's whole range of behaviour, as a ranked list does in [[precision-and-recall|retrieval]]:
+A binary classifier usually computes a score and compares it with a threshold. Naive Bayes computes the log odds $\log \hat{P}(c \mid d)/\hat{P}(\bar{c} \mid d)$ and says yes when it is above 0, which corresponds to a posterior probability above 0.5. Nothing requires that threshold. Raising it makes the classifier say yes less often, which usually raises precision and lowers recall, and lowering it does the opposite. Sweeping the threshold over every score traces the classifier's whole range of behavior, as a ranked list does in [[precision-and-recall|retrieval]]:
 
 {{figure: grain-threshold.svg | The Naive Bayes classifier for grain on the 149 grain stories among the 3,019 test stories. Left: precision, recall and F1 as the threshold on the log odds moves; the default threshold is 0, and a threshold of 17.7 was chosen on a development split. Right: precision against recall over all thresholds, with the two thresholds marked. Moving the threshold from 0 to 17.7 gives up a little recall (0.95 to 0.87) for a large gain in precision (0.57 to 0.75).}}
 

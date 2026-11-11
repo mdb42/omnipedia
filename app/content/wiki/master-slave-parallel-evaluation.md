@@ -16,7 +16,7 @@ Alba and Tomassini (2002), surveying parallel evolutionary algorithms, stress th
 | | Sequential implementation | Parallel implementation |
 |---|---|---|
 | **Panmictic model** (one population, selection sees everyone) | The ordinary [[simple-genetic-algorithm|genetic algorithm]] | Master-slave evaluation |
-| **Structured model** (subpopulations or neighbourhoods) | An island or cellular model run on one processor | An island or cellular model with one processor per deme |
+| **Structured model** (subpopulations or neighborhoods) | An island or cellular model run on one processor | An island or cellular model with one processor per deme |
 
 Master-slave evaluation, in its synchronous form, is a parallel implementation of the panmictic model. Selection still compares every member of the population, and given the same random numbers it produces exactly the same sequence of populations as the sequential algorithm. The only thing that changes is how long each generation takes. Every theoretical result about the sequential algorithm, from [[selection-pressure-and-premature-convergence|takeover times]] to population sizing, carries over unchanged. Cantú-Paz (2000, ch. 3) makes the same point: the theory of simple genetic algorithms applies directly to choosing a master-slave algorithm's search parameters.
 

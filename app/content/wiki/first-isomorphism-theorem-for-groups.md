@@ -1,6 +1,6 @@
 ---
 title: The First Isomorphism Theorem for Groups
-summary: The quotient of a group by the kernel of a homomorphism is isomorphic to the image, proved in full, with the counting rule |G| = |kernel| x |image| for finite groups and a recipe for recognizing quotient groups. Worked cases: Z_36 modulo <9> as Z_9, S_n/A_n and the rotations of D_8 as the group {1, -1}, cyclic groups as quotients of Z, the real numbers modulo the integers as the circle group of angles, and Cayley's theorem in one line. The Rubik's cube group mapped to the positions of its cubies: the image is the 8! 12!/2 arrangements with matching parities, the kernel is the 3^7 2^11 moves that only twist and flip, and their product is the order of the group. Homomorphic images as quotients, and the ring theorem as a consequence of the group theorem.
+summary: The quotient of a group by the kernel of a homomorphism is isomorphic to the image, proved in full, with the counting rule |G| = |kernel| x |image| and a recipe for recognizing quotient groups. Worked cases: Z_36 modulo the multiples of 9 as Z_9, S_n/A_n, cyclic groups as quotients of Z, the reals modulo the integers as the circle group, and Cayley's theorem in one line. The Rubik's cube group mapped to the positions of its cubies, with its order as kernel times image. The ring theorem as a consequence.
 tags: abstract algebra, groups, homomorphisms, kernels, first isomorphism theorem, quotient groups, normal subgroups, Rubik's cube, circle group, proofs
 topic: cosets-and-quotient-groups
 ---

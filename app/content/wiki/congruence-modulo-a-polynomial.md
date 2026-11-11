@@ -1,6 +1,6 @@
 ---
 title: Congruence Modulo a Polynomial
-summary: Two polynomials over a field are congruent modulo p(x) when their difference is a multiple of p(x). The definition and its three equivalent forms, the proof that congruence is an equivalence relation whose classes correspond exactly to the remainders of degree less than deg p, the rules for adding, multiplying and substituting congruences, reduction of high powers, and when a common factor can be cancelled, each proved in parallel with congruence of integers.
+summary: Two polynomials over a field are congruent modulo p(x) when their difference is a multiple of p(x). The definition and its three equivalent forms, the proof that congruence is an equivalence relation whose classes correspond exactly to the remainders of degree less than deg p, the rules for adding, multiplying and substituting congruences, reduction of high powers, and when a common factor can be canceled, each proved in parallel with congruence of integers.
 tags: abstract algebra, polynomials, congruence, polynomial rings, equivalence relations, proofs
 topic: polynomial-congruence-and-field-extensions
 ---
@@ -167,7 +167,7 @@ which the script confirms by direct reduction. This is the computation that foun
 
 ## Cancellation
 
-For integers, a common factor $c$ can be cancelled from a congruence modulo $n$ only at the price of dividing the modulus by $\gcd(c, n)$. Polynomials behave the same way, and the proof is the same.
+For integers, a common factor $c$ can be canceled from a congruence modulo $n$ only at the price of dividing the modulus by $\gcd(c, n)$. Polynomials behave the same way, and the proof is the same.
 
 **Proposition.** Let $k(x) \in F[x]$ be nonzero, let $d(x) = \gcd(k(x), p(x))$, and let $p'(x) = p(x)/d(x)$. Then
 
@@ -175,9 +175,9 @@ $$k(x)f(x) \equiv k(x)g(x) \pmod{p(x)} \quad \text{if and only if} \quad f(x) \e
 
 In particular, if $k(x)$ and $p(x)$ are relatively prime, then $kf \equiv kg \pmod p$ implies $f \equiv g \pmod p$.
 
-*Proof.* Write $k = dk'$ and $p = dp'$. The polynomials $k'$ and $p'$ are relatively prime: by [[polynomial-division-algorithm|Bezout's identity]], $d = ku + pv$ for some $u$ and $v$, that is, $d = d\,(k'u + p'v)$, and cancelling the nonzero factor $d$ (allowed, since $F[x]$ is an [[integral-domains-and-fields|integral domain]]) gives $1 = k'u + p'v$.
+*Proof.* Write $k = dk'$ and $p = dp'$. The polynomials $k'$ and $p'$ are relatively prime: by [[polynomial-division-algorithm|Bezout's identity]], $d = ku + pv$ for some $u$ and $v$, that is, $d = d\,(k'u + p'v)$, and canceling the nonzero factor $d$ (allowed, since $F[x]$ is an [[integral-domains-and-fields|integral domain]]) gives $1 = k'u + p'v$.
 
-Suppose $kf \equiv kg \pmod p$, so $k(f - g) = pm$ for some $m$. Then $dk'(f - g) = dp'm$, and cancelling $d$ gives $k'(f - g) = p'm$. So $p'$ divides $k'(f - g)$, and since $\gcd(p', k') = 1$, the cancellation theorem for polynomials gives $p' \mid f - g$.
+Suppose $kf \equiv kg \pmod p$, so $k(f - g) = pm$ for some $m$. Then $dk'(f - g) = dp'm$, and canceling $d$ gives $k'(f - g) = p'm$. So $p'$ divides $k'(f - g)$, and since $\gcd(p', k') = 1$, the cancellation theorem for polynomials gives $p' \mid f - g$.
 
 Conversely, if $f - g = p'n$, then $k(f - g) = dk'p'n = p\,(k'n)$. $\blacksquare$
 
@@ -185,9 +185,9 @@ With the running example as the modulus: $f(x) = (x^2 - 2)(x^2 + x + 1)$, and th
 
 $$(x^2 - 2)\,x^2 \equiv (x^2 - 2)(-x - 1) \pmod{f(x)}$$
 
-holds because the difference of the two sides is $(x^2 - 2)(x^2 + x + 1) = f(x)$. The common factor $k = x^2 - 2$ has $\gcd(k, f) = x^2 - 2$, so the proposition allows cancellation only down to the modulus $f/(x^2 - 2) = x^2 + x + 1$, giving $x^2 \equiv -x - 1 \pmod{x^2 + x + 1}$, which is true. Cancelling naively would claim $x^2 \equiv -x - 1 \pmod{f}$, which is false: the difference $x^2 + x + 1$ is nonzero of degree 2, less than $\deg f = 4$, so $f$ cannot divide it. The script also checks the proposition by brute force over $\mathbb{Z}_3$, for every monic modulus of degree 1 to 3 and every nonzero $k$ and every $f$ and $g$ of degree less than 3, 739,206 cases in all.
+holds because the difference of the two sides is $(x^2 - 2)(x^2 + x + 1) = f(x)$. The common factor $k = x^2 - 2$ has $\gcd(k, f) = x^2 - 2$, so the proposition allows cancellation only down to the modulus $f/(x^2 - 2) = x^2 + x + 1$, giving $x^2 \equiv -x - 1 \pmod{x^2 + x + 1}$, which is true. Canceling naively would claim $x^2 \equiv -x - 1 \pmod{f}$, which is false: the difference $x^2 + x + 1$ is nonzero of degree 2, less than $\deg f = 4$, so $f$ cannot divide it. The script also checks the proposition by brute force over $\mathbb{Z}_3$, for every monic modulus of degree 1 to 3 and every nonzero $k$ and every $f$ and $g$ of degree less than 3, 739,206 cases in all.
 
-When $p(x)$ is irreducible, its only monic divisors are 1 and its monic associate, so every $k$ not divisible by $p$ is relatively prime to it and can be cancelled. That is the polynomial counterpart of cancellation modulo a prime, and it is the first sign that an irreducible modulus will produce a field.
+When $p(x)$ is irreducible, its only monic divisors are 1 and its monic associate, so every $k$ not divisible by $p$ is relatively prime to it and can be canceled. That is the polynomial counterpart of cancellation modulo a prime, and it is the first sign that an irreducible modulus will produce a field.
 
 ## Parallels with the integers
 

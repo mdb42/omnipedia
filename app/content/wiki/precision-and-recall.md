@@ -104,7 +104,7 @@ The system's strength is recall, so it scores higher when recall is emphasized.
 
 ### F in terms of counts
 
-Substituting $P = TP/(TP + FP)$ and $R = TP/(TP + FN)$ into $F_1$ and cancelling $TP$ gives a form that uses the contingency table directly:
+Substituting $P = TP/(TP + FP)$ and $R = TP/(TP + FN)$ into $F_1$ and canceling $TP$ gives a form that uses the contingency table directly:
 
 $$F_1 = \frac{2\,TP}{2\,TP + FP + FN}, \qquad F_\beta = \frac{(1 + \beta^2)\, TP}{(1 + \beta^2)\, TP + \beta^2 FN + FP}.$$
 

@@ -158,7 +158,7 @@ On real data the right answer is unknown. In a simulation it can be fixed in adv
 
 $$y = 3 x_1 + 1.5 x_2 + 2 x_5 + \varepsilon, \qquad \varepsilon \sim N(0, 3^2).$$
 
-The true model has three inputs; the other seven are irrelevant, though correlated with the relevant ones. For each of 1,000 data sets (seed 742), best subset selection was run and a size chosen by each rule. Each chosen model's expected squared prediction error on new cases was computed exactly from the known distribution. The noise variance, 9, is the floor.
+The true model has three inputs; the other seven are irrelevant, though correlated with the relevant ones. For each of 1,000 datasets (seed 742), best subset selection was run and a size chosen by each rule. Each chosen model's expected squared prediction error on new cases was computed exactly from the known distribution. The noise variance, 9, is the floor.
 
 | Rule | Mean size | Exactly the true model | Mean prediction error |
 |---|---|---|---|
@@ -171,16 +171,16 @@ The true model has three inputs; the other seven are irrelevant, though correlat
 | All ten inputs | 10 | | 11.03 |
 | The true three inputs | 3 | | 9.63 |
 
-{{figure: simulation-sizes.svg | How often each rule chose each model size over 1,000 simulated data sets in which the true model has three inputs (green bar). Adjusted R squared, AIC and Cp lean toward too many inputs; the one-standard-error rule often drops the weakest true input and stops at two; BIC is right most often. The title gives each rule's mean prediction error (noise variance 9).}}
+{{figure: simulation-sizes.svg | How often each rule chose each model size over 1,000 simulated datasets in which the true model has three inputs (green bar). Adjusted R squared, AIC and Cp lean toward too many inputs; the one-standard-error rule often drops the weakest true input and stops at two; BIC is right most often. The title gives each rule's mean prediction error (noise variance 9).}}
 
 The simulation bears out the theory and adds some texture.
 
-- **The light penalties overfit.** Adjusted $R^2$ averaged more than five inputs and found the true model in under 8% of data sets. AIC and $C_p$ averaged more than four, consistent with their tendency toward extra inputs.
+- **The light penalties overfit.** Adjusted $R^2$ averaged more than five inputs and found the true model in under 8% of datasets. AIC and $C_p$ averaged more than four, consistent with their tendency toward extra inputs.
 - **BIC did best on every measure here.** It found the true model most often and had the lowest prediction error. The truth is in the candidate set and is sparse, the situation BIC is designed for. With many small effects and no sparse truth, the comparison can come out the other way.
-- **The one-standard-error rule underfit.** Its models were the simplest, and in 44.7% of data sets it stopped at two inputs, in 418 of those 447 by dropping $x_2$, whose coefficient of 1.5 is half the noise standard deviation. Its prediction error, 10.75, was worse than that of the plain cross-validation minimum, 10.42. Simplicity is not free when a real but weak effect sits near the threshold.
+- **The one-standard-error rule underfit.** Its models were the simplest, and in 44.7% of datasets it stopped at two inputs, in 418 of those 447 by dropping $x_2$, whose coefficient of 1.5 is half the noise standard deviation. Its prediction error, 10.75, was worse than that of the plain cross-validation minimum, 10.42. Simplicity is not free when a real but weak effect sits near the threshold.
 - **Every rule beat the full model**, and none came close to the true model fitted directly, 9.63. Selection costs something: with 60 cases, no rule can reliably separate a coefficient of 1.5 from noise with standard deviation 3.
 
-Forward stepwise selection found a different model from best subset at some size in 39.3% of the data sets, so on correlated inputs the two searches disagree often, even when they agree on the diabetes data at all sizes but one.
+Forward stepwise selection found a different model from best subset at some size in 39.3% of the datasets, so on correlated inputs the two searches disagree often, even when they agree on the diabetes data at all sizes but one.
 
 ## After selection
 

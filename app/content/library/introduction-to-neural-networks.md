@@ -59,7 +59,7 @@ With one hidden layer of $K$ units and an input vector $\mathbf{x}$ of length $p
 
 The output layer depends on the task. For a numerical outcome it is a single unit with no activation, $f(\mathbf{x}) = z$. For a yes-or-no outcome it is one unit with a sigmoid, giving a probability. For $K$ classes it is $K$ units followed by a **softmax**, $p_m = e^{z_m} / \sum_{l} e^{z_l}$, which turns $K$ numbers into $K$ positive probabilities that sum to one (James et al., 2021, eq. 10.13). With a softmax output and the cross-entropy loss, the network is, in Hastie et al.'s words, "exactly a linear logistic regression model in the hidden units" (2009, §11.4).
 
-Stacking layers is a matter of feeding each layer's activations to the next. For a whole data set at once, with the $n$ examples as the rows of a matrix $X$, one hidden layer computes
+Stacking layers is a matter of feeding each layer's activations to the next. For a whole dataset at once, with the $n$ examples as the rows of a matrix $X$, one hidden layer computes
 
 $$A^{(1)} = g\big(X W^{(1)} + \mathbf{1}\mathbf{b}^{(1)\mathsf{T}}\big),$$
 

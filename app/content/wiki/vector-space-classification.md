@@ -107,9 +107,9 @@ The comparison between linear classifiers and kNN illustrates the **bias-varianc
 
 ### Measured on simulated data
 
-The trade-off can be measured where the true distribution is known. Two two-dimensional problems were simulated, each with class A a round Gaussian cloud centred at $(5, 6)$ with standard deviation 0.8:
+The trade-off can be measured where the true distribution is known. Two two-dimensional problems were simulated, each with class A a round Gaussian cloud centered at $(5, 6)$ with standard deviation 0.8:
 
-- **One cloud.** Class B is a similar cloud centred at $(5, 4.2)$. The best possible boundary is the straight line $y = 5.1$, halfway between the centres, and even it misclassifies 13.0 percent of points, because the clouds overlap.
+- **One cloud.** Class B is a similar cloud centered at $(5, 4.2)$. The best possible boundary is the straight line $y = 5.1$, halfway between the centers, and even it misclassifies 13.0 percent of points, because the clouds overlap.
 - **Two clouds.** Class B is split evenly between clouds at $(1.8, 5.2)$ and $(8.2, 5.2)$, like the example above. No straight line separates it from A.
 
 For each problem, 30 training sets of 20 points per class were drawn with seeds 0 to 29, each classifier was trained on each, and its error was measured on the same 4,000 fresh points (2,000 per class). The table gives the median test error over the 30 runs, with the interquartile range:
@@ -125,7 +125,7 @@ On the one-cloud problem, where a straight line is the right shape, Rocchio is e
 
 The figure shows the variance directly, for the one-cloud problem:
 
-{{figure: variance.svg | Decision boundaries learned from five different training sets of 20 points per class, drawn from the same one-cloud distribution, for Rocchio (left) and 1NN (right). The dotted grey line is the best possible boundary. The five Rocchio lines stay straight and near it, tilting a little from one training set to the next. The five 1NN boundaries wander, each following its own training points.}}
+{{figure: variance.svg | Decision boundaries learned from five different training sets of 20 points per class, drawn from the same one-cloud distribution, for Rocchio (left) and 1NN (right). The dotted gray line is the best possible boundary. The five Rocchio lines stay straight and near it, tilting a little from one training set to the next. The five 1NN boundaries wander, each following its own training points.}}
 
 With a single neighbor, the variance dominates. Raising $k$ trades some of that variance for bias, and on Reuters the trade improved accuracy up to about $k = 30$. Which side of the trade-off wins depends on the data. Here, kNN's flexibility beat the two linear classifiers. But a well-trained linear classifier such as a support vector machine usually matches or beats kNN on text, whose many features make classes close to linearly separable, and it classifies far faster. Today, fine-tuned neural language models dominate it, by learning a nonlinear representation of the text on which a simple final layer can separate the classes.
 

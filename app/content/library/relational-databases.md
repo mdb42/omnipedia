@@ -11,7 +11,7 @@ None of this is wrong. The file is a convenient way to publish the data in one p
 
 ## Why a database
 
-Files are enough for one analyst working on a fixed data set; [[introduction-to-data-wrangling|Introduction to Data Wrangling]] works that way. A database adds what files lack when data are shared and changing: many users reading and writing at once without corrupting each other's work, rules that reject data violating the declared structure, transactions that apply a group of changes completely or not at all, recovery after a crash, and control over who may read or change what. [[data-engineering|Data Engineering]] places databases among the other systems that store data, such as warehouses and data lakes. This article is about the model of data that most databases share.
+Files are enough for one analyst working on a fixed dataset; [[introduction-to-data-wrangling|Introduction to Data Wrangling]] works that way. A database adds what files lack when data are shared and changing: many users reading and writing at once without corrupting each other's work, rules that reject data violating the declared structure, transactions that apply a group of changes completely or not at all, recovery after a crash, and control over who may read or change what. [[data-engineering|Data Engineering]] places databases among the other systems that store data, such as warehouses and data lakes. This article is about the model of data that most databases share.
 
 ## Codd's relational model
 
@@ -33,7 +33,7 @@ The everyday vocabulary maps onto Codd's like this:
 
 | Relational model | SQL | Data analysis |
 |---|---|---|
-| relation | table | data set |
+| relation | table | dataset |
 | tuple | row | observation, record |
 | attribute (named domain) | column | variable, feature |
 | domain | data type, constraints | set of possible values |

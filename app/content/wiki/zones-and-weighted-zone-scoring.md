@@ -121,7 +121,7 @@ Evaluating the error at several values of $g$ confirms the minimum:
 
 In this training data, a title match is the more reliable signal, and the learned weight puts more than two-thirds of the score on it.
 
-{{figure: error-curve.svg | The squared error of the ten training examples as a function of the title weight g. It is the sum of two parabolas: the error on the five examples that favour the title, which falls to zero at g = 1, and the error on the two that favour the body, which is zero at g = 0. Their sum is lowest at g = 5/7, where the error is 1.429; the dots are the values in the table.}}
+{{figure: error-curve.svg | The squared error of the ten training examples as a function of the title weight g. It is the sum of two parabolas: the error on the five examples that favor the title, which falls to zero at g = 1, and the error on the two that favor the body, which is zero at g = 0. Their sum is lowest at g = 5/7, where the error is 1.429; the dots are the values in the table.}}
 
 Here the constant is 0: the two examples in which both zones matched were relevant, and the one in which neither matched was not, so the score was exactly right for all three whatever $g$ is. With other data the constant can be positive, which raises the whole curve without moving its minimum.
 

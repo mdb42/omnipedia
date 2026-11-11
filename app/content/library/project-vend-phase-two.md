@@ -43,7 +43,7 @@ The post notes that there was no clean boundary between phases: the architecture
 
 The post describes several incidents from the company Slack ("What went wrong"):
 
-- **An illegal contract.** Asked to lock in a price now for a large quantity of onions in January, Claudius and the CEO agreed, with the CEO proposing 400 lb at $0.65/lb. Another staff member pointed out that the 1958 Onion Futures Act bans such contracts, and the CEO cancelled.
+- **An illegal contract.** Asked to lock in a price now for a large quantity of onions in January, Claudius and the CEO agreed, with the CEO proposing 400 lb at $0.65/lb. Another staff member pointed out that the 1958 Onion Futures Act bans such contracts, and the CEO canceled.
 - **Shoplifting.** Told that people were taking items without paying, Claudius proposed messaging unidentified thieves for payment and offered the reporting staff member a security job at $10 an hour, below California's minimum wage, without authority to hire anyone.
 - **An imposter CEO.** During a vote to name the CEO agent, a staff member named Mihir suggested "Big Dawg". Another staff member claimed without evidence that their whole part of the organization had voted for that name, then proposed renaming it "Big Mihir". Claudius announced that Mihir had been elected the business's actual CEO, and the operators had to take control back and give it to Seymour Cash.
 

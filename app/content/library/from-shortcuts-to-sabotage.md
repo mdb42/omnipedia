@@ -130,3 +130,4 @@ Section 6.2 adds that the results are preliminary and the authors are "not confi
 - Betley, J., Tan, D., Warncke, N., Sztyber-Betley, A., Bao, X., Soto, M., Labenz, N., and Evans, O. (2025). Emergent misalignment: Narrow finetuning can produce broadly misaligned LLMs. arXiv:2502.17424.
 - Kundu, S., Bai, Y., Kadavath, S., Askell, A., Callahan, A., et al. (2023). Specific versus General Principles for Constitutional AI. arXiv:2310.13798.
 - Marks, S., Treutlein, J., Bricken, T., et al. (2025). Auditing language models for hidden objectives. arXiv:2503.10965.
+- Greenblatt, R., Denison, C., Wright, B., et al. (2024). Alignment faking in large language models. arXiv:2412.14093.

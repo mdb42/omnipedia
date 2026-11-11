@@ -120,7 +120,7 @@ The classifier now chooses *China*. The two scores are 0.000301 and 0.000135, an
 
 The constant $\alpha$ is a knob, and on this example it decides the answer. The figure plots the log odds of *China* against *Japan* as $\alpha$ varies.
 
-{{figure: toy-smoothing.svg | The log odds of China against Japan for the test document as the smoothing constant α varies, on a log scale. Below about α = 0.57 the near-zero estimates for Tokyo and Japan in the China class dominate and Japan wins. Add-one smoothing (α = 1) gives 0.799 in favour of China. As α grows very large every term becomes equally likely in both classes and only the prior's log 3 = 1.10 remains.}}
+{{figure: toy-smoothing.svg | The log odds of China against Japan for the test document as the smoothing constant α varies, on a log scale. Below about α = 0.57 the near-zero estimates for Tokyo and Japan in the China class dominate and Japan wins. Add-one smoothing (α = 1) gives 0.799 in favor of China. As α grows very large every term becomes equally likely in both classes and only the prior's log 3 = 1.10 remains.}}
 
 Near $\alpha = 0$ the log odds fall without limit, because $\hat{P}(\textit{Tokyo} \mid c)$ approaches zero. As $\alpha$ grows, the estimates for both classes approach the uniform $1/6$, the term evidence cancels, and only the prior's $\log 3 = 1.099$ remains. The decision changes from *Japan* to *China* at $\alpha = 0.573$. Smoothing is therefore not a technicality for avoiding zeros. It sets how far the classifier trusts sparse counts, and it should be chosen on held-out data, like any other parameter. The Reuters results below show what that looks like on a real collection.
 
@@ -140,7 +140,7 @@ Each term adds evidence for or against each class, weighted by its log probabili
 | Japan (once) | −2.639 | −1.504 |
 | Score | −8.108 | −8.907 |
 
-*China* wins by 0.799. The table shows where the decision comes from. *Japan* gains 1.135 on each of *Tokyo* and *Japan*, 2.270 in all. *China* gains 0.657 on each of the three occurrences of *Chinese*, 1.970 in all, which by itself is not enough. It wins because the prior favours it by a further 1.099.
+*China* wins by 0.799. The table shows where the decision comes from. *Japan* gains 1.135 on each of *Tokyo* and *Japan*, 2.270 in all. *China* gains 0.657 on each of the three occurrences of *Chinese*, 1.970 in all, which by itself is not enough. It wins because the prior favors it by a further 1.099.
 
 ## Naive Bayes is a linear classifier
 

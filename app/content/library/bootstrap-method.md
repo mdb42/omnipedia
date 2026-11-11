@@ -114,7 +114,7 @@ The bootstrap can also estimate how well a model predicts new data, the question
 
 ### The naive bootstrap
 
-Fit the model to each bootstrap sample, and measure its error on the original data set (Hastie et al., 2009, eq. 7.54):
+Fit the model to each bootstrap sample, and measure its error on the original dataset (Hastie et al., 2009, eq. 7.54):
 
 $$\widehat{\mathrm{Err}}_{\text{boot}} = \frac{1}{B} \frac{1}{n} \sum_{b=1}^{B} \sum_{i=1}^{n} L\bigl(y_i, \hat{f}^{*b}(x_i)\bigr).$$
 
@@ -176,7 +176,7 @@ For the cubic, a "light fitting" method in the phrase of Hastie et al. (2009, §
 
 For 1-nearest-neighbor regression the corrections go wrong. The training error is zero, so the .632 estimate is just 0.632 times the leave-one-out bootstrap, 35% too low. The .632+ estimator helps only a little, because the relative overfitting rate is far below 1: the leave-one-out bootstrap error, about 0.19, is much smaller than the no-information error, so the formula judges the overfitting to be moderate and applies little correction. Meanwhile the leave-one-out bootstrap itself is nearly unbiased here, since the error of 1-nearest-neighbor regression changes little with the size of the training set: 0.193 with 20 points against 0.184 with 40, in the simulation of [[cross-validation|Cross-Validation]]. The .632 family is built for one shape of learning curve, and a method with a different shape defeats it.
 
-The no-information classification example of Hastie et al. (2009) reproduces their numbers: over 200 data sets of 50 cases with five irrelevant inputs, the naive bootstrap averaged 0.184, the .632 estimator 0.319, the leave-one-out bootstrap 0.505 and the .632+ estimator 0.466. The .632+ estimator is right when $\hat{R} = 1$; in data sets where the leave-one-out bootstrap came out slightly below 0.5 by chance, $\hat{R}$ fell below 1 and the estimate dropped with it.
+The no-information classification example of Hastie et al. (2009) reproduces their numbers: over 200 datasets of 50 cases with five irrelevant inputs, the naive bootstrap averaged 0.184, the .632 estimator 0.319, the leave-one-out bootstrap 0.505 and the .632+ estimator 0.466. The .632+ estimator is right when $\hat{R} = 1$; in datasets where the leave-one-out bootstrap came out slightly below 0.5 by chance, $\hat{R}$ fell below 1 and the estimate dropped with it.
 
 The practical lesson is the one Hastie et al. (2009, §7.11.1) draw from their own comparisons: in their examples, cross-validation and the bootstrap selected models about equally well and estimated the error of the chosen model about equally well. Cross-validation is simpler to reason about and does not depend on how a method overfits, which is why it is the more common choice. The bootstrap's strength lies in the first half of this article, measuring the uncertainty of an estimate, where cross-validation has nothing to offer.
 

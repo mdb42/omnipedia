@@ -61,7 +61,7 @@ Because recall only grows with rank, "recall at least $r$" means "rank at least 
 
 Reading off the last column at the first rank of each recall value gives the interpolated curve: 1.000 for recall up to 0.2 (rank 1), 0.667 up to 0.4 (rank 3), 0.500 up to 0.6 (rank 6), 0.444 up to 0.8 (rank 9), and 0 beyond 0.8, which the system never reaches.
 
-{{figure: pr-curve.svg | The precision-recall curve of the worked ranking. Blue dots are the raw (recall, precision) points, labelled by rank and joined in rank order: the sawtooth. The dashed orange line is interpolated precision, the highest precision at that recall or beyond, which steps down from 1 to 0.667, 0.5, 0.444 and finally 0 after recall 0.8. Squares mark its values at the eleven standard recall levels.}}
+{{figure: pr-curve.svg | The precision-recall curve of the worked ranking. Blue dots are the raw (recall, precision) points, labeled by rank and joined in rank order: the sawtooth. The dashed orange line is interpolated precision, the highest precision at that recall or beyond, which steps down from 1 to 0.667, 0.5, 0.444 and finally 0 after recall 0.8. Squares mark its values at the eleven standard recall levels.}}
 
 ### The 11-point average
 

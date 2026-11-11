@@ -41,7 +41,7 @@ Take a long postings list containing every multiple of 3 from 3 to 147, which ha
 
 The plain merge needs 49 comparisons for this pair of lists. The skip-aware version makes 24 docID comparisons and 8 skip checks, 4 of which succeed, for 32 in all. (The failed checks at 24 and 87 are each made twice, once to end a run of skips and again before the single step.) The diagram lays the long list out in rows of seven, one row per skip span, so each skip pointer runs from the start of one row to the start of the next.
 
-{{figure: skip-path.svg | The 49-entry list in rows of seven. Solid orange arrows are the four skips followed; dashed grey arrows are skip pointers not taken. Outlined entries were compared, dotted ones never were, and the filled entries 90 and 141 are the answer. Whole rows 1, 3, 4 and 6 are passed over after at most one comparison.}}
+{{figure: skip-path.svg | The 49-entry list in rows of seven. Solid orange arrows are the four skips followed; dashed gray arrows are skip pointers not taken. Outlined entries were compared, dotted ones never were, and the filled entries 90 and 141 are the answer. Whole rows 1, 3, 4 and 6 are passed over after at most one comparison.}}
 
 The demo runs the same intersection. Change the spacing to see how the counts move, or switch to the Brutus and Calpurnia lists of the previous article, which are too short for skips to help.
 

@@ -72,7 +72,7 @@ The argument takes three steps.
 
 So the minimums agree exactly when $s^*$ falls in the intersection, which happens with probability $\lvert S_1 \cap S_2 \rvert / \lvert S_1 \cup S_2 \rvert$. In the running example, $s^*$ is one of 15 shingles, and the minimums agree when it is one of the 5 shared ones.
 
-### By hand
+### MinHash by hand
 
 To see the procedure on real numbers, number the 15 shingles as in the table and use hash functions of the form $h(x) = (a x + b) \bmod 17$, where $x$ is the shingle's number. Because 17 is prime and $a$ is not a multiple of it, each such function sends the 15 numbers to 15 different values, so it acts as a reordering of the shingles. Six functions give:
 
@@ -127,7 +127,7 @@ A different fingerprint, **simhash** (Charikar, 2002), maps each document's weig
 
 Each feature votes on every bit, with a strength equal to its weight. Two documents that share most of their features share most of the votes, so most of their totals have the same sign.
 
-### By hand
+### Simhash by hand
 
 Take $d_1$ with words as features, each with weight 1, and its 12 words hashed to 64 bits by taking the first 64 bits of their MD5 hashes. The first 8 bits of each word's hash, and the resulting totals, are:
 

@@ -124,7 +124,7 @@ for some integer $k$. The integers fall into $n$ disjoint classes according to r
 | 3 | $-7, -2, 3, 8, 13$ |
 | 4 | $-6, -1, 4, 9, 14$ |
 
-Within each row, neighbours differ by 5. That is no accident, and it is the content of the next result. This sorting of the integers is the seed of [[congruence-modulo-n|congruence modulo $n$]], where each row becomes a single object, a congruence class, and the classes are added and multiplied as elements of the ring $\mathbb{Z}_5$.
+Within each row, neighbors differ by 5. That is no accident, and it is the content of the next result. This sorting of the integers is the seed of [[congruence-modulo-n|congruence modulo $n$]], where each row becomes a single object, a congruence class, and the classes are added and multiplied as elements of the ring $\mathbb{Z}_5$.
 
 ### Same remainder, difference a multiple
 

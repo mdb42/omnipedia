@@ -94,7 +94,7 @@ Stable classifiers barely move. On the breast cancer data (Wolberg, Mangasarian,
 | 5-nearest neighbors | 0.965 | 0.967 | 568 of 569 |
 | 1-nearest neighbor | 0.953 | 0.956 | 567 of 569 |
 
-Bagged and unbagged predictions differ on at most 4 of the 569 tumors, and the accuracy moves by 0.003 at most, within the noise of the estimate. Breiman (1996, §6.3) found bagged and unbagged nearest-neighbor classifiers to have identical error rates on six data sets and explained why: a bagged 1-nearest-neighbor classifier can change its prediction for a case only if the case's nearest training neighbor is missing from at least half the bootstrap samples, while each training case appears in about 63% of them. A fully grown classification tree, by contrast, goes from a cross-validated accuracy of 0.923 to 0.961 when bagged on the same data ([[random-forests|Random Forests]]).
+Bagged and unbagged predictions differ on at most 4 of the 569 tumors, and the accuracy moves by 0.003 at most, within the noise of the estimate. Breiman (1996, §6.3) found bagged and unbagged nearest-neighbor classifiers to have identical error rates on six datasets and explained why: a bagged 1-nearest-neighbor classifier can change its prediction for a case only if the case's nearest training neighbor is missing from at least half the bootstrap samples, while each training case appears in about 63% of them. A fully grown classification tree, by contrast, goes from a cross-validated accuracy of 0.923 to 0.961 when bagged on the same data ([[random-forests|Random Forests]]).
 
 ## Strengths and costs
 

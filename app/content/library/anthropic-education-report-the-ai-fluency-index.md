@@ -12,7 +12,7 @@ Most measures of AI adoption count users or tasks. This report asks a different 
 
 ## Terms used in this note
 
-- **4D AI Fluency Framework.** A framework developed by Rick Dakan and Joseph Feller with Anthropic, which the report uses to define 24 behaviors that "exemplify safe and effective human-AI collaboration" (Measuring AI fluency). The post's charts group the behaviors studied here under three competencies, labelled description, delegation and discernment; the discernment behaviors are the ones about evaluating Claude's output (checking facts, questioning reasoning, identifying missing context).
+- **4D AI Fluency Framework.** A framework developed by Rick Dakan and Joseph Feller with Anthropic, which the report uses to define 24 behaviors that "exemplify safe and effective human-AI collaboration" (Measuring AI fluency). The post's charts group the behaviors studied here under three competencies, labeled description, delegation and discernment; the discernment behaviors are the ones about evaluating Claude's output (checking facts, questioning reasoning, identifying missing context).
 - **Observable behaviors.** 11 of the 24 can be seen in a Claude.ai or Claude Code conversation. The other 13, such as being honest about AI's role in one's work or considering the consequences of sharing AI output, happen outside the chat.
 - **Iteration and refinement.** Building on previous exchanges to improve the work, rather than accepting the first response and moving on.
 - **Artifacts.** Outputs Claude builds in Claude.ai, such as code, documents and interactive tools.

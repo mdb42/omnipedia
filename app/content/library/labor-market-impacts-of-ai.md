@@ -90,5 +90,7 @@ The authors state these limits in the text and discussion:
 ## References
 
 - Massenkoff, M., and McCrory, P. (2026, March 5). *Labor market impacts of AI: A new measure and early evidence*. Anthropic. https://www.anthropic.com/research/labor-market-impacts. PDF: https://cdn.sanity.io/files/4zrzovbb/website/2b5bbaf2c1eb81dbf6e6fb813c1a24e35a64d376.pdf. Footnote numbers in this note follow the PDF.
+- Handa, K., Tamkin, A., McCain, M., Huang, S., Durmus, E., et al. (2025). Which Economic Tasks are Performed with AI? Evidence from Millions of Claude Conversations. arXiv:2503.04761.
+- Tamkin, A., and McCrory, P. (2025). Estimating AI productivity gains from Claude conversations. Anthropic. https://www.anthropic.com/research/estimating-productivity-gains
 - Task- and occupation-level coverage data: https://huggingface.co/datasets/Anthropic/EconomicIndex (PDF, Data availability).
 - Studies cited above only as the report describes them (Brynjolfsson, Chandar and Chen, 2025; Eloundou et al., 2023; Gans and Goldfarb, 2025; Hampole et al., 2025) are listed in the report's references and were not read for this note.

@@ -79,7 +79,7 @@ The simplification is not naive. It makes it possible to compare two systems on 
 
 If relevance depends on the judge, two assessors given the same documents and the same need should disagree. They do. Ellen Voorhees (2000) had TREC topics judged by additional assessors and compared their judgments. The sets of documents that different assessors marked relevant overlapped by less than half: for pairs of assessors on TREC-4 topics, the size of the intersection divided by the size of the union averaged between about 0.42 and 0.49.
 
-A small constructed example shows what an overlap of that size means. Two assessors judge the same twelve pooled documents, labelled a to l, for one topic. Assessor A marks seven relevant, assessor B six:
+A small constructed example shows what an overlap of that size means. Two assessors judge the same twelve pooled documents, labeled a to l, for one topic. Assessor A marks seven relevant, assessor B six:
 
 | | Relevant documents | Count |
 |---|---|---|
@@ -96,7 +96,7 @@ The overlap is $4/9 \approx 0.44$, inside the range Voorhees measured. The asses
 | S2 | a, e, j, f, h | 0.6 | 0.4 |
 | S3 | f, i, k, l, h | 0.2 | 0.2 |
 
-S2's score falls by a third when the judges change, yet the order of the systems is S1, S2, S3 under both. That is the pattern Voorhees found at scale, across many topics and real assessors. The example is built to show it and proves nothing by itself; [[relevance-judgments|relevance judgments, pooling, and agreement]] repeats the experiment on the Cranfield collection with simulated second assessors. There, random disagreement swaps only systems with nearly equal scores, but an assessor whose disagreements happen to favour one system can reorder the comparison.
+S2's score falls by a third when the judges change, yet the order of the systems is S1, S2, S3 under both. That is the pattern Voorhees found at scale, across many topics and real assessors. The example is built to show it and proves nothing by itself; [[relevance-judgments|relevance judgments, pooling, and agreement]] repeats the experiment on the Cranfield collection with simulated second assessors. There, random disagreement swaps only systems with nearly equal scores, but an assessor whose disagreements happen to favor one system can reorder the comparison.
 
 The striking result was what this did to system comparisons. When Voorhees ranked the participating retrieval systems by their scores under each assessor's judgments, the ranking of systems barely changed. Absolute scores moved substantially, but the order of systems was stable, apparently because the disagreements did not systematically favor some systems over others. This is why test collections remain useful even though their judgments are not "true" in any absolute sense: they support comparison between systems, not absolute measurement of quality. In measurement terms, Voorhees's result concerns reliability, whether comparisons are stable when the judges change. The user studies of Hersh and Turpin concern validity, whether those comparisons predict how well people complete real tasks.
 

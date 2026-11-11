@@ -118,3 +118,4 @@ Further limits follow from the workflow. Screening relies on automated explanati
 
 - Jiralerspong, T., and Bricken, T. (2026). A "diff" tool for AI: Finding behavioral differences in new models. Anthropic, 13 March 2026. https://www.anthropic.com/research/diff-tool
 - Jiralerspong, T., and Bricken, T. (2026). Cross-Architecture Model Diffing with Crosscoders: Unsupervised Discovery of Differences Between LLMs. arXiv:2602.11729v1, submitted 12 February 2026. https://arxiv.org/abs/2602.11729. Code: https://github.com/superkaiba/dfc_learning
+- Chen, R., Arditi, A., Sleight, H., Evans, O., and Lindsey, J. (2025). Persona Vectors: Monitoring and Controlling Character Traits in Language Models. arXiv:2507.21509. Cited as the paper cites it.

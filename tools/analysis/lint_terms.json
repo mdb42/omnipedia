@@ -1,21 +1,26 @@
 {
-  "_comment": "Spelling groups checked by `lint` (rule term-variant). Each group lists the accepted forms; a page that uses more than one is reported, and the summary counts each form across the site. Matching is case-sensitive, on whole words, outside code, math and References. A form that differs from another only in its first letter is not counted at the start of a sentence, heading or list item. 'plural': also match the form with a trailing s.",
+  "_comment": "Spelling groups checked by `lint` (rule term-variant). Each group lists the accepted forms; a page that uses more than one is reported, and the summary counts each form across the site. Matching is case-sensitive, on whole words, outside code, math and References. A form that differs from another only in its first letter is not counted at the start of a sentence, heading or list item. 'plural': also match the form with a trailing s. 'house': the form chosen for the site's own text (docs/wiki-style-guide.md, Language); quotations, code, titles of cited works and proper names keep their own spelling.",
   "groups": [
-    {"name": "k-means", "variants": ["k-means", "K-means"]},
+    {"name": "k-means", "variants": ["k-means", "K-means"], "house": "k-means"},
     {"name": "naive Bayes", "variants": ["naive Bayes", "Naive Bayes", "naïve Bayes", "Naïve Bayes"]},
-    {"name": "tf-idf", "variants": ["tf-idf", "TF-IDF", "tf–idf", "Tf-idf"]},
-    {"name": "dataset", "variants": ["dataset", "data set"], "plural": true},
+    {"name": "tf-idf", "variants": ["TF-IDF", "tf-idf", "tf–idf", "Tf-idf"], "house": "TF-IDF"},
+    {"name": "dataset", "variants": ["dataset", "data set"], "plural": true, "house": "dataset"},
     {"name": "email", "variants": ["email", "e-mail"]},
     {"name": "website", "variants": ["website", "web site"], "plural": true},
     {"name": "multiobjective", "variants": ["multiobjective", "multi-objective"]},
-    {"name": "p-value", "variants": ["p-value", "p value", "P-value", "P value"], "plural": true},
-    {"name": "t-test", "variants": ["t-test", "t test"], "plural": true},
+    {"name": "p-value", "variants": ["p-value", "p value", "P-value", "P value"], "plural": true, "house": "p-value"},
+    {"name": "t-test", "variants": ["t-test", "t test"], "plural": true, "house": "t-test"},
     {"name": "nonnegative", "variants": ["nonnegative", "non-negative"]},
     {"name": "nonlinear", "variants": ["nonlinear", "non-linear"]},
     {"name": "zeros", "variants": ["zeros", "zeroes"]},
-    {"name": "behavior", "variants": ["behavior", "behaviour"], "plural": true},
-    {"name": "modeling", "variants": ["modeling", "modelling"]},
-    {"name": "color", "variants": ["color", "colour"], "plural": true},
-    {"name": "internet", "variants": ["internet", "Internet"]}
+    {"name": "behavior", "variants": ["behavior", "behaviour"], "plural": true, "house": "behavior"},
+    {"name": "modeling", "variants": ["modeling", "modelling"], "house": "modeling"},
+    {"name": "color", "variants": ["color", "colour"], "plural": true, "house": "color"},
+    {"name": "internet", "variants": ["internet", "Internet"]},
+    {"name": "neighbor", "variants": ["neighbor", "neighbour"], "plural": true, "house": "neighbor"},
+    {"name": "labeled", "variants": ["labeled", "labelled"], "house": "labeled"},
+    {"name": "center", "variants": ["center", "centre"], "plural": true, "house": "center"},
+    {"name": "gray", "variants": ["gray", "grey"], "house": "gray"},
+    {"name": "canceled", "variants": ["canceled", "cancelled"], "house": "canceled"}
   ]
 }

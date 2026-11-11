@@ -1,6 +1,6 @@
 ---
 title: Stacking
-summary: Combining different kinds of model by fitting a meta model to their predictions. Wolpert's stacked generalization and Breiman's stacked regressions, why the meta model must be fitted to out-of-fold predictions and what happens when it is not (a random forest given all the weight on the diabetes data), the out-of-fold procedure step by step, non-negative weights, a seeded experiment on Friedman's problem where a stack beats every member, and two real data sets where it does not.
+summary: Combining different kinds of model by fitting a meta model to their predictions. Wolpert's stacked generalization and Breiman's stacked regressions, why the meta model must be fitted to out-of-fold predictions and what happens when it is not (a random forest given all the weight on the diabetes data), the out-of-fold procedure step by step, non-negative weights, a seeded experiment on Friedman's problem where a stack beats every member, and two real datasets where it does not.
 tags: data science, stacking, stacked generalization, ensembles, cross-validation, meta model, data leakage
 topic: data-science
 ---
@@ -11,7 +11,7 @@ The idea is due to Wolpert (1992), who called it **stacked generalization**. Bre
 
 ## Two levels of models
 
-Wolpert's vocabulary is still used. The original models are the **level-zero** models, or **base models**. Their predictions for the training cases form a new data set, the **level-one data**: one row per case, one column per base model, with the case's outcome alongside. The meta model, or level-one model, is fitted to the level-one data. To predict a new case, each base model makes its prediction, and the meta model combines them.
+Wolpert's vocabulary is still used. The original models are the **level-zero** models, or **base models**. Their predictions for the training cases form a new dataset, the **level-one data**: one row per case, one column per base model, with the case's outcome alongside. The meta model, or level-one model, is fitted to the level-one data. To predict a new case, each base model makes its prediction, and the meta model combines them.
 
 For regression the meta model is usually a linear regression, so the stack predicts
 

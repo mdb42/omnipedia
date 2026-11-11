@@ -14,7 +14,7 @@ Can a language model find serious security flaws in software that is already hea
 
 The work began as an evaluation (section "From model evaluations to a security partnership"). In late 2025 Anthropic noticed that Claude Opus 4.5 was close to solving all tasks in CyberGym, a benchmark that asks models to reproduce known vulnerabilities, and wanted a harder test with more technically complex flaws. Firefox was chosen because it is a complex codebase and, in the post's words, one of the most well-tested and secure open-source projects; browser flaws are also especially dangerous because browsers routinely process untrusted content.
 
-The team first built a dataset of past Firefox CVEs (Common Vulnerabilities and Exposures, the public catalogue of disclosed flaws) and found that Opus 4.6 could reproduce a high percentage of them. Because some of those CVEs might be in Claude's training data, the team then asked Claude to find new flaws in the current version of Firefox, which by definition could not have been reported before. The search started with the JavaScript engine, a part of the browser that can be analyzed in isolation and that processes untrusted code from the web, and later widened to other components.
+The team first built a dataset of past Firefox CVEs (Common Vulnerabilities and Exposures, the public catalog of disclosed flaws) and found that Opus 4.6 could reproduce a high percentage of them. Because some of those CVEs might be in Claude's training data, the team then asked Claude to find new flaws in the current version of Firefox, which by definition could not have been reported before. The search started with the JavaScript engine, a part of the browser that can be analyzed in isolation and that processes untrusted code from the web, and later widened to other components.
 
 After twenty minutes of exploration Claude reported a **use-after-free** bug in the JavaScript engine, a memory error that can let an attacker overwrite data. One researcher validated it in a separate virtual machine with the latest Firefox release, two more researchers validated it again, and the team filed it in Mozilla's Bugzilla tracker with a description and a candidate patch written by Claude and checked by the team. By the time that first report was filed, Claude had found fifty more unique crashing inputs.
 
@@ -60,6 +60,8 @@ The closing section, "The urgency of the moment," states that Opus 4.6 is curren
 ## How it connects
 
 - The post links to two Frontier Red Team posts (on the 500 zero-day vulnerabilities and on the exploit), Mozilla's advisory and blog post, and Anthropic's Coordinated Vulnerability Disclosure principles. None of these is in this library's list, and the post cites no other item in the collection.
+- [[building-ai-for-cyber-defenders|Building AI for cyber defenders]] (September 2025) is an earlier Frontier Red Team report on training Claude Sonnet 4.5 for defensive work, with results on CyberGym, the benchmark this collaboration began from when Claude Opus 4.5 came close to solving all its tasks.
+- [[claude-opus-4-6-system-card|The Claude Opus 4.6 system card]] describes the model used here, and notes that saturated cyber benchmarks can no longer give meaningful signals for future models, the same problem that led the team from CyberGym to Firefox.
 
 ## References
 

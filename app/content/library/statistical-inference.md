@@ -141,7 +141,7 @@ The table shows **adjusted p-values**, which can be compared directly with 0.05:
 - scipy's `stats.false_discovery_control(ps)` returns Benjamini–Hochberg adjusted p-values by default (`method="bh"`); on the 14 p-values above they equal statsmodels' `fdr_bh`.
 - The course wiki's [[significance-testing|Comparing Systems with Significance Tests]] discusses multiple comparisons when many retrieval systems are compared on the same topics.
 
-## Corrections to the notes
+## Corrections to the course notes
 
 The unit's notes give an accurate outline of the framework and are stated more precisely here in three places. They say the probability of a Type I error equals the significance level; it does for tests with continuous statistics whose assumptions hold, but for discrete data the achievable rates jump, and the exact binomial test at a nominal 5% can have a true rate of 3.6% ([[inference-for-proportions-and-means|Inference for Proportions and Means]] computes it). They cite $n \ge 30$ as the common rule of thumb for the central limit theorem and add that skewed populations need more; the CRP intervals above show how much more a strongly skewed population can need. And they say confidence intervals and tests always agree; they do when both are built from the same statistic and standard error, as the $t$ test and $t$ interval are, but not in general: the default interval for a proportion in statsmodels and the score test do not share a standard error and can disagree near the boundary.
 

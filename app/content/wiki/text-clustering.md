@@ -1,6 +1,6 @@
 ---
 title: Text Clustering
-summary: Grouping documents by similarity without predefined categories. The cluster hypothesis tested on Cranfield, the K-means algorithm and why it converges, initialization and choosing K, measuring cluster quality with purity, NMI, and the Rand index, hierarchical clustering, and clustering Goodreads reviewers.
+summary: Grouping documents by similarity without predefined categories. The cluster hypothesis tested on Cranfield, the k-means algorithm and why it converges, initialization and choosing K, measuring cluster quality with purity, NMI, and the Rand index, hierarchical clustering, and clustering Goodreads reviewers.
 tags: information retrieval, clustering, unsupervised learning, K-means
 type: topic
 course: csc-790
@@ -10,23 +10,23 @@ course: csc-790
 
 Clustering serves retrieval in several ways. It can organize a result list into topics, giving a searcher an overview of an ambiguous query. It can structure a collection for browsing. It can speed up or improve retrieval by searching clusters instead of individual documents. All of these rest on the **cluster hypothesis**, that documents similar to each other tend to be relevant to the same needs, and this topic begins by testing that hypothesis on real relevance judgments.
 
-The central algorithm is **K-means**: choose $K$ cluster centers, assign each document to its nearest center, move each center to the mean of its documents, and repeat until nothing changes. The algorithm is short, but using it well requires decisions it does not make: how to start, how many clusters to look for, how to measure similarity, and how to tell whether the result is any good. The topic covers each, compares K-means with hierarchical clustering on Reuters news stories, and ends with the reviewer clustering from my course project.
+The central algorithm is **k-means**: choose $K$ cluster centers, assign each document to its nearest center, move each center to the mean of its documents, and repeat until nothing changes. The algorithm is short, but using it well requires decisions it does not make: how to start, how many clusters to look for, how to measure similarity, and how to tell whether the result is any good. The topic covers each, compares k-means with hierarchical clustering on Reuters news stories, and ends with the reviewer clustering from my course project.
 
 ## Articles
 
 ### The idea
 
-- [[cluster-hypothesis|Clustering and the cluster hypothesis]]: what clustering is for, hard and soft, flat and hierarchical clustering, and the cluster hypothesis tested on Cranfield four ways: nearest neighbors, similarity distributions, one query traced, and K-means clusters.
+- [[cluster-hypothesis|Clustering and the cluster hypothesis]]: what clustering is for, hard and soft, flat and hierarchical clustering, and the cluster hypothesis tested on Cranfield four ways: nearest neighbors, similarity distributions, one query traced, and k-means clusters.
 
 ### K-means
 
-- [[k-means|The K-means algorithm]]: the objective, the two alternating steps, six points traced by hand, the proof that each step lowers RSS, local minima, an interactive demo, and its cost.
-- [[k-means-in-practice|K-means in practice]]: initialization and restarts, k-means++ worked out exactly on small examples, choosing K, feature scaling, and spherical K-means for text, with experiments on Reuters.
+- [[k-means|The k-means algorithm]]: the objective, the two alternating steps, six points traced by hand, the proof that each step lowers RSS, local minima, an interactive demo, and its cost.
+- [[k-means-in-practice|K-means in practice]]: initialization and restarts, k-means++ worked out exactly on small examples, choosing K, feature scaling, and spherical k-means for text, with experiments on Reuters.
 
 ### Judging and comparing
 
 - [[clustering-evaluation|Evaluating clusterings]]: internal and external criteria, purity, normalized mutual information, the Rand index, the adjusted Rand index, and the F measure, computed step by step on the textbook's example, and what each makes of degenerate and random clusterings.
-- [[hierarchical-clustering|Hierarchical clustering]]: agglomerative clustering traced by hand under single, complete, average, and centroid linkage, dendrograms, chaining and inversions, the priority-queue algorithm, and a comparison with K-means.
+- [[hierarchical-clustering|Hierarchical clustering]]: agglomerative clustering traced by hand under single, complete, average, and centroid linkage, dendrograms, chaining and inversions, the priority-queue algorithm, and a comparison with k-means.
 
 ### A project
 

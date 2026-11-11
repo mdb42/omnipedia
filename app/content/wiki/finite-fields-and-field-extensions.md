@@ -131,7 +131,7 @@ Fermat's little theorem says that $a^p = a$ for every $a$ in $\mathbb{Z}_p$. The
 
 $$a^{q-1}\, e_1 e_2 \cdots e_{q-1} = e_1 e_2 \cdots e_{q-1}.$$
 
-The product $e_1 \cdots e_{q-1}$ is nonzero, so it can be cancelled, leaving $a^{q-1} = 1$. Multiplying by $a$ gives $a^q = a$, which also holds for $a = 0$. $\blacksquare$
+The product $e_1 \cdots e_{q-1}$ is nonzero, so it can be canceled, leaving $a^{q-1} = 1$. Multiplying by $a$ gives $a^q = a$, which also holds for $a = 0$. $\blacksquare$
 
 **Corollary.** In $E[x]$,
 

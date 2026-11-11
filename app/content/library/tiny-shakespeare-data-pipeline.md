@@ -15,7 +15,7 @@ Production machine-learning projects split configuration, data loading, models a
 
 ## Downloading the training text
 
-The script keeps a small catalogue of public-domain texts, with tiny-shakespeare as the default, and downloads the chosen one only if it is not already on disk. The dataset name is taken from the command line, so `python train_gpt.py moby_dick` trains on *Moby-Dick* instead. Step file: [train_gpt_1_3.py](https://github.com/mdb42/ml-demos/blob/master/gpt_text_model/steps/1_getting_started/train_gpt_1_3.py).
+The script keeps a small catalog of public-domain texts, with tiny-shakespeare as the default, and downloads the chosen one only if it is not already on disk. The dataset name is taken from the command line, so `python train_gpt.py moby_dick` trains on *Moby-Dick* instead. Step file: [train_gpt_1_3.py](https://github.com/mdb42/ml-demos/blob/master/gpt_text_model/steps/1_getting_started/train_gpt_1_3.py).
 
 ```python
 # Allow dataset selection via command-line argument
@@ -52,7 +52,7 @@ else:
     print(f"Dataset already exists at {data_file}.")
 ```
 
-Three details matter in practice. The path is built with `os.path.join`, so it works on Windows and Unix alike. The path is relative to the directory the script is run from, so running it from inside `gpt_text_model` creates `gpt_text_model/data/local/text/shakespeare.txt`. And the file is written as UTF-8 with its line endings left as downloaded, a change made for this edition so that the other texts in the catalogue load intact on Windows, explained below. (The next step file trims the catalogue to two entries while developing; the finished `train_gpt.py` restores all nine.)
+Three details matter in practice. The path is built with `os.path.join`, so it works on Windows and Unix alike. The path is relative to the directory the script is run from, so running it from inside `gpt_text_model` creates `gpt_text_model/data/local/text/shakespeare.txt`. And the file is written as UTF-8 with its line endings left as downloaded, a change made for this edition so that the other texts in the catalog load intact on Windows, explained below. (The next step file trims the catalog to two entries while developing; the finished `train_gpt.py` restores all nine.)
 
 A quick check that the setup works is to run the script and look at the first lines of the downloaded file:
 
@@ -68,7 +68,7 @@ The file is a sequence of speeches, each a speaker's name and a colon on one lin
 
 ## Text encoding and line endings
 
-The lecture works with one text, tiny-shakespeare, which it downloads once with the `wget` command before any Python runs (Karpathy, 2023). The walkthrough's script downloads in Python instead, so that it is self-contained, and its catalogue lets the same program train on other texts, a step beyond the lecture. The original code opened the file with `open(data_file, 'w')` for writing and `open(data_file, 'r')` for reading, relying on Python's defaults. For tiny-shakespeare, the text the program was built and run on, those defaults give the right result on every platform. The other texts in the catalogue are where they stop holding: on Windows, `python train_gpt.py gadsby` stopped with `UnicodeEncodeError: 'charmap' codec can't encode character '\u2042'` and left an empty file behind. The next run found that file, printed "Dataset already exists", and loaded an empty text.
+The lecture works with one text, tiny-shakespeare, which it downloads once with the `wget` command before any Python runs (Karpathy, 2023). The walkthrough's script downloads in Python instead, so that it is self-contained, and its catalog lets the same program train on other texts, a step beyond the lecture. The original code opened the file with `open(data_file, 'w')` for writing and `open(data_file, 'r')` for reading, relying on Python's defaults. For tiny-shakespeare, the text the program was built and run on, those defaults give the right result on every platform. The other texts in the catalog are where they stop holding: on Windows, `python train_gpt.py gadsby` stopped with `UnicodeEncodeError: 'charmap' codec can't encode character '\u2042'` and left an empty file behind. The next run found that file, printed "Dataset already exists", and loaded an empty text.
 
 Two defaults of Python's `open` were responsible (Python Software Foundation, n.d.). Without an `encoding` argument, a text file uses the locale's encoding, which on Windows is usually the code page cp1252, not UTF-8. (Python 3.15 makes UTF-8 the default, through its UTF-8 mode; the code was written and tested with earlier versions, which are still widely installed.) The downloaded text is Unicode, and cp1252 has no code for characters such as the asterism `⁂` (U+2042) in the Project Gutenberg edition of *Gadsby*. The second default concerns line endings: in text mode, each `\n` written is translated to the platform's line separator, which is `\r\n` on Windows. Project Gutenberg files already end their lines with `\r\n`, so a text that did encode would have been written with `\r\r\n`, which reads back as two line breaks: the 19,860 lines of *Gadsby* would become 39,720. This translation is unchanged in Python 3.15, so naming the encoding alone would not have been enough.
 

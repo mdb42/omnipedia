@@ -114,7 +114,7 @@ GP uses many mutation operators, often several at once (Poli, Langdon and McPhee
 
 **Point mutation**, or node replacement mutation, is the nearest GP analogue of the [[crossover-and-mutation-operators|bit-flip mutation]] of genetic algorithms. It is usually applied per node: each node, with some probability, is replaced by a different primitive with the same number of arguments, and if no such primitive exists the node is left alone (Poli, Langdon and McPhee, 2008, §2.4). It never changes a tree's size or shape.
 
-**Hoist mutation** and **shrink mutation** both make trees smaller. Poli, Langdon and McPhee (2008, §5.2.2) attribute hoist to Kinnear (1994) and shrink to Angeline (1996); both are motivated by the wish to reduce program size. Other operators in the same catalogue permute a function's arguments, perturb numerical constants with Gaussian noise, or optimize the constants by local search.
+**Hoist mutation** and **shrink mutation** both make trees smaller. Poli, Langdon and McPhee (2008, §5.2.2) attribute hoist to Kinnear (1994) and shrink to Angeline (1996); both are motivated by the wish to reduce program size. Other operators in the same catalog permute a function's arguments, perturb numerical constants with Gaussian noise, or optimize the constants by local search.
 
 ### What each operator does to size
 

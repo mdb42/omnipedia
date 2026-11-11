@@ -14,7 +14,7 @@ A clustering algorithm takes a set of documents and a measure of similarity and 
 Clusterings differ along two dimensions:
 
 - **Hard or soft.** A hard clustering assigns each document to exactly one cluster. A soft clustering gives each document a degree of membership in every cluster, which suits documents that cover several subjects. The [[topic-modeling|topic models]] of a later topic are soft clusterings of words and documents.
-- **Flat or hierarchical.** A flat clustering produces one set of clusters with no relation among them, as [[k-means|K-means]] does. A [[hierarchical-clustering|hierarchical clustering]] produces a tree, from small, tight clusters at the bottom to large, general ones at the top.
+- **Flat or hierarchical.** A flat clustering produces one set of clusters with no relation among them, as [[k-means|k-means]] does. A [[hierarchical-clustering|hierarchical clustering]] produces a tree, from small, tight clusters at the bottom to large, general ones at the top.
 
 ## What clustering is for
 
@@ -96,7 +96,7 @@ Pooled this way, R-R pairs have mean similarity 0.120 and median 0.105, against 
 
 #### Do relevant documents land in the same cluster?
 
-The tests so far look at neighborhoods. Retrieval systems that use clusters see something coarser: whether two documents fall in the same cluster. Clustering Cranfield with [[k-means|K-means]] (the same vectors, k-means++ seeding, 30 seeds for each $K$) and counting how often a pair of documents relevant to the same query ends up in one cluster, compared with a pair of documents chosen at random:
+The tests so far look at neighborhoods. Retrieval systems that use clusters see something coarser: whether two documents fall in the same cluster. Clustering Cranfield with [[k-means|k-means]] (the same vectors, k-means++ seeding, 30 seeds for each $K$) and counting how often a pair of documents relevant to the same query ends up in one cluster, compared with a pair of documents chosen at random:
 
 | Clusters $K$ | Co-relevant pairs in the same cluster | Random pairs in the same cluster | Ratio |
 |---|---|---|---|
@@ -114,7 +114,7 @@ The Cranfield tests are computed by `tools/experiments/clustering/cluster_hypoth
 
 ## The rest of this topic
 
-The [[k-means|K-means algorithm]] is the standard method for flat clustering. [[k-means-in-practice|K-means in practice]] covers the decisions it leaves open, [[clustering-evaluation|evaluating clusterings]] explains how to measure the result, and [[hierarchical-clustering|hierarchical clustering]] presents the main alternative.
+The [[k-means|k-means algorithm]] is the standard method for flat clustering. [[k-means-in-practice|K-means in practice]] covers the decisions it leaves open, [[clustering-evaluation|evaluating clusterings]] explains how to measure the result, and [[hierarchical-clustering|hierarchical clustering]] presents the main alternative.
 
 ## References
 

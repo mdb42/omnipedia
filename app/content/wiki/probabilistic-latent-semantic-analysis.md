@@ -57,7 +57,7 @@ $$P(z \mid d, w) = \frac{P(w \mid z)\, P(z \mid d)}{\sum_{z'} P(w \mid z')\, P(z
 - **M-step.** Re-estimate the parameters from the expected counts, as if each occurrence were divided among topics in those proportions:
 $$P(w \mid z) \propto \sum_{d} n(d, w)\, P(z \mid d, w), \qquad P(z \mid d) \propto \sum_{w} n(d, w)\, P(z \mid d, w).$$
 
-Each round never decreases the likelihood, so EM converges, but, like [[k-means|K-means]], only to a local maximum that depends on the starting point. Hofmann (1999b, eqs. 3 to 6) gives the same steps for the symmetric form, with $P(d \mid z)$ and $P(z)$ in place of $P(z \mid d)$.
+Each round never decreases the likelihood, so EM converges, but, like [[k-means|k-means]], only to a local maximum that depends on the starting point. Hofmann (1999b, eqs. 3 to 6) gives the same steps for the symmetric form, with $P(d \mid z)$ and $P(z)$ in place of $P(z \mid d)$.
 
 ### Deriving the two steps
 

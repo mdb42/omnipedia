@@ -86,7 +86,7 @@ Brian Chen, Rodrigo Luger, Adam Pearce, Josh Batson and Hoagy Cunningham summari
 1. **Do shrinkage-reducing methods change the features or only their magnitudes?** The item raises this directly. Matching features between a standard and a TopK SAE trained on the same activations, and measuring how many decoder directions correspond, would answer it.
 2. **At what L0 do dense features turn uninterpretable?** Dense features looked acceptable at $K = 20$ and largely uninterpretable at $K = 100$. A sweep over $K$, with blinded scoring of the densest features at each value, would locate the change.
 3. **Does hiding low activations hide a real difference?** Raters saw only the top seven intervals. A separate blinded study of low-activation examples would show whether TopK and Gated features are less consistent there.
-4. **Does Clerp favour SAEs with fewer weak activations?** The item suspects the task is easier when low activations are absent. Scoring the same features with and without low-activation examples in the prediction set would test the suspicion.
+4. **Does Clerp favor SAEs with fewer weak activations?** The item suspects the task is easier when low activations are absent. Scoring the same features with and without low-activation examples in the prediction set would test the suspicion.
 5. **Would downstream tasks rank the methods differently?** The item names debugging, steering and circuit finding as the real tests. Running the same steering or circuit-tracing task with each SAE type and comparing success would give that ranking.
 
 ## How it connects

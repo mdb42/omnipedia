@@ -94,7 +94,7 @@ The identity explains the shape of every ensemble method. To improve on the aver
 
 Identical models make identical predictions, and combining them changes nothing. Krogh and Vedelsby (1995) put the point directly: there is no more information in a million identical networks than in one. Ensemble methods differ mainly in how they make their members different:
 
-- **Different data.** [[bagging|Bagging]] fits each member to a bootstrap sample, a random resample of the training cases, so each sees a slightly different data set.
+- **Different data.** [[bagging|Bagging]] fits each member to a bootstrap sample, a random resample of the training cases, so each sees a slightly different dataset.
 - **Different emphasis.** [[boosting|Boosting]] fits each member to a reweighted version of the data in which the cases the ensemble so far handles badly count for more.
 - **Different inputs.** A [[random-forests|random forest]] restricts each split of each tree to a random subset of the inputs.
 - **Different algorithms.** [[stacking|Stacking]] combines models built on different assumptions, such as a linear model, a nearest-neighbor model and a forest, and learns how much to trust each.

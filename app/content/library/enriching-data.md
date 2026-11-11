@@ -1,13 +1,13 @@
 ---
 title: Enriching Data
-summary: Adding information to a data set, and checking that it arrived intact. Joins in pandas with how, validate and indicator; what each join type keeps; a join on a non-unique key that turns 2,808 rows into 12 million; enriching weekly death counts with Census populations to get state death rates, checked against the published national rate; stacking two NHANES cycles whose columns were renamed and recoded between releases; and derived features, with the bin-edge trap in pd.cut. The SQL side of joins is in the SQL topic.
+summary: Adding information to a dataset, and checking that it arrived intact. Joins in pandas with how, validate and indicator; what each join type keeps; a join on a non-unique key that turns 2,808 rows into 12 million; enriching weekly death counts with Census populations to get state death rates, checked against the published national rate; stacking two NHANES cycles whose columns were renamed and recoded between releases; and derived features, with the bin-edge trap in pd.cut. The SQL side of joins is in the SQL topic.
 tags: data science, data wrangling, joins, merge, concatenation, record linkage, feature engineering, binning, pandas, NHANES, Census, mortality
 topic: data-science
 ---
 
 The National Center for Health Statistics (NCHS) publishes weekly counts of deaths for every state. A count says little on its own: California recorded 268,775 deaths in 2019 and West Virginia 22,817, which mostly says that California has more people. To compare states the counts need a denominator, and the denominator is in a different file from a different agency, the Census Bureau's population estimates. Combining the two gives a death rate per 100,000 people, and with it a different picture: West Virginia's rate is nearly twice California's.
 
-**Enriching** a data set means adding information it does not contain, by joining another table, by stacking more records of the same kind, or by deriving new variables from existing ones. It is where wrangling most often goes wrong without any visible error, because a join that matches the wrong rows, or too many, still returns a table. This article covers the pandas tools for joining and stacking with the checks that catch those failures, works the death-rate example from raw files to a result checked against a published figure, and ends with derived features. The relational theory of joins and their SQL syntax are covered in [[sql-joins|Join Queries]].
+**Enriching** a dataset means adding information it does not contain, by joining another table, by stacking more records of the same kind, or by deriving new variables from existing ones. It is where wrangling most often goes wrong without any visible error, because a join that matches the wrong rows, or too many, still returns a table. This article covers the pandas tools for joining and stacking with the checks that catch those failures, works the death-rate example from raw files to a result checked against a published figure, and ends with derived features. The relational theory of joins and their SQL syntax are covered in [[sql-joins|Join Queries]].
 
 ## Joins
 

@@ -33,6 +33,14 @@ and the IR-1.1 overview), plus decisions made while publishing them (November 20
   Wright's "adaptive landscape" in evolutionary computation. Avoid reflexive groups of three and sentences that open with
   a stack of adjectives.
 - Titles are specific and descriptive. Avoid "Advanced"; say what makes the content advanced.
+- American spelling in the site's own text: color, behavior, modeling, center, gray, labeled, neighbor,
+  analyze, catalog, canceled. Quotations, code, the titles of cited works and proper names keep their
+  own spelling (the Internet Archive, the Centre for British Progress, the grey wolf optimizer).
+- House forms: **TF-IDF** (lowercase tf, idf and wf only as symbols or scheme labels, as in
+  $\mathit{tf}_{t,d}$ or the tf / tf-idf / wf-idf columns of a SMART comparison); **k-means**, capitalized
+  only at the start of a sentence, with the number of clusters keeping whichever symbol the article uses
+  ($K$ or $k$); **dataset**; **p-value**; **t-test**. Lint checks these spelling groups
+  (`tools/analysis/lint_terms.json`).
 
 ## Structure
 
@@ -66,7 +74,7 @@ lets the reader see what the prose describes. Add them where they earn their pla
   palette, dark theme, deterministic output); it saves to `app/static/wiki/<slug>/`. Embed with
   `{{figure: name.svg | Caption}}` on its own line. The caption says what to notice, not only what is
   drawn, and doubles as alt text. Plot the article's own example or experiment data, label lines
-  directly, and never rely on colour alone. Diagrams (graphs, trees, pipelines) can be drawn with
+  directly, and never rely on color alone. Diagrams (graphs, trees, pipelines) can be drawn with
   matplotlib or written as SVG by the script; keep text at least 11 px.
 - **Videos.** `{{video: <YouTube id> | Caption}}` embeds a privacy-enhanced YouTube player. Use for the
   author's own presentations, or for a canonical recording (a paper's official demo) where one exists.

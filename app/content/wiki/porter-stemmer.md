@@ -29,7 +29,7 @@ For example, *trouble* is $C$ (*tr*) $V$ (*ou*) $C$ (*bl*) $V$ (*e*), which has 
 
 Computing $m$ by hand takes two passes over the word. First label every letter C or V, using the rule for *y*. Then count the places where a V is immediately followed by a C. Each such place ends a vowel run and starts a consonant run, so it marks exactly one $VC$ in the form above:
 
-| Word | Letters labelled | Runs | $m$ |
+| Word | Letters labeled | Runs | $m$ |
 |---|---|---|---|
 | tree | `CCVV` | $C\,V$ | 0 |
 | by | `CV` | $C\,V$ | 0 |
@@ -232,7 +232,7 @@ All these stems were checked against the NLTK implementation of the original alg
 
 The demo below runs the same algorithm in the browser. It labels each letter of a word C or V, brackets the $VC$ pairs that make up the measure, and lists, for every step, the rule with the longest matching suffix, the stem that rule would leave and that stem's measure, and whether the condition holds. The button feeds the current stem back in, which shows the non-idempotence discussed below.
 
-{{demo: porter-stemmer | The Porter stemmer step by step. Type a word or choose an example: the letters are labelled consonant (C) or vowel (V), each VC pair is bracketed to show the measure m, and the table shows, for each of the eight steps, the rule with the longest matching suffix, the remaining stem and its measure, and whether the rule fires. Try cement and replacement, or press the button on university.}}
+{{demo: porter-stemmer | The Porter stemmer step by step. Type a word or choose an example: the letters are labeled consonant (C) or vowel (V), each VC pair is bracketed to show the measure m, and the table shows, for each of the eight steps, the rule with the longest matching suffix, the remaining stem and its measure, and whether the rule fires. Try cement and replacement, or press the button on university.}}
 
 ## Strengths and faults
 

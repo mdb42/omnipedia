@@ -115,7 +115,7 @@ The worst case in the experiment was query 134, which asks "is it possible to co
 | analysi | 5 | no |
 | transient | 3 | yes |
 
-Eight of the ten terms come only from nonrelevant documents, and several of them, *principl*, *weight*, *strength*, and *analysi*, are the vocabulary of the weight-strength analysis papers. The revised query retrieved more of those: after feedback, the top 7 are all nonrelevant, document 1028 falls to rank 8, and the second relevant document moves only from 42 to 39. Average precision falls to $(1/8 + 2/39)/2 = 0.088$. The query has drifted from correlating creep buckling across structures toward the design of structures for weight and strength, a neighbouring subject that its top documents happened to share.
+Eight of the ten terms come only from nonrelevant documents, and several of them, *principl*, *weight*, *strength*, and *analysi*, are the vocabulary of the weight-strength analysis papers. The revised query retrieved more of those: after feedback, the top 7 are all nonrelevant, document 1028 falls to rank 8, and the second relevant document moves only from 42 to 39. Average precision falls to $(1/8 + 2/39)/2 = 0.088$. The query has drifted from correlating creep buckling across structures toward the design of structures for weight and strength, a neighboring subject that its top documents happened to share.
 
 Even successful expansions carry noise, as the trace of query 2 above showed: about half of its expansion terms were generic or came from a single document. Feedback succeeds when the useful terms outweigh the noise, which is likelier when the top documents agree with one another and with the query.
 

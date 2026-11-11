@@ -73,7 +73,7 @@ The baseline's single results (3, 7, 18, 42) are typical of the distribution. Mo
 
 {{figure: convergence.svg | Best bin count found so far per generation, median over 30 runs with the band from the first to the third quartile. Left, the 100-item baseline instance: the assignment GA starts at a median of 58 bins and is still falling steadily at 42 when the 50 generations end; the permutation GA described below is at the optimum of 11 from its first generation. Right, the harder 120-item triplet instance discussed further down: the permutation GA starts below First Fit Decreasing's 47 bins, improves to 42, and never reaches the optimum of 40.}}
 
-The left panel shows the shape of the assignment GA's progress on 100 items: medians of 58 bins after the first generation, 53 after 10, 48 after 25 and 42 after 50, about one bin every three generations with no sign of levelling off. The runs were stopped, not converged. On the 100-item instance the median falls to 33 bins with a population of 40 for 100 generations, and to 20 bins with a population of 100 for 500 generations, fifty times the original budget, which is still nearly twice the optimum.
+The left panel shows the shape of the assignment GA's progress on 100 items: medians of 58 bins after the first generation, 53 after 10, 48 after 25 and 42 after 50, about one bin every three generations with no sign of leveling off. The runs were stopped, not converged. On the 100-item instance the median falls to 33 bins with a population of 40 for 100 generations, and to 20 bins with a population of 100 for 500 generations, fifty times the original budget, which is still nearly twice the optimum.
 
 ## Why the assignment encoding struggles
 

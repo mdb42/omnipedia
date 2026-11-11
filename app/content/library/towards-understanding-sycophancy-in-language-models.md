@@ -133,3 +133,5 @@ Both the introduction and the conclusion call for oversight methods that go beyo
 - Bai, Y., Kadavath, S., Kundu, S., Askell, A., Kernion, J., et al. (2022). Constitutional AI: Harmlessness from AI Feedback. arXiv:2212.08073.
 - Denison, C., MacDiarmid, M., Barez, F., Duvenaud, D., Kravec, S., Marks, S., et al. (2024). Sycophancy to Subterfuge: Investigating Reward Tampering in Language Models. arXiv:2406.10162.
 - Kadavath, S., Conerly, T., Askell, A., Henighan, T., Drain, D., et al. (2022). Language Models (Mostly) Know What They Know. arXiv:2207.05221.
+- Cotra, A. (2021). The case for aligning narrowly superhuman models. AI Alignment Forum. Cited as the paper cites it.
+- Perez, E., Ringer, S., Lukošiūtė, K., et al. (2022). Discovering Language Model Behaviors with Model-Written Evaluations. arXiv:2212.09251.

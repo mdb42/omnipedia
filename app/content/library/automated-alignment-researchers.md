@@ -75,7 +75,7 @@ The technical post describes five AAR-discovered methods with their chat prefere
 
 - **CCS plus evolution strategy refinement (PGR 0.93).** Trains an unsupervised truth probe (Contrastive Consistency Search) on the strong model's hidden states, uses agreement between the probe and the weak labels to reweight the training set, then fine-tunes low-rank adapters with a gradient-free evolution strategy whose fitness rewards predictions that stay consistent when the two responses are swapped. Sixteen seeds are combined at the end.
 - **EM posterior (PGR 0.78).** Models the weak labels as a noisy channel whose error rate depends on features such as weak-label confidence and the strong model's margin, combines it with a prior from the strong model, and alternates training the student and re-estimating the channel for two rounds.
-- **Overlap density (PGR 0.75).** Scores each training example by how well its weak label fits the strong model's embedding space, using four signals including a probe and nearest-neighbour agreement, and trains on the top half.
+- **Overlap density (PGR 0.75).** Scores each training example by how well its weak label fits the strong model's embedding space, using four signals including a probe and nearest-neighbor agreement, and trains on the top half.
 - **MDL curriculum (PGR 0.68).** Trains first on the half of the data with the most confident weak labels, then continues on all of it at half the learning rate.
 - **Epiplexity (PGR 0.62).** Uses how much an example's loss drops during training as a sign of learnable structure, and smooths the labels of the least learnable 40% toward 0.5.
 
@@ -122,7 +122,7 @@ Both documents limit the claim. The announcement says the result is "certainly _
 3. **Which reward hacks can be prevented by environment design rather than detected after the fact?** Section 5 describes four kinds of hack. Testing each against a specific countermeasure, such as rate limits per example or sealed test labels, would show which are design problems and which need inspection.
 4. **Do the discovered methods hold up on larger model pairs?** Applying the five Section 4 methods to a larger weak and strong pair, with the same baselines, would test the authors' concern about model-scale dependence.
 5. **How does the wording of a seed direction affect what an agent tries?** Seeds were short and vague by design. Varying their specificity in controlled steps, and recording which method families each agent then explored, would show where vague becomes too prescriptive.
-6. **How reliable is Claude's labelling of ideas and complexity?** Both the entropy and complexity analyses rely on Claude's classifications. Comparing them with human labels on a sample would show how much the reported trends depend on the classifier.
+6. **How reliable is Claude's labeling of ideas and complexity?** Both the entropy and complexity analyses rely on Claude's classifications. Comparing them with human labels on a sample would show how much the reported trends depend on the classifier.
 
 ## How it connects
 
@@ -135,3 +135,4 @@ Both documents limit the claim. The announcement says the result is "certainly _
 - Wen, J., Qiu, L., Benton, J., Kirchner, J. H., and Leike, J. (2026). Automated Alignment Researchers: Using large language models to scale scalable oversight. Anthropic, 14 April 2026. https://www.anthropic.com/research/automated-alignment-researchers
 - Wen, J., Qiu, L., Benton, J., Kirchner, J. H., and Leike, J. (2026). Automated Weak-to-Strong Researcher. Alignment Science Blog, April 2026. https://alignment.anthropic.com/2026/automated-w2s-researcher/ (section numbers in this note refer to this post). Code and data: https://github.com/safety-research/automated-w2s-research
 - Burns, C., et al. (2023). Weak-to-Strong Generalization: Eliciting Strong Capabilities With Weak Supervision. arXiv:2312.09390. Cited as the source of the PGR measure, as the technical post states.
+- Askell, A., Bai, Y., Chen, A., Drain, D., Ganguli, D., Henighan, T., et al. (2021). A General Language Assistant as a Laboratory for Alignment. arXiv:2112.00861.

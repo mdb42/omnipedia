@@ -176,7 +176,7 @@ Attention followed by a feedforward layer is the unit that Transformers repeat. 
 
 ## Stacking blocks
 
-Stacking blocks lets later blocks work on what earlier ones produced. A plausible division of labour is that early blocks capture common letter combinations, middle ones the shapes of words, and later ones phrases or the conventions of verse and dialogue, much as a reader moves from letters to words to sentences, though nothing forces a trained model to divide the work this way. The model stacks three blocks with `nn.Sequential`, which feeds each block's output to the next. Step file: [train_gpt_4_6.py](https://github.com/mdb42/ml-demos/blob/master/gpt_text_model/steps/4_the_transformer_architecture/train_gpt_4_6.py).
+Stacking blocks lets later blocks work on what earlier ones produced. A plausible division of labor is that early blocks capture common letter combinations, middle ones the shapes of words, and later ones phrases or the conventions of verse and dialogue, much as a reader moves from letters to words to sentences, though nothing forces a trained model to divide the work this way. The model stacks three blocks with `nn.Sequential`, which feeds each block's output to the next. Step file: [train_gpt_4_6.py](https://github.com/mdb42/ml-demos/blob/master/gpt_text_model/steps/4_the_transformer_architecture/train_gpt_4_6.py).
 
 ```diff
 --- train_gpt_4_5.py

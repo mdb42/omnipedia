@@ -89,7 +89,7 @@ So the only $b$ with $ab = 0$ is $b = 0$, and $a$ is not a zero divisor. $\black
 
 In $\mathbb{Z}_{21}$ the zero divisors are therefore the eight nonzero classes divisible by 3 or 7, namely $3, 6, 7, 9, 12, 14, 15, 18$, and the proof supplies the partner $n/d$ for each, for example $6 \cdot 7 = 42$, $9 \cdot 7 = 63$, $14 \cdot 3 = 42$, $15 \cdot 7 = 105$ and $18 \cdot 7 = 126$, all multiples of 21. The script checks the theorem for every $n$ up to 120. In $\mathbb{Z}_{1729}$, with $1729 = 7 \cdot 13 \cdot 19$, it counts 1,296 units and 432 zero divisors.
 
-{{figure: z21-table.svg | The multiplication table of the integers modulo 21. The 12 rows labelled u (the units) each contain every element exactly once, including exactly one 1, shaded blue, and no 0 except in column 0. The 8 rows labelled z (the zero divisors) contain a 0, shaded orange, outside column 0 and never contain a 1: rows divisible by 3 take only the values 0, 3, 6, ..., 18, and rows divisible by 7 only 0, 7 and 14.}}
+{{figure: z21-table.svg | The multiplication table of the integers modulo 21. The 12 rows labeled u (the units) each contain every element exactly once, including exactly one 1, shaded blue, and no 0 except in column 0. The 8 rows labeled z (the zero divisors) contain a 0, shaded orange, outside column 0 and never contain a 1: rows divisible by 3 take only the values 0, 3, 6, ..., 18, and rows divisible by 7 only 0, 7 and 14.}}
 
 The dichotomy is special to finite rings such as $\mathbb{Z}_n$. In $\mathbb{Z}$, the integer 2 is neither a unit nor a zero divisor. In $\mathbb{Z}_n$ the finiteness forces the choice: if $a$ is not a zero divisor, then $ax = ay$ implies $a(x - y) = 0$, hence $x = y$, so the $n$ products $a \cdot 0, a \cdot 1, \ldots, a \cdot (n - 1)$ are all different. Then they are all $n$ elements of $\mathbb{Z}_n$ in some order, and one of them is 1. This is the reason each unit row of the table is a rearrangement of $0, 1, \ldots, 20$.
 
@@ -113,7 +113,7 @@ This is Hungerford's Theorem 2.8. The proof of (3) implies (1) here uses a facto
 
 ### Cancellation
 
-Ordinary algebra cancels nonzero factors. In $\mathbb{Z}_n$ a unit can be cancelled: if $a$ is a unit and $ax = ay$, multiplying by $a^{-1}$ gives $x = y$. In $\mathbb{Z}_{21}$, $10 \cdot 4 = 40 = 19$ and $10 \cdot 25 = 250 = 19$, and cancelling the unit 10 correctly concludes $4 = 25$, which is true since $25 - 4 = 21$. A zero divisor cannot be cancelled: $14 \cdot 1 = 14$ and $14 \cdot 4 = 56 = 14$, but $1 \neq 4$. This is the rule for cancelling in congruences from [[congruence-modulo-n]], restated for classes, and in $\mathbb{Z}_p$ every nonzero factor can be cancelled.
+Ordinary algebra cancels nonzero factors. In $\mathbb{Z}_n$ a unit can be canceled: if $a$ is a unit and $ax = ay$, multiplying by $a^{-1}$ gives $x = y$. In $\mathbb{Z}_{21}$, $10 \cdot 4 = 40 = 19$ and $10 \cdot 25 = 250 = 19$, and canceling the unit 10 correctly concludes $4 = 25$, which is true since $25 - 4 = 21$. A zero divisor cannot be canceled: $14 \cdot 1 = 14$ and $14 \cdot 4 = 56 = 14$, but $1 \neq 4$. This is the rule for canceling in congruences from [[congruence-modulo-n]], restated for classes, and in $\mathbb{Z}_p$ every nonzero factor can be canceled.
 
 ## Linear equations
 

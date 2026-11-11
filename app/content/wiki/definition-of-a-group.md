@@ -1,6 +1,6 @@
 ---
 title: Groups: Definition and First Examples
-summary: The definition of a group, a set with one associative operation, an identity and inverses, and the first catalogue of examples. Every ring is a group under addition, and the units of a ring with identity form a group under multiplication, which gives the integers modulo n, the units U(n), the Gaussian units and the invertible matrices; the bijections of a set form a group under composition, which gives permutations and symmetries; roots of unity, a group built from a new operation on the reals, Cayley tables, direct products, the order of an element, and systems that fail to be groups.
+summary: The definition of a group, a set with one associative operation, an identity and inverses, and the first catalog of examples. Every ring is a group under addition, and the units of a ring with identity form a group under multiplication, which gives the integers modulo n, the units U(n), the Gaussian units and the invertible matrices; the bijections of a set form a group under composition, which gives permutations and symmetries; roots of unity, a group built from a new operation on the reals, Cayley tables, direct products, the order of an element, and systems that fail to be groups.
 tags: abstract algebra, groups, group axioms, abelian groups, groups of units, permutations, symmetry, Cayley tables, direct products, proofs
 topic: groups
 ---
@@ -22,7 +22,7 @@ An **operation** on a set $G$ is a rule that assigns to each ordered pair $(a, b
 3. **Identity.** There is an element $e$ in $G$ with $a * e = a = e * a$ for every $a$ in $G$.
 4. **Inverses.** For each $a$ in $G$ there is an element $d$ in $G$ with $a * d = e = d * a$.
 
-The element $e$ is the **identity** of $G$, and an element $d$ as in axiom 4 is an **inverse** of $a$. A group is **abelian** if in addition $a * b = b * a$ for all $a$ and $b$ in $G$, and **nonabelian** otherwise. The word honours the Norwegian mathematician Niels Henrik Abel (1802 to 1829).
+The element $e$ is the **identity** of $G$, and an element $d$ as in axiom 4 is an **inverse** of $a$. A group is **abelian** if in addition $a * b = b * a$ for all $a$ and $b$ in $G$, and **nonabelian** otherwise. The word honors the Norwegian mathematician Niels Henrik Abel (1802 to 1829).
 
 Several features of the definition deserve comment.
 
@@ -158,7 +158,7 @@ For a finite group the whole operation can be written as a table, called the **C
 
 The arrangement of a table depends on the order in which the elements are listed, and a good order can reveal structure. Listing $U(9)$ as the powers $1, 2, 4, 8, 7, 5$ of 2 makes each row a shift of the one above, exactly the pattern of the addition table of $\mathbb{Z}_6$.
 
-{{figure: cayley-tables.svg | Cayley tables of U(9) under multiplication modulo 9 and of Z_6 under addition, one colour per element. Every row and every column contains each element once. Listed in increasing order (left), U(9) shows no obvious pattern; listed as the powers 1, 2, 4, 8, 7, 5 of 2 (middle), its table has the same diagonal stripes as the addition table of Z_6 (right), because multiplying powers of 2 adds their exponents modulo 6.}}
+{{figure: cayley-tables.svg | Cayley tables of U(9) under multiplication modulo 9 and of Z_6 under addition, one color per element. Every row and every column contains each element once. Listed in increasing order (left), U(9) shows no obvious pattern; listed as the powers 1, 2, 4, 8, 7, 5 of 2 (middle), its table has the same diagonal stripes as the addition table of Z_6 (right), because multiplying powers of 2 adds their exponents modulo 6.}}
 
 Two groups whose tables match after the elements are renamed are **isomorphic**: they are the same group with different names for its elements. $U(9)$ and $\mathbb{Z}_6$ are isomorphic, through the renaming $2^k \leftrightarrow k$. Isomorphisms of groups are defined and studied in [[group-homomorphisms]], and [[cayleys-theorem|Cayley's theorem]] uses the rows of the Cayley table to show that every group is isomorphic to a group of permutations.
 
