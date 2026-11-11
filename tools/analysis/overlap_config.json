@@ -1,0 +1,176 @@
+{
+  "_comment": "Settings for `overlap`. boilerplate_headings: sections left out with their subsections (case-insensitive full match, regular expressions). boilerplate_paragraphs: paragraphs left out when one of these regular expressions matches anywhere in the plain text (anchor with ^ for openings). boilerplate_sentences: sentences removed from any paragraph when one of these matches (the reproducibility notes that name a script in tools/experiments/). template_headings: sections that a series of pages repeats by design; a pair whose evidence all sits under the same template heading on both pages is an expected parallel. datasets: datasets and running examples that several articles describe on purpose, as word forms; a match whose top shared words include two forms of one entry is an expected parallel. series: library reading notes on one series of documents (slug regular expressions); overlap between two notes of one series is an expected parallel.",
+  "boilerplate_headings": [
+    "references",
+    "corrections?\\b.*",
+    "research questions",
+    "how it connects",
+    "related topics",
+    "articles",
+    "where it leads",
+    "course materials",
+    "terms used in this note",
+    "further reading",
+    "see also",
+    "reading list",
+    "the prompts (?:and instructions )?used",
+    "code for this article"
+  ],
+  "boilerplate_paragraphs": [
+    "^This is the [\\w ]+? article (?:of|in) ",
+    "^This is a short post on anthropic\\.com",
+    "^Circuits Updates are informal posts",
+    "^The code for this phase is in "
+  ],
+  "boilerplate_sentences": [
+    "tools/experiments/",
+    "in the site'?s? repository",
+    "of the course text \\(Hungerford",
+    "as a free companion",
+    "^The unit covers "
+  ],
+  "template_headings": [
+    "About the Circuits Updates format",
+    "Structure of the card",
+    "In Python",
+    "Training and the written principles",
+    "What the card says it does not know",
+    "Safety evaluations and deployment decisions?",
+    "Alignment, honesty and character assessments",
+    "Model welfare",
+    "The written principles"
+  ],
+  "series": {
+    "model and system cards": "(?:system|model)-card",
+    "Circuits Updates": "^circuits-updates-",
+    "Anthropic Economic Index": "economic-index",
+    "Anthropic Education Report": "^anthropic-education-report-",
+    "Project Vend": "^project-vend"
+  },
+  "datasets": {
+    "Cranfield collection": [
+      "cranfield",
+      "aeronautical",
+      "aircraft",
+      "aerodynamics",
+      "aerodynamic"
+    ],
+    "car insurance example (Manning et al.)": [
+      "insurance",
+      "car",
+      "auto",
+      "automobile"
+    ],
+    "ship/boat/ocean example (Manning et al.)": [
+      "ship",
+      "boat",
+      "ocean",
+      "voyage",
+      "trip",
+      "sea"
+    ],
+    "Brutus/Calpurnia example (Manning et al.)": [
+      "brutus",
+      "calpurnia",
+      "caesar"
+    ],
+    "China/Japan example (Manning et al.)": [
+      "japan",
+      "tokyo",
+      "china",
+      "chinese",
+      "beijing",
+      "shanghai",
+      "macao"
+    ],
+    "Goodreads reviews": [
+      "goodreads",
+      "rating"
+    ],
+    "Reuters-21578": [
+      "reuters",
+      "wheat",
+      "corn",
+      "grain"
+    ],
+    "NHANES blood pressure": [
+      "nhanes",
+      "nutrition",
+      "examination",
+      "national",
+      "systolic",
+      "diastolic",
+      "hg",
+      "adults",
+      "older",
+      "blood",
+      "pressure"
+    ],
+    "diabetes screening data (FPG, HbA1c)": [
+      "fpg",
+      "glucose",
+      "hba1c",
+      "diabetes",
+      "plasma",
+      "dl"
+    ],
+    "Alaska death rates": [
+      "alaska",
+      "crude",
+      "residents"
+    ],
+    "NCHS state death counts": [
+      "york",
+      "puerto",
+      "rico",
+      "jurisdiction"
+    ],
+    "diabetes progression data (scikit-learn)": [
+      "bmi",
+      "serum",
+      "progression",
+      "s5",
+      "triglycerides"
+    ],
+    "breast cancer data (scikit-learn)": [
+      "texture",
+      "tumors",
+      "malignant",
+      "benign",
+      "radius",
+      "nuclei",
+      "wisconsin",
+      "wolberg",
+      "mangasarian"
+    ],
+    "wine data (scikit-learn)": [
+      "wine",
+      "cultivar",
+      "proline",
+      "alcohol"
+    ],
+    "sleep drug data (Student)": [
+      "sleep",
+      "drug",
+      "hours",
+      "student"
+    ],
+    "Challenger flights": [
+      "challenger",
+      "shuttle",
+      "flights",
+      "distress"
+    ],
+    "EvoGym": [
+      "evogym",
+      "voxel",
+      "actuator"
+    ],
+    "Anthropic Economic Index": [
+      "aui",
+      "countries",
+      "gdp",
+      "brazil"
+    ]
+  }
+}

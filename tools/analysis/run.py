@@ -1,7 +1,7 @@
 """Command line for the content analysis tools.
 
-    python -m tools.analysis all                 # corpus, inventory, links, refs, lint
-    python -m tools.analysis inventory|links|refs|lint|corpus
+    python -m tools.analysis all                 # corpus, inventory, links, refs, lint, overlap, terms
+    python -m tools.analysis inventory|links|refs|lint|overlap|terms|corpus
     python -m tools.analysis refs --check-urls --url-limit 20
     python -m tools.analysis ledger add --page okapi-bm25 --pass prose-1 --reviewer agent --verdict pass
     python -m tools.analysis ledger coverage [--pass prose-1]
@@ -16,7 +16,7 @@ import time
 from pathlib import Path
 
 from . import corpus as corpus_mod
-from . import inventory, ledger, lint, links, refs
+from . import inventory, ledger, lint, links, overlap, refs, terms
 from .corpus import write_json
 
 OUT = Path(__file__).with_name('out')
@@ -75,7 +75,27 @@ def cmd_lint(c, args):
     return f"lint: {d['summary']['findings']} findings {sev} -> lint.json/.md"
 
 
-COMMANDS = {'corpus': cmd_corpus, 'inventory': cmd_inventory, 'links': cmd_links, 'refs': cmd_refs, 'lint': cmd_lint}
+def cmd_overlap(c, args):
+    d = overlap.analyze(c)
+    write_json(Path(args.out) / 'overlap.json', d)
+    _write(args.out, 'overlap.md', overlap.markdown_report(d))
+    s = d['summary']
+    return (f"overlap: {s['page_pairs']} page pairs ({s['near_duplicate']} near-duplicate, {s['parallel']} parallel, "
+            f"{s['expected']} expected, {s['weak']} weak), {s['clusters']} clusters -> overlap.json/.md")
+
+
+def cmd_terms(c, args):
+    d = terms.analyze(c)
+    write_json(Path(args.out) / 'terms.json', d)
+    _write(args.out, 'terms.md', terms.markdown_report(d))
+    _write(args.out, 'glossary-draft.txt', terms.glossary_draft(d))
+    s = d['summary']
+    return (f"terms: {s['terms']} terms, {s['glossary_candidates']} glossary candidates, "
+            f"{s['candidate_links']} candidate links -> terms.json/.md, glossary-draft.txt")
+
+
+COMMANDS = {'corpus': cmd_corpus, 'inventory': cmd_inventory, 'links': cmd_links, 'refs': cmd_refs, 'lint': cmd_lint,
+            'overlap': cmd_overlap, 'terms': cmd_terms}
 
 
 def main(argv=None):
