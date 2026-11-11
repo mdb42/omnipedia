@@ -74,6 +74,7 @@ _FRONTMATTER = re.compile(r'\A---\s*\n(.*?)\n---\s*\n', re.S)
 _WIKILINK = re.compile(r'\[\[([^\]|]+)(?:\|([^\]]+))?\]\]')
 _DISPLAY_MATH = re.compile(r'\$\$(.+?)\$\$', re.S)
 _INLINE_MATH = re.compile(r'(?<![\\$])\$(?!\s)([^$\n]+?)(?<!\s)\$(?!\d)')
+_DOLLAR = chr(1)  # stands for a literal $ until the HTML is built
 _FENCE = re.compile(r'^```.*?^```[^\n]*$', re.S | re.M)
 _INLINE_CODE = re.compile(r'(?<!`)(`+)(?!`)[^\n]+?(?<!`)\1(?!`)')
 SHORTCODE = re.compile(
@@ -116,6 +117,9 @@ def _protect(body):
     code_count = len(stash)
     body = _DISPLAY_MATH.sub(keep_math, body)
     body = _INLINE_MATH.sub(keep_math, body)
+    # A $ left over is not math (a price, say). Mark it so KaTeX's auto-render,
+    # which pairs any two dollar signs on the page, cannot read it as a delimiter.
+    body = body.replace('$', _DOLLAR)
 
     def restore(html, code_pass):
         def put(m):
@@ -139,7 +143,7 @@ def _plain_caption(caption, stash):
         return src.replace('&lt;', '<').replace('&gt;', '>').replace('&amp;', '&').strip('$').strip()
     text = _WIKILINK.sub(lambda m: m.group(2) or m.group(1), caption)
     text = re.sub(r'[*_`]', '', text)  # math is still stashed here, so its _ and * survive
-    text = re.sub(r'\x00(\d+)\x00', math, text)
+    text = re.sub(r'\x00(\d+)\x00', math, text).replace(_DOLLAR, '$')
     return re.sub(r'\s+', ' ', text).strip()
 
 
@@ -229,9 +233,6 @@ class Wiki:
             lambda m: '\n\n' + _shortcode_html(m.group(1), m.group(2).strip(), (m.group(3) or '').strip(),
                                                stash, slug, assets) + '\n\n',
             body)
-        # Code fences go back in before Markdown so they render as code blocks.
-        body = restore(body, code_pass=True)
-
         def link(m):
             slug, text = m.group(1).strip(), m.group(2)
             target = self.articles.get(slug)
@@ -240,7 +241,12 @@ class Wiki:
                 return f'<a class="wikilink" href="{target["url"]}">{label}</a>'
             return f'<span class="wikilink-new" title="Article not written yet">{label}</span>'
 
+        # Links are resolved while code is still stashed, so [[...]] inside code
+        # (a pandas column list, say) stays literal.
         body = _WIKILINK.sub(link, body)
+        # Code goes back in before Markdown so it renders as code blocks.
+        body = restore(body, code_pass=True)
+
         def slugify(value, separator):
             # Headings with math hold stash placeholders here; use the TeX source instead.
             value = re.sub(r'\x00(\d+)\x00', lambda m: ' ' + re.sub(r'[\\${}^_]', ' ', stash[int(m.group(1))]) + ' ', value)
@@ -250,6 +256,7 @@ class Wiki:
                                  extension_configs={'toc': {'permalink': False, 'slugify': slugify}})
         # Wide tables scroll inside their own box instead of widening the page on phones.
         html = html.replace('<table>', '<div class="table-wrap"><table>').replace('</table>', '</table></div>')
+        html = html.replace(_DOLLAR, '<span class="nomath">$</span>')
         return Markup(restore(html, code_pass=False))
 
     def get(self, slug):
