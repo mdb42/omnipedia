@@ -22,7 +22,7 @@ To check a method of estimation, we need a case where the answer is known. The N
 | Range | 72.7 to 238.0 mm Hg |
 | Skewness | 1.04 |
 
-The distribution is skewed to the right: most adults are between 100 and 150, and a long tail of high values pulls the mean above the median. A study would sample from this population without knowing $\mu$; here we sample from it knowing $\mu$, to see how often the method's answer is right.
+The distribution is skewed to the right: most adults are between 100 and 150, and a long tail of high values pulls the mean above the median ([[measures-of-center-and-spread|Measures of Center and Spread]] describes this population's shape in detail). A study would sample from this population without knowing $\mu$; here we sample from it knowing $\mu$, to see how often the method's answer is right.
 
 ## How far a sample mean wanders
 
