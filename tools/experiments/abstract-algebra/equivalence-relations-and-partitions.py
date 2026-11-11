@@ -1,0 +1,123 @@
+"""Every computed example in the wiki article "Equivalence Relations and Partitions"
+(app/content/wiki/equivalence-relations-and-partitions.md). Plain Python, no randomness.
+
+Run with the system Python:
+    python tools/experiments/abstract-algebra/equivalence-relations-and-partitions.py
+"""
+from fractions import Fraction
+from itertools import product
+from math import gcd
+
+
+def num_divisors(n):
+    return sum(1 for d in range(1, n + 1) if n % d == 0)
+
+
+print('== Same number of divisors on S = {1, ..., 12}')
+classes = {}
+for n in range(1, 13):
+    classes.setdefault(num_divisors(n), []).append(n)
+for k in sorted(classes):
+    print(f'  {k} divisors: {classes[k]}')
+print('  number of classes:', len(classes))
+
+print('\n== Pairs (a, b) with b != 0, (a, b) ~ (c, d) iff ad = bc')
+pairs = [(a, b) for a in range(-6, 7) for b in range(1, 7)]
+rel = lambda p, q: p[0] * q[1] == p[1] * q[0]
+for target in ((1, 2), (2, 3), (-1, 3), (0, 1)):
+    cls = [p for p in pairs if rel(p, target)]
+    print(f'  class of {target} within |a|<=6, 1<=b<=6:', cls)
+# exhaustive checks of the three properties on a larger grid (b > 0 and b < 0)
+grid = [(a, b) for a in range(-8, 9) for b in range(-8, 9) if b != 0]
+print('  reflexive:', all(rel(p, p) for p in grid))
+print('  symmetric:', all(rel(q, p) for p in grid for q in grid if rel(p, q)))
+print('  transitive:', all(rel(p, r) for p in grid for q in grid if rel(p, q)
+                           for r in grid if rel(q, r)))
+print('  same class iff same rational number:',
+      all(rel(p, q) == (Fraction(*p) == Fraction(*q)) for p in grid for q in grid))
+print('  number of classes among pairs with |a|<=6, 1<=b<=6:', len({Fraction(*p) for p in pairs}),
+      'of', len(pairs), 'pairs')
+# lowest-terms representative: exactly one per class with b > 0 and gcd(a, b) = 1
+print('  lowest-terms pairs among them:', sum(1 for a, b in pairs if gcd(a, b) == 1))
+# allowing b = 0 breaks transitivity
+z = [(1, 0), (0, 0), (0, 1)]
+print('  with b = 0 allowed: (1,0)~(0,0):', rel(z[0], z[1]), ' (0,0)~(0,1):', rel(z[1], z[2]),
+      ' (1,0)~(0,1):', rel(z[0], z[2]))
+
+print('\n== Relations that fail one property')
+R = range(-5, 6)
+tests = {
+    'x <= y on Z': lambda x, y: x <= y,
+    '|x - y| <= 1 on Z': lambda x, y: abs(x - y) <= 1,
+    'xy > 0 on Z': lambda x, y: x * y > 0,
+}
+for name, f in tests.items():
+    refl = all(f(x, x) for x in R)
+    sym = all(f(y, x) for x in R for y in R if f(x, y))
+    tr = all(f(x, z) for x in R for y in R for z in R if f(x, y) and f(y, z))
+    print(f'  {name:>16}: reflexive {refl}, symmetric {sym}, transitive {tr}')
+print('  |x-y|<=1 witness: 0~1, 1~2, but |0-2| = 2')
+
+print('\n== All relations on a 4-element set')
+X = range(4)
+cells = [(i, j) for i in X for j in X]
+counts = dict(refl=0, sym=0, trans=0, equiv=0)
+partitions = set()
+for bits in range(1 << 16):
+    R4 = {cells[k] for k in range(16) if bits >> k & 1}
+    refl = all((i, i) in R4 for i in X)
+    sym = all((j, i) in R4 for (i, j) in R4)
+    trans = all((i, l) in R4 for (i, j) in R4 for (k, l) in R4 if j == k)
+    counts['refl'] += refl
+    counts['sym'] += sym
+    counts['trans'] += trans
+    if refl and sym and trans:
+        counts['equiv'] += 1
+        blocks = frozenset(frozenset(j for j in X if (i, j) in R4) for i in X)
+        partitions.add(blocks)
+print('  relations:', 1 << 16, counts)
+print('  distinct partitions from the equivalence relations:', len(partitions))
+
+
+def bell(n):
+    """Bell numbers by the Bell triangle."""
+    row, out = [1], [1]
+    for _ in range(n):
+        new = [row[-1]]
+        for x in row:
+            new.append(new[-1] + x)
+        row = new
+        out.append(row[0])
+    return out
+
+
+def set_partitions(items):
+    if not items:
+        yield []
+        return
+    first, rest = items[0], items[1:]
+    for p in set_partitions(rest):
+        for i in range(len(p)):
+            yield p[:i] + [[first] + p[i]] + p[i + 1:]
+        yield [[first]] + p
+
+
+print('  Bell numbers B_0..B_8:', bell(8))
+print('  partitions counted directly for n = 0..6:', [sum(1 for _ in set_partitions(list(range(n)))) for n in range(7)])
+by_blocks = {}
+for p in set_partitions([1, 2, 3, 4]):
+    by_blocks.setdefault(len(p), []).append(p)
+print('  partitions of {1,2,3,4} by number of blocks:', {k: len(v) for k, v in sorted(by_blocks.items())})
+
+print('\n== Well-defined and not: functions of a fraction class')
+reps = [(2, 3), (4, 6), (-6, -9)]
+print('  representatives of 2/3:', reps)
+print('  "numerator" gives:', [a for a, b in reps])
+print('  sign of a*b gives:', [(a * b > 0) - (a * b < 0) for a, b in reps])
+print('  a^2 + b^2 gives:', [a * a + b * b for a, b in reps])
+print('  a/b as a real number gives:', [a / b for a, b in reps])
+
+print('\n== The same rule on pairs from Z_21 (second entry nonzero) is not transitive')
+n = 21
+r21 = lambda p, q: (p[0] * q[1] - p[1] * q[0]) % n == 0
+print('  (1,1)~(7,7):', r21((1, 1), (7, 7)), ' (7,7)~(1,4):', r21((7, 7), (1, 4)), ' (1,1)~(1,4):', r21((1, 1), (1, 4)))
