@@ -1,0 +1,34 @@
+---
+title: Descriptive Statistics
+summary: Describing data before drawing inferences from it. What kind of measurement each variable is (nominal, ordinal, discrete or continuous) and which summaries respect it; frequency tables, bar charts, histograms, frequency polygons, the empirical distribution function, box plots and scatter plots, and the ways graphs mislead; and the mean, median, mode, range, interquartile range, variance and standard deviation, with their properties proved and their behavior under skewness and errors shown on NHANES 2017-2018 blood pressures, heights and self-rated health.
+tags: statistics, biostatistics, descriptive statistics, levels of measurement, histogram, box plot, mean, median, standard deviation, NHANES
+type: topic
+course: mth-645
+---
+
+Every analysis starts with a description. Before a mean is estimated or a hypothesis tested, someone has to establish what each variable records, how its values are distributed and which numbers summarize it without distortion. Descriptive statistics is that work, and it is less routine than it looks. A column of codes may be names that cannot be averaged, or ratings whose average depends on an unstated assumption. A histogram can show a long tail or hide it, depending on the width of its bars. A mean and a standard deviation describe a symmetric distribution well and a skewed one poorly, and a single misplaced decimal point can move them almost anywhere while the median does not notice.
+
+This first unit of the course covers the three parts of the subject in turn. The first article classifies data by the kind of measurement they come from, and shows what goes wrong when a summary assumes more than the data contain, including a proof of exactly when a comparison of average ratings can be reversed by recoding the ratings. The second builds the standard tables and graphs and the rules that keep them honest. The third defines the numerical summaries of center and spread, proves the properties that make each one the right answer to a particular question, and checks the familiar rules of thumb against real data.
+
+The examples use one population throughout: the 5,247 adults examined in the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 who had a systolic blood pressure reading, the same adults whose blood pressures the later units sample from to check confidence intervals and tests. Their records include variables of every kind: race and Hispanic origin (nominal), self-rated health (ordinal), household size (discrete), and blood pressure, height and BMI (continuous). The data also show the marks that recording rules leave, such as blood pressures recorded only in even numbers and ages of 80 and over all recorded as 80. Every number comes from a script in the site's repository.
+
+## Articles
+
+- [[types-of-numerical-data|Types of Numerical Data]]: nominal, ordinal, discrete and continuous data on one participant's record and the whole survey; why the mean of race codes is meaningless and the mean of a 0/1 variable is a proportion; a proposition, with proof, that the order of two groups' mean ordinal ratings is the same under every order-preserving coding exactly when one group's cumulative distribution lies on or above the other's at every category, shown on self-rated health in two pairs of age groups; categories cut from measurements; ranks; top-coding and even-numbered blood pressures; Stevens's (1946) scales of measurement and Velleman and Wilkinson's (1993) criticism.
+- [[tables-and-graphs-for-data|Tables and Graphs for Data]]: frequency, relative and cumulative tables; bar charts for nominal and ordinal data; histograms and the bin rules of Sturges, Scott and Freedman and Diaconis; the density scale for unequal classes; relative frequency polygons for three age groups; the empirical distribution function; box plots with Tukey's fences, and why most flagged points in skewed data are not errors; scatter plots and line graphs; a truncated axis that turns a 14% difference in hypertension prevalence into a sevenfold one.
+- [[measures-of-center-and-spread|Measures of Center and Spread]]: the mean, median and mode worked on eleven blood pressures, with proofs that the mean minimizes squared deviations and the median absolute ones; skewness and the mean-median rule and its exceptions; resistance to a recording error; range, quartiles (and the five methods software uses for them), variance with the divisor $n - 1$, standard deviation and coefficient of variation; z-scores, the empirical rule checked against heights and blood pressures, and Chebyshev's inequality proved; summaries from grouped data.
+
+## How this unit relates to the Data Science collection
+
+The Library's [[data-science|Data Science]] collection plans its own articles on [[descriptive-statistics|descriptive statistics with pandas]] and, in its Data Exploration topic, on [[visualizing-one-feature|visualizing data with one feature]], [[exploratory-data-analysis|exploratory data analysis]] and [[detecting-outliers|detecting outliers]]. The two treatments are meant to complement each other. This unit defines the summaries and graphs, proves their properties and ties them to the kinds of measurement found in health data. The Data Science articles focus on the working routine of exploring a new data set with pandas and plotting libraries, many variables at a time, and link back here for the definitions.
+
+## Related topics
+
+The ideas of this unit are used throughout the rest of the course. Proportions, introduced here as means of 0/1 variables, are the subject of [[inference-on-proportions|Inference on Proportions]]. The divisor $n - 1$ is derived in [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]], and the sum of squared deviations reappears as the decomposition of variation in [[one-way-anova|One-Way Analysis of Variance]]. Ranks, the ordinal transformation of any ordered data, are the basis of [[nonparametric-methods|Nonparametric Methods]]. Scatter plots and the correlation coefficient lead to [[simple-linear-regression|Simple Linear Regression]], and the empirical distribution function to [[bootstrap-method|the bootstrap]].
+
+## References
+
+- NIST/SEMATECH. *e-Handbook of Statistical Methods*, §1.3.3.7 (Box plot), §1.3.3.14 (Histogram), §1.3.5.1 (Measures of location) and §1.3.5.6 (Measures of scale). National Institute of Standards and Technology. https://www.itl.nist.gov/div898/handbook/
+- Pagano, M., Gauvreau, K., and Mattie, H. (2022). *Principles of Biostatistics* (3rd ed.). CRC Press. The course text.
+- Stevens, S. S. (1946). On the theory of scales of measurement. *Science*, 103(2684), 677–680.
+- Velleman, P. F., and Wilkinson, L. (1993). Nominal, ordinal, interval, and ratio typologies are misleading. *The American Statistician*, 47(1), 65–72.

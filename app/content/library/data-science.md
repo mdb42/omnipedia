@@ -42,10 +42,10 @@ Python is the common language of the field because of its libraries rather than 
 
 ## Probability and Statistics
 
-The language for reasoning about uncertainty. How samples are drawn and what they can say about a population, how to summarize data, the rules of probability and the common distributions, and how to turn a sample into an estimate or a test with a stated margin of error.
+The language for reasoning about uncertainty. How samples are drawn and what they can say about a population, how to summarize data, the rules of probability and the common distributions, and how to turn a sample into an estimate or a test with a stated margin of error. The Applied Statistics course pages cover the same ground at more depth, starting with [[describing-data|Descriptive Statistics]] (types of data, tables and graphs, measures of center and spread), and the articles here link to them for definitions and proofs.
 
 - [[data-collection-and-sampling|Data Collection and Sampling]]
-- [[descriptive-statistics|Descriptive Statistics]]
+- [[descriptive-statistics|Descriptive Statistics with pandas]]
 - [[probability-fundamentals|Probability Fundamentals]]
 - [[probability-distributions|Probability Distributions]]
 - [[statistical-inference|Inferential Statistics]]
@@ -76,7 +76,7 @@ Raw data is rarely ready for analysis. Wrangling is the work of summarizing it b
 
 ## Data Exploration
 
-Looking at data before modeling it. The topic covers plots for one feature and for several, the principles that make a chart honest and readable, the tools used to make them, a systematic routine for exploratory analysis, and the detection of outliers.
+Looking at data before modeling it. The topic covers plots for one feature and for several, the principles that make a chart honest and readable, the tools used to make them, a systematic routine for exploratory analysis, and the detection of outliers. The definitions of the individual graphs (histograms, box plots, the empirical distribution function) and the rules that keep them honest are in [[tables-and-graphs-for-data|Tables and Graphs for Data]]; this topic is about the workflow of exploring a data set with many features.
 
 - [[visualizing-one-feature|Visualizing Data with One Feature]]
 - [[visualizing-multiple-features|Visualizing Data with Multiple Features]]
