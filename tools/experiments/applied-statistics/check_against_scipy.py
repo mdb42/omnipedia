@@ -1,4 +1,4 @@
-"""Check statdata's t, F and chi-squared functions against scipy.
+"""Check statdata's t, F and chi-squared functions (and its rank helpers) against scipy.
 
 Run with a Python that has scipy (the experiment scripts themselves do not need it):
     python tools/experiments/applied-statistics/check_against_scipy.py
@@ -59,3 +59,24 @@ for k, df in [(2, 10), (3, 12), (4, 36), (6, 20), (8, 72), (4, 5), (10, 200)]:
     worst_rq = max(worst_rq, abs(sd.qtukey(0.95, k, df) - stats.studentized_range.ppf(0.95, k, df)))
 print(f'max |studentized range cdf diff| = {worst_r:.2e} (interpolated normal table; below 1e-7); '
       f'max |0.95 quantile diff| = {worst_rq:.2e}')
+
+# rank helpers (nonparametric articles)
+import numpy as np  # noqa: E402
+rng = np.random.default_rng(0)
+x = rng.integers(0, 6, 25).astype(float) - 2.5
+print('midranks match rankdata:', np.allclose(sd.midranks(x), stats.rankdata(x)))
+X = rng.integers(0, 9, (200, 17)).astype(float)
+print('row midranks match rankdata:', np.allclose(sd.midranks_rows(X), stats.rankdata(X, axis=1)))
+v, p = sd.signrank_null(np.arange(1, 13))
+ref = stats.wilcoxon(np.array([1., -2, 3, 4, -5, 6, 7, 8, -9, 10, 11, 12]), method='exact').pvalue
+print(f'signed-rank exact, n = 12, W- = 16: statdata {2 * p[v <= 16].sum():.10f} scipy {ref:.10f}')
+pu = sd.mann_whitney_null(7, 9)
+a_ = np.array([1., 2, 3, 5, 6, 9, 12])
+b_ = np.array([4., 7, 8, 10, 11, 13, 14, 15, 16])
+U = sum((ai > bj) for ai in a_ for bj in b_)
+ref = stats.mannwhitneyu(a_, b_, method='exact').pvalue
+print(f'Mann-Whitney exact, 7 and 9, U = {U}: statdata {2 * min(pu[:U + 1].sum(), pu[U:].sum()):.10f} scipy {ref:.10f}')
+r = sd.midranks(np.concatenate([a_, b_]))
+v, p = sd.ranksum_null(r, 7)
+W = r[:7].sum()
+print(f'rank-sum DP, same data: statdata {p[np.abs(v - 7 * 17 / 2) >= abs(W - 7 * 17 / 2) - 1e-9].sum():.10f}')
