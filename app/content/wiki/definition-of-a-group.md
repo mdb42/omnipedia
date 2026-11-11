@@ -125,20 +125,22 @@ the solutions of $z^n = 1$, which sit at the vertices of a regular $n$-gon on th
 
 ## Checking the axioms for a new operation
 
-The axioms are checked one at a time, and closure is the one most often forgotten. Define an operation on the set $G = \mathbb{R} \setminus \{-\tfrac{1}{3}\}$ of real numbers other than $-\tfrac{1}{3}$ by
+The axioms are checked one at a time, and closure is the one most often forgotten. Let $G = (-1, 1)$ be the open interval of real numbers strictly between $-1$ and $1$, and define
 
-$$x * y = x + y + 3xy.$$
+$$x * y = \frac{x + y}{1 + xy}.$$
 
-For example $2 * 3 = 2 + 3 + 18 = 23$. The key observation is the factorization
+This is the rule for adding velocities in special relativity, with speeds measured as fractions of the speed of light: two speeds below light speed combine to a speed below light speed. For example $\tfrac12 * \tfrac13 = \tfrac{5/6}{7/6} = \tfrac57$ and $\tfrac12 * \tfrac12 = \tfrac45$. The key observation is the identity
 
-$$1 + 3(x * y) = 1 + 3x + 3y + 9xy = (1 + 3x)(1 + 3y).$$
+$$1 - (x * y)^2 = \frac{(1 + xy)^2 - (x + y)^2}{(1 + xy)^2} = \frac{(1 - x^2)(1 - y^2)}{(1 + xy)^2},$$
 
-- **Closure.** If $x \neq -\tfrac{1}{3}$ and $y \neq -\tfrac{1}{3}$, then $1 + 3x$ and $1 + 3y$ are nonzero, so $(1 + 3x)(1 + 3y) \neq 0$, so $x * y \neq -\tfrac{1}{3}$. (For example $1 + 3 \cdot 23 = 70 = (1 + 6)(1 + 9)$.) Without excluding $-\tfrac{1}{3}$ closure would hold trivially, but $-\tfrac{1}{3}$ would have no inverse, since $(-\tfrac{1}{3}) * y = -\tfrac{1}{3}$ for every $y$.
-- **Associativity.** Expanding, $(x * y) * z$ and $x * (y * z)$ are both equal to $x + y + z + 3(xy + xz + yz) + 9xyz$, an expression symmetric in $x$, $y$ and $z$.
-- **Identity.** $0 * x = 0 + x + 0 = x$ and $x * 0 = x$, so $0$ is the identity.
-- **Inverses.** Solving $x * y = 0$ gives $y(1 + 3x) = -x$, so $y = -x/(1 + 3x)$, which is defined because $x \neq -\tfrac{1}{3}$, and is not $-\tfrac{1}{3}$, because $-x/(1 + 3x) = -\tfrac{1}{3}$ would force $3x = 1 + 3x$. By commutativity $y * x = 0$ too. The inverse of 2 is $-\tfrac{2}{7}$: $2 + (-\tfrac{2}{7}) + 3 \cdot 2 \cdot (-\tfrac{2}{7}) = 2 - \tfrac{14}{7} = 0$.
+which follows by expanding both numerators: each equals $1 + x^2y^2 - x^2 - y^2$.
 
-So $(G, *)$ is an abelian group. The script for this article also checks associativity on 32,768 rational triples. The factorization explains the result: the relabelling $x \mapsto 1 + 3x$ turns $*$ into ordinary multiplication on $\mathbb{R}^\times$, so $(G, *)$ is the multiplicative group of nonzero reals with renamed elements, a fact that [[group-homomorphisms]] expresses as an isomorphism.
+- **Closure.** If $x, y \in G$, then $\lvert xy \rvert < 1$, so $1 + xy > 0$ and the fraction is defined. Both factors $1 - x^2$ and $1 - y^2$ are positive, so the identity gives $1 - (x * y)^2 > 0$, that is, $\lvert x * y \rvert < 1$. (For $\tfrac12$ and $\tfrac13$: $1 - \tfrac{25}{49} = \tfrac{24}{49}$, and $\tfrac34 \cdot \tfrac89 \big/ \tfrac{49}{36} = \tfrac{24}{49}$.) On the closed interval $[-1, 1]$ the formula breaks down: $1 * (-1)$ has denominator 0.
+- **Associativity.** Multiplying numerator and denominator by $1 + xy$, $(x * y) * z = \dfrac{(x + y) + z(1 + xy)}{(1 + xy) + (x + y)z} = \dfrac{x + y + z + xyz}{1 + xy + xz + yz}$. The same computation gives the same expression for $x * (y * z)$, since the result is symmetric in $x$, $y$ and $z$.
+- **Identity.** $0 * x = x/1 = x$ and $x * 0 = x$, so $0$ is the identity.
+- **Inverses.** $x * (-x) = 0/(1 - x^2) = 0$, and $-x \in G$; so the inverse of $x$ is $-x$. The inverse of $\tfrac12$ is $-\tfrac12$.
+
+So $(G, *)$ is an abelian group. The script for this article also checks associativity on a grid of rational triples. The formula is the addition rule for the hyperbolic tangent, $\tanh(a + b) = (\tanh a + \tanh b)/(1 + \tanh a \tanh b)$, so $\tanh$ turns ordinary addition of real numbers into $*$: the group $(G, *)$ is the additive group $\mathbb{R}$ with renamed elements, a fact that [[group-homomorphisms]] expresses as an isomorphism.
 
 ## Systems that are not groups
 
