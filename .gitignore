@@ -7,3 +7,6 @@ setup_requirements.bat
 wiki-vault/
 __pycache__/
 *.pyc
+
+# Content analysis outputs (tools/analysis)
+tools/analysis/out/

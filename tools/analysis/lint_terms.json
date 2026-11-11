@@ -1,0 +1,21 @@
+{
+  "_comment": "Spelling groups checked by `lint` (rule term-variant). Each group lists the accepted forms; a page that uses more than one is reported, and the summary counts each form across the site. Matching is case-sensitive, on whole words, outside code, math and References. A form that differs from another only in its first letter is not counted at the start of a sentence, heading or list item. 'plural': also match the form with a trailing s.",
+  "groups": [
+    {"name": "k-means", "variants": ["k-means", "K-means"]},
+    {"name": "naive Bayes", "variants": ["naive Bayes", "Naive Bayes", "naïve Bayes", "Naïve Bayes"]},
+    {"name": "tf-idf", "variants": ["tf-idf", "TF-IDF", "tf–idf", "Tf-idf"]},
+    {"name": "dataset", "variants": ["dataset", "data set"], "plural": true},
+    {"name": "email", "variants": ["email", "e-mail"]},
+    {"name": "website", "variants": ["website", "web site"], "plural": true},
+    {"name": "multiobjective", "variants": ["multiobjective", "multi-objective"]},
+    {"name": "p-value", "variants": ["p-value", "p value", "P-value", "P value"], "plural": true},
+    {"name": "t-test", "variants": ["t-test", "t test"], "plural": true},
+    {"name": "nonnegative", "variants": ["nonnegative", "non-negative"]},
+    {"name": "nonlinear", "variants": ["nonlinear", "non-linear"]},
+    {"name": "zeros", "variants": ["zeros", "zeroes"]},
+    {"name": "behavior", "variants": ["behavior", "behaviour"], "plural": true},
+    {"name": "modeling", "variants": ["modeling", "modelling"]},
+    {"name": "color", "variants": ["color", "colour"], "plural": true},
+    {"name": "internet", "variants": ["internet", "Internet"]}
+  ]
+}
