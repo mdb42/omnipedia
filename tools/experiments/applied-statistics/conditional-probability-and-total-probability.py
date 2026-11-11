@@ -1,0 +1,115 @@
+"""Numbers for the MTH 645 article conditional-probability-and-total-probability.
+
+All on the 5,121 NHANES 2017-2018 adults of probdata (one adult drawn at random).
+Part 1: conditional probability: P(D | O), P(D | not O), P(O | D), from counts; the
+  multiplication rule P(O and D) = P(O) P(D | O); P(H | D) and P(D | H).
+Part 2: the chain rule: three adults drawn without replacement, P(all three diagnosed with
+  diabetes) and P(none of the three), against the with-replacement values; a 30-seed
+  simulation (100,000 triples each) of the first.
+Part 3: total probability over three age groups: P(age group), P(D | age group), the sum; Bayes'
+  theorem for P(age group | D).
+Part 4: confounding by age: former versus never smokers, P(D | smoking status) crude and by age
+  group; the age distribution of each; the total probability decomposition; the diabetes
+  probability former smokers would have with the never smokers' age distribution.
+Writes data/conditional-probability-and-total-probability.json for the figure script.
+
+Run: python tools/experiments/applied-statistics/conditional-probability-and-total-probability.py
+"""
+import os
+import sys
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import statdata as sd  # noqa: E402
+import probdata as pdat  # noqa: E402
+
+SLUG = 'conditional-probability-and-total-probability'
+out = {}
+A = pdat.nhanes_risk()
+N = len(A)
+H, O, D = (A[c].to_numpy().astype(bool) for c in ('htn', 'obese', 'diabetes'))
+
+print('=== Part 1: conditional probability ===')
+nO, nD, nOD = O.sum(), D.sum(), (O & D).sum()
+print(f'N = {N}; n(O) = {nO}, n(D) = {nD}, n(O and D) = {nOD}, n(not O) = {N - nO}, '
+      f'n(D and not O) = {(D & ~O).sum()}')
+print(f'P(D | O) = {nOD}/{nO} = {nOD / nO:.4f}; P(D | not O) = {(D & ~O).sum()}/{N - nO} = '
+      f'{(D & ~O).sum() / (N - nO):.4f}; P(D) = {nD / N:.4f}')
+print(f'P(O | D) = {nOD}/{nD} = {nOD / nD:.4f}; P(O) = {nO / N:.4f}; P(O)/P(D) = {nO / nD:.3f}')
+print(f'P(O) P(D | O) = {nO / N:.4f} x {nOD / nO:.4f} = {nO / N * nOD / nO:.4f} = P(O and D) = {nOD / N:.4f}')
+nH, nHD = H.sum(), (H & D).sum()
+print(f'P(H | D) = {nHD}/{nD} = {nHD / nD:.4f}; P(D | H) = {nHD}/{nH} = {nHD / nH:.4f}; '
+      f'P(D | not H) = {(D & ~H).sum()}/{N - nH} = {(D & ~H).sum() / (N - nH):.4f}')
+
+print('\n=== Part 2: chain rule, three draws without replacement ===')
+p3 = nD / N * (nD - 1) / (N - 1) * (nD - 2) / (N - 2)
+q3 = (N - nD) / N * (N - nD - 1) / (N - 1) * (N - nD - 2) / (N - 2)
+print(f'P(all three D) = ({nD}/{N})({nD - 1}/{N - 1})({nD - 2}/{N - 2}) = {p3:.6f}; '
+      f'with replacement {(nD / N) ** 3:.6f}')
+print(f'P(none D) = {q3:.5f}; with replacement {((N - nD) / N) ** 3:.5f}; '
+      f'P(at least one) = {1 - q3:.5f}')
+sims = []
+for seed in range(30):
+    g = np.random.default_rng(seed)
+    # 100,000 triples drawn without replacement: the second index is uniform over the other
+    # N - 1 adults, the third over the remaining N - 2 (skipping the two already drawn)
+    r = g.integers(0, N, (100_000, 3))
+    r[:, 1] = (r[:, 0] + 1 + g.integers(0, N - 1, 100_000)) % N
+    third = g.integers(0, N - 2, 100_000)
+    lo, hi = np.minimum(r[:, 0], r[:, 1]), np.maximum(r[:, 0], r[:, 1])
+    third = third + (third >= lo)
+    third = third + (third >= hi)
+    r[:, 2] = third
+    assert (r[:, 0] != r[:, 1]).all() and (r[:, 2] != r[:, 0]).all() and (r[:, 2] != r[:, 1]).all()
+    sims.append(D[r].all(axis=1).mean())
+med, q1, q3s = sd.median_iqr(sims)
+print(f'simulation, 30 seeds x 100,000 triples: median {med:.6f} (IQR {q1:.6f} to {q3s:.6f})')
+
+print('\n=== Part 3: total probability over age groups ===')
+rows = []
+tot = 0.0
+for k, (lo, hi, lab) in enumerate(pdat.AGE_GROUPS):
+    g = A.agegrp == k
+    pa = g.mean()
+    pda = A.diabetes[g].mean()
+    tot += pa * pda
+    rows.append((lab, int(g.sum()), pa, int(A.diabetes[g].sum()), pda, pa * pda))
+    print(f'  {lab:12s} n = {g.sum():5d}  P(A) = {pa:.4f}  diabetic {A.diabetes[g].sum():4d}  '
+          f'P(D | A) = {pda:.4f}  product {pa * pda:.4f}')
+print(f'sum = {tot:.4f}; P(D) = {nD / N:.4f}')
+for lab, n, pa, d, pda, prod in rows:
+    print(f'  Bayes: P({lab} | D) = {prod:.4f} / {tot:.4f} = {prod / tot:.4f} (count {d}/{nD})')
+out['age'] = [dict(label=r[0], n=r[1], pa=r[2], d=r[3], pda=r[4]) for r in rows]
+out['pD'] = nD / N
+
+print('\n=== Part 4: former versus never smokers ===')
+res = {}
+for s in ['never', 'former', 'current']:
+    S = A[A.smoke == s]
+    crude = S.diabetes.mean()
+    dist = [(S.agegrp == k).mean() for k in range(3)]
+    spec = [S.diabetes[S.agegrp == k].mean() for k in range(3)]
+    cnts = [(int(S.diabetes[S.agegrp == k].sum()), int((S.agegrp == k).sum())) for k in range(3)]
+    res[s] = dict(n=len(S), d=int(S.diabetes.sum()), crude=crude, dist=dist, spec=spec, cnts=cnts,
+                  mean_age=float(S.age.mean()))
+    print(f'  {s:8s} n = {len(S)}, diabetic {S.diabetes.sum()}, P(D | {s}) = {crude:.4f}, '
+          f'mean age {S.age.mean():.1f}')
+    for k in range(3):
+        print(f'     {pdat.AGE_GROUPS[k][2]:12s} P(age | {s}) = {dist[k]:.4f}  P(D | {s}, age) = '
+              f'{spec[k]:.4f} ({cnts[k][0]}/{cnts[k][1]})  product {dist[k] * spec[k]:.4f}')
+f, nv = res['former'], res['never']
+print(f"crude ratio former/never = {f['crude']:.4f}/{nv['crude']:.4f} = {f['crude'] / nv['crude']:.3f}")
+for k in range(3):
+    print(f"  ratio in {pdat.AGE_GROUPS[k][2]}: {f['spec'][k] / nv['spec'][k]:.3f}")
+swap = sum(f['spec'][k] * nv['dist'][k] for k in range(3))
+print(f"former smokers' age-specific probabilities with never smokers' ages: {swap:.4f}; "
+      f"ratio to never {swap / nv['crude']:.3f}")
+crude_ex, adj_ex = f['crude'] / nv['crude'] - 1, swap / nv['crude'] - 1
+print(f'excess over never smokers: crude {crude_ex:.3f}, age-adjusted {adj_ex:.3f}; '
+      f'share of the crude excess removed by the adjustment {1 - adj_ex / crude_ex:.3f}')
+swap2 = sum(nv['spec'][k] * f['dist'][k] for k in range(3))
+print(f"never smokers' age-specific probabilities with former smokers' ages: {swap2:.4f}; "
+      f"ratio former/that {f['crude'] / swap2:.3f}")
+out['smoke'] = res
+sd.save(SLUG, out)
