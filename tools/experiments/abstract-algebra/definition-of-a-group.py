@@ -7,7 +7,7 @@ Run with the system Python:
 from cmath import exp, pi
 from fractions import Fraction as Fr
 from itertools import product
-from math import gcd
+from math import gcd, tanh
 
 
 def is_group(elts, op):
@@ -69,19 +69,18 @@ print('  exponentiation on positive integers: 2^(3^2) =', 2 ** (3 ** 2), ' (2^3)
 print('  positive integers under +: no element e with 1 + e = 1 among positive integers')
 print('  integers under max: identity would need max(a, e) = a for all a; none exists in Z')
 
-print('\n== A new operation: x * y = x + y + 3xy on the reals other than -1/3')
-star = lambda x, y: x + y + 3 * x * y
-print('  2 * 3 =', star(2, 3), ' 1 + 3(2 * 3) =', 1 + 3 * star(2, 3), ' (1 + 3*2)(1 + 3*3) =', (1 + 6) * (1 + 9))
-print('  inverse of 2 is -2/7:', star(Fr(2), Fr(-2, 7)), star(Fr(-2, 7), Fr(2)))
-print('  (-1/3) * y = -1/3 for y = k/5, -20 <= k <= 20:', all(star(Fr(-1, 3), Fr(k, 5)) == Fr(-1, 3) for k in range(-20, 21)))
-S = sorted({Fr(a, b) for a in range(-6, 7) for b in range(1, 5)} - {Fr(-1, 3)})
+print('\n== A new operation: x * y = (x + y)/(1 + xy) on (-1, 1)')
+star = lambda x, y: (x + y) / (1 + x * y)
+h, t = Fr(1, 2), Fr(1, 3)
+print('  1/2 * 1/3 =', star(h, t), ' 1/2 * 1/2 =', star(h, h))
+print('  1 - (5/7)^2 =', 1 - star(h, t) ** 2, ' (1 - 1/4)(1 - 1/9)/(1 + 1/6)^2 =', (1 - h * h) * (1 - t * t) / (1 + h * t) ** 2)
+S = sorted({Fr(a, b) for b in range(2, 9) for a in range(-b + 1, b)})
+print('  closure on', len(S) ** 2, 'pairs:', all(abs(star(x, y)) < 1 for x in S for y in S))
+print('  1 - (x*y)^2 = (1-x^2)(1-y^2)/(1+xy)^2:', all(1 - star(x, y) ** 2 == (1 - x * x) * (1 - y * y) / (1 + x * y) ** 2 for x in S for y in S))
 print('  associativity on', len(S) ** 3, 'rational triples:',
-      all(star(star(x, y), z) == star(x, star(y, z)) for x in S for y in S for z in S))
-print('  closure: x * y = -1/3 never happens for x, y != -1/3 on the sample:', all(star(x, y) != Fr(-1, 3) for x in S for y in S))
-print('  (x * y) * z = x + y + z + 3(xy + xz + yz) + 9xyz on the sample:',
-      all(star(star(x, y), z) == x + y + z + 3 * (x * y + x * z + y * z) + 9 * x * y * z for x in S for y in S for z in S))
-print('  0 is the identity:', all(star(0, x) == x == star(x, 0) for x in S))
-print('  inverse -x/(1 + 3x) works and is never -1/3:', all(star(x, -x / (1 + 3 * x)) == 0 and -x / (1 + 3 * x) != Fr(-1, 3) for x in S))
+      all(star(star(x, y), z) == star(x, star(y, z)) == (x + y + z + x * y * z) / (1 + x * y + x * z + y * z) for x in S for y in S for z in S))
+print('  0 is the identity:', all(star(0, x) == x == star(x, 0) for x in S), ' inverse is -x:', all(star(x, -x) == 0 for x in S))
+print('  tanh(a + b) = tanh a * tanh b:', all(abs(tanh(a + b) - (tanh(a) + tanh(b)) / (1 + tanh(a) * tanh(b))) < 1e-12 for a in (-2, -0.5, 0.3, 1.7) for b in (-1, 0.2, 2.5)))
 
 print('\n== Roots of unity')
 n = 8
