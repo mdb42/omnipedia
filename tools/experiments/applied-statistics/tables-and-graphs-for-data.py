@@ -1,7 +1,7 @@
 """Numbers for the wiki article tables-and-graphs-for-data (MTH 645, Descriptive Statistics).
 
 Data: descdata.nhanes_describe() (5,247 NHANES 2017-2018 adults with a systolic reading) and,
-for the hypertension bar chart, proportions.nhanes_bp_status() (5,196 nonpregnant adults, the
+for the hypertension bar chart, proportions.nhanes_bp_status() (5,182 nonpregnant adults, the
 population of the Inference on Proportions unit).
 Prints: the frequency table of systolic pressure in 10 mm Hg classes; bin counts from the
 Sturges, Freedman-Diaconis and Scott rules; a table with unequal classes on the frequency and

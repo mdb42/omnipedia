@@ -2,7 +2,7 @@
 
 nhanes_risk(): one row per adult in the NHANES 2017-2018 hypertension population of
 proportions.nhanes_bp_status() (nonpregnant adults aged 18 and over with a systolic and a
-diastolic value; 5,196 adults), joined by respondent number (SEQN) with three more of the CDC's
+diastolic value; 5,182 adults), joined by respondent number (SEQN) with three more of the CDC's
 public files, keeping the adults who have all three of:
 - BMX_J: body mass index BMXBMI (kg/m^2); obese means BMI >= 30, the CDC's adult definition;
 - DIQ_J: DIQ010, "Other than during pregnancy, has a doctor or health professional ever told you
@@ -12,7 +12,7 @@ public files, keeping the adults who have all three of:
   dropped) and SMQ040 "Do you now smoke cigarettes?" (1 every day, 2 some days, 3 not at all),
   asked of those with SMQ020 = 1. smoke is 'never' (SMQ020 = 2), 'current' (SMQ040 = 1 or 2) or
   'former' (SMQ040 = 3), the usual NHIS/NHANES definitions.
-The result is 5,121 adults. As in the other units they are treated as a finite population to
+The result is 5,107 adults. As in the other units they are treated as a finite population to
 draw from, without the survey's sampling weights, so the proportions describe these examined
 adults, not the U.S. population.
 
@@ -43,12 +43,12 @@ def nhanes_risk():
     """DataFrame, one row per adult: sex (1 male, 2 female), age, agegrp (0, 1, 2 for
     AGE_GROUPS), htn, obese, diabetes (0/1), bmi, and smoke ('never', 'former', 'current')."""
     import pandas as pd
-    demo = pd.read_sas(sd._fetch('DEMO_J.xpt'), format='xport')
-    bpx = pd.read_sas(sd._fetch('BPX_J.xpt'), format='xport')
-    bpq = pd.read_sas(sd._fetch('BPQ_J.xpt'), format='xport')
-    bmx = pd.read_sas(sd._fetch('BMX_J.xpt'), format='xport')
-    diq = pd.read_sas(sd._fetch('DIQ_J.xpt'), format='xport')
-    smq = pd.read_sas(sd._fetch('SMQ_J.xpt'), format='xport')
+    demo = sd.read_xpt('DEMO_J.xpt')
+    bpx = sd.read_xpt('BPX_J.xpt')
+    bpq = sd.read_xpt('BPQ_J.xpt')
+    bmx = sd.read_xpt('BMX_J.xpt')
+    diq = sd.read_xpt('DIQ_J.xpt')
+    smq = sd.read_xpt('SMQ_J.xpt')
     m = (bpx.merge(demo[['SEQN', 'RIDAGEYR', 'RIAGENDR', 'RIDEXPRG']], on='SEQN')
          .merge(bpq[['SEQN', 'BPQ050A']], on='SEQN', how='left'))
     a = m[(m.RIDAGEYR >= 18) & (m.RIDEXPRG != 1)]

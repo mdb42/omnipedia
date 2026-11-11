@@ -52,7 +52,7 @@ def power():
     ax.set_xlim(100, 260)
     ax.legend(frameon=False, fontsize=11, loc='lower right')
     ax.set_xlabel('sample size n')
-    ax.set_ylabel('exact power, p1 = 0.317')
+    ax.set_ylabel('exact power, p1 = 0.318')
     out(fig, 'power-sawtooth.svg')
 
 

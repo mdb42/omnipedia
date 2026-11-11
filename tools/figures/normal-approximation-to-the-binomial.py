@@ -55,7 +55,7 @@ def shapes():
 
 def errors():
     fig, ax = new(7, 3.6)
-    styles = {'0.5000': (C.series[2], '-.', 'p = 0.5'), '0.2291': (C.series[0], '-', 'p = 0.229'),
+    styles = {'0.5000': (C.series[2], '-.', 'p = 0.5'), f"{D['p']:.4f}": (C.series[0], '-', f"p = {D['p']:.3f}"),
               '0.0500': (C.series[1], '--', 'p = 0.05')}
     for key, (col, ls, lab) in styles.items():
         e = D['errs'][key]

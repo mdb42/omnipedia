@@ -6,12 +6,12 @@ Part 1: worked sample: 40 adults aged 18-39 drawn from the NHANES hypertension p
 Part 2: the exact coverage calculation checked against values in Brown, Cai and DasGupta (2001):
   C(0.2, 30), C(0.2, 98), C(0.5, 17), C(0.5, 18), C(0.5, 40), C(0.005, 591), C(0.005, 592),
   C(0.106, 100), C(0.107, 100).
-Part 3: exact coverage at p = 0.2291 (the population's prevalence) for n = 10..200 for the four
+Part 3: exact coverage at p = 0.2294 (the population's prevalence) for n = 10..200 for the four
   intervals: min, mean, share of n below 0.93; and lucky/unlucky neighbours.
 Part 4: coverage as a function of p at n = 40 (grid of 2,000 values in (0, 1)): mean, min,
   share below 0.93; mean expected length; the Wald interval near p = 0.01.
 Part 5: the same check by sampling: 30 seeds x 10,000 samples of 40 without replacement from
-  the 1,698 adults; coverage of each interval (median, IQR) against the binomial calculation.
+  the 1,696 adults; coverage of each interval (median, IQR) against the binomial calculation.
 Part 6: zero events: n = 40, x = 0: Wald, Wilson, Clopper-Pearson; the rule of three.
 Writes data/confidence-intervals-for-a-proportion.json for the figure script.
 
@@ -84,7 +84,7 @@ for pp, nn, ref in ((0.2, 30, 0.946), (0.2, 98, 0.928), (0.5, 17, 0.951), (0.5, 
                     (0.106, 100, 0.952), (0.107, 100, 0.911)):
     print(f'C({pp}, {nn}) Wald = {cov("Wald", nn, pp):.4f} (paper {ref})')
 
-print('\n=== Part 3: coverage at p = 0.2291, n = 10..200 ===')
+print(f'\n=== Part 3: coverage at p = {P:.4f}, n = 10..200 ===')
 ns = list(range(10, 201))
 covn = {m: [cov(m, nn, P) for nn in ns] for m in M4}
 for m in M4:

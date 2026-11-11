@@ -6,9 +6,9 @@ subsample and has both a fasting plasma glucose and a glycohemoglobin (HbA1c) re
   RIDEXPRG = 1, are dropped);
 - GLU_J: LBXGLU fasting plasma glucose (mg/dL), measured on participants aged 12 and over
   examined in the morning session; WTSAF2YR, the fasting subsample weight, is zero for the 325
-  participants with no result or who had not fasted for 8 to 24 hours, and they are dropped.
-  pandas reads these SAS-transport zeros as 5.4e-79, not 0.0, so the test is WTSAF2YR > 1 (the
-  smallest real weight is about 9,134); a test for > 0 would keep 180 nonfasting glucose results;
+  participants with no result or who had not fasted for 8 to 24 hours, and they are dropped
+  (WTSAF2YR > 0; statdata.read_xpt restores these zeros, which pandas reads as 5.4e-79; the
+  smallest real weight is about 9,134);
 - GHB_J: LBXGH glycohemoglobin (%), reported to one decimal place;
 - DIQ_J: DIQ010 doctor-diagnosed diabetes (1 yes, 2 no, 3 borderline; 7 and 9 dropped);
 - BMX_J: BMXBMI body mass index (kg/m^2; missing for some adults).
@@ -50,15 +50,15 @@ AGE_GROUPS = [(18, 39, '18-39'), (40, 59, '40-59'), (60, 80, '60 and over')]
 def nhanes_glycemia():
     """DataFrame: SEQN, age, sex, fpg, a1c, bmi (may be NaN), diagnosed (0/1)."""
     import pandas as pd
-    demo = pd.read_sas(sd._fetch('DEMO_J.xpt'), format='xport')
-    glu = pd.read_sas(sd._fetch('GLU_J.xpt'), format='xport')
-    ghb = pd.read_sas(sd._fetch('GHB_J.xpt'), format='xport')
-    diq = pd.read_sas(sd._fetch('DIQ_J.xpt'), format='xport')
-    bmx = pd.read_sas(sd._fetch('BMX_J.xpt'), format='xport')
+    demo = sd.read_xpt('DEMO_J.xpt')
+    glu = sd.read_xpt('GLU_J.xpt')
+    ghb = sd.read_xpt('GHB_J.xpt')
+    diq = sd.read_xpt('DIQ_J.xpt')
+    bmx = sd.read_xpt('BMX_J.xpt')
     m = (demo[['SEQN', 'RIDAGEYR', 'RIAGENDR', 'RIDEXPRG']].merge(glu, on='SEQN')
          .merge(ghb, on='SEQN').merge(diq[['SEQN', 'DIQ010']], on='SEQN', how='left')
          .merge(bmx[['SEQN', 'BMXBMI']], on='SEQN', how='left'))
-    a = m[(m.RIDAGEYR >= 18) & (m.RIDEXPRG != 1) & (m.WTSAF2YR > 1) & m.LBXGLU.notna()
+    a = m[(m.RIDAGEYR >= 18) & (m.RIDEXPRG != 1) & (m.WTSAF2YR > 0) & m.LBXGLU.notna()
           & m.LBXGH.notna() & m.DIQ010.isin([1, 2, 3])]
     out = pd.DataFrame({'SEQN': a.SEQN.astype(int), 'age': a.RIDAGEYR.astype(int),
                         'sex': a.RIAGENDR.astype(int), 'fpg': a.LBXGLU, 'a1c': a.LBXGH.round(1),

@@ -1,6 +1,6 @@
 """Numbers for the MTH 645 article relative-risk-and-odds-ratio.
 
-All on the 5,121 NHANES 2017-2018 adults of probdata; exposure obesity (BMI >= 30), outcome
+All on the 5,107 NHANES 2017-2018 adults of probdata; exposure obesity (BMI >= 30), outcome
 diagnosed diabetes unless stated.
 Part 1: the population 2 x 2 table: risks, risk difference, relative risk, odds, odds ratio; the
   identity OR = RR (1 - p2)/(1 - p1); the exposure odds ratio (odds of obesity in diabetic

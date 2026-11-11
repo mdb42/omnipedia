@@ -5,15 +5,15 @@ tags: statistics, biostatistics, probability, axioms of probability, sample spac
 topic: probability
 ---
 
-Of the 5,121 adults in this unit's NHANES population, 2,795 have hypertension, 2,103 are obese and 784 have been told by a doctor that they have diabetes. Choose one of them at random. What is the chance that the person has at least one of the three conditions?
+Of the 5,107 adults in this unit's NHANES population, 2,783 have hypertension, 2,099 are obese and 777 have been told by a doctor that they have diabetes. Choose one of them at random. What is the chance that the person has at least one of the three conditions?
 
-Adding the three shares gives $0.546 + 0.411 + 0.153 = 1.110$, which cannot be a probability. The sum counts the 1,359 obese adults with hypertension twice, and the 364 adults with all three conditions three times. Counting each adult once gives 3,630, a probability of 0.709. The correction for the overlaps is the inclusion–exclusion rule, and it is one of a handful of rules that follow from three short statements, the axioms of probability. This article sets out the axioms, proves the rules a statistician uses every day from them, and then defines independence, the property that makes most probability calculations tractable and is often confused with a different property, mutual exclusivity. The rules for conditional probability, which build on these, are in [[conditional-probability-and-total-probability|Conditional Probability and the Law of Total Probability]].
+Adding the three shares gives $0.545 + 0.411 + 0.152 = 1.108$, which cannot be a probability. The sum counts the 1,356 obese adults with hypertension twice, and the 361 adults with all three conditions three times. Counting each adult once gives 3,617, a probability of 0.708. The correction for the overlaps is the inclusion–exclusion rule, and it is one of a handful of rules that follow from three short statements, the axioms of probability. This article sets out the axioms, proves the rules a statistician uses every day from them, and then defines independence, the property that makes most probability calculations tractable and is often confused with a different property, mutual exclusivity. The rules for conditional probability, which build on these, are in [[conditional-probability-and-total-probability|Conditional Probability and the Law of Total Probability]].
 
 ## Outcomes, events and their operations
 
-A random experiment is any process whose result is not known in advance: rolling two dice, drawing an adult at random from a population, recording whether a patient recovers. Its **sample space** $S$ is the set of all possible results, called **outcomes**. Rolling two dice, one red and one green, has 36 outcomes, the ordered pairs $(r, g)$ with $r$ and $g$ from 1 to 6. Drawing one adult from the NHANES population has 5,121 outcomes, one per adult.
+A random experiment is any process whose result is not known in advance: rolling two dice, drawing an adult at random from a population, recording whether a patient recovers. Its **sample space** $S$ is the set of all possible results, called **outcomes**. Rolling two dice, one red and one green, has 36 outcomes, the ordered pairs $(r, g)$ with $r$ and $g$ from 1 to 6. Drawing one adult from the NHANES population has 5,107 outcomes, one per adult.
 
-An **event** is a set of outcomes, a subset of $S$; it occurs when the outcome of the experiment is one of its members. "The dice sum to 7" is the event $\{(1,6), (2,5), (3,4), (4,3), (5,2), (6,1)\}$. "The adult has hypertension," written $H$, is the set of 2,795 hypertensive adults. Events combine as sets do:
+An **event** is a set of outcomes, a subset of $S$; it occurs when the outcome of the experiment is one of its members. "The dice sum to 7" is the event $\{(1,6), (2,5), (3,4), (4,3), (5,2), (6,1)\}$. "The adult has hypertension," written $H$, is the set of 2,783 hypertensive adults. Events combine as sets do:
 
 | Operation | Notation | Occurs when |
 |---|---|---|
@@ -37,11 +37,11 @@ A probability assigns to each event a number between 0 and 1 that measures how l
 
 $$P(A) = \frac{\text{number of outcomes in } A}{\text{number of outcomes in } S}.$$
 
-For two dice, $P(\text{sum } 7) = 6/36 = 1/6$. For a random adult, $P(H) = 2{,}795/5{,}121 = 0.5458$: the probability of hypertension for a randomly drawn adult is the proportion of the population with hypertension. This is the link between probability and the descriptive statistics of [[describing-data|Descriptive Statistics]], and it is how probability enters every later unit of the course: a population proportion is the probability that a randomly sampled member has the characteristic.
+For two dice, $P(\text{sum } 7) = 6/36 = 1/6$. For a random adult, $P(H) = 2{,}783/5{,}107 = 0.5449$: the probability of hypertension for a randomly drawn adult is the proportion of the population with hypertension. This is the link between probability and the descriptive statistics of [[describing-data|Descriptive Statistics]], and it is how probability enters every later unit of the course: a population proportion is the probability that a randomly sampled member has the characteristic.
 
-**Long-run relative frequency.** If the experiment is repeated many times independently, the share of repetitions in which $A$ occurs settles toward $P(A)$. Drawing adults one at a time with replacement, the running share with hypertension wanders widely at first and then closes in on 0.5458. Over 30 independent sequences of draws, the median distance between the running share and 0.5458 was 0.034 after 100 draws, 0.009 after 1,000 and 0.003 after 10,000, shrinking roughly in proportion to $1/\sqrt{n}$, the rate the standard error $\sqrt{p(1-p)/n}$ of [[normal-approximation-to-the-binomial|the normal approximation]] predicts. The precise statement of this convergence is the law of large numbers, which is proved from the rules of this article once random variables are defined.
+**Long-run relative frequency.** If the experiment is repeated many times independently, the share of repetitions in which $A$ occurs settles toward $P(A)$. Drawing adults one at a time with replacement, the running share with hypertension wanders widely at first and then closes in on 0.5449. Over 30 independent sequences of draws, the median distance between the running share and 0.5449 was 0.035 after 100 draws, 0.0085 after 1,000 and 0.003 after 10,000, shrinking roughly in proportion to $1/\sqrt{n}$, the rate the standard error $\sqrt{p(1-p)/n}$ of [[normal-approximation-to-the-binomial|the normal approximation]] predicts. The precise statement of this convergence is the law of large numbers, which is proved from the rules of this article once random variables are defined.
 
-{{figure: relative-frequency.svg | The share of hypertensive adults in the first n draws, for five independent sequences of draws with replacement from the 5,121 NHANES adults. With few draws the share swings between 0 and 1; by a thousand draws every sequence is within a few points of the population proportion 0.5458 (dashed line), and by ten thousand within about half a point.}}
+{{figure: relative-frequency.svg | The share of hypertensive adults in the first n draws, for five independent sequences of draws with replacement from the 5,107 NHANES adults. With few draws the share swings between 0 and 1; by a thousand draws every sequence is within a few points of the population proportion 0.5449 (dashed line), and by ten thousand within one point.}}
 
 Neither interpretation serves as a definition for every case. Many events have no equally likely outcomes, and many cannot be repeated. Modern probability therefore defines a probability by the properties it must have, and lets either interpretation, or a model, supply the numbers.
 
@@ -70,7 +70,7 @@ The complement rule is the standard route to "at least one" questions, which are
 
 $$P(\text{at least one six}) = 1 - \frac{25}{36} = \frac{11}{36}.$$
 
-In the NHANES population, 1,491 adults have none of the three conditions, so the probability of at least one is $1 - 1{,}491/5{,}121 = 1 - 0.2912 = 0.7088$, the value found above by counting.
+In the NHANES population, 1,490 adults have none of the three conditions, so the probability of at least one is $1 - 1{,}490/5{,}107 = 1 - 0.2918 = 0.7082$, the value found above by counting.
 
 ### Monotonicity
 
@@ -78,7 +78,7 @@ If every outcome of $A$ is also in $B$ ($A \subseteq B$), then $P(A) \le P(B)$.
 
 *Proof.* $B$ is the union of the disjoint events $A$ and $B \cap A^c$ (the outcomes of $B$ that are not in $A$). By additivity, $P(B) = P(A) + P(B \cap A^c) \ge P(A)$, since the second term is nonnegative. $\square$
 
-An intersection is contained in each of its events, so $P(A \cap B) \le \min\{P(A), P(B)\}$; a union contains each of its events, so $P(A \cup B) \ge \max\{P(A), P(B)\}$. The share of adults with both hypertension and diabetes, 0.1215, is below the share with diabetes, 0.1531, as it must be.
+An intersection is contained in each of its events, so $P(A \cap B) \le \min\{P(A), P(B)\}$; a union contains each of its events, so $P(A \cup B) \ge \max\{P(A), P(B)\}$. The share of adults with both hypertension and diabetes, 0.1204, is below the share with diabetes, 0.1521, as it must be.
 
 ### The addition rule
 
@@ -102,13 +102,13 @@ $$P(\text{first even or sum } 7) = \frac{1}{2} + \frac{1}{6} - \frac{1}{12} = \f
 
 For hypertension and obesity in NHANES,
 
-$$P(H \cup O) = 0.5458 + 0.4107 - 0.2654 = 0.6911,$$
+$$P(H \cup O) = 0.5449 + 0.4110 - 0.2655 = 0.6904,$$
 
-which agrees with the direct count of 3,539 adults with at least one of the two.
+which agrees with the direct count of 3,526 adults with at least one of the two.
 
 ### Inclusion–exclusion for three events
 
-{{figure: venn-counts.svg | The 5,121 NHANES adults by hypertension (H), obesity (O) and diagnosed diabetes (D), with the number of adults in each of the eight regions. The totals beside the circle labels count every adult in the circle; 364 adults are in all three, and 1,491 in none. The circles show which regions exist, not their sizes.}}
+{{figure: venn-counts.svg | The 5,107 NHANES adults by hypertension (H), obesity (O) and diagnosed diabetes (D), with the number of adults in each of the eight regions. The totals beside the circle labels count every adult in the circle; 361 adults are in all three, and 1,490 in none. The circles show which regions exist, not their sizes.}}
 
 Applying the addition rule twice extends it to three events. Write $A \cup B \cup C$ as $(A \cup B) \cup C$:
 
@@ -126,9 +126,9 @@ The pattern shows in the figure. An adult in exactly one circle is counted once 
 
 In counts for the NHANES population,
 
-$$2{,}795 + 2{,}103 + 784 - 1{,}359 - 622 - 435 + 364 = 3{,}630,$$
+$$2{,}783 + 2{,}099 + 777 - 1{,}356 - 615 - 432 + 361 = 3{,}617,$$
 
-and $3{,}630/5{,}121 = 0.7088$, the probability of at least one condition.
+and $3{,}617/5{,}107 = 0.7082$, the probability of at least one condition.
 
 The general rule for $n$ events alternates in the same way: add the single probabilities, subtract those of all pairs, add those of all triples, and so on, ending with $(-1)^{n+1} P(A_1 \cap \cdots \cap A_n)$ (Grinstead and Snell, 1997, Theorem 3.8). It can be proved by induction on $n$ exactly as the three-event case was proved from the two-event case, or by checking that an outcome lying in exactly $k \ge 1$ of the events is counted $\binom{k}{1} - \binom{k}{2} + \cdots \pm \binom{k}{k} = 1 - (1 - 1)^k = 1$ time, by the binomial theorem.
 
@@ -142,7 +142,7 @@ $$P(A_1 \cup A_2 \cup \cdots \cup A_n) \le P(A_1) + P(A_2) + \cdots + P(A_n).$$
 
 $$P(A_1 \cup \cdots \cup A_n) \le P(A_1 \cup \cdots \cup A_{n-1}) + P(A_n) \le \sum_{i=1}^{n-1} P(A_i) + P(A_n). \qquad \square$$
 
-This is **Boole's inequality**, also called the union bound. For the three conditions it gives $P(H \cup O \cup D) \le 1.1095$, which is true and useless. Its value lies elsewhere: it needs nothing but the individual probabilities, and is close to exact when the events rarely overlap. That is the situation in [[multiple-comparisons-and-bonferroni|Multiple Comparisons and the Bonferroni Correction]]. If $m$ tests are each run at level $\alpha/m$, the event "at least one false rejection" is a union of $m$ events of probability at most $\alpha/m$ each, so its probability is at most $m \times \alpha/m = \alpha$, whatever the dependence between the tests.
+This is **Boole's inequality**, also called the union bound. For the three conditions it gives $P(H \cup O \cup D) \le 1.1081$, which is true and useless. Its value lies elsewhere: it needs nothing but the individual probabilities, and is close to exact when the events rarely overlap. That is the situation in [[multiple-comparisons-and-bonferroni|Multiple Comparisons and the Bonferroni Correction]]. If $m$ tests are each run at level $\alpha/m$, the event "at least one false rejection" is a union of $m$ events of probability at most $\alpha/m$ each, so its probability is at most $m \times \alpha/m = \alpha$, whatever the dependence between the tests.
 
 ## Independence
 
@@ -162,9 +162,9 @@ In a real population, exact independence is rare, and the interesting question i
 
 | Events | $P(A \cap B)$ | $P(A)P(B)$ | Ratio |
 |---|---|---|---|
-| Hypertension, obesity | 0.2654 | 0.2241 | 1.184 |
-| Hypertension, diabetes | 0.1215 | 0.0836 | 1.454 |
-| Obesity, diabetes | 0.0849 | 0.0629 | 1.351 |
+| Hypertension, obesity | 0.2655 | 0.2240 | 1.185 |
+| Hypertension, diabetes | 0.1204 | 0.0829 | 1.452 |
+| Obesity, diabetes | 0.0846 | 0.0625 | 1.353 |
 
 Each pair occurs together more often than independence would predict: hypertension and diabetes about 45% more often. The ratio in the last column is one way to measure association, and [[relative-risk-and-odds-ratio|Relative Risk and the Odds Ratio]] develops the two measures epidemiology uses instead.
 
@@ -196,13 +196,13 @@ The two properties are easily confused, because both describe events that "have 
 
 *Proof.* Mutual exclusivity gives $P(A \cap B) = P(\varnothing) = 0$, while $P(A)\,P(B) > 0$. The product rule fails. $\square$
 
-Mutually exclusive events are, in fact, as dependent as two events can be: learning that one occurred makes the other impossible. Smoking status in the NHANES population is a partition of the adults into three mutually exclusive groups that together make up $S$: 59.1% have never smoked, 23.2% are former smokers and 17.7% currently smoke, and the three probabilities sum to 1. The probability that an adult is both a never smoker and a current smoker is 0, while the product of the two probabilities is $0.5907 \times 0.1773 = 0.1047$. Two events with positive probability can be independent only if they can occur together.
+Mutually exclusive events are, in fact, as dependent as two events can be: learning that one occurred makes the other impossible. Smoking status in the NHANES population is a partition of the adults into three mutually exclusive groups that together make up $S$: 59.1% have never smoked, 23.1% are former smokers and 17.8% currently smoke, and the three probabilities sum to 1. The probability that an adult is both a never smoker and a current smoker is 0, while the product of the two probabilities is $0.5910 \times 0.1776 = 0.1050$. Two events with positive probability can be independent only if they can occur together.
 
 The dice give the same lesson: "sum 7" and "doubles" are mutually exclusive, and each has probability $1/6$, so they are dependent, while "first even" and "sum 7," which overlap, are independent.
 
 ## A note on the population
 
-The probabilities in this article are exact proportions of a finite list of 5,121 examined adults, which is what makes it possible to check every rule by counting. They are not estimates for the United States. NHANES deliberately oversamples some groups, and national estimates require the survey's sampling weights, which this course sets aside, as the earlier units did. The rules themselves do not depend on this: they hold for any probability, whether it comes from counting a finite population, from a model or from long-run frequency.
+The probabilities in this article are exact proportions of a finite list of 5,107 examined adults, which is what makes it possible to check every rule by counting. They are not estimates for the United States. NHANES deliberately oversamples some groups, and national estimates require the survey's sampling weights, which this course sets aside, as the earlier units did. The rules themselves do not depend on this: they hold for any probability, whether it comes from counting a finite population, from a model or from long-run frequency.
 
 ## Corrections to the course notes
 
@@ -235,8 +235,8 @@ print(P(lambda w: 6 in w))                             # 11/36
 print(P(lambda w: even1(w) and seven(w)), P(even1) * P(seven))  # 1/12 1/12
 
 # inclusion-exclusion from the NHANES counts
-H, O, D, HO, HD, OD, HOD, N = 2795, 2103, 784, 1359, 622, 435, 364, 5121
-print((H + O + D - HO - HD - OD + HOD) / N)            # 0.7088
+H, O, D, HO, HD, OD, HOD, N = 2783, 2099, 777, 1356, 615, 432, 361, 5107
+print((H + O + D - HO - HD - OD + HOD) / N)            # 0.7082
 ```
 
 Every number in this article is computed by `tools/experiments/applied-statistics/rules-of-probability.py` in the site's repository, from the NHANES files loaded by `probdata.py`.

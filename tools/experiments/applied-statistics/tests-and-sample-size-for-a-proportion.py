@@ -8,10 +8,10 @@ Part 2: worked test: 60 men aged 18-39 drawn from the NHANES hypertension popula
   correction; exact binomial test; Wilson and Wald intervals; one-sided versions.
 Part 3: actual size of the two-sided z test (null SE) and of the exact binomial test at
   p0 = 0.224, alpha = 0.05, for n = 10..200; the same for the Wald-SE test.
-Part 4: power at n = 60 against p1 = 0.3167 (the men's prevalence): normal formula, exact
-  binomial calculation for the z test and the exact test, and simulation from the 824 men
+Part 4: power at n = 60 against p1 = 0.3175 (the men's prevalence): normal formula, exact
+  binomial calculation for the z test and the exact test, and simulation from the 822 men
   (30 seeds x 10,000 samples without replacement).
-Part 5: sample size for the test (course formula, NIST 7.2.4.2): p0 = 0.224, p1 = 0.3167,
+Part 5: sample size for the test (course formula, NIST 7.2.4.2): p0 = 0.224, p1 = 0.3175,
   80% and 90% power, two-sided and one-sided; exact power at those n and the sawtooth.
 Part 6: sample size for estimation: n = z^2 p(1-p)/E^2 for several E and planning values; the
   achieved half-width; the realized chance that the Wald half-width is within E.
@@ -129,7 +129,7 @@ for seed in range(30):
     xs = np.array([int(gg.choice(men, 60, replace=False).sum()) for _ in range(10_000)])
     pw.append(np.mean((xs <= lo_c) | (xs >= hi_c)))
 md, q1, q3 = sd.median_iqr(pw)
-print(f'simulated from the 824 men: median {md:.4f} (IQR {q1:.4f} to {q3:.4f})')
+print(f'simulated from the {len(men)} men: median {md:.4f} (IQR {q1:.4f} to {q3:.4f})')
 
 print('\n=== Part 5: sample size for the test ===')
 
@@ -174,7 +174,7 @@ for seed in range(30):
     pwf.append(np.mean([abs(pr.z_one_sample(int(gg.choice(men, nn, replace=False).sum()), nn, p0)) >= z975
                         for _ in range(10_000)]))
 md, q1, q3 = sd.median_iqr(pwf)
-print(f'simulated power at n = {nn} from the 824 men: median {md:.4f} (IQR {q1:.4f} to {q3:.4f})')
+print(f'simulated power at n = {nn} from the {len(men)} men: median {md:.4f} (IQR {q1:.4f} to {q3:.4f})')
 
 print('\n=== Part 6: sample size for estimation ===')
 for E, pp in ((0.05, 0.5), (0.03, 0.5), (0.05, 0.23), (0.03, 0.23), (0.02, 0.23), (0.01, 0.5)):

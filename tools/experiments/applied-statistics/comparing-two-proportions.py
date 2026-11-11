@@ -7,7 +7,7 @@ Part 2: worked comparison: 80 men and 80 women aged 18-39 (seed 4): proportions,
   the 2 x 2 table, expected counts, Pearson's chi-square, z^2, Yates' corrected chi-square,
   Fisher's exact test; relative risk and odds ratio.
 Part 3: exact size (double binomial sum) of the pooled z test and of the unpooled-SE test at
-  p1 = p2 = 0.2291 for n = 20, 40, 80 per group; exact coverage of the Wald interval for the
+  p1 = p2 = the prevalence at ages 18-39 (0.2294) for n = 20, 40, 80 per group; exact coverage of the Wald interval for the
   difference at the true proportions for the same n.
 Part 4: sample size per group for 80% and 90% power: the pooled formula and the unpooled
   formula; exact power of the pooled test at each; simulation from the finite populations
@@ -37,6 +37,7 @@ Y = B[(B.age >= 18) & (B.age <= 39)]
 men = Y[Y.sex == 1].htn.to_numpy()
 women = Y[Y.sex == 2].htn.to_numpy()
 P1, P2 = men.mean(), women.mean()
+P0 = round(float(Y.htn.mean()), 4)   # both sexes, ages 18-39
 print(f'men 18-39: N = {len(men)}, p1 = {P1:.4f}; women 18-39: N = {len(women)}, p2 = {P2:.4f}')
 print(f'difference {P1 - P2:.4f}; RR {P1 / P2:.3f}; OR {P1 / (1 - P1) / (P2 / (1 - P2)):.3f}')
 am = B[B.sex == 1].htn.mean()
@@ -104,8 +105,8 @@ def prob(n1, n2, pa, pb, mask):
 
 
 for nn in (20, 40, 80):
-    sp = prob(nn, nn, 0.2291, 0.2291, two_sample_reject(nn, nn, 'pooled'))
-    su = prob(nn, nn, 0.2291, 0.2291, two_sample_reject(nn, nn, 'unpooled'))
+    sp = prob(nn, nn, P0, P0, two_sample_reject(nn, nn, 'pooled'))
+    su = prob(nn, nn, P0, P0, two_sample_reject(nn, nn, 'unpooled'))
     x1s = np.arange(nn + 1)[:, None] / nn
     x2s = np.arange(nn + 1)[None, :] / nn
     se_ = np.sqrt(x1s * (1 - x1s) / nn + x2s * (1 - x2s) / nn)

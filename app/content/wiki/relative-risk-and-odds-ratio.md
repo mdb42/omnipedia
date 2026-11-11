@@ -5,7 +5,7 @@ tags: statistics, biostatistics, epidemiology, relative risk, risk ratio, odds r
 topic: probability
 ---
 
-Of the 2,103 obese adults in this unit's NHANES population, 435 have been diagnosed with diabetes, a share of 0.2068; of the 3,018 adults who are not obese, 349 have, a share of 0.1156. The comparison can be stated in three ways. Obese adults have diabetes 9.1 percentage points more often. They have it 1.79 times as often. And their odds of diabetes are 1.99 times the odds of the others. All three are correct, and they answer different questions. The difference, the first, is the subject of [[comparing-two-proportions|Comparing Two Proportions]], which derives its test and confidence interval. This article treats the two ratios: the **relative risk**, which compares probabilities, and the **odds ratio**, which compares odds.
+Of the 2,099 obese adults in this unit's NHANES population, 432 have been diagnosed with diabetes, a share of 0.2058; of the 3,008 adults who are not obese, 345 have, a share of 0.1147. The comparison can be stated in three ways. Obese adults have diabetes 9.1 percentage points more often. They have it 1.79 times as often. And their odds of diabetes are 2.00 times the odds of the others. All three are correct, and they answer different questions. The difference, the first, is the subject of [[comparing-two-proportions|Comparing Two Proportions]], which derives its test and confidence interval. This article treats the two ratios: the **relative risk**, which compares probabilities, and the **odds ratio**, which compares odds.
 
 The relative risk is the easier to interpret, and the odds ratio the more useful in practice, for a reason that has to do with how studies are designed. A study that recruits people because they have a disease, and compares them with people who do not, can estimate the odds ratio and cannot estimate the relative risk. The article derives the two measures and the identity that connects them, shows when they are close and when they are not, proves that a case-control study recovers the odds ratio and demonstrates by simulation that it cannot recover the relative risk, derives the standard confidence intervals for both on the logarithmic scale, and closes with adjustment for a confounding variable. The conditional probabilities it rests on are developed in [[conditional-probability-and-total-probability|Conditional Probability and the Law of Total Probability]].
 
@@ -18,22 +18,22 @@ An **exposure** is a characteristic that might affect the chance of an **outcome
 | Exposed | $a$ | $b$ | $a + b$ |
 | Unexposed | $c$ | $d$ | $c + d$ |
 
-For obesity as the exposure and diagnosed diabetes as the outcome, among the 5,121 adults:
+For obesity as the exposure and diagnosed diabetes as the outcome, among the 5,107 adults:
 
 | | Diabetes | No diabetes | Total |
 |---|---|---|---|
-| Obese | 435 | 1,668 | 2,103 |
-| Not obese | 349 | 2,669 | 3,018 |
+| Obese | 432 | 1,667 | 2,099 |
+| Not obese | 345 | 2,663 | 3,008 |
 
-The **risk** of the outcome in a group is the probability that a member of the group has it: the conditional probability $p_1 = P(\text{outcome} \mid \text{exposed}) = a/(a + b)$ and $p_2 = P(\text{outcome} \mid \text{unexposed}) = c/(c + d)$. Here $p_1 = 435/2{,}103 = 0.2068$ and $p_2 = 349/3{,}018 = 0.1156$.
+The **risk** of the outcome in a group is the probability that a member of the group has it: the conditional probability $p_1 = P(\text{outcome} \mid \text{exposed}) = a/(a + b)$ and $p_2 = P(\text{outcome} \mid \text{unexposed}) = c/(c + d)$. Here $p_1 = 432/2{,}099 = 0.2058$ and $p_2 = 345/3{,}008 = 0.1147$.
 
-The **risk difference** is $p_1 - p_2 = 0.0912$. The **relative risk**, or **risk ratio**, is
+The **risk difference** is $p_1 - p_2 = 0.0911$. The **relative risk**, or **risk ratio**, is
 
-$$\text{RR} = \frac{p_1}{p_2} = \frac{a/(a + b)}{c/(c + d)} = \frac{0.2068}{0.1156} = 1.789.$$
+$$\text{RR} = \frac{p_1}{p_2} = \frac{a/(a + b)}{c/(c + d)} = \frac{0.2058}{0.1147} = 1.794.$$
 
-The **odds** of an event of probability $p$ is $p/(1 - p)$, the probability that it happens divided by the probability that it does not. Odds of 1 correspond to a probability of one half, and odds of 0.25 (often written 1 to 4) to a probability of 0.2; the conversion back is $p = \text{odds}/(1 + \text{odds})$. In the table, the odds of diabetes are $p_1/(1 - p_1) = a/b = 435/1{,}668 = 0.2608$ for obese adults and $c/d = 349/2{,}669 = 0.1308$ for the others. The **odds ratio** is their ratio:
+The **odds** of an event of probability $p$ is $p/(1 - p)$, the probability that it happens divided by the probability that it does not. Odds of 1 correspond to a probability of one half, and odds of 0.25 (often written 1 to 4) to a probability of 0.2; the conversion back is $p = \text{odds}/(1 + \text{odds})$. In the table, the odds of diabetes are $p_1/(1 - p_1) = a/b = 432/1{,}667 = 0.2591$ for obese adults and $c/d = 345/2{,}663 = 0.1296$ for the others. The **odds ratio** is their ratio:
 
-$$\text{OR} = \frac{p_1/(1 - p_1)}{p_2/(1 - p_2)} = \frac{a/b}{c/d} = \frac{ad}{bc} = \frac{435 \times 2{,}669}{1{,}668 \times 349} = 1.994.$$
+$$\text{OR} = \frac{p_1/(1 - p_1)}{p_2/(1 - p_2)} = \frac{a/b}{c/d} = \frac{ad}{bc} = \frac{432 \times 2{,}663}{1{,}667 \times 345} = 2.000.$$
 
 The form $ad/bc$, the product of the diagonal cells over the product of the off-diagonal cells, gives the odds ratio its other name, the cross-product ratio.
 
@@ -43,9 +43,9 @@ The data are cross-sectional: NHANES records obesity and diabetes at the same ex
 
 ### Properties of the two ratios
 
-The relative risk is bounded by the risk in the unexposed group: since $p_1 \le 1$, $\text{RR} \le 1/p_2$. With $p_2 = 0.1156$, no exposure could have a relative risk above 8.65 for diabetes in this population. The odds ratio has no such ceiling, since odds run from 0 to infinity.
+The relative risk is bounded by the risk in the unexposed group: since $p_1 \le 1$, $\text{RR} \le 1/p_2$. With $p_2 = 0.1147$, no exposure could have a relative risk above 8.72 for diabetes in this population. The odds ratio has no such ceiling, since odds run from 0 to infinity.
 
-The odds ratio treats the outcome and its absence symmetrically. The odds of *not* having diabetes are $b/a$ and $d/c$, and their ratio is $bc/ad = 1/\text{OR}$: here 0.5014, the reciprocal of 1.994. Reversing the outcome only inverts the odds ratio. The relative risk does not behave this way: the relative risk of not having diabetes is $(1 - p_1)/(1 - p_2) = 0.7932/0.8844 = 0.8969$, not $1/1.789 = 0.5591$. "Obese adults are 1.79 times as likely to have diabetes" and "obese adults are 0.90 times as likely to be free of it" describe the same table.
+The odds ratio treats the outcome and its absence symmetrically. The odds of *not* having diabetes are $b/a$ and $d/c$, and their ratio is $bc/ad = 1/\text{OR}$: here 0.4999, the reciprocal of 2.000. Reversing the outcome only inverts the odds ratio. The relative risk does not behave this way: the relative risk of not having diabetes is $(1 - p_1)/(1 - p_2) = 0.7942/0.8853 = 0.8971$, not $1/1.794 = 0.5573$. "Obese adults are 1.79 times as likely to have diabetes" and "obese adults are 0.90 times as likely to be free of it" describe the same table.
 
 The odds ratio also treats exposure and outcome symmetrically, a property with large practical consequences, proved in the section on case-control studies.
 
@@ -59,7 +59,7 @@ so
 
 $$\text{OR} = \text{RR} \times \frac{1 - p_2}{1 - p_1}.$$
 
-For obesity and diabetes, $(1 - 0.1156)/(1 - 0.2068) = 1.115$, and $1.789 \times 1.115 = 1.994$. Two consequences follow from the identity.
+For obesity and diabetes, $(1 - 0.1147)/(1 - 0.2058) = 1.115$, and $1.794 \times 1.115 = 2.000$. Two consequences follow from the identity.
 
 First, the odds ratio is always farther from 1 than the relative risk. If $p_1 > p_2$, then $1 - p_1 < 1 - p_2$, the factor exceeds 1, and $\text{OR} > \text{RR} > 1$. If $p_1 < p_2$, the factor is below 1 and $\text{OR} < \text{RR} < 1$. An odds ratio read as if it were a relative risk therefore always exaggerates the association.
 
@@ -76,7 +76,7 @@ Second, the two are close when the outcome is rare in both groups. If $p_1$ and 
 
 The often-quoted cutoff of 10% leaves an odds ratio 12.5% above the relative risk when the exposure doubles the risk, and more for stronger exposures.
 
-The NHANES data show the same pattern. Among adults aged 18 to 39, diagnosed diabetes is rare (3.4% of the obese, 1.2% of the others), and the two ratios nearly agree: $\text{RR} = 2.977$, $\text{OR} = 3.048$. Among adults aged 60 and over, where 36% of the obese and 24% of the others have diabetes, $\text{RR} = 1.486$ and $\text{OR} = 1.756$. For hypertension, which more than half of the adults have, the gap is wide: the relative risk of hypertension for obese adults is 1.358 and the odds ratio 2.012; for diabetic adults, 1.583 and 3.824.
+The NHANES data show the same pattern. Among adults aged 18 to 39, diagnosed diabetes is rare (3.4% of the obese, 1.2% of the others), and the two ratios nearly agree: $\text{RR} = 2.979$, $\text{OR} = 3.050$. Among adults aged 60 and over, where 35% of the obese and 24% of the others have diabetes, $\text{RR} = 1.487$ and $\text{OR} = 1.754$. For hypertension, which more than half of the adults have, the gap is wide: the relative risk of hypertension for obese adults is 1.362 and the odds ratio 2.022; for diabetic adults, 1.581 and 3.786.
 
 {{figure: or-over-rr.svg | The ratio of the odds ratio to the relative risk, (1 - p2)/(1 - p1), against the risk p2 in the unexposed group, for relative risks of 1.5, 2 and 3. Near p2 = 0 the two measures agree; the gap grows with the baseline risk, and faster for stronger associations. Markers are NHANES comparisons: obesity (O) and diabetes (D) within three age groups and overall, and obesity and diabetes each against hypertension (H). For diabetes in young adults the ratio is 1.02; for diabetes and hypertension it is 2.4.}}
 
@@ -106,7 +106,7 @@ $$\frac{P(D \cap E)/P(D^c \cap E)}{P(D \cap E^c)/P(D^c \cap E^c)} = \frac{P(E \c
 
 the same expression. $\square$
 
-In counts, both are $ad/bc$: the cross-product ratio does not care whether the table is read by rows or by columns. In the NHANES population, the odds of obesity are $435/349 = 1.2464$ among diabetic adults and $1{,}668/2{,}669 = 0.6250$ among the others, and their ratio is 1.994, the disease odds ratio exactly.
+In counts, both are $ad/bc$: the cross-product ratio does not care whether the table is read by rows or by columns. In the NHANES population, the odds of obesity are $432/345 = 1.2522$ among diabetic adults and $1{,}667/2{,}663 = 0.6260$ among the others, and their ratio is 2.000, the disease odds ratio exactly.
 
 The consequence is the reason case-control studies work. Sampling cases and controls at different rates multiplies the cases' column of the table by one constant and the controls' column by another, and the cross-product ratio is unchanged by either. Provided cases are sampled without regard to exposure, and controls likewise, the odds ratio in the study estimates the odds ratio in the population. And if the disease is rare, that odds ratio is close to the relative risk, so a case-control study can estimate the relative risk after all, indirectly. Breslow and Day (1980, §2.8) attribute this link between case-control and cohort studies to Cornfield (1951). They also stress the condition: if exposed controls are more or less likely to be sampled than unexposed controls, the odds ratio is biased.
 
@@ -118,22 +118,22 @@ Draw 150 diabetic adults and 150 non-diabetic adults at random from the NHANES p
 
 | | Cases (diabetic) | Controls |
 |---|---|---|
-| Obese | 75 | 54 |
-| Not obese | 75 | 96 |
+| Obese | 86 | 56 |
+| Not obese | 64 | 94 |
 
-The odds of obesity are $75/75 = 1.000$ among the cases and $54/96 = 0.5625$ among the controls, so the odds ratio is $1.000/0.5625 = 1.778$, against the population value of 1.994. The naive "relative risk" is $(75/129)/(75/171) = 1.326$.
+The odds of obesity are $86/64 = 1.344$ among the cases and $56/94 = 0.5957$ among the controls, so the odds ratio is $1.344/0.5957 = 2.256$, against the population value of 2.000. The naive "relative risk" is $(86/142)/(64/158) = 1.495$.
 
 Repeating the study 30 times with different random samples, and again with three controls per case (150 cases, 450 controls):
 
 | Design | Odds ratio: median (IQR) | Naive "relative risk": median (IQR) |
 |---|---|---|
-| 150 cases, 150 controls | 1.909 (1.759 to 2.237) | 1.380 (1.324 to 1.493) |
-| 150 cases, 450 controls | 1.968 (1.742 to 2.150) | 1.655 (1.511 to 1.772) |
-| Population | 1.994 | relative risk 1.789 |
+| 150 cases, 150 controls | 2.063 (1.856 to 2.255) | 1.427 (1.363 to 1.497) |
+| 150 cases, 450 controls | 2.043 (1.873 to 2.225) | 1.701 (1.594 to 1.817) |
+| Population | 2.000 | relative risk 1.794 |
 
-The odds ratio estimates scatter around the population value under both designs. The naive ratio estimates neither population ratio, and it moves with the number of controls: in the expected tables of the two designs it is 1.407 and 1.672. Its value is set by the study design, not by the population.
+The odds ratio estimates scatter around the population value under both designs. The naive ratio estimates neither population ratio, and it moves with the number of controls: in the expected tables of the two designs it is 1.409 and 1.675. Its value is set by the study design, not by the population.
 
-{{figure: case-control.svg | Estimates from 30 simulated case-control studies of obesity and diabetes in the NHANES population, with one or three controls per case. The odds ratios (blue) center on the population odds ratio, 1.99 (dashed), whichever ratio of controls is chosen. The naive relative risks (orange) mostly fall below the population relative risk, 1.79 (dotted), and shift when the number of controls changes. White bars mark medians.}}
+{{figure: case-control.svg | Estimates from 30 simulated case-control studies of obesity and diabetes in the NHANES population, with one or three controls per case. The odds ratios (blue) center on the population odds ratio, 2.00 (dashed), whichever ratio of controls is chosen. The naive relative risks (orange) mostly fall below the population relative risk, 1.79 (dotted), and shift when the number of controls changes. White bars mark medians.}}
 
 ## Confidence intervals on the log scale
 
@@ -181,23 +181,23 @@ with the interval $\widehat{\text{OR}} \times e^{\pm z_{1-\alpha/2}\operatorname
 
 ### A worked example
 
-Suppose a study samples 200 obese and 200 non-obese adults from the NHANES population and records diabetes. One such sample (seed 7) gave $a = 46$ diabetic among the obese and $c = 18$ among the others, so $b = 154$ and $d = 182$. The risks are $\hat{p}_1 = 0.230$ and $\hat{p}_2 = 0.090$.
+Suppose a study samples 200 obese and 200 non-obese adults from the NHANES population and records diabetes. One such sample (seed 7) gave $a = 35$ diabetic among the obese and $c = 16$ among the others, so $b = 165$ and $d = 184$. The risks are $\hat{p}_1 = 0.175$ and $\hat{p}_2 = 0.080$.
 
-*Relative risk.* $\widehat{\text{RR}} = 0.230/0.090 = 2.556$, and $\ln 2.556 = 0.9383$.
+*Relative risk.* $\widehat{\text{RR}} = 0.175/0.080 = 2.188$, and $\ln 2.188 = 0.7828$.
 
-$$\operatorname{SE} = \sqrt{\frac{1}{46} - \frac{1}{200} + \frac{1}{18} - \frac{1}{200}} = 0.2594,$$
+$$\operatorname{SE} = \sqrt{\frac{1}{35} - \frac{1}{200} + \frac{1}{16} - \frac{1}{200}} = 0.2847,$$
 
-so the interval for $\ln \text{RR}$ is $0.9383 \pm 1.96 \times 0.2594 = (0.4298,\ 1.4467)$, and exponentiating, the 95% interval for the relative risk is $(1.537,\ 4.249)$.
+so the interval for $\ln \text{RR}$ is $0.7828 \pm 1.96 \times 0.2847 = (0.2247,\ 1.3408)$, and exponentiating, the 95% interval for the relative risk is $(1.252,\ 3.822)$.
 
-*Odds ratio.* $\widehat{\text{OR}} = (46 \times 182)/(154 \times 18) = 3.020$, and $\ln 3.020 = 1.1053$.
+*Odds ratio.* $\widehat{\text{OR}} = (35 \times 184)/(165 \times 16) = 2.439$, and $\ln 2.439 = 0.8917$.
 
-$$\operatorname{SE} = \sqrt{\frac{1}{46} + \frac{1}{154} + \frac{1}{18} + \frac{1}{182}} = 0.2988,$$
+$$\operatorname{SE} = \sqrt{\frac{1}{35} + \frac{1}{165} + \frac{1}{16} + \frac{1}{184}} = 0.3203,$$
 
-so the interval for $\ln \text{OR}$ is $(0.5197,\ 1.6910)$, and for the odds ratio $(1.681,\ 5.425)$.
+so the interval for $\ln \text{OR}$ is $(0.2641,\ 1.5194)$, and for the odds ratio $(1.302,\ 4.570)$.
 
-Both intervals contain the population values, 1.789 and 1.994, and both exclude 1. Neither is symmetric about its estimate: the relative risk interval extends 1.019 below 2.556 and 1.693 above, the asymmetry inherited from the log scale. scipy's `relative_risk` and `odds_ratio` (with `kind='sample'`) give the same intervals to the digits shown. Each interval also gives a test: the statistic $\ln \widehat{\text{RR}}/\operatorname{SE} = 3.617$ and $\ln \widehat{\text{OR}}/\operatorname{SE} = 3.699$ are referred to the standard normal, close to the pooled two-proportion statistic $z = 3.819$ of [[comparing-two-proportions|Comparing Two Proportions]]; all give $p$-values below 0.001.
+Both intervals contain the population values, 1.794 and 2.000, and both exclude 1. Neither is symmetric about its estimate: the relative risk interval extends 0.936 below 2.188 and 1.635 above, the asymmetry inherited from the log scale. scipy's `relative_risk` and `odds_ratio` (with `kind='sample'`) give the same intervals to the digits shown. Each interval also gives a test: the statistic $\ln \widehat{\text{RR}}/\operatorname{SE} = 2.749$ and $\ln \widehat{\text{OR}}/\operatorname{SE} = 2.784$ are referred to the standard normal, close to the pooled two-proportion statistic $z = 2.848$ of [[comparing-two-proportions|Comparing Two Proportions]]; all give $p$-values below 0.01.
 
-For the case-control sample above, Woolf's interval is $1.778 \times e^{\pm 1.96 \times 0.2358} = (1.120,\ 2.822)$, with $\operatorname{SE} = \sqrt{1/75 + 1/54 + 1/75 + 1/96} = 0.2358$. No interval for the relative risk can be computed from it.
+For the case-control sample above, Woolf's interval is $2.256 \times e^{\pm 1.96 \times 0.2361} = (1.420,\ 3.583)$, with $\operatorname{SE} = \sqrt{1/86 + 1/56 + 1/64 + 1/94} = 0.2361$. No interval for the relative risk can be computed from it.
 
 ### Exact coverage
 
@@ -205,12 +205,12 @@ Both intervals rest on large-sample approximations. Because the counts in each g
 
 | $n$ per group | Katz, all ages | Woolf, all ages | Katz, ages 18–39 | Woolf, ages 18–39 | P(a zero cell), 18–39 |
 |---|---|---|---|---|---|
-| 25 | 0.980 | 0.972 | 0.999 | 0.999 | 0.854 |
-| 50 | 0.968 | 0.964 | 0.995 | 0.995 | 0.637 |
-| 100 | 0.959 | 0.953 | 0.985 | 0.985 | 0.335 |
-| 200 | 0.953 | 0.953 | 0.974 | 0.974 | 0.099 |
-| 400 | 0.952 | 0.951 | 0.970 | 0.970 | 0.010 |
-| 1,000 | 0.950 | 0.951 | 0.956 | 0.956 | 0.000 |
+| 25 | 0.980 | 0.972 | 0.999 | 0.999 | 0.853 |
+| 50 | 0.969 | 0.964 | 0.995 | 0.995 | 0.636 |
+| 100 | 0.957 | 0.953 | 0.985 | 0.985 | 0.334 |
+| 200 | 0.954 | 0.954 | 0.974 | 0.974 | 0.099 |
+| 400 | 0.951 | 0.951 | 0.970 | 0.970 | 0.010 |
+| 1,000 | 0.951 | 0.950 | 0.956 | 0.956 | 0.000 |
 
 At these risks the log intervals err on the side of caution: their coverage is at or above 95%, approaching it as the samples grow. With rare outcomes they are very conservative until the groups are large, because most small samples contain few or no cases and the intervals are then very wide. These results are for two particular pairs of risks and for samples of fixed size per exposure group, and they should not be read as a general guarantee. With a common outcome and no association, both risks equal to one half, Woolf's interval covers the true odds ratio with probability 0.943 at 50 adults per group and 0.944 at 100, slightly below 95%. And Breslow and Day (1980, §4.3) report Gart and Thomas's finding that the logit limits for the odds ratio are generally too narrow when calculated from small samples, and describe exact methods for small tables (§4.2), based on the conditional distribution of the table given its margins.
 
@@ -220,12 +220,12 @@ The [[conditional-probability-and-total-probability|previous article]] found tha
 
 | Age group | Former: diabetic / total | Never: diabetic / total | RR | OR |
 |---|---|---|---|---|
-| 18–39 | 6 / 205 | 21 / 1,147 | 1.599 | 1.617 |
+| 18–39 | 6 / 205 | 21 / 1,145 | 1.596 | 1.614 |
 | 40–59 | 49 / 300 | 115 / 929 | 1.319 | 1.382 |
-| 60 and over | 220 / 683 | 261 / 949 | 1.171 | 1.253 |
-| All ages (crude) | 275 / 1,188 | 397 / 3,025 | 1.764 | 1.994 |
+| 60 and over | 216 / 677 | 258 / 944 | 1.167 | 1.246 |
+| All ages (crude) | 271 / 1,182 | 394 / 3,018 | 1.756 | 1.981 |
 
-The crude relative risk, 1.764 with 95% interval $(1.536,\ 2.026)$, exceeds the ratio in every age group, because former smokers are concentrated at older ages. A single summary that adjusts for age combines the age-specific tables. The **Mantel–Haenszel** estimator of a common odds ratio across $K$ tables, with $a_k, b_k, c_k, d_k$ the cells and $n_k$ the total of table $k$, is
+The crude relative risk, 1.756 with 95% interval $(1.528,\ 2.019)$, exceeds the ratio in every age group, because former smokers are concentrated at older ages. A single summary that adjusts for age combines the age-specific tables. The **Mantel–Haenszel** estimator of a common odds ratio across $K$ tables, with $a_k, b_k, c_k, d_k$ the cells and $n_k$ the total of table $k$, is
 
 $$\widehat{\text{OR}}_{\text{MH}} = \frac{\sum_k a_k d_k/n_k}{\sum_k b_k c_k/n_k}.$$
 
@@ -239,9 +239,9 @@ $$\frac{a_k (c_k + d_k)}{n_k} = \frac{a_k/(a_k + b_k)}{c_k/(c_k + d_k)} \cdot \f
 
 and the denominator is the sum of the weights. The same estimator is computed by `riskratio_pooled` in the `StratifiedTable` class of statsmodels, beside the Mantel–Haenszel odds ratio, `oddsratio_pooled`. For the smoking data,
 
-$$\widehat{\text{OR}}_{\text{MH}} = \frac{130.196}{100.624} = 1.294, \qquad \widehat{\text{RR}}_{\text{MH}} = \frac{170.058}{140.486} = 1.211.$$
+$$\widehat{\text{OR}}_{\text{MH}} = \frac{128.860}{99.955} = 1.289, \qquad \widehat{\text{RR}}_{\text{MH}} = \frac{167.917}{139.013} = 1.208.$$
 
-Adjusting for age, in three broad groups, removes most of the crude association: the relative risk falls from 1.764 to 1.211, close to the 1.24 found by direct standardization in the previous article. The weights favor the oldest group, which has the most diabetic adults and so the most information. Two cautions carry over from that article: the data are cross-sectional, so they cannot show whether smoking preceded diabetes, and age is not the only difference between former and never smokers. A summary is also meaningful only if the ratio is roughly constant across the groups; here it falls with age, from about 1.6 to 1.2, and reporting the age-specific ratios is more informative than any single number. Adjusting for several variables at once, continuous ones included, is the work of [[logistic-regression|Logistic Regression]], whose coefficients are log odds ratios, the measure's most important use today.
+Adjusting for age, in three broad groups, removes most of the crude association: the relative risk falls from 1.756 to 1.208, close to the 1.23 found by direct standardization in the previous article. The weights favor the oldest group, which has the most diabetic adults and so the most information. Two cautions carry over from that article: the data are cross-sectional, so they cannot show whether smoking preceded diabetes, and age is not the only difference between former and never smokers. A summary is also meaningful only if the ratio is roughly constant across the groups; here it falls with age, from about 1.6 to 1.2, and reporting the age-specific ratios is more informative than any single number. Adjusting for several variables at once, continuous ones included, is the work of [[logistic-regression|Logistic Regression]], whose coefficients are log odds ratios, the measure's most important use today.
 
 ## Which measure to report
 
@@ -276,11 +276,11 @@ The unit's notes give the relative risk as $[a/(a+b)]/[c/(c+d)]$, the odds ratio
 ```python
 from scipy.stats.contingency import relative_risk, odds_ratio
 
-a, b, c, d = 46, 154, 18, 182                   # 200 obese, 200 not obese
+a, b, c, d = 35, 165, 16, 184                   # 200 obese, 200 not obese
 rr = relative_risk(a, a + b, c, c + d)
-print(rr.relative_risk, rr.confidence_interval())        # 2.556, (1.537, 4.249)
+print(rr.relative_risk, rr.confidence_interval())        # 2.188, (1.252, 3.822)
 orr = odds_ratio([ [a, b], [c, d] ], kind='sample')
-print(orr.statistic, orr.confidence_interval())          # 3.020, (1.681, 5.425)
+print(orr.statistic, orr.confidence_interval())          # 2.439, (1.302, 4.570)
 ```
 
 scipy's default `kind='conditional'` returns the conditional maximum likelihood estimate of the odds ratio, which differs slightly from $ad/bc$. Every number in this article is computed by `tools/experiments/applied-statistics/relative-risk-and-odds-ratio.py` in the site's repository, from the NHANES files loaded by `probdata.py`; the worked intervals were checked against scipy 1.17.1.

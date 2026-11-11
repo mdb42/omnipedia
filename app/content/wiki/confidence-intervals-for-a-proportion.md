@@ -5,13 +5,13 @@ tags: statistics, biostatistics, confidence intervals, proportions, Wald interva
 topic: inference-on-proportions
 ---
 
-A random sample of 40 adults aged 18 to 39 from the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 contains 11 with hypertension, a sample proportion of $\hat{p} = 11/40 = 0.275$. The interval on the course's formula sheet, the one in nearly every introductory text, is
+A random sample of 40 adults aged 18 to 39 from the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 contains 10 with hypertension, a sample proportion of $\hat{p} = 10/40 = 0.250$. The interval on the course's formula sheet, the one in nearly every introductory text, is
 
-$$\hat{p} \pm z_{1-\alpha/2}\sqrt{\frac{\hat{p}(1 - \hat{p})}{n}} = 0.275 \pm 1.96 \times 0.0706 = (0.137,\ 0.413).$$
+$$\hat{p} \pm z_{1-\alpha/2}\sqrt{\frac{\hat{p}(1 - \hat{p})}{n}} = 0.250 \pm 1.96 \times 0.0685 = (0.116,\ 0.384).$$
 
-It looks like the interval for a mean in [[confidence-intervals-and-coverage|Confidence Intervals and Coverage]], and it is built the same way: an estimate, plus or minus a normal quantile times an estimated standard error. For a mean, that recipe gives intervals whose coverage is close to the stated level once the sample is moderately large. For a proportion it does not. Over all samples of 40 from this population, this interval contains the true proportion 0.2291 only 91.05% of the time, not 95%, and at other sample sizes and proportions it does worse, sometimes far worse.
+It looks like the interval for a mean in [[confidence-intervals-and-coverage|Confidence Intervals and Coverage]], and it is built the same way: an estimate, plus or minus a normal quantile times an estimated standard error. For a mean, that recipe gives intervals whose coverage is close to the stated level once the sample is moderately large. For a proportion it does not. Over all samples of 40 from this population, this interval contains the true proportion 0.2294 only 91.09% of the time, not 95%, and at other sample sizes and proportions it does worse, sometimes far worse.
 
-This article shows why, computing coverage exactly rather than estimating it by simulation, which the binomial distribution makes possible. It then derives the three intervals that replace the textbook one: Wilson's score interval (1927), the Agresti–Coull interval built on Wilson's center, and the Clopper–Pearson "exact" interval (1934). The examples use the hypertension outcome and population defined in [[normal-approximation-to-the-binomial|The Normal Approximation to the Binomial]]: 1,698 adults aged 18 to 39, of whom a proportion $p = 0.2291$ have hypertension.
+This article shows why, computing coverage exactly rather than estimating it by simulation, which the binomial distribution makes possible. It then derives the three intervals that replace the textbook one: Wilson's score interval (1927), the Agresti–Coull interval built on Wilson's center, and the Clopper–Pearson "exact" interval (1934). The examples use the hypertension outcome and population defined in [[normal-approximation-to-the-binomial|The Normal Approximation to the Binomial]]: 1,696 adults aged 18 to 39, of whom a proportion $p = 0.2294$ have hypertension.
 
 ## The Wald interval
 
@@ -25,7 +25,7 @@ $$\hat{p} - z_{1-\alpha/2}\operatorname{SE} \le p \le \hat{p} + z_{1-\alpha/2}\o
 
 The same construction, an estimate divided by its estimated standard error, is the large-sample test that Abraham Wald proposed for any parameter estimated by maximum likelihood, so this is called the **Wald interval** (Brown, Cai and DasGupta, 2001, §2). The formula sheet writes the critical value as $z_{\alpha/2}$, meaning the point with $\alpha/2$ above it; this article writes $z_{1-\alpha/2}$, the point with $1 - \alpha/2$ below it, as the earlier units did. Both are 1.960 for 95% confidence.
 
-For the sample of 40: $\operatorname{SE} = \sqrt{0.275 \times 0.725/40} = 0.07060$, the margin is $1.96 \times 0.07060 = 0.1384$, and the interval is $(0.1366,\ 0.4134)$. It contains the true 0.2291.
+For the sample of 40: $\operatorname{SE} = \sqrt{0.250 \times 0.750/40} = 0.06847$, the margin is $1.96 \times 0.06847 = 0.1342$, and the interval is $(0.1158,\ 0.3842)$. It contains the true 0.2294.
 
 ## Coverage computed exactly
 
@@ -53,18 +53,18 @@ The rows are already alarming. At $p = 0.5$, the most favorable value for the no
 
 ### Coverage as the sample grows
 
-The figure computes the coverage for the young-adult population, $p = 0.2291$, at every sample size from 10 to 200.
+The figure computes the coverage for the young-adult population, $p = 0.2294$, at every sample size from 10 to 200.
 
 {{figure: coverage-by-n.svg | Exact coverage of three nominal 95% intervals for p = 0.229, at every sample size from 10 to 200. The Wald interval (solid) saws up and down, falls to 0.82 at n = 13, and is still below 0.93 at n = 107. The Wilson interval (dashed) oscillates around 0.95. The Clopper-Pearson interval (dotted) never falls below 0.95 and usually sits well above it.}}
 
 | Interval | Lowest coverage, $10 \le n \le 200$ | Mean coverage | Share of $n$ below 0.93 |
 |---|---|---|---|
-| Wald | 0.8197 (at $n = 13$) | 0.9373 | 18.3% |
-| Wilson | 0.9108 (at $n = 13$) | 0.9504 | 1.0% |
-| Agresti–Coull | 0.9318 (at $n = 16$) | 0.9531 | 0% |
-| Clopper–Pearson | 0.9511 (at $n = 119$) | 0.9635 | 0% |
+| Wald | 0.8202 (at $n = 13$) | 0.9374 | 18.3% |
+| Wilson | 0.9107 (at $n = 13$) | 0.9505 | 1.0% |
+| Agresti–Coull | 0.9316 (at $n = 16$) | 0.9532 | 0% |
+| Clopper–Pearson | 0.9521 (at $n = 160$) | 0.9635 | 0% |
 
-The Wald interval's coverage does creep toward 0.95 on average, but not steadily, and between neighboring sample sizes it can jump: from 0.9473 at $n = 12$ to 0.8197 at $n = 13$. Brown, Cai and DasGupta call such sample sizes "lucky" and "unlucky," and their point is that a user cannot know in advance which one a study has.
+The Wald interval's coverage does creep toward 0.95 on average, but not steadily, and between neighboring sample sizes it can jump: from 0.9474 at $n = 12$ to 0.8202 at $n = 13$. Brown, Cai and DasGupta call such sample sizes "lucky" and "unlucky," and their point is that a user cannot know in advance which one a study has.
 
 ### Coverage across p
 
@@ -131,11 +131,11 @@ The interval is not centered on $\hat{p}$. Its center, $(x + z^2/2)/(n + z^2)$, 
 
 The interval also cannot leave $[0, 1]$, because every value in it is a $p$ between 0 and 1 that satisfies the inequality, and it never collapses to a point: for $x = 0$ it is $(0,\ z^2/(n + z^2))$.
 
-For the sample of 40, with $z^2 = 3.8415$: the center is $(11 + 1.9207)/43.8415 = 0.2947$, the half-width is
+For the sample of 40, with $z^2 = 3.8415$: the center is $(10 + 1.9207)/43.8415 = 0.2719$, the half-width is
 
-$$\frac{1.96\sqrt{40}}{43.8415}\sqrt{0.275 \times 0.725 + \frac{3.8415}{160}} = 0.1336,$$
+$$\frac{1.96\sqrt{40}}{43.8415}\sqrt{0.250 \times 0.750 + \frac{3.8415}{160}} = 0.1300,$$
 
-and the interval is $(0.1611,\ 0.4283)$. At either limit, the $z$ statistic computed with the null standard error is exactly $\pm 1.96$, as the derivation requires.
+and the interval is $(0.1419,\ 0.4019)$. At either limit, the $z$ statistic computed with the null standard error is exactly $\pm 1.96$, as the derivation requires.
 
 Wilson's interval has coverage close to the nominal level across nearly all of $(0, 1)$, as the figures show, at almost no cost in length: its mean expected length over $p$ at $n = 40$ is 0.2367, against the Wald interval's 0.2341. Its weakness is a few narrow downward spikes in coverage very close to 0 and 1 (the lowest, 0.843 at $n = 40$, is at $p = 0.004$), which Brown, Cai and DasGupta (2001, §4.1.1) remove with a modified lower limit for counts of 1, 2 or 3. The NIST handbook (§7.2.4.1) gives the Wilson interval as its method for a proportion, and Brown, Cai and DasGupta recommend it, or the Jeffreys interval, a Bayesian construction they find very similar, for samples of 40 or fewer.
 
@@ -145,7 +145,7 @@ The Wilson formula is harder to remember than the Wald one. Agresti and Coull (1
 
 $$\tilde{p} \pm z\sqrt{\frac{\tilde{p}(1 - \tilde{p})}{\tilde{n}}}.$$
 
-For the sample of 40, $\tilde{n} = 43.8415$, $\tilde{p} = 0.2947$, and the interval is $0.2947 \pm 0.1350 = (0.1598,\ 0.4297)$, slightly wider than Wilson's. It always contains the Wilson interval, so its coverage is a little higher and its length a little longer; at $n = 40$ its coverage never fell below 0.933 at any $p$ the script tried, and its mean expected length was 0.2426. Brown, Cai and DasGupta recommend it for samples larger than 40, where it and the Wilson interval nearly coincide, as the simplest good interval to teach. Unlike Wilson's, it can extend slightly below 0 or above 1 (for $x = 0$ and $n = 40$ it is $(-0.017,\ 0.104)$), and such limits are cut back to the possible range.
+For the sample of 40, $\tilde{n} = 43.8415$, $\tilde{p} = 0.2719$, and the interval is $0.2719 \pm 0.1317 = (0.1402,\ 0.4036)$, slightly wider than Wilson's. It always contains the Wilson interval, so its coverage is a little higher and its length a little longer; at $n = 40$ its coverage never fell below 0.933 at any $p$ the script tried, and its mean expected length was 0.2426. Brown, Cai and DasGupta recommend it for samples larger than 40, where it and the Wilson interval nearly coincide, as the simplest good interval to teach. Unlike Wilson's, it can extend slightly below 0 or above 1 (for $x = 0$ and $n = 40$ it is $(-0.017,\ 0.104)$), and such limits are cut back to the possible range.
 
 ## The Clopper–Pearson interval
 
@@ -155,7 +155,7 @@ $$P_{p_L}(X \ge x) = \frac{\alpha}{2}, \qquad P_{p_U}(X \le x) = \frac{\alpha}{2
 
 with $p_L = 0$ when $x = 0$ and $p_U = 1$ when $x = n$. The NIST handbook (§7.2.4.1) gives the same two equations as its exact method for small samples or few defects. Each equation has one solution, because $P_p(X \ge x)$ increases steadily with $p$ and $P_p(X \le x)$ decreases.
 
-The limits have a closed form through the beta distribution. Binomial tail probabilities are incomplete beta functions, $P_p(X \ge x) = I_p(x,\ n - x + 1)$, where $I_p(a, b)$ is the distribution function of a $\text{Beta}(a, b)$ variable at $p$. So the lower limit is the $\alpha/2$ quantile of $\text{Beta}(x,\ n - x + 1)$, and the upper limit is the $1 - \alpha/2$ quantile of $\text{Beta}(x + 1,\ n - x)$ (Brown, Cai and DasGupta, 2001, §4.2.1). For the sample of 40 these are 0.1460 and 0.4389, and the script checks them by computing the tail probabilities: $P(X \ge 11) = 0.02500$ at $p = 0.1460$ and $P(X \le 11) = 0.02500$ at $p = 0.4389$.
+The limits have a closed form through the beta distribution. Binomial tail probabilities are incomplete beta functions, $P_p(X \ge x) = I_p(x,\ n - x + 1)$, where $I_p(a, b)$ is the distribution function of a $\text{Beta}(a, b)$ variable at $p$. So the lower limit is the $\alpha/2$ quantile of $\text{Beta}(x,\ n - x + 1)$, and the upper limit is the $1 - \alpha/2$ quantile of $\text{Beta}(x + 1,\ n - x)$ (Brown, Cai and DasGupta, 2001, §4.2.1). For the sample of 40 these are 0.1269 and 0.4120, and the script checks them by computing the tail probabilities: $P(X \ge 10) = 0.02500$ at $p = 0.1269$ and $P(X \le 10) = 0.02500$ at $p = 0.4120$.
 
 ### Why it never undercovers, and what that costs
 
@@ -167,16 +167,16 @@ The Clopper–Pearson interval guarantees coverage of at least $1 - \alpha$ for 
 
 For the worked sample, $x = 11$ of $n = 40$:
 
-| Interval | Lower | Upper | Width | Coverage at $p = 0.2291$, $n = 40$ | Expected length there |
+| Interval | Lower | Upper | Width | Coverage at $p = 0.2294$, $n = 40$ | Expected length there |
 |---|---|---|---|---|---|
-| Wald | 0.1366 | 0.4134 | 0.2767 | 0.9105 | 0.2556 |
-| Wilson | 0.1611 | 0.4283 | 0.2673 | 0.9629 | 0.2494 |
-| Agresti–Coull | 0.1598 | 0.4297 | 0.2699 | 0.9629 | 0.2539 |
-| Clopper–Pearson | 0.1460 | 0.4389 | 0.2929 | 0.9781 | 0.2733 |
+| Wald | 0.1158 | 0.3842 | 0.2684 | 0.9109 | 0.2557 |
+| Wilson | 0.1419 | 0.4019 | 0.2601 | 0.9628 | 0.2495 |
+| Agresti–Coull | 0.1402 | 0.4036 | 0.2634 | 0.9628 | 0.2540 |
+| Clopper–Pearson | 0.1269 | 0.4120 | 0.2850 | 0.9780 | 0.2734 |
 
-All four contain the true 0.2291 in this sample. The last two columns describe the methods rather than the sample: over all samples of 40 from this population, the Wald interval would cover 91% of the time while being, on average, longer than Wilson's. The Wald interval's apparent economy does not exist; it is centered in the wrong place and pays for it in coverage.
+All four contain the true 0.2294 in this sample. The last two columns describe the methods rather than the sample: over all samples of 40 from this population, the Wald interval would cover 91% of the time while being, on average, longer than Wilson's. The Wald interval's apparent economy does not exist; it is centered in the wrong place and pays for it in coverage.
 
-The binomial calculation assumes independent observations, while the samples are drawn without replacement from 1,698 people. The script checked the difference by drawing 10,000 samples of 40 for each of 30 seeds and counting intervals that contained 0.2291. Median coverage was 0.9137 for Wald (interquartile range 0.9113 to 0.9160), 0.9657 for Wilson and Agresti–Coull, and 0.9798 for Clopper–Pearson, each within 0.004 of the binomial values in the table; sampling without replacement makes $\hat{p}$ slightly less variable, so coverage is slightly higher.
+The binomial calculation assumes independent observations, while the samples are drawn without replacement from 1,696 people. The script checked the difference by drawing 10,000 samples of 40 for each of 30 seeds and counting intervals that contained 0.2294. Median coverage was 0.9142 for Wald (interquartile range 0.9114 to 0.9161), 0.9654 for Wilson and Agresti–Coull, and 0.9799 for Clopper–Pearson, each within 0.004 of the binomial values in the table; sampling without replacement makes $\hat{p}$ slightly less variable, so coverage is slightly higher.
 
 ## When no events are observed
 
@@ -210,9 +210,9 @@ One-sided bounds follow the same constructions with $z_{1-\alpha}$ in place of $
 ```python
 from scipy import stats
 
-r = stats.binomtest(11, 40)
-print(r.proportion_ci(0.95, method='wilson'))  # about (0.1611, 0.4283)
-print(r.proportion_ci(0.95, method='exact'))   # Clopper-Pearson, about (0.1460, 0.4389)
+r = stats.binomtest(10, 40)
+print(r.proportion_ci(0.95, method='wilson'))  # about (0.1419, 0.4019)
+print(r.proportion_ci(0.95, method='exact'))   # Clopper-Pearson, about (0.1269, 0.4120)
 
 def coverage(lower, upper, n, p):
     """Exact coverage: total probability of the counts whose interval contains p."""

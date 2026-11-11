@@ -3,7 +3,7 @@
 Part 1: two fair dice (36 equally likely outcomes): P(sum 7), P(doubles), complement of
   "at least one six", the addition rule for "sum 7 or doubles" (mutually exclusive) and
   "first die even or sum 7"; independence of "first die even" and "sum 7".
-Part 2: one adult drawn at random from the 5,121 NHANES 2017-2018 adults of probdata: events
+Part 2: one adult drawn at random from the 5,107 NHANES 2017-2018 adults of probdata: events
   H (hypertension), O (obese), D (diagnosed diabetes); single, pairwise and triple
   intersections; unions by direct count and by inclusion-exclusion; complement (none of the
   three); Bonferroni's bound; products P(A)P(B) beside P(A and B) for each pair.

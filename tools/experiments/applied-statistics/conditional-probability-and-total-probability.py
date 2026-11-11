@@ -1,6 +1,6 @@
 """Numbers for the MTH 645 article conditional-probability-and-total-probability.
 
-All on the 5,121 NHANES 2017-2018 adults of probdata (one adult drawn at random).
+All on the 5,107 NHANES 2017-2018 adults of probdata (one adult drawn at random).
 Part 1: conditional probability: P(D | O), P(D | not O), P(O | D), from counts; the
   multiplication rule P(O and D) = P(O) P(D | O); P(H | D) and P(D | H).
 Part 2: the chain rule: three adults drawn without replacement, P(all three diagnosed with

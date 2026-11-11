@@ -42,10 +42,10 @@ BPCAT = ['Normal', 'Elevated', 'Stage 1', 'Stage 2']
 
 def nhanes_describe():
     import pandas as pd
-    demo = pd.read_sas(sd._fetch('DEMO_J.xpt'), format='xport')
-    bpx = pd.read_sas(sd._fetch('BPX_J.xpt'), format='xport')
-    bmx = pd.read_sas(sd._fetch('BMX_J.xpt'), format='xport')
-    huq = pd.read_sas(sd._fetch('HUQ_J.xpt'), format='xport')
+    demo = sd.read_xpt('DEMO_J.xpt')
+    bpx = sd.read_xpt('BPX_J.xpt')
+    bmx = sd.read_xpt('BMX_J.xpt')
+    huq = sd.read_xpt('HUQ_J.xpt')
     m = (bpx.merge(demo[['SEQN', 'RIDAGEYR', 'RIAGENDR', 'RIDRETH3', 'DMDHHSIZ']], on='SEQN')
          .merge(bmx[['SEQN', 'BMXHT', 'BMXWT', 'BMXBMI']], on='SEQN', how='left')
          .merge(huq[['SEQN', 'HUQ010']], on='SEQN', how='left'))
