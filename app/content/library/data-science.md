@@ -30,7 +30,7 @@ What the field is, where it came from and how a project runs, from the first que
 
 ## Python for Data Science
 
-Python is the common language of the field because of its libraries rather than its speed. This topic covers the language features that analysis code uses most, and the three packages almost every later article relies on: NumPy for arrays, pandas for tables and matplotlib for plots.
+Python is the common language of the field because of its libraries rather than its speed. This topic covers the language as analysis code uses it, the tools for installing and versioning its libraries, and the three packages almost every later article relies on: NumPy for arrays, pandas for tables and matplotlib for plots. The examples run on NHANES adults and concentrate on behaviour that gives wrong answers without an error: three notebook cells that print 16.85, 2.25 or 126.36 depending on the order they are run in, a float that makes `round(2.675, 2)` equal 2.67, a default argument created once, respondent numbers whose squares wrap around in 32-bit integers to a sum a ninth of the true one, a sorted table on which `loc[0:2]` returns 1,022 rows, the same pandas code giving different results under pandas 2.2 and 3.1 because of copy-on-write, and a plot title that lands on the wrong panel. The matplotlib article takes one figure apart into its 144 objects.
 
 - [[python-and-jupyter|Programming with Python and Jupyter]]
 - [[python-data-types|Python Data Types]]
