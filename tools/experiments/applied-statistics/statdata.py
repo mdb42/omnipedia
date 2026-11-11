@@ -13,8 +13,9 @@ Data
   sleep for ten patients under two drugs (Student's columns 1 and 2) and the differences 2 - 1.
 
 Distributions (no scipy): normal via statistics.NormalDist; Student's t and chi-squared CDFs
-via the regularized incomplete beta and gamma functions, quantiles by bisection. Checked
-against scipy 1.17.1 by check_against_scipy.py (run in a venv that has scipy).
+via the regularized incomplete beta and gamma functions, quantiles by bisection; the
+noncentral t CDF (for the power of t tests) by numerical integration over the chi-squared
+variable. Checked against scipy 1.17.1 by check_against_scipy.py (run in a venv that has scipy).
 """
 import hashlib
 import json
@@ -189,6 +190,52 @@ def gammainc_lower(a, x):
 
 def chi2_cdf(x, df):
     return gammainc_lower(df / 2.0, x / 2.0)
+
+
+def nct_cdf(x, df, nc):
+    """P(T' <= x) for the noncentral t with df degrees of freedom and noncentrality nc.
+
+    T' = (Z + nc) / sqrt(V / df) with Z standard normal and V chi-squared(df) independent.
+    Conditioning on W = sqrt(V): P(T' <= x | W = w) = Phi(x w / sqrt(df) - nc), averaged
+    over the density of W, g(w) = w^(df-1) exp(-w^2/2) / (2^(df/2-1) Gamma(df/2)),
+    by Simpson's rule on [0, sqrt(df) + 12].
+    """
+    m = 4000
+    hi = math.sqrt(df) + 12.0
+    w = np.linspace(0.0, hi, m + 1)
+    logc = -(df / 2 - 1) * math.log(2) - math.lgamma(df / 2)
+    with np.errstate(divide='ignore'):
+        g = np.where(w > 0, np.exp(logc + (df - 1) * np.log(np.where(w > 0, w, 1)) - w * w / 2), 0.0)
+    if df == 1:
+        g[0] = math.exp(logc)
+    arg = x * w / math.sqrt(df) - nc
+    phi = 0.5 * np.array([math.erfc(-a / math.sqrt(2)) for a in arg])
+    coef = np.ones(m + 1)
+    coef[1:-1:2] = 4
+    coef[2:-1:2] = 2
+    return float(np.sum(coef * g * phi) * (hi / m) / 3)
+
+
+def t_test_power(delta_over_sigma, n, alpha, sided=2):
+    """Power of the one-sample t test of H0: mu = mu0 for a normal population whose mean is
+    mu0 + delta, with delta_over_sigma = delta / sigma. sided=2: reject when |t| > t_{n-1,1-a/2};
+    sided=1: reject when t > t_{n-1,1-a} (the alternative mu > mu0)."""
+    df = n - 1
+    nc = delta_over_sigma * math.sqrt(n)
+    if sided == 2:
+        c = t(1 - alpha / 2, df)
+        return 1 - nct_cdf(c, df, nc) + nct_cdf(-c, df, nc)
+    c = t(1 - alpha, df)
+    return 1 - nct_cdf(c, df, nc)
+
+
+def z_test_power(delta_over_sigma, n, alpha, sided=2):
+    """Power of the one-sample z test (sigma known) when the true mean is mu0 + delta."""
+    lam = delta_over_sigma * math.sqrt(n)
+    if sided == 2:
+        c = z(1 - alpha / 2)
+        return N01.cdf(lam - c) + N01.cdf(-lam - c)
+    return N01.cdf(lam - z(1 - alpha))
 
 
 def save(slug, obj):
