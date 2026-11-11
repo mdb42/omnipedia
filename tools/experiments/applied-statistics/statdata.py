@@ -18,6 +18,12 @@ Distributions (no scipy): normal via statistics.NormalDist; Student's t, F and c
 via the regularized incomplete beta and gamma functions, quantiles by bisection; the
 noncentral t CDF (for the power of t tests) by numerical integration over the chi-squared
 variable; the studentized range CDF (for Tukey's procedure) by double numerical integration. Checked against scipy 1.17.1 by check_against_scipy.py (run in a venv that has scipy).
+
+Ranks (for the nonparametric articles): midranks, row-wise midranks for simulations, tie group
+sizes, and exact null distributions by dynamic programming: the signed-rank sum (each rank
+carries a + or - sign with probability 1/2) and the rank sum of a random subset of fixed size,
+both for arbitrary midranks (ranks are doubled so that they are integers); Mann and Whitney's
+(1947) recurrence for the distribution of U without ties.
 """
 import hashlib
 import json
@@ -343,6 +349,89 @@ def qtukey(p, k, df):
     while ptukey(hi, k, df) < p:
         hi *= 2
     return _bisect(lambda x: ptukey(x, k, df) - p, 0.0, hi, tol=1e-7)
+
+
+# ---- ranks -------------------------------------------------------------------------------
+
+def midranks(x):
+    """Ranks 1..n of x, tied values sharing the mean of the ranks they span."""
+    x = np.asarray(x, float)
+    s = np.sort(x)
+    return (np.searchsorted(s, x, 'left') + np.searchsorted(s, x, 'right') + 1) / 2.0
+
+
+def midranks_rows(X):
+    """Midranks within each row of a 2-d array (vectorized by offsetting the rows)."""
+    X = np.asarray(X, float)
+    lo, hi = X.min(), X.max()
+    span = hi - lo + 1.0
+    off = (np.arange(X.shape[0]) * span)[:, None]
+    Y = (X - lo) + off
+    flat = np.sort(Y, axis=None)
+    left = np.searchsorted(flat, Y, 'left') - np.arange(X.shape[0])[:, None] * X.shape[1]
+    right = np.searchsorted(flat, Y, 'right') - np.arange(X.shape[0])[:, None] * X.shape[1]
+    return (left + right + 1) / 2.0
+
+
+def tie_sizes(x):
+    """Sizes t of the groups of tied values (only groups with t > 1)."""
+    _, c = np.unique(np.asarray(x, float), return_counts=True)
+    return c[c > 1]
+
+
+def signrank_null(ranks):
+    """Exact null distribution of W+ = sum of the ranks that carry a + sign, when each rank
+    independently carries + or - with probability 1/2. ranks may be midranks (multiples of 1/2).
+    Returns (values, probabilities) with values the possible W+ in increasing order."""
+    r2 = np.rint(2 * np.asarray(ranks, float)).astype(int)
+    dist = np.zeros(r2.sum() + 1)
+    dist[0] = 1.0
+    for r in r2:
+        new = 0.5 * dist
+        new[r:] += 0.5 * dist[:len(dist) - r]
+        dist = new
+    v = np.nonzero(dist > 0)[0]
+    return v / 2.0, dist[v]
+
+
+def ranksum_null(ranks, n1):
+    """Exact null distribution of the sum of n1 ranks drawn at random without replacement from
+    the given (mid)ranks: every subset of size n1 equally likely. Returns (values, probs)."""
+    r2 = np.rint(2 * np.asarray(ranks, float)).astype(int)
+    tot = r2.sum()
+    dp = np.zeros((n1 + 1, tot + 1))     # dp[j, s]: number of j-subsets with doubled sum s
+    dp[0, 0] = 1.0
+    for r in r2:
+        dp[1:, r:] += dp[:-1, :tot + 1 - r].copy()
+    row = dp[n1]
+    v = np.nonzero(row > 0)[0]
+    return v / 2.0, row[v] / row.sum()
+
+
+def mann_whitney_null(n, m):
+    """Mann and Whitney (1947), recurrence (1): p_{n,m}(U) = n/(n+m) p_{n-1,m}(U-m)
+    + m/(n+m) p_{n,m-1}(U), with p_{n,0} and p_{0,m} putting all mass on U = 0.
+    Returns the array of P(U = u), u = 0..nm (no ties)."""
+    memo = {}
+
+    def p(a, b):
+        if (a, b) in memo:
+            return memo[(a, b)]
+        if a == 0 or b == 0:
+            out = np.array([1.0])
+        else:
+            out = np.zeros(a * b + 1)
+            left = p(a - 1, b)
+            right = p(a, b - 1)
+            # In Mann and Whitney's sequence of n 0s (x's) and m 1s (y's), U counts the times a 1
+            # precedes a 0. If the last element is a 0 (probability a/(a+b)), all b 1s precede it,
+            # adding b; if it is a 1, U is unchanged.
+            out[b:b + len(left)] += a / (a + b) * left
+            out[:len(right)] += b / (a + b) * right
+        memo[(a, b)] = out
+        return out
+
+    return p(n, m)
 
 
 def save(slug, obj):
