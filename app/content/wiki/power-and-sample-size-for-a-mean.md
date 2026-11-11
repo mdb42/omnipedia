@@ -88,7 +88,7 @@ For the two-sided test, the power is $\Phi(\lambda - z_{1-\alpha/2}) + \Phi(-\la
 
 $$n = \left[\frac{(z_{1-\alpha} + z_{1-\beta})\,\sigma}{\mu_1 - \mu_0}\right]^2 \ \text{(one-sided)}, \qquad n = \left[\frac{(z_{1-\alpha/2} + z_{1-\beta})\,\sigma}{\mu_1 - \mu_0}\right]^2 \ \text{(two-sided)},$$
 
-rounded up to the next whole number. The course's formula sheet gives the same formula for paired samples, with the standard deviation of the differences in place of $\sigma$; the NIST handbook (§7.2.2.2), which writes them as $N = (z_{1-\alpha/2} + z_{1-\beta})^2(\sigma/\delta)^2$.
+rounded up to the next whole number. The course's formula sheet gives the same formula for paired samples, with the standard deviation of the differences in place of $\sigma$, and the NIST handbook (§7.2.2.2) gives the same formulas, writing the two-sided one as $N = (z_{1-\alpha/2} + z_{1-\beta})^2(\sigma/\delta)^2$ with $\delta$ the shift to be detected.
 
 The formula has a picture. The critical value sits $z_{1-\alpha/2}$ standard errors above $\mu_0$ so that the null distribution has only $\alpha/2$ beyond it, and it must also sit $z_{1-\beta}$ standard errors below $\mu_1$ so that the alternative distribution has $1 - \beta$ beyond it. Both can hold only if $\mu_1 - \mu_0$ spans $z_{1-\alpha/2} + z_{1-\beta}$ standard errors, $\delta = (z_{1-\alpha/2} + z_{1-\beta})\,\sigma/\sqrt{n}$, and solving for $n$ gives the formula.
 
