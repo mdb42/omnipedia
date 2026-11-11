@@ -1,0 +1,10 @@
+{
+ "steps": {
+  "from": 14300,
+  "where": 8848,
+  "group": 523,
+  "having": 19,
+  "limit": 5
+ },
+ "query": "SELECT d.name, COUNT(DISTINCT p.seqn) AS people\nFROM prescription AS p\nJOIN drug AS d USING (drug_id)\nJOIN person AS pe USING (seqn)\nWHERE pe.age >= 60\nGROUP BY d.name\nHAVING COUNT(DISTINCT p.seqn) >= 100\nORDER BY people DESC\nLIMIT 5"
+}
