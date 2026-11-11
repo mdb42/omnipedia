@@ -17,7 +17,7 @@ Data
 Distributions (no scipy): normal via statistics.NormalDist; Student's t, F and chi-squared CDFs
 via the regularized incomplete beta and gamma functions, quantiles by bisection; the
 noncentral t CDF (for the power of t tests) by numerical integration over the chi-squared
-variable. Checked against scipy 1.17.1 by check_against_scipy.py (run in a venv that has scipy).
+variable; the studentized range CDF (for Tukey's procedure) by double numerical integration. Checked against scipy 1.17.1 by check_against_scipy.py (run in a venv that has scipy).
 """
 import hashlib
 import json
@@ -282,6 +282,67 @@ def z_test_power(delta_over_sigma, n, alpha, sided=2):
         c = z(1 - alpha / 2)
         return N01.cdf(lam - c) + N01.cdf(-lam - c)
     return N01.cdf(lam - z(1 - alpha))
+
+
+_PHI_GRID = np.linspace(-40.0, 40.0, 160_001)
+_PHI_TABLE = None
+
+
+def _Phi(x):
+    """Standard normal CDF, vectorized, by interpolation in a table with step 0.0005."""
+    global _PHI_TABLE
+    if _PHI_TABLE is None:
+        _PHI_TABLE = 0.5 * np.array([math.erfc(-v / math.sqrt(2)) for v in _PHI_GRID])
+    return np.interp(x, _PHI_GRID, _PHI_TABLE)
+
+
+def _simpson_weights(m, h):
+    w = np.ones(m + 1)
+    w[1:-1:2] = 4
+    w[2:-1:2] = 2
+    return w * h / 3
+
+
+def ptukey(q, k, df):
+    """P(Q <= q) for the studentized range of k independent standard normal variables divided
+    by an independent S, with df * S^2 chi-squared on df degrees of freedom.
+
+    Given S = s, the range of k standard normals is below w = q s with probability
+    R(w) = k * integral phi(z) [Phi(z) - Phi(z - w)]^(k-1) dz (the largest is at z and the other
+    k - 1 lie within w below it). R is averaged over the density of S,
+    f(s) = df^(df/2) s^(df-1) exp(-df s^2 / 2) / (Gamma(df/2) 2^(df/2 - 1)), by Simpson's rule.
+    """
+    if q <= 0:
+        return 0.0
+    mz = 1600
+    zz = np.linspace(-8.5, 8.5, mz + 1)
+    wz = _simpson_weights(mz, 17.0 / mz) * np.exp(-zz * zz / 2) / math.sqrt(2 * math.pi)
+    Pz = _Phi(zz)
+
+    def R(w):
+        w = np.atleast_1d(w)
+        inner = np.clip(Pz[None, :] - _Phi(zz[None, :] - w[:, None]), 0, 1) ** (k - 1)
+        return k * inner @ wz
+
+    if df == math.inf:
+        return float(R(q)[0])
+    sd_s = 1 / math.sqrt(2 * df)
+    lo, hi = max(1e-9, 1 - 12 * sd_s), 1 + 14 * sd_s
+    if df < 30:
+        lo, hi = 1e-9, math.sqrt(df + 40 * math.sqrt(df) + 200) / math.sqrt(df)
+    ms = 1200
+    s = np.linspace(lo, hi, ms + 1)
+    logf = (df / 2) * math.log(df) + (df - 1) * np.log(s) - df * s * s / 2         - math.lgamma(df / 2) - (df / 2 - 1) * math.log(2)
+    ws = _simpson_weights(ms, (hi - lo) / ms) * np.exp(logf)
+    return float(np.clip(R(q * s) @ ws, 0, 1))
+
+
+def qtukey(p, k, df):
+    """Studentized range quantile q_{k, df, p}: P(Q <= q) = p."""
+    hi = 2.0
+    while ptukey(hi, k, df) < p:
+        hi *= 2
+    return _bisect(lambda x: ptukey(x, k, df) - p, 0.0, hi, tol=1e-7)
 
 
 def save(slug, obj):
