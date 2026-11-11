@@ -5,9 +5,9 @@ tags: statistics, biostatistics, probability, conditional probability, multiplic
 topic: probability
 ---
 
-Among the 2,103 obese adults in this unit's NHANES population, 435 have been diagnosed with diabetes: 20.7%. Among the 3,018 adults who are not obese, 349 have: 11.6%. Knowing that a randomly chosen adult is obese nearly doubles the probability of diabetes. Turn the question around. Among the 784 adults with diabetes, 435 are obese: 55.5%. Same 435 people, very different number. The first figure is the probability of diabetes **given** obesity; the second is the probability of obesity given diabetes. They answer different questions, and mistaking one for the other is among the commonest errors in reading medical statistics.
+Among the 2,099 obese adults in this unit's NHANES population, 432 have been diagnosed with diabetes: 20.6%. Among the 3,008 adults who are not obese, 345 have: 11.5%. Knowing that a randomly chosen adult is obese nearly doubles the probability of diabetes. Turn the question around. Among the 777 adults with diabetes, 432 are obese: 55.6%. Same 432 people, very different number. The first figure is the probability of diabetes **given** obesity; the second is the probability of obesity given diabetes. They answer different questions, and mistaking one for the other is among the commonest errors in reading medical statistics.
 
-This article defines conditional probability and develops the three results built on it. The multiplication rule computes the probability that several things happen together, one step at a time. The law of total probability computes the probability of an event by breaking the population into groups, and it explains why an overall comparison can contradict every comparison within the groups. Bayes' theorem reverses a conditional probability, turning $P(B \mid A)$ into $P(A \mid B)$; the [[screening-and-diagnostic-tests|next unit]] develops it for diagnostic tests. The rules of [[rules-of-probability|The Rules of Probability]] are used throughout, and the examples continue with the same 5,121 adults: $H$ is hypertension, $O$ obesity (body mass index of 30 or more) and $D$ diagnosed diabetes.
+This article defines conditional probability and develops the three results built on it. The multiplication rule computes the probability that several things happen together, one step at a time. The law of total probability computes the probability of an event by breaking the population into groups, and it explains why an overall comparison can contradict every comparison within the groups. Bayes' theorem reverses a conditional probability, turning $P(B \mid A)$ into $P(A \mid B)$; the [[screening-and-diagnostic-tests|next unit]] develops it for diagnostic tests. The rules of [[rules-of-probability|The Rules of Probability]] are used throughout, and the examples continue with the same 5,107 adults: $H$ is hypertension, $O$ obesity (body mass index of 30 or more) and $D$ diagnosed diabetes.
 
 ## The definition
 
@@ -21,9 +21,9 @@ $$P(A \mid B) = \frac{\text{number of outcomes in } A \cap B}{\text{number of ou
 
 so conditioning on $B$ amounts to treating $B$ as a new, smaller population. For the opening example,
 
-$$P(D \mid O) = \frac{435}{2{,}103} = 0.2068, \qquad P(D \mid O^c) = \frac{349}{3{,}018} = 0.1156, \qquad P(O \mid D) = \frac{435}{784} = 0.5548.$$
+$$P(D \mid O) = \frac{432}{2{,}099} = 0.2058, \qquad P(D \mid O^c) = \frac{345}{3{,}008} = 0.1147, \qquad P(O \mid D) = \frac{432}{777} = 0.5560.$$
 
-The unconditional probabilities are $P(D) = 0.1531$ and $P(O) = 0.4107$. Grinstead and Snell (1997, §4.1) motivate the definition in the same way, by requiring that the outcomes left after the information arrives keep their relative probabilities.
+The unconditional probabilities are $P(D) = 0.1521$ and $P(O) = 0.4110$. Grinstead and Snell (1997, §4.1) motivate the definition in the same way, by requiring that the outcomes left after the information arrives keep their relative probabilities.
 
 ### A conditional probability is a probability
 
@@ -31,7 +31,7 @@ For fixed $B$, the function $A \mapsto P(A \mid B)$ satisfies the three axioms, 
 
 *Proof.* Nonnegativity: $P(A \cap B) \ge 0$ and $P(B) > 0$. Normalization: $P(S \mid B) = P(S \cap B)/P(B) = P(B)/P(B) = 1$. Additivity: if $A_1, A_2, \ldots$ are mutually exclusive, so are $A_1 \cap B, A_2 \cap B, \ldots$, and their union is $(A_1 \cup A_2 \cup \cdots) \cap B$; dividing the additivity of $P$ by $P(B)$ gives $P(\bigcup A_i \mid B) = \sum P(A_i \mid B)$. $\square$
 
-In particular $P(A^c \mid B) = 1 - P(A \mid B)$: given obesity, the probability of no diabetes is $1 - 0.2068 = 0.7932$. What does **not** hold is any rule that changes the condition. $P(A \mid B) + P(A \mid B^c)$ need not equal 1 ($0.2068 + 0.1156$ does not), and $P(A \mid B)$ need not equal $P(B \mid A)$.
+In particular $P(A^c \mid B) = 1 - P(A \mid B)$: given obesity, the probability of no diabetes is $1 - 0.2058 = 0.7942$. What does **not** hold is any rule that changes the condition. $P(A \mid B) + P(A \mid B^c)$ need not equal 1 ($0.2058 + 0.1147$ does not), and $P(A \mid B)$ need not equal $P(B \mid A)$.
 
 ### The two directions
 
@@ -39,7 +39,7 @@ $P(D \mid O)$ and $P(O \mid D)$ share a numerator and differ in the denominator:
 
 $$P(D \mid O) = \frac{P(O \cap D)}{P(O)}, \qquad P(O \mid D) = \frac{P(O \cap D)}{P(D)},$$
 
-so $P(O \mid D)/P(D \mid O) = P(O)/P(D)$. The two directions agree only when the two events are equally common. Here obesity is 2.7 times as common as diabetes, and the probabilities differ by the same factor. The asymmetry is sharper with hypertension: 79.3% of the adults with diabetes have hypertension ($P(H \mid D) = 622/784 = 0.7934$), but only 22.3% of those with hypertension have diabetes ($P(D \mid H) = 622/2{,}795 = 0.2225$). A statement such as "most diabetic adults are hypertensive" says nothing directly about how likely a hypertensive adult is to be diabetic.
+so $P(O \mid D)/P(D \mid O) = P(O)/P(D)$. The two directions agree only when the two events are equally common. Here obesity is 2.7 times as common as diabetes, and the probabilities differ by the same factor. The asymmetry is sharper with hypertension: 79.1% of the adults with diabetes have hypertension ($P(H \mid D) = 615/777 = 0.7915$), but only 22.1% of those with hypertension have diabetes ($P(D \mid H) = 615/2{,}783 = 0.2210$). A statement such as "most diabetic adults are hypertensive" says nothing directly about how likely a hypertensive adult is to be diabetic.
 
 In medicine the confusion has a standard form. The probability that a test is positive given disease (its sensitivity) is reported by the test's developers, while the patient and the doctor need the probability of disease given a positive test. The two can differ by an order of magnitude when the disease is rare, and the calculation that connects them is Bayes' theorem, below.
 
@@ -49,7 +49,7 @@ Rearranging the definition gives the **multiplication rule**:
 
 $$P(A \cap B) = P(B)\,P(A \mid B) = P(A)\,P(B \mid A).$$
 
-It computes a joint probability in two stages: first the probability of one event, then the probability of the other in the population where the first has occurred. For obesity and diabetes, $P(O \cap D) = P(O)\,P(D \mid O) = 0.4107 \times 0.2068 = 0.0849$, which matches the direct count $435/5{,}121$.
+It computes a joint probability in two stages: first the probability of one event, then the probability of the other in the population where the first has occurred. For obesity and diabetes, $P(O \cap D) = P(O)\,P(D \mid O) = 0.4110 \times 0.2058 = 0.0846$, which matches the direct count $432/5{,}107$.
 
 Applied repeatedly, it becomes the **chain rule**:
 
@@ -59,11 +59,11 @@ whenever $P(A_1 \cap \cdots \cap A_{n-1}) > 0$, which by monotonicity makes ever
 
 *Proof.* By induction on $n$. For $n = 2$ it is the multiplication rule. If it holds for $n - 1$ events, apply the multiplication rule to the two events $A_1 \cap \cdots \cap A_{n-1}$ and $A_n$, and expand the first factor by the induction hypothesis. $\square$
 
-The chain rule is the natural tool for sampling **without replacement**, where each draw changes the population for the next. Draw three adults one after another without replacement, and let $D_i$ be the event that the $i$th is diabetic. After a diabetic adult is drawn, 783 diabetic adults remain among 5,120:
+The chain rule is the natural tool for sampling **without replacement**, where each draw changes the population for the next. Draw three adults one after another without replacement, and let $D_i$ be the event that the $i$th is diabetic. After a diabetic adult is drawn, 776 diabetic adults remain among 5,106:
 
-$$P(D_1 \cap D_2 \cap D_3) = \frac{784}{5{,}121} \times \frac{783}{5{,}120} \times \frac{782}{5{,}119} = 0.003577.$$
+$$P(D_1 \cap D_2 \cap D_3) = \frac{777}{5{,}107} \times \frac{776}{5{,}106} \times \frac{775}{5{,}105} = 0.003510.$$
 
-Drawing with replacement would make the draws independent and give $(784/5{,}121)^3 = 0.003588$, barely different, because removing one or two people hardly changes a population of 5,121. A simulation of 100,000 triples drawn without replacement, repeated with 30 seeds, gave a median of 0.003625 (interquartile range 0.003452 to 0.003737), in agreement with the exact value. The complement rule gives the probability that at least one of the three is diabetic: the probability that none is, by the chain rule, is 0.60738, so at least one occurs with probability 0.39262. The difference between with and without replacement becomes large only when the sample is a sizable fraction of the population, the situation of the finite population correction in [[normal-approximation-to-the-binomial|The Normal Approximation to the Binomial]].
+Drawing with replacement would make the draws independent and give $(777/5{,}107)^3 = 0.003522$, barely different, because removing one or two people hardly changes a population of 5,107. A simulation of 100,000 triples drawn without replacement, repeated with 30 seeds, gave a median of 0.003470 (interquartile range 0.003412 to 0.003587), in agreement with the exact value. The complement rule gives the probability that at least one of the three is diabetic: the probability that none is, by the chain rule, is 0.60943, so at least one occurs with probability 0.39057. The difference between with and without replacement becomes large only when the sample is a sizable fraction of the population, the situation of the finite population correction in [[normal-approximation-to-the-binomial|The Normal Approximation to the Binomial]].
 
 ## Independence, restated
 
@@ -73,7 +73,7 @@ $$P(A \mid B) = P(A):$$
 
 learning that $B$ occurred does not change the probability of $A$. By the complement result of the previous article, it is then also true that $P(A \mid B^c) = P(A)$ when $P(B^c) > 0$, so independence means that $A$ has the same probability whether or not $B$ occurs.
 
-The NHANES conditions are far from independent. The probability of diabetes is 0.2225 among adults with hypertension and 0.0696 among those without, against 0.1531 overall; for obesity it is 0.2068 and 0.1156. Comparing $P(A \mid B)$ with $P(A \mid B^c)$ in this way is the starting point of [[relative-risk-and-odds-ratio|Relative Risk and the Odds Ratio]], which turns the comparison into a single number.
+The NHANES conditions are far from independent. The probability of diabetes is 0.2210 among adults with hypertension and 0.0697 among those without, against 0.1521 overall; for obesity it is 0.2058 and 0.1147. Comparing $P(A \mid B)$ with $P(A \mid B^c)$ in this way is the starting point of [[relative-risk-and-odds-ratio|Relative Risk and the Odds Ratio]], which turns the comparison into a single number.
 
 ## The law of total probability
 
@@ -85,16 +85,16 @@ $$P(D) = \sum_{i=1}^{k} P(A_i)\,P(D \mid A_i).$$
 
 The calculation is conveniently laid out as a tree, with one branch per group and then one per outcome. The probability of reaching a leaf is the product of the probabilities along its path, by the multiplication rule, and the probability of $D$ is the sum over the leaves that end in $D$.
 
-{{figure: age-tree.svg | The law of total probability as a tree. The first branches split the 5,121 adults by age group, with the share of the population in each; the second give the probability of diagnosed diabetes within the group. Multiplying along a path gives the probability of that age group and diabetes together, and the three products sum to the overall probability, 0.1531. Two thirds of it comes from the oldest group.}}
+{{figure: age-tree.svg | The law of total probability as a tree. The first branches split the 5,107 adults by age group, with the share of the population in each; the second give the probability of diagnosed diabetes within the group. Multiplying along a path gives the probability of that age group and diabetes together, and the three products sum to the overall probability, 0.1521. Two thirds of it comes from the oldest group.}}
 
 | Age group | $P(A_i)$ | $P(D \mid A_i)$ | $P(A_i)\,P(D \mid A_i)$ |
 |---|---|---|---|
-| 18–39 | 0.3285 (1,682 adults) | 0.0202 (34 diabetic) | 0.0066 |
-| 40–59 | 0.3042 (1,558) | 0.1341 (209) | 0.0408 |
-| 60 and over | 0.3673 (1,881) | 0.2876 (541) | 0.1056 |
-| Total | 1 | | 0.1531 |
+| 18–39 | 0.3290 (1,680 adults) | 0.0202 (34 diabetic) | 0.0067 |
+| 40–59 | 0.3049 (1,557) | 0.1342 (209) | 0.0409 |
+| 60 and over | 0.3662 (1,870) | 0.2856 (534) | 0.1046 |
+| Total | 1 | | 0.1521 |
 
-The sum is exactly $784/5{,}121 = 0.1531$. The rule is most useful in the other direction, when the overall probability is unknown and the group probabilities are known, or when the same group probabilities are to be combined with different weights. Two such uses follow.
+The sum is exactly $777/5{,}107 = 0.1521$. The rule is most useful in the other direction, when the overall probability is unknown and the group probabilities are known, or when the same group probabilities are to be combined with different weights. Two such uses follow.
 
 ### Bayes' theorem
 
@@ -104,9 +104,9 @@ $$P(A_i \mid D) = \frac{P(A_i)\,P(D \mid A_i)}{\sum_{j=1}^{k} P(A_j)\,P(D \mid A
 
 The numerator is one leaf of the tree, and the denominator is the sum of the leaves ending in $D$. For the oldest group,
 
-$$P(A_3 \mid D) = \frac{0.1056}{0.1531} = 0.6901,$$
+$$P(A_3 \mid D) = \frac{0.1046}{0.1521} = 0.6873,$$
 
-which matches the count $541/784$. Although only 37% of the adults are 60 or over, 69% of the diabetic adults are; the youngest group, a third of the population, supplies 4.3% of them. Grinstead and Snell (1997, §4.1) derive the theorem in this form, calling the partition's events hypotheses and $D$ the evidence: $P(A_i)$ is the prior probability of a hypothesis and $P(A_i \mid D)$ its posterior probability once the evidence is seen.
+which matches the count $534/777$. Although only 37% of the adults are 60 or over, 69% of the diabetic adults are; the youngest group, a third of the population, supplies 4.4% of them. Grinstead and Snell (1997, §4.1) derive the theorem in this form, calling the partition's events hypotheses and $D$ the evidence: $P(A_i)$ is the prior probability of a hypothesis and $P(A_i \mid D)$ its posterior probability once the evidence is seen.
 
 Bayes' theorem is the calculation that connects the accuracy of a diagnostic test to what a positive result means for a patient. With a partition into "disease" and "no disease" and the evidence "positive test," it turns sensitivity and specificity into the probability of disease given a positive result, as developed in [[predictive-values-and-bayes-theorem|Predictive Values and Bayes' Theorem]] after [[sensitivity-and-specificity|Sensitivity and Specificity]]. The same theorem ranks documents in [[probability-for-information-retrieval|Probability for Information Retrieval]] and classifies text in [[naive-bayes|Naive Bayes]].
 
@@ -116,7 +116,7 @@ The law of total probability is the formula behind two results of the previous u
 
 ## Confounding and Simpson's paradox
 
-Former smokers have more diabetes than adults who never smoked: 275 of 1,188 (23.1%) against 397 of 3,025 (13.1%), a ratio of 1.76. Is smoking history responsible for that much of a difference? The two groups differ in another way: former smokers are older, with a mean age of 58.3 years against 47.4, and 57% of them are 60 or over against 31% of never smokers. Age raises the probability of diabetes on its own, so part of the difference may be due to age alone.
+Former smokers have more diabetes than adults who never smoked: 271 of 1,182 (22.9%) against 394 of 3,018 (13.1%), a ratio of 1.76. Is smoking history responsible for that much of a difference? The two groups differ in another way: former smokers are older, with a mean age of 58.3 years against 47.4, and 57% of them are 60 or over against 31% of never smokers. Age raises the probability of diabetes on its own, so part of the difference may be due to age alone.
 
 By the law of total probability applied within each smoking group (conditional probabilities obey the same rules), the probability of diabetes in a group is a weighted average of its age-specific probabilities, with that group's own age distribution as weights:
 
@@ -124,18 +124,18 @@ $$P(D \mid \text{former}) = \sum_{i} P(A_i \mid \text{former})\,P(D \mid \text{f
 
 | Age group | Former: share | Former: $P(D)$ | Never: share | Never: $P(D)$ | Ratio |
 |---|---|---|---|---|---|
-| 18–39 | 0.1726 | 0.0293 (6/205) | 0.3792 | 0.0183 (21/1,147) | 1.60 |
-| 40–59 | 0.2525 | 0.1633 (49/300) | 0.3071 | 0.1238 (115/929) | 1.32 |
-| 60 and over | 0.5749 | 0.3221 (220/683) | 0.3137 | 0.2750 (261/949) | 1.17 |
-| All ages | | 0.2315 | | 0.1312 | 1.76 |
+| 18–39 | 0.1734 | 0.0293 (6/205) | 0.3794 | 0.0183 (21/1,145) | 1.60 |
+| 40–59 | 0.2538 | 0.1633 (49/300) | 0.3078 | 0.1238 (115/929) | 1.32 |
+| 60 and over | 0.5728 | 0.3191 (216/677) | 0.3128 | 0.2733 (258/944) | 1.17 |
+| All ages | | 0.2293 | | 0.1306 | 1.76 |
 
 Within every age group former smokers still have more diabetes, but by factors of 1.60, 1.32 and 1.17, all smaller than the overall 1.76. The overall comparison is inflated because it puts most of the former smokers' weight on the oldest group, where diabetes is common, and most of the never smokers' weight on the younger groups. Giving the former smokers the never smokers' age distribution, while keeping their own age-specific probabilities, yields
 
-$$0.3792 \times 0.0293 + 0.3071 \times 0.1633 + 0.3137 \times 0.3221 = 0.1623,$$
+$$0.3794 \times 0.0293 + 0.3078 \times 0.1633 + 0.3128 \times 0.3191 = 0.1612,$$
 
-a ratio of $0.1623/0.1312 = 1.24$ to the never smokers. About two thirds of the excess in the crude comparison is explained by age.
+a ratio of $0.1612/0.1306 = 1.23$ to the never smokers. About two thirds of the excess in the crude comparison is explained by age.
 
-{{figure: smoking-age.svg | Left: the age distributions of never smokers and former smokers among the NHANES adults; former smokers are concentrated in the oldest group. Right: the probability of diagnosed diabetes within each age group. Former smokers have more diabetes at every age, but by less than the overall comparison of 23.1% against 13.1% suggests, because that comparison weights the oldest group, where diabetes is commonest, far more heavily for former smokers.}}
+{{figure: smoking-age.svg | Left: the age distributions of never smokers and former smokers among the NHANES adults; former smokers are concentrated in the oldest group. Right: the probability of diagnosed diabetes within each age group. Former smokers have more diabetes at every age, but by less than the overall comparison of 22.9% against 13.1% suggests, because that comparison weights the oldest group, where diabetes is commonest, far more heavily for former smokers.}}
 
 A variable that is associated with the exposure (here, smoking history) and, separately, with the outcome (diabetes) can distort the comparison of the outcome between exposure groups; it is then called a **confounder**. Breslow and Day (1980, §3.4) give the epidemiologist's treatment. Age is the classic confounder, which is why [[rates-and-standardization|Rates and Standardization]] adjusts death rates for it and why the Mantel–Haenszel methods of [[relative-risk-and-odds-ratio|Relative Risk and the Odds Ratio]] adjust risk ratios for it.
 
@@ -176,12 +176,12 @@ The unit's notes present the law of total probability with $\sum P(A \mid B_i)$ 
 import pandas as pd
 
 # counts of adults and of diabetic adults by age group (NHANES 2017-2018 adults of this unit)
-t = pd.DataFrame({'n': [1682, 1558, 1881], 'diabetic': [34, 209, 541]},
+t = pd.DataFrame({'n': [1680, 1557, 1870], 'diabetic': [34, 209, 534]},
                  index=['18-39', '40-59', '60+'])
 p_age = t.n / t.n.sum()                 # P(A_i)
 p_d_given_age = t.diabetic / t.n        # P(D | A_i)
-p_d = (p_age * p_d_given_age).sum()     # total probability: 0.1531
-print(p_age * p_d_given_age / p_d)      # Bayes: P(A_i | D) = 0.0434, 0.2666, 0.6901
+p_d = (p_age * p_d_given_age).sum()     # total probability: 0.1521
+print(p_age * p_d_given_age / p_d)      # Bayes: P(A_i | D) = 0.0438, 0.2690, 0.6873
 ```
 
 Every number in this article is computed by `tools/experiments/applied-statistics/conditional-probability-and-total-probability.py` in the site's repository, from the NHANES files loaded by `probdata.py`.

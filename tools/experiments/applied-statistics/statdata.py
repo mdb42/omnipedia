@@ -5,7 +5,8 @@ Data
   National Health and Nutrition Examination Survey (NHANES) 2017-2018, from the CDC's public
   files DEMO_J.xpt (demographics) and BPX_J.xpt (blood pressure). Each adult's value is the mean
   of their available systolic readings BPXSY1-BPXSY3 (mm Hg); adults with no reading are dropped.
-  The files are downloaded once into the system temporary directory and checked by SHA-256.
+  The files are downloaded once into the system temporary directory and checked by SHA-256,
+  and read by read_xpt(), which restores exact zeros.
   The scripts treat these 5,247 adults as a finite population to sample from. That is a
   teaching device: NHANES is a complex survey, and estimates for the US population would need
   its sampling weights, which are ignored here.
@@ -67,11 +68,24 @@ def _fetch(name):
     return path
 
 
+def read_xpt(name):
+    """Read the NHANES file name (fetched and checked by _fetch) into a DataFrame.
+
+    pandas reads a zero stored in these SAS transport files as about 5.4e-79, not 0.0, so
+    numeric values with |x| < 1e-30 are set to exactly 0.0 (no variable in the files used here
+    takes such a value otherwise). Comparisons with 0, such as .replace(0, np.nan) on the
+    diastolic readings, then work."""
+    import pandas as pd
+    d = pd.read_sas(_fetch(name), format='xport')
+    num = d.select_dtypes('number').columns
+    d[num] = d[num].mask(d[num].abs() < 1e-30, 0.0)
+    return d
+
+
 def nhanes_sbp():
     """Return an array of systolic blood pressure (mm Hg), one value per examined adult."""
-    import pandas as pd
-    demo = pd.read_sas(_fetch('DEMO_J.xpt'), format='xport')
-    bpx = pd.read_sas(_fetch('BPX_J.xpt'), format='xport')
+    demo = read_xpt('DEMO_J.xpt')
+    bpx = read_xpt('BPX_J.xpt')
     m = bpx.merge(demo[['SEQN', 'RIDAGEYR']], on='SEQN')
     adults = m[m.RIDAGEYR >= 18]
     sbp = adults[['BPXSY1', 'BPXSY2', 'BPXSY3']].mean(axis=1, skipna=True)
@@ -84,8 +98,8 @@ def nhanes_adults():
     columns sex (1 male, 2 female), age, sbp1, sbp2, sbp3 (NaN where missing) and sbp (their
     mean). The same adults, in the same order, as nhanes_sbp()."""
     import pandas as pd
-    demo = pd.read_sas(_fetch('DEMO_J.xpt'), format='xport')
-    bpx = pd.read_sas(_fetch('BPX_J.xpt'), format='xport')
+    demo = read_xpt('DEMO_J.xpt')
+    bpx = read_xpt('BPX_J.xpt')
     m = bpx.merge(demo[['SEQN', 'RIDAGEYR', 'RIAGENDR']], on='SEQN')
     adults = m[m.RIDAGEYR >= 18]
     out = pd.DataFrame({'sex': adults.RIAGENDR, 'age': adults.RIDAGEYR, 'sbp1': adults.BPXSY1,

@@ -5,7 +5,7 @@ tags: statistics, biostatistics, hypothesis testing, proportions, z test, exact 
 topic: inference-on-proportions
 ---
 
-Among US adults aged 18 to 39, an estimated 22.4% had hypertension in 2017 to 2018 by the definition of the 2017 ACC/AHA guideline (Ostchega et al., 2020). Is the proportion among young men different? A random sample of 60 men aged 18 to 39 from the National Health and Nutrition Examination Survey (NHANES) contains 13 with hypertension, $\hat{p} = 0.217$, close to 0.224, and a test finds no evidence of a difference. Yet in the population the sample came from, the 824 men aged 18 to 39 defined in [[normal-approximation-to-the-binomial|The Normal Approximation to the Binomial]], the true proportion is 0.3167, almost ten points higher. The test was not wrong in any formal sense; it was a test that could not see a difference of that size more than about 44% of the time.
+Among US adults aged 18 to 39, an estimated 22.4% had hypertension in 2017 to 2018 by the definition of the 2017 ACC/AHA guideline (Ostchega et al., 2020). Is the proportion among young men different? A random sample of 60 men aged 18 to 39 from the National Health and Nutrition Examination Survey (NHANES) contains 15 with hypertension, $\hat{p} = 0.250$, close to 0.224, and a test finds no evidence of a difference. Yet in the population the sample came from, the 822 men aged 18 to 39 defined in [[normal-approximation-to-the-binomial|The Normal Approximation to the Binomial]], the true proportion is 0.3175, almost ten points higher. The test was not wrong in any formal sense; it was a test that could not see a difference of that size more than about 44% of the time.
 
 This article sets out the test for a proportion, the one-sample $z$ test on the course's formula sheet and its exact binomial counterpart, measures how close each comes to its stated error rate, and then answers the question the opening example raises: how many observations a study of a proportion needs, whether its aim is to test a hypothesis or to estimate the proportion to a given precision. The logic of tests, $p$-values and errors is that of [[hypothesis-tests-for-a-mean|Hypothesis Tests for a Mean]] and [[type-i-and-type-ii-errors|Type I and Type II Errors]], and is not repeated here.
 
@@ -21,11 +21,11 @@ The standard error uses $p_0$, not $\hat{p}$, and the formula sheet's table of c
 
 ### The worked test
 
-The sample of 60 men has $x = 13$, so $\hat{p} = 13/60 = 0.2167$. Against $p_0 = 0.224$, with $np_0 = 13.4$ and $n(1-p_0) = 46.6$ both above 5,
+The sample of 60 men has $x = 15$, so $\hat{p} = 15/60 = 0.2500$. Against $p_0 = 0.224$, with $np_0 = 13.4$ and $n(1-p_0) = 46.6$ both above 5,
 
-$$\operatorname{SE}_0 = \sqrt{\frac{0.224 \times 0.776}{60}} = 0.05382, \qquad z = \frac{0.2167 - 0.224}{0.05382} = -0.136,$$
+$$\operatorname{SE}_0 = \sqrt{\frac{0.224 \times 0.776}{60}} = 0.05382, \qquad z = \frac{0.2500 - 0.224}{0.05382} = 0.483,$$
 
-and the two-sided $p$-value is $2P(Z \ge 0.136) = 0.892$. The data are entirely consistent with $p = 0.224$. The 95% Wilson interval, $(0.131,\ 0.336)$, contains 0.224, and it also contains 0.3167, the true value: the sample cannot distinguish the two.
+and the two-sided $p$-value is $2P(Z \ge 0.483) = 0.629$. The data are entirely consistent with $p = 0.224$. The 95% Wilson interval, $(0.158,\ 0.372)$, contains 0.224, and it also contains 0.3175, the true value: the sample cannot distinguish the two.
 
 ### The NIST example
 
@@ -41,7 +41,7 @@ A test at level $\alpha$ and a $1 - \alpha$ confidence interval correspond when 
 
 The interval that matches the $z$ test is Wilson's. [[confidence-intervals-for-a-proportion|Confidence Intervals for a Proportion]] derives it as the set of $p$ satisfying $|\hat{p} - p| \le z\sqrt{p(1-p)/n}$, which is precisely the set of $p_0$ for which the $z$ test does not reject. The script confirmed this for every possible count from 0 to 60 with $p_0 = 0.224$: the test rejects if and only if 0.224 lies outside the 95% Wilson interval. With the Wald interval the agreement fails for some counts. The consistent pairing, then, is the $z$ test with the Wilson interval, which is one more reason to prefer the Wilson interval in reports.
 
-Some texts and software test with the estimated standard error $\sqrt{\hat{p}(1-\hat{p})/n}$ instead, which is the test the Wald interval inverts. For the worked sample the two statistics are nearly equal ($-0.138$ against $-0.136$), but over repeated samples the difference matters, as the next section shows.
+Some texts and software test with the estimated standard error $\sqrt{\hat{p}(1-\hat{p})/n}$ instead, which is the test the Wald interval inverts. For the worked sample the two statistics are nearly equal ($0.465$ against $0.483$), but over repeated samples the difference matters, as the next section shows.
 
 ## The exact binomial test
 
@@ -49,7 +49,7 @@ When $n$ is small or $p_0$ is near 0 or 1, the normal approximation is unreliabl
 
 $$p\text{-value} = \sum_{k:\ P_{p_0}(X = k) \le P_{p_0}(X = x)} P_{p_0}(X = k).$$
 
-For the worked sample, 13 is the most likely count under $p_0 = 0.224$ with $n = 60$, so every outcome qualifies and the exact $p$-value is 1. For the NIST wafers, the exact one-sided $p$-value $P(X \ge 26)$ with $p_0 = 0.10$ and $n = 200$ is 0.1005, compared with the normal approximation's 0.079: even at $n = 200$ the two differ noticeably in the tail, for the reasons explained in [[normal-approximation-to-the-binomial|The Normal Approximation to the Binomial]].
+For the worked sample, the counts no more likely than 15 under $p_0 = 0.224$ with $n = 60$ have total probability 0.642, the exact $p$-value, close to the $z$ test's 0.629. For the NIST wafers, the exact one-sided $p$-value $P(X \ge 26)$ with $p_0 = 0.10$ and $n = 200$ is 0.1005, compared with the normal approximation's 0.079: even at $n = 200$ the two differ noticeably in the tail, for the reasons explained in [[normal-approximation-to-the-binomial|The Normal Approximation to the Binomial]].
 
 Because the test is built from binomial probabilities, its rejection region contains only outcomes whose total probability under $H_0$ is at most $\alpha$; its Type I error rate can never exceed $\alpha$. Like the Clopper–Pearson interval, though, it usually falls short of $\alpha$, which costs power.
 
@@ -75,11 +75,11 @@ $$1 - \beta \approx P\!\left(\hat{p} \ge p_0 + z_{1-\alpha/2}\sqrt{\frac{p_0(1-p
 
 after multiplying numerator and denominator by $\sqrt{n}$. For $p_1 < p_0$ the same expression holds with $|p_1 - p_0|$. The structure is that of [[power-and-sample-size-for-a-mean|the power of a test of a mean]], with one difference: the standard deviation under the alternative, $\sqrt{p_1(1-p_1)}$, is not the one under the null, $\sqrt{p_0(1-p_0)}$, because for a proportion the variance moves with the mean.
 
-For the opening example, $p_0 = 0.224$, $p_1 = 0.3167$ and $n = 60$:
+For the opening example, $p_0 = 0.224$, $p_1 = 0.3175$ and $n = 60$:
 
-$$1 - \beta \approx \Phi\!\left(\frac{0.0927\sqrt{60} - 1.96\sqrt{0.224 \times 0.776}}{\sqrt{0.3167 \times 0.6833}}\right) = 0.416.$$
+$$1 - \beta \approx \Phi\!\left(\frac{0.0935\sqrt{60} - 1.96\sqrt{0.224 \times 0.776}}{\sqrt{0.3175 \times 0.6825}}\right) = 0.421.$$
 
-The exact power, the binomial probability under $p_1$ of the rejection region $x \le 7$ or $x \ge 20$, is 0.439, and drawing 10,000 samples of 60 from the 824 men for each of 30 seeds gave a median rejection rate of 0.4375 (interquartile range 0.4338 to 0.4405). The exact binomial test, whose upper rejection region starts one count later, has power 0.334. The sample of 60 in the opening was, in effect, a coin toss weighted slightly against detection.
+The exact power, the binomial probability under $p_1$ of the rejection region $x \le 7$ or $x \ge 20$, is 0.444, and drawing 10,000 samples of 60 from the 822 men for each of 30 seeds gave a median rejection rate of 0.4423 (interquartile range 0.4405 to 0.4445). The exact binomial test, whose upper rejection region starts one count later, has power 0.339. The sample of 60 in the opening was, in effect, a coin toss weighted slightly against detection.
 
 ## Sample size for a test
 
@@ -93,29 +93,29 @@ $$n = \left(\frac{z_{1-\alpha/2}\sqrt{p_0(1-p_0)} + z_{1-\beta}\sqrt{p_1(1-p_1)}
 
 with $z_{1-\alpha}$ in place of $z_{1-\alpha/2}$ for a one-sided test, rounded up. The NIST handbook (§7.2.4.2) gives the same formulas, citing Fleiss, Levin and Paik for the derivation. Each standard deviation is attached to the quantile it belongs to: $z_{1-\alpha/2}$ places the critical value using the null distribution, and $z_{1-\beta}$ measures the distance from the critical value to $p_1$ using the alternative distribution.
 
-For a study of young men powered to detect $p_1 = 0.3167$ against $p_0 = 0.224$:
+For a study of young men powered to detect $p_1 = 0.3175$ against $p_0 = 0.224$:
 
 | Test | Power | $n$ from the formula |
 |---|---|---|
-| Two-sided, $\alpha = 0.05$ | 80% | 169.83, so 170 |
-| Two-sided, $\alpha = 0.05$ | 90% | 232.21, so 233 |
-| One-sided, $\alpha = 0.05$ | 80% | 134.92, so 135 |
-| One-sided, $\alpha = 0.05$ | 90% | 191.05, so 192 |
+| Two-sided, $\alpha = 0.05$ | 80% | 167.11, so 168 |
+| Two-sided, $\alpha = 0.05$ | 90% | 228.53, so 229 |
+| One-sided, $\alpha = 0.05$ | 80% | 132.77, so 133 |
+| One-sided, $\alpha = 0.05$ | 90% | 188.03, so 189 |
 
-The script then drew a sample of 170 men: 61 had hypertension, $\hat{p} = 0.359$, $z = 4.22$, $p = 0.00002$ (exact test, $p = 0.00007$), with Wilson interval $(0.291,\ 0.433)$, which excludes 0.224. Repeated 10,000 times for each of 30 seeds, the $z$ test rejected with median rate 0.838, above the planned 0.80 partly because 170 is a fifth of the 824 men, and sampling without replacement from a small population makes $\hat{p}$ less variable (the finite population correction, $\sqrt{654/823} = 0.89$, from [[normal-approximation-to-the-binomial|the normal approximation article]]).
+The script then drew a sample of 168 men: 57 had hypertension, $\hat{p} = 0.339$, $z = 3.58$, $p = 0.0003$ (exact test, $p = 0.0006$), with Wilson interval $(0.272,\ 0.414)$, which excludes 0.224. Repeated 10,000 times for each of 30 seeds, the $z$ test rejected with median rate 0.818, above the planned 0.80 although the binomial calculation below gives 0.788 at this $n$, because 168 is a fifth of the 822 men, and sampling without replacement from a small population makes $\hat{p}$ less variable (the finite population correction, $\sqrt{654/821} = 0.89$, from [[normal-approximation-to-the-binomial|the normal approximation article]]).
 
 ### The sawtooth in exact power
 
 For a binomial count, the exact power of a test does not rise smoothly with $n$.
 
-{{figure: power-sawtooth.svg | Exact power of the two-sided 5% z test (solid) and exact binomial test (dashed) of p = 0.224 when the true proportion is 0.317, for every n from 100 to 260. Both rise in a sawtooth: adding one observation can lower the power by as much as six points near n = 100 and three near n = 170. The vertical line marks n = 170 from the normal formula, where the z test's exact power is 0.810 and the exact test's 0.762. The z test first reaches 0.80 at n = 163 but dips below it again until n = 180.}}
+{{figure: power-sawtooth.svg | Exact power of the two-sided 5% z test (solid) and exact binomial test (dashed) of p = 0.224 when the true proportion is 0.318, for every n from 100 to 260. Both rise in a sawtooth: adding one observation can lower the power by as much as six points near n = 100 and three near n = 170. The vertical line marks n = 168 from the normal formula, where the exact power of both tests is 0.788, short of 0.80. The z test first reaches 0.80 at n = 159 but dips below it again until n = 176.}}
 
-| $n$ | 166 | 167 | 168 | 169 | 170 | 171 | 172 | 173 | 174 |
+| $n$ | 164 | 165 | 166 | 167 | 168 | 169 | 170 | 171 | 172 |
 |---|---|---|---|---|---|---|---|---|---|
-| $z$ test | 0.801 | 0.815 | 0.782 | 0.796 | 0.810 | 0.824 | 0.792 | 0.806 | 0.819 |
-| Exact test | 0.750 | 0.766 | 0.782 | 0.796 | 0.762 | 0.777 | 0.792 | 0.806 | 0.773 |
+| $z$ test | 0.777 | 0.792 | 0.807 | 0.820 | 0.788 | 0.802 | 0.816 | 0.829 | 0.798 |
+| Exact test | 0.777 | 0.792 | 0.757 | 0.773 | 0.788 | 0.802 | 0.768 | 0.783 | 0.798 |
 
-Each tooth comes from the critical count. As $n$ grows with the critical count fixed, the rejection region covers more of the alternative distribution and power rises; when the critical count steps up by one, power drops. For the $z$ test the formula's 170 has exact power 0.810, but 168 and 172 fall short, and the power stays above 0.80 for every larger $n$ only from 180 on. For the exact test, which is more conservative, the corresponding values are 173 and 186. Fleiss, Levin and Paik's continuity correction, which NIST reports as $n + 1/|p_1 - p_0|$, gives $169.83 + 1/0.0927 = 180.6$, here a reasonable allowance for planning an analysis with the exact test or with a continuity-corrected statistic.
+Each tooth comes from the critical count. As $n$ grows with the critical count fixed, the rejection region covers more of the alternative distribution and power rises; when the critical count steps up by one, power drops. For the $z$ test the formula's 168 itself falls short, with exact power 0.788, while 166, 167 and 169 exceed 0.80, and the power stays above 0.80 for every larger $n$ only from 176 on. For the exact test, which is more conservative, the corresponding values are 169 and 186. Fleiss, Levin and Paik's continuity correction, which NIST reports as $n + 1/|p_1 - p_0|$, gives $167.11 + 1/0.0935 = 177.8$, here a reasonable allowance for planning an analysis with the exact test or with a continuity-corrected statistic.
 
 The practical lesson: the normal formula is a sound starting point, but for a study that will be analyzed with an exact test, or where the margin matters, the exact power should be computed at the chosen $n$ and at a few values around it.
 
@@ -138,7 +138,7 @@ rounded up. The formula needs a planning value for $p$, the very quantity the st
 
 Halving the margin quadruples the sample, and a planning value well away from 0.5 saves a good deal. The unit's notes work a case with $p = 0.20$ and $E = 0.03$; with $z = 1.96$ the formula gives $1.96^2 \times 0.16/0.0009 = 682.95$, so 683 participants.
 
-The formula has the same blind spot as its counterpart for means in [[one-sided-confidence-bounds-and-sample-size|One-Sided Confidence Bounds and Sample Size]]: it sets the margin at the planning value of $p$ equal to $E$, so about half of all studies will see a wider one. Planning with the true prevalence of young men, 0.3167, and $E = 0.05$ gives $n = 333$, and the realized Wald half-width is at most 0.05 with probability 0.504. Planning with $p = 0.5$ gives 385, and then the half-width is at most 0.05 in every possible sample, with an expected value of 0.046. The cautious planning value buys a guarantee.
+The formula has the same blind spot as its counterpart for means in [[one-sided-confidence-bounds-and-sample-size|One-Sided Confidence Bounds and Sample Size]]: it sets the margin at the planning value of $p$ equal to $E$, so about half of all studies will see a wider one. Planning with the true prevalence of young men, 0.3175, and $E = 0.05$ gives $n = 333$, and the realized Wald half-width is at most 0.05 with probability 0.492. Planning with $p = 0.5$ gives 385, and then the half-width is at most 0.05 in every possible sample, with an expected value of 0.046. The cautious planning value buys a guarantee.
 
 The estimation formula is the test formula with $z_{1-\beta} = 0$, that is, with power one half, the same relation that [[power-and-sample-size-for-a-mean|Power and Sample Size for a Test of a Mean]] found for means. In both forms the sample size should then be increased for expected nonresponse or dropout: divide by the expected response rate, or by one minus the dropout rate.
 
@@ -162,15 +162,15 @@ from math import sqrt, ceil
 from statistics import NormalDist
 from scipy import stats
 
-x, n, p0 = 13, 60, 0.224
+x, n, p0 = 15, 60, 0.224
 z = (x / n - p0) / sqrt(p0 * (1 - p0) / n)
-print(z, 2 * stats.norm.sf(abs(z)))                # about -0.136, 0.892
-print(stats.binomtest(x, n, p0).pvalue)            # exact test: 1.0
+print(z, 2 * stats.norm.sf(abs(z)))                # about 0.483, 0.629
+print(stats.binomtest(x, n, p0).pvalue)            # exact test: about 0.642
 
 q = NormalDist().inv_cdf
-p1 = 0.3167
+p1 = 0.3175
 n_req = ((q(0.975) * sqrt(p0 * (1 - p0)) + q(0.80) * sqrt(p1 * (1 - p1))) / (p1 - p0)) ** 2
-print(ceil(n_req))                                 # 170
+print(ceil(n_req))                                 # 168
 ```
 
 Every number in this article is computed by `tools/experiments/applied-statistics/tests-and-sample-size-for-a-proportion.py` in the site's repository; its exact binomial test agrees with scipy's `binomtest` to within $10^{-13}$.

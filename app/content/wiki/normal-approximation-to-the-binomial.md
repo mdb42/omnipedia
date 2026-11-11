@@ -5,36 +5,36 @@ tags: statistics, biostatistics, binomial distribution, normal approximation, sa
 topic: inference-on-proportions
 ---
 
-Of the 1,698 adults aged 18 to 39 who had their blood pressure measured in the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018, 389 had hypertension: a share of $389/1698 = 0.2291$. A study that could examine only 50 of them would see some number of hypertensive participants, perhaps 9, perhaps 14, and would report the share it saw as its estimate. How far that estimate can stray from 0.2291, and with what probability, is the question this article answers. Every interval and test for a proportion in the rest of the unit rests on the answer.
+Of the 1,696 adults aged 18 to 39 who had their blood pressure measured in the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018, 389 had hypertension: a share of $389/1696 = 0.2294$. A study that could examine only 50 of them would see some number of hypertensive participants, perhaps 9, perhaps 14, and would report the share it saw as its estimate. How far that estimate can stray from 0.2294, and with what probability, is the question this article answers. Every interval and test for a proportion in the rest of the unit rests on the answer.
 
 The answer comes in two forms. The exact form is the binomial distribution, which gives the probability of every possible count. The approximate form is a normal distribution with the right mean and standard deviation, which turns the questions into the same $z$ calculations used for means. The article derives both, checks the approximation against the exact probabilities, and shows that the shape of the binomial, measured by its skewness, decides when the approximation can be trusted.
 
 ## Hypertension as a yes-or-no outcome
 
-The data are the nonpregnant adults examined in NHANES 2017 to 2018 who had at least one systolic and one diastolic reading: 5,196 people. Each person's systolic and diastolic pressures are the means of up to three readings (variables BPXSY1 to BPXSY3 and BPXDI1 to BPXDI3 in the file BPX_J; a diastolic reading of 0, recorded when the sounds persist to zero, is treated as missing). A person has **hypertension** if the mean systolic pressure is at least 130 mm Hg, or the mean diastolic pressure is at least 80 mm Hg, or the person reports currently taking medicine prescribed for high blood pressure (variable BPQ050A in the questionnaire file BPQ_J). This is the definition the National Center for Health Statistics used for the same survey years, following the 2017 American College of Cardiology and American Heart Association guideline (Ostchega et al., 2020). Sex (RIAGENDR), age in years (RIDAGEYR) and pregnancy status (RIDEXPRG) come from the demographics file DEMO_J.
+The data are the nonpregnant adults examined in NHANES 2017 to 2018 who had at least one systolic and one diastolic reading: 5,182 people. Each person's systolic and diastolic pressures are the means of up to three readings (variables BPXSY1 to BPXSY3 and BPXDI1 to BPXDI3 in the file BPX_J; a diastolic reading of 0, recorded when the sounds persist to zero, is treated as missing). A person has **hypertension** if the mean systolic pressure is at least 130 mm Hg, or the mean diastolic pressure is at least 80 mm Hg, or the person reports currently taking medicine prescribed for high blood pressure (variable BPQ050A in the questionnaire file BPQ_J). This is the definition the National Center for Health Statistics used for the same survey years, following the 2017 American College of Cardiology and American Heart Association guideline (Ostchega et al., 2020). Sex (RIAGENDR), age in years (RIDAGEYR) and pregnancy status (RIDEXPRG) come from the demographics file DEMO_J.
 
 | Group | Adults | With hypertension | Proportion |
 |---|---|---|---|
-| All | 5,196 | 2,849 | 0.5483 |
-| Men | 2,547 | 1,492 | 0.5858 |
-| Women | 2,649 | 1,357 | 0.5123 |
-| Aged 18 to 39 | 1,698 | 389 | 0.2291 |
-| Aged 40 to 59 | 1,575 | 920 | 0.5841 |
-| Aged 60 and over | 1,923 | 1,540 | 0.8008 |
-| Men aged 18 to 39 | 824 | 261 | 0.3167 |
+| All | 5,182 | 2,837 | 0.5475 |
+| Men | 2,541 | 1,488 | 0.5856 |
+| Women | 2,641 | 1,349 | 0.5108 |
+| Aged 18 to 39 | 1,696 | 389 | 0.2294 |
+| Aged 40 to 59 | 1,574 | 919 | 0.5839 |
+| Aged 60 and over | 1,912 | 1,529 | 0.7997 |
+| Men aged 18 to 39 | 822 | 261 | 0.3175 |
 | Women aged 18 to 39 | 874 | 128 | 0.1465 |
 
-As in the earlier units, these adults are treated as a finite population to draw samples from, a population whose true proportions are known, so that every method can be checked against the truth. That is a teaching device. NHANES is a complex survey that oversamples some groups, and national estimates need its sampling weights; the published weighted prevalence for ages 18 to 39 is 22.4% (Ostchega et al., 2020), close to the unweighted 0.2291 here, while for all adults the unweighted share, 0.5483, is well above the published crude 48.2%, because older adults are oversampled.
+As in the earlier units, these adults are treated as a finite population to draw samples from, a population whose true proportions are known, so that every method can be checked against the truth. That is a teaching device. NHANES is a complex survey that oversamples some groups, and national estimates need its sampling weights; the published weighted prevalence for ages 18 to 39 is 22.4% (Ostchega et al., 2020), close to the unweighted 0.2294 here, while for all adults the unweighted share, 0.5475, is well above the published crude 48.2%, because older adults are oversampled.
 
 ## The count and the proportion
 
-Draw one adult at random from the 1,698 and record $Y = 1$ if the person has hypertension and $Y = 0$ if not. This is a **Bernoulli variable** with success probability $p = 0.2291$. Its mean and variance follow from the definitions in two lines:
+Draw one adult at random from the 1,696 and record $Y = 1$ if the person has hypertension and $Y = 0$ if not. This is a **Bernoulli variable** with success probability $p = 0.2294$. Its mean and variance follow from the definitions in two lines:
 
 $$E[Y] = 1 \cdot p + 0 \cdot (1 - p) = p,$$
 
 $$\operatorname{Var}(Y) = E[Y^2] - (E[Y])^2 = p - p^2 = p(1 - p),$$
 
-using $Y^2 = Y$ for a variable that is 0 or 1. The standard deviation of a single yes-or-no observation is therefore $\sqrt{p(1-p)} = \sqrt{0.2291 \times 0.7709} = 0.4202$. Unlike a measurement such as blood pressure, a binary outcome has no separate spread parameter: once $p$ is known, so is the variance.
+using $Y^2 = Y$ for a variable that is 0 or 1. The standard deviation of a single yes-or-no observation is therefore $\sqrt{p(1-p)} = \sqrt{0.2294 \times 0.7706} = 0.4204$. Unlike a measurement such as blood pressure, a binary outcome has no separate spread parameter: once $p$ is known, so is the variance.
 
 A sample of $n$ adults gives $n$ such observations $Y_1, \ldots, Y_n$. Their sum $X = Y_1 + \cdots + Y_n$ is the number with hypertension, and the **sample proportion** is
 
@@ -54,15 +54,15 @@ Dividing $X$ by the constant $n$ divides the mean by $n$ and the variance by $n^
 
 $$E[\hat{p}] = p, \qquad \operatorname{Var}(\hat{p}) = \frac{p(1 - p)}{n}, \qquad \operatorname{SE}(\hat{p}) = \sqrt{\frac{p(1 - p)}{n}}.$$
 
-So $\hat{p}$ is unbiased for $p$, and its **standard error** shrinks like $1/\sqrt{n}$. For samples of 50 young adults, $\operatorname{SE}(\hat{p}) = \sqrt{0.2291 \times 0.7709/50} = 0.0594$: a typical sample proportion lands about six percentage points from the truth.
+So $\hat{p}$ is unbiased for $p$, and its **standard error** shrinks like $1/\sqrt{n}$. For samples of 50 young adults, $\operatorname{SE}(\hat{p}) = \sqrt{0.2294 \times 0.7706/50} = 0.0595$: a typical sample proportion lands about six percentage points from the truth.
 
 Two features of the standard error matter later. It depends on the unknown $p$, which is what makes intervals for a proportion less simple than they first appear ([[confidence-intervals-for-a-proportion|Confidence Intervals for a Proportion]]). And it is largest at $p = 0.5$, where $p(1-p) = 0.25$, and shrinks toward zero as $p$ approaches 0 or 1; this is the reason $p = 0.5$ is the cautious planning value when a sample size has to be chosen without knowing $p$ ([[tests-and-sample-size-for-a-proportion|Tests and Sample Size for a Proportion]]).
 
 ### Sampling without replacement
 
-A real sample of 50 from 1,698 people is drawn without replacement, so the observations are not quite independent: each hypertensive person drawn leaves slightly fewer for the rest of the sample. The count then has the **hypergeometric distribution**, with the same mean $np$ and a variance smaller by the factor $(N - n)/(N - 1)$, where $N$ is the population size. The square root of this factor, the **finite population correction**, is $\sqrt{1648/1697} = 0.9855$ here, which turns the standard error of 0.05943 into 0.05857.
+A real sample of 50 from 1,696 people is drawn without replacement, so the observations are not quite independent: each hypertensive person drawn leaves slightly fewer for the rest of the sample. The count then has the **hypergeometric distribution**, with the same mean $np$ and a variance smaller by the factor $(N - n)/(N - 1)$, where $N$ is the population size. The square root of this factor, the **finite population correction**, is $\sqrt{1646/1695} = 0.9854$ here, which turns the standard error of 0.05946 into 0.05859.
 
-The script drew 10,000 samples of 50 without replacement for each of 30 random seeds. The mean of the 10,000 sample proportions had median 0.22925 across the seeds (interquartile range 0.22894 to 0.22951), matching $p = 0.2291$, and their standard deviation had median 0.05851 (0.05822 to 0.05868), matching the corrected standard error. The correction is under 1.5% here and is ignored in what follows, as it usually is when the sample is a small fraction of the population; it matters when the fraction is large, and the [[tests-and-sample-size-for-a-proportion|tests article]] meets a case where it does.
+The script drew 10,000 samples of 50 without replacement for each of 30 random seeds. The mean of the 10,000 sample proportions had median 0.22944 across the seeds (interquartile range 0.22918 to 0.22971), matching $p = 0.2294$, and their standard deviation had median 0.05855 (0.05824 to 0.05881), matching the corrected standard error. The correction is under 1.5% here and is ignored in what follows, as it usually is when the sample is a small fraction of the population; it matters when the fraction is large, and the [[tests-and-sample-size-for-a-proportion|tests article]] meets a case where it does.
 
 ## The normal approximation
 
@@ -86,20 +86,20 @@ where $\Phi$ is the standard normal distribution function. The first is the form
 
 ### A worked case
 
-For samples of 50 young adults, $\mu = 50 \times 0.2291 = 11.455$ and $\sigma = \sqrt{50 \times 0.2291 \times 0.7709} = 2.972$. The probability of seeing 8 or fewer hypertensive adults is approximated by
+For samples of 50 young adults, $\mu = 50 \times 0.2294 = 11.468$ and $\sigma = \sqrt{50 \times 0.2294 \times 0.7706} = 2.973$. The probability of seeing 8 or fewer hypertensive adults is approximated by
 
-$$z = \frac{8.5 - 11.455}{2.972} = -0.994, \qquad \Phi(-0.994) = 0.1600.$$
+$$z = \frac{8.5 - 11.468}{2.973} = -0.998, \qquad \Phi(-0.998) = 0.1590.$$
 
-The table compares this and three other probabilities with the exact binomial value, with the normal approximation without the correction, and with the exact hypergeometric value for drawing 50 of the 1,698 without replacement.
+The table compares this and three other probabilities with the exact binomial value, with the normal approximation without the correction, and with the exact hypergeometric value for drawing 50 of the 1,696 without replacement.
 
 | Event | Exact binomial | Normal, no correction | Normal, with correction | Hypergeometric |
 |---|---|---|---|---|
-| $X \le 8$ | 0.1599 | 0.1225 | 0.1600 | 0.1560 |
-| $X \ge 16$ | 0.0900 | 0.0631 | 0.0867 | 0.0868 |
-| $9 \le X \le 14$ | 0.6874 | 0.5998 | 0.6872 | 0.6947 |
-| $X = 11$ | 0.1335 | 0 | 0.1321 | 0.1354 |
+| $X \le 8$ | 0.1588 | 0.1217 | 0.1590 | 0.1550 |
+| $X \ge 16$ | 0.0907 | 0.0637 | 0.0875 | 0.0875 |
+| $9 \le X \le 14$ | 0.6874 | 0.5996 | 0.6871 | 0.6946 |
+| $X = 11$ | 0.1334 | 0 | 0.1319 | 0.1353 |
 
-With the correction, the normal approximation is within 0.0033 of the binomial in every row; without it, the errors are up to 0.09 for the three ranges and 0.13 for the single count. The correction is not a refinement for purists: at this sample size it is most of the accuracy. The last column shows that the binomial itself is an approximation to sampling without replacement, here a slightly worse one than the corrected normal is to the binomial.
+With the correction, the normal approximation is within 0.0032 of the binomial in every row; without it, the errors are up to 0.09 for the three ranges and 0.13 for the single count. The correction is not a refinement for purists: at this sample size it is most of the accuracy. The last column shows that the binomial itself is an approximation to sampling without replacement, here a slightly worse one than the corrected normal is to the binomial.
 
 ## When the approximation can be trusted
 
@@ -111,7 +111,7 @@ and third central moments of independent variables add, as variances do, so for 
 
 $$\text{skewness of } X = \frac{1 - 2p}{\sqrt{np(1-p)}}.$$
 
-It is zero at $p = 0.5$ for every $n$, it shrinks like $1/\sqrt{n}$, and for a given $n$ it grows as $p$ moves toward 0 or 1. For the young adults it is 0.408 at $n = 10$, 0.235 at $n = 30$ and 0.129 at $n = 100$: the panels of the figure above.
+It is zero at $p = 0.5$ for every $n$, it shrinks like $1/\sqrt{n}$, and for a given $n$ it grows as $p$ moves toward 0 or 1. For the young adults it is 0.407 at $n = 10$, 0.235 at $n = 30$ and 0.129 at $n = 100$: the panels of the figure above.
 
 The formula sheet's rule is to use the normal approximation when both $np \ge 5$ and $n(1-p) \ge 5$, and otherwise to use exact binomial probabilities; some texts require 10 rather than 5. The rule is a way of keeping the skewness small, since $np \ge 5$ with $p$ small means a skewness of at most about $1/\sqrt{5} = 0.45$. To see what it buys, the script computed, for each $n$, the largest error of the continuity-corrected approximation to $P(X \le x)$ over all $x$.
 
@@ -120,12 +120,12 @@ The formula sheet's rule is to use the normal approximation when both $np \ge 5$
 | $p$ | $n$ | $np$ | Skewness | Largest error, with correction | Without correction |
 |---|---|---|---|---|---|
 | 0.5 | 10 | 5.0 | 0 | 0.0027 | 0.1230 |
-| 0.2291 | 22 | 5.0 | 0.275 | 0.0175 | 0.1170 |
+| 0.2294 | 22 | 5.0 | 0.274 | 0.0175 | 0.1171 |
 | 0.05 | 100 | 5.0 | 0.413 | 0.0267 | 0.1160 |
-| 0.2291 | 100 | 22.9 | 0.129 | 0.0086 | 0.0556 |
+| 0.2294 | 100 | 22.9 | 0.129 | 0.0085 | 0.0556 |
 | 0.05 | 200 | 10.0 | 0.292 | 0.0191 | 0.0831 |
 
-At the threshold $np = 5$, the error of a probability computed from the normal curve is about 0.003 for a symmetric binomial, about 0.02 for $p = 0.23$, and about 0.03 for $p = 0.05$. Whether that is acceptable depends on the probability being computed: an error of 0.02 is small beside a probability of 0.5 and large beside a tail probability of 0.025. For $p = 0.2291$ the largest error stays below 0.01 only from $n = 74$ on ($np = 17$), and for $p = 0.05$ it is still above 0.01 at $n = 400$.
+At the threshold $np = 5$, the error of a probability computed from the normal curve is about 0.003 for a symmetric binomial, about 0.02 for $p = 0.23$, and about 0.03 for $p = 0.05$. Whether that is acceptable depends on the probability being computed: an error of 0.02 is small beside a probability of 0.5 and large beside a tail probability of 0.025. For $p = 0.2294$ the largest error stays below 0.01 only from $n = 74$ on ($np = 17$), and for $p = 0.05$ it is still above 0.01 at $n = 400$.
 
 The tails are where it matters most, because confidence intervals and tests use them. For $p = 0.05$ and $n = 100$ ($np = 5$, at the threshold), the normal approximation says that $\hat{p}$ falls more than 1.96 standard errors from $p$ with probability 0.025 on each side. The exact probabilities are 0.0059 below and 0.0282 above, 0.0341 in all. The total is off by a third, and the split between the two sides is lopsided by a factor of almost five, because the left tail is cut off by the wall at zero. At $n = 400$ the two tails are 0.0190 and 0.0307, still unequal. Any method that assumes symmetric normal tails for $\hat{p}$ inherits this, which is the first of the two reasons, along with the lattice of whole numbers, that the textbook interval for a proportion behaves badly ([[confidence-intervals-for-a-proportion|Confidence Intervals for a Proportion]]).
 
@@ -158,11 +158,11 @@ The approximation keeps two roles. It explains the behavior of $\hat{p}$: its ce
 from math import sqrt
 from scipy import stats
 
-n, p = 50, 0.2291
+n, p = 50, 0.2294
 mu, sigma = n * p, sqrt(n * p * (1 - p))
-print(stats.binom.cdf(8, n, p))              # exact: about 0.1599
-print(stats.norm.cdf((8 + 0.5 - mu) / sigma)) # with continuity correction: about 0.1600
-print(stats.hypergeom.cdf(8, 1698, 389, n))   # without replacement: about 0.1560
+print(stats.binom.cdf(8, n, p))              # exact: about 0.1588
+print(stats.norm.cdf((8 + 0.5 - mu) / sigma)) # with continuity correction: about 0.1590
+print(stats.hypergeom.cdf(8, 1696, 389, n))   # without replacement: about 0.1550
 ```
 
 Every number in this article is computed by `tools/experiments/applied-statistics/normal-approximation-to-the-binomial.py` in the site's repository, using the NHANES loader in `proportions.py` beside it; its binomial functions were checked against scipy 1.17.1.

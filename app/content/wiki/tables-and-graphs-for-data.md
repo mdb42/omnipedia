@@ -1,6 +1,6 @@
 ---
 title: Tables and Graphs for Data
-summary: How to show a distribution. Frequency, relative frequency and cumulative tables; bar charts for categories; histograms for measurements, with the bin rules of Sturges, Scott and Freedman and Diaconis and the density scale that unequal classes require; frequency polygons for comparing groups of different sizes; the empirical distribution function; box plots with Tukey's fences; scatter plots and line graphs; and a truncated axis that turns a 14% difference into a sevenfold one. All drawn from the blood pressures of 5,247 NHANES 2017-2018 adults.
+summary: How to show a distribution. Frequency, relative frequency and cumulative tables; bar charts for categories; histograms for measurements, with the bin rules of Sturges, Scott and Freedman and Diaconis and the density scale that unequal classes require; frequency polygons for comparing groups of different sizes; the empirical distribution function; box plots with Tukey's fences; scatter plots and line graphs; and a truncated axis that turns a 15% difference into an eightfold one. All drawn from the blood pressures of 5,247 NHANES 2017-2018 adults.
 tags: statistics, biostatistics, descriptive statistics, frequency table, histogram, bar chart, box plot, frequency polygon, empirical distribution function, scatter plot, NHANES
 topic: describing-data
 ---
@@ -151,11 +151,11 @@ The mean at each year of age is based on between 40 and 350 adults, so the line 
 
 A graph is a set of encoding rules: the length of a bar stands for a frequency, the area of a histogram bar for a share, the position of a point for a value. A graph misleads when it breaks its own rule. The unequal-width histogram above is one example. The most common is a bar chart whose axis does not start at zero.
 
-Among the nonpregnant NHANES adults whose hypertension status is defined in [[normal-approximation-to-the-binomial|The Normal Approximation to the Binomial]], 58.58% of men and 51.23% of women have hypertension. The men's proportion is $0.5858/0.5123 = 1.14$ times the women's.
+Among the nonpregnant NHANES adults whose hypertension status is defined in [[normal-approximation-to-the-binomial|The Normal Approximation to the Binomial]], 58.56% of men and 51.08% of women have hypertension. The men's proportion is $0.5856/0.5108 = 1.15$ times the women's.
 
-{{figure: truncated-axis.svg | The same two proportions drawn twice. Left: the axis starts at 0.50, so the bars show only the excess over one half, and the men's bar is seven times as tall as the women's. Right: the axis starts at zero, and the bars correctly show proportions that differ by a factor of 1.14.}}
+{{figure: truncated-axis.svg | The same two proportions drawn twice. Left: the axis starts at 0.50, so the bars show only the excess over one half, and the men's bar is almost eight times as tall as the women's. Right: the axis starts at zero, and the bars correctly show proportions that differ by a factor of 1.15.}}
 
-With the axis starting at 0.50, the visible parts of the bars are $0.5858 - 0.50 = 0.0858$ and $0.5123 - 0.50 = 0.0123$, in a ratio of 6.99. A reader comparing the bars, which is what bars invite, sees a sevenfold difference where the real one is 14%. The numbers printed on the bars are correct, and the graph still misleads, because the length of the bar is its message.
+With the axis starting at 0.50, the visible parts of the bars are $0.5856 - 0.50 = 0.0856$ and $0.5108 - 0.50 = 0.0108$, in a ratio of 7.93. A reader comparing the bars, which is what bars invite, sees an eightfold difference where the real one is 15%. The numbers printed on the bars are correct, and the graph still misleads, because the length of the bar is its message.
 
 The rule is specific to encodings by length or area. A bar's length means "how much", so it must be measured from zero. A point's position does not: a dot plot or line graph of the same two proportions may use a narrow axis, since the reader compares positions, and starting a line graph of blood pressure by age at zero would only flatten the trend into the bottom of the frame. Other common distortions follow the same logic. A pictogram that scales an icon in both height and width turns a doubling of the value into a fourfold area. Bars and pies drawn in three dimensions add depth and perspective that stand for no value, so the drawn sizes no longer follow the encoding rule. Two vertical scales on one chart can each be stretched or shifted independently, so any two lines can be made to appear to move together.
 

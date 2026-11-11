@@ -37,9 +37,9 @@ def nhanes_bp_status():
     sex (1 male, 2 female), age, sbp, dbp, med (taking blood pressure medication) and htn
     (hypertension, 2017 ACC/AHA definition), with med and htn as 0/1."""
     import pandas as pd
-    demo = pd.read_sas(sd._fetch('DEMO_J.xpt'), format='xport')
-    bpx = pd.read_sas(sd._fetch('BPX_J.xpt'), format='xport')
-    bpq = pd.read_sas(sd._fetch('BPQ_J.xpt'), format='xport')
+    demo = sd.read_xpt('DEMO_J.xpt')
+    bpx = sd.read_xpt('BPX_J.xpt')
+    bpq = sd.read_xpt('BPQ_J.xpt')
     m = (bpx.merge(demo[['SEQN', 'RIDAGEYR', 'RIAGENDR', 'RIDEXPRG']], on='SEQN')
          .merge(bpq[['SEQN', 'BPQ050A']], on='SEQN', how='left'))
     a = m[(m.RIDAGEYR >= 18) & (m.RIDEXPRG != 1)]

@@ -4,12 +4,12 @@ Part 1: the NHANES 2017-2018 hypertension population (proportions.nhanes_bp_stat
   prevalences overall, by sex, by age group, and for men and women aged 18-39.
 Part 2: the sampling distribution of p-hat for samples of 50 adults aged 18-39: binomial mean
   and standard error, the finite population correction, and 30 seeds x 10,000 samples drawn
-  without replacement from the 1,698 adults (median and IQR of the mean and SD of p-hat).
+  without replacement from the 1,696 adults (median and IQR of the mean and SD of p-hat).
 Part 3: worked probabilities for n = 50: exact binomial, normal without and with continuity
   correction, and the exact hypergeometric probability for sampling from the population.
 Part 4: shape: mean, SD, skewness and np for n = 10, 30, 100 (figure data), and the largest
   error of the continuity-corrected normal approximation to the binomial CDF as n grows, for
-  p = 0.2291 and p = 0.05, with the np values at which it falls below 0.01 and 0.005.
+  p = 0.2294 and p = 0.05, with the np values at which it falls below 0.01 and 0.005.
 Part 5: the two-sided tail probabilities P(p-hat <= p - 1.96 SE) and P(p-hat >= p + 1.96 SE)
   for p = 0.05 at n = 100 and n = 400 (skewness makes the tails unequal).
 Writes data/normal-approximation-to-the-binomial.json for the figure script.
@@ -146,7 +146,7 @@ for pp in (p, 0.05, 0.5):
               f'without {max_err(nn, pp, cc=False):.4f}, skewness '
               f'{(1 - 2 * pp) / math.sqrt(nn * pp * (1 - pp)):.3f}')
 out['errs'] = errs
-for pp, nn in ((0.05, 100), (0.2291, 22), (0.5, 10)):
+for pp, nn in ((0.05, 100), (round(p, 4), 22), (0.5, 10)):
     print(f'np = {nn * pp:.2f} (p = {pp}, n = {nn}): max CDF error with CC {max_err(nn, pp):.4f}')
 
 print('\n=== Part 5: unequal tails for p = 0.05 ===')
