@@ -1,0 +1,296 @@
+"""Numbers for the Library article single-layer-perceptron.
+
+1. The AND function: why no line through the origin works, and the perceptron learning rule traced
+   by hand from w = (0, 0), b = 0 with learning rate 1 and 0/1 labels (predict 1 when z >= 0),
+   visiting the four inputs in the order (0,0), (0,1), (1,0), (1,1). Every update is printed.
+2. The convergence bound (R / gamma)^2 checked on two separable problems:
+   - AND, with the bias absorbed as a constant input 1;
+   - Fisher's iris data (sklearn.datasets.load_iris), setosa (+1) against the other two species
+     (-1), petal length and petal width in cm, raw and centred.
+   gamma is the largest margin of a unit vector through the origin of the augmented space,
+   found by solving min ||w||^2 subject to y_i w.x_i >= 1 (gamma = 1 / ||w||) with SLSQP.
+   The perceptron (+-1 form, w <- w + y x on a mistake, started at 0) is run in 30 random
+   orders (seeds 0-29), each epoch a fresh shuffle, until an epoch without mistakes; the number of
+   mistakes (updates) is reported as median, IQR and maximum.
+3. XOR: the rule run for 1,000 epochs never finishes an epoch without a mistake; the weights
+   revisit the same values (the cycle is found and its length printed).
+4. The breast cancer data (Wolberg et al., 1993): 30 stratified splits (70% training, 30% test,
+   seeds 0-29), inputs standardized on the training part. Is the training part linearly
+   separable (hard-margin LP feasibility)? Test accuracy of the plain perceptron (own code, 100
+   epochs, final weights), the averaged perceptron (own code, 100 epochs), scikit-learn's
+   Perceptron (defaults, random_state = seed) and logistic regression (scikit-learn default,
+   L2 with C = 1); median and IQR over the 30 splits.
+5. The update of stochastic gradient descent on the log loss against the perceptron's update,
+   on one example.
+Writes data/single-layer-perceptron.json for tools/figures/single-layer-perceptron.py.
+
+Run: python tools/experiments/data-science/single-layer-perceptron.py
+"""
+import os
+import sys
+import warnings
+
+import numpy as np
+from scipy.optimize import linprog, minimize
+from sklearn.datasets import load_breast_cancer, load_iris
+from sklearn.linear_model import LogisticRegression, Perceptron
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from dsdata import jsonable, save  # noqa: E402
+
+out = {}
+
+
+def med_iqr(a):
+    a = np.asarray(a, float)
+    q1, m, q3 = np.percentile(a, [25, 50, 75])
+    return m, q1, q3
+
+
+# ---------------------------------------------------------------- 1. AND
+print('=== 1. AND ===')
+X_and = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], float)
+y_and = np.array([0, 0, 0, 1])
+print('Any line through the origin: z(0,0) = 0 for every w, so (0,0) is predicted 1 (z >= 0) -> AND impossible')
+
+w = np.zeros(2)
+b = 0.0
+r = 1.0
+trace = []
+for epoch in range(1, 20):
+    errors = 0
+    for x, y in zip(X_and, y_and):
+        z = w @ x + b
+        yhat = int(z >= 0)
+        row = {'epoch': epoch, 'x': x.tolist(), 'y': int(y), 'z': z, 'yhat': yhat,
+               'w_before': w.tolist(), 'b_before': b}
+        if yhat != y:
+            errors += 1
+            w = w + r * (y - yhat) * x
+            b = b + r * (y - yhat)
+        row['w_after'] = w.tolist()
+        row['b_after'] = b
+        trace.append(row)
+    print(f'epoch {epoch}: errors {errors}, w = {w}, b = {b}')
+    if errors == 0:
+        break
+for t in trace:
+    print(f"  ep {t['epoch']} x={t['x']} y={t['y']} z={t['z']:+.0f} yhat={t['yhat']} "
+          f"-> w={t['w_after']} b={t['b_after']:+.0f}")
+updates_and = sum(1 for t in trace if t['yhat'] != t['y'])
+print('updates:', updates_and, 'final', w, b)
+out['and_trace'] = trace
+out['and_final'] = {'w': w.tolist(), 'b': b, 'updates': updates_and, 'epochs': trace[-1]['epoch']}
+
+# learning rate does not matter from zero
+for r2 in (0.1, 0.5):
+    w2, b2 = np.zeros(2), 0.0
+    for epoch in range(20):
+        e = 0
+        for x, y in zip(X_and, y_and):
+            yh = int(w2 @ x + b2 >= 0)
+            if yh != y:
+                e += 1
+                w2 = w2 + r2 * (y - yh) * x
+                b2 = b2 + r2 * (y - yh)
+        if e == 0:
+            break
+    print(f'learning rate {r2}: final w = {w2}, b = {b2:.2f} (= {r2} x the r = 1 solution)')
+
+
+# ---------------------------------------------------------------- 2. bound
+def max_margin(Xa, ypm):
+    """Largest gamma = min_i y_i u.x_i over unit u (no separate bias: x already augmented)."""
+    n, d = Xa.shape
+    cons = {'type': 'ineq', 'fun': lambda w: ypm * (Xa @ w) - 1, 'jac': lambda w: ypm[:, None] * Xa}
+    w0 = np.linalg.lstsq(Xa, ypm, rcond=None)[0] * 10
+    res = minimize(lambda w: w @ w, w0, jac=lambda w: 2 * w, constraints=[cons], method='SLSQP',
+                   options={'ftol': 1e-14, 'maxiter': 1000})
+    wv = res.x
+    u = wv / np.linalg.norm(wv)
+    return float((ypm * (Xa @ u)).min()), u
+
+
+def perceptron_pm(Xa, ypm, rng, max_epochs=100000):
+    w = np.zeros(Xa.shape[1])
+    mistakes = 0
+    for epoch in range(max_epochs):
+        e = 0
+        for i in rng.permutation(len(ypm)):
+            if ypm[i] * (w @ Xa[i]) <= 0:
+                w = w + ypm[i] * Xa[i]
+                e += 1
+        mistakes += e
+        if e == 0:
+            return mistakes, epoch + 1, w
+    raise RuntimeError('did not converge')
+
+
+def bound_case(name, Xa, ypm):
+    gamma, u = max_margin(Xa, ypm)
+    R = float(np.linalg.norm(Xa, axis=1).max())
+    bound = (R / gamma) ** 2
+    ms, eps = [], []
+    for s in range(30):
+        m, e, _ = perceptron_pm(Xa, ypm, np.random.default_rng(s))
+        ms.append(m)
+        eps.append(e)
+    m, q1, q3 = med_iqr(ms)
+    print(f'{name}: n={len(ypm)} R={R:.4f} gamma={gamma:.5f} bound (R/gamma)^2={bound:.1f}; '
+          f'mistakes median {m:.1f} IQR {q1:.1f}-{q3:.1f} max {max(ms)}; epochs median {np.median(eps):.1f} max {max(eps)}')
+    print('   max-margin unit vector u =', np.round(u, 4))
+    return {'R': R, 'gamma': gamma, 'bound': bound, 'mistakes': ms, 'epochs': eps,
+            'median': m, 'q1': q1, 'q3': q3, 'max': int(max(ms)), 'u': u.tolist()}
+
+
+print('\n=== 2. Convergence bound ===')
+Xa_and = np.column_stack([X_and, np.ones(4)])
+out['bound_and'] = bound_case('AND', Xa_and, np.where(y_and == 1, 1.0, -1.0))
+
+iris = load_iris()
+Xi = iris.data[:, 2:4]          # petal length, petal width (cm)
+yi = np.where(iris.target == 0, 1.0, -1.0)
+print('iris: setosa petal length range', Xi[iris.target == 0, 0].min(), Xi[iris.target == 0, 0].max(),
+      '; others', Xi[iris.target != 0, 0].min(), Xi[iris.target != 0, 0].max())
+print('iris: setosa petal width range', Xi[iris.target == 0, 1].min(), Xi[iris.target == 0, 1].max(),
+      '; others', Xi[iris.target != 0, 1].min(), Xi[iris.target != 0, 1].max())
+out['bound_iris_raw'] = bound_case('iris raw', np.column_stack([Xi, np.ones(150)]), yi)
+mu = Xi.mean(0)
+print('iris means', mu)
+out['bound_iris_centred'] = bound_case('iris centred', np.column_stack([Xi - mu, np.ones(150)]), yi)
+out['iris_means'] = mu.tolist()
+# one run's final boundary for the figure (seed 0, raw)
+_, _, w_iris = perceptron_pm(np.column_stack([Xi, np.ones(150)]), yi, np.random.default_rng(0))
+out['iris_w_seed0'] = w_iris.tolist()
+print('seed 0 final w (raw):', w_iris)
+
+# ---------------------------------------------------------------- 3. XOR
+print('\n=== 3. XOR ===')
+y_xor = np.array([0, 1, 1, 0])
+w, b = np.zeros(2), 0.0
+seen = {}
+errs = []
+cycle = None
+for epoch in range(1000):
+    key = (tuple(w), b)
+    if key in seen and cycle is None:
+        cycle = (seen[key], epoch)
+    seen.setdefault(key, epoch)
+    e = 0
+    for x, y in zip(X_and, y_xor):
+        yh = int(w @ x + b >= 0)
+        if yh != y:
+            e += 1
+            w = w + (y - yh) * x
+            b = b + (y - yh)
+    errs.append(e)
+print('errors per epoch, first 8:', errs[:8], ' min over 1000 epochs:', min(errs))
+print('weights at start of epoch repeat: first seen at epoch', cycle[0], 'again at epoch', cycle[1],
+      '-> cycle length', cycle[1] - cycle[0])
+states = []
+w, b = np.zeros(2), 0.0
+for epoch in range(4):
+    states.append((w.tolist(), b))
+    for x, y in zip(X_and, y_xor):
+        yh = int(w @ x + b >= 0)
+        if yh != y:
+            w = w + (y - yh) * x
+            b = b + (y - yh)
+print('weights at the start of epochs 1-4:', states)
+out['xor'] = {'errors_first': errs[:8], 'min_errors': min(errs), 'cycle': list(cycle), 'states': states}
+
+# ---------------------------------------------------------------- 4. breast cancer
+print('\n=== 4. Breast cancer, 30 splits ===')
+bc = load_breast_cancer()
+X, y = bc.data, (bc.target == 0).astype(int)   # malignant = 1
+print('n', len(y), 'malignant', y.sum())
+
+
+def own_perceptron(Xtr, ytr, epochs, rng, average=False):
+    Xa = np.column_stack([Xtr, np.ones(len(ytr))])
+    ypm = np.where(ytr == 1, 1.0, -1.0)
+    w = np.zeros(Xa.shape[1])
+    wsum = np.zeros_like(w)
+    count = 0
+    errs = []
+    for _ in range(epochs):
+        e = 0
+        for i in rng.permutation(len(ytr)):
+            if ypm[i] * (w @ Xa[i]) <= 0:
+                w = w + ypm[i] * Xa[i]
+                e += 1
+            wsum += w
+            count += 1
+        errs.append(e)
+    return (wsum / count if average else w), errs
+
+
+def separable(Xtr, ytr):
+    """Feasibility of y_i (w.x_i + b) >= 1 by linear programming."""
+    ypm = np.where(ytr == 1, 1.0, -1.0)
+    Xa = np.column_stack([Xtr, np.ones(len(ytr))])
+    A = -(ypm[:, None] * Xa)
+    res = linprog(np.zeros(Xa.shape[1]), A_ub=A, b_ub=-np.ones(len(ytr)), bounds=[(None, None)] * Xa.shape[1],
+                  method='highs')
+    return res.status == 0
+
+
+acc = {'perceptron': [], 'averaged perceptron': [], 'sklearn Perceptron': [], 'logistic regression': []}
+train_errs_last = []
+sep = []
+curve0 = None
+for s in range(30):
+    Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3, stratify=y, random_state=s)
+    sc = StandardScaler().fit(Xtr)
+    Xtr, Xte = sc.transform(Xtr), sc.transform(Xte)
+    sep.append(separable(Xtr, ytr))
+    Xte_a = np.column_stack([Xte, np.ones(len(yte))])
+    w, errs = own_perceptron(Xtr, ytr, 100, np.random.default_rng(s))
+    if s == 0:
+        curve0 = errs
+    train_errs_last.append(errs[-1])
+    acc['perceptron'].append(np.mean((Xte_a @ w >= 0).astype(int) == yte))
+    wa, _ = own_perceptron(Xtr, ytr, 100, np.random.default_rng(s), average=True)
+    acc['averaged perceptron'].append(np.mean((Xte_a @ wa >= 0).astype(int) == yte))
+    acc['sklearn Perceptron'].append(Perceptron(random_state=s).fit(Xtr, ytr).score(Xte, yte))
+    acc['logistic regression'].append(LogisticRegression().fit(Xtr, ytr).score(Xte, yte))
+print('training part linearly separable in', sum(sep), 'of 30 splits')
+print('own perceptron: training mistakes in epoch 100, median', np.median(train_errs_last),
+      'range', min(train_errs_last), '-', max(train_errs_last))
+print('split 0 mistakes per epoch, epochs 1-10:', curve0[:10], ' epochs 91-100:', curve0[90:],
+      ' range over epochs 6-100:', min(curve0[5:]), '-', max(curve0[5:]))
+summary = {}
+for k, v in acc.items():
+    m, q1, q3 = med_iqr(v)
+    summary[k] = {'median': m, 'q1': q1, 'q3': q3, 'all': v}
+    print(f'  {k:22s} test accuracy median {m:.4f} IQR {q1:.4f}-{q3:.4f}  min {min(v):.4f}')
+lr_minus_p = np.array(acc['logistic regression']) - np.array(acc['perceptron'])
+print('LR minus plain perceptron: median', np.median(lr_minus_p), 'LR better in', (lr_minus_p > 0).sum(),
+      'ties', (lr_minus_p == 0).sum())
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3, stratify=y, random_state=0)
+Xtr = StandardScaler().fit(Xtr).transform(Xtr)
+g_bc, _ = max_margin(np.column_stack([Xtr, np.ones(len(ytr))]), np.where(ytr == 1, 1.0, -1.0))
+R_bc = float(np.linalg.norm(np.column_stack([Xtr, np.ones(len(ytr))]), axis=1).max())
+print(f'split 0 training part: R = {R_bc:.3f}, gamma = {g_bc:.6f}, bound (R/gamma)^2 = {(R_bc / g_bc) ** 2:,.0f}')
+m_bc, ep_bc, _ = perceptron_pm(np.column_stack([Xtr, np.ones(len(ytr))]), np.where(ytr == 1, 1.0, -1.0),
+                               np.random.default_rng(0), max_epochs=200000)
+print(f'split 0: perceptron run to convergence: {m_bc} mistakes in {ep_bc} epochs')
+out['bc_margin'] = {'R': R_bc, 'gamma': g_bc, 'bound': (R_bc / g_bc) ** 2, 'mistakes': m_bc, 'epochs': ep_bc}
+out['bc'] = {'separable': sum(sep), 'acc': summary, 'curve0': curve0, 'train_errs_last': train_errs_last}
+
+# ---------------------------------------------------------------- 5. update comparison
+print('\n=== 5. One update, perceptron vs logistic SGD ===')
+w = np.array([0.6, -0.1])
+b = -0.2
+x = np.array([1.0, 2.0])
+for yv in (1, 0):
+    z = w @ x + b
+    p = 1 / (1 + np.exp(-z))
+    yh = int(z >= 0)
+    print(f'x={x}, y={yv}: z={z:.3f}, p={p:.4f}, perceptron step (y - yhat) = {yv - yh}, logistic step (y - p) = {yv - p:.4f}')
+out['update_example'] = {'w': w.tolist(), 'b': b, 'x': x.tolist(), 'z': float(w @ x + b),
+                         'p': float(1 / (1 + np.exp(-(w @ x + b))))}
+
+save('single-layer-perceptron', jsonable(out))
