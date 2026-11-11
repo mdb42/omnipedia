@@ -1,0 +1,21 @@
+{
+ "bp": {
+  "names": [
+   "Normal",
+   "Elevated",
+   "Stage 1",
+   "Stage 2"
+  ],
+  "counts": [
+   568,
+   229,
+   409,
+   372
+  ]
+ },
+ "sizes": {
+  "svg": 781443,
+  "svg, points rasterized": 109849,
+  "png, 150 dpi": 123374
+ }
+}
