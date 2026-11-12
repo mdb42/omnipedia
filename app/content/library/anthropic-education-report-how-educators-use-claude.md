@@ -1,6 +1,6 @@
 ---
 title: Anthropic Education Report: How educators use Claude
-summary: Bent and Handa analyze about 74,000 Claude.ai conversations from higher-education accounts filtered for educator tasks, plus a survey of 22 Northeastern University faculty; curriculum development is the most common use, educators tend to collaborate with Claude on teaching and advising but delegate administrative work, and 48.9% of grading-related conversations are automation-heavy although surveyed faculty rated grading the task where AI was least effective.
+summary: Bent and Handa analyze about 74,000 Claude.ai conversations from higher-education accounts filtered for educator tasks, plus a survey of 22 Northeastern University faculty; curriculum development is the most common use, educators tend to collaborate with Claude on teaching and advising but delegate administrative work, and 48.9% of conversations in the category covering student records and the evaluation of academic performance are classed as automation, although surveyed faculty rated grading the task where AI was least effective.
 tags: education, educators, usage analysis, automation and augmentation, Clio
 topic: anthropic-research
 date: 2025-08-27
@@ -14,13 +14,13 @@ The report opens by noting that much of the discussion of AI in education concer
 
 ### Conversation analysis
 
-The analysis used Clio, Anthropic's privacy-preserving tool for studying usage patterns ([[clio-privacy-preserving-insights|Clio]]). Because Claude.ai does not record users' occupations, the authors started from Claude.ai Free and Pro accounts associated with higher-education email addresses and then applied a Claude-powered filter to keep only conversations about educator tasks (section "Identifying educators' use of Claude"). Footnote 2 prints the filter, which asks whether a conversation is "likely to be with an educator (teacher, professor, or instructor) seeking help with instructional content, grading, research, or administrative duties," excludes "students doing their own coursework," and instructs the classifier to "Err on the side of conservatism." The filter yielded about 74,000 conversations from 22 May to 2 June 2025, an 11-day period (footnote 1).
+The analysis used Clio, Anthropic's privacy-preserving tool for studying usage patterns ([[clio-privacy-preserving-insights|Clio]]). Because Claude.ai does not record users' occupations, the authors started from Claude.ai Free and Pro accounts associated with higher-education email addresses and then applied a Claude-powered filter to keep only conversations about educator tasks (section "Identifying educators' use of Claude"). Footnote 2 prints the filter, which asks whether a conversation is "likely to be with an educator (teacher, professor, or instructor) seeking help with instructional content, grading, research, or administrative duties," excludes "students doing their own coursework," and instructs the classifier to "Err on the side of conservatism." The filter yielded about 74,000 conversations from 22 May to 2 June 2025, an 11-day period (footnote 1). Educators were therefore identified in two steps: by the email domain of the account, and by a Claude model's judgment that the conversation concerned an educator's task. The post does not name the model, and it reports no check of the filter, the task matching or the augmentation and automation labels against human coding.
 
 Each conversation was matched to the most appropriate task in O*NET, the US Department of Labor's database of occupations and their tasks, restricted to tasks associated with postsecondary teaching or administrative occupations. Similar tasks were grouped into higher-level categories.
 
 ### Augmentation and automation
 
-Following the [[the-anthropic-economic-index|Anthropic Economic Index]], each conversation was classified by how the work was divided. **Augmentation** means the AI collaborates with the user on a task; **automation** means the AI directly performs it. Conversations whose mode could not be identified were excluded from the chart (note to the augmentation chart).
+Following the [[the-anthropic-economic-index|Anthropic Economic Index]], each conversation was classified by how the work was divided. **Augmentation** means the AI collaborates with the user on a task; **automation** means the AI directly performs it. Conversations whose mode could not be identified were excluded from the chart (note to the augmentation chart). The chart ("Augmentation vs. Automation for Educator Tasks") splits each side into the Economic Index's subcategories: validation, task iteration and learning count as augmentation, feedback loop and directive as automation. The split matters for reading the shares: of the 77.4% augmentation for university teaching, 53.5 points are learning.
 
 ### Faculty survey
 
@@ -52,11 +52,11 @@ The report gives augmentation and automation shares for task categories (section
 | Maintaining student records and evaluating academic performance | 48.9% | automation |
 | Managing academic admissions and enrollment | 44.7% | automation |
 
-The authors read the pattern as educators delegating routine administrative and financial work while collaborating on tasks that need context, creativity or direct contact with students, and say this matches the survey.
+The authors read the pattern as educators delegating routine administrative and financial work while collaborating on tasks that need context, creativity or direct contact with students, and say this matches the survey. The charts also show a figure the text does not discuss: curriculum development, the most common use, is 44% automation (56% augmentation in the chart of top uses; 44.1% automation for "Develop educational curricula and prepare course materials" in the task chart, this note's sum of its two automation segments), close to the admissions category the text lists as automation-leaning.
 
 ### Grading
 
-The category that includes grading was the second most automation-heavy, with 48.9% of grading-related conversations classified as automation, although it made up only 7% of conversations studied. Surveyed faculty rated grading as the task where AI was least effective. The report calls the automation share "concerning" and notes that it is not clear how far AI-generated grades or feedback enter final grades. A quoted professor objected to AI grading on both accuracy and ethical grounds, and the authors conclude that most educators "seem to agree" grading should not be close to fully automated.
+The report's grading figure comes from the task chart: "Maintaining student records and evaluating academic performance," the second most automation-heavy category there, with 48.9% of its conversations classed as automation. The text calls these "grading-related conversations," and the category also covers record-keeping. The report adds that grading "represents only 7%" of the conversations studied; that share belongs to a different grouping, "Assess student performance" in the chart of top uses, which the same chart shows as 51% augmentation and 49% automation. The two groupings give similar automation rates, but the report does not say how they relate. Surveyed faculty rated grading as the task where AI was least effective; the report does not give the survey question or the ratings. The report calls the automation share "concerning" and notes that it is not clear how far AI-generated grades or feedback enter final grades. A quoted professor objected to AI grading on both accuracy and ethical grounds, and the authors conclude that most educators "seem to agree" grading should not be close to fully automated.
 
 ### Changes to teaching
 
@@ -73,7 +73,7 @@ The report lists its own caveats (section "Limitations and considerations"):
 - **One platform.** Patterns may differ on other AI products.
 - **Short window.** The May to June period misses seasonal variation over the academic year.
 
-The report presents its analysis as "an exploration" of profession-specific uses rather than a comprehensive view. It also gives percentages only for the categories named in the text; the full set of task categories appears in a chart.
+The report presents its analysis as "an exploration" of profession-specific uses rather than a comprehensive view. It also gives percentages only for the categories named in the text; the full set of task categories appears in a chart. It reports no per-category conversation counts or confidence intervals, and no dataset was released with it.
 
 ## Research questions
 
