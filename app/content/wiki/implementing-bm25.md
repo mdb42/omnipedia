@@ -66,7 +66,7 @@ The scoring loop is the term-at-a-time accumulator method of [[computing-vector-
 
 ## A hand-checked example
 
-Using the four documents from [[inverted-index|the inverted index]] and the query `juli rise`, with $k_1 = 1.2$ and $b = 0.75$. After analysis, the documents are:
+Using four short documents and the query `juli rise`, with $k_1 = 1.2$ and $b = 0.75$. After the analysis described in [[inverted-index|the inverted index]] article, the documents are:
 
 | Document | Terms | Length $L_d$ |
 |---|---|---|

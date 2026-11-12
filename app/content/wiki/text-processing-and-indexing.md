@@ -6,37 +6,46 @@ type: topic
 course: csc-790
 ---
 
-A retrieval model can only rank documents by what the index recorded about them, and the index records only what text processing produced. Every later topic in the course depends on decisions made here. These include how the bytes of a file are decoded, where one token ends and the next begins, which words are discarded, which variants are treated as the same term, and how the resulting terms are stored. The [[search-engine-architecture|architecture article]] in Foundations showed this pipeline on four sentences. This topic examines each stage properly.
+In [[information-retrieval-foundations|Foundations]], the thesis student's four Arctic documents were clean English sentences, and three simple steps turned them into index terms. A real collection arrives as files of bytes, in many encodings, formats, and languages. How does such a collection become an index that a query can search, and what is lost along the way?
 
-The stages fall into two groups. **Text processing** turns a file into a sequence of terms. It decodes the bytes into characters and decides what counts as a document. It then splits the characters into tokens, removes or keeps very common words, and normalizes tokens into the equivalence classes that become index terms. Its errors are usually silent: a mis-decoded character or an overly aggressive stemmer does not raise an error, it just causes queries to miss relevant documents or match wrong ones. **Indexing** organizes the terms into an inverted index, the data structure behind nearly every search engine, and makes that structure buildable and storable at scale. Two statistical regularities of language, Zipf's law and Heaps' law, connect the two groups. They explain why a few words dominate every collection, why the vocabulary keeps growing, and why compression works.
+**Text processing** turns each file into a sequence of index terms. **Indexing** organizes those terms into an [[inverted-index|inverted index]], the data structure behind nearly every search engine, and makes it buildable and storable at scale. A retrieval model can only rank documents by what the index recorded, and the index records only what text processing produced. Every later topic depends on decisions made here.
 
-Throughout the topic the central trade-off is the one introduced in [[what-is-information-retrieval|What information retrieval is]]. Every normalization that helps a query match more relevant documents also risks matching irrelevant ones.
+Those decisions fail silently. A mis-decoded character or an overly aggressive stemmer raises no error; queries just miss relevant documents or match wrong ones. The central trade-off is the one from [[what-is-information-retrieval|What information retrieval is]]: every normalization that helps a query match more relevant documents also risks matching irrelevant ones.
+
+The topic follows the pipeline in order:
+
+1. First it turns bytes into documents.
+2. Then it cuts the text into tokens and counts them. Zipf's law and Heaps' law explain why a few words dominate every collection and why the vocabulary never stops growing.
+3. Next it decides which tokens become terms: which words to drop, which variants to merge, and how to match misspellings.
+4. Finally it builds the inverted index, at a scale larger than memory, and compresses it.
+
+The [[search-engine-architecture|architecture article]] showed this pipeline on the Arctic sentences; here each stage gets its full treatment. Many measurements are made on one collection, **Reuters-21578**: 10,788 news stories from 1987, about 1.3 million tokens.
 
 ## Articles
 
 ### From bytes to text
 
-- [[document-delineation|From bytes to documents]]: character encodings and how decoding fails, format identification and text extraction, language identification, and choosing the unit that counts as a document.
+- [[document-delineation|From bytes to documents]]: how do bytes on disk become text, and what counts as one document? Character encodings and how decoding fails, worked bit by bit on *résumé*. Format identification and text extraction, language identification worked by hand, and choosing the document unit.
 
 ### Tokens and terms
 
-- [[tokenization|Tokenization]]: words, tokens, types, and terms; hyphens, apostrophes, numbers, and names; languages without spaces and with long compounds; and subword tokenization.
-- [[term-statistics|Term statistics: Zipf's law and Heaps' law]]: how term frequencies are distributed, how vocabulary grows with collection size, both laws fitted to the Reuters-21578 news collection, why Heaps' law follows from Zipf's, and what both laws imply for indexing.
-- [[stop-words|Stop words]]: how stop lists are built, what removing common words gains and costs, and why web search largely abandoned them.
-- [[token-normalization|Token normalization]]: equivalence classes, case folding, accents and Unicode normalization, and asymmetric expansion.
-- [[stemming-and-lemmatization|Stemming and lemmatization]]: reducing words to shared stems or dictionary forms, the main stemming algorithms, and what experiments show about their effect on retrieval.
-- [[porter-stemmer|The Porter stemmer]]: the measure of a stem, the five steps of rules, and worked examples of the algorithm's successes and failures.
-- [[spelling-correction|Spelling correction and phonetic matching]]: edit distance and its dynamic-programming table (with an interactive demo), k-gram indexes on a real dictionary, the noisy channel model worked through, and Soundex.
+- [[tokenization|Tokenization]]: where does one token end and the next begin? Words, tokens, types, and terms. Hard English cases run through four tokenizers and counted on Reuters. Languages without spaces, long compounds, and subword tokenization.
+- [[term-statistics|Term statistics: Zipf's law and Heaps' law]]: why do a few words carry most of the text, and why does the vocabulary keep growing? Both laws derived and fitted to Reuters, how far their predictions hold, and why Heaps' law follows from Zipf's.
+- [[stop-words|Stop words]]: should an index drop the most common words? How stop lists are built, what two published lists save and cost on Reuters, and why web search largely abandoned them.
+- [[token-normalization|Token normalization]]: which tokens should count as the same term? Equivalence classes against asymmetric query expansion, case folding measured on Reuters, accents, and the Unicode normalization forms worked code point by code point.
+- [[stemming-and-lemmatization|Stemming and lemmatization]]: when does reducing words to a common form help a search, and when does it hurt? Stemming against lemmatization, the main stemmers and their errors measured on the Reuters vocabulary, what retrieval experiments show, and one sentence through the whole pipeline.
+- [[porter-stemmer|The Porter stemmer]]: why does it strip *warming* to `warm` but leave *warmer* alone? The measure of a stem, the five steps of rules with worked traces and an interactive demo, and the algorithm run over the Reuters vocabulary.
+- [[spelling-correction|Spelling correction and phonetic matching]]: how can a system find the word a user meant to type? Edit distance and its dynamic-programming table (with an interactive demo), k-gram indexes on the Reuters dictionary, the noisy channel model worked through, and Soundex for names.
 
 ### The inverted index
 
-- [[inverted-index|The inverted index]]: from the term-document incidence matrix to dictionaries and postings lists, building an index by sorting, dictionary lookup, and what each postings entry can store.
-- [[index-construction|Index construction]]: building indexes larger than memory with blocked sort-based and single-pass in-memory indexing, each traced on a small example, distributed indexing, and keeping an index up to date, with the merge costs simulated on a real collection.
-- [[index-compression|Index compression]]: dictionary compression, gap encoding, variable byte and Elias gamma codes worked bit by bit on real postings lists, sizes measured on a whole collection, and why compression makes search faster as well as smaller.
+- [[inverted-index|The inverted index]]: what structure answers a query without reading the text again? From the term-document incidence matrix to dictionaries and postings lists. An index built by sorting on the Arctic sentences, dictionary lookup by binary search, and what each posting can store.
+- [[index-construction|Index construction]]: how do we sort far more (term, document) pairs than fit in memory? Blocked sort-based and single-pass in-memory indexing, each traced on the Arctic sentences and measured on Reuters. Distributed indexing with MapReduce, and keeping an index current, with the merge costs simulated.
+- [[index-compression|Index compression]]: how small can an index be made without losing anything? Dictionary compression, gaps, and variable byte and Elias gamma codes worked bit by bit on two Reuters postings lists. Every code measured on the whole collection, and why compression makes search faster as well as smaller.
 
 ### Building one
 
-- [[building-an-indexing-pipeline|Building an indexing pipeline]]: the decisions in a working indexer, illustrated with my course homework and measured on a news collection, and what I would change.
+- [[building-an-indexing-pipeline|Building an indexing pipeline]]: what do this topic's decisions look like inside an ordinary indexer? The stages of a working indexer, illustrated with my course homework and measured on Reuters, and what I would change.
 
 ## Related topics
 

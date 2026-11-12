@@ -68,6 +68,9 @@ if __name__ == "__main__":
     show("retreival", "retrieval")
     show("retreival", "retrieval", transpose=True)
     print("ca/abc OSA:", lev_table("ca", "abc", True)[-1][-1], "Levenshtein:", lev("ca", "abc"))
+    # The opening example: a query for the Arctic sentences typed without its first c.
+    print("artic/arctic Levenshtein:", lev("artic", "arctic"),
+          "path:", [(o, x, y) for o, x, y, _, _ in backtrace(lev_table("artic", "arctic"), "artic", "arctic") if o != "keep"])
 
     cf = Counter(t for _, toks in documents() for t in toks)
     vocab = sorted(cf)

@@ -10,55 +10,55 @@
     "slug": "porter-stemmer",
     "title": "The Porter Stemmer",
     "contrib": {
-     "porter": 3.0001201033555907,
-     "stemmer": 3.0476623399814176
+     "porter": 3.000014137877838,
+     "stemmer": 3.0528599564438865
     },
     "bonus": 2.0,
-    "total": 8.047782443337008,
+    "total": 8.052874094321725,
     "exact_title": true
    },
    {
     "slug": "stemming-and-lemmatization",
     "title": "Stemming and Lemmatization",
     "contrib": {
-     "porter": 2.9509506448647893,
-     "stemmer": 3.108799190612993
+     "porter": 2.9644334136948176,
+     "stemmer": 3.119675050475368
     },
     "bonus": 0.0,
-    "total": 6.059749835477782,
+    "total": 6.0841084641701855,
     "exact_title": false
    },
    {
     "slug": "how-this-search-works",
     "title": "How This Search Works",
     "contrib": {
-     "porter": 2.9788757908672823,
-     "stemmer": 3.0619042780057733
+     "porter": 2.978283007106755,
+     "stemmer": 3.0634664981049053
     },
     "bonus": 0.0,
-    "total": 6.0407800688730555,
+    "total": 6.04174950521166,
     "exact_title": false
    },
    {
     "slug": "how-the-content-analysis-tools-work",
     "title": "How the Content Analysis Tools Work",
     "contrib": {
-     "porter": 2.8486359011787075,
-     "stemmer": 2.5842282577082996
+     "porter": 2.8506022114859633,
+     "stemmer": 2.5876662843720752
     },
     "bonus": 0.0,
-    "total": 5.432864158887007,
+    "total": 5.438268495858038,
     "exact_title": false
    },
    {
     "slug": "search-engine-architecture",
     "title": "The Architecture of a Search Engine",
     "contrib": {
-     "porter": 2.5464155051572863,
-     "stemmer": 2.626905652456541
+     "porter": 2.5169384192454283,
+     "stemmer": 2.5964968195528066
     },
     "bonus": 0.0,
-    "total": 5.173321157613827,
+    "total": 5.113435238798235,
     "exact_title": false
    }
   ],

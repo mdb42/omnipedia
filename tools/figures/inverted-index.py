@@ -1,8 +1,8 @@
 """Figures for /wiki/inverted-index: the dictionary and postings of the four-document example.
 
 Run with the system python:  python tools/figures/inverted-index.py
-The index is computed by tools/experiments/indexing/toy_index.py's rules (lowercase, drop 'in',
-original Porter stemmer). A PNG copy goes to $WIKIFIG_PNG if set.
+The index is computed by tools/experiments/indexing/toy_index.py's rules (the four Arctic
+sentences; lowercase, the stop list of /wiki/search-engine-architecture, original Porter stemmer). A PNG copy goes to $WIKIFIG_PNG if set.
 """
 import os
 import re
@@ -19,13 +19,16 @@ from porter import stem  # noqa: E402
 
 SLUG = 'inverted-index'
 PNG = os.environ.get('WIKIFIG_PNG')
-DOCS = {1: "New home sales top forecasts", 2: "Home sales rise in July",
-        3: "Increase in home sales in July", 4: "July new home sales rise"}
+DOCS = {1: "Arctic sea ice is declining as the climate warms.",
+        2: "A warming climate threatens Arctic seabirds and their food.",
+        3: "Climate models predict warmer winters in Europe.",
+        4: "Seabirds of the Arctic: a field guide."}
+STOP = {"a", "and", "as", "in", "is", "of", "the", "their"}
 
 index = {}
 for d, text in DOCS.items():
     for tok in re.findall(r"[a-z]+", text.lower()):
-        if tok != 'in':
+        if tok not in STOP:
             index.setdefault(stem(tok), [])
             if d not in index[stem(tok)]:
                 index[stem(tok)].append(d)
@@ -38,7 +41,7 @@ def out(fig, name):
     save(fig, SLUG, name)
 
 
-fig, ax = new(7, 4.4)
+fig, ax = new(7, 7.6)
 ax.set_axis_off()
 ax.set_xlim(0, 10)
 n = len(terms)
@@ -70,8 +73,8 @@ for r, t in enumerate(terms):
         if j + 1 < len(index[t]):
             ax.add_patch(FancyArrowPatch((x + pw, y0 + box_h / 2), (x + pw + gap, y0 + box_h / 2),
                                          arrowstyle='-|>', mutation_scale=8, color=C.series[0], lw=0.8))
-ax.text(px + 4 * (pw + gap) + 0.15, n - 1 - terms.index('home') + 0.5, '4 of 4 documents', color=C.muted,
+ax.text(px + 3 * (pw + gap) + 0.15, n - 1 - terms.index('arctic') + 0.5, '3 of 4 documents', color=C.muted,
         fontsize=11, va='center')
-ax.text(px + 1 * (pw + gap) + 0.15, n - 1 - terms.index('top') + 0.5, '1 posting', color=C.muted,
+ax.text(px + 1 * (pw + gap) + 0.15, n - 1 - terms.index('sea') + 0.5, '1 posting', color=C.muted,
         fontsize=11, va='center')
 out(fig, 'dictionary-and-postings.svg')
