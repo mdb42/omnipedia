@@ -9,29 +9,37 @@ from itertools import product
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from polyarith import ZZ, Zmod, P, divmod_poly, ev, fmt, mul  # noqa: E402
+from polyarith import ZZ, Zmod, P, divmod_poly, fmt, mul, add, sub  # noqa: E402
 
 gm = lambda z, w: (z[0] * w[0] - z[1] * w[1], z[0] * w[1] + z[1] * w[0])
 
-print('== Z[i] -> Z_13, a + bi -> a + 5b: a homomorphism with kernel (3 + 2i)')
-print('  5^2 mod 13 =', 25 % 13, '(that is, -1)')
-g = lambda z: (z[0] + 5 * z[1]) % 13
-box = range(-6, 7)
-print('  respects + and x on all pairs with coordinates from -6 to 6:',
-      all(g((z[0] + w[0], z[1] + w[1])) == (g(z) + g(w)) % 13 and g(gm(z, w)) == g(z) * g(w) % 13
-          for z in product(box, repeat=2) for w in product(box, repeat=2)))
-print('  g(3 + 2i) =', g((3, 2)), '; (3 + 2i)(3 - 2i) =', gm((3, 2), (3, -2)), '; (3 + 2i)(1 - i) =', gm((3, 2), (1, -1)))
-mults = {gm((3, 2), (c, e)) for c in range(-30, 31) for e in range(-30, 31)}
-print('  kernel = multiples of 3 + 2i for |a|, |b| <= 12:',
-      all((g((a, b)) == 0) == ((a, b) in mults) for a in range(-12, 13) for b in range(-12, 13)))
-d = (4 - 6, 3 - 0)  # (4 + 3i) - 6
-print('  4 + 3i and 6:', g((4, 3)), g((6, 0)), '; difference', d, 'image', g(d),
-      '; quotient by 3 + 2i:', [(c, e) for c in range(-5, 6) for e in range(-5, 6) if gm((3, 2), (c, e)) == d])
+F2 = Zmod(2)
+M2 = P(F2, [1, 1, 1])
+Q2 = P(ZZ, [1, 1, 1])
+phi = lambda f: divmod_poly(F2, P(F2, list(f)), M2)[1]  # Z[x] -> Z_2[x]/(x^2 + x + 1)
 
-print('\n== Change of modulus Z_45 -> Z_9')
-print('  kernel:', [a for a in range(45) if a % 9 == 0])
-print('  respects + and x:', all((a + b) % 45 % 9 == (a + b) % 9 and (a * b) % 45 % 9 == (a * b) % 9
-                                for a in range(45) for b in range(45)))
+print('== phi: Z[x] -> Z_2[x]/(x^2 + x + 1), reduce mod 2 and take the remainder; kernel J = (2, x^2 + x + 1)')
+print('  over Z_2, x^3 = (x^2 + x + 1)(' + fmt(divmod_poly(F2, P(F2, [0, 0, 0, 1]), M2)[0]) + ') + '
+      + fmt(divmod_poly(F2, P(F2, [0, 0, 0, 1]), M2)[1]))
+print('  phi(x^3 + x) =', fmt(phi(P(ZZ, [0, 1, 0, 1]))), '; phi(x + 3) =', fmt(phi(P(ZZ, [3, 1]))))
+q, r = divmod_poly(ZZ, P(ZZ, [-3, 0, 0, 1]), Q2)
+print('  x^3 - 3 = (x^2 + x + 1)(' + fmt(q) + ') + (' + fmt(r) + ') ; phi(x^3 - 3) =', fmt(phi(P(ZZ, [-3, 0, 0, 1]))) or '0')
+smallp = [P(ZZ, list(c)) for c in product(range(-1, 3), repeat=4)]
+mulK = lambda u, v: divmod_poly(F2, mul(F2, u, v), M2)[1]
+print('  phi respects + and x on all pairs of degree < 4 with coefficients -1..2 (65536 pairs):',
+      all(phi(add(ZZ, u, v)) == add(F2, phi(u), phi(v)) and phi(mul(ZZ, u, v)) == mulK(phi(u), phi(v))
+          for u in smallp for v in smallp))
+print('  phi of 0, 1, x, 1 + x:', [fmt(phi(P(ZZ, c))) or '0' for c in ([0], [1], [0, 1], [1, 1])])
+print('  Z_2[x]/(x^2 + x + 1) is a field: every nonzero class has an inverse:',
+      all(any(mulK(u, v) == P(F2, [1]) for v in (P(F2, [1]), P(F2, [0, 1]), P(F2, [1, 1])))
+          for u in (P(F2, [1]), P(F2, [0, 1]), P(F2, [1, 1]))))
+
+print('\n== Change of modulus Z_45 -> Z_d for each divisor d of 45')
+print('  kernel is the ideal ([d]) and the map respects + and x, for every d:',
+      all({a for a in range(45) if a % d == 0} == {k * d % 45 for k in range(45)}
+          and all((a + b) % 45 % d == (a + b) % d and (a * b) % 45 % d == (a * b) % d
+                  for a in range(45) for b in range(45))
+          for d in (1, 3, 5, 9, 15, 45)))
 
 print('\n== Z[i]/(n) and Z_n[i]')
 def zni_field(p):
@@ -73,20 +81,45 @@ q, r = divmod_poly(ZZ, h, P(ZZ, [1, 0, 1]))
 print('  h = x^4 + 7x + 6: h(i) =', hv, '-> mod 7', tuple(x % 7 for x in hv),
       '; h = (x^2 + 1)(' + fmt(q) + ') + (' + fmt(r) + ')')
 
-print('\n== Z[x] -> Z x Z, f -> (f(0), f(1)); kernel (x^2 - x)')
-f = P(ZZ, [5, 2, 0, 1])  # x^3 + 2x + 5
-q, r = divmod_poly(ZZ, f, P(ZZ, [0, -1, 1]))
-print('  f = x^3 + 2x + 5 -> (', ev(ZZ, f, 0), ',', ev(ZZ, f, 1), '); remainder mod x^2 - x:', fmt(r))
-print('  a + (b - a)x for (a, b) = (5, 8):', fmt(P(ZZ, [5, 3])))
-x2 = divmod_poly(ZZ, mul(ZZ, P(ZZ, [0, 1]), P(ZZ, [0, 1])), P(ZZ, [0, -1, 1]))[1]
-print('  [x]^2 =', fmt(x2), '; [x][1 - x] =', fmt(divmod_poly(ZZ, mul(ZZ, P(ZZ, [0, 1]), P(ZZ, [1, -1])), P(ZZ, [0, -1, 1]))[1]) or '0')
-ok = True
-for a, b, c, d2 in product(range(-3, 4), repeat=4):
-    u, v = P(ZZ, [a, b]), P(ZZ, [c, d2])
-    w = divmod_poly(ZZ, mul(ZZ, u, v), P(ZZ, [0, -1, 1]))[1]
-    ok &= (ev(ZZ, w, 0), ev(ZZ, w, 1)) == (ev(ZZ, u, 0) * ev(ZZ, v, 0), ev(ZZ, u, 1) * ev(ZZ, v, 1))
-print('  products of classes a + bx match coordinatewise products (2401 pairs):', ok)
+print('\n== Chinese remainder theorem in Z[x] with A = (x^2 + 1) and B = (x^2 + x + 1)')
+A, B = P(ZZ, [1, 0, 1]), Q2
+a = mul(ZZ, P(ZZ, [1, 1]), A)
+b = mul(ZZ, P(ZZ, [0, -1]), B)
+print('  a = (1 + x)(x^2 + 1) =', fmt(a), '; b = -x(x^2 + x + 1) =', fmt(b), '; a + b =', fmt(add(ZZ, a, b)))
+pAB = mul(ZZ, A, B)
+print('  (x^2 + 1)(x^2 + x + 1) =', fmt(pAB))
+modp = lambda f: divmod_poly(ZZ, f, pAB)[1]
+atI = lambda f: tuple(sum(c * ipow[k % 4][j] for k, c in enumerate(f)) for j in (0, 1))
+modB = lambda f: divmod_poly(ZZ, f, B)[1]
+x5 = P(ZZ, [0, 0, 0, 0, 0, 1])
+print('  x^5: remainder mod p =', fmt(modp(x5)), '; value at i =', atI(x5), '; remainder mod x^2 + x + 1 =', fmt(modB(x5)))
+print('  the remainder has the same value at i and remainder mod x^2 + x + 1:',
+      atI(modp(x5)) == atI(x5), modB(modp(x5)) == modB(x5))
+print('  a^2 - a and ab are multiples of p:', not modp(sub(ZZ, mul(ZZ, a, a), a)), not modp(mul(ZZ, a, b)))
+print('  a at i =', atI(a), ', a mod B =', fmt(modB(a)), '; b at i =', atI(b), ', b mod B =', fmt(modB(b)) or '0')
+small = [P(ZZ, list(c)) for c in product(range(-1, 2), repeat=4)]
+print('  f -> (f(i), f mod x^2 + x + 1) respects products of remainders mod p, for degree < 4, coefficients -1..1 (6561 pairs):',
+      all(atI(modp(mul(ZZ, u, v))) == gm(atI(u), atI(v))
+          and modB(modp(mul(ZZ, u, v))) == modB(mul(ZZ, modB(u), modB(v))) for u in small for v in small))
+print('  no polynomial of degree < 4 other than 0 has value 0 at i and is a multiple of x^2 + x + 1'
+      ' (coefficients -3..3):',
+      all(not (atI(f) == (0, 0) and not modB(f)) for f in (P(ZZ, list(c)) for c in product(range(-3, 4), repeat=4)) if f))
 
 print('\n== Homomorphic images of Z: characteristic')
 for ring, c in (('Z_45', 45), ('Z_7[i]', 7), ('Z x Z', 0)):
     print(f'  {ring}: kernel of n -> n*1 is ({c})')
+
+print('\n== Checks for the reader')
+print('  reduction mod 2 kills exactly the polynomials with even coefficients; x^2 + x + 1 is in J but not (2):',
+      not phi(Q2), any(c % 2 for c in Q2))
+f = P(ZZ, [5, 0, 3, 0, 1])  # x^4 + 3x^2 + 5
+print('  x^4 + 3x^2 + 5 - (x^2 + x + 1)^2 =', fmt(sub(ZZ, f, mul(ZZ, Q2, Q2))), '; phi =', fmt(phi(f)) or '0')
+z2 = [(a, b) for a in range(2) for b in range(2)]
+sq = lambda z: tuple(x % 2 for x in gm(z, z))
+print('  Z_2[i]: 1 + 1 =', (1 + 1) % 2, '; squares:', {z: sq(z) for z in z2}, '; in Z_4, 1 + 1 =', 2)
+f = P(ZZ, [1, 1, 1, 1])
+q, r = divmod_poly(ZZ, f, P(ZZ, [1, 0, 1]))
+print('  x^3 + x^2 + x + 1 = (x^2 + 1)(' + fmt(q) + ') + (' + (fmt(r) or '0') + ')',
+      '; value at i:', tuple(sum(c * ipow[k % 4][j] for k, c in enumerate(f)) for j in (0, 1)))
+print('  x^2 + x + 1: value at i =', atI(B), '; remainder mod x^2 + x + 1 =', fmt(modB(B)) or '0',
+      '; x * b mod p =', fmt(modp(mul(ZZ, P(ZZ, [0, 1]), b))))

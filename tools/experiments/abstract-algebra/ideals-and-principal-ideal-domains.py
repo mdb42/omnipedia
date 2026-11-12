@@ -11,7 +11,7 @@ from math import gcd
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from polyarith import QQ, ZZ, P, divmod_poly, ev, fmt, gcd as pgcd, mul, sub, add  # noqa: E402
+from polyarith import QQ, ZZ, Zmod, P, divmod_poly, ev, fmt, gcd as pgcd, mul, sub, add  # noqa: E402
 
 print('== Working "modulo Z" inside Q fails for products')
 a, a2, b = Fraction(1, 2), Fraction(3, 2), Fraction(1, 2)
@@ -34,16 +34,6 @@ print('  x^2 - 1 = (x - 1)(x + 1), x^2 + x - 2 = (x - 1)(x + 2):',
 print('\n== Polynomials in Q[x] vanishing at sqrt 2')
 print('  x^2 - 2 has no rational root: candidates +-1, +-2 give',
       [int(ev(QQ, P(QQ, [-2, 0, 1]), c)) for c in (1, -1, 2, -2)])
-
-print('\n== Generators that differ by a unit')
-gm = lambda z, w: (z[0] * w[0] - z[1] * w[1], z[0] * w[1] + z[1] * w[0])
-print('  i(2 - i) =', gm((0, 1), (2, -1)), '; -i(1 + 2i) =', gm((0, -1), (1, 2)))
-box = range(-6, 7)
-m1 = {gm((2, -1), (c, d)) for c in range(-20, 21) for d in range(-20, 21)}
-m2 = {gm((1, 2), (c, d)) for c in range(-20, 21) for d in range(-20, 21)}
-inbox = lambda S: {z for z in S if abs(z[0]) <= 6 and abs(z[1]) <= 6}
-print('  multiples of 2 - i and of 1 + 2i agree in the box |a|,|b| <= 6:', inbox(m1) == inbox(m2),
-      '(', len(inbox(m1)), 'points )')
 
 print('\n== The ideals of Z_45')
 n = 45
@@ -72,16 +62,28 @@ contain = [(d, e) for d in divs for e in divs if d != e and ideal([e % n]) <= id
 print('  (e) inside (d) exactly when d | e:', all(e % d == 0 for d, e in contain),
       'and conversely:', all(ideal([e % n]) <= ideal([d % n]) for d in divs for e in divs if e % d == 0))
 
-print('\n== The ideal J = (5, x - 2) of Z[x]')
-f = P(ZZ, [-3, 0, 0, 1])  # x^3 - 3
-print('  f = x^3 - 3, f(2) =', ev(ZZ, f, 2))
-q, r = divmod_poly(ZZ, f, P(ZZ, [-2, 1]))
-print('  f = (x - 2)(' + fmt(q) + ') + ' + fmt(r))
-h = P(ZZ, [1, 1, 0, 1])  # x^3 + x + 1
-print('  x^3 + x + 1 at 2 =', ev(ZZ, h, 2), '(not in J)')
-print('  values f(2) mod 5 for f = 5g + (x - 2)k, g, k with small coefficients, all 0:',
-      all(ev(ZZ, add(ZZ, mul(ZZ, P(ZZ, [5]), P(ZZ, list(gc))), mul(ZZ, P(ZZ, [-2, 1]), P(ZZ, list(kc)))), 2) % 5 == 0
+print('\n== The ideal J = (2, x^2 + x + 1) of Z[x]: f is in J when x^2 + x + 1 divides f mod 2')
+F2 = Zmod(2)
+m2 = P(F2, [1, 1, 1])
+q2 = P(ZZ, [1, 1, 1])
+inJ = lambda f: not divmod_poly(F2, P(F2, list(f)), m2)[1]
+print('  x^2 + x + 1 has no root mod 2: values at 0 and 1 are', [ev(F2, m2, c) for c in (0, 1)])
+f = P(ZZ, [1, 0, 0, 1])  # x^3 + 1
+q, r = divmod_poly(ZZ, f, q2)
+print('  x^3 + 1 = (x^2 + x + 1)(' + fmt(q) + ') + ' + fmt(r), '; in J:', inJ(f),
+      '; mod 2 it is (x + 1)(x^2 + x + 1):', mul(F2, P(F2, [1, 1]), m2) == P(F2, [1, 0, 0, 1]))
+h = P(ZZ, [1, 0, 1])  # x^2 + 1
+print('  x^2 + 1 in J:', inJ(h), '; its remainder mod 2 is', fmt(divmod_poly(F2, P(F2, list(h)), m2)[1]))
+print('  2g + (x^2 + x + 1)k lies in J for all g, k of degree < 2 with coefficients -2..2:',
+      all(inJ(add(ZZ, mul(ZZ, P(ZZ, [2]), P(ZZ, list(gc))), mul(ZZ, q2, P(ZZ, list(kc)))))
           for gc in product(range(-2, 3), repeat=2) for kc in product(range(-2, 3), repeat=2)))
+reps = [P(ZZ, [a, b]) for a, b in product(range(2), repeat=2)]
+print('  every f of degree < 5 with coefficients -2..2 differs from exactly one of 0, 1, x, 1 + x by an element of J:',
+      all(sum(inJ(sub(ZZ, P(ZZ, list(c)), t)) for t in reps) == 1 for c in product(range(-2, 3), repeat=5)))
+print('  no two of 0, 1, 2, 3, 4 differ by a multiple of a nonconstant polynomial (differences are nonzero constants)')
+fam = [P(ZZ, [0]), P(ZZ, [1]), P(ZZ, [0, 1]), P(ZZ, [0, 0, 1]), P(ZZ, [0, 0, 0, 1])]
+print('  0, 1, x, x^2, x^3: every difference has a coefficient +-1:',
+      all(any(abs(c) == 1 for c in sub(ZZ, s, t)) for s in fam for t in fam if s != t))
 
 print('\n== Z[sqrt(-5)]: norms a^2 + 5b^2')
 N = lambda a, b: a * a + 5 * b * b
@@ -100,3 +102,18 @@ print('  1 + sqrt-5 divided by 2 is (1/2) + (1/2) sqrt-5, not in Z[sqrt-5]')
 print('  (3, 1 + sqrt-5) also: elements x + y s with x = y mod 3?',
       all((x - y) % 3 == 0 for x, y in {tuple(p + q for p, q in zip(mul5((3, 0), (a, b)), mul5((1, 1), (c, d))))
                                         for a, b, c, d in product(range(-3, 4), repeat=4)}))
+
+print('\n== Checks for the reader')
+phi = lambda m: sum(1 for k in range(1, m + 1) if gcd(k, m) == 1)
+print('  generators of (d) in Z_45 number phi(45/d):',
+      [(d, len(ideals[ideal([d % n])]), phi(n // d)) for d in divs],
+      all(len(ideals[ideal([d % n])]) == phi(n // d) for d in divs),
+      '; total:', sum(phi(n // d) for d in divs))
+alt = P(ZZ, [3, 3, 1])  # x^2 + 3x + 3
+print('  (x^2 + 3x + 3) - (x^2 + x + 1) =', fmt(sub(ZZ, alt, q2)), '; x^2 + 3x + 3 in J:', inJ(alt),
+      '; x in J:', inJ(P(ZZ, [0, 1])), '; (x^2 + x + 1) - (x^2 + 1) =', fmt(sub(ZZ, q2, h)))
+print('  even powers: (1 + x^2)(3 - x^2) =', fmt(mul(ZZ, P(ZZ, [1, 0, 1]), P(ZZ, [3, 0, -1]))),
+      '; x * 1 = x has an odd power')
+print('  (x - 1)(x - 2) =', fmt(mul(QQ, P(QQ, [-1, 1]), P(QQ, [-2, 1]))))
+print('  1 + sqrt-5 prime? N = 6 divides N(2) = 4:', 4 % 6 == 0, '; divides N(3) = 9:', 9 % 6 == 0)
+print('  in Z_45, 23 * 2 mod 45 =', 23 * 2 % 45, '; Bezout for (7, 10): 7*3 + 10*(-2) =', 7 * 3 + 10 * -2)
