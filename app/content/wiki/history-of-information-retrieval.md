@@ -5,41 +5,71 @@ tags: information retrieval, foundations, history
 topic: information-retrieval-foundations
 ---
 
-The methods taught in an information retrieval course were not designed together. Each one answered a specific problem at a specific time, under the constraints of the hardware and the data then available. Inverse document frequency came from a study of why some index terms were more useful than others. BM25 was refined over several years of a shared evaluation. PageRank answered the problem that text matching alone could not separate good web pages from bad ones. Knowing which problem a method was built for explains both why it works and where it fails.
+The methods taught in an information retrieval course were not designed together. Each one answered a specific problem at a specific time, under the constraints of the hardware and the data then available. Inverse document frequency came from a study of why some index terms were more useful than others. BM25 was refined over several years of a shared evaluation. PageRank answered the problem that text matching alone could not separate good web pages from bad ones. So why does a modern search engine look the way it does, and which of its parts are older than the computers it runs on?
 
-This article follows the field through its main problems. It draws on the histories by Sanderson and Croft (2012) and Harman (2019), which give fuller accounts.
+Knowing which problem a method was built for explains both why it works and where it fails. This article reads the history of the field that way, as a sequence of problems, attempts and answers rather than a list of dates. It draws on the histories by Sanderson and Croft (2012) and Harman (2019), which give fuller accounts.
 
-{{figure: timeline.svg | The events described in this article on two time axes, 1928 to 1988 above and 1987 to 2030 below, each marked by the kind of problem it addressed. Notice the long gap between the ranking models of the 1970s and TREC in 1992, the period when the models existed but had not been shown to work at scale, and how closely the web, learned and neural milestones crowd together after it.}}
+First comes the flood of literature that made machines necessary, and the first idea that still survives: counting words. Then the field invents the experiment that decides whether a method works. Next come the ranking models of the 1960s and 1970s, which waited two decades for a test at scale. Finally the web, learned rankers and neural models bring the story to the present. Along the way we ask what each era would have made of the six Arctic documents from [[what-is-information-retrieval|What Information Retrieval Is]].
+
+{{figure: timeline.svg | The events described in this article on two time axes, 1928 to 1988 above and 1987 to 2030 below, each marked by the kind of problem it addressed. Notice the long gap between the ranking models of the 1970s and TREC in 1992: the models existed but had not been shown to work at scale. After TREC, the web, learned and neural milestones crowd together.}}
 
 ## Before computers: too much to read
 
-The problem predates digital computers. Scientific publication grew rapidly in the first half of the twentieth century, and by the end of the Second World War it was clear that researchers could no longer keep up with the literature in their own fields.
+The problem predates digital computers. Scientific publication grew rapidly in the first half of the twentieth century. By the end of the Second World War it was clear that researchers could no longer keep up with the literature in their own fields.
 
-In 1945, Vannevar Bush, who had directed U.S. wartime research, published "As We May Think" in *The Atlantic Monthly*. He described the **memex**, a hypothetical desk "in which an individual stores all his books, records, and communications, and which is mechanized so that it may be consulted with exceeding speed and flexibility." Bush's central criticism was of indexing itself. Libraries filed information alphabetically or by subject, in a single place, and retrieved it by following a classification down a hierarchy. "The human mind does not work that way," he wrote. "It operates by association." The memex would let a reader link any item to any other and save the resulting trails. It was never built, and it anticipated hypertext more than search engines, but it framed the goal: machine support for finding information in a body of material too large to remember.
+In 1945, Vannevar Bush, who had directed U.S. wartime research, published "As We May Think" in *The Atlantic Monthly*. He described the **memex**, a hypothetical desk "in which an individual stores all his books, records, and communications, and which is mechanized so that it may be consulted with exceeding speed and flexibility." Bush's central criticism was of indexing itself. Libraries filed information alphabetically or by subject, in a single place, and retrieved it by following a classification down a hierarchy. "The human mind does not work that way," he wrote. "It operates by association." The memex would let a reader link any item to any other and save the resulting trails. It was never built, and it anticipated hypertext more than search engines. But it framed the goal: machine support for finding information in a body of material too large to remember.
 
-Machines for searching documents already existed. Emanuel Goldberg patented a "statistical machine" in 1931 that searched microfilmed records for a coded pattern using a photoelectric cell (Buckland, 1992). Bush himself had built a microfilm "rapid selector" at MIT before the war. Calvin Mooers developed **Zatocoding**, a system of edge-notched cards on which several descriptors were superimposed in a single coded field, and around 1950 he gave the field its name: *information retrieval*. These systems were mechanical, but they established that retrieval meant matching a request against a representation of each document, not reading the documents themselves.
+Machines for searching documents already existed:
+
+- Emanuel Goldberg patented a "statistical machine" in 1931 that searched microfilmed records for a coded pattern using a photoelectric cell (Buckland, 1992).
+- Bush himself had built a microfilm "rapid selector" at MIT before the war.
+- Calvin Mooers developed **Zatocoding**, a system of edge-notched cards on which several descriptors were superimposed in a single coded field. Around 1950 he gave the field its name: *information retrieval*.
+
+These systems were mechanical, but they established that retrieval meant matching a request against a representation of each document, not reading the documents themselves. Who should make the representation, a human indexer or the machine?
 
 ## Counting words
 
-The first ideas that still appear in modern systems came from Hans Peter Luhn at IBM in the late 1950s. Luhn (1957) proposed that the frequency of a word in a document indicates how important the word is to it, and that a request could be matched against documents by the overlap of their words, with no human indexer in between. In 1958 he applied the same statistics to produce abstracts automatically. That paper included an observation that later reappeared as stop-word removal and term weighting: the most frequent words in a text, such as articles and prepositions, carry little meaning, the rarest words are too rare to be reliable, and the significant words lie in between. [[term-statistics|Term statistics]] sets this band against the word-frequency distribution of a real collection.
+The first ideas that still appear in modern systems came from Hans Peter Luhn at IBM in the late 1950s. Luhn (1957) proposed that the frequency of a word in a document indicates how important the word is to it. A request could then be matched against documents by the overlap of their words, with no human indexer in between.
 
-Luhn also proposed **selective dissemination of information** (1958): each reader's interests would be stored as a profile, and new documents would be matched against all profiles as they arrived. This is information filtering, the standing-query counterpart of search that underlies alerting services and news feeds today.
+In 1958 he applied the same statistics to produce abstracts automatically. That paper included an observation that later reappeared as stop-word removal and term weighting. The most frequent words in a text, such as articles and prepositions, carry little meaning. The rarest words are too rare to be reliable. The significant words lie in between. [[term-statistics|Term statistics]] sets this band against the word-frequency distribution of a real collection.
 
-A different line of thought appeared at the same time. Maron and Kuhns (1960) argued that a system cannot know with certainty whether a document is relevant, so it should estimate the *probability* of relevance and rank documents by that estimate. The idea would take another fifteen years to develop into working models.
+Luhn also proposed **selective dissemination of information** (1958). Each reader's interests would be stored as a profile, and new documents would be matched against all profiles as they arrived. This is information filtering, the standing-query counterpart of search that underlies alerting services and news feeds today.
+
+A different line of thought appeared at the same time. Maron and Kuhns (1960) argued that a system cannot know with certainty whether a document is relevant. It should therefore estimate the *probability* of relevance and rank documents by that estimate. The idea would take another fifteen years to develop into working models.
+
+Applied to the six Arctic documents, word-overlap matching gives the count ranking: A and B first with three query words each, the useful D last with none. Luhn made indexing automatic, but not yet demonstrably good.
 
 ## Does any of this work?
 
-By the late 1950s many indexing methods had been proposed: controlled vocabularies, faceted classification, keyword systems, and statistical methods. There was no reliable way to tell which was best. Librarians and documentalists argued from experience and principle.
+By the late 1950s many indexing methods had been proposed: controlled vocabularies, faceted classification, keyword systems and statistical methods. There was no reliable way to tell which was best. Librarians and documentalists argued from experience and principle.
 
-Cyril Cleverdon, librarian at the College of Aeronautics in Cranfield, England, set out to settle the question experimentally. The **Cranfield experiments**, run in two rounds from the late 1950s to the mid-1960s, created a collection of documents, a set of questions, and for each question a judgment of which documents were relevant to it. Different indexing languages could then be compared by how well they retrieved the documents judged relevant, measured by **recall** (the fraction of relevant documents retrieved) and **precision** (the fraction of retrieved documents that were relevant).
+Cyril Cleverdon, librarian at the College of Aeronautics in Cranfield, England, set out to settle the question experimentally. The **Cranfield experiments** ran in two rounds from the late 1950s to the mid-1960s. They created three things:
 
-The results surprised the field. In the second round of experiments, on a collection of 1,400 papers in aeronautics, simple indexing using single words taken from the documents performed as well as or better than elaborate controlled vocabularies built by experts (Cleverdon, 1967). The finding was resisted for years, but it justified automatic indexing, and the method outlasted the result. A test collection of documents, queries, and relevance judgments, together with a measure computed from them, remains the basic instrument of the field. The [[retrieval-evaluation|evaluation topic]] describes it in detail.
+- a collection of documents;
+- a set of questions;
+- for each question, a judgment of which documents were relevant to it.
+
+Different indexing languages could then be compared by how well they retrieved the documents judged relevant. The measures were **recall** (the fraction of relevant documents retrieved) and **precision** (the fraction of retrieved documents that were relevant), now covered in [[precision-and-recall|precision and recall]].
+
+**Check your understanding.** The second round used a collection of 1,400 papers in aeronautics. It compared elaborate controlled vocabularies, built by experts, with simple indexing by single words taken from the documents. Before reading on, predict which did better.
+
+The results surprised the field. Simple single-word indexing performed as well as or better than the expert vocabularies (Cleverdon, 1967). The finding was resisted for years, but it justified automatic indexing, and the method outlasted the result. A test collection of documents, queries and relevance judgments, together with a measure computed from them, remains the basic instrument of the field. The [[retrieval-evaluation|evaluation topic]] describes it in detail, and [[relevance|Relevance]] describes the simplified notion of relevance the experiments built in.
 
 ## Boolean systems in practice
 
-The first large operational systems used **Boolean retrieval**: a query combines terms with AND, OR, and NOT, and the system returns exactly the documents that satisfy the expression. The U.S. National Library of Medicine's MEDLARS began batch searching of the medical literature in 1964 and went online as MEDLINE in 1971. Lockheed's Dialog service opened commercially in 1972, LEXIS began full-text legal search in 1973, and Westlaw followed in 1975.
+The first large operational systems used **Boolean retrieval**. A query combines terms with AND, OR and NOT, and the system returns exactly the documents that satisfy the expression. The milestones came quickly:
 
-Boolean retrieval suited these settings. Searches were run by trained intermediaries, typically librarians, who could build long and precise queries. Results were predictable and could be explained, and the computers of the time could evaluate set operations on sorted lists efficiently. The model's weaknesses were also clear. It offers no ranking, so a query either returns too many documents to read or too few to be useful, and the searcher adjusts the query by trial and error. A document that satisfies four of five ANDed terms is excluded entirely.
+- the U.S. National Library of Medicine's MEDLARS began batch searching of the medical literature in 1964 and went online as MEDLINE in 1971;
+- Lockheed's Dialog service opened commercially in 1972;
+- LEXIS began full-text legal search in 1973, and Westlaw followed in 1975.
+
+Boolean retrieval suited these settings. Searches were run by trained intermediaries, typically librarians, who could build long and precise queries. Results were predictable and could be explained. The computers of the time could evaluate set operations on sorted lists efficiently.
+
+The model's weaknesses were also clear. It offers no ranking, so a query either returns too many documents to read or too few to be useful, and the searcher adjusts the query by trial and error. A document that satisfies four of five ANDed terms is excluded entirely.
+
+**Check your understanding.** What would one of these systems have returned for the thesis student's query, `climate AND arctic AND biodiversity`, on the six Arctic documents?
+
+A and B, unordered: precision 0.50 and recall 0.33, as the earlier article computed. The useless A has all three words; C and D are excluded outright. A trained searcher would rewrite the query, perhaps with ORs of synonyms, and try again.
 
 Professional searchers kept Boolean retrieval for decades after ranked alternatives appeared, for reasons described in [[search-in-professional-domains|search in professional domains]]. The [[boolean-retrieval|Boolean retrieval topic]] covers the model and its query processing.
 
@@ -47,39 +77,71 @@ Professional searchers kept Boolean retrieval for decades after ranked alternati
 
 While commercial systems used Boolean retrieval, researchers developed models that score every document and rank the results.
 
-The longest-running effort was Gerard Salton's **SMART** system, begun at Harvard in the early 1960s and continued at Cornell from 1965. SMART was an experimental platform, not a product, and over three decades it was used to test term weighting, document length normalization, relevance feedback, and clustering on the test collections of the day. From it came the **vector space model**: documents and queries are represented as vectors of term weights, and documents are ranked by the similarity of their vectors to the query vector, typically the cosine of the angle between them (Salton, Wong, and Yang, 1975). Partial matching followed naturally, since a document missing one query term could still rank highly. J. J. Rocchio's **relevance feedback** method (1971), developed within SMART, moved the query vector toward documents the user marked relevant and away from those marked nonrelevant.
+The longest-running effort was Gerard Salton's **SMART** system, begun at Harvard in the early 1960s and continued at Cornell from 1965. SMART was an experimental platform, not a product. Over three decades it was used to test term weighting, document length normalization, relevance feedback and clustering on the test collections of the day.
 
-The weights mattered as much as the model. Karen Spärck Jones (1972) observed that a term occurring in many documents is a poor discriminator, and proposed weighting terms by a decreasing function of the number of documents containing them. Combined with Luhn's within-document frequency, this **inverse document frequency** became [[tf-idf|TF-IDF]] weighting, which remains the most widely known term weighting scheme in the field.
+From SMART came the **vector space model** (Salton, Wong, and Yang, 1975). Documents and queries are represented as vectors of term weights, and documents are ranked by the similarity of their vectors to the query vector, typically the cosine of the angle between them. Partial matching followed naturally, since a document missing one query term could still rank highly. J. J. Rocchio's **relevance feedback** method (1971), developed within SMART, moved the query vector toward documents the user marked relevant and away from those marked nonrelevant.
 
-The probabilistic line matured in the same decade. Stephen Robertson and Karen Spärck Jones (1976) derived term weights from the probability that a term appears in relevant and nonrelevant documents, the model now called the [[binary-independence-model|Binary Independence Model]]. Robertson (1977) stated the [[probability-ranking-principle|Probability Ranking Principle]], which shows that ranking by probability of relevance is optimal under stated assumptions. C. J. van Rijsbergen's textbook (1979) collected these results. By 1980 the main families of ranking models existed, but they had been tested only on collections of a few thousand documents, and practitioners doubted that results from such small collections would carry over to operational systems with millions of documents.
+The weights mattered as much as the model. Karen Spärck Jones (1972) observed that a term occurring in many documents is a poor discriminator. She proposed weighting terms by a decreasing function of the number of documents containing them. Combined with Luhn's within-document frequency, this **inverse document frequency** became [[tf-idf|TF-IDF]] weighting, which remains the most widely known term weighting scheme in the field.
+
+**Check your understanding.** Among the six Arctic documents, which of the three query words would inverse document frequency weight least?
+
+*Arctic*. It occurs in four of the six documents (A, B, C and F), while *climate* and *biodiversity* occur in three each. It is the least able to tell documents apart, so it counts least. Note what weighting cannot do, though: D contains none of the three words, so no weights lift it.
+
+The probabilistic line matured in the same decade:
+
+- Stephen Robertson and Karen Spärck Jones (1976) derived term weights from the probability that a term appears in relevant and nonrelevant documents. The model is now called the [[binary-independence-model|Binary Independence Model]].
+- Robertson (1977) stated the [[probability-ranking-principle|Probability Ranking Principle]], which shows that ranking by probability of relevance is optimal under stated assumptions.
+- C. J. van Rijsbergen's textbook (1979) collected these results.
+
+By 1980 the main families of ranking models existed. But they had been tested only on collections of a few thousand documents. Practitioners doubted that such results would carry over to operational systems with millions of documents.
 
 ## Scale and a common benchmark
 
-The doubt began to be answered in 1992, when the U.S. National Institute of Standards and Technology (NIST), with DARPA, started the **Text REtrieval Conference** (TREC) under Donna Harman. TREC distributed a collection of about two gigabytes of newswire and government documents, far larger than any previous test collection, with new topics each year. Participating groups ran their systems on the same topics and submitted rankings. NIST then assembled relevance judgments by pooling the top-ranked documents from all submissions.
+The doubt began to be answered in 1992. That year the U.S. National Institute of Standards and Technology (NIST), with DARPA, started the **Text REtrieval Conference** (TREC) under Donna Harman. TREC distributed a collection of about two gigabytes of newswire and government documents, far larger than any previous test collection, with new topics each year. Participating groups ran their systems on the same topics and submitted rankings. NIST then assembled relevance judgments by pooling the top-ranked documents from all submissions.
 
-TREC changed how research was done. Systems could be compared directly, ideas that worked spread quickly between groups, and results were obtained at a realistic scale. Voorhees and Harman (2005) report that the effectiveness of participating systems roughly doubled over TREC's first several years. One of the most durable results came from City University London, where Robertson, Walker, and colleagues refined their Okapi system over successive TRECs. The ranking function they reported at TREC-3, **[[okapi-bm25|BM25]]**, added term frequency saturation and document length normalization to the probabilistic weights of the 1970s (Robertson et al., 1995). It remains a standard baseline, and in 2016 it became the default similarity in Apache Lucene, the library underneath Elasticsearch and Solr.
+TREC changed how research was done. Systems could be compared directly, ideas that worked spread quickly between groups, and results were obtained at a realistic scale. Voorhees and Harman (2005) report that the effectiveness of participating systems roughly doubled over TREC's first several years.
 
-TREC also widened the field through **tracks** for specific tasks: filtering, cross-language retrieval, spoken documents, question answering, web search, and later medical, legal, and conversational search. Many tracks created test collections that are still in use, and several founded research areas of their own.
+One of the most durable results came from City University London. There Robertson, Walker and colleagues refined their Okapi system over successive TRECs. The ranking function they reported at TREC-3, **[[okapi-bm25|BM25]]**, added term frequency saturation and document length normalization to the probabilistic weights of the 1970s (Robertson et al., 1995). It remains a standard baseline. In 2016 it became the default similarity in Apache Lucene, the library underneath Elasticsearch and Solr.
+
+TREC also widened the field through **tracks** for specific tasks: filtering, cross-language retrieval, spoken documents, question answering, web search, and later medical, legal and conversational search. Many tracks created test collections that are still in use, and several founded research areas of their own.
+
+The newswire writers in TREC's collections had no reason to care where a search engine ranked them. The authors of the next great collection did.
 
 ## The web
 
-The web raised retrieval to a new scale and introduced a problem the field had not faced: documents written to be found. Early web search engines such as Lycos, Excite, and AltaVista (1994–1995) indexed tens of millions of pages and ranked them mostly by text matching. Two difficulties quickly appeared. Short queries matched huge numbers of pages, and text-matching scores could not separate an authoritative page from an obscure or deceptive one. Page authors also learned that repeating popular terms raised their rankings, which made spam a permanent part of web retrieval.
+The web raised retrieval to a new scale and introduced a problem the field had not faced: documents written to be found. Early web search engines such as Lycos, Excite and AltaVista (1994–1995) indexed tens of millions of pages and ranked them mostly by text matching. Two difficulties quickly appeared. Short queries matched huge numbers of pages, and text-matching scores could not separate an authoritative page from an obscure or deceptive one. Page authors also learned that repeating popular terms raised their rankings, which made spam a permanent part of web retrieval.
 
-The answer was to use the structure of the web itself. A hyperlink can be read as a judgment by one author that another page is worth visiting. Jon Kleinberg's HITS algorithm (1999) gave each page in the neighborhood of a query's results two scores: a good **authority** is linked to by good hubs, and a good **hub** links to good authorities, each score defined recursively through the other. Sergey Brin and Lawrence Page's **PageRank** (Brin and Page, 1998) instead assigned every page a single, query-independent score, the long-run probability that a random surfer following links visits it, so that links from high-ranking pages count for more. Google combined PageRank with text matching and with **anchor text**, the words of links pointing to a page, which often describe it better than the page describes itself. The [[web-crawling|web crawling topic]] covers how such collections are gathered and the [[pagerank|PageRank article]] covers link analysis.
+The answer was to use the structure of the web itself. A hyperlink can be read as a judgment by one author that another page is worth visiting. Two algorithms built on that reading:
 
-The web also brought query logs. A search engine serving millions of people records which queries they issue, which results they click, and when they reformulate. These logs provided a new source of evidence about relevance, and at a scale no assessor pool could match.
+- Jon Kleinberg's **HITS** algorithm (1999) gave each page in the neighborhood of a query's results two scores. A good **authority** is linked to by good hubs, and a good **hub** links to good authorities, each score defined recursively through the other.
+- Sergey Brin and Lawrence Page's **PageRank** (Brin and Page, 1998) instead assigned every page a single, query-independent score: the long-run probability that a random surfer following links visits it. Links from high-ranking pages therefore count for more.
+
+Google combined PageRank with text matching and with **anchor text**, the words of links pointing to a page, which often describe it better than the page describes itself. The [[web-crawling|web crawling topic]] covers how such collections are gathered and the [[pagerank|PageRank article]] covers link analysis.
+
+The web also brought query logs. A search engine serving millions of people records which queries they issue, which results they click, and when they reformulate. These logs provided a new source of evidence about relevance, at a scale no assessor pool could match.
 
 Statistical **[[language-models-for-retrieval|language models]]** for retrieval appeared in the same period (Ponte and Croft, 1998). Instead of estimating the probability of relevance, they rank documents by the probability that a language model estimated from the document would generate the query. This gave the field a third principled family of models alongside vector space and probabilistic relevance.
 
 ## Learning to rank
 
-By the 2000s, web search engines used hundreds of signals: several text-matching scores for different fields, link-based authority, freshness, URL structure, click statistics, and spam indicators. Combining them by hand-tuned formulas did not scale. **[[learning-to-rank|Learning to rank]]** treats the combination as a supervised machine learning problem: given queries, documents represented as feature vectors, and relevance labels, learn a function that orders documents well. Early work dates to Fuhr (1989), but the approach became standard in industry in the mid-2000s with methods such as RankNet (Burges et al., 2005) and the gradient-boosted tree rankers that followed it. Liu (2009) surveys the methods. The classical models did not disappear; their scores became features in the learned ranker.
+By the 2000s, web search engines used hundreds of signals: several text-matching scores for different fields, link-based authority, freshness, URL structure, click statistics and spam indicators. Combining them by hand-tuned formulas did not scale.
+
+**[[learning-to-rank|Learning to rank]]** treats the combination as a supervised machine learning problem. Given queries, documents represented as feature vectors, and relevance labels, it learns a function that orders documents well. Early work dates to Fuhr (1989). The approach became standard in industry in the mid-2000s, with methods such as RankNet (Burges et al., 2005) and the gradient-boosted tree rankers that followed it. Liu (2009) surveys the methods. The classical models did not disappear; their scores became features in the learned ranker.
 
 ## Neural retrieval
 
-The most recent shift replaces hand-designed representations with learned ones. Word embeddings, which came into wide use after word2vec (Mikolov et al., 2013) made them cheap to train on large corpora, represented words as vectors in which related words lie close together, offering a partial answer to vocabulary mismatch. In 2019, Nogueira and Cho showed that the pretrained language model BERT, fine-tuned to judge whether a passage answers a query, substantially outperformed previous methods at re-ranking candidates retrieved by BM25. **Dense retrieval** followed: queries and documents are each encoded as a single vector, and retrieval becomes a nearest-neighbor search in that vector space (Karpukhin et al., 2020). Unlike the re-ranker, which reads the query and passage together, this design encodes documents independently of any query, so their vectors can be computed and indexed in advance. **Retrieval-augmented generation** connects retrieval to large language models, which answer a question by reading passages a retriever has supplied (Lewis et al., 2020).
+The most recent shift replaces hand-designed representations with learned ones. It came in four steps:
 
-These methods have not made the classical ones obsolete. On the BEIR benchmark, which tests systems on collections different from those they were trained on, BM25 remained competitive with, and on several collections better than, the dense retrievers of the time (Thakur et al., 2021). Production systems commonly use a fast lexical method to retrieve candidates and a neural model to re-rank them.
+- **Word embeddings** came into wide use after word2vec (Mikolov et al., 2013) made them cheap to train on large corpora. They represent words as vectors in which related words lie close together, a partial answer to vocabulary mismatch.
+- **Neural re-ranking.** In 2019, Nogueira and Cho showed that the pretrained language model BERT, fine-tuned to judge whether a passage answers a query, substantially outperformed previous methods at re-ranking candidates retrieved by BM25.
+- **Dense retrieval** followed. Queries and documents are each encoded as a single vector, and retrieval becomes a nearest-neighbor search in that vector space (Karpukhin et al., 2020). Unlike the re-ranker, which reads the query and passage together, this design encodes documents independently of any query, so their vectors can be computed and indexed in advance.
+- **Retrieval-augmented generation** connects retrieval to large language models, which answer a question by reading passages a retriever has supplied (Lewis et al., 2020).
+
+Learned representations give the history a new, automatic route to the Arctic document D, which contains none of the query words. Earlier methods could reach it only through a human indexer's subject headings, or through query expansion if D happened to share the added words. A model trained on enough text can, in principle, place *polar bears losing sea-ice habitat* near *Arctic biodiversity* without either.
+
+**Check your understanding.** If dense retrieval can match meaning rather than words, is BM25 now obsolete?
+
+It is not. The BEIR benchmark tests systems on collections different from those they were trained on. There BM25 remained competitive with, and on several collections better than, the dense retrievers of the time (Thakur et al., 2021). Production systems commonly use a fast lexical method to retrieve candidates and a neural model to re-rank them.
 
 ## Problems, answers, and where they are taught
 
@@ -99,17 +161,23 @@ The history can be read backwards as a guide to the course. Each row below pairs
 | Hundreds of signals are too many to combine by hand | Learn the combination from judged examples (learning to rank, from Fuhr, 1989) | [[learning-to-rank|Learning to rank]] (planned) |
 | Words differ even when meanings match | Learned vector representations and dense retrieval (2013 onward) | [[topic-modeling|Topic modeling]] covers the earlier, latent-semantic form |
 
-The course retraces much of this sequence, with one large exception: evaluation, which came early in history, is taught after the first ranking models, once there are rankings to compare. Reading each method as the answer to a problem its predecessor could not solve is often the quickest way into it.
+The course retraces much of this sequence, with one large exception. Evaluation, which came early in history, is taught after the first ranking models, once there are rankings to compare. Reading each method as the answer to a problem its predecessor could not solve is often the quickest way into it.
 
 ## Patterns in the history
 
 Three patterns run through this history and recur throughout the course.
 
-**Ideas accumulate.** New methods rarely replace old ones. They absorb them. Boolean operators survive in advanced-search interfaces and in the filters of every product search. Luhn's term frequency and Spärck Jones's inverse document frequency survive in BM25, which survives as the first stage of neural pipelines and as a feature in learned rankers. Salton's vectors reappear, learned instead of counted, as dense embeddings. Studying the older methods explains the parts of current systems.
+**Ideas accumulate.** New methods rarely replace old ones. They absorb them. Boolean operators survive in advanced-search interfaces and in the filters of every product search. Luhn's term frequency and Spärck Jones's inverse document frequency survive in BM25. BM25 in turn survives as the first stage of neural pipelines and as a feature in learned rankers. Salton's vectors reappear, learned instead of counted, as dense embeddings. Studying the older methods explains the parts of current systems.
 
-**Progress follows evaluation.** Ranked retrieval models existed for twenty years before TREC showed at scale that they worked, and learned rankers became practical when query logs supplied training data. The major advances in the field came when a new idea, a way to test it, and the computing resources to apply it became available at the same time.
+**Progress follows evaluation.** Ranked retrieval models existed for twenty years before TREC showed at scale that they worked, and learned rankers became practical when query logs supplied training data. The major advances came when a new idea, a way to test it, and the computing to apply it arrived together.
 
-**Formal structure meets uncertain language.** Each model imposes some structure on text, whether logic, geometry, probability, or a learned vector space, and each eventually encounters the ambiguity of natural language that the structure does not capture. Rule-based linguistic methods lost to statistical ones, statistical methods could not handle synonymy, and neural methods match meaning more flexibly but are harder to explain and can reproduce the biases of their training data. No approach has made the [[relevance|relevance]] problem disappear, and each new one has had to be judged by the same experimental method that Cleverdon introduced in the 1960s.
+**Formal structure meets uncertain language.** Each model imposes some structure on text, whether logic, geometry, probability or a learned vector space. Each eventually encounters the ambiguity of natural language that the structure does not capture. Rule-based linguistic methods lost to statistical ones, and statistical methods could not handle synonymy. Neural methods match meaning more flexibly but are harder to explain and can reproduce the biases of their training data. No approach has made the [[relevance|relevance]] problem disappear, and each new one has had to be judged by the same experimental method that Cleverdon introduced in the 1960s.
+
+## What we have learned
+
+The field's methods arrived as answers to a sequence of problems. Too much literature led to Luhn's word counting, and the question of what works to Cranfield's test collections. Boolean retrieval's all-or-nothing answers led to ranking models, which waited until TREC to be tested at scale. The web led to link analysis and learning to rank, and vocabulary mismatch to learned representations. Learned representations opened an automatic route to the Arctic document that shares no words with the query, and the older methods live on inside them.
+
+Nearly every idea in this history now sits inside a working search engine. Luhn's counts are in the index, Spärck Jones's weights in the scoring, and Cranfield's method in the evaluation loop. How do those parts fit together? The next article, [[search-engine-architecture|The Architecture of a Search Engine]], follows four short documents through a complete engine.
 
 ## References
 

@@ -11,7 +11,7 @@ as in ../indexing/README.md).
     python review_strategy.py     # concept-block Boolean strategies on 30 invented citations
     python scale_arithmetic.py    # index size for 10^9 documents, shards and replicas, bytes moved, fan-out
     python shard_statistics.py    # shard-local vs global idf on Reuters-21578 (30 random splits)
-    python worked_examples.py     # what-is-IR six-document example and scan arithmetic; relevance
+    python worked_examples.py     # what-is-IR six-document example (AND, OR, count) and scan arithmetic; relevance
                                   # two-assessor and click-preference examples; web-search MMR,
                                   # funnel and latency budget (writes data/worked_examples.json)
 

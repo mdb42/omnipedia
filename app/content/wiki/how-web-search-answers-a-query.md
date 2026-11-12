@@ -5,15 +5,23 @@ tags: information retrieval, web search, query processing, ranking
 topic: information-retrieval-foundations
 ---
 
-Two queries typed into a web search engine a second apart can need entirely different treatment. `facebook` is almost certainly a request to go to one particular website, and the best result page has exactly one useful link at the top. `best budget smartphone` asks for a comparison of current products, and a page that was the best answer two years ago is now a poor one. `barack obama biography` asks for stable facts from an authoritative source, and freshness hardly matters. A web search engine must recognize which kind of request it has received, retrieve candidates from an index of billions of pages, rank them using evidence of very different kinds, and return a page of results, typically in a few hundred milliseconds.
+Two queries typed into a web search engine a second apart can need entirely different treatment. The query `facebook` is almost certainly a request to go to one particular website, and the best result page has exactly one useful link at the top. The query `best budget smartphone` asks for a comparison of current products, and a page that was the best answer two years ago is now a poor one. The query `barack obama biography` asks for stable facts from an authoritative source, and freshness hardly matters. And the query `jaguar` could mean an animal or a car. How does one engine, in a few hundred milliseconds, tell these requests apart and answer each one well from an index of billions of pages?
 
-This article follows a single query through that process. It builds on the general [[search-engine-architecture|architecture of a search engine]], adding what is specific to the web: short and ambiguous queries, an adversarial collection, and signals from links and user behavior that a closed collection does not have. The [[search-at-scale|next article]] covers how the same process is distributed across thousands of machines.
+A web search engine must recognize which kind of request it has received and retrieve candidates from that index. It must then rank them using evidence of very different kinds and return a page of results. This article follows a single query through that process. It builds on [[search-engine-architecture|The Architecture of a Search Engine]], whose four Arctic documents showed the stages on a collection small enough to compute by hand. Here we add what is specific to the web: short and ambiguous queries, an adversarial collection, and signals from links and user behavior that a closed collection does not have.
+
+The route follows the query. First we ask who is asking and what for, since the kind of need decides the ranking. Then we follow the query as it is corrected and rewritten, and as it physically travels through a data center. Next come candidate retrieval and ranking with many signals, with the arithmetic that forces ranking into stages. Finally we assemble the results page, where duplicates are removed and `jaguar` gets a diverse answer, and we see how the page itself becomes evidence for the next query.
 
 ## Who is asking, and what for
 
 ### Short queries, quick decisions
 
-Studies of search logs established early what web queries look like. In an analysis of about a billion search requests to AltaVista, Silverstein, Henzinger, Marais, and Moricz (1999) found that distinct queries averaged 2.35 terms. For 85 percent of queries, only the first page of results was requested, and most sessions contained a single query. Later studies of other engines found similar figures. Query lengths have grown somewhat since, especially with spoken and conversational queries, but the core pattern holds. A query is a few words, most people read only the top of the results, and the system has a single chance to get the first few results right.
+Studies of search logs established early what web queries look like. In an analysis of about a billion search requests to AltaVista, Silverstein, Henzinger, Marais, and Moricz (1999) found three things:
+
+- distinct queries averaged 2.35 terms;
+- for 85 percent of queries, only the first page of results was requested;
+- most sessions contained a single query.
+
+Later studies of other engines found similar figures. Query lengths have grown somewhat since, especially with spoken and conversational queries, but the core pattern holds. A query is a few words, most people read only the top of the results, and the system has a single chance to get the first few results right.
 
 Two consequences follow. First, the system must infer most of the need, because the query states little of it. Second, ranking quality at the top of the list matters far more than quality deeper down. Evaluation measures for web search, introduced in [[retrieval-evaluation|evaluation]], weight the top positions heavily for this reason.
 
@@ -25,19 +33,27 @@ Andrei Broder (2002) classified web queries by the need behind them:
 - **Informational** queries seek information assumed to exist on one or more pages: `how do vaccines work`, `causes of the 1929 crash`. Several pages may serve the need, and the user may read more than one.
 - **Transactional** queries seek a site where something further will be done: shopping, downloading, booking, or using a service. `buy running shoes` and `convert pdf to word` are transactional.
 
-Broder estimated the proportions from a survey of AltaVista users and from a sample of its query log: informational queries were the largest group, navigational queries made up roughly a fifth to a quarter, and transactional queries most of the remainder. Rose and Levinson (2004) refined the taxonomy with subcategories, such as informational queries that ask for advice or for a list.
+Broder estimated the proportions from a survey of AltaVista users and from a sample of its query log. Informational queries were the largest group, navigational queries made up roughly a fifth to a quarter, and transactional queries most of the remainder. Rose and Levinson (2004) refined the taxonomy with subcategories, such as informational queries that ask for advice or for a list.
 
-The taxonomy matters because each intent calls for a different ranking. A navigational query is served by the one official site, and showing ten different pages would be worse than showing that one at the top. An informational query is served by several good sources, often from different perspectives. A transactional query is served by pages where the action can actually be completed. Modern engines classify queries along many more dimensions: whether a query wants fresh content, local results, images, a product, or a direct answer. These classifications decide which ranking signals carry the most weight and which kinds of results appear on the page.
+**Check your understanding.** Which kind is the thesis student's query from [[what-is-information-retrieval|What Information Retrieval Is]], `climate arctic biodiversity`? And what does that imply for the results page?
+
+It is informational: no single site is the answer, and the student will want to read several sources. So the engine should fill the top of the page with several good, different documents, not one official site.
+
+The taxonomy matters because each intent calls for a different ranking. A navigational query is served by the one official site, and showing ten different pages would be worse than showing that one at the top. An informational query is served by several good sources, often from different perspectives. A transactional query is served by pages where the action can actually be completed.
+
+Modern engines classify queries along many more dimensions: whether a query wants fresh content, local results, images, a product, or a direct answer. These classifications decide which ranking signals carry the most weight and which kinds of results appear on the page.
+
+Knowing the intent is half of understanding a query. The other half is reading its words correctly, which often means changing them.
 
 ## Understanding the query
 
-Before the index is consulted, the query is analyzed and often altered. The analysis begins with normalization compatible with that applied to documents, as described in the [[search-engine-architecture|architecture article]]: tokenization, case folding, and a matching treatment of word variants. Web engines then go further.
+Before the index is consulted, the query is analyzed and often altered. The analysis begins with normalization compatible with that applied to documents, as described in the [[search-engine-architecture|architecture article]]: [[tokenization|tokenization]], case folding, and a matching treatment of word variants. Web engines then go further.
 
-**Spelling correction.** A large fraction of queries contain misspellings. Query logs provide the best evidence for correcting them, since a misspelled query that users frequently retype in one particular corrected form reveals its own correction. Cucerzan and Brill (2004) built a spelling corrector of this kind from query logs rather than a dictionary, which also handled names and new terms that no dictionary contains. [[spelling-correction|Spelling correction and phonetic matching]] covers the edit-distance and k-gram methods behind spelling correction.
+**Spelling correction.** A large fraction of queries contain misspellings. Query logs provide the best evidence for correcting them. A misspelled query that users frequently retype in one particular corrected form reveals its own correction. Cucerzan and Brill (2004) built a spelling corrector of this kind from query logs rather than a dictionary, which also handled names and new terms that no dictionary contains. [[spelling-correction|Spelling correction and phonetic matching]] covers the edit-distance and k-gram methods behind spelling correction.
 
-**Recognizing structure.** The engine identifies phrases (`new york times`), named entities (people, places, products), and operators the user typed explicitly, such as quotation marks or a minus sign. Stop words need care here. Most stop words can be ignored in matching, but some queries consist mostly of them. `the who` names a band and `to be or not to be` is a quotation, and dropping the stop words destroys both.
+**Recognizing structure.** The engine identifies phrases (`new york times`), named entities (people, places, products), and operators the user typed explicitly, such as quotation marks or a minus sign. [[stop-words|Stop words]] need care here. Most stop words can be ignored in matching, but some queries consist mostly of them. The query `the who` names a band, and `to be or not to be` is a quotation. Dropping the stop words destroys both.
 
-**Expansion and rewriting.** The engine may add terms the user did not type, such as morphological variants, synonyms (`nyc` and `new york city`), and expansions of abbreviations. Jones, Rey, Madani, and Greiner (2006) showed that query logs can also supply substitutions: when users often follow one query with another, the second is a candidate rewrite of the first.
+**Expansion and rewriting.** The engine may add terms the user did not type, such as morphological variants, synonyms (`nyc` and `new york city`), and expansions of abbreviations. Jones, Rey, Madani, and Greiner (2006) showed that query logs can also supply substitutions. When users often follow one query with another, the second is a candidate rewrite of the first.
 
 How visibly the engine changes the query is itself a design decision. There are three common choices:
 
@@ -45,23 +61,43 @@ How visibly the engine changes the query is itself a design decision. There are 
 2. **Rewrite with notice.** The engine runs the corrected query and says so ("Showing results for ..."), with a link to run the original instead. This is appropriate when the engine is confident, as with an obvious misspelling.
 3. **Rewrite silently.** The engine expands or alters the query without telling the user. A query for `nj tax return` may also match pages that say *New Jersey tax return*. Silent rewriting is appropriate only when the expansion is very unlikely to change the meaning, because a user who cannot see the change cannot correct it.
 
+**Check your understanding.** Which of the three policies fits the query `arctic climat warmng`?
+
+The second. *warmng* matches nothing in the index, and the correction *warming* is one insertion away, so the engine can be confident. Running the corrected query and saying so lets the user undo it if the guess was wrong. This site's own engine does exactly that, as the [[search-engine-architecture|architecture article]] traces.
+
 The trade-off is the familiar one between recall and precision, applied at the scale of an entire query. Each added term or substitution finds more pages, and each risks drifting from what the user meant.
+
+The query is now ready to be answered. Before following it into the index, it helps to see where that index physically is.
 
 ## Where the query physically goes
 
-Before following the query through ranking, it helps to see the machines it passes through. A widely cited public account of a large engine's serving path is the one Google engineers gave in 2003 (Barroso, Dean, and Hölzle, 2003, pp. 22–23). When a user submits a query, the browser's DNS lookup is answered by a load-balancing system that picks one of several clusters around the world, taking into account the user's distance from each and the capacity each has free. From then on the query stays inside that cluster. A hardware load balancer passes it to one of many identical web servers, which coordinates everything else and finally formats the results page.
+A widely cited public account of a large engine's serving path is the one Google engineers gave in 2003 (Barroso, Dean, and Hölzle, 2003, pp. 22–23). When a user submits a query, the browser's DNS lookup is answered by a load-balancing system. It picks one of several clusters around the world, taking into account the user's distance from each and the capacity each has free. From then on the query stays inside that cluster. A hardware load balancer passes it to one of many identical web servers, which coordinates everything else and finally formats the results page.
 
-{{figure: query-serving.svg | The path of a query through a web search engine, as described by Barroso, Dean, and Hölzle (2003). DNS picks a cluster, a load balancer picks a web server, and the web server runs two phases: index servers, one pool per shard, return their best document identifiers, and document servers turn the merged top identifiers into titles, URLs and snippets. A spell checker and an ad server work on the same query in parallel.}}
+{{figure: query-serving.svg | The path of a query through a web search engine, as described by Barroso, Dean, and Hölzle (2003). DNS picks a cluster and a load balancer picks a web server. The web server then runs two phases: index servers, one pool per shard, return their best document identifiers, and document servers turn the merged top identifiers into titles, URLs and snippets. Notice that the document servers are reached only after ranking, and only for the winners; a spell checker and an ad server work on the same query in parallel.}}
 
-Query execution then has two phases. In the first, the query goes to the **index servers**. The index is too large for one machine, so it is split into **shards**, each holding the complete inverted index for a random subset of the documents, and each shard is served by a pool of identical replicas. One replica of every shard receives the query, intersects the postings lists of the query words for its own documents, scores the matches, and returns its best document identifiers. The web server merges these lists into one ranking. In the second phase, the top identifiers go to the **document servers**, which are sharded the same way and hold copies of the pages themselves. They fetch each page and produce its title, URL and query-specific snippet. Meanwhile the web server has also sent the query to a spell-checking service and to an ad-serving system, and it assembles all of these into the page.
+Query execution then has two phases.
 
-Each stage of this article maps onto that picture. Query understanding happens at the web server and its helper services. Candidate retrieval and the first rounds of scoring happen inside each index shard, close to the postings. Snippets are made by the document servers, after ranking, and only for the handful of results that will be shown. The design is from 2003, and engines have since added caches, index tiers and more ranking stages, which [[search-at-scale|search at scale]] describes, but the shape of sharded index lookup, merging, and then a separate pass over the winners is still the natural way to divide the work in a document-partitioned engine.
+**Phase one: the index servers.** The index is too large for one machine, so it is split into **shards**. Each shard holds the complete [[inverted-index|inverted index]] for a random subset of the documents, and each shard is served by a pool of identical replicas. One replica of every shard receives the query, intersects the postings lists of the query words for its own documents, scores the matches, and returns its best document identifiers. The web server merges these lists into one ranking.
+
+**Phase two: the document servers.** The top identifiers go to the document servers, which are sharded the same way and hold copies of the pages themselves. They fetch each page and produce its title, URL and query-specific snippet.
+
+Meanwhile the web server has also sent the query to a spell-checking service and to an ad-serving system, and it assembles all of these into the page.
+
+Each stage of this article maps onto that picture:
+
+- query understanding happens at the web server and its helper services;
+- candidate retrieval and the first rounds of scoring happen inside each index shard, close to the postings;
+- snippets are made by the document servers, after ranking, and only for the handful of results that will be shown.
+
+The design is from 2003. Engines have since added caches, index tiers and more ranking stages, which [[search-at-scale|search at scale]] describes. But the shape of sharded index lookup, merging, and then a separate pass over the winners is still the natural way to divide the work in a document-partitioned engine.
 
 ## Retrieving candidates
 
-The rewritten query is executed against the [[inverted-index|inverted index]]. On the web, even a precise query matches far too many pages to score carefully. A two-word query can match millions. The engine therefore first retrieves a manageable set of **candidates** using a fast, simple criterion, and ranks only those carefully.
+The rewritten query is executed against the inverted index. On the web, even a precise query matches far too many pages to score carefully; a two-word query can match millions. The engine therefore first retrieves a manageable set of **candidates** using a fast, simple criterion, and ranks only those carefully.
 
-A common lexical strategy treats a multi-word query as a conjunction, retrieving pages that contain all the terms, and relaxes the condition only if too few pages match. Modern engines also draw candidates from other sources, such as the rewritten forms of the query and learned representations of meaning, so a candidate need not contain every term the user typed. Tiered indexes and early termination, described in [[search-at-scale|search at scale]], keep this step fast. The aim at this stage is high recall at low cost: it must not lose the documents that would rank highest, but it does not need to order them correctly.
+A common lexical strategy treats a multi-word query as a conjunction, retrieving pages that contain all the terms, and relaxes the condition only if too few pages match. Modern engines also draw candidates from other sources, such as the rewritten forms of the query and learned representations of meaning. A candidate therefore need not contain every term the user typed. Tiered indexes and early termination, described in [[search-at-scale|search at scale]], keep this step fast.
+
+The aim at this stage is high recall at low cost. It must not lose the documents that would rank highest, but it does not need to order them correctly. Ordering is the next stage's job.
 
 ## Ranking with many signals
 
@@ -69,7 +105,7 @@ The candidates are then scored. Web ranking combines evidence of two kinds.
 
 **Query-dependent signals** describe the relationship between the query and a page:
 
-- **Text match**: how well the page's words match the query, measured by functions such as [[tf-idf|TF-IDF]] and [[okapi-bm25|BM25]], computed for the title, headings, body, and URL, either separately or combined across fields as in [[bm25f|BM25F]]. Matches in the title count more than matches in the body.
+- **Text match**: how well the page's words match the query, measured by functions such as [[tf-idf|TF-IDF]] and [[okapi-bm25|BM25]]. These are computed for the title, headings, body and URL, either separately or combined across fields as in [[bm25f|BM25F]]. Matches in the title count more than matches in the body.
 - **Proximity**: whether the query terms appear close together, which distinguishes a page about *climate policy* from one that mentions *climate* and *policy* in different sections.
 - **Anchor text**: the words in links that point to the page. Anchor text often describes a page better than the page describes itself, because it is written by other people for readers who have not yet seen the page. A company's home page may not contain the phrase *car manufacturer*, but links to it often do. Brin and Page (1998) identified anchor text as one of the main sources of Google's early quality.
 - **Click history**: how users responded when the page was shown for this or similar queries. As discussed in the [[relevance|article on relevance]], clicks are biased toward higher positions, so they are useful mainly as relative evidence.
@@ -81,11 +117,13 @@ The candidates are then scored. Web ranking combines evidence of two kinds.
 - **Freshness**, estimated from when a page was created or last substantively changed.
 - **Page properties** such as language, the region it targets, and whether it loads quickly and displays well on a phone.
 
-Some signals become important only for certain queries. Freshness barely matters for `barack obama biography` and dominates for `best budget smartphone`, where a review from two years ago describes phones no longer sold. For a query about a news event, the most useful pages may be only hours old, and the engine must recognize that a query has become newsworthy before links and clicks have accumulated (Dong et al., 2010). Location matters for `pizza delivery` and not for `pythagorean theorem`.
+Some signals become important only for certain queries. Freshness barely matters for `barack obama biography` and dominates for `best budget smartphone`, where a review from two years ago describes phones no longer sold. For a query about a news event, the most useful pages may be only hours old. The engine must recognize that a query has become newsworthy before links and clicks have accumulated (Dong et al., 2010). Location matters for `pizza delivery` and not for `pythagorean theorem`.
 
-No hand-written formula combines this many signals well across every kind of query. Web engines use [[learning-to-rank|learning to rank]]: each candidate becomes a vector of signal values, and a model trained on human relevance judgments and on behavioral data learns how to combine them. The classical retrieval models of this course survive inside these systems as features: BM25 computed over each field is among the strongest inputs.
+No hand-written formula combines this many signals well across every kind of query. Web engines use [[learning-to-rank|learning to rank]]. Each candidate becomes a vector of signal values, and a model trained on human relevance judgments and on behavioral data learns how to combine them. The classical retrieval models of this course survive inside these systems as features: BM25 computed over each field is among the strongest inputs.
 
-Ranking is also done in stages: a cheap function scores all candidates, and progressively more expensive models re-rank smaller and smaller subsets (Wang, Lin, and Metzler, 2011). In current systems the final stages include neural models that read the query and page text together. The [[search-at-scale|scale article]] describes this cascade in more detail.
+### Why ranking happens in stages
+
+Ranking is also done in stages. A cheap function scores all candidates, and progressively more expensive models re-rank smaller and smaller subsets (Wang, Lin, and Metzler, 2011). In current systems the final stages include neural models that read the query and page text together. The [[search-at-scale|scale article]] describes this cascade in more detail.
 
 The arithmetic behind the cascade is easiest to see with numbers attached. The table below follows one query through the stages. The counts are illustrative orders of magnitude chosen for the arithmetic, not figures published for any engine:
 
@@ -97,7 +135,13 @@ The arithmetic behind the cascade is easiest to see with numbers attached. The t
 | Re-ranked by a learned model with hundreds of features | 300 | feature lookup and a model evaluation |
 | Shown on the first page | 10 | snippet generation from the stored page |
 
-Each stage but the last cuts the set by a factor of a hundred or more, and each spends far more per document than the stage before. An expensive model that would take a millisecond per document is unaffordable over twenty million matches (more than five hours of computation) but costs a third of a second over 300, and that work can itself be spread across machines. The same reasoning sets the **latency budget**. A results page expected in about 200 milliseconds might, again for illustration, divide its time like this:
+Each stage but the last cuts the set by a factor of a hundred or more, and each spends far more per document than the stage before.
+
+**Check your understanding.** Suppose the expensive model takes one millisecond per document. Why not simply run it on all twenty million matching pages?
+
+Twenty million milliseconds is more than five hours of computation for one query. Over the 300 survivors of the earlier stages it costs a third of a second, and that work can itself be spread across machines.
+
+The same reasoning sets the **latency budget**. A results page expected in about 200 milliseconds might, again for illustration, divide its time like this:
 
 | Step | Milliseconds |
 |---|---|
@@ -111,19 +155,33 @@ Each stage but the last cuts the set by a factor of a hundred or more, and each 
 | Assembling the page | 10 |
 | Total | 200 |
 
-The point of such a budget is that every stage has one, so a new ranking feature is judged not only by how much it improves the ranking but by whether it fits in its slot. The first-stage slot is also only as fast as the slowest shard, since the merge must wait for all of them, a problem that [[search-at-scale|search at scale]] treats under tail latency.
+The point of such a budget is that every stage has one. A new ranking feature is judged not only by how much it improves the ranking but by whether it fits in its slot. The first-stage slot is also only as fast as the slowest shard, since the merge must wait for all of them. [[search-at-scale|Search at scale]] treats that problem under tail latency.
+
+A ranked list is still not a results page. The top ten must be checked against each other, and dressed for a human reader.
 
 ## Assembling the results page
 
 ### Removing duplicates
 
-Much of the web is copied. The same article appears on many sites, the same page is reachable at several URLs, and mirrors reproduce entire sites. A results page that shows five copies of one article wastes four positions. Engines detect exact duplicates with fingerprints of the page content, and near-duplicates with **shingling**: each page is reduced to a sample of its overlapping word sequences, and pages that share most of their sample are treated as copies (Broder, Glassman, Manasse, and Zweig, 1997). Much of this work happens at indexing time, so that clusters of copies are already known when the results page is assembled and can be collapsed to a single representative. [[web-crawling|Web crawling]] covers the method in detail.
+Much of the web is copied. The same article appears on many sites, the same page is reachable at several URLs, and mirrors reproduce entire sites. A results page that shows five copies of one article wastes four positions.
+
+Engines detect exact duplicates with fingerprints of the page content. They detect near-duplicates with **shingling** (Broder, Glassman, Manasse, and Zweig, 1997). Each page is reduced to a sample of its overlapping word sequences, and pages that share most of their sample are treated as copies. Much of this work happens at indexing time, so that clusters of copies are already known when the results page is assembled and can be collapsed to a single representative. [[near-duplicate-detection|Near-duplicate detection]] covers the method in detail, and [[web-crawling|web crawling]] covers where it fits in gathering the collection.
 
 ### Diversity
 
-Results are also checked against one another, not only against the query. For an ambiguous query such as `jaguar`, a ranking that places the ten most relevant pages about the car first fails every user who meant the animal. Diversification methods select each result to be both relevant and different from those already selected. Carbonell and Goldstein (1998) introduced the approach as **maximal marginal relevance**, which scores a document by its relevance minus its similarity to documents already chosen. At each step, MMR selects the candidate $d$ that maximizes $\lambda\,\mathrm{sim}_1(d, q) - (1 - \lambda) \max_{d' \in S} \mathrm{sim}_2(d, d')$, where $q$ is the query, $S$ is the set of documents already selected, $\mathrm{sim}_1$ and $\mathrm{sim}_2$ are similarity functions that need not be the same, and $\lambda$ between 0 and 1 sets the balance between relevance and novelty. This is a practical answer to the problem raised in the [[relevance|relevance article]]: a document's value depends on what the user has already seen.
+Results are also checked against one another, not only against the query. For an ambiguous query such as `jaguar`, a ranking that places the ten most relevant pages about the car first fails every user who meant the animal. Diversification methods select each result to be both relevant and different from those already selected. This is a practical answer to the problem raised in the [[relevance|relevance article]]: a document's value depends on what the user has already seen.
 
-A small example shows the selection at work. Five candidates for `jaguar` have been retrieved: three pages about the car (car1, car2, car3) and two about the animal (cat1, cat2). Their similarities to the query, $\mathrm{sim}_1$, are 0.90, 0.85, 0.80, 0.70 and 0.60. Pages about the same sense are similar to each other ($\mathrm{sim}_2 = 0.8$) and pages about different senses are not ($\mathrm{sim}_2 = 0.1$). These numbers are invented to make the arithmetic clear. With $\lambda = 1$, MMR ignores novelty and returns car1, car2, car3: every one of the top three is about the car. With $\lambda = 0.7$, the selection goes as follows.
+Carbonell and Goldstein (1998) introduced the approach as **maximal marginal relevance** (MMR). Here is the idea in one sentence: score each remaining document by its relevance minus its similarity to the documents already chosen, and pick the best. Formally, at each step MMR selects the candidate $d$ that maximizes
+
+$$\lambda\,\mathrm{sim}_1(d, q) - (1 - \lambda) \max_{d' \in S} \mathrm{sim}_2(d, d'),$$
+
+where $q$ is the query and $S$ is the set of documents already selected. The similarity functions $\mathrm{sim}_1$ and $\mathrm{sim}_2$ need not be the same, and $\lambda$ between 0 and 1 sets the balance between relevance and novelty.
+
+A small example shows the selection at work. Five candidates for `jaguar` have been retrieved: three pages about the car (car1, car2, car3) and two about the animal (cat1, cat2). Their similarities to the query, $\mathrm{sim}_1$, are 0.90, 0.85, 0.80, 0.70 and 0.60. Pages about the same sense are similar to each other ($\mathrm{sim}_2 = 0.8$) and pages about different senses are not ($\mathrm{sim}_2 = 0.1$). These numbers are invented to make the arithmetic clear. With $\lambda = 1$, MMR ignores novelty and returns car1, car2, car3: every one of the top three is about the car.
+
+**Check your understanding.** Now set $\lambda = 0.7$. car1 is chosen first, as before. Which page is chosen second?
+
+cat1. The table shows each step.
 
 | Candidate | Step 1 | Step 2 | Step 3 |
 |---|---|---|---|
@@ -133,37 +191,62 @@ A small example shows the selection at work. Five candidates for `jaguar` have b
 | cat1 | 0.490 | **0.460** | chosen |
 | cat2 | 0.420 | 0.390 | 0.180 |
 
-At step 1 nothing has been selected, so the penalty is zero and each score is $0.7 \times \mathrm{sim}_1$; car1 wins. At step 2 every remaining car page pays a penalty of $0.3 \times 0.8 = 0.24$ for its similarity to car1, while the animal pages pay only $0.3 \times 0.1 = 0.03$. car2 drops to $0.595 - 0.24 = 0.355$ and cat1 to $0.49 - 0.03 = 0.46$, so cat1 is chosen. At step 3, cat2 is now penalized for resembling cat1 ($0.42 - 0.24 = 0.18$), and car2 takes third place. The result, car1, cat1, car2, gives a user who meant the animal a relevant page in second place.
+Step by step:
+
+1. Nothing has been selected yet, so the penalty is zero and each score is $0.7 \times \mathrm{sim}_1$. car1 wins.
+2. Every remaining car page pays a penalty of $0.3 \times 0.8 = 0.24$ for its similarity to car1. The animal pages pay only $0.3 \times 0.1 = 0.03$. car2 drops to $0.595 - 0.24 = 0.355$ and cat1 to $0.49 - 0.03 = 0.46$, so cat1 is chosen.
+3. cat2 is now penalized for resembling cat1 ($0.42 - 0.24 = 0.18$), and car2 takes third place.
+
+The result, car1, cat1, car2, gives a user who meant the animal a relevant page in second place.
 
 The balance point can be found exactly. cat1 beats car2 at step 2 when $0.7\lambda - 0.1(1 - \lambda) > 0.85\lambda - 0.8(1 - \lambda)$, which simplifies to $\lambda < 0.7/0.85 \approx 0.82$. Above that value the second car page is relevant enough to outweigh its redundancy. In a real engine $\lambda$ is tuned, and the similarities come from the ranking model and from document representations rather than being assigned by hand.
 
 ### Snippets
 
-The query-dependent snippets described in the [[search-engine-architecture|architecture article]] are not only a convenience. Tombros and Sanderson (1998) showed that query-biased summaries let users judge relevance more accurately and quickly than fixed summaries such as the first lines of a page. On the web they also change what a click means: a snippet that answers the question removes the need to click at all, so a query with no clicks may be a success rather than a failure. Generating snippets requires the document text, so engines typically store the text of each page, often compressed, and generate snippets only for the few results actually shown (Turpin, Tsegay, Hawking, and Williams, 2007).
+The query-dependent snippets described in the [[search-engine-architecture|architecture article]] are not only a convenience. Tombros and Sanderson (1998) showed that query-biased summaries let users judge relevance more accurately and quickly than fixed summaries such as the first lines of a page.
+
+On the web they also change what a click means. A snippet that answers the question removes the need to click at all, so a query with no clicks may be a success rather than a failure. Generating snippets requires the document text. Engines typically store the text of each page, often compressed, and generate snippets only for the few results actually shown (Turpin, Tsegay, Hawking, and Williams, 2007).
 
 ### Beyond ten links
 
-A modern results page is assembled from several sources. **Vertical** results, such as images, news, videos, maps, and shopping, come from separate specialized indexes, and the engine must decide which verticals the query warrants and where to place them (Arguello, Diaz, Callan, and Crespo, 2009). Answers to factual questions may be displayed directly, extracted from a page or from a structured knowledge base. Advertisements are retrieved and ranked by a separate system with its own auction. Increasingly, the page includes a generated summary that cites retrieved pages, which is retrieval-augmented generation applied to web search. Each of these components is itself a retrieval problem with its own index and its own ranking.
+A modern results page is assembled from several sources:
+
+- **Vertical** results, such as images, news, videos, maps and shopping, come from separate specialized indexes. The engine must decide which verticals the query warrants and where to place them (Arguello, Diaz, Callan, and Crespo, 2009).
+- Answers to factual questions may be displayed directly, extracted from a page or from a structured knowledge base.
+- Advertisements are retrieved and ranked by a separate system with its own auction.
+- Increasingly, the page includes a generated summary that cites retrieved pages, which is retrieval-augmented generation applied to web search.
+
+Each of these components is itself a retrieval problem with its own index and its own ranking.
+
+The page is now on the screen. For the engine, though, the query is not over: what the user does next is evidence.
 
 ## The results become evidence
 
-The results page is also a measurement. The engine logs the query, the ranking, and the user's behavior: which results were clicked, how long the user stayed on a page before returning, and whether they reformulated the query. A query rewritten immediately suggests the first ranking failed. A click followed by a long visit and no further search suggests success. These logs train the spelling corrector, the query rewriter, the intent classifiers, and the ranking model itself. They also feed controlled experiments, in which a small fraction of traffic sees a modified ranker and its behavior is compared with that of users who see the current one.
+The results page is also a measurement. The engine logs the query, the ranking, and the user's behavior: which results were clicked, how long the user stayed on a page before returning, and whether they reformulated the query. A query rewritten immediately suggests the first ranking failed. A click followed by a long visit and no further search suggests success.
 
-The loop has hazards. Because of the position bias described in the [[relevance|relevance article]], a model trained naively on clicks learns to keep its current top results where they are. Engines counter this by correcting for position bias, by randomizing some rankings to collect unbiased evidence, and by combining behavioral data with judgments from trained human raters. The loop also creates an incentive for manipulation, since anyone who can fake clicks or links can influence rankings. That is why web search has always been, in part, an adversarial problem. Finally, query logs record what people search for, which can be sensitive, so their collection and retention carry privacy obligations.
+These logs train the spelling corrector, the query rewriter, the intent classifiers, and the ranking model itself. They also feed controlled experiments, in which a small fraction of traffic sees a modified ranker and its behavior is compared with that of users who see the current one.
 
-## Summary
+The loop has hazards:
+
+- **Position bias.** Because of the bias described in the [[relevance|relevance article]], a model trained naively on clicks learns to keep its current top results where they are. Engines counter this by correcting for position bias, by randomizing some rankings to collect unbiased evidence, and by combining behavioral data with judgments from trained human raters.
+- **Manipulation.** The loop creates an incentive to game it, since anyone who can fake clicks or links can influence rankings. That is why web search has always been, in part, an adversarial problem.
+- **Privacy.** Query logs record what people search for, which can be sensitive, so their collection and retention carry privacy obligations.
+
+## What we have learned
 
 A web search engine answers a query in a sequence of steps:
 
 1. Classify the intent and analyze the query.
-2. Correct, expand, and rewrite the query, with a deliberate choice of how visible each change is.
+2. Correct, expand and rewrite the query, with a deliberate choice of how visible each change is.
 3. Retrieve a large candidate set cheaply from the inverted index.
 4. Score the candidates with many query-dependent and query-independent signals, combined by a learned model and refined in stages.
 5. Remove duplicates, diversify the results, and generate snippets.
 6. Assemble the page from several verticals.
 7. Log what happens so that the next ranking is better.
 
-The classical models covered in the rest of the course appear inside this process as components: the inverted index in step 3, term weighting and BM25 as ranking features in step 4, and evaluation methods for measuring the whole. The [[search-at-scale|next article]] shows how the process runs within a few hundred milliseconds over an index far too large for any single machine.
+The classical models covered in the rest of the course appear inside this process as components. The inverted index serves step 3, term weighting and BM25 are ranking features in step 4, and evaluation methods measure the whole. The `jaguar` example showed that the best page is not simply the ten most relevant documents. The cascade arithmetic showed why expensive models can see only a few hundred of them.
+
+One question was left open. The index servers each held a shard, and the merge waited for the slowest one, all within a 50-millisecond slot. How is an index divided among thousands of machines, kept fresh, and answered that quickly? The next article, [[search-at-scale|Search at Scale]], works that out.
 
 ## References
 

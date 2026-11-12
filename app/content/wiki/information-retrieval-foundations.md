@@ -6,37 +6,55 @@ type: topic
 course: csc-790
 ---
 
-Information retrieval is the study of finding material, usually text, that satisfies an information need from within a large collection. The definition is simple, but each of its parts is difficult. The need exists in someone's head and reaches the system only as a few typed words. The material is written by thousands of authors who never anticipated the query. "Satisfies" is a human judgment that no system can observe directly. Retrieval systems manage this uncertainty instead of removing it: they rank documents by an estimate of how likely each one is to be useful, and they are judged by how well that ranking agrees with people.
+A thesis student types `climate arctic biodiversity` into a search box. Some of the best documents never use the word *biodiversity*, and some that use all three words are useless. How can a machine that sees only three words find what the student needs, among billions of pages, in a fraction of a second?
 
-This topic surveys the field before the rest of the course examines its parts. It defines the vocabulary used everywhere else (information need, query, document, collection, relevance) and separates retrieval from its neighbors: databases, natural language processing, and recommender systems. It traces the field's history as a series of problems and the ideas that answered them, many of which are still in use. It then follows a document and a query through a search engine, from acquisition and indexing to ranking and presentation, and surveys where search is used, from the open web to law, medicine, and a company's internal documents. Each later topic in the course takes one stage of that pipeline and treats it in depth.
+**Information retrieval** is the study of finding material, usually text, that satisfies an information need from within a large collection. Each part of the definition hides a difficulty. The need exists in someone's head and reaches the system only as a few typed words. The material is written by thousands of authors who never anticipated the query. "Satisfies" is a human judgment that no system can observe directly. Retrieval systems manage this uncertainty instead of removing it. They rank documents by an estimate of how likely each one is to be useful, and they are judged by how well that ranking agrees with people.
+
+This topic surveys the field before the rest of the course examines its parts:
+
+1. First it defines the vocabulary (information need, query, document, collection, relevance) and separates retrieval from databases, [[natural-language-processing|natural language processing]] and recommender systems.
+2. Then it traces the field's history as a series of problems and the ideas that answered them.
+3. Next it follows a document and a query through a search engine, from the [[inverted-index|inverted index]] to the results page, first on a tiny collection and then at web scale.
+4. Finally it surveys where search is used, from the open web to law and medicine, and how to build an engine whose parts can be replaced.
+
+Two examples run through the articles: the student's Arctic question, cut down to a few one-sentence documents, and the query `jaguar`, which could mean an animal or a car.
 
 ## Articles
 
 ### The field
 
-- [[what-is-information-retrieval|What information retrieval is]]: information needs, queries, documents, and collections; how retrieval differs from database querying; ambiguity and vocabulary mismatch; and what is at stake when systems decide what people see.
-- [[relevance|Relevance]]: the concept every model approximates and every evaluation measures, why it resists definition, and how people's information needs change as they search.
-- [[history-of-information-retrieval|A history of information retrieval]]: from microfilm selectors and punched cards to Cranfield, SMART, TREC, link analysis, and learned rankers, and why old ideas keep surviving inside new systems.
+- [[what-is-information-retrieval|What information retrieval is]]: what problem does retrieval solve, and why is it hard? The basic vocabulary, and how retrieval differs from database querying. Ambiguity and vocabulary mismatch, worked on six Arctic documents. What is at stake when systems decide what people see.
+- [[relevance|Relevance]]: what exactly is a system trying to estimate? Why relevance resists definition, how needs change during a search, and why assessors who disagree still rank systems the same way.
+- [[history-of-information-retrieval|A history of information retrieval]]: where did today's methods come from? From microfilm selectors and punched cards to Cranfield, SMART, TREC, link analysis and learned rankers, and why old ideas keep surviving inside new systems.
 
 ### How a search engine works
 
-- [[search-engine-architecture|The architecture of a search engine]]: the indexing process and the query process, a small collection carried through the whole pipeline, and how the contents of the index limit what ranking can do.
-- [[how-web-search-answers-a-query|How a web search engine answers a query]]: navigational, informational, and transactional queries; candidate generation, scoring, duplicate removal, and snippets; and the ways engines rewrite queries.
-- [[search-at-scale|Search at scale]]: caching, replication, partitioning the index by document or by term, multi-stage ranking, tail latency, and the index as a periodically refreshed snapshot, with the sizes worked out for a billion-document index.
+- [[search-engine-architecture|The architecture of a search engine]]: what happens between a document and a ranked list? The indexing and query processes, four short documents carried through every stage by hand and through this site's own engine, and how the index limits what ranking can do.
+- [[how-web-search-answers-a-query|How a web search engine answers a query]]: what changes when the collection is the web? Navigational, informational and transactional queries; query rewriting; candidate generation and staged scoring; duplicate removal, diversity and snippets.
+- [[search-at-scale|Search at scale]]: how does one query reach an index spread over thousands of machines? Caching, replication, partitioning by document or by term, multi-stage ranking, tail latency and index freshness, with the sizes worked out for a billion documents.
 
 ### Where search is used
 
-- [[search-applications|Search applications]]: desktop and web search, routing and filtering, classification and clustering, summarization, information extraction, question answering, expert finding, and multimedia retrieval.
-- [[search-in-professional-domains|Search in professional domains]]: legal, medical, patent, and scholarly search, where recall, authority, and controlled vocabularies matter more than speed.
-- [[enterprise-personal-and-product-search|Enterprise, personal, and product search]]: access control, sparse link structure, known-item search, attribute queries, and ranking for purchase.
+- [[search-applications|Search applications]]: what else can be built from a search engine's parts? Desktop and web search, routing and filtering (with a filter's delivery threshold derived and worked on a twelve-document stream), classification and clustering, summarization, information extraction, question answering, expert finding, and multimedia retrieval.
+- [[search-in-professional-domains|Search in professional domains]]: how is search done where a missed document is costly? Legal, medical, patent and scholarly search, where recall, authority and controlled vocabularies matter more than speed, and a systematic review search built block by block.
+- [[enterprise-personal-and-product-search|Enterprise, personal, and product search]]: what is left to rank with when links and crowds are missing? Access control and its cost, sparse link structure, known-item search, facet counts on a small catalog, and ranking for purchase.
 
 ### Building one
 
-- [[designing-a-modular-search-engine|Designing a modular search engine]]: separating text analysis, indexing, query processing, and ranking behind interfaces so that each can be replaced and tested on its own, with this site's own search engine as a second example.
+- [[designing-a-modular-search-engine|Designing a modular search engine]]: how should an engine be built so that one part can change while the rest stays fixed? Separating text analysis, indexing, query processing and ranking behind interfaces, so that each can be replaced and tested on its own, with a Python sketch run on the four Arctic documents. This site's own search engine is a second example.
 
 ## What comes next
 
-The rest of the course follows the pipeline. [[text-processing-and-indexing|Text processing and indexing]] turns raw documents into terms and builds the inverted index. [[boolean-retrieval|Boolean retrieval]] answers exact-match queries against it. The [[vector-space-model|vector space model]] introduces graded scores and term weighting. [[retrieval-evaluation|Evaluation]] defines how to tell whether one ranking is better than another. [[probabilistic-retrieval|Probabilistic retrieval]] derives ranking from the probability of relevance. [[text-classification|Classification]] and [[text-clustering|clustering]] organize documents rather than rank them, [[web-crawling|web crawling]] gathers the collection in the first place, and [[topic-modeling|topic modeling]] represents documents by latent themes instead of words.
+The rest of the course follows the pipeline, one stage per topic:
+
+- [[text-processing-and-indexing|Text processing and indexing]] turns raw documents into terms and builds the inverted index.
+- [[boolean-retrieval|Boolean retrieval]] answers exact-match queries against it.
+- The [[vector-space-model|vector space model]] introduces graded scores and term weighting.
+- [[retrieval-evaluation|Evaluation]] defines how to tell whether one ranking is better than another.
+- [[probabilistic-retrieval|Probabilistic retrieval]] derives ranking from the probability of relevance.
+- [[text-classification|Classification]] and [[text-clustering|clustering]] organize documents rather than rank them.
+- [[web-crawling|Web crawling]] gathers the collection in the first place.
+- [[topic-modeling|Topic modeling]] represents documents by latent themes instead of words.
 
 ## Course materials
 
