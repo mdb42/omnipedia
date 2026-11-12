@@ -174,3 +174,7 @@ date	page	pass	reviewer	checks	verdict	notes
 2026-11-12	sign-and-signed-rank-tests	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	opening question, map, canonical home of exact counting, tie correction and ARE; 4 checks; closing to rank-sum
 2026-11-12	wilcoxon-rank-sum-test	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	opening question, map; ties and ARE linked to signed-rank; 5 checks; closing to Kruskal-Wallis
 2026-11-12	kruskal-wallis-test	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	opening question, map, derivation plan; ties linked to signed-rank; 4 checks; closing to inference-on-proportions
+2026-11-12	ideals-and-quotient-rings	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	question-led opening, numbered two-question map, articles described by question, long sentences split
+2026-11-12	ideals-and-principal-ideal-domains	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	opens on (9) in Z_45 from the CRT handoff; map, proof ideas, 5 checks with script numbers, closing
+2026-11-12	quotient-rings	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	question-led opening and map, proof ideas and checks, 6 checks, closing
+2026-11-12	first-isomorphism-theorem-for-rings	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	question-led opening, map, proof ideas, 7 checks with script numbers, closing to definition-of-a-group

@@ -9,14 +9,31 @@ from itertools import product
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from polyarith import ZZ, Zmod, P, divmod_poly, ev, fmt, mul, add  # noqa: E402
+from polyarith import ZZ, Zmod, P, divmod_poly, fmt, mul, add, sub  # noqa: E402
 
 F5 = Zmod(5)
 
-print('== Congruence modulo J = (5, x - 2) in Z[x]: f = g exactly when f(2) = g(2) mod 5')
-for coeffs in ([0, 0, 0, 1], [-3, 0, 0, 1], [1, 1, 0, 1], [4, -7, 0, 0, 2]):
+F2 = Zmod(2)
+M2 = P(F2, [1, 1, 1])
+Q2 = P(ZZ, [1, 1, 1])
+
+
+def cls(f):
+    """Representative of f modulo J = (2, x^2 + x + 1): reduce mod 2, then the remainder mod x^2 + x + 1."""
+    return divmod_poly(F2, P(F2, list(f)), M2)[1]
+
+
+print('== Congruence modulo J = (2, x^2 + x + 1) in Z[x]: reduce mod 2, then take the remainder')
+for coeffs in ([0, 0, 1], [0, 0, 0, 1], [0, 3, 0, 0, 1], [1, 0, 1], [0, 1, 1]):
     f = P(ZZ, coeffs)
-    print(f'  {fmt(f):>18}: f(2) = {ev(ZZ, f, 2):>3}, class of {ev(ZZ, f, 2) % 5}')
+    print(f'  {fmt(f):>14} is congruent to {fmt(cls(f)) or "0"}')
+q, r = divmod_poly(ZZ, P(ZZ, [0, 3, 0, 0, 1]), Q2)
+print('  x^4 + 3x = (x^2 + x + 1)(' + fmt(q) + ') + ' + fmt(r))
+reps = [P(ZZ, [a, b]) for a, b in product(range(2), repeat=2)]
+print('  0, 1, x, 1 + x are pairwise incongruent:',
+      all(cls(sub(ZZ, s, t)) for s in reps for t in reps if s != t))
+print('  (x^2 + 1)(x^2 + x) =', fmt(mul(ZZ, P(ZZ, [1, 0, 1]), P(ZZ, [0, 1, 1]))), '-> congruent to',
+      fmt(cls(mul(ZZ, P(ZZ, [1, 0, 1]), P(ZZ, [0, 1, 1])))))
 
 
 def red(f, m):
@@ -69,3 +86,35 @@ for d in (1, 3, 5, 9, 15, 45):
 cos = sorted({tuple(sorted((a + k) % n for k in range(0, n, 9))) for a in range(n)})
 print('  cosets of (9) =', len(cos), '; e.g. 4 + (9) =', sorted((4 + k) % n for k in range(0, n, 9)))
 print('  (15) = {0, 15, 30}: 3 * 5 = 15 lies in it, 3 and 5 do not -> not prime')
+
+print('\n== Checks for the reader')
+f = P(ZZ, [0, 1, 0, 0, 0, 1])  # x^5 + x
+print('  x^5 + x is congruent modulo J to', fmt(cls(f)))
+for coeffs in ([0, 0, 1], [0, 1, 0, 0, 1], [1, 3]):
+    print(f'  {fmt(P(ZZ, coeffs))} is congruent to {fmt(cls(P(ZZ, coeffs))) or "0"}; same coset as 1 + x:',
+          cls(P(ZZ, coeffs)) == cls(P(ZZ, [1, 1])))
+print('  x(1 + x) =', fmt(mul(ZZ, P(ZZ, [0, 1]), P(ZZ, [1, 1]))), '-> congruent to',
+      fmt(cls(mul(ZZ, P(ZZ, [0, 1]), P(ZZ, [1, 1])))))
+print('  the inverse of x modulo J among 0, 1, x, 1 + x:',
+      [fmt(t) for t in reps if cls(mul(ZZ, P(ZZ, [0, 1]), t)) == P(F2, [1])])
+m3 = P(F5, [-3, 0, 1])
+print('  in Z[x]/(5, x^2 - 3): inverse of x is',
+      [fmt(h) for h in (P(F5, [a, b]) for a, b in product(range(5), repeat=2)) if red(mul(F5, P(F5, [0, 1]), h), m3) == P(F5, [1])])
+for c in range(1, 5):
+    mc = P(F5, [-c, 0, 1])
+    els = [P(F5, [a, b]) for a, b in product(range(5), repeat=2)]
+    nunits = sum(1 for h in els if h and any(red(mul(F5, h, k), mc) == P(F5, [1]) for k in els))
+    print(f'  Z[x]/(5, x^2 - {c}): units {nunits} of 24 nonzero; field: {nunits == 24}')
+F3 = Zmod(3)
+q = mul(ZZ, P(ZZ, [-1, 1]), P(ZZ, [-1, 1]))
+print('  (x - 1)^2 =', fmt(q), '; minus (x^2 + x + 1) =', fmt(add(ZZ, q, P(ZZ, [-1, -1, -1]))))
+m = P(F3, [1, 1, 1])
+els3 = [P(F3, [a, b]) for a, b in product(range(3), repeat=2)]
+nil = [fmt(h) for h in els3 if h and not divmod_poly(F3, mul(F3, h, h), m)[1]]
+print('  Z[x]/(3, x^2 + x + 1): nonzero classes with square 0:', nil)
+mm = add(ZZ, P(ZZ, [1]), mul(ZZ, P(ZZ, [-1]), mul(ZZ, P(ZZ, [1, 1]), P(ZZ, [2, 3]))))
+alt = add(ZZ, mul(ZZ, P(ZZ, [-3]), P(ZZ, [-3, 0, 1])), mul(ZZ, P(ZZ, [-5]), P(ZZ, [2, 1])))
+print('  m = 1 - (1 + x)(2 + 3x) =', fmt(mm), '; equals -3(x^2 - 3) - 5(x + 2):', mm == alt)
+print('  Z_n, d | n: [a] - [b] in ([d]) exactly when d | a - b, for n = 45 and all d:',
+      all(((a - b) % n in {(k * d) % n for k in range(n)}) == ((a - b) % d == 0)
+          for d in (1, 3, 5, 9, 15, 45) for a in range(n) for b in range(n)))
