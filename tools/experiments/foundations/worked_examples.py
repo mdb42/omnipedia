@@ -47,11 +47,16 @@ def part1():
     tp = boolean & relevant
     p = len(tp) / len(boolean)
     r = len(tp) / len(relevant)
+    # Boolean OR: every document with at least one query word
+    bor = {r['id'] for r in rows if r['present']}
+    p_or = len(bor & relevant) / len(bor)
+    r_or = len(bor & relevant) / len(relevant)
     ranked = sorted(rows, key=lambda x: (-len(x['present']), x['id']))
     print('== 1. what-is-information-retrieval')
     for x in rows:
         print(f"  {x['id']}: words {x['present']} ({len(x['present'])}) relevant {x['relevant']}")
     print(f'  Boolean AND retrieves {sorted(boolean)}; relevant {sorted(relevant)}; precision {p:.3f}, recall {r:.3f}')
+    print(f'  Boolean OR retrieves {sorted(bor)}; precision {p_or:.3f}, recall {r_or:.3f}')
     print('  ranked by number of query words:', [(x['id'], len(x['present'])) for x in ranked])
     # how deep in the count ranking must one go to see every relevant document?
     seen, depth = set(), None
@@ -69,6 +74,7 @@ def part1():
     secs = bytes_total / (gbps * 1e9)
     print(f'  scan: {pages:.0e} pages x {kb} KB = {bytes_total / 1e15:.1f} PB; at {gbps} GB/s = {secs:.2e} s = {secs / 86400:.1f} days')
     OUT['what_is_ir'] = {'rows': rows, 'boolean': sorted(boolean), 'precision': p, 'recall': r,
+                         'or': sorted(bor), 'precision_or': p_or, 'recall_or': r_or,
                          'ranked': [x['id'] for x in ranked], 'scan_days': secs / 86400, 'scan_pb': bytes_total / 1e15}
 
 

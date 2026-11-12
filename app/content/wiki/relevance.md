@@ -5,13 +5,15 @@ tags: information retrieval, foundations, relevance, evaluation
 topic: information-retrieval-foundations
 ---
 
-Consider three documents returned for the query `jaguar habitat loss`. The first is a 2009 conservation report on deforestation in the jaguar's range. The second is a recent peer-reviewed study on the same subject, written for ecologists and dense with population models. The third is a short magazine piece that summarizes the study. All three are about the topic of the query, yet whether each one is relevant depends on who is asking. A conservation biologist who has already read the 2009 report gains nothing from it and wants the study. A high-school student writing a report cannot use the study and wants the magazine piece. A journalist checking a claim may need all three.
+Consider three documents returned for the query `jaguar habitat loss`. The first is a 2009 conservation report on deforestation in the jaguar's range. The second is a recent peer-reviewed study on the same subject, written for ecologists and dense with population models. The third is a short magazine piece that summarizes the study. All three are about the topic of the query. A conservation biologist who has already read the 2009 report gains nothing from it and wants the study. A high-school student writing a report cannot use the study and wants the magazine piece. A journalist checking a claim may need all three. So which of the three documents is relevant?
 
-Every retrieval model in this course is a method for estimating relevance, and every evaluation measure compares a system's ranking to human judgments of it. Yet relevance is not a property of a document. It is a relationship between a document and a person's need at a particular moment, and it resists precise definition. This article describes what is known about that relationship, why the field nevertheless operates with a simplified version of it, and what the simplification costs.
+Every retrieval model in this course is a method for estimating **relevance**, and every evaluation measure compares a system's ranking to human judgments of it. Yet relevance is not a property of a document. It is a relationship between a document and a person's need at a particular moment, and it resists precise definition. [[what-is-information-retrieval|What Information Retrieval Is]] introduced the term; this article is its home, and later topics build on the distinctions made here.
+
+Here is the route. First we follow a need from a person's head into a query, and see how it shifts as the person searches. Then we sort out the kinds of relevance, and judge the three jaguar documents by each. Next we look at the simplified version of relevance the field actually works with, and at what happens when two people judge the same documents. Finally we ask what a working system can observe in place of the need itself.
 
 ## From need to query
 
-The [[what-is-information-retrieval|previous article]] distinguished the information need from the query. Robert Taylor (1968), studying how librarians interview patrons at a reference desk, described four levels of a need, each a narrower expression of the one before:
+The previous article distinguished the information need from the query. Robert Taylor (1968), studying how librarians interview patrons at a reference desk, described four levels of a need, each a narrower expression of the one before:
 
 1. The **visceral** need: an unexpressed and perhaps unconscious sense that something is missing.
 2. The **conscious** need: a mental description of the gap, often vague and rambling.
@@ -20,35 +22,59 @@ The [[what-is-information-retrieval|previous article]] distinguished the informa
 
 A query typed into a search box is a compromised need. Its form reflects the searcher's beliefs about how the system works as much as the need itself. People who have learned that search engines match keywords type keywords, and people who expect a conversational system type questions.
 
-Nicholas Belkin (1980) pushed the point further. His **anomalous state of knowledge** (ASK) hypothesis holds that people often search because their knowledge is incomplete, so they cannot fully specify what they need. A known-item search, for a document the searcher can already name, is a different case; the ASK hypothesis concerns searches that begin from a gap the searcher cannot yet describe. Retrieval systems therefore cannot assume that the query fully describes the need. At best it is a partial description, and the system's job includes helping the person discover what they are looking for.
+Nicholas Belkin (1980) pushed the point further. His **anomalous state of knowledge** (ASK) hypothesis holds that people often search because their knowledge is incomplete, so they cannot fully specify what they need. A known-item search, for a document the searcher can already name, is a different case. The ASK hypothesis concerns searches that begin from a gap the searcher cannot yet describe. Retrieval systems therefore cannot assume that the query fully describes the need. At best it is a partial description, and the system's job includes helping the person discover what they are looking for.
+
+If the query is only a partial description, is the need behind it at least stable while the person searches? Observations of real searchers say it is not.
 
 ## Needs change during a search
 
-The classical model of retrieval assumes that a need is fixed: a person submits one query, the system returns one ranking, and the ranking is judged against the need as it was at the start. Observations of real searchers contradict this.
+The classical model of retrieval assumes that a need is fixed. A person submits one query, the system returns one ranking, and the ranking is judged against the need as it was at the start. Observations of real searchers contradict this.
 
-Marcia Bates (1989) described searching as **berrypicking**. A person starts with a broad query, reads a few results, learns new terms and ideas from them, follows a citation, reformulates, and gradually gathers useful pieces from many sources. The need evolves with each step, and the useful result of the search is the accumulated collection, not any single ranked list. Carol Kuhlthau (1991), studying students researching assignments, found that the process also has an emotional course: uncertainty and anxiety are highest early, when the topic is still unformed, and confidence rises as a focus emerges. A document that is useless during exploration may become important once the person knows what they are looking for, and the reverse.
+Marcia Bates (1989) described searching as **berrypicking**. A person starts with a broad query, reads a few results, and learns new terms and ideas from them. They follow a citation, reformulate, and gradually gather useful pieces from many sources. The need evolves with each step, and the useful result of the search is the accumulated collection, not any single ranked list.
 
-These observations do not invalidate ranked retrieval, but they explain several features of practical systems. Query suggestions, related searches, and snippets support reformulation. [[relevance-feedback|Relevance feedback]] uses documents the searcher has judged to revise the query. Session-aware ranking treats a sequence of queries as evidence about a single developing need. They also mark a limit of laboratory evaluation, which typically scores one query at a time against fixed judgments.
+Carol Kuhlthau (1991), studying students researching assignments, found that the process also has an emotional course. Uncertainty and anxiety are highest early, when the topic is still unformed, and confidence rises as a focus emerges. A document that is useless during exploration may become important once the person knows what they are looking for, and the reverse.
+
+These observations do not invalidate ranked retrieval, but they explain several features of practical systems:
+
+- query suggestions, related searches and snippets support reformulation;
+- [[relevance-feedback|relevance feedback]] uses documents the searcher has judged to revise the query;
+- session-aware ranking treats a sequence of queries as evidence about a single developing need.
+
+They also mark a limit of laboratory evaluation, which typically scores one query at a time against fixed judgments.
+
+A need that is partial and shifting can still be judged against a document. But the judgment depends on what we ask about the document, and researchers have found several distinct things to ask.
 
 ## Kinds of relevance
 
 Because relevance depends on so much, researchers have distinguished several kinds of it. Tefko Saracevic's reviews of the literature (1975, 2007) and Stefano Mizzaro's history (1997) are the standard guides. The distinctions below are the ones most useful for understanding retrieval systems.
 
-**System relevance**, also called algorithmic relevance, is relevance as a system estimates it, usually expressed as the score its ranking function assigns to a document for a query. It is computed, objective in the sense of being reproducible, and only a proxy for the others. Its scale depends on the model: a cosine similarity of 0.8 and a BM25 score of 8 are not comparable, and neither is a probability.
+**System relevance**, also called algorithmic relevance, is relevance as a system estimates it. It is usually expressed as the score a ranking function assigns to a document for a query. It is computed, objective in the sense of being reproducible, and only a proxy for the others. Its scale depends on the model. A cosine similarity of 0.8 and a BM25 score of 8 are not comparable, and neither is a probability.
 
-**Topical relevance** is whether a document is about the subject of the query. William Cooper (1971) gave an early formal account, which he called logical relevance, in terms of whether a document contains a statement that bears logically on the question. Logical relevance is stricter than topicality: a document can share the subject of a question without containing anything from which an answer follows. Topicality is the kind of relevance most classical retrieval models target, because word overlap is evidence of shared subject matter.
+**Topical relevance** is whether a document is about the subject of the query. William Cooper (1971) gave an early formal account, which he called logical relevance, in terms of whether a document contains a statement that bears logically on the question. Logical relevance is stricter than topicality. A document can share the subject of a question without containing anything from which an answer follows. Topicality is the kind of relevance most classical retrieval models target, because word overlap is evidence of shared subject matter.
 
-**Situational relevance**, a term from Patrick Wilson (1973), is whether a document bears on the person's actual situation: their task, their decision, and what they already know. A document can be topically relevant and situationally useless because the reader already knows its contents, or because it is too elementary or too advanced.
+**Situational relevance**, a term from Patrick Wilson (1973), is whether a document bears on the person's actual situation: their task, their decision, and what they already know. A document can be topically relevant and situationally useless, because the reader already knows its contents or because it is too elementary or too advanced.
 
-**Cognitive relevance**, also called psychological relevance (Harter, 1992), is whether the document changes the reader's state of knowledge. This definition makes relevance depend on reading order: the second of two documents saying the same thing is less relevant than the first, because the reader has already learned what it says.
+**Cognitive relevance**, also called psychological relevance (Harter, 1992), is whether the document changes the reader's state of knowledge. This definition makes relevance depend on reading order. The second of two documents saying the same thing is less relevant than the first, because the reader has already learned what it says.
 
-**Affective relevance** refers to the effect a document has on the reader's motivation, interest, or satisfaction.
+**Affective relevance** refers to the effect a document has on the reader's motivation, interest or satisfaction.
 
-When people are asked how they actually judge documents, they name many criteria besides topic. In a study of academic users, Carol Barry (1994) found criteria including the depth and scope of a document, its novelty to the reader, the reputation of its author and source, its recency, its clarity, and whether it was available to obtain. Relevance as people experience it is a combination of these factors, and they weight them differently for different tasks.
+When people are asked how they actually judge documents, they name many criteria besides topic. In a study of academic users, Carol Barry (1994) found criteria including:
+
+- the depth and scope of a document;
+- its novelty to the reader;
+- the reputation of its author and source;
+- its recency and its clarity;
+- whether it was available to obtain.
+
+Relevance as people experience it is a combination of these factors, and people weight them differently for different tasks.
 
 ### The opening example, judged several ways
 
-The three documents from the start of this article make the distinctions concrete. Suppose the conservation biologist has already read the 2009 report, the student is writing for a general audience, and the journalist is checking a figure quoted in the press.
+Back to the three jaguar documents. Suppose the conservation biologist has already read the 2009 report, the student is writing for a general audience, and the journalist is checking a figure quoted in the press.
+
+**Check your understanding.** Before reading the table, predict: for how many of the three documents do all three readers agree?
+
+None. The table shows why.
 
 | Document | Topical | Biologist | Student | Journalist |
 |---|---|---|---|---|
@@ -56,28 +82,34 @@ The three documents from the start of this article make the distinctions concret
 | Recent peer-reviewed study | yes | yes: new results | no: too technical | yes: the current figure |
 | Magazine summary | yes | no: nothing new | yes: written for this reader | yes: shows how the figure was reported |
 
-Every cell in the Topical column is "yes": an assessor judging topicality alone would mark all three documents relevant, and so would a system that matches *jaguar*, *habitat* and *loss*. The other columns are situational judgments, and on every one of the three documents at least two of the readers disagree. No single ranking of the three is best for all three people, and no system that sees only the query can tell which person is asking.
+Every cell in the Topical column is "yes". An assessor judging topicality alone would mark all three documents relevant, and so would a system that matches *jaguar*, *habitat* and *loss*. The other columns are situational judgments, and on every one of the three documents at least two of the readers disagree. No single ranking of the three is best for all three people, and no system that sees only the query can tell which person is asking.
 
-Cognitive relevance adds an ordering effect. Once the biologist has read the study, the magazine summary carries nothing new, so its value depends on what came before it in the list. Had the magazine piece come first, it would have told the biologist something, and the study would still have added detail. Relevance in this sense belongs to a sequence of documents, not to a document alone, which is exactly what the field's standard simplification, described next, sets aside.
+Cognitive relevance adds an ordering effect. Once the biologist has read the study, the magazine summary carries nothing new, so its value depends on what came before it in the list. Had the magazine piece come first, it would have told the biologist something, and the study would still have added detail. Relevance in this sense belongs to a sequence of documents, not to a document alone. That is exactly what the field's standard simplification, described next, sets aside.
 
 ## The simplification the field relies on
 
-A system cannot observe a person's situation, prior knowledge, or emotional state. To make retrieval tractable to build and to measure, the field has worked mostly with a narrower notion, made operational by the Cranfield experiments of the 1960s and carried into every test collection since (see [[history-of-information-retrieval|the history]]). In this version:
+A system cannot observe a person's situation, prior knowledge or emotional state. To make retrieval tractable to build and to measure, the field has worked mostly with a narrower notion. The Cranfield experiments of the 1960s made it operational, and every test collection since has carried it (see [[history-of-information-retrieval|the history]]). In this version:
 
 - relevance is **topical**, judged against a written statement of the need rather than the need itself;
 - it is judged by an **assessor**, who is often not the person who had the need;
 - it is **binary** (relevant or not) or **graded** on a small scale (for example, not relevant, relevant, highly relevant);
 - each document is judged **independently** of the others.
 
+The six Arctic documents of [[what-is-information-retrieval|the previous article]] were judged exactly this way: one yes or no per document, against a written statement of the thesis student's need, each document on its own.
+
 Independence here means that an assessor judges each document without regard to the other documents seen. It is a different assumption from the statistical independence of terms used by the [[binary-independence-model|binary independence model]].
 
-The last assumption is the most consequential for ranking. If relevance is a property of each document alone, and each relevant document is worth the same whatever is ranked above it, the best ranking orders documents by their individual probability of relevance, which is the [[probability-ranking-principle|Probability Ranking Principle]] (Robertson, 1977). Cognitive relevance violates the assumption. Ten near-duplicate copies of the best document would each be judged relevant, but a ranking that lists all ten serves the reader worse than one that lists the best document followed by nine different ones. Methods for result **diversification** and **novelty** address this directly, and so do evaluation measures that penalize redundancy.
+The last assumption is the most consequential for ranking. Here is the argument in one sentence: if each relevant document is worth the same whatever is ranked above it, the best ranking simply sorts documents by their individual probability of relevance. That is the [[probability-ranking-principle|Probability Ranking Principle]] (Robertson, 1977).
 
-The simplification is not naive. It makes it possible to compare two systems on the same queries with the same judgments, which is the basis of the experimental method described in [[retrieval-evaluation|evaluation]]. Whether systems that score better under the simplified definition also serve real users better is less certain. User studies have found that improvements measured this way do not always produce better performance on real search tasks (Hersh et al., 2000; Turpin and Hersh, 2001), a gap the [[retrieval-evaluation|evaluation topic]] examines.
+Cognitive relevance violates the assumption. Ten near-duplicate copies of the best document would each be judged relevant. But a ranking that lists all ten serves the reader worse than one that lists the best document followed by nine different ones. Methods for result **diversification** and **novelty** address this directly, and so do evaluation measures that penalize redundancy. The [[how-web-search-answers-a-query|web search article]] works one such method on the query `jaguar`.
+
+The simplification is not naive. It makes it possible to compare two systems on the same queries with the same judgments, which is the basis of the experimental method described in [[retrieval-evaluation|evaluation]]. Whether systems that score better under the simplified definition also serve real users better is less certain. User studies have found that improvements measured this way do not always produce better performance on real search tasks (Hersh et al., 2000; Turpin and Hersh, 2001). The [[retrieval-evaluation|evaluation topic]] examines that gap.
+
+The simplification still leaves one judge per document. What happens if we change the judge?
 
 ## People disagree, and it matters less than expected
 
-If relevance depends on the judge, two assessors given the same documents and the same need should disagree. They do. Ellen Voorhees (2000) had TREC topics judged by additional assessors and compared their judgments. The sets of documents that different assessors marked relevant overlapped by less than half: for pairs of assessors on TREC-4 topics, the size of the intersection divided by the size of the union averaged between about 0.42 and 0.49.
+If relevance depends on the judge, two assessors given the same documents and the same need should disagree. They do. Ellen Voorhees (2000) had TREC topics judged by additional assessors and compared their judgments. The sets of documents that different assessors marked relevant overlapped by less than half. For pairs of assessors on TREC-4 topics, the size of the intersection divided by the size of the union averaged between about 0.42 and 0.49.
 
 A small constructed example shows what an overlap of that size means. Two assessors judge the same twelve pooled documents, labeled a to l, for one topic. Assessor A marks seven relevant, assessor B six:
 
@@ -88,7 +120,13 @@ A small constructed example shows what an overlap of that size means. Two assess
 | Both | a, c, g, j | 4 |
 | Either | a, b, c, d, e, g, j, k, l | 9 |
 
-The overlap is $4/9 \approx 0.44$, inside the range Voorhees measured. The assessors agree on only four of the nine documents that either of them thought relevant, and each would call the other's judgments wrong on five documents. Now score three systems by precision at 5, the fraction of each system's top five that is relevant, under each assessor's judgments:
+The overlap is $4/9 \approx 0.44$, inside the range Voorhees measured. The assessors agree on only four of the nine documents that either of them thought relevant, and each would call the other's judgments wrong on five documents.
+
+Now score three systems by **precision at 5** (P@5), the fraction of each system's top five that is relevant, under each assessor's judgments.
+
+**Check your understanding.** With agreement this poor, will the three systems come out in the same order under both assessors?
+
+They do:
 
 | System | Top five | P@5 under A | P@5 under B |
 |---|---|---|---|
@@ -96,11 +134,18 @@ The overlap is $4/9 \approx 0.44$, inside the range Voorhees measured. The asses
 | S2 | a, e, j, f, h | 0.6 | 0.4 |
 | S3 | f, i, k, l, h | 0.2 | 0.2 |
 
-S2's score falls by a third when the judges change, yet the order of the systems is S1, S2, S3 under both. That is the pattern Voorhees found at scale, across many topics and real assessors. The example is built to show it and proves nothing by itself; [[relevance-judgments|relevance judgments, pooling, and agreement]] repeats the experiment on the Cranfield collection with simulated second assessors. There, random disagreement swaps only systems with nearly equal scores, but an assessor whose disagreements happen to favor one system can reorder the comparison.
+S2's score falls by a third when the judges change, yet the order of the systems is S1, S2, S3 under both. That is the pattern Voorhees found at scale, across many topics and real assessors. The example is built to show it and proves nothing by itself. [[relevance-judgments|Relevance judgments, pooling, and agreement]] repeats the experiment on the Cranfield collection with simulated second assessors. There, random disagreement swaps only systems with nearly equal scores, but an assessor whose disagreements happen to favor one system can reorder the comparison.
 
-The striking result was what this did to system comparisons. When Voorhees ranked the participating retrieval systems by their scores under each assessor's judgments, the ranking of systems barely changed. Absolute scores moved substantially, but the order of systems was stable, apparently because the disagreements did not systematically favor some systems over others. This is why test collections remain useful even though their judgments are not "true" in any absolute sense: they support comparison between systems, not absolute measurement of quality. In measurement terms, Voorhees's result concerns reliability, whether comparisons are stable when the judges change. The user studies of Hersh and Turpin concern validity, whether those comparisons predict how well people complete real tasks.
+The striking result was what this did to system comparisons. When Voorhees ranked the participating retrieval systems by their scores under each assessor's judgments, the ranking of systems barely changed. Absolute scores moved substantially, but the order of systems was stable, apparently because the disagreements did not systematically favor some systems over others. This is why test collections remain useful even though their judgments are not "true" in any absolute sense. They support comparison between systems, not absolute measurement of quality.
 
-[[relevance-judgments|Relevance judgments, pooling, and agreement]] returns to this with the kappa statistic for measuring assessor agreement, and with **pooling**, the method that makes judging large collections feasible by judging only the documents that some system ranked highly.
+Two words from measurement keep the two findings apart:
+
+- Voorhees's result concerns **reliability**: whether comparisons are stable when the judges change.
+- The user studies of Hersh and Turpin concern **validity**: whether those comparisons predict how well people complete real tasks.
+
+[[relevance-judgments|Relevance judgments, pooling, and agreement]] returns to this with the kappa statistic for measuring assessor agreement. It also covers **pooling**, the method that makes judging large collections feasible by judging only the documents that some system ranked highly.
+
+Assessors are an expensive, offline answer. A working system, answering a query right now, has no assessor at all. What does it use instead?
 
 ## What systems can observe
 
@@ -114,13 +159,19 @@ Since the need itself is hidden, a working system estimates relevance from signa
 | Clicks, dwell time, reformulations | Users' revealed preferences | Clicks reflect position and snippet appeal, not only relevance |
 | The person's history and location | Situational relevance | Needs that depart from past behavior |
 
-Click data deserves particular caution. People click the top results more often whatever they contain, so a raw click count largely measures where a result was shown. Joachims and colleagues (2005) showed with eye-tracking that clicks are informative mainly as *relative* judgments: because people tend to scan results from the top down, a click on the third result after passing over the first two suggests that the third was preferred to the two above it. Treating clicks as absolute relevance labels trains a system to repeat its own past rankings.
+Click data deserves particular caution. People click the top results more often whatever they contain, so a raw click count largely measures where a result was shown. Joachims and colleagues (2005) showed with eye-tracking that clicks are informative mainly as *relative* judgments. People tend to scan results from the top down, so a click on the third result after passing over the first two suggests that the third was preferred to the two above it. Treating clicks as absolute relevance labels trains a system to repeat its own past rankings.
 
 Joachims and colleagues turned that observation into explicit rules for reading clicks (2005, §5.3). The simplest, "Click > Skip Above", says that a clicked result is preferred to every result ranked above it that was not clicked. Their own example is a ranking of seven results in which the user clicks the first, third and fifth.
 
-{{figure: click-preferences.svg | The Click > Skip Above rule on the example of Joachims and colleagues: seven results, clicks on l1, l3 and l5. Each arrow points from a clicked result to an unclicked result above it, giving three preferences: l3 over l2, l5 over l2, and l5 over l4. The rule says nothing about l1, since nothing above it was passed over, or about l6 and l7, which the user may never have read.}}
+**Check your understanding.** Apply the rule before looking at the figure. With clicks on l1, l3 and l5, which preferences does Click > Skip Above produce?
 
-The rule extracts three preferences and no absolute judgments. It does not say that l1 is relevant, only that nothing suggests it was worse than what lay below it, and it says nothing at all about results below the last click. In the first phase of their study, preferences extracted this way agreed in direction with judges' explicit preferences between result summaries 80.8 percent of the time. Chance would give 50 percent, and two judges agreed with each other 89.5 percent of the time, so clicks read as relative preferences come fairly close to explicit judgments. Relative evidence of this kind is what [[online-evaluation|online evaluation]] and click-trained rankers are built on.
+Three: l3 over l2, l5 over l2, and l5 over l4. Each clicked result is preferred to each unclicked result above it, and l1 has nothing above it.
+
+{{figure: click-preferences.svg | The Click > Skip Above rule on the example of Joachims and colleagues: seven results, clicks on l1, l3 and l5. Each arrow points from a clicked result to an unclicked result above it, giving three preferences: l3 over l2, l5 over l2, and l5 over l4. Notice what gets no arrow: l1, since nothing above it was passed over, and l6 and l7, which the user may never have read.}}
+
+The rule extracts three preferences and no absolute judgments. It does not say that l1 is relevant, only that nothing suggests it was worse than what lay below it. It says nothing at all about results below the last click. Joachims and colleagues also define more conservative variants. "Last Click > Skip Above" reads preferences only from the final click, which here leaves two of the three: l5 over l2 and l5 over l4.
+
+How trustworthy are such preferences? In the first phase of their study, preferences extracted by Click > Skip Above agreed in direction with judges' explicit preferences between result summaries 80.8 percent of the time. Chance would give 50 percent, and two judges agreed with each other 89.5 percent of the time. So clicks read as relative preferences come fairly close to explicit judgments. Relative evidence of this kind is what [[online-evaluation|online evaluation]] and click-trained rankers are built on.
 
 ## Where relevance appears in the course
 
@@ -128,12 +179,18 @@ Each later topic handles relevance in a different way, and the differences are a
 
 - [[boolean-retrieval|Boolean retrieval]] treats relevance as satisfaction of a logical condition. A document either meets the query or does not, which matches relevance only when the searcher can state the need exactly.
 - The [[vector-space-model|vector space model]] replaces the condition with a degree of similarity between query and document. Similarity is a heuristic stand-in for topical relevance, with no explicit model of what relevance is.
-- [[retrieval-evaluation|Evaluation]] makes relevance operational through assessors' judgments and builds measures such as precision, recall, and nDCG on top of them. Graded judgments enter here, since nDCG rewards placing highly relevant documents above marginally relevant ones.
+- [[retrieval-evaluation|Evaluation]] makes relevance operational through assessors' judgments and builds measures such as precision, recall and nDCG on top of them. Graded judgments enter here, since nDCG rewards placing highly relevant documents above marginally relevant ones.
 - [[probabilistic-retrieval|Probabilistic retrieval]] models relevance directly, as a random variable whose probability the system estimates from term statistics. It is the only family of ranking models in the course that names relevance in its equations.
 - [[relevance-feedback|Relevance feedback]] uses relevance judgments from the searcher, rather than an assessor, to revise the query. It is the clearest case of a system responding to the searcher's own sense of relevance during a search.
 - [[text-classification|Text classification]] reverses the setting: relevance to a standing category is learned from labeled examples, as in spam filtering or routing documents to the right team.
 
-Ultimately a system is built to be useful, and relevance is the measurable stand-in for usefulness. Manning, Raghavan, and Schütze (2008, §8.6) call the true objective **user utility**, and note that relevance is a proxy for it. The rest of the course works mostly with topical relevance, binary or graded, because that is what can be modeled and measured. The kinds of relevance it leaves out mark where those models are most likely to fail.
+Ultimately a system is built to be useful, and relevance is the measurable stand-in for usefulness. Manning, Raghavan, and Schütze (2008, §8.6) call the true objective **user utility**, and note that relevance is a proxy for it.
+
+## What we have learned
+
+Relevance is a relationship between a document and a person's need at a moment, not a property of the document. The need reaches the system only as a compromised query, and it shifts as the person searches. The jaguar documents showed that topical, situational and cognitive relevance can disagree on every document, and that order matters once a reader has learned something. The field works with a simplified version (topical, judged by an assessor, binary or graded, document by document), which makes systems comparable. Assessors disagree substantially, yet they tend to rank systems in the same order. In place of judgments, a working system observes proxies, and clicks are best read as relative preferences.
+
+The rest of the course works mostly with topical relevance, binary or graded, because that is what can be modeled and measured. The kinds of relevance it leaves out mark where those models are most likely to fail. How did the field settle on this simplification, and on the methods built around it? The next article, [[history-of-information-retrieval|A History of Information Retrieval]], follows that story from the first mechanical selectors to neural rankers.
 
 ## References
 
