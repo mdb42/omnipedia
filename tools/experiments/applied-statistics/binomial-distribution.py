@@ -167,4 +167,12 @@ print(f'hypertension by age group {np.round(H, 4).tolist()}; average p {pb:.4f}'
 print(f'variance sum p_i(1-p_i) = {vs:.4f}; binomial n pbar(1-pbar) = {vb2:.4f}; '
       f'difference = n Var(p_i) = {n * np.var(ps):.4f}')
 print(f'P(X = 0): {f[0]:.4f} vs binomial {pr.binom_pmf(n, pb)[0]:.4f}; P(X = 10): {f[10]:.4f} vs {pr.binom_pmf(n, pb)[10]:.4f}')
+
+print('\n=== Part 5: numbers for the check questions ===')
+q = 1 - p
+fq = pr.binom_pmf(10, q)
+print(f'non-obese among 10: Bin(10, {q:.4f}); mean {10 * q:.3f}; var {10 * q * p:.4f}; '
+      f'P(6 non-obese) {fq[6]:.4f} = P(4 obese) {pr.binom_pmf(10, p)[4]:.4f}')
+print(f'clustered count: mean n pbar = {n * pbar:.3f}; mean by summation {(np.arange(n + 1) * mix).sum():.3f}')
+print(f'unequal p by age group: mean sum p_i = {sum(ps):.3f}; n pbar = {n * pb:.3f}')
 sd.save(SLUG, out)

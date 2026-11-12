@@ -28,13 +28,7 @@ As in the earlier units, these adults are treated as a finite population to draw
 
 ## The count and the proportion
 
-Draw one adult at random from the 1,696 and record $Y = 1$ if the person has hypertension and $Y = 0$ if not. This is a **Bernoulli variable** with success probability $p = 0.2294$. Its mean and variance follow from the definitions in two lines:
-
-$$E[Y] = 1 \cdot p + 0 \cdot (1 - p) = p,$$
-
-$$\operatorname{Var}(Y) = E[Y^2] - (E[Y])^2 = p - p^2 = p(1 - p),$$
-
-using $Y^2 = Y$ for a variable that is 0 or 1. The standard deviation of a single yes-or-no observation is therefore $\sqrt{p(1-p)} = \sqrt{0.2294 \times 0.7706} = 0.4204$. Unlike a measurement such as blood pressure, a binary outcome has no separate spread parameter: once $p$ is known, so is the variance.
+Draw one adult at random from the 1,696 and record $Y = 1$ if the person has hypertension and $Y = 0$ if not. This is a **Bernoulli variable** with success probability $p = 0.2294$. Its mean is $E[Y] = p$ and its variance $\operatorname{Var}(Y) = p(1 - p)$, as [[binomial-distribution|The Binomial Distribution]] shows. The standard deviation of a single yes-or-no observation is therefore $\sqrt{p(1-p)} = \sqrt{0.2294 \times 0.7706} = 0.4204$. Unlike a measurement such as blood pressure, a binary outcome has no separate spread parameter: once $p$ is known, so is the variance.
 
 A sample of $n$ adults gives $n$ such observations $Y_1, \ldots, Y_n$. Their sum $X = Y_1 + \cdots + Y_n$ is the number with hypertension, and the **sample proportion** is
 
