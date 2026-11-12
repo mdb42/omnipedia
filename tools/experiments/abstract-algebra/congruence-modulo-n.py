@@ -37,8 +37,8 @@ ok = all(cong(a * c, b * d, n) and cong(a + c, b + d, n)
 print('  exhaustive check n<=12, |a|,|b|,|c|,|d|<=15:', ok)
 
 print('\n== Cancellation fails and when it holds')
-print('  4*5 = 20, 4*2 = 8 mod 12:', 20 % 12, 8 % 12, '; 5 = 2 mod 12?', cong(5, 2, 12), '; 5 = 2 mod 3?', cong(5, 2, 3))
-print('  7*11 = 77 and 7*23 = 161 mod 12:', 77 % 12, 161 % 12, '; 11 = 23 mod 12?', cong(11, 23, 12))
+print('  6*5 = 30, 6*2 = 12 mod 18:', 30 % 18, 12 % 18, '; 5 = 2 mod 18?', cong(5, 2, 18), '; 5 = 2 mod 3?', cong(5, 2, 3), '; gcd(6, 18) =', gcd(6, 18))
+print('  7*11 = 77 and 7*29 = 203 mod 18:', 77 % 18, 203 % 18, '; 11 = 29 mod 18?', cong(11, 29, 18))
 # general rule: ab = ac (mod n) iff b = c (mod n / gcd(a, n))
 ok = all(cong(a * b, a * c, n) == cong(b, c, n // gcd(a, n))
          for n in range(1, 31) for a in range(1, 31) for b in range(0, 31) for c in range(0, 31))
@@ -81,3 +81,19 @@ print('  mod 3: f(0),f(1),f(2) =', [f(t) % 3 for t in range(3)])
 
 print('\n== Exactly n classes: no two of 0..n-1 congruent, every integer congruent to one')
 print('  checked n<=50:', all(len({x % n for x in range(-200, 200)}) == n for n in range(1, 51)))
+
+print('\n== Checks added in the November 2026 pedagogical pass')
+evens = [0, 2, 4, 6, 8, 10, 12]
+print('  residues of 0, 2, ..., 12 mod 7:', [e % 7 for e in evens], '; complete system:', sorted(e % 7 for e in evens) == list(range(7)))
+print('  reducing the exponent mod 7 instead: 100 mod 7 =', 100 % 7, '; 3^2 mod 7 =', pow(3, 2, 7), '; true 3^100 mod 7 =', pow(3, 100, 7))
+digits = str(p)
+caught = []
+for i in range(len(digits) - 1):
+    if digits[i] != digits[i + 1]:
+        sw = digits[:i] + digits[i + 1] + digits[i] + digits[i + 2:]
+        caught.append(int(sw) % 11 != p % 11)
+print('  adjacent swaps of different digits in', p, ':', len(caught), 'swaps, all caught mod 11:', all(caught))
+print('  every adjacent swap of two different digits changes the residue mod 11 (all 2-digit pairs):',
+      all((10 * a + b - (10 * b + a)) % 11 != 0 for a in range(10) for b in range(10) if a != b))
+print('  91a = 91b (mod 1729): gcd(91, 1729) =', gcd(91, 1729), '; 1729/91 =', 1729 // 91)
+print('  check on a = 1, b = 20 (20 = 1 mod 19):', (91 * 1 - 91 * 20) % 1729 == 0, '; a = 1, b = 2:', (91 * 1 - 91 * 2) % 1729 == 0)

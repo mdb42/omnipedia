@@ -121,3 +121,11 @@ print('  12! =', math.factorial(12), '= 13 *', math.factorial(12) // 13, '+', ma
 pairs = sorted({tuple(sorted((a, pow(a, -1, 13)))) for a in range(1, 13)})
 print('  inverse pairs in Z_13:', pairs)
 print('  20! mod 21 =', math.factorial(20) % 21)
+
+print('\n== Checks added in the November 2026 pedagogical pass')
+print('  sums of units in Z_21: 1 + 20 =', (1 + 20) % 21, '; 2 + 19 =', (2 + 19) % 21, '; 1 + 1 =', 2, 'gcd(2, 21) =', gcd(2, 21),
+      '; 1 + 2 = 3, gcd(3, 21) =', gcd(3, 21))
+print('  728 * 19 mod 1729 =', 728 * 19 % 1729, '; gcd(728, 1729) =', gcd(728, 1729))
+print('  number of solutions = gcd(a, n) is never 2 for odd n <= 99:',
+      all(gcd(a, n) != 2 for n in range(3, 100, 2) for a in range(1, n)))
+print('  1728! mod 1729 =', math.factorial(1728) % 1729, '; 8! mod 9 =', math.factorial(8) % 9, '; 3! mod 4 =', math.factorial(3) % 4)

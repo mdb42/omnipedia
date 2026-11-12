@@ -121,3 +121,17 @@ print('\n== The same rule on pairs from Z_21 (second entry nonzero) is not trans
 n = 21
 r21 = lambda p, q: (p[0] * q[1] - p[1] * q[0]) % n == 0
 print('  (1,1)~(7,7):', r21((1, 1), (7, 7)), ' (7,7)~(1,4):', r21((7, 7), (1, 4)), ' (1,1)~(1,4):', r21((1, 1), (1, 4)))
+
+print('\n== Checks added in the November 2026 pedagogical pass')
+# "Share a prime factor" on integers >= 2: reflexive and symmetric, not transitive.
+share = lambda a, b: gcd(a, b) > 1
+print('  1001 ~ 1729:', share(1001, 1729), '(gcd', gcd(1001, 1729), ');  1729 ~ 38:', share(1729, 38),
+      '(gcd', gcd(1729, 38), ');  1001 ~ 38:', share(1001, 38), '(gcd', gcd(1001, 38), ')')
+# The running pair under "same number of divisors".
+print('  divisors of 1729 and 1001:', num_divisors(1729), num_divisors(1001))
+# Rules on fraction classes: a + b is not well defined; the reciprocal (a, b) -> (b, a) is, for a != 0.
+print('  a + b on (1, 2) and (2, 4):', 1 + 2, 2 + 4)
+frac_pairs = [(a, b) for a in range(-6, 7) for b in range(-6, 7) if b != 0]
+recip_ok = all((b * c == a * d) for (a, b) in frac_pairs for (c, d) in frac_pairs
+               if a != 0 and c != 0 and a * d == b * c)
+print('  reciprocal well defined on pairs with |a|, |b| <= 6, a != 0:', recip_ok)

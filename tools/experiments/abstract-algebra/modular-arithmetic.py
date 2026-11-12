@@ -93,3 +93,14 @@ print('  3000000000 + 3000000000 ->', u(3000000000 + 3000000000).value, '=', (60
 print('  0 - 1 ->', u(-1).value)
 print('  2^32 + 2^17 + 1 =', 2**32 + 2**17 + 1)
 print('  65537 * 65537 ->', u(65537 * 65537).value, '=', 65537 * 65537 % 2 ** 32, '; exact', 65537 * 65537)
+
+print('\n== Checks added in the November 2026 pedagogical pass')
+c12 = {x for x in range(-60, 61) if x % 12 == 3}
+c6 = {x for x in range(-60, 61) if x % 6 == 3}
+c12b = {x for x in range(-60, 61) if x % 12 == 9}
+print('  [3]_12 subset of [3]_6:', c12 <= c6, '; [3]_6 = [3]_12 union [9]_12:', c6 == c12 | c12b)
+print('  "max" on Z_12: max(7, 8) =', max(7, 8) % 12, '; max(19, 8) =', max(19, 8) % 12)
+e = 1001
+print('  1001 in binary:', bin(e), '; bits:', e.bit_length(), '; ones:', bin(e).count('1'),
+      '; squarings', e.bit_length() - 1, ', further products', bin(e).count('1') - 1)
+print('  65536 * 65536 ->', u(65536 * 65536).value, '; 2^31 * 2 ->', u(2 ** 31 * 2).value)
