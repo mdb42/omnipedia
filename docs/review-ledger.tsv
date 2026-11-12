@@ -69,3 +69,6 @@ date	page	pass	reviewer	checks	verdict	notes
 2026-11-12	constraint-handling-in-evolutionary-algorithms	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	question-led g06 opening, map, penalty intuition, 4 checks, lists bulleted, closing
 2026-11-12	de-jong-test-functions-ga	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	owner's work (AS2): structure and clarity only, first person unchanged; question, map, 2 non-assignment checks, closing
 2026-11-12	genetic-algorithm-bin-packing	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	owner's work (AS3): structure and clarity only, first person unchanged; question, map, 3 non-assignment checks, closing to pareto-dominance
+2026-11-12	public-key-cryptography	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	question-led opening, two-step map, articles by question, next-unit link
+2026-11-12	fermats-little-theorem	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	map, idea before each proof, 3 checks, misconception named, closing to RSA; script extended
+2026-11-12	rsa-cryptosystem	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	opening question, map, proof plan, 4 checks, misconception on factoring, closing to polynomial-rings; script extended

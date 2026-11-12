@@ -165,3 +165,10 @@ YA, YB = pow(al, XA, qq), pow(al, XB, qq)
 print(f'  X_A = {XA}, Y_A = 2^{XA} = {YA}; X_B = {XB}, Y_B = 2^{XB} = {YB}')
 print(f'  Y_B^X_A = {pow(YB, XA, qq)}, Y_A^X_B = {pow(YA, XB, qq)}, 2^(X_A X_B) = {pow(al, XA * XB, qq)}')
 print('  log of Y_A by search:', next(x for x in range(1, qq) if pow(al, x, qq) == YA))
+
+print('\n== Check-your-understanding numbers (pedagogical pass)')
+for ee in (11, 14, 15):
+    print(f'  gcd({ee}, {k}) = {gcd(ee, k)}')
+print('  even e: gcd with k always >= 2 since k is even:', k % 2 == 0)
+print('  1^13 mod n =', pow(1, e, n), '; (n-1)^13 mod n =', pow(n - 1, e, n), '; 0^13 =', pow(0, e, n))
+print('  2130 decrypts:', pow(pow(2130, e, n), d, n))
