@@ -78,6 +78,13 @@ print('  x ~ y iff x^-1 y in H: reflexive', refl, 'symmetric', sym, 'transitive'
 # x ~ y iff x y^-1 in H gives the right cosets instead
 classes_r = {frozenset(y for y in D8.el if D8.mul(x, D8.inv(y)) in H) for x in D8.el}
 print('  classes of x y^-1 in H = right cosets:', classes_r == set(Rt))
+# translates of a subset that is not a subgroup: S = {1, r}
+Sset = {D8.e, r}
+tr = {frozenset(D8.mul(g, x) for x in Sset) for g in D8.el}
+overlap = any(A != B and A & B for A in tr for B in tr)
+print('  translates gS of S = {1, r}:', len(tr), 'distinct sets, sizes', sorted({len(A) for A in tr}),
+      ' some overlap without being equal:', overlap, ' 1S =', names(D8, {D8.mul(D8.e, x) for x in Sset}),
+      ' rS =', names(D8, {D8.mul(r, x) for x in Sset}))
 # bijection gH -> H g^-1 between left and right cosets
 bij = {frozenset(D8.mul(g, h) for h in H): frozenset(D8.mul(h, D8.inv(g)) for h in H) for g in D8.el}
 print('  gH -> Hg^-1 well defined:', len(bij) == len(L), ' one-to-one onto right cosets:', set(bij.values()) == set(Rt))

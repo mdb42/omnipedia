@@ -53,6 +53,29 @@ D8 = D(8)
 Sgn = type(Z9)([1, -1], lambda a, b: a * b, '{1,-1}')
 fit_check(D8, Sgn, {g: g[0] for g in D8.el}, 'D_8 -> {+-1}')
 
+
+def elt_order(G, a):
+    k, x = 1, a
+    while x != G.e:
+        x, k = G.mul(x, a), k + 1
+    return k
+
+
+def abelian(G):
+    return all(G.mul(a, b) == G.mul(b, a) for a in G.el for b in G.el)
+
+
+# same normal subgroup and quotient, different groups: D_8 with <r>, Z_16 with <2>
+Z16 = Zn(16)
+rot = [g for g in D8.el if g[0] == 1]
+evens = [x for x in Z16.el if x % 2 == 0]
+print('  D_8: |<r>| =', len(rot), ' <r> cyclic:', max(elt_order(D8, g) for g in rot) == len(rot),
+      ' quotient order', len(D8) // len(rot), ' abelian:', abelian(D8),
+      ' largest element order', max(elt_order(D8, g) for g in D8.el))
+print('  Z_16: |<2>| =', len(evens), ' <2> cyclic:', elt_order(Z16, 2) == len(evens),
+      ' quotient order', len(Z16) // len(evens), ' abelian:', abelian(Z16),
+      ' largest element order', max(elt_order(Z16, x) for x in Z16.el))
+
 print('\n== S_n -> {1, -1}, sign')
 for n in (4, 5):
     G = S(n)
@@ -71,7 +94,7 @@ print('  sigma^k = identity exactly for k in 12Z:', len(powers) == 12,
       ' sigma^30 = sigma^6:', powers[30 % 12] == powers[6])
 
 print('\n== Angles: R -> unit circle, t -> exp(2 pi i t)')
-for t in (0.25, 1.25, -0.75, 0.6, 1.0, 3.0):
+for t in (0.25, 1.25, -0.75, 0.6, 1.0, 3.0, -0.4, 2.6):
     z = cmath.exp(2j * cmath.pi * t)
     print(f'  t = {t:5}: ({z.real:+.4f}, {z.imag:+.4f})')
 t1, t2 = 0.3, 0.85
@@ -127,6 +150,9 @@ m3 = ns['power'](m, 3)
 cp, tw, ep, fl = state(m3)
 print("  (R U R' U')^3: corners all home", all(cp[p] == p for p in CORNERS),
       ' edges all home', all(ep[p] == p for p in EDGES), ' twists', sorted(v for v in tw.values() if v))
+print("  (R U R' U')^3: corners moved", sum(1 for p in CORNERS if cp[p] != p),
+      ' flipped edges', sum(1 for v in fl.values() if v),
+      ' in ker p_c', all(cp[p] == p for p in CORNERS), ' in ker p_e', all(ep[p] == p for p in EDGES))
 cp, tw, ep, fl = state(m2)
 print("  (R U R' U')^2: corners all home", all(cp[p] == p for p in CORNERS),
       ' edges all home', all(ep[p] == p for p in EDGES), ' twisted corners', sum(1 for v in tw.values() if v))
