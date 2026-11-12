@@ -565,3 +565,20 @@ st = state(RU)
 print('  R U moves corners', [cubie_name(p) for p in CORNERS if st[0][p] != p], 'and twists in place',
       [cubie_name(p) for p in CORNERS if st[0][p] == p and st[1][p]], '; edges moved:', [cubie_name(p) for p in EDGES if st[2][p] != p])
 print('  1/12 of assemblies reachable; probability a random reassembly is solvable = 1/12')
+
+print('\n== Answers to the check-your-understanding questions')
+print("  (R U)^-1 = U' R':", inv(RU) == parse("U' R'"), "; (R U)^-1 = R' U':", inv(RU) == parse("R' U'"))
+U2_, D2_, R2_ = parse('U2'), parse('D2'), parse('R2')
+print('  U commutes with D2:', then(U, D2_) == then(D2_, U), '; U commutes with R2:', then(U, R2_) == then(R2_, U))
+o_UD2, _ = schreier_sims([U, D2_], N)
+print('  |<U, D2>| =', o_UD2, '= 4 * 2')
+st = state(parse("U' R' D' R D U"))
+print("  U' (R' D' R D) U moves corners", sorted(cubie_name(p) for p in CORNERS if st[0][p] != p),
+      '; U\' takes the cubie at UFL to', cubie_name(cubie_perm(inv(GEN['U']), CORNERS)[(-1, 1, 1)]))
+corner_only = factorial(8) * 3 ** 8
+corner_ok = factorial(8) // 2 * 3 ** 7
+print('  corners reassembled at random, edges correct: solvable', corner_ok, 'of', corner_only,
+      '=', f'1/{corner_only // corner_ok}')
+print("  orders: R U R' U' =", order(sexy), "; its inverse U R U' R' =", order(inv(sexy)))
+print("  R U R' U' corner cycles and edge cycles (cubies):", [(len(c), sum(state(sexy)[1][p] for p in c) % 3) for c in cubie_cycles(state(sexy)[0])],
+      [(len(c), sum(state(sexy)[3][p] for p in c) % 2) for c in cubie_cycles(state(sexy)[2])])

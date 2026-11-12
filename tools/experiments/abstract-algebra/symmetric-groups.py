@@ -216,9 +216,23 @@ s = from_cycles(8, [1, 5, 2, 8], [3, 6, 7])
 print('  (1 2) sigma =', show(mul(from_cycles(8, [1, 2]), sigma)), '  (1 3) sigma =', show(mul(from_cycles(8, [1, 3]), sigma)))
 print('  sign is multiplicative on S_5:', all(sign(mul(perm(list(p)), perm(list(q)))) == sign(perm(list(p))) * sign(perm(list(q)))
                                          for p in permutations(range(1, 6)) for q in permutations(range(1, 6))))
+e_prev, o_prev = 1, 0  # e_1, o_1
 for n in range(2, 8):
     ev = sum(1 for p in permutations(range(1, n + 1)) if sign(perm(list(p))) == 1)
-    print(f'  n = {n}: even permutations {ev}, n!/2 = {factorial(n) // 2}')
+    e_rec, o_rec = e_prev + (n - 1) * o_prev, o_prev + (n - 1) * e_prev
+    print(f'  n = {n}: even permutations {ev}, n!/2 = {factorial(n) // 2};'
+          f' recursion e_n = e_(n-1) + (n-1) o_(n-1) gives {e_rec} even and {o_rec} odd')
+    e_prev, o_prev = e_rec, o_rec
+n = 5
+fix_n = [p for p in permutations(range(1, n + 1)) if p[n - 1] == n]
+print('  S_5, permutations fixing 5: even', sum(1 for p in fix_n if sign(perm(list(p))) == 1),
+      'odd', sum(1 for p in fix_n if sign(perm(list(p))) == -1), '(S_4 has 12 and 12)')
+for k in range(1, n):
+    move = [perm(list(p)) for p in permutations(range(1, n + 1)) if p[n - 1] == k]
+    imgs = [mul(from_cycles(n, [k, n]), q) for q in move]
+    print(f'  pi(5) = {k}: {len(move)} permutations; (k 5)pi fixes 5 for all: {all(m[n] == n for m in imgs)};'
+          f' distinct images {len({tuple(sorted(m.items())) for m in imgs})}; sign reversed for all: '
+          f'{all(sign(m) == -sign(q) for m, q in zip(imgs, move))}')
 
 print('\n== Adjacent transpositions: a k-cycle as a product')
 print('  (1 2 3 4 5) = (1 2)(2 3)(3 4)(4 5):',
@@ -227,3 +241,15 @@ print('  (1 2 3 4 5) = (1 2)(2 3)(3 4)(4 5):',
 print('\n== The 15 puzzle parity count')
 print('  arrangements of 15 tiles with the blank in its corner: 15! =', f'{factorial(15):,}',
       '; even ones: 15!/2 =', f'{factorial(15) // 2:,}')
+
+print('\n== Check-your-understanding numbers')
+fix4 = sum(1 for p in permutations(range(1, 9)) if p[3] == 4)
+print('  permutations in S_8 fixing 4:', fix4, ' 7! =', factorial(7))
+print('  order of tau =', order(tau), ' order of sigma =', order(sigma),
+      ' order of sigma tau =', order(mul(sigma, tau)), ' (', show(mul(sigma, tau)), ')')
+seven = from_transpositions(8, [(1, 8), (1, 2), (1, 2), (1, 2), (1, 5), (3, 7), (3, 6)])
+print('  sigma = (1 8)(1 2)(1 2)(1 2)(1 5)(3 7)(3 6), seven transpositions:', seven == sigma)
+trans8 = [(i, j) for i in range(1, 9) for j in range(i + 1, 9)]
+prod4 = any(from_transpositions(8, [t1, t2, t3, t4]) == sigma
+            for t1 in trans8 for t2 in trans8 for t3 in trans8 for t4 in trans8)
+print('  some product of 4 transpositions equals sigma:', prod4)

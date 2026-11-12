@@ -54,6 +54,8 @@ print('  Z_36 -> Z_9, a -> a mod 9 homomorphism:', is_hom(Z36, Zn(9), red),
 print('  |1| in Z_36 =', Z36.order(1), ' |image| =', Zn(9).order(1), ' |30| =', Z36.order(30), '-> |3| in Z_9 =', Zn(9).order(3))
 f_same = sorted({(a, b) for a in Z36.el for b in Z36.el if red[a] == red[b] and (a - b) % 36 not in (0, 9, 18, 27)})
 print('  a, b with the same image but a - b not in the kernel:', f_same)
+print('  |8| in Z_36 =', Z36.order(8), ' |8| in Z_9 =', Zn(9).order(8))
+print('  elements of Z_36 sent to 5 in Z_9:', [a for a in Z36.el if red[a] == 5])
 
 
 def homs_from_cyclic(n, G):
@@ -85,6 +87,11 @@ print('  (i, j) -> (-1)^i 3^j is an isomorphism Z_2 x Z_8 -> U(32):', is_iso(Z2Z
 print('  grid rows i = 0, 1:', [[phi[(i, j)] for j in range(8)] for i in range(2)])
 print('  elements of order 2 in U(32):', [a for a in U32.el if U32.order(a) == 2],
       ' in Z_4 x Z_4:', [g for g in groups16[2].el if groups16[2].order(g) == 2])
+# Z_4 x| Z_4: pairs (i, j) with (i, j)(k, l) = (i + (-1)^j k, j + l), i.e. b a b^-1 = a^-1
+SD = Group([(i, j) for i in range(4) for j in range(4)],
+           lambda x, y: ((x[0] + (-1) ** x[1] * y[0]) % 4, (x[1] + y[1]) % 4), 'Z_4 x| Z_4')
+print(f'  {SD.name:12s} abelian {SD.is_abelian()!s:5s} cyclic {SD.is_cyclic()!s:5s} orders {SD.order_profile()}',
+      ' same profile as Z_4 x Z_4:', SD.order_profile() == groups16[2].order_profile())
 
 print('\n== Cyclic groups')
 mu8 = [cmath.exp(2j * cmath.pi * k / 8) for k in range(8)]
@@ -98,6 +105,12 @@ iso = {k: P.pow(gen, k) for k in range(30)}
 print('  Z_30 -> Z_5 x U(9), k -> (3,2)^k isomorphism:', is_iso(Zn(30), P, iso), ' (3,2)^7 =', iso[7])
 rot = {k: (1, k) for k in range(8)}
 print('  rotations of D_8 form a copy of Z_8:', all(D8.mul(rot[a], rot[b]) == rot[(a + b) % 8] for a in range(8) for b in range(8)))
+U23 = U(23)
+print('  |U(23)| =', len(U23), ' |5| =', U23.order(5), ' k -> 5^k isomorphism Z_22 -> U(23):',
+      is_iso(Zn(22), U23, {k: pow(5, k, 23) for k in range(22)}))
+ord11 = sorted(a for a in U23.el if U23.order(a) == 11)
+print('  elements of order 11 in U(23):', len(ord11), ord11,
+      ' = 5^k for even k in 2..20:', ord11 == sorted(pow(5, k, 23) for k in range(2, 21, 2)))
 
 
 print('\n== Conjugation in D_8')

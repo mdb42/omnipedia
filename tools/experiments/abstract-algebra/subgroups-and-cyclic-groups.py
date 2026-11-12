@@ -114,12 +114,20 @@ both = [X for X in GL.el if mm(X, A) == mm(A, X) and mm(X, B) == mm(B, X)]
 print('  matrices commuting with both [[1,1],[0,1]] and [[1,0],[1,1]]:', sorted(both))
 
 print('\n== Cyclic and non-cyclic direct products')
-for m_, n_ in [(4, 9), (6, 9), (5, 9)]:
+from math import gcd as _gcd
+agree = True
+for m_ in range(1, 13):
+    for n_ in range(1, 13):
+        P = product_group(Zn(m_), Zn(n_))
+        cyclic = max(P.order(g) for g in P.el) == len(P)
+        agree = agree and cyclic == (_gcd(m_, n_) == 1)
+print('  Z_m x Z_n cyclic exactly when gcd(m, n) = 1, all m, n in 1..12:', agree)
+for m_, n_, p in [(6, 9, 3), (4, 6, 2)]:
     P = product_group(Zn(m_), Zn(n_))
-    mx = max(P.order(g) for g in P.el)
-    print(f'  Z_{m_} x Z_{n_}: order {len(P)}, largest element order {mx} = lcm {lcm(m_, n_)}, cyclic: {mx == len(P)}')
-P = product_group(Zn(4), Zn(9))
-print('  |(1, 1)| in Z_4 x Z_9:', P.order((1, 1)), ' |(2, 3)| =', P.order((2, 3)))
+    H1 = {((j * m_ // p) % m_, 0) for j in range(p)}
+    H2 = {(0, (j * n_ // p) % n_) for j in range(p)}
+    print(f'  Z_{m_} x Z_{n_}, p = {p}: two subgroups of order p, {sorted(H1)} and {sorted(H2)}, meet in {H1 & H2}')
+print('  Z x Z: (1,0) = k(a,b) and (0,1) = j(a,b) has no integer solution (argument in the article; no computation)')
 
 print('\n== Infinite cyclic subgroups and U(23)')
 z, mods = 1, []
@@ -137,3 +145,10 @@ cube = cube_model()
 SF = cube['parse']("U R2 F B R B2 R U2 L B2 R U' D' R2 F R' L B2 U2 F2")
 print('  superflip order', cube['order'](SF), ', commutes with every face turn:',
       all(cube['then'](SF, g) == cube['then'](g, SF) for g in cube['GEN'].values()))
+
+print('\n== Check-your-understanding numbers')
+centre8 = sorted(dname(z) for z in D8.el if all(D8.mul(z, g) == D8.mul(g, z) for g in D8.el))
+print('  centre of D_8:', centre8)
+print('  elements of order 4 in Z_36:', [a for a in Z36.el if Z36.order(a) == 4], ' phi(4) =', phi(4))
+D10 = D(10)
+print('  D_10: subgroups', len(D10.subgroups()), ' tau(10) + sigma(10) =', len(divisors(10)) + sum(divisors(10)))
