@@ -99,3 +99,26 @@ print('remainder of 7^2026 by 10 from the full integer:', (7 ** 2026) % 10, '; d
 
 print('\n== Repeated subtraction count for 1,000,003 / 7')
 print(divide(1_000_003, 7))
+
+print('\n== Check-your-understanding numbers (pedagogical pass, Nov 2026)')
+print('-1729 / 1001 as a float:', -1729 / 1001)
+print('-1729 =', '1001 * (%d) + %d' % divide(-1729, 1001), '; Python -1729 // 1001, -1729 % 1001 =',
+      (-1729 // 1001, -1729 % 1001), '; C:', c_style(-1729, 1001))
+print('1729 =', '1001 * (%d) + %d' % divide(1729, 1001))
+
+
+def least_absolute(a, b):
+    """Remainder in the window -b/2 < r <= b/2."""
+    q, r = divide(a, b)
+    if 2 * r > b:
+        q, r = q + 1, r - b
+    assert a == b * q + r and -b < 2 * r <= b
+    return q, r
+
+
+for a, b in ((100, 12), (1729, 1001)):
+    print(f'least absolute remainder: {a} = {b} * ({least_absolute(a, b)[0]}) + ({least_absolute(a, b)[1]})')
+print('1729 - 1001 =', 1729 - 1001, '= 2^3 * 7 * 13:', 2 ** 3 * 7 * 13 == 728)
+for n in (8, 12, 13):
+    print(f'n={n}: remainders of 1729 and 1001: {1729 % n}, {1001 % n}; 728 % n = {728 % n}')
+print('1729 ends in', 1729 % 10, '; 41^2 =', 41 ** 2, '; 42^2 =', 42 ** 2, '; isqrt(1729) =', math.isqrt(1729))
