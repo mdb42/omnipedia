@@ -74,6 +74,9 @@ print('  r + k p for deg r < 3, deg k < 3 covers all 64 polys of degree < 6 exac
 cls = [grid[(P(K2, [1]), k)] for k in ks]
 print('  the class of 1, members of degree < 6:', [fmt(c) for c in cls])
 
+print('  over Q: x^3 mod (x^2 + x + 1) =', fmt(rem(QQ, P(QQ, [0, 0, 0, 1]), P(QQ, [1, 1, 1]))),
+      '; x^3 - 1 = (x - 1)(x^2 + x + 1):', mul(QQ, P(QQ, [-1, 1]), P(QQ, [1, 1, 1])) == P(QQ, [-1, 0, 0, 1]))
+
 print('\n== Counting classes: q^d')
 for qn, d in [(2, 3), (3, 2), (3, 4), (5, 2), (11, 2), (2, 8)]:
     print(f'  Z_{qn}, degree {d}: {qn ** d}')

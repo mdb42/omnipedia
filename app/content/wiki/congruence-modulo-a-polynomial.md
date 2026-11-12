@@ -5,7 +5,7 @@ tags: abstract algebra, polynomials, congruence, polynomial rings, equivalence r
 topic: polynomial-congruence-and-field-extensions
 ---
 
-To compute $(1 + \sqrt{2})^5$ exactly, one can expand the binomial and then simplify, using $\sqrt{2}^{\,2} = 2$ to replace every power of $\sqrt 2$ by a rational number or a rational multiple of $\sqrt 2$. The bookkeeping is easier with a letter in place of $\sqrt 2$. Expanding $(1 + x)^5$ gives
+What is $(1 + \sqrt{2})^5$, written exactly as a rational number plus a rational multiple of $\sqrt 2$? One way is to expand the binomial and simplify, using $\sqrt{2}^{\,2} = 2$ to replace every power of $\sqrt 2$. The bookkeeping is easier with a letter in place of $\sqrt 2$. Expanding $(1 + x)^5$ gives
 
 $$(1 + x)^5 = x^5 + 5x^4 + 10x^3 + 10x^2 + 5x + 1,$$
 
@@ -13,11 +13,13 @@ and the rule $x^2 \to 2$ turns $x^3$ into $2x$, $x^4$ into $4$ and $x^5$ into $4
 
 $$1 + 5x + 10 \cdot 2 + 10 \cdot 2x + 5 \cdot 4 + 4x = 41 + 29x,$$
 
-so $(1 + \sqrt 2)^5 = 41 + 29\sqrt 2$. The rule "replace $x^2$ by 2" is the same as "throw away multiples of $x^2 - 2$", and the answer $41 + 29x$ is the remainder on dividing $(1 + x)^5$ by $x^2 - 2$:
+so $(1 + \sqrt 2)^5 = 41 + 29\sqrt 2$. The rule "replace $x^2$ by 2" is the same as "throw away multiples of $x^2 - 2$". Indeed the answer $41 + 29x$ is the remainder on dividing $(1 + x)^5$ by $x^2 - 2$:
 
 $$(1 + x)^5 = (x^2 - 2)(x^3 + 5x^2 + 12x + 20) + (29x + 41).$$
 
-Throwing away multiples of a fixed polynomial is the polynomial version of throwing away multiples of a fixed integer, which is [[congruence-modulo-n|congruence modulo $n$]]. This article develops it in the same order and with the same proofs: the definition, the proof that it is an [[equivalence-relations-and-partitions|equivalence relation]], the description of its classes by remainders, the rules for sums and products, and cancellation. Each integer proof needs only the facts about divisibility that [[polynomial-division-algorithm|polynomial division over a field]] established for $F[x]$, which is why the translation works.
+So multiples of $x^2 - 2$ were treated as zero. Why was that allowed, and which rules of arithmetic survive it?
+
+Throwing away multiples of a fixed polynomial is the polynomial version of throwing away multiples of a fixed integer, which is [[congruence-modulo-n|congruence modulo $n$]]. Polynomials that differ by a multiple of $p(x)$ are **congruent modulo $p(x)$**. This article follows the integer article in order and proof. First come the definition and the proof that congruence is an [[equivalence-relations-and-partitions|equivalence relation]]. Then we name and count its classes. Next come the rules for sums and products, which answer the opening question. Finally, cancellation survives only in part. Each integer proof needs only the facts about divisibility that [[polynomial-division-algorithm|polynomial division over a field]] established for $F[x]$, which is why the translation works.
 
 This is the first article of [[polynomial-congruence-and-field-extensions|Congruence in Polynomial Rings and Field Extensions]] in the MTH 532 notes. It covers §5.1 of the course text (Hungerford, 2014). Throughout, $F$ is a field and $p(x)$ is a nonzero polynomial in $F[x]$.
 
@@ -51,7 +53,7 @@ For polynomials $f(x)$ and $g(x)$ in $F[x]$, the following statements are equiva
 2. $f(x) = g(x) + k(x)p(x)$ for some $k(x) \in F[x]$.
 3. $f(x)$ and $g(x)$ leave the same remainder on division by $p(x)$.
 
-Statements 1 and 2 are the definition of divisibility rewritten. For integers, the equivalence with statement 3 was proved in [[division-algorithm|the division algorithm]], and the proof for polynomials rests on the same thing, uniqueness of the remainder.
+Statements 1 and 2 are the definition of divisibility rewritten. For integers, the equivalence with statement 3 was proved in [[division-algorithm|the division algorithm]]. The idea: $f - g$ and the difference of the remainders differ by a multiple of $p$, and by uniqueness of the remainder that forces the remainders to agree exactly when $p \mid f - g$.
 
 *Proof that 1 and 3 are equivalent.* Divide both polynomials by $p$: $f = pq_1 + r_1$ and $g = pq_2 + r_2$, where each remainder is 0 or has degree less than $\deg p$. Then
 
@@ -63,7 +65,7 @@ $$f = g + pk = p\,(q_2 + k) + r_2,$$
 
 which is a division of $f$ by $p$ with remainder $r_2$, and $r_2$ is 0 or of degree less than $\deg p$. By the uniqueness part of the [[polynomial-division-algorithm|division algorithm]], $r_2$ is the remainder of $f$, so $r_1 = r_2$. $\blacksquare$
 
-The script for this article checks the equivalence by brute force over $\mathbb{Z}_2$ with the modulus $x^3 + x^2 + 1$: for all 16,384 pairs of polynomials of degree less than 7, "same remainder" and "difference divisible by $p$" agree. As with integers, statement 2 is the convenient form in proofs and statement 3 in computation.
+A check on the running pair: modulo $x^2 - 2$, $f$ leaves the remainder 0 and $g$ leaves $-3x - 2$, so $f \not\equiv g$, as the remainder $3x + 2$ of $f - g$ showed. The script also checks the equivalence by brute force over $\mathbb{Z}_2$ with the modulus $x^3 + x^2 + 1$: for all 16,384 pairs of polynomials of degree less than 7, "same remainder" and "difference divisible by $p$" agree. As with integers, statement 2 is the convenient form in proofs and statement 3 in computation.
 
 **Corollary.** Every polynomial is congruent modulo $p(x)$ to its remainder on division by $p(x)$.
 
@@ -79,13 +81,15 @@ This is what happened in the opening example: $(1 + x)^5 \equiv 41 + 29x \pmod{x
 2. if $f(x) \equiv g(x) \pmod{p(x)}$, then $g(x) \equiv f(x) \pmod{p(x)}$;
 3. if $f(x) \equiv g(x)$ and $g(x) \equiv h(x) \pmod{p(x)}$, then $f(x) \equiv h(x) \pmod{p(x)}$.
 
+The idea: each property says that some difference is a multiple of $p$, and the multiples of $p$ contain 0 and are closed under negation and addition.
+
 *Proof.* (1) $f - f = 0 = p \cdot 0$.
 (2) If $f - g = pk$, then $g - f = p\,(-k)$.
 (3) If $f - g = pk$ and $g - h = pl$, then adding,
 
 $$f - h = (f - g) + (g - h) = p\,(k + l). \qquad \blacksquare$$
 
-Line for line, this is the proof for integers, and it uses only that the multiples of $p$ contain 0 and are closed under negation and addition. As there, a second proof needs no computation: by the equivalence of statements 1 and 3, congruence modulo $p$ is the relation "same value under the function that sends a polynomial to its remainder", and [[equivalence-relations-and-partitions|any such relation]] is an equivalence relation. The theorem is Hungerford's Theorem 5.1.
+Line for line, this is the proof for integers. As there, a second proof needs no computation: by the equivalence of statements 1 and 3, congruence modulo $p$ is the relation "same value under the function that sends a polynomial to its remainder", and [[equivalence-relations-and-partitions|any such relation]] is an equivalence relation. The theorem is Hungerford's Theorem 5.1.
 
 ## Congruence classes
 
@@ -97,7 +101,7 @@ The second description is statement 2 above: the class of $f$ is $f$ plus every 
 
 The class of $1$ modulo $x^3 + x^2 + 1$ in $\mathbb{Z}_2[x]$, for instance, contains $1$, $x^3 + x^2$ (that is, $1 + p$), $x^4 + x^3 + x + 1$ (that is, $1 + xp$), $x^5 + x$ (that is, $1 + (x^2 + x + 1)p$), and infinitely many more of higher degree.
 
-For integers, the classes modulo $n$ were exactly $[0], [1], \ldots, [n - 1]$, one for each possible remainder. For polynomials the possible remainders are 0 and the polynomials of degree less than $\deg p$, and the same statement holds.
+How many classes are there, and how can each be named? For integers, the classes modulo $n$ were exactly $[0], [1], \ldots, [n - 1]$, one for each possible remainder. For polynomials the possible remainders are 0 and the polynomials of degree less than $\deg p$, and the same statement holds. The idea: two different remainders differ by a nonzero polynomial too small to be a multiple of $p$.
 
 **Theorem.** Let $p(x)$ have degree $d$, and let $S$ be the set consisting of the zero polynomial and all polynomials in $F[x]$ of degree less than $d$. Every congruence class modulo $p(x)$ contains exactly one polynomial of $S$. Consequently the classes $[r(x)]$ for $r(x) \in S$ are all the classes, and they are distinct.
 
@@ -109,18 +113,22 @@ This is Hungerford's Corollary 5.5. The polynomials in $S$ are the standard repr
 
 The theorem counts the classes. A polynomial in $S$ is $a_0 + a_1 x + \cdots + a_{d-1}x^{d-1}$ with arbitrary coefficients, the zero polynomial included, so:
 
-- Over an infinite field there are infinitely many classes. Modulo $x^2 + x + 1$ in $\mathbb{Q}[x]$, every class is $[a + bx]$ for exactly one pair of rationals $a$ and $b$.
-- Over a finite field with $q$ elements there are exactly $q^d$ classes, one for each choice of the $d$ coefficients. Modulo $x^3 + x^2 + 1$ in $\mathbb{Z}_2[x]$ there are $2^3 = 8$:
-
-$$[0], \; [1], \; [x], \; [x + 1], \; [x^2], \; [x^2 + 1], \; [x^2 + x], \; [x^2 + x + 1].$$
+- Over an infinite field there are infinitely many classes, one for each list of $d$ coefficients.
+- Over a finite field with $q$ elements there are exactly $q^d$ classes, one for each choice of the $d$ coefficients. Modulo $x^3 + x^2 + 1$ in $\mathbb{Z}_2[x]$ there are $2^3 = 8$, drawn with some of their members in the figure below.
 
 The integers modulo $n$ can have any number of classes; polynomials over $\mathbb{Z}_q$ produce class counts that are powers of $q$: $2^8 = 256$ for a modulus of degree 8 over $\mathbb{Z}_2$, $11^2 = 121$ for a quadratic over $\mathbb{Z}_{11}$. The restriction will matter when the classes are made into fields.
 
+**Check your understanding.** Modulo $x^2 + x + 1$ in $\mathbb{Q}[x]$, the standard representatives are 0 and the polynomials of degree at most 1. Which of them lies in the class of $x^3$? Try it without long division.
+
+$[x^3] = [1]$, since $x^3 - 1 = (x - 1)(x^2 + x + 1)$ (the script confirms the remainder 1). So modulo this factor of the running quartic, $x$ behaves like a cube root of 1. The [[finite-fields-and-field-extensions|third article]] matches its class with the complex number $\omega = -\tfrac{1}{2} + \tfrac{\sqrt 3}{2}i$, and indeed $\omega^3 = 1$.
+
 The partition can be drawn. Every polynomial over $\mathbb{Z}_2$ of degree less than 6 can be written uniquely as $r(x) + k(x)p(x)$ with $r$ and $k$ of degree less than 3, by the division algorithm, and laying these out with $r$ along the columns and $k$ down the rows sorts all 64 of them into their 8 classes.
 
-{{figure: classes-mod-p.svg | The 64 polynomials of degree less than 6 over $\mathbb{Z}_2$, sorted into their classes modulo $p(x) = x^3 + x^2 + 1$. The cell in column $r(x)$ and row $k(x)$ is $r(x) + k(x)p(x)$, drawn as its six coefficients from $x^5$ down to the constant term, filled for 1. Each column is one congruence class, headed by its unique member of degree less than 3; every polynomial appears exactly once, and the top row is the remainders themselves.}}
+{{figure: classes-mod-p.svg | The 64 polynomials of degree less than 6 over $\mathbb{Z}_2$, sorted into their classes modulo $p(x) = x^3 + x^2 + 1$. The cell in column $r(x)$ and row $k(x)$ is $r(x) + k(x)p(x)$, drawn as its six coefficients from $x^5$ down to the constant term, filled for 1. Notice that each column is one congruence class, headed by its unique member of degree less than 3; every polynomial appears exactly once, and the top row is the remainders themselves.}}
 
 ## Arithmetic with congruences
+
+The opening replaced $x^2$ by 2 in the middle of a product. This section shows why that is allowed. The idea: multiplying or adding two expressions of the form "something plus a multiple of $p$" gives the product or sum of the somethings, plus a multiple of $p$.
 
 **Theorem.** If $f(x) \equiv g(x)$ and $h(x) \equiv j(x) \pmod{p(x)}$, then
 
@@ -137,7 +145,7 @@ $$fh = (g + kp)(j + lp) = gj + (gl + jk + klp)\,p,$$
 
 so $fh - gj$ is a multiple of $p$. $\blacksquare$
 
-This is Hungerford's Theorem 5.2, and its proof is the integer proof with $kp$ in place of $nk$. The script checks both parts exhaustively over $\mathbb{Z}_2$ for the modulus $x^3 + x^2 + 1$: for every pair of polynomials of degree less than 5, the sum and product are congruent to the sum and product of their remainders.
+This is Hungerford's Theorem 5.2, and its proof is the integer proof with $kp$ in place of $nk$. A check: part 2 applied to $x^2 \equiv 2$ twice gives $x^4 \equiv 4 \pmod{x^2 - 2}$, the first example of the definition. The script checks both parts exhaustively over $\mathbb{Z}_2$ for the modulus $x^3 + x^2 + 1$: for every pair of polynomials of degree less than 5, the sum and product are congruent to the sum and product of their remainders.
 
 Repeating the theorem gives the same consequences as for integers:
 
@@ -159,7 +167,13 @@ and multiplying by $x$ and reducing again handles each higher power. (A modulus 
 |---|---|---|---|---|---|---|---|---|
 | $x^k \bmod p$ | $1$ | $x$ | $x^2$ | $x^2 + 1$ | $x^2 + x + 1$ | $x + 1$ | $x^2 + x$ | $1$ |
 
-For instance $x^4 = x \cdot x^3 \equiv x^3 + x \equiv (x^2 + 1) + x$. At $k = 7$ the powers return to 1: $x^7 \equiv 1$, which says that $p(x)$ divides $x^7 - 1$, and indeed $x^7 + 1 = (x^3 + x^2 + 1)(x^4 + x^3 + x^2 + 1)$ in $\mathbb{Z}_2[x]$. From then on the powers repeat with period 7, so a large power needs only the remainder of its exponent. Since $100 = 7 \cdot 14 + 2$,
+For instance $x^4 = x \cdot x^3 \equiv x^3 + x \equiv (x^2 + 1) + x$.
+
+**Check your understanding.** Before reading the last column, explain why none of the powers of $x$ can be 0, and why two of $x^0, \ldots, x^7$ must coincide.
+
+If $x^k \equiv 0$, then $p$ divides $x^k = x \cdot x^{k-1}$, and since $p$ is irreducible, [[irreducible-polynomials|Euclid's lemma]] applied $k$ times makes $p$ divide $x$, which is impossible for a cubic. So the eight powers lie among the seven nonzero classes, and by the pigeonhole principle two must coincide. The table shows the first repeat as late as it can be, $x^7 \equiv x^0$.
+
+At $k = 7$ the powers return to 1: $x^7 \equiv 1$, which says that $p(x)$ divides $x^7 - 1$, and indeed $x^7 + 1 = (x^3 + x^2 + 1)(x^4 + x^3 + x^2 + 1)$ in $\mathbb{Z}_2[x]$. From then on the powers repeat with period 7, so a large power needs only the remainder of its exponent. Since $100 = 7 \cdot 14 + 2$,
 
 $$x^{100} = (x^7)^{14} \cdot x^2 \equiv x^2 \pmod{x^3 + x^2 + 1},$$
 
@@ -167,7 +181,7 @@ which the script confirms by direct reduction. This is the computation that foun
 
 ## Cancellation
 
-For integers, a common factor $c$ can be canceled from a congruence modulo $n$ only at the price of dividing the modulus by $\gcd(c, n)$. Polynomials behave the same way, and the proof is the same.
+Sums, products and powers all carry over. Does division? For integers, a common factor $c$ can be canceled from a congruence modulo $n$ only at the price of dividing the modulus by $\gcd(c, n)$. Polynomials behave the same way, and the proof is the same. The idea: the factor that $k$ shares with $p$ cancels only together with the same factor of $p$, and the rest of $k$ cancels freely.
 
 **Proposition.** Let $k(x) \in F[x]$ be nonzero, let $d(x) = \gcd(k(x), p(x))$, and let $p'(x) = p(x)/d(x)$. Then
 
@@ -187,6 +201,10 @@ $$(x^2 - 2)\,x^2 \equiv (x^2 - 2)(-x - 1) \pmod{f(x)}$$
 
 holds because the difference of the two sides is $(x^2 - 2)(x^2 + x + 1) = f(x)$. The common factor $k = x^2 - 2$ has $\gcd(k, f) = x^2 - 2$, so the proposition allows cancellation only down to the modulus $f/(x^2 - 2) = x^2 + x + 1$, giving $x^2 \equiv -x - 1 \pmod{x^2 + x + 1}$, which is true. Canceling naively would claim $x^2 \equiv -x - 1 \pmod{f}$, which is false: the difference $x^2 + x + 1$ is nonzero of degree 2, less than $\deg f = 4$, so $f$ cannot divide it. The script also checks the proposition by brute force over $\mathbb{Z}_3$, for every monic modulus of degree 1 to 3 and every nonzero $k$ and every $f$ and $g$ of degree less than 3, 739,206 cases in all.
 
+**Check your understanding.** Keep the modulus $f(x)$. The factor $x^2 - 2$ could not be canceled freely. Can the factor $x$?
+
+It can. The irreducible $x$ does not divide $f$, because $f(0) = -2 \neq 0$, so $\gcd(x, f) = 1$ and the proposition cancels $x$ with the modulus unchanged. The [[polynomial-quotient-rings|next article]] meets this again: modulo $f$, the class of $x$ has an inverse and that of $x^2 - 2$ does not.
+
 When $p(x)$ is irreducible, its only monic divisors are 1 and its monic associate, so every $k$ not divisible by $p$ is relatively prime to it and can be canceled. That is the polynomial counterpart of cancellation modulo a prime, and it is the first sign that an irreducible modulus will produce a field.
 
 ## Parallels with the integers
@@ -202,8 +220,14 @@ When $p(x)$ is irreducible, its only monic divisors are 1 and its monic associat
 ## Where it leads
 
 - The classes modulo $p(x)$, with addition and multiplication defined through representatives, form a ring $F[x]/(p(x))$ ([[polynomial-quotient-rings]]). The theorem on sums and products is what makes those operations well defined, exactly as it was for [[modular-arithmetic|the integers modulo $n$]]. The opening computation of $(1 + \sqrt 2)^5$ is arithmetic in that ring for $p(x) = x^2 - 2$.
-- When $p(x)$ is irreducible the ring is a field, which contains a root of $p(x)$ ([[finite-fields-and-field-extensions]]). With $p(x) = x^3 + x^2 + 1$ over $\mathbb{Z}_2$ it is a field with eight elements, and the table of powers above lists its nonzero elements.
+- When $p(x)$ is irreducible the ring is a field, which contains a root of $p(x)$ ([[finite-fields-and-field-extensions]]). Over a field with $q$ elements and with $\deg p = d$, it is a field with $q^d$ elements.
 - Congruence modulo $p(x)$ is congruence modulo the set of multiples of $p(x)$, an ideal of $F[x]$. Congruence modulo an ideal in any commutative ring is the subject of [[quotient-rings]].
+
+## What we have learned
+
+Congruence modulo a polynomial is congruence modulo an integer with polynomials in every place. It is an equivalence relation, and each class contains exactly one remainder of degree less than $\deg p$, which gives $q^d$ classes over a field with $q$ elements. Congruences can be added, multiplied and raised to powers, which is why the opening could replace $x^2$ by 2. A common factor cancels only down to the modulus $p/\gcd(k, p)$.
+
+Can the classes themselves be added and multiplied as the elements of a ring, as the integers modulo $n$ were? That is the subject of the next article, [[polynomial-quotient-rings|Congruence-Class Arithmetic in Polynomial Rings]].
 
 ## References
 
