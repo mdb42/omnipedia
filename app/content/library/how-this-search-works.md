@@ -44,10 +44,10 @@ Each page is cut into five fields, the zones of [[zones-and-weighted-zone-scorin
 
 | Field | What goes in | Weight | Average length (tokens) |
 |---|---|---|---|
-| title | the page title | 12 | 5.0 |
-| summary | the frontmatter summary, followed by the tags | 1 | 80.1 |
-| headings | every section heading, joined | 4 | 42.8 |
-| body | the text, as plain prose | 1 | 2,754.5 |
+| title | the page title | 12 | 4.9 |
+| summary | the frontmatter summary, followed by the tags | 1 | 79.3 |
+| headings | every section heading, joined | 4 | 42.6 |
+| body | the text, as plain prose | 1 | 2,739.0 |
 | math | the names of Greek letters used in the page's mathematics | 0.1 | 13.5 |
 
 Turning Markdown into the body text (`plain_text` in `app/search.py`) is mostly removal. Fenced code blocks are dropped. Display math is dropped, and inline math becomes an ellipsis, so that a snippet shows a visible gap where a formula was. A wiki link becomes its visible text, or the title of the page it points to if it has no text of its own. A figure, video or demo line becomes its caption, so captions are searchable. Inline code keeps its text, so words inside code spans, such as `search-index.json`, are searchable.
@@ -56,7 +56,7 @@ A reader who searches for `μ` or `lambda` usually wants the pages whose formula
 
 ### Tokens
 
-A field's text then goes through the same function, `tokens`, whether it comes from a page or from a query. It folds the text, removing accents after Unicode decomposition and then lowercasing, so *Schütze* and *schutze* are the same word. It replaces each Greek letter with its name as a separate word and keeps maximal runs of the letters a to z and the digits 0 to 9. Everything else separates tokens. The [[tokenization|tokenization]] article compares this rule with two others on hard cases.
+A field's text then goes through the same function, `tokens`, whether it comes from a page or from a query. It folds the text, removing accents after Unicode decomposition and then lowercasing, so *Schütze* and *schutze* are the same word. It drops a possessive *'s*, so *Schütze's* is just *Schütze*. It replaces each Greek letter with its name as a separate word and keeps maximal runs of the letters a to z and the digits 0 to 9. Everything else separates tokens. The [[tokenization|tokenization]] article compares this rule with two others on hard cases.
 
 The sentence below, made up to exercise the rules, shows each step.
 
@@ -69,24 +69,23 @@ The sentence below, made up to exercise the rules, shows each step.
 | 2 | were | were |
 | 3 | crawling | crawl |
 | 4 | schutze | schutz |
-| 5 | s | (empty) |
-| 6 | pages | page |
-| 7 | and | stop word |
-| 8 | mu | mu |
-| 9 | lambda | lambda |
-| 10 | es | e |
-| 11 | appeared | appear |
-| 12 | in | stop word |
-| 13 | the | stop word |
-| 14 | summaries | summari |
+| 5 | pages | page |
+| 6 | and | stop word |
+| 7 | mu | mu |
+| 8 | lambda | lambda |
+| 9 | es | es |
+| 10 | appeared | appear |
+| 11 | in | stop word |
+| 12 | the | stop word |
+| 13 | summaries | summari |
 
 Stop words are the 33 words of a short, fixed list (*a, an, and, are, as, at, be, but, by, for, if, in, into, is, it, no, not, of, on, or, such, that, the, their, then, there, these, they, this, to, was, will, with*). They are not indexed, but they still take up a position, so the term *crawler* is at position 1 even though the first token was dropped. Counting positions this way keeps [[phrase-queries|phrase queries]] honest, as that article explains, and it means field lengths include stop words. The [[stop-words|stop words]] article discusses how long such a list should be.
 
-Two rows of the table are less innocent than they look. The *s* left over from *Schütze's* stems to the empty string, and the empty string is a real index term: it occurs in 469 of the 471 pages. And *ES*, from *(μ,λ)-ES*, stems to *e*, the same term as the letter *e* standing alone. Both matter for queries, as the edge cases below show.
+Two rows show rules that are easy to miss. The possessive of *Schütze's* is gone before the text is split, so the word takes one position, not two. And *es*, from *(μ,λ)-ES*, is its own index term, because words of one or two letters are not stemmed, as the next section explains.
 
 ### Stems
 
-Each remaining token is reduced to its stem by `app/porter.py`, an implementation of the original algorithm in Porter (1980). It follows the paper rather than later revisions, the way NLTK's `PorterStemmer` does in its `ORIGINAL_ALGORITHM` mode, and `tools/search/check_porter.py` compares the two on every word of the wiki. The [[porter-stemmer|Porter stemmer]] article walks through the rules, and [[stemming-and-lemmatization|stemming and lemmatization]] discusses what stemming gains and costs.
+Each remaining token is reduced to its stem by `app/porter.py`, an implementation of the original algorithm in Porter (1980). It follows the paper rather than later revisions, the way NLTK's `PorterStemmer` does in its `ORIGINAL_ALGORITHM` mode, and `tools/search/check_porter.py` compares the two on every word of the wiki. The index applies it only to words of three or more letters. That is the one departure the author's own reference implementation makes from the paper, and it matters here. By the paper's rules *s* stems to the empty string, which would turn every stray *s* into a term found on nearly every page, and *es* stems to *e*, which would make a search for *ES* a search for the *e* of *e.g.* The [[porter-stemmer|Porter stemmer]] article walks through the rules, and [[stemming-and-lemmatization|stemming and lemmatization]] discusses what stemming gains and costs.
 
 On this site's vocabulary, the stemmer makes choices worth knowing about when searching:
 
@@ -109,14 +108,14 @@ The index itself is a dictionary from each term to the pages that contain it. Wi
 |---|---|---|---|
 | porter | title | 1 | 1 |
 | porter | summary | 1 | 28 |
-| porter | body | 24 | 1, 6, 93, 113, 125, 239 |
+| porter | body | 24 | 1, 5, 92, 111, 122, 236 |
 | stemmer | title | 1 | 2 |
 | stemmer | summary | 1 | 5 |
-| stemmer | body | 10 | 25, 118, 1652, 1799, 1971, 2348 |
+| stemmer | body | 10 | 24, 115, 1645, 1791, 1962, 2337 |
 
 The title "The Porter Stemmer" puts *porter* at position 1, because *the* holds position 0. Alongside the postings, the index keeps each field's length in every page and the average length of each field, which BM25F's length normalization needs.
 
-Across the whole site the index holds about 16,400 distinct terms drawn from about 23,600 distinct surface words. It has about 291,000 postings (pairs of a term and a page) and 962,500 recorded positions, from about 1.36 million tokens counting stop words. As [[term-statistics|term statistics]] would predict, the vocabulary has a long tail: 42% of the terms occur in exactly one page.
+Across the whole site the index holds about 16,400 distinct terms drawn from about 23,600 distinct surface words. It has about 291,000 postings (pairs of a term and a page) and 954,700 recorded positions, from about 1.36 million tokens counting stop words. As [[term-statistics|term statistics]] would predict, the vocabulary has a long tail: 42% of the terms occur in exactly one page.
 
 ## The query language
 
@@ -143,17 +142,17 @@ Two details of matching are easy to miss. An unquoted word with a hyphen or a do
 
 The cases below were run against the current index and describe current behavior.
 
-**A minus sign after a closing parenthesis.** Parentheses only group when they stand apart from a word, so that written forms such as `(1+1)-ES` and `f(x)` stay single words (a test checks this). The consequence is that a minus sign written directly after a closing parenthesis is part of the word, not a NOT. The query `(selection OR mutation)-ES` is read as `selection OR "mutation ES"`, with the closing parenthesis absorbed into the last word. A note says that a missing ")" was added, and there are 184 results. With a space, `(selection OR mutation) -ES` is read as intended, selection or mutation and not *ES*, and gives 71 results.
+**A sign after a closing parenthesis.** Parentheses only group when they stand apart from a word, so that written forms such as `(1+1)-ES` and `f(x)` stay single words (a test checks this). A minus or plus written directly after the `)` of a group that holds AND, OR or NOT applies to the next word instead. So `(selection OR mutation)-ES` means selection or mutation, and not *ES*, exactly as `(selection OR mutation) -ES` does. Both give 176 results, out of the 188 pages that match `selection OR mutation`. A group with no operator in it, such as the `(1+1)` of `(1+1)-ES`, is still part of its word.
 
 **A space inside a written word.** `(μ,λ)-ES` is one word and searches for *mu*, *lambda* and *es* as optional words. Written with a space after the comma, `(μ, λ)-ES` splits into `(μ,` and `λ)-ES`, and the first parenthesis now groups. The query becomes Boolean: *mu* AND the phrase *lambda es*, with a missing parenthesis supplied. It finds two pages, this one and [[parsing-boolean-queries|parsing Boolean queries]].
 
-**ES is the letter e.** Because *ES* stems to *e*, it is the same term as every standalone *e*, as in *e.g.*, and that term occurs in 245 pages. Excluding it excludes far more than evolution strategies: `evolution` matches 69 pages, but `evolution -ES` matches 12.
+**Short words keep their form.** Since words of one or two letters are not stemmed, *ES* is the term *es*, found in 15 pages, and not the *e* of *e.g.*, which occurs in 241. Excluding it removes the pages about evolution strategies and little else: `evolution` matches 69 pages, and `evolution -ES` matches 56.
 
-**Greek letters match by name.** `μ` and `mu` give identical results (68 pages), as do `σ`, `Σ` and `sigma` (74), and a test checks that symbol and name agree. They find the prose names of the letters and the math field. Because the math field's weight is low, a page that uses a letter only in formulas ranks below pages that name it in prose. Take `(μ,λ)-ES`. The article on [[mu-lambda-selection-and-self-adaptation|plus and comma selection]] has almost all of its $\mu$ and $\lambda$ in formulas, and its title spells the strategies out in words; it ranks seventh. This page, which repeats the query, ranks first. A whole Greek word is spelled out letter by letter, so `λόγος` searches for *lambda*, *omicron*, *gamma* and *sigma*. A word in a script the index does not hold, such as `привет`, keeps its own form and simply matches nothing, without a spelling suggestion.
+**Greek letters match by name.** `μ` and `mu` give identical results (68 pages), as do `σ`, `Σ` and `sigma` (74), and a test checks that symbol and name agree. They find the prose names of the letters and the math field. Because the math field's weight is low, a page that uses a letter only in formulas ranks below pages that name it in prose. Take `(μ,λ)-ES`. The article on [[mu-lambda-selection-and-self-adaptation|plus and comma selection]] has almost all of its $\mu$ and $\lambda$ in formulas, and its title spells the strategies out in words; it ranks fourth. This page, which repeats the query, ranks first. A whole Greek word is spelled out letter by letter, so `λόγος` searches for *lambda*, *omicron*, *gamma* and *sigma*. A word in a script the index does not hold, such as `привет`, keeps its own form and simply matches nothing, without a spelling suggestion.
 
-**Stop words in a phrase hold a place but are not checked.** Because stop words are not indexed, the phrase `"rate of change"` can only check that *rate* and *chang* are two positions apart. Among its matches is the article on [[bagging|bagging]], which reports that "the error rate barely changed" beyond 25 trees. A phrase made entirely of stop words matches nothing, and `"one of the"` collapses to the single term *on*, the stem of *one*, which occurs in 467 pages.
+**Stop words in a phrase are checked by position.** Stop words are not index terms, but the index keeps their positions in a separate table, which only phrase matching reads. The phrase `"rate of change"` therefore needs *rate*, then *of*, then *chang*, in consecutive positions. It finds 3 pages, and a sentence such as "the error rate barely changed" does not match. A phrase made entirely of stop words still matches nothing, because it has no index term to look up. In `"one of the"`, *one* stems to *on*, and the phrase finds the 137 pages where that term is followed by *of* and *the*.
 
-**A possessive matches almost everything.** `Porter's` is two tokens, *porter* and *s*, and *s* stems to the empty term that occurs in 469 pages. In free text both are optional, so the query matches 469 pages, though *The Porter Stemmer* still ranks first because the empty term's IDF is tiny. Searching for `porter` alone matches 21.
+**A possessive is the word itself.** `Fisher's` searches for `Fisher`, because the possessive is dropped from queries just as it is from pages, so the two queries match the same 24 pages. The phrase `"Fisher's exact test"` also matches "the Fisher exact test", in 4 pages. A straight and a curly apostrophe work alike.
 
 **Stop words alone.** `the` gives no results and the note "Only very common words were searched for, and they are not indexed." In Boolean mode a stop word is neutral: `the AND pagerank` is `pagerank`, and `NOT the` matches nothing rather than every page.
 
@@ -182,20 +181,20 @@ Take the query `porter stemmer`. It has two terms, *porter* and *stemmer*, and 2
 
 $$\mathrm{IDF}(\textit{porter}) = \ln\!\left(1 + \frac{471 - 21 + 0.5}{21 + 0.5}\right) = 3.0889, \qquad \mathrm{IDF}(\textit{stemmer}) = 3.1866.$$
 
-In *The Porter Stemmer*, the title has 3 tokens (*the* counts) against an average of 4.95 (to two decimals), so its normalizer is $1 - 0.5 + 0.5 \times 3/4.95 = 0.803$, and one occurrence there adds $12/0.803 = 14.94$ to the pseudo frequency. Field by field, rounded to two decimals:
+In *The Porter Stemmer*, the title has 3 tokens (*the* counts) against an average of 4.915, so its normalizer is $1 - 0.5 + 0.5 \times 3/4.915 = 0.8052$, and one occurrence there adds $12/0.8052 = 14.90$ to the pseudo frequency. Field by field, with normalizers to three decimals and contributions to two:
 
 | Term | Field | tf | Length | Normalizer | $w_f \, tf / \text{normalizer}$ |
 |---|---|---|---|---|---|
-| porter | title | 1 | 3 | 0.803 | 14.94 |
-| porter | summary | 1 | 47 | 0.793 | 1.26 |
-| porter | body | 24 | 2,674 | 0.985 | 24.36 |
-| stemmer | title | 1 | 3 | 0.803 | 14.94 |
-| stemmer | summary | 1 | 47 | 0.793 | 1.26 |
-| stemmer | body | 10 | 2,674 | 0.985 | 10.15 |
+| porter | title | 1 | 3 | 0.805 | 14.90 |
+| porter | summary | 1 | 45 | 0.784 | 1.28 |
+| porter | body | 24 | 2,658 | 0.985 | 24.36 |
+| stemmer | title | 1 | 3 | 0.805 | 14.90 |
+| stemmer | summary | 1 | 45 | 0.784 | 1.28 |
+| stemmer | body | 10 | 2,658 | 0.985 | 10.15 |
 
-The pseudo frequency of *porter* is $14.94 + 1.26 + 24.36 \approx 40.56$, its saturation factor $40.56 / (1.2 + 40.56) = 0.9713$, and its contribution $3.0889 \times 0.9713 = 3.0002$. For *stemmer* the pseudo frequency is 26.35, the factor 0.9564, and the contribution 3.0478. The BM25F score is $3.0002 + 3.0478 \approx 6.048$. The title, after dropping *the*, is exactly {porter, stemmer}, so the bonus is $2 \times 2/2 = 2$, for a final score of 8.048.
+The pseudo frequency of *porter* is $14.90 + 1.28 + 24.36 \approx 40.54$, its saturation factor $40.54 / (1.2 + 40.54) = 0.9713$, and its contribution $3.0889 \times 0.9713 = 3.0001$. For *stemmer* the pseudo frequency is 26.33, the factor 0.9564, and the contribution 3.0477. The BM25F score is $3.0001 + 3.0477 \approx 6.048$. The title, after dropping *the*, is exactly {porter, stemmer}, so the bonus is $2 \times 2/2 = 2$, for a final score of 8.048.
 
-The runner-up is the more interesting number. *Stemming and Lemmatization* mentions *stemmer* 43 times in its body and once in a heading, and *porter* 25 times, and its BM25F score is 6.060, slightly higher than the Porter article's 6.048. Both pages are near the ceiling, the sum of the two IDFs, 6.28, where saturation makes extra occurrences nearly worthless, and BM25F alone cannot tell the page about the Porter stemmer from a page that discusses it at length. The title bonus decides it, and the exact-title rule would decide it even without the bonus. The third page is this one, at 6.05: it uses both words dozens of times, and saturation lets that count for little more than a few uses would.
+The runner-up is the more interesting number. *Stemming and Lemmatization* mentions *stemmer* 43 times in its body and once in a heading, and *porter* 25 times, and its BM25F score is 6.060, slightly higher than the Porter article's 6.048. Both pages are near the ceiling, the sum of the two IDFs, 6.28, where saturation makes extra occurrences nearly worthless, and BM25F alone cannot tell the page about the Porter stemmer from a page that discusses it at length. The title bonus decides it, and the exact-title rule would decide it even without the bonus. The third page is this one, at 6.04: it uses both words dozens of times, and saturation lets that count for little more than a few uses would.
 
 {{figure: score-breakdown.svg | Scores of the top five pages for the query porter stemmer, split into the BM25F contribution of each term and the title bonus. The top three are close to the ceiling set by the two IDFs (dashed line), and Stemming and Lemmatization's BM25F score is slightly above The Porter Stemmer's. Only the title bonus, which goes to the page whose title holds both query words, separates them.}}
 
@@ -263,7 +262,7 @@ The instant results are deliberately simpler than the full search. They do no sp
 
 The search's checks run in the build for every pull request and every push, and the site is deployed only if they pass.
 
-**The parity test** (`tools/search/test_parity.py`) runs the browser's code under Node.js and the server's `SearchIndex.search` on the same queries and compares the top eight results. The queries are every page title cut off at 3, 6 and 10 characters and in full, the known-item queries and their first halves, and a few Greek and parenthesized forms: 1,513 distinct queries at present. A typed query is compared with its server equivalent, `porter ste` with `porter ste*`. Rankings must match exactly, except that two pages may swap if their server scores differ by less than 0.005, since the exported weights are rounded. The test exists because the two implementations share no code: a change to the title bonus in Python alone would make the browser rank differently, and the test would fail.
+**The parity test** (`tools/search/test_parity.py`) runs the browser's code under Node.js and the server's `SearchIndex.search` on the same queries and compares the top eight results. The queries are every page title cut off at 3, 6 and 10 characters and in full, the known-item queries and their first halves, and a few Greek, parenthesized and possessive forms: 1,518 distinct queries at present. A typed query is compared with its server equivalent, `porter ste` with `porter ste*`. Rankings must match exactly, except that two pages may swap if their server scores differ by less than 0.005, since the exported weights are rounded. The test exists because the two implementations share no code: a change to the title bonus in Python alone would make the browser rank differently, and the test would fail.
 
 **The title test** is the last block of `tools/search/test_search.py`: for every page on the site, searching for its exact title must return that page first. Currently all 471 pass. It protects the most common search on a reference site, typing the name of what one wants, and it constrains titles:
 

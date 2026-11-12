@@ -10,5 +10,10 @@
         <input class="search-input" type="search" name="q" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off" autofocus>
         <button class="search-button" type="submit">Search</button>
     </form>
+    <p class="hero-links">
+        <a href="{{ url_for('library_article', slug='how-this-search-works') }}">How this search works</a>
+        <span aria-hidden="true">&middot;</span>
+        <a href="{{ url_for('library_article', slug='how-the-content-analysis-tools-work') }}">How the content analysis tools work</a>
+    </p>
 </div>
 {% endblock %}

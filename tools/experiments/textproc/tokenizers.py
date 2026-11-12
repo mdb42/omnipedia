@@ -29,10 +29,16 @@ def t_space(s):
 
 def t_alnum(s):
     """This site's search tokenizer (app/search.py, fold + tokens): NFKD, drop
-    combining marks, lowercase, then runs of [a-z0-9]."""
+    combining marks, lowercase, drop a possessive 's, then runs of [a-z0-9]."""
     s = unicodedata.normalize('NFKD', s)
     s = ''.join(c for c in s if not unicodedata.combining(c)).lower()
+    s = re.sub(r"(?<=[^\W_])['’]s(?![^\W_])", '', s)
     return re.findall(r'[a-z0-9]+', s)
+
+
+def t_runs(s):
+    """The plain rule of the opening example: lowercase, then runs of [a-z0-9]."""
+    return re.findall(r'[a-z0-9]+', s.lower())
 
 
 def t_uax29(s):
@@ -75,7 +81,7 @@ def edge_cases():
 def sentence():
     s = "O'Neill's state-of-the-art C++ library wasn't released until 3/20/91 (see www.example.com)."
     print('\n== opening sentence ==')
-    for name, f in TOKENIZERS:
+    for name, f in [('runs [a-z0-9]+', t_runs)] + TOKENIZERS:
         toks = f(s)
         print(f'{name:16s} {len(toks):2d}', ' '.join(toks))
 

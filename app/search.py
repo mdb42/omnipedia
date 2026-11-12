@@ -25,13 +25,17 @@ from markupsafe import Markup, escape
 from functools import lru_cache
 
 from app.porter import stem as _porter_stem
-from app.query import parse as parse_query, word_spans, greek_names, GREEK
+from app.query import parse as parse_query, word_spans, greek_names, strip_possessive, GREEK
 from app.wiki import SHORTCODE
 
 
 @lru_cache(maxsize=None)
 def stem(word):
-    return _porter_stem(word)
+    """Porter stem, except that words of one or two letters are kept as they
+    are. This is the one departure Porter's own reference implementation makes
+    from the 1980 paper; without it "s" stems to the empty string and "es" to
+    "e", the same term as the "e" of "e.g.". app/porter.py follows the paper."""
+    return word if len(word) <= 2 else _porter_stem(word)
 
 MATH_WEIGHT = 0.1
 FIELDS = ('title', 'summary', 'headings', 'body', 'math')
@@ -63,8 +67,9 @@ def fold(text):
 
 
 def tokens(text):
-    """Lowercase alphanumeric tokens; a Greek letter becomes its name (μ -> mu)."""
-    return _TOKEN.findall(greek_names(fold(text)))
+    """Lowercase alphanumeric tokens; a Greek letter becomes its name (μ -> mu)
+    and a possessive "'s" is dropped (Porter's -> porter)."""
+    return _TOKEN.findall(greek_names(strip_possessive(fold(text))))
 
 
 # Greek letters written as TeX commands inside math ($\mu$, \lambda), indexed by
@@ -124,6 +129,9 @@ class SearchIndex:
         self.docs = []
         self.postings = defaultdict(dict)   # term -> {doc: {field: [positions]}}
         self.surface = defaultdict(Counter)  # term -> Counter of surface words
+        # Stop words are not index terms, but their positions are kept so that
+        # a phrase such as "rate of change" can check its stop words too.
+        self.stop_positions = defaultdict(dict)   # stop word -> {doc: {field: {positions}}}
         lengths = {f: [] for f in FIELDS}
         for i, a in enumerate(articles):
             headings, paragraphs = plain_text(a['body'], titles)
@@ -146,6 +154,7 @@ class SearchIndex:
                 pos = 0
                 for tok in tokens(fields[f]):
                     if tok in STOP:
+                        self.stop_positions[tok].setdefault(i, {}).setdefault(f, set()).add(pos)
                         pos += 1
                         continue
                     term = stem(tok)
@@ -248,7 +257,8 @@ class SearchIndex:
                 return None
             cand = set.intersection(*(self._docs_with(t, node[2]) for t in real))
             fields = (node[2],) if node[2] else FIELDS
-            return {d for d in cand if self._phrase_ok(phrase, d, fields)}
+            stops = [(k, ''.join(tokens(w))) for k, w in enumerate(node[1]) if phrase[k] is None]
+            return {d for d in cand if self._phrase_ok(phrase, d, fields, stops)}
         if kind == 'not':
             inner = self.evaluate(node[1])
             return None if inner is None else set(range(self.N)) - inner
@@ -360,9 +370,10 @@ class SearchIndex:
         return [{**{key: p[key] for key in ('heading', 'anchor')},
                  'text': trim(' '.join(p['text'].split()), want, width)} for _, _, p in picked]
 
-    def _phrase_ok(self, phrase, doc, fields=FIELDS):
-        """Phrase check that allows for stop words: positions are counted with
-        stop words included, so gaps are matched by offset."""
+    def _phrase_ok(self, phrase, doc, fields=FIELDS, stops=()):
+        """Phrase check by position. Positions count stop words, so a stop word
+        leaves a gap of one; stops lists (offset, stop word) pairs to check in
+        those gaps, so that "rate of change" does not match "rate barely changed"."""
         pairs = [(k, t) for k, t in enumerate(phrase) if t]
         if not pairs:
             return True
@@ -375,8 +386,9 @@ class SearchIndex:
                 continue
             k0 = pairs[0][0]
             sets = [set(p) for p in plists]
+            gaps = [(k, self.stop_positions.get(w, {}).get(doc, {}).get(f, ())) for k, w in stops if w]
             for start in plists[0]:
-                if all(start - k0 + k in sets[j] for j, (k, _) in enumerate(pairs)):
+                if all(start - k0 + k in sets[j] for j, (k, _) in enumerate(pairs))                         and all(start - k0 + k in sp for k, sp in gaps):
                     return True
         return False
 

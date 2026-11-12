@@ -50,7 +50,8 @@ _porter = _load_porter()
 
 @lru_cache(maxsize=None)
 def stem(word):
-    return _porter(word)
+    """As app/search.py stems: words of one or two letters are kept."""
+    return word if len(word) <= 2 else _porter(word)
 
 
 def fold(text):

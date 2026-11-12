@@ -50,12 +50,12 @@ Most tokenizers for space-separated languages are **rule-based**: regular expres
 
 ### Four tokenizers on the hard cases
 
-The problems above are easiest to compare side by side. The table runs the hard cases through three rule-based tokenizers: the one this site's own search uses, which lowercases, removes accents, and keeps runs of the letters *a* to *z* and digits; the Unicode default word boundaries of UAX #29 (computed with the `regex` module for Python, whose word-boundary mode follows that annex); and NLTK's `word_tokenize`. Splitting on whitespace is omitted, because it returns every one of these strings unchanged.
+The problems above are easiest to compare side by side. The table runs the hard cases through three rule-based tokenizers: the one this site's own search uses, which lowercases, removes accents, drops a possessive *'s*, and keeps runs of the letters *a* to *z* and digits; the Unicode default word boundaries of UAX #29 (computed with the `regex` module for Python, whose word-boundary mode follows that annex); and NLTK's `word_tokenize`. Splitting on whitespace is omitted, because it returns every one of these strings unchanged.
 
 | Input | This site's search | UAX #29 | NLTK |
 |---|---|---|---|
 | `state-of-the-art` | `state` `of` `the` `art` | `state` `of` `the` `art` | `state-of-the-art` |
-| `O'Neill's` | `o` `neill` `s` | `O'Neill's` | `O'Neill` `'s` |
+| `O'Neill's` | `o` `neill` | `O'Neill's` | `O'Neill` `'s` |
 | `wasn't` | `wasn` `t` | `wasn't` | `was` `n't` |
 | `3.14` | `3` `14` | `3.14` | `3.14` |
 | `1,000.50` | `1` `000` `50` | `1,000.50` | `1,000.50` |
@@ -78,7 +78,7 @@ The choice changes the vocabulary of a real collection substantially. On the 10,
 | Split on whitespace | 1,378,305 | 84,873 | 73,249 |
 | UAX #29 | 1,403,026 | 60,203 | 49,530 |
 | NLTK `word_tokenize` | 1,549,426 | 62,856 | 52,230 |
-| This site's search | 1,476,858 | 30,953 | 30,953 |
+| This site's search | 1,467,260 | 30,953 | 30,953 |
 
 Whitespace splitting has the most types because punctuation stays attached: *said* appears as `said` 16,662 times, but also as `said.` 7,885 times and `said,` 614 times, three types for one word. Stripping punctuation from the two ends of each whitespace token collapses 19,026 types. NLTK produces the most tokens because it makes separate tokens of punctuation marks and of clitics such as *'s* and *n't*. The site's tokenizer has by far the fewest types, mainly because it breaks every number at its decimal point and commas, and Reuters is full of figures such as *1,000.50*, each of which would otherwise be a type of its own. Under UAX #29, 18,373 types (30.5 percent) contain a digit, against 1,779 under the site's tokenizer. A financial newswire may well want those figures searchable, so the smaller vocabulary is not simply better.
 

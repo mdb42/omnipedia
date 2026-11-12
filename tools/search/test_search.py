@@ -51,6 +51,23 @@ check("punctuation after a group", parse("(a OR b), c")[0] == ("and", [ab, ("ter
 check("-word(with)parens is an excluded word", parse("evolution -(1+1)-ES")[0]
       == ("free", [("term", "evolution", None)], [], [("phrase", ["1", "1", "ES"], None)]))
 
+# --- a sign against the ")" of a Boolean group applies to the next word
+sm = ("or", [("term", "selection", None), ("term", "mutation", None)])
+check("(a OR b)-c is NOT c", parse("(selection OR mutation)-ES")[0] == ("and", [sm, ("not", ("term", "ES", None))]))
+check("(a OR b)-c = (a OR b) -c", set(slugs("(selection OR mutation)-ES")) == set(slugs("(selection OR mutation) -ES")))
+check("a group without an operator stays in the word", parse("(1+1)-ES")[0][0] == "free")
+
+# --- possessives and short words
+check("possessive is dropped", parse("Porter's")[0] == ("free", [("term", "Porter", None)], [], []))
+check("possessive matches like the word", set(slugs("Porter's")) == set(slugs("porter")))
+check("curly apostrophe too", set(slugs("Porter’s")) == set(slugs("porter")))
+check("no empty index term", "" not in s.postings)
+check("ES is not the e of e.g.", s._stems("ES") == "es" and len(slugs("evolution -ES")) > len(slugs("evolution")) // 2)
+
+# --- stop words inside a phrase are checked
+check("phrase checks its stop words", "bagging" not in slugs('"rate of change"'))
+check("phrase with stop words still matches", "pagerank" in slugs('"random surfer"') and slugs('"the random surfer"'))
+
 # --- Greek letters are searched by name, in text and in math
 check("mu = μ", slugs("μ") == slugs("mu") and slugs("mu"))
 check("Λ = lambda", slugs("Λ") == slugs("lambda"))
