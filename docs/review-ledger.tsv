@@ -178,3 +178,9 @@ date	page	pass	reviewer	checks	verdict	notes
 2026-11-12	ideals-and-principal-ideal-domains	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	opens on (9) in Z_45 from the CRT handoff; map, proof ideas, 5 checks with script numbers, closing
 2026-11-12	quotient-rings	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	question-led opening and map, proof ideas and checks, 6 checks, closing
 2026-11-12	first-isomorphism-theorem-for-rings	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	question-led opening, map, proof ideas, 7 checks with script numbers, closing to definition-of-a-group
+2026-11-12	inference-on-proportions	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	opening question, numbered map, question-led article list, last-unit framing
+2026-11-12	normal-approximation-to-the-binomial	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	opening, map, intuition and plan labels, 3 checks, captions, closing; links to CLT
+2026-11-12	confidence-intervals-for-a-proportion	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	opening, map, formal-version labels, 3 checks, captions, closing; table typo x = 11 corrected to x = 10
+2026-11-12	tests-and-sample-size-for-a-proportion	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	opening, map, power intuition, 4 checks, captions, closing
+2026-11-12	comparing-two-proportions	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	map, proof plan, 3 checks, captions, F = t^2 link; closing summarizes the whole course
+2026-11-12	binomial-distribution	consolidate-1	agent:rollout	teaching-structure checklist; independent review	revise	population count corrected from 1,698 to 1,696 (script output)
