@@ -20,8 +20,10 @@
   // the map comes with the exported index.
   var greek = {};
 
+  // A possessive 's is dropped, as app/query.py strip_possessive does.
   function tokens(text) {
-    var t = fold(text).replace(/[\u0370-\u03ff]/g, function (c) {
+    var t = fold(text).replace(/(?<=[\p{L}\p{N}])['\u2019]s(?![\p{L}\p{N}])/gu, '');
+    t = t.replace(/[\u0370-\u03ff]/g, function (c) {
       return greek[c] ? ' ' + greek[c] + ' ' : c;
     });
     return t.match(/[a-z0-9]+/g) || [];

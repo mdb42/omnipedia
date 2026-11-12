@@ -25,7 +25,9 @@ operator is dropped, and each repair is reported in `notes`.
 
 Parentheses group only when they stand apart from a word: "(a OR b)" groups,
 but "(1+1)-ES", "(μ,λ)-ES" and "f(x)" are single written words, searched as
-their parts. Greek letters are searched by name (μ as "mu"), matching the
+their parts. A sign written against the ")" of a group that holds an operator,
+as in "(a OR b)-c", applies to the next word: (a OR b) AND NOT c. A possessive
+"'s" is dropped, so "Porter's" searches for "Porter", as the index does. Greek letters are searched by name (μ as "mu"), matching the
 names the index gives Greek letters in the articles' mathematics.
 
 The parser produces a tree of tuples:
@@ -69,9 +71,18 @@ def greek_names(text):
     return _GREEK_CHAR.sub(_greek_name, text)
 
 
+# A possessive "'s" (or "’s") at the end of a word; dropped from page text and
+# queries alike, so "Porter's" is the word "Porter" and not "Porter" plus "s".
+_POSSESSIVE = re.compile(r"(?<=[^\W_])['’][sS](?![^\W_])")
+
+
+def strip_possessive(text):
+    return _POSSESSIVE.sub('', text)
+
+
 def words(text):
     """The searchable words of a piece of query text, Greek letters named."""
-    return _WORDS.findall(greek_names(text))
+    return _WORDS.findall(greek_names(strip_possessive(text)))
 
 
 def _balanced(text):
@@ -102,9 +113,34 @@ def _split_parens(chunk):
     return [chunk]
 
 
+_OPERATOR_WORD = re.compile(r'(?<!\S)(?:AND|OR|NOT|&&|\|\|)(?!\S)|(?<=\))(?:AND|OR|NOT)(?=\()')
+
+
+def _space_group_signs(query):
+    """Put a space between a group's ")" and a sign written against it, as in
+    "(a OR b)-c", when the group holds an operator. A group without one, such
+    as the "(μ, λ)" of "(μ, λ)-ES", is left alone: it is part of a word."""
+    stack, cuts, quoted = [], [], False
+    for i, c in enumerate(query):
+        if c == '"':
+            quoted = not quoted
+        elif quoted:
+            continue
+        elif c == '(':
+            stack.append(i)
+        elif c == ')' and stack:
+            j = stack.pop()
+            if query[i + 1:i + 2] in ('-', '+') and _OPERATOR_WORD.search(query[j + 1:i]):
+                cuts.append(i + 1)
+    for i in reversed(cuts):
+        query = query[:i] + ' ' + query[i:]
+    return query
+
+
 def lex(query):
     """Split a query into ('(' | ')' | 'OP' | 'ATOM', text) pairs."""
     out = []
+    query = _space_group_signs(query)
     for m in _LEXEME.finditer(query):
         text = m.group(0)
         if m.group('atom'):
@@ -297,6 +333,8 @@ def word_spans(query):
         word = m.group(0)
         after = query[m.end():m.end() + 1]
         if word in OPERATORS or after == ':' and word.lower() in FIELD_NAMES or after == '*':
+            continue
+        if _POSSESSIVE.match(query, m.start() - 1) and word in ('s', 'S'):
             continue
         spans.append((m.start(), m.end(), word))
     return spans

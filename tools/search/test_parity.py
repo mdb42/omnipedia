@@ -11,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1].parent
 sys.path.insert(0, str(ROOT))
 from app.routes import search_index as s, wiki
+from app.query import strip_possessive
 
 node = shutil.which("node")
 if not node:
@@ -27,13 +28,15 @@ for line in (ROOT / "tools/search/queries.tsv").read_text(encoding="utf-8").spli
         queries.add(q); queries.add(q[:max(3, len(q) // 2)])
 # Greek letters, capitals, and words with parentheses inside them.
 queries |= {"μ", "μ λ", "Σ", "sigma", "(1+1)-ES", "(μ,λ)-ES", "f(x)", "bm25", "BM25 okapi"}
+# Possessives, which both sides drop ("Porter's" is "Porter").
+queries |= {"Porter's", "Porter's stemmer", "Schütze's book", "Fisher’s exact test", "Zipf's law"}
 queries = sorted(q for q in queries if q.strip())
 
 
 def server_query(text):
     """Typing 'porter ste' means the server query 'porter ste*': the words as
     typed, with the last one open if it is still being typed."""
-    words = re.findall(r"[^\W_]+", text)
+    words = re.findall(r"[^\W_]+", strip_possessive(text))
     if text and text[-1].isalnum() and len(words[-1]) >= 2:
         return " ".join(words[:-1] + [words[-1] + "*"])
     return " ".join(words)
