@@ -14,7 +14,8 @@ Sections:
   3. Real-valued: whole arithmetic recombination, Wright's linear crossover, BLX-alpha,
      simulated binary crossover (SBX), polynomial mutation, Gaussian mutation.
   4. Permutations: why one-point crossover fails, PMX, order crossover (OX), Davis's 1985 example, swap, insert,
-     inversion and scramble mutation; a check that two common PMX implementations agree.
+     inversion and scramble mutation and the closed-tour edges each one changes; a check that two
+     common PMX implementations agree.
 
 Positions in the printed examples are numbered from 1.
 
@@ -126,7 +127,7 @@ def section3():
         print(f"      u = {u}: child = {left + u * (right - left):.4f}")
     eta = 2
     print(f"   SBX, eta = {eta}:")
-    for u in (0.3, 0.8):
+    for u in (0.3, 0.5, 0.8):
         if u <= 0.5:
             beta = (2 * u) ** (1 / (eta + 1))
         else:
@@ -232,6 +233,13 @@ def section4():
     print(f"   invert positions 2-5:          {inv}")
     sc = x[:1] + [4, 2, 5, 3] + x[5:]
     print(f"   scramble positions 2-5 (one possible order): {sc}")
+    # tour edges (closed tour, undirected) removed and added by each mutation
+    def edges(t):
+        return {frozenset((t[i], t[(i + 1) % len(t)])) for i in range(len(t))}
+    for name, t in (("swap 2,5", sw), ("insert", ins), ("invert 2-5", inv), ("scramble", sc)):
+        gone = sorted(tuple(sorted(e)) for e in edges(x) - edges(t))
+        new = sorted(tuple(sorted(e)) for e in edges(t) - edges(x))
+        print(f"   {name:<10} closed-tour edges removed {len(gone)} {gone}, added {len(new)} {new}")
     # which parent's positions and order does each child keep?
     for name, child in (("PMX", pmx(P1, P2, a, b)), ("OX", ox(P1, P2, a, b))):
         same_pos_p2 = sum(1 for i in list(range(a)) + list(range(b, 9)) if child[i] == P2[i])
