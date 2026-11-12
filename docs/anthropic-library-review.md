@@ -13,7 +13,9 @@ The guide was revised after a pilot on the ten notes of the Constitutional AI th
 In that pilot no number was wrong. The errors were of another kind: dropped caveats, a claim's
 scope lost when a sentence was read alone, verbs stronger than the paper's, connections the note
 drew presented as the paper's, and a blog post's result that its later peer-reviewed version
-revised. The questions below are aimed at those.
+revised. The questions below are aimed at those. A third version (November 2026) adds the checks
+that the rollout across the collection's nine threads showed to be productive; they are collected in
+"Checks learned in the rollout" below.
 
 ## Who reads these notes
 
@@ -193,6 +195,105 @@ or a replication.
   **Never renumber research questions**: the evidence map cites them by number.
 - Do the links go to the notes and articles a researcher would want next, and nowhere else? A link
   to later work that revises or extends the result is in scope for a note's reviewer.
+
+## Checks learned in the rollout
+
+Each of these found a real fault in at least one note during the rollout. Apply them along with the
+panel.
+
+### Versions and companions
+
+- Compare the first and latest arXiv versions, not only post against paper. Caveats are sometimes
+  added after public criticism (Sycophancy to Subterfuge's v3).
+- Look for a proceedings version even when arXiv lists only v1. A published version can renumber
+  every figure and appendix (Many-shot jailbreaking at NeurIPS), correct a method description
+  (Constitutional Classifiers++ at ICLR), or quietly drop claims (Model-Written Evaluations at ACL).
+  The style file in the arXiv source tarball (for example `iclr2026_conference.sty`) is a quick clue.
+  If a version cannot be retrieved, follow the one you read and say so in the note.
+- Re-check any "post only" status against arXiv.
+- For tools, the repository and later releases are versions too: code moves, defaults change (a
+  judge told the target's identity by default).
+- Read the paper's companion forum post and its comments, and follow the authors' links from there.
+  Co-authors' caveats in comments have repeatedly been stronger than the paper's own hedges. Cite a
+  named person's public comment by name and date, and report any conflict of interest they disclose.
+- On transformer-circuits.pub, the "Comments & Replications" section is a companion source too, and
+  it can differ between the web and arXiv versions.
+- Search later publications from the same developer for the earlier work's name: a later system card
+  can revise an earlier card's number or comparison in a footnote.
+- Check an outside critique's own description of the paper against the paper. Critiques sometimes
+  misdescribe their target.
+
+### Numbers and figures
+
+- Check numbers in a post's text against the paper's figures and tables.
+- Render figure pages as images (`pdftoppm`) or from the LaTeX source, and read printed labels; text
+  extraction scrambles or drops them. Values printed as labels count as reported numbers; exact bar
+  heights from a paper's LaTeX source count if labeled "from the paper's LaTeX source"; values read
+  from unlabeled plots are marked as read from the figure. Cite rendered figure numbers; for web
+  papers without numbered figures, cite the caption title.
+- Check a caption's or summary sentence's description of an experiment ("only a single line
+  differs"; "none of the experiments exceeded") against the appendix that gives the conditions and
+  against each panel of the figure.
+- Check numbers stated in the text against the axes of the figures they cite, and a paper's
+  definitions against each other across sections.
+- Is a reported change end to end, or the range of a curve?
+- Check the released dataset when there is one: it can settle sample sizes, the meaning of a
+  number, and what a "release" actually contains.
+
+### Methodologist additions
+
+- Is a headline rate the best of a sweep (layers, strengths, candidate directions) or a chosen
+  setting?
+- Is the headline margin against the strongest baseline, or against no defense?
+- When a capability or accuracy curve exists for the same intervention, read it beside the headline
+  curve: a "slight" cost can be large.
+- Is final-rate parity hiding a difference in learning speed? Is the manipulated text present at
+  evaluation time?
+- In a human validation, what did "agreement" measure: independent coding, or acceptance of model
+  output? Was the validation sample representative, or chosen where graders disagreed?
+- Read grader prompts verbatim; they can be looser than the prose. Check a grader's model identifier
+  against its stated name. A self-preference test measures leniency toward a labeled author, not
+  shared reasoning.
+- Grader circularity includes selection at inference time (best-of-n chosen by the same reward
+  model), not only training.
+- For model-generated datasets: did a model produce the matched variants, and did anyone check that
+  they differ only in the variable?
+- For model organisms: is the label a deterministic function of the inputs?
+- For toy and synthetic studies: was a run selected (best of N), and does an analytic result cover
+  the trained models or only an idealized one?
+- For steering experiments: per-condition sample sizes and graders.
+- For very large observational samples: effect size as well as significance.
+- A comparison across model generations or cards holds the setting fixed (steering strength,
+  scenario mix, how endorsement was measured), or the note says it does not.
+
+### Reading and quoting
+
+- "Read in full" means the main text plus every appendix the note relies on; on transformer-circuits
+  papers the appendices often hold the results that most qualify the headline. Prompt catalogs and
+  transcripts may be skimmed if you say so.
+- Quotations stay exact, including their punctuation. The house ban on em-dashes never justifies
+  changing a quotation.
+- Inconsistencies inside a paper go in the memo; they go in the note only when they affect a result
+  the note reports.
+- `pdftotext -layout` can scramble tables; try plain `pdftotext` or the LaTeX source. LessWrong's
+  search API is unreliable; find posts by web search, then fetch by post id or through a mirror.
+
+## System cards
+
+System cards are long self-reports by the developer. In addition to the panel:
+
+- Read the latest edition and look for silent revisions: cards are revised without changelogs, and
+  comparing file dates and a word-level diff against the original release is the only way to find
+  some changes.
+- Say who graded each result, and whether the card reports any validation of that grader against
+  human judgment; many card evaluations are graded by a Claude model, sometimes the one under
+  evaluation.
+- Keep statements of intent and policy (scaling-policy levels, welfare commitments, constitution use)
+  distinct from measured results. For a claim about the constitution, ask: is it said to be used in
+  training, or not stated; what did the grader see; was a score produced, or only clusters; who
+  graded?
+- External testers' own reports are the most productive check: they have contained material results
+  the card omits. Report what the card says, and what the tester published, side by side.
 
 ## Normative documents
 
