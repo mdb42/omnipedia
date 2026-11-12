@@ -18,18 +18,18 @@ The post opens with an analogy to neuroscience. The arithmetic each neuron perfo
 
 ### The proposed unit: features
 
-The post describes **features** as patterns, specifically linear combinations, of neuron activations, found by a method called dictionary learning, and presents them as better units of analysis than neurons. It states that in a transformer language model a layer with 512 neurons was decomposed into more than 4,000 features, representing things such as DNA sequences, legal language, HTTP requests, Hebrew text and nutrition statements. These figures match the paper, where the main dictionary (run A/1) has 4,096 features learned from a 512-neuron MLP layer.
+The post describes **features** as patterns, specifically linear combinations, of neuron activations, found by a method called dictionary learning, and presents them as better units of analysis than neurons. It states that in a transformer language model a layer with 512 neurons was decomposed into more than 4,000 features, representing things such as DNA sequences, legal language, HTTP requests, Hebrew text and nutrition statements. These figures match the paper, where the main dictionary (run A/1) has 4,096 features learned from a 512-neuron MLP layer of a one-layer transformer; the paper excludes 460 of them from its analyses as dead or as an "ultralow density" cluster it judges an artifact of training ("Global Analysis"). The post's statement that most of these properties are invisible in individual neurons is demonstrated in the paper for the features it studies in detail, such as the Arabic and Hebrew script features, by searching for neurons that respond to the same context.
 
 ### The evidence summarized
 
 The post summarizes four lines of evidence from the paper:
 
-- a blinded human evaluator scored features as much more interpretable than neurons;
-- an automated method, in which a large language model writes descriptions of features and another model is scored on predicting activations from them, also favored features;
-- artificially activating a feature changes the model's output in predictable ways;
-- features are largely shared between different models, and changing the number of features learned acts as a "knob" for viewing the model at coarser or finer resolution.
+- a blinded human evaluator scored features as much more interpretable than neurons (in the paper, the evaluator is one of the authors, scoring 412 activation intervals across 162 features and neurons);
+- an automated method, in which a large language model writes descriptions of features and "another model" is scored on predicting activations from them, also favored features (in the paper, Claude 2 writes the explanations and Claude, in a new interaction, makes the predictions);
+- artificially activating a feature changes the model's output in predictable ways (in the paper, shown with examples for individual features such as the Arabic script and base64 features, without an aggregate measure);
+- features are largely shared between different models, and changing the number of features learned acts as a "knob" for viewing the model at coarser or finer resolution (in the paper, "different models" are two copies of the same one-layer architecture trained on the same data with different random seeds, which the paper calls "the most minimal version of universality one could hope for", plus qualitative resemblances to features reported elsewhere).
 
-The post gives no numbers for these comparisons; the scores (for example, a median rubric score of 0 for neurons against 12 for feature intervals) are in the paper's Global Analysis section.
+The post gives no numbers for these comparisons; the scores (for example, a median rubric score of 0 for neurons against 12 of a possible 14 for feature intervals) are in the paper's Global Analysis section. It also omits the paper's caveats, among them that features from a control model with shuffled weights score higher on median automated activation prediction than the real features, because many are single-token features (appendix "Randomized Transformer"); these are covered in the note on the paper.
 
 ### The framing
 
