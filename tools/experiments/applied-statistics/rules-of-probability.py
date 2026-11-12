@@ -56,7 +56,7 @@ print(f"coins: P(first H and second H and agree) = {pc(lambda w: w == ('H', 'H')
       f"product of the three = {pc(lambda w: w[0] == 'H') * pc(lambda w: w[1] == 'H') * pc(lambda w: w[0] == w[1])}; "
       f"pair (first H, agree) = {pc(lambda w: w[0] == 'H' and w[0] == w[1])}")
 print(f'three independent tests, each 0.95 without a false alarm: none {0.95 ** 3:.6f}, '
-      f'at least one {1 - 0.95 ** 3:.6f}')
+      f'at least one {1 - 0.95 ** 3:.6f}; Boole bound 3 x 0.05 = {3 * 0.05:.2f}')
 
 print('\n=== Part 2: NHANES adults, events H, O, D ===')
 A = pdat.nhanes_risk()
@@ -75,6 +75,8 @@ print(f"inclusion-exclusion: {p['H']:.4f} + {p['O']:.4f} + {p['D']:.4f} - {p['HO
       f"- {p['OD']:.4f} + {p['HOD']:.4f} = {ie:.4f} (direct {p['HuOuD']:.4f}); "
       f"count form {cnt['H'] + cnt['O'] + cnt['D'] - cnt['HO'] - cnt['HD'] - cnt['OD'] + cnt['HOD']}")
 print(f"two-event: P(H or O) = {p['H']:.4f} + {p['O']:.4f} - {p['HO']:.4f} = {p['H'] + p['O'] - p['HO']:.4f}")
+print(f"bounds on P(H or O) from P(H), P(O) alone: at least max = {max(p['H'], p['O']):.4f}, "
+      f"at most min(1, sum) = {min(1.0, p['H'] + p['O']):.4f}")
 print(f"none of the three: 1 - {p['HuOuD']:.4f} = {1 - p['HuOuD']:.4f}")
 print(f"Bonferroni bound: P(H or O or D) <= {p['H'] + p['O'] + p['D']:.4f}")
 print(f"pairwise-only (Bonferroni lower): {p['H'] + p['O'] + p['D'] - p['HO'] - p['HD'] - p['OD']:.4f}")
