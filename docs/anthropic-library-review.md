@@ -245,10 +245,107 @@ The owner's interests enter in two places only:
   behavior. It is descriptive: what the text was, how it was used, what the paper says about its
   wording.
 - **The evidence map** (`written-principles-and-model-behavior`), which is organized by question.
-  Its reviewer is given the owner's research question, and is asked to make the map **adversarial
-  to it**: for every question, the strongest evidence on each side, with the evidence against given
-  as much space as the evidence for. The test of the map is whether a critic of written-principle
-  methods would accept it as a fair account.
+  Its review is given the owner's research question and is adversarial by design (see the next
+  section). The test of the map is whether a critic of written-principle methods, and an advocate of
+  them, would each accept it as a fair account.
+
+## Reviewing the evidence map
+
+The evidence map (`written-principles-and-model-behavior`) is the one page written with the owner's
+research in view. The owner studies documents that govern a system's behavior rather than inform a
+human reader, with Constitutional AI as the case. The map asks, question by question, what the
+collection shows about how written principles, prompts and constitutions act on model behavior.
+
+A page written with a question in view drifts toward an answer. The review is built to stop that,
+and it is adversarial by design: one model attacks, another answers, and the page changes only
+through the answers.
+
+### Two roles, kept apart
+
+- **The adversary** reads the map and writes objections. It does not edit. It is not asked to be
+  fair, only to be specific: every objection names a sentence, a cited note, or an absence.
+- **The respondent** reads each objection, checks it against the notes and the papers, and decides
+  what to do. Only the respondent edits.
+
+Keeping them apart matters. An adversary who also revises softens its objections to spare itself
+the work; a respondent who also attacks argues with itself and wins.
+
+### The adversary has two opponents, not one
+
+Attack the map from both sides, in two separate passes:
+
+1. **The skeptic of written principles.** The map overstates what text does. Written principles
+   are one input among many (pretraining, preference data, RL environments, system prompts), and
+   no paper in the collection isolates the wording of a principle as a cause.
+2. **The advocate.** The map understates it. It discounts real evidence (ablations of a
+   constitution, wording comparisons, behavior that tracks a principle's change) to look balanced,
+   and balance is not the same as accuracy.
+
+A map that only one of them can attack is slanted. A map both attack, on different sentences, for
+reasons the respondent can answer from the evidence, is close to fair.
+
+### Where to attack
+
+These are the ways an evidence map built from one collection is most likely to mislead:
+
+- **Single source.** Every paper in the collection is Anthropic's. What does the map's account of the
+  evidence assume that outside work would test? Does the map say plainly that its evidence base is
+  one organization's publications?
+- **Publication selection.** Organizations publish methods that worked. What would the map look like
+  if the failures had been written up?
+- **Conflation.** "Written principles" covers a constitution used for AI feedback, a system prompt, a
+  character description, a specification in a training document. These act through different
+  mechanisms. Does any sentence carry a finding from one to another?
+- **Cause.** Does the map credit an outcome to the wording of a principle when the paper varied
+  something else (the training stage, the data, the number of principles)?
+- **Stated versus measured.** Is the document's description of what a principle is for ever used as
+  evidence that it does that?
+- **Counting.** Does the map weigh evidence by how many notes say something rather than by how
+  strong each result is?
+- **Time.** Is a result about a 2022 research model used to describe a 2026 production model?
+- **The question itself.** Is each of the map's questions answerable from the collection, or does
+  its phrasing assume its answer?
+
+### Unreasonable objections are welcome
+
+The adversary may raise objections it believes are unfair: a reader who skims, a critic arguing
+in bad faith, a misreading that a sentence invites. Unfair criticism is real, and seeing it in
+advance is useful. The respondent sorts every objection into one of four bins:
+
+| Objection | Respondent's action |
+|---|---|
+| Fair, and the evidence supports it | Change the map. |
+| Fair, but outside the map's scope | Say so in the map, in one clause, if a reader would otherwise assume it is covered. |
+| Unfair, but a likely misreading | Change the sentence so the misreading is no longer available. Do not argue with the objection. |
+| Unfair and unlikely | No change; record it in the memo. |
+
+The third bin is where most of the value is. A sentence that invites a predictable misreading is a
+weak sentence even when it is true.
+
+### Rounds
+
+1. The adversary writes objections from both sides, at most about thirty, each tied to a location.
+2. The respondent triages and edits, and writes one line per objection: bin, action, evidence.
+3. The adversary reads the revised map and the triage, and may press any objection it thinks was
+   answered badly, and raise new ones the revision created.
+4. The respondent answers the second round. The review stops there, or after a third round if the
+   second produced more than a few changes.
+
+The respondent may decline any objection. It may not decline silently.
+
+### What the map must not become
+
+- An argument for the owner's thesis, or against it. The map reports evidence; the owner writes
+  the argument.
+- Balanced by quantity. Two sides do not get equal space when the evidence is unequal. They get
+  space in proportion to the strength of what supports them, and the map says which is stronger
+  and why.
+
+### Output
+
+The memo, kept with the others in `docs/reviews/`: both rounds of objections, the triage table, and
+the respondent's closing paragraph on what the strongest remaining objection is and why the map
+does not fully answer it.
 
 ## What a reviewer edits
 
