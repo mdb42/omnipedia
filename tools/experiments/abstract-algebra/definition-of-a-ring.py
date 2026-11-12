@@ -94,3 +94,16 @@ print('  an identity E would satisfy E(2I) = 2E = 2I, so E = I, whose entries ar
 print('\n== Composition does not distribute over addition: f(x) = x^2, g(x) = h(x) = x')
 for x in (1, 3):
     print(f'  x={x}: f(g(x) + h(x)) = {(x + x) ** 2}, f(g(x)) + f(h(x)) = {x * x + x * x}')
+
+# Added in the pedagogical pass (November 2026): numbers for the check-your-understanding questions.
+print('\n== Check: the rotation A commutes with A^2 = -I')
+A = ((0, -1), (1, 0))
+A2 = mat_mul(A, A)
+print('  A^2 =', A2, ' A A^2 =', mat_mul(A, A2), ' A^2 A =', mat_mul(A2, A), ' equal:', mat_mul(A, A2) == mat_mul(A2, A))
+
+print('\n== Check: matrices with determinant 1 are not closed under addition')
+det = lambda M: M[0][0] * M[1][1] - M[0][1] * M[1][0]
+I2 = ((1, 0), (0, 1))
+print('  det I =', det(I2), ' det(I + I) =', det(mat_add(I2, I2)), ' det(zero matrix) =', det(((0, 0), (0, 0))))
+X, Y = ((2, 1), (1, 1)), ((1, 3), (0, 1))
+print('  closed under products (spot): det X, det Y, det XY =', det(X), det(Y), det(mat_mul(X, Y)))
