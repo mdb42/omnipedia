@@ -41,11 +41,11 @@ Three kinds of component stand out: a succession component with some bleed betwe
 
 ### Ablations
 
-A high weight-based score does not show that a head is used: it might not attend to the right tokens, its output might be too small to matter, or its indirect effects might dominate ("Ablation Studies"). The team ran the model on full sequences ("1 2 3 4 5 ..."), mean-ablated each head's output, and averaged the effect on the logit of the correct successor. The top three heads by component score, which were also the top three by weight inspection, ranked 1, 3 and 5 by ablation effect, so heads found from weights alone matter on real inputs. The heads ranked 2 and 4 by ablation had low component scores and sat in layers 3 and 5, earlier than the three successor heads in layers 10, 11 and 13; the item suggests they may help by feeding the queries or keys of the later heads, or by influencing later MLP layers.
+A high weight-based score does not show that a head is used: it might not attend to the right tokens, its output might be too small to matter, or its indirect effects might dominate ("Ablation Studies"). The team ran the model on full sequences ("1 2 3 4 5 ..."), mean-ablated each head's output, and averaged the effect on the logit of the correct successor. The top three heads by component score, which were also the top three by weight inspection, ranked 1, 3 and 5 by ablation effect, so heads found from weights alone matter on real inputs. Across all heads, the item's scatter plot prints an R-squared of 0.54 between component score and ablation effect; in that plot one head scores far above all others on both measures, so, by our reading, the value is driven largely by that one head. The heads ranked 2 and 4 by ablation had low component scores and sat in layers 3 and 5, earlier than the three successor heads in layers 10, 11 and 13; the item suggests they may help by feeding the queries or keys of the later heads, or by influencing later MLP layers.
 
 ### Attribution
 
-Head attributions computed with attribution patching agreed with the other methods on the top head, but the team was "surprised to find relatively low agreement" between attribution scores and the three other methods overall ("Attribution analysis").
+Head attributions computed with attribution patching agreed with the other methods on the top head, but the team was "surprised to find relatively low agreement" between attribution scores and the three other methods overall ("Attribution analysis"). The item's scatter plots print R-squared values of 0.35 against ablation effect, 0.21 against the weight-inspection tally and 0.28 against component score.
 
 ### Conclusion of the item
 
@@ -57,13 +57,14 @@ Trenton Bricken, Jonathan Marcus, Kelley Rivoire and Thomas Henighan (edited by 
 
 Before the change, the most relevant features concerned resources for making dangerous or illegal items in general, such as bombs and recreational drugs, which the team found broader than it wanted. After it, the most important feature "for predicting harmful bio prompts" concerned text about modifying pathogens, and another concerned dispersal of viral particles. The item does not give counts of features before and after, or describe how importance for prediction was measured.
 
-The authors present this as a possible answer to the feature coverage problem: SAEs do not learn all features in a layer, and full coverage might need more compute than current pretraining capabilities provide, but oversampling safety-relevant material can steer an SAE toward the features that matter for safety.
+The authors call the results "encouraging" and present them as "a potential solution" to the feature coverage problem: SAEs do not learn all features in a layer, and full coverage might need more compute than current pretraining capabilities provide, but their findings "suggest" that oversampling safety-relevant material can guide an SAE toward safety-relevant features. The evidence is the qualitative description of the top features above. A later item in this library, [[using-dictionary-learning-features-as-classifiers|Using dictionary learning features as classifiers]] (October 2024), measures classifiers built on such oversampled SAEs.
 
 ## Limitations and open questions
 
 - **One small model for successor heads.** The replication uses one 18-layer model, and the authors list unanswered questions about the contexts in which the heads are used.
 - **Disagreeing methods.** Attribution agreed poorly with the other three methods except on the top head, and the reason is not analyzed.
-- **Thin reporting on oversampling.** The bioweapons item is four short paragraphs long, with no numbers, no description of the synthetic data, and no comparison of other features before and after; whether oversampling one topic costs coverage of others is not discussed.
+- **Thin reporting on oversampling.** The bioweapons item is four short paragraphs long, with no numbers, no description of the synthetic data or of the share of the training mix it made up, no statement of which SAE size was retrained, and no comparison of other features before and after; whether oversampling one topic costs coverage of others is not discussed.
+- **No repeated runs.** Neither item reports seeds, repeated runs or intervals.
 
 ## Research questions
 
@@ -81,4 +82,4 @@ The authors present this as a possible answer to the feature coverage problem: S
 ## References
 
 - Ameisen, E., Batson, J., Lindsey, J., Bricken, T., Marcus, J., Rivoire, K., Henighan, T., and Jermyn, A. (2024). Circuits Updates – September 2024. Transformer Circuits Thread, published 1 October 2024. https://transformer-circuits.pub/2024/september-update/index.html (Anthropic landing page: https://www.anthropic.com/research/circuits-updates-sept-2024)
-- Gould, R., Ong, E., Ogden, G., and Conmy, A. (2023). Successor Heads: Recurring, Interpretable Attention Heads In The Wild. arXiv:2312.09230.
+- Gould, R., Ong, E., Ogden, G., and Conmy, A. (2023). Successor Heads: Recurring, Interpretable Attention Heads In The Wild. arXiv:2312.09230; published at ICLR 2024.
