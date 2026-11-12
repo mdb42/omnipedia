@@ -40,6 +40,7 @@
                 No articles match <strong>{{ q }}</strong>.
             {% endif %}
             <span class="search-time">{{ results.ms }} ms</span>
+            <a class="search-about" href="{{ url_for('library_article', slug='how-this-search-works') }}">How this search works</a>
         </p>
         <ol class="search-results">
             {% for hit in results.hits %}
@@ -54,9 +55,10 @@
     {% endif %}
     {% if not q or (results and not results.total) %}
         <div class="search-help">
-            <p>Searches {{ index.N }} wiki articles. Results are ranked with
+            <p>Searches {{ index.N }} pages. Results are ranked with
                <a href="{{ url_for('wiki_article', slug='bm25f') }}">BM25F</a>, and misspelled words are
-               <a href="{{ url_for('wiki_article', slug='spelling-correction') }}">corrected</a>.</p>
+               <a href="{{ url_for('wiki_article', slug='spelling-correction') }}">corrected</a>.
+               <a href="{{ url_for('library_article', slug='how-this-search-works') }}">How this search works</a>.</p>
             <table class="search-syntax">
                 <tr><td><code>okapi bm25</code></td><td>articles with any of the words, best matches first</td></tr>
                 <tr><td><code>"inverted index"</code></td><td>an exact <a href="{{ url_for('wiki_article', slug='phrase-queries') }}">phrase</a></td></tr>

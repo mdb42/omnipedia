@@ -1,0 +1,70 @@
+{
+ "worked": {
+  "query": "porter stemmer",
+  "terms": [
+   "porter",
+   "stemmer"
+  ],
+  "ranked": [
+   {
+    "slug": "porter-stemmer",
+    "title": "The Porter Stemmer",
+    "contrib": {
+     "porter": 3.000165588988449,
+     "stemmer": 3.047783538303122
+    },
+    "bonus": 2.0,
+    "total": 8.04794912729157,
+    "exact_title": true
+   },
+   {
+    "slug": "stemming-and-lemmatization",
+    "title": "Stemming and Lemmatization",
+    "contrib": {
+     "porter": 2.9509139429328477,
+     "stemmer": 3.108789047120925
+    },
+    "bonus": 0.0,
+    "total": 6.059702990053773,
+    "exact_title": false
+   },
+   {
+    "slug": "how-this-search-works",
+    "title": "How This Search Works",
+    "contrib": {
+     "porter": 2.9871013977420975,
+     "stemmer": 3.0653536554961502
+    },
+    "bonus": 0.0,
+    "total": 6.052455053238248,
+    "exact_title": false
+   },
+   {
+    "slug": "how-the-content-analysis-tools-work",
+    "title": "How the Content Analysis Tools Work",
+    "contrib": {
+     "porter": 2.84871573489265,
+     "stemmer": 2.5834695580443867
+    },
+    "bonus": 0.0,
+    "total": 5.432185292937037,
+    "exact_title": false
+   },
+   {
+    "slug": "search-engine-architecture",
+    "title": "The Architecture of a Search Engine",
+    "contrib": {
+     "porter": 2.546477088503412,
+     "stemmer": 2.6269691824027372
+    },
+    "bonus": 0.0,
+    "total": 5.173446270906149,
+    "exact_title": false
+   }
+  ],
+  "idf": {
+   "porter": 3.0889260504519385,
+   "stemmer": 3.186564520015854
+  }
+ }
+}
