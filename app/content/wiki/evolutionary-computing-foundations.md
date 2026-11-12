@@ -6,30 +6,48 @@ type: topic
 course: csc-742
 ---
 
-Evolutionary computation is a family of search and optimization methods that keep a population of candidate solutions and improve it by repeated variation and selection. Candidates are scored by a fitness function. The better ones are more likely to be kept or to have offspring, and the offspring are copies changed by mutation or recombined from two parents. Nothing in the method requires a gradient, a closed-form model of the problem, or even a continuous search space. An evolutionary algorithm needs only a way to represent candidates, a way to vary them, and a way to compare them. That is why the same basic loop has been applied to tuning parameters, scheduling, designing antennas, writing programs, and growing neural networks.
+Some problems let us score a candidate solution but give us no way to solve for the best one. A simulator reports the drag of a wing shape, but not which shape is best. What can a computer do when all it can do is propose candidates and measure them?
 
-The generality has a cost. An evolutionary algorithm knows nothing about a problem beyond what its representation, operators, and fitness function encode. Its success depends on whether that encoding makes good solutions reachable by small, mostly improving steps. This topic sets out the common framework before the rest of the course examines its variants. It defines the algorithm and its vocabulary, traces where the ideas came from, separates the biology the field borrows from the biology it ignores, and introduces the two ideas that explain most of what follows: the fitness landscape a search moves across, and the No Free Lunch theorems that limit what any search method can claim.
+**Evolutionary computation** is one answer. It is a family of search and optimization methods that keep a population of candidate solutions and improve it by repeated variation and selection. A fitness function scores the candidates, and the better ones are more likely to be kept or to have offspring. The offspring are copies changed by mutation, or mixtures of two parents made by recombination. Nothing in the method needs a gradient, a closed-form model of the problem, or even a continuous search space. An evolutionary algorithm needs only a way to represent candidates, a way to vary them, and a way to compare them. That is why the same basic loop has been applied to tuning parameters, scheduling, designing antennas, writing programs, and growing neural networks.
+
+The generality has a cost. An evolutionary algorithm knows nothing about a problem beyond what its representation, operators, and fitness function encode. It succeeds only when that encoding makes good solutions reachable by small, mostly improving steps.
+
+This topic sets out the common framework that later topics build on, in three steps:
+
+1. **The algorithm.** What the loop does, what it costs, and how its separate traditions arose.
+2. **The analogy.** Which parts of biology the loop borrows, and which it reshapes or leaves out.
+3. **Search and its limits.** How the structure of a problem shapes the search, and what no search method can promise.
+
+One small problem recurs through the unit: **OneMax**, where a candidate is a string of bits and its fitness is the number of ones. Its answer is known in advance, so every run can be graded.
 
 ## Articles
 
 ### The algorithm
 
-- [[what-is-evolutionary-computation|The evolutionary algorithm loop]]: representation, populations, parent and survivor selection, recombination and mutation, and termination, with a small run worked through generation by generation and a comparison of its cost with simpler methods.
-- [[history-of-evolutionary-computation|History of evolutionary computation]]: early proposals by Turing, Box, and Bremermann; the separate schools of evolution strategies, evolutionary programming, and genetic algorithms; genetic programming; and how they merged into one field.
+- [[what-is-evolutionary-computation|The evolutionary algorithm loop]]: what does the loop do, step by step, and is it worth its cost? The parts of the loop, a run on 8-bit OneMax worked by hand, and a comparison with simpler methods on 50 bits.
+- [[history-of-evolutionary-computation|History of evolutionary computation]]: why are there several kinds of evolutionary algorithm? Early proposals by Turing, Box, and Bremermann; the separate schools of evolution strategies, evolutionary programming, and genetic algorithms; genetic programming; and how they merged into one field.
 
 ### The analogy
 
-- [[natural-selection-for-computer-scientists|Natural selection for computer scientists]]: heredity, variation, selection, genotype and phenotype, and genetic drift, and what an evolutionary algorithm keeps, simplifies, or discards from each.
-- [[limits-of-the-evolutionary-metaphor|Limits of the evolutionary metaphor]]: why natural evolution is not an optimizer, the critique of metaphor-driven metaheuristics, and the problems where evolutionary methods have earned their place.
+- [[natural-selection-for-computer-scientists|Natural selection for computer scientists]]: what exactly does the loop borrow from biology? Heredity, variation, selection, genotype and phenotype, and genetic drift, and what an evolutionary algorithm keeps of each.
+- [[limits-of-the-evolutionary-metaphor|Limits of the evolutionary metaphor]]: if natural evolution is not an optimizer, what justifies the method? The critique of metaphor-driven metaheuristics, and the problems where evolutionary methods have earned their place.
 
 ### Search and its limits
 
-- [[fitness-landscapes|Fitness landscapes]]: Wright's adaptive landscape, neighborhoods defined by operators, local optima, neutrality, epistasis, and deception, measured on small benchmark problems.
-- [[no-free-lunch-theorems|No Free Lunch theorems]]: what Wolpert and Macready proved, why no algorithm beats random search averaged over all problems, and why that says little about the problems people actually solve.
+- [[fitness-landscapes|Fitness landscapes]]: why is the same algorithm fast on one problem and hopeless on another? Wright's adaptive landscape, neighborhoods defined by operators, local optima, neutrality, epistasis, and deception, measured on small benchmark problems.
+- [[no-free-lunch-theorems|No Free Lunch theorems]]: can any search method be best in general? What Wolpert and Macready proved, why no algorithm beats random search averaged over all problems, and why that says little about the problems people actually solve.
 
 ## What comes next
 
-The course then moves from the general framework to particular algorithms. [[local-search|Local search]] starts with a single candidate and a hill climber, which shows the local-optimum problem that populations are meant to solve. [[genetic-algorithms|Genetic algorithms]] add a population, crossover, and selection schemes. [[multi-objective-optimization|Multi-objective optimization]] handles problems with several competing objectives. [[genetic-programming|Genetic programming]] evolves programs instead of parameter vectors, and [[neuroevolution|neuroevolution]] evolves neural networks. [[parallel-and-coevolutionary-algorithms|Parallel and coevolutionary algorithms]] spread a population across machines, or evolve populations against each other. [[evolution-strategies|Evolution strategies]] adapt their own mutation distributions, and [[evolutionary-computing-frontiers|recent trends]] cover quality diversity, evolutionary robotics, and evolution guided by language models.
+The course then moves from the general framework to particular algorithms.
+
+- [[local-search|Local search]] starts with a single candidate and a hill climber, which shows the local-optimum problem that populations are meant to solve.
+- [[genetic-algorithms|Genetic algorithms]] add a population, crossover, and selection schemes.
+- [[multi-objective-optimization|Multi-objective optimization]] handles problems with several competing objectives.
+- [[genetic-programming|Genetic programming]] evolves programs instead of parameter vectors, and [[neuroevolution|neuroevolution]] evolves neural networks.
+- [[parallel-and-coevolutionary-algorithms|Parallel and coevolutionary algorithms]] spread a population across machines, or evolve populations against each other.
+- [[evolution-strategies|Evolution strategies]] adapt their own mutation distributions.
+- [[evolutionary-computing-frontiers|Recent trends]] cover [[map-elites-and-novelty-search|quality diversity]], [[evolutionary-robotics|evolutionary robotics]], and evolution guided by language models.
 
 ## References
 
