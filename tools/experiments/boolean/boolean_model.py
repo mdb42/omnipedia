@@ -56,21 +56,30 @@ q2 = (b | c) & (FULL & ~cal)
 show('... AND NOT Calpurnia', q2)
 print('  ->', plays(q2))
 
-print('\n== Q3: (Brutus OR Caesar) AND NOT (Antony OR Cleopatra) (IIR Exercise 1.5)')
-a, cl = vec('Antony'), vec('Cleopatra')
-show('Brutus OR Caesar', b | c)
-show('Antony OR Cleopatra', a | cl)
-show('NOT (Antony OR Cleopatra)', FULL & ~(a | cl))
-q3 = (b | c) & (FULL & ~(a | cl))
+print('\n== Q3: (Antony OR Caesar) AND NOT (Brutus OR Calpurnia)')
+a = vec('Antony')
+show('Antony', a)
+show('Caesar', c)
+show('Antony OR Caesar', a | c)
+show('Brutus OR Calpurnia', b | cal)
+show('NOT (Brutus OR Calpurnia)', FULL & ~(b | cal))
+q3 = (a | c) & (FULL & ~(b | cal))
 show('result', q3)
 print('  ->', plays(q3))
-# DNF of Q3: (B AND NOT A AND NOT Cl) OR (C AND NOT A AND NOT Cl)
-d1 = b & ~a & ~cl & FULL
-d2 = c & ~a & ~cl & FULL
-show('B AND NOT A AND NOT Cl', d1)
-show('C AND NOT A AND NOT Cl', d2)
+# DNF of Q3, by De Morgan and the distributive law:
+# (Antony AND NOT Brutus AND NOT Calpurnia) OR (Caesar AND NOT Brutus AND NOT Calpurnia)
+d1 = a & ~b & ~cal & FULL
+d2 = c & ~b & ~cal & FULL
+show('Antony AND NOT Br AND NOT Cal', d1)
+show('Caesar AND NOT Br AND NOT Cal', d2)
 show('DNF union', d1 | d2)
 assert d1 | d2 == q3
+print('  ->', plays(d1), '|', plays(d2))
+
+print('\n== Checks: Brutus OR Caesar OR Calpurnia; NOT Calpurnia alone')
+show('Brutus OR Caesar OR Calpurnia', b | c | cal)
+print('  ->', len(plays(b | c | cal)), 'plays, missing', [p for p in PLAYS if p not in plays(b | c | cal)])
+print('  NOT Calpurnia ->', len(plays(FULL & ~cal)), 'plays')
 
 print('\n== Regions of the Venn diagram for Brutus, Caesar, Calpurnia')
 for sig in product([1, 0], repeat=3):

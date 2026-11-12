@@ -152,6 +152,10 @@ if __name__ == '__main__':
         print(f'== Brutus {name} Calpurnia: {out} in {n} comparisons')
         for row in tr:
             print('  ', row)
+    out, n = merge_andnot(CALPURNIA, BRUTUS)
+    print(f'== Calpurnia AND NOT Brutus (operands swapped): {out} in {n} comparisons')
+    print(f'== merge comparison bounds for lengths {len(CALPURNIA)} and {len(BRUTUS)}: '
+          f'at least {min(len(CALPURNIA), len(BRUTUS))}, at most {len(CALPURNIA) + len(BRUTUS) - 1}')
     for g in (False, True):
         tr = []
         out, n = search_and(CALPURNIA, BRUTUS, gallop=g, trace=tr)

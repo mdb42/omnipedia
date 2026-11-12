@@ -6,29 +6,35 @@ type: topic
 course: csc-790
 ---
 
-The Boolean model is the oldest retrieval model still in everyday use, and the simplest. A query is a logical expression of terms joined by AND, OR, and NOT, and a document is retrieved if and only if it satisfies the expression. There are no scores and no ranking, only a set of matching documents. That simplicity made Boolean retrieval the basis of the first large commercial search services, and its precision and predictability keep it in use today wherever searchers need to control exactly what is retrieved. Legal research, patent searching, systematic reviews, and the filters on nearly every product search page all rely on it.
+At the end of [[text-processing-and-indexing|Text Processing and Indexing]], the four Arctic sentences had an index, and `seabird AND warm` returned document 2 by intersecting two short lists. Which of Shakespeare's plays mention *Brutus* and *Caesar* but not *Calpurnia*? Which court opinions discuss a host's liability for a drunk guest? Each is a question about which documents satisfy a logical condition. How does a system answer such questions exactly, and fast, over millions of documents?
 
-This topic is also where the [[inverted-index|inverted index]] built in [[text-processing-and-indexing|text processing and indexing]] is first put to work. Answering a Boolean query is a matter of combining postings lists, and the algorithms for doing that efficiently are used by every retrieval model that follows. These algorithms include the linear merge, skip pointers that jump over parts of long lists, and query plans that process the rarest terms first. Ranked retrieval finds its candidate documents with the same operations, intersecting postings for conjunctive queries and merging them for disjunctive ones. Positional indexes, introduced here for phrase queries, support the proximity features that later ranking functions use.
+**Boolean retrieval** answers them. A query is a logical expression of terms joined by AND, OR, and NOT, and a document is retrieved if and only if it satisfies the expression. There are no scores and no ranking, only a set of matching documents. It is the oldest retrieval model still in everyday use, and the simplest. It was the basis of the first large commercial search services. Its precision and predictability keep it in use wherever searchers must control exactly what is retrieved:
 
-The topic ends with the model's limits. A Boolean query tends to retrieve either too many documents to read or too few to be useful, and the searcher can only adjust the query by trial and error. The [[vector-space-model|vector space model]], the next topic, replaces the yes-or-no decision with a graded score.
+- legal research and patent searching;
+- systematic reviews of the medical literature;
+- the filters on nearly every product search page.
+
+This topic is also where the [[inverted-index|inverted index]] is first put to work. Answering a Boolean query is a matter of combining postings lists, and ranked retrieval gathers its candidate documents with the same algorithms. Positional indexes, introduced here for phrase queries, also supply the proximity features that later ranking functions use.
+
+First the topic defines the model and works queries by hand on six of Shakespeare's plays. Then it makes the set operations fast, extends the index with word positions, and turns query strings into trees. Finally it looks at where Boolean search is used today, and at its limit: a Boolean query tends to retrieve either too many documents or too few. The [[vector-space-model|vector space model]], the next topic, replaces the yes-or-no decision with a graded score.
 
 ## Articles
 
 ### The model
 
-- [[boolean-model|The Boolean retrieval model]]: queries as logical expressions, documents as sets of terms, evaluation with the incidence matrix worked row by row, queries as regions of a Venn diagram, normal forms and their exponential blow-up, and the strengths and weaknesses of exact matching.
+- [[boolean-model|The Boolean retrieval model]]: when does a document satisfy a query? Queries as logical expressions and documents as sets of terms, evaluation with the incidence matrix worked row by row, queries as regions of a Venn diagram, normal forms and their exponential blow-up, and the strengths and weaknesses of exact matching.
 
 ### Processing queries
 
-- [[postings-intersection|Intersecting postings lists]]: the linear merge for AND, the corresponding algorithms for OR and AND NOT, their costs, and intersection by binary or galloping search when one list is much shorter, measured against the merge.
-- [[skip-pointers|Skip pointers]]: shortcuts within postings lists that let an intersection jump over entries that cannot match, the square-root rule for placing them derived as a cost trade-off and tested by experiment, and when they help.
-- [[boolean-query-optimization|Optimizing Boolean queries]]: processing terms in order of increasing document frequency, estimating the size of OR clauses, where to apply NOT, rewriting queries with Boolean identities, and adaptive intersection, with every plan for a three-term query measured.
-- [[phrase-queries|Phrase and proximity queries]]: biword indexes, positional indexes, the positional merge and window algorithms traced on positions, and proximity operators.
-- [[parsing-boolean-queries|Parsing and evaluating Boolean queries]]: a grammar with operator precedence, a recursive-descent parser traced call by call, query trees, the parser behind this site's search box, and lessons from my course assignment.
+- [[postings-intersection|Intersecting postings lists]]: how are two sorted lists combined in one pass? The linear merge for AND, the corresponding merges for OR and AND NOT, their costs, and intersection by binary or galloping search when one list is much shorter, measured against the merge.
+- [[skip-pointers|Skip pointers]]: can an intersection jump over entries that cannot match? Shortcuts stored in postings lists, the square-root rule for placing them derived as a cost trade-off and tested by experiment, and skipping in compressed indexes.
+- [[boolean-query-optimization|Optimizing Boolean queries]]: in what order should a query's terms be combined? Processing terms by increasing document frequency, estimating the size of OR clauses on a real collection, where to apply NOT, rewriting queries with Boolean identities, and every plan for a three-term query measured.
+- [[phrase-queries|Phrase and proximity queries]]: how can an index tell *warming climate* from *climate warms*? Biword indexes and their false positives, positional indexes, and the positional merge and window algorithms traced on positions.
+- [[parsing-boolean-queries|Parsing and evaluating Boolean queries]]: how does a query string become something an index can evaluate? A grammar with operator precedence, a recursive-descent parser traced call by call, query trees, the parser behind this site's search box, and lessons from my course assignment.
 
 ### In practice
 
-- [[boolean-search-in-practice|Boolean search in practice]]: professional query languages, the comparison of Boolean and ranked search, extended Boolean models, and how web search treats a query as an implicit AND.
+- [[boolean-search-in-practice|Boolean search in practice]]: who still writes Boolean queries, and how has the model been extended? Professional query languages, the evidence comparing Boolean and ranked search, extended Boolean models that grade matches, and the implicit AND of web search.
 
 ## Related topics
 

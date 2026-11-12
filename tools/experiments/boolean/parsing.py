@@ -93,7 +93,8 @@ if __name__ == '__main__':
     postings = {'paper': {1, 2}, 'date': {2, 3}, 'book': {3, 4}}
     alld = {1, 2, 3, 4, 5}
     for q in ['paper OR date AND book', '(paper OR date) AND book', 'NOT paper AND book',
-              'paper AND NOT (date OR book)', 'NOT a AND b OR c']:
+              'paper AND NOT (date OR book)', 'NOT a AND b OR c', 'NOT (paper OR date)',
+              'NOT paper OR date']:
         t = TracingParser(tokenize(q)).expr()
         print(f'{q!r}: {t} -> {sorted(evaluate(t, postings, alld))}')
 
@@ -102,5 +103,6 @@ if __name__ == '__main__':
     for q in ['paper OR date AND book', 'paper OR date book', 'NOT a AND b OR c',
               '(stemming OR lemmatization) AND NOT porter', '"inverted index" -bm25 OR title:pagerank',
               'crawl* AND NOT robots.txt', 'paper AND', '(paper OR date', 'a AND OR b',
-              'paper date', '(1+1)-ES']:
+              'paper date', '(1+1)-ES', 'f(x)', '-(a OR b)', '(a)OR(b)', '(a OR b), c',
+              '(selection OR mutation)-ES', "Porter's AND stemmer"]:
         print(f'{q!r}\n    -> {parse(q)}')

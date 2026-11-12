@@ -64,3 +64,28 @@ if __name__ == '__main__':
           round(1_000 * math.log2(100_000) + 1_000 * math.log2(500_000)))
     # the a & c & b plan's binary bound
     print('binary bound for (a & c) & b:', round(1_000 * math.log2(500_000) + 1_000 * math.log2(100_000)))
+
+    # A conjunctive-normal-form query on Cranfield (tokenized as in phrase_queries.py: lowercase
+    # [a-z0-9]+ runs, no stemming, so singular and plural are separate terms).
+    from phrase_queries import cranfield
+    docs = cranfield()
+    n_docs = len(docs)
+    post = {}
+    for d, toks in enumerate(docs):
+        for w in set(toks):
+            post.setdefault(w, set()).add(d)
+    cnf = [('wing', 'wings'), ('swept', 'sweep'), ('supersonic', 'hypersonic')]
+    print(f'\nCNF on Cranfield ({n_docs} documents): '
+          + ' AND '.join(f'({x} OR {y})' for x, y in cnf))
+    clause = {}
+    for x, y in cnf:
+        fx, fy = len(post[x]), len(post[y])
+        clause[(x, y)] = post[x] | post[y]
+        print(f'  {x} {fx}, {y} {fy}: sum {fx + fy}, independence {fx + fy - fx * fy / n_docs:.0f}, '
+              f'actual {len(clause[(x, y)])}')
+    order = sorted(cnf, key=lambda c: len(post[c[0]]) + len(post[c[1]]))
+    cur = clause[order[0]]
+    print('  plan by summed estimate:', ' then '.join(f'({x} OR {y})' for x, y in order))
+    for c in order[1:]:
+        cur = cur & clause[c]
+        print(f'    after ({c[0]} OR {c[1]}): {len(cur)}')
