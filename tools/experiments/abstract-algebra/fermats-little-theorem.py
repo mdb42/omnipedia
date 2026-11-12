@@ -177,3 +177,14 @@ worst = max((sum(1 for a in range(1, n) if strong_liar(n, a)) / (n - 1), n)
 print('  largest strong-liar fraction over odd composites < 5000:', worst)
 print('  1065^2 mod 1729 =', 1065 * 1065 % 1729, '; gcd(1064, 1729) =', gcd(1064, 1729), '; gcd(1066, 1729) =', gcd(1066, 1729))
 print('  1065 mod 7, 13, 19 =', 1065 % 7, 1065 % 13, 1065 % 19)
+
+print('\n== Check-your-understanding numbers (pedagogical pass)')
+print('  2^20 mod 21 =', pow(2, 20, 21), '; order of 2 mod 21 =', order(2, 21), '; 20 mod 6 =', 20 % 6)
+print('  nonzero non-units of Z_21:', [a for a in range(1, 21) if gcd(a, 21) > 1])
+print('  orders occurring in U(21):', sorted(set(order(a, 21) for a in range(1, 21) if gcd(a, 21) == 1)),
+      '; any order 4:', any(order(a, 21) == 4 for a in range(1, 21) if gcd(a, 21) == 1))
+print('  orders occurring mod 13:', sorted(set(order(a, 13) for a in range(1, 13))))
+print('  orders of 2 mod 7, 11, 13:', order(2, 7), order(2, 11), order(2, 13),
+      '; 1000 mod 3, 10, 12:', 1000 % 3, 1000 % 10, 1000 % 12)
+print('  2^1000 mod 7, 11, 13:', pow(2, 1000, 7), pow(2, 1000, 11), pow(2, 1000, 13))
+print('  562 - 1 =', 561, '=', factor(561), '; gcd(561, 1001) =', gcd(561, 1001))
