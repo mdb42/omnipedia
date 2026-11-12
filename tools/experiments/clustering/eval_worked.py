@@ -75,9 +75,6 @@ if __name__ == "__main__":
         vs = sorted(r[key] for r in rows)
         q = lambda p: vs[0] + 0 if False else float(__import__('numpy').percentile(vs, p))
         print(f"   {key:6s} {q(50):.3f} [{q(25):.3f}, {q(75):.3f}]  min {vs[0]:.3f} max {vs[-1]:.3f}")
-    # doubled collection (Exercise 16.3 of the textbook): every point copied
-    a2, g2 = flatten([c + c for c in CLUSTERS])
-    show("every point doubled", measures(a2, g2))
     try:
         from sklearn import metrics
         print("sklearn ARI", metrics.adjusted_rand_score(g, a), "RI", metrics.rand_score(g, a),

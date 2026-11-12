@@ -5,13 +5,17 @@ tags: information retrieval, clustering, evaluation
 topic: text-clustering
 ---
 
-A classifier can be checked against the right answers. A clustering, by definition, has none: it was asked to find groups no one specified. Judging one therefore means deciding what "good" should mean, and the main choices give different answers. This article describes the two families of criteria, defines the standard external measures, and works through each on the example in Manning, Raghavan, and Schütze (2008, §16.3), whose numbers were recomputed for this article. It then tests the measures on clusterings that should score badly, which shows what each one rewards.
+The lowest-RSS k-means clustering of the six-category Reuters collection put 74.5 percent of the stories in a cluster dominated by their own category. By another measure, normalized mutual information, it scored only 0.38 out of 1. Is it a good clustering or not?
+
+A classifier can be checked against the right answers. A clustering, by definition, has none: it was asked to find groups no one specified. Judging one therefore means deciding what "good" should mean, and the main choices give different answers. A **clustering evaluation measure** turns one of those choices into a number.
+
+Here is the route. First we separate internal from external criteria. Then we work each standard external measure on the seventeen-document example of Manning, Raghavan, and Schütze (2008, §16.3), recomputed here. Next we feed the measures clusterings that should score badly. Finally we return to Reuters with 2 to 50 clusters. This article is the unit's home for these measures.
 
 ## Internal and external criteria
 
 An **internal criterion** scores a clustering by its own geometry: how similar documents are within clusters and how dissimilar across them. The residual sum of squares that [[k-means|k-means]] minimizes is one. Internal criteria need no labels, but a high score does not mean the clustering is useful. A clustering can be tight and well separated along a dimension no one cares about. Internal criteria also favor whichever algorithm optimizes them, so they cannot fairly compare algorithms.
 
-An **external criterion** compares the clustering with a set of classes chosen by people, such as the categories of a labeled collection. This measures what usually matters, whether the clusters correspond to distinctions people make, but it requires labels, and it assumes that the given classes are the right answer. As [[k-means-in-practice|K-means in practice]] shows on Reuters, an algorithm can find coherent groups that simply differ from the editors' categories.
+An **external criterion** compares the clustering with a set of classes chosen by people, such as the categories of a labeled collection. This measures what usually matters, whether the clusters correspond to distinctions people make. But it requires labels, and it assumes that the given classes are the right answer. As [[k-means-in-practice|K-means in practice]] shows on Reuters, an algorithm can find coherent groups that simply differ from the editors' categories.
 
 A third option, the most direct, is to measure the clustering's effect on a task, such as how much faster users find relevant documents when results are clustered. This is the most informative and the most expensive.
 
@@ -21,7 +25,7 @@ The rest of this article covers external criteria. Only the grouping given by th
 
 Seventeen documents from three classes, which the textbook draws as x, o, and ◇, are grouped into three clusters:
 
-{{figure: example.svg | The seventeen documents of the textbook example. Each circle is a cluster; the symbols are the classes. Every cluster has a clear majority class, but each also holds documents from other classes.}}
+{{figure: example.svg | The seventeen documents of the textbook example. Each circle is a cluster; the symbols are the classes. Notice that every cluster has a clear majority class, but each also holds documents from other classes.}}
 
 As a **contingency table**, with one row per cluster, one column per class, and the totals on the margins:
 
@@ -46,11 +50,11 @@ Purity is easy to understand and has one serious flaw: it rewards many clusters.
 
 ## Normalized mutual information
 
-**Mutual information** measures how much a document's cluster reveals about its class:
+Purity looks only at each cluster's majority. **Mutual information** uses the whole table to measure how much a document's cluster reveals about its class:
 
 $$I(\Omega; C) = \sum_k \sum_j \frac{n_{kj}}{N} \log \frac{N\, n_{kj}}{n_k\, n_j}.$$
 
-Each term compares how often cluster $k$ and class $j$ occur together, $n_{kj}/N$, with how often they would if clusters and classes were independent, $(n_k/N)(n_j/N)$. Where they co-occur more than independence predicts, the logarithm is positive. It is the same quantity used for [[feature-selection|feature selection]], here measured between clusters and classes rather than terms and classes.
+Each term compares how often cluster $k$ and class $j$ occur together, $n_{kj}/N$, with how often they would if clusters and classes were independent, $(n_k/N)(n_j/N)$. Where they co-occur more than independence predicts, the logarithm is positive. It is the same quantity used for [[feature-selection|feature selection]], which defines it; here it is measured between clusters and classes rather than terms and classes.
 
 In the example, with natural logarithms and rounded to four decimals, the seven nonzero cells contribute:
 
@@ -76,11 +80,13 @@ $$H(\Omega) = -2 \cdot \tfrac{6}{17} \ln \tfrac{6}{17} - \tfrac{5}{17} \ln \tfra
 
 so NMI is $0.3919 / 1.0751 = 0.365$, the textbook's 0.36. The base of the logarithm cancels in the ratio.
 
-The entropy $H(\Omega)$ grows with the number of clusters, reaching $\log N$ for singletons, so the denominator penalizes fragmentation. NMI ranges from 0, when the clusters carry no information about the classes, to 1, when they match exactly. Other normalizations are also used, such as the geometric mean of the two entropies (Strehl and Ghosh, 2002), so NMI values from different sources are not always comparable. (In this example the two normalizations agree to three decimals.)
+The entropy $H(\Omega)$ grows with the number of clusters, reaching $\log N$ for singletons, so the denominator penalizes fragmentation. NMI ranges from 0, when the clusters carry no information about the classes, to 1, when they match exactly.
+
+Other normalizations are also used, such as the geometric mean of the two entropies (Strehl and Ghosh, 2002). So NMI values from different sources are not always comparable. (In this example the two normalizations agree to three decimals.)
 
 ## The Rand index
 
-The **Rand index** (Rand, 1971) views clustering as a series of decisions about pairs of documents. Each of the $\binom{N}{2}$ pairs is either put in the same cluster or not, and either belongs to the same class or not:
+A third view looks at pairs. The **Rand index** (Rand, 1971) treats clustering as a series of decisions about pairs of documents. Each of the $\binom{N}{2}$ pairs is either put in the same cluster or not, and either belongs to the same class or not. These are the four cells that [[classification-evaluation|evaluating classifiers]] uses, with pairs of documents in place of documents:
 
 | | Same class | Different classes |
 |---|---|---|
@@ -101,31 +107,50 @@ The four counts come from the contingency table by counting pairs, $\binom{n}{2}
 
 The Rand index is $(20 + 72)/136 \approx 0.68$.
 
-Because most pairs in a collection with several classes belong to different classes, true negatives dominate, and the Rand index tends to be high even for poor clusterings. The next sections make this concrete.
+Most pairs in a collection with several classes belong to different classes, so true negatives dominate and the Rand index tends to be high even for poor clusterings.
+
+**Check your understanding.** Put all seventeen documents in one cluster. Every pair is now a same-cluster pair. What are TP, FP, FN and TN, and what is the Rand index?
+
+All 44 same-class pairs become true positives and the other 92 false positives, with no negatives at all, so the Rand index is $44/136 = 0.324$. Lumping loses the 72 true negatives that carried most of the example's score.
 
 ## The adjusted Rand index
 
-A natural fix is to ask how many true positives a clustering has *beyond what chance would give*. Keep the cluster sizes and class sizes fixed, and imagine the documents' classes shuffled at random among them. Each of the 40 same-cluster pairs is then a same-class pair with probability equal to the overall fraction of same-class pairs, $44/136$. The expected number of true positives is therefore
+The Rand index gives credit for agreement that would happen anyway. A natural fix is to ask how many true positives a clustering has *beyond what chance would give*. Keep the cluster sizes and class sizes fixed, and imagine the documents' classes shuffled at random among them. Each of the 40 same-cluster pairs is then a same-class pair with probability equal to the overall fraction of same-class pairs, $44/136$. The expected number of true positives is therefore
 
 $$E[TP] = \frac{(TP + FP)(TP + FN)}{\binom{N}{2}} = \frac{40 \times 44}{136} = 12.94.$$
 
-The example's 20 true positives exceed that by 7.06. To put this on a scale from 0 to 1, divide by the largest possible excess. TP cannot exceed either the 40 same-cluster pairs or the 44 same-class pairs, and the usual convention takes the maximum as their average, 42. The **adjusted Rand index** (Hubert and Arabie, 1985) is then
+The example's 20 true positives exceed that by 7.06. To put this on a scale from 0 to 1, divide by the largest possible excess. TP cannot exceed either the 40 same-cluster pairs or the 44 same-class pairs. The usual convention takes the maximum as their average, 42. The **adjusted Rand index** (Hubert and Arabie, 1985) is then
 
 $$\mathrm{ARI} = \frac{TP - E[TP]}{\tfrac{1}{2}\left[(TP + FP) + (TP + FN)\right] - E[TP]} = \frac{20 - 12.94}{42 - 12.94} = 0.243.$$
 
-Chance agreement scores about 0, perfect agreement 1, and a clustering worse than chance scores below 0. The value 0.243 is the same that scikit-learn's implementation returns for this table. It is much lower than the Rand index of 0.68 because most of the Rand index's credit here was for the 72 true negatives, which a random clustering of the same sizes would also earn in large numbers.
+Chance agreement scores about 0, perfect agreement 1, and a clustering worse than chance scores below 0. The value 0.243 is the same that scikit-learn's implementation returns for this table. It is much lower than the Rand index of 0.68. Most of the Rand index's credit here was for the 72 true negatives, which a random clustering of the same sizes would also earn in large numbers.
 
 ## The F measure
 
-The pair counts also give [[precision-and-recall|precision and recall]]: $P = TP/(TP + FP)$, the fraction of same-cluster pairs that are same-class, and $R = TP/(TP + FN)$, the fraction of same-class pairs that were put together. In the example, $P = 20/40 = 0.5$ and $R = 20/44 \approx 0.455$, so
+When one kind of pair error matters more than the other, the pair counts also give [[precision-and-recall|precision and recall]]:
+
+- $P = TP/(TP + FP)$, the fraction of same-cluster pairs that are same-class;
+- $R = TP/(TP + FN)$, the fraction of same-class pairs that were put together.
+
+In the example, $P = 20/40 = 0.5$ and $R = 20/44 \approx 0.455$, so
 
 $$F_1 = \frac{2PR}{P + R} = \frac{2 \times 0.5 \times 0.455}{0.955} \approx 0.48.$$
 
-The F measure lets an evaluator weigh the two kinds of error. Separating similar documents is a false negative; grouping dissimilar ones is a false positive. The general form is $F_\beta = (\beta^2 + 1)PR/(\beta^2 P + R)$, and setting $\beta > 1$ weights recall more heavily, which penalizes false negatives more. With $\beta = 5$ the example scores $F_5 = 26 \times 0.5 \times 0.455 / (25 \times 0.5 + 0.455) \approx 0.46$, close to its recall.
+The F measure lets an evaluator weigh the two kinds of error. Separating similar documents is a false negative; grouping dissimilar ones is a false positive. The general form is $F_\beta = (\beta^2 + 1)PR/(\beta^2 P + R)$, where $\beta > 1$ weights recall more heavily, as [[precision-and-recall|precision and recall]] explains. Here that means penalizing false negatives more. With $\beta = 5$ the example scores $F_5 = 26 \times 0.5 \times 0.455 / (25 \times 0.5 + 0.455) \approx 0.46$, close to its recall. These are the textbook's own values for this example.
 
 ## Degenerate and random clusterings
 
-A good way to understand a measure is to feed it clusterings that should score badly. Three are useful for the example's seventeen documents: every document in its own cluster (**singletons**), all documents in **one cluster**, and **random** clusterings that keep the three cluster sizes 6, 6 and 5 but assign documents to them at random. The random row gives the median over 30 seeded shuffles. Values are rounded to three decimals.
+What does each measure reward? A good way to find out is to feed them clusterings that should score badly. Three are useful for the example's seventeen documents:
+
+- every document in its own cluster (**singletons**);
+- all documents in **one cluster**;
+- **random** clusterings that keep the three cluster sizes 6, 6 and 5 but assign documents to them at random.
+
+**Check your understanding.** Before reading the table, predict: which of purity, NMI, the Rand index and the adjusted Rand index will rate the singletons at least as highly as the real clustering?
+
+Three of the four. Purity gives singletons a perfect 1, NMI rates them higher than the example, and the Rand index ties them with it. Only the adjusted Rand index scores them at chance level.
+
+The random row gives the median over 30 seeded shuffles. Values are rounded to three decimals.
 
 | Clustering | Purity | NMI | RI | ARI |
 |---|---|---|---|---|
@@ -145,20 +170,26 @@ The interquartile ranges of the random clusterings are 0.471 to 0.632 for purity
 Each measure has a blind spot:
 
 - **Purity** gives the singletons a perfect 1, as shown above.
-- **NMI** also prefers the singletons, 0.543, to the actual clustering, 0.365. The normalization reduces the reward for fragmentation but does not remove it: for singletons, NMI is $2H(C)/(H(C) + \log N)$, which falls toward 0 only as $N$ grows. With 17 documents and three classes it is still large. Random clusterings also score above 0, a median of 0.114.
-- **The Rand index** gives the singletons exactly the same score as the example, 92/136 = 0.676. The singletons get every one of the 92 different-class pairs right by never putting anything together, and the example earns the same 92 correct decisions a different way, 20 true positives plus 72 true negatives.
+- **NMI** also prefers the singletons, 0.543, to the actual clustering, 0.365. The normalization reduces the reward for fragmentation but does not remove it. For singletons, NMI is $2H(C)/(H(C) + \log N)$, which falls toward 0 only as $N$ grows. With 17 documents and three classes it is still large. Random clusterings also score above 0, a median of 0.114.
+- **The Rand index** gives the singletons exactly the same score as the example, 92/136 = 0.676. The singletons get every one of the 92 different-class pairs right by never putting anything together. The example earns the same 92 correct decisions a different way, 20 true positives plus 72 true negatives.
 - **The adjusted Rand index** gives both degenerate clusterings 0 and random clusterings about 0, as it was designed to, while keeping a clear positive score for the example.
 - **$F_5$**, which weights recall heavily, gives its best score of the table, 0.926, to the single cluster, because putting everything together finds every same-class pair. A heavily recall-weighted F measure rewards lumping in the same way that purity rewards splitting. Even $F_1$ rates the single cluster, 0.489, slightly above the example, 0.476.
 
-None of the measures is wrong; each answers a narrower question than "is this a good clustering". Purity and $F_\beta$ with large $\beta$ should only compare clusterings with the same number of clusters. Measures adjusted for chance, such as the ARI, are the safest when the number of clusters differs.
+None of the measures is wrong; each answers a narrower question than "is this a good clustering". A common shortcut is to report the Rand index alone because it looks high; the singletons show how little a high Rand index can mean. Purity and $F_\beta$ with large $\beta$ should only compare clusterings with the same number of clusters. Measures adjusted for chance, such as the ARI, are the safest when the number of clusters differs.
 
 ## The measures on Reuters
 
-The measures disagree in useful ways on real data as well. On the six-category Reuters collection in [[k-means-in-practice|K-means in practice]], ten random-start k-means runs with $K = 6$ gave purity from 0.703 to 0.804 and NMI from 0.372 to 0.496, while the Rand index stayed between 0.659 and 0.721. The lowest-RSS clustering found with k-means++ split the large `earn` category into four clusters and put nearly all of three small categories, and three quarters of a fourth, into one. Its purity was 0.745, because most clusters are dominated by one category, while its NMI was only 0.382, because the clusters say little about which of the small categories a story belongs to.
+Back to the question we started with. On the six-category Reuters collection in [[k-means-in-practice|K-means in practice]], ten random-start k-means runs with $K = 6$ gave purity from 0.703 to 0.804 and NMI from 0.372 to 0.496. Over the same runs the Rand index stayed between 0.659 and 0.721.
 
-The blind spots found on seventeen documents show up at scale when the number of clusters varies. The same collection was clustered with $K$ from 2 to 50, with 30 k-means++ runs for each $K$, and every clustering was also compared with a random clustering of the same cluster sizes:
+The lowest-RSS clustering found with k-means++ split the large `earn` category into four clusters. It put nearly all of three small categories, and three quarters of a fourth, into one. Its purity was 0.745, because most clusters are dominated by one category. Its NMI was only 0.382, because the clusters say little about which of the small categories a story belongs to. So the two numbers from the opening do not conflict: they answer different questions.
 
-{{figure: measures-by-k.svg | Four external measures against the number of clusters on Reuters, the median of 30 k-means runs with the interquartile range as a band. Purity keeps rising with K, the Rand index and NMI flatten and then fall slowly, and the adjusted Rand index peaks at six clusters, the number of categories. Dotted lines are random clusterings of the same sizes: purity 0.52, NMI and ARI near 0.}}
+The blind spots found on seventeen documents show up at scale when the number of clusters varies. The same collection was clustered with $K$ from 2 to 50, with 30 k-means++ runs for each $K$. Every clustering was also compared with a random clustering of the same cluster sizes.
+
+**Check your understanding.** The `earn` category holds 52 percent of the 7,487 stories. Roughly what purity would a *random* clustering of Reuters score, and would it change much with $K$?
+
+About 0.52 for every $K$. In a random cluster of any reasonable size, `earn` is almost always the majority, so about 52 percent of the stories match their cluster's majority category.
+
+{{figure: measures-by-k.svg | Four external measures against the number of clusters on Reuters, the median of 30 k-means runs with the interquartile range as a band. Follow each line from left to right: purity keeps rising with K, the Rand index and NMI flatten and then fall slowly, and the adjusted Rand index peaks at six clusters, the number of categories. Dotted lines are random clusterings of the same sizes: purity 0.52, NMI and ARI near 0.}}
 
 | $K$ | Purity | NMI | Rand index | Adjusted Rand |
 |---|---|---|---|---|
@@ -169,13 +200,17 @@ The blind spots found on seventeen documents show up at scale when the number of
 | 20 | 0.885 | 0.454 | 0.670 | 0.160 |
 | 50 | 0.910 | 0.402 | 0.647 | 0.078 |
 
-(Medians of 30 runs, rounded to three decimals.) Purity rises at every step, from 0.60 to 0.91, because more clusters can each be dominated by one category; by $K = 50$ the clustering has carved the collection into small, nearly pure pieces and purity says it is the best yet. The adjusted Rand index says the opposite: it peaks at $K = 6$ and falls to 0.08 at $K = 50$, because fifty clusters separate most pairs of stories that share a category. NMI sits between them, nearly flat from 6 to 12 clusters and falling slowly after. Its normalization does what the textbook says on a collection of this size: assigning each of the 7,487 stories its own cluster would score an NMI of only 0.24, far below the real clusterings.
+(Medians of 30 runs, rounded to three decimals.) Purity rises at every step, from 0.60 to 0.91, because more clusters can each be dominated by one category. By $K = 50$ the clustering has carved the collection into small, nearly pure pieces, and purity says it is the best yet. The adjusted Rand index says the opposite. It peaks at $K = 6$ and falls to 0.08 at $K = 50$, because fifty clusters separate most pairs of stories that share a category.
 
-The chance baselines explain the starting points of the curves. A random clustering's purity is about 0.52 for every $K$, because the `earn` category holds 52 percent of the stories and is the majority in almost every random cluster. Random NMI rises slightly with $K$, from 0.0002 to 0.007, and random ARI stays at 0. On a collection this large, chance NMI is negligible; on the seventeen documents above it was not.
+NMI sits between them, nearly flat from 6 to 12 clusters and falling slowly after. Its normalization does what the textbook says on a collection of this size. Assigning each of the 7,487 stories its own cluster would score an NMI of only 0.24, far below the real clusterings.
+
+The chance baselines explain the starting points of the curves. A random clustering's purity is about 0.52 for every $K$, as the check above predicted. Random NMI rises slightly with $K$, from 0.0002 to 0.007, and random ARI stays at 0. On a collection this large, chance NMI is negligible; on the seventeen documents above it was not.
 
 The other caution is the classes themselves. A low external score can mean the algorithm failed, or that it found a different and equally sensible structure. Reading the contingency table, and the terms that characterize each cluster, is usually more informative than any single number.
 
-## Summary
+## What we have learned
+
+Without a right answer, a clustering is judged against classes chosen by people, and each external measure answers a narrower question than "is it good". Degenerate clusterings expose each one's blind spot. Only the adjusted Rand index, which subtracts what chance would give, scores them about 0. On Reuters, purity kept rising with $K$ while the ARI peaked clearly at six clusters, the number of categories. The table collects the five measures.
 
 | Measure | Range | Rewards more clusters? | Example value |
 |---|---|---|---|
@@ -184,6 +219,8 @@ The other caution is the classes themselves. A low external score can mean the a
 | Rand index | 0 to 1 | Not directly, but inflated by the many true negatives | 0.68 |
 | Adjusted Rand index | about 0 for chance, up to 1 | No: chance and degenerate clusterings score about 0 | 0.24 |
 | F measure | 0 to 1 | Adjustable through β; large β rewards fewer clusters | $F_1$ 0.48, $F_5$ 0.46 |
+
+Every clustering so far has been flat, with $K$ fixed in advance. Many uses want a tree instead, broad groups dividing into narrower ones. How is such a tree built, and how does it compare with k-means on Reuters? [[hierarchical-clustering|Hierarchical clustering]] takes up those questions.
 
 The scripts that recompute the example are `tools/experiments/clustering/textbook_eval.py` and `tools/experiments/clustering/eval_worked.py` in the site repository; the Reuters measures come from the Reuters scripts in the same folder.
 

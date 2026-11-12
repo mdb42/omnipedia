@@ -6,27 +6,35 @@ type: topic
 course: csc-790
 ---
 
-[[text-classification|Classification]] assigns documents to categories that someone defined in advance, using examples someone labeled. Clustering assumes neither. Given a collection and a notion of similarity, it finds groups of documents that are more similar to one another than to the rest, and leaves it to people to decide what the groups mean. It is the most common form of **unsupervised learning** in text processing, because unlabeled text is plentiful and labels are expensive.
+[[text-classification|Classification]] learned the Reuters categories from stories that editors had labeled. Suppose nobody had labeled anything. Could a program still find the groups in 7,487 news stories, and would they be groups a person would recognize?
 
-Clustering serves retrieval in several ways. It can organize a result list into topics, giving a searcher an overview of an ambiguous query. It can structure a collection for browsing. It can speed up or improve retrieval by searching clusters instead of individual documents. All of these rest on the **cluster hypothesis**, that documents similar to each other tend to be relevant to the same needs, and this topic begins by testing that hypothesis on real relevance judgments.
+**Clustering** is the task of grouping documents by similarity, with no categories given in advance. It finds groups of documents more similar to one another than to the rest, and leaves people to decide what the groups mean. Clustering is the most common form of **unsupervised learning** in text processing, because unlabeled text is plentiful and labels are expensive.
 
-The central algorithm is **k-means**: choose $K$ cluster centers, assign each document to its nearest center, move each center to the mean of its documents, and repeat until nothing changes. The algorithm is short, but using it well requires decisions it does not make: how to start, how many clusters to look for, how to measure similarity, and how to tell whether the result is any good. The topic covers each, compares k-means with hierarchical clustering on Reuters news stories, and ends with the reviewer clustering from my course project.
+Clustering serves retrieval in several ways:
+
+- it can organize a result list into topics, giving a searcher an overview of an ambiguous query;
+- it can structure a collection for browsing;
+- it can speed up or improve retrieval by searching clusters instead of individual documents.
+
+All of these rest on the **cluster hypothesis**: documents similar to each other tend to be relevant to the same needs.
+
+Here is the route. First we test the cluster hypothesis on the relevance judgments of the Cranfield collection. Then we build **k-means**, the central algorithm, and trace it by hand on six points. Next we face the decisions k-means leaves open (where to start, how many clusters, which vectors) and ask how to tell whether a clustering is any good. Finally we build a tree of clusters instead of a flat set. Two datasets run through the unit: Cranfield for the hypothesis, and six categories of Reuters-21578 news stories for every experiment after it. A final article examines the reviewer clustering from my course project.
 
 ## Articles
 
 ### The idea
 
-- [[cluster-hypothesis|Clustering and the cluster hypothesis]]: what clustering is for, hard and soft, flat and hierarchical clustering, and the cluster hypothesis tested on Cranfield four ways: nearest neighbors, similarity distributions, one query traced, and k-means clusters.
+- [[cluster-hypothesis|Clustering and the cluster hypothesis]]: are documents that look alike relevant to the same queries? What clustering is for, hard and soft, flat and hierarchical clustering, and the cluster hypothesis tested on Cranfield four ways: nearest neighbors, similarity distributions, one query traced, and k-means clusters.
 
 ### K-means
 
-- [[k-means|The k-means algorithm]]: the objective, the two alternating steps, six points traced by hand, the proof that each step lowers RSS, local minima, an interactive demo, and its cost.
-- [[k-means-in-practice|K-means in practice]]: initialization and restarts, k-means++ worked out exactly on small examples, choosing K, feature scaling, and spherical k-means for text, with experiments on Reuters.
+- [[k-means|The k-means algorithm]]: how can two simple steps find good clusters, and why must they stop? The objective, the two alternating steps, six points traced by hand, the proof that each step lowers RSS, local minima, an interactive demo, and its cost.
+- [[k-means-in-practice|K-means in practice]]: what does k-means leave to its user, and how much does each choice matter? Initialization and restarts, k-means++ worked out exactly on small examples, choosing K, feature scaling, and spherical k-means for text, with experiments on Reuters.
 
 ### Judging and comparing
 
-- [[clustering-evaluation|Evaluating clusterings]]: internal and external criteria, purity, normalized mutual information, the Rand index, the adjusted Rand index, and the F measure, computed step by step on the textbook's example, and what each makes of degenerate and random clusterings.
-- [[hierarchical-clustering|Hierarchical clustering]]: agglomerative clustering traced by hand under single, complete, average, and centroid linkage, dendrograms, chaining and inversions, the priority-queue algorithm, and a comparison with k-means.
+- [[clustering-evaluation|Evaluating clusterings]]: how can a clustering be graded when there is no right answer? Internal and external criteria, purity, normalized mutual information, the Rand index, the adjusted Rand index, and the F measure, computed step by step on the textbook's example, and what each makes of degenerate and random clusterings.
+- [[hierarchical-clustering|Hierarchical clustering]]: what if we want a tree of clusters instead of a fixed number? Agglomerative clustering traced by hand under single, complete, average, and centroid linkage, dendrograms, chaining and inversions, the priority-queue algorithm, and a comparison with k-means.
 
 ### A project
 
