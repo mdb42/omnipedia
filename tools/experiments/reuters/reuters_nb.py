@@ -15,6 +15,9 @@ def analyze(text):
     return [stem(w) for w in re.findall(r"[a-z]+", text.lower()) if w not in STOP and len(w) > 1]
 
 TOP10 = ["earn", "acq", "money-fx", "grain", "crude", "trade", "interest", "ship", "wheat", "corn"]
+# The vector space experiments (reuters_vector.py, reuters_knn.py) use a different set on purpose: the two
+# largest categories, grain (the running example), and the seven categories ranked 11 to 17 by training size.
+VS10 = ["earn", "acq", "grain", "money-supply", "dlr", "sugar", "oilseed", "coffee", "gnp", "gold"]
 train_ids = [f for f in reuters.fileids() if f.startswith("training/")]
 test_ids = [f for f in reuters.fileids() if f.startswith("test/")]
 tokens = {f: analyze(reuters.raw(f)) for f in reuters.fileids()}
