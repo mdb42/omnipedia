@@ -14,9 +14,13 @@ when A is crossed with each of them.
 Part 3. The fitness of the trap networks: outputs exactly right on three patterns and exactly
 wrong on the fourth.
 
+Part 4. How many genomes compute each function in a network with one hidden layer of n units
+(n! orderings times 2^n sign flips), for n = 1..5.
+
 Run: python tools/experiments/evolution/fixed_topology_worked.py
 """
 import itertools
+import math
 import sys
 from pathlib import Path
 
@@ -92,7 +96,15 @@ def part3():
     print(f"  OR outputs (0,1,1,1): fitness {(4 - np.sum(np.abs(np.array([0, 1, 1, 1]) - Y))) ** 2:.0f}")
 
 
+def part4():
+    print()
+    print("Part 4. Genomes per function for one hidden layer of n units: n! orderings x 2^n sign flips")
+    for n in range(1, 6):
+        print(f"  n = {n}: {math.factorial(n)} x {2 ** n} = {math.factorial(n) * 2 ** n}")
+
+
 if __name__ == "__main__":
     part1()
     part2()
     part3()
+    part4()
