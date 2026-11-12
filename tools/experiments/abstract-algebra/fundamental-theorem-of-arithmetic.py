@@ -135,3 +135,16 @@ for x, c in cum.items():
 
 print('\n== log2(3) is irrational: 2^m never equals 3^n for m, n >= 1 (spot check)')
 print(any(2 ** m == 3 ** n for m in range(1, 200) for n in range(1, 130)), '; log2(3) =', math.log2(3))
+
+print('\n== Check-your-understanding numbers (pedagogical pass, Nov 2026)')
+print('two splittings of 1729: 91 * 19 and 7 * 247;', '91 =', show(factor(91)), '; 247 =', show(factor(247)))
+print('all E-prime factorizations of 36:', efact(36))
+print('smallest positive even number with two E-prime factorizations:',
+      min(n for n in range(2, 400, 2) if len(efact(n)) > 1))
+print('divisors of 1729:', len([d for d in range(1, 1730) if 1729 % d == 0]), '; formula',
+      math.prod(e + 1 for e in factor(1729).values()))
+print('4^3 =', 4 ** 3, '; 8^2 =', 8 ** 2, '; log_4 8 =', math.log(8, 4))
+print('2*3*5*7*11*13 + 1 =', math.prod((2, 3, 5, 7, 11, 13)) + 1, '=', show(factor(math.prod((2, 3, 5, 7, 11, 13)) + 1)))
+print('961 =', show(factor(961)), '; isqrt(961) =', math.isqrt(961),
+      '; primes < 31 dividing 961:', [p for p in range(2, 31) if is_prime(p) and 961 % p == 0])
+print('numbers up to 120 crossed out first by 7:', [n for n in range(2, 121) if spf[n] == 7])

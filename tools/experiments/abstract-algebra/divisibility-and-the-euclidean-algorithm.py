@@ -161,3 +161,14 @@ ok = all((lambda d, s, t: d == math.gcd(a, b) and a * s + b * t == d)(*extended_
 print('agrees with math.gcd and Bezout for all 0 <= a, b < 200:', ok)
 print('Fibonacci pairs for h = 1, 2, 3:', [(F[k + 1], F[k], nsteps(F[k + 1], F[k])) for k in (6, 11, 16)])
 print('bound n < 1 + h/log10(phi) for h=1..4:', [round(1 + h / math.log10(phi), 2) for h in range(1, 5)])
+
+print('\n== Check-your-understanding numbers (pedagogical pass, Nov 2026)')
+print('1729 + 1001 =', A + B, '; mod 7:', (A + B) % 7, '; mod 10:', (A + B) % 10,
+      '; 1729 mod 10:', A % 10, '; 1001 mod 10:', B % 10)
+print('1729 = 1001*2 + (', A - 2 * B, '); gcd(1001, 273) =', math.gcd(B, 273))
+print('Euclid on (1001, 1729):', euclid_steps(B, A), 'divisions:', nsteps(B, A))
+print('637 % 91 =', 637 % 91, '(637 = 91 *', 637 // 91, '); 600 % 91 =', 600 % 91)
+print('gcd(19, 1001) =', math.gcd(19, B), '; gcd(91, 1729) =', math.gcd(91, A), '; 1729 % 91 =', A % 91)
+ys = [(x0 + 11 * k, y0 - 19 * k) for k in range(-5, 6)]
+print('solutions of 1729x + 1001y = 455 with y > 0, smallest y:', min((p for p in ys if p[1] > 0), key=lambda p: p[1]))
+print('(21, 13):', euclid_steps(21, 13), 'divisions:', nsteps(21, 13))
