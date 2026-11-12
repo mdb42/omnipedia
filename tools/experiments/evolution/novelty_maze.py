@@ -162,6 +162,12 @@ def worked_example():
         print(f"  candidate {c.tolist()}: distances", np.round(d, 3).tolist(),
               "nearest 3:", np.round(d[order[:3]], 3).tolist(),
               f"rho = {d[order[:3]].mean():.3f}")
+    # once Q = (8, 3) is archived, a later robot ending at the same point
+    archive2 = np.vstack([archive, cands[1:]])
+    d = np.sqrt(((archive2 - cands[1]) ** 2).sum(1))
+    order = np.argsort(d, kind="stable")
+    print(f"  after archiving {cands[1].tolist()}, a new robot ending there: nearest 3:",
+          np.round(d[order[:3]], 3).tolist(), f"rho = {d[order[:3]].mean():.3f}")
     print()
 
 

@@ -125,6 +125,18 @@ def fig_sims():
     fig.tight_layout(w_pad=0.5)
     out(fig, 'sims-genotype.svg')
     print(f'Sims-style genotype: 3 nodes expand to {n} parts')
+    print(f'  with one recursive limit raised by one: {limit_variants()}')
+
+
+def limit_variants():
+    """Part counts when one node's recursive limit is raised by one (the article's check)."""
+    res = {}
+    for name in ('leg', 'segment'):
+        size, limit, conns = GENOTYPE[name]
+        GENOTYPE[name] = (size, limit + 1, conns)
+        res[f'{name} limit {limit + 1}'] = count_parts(expand('segment', {}))
+        GENOTYPE[name] = (size, limit, conns)
+    return res
 
 
 # ---------- crawler ----------

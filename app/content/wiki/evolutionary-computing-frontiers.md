@@ -6,30 +6,36 @@ type: topic
 course: csc-742
 ---
 
-The earlier topics in this course treat evolutionary computation as optimization: find the best solution to a fixed problem. Much recent work has moved in other directions. Quality-diversity algorithms keep a large archive of solutions that are each the best of their kind, which is useful when the goal is a repertoire of options rather than one answer, and which can avoid traps that defeat a single-minded search. Large language models have become variation operators. In FunSearch and AlphaEvolve, a model proposes edits to programs, and an evolutionary loop with an automated evaluator decides which edits survive. That combination has produced new results in mathematics and computing.
+A robot in a maze is scored by how close it ends to the goal. The corridor that heads straight for the goal is a dead end, and a genetic algorithm that selects on the score fills its population with robots pressed against its wall. The earlier topics in this course treat evolutionary computation as optimization: find the best solution to one fixed problem. What can it do when the best-looking direction is a trap, when the user wants many good answers instead of one, or when the thing evolved is a program or a robot that has to work in the world?
 
-The field's long-standing applications continue alongside these. Evolutionary robotics designs bodies and controllers together, in simulation and occasionally in hardware. Engineering design has a record of evolved artifacts that were built and used, the best known of which is an antenna flown on a NASA spacecraft. Digital evolution has a long record of surprising its designers by finding solutions they did not anticipate, many of which exploit flaws in the simulation or the fitness function. And artificial life studies evolution itself in software, asking what it would take for an evolving system to keep producing novelty without end. This topic surveys each of these areas and closes the course.
+This topic surveys where the field stands now, in three parts, and closes the course.
+
+1. **New methods.** **Quality-diversity** algorithms keep an archive of solutions that are each the best of their kind, and they can avoid traps like the maze. In FunSearch and AlphaEvolve, a large language model proposes edits to programs, and an evolutionary loop with an automated evaluator decides which survive. That combination has produced new results in mathematics and computing.
+2. **Applications.** Evolutionary robotics designs bodies and controllers together, in simulation and occasionally in hardware. Engineering design has a record of evolved artifacts that were built and used. The best known is an antenna flown on a NASA spacecraft.
+3. **Evolution as a subject.** Digital evolution has often surprised its designers, many times by exploiting flaws in the simulation or the fitness function. Artificial life studies evolution itself in software. It asks what it would take for an evolving system to keep producing novelty without end.
+
+One thread runs through all six articles: evolution optimizes what is measured. The maze's distance score, AlphaEvolve's evaluator and a robot simulator each define success, and search finds exactly what that definition allows.
 
 ## Articles
 
 ### New methods
 
-- [[map-elites-and-novelty-search|Quality diversity: MAP-Elites and novelty search]]: searching for novelty instead of fitness, archives of diverse high performers, and the robot that adapts to damage, measured on a robotic arm benchmark.
-- [[alphaevolve-llm-guided-evolution|AlphaEvolve and LLM-guided evolution]]: FunSearch, AlphaEvolve, and evolution through large models, what each contributed, and what remains evolutionary about them.
+- [[map-elites-and-novelty-search|Quality diversity: MAP-Elites and novelty search]]: how can a search reach a goal that its own objective leads away from, or return a good solution for every kind of behavior? Novelty instead of fitness, archives of diverse high performers, and the robot that adapts to damage, measured on a deceptive maze and a robotic arm.
+- [[alphaevolve-llm-guided-evolution|AlphaEvolve and LLM-guided evolution]]: what happens when the mutation operator is a language model that has read a great deal of code? Evolution through large models, FunSearch, and AlphaEvolve, what each contributed, and what remains evolutionary about them.
 
 ### Applications
 
-- [[evolutionary-robotics|Evolutionary robotics]]: evolved virtual creatures, the reality gap, voxel-based soft robots, and the design of bodies and brains together.
-- [[evolved-designs-in-engineering|Evolved designs in engineering]]: the ST5 antenna, evolved hardware, scheduling, and where evolutionary methods are and are not the tool of choice in engineering practice.
+- [[evolutionary-robotics|Evolutionary robotics]]: when every fitness evaluation is a physical behavior, how can evolution design a robot that works outside the simulator? Evolved virtual creatures, the reality gap, robots fabricated from simulation, voxel-based soft robots, and the design of bodies and brains together.
+- [[evolved-designs-in-engineering|Evolved designs in engineering]]: when has evolutionary search produced designs that were built and used, and when is it the right tool for an engineer? The ST5 antenna's fitness function worked through, booms, an evolved circuit, timetabling and wings, and a budget experiment against Bayesian optimization.
 
 ### Evolution as a subject
 
-- [[surprising-creativity-of-digital-evolution|The surprising creativity of digital evolution]]: solutions that exploit flaws in simulations and fitness functions, their relation to specification gaming in reinforcement learning, and lessons for designing objectives.
-- [[artificial-life-platforms|Artificial life platforms]]: Tierra, Avida, and continuous cellular automata, the evolution of complex features in digital organisms, and open-endedness as a research problem.
+- [[surprising-creativity-of-digital-evolution|The surprising creativity of digital evolution]]: why does evolution so often satisfy the letter of a fitness function rather than its intent? Exploited fitness functions and simulators, specification gaming in reinforcement learning, a genetic algorithm that games a sorting test, and lessons for writing objectives.
+- [[artificial-life-platforms|Artificial life platforms]]: what does evolution produce when nobody has said what a good solution is? Tierra's ancestor traced to its first parasite, Avida's evolved logic, Lenia's continuous patterns, open-endedness, and a look back over the course.
 
 ## Related topics
 
-Quality diversity extends the diversity-preserving methods of [[genetic-algorithms|genetic algorithms]] and the archives of [[multi-objective-optimization|multi-objective optimization]]. LLM-guided evolution continues the program evolution of [[genetic-programming|genetic programming]]. Evolutionary robotics builds on [[neuroevolution|neuroevolution]] and [[parallel-and-coevolutionary-algorithms|coevolution]], and the course's final project evolved soft robots in the same tradition.
+Quality diversity extends the diversity-preserving methods of [[genetic-algorithms|genetic algorithms]] and the archives of [[multi-objective-optimization|multi-objective optimization]]. LLM-guided evolution continues the program evolution of [[genetic-programming|genetic programming]]. Evolutionary robotics builds on [[neuroevolution|neuroevolution]] and [[parallel-and-coevolutionary-algorithms|coevolution]], and the course's final project, [[coevolving-soft-robots-with-neat|coevolving soft robots with NEAT]], evolved soft robots in the same tradition.
 
 ## References
 
