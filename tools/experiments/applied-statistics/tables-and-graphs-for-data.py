@@ -100,6 +100,9 @@ q1, med, q3 = np.percentile(x, [25, 50, 75])
 iq = q3 - q1
 print(f'  all adults: Q1 {q1:.2f}, median {med:.2f}, Q3 {q3:.2f}, IQR {iq:.2f}, upper fence {q3 + 1.5 * iq:.2f}, '
       f'beyond: {int((x > q3 + 1.5 * iq).sum())} high, {int((x < q1 - 1.5 * iq).sum())} low')
+share_out = 2 * (1 - sd.N01.cdf(zq + 3 * zq))
+print(f'  expected beyond the fences if the {len(x)} pressures were normal: {share_out * len(x):.1f}; '
+      f'observed {int(((x > q3 + 1.5 * iq) | (x < q1 - 1.5 * iq)).sum())}')
 
 print('\n=== Empirical distribution function ===')
 xs = np.sort(x)
@@ -130,6 +133,8 @@ pm, pw = b.htn[b.sex == 1].mean(), b.htn[b.sex == 2].mean()
 print(f'  men {pm:.4f} (n {int((b.sex == 1).sum())}), women {pw:.4f} (n {int((b.sex == 2).sum())}), ratio {pm / pw:.3f}')
 base = 0.50
 print(f'  bars from {base}: heights {pm - base:.4f} and {pw - base:.4f}, ratio {(pm - base) / (pw - base):.2f}')
+for base2 in (0.40, 0.25):
+    print(f'  bars from {base2}: heights {pm - base2:.4f} and {pw - base2:.4f}, ratio {(pm - base2) / (pw - base2):.2f}')
 out['htn'] = {'men': pm, 'women': pw}
 
 print('\n=== Categorical counts for bar charts ===')
