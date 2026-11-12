@@ -127,3 +127,20 @@ psi = {u: (ev(*u, 1), ev(*u, 2)) for u in cls}
 print('  [h] -> (h(1), h(-1)) bijective:', len(set(psi.values())) == 9, '; respects x:',
       all(psi[pmul(u, v)] == (psi[u][0] * psi[v][0] % 3, psi[u][1] * psi[v][1] % 3) for u in cls for v in cls))
 print('  zero divisors: (x - 1)(x + 1) =', pmul((2, 1), (1, 1)))
+
+print('\n== Checks for the reader (added in the pedagogical pass)')
+print('  44 ->', (44 % 5, 44 % 9), ' (-1, -1)')
+img54 = {(a % 6, a % 9) for a in range(54)}
+print('  Z_54 -> Z_6 x Z_9: (1, 0) in image:', (1, 0) in img54, '; (3, 0) in image:', (3, 0) in img54,
+      '; preimages of (3, 0):', [a for a in range(54) if (a % 6, a % 9) == (3, 0)])
+print('  2^12 mod 5 =', pow(2, 12, 5), ' 2^12 mod 9 =', pow(2, 12, 9), ' 2^12 mod 45 =', pow(2, 12, 45),
+      '; lcm(4, 6) =', lcm(4, 6), '; phi(45) =', sum(1 for a in range(45) if gcd(a, 45) == 1))
+print('  smallest k > 0 with a^k = 1 for every unit a of Z_45:',
+      min(k for k in range(1, 50) if all(pow(a, k, 45) == 1 for a in range(45) if gcd(a, 45) == 1)))
+print('  phi(105) =', sum(1 for a in range(105) if gcd(a, 105) == 1), '= 2 * 4 * 6 =', 2 * 4 * 6)
+X = (0, 1)                             # the class of x
+print('  [x] ->', psi[X], '; 1*e1 + 2*e2 =', ((E1[0] + 2 * E2[0]) % 3, (E1[1] + 2 * E2[1]) % 3))
+m9 = sorted({9 * a % 45 for a in range(45)})
+print('  multiples of 9 in Z_45:', m9, '; 36 * y = y for all of them:', all(36 * y % 45 == y for y in m9),
+      '; a * y mod 45 is a multiple of 9 for every a in Z_45 and y among them:',
+      all(a * y % 45 % 9 == 0 for a in range(45) for y in m9))
