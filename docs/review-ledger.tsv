@@ -115,3 +115,7 @@ date	page	pass	reviewer	checks	verdict	notes
 2026-11-12	phrase-queries	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	Arctic opening, 2 checks, site stop-word positions updated, Cleverdon cited
 2026-11-12	parsing-boolean-queries	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	precedence check, site parser in step with query.py, fixes reframed, closing
 2026-11-12	boolean-search-in-practice	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	map, Westlaw /p check, p-norm check, formal-version label, closing to zones-and-weighted-zone-scoring
+2026-11-12	hypothesis-testing	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	question-led opening, numbered 3-question map, articles by question; long sentences 53%->0%
+2026-11-12	hypothesis-tests-for-a-mean	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	map, bridges, 5 checks, intuition before test/CI duality, p-value misreadings section, closing
+2026-11-12	type-i-and-type-ii-errors	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	opening question, map, bridges, 5 checks, closing to power
+2026-11-12	power-and-sample-size-for-a-mean	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	canonical-home statement, intuition before z and noncentral-t derivations, 4 checks, closing to paired-samples-t-test
