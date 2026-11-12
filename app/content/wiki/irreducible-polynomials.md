@@ -5,21 +5,23 @@ tags: abstract algebra, polynomials, irreducible polynomials, unique factorizati
 topic: polynomial-arithmetic
 ---
 
-The polynomial
+The running example of this unit,
 
-$$f(x) = x^4 + x^3 - x^2 - 2x - 2$$
+$$f(x) = x^4 + x^3 - x^2 - 2x - 2,$$
 
 has no rational roots. If $f(r/s) = 0$ for a fraction in lowest terms, the rational root test proved below forces $r$ to divide $-2$ and $s$ to divide 1, so the only candidates are $\pm 1$ and $\pm 2$, and the values there are $f(1) = -3$, $f(-1) = -1$, $f(2) = 14$ and $f(-2) = 6$. Yet $f(x)$ is not "prime" among polynomials with rational coefficients, because
 
 $$f(x) = (x^2 - 2)(x^2 + x + 1).$$
 
-Neither factor can be split further using rational coefficients. With real coefficients the first one can, as $(x - \sqrt{2})(x + \sqrt{2})$, and with complex coefficients both can, so that $f(x)$ becomes a product of four linear factors. With coefficients in $\mathbb{Z}_7$ it also splits completely, with a repeated factor, while in $\mathbb{Z}_{11}$ it splits into two quadratics that go no further.
+Neither factor can be split further using rational coefficients. With real coefficients the first one can, as $(x - \sqrt{2})(x + \sqrt{2})$, and with complex coefficients both can, so that $f(x)$ becomes a product of four linear factors. With coefficients in $\mathbb{Z}_7$ it also splits completely, with a repeated factor, while in $\mathbb{Z}_{11}$ it splits into two quadratics that go no further. So which polynomials are the "primes", and how can we recognize them over a given field?
 
-{{figure: roots-of-f.svg | The running example $f(x) = (x^2 - 2)(x^2 + x + 1)$. Left: its graph over the reals crosses the axis only at $\pm\sqrt{2}$ (circles), and the four candidates for a rational root (squares, $x = 2$ off the plot at $f(2) = 14$) all miss. Right: its four roots in the complex plane, the real pair from $x^2 - 2$ and the conjugate pair $\omega$, $\bar\omega$ on the unit circle from $x^2 + x + 1$. Over $\mathbb{Q}$ the two quadratics cannot be split, over $\mathbb{R}$ only the first can, and over $\mathbb{C}$ both can.}}
+{{figure: roots-of-f.svg | The running example $f(x) = (x^2 - 2)(x^2 + x + 1)$. Left: notice that its graph over the reals crosses the axis only at $\pm\sqrt{2}$ (circles), and that all four candidates for a rational root (squares, $x = 2$ off the plot at $f(2) = 14$) miss. Right: its four roots in the complex plane, the real pair from $x^2 - 2$ and the conjugate pair $\omega$, $\bar\omega$ on the unit circle from $x^2 + x + 1$. Over $\mathbb{Q}$ the two quadratics cannot be split, over $\mathbb{R}$ only the first can, and over $\mathbb{C}$ both can.}}
 
-The polynomials that cannot be split are the **irreducible** polynomials. They play the part of the prime numbers, and this article proves the polynomial version of the [[fundamental-theorem-of-arithmetic|fundamental theorem of arithmetic]]: over a field, every nonconstant polynomial is a product of irreducibles in essentially one way. Then it turns to the practical question of deciding whether a given polynomial is irreducible, which depends heavily on the field. Roots give a complete answer in degrees 2 and 3; over the rationals there are the rational root test, Gauss's lemma, Eisenstein's criterion and reduction modulo a prime; over the real and complex numbers the fundamental theorem of algebra settles everything.
+The polynomials that cannot be split are the **irreducible** polynomials, and they play the part of the prime numbers.
 
-This is the last article of [[polynomial-arithmetic|Polynomial Arithmetic]] in the MTH 532 notes, after [[polynomial-rings]] and [[polynomial-division-algorithm|polynomial division over a field]], and it covers §§4.3 to 4.6 of the course text (Hungerford, 2014). Throughout, $F$ is a field.
+First we prove the polynomial version of the [[fundamental-theorem-of-arithmetic|fundamental theorem of arithmetic]]: over a field, every nonconstant polynomial is a product of irreducibles in essentially one way. Then we connect roots to linear factors. Next come the tests for irreducibility: roots in degrees 2 and 3, then four tests over the rationals. Finally the fundamental theorem of algebra settles the real and complex numbers.
+
+This is the last article of [[polynomial-arithmetic|Polynomial Arithmetic]]. It assumes [[polynomial-division-algorithm|polynomial division over a field]], especially cancellation, and covers §§4.3 to 4.6 of the course text (Hungerford, 2014). Throughout, $F$ is a field.
 
 ## Irreducible polynomials
 
@@ -27,7 +29,7 @@ In the integers, the units $\pm 1$ divide everything, and every integer $n$ is d
 
 **Definition.** A nonconstant polynomial $p(x) \in F[x]$ is **irreducible** if its only divisors are the nonzero constants and the associates of $p(x)$. A nonconstant polynomial that is not irreducible is **reducible**.
 
-Constant polynomials are neither, just as $0$, $1$ and $-1$ are neither prime nor composite. The definition describes an irreducible by its divisors; an equivalent description by degrees is easier to use.
+Constant polynomials are neither, just as $0$, $1$ and $-1$ are neither prime nor composite. The definition describes an irreducible by its divisors. An equivalent description by degrees is easier to use, and the idea behind it is simple: a divisor that is neither a constant nor an associate is exactly a factor of strictly intermediate degree.
 
 **Theorem.** A nonconstant polynomial $f(x) \in F[x]$ is irreducible if and only if it cannot be written as a product $g(x)h(x)$ of two polynomials of lower degree.
 
@@ -39,7 +41,7 @@ This is Hungerford's Theorem 4.11. Two consequences are immediate. Every polynom
 
 ## Euclid's lemma for polynomials
 
-For integers, a prime was defined by its divisors, and [[fundamental-theorem-of-arithmetic|Euclid's lemma]] showed that it is also characterized by a property of its multiples: if it divides a product, it divides a factor. The same holds in $F[x]$.
+For integers, a prime was defined by its divisors, and [[fundamental-theorem-of-arithmetic|Euclid's lemma]] showed that it is also characterized by a property of its multiples: if it divides a product, it divides a factor. The same holds in $F[x]$. The idea is that an irreducible either divides a polynomial or shares nothing with it, and in the second case cancellation applies.
 
 **Theorem.** Let $p(x) \in F[x]$ be nonconstant. Then $p(x)$ is irreducible if and only if, whenever $p(x) \mid b(x)c(x)$ for polynomials $b(x)$ and $c(x)$, then $p(x) \mid b(x)$ or $p(x) \mid c(x)$.
 
@@ -54,6 +56,8 @@ Conversely, suppose $p$ has the product property, and suppose $p = rs$ for some 
 These are Hungerford's Theorem 4.12 and Corollary 4.13. The proofs are the integer proofs, with "a positive divisor of $p$ is 1 or $\lvert p \rvert$" replaced by "a monic divisor of $p$ is 1 or the monic associate of $p$".
 
 ## Unique factorization
+
+The proof follows the [[fundamental-theorem-of-arithmetic|integer proof]]. Existence takes a counterexample of least degree and splits it. Uniqueness uses Euclid's lemma to match one irreducible on each side, cancels it, and repeats.
 
 **Theorem (unique factorization in $F[x]$).** Every nonconstant polynomial $f(x) \in F[x]$ is a product of irreducible polynomials. The factorization is unique in this sense: if
 
@@ -71,7 +75,7 @@ $$p_2 p_3 \cdots p_r = (c\, q_2) q_3 \cdots q_s.$$
 
 Here $s \ge 2$, since otherwise the right side would be the constant $c$ while the left side has positive degree. The polynomial $c\,q_2$ is an associate of an irreducible, so it is irreducible. The left side is a product of $r - 1$ irreducibles, so by the induction hypothesis $r - 1 = s - 1$ and, after renumbering, $p_2, \ldots, p_r$ are associates of $c\,q_2, q_3, \ldots, q_s$ in order. An associate of $c\,q_2$ is an associate of $q_2$, which completes the induction. $\blacksquare$
 
-This is Hungerford's Theorem 4.14. As with integers, "unique" can only mean unique up to order and up to associates: $x^2 - 1 = (x - 1)(x + 1) = (3x - 3)(5x + 5)$ in $\mathbb{Z}_7[x]$, because $3 \cdot 5 = 15 = 1$ there. The ambiguity disappears with a normal form. Write each irreducible factor as a constant times its monic associate and collect the constants; comparing leading coefficients shows that their product is the leading coefficient of $f$. So
+This is Hungerford's Theorem 4.14. As with integers, "unique" can only mean unique up to order and up to associates: $x^2 - 1 = (x - 1)(x + 1) = (3x - 3)(5x + 5)$ in $\mathbb{Z}_7[x]$, because $3 \cdot 5 = 15 = 1$ there. The ambiguity disappears with a normal form. Write each irreducible factor as a constant times its monic associate, and collect the constants. Comparing leading coefficients shows that their product is the leading coefficient of $f$. So
 
 $$f(x) = c\, p_1(x) p_2(x) \cdots p_r(x), \qquad c = \text{leading coefficient of } f, \quad p_i \text{ monic irreducible},$$
 
@@ -90,7 +94,9 @@ For example, $g(x) = x^4 - 2x^2 - 3x - 2$ has the factorization $(x - 2)(x + 1)(
 
 ## Roots and linear factors
 
-Let $c \in F$. A **root** (or zero) of $f(x) \in F[x]$ is an element $c$ with $f(c) = 0$, where $f(c)$ is the value defined in [[polynomial-rings|polynomial rings]], computed by substituting $c$ for $x$.
+The factorization of $g$ above comes from its roots 2 and $-1$. Why does a root give a factor? Let $c \in F$. A **root** (or zero) of $f(x) \in F[x]$ is an element $c$ with $f(c) = 0$, where $f(c)$ is the value defined in [[polynomial-rings|polynomial rings]], computed by substituting $c$ for $x$.
+
+The idea is to divide by $x - c$ and then substitute $c$, which kills the quotient term and leaves the remainder.
 
 **Theorem (remainder theorem).** The remainder when $f(x)$ is divided by $x - c$ is the constant $f(c)$.
 
@@ -100,19 +106,19 @@ Let $c \in F$. A **root** (or zero) of $f(x) \in F[x]$ is an element $c$ with $f
 
 *Proof.* By the remainder theorem, $f(x) = (x - c)q(x) + f(c)$. If $f(c) = 0$, then $x - c$ divides $f(x)$. Conversely, if $f(x) = (x - c)k(x)$, then $f(c) = 0 \cdot k(c) = 0$. $\blacksquare$
 
-These are Hungerford's Theorems 4.15 and 4.16 and Judson's Corollary 17.2.3. For $g(x) = x^4 - 2x^2 - 3x - 2$, dividing by $x - 3$ gives quotient $x^3 + 3x^2 + 7x + 18$ and remainder 52, and indeed $g(3) = 81 - 18 - 9 - 2 = 52$. The quotient and remainder can be read off from the running totals of Horner's rule for $g(3)$, which on the coefficients $1, 0, -2, -3, -2$ produces $1, 3, 7, 18, 52$; this bookkeeping is the "synthetic division" of school algebra. Since $g(2) = 0$ and $g(-1) = 0$, the factor theorem gives the factors $x - 2$ and $x + 1$, and dividing them out leaves $x^2 + x + 1$, which has no rational root (its candidates $\pm 1$ give 3 and 1) and so is irreducible by the test for degree 2 below. That proves $g(x) = (x - 2)(x + 1)(x^2 + x + 1)$ is its factorization into irreducibles.
+These are Hungerford's Theorems 4.15 and 4.16 and Judson's Corollary 17.2.3. For $g(x) = x^4 - 2x^2 - 3x - 2$, dividing by $x - 3$ gives quotient $x^3 + 3x^2 + 7x + 18$ and remainder 52, and indeed $g(3) = 81 - 18 - 9 - 2 = 52$. The quotient and remainder can be read off from the running totals of Horner's rule for $g(3)$, which on the coefficients $1, 0, -2, -3, -2$ produces $1, 3, 7, 18, 52$. This bookkeeping is the "synthetic division" of school algebra.
+
+Since $g(2) = 0$ and $g(-1) = 0$, the factor theorem gives the factors $x - 2$ and $x + 1$. Dividing them out leaves $x^2 + x + 1$, which has no rational root (its candidates $\pm 1$ give 3 and 1) and so is irreducible by the test for degree 2 below. That proves $g(x) = (x - 2)(x + 1)(x^2 + x + 1)$ is its factorization into irreducibles.
 
 ### At most $n$ roots
+
+Each root splits off a linear factor and lowers the degree by one, so the roots cannot outnumber the degree. The one subtle point is that a second root of $f$ must be a root of what remains.
 
 **Theorem.** A nonzero polynomial of degree $n$ in $F[x]$ has at most $n$ roots in $F$.
 
 *Proof.* By induction on $n$. A polynomial of degree 0 is a nonzero constant and has no roots. Let $n \ge 1$ and assume the result for degree $n - 1$. If $f$ has no roots there is nothing to prove. Otherwise let $c$ be a root, and write $f(x) = (x - c)q(x)$ by the factor theorem, where $\deg q = n - 1$. If $d \neq c$ is another root, then $0 = f(d) = (d - c)q(d)$ with $d - c \neq 0$, and since a field has no zero divisors, $q(d) = 0$. So every root of $f$ other than $c$ is a root of $q$, of which there are at most $n - 1$, and $f$ has at most $n$ roots. $\blacksquare$
 
-This is Hungerford's Corollary 4.17 and Judson's Corollary 17.2.4. The proof used one property of $F$, the absence of zero divisors, and without it the theorem fails. In $\mathbb{Z}_{15}$ the polynomial $x^2 - 1$, of degree 2, has the four roots 1, 4, 11 and 14, and it has two genuinely different factorizations into linear factors,
-
-$$x^2 - 1 = (x - 1)(x + 1) = (x - 4)(x + 4) \quad \text{in } \mathbb{Z}_{15}[x],$$
-
-since $16 = 1$. The step that fails is $(d - c)q(d) = 0 \Rightarrow q(d) = 0$: with $c = 1$ and $d = 4$, $(4 - 1)(4 + 1) = 15 = 0$ although neither factor is 0. In the field $\mathbb{Z}_7$, by contrast, $x^2 - 1$ has only the roots 1 and 6.
+This is Hungerford's Corollary 4.17 and Judson's Corollary 17.2.4. The proof used one property of $F$, the absence of zero divisors, and without it the theorem fails already in degree 1. In $\mathbb{Z}_{15}$ the polynomial $5x$ has degree 1, since $5 \neq 0$, yet it has the five roots 0, 3, 6, 9 and 12, because $5c$ is a multiple of 15 exactly when 3 divides $c$. The step that fails is $(d - c)q(d) = 0 \Rightarrow q(d) = 0$. With the root $c = 0$, the factor theorem's factorization is $5x = (x - 0) \cdot 5$, so $q$ is the constant 5, and the second root $d = 3$ gives $(3 - 0) \cdot 5 = 15 = 0$ although neither factor is 0. Over a field, by contrast, $ax$ with $a \neq 0$ has only the root 0. The [[integral-domains-and-fields|integral domains article]] met the same failure in degree 2, with eight solutions of $x^2 = 1$ in $\mathbb{Z}_{24}$.
 
 **Corollary.** If $F$ is infinite and $f(x), g(x) \in F[x]$ satisfy $f(c) = g(c)$ for every $c \in F$, then $f(x) = g(x)$.
 
@@ -120,9 +126,13 @@ since $16 = 1$. The step that fails is $(d - c)q(d) = 0 \Rightarrow q(d) = 0$: w
 
 This is Hungerford's Corollary 4.20, and it settles the question left open in [[polynomial-rings]]: over an infinite field such as $\mathbb{Q}$, $\mathbb{R}$ or $\mathbb{C}$, a polynomial and its polynomial function determine each other, so the distinction between them is harmless. Over a finite field it is not.
 
+**Check your understanding.** Over $\mathbb{Z}_5$, the polynomials $x^6$ and $x^2$ define the same function. Which step of the corollary's proof breaks down?
+
+The step that needs infinitely many roots. Here $f - g = x^6 - x^2$ has every element of $\mathbb{Z}_5$ as a root, but that is only 5 roots for a polynomial of degree 6, which the theorem allows.
+
 ### $x^p - x$ over $\mathbb{Z}_p$
 
-[[polynomial-rings|Polynomial rings]] showed that $x^5 - x$ is a nonzero polynomial in $\mathbb{Z}_5[x]$ whose value is 0 everywhere. Roots explain the whole pattern.
+[[polynomial-rings|Polynomial rings]] showed that $x^6$ and $x^2$ define the same function on $\mathbb{Z}_5$, by [[fermats-little-theorem|Fermat's little theorem]]. The same theorem says that $a^p = a$ for every $a$ in $\mathbb{Z}_p$, so the nonzero polynomial $x^p - x$ has every element of $\mathbb{Z}_p$ as a root. Roots explain the whole pattern. The idea is that $x^p - x$ and the product of all $x - a$ are monic of the same degree and share $p$ roots, so their difference has lower degree and too many roots.
 
 **Proposition.** Let $p$ be a prime. In $\mathbb{Z}_p[x]$,
 
@@ -138,6 +148,8 @@ which is [[units-and-zero-divisors-in-zn|Wilson's theorem]], proved there by pai
 
 ## Degrees 2 and 3: irreducible means no roots
 
+How do we recognize an irreducible? The first test uses roots: a factorization in degree 2 or 3 must include a factor of degree 1, which gives a root.
+
 **Theorem.** Let $f(x) \in F[x]$.
 
 1. If $\deg f \ge 2$ and $f(x)$ has a root in $F$, then $f(x)$ is reducible.
@@ -151,15 +163,19 @@ $$4, \; 7, \; 9, \; 5, \; 1, \; 3, \; 6, \; 5, \; 6, \; 4, \; 5,$$
 
 none of them 0, so the cubic is irreducible in $\mathbb{Z}_{11}[x]$. Over $\mathbb{Q}$ the check is not finite as it stands, since there are infinitely many rationals to try, and the rational root test below makes it finite.
 
-Part (2) stops at degree 3, and the running example shows why: $f(x)$ has degree 4 and no rational roots, yet it is the product of two quadratics. A polynomial of degree 4 or more can fail to have roots because its factors all have degree 2 or more. The same happens in $\mathbb{Z}_{11}[x]$, where $f(x)$ has no roots but factors as $(x^2 + x + 1)(x^2 + 9)$.
+**Check your understanding.** The running example $f(x)$ has no root in $\mathbb{Q}$ and none in $\mathbb{Z}_{11}$. Is it irreducible over either field?
+
+Over neither. Part (2) stops at degree 3, and in degree 4 a polynomial can lack roots because all its factors have degree 2. Over $\mathbb{Q}$, $f = (x^2 - 2)(x^2 + x + 1)$, and in $\mathbb{Z}_{11}[x]$ the script finds $f = (x^2 + x + 1)(x^2 + 9)$.
 
 ## Irreducibility over the rationals
 
-For polynomials with rational coefficients, multiplying by a common denominator gives integer coefficients without changing the factorization (up to associates), so it is enough to consider $f(x) \in \mathbb{Z}[x]$. The integers then supply tools that a bare field does not: divisibility, primes and reduction modulo a prime.
+Over $\mathbb{Q}$ the root test is not yet a finite check, and it says nothing above degree 3. What else can decide? Multiplying by a common denominator gives integer coefficients without changing the factorization (up to associates), so it is enough to consider $f(x) \in \mathbb{Z}[x]$. The integers then supply tools that a bare field does not: divisibility, primes and reduction modulo a prime.
 
 ### The rational root test
 
 **Theorem (rational root test).** Let $f(x) = a_n x^n + \cdots + a_1 x + a_0$ have integer coefficients. If a nonzero rational number $r/s$, in lowest terms, is a root of $f(x)$, then $r \mid a_0$ and $s \mid a_n$.
+
+The idea: after clearing denominators, every term but one is a multiple of $r$, so $r$ must divide the remaining one, and the same goes for $s$.
 
 *Proof.* Substitute $r/s$ and multiply by $s^n$:
 
@@ -181,7 +197,7 @@ A factorization over $\mathbb{Q}$ may involve fractions, and the running example
 
 $$f(x) = \Big(\tfrac{2}{3}x^2 - \tfrac{4}{3}\Big)\Big(\tfrac{3}{2}x^2 + \tfrac{3}{2}x + \tfrac{3}{2}\Big).$$
 
-Of course $f(x)$ also factors with integer coefficients, as $(x^2 - 2)(x^2 + x + 1)$. Gauss's lemma says that this always happens: a polynomial with integer coefficients that factors over $\mathbb{Q}$ factors over $\mathbb{Z}$, with factors of the same degrees. The proof uses reduction modulo a prime $p$, which replaces each coefficient of a polynomial in $\mathbb{Z}[x]$ by its class in $\mathbb{Z}_p$. Write $\bar{g}(x)$ for the reduction of $g(x)$.
+Of course $f(x)$ also factors with integer coefficients, as $(x^2 - 2)(x^2 + x + 1)$. Gauss's lemma says that this always happens: a polynomial with integer coefficients that factors over $\mathbb{Q}$ factors over $\mathbb{Z}$, with factors of the same degrees. The plan is to clear denominators and then remove the extra multiplier one prime at a time. Each prime can be removed because of a lemma about reduction modulo a prime $p$, which replaces each coefficient of a polynomial in $\mathbb{Z}[x]$ by its class in $\mathbb{Z}_p$. Write $\bar{g}(x)$ for the reduction of $g(x)$.
 
 **Lemma.** Reduction modulo $p$ respects sums and products: $\overline{g + h} = \bar g + \bar h$ and $\overline{gh} = \bar g\, \bar h$. Consequently, if a prime $p$ divides every coefficient of a product $g(x)h(x)$ in $\mathbb{Z}[x]$, then $p$ divides every coefficient of $g(x)$ or every coefficient of $h(x)$.
 
@@ -199,19 +215,17 @@ By well-ordering choose one with $N$ as small as possible. If $N > 1$, let $p$ b
 
 On the example, $6f = (2x^2 - 4)(3x^2 + 3x + 3)$. The prime 2 divides 6 and every coefficient of $2x^2 - 4$, which leaves $3f = (x^2 - 2)(3x^2 + 3x + 3)$; the prime 3 divides every coefficient of the second factor, which leaves $f = (x^2 - 2)(x^2 + x + 1)$. This is Hungerford's Theorem 4.23; Judson (2026, Theorem 17.3.4) states the monic case under the same name.
 
-Gauss's lemma turns the search for a factorization into a finite problem in integers. Take
+Gauss's lemma turns the search for a factorization into a finite problem in integers, and the search can find a factorization as well as rule one out. Suppose the factors of the running example were not known in advance. The opening showed that $f(x)$ has no rational root, so it has no linear factor, and if it is reducible it is a product of two quadratics, by Gauss's lemma of two integer quadratics. Their leading coefficients multiply to 1, so both are 1 or both are $-1$, and changing the sign of both factors makes them monic:
 
-$$k(x) = x^4 + 3x^3 + 1.$$
+$$x^4 + x^3 - x^2 - 2x - 2 = (x^2 + ax + b)(x^2 + cx + d), \qquad a, b, c, d \in \mathbb{Z}.$$
 
-By the rational root test its only possible rational roots are $\pm 1$, and $k(1) = 5$, $k(-1) = -1$, so $k(x)$ has no linear factor. If it were reducible, it would therefore be a product of two quadratics, and by Gauss's lemma of two integer quadratics. Their leading coefficients multiply to 1, so both are 1 or both are $-1$, and changing the sign of both factors makes them monic:
-
-$$x^4 + 3x^3 + 1 = (x^2 + ax + b)(x^2 + cx + d), \qquad a, b, c, d \in \mathbb{Z}.$$
-
-Comparing coefficients gives $bd = 1$ (constant term), $ad + bc = 0$ ($x$), $ac + b + d = 0$ ($x^2$) and $a + c = 3$ ($x^3$). From $bd = 1$, either $b = d = 1$ or $b = d = -1$, and in both cases the coefficient of $x$ becomes $b(a + c) = 3b \neq 0$. So no such factorization exists, and $k(x)$ is irreducible in $\mathbb{Q}[x]$.
+Comparing coefficients gives $bd = -2$ (constant term), $ad + bc = -2$ ($x$), $ac + b + d = -1$ ($x^2$) and $a + c = 1$ ($x^3$). The constant terms are a pair of integers with product $-2$, and since the two factors can be listed in either order, it is enough to try $(b, d) = (-2, 1)$ and $(b, d) = (2, -1)$. In the first case the coefficient of $x$ gives $a - 2c = -2$, which with $a + c = 1$ forces $c = 1$ and $a = 0$, and then $ac + b + d = 0 - 2 + 1 = -1$ as required. In the second case $-a + 2c = -2$ and $a + c = 1$ give $c = -\tfrac{1}{3}$, not an integer. So the search finds exactly one factorization of this form, $f(x) = (x^2 - 2)(x^2 + x + 1)$, and the script confirms both cases.
 
 ### Eisenstein's criterion
 
 **Theorem (Eisenstein's criterion).** Let $f(x) = a_n x^n + \cdots + a_1 x + a_0 \in \mathbb{Z}[x]$ with $n \ge 1$. Suppose there is a prime $p$ such that $p$ divides $a_0, a_1, \ldots, a_{n-1}$, $p$ does not divide $a_n$, and $p^2$ does not divide $a_0$. Then $f(x)$ is irreducible in $\mathbb{Q}[x]$.
+
+The idea of the proof: modulo $p$, the polynomial collapses to a constant times $x^n$. Any factorization over $\mathbb{Z}$ would then reduce to powers of $x$ on both sides, which makes both constant terms multiples of $p$ and their product a multiple of $p^2$.
 
 *Proof.* Suppose $f$ is reducible in $\mathbb{Q}[x]$. By Gauss's lemma, $f = gh$ with $g, h \in \mathbb{Z}[x]$ of degrees $m \ge 1$ and $l \ge 1$, $m + l = n$. Reduce modulo $p$. The hypotheses say $\bar f = \bar a_n x^n$ with $\bar a_n \neq 0$, so $\bar g\, \bar h = \bar a_n x^n$ in $\mathbb{Z}_p[x]$. The leading coefficients of $g$ and $h$ multiply to $a_n$, which $p$ does not divide, so neither is divisible by $p$, and $\deg \bar g = m$, $\deg \bar h = l$.
 
@@ -223,17 +237,23 @@ $$2x^5 + 9x^3 - 6x + 15$$
 
 is irreducible in $\mathbb{Q}[x]$ with $p = 3$: the prime 3 divides $15, -6, 0, 9, 0$, it does not divide the leading coefficient 2, and $9$ does not divide 15. Its reduction modulo 3 is $2x^5$, as the proof requires. No root test could have shown this, since a quintic could factor as a quadratic times a cubic. With $p = 5$ the criterion shows that $x^n - 10$ is irreducible in $\mathbb{Q}[x]$ for every $n \ge 1$, so $\mathbb{Q}[x]$ has irreducible polynomials of every degree, unlike $\mathbb{R}[x]$ and $\mathbb{C}[x]$ below.
 
-The criterion is a sufficient condition only. It says nothing about the running example $f(x)$, which is reducible, nor about $k(x) = x^4 + 3x^3 + 1$, which is irreducible: in both, no prime divides all the lower coefficients.
+The criterion is a sufficient condition only. For the running example $f(x)$, the coefficient of $x^3$ is 1, which no prime divides, so no prime qualifies and the criterion is silent; that $f$ is reducible had to be found by other means. When no prime qualifies, the criterion decides nothing either way, and the next test is one of the alternatives.
+
+**Check your understanding.** Eisenstein's criterion with $p = 5$ shows that $x^4 - 10$ is irreducible over $\mathbb{Q}$. Is its reduction modulo 5 irreducible in $\mathbb{Z}_5[x]$?
+
+It is not: modulo 5 it is $x^4 = x \cdot x^3$ (script). That is no contradiction. Eisenstein's proof reduces modulo $p$ because the reduction is a power of $x$, whose factorizations are easy to list. The next test needs a prime for which the reduction is irreducible, so for degree 2 or more the two tests never use the same prime.
 
 ### Reduction modulo a prime
 
 **Theorem.** Let $f(x) = a_n x^n + \cdots + a_0 \in \mathbb{Z}[x]$ and let $p$ be a prime that does not divide $a_n$. If $\bar f(x)$ is irreducible in $\mathbb{Z}_p[x]$, then $f(x)$ is irreducible in $\mathbb{Q}[x]$.
 
+The idea: a factorization over $\mathbb{Q}$ becomes, by Gauss's lemma, a factorization over $\mathbb{Z}$, and reducing it modulo $p$ keeps the degrees and gives a factorization over $\mathbb{Z}_p$.
+
 *Proof.* Since $p \nmid a_n$, $\deg \bar f = \deg f$, and since $\bar f$ is irreducible, this degree is at least 1. Suppose $f$ is reducible in $\mathbb{Q}[x]$. By Gauss's lemma $f = gh$ in $\mathbb{Z}[x]$ with $\deg g$ and $\deg h$ both positive and less than $\deg f$. The leading coefficients of $g$ and $h$ multiply to $a_n$, so $p$ divides neither, and $\bar g$ and $\bar h$ have the same degrees as $g$ and $h$. Then $\bar f = \bar g\, \bar h$ is a product of two polynomials of lower degree in $\mathbb{Z}_p[x]$, contradicting its irreducibility. $\blacksquare$
 
 This is Hungerford's Theorem 4.25. It converts a question over the infinite field $\mathbb{Q}$ into a finite question over $\mathbb{Z}_p$. Two examples:
 
-- $k(x) = x^4 + 3x^3 + 1$ reduces modulo 2 to $x^4 + x^3 + 1$, which has no root in $\mathbb{Z}_2$ (its values at 0 and 1 are both 1). A factorization into two quadratics over $\mathbb{Z}_2$ would again have the form $(x^2 + ax + b)(x^2 + cx + d)$; then $bd = 1$ forces $b = d = 1$, and the coefficients of $x^3$ and of $x$ would be $a + c$ and $a + c$, which must equal 1 and 0. So $\bar k$ is irreducible in $\mathbb{Z}_2[x]$, and this gives a second proof that $k(x)$ is irreducible in $\mathbb{Q}[x]$.
+- $k(x) = x^4 + 3x^3 + 1$ reduces modulo 2 to $x^4 + x^3 + 1$, which has no root in $\mathbb{Z}_2$ (its values at 0 and 1 are both 1). A factorization into two quadratics over $\mathbb{Z}_2$ would have the form $(x^2 + ax + b)(x^2 + cx + d)$, since the only nonzero element of $\mathbb{Z}_2$ is 1. Then $bd = 1$ forces $b = d = 1$, and the coefficients of $x^3$ and of $x$ would be $a + c$ and $a + c$, which must equal 1 and 0. So $\bar k$ is irreducible in $\mathbb{Z}_2[x]$, and $k(x)$ is irreducible in $\mathbb{Q}[x]$.
 - $m(x) = x^5 - x - 1$ reduces modulo 3 to $x^5 + 2x + 2$. It has no root in $\mathbb{Z}_3$: for every $a \in \mathbb{Z}_3$, $a^3 = a$ by Fermat's little theorem, so $a^5 = a^3 a^2 = a^3 = a$ and $\bar m(a) = a - a - 1 = -1 \neq 0$. A reducible quintic has a factor of degree 1 or 2, and the script divides $\bar m$ by each of the nine monic quadratics in $\mathbb{Z}_3[x]$ and finds a nonzero remainder every time. So $\bar m$ is irreducible, and $m(x)$ is irreducible in $\mathbb{Q}[x]$.
 
 The converse fails, and the choice of prime matters. Modulo 2, $m(x)$ becomes $x^5 + x + 1 = (x^2 + x + 1)(x^3 + x^2 + 1)$, and modulo 3, $k(x)$ becomes $x^4 + 1 = (x^2 + x + 2)(x^2 + 2x + 2)$. A factorization modulo $p$ proves nothing about $\mathbb{Q}$; only an irreducible reduction does.
@@ -247,7 +267,7 @@ The reduction test is useful because irreducible polynomials over $\mathbb{Z}_p$
 | over $\mathbb{Z}_2$ | 2 | 1 | 2 | 3 | 6 | 9 | 18 | 30 |
 | over $\mathbb{Z}_3$ | 3 | 3 | 8 | 18 | 48 | 116 | 312 | 810 |
 
-{{figure: irreducible-counts.svg | The number of monic irreducible polynomials of each degree over $\mathbb{Z}_2$ and $\mathbb{Z}_3$ (dots, counted by trial division), on a logarithmic scale, against $p^n/n$ (lines). From degree 5 on, the counts sit just below the lines: roughly one monic polynomial of degree $n$ in $n$ is irreducible.}}
+{{figure: irreducible-counts.svg | The number of monic irreducible polynomials of each degree over $\mathbb{Z}_2$ and $\mathbb{Z}_3$ (dots, counted by trial division), on a logarithmic scale, against $p^n/n$ (lines). Notice that from degree 5 on, the counts sit just below the lines: roughly one monic polynomial of degree $n$ in $n$ is irreducible.}}
 
 There are $p^n$ monic polynomials of degree $n$ over $\mathbb{Z}_p$, and the counts track $p^n / n$ closely, so roughly one in $n$ of them is irreducible: 30 of the 256 monic polynomials of degree 8 over $\mathbb{Z}_2$, and 810 of the 6561 over $\mathbb{Z}_3$. In particular there are irreducible polynomials of every degree in the table. That holds for every degree and every prime, as a consequence of the existence of a field with $p^n$ elements (Judson, 2026, §22.1), and these polynomials are the raw material of the [[finite-fields-and-field-extensions|finite fields]] in the next unit.
 
@@ -257,7 +277,7 @@ Over $\mathbb{C}$ and $\mathbb{R}$ the question of irreducibility has a complete
 
 **Theorem (fundamental theorem of algebra).** Every nonconstant polynomial in $\mathbb{C}[x]$ has a root in $\mathbb{C}$.
 
-The theorem is stated here without proof, as in the course text (Hungerford, 2014, Theorem 4.26). Judson (2026, Theorem 23.3.8) proves it with Galois theory, and remarks that even that algebraic proof relies on the completeness of the real numbers, through the facts that a real polynomial of odd degree has a real root and that positive reals have square roots; he credits the first proof to Gauss's doctoral thesis (Judson, 2026, §21.1).
+The theorem is stated here without proof, as in the course text (Hungerford, 2014, Theorem 4.26). Judson (2026, Theorem 23.3.8) proves it with Galois theory. He remarks that even that algebraic proof relies on the completeness of the real numbers, through the facts that a real polynomial of odd degree has a real root and that positive reals have square roots. He credits the first proof to Gauss's doctoral thesis (Judson, 2026, §21.1).
 
 **Corollary.** A polynomial is irreducible in $\mathbb{C}[x]$ if and only if it has degree 1. Every polynomial of degree $n \ge 1$ in $\mathbb{C}[x]$ factors as $c(x - z_1)(x - z_2) \cdots (x - z_n)$, uniquely up to the order of the factors.
 
@@ -268,6 +288,8 @@ For real polynomials one more fact is needed. Complex conjugation, $a + bi \maps
 **Lemma.** If $f(x) \in \mathbb{R}[x]$ and $z \in \mathbb{C}$ is a root of $f(x)$, then so is its conjugate $\bar z$.
 
 *Proof.* Write $f = \sum a_k x^k$ with real $a_k$. Then $f(\bar z) = \sum a_k \bar z^k = \overline{\sum a_k z^k} = \overline{f(z)} = \bar 0 = 0$, using that conjugation respects sums and products and fixes each $a_k$. $\blacksquare$
+
+With the lemma, nonreal roots come in conjugate pairs, and each pair multiplies out to a real quadratic. So a real polynomial can always be split into pieces of degree 1 and 2.
 
 **Theorem.** A polynomial is irreducible in $\mathbb{R}[x]$ if and only if it has degree 1, or it is a quadratic $ax^2 + bx + c$ with $b^2 - 4ac < 0$.
 
@@ -309,6 +331,12 @@ Modulo a prime $p \ne 2, 3$, the factor $x^2 - 2$ splits exactly when 2 is a squ
 - An irreducible polynomial $p(x)$ plays the part of a prime modulus. Congruence modulo $p(x)$ ([[congruence-modulo-a-polynomial]]) produces a field, just as congruence modulo a prime produces $\mathbb{Z}_p$, and the irreducibles over $\mathbb{Z}_p$ counted above give the [[finite-fields-and-field-extensions|finite fields]] with $p^n$ elements.
 - The irreducible $x^2 + 1$ over $\mathbb{Z}_3$ already appeared in disguise: the field with nine elements in [[integral-domains-and-fields|integral domains and fields]] is $\mathbb{Z}_3[i]$, and $i$ is a root of $x^2 + 1$.
 - Euclid's lemma made "irreducible" and "prime" the same property in $F[x]$, as in $\mathbb{Z}$. In general rings they differ, and the distinction is taken up through [[ideals-and-principal-ideal-domains|ideals and principal ideal domains]].
+
+## What we have learned
+
+Over a field, the irreducible polynomials are the primes. They satisfy Euclid's lemma, and every nonconstant polynomial factors into them uniquely up to order and constant multiples. Roots are linear factors, so a polynomial of degree $n$ has at most $n$ roots in a field. Irreducibility depends on the field: roots decide it in degrees 2 and 3, four tests decide many cases over $\mathbb{Q}$, and over $\mathbb{R}$ and $\mathbb{C}$ the fundamental theorem of algebra decides all. The one quartic $f$ factors differently over each field in the table.
+
+That completes the parallel with the first unit. The second unit went on from primes to congruence modulo $n$, and the classes modulo a prime formed a field. Can the same be done modulo an irreducible polynomial? The next unit begins with [[congruence-modulo-a-polynomial|Congruence Modulo a Polynomial]].
 
 ## References
 

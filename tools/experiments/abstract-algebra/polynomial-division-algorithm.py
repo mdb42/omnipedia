@@ -26,12 +26,17 @@ for c, e, rem in trace:
 print('  q =', fmt(q), ' r =', fmt(r))
 print('  check b q + r == a:', add(QQ, mul(QQ, b, q), r) == a)
 
-print('\n== The same division in Z_7[x] (2^{-1} = 4)')
-K7 = Zmod(7)
-q7, r7 = divmod_poly(K7, P(K7, a), P(K7, b))
-print('  q =', fmt(q7), ' r =', fmt(r7))
-print('  reduction of the rational answer mod 7: q ->', fmt(P(K7, q)), ' r ->', fmt(P(K7, r)))
-print('  check:', add(K7, mul(K7, P(K7, b), q7), r7) == P(K7, a))
+print('\n== Clearing the denominators 2, 4, 8: 8a = b (8q) + 8r in Z[x]')
+q8, r8 = scal(QQ, 8, q), scal(QQ, 8, r)
+print('  8q =', fmt(q8), ' 8r =', fmt(r8), ' check 8a == b(8q) + 8r:',
+      add(QQ, mul(QQ, b, q8), r8) == scal(QQ, 8, a))
+# For odd n, 8 is a unit mod n; multiplying by 8^{-1} gives the division in Z_n[x]
+for n in (7, 15):
+    Kn = Zmod(n)
+    i8 = pow(8, -1, n)
+    qn, rn = divmod_poly(Kn, P(Kn, a), P(Kn, b))
+    print(f'  Z_{n}: 8^-1 = {i8}; division gives q = {fmt(qn)}, r = {fmt(rn)};',
+          'equals 8^-1 times the cleared identity:', qn == scal(Kn, i8, P(Kn, q8)) and rn == scal(Kn, i8, P(Kn, r8)))
 
 print('\n== In Z[x] the division is impossible: leading coefficient 1 = 2 * (leading coefficient of q) has no solution')
 try:
@@ -122,3 +127,21 @@ for A in all_monic(K3, 4):
         n = len(euclid(K3, A, B)) - 2
         steps[n] = steps.get(n, 0) + 1
 print('  divisions needed -> number of pairs:', dict(sorted(steps.items())))
+
+print('\n== Check questions (pedagogical pass)')
+from polyarith import ev  # noqa: E402
+# Long division by the monic x^2 + x - 1 takes two steps, not three: the x^0 term of q is 0.
+trace = []
+qm, rm = divmod_poly(QQ, a, P(QQ, [-1, 1, 1]), trace)
+print('  a / (x^2 + x - 1): steps', len(trace), '; q =', fmt(qm), ' r =', fmt(rm),
+      '; remainders', [fmt(t[2]) for t in trace])
+# Law (4) runs one way: x divides f - g but not f (constant term of f is -2).
+print('  f - g =', fmt(sub(QQ, f, g)), '; constant term of f:', f[0], '; of g:', g[0])
+# Evaluating any Bezout combination at x = 2: g(2) = 0, so d(2) = f(2) u(2).
+print('  d(2) =', ev(QQ, d, 2), ' f(2) =', ev(QQ, f, 2), ' g(2) =', ev(QQ, g, 2), ' u(2) =', ev(QQ, u, 2))
+u2 = add(QQ, u, P(QQ, [-2, -1, 1]))
+print('  second pair: u + (x^2 - x - 2) has u(2) =', ev(QQ, u2, 2))
+# x^2 - 2 and g are relatively prime, so x^2 - 2 cannot divide g^2 (cancellation).
+w = P(QQ, [-2, 0, 1])
+print('  gcd(x^2 - 2, g) =', fmt(gcd(QQ, w, g)[0]), '; g^2 mod (x^2 - 2) =', fmt(divmod_poly(QQ, mul(QQ, g, g), w)[1]))
+print('  integers: 1001 mod 19 =', 1001 % 19, '; 13^2 mod 19 =', 13 ** 2 % 19, '; 1001^2 mod 19 =', 1001 ** 2 % 19)
