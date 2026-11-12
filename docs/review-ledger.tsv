@@ -137,3 +137,7 @@ date	page	pass	reviewer	checks	verdict	notes
 2026-11-12	tf-idf-variants	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	sublinear table now scripted; 2 checks; closing
 2026-11-12	document-similarity	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	owner's work: structure and sentences only; partial-products check; closing
 2026-11-12	vector-space-model-limits	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	map, 2 checks, LSI link, closing to test-collections
+2026-11-12	comparison-of-two-means	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	question-led opening, definition, numbered 3-step map, articles framed as questions
+2026-11-12	paired-samples-t-test	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	opening question, map, intuition before variance identity, 4 checks, bullets, captions, closing
+2026-11-12	two-sample-t-test	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	tightened, opening question, map, plan lines before derivations, 3 checks, closing; pilot consolidation links kept
+2026-11-12	sample-size-for-comparing-two-means	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	re-derivations replaced by clause and link to power-and-sample-size-for-a-mean; 5 checks; closing to one-way-anova
