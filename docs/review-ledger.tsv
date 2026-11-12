@@ -129,3 +129,11 @@ date	page	pass	reviewer	checks	verdict	notes
 2026-11-12	congruence-modulo-a-polynomial	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	question opening, map, proof ideas and checks, 3 check moments, closing; script extended
 2026-11-12	polynomial-quotient-rings	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	question opening, map, proof ideas, 2 check moments, caption, closing
 2026-11-12	finite-fields-and-field-extensions	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	extension field defined early, map, proof ideas, 3 check moments, caption, closing to ring-homomorphisms; script extended
+2026-11-12	vector-space-model	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	question-led opening, map, articles listed by question, running-example paragraph matches topic order
+2026-11-12	zones-and-weighted-zone-scoring	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	map, bridges, 2 checks (zones.py extended), closing to tf-idf
+2026-11-12	tf-idf	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	a textbook-exercise worked example replaced by script-computed documents; 2 checks; closing
+2026-11-12	cosine-similarity	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	angle/distance identity as Proposition/Proof; 2 checks; closing
+2026-11-12	computing-vector-scores	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	textbook-exercise documents replaced by the Arctic sentences (scripts extended); nested list fixed; closing
+2026-11-12	tf-idf-variants	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	sublinear table now scripted; 2 checks; closing
+2026-11-12	document-similarity	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	owner's work: structure and sentences only; partial-products check; closing
+2026-11-12	vector-space-model-limits	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	map, 2 checks, LSI link, closing to test-collections

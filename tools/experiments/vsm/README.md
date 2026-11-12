@@ -6,7 +6,9 @@ vector-space-model-limits). Local only; `tools/` is not deployed. Nothing here i
 
 Run from this directory:
 
-    python running_example.py        # the four-document running example: every table in the topic
+    python running_example.py        # the four-document running example: every table in the topic,
+                                      # plus the Arctic sentences (computing-vector-scores) and the
+                                      # three Reuters-IDF documents (tf-idf, tf-idf-variants)
     python check_demo.py              # app/static/wiki/demos/vsm-weights.js agrees with running_example.py (needs node)
     python check_cosine_score.py      # runs the code blocks of computing-vector-scores and checks them
     python zones.py                   # ZoneScore trace, learned zone weights (one and three zones)

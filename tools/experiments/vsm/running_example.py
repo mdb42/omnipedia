@@ -188,8 +188,83 @@ def reuters_idf():
           f'-log10 P = {math.log10(n / 18165) + math.log10(n / 19241):.3f}')
 
 
+def reuters_three_docs():
+    """Three made-up documents scored for `car insurance` with the Reuters IDFs rounded to two
+    decimals as printed in the tf-idf article (car 1.65, insurance 1.62): raw tf x idf and
+    sublinear (1 + log10 tf) x idf. Used by tf-idf and tf-idf-variants."""
+    idf2 = {'car': 1.65, 'insurance': 1.62}
+    docs = {'A': {'car': 100}, 'B': {'car': 1, 'insurance': 1}, 'C': {'car': 10, 'insurance': 2}}
+    print('Reuters three documents, query car insurance (idf car 1.65, insurance 1.62):')
+    for name, c in docs.items():
+        raw = sum(tf * idf2[t] for t, tf in c.items())
+        sub = sum((1 + math.log10(tf)) * idf2[t] for t, tf in c.items())
+        print(f'  {name} {c}: raw {raw:.2f}, sublinear {sub:.2f}')
+
+
+# ---- the four Arctic sentences (computing-vector-scores) ----
+# The unit's running example from search-engine-architecture and inverted-index, analyzed as
+# there: lowercase, runs of letters, the eight-word stop list, the original Porter stemmer.
+
+ARCTIC_TEXT = {
+    'd1': 'Arctic sea ice is declining as the climate warms.',
+    'd2': 'A warming climate threatens Arctic seabirds and their food.',
+    'd3': 'Climate models predict warmer winters in Europe.',
+    'd4': 'Seabirds of the Arctic: a field guide.',
+}
+ARCTIC_STOP = {'a', 'and', 'as', 'in', 'is', 'of', 'the', 'their'}
+
+
+def arctic_docs():
+    import re
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'app'))
+    from porter import stem  # original Porter algorithm
+    out = {}
+    for d, text in ARCTIC_TEXT.items():
+        counts = {}
+        for tok in re.findall(r'[a-z]+', text.lower()):
+            if tok not in ARCTIC_STOP:
+                s = stem(tok)
+                counts[s] = counts.get(s, 0) + 1
+        out[d] = counts
+    return out
+
+
+def arctic_example():
+    """lnc.btn scoring (the article's cosine_score) of `arctic climate warming` on the Arctic
+    sentences, term at a time, and index elimination of query terms with idf below 0.2."""
+    docs = arctic_docs()
+    print('index terms:', {d: list(c) for d, c in docs.items()})
+    print('all tf = 1:', all(v == 1 for c in docs.values() for v in c.values()))
+    qterms = ['arctic', 'climat', 'warm']
+    for t in qterms:
+        print(f'  {t}: df {df(t, docs)}, idf {f(idf(t, docs))}, postings',
+              [d for d in docs if t in docs[d]])
+    lens = {d: math.sqrt(sum((1 + math.log10(tf)) ** 2 for tf in c.values())) for d, c in docs.items()}
+    print('lnc lengths:', {d: f(x) for d, x in lens.items()}, 'distinct terms:', {d: len(c) for d, c in docs.items()})
+    for skip in (None, 0.2):
+        acc = {}
+        for t in qterms:
+            w = idf(t, docs)
+            if skip is not None and w < skip:
+                continue
+            for d, c in docs.items():
+                if t in c:
+                    acc[d] = acc.get(d, 0.0) + (1 + math.log10(c[t])) * w
+        sc = {d: acc[d] / lens[d] for d in acc}
+        print(f'  skip idf < {skip}: accumulators {len(acc)}, dot', {d: f(x) for d, x in acc.items()},
+              'score', {d: f(x) for d, x in sc.items()}, 'ranking', ranking(sc))
+    print('  postings read: all terms', sum(df(t, docs) for t in qterms),
+          '; warm only', df('warm', docs))
+
+
 def main():
     reuters_idf()
+    reuters_three_docs()
+    print('\n## Arctic sentences (computing-vector-scores)')
+    arctic_example()
+    print()
     print('## Counts, df and idf (tf-idf)')
     table([[t] + [DOCS[d].get(t, 0) for d in NAMES] + [QUERY.get(t, 0)] for t in TERMS],
           ['term'] + NAMES + ['q'])
