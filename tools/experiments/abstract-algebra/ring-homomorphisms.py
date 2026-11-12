@@ -35,10 +35,13 @@ for u in Q:
     print('   ', [names[qmul(u, v)] for v in Q])
 
 print('\n== Reduction maps')
-print('  Z_21 -> Z_7, [a] -> [a]: well defined (a = b mod 21 implies a = b mod 7):',
-      all((a - b) % 7 == 0 for a in range(-60, 60) for b in range(-60, 60) if (a - b) % 21 == 0))
-print('  respects + and x on Z_21:', all(((a + b) % 21) % 7 == (a % 7 + b % 7) % 7 and
-                                        ((a * b) % 21) % 7 == (a % 7) * (b % 7) % 7 for a in range(21) for b in range(21)))
+pairs = [(n, d) for n in range(2, 31) for d in range(2, n + 1) if n % d == 0]
+print('  Z_n -> Z_d, [a] -> [a], for every n <= 30 and divisor d >= 2 of n (%d pairs):' % len(pairs),
+      'well defined', all((a - b) % d == 0 for n, d in pairs for a in range(-2 * n, 2 * n)
+                          for b in range(-2 * n, 2 * n) if (a - b) % n == 0),
+      '; respects + and x', all(((a + b) % n) % d == (a % d + b % d) % d and
+                                ((a * b) % n) % d == (a % d) * (b % d) % d
+                                for n, d in pairs for a in range(n) for b in range(n)))
 print('  Z_6 -> Z_4: 0 and 6 are the same class mod 6 but 0 mod 4 =', 0 % 4, ', 6 mod 4 =', 6 % 4)
 
 print('\n== Z[i] -> Z_5, a + bi -> a + 2b')
@@ -113,11 +116,17 @@ print('  additive order of 1: Z_9', 9, '; 3x = 0 for every x in Z_3 x Z_3 and Z_
 print('  x^2 = 1 solutions: Z_9', [a for a in Z9 if a * a % 9 == 1], '; Z_3 x Z_3', [u for u in P if pm(u, u) == (1, 1)],
       '; Z_3[i]', [u for u in Z3i if zmul(u, u) == (1, 0)])
 
-print('\n== A homomorphism that does not send 1 to 1: Z_5 -> Z_45, x -> 36x')
-print('  well defined (36 * 5 =', 36 * 5, '= 4 * 45):', 36 * 5 % 45 == 0)
-print('  respects + and x:', all(36 * ((a + b) % 5) % 45 == (36 * a + 36 * b) % 45 and
-                                36 * (a * b % 5) % 45 == (36 * a) * (36 * b) % 45 for a in range(5) for b in range(5)))
-print('  image:', sorted({36 * a % 45 for a in range(5)}), ' 36^2 mod 45 =', 36 * 36 % 45)
+print('\n== A homomorphism that does not send 1 to 1: R -> M_2(R), a -> [[a, 0], [0, 0]]')
+corner = lambda a: [[a, 0], [0, 0]]
+radd = lambda A, B: [[A[i][j] + B[i][j] for j in range(2)] for i in range(2)]
+vals = [x / 2 for x in range(-8, 9)]
+print('  respects + and x for a, b in -4, -3.5, ..., 4:',
+      all(corner(a + b) == radd(corner(a), corner(b)) and corner(a * b) == rmul(corner(a), corner(b))
+          for a in vals for b in vals))
+E = corner(1)
+print('  E = f(1) =', E, '; E^2 =', rmul(E, E), '; det E =', det(E), '; f(2) =', corner(2), 'det', det(corner(2)))
+print('  E f(a) = f(a) E = f(a) for all sample a:',
+      all(rmul(E, corner(a)) == corner(a) == rmul(corner(a), E) for a in vals))
 
 print('\n== Homomorphisms out of Z: n -> n * 1')
 def add_order(one, add, zero):
@@ -125,11 +134,8 @@ def add_order(one, add, zero):
     while x != zero:
         x, k = add(x, one), k + 1
     return k
-print('  additive order of 1 in Z_45:', 45, '; in Z_5 x Z_9:',
-      add_order((1, 1), lambda u, v: ((u[0] + v[0]) % 5, (u[1] + v[1]) % 9), (0, 0)),
-      '; in Z_6 x Z_9:', add_order((1, 1), lambda u, v: ((u[0] + v[0]) % 6, (u[1] + v[1]) % 9), (0, 0)),
-      '; in Z_3[i]:', add_order((1, 0), lambda u, v: ((u[0] + v[0]) % 3, (u[1] + v[1]) % 3), (0, 0)))
-print('  in M_2(Z_2) the identity has additive order', add_order(I, madd, Z))
+print('  additive order of 1 in Z_3[i]:', add_order((1, 0), lambda u, v: ((u[0] + v[0]) % 3, (u[1] + v[1]) % 3), (0, 0)))
+print('  in the four matrices over Z_2 (and in M_2(Z_2)) the identity I has additive order', add_order(I, madd, Z))
 
 print('\n== Dual numbers: R[x]/(x^2) and the matrices M(a, b)')
 M = lambda a, b: ((a, b), (0, a))
@@ -138,3 +144,18 @@ def imul(A, B):
 print('  [a + bx][c + dx] = [ac + (ad + bc)x] matches M(a,b)M(c,d), integers -4..4:',
       all(imul(M(a, b), M(c, d)) == M(a * c, a * d + b * c) for a, b, c, d in product(range(-4, 5), repeat=4)))
 print('  (3 + 2x)(5 - x) = 15 + 7x - 2x^2 ->', M(15, 7), '; M(3,2)M(5,-1) =', imul(M(3, 2), M(5, -1)))
+
+print('\n== Checks for the reader (added in the pedagogical pass)')
+print('  A (I + A) =', mmul(A, IA), ' (I + A) A =', mmul(IA, A), ' A^3 =', mmul(A, mmul(A, A)))
+print('  matrices M in {0, I, A, I + A} with M^2 = M + I:',
+      [n for n, X in zip(['0', 'I', 'A', 'I + A'], Mset) if mmul(X, X) == madd(X, I)])
+f2 = {(0, 0): Z, (1, 0): I, (0, 1): IA, (1, 1): A}
+print('  a + b*alpha -> aI + b(I + A) respects + and x:',
+      all(f2[qadd(u, v)] == madd(f2[u], f2[v]) and f2[qmul(u, v)] == mmul(f2[u], f2[v]) for u in Q for v in Q))
+for n in (7, 13):
+    cs = [c for c in range(n) if (c * c + 1) % n == 0]
+    ok = all((((a * e - b * d) + c * (a * d + b * e)) - (a + c * b) * (e + c * d)) % n == 0
+             for c in cs for a, b, d, e in product(range(-3, 4), repeat=4))
+    print('  Z_%d: c with c^2 = -1:' % n, cs, '; squares:', sorted({x * x % n for x in range(n)}),
+          '; a + bi -> [a + cb] respects x for those c:', ok)
+print('  dual numbers: (2 + e)^3 = 8 + 12e:', imul(imul(M(2, 1), M(2, 1)), M(2, 1)))
