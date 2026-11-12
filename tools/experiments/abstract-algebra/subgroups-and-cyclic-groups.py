@@ -22,6 +22,14 @@ def phi(n):
 
 Z36, U9, D8 = Zn(36), U(9), D(8)
 
+# Added in the integrity sweep (November 2026): closure alone is not enough in an infinite group.
+from fractions import Fraction
+P = {Fraction(2) ** k for k in range(0, 40)}
+print('== Nonnegative powers of 2 in Q^x: closed (exponents 0..19), contain 1, miss 1/2')
+print('  closed:', all(a * b in P for a in P for b in P if a * b <= 2 ** 39 and a <= 2 ** 19 and b <= 2 ** 19),
+      '; 1 in set:', Fraction(1) in P, '; 1/2 in set:', Fraction(1, 2) in P,
+      '; powers distinct:', len(P) == 40)
+
 print('== The subgroups of Z_36')
 subs = Z36.subgroups()
 print('  number of subgroups:', len(subs), ' divisors of 36:', divisors(36))

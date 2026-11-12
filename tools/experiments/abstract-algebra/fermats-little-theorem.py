@@ -62,6 +62,13 @@ ok = all(pow(a, p - 1, p) == 1 for p in range(2, 200) if is_prime(p) for a in ra
 print('  a^(p-1) = 1:', ok)
 ok2 = all(pow(a, p, p) == a % p for p in range(2, 200) if is_prime(p) for a in range(-50, 400))
 print('  a^p = a for all a in -50..399:', ok2)
+from math import comb
+print('  middle binomial coefficients for p = 7:', [comb(7, k) for k in range(1, 7)])
+print('  k C(p, k) = p C(p - 1, k - 1) for every prime p < 200 and 0 < k < p:',
+      all(k * comb(p, k) == p * comb(p - 1, k - 1) for p in range(2, 200) if is_prime(p) for k in range(1, p)))
+print('  p divides C(p, k) for the same p and k:',
+      all(comb(p, k) % p == 0 for p in range(2, 200) if is_prime(p) for k in range(1, p)))
+print('  p = 7, k = 3: 3 * C(7, 3) =', 3 * comb(7, 3), '= 7 * C(6, 2) =', 7 * comb(6, 2))
 
 print('\n== Reducing exponents modulo p - 1')
 print('  100 = 12*8 + 4:', 100 == 12 * 8 + 4, '; 3^4 = 81 =', 81 % 13, 'mod 13; 3^100 mod 13 =', pow(3, 100, 13))

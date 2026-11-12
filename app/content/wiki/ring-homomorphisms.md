@@ -1,11 +1,11 @@
 ---
 title: Ring Homomorphisms and Isomorphisms
-summary: Maps between rings that respect addition and multiplication. The definitions, with examples from reduction modulo n, evaluation of polynomials, a map from the Gaussian integers onto Z_5 and the Frobenius map, and non-examples from determinants and transposes; the first properties of a homomorphism, proved in full, including what happens to the identity and to units; the homomorphisms out of Z and the characteristic of a ring; composites and inverses; the properties an isomorphism preserves, used to tell apart three rings with nine elements; and two rings with four elements and two with dual numbers shown to be the same ring under different names.
-tags: abstract algebra, rings, homomorphisms, isomorphisms, characteristic, Frobenius map, Gaussian integers, proofs
+summary: Maps between rings that respect addition and multiplication. The definitions, with examples from reduction modulo n, evaluation of polynomials, a map from the Eisenstein integers onto Z_7 and the Frobenius map, and non-examples from determinants and transposes; the first properties of a homomorphism, proved in full, including what happens to the identity and to units; the homomorphisms out of Z and the characteristic of a ring; composites and inverses; the properties an isomorphism preserves, used to tell apart three rings with nine elements; and two rings with four elements and two with dual numbers shown to be the same ring under different names.
+tags: abstract algebra, rings, homomorphisms, isomorphisms, characteristic, Frobenius map, Eisenstein integers, Gaussian integers, proofs
 topic: ring-homomorphisms-and-the-chinese-remainder-theorem
 ---
 
-Here are two rings with four elements. The first is $\mathbb{Z}_2[x]/(x^2 + x + 1)$, built by [[polynomial-quotient-rings|congruence-class arithmetic]] modulo an irreducible quadratic; it is the four-element field at the head of the table of small fields in [[finite-fields-and-field-extensions]]. Its elements are $0$, $1$, $\alpha$ and $1 + \alpha$, where $\alpha$ is the class of $x$ and $\alpha^2 = \alpha + 1$. The second is a set of four matrices with entries in $\mathbb{Z}_2$,
+Here are two rings with four elements. The first is $\mathbb{Z}_2[x]/(x^2 + x + 1)$, the four-element field at the head of the table of small fields in [[finite-fields-and-field-extensions]]. It is computed with the congruence-class arithmetic of [[polynomial-quotient-rings]], modulo an irreducible quadratic. Its elements are $0$, $1$, $\alpha$ and $1 + \alpha$, where $\alpha$ is the class of $x$ and $\alpha^2 = \alpha + 1$. The second is a set of four matrices with entries in $\mathbb{Z}_2$,
 
 $$0, \qquad I = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}, \qquad A = \begin{pmatrix} 0 & 1 \\ 1 & 1 \end{pmatrix}, \qquad I + A = \begin{pmatrix} 1 & 1 \\ 1 & 0 \end{pmatrix},$$
 
@@ -60,44 +60,44 @@ Which familiar maps respect both operations? The first examples come from the ea
 
 **Inclusions, the identity map and the zero map.** If $S$ is a subring of $R$, the inclusion $s \mapsto s$ is a one-to-one homomorphism from $S$ to $R$, because $S$ uses the operations of $R$. The identity map of any ring is an automorphism. The map that sends every element of $R$ to $0_S$ is a homomorphism, since $0 + 0 = 0$ and $0 \cdot 0 = 0$.
 
-### The Gaussian integers onto $\mathbb{Z}_5$
+### The Eisenstein integers onto $\mathbb{Z}_7$
 
-The examples so far were familiar. Here is one that needs an idea. In $\mathbb{Z}_5$, $2^2 = 4 = -1$: the number 2 plays the part of $i$. This suggests sending $i$ to 2. Define $g: \mathbb{Z}[i] \to \mathbb{Z}_5$ on the [[definition-of-a-ring|Gaussian integers]] by
+The examples so far were familiar. Here is one that needs an idea. The [[subrings-and-direct-products|Eisenstein integers]] $\mathbb{Z}[\omega] = \{\, a + b\omega : a, b \in \mathbb{Z} \,\}$ are built from a complex cube root of 1, $\omega = -\tfrac12 + \tfrac{\sqrt 3}{2} i$, which satisfies $\omega^2 = -1 - \omega$, that is, $\omega^2 + \omega + 1 = 0$. In $\mathbb{Z}_7$, $2^2 + 2 + 1 = 7 = 0$: the number 2 plays the part of $\omega$. This suggests sending $\omega$ to 2. Define $g: \mathbb{Z}[\omega] \to \mathbb{Z}_7$ by
 
-$$g(a + bi) = [a + 2b].$$
+$$g(a + b\omega) = [a + 2b].$$
 
-**Proposition.** $g$ is a homomorphism from $\mathbb{Z}[i]$ onto $\mathbb{Z}_5$.
+**Proposition.** $g$ is a homomorphism from $\mathbb{Z}[\omega]$ onto $\mathbb{Z}_7$.
 
-Here is the idea. Sums are no trouble, because $g$ is linear in $a$ and $b$. In a product, the only place where $i$ does anything special is $i^2 = -1$, and $2^2 = -1$ in $\mathbb{Z}_5$ too, so the two computations differ by a multiple of 5.
+Here is the idea. Sums are no trouble, because $g$ is linear in $a$ and $b$. In a product, the only place where $\omega$ does anything special is $\omega^2 = -1 - \omega$, and $2^2 = 4 = -1 - 2$ in $\mathbb{Z}_7$ too, so the two computations differ by a multiple of 7.
 
-*Proof.* Each Gaussian integer is $a + bi$ for exactly one pair of integers $a, b$, so $g$ is a function. For sums,
+*Proof.* Each Eisenstein integer is $a + b\omega$ for exactly one pair of integers $a, b$, since $\omega$ is not real, so $g$ is a function. For sums,
 
-$$g\big((a + bi) + (c + di)\big) = [(a + c) + 2(b + d)] = [a + 2b] + [c + 2d].$$
+$$g\big((a + b\omega) + (c + d\omega)\big) = [(a + c) + 2(b + d)] = [a + 2b] + [c + 2d].$$
 
-For products, $(a + bi)(c + di) = (ac - bd) + (ad + bc)i$, so
+For products, $(a + b\omega)(c + d\omega) = (ac - bd) + (ad + bc - bd)\omega$ by the product formula of the subrings article, so
 
-$$g\big((a + bi)(c + di)\big) = [ac - bd + 2ad + 2bc],$$
+$$g\big((a + b\omega)(c + d\omega)\big) = [ac - bd + 2ad + 2bc - 2bd] = [ac + 2ad + 2bc - 3bd],$$
 
 while
 
-$$g(a + bi)\,g(c + di) = [(a + 2b)(c + 2d)] = [ac + 2ad + 2bc + 4bd].$$
+$$g(a + b\omega)\,g(c + d\omega) = [(a + 2b)(c + 2d)] = [ac + 2ad + 2bc + 4bd].$$
 
-The two classes differ by $[5bd] = [0]$, so they are equal. The map is onto because $g(k) = [k]$ for each integer $k$. $\blacksquare$
+The two classes differ by $[7bd] = [0]$, so they are equal. The map is onto because $g(k) = [k]$ for each integer $k$. $\blacksquare$
 
-For example, $(2 + 3i)(4 - i) = 11 + 10i$, and $g(11 + 10i) = [31] = [1]$, while $g(2 + 3i) g(4 - i) = [8][2] = [3][2] = [1]$. The unit $i$ of $\mathbb{Z}[i]$, with inverse $-i$, goes to $[2]$, with inverse $g(-i) = [-2] = [3]$, as $2 \cdot 3 = 6 = 1$ in $\mathbb{Z}_5$. Since $3^2 = 9 = -1$ in $\mathbb{Z}_5$ as well, sending $i$ to 3 instead gives a second homomorphism onto $\mathbb{Z}_5$, by the same proof.
+For example, $(2 + 3\omega)(1 - \omega) = 5 + 4\omega$, and $g(5 + 4\omega) = [13] = [6]$, while $g(2 + 3\omega)\, g(1 - \omega) = [8][-1] = [1][6] = [6]$. The unit $\omega$ of $\mathbb{Z}[\omega]$ has inverse $\omega^2 = -1 - \omega$, since $\omega^3 = 1$. It goes to $[2]$, and its inverse goes to $g(-1 - \omega) = [-3] = [4]$, the inverse of 2, as $2 \cdot 4 = 8 = 1$ in $\mathbb{Z}_7$. Since $4^2 + 4 + 1 = 21 = 0$ in $\mathbb{Z}_7$ as well, sending $\omega$ to 4 instead gives a second homomorphism onto $\mathbb{Z}_7$, by the same proof.
 
-**Check your understanding.** Replace 5 by another prime $n$ and 2 by a number $c$. For which $c$ is $a + bi \mapsto [a + cb]$ a homomorphism from $\mathbb{Z}[i]$ to $\mathbb{Z}_7$? To $\mathbb{Z}_{13}$?
+**Check your understanding.** Replace 7 by another prime $n$ and 2 by a number $c$. For which $c$ is $a + b\omega \mapsto [a + cb]$ a homomorphism from $\mathbb{Z}[\omega]$ to $\mathbb{Z}_5$? To $\mathbb{Z}_{13}$?
 
-Rerun the proof with $c$ in place of 2: the two classes for a product now differ by $[(c^2 + 1)bd]$. Taking $b = d = 1$ shows that the map respects products exactly when $c^2 = -1$ in $\mathbb{Z}_n$. The squares in $\mathbb{Z}_7$ are $0, 1, 2, 4$, and $-1 = 6$ is not among them, so no $c$ works. In $\mathbb{Z}_{13}$, $5^2 = 25 = -1$ and $8^2 = 64 = -1$, so $c = 5$ and $c = 8$ both work. The script confirms both answers. Which primes have a square root of $-1$ was settled in [[integral-domains-and-fields]]: an odd prime has one exactly when it is 1 more than a multiple of 4, as 5 and 13 are and 7 is not. The map with $c = 5$ returns in [[first-isomorphism-theorem-for-rings]], which identifies its image with a quotient of the Gaussian integers.
+Rerun the proof with $c$ in place of 2: the two classes for a product now differ by $[(c^2 + c + 1)bd]$. Taking $b = d = 1$ shows that the map respects products exactly when $c^2 + c + 1 = 0$ in $\mathbb{Z}_n$. In $\mathbb{Z}_5$, $c^2 + c + 1$ takes the values $1, 3, 2, 3, 1$ for $c = 0, \ldots, 4$, never 0, so no $c$ works. In $\mathbb{Z}_{13}$, $3^2 + 3 + 1 = 13 = 0$ and $9^2 + 9 + 1 = 91 = 7 \cdot 13 = 0$, so $c = 3$ and $c = 9$ both work. The script confirms both answers. The two roots add to $12 = -1$ in $\mathbb{Z}_{13}$, as 2 and 4 add to $6 = -1$ in $\mathbb{Z}_7$, mirroring $\omega + \omega^2 = -1$.
 
-{{figure: gaussian-mod-5.svg | The Gaussian integers a + bi with a and b from -4 to 4, each labeled with its image a + 2b in Z_5. Notice that the points sent to 0 (orange) form a square grid spanned by 2 - i and 1 + 2i = i(2 - i), and that each other value fills a shifted copy of that grid. Moving one step right adds 1 to the label; moving one step up adds 2.}}
+{{figure: eisenstein-mod-7.svg | The Eisenstein integers a + bω near 0, drawn in the complex plane and each labeled with its image a + 2b in Z_7. Notice that the points sent to 0 (orange) form a triangular grid spanned by 2 - ω and 1 + 3ω = ω(2 - ω), and that each other value fills a shifted copy of that grid. Moving one step right (adding 1) adds 1 to the label; moving by ω, up and to the left, adds 2.}}
 
-The figure shows which Gaussian integers $g$ sends to 0. They are exactly the multiples of $2 - i$ in $\mathbb{Z}[i]$.
+The figure shows which Eisenstein integers $g$ sends to 0. They are exactly the multiples of $2 - \omega$ in $\mathbb{Z}[\omega]$.
 
-- A multiple $(2 - i)(c + di) = (2c + d) + (2d - c)i$ goes to $[2c + d + 4d - 2c] = [5d] = [0]$.
-- Conversely, if $a + 2b = 5d$ for an integer $d$, put $c = 2d - b$. Then $2c + d = 5d - 2b = a$ and $2d - c = b$, so $a + bi = (2 - i)(c + di)$.
+- A multiple $(2 - \omega)(c + d\omega) = (2c + d) + (3d - c)\omega$ goes to $[2c + d + 6d - 2c] = [7d] = [0]$.
+- Conversely, if $a + 2b = 7d$ for an integer $d$, put $c = 3d - b$. Then $2c + d = 7d - 2b = a$ and $3d - c = b$, so $a + b\omega = (2 - \omega)(c + d\omega)$.
 
-The multiples of $2 - i$ include $i(2 - i) = 1 + 2i$. Every multiple $(2 - i)(c + di) = c(2 - i) + d(1 + 2i)$ is an integer combination of these two, which is the square grid of the figure. The set of elements a homomorphism sends to 0 is its **kernel**. Kernels are taken up in the unit on [[ideals-and-quotient-rings|Ideals and Quotient Rings]], and the [[first-isomorphism-theorem-for-rings|first isomorphism theorem]] turns the map $g$ into an isomorphism between $\mathbb{Z}_5$ and the Gaussian integers modulo $2 - i$.
+The multiples of $2 - \omega$ include $\omega(2 - \omega) = 2\omega - \omega^2 = 1 + 3\omega$. Every multiple $(2 - \omega)(c + d\omega) = c(2 - \omega) + d(1 + 3\omega)$ is an integer combination of these two, which is the grid of the figure. The set of elements a homomorphism sends to 0 is its **kernel**. Kernels are taken up in the unit on [[ideals-and-quotient-rings|Ideals and Quotient Rings]], and the [[first-isomorphism-theorem-for-rings|first isomorphism theorem]] turns the map $g$ into an isomorphism between $\mathbb{Z}_7$ and the Eisenstein integers modulo $2 - \omega$.
 
 ### Maps that respect one operation but not the other
 
@@ -121,7 +121,7 @@ Here is the idea. Expand $(a + b)^p$ by the binomial theorem. Every term except 
 
 $$(a + b)^p = a^p + \sum_{k=1}^{p-1} \binom{p}{k} a^k b^{p-k} + b^p.$$
 
-For $0 < k < p$, the integer $\binom{p}{k}$ is divisible by $p$, as the binomial proof of $a^p \equiv a$ in [[fermats-little-theorem|Fermat's little theorem]] also shows. Indeed $p$ divides $p! = \binom{p}{k}\,k!\,(p - k)!$. Every factor of $k!\,(p - k)!$ is a positive integer less than $p$, so $p$ divides none of them, and by [[fundamental-theorem-of-arithmetic|Euclid's lemma]] it does not divide their product. Applying Euclid's lemma once more to $\binom{p}{k} \cdot k!\,(p - k)!$, the prime $p$ divides $\binom{p}{k}$. Writing $\binom{p}{k} = p\,m$, the term is $m \cdot p\,(a^k b^{p-k}) = 0$. So $(a + b)^p = a^p + b^p$. $\blacksquare$
+For $0 < k < p$, the integer $\binom{p}{k}$ is divisible by $p$; the binomial proof of $a^p \equiv a$ in [[fermats-little-theorem|Fermat's little theorem]] proves this. Writing $\binom{p}{k} = p\,m$, the term is $m \cdot p\,(a^k b^{p-k}) = 0$. So $(a + b)^p = a^p + b^p$. $\blacksquare$
 
 $\Phi$ is the **Frobenius map**. On $\mathbb{Z}_p$ it is the identity, which is [[fermats-little-theorem|Fermat's little theorem]] in the form $a^p = a$. On the field $\mathbb{Z}_3[i]$ with nine elements from [[integral-domains-and-fields]], it is not: since $i^3 = -i$,
 
@@ -148,7 +148,7 @@ The examples suggest some rules: every homomorphism so far sent 0 to 0 and negat
 
 (4) The image contains $0_S = f(0_R)$. If $f(a)$ and $f(b)$ are in the image, so are $f(a) - f(b) = f(a - b)$ and $f(a) f(b) = f(ab)$. By the [[subrings-and-direct-products|subring test]], $f(R)$ is a subring. If $R$ is commutative, then $f(a)f(b) = f(ab) = f(ba) = f(b)f(a)$. $\blacksquare$
 
-Parts (1), (2) and (4) are the course text's Theorem 3.10 and Corollary 3.11, and Judson lists (1) and the commutativity statement in Proposition 16.3.3. For the map $g$ above, part (1) is $g(0) = [0]$, and part (2) is $g(-i) = [-2] = -g(i)$.
+Parts (1), (2) and (4) are the course text's Theorem 3.10 and Corollary 3.11, and Judson lists (1) and the commutativity statement in Proposition 16.3.3. For the map $g$ above, part (1) is $g(0) = [0]$, and part (2) is $g(-\omega) = [-2] = -g(\omega)$.
 
 ### The identity
 
@@ -173,7 +173,7 @@ What can be said is that a homomorphism onto $S$ carries an identity along. The 
 
 (2) $f(u) f(u^{-1}) = f(uu^{-1}) = f(1_R) = 1_S$, and likewise $f(u^{-1}) f(u) = 1_S$. So $f(u)$ is a unit with inverse $f(u^{-1})$. $\blacksquare$
 
-Part (1) applies to the map $g$ from the Gaussian integers onto $\mathbb{Z}_5$, which sends 1 to $[1]$, and part (2) is the calculation $g(-i) = g(i)^{-1}$ above. The course text states (2) for onto homomorphisms, where (1) supplies $f(1_R) = 1_S$. The corner map above shows that (2) needs its hypothesis: it sends the unit 1 to $E$, which is not a unit.
+Part (1) applies to the map $g$ from the Eisenstein integers onto $\mathbb{Z}_7$, which sends 1 to $[1]$, and part (2) is the calculation $g(\omega^2) = g(\omega)^{-1}$ above. The course text states (2) for onto homomorphisms, where (1) supplies $f(1_R) = 1_S$. The corner map above shows that (2) needs its hypothesis: it sends the unit 1 to $E$, which is not a unit.
 
 ### Homomorphisms out of the integers
 

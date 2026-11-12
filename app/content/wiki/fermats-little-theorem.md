@@ -79,7 +79,11 @@ The hypothesis $p \nmid a$ cannot be dropped from the statement $a^{p-1} \equiv 
 
 Here is the idea. The statement holds for $a = 0$. Expanding $(a + 1)^p$ by the binomial theorem, every term except $a^p$ and 1 carries a binomial coefficient divisible by $p$, so if the statement holds for $a$ it holds for $a + 1$. It climbs from 0 to every positive integer, and congruence carries it to the negative ones. For $p = 7$ the middle coefficients are $7, 21, 35, 35, 21, 7$, all multiples of 7.
 
-*Proof.* First, $p$ divides $\binom{p}{k}$ whenever $0 < k < p$. Indeed $p! = \binom{p}{k}\, k!\, (p - k)!$, and $p$ divides $p!$. Every factor of $k!\,(p - k)!$ is a positive integer less than $p$, so by [[fundamental-theorem-of-arithmetic|Euclid's lemma]] $p$ does not divide their product, and Euclid's lemma once more gives $p \mid \binom{p}{k}$.
+*Proof.* First, $p$ divides $\binom{p}{k}$ whenever $0 < k < p$. Count the ways to choose a committee of $k$ people from $p$ and then a chair from the committee. Choosing the committee first gives $k\binom{p}{k}$; choosing the chair first, from all $p$ people, and then the other $k - 1$ members from the remaining $p - 1$ gives $p\binom{p-1}{k-1}$. So
+
+$$k\binom{p}{k} = p\binom{p - 1}{k - 1},$$
+
+and $p$ divides $k\binom{p}{k}$. Since $0 < k < p$, the prime $p$ does not divide $k$, and [[fundamental-theorem-of-arithmetic|Euclid's lemma]] gives $p \mid \binom{p}{k}$. For $p = 7$ and $k = 3$ the identity reads $3 \cdot 35 = 105 = 7 \cdot 15$.
 
 Next, induction on $a \ge 0$. For $a = 0$, $0^p = 0$. Suppose $a^p \equiv a \pmod p$. By the binomial theorem,
 

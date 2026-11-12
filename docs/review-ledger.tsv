@@ -253,3 +253,13 @@ date	page	pass	reviewer	checks	verdict	notes
 2026-11-12	topic-models-beyond-lda	prose-1	agent:rollout	teaching-structure checklist; independent review	revise	opening on the boat search, map, 3 checks (smoothing, NMF-KL shares pLSA's solutions with local-optimum caveat, Eckart-Young), course look-back closing
 2026-11-12	how-this-search-works	refresh-1	agent:rollout		pass	corpus numbers refreshed from the script (index sizes, df/IDF, worked BM25F 7.877, (mu,lambda)-ES rank 2nd, export 3.99/1.52 MB, 41 bonus-dependent titles); score-breakdown figure regenerated
 2026-11-12	how-the-content-analysis-tools-work	refresh-1	agent:rollout		pass	numbers refreshed from the Nov 12 analysis run (Porter inventory/links, refs, lint, overlap, terms, summary table); Porter overlap example and ledger status updated
+2026-11-12	definition-of-a-ring	integrity-1	agent:sweep		pass	non-ring examples (Ex 3.1.A.1(b), 3.2.16 shapes) replaced by subsets under union/intersection; script re-run
+2026-11-12	basic-properties-of-rings	integrity-1	agent:sweep		pass	(A+B)^2 matrix instance (Asn 7 Q8c) replaced by (AB)^2 vs A^2B^2; unit-not-zero-divisor proof via left-multiplication bijection; script re-run
+2026-11-12	units-and-zero-divisors-in-zn	integrity-1	agent:sweep		pass	sum-of-units check (Ex 3.2.16 counterexample) replaced by inverse-of-negative check; script re-run
+2026-11-12	fermats-little-theorem	integrity-1	agent:sweep		pass	p | C(p,k) proved by committee-and-chair identity (Ex 1.3.25 kept as needed proposition); script re-run
+2026-11-12	ring-homomorphisms	integrity-1	agent:sweep		pass	Z[i]->Z_5 kernel (2-i) (Ex 6.3.24) replaced by Z[w]->Z_7 kernel (2-w), new figure eisenstein-mod-7.svg; binomial re-proof replaced by link; opening attribution clarified
+2026-11-12	ideals-and-principal-ideal-domains	integrity-1	agent:sweep		pass	principal-ideal example switched to multiples of 2 - w in Z[w] to match ring-homomorphisms
+2026-11-12	ideals-and-quotient-rings	integrity-1	agent:sweep		pass	overview updated for the Eisenstein map
+2026-11-12	ring-homomorphisms-and-the-chinese-remainder-theorem	integrity-1	agent:sweep		pass	summary and article list updated for the Eisenstein map
+2026-11-12	subgroups-and-cyclic-groups	integrity-1	agent:sweep		pass	positive-integers example (Ex 7.2.39b answer) replaced by nonnegative powers of 2 in Q^x; script re-run
+2026-11-12	chinese-remainder-theorem	integrity-1	agent:sweep		pass	RSA section: clause and link to fermats-little-theorem for the reduced exponents

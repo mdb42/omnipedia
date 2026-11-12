@@ -44,26 +44,42 @@ print('  Z_n -> Z_d, [a] -> [a], for every n <= 30 and divisor d >= 2 of n (%d p
                                 for n, d in pairs for a in range(n) for b in range(n)))
 print('  Z_6 -> Z_4: 0 and 6 are the same class mod 6 but 0 mod 4 =', 0 % 4, ', 6 mod 4 =', 6 % 4)
 
-print('\n== Z[i] -> Z_5, a + bi -> a + 2b')
-g = lambda a, b: (a + 2 * b) % 5
-gmul = lambda a, b, c, d: (a * c - b * d, a * d + b * c)
-print('  2^2 mod 5 =', 4, '= -1 mod 5; also 3^2 mod 5 =', 9 % 5)
+print('\n== Z[w] -> Z_7, a + bw -> a + 2b, w = (-1 + sqrt(-3))/2, w^2 = -1 - w')
+# The integrity sweep (November 2026) replaced the map Z[i] -> Z_5 with this one.
+import cmath
+w = complex(-0.5, 3 ** 0.5 / 2)
+g = lambda a, b: (a + 2 * b) % 7
+# (a + bw)(c + dw) = ac + (ad + bc)w + bd w^2 = (ac - bd) + (ad + bc - bd)w
+emul = lambda a, b, c, d: (a * c - b * d, a * d + b * c - b * d)
+print('  w^2 + w + 1 =', abs(w * w + w + 1) < 1e-12, '(= 0 up to rounding); w^3 =', w ** 3)
+print('  2^2 + 2 + 1 =', 4 + 2 + 1, '= 0 mod 7; 2^2 mod 7 =', 4, '= -1 - 2 mod 7:', (-1 - 2) % 7 == 4)
+print('  product formula agrees with complex arithmetic:',
+      all(abs((a + b * w) * (c + d * w) - (lambda x, y: x + y * w)(*emul(a, b, c, d))) < 1e-9
+          for a, b, c, d in product(range(-3, 4), repeat=4)))
 R = range(-6, 7)
 print('  respects + and x for |a|,|b|,|c|,|d| <= 6:',
-      all(g(a + c, b + d) == (g(a, b) + g(c, d)) % 5 and g(*gmul(a, b, c, d)) == g(a, b) * g(c, d) % 5
+      all(g(a + c, b + d) == (g(a, b) + g(c, d)) % 7 and g(*emul(a, b, c, d)) == g(a, b) * g(c, d) % 7
           for a, b, c, d in product(R, repeat=4)))
-p = gmul(2, 3, 4, -1)
-print('  (2 + 3i)(4 - i) =', p, '-> ', g(*p), ';  g(2 + 3i) =', g(2, 3), ', g(4 - i) =', g(4, -1),
-      ', product mod 5 =', g(2, 3) * g(4, -1) % 5)
-print('  g(i) =', g(0, 1), ', g(-i) =', g(0, -1), ', product =', g(0, 1) * g(0, -1) % 5)
-print('  g(2 - i) =', g(2, -1), ', g(1 + 2i) =', g(1, 2), ', (2 - i)(2 + i) =', gmul(2, -1, 2, 1),
-      ', i(2 - i) =', gmul(0, 1, 2, -1))
-ker = [(a, b) for a in range(-3, 4) for b in range(-3, 4) if g(a, b) == 0]
-print('  points with |a|,|b| <= 3 sent to 0:', ker)
-print('  every such point is an integer combination of 2 - i and 1 + 2i:',
-      all(any(gmul(2, -1, s, t) == (a, b) for s in range(-5, 6) for t in range(-5, 6)) for a, b in ker))
-print('  the other choice, i -> 3: a + 3b also respects x:',
-      all((a + 3 * b) * (c + 3 * d) % 5 == (lambda x, y: (x + 3 * y) % 5)(*gmul(a, b, c, d))
+print('  difference of the two product classes is 7bd (symbolic check on the grid):',
+      all((a * c - b * d) + 2 * (a * d + b * c - b * d) - (a + 2 * b) * (c + 2 * d) == -7 * b * d
+          for a, b, c, d in product(range(-4, 5), repeat=4)))
+p = emul(2, 3, 1, -1)
+print('  (2 + 3w)(1 - w) =', p, '-> ', g(*p), ';  g(2 + 3w) =', g(2, 3), ', g(1 - w) =', g(1, -1),
+      ', product mod 7 =', g(2, 3) * g(1, -1) % 7)
+print('  w^2 = -1 - w; w * w^2 =', emul(0, 1, -1, -1), '(= 1)')
+print('  g(w) =', g(0, 1), ', g(w^2) = g(-1 - w) =', g(-1, -1), ', product =', g(0, 1) * g(-1, -1) % 7)
+print('  g(-w) =', g(0, -1), '= -g(w):', g(0, -1) == (-g(0, 1)) % 7)
+print('  g(2 - w) =', g(2, -1), ', w(2 - w) =', emul(0, 1, 2, -1), ', g(1 + 3w) =', g(1, 3))
+print('  norm N(a + bw) = a^2 - ab + b^2 of 2 - w:', 4 + 2 + 1)
+ker = [(a, b) for a in range(-4, 5) for b in range(-4, 5) if g(a, b) == 0]
+print('  points with |a|,|b| <= 4 sent to 0:', ker)
+print('  each is (2 - w)(c + dw) with c = 3d - b, d = (a + 2b)/7:',
+      all(emul(2, -1, 3 * ((a + 2 * b) // 7) - b, (a + 2 * b) // 7) == (a, b) for a, b in ker))
+print('  multiples of 2 - w are sent to 0:', all(g(*emul(2, -1, c, d)) == 0 for c, d in product(R, repeat=2)))
+print('  (2 - w)(c + dw) = c(2 - w) + d(1 + 3w):',
+      all(emul(2, -1, c, d) == (2 * c + d, -c + 3 * d) for c, d in product(R, repeat=2)))
+print('  the other choice, w -> 4 (4^2 + 4 + 1 = 21): a + 4b also respects x:',
+      all((a + 4 * b) * (c + 4 * d) % 7 == (lambda x, y: (x + 4 * y) % 7)(*emul(a, b, c, d))
           for a, b, c, d in product(range(-4, 5), repeat=4)))
 
 print('\n== Non-homomorphisms on 2x2 real matrices')
@@ -152,10 +168,14 @@ print('  matrices M in {0, I, A, I + A} with M^2 = M + I:',
 f2 = {(0, 0): Z, (1, 0): I, (0, 1): IA, (1, 1): A}
 print('  a + b*alpha -> aI + b(I + A) respects + and x:',
       all(f2[qadd(u, v)] == madd(f2[u], f2[v]) and f2[qmul(u, v)] == mmul(f2[u], f2[v]) for u in Q for v in Q))
-for n in (7, 13):
-    cs = [c for c in range(n) if (c * c + 1) % n == 0]
-    ok = all((((a * e - b * d) + c * (a * d + b * e)) - (a + c * b) * (e + c * d)) % n == 0
+for n in (5, 13):
+    vals = [(c * c + c + 1) % n for c in range(n)]
+    cs = [c for c in range(n) if vals[c] == 0]
+    ok = all((((a * e - b * d) + c * (a * d + b * e - b * d)) - (a + c * b) * (e + c * d)) % n == 0
              for c in cs for a, b, d, e in product(range(-3, 4), repeat=4))
-    print('  Z_%d: c with c^2 = -1:' % n, cs, '; squares:', sorted({x * x % n for x in range(n)}),
-          '; a + bi -> [a + cb] respects x for those c:', ok)
+    bad = all(any((((a * e - b * d) + c * (a * d + b * e - b * d)) - (a + c * b) * (e + c * d)) % n != 0
+                  for a, b, d, e in product(range(-3, 4), repeat=4)) for c in range(n) if c not in cs)
+    print('  Z_%d: c^2 + c + 1 for c = 0..%d:' % (n, n - 1), vals, '; roots:', cs,
+          '; a + bw -> [a + cb] respects x for the roots:', ok, '; and fails for every other c:', bad)
+print('  13 = 3^2 + 3 + 1 =', 9 + 3 + 1, '; 9^2 + 9 + 1 =', 81 + 9 + 1, '= 7 * 13')
 print('  dual numbers: (2 + e)^3 = 8 + 12e:', imul(imul(M(2, 1), M(2, 1)), M(2, 1)))
