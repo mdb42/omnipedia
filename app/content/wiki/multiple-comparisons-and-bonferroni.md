@@ -119,7 +119,7 @@ Holm's procedure makes the same decisions as Bonferroni's here, by a margin of 0
 
 The Bonferroni and Holm procedures use only the union bound and so must allow for the worst case. For the specific family of all pairwise comparisons among $k$ means, the exact distribution of the largest comparison is known, and a procedure built on it, due to John Tukey, holds the family-wise error rate at or below $\alpha$ for any means, and at exactly $\alpha$ when the means are all equal and the group sizes are equal.
 
-**The studentized range.** Let $Z_1, \ldots, Z_k$ be independent standard normal variables, and let $S$ be independent of them, with $\nu S^2$ chi-squared on $\nu$ degrees of freedom. The **studentized range** is
+**The studentized range.** Let $Z_1, \ldots, Z_k$ be independent standard normal variables, and let $S$ be independent of them, with $\nu S^2$ chi-squared on $\nu$ degrees of freedom (the distribution is defined in [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]]). The **studentized range** is
 
 $$Q = \frac{\max_i Z_i - \min_i Z_i}{S},$$
 

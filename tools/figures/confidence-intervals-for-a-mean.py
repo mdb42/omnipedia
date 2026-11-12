@@ -26,17 +26,39 @@ def out(fig, name):
 
 
 def densities():
+    """Left: the whole curves. Right: the upper tail magnified, labeled with the
+    two-sided probability beyond +/-1.96 for each curve, which is the point of the figure."""
     g = np.array(D['grid'])
-    fig, ax = new(7, 3.6)
-    ax.plot(g, D['pdf_normal'], color=C.text, linewidth=2, label='standard normal')
-    styles = {'9': (C.series[2], 'solid'), '4': (C.series[0], (0, (6, 3))), '1': (C.series[1], (0, (2, 2)))}
-    for df, (col, ls) in styles.items():
-        ax.plot(g, D['pdf_t'][df], color=col, linestyle=ls, linewidth=1.8, label=f't, {df} df')
-    ax.legend(loc='upper right', fontsize=11, handlelength=3)
-    ax.set_xlim(-5, 5)
-    ax.set_ylim(0, 0.43)
+    fig, (ax, az) = new(7.4, 3.6, ncols=2, gridspec_kw={'width_ratios': [1.15, 1]})
+    curves = [('normal', 'standard normal', C.text, 'solid', D['pdf_normal']),
+              ('9', 't, 9 df', C.series[2], 'solid', D['pdf_t']['9']),
+              ('4', 't, 4 df', C.series[0], (0, (6, 3)), D['pdf_t']['4']),
+              ('1', 't, 1 df', C.series[1], (0, (2, 2)), D['pdf_t']['1'])]
+    for key, label, col, ls, y in curves:
+        ax.plot(g, y, color=col, linestyle=ls, linewidth=2 if key == 'normal' else 1.8, label=label)
+    ax.legend(loc='upper left', fontsize=10, handlelength=2.6, borderaxespad=0.2)
+    ax.set_xlim(-4.5, 4.5)
+    ax.set_ylim(0, 0.52)
     ax.set_xlabel('value')
     ax.set_ylabel('density')
+    ax.set_title('the whole curve', fontsize=11)
+    tail = g >= 1.96
+    for key, label, col, ls, y in curves:
+        y = np.array(y)
+        az.plot(g, y, color=col, linestyle=ls, linewidth=2 if key == 'normal' else 1.8)
+    az.fill_between(g[tail], 0, np.array(D['pdf_normal'])[tail], color=C.text, alpha=0.12, linewidth=0)
+    az.axvline(1.96, color=C.muted, linewidth=1, linestyle=':')
+    az.set_xticks([1.96, 3, 4, 5])
+    az.set_xticklabels(['1.96', '3', '4', '5'])
+    ypos = {'normal': 0.031, '9': 0.038, '4': 0.045, '1': 0.052}
+    for key, label, col, ls, y in curves:
+        name = 'normal' if key == 'normal' else f't, {key} df'
+        az.text(3.35, ypos[key], f"{name}: {D['tails'][key]:.3f}", color=col, fontsize=10, va='center')
+    az.text(3.35, 0.061, 'P(|value| > 1.96)', color=C.text, fontsize=10)
+    az.set_xlim(1.5, 5)
+    az.set_ylim(0, 0.075)
+    az.set_xlabel('value (upper tail)')
+    az.set_title('the tail, magnified', fontsize=11)
     out(fig, 't-densities.svg')
 
 

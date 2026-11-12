@@ -111,7 +111,7 @@ Dividing,
 
 $$z^2 = \frac{(ad - bc)^2}{n_1^2 n_2^2}\cdot\frac{N n_1 n_2}{m_1 m_2} = \frac{N(ad - bc)^2}{n_1 n_2 m_1 m_2} = X^2.$$
 
-The two statistics are equal for every $2 \times 2$ table. Their reference distributions match as well: the chi-squared distribution with one degree of freedom is by definition the distribution of the square of a standard normal variable, so $P(\chi^2_1 \ge z^2) = P(|Z| \ge |z|)$, and the two-sided $z$ test and the chi-square test give identical $p$-values. The $z$ form has two advantages: it shows the direction of the difference, and it allows a one-sided test. The chi-square form generalizes to tables with more rows or columns, where several proportions are compared at once.
+The two statistics are equal for every $2 \times 2$ table. Their reference distributions match as well: the chi-squared distribution with one degree of freedom is by definition the distribution of the square of a standard normal variable ([[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]] defines the chi-squared family), so $P(\chi^2_1 \ge z^2) = P(|Z| \ge |z|)$, and the two-sided $z$ test and the chi-square test give identical $p$-values. The $z$ form has two advantages: it shows the direction of the difference, and it allows a one-sided test. The chi-square form generalizes to tables with more rows or columns, where several proportions are compared at once.
 
 ## Small samples: Yates' correction and Fisher's exact test
 
