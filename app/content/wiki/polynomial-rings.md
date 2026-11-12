@@ -13,13 +13,17 @@ of degree $3 + 2 = 5$, as school algebra predicts. Now do the same multiplicatio
 
 $$3x^4 + 11x^3 + 2x^2 + 7x + 1,$$
 
-of degree 4. Worse, in the same setting $(3x)(4x^2 + 8) = 12x^3 + 24x = 0$: two nonzero polynomials have product zero. Both effects come from the coefficients. $\mathbb{Z}_{12}$ has [[units-and-zero-divisors-in-zn|zero divisors]], and polynomials over it inherit them.
+of degree 4. Worse, in the same setting $(3x)(4x^2 + 8) = 12x^3 + 24x = 0$: two nonzero polynomials have product zero. Both effects come from the coefficients. $\mathbb{Z}_{12}$ has [[units-and-zero-divisors-in-zn|zero divisors]], and polynomials over it inherit them. So which rules of school algebra survive when the coefficients come from an arbitrary ring, and what decides it?
 
-This article sets up polynomials with coefficients in an arbitrary ring and proves the facts that the rest of the unit depends on: that the polynomials form a ring, how degrees behave under multiplication and why the answer depends on whether the coefficients form an [[integral-domains-and-fields|integral domain]], which polynomials have inverses, and what it means to substitute a number for $x$. It is the first article of [[polynomial-arithmetic|Polynomial Arithmetic]], the unit of the MTH 532 notes that corresponds to Chapter 4 of the course text, and it covers the first half of §4.1 (Hungerford, 2014, Theorems 4.1 to 4.5). The [[definition-of-a-ring|definition of a ring]] gave polynomial rings as an example without proof; here the proof is given.
+A **polynomial ring** $R[x]$ is the set of polynomials with coefficients in a ring $R$, added and multiplied by the familiar rules. The [[definition-of-a-ring|definition of a ring]] listed polynomial rings as an example without proof; here the proof is given.
+
+First we say what $x$ is, by defining a polynomial as its list of coefficients, and prove that the lists form a ring. Next we find that the degree of a product behaves as expected exactly when the coefficients form an [[integral-domains-and-fields|integral domain]], and that decides which polynomials have inverses. Finally we substitute numbers for $x$, and see why a polynomial is not the same thing as its function.
+
+This is the first article of [[polynomial-arithmetic|Polynomial Arithmetic]], the unit of the MTH 532 notes that corresponds to Chapter 4 of the course text. It covers the first half of §4.1 (Hungerford, 2014, Theorems 4.1 to 4.5).
 
 ## What is $x$?
 
-A polynomial is usually written $a_0 + a_1 x + a_2 x^2 + \cdots + a_n x^n$, and the question of what $x$ is tends to be skipped. It is not a number: two polynomials are equal when their coefficients agree, not when they agree at every number, and the last section of this article shows that the two notions differ. Nor is it an element of the coefficient ring. The clean way to answer the question is to notice that a polynomial is determined by its list of coefficients, and to take the list itself as the definition. The letter $x$ then becomes a name for one particular list.
+A polynomial is usually written $a_0 + a_1 x + a_2 x^2 + \cdots + a_n x^n$, and the question of what $x$ is tends to be skipped. It is not a number. Two polynomials are equal when their coefficients agree, not when they agree at every number, and the last section of this article shows that the two notions differ. Nor is it an element of the coefficient ring. The clean answer starts from the observation that a polynomial is determined by its list of coefficients. We take the list itself as the definition, and the letter $x$ becomes a name for one particular list.
 
 Throughout, $R$ is a ring in the sense of the [[definition-of-a-ring|ring axioms]]; it need not be commutative or have an identity unless that is stated.
 
@@ -55,9 +59,11 @@ $$(a_0, a_1, \ldots, a_n, 0, \ldots) = a_0 + a_1 x + a_2 x^2 + \cdots + a_n x^n,
 
 and since sequences are equal only when they agree term by term, the coefficients in such an expression are uniquely determined. This recovers the usual notation, together with the rule that two polynomials are equal exactly when their coefficients are. For example, $2x^3 - x + 5$ in $\mathbb{Z}[x]$ is the sequence $(5, -1, 0, 2, 0, 0, \ldots)$. Writing the variable $x$ as a list removes any mystery about it, at the price of a little notation that is never needed again.
 
-When $R$ has no identity, the sequence $(0, 1, 0, \ldots)$ is not available, because 1 is not, but the expression $a_0 + a_1 x + \cdots + a_n x^n$ is still used as a name for the sequence $(a_0, \ldots, a_n, 0, \ldots)$. The course text takes a different route to the same ring: it asserts that every ring $R$ sits inside a larger ring containing an element $x$ that commutes with $R$ and satisfies no relations, and gives the construction in an appendix (Hungerford, 2014, Theorem 4.1). Judson (2026, §17.1) uses the formal expressions directly, for commutative rings with identity.
+When $R$ has no identity, the sequence $(0, 1, 0, \ldots)$ is not available, because 1 is not. Even so, the expression $a_0 + a_1 x + \cdots + a_n x^n$ is still used as a name for the sequence $(a_0, \ldots, a_n, 0, \ldots)$. The course text takes a different route to the same ring: it asserts that every ring $R$ sits inside a larger ring containing an element $x$ that commutes with $R$ and satisfies no relations, and gives the construction in an appendix (Hungerford, 2014, Theorem 4.1). Judson (2026, §17.1) uses the formal expressions directly, for commutative rings with identity.
 
 ## Polynomials form a ring
+
+Do the definitions obey the ring axioms? Addition works one coefficient at a time, so the real content is that convolution is associative and distributive. The idea: both bracketings of $fgh$ give, as the coefficient of $x^k$, the sum of $a_s b_t c_j$ over all $s + t + j = k$.
 
 **Theorem.** Let $R$ be a ring. Then $R[x]$, with the addition and multiplication above, is a ring. In addition:
 
@@ -90,11 +96,15 @@ So $R[x]$ is a ring.
 
 The script for this article checks the ring laws by brute force in one small case: in $\mathbb{Z}_3[x]$ there are 27 polynomials of degree at most 2, and multiplication is associative, distributive and commutative on all $27^3 = 19{,}683$ triples of them. The proof, not the check, is what covers polynomials of every degree. Judson (2026, Theorem 17.1.3) proves the ring axioms for a commutative ring with identity.
 
+So $\mathbb{Z}_{12}[x]$ is a perfectly good ring. Why, then, did the degree drop in the opening example?
+
 ## Degree
 
 **Definition.** Let $f = a_0 + a_1 x + \cdots + a_n x^n$ be a nonzero polynomial with $a_n \neq 0$. The integer $n$ is the **degree** of $f$, written $\deg f$, and $a_n$ is its **leading coefficient**. When $R$ has an identity, $f$ is **monic** if its leading coefficient is 1. The zero polynomial has no degree.
 
 The nonzero constants are exactly the polynomials of degree 0. Leaving the zero polynomial without a degree avoids a special case in every formula below; some books assign it degree $-\infty$ instead, with the conventions $-\infty + n = -\infty$ and $-\infty < n$, which lets the formulas hold without exception (Judson, 2026, §17.1, takes this route).
+
+The answer is that only one product of coefficients can reach the top position of a product, the product of the two leading coefficients. If that one product is 0, the top term vanishes.
 
 **Proposition.** Let $f$ and $g$ be nonzero polynomials in $R[x]$, of degrees $m$ and $n$, with leading coefficients $a_m$ and $b_n$.
 
@@ -103,7 +113,7 @@ The nonzero constants are exactly the polynomials of degree 0. Leaving the zero 
 
 *Proof.* (1) Every coefficient of $f + g$ beyond position $\max(m, n)$ is $0 + 0$. (2) The closure argument above showed that the coefficients of $fg$ beyond position $m + n$ vanish. In position $m + n$, the sum $\sum_{i+j = m+n} a_i b_j$ has a term with $i > m$ or $j > n$, which is 0, except for the single term $i = m$, $j = n$. So the coefficient is $a_m b_n$, and the degree is $m + n$ exactly when it is nonzero. $\blacksquare$
 
-In (1), the inequality is an equality whenever $m \neq n$, since then the leading coefficient of the longer polynomial survives. It can be strict only when the degrees are equal and the leading coefficients add to 0. In (2), the product of the leading coefficients decides everything, and that is where the coefficient ring matters.
+In (1), the inequality is an equality whenever $m \neq n$, since then the leading coefficient of the longer polynomial survives. It can be strict only when the degrees are equal and the leading coefficients add to 0. In (2), the product of the leading coefficients decides everything, and that is where the coefficient ring matters. If the coefficient ring has no zero divisors, that product is never 0.
 
 **Theorem.** Let $R$ be an integral domain. If $f$ and $g$ are nonzero polynomials in $R[x]$, then $fg \neq 0$ and
 
@@ -115,11 +125,15 @@ Consequently $R[x]$ is an integral domain. Conversely, if $R[x]$ is an integral 
 
 This is Hungerford's Theorem 4.2 and Corollary 4.3, and Judson's Proposition 17.1.4. The opening example shows both halves of the picture. In $\mathbb{Z}[x]$, an integral domain, the degrees add: $3 + 2 = 5$. In $\mathbb{Z}_{12}[x]$ they do not, because the leading coefficients 3 and 4 are zero divisors in $\mathbb{Z}_{12}$, and the nonzero polynomials $3x$ and $4x^2 + 8$ are zero divisors in $\mathbb{Z}_{12}[x]$.
 
+**Check your understanding.** $\mathbb{Z}_{12}$ is not an integral domain. Can the product of $5x^2 + 1$ with some nonzero polynomial in $\mathbb{Z}_{12}[x]$ have degree less than expected?
+
+It cannot. By the proposition, only the product $5c$ matters, where $c \neq 0$ is the leading coefficient of the other factor. Since $5 \cdot 5 = 25 = 1$ in $\mathbb{Z}_{12}$, $5c = 0$ would give $c = 5 \cdot 5c = 0$. For instance $(5x^2 + 1)(3x + 2) = 3x^3 + 10x^2 + 3x + 2$ keeps degree 3. A leading coefficient 4 would behave differently, since $4 \cdot 3 = 0$. What matters is the leading coefficient, not the whole ring, and the [[polynomial-division-algorithm|next article]] builds its division algorithm on this observation.
+
 The formula is the polynomial counterpart of a fact about integers that the [[divisibility-and-the-euclidean-algorithm|laws of divisibility]] used repeatedly: if $b = ak$ with $b \ne 0$, then $\lvert a \rvert \le \lvert b \rvert$. For polynomials over an integral domain, if $g = fh$ with $g \neq 0$, then $\deg f \le \deg f + \deg h = \deg g$. Degree plays the part of absolute value, and the next two articles lean on it at every step.
 
 ## Units
 
-The [[basic-properties-of-rings|units]] of a ring are its elements with multiplicative inverses. In $\mathbb{Z}$ they are $\pm 1$, and in a field they are all the nonzero elements. Polynomial rings over integral domains behave like $\mathbb{Z}$: almost nothing is invertible.
+The [[basic-properties-of-rings|units]] of a ring are its elements with multiplicative inverses. In $\mathbb{Z}$ they are $\pm 1$, and in a field they are all the nonzero elements. Polynomial rings over integral domains behave like $\mathbb{Z}$: almost nothing is invertible. The reason is the degree formula. Multiplying never lowers the degree, and the identity 1 has degree 0, so a polynomial of positive degree can never multiply to 1.
 
 **Theorem.** Let $R$ be an integral domain. A polynomial $f \in R[x]$ is a unit of $R[x]$ if and only if $f$ is a constant polynomial that is a unit of $R$.
 
@@ -135,27 +149,33 @@ The third corollary follows from the second, because $x$ has degree 1 and so is 
 
 ### When the coefficients have zero divisors
 
-The degree argument needs an integral domain, and without one the conclusion fails. In $\mathbb{Z}_{25}[x]$,
+What if the coefficients are not an integral domain? The degree argument breaks, and so does the conclusion. Return to $\mathbb{Z}_{12}$, where the opening example lost a degree. There
 
-$$(1 + 5x)(1 + 20x) = 1 + 25x + 100x^2 = 1,$$
+$$(5 + 6x)^2 = 25 + 60x + 36x^2 = 1,$$
 
-because 25 and 100 are 0 in $\mathbb{Z}_{25}$. So $1 + 5x$ is a unit of degree 1, and the degrees of a polynomial and its inverse add to 2, not 0. The source of the inverse is that $5^2 = 0$ in $\mathbb{Z}_{25}$, so the term $5x$ is "small" in a sense that has no counterpart in an integral domain. Over $\mathbb{Z}$ the same computation gives $(1 + 5x)(1 - 5x) = 1 - 25x^2$, which is not 1, and by the theorem $1 + 5x$ has no inverse in $\mathbb{Z}[x]$.
+because $25 = 1$ while 60 and 36 are 0 in $\mathbb{Z}_{12}$. So $5 + 6x$ is a unit of degree 1, its own inverse, and the degrees of a polynomial and its inverse add to 2, not 0. Two facts about the coefficients combine here. The constant term 5 is a unit of $\mathbb{Z}_{12}$, and the coefficient 6 has $6^2 = 0$, so the term $6x$ is "small" in a sense that has no counterpart in an integral domain. Over $\mathbb{Z}$ the same square is $25 + 60x + 36x^2$, of degree 2 as the theorem predicts, and by the theorem $5 + 6x$ has no inverse in $\mathbb{Z}[x]$.
 
 ### Polynomials and power series
 
-The integers allow one more contrast. A **formal power series** over $R$ is a sequence $(a_0, a_1, \ldots)$ with no finiteness condition, added and multiplied by the same rules; each coefficient of a product is still a finite sum. The formal power series form a ring $R[[x]]$ containing $R[x]$ (the proof above carries over word for word, without the closure step). In $\mathbb{Z}[[x]]$, the polynomial $1 - 2x$ has the inverse
+A second contrast removes the finiteness condition instead of the integral domain. A **formal power series** over $R$ is a sequence $(a_0, a_1, \ldots)$ with no finiteness condition, added and multiplied by the same rules; each coefficient of a product is still a finite sum. The formal power series form a ring $R[[x]]$ containing $R[x]$ (the proof above carries over word for word, without the closure step). In $\mathbb{Z}[[x]]$, the polynomial $1 - 2x$ has the inverse
 
 $$1 + 2x + 4x^2 + 8x^3 + \cdots = \sum_{k \ge 0} 2^k x^k,$$
 
-since multiplying by $1 - 2x$ cancels every term after the first: the coefficient of $x^k$ for $k \ge 1$ is $2^k - 2 \cdot 2^{k-1} = 0$. Any polynomial truncation of the series falls short. The script computes $(1 - 2x)(1 + 2x + \cdots + 2^7 x^7) = 1 - 256x^8$, which is not 1, and no polynomial does better, because $1 - 2x$ is not a unit of $\mathbb{Z}[x]$. Power series have more units because they are allowed to go on forever; polynomials are not, and the degree formula is the bookkeeping that enforces it. The geometric-series identity $1/(1 - r) = 1 + r + r^2 + \cdots$ holds here as an identity of formal series, with no question of convergence.
+since multiplying by $1 - 2x$ cancels every term after the first: the coefficient of $x^k$ for $k \ge 1$ is $2^k - 2 \cdot 2^{k-1} = 0$. Any polynomial truncation of the series falls short. The script computes $(1 - 2x)(1 + 2x + \cdots + 2^7 x^7) = 1 - 256x^8$, which is not 1, and no polynomial does better, because $1 - 2x$ is not a unit of $\mathbb{Z}[x]$. Power series have more units because they are allowed to go on forever. Polynomials are not, and the degree formula is the bookkeeping that enforces it. The geometric-series identity $1/(1 - r) = 1 + r + r^2 + \cdots$ holds here as an identity of formal series, with no question of convergence.
+
+**Check your understanding.** $1 - 2x$ has an inverse in $\mathbb{Z}[[x]]$. Does $2 - x$?
+
+It does not, and the obstacle is the constant term rather than the degree. The constant term of a product of series is the product of the constant terms, so an inverse $b_0 + b_1 x + \cdots$ would need $2 b_0 = 1$ in $\mathbb{Z}$. Over $\mathbb{Q}$, $2 - x$ has the inverse $\tfrac{1}{2} + \tfrac{1}{4}x + \tfrac{1}{8}x^2 + \cdots$, whose truncation at $x^7$ leaves $1 - \tfrac{1}{256}x^8$ (script).
 
 ## Evaluation
+
+So far $x$ has been a formal symbol. When can we substitute a number for it and still compute as usual?
 
 Let $R$ be commutative. For $f = a_0 + a_1 x + \cdots + a_n x^n$ in $R[x]$ and $c \in R$, the **value** of $f$ at $c$ is the element
 
 $$f(c) = a_0 + a_1 c + a_2 c^2 + \cdots + a_n c^n$$
 
-of $R$, obtained by replacing the indeterminate by $c$ and computing in $R$. Each polynomial thus defines a function $R \to R$, $c \mapsto f(c)$, called the **polynomial function** of $f$. Evaluation is useful because it respects the ring operations.
+of $R$, obtained by replacing the indeterminate by $c$ and computing in $R$. Each polynomial thus defines a function $R \to R$, $c \mapsto f(c)$, called the **polynomial function** of $f$. Evaluation is useful because it respects the ring operations. The idea of the proof: multiplying out $f(c)\,g(c)$ and collecting by powers of $c$ gives $(fg)(c)$, provided $c^i$ can be moved past $b_j$.
 
 **Theorem.** Let $R$ be a commutative ring, $f, g \in R[x]$ and $c \in R$. Then
 
@@ -171,7 +191,7 @@ The third equality uses $c^{i+j} = c^i c^j$ and commutativity, to move $c^i$ pas
 
 For example, with $f = x^2 - 3x + 1$ and $g = 2x + 5$ in $\mathbb{Z}[x]$ and $c = 4$: $f(4) = 5$ and $g(4) = 13$, while $(f + g)(4) = 18$ and $(fg)(4) = 65 = 5 \cdot 13$, computed by the script from the expanded product. In the language of a later unit, the theorem says that evaluation at $c$ is a [[ring-homomorphisms|ring homomorphism]] from $R[x]$ to $R$ (Judson, 2026, Theorem 17.1.5). It is what makes the remainder and factor theorems of [[irreducible-polynomials]] work.
 
-Commutativity is used, and without it the theorem fails. In $M_2(\mathbb{R})[x]$, the polynomials over the ring of $2 \times 2$ real matrices, the indeterminate commutes with every coefficient, so the constant polynomial $A$ times the polynomial $x$ is $Ax$. Take
+Commutativity is used, in the one step that moves $c^i$ past $b_j$, and without it the theorem fails. In $M_2(\mathbb{R})[x]$, the polynomials over the ring of $2 \times 2$ real matrices, the indeterminate commutes with every coefficient, so the constant polynomial $A$ times the polynomial $x$ is $Ax$. Take
 
 $$A = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}, \qquad B = \begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix}.$$
 
@@ -179,16 +199,22 @@ Evaluating $Ax$ at $B$ (coefficients written on the left) gives $AB = \begin{pma
 
 ## A polynomial is not its function
 
-Over a finite ring, different polynomials can define the same function. Take $f = x^5 - x$ in $\mathbb{Z}_5[x]$. It is not the zero polynomial: its coefficients of $x^5$ and $x$ are $1$ and $-1 = 4$. Yet its value at every element of $\mathbb{Z}_5$ is 0:
+The first section claimed that a polynomial and its function are different things. Here is the evidence: over a finite ring, different polynomials can define the same function. Counting shows that this must happen. There are only $5^5 = 3125$ functions from $\mathbb{Z}_5$ to itself, but infinitely many polynomials in $\mathbb{Z}_5[x]$, one for each finite list of coefficients, so infinitely many polynomials share each function that occurs.
+
+For a pair that can be seen, take $x^6$ and $x^2$ in $\mathbb{Z}_5[x]$. They are different polynomials, of degrees 6 and 2. Yet their values agree at every element of $\mathbb{Z}_5$:
 
 | $c$ | 0 | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|---|
-| $c^5$ in $\mathbb{Z}_5$ | 0 | 1 | 2 | 3 | 4 |
-| $f(c) = c^5 - c$ | 0 | 0 | 0 | 0 | 0 |
+| $c^2$ in $\mathbb{Z}_5$ | 0 | 1 | 4 | 4 | 1 |
+| $c^6$ in $\mathbb{Z}_5$ | 0 | 1 | 4 | 4 | 1 |
 
-This is [[fermats-little-theorem|Fermat's little theorem]], $c^p = c$ in $\mathbb{Z}_p$, for $p = 5$. So $x^5 - x$ and the zero polynomial define the same function on $\mathbb{Z}_5$, although they are different elements of $\mathbb{Z}_5[x]$. Counting shows that this must happen: there are only $5^5 = 3125$ functions from $\mathbb{Z}_5$ to itself, but infinitely many polynomials in $\mathbb{Z}_5[x]$, one for each finite list of coefficients, so infinitely many polynomials share each function that occurs.
+The reason is [[fermats-little-theorem|Fermat's little theorem]]: $c^4 = 1$ for every nonzero $c$ in $\mathbb{Z}_5$, so $c^6 = c^4 c^2 = c^2$, and at $c = 0$ both values are 0. So $x^6$ and $x^2$ define the same function on $\mathbb{Z}_5$, although they are different elements of $\mathbb{Z}_5[x]$, and their difference $x^6 - x^2$ is a nonzero polynomial whose function is 0.
 
-This is the reason for insisting that $x$ is an indeterminate and that polynomials are equal only when their coefficients are. Over $\mathbb{Q}$ the same polynomial $x^5 - x$ is far from the zero function, with values $0, 0, 30, 240$ at $0, 1, 2, 3$. Over an infinite field the two notions of equality agree: distinct polynomials always define distinct functions. The proof needs the fact that a nonzero polynomial of degree $n$ has at most $n$ roots, and it is given in [[irreducible-polynomials]]. The polynomial $x^p - x$ over $\mathbb{Z}_p$ returns there too, factored completely into linear factors.
+**Check your understanding.** $x^6 - x^2$ vanishes at all five elements of $\mathbb{Z}_5$. Does $x^3 - x$?
+
+It does not. Its values at $0, 1, 2, 3, 4$ are $0, 0, 1, 4, 0$; for example $2^3 - 2 = 6 = 1$ in $\mathbb{Z}_5$. In fact no nonzero cubic could vanish on all of $\mathbb{Z}_5$, since over a field it has at most three roots, as [[irreducible-polynomials]] proves.
+
+Pairs like $x^6$ and $x^2$ are the reason for insisting that $x$ is an indeterminate and that polynomials are equal only when their coefficients are. Over $\mathbb{Q}$ the same two polynomials are far apart: at 2 they take the values 64 and 4. Over an infinite field the two notions of equality agree: distinct polynomials always define distinct functions. The proof needs the fact that a nonzero polynomial of degree $n$ has at most $n$ roots, and it is given in [[irreducible-polynomials]]. The polynomial $x^p - x$, which vanishes on $\mathbb{Z}_p$ by the same theorem of Fermat, returns there too, factored completely into linear factors.
 
 ## Several indeterminates
 
@@ -201,6 +227,12 @@ The arithmetic of the coefficients still shows through. In $\mathbb{Z}[x, y]$, $
 - With coefficients in a field, polynomials can be divided with a remainder of smaller degree, and the theory of greatest common divisors carries over from the integers ([[polynomial-division-algorithm]]).
 - Irreducible polynomials, which play the part of primes, and the connection between roots and linear factors are the subject of [[irreducible-polynomials]].
 - The quotient rings $F[x]/(p(x))$ built from an irreducible $p(x)$ are new fields ([[finite-fields-and-field-extensions]]), and evaluation at a number is the leading example of a [[ring-homomorphisms|ring homomorphism]].
+
+## What we have learned
+
+A polynomial over $R$ is its list of coefficients, and the lists form a ring $R[x]$. Everything about degree comes down to the product of the leading coefficients. Over an integral domain it is never 0, so degrees add, $R[x]$ is an integral domain, and only the constant units of $R$ are invertible. Over $\mathbb{Z}_{12}$ a degree drops from 5 to 4, and the polynomial $5 + 6x$ is its own inverse. Evaluation respects sums and products when the coefficients commute, yet a polynomial is more than its function, as $x^6$ and $x^2$ on $\mathbb{Z}_5$ show.
+
+The degree formula makes $F[x]$ look like $\mathbb{Z}$, with degree in place of absolute value. Does the resemblance go as far as division with remainder, greatest common divisors and Bezout's identity? That is [[polynomial-division-algorithm|Polynomial Division over a Field]].
 
 ## References
 

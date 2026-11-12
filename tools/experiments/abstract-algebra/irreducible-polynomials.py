@@ -58,12 +58,11 @@ for a in [1, 0, -2, -3, -2]:
     row.append(acc)
 print('  ', row)
 
-print('\n== At most n roots fails without an integral domain: x^2 - 1 in Z_15')
+print('\n== At most n roots fails without an integral domain: 5x in Z_15, degree 1')
 K15 = Zmod(15)
-print('  roots:', roots(K15, P(K15, [-1, 0, 1])))
-print('  (x - 4)(x + 4) =', fmt(mul(K15, P(K15, [-4, 1]), P(K15, [4, 1]))), ' and (x - 1)(x + 1) =',
-      fmt(mul(K15, P(K15, [-1, 1]), P(K15, [1, 1]))))
-print('  over Z_7 (a field) x^2 - 1 has roots', roots(K7, P(K7, [-1, 0, 1])))
+print('  5x =', fmt(P(K15, [0, 5])), ' degree', deg(P(K15, [0, 5])), ' roots:', roots(K15, P(K15, [0, 5])))
+print('  the failing step with c = 0, q = 5, d = 3: (3 - 0) * 5 mod 15 =', (3 - 0) * 5 % 15)
+print('  over Z_7 (a field) 5x has roots', roots(K7, P(K7, [0, 5])))
 
 print('\n== x^p - x is the product of all x - a over Z_p')
 for p in (2, 3, 5, 7, 11, 13):
@@ -140,16 +139,21 @@ quad = [(a, b, c, d) for a in range(2) for b in range(2) for c in range(2) for d
         if mul(K2, P(K2, [b, a, 1]), P(K2, [d, c, 1])) == P(K2, k)]
 print('  (x^2 + a x + b)(x^2 + c x + d) = k mod 2 for (a, b, c, d) in Z_2^4:', quad)
 print('  mod 3:', fmt(P(K3, k)), ' factors:', [fmt(t) for t in factor_fp(K3, P(K3, k))])
-# all integer factorizations into monic quadratics (x^2 + a x + b)(x^2 + c x + d), b d = 1
-sols = [(a, b, c, d) for b, d in ((1, 1), (-1, -1)) for a in range(-10, 11) for c in range(-10, 11)
-        if a + c == 3 and a * c + b + d == 0 and a * d + b * c == 0]
-print('  monic quadratic factorizations in Z[x] with |a|, |c| <= 10:', sols)
+
+print('\n== Gauss: searching for f = (x^2 + a x + b)(x^2 + c x + d) over Z, b d = -2')
+for b, d in ((-2, 1), (2, -1)):
+    # a + c = 1 and a d + b c = -2 determine a and c (d != b)
+    c = Fraction(-2 - d, b - d)
+    a = 1 - c
+    ok = a.denominator == 1 and c.denominator == 1 and a * c + b + d == -1
+    print(f'  (b, d) = ({b}, {d}): a = {a}, c = {c}; integer and x^2 coefficient matches: {ok}')
+print('  (x^2 - 2)(x^2 + x + 1) == f:', mul(QQ, P(QQ, [-2, 0, 1]), P(QQ, [1, 1, 1])) == f)
 
 print('\n== Eisenstein: e = 2x^5 + 9x^3 - 6x + 15 with p = 3')
 E = [15, -6, 0, 9, 0, 2]
 print('  3 divides', [a for a in E[:-1]], ':', all(a % 3 == 0 for a in E[:-1]), '; 3 does not divide 2; 9 does not divide 15:', 15 % 9 != 0)
 print('  e mod 3 =', fmt(P(K3, E)))
-for n in (1, 2, 3, 7):
+for n in (1, 2, 3, 4, 7):
     Xn = [-10] + [0] * (n - 1) + [1]
     print(f'  x^{n} - 10 mod 5 = {fmt(P(Zmod(5), Xn))};  5 | 10, 25 does not divide 10')
 print('  f: primes dividing all lower coefficients of f (-2, -2, -1, 1):', [p for p in (2, 3, 5, 7) if all(a % p == 0 for a in F[:-1])])

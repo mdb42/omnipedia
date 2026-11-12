@@ -49,13 +49,12 @@ print('  in Z[x]:   fg =', fmt(pz), ' degree', deg(pz))
 print('  in Z_12[x]: fg =', fmt(p12), ' degree', deg(p12), ' (3 * 4 = 12 = 0)')
 print('  zero divisors as polynomials in Z_12[x]: (3x)(4x^2 + 8) =', fmt(mul(K12, P(K12, [0, 3]), P(K12, [8, 0, 4]))))
 
-print('\n== Units: in Z_25[x], 1 + 5x is a unit with inverse 1 + 20x')
-K25 = Zmod(25)
-print('  (1 + 5x)(1 + 20x) =', fmt(mul(K25, P(K25, [1, 5]), P(K25, [1, 20]))), ' (100 = 0 in Z_25)')
-print('  in Z[x]: (1 + 5x)(1 - 5x) =', fmt(mul(ZZ, P(ZZ, [1, 5]), P(ZZ, [1, -5]))))
-# search: inverses of 1 + 5x in Z_25[x] of degree at most 2
-inv = [c for c in product(range(25), repeat=3) if mul(K25, P(K25, [1, 5]), P(K25, c)) == (1,)]
-print('  inverses of degree <= 2 found by search:', [fmt(P(K25, c)) for c in inv])
+print('\n== Units: in Z_12[x], 5 + 6x is a unit, its own inverse')
+print('  (5 + 6x)^2 in Z_12[x] =', fmt(mul(K12, P(K12, [5, 6]), P(K12, [5, 6]))), ' (25 = 1, 60 = 36 = 0 in Z_12)')
+print('  in Z[x]: (5 + 6x)^2 =', fmt(mul(ZZ, P(ZZ, [5, 6]), P(ZZ, [5, 6]))))
+# search: inverses of 5 + 6x in Z_12[x] of degree at most 2
+inv = [c for c in product(range(12), repeat=3) if mul(K12, P(K12, [5, 6]), P(K12, c)) == (1,)]
+print('  inverses of degree <= 2 found by search:', [fmt(P(K12, c)) for c in inv])
 
 print('\n== Power series: the inverse of 1 - 2x in Z[[x]] is 1 + 2x + 4x^2 + 8x^3 + ...')
 N = 8
@@ -82,12 +81,15 @@ def mm(X, Y):
 print('  (fg)(B) = A B =', mm(A, B))
 print('  f(B) g(B) = B A =', mm(B, A))
 
-print('\n== A nonzero polynomial that is the zero function: x^5 - x over Z_5')
+print('\n== Different polynomials, same function: x^6 and x^2 over Z_5')
 K5 = Zmod(5)
-h = P(K5, [0, -1, 0, 0, 0, 1])
-print('  x^5 - x =', fmt(h), '; values at 0..4:', [ev(K5, h, a) for a in range(5)])
+x6, x2 = P(K5, [0] * 6 + [1]), P(K5, [0, 0, 1])
+print('  values of x^2 at 0..4:', [ev(K5, x2, a) for a in range(5)])
+print('  values of x^6 at 0..4:', [ev(K5, x6, a) for a in range(5)])
+print('  c^4 for c = 1..4:', [ev(K5, P(K5, [0] * 4 + [1]), a) for a in range(1, 5)])
+print('  x^6 - x^2 =', fmt(sub(K5, x6, x2)), '; values at 0..4:', [ev(K5, sub(K5, x6, x2), a) for a in range(5)])
 print('  number of functions Z_5 -> Z_5:', 5 ** 5)
-print('  over Q, x^5 - x at 0, 1, 2, 3:', [ev(QQ, P(QQ, [0, -1, 0, 0, 0, 1]), a) for a in range(4)])
+print('  over Q, x^6 and x^2 at 2:', ev(QQ, P(QQ, [0] * 6 + [1]), 2), ev(QQ, P(QQ, [0, 0, 1]), 2))
 
 print('\n== Two variables: (x + y)^3 in Z[x][y] and in Z_3[x][y]')
 # represent a polynomial in y with coefficients in Z[x] as a dict {(i, j): coefficient of x^i y^j}
@@ -108,3 +110,16 @@ cube = mul2(mul2(s, s), s)
 cube3 = mul2(mul2(s, s, 3), s, 3)
 print('  Z:  ', sorted(cube.items(), key=lambda t: -t[0][0]))
 print('  Z_3:', sorted(cube3.items(), key=lambda t: -t[0][0]))
+
+print('\n== Check questions (pedagogical pass)')
+# Degree: a unit leading coefficient never lets the degree drop, a zero divisor can.
+print('  5c mod 12 for c = 1..11:', [5 * c % 12 for c in range(1, 12)], ' (never 0; 5 * 5 = 25 = 1 mod 12)')
+print('  4c mod 12 for c = 1..11:', [4 * c % 12 for c in range(1, 12)], ' (0 at c = 3, 6, 9)')
+print('  (5x^2 + 1)(3x + 2) in Z_12[x] =', fmt(mul(K12, P(K12, [1, 0, 5]), P(K12, [2, 3]))))
+# Power series: 2 - x has no inverse in Z[[x]] (constant term 2b_0 = 1), but has one in Q[[x]].
+from fractions import Fraction  # noqa: E402
+inv = [Fraction(1, 2 ** (k + 1)) for k in range(8)]
+prod_q = mul(QQ, P(QQ, [2, -1]), P(QQ, inv))
+print('  over Q, (2 - x)(1/2 + x/4 + ... + x^7/256) =', fmt(prod_q))
+# A polynomial of degree 3 cannot vanish on all five elements of Z_5.
+print('  x^3 - x over Z_5, values at 0..4:', [ev(K5, P(K5, [0, -1, 0, 1]), a) for a in range(5)])
