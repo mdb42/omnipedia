@@ -37,12 +37,14 @@ print('  A =', A, ' B =', B)
 print('  AB =', mul(A, B), ' BA =', mul(B, A))
 print('  A(-B) =', mul(A, neg(B)), ' (-A)B =', mul(neg(A), B), ' (-A)(-B) =', mul(neg(A), neg(B)))
 
-print('\n== (A + B)^2 versus A^2 + 2AB + B^2')
-S = add(A, B)
-print('  A + B =', S, ' (A + B)^2 =', mul(S, S))
-print('  A^2 =', mul(A, A), ' B^2 =', mul(B, B))
-print('  A^2 + 2AB + B^2 =', add(mul(A, A), scal(2, mul(A, B)), mul(B, B)))
-print('  A^2 + AB + BA + B^2 =', add(mul(A, A), mul(A, B), mul(B, A), mul(B, B)))
+print('\n== (AB)^2 versus A^2 B^2')
+# The integrity sweep (November 2026) replaced the worked instance of (A + B)^2 != A^2 + 2AB + B^2
+# with this one; the four-term expansion itself is stated in general on the page.
+AB = mul(A, B)
+print('  AB =', AB, ' (AB)^2 = ABAB =', mul(AB, AB))
+print('  A^2 =', mul(A, A), ' B^2 =', mul(B, B), ' A^2 B^2 =', mul(mul(A, A), mul(B, B)))
+print('  (AB)^2 == A^2 B^2:', mul(AB, AB) == mul(mul(A, A), mul(B, B)))
+print('  A(AB)B = A^2 B^2:', mul(mul(A, AB), B) == mul(mul(A, A), mul(B, B)))
 
 print('\n== Multiples and powers: in Z_21, 5 * 4 (as 4+4+4+4+4) and 4^3')
 print('  5*4 =', 5 * 4 % 21, ' 4^3 =', 4 ** 3 % 21, ' (-5)*4 =', (-5 * 4) % 21, ' = -(5*4):', (-(5 * 4)) % 21)

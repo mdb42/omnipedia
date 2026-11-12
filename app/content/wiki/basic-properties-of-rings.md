@@ -124,11 +124,11 @@ Two familiar rules need commutativity of multiplication: $(ab)^n = a^n b^n$, and
 
 $$(a + b)^2 = (a + b)a + (a + b)b = a^2 + ba + ab + b^2,$$
 
-and the middle terms combine into $2ab$ exactly when $ab = ba$. With the matrices $A$ and $B$ above, where $AB \neq BA$,
+and the middle terms combine into $2ab$ exactly when $ab = ba$ (Hungerford, 2014, §3.2, makes the same point). In a commutative ring the usual binomial theorem holds.
 
-$$(A + B)^2 = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}^2 = \begin{pmatrix} 5 & 4 \\ 4 & 5 \end{pmatrix}, \qquad A^2 + 2AB + B^2 = \begin{pmatrix} 6 & 4 \\ 4 & 4 \end{pmatrix},$$
+The rule for powers of a product fails in the same way. By associativity $(ab)^2 = abab$ and $a^2b^2 = aabb$, and the two differ by the order of the middle pair. With the matrices $A$ and $B$ above, where $AB \neq BA$, the script finds
 
-while $A^2 + AB + BA + B^2 = \begin{pmatrix} 5 & 4 \\ 4 & 5 \end{pmatrix}$, as the four-term expansion requires. In a commutative ring the usual binomial theorem holds.
+$$(AB)^2 = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}^2 = \begin{pmatrix} 5 & 3 \\ 3 & 2 \end{pmatrix}, \qquad A^2 B^2 = \begin{pmatrix} 1 & 2 \\ 0 & 1 \end{pmatrix} \begin{pmatrix} 1 & 0 \\ 2 & 1 \end{pmatrix} = \begin{pmatrix} 5 & 2 \\ 2 & 1 \end{pmatrix}.$$
 
 **Check your understanding.** Does $(A + I)^2 = A^2 + 2A + I$ hold for the matrix $A$ above, which does not commute with $B$?
 
@@ -262,11 +262,9 @@ so $D$ and $E$ are zero divisors. Geometrically, $D$ projects the plane onto the
 
 The idea: multiplying by a unit loses no information, because the multiplication can be undone. If $ac = 0$, undoing the multiplication by $a$ turns 0 back into $c$; but undoing it also turns 0 into 0, so $c = 0$.
 
-*Proof.* Let $a$ be a unit. By associativity, for every $c$ in $R$,
+*Proof.* Let $a$ be a unit, and consider the function $\lambda: R \to R$, $\lambda(x) = ax$, that multiplies on the left by $a$, together with $\mu(x) = a^{-1}x$. By associativity, $\mu(\lambda(x)) = (a^{-1}a)x = x$ and $\lambda(\mu(x)) = (aa^{-1})x = x$ for every $x$, so $\mu$ is an inverse function of $\lambda$ and $\lambda$ is a bijection. A bijection takes each value once. Since $\lambda(0) = a \cdot 0 = 0$ by the proposition on multiplying by zero, $0$ is the only element that $\lambda$ sends to $0$; that is, $ac = 0$ only for $c = 0$. Multiplication on the right by $a$, with inverse function $x \mapsto xa^{-1}$, is a bijection for the same reason, so $ca = 0$ only for $c = 0$. $\blacksquare$
 
-$$a^{-1}(ac) = (a^{-1}a)c = c \qquad \text{and} \qquad (ca)a^{-1} = c(aa^{-1}) = c.$$
-
-So $c$ can be recovered from $ac$ by multiplying on the left by $a^{-1}$, and from $ca$ by multiplying on the right. Apply the recovery to a product equal to 0. If $ac = 0$, then $c$ is recovered as $a^{-1} \cdot 0$, which is $0$ by the proposition on multiplying by zero. If $ca = 0$, then $c = 0 \cdot a^{-1} = 0$ in the same way. So no nonzero $c$ has $ac = 0$ or $ca = 0$. $\blacksquare$
+The bijection $\lambda$ is the "rearranging" that [[fermats-little-theorem|Fermat's little theorem]] uses for the units of $\mathbb{Z}_n$, and [[cayleys-theorem|Cayley's theorem]] uses for every group.
 
 ### Functions
 

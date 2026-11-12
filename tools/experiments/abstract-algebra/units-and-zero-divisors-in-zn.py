@@ -123,8 +123,11 @@ print('  inverse pairs in Z_13:', pairs)
 print('  20! mod 21 =', math.factorial(20) % 21)
 
 print('\n== Checks added in the November 2026 pedagogical pass')
-print('  sums of units in Z_21: 1 + 20 =', (1 + 20) % 21, '; 2 + 19 =', (2 + 19) % 21, '; 1 + 1 =', 2, 'gcd(2, 21) =', gcd(2, 21),
-      '; 1 + 2 = 3, gcd(3, 21) =', gcd(3, 21))
+# The integrity sweep (November 2026) replaced the check on sums of units with one on negatives.
+print('  negatives of units in Z_21: -2 =', -2 % 21, ', -11 =', -11 % 21, '; 19 * 10 =', 19 * 10, '=',
+      f'21*{190 // 21} + {190 % 21}', '; (-a)^-1 = -(a^-1) for every unit a:',
+      all(pow(-a % 21, -1, 21) == -pow(a, -1, 21) % 21 for a in range(1, 21) if gcd(a, 21) == 1),
+      '; negatives of units are units:', all(gcd(-a % 21, 21) == 1 for a in range(1, 21) if gcd(a, 21) == 1))
 print('  728 * 19 mod 1729 =', 728 * 19 % 1729, '; gcd(728, 1729) =', gcd(728, 1729))
 print('  number of solutions = gcd(a, n) is never 2 for odd n <= 99:',
       all(gcd(a, n) != 2 for n in range(3, 100, 2) for a in range(1, n)))

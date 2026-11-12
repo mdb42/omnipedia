@@ -144,7 +144,7 @@ For $1729 = 7 \cdot 13 \cdot 19$ this gives $2^3 = 8$, and the script lists them
 
 ### RSA decryption
 
-The [[rsa-cryptosystem|RSA article]] decrypted its ciphertext one prime at a time, with the primes $p = 43$ and $q = 71$ and the reduced exponents 13 and 27, and found the message to be 5 modulo 43 and 38 modulo 71. It left the recombination to this theorem. The standard specification of RSA does that step in a particular form (Moriarty et al., 2016, §§3.2 and 5.1.2). It stores the private key as $p$, $q$, the reduced exponents $d_P = d \bmod (p - 1)$ and $d_Q = d \bmod (q - 1)$, and the coefficient $q_{\text{inv}} = q^{-1} \bmod p$, and decrypts in four steps:
+The [[rsa-cryptosystem|RSA article]] decrypted its ciphertext one prime at a time, with the primes $p = 43$ and $q = 71$ and the exponents 13 and 27, reduced modulo $p - 1$ and $q - 1$ by [[fermats-little-theorem|Fermat's little theorem]], and found the message to be 5 modulo 43 and 38 modulo 71. It left the recombination to this theorem. The standard specification of RSA does that step in a particular form (Moriarty et al., 2016, §§3.2 and 5.1.2). It stores the private key as $p$, $q$, the reduced exponents $d_P = d \bmod (p - 1)$ and $d_Q = d \bmod (q - 1)$, and the coefficient $q_{\text{inv}} = q^{-1} \bmod p$, and decrypts in four steps:
 
 $$m_1 = C^{d_P} \bmod p, \qquad m_2 = C^{d_Q} \bmod q, \qquad h = (m_1 - m_2)\, q_{\text{inv}} \bmod p, \qquad m = m_2 + q h.$$
 

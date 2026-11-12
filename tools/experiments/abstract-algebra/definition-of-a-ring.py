@@ -79,8 +79,25 @@ print('  (e1 x e1) x e2 =', cross(cross(e1, e1), e2))
 print('  e1 x (e1 x e2) =', cross(e1, cross(e1, e2)), '; e1 x e2 =', cross(e1, e2))
 print('  e1 x e2 vs e2 x e1:', cross(e1, e2), cross(e2, e1))
 
-print('\n== Polynomials with nonnegative integer coefficients: 1 + p = 0 is impossible')
-print('  constant terms c in 0..100 with 1 + c == 0:', [c for c in range(101) if 1 + c == 0])
+print('\n== Subsets of S = {1, 2, 3} with union as addition and intersection as multiplication')
+from itertools import combinations
+S = (1, 2, 3)
+subsets = [frozenset(c) for k in range(4) for c in combinations(S, k)]
+E = frozenset()
+U = lambda X, Y: X | Y
+N = lambda X, Y: X & Y
+print('  number of subsets:', len(subsets))
+print('  union: closed, associative, commutative, zero = empty set:',
+      all(U(X, Y) in subsets and U(U(X, Y), Z) == U(X, U(Y, Z)) and U(X, Y) == U(Y, X)
+          for X, Y, Z in product(subsets, repeat=3)) and all(U(X, E) == X for X in subsets))
+print('  intersection: closed, associative:',
+      all(N(X, Y) in subsets and N(N(X, Y), Z) == N(X, N(Y, Z)) for X, Y, Z in product(subsets, repeat=3)))
+print('  both distributive laws:',
+      all(N(X, U(Y, Z)) == U(N(X, Y), N(X, Z)) and N(U(X, Y), Z) == U(N(X, Z), N(Y, Z))
+          for X, Y, Z in product(subsets, repeat=3)))
+print('  subsets with an additive inverse (X u Y = empty for some Y):',
+      [sorted(X) for X in subsets if any(U(X, Y) == E for Y in subsets)])
+print('  {1} u Y for every Y contains 1:', all(1 in U(frozenset({1}), Y) for Y in subsets))
 
 print('\n== Rationals: (2/3)(9/4) and 2/3 + 9/4')
 print(' ', Fraction(2, 3) * Fraction(9, 4), Fraction(2, 3) + Fraction(9, 4))

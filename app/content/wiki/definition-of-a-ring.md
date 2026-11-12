@@ -155,8 +155,7 @@ The continuous functions, the differentiable functions and the polynomial functi
 
 Seeing an axiom fail shows what it contributes.
 
-- **Polynomials with nonnegative integer coefficients**, such as $2 + x^3$, satisfy every axiom except additive inverses (axiom 5). Sums and products of such polynomials again have nonnegative coefficients. But no such polynomial $p$ satisfies $1 + p = 0$, because the constant term of $1 + p$ is at least 1.
-- **The invertible $2 \times 2$ matrices** do not contain the zero matrix, and they are not closed under addition. $I$ and $-I$ are invertible, but $I + (-I)$ is the zero matrix, which is not.
+- **The subsets of a set, with union as addition and intersection as multiplication**, satisfy every axiom except additive inverses (axiom 5). Union and intersection are associative, union is commutative, and the empty set plays the part of 0, since $X \cup \varnothing = X$. Intersection distributes over union from both sides, as a Venn diagram shows. But a union can only grow: $\{1\} \cup Y$ contains 1 for every $Y$, so no $Y$ gives $\{1\} \cup Y = \varnothing$. For the eight subsets of $\{1, 2, 3\}$ the script checks every law and finds that only the empty set has an additive inverse.
 - **Vectors in $\mathbb{R}^3$ with the cross product** satisfy every axiom except associativity of multiplication (axiom 7). The cross product distributes over vector addition, but with the standard basis vectors $e_1$, $e_2$, $e_3$,
 
 $$(e_1 \times e_1) \times e_2 = 0 \times e_2 = 0, \qquad e_1 \times (e_1 \times e_2) = e_1 \times e_3 = -e_2.$$

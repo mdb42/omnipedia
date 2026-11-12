@@ -45,9 +45,9 @@ $$1, 2, 4, 5, 8, 10, 11, 13, 16, 17, 19, 20.$$
 
 These 12 classes are the units, and the script confirms that they are exactly the classes with an inverse. Their inverses pair them up: $2 \cdot 11 = 22 = 1$, $4 \cdot 16 = 64 = 1$, $5 \cdot 17 = 85 = 1$ and $10 \cdot 19 = 190 = 1$. The units 1, 8, 13 and 20 are their own inverses: $8 \cdot 8 = 64 = 1$, $13 \cdot 13 = 169 = 1$, and $20 = -1$.
 
-**Check your understanding.** Is the sum of two units always a unit?
+**Check your understanding.** The pair $2 \cdot 11 = 1$ is listed above. Without searching, predict the inverse of $19 = -2$.
 
-Not always. In $\mathbb{Z}_{21}$, $1 + 20 = 0$, which is not a unit, and $1 + 2 = 3$, which is not one either, since $\gcd(3, 21) = 3$. Being a unit depends on the prime factors of $a$, and addition does not respect factors. Products of units are units, as the section on the group of units proves, but sums need not be.
+It is $-11 = 10$. As integers, $(-2)(-11) = 22$, the same product as $2 \cdot 11$, so $(-2)(-11) = 1$ in $\mathbb{Z}_{21}$, and indeed the list pairs 10 with 19: $10 \cdot 19 = 190 = 21 \cdot 9 + 1$. The same argument shows that the negative of every unit is a unit, with $(-a)^{-1} = -(a^{-1})$, and the script confirms it for all twelve units. In terms of factors, $-a$ and $a$ have the same prime factors, so $\gcd(-a, 21) = \gcd(a, 21)$.
 
 ### Computing inverses
 

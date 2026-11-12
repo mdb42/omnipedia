@@ -40,7 +40,7 @@ This is the course text's Theorem 6.1. In the opening example, differences of mu
 
 **The trivial ideals.** In every ring, $\{0_R\}$ and $R$ itself are ideals. An ideal other than $R$ is a **proper** ideal.
 
-**Multiples of $2 - i$ in the Gaussian integers.** The [[ring-homomorphisms|homomorphism]] $g(a + bi) = [a + 2b]$ from $\mathbb{Z}[i]$ onto $\mathbb{Z}_5$ sends exactly the multiples $(2 - i)(c + di)$ to 0. The multiples of a fixed element of a commutative ring always form an ideal, as the next section proves. Here they form the square grid of points drawn in that article.
+**Multiples of $2 - \omega$ in the Eisenstein integers.** The [[ring-homomorphisms|homomorphism]] $g(a + b\omega) = [a + 2b]$ from $\mathbb{Z}[\omega]$ onto $\mathbb{Z}_7$ sends exactly the multiples $(2 - \omega)(c + d\omega)$ to 0. The multiples of a fixed element of a commutative ring always form an ideal, as the next section proves. Here they form the triangular grid of points drawn in that article.
 
 **A condition after reduction modulo 2.** Reducing every coefficient modulo 2 sends a polynomial $f(x)$ in $\mathbb{Z}[x]$ to a polynomial $\bar f(x)$ in $\mathbb{Z}_2[x]$, and this map is a [[ring-homomorphisms|homomorphism]] ([[irreducible-polynomials|reduction modulo a prime]]). In $\mathbb{Z}[x]$, let
 
