@@ -62,7 +62,7 @@ tokens_total = sum(sum(s.length[f]) for f in S.FIELDS)
 print(f'pages {s.N} ({dict(sections)}), topic pages {sum(d["type"] == "topic" for d in s.docs)}')
 print(f'index terms {len(s.postings):,}; surface words {len(s.word_freq):,}')
 print(f'postings (term, page pairs) {pairs:,}; positions {positions:,}; tokens incl. stop words {tokens_total:,}')
-print('average field length (tokens, stop words counted):', {f: round(s.avg[f], 2) for f in S.FIELDS})
+print('average field length (tokens, stop words counted):', {f: round(s.avg[f], 3) for f in S.FIELDS})
 print('weights', S.WEIGHTS, 'b', S.B, 'k1', S.K1, 'title bonus', S.TITLE_BONUS)
 print(f'stop words {len(S.STOP)}:', ' '.join(sorted(S.STOP)))
 print(f'build time on this machine {s.build_ms:.0f} ms (varies)')
@@ -117,6 +117,15 @@ for q in ['(μ,λ)-ES', '(μ, λ)-ES', '(1+1)-ES', '(selection OR mutation)-ES',
     r = s.search(q, limit=3, correct=False)
     print(f'{q!r}\n   tree {tree}\n   notes {r["notes"]}; total {r["total"]}; terms {r["terms"]};'
           f' top {[(h["slug"], h["score"]) for h in r["hits"]]}')
+print(f'pages containing the term "es": {s.df.get("es", 0)}')
+print('"selection OR mutation" total:', s.search('selection OR mutation', limit=1, correct=False)['total'])
+km = s.search('k-means', limit=1000, correct=False)
+k_pages = set(s.postings.get('k', {}))
+print(f'"k-means": total {km["total"]}; containing "mean" {s.df["mean"]}; containing "k" {s.df["k"]};'
+      f' matched only through "mean" (no "k"):'
+      f' {sum(1 for h in km["hits"] if h["doc"] not in k_pages)}')
+for q in ("Fisher's", 'Fisher', '"Fisher\'s exact test"', '"Fisher exact test"', "Fisher’s"):
+    print(f'{q!r}: total {s.search(q, limit=1, correct=False)["total"]}')
 print(f'pages containing the term "e" (from ES, e.g., e-mail ...): {s.df.get("e", 0)}')
 print('surface words indexed as "e":', s.surface['e'].most_common(6))
 r = s.search('mu lambda', limit=100, correct=False)
@@ -183,7 +192,7 @@ def trace(doc, verbose=True):
             part = S.WEIGHTS[f] * len(fp[f]) / Bf
             tf_tilde += part
             if verbose:
-                print(f'      {f:8s} tf {len(fp[f]):3d}  len {L:6d}  avg {avg:8.1f}  B {Bf:.3f}  w*tf/B {part:8.3f}')
+                print(f'      {f:8s} tf {len(fp[f]):3d}  len {L:6d}  avg {avg:9.3f}  B {Bf:.4f}  w*tf/B {part:9.4f}')
         sat = tf_tilde / (S.K1 + tf_tilde) if tf_tilde else 0.0
         contrib[t] = s.idf(t) * sat
         if verbose:
@@ -260,6 +269,9 @@ typed = 'porter ste'
 print(f'typed {typed!r} = server query "porter ste*"; prefix terms:', s.expand_prefix('ste', limit=16))
 r = s.search('porter ste*', limit=5, correct=False)
 print('   server top:', [(h['slug'], h['score']) for h in r['hits']])
+for h in r['hits'][:2]:
+    print(f'   {h["slug"]} contributions:',
+          {t: round(s._bm25f([t], h['doc']), 3) for t in r['terms'] if h['doc'] in s.postings.get(t, {})})
 
 # ---------------------------------------------------------------- 9. title test
 head('9. title test')

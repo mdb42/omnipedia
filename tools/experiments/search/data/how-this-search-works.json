@@ -10,61 +10,61 @@
     "slug": "porter-stemmer",
     "title": "The Porter Stemmer",
     "contrib": {
-     "porter": 3.000014137877838,
-     "stemmer": 3.0528599564438865
+     "porter": 2.915462889029157,
+     "stemmer": 2.961187180826943
     },
     "bonus": 2.0,
-    "total": 8.052874094321725,
+    "total": 7.8766500698561,
     "exact_title": true
    },
    {
     "slug": "stemming-and-lemmatization",
     "title": "Stemming and Lemmatization",
     "contrib": {
-     "porter": 2.9644334136948176,
-     "stemmer": 3.119675050475368
+     "porter": 2.883157378762364,
+     "stemmer": 3.0262717815707236
     },
     "bonus": 0.0,
-    "total": 6.0841084641701855,
+    "total": 5.9094291603330875,
     "exact_title": false
    },
    {
     "slug": "how-this-search-works",
     "title": "How This Search Works",
     "contrib": {
-     "porter": 2.978283007106755,
-     "stemmer": 3.0634664981049053
+     "porter": 2.89736291549113,
+     "stemmer": 2.9749609802623627
     },
     "bonus": 0.0,
-    "total": 6.04174950521166,
+    "total": 5.8723238957534925,
     "exact_title": false
    },
    {
     "slug": "how-the-content-analysis-tools-work",
     "title": "How the Content Analysis Tools Work",
     "contrib": {
-     "porter": 2.8506022114859633,
-     "stemmer": 2.5876662843720752
+     "porter": 2.775403677850886,
+     "stemmer": 2.520585746147415
     },
     "bonus": 0.0,
-    "total": 5.438268495858038,
+    "total": 5.295989423998301,
     "exact_title": false
    },
    {
     "slug": "search-engine-architecture",
     "title": "The Architecture of a Search Engine",
     "contrib": {
-     "porter": 2.5169384192454283,
-     "stemmer": 2.5964968195528066
+     "porter": 2.463608962296167,
+     "stemmer": 2.53665342545392
     },
     "bonus": 0.0,
-    "total": 5.113435238798235,
+    "total": 5.000262387750087,
     "exact_title": false
    }
   ],
   "idf": {
-   "porter": 3.0889260504519385,
-   "stemmer": 3.186564520015854
+   "porter": 2.999978564435442,
+   "stemmer": 3.0889260504519385
   }
  }
 }
