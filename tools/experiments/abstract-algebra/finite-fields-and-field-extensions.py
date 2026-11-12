@@ -88,6 +88,8 @@ print('  (1 + 2b)(2 + 2b) =', g(rem(K3, mul(K3, a_, b_), pL)), ' logs', log[a_],
       '-> b^k =', g(pw[(log[a_] + log[b_]) % 8]))
 print('  inverse of 1 + 2b: b^', (8 - log[a_]) % 8, '=', g(pw[(8 - log[a_]) % 8]), ' check',
       g(rem(K3, mul(K3, a_, pw[(8 - log[a_]) % 8]), pL)))
+print('  b^100 by repeated multiplication =', g(qpow(K3, X, 100, pL)), ' 100 = 8*12 + 4:', 8 * 12 + 4,
+      ' b^4 =', g(pw[4]))
 b2 = pw[2]
 print('  b^2 =', g(b2), ' (b^2)^2 =', g(rem(K3, mul(K3, b2, b2), pL)), ' b^4 =', g(pw[4]))
 sq2 = [g(e) for e in L if rem(K3, mul(K3, e, e), pL) == (2,)]

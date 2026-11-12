@@ -3,8 +3,8 @@
 
 Polynomial arithmetic is in polyarith.py (same folder). Examples: R[x]/(x^2 + 1) and the
 complex numbers, Q[x]/(x^2 - 2) and Q(sqrt 2), the running example
-f = x^4 + x^3 - x^2 - 2x - 2 as a modulus over Q and over Z_3, and the two eight-element rings
-Z_2[x]/(x^3 + x^2 + 1) and Z_2[x]/(x^3 + x).
+f = x^4 + x^3 - x^2 - 2x - 2 as a modulus over Q and over Z_3, an inverse in Q[x]/(x^3 - 2), and
+the two sixteen-element rings Z_2[x]/(x^4 + x^3 + 1) and Z_2[x]/(x^4 + 1).
 
 Run with the system Python:
     python tools/experiments/abstract-algebra/polynomial-quotient-rings.py
@@ -57,20 +57,19 @@ for (a, b, c, d) in [(1, 1, 3, -1), (2, 3, 4, 5)]:
     pr = rem(QQ, mul(QQ, P(QQ, [a, b]), P(QQ, [c, d])), s2)
     print(f'  ({a} + {b}x)({c} + {d}x) mod x^2 - 2 = {fmt(pr)}; rule gives {a*c + 2*b*d} + {a*d + b*c}x')
 
-print('\n== Q[x]/(x^2 - 2): the inverse of [x + 3]')
-d, u, v = gcd(QQ, P(QQ, [3, 1]), s2)
-print('  gcd', fmt(d), ' u =', fmt(u), ' v =', fmt(v))
-print('  check (x+3)u + (x^2-2)v =', fmt(add(QQ, mul(QQ, P(QQ, [3, 1]), u), mul(QQ, s2, v))))
-print('  numeric 1/(3 + sqrt2) =', 1 / (3 + math.sqrt(2)), ' (3 - sqrt2)/7 =', (3 - math.sqrt(2)) / 7)
-print('  x^2 + x + 1 mod x^2 - 2 =', fmt(rem(QQ, P(QQ, [1, 1, 1]), s2)))
+print('\n== Q[x]/(x^2 - 2): the running example under evaluation at sqrt 2')
 print('  f mod x^2 - 2 =', fmt(rem(QQ, f, s2)))
-print('  evaluation map: f(sqrt 2) =', ev(QQ, f, 0) if False else (2 ** 0.5) ** 4 + (2 ** 0.5) ** 3 - 2 - 2 * 2 ** 0.5 - 2)
-# a bigger inverse: [x^3 + x + 5]
-h = P(QQ, [5, 1, 0, 1])
-hr = rem(QQ, h, s2)
-d, u, v = gcd(QQ, h, s2)
-print('  [x^3 + x + 5] = [' + fmt(hr) + '], inverse', fmt(rem(QQ, u, s2)),
-      ' check', fmt(rem(QQ, mul(QQ, h, u), s2)))
+print('  evaluation map: f(sqrt 2) =', (2 ** 0.5) ** 4 + (2 ** 0.5) ** 3 - 2 - 2 * 2 ** 0.5 - 2)
+
+print('\n== Q[x]/(x^3 - 2): the inverse of [x + 1]')
+c2 = P(QQ, [-2, 0, 0, 1])
+q, r = divmod_poly(QQ, c2, P(QQ, [1, 1]))
+print('  x^3 - 2 = (x + 1)(' + fmt(q) + ') + (' + fmt(r) + ')')
+d, u, v = gcd(QQ, P(QQ, [1, 1]), c2)
+print('  gcd', fmt(d), ' u =', fmt(u), ' v =', fmt(v))
+print('  check (x+1)u + (x^3-2)v =', fmt(add(QQ, mul(QQ, P(QQ, [1, 1]), u), mul(QQ, c2, v))))
+cb = 2 ** (1 / 3)
+print('  numeric 1/(1 + cbrt 2) =', 1 / (1 + cb), ' (1 - cbrt 2 + cbrt 4)/3 =', (1 - cb + cb * cb) / 3)
 
 print('\n== Q[x]/(f): zero divisors')
 A, B = P(QQ, [-2, 0, 1]), P(QQ, [1, 1, 1])
@@ -98,28 +97,31 @@ z2 = mul(K3, P(K3, [2, 1]), P(K3, [1, 0, 1]))
 print('  [x + 2][' + fmt(z2) + '] =', fmt(rem(K3, mul(K3, z1, z2), f3)))
 print('  [x^2 + 1][(x + 2)^2] =', fmt(rem(K3, mul(K3, P(K3, [1, 0, 1]), mul(K3, z1, z1)), f3)), ' (x+2)^2 =', fmt(mul(K3, z1, z1)))
 
-print('\n== The two eight-element rings over Z_2')
+print('\n== Two sixteen-element rings over Z_2')
 K2 = Zmod(2)
-for name, p in [('x^3 + x^2 + 1', P(K2, [1, 0, 1, 1])), ('x^3 + x', P(K2, [0, 1, 0, 1]))]:
+one = (1,)
+for name, p in [('x^4 + x^3 + 1', P(K2, [1, 0, 0, 1, 1])), ('x^4 + 1', P(K2, [1, 0, 0, 0, 1]))]:
     els, mt = table(K2, p, mul)
     _, at = table(K2, p, add)
-    one = (1,)
     u = [a for a in els if a and any(mt[(a, b)] == one for b in els)]
     z = [a for a in els if a and any(b and not mt[(a, b)] for b in els)]
     laws = all(mt[(a, b)] == mt[(b, a)] and at[(a, b)] == at[(b, a)] for a in els for b in els)
     laws &= all(mt[(mt[(a, b)], c)] == mt[(a, mt[(b, c)])] and at[(at[(a, b)], c)] == at[(a, at[(b, c)])]
                 and mt[(a, at[(b, c)])] == at[(mt[(a, b)], mt[(a, c)])] for a in els for b in els for c in els)
-    print(f'  Z_2[x]/({name}): factors {[fmt(t) for t in factor_fp(K2, p)]}; units {len(u)}: {[fmt(a) for a in u]};'
-          f' zero divisors {len(z)}: {[fmt(a) for a in z]}; laws hold: {laws}')
-    if name == 'x^3 + x':
-        print('   e.g. [x][x^2 + 1] =', fmt(mt[(P(K2, [0, 1]), P(K2, [1, 0, 1]))]),
-              ' [x^2 + x]^2 =', fmt(mt[(P(K2, [0, 1, 1]), P(K2, [0, 1, 1]))]),
-              ' [x + 1][x^2 + x] =', fmt(mt[(P(K2, [1, 1]), P(K2, [0, 1, 1]))]))
+    print(f'  Z_2[x]/({name}): {len(els)} elements; factors {[fmt(t) for t in factor_fp(K2, p)]};'
+          f' units {len(u)}, zero divisors {len(z)}; laws hold on all {len(els) ** 3} triples: {laws}')
+    if name == 'x^4 + 1':
+        odd = [a for a in els if a and sum(a) % 2 == 1]
+        print('   units are exactly the classes with an odd number of terms (h(1) = 1):', sorted(odd) == sorted(u))
+        x1 = P(K2, [1, 1])
+        print('   [x + 1]^2 =', fmt(mt[(x1, x1)]), ' [x^2 + 1]^2 =', fmt(mt[(P(K2, [1, 0, 1]), P(K2, [1, 0, 1]))]),
+              ' (x + 1)^3 =', fmt(mul(K2, x1, mul(K2, x1, x1))),
+              ' [x + 1][x^3 + x^2 + x + 1] =', fmt(mt[(x1, P(K2, [1, 1, 1, 1]))]),
+              ' [x][x^3] =', fmt(mt[(P(K2, [0, 1]), P(K2, [0, 0, 0, 1]))]))
+        print('   phi-like count 16 * (1 - 1/2) =', 16 // 2)
     else:
-        for a in els:
-            if a:
-                inv = [b for b in els if mt[(a, b)] == one][0]
-                print(f'   [{fmt(a)}]^-1 = [{fmt(inv)}]')
+        print('   values at 0 and 1:', ev(K2, p, 0), ev(K2, p, 1),
+              '; remainder on division by x^2 + x + 1:', fmt(rem(K2, p, P(K2, [1, 1, 1]))))
 
 print('\n== The constants form a copy of the field: Z_3 inside Z_3[x]/(f mod 3)')
 print('  classes [0],[1],[2] distinct:', len({rem(K3, P(K3, [c]), f3) for c in range(3)}) == 3)
