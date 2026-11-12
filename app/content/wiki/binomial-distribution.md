@@ -245,7 +245,7 @@ So far every count has come from draws with replacement, which meet all four con
 
 ### Sampling without replacement
 
-A real study samples people without replacement. Each person drawn slightly changes the composition of those who remain, so the trials are not quite independent. The exact distribution is then the hypergeometric, with the same mean and a variance smaller by the factor $(N - n)/(N - 1)$. For a sample that is a small fraction of the population the difference is negligible. [[normal-approximation-to-the-binomial|The Normal Approximation to the Binomial]] measures it for samples of 50 from 1,698 young adults.
+A real study samples people without replacement. Each person drawn slightly changes the composition of those who remain, so the trials are not quite independent. The exact distribution is then the hypergeometric, with the same mean and a variance smaller by the factor $(N - n)/(N - 1)$. For a sample that is a small fraction of the population the difference is negligible. [[normal-approximation-to-the-binomial|The Normal Approximation to the Binomial]] measures it for samples of 50 from 1,696 young adults.
 
 ### Unequal probabilities
 
