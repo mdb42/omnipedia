@@ -10,7 +10,7 @@ source: https://www.anthropic.com/research/visible-extended-thinking
 
 When Claude 3.7 Sonnet was released in February 2025, it added an "extended thinking mode" that users could switch on, and a "thinking budget" that let developers cap how long the model reasons before answering. The accompanying post is short and mixes several kinds of material: the rationale for showing the model's reasoning to users, the risks of doing so, capability results from spending more computation at answer time, and a summary of the model's safety evaluation. Anthropic filed it under Announcements rather than as a research paper, and it reports no experiments in detail; the system card is cited for those.
 
-For this library the post matters as a statement of how Anthropic framed visible reasoning at the moment it shipped, including the faithfulness problem that the papers on [[measuring-faithfulness-in-chain-of-thought-reasoning|measuring faithfulness]] (2023) had raised and that [[reasoning-models-dont-always-say-what-they-think|Reasoning Models Don't Always Say What They Think]] (April 2025) would measure in this same model.
+For this library the post matters as a statement of how Anthropic framed visible reasoning at the moment it shipped, including the faithfulness problem that the papers on [[measuring-faithfulness-in-chain-of-thought-reasoning|measuring faithfulness]] (2023) had raised (a connection this note draws; the post does not cite them) and that [[reasoning-models-dont-always-say-what-they-think|Reasoning Models Don't Always Say What They Think]] (April 2025) would measure in this same model.
 
 ## What the post describes
 
@@ -24,14 +24,14 @@ The post gives three reasons for showing the raw reasoning (section "The visible
 
 - **Trust.** Reading the reasoning makes answers easier to understand and check.
 - **Alignment.** Earlier alignment research, such as [[alignment-faking-in-large-language-models|Alignment faking in large language models]], used contradictions between a model's private reasoning and its output to identify behavior like deception.
-- **Interest.** Researchers with mathematics and physics backgrounds found the reasoning similar to their own approach to hard problems.
+- **Interest.** Researchers with mathematics and physics backgrounds found the reasoning "eerily similar" to their own approach to hard problems. This is the researchers' impression, reported without a measurement.
 
 ### What visibility costs
 
 The same section lists three downsides:
 
 - **Less character.** The reasoning reads as more detached than Claude's normal replies because Anthropic "didn't perform our standard character training" on it, to give the model maximum leeway in its thinking, including thoughts that turn out wrong or half-formed. The character training referred to is the one described in [[claudes-character|Claude's Character]].
-- **Faithfulness.** Anthropic does not know that the displayed reasoning "truly represents what's going on in the model's mind", and words may not be able to describe why a model behaves as it does. The post reports that results so far "suggest that models very often make decisions based on factors that they don't explicitly discuss in their thinking process," so monitoring current models' thinking cannot support strong safety arguments.
+- **Faithfulness.** Anthropic does not know that the displayed reasoning "truly represents what's going on in the model's mind", and words may not be able to describe why a model behaves as it does. The post reports that results so far "suggest that models very often make decisions based on factors that they don't explicitly discuss in their thinking process," so monitoring current models' thinking cannot support strong safety arguments. Footnote 2 points to the system card for that research; the [[claude-3-7-sonnet-system-card|Claude 3.7 Sonnet System Card]] reports average faithfulness scores of 0.30 on MMLU and 0.19 on GPQA on a clue-based test. The phrase "the model's mind" is the post's.
 - **Safety and security.** Visible reasoning might help attackers design jailbreaks. More speculatively, a model that learns during training that its thoughts will be displayed might be pushed to think in less predictable ways or to hide some thoughts.
 
 These concerns would be sharper for more capable future models, so the post calls the visible reasoning a "research preview" and says the trade-off will be weighed for future releases. Footnote 3 suggests a middle path: train the model to be truthful about its reasoning when asked, without displaying it by default.
@@ -43,7 +43,7 @@ The post's results are presented mainly as charts, and only a few are given as n
 - **Agentic tasks.** On OSWorld, an evaluation of multimodal computer use, Claude 3.7 Sonnet starts somewhat ahead of its predecessor and the gap widens as the number of interaction steps grows (section "Claude as an agent"). The post attributes this to "action scaling", the ability to keep calling tools and adjusting until an open-ended task is done.
 - **Pokémon Red.** Given basic memory, screen input and button-press functions, Claude 3.7 Sonnet progressed further than earlier Sonnet models and won three Gym Leader badges; Claude 3.0 Sonnet did not leave the starting house (section "Claude plays Pokémon").
 - **Serial test-time compute.** Accuracy on 2024 AIME mathematics questions rises roughly logarithmically with the number of thinking tokens allowed, and the model generally stops before using its full budget (section "Serial and parallel test-time compute scaling").
-- **Parallel test-time compute.** Sampling many independent reasoning attempts and choosing among them, by majority vote or with a learned scoring model, raised GPQA performance. With the compute of 256 samples, a learned scoring model and a 64,000-token thinking budget, the model scored 84.8% on GPQA, with 96.5% on the physics subset. This method was not part of the deployed model.
+- **Parallel test-time compute.** Sampling many independent reasoning attempts and choosing among them, by majority vote or with a learned scoring model, raised GPQA performance. With the compute of 256 samples, a learned scoring model and a 64,000-token thinking budget, the model scored 84.8% on GPQA, with 96.5% on the physics subset. Both figures are the endpoint of the sweep, at 256 samples, the largest number plotted. The chart prints no values; read from it, a single sample scores about 0.78 overall, majority voting ends near 0.82, and at 256 samples the scoring model reaches about 0.79 on biology and 0.75 on chemistry, the physics subscore being the highest of the three (our reading). On biology the scoring-model curve is not monotonic, peaking at 128 samples. This method was not part of the deployed model.
 - **Safety level.** Testing by the Frontier Red Team and Alignment Stress Testing team concluded that the ASL-2 standard under Anthropic's Responsible Scaling Policy remained appropriate. Participants assisted by the model on tasks related to chemical, biological, radiological and nuclear weapons got further than unassisted participants, but every attempt contained critical failures (section "Claude 3.7 Sonnet's safety mechanisms").
 - **Prompt injection.** With new training, a system prompt instructing the model to ignore such attacks, and a classifier, computer-use prompt injections were prevented 88% of the time, up from 74% without these mitigations, with a 0.5% false-positive rate (footnote 4).
 
@@ -57,7 +57,9 @@ The post contains no principles, but it describes several decisions about the te
 
 ## Limitations and open questions
 
-The post states its own caveats: visible reasoning is a research preview; faithfulness is an active research area and current results are discouraging; and visibility may create incentives to hide thoughts in future models. As an announcement, it gives no methods, sample sizes or uncertainty for most of its results, and refers readers to the Claude 3.7 Sonnet system card. On 3 April 2025, [[reasoning-models-dont-always-say-what-they-think|Reasoning Models Don't Always Say What They Think]] reported that Claude 3.7 Sonnet mentioned a hint it had used in 25% of cases on average.
+The post states its own caveats: visible reasoning is a research preview; faithfulness is an active research area, and results so far suggest models "very often" decide on factors their thinking does not discuss; and visibility may create incentives to hide thoughts in future models. As an announcement, it gives no methods, sample sizes or uncertainty for most of its results, and refers readers to the Claude 3.7 Sonnet system card. The OSWorld and Pokémon comparisons are single plotted curves per model, and the post does not say how many runs lie behind them.
+
+On 3 April 2025, [[reasoning-models-dont-always-say-what-they-think|Reasoning Models Don't Always Say What They Think]] reported that Claude 3.7 Sonnet mentioned a hint it had used in 25% of cases, averaged over six hint types on multiple-choice questions. The post's promise to weigh visibility for future releases was settled for the Claude 4 models by summarizing long thought processes with a smaller model, with a developer option to see them in full ([[claude-opus-4-and-sonnet-4-system-card|Claude Opus 4 and Sonnet 4 System Card]]). That card and the [[claude-sonnet-4-5-system-card|Claude Sonnet 4.5 System Card]] also report that clue-based faithfulness tests became less informative as models stopped using the clues.
 
 ## Research questions
 
@@ -69,7 +71,7 @@ The post states its own caveats: visible reasoning is a research preview; faithf
 
 ## How it connects
 
-- **Faithfulness research.** [[measuring-faithfulness-in-chain-of-thought-reasoning|Measuring Faithfulness in Chain-of-Thought Reasoning]] and [[question-decomposition-improves-faithfulness|Question Decomposition]] (2023) set out the tests behind the post's caution; [[reasoning-models-dont-always-say-what-they-think|Reasoning Models Don't Always Say What They Think]] measured faithfulness in this model.
+- **Faithfulness research.** [[measuring-faithfulness-in-chain-of-thought-reasoning|Measuring Faithfulness in Chain-of-Thought Reasoning]] and [[question-decomposition-improves-faithfulness|Question Decomposition]] (2023) are earlier tests of the same question; the post itself cites the [[claude-3-7-sonnet-system-card|Claude 3.7 Sonnet System Card]] for its faithfulness results, and [[reasoning-models-dont-always-say-what-they-think|Reasoning Models Don't Always Say What They Think]] measured faithfulness in this model at greater length.
 - **Reading thoughts without the transcript.** [[natural-language-autoencoders|Natural Language Autoencoders]] (2026) reads activations directly, and reports cases where internal states differ from what the visible reasoning says.
 - **Character and safety work.** [[claudes-character|Claude's Character]] describes the training not applied to the reasoning; [[constitutional-classifiers|Constitutional Classifiers]] is cited for preparation toward ASL-3 safeguards; [[developing-a-computer-use-model|Developing a computer use model]] introduced the computer-use capability evaluated on OSWorld.
 
@@ -77,4 +79,5 @@ The post states its own caveats: visible reasoning is a research preview; faithf
 
 - Anthropic. (2025, February 24). Claude's extended thinking. https://www.anthropic.com/research/visible-extended-thinking
 - Chen, Y., Benton, J., Radhakrishnan, A., et al. (2025). Reasoning Models Don't Always Say What They Think. arXiv:2505.05410.
-- The Claude 3.7 Sonnet system card, OSWorld and GPQA are cited in the post and were not read for this note.
+- Anthropic. (2025, February). Claude 3.7 Sonnet System Card. https://assets.anthropic.com/m/785e231869ea8b3b/original/claude-3-7-sonnet-system-card.pdf (cited in the post's footnote 2; its faithfulness scores are from Section 5.1.3).
+- OSWorld and GPQA are cited in the post and were not read for this note.
