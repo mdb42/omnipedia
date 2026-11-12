@@ -108,6 +108,18 @@ print("\nBoolean AND nonempty:", [(q, len(queries[q]), len(runs['Boolean AND'][q
 ql = [len(set(queries[q])) for q in qids]
 print("distinct query terms: mean", round(mean(ql), 2), "min", min(ql), "max", max(ql))
 
+# the unit's running query 185 under each model, and where it falls among the 225 queries
+q = "185"
+rel = {dd for dd, g in qrels[q].items() if g > 0}
+print(f"\nquery 185: {' '.join(queries[q])}; {len(rel)} relevant")
+for name, _ in MODELS:
+    r = runs[name][q]
+    print(f"  {name:12s} AP {ap(r, qrels[q]):.3f}  returned {len(r)}  relevant ranks",
+          sorted(r.index(dd) + 1 for dd in rel if dd in r))
+dq = dict(zip(qids, d))
+print(f"  BM25 - TF-IDF on query 185: {dq[q]:+.4f}; queries with a larger |difference|:",
+      sum(1 for x in d if abs(x) > abs(dq[q])))
+
 out = Path(__file__).resolve().parent / "data"
 out.mkdir(exist_ok=True)
 (out / "compare.json").write_text(json.dumps({

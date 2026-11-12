@@ -88,3 +88,10 @@ for key in ('c_none', 'c_rel'):
 
 json.dump(dict(qid=QID, terms=terms, N=N, S=S, rows=rows, patterns=patterns, ranks=out_rank),
           open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'bim_example.json'), 'w'), indent=1)
+
+# The article's warm-up before query 185: a hypothetical collection of 1,000 documents and the
+# query "tropical fish", with 10 known relevant documents (printed only, not saved).
+print('\nWarm-up: N = 1000, S = 10, query "tropical fish"')
+print('term       df   s  p_t (ML)  u_t (ML)  c_t judged  c_t none')
+for t, n, s in (('tropical', 50, 8), ('fish', 200, 9)):
+    print(f'{t:9s} {n:4d} {s:3d}  {s / 10:8.3f}  {(n - s) / 990:8.3f}  {rsj(n, s, 10, 1000):10.3f}  {rsj(n, 0, 0, 1000):8.3f}')

@@ -72,6 +72,9 @@ def evaluate(d):
 scores = {d: evaluate(d) for d in cand}
 print(f'\nQuery {QID}; avg length {avgdl:.2f}; nidf:',
       {t: round(math.log((N + .5) / df[t]) / math.log(N + 1), 4) for t in terms})
+# the ceiling on each term's belief, ALPHA + (1 - ALPHA) * nidf, approached as ntf -> 1
+print('belief ceilings:', {t: round(ALPHA + (1 - ALPHA) * math.log((N + .5) / df[t]) / math.log(N + 1), 4)
+                           for t in terms})
 res = {}
 for i, name in ((1, 'q1 #sum'), (2, 'q2 #and'), (3, 'I = #sum(q1 q2)')):
     order = sorted(cand, key=lambda d: (-scores[d][i], int(d)))
