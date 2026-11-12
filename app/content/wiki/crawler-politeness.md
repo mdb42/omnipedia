@@ -5,31 +5,47 @@ tags: information retrieval, web crawling, robots.txt
 topic: web-crawling
 ---
 
-A crawler is a guest on every server it visits. Each request costs the server something, and the crawler gets the benefit. **Politeness** is the set of practices that keep that cost acceptable to the server's owner. It matters ethically, since a careless crawler can slow or break a small site, and practically, since site operators block crawlers that misbehave. Manning, Raghavan, and Schütze (2008, §20.1.1) list it with robustness as one of the two features a crawler must have.
+The toy crawler in [[what-a-web-crawler-does|what a web crawler does]] fetched as fast as it liked. A crawler built to fetch hundreds of pages a second could, if nothing stopped it, send all of them to one server. That server belongs to someone else, who pays for every request and gets nothing in return. How fast may a crawler fetch from one server, and how does the server's owner say which pages it may fetch at all?
+
+**Politeness** is the set of practices that keep a crawler's cost acceptable to the owners of the servers it visits. It matters ethically, since a careless crawler can slow or break a small site. It matters practically too, since site operators block crawlers that misbehave. Manning, Raghavan, and Schütze (2008, §20.1.1) list it with robustness as one of the two features a crawler must have.
+
+Here is the route. First we derive what the standard rate limit does to a server and to the crawler. Then we look at how a crawler identifies itself. Next we read a robots.txt file under the rules of RFC 9309. Finally we check where Python's own parser departs from the standard.
 
 ## Rate limits
 
-The most important rule is the simplest: requests to one server must not be sent too quickly. Common practice is to keep at most one connection open to a host at a time and to wait between requests to the same host. A common heuristic, described by Manning, Raghavan, and Schütze (2008, §20.2.3) and used in production crawls by the Mercator crawler (Najork and Heydon, 2002), sets the wait adaptively, at about ten times the duration of the last fetch from that host. A server that responds slowly, perhaps because it is busy, is automatically visited less often.
+The most important rule is the simplest: requests to one server must not be sent too quickly. Common practice is to keep at most one connection open to a host at a time and to wait between requests to the same host. How long to wait is the interesting part.
 
-The rule has a simple consequence. If a fetch from a host takes $d$ seconds and the crawler then waits $10d$ before the next, each cycle lasts $11d$, of which the server spends $d$ serving the crawler. Whatever the server's speed, the crawler occupies it at most $1/11$, about 9 percent, of the time. In absolute terms the rate adapts: a host that answers in 0.1 seconds can be fetched once every 1.1 seconds, about 78,500 times a day, while one that takes half a second is fetched at most once every 5.5 seconds, about 15,700 times a day. If the server slows down under load, the crawler slows down with it, without having to detect the load.
+A common heuristic sets the wait adaptively, at about ten times the duration of the last fetch from that host. Manning, Raghavan, and Schütze (2008, §20.2.3) describe it, and the Mercator crawler used it in production crawls (Najork and Heydon, 2002). A server that responds slowly, perhaps because it is busy, is automatically visited less often.
+
+Here is what the rule guarantees, in one sentence: whatever the server's speed, the crawler occupies it about one-eleventh of the time. The argument is short. If a fetch from a host takes $d$ seconds and the crawler then waits $10d$ before the next, each cycle lasts $11d$. Of that, the server spends $d$ serving the crawler. So the crawler's share is $d / 11d = 1/11$, about 9 percent, and $d$ cancels.
+
+In absolute terms the rate adapts. A host that answers in 0.1 seconds can be fetched once every 1.1 seconds, about 78,500 times a day. One that takes half a second is fetched at most once every 5.5 seconds, about 15,700 times a day.
+
+**Check your understanding.** Suppose a server that usually answers in 0.1 seconds comes under load and starts taking 0.5 seconds. Does the crawler now take a larger share of the struggling server's time?
+
+No. Its share stays at 1/11, because $d$ cancels. What changes is the rate, which falls from about 78,500 fetches a day to about 15,700. The crawler slows down with the server, without having to detect the load at all.
 
 A crawler with many threads must enforce this across all of them. The [[crawler-architecture|URL frontier]] does it by keeping a separate queue for each host and giving each queue to one thread at a time. The timeline below comes from the small frontier traced in [[crawler-architecture|crawler architecture]]: one thread, four hosts with different response times, and the ten-times rule.
 
-{{figure: politeness-timeline.svg | Fetches (solid bars) and enforced waits (hatched) for four hosts served by one crawler thread. Each wait is ten times the fetch before it, so the slow host b.org is not visited again for 5 seconds. The thread switches between hosts during the waits, and is idle when no host is due.}}
+{{figure: politeness-timeline.svg | Fetches (solid bars) and enforced waits (hatched) for four hosts served by one crawler thread. Each wait is ten times the fetch before it, so the slow host b.org is not visited again for 5 seconds. Notice the gaps where no bar appears: the thread switches between hosts during the waits, and is idle when no host is due.}}
 
-Two things are visible in it. Requests to any one host are spread out, while the thread moves between hosts to fill the waits. And with only four hosts, the thread is idle much of the time, busy for 2.4 of the 6.2 seconds, because every host is still in its waiting period. Politeness costs a crawler nothing in total throughput only when it has many hosts to choose from.
+Two things are visible in it. Requests to any one host are spread out, while the thread moves between hosts to fill the waits. And with only four hosts, the thread is idle much of the time. It is busy for 2.4 of the 6.2 seconds, because every host is still in its waiting period.
+
+So politeness costs a crawler nothing in total throughput only when it has many hosts to choose from. Croft, Metzler, and Strohman (2010, §3.2.2) give the scale of "many". A crawler that fetches 100 pages a second, and may contact each server at most once every 30 seconds, needs URLs from at least $100 \times 30 = 3{,}000$ different servers waiting in its queue to keep busy.
 
 Servers can also ask a crawler to slow down. A response with status 429 (Too Many Requests) or 503 (Service Unavailable), especially with a `Retry-After` header, means the crawler should back off from that host, not retry at once.
 
 ## Identifying the crawler
 
-Every HTTP request carries a `User-Agent` header. A polite crawler sends a name that is distinct from any browser's, with a URL or email address where the site's operator can learn what the crawler is and how to contact its owner. Site operators who find unfamiliar traffic in their logs can then decide whether to allow it, write robots.txt rules for it, or ask for changes, rather than blocking it outright.
+Operators also want to know who is visiting. Every HTTP request carries a `User-Agent` header. A polite crawler sends a name that is distinct from any browser's. With it goes a URL or email address where the site's operator can learn what the crawler is and how to contact its owner. Operators who find unfamiliar traffic in their logs can then decide whether to allow it, write robots.txt rules for it, or ask for changes, rather than blocking it outright.
 
 ## The Robots Exclusion Protocol
 
-Martijn Koster proposed the **Robots Exclusion Protocol** in 1994, and crawlers followed it for nearly three decades as an informal convention. It was standardized as RFC 9309 in 2022 (Koster, Illyes, Zeller, and Sassman, 2022). A site publishes its rules in a plain text file at the root of the host, such as `https://example.com/robots.txt`. A crawler fetches that file before anything else on the host and obeys it.
+Rate limits govern how often a crawler visits. The site's owner may also want to say where it may not go at all. Martijn Koster proposed the **Robots Exclusion Protocol** for this in 1994, and crawlers followed it for nearly three decades as an informal convention. It was standardized as RFC 9309 in 2022 (Koster, Illyes, Zeller, and Sassman, 2022). A site publishes its rules in a plain text file at the root of the host, such as `https://example.com/robots.txt`. A crawler fetches that file before anything else on the host and obeys it.
 
-The file consists of groups. Each group begins with one or more `User-agent` lines naming the crawlers it applies to, followed by `Allow` and `Disallow` rules giving path prefixes. A group for `*` applies to any crawler without a group of its own. A `Sitemap` line, which belongs to no group, gives the location of a sitemap listing the site's URLs.
+The file consists of groups. Each group begins with one or more `User-agent` lines naming the crawlers it applies to, followed by `Allow` and `Disallow` rules giving path prefixes. A group for `*` applies to any crawler without a group of its own. A `Sitemap` line belongs to no group. It gives the location of a sitemap listing the site's URLs.
+
+The example below is Croft, Metzler, and Strohman's (2010, Figure 3.3), and the rest of this article reads it under the RFC's rules.
 
 ```
 User-agent: *
@@ -46,12 +62,14 @@ Sitemap: http://mysite.com/sitemap.xml.gz
 
 Under this file, crawlers in general may fetch anything except paths under `/private/`, `/confidential/`, and `/other/`, but they may fetch paths under `/other/public/`. A crawler named `FavoredCrawler` is matched by its own group, whose empty `Disallow` forbids nothing, so it may fetch everything.
 
+That summary hides a question. The path `/other/public/c.html` matches both `Disallow: /other/` and `Allow: /other/public/`. Which rule wins, and does it matter that the `Disallow` line comes first?
+
 ### Matching rules
 
-RFC 9309 settles several points that the original convention left open:
+RFC 9309 answers that question, and settles several other points that the original convention left open:
 
 - **The most specific rule wins.** When several rules match a path, the one with the longest path pattern applies, regardless of the order of the lines. That is why `/other/public/c.html` is allowed above: `Allow: /other/public/` is longer than `Disallow: /other/`. If an `Allow` and a `Disallow` match equally, `Allow` applies.
-- **A crawler obeys one group.** It uses the group whose `User-agent` matches its name, compared without regard to case, and only if there is none, the `*` group. The rules of its own group are not combined with those of the `*` group, though several groups naming the same crawler are merged into one.
+- **A crawler obeys one group.** It uses the group whose `User-agent` matches its name, compared without regard to case. Only if there is none does it use the `*` group. The rules of its own group are not combined with those of the `*` group, though several groups naming the same crawler are merged into one.
 - **Paths are case-sensitive**, and `*` (any characters) and `$` (end of the path) may be used in patterns.
 
 Applied to the example file, a crawler without a group of its own uses the `*` group, finds every rule whose path is a prefix of the requested path, and keeps the longest:
@@ -66,15 +84,19 @@ Applied to the example file, a crawler without a group of its own uses the `*` g
 
 The last row is a reminder that rules are prefixes of the path as characters, not directories. `Disallow: /other/` does not match `/otherwise.html`, because of the final slash, but `Disallow: /other` would.
 
+**Check your understanding.** Suppose the file also contained the line `Disallow: /other/public/c` in the `*` group. May a general crawler fetch `/other/public/c.html`?
+
+No. Three rules now match: `Disallow: /other/` (7 characters), `Allow: /other/public/` (14) and `Disallow: /other/public/c` (15). The longest is the new `Disallow`, so the path is disallowed. Other files under `/other/public/`, such as `/other/public/d.html`, are still allowed, because the new rule does not match them.
+
 ### When the file is missing or unreachable
 
-The status code of the robots.txt request matters:
+So far the crawler has had a file to read. Often it does not. The status code of the robots.txt request then decides what the crawler may do:
 
 - **Success (2xx):** parse and obey the file.
 - **Unavailable (4xx, such as 404):** the site has no rules, and the crawler may fetch anything.
 - **Unreachable (5xx or network failure):** the crawler must assume that everything is disallowed. If the error persists for a long period, for which the RFC gives 30 days as an example, it may fall back to a cached copy, or treat the file as unavailable.
 
-The asymmetry is deliberate. A missing file is a statement that there are no restrictions. A server error says nothing, and an unreachable server is a poor one to start crawling. Crawlers may cache robots.txt, but generally for no more than 24 hours, so that changes take effect within a day.
+It might seem that a crawler that cannot read the rules should be free to ignore them. The RFC treats the two failures differently, and the asymmetry is deliberate. A missing file is a statement that there are no restrictions. A server error says nothing, and an unreachable server is a poor one to start crawling. Crawlers may cache robots.txt, but generally for no more than 24 hours, so that changes take effect within a day.
 
 ### Crawl-delay and other extensions
 
@@ -82,20 +104,29 @@ Many robots.txt files contain a `Crawl-delay` line giving a number of seconds to
 
 ### What robots.txt is not
 
-The protocol is a request, not a lock. A malicious crawler can ignore it, and a robots.txt file listing private paths tells everyone where they are. It is not a security mechanism, and content that must not be fetched needs authentication. It is also not a statement of legal permission. Terms of service, copyright, and data protection law apply whether or not a path is disallowed.
+A common misreading treats a `Disallow` line as protection. The protocol is a request, not a lock. A malicious crawler can ignore it, and a robots.txt file listing private paths tells everyone where they are. It is not a security mechanism, and content that must not be fetched needs authentication. It is also not a statement of legal permission. Terms of service, copyright, and data protection law apply whether or not a path is disallowed.
 
 ## Pitfalls in Python's parser
 
-Python's standard library includes a robots.txt parser, `urllib.robotparser`, which predates RFC 9309. Until 2026 it differed from the standard in several ways:
+The rules above are the standard. A crawler written in Python can check them with the standard library's parser, `urllib.robotparser`, which predates RFC 9309. Does it follow them? Until 2026 it differed from the standard in several ways:
 
 - **It applied the first matching rule in the file, not the most specific one.** Run on the file above, it disallowed `/other/public/c.html`, because the `Disallow: /other/` line comes first. Under RFC 9309, the longer `Allow` rule wins and the path is allowed. In the opposite order, `Allow: /a/` followed by `Disallow: /a/b/`, it allowed `/a/b/x`, which the standard disallows.
-- **It did not support the wildcards** `*` and `$` in paths, treating them as ordinary characters, so a rule such as `Disallow: /*.pdf` matched nothing and every PDF was allowed.
+- **It did not support the wildcards** `*` and `$` in paths. It treated them as ordinary characters, so a rule such as `Disallow: /*.pdf` matched nothing and every PDF was allowed.
 - **It did not merge groups** that name the same crawler. Only the first such group was used.
 
-Python 3.15 and the maintenance releases 3.13.14 and 3.14.5 implement the longest match, the wildcards, and the merging of groups. Older versions, including every release of 3.12 and earlier, still behave as described, and their differences err in both directions, so the parser can fetch more than a site has asked to allow, as well as less. A crawler that must follow the standard on such a version needs a parser that implements it, such as the `protego` package, or at least a reading of the target site's robots.txt by eye to see whether any of these cases arise. In every version, a 401 or 403 response for robots.txt makes the parser disallow the whole site, where RFC 9309 treats any 4xx response as meaning that there are no rules. The checks are in `tools/experiments/crawling/examples.py` in the site repository.
+Python 3.15 and the maintenance releases 3.13.14 and 3.14.5 implement the longest match, the wildcards, and the merging of groups. Older versions, including every release of 3.12 and earlier, still behave as described. Their differences err in both directions, so the parser can fetch more than a site has asked to allow, as well as less.
+
+A crawler that must follow the standard on such a version needs a parser that implements it, such as the `protego` package. At the least, someone should read the target site's robots.txt by eye to see whether any of these cases arise. One difference remains in every version: a 401 or 403 response for robots.txt makes the parser disallow the whole site, where RFC 9309 treats any 4xx response as meaning that there are no rules. The checks are in `tools/experiments/crawling/examples.py` in the site repository.
+
+## What we have learned
+
+Politeness has two halves. Waiting ten times the last fetch keeps a crawler's share of any server near one-eleventh, at a cost in throughput unless many hosts are waiting. And under RFC 9309 a site's rules are read by longest match, with a missing file permitting everything and an unreachable one nothing.
+
+Both halves must be enforced across hundreds of threads, while the crawler also tries to fetch important pages first. How is a crawler organized to do that? [[crawler-architecture|Crawler architecture]] builds the frontier that enforces the waits.
 
 ## References
 
+- Croft, W. B., Metzler, D., and Strohman, T. (2010). *Search Engines: Information Retrieval in Practice*, section 3.2. Addison-Wesley.
 - Koster, M. (1994). A standard for robot exclusion. Published on the web at robotstxt.org.
 - Koster, M., Illyes, G., Zeller, H., and Sassman, L. (2022). *Robots Exclusion Protocol*. RFC 9309, Internet Engineering Task Force.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 20.1–20.2. Cambridge University Press.

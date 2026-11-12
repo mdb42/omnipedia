@@ -71,7 +71,16 @@ def optimal_allocation(lams, total):
         return brentq(lambda f: dF(lam, f) - mu, 1e-9, 1e4)  # dF decreases in f
     lo, hi = 1e-6, max(1 / l for l in lams) - 1e-9
     mu = brentq(lambda mu: sum(f_for(l, mu) for l in lams) - total, lo, hi)
-    return [f_for(l, mu) for l in lams], mu
+    fs = [f_for(l, mu) for l in lams]
+    # When mu lands at 1/lam for a fast page, dF(lam, f) is within ~1e-12 of 1/lam over a range of
+    # small f (its copy is almost never fresh at the next visit, so each visit buys 1/lam), and the
+    # root finder cannot resolve f there: the sum can miss the budget (total 2 gave 0.314 + 1.764).
+    # Every f in that flat range meets the Lagrange condition, so that page takes the remainder.
+    flat = [i for i, l in enumerate(lams) if fs[i] > 0 and abs(1 / l - mu) < 1e-9]
+    if flat and abs(sum(fs) - total) > 1e-9:
+        i = flat[0]
+        fs[i] = max(0.0, fs[i] + total - sum(fs))
+    return fs, mu
 
 
 if __name__ == "__main__":
