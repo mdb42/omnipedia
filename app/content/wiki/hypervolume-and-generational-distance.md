@@ -5,22 +5,26 @@ tags: evolutionary computation, multi-objective optimization, performance indica
 topic: multi-objective-optimization
 ---
 
-Two optimizers are run on the same problem with two objectives, both to be minimized, whose true Pareto front is the line $f_1 + f_2 = 1$ for $0 \le f_1 \le 1$. The first returns six points that lie exactly on the front, but all of them between $f_1 = 0.4$ and $f_1 = 0.6$. The second returns six points spread evenly from one end of the front to the other, but each sits $0.1$ behind it in both objectives. Which result is better? Neither set dominates the other: each contains points that no point of the other set beats. Under [[pareto-dominance|Pareto dominance]] the two are simply incomparable, and yet papers comparing [[multi-objective-evolutionary-algorithms|multi-objective evolutionary algorithms]] must rank them.
+[[nsga-ii|NSGA-II]]'s 30 runs on ZDT1 were each reduced to a few numbers: a median hypervolume of 0.86918, a generational distance of 0.00124 and an IGD of 0.00511. Each number summarizes a set of 100 points. What does each one measure, and when two optimizers return different fronts, can such numbers say which front is better?
 
-A **quality indicator** settles the question by mapping a set of objective vectors to a single number. A good approximation of a front is usually expected to be close to it, to cover its whole extent, and to spread its points over it rather than bunching them, although no list of such criteria defines quality exactly (Zitzler, Thiele, Laumanns, Fonseca, and Grunert da Fonseca, 2003). Different indicators weigh these properties differently, and on the example above they split almost evenly. This article defines the most common indicators, computes them on four constructed fronts, shows where and why they disagree, and summarizes what can be proved about indicators of this kind.
+A **quality indicator** maps a set of objective vectors to a single number. A good approximation of a front is usually expected to be close to it, to cover its whole extent, and to spread its points over it rather than bunching them. No list of such criteria defines quality exactly (Zitzler, Thiele, Laumanns, Fonseca, and Grunert da Fonseca, 2003), and different indicators weigh these properties differently. This article is the unit's home for the hypervolume, generational distance and IGD. [[nsga-ii|NSGA-II]], [[multi-objective-evolutionary-algorithms|multi-objective evolutionary algorithms]] and [[pareto-optimal-ranking-of-optimizers|the Pareto-optimal ranking of optimizers]] use them as defined here.
+
+The difficulty shows up with two optimizers on a problem with two objectives, both to be minimized, whose true front is the line $f_1 + f_2 = 1$ for $0 \le f_1 \le 1$. The first returns six points that lie exactly on the front, but all between $f_1 = 0.4$ and $f_1 = 0.6$. The second returns six points spread evenly from one end of the front to the other, but each sits $0.1$ behind it in both objectives. Which result is better? Neither set dominates the other: each contains points that no point of the other set beats. Under [[pareto-dominance|Pareto dominance]] the two are simply incomparable, and yet papers comparing [[multi-objective-evolutionary-algorithms|multi-objective evolutionary algorithms]] must rank them. On this example, the indicators below split almost evenly.
+
+Here is the route. First we fix the notation and four constructed fronts. Then we define the hypervolume, see how its reference point can reverse a ranking, and what it costs to compute. Next come the distance indicators GD, IGD and IGD+, followed by spacing, spread and the ε-indicator. Finally we set all of them side by side on the four fronts, and state what Zitzler and colleagues proved about what any such number can show. The article assumes [[pareto-dominance|Pareto dominance]].
 
 ## Setting and notation
 
-All objectives are minimized. An optimizer's output is an **approximation set** $A = \{\mathbf{a}_1, \dots, \mathbf{a}_n\}$ of mutually non-dominated objective vectors in $m$ dimensions. Several indicators also need a **reference set** $Z = \{\mathbf{z}_1, \dots, \mathbf{z}_k\}$, a dense, evenly spaced sample of the true front, which is known for benchmark problems and unknown for most real ones. The hypervolume needs instead a single **reference point** $\mathbf{r}$, worse than every point of interest in every objective.
+All objectives are minimized. An optimizer's output is an **approximation set** $A = \{\mathbf{a}_1, \dots, \mathbf{a}_n\}$ of mutually non-dominated objective vectors in $m$ dimensions. Several indicators also need a **reference set** $Z = \{\mathbf{z}_1, \dots, \mathbf{z}_k\}$, a dense, evenly spaced sample of the true front. It is known for benchmark problems and unknown for most real ones. The hypervolume needs instead a single **reference point** $\mathbf{r}$, worse than every point of interest in every objective.
 
-The examples use four fronts on the line $f_1 + f_2 = 1$, each with six points:
+Why not use ZDT1, where the unit's runs were measured? On a ZDT run, closeness, coverage and evenness all change at once. Constructed fronts on a straight-line front can change one property at a time. The examples use four of them, each with six points on or near the line $f_1 + f_2 = 1$:
 
 - **A, even:** $f_1 = 0, 0.2, 0.4, 0.6, 0.8, 1$, on the front.
 - **B, clustered:** $f_1 = 0.40, 0.44, \dots, 0.60$, on the front but covering a fifth of it.
 - **C, shifted:** the points of A moved by $+0.1$ in both objectives, so every point of C is dominated by a point of A.
 - **D, uneven:** $f_1 = 0, 0.05, 0.1, 0.15, 0.2, 1$, on the front, with both ends covered but a large gap.
 
-The reference set $Z$ is 101 evenly spaced points on the front, and the hypervolume reference point is $(1.1, 1.1)$.
+B and C are the two optimizers of the opening. The reference set $Z$ is 101 evenly spaced points on the front, and the hypervolume reference point is $(1.1, 1.1)$.
 
 ## Hypervolume
 
@@ -28,11 +32,19 @@ The **hypervolume** of $A$ is the size of the region of objective space that $A$
 
 $$\mathrm{HV}(A) = \lambda\Big( \bigcup_{\mathbf{a} \in A} [a_1, r_1] \times [a_2, r_2] \times \dots \times [a_m, r_m] \Big),$$
 
-where $\lambda$ is Lebesgue measure: area for two objectives, volume for three. Larger is better. Zitzler and Thiele (1998) introduced it as the "size of the space covered" and used it again to compare algorithms when they proposed the strength Pareto evolutionary algorithm (Zitzler and Thiele, 1999). Each point contributes a box reaching to the reference point, and the hypervolume is the area of the union of the boxes. In two dimensions the union is a staircase. For the even front A, sorting the points by $f_1$ and adding horizontal strips gives
+where $\lambda$ is Lebesgue measure: area for two objectives, volume for three. Larger is better. Zitzler and Thiele (1998) introduced it as the "size of the space covered". They used it again to compare algorithms when they proposed the strength Pareto evolutionary algorithm (Zitzler and Thiele, 1999).
+
+Each point contributes a box reaching to the reference point, and the hypervolume is the area of the union of the boxes. In two dimensions the union is a staircase. For the even front A, sorting the points by $f_1$ and adding horizontal strips gives
 
 $$\mathrm{HV}(A) = 1.1 \times 0.1 + (0.9 + 0.7 + 0.5 + 0.3 + 0.1) \times 0.2 = 0.610.$$
 
-The sweep behind that sum is simple enough to do by hand. Sort the points by $f_1$. Keep a running value, the lowest $f_2$ seen so far, starting at the reference point's $r_2$. Each point then adds a horizontal strip: its width runs from the point to the reference point, $r_1 - f_1$, and its height is the drop from the running value to the point's own $f_2$. A point whose $f_2$ is not below the running value is dominated and adds nothing. For A, the script `tools/experiments/evolution/indicators_worked.py` gives:
+The sweep behind that sum is simple enough to do by hand:
+
+1. Sort the points by $f_1$.
+2. Keep a running value, the lowest $f_2$ seen so far, starting at the reference point's $r_2$.
+3. Each point adds a horizontal strip. Its width runs from the point to the reference point, $r_1 - f_1$, and its height is the drop from the running value to the point's own $f_2$.
+
+A point whose $f_2$ is not below the running value is dominated and adds nothing. For A, the script `tools/experiments/evolution/indicators_worked.py` gives:
 
 | Point | Width $r_1 - f_1$ | Height | Strip area | Exclusive contribution |
 |---|---|---|---|---|
@@ -44,11 +56,21 @@ The sweep behind that sum is simple enough to do by hand. Sort the points by $f_
 | (1.0, 0.0) | 0.1 | 0.2 | 0.020 | 0.020 |
 | Total | | | 0.610 | 0.200 |
 
-The strips are not the points' own contributions. The first strip, for example, also contains area that $(0.2, 0.8)$ dominates. The last column answers a different question: how much hypervolume would be lost if that one point were removed. In two dimensions this **exclusive contribution** is the rectangle between a point and its two neighbors, $(f_1^{\text{next}} - f_1) \times (f_2^{\text{prev}} - f_2)$, with the reference point standing in for a missing neighbor at either end. An interior point of A owns a $0.2 \times 0.2$ square; an end point owns only $0.2 \times 0.1$, because the reference point is 0.1 beyond it. The exclusive contributions add up to 0.200, much less than the total, since most of the region is dominated by several points at once. Algorithms that select on the hypervolume, such as SMS-EMOA in [[multi-objective-evolutionary-algorithms|multi-objective evolutionary algorithms]], discard, from the worst-ranked front, the point with the smallest exclusive contribution.
+The strips are not the points' own contributions. The first strip, for example, also contains area that $(0.2, 0.8)$ dominates. The last column answers a different question: how much hypervolume would be lost if that one point were removed? In two dimensions this **exclusive contribution** is the rectangle between a point and its two neighbors, $(f_1^{\text{next}} - f_1) \times (f_2^{\text{prev}} - f_2)$. The reference point stands in for a missing neighbor at either end. An interior point of A owns a $0.2 \times 0.2$ square; an end point owns only $0.2 \times 0.1$, because the reference point is 0.1 beyond it. The exclusive contributions add up to 0.200, much less than the total, since most of the region is dominated by several points at once. Algorithms that select on the hypervolume, such as SMS-EMOA in [[multi-objective-evolutionary-algorithms|multi-objective evolutionary algorithms]], discard the point with the smallest exclusive contribution from the worst-ranked front.
 
-{{figure: hypervolume-strips.svg | The hypervolume of front A drawn as six horizontal strips, alternately shaded, with each strip's width × height = area written beside it; the areas add up to 0.61. The dashed outline is the box of one point, (0.4, 0.6), which reaches to the reference point (1.1, 1.1). The union of all six boxes is the staircase-shaped shaded region.}}
+{{figure: hypervolume-strips.svg | The hypervolume of front A drawn as six horizontal strips, alternately shaded, with each strip's width × height = area written beside it; the areas add up to 0.61. The dashed outline is the box of one point, (0.4, 0.6), which reaches to the reference point (1.1, 1.1). Notice that this box spans several strips, which is why a strip is not a point's own contribution. The union of all six boxes is the staircase-shaped shaded region.}}
 
-The hypervolume is popular because it respects dominance. Zitzler et al. (2003) call one approximation set **better** than another if every point of the second is weakly dominated by some point of the first and the reverse does not hold. They showed that if $A$ is better than $B$, then $\mathrm{HV}(A) > \mathrm{HV}(B)$: $A$ must contain a point that $B$ does not weakly dominate, and some region is dominated by that point and by nothing in $B$. An indicator with this property is called **Pareto compliant**, and the hypervolume is the only widely used unary indicator known to have it (Ishibuchi, Masuda, Tanigaki, and Nojima, 2015). The guarantee runs in one direction only. $\mathrm{HV}(A) > \mathrm{HV}(B)$ shows that $B$ is not better than $A$, but the two may still be incomparable, as B and C are. The guarantee also assumes that the points lie inside the box bounded by $\mathbf{r}$. A point that does not strictly dominate the reference point contributes nothing, however good it is in the other objectives.
+**Check your understanding.** A seventh point, $(0.5, 0.6)$, is added to A. How much does the hypervolume grow?
+
+Not at all. The point $(0.4, 0.6)$ dominates it, so its box lies inside the box of $(0.4, 0.6)$ and adds no new area. A dominated point never changes the hypervolume.
+
+### Why the hypervolume is trusted
+
+The hypervolume is popular because it respects dominance. Zitzler et al. (2003) call one approximation set **better** than another if every point of the second is weakly dominated by some point of the first and the reverse does not hold. They showed that if $A$ is better than $B$, then $\mathrm{HV}(A) > \mathrm{HV}(B)$. The argument is short: $A$ must contain a point that $B$ does not weakly dominate, and some region is dominated by that point and by nothing in $B$. An indicator with this property is called **Pareto compliant**, and the hypervolume is the only widely used unary indicator known to have it (Ishibuchi, Masuda, Tanigaki, and Nojima, 2015).
+
+**Check your understanding.** The hypervolume of B is 0.466 and that of C is 0.400. Is B better than C?
+
+No. The guarantee runs in one direction only. $\mathrm{HV}(B) > \mathrm{HV}(C)$ shows that C is not better than B, but the two may still be incomparable, and B and C are. The guarantee also assumes that the points lie inside the box bounded by $\mathbf{r}$. A point that does not strictly dominate the reference point contributes nothing, however good it is in the other objectives.
 
 ### The reference point changes the ranking
 
@@ -63,6 +85,10 @@ $$\mathrm{HV}(P) - \mathrm{HV}(Q) = \frac{r}{4} - \frac{59}{192},$$
 
 which changes sign at $r = 59/48 \approx 1.229$.
 
+**Check your understanding.** At $r = 1.0$, the nadir point, which set has the larger hypervolume?
+
+Q does. The end points of P lie on the boundary of the box and add nothing, while all four of Q's points are in the interior. As the reference point moves away, the boxes of P's end points grow with it, and P overtakes Q:
+
 | Reference point | HV(P) | HV(Q) | Larger |
 |---|---|---|---|
 | (1.0, 1.0) | 0.3333 | 0.3906 | Q |
@@ -72,17 +98,24 @@ which changes sign at $r = 59/48 \approx 1.229$.
 | (1.5, 1.5) | 1.5833 | 1.5156 | P |
 | (2.0, 2.0) | 3.3333 | 3.1406 | P |
 
-At the nadir point $(1, 1)$, the end points of P lie on the boundary of the box and add nothing, so Q, with all four points in the interior, wins. As the reference point moves away, the boxes of the end points grow with it, and P overtakes Q.
+The strip sums show the mechanism. At $r = 1.0$, only P's two interior points count: $\tfrac{2}{3} \times \tfrac{1}{3} + \tfrac{1}{3} \times \tfrac{1}{3} = 0.3333$. At $r = 1.3$, all four count: $1.3 \times 0.3 + 0.9667 \times \tfrac{1}{3} + 0.6333 \times \tfrac{1}{3} + 0.3 \times \tfrac{1}{3} = 1.0233$. Each end point of P now owns a $0.3 \times \tfrac{1}{3}$ rectangle, 0.1 of area, that no other point covers.
 
-The strip sums show the mechanism. At $r = 1.0$, only P's two interior points count: $\tfrac{2}{3} \times \tfrac{1}{3} + \tfrac{1}{3} \times \tfrac{1}{3} = 0.3333$. At $r = 1.3$, all four count: $1.3 \times 0.3 + 0.9667 \times \tfrac{1}{3} + 0.6333 \times \tfrac{1}{3} + 0.3 \times \tfrac{1}{3} = 1.0233$. Each end point of P now owns a $0.3 \times \tfrac{1}{3}$ rectangle, 0.1 of area, that no other point covers. In general, moving the reference point out adds a band along the top of the box and a band along its right side. The top band starts at the set's smallest $f_1$, and the right band at its smallest $f_2$. P reaches $f_1 = 0$ and $f_2 = 0$, so its bands run the full width of the box; Q's start 0.125 in from each axis. From $r = 1.0$ to $r = 1.3$, P gains $1.0233 - 0.3333 = 0.69$ and Q gains $1.0056 - 0.3906 = 0.615$, and the difference is the two missing pieces, $2 \times 0.125 \times 0.3 = 0.075$. That is why the gap between the two hypervolumes grows linearly in $r$, with slope $2 \times 0.125 = \tfrac{1}{4}$, as the formula above says.
+In general, moving the reference point out adds a band along the top of the box and a band along its right side. The top band starts at the set's smallest $f_1$, and the right band at its smallest $f_2$. P reaches $f_1 = 0$ and $f_2 = 0$, so its bands run the full width of the box; Q's start 0.125 in from each axis. From $r = 1.0$ to $r = 1.3$, P gains $1.0233 - 0.3333 = 0.69$ and Q gains $1.0056 - 0.3906 = 0.615$. The difference is the two missing pieces, $2 \times 0.125 \times 0.3 = 0.075$. That is why the gap between the two hypervolumes grows linearly in $r$, with slope $2 \times 0.125 = \tfrac{1}{4}$, as the formula above says.
 
-{{figure: reference-point.svg | Top: the regions dominated by P and Q, darker for the reference point (1.0, 1.0) and lighter for the extra area added at (1.3, 1.3). At r = 1.0, P's end points sit on the edge of the box and own nothing; at r = 1.3 each owns a strip along the top or right edge. Bottom: HV(P) − HV(Q) as the reference point moves from (1, 1) to (2, 2). It is a straight line that crosses zero at r = 59/48 ≈ 1.229, so the ranking of the two sets depends on which side of that value the reference point is placed.}}
+{{figure: reference-point.svg | Top: the regions dominated by P and Q, darker for the reference point (1.0, 1.0) and lighter for the extra area added at (1.3, 1.3). At r = 1.0, P's end points sit on the edge of the box and own nothing; at r = 1.3 each owns a strip along the top or right edge. Bottom: HV(P) − HV(Q) as the reference point moves from (1, 1) to (2, 2). Notice that it is a straight line crossing zero at r = 59/48 ≈ 1.229, so the ranking of the two sets depends on which side of that value the reference point is placed.}}
 
-Neither choice is wrong; they encode different preferences about the ends of the front. A reference point "slightly worse than the nadir point" is the usual convention, and Ishibuchi, Imada, Setoguchi, and Nojima (2018) show that it is not always appropriate for fair comparison and propose a principled way to choose it. A comparison that reports hypervolumes without the reference point, and without the normalization applied to the objectives, cannot be reproduced. Since the hypervolume multiplies quantities measured in each objective's units, an objective with a large range dominates the volume, and a reference point set a fixed distance beyond the nadir sits at a different relative position in each objective, so objectives are usually normalized first.
+Neither choice is wrong; they encode different preferences about the ends of the front. A reference point "slightly worse than the nadir point" is the usual convention. Ishibuchi, Imada, Setoguchi, and Nojima (2018) show that it is not always appropriate for fair comparison, and propose a principled way to choose it. A comparison that reports hypervolumes without the reference point, and without the normalization applied to the objectives, cannot be reproduced. Normalization matters because the hypervolume multiplies quantities measured in each objective's units. An objective with a large range dominates the volume. A reference point set a fixed distance beyond the nadir also sits at a different relative position in each objective. So objectives are usually normalized first.
 
 ### Computational cost
 
-In two dimensions the staircase needs only a sort, so the hypervolume costs $O(n \log n)$. In general it is hard. Computing the volume of a union of axis-parallel boxes that share a common corner, which is exactly the hypervolume, is #P-hard (Bringmann and Friedrich, 2010), so no exact algorithm can run in time polynomial in both the number of points and the number of objectives unless P = NP. Exact algorithms therefore trade on structure. The WFG algorithm adds the points one at a time and computes the volume each new point contributes exclusively, by bounding the earlier points against it (While, Bradstreet, and Barone, 2012). The box decomposition algorithm HBDA partitions the dominated region into boxes and runs in $O(n^{\lfloor (m-1)/2 \rfloor + 1})$ time for $m$ objectives (Lacour, Klamroth, and Fonseca, 2017), and its authors cite WFG as one of the two most efficient exact algorithms in practice above four objectives. The same authors showed that, for $m \ge 4$, WFG's worst case lies between $\Omega(n^{\lfloor m/2 \rfloor} \log n)$ and $O(n^{m-1})$. With many objectives, studies often fall back on Monte Carlo estimates of the hypervolume; Bringmann and Friedrich (2010) also gave a randomized approximation scheme that runs in polynomial time.
+In two dimensions the staircase needs only a sort, so the hypervolume costs $O(n \log n)$. In general it is hard. Computing the volume of a union of axis-parallel boxes that share a common corner, which is exactly the hypervolume, is #P-hard (Bringmann and Friedrich, 2010). So no exact algorithm can run in time polynomial in both the number of points and the number of objectives unless P = NP. Exact algorithms therefore trade on structure:
+
+- The WFG algorithm adds the points one at a time and computes the volume each new point contributes exclusively, by bounding the earlier points against it (While, Bradstreet, and Barone, 2012).
+- The box decomposition algorithm HBDA partitions the dominated region into boxes and runs in $O(n^{\lfloor (m-1)/2 \rfloor + 1})$ time for $m$ objectives (Lacour, Klamroth, and Fonseca, 2017).
+
+Lacour and colleagues cite WFG as one of the two most efficient exact algorithms in practice above four objectives. They also showed that, for $m \ge 4$, WFG's worst case lies between $\Omega(n^{\lfloor m/2 \rfloor} \log n)$ and $O(n^{m-1})$. With many objectives, studies often fall back on Monte Carlo estimates of the hypervolume. Bringmann and Friedrich (2010) also gave a randomized approximation scheme that runs in polynomial time.
+
+The hypervolume folds closeness and coverage into one area. The next indicators measure distance to the front directly.
 
 ## Generational distance
 
@@ -90,45 +123,67 @@ In two dimensions the staircase needs only a sort, so the hypervolume costs $O(n
 
 $$\mathrm{GD}(A) = \frac{1}{n} \Big( \sum_{i=1}^{n} d_i^{\,p} \Big)^{1/p}, \qquad d_i = \min_{\mathbf{z} \in Z} \lVert \mathbf{a}_i - \mathbf{z} \rVert,$$
 
-where $d_i$ is the Euclidean distance from $\mathbf{a}_i$ to the nearest reference point. The form usually quoted uses $p = 2$, and then the value depends on the number of points as well as their distances: six points each $0.141$ from the front give $0.141 / \sqrt{6} = 0.058$. Many later studies use $p = 1$, the plain mean of the $d_i$, which Ishibuchi et al. (2015) adopt because its meaning is clear. This article uses $p = 1$. Smaller is better, and zero means every point lies on the front.
+where $d_i$ is the Euclidean distance from $\mathbf{a}_i$ to the nearest reference point. The form usually quoted uses $p = 2$. Then the value depends on the number of points as well as their distances: six points each $0.141$ from the front give $0.141 / \sqrt{6} = 0.058$. Many later studies use $p = 1$, the plain mean of the $d_i$, which Ishibuchi et al. (2015) adopt because its meaning is clear. This article, like the rest of the unit, uses $p = 1$. Smaller is better, and zero means every point lies on the front.
 
-GD cannot see coverage. Fronts A, B, and D all have $\mathrm{GD} = 0$, although B covers a fifth of the front. Worse, GD can prefer a dominated set. Zitzler et al. (2003) gave the example of a front consisting of the two points $(1, 0)$ and $(0, 10)$, with approximation sets $A' = \{(2, 5)\}$ and $B' = \{(3, 9)\}$. The point $(2, 5)$ dominates $(3, 9)$, yet $(3, 9)$ is closer to $(0, 10)$ than $(2, 5)$ is to either reference point, so $\mathrm{GD}(A') = 5.099$ and $\mathrm{GD}(B') = 3.162$, and GD ranks the dominated set first.
+For front C, each point is the point of A moved by $(0.1, 0.1)$, straight away from the line $f_1 + f_2 = 1$. Its nearest reference point is the point of A it came from, at distance $0.1\sqrt{2} = 0.141$. All six distances are equal, and $\mathrm{GD}(C) = 0.141$.
+
+**Check your understanding.** What is the GD of front B, which covers only a fifth of the front?
+
+Zero, as for A and D. All of B's points lie on the front, and GD cannot see coverage. A GD of zero does not mean a good result, only a converged one.
+
+Worse, GD can prefer a dominated set. Zitzler et al. (2003) gave the example of a front consisting of the two points $(1, 0)$ and $(0, 10)$, with approximation sets $A' = \{(2, 5)\}$ and $B' = \{(3, 9)\}$. The point $(2, 5)$ dominates $(3, 9)$. Yet $(3, 9)$ is closer to $(0, 10)$ than $(2, 5)$ is to either reference point. So $\mathrm{GD}(A') = 5.099$ and $\mathrm{GD}(B') = 3.162$, and GD ranks the dominated set first.
+
+GD measures from the set to the front. What if the measurement ran the other way?
 
 ## Inverted generational distance and IGD+
 
-**Inverted generational distance** (IGD) reverses the direction of measurement: the average distance from each reference point to the nearest point of $A$,
+**Inverted generational distance** (IGD) reverses the direction of measurement. It is the average distance from each reference point to the nearest point of $A$:
 
 $$\mathrm{IGD}(A) = \frac{1}{k} \sum_{j=1}^{k} \min_{\mathbf{a} \in A} \lVert \mathbf{z}_j - \mathbf{a} \rVert.$$
 
-Ishibuchi et al. (2015) trace the name to Coello Coello and Reyes Sierra (2004), and note that similar measures had been used earlier. Because every part of the front must find a nearby point, IGD penalizes gaps as well as distance. Front B, on the front but narrow, has $\mathrm{IGD} = 0.232$, the worst of the four, since reference points near either end of the front are far from its cluster. Split by where the reference point lies, the 40 reference points with $f_1 < 0.4$ contribute distances summing to 11.597, the largest being $0.4\sqrt{2} = 0.566$ from the end $(0, 1)$ to the cluster's first point $(0.4, 0.6)$; the 40 with $f_1 > 0.6$ contribute the same by symmetry; and the 21 inside the cluster contribute only 0.283 in total. The mean is $23.476 / 101 = 0.232$. Almost all of B's IGD comes from the parts of the front it does not cover. Ishibuchi et al. (2015) describe IGD as the indicator most frequently used in studies with many objectives, where the hypervolume is expensive. It inherits a dependence on $Z$: the indicator rewards approximating the reference set, so a sparse or unevenly sampled $Z$ distorts it.
+Ishibuchi et al. (2015) trace the name to Coello Coello and Reyes Sierra (2004), and note that similar measures had been used earlier. Every part of the front must find a nearby point, so IGD penalizes gaps as well as distance. It is small only if the set both converges and covers the front.
 
-GD for front C is the opposite case. Each point of C is the point of A moved by $(0.1, 0.1)$, straight away from the line $f_1 + f_2 = 1$, so its nearest reference point is the point of A it came from, at distance $0.1\sqrt{2} = 0.141$. All six distances are equal and $\mathrm{GD}(C) = 0.141$.
+**Check your understanding.** Which of the four fronts has the worst IGD?
 
-{{figure: gd-and-igd.svg | Left: GD measures from the approximation set to the reference front. Each point of the shifted front C has a segment of length 0.141 to its nearest reference point. Right: IGD measures the other way. For each reference point along the front, the curve gives its distance to the nearest point of A, B or C; the dotted lines are the means, which are the IGD values. B's curve is near zero over its cluster but climbs to 0.566 at both ends, so B has the highest IGD even though all its points lie on the front.}}
+B, although all its points lie on the front: $\mathrm{IGD} = 0.232$. Reference points near either end of the front are far from its cluster. Split by where the reference point lies:
 
-IGD is not Pareto compliant either. Adding $D' = \{(2, 1)\}$ to the example above, $D'$ dominates $A'$, but $\mathrm{IGD}(A') = 5.242$ and $\mathrm{IGD}(D') = 5.317$, because $(2, 1)$ is far from the reference point $(0, 10)$ (Ishibuchi et al., 2015). The remedy proposed by Ishibuchi et al. (2015), **IGD+**, changes the distance. Only the amounts by which a point is worse than the reference point count:
+- the 40 reference points with $f_1 < 0.4$ contribute distances summing to 11.597, the largest being $0.4\sqrt{2} = 0.566$, from the end $(0, 1)$ to the cluster's first point $(0.4, 0.6)$;
+- the 40 with $f_1 > 0.6$ contribute the same, by symmetry;
+- the 21 inside the cluster contribute only 0.283 in total.
+
+The mean is $23.476 / 101 = 0.232$. Almost all of B's IGD comes from the parts of the front it does not cover. Ishibuchi et al. (2015) describe IGD as the indicator most frequently used in studies with many objectives, where the hypervolume is expensive. It inherits a dependence on $Z$. The indicator rewards approximating the reference set, so a sparse or unevenly sampled $Z$ distorts it.
+
+{{figure: gd-and-igd.svg | Left: GD measures from the approximation set to the reference front. Each point of the shifted front C has a segment of length 0.141 to its nearest reference point. Right: IGD measures the other way. For each reference point along the front, the curve gives its distance to the nearest point of A, B or C; the dotted lines are the means, which are the IGD values. Notice that B's curve is near zero over its cluster but climbs to 0.566 at both ends, so B has the highest IGD even though all its points lie on the front.}}
+
+IGD is not Pareto compliant either. Add $D' = \{(2, 1)\}$ to the example of the previous section. $D'$ dominates $A'$, but $\mathrm{IGD}(A') = 5.242$ and $\mathrm{IGD}(D') = 5.317$, because $(2, 1)$ is far from the reference point $(0, 10)$ (Ishibuchi et al., 2015). The remedy proposed by Ishibuchi et al. (2015), **IGD+**, changes the distance. Only the amounts by which a point is worse than the reference point count:
 
 $$d^{+}(\mathbf{z}, \mathbf{a}) = \sqrt{\textstyle\sum_{i=1}^{m} \big(\max\{a_i - z_i, 0\}\big)^2 }.$$
 
 A point that is better than $\mathbf{z}$ in some objective is not penalized for it. With this distance, $\mathrm{IGD^{+}}(D') = 1.707$, $\mathrm{IGD^{+}}(A') = 3.550$, and $\mathrm{IGD^{+}}(B') = 6.110$, in the order dominance requires.
 
-The calculation for $D' = (2, 1)$ shows where the difference comes from. From the reference point $(0, 10)$, the Euclidean distance is $\sqrt{2^2 + 9^2} = 9.220$, but $D'$ is 9 better than $(0, 10)$ in $f_2$, and only its excess of 2 in $f_1$ counts under $d^{+}$, so $d^{+} = \sqrt{2^2 + 0^2} = 2$. From $(1, 0)$, $D'$ is worse in both objectives, by 1 each, and both distances are $\sqrt{2} = 1.414$. IGD averages $9.220$ and $1.414$ to get $5.317$; IGD+ averages $2$ and $1.414$ to get $1.707$. Ishibuchi et al. (2015) showed that IGD+ is **weakly** Pareto compliant: if $A$ is better than $B$, IGD+ never ranks $B$ ahead, though it may call them equal.
+The calculation for $D' = (2, 1)$ shows where the difference comes from. From the reference point $(0, 10)$, the Euclidean distance is $\sqrt{2^2 + 9^2} = 9.220$. But $D'$ is 9 better than $(0, 10)$ in $f_2$, and only its excess of 2 in $f_1$ counts under $d^{+}$, so $d^{+} = \sqrt{2^2 + 0^2} = 2$. From $(1, 0)$, $D'$ is worse in both objectives, by 1 each, and both distances are $\sqrt{2} = 1.414$. IGD averages $9.220$ and $1.414$ to get $5.317$; IGD+ averages $2$ and $1.414$ to get $1.707$. Ishibuchi et al. (2015) showed that IGD+ is **weakly** Pareto compliant: if $A$ is better than $B$, IGD+ never ranks $B$ ahead, though it may call them equal.
 
-{{figure: gd-igd-noncompliance.svg | The example of Zitzler and colleagues, with the two reference points as squares. Left: A′ = (2, 5) dominates B′ = (3, 9), and B′ lies in the region A′ dominates, yet B′ is 3.162 from the reference point (0, 10) while A′ is 5.099 from (1, 0), so GD prefers B′. Right: D′ = (2, 1) dominates A′, but its Euclidean distance to (0, 10) is 9.220, which makes IGD prefer A′. IGD+ counts only how far D′ is worse than (0, 10), which is 2 in f1, and the ranking comes out right.}}
+{{figure: gd-igd-noncompliance.svg | The example of Zitzler and colleagues, with the two reference points as squares. Left: A′ = (2, 5) dominates B′ = (3, 9), and B′ lies in the region A′ dominates, yet B′ is 3.162 from the reference point (0, 10) while A′ is 5.099 from (1, 0), so GD prefers B′. Right: D′ = (2, 1) dominates A′, but its Euclidean distance to (0, 10) is 9.220, which makes IGD prefer A′. Notice that IGD+ counts only how far D′ is worse than (0, 10), which is 2 in f1, and the ranking comes out right.}}
+
+GD and IGD measure distance. The next two indicators ignore the front's location and look only at how the points are arranged.
 
 ## Spacing and spread
 
-Two indicators measure only the distribution of the points. **Spacing** (Schott, 1995) is the standard deviation of each point's distance to its nearest neighbor, with distance measured in the $L_1$ norm:
+**Spacing** (Schott, 1995) is the standard deviation of each point's distance to its nearest neighbor, with distance measured in the $L_1$ norm:
 
 $$\mathrm{SP}(A) = \sqrt{\frac{1}{n-1} \sum_{i=1}^{n} (\bar{d} - d_i)^2 }, \qquad d_i = \min_{j \ne i} \sum_{k=1}^{m} \lvert a_{ik} - a_{jk} \rvert,$$
 
-where $\bar{d}$ is the mean of the $d_i$. Zero means perfectly even spacing. It says nothing about where the points are: A, B, and C all score zero, because each has equal gaps, and D scores $0.612$.
+where $\bar{d}$ is the mean of the $d_i$. Zero means perfectly even spacing.
 
-The **spread** $\Delta$ of Deb, Pratap, Agarwal, and Meyarivan (2002), introduced with [[nsga-ii|NSGA-II]], adds the extent of the front. For two objectives, sort the points by $f_1$, let $d_1, \dots, d_{n-1}$ be the Euclidean distances between consecutive points and $\bar{d}$ their mean, and let $d_f$ and $d_l$ be the distances from the two ends of the true front to the set's two boundary points:
+**Check your understanding.** Which of the four fronts have a spacing of zero?
+
+A, B and C all score zero, because each has equal gaps; D scores $0.612$. Spacing says nothing about where the points are, or how much of the front they cover.
+
+The **spread** $\Delta$ of Deb, Pratap, Agarwal, and Meyarivan (2002), introduced with [[nsga-ii|NSGA-II]], adds the extent of the front. For two objectives, sort the points by $f_1$. Let $d_1, \dots, d_{n-1}$ be the Euclidean distances between consecutive points and $\bar{d}$ their mean. Let $d_f$ and $d_l$ be the distances from the two ends of the true front to the set's two boundary points. Then
 
 $$\Delta = \frac{d_f + d_l + \sum_{i=1}^{n-1} \lvert d_i - \bar{d} \rvert}{d_f + d_l + (n-1)\,\bar{d}}.$$
 
-$\Delta = 0$ for points spaced evenly from end to end. Deb et al. (2002) note that it can exceed 1, and it does for D, at $1.2$, because D's uneven gaps make the sum of deviations exceed the denominator's $(n-1)\bar{d}$ term. As written, $\Delta$ is defined for two objectives, where points can be ordered along the front.
+$\Delta = 0$ for points spaced evenly from end to end. Deb et al. (2002) note that it can exceed 1. It does for D, at $1.2$, because D's uneven gaps make the sum of deviations exceed the denominator's $(n-1)\bar{d}$ term. As written, $\Delta$ is defined for two objectives, where points can be ordered along the front.
 
 ## The ε-indicator
 
@@ -140,6 +195,8 @@ the smallest $\epsilon$ such that every point of $B$ is weakly dominated by some
 
 ## The four fronts
 
+Seven indicators have now been defined. Here they are side by side.
+
 | Front | HV | GD | IGD | IGD+ | $I_{\epsilon+}$ | SP | Δ |
 |---|---|---|---|---|---|---|---|
 | A, even | 0.610 | 0.000 | 0.070 | 0.050 | 0.100 | 0.000 | 0.000 |
@@ -147,17 +204,29 @@ the smallest $\epsilon$ such that every point of $B$ is weakly dominated by some
 | C, shifted | 0.400 | 0.141 | 0.162 | 0.162 | 0.200 | 0.000 | 0.167 |
 | D, uneven | 0.385 | 0.000 | 0.227 | 0.161 | 0.400 | 0.612 | 1.200 |
 
-{{figure: four-fronts.svg | The four fronts, each with the region it dominates shaded up to the reference point (1.1, 1.1) and the true front dashed. A's staircase hugs the whole front. B's six points cover a fifth of it but still enclose a large block. C sits off the front, and its two outermost points, (0.1, 1.1) and (1.1, 0.1), lie on the edge of the reference box and add nothing. D's large gap leaves most of the lower-left of the box uncovered.}}
+{{figure: four-fronts.svg | The four fronts, each with the region it dominates shaded up to the reference point (1.1, 1.1) and the true front dashed. A's staircase hugs the whole front. B's six points cover a fifth of it but still enclose a large block. Notice that C's two outermost points, (0.1, 1.1) and (1.1, 0.1), lie on the edge of the reference box and add nothing, and that D's large gap leaves most of the lower left of the box uncovered.}}
 
-Every indicator puts A first or tied for first, as it should, since A is on the front, covers it, and is evenly spaced. Below A they part ways. Ranked from best to worst, the hypervolume gives B, C, D; IGD gives C, D, B; IGD+ gives D, C, B, by margins of a few thousandths; spacing calls A, B and C equal and D the worst; and GD calls A, B and D equal and C the worst.
+Every indicator puts A first or tied for first, as it should: A is on the front, covers it, and is evenly spaced. Below A they part ways. Ranked from best to worst:
 
-The opening question, B against C, splits the indicators. The hypervolume, GD and spacing prefer B or call them equal: B lies on the front, and B's points, all close to the middle, dominate more area than C's, two of whose points sit on the boundary of the reference box and contribute nothing. IGD, IGD+, the ε-indicator and $\Delta$ prefer C, because C covers the whole front. None of these verdicts contradicts dominance, since B and C are incomparable. They express different preferences, and an indicator chosen after the results are in can make either algorithm the winner.
+- the hypervolume gives B, C, D;
+- IGD gives C, D, B;
+- IGD+ gives D, C, B, by margins of a few thousandths;
+- spacing calls A, B and C equal and D the worst;
+- GD calls A, B and D equal and C the worst.
+
+The opening question, B against C, splits the indicators. The hypervolume, GD and spacing prefer B or call them equal. B lies on the front, and its points, all close to the middle, dominate more area than C's, two of whose points sit on the boundary of the reference box and contribute nothing. IGD, IGD+, the ε-indicator and $\Delta$ prefer C, because C covers the whole front. None of these verdicts contradicts dominance, since B and C are incomparable. They express different preferences, and an indicator chosen after the results are in can make either algorithm the winner.
 
 The script `tools/experiments/evolution/indicators.py` in the site repository computes every number in this article, and `indicators_worked.py` prints the intermediate values in the worked examples.
 
-The demo below computes the hypervolume, GD and IGD of any set of points, with the same reference set and conventions. The presets are the fronts of this article. Some things to try: load B and drag its last point, (0.6, 0.4), along the front toward (1, 0): at $f_1 = 0.8$ the hypervolume has risen from 0.466 to 0.518 and IGD has fallen from 0.232 to 0.167, but at $(1, 0)$ both are worse again (0.490 and 0.185), because the point now leaves a gap behind it; add a point inside A's shaded region and see that it is drawn hollow and changes nothing, because it is dominated, while a point just behind the front but in one of the notches of the staircase, such as (0.1, 0.95), is non-dominated and raises the hypervolume; load P, which starts with the reference point at (1.0, 1.0), and switch on the exclusive contributions to see that its end points own nothing; then raise the reference point past 1.23 and compare with Q at the same reference point.
+The demo below computes the hypervolume, GD and IGD of any set of points, with the same reference set and conventions. The presets are the fronts of this article. Some things to try:
+
+- Load B and drag its last point, (0.6, 0.4), along the front toward (1, 0). At $f_1 = 0.8$ the hypervolume has risen from 0.466 to 0.518 and IGD has fallen from 0.232 to 0.167. At $(1, 0)$ both are worse again (0.490 and 0.185), because the point now leaves a gap behind it.
+- Add a point inside A's shaded region. It is drawn hollow and changes nothing, because it is dominated. A point just behind the front but in one of the notches of the staircase, such as (0.1, 0.95), is non-dominated and raises the hypervolume.
+- Load P, which starts with the reference point at (1.0, 1.0), and switch on the exclusive contributions to see that its end points own nothing. Then raise the reference point past 1.23 and compare with Q at the same reference point.
 
 {{demo: hypervolume-explorer | Click or tap to add a point, drag a point or the reference point (the cross) to move it, or select a point and use the arrow keys (Delete removes it). Filled points are non-dominated; hollow ones are dominated and do not count. The shaded region is the hypervolume, and the readout gives its area with GD and IGD measured against 101 points on the dashed line f1 + f2 = 1.}}
+
+Is the disagreement a defect of these particular indicators, which a better one could fix? Zitzler and colleagues showed that it is not.
 
 ## What unary indicators can and cannot say
 
@@ -169,7 +238,13 @@ Zitzler et al. (2003) gave these observations a formal footing. They asked what 
 - **Detecting dominance needs as many indicators as objectives.** Even to tell whether one objective vector dominates another, a combination of unary indicators needs at least $m$ of them for $m$ objectives.
 - **Binary indicators avoid these limits.** An indicator that takes two sets, such as the binary ε-indicator, can detect whether one set is better than another. The price is that the number of values grows with the square of the number of sets compared. For general statements Zitzler et al. (2003) recommend the binary ε-indicator.
 
-Their analysis assumes a single run of each optimizer. With repeated runs, each indicator becomes a distribution of values, and comparisons need statistical tests over runs, the same issue that [[significance-testing|significance testing]] addresses in comparing retrieval systems. Reporting several indicators, chosen to match what a decision maker wants from the front, gives a fuller picture than any one of them. When the indicators disagree, the disagreement is information about the trade-offs between algorithms, not noise to be averaged away. [[pareto-optimal-ranking-of-optimizers|Ranking optimizers with Pareto optimality]] describes one attempt to combine many indicators without weighting them, by treating the indicator values themselves as objectives.
+Their analysis assumes a single run of each optimizer. With repeated runs, each indicator becomes a distribution of values, and comparisons need statistical tests over runs. That is the same issue that [[significance-testing|significance testing]] addresses in comparing retrieval systems. Reporting several indicators, chosen to match what a decision maker wants from the front, gives a fuller picture than any one of them. When the indicators disagree, the disagreement is information about the trade-offs between algorithms, not noise to be averaged away.
+
+## What we have learned
+
+A quality indicator turns a front into a number by choosing what to value. The hypervolume values the area a set dominates. It is the one common Pareto-compliant indicator, but its verdict can flip with the reference point, as P and Q flip at $r \approx 1.229$, and its exact cost grows steeply with the number of objectives. GD measures only closeness, and gave the narrow front B a perfect zero. IGD measures closeness and coverage from the front's side, and ranked B worst of the four. IGD+ repairs IGD's conflict with dominance, while spacing and spread see only the arrangement of the points. On B against C the indicators split, and no finite set of unary indicators can always settle such a question.
+
+If every indicator encodes a preference, could a comparison use many of them at once without weighting them? [[pareto-optimal-ranking-of-optimizers|Ranking multi-objective optimizers with Pareto optimality]] follows a recent paper that does so, by treating the indicator values themselves as objectives.
 
 ## References
 

@@ -6,30 +6,44 @@ type: topic
 course: csc-742
 ---
 
-Most real design problems have more than one objective. A beam should be light and stiff, a schedule short and cheap, a model accurate and simple. When objectives conflict, there is usually no single best solution, only a set of trade-offs: solutions that cannot be improved in one objective without becoming worse in another. These are the Pareto-optimal solutions, and the image of the set in objective space is the Pareto front. Multi-objective optimization is the problem of finding that front, or a useful approximation of it, so that a decision maker can choose among the trade-offs knowing what each one costs.
+A steel beam clamped to a wall should be light and stiff. A beam 20 mm thick and 200 mm long weighs 0.49 kg and deflects 1.64 mm under its load. One 30 mm thick weighs 1.10 kg and deflects only 0.32 mm. Neither is better, and no fitness value can rank them until someone says how much a kilogram is worth in millimeters. What should an optimizer return when the objectives conflict, and how can a population of candidates find it?
 
-Classical methods convert the problem into a sequence of single-objective problems, for example by optimizing a weighted sum of the objectives with different weights, and solve each one separately. Evolutionary algorithms offer a different route. A population can hold many trade-offs at once, so one run can approximate a whole front. This idea was tried in the mid-1980s and became practical in the 1990s, once selection was based on Pareto dominance and populations were kept spread along the front. NSGA-II, published in 2002, combined fast non-dominated sorting, a crowding measure, and elitism, and became one of the most widely used algorithms in the field. Comparing algorithms then raised a problem of its own. A front is a set of points, not a number, and the indicators that reduce it to a number can disagree.
+The answer is a set of trade-offs. A solution is [[pareto-dominance|Pareto optimal]] when no other solution is at least as good in every objective and better in one. The image of the Pareto-optimal set in objective space is the Pareto front. **Multi-objective optimization** is the problem of finding that front, or a useful approximation of it, so that a decision maker can choose among the trade-offs knowing what each one costs.
+
+Classical methods solve a sequence of single-objective problems, for example weighted sums of the objectives with different weights. Evolutionary algorithms offer a different route. A population can hold many trade-offs at once, so one run can approximate a whole front. This idea was tried in the mid-1980s. It became practical in the 1990s, once selection was based on Pareto dominance and populations were kept spread along the front. NSGA-II, published in 2002, combined fast non-dominated sorting, a crowding measure and elitism, and became one of the most widely used algorithms in the field. Comparing algorithms then raised a problem of its own. A front is a set of points, not a number, and the indicators that reduce it to a number can disagree.
+
+The topic runs in three steps:
+
+- the concepts: dominance and the front, and the classical ways of reducing several objectives to one;
+- the algorithms: NSGA-II in full, then the family of evolutionary methods around it;
+- measuring results: indicators of front quality, and a paper from the course that ranks optimizers by Pareto optimality.
+
+Three examples run through the unit. Deb's **cantilever beam**, whose front is known in closed form, carries the concepts. **ZDT1 and ZDT2**, standard test problems with a convex and a nonconvex front, show where weighted sums fail and how NSGA-II performs. **Nine designs** on two objectives are small enough to sort and crowd by hand.
 
 ## Articles
 
 ### Concepts
 
-- [[pareto-dominance|Pareto dominance and Pareto optimality]]: decision and objective space, dominance, Pareto-optimal sets and fronts, ideal and nadir points, worked through on a small design problem.
-- [[weighted-sum-and-epsilon-constraint|Weighted sums and the ε-constraint method]]: classical scalarization, why weighted sums cannot reach the non-convex parts of a front, and the ε-constraint and Tchebycheff alternatives.
+- [[pareto-dominance|Pareto dominance and Pareto optimality]]: what does "best" mean when no single number ranks the candidates? Dominance, the Pareto-optimal set and front, ideal and nadir points, and local fronts, worked through on the cantilever beam, whose front is found in closed form.
+- [[weighted-sum-and-epsilon-constraint|Weighted sums and the ε-constraint method]]: why does adding the objectives with weights miss most of a nonconvex front, and what reaches it instead? The convex-hull argument, the ε-constraint and Tchebycheff methods, and a sweep of all three on ZDT1 and ZDT2.
 
 ### Algorithms
 
-- [[nsga-ii|NSGA-II]]: fast non-dominated sorting, crowding distance, the crowded-comparison operator, and elitist survivor selection, implemented and run on the ZDT test problems.
-- [[multi-objective-evolutionary-algorithms|Multi-objective evolutionary algorithms]]: from VEGA and MOGA through SPEA2, MOEA/D, and indicator-based methods to NSGA-III and problems with many objectives.
+- [[nsga-ii|NSGA-II]]: how does a genetic algorithm choose survivors when fitness is a vector? Fast non-dominated sorting, crowding distance and elitist survivor selection on the nine designs, and a 30-seed reproduction on ZDT1 to ZDT3 in which one unstated operator detail decides the outcome.
+- [[multi-objective-evolutionary-algorithms|Multi-objective evolutionary algorithms]]: would other algorithms keep the same designs as NSGA-II? From VEGA and MOGA through SPEA2, MOEA/D and indicator-based selection to NSGA-III, with each algorithm's choices computed on the nine designs, three of them run on ZDT1 and ZDT2, and a count of how dominance loses its grip as objectives are added.
 
 ### Measuring results
 
-- [[hypervolume-and-generational-distance|Quality indicators for Pareto fronts]]: hypervolume, generational distance, IGD, spacing, and spread, what each one measures, and how the choice of reference point can reverse a ranking.
-- [[pareto-optimal-ranking-of-optimizers|Ranking multi-objective optimizers with Pareto optimality]]: the paper presented in the course, which ranks algorithms by treating their indicator scores as objectives in their own right.
+- [[hypervolume-and-generational-distance|Quality indicators for Pareto fronts]]: when two optimizers return different fronts, can a number say which is better? Hypervolume, generational distance, IGD and IGD+, spacing, spread and the ε-indicator on four constructed fronts, how the reference point can reverse a hypervolume ranking, and what no unary indicator can prove.
+- [[pareto-optimal-ranking-of-optimizers|Ranking multi-objective optimizers with Pareto optimality]]: can many indicators be combined into one ranking without weights? The paper presented in the course, which sorts runs into Pareto levels by their indicator scores, its four ranking rules on the CEC 2018 competition, and an example in which one indicator decides the outcome.
 
 ## Related topics
 
 Multi-objective algorithms reuse the encodings, operators, and selection schemes of [[genetic-algorithms|genetic algorithms]], replacing a single fitness value with dominance and diversity measures. Constraints are often handled with the same feasibility rules described in [[constraint-handling-in-evolutionary-algorithms|constraint handling]]. In [[neuroevolution|neuroevolution]] and [[evolutionary-computing-frontiers|quality diversity]], keeping a spread of solutions rather than one winner reappears in other forms.
+
+## What comes next
+
+The algorithms in this topic search over vectors of fixed length. What if the thing being evolved is a program, whose size and shape are not known in advance? The next topic, [[genetic-programming|genetic programming]], begins with [[program-trees-in-genetic-programming|program trees]].
 
 ## References
 

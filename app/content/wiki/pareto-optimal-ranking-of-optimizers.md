@@ -5,17 +5,27 @@ tags: evolutionary computation, multi-objective optimization, performance indica
 topic: multi-objective-optimization
 ---
 
-For the paper presentation in CSC 742 I chose "A Novel Pareto-optimal Ranking Method for Comparing Multi-objective Optimization Algorithms" by Amin Ibrahim, Azam Asilian Bidgoli, Shahryar Rahnamayan, and Kalyanmoy Deb, posted to arXiv in November 2024 (Ibrahim, Bidgoli, Rahnamayan, and Deb, 2024). The paper addresses a problem that the course's material on [[hypervolume-and-generational-distance|quality indicators]] leaves open. Each indicator reduces a front to one number, different indicators reward different properties, and they often rank the same algorithms differently. The paper's answer is to apply the idea at the center of multi-objective optimization to the evaluation itself: treat each indicator as an objective, and rank algorithms by [[pareto-dominance|Pareto dominance]] over their indicator scores.
+On the four constructed fronts of [[hypervolume-and-generational-distance|quality indicators for Pareto fronts]], the indicators split: the hypervolume prefers the clustered front B, while IGD prefers the shifted front C. A competition between optimizers still has to publish one ranking. Can many indicators be combined into one ranking without choosing weights for them?
+
+For the paper presentation in CSC 742 I chose "A Novel Pareto-optimal Ranking Method for Comparing Multi-objective Optimization Algorithms" by Amin Ibrahim, Azam Asilian Bidgoli, Shahryar Rahnamayan, and Kalyanmoy Deb, posted to arXiv in November 2024 (Ibrahim, Bidgoli, Rahnamayan, and Deb, 2024). The paper addresses a problem that the course's material on [[hypervolume-and-generational-distance|quality indicators]] leaves open. Each indicator reduces a front to one number, different indicators reward different properties, and they often rank the same algorithms differently. The paper's answer is to apply the idea at the center of multi-objective optimization to the evaluation itself. Treat each indicator as an objective, and rank algorithms by [[pareto-dominance|Pareto dominance]] over their indicator scores.
 
 The presentation followed the paper's structure: the motivation, the ten indicators the paper uses, the ranking procedure, its four ranking rules on the paper's small example, and the experiments on the 2018 CEC competition. This article covers the same ground from the paper itself, recomputes the paper's overall ranking from its published counts, and adds a small worked example of my own that shows where the method is sensitive.
 
 {{video: _VlyEfDcHZs | My CSC 742 presentation of the paper: the motivation, the ten indicators, the ranking procedure and its four ranking rules, and the CEC 2018 experiments.}}
 
+Here is the route. First comes the problem the paper addresses, and then its six-step method, sorted by hand on two small algorithms, X and Y. Next are the four rules that turn the sorted runs into a ranking, and a case where they disagree. Then the paper's experiments on the CEC 2018 competition and the method's limitations. Finally a worked example on five hypothetical algorithms shows how one indicator can decide the outcome. The article assumes the indicators defined in [[hypervolume-and-generational-distance|quality indicators for Pareto fronts]] and the non-dominated sorting of [[nsga-ii|NSGA-II]].
+
 ## The problem
 
-A multi-objective optimizer returns a set of trade-offs, not a single value, so comparing two optimizers means comparing two sets. Quality indicators make the comparison numeric, and each captures some aspects of quality and misses others. Generational distance sees only closeness to the true front, spacing sees only evenness, the hypervolume combines several properties but depends on a reference point. Zitzler, Thiele, Laumanns, Fonseca, and Grunert da Fonseca (2003) proved that no finite set of unary indicators can, in general, establish that one approximation set is better than another. In practice studies report several indicators, and the rankings they imply can conflict.
+A multi-objective optimizer returns a set of trade-offs, not a single value, so comparing two optimizers means comparing two sets. Quality indicators make the comparison numeric, and each captures some aspects of quality and misses others:
 
-Competitions need one ranking, so they combine indicators by a fixed rule. The 2018 CEC competition on many-objective optimization, whose data the paper uses, ranked the entries by the mean IGD and mean hypervolume on each problem, giving 90 rankings, and scored each algorithm by the sum of the reciprocals of its ranks (Ibrahim et al., 2024, Section V-E). The paper's argument is that two indicators capture too little, and that existing techniques for merging indicators into one score are hard to design without distorting the individual indicators, and combine only two or three of them.
+- generational distance sees only closeness to the true front;
+- spacing sees only evenness;
+- the hypervolume combines several properties but depends on a reference point.
+
+Zitzler, Thiele, Laumanns, Fonseca, and Grunert da Fonseca (2003) proved that no finite set of unary indicators can, in general, establish that one approximation set is better than another. In practice studies report several indicators, and the rankings they imply can conflict.
+
+Competitions need one ranking, so they combine indicators by a fixed rule. The 2018 CEC competition on many-objective optimization, whose data the paper uses, ranked the entries by the mean IGD and mean hypervolume on each problem. That gave 90 rankings, and each algorithm was scored by the sum of the reciprocals of its ranks (Ibrahim et al., 2024, Section V-E). The paper argues that two indicators capture too little. It also argues that existing techniques for merging indicators into one score are hard to design without distorting the individual indicators, and combine only two or three of them.
 
 ## The method
 
@@ -28,11 +38,11 @@ Suppose $A$ algorithms are compared on one test problem using $M$ indicators, wi
 5. Apply non-dominated sorting to the $A \times R$ vectors, after converting every indicator to minimization; an indicator where larger is better, such as the hypervolume, is replaced by its reciprocal or its negative.
 6. Count how many of each algorithm's runs fall on each Pareto level, and rank the algorithms from these counts.
 
-Step 5 is the [[nsga-ii|non-dominated sorting]] used by NSGA-II (Deb, Pratap, Agarwal, and Meyarivan, 2002), applied to runs rather than to candidate solutions. Level 1 holds the runs whose indicator vectors no other run dominates; level 2 holds those dominated only by level-1 runs; and so on. Step 6 produces an $A \times L$ count matrix, where $L$ is the number of levels and each row sums to $R$. For several problems, the paper sorts each problem separately and adds the count matrices level by level, so that level 1 means "on the first level of its own problem".
+Step 5 is the [[nsga-ii|non-dominated sorting]] used by NSGA-II (Deb, Pratap, Agarwal, and Meyarivan, 2002), applied to runs rather than to candidate solutions. Level 1 holds the runs whose indicator vectors no other run dominates; level 2 holds those dominated only by level-1 runs; and so on. Step 6 produces an $A \times L$ count matrix, where $L$ is the number of levels and each row sums to $R$. For several problems, the paper sorts each problem separately and adds the count matrices level by level. Level 1 then means "on the first level of its own problem".
 
 ### The method at its smallest
 
-Before the paper's own example, it helps to watch steps 3 to 6 on a case small enough to sort by hand. The case is mine, with numbers chosen to make a point rather than produced by any real optimizer. Two algorithms, X and Y, are each run four times, and each run is scored on two indicators, [[hypervolume-and-generational-distance|GD and IGD]], both to be minimized. Step 4 stacks the eight runs into eight two-dimensional points:
+Before the paper's own example, it helps to watch steps 3 to 6 on a case small enough to sort by hand. The case is mine, with numbers chosen to make a point rather than produced by any real optimizer. Two algorithms, X and Y, are each run four times. Each run is scored on two indicators, [[hypervolume-and-generational-distance|GD and IGD]], both to be minimized. Step 4 stacks the eight runs into eight two-dimensional points:
 
 | Run | GD | IGD | Dominated by | Level |
 |---|---|---|---|---|
@@ -45,9 +55,9 @@ Before the paper's own example, it helps to watch steps 3 to 6 on a case small e
 | $y_3$ | 0.12 | 0.10 | $y_1$ | 2 |
 | $y_4$ | 0.09 | 0.15 | $y_1$ | 2 |
 
-Step 5 sorts them. No run is better than $x_1$ on GD, none is better than $x_2$ on IGD, and nothing is better than $y_1$ on both, so these three are mutually non-dominated and form level 1. Removing them leaves $y_2$, $y_3$ and $y_4$ undominated: each is beaten only by $y_1$. They form level 2. Then $x_3$, which every Y run beats on both indicators, forms level 3, and $x_4$, worse than $x_3$ on both, forms level 4.
+Step 5 sorts them. No run is better than $x_1$ on GD, none is better than $x_2$ on IGD, and nothing is better than $y_1$ on both. So these three are mutually non-dominated and form level 1. Removing them leaves $y_2$, $y_3$ and $y_4$ undominated, since each is beaten only by $y_1$. They form level 2. Then $x_3$, which every Y run beats on both indicators, forms level 3, and $x_4$, worse than $x_3$ on both, forms level 4.
 
-{{figure: small-example.svg | The eight runs of X (circles) and Y (squares) in indicator space, both axes to be minimized. Each staircase bounds the region dominated by one level. X has two specialist runs on level 1, one excellent on GD and one on IGD, and two poor runs on levels 3 and 4; Y has one run on level 1 and three close behind it on level 2.}}
+{{figure: small-example.svg | The eight runs of X (circles) and Y (squares) in indicator space, both axes to be minimized. Each staircase bounds the region dominated by one level. Notice that X has two specialist runs on level 1, one excellent on GD and one on IGD, and two poor runs on levels 3 and 4, while Y has one run on level 1 and three close behind it on level 2.}}
 
 Step 6 counts each algorithm's runs per level:
 
@@ -87,11 +97,19 @@ The cumulative counts are $20, 30, 31$ for $a_1$ and $15, 29, 31$ for $a_2$, wit
 
 $$\text{Adaptive}(a_1) = \tfrac{20}{35} + \tfrac{30}{59} + \tfrac{31}{62} = 1.58, \qquad \text{Adaptive}(a_2) = \tfrac{15}{35} + \tfrac{29}{59} + \tfrac{31}{62} = 1.42.$$
 
-All four rules prefer $a_1$ here. They differ in how much the lower levels count: nothing unless there is a tie under the Olympic rule, a little under the exponential rule, and steadily under the linear rule.
+All four rules prefer $a_1$ here. They differ in how much the lower levels count:
+
+- under the Olympic rule, nothing unless there is a tie;
+- under the exponential rule, a little;
+- under the linear rule, steadily.
 
 ### When the rules disagree
 
-The paper's example is one where every rule agrees. X and Y, from the small example above, are one where they do not. With $L = 4$ levels, the linear weights are 4, 3, 2, 1 and the exponential weights $1, \tfrac{1}{2}, \tfrac{1}{4}, \tfrac{1}{8}$. The cumulative counts are $2, 2, 3, 4$ for X and $1, 4, 4, 4$ for Y, with totals $3, 6, 7, 8$. Rounded to four decimals:
+The paper's example is one where every rule agrees. X and Y, from the small example above, are one where they do not.
+
+**Check your understanding.** X has two runs on level 1 to Y's one, but X's other two runs sit on levels 3 and 4, and Y's on level 2. Which of the four rules prefer X?
+
+Only the Olympic rule. With $L = 4$ levels, the linear weights are 4, 3, 2, 1 and the exponential weights $1, \tfrac{1}{2}, \tfrac{1}{4}, \tfrac{1}{8}$. The cumulative counts are $2, 2, 3, 4$ for X and $1, 4, 4, 4$ for Y, with totals $3, 6, 7, 8$. Rounded to four decimals:
 
 | Rule | X | Y | Winner |
 |---|---|---|---|
@@ -102,19 +120,19 @@ The paper's example is one where every rule agrees. X and Y, from the small exam
 
 The Olympic rule rewards X's two specialist runs and ignores everything else, since the level-1 counts differ. The other three rules see that half of X's runs are poor and prefer Y's consistency. The average of the four ranks, the paper's recommended summary, puts Y first: Y's mean rank is $(2 + 1 + 1 + 1)/4 = 1.25$ and X's is 1.75. The same tension decides the middle of the paper's overall ranking, as the experiments below show. The script `tools/experiments/evolution/pareto_ranking.py` computes this example in its part 4.
 
-The paper presents the method as free of parameters and scalable, since any number of algorithms, runs, and indicators can be included without new settings, and as applicable to any setting where several metrics must be combined into one ranking.
+The paper presents the method as free of parameters and scalable, since any number of algorithms, runs, and indicators can be included without new settings. It also presents it as applicable to any setting where several metrics must be combined into one ranking. How does it behave on a real competition?
 
 ## The experiments
 
-The paper ranks the ten algorithms entered in the 2018 IEEE CEC competition on many-objective optimization: AGE-II, AMPDEA, BCE-IBEA, CVEA3, fastCAR, HHcMOEA, KnEA, RPEA, RSEA, and RVEA. The problems were the 15 MaF benchmark problems (Cheng et al., 2017), with 5, 10, and 15 objectives, and every algorithm was run 20 times on each, with at most $\max(100{,}000, 10{,}000 \times D)$ evaluations for $D$ decision variables and a population of at most 240. Each run was scored on ten indicators: hypervolume, generational distance, IGD, two-set coverage, coverage over the Pareto front, the averaged Hausdorff distance $\Delta_p$, pure diversity, spacing, overall Pareto spread, and the distribution metric (Ibrahim et al., 2024, Section III).
+The paper ranks the ten algorithms entered in the 2018 IEEE CEC competition on many-objective optimization: AGE-II, AMPDEA, BCE-IBEA, CVEA3, fastCAR, HHcMOEA, KnEA, RPEA, RSEA, and RVEA. The problems were the 15 MaF benchmark problems (Cheng et al., 2017), with 5, 10, and 15 objectives. Every algorithm was run 20 times on each, with at most $\max(100{,}000, 10{,}000 \times D)$ evaluations for $D$ decision variables and a population of at most 240. Each run was scored on ten indicators: hypervolume, generational distance, IGD, two-set coverage, coverage over the Pareto front, the averaged Hausdorff distance $\Delta_p$, pure diversity, spacing, overall Pareto spread, and the distribution metric (Ibrahim et al., 2024, Section III).
 
-**One problem at a time.** On 5-objective MaF1, sorting the 200 runs gave 7 levels. HHcMOEA had 19 of its 20 runs on level 1 and AGE-II 17, while RVEA's runs were scattered over all seven levels. On 15-objective MaF10, sorting gave 6 levels, and CVEA3 and HHcMOEA had all 20 runs on level 1. The rules mostly agreed, but not always: on 5-objective MaF1, AMPDEA was 10th by the Olympic rule and 9th by the other three. The counts show why: AMPDEA had the fewest level-1 runs, 4 against RVEA's 5, but none on the two lowest levels, where RVEA had 5. The Olympic rule also produced ties, such as three algorithms sharing first place on 15-objective MaF1.
+**One problem at a time.** On 5-objective MaF1, sorting the 200 runs gave 7 levels. HHcMOEA had 19 of its 20 runs on level 1 and AGE-II 17, while RVEA's runs were scattered over all seven levels. On 15-objective MaF10, sorting gave 6 levels, and CVEA3 and HHcMOEA had all 20 runs on level 1. The rules mostly agreed, but not always. On 5-objective MaF1, AMPDEA was 10th by the Olympic rule and 9th by the other three. The counts show why: AMPDEA had the fewest level-1 runs, 4 against RVEA's 5, but none on the two lowest levels, where RVEA had 5. The Olympic rule also produced ties, such as three algorithms sharing first place on 15-objective MaF1.
 
 **One number of objectives at a time.** Summing the counts over the 15 problems gives 300 runs per algorithm. At 10 objectives CVEA3 had the most level-1 runs, 274. At 15 objectives fastCAR had the most, 238, and ranked first under all four rules. HHcMOEA, with 232 level-1 runs, was second by the Olympic rule but sixth by the linear rule, because 40 of its runs sat on levels 6 to 12.
 
-**Overall.** Summing over all 45 problem instances gives 900 runs per algorithm spread over at most 18 levels. FastCAR and HHcMOEA each had 747 runs on level 1; the Olympic rule separates them at level 2, where fastCAR had 83 and HHcMOEA 53.
+**Overall.** Summing over all 45 problem instances gives 900 runs per algorithm spread over at most 18 levels. FastCAR and HHcMOEA each had 747 runs on level 1. The Olympic rule separates them at level 2, where fastCAR had 83 and HHcMOEA 53.
 
-{{figure: table-iv-levels.svg | Where each algorithm's 900 runs fall, from the level counts in the paper's Table IV, with the algorithms in order of their average rank (in parentheses). Each bar accumulates runs from level 1 at the left to level 18 at the right, and the number at the end is the runs on levels 7 to 18. The axis starts at 400 runs. FastCAR and HHcMOEA tie on level 1, but HHcMOEA has twice as many runs in the deep tail. AGE-II has more level-1 runs than KnEA and AMPDEA, which ranks it above them under the Olympic rule, but its 29 runs on level 7 or below drop it to seventh under the linear and adaptive rules.}}
+{{figure: table-iv-levels.svg | Where each algorithm's 900 runs fall, from the level counts in the paper's Table IV, with the algorithms in order of their average rank (in parentheses). Each bar accumulates runs from level 1 at the left to level 18 at the right, and the number at the end is the runs on levels 7 to 18. The axis starts at 400 runs. Notice that fastCAR and HHcMOEA tie on level 1, but HHcMOEA has twice as many runs in the deep tail. AGE-II has more level-1 runs than KnEA and AMPDEA, which ranks it above them under the Olympic rule, but its 29 runs on level 7 or below drop it to seventh under the linear and adaptive rules.}}
 
 The overall ranks were:
 
@@ -126,7 +144,7 @@ The overall ranks were:
 | Adaptive | 7 | 5 | 3 | 4 | 1 | 2 | 6 | 10 | 8 | 9 |
 | Average | 7 | 6 | 3 | 4 | 1 | 2 | 5 | 10 | 8 | 9 |
 
-The "Average" row ranks the algorithms by their mean rank under the four rules. Applying the four rules to the level counts in the paper's Table IV reproduces every entry of its Table V, shown here, and the 15-objective ranks of HHcMOEA quoted above. FastCAR is first under every rule and RPEA last; the middle of the table moves by up to two places between rules. The paper reports average pairwise correlations between the rules' rankings of 0.947 for Olympic, 0.923 for linear, 0.956 for exponential, and 0.960 for adaptive. It recommends the average rank across the four rules, or the adaptive rule when only one is wanted, mainly because the adaptive ranking agreed most closely with the other three.
+The "Average" row ranks the algorithms by their mean rank under the four rules. Applying the four rules to the level counts in the paper's Table IV reproduces every entry of its Table V, shown here, and the 15-objective ranks of HHcMOEA quoted above. FastCAR is first under every rule and RPEA last; the middle of the table moves by up to two places between rules. The paper reports average pairwise correlations between the rules' rankings of 0.947 for Olympic, 0.923 for linear, 0.956 for exponential, and 0.960 for adaptive. It recommends the average rank across the four rules, or the adaptive rule when only one is wanted. The main reason is that the adaptive ranking agreed most closely with the other three.
 
 **Against the competition.** To compare like with like, the paper also ranked the algorithms using only the hypervolume and IGD, the competition's two indicators:
 
@@ -138,9 +156,11 @@ The "Average" row ranks the algorithms by their mean rank under the four rules. 
 
 With the same two indicators, the method and the competition agree closely: CVEA3 first, AMPDEA second, RPEA last, and no algorithm more than one place apart. With ten indicators the picture changes. FastCAR moves from sixth to first, HHcMOEA from eighth to second, and AMPDEA from second to sixth. The paper reads this as evidence that two indicators miss aspects of performance that the other eight capture.
 
+Adding indicators changed the winner. That raises the question of what else the choice of indicators can change.
+
 ## Limitations
 
-The paper names two limitations itself. The ranking depends on which indicators are chosen, and they should be chosen to match the goal of the comparison. And the method could be exploited by an algorithm customized to excel on one indicator, which would then reach the top under Pareto dominance; a run that is strictly best on any single indicator cannot be dominated. As a remedy, the paper suggests replacing Pareto dominance with a relation it calls ε-dominance, taken from Kang et al. (2007): one run dominates another if it is better on more indicators than it is worse on, and its vector of indicator values has the smaller norm.
+The paper names two limitations itself. First, the ranking depends on which indicators are chosen, and they should be chosen to match the goal of the comparison. Second, the method could be exploited by an algorithm customized to excel on one indicator, which would then reach the top under Pareto dominance: a run that is strictly best on any single indicator cannot be dominated. As a remedy, the paper suggests replacing Pareto dominance with a relation it calls ε-dominance, taken from Kang et al. (2007). Under it, one run dominates another if it is better on more indicators than it is worse on, and its vector of indicator values has the smaller norm.
 
 Several further points follow from the definitions, and are my own observations rather than the paper's:
 
@@ -151,9 +171,11 @@ Several further points follow from the definitions, and are my own observations 
 - **A binary indicator as a unary score.** Two-set coverage $C(A, B)$ compares two sets, and the paper does not say how it was reduced to one value per run.
 - **Level counts across problems.** Adding counts level by level treats level 2 of a problem with 3 levels the same as level 2 of a problem with 12, although the first is close to the bottom and the second close to the top.
 
+The exploit the paper warns of needs no deliberate customization, as the next section shows.
+
 ## A worked example
 
-To see the method at work on a case where the answer is known, the script `tools/experiments/evolution/pareto_ranking.py` in the site repository creates five hypothetical algorithms on a two-objective problem whose true front is the line $f_1 + f_2 = 1$. Each run produces ten points of the form $(x + o, 1 - x + o)$, a point on the front at $f_1 = x$ moved back by $o$ in both objectives, keeps the non-dominated ones, and is scored on five indicators from [[hypervolume-and-generational-distance|quality indicators for Pareto fronts]]: hypervolume with reference point $(1.1, 1.1)$, GD, IGD, spacing, and the spread $\Delta$. Each algorithm is run ten times, with the random generator seeded at 2024. The five generators are:
+To see the method at work on a case where the answer is known, the script `tools/experiments/evolution/pareto_ranking.py` in the site repository creates five hypothetical algorithms on a two-objective problem whose true front is the line $f_1 + f_2 = 1$. Each run produces ten points of the form $(x + o, 1 - x + o)$, a point on the front at $f_1 = x$ moved back by $o$ in both objectives, and keeps the non-dominated ones. Each run is scored on five indicators from [[hypervolume-and-generational-distance|quality indicators for Pareto fronts]]: hypervolume with reference point $(1.1, 1.1)$, GD, IGD, spacing, and the spread $\Delta$. Each algorithm is run ten times, with the random generator seeded at 2024. The five generators are:
 
 - **Narrow:** $x$ uniform on a random window of width 0.3, $o = \lvert N(0, 0.005) \rvert$; close to the front but covering a third of it.
 - **Wide:** $x$ evenly spaced from 0 to 1 with $N(0, 0.02)$ jitter, clipped to $[0, 1]$, $o = 0.06 + \lvert N(0, 0.02) \rvert$; even coverage, well behind the front.
@@ -161,7 +183,7 @@ To see the method at work on a case where the answer is known, the script `tools
 - **Erratic:** $x$ evenly spaced with $N(0, 0.01)$ jitter; on each run, with probability one half, $o = 0.005 + \lvert N(0, 0.005) \rvert$, otherwise $o = 0.12 + \lvert N(0, 0.005) \rvert$.
 - **Weak:** $x$ uniform on $[0.2, 0.8]$, $o = 0.10 + \lvert N(0, 0.02) \rvert$; behind the front and covering its middle.
 
-{{figure: example-runs.svg | The five hypothetical algorithms in objective space. Large markers are each algorithm's first run, small faint markers its other nine. Narrow hugs the front but covers only a stretch of it, Wide and Weak stay behind it, Random covers it unevenly, and Erratic's runs are either on the front or well behind it.}}
+{{figure: example-runs.svg | The five hypothetical algorithms in objective space. Large markers are each algorithm's first run, small faint markers its other nine. Notice that Narrow hugs the front but covers only a stretch of it, Wide and Weak stay behind it, Random covers it unevenly, and Erratic's runs are either on the front or well behind it.}}
 
 The median indicator values over the ten runs were:
 
@@ -173,7 +195,11 @@ The median indicator values over the ten runs were:
 | Erratic | 0.5173 | 0.0945 | 0.1118 | 0.0196 | 0.2191 |
 | Weak | 0.3898 | 0.1619 | 0.2082 | 0.0532 | 0.7746 |
 
-Random has the best hypervolume and IGD, the two indicators that combine closeness and coverage. Non-dominated sorting of the 50 runs on all five indicators gave six levels:
+Random has the best hypervolume and IGD, the two indicators that combine closeness and coverage. Narrow is worst on IGD and Δ and fourth on hypervolume.
+
+**Check your understanding.** Where does the Pareto-optimal method rank Narrow?
+
+First. Non-dominated sorting of the 50 runs on all five indicators gave six levels:
 
 | | L1 | L2 | L3 | L4 | L5 | L6 |
 |---|---|---|---|---|---|---|
@@ -204,13 +230,19 @@ All four rules agree on Narrow, Erratic, Wide, Random, Weak, in that order. Rank
 | SP | 2 | 3 | 5 | 1 | 4 |
 | Δ | 5 | 2 | 3 | 1 | 4 |
 
-The method puts Narrow first, although Narrow is worst on IGD and Δ and fourth on hypervolume. The reason is GD. Narrow's largest GD over its ten runs, 0.0081, is smaller than the smallest GD of any run by any other algorithm, 0.0121. A run of another algorithm can dominate a Narrow run only by being no worse on every indicator, including GD, so no Narrow run is dominated by another algorithm's run, and every one of them sits on level 1 or 2, where only other Narrow runs dominate it. This is the exploit the paper warns of, produced here without any tuning, by an algorithm that simply converges to a small part of the front. Removing GD and sorting on the other four indicators moves Narrow to third and Erratic to first, under all four rules.
+The reason Narrow comes first is GD. Narrow's largest GD over its ten runs, 0.0081, is smaller than the smallest GD of any run by any other algorithm, 0.0121. A run of another algorithm can dominate a Narrow run only by being no worse on every indicator, including GD. So no Narrow run is dominated by another algorithm's run, and every one of them sits on level 1 or 2, where only other Narrow runs dominate it. This is the exploit the paper warns of, produced here without any tuning, by an algorithm that simply converges to a small part of the front. Removing GD and sorting on the other four indicators moves Narrow to third and Erratic to first, under all four rules.
 
-{{figure: indicator-space.svg | Two projections of the fifty runs' indicator vectors. Left: GD against IGD. Every Narrow run lies to the left of every other run, so no other algorithm's run can be at least as good on GD, and none can dominate a Narrow run, however poor its IGD. Right: hypervolume against IGD, the competition's two indicators. The runs lie roughly along one curve, because both indicators reward closeness and coverage together, so sorting on these two alone gives 29 levels, nearly a total order, with Erratic's best runs on the first three.}}
+{{figure: indicator-space.svg | Two projections of the fifty runs' indicator vectors. Left: GD against IGD. Notice that every Narrow run lies to the left of every other run, so no other algorithm's run can be at least as good on GD, and none can dominate a Narrow run, however poor its IGD. Right: hypervolume against IGD, the competition's two indicators. The runs lie roughly along one curve, because both indicators reward closeness and coverage together, so sorting on these two alone gives 29 levels, nearly a total order, with Erratic's best runs on the first three.}}
 
-Random, the best algorithm by the two indicators that measure closeness and coverage together, ranks fourth. Every one of its ten runs is dominated by at least one of Erratic's runs, which is better on all five indicators at once; Erratic's own five poor runs are in turn dominated by runs of Wide. With only the hypervolume and IGD, the competition's two indicators, the sort gives 29 levels, nearly a total order of the 50 runs. Random then rises to second under three rules, behind Erratic, and to first under the linear rule.
+Random, the best algorithm by the two indicators that measure closeness and coverage together, ranks fourth. Every one of its ten runs is dominated by at least one of Erratic's runs, which is better on all five indicators at once. Erratic's own five poor runs are in turn dominated by runs of Wide. With only the hypervolume and IGD, the competition's two indicators, the sort gives 29 levels, nearly a total order of the 50 runs. Random then rises to second under three rules, behind Erratic, and to first under the linear rule.
 
 The example illustrates the method's character rather than refuting it. The Pareto-optimal ranking rewards being excellent in some respect, measured by some indicator, and the indicators chosen define the respects. That is its intended behavior, and it means that the choice of indicators carries the weight that explicit weights would otherwise carry.
+
+## What we have learned
+
+The Pareto-optimal ranking method applies non-dominated sorting to runs instead of solutions, with each run's indicator values as its objectives. The counts of runs per level are then turned into a ranking by one of four rules, which can disagree, as they do on X and Y. On the CEC 2018 competition, ranking on ten indicators instead of the competition's two moved fastCAR from sixth to first. Without weights, the indicators themselves decide what counts: in the worked example, a single indicator, GD, put Narrow first. This closes the topic. Its algorithms, and the indicators used to judge them, all work on solutions that are vectors of fixed length.
+
+What if the thing being evolved is a program, whose size and shape are not known in advance? The next topic, [[genetic-programming|genetic programming]], begins with [[program-trees-in-genetic-programming|program trees]].
 
 ## References
 

@@ -11,7 +11,11 @@ lowest deflection seen so far. It also lists, for every design, which designs do
 Pareto-optimal set (l = 200 mm).
 
 Part 2. 2,000 points drawn uniformly from Deb's (1999) bimodal problem (seed 3): how many fall
-in the narrow valley of g around x2 = 0.2 that leads to the global front.
+in the narrow valley of g around x2 = 0.2 that leads to the global front, and how many a
+uniform sample is expected to put there.
+
+Part 3. The beam front in closed form, f2 = K / f1^2: its trade-off rate, a check of the closed
+form on the four designs with l = 200 mm, and the front point that weighs 1 kg.
 
 Deterministic. Run:  python tools/experiments/evolution/pareto_scan.py
 """
@@ -93,6 +97,10 @@ def main():
     keep = np.array(keep)
     print(f"  non-dominated samples: {len(keep)}; of these with g < 1.2: {(g[keep] < 1.2).sum()}")
     print(f"  smallest g among samples: {g.min():.4f} at x2 = {x2[np.argmin(g)]:.4f}")
+    grid = np.linspace(0.0, 1.0, 1_000_001)
+    width = (g_vec(grid) < 1.2).mean()
+    print(f"  share of x2 in [0, 1] with g < 1.2: {width:.5f}; expected samples in the valley: "
+          f"{2000 * width:.1f} of 2,000")
 
     print("\nPart 3. The beam front in closed form and its trade-off rate")
     from pareto_basics import RHO, P, E
@@ -104,6 +112,14 @@ def main():
     a = K / 1.0 ** 2 - K / 1.1 ** 2
     b = K / 2.0 ** 2 - K / 2.1 ** 2
     print(f"  1.0 -> 1.1 kg saves {a:.4f} mm; 2.0 -> 2.1 kg saves {b:.4f} mm; ratio {a / b:.2f}")
+    print("  closed form checked on the designs with l = 200 mm:")
+    for k, (d, ll) in DESIGNS.items():
+        if ll == 200:
+            w = weight(d, ll)
+            print(f"    {k}: weight {w:.4f} kg, K / weight^2 = {K / w ** 2:.4f} mm, "
+                  f"deflection {deflection(d, ll):.4f} mm")
+    d1 = math.sqrt(4 * 1.0 / (RHO * math.pi * l))
+    print(f"  the front point at 1 kg: d = {d1:.2f} mm, l = 200 mm, deflection {K:.4f} mm")
 
 
 if __name__ == "__main__":
