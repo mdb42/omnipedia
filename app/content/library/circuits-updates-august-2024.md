@@ -1,6 +1,6 @@
 ---
 title: Circuits Updates – August 2024
-summary: An Anthropic interpretability update that introduces two automated evaluations in which Claude predicts sparse autoencoder feature activations, uses them to compare six SAE variants (all newer variants beat the standard L1 SAE but cannot be told apart), and reports a partial reproduction of "self-explaining" features, in which a model is asked to describe a feature injected into its own forward pass.
+summary: An Anthropic interpretability update that introduces two automated evaluations in which Claude predicts sparse autoencoder feature activations, uses them to compare six SAE variants (the authors conclude that the newer variants beat the standard L1 SAE but cannot be told apart), and reports a partial reproduction of "self-explaining" features, in which a model is asked to describe a feature injected into its own forward pass.
 tags: interpretability, sparse autoencoders, SAE evaluation, automated interpretability, circuits updates
 topic: anthropic-research
 date: 2024-09-06
@@ -12,7 +12,7 @@ By mid-2024, several groups had proposed sparse autoencoder (SAE) variants that 
 
 ## About the Circuits Updates format
 
-Circuits Updates are informal posts on Anthropic's Transformer Circuits site, each a bundle of short, separately authored items. This one asks readers to treat its results "like those of a colleague sharing some thoughts or preliminary experiments for a few minutes at a lab meeting, rather than a mature paper" (introduction). Locations below are item and subsection titles.
+Circuits Updates are informal posts on Anthropic's Transformer Circuits site, each a bundle of short, separately authored items. This one asks readers to treat its results "like those of a colleague sharing some thoughts or preliminary experiments for a few minutes at a lab meeting, rather than a mature paper" (introduction). The update is not peer reviewed and has no arXiv or other version; the web page is the version of record. The evaluation scores appear only in plots that print no values. Locations below are item and subsection titles. Which items later Anthropic papers took up is set out in "Later work on each item" below.
 
 ## Terms used in this note
 
@@ -35,7 +35,7 @@ The motivation is a common experience with contrastive pairs: a feature fires on
 3. Run both sentences through the SAE and collect the features active on one but not the other.
 4. In a fresh context, show Claude the two sentences and the feature's dataset examples, and ask which sentence activated the feature.
 
-Accuracy is reported raw and weighted by how strongly the feature fired on its sentence, normalized by the feature's maximum over the SAE's training data, so that strong activations count more.
+The item does not say which Claude model wrote the sentence pairs or whether anyone checked that each pair differs only in the concept. Accuracy is reported raw and weighted by how strongly the feature fired on its sentence, normalized by the feature's maximum over the SAE's training data, so that strong activations count more.
 
 ### The sort eval
 
@@ -43,7 +43,7 @@ The sort eval asks whether a feature's top examples let Claude predict where els
 
 ### Sanity checks
 
-After iterating on the method, "particularly the system prompts", the authors report that both evals pass these checks: in most cases where Claude guessed wrong, a human labeler also found the task hard; Claude's chain-of-thought reasoning looked reasonable; and scores improved with more SAE training steps, improved with more features, and correlated with the SAE's evaluation loss. No scores for these checks are given in the text.
+After iterating on the method, "particularly the system prompts", the authors report that both evals pass these checks: in most cases where Claude guessed wrong, a human labeler also found the task hard; Claude's chain-of-thought reasoning looked reasonable; and scores improved with more SAE training steps, improved with more features, and correlated with the SAE's evaluation loss. No scores for these checks are given in the text. The human comparison covers only cases Claude got wrong, with no count of cases reviewed and no human accuracy on the full task, so it does not measure how often Claude and a person agree.
 
 ## Comparing six SAE variants
 
@@ -64,7 +64,7 @@ SAEs were trained on "a medium-sized non-frontier model". The standard SAE had a
 
 ### Choosing which metrics to trust
 
-Because the evals produce many possible metrics, the team plotted each against evaluation loss (reconstruction plus sparsity loss) while varying the number of features or training tokens, on the basis of a "strong prior" that lower evaluation loss means better features ("Evaluating Our Evaluations"). Metrics that tracked loss reliably were kept. Three were selected; the text names the sort eval on random pairs and the contrastive eval with all nonzero activations weighted equally. The three show roughly consistent patterns with loss, with one frequent outlier, a run trained on only 32,000,000 tokens.
+Because the evals produce many possible metrics, the team plotted each against evaluation loss (reconstruction plus sparsity loss) while varying the number of features or training tokens, on the basis of a "strong prior" that lower evaluation loss means better features ("Evaluating Our Evaluations"). Metrics that tracked loss reliably were kept. Three were selected; the text names the sort eval on random pairs and the contrastive eval with all nonzero activations weighted equally, and the axis labels of the three plots show the third to be the weighted contrastive eval. The three show roughly consistent patterns with loss, with one frequent outlier, a run trained on only 32,000,000 tokens.
 
 ### Results
 
@@ -72,6 +72,7 @@ For each variant the team varied the sparsity coefficient with features and toke
 
 - The variants are better than vanilla SAEs, which the authors call "the most important conclusion" and say validates their method of analysis while "derisking the use of one of these methods".
 - The non-vanilla variants perform similarly, and the evals likely lack the resolution to separate them; the authors suggest ease of use, robustness when scaling and ease of circuit analysis may matter more in choosing among them.
+- Read from the plots, which print no values and no error bars, the newer variants' clearest advantage is lower L0 at a given MSE. On the sort and contrastive evals the curves overlap, and in the weighted contrastive plot the vanilla SAE scores at or above several variants at higher MSE. Weighted contrastive accuracies run from about 0.43 to 0.75, some below the 0.5 that guessing would give on a two-way choice (this note's comparison; the update does not discuss chance level).
 - Tanh no longer produces the many uninterpretable dense features seen in February: its dense features are now about as numerous and as interpretable as other variants'. The team's best guess is that the April changes to its training setup fixed this, but it has not run ablations to confirm.
 
 ## Self-explaining features
@@ -103,7 +104,16 @@ The update says the authors iterated on the method, "particularly the system pro
 - **Limited resolution.** The evals separate vanilla SAEs from the newer variants but not the variants from each other.
 - **Replication gaps.** Variants were reimplemented on the team's own setup, without auxiliary losses in TopK, and JumpReLU's reported advantage was not reproduced for reasons the team could not identify.
 - **Unreported numbers.** Eval scores, sanity-check results and variant comparisons are given in plots; the text states conclusions only.
-- **Self-explanation is unreliable at scale.** It worked mostly for simple early-layer features and less often on larger models.
+- **Claude grades Claude-made tasks.** Claude 3 Haiku answered every eval question, Claude wrote the contrastive sentence pairs, and the only human check is the review of wrong answers described under "Sanity checks".
+- **Self-explanation is unreliable at scale.** It worked mostly for simple early-layer features and less often on larger models. The item reports examples, not a success rate over a set of features.
+
+## Later work on each item
+
+This section records which later Anthropic papers took up each item.
+
+- **The two evals.** Circuit Tracing (Ameisen et al., March 2025) scores its cross-layer transcoders with the sort and contrastive evals, citing the first item of this update ("Quantitative CLT Evaluations"). It reports that feature quality on both evals improves with dictionary size, and that at roughly matched compute a cross-layer transcoder had about equal sort eval scores to per-layer transcoders but worse contrastive eval scores.
+- **The variant comparison.** The team's later dictionaries use one of the compared designs: the January 2025 Circuits Update describes training with a JumpReLU nonlinearity and a tanh sparsity penalty, and Circuit Tracing's implementation appendix ("ML details") says this combination modestly outperformed alternatives on MSE and L0. Neither paper presents this as following from the evals reported here; the connection is this note's.
+- **Self-explaining features.** No later Anthropic paper reporting on the method was found among those checked.
 
 ## Research questions
 
@@ -115,12 +125,14 @@ The update says the authors iterated on the method, "particularly the system pro
 
 ## How it connects
 
-- **Within this library.** The vanilla SAE and the training changes credited with fixing tanh are from [[circuits-updates-april-2024|Circuits Updates – April 2024]], which this update links. [[circuits-updates-june-2024|Circuits Updates – June 2024]] had compared TopK and Gated SAEs with the vanilla SAE using hand scoring and one automated score; this update adds four more variants and two new evals. [[circuits-updates-july-2024|Circuits Updates – July 2024]] measured feature sensitivity with a different Claude-based method, rating text relevance rather than predicting activations.
+- **Within this library.** The vanilla SAE and the training changes credited with fixing tanh are from [[circuits-updates-april-2024|Circuits Updates – April 2024]], which this update links. [[circuits-updates-june-2024|Circuits Updates – June 2024]] had compared TopK and Gated SAEs with the vanilla SAE using hand scoring and one automated score; this update adds four more variants and two new evals. [[circuits-updates-july-2024|Circuits Updates – July 2024]] measured feature sensitivity with a different Claude-based method, rating text relevance rather than predicting activations. [[tracing-the-thoughts-of-a-large-language-model|Tracing the thoughts of a large language model]] summarizes Circuit Tracing, which reuses the two evals.
 - **In the course wiki.** Keeping only the metrics that agree with a trusted signal resembles the way online search metrics are validated against explicit user satisfaction ratings ([[online-evaluation]]). The contrastive and sort tasks are two-way forced choices scored by accuracy, one of the measures discussed in [[classification-evaluation|Evaluating Classifiers]].
 
 ## References
 
 - Lindsey, J., Cunningham, H., Conerly, T., Templeton, A., Persic, A., Ameisen, E., Batson, J., and Jermyn, A. (2024). Circuits Updates – August 2024. Transformer Circuits Thread, published 6 September 2024. https://transformer-circuits.pub/2024/august-update/index.html (Anthropic landing page: https://www.anthropic.com/research/circuits-updates-august-2024)
+- Ameisen, E., Lindsey, J., Pearce, A., Gurnee, W., Turner, N. L., Chen, B., Citro, C., et al. (2025). Circuit Tracing: Revealing Computational Graphs in Language Models. Transformer Circuits Thread, 27 March 2025. https://transformer-circuits.pub/2025/attribution-graphs/methods.html
+- Conerly, T., Cunningham, H., Templeton, A., Lindsey, J., Hosmer, B., and Jermyn, A. (2025). Circuits Updates – January 2025: Dictionary Learning Optimization Techniques. Transformer Circuits Thread. https://transformer-circuits.pub/2025/january-update/index.html
 - Gao, L., et al. (2024). Scaling and Evaluating Sparse Autoencoders. arXiv:2406.04093.
 - Rajamanoharan, S., et al. (2024). Improving Dictionary Learning with Gated Sparse Autoencoders. arXiv:2404.16014.
 - Rajamanoharan, S., et al. (2024). Jumping Ahead: Improving Reconstruction Fidelity with JumpReLU Sparse Autoencoders. arXiv:2407.14435.

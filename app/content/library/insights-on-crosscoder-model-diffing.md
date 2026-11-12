@@ -1,6 +1,6 @@
 ---
 title: Insights on Crosscoder Model Diffing
-summary: A preliminary update from Anthropic's interpretability team finds that, when a crosscoder is trained to compare two models, the features exclusive to one model tend to be dense and polysemantic; toy models trace this to competition for limited feature capacity, and a variant with a small set of designated shared features at a reduced sparsity penalty makes exclusive features interpretable in a base-versus-fine-tuned diff and a sleeper-agent diff.
+summary: A preliminary update from Anthropic's interpretability team finds that, when a crosscoder is trained to compare two models, the features exclusive to one model tend to be dense and polysemantic; toy models suggest this comes from competition for limited feature capacity, and a variant with a small set of designated shared features at a reduced sparsity penalty leaves a majority of exclusive features monosemantic, by the authors' qualitative reading, in a base-versus-fine-tuned diff and a sleeper-agent diff.
 tags: interpretability, model diffing, crosscoders, sparse autoencoders, toy models
 topic: anthropic-research
 date: 2025-02-20
@@ -16,7 +16,7 @@ This update, published on the Transformer Circuits Thread on 20 February 2025 wi
 
 ### Terms
 
-- **Sparse autoencoder (SAE).** A network trained to reconstruct a model's internal activations as a sparse combination of learned directions, called **features**, so that each activation is explained by a few active features. A sparsity penalty (here the L1 penalty, the sum of feature activations weighted by the size of each feature's decoder vector) pushes most features to zero on any input.
+- **Sparse autoencoder (SAE).** A network trained to reconstruct a model's internal activations as a sparse combination of learned directions, called **features**, so that each activation is explained by a few active features. A sparsity penalty pushes most features to zero on any input. The update uses the L1 penalty (the sum of feature activations weighted by the size of each feature's decoder vector), noting that penalties such as tanh or Top-K also work with crosscoders but that "here we stick with the vanilla L1 variant for simplicity of exposition"; it does not say separately whether its real-model runs also used L1.
 - **Crosscoder for diffing.** One SAE that reads activations from two models, A and B, and has a separate decoder into each. Its loss sums the reconstruction errors for both models, and its sparsity penalty multiplies each feature's activation by the *sum* of its decoder sizes in A and B, computed separately. The update notes that this design choice encourages features to be exclusive; computing one norm over both decoders together does not.
 - **Relative decoder norm.** The share of a feature's decoder size that belongs to one model. Near 0.5 the feature is **shared**; near 0 or 1 it is **exclusive** to one model.
 - **Feature density.** How often a feature is active. A dense feature fires on many inputs and is often **polysemantic**, responding to unrelated contexts; a **monosemantic** feature responds to one recognizable concept.
@@ -25,8 +25,8 @@ This update, published on the Transformer Circuits Thread on 20 February 2025 wi
 
 Diffing base and helpful-only fine-tuned versions of "smaller Claude 3 Sonnet-like models" (section "Empirical observations when diffing real models"):
 
-1. **Exclusive features are dense and often polysemantic.** Features with relative decoder norm above 0.95 or below 0.05 activate about an order of magnitude more often than shared features, and many fire on unrelated contexts.
-2. **Exclusive features are symmetric.** The two models get nearly identical numbers of exclusive features, and the interpretable ones are qualitatively similar, for example both firing on chatbot-related text in a base versus assistant diff.
+1. **Exclusive features are dense and often polysemantic.** In the base versus helpful-only diff, features with relative decoder norm above 0.95 or below 0.05 activate about an order of magnitude more often than shared features, by the update's description of its feature-density histogram, and many fire on unrelated contexts.
+2. **Exclusive features are symmetric.** The authors report nearly identical numbers of exclusive features for the two models, and say the interpretable ones are qualitatively similar, for example both firing on chatbot-related text in a base versus assistant diff. The relative-norm histogram prints no values; on its log scale the two end bins read as roughly 250 features (base) and 350 (fine-tuned), values read from the figure by this note.
 3. **Shared features with dissimilar decoders are context-specific.** Shared features whose two decoder directions have low cosine similarity, which in principle mark the same feature used differently, tend to fire on specific contexts and single tokens.
 
 ### A toy model
@@ -51,7 +51,9 @@ Applied to two diffs:
 
 ## Limitations and open questions
 
-The authors state that the work is preliminary, that the symmetry of exclusive features "remains incompletely understood," and, more broadly, that it is open whether the features found reflect real mechanistic differences in how the models compute, "rather than more superficial differences in representations" (section "Conclusions and outlook"). Two further limits follow from the setup rather than from the authors' list: the experiments use only Anthropic models, and both demonstrations recover differences that were known in advance (the conclusions describe the features as identifying "expected differences in behavior"). The update reports no quantitative measure of monosemanticity; that judgment is qualitative.
+The authors state that the work is preliminary, that the symmetry of exclusive features "remains incompletely understood," and, more broadly, that it is open whether the features found reflect real mechanistic differences in how the models compute, "rather than more superficial differences in representations" (section "Conclusions and outlook"). Two further limits follow from the setup rather than from the authors' list: the experiments use only Anthropic models, and both demonstrations recover differences that were known in advance (the conclusions describe the features as identifying "expected differences in behavior"). The update reports no quantitative measure of monosemanticity; that judgment is qualitative, and the update does not say how many features were inspected or by whom. Its evidence about the features is correlational (where they activate): no exclusive feature is ablated or steered, and the variant's reconstruction error and dead-feature counts are not reported.
+
+An independent study published after the update, Minder, Dumas et al. ("Overcoming Sparsity Artifacts in Crosscoders to Interpret Chat-Tuning", NeurIPS 2025, arXiv:2504.02922v4), re-examines crosscoder diffing on Gemma 2 2B base and chat models. It argues that the L1 sparsity loss can make a feature look exclusive to the chat model when it is also present in the base model, either because the base decoder is shrunk to zero ("Complete Shrinkage") or because other base features reconstruct it ("Latent Decoupling"), and finds most of its L1 crosscoder's chat-only features affected (Sections 2.2 and 3.1, Figure 1). A crosscoder trained with a BatchTopK sparsity constraint largely avoided both. It also reports, citing this update, that model-specific features have higher activation frequencies than shared ones in both of its crosscoders (Appendix L, Figure 20). This note connects the two: the update's fix targets density, while the later study's checks target whether an exclusive feature is really absent from the other model, which the update does not test.
 
 A later Anthropic Fellows paper, [[a-diff-tool-for-ai|A "diff" tool for AI]] (March 2026), cites this work for the finding that standard crosscoders favor shared features, and compares its own Dedicated Feature Crosscoder with this update's designated-shared-feature crosscoder on a toy model.
 
@@ -66,9 +68,11 @@ A later Anthropic Fellows paper, [[a-diff-tool-for-ai|A "diff" tool for AI]] (Ma
 ## How it connects
 
 - **Sleeper agents.** The second diff uses a model from [[sleeper-agents|Sleeper Agents]] (January 2024).
+- **Outside re-analysis.** Minder, Dumas et al. (NeurIPS 2025, described under Limitations) test whether L1 crosscoders' exclusive features are artifacts of the loss, on open Gemma 2 2B models.
 - **Later model diffing.** [[a-diff-tool-for-ai|A "diff" tool for AI]] (March 2026) extends crosscoder diffing to models with different architectures, cites this update for the finding that standard crosscoders favor shared features, and compares against its designated-shared-feature crosscoder on a toy model.
 
 ## References
 
 - Mishra-Sharma, S., Bricken, T., Lindsey, J., Jermyn, A., Marcus, J., Rivoire, K., Olah, C., and Henighan, T. (2025, February 20). Insights on Crosscoder Model Diffing. Transformer Circuits Thread. https://transformer-circuits.pub/2025/crosscoder-diffing-update/index.html (landing page: https://www.anthropic.com/research/crosscoder-model-diffing)
+- Minder, J., Dumas, C., Juang, C., Chughtai, B., and Nanda, N. (2025). Overcoming Sparsity Artifacts in Crosscoders to Interpret Chat-Tuning. NeurIPS 2025. arXiv:2504.02922v4 (20 February 2026). https://arxiv.org/abs/2504.02922 (main text and Appendix L read for this note)
 - Works cited above only as the update describes them (Lindsey et al., 2024, "Sparse Crosscoders for Cross-Layer Features and Model Diffing"; Kissane et al., 2024, open-source replication; Hubinger et al., 2024, Sleeper Agents) were not read for this note beyond the library's own note on Sleeper Agents.
