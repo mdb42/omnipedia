@@ -1,6 +1,6 @@
 ---
 title: Anthropic Economic Index: Insights from Claude 3.7 Sonnet
-summary: The second Anthropic Economic Index report reruns the first report's analysis on one million Claude.ai conversations from the 11 days after Claude 3.7 Sonnet's launch, finding modest rises in coding, education and science use, an unchanged 57% augmentative share with more learning conversations, extended thinking used most for technical tasks, and releasing task-level automation data and a bottom-up taxonomy of 630 usage clusters.
+summary: The second Anthropic Economic Index report reruns the first report's analysis on one million Claude.ai conversations from the 11 days after Claude 3.7 Sonnet's launch, finding modest rises in coding, education and science use, an unchanged 57% augmentative share with more learning and fewer task-iteration conversations, extended thinking used most for technical tasks, and releasing task-level automation data and a bottom-up taxonomy of 630 usage clusters.
 tags: economic index, usage data, extended thinking, automation and augmentation, Clio
 topic: anthropic-research
 date: 2025-03-27
@@ -8,16 +8,16 @@ authors: Anthropic
 source: https://www.anthropic.com/news/anthropic-economic-index-insights-from-claude-sonnet-3-7
 ---
 
-The first [[the-anthropic-economic-index|Anthropic Economic Index]] report (February 2025) measured which occupational tasks people use Claude for, using conversations from December 2024 and January 2025, and promised to repeat the measurement as models changed. This short post, the second report, does so after the launch of Claude 3.7 Sonnet, a model Anthropic described as having strengths in agentic coding and a new "extended thinking" mode. It asks three questions: did the mix of tasks change, what is extended thinking used for, and how do automation and augmentation vary by task and occupation. It also releases a new dataset built from the conversations themselves rather than from a predefined task list. All numbers below are the post's; there is no accompanying paper.
+The first [[the-anthropic-economic-index|Anthropic Economic Index]] report (February 2025) measured which occupational tasks people use Claude for, using conversations from December 2024 and January 2025, and promised to repeat the measurement as models changed. This short post, the second report, does so after the launch of Claude 3.7 Sonnet, a model Anthropic described as having strengths in agentic coding and a new "extended thinking" mode. It asks three questions: did the mix of tasks change, what is extended thinking used for, and how do automation and augmentation vary by task and occupation. It also releases a new dataset built from the conversations themselves rather than from a predefined task list. There is no accompanying paper, and none was found on arXiv as of November 2026; the post was later also published at anthropic.com/research with the same text. Numbers below are the post's unless marked as our arithmetic from the released dataset (Hugging Face, folder `release_2025_03_27`).
 
 ## What the report does
 
-The authors reran the first report's pipeline on 1 million anonymized Claude.ai Free and Pro conversations from the 11 days after Claude 3.7 Sonnet's launch, most of them with that model, since it was the default on Claude.ai and the mobile app (section "What's changed since the launch of Claude 3.7 Sonnet?"). As before, the privacy-preserving tool [[clio-privacy-preserving-insights|Clio]] maps each conversation to a task in the U.S. Department of Labor's O*NET database, which the post describes as having 17,000 tasks, and those tasks to occupations and occupational categories.
+The authors reran the first report's pipeline on 1 million anonymized Claude.ai Free and Pro conversations from the 11 days after Claude 3.7 Sonnet's launch, most of them with that model, since it was the default on Claude.ai and the mobile app (section "What's changed since the launch of Claude 3.7 Sonnet?"). As before, the privacy-preserving tool [[clio-privacy-preserving-insights|Clio]] maps each conversation to a task in the U.S. Department of Labor's O*NET database, which the post describes as having 17,000 tasks (the first report's hierarchy had 19,530 base-level tasks), and those tasks to occupations and occupational categories. The released task file for this sample lists 3,365 tasks with a nonzero share, against 3,514 for the first report's sample (our count).
 
 Two methods changed, as the post documents in its final section, "Additional methodological details":
 
 - **No occupational screen.** The first report kept only conversations that a classifier judged relevant to an occupational task. This report instead removes only conversations flagged by safety classifiers. The authors say the two approaches give similar results, and the change keeps more data for the new bottom-up dataset.
-- **Newer classifier model.** Claude 3.7 Sonnet replaces Claude 3.5 Sonnet wherever the pipeline previously used Claude 3.5 Sonnet, because it was more accurate on the internal benchmarks used to assess Clio. No accuracy figures are given.
+- **Newer classifier model.** Claude 3.7 Sonnet replaces Claude 3.5 Sonnet wherever the pipeline previously used Claude 3.5 Sonnet, because it was more accurate on the internal benchmarks used to assess Clio. No accuracy figures are given, and no human validation of the new labels is reported. The first report's paper named a model only for its screening step (Claude 3.5 Haiku), so this post is the only source found for the first report's use of Claude 3.5 Sonnet, and it does not say at which steps.
 
 ## What it finds
 
@@ -29,11 +29,13 @@ The depth-of-use curve, which plots the fraction of occupations against the frac
 
 ### Who uses extended thinking
 
-Extended thinking is used most in technical and creative problem-solving. Among occupations with at least 0.5% of the data, tasks associated with computer and information research scientists lead, with almost 10% of conversations using extended thinking, followed by software developers at around 8%, multimedia artists at about 7% and video game designers at about 6% (section "How are people using extended thinking mode?"). The report releases the fraction of thinking-mode use for each O*NET task.
+Extended thinking is used most in technical and creative problem-solving. Among occupations with at least 0.5% of the data, tasks associated with computer and information research scientists lead, with almost 10% of conversations using extended thinking, followed by software developers at around 8%, multimedia artists at about 7% and video game designers at about 6% (section "How are people using extended thinking mode?"). The post does not give the overall share of conversations that used extended thinking. The report releases the fraction of thinking-mode use by O*NET task; the file has values for 415 of its 3,365 tasks and leaves the rest blank, with a median of about 5% (our count).
 
 ### Automation and augmentation by task and occupation
 
 Using the first report's five collaboration patterns (Directive and Feedback Loop count as automation; Task Iteration, Learning and Validation as augmentation), the overall balance is "essentially unchanged," with augmentation at 57%. Within it, **Learning** conversations, where the user asks for information or explanation, rose from about 23% to about 28% (section "How does augmentation vs. automation vary by task and occupation?").
+
+The released files (`automation_vs_augmentation_v1.csv` and `_v2.csv`) show the other patterns the post does not discuss. Excluding conversations labeled None (2.9% and 3.2% as the files give them; the first file's rows sum to about 84%, the second's to 100%), and computed by us, the shares moved as follows: Learning 23.3% to 28.0%, Task Iteration 31.3% to 24.8%, Validation 2.8% to 4.1%, Directive 27.8% to 30.4% and Feedback Loop 14.8% to 12.7%. Augmentation went from 57.4% to 56.9%. The unchanged total is therefore the net of offsetting shifts: Learning grew while Task Iteration shrank by more, and Directive grew while Feedback Loop shrank.
 
 By occupational category, Community and Social Service tasks, which include education and guidance counseling, approach 75% augmentation; Production and Computer and Mathematical tasks are closer to 50-50. No category is dominated by automation.
 
@@ -55,13 +57,15 @@ The report prints no prompts and changes the classification setup in the two way
 
 ## Limitations and open questions
 
-The post states few limitations of its own beyond the screening change and the fit of O*NET descriptions; the first three points below follow from its design rather than from the authors.
+The post states few limitations of its own beyond the screening change and the fit of O*NET descriptions. The points on two changes, shares, the short window and uncertainty follow from its design and are this note's, not the authors'; the comparison with survey data is from outside work.
 
 - **Two changes at once.** Both the data period and the pipeline (screening rule and classifier model) changed between reports, so differences such as the rise in Learning cannot be attributed to the new model or to user behavior from the post alone. The authors say the screening change gives similar results but do not quantify it.
 - **Shares, not volumes.** All comparisons are of shares of usage; growth in one category lowers the others' shares.
 - **Short window.** Eleven days after a launch may reflect novelty in how people try a new model.
 - **Sample.** As in the first report, only Claude.ai Free and Pro conversations are included, and O*NET's categories may not describe what people actually do.
-- **Later data.** The September 2025 report, [[economic-index-geographic-and-enterprise-adoption|Uneven geographic and enterprise AI adoption]], compares its data with both this report's sample and the first, and states that directive automation rose from 27% to 39%.
+- **No uncertainty.** The post reports no confidence intervals or sampling error, so it does not say whether changes of a few points, such as the "+3%" for Computer and Mathematical, exceed what a second sample with the same pipeline would show.
+- **Usage share is not adoption.** A task's share of sampled chats is not the share of workers doing that task who use AI. Bick, Blandin, Deming and Schumacher (2026, Federal Reserve Bank of St. Louis Working Paper 2026-017, not peer reviewed) compared this release's task shares (the March 27, 2025 release, file `task_pct_v2.csv`, which holds this report's sample; their Appendix C) with a nationally representative survey of U.S. workers. At the level of 332 intermediate work activities the correlation was 0.34, and the ten largest activities held 46.0% of Anthropic use against 22.2% in the survey (Section 7.2). They attribute much of the gap to classifiers that see the chat but not the user's occupation and so favor generic activities such as editing. One of the authors, Deming, also co-wrote OpenAI's chat-log study, which the paper compares too.
+- **Later data.** The September 2025 report, [[economic-index-geographic-and-enterprise-adoption|Uneven geographic and enterprise AI adoption]], compares its data with both this report's sample and the first, and states that directive conversations rose from 27% to 39% between the first sample and its own August 2025 sample. It confirms that this report's sample was classified with Claude 3.7 Sonnet and its own with Claude Sonnet 4; rerunning its data with Claude 3.7 Sonnet still showed the rise, at 45% automation rather than 49% (Chapter 1, footnote 4). The change of classifier between the first report and this one was not rerun in any report found.
 
 ## Research questions
 
@@ -80,4 +84,6 @@ The post states few limitations of its own beyond the screening change and the f
 ## References
 
 - Anthropic. (2025, March 27). Anthropic Economic Index: Insights from Claude 3.7 Sonnet. https://www.anthropic.com/news/anthropic-economic-index-insights-from-claude-sonnet-3-7
-- Dataset: https://huggingface.co/datasets/Anthropic/EconomicIndex
+- Dataset: https://huggingface.co/datasets/Anthropic/EconomicIndex (folder `release_2025_03_27`)
+- Bick, A., Blandin, A., Deming, D. J., and Schumacher, T. (2026). What Work Does Generative AI Do? Federal Reserve Bank of St. Louis Working Paper 2026-017 (version of 25 August 2026). https://doi.org/10.20955/wp.2026.017
+- Appel, R., McCrory, P., Tamkin, A., McCain, M., Neylon, T., and Stern, M. (2025, September 15). Anthropic Economic Index report: Uneven geographic and enterprise AI adoption (PDF, Chapter 1, "Claude.ai Usage Over Time," footnote 4).
