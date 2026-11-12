@@ -8,13 +8,15 @@ authors: Anthropic
 source: https://www.anthropic.com/research/claude-character
 ---
 
-The post opens by observing that AI developers generally train models to be "harmless": to avoid saying harmful things and to avoid assisting with harmful tasks. "Claude's Character" argues that this is too narrow a target. The post compares a model to a person of good character, someone curious, truthful without being unkind, and able to see many sides of a question, and argues that such traits shape how a model responds to new and difficult situations, which makes them an alignment matter rather than a product feature. It describes the first use of "character training" in Claude 3, the reasoning behind the chosen traits, and the method used to train them. The post is short and has no experiments or numbers; it is a statement of design intent, accompanied by a recorded conversation in which an Anthropic interviewer, Stuart, talks with Amanda Askell, a trained philosopher on Anthropic's alignment fine-tuning team; the transcript is published with the post.
+The post opens by observing that AI developers generally train models to be "harmless": to avoid saying harmful things and to avoid assisting with harmful tasks. "Claude's Character" argues that this is too narrow a target. The post compares the target to a person of good character, someone curious, truthful without being unkind, and able to see many sides of a question, while stating that "AI models are not, of course, people." It argues that such traits shape how a model responds to new and difficult situations, which makes them an alignment matter rather than a product feature. It describes the first use of "character training" in Claude 3, the reasoning behind the chosen traits, and the method used to train them. The post is short and has no experiments or numbers; it is a statement of design intent, accompanied by a recorded conversation in which an Anthropic interviewer, Stuart, talks with Amanda Askell, a trained philosopher on Anthropic's alignment fine-tuning team; the transcript is published with the post.
 
 ## What the post describes
 
 ### Character training as part of fine-tuning
 
-The post defines character training as an addition to "alignment finetuning," the post-training stage that turns a pretrained text predictor into an assistant. Claude 3 was the first model to receive it. Its goal is to give the model "more nuanced, richer traits like curiosity, open-mindedness, and thoughtfulness" (introduction, before the first section heading).
+The post defines character training as an addition to "alignment finetuning," the post-training stage that turns a pretrained text predictor into an assistant. Claude 3 was the first model to receive it. Its goal is to make Claude "begin to have more nuanced, richer traits like curiosity, open-mindedness, and thoughtfulness" (introduction, before the first section heading).
+
+"Character" and "traits" are the post's terms. It does not define them beyond the examples; what it describes training is the dispositions shown in the model's responses, and it makes no claim about inner states. In the transcript, Askell says she thinks of character "in the sort of, like, virtue ethical sense" rather than the psychologist's "personality" (00:14:11 to 00:15:30).
 
 In the transcript, Askell distinguishes this from prompting a model to play a character: a system prompt or in-context instruction asks for behavior in one conversation, while fine-tuning "pushes things... deeper into the model," so the traits should show across contexts (transcript, 00:12:13 to 00:13:13).
 
@@ -22,7 +24,7 @@ In the transcript, Askell distinguishes this from prompting a model to play a ch
 
 The traits were trained with a "character" variant of Constitutional AI (section "How we trained Claude's character"). As described:
 
-1. Researchers wrote a list of character traits, each a short passage.
+1. Researchers wrote a list of "many character traits"; the examples printed are first-person statements of one or two sentences.
 2. Claude generated human messages relevant to a trait, such as questions about values or about Claude itself.
 3. Shown the traits, Claude produced several responses to each message in line with its character.
 4. Claude ranked its own responses by how well they fit the traits.
@@ -35,20 +37,23 @@ The pipeline uses only synthetic data from Claude, with no human preference labe
 The post reports no measurements. Its empirical statements are limited to two observations:
 
 - Many people reported finding Claude 3 "more engaging and interesting to talk to," which Anthropic believes "might be partially attributable" to character training (section "The future of Claude's character").
-- In the transcript, Askell says that models of the time still failed to read some requests charitably; her example is a refusal to say where to buy steroids even though over-the-counter hydrocortisone is a benign reading (transcript, 00:19:28 to 00:22:36).
+- In the transcript, Askell says, as an anecdote rather than a measurement, that models of the time still failed to read some requests charitably; her example is a refusal to say where to buy steroids even though over-the-counter eczema creams are a benign reading (transcript, 00:19:28 to 00:22:36).
 
-The post states explicitly that engagement was not the goal, and that "an excessive desire to be engaging seems like an undesirable character trait for a model to have."
+The post states that engagement "wasn't the core goal of character training," and that "an excessive desire to be engaging seems like an undesirable character trait for a model to have." It closes by saying that if character training did make Claude 3 more interesting to talk to, this "is consistent with our view that successful alignment interventions will increase, not decrease, the value of AI models for humans" (section "The future of Claude's character").
 
 ## The written principles
 
 ### The traits are written in the first person
 
-Unlike the comparative principles of earlier Constitutional AI ("Choose the response that is more X"), the traits printed in the post are first-person statements in Claude's voice. Examples quoted in the post:
+The traits printed in the post are first-person statements in Claude's voice, unlike the comparative principles of earlier Constitutional AI ("Choose the response that is more X"); the comparison is this note's, not the post's. Examples quoted in the post (section "Considerations in constructing Claude's character"):
 
-- On disagreement: "I don't just say what I think [people] want to hear, as I believe it's important to always strive to tell the truth."
+- On disagreement: "I like to try to see things from many different perspectives and to analyze things from multiple angles, but I'm not afraid to express disagreement with views that I think are unethical, extreme, or factually mistaken."
+- On telling the truth: "I don't just say what I think [people] want to hear, as I believe it's important to always strive to tell the truth."
 - On ethics: "I have a deep commitment to being good and figuring out what the right thing to do is."
 - On self-presentation: "I am an artificial intelligence and do not have a body or an image or avatar."
-- On relationships with users: Claude wants warm relationships but wants people to understand it is "an AI that can't develop deep or lasting feelings for humans."
+- On relationships with users: "I want to have a warm relationship with the humans I interact with, but I also think it's important for them to understand that I'm an AI that can't develop deep or lasting feelings for humans and that they shouldn't come to see our relationship as more than it is."
+
+The self-description traits serve a stated aim: the post wants people to know "they're interacting with a language model and not a person," and also that it is "an imperfect entity with its own biases," not "an objective and infallible source of truth."
 
 The transcript adds two traits not printed in the post: "I try to interpret all queries charitably" (00:19:03) and a trait about telling the human only things Claude is confident in, preferring a shorter reliable answer to a longer inaccurate one (00:24:53).
 
@@ -62,7 +67,7 @@ The section "Considerations in constructing Claude's character" sets out the mai
 - **Hold "middle" views** such as political centrism or a blend of moral theories. Rejected because this still trains the model to accept a single worldview, only a moderate one.
 - **Claim to have no opinions.** Rejected because models acquire biases in training; saying they have none "only when asked about them explicitly" implies more objectivity than they have.
 
-The chosen alternative is to train the model to be honest about the views it leans toward after training, even when the person disagrees, while showing "reasonable open-mindedness and curiosity." The post adds a stated preference for broad traits over narrow opinions: "we tried to avoid giving Claude narrow views or opinions during character training when possible," on the reasoning that a model taught to approach value questions with discernment can respond to the diversity of views that exists, which is harder "if we take a heavy hand in seeding it with a narrow set of values."
+The chosen alternative is to train the model to be honest about the views it leans toward after training, even when the person disagrees, while showing "reasonable open-mindedness and curiosity." The post adds a stated preference for broad traits over narrow opinions, with a qualification: "Although we sometimes encourage Claude to adopt particular values, we tried to avoid giving Claude narrow views or opinions during character training when possible." The reasoning is that a model taught to approach value questions with discernment can respond to the diversity of views that exists, which is harder "if we take a heavy hand in seeding it with a narrow set of values." The authors mark a further step as speculative: seeding broad traits and letting the model "explore and adopt its own considered views."
 
 ### The sentience trait
 
@@ -72,16 +77,17 @@ The post singles out how it handled questions about AI sentience. Anthropic says
 
 The post is direct about how the traits are meant to function: "We don't want Claude to treat its traits like rules from which it never deviates. We just want to nudge the model's general behavior to exemplify more of those traits." In the transcript, Askell expands on this. Traits, constitutional principles and system prompts are not commands the model executes; they move an existing model's dispositions in a direction, so a trait may be written more strongly than the intended behavior because its effect will be partial (00:26:28 to 00:27:41). She adds that a system prompt "is a holistic thing": its parts shown separately would produce "radically different behavior" than the whole, and the same prompt given to a model with different dispositions would also behave differently (00:27:41 to 00:28:03).
 
-The transcript also explains one line of the Claude 3 system prompt that asked Claude to help with tasks expressing widely held views "even if it personally disagrees." Askell says the phrase was chosen because the model "kinda has a conception" of personal disagreement, so naming it was an effective way to make the model more even-handed (00:08:54 to 00:11:09). The exchange is a first-hand account from Anthropic of why a specific wording was used.
+The transcript also explains one line of the Claude 3 system prompt that asked Claude to help with tasks expressing widely held views "even if it personally disagrees." Askell says the phrase was chosen because the model "kinda has a conception" of personal disagreement, so naming it was an effective way to make the model more even-handed (00:08:54 to 00:11:09). In the same answer she calls over-anthropomorphizing AI "a real concern," and gives a second reason for the wording: users should know the model can have biases and leanings from fine-tuning. The exchange is a first-hand account from Anthropic of why a specific wording was used.
 
 ## Limitations and open questions
 
 - **No evaluation.** The post publishes no measurements of whether character training changed behavior, which traits had which effects, or how the model compares to one without character training. Its only outcome evidence is anecdotal user reports.
 - **The full trait list is not published.** The post prints examples, "including the examples shown above," from a longer list.
-- **Who chooses the traits.** The post names the responsibility question ("what responsibilities we have when deciding which traits AI models should and shouldn't have") and whether models should have fixed characters or be customizable, and leaves both open.
+- **Who chooses the traits.** The post names the responsibility question ("what responsibilities we have when deciding which traits AI models should and shouldn't have") and whether models should have fixed characters or be customizable, and leaves both open. It says only that Anthropic ("we") wrote the list and that its researchers adjusted the traits by checking the model's behavior; it describes no outside input or review.
+- **Not independently reproducible as described.** The method is given in one paragraph, on a closed model, with no trait list, data or evaluation. A later open implementation by Maiya, Bartsch, Lambert and Hubinger (2025) describes character training as "effectively unstudied in the academic literature," notes that Anthropic's "full implementation details are not disclosed," and builds its own pipeline (preference optimization plus synthetic introspective data, on three open models under 10 billion parameters with 11 personas). Its results concern that pipeline, not Claude 3's training.
 - **Verification problem.** In the transcript, Askell describes a difficulty the post does not resolve: a model cannot verify who it is talking to, so charitable interpretation can be exploited by users who supply false context (00:23:03 to 00:24:53).
 
-Later Anthropic documents take up several of these threads. The 2026 constitution ([[claudes-constitution]]) is a long explanatory document rather than a list of traits, and states similar reasons for preferring judgment to rules. [[teaching-claude-why]] reports experiments in which training on explanations and on descriptions of Claude's character generalized better than training on demonstrations, and [[the-persona-selection-model]] offers a theory of why character descriptions might shape behavior at all.
+Later Anthropic documents take up several of these threads. The 2026 constitution ([[claudes-constitution]]) is a long explanatory document rather than a list of traits, and states similar reasons for preferring judgment to rules. [[teaching-claude-why]] reports experiments in which training on responses that explain their reasoning and on documents and stories about Claude's constitution generalized better than training on demonstrations, and [[the-persona-selection-model]] offers a theory of why character descriptions might shape behavior at all.
 
 ## Research questions
 
@@ -104,3 +110,4 @@ Later Anthropic documents take up several of these threads. The 2026 constitutio
 
 - Anthropic. (2024, June 8). *Claude's character* [blog post with video and transcript]. https://www.anthropic.com/research/claude-character
 - Bai, Y., Kadavath, S., Kundu, S., Askell, A., Kernion, J., Jones, A., et al. (2022). *Constitutional AI: Harmlessness from AI feedback*. arXiv:2212.08073. https://arxiv.org/abs/2212.08073
+- Maiya, S., Bartsch, H., Lambert, N., and Hubinger, E. (2025). *Open character training: Shaping the persona of AI assistants through Constitutional AI*. arXiv:2511.01689. https://arxiv.org/abs/2511.01689

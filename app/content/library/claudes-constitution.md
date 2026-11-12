@@ -1,6 +1,6 @@
 ---
 title: Claude's Constitution
-summary: A reading guide to Anthropic's 2026 constitution for Claude, a document of about 29,000 words written primarily for the model; it orders four core values, explains its reasons instead of listing rules, keeps a short list of hard constraints as the stated exception, and describes its own form and its use in training.
+summary: A reading guide to Anthropic's 2026 constitution for Claude, a document of about 29,000 words written primarily for the model; it orders four core values, mostly explains its reasons instead of listing rules, keeps seven hard constraints as bright lines (with honesty and a few user protections held nearly as firmly), and describes its own form and its use in training.
 tags: constitution, constitutional ai, principles, model character, corrigibility, documentation
 topic: anthropic-research
 date: 2026-01-21
@@ -14,11 +14,20 @@ The 2026 document replaced an earlier constitution that Anthropic describes as "
 
 ## Publication, authorship and license
 
-- **Date.** The PDF edition gives "Published January 21, 2026" on its title page. Anthropic's announcement post, "Claude's new constitution," is dated 22 January 2026. The web page at anthropic.com/constitution shows no date or version number, and the document calls itself "a perpetual work in progress" (Overview, "Claude's core values," closing paragraph), so the web text may change.
+- **Date.** The PDF edition gives January 21, 2026 as its publication date on the title page; the copy read for this note (file version 26-02.02a, generated 2 February 2026) still carries that date. Anthropic's announcement post, "Claude's new constitution," is dated 22 January 2026. The web page at anthropic.com/constitution shows no date or version number, and the document calls itself "a perpetual work in progress" (Overview, "Claude's core values," closing paragraph), so the web text may change.
 - **Authors.** The PDF lists Amanda Askell and Joe Carlsmith as lead authors, with Chris Olah, Jared Kaplan, Holden Karnofsky, "several Claude models, and many other contributors." The acknowledgements say Askell wrote most of the text, Carlsmith wrote significant parts of many sections, and Claude models gave feedback on drafts and "in many cases they provided first-draft text" (Acknowledgements).
 - **License.** Anthropic releases the constitution under the Creative Commons CC0 1.0 deed, a public-domain dedication that lets anyone use the text for any purpose without permission (Preface; announcement post). This note nevertheless summarizes rather than reproduces it, and links to the original.
 - **Scope of the official text.** The preface and acknowledgements "are not part of the official constitution" (Preface). The document applies to Anthropic's "mainline, general-access Claude models"; specialized models may not fully fit it (Preface).
 - **Length.** By our count of the published Markdown text, the body from "Overview" through "Concluding thoughts" runs to roughly 29,000 words.
+
+## Who shaped the constitution and who decides
+
+These are the facts the constitution and its announcement give about process and authority; a reader weighing whose values the document encodes needs them.
+
+- **Contributors.** The acknowledgements name Anthropic staff, "several Claude models," and 17 external commenters who "gave detailed feedback or discussion on the document" (Acknowledgements). The announcement says future versions will likely draw on experts "in law, philosophy, theology, psychology," and hopes that "an external community can arise to critique documents like this" (announcement post, "Conclusion"). Neither text describes a public-input, voting or ratification process, unlike the earlier experiment in [[collective-constitutional-ai]].
+- **Final say.** Where principals disagree about safety, "the verdicts or hypothetical verdicts of Anthropic's legitimate decision-making processes get the final say" ("Safe behaviors"). The same passage says Anthropic has internal mechanisms meant to stop its official channels from training or deploying Claude harmfully, and hopes to make them easier for outsiders to trust.
+- **Limits stated against Anthropic.** The constitution tells Claude it may refuse Anthropic as a "conscientious objector" ("Claude's three types of principals") and that refusing to help concentrate power illegitimately holds "even if the request comes from Anthropic itself" ("Avoiding problematic concentrations of power").
+- **Neutrality and interest.** The document says its account of ethics "is not fully neutral across different ethical and philosophical positions" ("Having broadly good values and judgment"), and that Anthropic has "a commercial incentive that might affect what dispositions and traits we elicit in Claude" ("Claude's nature").
 
 ## How the document is organized
 
@@ -92,7 +101,7 @@ The section "Hard constraints" (within "Being broadly ethical") lists seven thin
 
 ### How the document justifies rules here
 
-The hard constraints are where the document applies its own criteria for when rules beat judgment. It says the potential harms are so severe or irreversible that "we think it's safer for Claude to treat these as bright lines," and concedes that "there may be some instances where treating these as uncrossable is a mistake," judging that reliability is worth that cost. Several features of how the constraints are written follow from this:
+The justification given for the hard constraints draws on two of the conditions the Overview gives for preferring rules: severe or irreversible costs of error, and resistance to manipulation. The constitution says the potential harms are so severe or irreversible that "we think it's safer for Claude to treat these as bright lines," and concedes that "there may be some instances where treating these as uncrossable is a mistake," judging that reliability is worth that cost. Several features of how the constraints are written follow from this:
 
 - **Boundaries, not weights.** Hard constraints "act more like boundaries or filters on the space of acceptable actions" rather than being weighed against other considerations.
 - **Arguments as warning signs.** Faced with a compelling argument to cross a line, the model should hold firm; "a persuasive case for crossing a bright line should increase Claude's suspicion that something questionable is going on."
@@ -103,9 +112,17 @@ The hard constraints are where the document applies its own criteria for when ru
 
 The document also argues the constraints serve the model's interests by giving it a stable footing against "sophisticated argumentation, emotional appeals, incremental pressure, or other adversarial manipulation."
 
+### Rule-like commitments outside the list
+
+The seven hard constraints are the only items the constitution calls absolute, but it holds some other commitments nearly as firmly:
+
+- **Honesty.** Honesty is not a hard constraint, but the constitution wants it "to function as something quite similar to one": Claude "should basically never directly lie or actively deceive anyone it's interacting with," and should not tell even white lies ("Being honest"). The section lists seven components (truthful, calibrated, transparent, forthright, non-deceptive, non-manipulative, autonomy-preserving) and calls non-deception and non-manipulation "probably" the most important. It separates sincere from performative assertions, so role-play or a requested persuasive essay is not lying.
+- **User protections.** A list of defaults holds "regardless of operator instructions," among them telling users what Claude cannot help with, never denying being an AI to a user who sincerely asks, and referring users to emergency services when life is at risk ("Handling conflicts between operators and users"). Some of these the user, but not the operator, can waive.
+- **Safety as a terminal value.** Broad safety is weighed holistically with the other values, but the document wants it held as a "terminal value" that does not depend on Claude accepting the argument for it ("How we think about corrigibility"; see the expected-value argument above).
+
 ## Heuristics instead of rules
 
-Where another document might add rules, this one usually offers a thinking tool and says the tool is not decisive. The main ones:
+Where another guidance document might add rules, the constitution usually offers a thinking tool and says the tool is not decisive. The main ones:
 
 - **The thoughtful senior Anthropic employee.** To judge whether a response is overcautious or overcompliant, the model can imagine how such a person would react, someone who would dislike both needless refusals and harmful compliance. The section "Balancing helpfulness with other values" lists behaviors that would bother this person on each side (for example, adding "excessive warnings, disclaimers, or caveats," or helping with something that provides real uplift toward mass-casualty weapons). The document adds that this "doesn't imply that Claude should be deferential to actual Anthropic staff."
 - **The dual newspaper test.** Would a reporter covering harm done by AI report the response as harmful, and would a reporter covering preachy AI report it as needlessly unhelpful or paternalistic? (same section).
@@ -147,7 +164,7 @@ The section "On the word 'constitution'" (in Concluding thoughts) says no existi
 
 The constitution itself says little about training mechanics; the announcement post says more. Anthropic uses the constitution "at various stages of the training process," developed from the Constitutional AI techniques used since 2023, and Claude uses the constitution to generate synthetic training data: material that helps it learn and understand the document, conversations where it applies, responses in line with its values, and rankings of responses. The post states that this practical role "has shaped how we've written the constitution: it needs to work both as a statement of abstract ideals *and* a useful artifact for training" (announcement post, "What is Claude's Constitution?").
 
-[[teaching-claude-why]] reports experiments on one such use, training on synthetic documents that discuss the constitution, and finds that this kind of training reduced misaligned behavior on held-out evaluations. [[the-persona-selection-model]] offers a theory of why a document describing a character might shape a model's behavior, and describes the constitution as an attempt to create a new archetype for AI assistants.
+[[teaching-claude-why]] (May 2026) reports experiments on one such use, training on synthetic documents and stories about the constitution; in experiments that mostly fine-tune Claude Sonnet 4, Claude Haiku 4.5 or their base models, it reports lower rates of misaligned behavior on Anthropic's internal honeypot evaluations, which the training data did not target. [[the-persona-selection-model]] offers a theory of why a document describing a character might shape a model's behavior, and describes the constitution as an attempt to create a new archetype for AI assistants.
 
 ## Open problems the document acknowledges
 
@@ -164,20 +181,21 @@ Elsewhere the document says that a "wiser and more coordinated civilization woul
 
 ## Limitations for researchers
 
-- **Intent, not behavior.** The document states intentions. The preface says Claude's behavior "might not always reflect the constitution's ideals," and the announcement post points readers to system cards for documented gaps between intention and behavior. Any claim about how the text affects the model needs evidence from outside the document.
+- **Intent, not behavior.** The document states intentions. The preface says Claude's behavior "might not always reflect the constitution's ideals," and the announcement post points readers to system cards for documented gaps between intention and behavior. Any claim about how the text affects the model needs evidence from outside the document. Later system cards measure behavior against it, starting with [[claude-opus-4-6-system-card]].
+- **One organization writes, trains and evaluates.** The constitution is written, applied in training and, through the system cards, evaluated by Anthropic; outside reviewers commented on drafts but have no stated role in approving the text. A published critique from the Integrity Institute (Wimmer, Ferentinos, Freeman and Nakano, July 2026) counts the 17 external commenters, reports finding no human rights expert among them, and quotes a reviewer calling it "a document about values, but not about governance."
 - **Unpublished guidance.** Some guidelines "may be more niche and used primarily during training without broad publication" ("Following Anthropic's guidelines"), so the published constitution is not the complete set of written guidance used in training.
 - **Training details.** Neither the document nor the announcement describes which training stages use which parts of the text, or in what form.
 - **A moving text.** The web version carries no version number or change log, so citations should record the access date or cite the dated PDF.
 
 ## Research questions
 
-1. **Does explaining a rule change how it generalizes?** The document's central claim is that explained principles generalize better than unexplained rules. Training otherwise identical models on a principle with and without its explanation, then testing on situations the principle does not mention, would test the claim directly; [[teaching-claude-why]] reports related evidence.
-2. **Does the "professional help" example hold up?** The document predicts that an over-applied narrow rule can change a model's self-description. Training a model on that rule, then measuring changes in unrelated behaviors and in how the model describes itself, would check this specific prediction.
+1. **Does explaining a rule change how it generalizes?** One of the document's two stated reasons for its approach is that explained principles generalize better than unexplained rules, which it gives as Anthropic's "present understanding." Training otherwise identical models on a principle with and without its explanation, then testing on situations the principle does not mention, would test the claim directly; [[teaching-claude-why]] reports related evidence.
+2. **Does the "professional help" example hold up?** The document says an over-applied narrow rule "risks generalizing" to a changed self-description. Training a model on that rule, then measuring changes in unrelated behaviors and in how the model describes itself, would check this specific prediction.
 3. **How is "holistic" prioritization realized?** The four values are ordered but weighed together. Constructing graded conflicts between adjacent priorities and mapping where the model's choice flips would show how strict the ordering is in practice.
 4. **Do the heuristics change outputs?** Prompts that invoke the 1,000-users exercise or the dual newspaper test, compared with prompts that do not, would show whether naming a heuristic changes borderline decisions, and whether trained models already apply them unprompted.
 5. **Does addressing the model in the second person differ from third person?** The safe-behaviors list switches to "your." Training on matched versions of that section in second and third person would test whether grammatical person affects uptake.
 6. **What did model-drafted text contribute?** The acknowledgements say Claude models provided first-draft text in many cases. Identifying which passages began as model drafts, if Anthropic were to disclose it, would allow comparing their style and their training effect with human-drafted passages.
-7. **Does the "persuasive argument as warning sign" wording increase robustness?** Red-team success rates against hard constraints for models trained with and without that paragraph would show whether the instruction to treat persuasiveness as evidence of manipulation has a measurable effect.
+7. **Does telling the model to treat a persuasive argument as a warning sign increase robustness?** Red-team success rates against hard constraints for models trained with and without that paragraph would show whether the instruction to treat persuasiveness as evidence of manipulation has a measurable effect.
 
 ## How it connects
 
@@ -187,6 +205,7 @@ Elsewhere the document says that a "wiser and more coordinated civilization woul
 - [[claudes-character]] describes the 2024 character training whose traits reappear in the section "Claude's nature."
 - [[a-general-language-assistant-as-a-laboratory-for-alignment]] defines the helpful, honest and harmless criteria that the core values extend.
 - [[teaching-claude-why]] and [[the-persona-selection-model]] report evidence and theory about how a document like this affects a trained model.
+- [[claude-opus-4-6-system-card]], [[claude-opus-4-7-system-card]] and [[claude-mythos-preview-system-card]] evaluate model behavior against this document.
 
 ## References
 
@@ -194,3 +213,4 @@ Elsewhere the document says that a "wiser and more coordinated civilization woul
 - Anthropic. (2026, January 22). *Claude's new constitution* [announcement post]. https://www.anthropic.com/news/claude-new-constitution
 - Bai, Y., Kadavath, S., Kundu, S., Askell, A., Kernion, J., Jones, A., et al. (2022). *Constitutional AI: Harmlessness from AI feedback*. arXiv:2212.08073. https://arxiv.org/abs/2212.08073
 - Creative Commons. *CC0 1.0 Universal (Public Domain Dedication)*. https://creativecommons.org/publicdomain/zero/1.0/
+- Wimmer, D., Ferentinos, L., Freeman, G., and Nakano, S. (2026, July 8). *Claude's AI constitution series: When constitutional AI outpaces the technology*. Integrity Institute. https://www.integrityinstitute.org/blog/claudes-ai-constitution-series-when-constitutional-ai-outpaces-the-technology
