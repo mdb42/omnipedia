@@ -5,17 +5,30 @@ tags: information retrieval, topic modeling, NMF, neural topic models
 topic: topic-modeling
 ---
 
-[[latent-dirichlet-allocation|Latent Dirichlet allocation]] became less a single model than a template. Its generative story can be changed piece by piece: add time, add authors, add labels, relax the assumption that topics are unrelated, or let the data choose how many topics there are. Each change gives a new model with its own inference procedure. Separately, methods from outside the Bayesian tradition, matrix factorization and later neural networks and pretrained language models, came to compete with LDA at its main job. This article surveys both lines and returns to the question topic modeling started from, whether it improves retrieval.
+This topic began with a search for *boat* among the six documents. Word matching finds $d_2$ (*boat ocean*) and misses $d_3$, which says only *ship*. [[latent-semantic-indexing|LSI]] reached $d_3$ from the query *boat ocean*, and pLSA and LDA gave every document a mixture of topics. Where did topic modeling go after LDA, and did it ever make retrieval better?
+
+[[latent-dirichlet-allocation|Latent Dirichlet allocation]] became less a single model than a template. Its generative story can be changed piece by piece: add time, add authors, add labels, relax the assumption that topics are unrelated, or let the data choose how many topics there are. Each change gives a new model with its own inference procedure. Separately, methods from outside the Bayesian tradition came to compete with LDA at its main job: matrix factorization, and later neural networks and pretrained language models.
+
+First we return to retrieval and work LDA-based smoothing on the six documents. Then we survey extensions of LDA, and nonnegative matrix factorization on the six documents and on Reuters. Finally we turn to neural approaches and look back over the course.
 
 ## Topic models in retrieval
 
-[[latent-semantic-indexing|LSI]] was proposed as a retrieval model, and on Cranfield it beat BM25. LDA was applied to retrieval differently, as a way of **smoothing** a document's language model. In the query likelihood approach, a document is ranked by the probability that a model of its words would generate the query, and that model must give some probability to words the document does not contain. Wei and Croft (2006) mixed the usual estimate, the document's word frequencies smoothed with the collection's, with a topic-based estimate:
+[[latent-semantic-indexing|LSI]] was proposed as a retrieval model, and on Cranfield it beat BM25. LDA was applied to retrieval differently, as a way of **smoothing** a document's language model. In the query likelihood approach, a document is ranked by the probability that a model of its words would generate the query. That model must give some probability to words the document does not contain. Wei and Croft (2006) mixed the usual estimate, the document's word frequencies smoothed with the collection's, with a topic-based estimate:
 
 $$P(w \mid d) = \lambda\, P_{\text{doc}}(w \mid d) + (1 - \lambda) \sum_{k} P(w \mid z = k)\, P(z = k \mid d).$$
 
 The second term lets a document about oil exploration give some probability to *drilling* even if it never uses the word, because its topics do.
 
-The six-document example of the [[latent-semantic-indexing|LSI]] and [[probabilistic-latent-semantic-analysis|pLSA]] articles shows the effect in miniature. Take the one-word query *boat*, the two pLSA topics (sea: *ship* 0.4, *boat* 0.2, *ocean* 0.4; travel: *voyage* 0.6, *trip* 0.4), and, for illustration, $\lambda = 0.7$ with an unsmoothed document estimate:
+The six documents show the effect in miniature. Take the one-word query *boat* and the two topics of [[probabilistic-latent-semantic-analysis|pLSA]]'s best fit:
+
+- sea: *ship* 0.4, *boat* 0.2, *ocean* 0.4;
+- travel: *voyage* 0.6, *trip* 0.4.
+
+For illustration, set $\lambda = 0.7$ and use an unsmoothed document estimate.
+
+**Check your understanding.** Neither $d_3$ (*ship*) nor $d_1$ (*ship ocean voyage*) contains *boat*. Which does the mixture score higher?
+
+$d_3$. It is entirely about the sea, while $d_1$ is one-third travel, and only the sea topic gives *boat* any probability:
 
 | Document | $P_{\text{doc}}(\text{boat} \mid d)$ | $\sum_k P(\text{boat} \mid k) P(k \mid d)$ | Mixture |
 |---|---|---|---|
@@ -24,54 +37,78 @@ The six-document example of the [[latent-semantic-indexing|LSI]] and [[probabili
 | $d_1$ = *ship ocean voyage* | 0 | 0.133 | 0.040 |
 | $d_4$, $d_5$, $d_6$ (travel) | 0 | 0 | 0 |
 
-The document containing *boat* still ranks first, by far, because the exact-match term carries most of the weight. Behind it, the topic term separates the documents that lack the word: $d_3$, entirely about the sea, gets more than $d_1$, which is one-third travel, and the travel documents get nothing. With word matching alone, those five documents would tie at zero. The values are from `beyond_toy.py` in `tools/experiments/topics/`.
+The document containing *boat* still ranks first, by far, because the exact-match term carries most of the weight. Behind it, the topic term separates the documents that lack the word, and the travel documents get nothing. With word matching alone, those five documents would tie at zero. The values are from `beyond_toy.py` in `tools/experiments/topics/`.
 
-Wei and Croft reported improvements over query likelihood alone on all five TREC collections they tested, with effectiveness close to that of relevance models, the probabilistic form of [[pseudo-relevance-feedback|pseudo-relevance feedback]], on most of them. The cost is fitting a topic model to the whole collection, and the topic term must be combined with exact matching, not substituted for it. Topic models have since been used more for exploring collections than for ranking, and dense neural representations took over the role of matching beyond shared words.
+Wei and Croft reported improvements over query likelihood alone on all five TREC collections they tested. On most of them, effectiveness was close to that of relevance models, the probabilistic form of [[pseudo-relevance-feedback|pseudo-relevance feedback]]. The cost is fitting a topic model to the whole collection. And the topic term must be combined with exact matching, not substituted for it. Topic models have since been used more for exploring collections than for ranking, and dense neural representations took over the role of matching beyond shared words.
+
+Most of the work after LDA went into the model itself.
 
 ## Extensions of LDA
 
+Each of these models changes one piece of LDA's generative story:
+
 - **Correlated topic models** (Blei and Lafferty, 2007). LDA's Dirichlet prior cannot express that some topics tend to appear together, such as genetics and disease. Replacing it with a logistic normal distribution, which has a covariance matrix, lets the model learn which topics co-occur.
-- **Dynamic topic models** (Blei and Lafferty, 2006). A topic's vocabulary changes over time. The dynamic model lets each topic's word distribution drift from one time period to the next, so that a physics topic can be traced through a century of a journal's articles as its characteristic words change.
+- **Dynamic topic models** (Blei and Lafferty, 2006). A topic's vocabulary changes over time. The dynamic model lets each topic's word distribution drift from one time period to the next. A physics topic can then be traced through a century of a journal's articles as its characteristic words change.
 - **Supervised LDA** (Blei and McAuliffe, 2007). Each document has a response, such as a rating, and the topics are fitted to predict it as well as to explain the words. **Labeled LDA** (Ramage, Hall, Nallapati, and Manning, 2009) instead ties topics to the tags people have given documents.
-- **Author-topic models** (Rosen-Zvi, Griffiths, Steyvers, and Smyth, 2004). Topics are attached to authors, and a document's words come from the topics of its authors, which lets the model describe what each author writes about.
+- **Author-topic models** (Rosen-Zvi, Griffiths, Steyvers, and Smyth, 2004). Topics are attached to authors, and a document's words come from the topics of its authors. The model can then describe what each author writes about.
 - **Structural topic models** (Roberts and colleagues, 2014). Document metadata, such as the date, the source, or a survey respondent's party, can shift both topic prevalence and topic vocabulary. Structural topic models are widely used in political science.
 
 ## Choosing the number of topics automatically
 
-Every model above needs $K$ in advance. The **hierarchical Dirichlet process** (Teh, Jordan, Beal, and Blei, 2006) allows an unbounded number of topics, with a prior under which only finitely many are used in any finite collection, and infers how many the data support. The approach is called **nonparametric**, though it has concentration parameters of its own that influence how many topics it finds. As [[evaluating-topic-models|evaluating topic models]] explains, the right number of topics depends on the purpose as well as the data, so automatic selection removes a choice without removing the need to judge the result.
+Every model above needs $K$ in advance. The **hierarchical Dirichlet process** (Teh, Jordan, Beal, and Blei, 2006) allows an unbounded number of topics and infers how many the data support. Its prior uses only finitely many topics in any finite collection. The approach is called **nonparametric**, though it has concentration parameters of its own that influence how many topics it finds. As [[evaluating-topic-models|evaluating topic models]] explains, the right number of topics depends on the purpose as well as the data. Automatic selection removes a choice without removing the need to judge the result.
+
+All of these models keep LDA's probabilistic machinery. A different line drops it and goes back to factoring a matrix, as LSI did.
 
 ## Nonnegative matrix factorization
 
-**Nonnegative matrix factorization** (NMF) factors the document-term matrix $X$, of size documents by terms, into two nonnegative matrices, $X \approx WH$, where each row of $H$ is a topic's weights over terms and each row of $W$ is a document's weights over topics (Lee and Seung, 1999). Like LSI, it is a low-rank approximation. Unlike LSI, it allows no negative values, so a document can only be built up by adding topics, never by subtracting them, and the factors read as parts. With the Kullback–Leibler divergence as its measure of error, NMF is closely related to [[probabilistic-latent-semantic-analysis|pLSA]].
+**Nonnegative matrix factorization** (NMF) factors the document-term matrix $X$, of size documents by terms, into two nonnegative matrices, $X \approx WH$ (Lee and Seung, 1999). Each row of $H$ is a topic's weights over terms, and each row of $W$ is a document's weights over topics. Like LSI, it is a low-rank approximation. Unlike LSI, it allows no negative values. A document can only be built up by adding topics, never by subtracting them, so the factors read as parts. With the Kullback–Leibler divergence as its measure of error, NMF is closely related to [[probabilistic-latent-semantic-analysis|pLSA]]: Gaussier and Goutte (2005) showed that a pLSA solution is, after normalization, a solution of that NMF problem.
 
 ### NMF on the six-document example
 
-Factoring the example's $5 \times 6$ term-document count matrix (here terms by documents, so the term factor comes first) with two components shows both the parts-based reading and the role of the error measure. With the generalized KL divergence (multiplicative updates, best of 20 random starts), the term factor is
+We factor the example's $5 \times 6$ term-document count matrix (here terms by documents, so the term factor comes first) with two components. The result shows both the parts-based reading and the role of the error measure.
+
+**Check your understanding.** Given Gaussier and Goutte's result, what should NMF with the generalized KL divergence find on the six documents?
+
+If it reaches the best optimum, the best pLSA solution, up to scaling. The two problems share their solutions, but both are fitted by local search, so a given run of either can stop at a different local optimum. With multiplicative updates and the best of 20 random starts, the term factor is
 
 | | ship | boat | ocean | voyage | trip |
 |---|---|---|---|---|---|
 | Component 1 | 0.742 | 0.371 | 0.742 | 0 | 0 |
 | Component 2 | 0 | 0 | 0 | 1.537 | 1.025 |
 
-and the document factor gives $d_1$ weights 1.078 and 0.390, $d_2$ 1.078 and 0, $d_3$ 0.539 and 0, and the travel documents weight only on component 2. Every entry is nonnegative, and the components are the sea and travel word groups. Dividing each component's term weights by their sum (0.742 + 0.371 + 0.742 = 1.855 for the first, 1.537 + 1.025 = 2.562 for the second) turns them into $P(w \mid z)$ = (0.4, 0.2, 0.4) and (0.6, 0.4). Multiplying the document weights by the same sums gives expected counts, $d_1$'s being $1.078 \times 1.855 = 2.0$ and $0.390 \times 2.562 = 1.0$, so its mixture is (0.667, 0.333): exactly the best pLSA solution, with the same log-likelihood, −10.549, as Gaussier and Goutte (2005) predict.
+and the document factor gives $d_1$ weights 1.078 and 0.390, $d_2$ 1.078 and 0, and $d_3$ 0.539 and 0. The travel documents weight only on component 2. Every entry is nonnegative, and the components are the sea and travel word groups.
 
-With squared error instead, the solution changes. The first component becomes *ship* 0.63, *boat* 0.28, *ocean* 0.73, and *voyage* 0.36, absorbing part of *voyage* to fit $d_1$ better, and the Frobenius error is 1.736. That is close to, but above, the 1.668 of LSI's rank-2 approximation, which by the Eckart–Young theorem no rank-2 matrix can beat; the difference, 0.068, is the cost of requiring every entry to be nonnegative.
+The prediction checks out. Dividing each component's term weights by their sum (0.742 + 0.371 + 0.742 = 1.855 for the first, 1.537 + 1.025 = 2.562 for the second) turns them into $P(w \mid z)$ = (0.4, 0.2, 0.4) and (0.6, 0.4). Multiplying the document weights by the same sums gives expected counts. $d_1$'s are $1.078 \times 1.855 = 2.0$ and $0.390 \times 2.562 = 1.0$, so its mixture is (0.667, 0.333). That is exactly the best pLSA solution, with the same log-likelihood, −10.549, as Gaussier and Goutte (2005) predict.
+
+With squared error instead, the solution changes. The first component becomes *ship* 0.63, *boat* 0.28, *ocean* 0.73, and *voyage* 0.36, absorbing part of *voyage* to fit $d_1$ better.
+
+**Check your understanding.** LSI's rank-2 approximation of the same matrix has Frobenius error 1.668. Can a nonnegative rank-2 factorization do better?
+
+No. By the Eckart–Young theorem no rank-2 matrix can beat LSI's, and NMF's product is a rank-2 matrix. Its error is 1.736, close to but above 1.668. The difference, 0.068, is the cost of requiring every entry to be nonnegative.
 
 ### NMF on Reuters
 
-NMF is fast, deterministic with a fixed initialization, and often gives readable topics. On the same Reuters training stories as the LDA experiment, NMF with 20 topics, applied to TF-IDF weights with scikit-learn's default squared-error objective rather than the KL divergence, reached a mean NPMI coherence of 0.288, against 0.251 for LDA, and its least coherent topic scored 0.020 against LDA's −0.329.
+NMF is fast, deterministic with a fixed initialization, and often gives readable topics. It was run on the same Reuters training stories as the LDA experiment, with 20 topics, applied to TF-IDF weights with scikit-learn's default squared-error objective rather than the KL divergence. It reached a mean NPMI coherence of 0.288, against 0.251 for LDA. Its least coherent topic scored 0.020, against LDA's −0.329.
 
-The comparison has a catch that coherence does not show. About half of NMF's twenty topics described the formats of earnings reports: dividend notices, tables of revenue and share counts, notes on discontinued operations, half-year figures, and so on. Several are highly coherent, because those notices use fixed phrases; the dividend topic scored 0.476. NMF had one topic for acquisitions where LDA had three, and none for coffee and cocoa, which LDA found. Coherence scores each topic alone, so it can reward narrow, formulaic topics and does not penalize a model for leaving subjects out. Judging a model also requires asking what it covers.
+Is the more coherent model the better one? The comparison has a catch that coherence does not show. About half of NMF's twenty topics described the formats of earnings reports: dividend notices, tables of revenue and share counts, notes on discontinued operations, half-year figures, and so on. Several are highly coherent, because those notices use fixed phrases; the dividend topic scored 0.476. NMF had one topic for acquisitions where LDA had three, and none for coffee and cocoa, which LDA found. Coherence scores each topic alone. It can reward narrow, formulaic topics, and it does not penalize a model for leaving subjects out. Judging a model also requires asking what it covers.
+
+The last line of work replaces counting words with what neural networks have learned about them.
 
 ## Neural and embedding-based topic models
 
-- **Neural variational topic models.** ProdLDA (Srivastava and Sutton, 2017) fits an LDA-like model with a neural network that maps a document to its topic proportions, trained by variational autoencoding. Inference for a new document is a single pass through the network. The **embedded topic model** (Dieng, Ruiz, and Blei, 2020) represents words and topics as vectors in the same space, so that topics can use words' meanings, learned from word embeddings, as well as their co-occurrence in the collection.
-- **Clustering document embeddings.** BERTopic (Grootendorst, 2022) takes a different route. It encodes each document with a pretrained sentence-embedding model, reduces the dimensionality, clusters the documents, and describes each cluster by the words that distinguish it, using a class-based version of [[tf-idf|TF-IDF]]. Because the embeddings come from models trained on enormous amounts of text, documents can be grouped by meaning even when they share few words. Each document is assigned to one cluster or left out as an outlier, so this is closer to [[text-clustering|clustering]] than to a mixture model, though topic distributions can be approximated afterward.
-- **Language models as topic modelers.** Large language models can read documents, propose topics in plain language, and assign documents to them. TopicGPT (Pham, Hoyle, Sun, Resnik, and Iyyer, 2024) prompts a language model to generate and refine a list of topics with descriptions, then to label each document. The topics are readable sentences rather than word lists, at the cost of running a large model over every document and of results that depend on the prompt.
+- **Neural variational topic models.** ProdLDA (Srivastava and Sutton, 2017) fits an LDA-like model with a neural network that maps a document to its topic proportions, trained by variational autoencoding. Inference for a new document is a single pass through the network. The **embedded topic model** (Dieng, Ruiz, and Blei, 2020) represents words and topics as vectors in the same space. Its topics can then use words' meanings, learned from word embeddings, as well as their co-occurrence in the collection.
+- **Clustering document embeddings.** BERTopic (Grootendorst, 2022) takes a different route. It encodes each document with a pretrained sentence-embedding model, reduces the dimensionality, and clusters the documents. It then describes each cluster by the words that distinguish it, using a class-based version of [[tf-idf|TF-IDF]]. Because the embeddings come from models trained on enormous amounts of text, documents can be grouped by meaning even when they share few words. Each document is assigned to one cluster or left out as an outlier. That is closer to [[text-clustering|clustering]] than to a mixture model, though topic distributions can be approximated afterward.
+- **Language models as topic modelers.** Large language models can read documents, propose topics in plain language, and assign documents to them. TopicGPT (Pham, Hoyle, Sun, Resnik, and Iyyer, 2024) prompts a language model to generate and refine a list of topics with descriptions, then to label each document. The topics are readable sentences rather than word lists. The costs are running a large model over every document, and results that depend on the prompt.
 
-Embedding-based methods are often preferred for short or informal text, where word co-occurrence is sparse, though, as Hoyle and colleagues (2021) caution, claims of better topics need checking with people. LDA remains widely used where its properties matter: a clear probabilistic model, mixed membership, and results that can be reproduced and explained.
+Embedding-based methods are often preferred for short or informal text, where word co-occurrence is sparse. As Hoyle and colleagues (2021) caution, though, claims of better topics need checking with people. LDA remains widely used where its properties matter: a clear probabilistic model, mixed membership, and results that can be reproduced and explained.
 
 The NMF comparison is `reuters_nmf.py`, and the small examples are `beyond_toy.py`, in `tools/experiments/topics/` in the site repository.
+
+## What we have learned
+
+After LDA, extensions changed one piece of its story at a time, while NMF and neural methods dropped the story altogether. NMF with the KL divergence reproduced pLSA's best fit on the six documents, and on Reuters it scored higher coherence than LDA while leaving subjects out. In retrieval, topic models helped as smoothing beside exact word matching, a role dense neural representations have since taken over.
+
+This is the last article of the course. The course began, in [[what-is-information-retrieval|what information retrieval is]], with six Arctic documents, one of which served the searcher but shared no word with the query. [[boolean-retrieval|Boolean retrieval]] matched words exactly, and the [[vector-space-model|vector space]] and [[probabilistic-retrieval|probabilistic]] models weighted them. Topic models were the course's most direct attack on that gap: a query for *boat* can now reach a document that says only *ship*. Yet exact matching still carried most of the weight. The gap between the words a document contains and whether it serves the person asking remains the subject of the field.
 
 ## References
 
