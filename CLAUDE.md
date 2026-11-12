@@ -43,9 +43,11 @@ Personal site (Flask) hosted on Azure App Service as `Omniverse`.
     CSC 742 (Evolutionary Computing) articles come from `wiki-vault/_notes/CSC 742 Evolutionary Computing/`
     on the same terms; the plan and known errors in those notes are in `wiki-vault/_projects/ec-wiki-plan.md`.
     MTH 645 (Applied Statistics) articles come from `wiki-vault/_notes/applied-stats/` and MTH 532
-    (Abstract Algebra) articles from `wiki-vault/_notes/abstract-algebra/`, on the same terms. Never
-    publish solutions to course homework, assignments or the textbooks' exercises; where an exercise
-    proves a result later material needs, state it as a proposition and prove it with other numbers.
+    (Abstract Algebra) articles from `wiki-vault/_notes/abstract-algebra/`, on the same terms. Worked
+    solutions to the owner's homework, assignments and the textbooks' exercises may be published (all
+    were the owner's own work). Show the path to an answer, not only the result: the approach, what
+    was tried and why the method works. Credit the textbook for an exercise's statement, write the
+    solution in our own words, and verify every step.
     Their unit plans (topic slugs and planned articles) are in `docs/course-plans/`; course texts:
     Pagano, Gauvreau and Mattie, *Principles of Biostatistics* (3rd ed., 2022), and Hungerford,
     *Abstract Algebra: An Introduction* (3rd ed., 2014).
