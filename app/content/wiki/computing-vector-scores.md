@@ -60,7 +60,7 @@ The document lengths are computed while indexing, as the square root of the sum 
 
 ### A worked example
 
-Take the four documents indexed in [[inverted-index|the inverted index]] article:
+Take four short documents, already reduced to index terms as described in [[inverted-index|the inverted index]] article:
 
 | docID | Index terms |
 |---|---|

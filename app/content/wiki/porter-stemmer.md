@@ -5,11 +5,15 @@ tags: information retrieval, text processing, stemming, algorithms
 topic: text-processing-and-indexing
 ---
 
-Martin Porter's suffix-stripping algorithm (Porter, 1980) is short enough to print on two pages, and it has been the most widely used English stemmer in retrieval systems for over four decades. Its rules are simple, and their power comes from how they are conditioned. Each rule removes or replaces a suffix only if what remains is long enough, measured in a specific way, to be plausibly a stem. That condition is what lets the algorithm turn *replacement* into `replac` while leaving *cement* alone.
+Run on the thesis student's four Arctic sentences in the [[search-engine-architecture|architecture article]], the Porter stemmer turned *warms* and *warming* into `warm`, *declining* into `declin`, and *climate* into `climat`. It left *warmer* whole, and it cut *ice* to `ic`. What rule strips the ending from *warming* but spares the one on *warmer*, and why does *ice* lose its *e*?
 
-This article presents the algorithm in full, following Porter's paper and using its own examples, then traces several words through it. The [[stemming-and-lemmatization|stemming and lemmatization]] article compares Porter's algorithm with other stemmers and summarizes its effect on retrieval.
+Martin Porter's suffix-stripping algorithm (Porter, 1980) is short enough to print on two pages, and it has been the most widely used English stemmer in retrieval systems for over four decades. Its rules are simple, and their power comes from how they are conditioned. Each rule removes or replaces a suffix only if what remains is long enough, measured in a specific way, to be plausibly a stem. That condition is what lets the algorithm turn *replacement* into `replac` while leaving *cement* alone. It is also what keeps the *-er* on *warmer*.
+
+Here is the route. First we define the measure, Porter's count of a stem's length. Then we list the five steps of rules, with the examples from Porter's paper. Next we trace whole words, the Arctic words among them. Finally we run the algorithm over the Reuters-21578 vocabulary and look at its faults and variants. [[stemming-and-lemmatization|Stemming and Lemmatization]] compares it with other stemmers; this article assumes its terms, such as over-stemming.
 
 ## Consonants, vowels, and the measure
+
+Here is the idea in one sentence. A suffix may come off only if the stem left behind still contains enough alternations of vowel and consonant, and the measure counts those alternations.
 
 Porter defines a **vowel** as one of *a*, *e*, *i*, *o*, *u*, or a *y* that follows a consonant. Any other letter is a **consonant**. So *y* is a consonant in *yes* and *toy*, and a vowel in *by* and *happy*.
 
@@ -17,7 +21,7 @@ Write a maximal run of consonants as $C$ and a maximal run of vowels as $V$. Eve
 
 $$[C](VC)^m[V],$$
 
-an optional initial run of consonants, then $m$ repetitions of a vowel run followed by a consonant run, then an optional final run of vowels. The number $m$ is the **measure** of the word or stem. Roughly, it counts syllables that end in a consonant, but it is computed from letters alone, not from pronunciation. Porter's examples:
+an optional initial run of consonants, then $m$ repetitions of a vowel run followed by a consonant run, then an optional final run of vowels. The number $m$ is the **measure** of the word or stem. Roughly, it counts syllables that end in a consonant. But it is computed from letters alone, not from pronunciation. Porter's examples:
 
 | Measure | Examples |
 |---|---|
@@ -41,7 +45,13 @@ Computing $m$ by hand takes two passes over the word. First label every letter C
 | syzygy | `CVCVCV` | $C\,(VC)(VC)\,V$ | 2 |
 | generalization | `CVCVCVCVCVCVVC` | $C\,(VC)^6$ | 6 |
 
-The *y* rule is visible in the last rows. In *happy* the final *y* follows the consonant *p*, so it is a vowel. In *syzygy* the first *y* follows *s* and is a vowel, the *z* is a consonant, the second *y* follows *z* and is a vowel, and so on alternately. Adding a letter can raise the measure by at most one, which is why *troubles* has $m = 2$ while *trouble* has $m = 1$: the final *s* turns the trailing $V$ into a complete $VC$.
+The *y* rule is visible in the last rows. In *happy* the final *y* follows the consonant *p*, so it is a vowel. In *syzygy* the first *y* follows *s* and is a vowel, and the *z* is a consonant. The second *y* follows *z* and is a vowel, and so on alternately. Adding a letter can raise the measure by at most one. That is why *troubles* has $m = 2$ while *trouble* has $m = 1$: the final *s* turns the trailing $V$ into a complete $VC$.
+
+**Check your understanding.** What is the measure of *warm*, the stem left if *warmer* loses its *-er*?
+
+*Warm* is labeled `CVCC`: the consonant *w*, the vowel *a*, and the consonants *rm*. That is $C\,(VC)$, so $m = 1$.
+
+Measures alone do nothing. They become decisions through the conditions attached to each rule.
 
 ## Rules and conditions
 
@@ -56,11 +66,11 @@ meaning: if the word ends in the suffix $S_1$, and the **stem**, the part of the
 - `*d`: the stem ends with a double consonant, such as *-tt* or *-ss*;
 - `*o`: the stem ends consonant-vowel-consonant, where the final consonant is not *w*, *x*, or *y*, as in *-wil* or *-hop*.
 
-Within each step, when several rules match, only the one with the **longest** matching suffix is considered, and if its condition fails, nothing in that step applies. The steps run in sequence, each operating on the output of the one before.
+Within each step, when several rules match, only the one with the **longest** matching suffix is considered. If its condition fails, nothing in that step applies. The steps run in sequence, each operating on the output of the one before.
 
 ## The five steps
 
-The steps below list every rule, with Porter's example for each. Each example shows the effect of that rule alone, not the final stem: *relational* becomes *relate* in step 2 and ends as `relat` after step 5a.
+The steps below list every rule, with Porter's example for each. Each example shows the effect of that rule alone, not the final stem. For instance, *relational* becomes *relate* in step 2 and ends as `relat` after step 5a.
 
 ### Step 1: plurals and past participles
 
@@ -90,6 +100,10 @@ The `*v*` condition is what keeps *bled* and *sing* intact: removing the ending 
 | IZ → IZE | *siz(ed)* → *size* |
 | (`*d` and not (`*L` or `*S` or `*Z`)) → single letter | *hopp(ing)* → *hop*, *tann(ed)* → *tan*, but *fall(ing)* → *fall*, *hiss(ing)* → *hiss*, *fizz(ed)* → *fizz* |
 | ($m = 1$ and `*o`) → E | *fail(ing)* → *fail*, *fil(ing)* → *file* |
+
+**Check your understanding.** *Rating* loses *-ing* and gets its *e* back as *rate*. Does *declining*, which also loses *-ing*, get an *e* back as *decline*?
+
+No. No cleanup rule matches *declin* except the last, which needs $m = 1$, and *declin* has $m = 2$. The stem stays `declin`.
 
 **Step 1c** turns a final *y* into *i* if the stem contains a vowel: *happy* → *happi*, but *sky* → *sky*.
 
@@ -144,7 +158,11 @@ Step 4 removes a final suffix when the remaining stem has $m > 1$, which require
 | MENT | *adjustment* → *adjust* | | |
 | ENT | *dependent* → *depend* | | |
 
-The measure condition is what protects short words. *Replacement* loses *-ement* because the remaining stem *replac* has $m = 2$. *Cement* keeps it, because the remainder would be *c*, with $m = 0$. Here the longest-match rule matters as well: *-ement* is the longest matching suffix, and once its condition fails, the shorter *-ment* and *-ent* are not tried.
+The measure condition is what protects short words. *Replacement* loses *-ement* because the remaining stem *replac* has $m = 2$. *Cement* keeps it, because the remainder would be *c*, with $m = 0$. Here the longest-match rule matters as well. *-ement* is the longest matching suffix, and once its condition fails, the shorter *-ment* and *-ent* are not tried.
+
+**Check your understanding.** Does step 4 remove the *-er* of *warmer*?
+
+No. The rule needs $m > 1$, and *warm* has $m = 1$, as computed above. *Warmer* reaches the end of the algorithm unchanged.
 
 ### Step 5: tidying up
 
@@ -157,9 +175,24 @@ The measure condition is what protects short words. *Replacement* loses *-ement*
 
 **Step 5b** reduces a final double *l*: ($m > 1$ and `*d` and `*L`) → single letter, so *controll* → *control* but *roll* → *roll*.
 
+The rules are now complete. How do they combine on whole words?
+
 ## Worked traces
 
 Running whole words through all five steps shows how the steps combine.
+
+**The Arctic words**
+
+| Word | Step | Rule applied | Result |
+|---|---|---|---|
+| warms | 1a | S → | `warm` |
+| warming | 1b | ING → (stem *warm* contains a vowel) | `warm` |
+| warmer | 4 | ER → needs $m > 1$; *warm* has $m = 1$ | `warmer` |
+| declining | 1b | ING → (stem *declin*, $m = 2$, so no cleanup) | `declin` |
+| climate | 5a | E → (stem *climat*, $m = 2$) | `climat` |
+| ice | 5a | E → (stem *ic*, $m = 1$, ends vowel-consonant, so not `*o`) | `ic` |
+
+So *warming* loses its ending because step 1b asks only for a vowel, and *warmer* keeps its own because step 4 asks for $m > 1$.
 
 **generalizations**
 
@@ -170,7 +203,7 @@ Running whole words through all five steps shows how the steps combine.
 | 3 | ALIZE → AL (stem *gener*, $m = 2$) | *general* |
 | 4 | AL → (stem *gener*, $m = 2$) | *gener* |
 
-The final stem is `gener`. *Generous* reaches the same stem more quickly: step 1a removes its final *s*, as it would from any plural, and step 4 removes the remaining *-ou* from *gener* ($m = 2$). *General* and *generous* are therefore merged, an over-stemming error.
+The final stem is `gener`. *Generous* reaches the same stem more quickly. Step 1a removes its final *s*, as it would from any plural, and step 4 removes the remaining *-ou* from *gener* ($m = 2$). *General* and *generous* are therefore merged, an over-stemming error.
 
 **hopefulness**
 
@@ -197,7 +230,7 @@ The `*o` condition keeps the final *e*, because *hop* with the *e* removed would
 | 2 | TIONAL → TION (stem *condi*, $m = 1$) | *condition* |
 | 4 | ION → needs $m > 1$ and a stem ending in *s* or *t*; *condit* has $m = 2$ and ends in *t* | *condit* |
 
-Step 2 deliberately turns *-tional* into *-tion* rather than removing it, so that step 4 can then treat *conditional* exactly as it treats *condition*. Both end as `condit`. Step 2's other rules follow the same design: they reduce a compound suffix to a simpler one that a later step already knows how to remove.
+Step 2 deliberately turns *-tional* into *-tion* rather than removing it. Step 4 can then treat *conditional* exactly as it treats *condition*, and both end as `condit`. Step 2's other rules follow the same design: they reduce a compound suffix to a simpler one that a later step already knows how to remove.
 
 **rating**
 
@@ -207,7 +240,7 @@ Step 2 deliberately turns *-tional* into *-tion* rather than removing it, so tha
 | 4 | ATE → needs $m > 1$; *r* has $m = 0$ | *rate* (unchanged) |
 | 5a | E → needs $m > 1$, or $m = 1$ and not `*o`; *rat* has $m = 1$ and ends consonant-vowel-consonant | *rate* (unchanged) |
 
-The cleanup rules of step 1b restore the *e* that *-ing* removal destroyed, so that *rating* and *rate* meet at `rate`. The `*o` condition in step 5a then keeps that *e*, for the same reason as in *hopefulness*. Compare *hopping*, where the cleanup instead removes a doubled consonant: *hopp* becomes *hop*, the same stem as *hop* and *hops*.
+The cleanup rules of step 1b restore the *e* that *-ing* removal destroyed, so that *rating* and *rate* meet at `rate`. The `*o` condition in step 5a then keeps that *e*, for the same reason as in *hopefulness*. Compare *hopping*, where the cleanup instead removes a doubled consonant. *Hopp* becomes *hop*, the same stem as *hop* and *hops*.
 
 **agreed** and **feed**
 
@@ -226,27 +259,41 @@ Because *-eed* is the longest matching suffix of *feed*, the rule for *-ed* is n
 | 1b | ING → (stem *controll* contains a vowel); the double *l* is kept, since the cleanup exempts *l*, *s*, and *z* | *controll* |
 | 5b | LL → L (word *controll*, $m = 2$) | *control* |
 
-Step 1b keeps the double *l* so that *falling* can become *fall* rather than *fal*, and step 5b removes it later only for words long enough ($m > 1$) that the result is still plausible: *controll* becomes *control*, while *fall* stays *fall*.
+Step 1b keeps the double *l* so that *falling* can become *fall* rather than *fal*. Step 5b removes it later, and only for words long enough ($m > 1$) that the result is still plausible: *controll* becomes *control*, while *fall* stays *fall*.
 
 All these stems were checked against the NLTK implementation of the original algorithm, and the traces were produced by `tools/experiments/textproc/porter_trace.py`.
 
-The demo below runs the same algorithm in the browser. It labels each letter of a word C or V, brackets the $VC$ pairs that make up the measure, and lists, for every step, the rule with the longest matching suffix, the stem that rule would leave and that stem's measure, and whether the condition holds. The button feeds the current stem back in, which shows the non-idempotence discussed below.
+The demo below runs the same algorithm in the browser. It labels each letter of a word C or V and brackets the $VC$ pairs that make up the measure. For every step it lists:
 
-{{demo: porter-stemmer | The Porter stemmer step by step. Type a word or choose an example: the letters are labeled consonant (C) or vowel (V), each VC pair is bracketed to show the measure m, and the table shows, for each of the eight steps, the rule with the longest matching suffix, the remaining stem and its measure, and whether the rule fires. Try cement and replacement, or press the button on university.}}
+- the rule with the longest matching suffix;
+- the stem that rule would leave, and that stem's measure;
+- whether the condition holds.
+
+The button feeds the current stem back in, which shows the non-idempotence discussed below.
+
+{{demo: porter-stemmer | The Porter stemmer step by step. Type a word or choose an example: the letters are labeled consonant (C) or vowel (V), each VC pair is bracketed to show the measure m, and the table shows, for each of the eight steps, the rule with the longest matching suffix, the remaining stem and its measure, and whether the rule fires. Notice how cement and replacement part ways at step 4, and try warmer and warming, or press the button on university.}}
+
+How well does the algorithm serve a whole vocabulary?
 
 ## Strengths and faults
 
-Porter's own evaluation reduced a vocabulary of 10,000 words to 6,370 distinct stems, shrinking the vocabulary by about a third. On the Cranfield 200 test collection, retrieval with its stems was slightly better than with a much more elaborate suffix-removal system, though the difference was small (Porter, 1980). The vocabulary reduction measures conflation, not retrieval effectiveness. It needs no dictionary and runs in one pass per step, and it conflates far less aggressively than iterative stemmers such as Lancaster. Its typical errors, over-stemming derived words such as *general* and *generous* and under-stemming irregular forms such as *ran* and *run*, are described in [[stemming-and-lemmatization|stemming and lemmatization]]. The original algorithm also gives odd results on some short words: *news* becomes `new`, *was* becomes `wa`, and *ice* becomes `ic`.
+Porter's own evaluation reduced a vocabulary of 10,000 words to 6,370 distinct stems, shrinking the vocabulary by about a third. On the Cranfield 200 test collection, retrieval with its stems was slightly better than with a much more elaborate suffix-removal system, though the difference was small (Porter, 1980). The vocabulary reduction measures conflation, not retrieval effectiveness.
+
+The algorithm needs no dictionary and runs in one pass per step. It conflates far less aggressively than iterative stemmers such as Lancaster. Its typical errors are described in [[stemming-and-lemmatization|stemming and lemmatization]]: over-stemming derived words such as *general* and *generous*, and under-stemming irregular forms such as *ran* and *run*. The original algorithm also gives odd results on some short words: *news* becomes `new`, *was* becomes `wa`, and *ice* becomes `ic`.
 
 ### The algorithm on a real vocabulary
 
-Run over the 28,390 distinct alphabetic words of the Reuters-21578 newswire collection, the algorithm produces 20,906 distinct stems, 73.6 percent of the vocabulary. That is a smaller reduction than in Porter's own test, which kept 63.7 percent (6,370 stems from 10,000 words), probably because a news vocabulary contains many names and abbreviations that carry no suffixes. Just over half the words, 14,669, are changed at all. Of these, 11,177 are changed by a single step, 2,895 by two, 557 by three, and 40 by four. The figure shows how the work divides among the steps:
+Run over the 28,390 distinct alphabetic words of the Reuters-21578 newswire collection, the algorithm produces 20,906 distinct stems, 73.6 percent of the vocabulary. That is a smaller reduction than in Porter's own test, which kept 63.7 percent (6,370 stems from 10,000 words). The likely reason is that a news vocabulary contains many names and abbreviations that carry no suffixes. Just over half the words, 14,669, are changed at all. Of these, 11,177 are changed by a single step, 2,895 by two, 557 by three, and 40 by four.
 
-{{figure: step-changes.svg | Percentage of the 28,390 Reuters words that each step of the Porter stemmer changes. The plural rules of step 1a do the most work, at 16.3 percent, followed by the -ed and -ing rules of step 1b, the suffix removal of step 4, and the final-e rule of step 5a. Steps 2 and 3, with most of the algorithm's rules, change only 3.5 and 1.4 percent of words.}}
+**Check your understanding.** Steps 2 and 3 hold most of the algorithm's rules. Do they do most of its work?
 
-Most of the algorithm's rules sit in steps 2 and 3, but those steps change few words: the compound suffixes they handle, such as *-ization* and *-fulness*, are rare. The bulk of the conflation comes from the plural and *-ed*/*-ing* rules of step 1 and from step 4. (These counts come from `tools/experiments/textproc/porter_stats.py`.)
+No. The compound suffixes they handle, such as *-ization* and *-fulness*, are rare. The figure shows how the work divides among the steps:
 
-One further property matters in practice: the algorithm is not **idempotent**. Applying it to its own output can shorten a stem further, so *university* becomes `univers`, and `univers` becomes `univ`. The reason is that a stem can end in letters that look like a suffix: `univers` ends in *s*, which step 1a removes, leaving *univer*, which ends in *-er*, which step 4 removes. This is not rare. Of the 28,390 Reuters words, 1,134 (4.0 percent) have stems that change when stemmed again, among them some of the most frequent words in the collection:
+{{figure: step-changes.svg | Percentage of the 28,390 Reuters words that each step of the Porter stemmer changes. Notice that the short steps do the work: the plural rules of step 1a lead at 16.3 percent, followed by the -ed and -ing rules of step 1b, the suffix removal of step 4, and the final-e rule of step 5a. Steps 2 and 3, with most of the algorithm's rules, change only 3.5 and 1.4 percent of words.}}
+
+The bulk of the conflation comes from the plural and *-ed*/*-ing* rules of step 1 and from step 4. (These counts come from `tools/experiments/textproc/porter_stats.py`.)
+
+One further property matters in practice: the algorithm is not **idempotent**. Applying it to its own output can shorten a stem further, so *university* becomes `univers`, and `univers` becomes `univ`. The reason is that a stem can end in letters that look like a suffix. `univers` ends in *s*, which step 1a removes, leaving *univer*. That ends in *-er*, which step 4 removes, since *univ* has $m = 2$. This is not rare. Of the 28,390 Reuters words, 1,134 (4.0 percent) have stems that change when stemmed again, among them some of the most frequent words in the collection:
 
 | Word | Stem | Stem of the stem |
 |---|---|---|
@@ -260,9 +307,16 @@ One further property matters in practice: the algorithm is not **idempotent**. A
 
 Of those 1,134 words, 1,076 settle after one more pass and 57 after two. The longest chain in the collection belongs to a misspelling, *rapeseeed*, which becomes `rapesee`, `rapese`, `rapes`, and finally `rape`. Code that stems a term that has already been stemmed will look up the wrong term, as [[building-an-indexing-pipeline|my first indexer]] did.
 
+A subtler mismatch arises between two versions of the algorithm.
+
 ## Implementations and variants
 
-Porter later observed that many published implementations of his algorithm contained errors, and he distributed reference implementations to address this. Those reference implementations themselves depart from the published rules in three minor points, inherited from his original BCPL program: they add a step 2 rule LOGI → LOG, replace ABLI → ABLE with BLI → BLE, and leave words of one or two letters alone, apart from removing a final *s*, as Porter documents on his algorithm page. "The Porter stemmer" can therefore mean the published algorithm or the reference code. Even correct implementations may differ deliberately. NLTK's `PorterStemmer`, for instance, applies by default a set of extensions to the original algorithm, and an option selects the original. The two modes give different stems for some words:
+Porter later observed that many published implementations of his algorithm contained errors, and he distributed reference implementations to address this. Those reference implementations themselves depart from the published rules in three minor points, inherited from his original BCPL program, as Porter documents on his algorithm page:
+
+- they add a step 2 rule LOGI → LOG;
+- they replace ABLI → ABLE with BLI → BLE;
+- they leave words of one or two letters alone, apart from removing a final *s*.
+ "The Porter stemmer" can therefore mean the published algorithm or the reference code. Even correct implementations may differ deliberately. NLTK's `PorterStemmer`, for instance, applies by default a set of extensions to the original algorithm, and an option selects the original. The two modes give different stems for some words:
 
 | Word | Original algorithm | NLTK default |
 |---|---|---|
@@ -271,9 +325,17 @@ Porter later observed that many published implementations of his algorithm conta
 | news | `new` | `news` |
 | ice | `ic` | `ice` |
 
-An index built with one mode and queried with the other will silently fail to match such words. The differences are not confined to curiosities. On the Reuters vocabulary the two modes disagree on 590 words (2.1 percent), and many of them are common: the original algorithm reduces *is* to `i`, *they* to `thei`, *may* to `mai`, and *today* to `todai`, where NLTK's default leaves them whole. The Snowball English stemmer disagrees with the original on 1,160 words (4.1 percent), including *was* and *has*, which the original reduces to `wa` and `ha`. (Counted by `tools/experiments/textproc/porter_stats.py`, which also checks that the traced implementation used for this article agrees with NLTK's original mode and with this site's own stemmer on 251,369 words.) Recording the exact stemmer and mode with the index is part of the analysis consistency described in [[designing-a-modular-search-engine|designing a modular search engine]].
+An index built with one mode and queried with the other will silently fail to match such words. The differences are not confined to curiosities. On the Reuters vocabulary the two modes disagree on 590 words (2.1 percent), and many of them are common. The original algorithm reduces *is* to `i`, *they* to `thei`, *may* to `mai`, and *today* to `todai`, where NLTK's default leaves them whole. The Snowball English stemmer disagrees with the original on 1,160 words (4.1 percent), including *was* and *has*, which the original reduces to `wa` and `ha`.
+
+These counts come from `tools/experiments/textproc/porter_stats.py`. It also checks that the traced implementation used for this article agrees with NLTK's original mode and with this site's own stemmer on 251,369 words. Recording the exact stemmer and mode with the index is part of the analysis consistency described in [[designing-a-modular-search-engine|designing a modular search engine]].
 
 Porter's own revision, the English stemmer of the Snowball project and often called Porter2, fixes several faults of the original. For example, it leaves *news* and *dying* as `news` and `die`. For new systems it is generally preferred to the original algorithm (Porter, 2001).
+
+## What we have learned
+
+The Porter stemmer is five steps of suffix rules, and its judgment lies in the conditions. The measure $m$ counts vowel-consonant alternations in what a rule would leave. Requiring $m > 1$ keeps the *-er* on *warmer* and the *-ement* on *cement*. On Reuters the algorithm keeps 73.6 percent of the vocabulary as distinct stems, does most of its work in steps 1 and 4, and is not idempotent. Its versions differ on enough common words that an index must record which one built it.
+
+Every word here was spelled correctly. A query with a typing error in it matches no term, however it is stemmed. How can a system find the word the user meant? The next article, [[spelling-correction|Spelling Correction and Phonetic Matching]], takes up that question.
 
 ## References
 

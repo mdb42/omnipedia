@@ -78,7 +78,7 @@ example remark claim note exercise introduction summary conclusion solution answ
 intuition setup data method design findings limitations background motivation goal question step conjecture
 observation construction notation problem caveat context aim scope procedure algorithm output input
 evidence assumption assumptions interpretation implication check checks test tests""".split()) | {
-    'worked example', 'key idea', 'main result', 'in practice'}
+    'worked example', 'key idea', 'main result', 'in practice', 'check your understanding'}
 
 
 # ---------------------------------------------------------------- candidates

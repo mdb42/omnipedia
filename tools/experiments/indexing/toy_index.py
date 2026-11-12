@@ -1,5 +1,8 @@
 """The four-document example of /wiki/inverted-index and /wiki/index-construction.
 
+The documents are the thesis student's four Arctic sentences from /wiki/search-engine-architecture,
+analyzed as there: lowercase, runs of letters, that article's stop list, original Porter stemmer.
+
 Prints the (term, docID) pairs, the index with term frequencies and positions, a binary-search
 trace in the sorted dictionary, and BSBI and SPIMI traces with two blocks of two documents.
 Run from the repository root or anywhere:  python toy_index.py
@@ -13,12 +16,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "app"))
 from porter import stem  # noqa: E402  (original Porter algorithm)
 
 DOCS = {
-    1: "New home sales top forecasts",
-    2: "Home sales rise in July",
-    3: "Increase in home sales in July",
-    4: "July new home sales rise",
+    1: "Arctic sea ice is declining as the climate warms.",
+    2: "A warming climate threatens Arctic seabirds and their food.",
+    3: "Climate models predict warmer winters in Europe.",
+    4: "Seabirds of the Arctic: a field guide.",
 }
-STOP = {"in"}
+STOP = {"a", "and", "as", "in", "is", "of", "the", "their"}
 
 
 def analyze(text):
@@ -43,9 +46,18 @@ for t in sorted(index):
     p = index[t]
     print(t, len(p), list(p), [(d, len(v)) for d, v in p.items()], [(d, v) for d, v in p.items()])
 
+# incidence-matrix density, and the effect of a repeated word on pairs and postings
+print(f"\nincidence matrix: {len(index)} terms x {len(DOCS)} docs = {len(index) * len(DOCS)} cells, "
+      f"{len(set(pairs))} ones ({len(set(pairs)) / (len(index) * len(DOCS)):.1%})")
+VARIANT = {**DOCS, 1: "Arctic sea ice is declining as the sea warms."}
+vpairs = [(t, d) for d in VARIANT for t, _ in analyze(VARIANT[d])]
+print(f"variant d1 {VARIANT[1]!r}: {len(vpairs)} pairs, {len(set(vpairs))} postings")
+print("phrase 'warming climate' (warm then climat at the next position):",
+      [d for d in DOCS if any(p + 1 in index['climat'].get(d, []) for p in index['warm'].get(d, []))])
+
 # binary search in the sorted dictionary
 terms = sorted(index)
-for q in ("rise", "retail"):
+for q in ("warm", "ocean", "sea"):
     lo, hi, steps = 0, len(terms) - 1, []
     found = None
     while lo <= hi:

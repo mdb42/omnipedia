@@ -9,7 +9,7 @@ for pipeline_checks.py) and set NLTK_DATA_DIR to the directory that holds `corpo
 
     python codes.py                 # self-test of the gap, VB, gamma and delta codes
     python reuters_laws.py          # Zipf and Heaps fits, spectrum, shuffled and i.i.d. Zipf simulations (30 seeds)
-    python toy_index.py             # four-document example: index, binary search, BSBI, SPIMI, MapReduce traces
+    python toy_index.py             # four Arctic sentences: index, binary search, BSBI, SPIMI, MapReduce traces
     python reuters_construction.py  # SPIMI block dictionaries; auxiliary vs logarithmic merge cost
     python reuters_compression.py   # postings and dictionary sizes, df bands, docID shuffling (30 seeds)
     python compression_examples.py  # palladium and oil encoded bit by bit; front-coded block (PYTHONIOENCODING=utf-8 on Windows)
