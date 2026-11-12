@@ -5,7 +5,11 @@ tags: information retrieval, evaluation, implementation, Python
 topic: retrieval-evaluation
 ---
 
-The measures in this topic are short formulas, and implementing them looks trivial. Yet hand-written evaluation code is a common source of wrong results in retrieval experiments. It may divide average precision by the wrong count, or build the ideal ranking for nDCG from the wrong documents. It may break ties differently from the standard tools, or silently skip topics with no relevant documents. Each mistake changes the numbers, often in a direction that flatters the system being tested. This article gives a compact implementation of the main measures, as defined by Manning, Raghavan, and Schütze (2008, chapter 8), tested against the worked examples in the other articles of this topic, and describes the file formats and standard tools that make results comparable across research groups.
+The worked ranking of this topic retrieves four of its five relevant documents, at ranks 1, 3, 6 and 9, and its average precision is 0.522 by hand. Almost any program will get the same number. Real runs raise questions the formula does not answer. What if two documents have the same score? What if a topic in the judgments has no ranking at all, or a retrieved document was never judged? What does correct evaluation code look like, and where can two correct programs still disagree?
+
+The measures in this topic are short formulas, and implementing them looks trivial. Yet hand-written evaluation code is a common source of wrong results in retrieval experiments. It may divide average precision by the wrong count, or build the ideal ranking for nDCG from the wrong documents. It may break ties differently from the standard tools, or silently skip topics with no relevant documents. Each mistake changes the numbers, often in a direction that flatters the system being tested.
+
+Here is the route. First we describe the two TREC file formats that hold judgments and rankings. Then we give a compact implementation of the main measures, as defined by Manning, Raghavan, and Schütze (2008, chapter 8), and test it against the worked examples of the other articles. Next we work small cases where the code, the textbook definitions and the standard tool trec_eval disagree. Finally we list the standard tools that make results comparable across research groups.
 
 ## The TREC formats
 
@@ -28,7 +32,11 @@ A **run** file holds a system's rankings:
 401 Q0 LA052390-0089 2 13.91 mysystem
 ```
 
-The fields are the topic, the literal `Q0`, the document identifier, the rank, the score, and a name for the run. The standard tool, `trec_eval`, ignores the rank column and orders each topic's documents by score, breaking ties by document identifier in descending order, compared as strings (National Institute of Standards and Technology, trec_eval source, `form_res_rels.c`). Runs whose scores contain ties can therefore be evaluated in a different order from the one their author intended, and other tools may break ties differently. The implementation below breaks ties by ascending identifier, so it orders tied documents differently from trec_eval. The safe practice is to make scores strictly decreasing, so that no tie-break is needed. A [later section](#where-implementations-disagree) shows how much the tie-break can matter.
+The fields are the topic, the literal `Q0`, the document identifier, the rank, the score, and a name for the run.
+
+The rank column looks authoritative, but the standard tool, `trec_eval`, ignores it. It orders each topic's documents by score, breaking ties by document identifier in descending order, compared as strings (National Institute of Standards and Technology, trec_eval source, `form_res_rels.c`). Runs whose scores contain ties can therefore be evaluated in a different order from the one their author intended, and other tools may break ties differently. The implementation below breaks ties by ascending identifier, so it orders tied documents differently from trec_eval. The safe practice is to make scores strictly decreasing, so that no tie-break is needed. A [later section](#where-implementations-disagree) shows how much the tie-break can matter.
+
+With the formats fixed, the measures themselves fit in about 140 lines of Python, docstrings included.
 
 ## An implementation
 
@@ -118,7 +126,12 @@ Several details in this code prevent the common mistakes:
 
 ## Testing against the worked examples
 
-The implementation reproduces the worked examples from the other articles. Encoding the two example queries from [[ranked-retrieval-evaluation|evaluating ranked results]] and [[mean-average-precision|mean average precision]] as qrels and run lines, with the never-retrieved relevant document of the first query included in its qrels, and evaluating at $k = 5$:
+Does the code reproduce the hand calculations? Two example queries serve as the test:
+
+- the worked ranking of [[ranked-retrieval-evaluation|evaluating ranked results]], with relevant documents at ranks 1, 3, 6 and 9, and its never-retrieved fifth relevant document included in the qrels;
+- the second query of [[mean-average-precision|mean average precision]], with three relevant documents at ranks 2, 5 and 8.
+
+Encoded as qrels and run lines and evaluated at $k = 5$, they give:
 
 | Topic | P@5 | R@5 | AP | RR | nDCG@5 |
 |---|---|---|---|---|---|
@@ -126,7 +139,11 @@ The implementation reproduces the worked examples from the other articles. Encod
 | 2 | 0.400 | 0.667 | 0.425 | 0.500 | 0.478 |
 | Mean | 0.400 | 0.533 | 0.474 | 0.750 | 0.493 |
 
-These match the hand calculations: AP 0.522 and 0.425, MAP 0.474, and MRR 0.75. On the graded example from [[ndcg|nDCG]], `ndcg_at` returns 0.961 with linear gain and 0.949 with exponential gain, again matching. Tests like these, built from small cases computed by hand, are the cheapest protection against evaluation bugs, and every measure should have one. The code above is kept, character for character, in `tools/experiments/eval_measures/measures.py` in the site's repository, and `worked_examples.py` there checks both that the article's code block matches the file and that the file reproduces every number in this topic's measure articles.
+These match the hand calculations: AP 0.522 and 0.425, MAP 0.474, and MRR 0.75. On the graded example from [[ndcg|nDCG]], `ndcg_at` returns 0.961 with linear gain and 0.949 with exponential gain, again matching. Tests like these, built from small cases computed by hand, are the cheapest protection against evaluation bugs, and every measure should have one.
+
+The code above is kept, character for character, in `tools/experiments/eval_measures/measures.py` in the site's repository. The script `worked_examples.py` there checks two things: that the article's code block matches the file, and that the file reproduces every number in this topic's measure articles.
+
+Matching the hand calculations shows the code is right on cases where everyone agrees. The harder cases are those where the definitions leave room.
 
 ## Where implementations disagree
 
@@ -134,7 +151,11 @@ Two correct implementations of the same measure can still return different numbe
 
 ### Ties in the scores
 
-A topic has three relevant documents, `12`, `10` and `7`. A run scores document `12` at 3.0, documents `10`, `7`, `8` and `9` all at 2.0, and document `11` at 1.0, and its rank column lists the tied documents in the order 10, 7, 8, 9. Each tool sorts by score and then resolves the tie its own way:
+A topic has three relevant documents, `12`, `10` and `7`. A run scores document `12` at 3.0, documents `10`, `7`, `8` and `9` all at 2.0, and document `11` at 1.0. Its rank column lists the tied documents in the order 10, 7, 8, 9.
+
+**Check your understanding.** trec_eval breaks the tie by identifier in descending order, compared as strings. Which of the four tied documents does it put first, and which last?
+
+It puts `9` first and `10` last. As strings, `9` comes after `8`, `7` and `10`, because the comparison looks at the first character. Each tool sorts by score and then resolves the tie its own way:
 
 | Tie-break | Order of the tied documents | AP | P@3 |
 |---|---|---|---|
@@ -143,9 +164,9 @@ A topic has three relevant documents, `12`, `10` and `7`. A run scores document 
 | The code above: identifier ascending, as strings | 10, 7, 8, 9 | 1.000 | 1.000 |
 | Identifier ascending, as numbers | 7, 8, 9, 10 | 0.867 | 0.667 |
 
-Over all 24 orderings of the tied block, AP ranges from 0.700 to 1.000. String comparison adds a further surprise: as strings, `9` comes after `10`, so trec_eval puts `9` first among the tied documents and `10` last.
+Over all 24 orderings of the tied block, AP ranges from 0.700 to 1.000. The order of four tied documents alone moves AP by as much as 0.3.
 
-On a real collection the effect depends on how often a model produces ties. The [[binary-independence-model|Binary Independence Model]] without relevance information scores a document by summing a weight for each query term it contains, so all documents containing the same query terms tie. On Cranfield, 121 of the 225 queries have a tie within the BIM's top ten. BM25 and TF-IDF use term frequencies and document lengths, which almost never coincide exactly.
+Is that a curiosity, or does it happen on a real collection? It depends on how often a model produces ties. The [[binary-independence-model|Binary Independence Model]] without relevance information scores a document by summing a weight for each query term it contains. All documents containing the same query terms therefore tie. On Cranfield, 121 of the 225 queries have a tie within the BIM's top ten. BM25 and TF-IDF use term frequencies and document lengths, which almost never coincide exactly.
 
 | Model | MAP, ties by ascending number (as in [[comparing-ranking-models|comparing ranking models]]) | MAP, ties by ascending string (the code above) | MAP, trec_eval's tie-break | Queries whose AP differs between the first and third |
 |---|---|---|---|---|
@@ -153,13 +174,18 @@ On a real collection the effect depends on how often a model produces ties. The 
 | TF-IDF | 0.2942 | 0.2942 | 0.2942 | 0 |
 | BM25 | 0.3066 | 0.3066 | 0.3065 | 8 |
 
-{{figure: tie-breaking-cranfield.svg | Per-query average precision on Cranfield with ties broken by ascending document number (horizontal axis) and by trec_eval's rule (vertical axis). For the BIM, whose scores tie heavily, 179 of 225 queries move off the diagonal; the largest change takes one query from AP 1 to 0.68. For BM25 only 8 queries change, all by less than 0.01. The means differ by about 0.002 for the BIM, small next to the per-query changes.}}
+{{figure: tie-breaking-cranfield.svg | Per-query average precision on Cranfield with ties broken by ascending document number (horizontal axis) and by trec_eval's rule (vertical axis). Notice that for the BIM, whose scores tie heavily, 179 of 225 queries move off the diagonal; the largest change takes one query from AP 1 to 0.68. For BM25 only 8 queries change, all by less than 0.01. The means differ by about 0.002 for the BIM, small next to the per-query changes.}}
 
-The means barely move, because the per-query changes go both ways and largely cancel. But individual queries change by up to 0.321, and a [[significance-testing|significance test]], which works on the per-query values, sees those changes in full. A run with heavy ties should either break them deliberately, for example by adding a tiny decreasing amount to the scores in the intended order, or be reported with the tie-break stated.
+The means barely move, because the per-query changes go both ways and largely cancel. But individual queries change by up to 0.321. A [[significance-testing|significance test]] works on the per-query values, so it sees those changes in full. A run with heavy ties should therefore do one of two things:
+
+- break them deliberately, for example by adding a tiny decreasing amount to the scores in the intended order;
+- or be reported with the tie-break stated.
 
 ### Interpolated precision at recall levels
 
-The textbook definition takes interpolated precision at recall level $r$ as the maximum precision at any recall of at least $r$. trec_eval's `iprec_at_recall` instead turns each level into a number of relevant documents, rounding $r \times R$ to the nearest integer, and takes the maximum precision from the rank of that relevant document onward (`m_iprec_at_recall.c`). When $R = 5$, as in the first worked query, the two agree at all eleven levels, since every level times 5 rounds to the right count. When $R = 3$ they need not. For the second worked query, with relevant documents at ranks 2, 5 and 8:
+The textbook definition takes interpolated precision at recall level $r$ as the maximum precision at any recall of at least $r$. trec_eval's `iprec_at_recall` works differently (`m_iprec_at_recall.c`). It turns each level into a number of relevant documents, rounding $r \times R$ to the nearest integer. Then it takes the maximum precision from the rank of that relevant document onward.
+
+When $R = 5$, as in the first worked query, the two agree at all eleven levels, since every level times 5 rounds to the right count. When $R = 3$ they need not. For the second worked query, with relevant documents at ranks 2, 5 and 8:
 
 | Recall level | 0.0 to 0.3 | 0.4 | 0.5 | 0.6 | 0.7 | 0.8 | 0.9 | 1.0 | 11-point mean |
 |---|---|---|---|---|---|---|---|---|---|
@@ -170,7 +196,7 @@ At level 0.4, the textbook needs recall of at least 0.4, which the query first r
 
 ### Unjudged documents
 
-The code above, like trec_eval by default, counts an unjudged document as nonrelevant. trec_eval's `-J` option instead removes unjudged documents from the ranking before computing anything, and its documentation warns against using it without care. Suppose the documents at ranks 2 and 4 of the first worked query had never been judged:
+The code above, like trec_eval by default, counts an unjudged document as nonrelevant. trec_eval's `-J` option instead removes unjudged documents from the ranking before computing anything. Its documentation warns against using it without care. Suppose the documents at ranks 2 and 4 of the first worked query had never been judged:
 
 | Treatment of the unjudged documents | AP | P@5 |
 |---|---|---|
@@ -181,7 +207,9 @@ Removing them closes the gaps, so the relevant documents at ranks 3, 6 and 9 mov
 
 ### Topics missing from the run
 
-If the qrels have three topics and the run has rankings for only the two worked queries, trec_eval by default averages over the two, giving MAP $(0.522 + 0.425)/2 = 0.474$. With `-c` it averages over all three, scoring the missing topic 0, and MAP is $0.947/3 = 0.316$. The code above always does the latter, because it iterates over the qrels. A system that crashes on a third of the topics should not be able to keep its score by producing no output for them.
+**Check your understanding.** The qrels have three topics, and the run has rankings for only the two worked queries. What MAP does trec_eval report by default, and what does the code above report?
+
+trec_eval by default averages over the two topics it has, giving MAP $(0.522 + 0.425)/2 = 0.474$. With `-c` it averages over all three, scoring the missing topic 0, and MAP is $0.947/3 = 0.316$. The code above always does the latter, because it iterates over the qrels. A system that crashes on a third of the topics should not be able to keep its score by producing no output for them.
 
 ### GMAP and zero scores
 
@@ -202,13 +230,19 @@ The geometric mean is undefined when a topic has AP of zero. trec_eval's `gm_map
 
 ## Standard tools
 
-For published results, standard tools are preferable to custom code, because reviewers and other researchers can reproduce the numbers exactly.
+Every one of these differences is a reason to prefer a shared tool. For published results, standard tools are preferable to custom code, because reviewers and other researchers can reproduce the numbers exactly.
 
 - **trec_eval**, maintained by NIST, is the reference implementation used in TREC. It reads qrels and run files and reports dozens of measures, per topic or averaged.
 - **pytrec_eval** gives Python programs direct access to trec_eval's implementation, without writing files or calling an external program (Van Gysel and de Rijke, 2018).
 - **ir_measures** provides one interface to measures from several implementations, with measures named precisely, for example `nDCG@10` or `P(rel=2)@5`, so that the exact variant used is recorded with the result (MacAvaney, Macdonald, and Ounis, 2022).
 
-Even with standard tools, the measure variant, the cutoff, the treatment of unjudged documents and of topics with no relevant documents, and the version of the qrels should all be reported. Two papers can both report "nDCG@10" for the same collection and mean different things.
+Even with standard tools, these should all be reported:
+
+- the measure variant and the cutoff;
+- the treatment of unjudged documents and of topics with no relevant documents;
+- the version of the qrels.
+
+Two papers can both report "nDCG@10" for the same collection and mean different things.
 
 ## Putting it together
 
@@ -220,7 +254,13 @@ A complete offline evaluation follows these steps:
 4. Compare systems with a paired [[significance-testing|significance test]] over the per-topic scores.
 5. Check how many top-ranked documents were unjudged.
 
-The per-topic scores from step 2 are the input to the significance tests, which is one reason evaluation code should always produce them, not only the means.
+The per-topic scores from step 2 are the input to the significance tests. That is one reason evaluation code should always produce them, not only the means.
+
+## What we have learned
+
+About 140 lines of Python reproduce every hand calculation of this topic. Correct code can still disagree with trec_eval: tie-breaking moves the AP of a four-document tie between 0.700 and 1.000 and changes 179 of the BIM's 225 Cranfield queries. Interpolation, unjudged documents and missing topics each admit two conventions, and the one used should be stated.
+
+This topic has asked only how to score rankings. The next asks how to produce a good one, by estimating each document's probability of relevance. [[probabilistic-retrieval|Probabilistic Retrieval]] begins with [[probability-for-information-retrieval|Probability for Information Retrieval]].
 
 ## References
 
