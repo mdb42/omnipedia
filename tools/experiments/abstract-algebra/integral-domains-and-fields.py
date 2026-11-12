@@ -131,3 +131,18 @@ for p in [q for q in range(3, 100) if all(q % d for d in range(2, int(q ** 0.5) 
     if p == 13:
         print('  p = 13, x =', x, ':', [[a, x * a % p, -a % p, -x * a % p] for a in (1, 2, 4)])
 print('  blocks of four partition the nonzero elements whenever -1 is a square; such p are 1 mod 4, others 3 mod 4: True (asserted)')
+
+# Added in the pedagogical pass (November 2026): numbers for the check-your-understanding questions.
+print('\n== Check: cancellation fails in Z_1729 with the running pair')
+print('  1001 * 19 mod 1729 =', 1001 * 19 % 1729, ' 1001 * 38 mod 1729 =', 1001 * 38 % 1729)
+
+print('\n== Check: Z_7[i] and Z_17[i]')
+for n in (7, 17):
+    els, add, mul = ring(n)
+    nz = [z for z in els if z != (0, 0)]
+    units = [z for z in nz if any(mul(z, w) == (1, 0) for w in els)]
+    zd = [z for z in nz if any(mul(z, w) == (0, 0) for w in nz)]
+    print(f'  n={n}: {len(els)} elements, {len(units)} units and {len(zd)} zero divisors of {len(nz)} nonzero; squares equal to -1:',
+          [x for x in range(n) if (x * x + 1) % n == 0])
+els, add, mul = ring(17)
+print('  in Z_17[i]: (4 + i)(4 - i) =', mul((4, 1), (4, 16)), ' 4^2 =', 16, '= -1 mod 17')

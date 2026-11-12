@@ -58,10 +58,10 @@ Cinv = ((C[1][1] / det, -C[0][1] / det), (-C[1][0] / det, C[0][0] / det))
 print('  det =', det, ' inverse =', [[str(x) for x in r] for r in Cinv])
 print('  C Cinv =', [[str(x) for x in r] for r in mul(C, Cinv)], ' Cinv C =', [[str(x) for x in r] for r in mul(Cinv, C)])
 
-print('\n== Zero divisors in M_2(R): D = [[1, 2], [2, 4]], E = [[2, -2], [-1, 1]]')
-D = ((1, 2), (2, 4))
-E = ((2, -2), (-1, 1))
-print('  DE =', mul(D, E), ' det D =', D[0][0] * D[1][1] - D[0][1] * D[1][0], ' det E =', E[0][0] * E[1][1] - E[0][1] * E[1][0])
+print('\n== Zero divisors in M_2(R): D = [[1, 0], [0, 0]], E = [[0, 0], [0, 1]] (the two axis projections)')
+D = ((1, 0), (0, 0))
+E = ((0, 0), (0, 1))
+print('  DE =', mul(D, E), ' ED =', mul(E, D), ' det D =', D[0][0] * D[1][1] - D[0][1] * D[1][0], ' det E =', E[0][0] * E[1][1] - E[0][1] * E[1][0])
 
 print('\n== Gaussian integers: units, by search over |a|, |b| <= 20')
 def gmul(z, w):
@@ -77,12 +77,13 @@ print('  N(zw) = N(z)N(w) for all z, w with |a|, |b| <= 6:',
       all(N(gmul(z, w)) == N(z) * N(w) for z in product(range(-6, 7), repeat=2) for w in product(range(-6, 7), repeat=2)))
 print('  1/(2 + i) =', 1 / complex(2, 1), '(not a Gaussian integer)')
 
-print('\n== Functions R -> R: f(x) = |x| + x and g(x) = |x| - x')
+print('\n== Functions R -> R: f(x) = max(sin x, 0) and g(x) = max(-sin x, 0)')
+import math
 xs = [x / 4 for x in range(-40, 41)]
-f = lambda x: abs(x) + x
-g = lambda x: abs(x) - x
+f = lambda x: max(math.sin(x), 0.0)
+g = lambda x: max(-math.sin(x), 0.0)
 print('  max |f(x) g(x)| on a grid from -10 to 10:', max(abs(f(x) * g(x)) for x in xs))
-print('  f(3), g(3), f(-3), g(-3):', f(3), g(3), f(-3), g(-3))
+print('  f(pi/2), g(pi/2), f(-pi/2), g(-pi/2):', f(math.pi / 2), g(math.pi / 2), f(-math.pi / 2), g(-math.pi / 2))
 u = lambda x: x * x + 1
 print('  u(x) = x^2 + 1 and its reciprocal 1/(x^2 + 1) at x = 0, 1, 2:', [(u(x), F(1, u(x))) for x in (0, 1, 2)])
 print('  for comparison, the inverse function of h(x) = 2x + 1 is (x - 1)/2; h(3) =', 2 * 3 + 1,
@@ -92,3 +93,28 @@ print('\n== Group of units of Z_21: closed under products (spot: 4 * 5 = 20) and
 U = [a for a in range(1, 21) if any(a * x % 21 == 1 for x in range(21))]
 print('  units:', U, len(U))
 print('  closed under multiplication:', all(a * b % 21 in U for a in U for b in U))
+
+# Added in the pedagogical pass (November 2026): numbers for the check-your-understanding questions.
+print('\n== Check: (-2)(-10) in Z_21 as 19 * 11')
+print('  -2 =', -2 % 21, ' -10 =', -10 % 21, ' 19 * 11 =', 19 * 11, '=', f'21*{19 * 11 // 21} + {19 * 11 % 21}', ' 2 * 10 =', 20)
+
+print('\n== Check: (A + I)^2 = A^2 + 2A + I for the matrix A above')
+I2 = ((1, 0), (0, 1))
+madd = lambda X, Y: tuple(tuple(X[i][j] + Y[i][j] for j in range(2)) for i in range(2))
+mmul = lambda X, Y: tuple(tuple(sum(X[i][k] * Y[k][j] for k in range(2)) for j in range(2)) for i in range(2))
+Am = ((1, 1), (0, 1))
+lhs = mmul(madd(Am, I2), madd(Am, I2))
+rhs = madd(madd(mmul(Am, Am), madd(Am, Am)), I2)
+print('  (A + I)^2 =', lhs, ' A^2 + 2A + I =', rhs, ' equal:', lhs == rhs)
+
+print('\n== Check: 3 + 2i and i^7 in Z[i]')
+print('  (3 + 2i)(3 - 2i) =', gmul((3, 2), (3, -2)), ' N(3 + 2i) =', N((3, 2)), ' 1/(3 + 2i) =', 1 / complex(3, 2), ' (3 - 2i)/13 =', (3 - 2j) / 13)
+z = (1, 0)
+for _ in range(7):
+    z = gmul(z, (0, 1))
+print('  i^7 =', z, ' N =', N(z), ' i^7 * i =', gmul(z, (0, 1)))
+
+print('\n== Check: units among functions, sin x and 2 + sin x')
+import math
+grid = [k / 100 for k in range(-1000, 1001)]
+print('  sin(0) =', math.sin(0), ' min of 2 + sin x on the grid:', round(min(2 + math.sin(x) for x in grid), 4))

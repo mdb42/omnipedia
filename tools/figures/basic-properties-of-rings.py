@@ -4,8 +4,8 @@ gaussian-units.svg: the Gaussian integers a + bi with |a|, |b| <= 3, the four un
 circle of norm 1, and the product (2 + i)(1 - i) = 3 - i with norms 5, 2 and 10, as printed
 by tools/experiments/abstract-algebra/basic-properties-of-rings.py.
 
-function-zero-divisors.svg: f(x) = |x| + x and g(x) = |x| - x, two nonzero functions whose
-pointwise product is the zero function.
+function-zero-divisors.svg: f(x) = max(sin x, 0) and g(x) = max(-sin x, 0), two nonzero
+continuous functions whose pointwise product is the zero function.
 
     python tools/figures/basic-properties-of-rings.py [png_dir]
 """
@@ -57,15 +57,18 @@ save(fig, SLUG, 'gaussian-units.svg')
 
 # Zero divisors among functions
 fig, axes = new(7.2, 2.8, ncols=3, sharey=True)
-x = np.linspace(-2, 2, 401)
-for ax, y, col, title in ((axes[0], np.abs(x) + x, C.series[0], 'f(x) = |x| + x'),
-                          (axes[1], np.abs(x) - x, C.series[1], f'g(x) = |x| {MINUS} x'),
-                          (axes[2], (np.abs(x) + x) * (np.abs(x) - x), C.series[2], '(fg)(x) = 0 for every x')):
+x = np.linspace(-2 * np.pi, 2 * np.pi, 801)
+fp = np.maximum(np.sin(x), 0)
+gp = np.maximum(-np.sin(x), 0)
+for ax, y, col, title in ((axes[0], fp, C.series[0], 'f(x) = max(sin x, 0)'),
+                          (axes[1], gp, C.series[1], f'g(x) = max({MINUS}sin x, 0)'),
+                          (axes[2], fp * gp, C.series[2], '(fg)(x) = 0 for every x')):
     ax.plot(x, y, color=col)
     ax.set_title(title, fontsize=10.5)
-    ax.set_xlim(-2, 2)
-    ax.set_ylim(-0.5, 4.3)
-    ax.set_xticks([-2, -1, 0, 1, 2])
+    ax.set_xlim(-2 * np.pi, 2 * np.pi)
+    ax.set_ylim(-0.3, 1.3)
+    ax.set_xticks([-2 * np.pi, -np.pi, 0, np.pi, 2 * np.pi])
+    ax.set_xticklabels([f'{MINUS}2π', f'{MINUS}π', '0', 'π', '2π'])
     ax.set_xlabel('x')
 fig.tight_layout()
 if png:

@@ -70,11 +70,20 @@ zdQ = [x for x in Q if x != (0, 0) and any(qmul(x, y) == (0, 0) for y in Q if y 
 U24 = [a for a in range(24) if gcd(a, 24) == 1]
 print('  Z_4 x Z_6 units:', len(unitsQ), unitsQ, ' zero divisors:', len(zdQ))
 print('  Z_24 units:', len(U24), U24, ' zero divisors:', 23 - len(U24))
-print('  12 * (a, b) = 0 for all (a, b):', all(((12 * a) % 4, (12 * b) % 6) == (0, 0) for a, b in Q))
-print('  additive order of (1, 1):', next(k for k in range(1, 25) if (k % 4, k % 6) == (0, 0)))
+print('  pairs never read by a -> (a mod 4, a mod 6):', sorted(set(Q) - {(a % 4, a % 6) for a in range(24)})[:6], '...  (1, 0) read:', (1, 0) in {(a % 4, a % 6) for a in range(24)})
 print('  a -> (a mod 4, a mod 6): 0 ->', (0, 0), ', 12 ->', (12 % 4, 12 % 6), '; image size:', len({(a % 4, a % 6) for a in range(24)}))
 print('  x^2 = 1 in Z_4 x Z_6:', [x for x in Q if qmul(x, x) == (1, 1)], ' in Z_24:', [a for a in range(24) if a * a % 24 == 1])
 
 print('\n== Units of Z x Z (search |a|,|b| <= 5):', sorted({(a, b) for a, b, c, d in product(range(-5, 6), repeat=4)
                                                          if (a * c, b * d) == (1, 1)}))
 print('== R x R: (1, 0)(0, 1) = (0, 0); (1, 0)^2 = (1, 0)')
+
+# Added in the pedagogical pass (November 2026): numbers for the check-your-understanding questions.
+print('\n== Check: inverse of (2, 5) in Z_3 x Z_7, and of 5 in Z_21')
+inv3 = next(x for x in range(3) if 2 * x % 3 == 1)
+inv7 = next(x for x in range(7) if 5 * x % 7 == 1)
+inv21 = next(x for x in range(21) if 5 * x % 21 == 1)
+print('  (2, 5)^{-1} =', (inv3, inv7), ' 5^{-1} in Z_21 =', inv21, ' ->', (inv21 % 3, inv21 % 7), ' 5 *', inv21, '=', 5 * inv21)
+
+print('\n== Check: Gaussian integers with even real part')
+print('  i * i =', (1j) * (1j), ' (real part -1 is odd)')
