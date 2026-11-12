@@ -147,6 +147,11 @@ print('  kernel of the parity map has order |G|/2 =', f'{order_G // 2:,}')
 for mv in ('R U', "R U R' U'", 'U2', 'R U2', "R U2 D' B D'"):
     m = parse(mv)
     print(f'  {mv}: facet sign {facet_sign(m):+d}')
+# a fixed scramble of 25 quarter turns, and its inverse
+scr = "R U F' L D B R' U' F L' D' B' R U F L D B R' U' F' L' D' B' U"
+m = parse(scr)
+print(f'  scramble of {len(scr.split())} quarter turns: facet sign {facet_sign(m):+d};'
+      f' its inverse: facet sign {facet_sign(inv(m)):+d}')
 # <U, D> is not normal: conjugate U by R
 UD = set()
 for i in range(4):
