@@ -116,18 +116,44 @@ print('  general rule (r^a s^i)(r^b s^j) = r^(a + (-1)^i b) s^(i + j), all a, b,
           == ((1 if (i + j) % 2 == 0 else -1), (a + (-1) ** i * b) % n)
           for a in range(n) for b in range(n) for i in (0, 1) for j in (0, 1)))
 
-print('\n== Worked products in D_8 (the octagon)')
-for w in (['r3', 's', 'r5', 's'], ['s', 'r2', 's'], ['r', 's', 'r'], ['r6', 's', 'r3', 's', 'r'],
-          ['s', 'r3', 's', 'r3']):
-    print('  ', ' '.join(w), '=', name(word(w, n), n))
+print('\n== Conjugation identities in D_8 (the octagon)')
+inv = lambda f: next(g for g in [(e, k) for e in (1, -1) for k in range(n)] if compose(g, f, n) == (1, 0))
+print('  every reflection is its own inverse:', all(compose(r_pow_s(a, n), r_pow_s(a, n), n) == (1, 0) for a in range(n)))
+print('  (r^a s) r^k (r^a s)^-1 = r^-k for all a, k:',
+      all(compose(compose(r_pow_s(a, n), r_pow(k, n), n), inv(r_pow_s(a, n)), n) == r_pow(-k, n)
+          for a in range(n) for k in range(n)))
+print('  r^j (r^a s) r^-j = r^(a+2j) s for all a, j:',
+      all(compose(compose(r_pow(j, n), r_pow_s(a, n), n), r_pow(-j, n), n) == r_pow_s(a + 2 * j, n)
+          for a in range(n) for j in range(n)))
+print('  conjugates of s by rotations:', sorted({name(compose(compose(r_pow(j, n), (-1, 0), n), r_pow(-j, n), n), n) for j in range(n)}))
+print('  conjugates of rs by rotations:', sorted({name(compose(compose(r_pow(j, n), (-1, 1), n), r_pow(-j, n), n), n) for j in range(n)}))
 print('  r s =', name(word(['r', 's'], n), n), ' s r =', name(word(['s', 'r'], n), n),
       ' so s r = r^7 s = r^-1 s')
-print('  inverse of r^3 is', name(r_pow(-3, n), n), '; inverse of r^3 s is', name(
-    next(f for f in [(e, k) for e in (1, -1) for k in range(n)] if compose(f, r_pow_s(3, n), n) == (1, 0)), n))
 
-print('\n== D_8 as permutations of the vertex labels 0..7')
-for f in [(1, 1), (1, 2), (1, 4), (-1, 0), (-1, 1), (-1, 2), (-1, 3)]:
-    print(f'  {name(f, n):5s} x -> {"-x" if f[0] < 0 else "x"} + {f[1]}: {cycles(as_map(f, n))}')
+print('\n== D_8 as permutations of the vertex labels 0..7: cycle types')
+from collections import Counter
+def ctype(p):
+    seen, out = set(), []
+    for i in range(len(p)):
+        if i in seen:
+            continue
+        L, j = 0, i
+        while j not in seen:
+            seen.add(j)
+            j = p[j]
+            L += 1
+        out.append(L)
+    return tuple(sorted(out, reverse=True))
+for k in range(n):
+    print(f'  rotation r^{k}: cycle type {ctype(as_map((1, k), n))}, gcd(8, k) = {gcd(8, k)}')
+for k in range(n):
+    print(f'  reflection {name((-1, k), n)}: cycle type {ctype(as_map((-1, k), n))}')
+nofix = [name((e, k), n) for e in (1, -1) for k in range(n) if all(as_map((e, k), n)[x] != x for x in range(n))]
+print('  symmetries fixing no vertex:', len(nofix), nofix)
+for m in range(3, 13):
+    rc = all(ctype(as_map((1, k), m)) == tuple([m // gcd(m, k)] * gcd(m, k)) for k in range(m))
+    print(f'  n = {m}: r^k is gcd(n, k) cycles of length n/gcd(n, k) for every k: {rc}; '
+          f'reflection cycle types {sorted(Counter(ctype(as_map((-1, k), m)) for k in range(m)).items())}')
 
 print('\n== Orders')
 for n in (7, 8, 12):
@@ -142,6 +168,15 @@ for e in (1, -1):
         o = order((e, k), n)
         counts[o] = counts.get(o, 0) + 1
 print('  D_8: number of elements of each order:', dict(sorted(counts.items())))
+from math import gcd as _g
+phi = lambda m: sum(1 for k in range(1, m + 1) if _g(k, m) == 1)
+for m in range(3, 13):
+    rot_counts = Counter(order((1, k), m) for k in range(m))
+    phi_ok = all(rot_counts[d] == phi(d) for d in range(1, m + 1) if m % d == 0)
+    inv2 = sum(1 for e in (1, -1) for k in range(m) if order((e, k), m) == 2)
+    print(f'  n = {m}: rotations of order d number phi(d) for every d | n: {phi_ok}; '
+          f'elements of order 2: {inv2} (n odd -> n, n even -> n + 1: {inv2 == (m if m % 2 else m + 1)}); '
+          f'max order {max(order((e, k), m) for e in (1, -1) for k in range(m))}')
 print('  orders of r^k in D_8, k = 0..7:', [order((1, k), 8) for k in range(8)])
 print('  orders of r^k in D_12, k = 0..11:', [order((1, k), 12) for k in range(12)])
 
@@ -170,3 +205,15 @@ n = 8
 elts = [(1, k) for k in range(n)] + [(-1, k) for k in range(n)]
 for f in elts:
     print('  ', ' '.join(f'{name(compose(f, g, n), n):>5s}' for g in elts))
+
+print('\n== Check-your-understanding answers (octagon unless stated)')
+n = 8
+f = next(g for g in elts if as_map(g, n)[0] == 3 and as_map(g, n)[1] == 2)
+print('  the symmetry sending vertex 0 to 3 and vertex 1 to 2:', name(f, n),
+      '; mirror line at', 180 * f[1] / n, 'degrees; fixes vertices', [x for x in range(n) if as_map(f, n)[x] == x])
+print('  s r^4 = r^4 s:', compose((-1, 0), (1, 4), n) == compose((1, 4), (-1, 0), n),
+      '; rotations commuting with s:', [name((1, k), n) for k in range(n) if compose((-1, 0), (1, k), n) == compose((1, k), (-1, 0), n)])
+print('  (rs)s =', name(compose((-1, 1), (-1, 0), n), n), 'of order', order(compose((-1, 1), (-1, 0), n), n),
+      '; orders of rs and s:', order((-1, 1), n), order((-1, 0), n))
+print('  decagon (n = 10): r^3 s fixes vertices', [x for x in range(10) if (-x + 3) % 10 == x],
+      '; r^4 s fixes', [x for x in range(10) if (-x + 4) % 10 == x])

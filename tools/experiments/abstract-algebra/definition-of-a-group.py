@@ -58,15 +58,12 @@ Z12 = list(range(1, 12))
 print('  nonzero elements of Z_12 under multiplication closed?', all(a * b % 12 for a in Z12 for b in Z12),
       '; 3 * 4 mod 12 =', 3 * 4 % 12)
 print('  zero ring {0}: 0 * 0 = 0, and 0 is its own inverse: a group under both operations')
-A = ((0, -1), (1, 0))
-B = ((1, 0), (0, -1))
-mm = lambda X, Y: tuple(tuple(sum(X[i][k] * Y[k][j] for k in range(2)) for j in range(2)) for i in range(2))
-det = lambda X: X[0][0] * X[1][1] - X[0][1] * X[1][0]
-print('  det A =', det(A), ' det B =', det(B), ' AB =', mm(A, B), ' BA =', mm(B, A))
+print('  GL_2(R) nonabelian: see subgroups-and-cyclic-groups.py (its center is the scalar matrices)')
 
 print('\n== Systems that are not groups')
 print('  exponentiation on positive integers: 2^(3^2) =', 2 ** (3 ** 2), ' (2^3)^2 =', (2 ** 3) ** 2)
-print('  positive integers under +: no element e with 1 + e = 1 among positive integers')
+print('  even integers under *: 2e = 2 only for e = 1, which is odd:',
+      [e for e in range(-50, 51, 2) if 2 * e == 2] == [])
 print('  integers under max: identity would need max(a, e) = a for all a; none exists in Z')
 
 print('\n== A new operation: x * y = (x + y)/(1 + xy) on (-1, 1)')
@@ -80,6 +77,13 @@ print('  1 - (x*y)^2 = (1-x^2)(1-y^2)/(1+xy)^2:', all(1 - star(x, y) ** 2 == (1 
 print('  associativity on', len(S) ** 3, 'rational triples:',
       all(star(star(x, y), z) == star(x, star(y, z)) == (x + y + z + x * y * z) / (1 + x * y + x * z + y * z) for x in S for y in S for z in S))
 print('  0 is the identity:', all(star(0, x) == x == star(x, 0) for x in S), ' inverse is -x:', all(star(x, -x) == 0 for x in S))
+p1 = h
+pw = [p1]
+for _ in range(2):
+    pw.append(star(pw[-1], h))
+print('  powers of 1/2 under *:', pw, '; tanh(n artanh(1/2)) for n = 1, 2, 3:',
+      [round(tanh(k * 0.5 * __import__('math').log(3)), 12) for k in (1, 2, 3)],
+      '; light speed: 1 * x = 1 for x = 1/2, -1/3:', star(Fr(1), h), star(Fr(1), -t))
 print('  tanh(a + b) = tanh a * tanh b:', all(abs(tanh(a + b) - (tanh(a) + tanh(b)) / (1 + tanh(a) * tanh(b))) < 1e-12 for a in (-2, -0.5, 0.3, 1.7) for b in (-1, 0.2, 2.5)))
 
 print('\n== Roots of unity')
@@ -103,6 +107,6 @@ print('\n== Orders of elements in familiar groups')
 print('  rotation by 45 degrees: order', next(k for k in range(1, 20) if (45 * k) % 360 == 0))
 print('  3 in Z_8 (additive): order', next(k for k in range(1, 20) if (3 * k) % 8 == 0),
       ';  2 in Z_8: order', next(k for k in range(1, 20) if (2 * k) % 8 == 0))
-print('  -1 in Q^x: order 2; 2 in Q^x has infinite order (2^k > 1 for k >= 1)')
+print('  2 in Q^x has infinite order (2^k > 1 for k >= 1)')
 print('  i in Z[i]^x: powers', [gmul_pow for gmul_pow in [(0, 1), gmul((0, 1), (0, 1)), gmul(gmul((0, 1), (0, 1)), (0, 1)),
                                                        gmul(gmul(gmul((0, 1), (0, 1)), (0, 1)), (0, 1))]])
