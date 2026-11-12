@@ -65,6 +65,9 @@ print(f'Hanley-McNeil SE {hm:.4f}, 95% ({auc - 1.96 * hm:.3f}, {auc + 1.96 * hm:
 v10, v01 = sc._placements(A1, D)
 print(f'DeLong terms: cases {v10.var(ddof=1) / n1:.6f}, non-cases {v01.var(ddof=1) / n0:.6f}')
 print(f'DeLong SE {dl:.4f}, 95% ({auc - 1.96 * dl:.3f}, {auc + 1.96 * dl:.3f})')
+t10, t01 = v10.var(ddof=1) / n1, v01.var(ddof=1) / n0
+print(f'DeLong: case share of variance {t10 / (t10 + t01):.3f}; SE with non-cases doubled {np.sqrt(t10 + t01 / 2):.4f}, '
+      f'with the non-case term removed {np.sqrt(t10):.4f}')
 i1, i0 = np.flatnonzero(D), np.flatnonzero(~D)
 bse = []
 for seed in range(30):
