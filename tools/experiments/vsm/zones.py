@@ -118,6 +118,10 @@ def main():
     print(f'  eps(g) = {a}(1-g)^2 + {b} g^2 + const; second derivative 2*({a}+{b}) = {2 * (a + b)} > 0')
     scored = {(sT, sB): float(g) * sT + (1 - float(g)) * sB for sT, sB in [(1, 1), (1, 0), (0, 1), (0, 0)]}
     print('  learned scores by match pattern:', {k: round(v, 3) for k, v in scored.items()})
+    # check question: what one more relevant title-only example does to g
+    for extra in [(1, 0, 1, 1)]:
+        g2, _ = closed_form(TRAIN2 + [extra])
+        print(f'  with one more example {extra[:3]}: g = {g2} = {float(g2):.3f}')
 
     print('\n## Three weights')
     gA, gT, gB, XtX, Xty = fit_three()
