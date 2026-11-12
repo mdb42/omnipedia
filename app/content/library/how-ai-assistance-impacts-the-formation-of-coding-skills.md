@@ -1,6 +1,6 @@
 ---
 title: How AI Impacts Skill Formation
-summary: Shen and Tamkin run a preregistered randomized experiment in which 52 Python developers learn the unfamiliar Trio library with or without a chat-based AI assistant; the AI group scores 17% lower on a follow-up quiz (Cohen's d = 0.738, p = 0.010) without a significant speed gain, and screen-recording analysis finds six patterns of AI use, three of which keep quiz scores high.
+summary: Shen and Tamkin run a preregistered randomized experiment in which 52 Python developers learn the unfamiliar Trio library with or without a chat-based AI assistant; the AI group scores 4.15 points lower on a 27-point follow-up quiz, which the paper reports as 17% (Cohen's d = 0.738, p = 0.010), without a significant speed gain, and screen-recording analysis finds six patterns of AI use, three of which keep quiz scores high.
 tags: skill formation, AI assistance, randomized experiment, software engineering, cognitive offloading, oversight, societal impacts
 topic: anthropic-research
 date: 2026-01-29
@@ -10,7 +10,7 @@ source: https://arxiv.org/abs/2601.20245
 
 Studies of AI assistance at work usually measure output: tasks finished, code merged, tickets resolved, with the largest gains often going to less experienced workers. This paper asks what happens to the worker's own learning when a new skill is acquired with AI help. Its motivation is oversight: if people are to check and debug AI-written code, they need the skills to do so, and those skills are usually built on the job, the same place AI assistance is spreading fastest (Section 1). The authors test the question with a randomized experiment in which developers learn an unfamiliar Python library with or without an AI assistant and then take a quiz without one.
 
-The work was done through the Anthropic Safety Fellows Program (Acknowledgments). The arXiv preprint is 2601.20245 (this note uses v2, 1 February 2026); Anthropic's summary post, "How AI assistance impacts the formation of coding skills", appeared on 29 January 2026, and the study was preregistered on OSF.
+The work was done through the Anthropic Safety Fellows Program (Acknowledgments). The arXiv preprint is 2601.20245 (this note uses v2, 1 February 2026); Anthropic's summary post, "How AI assistance impacts the formation of coding skills", appeared on 29 January 2026, and the study was preregistered on OSF (registration w49e7). v2 corrects typos in Table 1 and the preregistration link; the results are unchanged from v1 (28 January 2026). The protocol was reviewed by internal reviewers at Anthropic (Appendix A.1); the paper does not mention an external ethics board.
 
 ## Terms used in this note
 
@@ -36,13 +36,17 @@ Each participant did a warm-up task without AI, then had up to 35 minutes for th
 
 ### Participants
 
-The main study enrolled 52 participants, 26 per condition, recruited through a crowdworking platform and paid a flat 150 USD (Sections 4.3 and 5.2.1). All had more than a year of Python experience, used Python at least weekly, had tried AI coding assistants, and had never used Trio. Groups were balanced on coding experience, Python use, asyncio familiarity and a short async concept check (Table 1). Most held a bachelor's degree, were 25 to 35, and worked as freelance or professional developers (Figure 17). The summary post describes them as "mostly junior" software engineers.
+The main study enrolled 52 participants, 26 per condition, recruited through a crowdworking platform and paid a flat 150 USD (Sections 4.3 and 5.2.1). All had more than a year of Python experience, used Python at least weekly, had tried AI coding assistants, and had never used Trio. Groups were balanced on coding experience, Python use, asyncio familiarity and a short async concept check (Table 1). Most held a bachelor's degree, were 25 to 35, and worked as freelance or professional developers (Figure 17). The summary post describes them as "mostly junior" software engineers, but the paper's balance table does not bear that out: 29 of the 52 reported 7 or more years of coding experience, 19 reported 4 to 6 years, and 4 reported 1 to 3 years (Table 1). The paper's own description is that "Most participants are professional programmers" (Figure 17 caption).
+
+### Preregistration
+
+The OSF registration (w49e7) was first filed on 9 June 2025 with a target of 100 participants, five Trio tasks and a 16-question quiz. A revision begun on 10 June 2025 and submitted on 23 July set the target to 50, the tasks to two and the quiz to 14 questions worth 27 points, and named Surge as the recruitment platform in one field. Revisions dated 5 August 2025 completed the change of platform from Scale to Surge, dropped a third research question (on interface changes that aid comprehension), and revised the planned secondary analyses. The registered primary analyses are two-sample tests of task time and quiz score, which the paper reports. The registration also lists secondary analyses (effects by skill level, by self-reported habit of generating code with AI, and causal forests) and a false-discovery-rate correction for multiple hypotheses; apart from scores by years of coding experience (Figure 7), the paper does not report these. In the revised registration the timing field reads "Registration following analysis of the data", while the field below it states that the data had not yet been collected apart from a pilot. The paper does not discuss these revisions. (Read from the OSF registration and its revision history, November 2026.)
 
 ## What it finds
 
 ### Quiz scores fall, speed does not significantly rise
 
-The AI group scored 4.15 points lower on the 27-point quiz, which the paper reports as a 17% score difference or about two grade points (Cohen's d = 0.738, p = 0.010); controlling for warm-up time, d = 0.725, p = 0.016 (Section 5.2.2, Figure 6). The summary post gives the group means as 50% for the AI group and 67% for the hand-coding group. The AI group finished slightly faster on average, but the difference was not significant (p = 0.391, Figure 6). Every AI participant completed both tasks, while 4 of 26 controls did not finish the second within the time limit (Section 5.2.2). Control participants scored higher at every level of prior coding experience (Figure 7).
+The AI group scored 4.15 points lower on the 27-point quiz, which the paper reports as a 17% score difference or about two grade points (Cohen's d = 0.738, p = 0.010); controlling for warm-up time, d = 0.725, p = 0.016 (Section 5.2.2, Figure 6). By our arithmetic, 4.15 of 27 points is 15.4% of the maximum score; the paper does not say how the 17% was computed. The summary post gives the group means as 50% for the AI group and 67% for the hand-coding group; Figure 6, which prints no values, shows means of about 50% and 65%, and a 95% interval for the effect of roughly 0.2 to 1.2 standard deviations (read from the figure). With 26 per group the interval is wide: the data fit a small effect as well as a very large one. The AI group finished slightly faster on average, but the difference was not significant (p = 0.391, Figure 6). Every AI participant completed both tasks, while 4 of 26 controls did not finish the second within the time limit (Section 5.2.2). Control participants scored higher at every level of prior coding experience (Figure 7).
 
 ### Debugging shows the largest gap
 
@@ -70,7 +74,7 @@ Three had average scores of 65% or higher:
 - **Hybrid code and explanation** (n = 3): asked for code together with an explanation of it.
 - **Conceptual inquiry** (n = 7): asked only conceptual questions and fixed errors alone; the fastest high-scoring pattern and second fastest overall.
 
-The Discussion summarizes the split as 65% to 86% for the high-scoring patterns against 24% to 39% for the low-scoring ones, and attributes it to cognitive engagement (Section 7). The authors stress that each cluster is small, and the summary post says the qualitative analysis does not establish a causal link between pattern and learning.
+The Discussion summarizes the split as 65% to 86% for the high-scoring patterns against 24% to 39% for the low-scoring ones, and attributes it to cognitive engagement (Section 7). The authors stress that each cluster is small, and the summary post says the qualitative analysis does not establish a causal link between pattern and learning. The six groups total 24 participants, one fewer than the 25 AI-condition recordings; the paper does not say where the remaining participant falls. The patterns were defined by the authors from the recordings, with no reported second coder or agreement measure, and participants chose their own pattern, so prior skill may differ between them.
 
 ## The prompts and instructions used
 
@@ -87,7 +91,7 @@ The authors list these (Section 7.1, and the summary post):
 - **Evaluation format.** A quiz rather than a follow-up task.
 - **No human-help comparison.** The study does not compare AI help with help from a person, as in pair programming or code review.
 
-Three further points follow from the paper's design. The sample is small (26 per group; the summary post also calls it "relatively small"), and the six interaction patterns rest on groups of two to seven people. The assistant was GPT-4o (Section 4.1), so the study did not test any Claude model. The summary post also places the finding beside Anthropic's observational estimate that AI can cut some task times by 80% ([[estimating-ai-productivity-gains-from-claude-conversations]]), suggesting the two may coexist: speedups on tasks people already know how to do, and slower skill acquisition on new ones.
+Further points follow from the paper's design. The sample is small (26 per group; the summary post also calls it "relatively small"), and the six interaction patterns rest on groups of two to seven people. The assistant was GPT-4o (Section 4.1), so the study did not test any Claude model. The quiz was designed by the authors and validated in their own pilots; it measures knowledge of one library within an hour, not job performance. The paper's ethics review was internal to Anthropic (Appendix A.1), and the OSF preregistration was revised between June and August 2025 (the paper does not date the main study) and differs from the paper in its secondary analyses (see Preregistration above). No outside replication was found for this note. The summary post also places the finding beside Anthropic's observational estimate that AI can cut some task times by 80% ([[estimating-ai-productivity-gains-from-claude-conversations]]), suggesting the two may coexist: speedups on tasks people already know how to do, and slower skill acquisition on new ones.
 
 ## Research questions
 
@@ -106,6 +110,6 @@ Three further points follow from the paper's design. The sample is small (26 per
 
 ## References
 
-- Shen, J. H., and Tamkin, A. (2026). How AI Impacts Skill Formation. arXiv:2601.20245v2, 1 February 2026. https://arxiv.org/abs/2601.20245 (section, figure and table numbers in this note refer to v2). Preregistration: https://osf.io/w49e7. Annotated transcripts: https://github.com/safety-research/how-ai-impacts-skill-formation.
-- Anthropic. (2026). How AI assistance impacts the formation of coding skills. 29 January 2026. https://www.anthropic.com/research/AI-assistance-coding-skills (source of the 50% and 67% group means and the "mostly junior" description).
+- Shen, J. H., and Tamkin, A. (2026). How AI Impacts Skill Formation. arXiv:2601.20245v2, 1 February 2026. https://arxiv.org/abs/2601.20245 (section, figure and table numbers in this note refer to v2). Preregistration: https://osf.io/w49e7 (registered 9 June 2025, revisions begun 10 June and 5 August 2025; v1 of the preprint linked the project page, osf.io/pk6a5). Annotated transcripts: https://github.com/safety-research/how-ai-impacts-skill-formation.
+- Anthropic. (2026). How AI assistance impacts the formation of coding skills. 29 January 2026. https://www.anthropic.com/research/AI-assistance-coding-skills (source of the 50% and 67% group means and the "mostly junior" description, which the paper's Table 1 does not support).
 - Works cited above only as the paper describes them (Bowman et al., 2022; Handa et al., 2025; Tamkin et al., 2024; Lee et al., 2025) are listed in the paper and were not reread for this note.
