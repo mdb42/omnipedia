@@ -53,6 +53,14 @@ def precision_and_recall():
         lhs = 1 / (a / P + (1 - a) / R)
         rhs = (b2 + 1) * P * R / (b2 * P + R)
         assert abs(lhs - rhs) < 1e-12
+        print(f"  alpha={a}: beta={math.sqrt(b2):.3f}  alpha form {lhs:.4f}  beta form {rhs:.4f}")
+    check("alpha 0.2 gives F_2", 1 / (0.2 / P + 0.8 / R), 0.667)
+    check("alpha 0.8 gives F_0.5", 1 / (0.8 / P + 0.2 / R), 0.444)
+    # the thesis student's six Arctic documents (what-is-information-retrieval): B, C, D serve the need
+    for name, p, r in (("AND (A, B)", 1 / 2, 1 / 3), ("OR (A, B, C, E, F)", 2 / 5, 2 / 3)):
+        print(f"  Arctic {name}: P {p:.3f} R {r:.3f} F1 {f_beta(p, r):.3f} F0.5 {f_beta(p, r, 0.5):.3f}")
+    check("Arctic AND F1", f_beta(1 / 2, 1 / 3), 0.400)
+    check("Arctic OR F1", f_beta(2 / 5, 2 / 3), 0.500)
     # means of P and R
     print("  means: system           P      R      arith  geom   harm(F1)")
     for name, p, r in [("example", 0.4, 0.8), ("balanced", 0.5, 0.5), ("retrieve all", 0.002, 1.0),
