@@ -5,7 +5,15 @@ tags: evolutionary computation, genetic algorithms, representation, Gray code, b
 topic: genetic-algorithms
 ---
 
-A genetic algorithm in its classic form works on bit strings, but many problems are stated in real numbers: a temperature between 20.1 and 45.6 degrees, a coordinate between $-5.12$ and $5.12$. Before the algorithm can search such a space, each real variable has to be mapped to a block of bits, and the mapping decides which candidates are reachable, how finely the space is sampled, and which candidates a single mutation can reach from a given one. This article covers the standard binary mapping and its precision, the problem of Hamming cliffs that it creates, the Gray code that removes them, and what experiments show about the difference. It assumes the [[simple-genetic-algorithm|simple genetic algorithm]].
+In Goldberg's $x^2$ example the string 01101 simply meant the integer 13. Real problems are rarely so obliging. De Jong's sphere function asks for three coordinates, each a real number between $-5.12$ and $5.12$, and the minimum sits at zero. Under the usual code, the two 8-bit strings closest to zero differ in all eight bits. How should a real number be written as bits, and can the choice of code decide whether a genetic algorithm finds the minimum at all?
+
+Before a [[simple-genetic-algorithm|simple genetic algorithm]] can search a space of real numbers, each real variable has to be mapped to a block of bits. That mapping is the **encoding**. It decides three things:
+
+- which candidates are reachable at all;
+- how finely the space is sampled;
+- which candidates a single mutation can reach from a given one.
+
+First we set out the standard linear mapping, its precision, and how to choose the number of bits. Then we join several variables into one string. Next we meet the Hamming cliffs that the standard code creates, and the reflected Gray code that removes them. Finally we see what the literature and a 30-seed experiment on De Jong's functions found, and look at the alternative of not encoding real numbers in bits at all. The article assumes the simple genetic algorithm.
 
 ## Mapping an interval to bit strings
 
@@ -22,16 +30,22 @@ The step $\varepsilon$ is the **precision** of the encoding: the distance betwee
 Three worked examples, each computed and checked:
 
 - **Precision from length.** For $1 \le x \le 16$ with $n = 6$ bits, $\varepsilon = 15 / 63 = 0.238$ to three places. Truncating this to 0.23 understates the step.
-- **Precision for an 8-bit variable.** For $20.1 \le x \le 45.6$ with $n = 8$, $\varepsilon = 25.5 / 255 = 0.1$ exactly, so the 256 representable values are 20.1, 20.2, and so on up to 45.6.
-- **Decoding and encoding.** For $2 \le x \le 17$ with $n = 4$, $\varepsilon = 15 / 15 = 1$. The string 1010 is $k = 8 + 2 = 10$, which decodes to $x = 2 + 10 \times 1 = 12$. Going the other way, $x = 12$ gives $k = (12 - 2) / 1 = 10$, whose binary form is 1010. (A common slip writes 1100, which is 12, the value of $x$ rather than of $k$.)
+- **Precision for an 8-bit variable.** For $20.1 \le x \le 45.6$ with $n = 8$, $\varepsilon = 25.5 / 255 = 0.1$ exactly. So the 256 representable values are 20.1, 20.2, and so on up to 45.6.
+- **Decoding and encoding.** For $2 \le x \le 17$ with $n = 4$, $\varepsilon = 15 / 15 = 1$. The string 1010 is $k = 8 + 2 = 10$, which decodes to $x = 2 + 10 \times 1 = 12$. Going the other way, $x = 12$ gives $k = (12 - 2) / 1 = 10$, whose binary form is 1010. A common slip writes 1100, which is 12, the value of $x$ rather than of $k$.
 
-**Choosing the length.** To guarantee a precision of at most $\varepsilon$, the number of bits must satisfy $(U - L)/(2^n - 1) \le \varepsilon$, so
+**Choosing the length.** The formula for $\varepsilon$ runs backward too. To guarantee a precision of at most $\varepsilon$, the number of bits must satisfy $(U - L)/(2^n - 1) \le \varepsilon$, so
 
 $$n = \left\lceil \log_2\!\left(\frac{U - L}{\varepsilon} + 1\right) \right\rceil.$$
 
-On $[-5.12, 5.12]$, a precision of 0.01 needs $\lceil \log_2 1025 \rceil = 11$ bits, because 10 bits give $10.24 / 1023 = 0.01001$, just over the target. A precision of 0.001 needs 14 bits. Some authors divide by $2^n$ instead of $2^n - 1$, so that 10 bits on $[-5.12, 5.12]$ give a step of exactly 0.01 and the upper bound itself is not representable. De Jong (1975) discretized his test functions with a power of two of points on each axis, for example 1,024 points on $[-5.12, 5.12]$ at a nominal resolution of 0.01, as described in [[de-jong-test-functions-ga|a binary GA on De Jong's test functions]]. The two conventions differ only in whether $U$ is on the grid.
+**Check your understanding.** De Jong's interval $[-5.12, 5.12]$ has width 10.24. Are 10 bits enough for a precision of 0.01?
 
-When a variable takes a fixed set of values whose count is not a power of two, some bit patterns are left over. Whitley (1994) gives the example of a variable with exactly 1,200 values: it needs 11 bits, and $2^{11} - 1200 = 848$ of the patterns represent nothing. They must be given no evaluation or a worst-possible one, or mapped to legal values so that some values are represented twice; Whitley treats the choice as part of designing the evaluation function.
+Just barely not. Ten bits give $10.24 / 1023 = 0.01001$, a hair over the target. The formula asks for $\lceil \log_2 1025 \rceil = 11$ bits. A precision of 0.001 needs 14 bits.
+
+Some authors divide by $2^n$ instead of $2^n - 1$. Then 10 bits on $[-5.12, 5.12]$ give a step of exactly 0.01, and the upper bound itself is not representable. De Jong (1975) discretized his test functions with a power of two of points on each axis, for example 1,024 points on $[-5.12, 5.12]$ at a nominal resolution of 0.01, as described in [[de-jong-test-functions-ga|a binary GA on De Jong's test functions]]. The two conventions differ only in whether $U$ is on the grid.
+
+When a variable takes a fixed set of values whose count is not a power of two, some bit patterns are left over. Whitley (1994) gives the example of a variable with exactly 1,200 values. It needs 11 bits, and $2^{11} - 1200 = 848$ of the patterns represent nothing. They must be given no evaluation or a worst-possible one, or mapped to legal values so that some values are represented twice. Whitley treats the choice as part of designing the evaluation function.
+
+The sphere function has three variables, not one. How do several blocks share a string?
 
 ## Several variables
 
@@ -39,28 +53,45 @@ A candidate with several variables is encoded by concatenating their blocks. The
 
     10000010 10000011 01111101
 
-splits into $k = 130, 131, 125$, which decode to $x \approx (0.1004, 0.1405, -0.1004)$, with $\sum x_i^2 = 0.0399$. That was the best 8-bit solution the submitted report gave for F1.
+splits into $k = 130, 131, 125$. These decode to $x \approx (0.1004, 0.1405, -0.1004)$, with $\sum x_i^2 = 0.0399$. That was the best 8-bit solution the submitted report gave for F1.
 
-Concatenation has a consequence for crossover. One-point crossover cuts the string at a single position, so blocks that sit next to each other on the string are more likely to be inherited together than blocks at opposite ends. Whether that matters depends on whether the variables interact, a question taken up by the [[schema-theorem|schema theorem]].
+Concatenation has a consequence for crossover. One-point crossover cuts the string at a single position. So blocks that sit next to each other on the string are more likely to be inherited together than blocks at opposite ends. Whether that matters depends on whether the variables interact, a question taken up by the [[schema-theorem|schema theorem]].
+
+Crossover moves whole blocks; mutation changes single bits inside them. What does a single flip do to the number a block encodes?
 
 ## Hamming cliffs
 
-Bit-flip mutation at the usual low rates changes one bit or none in most offspring, so the candidates a mutation reaches most easily are those at **Hamming distance** 1, differing in a single bit. Under standard binary coding, Hamming distance and numerical distance can disagree badly. Adjacent integers can differ in every bit:
+Bit-flip mutation at the usual low rates changes one bit or none in most offspring. So the candidates a mutation reaches most easily are those at **Hamming distance** 1, differing in a single bit. Under standard binary coding, Hamming distance and numerical distance can disagree badly.
+
+**Check your understanding.** On the 8-bit grid of $[-5.12, 5.12]$, the two grid points closest to zero are $k = 127$ and $k = 128$. How many bits must flip to move from one to the other?
+
+All eight. Adjacent integers can differ in every bit:
 
 | $k$ | Binary | $x$ on the 8-bit grid of $[-5.12, 5.12]$ |
 |---|---|---|
 | 127 | 01111111 | $-0.020078$ |
 | 128 | 10000000 | $+0.020078$ |
 
-The two grid points closest to zero, where the sphere function has its minimum, are as far apart as two 8-bit strings can be. Moving from one to the other by mutation requires flipping all eight bits at once. Caruana and Schaffer (1988) called such a gap a **Hamming cliff**. Cliffs are not rare. Over all 255 pairs of adjacent integers on an 8-bit grid, 128 pairs differ in one bit, 64 in two, 32 in three, and so on, down to the single pair 127 and 128 that differs in all eight. The converse also holds: a single bit flip can move a long way. Flipping the leading bit of any string moves $k$ by 128, half the range.
+The two grid points closest to zero, where the sphere function has its minimum, are as far apart as two 8-bit strings can be. Caruana and Schaffer (1988) called such a gap a **Hamming cliff**.
 
-The pattern is easier to see on 5 bits. Adding 1 to $k$ flips the trailing run of ones to zeros and the 0 before it to a 1, so the number of bits that change is one more than the number of trailing ones in $k$. Half of all integers end in 0 and change one bit, a quarter end in 01 and change two, and so on, up to $k = 15$ (01111), whose successor 16 (10000) differs in all five.
+Cliffs are not rare. Over all 255 pairs of adjacent integers on an 8-bit grid:
 
-{{figure: adjacent-distance.svg | How many bits differ between the codes of $k$ and $k + 1$ on a 5-bit grid. Under standard binary (bars) the count follows a ruler pattern, with cliffs of four bits at 7 to 8 and 23 to 24 and of five bits at 15 to 16. Under the reflected Gray code (dashed line) every step is a single bit.}}
+- 128 pairs differ in one bit;
+- 64 differ in two;
+- 32 differ in three, and so on, halving each time;
+- the single pair 127 and 128 differs in all eight.
+
+The converse also holds: a single bit flip can move a long way. Flipping the leading bit of any string moves $k$ by 128, half the range.
+
+The pattern is easier to see on 5 bits. Adding 1 to $k$ flips the trailing run of ones to zeros and the 0 before it to a 1. So the number of bits that change is one more than the number of trailing ones in $k$. Half of all integers end in 0 and change one bit, and a quarter end in 01 and change two. The pattern continues up to $k = 15$ (01111), whose successor 16 (10000) differs in all five.
+
+{{figure: adjacent-distance.svg | How many bits differ between the codes of $k$ and $k + 1$ on a 5-bit grid. Under standard binary (bars) the count follows a ruler pattern; notice the cliffs of four bits at 7 to 8 and 23 to 24 and of five bits at 15 to 16. Under the reflected Gray code (dashed line) every step is a single bit.}}
+
+The dashed line in the figure is flat. What code achieves that?
 
 ## The reflected Gray code
 
-A **Gray code** orders the bit strings so that consecutive integers always differ in exactly one bit. The usual one, the **binary reflected Gray code**, takes its name from its construction: the $n$-bit list is the $(n-1)$-bit list with a 0 prefixed, followed by the same list in reverse order with a 1 prefixed. Frank Gray patented it for pulse code communication (Gray, 1953). For three bits:
+A **Gray code** orders the bit strings so that consecutive integers always differ in exactly one bit. The usual one is the **binary reflected Gray code**. It takes its name from its construction: the $n$-bit list is the $(n-1)$-bit list with a 0 prefixed, followed by the same list in reverse order with a 1 prefixed. Frank Gray patented it for pulse code communication (Gray, 1953). For three bits:
 
 | $k$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 |---|---|---|---|---|---|---|---|---|
@@ -75,9 +106,9 @@ The construction can be carried out by hand. Start from the 1-bit list 0, 1. Pre
 | 2 bits: 0 + (0, 1), then 1 + (1, 0) | 00, 01, 11, 10 |
 | 3 bits: 0 + (00, 01, 11, 10), then 1 + (10, 11, 01, 00) | 000, 001, 011, 010, 110, 111, 101, 100 |
 
-Each half of the list is a Gray code by the previous step, so consecutive entries within a half differ in one bit. At the join, the last entry of the first half and the first entry of the second half are the same $(n-1)$-bit string, with prefixes 0 and 1, so they too differ in one bit. Induction on $n$ gives the property for every length. The last entry, 100, also differs from the first, 000, in one bit, so the code is cyclic.
+Why does every step change exactly one bit? Here is the argument by induction on $n$. Each half of the list is a Gray code by the previous step, so consecutive entries within a half differ in one bit. At the join, the last entry of the first half and the first entry of the second half are the same $(n-1)$-bit string, with prefixes 0 and 1. So they too differ in one bit. The last entry, 100, also differs from the first, 000, in one bit, so the code is cyclic.
 
-**Conversion.** From binary $b_1 \dots b_n$ to Gray $g_1 \dots g_n$, keep the first bit and XOR each later bit with the one before it:
+**Conversion.** Listing the code is fine for 3 bits but not for 16. A formula converts directly. From binary $b_1 \dots b_n$ to Gray $g_1 \dots g_n$, keep the first bit and XOR each later bit with the one before it:
 
 $$g_1 = b_1, \qquad g_i = b_{i-1} \oplus b_i \quad (i = 2, \dots, n).$$
 
@@ -85,7 +116,7 @@ As an operation on integers, $g = k \oplus \lfloor k / 2 \rfloor$, that is, `k ^
 
 $$b_1 = g_1, \qquad b_i = b_{i-1} \oplus g_i, \quad \text{so} \quad b_i = g_1 \oplus g_2 \oplus \dots \oplus g_i.$$
 
-For example, $k = 10$ is 1010 in binary, and its Gray code is $1,\ 1 \oplus 0,\ 0 \oplus 1,\ 1 \oplus 0 = 1111$. Decoding 1111 gives $b = 1,\ 1 \oplus 1,\ 0 \oplus 1,\ 1 \oplus 1 = 1010$, back to 10. A 5-bit example, $k = 13$ (binary 01101), traced one position at a time in both directions:
+For example, $k = 10$ is 1010 in binary, and its Gray code is $1,\ 1 \oplus 0,\ 0 \oplus 1,\ 1 \oplus 0 = 1111$. Decoding 1111 gives $b = 1,\ 1 \oplus 1,\ 0 \oplus 1,\ 1 \oplus 1 = 1010$, back to 10. Here is a 5-bit example, Goldberg's $k = 13$ (binary 01101), traced one position at a time in both directions:
 
 | $i$ | $b_i$ | Encode: $g_i = b_{i-1} \oplus b_i$ | Decode: $b_i = g_1 \oplus \dots \oplus g_i$ |
 |---|---|---|---|
@@ -95,26 +126,34 @@ For example, $k = 10$ is 1010 in binary, and its Gray code is $1,\ 1 \oplus 0,\ 
 | 4 | 0 | $1 \oplus 0 = 1$ | $1 \oplus 1 = 0$ |
 | 5 | 1 | $0 \oplus 1 = 1$ | $0 \oplus 1 = 1$ |
 
-So 13 has the Gray code 01011, and decoding accumulates a running XOR of the Gray bits (each row's decode value is the previous row's value XOR $g_i$), recovering 01101. The rule has a simple reading: after the first bit, which is copied, a Gray bit is 1 exactly where the binary string changes value from the position before. In a GA, Gray coding changes only the step from bits to the integer $k$. The strings, the operators and the linear map from $k$ to $x$ stay the same.
+So 13 has the Gray code 01011. Decoding keeps a running XOR of the Gray bits: each row's decode value is the previous row's value XOR $g_i$, and the column recovers 01101. The rule has a simple reading. After the first bit, which is copied, a Gray bit is 1 exactly where the binary string changes value from the position before. In a GA, Gray coding changes only the step from bits to the integer $k$. The strings, the operators and the linear map from $k$ to $x$ stay the same.
 
-The cliff at the origin disappears: 127 and 128 have the Gray codes 01000000 and 11000000, one bit apart. What Gray coding does not do is make every one-bit move a small one. The eight integers one flip away from 127 are 126 and 128, its two grid neighbors, but also 0, 64, 96, 112, 120 and 124. Under binary they are 63, 95, 111, 119, 123, 125, 126 and 255. Both codes give each string $n$ neighbors spread over the whole range. Gray coding guarantees only that the two grid neighbors are among them.
+**What Gray coding fixes, and what it does not.** The cliff at the origin disappears: 127 and 128 have the Gray codes 01000000 and 11000000, one bit apart. What Gray coding does not do is make every one-bit move a small one. The eight integers one flip away from 127 are 126 and 128, its two grid neighbors, but also 0, 64, 96, 112, 120 and 124. Under binary they are 63, 95, 111, 119, 123, 125, 126 and 255. Both codes give each string $n$ neighbors spread over the whole range. Gray coding guarantees only that the two grid neighbors are among them.
 
-{{figure: one-flip-neighbors.svg | Every move a single bit flip can make on 5 bits. Each column shows the five integers reachable from string $k$. Squares mark moves to $k - 1$ or $k + 1$. Under binary (a) only 32 of the 160 moves are to a grid neighbor, and 15 and 16, the pair across the largest cliff, cannot reach each other. Under Gray (b) all 62 neighbor moves are present, on the two diagonals beside the main one, while the other moves still jump across the range.}}
+{{figure: one-flip-neighbors.svg | Every move a single bit flip can make on 5 bits. Each column shows the five integers reachable from string $k$. Squares mark moves to $k - 1$ or $k + 1$. Under binary (a) only 32 of the 160 moves are to a grid neighbor; notice that 15 and 16, the pair across the largest cliff, cannot reach each other. Under Gray (b) all 62 neighbor moves are present, on the two diagonals beside the main one, while the other moves still jump across the range.}}
+
+A cliff is a curiosity until it stops a search. Does it?
 
 ### A cliff that traps a local search
 
-A small example shows what a cliff does to a search that moves by single bit flips. Minimize $f(k) = (k - 15)^2$ over the 5-bit integers $0, \dots, 31$. On the grid the function has one minimum, $k = 15$, and falls steadily toward it from both sides. Under standard binary, 15 is 01111 and its successor 16 is 10000. The five one-flip neighbors of 16 are 0, 17, 18, 20 and 24, with $f$ values 225, 4, 9, 25 and 81, all worse than $f(16) = 1$. So 16 is a **local minimum** under binary coding: no single bit flip improves it, although it sits next to the global minimum on the grid. Under Gray coding, 16 is 11000 and 15 is 01000, one flip apart, and 16 is not a local minimum.
+A small example shows what a cliff does to a search that moves by single bit flips. Minimize $f(k) = (k - 15)^2$ over the 5-bit integers $0, \dots, 31$. On the grid the function has one minimum, $k = 15$, and falls steadily toward it from both sides.
 
-Steepest descent makes the difference concrete. Starting from a string, move to the best of its five one-flip neighbors as long as that neighbor is strictly better, and stop otherwise. Run from each of the 32 starting strings:
+**Check your understanding.** Under standard binary, 16 is 10000. Its five one-flip neighbors are 0, 17, 18, 20 and 24. Can a search that moves by single flips get from 16 to 15?
+
+Not by improving moves. The neighbors have $f$ values 225, 4, 9, 25 and 81, all worse than $f(16) = 1$. So 16 is a **local minimum** under binary coding: no single bit flip improves it, although it sits next to the global minimum on the grid. Under Gray coding, 16 is 11000 and 15 is 01000, one flip apart, and 16 is not a local minimum.
+
+Steepest descent makes the difference concrete, in the sense of [[hill-climbing|hill climbing]]. Starting from a string, move to the best of its five one-flip neighbors as long as that neighbor is strictly better, and stop otherwise. Run from each of the 32 starting strings:
 
 | Coding | Strict local minima | Starts ending at 15 | Starts ending at 16 |
 |---|---|---|---|
 | Standard binary | 15, 16 | 17 | 15 |
 | Reflected Gray | 15 | 32 | 0 |
 
-Under binary, nearly half of the starts, including every start from 16 to 27, end on the wrong side of the cliff. From 24 (11000), for instance, the best flip clears the second bit and lands on 16 (10000), where the search stops. Under Gray coding every start reaches 15; from 24 (Gray 10100) the path is 24, 23, 16, 15, each step a single flip. A genetic algorithm is not a steepest-descent search, but at low mutation rates its offspring are mostly one or two flips from their parents, and the same trap applies to it whenever crossover cannot supply the missing bits.
+Under binary, nearly half of the starts end on the wrong side of the cliff, including every start from 16 to 27. From 24 (11000), for instance, the best flip clears the second bit and lands on 16 (10000), where the search stops. Under Gray coding every start reaches 15. From 24 (Gray 10100) the path is 24, 23, 16, 15, each step a single flip.
 
-The example is one case of a general rule. Gray coding's guarantee that both grid neighbors are one flip away has a precise consequence. Every point that is a local minimum under one-bit-flip moves in the Gray-coded space is also a local minimum on the grid itself (with neighbors $k \pm 1$ in each variable), because its grid neighbors are among its Gray neighbors. Gray coding can add no local minima beyond those of the grid; it can only remove some. Standard binary offers no such guarantee. On Rosenbrock's function F2 with 8 bits per variable, a grid of 65,536 points, the counts of strict local minima are:
+A genetic algorithm is not a steepest-descent search. But at low mutation rates its offspring are mostly one or two flips from their parents. The same trap applies to it whenever crossover cannot supply the missing bits.
+
+**The general rule.** The example is one case of a general rule, which follows from Gray coding's guarantee that both grid neighbors are one flip away. Take a point that is a local minimum under one-bit-flip moves in the Gray-coded space. Its grid neighbors ($k \pm 1$ in each variable) are among its Gray neighbors, so it is also a local minimum on the grid itself. Gray coding can therefore add no local minima beyond those of the grid; it can only remove some. Standard binary offers no such guarantee. On Rosenbrock's function F2 with 8 bits per variable, a grid of 65,536 points, the counts of strict local minima are:
 
 | Neighborhood | Local minima |
 |---|---|
@@ -122,17 +161,38 @@ The example is one case of a general rule. Gray coding's guarantee that both gri
 | One bit flip, standard binary | 226 |
 | One bit flip, Gray | 61 |
 
-Binary coding more than doubles the number of local minima of the grid; Gray coding removes about 40 percent of them.
+Binary coding more than doubles the number of local minima of the grid; Gray coding removes about 40 percent of them. Each count belongs to a different [[fitness-landscapes|fitness landscape]] over the same points, because the neighborhood is part of the landscape.
+
+Fewer local minima on one function is suggestive. Does Gray coding win in general?
 
 ## What the literature found
 
-Caruana and Schaffer (1988) compared Gray and binary coding in genetic algorithms on function optimization problems and reported that Gray coding was generally better. They attributed the difference to Hamming cliffs, which make some moves between neighboring values hard under binary coding, and presented the cliff as one example of a hidden bias arising from the interaction between a representation and the operators that search it.
+Caruana and Schaffer (1988) compared Gray and binary coding in genetic algorithms on function optimization problems and reported that Gray coding was generally better. They attributed the difference to Hamming cliffs, which make some moves between neighboring values hard under binary coding. They presented the cliff as one example of a hidden bias that arises from the interaction between a representation and the operators that search it.
 
-Theory placed limits on the claim. Over all possible functions, Gray and binary encodings must perform the same on average, by the [[no-free-lunch-theorems|No Free Lunch theorems]], since each is just a relabeling of the same set of strings. Whitley (1999) made the trade-off precise. He defined a special class of functions that have the maximum possible number of local optima, proved that the reflected Gray code induces more optima than binary over that class, and concluded, from the No Free Lunch principle, that it induces fewer optima over all the remaining functions. Whitley's argument is that functions of limited complexity, with fewer than the maximum possible number of optima, are the ones worth optimizing, and over them Gray coding has the advantage on average. The result counts local optima under one-bit moves; it speaks most directly to search by mutation and local moves, and it does not promise that Gray coding wins on any particular function.
+**Check your understanding.** Gray and binary coding are both one-to-one relabelings of the same set of strings. Can either one be better than the other on average over all possible functions?
+
+No. By the [[no-free-lunch-theorems|No Free Lunch theorems]], any two such relabelings must perform the same when averaged over all functions. Any advantage on some functions is paid for on others.
+
+Whitley (1999) made the trade-off precise in three steps:
+
+1. He defined a special class of functions that have the maximum possible number of local optima.
+2. He proved that the reflected Gray code induces more optima than binary over that class.
+3. He concluded, from the No Free Lunch principle, that Gray coding induces fewer optima over all the remaining functions.
+
+Whitley's argument is that functions of limited complexity, with fewer than the maximum possible number of optima, are the ones worth optimizing. Over them Gray coding has the advantage on average. The result counts local optima under one-bit moves, so it speaks most directly to search by mutation and local moves. It does not promise that Gray coding wins on any particular function. Our own experiment shows why that caveat matters.
 
 ## An experiment on De Jong's F1 and F2
 
-The course's second assignment ran a binary GA on De Jong's functions, each configuration once. The script `tools/experiments/evolution/gray_coding.py` in the site repository repeats its GA with standard binary and Gray coding, 8 and 16 bits per variable, on F1 (the sphere, three variables on $[-5.12, 5.12]$) and F2 (Rosenbrock's function, two variables on $[-2.048, 2.048]$), with seeds 0 to 29. The GA is the assignment's: population 20, roulette-wheel selection on $1/(1 + f)$, two-point crossover with probability 0.9, bit-flip mutation at $1/L$, generational replacement without elitism, and the best value ever evaluated reported. Only the step from bits to integers differs between the two codings, so the binary runs at the assignment's budget repeat the 30-seed runs in [[de-jong-test-functions-ga|a binary GA on De Jong's test functions]] exactly. The tables give the median best value found, with the interquartile range, and $A$, the probability that a randomly chosen Gray run ends lower than a randomly chosen binary run (Vargha and Delaney, 2000); 0.5 means no difference.
+The course's second assignment ran a binary GA on De Jong's functions, each configuration once. The script `tools/experiments/evolution/gray_coding.py` in the site repository repeats its GA with standard binary and Gray coding, with seeds 0 to 29. The settings are:
+
+- **Functions:** F1, the sphere, three variables on $[-5.12, 5.12]$; and F2, Rosenbrock's function, two variables on $[-2.048, 2.048]$; each with 8 and 16 bits per variable.
+- **The GA:** the assignment's own. Population 20, roulette-wheel selection on $1/(1 + f)$, two-point crossover with probability 0.9, bit-flip mutation at $1/L$, and generational replacement without elitism. The best value ever evaluated is reported.
+
+Only the step from bits to integers differs between the two codings. So the binary runs at the assignment's budget repeat the 30-seed runs in [[de-jong-test-functions-ga|a binary GA on De Jong's test functions]] exactly. The tables give the median best value found, with the interquartile range. They also give $A$, the probability that a randomly chosen Gray run ends lower than a randomly chosen binary run (Vargha and Delaney, 2000); 0.5 means no difference.
+
+**Check your understanding.** The sphere's minimum sits exactly on the 8-bit cliff between 127 and 128. Before reading the tables, which coding would we expect to do better on F1?
+
+Gray, by the argument so far. The tables say otherwise, and the explanation after them is the most instructive part of the experiment.
 
 **The GA, 50 generations (1,000 evaluations):**
 
@@ -152,7 +212,7 @@ The course's second assignment ran a binary GA on De Jong's functions, each conf
 | F2 | 8 | 0.00403 [0.00180, 0.00712] | 0.00180 [0.00157, 0.0243] | 0.55 |
 | F2 | 16 | 0.0306 [0.00162, 0.0816] | 0.0162 [0.00182, 0.0669] | 0.55 |
 
-To separate the effect of the coding on mutation from everything else the GA does, the script also runs a **$(1+1)$ evolutionary algorithm**: a single string, mutated by bit flips at rate $1/L$, with the child kept if it is no worse.
+To separate the effect of the coding on mutation from everything else the GA does, the script also runs a **$(1+1)$ evolutionary algorithm**. It keeps a single string, mutates it by bit flips at rate $1/L$, and keeps the child if it is no worse.
 
 **The $(1+1)$ EA, 1,000 and 10,000 evaluations:**
 
@@ -164,20 +224,30 @@ To separate the effect of the coding on mutation from everything else the GA doe
 | F2 | 8 | 10,000 | 0.0107 [0.00227, 0.0821] | 0.00739 [0.00302, 0.0256] | 0.57 |
 | F2 | 16 | 10,000 | 0.110 [0.00650, 0.771] | 0.0192 [0.00429, 0.0431] | 0.73 |
 
-On F1 with 8 bits, and with 16 bits at 10,000 evaluations, every $(1+1)$ run under both codings ended at the best value the grid allows ($3 \times 0.020078^2 = 0.00121$ for 8 bits, $1.83 \times 10^{-8}$ for 16), so those rows are omitted.
+Two F1 rows are omitted: 8 bits at either budget, and 16 bits at 10,000 evaluations. There every $(1+1)$ run under both codings ended at the best value the grid allows, $3 \times 0.020078^2 = 0.00121$ for 8 bits and $1.83 \times 10^{-8}$ for 16.
 
 The results support Gray coding on one function and not on the other.
 
-- **On Rosenbrock's function, Gray coding helped**, modestly in the GA ($A$ between 0.55 and 0.62) and more clearly in the $(1+1)$ EA ($A$ near 0.7), where its interquartile ranges were several times narrower. This fits the count of local minima above: under binary coding, a mutation-driven search on F2 has almost four times as many places to stall.
-- **On the sphere, binary coding was as good or better.** In the GA at 1,000 evaluations, Gray runs ended higher ($A$ = 0.31 and 0.35); at 10,000 evaluations the difference had nearly vanished. In the $(1+1)$ EA with 16 bits, all 30 binary runs reached the grid's best point within 1,000 evaluations, against 6 of the 30 Gray runs. A likely reason is that the sphere suits binary coding despite its cliff. Within the half of the range where the leading bit is 1, all values are positive and $x^2$ grows with $k$, so turning any other 1 into a 0 improves fitness; within the other half, turning any 0 into a 1 does. Each variable then has a [[fitness-landscapes|fitness landscape]] with no local optima other than the two grid points beside zero, and within each half every bit can be set independently of the others. Gray coding reflects the order of the lower bits whenever a higher bit changes, which ties the right value of each bit to the bits above it. The minimum also sits at the cliff, so binary coding never needs to cross it: either of the two grid points beside zero is optimal.
+- **On Rosenbrock's function, Gray coding helped.** It helped modestly in the GA ($A$ between 0.55 and 0.62) and more clearly in the $(1+1)$ EA ($A$ near 0.7), where its interquartile ranges were several times narrower. This fits the count of local minima above: under binary coding, a mutation-driven search on F2 has almost four times as many places to stall.
+- **On the sphere, binary coding was as good or better.** In the GA at 1,000 evaluations, Gray runs ended higher ($A$ = 0.31 and 0.35); at 10,000 evaluations the difference had nearly vanished. In the $(1+1)$ EA with 16 bits, all 30 binary runs reached the grid's best point within 1,000 evaluations, against 6 of the 30 Gray runs.
 
-The sample is small, two functions and one GA, and the GA itself was limited more by its weak selection than by its representation. What the experiment shows is that a Hamming cliff matters when a search needs to cross it, and that Gray coding's advantage, as Whitley's result suggests, is an advantage on average over functions rather than on each of them.
+Why would the sphere favor the code with the cliff? A likely reason is that the sphere suits binary coding despite it. Within the half of the range where the leading bit is 1, all values are positive and $x^2$ grows with $k$. So turning any other 1 into a 0 improves fitness; within the other half, turning any 0 into a 1 does. Each variable then has a fitness landscape with no local optima other than the two grid points beside zero, and within each half every bit can be set independently of the others. Gray coding reflects the order of the lower bits whenever a higher bit changes. That ties the right value of each bit to the bits above it. The minimum also sits at the cliff, so binary coding never needs to cross it: either of the two grid points beside zero is optimal.
+
+The sample is small, two functions and one GA. The GA itself was limited more by its weak selection than by its representation. What the experiment shows is that a Hamming cliff matters when a search needs to cross it. Gray coding's advantage, as Whitley's result suggests, is an advantage on average over functions rather than on each of them.
+
+If the code itself can help or hurt, why encode real numbers in bits at all?
 
 ## Real-valued representation
 
-The alternative to encoding real variables in bits is not to encode them at all. A **real-valued** (floating-point) representation stores each variable as a number and uses operators defined on numbers: mutation adds a small random perturbation, often Gaussian, and recombination mixes parent values arithmetically or samples around them. Eiben and Smith (2015, ch. 4) treat binary, integer, real-valued, permutation and tree representations in turn, each with its own mutation and recombination operators, and describe Gray coding as a way to repair the mismatch between bit flips and numeric distance under binary coding.
+The alternative to encoding real variables in bits is not to encode them at all. A **real-valued** (floating-point) representation stores each variable as a number and uses operators defined on numbers. Mutation adds a small random perturbation, often Gaussian. Recombination mixes parent values arithmetically or samples around them. Eiben and Smith (2015, ch. 4) treat binary, integer, real-valued, permutation and tree representations in turn, each with its own mutation and recombination operators. They describe Gray coding as a way to repair the mismatch between bit flips and numeric distance under binary coding.
 
-Direct representation removes the decoding step and the precision limit, and puts mutation's step size under explicit control, which [[evolution-strategies|evolution strategies]] then adapt during the run. The standard real-valued operators, including blend crossover (BLX-$\alpha$) and simulated binary crossover, are described in [[crossover-and-mutation-operators|crossover and mutation operators]]. Binary strings remain the natural choice where the decisions really are binary, as in selecting a subset of items or features, and where the theory developed for bit strings is the object of study.
+Direct representation removes the decoding step and the precision limit. It also puts mutation's step size under explicit control, which [[evolution-strategies|evolution strategies]] then adapt during the run. The standard real-valued operators, including blend crossover (BLX-$\alpha$) and simulated binary crossover, are described in [[crossover-and-mutation-operators|crossover and mutation operators]]. Binary strings remain the natural choice where the decisions really are binary, as in selecting a subset of items or features. They also remain the object of study for the theory developed for bit strings.
+
+## What we have learned
+
+A real variable becomes bits through a linear map whose step, $(U - L)/(2^n - 1)$, sets the precision; 11 bits give 0.01 on De Jong's interval. Under standard binary, adjacent values can sit a whole string apart, as 127 and 128 do on the 8-bit grid. The reflected Gray code puts every pair of grid neighbors one flip apart. It can therefore never add local minima to the grid, and on Rosenbrock's function it cut them from 226 under binary to 61. In the 30-seed experiment Gray coding helped on Rosenbrock's function and hurt on the sphere, as No Free Lunch says some function must.
+
+The experiment also showed the assignment's GA held back by its selection more than by its code. The roulette wheel let selection pressure fade on OneMax in [[simple-genetic-algorithm|the simple genetic algorithm]], too. How strongly should selection favor the best, and what happens when it favors them too much? That is the subject of [[selection-pressure-and-premature-convergence|selection pressure and premature convergence]].
 
 ## References
 
