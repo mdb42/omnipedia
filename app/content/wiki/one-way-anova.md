@@ -89,7 +89,7 @@ $$F = \frac{s_B^2}{s_W^2}.$$
 
 To use it, its distribution when $H_0$ is true has to be known. For normal populations with a common variance, three facts give it.
 
-**1. $SSW/\sigma^2$ is chi-squared with $n - k$ degrees of freedom.** For a normal sample, $(n_i - 1)S_i^2/\sigma^2$ is chi-squared with $n_i - 1$ degrees of freedom, the fact behind Student's $t$ derived in [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]]. The groups are independent, and a sum of independent chi-squared variables is chi-squared with the degrees of freedom added, so $SSW/\sigma^2 = \sum_i (n_i - 1)S_i^2/\sigma^2$ has $\sum_i (n_i - 1) = n - k$ degrees of freedom. This holds whether or not $H_0$ is true.
+**1. $SSW/\sigma^2$ is chi-squared with $n - k$ degrees of freedom.** For a normal sample, $(n_i - 1)S_i^2/\sigma^2$ is chi-squared with $n_i - 1$ degrees of freedom, and independent chi-squared variables add; [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]] defines the chi-squared distribution and states both facts. The groups are independent, so $SSW/\sigma^2 = \sum_i (n_i - 1)S_i^2/\sigma^2$ has $\sum_i (n_i - 1) = n - k$ degrees of freedom. This holds whether or not $H_0$ is true.
 
 **2. Under $H_0$, $SSB/\sigma^2$ is chi-squared with $k - 1$ degrees of freedom.** When all means equal a common $\mu$, each $\bar{X}_i$ is normal with mean $\mu$ and variance $\sigma^2/n_i$, so the standardized means
 
@@ -101,7 +101,7 @@ $$\frac{SSB}{\sigma^2} = \frac{\sum_i n_i(\bar{X}_i - \mu)^2 - n(\bar{X} - \mu)^
 
 This is the squared length of $Z$ minus the squared length of its component along $u$, that is, the squared length of the part of $Z$ perpendicular to $u$. Rotate the coordinates so that $u$ becomes the first axis: if $Q$ is an orthogonal matrix whose first row is $u$, then $W = QZ$ has covariance matrix $QQ^{\mathsf{T}} = I$, so its components are again independent standard normal variables, $W_1 = u \cdot Z$, and $\lVert W\rVert^2 = \lVert Z\rVert^2$. Hence $SSB/\sigma^2 = W_2^2 + \cdots + W_k^2$, a sum of $k - 1$ independent squared standard normals: chi-squared with $k - 1$ degrees of freedom. One degree of freedom is lost to the grand mean, just as one is lost to the sample mean in an ordinary sample variance.
 
-**3. $SSB$ and $SSW$ are independent.** $SSB$ is a function of the group means only, and $SSW$ of the group variances only. Within a normal sample the mean and the variance are independent, and the groups are independent of each other, so the collection of means is independent of the collection of variances.
+**3. $SSB$ and $SSW$ are independent.** $SSB$ is a function of the group means only, and $SSW$ of the group variances only. Within a normal sample the mean and the variance are independent (the third fact in [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]]), and the groups are independent of each other, so the collection of means is independent of the collection of variances.
 
 A random variable of the form $(U/d_1)/(V/d_2)$, with $U$ and $V$ independent chi-squared variables on $d_1$ and $d_2$ degrees of freedom, has by definition the **$F$ distribution** with $d_1$ and $d_2$ degrees of freedom. Dividing the two chi-squared variables by their degrees of freedom,
 

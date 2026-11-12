@@ -45,11 +45,11 @@ The test statistic replaces $\sigma$ by $s_p$:
 
 $$t = \frac{(\bar{x}_1 - \bar{x}_2) - (\mu_1 - \mu_2)}{\sqrt{s_p^2\left(\dfrac{1}{n_1} + \dfrac{1}{n_2}\right)}}.$$
 
-Its distribution follows from the same three facts about normal samples that gave Student's $t$ in [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]]. For normal populations with a common $\sigma$:
+Its distribution follows from the three facts about normal samples, and the definitions of the chi-squared and $t$ distributions, in [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]]. Applied to two normal populations with a common $\sigma$, they give:
 
 1. $Z$ above, with $\sigma_1 = \sigma_2 = \sigma$, is standard normal.
-2. $(n_1 - 1)S_1^2/\sigma^2$ is chi-squared with $n_1 - 1$ degrees of freedom and $(n_2 - 1)S_2^2/\sigma^2$ is chi-squared with $n_2 - 1$; they are independent because the samples are, so their sum,
-$$V = \frac{(n_1 + n_2 - 2)S_p^2}{\sigma^2},$$
+2. $(n_1 - 1)S_1^2/\sigma^2$ and $(n_2 - 1)S_2^2/\sigma^2$ are independent chi-squared variables on $n_1 - 1$ and $n_2 - 1$ degrees of freedom. Independent chi-squared variables add, so
+$$V = \frac{(n_1 + n_2 - 2)S_p^2}{\sigma^2}$$
 is chi-squared with $n_1 + n_2 - 2$ degrees of freedom.
 3. Within each normal sample the mean is independent of the variance, and the samples are independent of each other, so $Z$ and $V$ are independent.
 
@@ -57,7 +57,7 @@ Dividing,
 
 $$\frac{Z}{\sqrt{V/(n_1 + n_2 - 2)}} = \frac{(\bar{X}_1 - \bar{X}_2) - (\mu_1 - \mu_2)}{\sigma\sqrt{1/n_1 + 1/n_2}} \cdot \frac{\sigma}{S_p} = t,$$
 
-the unknown $\sigma$ cancels, and $t$ is a standard normal variable divided by the square root of an independent chi-squared variable over its degrees of freedom: by definition, a $t$ distribution with $n_1 + n_2 - 2$ degrees of freedom. This is the **pooled two-sample $t$-test**, and it is exact for normal populations with equal variances at any sample sizes. The NIST/SEMATECH *e-Handbook of Statistical Methods* (§1.3.5.3) gives it in the same form.
+the unknown $\sigma$ cancels, and $t$ has the form that defines the $t$ distribution, here with $n_1 + n_2 - 2$ degrees of freedom. This is the **pooled two-sample $t$-test**, and it is exact for normal populations with equal variances at any sample sizes. The NIST/SEMATECH *e-Handbook of Statistical Methods* (§1.3.5.3) gives it in the same form.
 
 The $100(1-\alpha)\%$ confidence interval for $\mu_1 - \mu_2$ comes from the same pivot:
 
@@ -207,7 +207,7 @@ With 10 older and 40 younger adults the pooled test's error rate is almost three
 
 ### The F test and why it is discouraged
 
-The traditional procedure is to test the equality of the variances first, and then to pool if that test does not reject. The test usually used is the **$F$ test**: the NIST handbook (§1.3.5.9) defines it by the statistic $F = s_1^2/s_2^2$, which for normal populations with equal variances has an $F$ distribution with $n_1 - 1$ and $n_2 - 1$ degrees of freedom, and rejects equality when $F$ falls below the lower $\alpha/2$ point or above the upper one. For the men and women, $F = 331.27/420.85 = 0.787$ on 19 and 19 degrees of freedom, $p = 0.61$; for the age groups, $F = 591.04/114.63 = 5.156$ on 9 and 29 degrees of freedom, $p = 0.0007$.
+The traditional procedure is to test the equality of the variances first, and then to pool if that test does not reject. The test usually used is the **$F$ test**: the NIST handbook (§1.3.5.9) defines it by the statistic $F = s_1^2/s_2^2$, which for normal populations with equal variances has an $F$ distribution with $n_1 - 1$ and $n_2 - 1$ degrees of freedom (the ratio of two independent chi-squared variables, each over its degrees of freedom, defined in [[one-way-anova|One-Way Analysis of Variance]]), and rejects equality when $F$ falls below the lower $\alpha/2$ point or above the upper one. For the men and women, $F = 331.27/420.85 = 0.787$ on 19 and 19 degrees of freedom, $p = 0.61$; for the age groups, $F = 591.04/114.63 = 5.156$ on 9 and 29 degrees of freedom, $p = 0.0007$.
 
 Three problems make this a poor guide to choosing a $t$-test.
 

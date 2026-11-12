@@ -85,6 +85,48 @@ lets the reader see what the prose describes. Add them where they earn their pla
   with SVG in the site palette, work with keyboard and touch, and fit a 360 px screen. The same idea
   must also be explained in the prose, so the article stands without JavaScript.
 
+## Teaching structure (added after the November 2026 pilot)
+
+These rules add to "Building ideas" and "Language"; all earlier rules still hold.
+
+**Openings.** Open with the unit's running example in one or two sentences, and end the first paragraph with the question the article answers. Define the main term in the second paragraph, after the question. Every detail in the opening must be in the article's sources or scripts. A vivid opening is never a reason to add an unsourced anecdote.
+
+**Map.** After the opening, give the route in three to five short sentences ("First... Then... Finally..."). Name the prerequisite article in one sentence if the article assumes it.
+
+**Sections answer questions.** Each `##` section should answer a question the previous one raised. Where the link is not obvious, make the first or last sentence of a section a one-line bridge: a question ("Nine of the 100 intervals miss... so is something wrong?") or a return to the example ("Back to the health department."). A heading may be phrased as a question when the section answers exactly that question.
+
+**Intuition, then formalism, then check.** Before a derivation, state in plain words what it will show, in at most three sentences ("Here is the idea in one sentence...", "Here is the plan of the derivation"). Then derive, defining every symbol at or before first use, next to the formula. Then check the result on the running example with script numbers. Label long derivations in bold ("**The formal version.**") so a reader can skip and return.
+
+**Running example.** Use one or two datasets for the whole unit and refer back to them by name ("the board member", "the ten sleep patients"). A new example needs a reason the running one cannot serve.
+
+**Sentences.** Aim for a long-sentence share (over 30 words, as `tools.analysis inventory` counts it) of 8% or less and a mean of 14 to 18 words. Do not aim for zero long sentences: fragments of 8 words or fewer should stay near a fifth of all sentences or below. Split at "which" clauses, at semicolons joining separate claims, and at inline lists (make three or more parallel items a bulleted list). Lead each paragraph with its point.
+
+**Misconceptions.** Name the common misreading in the reader's own words, then resolve it with the running example. Add "**Check your understanding.**" moments wherever the reader can usefully predict a result before reading it: a bold label, a question the reader can actually attempt, and the answer in the next paragraph (the renderer has no collapsible blocks; do not use a blockquote, which renders as a muted aside). Err on the side of including them, up to about one per major section; a later pass will trim any that feel excessive for the audience.
+
+**Figures and captions.** A caption says what to notice in imperative or plain form ("Notice that...", "Read across the panels..."). If the point of a figure is in a region the eye cannot see (tails, small differences), add a magnified panel and label it with the script's numbers.
+
+**Closings.** End the body, before "In Python" and References, with a short section ("What we have learned") of one or two paragraphs: what the article established, and the question it leaves for the next article, with a link to it. The last article of a topic links to the first article of the next topic.
+
+**Voice.** "We" for the shared work of the article; no "you". An aside is allowed when it says why something is surprising or important, grounded in the content ("That may be surprising, given how skewed the population is"). No exclamation points or hype.
+
+**Canonical homes.** When a concept is first fully explained in a unit (in course order), that article is its home: give it the complete treatment, including the properties later articles need, and state at the top that later articles build on it. Later articles keep their page-specific derivation and replace restated definitions with a clause and a link ("independent chi-squared variables add; [[home|...]] defines the distribution"). Record consolidation-only edits in the ledger as `consolidate-1`, so `prose-1` coverage stays honest.
+
+**Depth and length.** Never cut a derivation, caveat, citation or number for readability; move it instead. Expect a pedagogical pass to add 10 to 20% to an article's words; more than that means the maps, bridges or closing are too long.
+
+### Checklist per page
+
+1. Is there an opening question?
+2. Is there a map?
+3. Does each section start or end with a bridge?
+4. Is there a plain-words intuition before every derivation?
+5. Is every derived result checked on the running example?
+6. Is at least one misconception named (with check moments where a prediction is natural)?
+7. Does every caption say what to notice?
+8. Is there a closing section with a next link?
+9. Is the long-sentence share ≤ 8%, words +≤ 20%, and are all numbers unchanged or re-run?
+10. Do the canonical links follow the overlap and terms output?
+11. Is lint unchanged?
+
 ## Sources and accuracy
 
 - The draft notes are Deep Research output with citations stripped and some weak sources. Treat their

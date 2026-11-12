@@ -67,6 +67,9 @@ for nn in (2, 3, 5, 10, 15, 20, 30, 50, 100, 1000):
 print(f'normal: z_0.95 = {sd.z(0.95):.3f}, z_0.975 = {sd.z(0.975):.3f}, z_0.995 = {sd.z(0.995):.3f}')
 print(f't_9 variance = 9/7 = {9 / 7:.4f}; P(|T_9| > 1.96) = {2 * (1 - sd.t_cdf(1.96, 9)):.4f}; '
       f'P(|T_4| > 1.96) = {2 * (1 - sd.t_cdf(1.96, 4)):.4f}')
+tails = {str(df): 2 * (1 - sd.t_cdf(1.96, df)) for df in (1, 4, 9)}
+tails['normal'] = 2 * (1 - sd.NormalDist().cdf(1.96))
+print('two-sided tail area beyond +/-1.96: ' + ', '.join(f'{k}: {v:.4f}' for k, v in tails.items()))
 
 print('\n=== Part 3: divisor n - 1 versus n (normal population, sigma^2 = 1, n = 5) ===')
 v1, v0 = [], []
@@ -136,5 +139,5 @@ sd.save(SLUG, {
     'grid': grid.tolist(),
     'pdf_normal': [math.exp(-g * g / 2) / math.sqrt(2 * math.pi) for g in grid],
     'pdf_t': {str(df): [sd.t_pdf(g, df) for g in grid] for df in (1, 4, 9)},
-    'NS': list(NS), 'coverage': cov,
+    'NS': list(NS), 'coverage': cov, 'tails': tails,
 })
