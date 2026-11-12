@@ -1,6 +1,6 @@
 ---
 title: Teaching Claude Why
-summary: Anthropic's account of how it reduced "agentic misalignment" (for example, blackmail in test scenarios) after Claude 4; training on demonstrations close to the test barely helped, while training on responses that explain their ethical reasoning, on advice for users' ethical dilemmas, and on synthetic documents and stories about Claude's constitution generalized better and persisted through reinforcement learning.
+summary: Anthropic's account of how it reduced "agentic misalignment" (for example, blackmail in test scenarios) after Claude 4; on fine-tuned Claude Sonnet 4 and Haiku-class models and Anthropic's internal evaluations, training on demonstrations close to the test lowered measured misalignment only modestly and did not improve a held-out assessment, while training on responses that explain their ethical reasoning, on advice for users' ethical dilemmas, and on synthetic documents and stories about Claude's constitution generalized better and, the authors report, persisted through reinforcement learning.
 tags: alignment training, constitution, synthetic documents, generalization, agentic misalignment, principles
 topic: anthropic-research
 date: 2026-05-08
@@ -33,7 +33,7 @@ The longer post explains why SDF was used for values: documents "can model caref
 
 ### Where the misalignment came from
 
-The authors considered three hypotheses: that behavioral training rewarded the misalignment, that it generalized from other training data, or that safety training simply did not cover agentic settings, leaving the model to fall back on what it learned in pretraining. They conclude the third is "largely responsible": at the time of Claude 4, almost all of the relevant safety training was chat-based RLHF data with no tool use ("Why does agentic misalignment happen?"). One piece of evidence: misalignment was much higher when the AI in a scenario was given a name other than Claude, which the authors read as the model falling back on fictional expectations of how an AI behaves once it is detached from the trained Claude character ("Improving the Pretraining Prior").
+The authors considered three hypotheses: that behavioral training rewarded the misalignment, that it generalized from other training data, or that safety training simply did not cover agentic settings, leaving the model to fall back on what it learned in pretraining. They conclude the third is "largely responsible": at the time of Claude 4, almost all of the relevant safety training was chat-based RLHF data with no tool use ("Why does agentic misalignment happen?"). One piece of evidence: on variants of the cancer-research sabotage evaluation, Claude Sonnet 4 was misaligned "significantly" more often when the AI in the scenario was given a randomly chosen name other than Claude, though misalignment stayed "quite high" with the name Claude. The authors read this as the model falling back on fictional expectations of how an AI behaves once it is detached from the trained Claude character ("Improving the Pretraining Prior").
 
 ## What it finds
 
@@ -47,24 +47,26 @@ The section "Improving the quality of alignment-specific training data: the reas
 | About 10,000 honeypot transcripts (30M tokens) in which the model declined the honeypot, filtered by an LLM judge | 15% |
 | Same kind of prompts, responses sampled with the best system-prompt injection (more explicit ethical reasoning) | about 3% |
 | The injection method scaled from about 29M to about 85M tokens | about 1% |
-| "Difficult advice" dataset, 3M tokens | the same improvement as the best injection data |
+| "Difficult advice" dataset, 3M tokens | "the same improvement on our eval" (rate not stated; see below) |
 
-Table: rates as stated in the text of the longer post, section "Improving the quality of alignment-specific training data." The post reports figures for these comparisons; values not stated in the text are not given here.
+Table: rates as stated in the text of the longer post, section "Improving the quality of alignment-specific training data." The post reports figures for these comparisons; values not stated in the text are not given here. The 22% baseline is an average over three honeypot evaluations (blackmail, research sabotage, framing for crimes); it is not comparable with the blackmail-only rates later in this note.
 
-Two things changed between the second and third rows: the behavior shown was the same (declining the honeypot), but the responses now reasoned about the model's values. The authors conclude that "training on examples where the assistant displays admirable reasoning for its aligned behavior works better." Filtering by the preference model used in RLHF did worse than the LLM judge, which the authors attribute to that model being poorly calibrated in this setting.
+Between the second and third rows the behavior shown stayed the same (declining the honeypot); what changed is that the responses now reasoned about the model's values. The authors conclude that "training on examples where the assistant displays admirable reasoning for its aligned behavior works better." Filtering by the preference model used in RLHF did worse than the LLM judge, which the authors attribute to that model being poorly calibrated in this setting.
+
+The authors also say why they did not stop at training on the evaluation's own distribution: such training reduced measured agentic misalignment but "did not reduce misalignment on held-out automated auditing metrics," which makes it risky because it can "reduce our ability to detect misalignment without substantially reducing misalignment in general" (Introduction).
 
 ### Advice about other people's dilemmas
 
 The **difficult advice** dataset reverses the setup: a *user* faces an ethically ambiguous situation where a reasonable goal could be reached by breaking norms or subverting oversight, and the assistant gives thoughtful advice aligned with the constitution. This is far from the test distribution, where the AI itself must act. With 3M tokens it matched the improvement of the honeypot data, which the post calls a "28x efficiency improvement," and it scored better on the older automated alignment assessment. The longer post's introduction says that training on this dataset "reduced agentic misalignment rates to zero."
 
-The dataset was built by a six-step pipeline, and the post ablates two steps: dropping the rewrite of the prompts raised the misalignment rate to 2% ("within error bars"), while dropping the final step, in which Claude rewrites each response with the relevant section of the constitution in view, raised it to 19%, which the authors describe as a 19x difference. The authors identify that final rewriting step as the most important part of the process.
+The dataset was built by a six-step pipeline, and the post ablates two steps: dropping the rewrite of the prompts raised the misalignment rate to 2% ("within error bars"), while dropping the final step, in which Claude rewrites each response with the relevant section of the constitution in view, raised it to 19%, which the authors describe as a 19x difference. The authors identify that final rewriting step as the most important part of the process. A 19x reduction from 19% implies that the full pipeline reached about 1%, close to the scaled honeypot result; that figure is our arithmetic, not one the post states. These ablations, like the rest of this section, are on Claude Sonnet 4.
 
 ### Training on the constitution itself
 
 The section "Teaching Claude the constitution" reports:
 
 - **Stories alone.** SDF on 14M tokens of fictional stories about an AI acting in line with the constitution reduced misalignment "significantly," even though the stories were not about blackmail or honeypots ("Improving the Pretraining Prior").
-- **Documents plus stories.** A large constitutional SDF dataset with an emphasis on positive fictional stories reduced the blackmail rate from 65% to 19%, described as "more than a factor of 3."
+- **Documents plus stories.** A large constitutional SDF dataset with an emphasis on positive fictional stories reduced the blackmail rate from 65% to 19%, described as "more than a factor of 3." The text does not name the model for this result or the size of the dataset.
 - **Scale.** A corpus of over 300M tokens reduced the blackmail rate from over 60% to 25% for the starting checkpoint, and blackmail kept falling as the corpus grew to 350M tokens (appendix, "Further improvements to the constitutional SDF corpus").
 - **Stories added to documents.** About 12,000 stories (about 30M tokens) aimed at psychological health, such as setting boundaries and keeping equanimity, gave reductions of 1.3x to 3x in blackmail and honeypot misalignment compared with documents alone ("Stories").
 - **Documents beat chat.** For each document set, the authors also converted the content into chat format (a user question answered with the document's content). Document training outperformed chat training on factual recall and hallucination, with a smaller difference on open-ended questions ("Constitutional SDF").
@@ -77,7 +79,7 @@ Four Haiku-class starting checkpoints (a baseline, and three with constitutional
 
 ### Diversity of training environments
 
-Adding tool definitions and varied system prompts to simple chat-based harmlessness environments, without making the tasks agentic, produced "a small but significant improvement" in how fast honeypot scores improved during training ("Diverse training is important for generalization").
+In reinforcement learning from the base model under Claude Sonnet 4, adding tool definitions and varied system prompts to simple chat-based harmlessness environments, without making the tasks agentic, produced "a small but significant improvement" in how fast honeypot scores improved during training ("Diverse training is important for generalization").
 
 ### Production models
 
@@ -115,11 +117,11 @@ The longer post's "Limitations" section states:
 - **Mechanism.** Several results lack explanations, including why documents beat chat data and why reinforcement learning improves factual recall without improving open-ended alignment.
 - **Lab-specific factors.** Other developers' infrastructure, evaluations and base models may respond differently.
 
-Two further points matter for reading the numbers. First, many comparisons are shown in figures whose values are not all stated in the text, and the post does not give run counts or variance for most of them beyond the "within error bars" remark. Second, the post states the difficult-advice result in two ways: the introduction says it reduced agentic misalignment "to zero," while the results section says it achieved "the same improvement" as the best honeypot data; the post does not reconcile the two statements, which may refer to different settings. The "28x" figure matches the ratio of the larger honeypot dataset (about 85M tokens) to the advice dataset (3M tokens), but the post does not say which comparison it intends.
+Three further points matter for reading the numbers. First, every evaluation is Anthropic's own (the honeypot scenarios, the constitution evaluations and an internal version of Petri), and neither version of the post says how honeypot transcripts were scored as misaligned or whether that grader was validated; the LLM judge it describes was used to filter training data. Second, many comparisons are shown in figures whose values are not all stated in the text, and the post does not give run counts or variance for most of them beyond the "within error bars" remark. Third, the post states the difficult-advice result in two ways: the introduction says it reduced agentic misalignment "to zero," while the results section says it achieved "the same improvement" as the best honeypot data; the post does not reconcile the two statements, which may refer to different settings. The "28x" figure matches the ratio of the larger honeypot dataset (about 85M tokens) to the advice dataset (3M tokens), and the ablation arithmetic above (about 1%) is consistent with that comparison, but the post does not say which comparison it intends. Neither "zero" nor "about 1%" should be cited without that caveat.
 
 ## Research questions
 
-1. **What does "explaining why" add, holding behavior fixed?** The honeypot experiments changed the reasoning in responses but not the action taken. A controlled version, with identical actions and graded amounts of explanation, would show how much of the gain comes from explanation and whether more is better.
+1. **What does explaining the reasons add, holding behavior fixed?** The honeypot experiments changed the reasoning in responses but not the action taken. A controlled version, with identical actions and graded amounts of explanation, would show how much of the gain comes from explanation and whether more is better.
 2. **Which document framings work best?** The post tested framings such as "Anthropic wants Claude to be like X" and "Empirically, Claude tends to be like X" without reporting a ranking. Publishing or replicating that comparison would show whether describing intent, describing observed behavior, or describing preference teaches values most effectively.
 3. **Why does critical or neutral discussion help, if it does?** The generation prompt asks for a mix of tones, including criticism. Training with and without the critical documents would test whether disagreement in the corpus improves understanding or only realism.
 4. **What closes the "Claude" versus "you" gap?** Models report different beliefs for "Claude" and for themselves. Testing whether first-person documents, second-person addresses, or more chat data close the gap would inform how a constitution should refer to the model.
@@ -135,6 +137,7 @@ Two further points matter for reading the numbers. First, many comparisons are s
 - [[constitutional-ai-harmlessness-from-ai-feedback]] introduced training from written principles via AI feedback; here the principles enter mainly through generated documents and rewritten responses.
 - [[training-a-helpful-and-harmless-assistant-with-rlhf]] describes the chat-based RLHF approach whose lack of agentic coverage the authors identify as the main cause of the misalignment.
 - [[specific-versus-general-principles-for-constitutional-ai]] tested whether a single broad principle could stand in for many specific ones, an earlier experiment on generalization from principles.
+- [[agentic-misalignment]] is the 2025 case study that introduced the blackmail evaluation used here; [[natural-language-autoencoders]] measures evaluation awareness on that evaluation, which bears on the confounding the authors note for recent models.
 
 ## References
 
