@@ -67,6 +67,7 @@ for lo, hi, lab in sc.AGE_GROUPS:
           f'(observed {c}/{c + d} = {c / (c + d):.4f})')
     out['age'].append(dict(label=lab, pre=p0, post_pos=pp, post_neg=pn))
     print(f'  own LR+ {(a / (a + c)) / (b / (b + d)):.1f} = {a / (a + c):.3f}/{b / (b + d):.4f}; own LR- {(c / (a + c)) / (d / (b + d)):.3f}')
+    print(f'  after a positive: probability gain {pp - p0:.3f}, probability ratio {pp / p0:.2f} (odds ratio {lrp[0]:.2f})')
 
 print('\n=== Part 3: interval likelihood ratios ===')
 bands = [(0, 5.7, 'below 5.7'), (5.7, 6.0, '5.7-5.9'), (6.0, 6.5, '6.0-6.4'), (6.5, 7.0, '6.5-6.9'),
