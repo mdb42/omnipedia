@@ -168,6 +168,25 @@ if __name__ == "__main__":
     print("  relevant ranks before -> after:", [(d, r0.index(d) + 1, r1.index(d) + 1) for d in rel])
     print("  AP", round(ap(r0, qrels[q]), 3), "->", round(ap(r1, qrels[q]), 3))
 
+    # 6. the unit's running queries: 185 (panel flutter) and 180 (scale height, the query of the
+    #    relevance-feedback article), with the first setting
+    for q in ("180", "185"):
+        r0 = bm25(queries[q])
+        r1, e1 = prf(queries[q])
+        top = r0[:10]
+        print(f"\nquery {q}: {' '.join(queries[q])}")
+        print("  top 10 before (doc, grade):", [(d, qrels[q].get(d, 0)) for d in top],
+              "relevant:", sum(1 for d in top if qrels[q].get(d, 0) > 0))
+        sc = expansion_scores(queries[q], top)
+        print("  expansion terms (term, summed tf/L, idf, score, in top 10, in relevant of top 10):")
+        for t in e1:
+            v, i, s = sc[t]
+            print(f"   {t:12s} {v:.4f} {i:.3f} {s:.3f} {sum(1 for d in top if d in postings[t])} "
+                  f"{sum(1 for d in top if d in postings[t] and qrels[q].get(d, 0) > 0)}")
+        rel = sorted((d for d, g in qrels[q].items() if g > 0), key=int)
+        print("  relevant ranks (doc, before, after):", [(d, r0.index(d) + 1, r1.index(d) + 1) for d in rel])
+        print("  AP", round(ap(r0, qrels[q]), 3), "->", round(ap(r1, qrels[q]), 3))
+
     out = Path(__file__).resolve().parent / "data"
     out.mkdir(exist_ok=True)
     (out / "prf.json").write_text(json.dumps({

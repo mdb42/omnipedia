@@ -6,36 +6,45 @@ type: topic
 course: csc-790
 ---
 
-Every retrieval system works with uncertainty. A query is a few words standing in for an information need the system cannot observe, and a document's index entry is a lossy summary of what it is about. Whether a given document will satisfy a given user is never known in advance. Probabilistic retrieval makes that uncertainty the starting point. [[boolean-model|Boolean retrieval]] asks whether a document *matches* a query, and the [[vector-space-model|vector space model]] asks how *similar* it is. Probabilistic retrieval asks how *likely* the document is to be relevant, and ranks by the answer.
+Cranfield query 185 asks for *experimental studies on panel flutter*. Of the collection's 1,400 aerodynamics abstracts, 542 contain at least one of its content words, and 9 are relevant. A search engine cannot know which 9 those are. It sees only words, which are imperfect evidence of what a document is about and what the user wants. What should a system do with that uncertainty?
 
-The theoretical anchor is the [[probability-ranking-principle|Probability Ranking Principle]], which shows that ranking by probability of relevance is optimal under stated conditions. The rest of the topic is the problem the principle leaves open: estimating that probability from evidence a system actually has. The [[binary-independence-model|Binary Independence Model]] estimates it from which query terms a document contains and turns the estimate into a sum of term weights. Along the way it explains inverse document frequency as the weight a term deserves when nothing is known about relevance. The [[two-poisson-model|2-Poisson model]] explains why term frequency should saturate, and [[okapi-bm25|Okapi BM25]] builds that saturation, together with document length normalization, into a ranking function that has remained a standard baseline for three decades. [[inference-network-model|Bayesian inference networks]] take a different route, representing the structure of a query, its phrases, alternatives, and weighted concepts, as a network through which evidence is combined.
+Probabilistic retrieval makes the uncertainty the starting point. [[boolean-retrieval|Boolean retrieval]] asks whether a document *matches* a query. The [[vector-space-model|vector space model]] asks how *similar* the two are. Probabilistic retrieval asks how *likely* the document is to be [[relevance|relevant]], and ranks by the answer.
 
-A thread runs through all of these models. Each one introduces an assumption it knows to be false, such as the independence of terms or the irrelevance of term counts, because the assumption makes the probabilities estimable. Each then succeeds or fails according to whether the assumption distorts the *ordering* of documents, which is all a ranking needs to get right. The topic ends with an experiment: the [[comparing-ranking-models|comparison article]] runs Boolean retrieval, TF-IDF, the BIM, and BM25 on the same test collection, showing how much each model's assumptions cost or gain in practice.
+Here is the route. First comes the probability the derivations need, and the [[probability-ranking-principle|Probability Ranking Principle]], which shows that ranking by probability of relevance is optimal under stated conditions. The rest of the topic is the problem the principle leaves open: estimating that probability from evidence a system actually has.
+
+- The [[binary-independence-model|Binary Independence Model]] estimates it from which query terms a document contains. The estimate becomes a sum of term weights. Along the way, inverse document frequency appears as the weight a term deserves when nothing is known about relevance.
+- The [[two-poisson-model|2-Poisson model]] explains why the effect of term frequency should level off.
+- [[okapi-bm25|Okapi BM25]] builds that saturation, together with document length normalization, into a ranking function. It has remained a standard baseline for three decades.
+- [[inference-network-model|Bayesian inference networks]] take a different route. They represent a query's structure (its phrases, alternatives and weighted concepts) as a network through which evidence is combined.
+
+Finally, the topic turns to relevance information supplied by a user or guessed by the system, and to implementing and comparing the models.
+
+A thread runs through all of these models. Each introduces an assumption it knows to be false, such as the independence of terms or the irrelevance of term counts, because the assumption makes the probabilities estimable. Each then succeeds or fails according to whether the assumption distorts the *ordering* of documents. The ordering is all a ranking needs to get right. Query 185 runs through the topic as the worked example. The [[comparing-ranking-models|comparison article]] closes it by running Boolean retrieval, TF-IDF, the BIM and BM25 on all 225 Cranfield queries. It shows what each model's assumptions cost or gain in practice.
 
 ## Articles
 
 ### Foundations
 
-- [[probability-for-information-retrieval|Probability for information retrieval]]: conditional probability, Bayes' rule, odds, log odds, and estimation, with the identities the derivations depend on.
-- [[probability-ranking-principle|The Probability Ranking Principle]]: why sorting by probability of relevance is optimal, the version with retrieval costs, and the assumptions that fail in practice.
+- [[probability-for-information-retrieval|Probability for information retrieval]]: if a document contains a good term, how likely is it to be relevant? Conditional probability and Bayes' rule worked as counts, odds and log odds, conditional independence tested on Cranfield's *panel* and *flutter*, and smoothing derived from a Beta prior.
+- [[probability-ranking-principle|The Probability Ranking Principle]]: why should documents be sorted by probability of relevance? A proof that the sorted order is best at every cutoff, the version with retrieval costs and where to stop, and an ambiguous query on which the principle fails.
 
 ### Models
 
-- [[binary-independence-model|The Binary Independence Model]]: documents as sets of terms, the derivation of the retrieval status value, the Robertson–Spärck Jones weight, and how IDF emerges.
-- [[two-poisson-model|The 2-Poisson model and eliteness]]: the model of term frequency behind BM25's saturation curve, tested on real term counts.
-- [[okapi-bm25|Okapi BM25]]: term frequency saturation, document length normalization, the IDF component, and tuning.
-- [[bm25f|BM25F]]: extending BM25 to documents with fields such as title, body, and anchor text, traced on this site's own search index.
-- [[inference-network-model|Bayesian inference networks]]: retrieval as inference over a network of documents, concepts, and queries, as in the INQUERY system.
+- [[binary-independence-model|The Binary Independence Model]]: how can the probability of relevance be computed from which terms a document contains? The derivation of the retrieval status value step by step, the Robertson–Spärck Jones weight on query 185 with and without judgments, and how IDF emerges.
+- [[two-poisson-model|The 2-Poisson model and eliteness]]: why should the tenth occurrence of a word count for less than the second? The model of term frequency behind BM25's saturation curve, fitted to real Cranfield term counts.
+- [[okapi-bm25|Okapi BM25]]: how can term counts and document length enter the BIM's weight without the 2-Poisson model's hidden parameters? The formula built in four steps, its saturation and length curves, query 185 scored by hand with the ties broken, and an interactive demo of $k_1$ and $b$.
+- [[bm25f|BM25F]]: how should a word in a title count compared with the same word in the body? Why adding per-field BM25 scores breaks saturation, the formula that combines fields first, and a trace on this site's own search index.
+- [[inference-network-model|Bayesian inference networks]]: can a probabilistic model take a structured query, with required words and weighted concepts? Operators derived from link matrices, INQUERY's term beliefs, and query 185 propagated through the network in two formulations.
 
 ### Using relevance information
 
-- [[relevance-feedback|Relevance feedback]]: Rocchio and Ide drawn in two dimensions, re-estimating term weights and expanding queries from documents a user has judged, with results on Cranfield.
-- [[pseudo-relevance-feedback|Pseudo-relevance feedback]]: assuming the top results are relevant, which queries gain and which lose, and how query drift happens.
+- [[relevance-feedback|Relevance feedback]]: how can a searcher's judgments of a few results become a better query? Rocchio and Ide drawn in two dimensions, the Robertson–Spärck Jones weight re-estimated on a real query, expansion terms chosen by offer weight, and fair evaluation on the residual collection over all of Cranfield.
+- [[pseudo-relevance-feedback|Pseudo-relevance feedback]]: what if the system assumes its own top results are relevant? Query 180's expansion recovered without a searcher, query 185 slightly harmed, gains and losses over all of Cranfield grouped by how good the first ranking was, tuning on held-out queries, and query drift traced on a real failure.
 
 ### In practice
 
-- [[implementing-bm25|Implementing BM25]]: a tested implementation over an inverted index, accumulators and pruning traced by hand, the effect of $k_1$ and $b$, and the variants that different systems compute under the same name.
-- [[comparing-ranking-models|Comparing ranking models]]: Boolean retrieval, TF-IDF, the BIM, and BM25 on the Cranfield collection, with precision-recall curves, per-query differences, significance tests, and parameter tuning.
+- [[implementing-bm25|Implementing BM25]]: how is BM25 computed cheaply, and is every "BM25" the same? A tested implementation traced by hand on the four Arctic sentences, upper-bound pruning that completes fewer than a tenth of the scores on Cranfield, the effect of $k_1$ and $b$, and the variants that share the name.
+- [[comparing-ranking-models|Comparing ranking models]]: does each model in the course beat the one before it, and by more than chance? Boolean retrieval, TF-IDF, the BIM and BM25 on all 225 Cranfield queries, with precision-recall curves, per-query differences, significance tests and fair tuning.
 
 ## Related topics
 

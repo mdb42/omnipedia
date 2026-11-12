@@ -1,7 +1,11 @@
 """Numbers for the implementing-bm25 article.
 
-1. The four-document example: postings, precomputed IDF and K_d, the accumulators after each
-   query term (term at a time), and a document-at-a-time pass with upper-bound pruning (top 1).
+1. The four Arctic sentences of search-engine-architecture, inverted-index and
+   computing-vector-scores, analyzed as there (lowercase, runs of letters, the eight-word stop
+   list, the original Porter stemmer in app/porter.py), with the query `arctic climate warming`:
+   postings, precomputed IDF and K_d, the accumulators after each query term (term at a time),
+   a document-at-a-time pass with upper-bound pruning (top 1), the article's BM25Index class run
+   on the same documents, and the original RSJ IDF of the query terms (negative above df = N/2).
 2. Cranfield: how many accumulators term-at-a-time scoring creates, and how much a MaxScore-style
    document-at-a-time evaluation (top 10) avoids, checked to return the same top 10.
 3. Cranfield: MAP and nDCG@10 of BM25 over a k1 x b grid on all 225 queries (descriptive, not
@@ -15,9 +19,59 @@ import json
 import math
 from pathlib import Path
 
-# ---------------------------------------------------------------- 1. the toy example
-TOY = {1: "new home sale top forecast".split(), 2: "home sale rise juli".split(),
-       3: "increas home sale juli".split(), 4: "juli new home sale rise".split()}
+# ---------------------------------------------------------------- 1. the Arctic sentences
+ARCTIC_TEXT = {
+    1: 'Arctic sea ice is declining as the climate warms.',
+    2: 'A warming climate threatens Arctic seabirds and their food.',
+    3: 'Climate models predict warmer winters in Europe.',
+    4: 'Seabirds of the Arctic: a field guide.',
+}
+ARCTIC_STOP = {'a', 'and', 'as', 'in', 'is', 'of', 'the', 'their'}
+
+
+def analyze(text):
+    import re
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'app'))
+    from porter import stem  # original Porter algorithm, as the site uses
+    return [stem(tok) for tok in re.findall(r'[a-z]+', text.lower()) if tok not in ARCTIC_STOP]
+
+
+TOY = {d: analyze(text) for d, text in ARCTIC_TEXT.items()}
+QUERY = analyze('arctic climate warming')
+
+
+class BM25Index:
+    """The article's implementation (its imports moved inside), run here on the same documents."""
+
+    def __init__(self, docs, k1=1.2, b=0.75):
+        """docs: {doc_id: list of analyzed terms}"""
+        from collections import Counter, defaultdict
+        self.k1, self.b = k1, b
+        self.N = len(docs)
+        self.postings = defaultdict(list)            # term -> [(doc_id, tf), ...]
+        lengths = {}
+        for doc_id, terms in docs.items():
+            lengths[doc_id] = len(terms)
+            for term, tf in Counter(terms).items():
+                self.postings[term].append((doc_id, tf))
+        avgdl = sum(lengths.values()) / self.N
+        # Everything that does not depend on the query is computed once, here.
+        self.norm = {d: k1 * (1 - b + b * L / avgdl) for d, L in lengths.items()}
+        self.idf = {t: math.log(1 + (self.N - len(p) + 0.5) / (len(p) + 0.5))
+                    for t, p in self.postings.items()}
+
+    def search(self, query_terms, k=10):
+        import heapq
+        from collections import defaultdict
+        scores = defaultdict(float)                  # accumulators, term at a time
+        for term in query_terms:
+            idf = self.idf.get(term)
+            if idf is None:
+                continue
+            for doc_id, tf in self.postings[term]:
+                scores[doc_id] += idf * tf * (self.k1 + 1) / (tf + self.norm[doc_id])
+        return heapq.nlargest(k, scores.items(), key=lambda item: item[1])
 
 
 def toy_index(docs, k1=1.2, b=0.75):
@@ -38,8 +92,11 @@ def contribution(idf, tf, K, k1=1.2):
 
 def toy_report():
     post, K, idf, avgdl = toy_index(TOY)
-    q = ["juli", "rise"]
+    q = QUERY
+    print("documents:", {d: ' '.join(v) for d, v in TOY.items()}, "lengths", {d: len(v) for d, v in TOY.items()})
+    print("query:", q, "all tf = 1:", all(c == 1 for p in post.values() for _, c in p))
     print("avgdl", avgdl, "K", {d: round(v, 4) for d, v in K.items()})
+    print("frequency factor tf=1:", {d: round(2.2 / (1 + v), 4) for d, v in K.items()})
     for t in q:
         print(t, "postings", post[t], "idf", round(idf[t], 4), "UB (k1+1)*idf", round(2.2 * idf[t], 4),
               "UB exact", round(max(contribution(idf[t], c, K[d]) for d, c in post[t]), 4))
@@ -63,6 +120,21 @@ def toy_report():
         if s > theta:
             theta, best = s, d
     print("top 1:", best, round(theta, 4))
+    # the article's class on the same documents must give the same scores
+    res = BM25Index(TOY).search(q)
+    print("BM25Index.search:", [(d, round(s, 4)) for d, s in res],
+          "agrees:", all(abs(s - acc[d]) < 1e-12 for d, s in res) and len(res) == len(acc))
+    N = len(TOY)
+    for t in q:
+        n = len(post[t])
+        print(f"original RSJ IDF of {t}: ln(({N} - {n} + 0.5)/({n} + 0.5)) = "
+              f"{math.log((N - n + 0.5) / (n + 0.5)):.4f}")
+    rsj = collections.defaultdict(float)
+    for t in q:
+        w = math.log((N - len(post[t]) + 0.5) / (len(post[t]) + 0.5))
+        for d, c in post[t]:
+            rsj[d] += contribution(w, c, K[d])
+    print("scores with the original RSJ IDF:", {d: round(v, 4) for d, v in sorted(rsj.items(), key=lambda x: -x[1])})
 
 
 # ---------------------------------------------------------------- 2 and 3: Cranfield
