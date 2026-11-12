@@ -167,3 +167,23 @@ if __name__ == '__main__':
         if g in tri:
             cand = biwords[g[:2]] & biwords[g[1:]]
             print(f'    {" ".join(g)}: candidates {len(cand)}, true {len(tri[g])}')
+
+    # The Arctic sentences of /wiki/inverted-index (tools/experiments/indexing/toy_index.py):
+    # positions count every word, stop words included; terms are Porter stems.
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'app'))
+    from porter import stem
+    arctic = {1: 'Arctic sea ice is declining as the climate warms.',
+              2: 'A warming climate threatens Arctic seabirds and their food.'}
+    arctic_stop = {'a', 'and', 'as', 'in', 'is', 'of', 'the', 'their'}
+    print('== Arctic d1, d2: positions of warm and climat')
+    for d, text in arctic.items():
+        toks = re.findall(r'[a-z]+', text.lower())
+        pos = defaultdict(list)
+        for i, tok in enumerate(toks, 1):
+            if tok not in arctic_stop:
+                pos[stem(tok)].append(i)
+        w, c = pos['warm'], pos['climat']
+        print(f'  d{d}: warm {w} climat {c}; phrase "warm climat" {phrase_merge(w, c)}; '
+              f'warm /1 climat {window_proximity(w, c, 1)}')
