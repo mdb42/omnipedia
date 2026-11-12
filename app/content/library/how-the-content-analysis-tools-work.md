@@ -18,11 +18,11 @@ The answer is a set of command-line tools in `tools/analysis/`. They read every 
 
 First comes what the tools share: one model of the site and the search engine's analysis of words. Then each tool in turn, with what it reports for the Porter article. Finally, what the tools found across the whole site, what has been done with it, and where they stop.
 
-Every number about the site on this page comes from `python -m tools.analysis all`, run on November 11, 2026, before this page and the search page were added. A run takes about a minute. The comparison of stems and stop lists comes from `tools/experiments/search/how-this-search-works.py`.
+Every number about the site on this page comes from `python -m tools.analysis all`, run on November 12, 2026. A run takes about a minute. The comparison of stems and stop lists comes from `tools/experiments/search/how-this-search-works.py`.
 
 ## One model of the site
 
-Every tool reads the same model, built by `tools/analysis/corpus.py`. It loads `app/wiki.py`, the module the server uses to read pages, directly from its file. It therefore sees exactly the frontmatter, rendered HTML and links that a reader sees, without starting the web application. Loading all pages takes about 11 seconds.
+Every tool reads the same model, built by `tools/analysis/corpus.py`. It loads `app/wiki.py`, the module the server uses to read pages, directly from its file. It therefore sees exactly the frontmatter, rendered HTML and links that a reader sees, without starting the web application. Loading all pages takes about 12 seconds.
 
 For each page the model records:
 
@@ -46,14 +46,14 @@ The **inventory** writes one row per page, with counts of words, sections, visua
 
 | Measure | Value |
 |---|---|
-| words | 2,570 |
-| sections | 13 |
+| words | 3,084 |
+| sections | 14 |
 | visuals | 2 (a figure and a demo) |
-| tables | 18 |
+| tables | 19 |
 | reference entries | 4 |
-| links in / out | 10 / 3 |
-| sentences | 111, mean 17.0 words |
-| sentences over 30 words | 9% |
+| links in / out | 13 / 5 |
+| sentences | 174, mean 13.5 words |
+| sentences over 30 words | 1% |
 
 The summary report then lists outliers, which is where a revision pass starts:
 
@@ -68,13 +68,13 @@ None of these lists includes the Porter article.
 
 The **links** tool builds the graph of page-to-page links. The entry points are the topic pages and the pages that the site's templates link by slug. From them the tool reports orphans (pages that nothing links to and that are not entry points) and pages that cannot be reached by following links. It also reports dead ends with no outgoing links, and planned links to pages not yet written. It checks each topic page against the articles that name it in their `topic:` field. It lists one-way links between articles of the same topic and counts links between courses and the library.
 
-In November 2026 the graph had 4,118 links among 469 pages and 54 entry points. It had no orphans, no unreachable pages and no dead ends, and 15 planned links to 3 unwritten pages. The Porter article is reached from 10 pages and links 3.
+In November 2026 the graph had 4,538 links among 471 pages and 56 entry points. It had no orphans, no unreachable pages and no dead ends, and 15 planned links to 3 unwritten pages. The Porter article is reached from 13 pages and links 5.
 
 ## Reading the references: refs
 
 The **refs** tool parses every entry in every References section into authors, year, title, venue, volume, issue, pages, DOI and links, and clusters the entries into cited works. Entries join a cluster when they share a DOI or arXiv identifier, or the same first author, year and main title. Each work keeps every way it has been written and the pages that cite it.
 
-Porter's 1980 paper is one work cited by four pages, written identically on all four. Elsewhere the clustering does real work. In November 2026 the tool found 2,451 entries naming 1,457 distinct works. It listed 43 pairs of works that may be the same, for a person to judge: the same first author with a similar title and a different year, or the same title under a different first author. The tool also matches in-text citations such as "(Porter, 1980)" to the same page's entries and reports citations with no entry and entries never cited. It is a heuristic, so its report is read rather than enforced. The clustered works are the data for a site-wide bibliography that is planned but not yet written.
+Porter's 1980 paper is one work cited by six pages, written identically on all six. Elsewhere the clustering does real work. In November 2026 the tool found 2,469 entries naming 1,462 distinct works. It listed 43 pairs of works that may be the same, for a person to judge: the same first author with a similar title and a different year, or the same title under a different first author. The tool also matches in-text citations such as "(Porter, 1980)" to the same page's entries and reports citations with no entry and entries never cited. It is a heuristic, so its report is read rather than enforced. The clustered works are the data for a site-wide bibliography that is planned but not yet written.
 
 ## Checking conventions: lint
 
@@ -84,7 +84,7 @@ The **lint** tool checks what a program can check. Findings come in three severi
 - **warn**, for a breach of a site convention: an em-dash, a word the style guide bans, a heading that skips a level, a missing References section, or two spellings of one term;
 - **info**, for something worth a look: a dollar sign written as currency, a nested list, raw HTML.
 
-Prose checks run with code and math masked and skip the References section, where cited titles keep their published wording. The spelling groups are in `tools/analysis/lint_terms.json`, and the report counts every form across the site, which is the evidence for choosing a house spelling. In November 2026 lint reported 64 findings. The 7 warnings were six pages using a second spelling of a term and one page without a References section. Of the 57 for information, 45 were dollar signs that stand for money.
+Prose checks run with code and math masked and skip the References section, where cited titles keep their published wording. The spelling groups are in `tools/analysis/lint_terms.json`, and the report counts every form across the site, which is the evidence for choosing a house spelling. In November 2026 lint reported 62 findings. The 7 warnings were six pages using a second spelling of a term and one page without a References section. Of the 55 for information, 45 were dollar signs that stand for money.
 
 ## The same explanation twice: overlap
 
@@ -102,11 +102,11 @@ Each pair of pages then falls into one of four categories:
 - **expected overlap**, such as a topic page summarizing its own article, the analogous theorems for groups and for rings in abstract algebra, or two pages describing the same dataset;
 - **weak matches**, resting on a few shared words.
 
-The Porter article has one partner, [[stemming-and-lemmatization|Stemming and Lemmatization]], classed as parallel. The match is between the two introductions, at a cosine of 0.62, and its strongest shared words are *porter*, *lemmatizer*, *stemming*, *stemmer* and *algorithm*. Each introduction describes what its own article covers and names the other. This is a borderline case rather than an idea explained twice, and the two pages already link each other. A reviewer reading the pair would leave both as they are. Such calls are common. In a manual reading of 40 randomly sampled parallel pairs, about 26 were the same idea explained twice, 8 were borderline and 6 were not overlap at all.
+The Porter article has three partners: a weak match and two classed as parallel, one of them [[stemming-and-lemmatization|Stemming and Lemmatization]]. That match is between the two introductions, at a cosine of 0.50, and its strongest shared words are *warm*, *warmer*, *stemmer*, *porter* and *lemmatizer*. Each introduction opens on the same Arctic sentences from the architecture article and names the other page. This is a borderline case rather than an idea explained twice, and the two pages already link each other. A reviewer reading the pair would leave both as they are. Such calls are common. In a manual reading of 40 randomly sampled parallel pairs, about 26 were the same idea explained twice, 8 were borderline and 6 were not overlap at all.
 
 **Check your understanding.** A paragraph of 40 words is copied into the middle of a 200-word paragraph on another page. Which of the two shingle measures flags the copy, and why does the other one miss it?
 
-Containment flags it. The short paragraph has 36 shingles, and nearly all of them are shared, so containment, which divides by the smaller set, is close to 1. The Jaccard coefficient divides by the union, about 196 shingles from the longer paragraph, so it stays near 0.18, below the threshold. Of the 3 near-duplicates found in November 2026, two were caught by containment alone. One is a pair between [[binary-independence-model|the binary independence model]] and [[boolean-model|the Boolean model]], with a Jaccard coefficient of 0.23 and a containment of 0.52.
+Containment flags it. The short paragraph has 36 shingles, and nearly all of them are shared, so containment, which divides by the smaller set, is close to 1. The Jaccard coefficient divides by the union, about 196 shingles from the longer paragraph, so it stays near 0.18, below the threshold. Of the 3 near-duplicates found in November 2026, two were caught by containment alone. One is a pair between [[binary-independence-model|the binary independence model]] and [[boolean-model|the Boolean model]], with a Jaccard coefficient of 0.20 and a containment of 0.52.
 
 ## Finding the terms: terms
 
@@ -121,26 +121,26 @@ Each candidate is normalized for case, plurals, hyphens and the spelling groups 
 
 For each term the tool chooses a canonical page. It prefers a page titled or tagged with the term, then the strongest definition, then the page that comes earliest in course order. It then lists the pages that use the term without linking any page that defines it, as candidate links. A term with a defining sentence that is used or defined on at least two pages becomes a glossary candidate. A single word needs stronger evidence, such as a page titled with it.
 
-The word *stem* shows how the choice is made. Both the Porter article and Stemming and Lemmatization bold it, and neither is titled with it. The tool therefore chooses Stemming and Lemmatization, the earlier page in the course's reading order. In November 2026 the tool found 8,389 terms, 746 of them glossary candidates, and 790 candidate links. Its draft glossary, one candidate per line with a definition and a source page, is the raw material for a glossary page that is planned but not yet written.
+The word *stem* shows how the choice is made. Both the Porter article and Stemming and Lemmatization bold it, and neither is titled with it. The tool therefore chooses Stemming and Lemmatization, the earlier page in the course's reading order. In November 2026 the tool found 9,015 terms, 792 of them glossary candidates, and 750 candidate links. Its draft glossary, one candidate per line with a definition and a source page, is the raw material for a glossary page that is planned but not yet written.
 
 ## Recording the review
 
-The review itself is tracked in `docs/review-ledger.tsv`, a plain table with one row per page per review pass. Each row holds the date, the page, the pass, the reviewer, the checks made, a verdict and notes. Rows are written with `python -m tools.analysis ledger add`, and `ledger coverage` reports which pages a pass has reached. Git keeps the table's history. At the time of writing the ledger holds only its header: the site-wide review it is meant to record has not started.
+The review itself is tracked in `docs/review-ledger.tsv`, a plain table with one row per page per review pass. Each row holds the date, the page, the pass, the reviewer, the checks made, a verdict and notes. Rows are written with `python -m tools.analysis ledger add`, and `ledger coverage` reports which pages a pass has reached. Git keeps the table's history. On November 12, 2026, a prose pass had reached 242 of the 471 pages, and a consolidation pass 10.
 
 ## What the tools found
 
-The run of November 11, 2026, before this page and the search page were added, gave:
+The run of November 12, 2026 gave:
 
 | Tool | What it finds | In November 2026 |
 |---|---|---|
-| inventory | words, sections, visuals, code, math, references and reading statistics per page, and outliers | 469 pages, 1,171,271 words |
-| links | orphans, pages unreachable from the entry points, dead ends, planned links, links between courses | 4,118 links, no orphans, no dead ends, 15 planned links |
-| refs | every References entry parsed and clustered into cited works, with possible duplicates and in-text citations without entries | 2,451 entries, 1,457 works, 43 possible duplicates |
-| lint | broken assets and shortcodes, the style guide's banned words and house spellings, heading structure | 64 findings: 7 warnings, 57 for information |
-| overlap | the same concept explained on more than one page | 456 page pairs, 235 of them parallel explanations |
-| terms | glossary and keyword candidates, defining sentences, canonical pages, missing links | 8,389 terms, 746 glossary candidates, 790 candidate links |
+| inventory | words, sections, visuals, code, math, references and reading statistics per page, and outliers | 471 pages, 1,296,772 words |
+| links | orphans, pages unreachable from the entry points, dead ends, planned links, links between courses | 4,538 links, no orphans, no dead ends, 15 planned links |
+| refs | every References entry parsed and clustered into cited works, with possible duplicates and in-text citations without entries | 2,469 entries, 1,462 works, 43 possible duplicates |
+| lint | broken assets and shortcodes, the style guide's banned words and house spellings, heading structure | 62 findings: 7 warnings, 55 for information |
+| overlap | the same concept explained on more than one page | 583 page pairs, 302 of them parallel explanations |
+| terms | glossary and keyword candidates, defining sentences, canonical pages, missing links | 9,015 terms, 792 glossary candidates, 750 candidate links |
 
-The reports have already driven one consistency pass over the pages. They are meant to feed a site-wide review, a glossary and a bibliography, all three still planned.
+The reports have already driven one consistency pass over the pages. They feed the site-wide review, now under way, and are meant to feed a glossary and a bibliography, both still planned.
 
 ## Limits
 
