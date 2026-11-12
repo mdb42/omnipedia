@@ -5,48 +5,70 @@ tags: evolution strategies, evolutionary computation, self-adaptation, step-size
 topic: evolution-strategies
 ---
 
-The [[one-fifth-success-rule|(1+1)-ES with the 1/5 success rule]] adjusts its step size by an external rule: count successes, compare with one fifth, multiply or divide. The rule works for one parent and one offspring, but it says nothing about what to do with a population, and it adapts a single number. A different idea is to make the step size part of each individual. An offspring inherits its parent's step size, mutates it, and then uses the mutated value to mutate its own position. Selection then acts on positions only, but an individual whose step size was well chosen tends to land on a better position, so good step sizes survive with the positions they produced. Nothing outside the population decides what the step size should be.
+Start the ten-dimensional sphere run of the [[one-fifth-success-rule|1/5 success rule]] again, from the same point, $f = 16.6391$, with the same step size, $\sigma = 1.2$. This time the parent makes ten offspring, and each one first multiplies the step size by its own random factor, then uses the result to mutate its position. In the first generation every offspring was worse than the parent. Yet the best of them carried a step size of 0.985, smaller than the parent's, and it became the new parent. Selection only ever compared positions. Can it really tune a step size it never looks at, and what kind of selection does that best?
 
-This is **self-adaptation**, and it is the standard way of controlling mutation in population-based evolution strategies (Beyer and Schwefel, 2002, §4.2). This article describes the population strategies in which it operates, the $(\mu + \lambda)$ and $(\mu, \lambda)$ selection schemes and the recombination operators of evolution strategies; then self-adaptation of one step size, of $n$ step sizes and of a full rotation; then why it works better with comma selection; and finally cumulative step-size adaptation, the derandomized alternative that led to [[cma-es|CMA-ES]]. An experiment on a sphere and an ill-conditioned ellipsoid measures how close each method comes to the best step size.
+The idea is **self-adaptation**: the step size is part of each individual, inherited and mutated along with the position. An individual whose step size was well chosen tends to land on a better position, so good step sizes survive with the positions they produced. Nothing outside the population decides what the step size should be. Self-adaptation is the standard way of controlling mutation in population-based evolution strategies (Beyer and Schwefel, 2002, §4.2). This article is the topic's home for four things: the $(\mu/\rho \overset{+}{,} \lambda)$ notation, read "mu slash rho plus or comma lambda"; plus and comma selection; the recombination operators of evolution strategies; and self-adaptation. [[cma-es|CMA-ES]] builds on all of them. It assumes the [[one-fifth-success-rule|(1+1)-ES]], its normalized step size $\sigma^* = \sigma n / R$ and the evolution window.
+
+First we define the population strategies: $\mu$ parents, $\lambda$ offspring, plus and comma selection, and recombination. Then we self-adapt one step size, work one generation by hand, and extend the idea to $n$ step sizes and to rotations. Next we measure why comma selection helps the step size adapt, and meet cumulative step-size adaptation, the derandomized alternative. Finally an experiment on the sphere, an ill-conditioned ellipsoid and a noisy sphere measures how close each method comes to the best step size.
 
 ## Plus and comma selection
 
-Evolution strategies are described by the notation $(\mu/\rho \overset{+}{,} \lambda)$, read "mu slash rho plus or comma lambda" (Beyer and Schwefel, 2002, §3.1). There are $\mu$ parents. Each of the $\lambda$ offspring is produced from $\rho$ parents chosen at random, by recombination followed by mutation; $\rho = 1$ means no recombination, and the strategy is then written $(\mu + \lambda)$ or $(\mu, \lambda)$. Parent choice is random and does not depend on fitness, unlike the parent selection of a [[selection-pressure-and-premature-convergence|genetic algorithm]]. All the selection happens afterwards, deterministically, as truncation:
+Evolution strategies are described by the notation $(\mu/\rho \overset{+}{,} \lambda)$, read "mu slash rho plus or comma lambda" (Beyer and Schwefel, 2002, §3.1). There are $\mu$ (mu) parents and $\lambda$ (lambda) offspring. Each offspring is produced from $\rho$ parents chosen at random, by recombination followed by mutation. With $\rho = 1$ there is no recombination, and the strategy is then written $(\mu + \lambda)$ or $(\mu, \lambda)$. Parent choice is random and does not depend on fitness, unlike the parent selection of a [[selection-pressure-and-premature-convergence|genetic algorithm]]. All the selection happens afterwards, deterministically, as truncation:
 
 - **Plus selection**, $(\mu + \lambda)$: parents and offspring are pooled, and the best $\mu$ of the $\mu + \lambda$ become the next parents. The best individual found so far is never lost, so the strategy is elitist, and a parent can survive indefinitely.
-- **Comma selection**, $(\mu, \lambda)$: only the $\lambda$ offspring compete, and the best $\mu$ of them become the next parents. The old parents are discarded however good they were. This requires $\mu < \lambda$; with $\mu = \lambda$ every offspring would be selected and the population would perform a random walk.
+- **Comma selection**, $(\mu, \lambda)$: only the $\lambda$ offspring compete, and the best $\mu$ of them become the next parents. The old parents are discarded however good they were. This requires $\mu < \lambda$. With $\mu = \lambda$ every offspring would be selected and the population would perform a random walk.
 
-Schwefel introduced both in his dissertation of 1975, which compared evolution strategies with classical numerical optimization methods (Beyer and Schwefel, 2002, §2.3; see [[history-of-evolutionary-computation|history of evolutionary computation]]). Comma selection was met with skepticism at first, since it can throw away better solutions. Beyer and Schwefel summarize the trade-off: a plus strategy is easier to make converge, and its worst failure is premature stagnation when the mutation strength becomes too small; a comma strategy can diverge, especially when the mutation strength is too large. Their reason for accepting that risk is the subject of a section below. The general [[what-is-evolutionary-computation|evolutionary algorithm loop]] uses the same two schemes as survivor selection.
+**Check your understanding.** In a $(1,10)$-ES, all ten offspring of a generation are worse than their parent. Which individual is the next parent? And in a $(1+10)$-ES?
+
+Under comma selection the best of the ten offspring becomes the parent, although it is worse than the old one. The search moves backward for a generation, as it did in the opening example. Under plus selection the old parent survives unchanged.
+
+Schwefel introduced both schemes in his dissertation of 1975, which compared evolution strategies with classical numerical optimization methods (Beyer and Schwefel, 2002, §2.3; see [[history-of-evolutionary-computation|history of evolutionary computation]]). Comma selection was met with skepticism at first, since it can throw away better solutions. Beyer and Schwefel summarize the trade-off:
+
+- a plus strategy is easier to make converge, and its worst failure is premature stagnation when the mutation strength becomes too small;
+- a comma strategy can diverge, especially when the mutation strength is too large.
+
+Why accept that risk? The answer concerns the step sizes, and it is the subject of a section below. The general [[what-is-evolutionary-computation|evolutionary algorithm loop]] uses the same two schemes as survivor selection.
 
 ## Recombination
 
-Recombination in evolution strategies produces one offspring from $\rho$ parents (Beyer and Schwefel, 2002, §3.4). The two standard forms apply to object variables and strategy parameters alike:
+With more than one parent, offspring can combine them. Recombination in evolution strategies produces one offspring from $\rho$ parents (Beyer and Schwefel, 2002, §3.4). The two standard forms apply to object variables and strategy parameters alike:
 
 - **Discrete** (or **dominant**) recombination copies each component from a parent chosen at random for that component. With $\rho = 2$, it is uniform crossover on real vectors.
 - **Intermediate** recombination takes the mean of the $\rho$ parents, component by component. With $\rho = \mu$ every offspring starts from the same point, the centroid of the parents, and the strategy is written $(\mu/\mu_I, \lambda)$ or, as below, simply $(\mu/\mu, \lambda)$.
 
 For example, with parents $(1.0, 4.0)$, $(2.0, 0.0)$ and $(3.0, 2.0)$, intermediate recombination gives $(2.0, 2.0)$ for every offspring, while discrete recombination might give $(3.0, 4.0)$ for one and $(1.0, 0.0)$ for the next.
 
-Why averaging helps is explained by Beyer's **genetic repair** effect (Beyer, 1995; Beyer and Schwefel, 2002, §3.4.2). Split each selected mutation into a component along the direction of improvement and a component perpendicular to it. Selection makes the useful components agree; the perpendicular components are nearly independent, and averaging $\mu$ of them shrinks their length by a factor of about $\sqrt{\mu}$. The harmful parts of the mutations cancel and the useful part remains, which allows larger mutations. On the sphere, Beyer and Schwefel (2002, §5.3.1.2) report that intermediate $(\mu/\mu)$ recombination gives the best progress per generation of the strategies they compare. Per function evaluation, however, the $(1+1)$-ES remains the most efficient on the sphere, and the $(\mu/\mu, \lambda)$-ES only approaches it asymptotically for large $n$ and $\lambda$. [[crossover-and-mutation-operators|Crossover and mutation operators]] describes the real-valued crossovers used in genetic algorithms, which grew from the same problem.
+Why should averaging help? Beyer's **genetic repair** effect explains it (Beyer, 1995; Beyer and Schwefel, 2002, §3.4.2). Recall from the [[one-fifth-success-rule|1/5 rule article]] that almost all of a random step is sideways. Split each selected mutation into a component along the direction of improvement and a component perpendicular to it. Selection makes the useful components agree. The perpendicular components are nearly independent, and averaging $\mu$ of them shrinks their length by a factor of about $\sqrt{\mu}$. The harmful parts of the mutations cancel and the useful part remains, which allows larger mutations.
+
+On the sphere, Beyer and Schwefel (2002, §5.3.1.2) report that intermediate $(\mu/\mu)$ recombination gives the best progress per generation of the strategies they compare. Per function evaluation, however, the $(1+1)$-ES remains the most efficient on the sphere. The $(\mu/\mu, \lambda)$-ES only approaches it asymptotically for large $n$ and $\lambda$. [[crossover-and-mutation-operators|Crossover and mutation operators]] describes the real-valued crossovers used in [[genetic-algorithms|genetic algorithms]], which grew from the same problem.
 
 ## Self-adapting one step size
 
-An individual is now a pair $(\mathbf{x}, \sigma)$. To create an offspring from the (recombined) parent:
+Now the step size joins the genome. An individual is a pair $(\mathbf{x}, \sigma)$. To create an offspring from the (recombined) parent:
 
 1. Mutate the step size: $\tilde{\sigma} = \sigma \exp(\tau \, \xi)$, with $\xi \sim \mathcal{N}(0, 1)$.
 2. Mutate the position with the new step size: $\tilde{\mathbf{x}} = \mathbf{x} + \tilde{\sigma} \, \mathbf{z}$, with $\mathbf{z} \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$.
 
-The order matters. The step size must be mutated first, so that the step size an offspring carries is the one that produced its position, and selection on the position is evidence about that step size (Beyer and Schwefel, 2002, §3.1).
+The order matters. The step size must be mutated first, so that the step size an offspring carries is the one that produced its position. Selection on the position is then evidence about that step size (Beyer and Schwefel, 2002, §3.1).
 
-The mutation of $\sigma$ is multiplicative, for two reasons Beyer and Schwefel (2002, §4.2.2) give. A standard deviation must stay positive, which an additive change cannot guarantee. And the right step size scales with the distance to the optimum, so in a well-adapted run $\sigma$ should change by a constant factor per generation, not by a constant amount. On a logarithmic scale the rule is $\ln \tilde{\sigma} = \ln \sigma + \tau \xi$, a Gaussian mutation of $\ln \sigma$. The resulting distribution is log-normal, and the rule is often called the **log-normal operator**. It goes back to Schwefel (1975).
+The mutation of $\sigma$ is multiplicative, for two reasons Beyer and Schwefel (2002, §4.2.2) give.
 
-The **learning rate** $\tau$ sets how fast and how precisely $\sigma$ can adapt. Theory and experiments suggest $\tau \propto 1/\sqrt{n}$; Beyer and Schwefel (2002, eq. 24) recommend $\tau = 1/\sqrt{n}$ as a first guess and smaller values such as $1/\sqrt{2n}$ on highly multimodal functions. Rechenberg's (1994) two-point rule is a cruder alternative: multiply or divide $\sigma$ by a fixed factor with probability 1/2 each.
+- A standard deviation must stay positive, which an additive change cannot guarantee.
+- The right step size scales with the distance to the optimum. In a well-adapted run $\sigma$ should therefore change by a constant factor per generation, not by a constant amount.
 
-With $n = 10$ and $\tau = 1/\sqrt{10} = 0.316$, the factor $e^{\tau\xi}$ has median 1, and half of all offspring receive a factor between 0.808 and 1.238, nine in ten between 0.594 and 1.682. Multiplying by 1.5 and dividing by 1.5 are equally likely, about 10% each. The operator is unbiased on the logarithmic scale, so without selection $\ln \sigma$ performs a random walk with no drift. (Its arithmetic mean, $e^{\tau^2/2} = 1.051$, is slightly above 1, which does not matter, because it is the logarithm that accumulates over generations.) Any systematic change of $\sigma$ must therefore come from selection. Numbers here and in the next two subsections come from `tools/experiments/evolution/self_adaptation_worked.py`.
+On a logarithmic scale the rule is $\ln \tilde{\sigma} = \ln \sigma + \tau \xi$, a mutation of $\ln \sigma$ drawn from the [[normal-distribution|normal distribution]]. The resulting distribution of $\tilde{\sigma}$ is log-normal, and the rule is often called the **log-normal operator**. It goes back to Schwefel (1975).
+
+The **learning rate** $\tau$ sets how fast and how precisely $\sigma$ can adapt. Theory and experiments suggest $\tau \propto 1/\sqrt{n}$. Beyer and Schwefel (2002, eq. 24) recommend $\tau = 1/\sqrt{n}$ as a first guess and smaller values such as $1/\sqrt{2n}$ on highly multimodal functions. Rechenberg's (1994) two-point rule is a cruder alternative: multiply or divide $\sigma$ by a fixed factor with probability 1/2 each.
+
+With $n = 10$ and $\tau = 1/\sqrt{10} = 0.316$, the factor $e^{\tau\xi}$ has median 1. Half of all offspring receive a factor between 0.808 and 1.238, and nine in ten a factor between 0.594 and 1.682. Multiplying by 1.5 and dividing by 1.5 are equally likely, about 10% each. The operator is unbiased on the logarithmic scale, so without selection $\ln \sigma$ performs a random walk with no drift. Its arithmetic mean, $e^{\tau^2/2} = 1.051$, is slightly above 1. That does not matter, because it is the logarithm that accumulates over generations. Any systematic change of $\sigma$ must therefore come from selection. Numbers here and in the next two subsections come from `tools/experiments/evolution/self_adaptation_worked.py`.
 
 ### One generation, worked
 
-The first generation of the $(1,10)$-σSA run with seed 0 in the experiment below shows selection acting on step sizes. The parent is at $f = 16.6391$, a distance $R = 4.0791$ from the optimum, with $\sigma = 1.2$, so $\sigma^* = \sigma n / R = 2.942$. That is about twice the best value for this strategy, 1.5, measured in the experiment. Each offspring draws its own $\xi_k$, sets $\sigma_k = 1.2\, e^{0.316\,\xi_k}$, and then mutates its position with $\sigma_k$ (values rounded):
+Back to the opening example. The first generation of the $(1,10)$-σSA run with seed 0 in the experiment below shows selection acting on step sizes. ("σSA" stands for self-adaptation of a single $\sigma$.) The parent is at $f = 16.6391$, a distance $R = 4.0791$ from the optimum, with $\sigma = 1.2$, so $\sigma^* = \sigma n / R = 2.942$. That is about twice the best value for this strategy, 1.5, measured in the experiment. Each offspring draws its own $\xi_k$, sets $\sigma_k = 1.2\, e^{0.316\,\xi_k}$, and then mutates its position with $\sigma_k$.
+
+**Check your understanding.** The parent's step size is too large. Before reading the table, predict: will the offspring that wins carry a larger or a smaller step size than its parent, and will the new parent be closer to the optimum?
+
+Here is the generation (values rounded):
 
 | $k$ | $\xi_k$ | $\sigma_k$ | $\sigma_k n / R$ | $f$ | Rank |
 |---|---|---|---|---|---|
@@ -61,15 +83,17 @@ The first generation of the $(1,10)$-σSA run with seed 0 in the experiment belo
 | 9 | +0.412 | 1.3668 | 3.351 | 40.5123 | 8 |
 | 10 | +1.043 | 1.6686 | 4.091 | 41.5252 | 10 |
 
-Two things happen at once. Every offspring is worse than the parent, because the step size is too large, and comma selection must still accept one: offspring 1 becomes the new parent, at $R = 4.5521$, farther from the optimum than before. But the ranking also sorts the step sizes. The three best offspring carried a mean $\sigma_k n/R$ of 1.94, the three worst 3.31, and the two largest step sizes ranked eighth and last. The new parent inherits $\sigma = 0.9853$, so it starts the next generation with $\sigma^* = 0.9853 \times 10 / 4.5521 = 2.165$, closer to the best value. Selection never looked at $\sigma$; it found the smaller step sizes because they produced better positions.
+Two things happen at once. Every offspring is worse than the parent, because the step size is too large. Comma selection must still accept one: offspring 1 becomes the new parent, at $R = 4.5521$, farther from the optimum than before. But the ranking also sorts the step sizes. The three best offspring carried a mean $\sigma_k n/R$ of 1.94, the three worst 3.31, and the two largest step sizes ranked eighth and last. The new parent inherits the smaller $\sigma = 0.9853$, so it starts the next generation with $\sigma^* = 0.9853 \times 10 / 4.5521 = 2.165$, closer to the best value. Selection never looked at $\sigma$. It found the smaller step sizes because they produced better positions.
+
+One generation is one draw, though. Whether the pull holds on average, and how strong it is, are measured in the section on comma selection below.
 
 ### Individual step sizes
 
-With one step size, every coordinate is mutated with the same standard deviation. If the function is much more sensitive to some variables than to others, the mutation distribution should be an axis-parallel ellipsoid instead of a sphere, with a separate $\sigma_i$ for each coordinate. Schwefel's extended log-normal rule mutates them as
+One step size has a limit the [[one-fifth-success-rule|1/5 rule]] already met on the ellipsoid: every coordinate is mutated with the same standard deviation. If the function is much more sensitive to some variables than to others, the mutation distribution should be an axis-parallel ellipsoid instead of a sphere, with a separate $\sigma_i$ for each coordinate. Schwefel's extended log-normal rule mutates them as
 
 $$\tilde{\sigma}_i = \sigma_i \exp(\tau' \xi + \tau \xi_i), \qquad \tilde{x}_i = x_i + \tilde{\sigma}_i z_i,$$
 
-where $\xi$ is drawn once per offspring and shared by all coordinates, and $\xi_i$ and $z_i$ are drawn separately for each coordinate (Schwefel, 1977, as given by Beyer and Schwefel, 2002, eq. 26). The shared factor changes the overall scale, and the individual factors change the shape. The recommended learning rates are
+where $\xi$ is drawn once per offspring and shared by all coordinates, while $\xi_i$ and $z_i$ are drawn separately for each coordinate (Schwefel, 1977, as given by Beyer and Schwefel, 2002, eq. 26). The shared factor changes the overall scale, and the individual factors change the shape. The recommended learning rates are
 
 $$\tau' = \frac{c}{\sqrt{2n}}, \qquad \tau = \frac{c}{\sqrt{2\sqrt{n}}},$$
 
@@ -77,22 +101,38 @@ with $c = 1$ a reasonable choice for a $(10, 100)$-ES (Beyer and Schwefel, 2002,
 
 ### Correlated mutations
 
-An axis-parallel ellipsoid still cannot follow a valley that runs diagonally across the coordinates. The most general normal distribution, with a full covariance matrix, has $n(n+1)/2$ parameters: $n$ variances and $n(n-1)/2$ covariances. Adapting all of them was proposed and investigated in 1975 but not published until 1980/81 (Beyer and Schwefel, 2002, §2.3; Schwefel, 1981). Each individual receives $n(n-1)/2$ **rotation angles** in addition to its $n$ step sizes, and a mutation vector is generated with independent components scaled by the $\sigma_i$ and then rotated by a product of elementary rotations, one per angle. The angles are mutated additively; in Schwefel's implementation, as Rudolph (1992) describes it, each angle receives a normal perturbation with a standard deviation of 5 degrees, and the step sizes are mutated with the learning rates above. Rudolph proved that this construction can produce every positive definite covariance matrix. His experiments with a $(\mu, 100)$-ES on a ten-dimensional quadratic function found that the adaptation did accelerate the search, but by much less than a known correct covariance matrix would, and he named as the main reason that the adaptation of the step sizes disrupts the adaptation of the angles. Beyer and Schwefel (2002, §2.3) note that the full flexibility of the normal distribution was largely neglected in practice, and the problem it addressed was later solved differently by [[cma-es|CMA-ES]].
+An axis-parallel ellipsoid still cannot follow a valley that runs diagonally across the coordinates. The most general normal distribution, with a full covariance matrix, has $n(n+1)/2$ parameters: $n$ variances and $n(n-1)/2$ covariances. Adapting all of them was proposed and investigated in 1975 but not published until 1980/81 (Beyer and Schwefel, 2002, §2.3; Schwefel, 1981).
+
+Each individual receives $n(n-1)/2$ **rotation angles** in addition to its $n$ step sizes. A mutation vector is generated with independent components scaled by the $\sigma_i$, then rotated by a product of elementary rotations, one per angle. The angles are mutated additively. In Schwefel's implementation, as Rudolph (1992) describes it, each angle receives a normal perturbation with a standard deviation of 5 degrees, and the step sizes are mutated with the learning rates above.
+
+Rudolph proved that this construction can produce every positive definite covariance matrix. His experiments with a $(\mu, 100)$-ES on a ten-dimensional quadratic function found that the adaptation did accelerate the search, but by much less than a known correct covariance matrix would. He named the main reason: the adaptation of the step sizes disrupts the adaptation of the angles. Beyer and Schwefel (2002, §2.3) note that the full flexibility of the normal distribution was largely neglected in practice. The problem it addressed was later solved differently by [[cma-es|CMA-ES]].
 
 Textbook treatments of all three mutation models, with one step size, $n$ step sizes, and correlated mutations, are given by Eiben and Smith (2015, §4.4.2).
 
 ## Why comma selection helps self-adaptation
 
-Beyer and Schwefel (2002, §2.3) give the reasoning behind comma selection in self-adaptive strategies in two parts. The first concerns the birth surplus. If the optimal step size corresponds to a success probability $P_s$, then self-adapting toward it should require a selection pressure $\lambda/\mu$ of at least $1/P_s$; otherwise smaller step sizes, which succeed more often, are preferred. The second concerns too-large steps. Under comma selection, a population whose step sizes are too large makes negative progress, since every offspring may be worse than its parent and one of them must still be accepted. Selection then prefers the offspring that stepped back least, which are those with smaller step sizes. The converse, in our reading: under plus selection, a parent with a too-large step size is never punished: its offspring fail, it survives unchanged, and it keeps its step size.
+Comma selection discards good parents, which looks like a plain loss. Beyer and Schwefel (2002, §2.3) give the reasoning behind it in self-adaptive strategies in two parts.
 
-The experiment below shows both effects on a ten-dimensional sphere:
+- **The birth surplus.** If the optimal step size corresponds to a success probability $P_s$, then self-adapting toward it should require a selection pressure $\lambda/\mu$ of at least $1/P_s$. Otherwise smaller step sizes, which succeed more often, are preferred.
+- **Too-large steps.** Under comma selection, a population whose step sizes are too large makes negative progress, since every offspring may be worse than its parent and one of them must still be accepted. Selection then prefers the offspring that stepped back least, which are those with smaller step sizes, as in the worked generation above.
 
-- The $(1+1)$-ES with a self-adapted step size has $\lambda/\mu = 1$, below $1/P_s \approx 3.7$. Its normalized step size $\sigma^* = \sigma n / R$ drifted down. At 15,000 evaluations it was below 0.005 in at least half the runs, against a best value of about 1.5, and the convergence rate was 28% of what the best fixed $\sigma^*$ achieves.
-- The $(1+10)$-ES kept $\sigma^*$ at a median of 3.27, about twice the best value, while the $(1,10)$-ES, with the same $\lambda$ and $\tau$, kept it at 1.85 and converged 25% faster.
+The converse, in our reading: under plus selection, a parent with a too-large step size is never punished. Its offspring fail, it survives unchanged, and it keeps its step size.
+
+**Check your understanding.** A $(1+1)$-ES self-adapts its step size on the ten-dimensional sphere, where its best $\sigma^*$ is about 1.5. Does the first argument predict that its step size settles near 1.5?
+
+It does not. The $(1+1)$-ES has $\lambda/\mu = 1$, below $1/P_s \approx 3.7$ for the optimal success probability of about 0.27 on the sphere, so nothing stops smaller step sizes, which succeed more often, from taking over. The experiment below shows both effects on the ten-dimensional sphere:
+
+- The $(1+1)$-ES with a self-adapted step size let its normalized step size $\sigma^*$ drift down. At 15,000 evaluations it was below 0.005 in at least half the runs, against a best value of about 1.5. Its convergence rate was 28% of what the best fixed $\sigma^*$ achieves.
+- The $(1+10)$-ES kept $\sigma^*$ at a median of 3.27, about twice the best value. The $(1,10)$-ES, with the same $\lambda$ and $\tau$, kept it at 1.85 and converged 25% faster.
 
 ### Measuring the pull on the step size
 
-Both arguments can be made quantitative with a one-generation experiment. Place a parent at distance $R = 1$ from the optimum of the ten-dimensional sphere with a given $\sigma^*$, run one generation, and compare $\ln \sigma^*$ of the parent with $\ln \sigma^*$ of the individual that survives, $\sigma_{\text{new}}\, n / R_{\text{new}}$. The change has two sources: the survivor's step-size mutation $\tau\xi$, and the change of distance, since moving closer to the optimum raises $\sigma^*$ even if $\sigma$ stays the same. Averaging over 20,000 generations per point gives the expected drift of $\ln \sigma^*$:
+Here is the idea. If selection pushes too-large step sizes down and too-small ones up, the expected change of $\ln \sigma^*$ in one generation should be positive below the best value and negative above it. It should also be stronger the farther away it starts. A one-generation experiment measures exactly that. Place a parent at distance $R = 1$ from the optimum of the ten-dimensional sphere with a given $\sigma^*$, and run one generation. Then compare $\ln \sigma^*$ of the parent with $\ln \sigma^*$ of the individual that survives, $\sigma_{\text{new}}\, n / R_{\text{new}}$. The change has two sources:
+
+- the survivor's step-size mutation $\tau\xi$;
+- the change of distance, since moving closer to the optimum raises $\sigma^*$ even if $\sigma$ stays the same.
+
+Averaging over 20,000 generations per point gives the expected drift of $\ln \sigma^*$:
 
 | $\sigma^*$ | 0.5 | 1 | 1.5 | 2 | 3 | 4 | 6 | 8 |
 |---|---|---|---|---|---|---|---|---|
@@ -100,36 +140,70 @@ Both arguments can be made quantitative with a one-generation experiment. Place 
 | $(1+10)$ | +0.153 | +0.134 | +0.086 | +0.037 | −0.033 | −0.054 | −0.034 | −0.013 |
 | $(1+1)$ | +0.003 | +0.004 | +0.001 | −0.003 | −0.009 | −0.007 | −0.003 | −0.001 |
 
-{{figure: drift.svg | The expected change of the logarithm of the normalized step size in one generation, plotted against the step size the parent starts with, for three self-adaptive strategies on the ten-dimensional sphere. Where a curve is above zero the step size tends to grow, and where it is below zero, to shrink, so each strategy is pulled toward the point where its curve crosses zero (vertical ticks). The comma strategy's pull grows steadily with the error. The plus strategy's pull fades for large step sizes, because the parent then simply survives. The (1+1) strategy's curve hardly leaves zero.}}
+{{figure: drift.svg | The expected change of the logarithm of the normalized step size in one generation, plotted against the step size the parent starts with, for three self-adaptive strategies on the ten-dimensional sphere. Where a curve is above zero the step size tends to grow, and where it is below zero, to shrink, so each strategy is pulled toward the point where its curve crosses zero (vertical ticks). Notice how differently the curves behave to the right: the comma strategy's pull grows steadily with the error, the plus strategy's pull fades because the parent then simply survives, and the (1+1) strategy's curve hardly leaves zero.}}
 
-The table reads like a restoring force. For the $(1,10)$-ES the drift is positive below $\sigma^* \approx 2.1$ and negative above it, and it grows with the distance from that point: a parent with $\sigma^* = 8$ loses on average 0.755 in $\ln \sigma^*$, more than half its step size, in one generation. The selected offspring at $\sigma^* = 8$ had an average $\xi$ of −1.07, where the average over all offspring is 0, so selection picks step-size mutations from the lower tail. The equilibrium, 2.09 by interpolation, is a little above the best fixed value of 1.5, and the runs below held a median of 1.85.
+The table reads like a restoring force. For the $(1,10)$-ES the drift is positive below $\sigma^* \approx 2.1$ and negative above it, and it grows with the distance from that point. A parent with $\sigma^* = 8$ loses on average 0.755 in $\ln \sigma^*$, more than half its step size, in one generation. The selected offspring at $\sigma^* = 8$ had an average $\xi$ of −1.07, where the average over all offspring is 0. Selection picks step-size mutations from the lower tail. The equilibrium, 2.09 by interpolation, is a little above the best fixed value of 1.5, and the runs below held a median of 1.85.
 
-The $(1+10)$-ES has the same pull for small step sizes, where most generations produce a better offspring and the plus and comma rules nearly coincide. For large step sizes the pull fades: the drift is −0.033 at $\sigma^* = 3$ and only −0.013 at 8, because most generations then produce no improvement, and the parent survives with its step size unchanged. Nothing pushes a too-large step size back down except the occasional lucky offspring, and the runs drifted to a median $\sigma^*$ of 3.27, above the zero crossing of the curve at 2.42: past that point the pull is too weak to bring a large step size back quickly. The $(1+1)$-ES has one offspring and no choice among step sizes at all: whether the single offspring is accepted depends on its position, and its $\xi$ is only weakly correlated with that. The drift never exceeds 0.01 in either direction, so $\ln \sigma^*$ performs a nearly free random walk, which in the runs ended with collapsed step sizes.
+The $(1+10)$-ES has the same pull for small step sizes. There most generations produce a better offspring, and the plus and comma rules nearly coincide. For large step sizes the pull fades: the drift is −0.033 at $\sigma^* = 3$ and only −0.013 at 8. Most generations then produce no improvement, and the parent survives with its step size unchanged. Nothing pushes a too-large step size back down except the occasional lucky offspring. The runs drifted to a median $\sigma^*$ of 3.27, above the zero crossing of the curve at 2.42, because past that point the pull is too weak to bring a large step size back quickly.
 
-{{figure: sigma-star-traces.svg | Median normalized step size, with the interquartile range shaded, over 30 runs on the ten-dimensional sphere. The (1,10) strategy holds a narrow band near the best value. The (1+10) strategy holds a band about twice as high. The (1+1) strategy's step size wanders, and its interquartile range spans more than two orders of magnitude; from about 15,000 evaluations on, at least half the runs are below 0.01.}}
+The $(1+1)$-ES has one offspring and no choice among step sizes at all. Whether the single offspring is accepted depends on its position, and its $\xi$ is only weakly correlated with that. The drift never exceeds 0.01 in either direction, so $\ln \sigma^*$ performs a nearly free random walk, which in the runs ended with collapsed step sizes.
+
+{{figure: sigma-star-traces.svg | Median normalized step size, with the interquartile range shaded, over 30 runs on the ten-dimensional sphere. Notice the three kinds of behavior the drift curves predict: the (1,10) strategy holds a narrow band near the best value, and the (1+10) strategy a band about twice as high. The (1+1) strategy's step size wanders, and its interquartile range spans more than two orders of magnitude; from about 15,000 evaluations on, at least half the runs are below 0.01.}}
+
+Self-adaptation with comma selection works, then, but it learns the step size only through random mutations that selection happens to favor. Can the step size be set more directly?
 
 ## Derandomization and cumulative step-size adaptation
 
-Self-adaptation selects step sizes only indirectly, through the positions they produce. Hansen and Ostermeier (2001, §§1–2) list the consequences. A better step size has only a higher probability of being selected, and the difference in probability can be small, so the selection of step sizes is very noisy. The mutation of the strategy parameters must be strong enough to make a difference in selection. Adapting $n$ individual step sizes, in their experience, requires a population that grows linearly with $n$. And they note that the global step size is often adapted to be too small, since the step size most likely to be selected is not the one that gives the most progress. (In the experiment below, most self-adaptive strategies erred in the other direction, with step sizes somewhat larger than the best.) Ostermeier, Gawelczyk, and Hansen (1994a) introduced a first level of **derandomization**: the strategy parameters are changed so as to make the selected mutation steps more likely again, directly, rather than through random mutation of the parameters and selection.
+Self-adaptation selects step sizes only indirectly, through the positions they produce. Hansen and Ostermeier (2001, §§1–2) list the consequences.
 
-**Cumulative step-size adaptation** (CSA), also called cumulative path length control, goes a step further and uses the history of selected steps (Ostermeier, Gawelczyk, and Hansen, 1994b; Beyer and Schwefel, 2002, §4.3.3). Its reasoning is geometric (Hansen, 2016, §4). If consecutive selected steps point in similar directions, the same distance could be covered with fewer, longer steps, so $\sigma$ should grow. If they cancel each other out, $\sigma$ should shrink. If they are uncorrelated, as they would be under random selection, $\sigma$ is right. For a $(\mu/\mu, \lambda)$-ES with intermediate recombination and no covariance matrix, one generation is:
+- A better step size has only a higher probability of being selected, and the difference in probability can be small, so the selection of step sizes is very noisy.
+- The mutation of the strategy parameters must be strong enough to make a difference in selection.
+- Adapting $n$ individual step sizes, in their experience, requires a population that grows linearly with $n$.
+- The global step size is often adapted to be too small, since the step size most likely to be selected is not the one that gives the most progress.
+
+In the experiment below, most self-adaptive strategies erred in the other direction, with step sizes somewhat larger than the best. Ostermeier, Gawelczyk, and Hansen (1994a) introduced a first level of **derandomization**. The strategy parameters are changed directly so as to make the selected mutation steps more likely again, rather than through random mutation of the parameters and selection.
+
+**Cumulative step-size adaptation** (CSA), also called cumulative path length control, goes a step further and uses the history of selected steps (Ostermeier, Gawelczyk, and Hansen, 1994b; Beyer and Schwefel, 2002, §4.3.3). Its reasoning is geometric (Hansen, 2016, §4).
+
+- If consecutive selected steps point in similar directions, the same distance could be covered with fewer, longer steps, so $\sigma$ should grow.
+- If they cancel each other out, $\sigma$ should shrink.
+- If they are uncorrelated, as they would be under random selection, $\sigma$ is right.
+
+The algorithm turns this into a test of length. It sums recent selected steps into a path and compares the path's length with the length expected under random selection. For a $(\mu/\mu, \lambda)$-ES with intermediate recombination and no covariance matrix, one generation is:
 
 1. Sample $\mathbf{z}_k \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$ and $\mathbf{x}_k = \mathbf{m} + \sigma \mathbf{z}_k$ for $k = 1, \dots, \lambda$.
 2. Select the best $\mu$, set $\mathbf{m}$ to their mean, and let $\bar{\mathbf{z}}$ be the mean of their $\mathbf{z}_k$.
 3. Update the **evolution path**: $\mathbf{p} \leftarrow (1 - c)\, \mathbf{p} + \sqrt{c(2 - c)\mu} \; \bar{\mathbf{z}}$.
 4. Update the step size: $\sigma \leftarrow \sigma \exp\!\left( \frac{c}{d} \left( \frac{\lVert \mathbf{p} \rVert}{\mathrm{E}\lVert \mathcal{N}(\mathbf{0}, \mathbf{I}) \rVert} - 1 \right) \right)$.
 
-The factor $\sqrt{c(2-c)\mu}$ makes $\mathbf{p}$ standard normal under random selection, so its length is compared with the expected length of a standard normal vector, approximately $\sqrt{n}\,(1 - 1/(4n) + 1/(21n^2))$. The constant $1/c$ is the time horizon of the path and $d \approx 1$ damps the change. Hansen (2016) gives the defaults $c = (\mu_{\text{eff}} + 2)/(n + \mu_{\text{eff}} + 5)$ and $d = 1 + 2\max(0, \sqrt{(\mu_{\text{eff}} - 1)/(n + 1)} - 1) + c$, where $\mu_{\text{eff}} = \mu$ for equal weights. Nothing in the update is random apart from the samples themselves, and no learning rate $\tau$ needs to be chosen. Beyer and Schwefel note the resemblance to the 1/5 rule: both use information gathered over several generations, but the 1/5 rule only counts successes, while CSA uses the directions of the steps. The same idea, applied to a covariance matrix, gives CMA-ES (Hansen and Ostermeier, 2001).
+The factor $\sqrt{c(2-c)\mu}$ makes $\mathbf{p}$ standard normal under random selection. Its length is therefore compared with the expected length of a standard normal vector, approximately $\sqrt{n}\,(1 - 1/(4n) + 1/(21n^2))$. The constant $1/c$ is the time horizon of the path, and $d \approx 1$ damps the change. Hansen (2016) gives the defaults $c = (\mu_{\text{eff}} + 2)/(n + \mu_{\text{eff}} + 5)$ and $d = 1 + 2\max(0, \sqrt{(\mu_{\text{eff}} - 1)/(n + 1)} - 1) + c$, where $\mu_{\text{eff}} = \mu$ for equal weights. Nothing in the update is random apart from the samples themselves, and no learning rate $\tau$ needs to be chosen.
+
+Beyer and Schwefel note the resemblance to the 1/5 rule. Both use information gathered over several generations, but the 1/5 rule only counts successes, while CSA uses the directions of the steps. The same idea, applied to a covariance matrix, gives CMA-ES (Hansen and Ostermeier, 2001). We now have three ways to set the step size of a population strategy, and the experiment puts them side by side.
 
 ## Experiment
 
-Script: `tools/experiments/evolution/self_adaptation.py`. Dimension $n = 10$, the sphere $\sum x_i^2$ and the ellipsoid $\sum 10^{6(i-1)/(n-1)} x_i^2$ (condition number $10^6$), 30 runs per strategy (seeds 0 to 29), all parents starting at one point drawn from $[-2, 2]^{10}$ with $\sigma_0 = 1.2$, the same setup as the [[cma-es|CMA-ES]] experiments. Single step sizes use $\tau = 1/\sqrt{n}$; the strategy with $n$ step sizes ("$n$SA") uses $\tau'$ and $\tau$ from eq. 27 with $c = 1$; recombination is intermediate for positions and step sizes; CSA uses Hansen's defaults with equal weights. The $(5/5, 10)$ strategies use the default population size of Hansen (2016) for $n = 10$, $\lambda = 4 + \lfloor 3 \ln n \rfloor = 10$. Budgets were 20,000 evaluations on the sphere and 100,000 on the ellipsoid.
+Script: `tools/experiments/evolution/self_adaptation.py`. The setup is the same as the [[cma-es|CMA-ES]] experiments:
 
-To know what each strategy should aim for, the script first ran each population structure with $\sigma^*$ held fixed and measured the normalized convergence rate $n \cdot \Delta \ln R$ per evaluation (10 runs per value). The best values on its grid were $\sigma^* = 1.5$ for $(1+1)$ (rate 0.221), $(1,10)$ (0.137) and $(1+10)$ (0.137); 3 for $(5/5, 10)$ (0.123); and 6 for $(15/15, 100)$ (0.053) and $(15/15 + 100)$ (0.052). With $\sigma^*$ of 4 or more, the $(1,10)$-ES went backwards, while the $(1+10)$-ES only slowed down, which is the difference between comma and plus in its simplest form.
+- dimension $n = 10$;
+- the sphere $\sum x_i^2$ and the ellipsoid $\sum 10^{6(i-1)/(n-1)} x_i^2$ (condition number $10^6$);
+- 30 runs per strategy (seeds 0 to 29), all parents starting at one point drawn from $[-2, 2]^{10}$ with $\sigma_0 = 1.2$;
+- budgets of 20,000 evaluations on the sphere and 100,000 on the ellipsoid.
+
+Single step sizes use $\tau = 1/\sqrt{n}$. The strategy with $n$ step sizes ("$n$SA") uses $\tau'$ and $\tau$ from eq. 27 with $c = 1$. Recombination is intermediate for positions and step sizes, and CSA uses Hansen's defaults with equal weights. The $(5/5, 10)$ strategies use the default population size of Hansen (2016) for $n = 10$, $\lambda = 4 + \lfloor 3 \ln n \rfloor = 10$.
+
+To know what each strategy should aim for, the script first ran each population structure with $\sigma^*$ held fixed. It measured the normalized convergence rate $n \cdot \Delta \ln R$ per evaluation (10 runs per value). The best values on its grid were:
+
+- $\sigma^* = 1.5$ for $(1+1)$ (rate 0.221), $(1,10)$ (0.137) and $(1+10)$ (0.137);
+- 3 for $(5/5, 10)$ (0.123);
+- 6 for $(15/15, 100)$ (0.053) and $(15/15 + 100)$ (0.052).
+
+With $\sigma^*$ of 4 or more, the $(1,10)$-ES went backwards, while the $(1+10)$-ES only slowed down. That is the difference between comma and plus in its simplest form.
 
 ### Sphere
 
-Medians over 30 runs, interquartile ranges in parentheses. The rate is measured between 5,000 and 20,000 evaluations; $\sigma^*$ is the median over all generations of a run.
+**Check your understanding.** CSA replaces the random mutation of $\sigma$ with a deterministic rule built on more information, the directions of the steps. Should we expect $(5/5,10)$-CSA to converge faster on the sphere than $(5/5,10)$-σSA?
+
+Not here. In this setup CSA was slower, 0.048 against 0.082, for a reason the observations below explain. Medians over 30 runs, interquartile ranges in parentheses. The rate is measured between 5,000 and 20,000 evaluations; $\sigma^*$ is the median over all generations of a run.
 
 | Strategy | Evaluations to $f \le 10^{-8}$ | Normalized rate | Median $\sigma^*$ | Best fixed $\sigma^*$ (rate) |
 |---|---|---|---|---|
@@ -157,25 +231,47 @@ All strategies converged linearly, and all except $(1+1)$-σSA held $\sigma^*$ a
 
 - **Comma against plus.** With one parent, comma selection gave a rate 25% higher than plus (0.091 against 0.073) and a $\sigma^*$ near the best value, while plus let it sit at about twice the best. With 15 parents and recombination the effect was smaller: 0.031 against 0.029, with $\sigma^*$ of 8.2 and 9.7.
 - **The $(1+1)$-ES does not self-adapt.** Its step size wandered and then collapsed, and its rate varied by a factor of 2.5 across the middle half of the runs.
-- **Population size costs evaluations on the sphere.** The best rate per evaluation falls from 0.137 for $\lambda = 10$ to 0.053 for $\lambda = 100$, because in ten dimensions a hundred offspring per generation are far more than the sphere needs. Populations pay off on multimodal and noisy functions, which this experiment does not test.
-- **CSA kept the step size larger than optimal here.** With $(5/5, 10)$, CSA held $\sigma^*$ at 4.8 against a best value of 3 and converged at 0.048, against 0.082 for σSA; with $(15/15, 100)$ it held 15 against 6. Self-adaptation with $\tau = 1/\sqrt{n}$ was faster on the sphere in both configurations. The direction of the error is what theory predicts. Arnold and Beyer (2004) showed that on the sphere, in the limit of large $n$, the step size at which CSA's update is neutral is the optimal one, but since the distance to the optimum keeps shrinking and $\sigma$ adapts gradually, the step size actually realized stays behind that target and is too large, at a cost of about 17% of the optimal progress rate. In ten dimensions the loss was much larger. This is one function in one small dimension, and it does not contradict Hansen and Ostermeier's argument, which concerns reliability with small populations and the adaptation of many parameters at once; the ellipsoid shows where that matters.
+- **Population size costs evaluations on the sphere.** The best rate per evaluation falls from 0.137 for $\lambda = 10$ to 0.053 for $\lambda = 100$. In ten dimensions a hundred offspring per generation are far more than the sphere needs. Populations pay off on multimodal and noisy functions, which this experiment does not test.
+- **CSA kept the step size larger than optimal here.** With $(5/5, 10)$, CSA held $\sigma^*$ at 4.8 against a best value of 3 and converged at 0.048, against 0.082 for σSA. With $(15/15, 100)$ it held 15 against 6. Self-adaptation with $\tau = 1/\sqrt{n}$ was faster on the sphere in both configurations.
 - **Learning $n$ step sizes has a price on the sphere**, where they are not needed: the rate halved compared with one step size, 0.015 against 0.031.
+
+The direction of CSA's error is what theory predicts. Arnold and Beyer (2004) showed that on the sphere, in the limit of large $n$, the step size at which CSA's update is neutral is the optimal one. But the distance to the optimum keeps shrinking and $\sigma$ adapts gradually. The step size actually realized therefore stays behind that target and is too large, at a cost of about 17% of the optimal progress rate. In ten dimensions the loss was much larger. This is one function in one small dimension. It does not contradict Hansen and Ostermeier's argument, which concerns reliability with small populations and the adaptation of many parameters at once. The ellipsoid shows where that matters.
 
 ### Ellipsoid
 
-On the ellipsoid with condition number $10^6$, no strategy with a single step size, whether self-adapted or controlled by CSA, came near the target. After 100,000 evaluations the median $\log_{10} f$ was between 1.6 and 2.5 for all eight of them: 2.5 for $(1+1)$-σSA, 1.8 for $(1,10)$-σSA, 1.6 for $(1+10)$-σSA, 2.2 for $(15/15,100)$-σSA, 1.9 for $(15/15+100)$-σSA, 2.3 for $(5/5,10)$-σSA, and 2.1 for both CSA strategies. Their step sizes fell steadily, to a geometric mean of $10^{-4.4}$ for $(1,10)$-σSA and $10^{-10.2}$ for $(1+1)$-σSA, limited by the steepest axis, as in the [[one-fifth-success-rule|1/5 rule]] experiment.
+On the ellipsoid with condition number $10^6$, no strategy with a single step size, whether self-adapted or controlled by CSA, came near the target. After 100,000 evaluations the median $\log_{10} f$ was between 1.6 and 2.5 for all eight of them:
 
-With $n$ step sizes the picture changed completely. All 30 runs of $(15/15,100)$-$n$SA reached $f \le 10^{-8}$, after a median of 11,630 evaluations (11,212–12,479), and the median $\log_{10} f$ at 100,000 evaluations was $-125.8$. The ratio $\sigma_1/\sigma_{10}$ between the step sizes on the flattest and the steepest axes ended at a median of 1,122 (847–1,390), close to $\sqrt{10^6} = 1{,}000$, the ratio that turns this ellipsoid into a sphere. The median $\log_{10}$ of the geometric mean step size was $-0.4$, $-1.8$, $-4.6$, $-11.4$, $-31.4$, and $-64.5$ at 2,000, 5,000, 10,000, 20,000, 50,000 and 100,000 evaluations. Once the shape had been learned, between 20,000 and 100,000 evaluations, $f$ fell by 1.33 decades per 1,000 evaluations, almost exactly the 1.30 that the same strategy achieved on the sphere between 5,000 and 20,000. The learning took the first 5,000 to 10,000 evaluations.
+| Strategy | Median $\log_{10} f$ at 100,000 |
+|---|---|
+| $(1+1)$-σSA | 2.5 |
+| $(1,10)$-σSA | 1.8 |
+| $(1+10)$-σSA | 1.6 |
+| $(5/5,10)$-σSA | 2.3 |
+| $(15/15,100)$-σSA | 2.2 |
+| $(15/15+100)$-σSA | 1.9 |
+| both CSA strategies | 2.1 |
 
-{{figure: nsa-step-sizes.svg | One run (seed 0) of the (15/15,100)-ES with ten self-adapted step sizes on the ellipsoid with condition number one million. Top: each step size divided by their geometric mean, on a log scale, over the first 30,000 evaluations; the triangles at the right edge mark the ratios that would turn the ellipsoid into a sphere, spaced a third of a decade apart. Starting from equal values, the ten step sizes fan out into the right order and roughly the right spacing within about 8,000 evaluations, and then fluctuate around it. Bottom: once the shape is right, the overall step size and the best function value fall in straight lines on the log scale for the rest of the run.}}
+Their step sizes fell steadily, to a geometric mean of $10^{-4.4}$ for $(1,10)$-σSA and $10^{-10.2}$ for $(1+1)$-σSA. As in the [[one-fifth-success-rule|1/5 rule]] experiment, the steepest axis held them down.
 
-In this run the ratio $\sigma_1/\sigma_{10}$ first exceeded 100 after 4,200 evaluations and 1,000 after 8,000. The ideal spacing follows from the ellipsoid's coefficients $10^{6(i-1)/9}$: the step size along axis $i$ should be proportional to $1/\sqrt{10^{6(i-1)/9}} = 10^{-(i-1)/3}$, a third of a decade between neighbors. The fan in the top panel is not perfectly even. The step sizes keep mutating, and only their effect on $f$ is selected, so neighboring step sizes swap places from time to time; what selection maintains is the overall spread.
+With $n$ step sizes the picture changed completely. All 30 runs of $(15/15,100)$-$n$SA reached $f \le 10^{-8}$, after a median of 11,630 evaluations (11,212–12,479), and the median $\log_{10} f$ at 100,000 evaluations was $-125.8$. Why should ten step sizes succeed where one fails? Each can match the curvature of its own axis.
 
-This works only because the ellipsoid is aligned with the coordinate axes. Rotate it, and individual step sizes no longer help; that is the case for which correlated mutations were proposed and for which [[cma-es|CMA-ES]] is designed.
+The ratio $\sigma_1/\sigma_{10}$ between the step sizes on the flattest and the steepest axes ended at a median of 1,122 (847–1,390). That is close to $\sqrt{10^6} = 1{,}000$, the ratio that turns this ellipsoid into a sphere. The median $\log_{10}$ of the geometric mean step size was $-0.4$, $-1.8$, $-4.6$, $-11.4$, $-31.4$, and $-64.5$ at 2,000, 5,000, 10,000, 20,000, 50,000 and 100,000 evaluations. The learning took the first 5,000 to 10,000 evaluations. Once the shape had been learned, between 20,000 and 100,000 evaluations, $f$ fell by 1.33 decades per 1,000 evaluations. That is almost exactly the 1.30 that the same strategy achieved on the sphere between 5,000 and 20,000.
+
+{{figure: nsa-step-sizes.svg | One run (seed 0) of the (15/15,100)-ES with ten self-adapted step sizes on the ellipsoid with condition number one million. Top: each step size divided by their geometric mean, on a log scale, over the first 30,000 evaluations; the triangles at the right edge mark the ratios that would turn the ellipsoid into a sphere, spaced a third of a decade apart. Notice that the ten step sizes, starting from equal values, fan out into the right order and roughly the right spacing within about 8,000 evaluations, and then fluctuate around it. Bottom: once the shape is right, the overall step size and the best function value fall in straight lines on the log scale for the rest of the run.}}
+
+In this run the ratio $\sigma_1/\sigma_{10}$ first exceeded 100 after 4,200 evaluations and 1,000 after 8,000. The ideal spacing follows from the ellipsoid's coefficients $10^{6(i-1)/9}$. The step size along axis $i$ should be proportional to $1/\sqrt{10^{6(i-1)/9}} = 10^{-(i-1)/3}$, a third of a decade between neighbors. The fan in the top panel is not perfectly even. The step sizes keep mutating, and only their effect on $f$ is selected, so neighboring step sizes swap places from time to time. What selection maintains is the overall spread.
+
+This works only because the ellipsoid is aligned with the coordinate axes. Rotate it, and individual step sizes no longer help. That is the case for which correlated mutations were proposed and for which [[cma-es|CMA-ES]] is designed.
 
 ### Plus and comma under noise
 
-A common heuristic argument for comma selection on noisy problems runs as follows: a plus strategy can be trapped by a parent whose quality was overestimated by a lucky evaluation, since that parent is compared against every new offspring and never re-evaluated. A small experiment of our own shows that, at least in one setup, the trade-off is less one-sided than the argument suggests. The sphere in ten dimensions is observed with log-normal noise, $f(\mathbf{x})\, e^{\varepsilon N(0,1)}$, a fresh draw for every evaluation, so that the noise is a constant fraction of $f$ however close the search comes. The $(1,10)$-σSA and $(1+10)$-σSA strategies of the experiment above ran for 20,000 evaluations, 30 runs each, with a plus parent keeping the noisy value it was selected with. Median $\log_{10}$ of the true $f$ of the parent, interquartile range in brackets:
+A common heuristic argument for comma selection on noisy problems runs as follows. A plus strategy can be trapped by a parent whose quality was overestimated by a lucky evaluation, since that parent is compared against every new offspring and never re-evaluated. A small experiment of our own shows that, at least in one setup, the trade-off is less one-sided than the argument suggests.
+
+The sphere in ten dimensions is observed with log-normal noise, $f(\mathbf{x})\, e^{\varepsilon N(0,1)}$, a fresh draw for every evaluation. The noise is then a constant fraction of $f$ however close the search comes. The $(1,10)$-σSA and $(1+10)$-σSA strategies of the experiment above ran for 20,000 evaluations, 30 runs each, with a plus parent keeping the noisy value it was selected with.
+
+**Check your understanding.** Given the heuristic argument, which strategy should do better at moderate noise, $\varepsilon = 0.5$?
+
+The plus strategy, against the argument. Median $\log_{10}$ of the true $f$ of the parent, interquartile range in brackets:
 
 | Noise $\varepsilon$ | Strategy | 2,000 evaluations | 20,000 evaluations | Last parent replaced at generation | Stored / true value at end |
 |---|---|---|---|---|---|
@@ -188,11 +284,22 @@ A common heuristic argument for comma selection on noisy problems runs as follow
 
 (Starting points drawn from $[-2, 2]^{10}$ have $f = 13.3$ on average, $\log_{10} f \approx 1.1$. The generation of the last replacement is a median over runs; a comma parent is replaced in every generation, so for comma selection it is always the last one, 2,000.)
 
-Both effects of noise are visible, and they pull in opposite directions. The plus strategy's parent is overvalued, increasingly so as the noise grows: at $\varepsilon = 1$ its stored value is a median of 50 times better than its true value, no offspring can beat it, and its last replacement came at generation 832 of 2,000. It stagnates. The comma strategy cannot stagnate in that way, but it fails differently. Every generation must accept the apparent best even when it is truly worse, and, in our reading, selection among offspring becomes partly selection on noise, so it no longer prefers good step sizes reliably. With $\varepsilon = 0.5$ it gained only about one order of magnitude in 20,000 evaluations, and with $\varepsilon = 1$ it drifted away from the optimum, ending farther from it than it started. At low and moderate noise in this setup the plus strategy was better, and at $\varepsilon = 1$ neither made progress. One experiment with one noise model and no re-evaluation does not settle the general question, but it shows that neither selection scheme handled strong noise by itself here. The remedies usually suggested, such as re-evaluating the parent, averaging several evaluations, or enlarging the population with recombination so that averaging cancels part of the noise, were not tested here.
+Both effects of noise are visible, and they pull in opposite directions.
 
-## Summary
+- **The plus strategy stagnates.** Its parent is overvalued, increasingly so as the noise grows. At $\varepsilon = 1$ its stored value is a median of 50 times better than its true value, no offspring can beat it, and its last replacement came at generation 832 of 2,000.
+- **The comma strategy wanders.** It cannot stagnate in that way, but it fails differently. Every generation must accept the apparent best even when it is truly worse. In our reading, selection among offspring becomes partly selection on noise, so it no longer prefers good step sizes reliably. With $\varepsilon = 0.5$ it gained only about one order of magnitude in 20,000 evaluations. With $\varepsilon = 1$ it drifted away from the optimum, ending farther from it than it started.
 
-Self-adaptation turns the step size into part of the genome and lets selection set it. It needs a birth surplus and works best with comma selection, which penalizes step sizes that are too large instead of preserving them. With a single step size it tracks the scale of the problem; with $n$ step sizes it can learn an axis-parallel scaling, at the cost of slower adaptation and larger populations; with rotation angles it can in principle learn any normal distribution, but the angles and step sizes disturb each other. Cumulative step-size adaptation replaces the random mutation of $\sigma$ by a deterministic update from the evolution path. In this experiment that did not make it faster on the sphere, but it is the ingredient that, together with covariance matrix adaptation, solves the problems self-adaptation struggles with. [[natural-evolution-strategies|Natural evolution strategies]] reach a similar algorithm from a different starting point, the gradient of expected fitness with respect to the parameters of the search distribution.
+At low and moderate noise in this setup the plus strategy was better, and at $\varepsilon = 1$ neither made progress. One experiment with one noise model and no re-evaluation does not settle the general question. It does show that neither selection scheme handled strong noise by itself here. The remedies usually suggested were not tested here: re-evaluating the parent, averaging several evaluations, or enlarging the population with recombination so that averaging cancels part of the noise.
+
+## What we have learned
+
+Self-adaptation turns the step size into part of the genome and lets selection set it. In the opening generation, selection on positions alone handed the smaller step size to the next parent, and the drift measurements showed that this pull holds on average. It needs a birth surplus, and it works best with comma selection, which penalizes step sizes that are too large instead of preserving them. The $(1,10)$-ES held $\sigma^*$ near the best value and converged 25% faster than the $(1+10)$-ES. The $(1+1)$-ES did not self-adapt at all. The reach of the idea depends on what it adapts.
+
+- With a single step size it tracks the scale of the problem.
+- With $n$ step sizes it can learn an axis-parallel scaling, as on the ellipsoid, at the cost of slower adaptation and larger populations.
+- With rotation angles it can in principle learn any normal distribution, but the angles and step sizes disturb each other.
+
+Cumulative step-size adaptation replaces the random mutation of $\sigma$ by a deterministic update from the evolution path. In this experiment that did not make it faster on the sphere. It is, though, the ingredient that, together with covariance matrix adaptation, solves the problems self-adaptation struggles with. How can a strategy learn a full covariance matrix, for an ellipsoid in any orientation, without rotation angles? That is the subject of [[cma-es|CMA-ES]]. [[natural-evolution-strategies|Natural evolution strategies]] later reach a similar algorithm from a different starting point, the gradient of expected fitness with respect to the parameters of the search distribution.
 
 ## References
 
