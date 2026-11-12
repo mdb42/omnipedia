@@ -14,7 +14,7 @@ The post observes that, until then, most discussion of how students use AI had r
 
 ### The sample
 
-The authors used [[clio-privacy-preserving-insights|Clio]], Anthropic's system in which Claude summarizes conversations into aggregate patterns without researchers reading them, on about one million anonymized conversations from Claude.ai Free and Pro accounts with higher-education email addresses, such as .edu and .ac.uk domains, over an 18-day period set by data-retention policy (section "Identifying educational AI usage", footnotes 1 and 2). Because such accounts also belong to staff, Clio then filtered the conversations to those relevant to students' academic work, leaving 574,740.
+The authors used [[clio-privacy-preserving-insights|Clio]], Anthropic's system in which Claude summarizes conversations into aggregate patterns without researchers reading them, on about one million anonymized conversations from Claude.ai Free and Pro accounts with higher-education email addresses, such as .edu and .ac.uk domains, over an 18-day period set by data-retention policy (section "Identifying educational AI usage", footnotes 1 and 2). Because such accounts also belong to staff, Clio then filtered the conversations to those relevant to students' academic work, leaving 574,740. Students were therefore identified in two steps: by the email domain of the account, and by a Claude model's judgment of each conversation. The post does not name the Claude model used for filtering or for the classifications below, or give the dates of the 18-day window.
 
 ### Two classification schemes
 
@@ -35,7 +35,9 @@ The most common requests are creating and improving educational content across d
 
 ### Subjects relative to enrollment
 
-Comparing each subject's share of conversations with its share of U.S. bachelor's degrees, using National Center for Education Statistics (NCES) data (section "AI usage across academic disciplines"), the post reports two overrepresented subjects and three underrepresented ones. Computer Science accounted for 38.6% of conversations against 5.4% of degrees, and Natural Sciences and Mathematics for 15.2% against 9.2%. Business accounted for 8.9% of conversations against 18.6% of degrees, Health Professions for 5.5% against 13.1%, and Humanities for 6.4% against 12.5%. The post's chart covers the other subjects; the figures here are the ones its text states.
+Comparing each subject's share of conversations with its share of U.S. bachelor's degrees, using National Center for Education Statistics (NCES) data (section "AI usage across academic disciplines"), the post reports two overrepresented subjects and three underrepresented ones. Computer Science accounted for 38.6% of conversations against 5.4% of degrees, and Natural Sciences and Mathematics for 15.2% against 9.2%. Business accounted for 8.9% of conversations against 18.6% of degrees, Health Professions for 5.5% against 13.1%, and Humanities for 6.4% against 12.5%. The post's chart ("Claude.ai Usage vs. U.S. Bachelor Degrees") prints the other subjects: Social Sciences and History 7.6% of conversations against 7.5% of degrees, Engineering 6.9% against 7.0%, Psychology 2.6% against 6.4%, and Education 3.8% against 4.4%. Psychology, which the text does not mention, is underrepresented by about the same ratio as Health Professions (0.41 and 0.42 of the degree share, this note's arithmetic).
+
+Two features of the comparison limit what it shows. The shares are of conversations, not of students, so subjects whose students hold more conversations weigh more. And the conversations come from higher-education accounts worldwide, while the comparison is with U.S. degrees. The post's key-findings list calls the gaps "lower adoption rates relative to their enrollment numbers"; what was measured is each subject's share of filtered conversations, as classified by Claude.
 
 The Computer Science share is given as 38.6% in this section and as 36.8% in the post's opening list of key findings. The authors suggest STEM students may be earlier adopters, possibly because of greater awareness of Claude in computer science communities and greater AI proficiency at STEM tasks.
 
@@ -53,13 +55,13 @@ The post says how much students cheat is hard to answer, because the same patter
 
 ### Bloom's Taxonomy: an inverted pattern
 
-Claude's responses mostly perform higher-order functions: Creating (39.8%) and Analyzing (30.2%), against Applying (10.9%), Understanding (10.0%) and Remembering (1.8%) (section "Cognitive tasks students delegate to AI"). The text gives no share for Evaluating. Output Creation conversations involve more Creating and Problem Solving conversations more Analyzing. The authors note that the AI exhibiting a skill does not stop the student from also using it, but that the pattern points to concerns about students outsourcing cognitive work and failing to build foundational skills: "An inverted pyramid, after all, can topple over."
+Claude's responses mostly perform higher-order functions: Creating (39.8%) and Analyzing (30.2%), against Applying (10.9%), Understanding (10.0%) and Remembering (1.8%) (section "Cognitive tasks students delegate to AI"). The text gives no share for Evaluating; the post's chart ("Claude's skills on Bloom's Taxonomy") prints 5.5%, below Applying and Understanding. By this note's reading of the chart, the "inverted" description fits Creating and Analyzing set against the three lower levels, not the whole hierarchy. Output Creation conversations involve more Creating and Problem Solving conversations more Analyzing. The authors note that the AI exhibiting a skill does not stop the student from also using it, but that the pattern points to concerns about students outsourcing cognitive work and failing to build foundational skills: "An inverted pyramid, after all, can topple over."
 
 ## The prompts and classifications used
 
 The post prints no full prompts, but two pieces of wording define its sample and categories:
 
-- **The academic filter.** Clio kept conversations "likely to be a student seeking help with academics, school work, studying, learning a new concept, academic research, etc?" (footnote 3), a filter the post says was validated in the earlier Clio paper.
+- **The academic filter.** Clio kept conversations "likely to be a student seeking help with academics, school work, studying, learning a new concept, academic research, etc?" (footnote 3). The post says the earlier Clio paper "details and validates this filtering mechanism." That paper (arXiv:2412.13678, v1) describes the screener, a Claude 3 Haiku model answering a yes-or-no question about each conversation (Appendix G.3), but its validation (Appendix C, Table 4) reports accuracy for conversation summaries, a concern score and clustering, not for a screener question. This note found no accuracy figure there for a filter of this kind.
 - **Interaction labels.** Clio received a description of each of the four interaction patterns under the Transactional and Dialogic labels (footnote 5). The descriptions themselves are not published.
 
 The report also mentions a product direction: as part of partnerships with universities, Anthropic was experimenting with a **Learning Mode** that "emphasizes the Socratic method and conceptual understanding over direct answers" (section "Anthropic's approach to education"). The report gives no results for it.
@@ -76,7 +78,7 @@ The authors list these (section "Limitations"):
 - Applying Bloom's Taxonomy to an AI's responses is imperfect; Remembering in particular is hard to quantify for an AI.
 - Institutional AI policies vary and may shape the patterns in ways the data cannot show.
 
-The report presents no human validation figures of its own for the interaction-style or Bloom's classifications.
+The report presents no human validation figures of its own for the academic filter or for the subject, interaction-style or Bloom's classifications, and no confidence intervals. No dataset was released with it.
 
 ## Research questions
 
