@@ -6,21 +6,50 @@ type: topic
 course: mth-645
 ---
 
-The $t$-tests and the analysis of variance of the previous units rest on a model: each group is a sample from a normal population, and the populations share a variance. The tests hold up well when the model is roughly right and the samples are of moderate size, but small samples from skewed populations, occasional wild values and measurements that are only ordinal (a pain score, a stage of disease) strain them. The methods of this unit replace the measurements by their signs or by their ranks. The null distribution of a statistic computed from ranks does not depend on the shape of the population at all: if the groups are the same, every assignment of the ranks is equally likely, and the distribution can be found by counting. The tests are exact for any sample size and any continuous population.
+Ten patients each took two sleeping drugs, and [[paired-samples-t-test|the paired t-test]] found that the second drug added sleep, with $p = 0.0028$. That $p$-value rests on a model: the differences are a sample from a normal population. The $t$-tests and the analysis of variance of the previous units all rest on such a model, with normal populations that share a variance. The tests hold up well when the model is roughly right. Small skewed samples, wild values and measurements that are only ordinal (a pain score, a stage of disease) strain them. Can we test the same questions without assuming any shape for the population at all?
 
-They are not free. A test that uses only ranks gives up some information, and when the data really are normal it is slightly less powerful; the unit measures how much (about 5% more observations for the rank tests, and over half again as many for the sign test). When the data have heavy tails or skewness the comparison reverses, often by a wide margin. And a rank test answers a question of its own. The sign test asks whether positive and negative differences are equally common, the signed-rank test whether the differences are symmetric about zero, and the rank-sum and Kruskal–Wallis tests whether values in one group tend to exceed those in another. Each of these questions coincides with "are the centers equal?" only under further assumptions (continuous data for the sign test, symmetric differences for the signed-rank test, populations of the same shape for the others), a point the unit develops with examples in which a rank test and a test of means reach different and equally correct conclusions.
+**Nonparametric methods** do it by replacing the measurements with their signs or their ranks. If the groups are the same, every assignment of the signs or ranks is equally likely. The null distribution of the test statistic can then be found by counting, and it does not depend on the shape of the population. The tests are exact for any sample size and any continuous population.
 
-The examples continue those of the earlier units: Student's (1908) sleep data for the paired tests, and blood pressures from the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 for the comparisons of independent groups, including the four age groups of [[analysis-of-variance|the analysis of variance]]. The course's formula sheets end with the analysis of variance, so the notation is the standard one of the original papers: $W^+$ and $W^-$ for the signed-rank sums, $W$ and $U$ for the rank-sum statistics, $H$ for Kruskal and Wallis's statistic, and $n$ (or $n_1$, $n_2$, $N$) for sample sizes. Every number comes from a script in the site's repository.
+They are not free. A test that uses only ranks gives up some information. When the data really are normal it is slightly less powerful, and the unit measures how much: about 5% more observations for the rank tests, and over half again as many for the sign test. When the data have heavy tails or skewness the comparison reverses, often by a wide margin.
+
+A rank test also answers a question of its own:
+
+- the sign test asks whether positive and negative differences are equally common;
+- the signed-rank test asks whether the differences are symmetric about zero;
+- the rank-sum and Kruskal–Wallis tests ask whether values in one group tend to exceed those in another.
+
+Each of these coincides with "are the centers equal?" only under further assumptions. The sign test needs continuous data, the signed-rank test symmetric differences, and the others populations of the same shape. The unit shows examples in which a rank test and a test of means reach different conclusions, and both are correct.
+
+The unit follows the earlier designs in turn:
+
+1. **Paired data:** the sign and signed-rank tests, and with them the unit's tools of exact counting, tie corrections and efficiency.
+2. **Two independent groups:** the rank-sum test, which is Mann and Whitney's $U$.
+3. **Several groups:** the Kruskal–Wallis test, the analysis of variance of the ranks.
+
+The examples continue those of the earlier units. Student's (1908) sleep data serve the paired tests. Blood pressures from the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 serve the comparisons of independent groups, including the four age groups of [[analysis-of-variance|the analysis of variance]]. The course's formula sheets end with the analysis of variance, so the notation is the standard one of the original papers:
+
+- $W^+$ and $W^-$ for the signed-rank sums;
+- $W$ and $U$ for the rank-sum statistics;
+- $H$ for Kruskal and Wallis's statistic;
+- $n$ (or $n_1$, $n_2$, $N$) for sample sizes.
+
+Every number comes from a script in the site's repository.
 
 ## Articles
 
-- [[sign-and-signed-rank-tests|The Sign Test and the Wilcoxon Signed-Rank Test]]: the sign test as an exact binomial test; Wilcoxon's signed-rank statistic, its exact null distribution from the $2^n$ equally likely sign patterns (enumerated for drug 1 of the sleep data, $p = 0.359$), its mean $n(n+1)/4$ and variance $n(n+1)(2n+1)/24$ derived, the corrections for ties and zero differences, worked on repeated NHANES readings; Wilcoxon's (1945) maize example recomputed; what each test tests, shown on a population whose median difference is zero but whose positive differences outnumber the negative ones; efficiencies $3/\pi$ and $2/\pi$ under normality, and power for five shapes by simulation.
-- [[wilcoxon-rank-sum-test|The Wilcoxon Rank-Sum Test]]: the rank sum $W$ and Mann and Whitney's (1947) $U$ shown to be the same test, $U/(n_1 n_2)$ as an estimate of $P(X > Y)$; the exact distribution from Mann and Whitney's recurrence and the normal approximation with ties, worked on 8 men and 8 women from NHANES; why the test compares medians only under a shift model, with simulations of equal medians and of unequal spreads; asymptotic relative efficiency $3/\pi = 0.955$ for normal data and up to 3 for skewed data, and the effect of one gross error.
-- [[kruskal-wallis-test|The Kruskal-Wallis Test]]: $H$ derived as the analysis of variance of the ranks, its computing formula and tie correction, its chi-squared approximation checked by exact enumeration of Kruskal and Wallis's (1952) example and by simulation, its reduction to the rank-sum test for two groups, worked on the four NHANES age groups ($H = 9.141$, $p = 0.027$); its behavior when spreads differ, its power against the classical and Welch $F$ tests, and Dunn's (1964) comparisons of mean ranks.
+- [[sign-and-signed-rank-tests|The Sign Test and the Wilcoxon Signed-Rank Test]]: how can paired differences be tested by their signs alone, or by their signs and ranks? The sign test as an exact [[binomial-distribution|binomial]] test. Wilcoxon's signed-rank statistic and its exact null distribution from the $2^n$ equally likely sign patterns, enumerated for drug 1 of the sleep data ($p = 0.359$). Its mean $n(n+1)/4$ and variance $n(n+1)(2n+1)/24$ derived, with the corrections for ties and zero differences, worked on repeated NHANES readings. Wilcoxon's (1945) maize example recomputed. What each test tests, shown on a population whose median difference is zero but whose positive differences outnumber the negative ones. Efficiencies $3/\pi$ and $2/\pi$ under normality, and power for five shapes by simulation.
+- [[wilcoxon-rank-sum-test|The Wilcoxon Rank-Sum Test]]: how do we compare two independent groups by ranks, and what does a rejection mean? The rank sum $W$ and Mann and Whitney's (1947) $U$ shown to be the same test, with $U/(n_1 n_2)$ as an estimate of $P(X > Y)$. The exact distribution from Mann and Whitney's recurrence and the normal approximation with ties, worked on 8 men and 8 women from NHANES. Why the test compares medians only under a shift model, with simulations of equal medians and of unequal spreads. Asymptotic relative efficiency $3/\pi = 0.955$ for normal data and up to 3 for skewed data, and the effect of one gross error.
+- [[kruskal-wallis-test|The Kruskal-Wallis Test]]: how do we compare several groups by ranks? $H$ derived as the analysis of variance of the ranks, with its computing formula and tie correction. Its chi-squared approximation, checked by exact enumeration of Kruskal and Wallis's (1952) example and by simulation, and its reduction to the rank-sum test for two groups. The four NHANES age groups worked by hand ($H = 9.141$, $p = 0.027$). Its behavior when spreads differ, its power against the classical and Welch $F$ tests, and Dunn's (1964) comparisons of mean ranks.
 
 ## Related topics
 
-Each test has a counterpart in an earlier unit: the signed-rank test in [[paired-samples-t-test|the paired t-test]], the rank-sum test in [[two-sample-t-test|the two-sample t-test]], and the Kruskal–Wallis test in [[one-way-anova|one-way analysis of variance]], whose follow-up comparisons use the corrections of [[multiple-comparisons-and-bonferroni|Multiple Comparisons and the Bonferroni Correction]]. The binomial distribution behind the sign test reappears in the next unit, [[inference-on-proportions|Inference on Proportions]]. In information retrieval, [[significance-testing|Significance Testing]] applies the sign and signed-rank tests to comparisons of search engines over the same queries, alongside the randomization test, which computes a null distribution by the same reasoning from the original values instead of their ranks.
+Each test has a counterpart in an earlier unit:
+
+- the signed-rank test in [[paired-samples-t-test|the paired t-test]];
+- the rank-sum test in [[two-sample-t-test|the two-sample t-test]];
+- the Kruskal–Wallis test in [[one-way-anova|one-way analysis of variance]], whose follow-up comparisons use the corrections of [[multiple-comparisons-and-bonferroni|Multiple Comparisons and the Bonferroni Correction]].
+
+The binomial distribution behind the sign test returns in the next unit, [[inference-on-proportions|Inference on Proportions]], which begins with [[normal-approximation-to-the-binomial|the normal approximation to the binomial]]. In information retrieval, [[significance-testing|Significance Testing]] applies the sign and signed-rank tests to comparisons of search engines over the same queries. It sets them beside the randomization test, which computes a null distribution by the same reasoning from the original values instead of their ranks.
 
 ## References
 
