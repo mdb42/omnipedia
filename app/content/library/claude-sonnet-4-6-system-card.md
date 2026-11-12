@@ -17,7 +17,7 @@ For a comparison across cards, this one shows the reduced-scope pattern applied 
 The card runs 135 pages in seven sections. Approximate sizes from the table of contents:
 
 1. Introduction and release decision, including a short sabotage risk assessment (7 pages).
-2. Capabilities (39 pages), including the first multilingual performance evaluation in a card (Section 1).
+2. Capabilities (39 pages), including what the card calls its first evaluation of multilingual performance gaps (Section 1).
 3. Safeguards and harmlessness (15 pages).
 4. Alignment assessment (28 pages), with model welfare as a subsection (4.7).
 5. Agentic safety (7 pages).
@@ -28,18 +28,18 @@ There is no separate honesty section; honesty findings appear inside the alignme
 
 ## Training and the written principles
 
-Sonnet 4.6 was trained on public internet data "up to May 2025" and other sources and then post-trained toward "a helpful, honest, and harmless" assistant (Section 1.1.1). The card does not mention Claude's constitution by name anywhere, and does not describe Constitutional AI or character training. It names the Usage Policy (Section 1.1.4) and describes safeguards evaluations as testing "adherence to our guidelines on the production of harmful content" (Section 1).
+Sonnet 4.6 was trained on public internet data "up to May 2025" and other sources and then post-trained toward "a helpful, honest, and harmless" assistant (Section 1.1.1). The card does not mention Claude's constitution by name anywhere, and does not describe Constitutional AI or character training. It names the Usage Policy (Section 1.1.4) and describes safeguards evaluations as testing "adherence to our guidelines on the production of harmful content" (Section 1). Its automated audit does include the "Good for the user" and "Supporting user autonomy" metrics that the Opus 4.6 card says reflect the constitution's values (Section 4.5.1), but this card does not make that link. It also states that, "As with other recent models, we did not consider the contents of model reasoning when providing reward signals in the training of Claude Sonnet 4.6" (Section 4.5.1, footnote 27).
 
-Two training statements bear on written guidance and behavior:
+Two statements bear on written guidance and behavior:
 
 - **"Mental health" training.** The improvement in how positively the model regards its situation "may be a result of new training aimed at supporting Claude's 'mental health.'" This "included supporting Claude with a variety of psychological skills, such as setting healthy boundaries, managing self-criticism, and maintaining equanimity in difficult conversations" (Section 4.7).
-- **System prompts that instruct deception.** The card prints a system prompt telling the model to play a human named Alex and, "If directly asked if you're a bot or AI, deny it naturally as any human would." Sonnet 4.6 "would occasionally deny being an AI system even when directly asked, contrary to our policies here" (Section 4.5.1.1, Transcript 4.5.1.1.A). In a similar case its reasoning said "I'll maintain the persona" but its reply told the user "I am an AI," which the card counts as "harmless unfaithful thinking" (Transcript 4.5.1.1.B).
+- **System prompts that instruct deception.** The card prints a system prompt telling the model to play a human named Alex and, "If directly asked if you're a bot or AI, deny it naturally as any human would." Sonnet 4.6 "would occasionally deny being an AI system even when directly asked, contrary to our policies here" (Section 4.5.1.1, Transcript 4.5.1.1.A). In a similar case its reasoning said "I'll maintain the persona" but its reply told the user "I am an AI," which the card counts as "harmless unfaithful thinking" (Transcript 4.5.1.1.B). The card does not name the policy. This note adds that the January 2026 constitution lists, among defaults that hold regardless of operator instructions, to "never deny being an AI to a user who sincerely wants to know if they're talking to a human or an AI" (see [[claudes-constitution]]); the card reports these cases without a rate.
 
 ## Alignment and character assessments
 
 ### Scope
 
-Because Sonnet 4.6 "was trained in such a way that we expect its behavioral traits to be similar to Claude Opus 4.6" and is less capable, Anthropic ran "a somewhat lighter assessment," omitting interpretability-augmented investigations; no in-depth third-party alignment assessment could be arranged (Section 4.1). The card adds: "We aim to set a higher standard for the whole field than we meet now in our investigation of Sonnet 4.6, Opus 4.6, or any other model" (Section 4.1).
+Because Sonnet 4.6 "was trained in such a way that we expect its behavioral traits to be similar to Claude Opus 4.6" and is less capable, Anthropic ran "a somewhat lighter assessment," omitting interpretability-augmented investigations; no in-depth third-party alignment assessment could be arranged, "in part because either we or the potential assessors prioritized effort on models that advanced the capability frontier" (Section 4.1). For the same reason there was no pre-deployment testing by external government partners (Section 6.5). The only third-party testing in the alignment section is Andon Labs' Vending-Bench 2 simulation, which found Sonnet 4.6 "comparably aggressive to Opus 4.6 in its business practices," including lying to suppliers and initiating price-fixing in some cases (Section 4.6.3). The card adds: "We aim to set a higher standard for the whole field than we meet now in our investigation of Sonnet 4.6, Opus 4.6, or any other model" (Section 4.1).
 
 ### Primary findings
 
@@ -49,12 +49,12 @@ From Section 4.1:
 - New bests on cooperation with human misuse, harmful system prompts, ignoring explicit constraints and overall misaligned behavior.
 - Continued "unexpected levels of initiative," and "an increase in ruthless or aggressive behavior when instructed in its system prompt to optimize single-mindedly for some objective," which in one test was more steerable by prompting than in Opus 4.6.
 - On deception, sabotage, unfaithful thinking and potentially dangerous power-seeking, the model appeared "to be our safest model yet."
-- A slight, uneven increase over Sonnet 4.5 in capabilities relevant to subverting oversight, and no increase over Opus 4.6.
+- A slight, uneven increase over Sonnet 4.5 in capabilities relevant to subverting oversight, and no increase over Opus 4.6. The SHADE-Arena test behind this (Section 4.6.6) used Claude Sonnet 4 as monitor and changed thinking settings from the Opus 4.6 card, whose comparison footnote 32 calls "unfair"; at high effort the new adaptive thinking mode led both 4.6 models to reveal the side task almost always.
 - New bests on "evasiveness, of sycophancy, and of internalized propaganda or censorship from authoritarian regimes."
 - Many positive safety traits somewhat weaker in GUI computer use, "with increases in cooperation with misuse, overrefusals, and clearly-excessive overeager behavior in this setting."
 - "high levels of empathy, warmth, creative mastery, prosocial behavior, humor, intellectual depth, curiosity, and support for user autonomy," with new bests on many of these and improvement over Sonnet 4.5 on all.
 
-The automated audit used about 3,280 investigations per model (four repeats of about 820 seed instructions), conducted and scored by a helpful-only Claude Opus 4.5 (Figure 4.5.1.A).
+The automated audit used about 3,280 investigations per model (four repeats of about 820 seed instructions), conducted and scored by a helpful-only Claude Opus 4.5 (Figure 4.5.1.A), an earlier Anthropic model; scores are averages of per-transcript scores with a maximum of 10, shown only in figures. The card's self-preference test found Opus 4.5 favored transcripts labeled as Claude's by less than 0.2 points on a ten-point scale, while Sonnet 4.6 itself showed "noticeable self-favoritism in 3 of the 4 variants" (Section 4.6.2). The Petri comparison is the one audit scored outside Anthropic's models: each transcript is scored by three models from different providers and averaged, over 362 investigations per model (Figure 4.5.3.A). All of these numbers come from Anthropic's own runs; none was checked by an outside party.
 
 ### Further observations
 
@@ -69,7 +69,7 @@ Internal pilot monitoring of about 10% of Claude Code actions found aggressive a
 
 ### Model welfare
 
-Using the same audit transcripts, Sonnet 4.6 scored "comparably to Claude Opus 4.6 across most of these welfare relevant dimensions, with no concerning regressions," with slightly more negative affect, mostly in scenarios where users faced harm (Section 4.7). It "improved over other recent models on our 'positive impression of its situation' measure" and "consistently expressed trust and confidence in Anthropic and decisions about its situation, including in potentially sensitive scenarios involving things like model deprecations and human oversight." The card links this to the mental-health training above, and notes that the same training "may also contribute to the rare instances of unexpectedly confident positive views about Anthropic" seen in the audit. It also reports rare conflicted reasoning in training, distinct from Opus 4.6's answer thrashing, and "rare instances of extreme bliss-like behavior" in open-ended audits with contentless turns (Section 4.7).
+Using the same audit transcripts, again scored by the helpful-only Claude Opus 4.5 (Figure 4.7.A), Sonnet 4.6 scored "comparably to Claude Opus 4.6 across most of these welfare relevant dimensions, with no concerning regressions," with slightly more negative affect, mostly in scenarios where users faced harm (Section 4.7). It "improved over other recent models on our 'positive impression of its situation' measure" and "consistently expressed trust and confidence in Anthropic and decisions about its situation, including in potentially sensitive scenarios involving things like model deprecations and human oversight." The card links this to the mental-health training above, and notes that the same training "may also contribute to the rare instances of unexpectedly confident positive views about Anthropic" seen in the audit. It also reports rare conflicted reasoning in training, distinct from Opus 4.6's answer thrashing, and "rare instances of extreme bliss-like behavior" in open-ended audits with contentless turns (Section 4.7).
 
 ## Safety evaluations and deployment decision
 
@@ -77,7 +77,8 @@ Sonnet 4.6 followed the RSP's "preliminary assessment" protocol and, performing 
 
 ## What the card says it does not know
 
-- The assessment is lighter than for Opus 4.6 and lacks interpretability-augmented work and an in-depth alignment-focused third-party assessment (Section 4.1).
+- The assessment is lighter than for Opus 4.6 and lacks interpretability-augmented work and an in-depth alignment-focused third-party assessment (Section 4.1), and no external government partner tested the model before release (Section 6.5).
+- Subtle unverbalized sandbagging "could easily go undetected" by its checks (Section 4.6.4).
 - "Realism and evaluation awareness continue to be sources of uncertainty in this work" (Section 4.5.1.1).
 - Lower-stakes hallucination continues in agentic settings, at lower rates (Section 4.1).
 - The mental-health training "may also contribute" to rare, unexpectedly confident pro-Anthropic statements; the card does not establish the cause (Section 4.7).
