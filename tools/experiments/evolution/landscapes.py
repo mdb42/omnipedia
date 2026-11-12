@@ -6,7 +6,7 @@ The (1+1)-EA keeps one bitstring x, creates y by flipping each bit independently
 probability 1/n, and replaces x by y if f(y) >= f(x). Evaluations are counted including the
 evaluation of the random starting point.
 
-1. OneMax, f(x) = number of ones, for n = 25, 50, 100, 200. Runs stop at the optimum. The
+1. OneMax, f(x) = number of ones, for n = 25, 50, 100, 200, and n = 20 for the opening. Runs stop at the optimum. The
    median number of iterations is compared with e n ln n and with the expansion of Hwang,
    Panholzer, Rolin, Tsai and Chen (2018): e n ln n - 1.89254 n + (e/2) ln n + 0.59790.
 2. Trap (Droste, Jansen and Wegener 2002, after Ackley 1987), n = 20:
@@ -81,6 +81,14 @@ def onemax_section():
               f" (SE {se:4.0f})  | e n ln n {enl:7.0f}  Hwang et al. {hwang:7.0f}"
               f"  (mean - Hwang)/SE {(np.mean(its) - hwang) / se:+.2f}")
     print(f"  FDC (n=100): {fdc_by_weight(100, lambda k: k, 100):+.3f}")
+    # The article's opening example: 20-bit OneMax beside 20-bit Trap.
+    n = 20
+    its = [one_plus_one(lambda x: x.bit_count(), n, n, 10 ** 9, 1000 + r)[0] - 1
+           for r in range(RUNS)]
+    med, q1, q3 = quartiles(its)
+    hwang = math.e * n * math.log(n) - 1.89254 * n + math.e / 2 * math.log(n) + 0.59790
+    print(f"  n= 20 (opening example): median {med:.0f}  IQR {q1:.0f} to {q3:.0f}"
+          f"  mean {np.mean(its):.1f}  | Hwang et al. expected {hwang:.1f}")
 
 
 def trap_section():

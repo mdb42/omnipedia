@@ -10,3 +10,4 @@ __pycache__/
 
 # Content analysis outputs (tools/analysis)
 tools/analysis/out/
+tools/analysis/out-*/
