@@ -161,4 +161,11 @@ for seed in range(30):
 for name, v in [('men, n = 50', ps), ('SBP, n = 50', pss)]:
     med, q1, q3 = sd.median_iqr(v)
     print(f'{name}: p median {med:.3f} (IQR {q1:.3f} to {q3:.3f}); share < 0.05: {np.mean(np.array(v) < 0.05):.3f}')
+
+print('\n=== Part 6: numbers for the check questions ===')
+print(f'peak density of heights of men: per cm {1 / (sg * math.sqrt(2 * math.pi)):.4f}; '
+      f'per meter {1 / (sg / 100 * math.sqrt(2 * math.pi)):.3f}')
+print(f'10th percentile: model mu - 1.2816 sigma = {M.inv_cdf(0.1):.2f}; observed {np.percentile(men, 10):.2f}')
+print(f'P(H < mu - 16.47) = P(H > 190) by symmetry: {M.cdf(2 * mu - 190):.4f}; height {2 * mu - 190:.2f}; '
+      f'observed {(men < 2 * mu - 190).mean():.4f}')
 sd.save(SLUG, out)

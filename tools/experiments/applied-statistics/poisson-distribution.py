@@ -227,4 +227,19 @@ print(f'gamma-Poisson k = 2, mean 10: variance median {med:.2f} (IQR {q1:.2f} to
 med, q1, q3 = sd.median_iqr(d5)
 print(f'  P(X = 5) simulated median {med:.4f} (IQR {q1:.4f} to {q3:.4f}); nbinom {nb.pmf(5):.4f}; '
       f'Poisson(10) {dd.poisson_pmf([5], 10)[0]:.4f}')
+
+print('\n=== Part 9: numbers for the check questions ===')
+lam10 = 10 * 0.61
+print(f'one corps over ten years at 0.61 a year: lambda = {lam10:.2f}; P(no death) = {math.exp(-lam10):.4f}; '
+      f'SD {math.sqrt(lam10):.3f}')
+rate = 2.0
+cond = []
+for seed in range(30):
+    g = np.random.default_rng(1200 + seed)
+    T = g.exponential(1 / rate, 200_000)
+    cond.append((T > 1.5).sum() / (T > 1).sum())
+med, q1, q3 = sd.median_iqr(cond)
+print(f'memoryless, rate 2: P(T > 1.5 | T > 1) exact {math.exp(-rate * 0.5):.4f}; '
+      f'simulated median {med:.4f} (IQR {q1:.4f} to {q3:.4f}); P(T > 0.5) = {math.exp(-rate * 0.5):.4f}')
+print(f'Iowa all-cause predicted ratio 1 + c^2 mu: {1 + (math.sqrt(v - m) / m) ** 2 * m:.3f}')
 sd.save(SLUG, out)
