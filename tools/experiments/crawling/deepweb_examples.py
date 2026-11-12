@@ -28,6 +28,8 @@ if __name__ == "__main__":
     for k in (3, 4, 5, 6):
         print(f"  {k} inputs: {2 ** k - 1} templates;  dimension <= 3: {sum(comb(k, d) for d in (1, 2, 3))}")
     print(f"== informativeness, threshold {TAU}")
-    for name, g, s in (("make", 40, 37), ("style", 8, 1), ("make+style", 320, 251)):
+    # 'year' (check question): like 'style', the default make returns no records, so all 20
+    # submissions give the same "no results" page and one signature
+    for name, g, s in (("make", 40, 37), ("style", 8, 1), ("make+style", 320, 251), ("year", 20, 1)):
         print(f"  {name:12s} |G| = {g:4d}, distinct signatures |S| = {s:4d}, ratio {s / g:.3f} -> "
               f"{'informative' if s / g >= TAU else 'uninformative'}")

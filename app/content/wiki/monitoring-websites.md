@@ -5,18 +5,24 @@ tags: information retrieval, web crawling, Python, monitoring
 topic: web-crawling
 ---
 
-A search engine's crawler tries to fetch as much of the web as it can. Most crawling programs written by individuals do the opposite. They watch a handful of pages, a price, a course listing, a status page, a government notice, and report when something changes. The only crawler I had written before this course was one of these, in PHP, years ago, with everything written by hand. This article applies the ideas of the topic to that small problem. Nearly all of them carry over, scaled down: [[crawler-politeness|politeness]], [[crawl-freshness|conditional requests and revisit rates]], and [[near-duplicate-detection|fingerprints]] of the content that matters.
+A search engine's crawler tries to fetch as much of the web as it can. Most crawling programs written by individuals do the opposite. They watch a handful of pages, such as a price, a course listing, a status page or a government notice, and report when something changes. The only crawler I had written before this course was one of these, in PHP, years ago, with everything written by hand. How much of this topic does such a small program need, and how often should it look?
+
+A **website monitor** here is a program that fetches a few specific pages on a schedule and reports when the part of each page that matters has changed. Nearly all of the topic's ideas carry over to it, scaled down: [[crawler-politeness|politeness]], [[crawl-freshness|conditional requests and revisit rates]], and [[near-duplicate-detection|fingerprints]] of the content that matters.
+
+First we look for a source designed for programs. Then we design and test a monitor, and finally choose how often it should check.
 
 ## Check for a better source first
 
 Before writing code that reads pages designed for people, look for something designed for programs:
 
 - **Feeds.** Many sites that publish updates, such as news, blogs, release notes, and announcements, offer an RSS or Atom feed, often linked in the page's HTML header. A feed lists recent changes directly.
-- **Interfaces.** Many sites offer an API, a documented interface that returns data, often in JSON. Scripted pages usually load their data from such an interface even when it is not documented, and the browser's developer tools show the requests.
+- **Interfaces.** Many sites offer an API, a documented interface that returns data, often in JSON. Scripted pages usually load their data from such an interface even when it is not documented. The browser's developer tools show the requests.
 - **Sitemaps.** A sitemap, often named in robots.txt, lists a site's pages, often with last-modified dates.
 - **Notifications.** Some services will send email or call a web address supplied by the subscriber when something changes.
 
 These are more stable than page layouts, cheaper for the site, and usually permitted explicitly. Also read the site's terms of service. Some forbid automated access, and robots.txt is not the only statement of a site's wishes.
+
+Where none of these exists, the monitor must read the page itself.
 
 ## The design
 
@@ -29,6 +35,8 @@ A monitor for one page needs only a few steps, run on a schedule:
 5. **Save the new state**, including the validators and a copy of the text, and **report** any change.
 
 Extracting a part of the page before fingerprinting is the key decision. Whole pages change constantly for reasons that do not matter: timestamps, advertisements, rotating recommendations, hidden security tokens in forms. A fingerprint of the whole page would report a change on nearly every visit. A fingerprint of the one element being watched reports only changes to it.
+
+How does the design look as code?
 
 ## A tested implementation
 
@@ -61,7 +69,11 @@ def check(url, selector=None, state_file="monitor_state.json"):
     # ... save digest, text, and the new validators, then compare with old["digest"]
 ```
 
-It was tested against a page served from a local test server, watching an element with the selector `#price`:
+It was tested against a page served from a local test server, watching an element with the selector `#price`.
+
+**Check your understanding.** On one run, a timestamp elsewhere on the page has changed, so the server sends the full page with status 200. Does the monitor report a change?
+
+No, because the fingerprint covers only the `#price` element, which did not change. That is run 3 below:
 
 | Run | What happened to the page | Result |
 |---|---|---|
@@ -71,13 +83,17 @@ It was tested against a page served from a local test server, watching an elemen
 | 4 | the price changed from 20 to 18 dollars | change reported, with old and new text |
 | 5 | the page changed, and the watcher was given a selector that no longer exists | layout-change warning |
 
-Run 3 shows why the selector matters: the page had changed, the server sent it in full, and the monitor correctly ignored the change. Run 5 covers the most common way monitors fail. When a site is redesigned, the selector stops matching, and a monitor that treated "nothing found" as empty text would either report a false change or, worse, silently watch nothing.
+Run 3 shows why the selector matters: the page had changed, the server sent it in full, and the monitor correctly ignored the change. Run 5 covers the most common way monitors fail. When a site is redesigned, the selector stops matching. A monitor that treated "nothing found" as empty text would then either report a false change or, worse, silently watch nothing.
+
+The monitor works. How often should it run?
 
 ## How often to check
 
 The [[crawl-freshness|freshness]] model gives a monitor's schedule a simple arithmetic. Suppose the watched element changes on average once a week, at random times, as a Poisson process, and the monitor checks it every $I$ hours. Two quantities matter: how long a change goes unnoticed, and how many requests the monitor makes.
 
-The first has an exact answer that does not depend on the change rate. Changes of a Poisson process fall uniformly in time, so a change is equally likely to happen at any point between two checks, and the time until the next check is uniform between 0 and $I$. The mean delay before a change is noticed is $I/2$. The second is just $8{,}760 / I$ checks a year, and the fraction of them that find anything is the probability of at least one change in $I$ hours, $1 - e^{-\lambda I}$ with $\lambda = 1/168$ per hour.
+**Check your understanding.** Hourly checks notice a weekly change after 30 minutes on average. If the element changed twice a day instead, would hourly checks notice each change sooner?
+
+No. The mean delay is still 30 minutes, since it depends only on the interval. Changes of a Poisson process fall uniformly in time. A change is therefore equally likely to happen at any point between two checks, and the time until the next check is uniform between 0 and $I$. The mean delay before a change is noticed is $I/2$. The number of requests is just $8{,}760 / I$ checks a year. The fraction of them that find anything is the probability of at least one change in $I$ hours, $1 - e^{-\lambda I}$ with $\lambda = 1/168$ per hour.
 
 | Check every | Checks a year | Checks that find a change | Mean delay before a change is noticed |
 |---|---|---|---|
@@ -86,7 +102,9 @@ The first has an exact answer that does not depend on the change rate. Changes o
 | 6 hours | 1,460 | 3.5% | 3 hours |
 | 1 day | 365 | 13.3% | 12 hours |
 
-Going from daily to five-minute checks multiplies the requests by 288 to cut the delay from 12 hours to 2.5 minutes, and 99.95 percent of those checks find nothing. Whether that is worth it depends on what a delay costs, a concert ticket going on sale against a policy document being revised, but the table makes the price visible. Conditional requests lower the price of the empty checks, since a 304 response carries no body, though each still costs the server a request. A simulation of one year of weekly changes, 30 runs, agreed with the $I/2$ delays: the median of the runs' mean delays was 29.4 minutes for hourly checks and 181 minutes for checks every six hours. The table is computed by `tools/experiments/crawling/monitor_schedule.py`.
+Going from daily to five-minute checks multiplies the requests by 288 to cut the delay from 12 hours to 2.5 minutes, and 99.95 percent of those checks find nothing. Whether that is worth it depends on what a delay costs, a concert ticket going on sale against a policy document being revised, but the table makes the price visible. Conditional requests lower the price of the empty checks, since a 304 response carries no body, though each still costs the server a request.
+
+A simulation of one year of weekly changes, 30 runs, agreed with the $I/2$ delays. The median of the runs' mean delays was 29.4 minutes for hourly checks and 181 minutes for checks every six hours. The table is computed by `tools/experiments/crawling/monitor_schedule.py`.
 
 ## Practical points
 
@@ -94,9 +112,15 @@ Going from daily to five-minute checks multiplies the requests by 288 to cut the
 - **Choose the interval from the change rate.** A page that changes weekly does not need checking every minute. The [[crawl-freshness|freshness]] analysis applies: frequent checks of a slowly changing page buy almost nothing. Hourly or daily is right for most purposes.
 - **Identify the monitor.** Use a `User-Agent` naming the program, with a way to contact its operator, so the site's operator can see what is visiting.
 - **Back off on errors.** On status 429 or 503, or repeated failures, wait longer before the next attempt. Never retry in a tight loop.
-- **Know the robots.txt parser's limits.** Before Python 3.13.14 and 3.14.5, both released in 2026, `urllib.robotparser` applied the first matching rule rather than the most specific one, as described in [[crawler-politeness|politeness and robots.txt]]. It also ignored wildcards in paths, so it could be either stricter or more permissive than the standard. Older versions remain in wide use, so checking the version, or reading the target's robots.txt by eye, is a sensible check.
-- **Scripted pages.** If the watched content does not appear in the HTML the server sends, the page builds it with JavaScript. Look for the underlying data request first. Rendering with a headless browser, through a library such as Playwright, works but is far heavier, for the monitor and the site alike, as described in [[deep-web|the deep web]].
-- **Keep history if it matters.** A JSON file of last states is enough for a few pages. A small SQLite table of every observed version, with timestamps, makes it possible to see when and how often something changed, and `difflib` in the Python standard library can show exactly what changed between versions.
+- **Know the robots.txt parser's limits.** Before Python 3.13.14 and 3.14.5, both released in 2026, `urllib.robotparser` applied the first matching rule rather than the most specific one, as described in [[crawler-politeness|politeness and robots.txt]]. It also ignored wildcards in paths, so it could be either stricter or more permissive than the standard. Older versions remain in wide use, so checking the version, or reading the target's robots.txt by eye, is a sensible precaution.
+- **Scripted pages.** If the watched content does not appear in the HTML the server sends, the page builds it with JavaScript. Look for the underlying data request first. Rendering with a headless browser, through a library such as Playwright, works but is far heavier, for the monitor and the site alike. [[deep-web|The deep web]] describes the trade-off.
+- **Keep history if it matters.** A JSON file of last states is enough for a few pages. A small SQLite table of every observed version, with timestamps, shows when and how often something changed. The `difflib` module in the Python standard library can show exactly what changed between versions.
+
+## What we have learned
+
+A monitor is a crawler scaled down to a few pages. It checks robots.txt, fetches conditionally, and fingerprints only the watched element. A change waits on average half the interval between checks, whatever the change rate.
+
+That ends the topic on web crawling. Every retrieval model so far has treated words as independent dimensions, so a query about cars misses a document about automobiles. Can documents be represented by what they are about? [[topic-modeling|Topic modeling]], the next topic, takes that up.
 
 ## References
 

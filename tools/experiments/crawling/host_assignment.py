@@ -8,6 +8,8 @@
      30 seeded runs (node positions drawn from the seed), median and IQR.
   3. The small ring drawn in the article's figure: 4 nodes, 12 hosts, positions printed.
   4. Gap encoding of an adjacency list, the example in the article.
+  5. The same encoding for seven random page ids among 4 billion (no locality), 30 seeded runs.
+  6. Days for one machine to fetch 10 billion pages at a few hundred pages a second.
 
 Hosts are 100,000 synthetic names host00000.example ... host99999.example.
 Run:  python host_assignment.py
@@ -102,3 +104,17 @@ if __name__ == "__main__":
     print("  list", lst, "gaps", gaps)
     vb = lambda x: max(1, (x.bit_length() + 6) // 7)
     print("  variable-byte sizes", [vb(g) for g in gaps], "total", sum(vb(g) for g in gaps), "bytes vs", 4 * len(lst), "bytes at 32 bits")
+
+    print("== 5. the same seven links without locality: random ids among 4 billion, 30 seeded runs")
+    import random
+    sizes = []
+    for seed in range(30):
+        rnd = sorted(random.Random(seed).sample(range(4_000_000_000), 7))
+        g = [rnd[0]] + [b - a for a, b in zip(rnd, rnd[1:])]
+        sizes.append(sum(vb(x) for x in g))
+    qs = statistics.quantiles(sizes, n=4, method='inclusive')
+    print(f"  variable-byte total: median {statistics.median(sizes)} [{qs[0]}, {qs[2]}] bytes, min {min(sizes)}, max {max(sizes)}, vs 28 at 32 bits")
+
+    print("== 6. one machine at a few hundred pages a second")
+    for rate in (200, 300, 500):
+        print(f"  {rate} pages/s: 10 billion pages take {1e10 / rate / 86400:.0f} days")
