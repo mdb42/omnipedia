@@ -1,5 +1,6 @@
-"""Rocchio and kNN classification on the same Reuters setup."""
+"""Rocchio and kNN classification on the reuters_nb.py text processing, for the VS10 categories."""
 from reuters_nb import *
+TOP10 = VS10  # the category set for the vector space experiments (see reuters_nb.py)
 N = len(train_ids)
 df = collections.Counter(t for f in train_ids for t in set(tokens[f]))
 def vec(f):

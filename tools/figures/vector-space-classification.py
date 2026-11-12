@@ -19,7 +19,6 @@ import toy2d  # noqa: E402
 SLUG = 'vector-space-classification'
 PNG = Path(sys.argv[1]) if len(sys.argv) > 1 else None
 KNN = json.load(open(HERE.parent / 'experiments/reuters/data/reuters_knn.json'))
-RM = json.load(open(HERE.parent / 'experiments/reuters/data/reuters_more.json'))
 
 
 def finish(fig, name):
@@ -93,13 +92,13 @@ sw = np.array(KNN['sweep'])
 fig, axs = new(7, 3.4, ncols=2, sharey=True)
 for ax, j, title in zip(axs, (1, 2), ('micro-averaged F1', 'macro-averaged F1')):
     ax.plot(sw[:, 0], sw[:, j], 'o-', color=C.series[0], ms=5)
-    ax.axhline(RM['mult_all'][j - 1], color=C.series[1], lw=1.2, ls=(0, (4, 2)))
+    ax.axhline(KNN['nb'][j - 1], color=C.series[1], lw=1.2, ls=(0, (4, 2)))
     ax.axhline(KNN['rocchio'][j - 1], color=C.series[2], lw=1.2, ls=(0, (1, 2)))
     ax.set_xscale('log')
     ax.set_title(title)
     ax.set_xlabel('k (log scale)')
-axs[0].set_ylim(0.55, 0.9)
-axs[0].text(1, RM['mult_all'][0] + 0.008, 'Naive Bayes', color=C.text, fontsize=10)
+axs[0].set_ylim(0.45, 0.93)
+axs[0].text(1, KNN['nb'][0] + 0.008, 'Naive Bayes', color=C.text, fontsize=10)
 axs[0].text(1, KNN['rocchio'][0] + 0.008, 'Rocchio', color=C.text, fontsize=10)
-axs[0].text(2.2, 0.79, 'kNN', color=C.text, fontsize=10)
+axs[0].text(6, 0.79, 'kNN', color=C.text, fontsize=10)
 finish(fig, 'knn-k.svg')

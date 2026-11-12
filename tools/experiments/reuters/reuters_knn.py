@@ -1,7 +1,10 @@
 """kNN for many values of k, and Rocchio, on the reuters_vector.py setup, with sparse matrices.
 
-Checks that it reproduces reuters_vector.py at k = 1, 5, 10, 30, then sweeps k and reports
-how often the nearest neighbour of a test story shares its label set. Writes data/reuters_knn.json.
+The categories are VS10 from reuters_nb.py (earn, acq, grain and the categories ranked 11 to 17),
+deliberately not the ten largest. Multinomial Naive Bayes (all features, as in reuters_nb.py) is
+evaluated on the same categories for comparison. Checks that it reproduces reuters_vector.py at
+k = 1, 5, 10, 30, then sweeps k and reports how often the nearest neighbour of a test story shares
+its label set. Writes data/reuters_knn.json.
     python reuters_knn.py      (set NLTK_DATA_DIR if the data is elsewhere)
 """
 import collections
@@ -12,7 +15,7 @@ from pathlib import Path
 import numpy as np
 from scipy import sparse
 
-from reuters_nb import TOP10, labels, test_ids, tokens, train_ids
+from reuters_nb import VS10 as TOP10, labels, predict_multinomial, test_ids, tokens, train_ids, train_multinomial
 
 N = len(train_ids)
 df = collections.Counter(t for f in train_ids for t in set(tokens[f]))
@@ -62,10 +65,18 @@ def centroid(rows):
     return c / np.linalg.norm(c)
 
 
+print("training stories per category:", {c: int(Ytr[c].sum()) for c in TOP10}, "of", N)
+print(f"earn and acq hold {(Ytr['earn'] | Ytr['acq']).mean():.3f} of the training stories")
+full_vocab = {t for f in train_ids for t in tokens[f]}
+nb_models = {c: train_multinomial(train_ids, c, full_vocab) for c in TOP10}
+nb = evaluate(lambda c: np.array([predict_multinomial(nb_models[c], f, full_vocab) for f in test_ids]))
+print(f"Multinomial NB micro {nb[0]:.3f} macro {nb[1]:.3f}")
 cents = {c: (centroid(Ytr[c]), centroid(~Ytr[c])) for c in TOP10}
 roc = evaluate(lambda c: Xte @ cents[c][0] > Xte @ cents[c][1])
-print(f"Rocchio micro {roc[0]:.3f} macro {roc[1]:.3f} (reuters_vector: 0.715 / 0.593)")
-ref = {1: (0.745, 0.703), 5: (0.819, 0.763), 10: (0.846, 0.786), 30: (0.875, 0.793)}
+print(f"Rocchio micro {roc[0]:.3f} macro {roc[1]:.3f} (reuters_vector: 0.724 / 0.485)")
+# reuters_vector.py prints 0.859 for k = 10 micro, this script 0.860; every other value agrees to three
+# decimals. The two sum similarities in a different order, so votes at the 0.5 threshold can differ.
+ref = {1: (0.752, 0.678), 5: (0.829, 0.749), 10: (0.859, 0.755), 30: (0.894, 0.745)}
 for k, (a, b) in ref.items():
     m = knn(k)
     print(f"check kNN k={k}: micro {m[0]:.3f} macro {m[1]:.3f} (reuters_vector: {a} / {b})")
@@ -76,10 +87,20 @@ for k in KS:
     sweep.append((k, m[0], m[1]))
 print("kNN sweep:", "  ".join(f"{k}:{a:.3f}/{b:.3f}" for k, a, b in sweep))
 best = max(sweep, key=lambda x: x[1])
-print("best micro at k =", best[0])
-# per-category F1 for Rocchio, kNN k=30
+print("best micro at k =", best[0], " best macro at k =", max(sweep, key=lambda x: x[2])[0])
+# per-category F1 for Rocchio, kNN k=30, Naive Bayes
 k30 = knn(30)
-print("per-category F1  Rocchio / kNN30:", {c: (round(roc[2][c], 3), round(k30[2][c], 3)) for c in TOP10})
+print("per-category F1  Rocchio / kNN30 / NB:",
+      {c: (round(roc[2][c], 3), round(k30[2][c], 3), round(nb[2][c], 3)) for c in TOP10})
+# what the 100 nearest neighbours of the oilseed test stories are labelled
+oil = np.where(Yte["oilseed"])[0]
+for k in (5, 30, 100):
+    nbrs = [train_ids[j] for i in oil for j in order[i, :k]]
+    share = collections.Counter(c for g in nbrs for c in labels[g])
+    print(f"oilseed test stories, {k} nearest neighbours: share labelled oilseed {share['oilseed'] / len(nbrs):.3f}, "
+          f"grain {share['grain'] / len(nbrs):.3f}, veg-oil {share['veg-oil'] / len(nbrs):.3f}, "
+          f"soybean {share['soybean'] / len(nbrs):.3f}")
+print("oilseed kNN F1 by k:", {k: round(knn(k)[2]["oilseed"], 3) for k in (5, 10, 30, 100)})
 # Rocchio's negative centroid: how similar is it to the positive one, and to typical stories
 for c in ("grain", "earn"):
     p, n = cents[c]
@@ -87,5 +108,6 @@ for c in ("grain", "earn"):
 # nearest neighbour shares the same top-10 label set
 same = np.mean([labels[test_ids[i]] & set(TOP10) == labels[train_ids[order[i, 0]]] & set(TOP10) for i in range(len(test_ids))])
 print(f"1-NN has the same top-10 label set as the test story for {same:.3f} of test stories")
-json.dump({"rocchio": roc[:2], "sweep": sweep, "per_rocchio": roc[2], "per_knn30": k30[2]},
+json.dump({"categories": TOP10, "rocchio": roc[:2], "nb": nb[:2], "sweep": sweep, "per_rocchio": roc[2],
+           "per_knn30": k30[2], "per_nb": nb[2]},
           open(Path(__file__).with_name("data") / "reuters_knn.json", "w"))
