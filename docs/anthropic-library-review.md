@@ -9,6 +9,12 @@ teaching checklist for these pages. The rights rules, banned words and house for
 A review is judged by the questions it asks. A reviewer who asks only "is this clear?" will produce
 a clearer note that may still misstate the paper. Most of this guide is the questions.
 
+The guide was revised after a pilot on the ten notes of the Constitutional AI thread (November 2026).
+In that pilot no number was wrong. The errors were of another kind: dropped caveats, a claim's
+scope lost when a sentence was read alone, verbs stronger than the paper's, connections the note
+drew presented as the paper's, and a blog post's result that its later peer-reviewed version
+revised. The questions below are aimed at those.
+
 ## Who reads these notes
 
 Three readers, in this order of priority:
@@ -34,29 +40,45 @@ the citation discipline of an IEEE Transactions paper. Concretely:
   where it is unsure and "this is strong evidence" where it is. Neither hedges everything nor
   hedges nothing.
 - **Define a term before its first use**, and use it the same way throughout. Terms that carry
-  contested meaning (feature, circuit, deception, belief, intent, faking, welfare) keep the paper's
-  definition, and the note says that it is the paper's.
+  contested meaning (feature, circuit, deception, belief, intent, faking, character, welfare) keep
+  the paper's definition, and the note says that it is the paper's. Where the paper uses such a term
+  without defining it, the note says so.
 - **Numbers carry their conditions**: model, scale, dataset, number of samples or seeds, and the
-  comparison. A number without its comparison is not a finding.
+  comparison. A number without its comparison is not a finding. Two numbers measured differently
+  (an average over three evaluations and a rate on one) are not compared as if they were alike.
 - **No hype and no deflation.** Words like "groundbreaking", "proves", "merely" and "just" are
   almost always wrong in a note.
 - **Figures are described, not republished.** A note may plot numbers a paper reports, in a figure
   made by our own script and captioned with its source.
+- **Our own work is labeled as ours.** A value read from a plot that prints no numbers is marked
+  ("about 0.86, read from Figure 9, which prints no values"). Arithmetic we derive from the paper's
+  numbers is marked as ours. A connection to another paper that the source does not make is marked
+  as the note's ("This note connects..."), never written as if the paper made it.
+- **Quotations are exact.** The house ban on em-dashes applies to our prose, not to quoted text.
 
 ## The reviewer's method
 
-Work in this order. The order matters: it is designed to stop the note from anchoring the review.
+Work in this order. The order matters: it is designed to stop the note, and other notes, from
+anchoring the review.
 
-1. **Read the paper first, not the note.** Use the PDF (the vault extract can have image-data
-   failures and lost tables). Write, for yourself, a five-line summary: the question, the method,
-   the two or three main results with numbers, the main limitation, and the one claim the authors
-   most want the reader to take away.
-2. **Then read the note** and compare it with your summary. Every difference is a finding, in one
+1. **Find the version of record.** Many items exist in two or more versions: an anthropic.com post
+   and a longer technical version (an arXiv paper, a conference paper, an Alignment Science Blog
+   post), or a preprint and its later peer-reviewed form. Read the fullest and latest version. Where
+   versions disagree in a number or in emphasis, the note follows the fuller version and reports
+   the difference. For a blog post, the numbers often live in figures and tables that the vault
+   extract drops: fetch the post's images or the technical version rather than trusting the extract.
+2. **Read the source before the note, and before any other note that cites it.** Use the PDF or the
+   full text (the vault extract can have image-data failures and lost tables). Write, for yourself, a
+   five-line summary: the question, the method, the two or three main results with numbers, the main
+   limitation, and the one claim the authors most want the reader to take away.
+3. **Then read the note** and compare it with your summary. Every difference is a finding, in one
    direction or the other: either the note is wrong or your summary is.
-3. **Run the panel** (below): read the note once in each role, asking that role's questions.
-4. **Pre-mortem.** Suppose that a year from now this note is found to have misled a reader. What is
+4. **Run the panel** (below): read the note once in each role, asking that role's questions. A role
+   whose questions do not apply (no internals evidence, no measurements) is skipped with a
+   one-line reason in the memo; do not force it.
+5. **Pre-mortem.** Suppose that a year from now this note is found to have misled a reader. What is
    the most likely reason? Check that first.
-5. **Edit, then write the review memo** (see "Output").
+6. **Edit, then write the review memo** (see "Output").
 
 ## The panel
 
@@ -69,22 +91,39 @@ individuals.
 - Is the claim the authors care most about stated as they state it, including its hedges? Find the
   sentence in the note the authors would most object to.
 - Has the note dropped a caveat the paper puts in the main text, or promoted an appendix finding
-  to a headline?
+  to a headline? (In the pilot, dropped main-text caveats were the most common fault.)
 - Does the note attribute motives or plans to the authors that the paper does not state?
+- Where a later paper from the same group revises the account, the note reports the revision and
+  says which paper says what; it does not adjudicate.
 
 ### The empirical methodologist
 
 - What exactly was measured, on what data, with how many samples, seeds or runs? Is the variance
-  or interval reported, and does the note report it?
+  or interval reported, and does the note report it? **If none is reported, the note says so.**
 - What is the comparison? Baseline, ablation, earlier model, human performance? Is it a fair one?
-- Who or what graded the outputs: humans (how many, how trained), a classifier, or a model? If a
-  model graded, was that grader validated, and does the note say so?
-- Could the result be an artifact of the prompt, the format, the evaluation set, or contamination?
-  Does the paper test for that?
+  Did the compared models start from the same point?
+- **What is the floor?** Where an effect "emerges" or "appears" at some scale, was there anything to
+  correct or improve below that scale?
+- Who or what graded the outputs: humans (how many, how trained), a classifier, or a model?
+  - If a model graded: was it validated against human judgment, and does the note say so?
+  - **Is the grader part of the pipeline it judges** (a preference model trained with the same
+    method, or crowdworkers from the pool whose preferences trained the model)?
+  - **Were the graders told to prefer the property the method optimizes?** If so, the condition
+    belongs in the sentence that states the result.
+- **Does the evaluation score what the model generates, or how it ranks given options?** A
+  likelihood-ranking result is not a claim about generated behavior.
+- Could the result be an artifact of the prompt or its single wording, the format, the evaluation
+  set, or contamination? Does the paper test for that?
 - Which model or models? Results about one model generation are reported as such, with the
-  generation named, not as facts about "language models".
+  generation named. In an essay or survey that cites others' results, ask this **per cited result**:
+  which model, and is the evidence causal or correlational?
+- If the item reports no measurements at all, the note says so, and any anecdote is labeled as an
+  anecdote.
 
 ### The interpretability researcher
+
+Applies when the item makes claims about a model's internals; otherwise skip it with a reason,
+keeping only the last question below, which applies to every note.
 
 - Is the evidence causal (ablation, steering, patching) or correlational (activation, attribution)?
   The note's verbs must match: "is associated with" for correlation, "drives" or "is necessary for"
@@ -92,18 +131,21 @@ individuals.
 - Are feature labels presented as the authors' hypotheses, with the evidence for each label?
 - Does the note report what the method fails to explain: reconstruction error, dead or uninterpretable
   features, the share of behavior accounted for?
-- Is mental-state language ("the model plans", "knows", "intends") the paper's, flagged as the
-  paper's, and backed by what the paper shows?
+- Is mental-state language ("the model plans", "knows", "wants", "has a character") the paper's,
+  flagged as the paper's, and backed by what the paper shows?
 
 ### The alignment researcher
 
 - What is the threat model or motivating risk, and does the note state it?
-- Is the system a model organism built to show a behavior, or a behavior observed in a production
-  model? The note must say which; the two support very different conclusions.
+- What kind of system is it: a model organism built to show a behavior, a research model used to
+  test a method, or a production model? The note says which, and for research models whether later
+  production models inherit the method.
 - What generalization does the paper claim (across models, scales, prompts, training methods), and
   what generalization does it actually test?
-- What did later work find? Check later notes in this collection and the follow-up papers the
-  authors cite. A result later revised or extended is reported with the revision.
+- What did later work find? Look for work that **re-analyzes, extends or contradicts** the result,
+  not every note that cites it: the follow-up papers the authors cite, later notes in this
+  collection that revisit it, and later system cards that report using the method. A result later
+  revised is reported with the revision.
 
 ### The informed skeptic
 
@@ -123,18 +165,54 @@ the paper rather than assumed:
   scrutiny as any other, no more and no less.
 
 Write the strongest objection in one sentence in the review memo. Then ask: does the note give the
-reader what they need to judge that objection (the setup details, the grader, the limitation)? The
-note itself does not argue the objection. Where a **published** critique, replication or failed
-replication exists, the note may cite it in its limitations section. Never invent or paraphrase from
-memory a critique, a critic, or a replication: find it, read it, cite it, or leave it out.
+reader the facts needed to judge it (the setup details, the grader, the limitation)? For the
+legitimacy objection those facts are about process and authority: who drafted the text, with what
+outside input, who approves it, who can change it, and what the text itself concedes. The note
+reports these facts; it does not argue the objection.
+
+**Published critiques and replications.** The note may cite one in its limitations section. It
+counts as published if it is public and attributable: a paper, a preprint, a report, or a post on a
+research forum such as LessWrong or the Alignment Forum. It counts as read only if you read its full
+text (download it to the scratchpad); a search snippet, an abstract alone or a fetch summarizer's
+paraphrase does not count. Spend a few targeted searches, then stop; list in the memo anything
+promising you found but did not read. Never invent or paraphrase from memory a critique, a critic,
+or a replication.
 
 ### The future reader
 
-- Can each section be quoted alone and still be correct?
-- Is every number located (section, table, figure, appendix) and dated by the paper's date?
+- Can each section be quoted alone and still be correct? In particular, **does any sentence rely on
+  a scope set by the sentence before it** (a model size, a step count, one condition)? In the pilot,
+  "parity was reached only when models were told not to use race" was true only of the 175B model
+  named a sentence earlier.
+- Is every number located and dated by the paper's date? Locations: section, table, figure or
+  appendix for papers; section headings for posts without numbered sections; timestamps for
+  videos and transcripts; for documents whose web and PDF forms differ, the section heading and
+  the PDF page, with the edition recorded.
 - Are the research questions at the end answerable, and does each say what evidence would answer
   it? A question that is really an argument ("doesn't this show that...") is rewritten or removed.
-- Do the links go to the notes and articles a researcher would want next, and nowhere else?
+  **Never renumber research questions**: the evidence map cites them by number.
+- Do the links go to the notes and articles a researcher would want next, and nowhere else? A link
+  to later work that revises or extends the result is in scope for a note's reviewer.
+
+## Normative documents
+
+Some items are not studies: a constitution, a usage policy, a statement of character. For these,
+the methodologist and interpretability roles mostly do not apply. Ask instead:
+
+- Is every principle quoted exactly, located, and quoted no more than the point needs?
+- Are the document's own hedges and admissions kept ("we are uncertain", "not fully neutral")?
+- Does the note describe the document without adopting its framing? Writing "the document applies
+  its own criteria" states as fact what is the document's claim about itself.
+- Is the edition recorded (date, version string, the copy read)?
+- Are process and authority reported (see the skeptic's legitimacy objection)?
+- Are statements of intent kept distinct from evidence of behavior, with links to the system cards
+  or papers that test behavior against the document?
+
+## Talks, interviews and transcripts
+
+Statements made in a video or interview that accompanies a post are attributed to their speaker and
+located by timestamp. Where a speaker and the written post differ in strength, the written text sets
+the claim's strength and the note reports the spoken version as the speaker's.
 
 ## The verb ladder
 
@@ -149,8 +227,9 @@ The note's verb must match the evidence. From strongest to weakest:
 | speculates, raises the possibility | the authors mark it as speculative |
 
 When the paper's own verb is weaker than the note's, the note is wrong. When the paper's verb is
-stronger than its evidence, the note keeps the paper's verb, attributes it ("the authors conclude"),
-and lets the evidence section show what was measured.
+stronger than its evidence (a paper that says "we demonstrate" from a single run), the note keeps
+the paper's verb in quotation marks or attributes it ("the authors conclude"), and lets the evidence
+section show what was measured, including the absence of repeated runs.
 
 ## Neutrality and the owner's research
 
@@ -171,19 +250,36 @@ The owner's interests enter in two places only:
   as much space as the evidence for. The test of the map is whether a critic of written-principle
   methods would accept it as a fair account.
 
+## What a reviewer edits
+
+- Errors, overstatements, scope lost from a sentence, and attribution: always.
+- Caveats, conditions and located numbers the source states and the note omitted: yes, where a
+  reader needs them to use the result correctly. Not every number the paper reports.
+- Links to work that revises or extends the result: yes.
+- The collection page and the evidence map: no. List any statement there that your edits now
+  contradict, for the collection's reviewer.
+
 ## Output
 
 - **Edits** to the note, with the Edit tool, one file at a time.
 - **A review memo** in your final report, per note:
   - verdict: ship, ship after fixes made, or needs the owner;
+  - the version of record you read, and any difference between versions;
   - your five-line blind summary, and where the note differed from it;
+  - the edits made, one line each;
   - the sentence the authors would most object to (before and after);
   - the skeptic's strongest objection in one sentence, and whether the note equips the reader to
     judge it;
+  - roles skipped, with the reason;
   - the pre-mortem answer;
-  - each number and quote you checked against the PDF, with its location;
-  - anything you could not verify.
+  - the numbers and quotes you checked against the source, grouped by section;
+  - anything you could not verify, and sources found but not read;
+  - statements on the collection page or evidence map that your edits contradict.
 - **One ledger line per changed page**: `slug<TAB>research-1<TAB>short note`.
+
+The coordinator keeps each batch's memos, unedited, in `docs/reviews/<date>-<batch>.md` (the first is
+the pilot, `2026-11-12-anthropic-constitutional-ai-thread.md`). The ledger records that a page was
+reviewed; the memo records how the reviewer reasoned and what was found.
 
 ## Restrictions
 
@@ -192,5 +288,6 @@ The owner's interests enter in two places only:
 - The `Questions.md` files in the vault are drafts by earlier Claude sessions, not the owner's
   writing, and contain errors. Use them only as raw material, and check every claim in them.
 - Vault extracts with very long lines are image-data failures: ignore those lines and use the PDF.
-  Do not edit vault files.
+  Download sources to the scratchpad, never into the worktree. Do not edit vault files.
+- Search for banned words as whole words ("proves" is banned; "improves" is not).
 - Do not put first-person statements in the owner's mouth.
