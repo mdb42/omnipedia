@@ -1,11 +1,11 @@
 ---
 title: Long-running Claude for scientific computing
-summary: Siddharth Mishra-Sharma describes how to run Claude Code autonomously for days on well-scoped scientific programming tasks, using a written instruction file, a progress file, a test oracle and git, and reports that Claude Opus 4.6 built a differentiable cosmological Boltzmann solver reaching sub-percent agreement with the reference code, though not production-grade.
+summary: Siddharth Mishra-Sharma describes how to run Claude Code autonomously for days on well-scoped scientific programming tasks, using a written instruction file, a progress file, a test oracle and git, and reports that Claude Opus 4.6 built a differentiable cosmological Boltzmann solver whose CMB spectra reached sub-percent agreement with the reference code, though not production-grade and checked only against that code.
 tags: ai for science, agents, scientific computing, claude code, instructions
 topic: anthropic-research
 date: 2026-03-23
 authors: Siddharth Mishra-Sharma (Anthropic)
-source: https://www.anthropic.com/research/long-running-Claude
+source: https://www.anthropic.com/research/long-running-claude
 ---
 
 Most scientists who use AI agents, this post observes, work in a conversational loop, supervising each step. It describes an alternative: write down a clear objective and success criterion, then let an agent work for hours or days with only occasional human checks. The post was published on 23 March 2026 as one of the two launch pieces of Anthropic's Science Blog ([[introducing-our-science-blog|Introducing our Science Blog]]). Its author, Siddharth Mishra-Sharma, is a researcher on Anthropic's Discovery team. It is a practical tutorial built around one worked example, not a controlled study.
@@ -46,7 +46,11 @@ The post gives examples of rules such a file might contain, for instance: "Commi
 
 ## What it reports
 
-Claude worked on the project from scratch over a few days and reached sub-percent agreement with CLASS across its outputs (section "The result"). The author asked Claude to reconstruct the accuracy history of the main outputs, the CMB angular power spectra, with milestones labeled, and shows the resulting plot.
+The post reports that Claude worked on the project from scratch over a few days and reached "sub-percent agreement with the reference CLASS implementation across its various outputs" (section "The result"). The author asked Claude to reconstruct the accuracy history of the main outputs, the CMB angular power spectra, with milestones labeled, and shows the resulting plot. The plot was made by the agent after the fact. It tracks the relative error against CLASS of the temperature, E-mode polarization and cross spectra at a single multipole, ℓ = 100, over about six days (the axis is labeled 7 to 12 February 2026); by its end all three are at or below about 0.03% (read from the figure, which prints no values beside its milestone labels).
+
+The repository gives more detail than the post. Its README as of the post's date (commit 285ccd5, 23 March 2026) reports errors against CLASS v3.3.4 at the Planck 2018 best-fit cosmology. Temperature and E-mode spectra are within 0.6% at ℓ = 20 to 1200, and the cross spectrum reaches 1.7% at ℓ = 1000. The README also reports sub-0.5% temperature agreement at ten cosmologies varied by ±20% in five parameters. The matter power spectrum P(k) was off by 1.3% to 3.5% at the five wavenumbers listed. "Sub-percent across its various outputs" therefore held for the CMB spectra over that range, not for every output the code produces. The CHANGELOG at that date records further work (lensing, validation at more cosmologies, speed) until 14 March, after the period the plot covers.
+
+Who checked the result: the test oracle was CLASS itself, run by the agent's own tests. The post's acknowledgments thank one person "for peer-review" of the post, and the CHANGELOG has an entry headed "External review (Feb 11, 2026)" that does not name the reviewer and judged the code "decent and close, but not done." No paper describing the solver was found on arXiv or INSPIRE-HEP as of 12 November 2026. The repository README states that the code "was written entirely by Claude Code (Opus 4.6)". Development continued after the post, with a second contributor, and the current README's numbers differ from those above; this note follows the state at the post's date.
 
 The post is frank about the trajectory. It calls it "somewhat clunky": for a while Claude tested the code at only one parameter point, which greatly reduced the tests' ability to catch bugs; it made elementary mistakes such as confusing gauge conventions; and it spent hours on bugs that a cosmologist would spot immediately. It nonetheless kept making progress toward the goal. The final solver is described as not production-grade: it does not match CLASS to acceptable accuracy in every regime. The author's conclusion is that agent-driven development "can compress months or even years of researcher work into days."
 
@@ -54,8 +58,9 @@ Two further observations close the post. The author says he learned a good deal 
 
 ## Limitations and open questions
 
-- **One example, one author.** The claims rest on a single project, described by the person who ran it; there is no comparison with a human-written or conversationally supervised version.
-- **Accuracy is reported at a high level.** "Sub-percent agreement" is stated without per-output figures in the text; the plot and the linked repository hold the details.
+- **One example, one author.** The claims rest on a single project, described by the person who ran it; there is no comparison with a human-written or conversationally supervised version. The post does not say whether other projects were tried the same way and how they went.
+- **Accuracy is reported at a high level.** "Sub-percent agreement" is stated without per-output figures in the text, and the plot follows one multipole. The repository at the post's date shows the CMB spectra within 0.6% of CLASS at ℓ = 20 to 1200 (cross spectrum up to 1.7%) and the matter power spectrum off by up to 3.5%.
+- **Checked against the reference code only.** Agreement with CLASS was measured by the agent's own tests; no independent validation or publication of the solver was found.
 - **Human time is not measured.** The post describes occasional check-ins but does not report how many hours of oversight the project took.
 - **Fit to the task.** The method depends on a reference implementation as an oracle. The post itself limits it to well-scoped work with clear success criteria and says more open-ended discovery is still ahead.
 
@@ -73,5 +78,5 @@ Two further observations close the post. The author says he learned a good deal 
 
 ## References
 
-- Mishra-Sharma, S. (2026, March 23). *Long-running Claude for scientific computing*. Anthropic. https://www.anthropic.com/research/long-running-Claude
-- Project repository linked from the post, including the early CLAUDE.md and the CHANGELOG.md: https://github.com/smsharma/clax. Not reviewed for this note beyond the post's description.
+- Mishra-Sharma, S. (2026, March 23). *Long-running Claude for scientific computing*. Anthropic. https://www.anthropic.com/research/long-running-claude
+- Project repository linked from the post, including the early CLAUDE.md and the CHANGELOG.md: https://github.com/smsharma/clax. README.md and CHANGELOG.md read at commit 285ccd5 (23 March 2026, the post's date) for the accuracy figures above; the current README (October 2026) checked for later changes.

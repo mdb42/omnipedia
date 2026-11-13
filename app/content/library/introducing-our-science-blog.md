@@ -45,6 +45,7 @@ The section "Science at Anthropic" lists the AI for Science program, which gives
 ## Limitations and open questions
 
 - **An announcement, not a study.** The examples of AI-assisted discovery are linked to outside sources and are not evaluated in the post; none was read for this note.
+- **Selected examples.** The examples of AI-assisted work the post links are all successes, chosen by the developer of the model; it names no failed attempts, though it lists failure modes in general terms. The two launch pieces are each one project reported by the person who ran it (see their notes for how their results were checked).
 - **Questions without answers.** The post poses its questions about apprenticeship, trust and scientific identity but does not say how the blog or Anthropic will address them.
 
 ## Research questions
