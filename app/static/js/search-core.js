@@ -26,7 +26,7 @@
     t = t.replace(/[\u0370-\u03ff]/g, function (c) {
       return greek[c] ? ' ' + greek[c] + ' ' : c;
     });
-    return t.match(/[a-z0-9]+/g) || [];
+    return t.match(/[0-9]+(?:\.[0-9]+)+|[a-z0-9]+/g) || [];   // a decimal (4.5) is one token, as in app/search.py
   }
 
   function Index(data) {

@@ -47,7 +47,7 @@ _LEXEME = re.compile(r'''
     (?P<atom>[+-]?(?:[A-Za-z]+:)?"[^"]*"?)
   | (?P<chunk>[^\s"]+)
 ''', re.X)
-_WORDS = re.compile(r'[^\W_]+')
+_WORDS = re.compile(r'[0-9]+(?:\.[0-9]+)+|[^\W_]+')     # a decimal (4.5) is one word, as in app/search.py
 MAX_DEPTH = 16          # deeper parentheses are ignored (with a note)
 # An operator written against a parenthesis, as in (a)OR(b) or x)AND y.
 _OP_AT_PAREN = re.compile(r'(?:(?<=\))|^)(AND|OR|NOT|&&|\|\|)(?=\(|$)')

@@ -87,6 +87,10 @@ check("dangling AND reported", any("AND" in n for n in s.search("paper AND")["no
 # --- a title that holds every query word ranks first
 check("bm25 -> Okapi BM25", slugs("bm25")[:1] == ["okapi-bm25"])
 
+# --- a decimal or version number is one term: "Opus 4.5" is not "Opus 4 ... 5"
+from app.search import tokens
+check("decimal token", tokens("Claude Opus 4.5, in 2026.") == ["claude", "opus", "4.5", "in", "2026"])
+
 # --- matching semantics
 all_bm25 = set(slugs("bm25"))
 check("exclusion removes", "bm25f" in all_bm25 and "bm25f" not in slugs("bm25 -bm25f"))
