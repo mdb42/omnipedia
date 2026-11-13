@@ -36,7 +36,7 @@ queries = sorted(q for q in queries if q.strip())
 def server_query(text):
     """Typing 'porter ste' means the server query 'porter ste*': the words as
     typed, with the last one open if it is still being typed."""
-    words = re.findall(r"[^\W_]+", strip_possessive(text))
+    words = re.findall(r"[0-9]+(?:\.[0-9]+)+|[^\W_]+", strip_possessive(text))   # a decimal is one word, as in app/query.py
     if text and text[-1].isalnum() and len(words[-1]) >= 2:
         return " ".join(words[:-1] + [words[-1] + "*"])
     return " ".join(words)

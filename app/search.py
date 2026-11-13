@@ -50,7 +50,9 @@ TITLE_BONUS = 2.0   # see SearchIndex.title_bonus
 STOP = frozenset("""a an and are as at be but by for if in into is it no not of on or
 such that the their then there these they this to was will with""".split())
 
-_TOKEN = re.compile(r'[a-z0-9]+')
+# A decimal or version number (4.5, 0.89, 4.3.1) is one token, so that
+# "Claude Opus 5.5" is not the same title as "Claude Opus 5".
+_TOKEN = re.compile(r'[0-9]+(?:\.[0-9]+)+|[a-z0-9]+')
 _FENCE = re.compile(r'^```.*?^```[^\n]*$', re.S | re.M)
 _DISPLAY_MATH = re.compile(r'\$\$.+?\$\$', re.S)
 _INLINE_MATH = re.compile(r'(?<![\\$])\$(?!\s)[^$\n]+?(?<!\s)\$(?!\d)')
@@ -442,7 +444,7 @@ class SearchIndex:
         pieces, last, changed, confident = [], 0, False, False
         for (start, end, word), t in zip(spans, terms):
             w = fold(word)
-            if t is None or len(w) < 3 or w.isdigit() or len(tokens(word)) != 1:
+            if t is None or len(w) < 3 or not any(c.isalpha() for c in w) or len(tokens(word)) != 1:
                 continue    # μsec is searched as "mu sec", not corrected to "sec"
             df = self.df.get(t, 0)
             if df > 2:
@@ -550,7 +552,7 @@ def trim(text, want, width):
     if len(text) <= width:
         return text
     first = None
-    for m in re.finditer(r'[A-Za-z0-9À-ɏ]+', text):
+    for m in re.finditer(r'[0-9]+(?:\.[0-9]+)+|[A-Za-z0-9À-ɏ]+', text):
         if stem(fold(m.group(0))) in want:
             first = m.start()
             break
@@ -563,7 +565,7 @@ def trim(text, want, width):
 
 def highlight(text, want):
     out, last = [], 0
-    for m in re.finditer(r'[A-Za-z0-9À-ɏ]+', text):
+    for m in re.finditer(r'[0-9]+(?:\.[0-9]+)+|[A-Za-z0-9À-ɏ]+', text):
         word = fold(m.group(0))
         if word not in STOP and stem(word) in want:
             out.append(escape(text[last:m.start()]))
