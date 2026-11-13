@@ -211,11 +211,11 @@ The remaining items, in order of publication, with Anthropic's team label. Each 
 - [[sabotage-evaluations-for-frontier-models|Sabotage Evaluations for Frontier Models]] (Alignment, 2024-10-18)
 - [[developing-a-computer-use-model|Developing a computer use model]] (Announcements, 2024-10-22)
 - [[evaluating-feature-steering|Evaluating feature steering: A case study in mitigating social biases]] (Societal Impacts, 2024-10-25)
-- [[raising-the-bar-on-swe-bench-verified-with-claude-3-5-sonnet|Raising the bar on SWE-bench Verified with Claude 3.5 Sonnet]] (Product, 2024-10-30)
+- [[raising-the-bar-on-swe-bench-verified-with-claude-3-5-sonnet|Raising the bar on SWE-bench Verified with Claude 3.5 Sonnet]] (Product, 2024-10-30; now listed under Engineering)
 - [[a-statistical-approach-to-model-evaluations|Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations]] (Evaluations, 2024-11-19)
 - [[clio-privacy-preserving-insights|Clio: Privacy-Preserving Insights into Real-World AI Use]] (Societal Impacts, 2024-12-12)
 - [[alignment-faking-in-large-language-models|Alignment faking in large language models]] (Alignment, 2024-12-18)
-- [[building-effective-agents|Building effective agents]] (Product, 2024-12-19)
+- [[building-effective-agents|Building effective agents]] (Product, 2024-12-19; now listed under Engineering)
 
 ### 2025
 

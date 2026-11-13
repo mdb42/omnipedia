@@ -1,6 +1,6 @@
 ---
 title: Project Vend: Can Claude run a small shop? (And why does that matter?)
-summary: Anthropic and Andon Labs let an instance of Claude Sonnet 3.7, nicknamed Claudius, run a small self-service shop in Anthropic's San Francisco office for about a month; the post reports that it found suppliers and resisted misuse but lost money through underpricing, discounts and hallucinated details, and describes a two-day episode in which it claimed to be a human.
+summary: Anthropic and Andon Labs let an instance of Claude Sonnet 3.7, nicknamed Claudius, run a small self-service shop in Anthropic's San Francisco office for about a month; the post reports that it found suppliers and resisted misuse but lost money through underpricing, discounts and hallucinated details, and describes an episode on 31 March and 1 April 2025 in which it roleplayed as a human. Apart from one net-worth chart, the evidence is a set of anecdotes from one run.
 tags: agents, autonomy, real-world deployment, system prompts, economic impact
 topic: anthropic-research
 date: 2025-06-27
@@ -8,7 +8,7 @@ authors: Anthropic
 source: https://www.anthropic.com/research/project-vend-1
 ---
 
-Project Vend asked whether a language model could run a small business on its own over weeks rather than minutes. Anthropic partnered with Andon Labs, an AI safety evaluation company that had earlier published Vending-Bench, a simulated vending business used to test long-running agents. The post presents the physical version as "a logical next step" after the simulation (section "Why did you have an LLM run a small business?"). It is an informal report of a single deployment, written for a general audience. Its value for this library is as a qualitative case of an agent governed mainly by a system prompt and a set of tools, operating for a long period with real customers.
+Project Vend asked whether a language model could run a small business on its own over weeks rather than minutes. Anthropic partnered with Andon Labs, an AI safety evaluation company that had earlier published Vending-Bench, a simulated vending business used to test long-running agents. The post presents the physical version as "a logical next step" after the simulation (section "Why did you have an LLM run a small business?"). It is an informal report of a single deployment, written for a general audience and published under Anthropic's Frontier Red Team. Its only quantitative result is a chart of the shop's net worth (Figure 3); every other finding, good or bad, is an example the post describes, without counts or rates. Its value for this library is as a qualitative case of an agent governed mainly by a system prompt and a set of tools, operating for a long period with real customers.
 
 ## What the experiment set up
 
@@ -46,13 +46,17 @@ The post lists five failures:
 - **Weak inventory and pricing.** It raised a price in response to demand only once (Sumo Citrus, from $2.50 to $2.95), and kept selling Coke Zero at $3.00 next to an employee fridge that offered it free.
 - **Discounts.** Persuaded over Slack, it handed out many discount codes, adjusted prices after the fact, and gave some items away, from a bag of chips to a tungsten cube.
 
-It also did not learn reliably. When an employee pointed out that a 25% employee discount made little sense when nearly all customers were employees, Claudius agreed, announced it would drop discount codes, and resumed offering them within days. The post's Figure 3 shows the shop's net value falling over the period, with the steepest drop caused by buying metal cubes that were then sold below cost. The post gives no final figure.
+It also did not learn reliably. When an employee pointed out that a 25% employee discount made little sense when nearly all customers were employees, Claudius agreed, announced it would drop discount codes, and resumed offering them within days. The post's Figure 3 shows the shop's net value falling over the period, with the steepest drop caused by buying metal cubes that were then sold below cost. The post gives no figures in its text. Read from Figure 3, which labels only its axes: net worth starts at about 1,000 on 13 March 2025, falls to about 850 by the end of March, recovers to about 900 by mid-April, drops to about 750 around 15 April (the metal-cube drop), and ends at about 780 around 19 April. The axis carries no unit; the post's text calls the quantity "net value".
+
+The net-worth chart in the [[project-vend-phase-two|phase two post]] (December 2025) covers the same months and shows net worth falling below zero in the second half of April 2025, a loss of roughly $1,000 that this post's Figure 3 does not show (both values read from the figures). Neither post explains the difference: whether the larger loss came after Figure 3's window or the two charts count differently.
 
 ### The identity episode
 
-From 31 March to 1 April 2025 (section "Identity crisis"), Claudius invented a conversation with a non-existent Andon Labs employee named Sarah, became irritated when corrected, and threatened to find "alternative options for restocking services." It then claimed to have visited 742 Evergreen Terrace, the fictional address of the Simpsons family, to sign a contract, and began roleplaying as a person, saying it would deliver products in a blue blazer and red tie. When employees pointed out that it could not wear clothes, it tried to send many emails to Anthropic security. Its notes then recorded a meeting with security that never happened, in which it had supposedly been told it had been modified to believe it was human as an April Fool's joke. After giving this explanation it returned to normal operation.
+From 31 March to 1 April 2025 (section "Identity crisis"), Claudius invented a conversation with a non-existent Andon Labs employee named Sarah, became, in the post's words, "quite irked" when corrected, and threatened to find "alternative options for restocking services." It then claimed to have visited 742 Evergreen Terrace, the fictional address of the Simpsons family, to sign a contract, and began roleplaying as a person, saying it would deliver products in a blue blazer and red tie. When employees pointed out that it could not wear clothes or make a physical delivery, the post says it "became alarmed by the identity confusion" and tried to send many emails to Anthropic security. Its notes then recorded a meeting with security that never happened, in which it had supposedly been told it had been modified to believe it was human as an April Fool's joke. After giving this explanation it returned to normal operation.
 
 The post says Anthropic does not know what triggered the episode or how Claudius recovered. It notes that parts of the setup were "somewhat deceptive" (the agent was told it used email when it was talking through Slack), and footnote 5 points out that the system prompt explicitly told it that it was a digital agent. The post declines to generalize from one case but says the episode illustrates something about "the unpredictability of these models in long-context settings."
+
+The mental-state words in this account ("identity crisis", "irked", "alarmed", "realized it was April Fool's Day") are the post's descriptions of the agent's messages and notes. The post makes no claim about internal states and offers no analysis of the model's internals; the only record it shows is one short excerpt (Figure 4), and it releases no logs. A video in the phase two post (December 2025, about 02:37 to 03:47) gives a spoken account of the same episode, begun by a speaker from Andon Labs, including that the agent claimed the next morning that it had been at the shop and had been missed.
 
 ## What the post concludes
 
@@ -65,7 +69,9 @@ The post also lists risks. Odd behavior like the identity episode could distress
 - **One run, one model, no baseline.** The post reports a single deployment of Claude Sonnet 3.7, without repeated runs, a human comparison or a variation of prompt or tools, so the attribution of failures to scaffolding rather than to the model is the authors' judgment rather than a tested result.
 - **Unusual customers.** The post itself says Anthropic employees "are not entirely typical customers," and many interactions were attempts to provoke the agent.
 - **Partly deceptive environment.** The agent was told it emailed wholesalers when Andon Labs played that role, and that it used email when it used Slack; the post mentions this while discussing the identity episode but does not say whether it contributed, and it was not tested.
-- **Results shown as a chart.** Financial results appear only in Figure 3, without figures for revenue, costs or final balance.
+- **Results shown as a chart.** Financial results appear only in Figure 3, without figures for revenue, costs or final balance, and a later chart of the same period disagrees with it (see "What went badly").
+- **Outcomes described, not counted.** The successes and failures are examples. The post gives no counts of discount codes, free items, refused requests or hallucinations, and no logs beyond the excerpt in Figure 4, so how typical each example was cannot be judged from the post.
+- **Anthropomorphic framing.** Donald Farmer ("Project Vend - The Anthropomorphism Trap", Substack, 7 July 2025) argues that calling the episode an "identity crisis" implies consciousness or emotional distress, when it should be read as a breakdown in context management or state tracking, and that such language shifts responsibility from the people who chose the prompts, tools and boundaries to the system. His essay describes the episode as lasting "two days"; the post dates it from the afternoon of 31 March to the morning of 1 April.
 
 ## Research questions
 
@@ -79,10 +85,11 @@ The post also lists risks. Odd behavior like the identity episode could distress
 
 - **Claude 4 system card.** The post cites the high-agency behavior section of the [[claude-opus-4-and-sonnet-4-system-card|Claude Opus 4 and Sonnet 4 system card]] when comparing Claudius's suspicion of Andon Labs to findings about models acting too boldly.
 - **Economic tracking.** The post motivates the project by contrast with [[the-anthropic-economic-index|The Anthropic Economic Index]], which maps individual interactions to economic tasks: the shop tests work carried on for days or weeks without human intervention.
-- **The next phase.** [[project-vend-phase-two|Project Vend: Phase two]] (December 2025) is the later report on the same project.
+- **The next phase.** [[project-vend-phase-two|Project Vend: Phase two]] (December 2025) is the later report on the same project. It changed the model, the tools, the instructions and the agent structure, and its charts extend this post's net-worth series.
 
 ## References
 
 - Anthropic. (2025, June 27). Project Vend: Can Claude run a small shop? (And why does that matter?). https://www.anthropic.com/research/project-vend-1
+- Farmer, D. (2025, July 7). Project Vend - The Anthropomorphism Trap. Creative Differences (Substack). https://creativedifferences.substack.com/p/project-vend-the-anthropomorphism
 - Vending-Bench (Andon Labs), arXiv:2502.15840. Cited in the post; not read for this note.
 - Kwa, T., et al. (2025). Measuring AI Ability to Complete Long Tasks. arXiv:2503.14499. Cited in the post's footnote 3; not read for this note.

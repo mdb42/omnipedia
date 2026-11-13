@@ -1,6 +1,6 @@
 ---
 title: Raising the bar on SWE-bench Verified with Claude 3.5 Sonnet
-summary: Describes the minimal agent (one prompt, a bash tool and a file-editing tool) with which the upgraded Claude 3.5 Sonnet scored 49% on SWE-bench Verified against a previous best of 45%, prints the prompt and tool descriptions, explains how the tool text was revised to prevent mistakes, and lists practical problems in running the benchmark.
+summary: Describes the minimal agent (one prompt, a bash tool and a file-editing tool) with which the upgraded Claude 3.5 Sonnet scored 49% on SWE-bench Verified against a previous best of 45% from another developer's agent, prints the prompt and tool descriptions, explains how the tool text was revised to prevent mistakes, and lists practical problems in running the benchmark.
 tags: swe-bench, coding agents, tool use, prompts, tool descriptions, evaluation, claude 3.5 sonnet
 topic: anthropic-research
 date: 2024-10-30
@@ -8,7 +8,7 @@ authors: Erik Schluntz (Anthropic)
 source: https://www.anthropic.com/research/swe-bench-sonnet
 ---
 
-SWE-bench measures whether an AI system can resolve real GitHub issues from popular open-source Python repositories. The system is given the repository as it stood just before the issue was fixed, must change the code, and is graded by running the unit tests from the pull request that originally closed the issue. Because the result depends on the software around the model as much as on the model, a SWE-bench score measures an **agent**: in the post's definition, a model plus the "scaffolding" that builds its prompts, parses its outputs into actions, and feeds results back in a loop. This post, written by Erik Schluntz, explains the agent Anthropic built for the upgraded Claude 3.5 Sonnet, which scored 49% on SWE-bench Verified, and is meant to help developers get similar performance (introduction). Anthropic's research listing dates the post 30 October 2024, and this note uses that date; the page itself, now in Anthropic's Engineering section, shows a published date of 6 January 2025.
+SWE-bench measures whether an AI system can resolve real GitHub issues from popular open-source Python repositories. The system is given the repository as it stood just before the issue was fixed, must change the code, and is graded by running the unit tests from the pull request that originally closed the issue. Because the score "can vary significantly" with the software around the model, "even when using the same underlying AI model", a SWE-bench score measures an **agent**: in the post's definition, a model plus the "scaffolding" that builds its prompts, parses its outputs into actions, and feeds results back in a loop. This post, written by Erik Schluntz, explains the agent Anthropic built for the upgraded Claude 3.5 Sonnet, which scored 49% on SWE-bench Verified, and is meant to help developers get similar performance (introduction). Anthropic's research listing dates the post 30 October 2024, and this note uses that date; the page itself, now in Anthropic's Engineering section, shows a published date of 6 January 2025.
 
 ## Terms used in this note
 
@@ -31,15 +31,17 @@ The post prints the full prompt and most of the tool specifications, and is dire
 
 **The edit tool.** A tool called `str_replace_editor` can view, create, replace text in, insert into, and undo edits to files. Its description explains, for example, that the text to replace must match exactly one place in the file, including whitespace, or the replacement is refused.
 
-**Revising tool text to prevent errors.** The post says the team "put a lot of effort into the descriptions and specs" of these tools across many agentic tasks, tested them for ways the model might misunderstand them, and "edited the descriptions to preempt these problems". It argues that "much more attention should go into designing tool interfaces for models", comparable to the attention given to interfaces for humans. The post gives two examples of this "error-proofing": requiring absolute file paths, which it reports improved performance after the model made mistakes with relative paths once it had moved out of the root directory, and using exact string replacement for edits, which was the most reliable of several editing formats tried, with an error message returned when the target text matches zero or several places.
+**Revising tool text to prevent errors.** The post says the team "put a lot of effort into the descriptions and specs" of these tools across many agentic tasks, tested them for ways the model might misunderstand them, and "edited the descriptions to preempt these problems". It argues that "much more attention should go into designing tool interfaces for models", comparable to the attention given to interfaces for humans. The post gives two examples of this "error-proofing": requiring absolute file paths, after the model made mistakes with relative paths once it had moved out of the root directory, and using exact string replacement for edits, which had "the highest reliability" of several editing formats tried, with an error message returned when the target text matches zero or several places. The post presents error-proofing as "one way we improved performance" but gives no measurement for either change.
 
 ## What it finds
 
-**Scores.** With this scaffold, the upgraded Claude 3.5 Sonnet scored 49% on SWE-bench Verified, against 45% for the previous state of the art, 33% for the original Claude 3.5 Sonnet and 22% for Claude 3 Opus (section "Results"). The post notes that no model had yet passed 50% on the benchmark at the time of writing.
+**Scores.** With this scaffold, the upgraded Claude 3.5 Sonnet scored 49% on SWE-bench Verified, against 33% for the original Claude 3.5 Sonnet and 22% for Claude 3 Opus in the same scaffold, and against 45% for the previous state of the art (section "Results"). The table's caption says the scores were "all using this agent scaffold", but the 45% belongs to another developer's system, which the post links to solverai.com and does not describe, so the caption holds for the three Claude models only. The post notes that no model had yet passed 50% on the benchmark at the time of writing.
+
+**Conditions.** The post does not say how many attempts each problem received or whether the score is from one run. The [[claude-3-5-haiku-and-upgraded-sonnet-model-card-addendum|model card addendum]] reports the same result as a "pass@1" score of 49.0% (Section 2.2, Table 2), that is, one submitted solution per problem, and gives the previous best as 45.2% on SWE-bench's leaderboard as of 22 October 2024 (footnote 2). Neither document reports variance across runs. In the leaderboard's public submission repository (SWE-bench/experiments), this note finds Anthropic's submission at 245 of 500 problems resolved; among submissions dated before 22 October 2024 the highest were Solver at 227 (45.4%) and Gru at 226 (45.2%), both commercial agents whose models are listed as undisclosed. The post's 45% and the addendum's 45.2% may therefore refer to different systems. The comparison across Claude models holds the scaffold fixed, while the comparison with the previous best changes both model and agent.
 
 **A worked example.** In a scikit-learn issue, `RidgeClassifierCV` rejected a `store_cv_values` argument. The model viewed the repository, wrote a reproduction script, confirmed the error, found that the class did not pass the parameter through to its base class, edited the constructor, and submitted after 12 steps; the tests passed (section "Examples of agent behavior").
 
-**Behavior.** Some tasks took more than 100 turns, and on others the model kept trying until it ran out of context. Compared with older models, the upgraded model self-corrected more often and tried several different solutions instead of repeating the same mistake.
+**Behavior.** Some tasks took more than 100 turns, and on others the model kept trying until it ran out of context. From "reviewing attempts" against older models, the authors report that the upgraded model self-corrected more often and tried several different solutions instead of repeating the same mistake; no counts are given.
 
 ## Challenges in running the benchmark
 
@@ -52,22 +54,27 @@ The post lists four (section "Challenges"):
 
 ## Limitations and open questions
 
-The post reports one score per model with no repeated runs or uncertainty, compares with a previous best from another developer's system without describing it, and does not ablate the prompt or tool descriptions, so the contribution of each wording change is described qualitatively.
+The post reports one score per model with no repeated runs or uncertainty, compares with a previous best from another developer's system without describing it, and does not ablate the prompt or tool descriptions, so the contribution of each wording change is described qualitatively. The score is Anthropic's own run, submitted to the public leaderboard with its logs.
+
+Later work bears on both the margin and the benchmark. Within a week of the model's release another agent, OpenHands CodeAct v2.1, resolved 265 of 500 (53.0%) with the same upgraded model (leaderboard submission dated 29 October 2024), consistent with the addendum's expectation that "dedicated scaffolding and prompting can further improve the results". In February 2026 OpenAI, which built SWE-bench Verified, stopped reporting it. Its audit of 138 problems that its o3 model did not consistently solve over 64 runs found that 59.4% had material issues in test design or problem description, including tests that "reject functionally correct submissions", and its probes found that GPT-5.2, Claude Opus 4.5 and Gemini 3 Flash could reproduce some gold patches or task text from memory. This note connects the first finding to the post's "Hidden tests" challenge, where some failures solved the problem but did not match the original tests; the contamination probes concern models released in late 2025, not the October 2024 Claude 3.5 Sonnet, and OpenAI is a competing developer.
 
 ## Research questions
 
 1. **How much do the tool descriptions contribute?** The post credits careful tool text but gives no ablation. Running the agent with minimal descriptions, then adding each instruction back, would measure the effect of each.
 2. **Does encouraging long thinking change the score?** The prompt asks for thorough, long reasoning. Comparing scores and token costs with and without that sentence would test the post's advice.
 3. **How often are failures unfair?** The post separates wrong-abstraction failures from correct solutions that fail the original tests. Manually classifying a sample of failures would give the share of each.
-4. **How large is the uncertainty on 49% versus 45%?** With 500 problems, a standard error and a paired comparison against the previous system would show whether the difference is statistically reliable.
+4. **How large is the uncertainty on 49% versus 45%?** With 500 problems, a standard error and a paired comparison against the previous system would show whether the difference is statistically reliable; per-problem results for the submissions are public in the leaderboard's repository, and repeated runs of the agent would add the run-to-run variance.
 5. **What does image access add?** The post flags missing vision as low-hanging fruit. Adding a file-viewing tool and rerunning the Matplotlib tasks would measure the gain.
 
 ## How it connects
 
-- **Same model.** The [[claude-3-5-haiku-and-upgraded-sonnet-model-card-addendum|model card addendum]] for the upgraded Claude 3.5 Sonnet reports the same benchmark result, 49.0%, with 33.4% for the original Claude 3.5 Sonnet; neither document cites the other.
+- **Same model.** The [[claude-3-5-haiku-and-upgraded-sonnet-model-card-addendum|model card addendum]] for the upgraded Claude 3.5 Sonnet reports the same benchmark result, 49.0% pass@1, with 33.4% for the original Claude 3.5 Sonnet and 40.6% for Claude 3.5 Haiku; neither document cites the other.
 - **Later advice on agents.** [[building-effective-agents|Building effective agents]] (December 2024) links this post three times, including for the observation that the team spent more time optimizing tools than the overall prompt and for the switch to absolute file paths.
+
 ## References
 
 - Schluntz, E. (2024). *Raising the bar on SWE-bench Verified with Claude 3.5 Sonnet*. Anthropic. Listed 30 October 2024; page dated 6 January 2025. https://www.anthropic.com/research/swe-bench-sonnet
-- Anthropic. (2024). *Model Card Addendum: Claude 3.5 Haiku and Upgraded Claude 3.5 Sonnet*, Section 2.2, Table 2. https://www-cdn.anthropic.com/c7822cdc35ad788ec87e14b3a9d45010f1f86c38.pdf
+- Anthropic. (2024). *Model Card Addendum: Claude 3.5 Haiku and Upgraded Claude 3.5 Sonnet*, Section 2.2, Table 2 and footnote 2. https://www-cdn.anthropic.com/c7822cdc35ad788ec87e14b3a9d45010f1f86c38.pdf
+- SWE-bench. *Experiments* repository, `evaluation/verified/` (submissions 20241022_tools_claude-3-5-sonnet-updated, 20240924_solver, 20240824_gru, 20241029_OpenHands-CodeAct-2.1-sonnet-20241022). https://github.com/SWE-bench/experiments
+- OpenAI. (2026, February 23). *Why SWE-bench Verified no longer measures frontier coding capabilities*. https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/
 - Schluntz, E., and Zhang, B. (2024, December 19). *Building effective agents*. Anthropic. https://www.anthropic.com/research/building-effective-agents
