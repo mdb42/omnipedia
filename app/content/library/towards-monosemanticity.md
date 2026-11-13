@@ -63,7 +63,7 @@ To check that features reflect the model and not only the data, they trained an 
 
 ### Features recur across models
 
-For each A/1 feature, the most similar B/1 feature by activation correlation has a median correlation of 0.72; the same comparison between the two models' neurons gives 0.46 ("Universality"). Logit-weight similarity is lower and noisier (0.23 for the Arabic pair, against an activation correlation of 0.91), which the authors attribute to interference in weights for tokens that do not matter. Many features also resemble ones reported elsewhere, such as base64, hexadecimal and all-caps neurons in Anthropic's earlier SoLU models ("Comparing features with the literature").
+For each A/1 feature, the most similar B/1 feature by activation correlation has a median correlation of 0.72; the same comparison between the two models' neurons gives 0.46 ("Universality"). Logit-weight similarity is lower and noisier (0.23 for the Arabic pair, against an activation correlation of 0.91), which the authors hypothesize reflects interference in weights for tokens that do not matter. Many features also resemble ones reported elsewhere, such as base64, hexadecimal and all-caps neurons in Anthropic's earlier SoLU models ("Comparing features with the literature").
 
 ### Features split as the dictionary grows
 
