@@ -8,7 +8,7 @@ authors: Matthew Schwartz (guest post)
 source: https://www.anthropic.com/research/vibe-physics
 ---
 
-Can a language model do theoretical physics if an expert guides it but never touches the files? Matthew Schwartz, a professor of physics at Harvard and a principal investigator in the NSF Institute for Artificial Intelligence and Fundamental Interactions (IAIFI), set out to answer this by supervising Claude through a real research calculation from start to finish. His account was published as a guest post on 23 March 2026, one of the two launch pieces of Anthropic's Science Blog ([[introducing-our-science-blog|Introducing our Science Blog]]). The project ran in the last two weeks of December 2025 and produced a paper that, in the post's words, "came out January 5, 2026" (arXiv:2601.02484). The post is a first-person case study, not a controlled experiment; its numbers are the author's own record. The research plan the post links to was also read for this note.
+Can a language model do theoretical physics if an expert guides it but never touches the files? Matthew Schwartz, a professor of physics at Harvard and a principal investigator in the NSF Institute for Artificial Intelligence and Fundamental Interactions (IAIFI), set out to answer this by supervising Claude through a real research calculation from start to finish. His account was published as a guest post on 23 March 2026, one of the two launch pieces of Anthropic's Science Blog ([[introducing-our-science-blog|Introducing our Science Blog]]). The project ran in the last two weeks of December 2025 and produced a paper that, in the post's words, "came out January 5, 2026" (arXiv:2601.02484). The post is a first-person case study, not a controlled experiment; its numbers are the author's own record. The research plan the post links to and the resulting paper (arXiv:2601.02484v1) were also read for this note.
 
 ## The setup
 
@@ -48,11 +48,17 @@ Claude also did not know which checks to run. Schwartz walked it through the fie
 
 ### Smaller recurring errors
 
-The section "The long tail of errors" lists further patterns: "verification" documents that invented coefficients not in the paper; a soft-radiation result asserted without derivation, which Claude later found to be quadratic rather than linear (GPT eventually solved the integral); code that simplified formulas by analogy with other cases rather than implementing the paper's specific form; and forgotten "zombie sections," repetitions and guesses presented as derivations.
+The section "The long tail of errors" lists further patterns: "verification" documents that invented coefficients not in the paper; a soft-radiation result asserted without derivation, which Claude later found to be quadratic rather than linear (GPT eventually solved the integral); code that, given an implementation guide for resummation at the next order (NNLL), simplified formulas by analogy with other cases rather than implementing the paper's specific form; and forgotten "zombie sections," repetitions and guesses presented as derivations.
 
 ### The result
 
-Schwartz describes the final paper as a valuable contribution to quantum field theory, with a new factorization theorem and novel predictions testable with data, and reports that others are using it and starting a follow-up comparison with experimental data (section "The final product"). He estimates the project took two weeks with Claude, against 1 to 2 years with a G2 student and 3 to 5 months alone without AI, and calls the result a tenfold acceleration of his own research (section "Conclusions").
+Schwartz describes the final paper as a valuable contribution to quantum field theory, with a new factorization theorem and novel predictions testable with data, and reports that others are using it and starting a follow-up comparison with experimental data (section "The final product"). He estimates the project took two weeks with Claude, against 1 to 2 years with a G2 student and 3 to 5 months alone without AI, and calls the result a tenfold acceleration of his own research (section "Conclusions"). The post's opening summary puts the comparison differently, as "two weeks instead of the usual year."
+
+### What the paper itself reports, and who checked it
+
+The paper, "Resummation of the C-Parameter Sudakov Shoulder Using Effective Field Theory" (arXiv:2601.02484v1, 5 January 2026, 45 pages), has Schwartz as its sole author, with "AI Research Assistant: Claude Opus 4.5 (Anthropic)" printed under his name. Its abstract states that "All calculations, numerical analysis, and manuscript preparation were performed by Claude ... working under physicist supervision." Its results are narrower than the post's summary suggests in two ways. They are at NLL+NLO accuracy (resummation at next-to-leading logarithmic order, matched to the next-to-leading fixed-order result), with a theoretical uncertainty the paper gives as about ±15 to 20%. NNLL resummation is not carried out. Section 8 says the paper "assembled all perturbative ingredients required for NNLL resummation," but Section 7.1 lists two-loop jet and soft anomalous dimensions that "require new calculations." And the predictions are validated against the EVENT2 simulation and the earlier double-logarithmic result of Catani and Webber (1997), not against experimental data: the paper says the shoulder lies where LEP data "are sparse" and that a treatment of power corrections "would be essential for any phenomenological application to LEP data" (Section 8).
+
+Verification rested on Schwartz. The paper's author-contributions statement says he "validated the calculations"; the post describes his own checks, the standard cross-checks he directed, and having GPT and Gemini check Claude's written-out calculations. The paper's acknowledgments thank two physicists, Arindam Bhattacharya and Xiaoyuan Zhang, for "helpful discussions", and acknowledge Gemini Pro 3.0 and GPT-5.2. As of 12 November 2026, arXiv lists only version 1, and the INSPIRE-HEP record shows no journal publication; INSPIRE lists 18 citing records, which by their titles are mostly about AI-assisted physics rather than independent recalculations of the C-parameter result. No independent check of the factorization theorem was found for this note.
 
 The post's appendix ("The numbers") records 270 Claude sessions and 110 draft versions; the summary gives about 36 million tokens and 40 or more hours of local CPU compute, and the appendix about 50 to 60 hours of human oversight.
 
@@ -80,7 +86,9 @@ The post closes with advice to students (take LLMs seriously; consider experimen
 
 ## Limitations and open questions
 
-- **One expert, one problem.** The account is a single case, chosen to be a problem the author could verify, and written by the person who ran it.
+- **One expert, one problem.** The account is a single case, chosen to be a problem the author could verify, and written by the person who ran it. It reports one completed project. Of his later work with LLMs, Schwartz says in the epilogue that he is "trying out some ambitious problems, most of which fail"; they are not described further.
+- **Checked by the author, not yet by others.** The physics was validated by Schwartz with help from other models; as of 12 November 2026 the paper is an arXiv preprint (version 1 only) with no journal publication listed on INSPIRE-HEP, and no independent recalculation was found. The paper's results are NLL+NLO with a stated ±15 to 20% uncertainty and are not compared with experimental data.
+- **Publisher's interest.** The post is a guest post on Anthropic's blog about using Anthropic's product; it does not state any arrangement between the author and Anthropic.
 - **Time comparisons are estimates.** The 1 to 2 year and 3 to 5 month figures are Schwartz's judgment, not measurements.
 - **The G-level scale is informal.** Mapping model ability onto years of graduate school is the author's framing, and the March 2027 projection is a stated extrapolation.
 - **Not fully hands-off.** About 50 to 60 hours of expert oversight were needed, and the decisive error was found by the expert, not the model.
@@ -103,4 +111,4 @@ The post closes with advice to students (take LLMs seriously; consider experimen
 
 - Schwartz, M. D. (2026, March 23). *Vibe physics: The AI grad student*. Anthropic Science Blog. https://www.anthropic.com/research/vibe-physics
 - Research plan linked from the post: *Research Plan: NLL Resummation of the Sudakov Shoulder in the C-Parameter* (19 December 2025). https://www-cdn.anthropic.com/2595299ccf7f8b9a9c74823c24faaa5d9b216804.pdf. Used for the task counts by stage.
-- The resulting paper: arXiv:2601.02484. https://arxiv.org/abs/2601.02484. Not read for this note; described as the post describes it.
+- Schwartz, M. D. (2026). *Resummation of the C-Parameter Sudakov Shoulder Using Effective Field Theory*. arXiv:2601.02484v1, 5 January 2026 (PDF dated 7 January 2026). https://arxiv.org/abs/2601.02484. Read for the accuracy, validation, uncertainty and contribution statements above. Publication status from the INSPIRE-HEP record (record 3097508), checked 12 November 2026.
