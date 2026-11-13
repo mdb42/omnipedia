@@ -15,7 +15,10 @@ scope lost when a sentence was read alone, verbs stronger than the paper's, conn
 drew presented as the paper's, and a blog post's result that its later peer-reviewed version
 revised. The questions below are aimed at those. A third version (November 2026) adds the checks
 that the rollout across the collection's nine threads showed to be productive; they are collected in
-"Checks learned in the rollout" below.
+"Checks learned in the rollout" below. A fourth version (November 2026) adds what the review of the
+remaining 77 notes taught: sections for usage and economic studies, essays and policy documents, and
+tool and design posts, and further checks in each list. The memos behind every check are in
+`docs/reviews/`.
 
 ## Who reads these notes
 
@@ -222,6 +225,27 @@ panel.
   can revise an earlier card's number or comparison in a footnote.
 - Check an outside critique's own description of the paper against the paper. Critiques sometimes
   misdescribe their target.
+- For older work, search for outside replications at larger scale and for later papers that cite it
+  (on transformer-circuits.pub, the separate `bibliography.bib` shows whether a later paper links
+  back). The most useful revisions of 2021 to 2023 papers came from outside work.
+- Forum comments by authors can be weaker as well as stronger than the paper; report both. An
+  author-contributions section can hold elicitation statements ("required careful tuning of
+  hyperparameters") that the main text leaves out.
+- A later post in the same series (a "phase two", a later report, a later card) is a version of
+  record for facts the original omits (the model used, the date) and for revisions. When a later
+  report revises a number, put the revision in the same bullet as the number, not only under "How it
+  connects".
+- Files a post points to are sources: released seed or idea lists, dataset changelogs and discussion
+  pages, the code at the release commit. Check the post's description of them against them. A
+  dataset's changelog can remove questions the post scored; an idea list can outline methods the post
+  calls discovered; a later bug may or may not have existed at release.
+- For a living repository, the version of record is the commit at the post's date.
+- Check counts against the partner's or tester's own published records (security advisories, an
+  external tester's report, a public leaderboard's archived snapshots and submission repository).
+  Leaderboard metadata (attempt tags, model identifiers) is not evidence on its own.
+- When a post says a cited paper validates its method, open the paper and find the validation.
+- When a proceedings copy cannot be retrieved (OpenReview blocks scripted access), follow the arXiv
+  version and say so. The Wayback Machine needs a browser user agent and the `id_` URL form.
 
 ### Numbers and figures
 
@@ -239,6 +263,21 @@ panel.
 - Is a reported change end to end, or the range of a curve?
 - Check the released dataset when there is one: it can settle sample sizes, the meaning of a
   number, and what a "release" actually contains.
+- Check an abstract's or summary's sentence against the figure it summarizes ("nearly vanishes" can
+  mean about half remains), and a footnote's summary of robustness checks against the appendix figure
+  it summarizes.
+- Check a summary's regression wording against the figure's axes: a coefficient in levels is not a
+  percent-for-percent effect. Record R² and axis units.
+- When a report combines two numbers, confirm they come from the same grouping or chart; when
+  figures use rubric cut-offs, check that they use the same ones; check an appendix's counts against
+  its own prose.
+- Count the denominator of every share claim: does it include unclassified, privacy-filtered or
+  unlocated rows, or bundled records that each cover several items?
+- A headline number found in no table or figure is marked as unlocated.
+- On web pages, figure image file names can be numbered differently from the captions; embedded
+  base64 or transparent images must be extracted and composited on white before their labels can be
+  read; cropping and enlarging a panel can be needed. A footnote marker can fuse with a number in
+  extracted text ("0.6" and marker 4 read as "0.64").
 
 ### Methodologist additions
 
@@ -265,6 +304,29 @@ panel.
 - For very large observational samples: effect size as well as significance.
 - A comparison across model generations or cards holds the setting fixed (steering strength,
   scenario mix, how endorsement was measured), or the note says it does not.
+- Which model plays which role (tested model, grader, monitor, generator, attacker)? "Evaluated on X
+  and Y" can mean Y only judged. Against which attacker or monitor was the headline scored, and with
+  what aggregation (per rating, or the maximum of several)?
+- Is the baseline run in the same harness, or is it another team's entry under other settings?
+- What does a trivial model score (a do-nothing output, the majority class)? An effect "above chance"
+  may be small against that floor.
+- Is the reported noise between seeds, or between neighboring settings of a scan?
+- For approximate methods: what is the ground truth, and up to what scale was the approximation
+  validated against it?
+- Is the outcome a proxy (a keyword in the output) or judged harm or success?
+- When a headline rate is near the classifier's plausible false-positive rate (0.1% against an
+  unvalidated grader), say so, and say whether the validation set could estimate that rate.
+- For a classifier, the capability cost is its false-positive rate at an operating threshold and its
+  inference compute.
+- For an aggregate figure (a productivity estimate), list each input as measured, model-estimated or
+  assumed. When a result "replicates" an earlier one, check whether a parameter was chosen to make it
+  replicate.
+- Recompute worked examples and reported tests from their stated inputs. Recomputing a test from
+  values read off its figure can reveal its units (segments of one transcript rather than teams).
+- For pre-registered studies, compare the original and latest registration with the paper (OSF's
+  API lists the revisions).
+- For difference-in-differences designs, compare the post-period estimate with the pre-period
+  coefficients, not only with zero.
 
 ### Reading and quoting
 
@@ -277,6 +339,11 @@ panel.
   the note reports.
 - `pdftotext -layout` can scramble tables; try plain `pdftotext` or the LaTeX source. LessWrong's
   search API is unreliable; find posts by web search, then fetch by post id or through a mirror.
+  Extracted text can split words ("e nd"), so search it ignoring spaces.
+- The verb ladder applies to sentences that paraphrase a later paper's account of an earlier result,
+  not only to the paper's own claims.
+- A published critique includes an attributable expert's own newsletter or blog when it is read in
+  full; a search snippet or summary site does not count.
 
 ## System cards
 
@@ -294,6 +361,66 @@ System cards are long self-reports by the developer. In addition to the panel:
   graded?
 - External testers' own reports are the most productive check: they have contained material results
   the card omits. Report what the card says, and what the tester published, side by side.
+- Page numbers depend on the edition (one card exists as 120- and 123-page files): name the edition.
+- A card is often the technical version of a blog post released with the same model; read them
+  together.
+- To trace a feature or practice (conversation ending, a welfare commitment) after its announcement,
+  search every later card and the published system prompts for its name.
+
+## Usage and economic studies
+
+Studies of how people use Claude (the Economic Index, Clio-based reports, education and support
+studies, interview and survey studies) classify conversations with a Claude model and map them to
+categories. The interpretability role does not apply; the alignment role applies through "what did
+later work find". Ask:
+
+- Which model classified what, with what taxonomy or rubric, and how was that validated: on how many
+  items, by how many people, coding independently or accepting the model's labels, on a sample
+  drawn how? Where a study inherits validation from a tool (Clio), list which components the tool's
+  validation covers and which it does not.
+- What is the sample frame: product surfaces, dates, exclusions, one conversation or one user per
+  record? Does the sample week fall on a holiday or seasonal break in the countries compared?
+- Usage share is not adoption, productivity or employment impact; "augmentation" and "automation" are
+  the report's own operational categories.
+- Are two reports' figures on the same classifier model, pipeline and taxonomy? A change in method
+  can look like a change in use. Later reports in the series often revise earlier ones.
+- For surveys and interviews: recruitment, response rate, weighting, question wording and order,
+  and who coded free text. The methods may sit in a companion study's appendix; read it, and check
+  whether the item's own derived variables carry that appendix's validation.
+- For human-subjects data releases, check consent and anonymization claims against the released
+  records and against any published re-identification work.
+- These are a developer's reports on the use of its own product: the skeptic's "interest" family
+  applies, with the same scrutiny as anything else.
+
+## Essays, policy posts and filings
+
+For essays, perspectives, policy posts and regulatory filings, the methodologist and interpretability
+roles mostly do not apply; skip them with that reason and apply these instead:
+
+- Keep the author's arguments, hopes and proposals attributed as such, with the hope verbs intact
+  ("seems likely", "we hope"). For each result an essay cites, give that result's own evidence
+  strength.
+- Check each borrowed number and cited paper against what the paper actually measures; policy
+  filings have misdescribed both (a productivity multiple, what an evaluation suite tests).
+- State the author's stake in each recommendation, as a fact, without arguing it.
+- Check whether a later framework or document from the same developer turns items proposed "for
+  study" into its own positions, and whether a follow-up's description of an earlier commitment
+  matches the original text.
+- For commitments: what was actually done later, from primary records where they exist (a feed, a
+  release, a deprecation list), and later restatements in other documents.
+
+## Tool, code and design posts
+
+- For tool announcements, the version of record includes the repository at the release commit and
+  its later releases; defaults and behavior change.
+- For security and design posts, compare the claim in the opening ("cryptographically guaranteed")
+  with the properties the design provides, in the companion report's own threat-model terms: what is
+  in scope, who holds the keys, what must be trusted now.
+- For case studies of AI-assisted science or engineering: who verified the result (the author alone,
+  domain experts, the agent's own tests), whether the underlying paper has been published or
+  independently reproduced, and whether the case was selected from attempts that failed.
+- For field experiments reported across several posts: compare the later post's charts over the
+  earlier post's window, and list each change with its date before crediting any one of them.
 
 ## Normative documents
 
