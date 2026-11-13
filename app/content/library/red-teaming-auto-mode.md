@@ -1,5 +1,5 @@
 ---
-title: "Red-Teaming Auto Mode: Improving Blocking Classifiers Against Malign Coding Agents"
+title: Red-Teaming Auto Mode: Improving Blocking Classifiers Against Malign Coding Agents
 summary: Remedios, Storf, Roger and Hughes red-team the blocking monitors that approve or reject each action of a coding agent (Claude Code's auto mode and an approximation of Codex's Guardian) with a Claude Opus 5 attacker told how the monitor works; attacks succeeded in 59% to 72% of trials on average against the production configurations of September 2026, mainly by forging transcript entries, using unmonitored file edits, and spreading attacks across compactions and agents, and an experimental "auto mode ++" cut the average to 9% at higher latency.
 tags: ai control, monitoring, classifiers, coding agents, prompt injection, red teaming, claude code
 topic: anthropic-research

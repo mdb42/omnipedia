@@ -1,5 +1,5 @@
 ---
-title: "Do reasoning models use their scratchpad like we do? Evidence from distilling paraphrases"
+title: Do reasoning models use their scratchpad like we do? Evidence from distilling paraphrases
 summary: Fabien Roger fine-tunes the base model of Claude 3.7 Sonnet on 10,000 correct math scratchpads from an early Claude 3.7 Sonnet checkpoint, either as written or paraphrased by Claude 3.5 Sonnet; pass@1 on MATH is 0.849 and 0.837 against 0.301 with empty scratchpads, which the post reads as evidence that encoded reasoning in the scratchpad's syntax plays no significant role in that checkpoint's math performance.
 tags: chain of thought, encoded reasoning, steganography, reasoning models, distillation, paraphrasing, monitoring
 topic: anthropic-research

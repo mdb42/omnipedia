@@ -283,7 +283,7 @@ The remaining items, in order of publication, with Anthropic's team label. Each 
 
 - [[constitutional-classifiers|Constitutional Classifiers: Defending against Universal Jailbreaks across Thousands of Hours of Red Teaming]] (Alignment, 2025-02-03)
 - [[the-anthropic-economic-index|The Anthropic Economic Index]] (Societal Impacts, 2025-02-10)
-- [[wont-vs-cant-sandbagging|"Won't vs. Can't: Sandbagging-like Behavior from Claude Models"]] (Alignment Science Blog, 2025-02-12)
+- [[wont-vs-cant-sandbagging|Won't vs. Can't: Sandbagging-like Behavior from Claude Models]] (Alignment Science Blog, 2025-02-12)
 - [[insights-on-crosscoder-model-diffing|Insights on Crosscoder Model Diffing]] (Interpretability, 2025-02-20)
 - [[claudes-extended-thinking|Claude's Extended Thinking]] (Announcements, 2025-02-24)
 - [[forecasting-rare-language-model-behaviors|Forecasting rare language model behaviors]] (Alignment, 2025-02-25)
@@ -316,7 +316,7 @@ The remaining items, in order of publication, with Anthropic's team label. Each 
 - [[preparing-for-ais-economic-impact|Preparing for AI’s economic impact: exploring policy responses]] (Policy, 2025-10-14)
 - [[signs-of-introspection-in-large-language-models|Emergent Introspective Awareness in Large Language Models]] (Interpretability, 2025-10-29)
 - [[commitments-on-model-deprecation-and-preservation|Commitments on model deprecation and preservation]] (Alignment, 2025-11-04)
-- [[strengthening-red-teams-for-control-evaluations|"Strengthening Red Teams: A Modular Scaffold for Control Evaluations"]] (Alignment Science Blog, 2025-11-06)
+- [[strengthening-red-teams-for-control-evaluations|Strengthening Red Teams: A Modular Scaffold for Control Evaluations]] (Alignment Science Blog, 2025-11-06)
 - [[project-fetch|Project Fetch: Can Claude train a robot dog?]] (Policy, 2025-11-12)
 - [[from-shortcuts-to-sabotage|From shortcuts to sabotage: natural emergent misalignment from reward hacking]] (Alignment, 2025-11-21)
 - [[mitigating-the-risk-of-prompt-injections-in-browser-use|Mitigating the risk of prompt injections in browser use]] (Product, 2025-11-24)
@@ -335,7 +335,7 @@ The remaining items, in order of publication, with Anthropic's team label. Each 
 - [[the-assistant-axis|The Assistant Axis: Situating and Stabilizing the Default Persona of Language Models]] (Interpretability, 2026-01-19)
 - [[disempowerment-patterns-in-real-world-ai-usage|Who's in Charge? Disempowerment Patterns in Real-World LLM Usage]] (Alignment, 2026-01-28)
 - [[how-ai-assistance-impacts-the-formation-of-coding-skills|How AI Impacts Skill Formation]] (Alignment, 2026-01-29)
-- [[the-hot-mess-of-ai|"The Hot Mess of AI: How Does Misalignment Scale with Model Intelligence and Task Complexity?"]] (Alignment Science Blog, 2026-02-03)
+- [[the-hot-mess-of-ai|The Hot Mess of AI: How Does Misalignment Scale with Model Intelligence and Task Complexity?]] (Alignment Science Blog, 2026-02-03)
 - [[india-country-brief|India Country Brief: The Anthropic Economic Index]] (Economic Research, 2026-02-16)
 - [[measuring-ai-agent-autonomy-in-practice|Measuring AI agent autonomy in practice]] (Societal Impacts, 2026-02-18)
 - [[anthropic-education-report-the-ai-fluency-index|Anthropic Education Report: The AI Fluency Index]] (Announcements, 2026-02-23)
@@ -367,7 +367,7 @@ The remaining items, in order of publication, with Anthropic's team label. Each 
 - [[automated-researchers-mitigate-alignment-failures|Automated researchers can reliably mitigate alignment failures]] (Alignment, 2026-08-28)
 - [[taste-judging-ai-safety-research-proposals|TASTE: Can AI Models Judge AI Safety Research Proposals?]] (Alignment Science Blog, 2026-08-28)
 - [[ai-models-may-be-capable-of-self-replicating|AI models may be capable of self-replicating without access to a datacenter]] (Frontier Red Team, 2026-10-12)
-- [[red-teaming-auto-mode|"Red-Teaming Auto Mode: Improving Blocking Classifiers Against Malign Coding Agents"]] (Alignment Science Blog, 2026-10-22)
+- [[red-teaming-auto-mode|Red-Teaming Auto Mode: Improving Blocking Classifiers Against Malign Coding Agents]] (Alignment Science Blog, 2026-10-22)
 
 ## References
 
