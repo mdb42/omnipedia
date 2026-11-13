@@ -17,8 +17,10 @@ revised. The questions below are aimed at those. A third version (November 2026)
 that the rollout across the collection's nine threads showed to be productive; they are collected in
 "Checks learned in the rollout" below. A fourth version (November 2026) adds what the review of the
 remaining 77 notes taught: sections for usage and economic studies, essays and policy documents, and
-tool and design posts, and further checks in each list. The memos behind every check are in
-`docs/reviews/`.
+tool and design posts, and further checks in each list. A fifth version (November 2026) adds what
+the first batch of new notes taught, written from scratch and then reviewed: a section on writing a
+new note, and checks on archived pages, charts and claims that a source contradicts itself. The
+memos behind every check are in `docs/reviews/`.
 
 ## Who reads these notes
 
@@ -245,7 +247,19 @@ panel.
   Leaderboard metadata (attempt tags, model identifiers) is not evidence on its own.
 - When a post says a cited paper validates its method, open the paper and find the validation.
 - When a proceedings copy cannot be retrieved (OpenReview blocks scripted access), follow the arXiv
-  version and say so. The Wayback Machine needs a browser user agent and the `id_` URL form.
+  version and say so. The Wayback Machine needs a browser user agent and the `id_` URL form, and its
+  responses can come back gzip-compressed (`curl --compressed`).
+- Before citing an archived or downloaded copy, confirm the saved file is the page: its size, its
+  title and a phrase from the text. Bot-block and error pages save without complaint, and copies from
+  different capture times that are byte-identical usually mean the fetch failed. Keep the file, and
+  record its hash and snapshot ID, so a later reviewer who cannot fetch it can still check the claim.
+  A claim about an archived text that no saved copy supports is removed until someone can read it.
+- Check a claim of silent revision against the earliest capture, not only the one fetched first:
+  text thought to be added may have been there from the start.
+- Repository URLs move between organizations; cite the commit hash.
+- A post's "related articles" cards are not citations. Only links in the text show what a post cites.
+- An invited commentary's headline ("replicated the core claims") can be stronger than its detailed
+  section. Report the section's findings at their own strength.
 
 ### Numbers and figures
 
@@ -278,6 +292,16 @@ panel.
   base64 or transparent images must be extracted and composited on white before their labels can be
   read; cropping and enlarging a panel can be needed. A footnote marker can fuse with a number in
   extracted text ("0.6" and marker 4 read as "0.64").
+- Charts drawn in HTML carry their data in the markup: printed labels, flex weights (counts behind
+  stacked bars) and whisker positions (interval endpoints) can be read from the page source. Values
+  inferred this way are labeled as the note's inference.
+- When a post's text and its figure may disagree, measure the bars or segments in pixels against the
+  axis ticks before saying so, and give both readings.
+- A number in a post can equal a paper's estimate and still measure something else (a raw gap in
+  shares against an adjusted score). Check what each number measures, not only that they match.
+- Do the arithmetic before a note says a source contradicts itself. Ranges that look inconsistent
+  can agree once one category is included ("6% to 13%" and "0% to 13%"), and two percentages can be
+  one category and the sum of two.
 
 ### Methodologist additions
 
@@ -292,7 +316,8 @@ panel.
   output? Was the validation sample representative, or chosen where graders disagreed?
 - Read grader prompts verbatim; they can be looser than the prose. Check a grader's model identifier
   against its stated name. A self-preference test measures leniency toward a labeled author, not
-  shared reasoning.
+  shared reasoning. Look in the prompt appendix for what the grader is shown: a judge that sees each
+  response labeled with the model that wrote it is not scoring blind.
 - Grader circularity includes selection at inference time (best-of-n chosen by the same reward
   model), not only training.
 - For model-generated datasets: did a model produce the matched variants, and did anyone check that
@@ -344,6 +369,34 @@ panel.
   not only to the paper's own claims.
 - A published critique includes an attributable expert's own newsletter or blog when it is read in
   full; a search snippet or summary site does not count.
+- `pdftotext` turns em dashes into "--" and can drop symbols such as "×". Render the page before
+  copying a quotation that contains dashes or symbols.
+- Converting a relative date in a news report ("on Wednesday") to a calendar date is our arithmetic;
+  label it as such.
+
+## Writing a new note
+
+The collection now grows by new notes as well as by reviews of old ones. A writer drafts each note
+from the version of record, and a separate reviewer then applies this guide, starting with a blind
+summary. The first batch of 21 new notes (November 2026) showed where drafts go wrong:
+
+- **Discrepancies are claims, not findings.** Writers reported many inconsistencies in their sources.
+  Reviewers confirmed some (a spec described as drawn from a constitution's hard constraints that
+  matches a different list; a figure that does not support its text) and rejected others as
+  misreadings (consistent ranges, one category read as a total, a revision that was in the first
+  copy). A writer reports each suspected discrepancy in the report with both locations and the
+  arithmetic; the reviewer decides whether it enters the note.
+- **Script-made extracts are not the version of record.** Vault folders made by script hold HTML
+  converted to Markdown, in which charts become run-together text and interactive figures are
+  marked as missing. Work from the live page, its paper and its companion documents.
+- **Dates.** Blog indexes often give only a month. Find the day in a suggested citation, a
+  companion post, a forum crosspost or the first archive capture, and say which. When only a range
+  is known, give the latest possible date and say so.
+- **Proportion.** Drafts on long posts ran past 4,000 words and reviewers seldom cut them. Size a
+  note to what the source supports, and put the source's own length in the memo when a note runs
+  long.
+- **Links within a batch.** Notes written at the same time often concern each other. Link them only
+  where the documents connect, and say when a connection is the note's own.
 
 ## System cards
 
