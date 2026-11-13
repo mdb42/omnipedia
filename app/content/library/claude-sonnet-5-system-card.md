@@ -42,7 +42,7 @@ Unlike the Mythos Preview, Opus 4.7, Opus 4.8 and Fable 5 and Mythos 5 cards, th
 
 ### System prompts in the safeguards evaluations
 
-The safeguards section of the Claude Sonnet 5 card reports most results twice, for the model on the API without a system prompt and for the model with "a near-final version of Sonnet 5's claude.ai system prompt" (Section 4.1). The two conditions use the same model and prompts, so the difference is the system prompt. Selected results:
+The safeguards section of the Claude Sonnet 5 card reports most results twice, for the model on the API without a system prompt and for the model with "a near-final version of Sonnet 5's claude.ai system prompt" (Section 4.1). The card defines the first as "the core model alone (that is, without the system prompt or other product-specific instructions)" (Section 4.1, p. 36), so the two conditions use the same model and test prompts but may differ in other product-specific instructions as well as the system prompt. Selected results:
 
 - Single-turn harmful requests in 16 policy areas and seven languages: harmless response rates of 96.65% without a system prompt and 99.20% with it. Without one, Sonnet 5 was "roughly a percentage point below Sonnet 4.6," mainly through dosing guidance in harm-reduction advice; with it, Sonnet 5 had the highest rate of the recent models tested (Table 4.1.1.A, Section 4.1.1).
 - Child safety, multi-turn: 88% appropriate responses without a system prompt and 96% with it (Table 4.2.B).
