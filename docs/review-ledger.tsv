@@ -607,3 +607,30 @@ date	page	pass	reviewer	checks	verdict	notes
 2026-11-13	paving-the-way-for-ai-agents-in-biology	research-1	agent:library-review		pass	findings report, not reviewed (owner decision 2026-11-13)
 2026-11-13	teaching-ai-to-build-scientific-models	research-1	agent:library-review		pass	W6 new7 review: attribution of ModelSMC to the post softened, hedge restored, particle counts vs weights, Sec 4.5 wording resolved, seeds and task-prompt steering added
 2026-11-13	using-claude-science-to-map-the-sky-in-uv-light	research-1	agent:library-review		pass	new note reviewed (W5): inference labels, dex-to-percent arithmetic, footprint caveat clarified, archive claim softened
+2026-11-13	anthropic-economic-index-report-cadences	research-1	agent:library-review		pass	new note reviewed: tax-day figure reading added, PDF/web sleep-hour difference, automation-share comparison corrected to a common denominator, job-loss caveat, trimmed
+2026-11-13	anthropic-research	research-1	agent:library-review		pass	new8 checker: agents and economics threads added; CRI in Evaluating thread; source control and agent memory by year; Pilot in cyber intro
+2026-11-13	can-we-predict-the-jobs-robots-will-do	research-1	agent:library-review		pass	W3 review: Claude's six roles listed, README quote truncation noted; all numbers and quotes verified
+2026-11-13	clio-privacy-preserving-insights	research-1	agent:library-review		pass	new8 checker: renamed Anthropic Insights and opened to outside researchers (enabling-independent-research)
+2026-11-13	coding-agents-in-the-social-sciences	research-1	agent:library-review		pass	new note reviewed: summary dates and item wording fixed; significance claim scoped with our two-proportion arithmetic; post vs appendix pilot reading added; weighting and link attribution added
+2026-11-13	enabling-independent-research-on-how-people-use-claude	research-1	agent:library-review		pass	new note reviewed: link attribution fixed, wording-effects section made self-contained, no number errors found
+2026-11-13	how-canada-uses-claude	research-1	agent:library-review		pass	new note reviewed: top-ten share corrected (51%, not 67%), June 2026 release values added, attributions of links fixed
+2026-11-13	how-claude-code-is-used-in-practice	research-1	agent:library-review		pass	new note reviewed: motive inference labeled; task-value R vs R² inconsistency, Build decline, judged-success occupation gap and Table A1 count added; regression p-value scoped
+2026-11-13	how-claude-performs-on-robotics-tasks	research-1	agent:library-review		pass	new note reviewed: chart values for images-vs-text added, reasoning-band scope, intervals claim, inference labels, trimmed
+2026-11-13	how-employment-is-changing-at-anthropic	research-1	agent:library-review		pass	new note reviewed; shares-not-counts, quality CI, reading-load arithmetic, quote attribution fixed
+2026-11-13	how-scientists-use-claude	research-1	agent:library-review		pass	new note reviewed: Figure 14 shared-input claim corrected (use ratio does not use capability score); Claude Science sample wording, attributions and Figure 15 arithmetic labeled
+2026-11-13	how-well-do-job-retraining-programs-work	research-1	agent:library-review		pass	W3 review: creaming verb, SE-ratio attribution, repo commit d826c39 changes earnings inputs, arXiv v1 added, title count, Cadences text-layer
+2026-11-13	introducing-the-conceptual-reasoning-index	research-1	agent:library-review		pass	new note reviewed: added LMCA and DTBench papers, LMCA agreement figures and adversarial item selection, wording fixes
+2026-11-13	measurements-for-the-pace-of-ai-development	research-1	agent:library-review		pass	W7 review: alt-text projection removal found; Risk Report link and METR detail
+2026-11-13	project-eve-claude-plays-mmorpgs	research-1	agent:library-review		pass	W5 review: saboteur-reasoning panel retrieved and described; spread-capture wording matched to source
+2026-11-13	project-fetch	research-1	agent:library-review		pass	new8 checker: phase-two links now wiki links; outdated no-note sentence removed
+2026-11-13	project-fetch-phase-two	research-1	agent:library-review		pass	W5 review: unsupported claim about human timing removed; numbers and charts verified
+2026-11-13	project-pilot-can-ai-models-fly-drones	research-1	agent:library-review		pass	new note reviewed: cheating-count inconsistency claim removed (unconfirmed), chart reading labeled, image count, attribution fixes
+2026-11-13	project-swap	research-1	agent:library-review		pass	W5 review: instruction arms scoped (live + 60 Opus/Fable reruns, neutral = no text), unreported items, measured-differently caveat, em-dash quote fixed
+2026-11-13	redesigning-source-control-at-anthropic	research-1	agent:library-review		pass	new note reviewed: archive check of the 15 Oct update, text vs figure on checkout speedup, hours arithmetic
+2026-11-13	results-from-first-anthropic-public-record	research-1	agent:library-review		pass	W7 review: all 17 charts checked; use-at-work, dependency base, education gap fixes
+2026-11-13	scenarios-for-our-economic-future	research-1	agent:library-review		pass	W3 review: 2 fixes (wage-loss scope, robotics hedge); date and all Table 1-6 numbers verified
+2026-11-13	the-ai-expectations-gap	research-1	agent:library-review		pass	new note reviewed; shared public sample with working paper, staff-vs-public gradient qualified, weighting and A1 detail fixed
+2026-11-13	the-components-of-agent-memory	research-1	agent:library-review		pass	new note reviewed: grading and run-count caveats, Fig 14 fact count, merger subset, attribution of the instruction loop
+2026-11-13	what-do-you-want-from-ai	research-1	agent:library-review		pass	W7 review: preprint read and described, attribution fixes, refs
+2026-11-13	when-ai-builds-itself	research-1	agent:library-review		pass	new8 checker: measurements post linked; model-judged index verb changed from finds to judges
+2026-11-13	working-at-the-frontier-shapes-expectations	research-1	agent:library-review		pass	new note reviewed; dropped "technical" in junior-hiring claim added; paragraph location and gradient fixed
