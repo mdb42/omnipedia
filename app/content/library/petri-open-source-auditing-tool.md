@@ -139,7 +139,7 @@ Later Anthropic work on Petri addressed the realism limitation directly:
 
 - Fronsdal, K., Gupta, I., Sheshadri, A., Michala, J., McAleer, S., Wang, R., Price, S., and Bowman, S. R. (2025). Petri: An open-source auditing tool to accelerate AI safety research. Anthropic, 6 October 2025. https://www.anthropic.com/research/petri-open-source-auditing
 - Fronsdal, K., Gupta, I., Sheshadri, A., et al. (2025). Petri: An open-source auditing tool to accelerate AI safety research (technical report). Alignment Science Blog, 6 October 2025. https://alignment.anthropic.com/2025/petri
-- Anthropic (2026; the page lists no authors). Petri 2.0: New scenarios, new model comparisons, and improved eval-awareness mitigations. Alignment Science Blog, 22 January 2026. https://alignment.anthropic.com/2026/petri-v2/
+- Fronsdal, K., Michala, J., and Bowman, S. R. (2026). Petri 2.0: New scenarios, new model comparisons, and improved eval-awareness mitigations. Alignment Science Blog, 22 January 2026. https://alignment.anthropic.com/2026/petri-v2/
 - Kissane, C., MacDiarmid, M., and Roger, F. (2026). Measuring and improving coding audit realism with deployment resources. Alignment Science Blog, 23 March 2026. https://alignment.anthropic.com/2026/coding-audit-realism/
 - Kissane, C., MacDiarmid, M., and Roger, F. (2026). Tools to generate realistic prompts help surprisingly little with Petri audit realism. LessWrong, 1 March 2026. https://www.lesswrong.com/posts/jdoDvKGLbaaJWnDpE/tools-to-generate-realistic-prompts-help-surprisingly-little
 - Petri code repository: https://github.com/safety-research/petri (now redirects to Meridian Labs' inspect_petri, version 3.0 as of November 2026)
