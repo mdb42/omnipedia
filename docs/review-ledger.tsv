@@ -467,3 +467,4 @@ date	page	pass	reviewer	checks	verdict	notes
 2026-11-12	when-ai-builds-itself	research-1	agent:library-review		pass	fixes1: comparison with the 4 June 2026 archive copy restored from the owner's saved text; quotation and added name confirmed by the coordinator
 2026-11-13	claudes-constitution	research-1	agent:library-review		pass	RQ1 sentence on Model Spec midtraining, limits stated
 2026-11-13	written-principles-and-model-behavior	research-1	agent:library-review		pass	evidence-map review with batch-1 notes: three adversarial rounds
+2026-11-13	written-principles-and-model-behavior	research-1	agent:library-review		pass	restructured to one entry per study with a 107-study table (36 yes / 8 partly / 63 no under a written rule); audited claim by claim and for emphasis; caveats rejoined to results in every section
