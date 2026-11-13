@@ -1,5 +1,5 @@
 ---
-title: "Strengthening Red Teams: A Modular Scaffold for Control Evaluations"
+title: Strengthening Red Teams: A Modular Scaffold for Control Evaluations
 summary: Loughridge and colleagues split an AI agent's sabotage ability in SHADE-Arena into five components, tune them with a cheap statistical simulation of the benchmark fitted to real transcripts, and report that the resulting Claude 3.7 Sonnet attack scaffold lowers the safety score of a trusted-monitoring protocol from 0.87 to 0.41; better prediction of the monitor, attack timing and less suspicious framing mattered most, better plans and execution little.
 tags: ai control, red teaming, sabotage, monitoring, agents, shade-arena, simulation
 topic: anthropic-research

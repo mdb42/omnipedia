@@ -1,5 +1,5 @@
 ---
-title: "Believe It or Not: How Deeply do LLMs Believe Implanted Facts?"
+title: Believe It or Not: How Deeply do LLMs Believe Implanted Facts?
 summary: Slocum and colleagues (Anthropic Fellows Program, EPFL, ENS Paris-Saclay, MATS, Constellation, Redwood Research, Anthropic) test whether 24 false facts implanted in Llama 3.3 70B Instruct by system prompting, mechanistic editing or synthetic document finetuning behave like genuine knowledge; prompted beliefs generalize but collapse under scrutiny, edited ones barely generalize, and SDF beliefs generalize, mostly withstand debate and extended reasoning, and look true to standard probes; egregiously false facts stay brittle, and adversarial probes detect all but the most plausible SDF facts.
 tags: synthetic documents, synthetic document finetuning, belief editing, knowledge editing, truth probes, prompting, robustness, situational awareness
 topic: anthropic-research
