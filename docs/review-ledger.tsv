@@ -465,3 +465,5 @@ date	page	pass	reviewer	checks	verdict	notes
 2026-11-12	petri-open-source-auditing-tool	research-1	agent:library-review		pass	fixes1: Petri 2.0 reference given its byline authors (Fronsdal, Michala, Bowman)
 2026-11-12	the-persona-selection-model	research-1	agent:library-review		pass	fixes1: inoculation example now says the post cites Wichers and Tan for the technique and credits the insecure-code result to Betley et al. 2025a
 2026-11-12	when-ai-builds-itself	research-1	agent:library-review		pass	fixes1: comparison with the 4 June 2026 archive copy restored from the owner's saved text; quotation and added name confirmed by the coordinator
+2026-11-13	claudes-constitution	research-1	agent:library-review		pass	RQ1 sentence on Model Spec midtraining, limits stated
+2026-11-13	written-principles-and-model-behavior	research-1	agent:library-review		pass	evidence-map review with batch-1 notes: three adversarial rounds
