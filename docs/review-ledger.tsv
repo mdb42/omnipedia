@@ -590,3 +590,20 @@ date	page	pass	reviewer	checks	verdict	notes
 2026-11-13	progress-on-provable-inference	research-1	agent:library-review		pass	new note reviewed; repository caveats added (6.81% integer-model gap, 0/96 vLLM replies at exact match, no audit, Lean ZK on Lean prover), run conditions, 16M-request arithmetic, modification date
 2026-11-13	reverse-engineering-claudes-cve-2026-2796-exploit	research-1	agent:library-review		pass	New note reviewed (W1): MFSA 2026-13 as fix record, safety trims, card two-bug caveat, grading limitation
 2026-11-13	using-claude-to-reduce-the-attack-surface-of-code	research-1	agent:library-review		pass	new note reviewed; confirmation claim corrected, OpenSSH 10.6p2 added, source length fixed
+2026-11-13	anthropic-research	research-1	agent:library-review		pass	Batch 7: added the Claude for science thread (17 entries, six marked not reviewed, one listed only)
+2026-11-13	claude-accelerates-protein-design-and-analytical-chemistry	research-1	agent:library-review		pass	findings report, not reviewed (owner decision 2026-11-13)
+2026-11-13	claude-can-design-electronic-prototypes	research-1	agent:library-review		pass	new note reviewed (W5): OpenAI post read and reported, low/medium-effort PCB Gym points added
+2026-11-13	claude-computes-a-nine-loop-amplitude	research-1	agent:library-review		pass	New note reviewed: choice-of-problem wording, symbol definition, data-page assumptions and untested items, mod-prime qualifiers, companion Q&A disclosures (no logs seen) added
+2026-11-13	claude-discovers-a-novel-enzyme-system	research-1	agent:library-review		pass	findings report, not reviewed (owner decision 2026-11-13)
+2026-11-13	claude-improves-a-lower-bound-for-riemann-zeta-zeros	research-1	agent:library-review		pass	Batch 7 review: constants recomputed; PRZZ baselines; trace/HS sources; referee credences; post revision; Wang withdrawal; Xena assessment
+2026-11-13	claude-shaped-science	research-1	agent:library-review		pass	W6 new7 review: overview/NBER/bioRxiv checked; nine-class conflation, Watson quote and status, verification and novelty scope fixed; cut to ~3,050 words
+2026-11-13	designing-more-efficient-quantum-circuits-with-claude	research-1	agent:library-review		pass	New note reviewed: post Fig. 2 labels a naive baseline as prior work (added), RS decoder test failures, Lean certificate provenance (Wuille) and trust base, Table 1 wording
+2026-11-13	early-progress-on-accelerating-drug-development	research-1	agent:library-review		pass	findings report, not reviewed (owner decision 2026-11-13)
+2026-11-13	formalizing-fermats-last-theorem	research-1	agent:library-review		pass	Batch 7 review: small-exponent routes and Mathlib inputs; comparator scope; Buzzard replies; Oct 16 Xena guest-post critique added
+2026-11-13	how-claude-is-uplifting-biomolecular-modeling	research-1	agent:library-review		pass	findings report, not reviewed (owner decision 2026-11-13)
+2026-11-13	investigating-vault-particles-with-claude	research-1	agent:library-review		pass	findings report, not reviewed (owner decision 2026-11-13)
+2026-11-13	llms-are-making-formal-software-verification-feasible	research-1	agent:library-review		pass	Batch 7 review: LZO harness checks length not bytes; termination not covered vs post's "always exit normally"; Python theorem partial; release scope and later growth
+2026-11-13	making-claude-a-chemist	research-1	agent:library-review		pass	new note reviewed (W5): preprint dates from Crossref (one March 2025), hint-timing claim softened, inference labels
+2026-11-13	paving-the-way-for-ai-agents-in-biology	research-1	agent:library-review		pass	findings report, not reviewed (owner decision 2026-11-13)
+2026-11-13	teaching-ai-to-build-scientific-models	research-1	agent:library-review		pass	W6 new7 review: attribution of ModelSMC to the post softened, hedge restored, particle counts vs weights, Sec 4.5 wording resolved, seeds and task-prompt steering added
+2026-11-13	using-claude-science-to-map-the-sky-in-uv-light	research-1	agent:library-review		pass	new note reviewed (W5): inference labels, dex-to-percent arithmetic, footprint caveat clarified, archive claim softened
