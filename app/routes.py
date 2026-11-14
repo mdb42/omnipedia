@@ -1,17 +1,24 @@
 from app import app
+from app import bibliography as bib
 from app.search import SearchIndex
 from app.wiki import Wiki
 import gzip
 import hashlib
 import json
+import re
 
-from flask import Response, abort, jsonify, redirect, render_template, request
+import markdown
+from flask import Response, abort, jsonify, redirect, render_template, request, url_for
+from markupsafe import Markup
 
 wiki = Wiki()
 search_index = SearchIndex(wiki.all())
 _INDEX_JSON = json.dumps(search_index.export(), separators=(',', ':'), ensure_ascii=False).encode('utf-8')
 _INDEX_GZ = gzip.compress(_INDEX_JSON, 9)
 INDEX_VERSION = hashlib.sha256(_INDEX_JSON).hexdigest()[:12]
+# Built after the search index, so the links it adds to References sections
+# never reach search. None if the build failed: pages are then served unlinked.
+bibliography = bib.build(wiki.articles)
 
 # Course pages: each entry needs a matching template at
 # templates/academics/<slug>.html. Order here is display order.
@@ -188,6 +195,117 @@ def research_article_redirect(slug):
     return redirect(article['url'], 301)
 
 
+# ---- Bibliography: every work cited by the site's pages (app/bibliography.py) ----
+
+BIB_SORTS = {'title': 'Title', 'year': 'Year (newest first)', 'cited': 'Most cited'}
+BIB_PER_PAGE = 100
+_BIB_TEXT = {w['id']: bib.fold(' '.join(w['authors']) + ' ' + w['title'] + ' ' + (w['container'] or ''))
+             for w in bibliography.works.values()} if bibliography else {}
+
+
+def _bib_query(args):
+    """Filter and sort works from request args: q (authors and titles), type,
+    year (a year or 'nd'), sort (title, year, cited)."""
+    q = args.get('q', '').strip()[:200]
+    wtype = args.get('type', '').strip()
+    year = args.get('year', '').strip()
+    sort = args.get('sort', 'title')
+    sort = sort if sort in BIB_SORTS else 'title'
+    words = re.findall(r'\w+', bib.fold(q))
+    works = [w for w in bibliography.works.values()
+             if (not wtype or w['container_type'] == wtype)
+             and (not year or (str(w['year']) == year if year != 'nd' else not w['year']))
+             and all(x in _BIB_TEXT[w['id']] for x in words)]
+    title_key = lambda w: bib.norm_title(w['title']) or '~'  # noqa: E731
+    if sort == 'year':
+        works.sort(key=lambda w: (-(w['year'] or 0), title_key(w)))
+    elif sort == 'cited':
+        works.sort(key=lambda w: (-len(w['citing_pages']), title_key(w)))
+    else:
+        works.sort(key=title_key)
+    return {'q': q, 'type': wtype, 'year': year, 'sort': sort}, works
+
+
+def _bib_unavailable(api=False):
+    msg = 'The bibliography is unavailable right now; every page still lists its own references.'
+    if api:
+        return jsonify({'error': msg}), 503
+    return render_template('bibliography/unavailable.html', message=msg), 503
+
+
+@app.route('/bibliography')
+def bibliography_index():
+    if bibliography is None:
+        return _bib_unavailable()
+    params, works = _bib_query(request.args)
+    page = _int_arg('page', 1, 1, 10 ** 4)
+    pages = max(1, -(-len(works) // BIB_PER_PAGE))
+    page = min(page, pages)
+    shown = works[(page - 1) * BIB_PER_PAGE: page * BIB_PER_PAGE]
+    all_works = bibliography.works.values()
+    types = sorted({w['container_type'] for w in all_works if w['container_type']},
+                   key=lambda t: bib.TYPE_LABELS.get(t, t))
+    years = sorted({w['year'] for w in all_works if w['year']}, reverse=True)
+    return render_template('bibliography/index.html', works=shown, total=len(works), all_total=len(bibliography.works),
+                           params=params, page=page, pages=pages, types=types, years=years,
+                           type_labels=bib.TYPE_LABELS, sorts=BIB_SORTS, bib=bibliography)
+
+
+def _rendering_html(raw):
+    """One References entry as written, rendered inline (Markdown, [[links]] as text)."""
+    text = re.sub(r'\[\[([^\]|]+)(?:\|([^\]]+))?\]\]', lambda m: m.group(2) or m.group(1), raw)
+    html = markdown.markdown(text).strip()
+    return Markup(re.sub(r'\A<p>(.*)</p>\Z', r'\1', html, flags=re.S))
+
+
+@app.route('/bibliography/<wid>')
+def bibliography_work(wid):
+    if bibliography is None:
+        return _bib_unavailable()
+    work, moved = bibliography.resolve(wid)
+    if moved:
+        return redirect(url_for('bibliography_work', wid=moved), 301)
+    if work is None:
+        abort(404)
+    citations = [dict(c, article=wiki.get(c['page'])) for c in work['citations']]
+    variants = [dict(v, html=_rendering_html(v['raw']), articles=[wiki.get(p) for p in v['pages']])
+                for v in work['variants']]
+    notes = [wiki.get(s) for s in work['notes'] if wiki.get(s)]
+    return render_template('bibliography/work.html', work=work, citations=citations, variants=variants,
+                           notes=notes, type_label=bib.TYPE_LABELS.get(work['container_type'], 'Other'),
+                           indexable=bib.work_is_indexable(work), bibtex=bib.biblatex(work),
+                           url=bib.primary_url(work))
+
+
+def _bibtex_response(text, filename):
+    resp = Response(text, mimetype='application/x-bibtex')
+    resp.headers['Content-Type'] = 'application/x-bibtex; charset=utf-8'
+    resp.headers['Content-Disposition'] = f'inline; filename="{filename}"'
+    return resp
+
+
+@app.route('/bibliography/<wid>.bib')
+def bibliography_work_bib(wid):
+    if bibliography is None:
+        return _bib_unavailable()
+    work, moved = bibliography.resolve(wid)
+    if moved:
+        return redirect(url_for('bibliography_work_bib', wid=moved), 301)
+    if work is None:
+        abort(404)
+    return _bibtex_response(bib.biblatex(work), f'{wid}.bib')
+
+
+@app.route('/bibliography.bib')
+def bibliography_bib():
+    if bibliography is None:
+        return _bib_unavailable()
+    head = (f'% omnipedia.tech bibliography: every work cited on the site ({len(bibliography.works)} works).\n'
+            f'% BibLaTeX; citation keys are the work ids of {SITE}/bibliography/<id>. Records are\n'
+            '% derived from the pages\' References sections and not yet verified against the sources.\n\n')
+    return _bibtex_response(head + bibliography.biblatex_all(), 'omnipedia.bib')
+
+
 @app.route('/contact')
 def contact():
     return render_template('contact.html', email=CONTACT_EMAIL)
@@ -258,11 +376,65 @@ def api_page(slug):
                     'next_offset': parts[-1]['index'] + 1 if more else None})
 
 
+def _work_summary(w):
+    return {'id': w['id'], 'url': f"{SITE}/bibliography/{w['id']}", 'title': w['title'], 'authors': w['authors'],
+            'et_al': w['et_al'], 'year': w['year'], 'type': w['container_type'], 'container': w['container'],
+            'doi': w['doi'], 'arxiv': w['arxiv'], 'cited_by': len(w['citing_pages']),
+            'our_notes': [SITE + wiki.get(s)['url'] for s in w['notes']], 'verification': w['verification']}
+
+
+@app.route('/api/bibliography')
+def api_bibliography():
+    if bibliography is None:
+        return _bib_unavailable(api=True)
+    params, works = _bib_query(request.args)
+    limit = _int_arg('limit', 50, 1, 200)
+    offset = _int_arg('offset', 0, 0, 10 ** 6)
+    page = works[offset:offset + limit]
+    return jsonify({**params, 'total': len(works), 'offset': offset,
+                    'next_offset': offset + limit if offset + limit < len(works) else None,
+                    'works': [_work_summary(w) for w in page]})
+
+
+@app.route('/api/work/<wid>')
+def api_work(wid):
+    if bibliography is None:
+        return _bib_unavailable(api=True)
+    w, moved = bibliography.resolve(wid)
+    if moved:
+        return redirect(url_for('api_work', wid=moved), 301)
+    if w is None:
+        return jsonify({'error': 'no work ' + wid}), 404
+    out = _work_summary(w)
+    out.update({
+        'volume': w['volume'], 'issue': w['issue'], 'pages': w['pages'], 'edition': w['edition'],
+        'urls': w['urls'],
+        'citations': [{'page': SITE + wiki.get(c['page'])['url'], 'title': wiki.get(c['page'])['title'],
+                       'locators': c['locators'], 'read_status': c['read_status'] or ['not stated']}
+                      for c in w['citations']],
+        'renderings': [{'text': v['raw'], 'pages': [SITE + wiki.get(p)['url'] for p in v['pages']]}
+                       for v in w['variants']],
+        'disagreements': w['field_values'],
+        'overrides': w.get('overrides', []),
+        'csl': bib.csl_json(w),
+        'biblatex': bib.biblatex(w),
+    })
+    return jsonify(out)
+
+
 @app.route('/openapi.json')
 def openapi():
     return jsonify(OPENAPI)
 
 
+_WORK_SUMMARY = {'type': 'object', 'properties': {
+    'id': {'type': 'string'}, 'url': {'type': 'string'}, 'title': {'type': 'string'},
+    'authors': {'type': 'array', 'items': {'type': 'string'}}, 'et_al': {'type': 'boolean'},
+    'year': {'type': ['integer', 'null']}, 'type': {'type': ['string', 'null']},
+    'container': {'type': ['string', 'null']}, 'doi': {'type': ['string', 'null']},
+    'arxiv': {'type': ['string', 'null']}, 'cited_by': {'type': 'integer', 'description': 'Number of citing pages.'},
+    'our_notes': {'type': 'array', 'items': {'type': 'string'}, 'description': 'Our reading notes on the work.'},
+    'verification': {'type': 'string', 'enum': ['unverified', 'verified']}}}
 _PASSAGE = {'type': 'object', 'properties': {
     'heading': {'type': 'string'}, 'url': {'type': 'string'}, 'text': {'type': 'string'}}}
 
@@ -275,7 +447,8 @@ OPENAPI = {
                         'evolutionary computing, applied statistics and abstract algebra (section "wiki") '
                         'and the library (section "library"), including reading '
                         'notes on published AI research. Every result links to its page; '
-                        'cite those links.'),
+                        'cite those links. The bibliography lists every work the pages cite, with the '
+                        'pages citing each one.'),
     },
     'servers': [{'url': SITE}],
     'paths': {
@@ -316,6 +489,41 @@ OPENAPI = {
                         'content': {'application/json': {'schema': {'type': 'object', 'properties': {
                             'error': {'type': 'string'}, 'moved_to': {'type': 'string'}}}}}}},
         }},
+        '/api/bibliography': {'get': {
+            'operationId': 'listWorks',
+            'summary': 'List the works (papers, books, web pages) cited by the site, filtered and sorted.',
+            'description': ('Every work cited in the References sections of the site\'s pages, one record per '
+                            'work. Records are derived from those sections and not yet verified against the '
+                            'sources ("verification": "unverified").'),
+            'parameters': [
+                {'name': 'q', 'in': 'query', 'required': False, 'schema': {'type': 'string', 'maxLength': 200},
+                 'description': 'Words that must all appear in the authors, title or venue.'},
+                {'name': 'type', 'in': 'query', 'required': False, 'schema': {'type': 'string', 'enum': list(
+                    bib.TYPE_LABELS)}},
+                {'name': 'year', 'in': 'query', 'required': False, 'schema': {'type': 'string'},
+                 'description': 'A year such as 2022, or "nd" for undated works.'},
+                {'name': 'sort', 'in': 'query', 'required': False,
+                 'schema': {'type': 'string', 'enum': list(BIB_SORTS), 'default': 'title'}},
+                {'name': 'limit', 'in': 'query', 'required': False,
+                 'schema': {'type': 'integer', 'minimum': 1, 'maximum': 200, 'default': 50}},
+                {'name': 'offset', 'in': 'query', 'required': False, 'schema': {'type': 'integer', 'default': 0},
+                 'description': 'Pass next_offset from the previous response to continue.'},
+            ],
+            'responses': {'200': {'description': 'Works', 'content': {'application/json': {
+                'schema': {'$ref': '#/components/schemas/WorkList'}}}}},
+        }},
+        '/api/work/{id}': {'get': {
+            'operationId': 'readWork',
+            'summary': ('One work: its record, every page citing it with the parts cited and the read status '
+                        'each page states, the renderings as written, CSL-JSON and BibLaTeX.'),
+            'parameters': [{'name': 'id', 'in': 'path', 'required': True, 'schema': {'type': 'string'},
+                            'description': 'The work id, e.g. manning-2008-introduction-information-retrieval.'}],
+            'responses': {
+                '200': {'description': 'The work', 'content': {'application/json': {
+                    'schema': {'$ref': '#/components/schemas/Work'}}}},
+                '301': {'description': 'The id was renamed; follow the Location header.'},
+                '404': {'description': 'No work with that id.'}},
+        }},
     },
     'components': {'schemas': {
         'Passage': _PASSAGE,
@@ -332,6 +540,31 @@ OPENAPI = {
             'date': {'type': 'string'}, 'authors': {'type': 'string'}, 'source': {'type': 'string'},
             'sections': {'type': 'array', 'items': {'$ref': '#/components/schemas/Passage'}},
             'total_sections': {'type': 'integer'}, 'next_offset': {'type': ['integer', 'null']}}},
+        'WorkSummary': _WORK_SUMMARY,
+        'WorkList': {'type': 'object', 'properties': {
+            'q': {'type': 'string'}, 'type': {'type': 'string'}, 'year': {'type': 'string'},
+            'sort': {'type': 'string'}, 'total': {'type': 'integer'}, 'offset': {'type': 'integer'},
+            'next_offset': {'type': ['integer', 'null']},
+            'works': {'type': 'array', 'items': {'$ref': '#/components/schemas/WorkSummary'}}}},
+        'Work': {'type': 'object', 'properties': {
+            **_WORK_SUMMARY['properties'],
+            'volume': {'type': ['string', 'null']}, 'issue': {'type': ['string', 'null']},
+            'pages': {'type': ['string', 'null']}, 'edition': {'type': ['string', 'null']},
+            'urls': {'type': 'array', 'items': {'type': 'string'}},
+            'citations': {'type': 'array', 'items': {'type': 'object', 'properties': {
+                'page': {'type': 'string'}, 'title': {'type': 'string'},
+                'locators': {'type': 'array', 'items': {'type': 'string'},
+                             'description': 'Parts cited, e.g. "chapter 4", "§7.1".'},
+                'read_status': {'type': 'array', 'items': {'type': 'string'},
+                                'description': 'As the citing page states it: "not read", "abstract only", '
+                                               '"secondary", or "not stated".'}}}},
+            'renderings': {'type': 'array', 'items': {'type': 'object', 'properties': {
+                'text': {'type': 'string'}, 'pages': {'type': 'array', 'items': {'type': 'string'}}}}},
+            'disagreements': {'type': 'object', 'description': 'Fields on which the renderings differ.'},
+            'overrides': {'type': 'array', 'items': {'type': 'object'},
+                          'description': 'Reviewed corrections applied to the record, with source and reason.'},
+            'csl': {'type': 'object', 'description': 'The record as CSL-JSON.'},
+            'biblatex': {'type': 'string'}}},
     }},
 }
 

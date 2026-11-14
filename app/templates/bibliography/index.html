@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Bibliography — omnipedia.tech{% endblock %}
+
+{% macro authors_short(w) -%}
+{%- if w.authors -%}
+{{ w.authors[:3] | join('; ') }}{% if w.authors|length > 3 or w.et_al %} et al.{% endif %}
+{%- endif -%}
+{%- endmacro %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumb">
+        <a href="{{ url_for('library') }}">Library</a>
+        <span class="breadcrumb-sep">/</span>
+        <span>Bibliography</span>
+    </nav>
+    <div class="page-header">
+        <h1>Bibliography</h1>
+        <p>Every work cited on this site, gathered from the References sections of its pages: {{ all_total }} works
+           from {{ bib.entries|length }} references. Each record lists the pages that cite the work and what they
+           cite it for. Records are drawn from the pages as written and have not yet been checked against the
+           sources. Download everything as <a href="{{ url_for('bibliography_bib') }}">BibLaTeX</a>.</p>
+    </div>
+
+    <form class="bib-filters" action="{{ url_for('bibliography_index') }}" method="get" role="search">
+        <input class="search-input" type="search" name="q" value="{{ params.q }}" placeholder="Authors or title"
+               aria-label="Search authors and titles" autocomplete="off">
+        <select name="type" aria-label="Type">
+            <option value="">All types</option>
+            {% for t in types %}<option value="{{ t }}" {% if params.type == t %}selected{% endif %}>{{ type_labels.get(t, t) }}</option>{% endfor %}
+        </select>
+        <select name="year" aria-label="Year">
+            <option value="">All years</option>
+            {% for y in years %}<option value="{{ y }}" {% if params.year == y|string %}selected{% endif %}>{{ y }}</option>{% endfor %}
+            <option value="nd" {% if params.year == 'nd' %}selected{% endif %}>No date</option>
+        </select>
+        <select name="sort" aria-label="Sort by">
+            {% for key, label in sorts.items() %}<option value="{{ key }}" {% if params.sort == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <button class="search-button" type="submit">Show</button>
+    </form>
+
+    <p class="search-stats">
+        {% if total %}{{ total }} work{{ '' if total == 1 else 's' }}{% if pages > 1 %}, page {{ page }} of {{ pages }}{% endif %}
+        {% else %}No works match.{% endif %}
+        {% if params.q or params.type or params.year %} · <a href="{{ url_for('bibliography_index') }}">Show all</a>{% endif %}
+    </p>
+
+    <ol class="bib-list">
+        {% for w in works %}
+        <li class="bib-item">
+            <a class="bib-title" href="{{ url_for('bibliography_work', wid=w.id) }}">{{ w.title or w.id }}</a>
+            <div class="bib-meta">
+                {{ authors_short(w) }}{% if w.authors %} · {% endif %}{{ w.year or 'n.d.' }}{% if w.container and w.container_type != 'preprint' %} · <em>{{ w.container }}</em>{% endif %}
+            </div>
+            <div class="bib-tags">
+                <span class="tag">{{ type_labels.get(w.container_type, 'Other') }}</span>
+                <span class="tag">cited on {{ w.citing_pages|length }} page{{ '' if w.citing_pages|length == 1 else 's' }}</span>
+                {% if w.notes %}<span class="tag tag-accent">our note</span>{% endif %}
+            </div>
+        </li>
+        {% endfor %}
+    </ol>
+
+    {% if pages > 1 %}
+    {% set args = {'q': params.q or None, 'type': params.type or None, 'year': params.year or None, 'sort': params.sort if params.sort != 'title' else None} %}
+    <nav class="bib-pager" aria-label="Pages">
+        {% if page > 1 %}<a href="{{ url_for('bibliography_index', page=page - 1, **args) }}">Previous</a>{% endif %}
+        <span>Page {{ page }} of {{ pages }}</span>
+        {% if page < pages %}<a href="{{ url_for('bibliography_index', page=page + 1, **args) }}">Next</a>{% endif %}
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

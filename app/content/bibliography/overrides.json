@@ -1,0 +1,30 @@
+{
+  "_about": [
+    "Reviewed decisions about the bibliography that the parser cannot make (app/bibliography.py, apply_overrides).",
+    "Keys starting with an underscore are ignored. Every decision states its source (a DOI, a URL, the work itself) and a reason.",
+    "Pages keep whatever they say; the canonical record is what the work page and BibTeX show.",
+    "An unknown id fails the build, so a stale override cannot linger unnoticed."
+  ],
+  "_example": {
+    "merge": [
+      {"ids": ["eiben-2003-introduction-evolutionary-computing", "eiben-2015-introduction-evolutionary-computing"],
+       "into": "eiben-2015-introduction-evolutionary-computing",
+       "source": "https://doi.org/10.1007/978-3-662-44874-8", "reason": "Example only: the same book cited under two years."}
+    ],
+    "split": [
+      {"id": "smith-2020-example-title", "match": "Workshop version", "new_id": "smith-2020-example-title-workshop",
+       "source": "https://example.org", "reason": "Example only: a workshop paper and its journal version share a title."}
+    ],
+    "fields": {
+      "manning-2008-introduction-information-retrieval": {
+        "container": "Cambridge University Press",
+        "source": "https://nlp.stanford.edu/IR-book/", "reason": "Example only: publisher as printed on the book."
+      }
+    },
+    "aliases": {"an-old-published-id": "its-current-id"}
+  },
+  "merge": [],
+  "split": [],
+  "fields": {},
+  "aliases": {}
+}

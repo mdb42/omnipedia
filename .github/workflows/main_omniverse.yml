@@ -28,9 +28,13 @@ jobs:
         run: |
           python -c "
           from app import app
-          from app.routes import COURSES, wiki
+          from app.routes import COURSES, wiki, bibliography
           c = app.test_client()
+          assert bibliography is not None, 'the bibliography failed to build'
           pages = ['/', '/academics', '/wiki/', '/library', '/contact', '/privacy', '/openapi.json']
+          pages += ['/bibliography', '/bibliography.bib', '/api/bibliography', '/api/bibliography?q=manning&type=book']
+          pages += ['/bibliography/' + w for w in bibliography.works]
+          pages += ['/api/work/' + w for w in list(bibliography.works)[:50]]
           pages += ['/academics/' + x['slug'] for x in COURSES]
           pages += [a['url'] for a in wiki.all()]
           pages += ['/api/search?q=pagerank', '/api/search?q=bm25&section=wiki&limit=3', '/api/page/pagerank']
@@ -94,6 +98,9 @@ jobs:
           "
           python tools/search/test_search.py
           python tools/search/test_parity.py
+
+      - name: Bibliography tests (ids, id lock, overrides, BibLaTeX, golden parses, startup budget)
+        run: python tools/bibliography/test_bibliography.py
 
       - name: Upload artifact for deployment jobs
         if: github.event_name != 'pull_request'

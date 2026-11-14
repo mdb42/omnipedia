@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ work.title or work.id }} — Bibliography — omnipedia.tech{% endblock %}
+
+{% block head %}
+{% if not indexable %}<meta name="robots" content="noindex">{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumb">
+        <a href="{{ url_for('library') }}">Library</a>
+        <span class="breadcrumb-sep">/</span>
+        <a href="{{ url_for('bibliography_index') }}">Bibliography</a>
+        <span class="breadcrumb-sep">/</span>
+        <span>{{ work.title or work.id }}</span>
+    </nav>
+
+    <header class="article-header">
+        <h1>{{ work.title or work.id }}</h1>
+        <div class="article-meta">
+            <span class="tag">{{ type_label }}</span>
+            <span class="tag">{{ work.year or 'n.d.' }}</span>
+            <span class="tag">cited on {{ work.citing_pages|length }} page{{ '' if work.citing_pages|length == 1 else 's' }}</span>
+            <span class="tag" title="Whether this record has been checked against the published source">{{ work.verification }}</span>
+        </div>
+    </header>
+
+    <article class="prose">
+        <h2>Record</h2>
+        <dl class="bib-record">
+            {% if work.authors %}<dt>Authors</dt><dd>{{ work.authors | join('; ') }}{% if work.et_al %}; et al.{% endif %}</dd>{% endif %}
+            <dt>Year</dt><dd>{{ work.year or 'not dated' }}</dd>
+            <dt>Title</dt><dd>{{ work.title or 'not found' }}</dd>
+            {% if work.container %}<dt>{{ 'Publisher' if work.container_type in ('book', 'thesis') else 'Published in' }}</dt><dd><em>{{ work.container }}</em></dd>{% endif %}
+            {% if work.volume %}<dt>Volume</dt><dd>{{ work.volume }}{% if work.issue %} ({{ work.issue }}){% endif %}</dd>{% endif %}
+            {% if work.pages %}<dt>Pages</dt><dd>{{ work.pages }}</dd>{% endif %}
+            {% if work.edition %}<dt>Edition</dt><dd>{{ work.edition }}</dd>{% endif %}
+            <dt>Type</dt><dd>{{ type_label }}</dd>
+            {% if work.doi %}<dt>DOI</dt><dd><a href="https://doi.org/{{ work.doi }}" rel="noopener">{{ work.doi }}</a></dd>{% endif %}
+            {% if work.arxiv %}<dt>arXiv</dt><dd><a href="https://arxiv.org/abs/{{ work.arxiv }}" rel="noopener">arXiv:{{ work.arxiv }}</a></dd>{% endif %}
+            {% if work.urls %}<dt>Links</dt><dd>{% for u in work.urls %}<a class="bib-url" href="{{ u if u.startswith('http') else 'https://' ~ u }}" rel="noopener">{{ u }}</a>{% if not loop.last %}<br>{% endif %}{% endfor %}</dd>{% endif %}
+            <dt>Our note</dt><dd>{% if notes %}{% for n in notes %}<a href="{{ n.url }}">{{ n.title }}</a>{% if not loop.last %}; {% endif %}{% endfor %}{% else %}none yet{% endif %}</dd>
+            <dt>Verification</dt><dd>{{ work.verification }}: drawn from the pages as written, not yet checked against the source</dd>
+            <dt>Id</dt><dd><code>{{ work.id }}</code></dd>
+        </dl>
+        {% if work.field_values %}
+        <p class="bib-note">The pages disagree on {{ work.field_values | list | join(', ') }}:
+            {% for k, vals in work.field_values.items() %}{{ k }} {{ vals | join(' or ') }}{% if not loop.last %}; {% endif %}{% endfor %}.
+            The record above takes the most common value.</p>
+        {% endif %}
+        {% if work.overrides %}
+        <p class="bib-note">Corrections applied to this record:
+            {% for o in work.overrides %}{{ o.action }}{% if o.reason %} ({{ o.reason }}{% if o.source %}; source: {{ o.source }}{% endif %}){% endif %}{% if not loop.last %}; {% endif %}{% endfor %}.</p>
+        {% endif %}
+
+        <h2>Cited on</h2>
+        <ul class="bib-citations">
+            {% for c in citations %}
+            <li>
+                <a href="{{ c.article.url }}#references">{{ c.article.title }}</a>
+                {% if c.locators %}<span class="bib-cite-detail">for {{ c.locators | join('; ') }}</span>{% endif %}
+                <span class="bib-cite-detail">read status: {{ c.read_status | join(', ') if c.read_status else 'not stated' }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+
+        <h2>As cited</h2>
+        <p class="bib-note">{% if variants|length == 1 %}The pages cite this work in one form.{% else %}The pages cite this work in {{ variants|length }} forms.{% endif %}</p>
+        <ul class="bib-variants">
+            {% for v in variants %}
+            <li>
+                <div class="bib-variant-text">{{ v.html }}</div>
+                <div class="bib-cite-detail">on {% for a in v.articles %}<a href="{{ a.url }}">{{ a.title }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</div>
+            </li>
+            {% endfor %}
+        </ul>
+
+        <h2>BibLaTeX</h2>
+        <pre><code class="nohighlight">{{ bibtex }}</code></pre>
+        <p class="bib-note"><a href="{{ url_for('bibliography_work_bib', wid=work.id) }}">Download</a> ·
+            <a href="{{ url_for('api_work', wid=work.id) }}">JSON with CSL-JSON</a> ·
+            <a href="{{ url_for('bibliography_bib') }}">the whole bibliography</a></p>
+    </article>
+</div>
+{% endblock %}

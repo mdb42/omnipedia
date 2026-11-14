@@ -73,6 +73,13 @@ Personal site (Flask) hosted on Azure App Service as `Omniverse`.
     `/search` serves results; `/search-index.json` exports precomputed weights for the instant
     results in `app/static/js/search-core.js`, which must rank like the server (parity test).
     Nothing needs rebuilding when articles change. Tuning queries: `tools/search/queries.tsv`.
+  - Bibliography: `app/bibliography.py` parses every References entry at startup (after search, so
+    work pages never enter the search index), groups entries into works, and serves `/bibliography`,
+    `/bibliography/<id>`, `/bibliography.bib` (BibLaTeX), `/api/bibliography` and `/api/work/<id>`.
+    It adds a link after each References entry at render time; no Markdown changes. Published ids are
+    kept in `app/content/bibliography/ids.lock.json` (refresh with `python tools/bibliography/update_lock.py`
+    after adding references); reviewed corrections go in `overrides.json` there. Plan: `docs/bibliography-plan.md`.
+    Tests: `tools/bibliography/test_bibliography.py` (in CI). `tools/analysis/refs.py` is a report over it.
 - `tools/` — local-only development tooling, never deployed.
   - `tools/vault/` — scripts that maintain the Obsidian vault. Vault locations live in
     `tools/vault/vault_paths.py`; update it if the vault is reorganized.

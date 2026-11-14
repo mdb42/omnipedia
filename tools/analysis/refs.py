@@ -1,25 +1,17 @@
-"""References: parse every References entry, group entries into works, check in-text citations.
+"""References report: a thin report over the site's bibliography (app/bibliography.py).
 
-The site's reference style is roughly APA:
+Parsing every References entry, grouping entries into works, the id lock and
+the overrides all live in app/bibliography.py, which the site builds at
+startup; this module loads that file directly (without importing the `app`
+package) so the report and the site never disagree. What is added here is
+reporting only:
 
-    Surname, I. I., Surname, I., and Surname, I. (2004). Title of paper. *Journal*, 12(3), 45–67. https://doi.org/...
-    Surname, I. (2015). *Book Title* (2nd ed.), chapter 4. Publisher.
-    Organisation. *Page Title*, §1.2. Publisher. https://...
-
-with variations. `parse_entry` is tolerant: it takes what it can recognise
-and reports what is missing. Entries that are not references at all (a link to
-the article's code, "Studies cited above only as the paper describes them")
-are classified as notes.
-
-Works: entries are clustered by DOI, arXiv id, or (first author, year, main
-title). The main title is the title before any colon, so a subtitle omitted in
-one place does not split a work. Each work gets a stable id:
-`<first-author>-<year>-<first words of title>`, slugified.
-
-Near matches between works (same first author and similar title but a
-different year, or the same title under different first authors) are reported
-for human review, as are works whose renderings disagree on venue, volume or
-pages.
+  - near matches between works (same first author and similar title but a
+    different year, or the same title under different first authors), and
+    works whose renderings disagree on year, venue, volume, issue or pages;
+  - the in-text citation check (author-year citations in the prose matched
+    against the same page's entries);
+  - an opt-in URL check.
 """
 import json
 import re
@@ -29,330 +21,19 @@ import urllib.request
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from .corpus import load_app_module
 from .textstats import fold
 
-_URL = re.compile(r'https?://[^\s<>\]]+|(?<![\w/@.])(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:org|com|edu|gov|net|io|pub)/[^\s<>\]]*', re.I)
-_MDLINK = re.compile(r'\[([^\]]+)\]\((https?://[^)\s]+)\)')
-_DOI = re.compile(r'(?:\bdoi:\s*|https?://(?:dx\.)?doi\.org/)(10\.\d{4,9}/\S+)', re.I)
-_ARXIV = re.compile(r'(?:arXiv:\s*|arxiv\.org/(?:abs|pdf)/)(\d{4}\.\d{4,5})(v\d+)?', re.I)
-_YEAR_PAREN = re.compile(r'\((?P<yp>(?:(?:\d{1,2} )?(?:[A-Z][a-z]+\.? )?(?:1[5-9]|20)\d{2}[a-z]?\b|n\.\s?d\.)[^()]*)\)')
-_NAME = r"(?:[^\W\d][\w'’ .-]*?), (?:[A-Z][a-z]?\.(?:[ -]?[A-Z][a-z]?\.)*)"
-_PERSONAL_AUTHORS = re.compile(rf"^{_NAME}(?:,? (?:and |& )?{_NAME})*(?:,? et al\.)?(?=\s)")
-_EDITORS = re.compile(r'\s*\((?:Eds?|eds?)\.\)')
-_ITALIC = re.compile(r'(?<![*\w])\*(?!\s)([^*]+?)(?<!\s)\*(?![*\w])')
-_VOLUME = re.compile(r'^\s*,?\s*(?P<volume>\d+)(?:\((?P<issue>[^)]+)\))?(?:,\s*(?:pp?\.\s*)?(?P<pages>[A-Za-z]?\d+(?:\s*[–—-]\s*[A-Za-z]?\d+)?))?')
-_PAGES = re.compile(r'(?:pp?\.\s*)?\b(\d+\s*[–-]\s*\d+)\b')
-_EDITION = re.compile(r'\(?(\d+(?:st|nd|rd|th)|annual|revised) ed(?:ition|\.)\)?', re.I)
-_LOCATOR = re.compile(r'(?:\b(?:chapters?|ch\.|sections?|sec\.|appendix|appendices|pp?\.)\s*§?(?:[\d]|[IVXA-H]\b)[\w.§]*(?:\s*(?:,|and|to|[–-])\s*§?\d[\w.§]*)*|§\s?[\d.]+(?:\s*(?:,|and|to|[–-])\s*§?\s?[\d.]+)*)', re.I)
-_NOTE_LABEL = re.compile(r'^(?:[A-Z][\w\' ]{0,40}):\s')
-_PROCEEDINGS = re.compile(r'proceedings|conference|workshop|symposium|companion|\bICML\b|NeurIPS|\bGECCO\b|\bACL\b|\bSIGIR\b|\bCIKM\b|\bTREC\b', re.I)
-_READ_NOTES = [
-    ('not read', re.compile(r'\bnot (?:been )?read\b|\bnot consulted\b|\bunread\b', re.I)),
-    ('abstract only', re.compile(r'\babstract only\b|\bonly the abstract\b', re.I)),
-    ('secondary', re.compile(r'\bas (?:quoted|cited|described|reported) (?:by|in)\b|\bquoted (?:by|in)\b|\bcited (?:by|in|via)\b|\bsecondary source\b', re.I)),
-]
-_NOTE_PHRASES = re.compile(r'\((?:[^()]*\b(?:not read|abstract only|quoted|cited|visited|accessed|retrieved|via)\b[^()]*)\)|\b(?:visited|accessed|retrieved) [A-Z][a-z]+ \d{4}', re.I)
-# Entries that describe the reference list rather than cite a work.
-_NOTE_ENTRY = re.compile(r"^[A-Z][^:()*\[`.]{0,70}:\s|"  # "Code for this article: ...", "Dataset: ..."
-                         r"\bcited (?:above|in the (?:post|paper|report|card))\b|"
-                         r"\bnot (?:read|reviewed) for this note\b|"
-                         r"\bare listed in (?:full in )?the\b|\bas the (?:paper|report|post|card|update) describes (?:them|it)\b", re.I)
-STOP_TITLE = {'a', 'an', 'the', 'of', 'and', 'on', 'in', 'for', 'to', 'with'}
+B = load_app_module('bibliography')
 
-
-def _strip_url_punct(url):
-    return url.rstrip('.,;:)')
-
-
-def _slug(text, words=None):
-    toks = re.findall(r'[a-z0-9]+', fold(text))
-    if words:
-        toks = [t for t in toks if t not in STOP_TITLE][:words] or toks[:words]
-    return '-'.join(toks)
-
-
-def norm_title(title):
-    """Title for matching: folded, punctuation and leading articles dropped."""
-    toks = re.findall(r'[a-z0-9]+', fold(title or ''))
-    while toks and toks[0] in ('a', 'an', 'the'):
-        toks = toks[1:]
-    return ' '.join(toks)
-
-
-def main_title(title):
-    """The title before a subtitle colon (or question mark followed by more
-    text), when that leaves at least four words; otherwise the whole title, so
-    that "Model Card Addendum: Claude 3.5 Sonnet" and "...: Claude 3.5 Haiku"
-    stay apart."""
-    t = norm_title(re.split(r':\s|\?\s(?=[A-Z])', title or '', maxsplit=1)[0])
-    return t if len(t.split()) >= 4 else norm_title(title)
-
-
-def _container_key(container):
-    """A container name for comparison: its first clause, normalised."""
-    if not container:
-        return None
-    return norm_title(re.split(r'[(.;]|,\s', container, maxsplit=1)[0]) or None
-
-
-def split_authors(text):
-    """'Manning, C. D., Raghavan, P., and Schütze, H.' -> ['Manning, C. D.', 'Raghavan, P.', 'Schütze, H.'].
-    Corporate names stay whole; 'et al.' is dropped (see the `et_al` flag)."""
-    t = _EDITORS.sub('', text).strip().rstrip(',')
-    t = re.sub(r',?\s*et al\.?$', '', t)
-    if not re.search(r',\s*[A-Z][a-z]?\.', t):
-        # No "Surname, I." pair: a corporate author such as "National Institute of Standards and Technology".
-        return [t.rstrip('.')] if t else []
-    t = re.sub(r',?\s+(?:and|&)\s+', ', ', t)
-    parts = [p.strip() for p in t.split(',') if p.strip()]
-    out, i = [], 0
-    initials = re.compile(r'^(?:[A-Z][a-z]?\.(?:[ -]?[A-Z][a-z]?\.)*|[A-Z]{1,3})$')
-    while i < len(parts):
-        if i + 1 < len(parts) and initials.match(parts[i + 1]):
-            out.append(f'{parts[i]}, {parts[i + 1]}')
-            i += 2
-        else:
-            out.append(parts[i] if initials.match(parts[i]) else parts[i].rstrip('.'))
-            i += 1
-    return out
-
-
-def surname(author):
-    """The surname (or whole corporate name) of one author, folded."""
-    return fold(author.split(',')[0].strip())
-
-
-def parse_entry(raw):
-    """Parse one References entry (Markdown, without the list marker).
-
-    Returns a dict with authors, et_al, year (int or None), year_label (as
-    written, e.g. '2026a' or 'n.d.'), title, container, container_type,
-    volume, issue, pages, edition, locator, doi, arxiv, urls, notes,
-    read_status, kind ('reference' or 'note') and problems (a list of what
-    could not be found)."""
-    rec = {'raw': raw, 'authors': [], 'et_al': False, 'year': None, 'year_label': None,
-           'title': None, 'container': None, 'container_type': None, 'volume': None, 'issue': None,
-           'pages': None, 'edition': None, 'locator': None, 'doi': None, 'arxiv': None,
-           'urls': [], 'notes': [], 'read_status': None, 'kind': 'reference', 'problems': []}
-    text = raw.strip()
-    if _NOTE_ENTRY.search(text) and not _YEAR_PAREN.search(text[:300]):
-        rec['kind'] = 'note'
-    urls = [u for _, u in _MDLINK.findall(text)]
-    text = _MDLINK.sub(r'\1', text)
-    urls += [_strip_url_punct(u) for u in _URL.findall(text)]
-    rec['urls'] = sorted(set(urls), key=urls.index)
-    m = _DOI.search(raw)
-    if m:
-        rec['doi'] = _strip_url_punct(m.group(1)).lower()
-    m = _ARXIV.search(raw)
-    if m:
-        rec['arxiv'] = m.group(1)
-    rec['notes'] = [n.strip('() ') for n in _NOTE_PHRASES.findall(text)]
-    for status, pat in _READ_NOTES:
-        if pat.search(text):
-            rec['read_status'] = status
-            break
-    body = _URL.sub(' ', re.sub(r'\bdoi:\s*\S+', ' ', text, flags=re.I))
-    body = _NOTE_PHRASES.sub(' ', body)  # "(not read ...)", "(cited by ...)" are notes, not title text
-    body = re.sub(r'\s+', ' ', body).strip()
-
-    # Authors and year.
-    rest = None
-    m = _YEAR_PAREN.search(body)
-    if m and '*' not in body[:m.start()].strip().strip('*') and 0 < m.start() < 3000:
-        authors_text = body[:m.start()].strip().strip('*')
-        rest = body[m.end():].lstrip('.').strip()
-        yp = m.group('yp').strip()
-        rec['year_label'] = yp
-        y = re.search(r'\b((?:1[5-9]|20)\d{2})([a-z]?)\b', yp)
-        rec['year'] = int(y.group(1)) if y else None
-    else:
-        pm = _PERSONAL_AUTHORS.match(body)
-        if pm:
-            authors_text, rest = pm.group(0), body[pm.end():].strip()
-        else:
-            # A corporate author: "NIST/SEMATECH. *e-Handbook...*", "ISO/IEC 9899:2011. *...*".
-            cm = re.match(r'^((?:[^*.:]|[.:](?=\S)){2,120}?)\.\s+(?=\S)', body)
-            if cm and not _NOTE_LABEL.match(body):
-                authors_text, rest = cm.group(1), body[cm.end():]
-            elif rec['kind'] != 'note':
-                authors_text, rest = None, body
-            else:
-                authors_text = None
-        rec['problems'].append('no year')
-    if authors_text:
-        rec['et_al'] = bool(re.search(r'et al\.?$', authors_text.strip()))
-        rec['authors'] = split_authors(authors_text)
-
-    if rest is None or rec['kind'] == 'note':
-        rec['kind'] = 'note'
-        return rec
-    _title_container(rest, rec)
-    if not rec['authors']:
-        rec['problems'].append('no authors')
-    if not rec['title']:
-        rec['problems'].append('no title')
-    return rec
-
-
-def _title_container(rest, rec):
-    """Fill title, container and the numbers that follow it from the text after the year."""
-    rest = rest.strip()
-    if '[Data set]' in rest or '[Dataset]' in rest:
-        rec['container_type'] = 'dataset'
-    it = _ITALIC.search(rest)
-    if it and not rest[:it.start()].strip(' .,'):
-        # *Book or page title*, then edition, locator, publisher.
-        rec['title'] = it.group(1).strip()
-        tail = rest[it.end():]
-        rec['container_type'] = rec['container_type'] or ('website' if rec['urls'] and not re.search(
-            r'\b(?:Press|Springer|Wiley|Publishers?|Cengage|Pearson|Elsevier|MIT|Reilly|Addison|Prentice|Chapman|CRC|Norton|Freeman|McGraw|Dover|Academic)\b', tail) else 'book')
-        if re.search(r'\bthesis\b|\bdissertation\b', tail, re.I):
-            rec['container_type'] = 'thesis'
-    elif it:
-        before = rest[:it.start()].strip()
-        # "Title. In J. F. Miller (Ed.), *Book*": the title stops at "In".
-        in_clause = re.search(r'(?:^|[.,?!]\s+)In\b[^*]*$', before)
-        is_in = bool(in_clause)
-        rec['title'] = (before[:in_clause.start()] if in_clause else before).strip(' .,')
-        rec['container'] = it.group(1).strip()
-        tail = rest[it.end():]
-        v = _VOLUME.match(tail)
-        if v and not is_in and v.group('volume') and not re.match(r'\s*,?\s*\d+(?:st|nd|rd|th)', tail):
-            rec['volume'], rec['issue'], rec['pages'] = v.group('volume'), v.group('issue'), v.group('pages')
-        if not rec['container_type']:
-            if _PROCEEDINGS.search(rec['container']) or (is_in and _PROCEEDINGS.search(tail[:80])):
-                rec['container_type'] = 'proceedings'
-            elif is_in:
-                rec['container_type'] = 'chapter'
-            elif rec['volume']:
-                rec['container_type'] = 'journal'
-            elif rec['urls']:
-                rec['container_type'] = 'website'
-            else:
-                rec['container_type'] = 'journal' if re.search(r'journal|transactions|review|letters', rec['container'], re.I) else 'other'
-    else:
-        parts = re.split(r'(?<=[a-z0-9)\]?!"])[.?!]\s+(?=[A-Z0-9"]|arXiv)', rest, maxsplit=1)
-        rec['title'] = parts[0].strip(' .')
-        tail = parts[1] if len(parts) > 1 else ''
-        if rec['arxiv'] or re.search(r'arXiv', tail):
-            rec['container'], rec['container_type'] = 'arXiv', 'preprint'
-        elif tail.strip():
-            rec['container'] = tail.strip(' .')[:200]
-            rec['container_type'] = rec['container_type'] or ('website' if rec['urls'] else 'other')
-        else:
-            rec['container_type'] = rec['container_type'] or ('website' if rec['urls'] else 'other')
-    if not rec['pages']:
-        p = _PAGES.search(tail if (it or rec['container']) else '')
-        if p and rec['container_type'] in ('proceedings', 'chapter', 'journal'):
-            rec['pages'] = p.group(1)
-    e = _EDITION.search(tail)
-    if e:
-        rec['edition'] = e.group(1)
-    loc = _LOCATOR.findall(tail)
-    if loc:
-        rec['locator'] = '; '.join(x.strip(' ,.') for x in loc)
-    if rec['pages']:
-        rec['pages'] = re.sub(r'\s*[–—-]\s*', '–', rec['pages'])
-
-
-# ---------------------------------------------------------------- works
-
-class _UnionFind:
-    def __init__(self):
-        self.parent = {}
-
-    def find(self, x):
-        self.parent.setdefault(x, x)
-        while self.parent[x] != x:
-            self.parent[x] = self.parent[self.parent[x]]
-            x = self.parent[x]
-        return x
-
-    def union(self, a, b):
-        ra, rb = self.find(a), self.find(b)
-        if ra != rb:
-            self.parent[max(ra, rb)] = min(ra, rb)
-
-
-def match_keys(rec):
-    """Keys under which two entries are the same work."""
-    keys = []
-    if rec['doi']:
-        keys.append('doi:' + rec['doi'])
-    if rec['arxiv']:
-        keys.append('arxiv:' + rec['arxiv'])
-    if rec['authors'] and rec['title']:
-        keys.append('aty:{}|{}|{}'.format(surname(rec['authors'][0]), rec['year_label'] and rec['year'] or 'nd',
-                                           main_title(rec['title'])))
-    return keys
+# The parser and work grouping, re-exported for the tests and other reports.
+parse_entry, split_authors, surname = B.parse_entry, B.split_authors, B.surname
+norm_title, main_title, match_keys, STOP_TITLE = B.norm_title, B.main_title, B.match_keys, B.STOP_TITLE
 
 
 def cluster(entries):
-    """Group parsed entries (kind 'reference') into works. Returns a list of
-    works sorted by id, each with its entries."""
-    uf = _UnionFind()
-    for i, e in enumerate(entries):
-        node = f'e{i}'
-        uf.find(node)
-        for k in match_keys(e):
-            uf.union(node, k)
-    groups = defaultdict(list)
-    for i, e in enumerate(entries):
-        groups[uf.find(f'e{i}')].append(e)
-    works, used = [], Counter()
-    for members in groups.values():
-        works.append(_work(members))
-    works.sort(key=lambda w: (w['base_id'], w['citing_pages'][0]))
-    for w in works:
-        used[w['base_id']] += 1
-        w['id'] = w['base_id'] if used[w['base_id']] == 1 else f"{w['base_id']}-{used[w['base_id']]}"
-        del w['base_id']
-    return works
-
-
-def _most_common(values):
-    vals = [v for v in values if v not in (None, '', [])]
-    if not vals:
-        return None
-    counts = Counter(json.dumps(v, ensure_ascii=False) for v in vals)
-    best = max(counts.items(), key=lambda kv: (kv[1], -[json.dumps(v, ensure_ascii=False) for v in vals].index(kv[0])))
-    return json.loads(best[0])
-
-
-def _work(members):
-    """A work record from the entries that cite it."""
-    members = sorted(members, key=lambda e: (e['page'], e['line']))
-    pick = lambda key: _most_common([m[key] for m in members])  # noqa: E731
-    authors = pick('authors') or []
-    year = pick('year')
-    title = pick('title') or ''
-    first = surname(authors[0]) if authors else 'anon'
-    base = '-'.join(x for x in (_slug(first) or 'anon', str(year) if year else 'nd', _slug(title, 6) or 'untitled') if x)
-    variants = defaultdict(list)
-    for m in members:
-        variants[m['raw']].append(m['page'])
-    statuses = sorted({m['read_status'] for m in members if m['read_status']})
-    fields = {k: sorted({str(m[k]) for m in members if m[k]}) for k in
-              ('year', 'volume', 'issue', 'pages', 'edition', 'doi')}
-    containers = defaultdict(set)
-    for m in members:
-        if _container_key(m['container']):
-            containers[_container_key(m['container'])].add(m['container'])
-    fields['container'] = sorted(min(v, key=len) for v in containers.values())
-    return {
-        'base_id': base,
-        'authors': authors, 'year': year, 'title': title,
-        'container': pick('container'), 'container_type': pick('container_type'),
-        'volume': pick('volume'), 'issue': pick('issue'), 'pages': pick('pages'),
-        'edition': pick('edition'), 'doi': pick('doi'), 'arxiv': pick('arxiv'),
-        'urls': sorted({u for m in members for u in m['urls']}),
-        'citing_pages': sorted({m['page'] for m in members}),
-        'locators': sorted({f"{m['page']}: {m['locator']}" for m in members if m['locator']}),
-        'read_status': statuses,
-        'variants': [{'raw': r, 'pages': sorted(set(p))} for r, p in sorted(variants.items(), key=lambda kv: (-len(kv[1]), kv[0]))],
-        'field_values': {k: v for k, v in fields.items() if len(v) > 1},
-    }
+    """Works from parsed entries (see app/bibliography.py, cluster)."""
+    return B.cluster(entries)
 
 
 _NUMERALS = {'i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x'}
@@ -604,26 +285,18 @@ def check_urls(urls, cache_path, delay=1.0, limit=None, timeout=15):
 # ---------------------------------------------------------------- report
 
 def analyze(corpus):
-    """Parse, cluster and check every References section in the corpus."""
-    entries, notes, unparsed = [], [], []
-    for slug, page in corpus.pages.items():
-        for e in page['references']:
-            rec = parse_entry(e['raw'])
-            rec.update(page=slug, line=e['line'], subsection=e['subsection'])
-            if rec['kind'] == 'note':
-                notes.append(rec)
-                continue
-            entries.append(rec)
-            if rec['problems'] and rec['problems'] != ['no year'] or (
-                    'no year' in rec['problems'] and not rec['title']):
-                unparsed.append(rec)
-    works = cluster(entries)
-    id_of = {}
-    for w in works:
-        for v in w['variants']:
-            id_of[v['raw']] = w['id']
-    for e in entries:
-        e['work'] = id_of.get(e['raw'])
+    """Report on the site's bibliography, built from the corpus's pages exactly
+    as the site builds it (overrides and id lock included), plus the checks."""
+    bib = B.Bibliography(corpus.wiki.articles)
+
+    def at_file_line(e):  # entry lines in the report are file lines, as in the corpus
+        return dict(e, line=e['line'] + corpus.raw[e['page']]['line_offset'])
+
+    entries = [at_file_line(e) for e in bib.entries]
+    notes = [at_file_line(e) for e in bib.notes]
+    unparsed = [e for e in entries if e['problems'] and e['problems'] != ['no year'] or (
+        'no year' in e['problems'] and not e['title'])]
+    works = list(bib.works.values())
     conflicts = [{'work': w['id'], 'title': w['title'], 'differs': w['field_values'], 'pages': w['citing_pages']}
                  for w in works if set(w['field_values']) & {'year', 'container', 'volume', 'issue', 'pages'}]
     by_page, notes_by_page = defaultdict(list), defaultdict(list)
@@ -644,6 +317,7 @@ def analyze(corpus):
     return {
         'summary': {
             'entries': len(entries), 'notes': len(notes), 'works': len(works),
+            'parse_errors': len(bib.errors), 'aliases': len(bib.aliases),
             'unparsed': len(unparsed), 'undated': sum('no year' in e['problems'] for e in entries),
             'with_doi': sum(1 for w in works if w['doi']),
             'near_matches': len(near), 'venue_conflicts': len(conflicts),
@@ -655,6 +329,7 @@ def analyze(corpus):
         'near_matches': near,
         'venue_conflicts': conflicts,
         'unparsed': [{k: e[k] for k in ('page', 'line', 'raw', 'problems')} for e in unparsed],
+        'parse_errors': bib.errors,
         'notes': [{k: e[k] for k in ('page', 'line', 'raw')} for e in notes],
         'citations': {'unmatched': unmatched, 'year_mismatch': mismatch, 'uncited': uncited},
         'entries': [{k: e[k] for k in ('page', 'line', 'work', 'authors', 'et_al', 'year', 'year_label', 'title',

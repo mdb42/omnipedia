@@ -824,3 +824,49 @@ a:hover { text-decoration: underline; }
 /* Search: choose a section */
 .search-sections { display: flex; gap: 1rem; font-size: 0.9rem; margin: 0.75rem 0 0.25rem; color: var(--text-muted); }
 .search-sections strong { color: var(--text); }
+
+/* ============================================================
+   Bibliography (/bibliography)
+   ============================================================ */
+.bib-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.bib-filters .search-input { flex: 1 1 220px; }
+.bib-filters select {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.4rem 0.5rem;
+    font: inherit;
+    font-size: 0.9rem;
+    max-width: 100%;
+}
+.bib-filters .search-button { padding: 0.4rem 1.1rem; }
+.bib-list { list-style: none; }
+.bib-item { padding: 0.85rem 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.bib-title { font-weight: 600; }
+.bib-meta { color: var(--text-muted); font-size: 0.875rem; margin-top: 0.15rem; }
+.bib-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.35rem; }
+.bib-pager { display: flex; gap: 1.25rem; justify-content: center; margin: 1.5rem 0; color: var(--text-muted); font-size: 0.9rem; }
+.bib-record { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1.25rem; margin: 0.5rem 0 1rem; }
+.bib-record dt { color: var(--text-muted); font-size: 0.875rem; padding-top: 0.1rem; }
+.bib-record dd { min-width: 0; overflow-wrap: anywhere; }
+.bib-note { color: var(--text-muted); font-size: 0.9rem; }
+.prose .bib-citations, .prose .bib-variants { list-style: none; margin-left: 0; }
+.bib-citations li, .bib-variants li { padding: 0.45rem 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.bib-cite-detail { display: block; color: var(--text-muted); font-size: 0.85rem; }
+.prose pre code.nohighlight { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+    .bib-record { grid-template-columns: 1fr; gap: 0 0; }
+    .bib-record dd { margin-bottom: 0.5rem; }
+}
+/* Link after each References entry to the work's bibliography record */
+.prose .ref-work {
+    font-size: 0.72rem;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0 0.4em;
+    white-space: nowrap;
+}
+.prose .ref-work:hover { color: var(--accent); border-color: var(--accent); text-decoration: none; }

@@ -70,7 +70,10 @@ connected components overall and within each group.
 
 ## refs
 
-`references.json` holds the future bibliography's data:
+The parsing, work grouping, id lock and overrides live in the site's own `app/bibliography.py`
+(served at `/bibliography`); this command is a report over it, so the two never disagree.
+
+`references.json` holds the bibliography's data:
 
 - `works`: one record per cited work with a stable `id` (`<first-author>-<year>-<first title words>`),
   authors, year, title, container and its type (journal, proceedings, chapter, book, website, preprint,
