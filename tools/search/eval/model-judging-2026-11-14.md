@@ -17,3 +17,20 @@ Provisional. These grades are not yet validated against a person's judgments.
 Next: the owner judges the same 150 pairs (checklist in the vault) without seeing these grades; then
 `evaluate.py --agreement` gives owner vs full and owner vs skim. If skim agrees with the owner about as
 well as full does, skim judging is adequate for future pools.
+
+## Owner's judgments (2026-11-14)
+
+The owner graded the 150 calibration pairs (judge `mdb`): 50 threes, 37 twos, 32 ones, 31 zeros, no notes.
+
+| Pair of judges | Exact agreement | Quadratic-weighted kappa |
+|---|---|---|
+| full-read vs owner | 0.71 | 0.88 |
+| skim vs owner | 0.68 | 0.85 |
+| full-read vs skim | 0.85 | 0.94 |
+
+- Disagreements are almost all one grade apart; one pair differs by two (T10
+  `testing-and-mitigating-elections-related-risks`: owner 2, both model judges 0).
+- The owner grades higher than the models more often than lower (against full-read: 29 pairs one grade
+  higher, 13 one grade lower), mostly 3 versus 2 and 2 versus 1: the model judges are the stricter.
+- Reading every page in full buys little over skimming (kappa 0.88 against 0.85), so skim judging is
+  adequate for future pools, with a person spot-checking rather than grading everything.
