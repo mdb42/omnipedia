@@ -683,3 +683,4 @@ date	page	pass	reviewer	checks	verdict	notes
 2026-11-13	transformer-circuits-exercises	research-1	agent:library-review		pass	New note reviewed; three factual fixes (solution notes, images, acknowledgments); all revision claims confirmed
 2026-11-13	transformer-circuits-videos	research-1	agent:library-review		pass	New note reviewed; playlist data, dates and paper links verified; limitations condensed
 2026-11-13	when-models-manipulate-manifolds	research-1	agent:library-review		pass	October 2025 update linked; editors added
+2026-11-13	written-principles-and-model-behavior	research-1	agent:library-review		pass	batch new9: two inference-time rows added (August 2025 persona prompt, Wording, single example responses; November 2025 harm pressure, Complicating, user input, base model unaffected), each with chief caveats; 153 rows 70/17/66; principles subtotal unchanged at six; two open questions
