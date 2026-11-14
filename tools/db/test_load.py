@@ -1,5 +1,7 @@
 """Acceptance tests for the warehouse loader (tools/db/load.py, migrations 0002 onwards), tests 1-8 of
-docs/db-schema-draft.md plus the passages (0003), the bibliography (0004) and the review ledger (0005: tests 4 and 9), against a LOCAL throwaway database, never Azure.
+docs/db-schema-draft.md plus the passages (0003), the bibliography (0004), the review ledger (0005: tests 4
+and 9) and search evaluation (0006, with tools/db/record_run.py: test 10), against a LOCAL throwaway
+database, never Azure.
 
     .venv\\Scripts\\python.exe tools\\db\\test_load.py
 
@@ -23,6 +25,7 @@ import types
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from unittest import mock
 from urllib.parse import quote_plus
 
 HERE = Path(__file__).parent
@@ -47,7 +50,7 @@ def _odbc(database):
 
 
 def setUpModule():
-    global ENGINE, load, migrate
+    global ENGINE, load, migrate, record_run
     if pyodbc is None:
         raise unittest.SkipTest('sqlalchemy or pyodbc is not installed')
     try:
@@ -62,6 +65,7 @@ def setUpModule():
     master.close()
     import load
     import migrate
+    import record_run
     migrate.main(apply=True)
     ENGINE = create_engine(os.environ['DB_URL'])
     assert ENGINE.url.query['odbc_connect'].find(f'DATABASE={DB_NAME};') > 0
@@ -85,21 +89,30 @@ def tearDownModule():
 # ---------------------------------------------------------------------------------------------------------
 
 # Every table the loader writes, children before parents, so they can be emptied in this order.
-LOADED = ['review.ledger', 'bib.citation_locator', 'bib.citation', 'bib.note_source', 'bib.work_alias', 'bib.work_url',
+LOADED = ['search.judgment', 'search.judgment_set', 'search.query_version', 'search.query',
+          'review.ledger', 'bib.citation_locator', 'bib.citation', 'bib.note_source', 'bib.work_alias', 'bib.work_url',
           'bib.work_author', 'bib.work',
           'content.passage', 'content.link', 'content.section', 'content.page_tag', 'content.tag',
           'content.page_alias', 'content.page_revision', 'content.page']
 STAGED = ['stage.page', 'stage.page_tag', 'stage.section', 'stage.link', 'stage.page_revision', 'stage.page_alias',
           'stage.passage', 'stage.work', 'stage.work_author', 'stage.work_url', 'stage.work_alias', 'stage.citation',
-          'stage.citation_locator', 'stage.note_source', 'stage.ledger']
+          'stage.citation_locator', 'stage.note_source', 'stage.ledger', 'stage.query', 'stage.judgment_set',
+          'stage.judgment']
+# The authoritative run tables (0006): the loader never writes them; record_run.py and these tests do.
+RUNS = ['search.run_result', 'search.run_query', 'search.run']
 
 
 def reset():
-    """Empty every table the loader writes, as before a clean rebuild."""
+    """Empty every table the loader writes (and the runs that reference them), as before a clean rebuild."""
     with ENGINE.begin() as c:
         c.execute(text('UPDATE content.page SET current_revision_id = NULL, topic_page_id = NULL'))
-        for t in LOADED + STAGED + ['meta.[load]']:
+        c.execute(text('UPDATE search.query SET current_version_id = NULL'))
+        for t in RUNS + LOADED + STAGED + ['meta.[load]']:
             c.execute(text(f'DELETE FROM {t}'))
+
+
+def run_snapshot():
+    return {t: rows(f'SELECT * FROM {t} ORDER BY 1, 2, 3') for t in RUNS}
 
 
 def rows(sql, **params):
@@ -168,6 +181,22 @@ def logical():
                           ORDER BY l.source_line"""),
         'note_source': rows("""SELECT p.page_uid, n.norm_url_sha256, n.arxiv, n.doi FROM bib.note_source n
                                JOIN content.page p ON p.page_id = n.page_id ORDER BY p.page_uid"""),
+        'query': rows("""SELECT q.query_id, q.set_name, q.split, q.section, q.stratum, q.source, q.target_slug,
+                                t.page_uid, v.version, q.status
+                         FROM search.query q LEFT JOIN content.page t ON t.page_id = q.target_page_id
+                         LEFT JOIN search.query_version v ON v.query_version_id = q.current_version_id
+                         ORDER BY q.query_id"""),
+        'query_version': rows("""SELECT query_id, version, query_text, need, definition_sha256
+                                 FROM search.query_version ORDER BY query_id, version"""),
+        'judgment_set': rows("""SELECT name, judge, protocol, created, notes_path FROM search.judgment_set
+                                ORDER BY name"""),
+        'judgment': rows("""SELECT js.name, j.query_id, v.version, j.page_slug, p.page_uid, r.git_commit_sha,
+                                   j.revision_match, j.grade, j.reason
+                            FROM search.judgment j JOIN search.judgment_set js ON js.judgment_set_id = j.judgment_set_id
+                            JOIN search.query_version v ON v.query_version_id = j.query_version_id
+                            LEFT JOIN content.page p ON p.page_id = j.page_id
+                            LEFT JOIN content.page_revision r ON r.revision_id = j.judged_revision_id
+                            ORDER BY js.name, j.query_id, j.page_slug"""),
     }
 
 
@@ -779,6 +808,261 @@ class Ledger(LoaderTest):
         self.assertEqual(snapshot(), before)
 
 
+# ---------------------------------------------------------------------------------------------------------
+# Search evaluation (migration 0006)
+# ---------------------------------------------------------------------------------------------------------
+
+SETS_HEADER = 'name\tjudge\tcreated\tnotes\tprotocol'
+
+
+def write_search(repo, topical=(), known=(), legacy=(), qrels=(), sets=('judge-a', 'judge-b'), notes=None,
+                 created=None):
+    """The files tools/search/eval reads, in a test repository. topical: (qid, split, query, need); known:
+    (qid, split, slug, query); legacy: (query, slug); qrels: (qid, slug, grade, judge)."""
+    ev = repo.root / 'tools' / 'search' / 'eval'
+    ev.mkdir(parents=True, exist_ok=True)
+
+    def put(path, lines):
+        path.write_bytes(('\n'.join(lines) + '\n').encode('utf-8'))
+    put(ev / 'topical.tsv', ['# comment line', 'qid\tsplit\tsection\tsource\tquery\tneed']
+        + [f'{q}\t{s}\twiki\tthread:01\t{text_}\t{need}' for q, s, text_, need in topical])
+    put(ev / 'known_items.tsv', ['qid\tsplit\tsection\tstratum\tslug\tquery']
+        + [f'{q}\t{s}\twiki\twiki:csc-000\t{slug}\t{text_}' for q, s, slug, text_ in known])
+    put(ev.parent / 'queries.tsv', ['# query\tbest article'] + [f'{q}\t{slug}' for q, slug in legacy])
+    put(ev / 'qrels.tsv', ['qid\tslug\tgrade\tjudge'] + ['\t'.join(map(str, r)) for r in qrels])
+    day = (created or dt.date.today()).isoformat()
+    put(ev / 'judgment-sets.tsv', [SETS_HEADER] + [f'{s}\tTest judge {s}\t{day}\ttools/search/eval/{s}.md\t'
+                                                   f'Protocol of {s}.' for s in sets])
+    for s in sets:
+        put(ev / f'{s}.md', (notes or {}).get(s, ['Method note: nothing to attach.']))
+
+
+def judgments():
+    return rows("""SELECT js.name, j.query_id, j.page_slug, j.grade, j.reason, v.version, p.slug, j.revision_match
+                   FROM search.judgment j JOIN search.judgment_set js ON js.judgment_set_id = j.judgment_set_id
+                   JOIN search.query_version v ON v.query_version_id = j.query_version_id
+                   LEFT JOIN content.page p ON p.page_id = j.page_id ORDER BY 1, 2, 3""")
+
+
+def add_run(results):
+    """A run written the way record_run.py writes one, from {query_id: [slug, ...]} (the results in rank
+    order), tied to the latest succeeded load. Returns its run_id."""
+    with ENGINE.begin() as c:
+        rid = c.execute(text("""INSERT INTO search.run (load_id, ranker, code_sha, code_dirty, config_sha256, config_json)
+                                OUTPUT inserted.run_id
+                                SELECT MAX(load_id), 'test', REPLICATE('0', 40), 0, HASHBYTES('SHA2_256', '{}'), '{}'
+                                FROM meta.[load] WHERE status = 'succeeded'""")).scalar()
+        for qid, slugs in results.items():
+            c.execute(text("""INSERT INTO search.run_query (run_id, query_id, query_version_id, result_count)
+                              SELECT :r, query_id, current_version_id, :n FROM search.query WHERE query_id = :q"""),
+                      {'r': rid, 'q': qid, 'n': len(slugs)})
+            for rank, slug in enumerate(slugs, 1):
+                c.execute(text("""INSERT INTO search.run_result (run_id, query_id, rank, page_id, score)
+                                  SELECT :r, :q, :k, page_id, 1.0 / :k FROM content.page WHERE slug = :s"""),
+                          {'r': rid, 'q': qid, 'k': rank, 's': slug})
+        c.execute(text("UPDATE search.run SET status = 'succeeded', finished_at = SYSUTCDATETIME() "
+                       'WHERE run_id = :r'), {'r': rid})
+    return rid
+
+
+def eval_metrics():
+    """tools/search/eval/metrics.py, the reference the view is checked against."""
+    path = str(load.REPO / 'tools' / 'search' / 'eval')
+    if path not in sys.path:
+        sys.path.insert(0, path)
+    import metrics
+    return metrics
+
+
+TOPICAL = [('T01', 'tune', 'alpha and beta', 'Pages about alpha.'), ('T02', 'held', 'beta things', 'About beta.')]
+KNOWN = [('K001', 'held', 'alpha', 'the first page')]
+LEGACY = [('beta query', 'beta'), ('topic query', 'topic-page')]
+
+
+class SearchEval(LoaderTest):
+    def test_queries_versions_and_judgments(self):
+        qrels = [('T01', 'alpha', 3, 'judge-a'), ('T01', 'beta', 1, 'judge-a'), ('T02', 'gamma', 0, 'judge-a'),
+                 ('T01', 'alpha', 2, 'judge-b')]
+        notes = {'judge-a': ['T01 alpha: strong on alpha.', 'Method note: pages skimmed.',
+                             'T01/T02 beta / gamma: a shared reason.']}
+        write_search(self.repo, TOPICAL, KNOWN, LEGACY, qrels, notes=notes)
+        self.repo.commit('Add the search evaluation')
+        self.load()
+        self.assertEqual(rows("""SELECT q.query_id, q.set_name, q.split, q.target_slug, p.slug, q.status
+                                 FROM search.query q LEFT JOIN content.page p ON p.page_id = q.target_page_id
+                                 ORDER BY q.query_id"""),
+                         [('K001', 'known', 'held', 'alpha', 'alpha', 'active'),
+                          ('L01', 'legacy', 'tune', 'beta', 'beta', 'active'),
+                          ('L02', 'legacy', 'held', 'topic-page', 'topic-page', 'active'),
+                          ('T01', 'topical', 'tune', None, None, 'active'),
+                          ('T02', 'topical', 'held', None, None, 'active')])
+        self.assertEqual(rows('SELECT query_id, version, query_text, need, definition_sha256 FROM search.query_version '
+                              "WHERE query_id = 'T01'"),
+                         [('T01', 1, 'alpha and beta', 'Pages about alpha.',
+                           load.definition_sha256('alpha and beta', 'Pages about alpha.'))])
+        self.assertEqual(judgments(), [
+            ('judge-a', 'T01', 'alpha', 3, 'strong on alpha.', 1, 'alpha', 'inferred'),
+            ('judge-a', 'T01', 'beta', 1, 'a shared reason.', 1, 'beta', 'inferred'),
+            ('judge-a', 'T02', 'gamma', 0, 'a shared reason.', 1, None, None),     # an unwritten page: no revision
+            ('judge-b', 'T01', 'alpha', 2, None, 1, 'alpha', 'inferred')])
+        # The revision judged is the page's revision current on the set's date.
+        self.assertEqual(rows("""SELECT DISTINCT r.git_commit_sha FROM search.judgment j
+                                 JOIN content.page_revision r ON r.revision_id = j.judged_revision_id"""),
+                         [(self.repo.git('rev-parse', 'HEAD~1').decode().strip(),)])
+        before = snapshot()
+        self.load()
+        self.assertEqual(snapshot(), before)                                    # idempotent
+
+        # A new wording makes version 2; the old judgments stay on version 1, a new one goes to version 2.
+        reworded = [('T01', 'tune', 'alpha versus beta', 'Pages about alpha.')] + TOPICAL[1:]
+        write_search(self.repo, reworded, KNOWN, LEGACY, qrels + [('T01', 'topic-page', 1, 'judge-a')], notes=notes)
+        self.repo.commit('Reword T01')
+        self.load()
+        self.assertEqual(rows("SELECT version FROM search.query_version WHERE query_id = 'T01' ORDER BY version"),
+                         [(1,), (2,)])
+        self.assertEqual(one("""SELECT v.version FROM search.query q JOIN search.query_version v
+                                ON v.query_version_id = q.current_version_id WHERE q.query_id = 'T01'"""), 2)
+        self.assertEqual([(j[0], j[2], j[5]) for j in judgments() if j[1] == 'T01'],
+                         [('judge-a', 'alpha', 1), ('judge-a', 'beta', 1), ('judge-a', 'topic-page', 2),
+                          ('judge-b', 'alpha', 1)])
+        # A change to the need alone is a new wording too; returning to an old wording reuses its version.
+        write_search(self.repo, [('T01', 'tune', 'alpha and beta', 'Pages about alpha.')] + TOPICAL[1:], [], LEGACY,
+                     qrels, notes=notes)
+        self.repo.commit('Restore T01, drop the known item')
+        self.load()
+        self.assertEqual(one("""SELECT v.version FROM search.query q JOIN search.query_version v
+                                ON v.query_version_id = q.current_version_id WHERE q.query_id = 'T01'"""), 1)
+        self.assertEqual(one('SELECT COUNT(*) FROM search.query_version'), 6)    # no version 3
+        # A query that leaves its file is retired, with its versions kept.
+        self.assertEqual(rows("SELECT status FROM search.query WHERE query_id = 'K001'"), [('retired',)])
+        self.assertEqual(one("SELECT COUNT(*) FROM search.query_version WHERE query_id = 'K001'"), 1)
+
+    def test_judgment_sets_never_overwrite_each_other(self):
+        """Two sets grading the same pairs keep separate rows; changing, removing or adding one set's rows
+        leaves the other set's rows exactly as they were, ids included."""
+        both = [('T01', 'alpha', 3, 'judge-a'), ('T01', 'beta', 1, 'judge-a'),
+                ('T01', 'alpha', 1, 'judge-b'), ('T01', 'beta', 2, 'judge-b')]
+        write_search(self.repo, TOPICAL, qrels=both)
+        self.repo.commit('Two judges')
+        self.load()
+        set_b = "SELECT j.* FROM search.judgment j JOIN search.judgment_set s ON s.judgment_set_id = j.judgment_set_id " \
+                "WHERE s.name = :n ORDER BY j.judgment_id"
+        b_rows, a_rows = rows(set_b, n='judge-b'), rows(set_b, n='judge-a')
+        self.assertEqual(len(b_rows), 2)
+        self.assertEqual([(j[0], j[1], j[2], j[3]) for j in judgments()],
+                         [('judge-a', 'T01', 'alpha', 3), ('judge-a', 'T01', 'beta', 1),
+                          ('judge-b', 'T01', 'alpha', 1), ('judge-b', 'T01', 'beta', 2)])
+        # Set a regrades one pair and drops the other; set b is untouched.
+        write_search(self.repo, TOPICAL, qrels=[('T01', 'alpha', 2, 'judge-a')] + both[2:])
+        self.repo.commit('Judge a regrades')
+        self.load()
+        self.assertEqual(rows(set_b, n='judge-b'), b_rows)
+        self.assertEqual(rows(set_b, n='judge-a'), [a_rows[0][:8] + (2,) + a_rows[0][9:]])    # updated in place
+        # A third set (the owner's, say) judges the same pairs: nothing of a or b changes.
+        a_rows = rows(set_b, n='judge-a')
+        write_search(self.repo, TOPICAL, qrels=[('T01', 'alpha', 2, 'judge-a')] + both[2:]
+                     + [('T01', 'alpha', 0, 'owner'), ('T01', 'beta', 0, 'owner')],
+                     sets=('judge-a', 'judge-b', 'owner'))
+        self.repo.commit('The owner judges')
+        self.load()
+        self.assertEqual((rows(set_b, n='judge-a'), rows(set_b, n='judge-b')), (a_rows, b_rows))
+        self.assertEqual(len(rows(set_b, n='owner')), 2)
+        # Removing set b removes only its rows and its set.
+        write_search(self.repo, TOPICAL, qrels=[('T01', 'alpha', 2, 'judge-a'), ('T01', 'alpha', 0, 'owner'),
+                                                ('T01', 'beta', 0, 'owner')], sets=('judge-a', 'owner'))
+        self.repo.commit('Drop judge b')
+        self.load()
+        self.assertEqual(rows(set_b, n='judge-a'), a_rows)
+        self.assertEqual(rows('SELECT name FROM search.judgment_set ORDER BY name'), [('judge-a',), ('owner',)])
+        # A judge with no judgment set, or a grade off the scale, fails the load and changes nothing.
+        before = snapshot()
+        write_search(self.repo, TOPICAL, qrels=[('T01', 'alpha', 2, 'judge-a'), ('T01', 'beta', 4, 'owner'),
+                                                ('T02', 'beta', 1, 'stranger')], sets=('judge-a', 'owner'))
+        self.repo.commit('Bad judgments')
+        with self.assertRaises(load.LoadError):
+            self.load()
+        self.assertIn("judge 'stranger' has no row", last_load()[1])
+        self.assertIn("grade '4'", last_load()[1])
+        self.assertEqual(snapshot(), before)
+
+    def test_loader_never_touches_runs(self):
+        write_search(self.repo, TOPICAL, KNOWN, qrels=[('T01', 'alpha', 3, 'judge-a'), ('T02', 'beta', 2, 'judge-a')])
+        self.repo.commit('Add the search evaluation')
+        self.load()
+        add_run({'T01': ['alpha', 'beta'], 'T02': ['beta'], 'K001': ['alpha']})
+        runs = run_snapshot()
+        self.assertEqual(dict(rows("SELECT table_name, authority FROM meta.table_class WHERE schema_name = 'search' "
+                                   "AND table_name LIKE 'run%'")),
+                         {'run': 'authoritative', 'run_query': 'authoritative', 'run_result': 'authoritative'})
+        self.assertFalse({('search', t) for t in ('run', 'run_query', 'run_result')} & set(load.TABLES))
+        # Reword a query, drop another with its judgments, drop the known item: the run keeps its rows, and the
+        # queries it ran are retired, not deleted.
+        write_search(self.repo, [('T01', 'tune', 'alpha only', 'Pages about alpha.')],
+                     qrels=[('T01', 'alpha', 3, 'judge-a')])
+        self.repo.commit('Change the queries')
+        self.load()
+        self.assertEqual(run_snapshot(), runs)
+        self.assertEqual(rows("SELECT query_id, status FROM search.query WHERE query_id IN ('K001', 'T02') ORDER BY 1"),
+                         [('K001', 'retired'), ('T02', 'retired')])
+        # A loader that listed a run table would be refused before touching anything.
+        with mock.patch.object(load, 'TABLES', load.TABLES + [('search', 'run_result')]):
+            with self.assertRaises(load.LoadError):
+                self.load()
+        self.assertIn('search.run_result (authoritative)', last_load()[1])
+        self.assertEqual(run_snapshot(), runs)
+        # And record_run.py writes only tables classed authoritative.
+        with ENGINE.begin() as c:
+            c.execute(text("UPDATE meta.table_class SET authority = 'imported' "
+                           "WHERE schema_name = 'search' AND table_name = 'run'"))
+        try:
+            with ENGINE.connect() as c, self.assertRaises(record_run.RunError):
+                record_run.check_authority(c)
+        finally:
+            with ENGINE.begin() as c:
+                c.execute(text("UPDATE meta.table_class SET authority = 'authoritative' "
+                               "WHERE schema_name = 'search' AND table_name = 'run'"))
+
+    def test_ndcg10_view_matches_metrics(self):
+        """search.ndcg10 against metrics.topical, the function evaluate.py uses, on cases that matter: more
+        than ten results, unjudged pages in the top ten, a judged page no run found and one that does not
+        exist, a set that graded everything 0, and a query that returned nothing."""
+        slugs = [f'page-{i:02d}' for i in range(1, 15)]
+        for s in slugs:
+            self.repo.write(s, f'Page {s}.\n')
+        qrels = ([('T01', s, g, 'judge-a') for s, g in zip(slugs, [3, 0, 2, 1, 3, 2, 1, 1, 0, 2, 3, 3])]
+                 + [('T01', 'never-written', 3, 'judge-a'), ('T02', 'page-01', 0, 'judge-a'),
+                    ('T01', 'page-02', 3, 'judge-b'), ('T02', 'page-03', 2, 'judge-b')])
+        topical = TOPICAL + [('T03', 'tune', 'nothing here', 'A need.')]
+        write_search(self.repo, topical, qrels=qrels + [('T03', 'page-01', 2, 'judge-a')])
+        self.repo.commit('Pages and judgments')
+        self.load()
+        ranked = {'T01': ['page-14', 'page-02', 'page-01', 'page-13', 'page-05', 'page-03', 'page-04', 'page-09',
+                          'page-06', 'page-12', 'page-11', 'page-07'],
+                  'T02': ['page-01', 'page-03', 'page-02'], 'T03': []}
+        rid = add_run(ranked)
+        M = eval_metrics()
+        got = {(q, s): (n, j) for q, s, n, j in rows(
+            'SELECT query_id, judgment_set, ndcg10, j10 FROM search.ndcg10 WHERE run_id = :r', r=rid)}
+        expected = {}
+        for judge in ('judge-a', 'judge-b'):
+            judged = {}
+            for q, slug, g, j in qrels + [('T03', 'page-01', 2, 'judge-a')]:
+                if j == judge:
+                    judged.setdefault(q, {})[slug] = float(g)
+            for q, d in judged.items():
+                m = M.topical(ranked[q], d)
+                expected[(q, judge)] = (None if m['nDCG@10'] != m['nDCG@10'] else m['nDCG@10'], m['J@10'])
+        self.assertEqual(set(got), set(expected))
+        for key, (n, j) in expected.items():
+            if n is None:
+                self.assertIsNone(got[key][0], key)                  # ideal DCG 0: NULL, as evaluate.py's NaN
+            else:
+                self.assertAlmostEqual(got[key][0], n, places=12, msg=key)
+            self.assertAlmostEqual(float(got[key][1]), j, places=12, msg=key)
+        self.assertEqual(got[('T03', 'judge-a')], (0.0, 0))           # ran, returned nothing: 0, not missing
+        self.assertIsNone(got[('T02', 'judge-a')][0])                 # everything graded 0
+
+
 def check_revisions(test, repo, revisions):
     """Each revision's blob is the file at that commit and path, and hashes to the stored SHA-256."""
     for commit, blob, path, sha in revisions:
@@ -883,6 +1167,88 @@ class RealRepository(unittest.TestCase):
         reset()
         load.load(ENGINE, quiet=True)
         self.assertEqual(logical(), before)
+
+    def test_search_real(self):
+        """Every query and judgment in tools/search is in the warehouse, each judgment with the page it names
+        and the revision current on its set's date."""
+        src, problems = load.parse_search(load.REPO, 'HEAD')
+        self.assertEqual(problems, [])
+        self.assertEqual(rows("SELECT set_name, COUNT(*) FROM search.query WHERE status = 'active' "
+                              'GROUP BY set_name ORDER BY set_name'),
+                         [('known', 200), ('legacy', 60), ('topical', 60)])
+        self.assertEqual(one('SELECT COUNT(*) FROM search.query_version'), len(src['queries']))
+        self.assertEqual(one("SELECT COUNT(*) FROM search.query WHERE set_name <> 'topical' AND target_page_id IS NULL"), 0)
+        by_set = dict(rows('SELECT s.name, COUNT(*) FROM search.judgment j JOIN search.judgment_set s '
+                           'ON s.judgment_set_id = j.judgment_set_id GROUP BY s.name'))
+        self.assertEqual(by_set, {'claude-sonnet-5-5-skim': 1199, 'claude-sonnet-5-5-full': 150})
+        stats = rows("""SELECT COUNT(*), COUNT(page_id), COUNT(judged_revision_id), COUNT(reason),
+                               SUM(CASE WHEN revision_match = 'inferred' THEN 1 ELSE 0 END)
+                        FROM search.judgment""")[0]
+        self.assertEqual(stats[0], len(src['judgments']))
+        self.assertEqual(stats[2], stats[4])                 # every revision found is marked inferred
+        self.assertGreater(stats[3], 0)
+        print(f'\n  search: {stats[0]} judgments, {stats[1]} with a page, {stats[2]} with an inferred revision, '
+              f'{stats[3]} with a reason', file=sys.stderr)
+        # The inferred revision is never after the judging date.
+        self.assertEqual(one("""SELECT COUNT(*) FROM search.judgment j
+                                JOIN search.judgment_set s ON s.judgment_set_id = j.judgment_set_id
+                                JOIN content.page_revision r ON r.revision_id = j.judged_revision_id
+                                WHERE CAST(r.committed_at AS date) > s.created"""), 0)
+
+    def test_ndcg10_real_matches_evaluate(self):
+        """A recorded baseline run gives, through search.ndcg10, the numbers evaluate.py prints for
+        `--set topical --judge claude-sonnet-5-5-skim` (all-split nDCG@10 0.762, J@10 0.998), and query by query
+        those of metrics.topical; loading again leaves the run alone."""
+        judge = 'claude-sonnet-5-5-skim'
+        rid = record_run.record(ENGINE, 'baseline', allow_dirty=True, quiet=True)
+        self.assertEqual(rows('SELECT status, ranker FROM search.run WHERE run_id = :r', r=rid), [('succeeded', 'baseline')])
+        self.assertEqual(one('SELECT COUNT(*) FROM search.run_query WHERE run_id = :r', r=rid), 320)
+        runs = run_snapshot()
+        load.load(ENGINE, quiet=True)
+        self.assertEqual(run_snapshot(), runs)
+
+        view = {q: (n, float(j)) for q, n, j in rows(
+            'SELECT query_id, ndcg10, j10 FROM search.ndcg10 WHERE run_id = :r AND judgment_set = :j', r=rid, j=judge)}
+        M = eval_metrics()
+        R = record_run.rankers_module()
+        search, judged = R.build('baseline'), M.qrels(judge)
+        topical = [q for q in M.topical_set() if q['qid'] in judged]
+        self.assertEqual(set(view), {q['qid'] for q in topical})
+        for q in topical:
+            m = M.topical(search(q['query'], 100), judged[q['qid']])
+            if m['nDCG@10'] != m['nDCG@10']:                     # NaN: no judged page above grade 0
+                self.assertIsNone(view[q['qid']][0], q['qid'])
+            else:
+                self.assertAlmostEqual(view[q['qid']][0], m['nDCG@10'], places=9, msg=q['qid'])
+            self.assertAlmostEqual(view[q['qid']][1], m['J@10'], places=9, msg=q['qid'])
+
+        # evaluate.py itself, in this process (its site import must not read .env either).
+        sys.path.insert(0, str(load.REPO / 'tools' / 'search'))
+        import evaluate
+        out = io.TextIOWrapper(io.BytesIO(), encoding='utf-8')
+        saved = sys.modules.get('dotenv')
+        sys.modules['dotenv'] = types.SimpleNamespace(load_dotenv=lambda *a, **k: False)
+        try:
+            with contextlib.redirect_stdout(out):
+                evaluate.main(['--set', 'topical', '--judge', judge, '--resamples', '200'])
+        finally:
+            if saved is None:
+                del sys.modules['dotenv']
+            else:
+                sys.modules['dotenv'] = saved
+        out.flush()
+        printed = out.buffer.getvalue().decode('utf-8')
+        line = [x for x in printed.splitlines() if x.strip().startswith('all ')][0]
+        cells = line.split()
+        printed_ndcg = float(cells[cells.index('nDCG@10') + 1])
+        printed_j10 = float(cells[cells.index('J@10') + 1])
+        sql_ndcg, sql_j10 = rows('SELECT AVG(ndcg10), AVG(j10) FROM search.ndcg10 WHERE run_id = :r '
+                                 'AND judgment_set = :j', r=rid, j=judge)[0]
+        self.assertEqual(f'{sql_ndcg:.3f}', f'{printed_ndcg:.3f}')
+        self.assertEqual(f'{float(sql_j10):.3f}', f'{printed_j10:.3f}')
+        self.assertEqual(f'{sql_ndcg:.3f}', '0.762')
+        print(f'\n  ndcg10: run {rid}, {judge}: nDCG@10 {sql_ndcg:.4f} (evaluate.py {printed_ndcg:.3f}), '
+              f'J@10 {float(sql_j10):.4f} (evaluate.py {printed_j10:.3f}), {len(view)} queries', file=sys.stderr)
 
 
 if __name__ == '__main__':

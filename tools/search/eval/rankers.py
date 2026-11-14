@@ -1,7 +1,9 @@
 """Named ranker configurations for evaluation and pooling.
 
 A ranker is built from the site's pages (app.wiki.Wiki().all()) and returns a
-function search(query, limit) -> [slug, ...], best first. Register a variant
+function search(query, limit) -> [slug, ...], best first. It may also carry
+search.scored(query, limit) -> [(slug, score), ...], in the same order, so a
+recorded run (tools/db/record_run.py) keeps the scores. Register a variant
 with @register('name'); evaluate.py --ranker/--compare and pool.py --ranker
 then accept the name.
 
@@ -53,5 +55,9 @@ def baseline(pages):
 
     def search(query, limit=100):
         return [h['slug'] for h in index.search(query, limit=limit)['hits']]
+
+    def scored(query, limit=100):
+        return [(h['slug'], h['score']) for h in index.search(query, limit=limit)['hits']]
     search.index = index
+    search.scored = scored      # optional: (slug, score) pairs, recorded by tools/db/record_run.py
     return search

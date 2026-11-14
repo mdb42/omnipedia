@@ -139,6 +139,60 @@ content.link        (link_id PK, from_page_id FK, from_section_id FK, ordinal, r
 Passages, the bibliography, the review ledger and search evaluation follow in migrations 0003 to 0006,
 each with its loader step and acceptance tests.
 
+## As built
+
+Migrations 0002 to 0006 follow the decisions above, with these departures. The migration files'
+comments give the reasons in full.
+
+**0002 to 0005 (content, passages, bibliography, review ledger)**
+
+- **A `stage` schema.** The loader writes each parse into `stage.*` tables keyed by `load_id`, then
+  reconciles from them (decision 4 names staging but not where it lives).
+- **Extra constraints on sections and links.** `content.section` has a shape check (section 0 has no
+  heading and level 1; others have a heading and level 2 or 3) and a redundant `UNIQUE (section_id,
+  page_id)`, so `content.link` can use a composite foreign key that proves a link's section is on the
+  link's page. Links are unique by `(from_page_id, ordinal)`.
+- **Tags compare case-sensitively** (`Latin1_General_100_BIN2`), so two spellings on the site stay two tags.
+- **`meta.[load]`** is bracketed in every statement, because `LOAD` is a reserved word.
+- **`bib.note_source`**, a table not in the draft: the source of each page in the three keys
+  `app/bibliography.py` matches notes by, so `bib.reading_queue` can reproduce the module's match in SQL.
+  It is not the deferred `bib.work_note`.
+- **Extra `bib.citation` columns**: `read_status`, `is_note`, `parse_error`, `subsection` and `body_line`,
+  so every References entry is kept, including notes about the list and entries the parser failed on.
+- **The ledger's own hash column.** `docs/review-ledger.tsv` gained a trailing `content_sha256` column
+  (written by `ledger add`); `review.ledger` keeps it as `recorded_content_sha256`, separate from
+  `reviewed_content_sha256`, which falls back to the inferred revision's hash.
+- **A fifth review state, `unknown`**, in `review.page_review_status`: the reviewed text is not known (no
+  recorded hash, no inferable revision), so whether the page changed cannot be told.
+- **Only `pass` counts as a pass.** `revise` means the reviewer found problems and edited the page, so the
+  edited text has not itself passed; such pages are `incomplete`.
+
+**0006 (search evaluation)**
+
+- **Query ids are the files' codes** (`T01`, `K042`, `L07`), used as the key instead of an integer
+  surrogate: short, assigned by us and stable. The legacy ids are positional, as `metrics.py` makes them.
+- **Queries are retired, never deleted**, and query versions are never deleted, because runs reference
+  them. A query's `current_version_id` names the wording its file holds now; returning to an earlier
+  wording reuses that version.
+- **`search.run_query`**, a table not in the draft: each query a run ran, with the version it ran and its
+  result count, so a query that returned nothing counts as nDCG 0 instead of dropping out of a mean.
+  `run_result` is keyed by `(run_id, query_id, rank)` and still has `UNIQUE (run_id, query_id, page_id)`.
+- **Runs record `code_dirty`**, and like loads a `finished_at` and an `error`. They are written only by
+  `tools/db/record_run.py`, which refuses unless the working tree's pages are the latest succeeded load's.
+- **Judgment sets come from a new file**, `tools/search/eval/judgment-sets.tsv` (name, judge, date,
+  notes file, protocol). Set names are the `judge` values of `qrels.tsv`; the owner's set is added when
+  their grades are.
+- **Judgments keep the file's key**, `(set, query, slug as written)`, with the resolved `page_id` nullable,
+  so sets never overwrite one another. A judgment's query version is the one current when it was first
+  loaded and is never moved. Its `judged_revision_id` is inferred from the set's date and marked
+  `revision_match = 'inferred'`, as for the ledger. Reasons come from judging-notes lines that name a query
+  and page; method notes stay in the files.
+- **A filtered unique index** allows at most one judgment per set, version and resolved page, so an old
+  slug and its rename cannot both count one result.
+- **`search.ndcg10` is per judgment set** (`evaluate.py` averages judges unless `--judge` is given). It
+  returns NULL where the ideal DCG is 0, as `evaluate.py` returns NaN, and carries `dcg10` and
+  `ideal_dcg10` beside `ndcg10` and `j10`.
+
 ## Acceptance tests (run against a rebuild from the repository)
 
 1. Loading the same commit twice changes nothing.

@@ -1,5 +1,5 @@
-"""Load the site's pages, bibliography and review ledger from git into the warehouse (content.*, bib.*
-and review.*; migrations 0002 to 0005).
+"""Load the site's pages, bibliography, review ledger and search evaluation from git into the warehouse
+(content.*, bib.*, review.* and search.*; migrations 0002 to 0006).
 
     .venv\\Scripts\\python.exe tools\\db\\load.py                   # load HEAD of this repository
     .venv\\Scripts\\python.exe tools\\db\\load.py --commit <sha>    # load another commit
@@ -16,10 +16,14 @@ A reconciling load (docs/db-schema-draft.md, decision 4):
    cannot disagree. Identity comes from app/content/pages.lock.json at that commit; history from
    `git log --follow` per file. Passages are cut by tools/db/chunker.py. The bibliography is built by the
    site's own module (app/bibliography.py) from the same pages; the review ledger is read from
-   docs/review-ledger.tsv at the same commit. Everything is validated before the database is touched.
+   docs/review-ledger.tsv at the same commit, and the search queries and judgments from tools/search/ (the
+   query files, eval/judgment-sets.tsv, eval/qrels.tsv and the judging notes). Everything is validated
+   before the database is touched.
 3. Write the parse into stage.*, keyed by load_id.
-4. In one transaction, reconcile content.*, bib.* and review.ledger from stage with explicit INSERT, UPDATE and soft-retire
-   statements (no MERGE), and mark the load 'succeeded'. Rows that already match are not written, so loading
+4. In one transaction, reconcile content.*, bib.*, review.ledger and the imported search.* tables from stage
+   with explicit INSERT, UPDATE and soft-retire statements (no MERGE), and mark the load 'succeeded'. Search
+   runs (search.run, run_query, run_result) are authoritative and never touched; tools/db/record_run.py
+   writes them. Rows that already match are not written, so loading
    the same commit twice changes nothing. Pages missing from the source are retired, never deleted;
    retiring more than 5% of the active pages needs --allow-mass-retire.
 
@@ -56,9 +60,12 @@ TABLES = [('content', t) for t in ('page', 'page_alias', 'page_revision', 'secti
 TABLES += [('bib', t) for t in ('work', 'work_author', 'work_url', 'work_alias', 'citation', 'citation_locator',
                                'note_source')]
 TABLES += [('review', 'ledger')]
+# search.run, run_query and run_result (0006) are authoritative and deliberately absent: the loader never
+# writes them (tools/db/record_run.py does).
+TABLES += [('search', t) for t in ('query', 'query_version', 'judgment_set', 'judgment')]
 TABLES += [('stage', t) for t in ('page', 'page_tag', 'section', 'link', 'page_revision', 'page_alias', 'passage',
                                  'work', 'work_author', 'work_url', 'work_alias', 'citation', 'citation_locator',
-                                 'note_source', 'ledger')]
+                                 'note_source', 'ledger', 'query', 'judgment_set', 'judgment')]
 STAGE_TABLES = ['stage.' + t for s, t in TABLES if s == 'stage']
 # Column sizes from 0002_content_core.sql, checked before staging so a long value is reported by name.
 LIMITS = {'title': 300, 'summary': 2000, 'course': 50, 'authors_text': 1000, 'source_url': 2000,
@@ -74,6 +81,16 @@ LEDGER_PATH = 'docs/review-ledger.tsv'
 LEDGER_FIELDS = ['date', 'page', 'pass', 'reviewer', 'checks', 'verdict', 'notes']   # tools/analysis/ledger.py
 LEDGER_HASH_FIELD = 'content_sha256'
 VERDICTS = ('pass', 'revise', 'fail', 'skip')
+# Search evaluation (0006): the query sets, the judgment sets and the judgments, as tools/search/eval reads them.
+EVAL_DIR = 'tools/search/eval'
+QUERY_FILES = {'known': f'{EVAL_DIR}/known_items.tsv', 'legacy': 'tools/search/queries.tsv',
+               'topical': f'{EVAL_DIR}/topical.tsv'}
+JUDGMENT_SETS_PATH = f'{EVAL_DIR}/judgment-sets.tsv'
+QRELS_PATH = f'{EVAL_DIR}/qrels.tsv'
+SEARCH_LIMITS = {'query_id': 10, 'stratum': 100, 'source': 100, 'target_slug': 200, 'query_text': 1000,
+                 'need': 2000, 'name': 100, 'judge': 200, 'protocol': 2000, 'notes_path': 400,
+                 'judgment_set_name': 100, 'page_slug': 200, 'reason': 2000}
+_NOTE_LINE = re.compile(r'^(T\d+(?:/T\d+)*) (.+?): (.+)$')   # "T03 slug: reason" or "T47/T49 a / b: reason"
 _HEX64 = re.compile(r'^[0-9a-f]{64}$')
 _SLUG = re.compile(r'^[a-z0-9-]+$')
 _MD_HEADING = re.compile(r'^(#{2,3})(?!#)[ \t]', re.M)   # the ATX h2/h3 headings the site splits at
@@ -328,6 +345,136 @@ def parse_ledger(repo, commit):
     return rows, problems
 
 
+def _tsv_at(repo, commit, path):
+    """The rows of a TSV file at the commit as dicts, as metrics.read_tsv reads it (blank and # lines skipped,
+    the first other line is the header); None when the file is absent."""
+    try:
+        data = git(repo, 'show', f'{commit}:{path}').decode('utf-8')
+    except LoadError:
+        return None
+    lines = [line.rstrip('\r') for line in data.split('\n')]
+    lines = [line for line in lines if line.strip() and not line.startswith('#')]
+    if not lines:
+        return []
+    head = lines[0].split('\t')
+    return [dict(zip(head, line.split('\t')), _fields=len(line.split('\t')), _width=len(head)) for line in lines[1:]]
+
+
+def definition_sha256(query_text, need):
+    """The hash that identifies a query's wording (search.query_version.definition_sha256)."""
+    return hashlib.sha256(f'{query_text}\x1f{need or ""}'.encode('utf-8')).digest()
+
+
+def parse_search(repo, commit):
+    """The search evaluation files at the commit: queries (with their wording hashed), judgment sets and
+    judgments (with reasons from each set's judging notes). Returns (rows, problems); absent files give no
+    rows. The query ids and splits are the ones tools/search/eval/metrics.py gives."""
+    problems, queries = [], []
+    for set_name, path in QUERY_FILES.items():
+        if set_name == 'legacy':
+            # queries.tsv has no header: "query<TAB>slug" lines, the first half tune and the rest held.
+            try:
+                data = git(repo, 'show', f'{commit}:{path}').decode('utf-8')
+            except LoadError:
+                continue
+            pairs = [line.rstrip('\r').split('\t') for line in data.split('\n')
+                     if line.strip() and not line.startswith('#')]
+            half = len(pairs) // 2
+            for i, pair in enumerate(pairs):
+                if len(pair) != 2:
+                    problems.append(f'{path}: query {i + 1} has {len(pair)} fields')
+                    continue
+                queries.append({'query_id': f'L{i + 1:02d}', 'set_name': 'legacy',
+                                'split': 'tune' if i < half else 'held', 'section': 'wiki', 'stratum': None,
+                                'source': None, 'target_slug': pair[1], 'query_text': pair[0], 'need': None})
+            continue
+        rows = _tsv_at(repo, commit, path)
+        for r in rows or []:
+            if r['_fields'] != r['_width']:
+                problems.append(f'{path}: {r.get("qid")!r} has {r["_fields"]} fields, not {r["_width"]}')
+                continue
+            queries.append({'query_id': r['qid'], 'set_name': set_name, 'split': r['split'],
+                            'section': r.get('section') or None, 'stratum': r.get('stratum') or None,
+                            'source': r.get('source') or None,
+                            'target_slug': r.get('slug') if set_name == 'known' else None,
+                            'query_text': r['query'], 'need': r.get('need') or None})
+    seen = set()
+    for q in queries:
+        q['definition_sha256'] = definition_sha256(q['query_text'], q['need'])
+        if q['query_id'] in seen:
+            problems.append(f'query {q["query_id"]} appears twice')
+        seen.add(q['query_id'])
+        if q['split'] not in ('tune', 'held'):
+            problems.append(f'query {q["query_id"]}: split {q["split"]!r}')
+        if not q['query_text'].strip():
+            problems.append(f'query {q["query_id"]}: empty query')
+
+    sets = []
+    for r in _tsv_at(repo, commit, JUDGMENT_SETS_PATH) or []:
+        if r['_fields'] != r['_width'] or r['_width'] != 5:
+            problems.append(f'{JUDGMENT_SETS_PATH}: {r.get("name")!r} has {r["_fields"]} fields; expected '
+                            'name, judge, created, notes, protocol')
+            continue
+        try:
+            created = dt.date.fromisoformat(r.get('created', ''))
+        except ValueError:
+            problems.append(f'{JUDGMENT_SETS_PATH}: {r.get("name")!r}: created {r.get("created")!r} is not YYYY-MM-DD')
+            continue
+        if not _SLUG.match(r.get('name', '')):
+            problems.append(f'{JUDGMENT_SETS_PATH}: set name {r.get("name")!r} may hold only a-z, 0-9 and -')
+        sets.append({'name': r['name'], 'judge': r['judge'], 'protocol': r['protocol'], 'created': created,
+                     'notes_path': r.get('notes') or None})
+    set_names = {s['name'] for s in sets}
+
+    judgments, keys = [], {}
+    for n, r in enumerate(_tsv_at(repo, commit, QRELS_PATH) or [], start=1):
+        where = f'{QRELS_PATH} row {n}'
+        judge, qid, slug = r.get('judge', ''), r.get('qid', ''), r.get('slug', '')
+        if judge not in set_names:
+            problems.append(f'{where}: judge {judge!r} has no row in {JUDGMENT_SETS_PATH}')
+        if qid not in seen:
+            problems.append(f'{where}: query {qid!r} is in no query file')
+        if r.get('grade') not in ('0', '1', '2', '3'):
+            problems.append(f'{where}: grade {r.get("grade")!r} is not 0, 1, 2 or 3')
+            continue
+        if (judge, qid, slug) in keys:
+            problems.append(f'{where}: {judge} judged {qid} {slug} twice')
+            continue
+        keys[(judge, qid, slug)] = len(judgments)
+        judgments.append({'judgment_set_name': judge, 'query_id': qid, 'page_slug': slug, 'grade': int(r['grade']),
+                          'reason': None})
+
+    # Reasons: a notes line names one or more queries and pages; the reason goes to each of those judgments
+    # in the set. Lines that name no judgment of the set (method notes, groups such as "system cards") are
+    # about the set as a whole and are left in the file.
+    for s in sets:
+        if not s['notes_path']:
+            continue
+        try:
+            notes = git(repo, 'show', f'{commit}:{s["notes_path"]}').decode('utf-8')
+        except LoadError:
+            problems.append(f'{JUDGMENT_SETS_PATH}: {s["name"]}: notes file {s["notes_path"]} is missing')
+            continue
+        for line in notes.split('\n'):
+            m = _NOTE_LINE.match(line.rstrip('\r').strip())
+            if not m:
+                continue
+            for qid in m.group(1).split('/'):
+                for slug in m.group(2).split(' / '):
+                    i = keys.get((s['name'], qid, slug.strip()))
+                    if i is not None:
+                        old = judgments[i]['reason']
+                        judgments[i]['reason'] = f'{old} {m.group(3)}' if old else m.group(3)
+
+    for name, table in (('query', queries), ('judgment set', sets), ('judgment', judgments)):
+        for row in table:
+            for key, value in row.items():
+                limit = SEARCH_LIMITS.get(key)
+                if limit and isinstance(value, str) and len(value) > limit:
+                    problems.append(f'search {name}: {key} longer than {limit} characters: {value[:60]!r}')
+    return {'queries': queries, 'judgment_sets': sets, 'judgments': judgments}, problems
+
+
 def parse(repo, commit):
     """The whole source at one commit, validated: a dict of rows for the stage tables."""
     W, _ = _wiki_module()
@@ -417,6 +564,8 @@ def parse(repo, commit):
     problems += bib_problems
     ledger, ledger_problems = parse_ledger(repo, commit)
     problems += ledger_problems
+    search_rows, search_problems = parse_search(repo, commit)
+    problems += search_problems
     for name, table in bib_rows.items():
         for row in table:
             for key, value in row.items():
@@ -455,7 +604,7 @@ def parse(repo, commit):
     live = {f'/{p["section"]}/{p["slug"]}' for p in pages}
     page_aliases = [{'old_route': r, 'page_uid': u} for r, u in sorted(routes.items()) if r not in live]
     return {'pages': pages, 'tags': tags, 'sections': sections, 'links': links, 'passages': passages,
-            'revisions': revisions, 'aliases': page_aliases, **bib_rows, 'ledger': ledger}
+            'revisions': revisions, 'aliases': page_aliases, **bib_rows, 'ledger': ledger, **search_rows}
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -486,13 +635,18 @@ _STAGE_COLUMNS = {
     'stage.note_source': ['page_uid', 'norm_url_sha256', 'arxiv', 'doi'],
     'stage.ledger': ['source_line', 'row_text', 'review_date', 'page_slug', 'pass_name', 'reviewer', 'checks',
                      'verdict', 'notes', 'recorded_content_sha256'],
+    'stage.query': ['query_id', 'set_name', 'split', 'section', 'stratum', 'source', 'target_slug', 'query_text',
+                    'need', 'definition_sha256'],
+    'stage.judgment_set': ['name', 'judge', 'protocol', 'created', 'notes_path'],
+    'stage.judgment': ['judgment_set_name', 'query_id', 'page_slug', 'grade', 'reason'],
 }
 _STAGE_SOURCE = {'stage.page': 'pages', 'stage.page_tag': 'tags', 'stage.section': 'sections',
                  'stage.link': 'links', 'stage.page_revision': 'revisions', 'stage.page_alias': 'aliases',
                  'stage.passage': 'passages', 'stage.work': 'works', 'stage.work_author': 'work_authors',
                  'stage.work_url': 'work_urls', 'stage.work_alias': 'work_aliases', 'stage.citation': 'citations',
                  'stage.citation_locator': 'citation_locators', 'stage.note_source': 'note_sources',
-                 'stage.ledger': 'ledger'}
+                 'stage.ledger': 'ledger', 'stage.query': 'queries', 'stage.judgment_set': 'judgment_sets',
+                 'stage.judgment': 'judgments'}
 
 # Text comparisons in the change checks below use a binary collation. The database's default collation is
 # case-insensitive, so under it 'PageRank' = 'pagerank', and a heading whose only change is its case would
@@ -912,6 +1066,126 @@ WHERE  EXISTS (SELECT l.page_id, l.reviewed_revision_id, l.reviewed_content_sha2
                EXCEPT
                SELECT pg.page_id, rv.revision_id, COALESCE(l.recorded_content_sha256, rv.content_sha256),
                       rv.how)"""),
+    # Search evaluation (0006), imported from tools/search. Queries are keyed by their id and retired, never
+    # deleted, when they leave their file: search.run_query (authoritative) references them. A query row is
+    # inserted before its first version (the version's foreign key needs it), and its current version is set
+    # after (the query's foreign key needs the version).
+    ('insert new queries', """
+INSERT INTO search.query (query_id, set_name, split, section, stratum, source, target_slug, first_load_id,
+                          last_load_id)
+SELECT s.query_id, s.set_name, s.split, s.section, s.stratum, s.source, s.target_slug, :lid, :lid
+FROM   stage.query AS s
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM search.query AS q WHERE q.query_id = s.query_id)"""),
+    # A wording is new when no version of the query has its hash. Its number is one more than the query's
+    # highest; ISNULL gives 0 for a query with no versions yet. Versions are never updated or deleted.
+    ('insert new query versions', """
+INSERT INTO search.query_version (query_id, version, query_text, need, definition_sha256, first_load_id)
+SELECT s.query_id,
+       ISNULL((SELECT MAX(v.version) FROM search.query_version AS v WHERE v.query_id = s.query_id), 0) + 1,
+       s.query_text, s.need, s.definition_sha256, :lid
+FROM   stage.query AS s
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM search.query_version AS v
+                   WHERE v.query_id = s.query_id AND v.definition_sha256 = s.definition_sha256)"""),
+    ('update changed queries (and point them at their current wording)', f"""
+UPDATE q
+SET    set_name = s.set_name, split = s.split, section = s.section, stratum = s.stratum, source = s.source,
+       target_slug = s.target_slug, current_version_id = v.query_version_id, status = 'active', last_load_id = :lid
+FROM   search.query AS q
+JOIN   stage.query AS s ON s.load_id = :lid AND s.query_id = q.query_id
+JOIN   search.query_version AS v ON v.query_id = s.query_id AND v.definition_sha256 = s.definition_sha256
+WHERE  EXISTS (SELECT q.set_name, q.split, q.section, q.stratum {BIN}, q.source {BIN}, q.target_slug {BIN},
+                      q.current_version_id, q.status
+               EXCEPT
+               SELECT s.set_name, s.split, s.section, s.stratum {BIN}, s.source {BIN}, s.target_slug {BIN},
+                      v.query_version_id, 'active')"""),
+    ('retire queries missing from the files', """
+UPDATE q
+SET    status = 'retired', last_load_id = :lid
+FROM   search.query AS q
+WHERE  q.status = 'active'
+  AND  NOT EXISTS (SELECT 1 FROM stage.query AS s WHERE s.load_id = :lid AND s.query_id = q.query_id)"""),
+    # A known item's target page, found like a ledger row's page: by slug, else by a former route.
+    ('resolve query targets', f"""
+UPDATE q
+SET    target_page_id = pg.page_id
+FROM   search.query AS q
+OUTER APPLY (SELECT TOP 1 p.page_id
+             FROM   content.page AS p
+             WHERE  p.slug = q.target_slug {BIN}
+                OR  p.page_id IN (SELECT a.page_id FROM content.page_alias AS a
+                                  WHERE a.old_route IN ('/wiki/' + q.target_slug, '/library/' + q.target_slug))
+             ORDER BY CASE WHEN p.slug = q.target_slug {BIN} THEN 0 ELSE 1 END) AS pg
+WHERE  EXISTS (SELECT q.target_page_id EXCEPT SELECT pg.page_id)"""),
+    ('update changed judgment sets', f"""
+UPDATE js
+SET    judge = s.judge, protocol = s.protocol, created = s.created, notes_path = s.notes_path
+FROM   search.judgment_set AS js
+JOIN   stage.judgment_set AS s ON s.load_id = :lid AND s.name = js.name
+WHERE  EXISTS (SELECT js.judge {BIN}, js.protocol {BIN}, js.created, js.notes_path {BIN}
+               EXCEPT
+               SELECT s.judge {BIN}, s.protocol {BIN}, s.created, s.notes_path {BIN})"""),
+    ('insert new judgment sets', """
+INSERT INTO search.judgment_set (name, judge, protocol, created, notes_path)
+SELECT s.name, s.judge, s.protocol, s.created, s.notes_path
+FROM   stage.judgment_set AS s
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM search.judgment_set AS js WHERE js.name = s.name)"""),
+    # Judgments are keyed by (set, query, slug as written), the file's own key, so each set's rows are
+    # reconciled against that set's lines only: one set's changes never touch another's judgments. A grade or
+    # reason is updated in place; the version judged is never changed (see 0006).
+    ('update changed judgments', f"""
+UPDATE j
+SET    grade = s.grade, reason = s.reason
+FROM   search.judgment AS j
+JOIN   search.judgment_set AS js ON js.judgment_set_id = j.judgment_set_id
+JOIN   stage.judgment AS s ON s.load_id = :lid AND s.judgment_set_name = js.name AND s.query_id = j.query_id
+                          AND s.page_slug = j.page_slug {BIN}
+WHERE  EXISTS (SELECT j.grade, j.reason {BIN} EXCEPT SELECT s.grade, s.reason {BIN})"""),
+    ('insert new judgments (against the current wording)', f"""
+INSERT INTO search.judgment (judgment_set_id, query_id, query_version_id, page_slug, grade, reason)
+SELECT js.judgment_set_id, s.query_id, q.current_version_id, s.page_slug, s.grade, s.reason
+FROM   stage.judgment AS s
+JOIN   search.judgment_set AS js ON js.name = s.judgment_set_name
+JOIN   search.query AS q ON q.query_id = s.query_id
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM search.judgment AS j
+                   WHERE j.judgment_set_id = js.judgment_set_id AND j.query_id = s.query_id
+                     AND j.page_slug = s.page_slug {BIN})"""),
+    ('delete judgments no longer in the file', f"""
+DELETE j
+FROM   search.judgment AS j
+JOIN   search.judgment_set AS js ON js.judgment_set_id = j.judgment_set_id
+WHERE  NOT EXISTS (SELECT 1 FROM stage.judgment AS s
+                   WHERE s.load_id = :lid AND s.judgment_set_name = js.name AND s.query_id = j.query_id
+                     AND s.page_slug = j.page_slug {BIN})"""),
+    ('delete judgment sets no longer in the file', """
+DELETE js
+FROM   search.judgment_set AS js
+WHERE  NOT EXISTS (SELECT 1 FROM stage.judgment_set AS s WHERE s.load_id = :lid AND s.name = js.name)"""),
+    # The page each judgment names and the revision judged, settled on every load like the ledger's: the
+    # page by slug or former route; the revision inferred as the page's last commit on or before the set's
+    # date (in the commit's own time zone), NULL when there is none.
+    ('resolve judged pages and revisions', f"""
+UPDATE j
+SET    page_id = pg.page_id, judged_revision_id = rv.revision_id,
+       revision_match = CASE WHEN rv.revision_id IS NOT NULL THEN 'inferred' END
+FROM   search.judgment AS j
+JOIN   search.judgment_set AS js ON js.judgment_set_id = j.judgment_set_id
+OUTER APPLY (SELECT TOP 1 p.page_id
+             FROM   content.page AS p
+             WHERE  p.slug = j.page_slug {BIN}
+                OR  p.page_id IN (SELECT a.page_id FROM content.page_alias AS a
+                                  WHERE a.old_route IN ('/wiki/' + j.page_slug, '/library/' + j.page_slug))
+             ORDER BY CASE WHEN p.slug = j.page_slug {BIN} THEN 0 ELSE 1 END) AS pg
+OUTER APPLY (SELECT TOP 1 r.revision_id
+             FROM   content.page_revision AS r
+             WHERE  r.page_id = pg.page_id AND CAST(r.committed_at AS date) <= js.created
+             ORDER BY r.committed_at DESC, r.git_commit_sha DESC) AS rv
+WHERE  EXISTS (SELECT j.page_id, j.judged_revision_id, j.revision_match
+               EXCEPT
+               SELECT pg.page_id, rv.revision_id, CASE WHEN rv.revision_id IS NOT NULL THEN 'inferred' END)"""),
 ]
 
 _FINISH = """
@@ -961,7 +1235,8 @@ def load(eng, repo=REPO, commit='HEAD', allow_mass_retire=False, fail_hook=None,
         src = parse(repo, sha)
         say(f'  parsed {len(src["pages"])} pages, {len(src["sections"])} sections, {len(src["links"])} links, '
             f'{len(src["passages"])} passages, {len(src["revisions"])} revisions, {len(src["works"])} works, '
-            f'{len(src["citations"])} References entries, {len(src["ledger"])} ledger rows '
+            f'{len(src["citations"])} References entries, {len(src["ledger"])} ledger rows, '
+            f'{len(src["queries"])} search queries, {len(src["judgments"])} judgments '
             f'in {time.perf_counter() - t0:.1f} s')
         stage(eng, load_id, src)
         with eng.begin() as conn:
