@@ -38,7 +38,7 @@ def migrations():
     for f in sorted(DIR.glob('*.sql')):
         if not _FILE.match(f.name):
             raise SystemExit(f'bad migration file name: {f.name}')
-        body = f.read_bytes()
+        body = f.read_bytes().replace(b'\r\n', b'\n')   # line endings differ between checkouts
         out.append((int(f.name[:4]), f.name, hashlib.sha256(body).hexdigest(), body.decode('utf-8')))
     ids = [m[0] for m in out]
     if len(ids) != len(set(ids)):
