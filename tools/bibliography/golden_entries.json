@@ -1,0 +1,2296 @@
+{
+ "_about": "Golden cases for app/bibliography.py parse_entry: hard entries taken from the site's pages, with the fields the parser gives today. \"known_issue\" marks a case where today's parse is wrong (an item for M2): when the parser is fixed, update that case and drop the note. Tested by tools/bibliography/test_bibliography.py.",
+ "cases": [
+  {
+   "category": "website_noyear",
+   "raw": "NumPy Developers. `numpy.percentile`, documentation for NumPy 2.2. https://numpy.org/doc/stable/reference/generated/numpy.percentile.html",
+   "expected": {
+    "authors": [
+     "NumPy Developers"
+    ],
+    "et_al": false,
+    "year": null,
+    "year_label": null,
+    "title": "`numpy.percentile`, documentation for NumPy 2.2",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [
+     "no year"
+    ],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "website_noyear",
+   "raw": "Anthropic Frontier Red Team. OSS Scanner FAQ (changelog entries 2026-10-08 and 2026-10-13). https://red.anthropic.com/oss-scanner",
+   "expected": {
+    "authors": [
+     "Anthropic Frontier Red Team"
+    ],
+    "et_al": false,
+    "year": null,
+    "year_label": null,
+    "title": "OSS Scanner FAQ (changelog entries 2026-10-08 and 2026-10-13)",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [
+     "no year"
+    ],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "website_noyear",
+   "raw": "matplotlib developers. Choosing colormaps in Matplotlib. https://matplotlib.org/stable/users/explain/colors/colormaps.html",
+   "expected": {
+    "authors": [
+     "matplotlib developers"
+    ],
+    "et_al": false,
+    "year": null,
+    "year_label": null,
+    "title": "Choosing colormaps in Matplotlib",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [
+     "no year"
+    ],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "website_noyear",
+   "raw": "Shakespeare, W. *Hamlet*, Act 3, Scene 3. Folger Shakespeare Library edition, https://www.folger.edu/explore/shakespeares-works/hamlet/",
+   "expected": {
+    "authors": [
+     "Shakespeare, W."
+    ],
+    "et_al": false,
+    "year": null,
+    "year_label": null,
+    "title": "Hamlet",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [
+     "no year"
+    ],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "website",
+   "raw": "statsmodels developers (2026). `statsmodels.stats.proportion` (`proportions_ztest`, `proportion_confint`, `test_proportions_2indep`, `confint_proportions_2indep`) and `statsmodels.stats.weightstats` (`DescrStatsW`, `CompareMeans`, `ttest_ind`). https://www.statsmodels.org/stable/",
+   "expected": {
+    "authors": [
+     "statsmodels developers"
+    ],
+    "et_al": false,
+    "year": 2026,
+    "year_label": "2026",
+    "title": "`statsmodels.stats.proportion` (`proportions_ztest`, `proportion_confint`, `test_proportions_2indep`, `confint_proportions_2indep`) and `statsmodels.stats.weightstats` (`DescrStatsW`, `CompareMeans`, `ttest_ind`)",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "website",
+   "raw": "Conerly, T., Cunningham, H., Templeton, A., Lindsey, J., Hosmer, B., and Jermyn, A. (2025). Dictionary Learning Optimization Techniques. In Circuits Updates – January 2025, Transformer Circuits Thread. https://transformer-circuits.pub/2025/january-update/index.html",
+   "expected": {
+    "authors": [
+     "Conerly, T.",
+     "Cunningham, H.",
+     "Templeton, A.",
+     "Lindsey, J.",
+     "Hosmer, B.",
+     "Jermyn, A."
+    ],
+    "et_al": false,
+    "year": 2025,
+    "year_label": "2025",
+    "title": "Dictionary Learning Optimization Techniques",
+    "container": "Circuits Updates – January 2025, Transformer Circuits Thread",
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "website",
+   "raw": "Wen, J., Qiu, L., Benton, J., Kirchner, J. H., and Leike, J. (2026). Automated Weak-to-Strong Researcher. Alignment Science Blog, April 2026. https://alignment.anthropic.com/2026/automated-w2s-researcher/ (section numbers in this note refer to this post). Code and data: https://github.com/safety-research/automated-w2s-research",
+   "expected": {
+    "authors": [
+     "Wen, J.",
+     "Qiu, L.",
+     "Benton, J.",
+     "Kirchner, J. H.",
+     "Leike, J."
+    ],
+    "et_al": false,
+    "year": 2026,
+    "year_label": "2026",
+    "title": "Automated Weak-to-Strong Researcher",
+    "container": "Alignment Science Blog, April 2026",
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "website",
+   "raw": "Anthropic. (2025, March 27). Anthropic Economic Index: Insights from Claude 3.7 Sonnet. https://www.anthropic.com/news/anthropic-economic-index-insights-from-claude-sonnet-3-7",
+   "expected": {
+    "authors": [
+     "Anthropic"
+    ],
+    "et_al": false,
+    "year": 2025,
+    "year_label": "2025, March 27",
+    "title": "Anthropic Economic Index: Insights from Claude 3.7 Sonnet",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "chapter",
+   "raw": "Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., and Polosukhin, I. (2017). Attention is all you need. In *Advances in Neural Information Processing Systems 30*. arXiv:1706.03762. Cited: Section 3.1 (residual connections, post-norm), Section 3.2.2 (multi-head attention), Section 3.3 and Equation 2 (feedforward network), Section 6.2 and Table 3 (number of heads).",
+   "expected": {
+    "authors": [
+     "Vaswani, A.",
+     "Shazeer, N.",
+     "Parmar, N.",
+     "Uszkoreit, J.",
+     "Jones, L.",
+     "Gomez, A. N.",
+     "Kaiser",
+     "Ł",
+     "Polosukhin, I."
+    ],
+    "et_al": false,
+    "year": 2017,
+    "year_label": "2017",
+    "title": "Attention is all you need",
+    "container": "Advances in Neural Information Processing Systems 30",
+    "container_type": "proceedings",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": "Section 3.1; Section 3.2.2; Section 3.3; Section 6.2",
+    "doi": null,
+    "arxiv": "1706.03762",
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "chapter",
+   "raw": "Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., and Polosukhin, I. (2017). Attention is all you need. In *Advances in Neural Information Processing Systems 30*. arXiv:1706.03762.",
+   "expected": {
+    "authors": [
+     "Vaswani, A.",
+     "Shazeer, N.",
+     "Parmar, N.",
+     "Uszkoreit, J.",
+     "Jones, L.",
+     "Gomez, A. N.",
+     "Kaiser",
+     "Ł",
+     "Polosukhin, I."
+    ],
+    "et_al": false,
+    "year": 2017,
+    "year_label": "2017",
+    "title": "Attention is all you need",
+    "container": "Advances in Neural Information Processing Systems 30",
+    "container_type": "proceedings",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": "1706.03762",
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "chapter",
+   "raw": "Brown, T. B., Mann, B., Ryder, N., et al. (2020). Language models are few-shot learners. In *Advances in Neural Information Processing Systems 33*. arXiv:2005.14165.",
+   "expected": {
+    "authors": [
+     "Brown, T. B.",
+     "Mann, B.",
+     "Ryder, N."
+    ],
+    "et_al": true,
+    "year": 2020,
+    "year_label": "2020",
+    "title": "Language models are few-shot learners",
+    "container": "Advances in Neural Information Processing Systems 33",
+    "container_type": "proceedings",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": "2005.14165",
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "chapter",
+   "raw": "Lewis, P., Perez, E., Piktus, A., et al. (2020). Retrieval-augmented generation for knowledge-intensive NLP tasks. In *Advances in Neural Information Processing Systems 33*.",
+   "expected": {
+    "authors": [
+     "Lewis, P.",
+     "Perez, E.",
+     "Piktus, A."
+    ],
+    "et_al": true,
+    "year": 2020,
+    "year_label": "2020",
+    "title": "Retrieval-augmented generation for knowledge-intensive NLP tasks",
+    "container": "Advances in Neural Information Processing Systems 33",
+    "container_type": "proceedings",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "edition",
+   "raw": "Hungerford, T. W. (2014). *Abstract Algebra: An Introduction* (3rd ed.), Chapter 13. Brooks/Cole, Cengage Learning. The course text: the RSA construction and the proof that decryption works (Theorem 13.3).",
+   "expected": {
+    "authors": [
+     "Hungerford, T. W."
+    ],
+    "et_al": false,
+    "year": 2014,
+    "year_label": "2014",
+    "title": "Abstract Algebra: An Introduction",
+    "container": null,
+    "container_type": "book",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": "3rd",
+    "locator": "Chapter 13",
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "edition",
+   "raw": "Centers for Disease Control and Prevention (2006). *Principles of Epidemiology in Public Health Practice: An Introduction to Applied Epidemiology and Biostatistics* (3rd ed., updated 2011), Lesson 3, Section 5: Measures of Association. SS1978. Office of Workforce and Career Development, CDC. https://archive.cdc.gov/www_cdc_gov/csels/dsepd/ss1978/lesson3/section5.html",
+   "known_issue": "a printed CDC course book typed as a website; locator keeps \"Section 5\" but drops \"Lesson 3\"",
+   "expected": {
+    "authors": [
+     "Centers for Disease Control and Prevention"
+    ],
+    "et_al": false,
+    "year": 2006,
+    "year_label": "2006",
+    "title": "Principles of Epidemiology in Public Health Practice: An Introduction to Applied Epidemiology and Biostatistics",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": "3rd",
+    "locator": "Section 5",
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "edition",
+   "raw": "Pagano, M., Gauvreau, K., and Mattie, H. (2022). *Principles of Biostatistics* (3rd ed.). CRC Press. The course text.",
+   "expected": {
+    "authors": [
+     "Pagano, M.",
+     "Gauvreau, K.",
+     "Mattie, H."
+    ],
+    "et_al": false,
+    "year": 2022,
+    "year_label": "2022",
+    "title": "Principles of Biostatistics",
+    "container": null,
+    "container_type": "book",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": "3rd",
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "edition",
+   "raw": "Eiben, A. E., and Smith, J. E. (2015). *Introduction to Evolutionary Computing*, 2nd ed., chapters 5, 9 and 11. Springer.",
+   "expected": {
+    "authors": [
+     "Eiben, A. E.",
+     "Smith, J. E."
+    ],
+    "et_al": false,
+    "year": 2015,
+    "year_label": "2015",
+    "title": "Introduction to Evolutionary Computing",
+    "container": null,
+    "container_type": "book",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": "2nd",
+    "locator": "chapters 5, 9 and 11",
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "arxiv_pub",
+   "raw": "Kutasov, J., Sun, Y., Colognese, P., van der Weij, T., Petrini, L., Zhang, C. B. C., Hughes, J., Deng, X., Sleight, H., Tracy, T., Shlegeris, B., and Benton, J. (2025). *SHADE-Arena: Evaluating sabotage and monitoring in LLM agents*. arXiv:2506.15740 (v2, 8 July 2025). https://arxiv.org/abs/2506.15740",
+   "expected": {
+    "authors": [
+     "Kutasov, J.",
+     "Sun, Y.",
+     "Colognese, P.",
+     "van der Weij, T.",
+     "Petrini, L.",
+     "Zhang, C. B. C.",
+     "Hughes, J.",
+     "Deng, X.",
+     "Sleight, H.",
+     "Tracy, T.",
+     "Shlegeris, B.",
+     "Benton, J."
+    ],
+    "et_al": false,
+    "year": 2025,
+    "year_label": "2025",
+    "title": "SHADE-Arena: Evaluating sabotage and monitoring in LLM agents",
+    "container": "arXiv",
+    "container_type": "preprint",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": "2506.15740",
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "arxiv_pub",
+   "raw": "Kutasov, J., Loughridge, C., Sun, Y., Sleight, H., Shlegeris, B., Tracy, T., and Benton, J. (2025). *Evaluating control protocols for untrusted AI agents*. arXiv:2511.02997 (v1, 4 November 2025; abstract and Sections 1 to 3 read). https://arxiv.org/abs/2511.02997",
+   "expected": {
+    "authors": [
+     "Kutasov, J.",
+     "Loughridge, C.",
+     "Sun, Y.",
+     "Sleight, H.",
+     "Shlegeris, B.",
+     "Tracy, T.",
+     "Benton, J."
+    ],
+    "et_al": false,
+    "year": 2025,
+    "year_label": "2025",
+    "title": "Evaluating control protocols for untrusted AI agents",
+    "container": "arXiv",
+    "container_type": "preprint",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": "Sections 1 to 3",
+    "doi": null,
+    "arxiv": "2511.02997",
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "arxiv_pub",
+   "raw": "Sheshadri, A., Ewart, A., Fronsdal, K., Gupta, I., Bowman, S. R., Price, S., Marks, S., and Wang, R. (2026). *AuditBench: Evaluating alignment auditing techniques on models with hidden behaviors*. arXiv:2602.22755.",
+   "expected": {
+    "authors": [
+     "Sheshadri, A.",
+     "Ewart, A.",
+     "Fronsdal, K.",
+     "Gupta, I.",
+     "Bowman, S. R.",
+     "Price, S.",
+     "Marks, S.",
+     "Wang, R."
+    ],
+    "et_al": false,
+    "year": 2026,
+    "year_label": "2026",
+    "title": "AuditBench: Evaluating alignment auditing techniques on models with hidden behaviors",
+    "container": "arXiv",
+    "container_type": "preprint",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": "2602.22755",
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "arxiv_pub",
+   "raw": "Kleinberg, J., Mullainathan, S., and Raghavan, M. (2017). Inherent trade-offs in the fair determination of risk scores. In *8th Innovations in Theoretical Computer Science Conference (ITCS 2017)*. arXiv:1609.05807.",
+   "expected": {
+    "authors": [
+     "Kleinberg, J.",
+     "Mullainathan, S.",
+     "Raghavan, M."
+    ],
+    "et_al": false,
+    "year": 2017,
+    "year_label": "2017",
+    "title": "Inherent trade-offs in the fair determination of risk scores",
+    "container": "8th Innovations in Theoretical Computer Science Conference (ITCS 2017)",
+    "container_type": "proceedings",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": "1609.05807",
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "preprint",
+   "raw": "Fluri, L., Shafran, A., Carlini, N., Jagielski, M., Nasr, M., Dunkelman, O., Ronen, E., and Tramèr, F. (2026). CryptanalysisBench: Can LLMs do Cryptanalysis? arXiv:2607.18538v2 (29 July 2026). Abstract and Section 1 read; later sections consulted by search for tier sizes, failure modes and the memorization probe.",
+   "expected": {
+    "authors": [
+     "Fluri, L.",
+     "Shafran, A.",
+     "Carlini, N.",
+     "Jagielski, M.",
+     "Nasr, M.",
+     "Dunkelman, O.",
+     "Ronen, E.",
+     "Tramèr, F."
+    ],
+    "et_al": false,
+    "year": 2026,
+    "year_label": "2026",
+    "title": "CryptanalysisBench: Can LLMs do Cryptanalysis",
+    "container": "arXiv",
+    "container_type": "preprint",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": "Section 1",
+    "doi": null,
+    "arxiv": "2607.18538",
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "preprint",
+   "raw": "Rajamanoharan, S., et al. (2024). Jumping Ahead: Improving Reconstruction Fidelity with JumpReLU Sparse Autoencoders. arXiv:2407.14435.",
+   "expected": {
+    "authors": [
+     "Rajamanoharan, S."
+    ],
+    "et_al": true,
+    "year": 2024,
+    "year_label": "2024",
+    "title": "Jumping Ahead: Improving Reconstruction Fidelity with JumpReLU Sparse Autoencoders",
+    "container": "arXiv",
+    "container_type": "preprint",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": "2407.14435",
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "preprint",
+   "raw": "MacDiarmid, M., Wright, B., Uesato, J., et al. (2025). Natural emergent misalignment from reward hacking in production RL. arXiv:2511.18397.",
+   "expected": {
+    "authors": [
+     "MacDiarmid, M.",
+     "Wright, B.",
+     "Uesato, J."
+    ],
+    "et_al": true,
+    "year": 2025,
+    "year_label": "2025",
+    "title": "Natural emergent misalignment from reward hacking in production RL",
+    "container": "arXiv",
+    "container_type": "preprint",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": "2511.18397",
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "preprint",
+   "raw": "Kundu, S., Bai, Y., Kadavath, S., Askell, A., Callahan, A., et al. (2023). Specific versus General Principles for Constitutional AI. arXiv:2310.13798.",
+   "expected": {
+    "authors": [
+     "Kundu, S.",
+     "Bai, Y.",
+     "Kadavath, S.",
+     "Askell, A.",
+     "Callahan, A."
+    ],
+    "et_al": true,
+    "year": 2023,
+    "year_label": "2023",
+    "title": "Specific versus General Principles for Constitutional AI",
+    "container": "arXiv",
+    "container_type": "preprint",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": "2310.13798",
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "thesis",
+   "raw": "De Jong, K. A. (1975). *An Analysis of the Behavior of a Class of Genetic Adaptive Systems*, appendix A. PhD dissertation, University of Michigan.",
+   "expected": {
+    "authors": [
+     "De Jong, K. A."
+    ],
+    "et_al": false,
+    "year": 1975,
+    "year_label": "1975",
+    "title": "An Analysis of the Behavior of a Class of Genetic Adaptive Systems",
+    "container": null,
+    "container_type": "thesis",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": "appendix A",
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "thesis",
+   "raw": "Schwefel, H.-P. (1975). *Evolutionsstrategie und numerische Optimierung*. Doctoral dissertation, Technical University of Berlin.",
+   "expected": {
+    "authors": [
+     "Schwefel, H.-P."
+    ],
+    "et_al": false,
+    "year": 1975,
+    "year_label": "1975",
+    "title": "Evolutionsstrategie und numerische Optimierung",
+    "container": null,
+    "container_type": "thesis",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "thesis",
+   "raw": "Mahfoud, S. W. (1995). *Niching Methods for Genetic Algorithms*. Doctoral dissertation, University of Illinois at Urbana-Champaign.",
+   "expected": {
+    "authors": [
+     "Mahfoud, S. W."
+    ],
+    "et_al": false,
+    "year": 1995,
+    "year_label": "1995",
+    "title": "Niching Methods for Genetic Algorithms",
+    "container": null,
+    "container_type": "thesis",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "thesis",
+   "raw": "De Jong, K. A. (1975). *An Analysis of the Behavior of a Class of Genetic Adaptive Systems*. Doctoral dissertation, University of Michigan.",
+   "expected": {
+    "authors": [
+     "De Jong, K. A."
+    ],
+    "et_al": false,
+    "year": 1975,
+    "year_label": "1975",
+    "title": "An Analysis of the Behavior of a Class of Genetic Adaptive Systems",
+    "container": null,
+    "container_type": "thesis",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "dataset",
+   "raw": "Wolberg, W., Mangasarian, O., Street, N., and Street, W. (1993). Breast Cancer Wisconsin (Diagnostic) [Data set]. UCI Machine Learning Repository. https://doi.org/10.24432/C5DW2B",
+   "expected": {
+    "authors": [
+     "Wolberg, W.",
+     "Mangasarian, O.",
+     "Street, N.",
+     "Street, W."
+    ],
+    "et_al": false,
+    "year": 1993,
+    "year_label": "1993",
+    "title": "Breast Cancer Wisconsin (Diagnostic) [Data set]",
+    "container": "UCI Machine Learning Repository",
+    "container_type": "dataset",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": "10.24432/c5dw2b",
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "dataset",
+   "raw": "He, S., Jing, J., and Li, X. (2026, September 17). *The Symbols of Six-Gluon MHV Amplitudes through Nine Loops* [Data set]. Zenodo. https://doi.org/10.5281/zenodo.22800071 (record description read; archive not downloaded).",
+   "known_issue": "the repository (Zenodo) is not kept as the container",
+   "expected": {
+    "authors": [
+     "He, S.",
+     "Jing, J.",
+     "Li, X."
+    ],
+    "et_al": false,
+    "year": 2026,
+    "year_label": "2026, September 17",
+    "title": "The Symbols of Six-Gluon MHV Amplitudes through Nine Loops",
+    "container": null,
+    "container_type": "dataset",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": "10.5281/zenodo.22800071",
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "dataset",
+   "raw": "Draper, D. (1993). Challenger USA Space Shuttle O-Ring [Data set]. UCI Machine Learning Repository. https://doi.org/10.24432/C5PW2T",
+   "expected": {
+    "authors": [
+     "Draper, D."
+    ],
+    "et_al": false,
+    "year": 1993,
+    "year_label": "1993",
+    "title": "Challenger USA Space Shuttle O-Ring [Data set]",
+    "container": "UCI Machine Learning Repository",
+    "container_type": "dataset",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": "10.24432/c5pw2t",
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "proceedings",
+   "raw": "Hofmann, T. (1999). Probabilistic latent semantic analysis. In *Proceedings of the Fifteenth Conference on Uncertainty in Artificial Intelligence (UAI 1999)*, 289–296.",
+   "expected": {
+    "authors": [
+     "Hofmann, T."
+    ],
+    "et_al": false,
+    "year": 1999,
+    "year_label": "1999",
+    "title": "Probabilistic latent semantic analysis",
+    "container": "Proceedings of the Fifteenth Conference on Uncertainty in Artificial Intelligence (UAI 1999)",
+    "container_type": "proceedings",
+    "volume": null,
+    "issue": null,
+    "pages": "289–296",
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "proceedings",
+   "raw": "Scholer, F., Williams, H. E., Yiannis, J., and Zobel, J. (2002). Compression of inverted indexes for fast query evaluation. In *Proceedings of SIGIR 2002*, 222–229.",
+   "expected": {
+    "authors": [
+     "Scholer, F.",
+     "Williams, H. E.",
+     "Yiannis, J.",
+     "Zobel, J."
+    ],
+    "et_al": false,
+    "year": 2002,
+    "year_label": "2002",
+    "title": "Compression of inverted indexes for fast query evaluation",
+    "container": "Proceedings of SIGIR 2002",
+    "container_type": "proceedings",
+    "volume": null,
+    "issue": null,
+    "pages": "222–229",
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "proceedings",
+   "raw": "Huang, S., Siddarth, D., Lovitt, L., Liao, T. I., Durmus, E., Tamkin, A., and Ganguli, D. (2024). Collective Constitutional AI: Aligning a language model with public input. In *Proceedings of the 2024 ACM Conference on Fairness, Accountability, and Transparency* (pp. 1395 to 1417). arXiv:2406.07814. https://arxiv.org/abs/2406.07814",
+   "expected": {
+    "authors": [
+     "Huang, S.",
+     "Siddarth, D.",
+     "Lovitt, L.",
+     "Liao, T. I.",
+     "Durmus, E.",
+     "Tamkin, A.",
+     "Ganguli, D."
+    ],
+    "et_al": false,
+    "year": 2024,
+    "year_label": "2024",
+    "title": "Collective Constitutional AI: Aligning a language model with public input",
+    "container": "Proceedings of the 2024 ACM Conference on Fairness, Accountability, and Transparency",
+    "container_type": "proceedings",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": "pp. 1395 to 1417",
+    "doi": null,
+    "arxiv": "2406.07814",
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "proceedings",
+   "raw": "Sahami, M., Dumais, S., Heckerman, D., and Horvitz, E. (1998). A Bayesian approach to filtering junk e-mail. In *Learning for Text Categorization: Papers from the AAAI Workshop*, Technical Report WS-98-05.",
+   "expected": {
+    "authors": [
+     "Sahami, M.",
+     "Dumais, S.",
+     "Heckerman, D.",
+     "Horvitz, E."
+    ],
+    "et_al": false,
+    "year": 1998,
+    "year_label": "1998",
+    "title": "A Bayesian approach to filtering junk e-mail",
+    "container": "Learning for Text Categorization: Papers from the AAAI Workshop",
+    "container_type": "proceedings",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "journal_doi",
+   "raw": "Rousseeuw, P. J. (1987). Silhouettes: A graphical aid to the interpretation and validation of cluster analysis. *Journal of Computational and Applied Mathematics*, 20, 53–65. https://doi.org/10.1016/0377-0427(87)90125-7",
+   "expected": {
+    "authors": [
+     "Rousseeuw, P. J."
+    ],
+    "et_al": false,
+    "year": 1987,
+    "year_label": "1987",
+    "title": "Silhouettes: A graphical aid to the interpretation and validation of cluster analysis",
+    "container": "Journal of Computational and Applied Mathematics",
+    "container_type": "journal",
+    "volume": "20",
+    "issue": null,
+    "pages": "53–65",
+    "edition": null,
+    "locator": null,
+    "doi": "10.1016/0377-0427(87)90125-7",
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "journal_doi",
+   "raw": "Wasserstein, R. L., and Lazar, N. A. (2016). The ASA statement on p-values: Context, process, and purpose. *The American Statistician*, 70(2), 129–133. https://doi.org/10.1080/00031305.2016.1154108",
+   "expected": {
+    "authors": [
+     "Wasserstein, R. L.",
+     "Lazar, N. A."
+    ],
+    "et_al": false,
+    "year": 2016,
+    "year_label": "2016",
+    "title": "The ASA statement on p-values: Context, process, and purpose",
+    "container": "The American Statistician",
+    "container_type": "journal",
+    "volume": "70",
+    "issue": "2",
+    "pages": "129–133",
+    "edition": null,
+    "locator": null,
+    "doi": "10.1080/00031305.2016.1154108",
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "journal_doi",
+   "raw": "American Diabetes Association Professional Practice Committee (2025). 2. Diagnosis and classification of diabetes: Standards of Care in Diabetes–2025. *Diabetes Care*, 48(Suppl. 1), S27–S49. https://doi.org/10.2337/dc25-S002",
+   "expected": {
+    "authors": [
+     "American Diabetes Association Professional Practice Committee"
+    ],
+    "et_al": false,
+    "year": 2025,
+    "year_label": "2025",
+    "title": "2. Diagnosis and classification of diabetes: Standards of Care in Diabetes–2025",
+    "container": "Diabetes Care",
+    "container_type": "journal",
+    "volume": "48",
+    "issue": "Suppl. 1",
+    "pages": "S27–S49",
+    "edition": null,
+    "locator": null,
+    "doi": "10.2337/dc25-s002",
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "journal_doi",
+   "raw": "Hernán, M. A., Hsu, J., and Healy, B. (2019). A second chance to get causal inference right: A classification of data science tasks. *CHANCE*, 32(1), 42–49. https://doi.org/10.1080/09332480.2019.1579578",
+   "expected": {
+    "authors": [
+     "Hernán, M. A.",
+     "Hsu, J.",
+     "Healy, B."
+    ],
+    "et_al": false,
+    "year": 2019,
+    "year_label": "2019",
+    "title": "A second chance to get causal inference right: A classification of data science tasks",
+    "container": "CHANCE",
+    "container_type": "journal",
+    "volume": "32",
+    "issue": "1",
+    "pages": "42–49",
+    "edition": null,
+    "locator": null,
+    "doi": "10.1080/09332480.2019.1579578",
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "nd",
+   "raw": "Microsoft (n.d.-a). / (Division) (Transact-SQL). https://learn.microsoft.com/en-us/sql/t-sql/language-elements/divide-transact-sql",
+   "expected": {
+    "authors": [
+     "Microsoft"
+    ],
+    "et_al": false,
+    "year": null,
+    "year_label": "n.d.-a",
+    "title": "/ (Division) (Transact-SQL)",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "nd",
+   "raw": "MySQL (n.d.-c). Bit functions and operators. *MySQL 8.4 Reference Manual*. https://dev.mysql.com/doc/refman/8.4/en/bit-functions.html",
+   "expected": {
+    "authors": [
+     "MySQL"
+    ],
+    "et_al": false,
+    "year": null,
+    "year_label": "n.d.-c",
+    "title": "Bit functions and operators",
+    "container": "MySQL 8.4 Reference Manual",
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "nd",
+   "raw": "PostgreSQL Global Development Group (n.d.-b). SELECT. *PostgreSQL documentation*. https://www.postgresql.org/docs/current/sql-select.html",
+   "expected": {
+    "authors": [
+     "PostgreSQL Global Development Group"
+    ],
+    "et_al": false,
+    "year": null,
+    "year_label": "n.d.-b",
+    "title": "SELECT",
+    "container": "PostgreSQL documentation",
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "unparsed",
+   "raw": "Regulation (EU) 2024/1689 of the European Parliament and of the Council of 13 June 2024 laying down harmonised rules on artificial intelligence (Artificial Intelligence Act). *Official Journal of the European Union*, L, 12 July 2024. Read in the EUR-Lex text as published.",
+   "expected": {
+    "authors": [
+     "European Parliament and Council of the European Union"
+    ],
+    "et_al": false,
+    "year": 2024,
+    "year_label": "2024",
+    "title": "Regulation (EU) 2024/1689 of the European Parliament and of the Council of 13 June 2024 laying down harmonised rules on artificial intelligence (Artificial Intelligence Act)",
+    "container": "Official Journal of the European Union",
+    "container_type": "other",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "unparsed",
+   "raw": "Alignment Forum crosspost and comments, 9 July 2026. https://www.alignmentforum.org/posts/43vKjWuH4goLwrFHA/modular-pretraining-enables-access-control",
+   "expected": {
+    "authors": [],
+    "et_al": false,
+    "year": 2026,
+    "year_label": "9 July 2026",
+    "title": "Alignment Forum crosspost and comments, 9 July 2026",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "note"
+   }
+  },
+  {
+   "category": "unparsed",
+   "raw": "Regulation (EU) 2016/679 of the European Parliament and of the Council of 27 April 2016 (General Data Protection Regulation). *Official Journal of the European Union*, L 119. https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+   "expected": {
+    "authors": [
+     "European Parliament and Council of the European Union"
+    ],
+    "et_al": false,
+    "year": 2016,
+    "year_label": "2016",
+    "title": "Regulation (EU) 2016/679 of the European Parliament and of the Council of 27 April 2016 (General Data Protection Regulation)",
+    "container": "Official Journal of the European Union",
+    "container_type": "other",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "unparsed",
+   "raw": "The same post on LessWrong, 9 December 2024. https://www.lesswrong.com/posts/GJXEJrsn2WP3Y8EDf/a-toy-evaluation-of-inference-code-tampering",
+   "expected": {
+    "authors": [],
+    "et_al": false,
+    "year": 2024,
+    "year_label": "9 December 2024",
+    "title": "The same post on LessWrong, 9 December 2024",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "note"
+   }
+  },
+  {
+   "category": "readstatus",
+   "raw": "Zech, J. R., et al. (2018). Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs: A cross-sectional study. *PLoS Medicine*, 15, e1002683. Cited as described by Geirhos et al. (2020); not read for this article.",
+   "expected": {
+    "authors": [
+     "Zech, J. R."
+    ],
+    "et_al": true,
+    "year": 2018,
+    "year_label": "2018",
+    "title": "Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs: A cross-sectional study",
+    "container": "PLoS Medicine",
+    "container_type": "journal",
+    "volume": "15",
+    "issue": null,
+    "pages": "e1002683",
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": "not read",
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "readstatus",
+   "raw": "Hornik, K., Stinchcombe, M., and White, H. (1989). Multilayer feedforward networks are universal approximators. *Neural Networks*, 2(5), 359–366. Cited through Cybenko (1989) and Leshno et al. (1993); not read for this article.",
+   "expected": {
+    "authors": [
+     "Hornik, K.",
+     "Stinchcombe, M.",
+     "White, H."
+    ],
+    "et_al": false,
+    "year": 1989,
+    "year_label": "1989",
+    "title": "Multilayer feedforward networks are universal approximators",
+    "container": "Neural Networks",
+    "container_type": "journal",
+    "volume": "2",
+    "issue": "5",
+    "pages": "359–366",
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": "not read",
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "readstatus",
+   "raw": "Ackley, D. H., Hinton, G. E., and Sejnowski, T. J. (1985). A learning algorithm for Boltzmann machines. *Cognitive Science*, 9(1), 147–169. Cited by attribution (Holtzman et al., 2020); not read for this article.",
+   "expected": {
+    "authors": [
+     "Ackley, D. H.",
+     "Hinton, G. E.",
+     "Sejnowski, T. J."
+    ],
+    "et_al": false,
+    "year": 1985,
+    "year_label": "1985",
+    "title": "A learning algorithm for Boltzmann machines",
+    "container": "Cognitive Science",
+    "container_type": "journal",
+    "volume": "9",
+    "issue": "1",
+    "pages": "147–169",
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": "not read",
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "readstatus",
+   "raw": "Squire, P. (1988). Why the 1936 Literary Digest poll failed. *Public Opinion Quarterly*, 52(1), 125–133. https://doi.org/10.1086/269085 (not read for this article; its findings are cited as quoted and summarized by Lusinchi, 2012, and Lohr and Brick, 2017)",
+   "expected": {
+    "authors": [
+     "Squire, P."
+    ],
+    "et_al": false,
+    "year": 1988,
+    "year_label": "1988",
+    "title": "Why the 1936 Literary Digest poll failed",
+    "container": "Public Opinion Quarterly",
+    "container_type": "journal",
+    "volume": "52",
+    "issue": "1",
+    "pages": "125–133",
+    "edition": null,
+    "locator": null,
+    "doi": "10.1086/269085",
+    "arxiv": null,
+    "read_status": "not read",
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "locator",
+   "raw": "Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, chapter 1. Cambridge University Press.",
+   "expected": {
+    "authors": [
+     "Manning, C. D.",
+     "Raghavan, P.",
+     "Schütze, H."
+    ],
+    "et_al": false,
+    "year": 2008,
+    "year_label": "2008",
+    "title": "Introduction to Information Retrieval",
+    "container": null,
+    "container_type": "book",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": "chapter 1",
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "locator",
+   "raw": "Bortkiewicz, L. von (1898). *Das Gesetz der kleinen Zahlen*. B. G. Teubner, Leipzig. §12, pp. 23–25 (deaths from horse kicks in the Prussian army). Scan: https://archive.org/details/dasgesetzderklei00bortrich",
+   "expected": {
+    "authors": [
+     "Bortkiewicz, L. von"
+    ],
+    "et_al": false,
+    "year": 1898,
+    "year_label": "1898",
+    "title": "Das Gesetz der kleinen Zahlen",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": "§12; pp. 23–25",
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "locator",
+   "raw": "Ester, M., Kriegel, H.-P., Sander, J., and Xu, X. (1996). A density-based algorithm for discovering clusters in large spatial databases with noise. In *Proceedings of the Second International Conference on Knowledge Discovery and Data Mining (KDD-96)* (pp. 226–231). AAAI Press.",
+   "expected": {
+    "authors": [
+     "Ester, M.",
+     "Kriegel, H.-P.",
+     "Sander, J.",
+     "Xu, X."
+    ],
+    "et_al": false,
+    "year": 1996,
+    "year_label": "1996",
+    "title": "A density-based algorithm for discovering clusters in large spatial databases with noise",
+    "container": "Proceedings of the Second International Conference on Knowledge Discovery and Data Mining (KDD-96)",
+    "container_type": "proceedings",
+    "volume": null,
+    "issue": null,
+    "pages": "226–231",
+    "edition": null,
+    "locator": "pp. 226–231",
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "locator",
+   "raw": "Judson, T. W. (2026). *Abstract Algebra: Theory and Applications* (annual edition, August 2026). Free online at judsonbooks.org. §6.1 (left and right cosets; Lemma 6.1.3, conditions for equal cosets; Theorem 6.1.4, cosets partition the group; Theorem 6.1.8, left and right cosets are equally many); §6.2 (Proposition 6.2.1, cosets have the size of the subgroup; Theorem 6.2.2, Lagrange's theorem; Corollaries 6.2.3 and 6.2.4; Proposition 6.2.7, $A_4$ has no subgroup of order 6); §6.3 (Euler's and Fermat's theorems from Lagrange's theorem); §14.1 (Theorem 14.1.11, orbits and stabilizers).",
+   "expected": {
+    "authors": [
+     "Judson, T. W."
+    ],
+    "et_al": false,
+    "year": 2026,
+    "year_label": "2026",
+    "title": "Abstract Algebra: Theory and Applications",
+    "container": null,
+    "container_type": "book",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": "annual",
+    "locator": "§6.1; §6.2; §6.3; §14.1",
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "other",
+   "raw": "Cotra, A. (2021). The case for aligning narrowly superhuman models. AI Alignment Forum. (Cited by the paper as the source of sandwiching.)",
+   "expected": {
+    "authors": [
+     "Cotra, A."
+    ],
+    "et_al": false,
+    "year": 2021,
+    "year_label": "2021",
+    "title": "The case for aligning narrowly superhuman models",
+    "container": "AI Alignment Forum",
+    "container_type": "other",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": "secondary",
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "other",
+   "raw": "Anthropic (2026). Claude Opus 4.7 System Card, Section 2.3.5 \"Internal survey results (for Claude Mythos Preview)\".",
+   "expected": {
+    "authors": [
+     "Anthropic"
+    ],
+    "et_al": false,
+    "year": 2026,
+    "year_label": "2026",
+    "title": "Claude Opus 4.7 System Card, Section 2.3.5 \"Internal survey results (for Claude Mythos Preview)\"",
+    "container": null,
+    "container_type": "other",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "other",
+   "raw": "Yergeau, F. (2003). UTF-8, a transformation format of ISO 10646. RFC 3629, Internet Engineering Task Force.",
+   "expected": {
+    "authors": [
+     "Yergeau, F."
+    ],
+    "et_al": false,
+    "year": 2003,
+    "year_label": "2003",
+    "title": "UTF-8, a transformation format of ISO 10646",
+    "container": "RFC 3629, Internet Engineering Task Force",
+    "container_type": "other",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "other",
+   "raw": "Bansal, G., Wu, T., Zhou, J., Fok, R., Nushi, B., Kamar, E., Ribeiro, M. T., and Weld, D. S. (2021). Does the whole exceed its parts? The effect of AI explanations on complementary team performance. CHI 2021. (As summarized in the paper's Section 5.)",
+   "known_issue": "the title is cut at its question mark and the subtitle becomes the container",
+   "expected": {
+    "authors": [
+     "Bansal, G.",
+     "Wu, T.",
+     "Zhou, J.",
+     "Fok, R.",
+     "Nushi, B.",
+     "Kamar, E.",
+     "Ribeiro, M. T.",
+     "Weld, D. S."
+    ],
+    "et_al": false,
+    "year": 2021,
+    "year_label": "2021",
+    "title": "Does the whole exceed its parts",
+    "container": "The effect of AI explanations on complementary team performance. CHI 2021. (As summarized in the paper's Section 5.)",
+    "container_type": "other",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": "Section 5",
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "corporate",
+   "raw": "SciPy documentation. `scipy.stats.nct`: a non-central Student's t continuous random variable. https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.nct.html",
+   "expected": {
+    "authors": [
+     "SciPy documentation"
+    ],
+    "et_al": false,
+    "year": null,
+    "year_label": null,
+    "title": "`scipy.stats.nct`: a non-central Student's t continuous random variable",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [
+     "no year"
+    ],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "corporate",
+   "raw": "pandas development team (2024). pandas.read_csv. *pandas 2.2 API reference*. https://pandas.pydata.org/pandas-docs/version/2.2/reference/api/pandas.read_csv.html",
+   "expected": {
+    "authors": [
+     "pandas development team"
+    ],
+    "et_al": false,
+    "year": 2024,
+    "year_label": "2024",
+    "title": "pandas.read_csv",
+    "container": "pandas 2.2 API reference",
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "corporate",
+   "raw": "Mechanistic Interpretability (YouTube channel). (2021, December 24). *Infrastructure - Garcon [rough early thoughts]*. https://www.youtube.com/watch?v=LqvCPmbg5KI (title, date and length from the page metadata; not watched).",
+   "expected": {
+    "authors": [
+     "Mechanistic Interpretability (YouTube channel)"
+    ],
+    "et_al": false,
+    "year": 2021,
+    "year_label": "2021, December 24",
+    "title": "Infrastructure - Garcon [rough early thoughts]",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "corporate",
+   "raw": "Anthropic. (2026, September). Detecting and countering misuse of AI: September 2026. https://www.anthropic.com/threat-intelligence-report-september-2026. Companion threat intelligence report covering December 2025 to August 2026; consulted for its scope only.",
+   "expected": {
+    "authors": [
+     "Anthropic"
+    ],
+    "et_al": false,
+    "year": 2026,
+    "year_label": "2026, September",
+    "title": "Detecting and countering misuse of AI: September 2026",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "quoted_title",
+   "raw": "\"Claude discovers a novel enzyme system with CRISPR-like repeats.\" Anthropic Science blog, 23 September 2026. <https://www.anthropic.com/research/claude-discovers-novel-enzyme-system>",
+   "expected": {
+    "authors": [],
+    "et_al": false,
+    "year": 2026,
+    "year_label": "23 September 2026",
+    "title": "Claude discovers a novel enzyme system with CRISPR-like repeats",
+    "container": "Anthropic Science blog",
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [
+     "no authors"
+    ],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "site_name_only",
+   "raw": "AccStack. https://accstack.org, read 13 November 2026.",
+   "expected": {
+    "authors": [],
+    "et_al": false,
+    "year": null,
+    "year_label": null,
+    "title": "AccStack",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [
+     "no year",
+     "no authors"
+    ],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "code_release",
+   "raw": "MAMUBench code release, commit b6c2f75 (9 October 2026). https://github.com/safety-research/MAMUBench",
+   "expected": {
+    "authors": [],
+    "et_al": false,
+    "year": 2026,
+    "year_label": "9 October 2026",
+    "title": "MAMUBench code release, commit b6c2f75",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [
+     "no authors"
+    ],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "title_first",
+   "raw": "*Three Sketches of ASL-4 Safety Case Components*. (2024, November). Anthropic Alignment Science Blog. https://alignment.anthropic.com/2024/safety-cases/index.html (no byline; earliest Internet Archive capture 5 November 2024).",
+   "expected": {
+    "authors": [],
+    "et_al": false,
+    "year": 2024,
+    "year_label": "2024, November",
+    "title": "Three Sketches of ASL-4 Safety Case Components",
+    "container": "Anthropic Alignment Science Blog",
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [
+     "no authors"
+    ],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "periodical_author",
+   "raw": "*Times Higher Education* (1998). Napier evolves ideal timetable. 13 February 1998.",
+   "expected": {
+    "authors": [
+     "Times Higher Education"
+    ],
+    "et_al": false,
+    "year": 1998,
+    "year_label": "1998",
+    "title": "Napier evolves ideal timetable",
+    "container": "13 February 1998",
+    "container_type": "other",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "parens_in_title",
+   "raw": "Dettmers, T., Lewis, M., Belkada, Y., and Zettlemoyer, L. (2022). LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale. arXiv:2208.07339. (The source of the \"emergent outliers\" the paper investigates, as cited and described by the paper.)",
+   "expected": {
+    "authors": [
+     "Dettmers, T.",
+     "Lewis, M.",
+     "Belkada, Y.",
+     "Zettlemoyer, L."
+    ],
+    "et_al": false,
+    "year": 2022,
+    "year_label": "2022",
+    "title": "LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale",
+    "container": "arXiv",
+    "container_type": "preprint",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": "2208.07339",
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "comment_on_crosspost",
+   "raw": "Carroll, M. (2025, October 19). Comment on the LessWrong crosspost. https://www.lesswrong.com/posts/MmuyzfsaNrSvRCsFk",
+   "expected": {
+    "authors": [
+     "Carroll, M."
+    ],
+    "et_al": false,
+    "year": 2025,
+    "year_label": "2025, October 19",
+    "title": "Comment on the LessWrong crosspost",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "crosspost_after_url",
+   "raw": "Kissane, C., MacDiarmid, M., and Roger, F. (2026). Measuring and improving coding audit realism with deployment resources. Alignment Science Blog, 23 March 2026. https://alignment.anthropic.com/2026/coding-audit-realism/. LessWrong crosspost: https://www.lesswrong.com/posts/EjxzHh5Guhxc9DLW2/measuring-and-improving-coding-audit-realism-with-deployment. Code: https://github.com/ckkissane/petri-realism-win-rate (commit fa821d7)",
+   "expected": {
+    "authors": [
+     "Kissane, C.",
+     "MacDiarmid, M.",
+     "Roger, F."
+    ],
+    "et_al": false,
+    "year": 2026,
+    "year_label": "2026",
+    "title": "Measuring and improving coding audit realism with deployment resources",
+    "container": "Alignment Science Blog, 23 March 2026",
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "crosspost_line",
+   "raw": "Benton, J. (2025, July 22). *Inverse Scaling in Test-Time Compute* (crosspost). Alignment Forum and LessWrong, with comment by Florian_Dietz (26 July 2025). https://www.lesswrong.com/posts/gbJJpm92jtxiD9zag",
+   "expected": {
+    "authors": [
+     "Benton, J."
+    ],
+    "et_al": false,
+    "year": 2025,
+    "year_label": "2025, July 22",
+    "title": null,
+    "container": null,
+    "container_type": null,
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "note"
+   }
+  },
+  {
+   "category": "published_in",
+   "raw": "Lehman, J., Gordon, J., Jain, S., Ndousse, K., Yeh, C., and Stanley, K. O. (2022). Evolution through large models. arXiv:2206.08896. Published in Banzhaf, W., Machado, P., and Zhang, M. (eds.), *Handbook of Evolutionary Machine Learning*, 331–366, Springer, 2023.",
+   "expected": {
+    "authors": [
+     "Lehman, J.",
+     "Gordon, J.",
+     "Jain, S.",
+     "Ndousse, K.",
+     "Yeh, C.",
+     "Stanley, K. O."
+    ],
+    "et_al": false,
+    "year": 2022,
+    "year_label": "2022",
+    "title": "Evolution through large models",
+    "container": "Handbook of Evolutionary Machine Learning",
+    "container_type": "chapter",
+    "volume": null,
+    "issue": null,
+    "pages": "331–366",
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": "2206.08896",
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "note_sentence_venue",
+   "raw": "Zhang, A. K., et al. (2025). Cybench: A Framework for Evaluating Cybersecurity Capabilities and Risks of Language Models. ICLR 2025. Cited in the post; not read for this note.",
+   "expected": {
+    "authors": [
+     "Zhang, A. K."
+    ],
+    "et_al": true,
+    "year": 2025,
+    "year_label": "2025",
+    "title": "Cybench: A Framework for Evaluating Cybersecurity Capabilities and Risks of Language Models",
+    "container": "ICLR 2025",
+    "container_type": "proceedings",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": "not read",
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "archive_capture",
+   "raw": "Internet Archive. Capture of https://github.com/anthropics/PySvelte, 23 December 2021, snapshot 20211223035918 (SHA-256 of the saved copy 37911490f299ebf692bff848fbff54991d5e325b51bfc2e75337890ef6ca2ab0).",
+   "expected": {
+    "authors": [
+     "Internet Archive"
+    ],
+    "et_al": false,
+    "year": null,
+    "year_label": null,
+    "title": null,
+    "container": null,
+    "container_type": null,
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [
+     "no year"
+    ],
+    "kind": "note"
+   }
+  },
+  {
+   "category": "label_note",
+   "raw": "Code: github.com/agencyenterprise/modular-pretraining, commit d07d62e (8 July 2026).",
+   "expected": {
+    "authors": [],
+    "et_al": false,
+    "year": 2026,
+    "year_label": "8 July 2026",
+    "title": "Code: commit d07d62e",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "note"
+   }
+  },
+  {
+   "category": "dated_text_not_byline",
+   "raw": "OpenSSH. Release notes, OpenSSH 10.4 (2026-07-06), 10.5 (2026-08-11), 10.6 (2026-10-06) and 10.6p2 (2026-11-05). https://www.openssh.org/releasenotes.html",
+   "expected": {
+    "authors": [
+     "OpenSSH"
+    ],
+    "et_al": false,
+    "year": null,
+    "year_label": null,
+    "title": "Release notes, OpenSSH 10.4 (2026-07-06), 10.5 (2026-08-11), 10.6 (2026-10-06) and 10.6p2 (2026-11-05)",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [
+     "no year"
+    ],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "repository_detail_after_url",
+   "raw": "SCONE-bench repository. https://github.com/safety-research/SCONE-bench (linked from the post under its earlier name, SmartContract-bench), commit `03f84616ba` (25 November 2025): `benchmark.csv`, 405 rows. Later moved to https://github.com/anthropics/scone-bench, first release commit `e23cab9119` (18 May 2026).",
+   "expected": {
+    "authors": [],
+    "et_al": false,
+    "year": null,
+    "year_label": null,
+    "title": "SCONE-bench repository",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [
+     "no year",
+     "no authors"
+    ],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "title_with_descriptor",
+   "raw": "Appendix to \"AI for Scientific Discovery: How Researchers Use Claude\" (2026, November 5) [PDF, 45 pp.]. https://assets.claude.com/fafb3d4237f9b53fe114fef4fb5109b9cf5b5e60.pdf",
+   "expected": {
+    "authors": [],
+    "et_al": false,
+    "year": 2026,
+    "year_label": "2026, November 5",
+    "title": "Appendix to \"AI for Scientific Discovery: How Researchers Use Claude\"",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [
+     "no authors"
+    ],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "quoted_title_after_author",
+   "raw": "Luebbert, L. \"Paving the way for agents in biology.\" Anthropic Science blog, 8 June 2026. <https://www.anthropic.com/research/agents-in-biology>",
+   "expected": {
+    "authors": [
+     "Luebbert, L."
+    ],
+    "et_al": false,
+    "year": 2026,
+    "year_label": "8 June 2026",
+    "title": "Paving the way for agents in biology",
+    "container": "Anthropic Science blog",
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "author_groups_semicolons",
+   "raw": "Dehaene, S., and Naccache, L.; Butlin, P., Shiller, D., Plunkett, D., and Long, R.; Nanda, N. (2026). *External commentary on Verbalizable Representations Form a Global Workspace in Language Models* [53-page PDF of invited commentaries]. https://www-cdn.anthropic.com/files/4zrzovbb/website/cc4be2488d65e54a6ed06492f8968398ddc18ebe.pdf. Read in part: each commentary's summary and main claims, and Nanda's replication section.",
+   "expected": {
+    "authors": [
+     "Dehaene, S.",
+     "Naccache, L.",
+     "Butlin, P.",
+     "Shiller, D.",
+     "Plunkett, D.",
+     "Long, R.",
+     "Nanda, N."
+    ],
+    "et_al": false,
+    "year": 2026,
+    "year_label": "2026",
+    "title": "External commentary on Verbalizable Representations Form a Global Workspace in Language Models",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "edited_by",
+   "raw": "Goel, P., Gurnee, W., Wang, R., and Batson, J.; edited by Kamath, H. (2025). Interpreting Harm Pressure in Multiple-Choice Question Settings. In Circuits Updates – November 2025. Transformer Circuits Thread. https://transformer-circuits.pub/2025/november-update/index.html (undated on the page; dated 26 November 2025 in the site index's markup)",
+   "expected": {
+    "authors": [
+     "Goel, P.",
+     "Gurnee, W.",
+     "Wang, R.",
+     "Batson, J."
+    ],
+    "et_al": false,
+    "year": 2025,
+    "year_label": "2025",
+    "title": "Interpreting Harm Pressure in Multiple-Choice Question Settings",
+    "container": "Circuits Updates – November 2025. Transformer Circuits Thread",
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "several_works_note",
+   "raw": "Zhang, Y., et al. (2024), Persistent pre-training poisoning of LLMs (arXiv:2410.13722); Carlini, N., et al. (2023), Poisoning web-scale training datasets is practical (arXiv:2302.10149); and Hoffmann, J., et al. (2022), Training compute-optimal large language models (arXiv:2203.15556) are cited as the paper describes them and were not read for this note.",
+   "expected": {
+    "authors": [
+     "Zhang, Y."
+    ],
+    "et_al": true,
+    "year": null,
+    "year_label": null,
+    "title": null,
+    "container": null,
+    "container_type": null,
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": "2410.13722",
+    "read_status": "not read",
+    "problems": [
+     "no year"
+    ],
+    "kind": "note"
+   }
+  },
+  {
+   "category": "several_works_note_2",
+   "raw": "Acemoglu (2024), Aghion, Jones and Jones, Filippucci, Gal and Schief (2024), and the randomized trials are cited in the note and were not read for this note.",
+   "expected": {
+    "authors": [],
+    "et_al": false,
+    "year": null,
+    "year_label": null,
+    "title": null,
+    "container": null,
+    "container_type": null,
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": "not read",
+    "problems": [
+     "no year"
+    ],
+    "kind": "note"
+   }
+  },
+  {
+   "category": "discussion_note",
+   "raw": "Companion post and discussion, LessWrong and Alignment Forum, 8 April 2025, with comments by nostalgebraist (8 April 2025), Grace Kind (9 April 2025), Guillaume Martres (11 April 2025) and Evan Hubinger (15 April 2025). https://www.lesswrong.com/posts/Fr4QsQT52RFKHvCAH/alignment-faking-revisited-improved-classifiers-and-open",
+   "expected": {
+    "authors": [],
+    "et_al": false,
+    "year": null,
+    "year_label": null,
+    "title": null,
+    "container": null,
+    "container_type": null,
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [
+     "no year"
+    ],
+    "kind": "note"
+   }
+  },
+  {
+   "category": "mailing_list_thread",
+   "raw": "pqc-forum thread \"HAWK-n Key Recovery Reduces to SVP in Dimension n/2 + 1\", NIST mailing list, from 28 July 2026. https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/2r2u6SbHun4. Messages through 31 July read, including those by S. Weis, D. Apon and H. Luo (28 July), L. Ducas for the HAWK team (29 July), and G. Mureau and A. Pellet-Mary via D. Robert (31 July); later messages not read.",
+   "expected": {
+    "authors": [],
+    "et_al": false,
+    "year": 2026,
+    "year_label": "28 July 2026",
+    "title": "pqc-forum thread \"HAWK-n Key Recovery Reduces to SVP in Dimension n/2 + 1\", NIST mailing list, from 28 July 2026",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": "not read",
+    "problems": [
+     "no authors"
+    ],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "quoted_word_in_title",
+   "raw": "Spearman, C. (1904). \"General intelligence,\" objectively determined and measured. *The American Journal of Psychology*, 15(2), 201–292. https://doi.org/10.2307/1412107",
+   "expected": {
+    "authors": [
+     "Spearman, C."
+    ],
+    "et_al": false,
+    "year": 1904,
+    "year_label": "1904",
+    "title": "\"General intelligence,\" objectively determined and measured",
+    "container": "The American Journal of Psychology",
+    "container_type": "journal",
+    "volume": "15",
+    "issue": "2",
+    "pages": "201–292",
+    "edition": null,
+    "locator": null,
+    "doi": "10.2307/1412107",
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  }
+ ]
+}

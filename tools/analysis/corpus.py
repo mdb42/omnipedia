@@ -61,6 +61,21 @@ REFERENCES_TITLES = {'references'}
 CORRECTIONS = re.compile(r'^corrections?\b', re.I)
 
 
+_APP_MODULES = {}
+
+
+def load_app_module(name, repo=REPO):
+    """app/<name>.py as a module, without importing the `app` package (which
+    would build the whole site). Loaded once per process."""
+    key = (name, str(Path(repo).resolve()))
+    if key not in _APP_MODULES:
+        spec = importlib.util.spec_from_file_location(f'omnipedia_app_{name}', Path(repo) / 'app' / f'{name}.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _APP_MODULES[key] = module
+    return _APP_MODULES[key]
+
+
 def load_wiki_module(repo=REPO):
     """app/wiki.py as a module, without importing the `app` package."""
     spec = importlib.util.spec_from_file_location('omnipedia_app_wiki', Path(repo) / 'app' / 'wiki.py')
@@ -118,39 +133,12 @@ def fenced_blocks(body, w):
 def references_block(body_masked_code, body):
     """The raw entries of the References section, read from the Markdown.
 
-    Returns (heading, entries) where heading is the h2 text found (None when
-    absent) and each entry is {'raw', 'line', 'kind', 'subsection'}: kind is
-    'item' for a list item, 'text' for a loose paragraph. Continuation lines
-    of an item are joined to it with a space."""
-    lines_m = body_masked_code.split('\n')
-    lines = body.split('\n')
-    heading, entries, inside, sub, current = None, [], False, None, None
-    for i, (lm, line) in enumerate(zip(lines_m, lines)):
-        h = _HEADING_MD.match(lm)
-        if h and len(h.group(1)) <= 2:
-            if inside:
-                break
-            if h.group(2).strip().lower() in REFERENCES_TITLES:
-                heading, inside = h.group(2).strip(), True
-            continue
-        if not inside:
-            continue
-        if h:
-            sub, current = h.group(2).strip(), None
-            continue
-        if not line.strip():
-            current = None
-            continue
-        item = _LIST_ITEM.match(line)
-        if item and not line.startswith('    '):
-            current = {'raw': item.group(1).strip(), 'line': i + 1, 'kind': 'item', 'subsection': sub}
-            entries.append(current)
-        elif current is not None:
-            current['raw'] += ' ' + line.strip()
-        else:
-            current = {'raw': line.strip(), 'line': i + 1, 'kind': 'text', 'subsection': sub}
-            entries.append(current)
-    return heading, entries
+    This is the site's own reader (app/bibliography.py, references_block), so
+    the corpus and the bibliography always see the same entries. Returns
+    (heading, entries) where heading is the h2 text found (None when absent)
+    and each entry is {'raw', 'line', 'kind', 'subsection'}: kind is 'item'
+    for a list item, 'text' for a loose paragraph."""
+    return load_app_module('bibliography').references_block(body_masked_code, body)
 
 
 # ---------------------------------------------------------------- HTML side
