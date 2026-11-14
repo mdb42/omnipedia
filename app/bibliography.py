@@ -73,9 +73,24 @@ def mask_code(body):
     never spans lines). Same length and lines as the body."""
     if '`' not in body:
         return body
+    lines = body.split('\n')
+    out = lines[:]
     if '```' in body:
-        body = _FENCE.sub(_blank, body)
-    return re.sub(r'^#.*', lambda m: _INLINE_CODE.sub(_blank, m.group(0)), body, flags=re.M)
+        # A line-by-line equivalent of _FENCE: a fence opens on a line starting
+        # with ``` and closes on the next such line; an unclosed fence masks nothing.
+        start = None
+        for i, line in enumerate(lines):
+            if line.startswith('```'):
+                if start is None:
+                    start = i
+                else:
+                    for j in range(start, i + 1):
+                        out[j] = FILL * len(lines[j])
+                    start = None
+    for i, line in enumerate(out):
+        if line.startswith('#') and '`' in line:
+            out[i] = _INLINE_CODE.sub(_blank, line)
+    return '\n'.join(out)
 
 
 def references_block(body_masked_code, body):
@@ -89,7 +104,9 @@ def references_block(body_masked_code, body):
     lines = body.split('\n')
     heading, entries, inside, sub, current = None, [], False, None, None
     for i, (lm, line) in enumerate(zip(lines_m, lines)):
-        h = _HEADING_MD.match(lm)
+        h = _HEADING_MD.match(lm) if lm.startswith('#') else None
+        if not inside and not h:
+            continue
         if h and len(h.group(1)) <= 2:
             if inside:
                 break
@@ -773,15 +790,18 @@ class Bibliography:
         parse = parse or parse_entry
         self.articles = articles
         self.entries, self.notes, self.errors, self.page_refs = [], [], [], {}
+        parsed = {}
         for slug in sorted(articles):
             body = articles[slug]['body']
-            if 'references' not in body.lower():
+            if 'eferences' not in body and 'EFERENCES' not in body:
                 continue
             heading, raw_entries = references_block(mask_code(body), body)
             refs = []
             for i, r in enumerate(raw_entries):
                 try:
-                    rec = parse(r['raw'])
+                    if r['raw'] not in parsed:  # many entries repeat across pages
+                        parsed[r['raw']] = parse(r['raw'])
+                    rec = {k: list(v) if isinstance(v, list) else v for k, v in parsed[r['raw']].items()}
                 except Exception as exc:  # one bad entry must not take the bibliography down
                     log.exception('bibliography: could not parse %s line %s', slug, r['line'])
                     rec = {'raw': r['raw'], 'kind': 'error', 'error': repr(exc)}
