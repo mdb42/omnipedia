@@ -1,4 +1,5 @@
-"""Apply the SQL migrations in tools/db/migrations/ to the Azure SQL database, in order.
+"""Apply the SQL migrations in tools/db/migrations/ to the Azure SQL database, in order
+(or to the database in DB_URL, e.g. a local SQL Server; see common.py).
 
     .venv\\Scripts\\python.exe tools\\db\\migrate.py            # show applied and pending migrations
     .venv\\Scripts\\python.exe tools\\db\\migrate.py --apply    # apply every pending migration

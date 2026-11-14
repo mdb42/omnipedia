@@ -87,6 +87,13 @@ Personal site (Flask) hosted on Azure App Service as `Omniverse`.
     `restore.py` (into an empty schema, verified row by row), `migrate.py` (numbered T-SQL files in
     `migrations/`, recorded in `meta.schema_migrations`). Back up before any migration that drops data.
     Markdown in git stays the source of truth; schema draft in `docs/db-schema-draft.md`.
+    `load.py` reconciles `content.*` from the pages at a commit (parsed by `app/wiki.py`, history from
+    `git log --follow`; retiring over 5% of pages needs `--allow-mass-retire`). Every page has a uid in
+    `app/content/pages.lock.json`: after adding pages run `python tools/db/update_page_lock.py` (CI checks
+    it); rename a page by adding the old slug to `SLUG_ALIASES` and rerunning it; retire a removed page with
+    `--retire SLUG`. `DB_URL` (env) points every tool at another database and skips `.env`;
+    `common.local_url('name')` builds one for local SQL Server Express. `test_load.py` runs the loader's
+    acceptance tests on a throwaway local database (skipped without one, as in CI). Never test against Azure.
   - `tools/vault/` — scripts that maintain the Obsidian vault. Vault locations live in
     `tools/vault/vault_paths.py`; update it if the vault is reorganized.
   - `tools/analysis/` — content analysis over all pages (corpus model, inventory, link graph,
