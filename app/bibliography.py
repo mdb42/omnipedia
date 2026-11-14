@@ -240,25 +240,34 @@ def parse_entry(raw):
            'pages': None, 'edition': None, 'locator': None, 'doi': None, 'arxiv': None,
            'urls': [], 'notes': [], 'read_status': None, 'kind': 'reference', 'problems': []}
     text = raw.strip()
-    if _NOTE_ENTRY.search(text) and not _YEAR_PAREN.search(text[:300]):
+    # The substring tests below only skip regexes that cannot match (they are much cheaper).
+    lower = raw.lower()
+    if not _YEAR_PAREN.search(text[:300]) and _NOTE_ENTRY.search(text):
         rec['kind'] = 'note'
-    urls = [u for _, u in _MDLINK.findall(text)]
-    text = _MDLINK.sub(r'\1', text)
-    urls += [_strip_url_punct(u) for u in _URL.findall(text)]
+    urls = []
+    if '](' in text:
+        urls = [u for _, u in _MDLINK.findall(text)]
+        text = _MDLINK.sub(r'\1', text)
+    if '/' in text:
+        urls += [_strip_url_punct(u) for u in _URL.findall(text)]
     rec['urls'] = sorted(set(urls), key=urls.index)
-    m = _DOI.search(raw)
+    m = _DOI.search(raw) if 'doi' in lower else None
     if m:
         rec['doi'] = _strip_url_punct(m.group(1)).lower()
-    m = _ARXIV.search(raw)
+    m = _ARXIV.search(raw) if 'arxiv' in lower else None
     if m:
         rec['arxiv'] = m.group(1)
-    rec['notes'] = [n.strip('() ') for n in _NOTE_PHRASES.findall(text)]
+    phrases = '(' in text or 'visited' in lower or 'accessed' in lower or 'retrieved' in lower
+    rec['notes'] = [n.strip('() ') for n in _NOTE_PHRASES.findall(text)] if phrases else []
     for status, pat in _READ_NOTES:
         if pat.search(text):
             rec['read_status'] = status
             break
-    body = _URL.sub(' ', re.sub(r'\bdoi:\s*\S+', ' ', text, flags=re.I))
-    body = _NOTE_PHRASES.sub(' ', body)  # "(not read ...)", "(cited by ...)" are notes, not title text
+    body = re.sub(r'\bdoi:\s*\S+', ' ', text, flags=re.I) if 'doi' in lower else text
+    if '/' in body:
+        body = _URL.sub(' ', body)
+    if phrases:
+        body = _NOTE_PHRASES.sub(' ', body)  # "(not read ...)", "(cited by ...)" are notes, not title text
     body = re.sub(r'\s+', ' ', body).strip()
 
     # Authors and year.
