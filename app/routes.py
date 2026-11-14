@@ -248,7 +248,8 @@ def bibliography_index():
     years = sorted({w['year'] for w in all_works if w['year']}, reverse=True)
     return render_template('bibliography/index.html', works=shown, total=len(works), all_total=len(bibliography.works),
                            params=params, page=page, pages=pages, types=types, years=years,
-                           type_labels=bib.TYPE_LABELS, sorts=BIB_SORTS, bib=bibliography)
+                           type_labels=bib.TYPE_LABELS, sorts=BIB_SORTS, bib=bibliography,
+                           verified_total=sum(map(bib.work_is_indexable, all_works)))
 
 
 def _rendering_html(raw):
@@ -274,6 +275,7 @@ def bibliography_work(wid):
     return render_template('bibliography/work.html', work=work, citations=citations, variants=variants,
                            notes=notes, type_label=bib.TYPE_LABELS.get(work['container_type'], 'Other'),
                            indexable=bib.work_is_indexable(work), bibtex=bib.biblatex(work),
+                           lookup_label=bib.LOOKUP_LABELS.get(work['verification'], ''),
                            url=bib.primary_url(work))
 
 
@@ -302,7 +304,7 @@ def bibliography_bib():
         return _bib_unavailable()
     head = (f'% omnipedia.tech bibliography: every work cited on the site ({len(bibliography.works)} works).\n'
             f'% BibLaTeX; citation keys are the work ids of {SITE}/bibliography/<id>. Records are\n'
-            '% derived from the pages\' References sections and not yet verified against the sources.\n\n')
+            '% derived from the pages\' References sections; each work page says whether it was verified.\n\n')
     return _bibtex_response(head + bibliography.biblatex_all(), 'omnipedia.bib')
 
 
@@ -380,7 +382,8 @@ def _work_summary(w):
     return {'id': w['id'], 'url': f"{SITE}/bibliography/{w['id']}", 'title': w['title'], 'authors': w['authors'],
             'et_al': w['et_al'], 'year': w['year'], 'type': w['container_type'], 'container': w['container'],
             'doi': w['doi'], 'arxiv': w['arxiv'], 'cited_by': len(w['citing_pages']),
-            'our_notes': [SITE + wiki.get(s)['url'] for s in w['notes']], 'verification': w['verification']}
+            'our_notes': [SITE + wiki.get(s)['url'] for s in w['notes']], 'verification': w['verification'],
+            'verified': bib.work_is_indexable(w)}
 
 
 @app.route('/api/bibliography')
@@ -416,6 +419,8 @@ def api_work(wid):
                        for v in w['variants']],
         'disagreements': w['field_values'],
         'overrides': w.get('overrides', []),
+        'lookup': w.get('lookup'),
+        'from_lookup': w.get('enriched', {}),
         'csl': bib.csl_json(w),
         'biblatex': bib.biblatex(w),
     })
@@ -434,7 +439,11 @@ _WORK_SUMMARY = {'type': 'object', 'properties': {
     'container': {'type': ['string', 'null']}, 'doi': {'type': ['string', 'null']},
     'arxiv': {'type': ['string', 'null']}, 'cited_by': {'type': 'integer', 'description': 'Number of citing pages.'},
     'our_notes': {'type': 'array', 'items': {'type': 'string'}, 'description': 'Our reading notes on the work.'},
-    'verification': {'type': 'string', 'enum': ['unverified', 'verified']}}}
+    'verification': {'type': 'string', 'enum': ['unverified', *bib.LOOKUP_STATUSES],
+                     'description': 'Lookup status: verified (identifier resolves and matches), matched-by-title, '
+                                    'mismatch, needs-review, not-found, or for web pages url-ok, url-dead, url-unknown.'},
+    'verified': {'type': 'boolean', 'description': 'Whether the work was found in an open index with a matching '
+                                                   'title, year and first author.'}}}
 _PASSAGE = {'type': 'object', 'properties': {
     'heading': {'type': 'string'}, 'url': {'type': 'string'}, 'text': {'type': 'string'}}}
 
@@ -493,8 +502,8 @@ OPENAPI = {
             'operationId': 'listWorks',
             'summary': 'List the works (papers, books, web pages) cited by the site, filtered and sorted.',
             'description': ('Every work cited in the References sections of the site\'s pages, one record per '
-                            'work. Records are derived from those sections and not yet verified against the '
-                            'sources ("verification": "unverified").'),
+                            'work. Records are derived from those sections and checked against open indexes '
+                            '(OpenAlex, Crossref, arXiv); "verification" gives the result.'),
             'parameters': [
                 {'name': 'q', 'in': 'query', 'required': False, 'schema': {'type': 'string', 'maxLength': 200},
                  'description': 'Words that must all appear in the authors, title or venue.'},

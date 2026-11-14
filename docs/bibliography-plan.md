@@ -154,3 +154,17 @@ Adopted; these override the sections above where they differ.
 4. What should the reading queue rank by, beyond co-citation count?
 5. Anything Wikipedia (citation templates, "citation needed"), arXiv, Zotero or Semantic Scholar does
    that we should copy, and anything to avoid?
+
+## Stage 2 built: lookup (Nov 14)
+
+`tools/bibliography/lookup.py` resolves DOIs and arXiv ids (free single-work calls to OpenAlex, with
+Crossref, the doi.org handle service and the arXiv API as fallbacks), searches titles of books, articles,
+proceedings, chapters, theses and preprints without identifiers (OpenAlex while the daily budget lasts,
+then Crossref and arXiv), and checks website URLs. Matching is strict: title similarity at least 0.9 (with
+the same numbers in both titles), year within one, same first-author surname. Results go to
+`app/content/bibliography/enrichment.json`. `app/bibliography.py` shows each work's status. It applies the
+canonical title, year, venue and identifiers only to works verified through their own identifier: a
+title-search match makes a page indexable but does not rewrite the record. Raw responses are cached in
+`tools/bibliography/cache/` and the owner's report goes to `tools/bibliography/out/lookup-report.md`
+(both gitignored). Tests: `tools/bibliography/test_lookup.py`. The verified answer on OpenAlex: a free
+key is required ($1/day; single works free, searches $0.001).

@@ -22,7 +22,7 @@
             <span class="tag">{{ type_label }}</span>
             <span class="tag">{{ work.year or 'n.d.' }}</span>
             <span class="tag">cited on {{ work.citing_pages|length }} page{{ '' if work.citing_pages|length == 1 else 's' }}</span>
-            <span class="tag" title="Whether this record has been checked against the published source">{{ work.verification }}</span>
+            <span class="tag" title="{{ lookup_label }}">{{ work.verification }}</span>
         </div>
     </header>
 
@@ -41,7 +41,17 @@
             {% if work.arxiv %}<dt>arXiv</dt><dd><a href="https://arxiv.org/abs/{{ work.arxiv }}" rel="noopener">arXiv:{{ work.arxiv }}</a></dd>{% endif %}
             {% if work.urls %}<dt>Links</dt><dd>{% for u in work.urls %}<a class="bib-url" href="{{ u if u.startswith('http') else 'https://' ~ u }}" rel="noopener">{{ u }}</a>{% if not loop.last %}<br>{% endif %}{% endfor %}</dd>{% endif %}
             <dt>Our note</dt><dd>{% if notes %}{% for n in notes %}<a href="{{ n.url }}">{{ n.title }}</a>{% if not loop.last %}; {% endif %}{% endfor %}{% else %}none yet{% endif %}</dd>
-            <dt>Verification</dt><dd>{{ work.verification }}: drawn from the pages as written, not yet checked against the source</dd>
+            <dt>Verification</dt><dd>{{ work.verification }}: {{ lookup_label }}{% set lk = work.lookup %}{% if lk %}
+                {%- if lk.source and lk.source != 'url' %} (checked against {{ {'openalex': 'OpenAlex', 'crossref': 'Crossref', 'arxiv': 'arXiv'}.get(lk.source, lk.source) }}{% if lk.fetched %}, {{ lk.fetched }}{% endif %}){% endif %}.
+                {%- if lk.identifiers %}{% set ids = lk.identifiers %}<br>Identifiers found:
+                    {% for key, label, href in [('openalex', 'OpenAlex ', 'https://openalex.org/'), ('doi', 'DOI ', 'https://doi.org/'), ('arxiv', 'arXiv:', 'https://arxiv.org/abs/')] if ids[key] %}<a href="{{ href }}{{ ids[key] }}" rel="noopener">{{ label }}{{ ids[key] }}</a>{% if not loop.last %} · {% endif %}{% endfor %}
+                {%- endif %}
+                {%- if lk.canonical and work.verification in ('mismatch', 'needs-review') %}<br>The record found: {{ lk.canonical.first_author or 'no author' }} ({{ lk.canonical.year or 'n.d.' }}). {{ lk.canonical.title }}{% if lk.canonical.venue %}. <em>{{ lk.canonical.venue }}</em>{% endif %}.{% endif %}
+                {%- if lk.discrepancy and lk.discrepancy.problems %}<br>Differences: {{ lk.discrepancy.problems | join('; ') }}.{% endif %}
+                {%- if lk.notes %}<br>Notes: {{ lk.notes | join('; ') }}.{% endif %}
+                {%- for u in lk.urls or [] %}<br>{{ u.url }}: {{ u.detail }}{% if u.final_url and u.final_url != u.url %} (now {{ u.final_url }}){% endif %}, checked {{ u.checked }}{% endfor %}
+                {%- endif %}</dd>
+            {% if work.enriched %}<dt>From the lookup</dt><dd>{{ work.enriched | list | join(', ') }} (the pages' own wording is under "As cited" below)</dd>{% endif %}
             <dt>Id</dt><dd><code>{{ work.id }}</code></dd>
         </dl>
         {% if work.field_values %}
