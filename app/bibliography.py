@@ -145,23 +145,46 @@ _PERSONAL_AUTHORS = re.compile(rf"^{_NAME}(?:,? (?:and |& )?{_NAME})*(?:,? et al
 _EDITORS = re.compile(r'\s*\((?:Eds?|eds?)\.\)')
 _ITALIC = re.compile(r'(?<![*\w])\*(?!\s)([^*]+?)(?<!\s)\*(?![*\w])')
 _VOLUME = re.compile(r'^\s*,?\s*(?P<volume>\d+)(?:\((?P<issue>[^)]+)\))?(?:,\s*(?:pp?\.\s*)?(?P<pages>[A-Za-z]?\d+(?:\s*[–—-]\s*[A-Za-z]?\d+)?))?')
-_PAGES = re.compile(r'(?:pp?\.\s*)?\b(\d+\s*[–-]\s*\d+)\b')
+_PAGES = re.compile(r'(?:pp?\.\s*)?(?<![\w-])(\d+\s*[–-]\s*\d+)\b')
 _EDITION = re.compile(r'\(?(\d+(?:st|nd|rd|th)|annual|revised) ed(?:ition|\.)\)?', re.I)
 _LOCATOR = re.compile(r'(?:\b(?:chapters?|ch\.|sections?|sec\.|appendix|appendices|pp?\.)\s*§?(?:[\d]|[IVXA-H]\b)[\w.§]*(?:\s*(?:,|and|to|[–-])\s*§?\d[\w.§]*)*|§\s?[\d.]+(?:\s*(?:,|and|to|[–-])\s*§?\s?[\d.]+)*)', re.I)
 _NOTE_LABEL = re.compile(r'^(?:[A-Z][\w\' ]{0,40}):\s')
-_PROCEEDINGS = re.compile(r'proceedings|conference|workshop|symposium|companion|\bICML\b|NeurIPS|\bGECCO\b|\bACL\b|\bSIGIR\b|\bCIKM\b|\bTREC\b', re.I)
+_PROCEEDINGS = re.compile(r'proceedings|conference|workshop|symposium|companion|\bICML\b|NeurIPS|\bGECCO\b|\bACL\b|\bSIGIR\b|\bCIKM\b|\bTREC\b|Advances in Neural Information Processing|\bICLR\b|Learning Representations|\bAAAI\b|\bIJCAI\b|\bEMNLP\b|\bNAACL\b|\bCOLM\b|\bCVPR\b|\bKDD\b|Findings of the', re.I)
 _PUBLISHER = re.compile(r'\b(?:Press|Springer|Wiley|Publishers?|Cengage|Pearson|Elsevier|MIT|Reilly|Addison|Prentice|Chapman|CRC|Norton|Freeman|McGraw|Dover|Academic)\b')
 _READ_NOTES = [
     ('not read', re.compile(r'\bnot (?:been )?read\b|\bnot consulted\b|\bunread\b', re.I)),
     ('abstract only', re.compile(r'\babstract only\b|\bonly the abstract\b', re.I)),
     ('secondary', re.compile(r'\bas (?:quoted|cited|described|reported) (?:by|in)\b|\bquoted (?:by|in)\b|\bcited (?:by|in|via)\b|\bsecondary source\b', re.I)),
 ]
-_NOTE_PHRASES = re.compile(r'\((?:[^()]*\b(?:not read|abstract only|quoted|cited|visited|accessed|retrieved|via)\b[^()]*)\)|\b(?:visited|accessed|retrieved) [A-Z][a-z]+ \d{4}', re.I)
+_NOTE_PHRASES = re.compile(r'\((?:[^()]*\b(?:not read|abstract only|quoted|cited|visited|accessed|retrieved|via)\b[^()]*)\)|\b(?:visited|accessed|retrieved) [A-Z][a-z]+ \d{4}|\(read (?:on )?\d{1,2} [A-Z][a-z]+ \d{4}\)|\bread (?:on )?\d{1,2} [A-Z][a-z]+ \d{4}', re.I)
 # Entries that describe the reference list rather than cite a work.
 _NOTE_ENTRY = re.compile(r"^[A-Z][^:()*\[`.]{0,70}:\s|"  # "Code for this article: ...", "Dataset: ..."
                          r"\bcited (?:above|in the (?:post|paper|report|card))\b|"
                          r"\bnot (?:read|reviewed) for this note\b|"
                          r"\bare listed in (?:full in )?the\b|\bas the (?:paper|report|post|card|update) describes (?:them|it)\b", re.I)
+# Entries that are notes whatever else they contain: other copies of the cited work
+# (crossposts, archive captures) and labelled links ("Code: ...", "Research plan linked from the post: ...").
+_CROSSPOST = re.compile(r'\bcross-?post\b', re.I)
+_NOTE_ALWAYS = re.compile(r'^the same (?:post|page|paper|article|note)\b|\bcaptures? of the same\b|'
+                          r'^(?:internet archive|wayback machine)\W{0,3}captures? of\b|'
+                          r'^[a-z][\w ]{0,40}\blinked from the (?:post|paper|page|article)\b|'
+                          r'^(?:lesswrong|alignment forum)[\w ]{0,20} discussion of the (?:post|paper|article)\b|'
+                          r'^(?:code|data|dataset|repository|source|scan|slides|video|transcript)s?(?: for [^:]{0,40})?:\s', re.I)
+# A title before the year or with no author: "*Title*. (2024, November)." or "\"Title.\" Blog, 23 September 2026."
+_LEAD_TITLE = re.compile(r'^(?:\*(?P<t>[^*]{3,300})\*[.,]\s*(?=\((?:\d{1,2} )?(?:[A-Z][a-z]+\.? )?(?:1[5-9]|20)\d{2})'
+                         r'|"(?P<q>[^"]{3,300})"[.,]?\s+(?=[A-Z]))')
+_DATE = re.compile(r'\b(?:\d{1,2} )?(?:January|February|March|April|May|June|July|August|September|October|'
+                   r'November|December) (?:1[5-9]|20)\d{2}\b')
+_AUTOLINK = re.compile(r'<(https?://[^>\s]+)>')
+URL_MARK = '\x03'
+# Sentences after the venue that describe our use of the source, not the source.
+_NOTE_SENTENCE = re.compile(r'(?:^|(?<=[.;]))\s*(?:Cited|Not read|Read|Checked|Consulted|See|Quoted|Used|Sections?|PDF|'
+                            r'Abstract|Originally|First published|Accessed|Retrieved)\b.*$', re.S)
+# EU legislation: the issuing body is the author.
+_LEGISLATION = re.compile(r'^(?:Regulation|Directive|Decision) \((?:EU|EC|EEC)\) (?:No )?(?P<year>(?:19|20)\d{2})/\d+ '
+                          r'of the (?P<body>European Parliament and of the Council|Council|Commission)\b')
+_LEGISLATORS = {'European Parliament and of the Council': 'European Parliament and Council of the European Union',
+                'Council': 'Council of the European Union', 'Commission': 'European Commission'}
 STOP_TITLE = {'a', 'an', 'the', 'of', 'and', 'on', 'in', 'for', 'to', 'with'}
 
 
@@ -211,7 +234,8 @@ def split_authors(text):
     t = re.sub(r',?\s+(?:and|&)\s+', ', ', t)
     parts = [p.strip() for p in t.split(',') if p.strip()]
     out, i = [], 0
-    initials = re.compile(r'^(?:[A-Z][a-z]?\.(?:[ -]?[A-Z][a-z]?\.)*|[A-Z]{1,3})$')
+    initials = re.compile(r'^(?:[A-Z][a-z]?\.(?:[ -]?[A-Z][a-z]?\.)*(?: (?:von|van|de|der|den|da|di|du|le|la|dos|del))*'
+                          r'|[A-Z]{1,3})$')
     while i < len(parts):
         if i + 1 < len(parts) and initials.match(parts[i + 1]):
             out.append(f'{parts[i]}, {parts[i + 1]}')
@@ -240,10 +264,18 @@ def parse_entry(raw):
            'pages': None, 'edition': None, 'locator': None, 'doi': None, 'arxiv': None,
            'urls': [], 'notes': [], 'read_status': None, 'kind': 'reference', 'problems': []}
     text = raw.strip()
+    if '<http' in text:
+        text = _AUTOLINK.sub(r'\1', text)  # <https://...> autolinks
     # The substring tests below only skip regexes that cannot match (they are much cheaper).
     lower = raw.lower()
-    if not _YEAR_PAREN.search(text[:300]) and _NOTE_ENTRY.search(text):
+    if _NOTE_ALWAYS.search(text) or not _YEAR_PAREN.search(text[:300]) and _NOTE_ENTRY.search(text):
         rec['kind'] = 'note'
+    elif 'ross' in lower:
+        # A crosspost of the cited work is another copy of it, not a work (a comment on one is).
+        u = _URL.search(text)
+        head = text[:u.start()] if u else text
+        if _CROSSPOST.search(head) and not re.search(r'\bcomments? on\b', head, re.I):
+            rec['kind'] = 'note'
     urls = []
     if '](' in text:
         urls = [u for _, u in _MDLINK.findall(text)]
@@ -257,7 +289,7 @@ def parse_entry(raw):
     m = _ARXIV.search(raw) if 'arxiv' in lower else None
     if m:
         rec['arxiv'] = m.group(1)
-    phrases = '(' in text or 'visited' in lower or 'accessed' in lower or 'retrieved' in lower
+    phrases = '(' in text or 'visited' in lower or 'accessed' in lower or 'retrieved' in lower or 'read ' in lower
     rec['notes'] = [n.strip('() ') for n in _NOTE_PHRASES.findall(text)] if phrases else []
     for status, pat in _READ_NOTES:
         if pat.search(text):
@@ -265,7 +297,7 @@ def parse_entry(raw):
             break
     body = re.sub(r'\bdoi:\s*\S+', ' ', text, flags=re.I) if 'doi' in lower else text
     if '/' in body:
-        body = _URL.sub(' ', body)
+        body = _URL.sub(f' {URL_MARK} ', body)  # marks where a URL stood: what follows it is not title or venue
     if phrases:
         body = _NOTE_PHRASES.sub(' ', body)  # "(not read ...)", "(cited by ...)" are notes, not title text
     body = re.sub(r'\s+', ' ', body).strip()
@@ -273,7 +305,22 @@ def parse_entry(raw):
     # Authors and year.
     rest = None
     m = _YEAR_PAREN.search(body)
-    if m and '*' not in body[:m.start()].strip().strip('*') and 0 < m.start() < 3000:
+    lead_title = _LEAD_TITLE.match(body)  # "*Title*. (2024)." or "\"Title.\" Blog, 23 September 2026."
+    if lead_title:
+        authors_text = None
+        rec['title'] = (lead_title.group('t') or lead_title.group('q')).strip(' .')
+        rest = body[lead_title.end():].strip(' .,')
+        ym = _YEAR_PAREN.match(rest) or _DATE.search(rest)
+        if ym:
+            rec['year_label'] = (ym.group('yp') if 'yp' in ym.groupdict() else ym.group(0)).strip()
+            rec['year'] = int(re.search(r'(?:1[5-9]|20)\d{2}', rec['year_label']).group(0))
+            if ym.re is _YEAR_PAREN:
+                rest = rest[ym.end():]
+            else:
+                rest = rest[:ym.start()] + rest[ym.end():]
+        else:
+            rec['problems'].append('no year')
+    elif m and '*' not in body[:m.start()].strip().strip('*') and 0 < m.start() < 3000:
         authors_text = body[:m.start()].strip().strip('*')
         rest = body[m.end():].lstrip('.').strip()
         yp = m.group('yp').strip()
@@ -295,13 +342,44 @@ def parse_entry(raw):
                 authors_text = None
         rec['problems'].append('no year')
     if authors_text:
+        authors_text = ' '.join(authors_text.replace(URL_MARK, ' ').split())
         rec['et_al'] = bool(re.search(r'et al\.?$', authors_text.strip()))
-        rec['authors'] = split_authors(authors_text)
+        if rest is not None and not rest.replace(URL_MARK, ' ').strip(' .,;:') and not _PERSONAL_AUTHORS.match(authors_text):
+            # Nothing after the name: the "author" is the title of an unsigned page or
+            # repository ("MAMUBench code release, commit b6c2f75 (9 October 2026).").
+            title, _, after = authors_text.partition('. ')
+            rec['title'] = title.strip(' .,')
+            rec['container'] = after.strip(' .,;') or None
+            rec['container_type'] = 'website' if rec['urls'] else 'other'
+            rest = ''
+        else:
+            rec['authors'] = split_authors(authors_text)
 
     if rest is None or rec['kind'] == 'note':
         rec['kind'] = 'note'
         return rec
-    _title_container(rest, rec)
+    if rec['title'] is None:
+        _title_container(rest, rec)
+    elif rest.replace(URL_MARK, ' ').strip(' .,;'):
+        head = rest.split(URL_MARK)[0].strip(' .,;')
+        if head and not rec['container']:
+            it = _ITALIC.search(head)
+            rec['container'] = (it.group(1) if it else head).strip(' .,')
+        rec['container_type'] = rec['container_type'] or ('website' if rec['urls'] else 'other')
+    else:
+        rec['container_type'] = rec['container_type'] or ('website' if rec['urls'] else 'other')
+    leg = _LEGISLATION.match(rec['title'] or '') if not rec['authors'] else None
+    if leg:
+        rec['authors'] = [_LEGISLATORS[leg.group('body')]]
+        d = re.search(r'\bof \d{1,2} [A-Z][a-z]+ ((?:19|20)\d{2})', rec['title'])
+        rec['year'] = int(d.group(1) if d else leg.group('year'))
+        rec['year_label'] = str(rec['year'])
+        rec['container_type'] = 'other'
+        rec['problems'] = [p for p in rec['problems'] if p != 'no year']
+    if rec['title']:
+        rec['title'] = rec['title'].replace(URL_MARK, ' ').strip()
+    if rec['container']:
+        rec['container'] = re.sub(r'\s+', ' ', rec['container'].replace(URL_MARK, ' ')).strip(' .,;') or None
     if not rec['authors']:
         rec['problems'].append('no authors')
     if not rec['title']:
@@ -310,8 +388,15 @@ def parse_entry(raw):
 
 
 def _title_container(rest, rec):
-    """Fill title, container and the numbers that follow it from the text after the year."""
-    rest = rest.strip()
+    """Fill title, container and the numbers that follow it from the text after the year.
+    Title and venue come from the text before the first URL; edition, pages and
+    locators may come from anywhere after the year."""
+    full = rest.replace(URL_MARK, ' ').strip()
+    head = rest.split(URL_MARK)[0].strip()
+    if not head.strip(' .,;:'):
+        head = full
+    after = full[len(head.replace(URL_MARK, ' ')):] if full.startswith(head) else ''
+    rest = head
     if '[Data set]' in rest or '[Dataset]' in rest:
         rec['container_type'] = 'dataset'
     it = _ITALIC.search(rest)
@@ -319,6 +404,8 @@ def _title_container(rest, rec):
         # *Book or page title*, then edition, locator, publisher.
         rec['title'] = it.group(1).strip()
         tail = rest[it.end():]
+        if rec['arxiv'] and not _PUBLISHER.search(tail) and not rec['container_type']:
+            rec['container'], rec['container_type'] = 'arXiv', 'preprint'
         rec['container_type'] = rec['container_type'] or (
             'website' if rec['urls'] and not _PUBLISHER.search(tail) else 'book')
         if re.search(r'\bthesis\b|\bdissertation\b', tail, re.I):
@@ -326,9 +413,9 @@ def _title_container(rest, rec):
     elif it:
         before = rest[:it.start()].strip()
         # "Title. In J. F. Miller (Ed.), *Book*": the title stops at "In".
-        in_clause = re.search(r'(?:^|[.,?!]\s+)In\b[^*]*$', before)
+        in_clause = re.search(r'(?:^|[.,?!]\s+)(?:Published in|In)\b[^*]*$', before)
         is_in = bool(in_clause)
-        rec['title'] = (before[:in_clause.start()] if in_clause else before).strip(' .,')
+        rec['title'] = re.split(r'\.\s+arXiv\b', before[:in_clause.start()] if in_clause else before)[0].strip(' .,')
         rec['container'] = it.group(1).strip()
         tail = rest[it.end():]
         v = _VOLUME.match(tail)
@@ -339,31 +426,38 @@ def _title_container(rest, rec):
                 rec['container_type'] = 'proceedings'
             elif is_in:
                 rec['container_type'] = 'chapter'
-            elif rec['volume']:
+            elif rec['volume'] or re.search(r'journal|transactions', rec['container'], re.I):
                 rec['container_type'] = 'journal'
             elif rec['urls']:
                 rec['container_type'] = 'website'
             else:
                 rec['container_type'] = 'journal' if re.search(r'journal|transactions|review|letters', rec['container'], re.I) else 'other'
     else:
-        parts = re.split(r'(?<=[a-z0-9)\]?!"])[.?!]\s+(?=[A-Z0-9"]|arXiv)', rest, maxsplit=1)
+        if 'arXiv' in rest:  # "Title. arXiv:2511.18397", also after a capitalised last word ("... in RL.")
+            parts = re.split(r'[.?!]?\s+(?=arXiv\b)', rest, maxsplit=1)
+            if len(parts) == 1 or re.search(r'(?<=[a-z0-9)\]?!"])[.?!]\s+(?=[A-Z0-9"])', parts[0]):
+                parts = re.split(r'(?<=[a-z0-9)\]?!"])[.?!]\s+(?=[A-Z0-9"]|arXiv)', rest, maxsplit=1)
+        else:
+            parts = re.split(r'(?<=[a-z0-9)\]?!"])[.?!]\s+(?=[A-Z0-9"])', rest, maxsplit=1)
         rec['title'] = parts[0].strip(' .')
         tail = parts[1] if len(parts) > 1 else ''
         if rec['arxiv'] or re.search(r'arXiv', tail):
             rec['container'], rec['container_type'] = 'arXiv', 'preprint'
-        elif tail.strip():
-            rec['container'] = tail.strip(' .')[:200]
-            rec['container_type'] = rec['container_type'] or ('website' if rec['urls'] else 'other')
+        elif _NOTE_SENTENCE.sub('', tail).strip(' .,;'):
+            rec['container'] = re.sub(r'^In\s+', '', _NOTE_SENTENCE.sub('', tail).strip(' .,;'))[:200]
+            rec['container_type'] = rec['container_type'] or (
+                'proceedings' if _PROCEEDINGS.search(rec['container']) else 'website' if rec['urls'] else 'other')
         else:
             rec['container_type'] = rec['container_type'] or ('website' if rec['urls'] else 'other')
+    full_tail = tail + ' ' + after
     if not rec['pages']:
-        p = _PAGES.search(tail if (it or rec['container']) else '')
+        p = _PAGES.search(full_tail if (it or rec['container']) else '')
         if p and rec['container_type'] in ('proceedings', 'chapter', 'journal'):
             rec['pages'] = p.group(1)
-    e = _EDITION.search(tail)
+    e = _EDITION.search(full_tail)
     if e:
         rec['edition'] = e.group(1)
-    loc = _LOCATOR.findall(tail)
+    loc = _LOCATOR.findall(full_tail)
     if loc:
         rec['locator'] = '; '.join(x.strip(' ,.') for x in loc)
     if rec['pages']:
@@ -436,8 +530,18 @@ def _most_common(values):
     return json.loads(best[0])
 
 
-def base_id(authors, year, title):
-    first = surname(authors[0]) if authors else 'anon'
+def site_name(urls):
+    """'github' for https://github.com/..., 'anthropic' for alignment.anthropic.com: names an unsigned work."""
+    for u in urls or []:
+        host = re.sub(r'^(?:https?://)?(?:www\.)?', '', u.lower()).split('/')[0]
+        labels = host.split('.')
+        if len(labels) >= 2:
+            return labels[-2]
+    return None
+
+
+def base_id(authors, year, title, urls=None):
+    first = surname(authors[0]) if authors else (site_name(urls) or 'anon')
     return '-'.join((_slug(first) or 'anon', str(year) if year else 'nd', _slug(title, 6) or 'untitled'))
 
 
@@ -461,7 +565,7 @@ def make_work(members):
             containers[container_key(m['container'])].add(m['container'])
     fields['container'] = sorted(min(v, key=len) for v in containers.values())
     return {
-        'base_id': base_id(authors, year, title),
+        'base_id': base_id(authors, year, title, [u for m in members for u in m['urls']]),
         'authors': authors, 'et_al': any(m['et_al'] and m['authors'] == authors for m in members),
         'year': year, 'title': title,
         'container': pick('container'), 'container_type': pick('container_type'),

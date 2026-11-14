@@ -24,7 +24,8 @@
     "read_status": null,
     "problems": [
      "no year"
-    ]
+    ],
+    "kind": "reference"
    }
   },
   {
@@ -50,7 +51,8 @@
     "read_status": null,
     "problems": [
      "no year"
-    ]
+    ],
+    "kind": "reference"
    }
   },
   {
@@ -76,7 +78,8 @@
     "read_status": null,
     "problems": [
      "no year"
-    ]
+    ],
+    "kind": "reference"
    }
   },
   {
@@ -102,7 +105,8 @@
     "read_status": null,
     "problems": [
      "no year"
-    ]
+    ],
+    "kind": "reference"
    }
   },
   {
@@ -126,13 +130,13 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
    "category": "website",
    "raw": "Conerly, T., Cunningham, H., Templeton, A., Lindsey, J., Hosmer, B., and Jermyn, A. (2025). Dictionary Learning Optimization Techniques. In Circuits Updates – January 2025, Transformer Circuits Thread. https://transformer-circuits.pub/2025/january-update/index.html",
-   "known_issue": "container keeps the leading \"In\" and the series name; a post inside a Circuits Updates page",
    "expected": {
     "authors": [
      "Conerly, T.",
@@ -146,7 +150,7 @@
     "year": 2025,
     "year_label": "2025",
     "title": "Dictionary Learning Optimization Techniques",
-    "container": "In Circuits Updates – January 2025, Transformer Circuits Thread",
+    "container": "Circuits Updates – January 2025, Transformer Circuits Thread",
     "container_type": "website",
     "volume": null,
     "issue": null,
@@ -156,13 +160,13 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
    "category": "website",
    "raw": "Wen, J., Qiu, L., Benton, J., Kirchner, J. H., and Leike, J. (2026). Automated Weak-to-Strong Researcher. Alignment Science Blog, April 2026. https://alignment.anthropic.com/2026/automated-w2s-researcher/ (section numbers in this note refer to this post). Code and data: https://github.com/safety-research/automated-w2s-research",
-   "known_issue": "container swallows the note text \"(section numbers in this note ...)\"",
    "expected": {
     "authors": [
      "Wen, J.",
@@ -175,7 +179,7 @@
     "year": 2026,
     "year_label": "2026",
     "title": "Automated Weak-to-Strong Researcher",
-    "container": "Alignment Science Blog, April 2026. (section numbers in this note refer to this post). Code and data:",
+    "container": "Alignment Science Blog, April 2026",
     "container_type": "website",
     "volume": null,
     "issue": null,
@@ -185,7 +189,8 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -209,13 +214,13 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
    "category": "chapter",
    "raw": "Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., and Polosukhin, I. (2017). Attention is all you need. In *Advances in Neural Information Processing Systems 30*. arXiv:1706.03762. Cited: Section 3.1 (residual connections, post-norm), Section 3.2.2 (multi-head attention), Section 3.3 and Equation 2 (feedforward network), Section 6.2 and Table 3 (number of heads).",
-   "known_issue": "NeurIPS (Advances in Neural Information Processing Systems) typed as a book chapter, not proceedings",
    "expected": {
     "authors": [
      "Vaswani, A.",
@@ -233,7 +238,7 @@
     "year_label": "2017",
     "title": "Attention is all you need",
     "container": "Advances in Neural Information Processing Systems 30",
-    "container_type": "chapter",
+    "container_type": "proceedings",
     "volume": null,
     "issue": null,
     "pages": null,
@@ -242,7 +247,8 @@
     "doi": null,
     "arxiv": "1706.03762",
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -265,7 +271,7 @@
     "year_label": "2017",
     "title": "Attention is all you need",
     "container": "Advances in Neural Information Processing Systems 30",
-    "container_type": "chapter",
+    "container_type": "proceedings",
     "volume": null,
     "issue": null,
     "pages": null,
@@ -274,13 +280,13 @@
     "doi": null,
     "arxiv": "1706.03762",
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
    "category": "chapter",
    "raw": "Brown, T. B., Mann, B., Ryder, N., et al. (2020). Language models are few-shot learners. In *Advances in Neural Information Processing Systems 33*. arXiv:2005.14165.",
-   "known_issue": "NeurIPS typed as a book chapter, not proceedings",
    "expected": {
     "authors": [
      "Brown, T. B.",
@@ -292,7 +298,7 @@
     "year_label": "2020",
     "title": "Language models are few-shot learners",
     "container": "Advances in Neural Information Processing Systems 33",
-    "container_type": "chapter",
+    "container_type": "proceedings",
     "volume": null,
     "issue": null,
     "pages": null,
@@ -301,13 +307,13 @@
     "doi": null,
     "arxiv": "2005.14165",
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
    "category": "chapter",
    "raw": "Lewis, P., Perez, E., Piktus, A., et al. (2020). Retrieval-augmented generation for knowledge-intensive NLP tasks. In *Advances in Neural Information Processing Systems 33*.",
-   "known_issue": "NeurIPS typed as a book chapter, not proceedings",
    "expected": {
     "authors": [
      "Lewis, P.",
@@ -319,7 +325,7 @@
     "year_label": "2020",
     "title": "Retrieval-augmented generation for knowledge-intensive NLP tasks",
     "container": "Advances in Neural Information Processing Systems 33",
-    "container_type": "chapter",
+    "container_type": "proceedings",
     "volume": null,
     "issue": null,
     "pages": null,
@@ -328,7 +334,8 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -352,7 +359,8 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -377,7 +385,8 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -403,7 +412,8 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -428,13 +438,13 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
    "category": "arxiv_pub",
    "raw": "Kutasov, J., Sun, Y., Colognese, P., van der Weij, T., Petrini, L., Zhang, C. B. C., Hughes, J., Deng, X., Sleight, H., Tracy, T., Shlegeris, B., and Benton, J. (2025). *SHADE-Arena: Evaluating sabotage and monitoring in LLM agents*. arXiv:2506.15740 (v2, 8 July 2025). https://arxiv.org/abs/2506.15740",
-   "known_issue": "an arXiv paper with an italic title typed as a website, not a preprint",
    "expected": {
     "authors": [
      "Kutasov, J.",
@@ -454,8 +464,8 @@
     "year": 2025,
     "year_label": "2025",
     "title": "SHADE-Arena: Evaluating sabotage and monitoring in LLM agents",
-    "container": null,
-    "container_type": "website",
+    "container": "arXiv",
+    "container_type": "preprint",
     "volume": null,
     "issue": null,
     "pages": null,
@@ -464,13 +474,13 @@
     "doi": null,
     "arxiv": "2506.15740",
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
    "category": "arxiv_pub",
    "raw": "Kutasov, J., Loughridge, C., Sun, Y., Sleight, H., Shlegeris, B., Tracy, T., and Benton, J. (2025). *Evaluating control protocols for untrusted AI agents*. arXiv:2511.02997 (v1, 4 November 2025; abstract and Sections 1 to 3 read). https://arxiv.org/abs/2511.02997",
-   "known_issue": "an arXiv paper with an italic title typed as a website, not a preprint",
    "expected": {
     "authors": [
      "Kutasov, J.",
@@ -485,8 +495,8 @@
     "year": 2025,
     "year_label": "2025",
     "title": "Evaluating control protocols for untrusted AI agents",
-    "container": null,
-    "container_type": "website",
+    "container": "arXiv",
+    "container_type": "preprint",
     "volume": null,
     "issue": null,
     "pages": null,
@@ -495,13 +505,13 @@
     "doi": null,
     "arxiv": "2511.02997",
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
    "category": "arxiv_pub",
    "raw": "Sheshadri, A., Ewart, A., Fronsdal, K., Gupta, I., Bowman, S. R., Price, S., Marks, S., and Wang, R. (2026). *AuditBench: Evaluating alignment auditing techniques on models with hidden behaviors*. arXiv:2602.22755.",
-   "known_issue": "an arXiv paper with an italic title typed as a book, not a preprint",
    "expected": {
     "authors": [
      "Sheshadri, A.",
@@ -517,8 +527,8 @@
     "year": 2026,
     "year_label": "2026",
     "title": "AuditBench: Evaluating alignment auditing techniques on models with hidden behaviors",
-    "container": null,
-    "container_type": "book",
+    "container": "arXiv",
+    "container_type": "preprint",
     "volume": null,
     "issue": null,
     "pages": null,
@@ -527,7 +537,8 @@
     "doi": null,
     "arxiv": "2602.22755",
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -553,7 +564,8 @@
     "doi": null,
     "arxiv": "1609.05807",
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -584,7 +596,8 @@
     "doi": null,
     "arxiv": "2607.18538",
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -608,13 +621,13 @@
     "doi": null,
     "arxiv": "2407.14435",
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
    "category": "preprint",
    "raw": "MacDiarmid, M., Wright, B., Uesato, J., et al. (2025). Natural emergent misalignment from reward hacking in production RL. arXiv:2511.18397.",
-   "known_issue": "after \"et al.\" the title keeps the trailing \"arXiv:...\" id",
    "expected": {
     "authors": [
      "MacDiarmid, M.",
@@ -624,7 +637,7 @@
     "et_al": true,
     "year": 2025,
     "year_label": "2025",
-    "title": "Natural emergent misalignment from reward hacking in production RL. arXiv:2511.18397",
+    "title": "Natural emergent misalignment from reward hacking in production RL",
     "container": "arXiv",
     "container_type": "preprint",
     "volume": null,
@@ -635,13 +648,13 @@
     "doi": null,
     "arxiv": "2511.18397",
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
    "category": "preprint",
    "raw": "Kundu, S., Bai, Y., Kadavath, S., Askell, A., Callahan, A., et al. (2023). Specific versus General Principles for Constitutional AI. arXiv:2310.13798.",
-   "known_issue": "after \"et al.\" the title keeps the trailing \"arXiv:...\" id",
    "expected": {
     "authors": [
      "Kundu, S.",
@@ -653,7 +666,7 @@
     "et_al": true,
     "year": 2023,
     "year_label": "2023",
-    "title": "Specific versus General Principles for Constitutional AI. arXiv:2310.13798",
+    "title": "Specific versus General Principles for Constitutional AI",
     "container": "arXiv",
     "container_type": "preprint",
     "volume": null,
@@ -664,7 +677,8 @@
     "doi": null,
     "arxiv": "2310.13798",
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -688,7 +702,8 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -712,7 +727,8 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -736,7 +752,8 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -760,7 +777,8 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -787,7 +805,8 @@
     "doi": "10.24432/c5dw2b",
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -814,7 +833,8 @@
     "doi": "10.5281/zenodo.22800071",
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -838,7 +858,8 @@
     "doi": "10.24432/c5pw2t",
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -862,7 +883,8 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -889,7 +911,8 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -919,13 +942,13 @@
     "doi": null,
     "arxiv": "2406.07814",
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
    "category": "proceedings",
    "raw": "Sahami, M., Dumais, S., Heckerman, D., and Horvitz, E. (1998). A Bayesian approach to filtering junk e-mail. In *Learning for Text Categorization: Papers from the AAAI Workshop*, Technical Report WS-98-05.",
-   "known_issue": "pages \"98–05\" read from the report number WS-98-05",
    "expected": {
     "authors": [
      "Sahami, M.",
@@ -941,13 +964,14 @@
     "container_type": "proceedings",
     "volume": null,
     "issue": null,
-    "pages": "98–05",
+    "pages": null,
     "edition": null,
     "locator": null,
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -971,7 +995,8 @@
     "doi": "10.1016/0377-0427(87)90125-7",
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -996,7 +1021,8 @@
     "doi": "10.1080/00031305.2016.1154108",
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -1020,7 +1046,8 @@
     "doi": "10.2337/dc25-s002",
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -1046,7 +1073,8 @@
     "doi": "10.1080/09332480.2019.1579578",
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -1070,7 +1098,8 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -1094,7 +1123,8 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -1118,21 +1148,23 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
    "category": "unparsed",
    "raw": "Regulation (EU) 2024/1689 of the European Parliament and of the Council of 13 June 2024 laying down harmonised rules on artificial intelligence (Artificial Intelligence Act). *Official Journal of the European Union*, L, 12 July 2024. Read in the EUR-Lex text as published.",
-   "known_issue": "legislation: no author or year found (the issuing body and date are in the title)",
    "expected": {
-    "authors": [],
+    "authors": [
+     "European Parliament and Council of the European Union"
+    ],
     "et_al": false,
-    "year": null,
-    "year_label": null,
+    "year": 2024,
+    "year_label": "2024",
     "title": "Regulation (EU) 2024/1689 of the European Parliament and of the Council of 13 June 2024 laying down harmonised rules on artificial intelligence (Artificial Intelligence Act)",
     "container": "Official Journal of the European Union",
-    "container_type": "journal",
+    "container_type": "other",
     "volume": null,
     "issue": null,
     "pages": null,
@@ -1141,16 +1173,13 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": [
-     "no year",
-     "no authors"
-    ]
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
    "category": "unparsed",
    "raw": "Alignment Forum crosspost and comments, 9 July 2026. https://www.alignmentforum.org/posts/43vKjWuH4goLwrFHA/modular-pretraining-enables-access-control",
-   "known_issue": "a crosspost of the cited work, not a separate work (should be a note)",
    "expected": {
     "authors": [],
     "et_al": false,
@@ -1168,23 +1197,24 @@
     "arxiv": null,
     "read_status": null,
     "problems": [
-     "no year",
-     "no authors"
-    ]
+     "no year"
+    ],
+    "kind": "note"
    }
   },
   {
    "category": "unparsed",
    "raw": "Regulation (EU) 2016/679 of the European Parliament and of the Council of 27 April 2016 (General Data Protection Regulation). *Official Journal of the European Union*, L 119. https://eur-lex.europa.eu/eli/reg/2016/679/oj",
-   "known_issue": "legislation: no author or year found",
    "expected": {
-    "authors": [],
+    "authors": [
+     "European Parliament and Council of the European Union"
+    ],
     "et_al": false,
-    "year": null,
-    "year_label": null,
+    "year": 2016,
+    "year_label": "2016",
     "title": "Regulation (EU) 2016/679 of the European Parliament and of the Council of 27 April 2016 (General Data Protection Regulation)",
     "container": "Official Journal of the European Union",
-    "container_type": "website",
+    "container_type": "other",
     "volume": null,
     "issue": null,
     "pages": null,
@@ -1193,16 +1223,13 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": [
-     "no year",
-     "no authors"
-    ]
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
    "category": "unparsed",
    "raw": "The same post on LessWrong, 9 December 2024. https://www.lesswrong.com/posts/GJXEJrsn2WP3Y8EDf/a-toy-evaluation-of-inference-code-tampering",
-   "known_issue": "a crosspost of the cited work, not a separate work (should be a note)",
    "expected": {
     "authors": [],
     "et_al": false,
@@ -1220,9 +1247,9 @@
     "arxiv": null,
     "read_status": null,
     "problems": [
-     "no year",
-     "no authors"
-    ]
+     "no year"
+    ],
+    "kind": "note"
    }
   },
   {
@@ -1246,7 +1273,8 @@
     "doi": null,
     "arxiv": null,
     "read_status": "not read",
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -1272,7 +1300,8 @@
     "doi": null,
     "arxiv": null,
     "read_status": "not read",
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -1298,7 +1327,8 @@
     "doi": null,
     "arxiv": null,
     "read_status": "not read",
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -1322,7 +1352,8 @@
     "doi": "10.1086/269085",
     "arxiv": null,
     "read_status": "not read",
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -1348,17 +1379,16 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
    "category": "locator",
    "raw": "Bortkiewicz, L. von (1898). *Das Gesetz der kleinen Zahlen*. B. G. Teubner, Leipzig. §12, pp. 23–25 (deaths from horse kicks in the Prussian army). Scan: https://archive.org/details/dasgesetzderklei00bortrich",
-   "known_issue": "\"Bortkiewicz, L. von\" split into two authors",
    "expected": {
     "authors": [
-     "Bortkiewicz",
-     "L. von"
+     "Bortkiewicz, L. von"
     ],
     "et_al": false,
     "year": 1898,
@@ -1374,7 +1404,8 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -1401,7 +1432,8 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -1425,7 +1457,8 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -1449,7 +1482,8 @@
     "doi": null,
     "arxiv": null,
     "read_status": "secondary",
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -1473,7 +1507,8 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -1497,7 +1532,8 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -1529,7 +1565,8 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -1555,7 +1592,8 @@
     "read_status": null,
     "problems": [
      "no year"
-    ]
+    ],
+    "kind": "reference"
    }
   },
   {
@@ -1579,7 +1617,8 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
@@ -1603,13 +1642,13 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
    }
   },
   {
    "category": "corporate",
    "raw": "Anthropic. (2026, September). Detecting and countering misuse of AI: September 2026. https://www.anthropic.com/threat-intelligence-report-september-2026. Companion threat intelligence report covering December 2025 to August 2026; consulted for its scope only.",
-   "known_issue": "container is the note text after the URL",
    "expected": {
     "authors": [
      "Anthropic"
@@ -1618,7 +1657,7 @@
     "year": 2026,
     "year_label": "2026, September",
     "title": "Detecting and countering misuse of AI: September 2026",
-    "container": "Companion threat intelligence report covering December 2025 to August 2026; consulted for its scope only",
+    "container": null,
     "container_type": "website",
     "volume": null,
     "issue": null,
@@ -1628,7 +1667,344 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": []
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "quoted_title",
+   "raw": "\"Claude discovers a novel enzyme system with CRISPR-like repeats.\" Anthropic Science blog, 23 September 2026. <https://www.anthropic.com/research/claude-discovers-novel-enzyme-system>",
+   "expected": {
+    "authors": [],
+    "et_al": false,
+    "year": 2026,
+    "year_label": "23 September 2026",
+    "title": "Claude discovers a novel enzyme system with CRISPR-like repeats",
+    "container": "Anthropic Science blog",
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [
+     "no authors"
+    ],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "site_name_only",
+   "raw": "AccStack. https://accstack.org, read 13 November 2026.",
+   "expected": {
+    "authors": [],
+    "et_al": false,
+    "year": null,
+    "year_label": null,
+    "title": "AccStack",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [
+     "no year",
+     "no authors"
+    ],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "code_release",
+   "raw": "MAMUBench code release, commit b6c2f75 (9 October 2026). https://github.com/safety-research/MAMUBench",
+   "expected": {
+    "authors": [],
+    "et_al": false,
+    "year": 2026,
+    "year_label": "9 October 2026",
+    "title": "MAMUBench code release, commit b6c2f75",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [
+     "no authors"
+    ],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "title_first",
+   "raw": "*Three Sketches of ASL-4 Safety Case Components*. (2024, November). Anthropic Alignment Science Blog. https://alignment.anthropic.com/2024/safety-cases/index.html (no byline; earliest Internet Archive capture 5 November 2024).",
+   "expected": {
+    "authors": [],
+    "et_al": false,
+    "year": 2024,
+    "year_label": "2024, November",
+    "title": "Three Sketches of ASL-4 Safety Case Components",
+    "container": "Anthropic Alignment Science Blog",
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [
+     "no authors"
+    ],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "periodical_author",
+   "raw": "*Times Higher Education* (1998). Napier evolves ideal timetable. 13 February 1998.",
+   "expected": {
+    "authors": [
+     "Times Higher Education"
+    ],
+    "et_al": false,
+    "year": 1998,
+    "year_label": "1998",
+    "title": "Napier evolves ideal timetable",
+    "container": "13 February 1998",
+    "container_type": "other",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "parens_in_title",
+   "raw": "Dettmers, T., Lewis, M., Belkada, Y., and Zettlemoyer, L. (2022). LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale. arXiv:2208.07339. (The source of the \"emergent outliers\" the paper investigates, as cited and described by the paper.)",
+   "expected": {
+    "authors": [
+     "Dettmers, T.",
+     "Lewis, M.",
+     "Belkada, Y.",
+     "Zettlemoyer, L."
+    ],
+    "et_al": false,
+    "year": 2022,
+    "year_label": "2022",
+    "title": "LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale",
+    "container": "arXiv",
+    "container_type": "preprint",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": "2208.07339",
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "comment_on_crosspost",
+   "raw": "Carroll, M. (2025, October 19). Comment on the LessWrong crosspost. https://www.lesswrong.com/posts/MmuyzfsaNrSvRCsFk",
+   "expected": {
+    "authors": [
+     "Carroll, M."
+    ],
+    "et_al": false,
+    "year": 2025,
+    "year_label": "2025, October 19",
+    "title": "Comment on the LessWrong crosspost",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "crosspost_after_url",
+   "raw": "Kissane, C., MacDiarmid, M., and Roger, F. (2026). Measuring and improving coding audit realism with deployment resources. Alignment Science Blog, 23 March 2026. https://alignment.anthropic.com/2026/coding-audit-realism/. LessWrong crosspost: https://www.lesswrong.com/posts/EjxzHh5Guhxc9DLW2/measuring-and-improving-coding-audit-realism-with-deployment. Code: https://github.com/ckkissane/petri-realism-win-rate (commit fa821d7)",
+   "expected": {
+    "authors": [
+     "Kissane, C.",
+     "MacDiarmid, M.",
+     "Roger, F."
+    ],
+    "et_al": false,
+    "year": 2026,
+    "year_label": "2026",
+    "title": "Measuring and improving coding audit realism with deployment resources",
+    "container": "Alignment Science Blog, 23 March 2026",
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "crosspost_line",
+   "raw": "Benton, J. (2025, July 22). *Inverse Scaling in Test-Time Compute* (crosspost). Alignment Forum and LessWrong, with comment by Florian_Dietz (26 July 2025). https://www.lesswrong.com/posts/gbJJpm92jtxiD9zag",
+   "expected": {
+    "authors": [
+     "Benton, J."
+    ],
+    "et_al": false,
+    "year": 2025,
+    "year_label": "2025, July 22",
+    "title": null,
+    "container": null,
+    "container_type": null,
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "note"
+   }
+  },
+  {
+   "category": "published_in",
+   "raw": "Lehman, J., Gordon, J., Jain, S., Ndousse, K., Yeh, C., and Stanley, K. O. (2022). Evolution through large models. arXiv:2206.08896. Published in Banzhaf, W., Machado, P., and Zhang, M. (eds.), *Handbook of Evolutionary Machine Learning*, 331–366, Springer, 2023.",
+   "expected": {
+    "authors": [
+     "Lehman, J.",
+     "Gordon, J.",
+     "Jain, S.",
+     "Ndousse, K.",
+     "Yeh, C.",
+     "Stanley, K. O."
+    ],
+    "et_al": false,
+    "year": 2022,
+    "year_label": "2022",
+    "title": "Evolution through large models",
+    "container": "Handbook of Evolutionary Machine Learning",
+    "container_type": "chapter",
+    "volume": null,
+    "issue": null,
+    "pages": "331–366",
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": "2206.08896",
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "note_sentence_venue",
+   "raw": "Zhang, A. K., et al. (2025). Cybench: A Framework for Evaluating Cybersecurity Capabilities and Risks of Language Models. ICLR 2025. Cited in the post; not read for this note.",
+   "expected": {
+    "authors": [
+     "Zhang, A. K."
+    ],
+    "et_al": true,
+    "year": 2025,
+    "year_label": "2025",
+    "title": "Cybench: A Framework for Evaluating Cybersecurity Capabilities and Risks of Language Models",
+    "container": "ICLR 2025",
+    "container_type": "proceedings",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": "not read",
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "archive_capture",
+   "raw": "Internet Archive. Capture of https://github.com/anthropics/PySvelte, 23 December 2021, snapshot 20211223035918 (SHA-256 of the saved copy 37911490f299ebf692bff848fbff54991d5e325b51bfc2e75337890ef6ca2ab0).",
+   "expected": {
+    "authors": [
+     "Internet Archive"
+    ],
+    "et_al": false,
+    "year": null,
+    "year_label": null,
+    "title": null,
+    "container": null,
+    "container_type": null,
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [
+     "no year"
+    ],
+    "kind": "note"
+   }
+  },
+  {
+   "category": "label_note",
+   "raw": "Code: github.com/agencyenterprise/modular-pretraining, commit d07d62e (8 July 2026).",
+   "expected": {
+    "authors": [],
+    "et_al": false,
+    "year": 2026,
+    "year_label": "8 July 2026",
+    "title": "Code: commit d07d62e",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "note"
    }
   }
  ]
