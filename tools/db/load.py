@@ -534,7 +534,7 @@ def main(argv=None):
     ap.add_argument('--commit', default='HEAD')
     ap.add_argument('--repo', default=str(REPO))
     ap.add_argument('--allow-mass-retire', action='store_true',
-                    help=f'allow a load to retire more than {RETIRE_LIMIT:.0%} of the active pages')
+                    help=f'allow a load to retire more than {RETIRE_LIMIT * 100:.0f}%% of the active pages')
     args = ap.parse_args(argv)
     from common import engine
     try:
