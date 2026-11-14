@@ -81,6 +81,12 @@ Personal site (Flask) hosted on Azure App Service as `Omniverse`.
     after adding references); reviewed corrections go in `overrides.json` there. Plan: `docs/bibliography-plan.md`.
     Tests: `tools/bibliography/test_bibliography.py` (in CI). `tools/analysis/refs.py` is a report over it.
 - `tools/` — local-only development tooling, never deployed.
+  - `tools/db/` — the Azure SQL database (Basic tier, T-SQL) and blob storage, reached through
+    `APPSETTING_SQL_CONNECTION_STRING` and `APPSETTING_STORAGE_SAS_URL` from `.env` (never print them).
+    `inventory.py` (read-only), `backup.py` (every table to the private `backups` container, verified),
+    `restore.py` (into an empty schema, verified row by row), `migrate.py` (numbered T-SQL files in
+    `migrations/`, recorded in `meta.schema_migrations`). Back up before any migration that drops data.
+    Markdown in git stays the source of truth; schema draft in `docs/db-schema-draft.md`.
   - `tools/vault/` — scripts that maintain the Obsidian vault. Vault locations live in
     `tools/vault/vault_paths.py`; update it if the vault is reorganized.
   - `tools/analysis/` — content analysis over all pages (corpus model, inventory, link graph,
