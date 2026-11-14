@@ -15,6 +15,7 @@ or set and restore globals inside the returned function.
     baseline             the live site search: SearchIndex.search with spelling correction
     landing-links-W      topic pages' link list items in a field of weight W (0: not indexed)
     landing-anchors-W    only those items' link text and dates in that field (landing-pages.md)
+    landing-library-W    landing-links-W on library collection pages only
 """
 import re as _re
 import sys
@@ -98,7 +99,7 @@ def split_link_items(body, anchors_only=False):
     return '\n'.join(prose), '\n'.join(links)
 
 
-def _landing_index(pages, links_weight, anchors_only=False):
+def _landing_index(pages, links_weight, anchors_only=False, section=None):
     import app.search as S
     from collections import Counter, defaultdict
 
@@ -108,7 +109,7 @@ def _landing_index(pages, links_weight, anchors_only=False):
             split = {}
             stripped = []
             for a in articles:
-                if a.get('type') == 'topic':
+                if a.get('type') == 'topic' and section in (None, a.get('section', 'wiki')):
                     prose, links = split_link_items(a['body'], anchors_only)
                     split[a['slug']] = links
                     a = {**a, 'body': prose}
@@ -177,9 +178,9 @@ def _landing_index(pages, links_weight, anchors_only=False):
     return Index(pages)
 
 
-def _landing(links_weight, anchors_only=False):
+def _landing(links_weight, anchors_only=False, section=None):
     def make(pages):
-        index = _landing_index(pages, links_weight, anchors_only)
+        index = _landing_index(pages, links_weight, anchors_only, section)
 
         def search(query, limit=100):
             return [h['slug'] for h in index.search(query, limit=limit)['hits']]
@@ -200,3 +201,9 @@ for _w in (0.0, 0.1, 0.3, 0.5):
     register(f'landing-anchors-{_w:g}',
              f"topic pages' list-item link text and dates in a field of weight {_w:g}, descriptions kept" if _w else
              "topic pages' list-item link text and dates not indexed, descriptions kept")(_landing(_w, True))
+# Follow-up (landing-pages.md): the same rule on library collection pages only;
+# course topic pages are indexed as in the baseline.
+for _w in (0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1.0):
+    register(f'landing-library-{_w:g}',
+             f"library collection pages' link list items in a field of weight {_w:g}" if _w else
+             "library collection pages' link list items not indexed")(_landing(_w, section='library'))

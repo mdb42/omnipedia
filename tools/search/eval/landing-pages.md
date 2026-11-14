@@ -1,4 +1,4 @@
-# Landing pages: indexing their link lists apart (negative result)
+# Landing pages: indexing their link lists apart (negative result, two comparisons)
 
 14 November 2026, site of 651 pages. Not shipped: `app/search.py` is unchanged.
 
@@ -95,8 +95,37 @@ nDCG@10 is flat on held, and landing-page S@1 and MRR got worse (MRR significant
   (grouping results, the next planned step) more than a ranking one.
 - What the variant does deliver is the crowding fix (5 of 6 to 0 of 6, and K110 rank 2 to 1). A version
   limited to library collection pages, whose list descriptions are other papers' summaries rather than
-  the page's own, would keep that without the course-page losses; it was not tried, since it is a
-  different rule from the one under test and would need its own tune/held run.
+  the page's own, might keep that without the course-page losses. It was tried as a follow-up (below).
+
+## Follow-up: library collection pages only (`landing-library-W`)
+
+This is a **second comparison**, chosen after seeing the first one's results: one more forking path. Its
+intervals are not corrected for that, so a borderline result should be discounted accordingly.
+
+The rule is `landing-links-W` applied only to `type: topic` pages in the library (*Anthropic Research*,
+*Data Science*, *Language Models from Scratch*); course topic pages are indexed exactly as in the
+baseline. W was pre-registered on the **tune** split before held was looked at, by skim nDCG@10 and then
+MRR: nDCG on tune was 0.754 at W = 0 and 0.753 for every W from 0.05 to 1, MRR 0.934 throughout, so
+**W = 0** (link items not indexed).
+
+| Measure | Baseline | `landing-library-0` | Difference [95% CI] |
+|---|---|---|---|
+| Known-item MRR, all (n = 200) | 0.951 | 0.954 | +0.003 [+0.000, +0.007] |
+| Known-item MRR, held (n = 101) | 0.974 | 0.974 | +0.000 [+0.000, +0.000] |
+| Known-item S@1, all | 0.920 | 0.925 | +0.005 [+0.000, +0.015] |
+| Landing pages MRR / S@1 (n = 16) | 0.604 / 0.375 | 0.604 / 0.375 | 0 (no library collection page is a target) |
+| Topical nDCG@10 held, skim (n = 31); J@10 | 0.775; 1.000 | 0.771; 1.000 | -0.004 [-0.008, -0.000] |
+| Topical nDCG@10 all, skim (n = 60) | | | +0.001 [-0.005, +0.007] |
+| Topical R@20 all, skim | | | -0.011 [-0.019, -0.004] |
+| Topical nDCG@10 held, full (n = 11); J@10 | 0.845; 0.500 | 0.818; 0.473 | -0.027 [-0.061, +0.000] |
+| Topical nDCG@10 held, mdb (n = 11); J@10 | 0.805; 0.500 | 0.799; 0.473 | -0.008 [-0.020, +0.000] |
+| *Anthropic Research* in the top 3 of the 6 realistic queries | 5 | 0 | |
+
+The only known-item change is K110 (rank 2 to 1). Under the full and mdb sets, 7 unjudged pages entered
+a top 10 (all have skim judgments). **Not shipped:** landing-page S@1 cannot move, since none of the 16
+topic targets is a library collection page, and skim nDCG@10 on held is slightly worse, not better.
+Removing the course-page losses leaves the second cause above: the judges count the hub as relevant,
+so taking it out of the top 10 costs about as much as the notes that replace it gain.
 
 ## If it is revisited
 
