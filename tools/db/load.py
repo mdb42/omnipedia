@@ -1,4 +1,4 @@
-"""Load the site's pages from git into the warehouse (content.*; migration 0002).
+"""Load the site's pages from git into the warehouse (content.*, migrations 0002 and 0003).
 
     .venv\\Scripts\\python.exe tools\\db\\load.py                   # load HEAD of this repository
     .venv\\Scripts\\python.exe tools\\db\\load.py --commit <sha>    # load another commit
@@ -13,7 +13,8 @@ A reconciling load (docs/db-schema-draft.md, decision 4):
 2. Parse the whole source at one commit, read from git objects, not the working tree, so uncommitted edits
    never leak in. Pages are parsed by the site's own loader (app/wiki.py), so the warehouse and the site
    cannot disagree. Identity comes from app/content/pages.lock.json at that commit; history from
-   `git log --follow` per file. Everything is validated before the database is touched.
+   `git log --follow` per file. Passages are cut by tools/db/chunker.py. Everything is validated before the
+   database is touched.
 3. Write the parse into stage.*, keyed by load_id.
 4. In one transaction, reconcile content.* from stage with explicit INSERT, UPDATE and soft-retire
    statements (no MERGE), and mark the load 'succeeded'. Rows that already match are not written, so loading
@@ -40,6 +41,7 @@ from pathlib import Path
 from sqlalchemy import text
 
 sys.path.insert(0, str(Path(__file__).parent))
+import chunker  # noqa: E402
 from update_page_lock import read_lock, slug_aliases  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
@@ -47,8 +49,9 @@ SECTIONS = ('wiki', 'library')
 LOCK_PATH = 'app/content/pages.lock.json'
 RETIRE_LIMIT = 0.05
 # The tables the load reconciles; each must be classed derived or imported in meta.table_class.
-TABLES = [('content', t) for t in ('page', 'page_alias', 'page_revision', 'section', 'tag', 'page_tag', 'link')]
-TABLES += [('stage', t) for t in ('page', 'page_tag', 'section', 'link', 'page_revision', 'page_alias')]
+TABLES = [('content', t) for t in ('page', 'page_alias', 'page_revision', 'section', 'tag', 'page_tag', 'link',
+                                   'passage')]
+TABLES += [('stage', t) for t in ('page', 'page_tag', 'section', 'link', 'page_revision', 'page_alias', 'passage')]
 STAGE_TABLES = ['stage.' + t for s, t in TABLES if s == 'stage']
 # Column sizes from 0002_content_core.sql, checked before staging so a long value is reported by name.
 LIMITS = {'title': 300, 'summary': 2000, 'course': 50, 'authors_text': 1000, 'source_url': 2000,
@@ -65,19 +68,30 @@ class LoadError(Exception):
     pass
 
 
-def _wiki_module():
-    """app/wiki.py of this checkout, without importing the `app` package (which builds the whole site)."""
-    path = REPO / 'app' / 'wiki.py'
-    spec = importlib.util.spec_from_file_location('omnipedia_load_wiki', path)
+def _app_module(name):
+    """app/<name>.py of this checkout, without importing the `app` package (which builds the whole site)."""
+    path = REPO / 'app' / f'{name}.py'
+    spec = importlib.util.spec_from_file_location(f'omnipedia_load_{name}', path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module, hashlib.sha256(path.read_bytes().replace(b'\r\n', b'\n')).hexdigest()[:12]
 
 
+def _wiki_module():
+    return _app_module('wiki')
+
+
+def _file_hash(*paths):
+    h = hashlib.sha256()
+    for path in paths:
+        h.update(Path(path).read_bytes().replace(b'\r\n', b'\n'))
+    return h.hexdigest()[:12]
+
+
 def parser_version():
-    """Changes when the loader or the site's parser changes, so a load records what parsed it."""
-    me = hashlib.sha256(Path(__file__).read_bytes().replace(b'\r\n', b'\n')).hexdigest()[:12]
-    return f'load.py {me} wiki.py {_wiki_module()[1]}'
+    """Changes when the loader (with its chunker) or the site's parser changes, so a load records what
+    parsed it. Short labels, because meta.load.parser_version is varchar(64)."""
+    return f'load {_file_hash(__file__, chunker.__file__)} wiki {_wiki_module()[1]}'
 
 
 def git(repo, *args, input=None):
@@ -160,6 +174,31 @@ def _sections_and_links(W, article):
     return out, links
 
 
+def _passages(W, article, blob, n_sections, page_uid):
+    """The page's passages (chunker.py), with offsets into its file as committed. The body the site parses
+    must be the file after its frontmatter, character for character, or the offsets would not hold."""
+    text = blob.decode('utf-8')
+    m = W._FRONTMATTER.match(text)
+    offset = m.end() if m else 0
+    if text[offset:] != article['body']:
+        raise LoadError(f'{article["slug"]}: the body the site reads differs from the file after its '
+                        'frontmatter (CRLF line endings?); passage offsets would not hold')
+    try:
+        cuts = chunker.chunk(article['body'], n_sections)
+    except chunker.ChunkError as e:
+        raise LoadError(f'{article["slug"]}: {e}; passages cannot be placed in sections')
+    out = []
+    for i, c in enumerate(cuts, start=1):
+        start, end = offset + c['start'], offset + c['end']
+        passage = text[start:end]
+        out.append({'page_uid': page_uid, 'ordinal': i, 'section_ordinal': c['section_ordinal'],
+                    'text': passage, 'word_count': c['word_count'],
+                    'text_sha256': hashlib.sha256(passage.encode('utf-8')).digest(),
+                    'chunker_version': chunker.CHUNKER_VERSION,
+                    'source_start_offset': start, 'source_end_offset': end})
+    return out
+
+
 def parse(repo, commit):
     """The whole source at one commit, validated: a dict of rows for the stage tables."""
     W, _ = _wiki_module()
@@ -204,7 +243,7 @@ def parse(repo, commit):
     if len(set(uids.values())) != len(uids):
         problems.append(f'two pages share a uid in {LOCK_PATH}')
 
-    pages, tags, sections, links = [], [], [], []
+    pages, tags, sections, links, passages = [], [], [], [], []
     for slug, a in articles.items():
         meta = raw_meta[slug]
         path = f'app/content/{a["section"]}/{slug}.md'
@@ -231,6 +270,11 @@ def parse(repo, commit):
             problems.append(str(e))
             continue
         page['word_count'] = sum(s['word_count'] for s in secs)
+        try:
+            passages += _passages(W, a, content[files[path]], len(secs), page['page_uid'])
+        except LoadError as e:
+            problems.append(str(e))
+            continue
         pages.append(page)
         tags += [{'page_uid': page['page_uid'], 'tag_name': t} for t in dict.fromkeys(a['tags'])]
         sections += [dict(s, page_uid=page['page_uid']) for s in secs]
@@ -271,7 +315,7 @@ def parse(repo, commit):
             routes[f'/{by_slug[new]["section"]}/{old}'] = by_slug[new]['page_uid']
     live = {f'/{p["section"]}/{p["slug"]}' for p in pages}
     page_aliases = [{'old_route': r, 'page_uid': u} for r, u in sorted(routes.items()) if r not in live]
-    return {'pages': pages, 'tags': tags, 'sections': sections, 'links': links,
+    return {'pages': pages, 'tags': tags, 'sections': sections, 'links': links, 'passages': passages,
             'revisions': revisions, 'aliases': page_aliases}
 
 
@@ -290,9 +334,12 @@ _STAGE_COLUMNS = {
                             'committed_at', 'author_name', 'commit_message', 'written_by', 'reviewed_by',
                             'content_sha256'],
     'stage.page_alias': ['page_uid', 'old_route'],
+    'stage.passage': ['page_uid', 'ordinal', 'section_ordinal', 'text', 'word_count', 'text_sha256',
+                      'chunker_version', 'source_start_offset', 'source_end_offset'],
 }
 _STAGE_SOURCE = {'stage.page': 'pages', 'stage.page_tag': 'tags', 'stage.section': 'sections',
-                 'stage.link': 'links', 'stage.page_revision': 'revisions', 'stage.page_alias': 'aliases'}
+                 'stage.link': 'links', 'stage.page_revision': 'revisions', 'stage.page_alias': 'aliases',
+                 'stage.passage': 'passages'}
 
 # Text comparisons in the change checks below use a binary collation. The database's default collation is
 # case-insensitive, so under it 'PageRank' = 'pagerank', and a heading whose only change is its case would
@@ -413,7 +460,40 @@ JOIN   content.page AS p ON p.page_uid = s.page_uid
 JOIN   content.section AS c ON c.page_id = p.page_id AND c.ordinal = s.section_ordinal
 WHERE  s.load_id = :lid
   AND  NOT EXISTS (SELECT 1 FROM content.link AS l WHERE l.from_page_id = p.page_id AND l.ordinal = s.ordinal)"""),
-    # Links before sections: a link row references its section, so the section can go only after it.
+    # Passages (0003) are reconciled like links, by (page, ordinal). The change test compares the text's hash
+    # rather than the text: equal hashes mean equal text, and the hash is 32 bytes instead of a long string.
+    ('update changed passages', """
+UPDATE ps
+SET    section_id = c.section_id, text = s.text, word_count = s.word_count, text_sha256 = s.text_sha256,
+       chunker_version = s.chunker_version, source_start_offset = s.source_start_offset,
+       source_end_offset = s.source_end_offset
+FROM   content.passage AS ps
+JOIN   content.page AS p ON p.page_id = ps.page_id
+JOIN   stage.passage AS s ON s.load_id = :lid AND s.page_uid = p.page_uid AND s.ordinal = ps.ordinal
+JOIN   content.section AS c ON c.page_id = p.page_id AND c.ordinal = s.section_ordinal
+WHERE  EXISTS (SELECT ps.section_id, ps.word_count, ps.text_sha256, ps.chunker_version,
+                      ps.source_start_offset, ps.source_end_offset
+               EXCEPT
+               SELECT c.section_id, s.word_count, s.text_sha256, s.chunker_version,
+                      s.source_start_offset, s.source_end_offset)"""),
+    ('insert new passages', """
+INSERT INTO content.passage (page_id, section_id, ordinal, text, word_count, text_sha256, chunker_version,
+                             source_start_offset, source_end_offset)
+SELECT p.page_id, c.section_id, s.ordinal, s.text, s.word_count, s.text_sha256, s.chunker_version,
+       s.source_start_offset, s.source_end_offset
+FROM   stage.passage AS s
+JOIN   content.page AS p ON p.page_uid = s.page_uid
+JOIN   content.section AS c ON c.page_id = p.page_id AND c.ordinal = s.section_ordinal
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM content.passage AS x WHERE x.page_id = p.page_id AND x.ordinal = s.ordinal)"""),
+    ('delete removed passages', """
+DELETE ps
+FROM   content.passage AS ps
+JOIN   content.page AS p ON p.page_id = ps.page_id
+JOIN   stage.page AS sp ON sp.load_id = :lid AND sp.page_uid = p.page_uid
+WHERE  NOT EXISTS (SELECT 1 FROM stage.passage AS s
+                   WHERE s.load_id = :lid AND s.page_uid = p.page_uid AND s.ordinal = ps.ordinal)"""),
+    # Links and passages before sections: their rows reference a section, so it can go only after them.
     ('delete removed links', """
 DELETE l
 FROM   content.link AS l
@@ -497,7 +577,8 @@ def load(eng, repo=REPO, commit='HEAD', allow_mass_retire=False, fail_hook=None,
             check_authority(conn)
         src = parse(repo, sha)
         say(f'  parsed {len(src["pages"])} pages, {len(src["sections"])} sections, {len(src["links"])} links, '
-            f'{len(src["revisions"])} revisions in {time.perf_counter() - t0:.1f} s')
+            f'{len(src["passages"])} passages, {len(src["revisions"])} revisions '
+            f'in {time.perf_counter() - t0:.1f} s')
         stage(eng, load_id, src)
         with eng.begin() as conn:
             active = conn.execute(text(

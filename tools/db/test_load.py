@@ -1,5 +1,5 @@
-"""Acceptance tests for the warehouse loader (tools/db/load.py, migration 0002), tests 1-8 of
-docs/db-schema-draft.md, against a LOCAL throwaway database, never Azure.
+"""Acceptance tests for the warehouse loader (tools/db/load.py, migrations 0002 onwards), tests 1-8 of
+docs/db-schema-draft.md plus the passages (0003), against a LOCAL throwaway database, never Azure.
 
     .venv\\Scripts\\python.exe tools\\db\\test_load.py
 
@@ -85,9 +85,9 @@ def reset():
     """Empty every table the loader writes, as before a clean rebuild."""
     with ENGINE.begin() as c:
         c.execute(text('UPDATE content.page SET current_revision_id = NULL, topic_page_id = NULL'))
-        for t in ('content.link', 'content.section', 'content.page_tag', 'content.tag', 'content.page_alias',
+        for t in ('content.passage', 'content.link', 'content.section', 'content.page_tag', 'content.tag', 'content.page_alias',
                   'content.page_revision', 'content.page', 'stage.page', 'stage.page_tag', 'stage.section',
-                  'stage.link', 'stage.page_revision', 'stage.page_alias', 'meta.[load]'):
+                  'stage.link', 'stage.page_revision', 'stage.page_alias', 'stage.passage', 'meta.[load]'):
             c.execute(text(f'DELETE FROM {t}'))
 
 
@@ -103,7 +103,7 @@ def one(sql, **params):
 def snapshot():
     """Every row of content.*, ids included."""
     return {t: rows(f'SELECT * FROM content.{t} ORDER BY 1, 2')
-            for t in ('page', 'page_alias', 'page_revision', 'section', 'tag', 'page_tag', 'link')}
+            for t in ('page', 'page_alias', 'page_revision', 'section', 'tag', 'page_tag', 'link', 'passage')}
 
 
 def logical():
@@ -130,6 +130,11 @@ def logical():
                         FROM content.link l JOIN content.page f ON f.page_id = l.from_page_id
                         JOIN content.section s ON s.section_id = l.from_section_id
                         LEFT JOIN content.page t ON t.page_id = l.to_page_id ORDER BY f.page_uid, l.ordinal"""),
+        'passage': rows("""SELECT p.page_uid, x.ordinal, s.ordinal, x.text, x.word_count, x.text_sha256,
+                                  x.chunker_version, x.source_start_offset, x.source_end_offset
+                           FROM content.passage x JOIN content.page p ON p.page_id = x.page_id
+                           JOIN content.section s ON s.section_id = x.section_id
+                           ORDER BY p.page_uid, x.ordinal"""),
     }
 
 
@@ -418,6 +423,97 @@ class Acceptance(LoaderTest):
         self.assertNotEqual(snapshot(), ids)    # the same data under different integer ids
 
 
+# ---------------------------------------------------------------------------------------------------------
+# Passages (migration 0003)
+# ---------------------------------------------------------------------------------------------------------
+
+def _para(word, n):
+    return ' '.join(f'{word}{i}' for i in range(n))
+
+
+# A page built to tempt the chunker: long paragraphs that force cuts, fenced code holding blank lines and a
+# line that looks like a heading, display math across a blank line, a table, and a long list of references.
+LONG = ('Intro paragraph. ' + _para('intro', 120) + '\n\n' + _para('more', 120) + '\n\n'
+        '## Code and math\n\n' + _para('lead', 140) + '\n\n'
+        '```python\nx = 1\n\n## not a heading\n\ny = 2\n' + '\n'.join(f'z{i} = {i}' for i in range(60)) + '\n```\n\n'
+        + _para('mid', 200) + '\n\n$$\na = b\n\n+ c\n$$\n\n' + _para('after', 200) + '\n\n'
+        '| a | b |\n|---|---|\n' + '\n'.join(f'| r{i} | {_para("cell", 5)} |' for i in range(40)) + '\n\n'
+        '## References\n\n' + '\n'.join(f'- Author, A. ({2000 + i}). *Title number {i}*. '
+                                        + _para(f'ref{i}x', 25) for i in range(30)) + '\n')
+
+
+def check_passages(test, blob_text_by_uid):
+    """Every passage is its file's text between its offsets, hashes to text_sha256, and keeps fenced code,
+    display math and tables whole."""
+    passages = rows("""SELECT p.page_uid, x.ordinal, x.text, x.text_sha256, x.source_start_offset,
+                              x.source_end_offset, x.word_count, x.chunker_version
+                       FROM content.passage x JOIN content.page p ON p.page_id = x.page_id
+                       WHERE p.publication_status = 'active' ORDER BY p.page_uid, x.ordinal""")
+    test.assertTrue(passages)
+    for uid, ordinal, txt, sha, start, end, words, version in passages:
+        test.assertEqual(blob_text_by_uid[uid][start:end], txt, (uid, ordinal))
+        test.assertEqual(hashlib.sha256(txt.encode('utf-8')).digest(), sha)
+        test.assertEqual(len(txt.split()), words)
+        test.assertEqual(version, load.chunker.CHUNKER_VERSION)
+        fences = sum(1 for line in txt.split('\n') if line.startswith('```'))
+        test.assertEqual(fences % 2, 0, f'{uid} passage {ordinal} splits a fenced block')
+        masked, _ = load.chunker.mask(txt)
+        test.assertNotIn('$$', masked, f'{uid} passage {ordinal} splits display math')
+    return passages
+
+
+class Passages(LoaderTest):
+    def test_passages_keep_blocks_whole(self):
+        self.repo.write('long', LONG)
+        self.repo.commit('Add a long page')
+        self.load()
+        file_text = (self.repo.root / 'app/content/wiki/long.md').read_bytes().decode('utf-8')
+        uid = page('long')[1]
+        texts = {u: (self.repo.root / f'app/content/{s}/{slug}.md').read_bytes().decode('utf-8')
+                 for u, s, slug in rows('SELECT page_uid, section, slug FROM content.page')}
+        check_passages(self, texts)
+        got = rows("""SELECT s.ordinal, x.text, x.word_count FROM content.passage x
+                      JOIN content.section s ON s.section_id = x.section_id
+                      JOIN content.page p ON p.page_id = x.page_id WHERE p.page_uid = :u ORDER BY x.ordinal""", u=uid)
+        self.assertEqual([g[0] for g in got][:2], [0, 1])          # section 0 has its own passage
+        self.assertTrue(all(g[2] <= load.chunker.MAX_WORDS for g in got if '|' not in g[1]))
+        code = [g[1] for g in got if '```python' in g[1]]
+        self.assertEqual(len(code), 1)
+        self.assertIn('## not a heading', code[0])
+        self.assertIn('z59 = 59\n```', code[0])
+        table = [g[1] for g in got if '| r0 |' in g[1]]
+        self.assertEqual(len(table), 1)
+        self.assertIn('| r39 |', table[0])
+        refs = [g[1] for g in got if g[0] == 2]
+        self.assertGreater(len(refs), 1)                             # the long list is cut ...
+        for r in refs:                                               # ... only between entries
+            self.assertTrue(r.startswith('- Author'))
+            self.assertTrue(r.rstrip().endswith('x24'))
+        self.assertFalse(any(g[1].lstrip().startswith('## ') for g in got))   # headings stay in sections
+        self.assertEqual(file_text.count('ref29x24'), 1)
+
+    def test_passages_follow_edits(self):
+        self.repo.write('long', LONG)
+        self.repo.commit('Add a long page')
+        self.load()
+        before = rows('SELECT passage_id, ordinal, text_sha256 FROM content.passage x JOIN content.page p '
+                      "ON p.page_id = x.page_id WHERE p.slug = 'long' ORDER BY ordinal")
+        self.repo.write('long', LONG.replace('## References', 'Added line.\n\n## References'))
+        self.repo.commit('Edit the long page')
+        self.load()
+        after = rows('SELECT passage_id, ordinal, text_sha256 FROM content.passage x JOIN content.page p '
+                     "ON p.page_id = x.page_id WHERE p.slug = 'long' ORDER BY ordinal")
+        self.assertEqual(len(after), len(before))
+        self.assertEqual([a[0] for a in after], [b[0] for b in before])   # same rows, updated in place
+        self.assertEqual(sum(1 for a, b in zip(after, before) if a[2] != b[2]), 1)   # only the edited one
+        # Removing the page's text removes its passages.
+        self.repo.write('long', 'Short now.\n')
+        self.repo.commit('Shorten the long page')
+        self.load()
+        self.assertEqual(rows("""SELECT x.ordinal, x.text FROM content.passage x JOIN content.page p
+                                 ON p.page_id = x.page_id WHERE p.slug = 'long'"""), [(1, 'Short now.')])
+
+
 def check_revisions(test, repo, revisions):
     """Each revision's blob is the file at that commit and path, and hashes to the stored SHA-256."""
     for commit, blob, path, sha in revisions:
@@ -454,6 +550,15 @@ class RealRepository(unittest.TestCase):
         for commit, blob, path, sha in revisions:
             self.assertEqual(hashlib.sha256(blobs[blob]).digest(), sha, (commit, path))
         check_revisions(self, load.REPO, revisions[::50])     # git show and rev-parse on a sample
+
+    def test_passages_real(self):
+        """Every passage of every page is the committed file's text between its offsets, and none splits a
+        fenced block or display math; every page with text has passages."""
+        current = rows("""SELECT p.page_uid, r.git_blob_sha FROM content.page p
+                          JOIN content.page_revision r ON r.revision_id = p.current_revision_id""")
+        blobs = load.blobs(load.REPO, {b for _, b in current})
+        passages = check_passages(self, {u: blobs[b].decode('utf-8') for u, b in current})
+        self.assertEqual(len({p[0] for p in passages}), len(current))
 
     def test_8_real_clean_rebuild(self):
         before = logical()
