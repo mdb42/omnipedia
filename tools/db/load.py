@@ -1,0 +1,549 @@
+"""Load the site's pages from git into the warehouse (content.*; migration 0002).
+
+    .venv\\Scripts\\python.exe tools\\db\\load.py                   # load HEAD of this repository
+    .venv\\Scripts\\python.exe tools\\db\\load.py --commit <sha>    # load another commit
+    .venv\\Scripts\\python.exe tools\\db\\load.py --allow-mass-retire
+
+The database is the one in DB_URL, or else APPSETTING_SQL_CONNECTION_STRING (see common.py).
+
+A reconciling load (docs/db-schema-draft.md, decision 4):
+
+1. Record the attempt in meta.load as 'running', and check meta.table_class: every table the load
+   reconciles must be classed 'derived' or 'imported' (never 'authoritative').
+2. Parse the whole source at one commit, read from git objects, not the working tree, so uncommitted edits
+   never leak in. Pages are parsed by the site's own loader (app/wiki.py), so the warehouse and the site
+   cannot disagree. Identity comes from app/content/pages.lock.json at that commit; history from
+   `git log --follow` per file. Everything is validated before the database is touched.
+3. Write the parse into stage.*, keyed by load_id.
+4. In one transaction, reconcile content.* from stage with explicit INSERT, UPDATE and soft-retire
+   statements (no MERGE), and mark the load 'succeeded'. Rows that already match are not written, so loading
+   the same commit twice changes nothing. Pages missing from the source are retired, never deleted;
+   retiring more than 5% of the active pages needs --allow-mass-retire.
+
+Any failure rolls the transaction back, leaving the last good state, and marks the load 'failed' with the
+error.
+"""
+import argparse
+import datetime as dt
+import hashlib
+import html as htmllib
+import importlib.util
+import re
+import subprocess
+import sys
+import tempfile
+import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from sqlalchemy import text
+
+sys.path.insert(0, str(Path(__file__).parent))
+from update_page_lock import read_lock, slug_aliases  # noqa: E402
+
+REPO = Path(__file__).resolve().parents[2]
+SECTIONS = ('wiki', 'library')
+LOCK_PATH = 'app/content/pages.lock.json'
+RETIRE_LIMIT = 0.05
+# The tables the load reconciles; each must be classed derived or imported in meta.table_class.
+TABLES = [('content', t) for t in ('page', 'page_alias', 'page_revision', 'section', 'tag', 'page_tag', 'link')]
+TABLES += [('stage', t) for t in ('page', 'page_tag', 'section', 'link', 'page_revision', 'page_alias')]
+STAGE_TABLES = ['stage.' + t for s, t in TABLES if s == 'stage']
+# Column sizes from 0002_content_core.sql, checked before staging so a long value is reported by name.
+LIMITS = {'title': 300, 'summary': 2000, 'course': 50, 'authors_text': 1000, 'source_url': 2000,
+          'topic_slug': 200, 'slug': 200, 'heading': 500, 'raw_target': 400, 'anchor_text': 1000, 'tag': 100}
+_SLUG = re.compile(r'^[a-z0-9-]+$')
+_MD_HEADING = re.compile(r'^(#{2,3})(?!#)[ \t]', re.M)   # the ATX h2/h3 headings the site splits at
+_RAW = re.compile(r'^:\d+ \d+ [0-9a-f]{40} ([0-9a-f]{40}) [A-Z]\d*\t([^\t]+)(?:\t([^\t]+))?$')
+_NULL_SHA = '0' * 40
+_LOG_FORMAT = ('%x1e%H%x1f%an%x1f%aI%x1f%cI%x1f%(trailers:key=Written-by,valueonly,separator=%x1d)'
+               '%x1f%(trailers:key=Reviewed-by,valueonly,separator=%x1d)%x1f%B%x1f')
+
+
+class LoadError(Exception):
+    pass
+
+
+def _wiki_module():
+    """app/wiki.py of this checkout, without importing the `app` package (which builds the whole site)."""
+    path = REPO / 'app' / 'wiki.py'
+    spec = importlib.util.spec_from_file_location('omnipedia_load_wiki', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module, hashlib.sha256(path.read_bytes().replace(b'\r\n', b'\n')).hexdigest()[:12]
+
+
+def parser_version():
+    """Changes when the loader or the site's parser changes, so a load records what parsed it."""
+    me = hashlib.sha256(Path(__file__).read_bytes().replace(b'\r\n', b'\n')).hexdigest()[:12]
+    return f'load.py {me} wiki.py {_wiki_module()[1]}'
+
+
+def git(repo, *args, input=None):
+    r = subprocess.run(['git', '-c', 'core.quotepath=off', *args], cwd=repo, input=input,
+                       capture_output=True)
+    if r.returncode:
+        raise LoadError(f'git {" ".join(args)}: {r.stderr.decode("utf-8", "replace").strip()}')
+    return r.stdout
+
+
+def blobs(repo, shas):
+    """{blob sha: bytes} for the given blob SHAs, through one `git cat-file --batch`."""
+    shas = sorted(set(shas))
+    out = git(repo, 'cat-file', '--batch', input=''.join(s + '\n' for s in shas).encode())
+    result, pos = {}, 0
+    for sha in shas:
+        end = out.index(b'\n', pos)
+        header = out[pos:end].split()
+        if len(header) != 3 or header[1] != b'blob':
+            raise LoadError(f'not a blob: {sha}')
+        size = int(header[2])
+        result[sha] = out[end + 1:end + 1 + size]
+        pos = end + 1 + size + 1
+    return result
+
+
+def file_history(repo, commit, path):
+    """Every commit that changed the file, newest first, following renames (`git log --follow`)."""
+    out = git(repo, 'log', '--follow', '--raw', '--no-abbrev', f'--format={_LOG_FORMAT}', commit, '--', path)
+    revisions = []
+    for record in out.decode('utf-8').split('\x1e')[1:]:
+        *fields, raw = record.split('\x1f')
+        sha, author, authored, committed, written, reviewed, message = fields
+        for line in raw.strip().splitlines():
+            m = _RAW.match(line)
+            if not m:
+                continue
+            blob, source = m.group(1), m.group(3) or m.group(2)
+            if blob == _NULL_SHA:          # the commit deleted the file: no text to record
+                continue
+            revisions.append({
+                'git_commit_sha': sha, 'git_blob_sha': blob, 'source_path': source,
+                # ODBC converts '2026-11-14 10:00:00-05:00' to datetimeoffset, but not the ISO 'T' form.
+                'authored_at': authored.replace('T', ' '), 'committed_at': committed.replace('T', ' '),
+                'author_name': author,
+                'commit_message': message.strip(),
+                'written_by': '; '.join(w.strip() for w in written.split('\x1d') if w.strip()) or None,
+                'reviewed_by': '; '.join(w.strip() for w in reviewed.split('\x1d') if w.strip()) or None,
+            })
+            break
+    return revisions
+
+
+def _sections_and_links(W, article):
+    """The page split at its h2/h3 headings, as app/wiki.py splits it for passages, and its [[links]],
+    each placed in the section it appears in. Ordinal 0 (the text before the first heading) is always
+    present. Links are found where the site resolves them: with code and math stashed away."""
+    html = str(article['html'])
+    sections, pos, heading, level = [], 0, None, 1
+    for m in W._HEADING.finditer(html):
+        sections.append((heading, level, html[pos:m.start()]))
+        heading = htmllib.unescape(W._TAG.sub('', m.group(3))).strip()
+        level, pos = int(m.group(1)), m.end()
+    sections.append((heading, level, html[pos:]))
+    out = []
+    for ordinal, (heading, level, chunk) in enumerate(sections):
+        passages = W._passages(chunk, heading or article['title'])   # the site's own text extraction
+        words = sum(len(p['text'].split()) for p in passages)
+        out.append({'ordinal': ordinal, 'heading': heading, 'level': level, 'word_count': words})
+
+    body, _, _ = W._protect(article['body'])
+    starts = [m.start() for m in _MD_HEADING.finditer(body)]
+    if len(starts) != len(sections) - 1:
+        raise LoadError(f'{article["slug"]}: {len(starts)} Markdown headings but {len(sections) - 1} '
+                        'rendered h2/h3 headings; links cannot be placed in sections')
+    links = []
+    for i, m in enumerate(W._WIKILINK.finditer(body), start=1):
+        links.append({'ordinal': i, 'section_ordinal': sum(1 for s in starts if s < m.start()),
+                      'raw_target': m.group(1), 'anchor_text': m.group(2)})
+    return out, links
+
+
+def parse(repo, commit):
+    """The whole source at one commit, validated: a dict of rows for the stage tables."""
+    W, _ = _wiki_module()
+    problems = []
+    tree = git(repo, 'ls-tree', '-r', commit, '--', *[f'app/content/{s}/' for s in SECTIONS]).decode()
+    files = {}
+    for line in tree.splitlines():
+        meta, path = line.split('\t', 1)
+        parts = path.split('/')
+        if len(parts) == 4 and parts[3].endswith('.md') and parts[2] in SECTIONS:
+            files[path] = meta.split()[2]
+    try:
+        lock = read_lock(git(repo, 'show', f'{commit}:{LOCK_PATH}').decode('utf-8'))
+    except LoadError:
+        raise LoadError(f'{LOCK_PATH} is missing at {commit}')
+    try:
+        aliases = slug_aliases(git(repo, 'show', f'{commit}:app/routes.py').decode('utf-8'))
+    except LoadError:
+        aliases = {}
+    content = blobs(repo, files.values())
+
+    with tempfile.TemporaryDirectory() as tmp:
+        for path, blob in files.items():
+            target = Path(tmp) / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(content[blob])
+        W.SECTIONS = {s: Path(tmp) / 'app' / 'content' / s for s in SECTIONS}
+        try:
+            articles = W.Wiki().articles
+        except ValueError as e:
+            raise LoadError(f'the site cannot load the pages: {e}')
+        raw_meta = {slug: W._parse((Path(tmp) / f'app/content/{a["section"]}/{slug}.md')
+                                   .read_text(encoding='utf-8'))[0] for slug, a in articles.items()}
+
+    uids = {}
+    for slug in articles:
+        entry = lock.get(slug)
+        if entry is None or entry.get('retired'):
+            problems.append(f'{slug}: no active entry in {LOCK_PATH} (run tools/db/update_page_lock.py)')
+        else:
+            uids[slug] = str(uuid.UUID(entry['uid']))
+    if len(set(uids.values())) != len(uids):
+        problems.append(f'two pages share a uid in {LOCK_PATH}')
+
+    pages, tags, sections, links = [], [], [], []
+    for slug, a in articles.items():
+        meta = raw_meta[slug]
+        path = f'app/content/{a["section"]}/{slug}.md'
+        try:
+            note_date = dt.date.fromisoformat(a['date']) if a['date'] else None
+        except ValueError:
+            problems.append(f'{slug}: date {a["date"]!r} is not YYYY-MM-DD')
+            note_date = None
+        order = meta.get('order', '')
+        page = {
+            'page_uid': uids.get(slug), 'section': a['section'], 'slug': slug, 'type': a['type'],
+            'title': a['title'], 'summary': a['summary'] or None, 'topic_slug': a['topic'] or None,
+            'course': a['course'] or None, 'sort_order': int(order) if order.isdigit() else None,
+            'note_date': note_date, 'authors_text': a['authors'] or None, 'source_url': a['source'] or None,
+            'content_sha256': hashlib.sha256(content[files[path]]).digest(), 'blob': files[path], 'path': path,
+        }
+        if not _SLUG.match(slug):
+            problems.append(f'{slug}: a slug may hold only a-z, 0-9 and -')
+        if a['type'] not in ('article', 'topic'):
+            problems.append(f'{slug}: unknown type {a["type"]!r}')
+        try:
+            secs, lks = _sections_and_links(W, a)
+        except LoadError as e:
+            problems.append(str(e))
+            continue
+        page['word_count'] = sum(s['word_count'] for s in secs)
+        pages.append(page)
+        tags += [{'page_uid': page['page_uid'], 'tag_name': t} for t in dict.fromkeys(a['tags'])]
+        sections += [dict(s, page_uid=page['page_uid']) for s in secs]
+        links += [dict(link, page_uid=page['page_uid']) for link in lks]
+    for row in pages + sections + links + tags:
+        for key, value in row.items():
+            limit = LIMITS.get('tag' if key == 'tag_name' else key)
+            if limit and isinstance(value, str) and len(value) > limit:
+                problems.append(f'{row.get("slug") or row["page_uid"]}: {key} longer than {limit} characters')
+    if problems:
+        raise LoadError('validation failed:\n  ' + '\n  '.join(problems))
+
+    # History, one `git log --follow` per file; they are independent, so several run at once.
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        histories = dict(zip([p['slug'] for p in pages],
+                             pool.map(lambda p: file_history(repo, commit, p['path']), pages)))
+    blob_bytes = blobs(repo, {r['git_blob_sha'] for h in histories.values() for r in h})
+    revisions, routes = [], {}
+    for p in pages:
+        history = histories[p['slug']]
+        if not history or history[0]['git_blob_sha'] != p['blob']:
+            problems.append(f'{p["slug"]}: the last commit in its history does not hold its current text')
+            continue
+        p['head_commit_sha'] = history[0]['git_commit_sha']
+        for r in history:
+            revisions.append(dict(r, page_uid=p['page_uid'],
+                                  content_sha256=hashlib.sha256(blob_bytes[r['git_blob_sha']]).digest()))
+        # Former routes from the file's own history (oldest first, so the newest claim wins below).
+        for r in reversed(history):
+            parts = r['source_path'].split('/')
+            if len(parts) == 4 and parts[:2] == ['app', 'content'] and parts[3].endswith('.md'):
+                routes[f'/{parts[2]}/{parts[3][:-3]}'] = p['page_uid']
+    if problems:
+        raise LoadError('validation failed:\n  ' + '\n  '.join(problems))
+    by_slug = {p['slug']: p for p in pages}
+    for old, new in aliases.items():         # renamed slugs from app/routes.py
+        if new in by_slug:
+            routes[f'/{by_slug[new]["section"]}/{old}'] = by_slug[new]['page_uid']
+    live = {f'/{p["section"]}/{p["slug"]}' for p in pages}
+    page_aliases = [{'old_route': r, 'page_uid': u} for r, u in sorted(routes.items()) if r not in live]
+    return {'pages': pages, 'tags': tags, 'sections': sections, 'links': links,
+            'revisions': revisions, 'aliases': page_aliases}
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Database
+# ---------------------------------------------------------------------------------------------------------
+
+_STAGE_COLUMNS = {
+    'stage.page': ['page_uid', 'section', 'slug', 'type', 'title', 'summary', 'topic_slug', 'course',
+                   'sort_order', 'note_date', 'authors_text', 'source_url', 'word_count', 'content_sha256',
+                   'head_commit_sha'],
+    'stage.page_tag': ['page_uid', 'tag_name'],
+    'stage.section': ['page_uid', 'ordinal', 'heading', 'level', 'word_count'],
+    'stage.link': ['page_uid', 'ordinal', 'section_ordinal', 'raw_target', 'anchor_text'],
+    'stage.page_revision': ['page_uid', 'git_commit_sha', 'git_blob_sha', 'source_path', 'authored_at',
+                            'committed_at', 'author_name', 'commit_message', 'written_by', 'reviewed_by',
+                            'content_sha256'],
+    'stage.page_alias': ['page_uid', 'old_route'],
+}
+_STAGE_SOURCE = {'stage.page': 'pages', 'stage.page_tag': 'tags', 'stage.section': 'sections',
+                 'stage.link': 'links', 'stage.page_revision': 'revisions', 'stage.page_alias': 'aliases'}
+
+# Text comparisons in the change checks below use a binary collation. The database's default collation is
+# case-insensitive, so under it 'PageRank' = 'pagerank', and a heading whose only change is its case would
+# never be updated. Slug lookups use it too, because the site's own lookup (a Python dict) is exact.
+BIN = 'COLLATE Latin1_General_100_BIN2'
+
+# The reconciling statements, in order, run in one transaction with :lid = this load's id. Each UPDATE has
+# a WHERE EXISTS (SELECT <current> EXCEPT SELECT <new>) test: EXCEPT treats two NULLs as equal, which
+# `a <> b` does not, so this is the compact NULL-safe way to write "some column differs". Rows that match
+# are not touched, which is what makes a second load of the same commit change nothing.
+APPLY = [
+    ('update changed pages (and reactivate restored ones)', f"""
+UPDATE p
+SET    section = s.section, slug = s.slug, type = s.type, title = s.title, summary = s.summary,
+       course = s.course, sort_order = s.sort_order, note_date = s.note_date,
+       authors_text = s.authors_text, source_url = s.source_url, word_count = s.word_count,
+       content_sha256 = s.content_sha256, publication_status = 'active', last_load_id = :lid
+FROM   content.page AS p
+JOIN   stage.page AS s ON s.load_id = :lid AND s.page_uid = p.page_uid
+WHERE  EXISTS (SELECT p.section, p.slug {BIN}, p.type, p.title {BIN}, p.summary {BIN}, p.course,
+                      p.sort_order, p.note_date, p.authors_text {BIN}, p.source_url {BIN}, p.word_count,
+                      p.content_sha256, p.publication_status
+               EXCEPT
+               SELECT s.section, s.slug {BIN}, s.type, s.title {BIN}, s.summary {BIN}, s.course,
+                      s.sort_order, s.note_date, s.authors_text {BIN}, s.source_url {BIN}, s.word_count,
+                      s.content_sha256, 'active')"""),
+    ('insert new pages', """
+INSERT INTO content.page (page_uid, section, slug, type, title, summary, course, sort_order, note_date,
+                          authors_text, source_url, word_count, content_sha256, first_load_id, last_load_id)
+SELECT s.page_uid, s.section, s.slug, s.type, s.title, s.summary, s.course, s.sort_order, s.note_date,
+       s.authors_text, s.source_url, s.word_count, s.content_sha256, :lid, :lid
+FROM   stage.page AS s
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM content.page AS p WHERE p.page_uid = s.page_uid)"""),
+    ('retire pages missing from the source', """
+UPDATE p
+SET    publication_status = 'retired', last_load_id = :lid
+FROM   content.page AS p
+WHERE  p.publication_status = 'active'
+  AND  NOT EXISTS (SELECT 1 FROM stage.page AS s WHERE s.load_id = :lid AND s.page_uid = p.page_uid)"""),
+    ('insert new revisions', """
+INSERT INTO content.page_revision (page_id, git_commit_sha, git_blob_sha, source_path, authored_at,
+                                   committed_at, author_name, commit_message, written_by, reviewed_by,
+                                   content_sha256)
+SELECT p.page_id, r.git_commit_sha, r.git_blob_sha, r.source_path, r.authored_at, r.committed_at,
+       r.author_name, r.commit_message, r.written_by, r.reviewed_by, r.content_sha256
+FROM   stage.page_revision AS r
+JOIN   content.page AS p ON p.page_uid = r.page_uid
+WHERE  r.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM content.page_revision AS x
+                   WHERE x.page_id = p.page_id AND x.git_commit_sha = r.git_commit_sha)"""),
+    # A topic resolves only to an active page, as the site's breadcrumb does. Both columns are set after
+    # the inserts above, because the topic page or the revision may be new in this load.
+    ('set topic pages and current revisions', f"""
+UPDATE p
+SET    topic_page_id = t.page_id, current_revision_id = r.revision_id, last_load_id = :lid
+FROM   content.page AS p
+JOIN   stage.page AS s ON s.load_id = :lid AND s.page_uid = p.page_uid
+LEFT JOIN content.page AS t ON t.slug = s.topic_slug {BIN} AND t.publication_status = 'active'
+LEFT JOIN content.page_revision AS r ON r.page_id = p.page_id AND r.git_commit_sha = s.head_commit_sha
+WHERE  EXISTS (SELECT p.topic_page_id, p.current_revision_id EXCEPT SELECT t.page_id, r.revision_id)"""),
+    ('insert new tags', """
+INSERT INTO content.tag (name)
+SELECT DISTINCT st.tag_name
+FROM   stage.page_tag AS st
+WHERE  st.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM content.tag AS t WHERE t.name = st.tag_name)"""),
+    ('insert new page tags', """
+INSERT INTO content.page_tag (page_id, tag_id)
+SELECT p.page_id, t.tag_id
+FROM   stage.page_tag AS st
+JOIN   content.page AS p ON p.page_uid = st.page_uid
+JOIN   content.tag AS t ON t.name = st.tag_name
+WHERE  st.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM content.page_tag AS x WHERE x.page_id = p.page_id AND x.tag_id = t.tag_id)"""),
+    ('delete removed page tags', """
+DELETE pt
+FROM   content.page_tag AS pt
+JOIN   content.page AS p ON p.page_id = pt.page_id
+JOIN   stage.page AS s ON s.load_id = :lid AND s.page_uid = p.page_uid
+WHERE  NOT EXISTS (SELECT 1 FROM stage.page_tag AS st
+                   JOIN content.tag AS t ON t.name = st.tag_name
+                   WHERE st.load_id = :lid AND st.page_uid = p.page_uid AND t.tag_id = pt.tag_id)"""),
+    ('delete unused tags', """
+DELETE t FROM content.tag AS t
+WHERE  NOT EXISTS (SELECT 1 FROM content.page_tag AS pt WHERE pt.tag_id = t.tag_id)"""),
+    ('update changed sections', f"""
+UPDATE c
+SET    heading = s.heading, level = s.level, word_count = s.word_count
+FROM   content.section AS c
+JOIN   content.page AS p ON p.page_id = c.page_id
+JOIN   stage.section AS s ON s.load_id = :lid AND s.page_uid = p.page_uid AND s.ordinal = c.ordinal
+WHERE  EXISTS (SELECT c.heading {BIN}, c.level, c.word_count
+               EXCEPT
+               SELECT s.heading {BIN}, s.level, s.word_count)"""),
+    ('insert new sections', """
+INSERT INTO content.section (page_id, ordinal, heading, level, word_count)
+SELECT p.page_id, s.ordinal, s.heading, s.level, s.word_count
+FROM   stage.section AS s
+JOIN   content.page AS p ON p.page_uid = s.page_uid
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM content.section AS c WHERE c.page_id = p.page_id AND c.ordinal = s.ordinal)"""),
+    ('update changed links', f"""
+UPDATE l
+SET    from_section_id = c.section_id, raw_target = s.raw_target, anchor_text = s.anchor_text
+FROM   content.link AS l
+JOIN   content.page AS p ON p.page_id = l.from_page_id
+JOIN   stage.link AS s ON s.load_id = :lid AND s.page_uid = p.page_uid AND s.ordinal = l.ordinal
+JOIN   content.section AS c ON c.page_id = p.page_id AND c.ordinal = s.section_ordinal
+WHERE  EXISTS (SELECT l.from_section_id, l.raw_target {BIN}, l.anchor_text {BIN}
+               EXCEPT
+               SELECT c.section_id, s.raw_target {BIN}, s.anchor_text {BIN})"""),
+    ('insert new links', """
+INSERT INTO content.link (from_page_id, from_section_id, ordinal, raw_target, anchor_text)
+SELECT p.page_id, c.section_id, s.ordinal, s.raw_target, s.anchor_text
+FROM   stage.link AS s
+JOIN   content.page AS p ON p.page_uid = s.page_uid
+JOIN   content.section AS c ON c.page_id = p.page_id AND c.ordinal = s.section_ordinal
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM content.link AS l WHERE l.from_page_id = p.page_id AND l.ordinal = s.ordinal)"""),
+    # Links before sections: a link row references its section, so the section can go only after it.
+    ('delete removed links', """
+DELETE l
+FROM   content.link AS l
+JOIN   content.page AS p ON p.page_id = l.from_page_id
+JOIN   stage.page AS sp ON sp.load_id = :lid AND sp.page_uid = p.page_uid
+WHERE  NOT EXISTS (SELECT 1 FROM stage.link AS s
+                   WHERE s.load_id = :lid AND s.page_uid = p.page_uid AND s.ordinal = l.ordinal)"""),
+    ('delete removed sections', """
+DELETE c
+FROM   content.section AS c
+JOIN   content.page AS p ON p.page_id = c.page_id
+JOIN   stage.page AS sp ON sp.load_id = :lid AND sp.page_uid = p.page_uid
+WHERE  NOT EXISTS (SELECT 1 FROM stage.section AS s
+                   WHERE s.load_id = :lid AND s.page_uid = p.page_uid AND s.ordinal = c.ordinal)"""),
+    # Every link, on every load: a link to an unwritten page starts resolving when the page appears, and a
+    # link to a retired page stops (the site then shows it as plain text). The site strips the target.
+    ('resolve link targets', f"""
+UPDATE l
+SET    to_page_id = t.page_id
+FROM   content.link AS l
+LEFT JOIN content.page AS t ON t.slug = LTRIM(RTRIM(l.raw_target)) {BIN} AND t.publication_status = 'active'
+WHERE  EXISTS (SELECT l.to_page_id EXCEPT SELECT t.page_id)"""),
+    ('delete aliases no longer derived', """
+DELETE a
+FROM   content.page_alias AS a
+WHERE  NOT EXISTS (SELECT 1 FROM stage.page_alias AS s
+                   JOIN content.page AS p ON p.page_uid = s.page_uid
+                   WHERE s.load_id = :lid AND s.old_route = a.old_route AND p.page_id = a.page_id)"""),
+    ('insert new aliases', """
+INSERT INTO content.page_alias (page_id, old_route)
+SELECT p.page_id, s.old_route
+FROM   stage.page_alias AS s
+JOIN   content.page AS p ON p.page_uid = s.page_uid
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM content.page_alias AS a WHERE a.old_route = s.old_route)"""),
+]
+
+_FINISH = """
+UPDATE meta.[load]
+SET    status = 'succeeded', finished_at = SYSUTCDATETIME(),
+       pages_seen    = (SELECT COUNT(*) FROM stage.page WHERE load_id = :lid),
+       pages_changed = (SELECT COUNT(*) FROM content.page WHERE last_load_id = :lid AND publication_status = 'active'),
+       pages_retired = (SELECT COUNT(*) FROM content.page WHERE last_load_id = :lid AND publication_status = 'retired')
+WHERE  load_id = :lid"""
+
+
+def check_authority(conn):
+    rows = dict(((s, t), a) for s, t, a in conn.execute(text(
+        'SELECT schema_name, table_name, authority FROM meta.table_class')))
+    bad = [f'{s}.{t} ({rows.get((s, t), "not classified")})' for s, t in TABLES
+           if rows.get((s, t)) not in ('derived', 'imported')]
+    if bad:
+        raise LoadError('refusing to touch tables that are not derived or imported: ' + ', '.join(bad))
+
+
+def stage(eng, load_id, src):
+    with eng.begin() as conn:
+        for table in STAGE_TABLES:      # clear earlier loads; at most one load's rows stay for inspection
+            conn.execute(text(f'DELETE FROM {table} WHERE load_id <> :lid'), {'lid': load_id})
+        cursor = conn.connection.cursor()
+        cursor.fast_executemany = True  # one round trip per batch instead of one per row
+        for table, columns in _STAGE_COLUMNS.items():
+            rows = [(load_id, *[r[c] for c in columns]) for r in src[_STAGE_SOURCE[table]]]
+            if rows:
+                marks = ', '.join('?' * (len(columns) + 1))
+                cursor.executemany(f'INSERT INTO {table} (load_id, {", ".join(columns)}) VALUES ({marks})', rows)
+
+
+def load(eng, repo=REPO, commit='HEAD', allow_mass_retire=False, fail_hook=None, quiet=False):
+    """Load one commit. Returns the meta.load row as a dict; raises LoadError (after recording it)."""
+    say = (lambda *a: None) if quiet else print
+    sha = git(repo, 'rev-parse', '--verify', f'{commit}^{{commit}}').decode().strip()
+    t0 = time.perf_counter()
+    with eng.begin() as conn:
+        load_id = conn.execute(text(
+            'INSERT INTO meta.[load] (git_sha, parser_version) OUTPUT inserted.load_id VALUES (:sha, :pv)'),
+            {'sha': sha, 'pv': parser_version()}).scalar()
+    say(f'load {load_id}: {sha}')
+    try:
+        with eng.connect() as conn:
+            check_authority(conn)
+        src = parse(repo, sha)
+        say(f'  parsed {len(src["pages"])} pages, {len(src["sections"])} sections, {len(src["links"])} links, '
+            f'{len(src["revisions"])} revisions in {time.perf_counter() - t0:.1f} s')
+        stage(eng, load_id, src)
+        with eng.begin() as conn:
+            active = conn.execute(text(
+                "SELECT COUNT(*) FROM content.page WHERE publication_status = 'active'")).scalar()
+            leaving = conn.execute(text(
+                "SELECT COUNT(*) FROM content.page AS p WHERE p.publication_status = 'active' AND NOT EXISTS "
+                "(SELECT 1 FROM stage.page AS s WHERE s.load_id = :lid AND s.page_uid = p.page_uid)"),
+                {'lid': load_id}).scalar()
+            if leaving > RETIRE_LIMIT * active and not allow_mass_retire:
+                raise LoadError(f'this load would retire {leaving} of {active} active pages (more than '
+                                f'{RETIRE_LIMIT:.0%}); pass --allow-mass-retire if that is intended')
+            for name, sql in APPLY:
+                n = conn.execute(text(sql), {'lid': load_id}).rowcount
+                if n:
+                    say(f'  {name}: {n}')
+            if fail_hook:
+                fail_hook(conn)
+            conn.execute(text(_FINISH), {'lid': load_id})
+    except Exception as e:
+        with eng.begin() as conn:
+            conn.execute(text("UPDATE meta.[load] SET status = 'failed', finished_at = SYSUTCDATETIME(), "
+                              'error = :e WHERE load_id = :lid'),
+                         {'e': f'{type(e).__name__}: {e}', 'lid': load_id})
+        raise
+    with eng.connect() as conn:
+        row = conn.execute(text('SELECT * FROM meta.[load] WHERE load_id = :lid'), {'lid': load_id}).mappings().one()
+    say(f'  {row["status"]}: {row["pages_seen"]} pages seen, {row["pages_changed"]} changed, '
+        f'{row["pages_retired"]} retired, {time.perf_counter() - t0:.1f} s')
+    return dict(row)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('--commit', default='HEAD')
+    ap.add_argument('--repo', default=str(REPO))
+    ap.add_argument('--allow-mass-retire', action='store_true',
+                    help=f'allow a load to retire more than {RETIRE_LIMIT:.0%} of the active pages')
+    args = ap.parse_args(argv)
+    from common import engine
+    try:
+        load(engine(), args.repo, args.commit, args.allow_mass_retire)
+    except LoadError as e:
+        print(f'load failed: {e}')
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

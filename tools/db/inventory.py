@@ -1,23 +1,15 @@
-"""Read-only inventory of the site's Azure SQL database.
+"""Read-only inventory of the site's Azure SQL database (or the one in DB_URL; see common.py).
 
 Prints the database name, edition and service tier, every table with its row count, the number of views
 and stored procedures, and the space used. Changes nothing. Never prints the connection string.
 
     .venv\\Scripts\\python.exe tools\\db\\inventory.py
 """
-import os
-import sys
+from sqlalchemy import text
 
-from dotenv import load_dotenv
-from sqlalchemy import create_engine, text
+from common import engine
 
-load_dotenv()
-url = os.environ.get('APPSETTING_SQL_CONNECTION_STRING')
-if not url:
-    sys.exit('APPSETTING_SQL_CONNECTION_STRING is not set (in .env or the environment).')
-
-engine = create_engine(url)
-with engine.connect() as c:
+with engine().connect() as c:
     name, edition, tier = c.execute(text(
         "SELECT DB_NAME(), CAST(SERVERPROPERTY('Edition') AS nvarchar(100)), "
         "CAST(DATABASEPROPERTYEX(DB_NAME(), 'ServiceObjective') AS nvarchar(50))")).fetchone()

@@ -102,6 +102,11 @@ jobs:
       - name: Bibliography tests (ids, id lock, overrides, BibLaTeX, golden parses, startup budget)
         run: python tools/bibliography/test_bibliography.py
 
+      - name: Page lock and warehouse tests (every page has a permanent id; database tests skip without a local server)
+        run: |
+          python tools/db/test_page_lock.py
+          python tools/db/test_load.py
+
       - name: Upload artifact for deployment jobs
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
