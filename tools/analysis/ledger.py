@@ -8,13 +8,24 @@ Columns (tab-separated, header row first):
     checks    what was checked, semicolon-separated (free text)
     verdict   pass | revise | fail | skip
     notes     free text
+    content_sha256
+              SHA-256 (hex) of the page's file as reviewed, CRLF read as LF, so
+              it equals the hash of the text git stores (content_sha256 of the
+              page and its revisions in the warehouse, tools/db). Written by
+              `add`; empty in rows from before the column existed.
 
 The file is plain text so people and agents can both edit it and git can diff
 it; `add` appends a validated row, and `coverage` reports which pages a pass
 has not reached. Tabs and newlines inside fields are replaced by spaces.
+
+The hash column was added last, so the rows written before it (seven fields)
+stay valid as they are: csv.DictReader gives them content_sha256 = None, and
+the warehouse loader (tools/db/load.py) reads both shapes. `add` rewrites only
+the header line of an older file, to name the new column.
 """
 import csv
 import datetime
+import hashlib
 import re
 from collections import defaultdict
 from pathlib import Path
@@ -22,7 +33,8 @@ from pathlib import Path
 from .corpus import REPO
 
 LEDGER = REPO / 'docs' / 'review-ledger.tsv'
-FIELDS = ['date', 'page', 'pass', 'reviewer', 'checks', 'verdict', 'notes']
+FIELDS = ['date', 'page', 'pass', 'reviewer', 'checks', 'verdict', 'notes', 'content_sha256']
+OLD_FIELDS = FIELDS[:7]   # the header before content_sha256
 VERDICTS = ('pass', 'revise', 'fail', 'skip')
 
 
@@ -36,10 +48,23 @@ def page_slugs(repo=REPO):
 
 
 def ensure(path=LEDGER):
+    """Create the file with its header, or name the hash column in an older header (rows are untouched)."""
     path = Path(path)
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text('\t'.join(FIELDS) + '\n', encoding='utf-8', newline='\n')
+        return
+    data = path.read_bytes()
+    first, sep, rest = data.partition(b'\n')
+    if first.rstrip(b'\r').decode('utf-8').split('\t') == OLD_FIELDS:
+        cr = b'\r' if first.endswith(b'\r') else b''   # keep the file's line ending (CRLF in a Windows checkout)
+        path.write_bytes('\t'.join(FIELDS).encode('utf-8') + cr + sep + rest)
+
+
+def content_sha256(page, section, repo=REPO):
+    """Hex SHA-256 of the page's file as git stores it (CRLF line endings read as LF)."""
+    data = (Path(repo) / 'app' / 'content' / section / f'{page}.md').read_bytes()
+    return hashlib.sha256(data.replace(b'\r\n', b'\n')).hexdigest()
 
 
 def read(path=LEDGER):
@@ -68,7 +93,8 @@ def add(page, pass_name, reviewer, verdict, checks='', notes='', date=None, path
     date = date or datetime.date.today().isoformat()
     datetime.date.fromisoformat(date)
     row = {'date': date, 'page': page, 'pass': pass_name, 'reviewer': reviewer,
-           'checks': _clean(checks), 'verdict': verdict, 'notes': _clean(notes)}
+           'checks': _clean(checks), 'verdict': verdict, 'notes': _clean(notes),
+           'content_sha256': content_sha256(page, slugs[page], repo)}
     ensure(path)
     with Path(path).open('a', encoding='utf-8', newline='\n') as f:
         f.write('\t'.join(row[k] for k in FIELDS) + '\n')

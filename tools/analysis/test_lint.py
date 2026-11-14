@@ -1,4 +1,5 @@
 """Tests for lint helpers and the review ledger, on fixture strings and temporary files."""
+import hashlib
 import tempfile
 import unittest
 from pathlib import Path
@@ -77,6 +78,29 @@ class Ledger(unittest.TestCase):
                 ledger.add('zzz', 'prose-1', 'agent', 'pass', path=path, repo=repo)
             with self.assertRaises(ValueError):
                 ledger.add('a', 'prose-1', 'robot', 'pass', path=path, repo=repo)
+            # Each new row records the hash of the page as git would store it (CRLF read as LF).
+            self.assertEqual(rows[0]['content_sha256'],
+                             hashlib.sha256(b'---\ntitle: X\n---\n').hexdigest())
+
+    def test_hash_column_keeps_older_rows(self):
+        """An older ledger (seven columns) gains the header name; its rows are left byte for byte."""
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            d = repo / 'app' / 'content' / 'wiki'
+            d.mkdir(parents=True)
+            (d / 'a.md').write_bytes(b'---\r\ntitle: X\r\n---\r\n')
+            path = repo / 'docs' / 'review-ledger.tsv'
+            path.parent.mkdir()
+            old_row = '2026-11-11\ta\tprose-1\tagent\tvoice\tpass\tolder row'
+            path.write_bytes(('\t'.join(ledger.OLD_FIELDS) + '\r\n' + old_row + '\r\n').encode('utf-8'))
+            ledger.add('a', 'prose-1', 'agent', 'revise', date='2026-11-12', path=path, repo=repo)
+            lines = path.read_bytes().split(b'\n')
+            self.assertEqual(lines[0], '\t'.join(ledger.FIELDS).encode('utf-8') + b'\r')
+            self.assertEqual(lines[1], old_row.encode('utf-8') + b'\r')
+            rows = ledger.read(path)
+            self.assertIsNone(rows[0]['content_sha256'])
+            self.assertEqual(rows[1]['content_sha256'], hashlib.sha256(b'---\ntitle: X\n---\n').hexdigest())
+            self.assertEqual(ledger.coverage(path=path, repo=repo)['passes']['prose-1']['reviewed'], 1)
 
 
 if __name__ == '__main__':

@@ -266,7 +266,10 @@ plain tab-separated text, committed, editable by hand or by an agent; git keeps 
     python -m tools.analysis ledger coverage                 # every pass in the ledger
     python -m tools.analysis ledger coverage --pass prose-1  # pages that pass has not reached
 
-`add` validates the slug, reviewer and verdict and replaces tabs and newlines in free text.
+`add` validates the slug, reviewer and verdict and replaces tabs and newlines in free text. It also
+records `content_sha256`, the SHA-256 of the page's file as git stores it (CRLF read as LF), so the row names
+the exact text reviewed; the warehouse (`tools/db`, `review.ledger`) matches it to the page's revision. Rows
+from before that column have seven fields and stay valid; `add` updates an older header line by itself.
 `coverage` uses each page's latest row per pass.
 
 ## Modules

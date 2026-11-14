@@ -1,4 +1,5 @@
-"""Load the site's pages from git into the warehouse (content.*; migration 0002).
+"""Load the site's pages, bibliography and review ledger from git into the warehouse (content.*, bib.*
+and review.*; migrations 0002 to 0005).
 
     .venv\\Scripts\\python.exe tools\\db\\load.py                   # load HEAD of this repository
     .venv\\Scripts\\python.exe tools\\db\\load.py --commit <sha>    # load another commit
@@ -13,9 +14,11 @@ A reconciling load (docs/db-schema-draft.md, decision 4):
 2. Parse the whole source at one commit, read from git objects, not the working tree, so uncommitted edits
    never leak in. Pages are parsed by the site's own loader (app/wiki.py), so the warehouse and the site
    cannot disagree. Identity comes from app/content/pages.lock.json at that commit; history from
-   `git log --follow` per file. Everything is validated before the database is touched.
+   `git log --follow` per file. Passages are cut by tools/db/chunker.py. The bibliography is built by the
+   site's own module (app/bibliography.py) from the same pages; the review ledger is read from
+   docs/review-ledger.tsv at the same commit. Everything is validated before the database is touched.
 3. Write the parse into stage.*, keyed by load_id.
-4. In one transaction, reconcile content.* from stage with explicit INSERT, UPDATE and soft-retire
+4. In one transaction, reconcile content.*, bib.* and review.ledger from stage with explicit INSERT, UPDATE and soft-retire
    statements (no MERGE), and mark the load 'succeeded'. Rows that already match are not written, so loading
    the same commit twice changes nothing. Pages missing from the source are retired, never deleted;
    retiring more than 5% of the active pages needs --allow-mass-retire.
@@ -40,6 +43,7 @@ from pathlib import Path
 from sqlalchemy import text
 
 sys.path.insert(0, str(Path(__file__).parent))
+import chunker  # noqa: E402
 from update_page_lock import read_lock, slug_aliases  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
@@ -47,12 +51,30 @@ SECTIONS = ('wiki', 'library')
 LOCK_PATH = 'app/content/pages.lock.json'
 RETIRE_LIMIT = 0.05
 # The tables the load reconciles; each must be classed derived or imported in meta.table_class.
-TABLES = [('content', t) for t in ('page', 'page_alias', 'page_revision', 'section', 'tag', 'page_tag', 'link')]
-TABLES += [('stage', t) for t in ('page', 'page_tag', 'section', 'link', 'page_revision', 'page_alias')]
+TABLES = [('content', t) for t in ('page', 'page_alias', 'page_revision', 'section', 'tag', 'page_tag', 'link',
+                                   'passage')]
+TABLES += [('bib', t) for t in ('work', 'work_author', 'work_url', 'work_alias', 'citation', 'citation_locator',
+                               'note_source')]
+TABLES += [('review', 'ledger')]
+TABLES += [('stage', t) for t in ('page', 'page_tag', 'section', 'link', 'page_revision', 'page_alias', 'passage',
+                                 'work', 'work_author', 'work_url', 'work_alias', 'citation', 'citation_locator',
+                                 'note_source', 'ledger')]
 STAGE_TABLES = ['stage.' + t for s, t in TABLES if s == 'stage']
 # Column sizes from 0002_content_core.sql, checked before staging so a long value is reported by name.
 LIMITS = {'title': 300, 'summary': 2000, 'course': 50, 'authors_text': 1000, 'source_url': 2000,
           'topic_slug': 200, 'slug': 200, 'heading': 500, 'raw_target': 400, 'anchor_text': 1000, 'tag': 100}
+# Column sizes from 0004_bibliography.sql.
+BIB_LIMITS = {'work_key': 200, 'old_key': 200, 'title': 1000, 'container': 1000, 'container_type': 20,
+              'volume': 100, 'issue': 100, 'page_range': 100, 'edition': 100, 'doi': 300, 'arxiv': 20,
+              'verification': 12, 'author': 400, 'url': 2000, 'entry_text': 4000, 'parse_error': 1000,
+              'subsection': 500, 'locator': 400}
+BIB_DIR = 'app/content/bibliography'
+READ_STATUSES = {'not read', 'abstract only', 'secondary'}
+LEDGER_PATH = 'docs/review-ledger.tsv'
+LEDGER_FIELDS = ['date', 'page', 'pass', 'reviewer', 'checks', 'verdict', 'notes']   # tools/analysis/ledger.py
+LEDGER_HASH_FIELD = 'content_sha256'
+VERDICTS = ('pass', 'revise', 'fail', 'skip')
+_HEX64 = re.compile(r'^[0-9a-f]{64}$')
 _SLUG = re.compile(r'^[a-z0-9-]+$')
 _MD_HEADING = re.compile(r'^(#{2,3})(?!#)[ \t]', re.M)   # the ATX h2/h3 headings the site splits at
 _RAW = re.compile(r'^:\d+ \d+ [0-9a-f]{40} ([0-9a-f]{40}) [A-Z]\d*\t([^\t]+)(?:\t([^\t]+))?$')
@@ -65,19 +87,31 @@ class LoadError(Exception):
     pass
 
 
-def _wiki_module():
-    """app/wiki.py of this checkout, without importing the `app` package (which builds the whole site)."""
-    path = REPO / 'app' / 'wiki.py'
-    spec = importlib.util.spec_from_file_location('omnipedia_load_wiki', path)
+def _app_module(name):
+    """app/<name>.py of this checkout, without importing the `app` package (which builds the whole site)."""
+    path = REPO / 'app' / f'{name}.py'
+    spec = importlib.util.spec_from_file_location(f'omnipedia_load_{name}', path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module, hashlib.sha256(path.read_bytes().replace(b'\r\n', b'\n')).hexdigest()[:12]
 
 
+def _wiki_module():
+    return _app_module('wiki')
+
+
+def _file_hash(*paths):
+    h = hashlib.sha256()
+    for path in paths:
+        h.update(Path(path).read_bytes().replace(b'\r\n', b'\n'))
+    return h.hexdigest()[:12]
+
+
 def parser_version():
-    """Changes when the loader or the site's parser changes, so a load records what parsed it."""
-    me = hashlib.sha256(Path(__file__).read_bytes().replace(b'\r\n', b'\n')).hexdigest()[:12]
-    return f'load.py {me} wiki.py {_wiki_module()[1]}'
+    """Changes when the loader (with its chunker) or the site's parser changes, so a load records what
+    parsed it. Short labels, because meta.load.parser_version is varchar(64)."""
+    return (f'load {_file_hash(__file__, chunker.__file__)} wiki {_wiki_module()[1]} '
+            f'bib {_app_module("bibliography")[1]}')
 
 
 def git(repo, *args, input=None):
@@ -160,6 +194,140 @@ def _sections_and_links(W, article):
     return out, links
 
 
+def _passages(W, article, blob, n_sections, page_uid):
+    """The page's passages (chunker.py), with offsets into its file as committed. The body the site parses
+    must be the file after its frontmatter, character for character, or the offsets would not hold."""
+    text = blob.decode('utf-8')
+    m = W._FRONTMATTER.match(text)
+    offset = m.end() if m else 0
+    if text[offset:] != article['body']:
+        raise LoadError(f'{article["slug"]}: the body the site reads differs from the file after its '
+                        'frontmatter (CRLF line endings?); passage offsets would not hold')
+    try:
+        cuts = chunker.chunk(article['body'], n_sections)
+    except chunker.ChunkError as e:
+        raise LoadError(f'{article["slug"]}: {e}; passages cannot be placed in sections')
+    out = []
+    for i, c in enumerate(cuts, start=1):
+        start, end = offset + c['start'], offset + c['end']
+        passage = text[start:end]
+        out.append({'page_uid': page_uid, 'ordinal': i, 'section_ordinal': c['section_ordinal'],
+                    'text': passage, 'word_count': c['word_count'],
+                    'text_sha256': hashlib.sha256(passage.encode('utf-8')).digest(),
+                    'chunker_version': chunker.CHUNKER_VERSION,
+                    'source_start_offset': start, 'source_end_offset': end})
+    return out
+
+
+def _bibliography(repo, commit, articles, uids):
+    """The bibliography exactly as the site builds it (app/bibliography.py, Bibliography), from the same
+    pages and the overrides and id lock at the same commit, as rows for the stage tables, plus problems.
+    No links are added to pages (link_pages only changes rendered HTML)."""
+    B, _ = _app_module('bibliography')
+    with tempfile.TemporaryDirectory() as tmp:
+        paths = {}
+        for name in ('overrides.json', 'ids.lock.json'):
+            try:
+                data = git(repo, 'show', f'{commit}:{BIB_DIR}/{name}')
+            except LoadError:      # absent at this commit: the module treats a missing file as empty
+                paths[name] = None
+                continue
+            paths[name] = Path(tmp) / name
+            paths[name].write_bytes(data)
+        try:
+            bib = B.Bibliography(articles, overrides_path=paths['overrides.json'], lock_path=paths['ids.lock.json'])
+        except Exception as e:
+            raise LoadError(f'the site cannot build its bibliography: {type(e).__name__}: {e}')
+    problems = []
+    sha = lambda s: hashlib.sha256(s.encode('utf-8')).digest()  # noqa: E731
+    text_or_none = lambda v: None if v in (None, '') else str(v)  # noqa: E731
+    works, authors, urls = [], [], []
+    for w in bib.works.values():
+        works.append({'work_key': w['id'], 'title': w['title'] or '', 'year': w['year'],
+                      'container': text_or_none(w['container']), 'container_type': w['container_type'],
+                      'volume': text_or_none(w['volume']), 'issue': text_or_none(w['issue']),
+                      'page_range': text_or_none(w['pages']), 'edition': text_or_none(w['edition']),
+                      'doi': w['doi'] or None, 'arxiv': w['arxiv'] or None, 'et_al': bool(w['et_al']),
+                      'verification': w['verification']})
+        authors += [{'work_key': w['id'], 'ordinal': i, 'author': a} for i, a in enumerate(w['authors'], 1)]
+        urls += [{'work_key': w['id'], 'ordinal': i, 'url': u, 'url_sha256': sha(u),
+                  'norm_url_sha256': sha(B.norm_url(u))} for i, u in enumerate(w['urls'], 1)]
+        if not _SLUG.match(w['id']):
+            problems.append(f'bibliography: work id {w["id"]!r} holds characters outside a-z, 0-9 and -')
+    aliases = [{'old_key': old, 'work_key': new} for old, new in sorted(bib.aliases.items()) if new in bib.works]
+    citations, locators = [], []
+    for slug, refs in bib.page_refs.items():
+        for rec in refs:
+            ordinal = rec['position'] + 1
+            status = rec.get('read_status')
+            if status is not None and status not in READ_STATUSES:
+                problems.append(f'{slug}: References entry {ordinal} has read status {status!r}, '
+                                f'not one of {sorted(READ_STATUSES)}')
+            citations.append({'page_uid': uids.get(slug), 'ordinal': ordinal, 'work_key': rec.get('work'),
+                              'entry_text': rec['raw'], 'read_status': status,
+                              'is_note': rec['kind'] == 'note', 'parse_error': rec.get('error'),
+                              'subsection': rec.get('subsection'), 'body_line': rec['line']})
+            parts = [p.strip() for p in (rec.get('locator') or '').split(';')]
+            locators += [{'page_uid': uids.get(slug), 'citation_ordinal': ordinal, 'ordinal': i, 'locator': p}
+                         for i, p in enumerate([p for p in parts if p], 1)]
+    # The keys Bibliography._match_notes indexes a page's source by, computed with the module's own patterns.
+    sources = []
+    for slug, a in articles.items():
+        src = a.get('source') or ''
+        if not src:
+            continue
+        m_arxiv, m_doi = B._ARXIV.search(src), B._DOI.search(src)
+        sources.append({'page_uid': uids.get(slug), 'norm_url_sha256': sha(B.norm_url(src)),
+                        'arxiv': m_arxiv.group(1) if m_arxiv else None,
+                        'doi': B._strip_url_punct(m_doi.group(1)).lower() if m_doi else None})
+    return {'works': works, 'work_authors': authors, 'work_urls': urls, 'work_aliases': aliases,
+            'citations': citations, 'citation_locators': locators, 'note_sources': sources}, problems
+
+
+def parse_ledger(repo, commit):
+    """docs/review-ledger.tsv at the commit, one dict per row, with its line number and exact text. A file
+    absent at the commit has no rows. Every row must parse: a row that cannot is reported, not skipped, so
+    no review is silently lost. Returns (rows, problems)."""
+    try:
+        data = git(repo, 'show', f'{commit}:{LEDGER_PATH}').decode('utf-8')
+    except LoadError:
+        return [], []
+    lines = data.split('\n')
+    if lines and lines[-1] == '':
+        lines.pop()                                   # the newline that ends the last row
+    problems = []
+    header = lines[0].split('\t') if lines else []
+    if header not in (LEDGER_FIELDS, LEDGER_FIELDS + [LEDGER_HASH_FIELD]):
+        return [], [f'{LEDGER_PATH}: unexpected header {header!r}']
+    rows = []
+    for number, line in enumerate(lines[1:], start=2):
+        fields = line.split('\t')
+        where = f'{LEDGER_PATH} line {number}'
+        if len(fields) == len(LEDGER_FIELDS):
+            fields.append('')                         # a row from before the hash column
+        if len(fields) != len(LEDGER_FIELDS) + 1:
+            problems.append(f'{where}: {len(fields)} fields')
+            continue
+        date, slug, pass_name, reviewer, checks, verdict, notes, digest = fields
+        try:
+            review_date = dt.date.fromisoformat(date)
+        except ValueError:
+            problems.append(f'{where}: date {date!r} is not YYYY-MM-DD')
+            continue
+        if verdict not in VERDICTS:
+            problems.append(f'{where}: verdict {verdict!r}')
+        if digest and not _HEX64.match(digest):
+            problems.append(f'{where}: content_sha256 {digest!r} is not 64 lowercase hex digits')
+        for name, value, limit in (('page', slug, 200), ('pass', pass_name, 100), ('reviewer', reviewer, 200)):
+            if len(value) > limit:
+                problems.append(f'{where}: {name} longer than {limit} characters')
+        rows.append({'source_line': number, 'row_text': line, 'review_date': review_date, 'page_slug': slug,
+                     'pass_name': pass_name, 'reviewer': reviewer, 'checks': checks, 'verdict': verdict,
+                     'notes': notes,
+                     'recorded_content_sha256': bytes.fromhex(digest) if _HEX64.match(digest) else None})
+    return rows, problems
+
+
 def parse(repo, commit):
     """The whole source at one commit, validated: a dict of rows for the stage tables."""
     W, _ = _wiki_module()
@@ -204,7 +372,7 @@ def parse(repo, commit):
     if len(set(uids.values())) != len(uids):
         problems.append(f'two pages share a uid in {LOCK_PATH}')
 
-    pages, tags, sections, links = [], [], [], []
+    pages, tags, sections, links, passages = [], [], [], [], []
     for slug, a in articles.items():
         meta = raw_meta[slug]
         path = f'app/content/{a["section"]}/{slug}.md'
@@ -231,6 +399,11 @@ def parse(repo, commit):
             problems.append(str(e))
             continue
         page['word_count'] = sum(s['word_count'] for s in secs)
+        try:
+            passages += _passages(W, a, content[files[path]], len(secs), page['page_uid'])
+        except LoadError as e:
+            problems.append(str(e))
+            continue
         pages.append(page)
         tags += [{'page_uid': page['page_uid'], 'tag_name': t} for t in dict.fromkeys(a['tags'])]
         sections += [dict(s, page_uid=page['page_uid']) for s in secs]
@@ -240,6 +413,16 @@ def parse(repo, commit):
             limit = LIMITS.get('tag' if key == 'tag_name' else key)
             if limit and isinstance(value, str) and len(value) > limit:
                 problems.append(f'{row.get("slug") or row["page_uid"]}: {key} longer than {limit} characters')
+    bib_rows, bib_problems = _bibliography(repo, commit, articles, uids)
+    problems += bib_problems
+    ledger, ledger_problems = parse_ledger(repo, commit)
+    problems += ledger_problems
+    for name, table in bib_rows.items():
+        for row in table:
+            for key, value in row.items():
+                limit = BIB_LIMITS.get(key)
+                if limit and isinstance(value, str) and len(value) > limit:
+                    problems.append(f'bibliography {name}: {key} longer than {limit} characters: {value[:60]!r}')
     if problems:
         raise LoadError('validation failed:\n  ' + '\n  '.join(problems))
 
@@ -271,8 +454,8 @@ def parse(repo, commit):
             routes[f'/{by_slug[new]["section"]}/{old}'] = by_slug[new]['page_uid']
     live = {f'/{p["section"]}/{p["slug"]}' for p in pages}
     page_aliases = [{'old_route': r, 'page_uid': u} for r, u in sorted(routes.items()) if r not in live]
-    return {'pages': pages, 'tags': tags, 'sections': sections, 'links': links,
-            'revisions': revisions, 'aliases': page_aliases}
+    return {'pages': pages, 'tags': tags, 'sections': sections, 'links': links, 'passages': passages,
+            'revisions': revisions, 'aliases': page_aliases, **bib_rows, 'ledger': ledger}
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -290,9 +473,26 @@ _STAGE_COLUMNS = {
                             'committed_at', 'author_name', 'commit_message', 'written_by', 'reviewed_by',
                             'content_sha256'],
     'stage.page_alias': ['page_uid', 'old_route'],
+    'stage.passage': ['page_uid', 'ordinal', 'section_ordinal', 'text', 'word_count', 'text_sha256',
+                      'chunker_version', 'source_start_offset', 'source_end_offset'],
+    'stage.work': ['work_key', 'title', 'year', 'container', 'container_type', 'volume', 'issue', 'page_range',
+                   'edition', 'doi', 'arxiv', 'et_al', 'verification'],
+    'stage.work_author': ['work_key', 'ordinal', 'author'],
+    'stage.work_url': ['work_key', 'ordinal', 'url', 'url_sha256', 'norm_url_sha256'],
+    'stage.work_alias': ['old_key', 'work_key'],
+    'stage.citation': ['page_uid', 'ordinal', 'work_key', 'entry_text', 'read_status', 'is_note', 'parse_error',
+                       'subsection', 'body_line'],
+    'stage.citation_locator': ['page_uid', 'citation_ordinal', 'ordinal', 'locator'],
+    'stage.note_source': ['page_uid', 'norm_url_sha256', 'arxiv', 'doi'],
+    'stage.ledger': ['source_line', 'row_text', 'review_date', 'page_slug', 'pass_name', 'reviewer', 'checks',
+                     'verdict', 'notes', 'recorded_content_sha256'],
 }
 _STAGE_SOURCE = {'stage.page': 'pages', 'stage.page_tag': 'tags', 'stage.section': 'sections',
-                 'stage.link': 'links', 'stage.page_revision': 'revisions', 'stage.page_alias': 'aliases'}
+                 'stage.link': 'links', 'stage.page_revision': 'revisions', 'stage.page_alias': 'aliases',
+                 'stage.passage': 'passages', 'stage.work': 'works', 'stage.work_author': 'work_authors',
+                 'stage.work_url': 'work_urls', 'stage.work_alias': 'work_aliases', 'stage.citation': 'citations',
+                 'stage.citation_locator': 'citation_locators', 'stage.note_source': 'note_sources',
+                 'stage.ledger': 'ledger'}
 
 # Text comparisons in the change checks below use a binary collation. The database's default collation is
 # case-insensitive, so under it 'PageRank' = 'pagerank', and a heading whose only change is its case would
@@ -413,7 +613,40 @@ JOIN   content.page AS p ON p.page_uid = s.page_uid
 JOIN   content.section AS c ON c.page_id = p.page_id AND c.ordinal = s.section_ordinal
 WHERE  s.load_id = :lid
   AND  NOT EXISTS (SELECT 1 FROM content.link AS l WHERE l.from_page_id = p.page_id AND l.ordinal = s.ordinal)"""),
-    # Links before sections: a link row references its section, so the section can go only after it.
+    # Passages (0003) are reconciled like links, by (page, ordinal). The change test compares the text's hash
+    # rather than the text: equal hashes mean equal text, and the hash is 32 bytes instead of a long string.
+    ('update changed passages', """
+UPDATE ps
+SET    section_id = c.section_id, text = s.text, word_count = s.word_count, text_sha256 = s.text_sha256,
+       chunker_version = s.chunker_version, source_start_offset = s.source_start_offset,
+       source_end_offset = s.source_end_offset
+FROM   content.passage AS ps
+JOIN   content.page AS p ON p.page_id = ps.page_id
+JOIN   stage.passage AS s ON s.load_id = :lid AND s.page_uid = p.page_uid AND s.ordinal = ps.ordinal
+JOIN   content.section AS c ON c.page_id = p.page_id AND c.ordinal = s.section_ordinal
+WHERE  EXISTS (SELECT ps.section_id, ps.word_count, ps.text_sha256, ps.chunker_version,
+                      ps.source_start_offset, ps.source_end_offset
+               EXCEPT
+               SELECT c.section_id, s.word_count, s.text_sha256, s.chunker_version,
+                      s.source_start_offset, s.source_end_offset)"""),
+    ('insert new passages', """
+INSERT INTO content.passage (page_id, section_id, ordinal, text, word_count, text_sha256, chunker_version,
+                             source_start_offset, source_end_offset)
+SELECT p.page_id, c.section_id, s.ordinal, s.text, s.word_count, s.text_sha256, s.chunker_version,
+       s.source_start_offset, s.source_end_offset
+FROM   stage.passage AS s
+JOIN   content.page AS p ON p.page_uid = s.page_uid
+JOIN   content.section AS c ON c.page_id = p.page_id AND c.ordinal = s.section_ordinal
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM content.passage AS x WHERE x.page_id = p.page_id AND x.ordinal = s.ordinal)"""),
+    ('delete removed passages', """
+DELETE ps
+FROM   content.passage AS ps
+JOIN   content.page AS p ON p.page_id = ps.page_id
+JOIN   stage.page AS sp ON sp.load_id = :lid AND sp.page_uid = p.page_uid
+WHERE  NOT EXISTS (SELECT 1 FROM stage.passage AS s
+                   WHERE s.load_id = :lid AND s.page_uid = p.page_uid AND s.ordinal = ps.ordinal)"""),
+    # Links and passages before sections: their rows reference a section, so it can go only after them.
     ('delete removed links', """
 DELETE l
 FROM   content.link AS l
@@ -449,6 +682,236 @@ FROM   stage.page_alias AS s
 JOIN   content.page AS p ON p.page_uid = s.page_uid
 WHERE  s.load_id = :lid
   AND  NOT EXISTS (SELECT 1 FROM content.page_alias AS a WHERE a.old_route = s.old_route)"""),
+    # The bibliography (0004). Works are matched by their public id, work_key, and retired rather than deleted
+    # when no page cites them any more, so the id keeps its row. Their authors, URLs, citations and locators
+    # are reconciled by (parent, ordinal), like sections and links.
+    ('update changed works (and reactivate cited ones)', f"""
+UPDATE w
+SET    title = s.title, year = s.year, container = s.container, container_type = s.container_type,
+       volume = s.volume, issue = s.issue, page_range = s.page_range, edition = s.edition, doi = s.doi,
+       arxiv = s.arxiv, et_al = s.et_al, verification = s.verification, publication_status = 'active',
+       last_load_id = :lid
+FROM   bib.work AS w
+JOIN   stage.work AS s ON s.load_id = :lid AND s.work_key = w.work_key
+WHERE  EXISTS (SELECT w.title {BIN}, w.year, w.container {BIN}, w.container_type, w.volume {BIN},
+                      w.issue {BIN}, w.page_range {BIN}, w.edition {BIN}, w.doi {BIN}, w.arxiv, w.et_al,
+                      w.verification, w.publication_status
+               EXCEPT
+               SELECT s.title {BIN}, s.year, s.container {BIN}, s.container_type, s.volume {BIN},
+                      s.issue {BIN}, s.page_range {BIN}, s.edition {BIN}, s.doi {BIN}, s.arxiv, s.et_al,
+                      s.verification, 'active')"""),
+    ('insert new works', """
+INSERT INTO bib.work (work_key, title, year, container, container_type, volume, issue, page_range, edition,
+                      doi, arxiv, et_al, verification, first_load_id, last_load_id)
+SELECT s.work_key, s.title, s.year, s.container, s.container_type, s.volume, s.issue, s.page_range,
+       s.edition, s.doi, s.arxiv, s.et_al, s.verification, :lid, :lid
+FROM   stage.work AS s
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM bib.work AS w WHERE w.work_key = s.work_key)"""),
+    ('retire works no longer cited', """
+UPDATE w
+SET    publication_status = 'retired', last_load_id = :lid
+FROM   bib.work AS w
+WHERE  w.publication_status = 'active'
+  AND  NOT EXISTS (SELECT 1 FROM stage.work AS s WHERE s.load_id = :lid AND s.work_key = w.work_key)"""),
+    ('update changed work authors', f"""
+UPDATE a
+SET    author = s.author
+FROM   bib.work_author AS a
+JOIN   bib.work AS w ON w.work_id = a.work_id
+JOIN   stage.work_author AS s ON s.load_id = :lid AND s.work_key = w.work_key AND s.ordinal = a.ordinal
+WHERE  a.author <> s.author {BIN}"""),
+    ('insert new work authors', """
+INSERT INTO bib.work_author (work_id, ordinal, author)
+SELECT w.work_id, s.ordinal, s.author
+FROM   stage.work_author AS s
+JOIN   bib.work AS w ON w.work_key = s.work_key
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM bib.work_author AS a WHERE a.work_id = w.work_id AND a.ordinal = s.ordinal)"""),
+    ('delete removed work authors', """
+DELETE a
+FROM   bib.work_author AS a
+JOIN   bib.work AS w ON w.work_id = a.work_id
+JOIN   stage.work AS sw ON sw.load_id = :lid AND sw.work_key = w.work_key
+WHERE  NOT EXISTS (SELECT 1 FROM stage.work_author AS s
+                   WHERE s.load_id = :lid AND s.work_key = w.work_key AND s.ordinal = a.ordinal)"""),
+    ('update changed work URLs', f"""
+UPDATE u
+SET    url = s.url, url_sha256 = s.url_sha256, norm_url_sha256 = s.norm_url_sha256
+FROM   bib.work_url AS u
+JOIN   bib.work AS w ON w.work_id = u.work_id
+JOIN   stage.work_url AS s ON s.load_id = :lid AND s.work_key = w.work_key AND s.ordinal = u.ordinal
+WHERE  EXISTS (SELECT u.url_sha256, u.norm_url_sha256 EXCEPT SELECT s.url_sha256, s.norm_url_sha256)"""),
+    ('insert new work URLs', """
+INSERT INTO bib.work_url (work_id, ordinal, url, url_sha256, norm_url_sha256)
+SELECT w.work_id, s.ordinal, s.url, s.url_sha256, s.norm_url_sha256
+FROM   stage.work_url AS s
+JOIN   bib.work AS w ON w.work_key = s.work_key
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM bib.work_url AS u WHERE u.work_id = w.work_id AND u.ordinal = s.ordinal)"""),
+    ('delete removed work URLs', """
+DELETE u
+FROM   bib.work_url AS u
+JOIN   bib.work AS w ON w.work_id = u.work_id
+JOIN   stage.work AS sw ON sw.load_id = :lid AND sw.work_key = w.work_key
+WHERE  NOT EXISTS (SELECT 1 FROM stage.work_url AS s
+                   WHERE s.load_id = :lid AND s.work_key = w.work_key AND s.ordinal = u.ordinal)"""),
+    ('delete work aliases no longer derived', """
+DELETE a
+FROM   bib.work_alias AS a
+WHERE  NOT EXISTS (SELECT 1 FROM stage.work_alias AS s
+                   JOIN bib.work AS w ON w.work_key = s.work_key
+                   WHERE s.load_id = :lid AND s.old_key = a.old_key AND w.work_id = a.work_id)"""),
+    ('insert new work aliases', """
+INSERT INTO bib.work_alias (old_key, work_id)
+SELECT s.old_key, w.work_id
+FROM   stage.work_alias AS s
+JOIN   bib.work AS w ON w.work_key = s.work_key
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM bib.work_alias AS a WHERE a.old_key = s.old_key)"""),
+    # The work is looked up by key with a LEFT JOIN: a note (and an entry the parser failed on) has none.
+    ('update changed citations', f"""
+UPDATE c
+SET    work_id = w.work_id, entry_text = s.entry_text, read_status = s.read_status, is_note = s.is_note,
+       parse_error = s.parse_error, subsection = s.subsection, body_line = s.body_line
+FROM   bib.citation AS c
+JOIN   content.page AS p ON p.page_id = c.page_id
+JOIN   stage.citation AS s ON s.load_id = :lid AND s.page_uid = p.page_uid AND s.ordinal = c.ordinal
+LEFT JOIN bib.work AS w ON w.work_key = s.work_key
+WHERE  EXISTS (SELECT c.work_id, c.entry_text {BIN}, c.read_status, c.is_note, c.parse_error {BIN},
+                      c.subsection {BIN}, c.body_line
+               EXCEPT
+               SELECT w.work_id, s.entry_text {BIN}, s.read_status, s.is_note, s.parse_error {BIN},
+                      s.subsection {BIN}, s.body_line)"""),
+    ('insert new citations', """
+INSERT INTO bib.citation (page_id, ordinal, work_id, entry_text, read_status, is_note, parse_error,
+                          subsection, body_line)
+SELECT p.page_id, s.ordinal, w.work_id, s.entry_text, s.read_status, s.is_note, s.parse_error,
+       s.subsection, s.body_line
+FROM   stage.citation AS s
+JOIN   content.page AS p ON p.page_uid = s.page_uid
+LEFT JOIN bib.work AS w ON w.work_key = s.work_key
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM bib.citation AS c WHERE c.page_id = p.page_id AND c.ordinal = s.ordinal)"""),
+    ('update changed citation locators', f"""
+UPDATE l
+SET    locator = s.locator
+FROM   bib.citation_locator AS l
+JOIN   bib.citation AS c ON c.citation_id = l.citation_id
+JOIN   content.page AS p ON p.page_id = c.page_id
+JOIN   stage.citation_locator AS s ON s.load_id = :lid AND s.page_uid = p.page_uid
+                                  AND s.citation_ordinal = c.ordinal AND s.ordinal = l.ordinal
+WHERE  l.locator <> s.locator {BIN}"""),
+    ('insert new citation locators', """
+INSERT INTO bib.citation_locator (citation_id, ordinal, locator)
+SELECT c.citation_id, s.ordinal, s.locator
+FROM   stage.citation_locator AS s
+JOIN   content.page AS p ON p.page_uid = s.page_uid
+JOIN   bib.citation AS c ON c.page_id = p.page_id AND c.ordinal = s.citation_ordinal
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM bib.citation_locator AS l
+                   WHERE l.citation_id = c.citation_id AND l.ordinal = s.ordinal)"""),
+    # Locators before citations: a locator row references its citation.
+    ('delete removed citation locators', """
+DELETE l
+FROM   bib.citation_locator AS l
+JOIN   bib.citation AS c ON c.citation_id = l.citation_id
+JOIN   content.page AS p ON p.page_id = c.page_id
+JOIN   stage.page AS sp ON sp.load_id = :lid AND sp.page_uid = p.page_uid
+WHERE  NOT EXISTS (SELECT 1 FROM stage.citation_locator AS s
+                   WHERE s.load_id = :lid AND s.page_uid = p.page_uid
+                     AND s.citation_ordinal = c.ordinal AND s.ordinal = l.ordinal)"""),
+    ('delete removed citations', """
+DELETE c
+FROM   bib.citation AS c
+JOIN   content.page AS p ON p.page_id = c.page_id
+JOIN   stage.page AS sp ON sp.load_id = :lid AND sp.page_uid = p.page_uid
+WHERE  NOT EXISTS (SELECT 1 FROM stage.citation AS s
+                   WHERE s.load_id = :lid AND s.page_uid = p.page_uid AND s.ordinal = c.ordinal)"""),
+    ('update changed note sources', f"""
+UPDATE n
+SET    norm_url_sha256 = s.norm_url_sha256, arxiv = s.arxiv, doi = s.doi
+FROM   bib.note_source AS n
+JOIN   content.page AS p ON p.page_id = n.page_id
+JOIN   stage.note_source AS s ON s.load_id = :lid AND s.page_uid = p.page_uid
+WHERE  EXISTS (SELECT n.norm_url_sha256, n.arxiv {BIN}, n.doi {BIN}
+               EXCEPT
+               SELECT s.norm_url_sha256, s.arxiv {BIN}, s.doi {BIN})"""),
+    ('insert new note sources', """
+INSERT INTO bib.note_source (page_id, norm_url_sha256, arxiv, doi)
+SELECT p.page_id, s.norm_url_sha256, s.arxiv, s.doi
+FROM   stage.note_source AS s
+JOIN   content.page AS p ON p.page_uid = s.page_uid
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM bib.note_source AS n WHERE n.page_id = p.page_id)"""),
+    ('delete removed note sources', """
+DELETE n
+FROM   bib.note_source AS n
+JOIN   content.page AS p ON p.page_id = n.page_id
+JOIN   stage.page AS sp ON sp.load_id = :lid AND sp.page_uid = p.page_uid
+WHERE  NOT EXISTS (SELECT 1 FROM stage.note_source AS s WHERE s.load_id = :lid AND s.page_uid = p.page_uid)"""),
+    # The review ledger (0005), imported from docs/review-ledger.tsv and keyed by line number. Rows are
+    # updated when their line changed and deleted when the file no longer has the line.
+    ('update changed ledger rows', f"""
+UPDATE l
+SET    row_text = s.row_text, review_date = s.review_date, page_slug = s.page_slug, pass_name = s.pass_name,
+       reviewer = s.reviewer, checks = s.checks, verdict = s.verdict, notes = s.notes,
+       recorded_content_sha256 = s.recorded_content_sha256
+FROM   review.ledger AS l
+JOIN   stage.ledger AS s ON s.load_id = :lid AND s.source_line = l.source_line
+WHERE  EXISTS (SELECT l.row_text {BIN}, l.review_date, l.page_slug {BIN}, l.pass_name {BIN}, l.reviewer {BIN},
+                      l.checks {BIN}, l.verdict, l.notes {BIN}, l.recorded_content_sha256
+               EXCEPT
+               SELECT s.row_text {BIN}, s.review_date, s.page_slug {BIN}, s.pass_name {BIN}, s.reviewer {BIN},
+                      s.checks {BIN}, s.verdict, s.notes {BIN}, s.recorded_content_sha256)"""),
+    ('insert new ledger rows', """
+INSERT INTO review.ledger (source_line, row_text, review_date, page_slug, pass_name, reviewer, checks, verdict,
+                           notes, recorded_content_sha256)
+SELECT s.source_line, s.row_text, s.review_date, s.page_slug, s.pass_name, s.reviewer, s.checks, s.verdict,
+       s.notes, s.recorded_content_sha256
+FROM   stage.ledger AS s
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM review.ledger AS l WHERE l.source_line = s.source_line)"""),
+    ('delete ledger rows no longer in the file', """
+DELETE l
+FROM   review.ledger AS l
+WHERE  NOT EXISTS (SELECT 1 FROM stage.ledger AS s WHERE s.load_id = :lid AND s.source_line = l.source_line)"""),
+    # Which page and which revision each row reviewed, settled again on every load (like link targets), and
+    # written only where the answer changed. The page: the one with the slug as written, else the page a
+    # former route of that name now leads to (a renamed page). The revision, in order of preference:
+    #   'content hash'  the row records a hash: the page's latest revision with exactly that content;
+    #   'inferred'      no hash: the page's last revision committed on or before the review date, taking the
+    #                   commit's date in its own time zone (CAST of a datetimeoffset to date keeps its local
+    #                   date), as the reviewer's date was written in theirs;
+    #   NULL            neither exists. Nothing is guessed: a recorded hash with no matching revision (the
+    #                   text was reviewed before it was committed, then changed) gets no revision, though the
+    #                   hash itself is kept as what was reviewed.
+    # OUTER APPLY runs the TOP 1 subquery once per ledger row; it is the T-SQL way to join each row to
+    # "the latest matching row" elsewhere, and keeps the ledger row when there is no match (like a LEFT JOIN).
+    ('resolve reviewed pages and revisions', f"""
+UPDATE l
+SET    page_id = pg.page_id,
+       reviewed_revision_id = rv.revision_id,
+       reviewed_content_sha256 = COALESCE(l.recorded_content_sha256, rv.content_sha256),
+       revision_match = rv.how
+FROM   review.ledger AS l
+OUTER APPLY (SELECT TOP 1 p.page_id
+             FROM   content.page AS p
+             WHERE  p.slug = l.page_slug {BIN}
+                OR  p.page_id IN (SELECT a.page_id FROM content.page_alias AS a
+                                  WHERE a.old_route IN ('/wiki/' + l.page_slug, '/library/' + l.page_slug))
+             ORDER BY CASE WHEN p.slug = l.page_slug {BIN} THEN 0 ELSE 1 END) AS pg
+OUTER APPLY (SELECT TOP 1 r.revision_id, r.content_sha256,
+                    CASE WHEN l.recorded_content_sha256 IS NULL THEN 'inferred' ELSE 'content hash' END AS how
+             FROM   content.page_revision AS r
+             WHERE  r.page_id = pg.page_id
+               AND  (   (l.recorded_content_sha256 IS NULL AND CAST(r.committed_at AS date) <= l.review_date)
+                     OR r.content_sha256 = l.recorded_content_sha256)
+             ORDER BY r.committed_at DESC, r.git_commit_sha DESC) AS rv
+WHERE  EXISTS (SELECT l.page_id, l.reviewed_revision_id, l.reviewed_content_sha256, l.revision_match
+               EXCEPT
+               SELECT pg.page_id, rv.revision_id, COALESCE(l.recorded_content_sha256, rv.content_sha256),
+                      rv.how)"""),
 ]
 
 _FINISH = """
@@ -497,7 +960,9 @@ def load(eng, repo=REPO, commit='HEAD', allow_mass_retire=False, fail_hook=None,
             check_authority(conn)
         src = parse(repo, sha)
         say(f'  parsed {len(src["pages"])} pages, {len(src["sections"])} sections, {len(src["links"])} links, '
-            f'{len(src["revisions"])} revisions in {time.perf_counter() - t0:.1f} s')
+            f'{len(src["passages"])} passages, {len(src["revisions"])} revisions, {len(src["works"])} works, '
+            f'{len(src["citations"])} References entries, {len(src["ledger"])} ledger rows '
+            f'in {time.perf_counter() - t0:.1f} s')
         stage(eng, load_id, src)
         with eng.begin() as conn:
             active = conn.execute(text(
