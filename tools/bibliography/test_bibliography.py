@@ -292,6 +292,44 @@ class BibLaTeX(unittest.TestCase):
         self.assertEqual(csl['issued'], {'date-parts': [[2008]]})
 
 
+class Linkify(unittest.TestCase):
+    """Bare URLs in References entries become links at render time."""
+
+    def link(self, text):
+        return B.linkify_urls(text)
+
+    def test_trailing_period(self):
+        self.assertEqual(self.link('See https://a.org/x.'),
+                         'See <a class="ref-url" href="https://a.org/x">https://a.org/x</a>.')
+
+    def test_parenthesized(self):
+        self.assertEqual(self.link('(see https://y.org/z)'),
+                         '(see <a class="ref-url" href="https://y.org/z">https://y.org/z</a>)')
+        self.assertIn('href="https://en.wikipedia.org/wiki/Foo_(bar)"',
+                      self.link('(https://en.wikipedia.org/wiki/Foo_(bar))'))
+
+    def test_query_string(self):
+        self.assertIn('href="https://x.com/p?a=1&amp;b=2">https://x.com/p?a=1&amp;b=2</a>, next',
+                      self.link('q https://x.com/p?a=1&amp;b=2, next'))
+
+    def test_doi(self):
+        self.assertEqual(self.link('doi.org/10.1162/106365600568202.'),
+                         '<a class="ref-url" href="https://doi.org/10.1162/106365600568202">'
+                         'doi.org/10.1162/106365600568202</a>.')
+        self.assertIn('href="https://doi.org/10.1/a"', self.link('https://doi.org/10.1/a'))
+
+    def test_already_linked_and_code(self):
+        html = '<a href="https://x.org">https://x.org</a> <code>https://c.org</code> <a class="ref-work" href="/b">record</a>'
+        self.assertEqual(self.link(html), html)
+        self.assertNotIn('target=', self.link('https://a.org'))
+
+    def test_pages(self):
+        html = client.get('/library/toy-models-of-superposition').get_data(as_text=True)
+        refs = html[html.index('id="references"'):]
+        self.assertIn('<a class="ref-url" href="https://transformer-circuits.pub/2022/toy_model/index.html">', refs)
+        self.assertNotIn('ref-url', html[:html.index('id="references"')])  # only the References section
+
+
 class Pages(unittest.TestCase):
     def test_routes(self):
         wid = 'manning-2008-introduction-information-retrieval'

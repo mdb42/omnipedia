@@ -1061,7 +1061,7 @@ class Bibliography:
                 continue
             linked += n_ok
             unlinked += n_bad
-            if n_ok:
+            if html != str(a['html']):
                 a['html'] = type(a['html'])(html)
         self.linked, self.unlinked = linked, unlinked
         return linked, unlinked
@@ -1157,7 +1157,52 @@ def _link_html(html, refs, works, render_link):
         out += [html[pos:at], text]
         pos = at
     out.append(html[pos:])
-    return ''.join(out), linked, unlinked
+    html = ''.join(out)
+    h = _REF_H2.search(html)
+    end = re.compile(r'<h[12][\s>]', re.I).search(html, h.end())
+    end = end.start() if end else len(html)
+    return html[:h.end()] + linkify_urls(html[h.end():end]) + html[end:], linked, unlinked
+
+
+_BARE_URL = re.compile(r'(?:https?://|(?<![\w/.@-])doi\.org/)(?:(?!&(?:[lg]t|quot);)[^\s<>"])+', re.I)
+_SKIP_TAGS = ('a', 'code', 'pre')
+
+
+def _url_target(url):
+    """A bare URL as written, minus the punctuation that ends the sentence around it:
+    a trailing period, comma, semicolon or colon, or a closing parenthesis it did not open."""
+    while True:
+        if url.endswith(('.', ',', ';', ':', '!', '?', "'")):
+            url = url[:-1]
+        elif url.endswith(')') and url.count(')') > url.count('('):
+            url = url[:-1]
+        elif url.endswith('&gt;'):
+            url = url[:-4]
+        else:
+            return url
+
+
+def linkify_urls(html):
+    """Make bare http(s) and doi.org URLs in rendered HTML clickable. Text inside
+    <a>, <code> and <pre> is left alone, so nothing is linked twice and code stays code."""
+    out, depth = [], 0
+    for part in re.split(r'(<[^>]+>)', html):
+        if part.startswith('<'):
+            tag = re.match(r'</?([a-zA-Z0-9]+)', part)
+            if tag and tag.group(1).lower() in _SKIP_TAGS and not part.endswith('/>'):
+                depth += -1 if part.startswith('</') else 1
+                depth = max(depth, 0)
+            out.append(part)
+        elif depth or ('://' not in part and 'doi.org/' not in part):
+            out.append(part)
+        else:
+            def link(m):
+                url = _url_target(m.group(0))
+                rest = m.group(0)[len(url):]
+                href = url if re.match(r'https?://', url, re.I) else 'https://' + url
+                return f'<a class="ref-url" href="{href}">{url}</a>{rest}'
+            out.append(_BARE_URL.sub(link, part))
+    return ''.join(out)
 
 
 def work_is_indexable(work):

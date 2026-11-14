@@ -870,3 +870,5 @@ a:hover { text-decoration: underline; }
     white-space: nowrap;
 }
 .prose .ref-work:hover { color: var(--accent); border-color: var(--accent); text-decoration: none; }
+/* Bare URLs in References entries, linked at render time: long ones wrap on phones */
+.prose a.ref-url { overflow-wrap: anywhere; }
