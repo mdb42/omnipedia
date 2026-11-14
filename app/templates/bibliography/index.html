@@ -19,8 +19,8 @@
         <h1>Bibliography</h1>
         <p>Every work cited on this site, gathered from the References sections of its pages: {{ all_total }} works
            from {{ bib.entries|length }} references. Each record lists the pages that cite the work and what they
-           cite it for. Records are drawn from the pages as written and have not yet been checked against the
-           sources. Download everything as <a href="{{ url_for('bibliography_bib') }}">BibLaTeX</a>.</p>
+           cite it for. Records are drawn from the pages as written, then checked against open indexes (OpenAlex,
+           Crossref, arXiv): {{ verified_total }} are verified so far. Download everything as <a href="{{ url_for('bibliography_bib') }}">BibLaTeX</a>.</p>
     </div>
 
     <form class="bib-filters" action="{{ url_for('bibliography_index') }}" method="get" role="search">
@@ -58,6 +58,7 @@
                 <span class="tag">{{ type_labels.get(w.container_type, 'Other') }}</span>
                 <span class="tag">cited on {{ w.citing_pages|length }} page{{ '' if w.citing_pages|length == 1 else 's' }}</span>
                 {% if w.notes %}<span class="tag tag-accent">our note</span>{% endif %}
+                {% if w.verification in ('verified', 'matched-by-title') %}<span class="tag">verified</span>{% endif %}
             </div>
         </li>
         {% endfor %}

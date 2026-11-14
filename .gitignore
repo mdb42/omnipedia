@@ -11,3 +11,7 @@ __pycache__/
 # Content analysis outputs (tools/analysis)
 tools/analysis/out/
 tools/analysis/out-*/
+
+# Bibliography lookup cache and report (tools/bibliography/lookup.py)
+tools/bibliography/cache/
+tools/bibliography/out/

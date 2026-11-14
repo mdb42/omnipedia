@@ -99,8 +99,10 @@ jobs:
           python tools/search/test_search.py
           python tools/search/test_parity.py
 
-      - name: Bibliography tests (ids, id lock, overrides, BibLaTeX, golden parses, startup budget)
-        run: python tools/bibliography/test_bibliography.py
+      - name: Bibliography tests (ids, id lock, overrides, BibLaTeX, golden parses, startup budget, lookup rules)
+        run: |
+          python tools/bibliography/test_bibliography.py
+          python tools/bibliography/test_lookup.py
 
       - name: Page lock and warehouse tests (every page has a permanent id; database tests skip without a local server)
         run: |

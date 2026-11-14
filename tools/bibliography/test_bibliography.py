@@ -361,11 +361,20 @@ class Pages(unittest.TestCase):
             bib.aliases.update(saved)
 
     def test_robots(self):
-        w = bib.works['manning-2008-introduction-information-retrieval']
+        """Only works the lookup verified (or matched by title) may be indexed; a responding URL is not enough."""
+        w = next(w for w in bib.works.values() if w['verification'] not in B.VERIFIED)
         self.assertFalse(B.work_is_indexable(w))
         self.assertIn(b'<meta name="robots" content="noindex">', client.get('/bibliography/' + w['id']).data)
         self.assertNotIn(b'noindex', client.get('/bibliography').data)
-        self.assertTrue(B.work_is_indexable(dict(w, verification='verified')))
+        for status in B.VERIFIED:
+            self.assertTrue(B.work_is_indexable(dict(w, verification=status)))
+        for status in ('url-ok', 'needs-review', 'mismatch', 'unverified'):
+            self.assertFalse(B.work_is_indexable(dict(w, verification=status)))
+        v = next((w for w in bib.works.values() if w['verification'] in B.VERIFIED), None)
+        if v:  # enrichment.json is shipped: a verified work page is indexable and shows its status
+            html = client.get('/bibliography/' + v['id']).data
+            self.assertNotIn(b'noindex', html)
+            self.assertIn(v['verification'].encode(), html)
 
     def test_unicode_in_titles(self):
         """Non-ASCII characters (an en dash, accented names) arrive intact on the work page."""

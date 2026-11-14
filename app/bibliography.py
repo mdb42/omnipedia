@@ -11,6 +11,10 @@ Built at startup from the loaded pages, as search is (see docs/bibliography-plan
   3. Reviewed decisions the parser cannot make are applied from
      `content/bibliography/overrides.json` (merges, splits, canonical fields,
      id aliases; see that file).
+  3b. Lookup results from `content/bibliography/enrichment.json` (written by
+     tools/bibliography/lookup.py) give each work its verification status and
+     the identifiers and canonical metadata found. Precedence: overrides >
+     enrichment > parsed text.
   4. `link_pages` adds a link to the work page after each References entry of
      each rendered page. No Markdown is changed.
 
@@ -40,6 +44,7 @@ from pathlib import Path
 
 OVERRIDES = Path(__file__).parent / 'content' / 'bibliography' / 'overrides.json'
 LOCK = Path(__file__).parent / 'content' / 'bibliography' / 'ids.lock.json'
+ENRICHMENT = Path(__file__).parent / 'content' / 'bibliography' / 'enrichment.json'
 log = logging.getLogger(__name__)
 
 
@@ -895,6 +900,97 @@ def csl_json(w):
     return item
 
 
+# ---------------------------------------------------------------- enrichment (lookup results)
+
+VERIFIED = ('verified', 'matched-by-title')
+LOOKUP_STATUSES = ('verified', 'matched-by-title', 'mismatch', 'needs-review', 'not-found',
+                   'url-ok', 'url-dead', 'url-unknown')
+LOOKUP_LABELS = {
+    'unverified': 'not yet checked against the source',
+    'verified': 'its identifier resolves to a record with the same title and author',
+    'matched-by-title': 'found by title in an open index (same title, year and first author)',
+    'mismatch': 'its identifier resolves to a different title or author; the citation may be wrong',
+    'needs-review': 'a close but not exact match was found; awaiting review',
+    'not-found': 'no matching record was found in OpenAlex, Crossref or arXiv',
+    'url-ok': 'the web address responds (the page itself is not checked)',
+    'url-dead': 'the web address no longer responds',
+    'url-unknown': 'the web address could not be checked (blocked, login or no answer)',
+}
+_HTML_TAG = re.compile(r'</?[a-zA-Z][^>]*>')
+
+
+def load_enrichment(path=ENRICHMENT):
+    """{work id: lookup record} from enrichment.json; {} when the file is missing
+    or malformed (logged): the site then shows every work as unverified."""
+    if path is None:
+        return {}
+    try:
+        p = Path(path)
+        if not p.is_file():
+            return {}
+        works = json.loads(p.read_text(encoding='utf-8')).get('works', {})
+        if not isinstance(works, dict):
+            raise ValueError('"works" is not an object')
+        return {k: v for k, v in works.items() if isinstance(v, dict) and v.get('status') in LOOKUP_STATUSES}
+    except Exception:
+        log.exception('bibliography: could not read %s; works stay unverified', path)
+        return {}
+
+
+def _overridden(w):
+    """Fields set on this work by reviewed overrides (they win over enrichment)."""
+    return {k for o in w.get('overrides', []) if o.get('action') == 'fields' for k in o.get('fields', {})}
+
+
+def apply_enrichment(works, enrichment):
+    """Give each work its lookup status, and for works verified through their own
+    identifier the identifiers and canonical metadata found (overrides > enrichment
+    > parsed). Sets
+    w['verification'] (a lookup status or 'unverified'), w['lookup'] (the record)
+    and w['enriched'] ({field: source} for each field taken from it). A record for
+    an unknown work or a malformed record is skipped, never fatal."""
+    for wid, w in works.items():
+        w['verification'], w['lookup'], w['enriched'] = 'unverified', None, {}
+        rec = enrichment.get(wid)
+        if not rec:
+            continue
+        try:
+            w['verification'] = rec['status']
+            w['lookup'] = rec
+            if rec['status'] != 'verified':
+                # A title-search match confirms the work exists, but its record (often a reprint or a
+                # misattributed copy) is not trusted to rewrite ours: its identifiers are shown, not applied.
+                continue
+            locked = _overridden(w)
+            source = rec.get('source') or 'lookup'
+            ids = rec.get('identifiers') or {}
+            for key in ('doi', 'arxiv'):
+                if ids.get(key) and not w.get(key) and key not in locked:
+                    w[key] = ids[key]
+                    w['enriched'][key] = source
+            canon = rec.get('canonical') or {}
+            # A preprint found for a work cited as published (or the reverse) confirms
+            # the work but not its published title, year and venue.
+            if (canon.get('venue') == 'arXiv') != (w.get('container_type') == 'preprint'):
+                continue
+            title = _HTML_TAG.sub('', canon.get('title') or '').strip()
+            if title and 'title' not in locked and not title.isupper() and title != w['title']:
+                w['title'] = title
+                w['enriched']['title'] = source
+            year = canon.get('year')
+            if isinstance(year, int) and 'year' not in locked and year != w['year']:
+                w['year'] = year
+                w['enriched']['year'] = source
+            venue = canon.get('venue')
+            if (venue and 'container' not in locked and w.get('container_type') in ('journal', 'proceedings')
+                    and venue != w.get('container')):
+                w['container'] = venue
+                w['enriched']['container'] = source
+        except Exception:
+            log.exception('bibliography: bad enrichment record for %s; ignored', wid)
+            w['verification'], w['lookup'], w['enriched'] = 'unverified', None, {}
+
+
 # ---------------------------------------------------------------- the bibliography
 
 def norm_url(url):
@@ -926,7 +1022,7 @@ class Bibliography:
       build_ms   time to build
     """
 
-    def __init__(self, articles, overrides_path=OVERRIDES, lock_path=LOCK, parse=None):
+    def __init__(self, articles, overrides_path=OVERRIDES, lock_path=LOCK, parse=None, enrichment_path=ENRICHMENT):
         t0 = time.perf_counter()
         parse = parse or parse_entry
         self.articles = articles
@@ -968,7 +1064,8 @@ class Bibliography:
             by_work[e['work']].append(e)
         for w in self.works.values():
             w['citations'] = self._citations(by_work[w['id']])
-            w['verification'] = 'unverified'  # set by enrichment (M3)
+        self.enrichment = load_enrichment(enrichment_path)
+        apply_enrichment(self.works, self.enrichment)
         self.linked = self.unlinked = 0
         self.build_ms = round((time.perf_counter() - t0) * 1000)
 
@@ -1207,6 +1304,7 @@ def linkify_urls(html):
 
 def work_is_indexable(work):
     """Whether search engines may index a work page. The single rule for the
-    robots meta tag: only works whose record has been verified against the
-    published source (M3). Every work is unverified in M1, so none is indexed."""
-    return work.get('verification') == 'verified'
+    robots meta tag: only works whose existence and title have been checked
+    against a published record (lookup status verified or matched-by-title).
+    A website whose URL merely responds (url-ok) is not enough."""
+    return work.get('verification') in VERIFIED
