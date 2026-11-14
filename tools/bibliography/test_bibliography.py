@@ -78,6 +78,18 @@ class Build(unittest.TestCase):
             self.assertTrue(w['citing_pages'], w['id'])
         self.assertEqual(bib.linked + bib.unlinked, len(bib.entries))
 
+    def test_titles_and_authors_are_whole(self):
+        """A title that is empty or starts with a separator (",", ":", ")") means the parser cut the
+        entry in the wrong place; an author string holding a year, a semicolon or "et al. Title"
+        means a list of other works was read as the byline. Titles may start with quotes, brackets,
+        backticks or symbols that are part of the name ("[Replication] ...", "/ (Division)")."""
+        bad_titles = [w['id'] for w in bib.works.values()
+                      if not (w['title'] or '').strip() or re.match(r'[\s,;:.)\]}!?–—-]', w['title'])]
+        self.assertEqual(bad_titles, [])
+        bad_authors = [(w['id'], a) for w in bib.works.values() for a in w['authors']
+                       if re.search(r'\((?:19|20)\d{2}|;|\bet al\.\s+\w', a)]
+        self.assertEqual(bad_authors, [])
+
     def test_masking_matches_the_wiki(self):
         self.assertEqual(B._FENCE.pattern, W._FENCE.pattern)
         self.assertEqual(B._FENCE.flags, W._FENCE.flags)
@@ -316,6 +328,14 @@ class Pages(unittest.TestCase):
         self.assertIn(b'<meta name="robots" content="noindex">', client.get('/bibliography/' + w['id']).data)
         self.assertNotIn(b'noindex', client.get('/bibliography').data)
         self.assertTrue(B.work_is_indexable(dict(w, verification='verified')))
+
+    def test_unicode_in_titles(self):
+        """Non-ASCII characters (an en dash, accented names) arrive intact on the work page."""
+        wid = next(w for w in bib.works if w.startswith('american-diabetes-association-'))
+        html = client.get('/bibliography/' + wid).get_data(as_text=True)
+        self.assertIn('Standards of Care in Diabetes–2025', html)
+        self.assertNotIn('�', html)
+        self.assertTrue(bib.works[wid]['title'].startswith('2. Diagnosis'))
 
     def test_references_link_to_works(self):
         html = client.get('/wiki/okapi-bm25').get_data(as_text=True)

@@ -1183,8 +1183,8 @@
    "expected": {
     "authors": [],
     "et_al": false,
-    "year": null,
-    "year_label": null,
+    "year": 2026,
+    "year_label": "9 July 2026",
     "title": "Alignment Forum crosspost and comments, 9 July 2026",
     "container": null,
     "container_type": "website",
@@ -1196,9 +1196,7 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": [
-     "no year"
-    ],
+    "problems": [],
     "kind": "note"
    }
   },
@@ -1233,8 +1231,8 @@
    "expected": {
     "authors": [],
     "et_al": false,
-    "year": null,
-    "year_label": null,
+    "year": 2024,
+    "year_label": "9 December 2024",
     "title": "The same post on LessWrong, 9 December 2024",
     "container": null,
     "container_type": "website",
@@ -1246,9 +1244,7 @@
     "doi": null,
     "arxiv": null,
     "read_status": null,
-    "problems": [
-     "no year"
-    ],
+    "problems": [],
     "kind": "note"
    }
   },
@@ -2005,6 +2001,295 @@
     "read_status": null,
     "problems": [],
     "kind": "note"
+   }
+  },
+  {
+   "category": "dated_text_not_byline",
+   "raw": "OpenSSH. Release notes, OpenSSH 10.4 (2026-07-06), 10.5 (2026-08-11), 10.6 (2026-10-06) and 10.6p2 (2026-11-05). https://www.openssh.org/releasenotes.html",
+   "expected": {
+    "authors": [
+     "OpenSSH"
+    ],
+    "et_al": false,
+    "year": null,
+    "year_label": null,
+    "title": "Release notes, OpenSSH 10.4 (2026-07-06), 10.5 (2026-08-11), 10.6 (2026-10-06) and 10.6p2 (2026-11-05)",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [
+     "no year"
+    ],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "repository_detail_after_url",
+   "raw": "SCONE-bench repository. https://github.com/safety-research/SCONE-bench (linked from the post under its earlier name, SmartContract-bench), commit `03f84616ba` (25 November 2025): `benchmark.csv`, 405 rows. Later moved to https://github.com/anthropics/scone-bench, first release commit `e23cab9119` (18 May 2026).",
+   "expected": {
+    "authors": [],
+    "et_al": false,
+    "year": null,
+    "year_label": null,
+    "title": "SCONE-bench repository",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [
+     "no year",
+     "no authors"
+    ],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "title_with_descriptor",
+   "raw": "Appendix to \"AI for Scientific Discovery: How Researchers Use Claude\" (2026, November 5) [PDF, 45 pp.]. https://assets.claude.com/fafb3d4237f9b53fe114fef4fb5109b9cf5b5e60.pdf",
+   "expected": {
+    "authors": [],
+    "et_al": false,
+    "year": 2026,
+    "year_label": "2026, November 5",
+    "title": "Appendix to \"AI for Scientific Discovery: How Researchers Use Claude\"",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [
+     "no authors"
+    ],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "quoted_title_after_author",
+   "raw": "Luebbert, L. \"Paving the way for agents in biology.\" Anthropic Science blog, 8 June 2026. <https://www.anthropic.com/research/agents-in-biology>",
+   "expected": {
+    "authors": [
+     "Luebbert, L."
+    ],
+    "et_al": false,
+    "year": 2026,
+    "year_label": "8 June 2026",
+    "title": "Paving the way for agents in biology",
+    "container": "Anthropic Science blog",
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "author_groups_semicolons",
+   "raw": "Dehaene, S., and Naccache, L.; Butlin, P., Shiller, D., Plunkett, D., and Long, R.; Nanda, N. (2026). *External commentary on Verbalizable Representations Form a Global Workspace in Language Models* [53-page PDF of invited commentaries]. https://www-cdn.anthropic.com/files/4zrzovbb/website/cc4be2488d65e54a6ed06492f8968398ddc18ebe.pdf. Read in part: each commentary's summary and main claims, and Nanda's replication section.",
+   "expected": {
+    "authors": [
+     "Dehaene, S.",
+     "Naccache, L.",
+     "Butlin, P.",
+     "Shiller, D.",
+     "Plunkett, D.",
+     "Long, R.",
+     "Nanda, N."
+    ],
+    "et_al": false,
+    "year": 2026,
+    "year_label": "2026",
+    "title": "External commentary on Verbalizable Representations Form a Global Workspace in Language Models",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "edited_by",
+   "raw": "Goel, P., Gurnee, W., Wang, R., and Batson, J.; edited by Kamath, H. (2025). Interpreting Harm Pressure in Multiple-Choice Question Settings. In Circuits Updates – November 2025. Transformer Circuits Thread. https://transformer-circuits.pub/2025/november-update/index.html (undated on the page; dated 26 November 2025 in the site index's markup)",
+   "expected": {
+    "authors": [
+     "Goel, P.",
+     "Gurnee, W.",
+     "Wang, R.",
+     "Batson, J."
+    ],
+    "et_al": false,
+    "year": 2025,
+    "year_label": "2025",
+    "title": "Interpreting Harm Pressure in Multiple-Choice Question Settings",
+    "container": "Circuits Updates – November 2025. Transformer Circuits Thread",
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "several_works_note",
+   "raw": "Zhang, Y., et al. (2024), Persistent pre-training poisoning of LLMs (arXiv:2410.13722); Carlini, N., et al. (2023), Poisoning web-scale training datasets is practical (arXiv:2302.10149); and Hoffmann, J., et al. (2022), Training compute-optimal large language models (arXiv:2203.15556) are cited as the paper describes them and were not read for this note.",
+   "expected": {
+    "authors": [
+     "Zhang, Y."
+    ],
+    "et_al": true,
+    "year": null,
+    "year_label": null,
+    "title": null,
+    "container": null,
+    "container_type": null,
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": "2410.13722",
+    "read_status": "not read",
+    "problems": [
+     "no year"
+    ],
+    "kind": "note"
+   }
+  },
+  {
+   "category": "several_works_note_2",
+   "raw": "Acemoglu (2024), Aghion, Jones and Jones, Filippucci, Gal and Schief (2024), and the randomized trials are cited in the note and were not read for this note.",
+   "expected": {
+    "authors": [],
+    "et_al": false,
+    "year": null,
+    "year_label": null,
+    "title": null,
+    "container": null,
+    "container_type": null,
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": "not read",
+    "problems": [
+     "no year"
+    ],
+    "kind": "note"
+   }
+  },
+  {
+   "category": "discussion_note",
+   "raw": "Companion post and discussion, LessWrong and Alignment Forum, 8 April 2025, with comments by nostalgebraist (8 April 2025), Grace Kind (9 April 2025), Guillaume Martres (11 April 2025) and Evan Hubinger (15 April 2025). https://www.lesswrong.com/posts/Fr4QsQT52RFKHvCAH/alignment-faking-revisited-improved-classifiers-and-open",
+   "expected": {
+    "authors": [],
+    "et_al": false,
+    "year": null,
+    "year_label": null,
+    "title": null,
+    "container": null,
+    "container_type": null,
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": null,
+    "problems": [
+     "no year"
+    ],
+    "kind": "note"
+   }
+  },
+  {
+   "category": "mailing_list_thread",
+   "raw": "pqc-forum thread \"HAWK-n Key Recovery Reduces to SVP in Dimension n/2 + 1\", NIST mailing list, from 28 July 2026. https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/2r2u6SbHun4. Messages through 31 July read, including those by S. Weis, D. Apon and H. Luo (28 July), L. Ducas for the HAWK team (29 July), and G. Mureau and A. Pellet-Mary via D. Robert (31 July); later messages not read.",
+   "expected": {
+    "authors": [],
+    "et_al": false,
+    "year": 2026,
+    "year_label": "28 July 2026",
+    "title": "pqc-forum thread \"HAWK-n Key Recovery Reduces to SVP in Dimension n/2 + 1\", NIST mailing list, from 28 July 2026",
+    "container": null,
+    "container_type": "website",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "edition": null,
+    "locator": null,
+    "doi": null,
+    "arxiv": null,
+    "read_status": "not read",
+    "problems": [
+     "no authors"
+    ],
+    "kind": "reference"
+   }
+  },
+  {
+   "category": "quoted_word_in_title",
+   "raw": "Spearman, C. (1904). \"General intelligence,\" objectively determined and measured. *The American Journal of Psychology*, 15(2), 201–292. https://doi.org/10.2307/1412107",
+   "expected": {
+    "authors": [
+     "Spearman, C."
+    ],
+    "et_al": false,
+    "year": 1904,
+    "year_label": "1904",
+    "title": "\"General intelligence,\" objectively determined and measured",
+    "container": "The American Journal of Psychology",
+    "container_type": "journal",
+    "volume": "15",
+    "issue": "2",
+    "pages": "201–292",
+    "edition": null,
+    "locator": null,
+    "doi": "10.2307/1412107",
+    "arxiv": null,
+    "read_status": null,
+    "problems": [],
+    "kind": "reference"
    }
   }
  ]

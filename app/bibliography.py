@@ -166,6 +166,9 @@ _NOTE_ENTRY = re.compile(r"^[A-Z][^:()*\[`.]{0,70}:\s|"  # "Code for this articl
 # (crossposts, archive captures) and labelled links ("Code: ...", "Research plan linked from the post: ...").
 _CROSSPOST = re.compile(r'\bcross-?post\b', re.I)
 _NOTE_ALWAYS = re.compile(r'^the same (?:post|page|paper|article|note)\b|\bcaptures? of the same\b|'
+                          r'^(?:companion|summary) post and discussion\b|'
+                          # several works in one line: "Zhang, Y., et al. (2024), Title; Carlini, N., et al. (2023), ..."
+                          r'\((?:19|20)\d{2}[a-z]?\)[,;].*\((?:19|20)\d{2}[a-z]?\)|\bet al\.\s+[A-Z][a-z]+ [a-z]|'
                           r'^(?:internet archive|wayback machine)\W{0,3}captures? of\b|'
                           r'^[a-z][\w ]{0,40}\blinked from the (?:post|paper|page|article)\b|'
                           r'^(?:lesswrong|alignment forum)[\w ]{0,20} discussion of the (?:post|paper|article)\b|'
@@ -227,6 +230,8 @@ def split_authors(text):
     """'Manning, C. D., Raghavan, P., and Schütze, H.' -> ['Manning, C. D.', 'Raghavan, P.', 'Schütze, H.'].
     Corporate names stay whole; 'et al.' is dropped (see the `et_al` flag)."""
     t = _EDITORS.sub('', text).strip().rstrip(',')
+    t = re.sub(r';\s*edited by\b.*$', '', t)
+    t = re.sub(r'\s*;\s*', ', ', t)
     t = re.sub(r',?\s*et al\.?$', '', t)
     if not re.search(r',\s*[A-Z][a-z]?\.', t):
         # No "Surname, I." pair: a corporate author such as "National Institute of Standards and Technology".
@@ -320,7 +325,8 @@ def parse_entry(raw):
                 rest = rest[:ym.start()] + rest[ym.end():]
         else:
             rec['problems'].append('no year')
-    elif m and '*' not in body[:m.start()].strip().strip('*') and 0 < m.start() < 3000:
+    elif (m and '*' not in body[:m.start()].strip().strip('*') and 0 < m.start() < 3000
+          and not re.match(r'\s*[,;:]', body[m.end():])):
         authors_text = body[:m.start()].strip().strip('*')
         rest = body[m.end():].lstrip('.').strip()
         yp = m.group('yp').strip()
@@ -344,13 +350,22 @@ def parse_entry(raw):
     if authors_text:
         authors_text = ' '.join(authors_text.replace(URL_MARK, ' ').split())
         rec['et_al'] = bool(re.search(r'et al\.?$', authors_text.strip()))
-        if rest is not None and not rest.replace(URL_MARK, ' ').strip(' .,;:') and not _PERSONAL_AUTHORS.match(authors_text):
+        core = re.sub(r'^\s*\[[^\]]*\]', '', rest.split(URL_MARK)[0]).strip(' .,;:') if rest is not None else None
+        if rest is not None and not core and not _PERSONAL_AUTHORS.match(authors_text):
             # Nothing after the name: the "author" is the title of an unsigned page or
-            # repository ("MAMUBench code release, commit b6c2f75 (9 October 2026).").
+            # repository ("MAMUBench code release, commit b6c2f75 (9 October 2026).",
+            # "SCONE-bench repository. https://... commit ... (25 November 2025): `benchmark.csv`").
             title, _, after = authors_text.partition('. ')
             rec['title'] = title.strip(' .,')
             rec['container'] = after.strip(' .,;') or None
             rec['container_type'] = 'website' if rec['urls'] else 'other'
+            d = _DATE.search(title) if rec['year'] is None else None
+            if d:  # "pqc-forum thread "...", NIST mailing list, from 28 July 2026"
+                rec['year'], rec['year_label'] = int(d.group(0)[-4:]), d.group(0)
+                rec['problems'] = [p for p in rec['problems'] if p != 'no year']
+            detail = ' '.join(rest.replace(URL_MARK, ' ').split()).strip(' .,;:')
+            if detail:
+                rec['notes'].append(detail)
             rest = ''
         else:
             rec['authors'] = split_authors(authors_text)
@@ -397,6 +412,19 @@ def _title_container(rest, rec):
         head = full
     after = full[len(head.replace(URL_MARK, ' ')):] if full.startswith(head) else ''
     rest = head
+    q = re.match(r'^"([^"]{3,300}[.?!])"\s+(?=[A-Z])', rest)
+    if q:
+        rec['title'] = q.group(1).strip(' .')
+        tail = rest[q.end():]
+        if rec['year'] is None:
+            d = _DATE.search(tail)
+            if d:
+                rec['year'], rec['year_label'] = int(d.group(0)[-4:]), d.group(0)
+                rec['problems'] = [p for p in rec['problems'] if p != 'no year']
+                tail = tail[:d.start()] + tail[d.end():]
+        rec['container'] = tail.strip(' .,;') or None
+        rec['container_type'] = rec['container_type'] or ('website' if rec['urls'] else 'other')
+        return
     if '[Data set]' in rest or '[Dataset]' in rest:
         rec['container_type'] = 'dataset'
     it = _ITALIC.search(rest)
