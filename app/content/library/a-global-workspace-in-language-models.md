@@ -99,7 +99,7 @@ The authors list these in the Discussion ("Limitations and open questions"):
 - **Inconsistent interpretability.** Some readouts cannot be interpreted, and this has not been characterized systematically.
 - **Workspace versus motor layers.** The late boundary was identified "somewhat post-hoc".
 - **Which tasks need the J-space** cannot be predicted in advance for an arbitrary task.
-- **Early layers.** The empty early regime may be a fact about the model or a failure of the lens.
+- **Early layers.** The empty early regime may be a fact about the model or a failure of the lens. A later item bears on this (the connection is this note's): [[circuits-updates-october-2026|Circuits Updates – October 2026]] reports a revised lens, the J++ lens, whose largest readout gains over the J-lens on open-weight models are in early layers, where instructed concepts became readable by layer 24 against layer 40 with the J-lens.
 - **Size, architecture and training.** The work studies large production models; how the J-space emerges during pretraining and scales is unknown.
 - **What enters the J-space** is not explained mechanistically.
 - **Differences from the brain.** There is no recurrence within a forward pass, attention allows lossless recall of earlier positions, the workspace is built almost entirely of words, and the paper does not show encapsulated modules competing for entry (sections "Notable differences from human cognition" and "The J-space's structure supports its function").

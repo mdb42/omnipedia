@@ -79,7 +79,7 @@ Adam normalizes each parameter's update by that parameter's own gradient statist
 ## How it connects
 
 - [[mapping-the-mind-of-a-large-language-model|Mapping the Mind of a Large Language Model]] (2024) trains its sparse autoencoders on the residual stream and describes it as having, to a first approximation, no privileged basis, citing this paper as the qualification ("Features vs. Neurons").
-- [[circuits-updates-may-2023|Circuits Updates (May 2023)]] lists this paper among the team's recent smaller publications.
+- [[circuits-updates-may-2023|Circuits Updates – May 2023]] lists this paper among the team's recent smaller publications.
 - [[a-mathematical-framework-for-transformer-circuits|A Mathematical Framework for Transformer Circuits]] (2021) is the source of the "deeper mathematical model" of transformers, and of the definition of a privileged basis, that this paper starts from.
 - The roles of the residual stream, LayerNorm and the MLP layers in a small working model are covered in [[assembling-the-transformer-block]], and Adam's per-parameter step sizes in [[bigram-language-model]].
 
