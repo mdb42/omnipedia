@@ -57,7 +57,7 @@ The essay sets aside a third, trivial sense of "distributed": a representation t
 - [[toy-models-of-superposition|Toy Models of Superposition]] (2022) is the paper whose related-work discussion this essay expands, and which the essay describes as exploring the composition and superposition trade-off in terms of sparsity.
 - [[towards-monosemanticity|Towards Monosemanticity]] (October 2023) refers readers to this essay in its related work and uses its vocabulary of local and compositional codes to ask why many of its features are specific token-in-context features rather than combinations of a token feature and a context feature.
 - [[mapping-the-mind-of-a-large-language-model|Mapping the Mind of a Large Language Model]] (2024) cites the essay for distributed representations and describes superposition as a subtype of distributed representation.
-- [[circuits-updates-may-2023|Circuits Updates (May 2023)]] lists the essay among the team's recent smaller publications.
+- [[circuits-updates-may-2023|Circuits Updates – May 2023]] lists the essay among the team's recent smaller publications.
 
 ## References
 

@@ -636,3 +636,50 @@ date	page	pass	reviewer	checks	verdict	notes
 2026-11-13	working-at-the-frontier-shapes-expectations	research-1	agent:library-review		pass	new note reviewed; dropped "technical" in junior-hiring claim added; paragraph location and gradient fixed
 2026-11-13	written-principles-and-model-behavior	research-1	agent:library-review		pass	two-sided review of batches 5-8 integration: five caveats restored (agent-memory cross-figure arithmetic, Project Swap shrinkage on participants' rankings, GLM-5.3 episode counts, harness wording); exclusions recoded under the written rule (SALT prompt refinement Partly, ModelSMC reduced prompt Yes, a null); 151 rows 68/17/66; principles subtotal six
 2026-11-13	claudes-constitution	research-1	agent:library-review		pass	follow-ups from Nov 2026 batches: planned removal of the training-environments paragraph (Fable 5.2 card; no causal link established), 2026 cards' and Risk Report's statements of use, adherence evaluation history and within-card comparability, endorsement and edits, overt-saboteur baseline; RQ8 added
+2026-11-13	a-global-workspace-in-language-models	research-1	agent:library-review		pass	J++ lens (October 2026 update) pointer on early layers, labeled as note's connection
+2026-11-13	a-toy-model-of-interference-weights	research-1	agent:library-review		pass	May 2023 link text to series title
+2026-11-13	anthropic-fellows-program-2026	research-1	agent:library-review		pass	new note reviewed (A1): $4.6M measure stated, agentic-misalignment credit, SLEIGHT date
+2026-11-13	anthropic-research	research-1	agent:library-review		pass	batch new9: 14 Circuits Updates and 4 program notes by year; 5 early resources in Interpretability, CoT release in Reasoning; Deception and Evaluating intros trimmed
+2026-11-13	anthropic-residency-for-technical-leaders	research-1	agent:library-review		pass	new note reviewed (A1): Fellows-credit claims corrected per source, capabilities comparison fixed
+2026-11-13	characterizing-interference-weights-in-a-tiny-language-model	research-1	agent:library-review		pass	May 2023 link text to series title
+2026-11-13	circuit-tracing-revealing-computational-graphs	research-1	agent:library-review		pass	January 2025 recipe and May 2026 update linked
+2026-11-13	circuits-updates-april-2024	research-1	agent:library-review		pass	date source stated; ghost grads history and January 2025 linked
+2026-11-13	circuits-updates-april-2025	research-1	agent:library-review		pass	new note reviewed: date to index data-date, "identical" sentence discrepancy, heatmap re-read, claims scoped to single prompts
+2026-11-13	circuits-updates-august-2024	research-1	agent:library-review		pass	date source stated; February 2024 and January 2025 linked
+2026-11-13	circuits-updates-august-2025	research-1	agent:library-review		pass	New note reviewed: graph method attributed, 3x steering unit, conditions named as the item names them; evidence-map item corrected
+2026-11-13	circuits-updates-february-2024	research-1	agent:library-review		pass	new note reviewed: date to index data-date, June/August 2024 revisions of tanh result added, verbs corrected
+2026-11-13	circuits-updates-january-2024	research-1	agent:library-review		pass	new note reviewed: date to index data-date, verbs and attributions corrected, later-work links checked, cut to ~3,200 words
+2026-11-13	circuits-updates-january-2025	research-1	agent:library-review		pass	new note reviewed: date to index data-date, X!=Y inference marked, recipe diff completed, pre-act formula flagged, Oct 2025 link
+2026-11-13	circuits-updates-july-2023	research-1	agent:library-review		pass	Reviewed (new9): fig-1 readings corrected (160k start, ~530k cross); paper's own optimization check added; TM quote scope fixed; Greenspan-Wynroe response added
+2026-11-13	circuits-updates-july-2024	research-1	agent:library-review		pass	date source stated; January 2024 linked
+2026-11-13	circuits-updates-july-2025	research-1	agent:library-review		pass	New note reviewed: InterProt misattribution checked against v1, Framework caveat quoted and located, own connection labeled
+2026-11-13	circuits-updates-june-2024	research-1	agent:library-review		pass	date source stated; February 2024 and January 2025 linked
+2026-11-13	circuits-updates-june-2026	research-1	agent:library-review		pass	review: date set to index data-date 2026-06-30; removed unsupported byte-identity claim; App E vs main-text judge numbers; Examples B/C and nested Spearman stated precisely
+2026-11-13	circuits-updates-march-2024	research-1	agent:library-review		pass	Reviewed (new9): softened "retraction" to superseded; fixed scope of "clear top feature" and of the U-AND result; AtP* cost claim; April attribution-DL link added
+2026-11-13	circuits-updates-may-2023	research-1	agent:library-review		pass	title to series form; date source stated (index data-date)
+2026-11-13	circuits-updates-may-2026	research-1	agent:library-review		pass	new note reviewed; date to index data-date 2026-06-01; earliest capture checked; auditing feature named; NLA link removed
+2026-11-13	circuits-updates-november-2025	research-1	agent:library-review		pass	new note reviewed; date to index data-date 2025-11-26; withholding and feature terms attributed; HeadVis link marked as note's own
+2026-11-13	circuits-updates-october-2025	research-1	agent:library-review		pass	new note reviewed: date method, Peigné date, intro/body steering inconsistency, unreported-run wording, model attribution fixed
+2026-11-13	circuits-updates-october-2026	research-1	agent:library-review		pass	review: date set to index data-date 2026-10-29; added retrieve-then-suppress share (11.1%, Fig 8), early-ablation layers, author comments on overfitting and rotation test
+2026-11-13	circuits-updates-september-2024	research-1	agent:library-review		pass	date source stated (index data-date)
+2026-11-13	circuits-updates-september-2025	research-1	agent:library-review		pass	new note reviewed: date method, Biology setup verified, figure readings labeled, trimmed
+2026-11-13	distributed-representations-composition-and-superposition	research-1	agent:library-review		pass	May 2023 link text to series title
+2026-11-13	garcon	research-1	agent:library-review		pass	New note reviewed; pickle sentence quoted, "philosophy" restored; all quotes checked
+2026-11-13	headvis	research-1	agent:library-review		pass	May 2023 link text to series title
+2026-11-13	interpretability-dreams	research-1	agent:library-review		pass	May 2023 link text to series title
+2026-11-13	introducing-anthropics-safeguards-research-team	research-1	agent:library-review		pass	new note reviewed (A1): team-attribution sentence corrected, capture statement made exact
+2026-11-13	introducing-the-anthropic-fellows-program	research-1	agent:library-review		pass	new note reviewed (A1): summary date, budget wording quoted, connection verbs
+2026-11-13	natural-language-autoencoders	research-1	agent:library-review		pass	Anthropic Fellows Program credit (acknowledgments)
+2026-11-13	on-the-biology-of-a-large-language-model	research-1	agent:library-review		pass	September 2025 update linked; editor added
+2026-11-13	original-distill-circuits-thread	research-1	agent:library-review		pass	New note reviewed; one quotation corrected, terms section condensed; placement for the owner
+2026-11-13	privileged-bases-in-the-transformer-residual-stream	research-1	agent:library-review		pass	May 2023 link text to series title
+2026-11-13	progress-on-attention	research-1	agent:library-review		pass	January 2024 update linked; May 2023 link text to series title
+2026-11-13	publicly-releasing-cot-faithfulness-evaluations	research-1	agent:library-review		pass	New note reviewed; trimmed to the one-sentence entry, folder listing and dating; contents unread (sign-in)
+2026-11-13	pysvelte	research-1	agent:library-review		pass	New note reviewed; line count corrected (about 1,900), date method stated
+2026-11-13	reflections-on-qualitative-research	research-1	agent:library-review		pass	February 2024 linked; tanh later qualified (June, August 2024)
+2026-11-13	shade-arena	research-1	agent:library-review		pass	Anthropic Fellows Program and MATS credit (Appendix A)
+2026-11-13	superposition-memorization-and-double-descent	research-1	agent:library-review		pass	RQ3 notes July 2023 answer; July 2023 linked
+2026-11-13	tracing-attention-computation-through-feature-interactions	research-1	agent:library-review		pass	November 2025 update now linked
+2026-11-13	transformer-circuits-exercises	research-1	agent:library-review		pass	New note reviewed; three factual fixes (solution notes, images, acknowledgments); all revision claims confirmed
+2026-11-13	transformer-circuits-videos	research-1	agent:library-review		pass	New note reviewed; playlist data, dates and paper links verified; limitations condensed
+2026-11-13	when-models-manipulate-manifolds	research-1	agent:library-review		pass	October 2025 update linked; editors added

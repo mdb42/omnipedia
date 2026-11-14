@@ -12,7 +12,7 @@ By mid-2024, several groups had proposed sparse autoencoder (SAE) variants that 
 
 ## About the Circuits Updates format
 
-Circuits Updates are informal posts on Anthropic's Transformer Circuits site, each a bundle of short, separately authored items. This one asks readers to treat its results "like those of a colleague sharing some thoughts or preliminary experiments for a few minutes at a lab meeting, rather than a mature paper" (introduction). The update is not peer reviewed and has no arXiv or other version; the web page is the version of record. The evaluation scores appear only in plots that print no values. Locations below are item and subsection titles. Which items later Anthropic papers took up is set out in "Later work on each item" below.
+Circuits Updates are informal posts on Anthropic's Transformer Circuits site, each a bundle of short, separately authored items. This one asks readers to treat its results "like those of a colleague sharing some thoughts or preliminary experiments for a few minutes at a lab meeting, rather than a mature paper" (introduction). The update is not peer reviewed and has no arXiv or other version; the web page is the version of record. The evaluation scores appear only in plots that print no values. The date given here, 6 September 2024, is the one the Transformer Circuits index attaches to the entry in its markup (a `data-date` attribute), the rule this collection uses for Circuits Updates; the index lists it under the update's own month, August 2024. Locations below are item and subsection titles. Which items later Anthropic papers took up is set out in "Later work on each item" below.
 
 ## Terms used in this note
 
@@ -57,7 +57,7 @@ The six variants, each implemented by applying the paper's main change to the te
 - **TopK** (Gao et al.), without any auxiliary loss.
 - **TopK fixed**: after training, a threshold is chosen so that on average $k$ features are active per token, and used in place of the top-$k$ selection, which makes features independent of each other and easier to analyze.
 - **Gated** (Rajamanoharan et al.).
-- **Tanh** (Jermyn et al., from the team's February 2024 update).
+- **Tanh** (Jermyn et al., from the team's [[circuits-updates-february-2024|February 2024 update]]).
 - **JumpReLU** (Rajamanoharan et al.). The team could not reproduce JumpReLU being better than TopK and Gated on L0 and MSE, despite talking to the authors and matching the paper's details except for dataset and model; it lists a bug, a difference in model or another issue as possible causes. The version evaluated was the best in preliminary experiments and, unlike the original, lets gradients flow from the sparsity penalty to the encoder.
 
 SAEs were trained on "a medium-sized non-frontier model". The standard SAE had about 260,000 features and was trained on 400,000,000 tokens. The team varied the number of features, the number of training tokens and the sparsity coefficient, and all evaluations used Claude 3 Haiku ("Other Hyperparameters").
@@ -112,7 +112,7 @@ The update says the authors iterated on the method, "particularly the system pro
 This section records which later Anthropic papers took up each item.
 
 - **The two evals.** Circuit Tracing (Ameisen et al., March 2025) scores its cross-layer transcoders with the sort and contrastive evals, citing the first item of this update ("Quantitative CLT Evaluations"). It reports that feature quality on both evals improves with dictionary size, and that at roughly matched compute a cross-layer transcoder had about equal sort eval scores to per-layer transcoders but worse contrastive eval scores.
-- **The variant comparison.** The team's later dictionaries use one of the compared designs: the January 2025 Circuits Update describes training with a JumpReLU nonlinearity and a tanh sparsity penalty, and Circuit Tracing's implementation appendix ("ML details") says this combination modestly outperformed alternatives on MSE and L0. Neither paper presents this as following from the evals reported here; the connection is this note's.
+- **The variant comparison.** The team's later dictionaries use one of the compared designs: the [[circuits-updates-january-2025|January 2025 Circuits Update]] describes training with a JumpReLU nonlinearity and a tanh sparsity penalty, and Circuit Tracing's implementation appendix ("ML details") says this combination modestly outperformed alternatives on MSE and L0. Neither paper presents this as following from the evals reported here; the connection is this note's.
 - **Self-explaining features.** No later Anthropic paper reporting on the method was found among those checked.
 
 ## Research questions

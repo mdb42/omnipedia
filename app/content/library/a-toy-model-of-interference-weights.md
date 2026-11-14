@@ -13,7 +13,7 @@ A network that stores more features than it has dimensions (superposition) must 
 ## Terms used in this note
 
 - **Virtual weights.** The effective connection between two units in different places in a model, obtained by multiplying the matrices along the path between them (for example, from a feature through the residual stream to an output token's logit). The term comes from [[a-mathematical-framework-for-transformer-circuits|A Mathematical Framework for Transformer Circuits]].
-- **Weight superposition.** The observation, set out in [[circuits-updates-may-2023|Circuits Updates (May 2023)]], that if two layers hold features in superposition, the weights between those features are forced into superposition too. The note calls the large space with one weight per feature pair "upstairs" and the small model actually observed "downstairs"; **lifting** a model means expanding its weights into the upstairs form.
+- **Weight superposition.** The observation, set out in [[circuits-updates-may-2023|Circuits Updates – May 2023]], that if two layers hold features in superposition, the weights between those features are forced into superposition too. The note calls the large space with one weight per feature pair "upstairs" and the small model actually observed "downstairs"; **lifting** a model means expanding its weights into the upstairs form.
 - **Interference weights.** Virtual weights that the note describes as "essentially noise": they exist because features share dimensions, and they "make the loss worse, or at least don't help it" ("Should we care about interference weights?"). **Real weights** are the rest.
 - **Loss effect.** For one virtual weight, the change in the toy model's loss when that weight alone is ablated.
 
@@ -86,7 +86,7 @@ The section "Should we care about interference weights?" separates two safety go
 
 ## How it connects
 
-- [[circuits-updates-may-2023|Circuits Updates (May 2023)]] introduced weight superposition, which this note builds on; Appendix 1 revises that update's linearity assumption.
+- [[circuits-updates-may-2023|Circuits Updates – May 2023]] introduced weight superposition, which this note builds on; Appendix 1 revises that update's linearity assumption.
 - [[toy-models-of-superposition|Toy Models of Superposition]] (2022) supplies the reinterpreted toy model and the hypothesis linking interference to adversarial examples.
 - [[towards-monosemanticity|Towards Monosemanticity]] (2023) supplies the histograms and two-model scatter plots the toy models reproduce; that paper hypothesized that the weakly correlated central mode of its cross-model logit-weight scatter plots corresponds to "weight interference".
 - [[circuits-updates-july-2024|Circuits Updates (July 2024)]] lists interference weights among the remaining hurdles for interpretability; that note, not either source, draws the connection.

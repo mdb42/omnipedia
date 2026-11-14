@@ -8,7 +8,7 @@ authors: Chris Olah (Anthropic)
 source: https://transformer-circuits.pub/2023/interpretability-dreams/index.html
 ---
 
-In May 2023, by its own account, much of Anthropic's interpretability work was foundational: trying to resolve **superposition**, the problem that language models store more features than they have neurons, which makes neurons hard to read (see [[toy-models-of-superposition|Toy Models of Superposition]]). Work at that level says little about how the approach could ever explain a very large model. This essay, published on the Transformer Circuits Thread on 24 May 2023 alongside [[circuits-updates-may-2023|Circuits Updates (May 2023)]], states the aspirations behind the foundational work. Olah says in the introduction that nearly all of its ideas had appeared before, scattered through earlier papers, and that the essay mainly surfaces them, largely by quoting those papers. He also describes the content as "almost definitionally extremely speculative and uncertain", and the closing "About" section labels it an informal note in which mistakes are very possible. The essay reports no new experiments. This note records its argument and the earlier evidence it points to.
+In May 2023, by its own account, much of Anthropic's interpretability work was foundational: trying to resolve **superposition**, the problem that language models store more features than they have neurons, which makes neurons hard to read (see [[toy-models-of-superposition|Toy Models of Superposition]]). Work at that level says little about how the approach could ever explain a very large model. This essay, published on the Transformer Circuits Thread on 24 May 2023 alongside [[circuits-updates-may-2023|Circuits Updates – May 2023]], states the aspirations behind the foundational work. Olah says in the introduction that nearly all of its ideas had appeared before, scattered through earlier papers, and that the essay mainly surfaces them, largely by quoting those papers. He also describes the content as "almost definitionally extremely speculative and uncertain", and the closing "About" section labels it an informal note in which mistakes are very possible. The essay reports no new experiments. This note records its argument and the earlier evidence it points to.
 
 ## Terms used in this note
 
@@ -62,7 +62,7 @@ The final section, "Beauty and Curiosity", gives a second motive. Against the vi
 
 ## How it connects
 
-- [[circuits-updates-may-2023|Circuits Updates (May 2023)]] was published the same day, lists this essay among the team's recent publications, and voices the same reservation about trusting AI to audit AI.
+- [[circuits-updates-may-2023|Circuits Updates – May 2023]] was published the same day, lists this essay among the team's recent publications, and voices the same reservation about trusting AI to audit AI.
 - [[toy-models-of-superposition|Toy Models of Superposition]] describes the superposition problem and contains the "Strategic Picture" that the safety section refers to.
 - [[towards-monosemanticity|Towards Monosemanticity]] (October 2023) is the team's first published dictionary-learning result and bears on the essay's expectations about universality, feature families and automated interpretability.
 - The essay cites [[in-context-learning-and-induction-heads|In-context Learning and Induction Heads]] for the induction-head bump and [[softmax-linear-units|Softmax Linear Units]] for "token X in language Y" neurons.
