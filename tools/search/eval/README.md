@@ -11,6 +11,7 @@ project's virtual environment (numpy is needed; it comes with `requirements-dev.
 | `topical.tsv` | 60 informational queries with a stated need, for graded judging; tune/held split |
 | `pool.tsv` | pooled top-20 results per topical query, to be judged |
 | `qrels.tsv` | graded judgments (qid, slug, grade 0-3, judge); does not exist until judging starts |
+| `judgment-sets.tsv` | one row per `judge` value in `qrels.tsv`: who judged, when, how, and the judging notes; the warehouse loader (`tools/db/load.py`) requires it |
 | `judging-guide.md` | the 0-3 scale, procedure and calibration examples, for human and model judges |
 | `failure-analysis.md` | the baseline's known-item misses, classified by cause |
 | `sample.py` | draws the known-item targets (seed 20261113) and checks the query rules; assigns topical splits |
