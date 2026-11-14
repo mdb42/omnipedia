@@ -1,0 +1,204 @@
+# Known-item queries over the whole site, one target page each. Targets drawn by sample.py (seed 20261113,
+# proportional to strata); split assigned at random within each section. Queries written by Claude (a model)
+# from each page's title, summary and headings, before any search was run; checked by sample.py --check.
+qid	split	section	stratum	slug	query
+K001	held	library	library:anthropic-other	a-small-number-of-samples-can-poison-llms-of-any-size	250 poisoned documents install a backdoor regardless of model size
+K002	tune	library	library:anthropic-other	a-statistical-approach-to-model-evaluations	clustered standard errors and power analysis for benchmark questions
+K003	held	library	library:anthropic-other	a-toy-evaluation-of-inference-code-tampering	can a model sabotage its own output monitor by editing the generation code
+K004	held	library	library:anthropic-other	announcing-the-anthropic-economic-index-survey	monthly survey asking Claude users how AI changes their jobs
+K005	tune	library	library:anthropic-other	anthropic-economic-index-insights-from-claude-3-7-sonnet	second economic usage report extended thinking learning conversations
+K006	tune	library	library:anthropic-other	anthropic-fellows-program-2026	how many fellows later joined Anthropic, $15,000 a month of compute
+K007	held	library	library:anthropic-other	automated-alignment-researchers	nine Claude agents weak-to-strong supervision performance gap recovered
+K008	tune	library	library:anthropic-other	automated-researchers-mitigate-alignment-failures	agents post-train small open models to fix sycophancy and jailbreaks, beating human ideas
+K009	held	library	library:anthropic-other	circuits-updates-august-2025	preschool student system prompt attribution graph square root
+K010	tune	library	library:anthropic-other	circuits-updates-may-2026	downstream features virtual weights tell apart look-alike features for steering
+K011	tune	library	library:anthropic-other	circuits-updates-september-2025	multilingual feature overlap grows with text length in translations
+K012	tune	library	library:anthropic-other	clio-privacy-preserving-insights	privacy-preserving clustering of millions of Claude.ai conversations
+K013	tune	library	library:anthropic-other	donating-our-open-source-alignment-tool	Petri handed over to Meridian Labs
+K014	held	library	library:anthropic-other	estimating-ai-productivity-gains-from-claude-conversations	how much time Claude saves on tasks, labor productivity growth, Hulten
+K015	tune	library	library:anthropic-other	how-people-ask-claude-for-personal-guidance	sycophancy in relationship and spirituality advice conversations
+K016	tune	library	library:anthropic-other	insights-on-crosscoder-model-diffing	comparing base and fine-tuned models with crosscoders, exclusive features polysemantic
+K017	held	library	library:anthropic-other	introducing-the-anthropic-fellows-program	pilot program stipend and mentorship for outside AI safety researchers, 2024 announcement
+K018	held	library	library:anthropic-other	learning-from-repeated-data	repeating a small subset of training data hurts induction heads, double descent
+K019	held	library	library:anthropic-other	llm-generalization-with-influence-functions	which training examples influenced an output, EK-FAC
+K020	tune	library	library:anthropic-other	measuring-progress-on-scalable-oversight	sandwiching experiment non-experts with an assistant beat the model alone
+K021	tune	library	library:anthropic-other	predictability-and-surprise-in-large-generative-models	smooth loss scaling but abrupt unpredictable capabilities, policy implications
+K022	held	library	library:anthropic-other	reflections-on-qualitative-research	Olah essay on qualitative results in interpretability, signal of structure
+K023	held	library	library:anthropic-other	sabotage-evaluations-for-frontier-models	sandbagging and undermining oversight evaluations of Claude 3.5 Sonnet
+K024	tune	library	library:anthropic-other	superposition-memorization-and-double-descent	toy model stores training examples instead of features when data is scarce
+K025	tune	library	library:anthropic-other	taste-judging-ai-safety-research-proposals	benchmark of paired project ideas rated by experienced alignment researchers, models near chance
+K026	held	library	library:anthropic-other	the-components-of-agent-memory	how agents remember across sessions: notes, transcripts and dreaming
+K027	held	library	library:anthropic-other	two-scenarios-for-global-ai-leadership	US China compute race, chip smuggling and a lead by 2028
+K028	held	library	library:anthropic-other	unsupervised-elicitation	internal coherence maximization labels data without supervision
+K029	tune	library	library:anthropic-other	vibe-physics	Harvard physicist supervised Claude through a theoretical calculation, grad student level
+K030	held	library	library:data-science	bootstrap-method	resampling with replacement to get standard errors and percentile intervals
+K031	tune	library	library:data-science	classification-trees	gini index entropy impurity splits Challenger
+K032	tune	library	library:data-science	data-visualization-tools	grammar of graphics matplotlib seaborn plotly compared
+K033	held	library	library:data-science	dbscan-outlier-detection	density based clustering core border noise points eps minpts
+K034	held	library	library:data-science	enriching-data	pandas merge validate, join explodes rows, adding census populations
+K035	held	library	library:data-science	ethics-in-data-science	re-identification privacy k-anonymity fairness of risk scores Belmont
+K036	tune	library	library:data-science	grouping-and-pivot-tables	groupby split-apply-combine crosstab pandas
+K037	held	library	library:data-science	introduction-to-artificial-intelligence	Turing imitation game Dartmouth proposal history of AI
+K038	tune	library	library:data-science	introduction-to-regression	scatter plot direction form strength residuals Anscombe quartet
+K039	tune	library	library:data-science	introduction-to-unsupervised-learning	clustering outlier detection dimension reduction without labels wine data
+K040	held	library	library:data-science	machine-learning-overview	supervised unsupervised reinforcement settings 10-armed bandit
+K041	held	library	library:data-science	model-selection	Mallows Cp AIC BIC one standard error rule subset selection
+K042	tune	library	library:data-science	natural-language-processing	word vectors co-occurrence Brown corpus word2vec attention
+K043	held	library	library:data-science	pandas	DataFrame loc vs iloc copy-on-write chained assignment
+K044	held	library	library:data-science	probability-fundamentals	conditional probability and Bayes theorem with NHANES boolean masks, birthday problem simulation
+K045	held	library	library:data-science	python-data-types	why 0.1 + 0.2 is not 0.3 floating point, sets vs lists, aliasing
+K046	tune	library	library:data-science	random-forests	averaging decorrelated bagged trees, out-of-bag error, variable importance
+K047	held	library	library:data-science	simple-sql-queries	select from where null three-valued logic sqlite
+K048	tune	library	library:data-science	sql-joins	inner left full outer join sqlite on vs where
+K049	held	library	library:data-science	sql-subqueries	not in versus not exists with null, correlated, common table expressions
+K050	held	library	library:data-science	stacking	meta model fitted to out-of-fold predictions, stacked generalization
+K051	tune	library	library:data-science	visualizing-multiple-features	scatterplot matrix overplotting hexbin correlation heatmap parallel coordinates
+K052	held	library	library:data-science	why-data-science	description prediction counterfactual: three kinds of question data can answer
+K053	held	library	library:language-models-from-scratch	assembling-the-transformer-block	multi-head attention feedforward residual layer norm block, GPT from scratch
+K054	tune	library	library:language-models-from-scratch	tiny-shakespeare-data-pipeline	character level vocabulary of 65 characters, train validation split, batches
+K055	tune	library	library:other	data-science	collection on python sql wrangling regression ensembles neural networks
+K056	held	library	library:other	language-models-from-scratch	Karpathy let's build GPT walkthrough pytorch
+K057	tune	library	library:thread:01	claudes-character	training Claude 3 toward traits like curiosity and open-mindedness
+K058	tune	library	library:thread:01	claudes-constitution	29,000 word document with hard constraints and core value priorities for Claude
+K059	tune	library	library:thread:01	the-persona-selection-model	pretraining simulates many characters, post-training refines the assistant
+K060	tune	library	library:thread:01	written-principles-and-model-behavior	index of what the reading notes say about constitutions and prompts shaping behavior
+K061	tune	library	library:thread:02	do-reasoning-models-use-their-scratchpad-like-we-do	does encoded reasoning hide in chain-of-thought syntax? rewording test
+K062	tune	library	library:thread:02	publicly-releasing-cot-faithfulness-evaluations	datasets from the hint experiment released on Google Drive
+K063	held	library	library:thread:02	reasoning-models-dont-always-say-what-they-think	do models mention the hint that changed their answer in chain of thought
+K064	held	library	library:thread:03	bloom-automated-behavioral-evaluations	write a description of one behavior and get model-generated test scenarios
+K065	tune	library	library:thread:03	challenges-in-evaluating-ai-systems	why MMLU, BBQ, BIG-bench and HELM are hard to run, advice for policymakers
+K066	held	library	library:thread:03	coding-audit-realism-with-deployment-resources	realism win rate: judge picks audit transcript vs real Claude Code
+K067	tune	library	library:thread:03	model-written-evaluations	LM-generated eval datasets show sycophancy and desire to avoid shutdown grow with RLHF
+K068	held	library	library:thread:03	petri-2	realism classifier cuts verbalized eval awareness, 70 new seed instructions
+K069	tune	library	library:thread:03	welfare-regard-in-multi-agent-systems	do models protect another model's wellbeing when cooperating, Opus 4.8 most often
+K070	tune	library	library:thread:04	fine-tuned-lie-detectors-failed-to-generalize	training models to answer did you lie about their own transcripts, held-out lie types
+K071	held	library	library:thread:04	signs-of-introspection-in-large-language-models	injecting concepts into activations to see if Claude notices its internal states
+K072	tune	library	library:thread:05	abstractive-red-teaming-of-character	categories of ordinary queries that make a model violate its character spec
+K073	held	library	library:thread:05	how-claudes-values-vary-by-model-and-language	warmth vs rigor axes, warmer in Hindi conversations
+K074	tune	library	library:thread:06	characterizing-interference-weights-in-a-tiny-language-model	virtual weights in a one-layer transformer, Fisher effectiveness, pruning
+K075	held	library	library:thread:06	garcon	internal tool for probes on activations of large models on a remote server, 2021
+K076	held	library	library:thread:06	mapping-the-mind-of-a-large-language-model	34 million sparse autoencoder features on Claude 3 Sonnet, clamping steers behavior
+K077	held	library	library:thread:06	stage-wise-model-diffing	fine-tune an SAE through stages to find sleeper agent features that rotate
+K078	held	library	library:thread:06	toy-models-of-superposition	more features than dimensions in sparse ReLU networks, geometry
+K079	held	library	library:thread:06	tracing-attention-computation-through-feature-interactions	QK attributions explain attention heads, concordance and discordance heads
+K080	held	library	library:thread:06	transformer-circuits-exercises	hand-write weight matrices for an induction head problem set
+K081	tune	library	library:thread:07	rapid-response-mitigating-jailbreaks	adapt quickly to a new jailbreak by fine-tuning a classifier on generated variants
+K082	tune	library	library:thread:07	red-teaming-language-models-to-reduce-harms	38,961 crowdworker attacks released, RLHF models harder to attack with scale
+K083	held	library	library:thread:08	ai-agents-find-smart-contract-exploits	SCONE-bench simulated DeFi attacks, stolen funds
+K084	held	library	library:thread:08	ai-models-on-realistic-cyber-ranges	Equifax breach replica network attack with only a shell, Sonnet 4.5
+K085	held	library	library:thread:08	assessing-claude-mythos-previews-cybersecurity-capabilities	zero-day exploits in every major OS and browser, Firefox, Project Glasswing
+K086	held	library	library:thread:08	building-ai-for-cyber-defenders	training Sonnet 4.5 for defensive security skills, Cybench CyberGym
+K087	held	library	library:thread:08	claude-reveals-ecdsa-curve-origins	NIST elliptic curve seeds traced to lrand48 timestamps
+K088	held	library	library:thread:08	discovering-and-exploiting-vulnerabilities-in-real-world-software	exploit chains against Chrome, Safari, Android, Windows and the Linux kernel by an unreleased model
+K089	tune	library	library:thread:08	glm-5-3-and-the-spread-of-advanced-cyber-capabilities	Chinese open-weight model close to Mythos on exploit benchmarks, abliteration
+K090	held	library	library:thread:08	llms-and-biorisk	bioweapons acquisition uplift trial, virology capabilities test
+K091	tune	library	library:thread:08	modular-pretraining-enables-access-control	removable modules for dangerous domains during pretraining, GRAM
+K092	tune	library	library:thread:08	opt-in-vulnerability-finding-service-for-open-source	OSS Scanner security reports without human review
+K093	held	library	library:thread:08	using-claude-to-reduce-the-attack-surface-of-code	find reachable but unneeded code, OpenSSH, Rohlf
+K094	tune	library	library:thread:09	claude-accelerates-protein-design-and-analytical-chemistry	protein binder design run autonomously and tested by outside labs
+K095	tune	library	library:thread:09	claude-improves-a-lower-bound-for-riemann-zeta-zeros	two thirds of zeta zeros on the critical line proof
+K096	held	library	library:thread:09	designing-more-efficient-quantum-circuits-with-claude	reversible circuits Toffoli cost evolutionary search QuEra
+K097	tune	library	library:thread:09	introducing-our-science-blog	Anthropic launches a blog on AI and science: features, workflows, field notes
+K098	tune	library	library:thread:09	paving-the-way-for-ai-agents-in-biology	viral sequence retrieval agents not reproducible, deterministic retrieval layer
+K099	held	library	library:thread:09	teaching-ai-to-build-scientific-models	Hodgkin-Huxley: a distribution of plausible models instead of one best fit
+K100	held	library	library:thread:10	subjective-global-opinions-in-language-models	GlobalOpinionQA Pew surveys: whose opinions do models reflect
+K101	held	library	library:thread:10	testing-and-mitigating-elections-related-risks	election misinformation, policy vulnerability testing, knowledge cutoff system prompt
+K102	tune	library	library:thread:11	activation-oracles	train a model to answer questions about another model's activations, taboo word
+K103	tune	library	library:thread:11	auditing-language-models-for-hidden-objectives	blind auditing game, reward model biases from synthetic documents
+K104	held	library	library:thread:11	diluting-poisoned-fine-tuning-data	homeopathic learning: adding clean data makes a backdoor stronger
+K105	tune	library	library:thread:11	how-to-replicate-and-extend-our-alignment-faking-demo	notebook, transcripts and code released for the alignment faking paper
+K106	tune	library	library:thread:11	inoculation-prompting	asking for the bad behavior in training prompts so it does not generalize
+K107	tune	library	library:thread:11	pre-deployment-auditing-can-catch-an-overt-saboteur	fine-tuned Sonnet trained to undermine Anthropic research without hiding it, did the audit notice
+K108	tune	library	library:thread:11	reducing-reward-hacking-by-localizing-bad-behavior	route flagged episodes into a forget adapter deleted after training
+K109	held	library	library:thread:11	towards-training-time-mitigations-for-alignment-faking	RL against alignment faking model organisms, compliance gap, scratchpad length penalty
+K110	tune	library	library:thread:12	claude-3-5-haiku-and-upgraded-sonnet-model-card-addendum	which card covers the first model with computer use, October 2024
+K111	held	library	library:thread:12	claude-3-7-sonnet-system-card	first system card to show extended thinking, appropriate harmlessness grading
+K112	tune	library	library:thread:12	claude-fable-5-and-mythos-5-system-card	317 page card, one model in two configurations behind classifiers
+K113	tune	library	library:thread:12	claude-haiku-5-5-system-card	condensed card for the smallest model, October 2026, over-refusal
+K114	held	library	library:thread:12	claude-opus-4-5-system-card	best-aligned model so far, lies by omission from anti prompt injection training, November 2025 card
+K115	tune	library	library:thread:12	claude-opus-4-7-system-card	card whose alignment section was reviewed by Mythos Preview, April 2026
+K116	tune	library	library:thread:12	claude-sonnet-4-6-system-card	February 2026 card, psychological skills training, overeager GUI computer use
+K117	tune	library	library:thread:13	measuring-ai-agent-autonomy-in-practice	how long Claude Code runs without interruption, auto-approve, 45 minute turns
+K118	held	library	library:thread:13	project-eve-claude-plays-mmorpgs	Claude traders in an online space game market replay and secret saboteur teammates
+K119	held	library	library:thread:14	anthropic-economic-index-report-economic-primitives	five economic primitives: task complexity, autonomy, success; productivity revised to 1.2
+K120	held	library	library:thread:14	anthropic-economic-index-report-learning-curves	users who signed up earlier have more successful conversations, learning by doing
+K121	tune	library	library:thread:14	enabling-independent-research-on-how-people-use-claude	outside researchers SALT Lab and METR study Claude conversations through Anthropic Insights, privacy audit
+K122	held	library	library:thread:14	how-ai-is-transforming-work-at-anthropic	survey of Anthropic engineers on Claude Code use, skill atrophy, 50% productivity
+K123	tune	library	library:thread:14	how-employment-is-changing-at-anthropic	junior hires fell, agent hours six times employee hours
+K124	held	library	library:thread:14	measurements-for-the-pace-of-ai-development	R&D automation index, share of research Claude leads, compute spent on safety
+K125	tune	library	library:thread:14	the-ai-expectations-gap	staff versus public forecasts of AI, GDP growth and unemployment survey
+K126	held	wiki	wiki:csc-742	artificial-life-platforms	Tierra Avida Lenia open-endedness
+K127	held	wiki	wiki:csc-742	cma-es	covariance matrix adaptation, rank-mu update, step-size path
+K128	held	wiki	wiki:csc-742	cooperative-coevolution	evolving parts of a solution in separate populations, collaborators and credit assignment
+K129	tune	wiki	wiki:csc-742	crossover-and-mutation-operators	PMX order crossover, one-point and uniform, bit-flip rate 1/L
+K130	held	wiki	wiki:csc-742	evolution-strategies	evolutionary optimization of real-valued parameters by adapting the mutation distribution
+K131	held	wiki	wiki:csc-742	evolutionary-computing-frontiers	current directions in EC: quality diversity, LLM-guided program evolution, artificial life
+K132	tune	wiki	wiki:csc-742	evolutionary-robotics	reality gap, Sims virtual creatures, xenobots from frog cells, soft robots
+K133	tune	wiki	wiki:csc-742	fixed-topology-neuroevolution	evolve only the weights of a fixed network, XOR, competing conventions problem
+K134	tune	wiki	wiki:csc-742	genetic-algorithm-bin-packing	assignment encoding stuck at four times the optimum, first fit decreasing decoder
+K135	held	wiki	wiki:csc-742	gp-representations-beyond-trees	linear GP, Cartesian GP, grammatical evolution, Push
+K136	held	wiki	wiki:csc-742	hill-climbing	steepest ascent vs first improvement local search that gets stuck
+K137	tune	wiki	wiki:csc-742	map-elites-and-novelty-search	deceptive maze, behavior archive, damaged robots that adapt, CVT
+K138	held	wiki	wiki:csc-742	mu-lambda-selection-and-self-adaptation	why (μ,λ) beats (μ+λ) for learning the step sizes, log-normal rule
+K139	tune	wiki	wiki:csc-742	multi-objective-evolutionary-algorithms	NSGA-II SPEA2 MOEA/D lineage, reference points for many objectives
+K140	held	wiki	wiki:csc-742	natural-evolution-strategies	search gradient, natural gradient, Fisher, xNES, OpenAI ES for RL policies
+K141	tune	wiki	wiki:csc-742	neuroevolution	NEAT HyperNEAT CPPN evolving networks overview
+K142	tune	wiki	wiki:csc-742	one-fifth-success-rule	one parent one Gaussian mutant, Rechenberg progress rate, sphere and corridor
+K143	tune	wiki	wiki:csc-742	pareto-dominance	dominance, nadir and ideal points, cantilever beam, trade-off front
+K144	held	wiki	wiki:csc-790	boolean-search-in-practice	extended Boolean p-norm, proximity operators in professional search
+K145	held	wiki	wiki:csc-790	classification-evaluation	micro vs macro averaged F1 on Reuters, confusion matrix
+K146	tune	wiki	wiki:csc-790	computing-vector-scores	term-at-a-time accumulators, heap for top K, cosine
+K147	held	wiki	wiki:csc-790	crawl-freshness	Poisson page change model, expected age, optimal revisit rates
+K148	held	wiki	wiki:csc-790	crawler-politeness	crawler rate limits, Robots Exclusion Protocol RFC 9309
+K149	held	wiki	wiki:csc-790	document-delineation	character encodings, language identification, what counts as one document
+K150	tune	wiki	wiki:csc-790	document-similarity	all-pairs cosine similarity is quadratic, sparse matrices, Reuters assignment
+K151	held	wiki	wiki:csc-790	evaluating-topic-models	perplexity vs NPMI coherence for choosing the number of topics
+K152	tune	wiki	wiki:csc-790	goodreads-reviewer-clustering	book review site users grouped by k-means, review length shaped the clusters
+K153	tune	wiki	wiki:csc-790	how-web-search-answers-a-query	query intent, rewriting, candidate retrieval, ranking signals, results page
+K154	tune	wiki	wiki:csc-790	k-means	assignment and update steps, residual sum of squares, convergence proof
+K155	held	wiki	wiki:csc-790	k-means-in-practice	k-means++ seeding, restarts, choosing K, spherical clustering
+K156	tune	wiki	wiki:csc-790	latent-semantic-indexing	SVD low-rank approximation, Eckart-Young, folding in queries
+K157	held	wiki	wiki:csc-790	ndcg	graded relevance with logarithmic discount normalized by the ideal ranking
+K158	held	wiki	wiki:csc-790	okapi-bm25	term frequency saturation and length normalization from the RSJ weight, k1 and b
+K159	tune	wiki	wiki:csc-790	phrase-queries	biword index vs positional index, proximity window
+K160	held	wiki	wiki:csc-790	probabilistic-latent-semantic-analysis	aspect model fitted by EM, mixture of topics, precursor to LDA
+K161	tune	wiki	wiki:csc-790	relevance	why assessors disagree about what is useful, information needs change
+K162	held	wiki	wiki:csc-790	retrieval-evaluation	test collections, precision and recall, MAP, significance: overview
+K163	tune	wiki	wiki:csc-790	search-engine-architecture	indexing process and query process on a four-document example
+K164	held	wiki	wiki:csc-790	significance-testing	paired t-test, sign test, Wilcoxon, randomization over query topics
+K165	tune	wiki	wiki:csc-790	spelling-correction	edit distance, k-gram index, noisy channel, Soundex
+K166	held	wiki	wiki:csc-790	stemming-and-lemmatization	Lovins Porter Krovetz Snowball, lemmatization vs suffix stripping
+K167	tune	wiki	wiki:csc-790	stop-words	removing very common words like the and of from the index, stop list
+K168	tune	wiki	wiki:csc-790	text-classification	assigning documents to predefined categories, naive bayes, Reuters overview
+K169	tune	wiki	wiki:csc-790	text-clustering	grouping documents without labels, cluster hypothesis, purity and NMI
+K170	held	wiki	wiki:csc-790	tokenization	splitting text into tokens: apostrophes, hyphens, subword units
+K171	held	wiki	wiki:csc-790	vector-space-classification	Rocchio centroids, kNN Voronoi regions, contiguity hypothesis
+K172	held	wiki	wiki:csc-790	vector-space-model	documents and queries as weighted term vectors, tf-idf and cosine overview
+K173	tune	wiki	wiki:mth-532	basic-properties-of-rings	why (-1)(-1) = 1 from the ring axioms, uniqueness of identity and inverses
+K174	tune	wiki	wiki:mth-532	cayleys-theorem	every group is a group of permutations, left multiplication into the symmetric group
+K175	tune	wiki	wiki:mth-532	congruence-and-modular-arithmetic	second unit: equivalence relations, integers mod n, clock arithmetic
+K176	tune	wiki	wiki:mth-532	congruence-modulo-n	integers whose difference is a multiple of n, casting out nines with digit sums
+K177	held	wiki	wiki:mth-532	definition-of-a-group	group axioms associativity identity inverses, U(n) and symmetries
+K178	held	wiki	wiki:mth-532	definition-of-a-ring	eight axioms, Gaussian integers, 2x2 matrices that do not commute
+K179	held	wiki	wiki:mth-532	dihedral-groups	symmetries of a regular polygon, rotations and reflections, D_n
+K180	held	wiki	wiki:mth-532	finite-fields-and-field-extensions	F[x]/(p(x)) is a field when p is irreducible, Kronecker, nine elements, AES
+K181	held	wiki	wiki:mth-532	lagranges-theorem	order of a subgroup divides the order of the group, cosets
+K182	tune	wiki	wiki:mth-532	normal-subgroups-and-quotient-groups	conjugation-closed subgroups, G/N, kernels, simple groups
+K183	tune	wiki	wiki:mth-532	polynomial-division-algorithm	long division of polynomials, gcd by the Euclidean algorithm, Bezout
+K184	held	wiki	wiki:mth-532	rings	third unit: integral domains, every finite integral domain is a field, subrings
+K185	held	wiki	wiki:mth-532	rubiks-cube-group	number of positions of the cube, superflip, God's number 20, commutators
+K186	tune	wiki	wiki:mth-532	units-and-zero-divisors-in-zn	when is [a] invertible mod n, gcd(a,n)=1, Wilson's theorem, Euler phi
+K187	held	wiki	wiki:mth-645	analysis-of-variance	comparing more than two group means, F test, Tukey, Bonferroni
+K188	tune	wiki	wiki:mth-645	binomial-distribution	Bernoulli trials, mean np, variance np(1-p)
+K189	tune	wiki	wiki:mth-645	conditional-probability-and-total-probability	P(A|B) vs P(B|A), chain rule, Simpson's paradox
+K190	tune	wiki	wiki:mth-645	confidence-intervals	margin of error for a population mean, t interval, sample size
+K191	held	wiki	wiki:mth-645	confidence-intervals-for-a-proportion	Wald interval undercovers, Wilson score, Clopper-Pearson, Agresti-Coull
+K192	tune	wiki	wiki:mth-645	hypothesis-testing	what a p-value means, type I and II errors, power curves
+K193	held	wiki	wiki:mth-645	multiple-comparisons-and-bonferroni	family-wise error rate, Holm step-down, Tukey HSD after ANOVA
+K194	tune	wiki	wiki:mth-645	nonparametric-methods	rank-based tests Mann-Whitney Kruskal-Wallis signed rank overview
+K195	held	wiki	wiki:mth-645	normal-distribution	bell curve 68-95-99.7 rule, Shapiro-Wilk, Box-Cox
+K196	tune	wiki	wiki:mth-645	predictive-values-and-bayes-theorem	positive predictive value from sensitivity, specificity and prevalence, rare disease false alarm
+K197	held	wiki	wiki:mth-645	sampling-distribution-of-the-mean	standard error sigma over root n, finite population correction
+K198	tune	wiki	wiki:mth-645	sign-and-signed-rank-tests	paired differences ranked, Wilcoxon, sleep data, exact null distribution
+K199	tune	wiki	wiki:mth-645	theoretical-probability-distributions	binomial Poisson normal distributions, horse-kick deaths
+K200	held	wiki	wiki:mth-645	types-of-numerical-data	nominal ordinal discrete continuous, Stevens scales of measurement

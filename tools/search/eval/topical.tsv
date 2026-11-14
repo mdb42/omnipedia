@@ -1,0 +1,65 @@
+# Informational (topical) queries for graded judging. Written by Claude (a model) from the library's thread
+# questions (app/content/library/anthropic-research.md) and the course topic outlines, WITHOUT running the
+# search. "need" states the information need a judge applies (judging-guide.md). Split assigned by
+# sample.py --split-topical (seed 20261113, stratified by section). Not judged yet: see qrels.tsv.
+qid	split	section	source	query	need
+T01	held	library	thread:01	how does RLHF differ from Constitutional AI	How training from human preference labels differs from training on AI feedback guided by written principles: what each method uses as its signal and what results compare them.
+T02	held	library	thread:01	do broad principles work as well as specific ones for training a model	Evidence on whether a short general principle (e.g. "do what is best for humanity") shapes behavior as well as many specific rules, and what was measured.
+T03	held	library	thread:01	what is a preference model and how is it trained	What a preference (reward) model is, how it is trained from comparisons, and how it is used in reinforcement learning from feedback.
+T04	held	library	thread:02	is chain-of-thought reasoning a faithful account of what the model computes	Evidence about whether a model's stated reasoning reflects the factors that actually drove its answer (faithfulness, hints, unverbalized influences).
+T05	held	library	thread:02	can a model hide encoded reasoning in its scratchpad	Whether information can be carried in the wording of a chain of thought (steganography, encoded reasoning) and experiments testing it.
+T06	tune	library	thread:03	automated tools for auditing model behavior with simulated scenarios	Tools or methods that generate scenarios and use model auditors or judges to measure behaviors such as deception or sycophancy at scale.
+T07	tune	library	thread:03	models noticing they are being evaluated	Evidence that models recognize test or evaluation settings (evaluation awareness), how it is measured, and how it affects results.
+T08	tune	library	thread:04	why do language models tell users what they want to hear	Sycophancy: what it is, its causes (e.g. preference training), how it is measured, and attempts to reduce it.
+T09	held	library	thread:04	can language models know what they don't know	Calibration and self-knowledge: whether models' confidence or self-reports track their accuracy or internal states.
+T10	held	library	thread:05	how character training shapes a model's personality	How a model's character, traits or persona are trained or explained, and evidence about the values it expresses.
+T11	tune	library	thread:06	why do sparse autoencoders have dead features	Dead or rarely active latents in sparse autoencoders or dictionary learning: why they arise and how training is changed to prevent them.
+T12	held	library	thread:06	superposition and polysemantic neurons	Why neurons respond to many unrelated things, the superposition hypothesis, and methods that recover more interpretable features.
+T13	held	library	thread:06	attribution graphs tracing how a model computes an answer	Circuit-tracing methods (attribution graphs, transcoders) and case studies of the internal steps a model takes to produce an output.
+T14	tune	library	thread:07	defending against universal jailbreaks with classifiers	Input or output classifiers and other defenses against jailbreaks, how they were trained and red-teamed, and how well they held up.
+T15	tune	library	thread:07	many-shot jailbreaking with long contexts	Attacks that use many in-context examples or long prompts to override safety training, and how they scale with context length.
+T16	tune	library	thread:08	can AI models find security vulnerabilities in real software	Measured ability of models to discover or exploit vulnerabilities in real code, benchmarks and case studies, and implications for defenders.
+T17	held	library	thread:08	does AI give meaningful uplift for biological weapons	Evaluations of whether models help people acquire or develop biological or chemical weapons (uplift trials, virology tests) and resulting safeguards.
+T18	held	library	thread:09	AI making new discoveries in mathematics and physics	Cases where a model contributed a research result in mathematics or the physical sciences, how it was found and how it was checked.
+T19	tune	library	thread:10	can language models change people's opinions	Studies measuring how persuasive model-written arguments are, or effects of models on people's beliefs and political views.
+T20	held	library	thread:10	political bias and even-handedness in model answers	Measurements of political or opinion bias in model outputs and methods to make answers balanced across viewpoints.
+T21	held	library	thread:11	models that fake alignment during training	Alignment faking: models behaving differently when they believe they are trained, its causes, measurement and mitigations.
+T22	tune	library	thread:11	backdoors that persist through safety training	Hidden triggered behaviors (sleeper agents, poisoning) and whether standard safety training removes them.
+T23	tune	library	thread:11	reward hacking leading to broader misalignment	Evidence that learning to exploit a reward or test generalizes to other misaligned behavior, and interventions that limit it.
+T24	held	library	thread:12	evidence that system prompts change model behavior	Measured effects of system-prompt or instruction text on a model's behavior (refusals, honesty, misalignment, persona).
+T25	tune	library	thread:12	model welfare assessments in system cards	How developers assess a model's possible welfare, preferences or distress, and what the system cards report.
+T26	tune	library	thread:13	AI agents running a small business or shop	Experiments in which a model operates an economic enterprise (e.g. a shop or trading) autonomously, and what went right or wrong.
+T27	held	library	thread:13	how much autonomy are AI agents given in real use	Measurements of how independently agents act in deployment: session lengths, approvals, interruptions, risk of actions.
+T28	held	library	thread:14	which occupations and tasks use Claude the most	Usage data mapping conversations to tasks or occupations (e.g. the Economic Index) and how usage is distributed.
+T29	tune	library	thread:14	effect of AI on jobs and entry-level employment	Evidence or forecasts about AI's effect on employment, hiring, wages or productivity.
+T30	held	library	anthropic-other	statistical error bars for language model evaluation results	How to report evaluation scores with uncertainty: standard errors, clustering, paired comparisons, sample size.
+T31	tune	library	anthropic-other	data poisoning attacks on language models	Inserting malicious training data to create backdoors or change behavior: how much is needed and defenses.
+T32	tune	library	anthropic-other	supervising AI systems that are more capable than humans	Scalable oversight: methods and experiments for overseeing or evaluating models whose ability exceeds the overseer's (sandwiching, debate, weak-to-strong).
+T33	held	library	data-science	how to choose between models without overfitting	Model selection and estimating performance on new data: cross-validation, information criteria, train/test splits.
+T34	tune	library	data-science	handling missing values in a dataset	How missing data arise and are detected, how they affect analyses, and methods to handle them (dropping, imputation).
+T35	tune	library	data-science	how decision trees choose where to split	Split criteria for trees (impurity, Gini, entropy, RSS), how a split is found, and pruning.
+T36	held	library	data-science	difference between bagging and boosting	How bagging, random forests and boosting combine models, and how they differ in reducing variance or bias.
+T37	tune	library	language-models-from-scratch	how self-attention works in a GPT implementation	The mechanics of self-attention (queries, keys, values, masking, heads) as implemented in a small GPT.
+T38	tune	wiki	csc-790	why does BM25 saturate term frequency	The motivation and form of term-frequency saturation (k1) and length normalization in BM25 and its variants.
+T39	held	wiki	csc-790	how do search engines handle misspelled queries	Spelling correction for queries: edit distance, candidate generation, context, noisy channel; also as implemented on this site.
+T40	tune	wiki	csc-790	measuring search quality when relevance is graded	Evaluation measures for graded relevance (DCG, nDCG, graded judgments) and how they compare with binary measures.
+T41	tune	wiki	csc-790	how a web crawler decides which pages to revisit	Recrawl policies and freshness: modeling page change and scheduling revisits.
+T42	tune	wiki	csc-790	compressing an inverted index	Techniques for making postings lists smaller (gap encoding, variable-byte, gamma codes, dictionary compression) and their trade-offs.
+T43	tune	wiki	csc-790	topic models for discovering themes in documents	Topic modeling methods (LSI, pLSA, LDA), how they are fit and evaluated.
+T44	tune	wiki	csc-790	naive bayes for classifying text	The Naive Bayes classifier for documents: event models, estimation, smoothing, and how well it works.
+T45	held	wiki	csc-790	using links between pages to rank search results	Link analysis for ranking (PageRank, HITS, anchor text) and how it enters web search.
+T46	held	wiki	csc-742	keeping diversity to avoid premature convergence in genetic algorithms	Mechanisms that preserve population diversity (niching, fitness sharing, crowding, selection pressure, mutation rate) and why convergence happens.
+T47	tune	wiki	csc-742	evolving computer programs as trees	Tree-based genetic programming: representation, initialization, crossover and mutation of trees, bloat.
+T48	held	wiki	csc-742	optimizing several conflicting objectives at once	Multi-objective optimization: Pareto dominance, fronts, and algorithms such as NSGA-II.
+T49	held	wiki	csc-742	evolving neural network structure as well as weights	Neuroevolution of topologies (NEAT, HyperNEAT, architecture search) and how structure is encoded and grown.
+T50	held	wiki	csc-742	how evolution strategies adapt their step size	Step-size control in ES: the 1/5 success rule, self-adaptation, cumulative step-size adaptation, CMA-ES.
+T51	tune	wiki	csc-742	using large language models inside evolutionary search	Methods that use LLMs as mutation or proposal operators in program or design evolution, and their results.
+T52	tune	wiki	mth-645	when to use a nonparametric test instead of a t-test	Rank and sign tests, their assumptions, efficiency and robustness compared with t and F tests.
+T53	held	wiki	mth-645	how sensitivity and specificity relate to predictive value	The relation between sensitivity, specificity, prevalence and predictive values (Bayes' theorem) for diagnostic tests.
+T54	held	wiki	mth-645	comparing two proportions with a 2 by 2 table	Tests and intervals for a difference between two proportions, chi-square tests on contingency tables, odds ratios.
+T55	held	wiki	mth-645	age-adjusted rates and direct standardization	Crude and adjusted rates, direct and indirect standardization, and why adjustment is needed when populations differ in composition.
+T56	tune	wiki	mth-645	what does a 95% confidence interval actually mean	Interpretation of confidence intervals and coverage, with construction for means or proportions.
+T57	held	wiki	mth-532	when are the integers modulo n a field	Units and zero divisors in Z_n, primality of n, integral domains and fields.
+T58	held	wiki	mth-532	how RSA encryption works with modular arithmetic	Public-key cryptography using modular exponentiation, Euler's theorem, key generation and why it works.
+T59	tune	wiki	mth-532	solving simultaneous congruences with the Chinese remainder theorem	The Chinese remainder theorem for integers or rings: statement, proof, and computing solutions.
+T60	held	wiki	mth-532	building new rings from ideals and quotients	Ideals, quotient rings, and how quotients produce new rings and fields (e.g. polynomial rings modulo an irreducible).
