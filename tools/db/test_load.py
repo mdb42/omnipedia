@@ -1,5 +1,5 @@
 """Acceptance tests for the warehouse loader (tools/db/load.py, migrations 0002 onwards), tests 1-8 of
-docs/db-schema-draft.md plus the passages (0003) and the bibliography (0004), against a LOCAL throwaway database, never Azure.
+docs/db-schema-draft.md plus the passages (0003), the bibliography (0004) and the review ledger (0005: tests 4 and 9), against a LOCAL throwaway database, never Azure.
 
     .venv\\Scripts\\python.exe tools\\db\\test_load.py
 
@@ -10,6 +10,7 @@ CI) every test is skipped. Most tests build small git repositories in a temporar
 RealRepository tests load this repository's HEAD (about a minute per load).
 """
 import contextlib
+import datetime as dt
 import hashlib
 import io
 import os
@@ -20,6 +21,7 @@ import sys
 import tempfile
 import types
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import quote_plus
 
@@ -83,13 +85,13 @@ def tearDownModule():
 # ---------------------------------------------------------------------------------------------------------
 
 # Every table the loader writes, children before parents, so they can be emptied in this order.
-LOADED = ['bib.citation_locator', 'bib.citation', 'bib.note_source', 'bib.work_alias', 'bib.work_url',
+LOADED = ['review.ledger', 'bib.citation_locator', 'bib.citation', 'bib.note_source', 'bib.work_alias', 'bib.work_url',
           'bib.work_author', 'bib.work',
           'content.passage', 'content.link', 'content.section', 'content.page_tag', 'content.tag',
           'content.page_alias', 'content.page_revision', 'content.page']
 STAGED = ['stage.page', 'stage.page_tag', 'stage.section', 'stage.link', 'stage.page_revision', 'stage.page_alias',
           'stage.passage', 'stage.work', 'stage.work_author', 'stage.work_url', 'stage.work_alias', 'stage.citation',
-          'stage.citation_locator', 'stage.note_source']
+          'stage.citation_locator', 'stage.note_source', 'stage.ledger']
 
 
 def reset():
@@ -159,6 +161,11 @@ def logical():
                                     JOIN bib.citation c ON c.citation_id = l.citation_id
                                     JOIN content.page p ON p.page_id = c.page_id
                                     ORDER BY p.page_uid, c.ordinal, l.ordinal"""),
+        'ledger': rows("""SELECT l.source_line, l.row_text, p.page_uid, r.git_commit_sha, l.reviewed_content_sha256,
+                                 l.revision_match
+                          FROM review.ledger l LEFT JOIN content.page p ON p.page_id = l.page_id
+                          LEFT JOIN content.page_revision r ON r.revision_id = l.reviewed_revision_id
+                          ORDER BY l.source_line"""),
         'note_source': rows("""SELECT p.page_uid, n.norm_url_sha256, n.arxiv, n.doi FROM bib.note_source n
                                JOIN content.page p ON p.page_id = n.page_id ORDER BY p.page_uid"""),
     }
@@ -185,8 +192,9 @@ class Repo:
             self.git('config', k, v)
         self.aliases({})
 
-    def git(self, *args):
-        return subprocess.run(['git', *args], cwd=self.root, check=True, capture_output=True).stdout
+    def git(self, *args, env=None):
+        return subprocess.run(['git', *args], cwd=self.root, check=True, capture_output=True,
+                              env=dict(os.environ, **(env or {}))).stdout
 
     def aliases(self, mapping):
         (self.root / 'app').mkdir(exist_ok=True)
@@ -206,13 +214,16 @@ class Repo:
         (self.root / 'app' / 'content' / (new_section or section)).mkdir(parents=True, exist_ok=True)
         self.git('mv', f'app/content/{section}/{old}.md', f'app/content/{new_section or section}/{new}.md')
 
-    def commit(self, message, retire=(), lock=True):
+    def commit(self, message, retire=(), lock=True, date=None):
+        """Commit everything; date (a datetime.date) dates the commit at noon that day, local time."""
         if lock:
             args = [a for s in retire for a in ('--retire', s)]
             with contextlib.redirect_stdout(io.StringIO()):
                 assert L.main(args, self.root) == 0
         self.git('add', '-A')
-        self.git('commit', '-q', '-m', message)
+        stamp = f'{date.isoformat()}T12:00:00' if date else None
+        self.git('commit', '-q', '-m', message,
+                 env={'GIT_AUTHOR_DATE': stamp, 'GIT_COMMITTER_DATE': stamp} if stamp else None)
         return self.git('rev-parse', 'HEAD').decode().strip()
 
     def close(self):
@@ -649,6 +660,125 @@ class Bibliography(LoaderTest):
                          [(k,) for k in bib.works])
 
 
+# ---------------------------------------------------------------------------------------------------------
+# Review ledger (migration 0005): acceptance tests 4 and 9
+# ---------------------------------------------------------------------------------------------------------
+
+LEDGER_HEADER = 'date\tpage\tpass\treviewer\tchecks\tverdict\tnotes'
+
+
+def write_ledger(repo, lines, header=LEDGER_HEADER):
+    path = repo.root / 'docs' / 'review-ledger.tsv'
+    path.parent.mkdir(exist_ok=True)
+    path.write_bytes(('\n'.join([header] + lines) + '\n').encode('utf-8'))
+
+
+def states():
+    return dict(rows('SELECT slug, review_state FROM review.page_review_status'))
+
+
+def check_ledger_rows(test, file_text):
+    """Acceptance test 9: every row of the file is in review.ledger, under its line number, with its exact
+    text and the fields that text holds; nothing else is there."""
+    lines = file_text.split('\n')
+    if lines[-1] == '':
+        lines.pop()
+    got = rows("""SELECT source_line, row_text, CONVERT(char(10), review_date, 23), page_slug, pass_name, reviewer,
+                         checks, verdict, notes, recorded_content_sha256
+                  FROM review.ledger ORDER BY source_line""")
+    test.assertEqual([g[0] for g in got], list(range(2, len(lines) + 1)))
+    for g in got:
+        test.assertEqual(g[1], lines[g[0] - 1])
+        fields = g[1].split('\t')
+        test.assertEqual(list(g[2:9]), fields[:7])
+        test.assertEqual(g[9].hex() if g[9] else '', fields[7] if len(fields) > 7 else '')
+    return got
+
+
+class Ledger(LoaderTest):
+    def setUp(self):
+        super().setUp()
+        self.today = dt.date.today()
+        self.later = self.today + dt.timedelta(days=3)
+
+    def row(self, slug, verdict='pass', date=None, pass_name='prose-1', digest=None):
+        fields = [(date or self.today).isoformat(), slug, pass_name, 'agent:test', 'checks', verdict, 'notes']
+        return '\t'.join(fields + ([digest] if digest is not None else []))
+
+    def test_4_changed_page_marks_only_its_reviews_outdated(self):
+        lines = [self.row('alpha'), self.row('beta'), self.row('beta', 'revise'), self.row('topic-page'),
+                 self.row('alpha', date=dt.date(2000, 1, 1)),           # before the page existed
+                 self.row('no-such-page')]
+        write_ledger(self.repo, lines)
+        self.repo.commit('Add the review ledger')
+        self.load()
+        self.assertEqual(states(), {'alpha': 'current', 'beta': 'incomplete', 'topic-page': 'current'})
+        matched = rows('SELECT source_line, page_id, reviewed_revision_id, revision_match FROM review.ledger '
+                       'ORDER BY source_line')
+        self.assertEqual([m[3] for m in matched], ['inferred'] * 4 + [None, None])
+        self.assertIsNotNone(matched[4][1])                             # the page is known ...
+        self.assertIsNone(matched[4][2])                                # ... but no revision is made up
+        self.assertEqual(matched[5][1:], (None, None, None))
+        before = rows('SELECT * FROM review.ledger ORDER BY source_line')
+
+        # Edit the topic page on a later day: only its review goes out of date.
+        self.repo.write('topic-page', TOPIC + '\nOne more line.\n', type='topic', course='csc-000',
+                        summary='Topic summary.')
+        self.repo.commit('Edit the topic page', date=self.later)
+        self.load()
+        self.assertEqual(states(), {'alpha': 'current', 'beta': 'incomplete', 'topic-page': 'outdated'})
+        self.assertEqual(rows('SELECT * FROM review.ledger ORDER BY source_line'), before)
+
+        # A new review that records the content hash names the edited revision exactly.
+        digest = hashlib.sha256((self.repo.root / 'app/content/wiki/topic-page.md').read_bytes()).hexdigest()
+        write_ledger(self.repo, lines + [self.row('topic-page', date=self.later, digest=digest)],
+                     header=LEDGER_HEADER + '\tcontent_sha256')
+        self.repo.write('delta', 'A new page.\n')
+        self.repo.commit('Review the topic page; add delta', date=self.later)
+        self.load()
+        self.assertEqual(states(), {'alpha': 'current', 'beta': 'incomplete', 'topic-page': 'current',
+                                    'delta': 'never reviewed'})
+        self.assertEqual(rows("""SELECT l.revision_match, r.git_commit_sha FROM review.ledger l
+                                 JOIN content.page_revision r ON r.revision_id = l.reviewed_revision_id
+                                 WHERE l.source_line = 8"""),
+                         [('content hash', self.repo.git('rev-parse', 'HEAD~1').decode().strip())])
+        check_ledger_rows(self, (self.repo.root / 'docs/review-ledger.tsv').read_text(encoding='utf-8'))
+        # Idempotent with the ledger too.
+        snap = snapshot()
+        self.load()
+        self.assertEqual(snapshot(), snap)
+
+    def test_ledger_follows_renames_and_edits_to_the_file(self):
+        write_ledger(self.repo, [self.row('alpha'), self.row('beta')])
+        self.repo.commit('Add the review ledger')
+        self.load()
+        alpha = page('alpha')[0]
+        self.repo.move('alpha', 'alpha-renamed')
+        self.repo.aliases({'alpha': 'alpha-renamed'})
+        self.repo.commit('Rename alpha', date=self.later)
+        self.load()
+        # The row keeps the slug as written and still finds its page through the former route.
+        self.assertEqual(rows('SELECT page_slug, page_id, revision_match FROM review.ledger WHERE source_line = 2'),
+                         [('alpha', alpha, 'inferred')])
+        self.assertEqual(states()['alpha-renamed'], 'current')   # a rename keeps the content hash
+        # A row removed from the file leaves the table; a changed row is updated in place.
+        ledger_id = one('SELECT ledger_id FROM review.ledger WHERE source_line = 2')
+        write_ledger(self.repo, [self.row('alpha', 'revise')])
+        self.repo.commit('Edit the ledger', date=self.later)
+        self.load()
+        self.assertEqual(rows('SELECT ledger_id, source_line, verdict FROM review.ledger'), [(ledger_id, 2, 'revise')])
+
+    def test_bad_ledger_row_fails_the_load(self):
+        self.load()
+        before = snapshot()
+        write_ledger(self.repo, [self.row('alpha'), 'not\ta\trow'])
+        self.repo.commit('Add a broken ledger')
+        with self.assertRaises(load.LoadError):
+            self.load()
+        self.assertIn('review-ledger.tsv line 3', last_load()[1])
+        self.assertEqual(snapshot(), before)
+
+
 def check_revisions(test, repo, revisions):
     """Each revision's blob is the file at that commit and path, and hashes to the stored SHA-256."""
     for commit, blob, path, sha in revisions:
@@ -713,6 +843,40 @@ class RealRepository(unittest.TestCase):
         self.assertEqual(cited_by, {k: len(w['citing_pages']) for k, w in site.works.items()})
         self.assertEqual(rows('SELECT work_key FROM bib.reading_queue ORDER BY work_key'),
                          [(k,) for k in reading_queue_of(site)])
+
+    def test_9_real_ledger_rows_recoverable_with_no_fabricated_revision(self):
+        """Acceptance test 9 on the real ledger: every row is recoverable from the table, and each inferred
+        revision is the one git's own history gives (the page's last commit on or before the review date, by
+        the commit's local date); a row without one really has none."""
+        file_text = load.git(load.REPO, 'show', 'HEAD:docs/review-ledger.tsv').decode('utf-8')
+        got = check_ledger_rows(self, file_text)
+        self.assertEqual(len(got), file_text.count('\n') - 1)
+        ledger = rows("""SELECT l.source_line, CONVERT(char(10), l.review_date, 23), p.section, p.slug,
+                                r.git_commit_sha, l.revision_match, l.reviewed_content_sha256, r.content_sha256,
+                                l.recorded_content_sha256
+                         FROM review.ledger l LEFT JOIN content.page p ON p.page_id = l.page_id
+                         LEFT JOIN content.page_revision r ON r.revision_id = l.reviewed_revision_id""")
+        pages = {(s, slug) for _, _, s, slug, *_ in ledger if slug}
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            history = dict(zip(pages, pool.map(
+                lambda p: load.file_history(load.REPO, 'HEAD', f'app/content/{p[0]}/{p[1]}.md'), pages)))
+        unmatched = 0
+        for line, date, section, slug, commit, match, reviewed, rev_sha, recorded in ledger:
+            if recorded is not None:
+                continue                      # a recorded hash is matched by content, not by date
+            # committed_at is 'YYYY-MM-DD HH:MM:SS+hh:mm' in the committer's zone: its first ten characters
+            # are the local date. The latest such commit by its absolute time.
+            candidates = [(dt.datetime.fromisoformat(h['committed_at']), h['git_commit_sha'])
+                          for h in history.get((section, slug), []) if h['committed_at'][:10] <= date]
+            expected = max(candidates)[1] if candidates else None
+            self.assertEqual(commit, expected, f'ledger line {line}')
+            self.assertEqual(match, 'inferred' if expected else None, f'ledger line {line}')
+            self.assertEqual(reviewed, rev_sha, f'ledger line {line}')
+            unmatched += expected is None
+        print(f'\n  ledger: {len(got)} rows, {len(got) - unmatched} with an inferred revision, {unmatched} without',
+              file=sys.stderr)
+        self.assertEqual(sum(1 for s in rows('SELECT review_state FROM review.page_review_status')),
+                         one("SELECT COUNT(*) FROM content.page WHERE publication_status = 'active'"))
 
     def test_8_real_clean_rebuild(self):
         before = logical()

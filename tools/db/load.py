@@ -1,4 +1,5 @@
-"""Load the site's pages from git into the warehouse (content.* and bib.*, migrations 0002 to 0004).
+"""Load the site's pages, bibliography and review ledger from git into the warehouse (content.*, bib.*
+and review.*; migrations 0002 to 0005).
 
     .venv\\Scripts\\python.exe tools\\db\\load.py                   # load HEAD of this repository
     .venv\\Scripts\\python.exe tools\\db\\load.py --commit <sha>    # load another commit
@@ -14,10 +15,10 @@ A reconciling load (docs/db-schema-draft.md, decision 4):
    never leak in. Pages are parsed by the site's own loader (app/wiki.py), so the warehouse and the site
    cannot disagree. Identity comes from app/content/pages.lock.json at that commit; history from
    `git log --follow` per file. Passages are cut by tools/db/chunker.py. The bibliography is built by the
-   site's own module (app/bibliography.py) from the same pages. Everything is validated before the database
-   is touched.
+   site's own module (app/bibliography.py) from the same pages; the review ledger is read from
+   docs/review-ledger.tsv at the same commit. Everything is validated before the database is touched.
 3. Write the parse into stage.*, keyed by load_id.
-4. In one transaction, reconcile content.* from stage with explicit INSERT, UPDATE and soft-retire
+4. In one transaction, reconcile content.*, bib.* and review.ledger from stage with explicit INSERT, UPDATE and soft-retire
    statements (no MERGE), and mark the load 'succeeded'. Rows that already match are not written, so loading
    the same commit twice changes nothing. Pages missing from the source are retired, never deleted;
    retiring more than 5% of the active pages needs --allow-mass-retire.
@@ -54,9 +55,10 @@ TABLES = [('content', t) for t in ('page', 'page_alias', 'page_revision', 'secti
                                    'passage')]
 TABLES += [('bib', t) for t in ('work', 'work_author', 'work_url', 'work_alias', 'citation', 'citation_locator',
                                'note_source')]
+TABLES += [('review', 'ledger')]
 TABLES += [('stage', t) for t in ('page', 'page_tag', 'section', 'link', 'page_revision', 'page_alias', 'passage',
                                  'work', 'work_author', 'work_url', 'work_alias', 'citation', 'citation_locator',
-                                 'note_source')]
+                                 'note_source', 'ledger')]
 STAGE_TABLES = ['stage.' + t for s, t in TABLES if s == 'stage']
 # Column sizes from 0002_content_core.sql, checked before staging so a long value is reported by name.
 LIMITS = {'title': 300, 'summary': 2000, 'course': 50, 'authors_text': 1000, 'source_url': 2000,
@@ -68,6 +70,11 @@ BIB_LIMITS = {'work_key': 200, 'old_key': 200, 'title': 1000, 'container': 1000,
               'subsection': 500, 'locator': 400}
 BIB_DIR = 'app/content/bibliography'
 READ_STATUSES = {'not read', 'abstract only', 'secondary'}
+LEDGER_PATH = 'docs/review-ledger.tsv'
+LEDGER_FIELDS = ['date', 'page', 'pass', 'reviewer', 'checks', 'verdict', 'notes']   # tools/analysis/ledger.py
+LEDGER_HASH_FIELD = 'content_sha256'
+VERDICTS = ('pass', 'revise', 'fail', 'skip')
+_HEX64 = re.compile(r'^[0-9a-f]{64}$')
 _SLUG = re.compile(r'^[a-z0-9-]+$')
 _MD_HEADING = re.compile(r'^(#{2,3})(?!#)[ \t]', re.M)   # the ATX h2/h3 headings the site splits at
 _RAW = re.compile(r'^:\d+ \d+ [0-9a-f]{40} ([0-9a-f]{40}) [A-Z]\d*\t([^\t]+)(?:\t([^\t]+))?$')
@@ -277,6 +284,50 @@ def _bibliography(repo, commit, articles, uids):
             'citations': citations, 'citation_locators': locators, 'note_sources': sources}, problems
 
 
+def parse_ledger(repo, commit):
+    """docs/review-ledger.tsv at the commit, one dict per row, with its line number and exact text. A file
+    absent at the commit has no rows. Every row must parse: a row that cannot is reported, not skipped, so
+    no review is silently lost. Returns (rows, problems)."""
+    try:
+        data = git(repo, 'show', f'{commit}:{LEDGER_PATH}').decode('utf-8')
+    except LoadError:
+        return [], []
+    lines = data.split('\n')
+    if lines and lines[-1] == '':
+        lines.pop()                                   # the newline that ends the last row
+    problems = []
+    header = lines[0].split('\t') if lines else []
+    if header not in (LEDGER_FIELDS, LEDGER_FIELDS + [LEDGER_HASH_FIELD]):
+        return [], [f'{LEDGER_PATH}: unexpected header {header!r}']
+    rows = []
+    for number, line in enumerate(lines[1:], start=2):
+        fields = line.split('\t')
+        where = f'{LEDGER_PATH} line {number}'
+        if len(fields) == len(LEDGER_FIELDS):
+            fields.append('')                         # a row from before the hash column
+        if len(fields) != len(LEDGER_FIELDS) + 1:
+            problems.append(f'{where}: {len(fields)} fields')
+            continue
+        date, slug, pass_name, reviewer, checks, verdict, notes, digest = fields
+        try:
+            review_date = dt.date.fromisoformat(date)
+        except ValueError:
+            problems.append(f'{where}: date {date!r} is not YYYY-MM-DD')
+            continue
+        if verdict not in VERDICTS:
+            problems.append(f'{where}: verdict {verdict!r}')
+        if digest and not _HEX64.match(digest):
+            problems.append(f'{where}: content_sha256 {digest!r} is not 64 lowercase hex digits')
+        for name, value, limit in (('page', slug, 200), ('pass', pass_name, 100), ('reviewer', reviewer, 200)):
+            if len(value) > limit:
+                problems.append(f'{where}: {name} longer than {limit} characters')
+        rows.append({'source_line': number, 'row_text': line, 'review_date': review_date, 'page_slug': slug,
+                     'pass_name': pass_name, 'reviewer': reviewer, 'checks': checks, 'verdict': verdict,
+                     'notes': notes,
+                     'recorded_content_sha256': bytes.fromhex(digest) if _HEX64.match(digest) else None})
+    return rows, problems
+
+
 def parse(repo, commit):
     """The whole source at one commit, validated: a dict of rows for the stage tables."""
     W, _ = _wiki_module()
@@ -364,6 +415,8 @@ def parse(repo, commit):
                 problems.append(f'{row.get("slug") or row["page_uid"]}: {key} longer than {limit} characters')
     bib_rows, bib_problems = _bibliography(repo, commit, articles, uids)
     problems += bib_problems
+    ledger, ledger_problems = parse_ledger(repo, commit)
+    problems += ledger_problems
     for name, table in bib_rows.items():
         for row in table:
             for key, value in row.items():
@@ -402,7 +455,7 @@ def parse(repo, commit):
     live = {f'/{p["section"]}/{p["slug"]}' for p in pages}
     page_aliases = [{'old_route': r, 'page_uid': u} for r, u in sorted(routes.items()) if r not in live]
     return {'pages': pages, 'tags': tags, 'sections': sections, 'links': links, 'passages': passages,
-            'revisions': revisions, 'aliases': page_aliases, **bib_rows}
+            'revisions': revisions, 'aliases': page_aliases, **bib_rows, 'ledger': ledger}
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -431,12 +484,15 @@ _STAGE_COLUMNS = {
                        'subsection', 'body_line'],
     'stage.citation_locator': ['page_uid', 'citation_ordinal', 'ordinal', 'locator'],
     'stage.note_source': ['page_uid', 'norm_url_sha256', 'arxiv', 'doi'],
+    'stage.ledger': ['source_line', 'row_text', 'review_date', 'page_slug', 'pass_name', 'reviewer', 'checks',
+                     'verdict', 'notes', 'recorded_content_sha256'],
 }
 _STAGE_SOURCE = {'stage.page': 'pages', 'stage.page_tag': 'tags', 'stage.section': 'sections',
                  'stage.link': 'links', 'stage.page_revision': 'revisions', 'stage.page_alias': 'aliases',
                  'stage.passage': 'passages', 'stage.work': 'works', 'stage.work_author': 'work_authors',
                  'stage.work_url': 'work_urls', 'stage.work_alias': 'work_aliases', 'stage.citation': 'citations',
-                 'stage.citation_locator': 'citation_locators', 'stage.note_source': 'note_sources'}
+                 'stage.citation_locator': 'citation_locators', 'stage.note_source': 'note_sources',
+                 'stage.ledger': 'ledger'}
 
 # Text comparisons in the change checks below use a binary collation. The database's default collation is
 # case-insensitive, so under it 'PageRank' = 'pagerank', and a heading whose only change is its case would
@@ -794,6 +850,68 @@ FROM   bib.note_source AS n
 JOIN   content.page AS p ON p.page_id = n.page_id
 JOIN   stage.page AS sp ON sp.load_id = :lid AND sp.page_uid = p.page_uid
 WHERE  NOT EXISTS (SELECT 1 FROM stage.note_source AS s WHERE s.load_id = :lid AND s.page_uid = p.page_uid)"""),
+    # The review ledger (0005), imported from docs/review-ledger.tsv and keyed by line number. Rows are
+    # updated when their line changed and deleted when the file no longer has the line.
+    ('update changed ledger rows', f"""
+UPDATE l
+SET    row_text = s.row_text, review_date = s.review_date, page_slug = s.page_slug, pass_name = s.pass_name,
+       reviewer = s.reviewer, checks = s.checks, verdict = s.verdict, notes = s.notes,
+       recorded_content_sha256 = s.recorded_content_sha256
+FROM   review.ledger AS l
+JOIN   stage.ledger AS s ON s.load_id = :lid AND s.source_line = l.source_line
+WHERE  EXISTS (SELECT l.row_text {BIN}, l.review_date, l.page_slug {BIN}, l.pass_name {BIN}, l.reviewer {BIN},
+                      l.checks {BIN}, l.verdict, l.notes {BIN}, l.recorded_content_sha256
+               EXCEPT
+               SELECT s.row_text {BIN}, s.review_date, s.page_slug {BIN}, s.pass_name {BIN}, s.reviewer {BIN},
+                      s.checks {BIN}, s.verdict, s.notes {BIN}, s.recorded_content_sha256)"""),
+    ('insert new ledger rows', """
+INSERT INTO review.ledger (source_line, row_text, review_date, page_slug, pass_name, reviewer, checks, verdict,
+                           notes, recorded_content_sha256)
+SELECT s.source_line, s.row_text, s.review_date, s.page_slug, s.pass_name, s.reviewer, s.checks, s.verdict,
+       s.notes, s.recorded_content_sha256
+FROM   stage.ledger AS s
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM review.ledger AS l WHERE l.source_line = s.source_line)"""),
+    ('delete ledger rows no longer in the file', """
+DELETE l
+FROM   review.ledger AS l
+WHERE  NOT EXISTS (SELECT 1 FROM stage.ledger AS s WHERE s.load_id = :lid AND s.source_line = l.source_line)"""),
+    # Which page and which revision each row reviewed, settled again on every load (like link targets), and
+    # written only where the answer changed. The page: the one with the slug as written, else the page a
+    # former route of that name now leads to (a renamed page). The revision, in order of preference:
+    #   'content hash'  the row records a hash: the page's latest revision with exactly that content;
+    #   'inferred'      no hash: the page's last revision committed on or before the review date, taking the
+    #                   commit's date in its own time zone (CAST of a datetimeoffset to date keeps its local
+    #                   date), as the reviewer's date was written in theirs;
+    #   NULL            neither exists. Nothing is guessed: a recorded hash with no matching revision (the
+    #                   text was reviewed before it was committed, then changed) gets no revision, though the
+    #                   hash itself is kept as what was reviewed.
+    # OUTER APPLY runs the TOP 1 subquery once per ledger row; it is the T-SQL way to join each row to
+    # "the latest matching row" elsewhere, and keeps the ledger row when there is no match (like a LEFT JOIN).
+    ('resolve reviewed pages and revisions', f"""
+UPDATE l
+SET    page_id = pg.page_id,
+       reviewed_revision_id = rv.revision_id,
+       reviewed_content_sha256 = COALESCE(l.recorded_content_sha256, rv.content_sha256),
+       revision_match = rv.how
+FROM   review.ledger AS l
+OUTER APPLY (SELECT TOP 1 p.page_id
+             FROM   content.page AS p
+             WHERE  p.slug = l.page_slug {BIN}
+                OR  p.page_id IN (SELECT a.page_id FROM content.page_alias AS a
+                                  WHERE a.old_route IN ('/wiki/' + l.page_slug, '/library/' + l.page_slug))
+             ORDER BY CASE WHEN p.slug = l.page_slug {BIN} THEN 0 ELSE 1 END) AS pg
+OUTER APPLY (SELECT TOP 1 r.revision_id, r.content_sha256,
+                    CASE WHEN l.recorded_content_sha256 IS NULL THEN 'inferred' ELSE 'content hash' END AS how
+             FROM   content.page_revision AS r
+             WHERE  r.page_id = pg.page_id
+               AND  (   (l.recorded_content_sha256 IS NULL AND CAST(r.committed_at AS date) <= l.review_date)
+                     OR r.content_sha256 = l.recorded_content_sha256)
+             ORDER BY r.committed_at DESC, r.git_commit_sha DESC) AS rv
+WHERE  EXISTS (SELECT l.page_id, l.reviewed_revision_id, l.reviewed_content_sha256, l.revision_match
+               EXCEPT
+               SELECT pg.page_id, rv.revision_id, COALESCE(l.recorded_content_sha256, rv.content_sha256),
+                      rv.how)"""),
 ]
 
 _FINISH = """
@@ -843,7 +961,8 @@ def load(eng, repo=REPO, commit='HEAD', allow_mass_retire=False, fail_hook=None,
         src = parse(repo, sha)
         say(f'  parsed {len(src["pages"])} pages, {len(src["sections"])} sections, {len(src["links"])} links, '
             f'{len(src["passages"])} passages, {len(src["revisions"])} revisions, {len(src["works"])} works, '
-            f'{len(src["citations"])} References entries in {time.perf_counter() - t0:.1f} s')
+            f'{len(src["citations"])} References entries, {len(src["ledger"])} ledger rows '
+            f'in {time.perf_counter() - t0:.1f} s')
         stage(eng, load_id, src)
         with eng.begin() as conn:
             active = conn.execute(text(
