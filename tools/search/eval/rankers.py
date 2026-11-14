@@ -12,8 +12,12 @@ TITLE_BONUS, ...) for good, since every ranker in one run shares that module.
 Subclass SearchIndex and override what changes (title_bonus, _bm25f, search),
 or set and restore globals inside the returned function.
 
-    baseline   the live site search: SearchIndex.search with spelling correction
+    baseline             the live site search: SearchIndex.search with spelling correction
+    landing-links-W      topic pages' link list items in a field of weight W (0: not indexed)
+    landing-anchors-W    only those items' link text and dates in that field (landing-pages.md)
+    landing-library-W    landing-links-W on library collection pages only
 """
+import re as _re
 import sys
 from pathlib import Path
 
@@ -61,3 +65,145 @@ def baseline(pages):
     search.index = index
     search.scored = scored      # optional: (slug, score) pairs, recorded by tools/db/record_run.py
     return search
+
+
+# ---- landing pages: list-item links in their own field ----------------------
+# A topic landing page (type: topic) is mostly bullet lists of [[links]] whose
+# text is other pages' titles, dates and one-line descriptions. These variants
+# index such list items apart from the page's own prose: in a separate field
+# 'links' of weight w (w = 0: not indexed at all). Everything else is the
+# baseline. Snippets still come from the whole page. See landing-pages.md.
+_LINK_ITEM = _re.compile(r'^\s*(?:[-*+]|\d+\.)\s+(?:\*\*|\*|_)?\[\[')
+
+
+_ANCHOR = _re.compile(r'^(\s*(?:[-*+]|\d+\.)\s+)((?:\*\*|\*|_)?\[\[[^\]]+\]\](?:\*\*|\*|_)?(?:\s*\([^)]*\))?)(.*)$')
+
+
+def split_link_items(body, anchors_only=False):
+    """(prose, link items) of a Markdown body: list items that begin with a
+    [[link]] go to the second, every other line to the first. anchors_only:
+    move only the item's leading link and a parenthesized date after it,
+    leaving the rest of the item (its description) in the prose."""
+    prose, links = [], []
+    for line in body.splitlines():
+        if _LINK_ITEM.match(line):
+            m = _ANCHOR.match(line) if anchors_only else None
+            if m:
+                links += [m.group(2), '']
+                prose.append(m.group(1) + m.group(3).lstrip('.:,; '))
+            else:
+                links += [line, '']
+                prose.append('')
+        else:
+            prose.append(line)
+    return '\n'.join(prose), '\n'.join(links)
+
+
+def _landing_index(pages, links_weight, anchors_only=False, section=None):
+    import app.search as S
+    from collections import Counter, defaultdict
+
+    class Index(S.SearchIndex):
+        def __init__(self, articles):
+            titles = {a['slug']: a['title'] for a in articles}
+            split = {}
+            stripped = []
+            for a in articles:
+                if a.get('type') == 'topic' and section in (None, a.get('section', 'wiki')):
+                    prose, links = split_link_items(a['body'], anchors_only)
+                    split[a['slug']] = links
+                    a = {**a, 'body': prose}
+                stripped.append(a)
+            super().__init__(stripped)
+            self.weights = {**S.WEIGHTS, 'links': links_weight}
+            self.b = {**S.B, 'links': 0.5}
+            self.fields = S.FIELDS + ('links',)
+            # Snippets from the whole page, as in the baseline.
+            for i, a in enumerate(articles):
+                _, paragraphs = S.plain_text(a['body'], titles)
+                sents = [s for p in paragraphs for s in S._SENTENCE.split(p)]
+                self.docs[i]['sentences'] = sents
+                self.docs[i]['sentence_terms'] = [frozenset(S.analyze(x)) for x in sents]
+            lengths = [0] * self.N
+            if links_weight > 0:
+                for i, a in enumerate(articles):
+                    if a['slug'] not in split:
+                        continue
+                    heads, paragraphs = S.plain_text(split[a['slug']], titles)
+                    pos = 0
+                    for tok in S.tokens(' '.join(heads + paragraphs)):
+                        if tok in S.STOP:
+                            self.stop_positions[tok].setdefault(i, {}).setdefault('links', set()).add(pos)
+                        else:
+                            term = S.stem(tok)
+                            self.postings[term].setdefault(i, {}).setdefault('links', []).append(pos)
+                            self.surface[term][tok] += 1
+                        pos += 1
+                    lengths[i] = pos
+                self.df = {t: len(p) for t, p in self.postings.items()}
+                self.word_freq = Counter()
+                for counts in self.surface.values():
+                    self.word_freq.update(counts)
+                self.words = sorted(self.word_freq)
+                self.gram_index = defaultdict(list)
+                for w in self.words:
+                    if w.isalpha():
+                        for g in S._bigrams(w):
+                            self.gram_index[g].append(w)
+            self.length['links'] = lengths
+            self.avg['links'] = (sum(lengths) / self.N) or 1.0
+
+        def _bm25f(self, terms, doc):
+            score = 0.0
+            for t in terms:
+                fp = self.postings.get(t, {}).get(doc)
+                if not fp:
+                    continue
+                tf = sum(self.weights[f] * len(p) / (1 - self.b[f] + self.b[f] * self.length[f][doc] / self.avg[f])
+                         for f, p in fp.items())
+                score += self.idf(t) * tf / (S.K1 + tf)
+            return score
+
+        def evaluate(self, node):
+            if node[0] == 'phrase' and not node[2]:
+                phrase = [self._stems(w) for w in node[1]]
+                real = [t for t in phrase if t]
+                if not real:
+                    return None
+                cand = set.intersection(*(self._docs_with(t) for t in real))
+                stops = [(k, ''.join(S.tokens(w))) for k, w in enumerate(node[1]) if phrase[k] is None]
+                return {d for d in cand if self._phrase_ok(phrase, d, self.fields, stops)}
+            return super().evaluate(node)
+
+    return Index(pages)
+
+
+def _landing(links_weight, anchors_only=False, section=None):
+    def make(pages):
+        index = _landing_index(pages, links_weight, anchors_only, section)
+
+        def search(query, limit=100):
+            return [h['slug'] for h in index.search(query, limit=limit)['hits']]
+
+        def scored(query, limit=100):
+            return [(h['slug'], h['score']) for h in index.search(query, limit=limit)['hits']]
+        search.index = index
+        search.scored = scored
+        return search
+    return make
+
+
+for _w in (0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1.0):
+    register(f'landing-links-{_w:g}',
+             f"topic pages' link list items in a field of weight {_w:g}" if _w else
+             "topic pages' link list items not indexed")(_landing(_w))
+for _w in (0.0, 0.1, 0.3, 0.5):
+    register(f'landing-anchors-{_w:g}',
+             f"topic pages' list-item link text and dates in a field of weight {_w:g}, descriptions kept" if _w else
+             "topic pages' list-item link text and dates not indexed, descriptions kept")(_landing(_w, True))
+# Follow-up (landing-pages.md): the same rule on library collection pages only;
+# course topic pages are indexed as in the baseline.
+for _w in (0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1.0):
+    register(f'landing-library-{_w:g}',
+             f"library collection pages' link list items in a field of weight {_w:g}" if _w else
+             "library collection pages' link list items not indexed")(_landing(_w, section='library'))

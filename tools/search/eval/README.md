@@ -14,6 +14,7 @@ project's virtual environment (numpy is needed; it comes with `requirements-dev.
 | `judgment-sets.tsv` | one row per `judge` value in `qrels.tsv`: who judged, when, how, and the judging notes; the warehouse loader (`tools/db/load.py`) requires it |
 | `judging-guide.md` | the 0-3 scale, procedure and calibration examples, for human and model judges |
 | `failure-analysis.md` | the baseline's known-item misses, classified by cause |
+| `landing-pages.md` | indexing topic pages' link lists in a separate field: tried, not shipped (negative result) |
 | `sample.py` | draws the known-item targets (seed 20261113) and checks the query rules; assigns topical splits |
 | `rankers.py` | the registry of named ranker configurations ("baseline" is the live search) |
 | `metrics.py` | query sets, metrics, bootstrap intervals, judge agreement |
