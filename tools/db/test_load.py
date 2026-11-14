@@ -1,5 +1,5 @@
 """Acceptance tests for the warehouse loader (tools/db/load.py, migrations 0002 onwards), tests 1-8 of
-docs/db-schema-draft.md plus the passages (0003), against a LOCAL throwaway database, never Azure.
+docs/db-schema-draft.md plus the passages (0003) and the bibliography (0004), against a LOCAL throwaway database, never Azure.
 
     .venv\\Scripts\\python.exe tools\\db\\test_load.py
 
@@ -18,6 +18,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
 from urllib.parse import quote_plus
@@ -81,13 +82,21 @@ def tearDownModule():
 # Helpers
 # ---------------------------------------------------------------------------------------------------------
 
+# Every table the loader writes, children before parents, so they can be emptied in this order.
+LOADED = ['bib.citation_locator', 'bib.citation', 'bib.note_source', 'bib.work_alias', 'bib.work_url',
+          'bib.work_author', 'bib.work',
+          'content.passage', 'content.link', 'content.section', 'content.page_tag', 'content.tag',
+          'content.page_alias', 'content.page_revision', 'content.page']
+STAGED = ['stage.page', 'stage.page_tag', 'stage.section', 'stage.link', 'stage.page_revision', 'stage.page_alias',
+          'stage.passage', 'stage.work', 'stage.work_author', 'stage.work_url', 'stage.work_alias', 'stage.citation',
+          'stage.citation_locator', 'stage.note_source']
+
+
 def reset():
     """Empty every table the loader writes, as before a clean rebuild."""
     with ENGINE.begin() as c:
         c.execute(text('UPDATE content.page SET current_revision_id = NULL, topic_page_id = NULL'))
-        for t in ('content.passage', 'content.link', 'content.section', 'content.page_tag', 'content.tag', 'content.page_alias',
-                  'content.page_revision', 'content.page', 'stage.page', 'stage.page_tag', 'stage.section',
-                  'stage.link', 'stage.page_revision', 'stage.page_alias', 'stage.passage', 'meta.[load]'):
+        for t in LOADED + STAGED + ['meta.[load]']:
             c.execute(text(f'DELETE FROM {t}'))
 
 
@@ -101,9 +110,8 @@ def one(sql, **params):
 
 
 def snapshot():
-    """Every row of content.*, ids included."""
-    return {t: rows(f'SELECT * FROM content.{t} ORDER BY 1, 2')
-            for t in ('page', 'page_alias', 'page_revision', 'section', 'tag', 'page_tag', 'link', 'passage')}
+    """Every row of every table the loader reconciles, ids included."""
+    return {t: rows(f'SELECT * FROM {t} ORDER BY 1, 2') for t in LOADED}
 
 
 def logical():
@@ -135,6 +143,24 @@ def logical():
                            FROM content.passage x JOIN content.page p ON p.page_id = x.page_id
                            JOIN content.section s ON s.section_id = x.section_id
                            ORDER BY p.page_uid, x.ordinal"""),
+        'work': rows("""SELECT work_key, title, year, container, container_type, volume, issue, page_range, edition,
+                               doi, arxiv, et_al, verification, publication_status FROM bib.work ORDER BY work_key"""),
+        'work_author': rows("""SELECT w.work_key, a.ordinal, a.author FROM bib.work_author a
+                               JOIN bib.work w ON w.work_id = a.work_id ORDER BY w.work_key, a.ordinal"""),
+        'work_url': rows("""SELECT w.work_key, u.ordinal, u.url, u.url_sha256, u.norm_url_sha256 FROM bib.work_url u
+                            JOIN bib.work w ON w.work_id = u.work_id ORDER BY w.work_key, u.ordinal"""),
+        'work_alias': rows("""SELECT a.old_key, w.work_key FROM bib.work_alias a
+                              JOIN bib.work w ON w.work_id = a.work_id ORDER BY a.old_key"""),
+        'citation': rows("""SELECT p.page_uid, c.ordinal, w.work_key, c.entry_text, c.read_status, c.is_note,
+                                   c.parse_error, c.subsection, c.body_line
+                            FROM bib.citation c JOIN content.page p ON p.page_id = c.page_id
+                            LEFT JOIN bib.work w ON w.work_id = c.work_id ORDER BY p.page_uid, c.ordinal"""),
+        'citation_locator': rows("""SELECT p.page_uid, c.ordinal, l.ordinal, l.locator FROM bib.citation_locator l
+                                    JOIN bib.citation c ON c.citation_id = l.citation_id
+                                    JOIN content.page p ON p.page_id = c.page_id
+                                    ORDER BY p.page_uid, c.ordinal, l.ordinal"""),
+        'note_source': rows("""SELECT p.page_uid, n.norm_url_sha256, n.arxiv, n.doi FROM bib.note_source n
+                               JOIN content.page p ON p.page_id = n.page_id ORDER BY p.page_uid"""),
     }
 
 
@@ -514,6 +540,115 @@ class Passages(LoaderTest):
                                  ON p.page_id = x.page_id WHERE p.slug = 'long'"""), [(1, 'Short now.')])
 
 
+# ---------------------------------------------------------------------------------------------------------
+# Bibliography (migration 0004)
+# ---------------------------------------------------------------------------------------------------------
+
+REFS = ('Text.\n\n## References\n\n'
+        '- Robertson, S., and Zaragoza, H. (2009). The probabilistic relevance framework. *Foundations and Trends '
+        'in Information Retrieval*, 3(4), 333–389. Chapter 3; §3.1 and 3.2. https://doi.org/10.1561/1500000019\n'
+        '- Vaswani, A., et al. (2017). Attention is all you need. *Advances in Neural Information Processing '
+        'Systems*, 30. https://arxiv.org/abs/1706.03762 (not read)\n'
+        '- Code for this article: https://github.com/example/code\n')
+REFS_2 = ('Other.\n\n## References\n\n'
+          '- Robertson, S., and Zaragoza, H. (2009). The probabilistic relevance framework. *Foundations and '
+          'Trends in Information Retrieval*, 3(4), 333–389. https://doi.org/10.1561/1500000019\n'
+          '- Vaswani, A., et al. (2017). Attention is all you need. *Advances in Neural Information Processing '
+          'Systems*, 30. https://arxiv.org/abs/1706.03762\n')
+
+
+def site_bibliography(repo_root):
+    """The bibliography app/bibliography.py builds from a checkout's pages, as the site does at startup."""
+    W, _ = load._wiki_module()
+    B, _ = load._app_module('bibliography')
+    W.SECTIONS = {s: Path(repo_root) / 'app' / 'content' / s for s in load.SECTIONS}
+    bib_dir = Path(repo_root) / 'app' / 'content' / 'bibliography'
+    return B.Bibliography(W.Wiki().articles, overrides_path=bib_dir / 'overrides.json',
+                          lock_path=bib_dir / 'ids.lock.json')
+
+
+def import_site():
+    """The site itself (the `app` package of this checkout), for its /api/bibliography. app/__init__.py calls
+    dotenv.load_dotenv(); a stand-in module makes that a no-op, so these tests never read .env."""
+    saved = sys.modules.get('dotenv')
+    sys.modules['dotenv'] = types.SimpleNamespace(load_dotenv=lambda *a, **k: False)
+    sys.path.insert(0, str(load.REPO))
+    try:
+        from app import app, routes
+    finally:
+        sys.path.remove(str(load.REPO))
+        if saved is None:
+            del sys.modules['dotenv']
+        else:
+            sys.modules['dotenv'] = saved
+    return app, routes
+
+
+def reading_queue_of(bib):
+    return sorted(w['id'] for w in bib.works.values() if len(w['citing_pages']) >= 2 and not w['notes'])
+
+
+class Bibliography(LoaderTest):
+    def test_bibliography_matches_the_module(self):
+        self.repo.write('ir-one', REFS)
+        self.repo.write('ir-two', REFS_2)
+        self.repo.commit('Add pages with references')
+        self.load()
+        bib = site_bibliography(self.repo.root)
+        self.assertEqual(rows("SELECT work_key FROM bib.work WHERE publication_status = 'active' ORDER BY work_key"),
+                         [(k,) for k in sorted(bib.works)])
+        self.assertEqual(one('SELECT COUNT(*) FROM bib.citation WHERE is_note = 0'), len(bib.entries))
+        self.assertEqual(one('SELECT COUNT(*) FROM bib.citation WHERE is_note = 1'), len(bib.notes))
+        self.assertEqual(rows("""SELECT c.ordinal, l.ordinal, l.locator FROM bib.citation_locator l
+                                 JOIN bib.citation c ON c.citation_id = l.citation_id ORDER BY 1, 2"""),
+                         [(1, 1, 'Chapter 3'), (1, 2, '§3.1 and 3.2')])
+        self.assertEqual(rows("""SELECT p.slug, c.ordinal, c.read_status, c.is_note FROM bib.citation c
+                                 JOIN content.page p ON p.page_id = c.page_id
+                                 WHERE p.slug = 'ir-one' ORDER BY c.ordinal"""),
+                         [('ir-one', 1, None, False), ('ir-one', 2, 'not read', False), ('ir-one', 3, None, True)])
+        vaswani = [w for w in bib.works.values() if w['arxiv'] == '1706.03762'][0]
+        self.assertEqual(rows("""SELECT a.ordinal, a.author FROM bib.work_author a JOIN bib.work w
+                                 ON w.work_id = a.work_id WHERE w.work_key = :k ORDER BY a.ordinal""", k=vaswani['id']),
+                         [(i, a) for i, a in enumerate(vaswani['authors'], 1)])
+        # Both works are cited by two pages and have no note of ours: both are in the queue.
+        self.assertEqual(rows('SELECT work_key FROM bib.reading_queue ORDER BY work_key'),
+                         [(k,) for k in reading_queue_of(bib)])
+        self.assertEqual(len(reading_queue_of(bib)), 2)
+        # A reading note on the arXiv paper (matched through its source's arXiv id) takes it off the queue.
+        self.repo.write('attention-note', 'Our notes.\n', section='library', date='2024-01-01',
+                        source='https://arxiv.org/pdf/1706.03762v7')
+        self.repo.commit('Add a note on the transformer paper')
+        self.load()
+        bib = site_bibliography(self.repo.root)
+        self.assertEqual(bib.works[vaswani['id']]['notes'], ['attention-note'])
+        self.assertEqual(rows('SELECT work_key FROM bib.reading_queue ORDER BY work_key'),
+                         [(k,) for k in reading_queue_of(bib)])
+        self.assertNotIn(vaswani['id'], reading_queue_of(bib))
+
+    def test_bibliography_reconciles(self):
+        self.repo.write('ir-one', REFS)
+        self.repo.write('ir-two', REFS_2)
+        self.repo.commit('Add pages with references')
+        self.load()
+        before = snapshot()
+        self.load()
+        self.assertEqual(snapshot(), before)                        # idempotent
+        work_ids = dict(rows('SELECT work_key, work_id FROM bib.work'))
+        # Drop the transformer paper from both pages: its work is retired, not deleted; the other keeps its row.
+        self.repo.write('ir-one', REFS.replace(REFS.split('\n')[5] + '\n', ''))
+        self.repo.write('ir-two', REFS_2.replace(REFS_2.split('\n')[5] + '\n', ''))
+        self.repo.commit('Drop a reference')
+        self.load()
+        status = dict(rows('SELECT work_key, publication_status FROM bib.work'))
+        self.assertEqual(sorted(status.values()), ['active', 'retired'])
+        self.assertEqual(dict(rows('SELECT work_key, work_id FROM bib.work')), work_ids)
+        self.assertEqual(one("""SELECT COUNT(*) FROM bib.citation c JOIN bib.work w ON w.work_id = c.work_id
+                                WHERE w.publication_status = 'retired'"""), 0)
+        bib = site_bibliography(self.repo.root)
+        self.assertEqual(rows("SELECT work_key FROM bib.work WHERE publication_status = 'active'"),
+                         [(k,) for k in bib.works])
+
+
 def check_revisions(test, repo, revisions):
     """Each revision's blob is the file at that commit and path, and hashes to the stored SHA-256."""
     for commit, blob, path, sha in revisions:
@@ -559,6 +694,25 @@ class RealRepository(unittest.TestCase):
         blobs = load.blobs(load.REPO, {b for _, b in current})
         passages = check_passages(self, {u: blobs[b].decode('utf-8') for u, b in current})
         self.assertEqual(len({p[0] for p in passages}), len(current))
+
+    def test_bibliography_real(self):
+        """The warehouse holds the bibliography /bibliography shows: the same works (the total of
+        /api/bibliography), citations, notes and reading queue as the site's own object."""
+        app, routes = import_site()
+        total = app.test_client().get('/api/bibliography').get_json()['total']
+        site = routes.bibliography
+        self.assertEqual(one("SELECT COUNT(*) FROM bib.work WHERE publication_status = 'active'"), total)
+        self.assertEqual(total, len(site.works))
+        self.assertEqual(rows("SELECT work_key FROM bib.work WHERE publication_status = 'active' ORDER BY work_key"),
+                         [(k,) for k in sorted(site.works)])
+        active = "JOIN content.page p ON p.page_id = c.page_id AND p.publication_status = 'active'"
+        self.assertEqual(one(f'SELECT COUNT(*) FROM bib.citation c {active} WHERE c.is_note = 0'), len(site.entries))
+        self.assertEqual(one(f'SELECT COUNT(*) FROM bib.citation c {active} WHERE c.is_note = 1'), len(site.notes))
+        cited_by = dict(rows(f"""SELECT w.work_key, COUNT(DISTINCT c.page_id) FROM bib.citation c {active}
+                                 JOIN bib.work w ON w.work_id = c.work_id GROUP BY w.work_key"""))
+        self.assertEqual(cited_by, {k: len(w['citing_pages']) for k, w in site.works.items()})
+        self.assertEqual(rows('SELECT work_key FROM bib.reading_queue ORDER BY work_key'),
+                         [(k,) for k in reading_queue_of(site)])
 
     def test_8_real_clean_rebuild(self):
         before = logical()
