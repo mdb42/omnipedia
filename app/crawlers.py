@@ -107,8 +107,8 @@ def _count(section, kind=None):
 LLMS = '\n'.join([
     '# omnipedia.tech',
     '',
-    '> A personal research site: course wiki articles on information retrieval, evolutionary computing, '
-    'applied statistics and abstract algebra; a library of reading notes on machine learning research, '
+    '> A personal research site: academic articles on information retrieval, evolutionary computing, '
+    'applied statistics and abstract algebra; library articles on machine learning research, '
     'mostly papers from Anthropic; and a bibliography of every work the pages cite.',
     '',
     'Some content is AI-generated. Each page\'s review status is tracked; coverage is on the statistics page. '
@@ -121,8 +121,8 @@ LLMS = '\n'.join([
     '## Content',
     '',
     f'- [Academics]({SITE}/academics): the courses, each with a topic outline linking to the wiki',
-    f'- [Wiki]({SITE}/wiki/): {_count("wiki")} course articles and topic pages',
-    f'- [Library]({SITE}/library): {_count("library")} reading notes and collection pages',
+    f'- [Wiki]({SITE}/wiki/): {_count("wiki")} academic articles and topic pages',
+    f'- [Library]({SITE}/library): {_count("library")} library articles and collection pages',
     f'- [Bibliography]({SITE}/bibliography): every cited work, with the pages citing it',
     f'- [Statistics]({SITE}/stats): counts, review coverage and search evaluation',
     f'- [Sitemap]({SITE}/sitemap.xml): every page with its last-modified date',
