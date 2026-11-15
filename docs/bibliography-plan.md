@@ -168,3 +168,9 @@ title-search match makes a page indexable but does not rewrite the record. Raw r
 `tools/bibliography/cache/` and the owner's report goes to `tools/bibliography/out/lookup-report.md`
 (both gitignored). Tests: `tools/bibliography/test_lookup.py`. The verified answer on OpenAlex: a free
 key is required ($1/day; single works free, searches $0.001).
+
+**Checks by hand (Nov 14).** Works the indexes miss or misdate (a reprint's year, a book review listed as
+the book, an affiliation read as an author) get a `verified` override with the source checked by hand
+(publisher, author or DOI page) and a reason. The site then shows them as verified, whatever the lookup
+found; the lookup report lists them under "Verified by hand". First pass: 60 works; the library pages
+concerned are listed in `docs/reviews/2026-11-14-citation-fixes.md`.

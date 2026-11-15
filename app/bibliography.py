@@ -177,7 +177,10 @@ _NOTE_ALWAYS = re.compile(r'^the same (?:post|page|paper|article|note)\b|\bcaptu
                           r'^(?:internet archive|wayback machine)\W{0,3}captures? of\b|'
                           r'^[a-z][\w ]{0,40}\blinked from the (?:post|paper|page|article)\b|'
                           r'^(?:lesswrong|alignment forum)[\w ]{0,20} discussion of the (?:post|paper|article)\b|'
-                          r'^(?:code|data|dataset|repository|source|scan|slides|video|transcript)s?(?: for [^:]{0,40})?:\s', re.I)
+                          r'^(?:code|data|dataset|repository|source|scan|slides|video|transcript)s?(?: for [^:]{0,40})?:\s|'
+                          # a sentence about several works the source cites: "The METR study (July 2025) and the
+                          # newsletter article ... are cited in the post and were not read for this note."
+                          r'\b(?:are|were) cited (?:in|by) the (?:post|paper|report|card|brief|page)\b', re.I)
 # A title before the year or with no author: "*Title*. (2024, November)." or "\"Title.\" Blog, 23 September 2026."
 _LEAD_TITLE = re.compile(r'^(?:\*(?P<t>[^*]{3,300})\*[.,]\s*(?=\((?:\d{1,2} )?(?:[A-Z][a-z]+\.? )?(?:1[5-9]|20)\d{2})'
                          r'|"(?P<q>[^"]{3,300})"[.,]?\s+(?=[A-Z]))')
@@ -727,6 +730,10 @@ def apply_overrides(entries, works, overrides, aliases=None):
       fields:  {"<id>": {"year": 2008, ..., "source": ..., "reason": ...}}
                canonical metadata (any of CANONICAL_FIELDS); pages keep what they say.
       aliases: {"<old id>": "<current id>"} for ids that changed after publication.
+      verified: {"<id>": {"source": ..., "reason": ..., "checked": "YYYY-MM-DD"}}
+               the work was checked by hand against the source (the publisher's or
+               author's page) because the open indexes miss or misdate it; it then
+               shows as verified whatever the lookup found (apply_enrichment).
     Unknown ids or entries raise ValueError, so a stale override fails CI
     rather than silently doing nothing."""
     by_id = {w['id']: w for w in works}
@@ -789,6 +796,15 @@ def apply_overrides(entries, works, overrides, aliases=None):
         by_id[wid].update(canon)
         provenance[wid].append({'action': 'fields', 'fields': canon, 'source': fields.get('source'),
                                 'reason': fields.get('reason')})
+    for wid, v in overrides.get('verified', {}).items():
+        wid = aliases.get(wid, wid)
+        need(wid, 'verified')
+        unknown = set(v) - {'source', 'reason', 'checked'}
+        if unknown or not v.get('source'):
+            raise ValueError(f'bibliography overrides: verified entry for {wid!r} needs a source '
+                             f'and takes only source, reason, checked (got {sorted(v)})')
+        provenance[wid].append({'action': 'verified', 'source': v['source'], 'reason': v.get('reason'),
+                                'checked': v.get('checked')})
     for wid, prov in provenance.items():
         by_id[wid]['overrides'] = prov
     for old, new in list(aliases.items()):
@@ -908,6 +924,7 @@ LOOKUP_STATUSES = ('verified', 'matched-by-title', 'mismatch', 'needs-review', '
 LOOKUP_LABELS = {
     'unverified': 'not yet checked against the source',
     'verified': 'its identifier resolves to a record with the same title and author',
+    'reviewed': 'checked by hand against the source named below (the open indexes miss or misdate it)',
     'matched-by-title': 'found by title in an open index (same title, year and first author)',
     'mismatch': 'its identifier resolves to a different title or author; the citation may be wrong',
     'needs-review': 'a close but not exact match was found; awaiting review',
@@ -989,6 +1006,24 @@ def apply_enrichment(works, enrichment):
         except Exception:
             log.exception('bibliography: bad enrichment record for %s; ignored', wid)
             w['verification'], w['lookup'], w['enriched'] = 'unverified', None, {}
+    for w in works.values():
+        reviewed = reviewed_by_hand(w)
+        if reviewed:
+            # A reviewed check against the source wins over the index (overrides > enrichment).
+            # The index's own record is kept only as a note: its identifiers may be another work's.
+            rec = w.get('lookup') or {}
+            notes = [f"checked by hand against {reviewed['source']} (see the correction below)"]
+            if rec.get('status') and rec['status'] not in VERIFIED:
+                problems = '; '.join((rec.get('discrepancy') or {}).get('problems', []))
+                notes.append(f"the open indexes gave {rec['status']}" + (f" ({problems})" if problems else ''))
+            w['verification'] = 'verified'
+            w['lookup'] = {'status': 'verified', 'method': 'review', 'source': 'review',
+                           'fetched': reviewed.get('checked'), 'notes': notes}
+
+
+def reviewed_by_hand(w):
+    """The 'verified' override of a work (a check by hand against the source), or None."""
+    return next((o for o in w.get('overrides', []) if o.get('action') == 'verified'), None)
 
 
 # ---------------------------------------------------------------- the bibliography

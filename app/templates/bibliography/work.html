@@ -42,7 +42,7 @@
             {% if work.urls %}<dt>Links</dt><dd>{% for u in work.urls %}<a class="bib-url" href="{{ u if u.startswith('http') else 'https://' ~ u }}" rel="noopener">{{ u }}</a>{% if not loop.last %}<br>{% endif %}{% endfor %}</dd>{% endif %}
             <dt>Our note</dt><dd>{% if notes %}{% for n in notes %}<a href="{{ n.url }}">{{ n.title }}</a>{% if not loop.last %}; {% endif %}{% endfor %}{% else %}none yet{% endif %}</dd>
             <dt>Verification</dt><dd>{{ work.verification }}: {{ lookup_label }}{% set lk = work.lookup %}{% if lk %}
-                {%- if lk.source and lk.source != 'url' %} (checked against {{ {'openalex': 'OpenAlex', 'crossref': 'Crossref', 'arxiv': 'arXiv'}.get(lk.source, lk.source) }}{% if lk.fetched %}, {{ lk.fetched }}{% endif %}){% endif %}.
+                {%- if lk.source and lk.source not in ('url', 'review') %} (checked against {{ {'openalex': 'OpenAlex', 'crossref': 'Crossref', 'arxiv': 'arXiv'}.get(lk.source, lk.source) }}{% if lk.fetched %}, {{ lk.fetched }}{% endif %}){% endif %}.
                 {%- if lk.identifiers %}{% set ids = lk.identifiers %}<br>Identifiers found:
                     {% for key, label, href in [('openalex', 'OpenAlex ', 'https://openalex.org/'), ('doi', 'DOI ', 'https://doi.org/'), ('arxiv', 'arXiv:', 'https://arxiv.org/abs/')] if ids[key] %}<a href="{{ href }}{{ ids[key] }}" rel="noopener">{{ label }}{{ ids[key] }}</a>{% if not loop.last %} · {% endif %}{% endfor %}
                 {%- endif %}

@@ -275,7 +275,7 @@ def bibliography_work(wid):
     return render_template('bibliography/work.html', work=work, citations=citations, variants=variants,
                            notes=notes, type_label=bib.TYPE_LABELS.get(work['container_type'], 'Other'),
                            indexable=bib.work_is_indexable(work), bibtex=bib.biblatex(work),
-                           lookup_label=bib.LOOKUP_LABELS.get(work['verification'], ''),
+                           lookup_label=bib.LOOKUP_LABELS.get('reviewed' if bib.reviewed_by_hand(work) else work['verification'], ''),
                            url=bib.primary_url(work))
 
 
