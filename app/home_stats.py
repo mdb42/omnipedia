@@ -1,0 +1,241 @@
+"""Figures for the home page's statistics section.
+
+Two sources:
+
+* `content_counts` counts the pages the site has loaded (app/wiki.py): wiki articles by course, topics,
+  library notes by collection. No database; always available.
+* `Warehouse` keeps figures from the Azure SQL warehouse (tools/db): recently changed pages, review
+  coverage, the bibliography's verification, search evaluation, and when the warehouse last loaded.
+  The queries are in home_stats.sql.
+
+The site never queries the database during a request. A background thread fetches every warehouse
+figure in one connection when the app starts and again every six hours, and requests read the cached
+result. Without the connection setting, or when a fetch fails, there are no warehouse figures and the
+home page leaves that part out; a failed refresh keeps the last good figures (they carry their own
+"as of" date). Each gunicorn worker keeps its own cache.
+"""
+import logging
+import os
+import re
+import threading
+import time
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+
+log = logging.getLogger(__name__)
+
+SETTING = 'APPSETTING_SQL_CONNECTION_STRING'
+# Set to 0 to keep the thread from starting (tests, tools that import the app).
+ENABLE = 'HOME_STATS_WAREHOUSE'
+REFRESH_SECONDS = 6 * 3600
+CONNECT_TIMEOUT = 10   # seconds to log in
+QUERY_TIMEOUT = 30     # seconds per query
+SQL_FILE = Path(__file__).with_name('home_stats.sql')
+
+
+# ---------------------------------------------------------------------------------------------------------
+# In-memory counts
+# ---------------------------------------------------------------------------------------------------------
+
+def content_counts(articles, courses):
+    """Counts from the loaded pages. articles: slug -> article (Wiki.articles); courses: COURSES."""
+    pages = list(articles.values())
+    topic_of = {a['slug']: a for a in pages if a['type'] == 'topic'}
+    by_course, by_collection = Counter(), Counter()
+    for a in pages:
+        if a['type'] != 'article':
+            continue
+        topic = topic_of.get(a['topic'] or '')
+        if a['section'] == 'wiki' and topic and topic['course']:
+            by_course[topic['course']] += 1
+        elif a['section'] == 'library' and topic:
+            by_collection[topic['slug']] += 1
+    wiki_topics = sum(1 for t in topic_of.values() if t['section'] == 'wiki')
+    collections = sorted((t for t in topic_of.values() if t['section'] == 'library'),
+                         key=lambda t: (t['order'], t['title'].lower()))
+    return {
+        'wiki_articles': sum(1 for a in pages if a['section'] == 'wiki' and a['type'] == 'article'),
+        'wiki_topics': wiki_topics,
+        'courses': [{'slug': c['slug'], 'code': c['code'], 'articles': by_course[c['slug']]}
+                    for c in courses if by_course[c['slug']]],
+        'library_notes': sum(1 for a in pages if a['section'] == 'library' and a['type'] == 'article'),
+        'collections': [{'slug': t['slug'], 'title': t['title'], 'notes': by_collection[t['slug']]}
+                        for t in collections],
+    }
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Warehouse figures
+# ---------------------------------------------------------------------------------------------------------
+
+def load_queries(path=SQL_FILE):
+    """The named queries of home_stats.sql, in file order: {name: sql}."""
+    queries, name, lines = {}, None, []
+    for line in path.read_text(encoding='utf-8').splitlines():
+        m = re.match(r'--\s*name:\s*(\w+)\s*$', line)
+        if m:
+            if name:
+                queries[name] = '\n'.join(lines).strip()
+            name, lines = m.group(1), []
+        elif name:
+            lines.append(line)
+    if name:
+        queries[name] = '\n'.join(lines).strip()
+    return queries
+
+
+QUERIES = load_queries()
+REVIEW_STATES = ('current', 'outdated', 'incomplete', 'never reviewed', 'unknown')
+
+
+def _utc(value):
+    """A datetime from the database as an aware UTC datetime (datetimeoffset comes back aware,
+    datetime2 naive in UTC)."""
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
+
+
+def figures(run):
+    """The warehouse figures, from run(name) -> the rows of QUERIES[name] as dicts. None if the warehouse
+    has never loaded successfully."""
+    rows = {name: run(name) for name in QUERIES}
+    if not rows['last_load']:
+        return None
+    load = rows['last_load'][0]
+    states = {r['review_state']: int(r['pages']) for r in rows['review_states']}
+    bib = rows['bibliography'][0]
+    per_set = {r['name']: int(r['judgments']) for r in rows['judgments']}
+    runs = rows['latest_run']
+    run_ = _run(runs) if runs else None
+    shown = {s['name'] for s in run_['sets'] if s['comparable']} if run_ else set()
+    return {
+        'as_of': _utc(load['finished_at']),
+        'git_sha': load['git_sha'],
+        'recent': [{'section': r['section'], 'slug': r['slug'], 'title': r['title'],
+                    'date': _utc(r['committed_at'])} for r in rows['recent_pages']],
+        'reviews': {s: states.get(s, 0) for s in REVIEW_STATES},
+        'pages_tracked': sum(states.values()),
+        'works': int(bib['works'] or 0),
+        'works_verified': int(bib['verified'] or 0),
+        'judgments': sum(per_set.values()),
+        'judgment_sets': len(per_set),
+        'run': run_,
+        # Sets whose nDCG is not shown, as judgment counts only: [{'label', 'judgments'}]
+        'other_sets': [{'label': SET_LABELS.get(name, name), 'judgments': n}
+                       for name, n in per_set.items() if name not in shown and n],
+    }
+
+
+# nDCG@10 is shown only for a set that has judged most of the run's top ten. Below that, unjudged pages
+# count as grade 0 and the figure is a lower bound, not comparable with a set that judged nearly everything.
+MIN_J10 = 0.9
+# How the home page names judgment sets that it mentions only by their count of judgments.
+SET_LABELS = {'mdb': 'owner', 'claude-sonnet-5-5-full': 'full-read calibration',
+              'claude-sonnet-5-5-skim': 'skim'}
+
+
+def _run(rows):
+    """The latest run: one row per judgment set; 'comparable' marks the sets whose nDCG@10 is shown."""
+    first = rows[0]
+    sets = []
+    for r in rows:
+        ndcg = None if r['ndcg10'] is None else float(r['ndcg10'])
+        j10 = None if r['j10'] is None else float(r['j10'])
+        sets.append({'name': r['judgment_set'], 'judge': r['judge'], 'queries': int(r['queries']),
+                     'ndcg10': ndcg, 'j10': j10,
+                     'comparable': ndcg is not None and j10 is not None and j10 >= MIN_J10})
+    return {'run_id': first['run_id'], 'ranker': first['ranker'], 'date': _utc(first['finished_at']),
+            'sets': sets}
+
+
+def fetch(url):
+    """All warehouse figures in one connection to the database at a SQLAlchemy URL."""
+    from sqlalchemy import create_engine, text   # imported here so the app runs without the driver
+    from sqlalchemy.pool import NullPool
+    engine = create_engine(url, poolclass=NullPool, connect_args={'timeout': CONNECT_TIMEOUT})
+    try:
+        with engine.connect() as conn:
+            conn.connection.dbapi_connection.timeout = QUERY_TIMEOUT   # pyodbc: per-statement timeout
+            return figures(lambda name: [dict(r._mapping) for r in conn.execute(text(QUERIES[name]))])
+    finally:
+        engine.dispose()
+
+
+def _describe(error):
+    """One line about a failure for the log: the exception's type and the first line of its message,
+    shortened (never a stack trace, never the connection string, which no message here contains)."""
+    first = (str(error).strip().splitlines() or [''])[0]
+    return f'{type(error).__name__}: {first[:300]}'
+
+
+class Warehouse:
+    """The cached warehouse figures, refreshed by a background thread every `interval` seconds."""
+
+    def __init__(self, fetcher, interval=REFRESH_SECONDS):
+        self.fetcher = fetcher     # None: no warehouse (start() does nothing)
+        self.interval = interval
+        self.figures = None        # the last good fetch, or None
+        self.fetched_at = None     # when that fetch ran (time.time())
+        self.last_seconds = None   # how long it took
+        self._failing = False      # set after a logged failure, so a run of failures is logged once
+        self._lock = threading.Lock()
+        self._pid = None
+        self._stop = threading.Event()
+
+    def refresh(self):
+        """Fetch once. Returns True on success; a failure is logged once and keeps the last good figures."""
+        start = time.perf_counter()
+        try:
+            got = self.fetcher()
+        except Exception as e:   # noqa: BLE001 - any failure leaves the home page without these figures
+            if not self._failing:
+                log.warning('home page statistics: warehouse fetch failed (%s); showing site counts only',
+                            _describe(e))
+            self._failing = True
+            return False
+        with self._lock:
+            self.figures, self.fetched_at = got, time.time()
+            self.last_seconds = time.perf_counter() - start
+        if self._failing:
+            log.warning('home page statistics: warehouse fetch succeeded again')
+        self._failing = False
+        return True
+
+    def _loop(self):
+        while True:
+            self.refresh()
+            if self._stop.wait(self.interval):
+                return
+
+    def start(self):
+        """Start the refresh thread for this process, once. Called at startup and again by the home page,
+        so a worker forked after startup (gunicorn --preload) starts its own."""
+        if self.fetcher is None:
+            return False
+        with self._lock:
+            if self._pid == os.getpid():
+                return False
+            self._pid = os.getpid()
+        threading.Thread(target=self._loop, name='home-stats-warehouse', daemon=True).start()
+        return True
+
+    def stop(self):
+        self._stop.set()
+
+    def get(self):
+        with self._lock:
+            return self.figures
+
+
+def start_from_settings():
+    """The app's Warehouse, its thread started when the connection setting is present and
+    HOME_STATS_WAREHOUSE is not 0. Otherwise it never fetches and get() stays None."""
+    url = os.environ.get(SETTING)
+    enabled = url and os.environ.get(ENABLE, '1') != '0'
+    warehouse = Warehouse((lambda: fetch(url)) if enabled else None)
+    warehouse.start()
+    return warehouse
