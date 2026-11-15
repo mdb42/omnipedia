@@ -12,78 +12,14 @@
     </form>
     <p class="hero-links">
         <a href="{{ url_for('library_article', slug='how-this-search-works') }}">How this search works</a>
-        <span aria-hidden="true">&middot;</span>
-        <a href="{{ url_for('library_article', slug='how-the-content-analysis-tools-work') }}">How the content analysis tools work</a>
     </p>
 </div>
 
-{# Statistics: counts of the loaded pages always; warehouse figures (app/home_stats.py) when the cache has them. #}
-<section class="home-stats" aria-labelledby="home-stats-heading">
-    <h2 id="home-stats-heading">The site in numbers</h2>
-    <div class="stat-grid">
-        <div class="stat">
-            <p class="stat-figure"><span class="stat-number">{{ '{:,}'.format(counts.wiki_articles) }}</span> wiki articles</p>
-            <p class="stat-detail">in {{ counts.wiki_topics }} topics:
-                {% for c in counts.courses %}<a href="{{ url_for('course', slug=c.slug) }}">{{ c.code }}</a>&nbsp;{{ c.articles }}{{ ',' if not loop.last else '.' }}
-                {% endfor %}</p>
-        </div>
-        <div class="stat">
-            <p class="stat-figure"><span class="stat-number">{{ '{:,}'.format(counts.library_notes) }}</span> library notes</p>
-            <p class="stat-detail">{% for c in counts.collections %}<a href="{{ url_for('library_article', slug=c.slug) }}">{{ c.title }}</a>&nbsp;{{ c.notes }}{{ ',' if not loop.last else '.' }}
-                {% endfor %}</p>
-        </div>
-        {% if warehouse %}
-        {% set r = warehouse.reviews %}
-        <div class="stat">
-            <p class="stat-figure"><span class="stat-number">{{ '{:,}'.format(r['current']) }}</span> of {{ '{:,}'.format(warehouse.pages_tracked) }} pages reviewed (current)</p>
-            <ul class="stat-list">
-                <li><span class="stat-value">{{ '{:,}'.format(r['incomplete']) }}</span> revised, awaiting re-review</li>
-                <li><span class="stat-value">{{ '{:,}'.format(r['outdated']) }}</span> changed since review</li>
-                <li><span class="stat-value">{{ '{:,}'.format(r['never reviewed']) }}</span> not yet reviewed</li>
-                {% if r['unknown'] %}<li><span class="stat-value">{{ '{:,}'.format(r['unknown']) }}</span> review status unknown</li>{% endif %}
-            </ul>
-        </div>
-        <div class="stat">
-            <p class="stat-figure"><span class="stat-number">{{ '{:,}'.format(warehouse.works) }}</span> works cited</p>
-            <p class="stat-detail">in the <a href="{{ url_for('bibliography_index') }}">bibliography</a>;
-                {% if warehouse.works %}{{ (100 * warehouse.works_verified / warehouse.works) | round | int }}%{% else %}none{% endif %}
-                verified or matched against a catalog record.</p>
-        </div>
-        <div class="stat">
-            <p class="stat-figure"><span class="stat-number">{{ '{:,}'.format(warehouse.judgments) }}</span> search relevance judgments</p>
-            {% set shown = warehouse.run.sets | selectattr('comparable') | list if warehouse.run else [] %}
-            <p class="stat-detail">in {{ warehouse.judgment_sets }} judgment sets.
-                {% if shown %}Latest evaluation run ({{ warehouse.run.ranker }} ranker, {{ warehouse.run.date | shortdate }}), mean nDCG@10:{% endif %}</p>
-            {% if shown %}
-            <ul class="stat-list">
-                {% for s in shown %}
-                <li><span class="stat-value">{{ '%.2f' | format(s.ndcg10) }}</span> {{ s.name }}
-                    <span class="stat-note">{{ s.judge }}; {{ s.queries }} queries, J@10&nbsp;{{ '%.2f' | format(s.j10) }}</span></li>
-                {% endfor %}
-            </ul>
-            {% endif %}
-            {% if warehouse.other_sets %}
-            <p class="stat-detail">{{ 'Plus' if shown else 'Including' }}
-                {% for o in warehouse.other_sets %}{{ '{:,}'.format(o.judgments) }} {{ o.label }}{% if not loop.last %}{{ ' and ' if loop.revindex == 2 else ', ' }}{% endif %}{% endfor %}
-                judgments.</p>
-            {% endif %}
-        </div>
-        {% if warehouse.recent %}
-        <div class="stat stat-recent">
-            <p class="stat-figure">Recently updated</p>
-            <ul>
-                {% for p in warehouse.recent %}
-                <li>{% if p.slug in live_slugs %}<a href="{{ live_slugs[p.slug].url }}">{{ p.title }}</a>{% else %}{{ p.title }}{% endif %}
-                    <time datetime="{{ p.date.date().isoformat() }}">{{ p.date | shortdate }}</time></li>
-                {% endfor %}
-            </ul>
-        </div>
-        {% endif %}
-        {% endif %}
-    </div>
-    {% if warehouse %}
-    <p class="stat-asof">Reviews, bibliography, search evaluation and updates from the site's database, as of
-        <time datetime="{{ warehouse.as_of.isoformat() }}">{{ warehouse.as_of | shortdate }}</time>.</p>
-    {% endif %}
+{# Site counts, all in memory (app/home_stats.py and the bibliography); the details are on /stats. #}
+<section class="home-counts" aria-label="The site in numbers">
+    <p>{{ '{:,}'.format(counts.academic_articles) }} academic articles</p>
+    <p>{{ '{:,}'.format(counts.library_articles) }} library articles</p>
+    {% if counts.works_cited is not none %}<p>{{ '{:,}'.format(counts.works_cited) }} works cited</p>{% endif %}
+    <p><a href="{{ url_for('stats') }}">Learn more</a></p>
 </section>
 {% endblock %}

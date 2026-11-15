@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Site statistics — omnipedia.tech{% endblock %}
+
+{# Counts of the loaded pages and the bibliography always; warehouse figures (app/home_stats.py) when the
+   cache has them. Figures are plain text in the text color; only links look like links. #}
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Site statistics</h1>
+        <p>What the site holds, how much of it has been reviewed, and how well its search performs.</p>
+    </div>
+    <article class="prose stats">
+        <h2 id="academics">Academic articles</h2>
+        <p>{{ '{:,}'.format(counts.academic_articles) }} academic articles in {{ counts.wiki_topics }} topics.</p>
+        <div class="table-wrap"><table>
+            <thead><tr><th>Course</th><th class="num">Articles</th></tr></thead>
+            <tbody>
+            {% for c in counts.courses %}
+                <tr><td><a href="{{ url_for('course', slug=c.slug) }}">{{ c.code }}</a></td><td class="num">{{ '{:,}'.format(c.articles) }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+
+        <h2 id="library">Library articles</h2>
+        <p>{{ '{:,}'.format(counts.library_articles) }} library articles in {{ counts.collections | length }} collections.</p>
+        <div class="table-wrap"><table>
+            <thead><tr><th>Collection</th><th class="num">Articles</th></tr></thead>
+            <tbody>
+            {% for c in counts.collections %}
+                <tr><td><a href="{{ url_for('library_article', slug=c.slug) }}">{{ c.title }}</a></td><td class="num">{{ '{:,}'.format(c.articles) }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+
+        {% if counts.works_cited is not none %}
+        <h2 id="bibliography">Bibliography</h2>
+        <p>{{ '{:,}'.format(counts.works_cited) }} works cited, listed in the <a href="{{ url_for('bibliography_index') }}">bibliography</a>.
+            {% if counts.works_cited %}{{ (100 * counts.works_verified / counts.works_cited) | round | int }}%{% else %}None{% endif %}
+            of them have been verified or matched against a catalog record.</p>
+        {% endif %}
+
+        {% if warehouse %}
+        {% set r = warehouse.reviews %}
+        <h2 id="reviews">Review coverage</h2>
+        <p>{{ '{:,}'.format(warehouse.pages_tracked) }} pages tracked.</p>
+        <div class="table-wrap"><table>
+            <thead><tr><th>Status</th><th class="num">Pages</th></tr></thead>
+            <tbody>
+                <tr><td>Reviewed (current)</td><td class="num">{{ '{:,}'.format(r['current']) }}</td></tr>
+                <tr><td>Revised, awaiting re-review</td><td class="num">{{ '{:,}'.format(r['incomplete']) }}</td></tr>
+                <tr><td>Changed since review</td><td class="num">{{ '{:,}'.format(r['outdated']) }}</td></tr>
+                <tr><td>Not yet reviewed</td><td class="num">{{ '{:,}'.format(r['never reviewed']) }}</td></tr>
+                {% if r['unknown'] %}<tr><td>Review status unknown</td><td class="num">{{ '{:,}'.format(r['unknown']) }}</td></tr>{% endif %}
+            </tbody>
+        </table></div>
+
+        <h2 id="search">Search evaluation</h2>
+        <p>{{ '{:,}'.format(warehouse.judgments) }} relevance judgments in {{ warehouse.judgment_sets }} judgment sets.</p>
+        {% set shown = warehouse.run.sets | selectattr('comparable') | list if warehouse.run else [] %}
+        {% if shown %}
+        <p>Latest evaluation run ({{ warehouse.run.ranker }} ranker, {{ warehouse.run.date | shortdate }}). Mean nDCG@10
+            is given only for judgment sets that have judged at least 90% of the top ten results (J@10).</p>
+        <div class="table-wrap"><table>
+            <thead><tr><th>Judgment set</th><th class="num">nDCG@10</th><th class="num">Queries</th><th class="num">J@10</th></tr></thead>
+            <tbody>
+            {% for s in shown %}
+                <tr><td>{{ s.label | capitalize }}</td><td class="num">{{ '%.2f' | format(s.ndcg10) }}</td>
+                    <td class="num">{{ s.queries }}</td><td class="num">{{ '%.2f' | format(s.j10) }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+        {% endif %}
+        {% if warehouse.other_sets %}
+        <p>{{ 'Other judgment sets, counted only:' if shown else 'Judgments by set:' }}</p>
+        <ul>
+            {% for o in warehouse.other_sets %}
+            <li>{{ o.label | capitalize }}: {{ '{:,}'.format(o.judgments) }} judgments</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        {% if warehouse.recent %}
+        <h2 id="recent">Recently updated</h2>
+        <ul class="stats-recent">
+            {% for p in warehouse.recent %}
+            <li>{% if p.slug in live_slugs %}<a href="{{ live_slugs[p.slug].url }}">{{ p.title }}</a>{% else %}{{ p.title }}{% endif %}
+                <time datetime="{{ p.date.date().isoformat() }}">{{ p.date | shortdate }}</time></li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        <p class="stats-asof">Reviews, search evaluation and recent updates come from the site's database, as of
+            <time datetime="{{ warehouse.as_of.isoformat() }}">{{ warehouse.as_of | shortdate }}</time>.</p>
+        {% endif %}
+    </article>
+</div>
+{% endblock %}

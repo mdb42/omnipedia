@@ -1083,7 +1083,7 @@ class SearchEval(LoaderTest):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# The home page's warehouse queries (app/home_stats.sql), on a migrated and loaded database
+# The statistics page's warehouse queries (app/home_stats.sql), on a migrated and loaded database
 # ---------------------------------------------------------------------------------------------------------
 
 class HomeStats(LoaderTest):

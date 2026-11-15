@@ -1,4 +1,4 @@
--- The warehouse figures on the home page (app/home_stats.py).
+-- The warehouse figures on the statistics page, /stats (app/home_stats.py).
 --
 -- Read-only queries, run together in one connection by a background thread at startup and every six hours,
 -- never during a request. Each starts at a `-- name:` line; home_stats.py splits the file there and runs

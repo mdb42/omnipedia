@@ -93,7 +93,7 @@ class Figures(unittest.TestCase):
                          [('claude-sonnet-5-5-full', False), ('claude-sonnet-5-5-skim', True), ('judge-b', False),
                           ('mdb', False)])
         # Sets without a comparable nDCG are named only by their judgment counts; empty sets not at all.
-        self.assertEqual(f['other_sets'], [{'label': 'full-read calibration', 'judgments': 150},
+        self.assertEqual(f['other_sets'], [{'label': 'model judges, full-read calibration', 'judgments': 150},
                                            {'label': 'owner', 'judgments': 150}])
 
     def test_never_loaded_and_empty_tables(self):
@@ -163,44 +163,71 @@ class Cache(unittest.TestCase):
         self.assertIsNone(w.get())
 
 
+
+def _text(html):
+    """The page's text with tags removed and whitespace collapsed."""
+    import re
+    return ' '.join(re.sub(r'<[^>]+>', ' ', html).split())
+
+
 class HomePage(unittest.TestCase):
+    """The home page: three in-memory counts and a link to /stats; never the warehouse figures."""
+
+    def test_counts_and_link(self):
+        with mock.patch.object(routes.warehouse, 'figures', H.figures(fake_run())):
+            html = app.test_client().get('/').get_data(as_text=True)
+        c = routes.SITE_COUNTS
+        text = _text(html)
+        self.assertIn(f"{c['academic_articles']:,} academic articles {c['library_articles']:,} library articles "
+                      f"{c['works_cited']:,} works cited Learn more", text)
+        self.assertEqual(c['works_cited'], len(routes.bibliography.works))
+        self.assertIn('<a href="/stats">Learn more</a>', html)
+        self.assertIn('/library/how-this-search-works', html)
+        for gone in ('The site in numbers</h2>', 'how-the-content-analysis-tools-work', 'stat-number',
+                     'wiki articles', 'library notes', 'reviewed', 'as of'):
+            self.assertNotIn(gone, html)
+
+
+class StatsPage(unittest.TestCase):
     def setUp(self):
         self.client = app.test_client()
 
     def test_without_warehouse_figures(self):
         with mock.patch.object(routes.warehouse, 'figures', None):
-            r = self.client.get('/')
+            r = self.client.get('/stats')
         self.assertEqual(r.status_code, 200)
-        html = r.get_data(as_text=True)
-        self.assertIn('The site in numbers', html)
-        self.assertIn(f"{routes.SITE_COUNTS['wiki_articles']:,}</span> wiki articles", html)
-        self.assertIn('library notes', html)
-        self.assertNotIn('works cited', html)
-        self.assertNotIn('as of', html)
+        text = _text(r.get_data(as_text=True))
+        c = routes.SITE_COUNTS
+        self.assertIn(f"{c['academic_articles']:,} academic articles in {c['wiki_topics']} topics", text)
+        self.assertIn(f"{c['library_articles']:,} library articles", text)
+        self.assertIn(f"{c['works_cited']:,} works cited", text)
+        for gone in ('Review coverage', 'Search evaluation', 'as of', 'wiki articles', 'library notes'):
+            self.assertNotIn(gone, text)
 
     def test_with_warehouse_figures(self):
         with mock.patch.object(routes.warehouse, 'figures', H.figures(fake_run())):
-            r = self.client.get('/')
+            r = self.client.get('/stats')
         self.assertEqual(r.status_code, 200)
         html = r.get_data(as_text=True)
-        for text in ('300</span> of 585 pages reviewed (current)', '200</span> revised, awaiting re-review',
-                     '5</span> changed since review', '80</span> not yet reviewed',
-                     '2,000</span> works cited', '75%', '1,499</span> search relevance judgments',
-                     '0.76</span> claude-sonnet-5-5-skim', 'Judge S (model); 60 queries, J@10&nbsp;1.00',
-                     '150 full-read calibration and 150 owner', 'Recently updated',
-                     '<a href="/wiki/pagerank">PageRank</a>', 'Nov 15, 2026', 'as of'):
-            self.assertIn(text, html)
-        for text in ('0.88', '0.85', 'Judge B', 'unknown'):     # no nDCG at low J@10; no empty set; no zero state
-            self.assertNotIn(text, html)
+        text = _text(html)
+        for t in ('585 pages tracked', 'Reviewed (current) 300', 'Revised, awaiting re-review 200',
+                  'Changed since review 5', 'Not yet reviewed 80', '1,499 relevance judgments in 4 judgment sets',
+                  'Model judges, skim protocol 0.76 60 1.00', 'Model judges, full-read calibration: 150 judgments',
+                  'Owner: 150 judgments', 'Recently updated', 'Nov 15, 2026', 'as of'):
+            self.assertIn(t, text)
+        for t in ('0.88', '0.85', 'Judge B', 'unknown', 'claude-sonnet'):  # no nDCG at low J@10; no empty set
+            self.assertNotIn(t, html)
+        self.assertIn('<a href="/wiki/pagerank">PageRank</a>', html)
         self.assertIn('A retired title', html)
         self.assertNotIn('/library/gone-page', html)              # not on the site: plain text, no link
+        self.assertIn('href="/bibliography"', html)
 
     def test_counts_match_the_site(self):
         c = routes.SITE_COUNTS
         articles = [a for a in routes.wiki.all() if a['type'] == 'article']
-        self.assertEqual(c['wiki_articles'] + c['library_notes'], len(articles))
-        self.assertLessEqual(sum(x['articles'] for x in c['courses']), c['wiki_articles'])
-        self.assertEqual({x['slug'] for x in c['courses']} <= {x['slug'] for x in routes.COURSES}, True)
+        self.assertEqual(c['academic_articles'] + c['library_articles'], len(articles))
+        self.assertLessEqual(sum(x['articles'] for x in c['courses']), c['academic_articles'])
+        self.assertLessEqual({x['slug'] for x in c['courses']}, {x['slug'] for x in routes.COURSES})
         self.assertTrue(c['collections'] and c['wiki_topics'])
 
 
