@@ -15,6 +15,7 @@ import contextlib
 import datetime as dt
 import hashlib
 import io
+import math
 import os
 import shutil
 import stat
@@ -1079,6 +1080,44 @@ class SearchEval(LoaderTest):
             self.assertAlmostEqual(float(got[key][1]), j, places=12, msg=key)
         self.assertEqual(got[('T03', 'judge-a')], (0.0, 0))           # ran, returned nothing: 0, not missing
         self.assertIsNone(got[('T02', 'judge-a')][0])                 # everything graded 0
+
+
+# ---------------------------------------------------------------------------------------------------------
+# The home page's warehouse queries (app/home_stats.sql), on a migrated and loaded database
+# ---------------------------------------------------------------------------------------------------------
+
+class HomeStats(LoaderTest):
+    def test_home_page_queries(self):
+        """Every query in app/home_stats.sql runs, through the app's own fetch (one connection, timeouts
+        set), and gives the figures the loaded fixtures imply."""
+        import_site()                  # without .env, so the app starts no warehouse thread of its own
+        from app import home_stats
+        today = dt.date.today().isoformat()
+        write_ledger(self.repo, [f'{today}\talpha\tprose-1\tagent:test\tchecks\tpass\tnotes',
+                                 f'{today}\tbeta\tprose-1\tagent:test\tchecks\trevise\tnotes'])
+        write_search(self.repo, TOPICAL, KNOWN, LEGACY,
+                     qrels=[('T01', 'alpha', 3, 'judge-a'), ('T01', 'beta', 1, 'judge-a'), ('T02', 'beta', 2, 'judge-b')])
+        self.repo.commit('Ledger and judgments')
+        self.load()
+        rid = add_run({'T01': ['beta', 'alpha'], 'T02': ['beta']})
+
+        f = home_stats.fetch(os.environ['DB_URL'])
+        self.assertEqual(f['git_sha'], self.repo.git('rev-parse', 'HEAD').decode().strip())
+        self.assertIsNotNone(f['as_of'].tzinfo)
+        self.assertEqual(sorted(p['slug'] for p in f['recent']), ['alpha', 'beta'])   # topic pages left out
+        self.assertEqual(f['reviews'], {'current': 1, 'outdated': 0, 'incomplete': 1, 'never reviewed': 1,
+                                        'unknown': 0})
+        self.assertEqual(f['pages_tracked'], 3)
+        self.assertEqual((f['works'], f['works_verified']),
+                         (one("SELECT COUNT(*) FROM bib.work WHERE publication_status = 'active'"), 0))
+        self.assertEqual((f['judgments'], f['judgment_sets']), (3, 2))
+        self.assertEqual(f['run']['run_id'], rid)
+        sets = {s['name']: s for s in f['run']['sets']}
+        ideal = 7 + 1 / math.log2(3)
+        self.assertAlmostEqual(sets['judge-a']['ndcg10'], (1 + 7 / math.log2(3)) / ideal, places=9)
+        self.assertAlmostEqual(sets['judge-a']['j10'], 0.2, places=9)
+        self.assertEqual((sets['judge-b']['ndcg10'], sets['judge-b']['queries']), (1.0, 1))
+        self.assertEqual(sets['judge-b']['judge'], 'Test judge judge-b')
 
 
 def check_revisions(test, repo, revisions):
