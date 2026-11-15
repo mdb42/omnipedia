@@ -193,6 +193,21 @@ comments give the reasons in full.
   returns NULL where the ideal DCG is 0, as `evaluate.py` returns NaN, and carries `dcg10` and
   `ideal_dcg10` beside `ndcg10` and `j10`.
 
+**Loading after every deploy (Nov 15)**
+
+- **Parse and apply are split.** The parse needs git history, which only the deploy job has; the database
+  is reachable only from App Service (GitHub's runners are outside its firewall). The deploy job writes the
+  parse as a snapshot (`tools/db/load.py --snapshot`: one gzipped file, a header line with the commit,
+  parser version and latest migration number, then every stage table's rows), and ships it with the app.
+  The apply half (`app/warehouse_load.py`: staging and the reconciling transaction, unchanged) runs at
+  startup in a background thread. `load.py` locally does both, passing through the same format in memory.
+- **Once per commit, one loader at a time.** A startup does nothing if the commit has a succeeded load;
+  otherwise it takes an application lock (`sp_getapplock`, session-owned, 2 s wait), so one worker of one
+  instance loads and the rest give up; `load.py` takes the same lock (waiting up to ten minutes). Loads
+  left `running` by a killed process are marked failed (`abandoned`) by the next load.
+- **No automatic migrations.** If `meta.schema_migrations` is behind the snapshot's latest migration, the
+  startup load is skipped (logged); after three failed loads of a commit it stops retrying.
+
 ## Acceptance tests (run against a rebuild from the repository)
 
 1. Loading the same commit twice changes nothing.

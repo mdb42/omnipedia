@@ -2,6 +2,7 @@ from app import app
 from app import bibliography as bib
 from app import home_stats
 from app import render_cache
+from app import warehouse_load
 from app.search import SearchIndex
 from app.wiki import Wiki
 import gzip
@@ -77,6 +78,10 @@ SITE_COUNTS['works_cited'] = len(bibliography.works) if bibliography else None
 SITE_COUNTS['works_verified'] = (sum(map(bib.work_is_indexable, bibliography.works.values()))
                                  if bibliography else None)
 warehouse = home_stats.start_from_settings()
+# The warehouse load at startup (app/warehouse_load.py): on App Service, one worker applies the snapshot the
+# deploy shipped, once per commit, in the background; that worker then refreshes its figures at once (the
+# others on their six-hour schedule).
+warehouse_load.start_from_settings(on_success=warehouse.refresh if warehouse.fetcher else None)
 
 
 @app.template_filter('shortdate')

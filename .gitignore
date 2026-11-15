@@ -22,6 +22,11 @@ app/content/.render-cache.json.gz.tmp
 app/content/.search-cache.pickle.gz
 app/content/.search-cache.pickle.gz.tmp
 
+# Warehouse snapshot (the parsed source the site loads into the warehouse at startup), built at deploy
+# (tools/db/load.py --snapshot, app/warehouse_load.py)
+app/content/.warehouse-snapshot.json.gz
+app/content/.warehouse-snapshot.json.gz.tmp
+
 # Git dates of the source files for /sitemap.xml, built at deploy (app/lastmod.py)
 app/content/.lastmod.json
 

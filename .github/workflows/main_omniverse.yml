@@ -39,6 +39,10 @@ jobs:
           python app/lastmod.py
           python -c "from app.render_cache import build; build()"
 
+      # As the deploy job does: the parsed source the site applies to the warehouse at startup (app/warehouse_load.py).
+      - name: Build the warehouse snapshot (parse with git history; no database)
+        run: python tools/db/load.py --snapshot app/content/.warehouse-snapshot.json.gz
+
       - name: Render cache tests (cached pages and index identical to fresh; changed or corrupt caches ignored)
         run: python tools/test_render_cache.py
 
@@ -128,9 +132,10 @@ jobs:
           python tools/bibliography/test_bibliography.py
           python tools/bibliography/test_lookup.py
 
-      - name: Page lock and warehouse tests (every page has a permanent id; database tests skip without a local server)
+      - name: Page lock and warehouse tests (every page has a permanent id; the snapshot and startup load; database tests skip without a local server)
         run: |
           python tools/db/test_page_lock.py
+          python tools/db/test_snapshot.py
           python tools/db/test_load.py
           python tools/db/test_home_stats.py
 
@@ -160,20 +165,25 @@ jobs:
           if [ "$head" = "${{ github.sha }}" ]; then echo "deploy=yes" >> "$GITHUB_OUTPUT"; else echo "a newer commit is on main; skipping"; echo "deploy=no" >> "$GITHUB_OUTPUT"; fi
 
       # Startup takes pages and the search index from these caches when they match (app/render_cache.py),
-      # instead of rendering and indexing every page in each worker. Built before tools/ is removed.
+      # instead of rendering and indexing every page in each worker. The warehouse snapshot is the parse the
+      # site applies to Azure SQL at startup, once per commit (app/warehouse_load.py): the parse needs git
+      # history and the runners cannot reach the database, while the site can. Built before tools/ and .git go.
       - uses: actions/setup-python@v5
         if: steps.newest.outputs.deploy == 'yes'
         with:
           python-version: '3.11'
           cache: 'pip'
 
-      - name: Build the page dates (sitemap lastmod) and the render and search caches
+      - name: Build the page dates (sitemap lastmod), the render and search caches and the warehouse snapshot
         if: steps.newest.outputs.deploy == 'yes'
         run: |
           pip install -r requirements.txt
           python app/lastmod.py
           python -c "from app.render_cache import build; build()"
+          # The build job already failed on a snapshot that cannot be built; here a failure only skips the load.
+          python tools/db/load.py --snapshot app/content/.warehouse-snapshot.json.gz || { echo "::warning::no warehouse snapshot: the site will not load the warehouse"; rm -f app/content/.warehouse-snapshot.json.gz; }
           ls -l app/content/.lastmod.json app/content/.render-cache.json.gz app/content/.search-cache.pickle.gz
+          ls -l app/content/.warehouse-snapshot.json.gz || true
           find . -name __pycache__ -type d -prune -exec rm -rf {} +
 
       - name: Leave out what the site does not need (tools/ and git metadata)
