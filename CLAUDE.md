@@ -76,6 +76,13 @@ Personal site (Flask) hosted on Azure App Service as `Omniverse`.
   - JSON API for assistants (the user's chatbot): `/api/search?q=&section=&limit=` (pages with their
     best passages) and `/api/page/<slug>?offset=&max_chars=` (a page section by section), described
     for tool use at `/openapi.json`; `/privacy` covers it. Keep the schema in `app/routes.py` in step.
+  - Crawlers and agents (`app/crawlers.py`): `/robots.txt` (all welcome; search, API and bulk files
+    disallowed), `/sitemap.xml` (every public page and indexable work, `<lastmod>` from git dates that
+    `app/lastmod.py` writes to the gitignored `app/content/.lastmod.json` in CI and deploy; no file, no
+    dates), `/llms.txt`. Text is CC BY 4.0 (footer, llms.txt). Bulk export: `tools/storage/export_dump.py`
+    (pages as JSONL, bibliography as BibLaTeX and CSL-JSON, manifest, README) into `tools/storage/out/`;
+    `--upload` sends it to the `datasets` blob container, only with the user's approval; then set
+    `BULK_DOWNLOAD_URL` in `app/crawlers.py`. Tests: `tools/test_crawlers.py`.
   - Search: `app/search.py` builds a fielded positional index from the wiki at startup and ranks
     with BM25F (stemmer in `app/porter.py`, query language and parser in `app/query.py`).
     `/search` serves results; `/search-index.json` exports precomputed weights for the instant

@@ -20,7 +20,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # Full history: app/lastmod.py dates each page by its last commit (a shallow clone gives no dates).
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
@@ -31,8 +34,10 @@ jobs:
         run: pip install -r requirements.txt
 
       # As the deploy job does, so the tests below run the app as deployed (pages from the cache).
-      - name: Build the render and search caches (app/render_cache.py)
-        run: python -c "from app.render_cache import build; build()"
+      - name: Build the page dates for the sitemap and the render and search caches (app/lastmod.py, app/render_cache.py)
+        run: |
+          python app/lastmod.py
+          python -c "from app.render_cache import build; build()"
 
       - name: Render cache tests (cached pages and index identical to fresh; changed or corrupt caches ignored)
         run: python tools/test_render_cache.py
@@ -45,6 +50,7 @@ jobs:
           c = app.test_client()
           assert bibliography is not None, 'the bibliography failed to build'
           pages = ['/', '/academics', '/wiki/', '/library', '/contact', '/privacy', '/stats', '/openapi.json']
+          pages += ['/robots.txt', '/sitemap.xml', '/llms.txt']
           pages += ['/bibliography', '/bibliography.bib', '/api/bibliography', '/api/bibliography?q=manning&type=book']
           pages += ['/bibliography/' + w for w in bibliography.works]
           pages += ['/api/work/' + w for w in list(bibliography.works)[:50]]
@@ -87,6 +93,9 @@ jobs:
           print('wiki static files over 1 MB (rasterize dense artists in the figure script):', heavy)
           assert not heavy
           "
+
+      - name: Crawler tests (robots.txt rules, sitemap.xml complete and valid, llms.txt, bulk export built locally, never uploaded)
+        run: python tools/test_crawlers.py
 
       - name: Article text check (no tabs or control characters, which signal a mangled LaTeX escape)
         run: |
@@ -140,6 +149,8 @@ jobs:
       # The deploy checks out the tested commit itself (no build artifact: artifact storage has a quota,
       # which blocked a deploy on 2026-11-15).
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # app/lastmod.py needs the history
 
       - name: Deploy only the newest commit of main
         id: newest
@@ -156,12 +167,13 @@ jobs:
           python-version: '3.11'
           cache: 'pip'
 
-      - name: Build the render and search caches
+      - name: Build the page dates (sitemap lastmod) and the render and search caches
         if: steps.newest.outputs.deploy == 'yes'
         run: |
           pip install -r requirements.txt
+          python app/lastmod.py
           python -c "from app.render_cache import build; build()"
-          ls -l app/content/.render-cache.json.gz app/content/.search-cache.pickle.gz
+          ls -l app/content/.lastmod.json app/content/.render-cache.json.gz app/content/.search-cache.pickle.gz
           find . -name __pycache__ -type d -prune -exec rm -rf {} +
 
       - name: Leave out what the site does not need (tools/ and git metadata)
