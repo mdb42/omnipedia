@@ -150,7 +150,7 @@ The results should be read with the limits of the experiment in mind:
 - **One small, old collection.** Cranfield is 1,400 abstracts in one technical field, and its queries are unusually long and well formed. Results on web pages, news, or short keyword queries can differ.
 - **One text processing pipeline.** Different stop lists, stemmers, or tokenizers would change every number, though usually not the ordering of models.
 - **Default settings.** Each model was run largely with standard settings. A model tuned more carefully may close or widen a gap.
-- **No modern methods.** [[learning-to-rank|Learned rankers]] and neural models, which exceed all four on collections they are trained for, are outside the course and this comparison.
+- **No modern methods.** [[learning-to-rank|Learned rankers]] and neural models, which exceed all four on collections they are trained for, are outside this comparison.
 
 ## What we have learned
 
