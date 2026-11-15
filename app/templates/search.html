@@ -36,6 +36,8 @@
             {% if results.total %}
                 {{ results.total }} result{{ '' if results.total == 1 else 's' }}
                 {% if results.total > results.hits|length %}(showing the top {{ results.hits|length }}){% endif %}
+                {% set folded = results.hits|length - groups|length %}
+                {% if folded %}<span class="search-grouped">· {{ folded }} collection page{{ '' if folded == 1 else 's' }} shown as an “in:” line under {{ 'its' if folded == 1 else 'their' }} first listed result</span>{% endif %}
             {% else %}
                 No articles match <strong>{{ q }}</strong>.
             {% endif %}
@@ -43,12 +45,15 @@
             <a class="search-about" href="{{ url_for('library_article', slug='how-this-search-works') }}">How this search works</a>
         </p>
         <ol class="search-results">
-            {% for hit in results.hits %}
+            {% for g in groups %}{% set hit = g.hit %}
             <li class="search-result">
                 <a class="search-result-title" href="{{ hit.url }}">{{ hit.title }}</a>
                 {% if hit.type == 'topic' %}<span class="tag tag-accent">topic</span>{% endif %}
                 <div class="search-result-url">{{ hit.url }}</div>
                 <p class="search-snippet">{{ hit.snippet }}</p>
+                {% for c in g.in %}
+                <p class="search-in">in: <a href="{{ c.hit.url }}">{{ c.hit.title }}</a>{% if c.more %}<span class="search-in-more"> · +{{ c.more }} more from this collection below</span>{% endif %}</p>
+                {% endfor %}
             </li>
             {% endfor %}
         </ol>

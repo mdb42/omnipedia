@@ -165,6 +165,7 @@ class SearchIndex:
                     pos += 1
                 lengths[f].append(pos)
         self.N = len(self.docs)
+        self.members = collection_members(articles)
         self.length = lengths
         self.avg = {f: (sum(lengths[f]) / self.N) or 1.0 for f in FIELDS}
         self.df = {t: len(p) for t, p in self.postings.items()}
@@ -358,6 +359,19 @@ class SearchIndex:
         out['ms'] = round((time.perf_counter() - t0) * 1000, 2)
         return out
 
+    def title_match(self, terms, doc):
+        """The title holds every query term (the condition for title_bonus)."""
+        return bool(terms) and set(terms) <= self.docs[doc]['title_terms']
+
+    def group(self, results):
+        """A search() result's hits as displayed: see group_hits. Returns
+        [{'hit': hit, 'in': [{'hit': landing hit, 'more': n}, ...]}, ...]."""
+        hits, terms = results['hits'], results['terms']
+        by_doc = {h['doc']: h for h in hits}
+        keep = {h['doc'] for h in hits if self.title_match(terms, h['doc'])}
+        return [{'hit': by_doc[d], 'in': [{'hit': by_doc[c], 'more': n} for c, n in grouped]}
+                for d, grouped in group_hits([h['doc'] for h in hits], self.members, keep)]
+
     def passages(self, doc, terms, k=2, width=1200):
         """The k passages (sections under one heading) of a document that hold
         the most distinct query terms, as dicts with heading, anchor and text.
@@ -420,6 +434,8 @@ class SearchIndex:
             'greek': GREEK,
             'docs': [[d['slug'], d['title'], d['type'], d['summary'], d['url']] for d in self.docs],
             'titleTerms': [sorted(term_ids[t] for t in d['title_terms'] if t in term_ids) for d in self.docs],
+            # Topic landing pages and the pages they list, for grouping (group_hits).
+            'members': {str(c): sorted(m) for c, m in sorted(self.members.items())},
             'postings': postings,
             'words': words,
         }
@@ -526,6 +542,50 @@ class SearchIndex:
             if len(text) < width // 2 and best + 1 < len(sents):
                 text += ' ' + sents[best + 1]
         return highlight(trim(text, want, width), want)
+
+
+def collection_members(articles):
+    """{doc number of each topic landing page (type: topic): set of doc numbers
+    of the pages it lists}. A page is listed by a landing page that [[links]]
+    to it or that it names as its `topic:`. Landing pages are never members:
+    one never folds under another (group_hits)."""
+    num = {a['slug']: i for i, a in enumerate(articles)}
+    landing = {i for i, a in enumerate(articles) if a.get('type', 'article') == 'topic'}
+    members = {i: set() for i in landing}
+    for i, a in enumerate(articles):
+        if i in landing:
+            members[i] |= {num[s] for s in a.get('links', ()) if s in num and num[s] not in landing}
+        elif a.get('topic') in num and num[a['topic']] in landing:
+            members[num[a['topic']]].add(i)
+    return members
+
+
+def group_hits(ranked, members, keep=()):
+    """Group a page of ranked results for display; the ranking is unchanged.
+
+    ranked: doc numbers in rank order (one results page). members: as from
+    collection_members. A landing page that has at least one of its listed
+    pages on the same results page is not shown as a result of its own: it is
+    attached, as a line "in: <title>", to the first (highest-ranked) of those
+    pages, with the number of its other listed pages on the results page. A
+    landing page with none of them stays an ordinary result, and so does one
+    in keep (the pages whose title holds every query term: a search for
+    "web crawling" is a search for that landing page, not for its articles).
+
+    Returns [(doc, [(landing, more), ...]), ...] for the shown results in rank
+    order; each one's landing pages are in their own rank order. Mirrored by
+    groupHits in app/static/js/search-core.js (tools/search/test_parity.py)."""
+    attached = defaultdict(list)
+    folded = set()
+    for d in ranked:
+        listed = members.get(d)
+        if not listed or d in keep:
+            continue
+        here = [x for x in ranked if x in listed]
+        if here:
+            attached[here[0]].append((d, len(here) - 1))
+            folded.add(d)
+    return [(d, attached.get(d, [])) for d in ranked if d not in folded]
 
 
 def _bigrams(word):

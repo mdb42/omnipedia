@@ -117,6 +117,46 @@ check("split suggestion", s.search("kmeans")["suggestion"] == "k means")
 check("pagernak", slugs("pagernak")[:1] == ["pagerank"])
 check("known word untouched", s.search("pagerank")["suggestion"] is None)
 
+# --- grouping for display: landing pages under their listed pages (ranking unchanged)
+from app.search import collection_members, group_hits
+toy = [{"slug": "hub", "type": "topic", "links": {"a", "b", "other-hub", "missing"}},
+       {"slug": "a"}, {"slug": "b"}, {"slug": "c", "topic": "hub"}, {"slug": "d"},
+       {"slug": "other-hub", "type": "topic", "links": {"d"}},
+       {"slug": "empty-hub", "type": "topic", "links": set()},
+       {"slug": "e", "topic": "a"}]          # topic: names a page that is not a landing page
+HUB, A, B, C, D, OTHER, EMPTY, E = range(8)
+m = collection_members(toy)
+check("members: links and topic:", m[HUB] == {A, B, C})
+check("members: no landing page, no unknown slug", OTHER not in m[HUB] and m[OTHER] == {D} and m[EMPTY] == set())
+check("members: only landing pages have them", set(m) == {HUB, OTHER, EMPTY})
+check("group: landing page above its pages folds under the first",
+      group_hits([HUB, D, B, A], m) == [(D, []), (B, [(HUB, 1)]), (A, [])])
+check("group: landing page below its page", group_hits([C, HUB], m) == [(C, [(HUB, 0)])])
+check("group: landing page alone stays a result", group_hits([HUB, D, E], m) == [(HUB, []), (D, []), (E, [])])
+check("group: empty landing page stays", group_hits([EMPTY, A], m) == [(EMPTY, []), (A, [])])
+check("group: two landing pages on one article, in rank order",
+      group_hits([OTHER, HUB, D], {**m, HUB: {A, D}}) == [(D, [(OTHER, 0), (HUB, 0)])])
+check("group: landing pages never fold under each other", group_hits([HUB, OTHER], m) == [(HUB, []), (OTHER, [])])
+check("group: a kept landing page (title match) stays a result",
+      group_hits([HUB, A, B], m, keep={HUB}) == [(HUB, []), (A, []), (B, [])])
+check("group: keep has no effect on other pages", group_hits([A, HUB], m, keep={A}) == [(A, [(HUB, 0)])])
+check("group: no landing pages, unchanged", group_hits([A, B, C], m) == [(A, []), (B, []), (C, [])])
+check("group: every input doc appears once", sorted([d for d, ins in group_hits([HUB, A, OTHER, D, B], m)]
+      + [c for _, ins in group_hits([HUB, A, OTHER, D, B], m) for c, _ in ins]) == sorted([HUB, A, OTHER, D, B]))
+# On the site: the library hub is shown under a reading note, ranking untouched.
+q = "reward hacking generalize deception evaluator manipulation misaligned behavior"
+r = s.search(q)
+g = s.group(r)
+check("site: hub ranks in the top 20", "anthropic-research" in [h["slug"] for h in r["hits"]])
+check("site: hub folded under a listed note", "anthropic-research" not in [x["hit"]["slug"] for x in g]
+      and any(c["hit"]["slug"] == "anthropic-research" for x in g for c in x["in"]))
+check("site: grouping keeps rank order", [x["hit"]["slug"] for x in g]
+      == [h["slug"] for h in r["hits"] if h["slug"] not in {c["hit"]["slug"] for x in g for c in x["in"]}])
+check("site: a landing page searched by its title stays a result",
+      [x["hit"]["slug"] for x in s.group(s.search("web crawling"))][:1] == ["web-crawling"])
+check("site: every landing page member list is real",
+      all(s.docs[c]["type"] == "topic" and all(s.docs[d]["type"] != "topic" for d in ms) for c, ms in s.members.items()))
+
 # --- every article is first for its own title
 for a in wiki.all():
     if slugs(a["title"])[:1] != [a["slug"]]:

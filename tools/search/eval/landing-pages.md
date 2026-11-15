@@ -127,6 +127,15 @@ topic targets is a library collection page, and skim nDCG@10 on held is slightly
 Removing the course-page losses leaves the second cause above: the judges count the hub as relevant,
 so taking it out of the top 10 costs about as much as the notes that replace it gain.
 
+## Follow-up: grouping in the display (shipped)
+
+The ranking stays the baseline's. On a results page (and in the instant results), a landing page that has
+one of its listed pages (a `[[link]]` in its body, or a page whose `topic:` names it) on the same page is shown
+as an "in: <title>" line under the first of them, with the count of its other listed pages there
+(`group_hits` in `app/search.py`, `Index.group` in `search-core.js`, checked identical by
+`test_parity.py`). A landing page whose title holds every query term (a search for "web crawling") stays an
+ordinary result. The evaluation measures are unaffected: they read the ranking, not the display.
+
 ## If it is revisited
 
 - The export for instant results (`/search-index.json`) needs no change for a new field: it holds the
