@@ -15,3 +15,9 @@ tools/analysis/out-*/
 # Bibliography lookup cache and report (tools/bibliography/lookup.py)
 tools/bibliography/cache/
 tools/bibliography/out/
+
+# Render cache, built at deploy (app/render_cache.py)
+app/content/.render-cache.json.gz
+app/content/.render-cache.json.gz.tmp
+app/content/.search-cache.pickle.gz
+app/content/.search-cache.pickle.gz.tmp

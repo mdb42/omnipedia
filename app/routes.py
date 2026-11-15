@@ -1,6 +1,7 @@
 from app import app
 from app import bibliography as bib
 from app import home_stats
+from app import render_cache
 from app.search import SearchIndex
 from app.wiki import Wiki
 import gzip
@@ -13,9 +14,9 @@ from flask import Response, abort, jsonify, redirect, render_template, request, 
 from markupsafe import Markup
 
 wiki = Wiki()
-search_index = SearchIndex(wiki.all())
-_INDEX_JSON = json.dumps(search_index.export(), separators=(',', ':'), ensure_ascii=False).encode('utf-8')
-_INDEX_GZ = gzip.compress(_INDEX_JSON, 9)
+search_index = SearchIndex(wiki.all(), cache=render_cache.SEARCH_CACHE_PATH)
+_INDEX_JSON = search_index.export_json()
+_INDEX_GZ = search_index.export_gz()
 INDEX_VERSION = hashlib.sha256(_INDEX_JSON).hexdigest()[:12]
 # Built after the search index, so the links it adds to References sections
 # never reach search. None if the build failed: pages are then served unlinked.
