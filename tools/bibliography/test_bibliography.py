@@ -183,6 +183,23 @@ class Overrides(unittest.TestCase):
             self.build_with({'aliases': {'x': 'no-such-work'}})
         with self.assertRaises(ValueError):
             self.build_with({'entries': {'no-such-page:0000000000': {'year': 2000}}})
+        with self.assertRaises(ValueError):
+            self.build_with({'verified': {'no-such-work': {'source': 'https://example.org'}}})
+        with self.assertRaises(ValueError):  # a check by hand must name its source
+            self.build_with({'verified': {'manning-2008-introduction-information-retrieval': {'reason': 'x'}}})
+
+    def test_verified_by_hand(self):
+        """A reviewed check wins over the lookup: the work shows verified, is indexable, and names its source."""
+        for wid, v in B.load_json(B.OVERRIDES).get('verified', {}).items():
+            w = bib.works[bib.aliases.get(wid, wid)]
+            self.assertEqual(w['verification'], 'verified', wid)
+            self.assertTrue(B.work_is_indexable(w), wid)
+            self.assertEqual(w['lookup']['method'], 'review', wid)
+            self.assertTrue(v.get('source', '').startswith('http'), wid)
+        wid = 'levenshtein-1966-binary-codes-capable-correcting-deletions-insertions'
+        page = client.get(f'/bibliography/{wid}').get_data(as_text=True)
+        self.assertIn('checked by hand', page)
+        self.assertIn('nist.gov/dads', page)
 
 
 class FailSoft(unittest.TestCase):

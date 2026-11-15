@@ -70,7 +70,7 @@ The brief notes that a lower coding share is expected in higher-adoption countri
 
 ## References
 
-- McCrory, P. (2026, March 31). *How Australia Uses Claude: Findings from the Anthropic Economic Index*. Anthropic. https://www.anthropic.com/research/how-australia-uses-claude. The citation block on the page gives the URL https://www.anthropic.com/research/australia-brief-economic-index-march-2026.
+- McCrory, P. (2026, March 31). *How Australia Uses Claude: Findings from the Anthropic Economic Index*. Anthropic. https://www.anthropic.com/research/how-australia-uses-claude. The citation block on the page gives another address, ending `/research/australia-brief-economic-index-march-2026`, which returns 404 (checked 14 November 2026); the address above is the working one.
 - Massenkoff, M., Lyubich, E., McCrory, P., Appel, R., and Heller, R. (2026, March 24). *Anthropic Economic Index report: Learning curves*, with appendix. Anthropic. https://www.anthropic.com/research/economic-index-march-2026-report.
 - Anthropic (2026). EconomicIndex dataset, releases of 15 January 2026 (13 to 20 November 2025) and 24 March 2026 (5 to 12 February 2026), Claude.ai files. https://huggingface.co/datasets/Anthropic/EconomicIndex.
 - Data sources named in the Figure 3 caption: Anthropic Economic Index, February 2026; Australian Bureau of Statistics, Estimated Resident Population, June quarter 2025; ABS, Australian National Accounts: State Accounts, 2024–25.

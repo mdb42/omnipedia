@@ -916,12 +916,20 @@ def report(records, bib, client, budget_before, budget_after, path):
              'standards the indexes do not hold; the rest may be citation errors.'),
             ('needs-review', 'Needs review (non-website works)', 'A record with the title was found, but the year '
              'or author differs, or the identifier record is only similar.')):
-        ids = sorted((wid for wid, r in records.items() if r['status'] == status and (status == 'mismatch' or nonweb(wid))),
+        ids = sorted((wid for wid, r in records.items() if r['status'] == status and (status == 'mismatch' or nonweb(wid))
+                      and not B.reviewed_by_hand(works[wid])),
                      key=lambda wid: (not library(wid), wid))
         lines += [f'## {title} ({len(ids)}; {sum(map(library, ids))} cited by library notes)', '', blurb, '']
         for wid in ids:
             lines += item(wid)
         lines.append('')
+    reviewed = sorted(wid for wid in records if wid in works and B.reviewed_by_hand(works[wid]))
+    lines += [f'## Verified by hand ({len(reviewed)})', '',
+              'Checked against the source because the indexes miss or misdate them ("verified" in overrides.json); '
+              "the site shows them as verified. The lookup status is the index's.", '']
+    for wid in reviewed:
+        lines.append(f"- **{wid}** (lookup: {records[wid]['status']}): {B.reviewed_by_hand(works[wid])['source']}")
+    lines.append('')
     dead = sorted(wid for wid, r in records.items() if r['status'] == 'url-dead')
     lines += [f'## Dead URLs ({len(dead)})', '']
     for wid in dead:

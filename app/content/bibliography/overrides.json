@@ -3,28 +3,362 @@
     "Reviewed decisions about the bibliography that the parser cannot make (app/bibliography.py, apply_overrides).",
     "Keys starting with an underscore are ignored. Every decision states its source (a DOI, a URL, the work itself) and a reason.",
     "Pages keep whatever they say; the canonical record is what the work page and BibTeX show.",
-    "An unknown id fails the build, so a stale override cannot linger unnoticed."
+    "An unknown id fails the build, so a stale override cannot linger unnoticed.",
+    "verified: works checked by hand against the named source because the open indexes miss or misdate them; they show as verified whatever the lookup found."
   ],
   "_example": {
     "merge": [
-      {"ids": ["eiben-2003-introduction-evolutionary-computing", "eiben-2015-introduction-evolutionary-computing"],
-       "into": "eiben-2015-introduction-evolutionary-computing",
-       "source": "https://doi.org/10.1007/978-3-662-44874-8", "reason": "Example only: the same book cited under two years."}
+      {
+        "ids": [
+          "eiben-2003-introduction-evolutionary-computing",
+          "eiben-2015-introduction-evolutionary-computing"
+        ],
+        "into": "eiben-2015-introduction-evolutionary-computing",
+        "source": "https://doi.org/10.1007/978-3-662-44874-8",
+        "reason": "Example only: the same book cited under two years."
+      }
     ],
     "split": [
-      {"id": "smith-2020-example-title", "match": "Workshop version", "new_id": "smith-2020-example-title-workshop",
-       "source": "https://example.org", "reason": "Example only: a workshop paper and its journal version share a title."}
+      {
+        "id": "smith-2020-example-title",
+        "match": "Workshop version",
+        "new_id": "smith-2020-example-title-workshop",
+        "source": "https://example.org",
+        "reason": "Example only: a workshop paper and its journal version share a title."
+      }
     ],
     "fields": {
       "manning-2008-introduction-information-retrieval": {
         "container": "Cambridge University Press",
-        "source": "https://nlp.stanford.edu/IR-book/", "reason": "Example only: publisher as printed on the book."
+        "source": "https://nlp.stanford.edu/IR-book/",
+        "reason": "Example only: publisher as printed on the book."
       }
     },
-    "aliases": {"an-old-published-id": "its-current-id"}
+    "aliases": {
+      "an-old-published-id": "its-current-id"
+    },
+    "verified": {
+      "smith-2020-example-title": {
+        "source": "https://example.org/the-publisher-page",
+        "reason": "Example only: the index has a reprint under another year.",
+        "checked": "2026-11-14"
+      }
+    }
   },
   "merge": [],
   "split": [],
-  "fields": {},
-  "aliases": {}
+  "fields": {
+    "he-2024-understanding-minimising-outlier-features-transformer-training": {
+      "container": "Advances in Neural Information Processing Systems 37 (NeurIPS 2024)",
+      "container_type": "proceedings",
+      "source": "https://proceedings.neurips.cc/paper_files/paper/2024/hash/986292a930c3692168b177a770025ab3-Abstract-Conference.html",
+      "reason": "cited as the NeurIPS 2024 paper (the parser read the arXiv id as a preprint)"
+    }
+  },
+  "aliases": {
+    "o-dwyer-2026-minimal-model-forest-after-neutral-theory": "schwartz-2026-minimal-model-forest-after-neutral-theory",
+    "the-metr-study-of-experienced-open-source-developers-2025-newsletter-article-cited-67-pull-request": "becker-2025-measuring-impact-early-2025-ai-experienced"
+  },
+  "verified": {
+    "angeline-1996-investigation-into-sensitivity-genetic-programming-frequency": {
+      "source": "https://doi.org/10.7551/mitpress/3242.003.0006",
+      "reason": "Genetic Programming 1996 (MIT Press), pp. 21-29; the record lists no authors",
+      "checked": "2026-11-14"
+    },
+    "armbrust-2021-lakehouse-new-generation-open-platforms-that": {
+      "source": "https://www.cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf",
+      "reason": "the CIDR 2021 paper itself; the index lists the authors out of order",
+      "checked": "2026-11-14"
+    },
+    "baydin-2018-automatic-differentiation-machine-learning-survey": {
+      "source": "https://jmlr.org/papers/v18/17-468.html",
+      "reason": "JMLR 18, 2018, as cited; the index found the 2015 preprint",
+      "checked": "2026-11-14"
+    },
+    "bergstra-2012-random-search-hyper-parameter-optimization": {
+      "source": "https://jmlr.org/papers/v13/bergstra12a.html",
+      "reason": "JMLR 13, 281-305, 2012, as cited; the index record has no year",
+      "checked": "2026-11-14"
+    },
+    "blei-2007-supervised-topic-models": {
+      "source": "https://papers.nips.cc/paper_files/paper/2007/hash/d56b9fc4b0f1be8871f5e1c40c0067e7-Abstract.html",
+      "reason": "NIPS 2007, Blei and McAuliffe, as cited; the index found the 2010 arXiv upload",
+      "checked": "2026-11-14"
+    },
+    "box-1982-this-week-s-citation-classic-non": {
+      "source": "https://garfield.library.upenn.edu/classics1982/A1982MX29400001.pdf",
+      "reason": "the Citation Classic itself (Current Contents, number 4, 1982); the index found the 1953 Biometrika paper it discusses",
+      "checked": "2026-11-14"
+    },
+    "breiman-1984-classification-regression-trees": {
+      "source": "https://doi.org/10.1201/9781315139470",
+      "reason": "the index holds a later reprint or e-book edition under another year (the publisher page gives copyright 1984)",
+      "checked": "2026-11-14"
+    },
+    "broder-1997-resemblance-containment-documents": {
+      "source": "https://doi.org/10.1109/sequen.1997.666900",
+      "reason": "Compression and Complexity of SEQUENCES 1997, pp. 21-29, as cited; OpenAlex misdates it 2002",
+      "checked": "2026-11-14"
+    },
+    "chamberlin-1974-sequel-structured-english-query-language": {
+      "source": "https://research.ibm.com/publications/sequel-a-struciured-english-query-language",
+      "reason": "IBM Research's record dates the paper to SIGFIDET 1974 (1 May 1974); the DOI's registered metadata (10.1145/800296.811515) misdates the proceedings 1976, so the page's 1974 stands",
+      "checked": "2026-11-14"
+    },
+    "chambers-1983-graphical-methods-data-analysis": {
+      "source": "https://doi.org/10.1201/9781351072304",
+      "reason": "the index holds a later reprint or e-book edition under another year (the publisher page gives copyright 1983)",
+      "checked": "2026-11-14"
+    },
+    "chan-2019-lenia-biology-artificial-life": {
+      "source": "https://doi.org/10.25088/complexsystems.28.3.251",
+      "reason": "Complex Systems 28(3), 251-286, 2019; the index lists an affiliation (\"Hong Kong\") as first author",
+      "checked": "2026-11-14"
+    },
+    "conrad-nd-miller-rabin-test": {
+      "source": "https://kconrad.math.uconn.edu/blurbs/ugradnumthy/millerrabin.pdf",
+      "reason": "the expository note itself, undated as cited",
+      "checked": "2026-11-14"
+    },
+    "dean-2004-mapreduce-simplified-data-processing-large-clusters": {
+      "source": "https://www.usenix.org/conference/osdi-04/mapreduce-simplified-data-processing-large-clusters",
+      "reason": "the OSDI 2004 paper, as cited; the index found the 2008 Communications of the ACM version",
+      "checked": "2026-11-14"
+    },
+    "fagan-1975-nomogram-bayes-s-theorem-letter": {
+      "source": "https://doi.org/10.1056/NEJM197507312930513",
+      "reason": "NEJM 293(5), 257, 31 July 1975, as cited",
+      "checked": "2026-11-14"
+    },
+    "fielding-2022-http-semantics": {
+      "source": "https://doi.org/10.17487/rfc9110",
+      "reason": "RFC 9110, June 2022, Fielding, Nottingham and Reschke (as editors)",
+      "checked": "2026-11-14"
+    },
+    "gnedenko-1954-limit-distributions-sums-independent-random-variables": {
+      "source": "https://doi.org/10.2307/2281234",
+      "reason": "the index's record is a book review, which lists the reviewer first (JASA, 1955, of the Addison-Wesley translation)",
+      "checked": "2026-11-14"
+    },
+    "grefenstette-1985-proceedings-first-international-conference-genetic-algorithms": {
+      "source": "https://doi.org/10.4324/9781315799674",
+      "reason": "the index holds a later reprint or e-book edition under another year (the publisher page gives copyright 1985)",
+      "checked": "2026-11-14"
+    },
+    "grefenstette-1989-how-genetic-algorithms-work-critical-look": {
+      "source": "https://openalex.org/W1496027058",
+      "reason": "the same paper (ICGA 1989); the index misspells the first author \"Greffenstette\"",
+      "checked": "2026-11-14"
+    },
+    "grinstead-1997-introduction-probability": {
+      "source": "https://math.dartmouth.edu/~prob/prob/prob.pdf",
+      "reason": "the AMS book itself (free edition); the index matched another book's chapter",
+      "checked": "2026-11-14"
+    },
+    "haimes-1971-bicriterion-formulation-problems-integrated-system-identification": {
+      "source": "https://doi.org/10.1109/tsmc.1971.4308298",
+      "reason": "IEEE Trans. SMC, July 1971, same title; OpenAlex names a wrong first author",
+      "checked": "2026-11-14"
+    },
+    "hansen-1996-adapting-arbitrary-normal-mutation-distributions-evolution": {
+      "source": "https://doi.org/10.1109/icec.1996.542381",
+      "reason": "the DOI record is the cited paper; OpenAlex dates the IEEE proceedings 2002, the year they were digitized",
+      "checked": "2026-11-14"
+    },
+    "hardle-1991-smoothing-techniques-implementation-s": {
+      "source": "https://doi.org/10.1007/978-1-4612-4432-5",
+      "reason": "Springer, 1991, per the DOI record; OpenAlex dates it 2011",
+      "checked": "2026-11-14"
+    },
+    "hastie-2009-elements-statistical-learning-data-mining-inference": {
+      "source": "https://doi.org/10.1007/978-0-387-84858-7",
+      "reason": "the 2nd edition, Springer, 2009, per the DOI record; OpenAlex dates a later printing 2013",
+      "checked": "2026-11-14"
+    },
+    "he-2024-understanding-minimising-outlier-features-transformer-training": {
+      "source": "https://proceedings.neurips.cc/paper_files/paper/2024/hash/986292a930c3692168b177a770025ab3-Abstract-Conference.html",
+      "reason": "the NeurIPS 2024 version of record is titled \"...in Transformer Training\", as cited; both arXiv versions (v1, May 2024; v2, the camera-ready, November 2024) are titled \"...in Neural Network Training\"",
+      "checked": "2026-11-14"
+    },
+    "hoffman-2010-online-learning-latent-dirichlet-allocation": {
+      "source": "https://papers.nips.cc/paper_files/paper/2010/hash/71f6278d140af599e06ad9bf1ba03cb0-Abstract.html",
+      "reason": "NIPS 2010, as cited; the index record has no year",
+      "checked": "2026-11-14"
+    },
+    "hofmann-1999-probabilistic-latent-semantic-analysis": {
+      "source": "https://arxiv.org/abs/1301.6705",
+      "reason": "the UAI 1999 paper (the 2013 arXiv upload says \"Appears in ... UAI1999\")",
+      "checked": "2026-11-14"
+    },
+    "horn-1994-niched-pareto-genetic-algorithm-multiobjective-optimization": {
+      "source": "https://doi.org/10.1109/icec.1994.350037",
+      "reason": "the DOI record is the cited paper; OpenAlex dates the IEEE proceedings 2002, the year they were digitized",
+      "checked": "2026-11-14"
+    },
+    "hunter-2012-matplotlib": {
+      "source": "https://aosabook.org/en/v2/matplotlib.html",
+      "reason": "chapter 11 of The Architecture of Open Source Applications, Volume II (A. Brown and G. Wilson, eds., Lulu, 2012), by John Hunter and Michael Droettboom, as cited; the index matched an unrelated 2025 Apress chapter",
+      "checked": "2026-11-14"
+    },
+    "iglewicz-1993-how-detect-handle-outliers": {
+      "source": "https://doi.org/10.1080/00401706.1994.10485810",
+      "reason": "the index's record is a book review, which lists the reviewer first (Technometrics, 1994)",
+      "checked": "2026-11-14"
+    },
+    "joines-1994-use-non-stationary-penalty-functions-solve": {
+      "source": "https://doi.org/10.1109/icec.1994.349995",
+      "reason": "the DOI record is the cited paper; OpenAlex dates the IEEE proceedings 2002, the year they were digitized",
+      "checked": "2026-11-14"
+    },
+    "kinnear-1994-fitness-landscapes-difficulty-genetic-programming": {
+      "source": "https://doi.org/10.1109/icec.1994.350026",
+      "reason": "the DOI record is the cited paper; OpenAlex dates the IEEE proceedings 2002, the year they were digitized",
+      "checked": "2026-11-14"
+    },
+    "langdon-1999-evolution-size-shape": {
+      "source": "https://doi.org/10.7551/mitpress/1110.003.0012",
+      "reason": "Advances in Genetic Programming 3 (MIT Press, 1999); the record lists no authors",
+      "checked": "2026-11-14"
+    },
+    "levenshtein-1966-binary-codes-capable-correcting-deletions-insertions": {
+      "source": "https://www.nist.gov/dads/HTML/Levenshtein.html",
+      "reason": "NIST DADS gives the English translation as Soviet Physics Doklady 10(8):707-710, 1966, as cited; the Russian original is Doklady Akademii Nauk SSSR 163(4):845-848, 1965 (https://www.mathnet.ru/eng/dan31411)",
+      "checked": "2026-11-14"
+    },
+    "lotka-1925-elements-physical-biology": {
+      "source": "https://doi.org/10.2307/2965538",
+      "reason": "the index's record is a book review, which lists the reviewer first (JASA, 1925)",
+      "checked": "2026-11-14"
+    },
+    "lourenco-2003-iterated-local-search": {
+      "source": "https://doi.org/10.1007/0-306-48056-5_11",
+      "reason": "the chapter, pp. 320-353, of Handbook of Metaheuristics (Glover and Kochenberger, eds., 2003, https://doi.org/10.1007/b101874); the index found the 2000 working paper",
+      "checked": "2026-11-14"
+    },
+    "martello-1990-knapsack-problems-algorithms-computer-implementations": {
+      "source": "https://doi.org/10.1057/jors.1991.99",
+      "reason": "the index's record is a book review, which lists the reviewer first (J. Operational Research Society, 1991)",
+      "checked": "2026-11-14"
+    },
+    "martin-1991-large-step-markov-chains-traveling-salesman": {
+      "source": "https://www.complex-systems.com/abstracts/v05_i03_a03/",
+      "reason": "the journal's page: Complex Systems 5(3), same title and authors",
+      "checked": "2026-11-14"
+    },
+    "miller-2008-cartesian-genetic-programming-tutorial": {
+      "source": "https://doi.org/10.1145/1388969.1389075",
+      "reason": "GECCO 2008 companion, pp. 2701-2726, Miller and Harding, as cited",
+      "checked": "2026-11-14"
+    },
+    "mitchell-1997-machine-learning": {
+      "source": "https://www.cs.cmu.edu/~tom/mlbook.html",
+      "reason": "the author's page for the book (McGraw-Hill, 1997); the index matched another book of the same title",
+      "checked": "2026-11-14"
+    },
+    "moriarty-2016-pkcs-1-rsa-cryptography-specifications-version": {
+      "source": "https://doi.org/10.17487/RFC8017",
+      "reason": "RFC 8017, November 2016, same title and authors",
+      "checked": "2026-11-14"
+    },
+    "newman-2010-automatic-evaluation-topic-coherence": {
+      "source": "https://aclanthology.org/N10-1012/",
+      "reason": "NAACL-HLT 2010, pp. 100-108, as cited; the index record has no year",
+      "checked": "2026-11-14"
+    },
+    "o-connor-nd-sun-zi": {
+      "source": "https://mathshistory.st-andrews.ac.uk/Biographies/Sun_Zi/",
+      "reason": "the MacTutor biography itself; the index matched an encyclopedia entry of the same name",
+      "checked": "2026-11-14"
+    },
+    "perkis-1994-stack-based-genetic-programming": {
+      "source": "https://doi.org/10.1109/icec.1994.350025",
+      "reason": "the DOI record is the cited paper; OpenAlex dates the IEEE proceedings 2002, the year they were digitized",
+      "checked": "2026-11-14"
+    },
+    "poli-2000-why-schema-theorem-is-correct-also": {
+      "source": "https://doi.org/10.1109/cec.2000.870336",
+      "reason": "the DOI record is the cited paper; OpenAlex dates the CEC 2000 proceedings 2002, the year they were digitized",
+      "checked": "2026-11-14"
+    },
+    "polya-1920-uber-den-zentralen-grenzwertsatz-der-wahrscheinlichkeitsrechnung": {
+      "source": "https://doi.org/10.1007/BF01206525",
+      "reason": "Mathematische Zeitschrift 8, 171-181, 1920, as cited",
+      "checked": "2026-11-14"
+    },
+    "russell-2020-artificial-intelligence-modern-approach": {
+      "source": "https://aima.cs.berkeley.edu/",
+      "reason": "the 4th edition (2020), as cited; the index found the 1995 first edition",
+      "checked": "2026-11-14"
+    },
+    "schaffer-1992-combinations-genetic-algorithms-neural-networks-survey": {
+      "source": "https://doi.org/10.1109/cogann.1992.273950",
+      "reason": "the DOI record is the cited paper; OpenAlex dates the COGANN-92 proceedings 2002, the year they were digitized",
+      "checked": "2026-11-14"
+    },
+    "schwefel-1981-numerical-optimization-computer-models": {
+      "source": "https://doi.org/10.1016/0378-4754(82)90117-3",
+      "reason": "the index's record is a book review (Mathematics and Computers in Simulation, 1982)",
+      "checked": "2026-11-14"
+    },
+    "schwefel-1991-parallel-problem-solving-from-nature-1st": {
+      "source": "https://doi.org/10.1007/bfb0029723",
+      "reason": "LNCS 496, Springer, 1991, Schwefel and Männer as editors",
+      "checked": "2026-11-14"
+    },
+    "sosic-1991-3-000-000-queens-less-than": {
+      "source": "https://doi.org/10.1145/122319.122325",
+      "reason": "ACM SIGART Bulletin 2(2), 22-24, 1991, as cited",
+      "checked": "2026-11-14"
+    },
+    "strauss-2026-what-does-anthropic-s-latest-economic": {
+      "source": "https://doi.org/10.59350/x8ber-ftn70",
+      "reason": "the post (21 January 2026), by Ilan Strauss; the index lists the blog as first author",
+      "checked": "2026-11-14"
+    },
+    "strehl-2002-cluster-ensembles-knowledge-reuse-framework-combining": {
+      "source": "https://www.jmlr.org/papers/v3/strehl02a.html",
+      "reason": "JMLR 3(Dec):583-617, 2002, Strehl and Ghosh, as cited",
+      "checked": "2026-11-14"
+    },
+    "sutton-2018-reinforcement-learning-introduction": {
+      "source": "http://incompleteideas.net/book/the-book-2nd.html",
+      "reason": "the authors' page for the 2nd edition (2018); the index found a review of the 1998 first edition",
+      "checked": "2026-11-14"
+    },
+    "thakur-2021-beir-heterogeneous-benchmark-zero-shot-evaluation": {
+      "source": "https://datasets-benchmarks-proceedings.neurips.cc/paper/2021/hash/65b9eea6e1cc6bb9f0cd2a47751a186f-Abstract-round2.html",
+      "reason": "NeurIPS Datasets and Benchmarks 2021 (round 2), same title and five authors; also arXiv:2104.08663",
+      "checked": "2026-11-14"
+    },
+    "tufte-1983-visual-display-quantitative-information": {
+      "source": "https://www.edwardtufte.com/book/the-visual-display-of-quantitative-information/",
+      "reason": "the author's page for the book (Graphics Press, 1983)",
+      "checked": "2026-11-14"
+    },
+    "tukey-1977-exploratory-data-analysis": {
+      "source": "https://doi.org/10.2307/2529486",
+      "reason": "the index's record is a book review, which lists the reviewer first (Biometrics, 1977)",
+      "checked": "2026-11-14"
+    },
+    "van-buuren-2018-flexible-imputation-missing-data": {
+      "source": "https://doi.org/10.1201/9780429492259",
+      "reason": "the 2nd edition (2018), as cited; the index found the 2012 first edition",
+      "checked": "2026-11-14"
+    },
+    "van-rijsbergen-1979-information-retrieval": {
+      "source": "https://www.dcs.gla.ac.uk/Keith/Preface.html",
+      "reason": "the author's online 2nd edition (Butterworths, 1979); the index matched an unrelated chapter",
+      "checked": "2026-11-14"
+    },
+    "voorhees-2005-trec-experiment-evaluation-information-retrieval": {
+      "source": "https://doi.org/10.1002/asi.20583",
+      "reason": "the index's record is a book review, which lists the reviewer first (JASIST, 2007)",
+      "checked": "2026-11-14"
+    },
+    "wierstra-2014-natural-evolution-strategies": {
+      "source": "https://jmlr.org/papers/v15/wierstra14a.html",
+      "reason": "JMLR 15, 949-980, 2014, as cited; the index found the 2008 CEC paper of the same title",
+      "checked": "2026-11-14"
+    }
+  }
 }

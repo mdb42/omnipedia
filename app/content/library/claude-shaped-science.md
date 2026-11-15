@@ -91,5 +91,5 @@ Schwartz expects progress through the familiar loop of data and questions, "sped
 - BootLoops website, overview, "The manuscripts" page and the web summaries on biodiversity, population genetics and the Watson integral. https://www.bootloops.ai, read 13 November 2026.
 - BootLoops repository at commit 66b680ce742e654cfe86da4f072a69061fe182b1. https://github.com/BootLoops-ai/bootloops
 - Schwartz, M., Andrews, I., & Shapiro, J. M. (2026). *An LLM Workflow That Reproduces, Improves, and Extends Published Economics Research*. NBER Working Paper 35782. https://doi.org/10.3386/w35782. Version dated 23 September 2026; abstract, introduction, methods and Section 3.1 read.
-- O'Dwyer, J. P., & Schwartz, M. D. (2026). *A minimal model of a forest after neutral theory*. bioRxiv, posted 27 October 2026. https://doi.org/10.64898/2026.10.22.760759. Abstract, acknowledgments, funding and author contributions read.
+- Schwartz, M. D., & O'Dwyer, J. P. (2026). *A minimal model of a forest after neutral theory*. bioRxiv, posted 27 October 2026. https://doi.org/10.64898/2026.10.22.760759. Abstract, acknowledgments, funding and author contributions read.
 - AccStack. https://accstack.org, read 13 November 2026.

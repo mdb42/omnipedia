@@ -2291,6 +2291,13 @@
     "problems": [],
     "kind": "reference"
    }
+  },
+  {
+   "category": "note_several_works_dated",
+   "raw": "The METR study of experienced open-source developers (July 2025) and the newsletter article cited for the 67% pull-request figure are cited in the post and were not read for this note.",
+   "expected": {
+    "kind": "note"
+   }
   }
  ]
 }
