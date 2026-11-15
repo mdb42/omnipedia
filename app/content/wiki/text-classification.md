@@ -35,6 +35,10 @@ Here is the route. First we set up the problem and watch a three-word rule hold 
 - [[classification-evaluation|Evaluating classifiers]]: how good is a classifier, and how do we avoid fooling ourselves? Per-class precision and recall, micro- and macro-averaging computed on Reuters, the decision threshold and the precision-recall trade-off, confusion matrices, baselines, cross-validation, and why a classifier must be tested on documents it was not trained on.
 - [[vector-space-classification|Vector space classification]]: can a document be classified by the documents it resembles? Rocchio and k nearest neighbors, their decision regions in an interactive two-dimensional example, a comparison with Naive Bayes on Reuters, and linear classifiers and the bias-variance trade-off.
 
+### Classification applied to ranking
+
+- [[learning-to-rank|Learning to rank]]: can a ranking function be learned from relevance judgments instead of designed? The textbook's two-feature classifier, pointwise, pairwise and listwise training (RankNet, LambdaRank, LambdaMART, ListNet), and an experiment on Cranfield in which four learned combinations of eight features barely improve on BM25.
+
 ### A project
 
 - [[goodreads-rating-prediction|Predicting star ratings from review text]]: the Goodreads project, its results, and what I would change.

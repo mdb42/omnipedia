@@ -31,6 +31,7 @@ tools/figures/, which run with a Python that has matplotlib:
     python prf_detail.py          # pseudo-relevance-feedback: query 2 trace, per-query, grid, query 134
     python lm_example.py          # language-models-for-retrieval: Example 12.3, query 185, smoothing grids
     python qe_example.py          # query-expansion: association thesaurus, global expansion, RM3
+    python ltr_example.py         # learning-to-rank: features, four linear rankers, 30 cross-validation runs
 
 Related scripts outside this directory: ../feedback/rocchio2d.py (the two-term Rocchio and Ide
 example, no data needed) and ../search/ (BM25F worked example, and BM25F traced on the site's own

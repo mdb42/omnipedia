@@ -350,6 +350,7 @@
     "latent-dirichlet-allocation": {"uid": "39230f0c-f44f-4ee1-8b15-760aaa8f6215"},
     "latent-semantic-indexing": {"uid": "29fecf4f-f0fc-46c8-9c71-7095549ef12a"},
     "learning-from-repeated-data": {"uid": "c3dcf8b1-bb8f-4ed4-92d9-62a93f4bb478"},
+    "learning-to-rank": {"uid": "e5ad2a94-5c6b-43a8-8cf1-7af5053c01ab"},
     "likelihood-ratios-for-diagnostic-tests": {"uid": "17548159-5944-481e-863d-654ec363754c"},
     "limits-of-the-evolutionary-metaphor": {"uid": "559b9228-1fdb-461f-88f6-2db08690b329"},
     "linear-regression-assumptions": {"uid": "0af0c267-25a1-4148-8d08-23613ebd3be4"},
