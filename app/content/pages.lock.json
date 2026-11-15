@@ -483,6 +483,7 @@
     "python-data-types": {"uid": "30db26d4-17f7-489e-bf29-3c52c15f009a"},
     "python-functions": {"uid": "e3f1e567-00e1-4fb4-b699-58b419990260"},
     "python-packages-for-data-science": {"uid": "785b7ce2-d335-4983-a2db-aea757876add"},
+    "query-expansion": {"uid": "c4077784-9d55-48d8-9103-a3bfa37c75cc"},
     "question-decomposition-improves-faithfulness": {"uid": "f4733c66-a28f-4dae-82db-b271604d3c47"},
     "quotient-rings": {"uid": "e200e0bb-a664-449b-be71-ad61c5597bff"},
     "raising-the-bar-on-swe-bench-verified-with-claude-3-5-sonnet": {"uid": "e6a45356-f34b-48d6-a984-9e0aca07ad68"},

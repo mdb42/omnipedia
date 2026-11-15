@@ -42,6 +42,7 @@ A thread runs through all of these models. Each introduces an assumption it know
 
 - [[relevance-feedback|Relevance feedback]]: how can a searcher's judgments of a few results become a better query? Rocchio and Ide drawn in two dimensions, the Robertson–Spärck Jones weight re-estimated on a real query, expansion terms chosen by offer weight, and fair evaluation on the residual collection over all of Cranfield.
 - [[pseudo-relevance-feedback|Pseudo-relevance feedback]]: what if the system assumes its own top results are relevant? Query 180's expansion recovered without a searcher, query 185 slightly harmed, gains and losses over all of Cranfield grouped by how good the first ranking was, tuning on held-out queries, and query drift traced on a real failure.
+- [[query-expansion|Query expansion]]: can a query gain the words it is missing before anything is retrieved? Interactive and automatic expansion, thesauri and query logs, an association thesaurus built from Cranfield that gains nothing on held-out queries, and relevance models (RM3), which do.
 
 ### In practice
 
