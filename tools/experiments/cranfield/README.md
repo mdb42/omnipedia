@@ -29,6 +29,7 @@ tools/figures/, which run with a Python that has matplotlib:
     python compare_detail.py      # comparing-ranking-models: PR curves, per-query AP, CI, query 17
     python feedback_detail.py     # relevance-feedback: query 180 RSJ trace, Ide/Rocchio variants, expansion
     python prf_detail.py          # pseudo-relevance-feedback: query 2 trace, per-query, grid, query 134
+    python lm_example.py          # language-models-for-retrieval: Example 12.3, query 185, smoothing grids
 
 Related scripts outside this directory: ../feedback/rocchio2d.py (the two-term Rocchio and Ide
 example, no data needed) and ../search/ (BM25F worked example, and BM25F traced on the site's own

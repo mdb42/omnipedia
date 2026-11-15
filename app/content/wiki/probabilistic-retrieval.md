@@ -16,6 +16,7 @@ Here is the route. First comes the probability the derivations need, and the [[p
 - The [[two-poisson-model|2-Poisson model]] explains why the effect of term frequency should level off.
 - [[okapi-bm25|Okapi BM25]] builds that saturation, together with document length normalization, into a ranking function. It has remained a standard baseline for three decades.
 - [[inference-network-model|Bayesian inference networks]] take a different route. They represent a query's structure (its phrases, alternatives and weighted concepts) as a network through which evidence is combined.
+- [[language-models-for-retrieval|Language models]] rank by a different probability: that of the document's own word distribution generating the query.
 
 Finally, the topic turns to relevance information supplied by a user or guessed by the system, and to implementing and comparing the models.
 
@@ -35,6 +36,7 @@ A thread runs through all of these models. Each introduces an assumption it know
 - [[okapi-bm25|Okapi BM25]]: how can term counts and document length enter the BIM's weight without the 2-Poisson model's hidden parameters? The formula built in four steps, its saturation and length curves, query 185 scored by hand with the ties broken, and an interactive demo of $k_1$ and $b$.
 - [[bm25f|BM25F]]: how should a word in a title count compared with the same word in the body? Why adding per-field BM25 scores breaks saturation, the formula that combines fields first, and a trace on this site's own search index.
 - [[inference-network-model|Bayesian inference networks]]: can a probabilistic model take a structured query, with required words and weighted concepts? Operators derived from link matrices, INQUERY's term beliefs, and query 185 propagated through the network in two formulations.
+- [[language-models-for-retrieval|Language models for retrieval]]: can documents be ranked by how likely each is to have produced the query? The query likelihood model, why it needs smoothing, Jelinek-Mercer and Dirichlet smoothing derived into an IDF-like weight and a length penalty, query 185 scored by hand, and an experiment in which query likelihood trails BM25 on Cranfield.
 
 ### Using relevance information
 
@@ -49,7 +51,6 @@ A thread runs through all of these models. Each introduces an assumption it know
 ## Related topics
 
 - [[vector-space-model|The vector space model]], whose TF-IDF weighting the BIM explains in probabilistic terms.
-- [[language-models-for-retrieval|Language models for retrieval]], which rank by the probability of generating the query rather than the probability of relevance.
 - [[naive-bayes|Naive Bayes classification]], which relies on the same conditional independence assumption as the BIM.
 - [[retrieval-evaluation|Retrieval evaluation]], which supplies the measures used to compare the models.
 
