@@ -21,3 +21,9 @@ app/content/.render-cache.json.gz
 app/content/.render-cache.json.gz.tmp
 app/content/.search-cache.pickle.gz
 app/content/.search-cache.pickle.gz.tmp
+
+# Git dates of the source files for /sitemap.xml, built at deploy (app/lastmod.py)
+app/content/.lastmod.json
+
+# Bulk export (tools/storage/export_dump.py)
+tools/storage/out/

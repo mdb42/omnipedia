@@ -1,0 +1,170 @@
+"""For crawlers and agents: /robots.txt, /sitemap.xml and /llms.txt.
+
+Crawlers, AI crawlers included, are welcome to the content. robots.txt keeps them out only of what is an
+infinite or bulky space: search results (any query is a URL), the JSON API, the search index export, the
+full BibLaTeX file and the bibliography's filtered and paged listings. Bibliography work pages stay
+crawlable; unverified ones carry their own noindex meta (app/bibliography.py, work_is_indexable).
+
+The sitemap lists every public page with <lastmod> from app/lastmod.py (git dates computed at deploy);
+a page without a known date has no <lastmod>.
+"""
+from xml.sax.saxutils import escape
+
+from flask import Response
+
+from app import app
+from app import bibliography as bib
+from app import lastmod
+from app.routes import COURSES, SITE, bibliography, wiki
+
+# The bulk download (tools/storage/export_dump.py), once it is published; None until then.
+BULK_DOWNLOAD_URL = None
+LICENSE_URL = 'https://creativecommons.org/licenses/by/4.0/'
+
+# Paths no crawler needs (prefix matches, as robots.txt reads them).
+DISALLOW = (
+    '/search',             # HTML search results: every query is a URL
+    '/search-index.json',  # the browser's copy of the search index
+    '/api/',               # JSON API, for assistants that call it directly
+    '/bibliography.bib',   # every work as one BibLaTeX file
+    '/bibliography?',      # the bibliography filtered, sorted and paged (each work has its own page)
+    '/bibliography/*.bib$',  # one work as BibLaTeX: the same record as its page
+)
+
+_DATES = lastmod.load()
+SITEMAP_LIMIT = 50000  # URLs per sitemap file (sitemaps.org); the site has far fewer
+
+
+def _date(*paths):
+    found = [_DATES[p] for p in paths if p in _DATES]
+    return max(found) if found else None
+
+
+def sitemap_entries():
+    """[(absolute URL, lastmod or None)] for every public page."""
+    t = 'app/templates/'
+    pages = [('/', _date(t + 'index.html')),
+             ('/academics', _date(t + 'academics/index.html')),
+             ('/wiki/', _date(t + 'wiki/index.html')),
+             ('/library', _date(t + 'library/index.html')),
+             ('/bibliography', _date(t + 'bibliography/index.html')),
+             ('/stats', _date(t + 'stats.html')),
+             ('/privacy', _date(t + 'privacy.html')),
+             ('/contact', _date(t + 'contact.html'))]
+    pages += [(f"/academics/{c['slug']}", _date(f"{t}academics/{c['slug']}.html", t + 'academics/_course.html'))
+              for c in COURSES]
+    articles = sorted(wiki.articles.values(), key=lambda a: a['url'])
+    pages += [(a['url'], _date(lastmod.source_path(a))) for a in articles]
+    if bibliography is not None:
+        # A work page is made from the References sections of the pages citing it.
+        pages += [(f"/bibliography/{w['id']}",
+                   _date(*(lastmod.source_path(wiki.get(s)) for s in w['citing_pages'] if wiki.get(s))))
+                  for w in sorted(bibliography.works.values(), key=lambda w: w['id'])
+                  if bib.work_is_indexable(w)]
+    return [(SITE + path, date) for path, date in pages]
+
+
+def sitemap_xml(entries):
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for url, date in entries:
+        lines.append(f'<url><loc>{escape(url)}</loc>' + (f'<lastmod>{date}</lastmod>' if date else '') + '</url>')
+    lines.append('</urlset>')
+    return '\n'.join(lines) + '\n'
+
+
+_SITEMAP = sitemap_xml(sitemap_entries()[:SITEMAP_LIMIT]).encode('utf-8')
+assert len(_SITEMAP) < 50 * 1024 * 1024, 'sitemap over 50 MB: split it with a sitemap index'
+
+
+def _bulk_line():
+    if BULK_DOWNLOAD_URL:
+        return f'Bulk download (every page as JSON Lines, the bibliography as BibLaTeX and CSL-JSON): {BULK_DOWNLOAD_URL}'
+    return 'A bulk download of every page is planned; it is not published yet.'
+
+
+ROBOTS = '\n'.join([
+    '# omnipedia.tech: crawlers and AI agents are welcome to the content.',
+    f"# Text is licensed CC BY 4.0 ({LICENSE_URL}) unless noted; credit omnipedia.tech. Quotations remain their authors'.",
+    f'# Site guide for language models: {SITE}/llms.txt',
+    f'# JSON API (search, read pages section by section, bibliography): {SITE}/openapi.json',
+    '# ' + _bulk_line(),
+    '# The paths below are search results, API calls and bulk files, not pages.',
+    '',
+    'User-agent: *',
+    *(f'Disallow: {p}' for p in DISALLOW),
+    'Allow: /',
+    '',
+    f'Sitemap: {SITE}/sitemap.xml',
+    '',
+])
+
+
+def _count(section, kind=None):
+    return sum(1 for a in wiki.articles.values() if a['section'] == section and (kind is None or a['type'] == kind))
+
+
+LLMS = '\n'.join([
+    '# omnipedia.tech',
+    '',
+    '> A personal research site: course wiki articles on information retrieval, evolutionary computing, '
+    'applied statistics and abstract algebra; a library of reading notes on machine learning research, '
+    'mostly papers from Anthropic; and a bibliography of every work the pages cite.',
+    '',
+    'Some content is AI-generated. Each page\'s review status is tracked; coverage is on the statistics page. '
+    'Every page lists its references; bibliography records say whether each work was verified against an '
+    'open index.',
+    '',
+    f"License: text is [CC BY 4.0]({LICENSE_URL}) unless noted; credit omnipedia.tech and link the page. "
+    "Quotations and figures from cited works remain their authors'; bibliography metadata is factual.",
+    '',
+    '## Content',
+    '',
+    f'- [Academics]({SITE}/academics): the courses, each with a topic outline linking to the wiki',
+    f'- [Wiki]({SITE}/wiki/): {_count("wiki")} course articles and topic pages',
+    f'- [Library]({SITE}/library): {_count("library")} reading notes and collection pages',
+    f'- [Bibliography]({SITE}/bibliography): every cited work, with the pages citing it',
+    f'- [Statistics]({SITE}/stats): counts, review coverage and search evaluation',
+    f'- [Sitemap]({SITE}/sitemap.xml): every page with its last-modified date',
+    '',
+    '## API',
+    '',
+    f'- [OpenAPI description]({SITE}/openapi.json): the JSON API for tool use',
+    f'- [Search]({SITE}/api/search?q=pagerank): `/api/search?q=&section=wiki|library&limit=` returns ranked '
+    'pages with their best passages',
+    f'- [Read a page]({SITE}/api/page/pagerank): `/api/page/<slug>?offset=&max_chars=` returns a page section by '
+    'section; the slug is the last part of its URL',
+    f'- [Bibliography]({SITE}/api/bibliography): `/api/bibliography` lists works; `/api/work/<id>` gives one with '
+    'CSL-JSON and BibLaTeX',
+    '',
+    '## Bulk download',
+    '',
+    '- ' + _bulk_line(),
+    '',
+    '## Optional',
+    '',
+    f'- [Privacy]({SITE}/privacy): what the API and the site record',
+    f'- [Contact]({SITE}/contact)',
+    '',
+])
+
+
+def _text(body):
+    resp = Response(body, mimetype='text/plain')
+    resp.headers['Content-Type'] = 'text/plain; charset=utf-8'
+    return resp
+
+
+@app.route('/robots.txt')
+def robots_txt():
+    return _text(ROBOTS)
+
+
+@app.route('/llms.txt')
+def llms_txt():
+    return _text(LLMS)
+
+
+@app.route('/sitemap.xml')
+def sitemap():
+    return Response(_SITEMAP, mimetype='application/xml')

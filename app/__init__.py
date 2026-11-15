@@ -21,3 +21,4 @@ def create_app():
 app = create_app()
 
 from . import routes  # noqa: E402, F401
+from . import crawlers  # noqa: E402, F401
