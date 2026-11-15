@@ -1,9 +1,10 @@
-"""Figures for the home page's statistics section.
+"""Figures for the home page's counts and the statistics page (/stats).
 
 Two sources:
 
-* `content_counts` counts the pages the site has loaded (app/wiki.py): wiki articles by course, topics,
-  library notes by collection. No database; always available.
+* `content_counts` counts the pages the site has loaded (app/wiki.py): academic articles (the wiki
+  section) by course, topics, library articles by collection. No database; always available. The
+  works cited come from the bibliography app/bibliography.py builds at startup, also in memory.
 * `Warehouse` keeps figures from the Azure SQL warehouse (tools/db): recently changed pages, review
   coverage, the bibliography's verification, search evaluation, and when the warehouse last loaded.
   The queries are in home_stats.sql.
@@ -11,7 +12,7 @@ Two sources:
 The site never queries the database during a request. A background thread fetches every warehouse
 figure in one connection when the app starts and again every six hours, and requests read the cached
 result. Without the connection setting, or when a fetch fails, there are no warehouse figures and the
-home page leaves that part out; a failed refresh keeps the last good figures (they carry their own
+statistics page leaves that part out; a failed refresh keeps the last good figures (they carry their own
 "as of" date). Each gunicorn worker keeps its own cache.
 """
 import logging
@@ -55,12 +56,12 @@ def content_counts(articles, courses):
     collections = sorted((t for t in topic_of.values() if t['section'] == 'library'),
                          key=lambda t: (t['order'], t['title'].lower()))
     return {
-        'wiki_articles': sum(1 for a in pages if a['section'] == 'wiki' and a['type'] == 'article'),
+        'academic_articles': sum(1 for a in pages if a['section'] == 'wiki' and a['type'] == 'article'),
         'wiki_topics': wiki_topics,
         'courses': [{'slug': c['slug'], 'code': c['code'], 'articles': by_course[c['slug']]}
                     for c in courses if by_course[c['slug']]],
-        'library_notes': sum(1 for a in pages if a['section'] == 'library' and a['type'] == 'article'),
-        'collections': [{'slug': t['slug'], 'title': t['title'], 'notes': by_collection[t['slug']]}
+        'library_articles': sum(1 for a in pages if a['section'] == 'library' and a['type'] == 'article'),
+        'collections': [{'slug': t['slug'], 'title': t['title'], 'articles': by_collection[t['slug']]}
                         for t in collections],
     }
 
@@ -133,9 +134,9 @@ def figures(run):
 # nDCG@10 is shown only for a set that has judged most of the run's top ten. Below that, unjudged pages
 # count as grade 0 and the figure is a lower bound, not comparable with a set that judged nearly everything.
 MIN_J10 = 0.9
-# How the home page names judgment sets that it mentions only by their count of judgments.
-SET_LABELS = {'mdb': 'owner', 'claude-sonnet-5-5-full': 'full-read calibration',
-              'claude-sonnet-5-5-skim': 'skim'}
+# How the statistics page names judgment sets (any other set by its name).
+SET_LABELS = {'mdb': 'owner', 'claude-sonnet-5-5-full': 'model judges, full-read calibration',
+              'claude-sonnet-5-5-skim': 'model judges, skim protocol'}
 
 
 def _run(rows):
@@ -145,7 +146,8 @@ def _run(rows):
     for r in rows:
         ndcg = None if r['ndcg10'] is None else float(r['ndcg10'])
         j10 = None if r['j10'] is None else float(r['j10'])
-        sets.append({'name': r['judgment_set'], 'judge': r['judge'], 'queries': int(r['queries']),
+        sets.append({'name': r['judgment_set'], 'label': SET_LABELS.get(r['judgment_set'], r['judgment_set']),
+                     'judge': r['judge'], 'queries': int(r['queries']),
                      'ndcg10': ndcg, 'j10': j10,
                      'comparable': ndcg is not None and j10 is not None and j10 >= MIN_J10})
     return {'run_id': first['run_id'], 'ranker': first['ranker'], 'date': _utc(first['finished_at']),
@@ -191,9 +193,9 @@ class Warehouse:
         start = time.perf_counter()
         try:
             got = self.fetcher()
-        except Exception as e:   # noqa: BLE001 - any failure leaves the home page without these figures
+        except Exception as e:   # noqa: BLE001 - any failure leaves the statistics page without these figures
             if not self._failing:
-                log.warning('home page statistics: warehouse fetch failed (%s); showing site counts only',
+                log.warning('site statistics: warehouse fetch failed (%s); showing site counts only',
                             _describe(e))
             self._failing = True
             return False
@@ -201,7 +203,7 @@ class Warehouse:
             self.figures, self.fetched_at = got, time.time()
             self.last_seconds = time.perf_counter() - start
         if self._failing:
-            log.warning('home page statistics: warehouse fetch succeeded again')
+            log.warning('site statistics: warehouse fetch succeeded again')
         self._failing = False
         return True
 
@@ -212,7 +214,7 @@ class Warehouse:
                 return
 
     def start(self):
-        """Start the refresh thread for this process, once. Called at startup and again by the home page,
+        """Start the refresh thread for this process, once. Called at startup and again by the statistics page,
         so a worker forked after startup (gunicorn --preload) starts its own."""
         if self.fetcher is None:
             return False

@@ -31,7 +31,7 @@ jobs:
           from app.routes import COURSES, wiki, bibliography
           c = app.test_client()
           assert bibliography is not None, 'the bibliography failed to build'
-          pages = ['/', '/academics', '/wiki/', '/library', '/contact', '/privacy', '/openapi.json']
+          pages = ['/', '/academics', '/wiki/', '/library', '/contact', '/privacy', '/stats', '/openapi.json']
           pages += ['/bibliography', '/bibliography.bib', '/api/bibliography', '/api/bibliography?q=manning&type=book']
           pages += ['/bibliography/' + w for w in bibliography.works]
           pages += ['/api/work/' + w for w in list(bibliography.works)[:50]]

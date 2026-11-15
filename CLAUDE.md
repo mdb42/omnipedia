@@ -70,6 +70,9 @@ Personal site (Flask) hosted on Azure App Service as `Omniverse`.
     `wiki-vault/how-to-build-a-gpt.docx` with code in github.com/mdb42/ml-demos (`gpt_text_model/`).
   - Artifacts: parked (not deployed) in `tools/artifacts/` until they get a dedicated full-screen
     presentation; see its README. Read every line of an artifact before adding it.
+  - Statistics: the home page shows three in-memory counts (academic articles, library articles, works
+    cited) linking to `/stats`, which adds per-course and per-collection counts and the warehouse figures
+    (`app/home_stats.py`, cached by a background thread; omitted when the cache is empty).
   - JSON API for assistants (the user's chatbot): `/api/search?q=&section=&limit=` (pages with their
     best passages) and `/api/page/<slug>?offset=&max_chars=` (a page section by section), described
     for tool use at `/openapi.json`; `/privacy` covers it. Keep the schema in `app/routes.py` in step.

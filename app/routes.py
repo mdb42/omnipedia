@@ -69,9 +69,12 @@ COURSES = [
 ]
 COURSES_BY_SLUG = {c['slug']: c for c in COURSES}
 
-# Home page statistics (app/home_stats.py): counts of the loaded pages, fixed while the app runs, and
-# warehouse figures that a background thread refreshes; requests never query the database.
+# Site statistics (app/home_stats.py): counts of the loaded pages and the bibliography, fixed while the app
+# runs, and warehouse figures that a background thread refreshes; requests never query the database.
 SITE_COUNTS = home_stats.content_counts(wiki.articles, COURSES)
+SITE_COUNTS['works_cited'] = len(bibliography.works) if bibliography else None
+SITE_COUNTS['works_verified'] = (sum(map(bib.work_is_indexable, bibliography.works.values()))
+                                 if bibliography else None)
 warehouse = home_stats.start_from_settings()
 
 
@@ -83,8 +86,13 @@ def _shortdate(value):
 
 @app.route('/')
 def index():
+    return render_template('index.html', counts=SITE_COUNTS)
+
+
+@app.route('/stats')
+def stats():
     warehouse.start()   # no-op unless this process has no refresh thread yet (a worker forked after startup)
-    return render_template('index.html', counts=SITE_COUNTS, warehouse=warehouse.get(),
+    return render_template('stats.html', counts=SITE_COUNTS, warehouse=warehouse.get(),
                            live_slugs=wiki.articles)
 
 
