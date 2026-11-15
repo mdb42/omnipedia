@@ -624,14 +624,27 @@ def import_site():
     return app, routes
 
 
+BOOK = ('- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*. '
+        'Cambridge University Press.\n')
+QUEUE_TYPES = ('journal', 'proceedings', 'preprint', 'thesis')   # 0008: papers only
+
+
 def reading_queue_of(bib):
-    return sorted(w['id'] for w in bib.works.values() if len(w['citing_pages']) >= 2 and not w['notes'])
+    """bib.reading_queue (0008) from the module: papers cited by two or more pages that we have no note on."""
+    return sorted(w['id'] for w in bib.works.values()
+                  if len(w['citing_pages']) >= 2 and not w['notes'] and w['container_type'] in QUEUE_TYPES)
+
+
+def reading_queue_ranks(bib):
+    """The queue's (work_key, citing_pages, queue_rank): RANK() by citing pages, most first."""
+    counts = {k: len(bib.works[k]['citing_pages']) for k in reading_queue_of(bib)}
+    return sorted((k, n, 1 + sum(1 for m in counts.values() if m > n)) for k, n in counts.items())
 
 
 class Bibliography(LoaderTest):
     def test_bibliography_matches_the_module(self):
-        self.repo.write('ir-one', REFS)
-        self.repo.write('ir-two', REFS_2)
+        self.repo.write('ir-one', REFS + BOOK)
+        self.repo.write('ir-two', REFS_2 + BOOK)
         self.repo.commit('Add pages with references')
         self.load()
         bib = site_bibliography(self.repo.root)
@@ -645,15 +658,20 @@ class Bibliography(LoaderTest):
         self.assertEqual(rows("""SELECT p.slug, c.ordinal, c.read_status, c.is_note FROM bib.citation c
                                  JOIN content.page p ON p.page_id = c.page_id
                                  WHERE p.slug = 'ir-one' ORDER BY c.ordinal"""),
-                         [('ir-one', 1, None, False), ('ir-one', 2, 'not read', False), ('ir-one', 3, None, True)])
+                         [('ir-one', 1, None, False), ('ir-one', 2, 'not read', False), ('ir-one', 3, None, True),
+                          ('ir-one', 4, None, False)])
         vaswani = [w for w in bib.works.values() if w['arxiv'] == '1706.03762'][0]
         self.assertEqual(rows("""SELECT a.ordinal, a.author FROM bib.work_author a JOIN bib.work w
                                  ON w.work_id = a.work_id WHERE w.work_key = :k ORDER BY a.ordinal""", k=vaswani['id']),
                          [(i, a) for i, a in enumerate(vaswani['authors'], 1)])
-        # Both works are cited by two pages and have no note of ours: both are in the queue.
-        self.assertEqual(rows('SELECT work_key FROM bib.reading_queue ORDER BY work_key'),
-                         [(k,) for k in reading_queue_of(bib)])
+        # All three works are cited by two pages and have no note of ours; the two papers are in the queue,
+        # the textbook is not (0008), and both papers share rank 1.
+        self.assertEqual(rows('SELECT work_key, citing_pages, queue_rank FROM bib.reading_queue ORDER BY work_key'),
+                         reading_queue_ranks(bib))
         self.assertEqual(len(reading_queue_of(bib)), 2)
+        book = [w for w in bib.works.values() if w['container_type'] == 'book'][0]
+        self.assertEqual(len(book['citing_pages']), 2)
+        self.assertNotIn(book['id'], reading_queue_of(bib))
         # A reading note on the arXiv paper (matched through its source's arXiv id) takes it off the queue.
         self.repo.write('attention-note', 'Our notes.\n', section='library', date='2024-01-01',
                         source='https://arxiv.org/pdf/1706.03762v7')
@@ -1125,8 +1143,8 @@ class RealRepository(unittest.TestCase):
         cited_by = dict(rows(f"""SELECT w.work_key, COUNT(DISTINCT c.page_id) FROM bib.citation c {active}
                                  JOIN bib.work w ON w.work_id = c.work_id GROUP BY w.work_key"""))
         self.assertEqual(cited_by, {k: len(w['citing_pages']) for k, w in site.works.items()})
-        self.assertEqual(rows('SELECT work_key FROM bib.reading_queue ORDER BY work_key'),
-                         [(k,) for k in reading_queue_of(site)])
+        self.assertEqual(rows('SELECT work_key, citing_pages, queue_rank FROM bib.reading_queue ORDER BY work_key'),
+                         reading_queue_ranks(site))
 
     def test_9_real_ledger_rows_recoverable_with_no_fabricated_revision(self):
         """Acceptance test 9 on the real ledger: every row is recoverable from the table, and each inferred
