@@ -1180,7 +1180,16 @@ class RealRepository(unittest.TestCase):
         self.assertEqual(one("SELECT COUNT(*) FROM search.query WHERE set_name <> 'topical' AND target_page_id IS NULL"), 0)
         by_set = dict(rows('SELECT s.name, COUNT(*) FROM search.judgment j JOIN search.judgment_set s '
                            'ON s.judgment_set_id = j.judgment_set_id GROUP BY s.name'))
-        self.assertEqual(by_set, {'claude-sonnet-5-5-skim': 1199, 'claude-sonnet-5-5-full': 150})
+        # Expected counts come from qrels.tsv itself, so a new judgment set (e.g. the owner's 'mdb')
+        # does not make this test stale.
+        qrels = (load.REPO / 'tools' / 'search' / 'eval' / 'qrels.tsv').read_text(encoding='utf-8').splitlines()
+        expected = {}
+        for line in qrels[1:]:
+            if line.strip():
+                judge = line.split('\t')[3]
+                expected[judge] = expected.get(judge, 0) + 1
+        self.assertEqual(by_set, expected)
+        self.assertEqual(expected.get('claude-sonnet-5-5-skim'), 1199)
         stats = rows("""SELECT COUNT(*), COUNT(page_id), COUNT(judged_revision_id), COUNT(reason),
                                SUM(CASE WHEN revision_match = 'inferred' THEN 1 ELSE 0 END)
                         FROM search.judgment""")[0]
