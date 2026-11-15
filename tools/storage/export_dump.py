@@ -98,8 +98,8 @@ def readme_text(license_name, counts, built, commit):
 Every page of [omnipedia.tech]({SITE}) and its bibliography, built {built} from commit
 `{commit or 'unknown'}`. {lic}
 
-The site is a personal research site: course wiki articles on information retrieval, evolutionary
-computing, applied statistics and abstract algebra (section `wiki`), a library of reading notes on
+The site is a personal research site: academic articles on information retrieval, evolutionary
+computing, applied statistics and abstract algebra (section `wiki`), library articles on
 machine learning research, mostly papers from Anthropic (section `library`), and a bibliography of
 every work the pages cite. Some content is AI-generated; review coverage is at {SITE}/stats.
 
