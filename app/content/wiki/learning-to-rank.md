@@ -157,7 +157,7 @@ Results:
 | LambdaRank | 0.314 (0.314–0.315) | 0.382 (0.382–0.384) | 128 / 79 | 0.14 |
 | ListNet | 0.315 (0.315–0.316) | 0.385 (0.384–0.386) | 130 / 77 | 0.16 |
 
-IQR is the interquartile range over the 30 fold assignments. The counts and $p$ values are for the first fold assignment, from a paired randomization test on per-query average precision (see [[significance-testing|significance testing]]). Every learned ranker gained about 0.007 to 0.008 in MAP and 0.015 in nDCG@10, and none of the gains was significant. The four training objectives made almost no difference. LambdaRank, the one that weights its gradients by nDCG@10, had the lowest nDCG@10 of the four.
+IQR is the interquartile range over the 30 fold assignments. The counts and $p$ values are for the first fold assignment, from a paired randomization test on per-query average precision (see [[significance-testing|significance testing]]). Every learned ranker gained about 0.007 to 0.008 in MAP and 0.014 to 0.017 in nDCG@10, and none of the gains was significant. The four training objectives made almost no difference. LambdaRank, the one that weights its gradients by nDCG@10, had the lowest nDCG@10 of the four.
 
 **Check your understanding.** The learned rankers combine eight signals, and BM25 is only one of them. Why might they gain so little?
 
@@ -165,7 +165,7 @@ Because the eight signals say nearly the same thing. Seven of them are computed 
 
 ### Reading the weights
 
-Fitted on all 225 queries, the pointwise model's weights were BM25 +2.08, title BM25 +2.17, TF-IDF +1.46, BIM +0.62, proximity +0.56, query likelihood −0.48, coverage −0.57 and length +0.01. RankNet's had the same signs and gave query likelihood −2.01.
+Fitted on all 225 queries, the pointwise model's weights were BM25 +2.08, title BM25 +2.17, TF-IDF +1.46, BIM +0.62, proximity +0.56, query likelihood −0.48, coverage −0.57 and length +0.01. RankNet's had the same signs, except for a small negative weight on length (−0.11), and gave query likelihood −2.01.
 
 It would be tempting to read the negative weight on query likelihood as a finding that the score indicates *non*-relevance. That reading is wrong. Query likelihood alone ranks better than all but three features. Its correlation with BM25 over all candidates is 0.83, and with TF-IDF 0.87. When features are strongly correlated, a linear model can trade weight between them almost freely, and a negative weight on one often corrects for overcounting the evidence the others share. The weights describe the combination, not the value of each feature on its own.
 
