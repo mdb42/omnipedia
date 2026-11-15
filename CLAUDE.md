@@ -2,6 +2,18 @@
 
 Personal site (Flask) hosted on Azure App Service as `Omniverse`.
 
+## Commit trailers (attribution, from 2026-11-15)
+
+Every commit that writes or reviews content or code ends with trailers naming who did it, which the
+History tab will read (publication rule 1 in `docs/site-roadmap.md`):
+
+    Written-by: <model and role, e.g. Claude Opus 5.5 (agent)>
+    Reviewed-by: <model and role>          (one line per reviewer; omit if none)
+    Co-Authored-By: <the usual attribution line>
+
+Name the model that actually did the work (a subagent's model, not the orchestrator's) and say `(owner)`
+for the owner's own work. Commits before this date have no trailers; history built from them says so.
+
 ## Deploys
 
 - **Every push to `main` deploys to production** via `.github/workflows/main_omniverse.yml`.

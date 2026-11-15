@@ -18,7 +18,7 @@ from app import lastmod
 from app.routes import COURSES, SITE, bibliography, wiki
 
 # The bulk download (tools/storage/export_dump.py), once it is published; None until then.
-BULK_DOWNLOAD_URL = None
+BULK_DOWNLOAD_URL = 'https://omnipediastorage0.blob.core.windows.net/datasets/omnipedia/latest/README.md'
 LICENSE_URL = 'https://creativecommons.org/licenses/by/4.0/'
 
 # Paths no crawler needs (prefix matches, as robots.txt reads them).
