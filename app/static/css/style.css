@@ -896,9 +896,10 @@ a:hover { text-decoration: underline; }
     max-width: var(--max-w);
     margin: 3rem auto 0;
     text-align: center;
-    color: var(--text);
-    line-height: 1.9;
+    font-size: 0.8rem;              /* same size and color as the footer */
+    color: var(--text-muted);
 }
+.home-counts p { margin: 0; }
 .stats .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .stats .stats-recent { list-style: none; padding-left: 0; }
 .stats .stats-recent li {
