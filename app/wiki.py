@@ -44,6 +44,8 @@ import markdown
 from markdown.extensions.toc import slugify as toc_slugify
 from markupsafe import Markup
 
+from .static_media import media
+
 CONTENT_DIR = Path(__file__).parent / 'content' / 'wiki'
 SECTIONS = {'wiki': CONTENT_DIR, 'library': Path(__file__).parent / 'content' / 'library'}
 _HEADING = re.compile(r'<h([23]) id="([^"]+)">(.*?)</h\1>', re.S)
@@ -178,12 +180,12 @@ def _shortcode_html(kind, arg, caption, stash, slug, assets):
     if kind == 'figure':
         src = f'wiki/{slug}/{arg}'
         assets.append(src)
-        return f'<figure class="wiki-figure"><img src="/static/{src}" alt="{alt}" loading="lazy">{cap}</figure>'
+        return f'<figure class="wiki-figure"><img src="{media.url(src)}" alt="{alt}" loading="lazy">{cap}</figure>'
     src = f'wiki/demos/{arg}.js'
     assets.append(src)
     return (f'<figure class="wiki-demo"><div class="demo" data-demo="{arg}">'
             '<noscript>This interactive demo needs JavaScript.</noscript></div>'
-            f'{cap}</figure><script src="/static/{src}" defer></script>')
+            f'{cap}</figure><script src="{media.url(src)}" defer></script>')
 
 
 class Wiki:

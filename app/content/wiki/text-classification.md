@@ -16,7 +16,7 @@ Classification belongs in a retrieval course for three reasons:
 - **It shares retrieval's representations.** Documents are bags of terms built by the same [[text-processing-and-indexing|text processing]] and weighted by the same statistics.
 - **It shares retrieval's probability.** Its first major method, **Naive Bayes**, rests on the same conditional independence assumption as the [[binary-independence-model|Binary Independence Model]]. The two are close relatives: one estimates the probability of relevance, the other the probability of a class.
 
-Here is the route. First we set up the problem and watch a three-word rule hold its own against a learner. Then we build Naive Bayes in its two forms and ask why a false assumption works. Next we choose which terms to use and measure how well a classifier does. Finally we classify documents by their position in the vector space. One dataset runs through the unit: Reuters-21578, the news collection the textbook uses, and above all its category *grain*. A final article examines my course project, which used Naive Bayes to predict the star ratings of Goodreads reviews.
+Here is the route. First we set up the problem and watch a three-word rule hold its own against a learner. Then we build Naive Bayes in its two forms and ask why a false assumption works. Next we choose which terms to use and measure how well a classifier does. Then we classify documents by their position in the vector space. Finally we apply classification to ranking itself, learning a ranking function from relevance judgments. One dataset runs through the unit: Reuters-21578, the news collection the textbook uses, and above all its category *grain*. A final article examines my course project, which used Naive Bayes to predict the star ratings of Goodreads reviews.
 
 ## Articles
 
@@ -34,6 +34,10 @@ Here is the route. First we set up the problem and watch a three-word rule hold 
 - [[feature-selection|Feature selection]]: which terms should a classifier use? Mutual information, the χ² statistic, and frequency, worked by hand on Reuters counts, with experiments showing why mutual information suits the multinomial model poorly.
 - [[classification-evaluation|Evaluating classifiers]]: how good is a classifier, and how do we avoid fooling ourselves? Per-class precision and recall, micro- and macro-averaging computed on Reuters, the decision threshold and the precision-recall trade-off, confusion matrices, baselines, cross-validation, and why a classifier must be tested on documents it was not trained on.
 - [[vector-space-classification|Vector space classification]]: can a document be classified by the documents it resembles? Rocchio and k nearest neighbors, their decision regions in an interactive two-dimensional example, a comparison with Naive Bayes on Reuters, and linear classifiers and the bias-variance trade-off.
+
+### Classification applied to ranking
+
+- [[learning-to-rank|Learning to rank]]: can a ranking function be learned from relevance judgments instead of designed? The textbook's two-feature classifier, pointwise, pairwise and listwise training (RankNet, LambdaRank, LambdaMART, ListNet), and an experiment on Cranfield in which four learned combinations of eight features barely improve on BM25.
 
 ### A project
 

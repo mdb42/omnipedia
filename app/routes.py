@@ -1,5 +1,6 @@
 from app import app
 from app import bibliography as bib
+from app import home_stats
 from app.search import SearchIndex
 from app.wiki import Wiki
 import gzip
@@ -68,10 +69,23 @@ COURSES = [
 ]
 COURSES_BY_SLUG = {c['slug']: c for c in COURSES}
 
+# Home page statistics (app/home_stats.py): counts of the loaded pages, fixed while the app runs, and
+# warehouse figures that a background thread refreshes; requests never query the database.
+SITE_COUNTS = home_stats.content_counts(wiki.articles, COURSES)
+warehouse = home_stats.start_from_settings()
+
+
+@app.template_filter('shortdate')
+def _shortdate(value):
+    """A date as 'Nov 5, 2026' (strftime's day without a leading zero differs between platforms)."""
+    return f'{value:%b} {value.day}, {value.year}'
+
 
 @app.route('/')
 def index():
-    return render_template('index.html')
+    warehouse.start()   # no-op unless this process has no refresh thread yet (a worker forked after startup)
+    return render_template('index.html', counts=SITE_COUNTS, warehouse=warehouse.get(),
+                           live_slugs=wiki.articles)
 
 
 @app.route('/academics')

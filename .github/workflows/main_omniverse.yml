@@ -110,6 +110,10 @@ jobs:
         run: |
           python tools/db/test_page_lock.py
           python tools/db/test_load.py
+          python tools/db/test_home_stats.py
+
+      - name: Static media tests (blob or /static URL choice; manifest hashes against local files, stale entries reported)
+        run: python tools/storage/test_static_media.py
 
       - name: Upload artifact for deployment jobs
         if: github.event_name != 'pull_request'

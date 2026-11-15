@@ -15,6 +15,7 @@ import contextlib
 import datetime as dt
 import hashlib
 import io
+import math
 import os
 import shutil
 import stat
@@ -624,14 +625,27 @@ def import_site():
     return app, routes
 
 
+BOOK = ('- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*. '
+        'Cambridge University Press.\n')
+QUEUE_TYPES = ('journal', 'proceedings', 'preprint', 'thesis')   # 0008: papers only
+
+
 def reading_queue_of(bib):
-    return sorted(w['id'] for w in bib.works.values() if len(w['citing_pages']) >= 2 and not w['notes'])
+    """bib.reading_queue (0008) from the module: papers cited by two or more pages that we have no note on."""
+    return sorted(w['id'] for w in bib.works.values()
+                  if len(w['citing_pages']) >= 2 and not w['notes'] and w['container_type'] in QUEUE_TYPES)
+
+
+def reading_queue_ranks(bib):
+    """The queue's (work_key, citing_pages, queue_rank): RANK() by citing pages, most first."""
+    counts = {k: len(bib.works[k]['citing_pages']) for k in reading_queue_of(bib)}
+    return sorted((k, n, 1 + sum(1 for m in counts.values() if m > n)) for k, n in counts.items())
 
 
 class Bibliography(LoaderTest):
     def test_bibliography_matches_the_module(self):
-        self.repo.write('ir-one', REFS)
-        self.repo.write('ir-two', REFS_2)
+        self.repo.write('ir-one', REFS + BOOK)
+        self.repo.write('ir-two', REFS_2 + BOOK)
         self.repo.commit('Add pages with references')
         self.load()
         bib = site_bibliography(self.repo.root)
@@ -645,15 +659,20 @@ class Bibliography(LoaderTest):
         self.assertEqual(rows("""SELECT p.slug, c.ordinal, c.read_status, c.is_note FROM bib.citation c
                                  JOIN content.page p ON p.page_id = c.page_id
                                  WHERE p.slug = 'ir-one' ORDER BY c.ordinal"""),
-                         [('ir-one', 1, None, False), ('ir-one', 2, 'not read', False), ('ir-one', 3, None, True)])
+                         [('ir-one', 1, None, False), ('ir-one', 2, 'not read', False), ('ir-one', 3, None, True),
+                          ('ir-one', 4, None, False)])
         vaswani = [w for w in bib.works.values() if w['arxiv'] == '1706.03762'][0]
         self.assertEqual(rows("""SELECT a.ordinal, a.author FROM bib.work_author a JOIN bib.work w
                                  ON w.work_id = a.work_id WHERE w.work_key = :k ORDER BY a.ordinal""", k=vaswani['id']),
                          [(i, a) for i, a in enumerate(vaswani['authors'], 1)])
-        # Both works are cited by two pages and have no note of ours: both are in the queue.
-        self.assertEqual(rows('SELECT work_key FROM bib.reading_queue ORDER BY work_key'),
-                         [(k,) for k in reading_queue_of(bib)])
+        # All three works are cited by two pages and have no note of ours; the two papers are in the queue,
+        # the textbook is not (0008), and both papers share rank 1.
+        self.assertEqual(rows('SELECT work_key, citing_pages, queue_rank FROM bib.reading_queue ORDER BY work_key'),
+                         reading_queue_ranks(bib))
         self.assertEqual(len(reading_queue_of(bib)), 2)
+        book = [w for w in bib.works.values() if w['container_type'] == 'book'][0]
+        self.assertEqual(len(book['citing_pages']), 2)
+        self.assertNotIn(book['id'], reading_queue_of(bib))
         # A reading note on the arXiv paper (matched through its source's arXiv id) takes it off the queue.
         self.repo.write('attention-note', 'Our notes.\n', section='library', date='2024-01-01',
                         source='https://arxiv.org/pdf/1706.03762v7')
@@ -1063,6 +1082,47 @@ class SearchEval(LoaderTest):
         self.assertIsNone(got[('T02', 'judge-a')][0])                 # everything graded 0
 
 
+# ---------------------------------------------------------------------------------------------------------
+# The home page's warehouse queries (app/home_stats.sql), on a migrated and loaded database
+# ---------------------------------------------------------------------------------------------------------
+
+class HomeStats(LoaderTest):
+    def test_home_page_queries(self):
+        """Every query in app/home_stats.sql runs, through the app's own fetch (one connection, timeouts
+        set), and gives the figures the loaded fixtures imply."""
+        import_site()                  # without .env, so the app starts no warehouse thread of its own
+        from app import home_stats
+        today = dt.date.today().isoformat()
+        write_ledger(self.repo, [f'{today}\talpha\tprose-1\tagent:test\tchecks\tpass\tnotes',
+                                 f'{today}\tbeta\tprose-1\tagent:test\tchecks\trevise\tnotes'])
+        write_search(self.repo, TOPICAL, KNOWN, LEGACY,
+                     qrels=[('T01', 'alpha', 3, 'judge-a'), ('T01', 'beta', 1, 'judge-a'), ('T02', 'beta', 2, 'judge-b')])
+        self.repo.commit('Ledger and judgments')
+        self.load()
+        rid = add_run({'T01': ['beta', 'alpha'], 'T02': ['beta']})
+
+        f = home_stats.fetch(os.environ['DB_URL'])
+        self.assertEqual(f['git_sha'], self.repo.git('rev-parse', 'HEAD').decode().strip())
+        self.assertIsNotNone(f['as_of'].tzinfo)
+        self.assertEqual(sorted(p['slug'] for p in f['recent']), ['alpha', 'beta'])   # topic pages left out
+        self.assertEqual(f['reviews'], {'current': 1, 'outdated': 0, 'incomplete': 1, 'never reviewed': 1,
+                                        'unknown': 0})
+        self.assertEqual(f['pages_tracked'], 3)
+        self.assertEqual((f['works'], f['works_verified']),
+                         (one("SELECT COUNT(*) FROM bib.work WHERE publication_status = 'active'"), 0))
+        self.assertEqual((f['judgments'], f['judgment_sets']), (3, 2))
+        self.assertEqual(f['run']['run_id'], rid)
+        sets = {s['name']: s for s in f['run']['sets']}
+        ideal = 7 + 1 / math.log2(3)
+        self.assertAlmostEqual(sets['judge-a']['ndcg10'], (1 + 7 / math.log2(3)) / ideal, places=9)
+        self.assertAlmostEqual(sets['judge-a']['j10'], 0.2, places=9)
+        self.assertEqual((sets['judge-b']['ndcg10'], sets['judge-b']['queries']), (1.0, 1))
+        # J@10 is 0.2 and 0.1 here, so neither nDCG is shown: both sets appear only as judgment counts.
+        self.assertEqual([s['comparable'] for s in f['run']['sets']], [False, False])
+        self.assertEqual(f['other_sets'], [{'label': 'judge-a', 'judgments': 2}, {'label': 'judge-b', 'judgments': 1}])
+        self.assertEqual(sets['judge-b']['judge'], 'Test judge judge-b')
+
+
 def check_revisions(test, repo, revisions):
     """Each revision's blob is the file at that commit and path, and hashes to the stored SHA-256."""
     for commit, blob, path, sha in revisions:
@@ -1125,8 +1185,8 @@ class RealRepository(unittest.TestCase):
         cited_by = dict(rows(f"""SELECT w.work_key, COUNT(DISTINCT c.page_id) FROM bib.citation c {active}
                                  JOIN bib.work w ON w.work_id = c.work_id GROUP BY w.work_key"""))
         self.assertEqual(cited_by, {k: len(w['citing_pages']) for k, w in site.works.items()})
-        self.assertEqual(rows('SELECT work_key FROM bib.reading_queue ORDER BY work_key'),
-                         [(k,) for k in reading_queue_of(site)])
+        self.assertEqual(rows('SELECT work_key, citing_pages, queue_rank FROM bib.reading_queue ORDER BY work_key'),
+                         reading_queue_ranks(site))
 
     def test_9_real_ledger_rows_recoverable_with_no_fabricated_revision(self):
         """Acceptance test 9 on the real ledger: every row is recoverable from the table, and each inferred

@@ -1,0 +1,76 @@
+"""Where wiki figures and demos are served from: Azure blob storage when it holds the same file, else /static.
+
+`tools/storage/sync_static.py` uploads app/static/wiki/** to the public `images` container under the
+same paths they have below app/static (`wiki/<slug>/<name>.svg`, `wiki/demos/<name>.js`) and records the
+SHA-256 of each uploaded file in `app/static/wiki/blob-manifest.json`. A path is served from blob only
+when the manifest lists it with the hash of the local file, so a figure added or changed after the last
+sync falls back to /static until the next one. Blob URLs carry `?v=<first 12 hex of the hash>`, so a
+changed file gets a new URL past any cache.
+
+STATIC_MEDIA_BASE_URL overrides the base URL; set it empty to serve everything from /static.
+"""
+import hashlib
+import json
+import os
+from pathlib import Path
+
+STATIC_DIR = Path(__file__).parent / 'static'
+MANIFEST = STATIC_DIR / 'wiki' / 'blob-manifest.json'
+DEFAULT_BASE_URL = 'https://omnipediastorage0.blob.core.windows.net/images/'
+
+
+TEXT_SUFFIXES = {'.svg', '.js', '.json', '.css', '.html', '.txt'}
+
+
+def media_bytes(path):
+    """A file's content as uploaded and hashed. Text files are read with LF line ends, because a Windows
+    checkout (core.autocrlf) has CRLF where the repository and the Linux deploy have LF; without this,
+    a sync run on Windows would record hashes that never match on the server."""
+    path = Path(path)
+    data = path.read_bytes()
+    return data.replace(b'\r\n', b'\n') if path.suffix.lower() in TEXT_SUFFIXES else data
+
+
+def file_sha256(path):
+    return hashlib.sha256(media_bytes(path)).hexdigest()
+
+
+def load_manifest(path=MANIFEST):
+    try:
+        return json.loads(Path(path).read_text(encoding='utf-8')).get('files', {})
+    except (OSError, ValueError):
+        return {}
+
+
+class StaticMedia:
+    def __init__(self, base_url=None, manifest=None, static_dir=STATIC_DIR):
+        if base_url is None:
+            base_url = os.environ.get('STATIC_MEDIA_BASE_URL', DEFAULT_BASE_URL)
+        self.base_url = base_url.strip()
+        if self.base_url and not self.base_url.endswith('/'):
+            self.base_url += '/'
+        self.static_dir = Path(static_dir)
+        self.manifest = load_manifest() if manifest is None else manifest
+        self._local = {}  # path -> local hash (None if missing), computed once per path
+
+    def _local_hash(self, path):
+        if path not in self._local:
+            file = self.static_dir / path
+            self._local[path] = file_sha256(file) if file.is_file() else None
+        return self._local[path]
+
+    def on_blob(self, path):
+        """True if `path` (relative to app/static) is served from blob storage."""
+        if not self.base_url or not path.startswith('wiki/'):
+            return False
+        recorded = self.manifest.get(path)
+        return recorded is not None and recorded == self._local_hash(path)
+
+    def url(self, path):
+        """The URL for a file at app/static/<path>."""
+        if self.on_blob(path):
+            return f'{self.base_url}{path}?v={self.manifest[path][:12]}'
+        return f'/static/{path}'
+
+
+media = StaticMedia()

@@ -186,7 +186,7 @@ Indri's structured queries, with operators for phrases, unordered windows, weigh
 
 An inference network turns a structured query into a calculation of belief. Term beliefs are TF-IDF weights squeezed above a default of 0.4, and the operators, derived from link matrices, collapse to products and averages. On query 185, insisting on *experiment* with `#and` sent abstract 390 from fifth to eleventh and raised average precision from 0.806 to 0.834. The default belief kept the AND soft.
 
-Every model so far has used the query exactly as typed. A searcher who reads the first results, though, can often recognize relevant ones more easily than write a better query. [[relevance-feedback|Relevance feedback]] turns those judgments into a better query.
+Every model so far has estimated the probability of relevance, or a belief in it, from evidence about the query's terms. A different probability can also rank documents: the probability that a document's own word distribution would generate the query. [[language-models-for-retrieval|Language models for retrieval]] build a ranking on that idea.
 
 ## References
 

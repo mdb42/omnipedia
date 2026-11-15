@@ -1314,26 +1314,45 @@ def _url_target(url):
             return url
 
 
+_ARXIV_MENTION = re.compile(r'(?<![\w/.:-])arXiv:\s?(\d{4}\.\d{4,5})(v\d+)?(?![\w-])', re.I)
+_ARXIV_URL_ID = re.compile(r'arxiv\.org/(?:abs|pdf)/(\d{4}\.\d{4,5})', re.I)
+_LINKABLE = re.compile(f'(?P<url>{_BARE_URL.pattern})|(?P<arxiv>{_ARXIV_MENTION.pattern})', re.I)
+_ENTRY_START = re.compile(r'(?=<(?:li|p)\b)', re.I)
+
+
 def linkify_urls(html):
-    """Make bare http(s) and doi.org URLs in rendered HTML clickable. Text inside
-    <a>, <code> and <pre> is left alone, so nothing is linked twice and code stays code."""
+    """Make bare http(s) and doi.org URLs in rendered HTML clickable, and arXiv ids
+    written as `arXiv:2212.08073` (or with a version, `v2`) links to their arXiv
+    abstract page. Text inside <a>, <code> and <pre> is left alone, so nothing is
+    linked twice and code stays code. An arXiv id is not linked in an entry (a list
+    item or paragraph) that already has an arxiv.org URL for the same paper."""
     out, depth = [], 0
-    for part in re.split(r'(<[^>]+>)', html):
-        if part.startswith('<'):
-            tag = re.match(r'</?([a-zA-Z0-9]+)', part)
-            if tag and tag.group(1).lower() in _SKIP_TAGS and not part.endswith('/>'):
-                depth += -1 if part.startswith('</') else 1
-                depth = max(depth, 0)
-            out.append(part)
-        elif depth or ('://' not in part and 'doi.org/' not in part):
-            out.append(part)
-        else:
-            def link(m):
-                url = _url_target(m.group(0))
-                rest = m.group(0)[len(url):]
+    for entry in _ENTRY_START.split(html):
+        has_url = {m.group(1) for m in _ARXIV_URL_ID.finditer(entry)}
+
+        def link(m):
+            if m.group('url'):
+                url = _url_target(m.group('url'))
+                rest = m.group('url')[len(url):]
                 href = url if re.match(r'https?://', url, re.I) else 'https://' + url
                 return f'<a class="ref-url" href="{href}">{url}</a>{rest}'
-            out.append(_BARE_URL.sub(link, part))
+            mention = _ARXIV_MENTION.fullmatch(m.group('arxiv'))
+            if mention.group(1) in has_url:
+                return m.group(0)
+            return (f'<a class="ref-url" href="https://arxiv.org/abs/{mention.group(1)}{mention.group(2) or ""}">'
+                    f'{m.group(0)}</a>')
+
+        for part in re.split(r'(<[^>]+>)', entry):
+            if part.startswith('<'):
+                tag = re.match(r'</?([a-zA-Z0-9]+)', part)
+                if tag and tag.group(1).lower() in _SKIP_TAGS and not part.endswith('/>'):
+                    depth += -1 if part.startswith('</') else 1
+                    depth = max(depth, 0)
+                out.append(part)
+            elif depth or ('://' not in part and 'doi.org/' not in part and 'arxiv:' not in part.lower()):
+                out.append(part)
+            else:
+                out.append(_LINKABLE.sub(link, part))
     return ''.join(out)
 
 

@@ -171,7 +171,7 @@ With a single neighbor, the variance dominates. Raising $k$ trades some of that 
 
 Vector space classification places documents in the space retrieval already built and classifies them by position. Rocchio summarizes each class by its centroid, which gives a linear boundary, the perpendicular bisector between two centroids. That fails for diffuse classes, as the star in B's left cloud and the "not in category" side of every Reuters category show. kNN keeps every training document and votes among the nearest. It follows classes of any shape, at the cost of variance and a choice of $k$. On ten Reuters categories, kNN with 30 neighbors reached 0.894 micro-F1 and 0.745 macro-F1, ahead of Naive Bayes at 0.884 and 0.703, and Rocchio trailed both.
 
-This closes the unit on text classification. Every method in it learned from documents that someone had labeled. What can be learned from a collection when nobody has labeled anything, and the groups themselves must be found? That is clustering, and it rests on a hypothesis close to this article's contiguity hypothesis. [[cluster-hypothesis|Clustering and the cluster hypothesis]] begins the next unit.
+Every method so far has assigned classes to documents. A ranking function can be learned from labeled examples in the same way, with judged query-document pairs in place of documents and an ordering in place of a class. [[learning-to-rank|Learning to rank]] closes the unit with that application.
 
 ## References
 

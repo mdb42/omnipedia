@@ -340,6 +340,37 @@ class Linkify(unittest.TestCase):
         self.assertEqual(self.link(html), html)
         self.assertNotIn('target=', self.link('https://a.org'))
 
+    def test_arxiv_id(self):
+        self.assertEqual(self.link('<li>Bai, Y. (2022). Constitutional AI. arXiv:2212.08073.</li>'),
+                         '<li>Bai, Y. (2022). Constitutional AI. <a class="ref-url" '
+                         'href="https://arxiv.org/abs/2212.08073">arXiv:2212.08073</a>.</li>')
+
+    def test_arxiv_versioned_id(self):
+        self.assertEqual(self.link('Preprint, arXiv:1706.03762v7 (cs.CL)'),
+                         'Preprint, <a class="ref-url" href="https://arxiv.org/abs/1706.03762v7">'
+                         'arXiv:1706.03762v7</a> (cs.CL)')
+
+    def test_arxiv_id_next_to_url(self):
+        # Same paper already linked by its arxiv.org URL, bare or as a link: the id stays text.
+        for html in ('<li>X. arXiv:2212.08073. https://arxiv.org/abs/2212.08073v2</li>',
+                     '<li>X. arXiv:2212.08073. <a href="https://arxiv.org/pdf/2212.08073">PDF</a></li>'):
+            out = self.link(html)
+            self.assertNotIn('href="https://arxiv.org/abs/2212.08073"', out)
+            self.assertIn('X. arXiv:2212.08073. ', out)
+        out = self.link('<li>X. arXiv:2212.08073. https://arxiv.org/abs/2212.08073v2</li>')
+        self.assertIn('<a class="ref-url" href="https://arxiv.org/abs/2212.08073v2">', out)
+        # A URL for something else does not stop the id from being linked, and each entry is its own.
+        out = self.link('<li>X. arXiv:2212.08073. https://example.org/code</li>'
+                        '<li>Y. https://arxiv.org/abs/1706.03762</li><li>Z. arXiv:1706.03762</li>')
+        self.assertIn('<a class="ref-url" href="https://arxiv.org/abs/2212.08073">arXiv:2212.08073</a>', out)
+        self.assertIn('<a class="ref-url" href="https://example.org/code">', out)
+        self.assertIn('Z. <a class="ref-url" href="https://arxiv.org/abs/1706.03762">arXiv:1706.03762</a>', out)
+
+    def test_arxiv_id_in_code_or_link(self):
+        for html in ('<code>arXiv:2212.08073</code>', '<pre><code>see arXiv:2212.08073v1</code></pre>',
+                     '<a href="https://example.org">arXiv:2212.08073</a>', 'arXiv:2212.080731', 'myarXiv:2212.08073'):
+            self.assertEqual(self.link(html), html)
+
     def test_pages(self):
         html = client.get('/library/toy-models-of-superposition').get_data(as_text=True)
         refs = html[html.index('id="references"'):]

@@ -202,7 +202,7 @@ Pseudo-relevance feedback has a cost as well: a second retrieval with a query se
 
 Assuming the top results are relevant lets feedback run without a searcher. On query 180 it recovered six of the searcher's ten expansion terms and raised average precision from 0.392 to 0.546. Over all of Cranfield, conservative settings raised BM25's MAP from 0.307 to 0.324, while harming 91 queries. Query 185, already near its best, lost a little; query 134 drifted toward its nonrelevant neighbors.
 
-Every experiment in this unit has run BM25 over the Cranfield index thousands of times. How is that done efficiently, and is every "BM25" the same formula? [[implementing-bm25|Implementing BM25]] answers both.
+Feedback of either kind learns new words only after a first retrieval, from documents the query happened to find. Could a system know in advance which words go together, and add them before the query runs? [[query-expansion|Query expansion]] takes up that question, and returns to pseudo-relevance feedback in the language modeling framework.
 
 ## References
 
