@@ -9,6 +9,12 @@ on:
       - main
   workflow_dispatch:
 
+# One run per branch or PR at a time; a newer push cancels an older run still in progress, so an older
+# build can never finish deploying after a newer one (2026-11-15: #231's build overwrote #236's).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -115,16 +121,6 @@ jobs:
       - name: Static media tests (blob or /static URL choice; manifest hashes against local files, stale entries reported)
         run: python tools/storage/test_static_media.py
 
-      - name: Upload artifact for deployment jobs
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-artifact@v4
-        with:
-          name: python-app
-          path: |
-            .
-            !.git/
-            !tools/
-
   deploy:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
@@ -134,13 +130,23 @@ jobs:
       url: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
 
     steps:
-      - name: Download artifact from build job
-        uses: actions/download-artifact@v4
-        with:
-          name: python-app
-          path: .
+      # The deploy checks out the tested commit itself (no build artifact: artifact storage has a quota,
+      # which blocked a deploy on 2026-11-15).
+      - uses: actions/checkout@v4
+
+      - name: Deploy only the newest commit of main
+        id: newest
+        run: |
+          head=$(git ls-remote "https://github.com/${{ github.repository }}" refs/heads/main | cut -f1)
+          echo "this run: ${{ github.sha }}  main: $head"
+          if [ "$head" = "${{ github.sha }}" ]; then echo "deploy=yes" >> "$GITHUB_OUTPUT"; else echo "a newer commit is on main; skipping"; echo "deploy=no" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Leave out what the site does not need (tools/ and git metadata)
+        if: steps.newest.outputs.deploy == 'yes'
+        run: rm -rf tools .git
 
       - name: Deploy to Azure Web App
+        if: steps.newest.outputs.deploy == 'yes'
         uses: azure/webapps-deploy@v3
         id: deploy-to-webapp
         with:

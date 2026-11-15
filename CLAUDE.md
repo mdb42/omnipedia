@@ -12,7 +12,7 @@ Personal site (Flask) hosted on Azure App Service as `Omniverse`.
 - The search tests (`tools/search/test_search.py`, `tools/search/test_parity.py`) also run in CI.
   Every article must be the top search result for its own title, so a new article fails the
   build if its title is not distinctive.
-- `tools/` is excluded from the deploy artifact.
+- `tools/` is left out of the deploy (the deploy job checks out the commit and removes it). A newer push to main cancels an older run, and a deploy runs only for the current head of main.
 
 ## Layout
 
