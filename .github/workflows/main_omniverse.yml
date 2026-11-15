@@ -30,6 +30,13 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      # As the deploy job does, so the tests below run the app as deployed (pages from the cache).
+      - name: Build the render and search caches (app/render_cache.py)
+        run: python -c "from app.render_cache import build; build()"
+
+      - name: Render cache tests (cached pages and index identical to fresh; changed or corrupt caches ignored)
+        run: python tools/test_render_cache.py
+
       - name: Smoke test (app imports and static pages render)
         run: |
           python -c "
@@ -140,6 +147,22 @@ jobs:
           head=$(git ls-remote "https://github.com/${{ github.repository }}" refs/heads/main | cut -f1)
           echo "this run: ${{ github.sha }}  main: $head"
           if [ "$head" = "${{ github.sha }}" ]; then echo "deploy=yes" >> "$GITHUB_OUTPUT"; else echo "a newer commit is on main; skipping"; echo "deploy=no" >> "$GITHUB_OUTPUT"; fi
+
+      # Startup takes pages and the search index from these caches when they match (app/render_cache.py),
+      # instead of rendering and indexing every page in each worker. Built before tools/ is removed.
+      - uses: actions/setup-python@v5
+        if: steps.newest.outputs.deploy == 'yes'
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Build the render and search caches
+        if: steps.newest.outputs.deploy == 'yes'
+        run: |
+          pip install -r requirements.txt
+          python -c "from app.render_cache import build; build()"
+          ls -l app/content/.render-cache.json.gz app/content/.search-cache.pickle.gz
+          find . -name __pycache__ -type d -prune -exec rm -rf {} +
 
       - name: Leave out what the site does not need (tools/ and git metadata)
         if: steps.newest.outputs.deploy == 'yes'

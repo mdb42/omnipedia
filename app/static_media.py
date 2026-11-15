@@ -59,6 +59,12 @@ class StaticMedia:
             self._local[path] = file_sha256(file) if file.is_file() else None
         return self._local[path]
 
+    def add_known_hashes(self, hashes):
+        """Local hashes computed earlier ({path: sha256}, from the render cache, app/render_cache.py, which
+        passes only files whose size and modification time still match), so they need not be hashed again."""
+        for path, sha in hashes.items():
+            self._local.setdefault(path, sha)
+
     def on_blob(self, path):
         """True if `path` (relative to app/static) is served from blob storage."""
         if not self.base_url or not path.startswith('wiki/'):

@@ -14,6 +14,8 @@ Query syntax is described in app/query.py. Unknown words get spelling
 suggestions from the index vocabulary (a bigram index, then edit distance).
 """
 import bisect
+import gzip
+import json
 import math
 import re
 import time
@@ -63,9 +65,15 @@ _SENTENCE = re.compile(r'(?<=[.!?])\s+(?=[A-Z0-9*"(])')
 
 
 def fold(text):
-    """Lowercase and strip accents, so that 'Schütze' matches 'schutze'."""
+    """Lowercase and strip accents, so that 'Schütze' matches 'schutze'.
+    Combining marks are found among the text's distinct characters and removed with
+    str.translate: a whole page is folded at startup, and testing each character
+    in Python took most of the search index's build time."""
+    if text.isascii():
+        return text.lower()
     text = unicodedata.normalize('NFKD', text)
-    return ''.join(c for c in text if not unicodedata.combining(c)).lower()
+    marks = {ord(c): None for c in set(text) if unicodedata.combining(c)}
+    return (text.translate(marks) if marks else text).lower()
 
 
 def tokens(text):
@@ -124,9 +132,38 @@ def plain_text(markdown_body, titles):
 
 
 class SearchIndex:
-    def __init__(self, articles):
-        """articles: the wiki's article dicts (slug, title, summary, body, ...)."""
+    def __init__(self, articles, cache=None):
+        """articles: the wiki's article dicts (slug, title, summary, body, ...).
+        cache: a search index cache file (app/render_cache.py) to load the index
+        from when it was built from these articles by this code; otherwise, or
+        if it cannot be read, the index is built."""
         t0 = time.perf_counter()
+        self.from_cache = cache is not None and self._load(cache, articles)
+        if not self.from_cache:
+            self._build(articles)
+        self.build_ms = (time.perf_counter() - t0) * 1000
+
+    # Attributes rebuilt from the articles rather than cached.
+    _NOT_CACHED = ('members', 'build_ms', 'from_cache')
+
+    def _load(self, path, articles):
+        from app import render_cache
+        state = render_cache.load_search(path, articles)
+        if state is None:
+            return False
+        for d, a in zip(state['docs'], articles):
+            d['passages'] = a.get('passages', [])  # the articles' own lists, as when built
+        self.__dict__.update(state)
+        self.members = collection_members(articles)
+        return True
+
+    def state(self):
+        """The index's data for the search cache (app/render_cache.py)."""
+        state = {k: v for k, v in self.__dict__.items() if k not in self._NOT_CACHED}
+        state['docs'] = [{k: v for k, v in d.items() if k != 'passages'} for d in self.docs]
+        return state
+
+    def _build(self, articles):
         titles = {a['slug']: a['title'] for a in articles}
         self.docs = []
         self.postings = defaultdict(dict)   # term -> {doc: {field: [positions]}}
@@ -179,7 +216,6 @@ class SearchIndex:
             if w.isalpha():
                 for g in _bigrams(w):
                     self.gram_index[g].append(w)
-        self.build_ms = (time.perf_counter() - t0) * 1000
 
     # ---- ranking -------------------------------------------------------
     def idf(self, term):
@@ -409,6 +445,18 @@ class SearchIndex:
         return False
 
     # ---- export for the browser -----------------------------------------
+    def export_json(self):
+        """export() as compact UTF-8 JSON, made once (and kept in the search cache)."""
+        if getattr(self, '_export_json', None) is None:
+            self._export_json = json.dumps(self.export(), separators=(',', ':'), ensure_ascii=False).encode('utf-8')
+        return self._export_json
+
+    def export_gz(self):
+        """export_json() gzipped, made once (and kept in the search cache)."""
+        if getattr(self, '_export_gz', None) is None:
+            self._export_gz = gzip.compress(self.export_json(), 9)
+        return self._export_gz
+
     def export(self):
         """A compact index for the search box's instant results
         (app/static/js/search-core.js). BM25F gives each (term, article) pair a

@@ -34,16 +34,20 @@ Body syntax: Markdown, plus
                                           sandboxed frame with a link to open it full screen
     Captions take inline Markdown, math and [[links]]. A figure's alt text is
     its caption as plain text. CI checks that every referenced file exists.
-Articles are loaded once at startup.
+Articles are loaded once at startup. A page whose rendering is in the render cache built at deploy
+(app/render_cache.py) and still matches is taken from it instead of being rendered again.
 """
 import html as htmllib
 import re
+import sys
+import time
 from pathlib import Path
 
 import markdown
 from markdown.extensions.toc import slugify as toc_slugify
 from markupsafe import Markup
 
+from . import render_cache
 from .static_media import media
 
 CONTENT_DIR = Path(__file__).parent / 'content' / 'wiki'
@@ -189,9 +193,14 @@ def _shortcode_html(kind, arg, caption, stash, slug, assets):
 
 
 class Wiki:
-    def __init__(self, content_dir=None):
+    def __init__(self, content_dir=None, cache=render_cache.DEFAULT):
         """content_dir: a single directory, loaded as the wiki section (tests);
-        by default both sections in SECTIONS."""
+        by default both sections in SECTIONS. cache: the render cache file to take
+        matching pages from (None for none); by default render_cache.CACHE_PATH
+        for the site's own content and none for a content_dir."""
+        if cache is render_cache.DEFAULT:
+            cache = render_cache.CACHE_PATH if content_dir is None else None
+        t0 = time.perf_counter()
         dirs = SECTIONS if content_dir is None else {'wiki': Path(content_dir)}
         self.articles = {}
         for section, directory in dirs.items():
@@ -217,13 +226,23 @@ class Wiki:
                     'body': body,
                     'links': {m.group(1).strip() for m in _WIKILINK.finditer(body)},
                 }
+        cached = render_cache.load(cache)
+        self.cache_hits = 0
         for a in self.articles.values():
             a['backlinks'] = sorted(
                 (b for b in self.articles.values() if a['slug'] in b['links']),
                 key=lambda b: b['title'].lower())
+            hit = cached and render_cache.lookup(cached, a['slug'], render_cache.page_key(a, self.articles))
+            if hit:
+                a['assets'], a['html'], a['passages'] = list(hit['assets']), Markup(hit['html']), hit['passages']
+                self.cache_hits += 1
+                continue
             a['assets'] = []
             a['html'] = self._render(a['body'], a['slug'], a['assets'])
             a['passages'] = _passages(str(a['html']), a['title'])
+        if cache is not None:
+            print(f'wiki: {len(self.articles)} pages, {self.cache_hits} from the render cache, '
+                  f'{len(self.articles) - self.cache_hits} rendered, {time.perf_counter() - t0:.1f} s', file=sys.stderr)
 
     def _render(self, body, slug='', assets=None):
         """Article Markdown to HTML. Static files referenced by shortcodes are
