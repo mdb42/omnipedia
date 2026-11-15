@@ -35,10 +35,13 @@
         {% if warehouse %}
         {% set r = warehouse.reviews %}
         <div class="stat">
-            <p class="stat-figure"><span class="stat-number">{{ '{:,}'.format(r['current']) }}</span> of {{ '{:,}'.format(warehouse.pages_tracked) }} pages reviewed</p>
-            <p class="stat-detail">and unchanged since.
-                {{ '{:,}'.format(r['incomplete'] + r['outdated']) }} revised or edited since their last review{% if r['unknown'] %}, {{ r['unknown'] }} not known{% endif %};
-                {{ '{:,}'.format(r['never reviewed']) }} never reviewed.</p>
+            <p class="stat-figure"><span class="stat-number">{{ '{:,}'.format(r['current']) }}</span> of {{ '{:,}'.format(warehouse.pages_tracked) }} pages reviewed (current)</p>
+            <ul class="stat-list">
+                <li><span class="stat-value">{{ '{:,}'.format(r['incomplete']) }}</span> revised, awaiting re-review</li>
+                <li><span class="stat-value">{{ '{:,}'.format(r['outdated']) }}</span> changed since review</li>
+                <li><span class="stat-value">{{ '{:,}'.format(r['never reviewed']) }}</span> not yet reviewed</li>
+                {% if r['unknown'] %}<li><span class="stat-value">{{ '{:,}'.format(r['unknown']) }}</span> review status unknown</li>{% endif %}
+            </ul>
         </div>
         <div class="stat">
             <p class="stat-figure"><span class="stat-number">{{ '{:,}'.format(warehouse.works) }}</span> works cited</p>
@@ -48,15 +51,21 @@
         </div>
         <div class="stat">
             <p class="stat-figure"><span class="stat-number">{{ '{:,}'.format(warehouse.judgments) }}</span> search relevance judgments</p>
+            {% set shown = warehouse.run.sets | selectattr('comparable') | list if warehouse.run else [] %}
             <p class="stat-detail">in {{ warehouse.judgment_sets }} judgment sets.
-                {% if warehouse.run %}Latest evaluation run ({{ warehouse.run.ranker }} ranker, {{ warehouse.run.date | shortdate }}), mean nDCG@10 per set:{% endif %}</p>
-            {% if warehouse.run %}
+                {% if shown %}Latest evaluation run ({{ warehouse.run.ranker }} ranker, {{ warehouse.run.date | shortdate }}), mean nDCG@10:{% endif %}</p>
+            {% if shown %}
             <ul class="stat-list">
-                {% for s in warehouse.run.sets if s.ndcg10 is not none %}
+                {% for s in shown %}
                 <li><span class="stat-value">{{ '%.2f' | format(s.ndcg10) }}</span> {{ s.name }}
                     <span class="stat-note">{{ s.judge }}; {{ s.queries }} queries, J@10&nbsp;{{ '%.2f' | format(s.j10) }}</span></li>
                 {% endfor %}
             </ul>
+            {% endif %}
+            {% if warehouse.other_sets %}
+            <p class="stat-detail">{{ 'Plus' if shown else 'Including' }}
+                {% for o in warehouse.other_sets %}{{ '{:,}'.format(o.judgments) }} {{ o.label }}{% if not loop.last %}{{ ' and ' if loop.revindex == 2 else ', ' }}{% endif %}{% endfor %}
+                judgments.</p>
             {% endif %}
         </div>
         {% if warehouse.recent %}

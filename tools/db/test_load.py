@@ -1117,6 +1117,9 @@ class HomeStats(LoaderTest):
         self.assertAlmostEqual(sets['judge-a']['ndcg10'], (1 + 7 / math.log2(3)) / ideal, places=9)
         self.assertAlmostEqual(sets['judge-a']['j10'], 0.2, places=9)
         self.assertEqual((sets['judge-b']['ndcg10'], sets['judge-b']['queries']), (1.0, 1))
+        # J@10 is 0.2 and 0.1 here, so neither nDCG is shown: both sets appear only as judgment counts.
+        self.assertEqual([s['comparable'] for s in f['run']['sets']], [False, False])
+        self.assertEqual(f['other_sets'], [{'label': 'judge-a', 'judgments': 2}, {'label': 'judge-b', 'judgments': 1}])
         self.assertEqual(sets['judge-b']['judge'], 'Test judge judge-b')
 
 

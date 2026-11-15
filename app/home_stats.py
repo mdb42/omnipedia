@@ -108,8 +108,10 @@ def figures(run):
     load = rows['last_load'][0]
     states = {r['review_state']: int(r['pages']) for r in rows['review_states']}
     bib = rows['bibliography'][0]
-    judged = rows['judgments'][0]
+    per_set = {r['name']: int(r['judgments']) for r in rows['judgments']}
     runs = rows['latest_run']
+    run_ = _run(runs) if runs else None
+    shown = {s['name'] for s in run_['sets'] if s['comparable']} if run_ else set()
     return {
         'as_of': _utc(load['finished_at']),
         'git_sha': load['git_sha'],
@@ -119,19 +121,35 @@ def figures(run):
         'pages_tracked': sum(states.values()),
         'works': int(bib['works'] or 0),
         'works_verified': int(bib['verified'] or 0),
-        'judgments': int(judged['judgments']),
-        'judgment_sets': int(judged['judgment_sets']),
-        'run': _run(runs) if runs else None,
+        'judgments': sum(per_set.values()),
+        'judgment_sets': len(per_set),
+        'run': run_,
+        # Sets whose nDCG is not shown, as judgment counts only: [{'label', 'judgments'}]
+        'other_sets': [{'label': SET_LABELS.get(name, name), 'judgments': n}
+                       for name, n in per_set.items() if name not in shown and n],
     }
 
 
+# nDCG@10 is shown only for a set that has judged most of the run's top ten. Below that, unjudged pages
+# count as grade 0 and the figure is a lower bound, not comparable with a set that judged nearly everything.
+MIN_J10 = 0.9
+# How the home page names judgment sets that it mentions only by their count of judgments.
+SET_LABELS = {'mdb': 'owner', 'claude-sonnet-5-5-full': 'full-read calibration',
+              'claude-sonnet-5-5-skim': 'skim'}
+
+
 def _run(rows):
-    """The latest run: one row per judgment set."""
+    """The latest run: one row per judgment set; 'comparable' marks the sets whose nDCG@10 is shown."""
     first = rows[0]
+    sets = []
+    for r in rows:
+        ndcg = None if r['ndcg10'] is None else float(r['ndcg10'])
+        j10 = None if r['j10'] is None else float(r['j10'])
+        sets.append({'name': r['judgment_set'], 'judge': r['judge'], 'queries': int(r['queries']),
+                     'ndcg10': ndcg, 'j10': j10,
+                     'comparable': ndcg is not None and j10 is not None and j10 >= MIN_J10})
     return {'run_id': first['run_id'], 'ranker': first['ranker'], 'date': _utc(first['finished_at']),
-            'sets': [{'name': r['judgment_set'], 'judge': r['judge'], 'queries': int(r['queries']),
-                      'ndcg10': None if r['ndcg10'] is None else float(r['ndcg10']),
-                      'j10': None if r['j10'] is None else float(r['j10'])} for r in rows]}
+            'sets': sets}
 
 
 def fetch(url):

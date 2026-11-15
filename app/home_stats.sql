@@ -42,10 +42,13 @@ FROM   bib.work
 WHERE  publication_status = 'active';
 
 -- name: judgments
--- The search evaluation's relevance judgments, and the judgment sets (one per judge and protocol) they
--- belong to. A subquery in the SELECT list returns one value per row; here there is a single row.
-SELECT (SELECT COUNT(*) FROM search.judgment)     AS judgments,
-       (SELECT COUNT(*) FROM search.judgment_set) AS judgment_sets;
+-- The search evaluation's relevance judgments, counted per judgment set (one per judge and protocol).
+-- LEFT JOIN keeps a set with no judgments yet, and COUNT(column) counts it as 0 (COUNT skips NULLs).
+SELECT js.name, js.judge, COUNT(j.judgment_id) AS judgments
+FROM   search.judgment_set AS js
+LEFT JOIN search.judgment AS j ON j.judgment_set_id = js.judgment_set_id
+GROUP BY js.name, js.judge
+ORDER BY js.name;
 
 -- name: latest_run
 -- The latest search run that finished, with its mean nDCG@10 and J@10 per judgment set from the

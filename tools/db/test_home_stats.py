@@ -32,6 +32,12 @@ finally:
 LOADED = datetime(2026, 11, 15, 3, 32, 21)                                  # datetime2: naive UTC
 COMMITTED = datetime(2026, 11, 14, 21, 19, tzinfo=timezone(timedelta(hours=-5)))   # datetimeoffset
 
+
+def _run_row(name, judge, queries, ndcg10, j10):
+    return {'run_id': 4, 'ranker': 'baseline', 'finished_at': LOADED, 'judgment_set': name, 'judge': judge,
+            'queries': queries, 'ndcg10': ndcg10, 'j10': j10}
+
+
 ROWS = {
     'last_load': [{'load_id': 7, 'git_sha': 'a' * 40, 'finished_at': LOADED}],
     'recent_pages': [{'section': 'wiki', 'slug': 'pagerank', 'title': 'PageRank', 'committed_at': COMMITTED},
@@ -39,11 +45,14 @@ ROWS = {
     'review_states': [{'review_state': 'current', 'pages': 300}, {'review_state': 'incomplete', 'pages': 200},
                       {'review_state': 'outdated', 'pages': 5}, {'review_state': 'never reviewed', 'pages': 80}],
     'bibliography': [{'works': 2000, 'verified': 1500}],
-    'judgments': [{'judgments': 1499, 'judgment_sets': 3}],
-    'latest_run': [{'run_id': 4, 'ranker': 'baseline', 'finished_at': LOADED, 'judgment_set': 'judge-a',
-                    'judge': 'Judge A (model)', 'queries': 25, 'ndcg10': 0.8774, 'j10': 0.5},
-                   {'run_id': 4, 'ranker': 'baseline', 'finished_at': LOADED, 'judgment_set': 'judge-b',
-                    'judge': 'Judge B (person)', 'queries': 2, 'ndcg10': None, 'j10': None}],
+    'judgments': [{'name': 'claude-sonnet-5-5-full', 'judge': 'Model', 'judgments': 150},
+                  {'name': 'claude-sonnet-5-5-skim', 'judge': 'Model', 'judgments': 1199},
+                  {'name': 'judge-b', 'judge': 'Judge B (person)', 'judgments': 0},
+                  {'name': 'mdb', 'judge': 'Owner', 'judgments': 150}],
+    'latest_run': [_run_row('claude-sonnet-5-5-full', 'Model', 25, 0.8774, 0.5),
+                   _run_row('claude-sonnet-5-5-skim', 'Judge S (model)', 60, 0.7618, 0.9983),
+                   _run_row('judge-b', 'Judge B (person)', 2, None, None),
+                   _run_row('mdb', 'Owner', 25, 0.8505, 0.5)],
 }
 
 
@@ -78,9 +87,14 @@ class Figures(unittest.TestCase):
         self.assertEqual(f['reviews'], {'current': 300, 'outdated': 5, 'incomplete': 200, 'never reviewed': 80,
                                         'unknown': 0})
         self.assertEqual(f['pages_tracked'], 585)
-        self.assertEqual((f['works'], f['works_verified'], f['judgments'], f['judgment_sets']), (2000, 1500, 1499, 3))
+        self.assertEqual((f['works'], f['works_verified'], f['judgments'], f['judgment_sets']), (2000, 1500, 1499, 4))
         self.assertEqual(f['run']['ranker'], 'baseline')
-        self.assertEqual([s['ndcg10'] for s in f['run']['sets']], [0.8774, None])
+        self.assertEqual([(s['name'], s['comparable']) for s in f['run']['sets']],
+                         [('claude-sonnet-5-5-full', False), ('claude-sonnet-5-5-skim', True), ('judge-b', False),
+                          ('mdb', False)])
+        # Sets without a comparable nDCG are named only by their judgment counts; empty sets not at all.
+        self.assertEqual(f['other_sets'], [{'label': 'full-read calibration', 'judgments': 150},
+                                           {'label': 'owner', 'judgments': 150}])
 
     def test_never_loaded_and_empty_tables(self):
         self.assertIsNone(H.figures(fake_run(dict(ROWS, last_load=[]))))
@@ -169,12 +183,15 @@ class HomePage(unittest.TestCase):
             r = self.client.get('/')
         self.assertEqual(r.status_code, 200)
         html = r.get_data(as_text=True)
-        for text in ('300</span> of 585 pages reviewed', '205 revised or edited', '80 never reviewed',
+        for text in ('300</span> of 585 pages reviewed (current)', '200</span> revised, awaiting re-review',
+                     '5</span> changed since review', '80</span> not yet reviewed',
                      '2,000</span> works cited', '75%', '1,499</span> search relevance judgments',
-                     '0.88</span> judge-a', 'Judge A (model); 25 queries, J@10&nbsp;0.50', 'Recently updated',
+                     '0.76</span> claude-sonnet-5-5-skim', 'Judge S (model); 60 queries, J@10&nbsp;1.00',
+                     '150 full-read calibration and 150 owner', 'Recently updated',
                      '<a href="/wiki/pagerank">PageRank</a>', 'Nov 15, 2026', 'as of'):
             self.assertIn(text, html)
-        self.assertNotIn('Judge B', html)                         # a set with no nDCG is left out
+        for text in ('0.88', '0.85', 'Judge B', 'unknown'):     # no nDCG at low J@10; no empty set; no zero state
+            self.assertNotIn(text, html)
         self.assertIn('A retired title', html)
         self.assertNotIn('/library/gone-page', html)              # not on the site: plain text, no link
 
