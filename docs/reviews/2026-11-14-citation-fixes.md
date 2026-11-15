@@ -12,8 +12,9 @@ Only References entries changed. No prose, number or quote was touched.
   (`/research/australia-brief-economic-index-march-2026`, HTTP 404, never archived) as a link; it now
   names that address as dead and keeps the working one (`/research/how-australia-uses-claude`).
 - `claude-shaped-science`: the forest-model preprint's entry now lists the authors in bioRxiv's order,
-  Schwartz, M. D., & O'Dwyer, J. P. (2026). **For the owner:** the Ecology bullet in the body still says
-  "a bioRxiv preprint by O'Dwyer and Schwartz"; it was left alone under the prose rule.
+  Schwartz, M. D., & O'Dwyer, J. P. (2026). The Ecology bullet in the body now says "a bioRxiv preprint by
+  Schwartz and O'Dwyer" to match (changed after the freeze was lifted, 2026-11-14; nothing else in the
+  prose changed).
 
 `written-principles-and-model-behavior` and `claudes-constitution` were not edited, and none of the works
 they cite had a lookup problem.

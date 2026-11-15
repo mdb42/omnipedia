@@ -73,7 +73,7 @@ LIMITS = {'title': 300, 'summary': 2000, 'course': 50, 'authors_text': 1000, 'so
 # Column sizes from 0004_bibliography.sql.
 BIB_LIMITS = {'work_key': 200, 'old_key': 200, 'title': 1000, 'container': 1000, 'container_type': 20,
               'volume': 100, 'issue': 100, 'page_range': 100, 'edition': 100, 'doi': 300, 'arxiv': 20,
-              'verification': 12, 'author': 400, 'url': 2000, 'entry_text': 4000, 'parse_error': 1000,
+              'verification': 30, 'author': 400, 'url': 2000, 'entry_text': 4000, 'parse_error': 1000,
               'subsection': 500, 'locator': 400}
 BIB_DIR = 'app/content/bibliography'
 READ_STATUSES = {'not read', 'abstract only', 'secondary'}
