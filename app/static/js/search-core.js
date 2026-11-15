@@ -38,7 +38,9 @@
     this.words = data.words;                       // sorted [word, termId, freq]
     this.stop = new Set(data.stop);
     this.wordTerm = new Map(data.words.map(function (w) { return [w[0], w[1]]; }));
-    this.titleKeys = data.titleTerms.map(function (ts) { return ts.slice().sort(function (a, b) { return a - b; }).join(','); });
+    this.members = {};                             // landing page -> Set of listed pages
+    Object.keys(data.members || {}).forEach(function (c) { this.members[c] = new Set(data.members[c]); }, this);
+    this.titleKeys =data.titleTerms.map(function (ts) { return ts.slice().sort(function (a, b) { return a - b; }).join(','); });
   }
 
   // Index terms for words starting with prefix, most frequent first (ties in
@@ -97,7 +99,8 @@
       return bonus * terms.length / T.size;
     }
     var ranked = Array.from(scores.entries()).map(function (e) {
-      return { doc: e[0], score: e[1] + titleBonus(e[0]), exact: titleKeys[e[0]] === key };
+      var b = titleBonus(e[0]);
+      return { doc: e[0], score: e[1] + b, exact: titleKeys[e[0]] === key, titleMatch: b > 0 };
     });
     ranked.sort(function (a, b) {
       if (a.exact !== b.exact) return a.exact ? -1 : 1;
@@ -107,8 +110,29 @@
     });
     return ranked.slice(0, limit || 8).map(function (r) {
       var d = docs[r.doc];
-      return { slug: d[0], title: d[1], type: d[2], summary: d[3], url: d[4] || '/wiki/' + d[0], score: r.score };
+      return { doc: r.doc, slug: d[0], title: d[1], type: d[2], summary: d[3], url: d[4] || '/wiki/' + d[0],
+               score: r.score, titleMatch: r.titleMatch };
     });
+  };
+
+  // Results as displayed, as app/search.py group_hits: a topic landing page
+  // with at least one of its listed pages among these hits is attached to the
+  // first of them ({hit, more}) instead of being shown on its own, unless its
+  // title holds every query term (h.titleMatch). The ranking is unchanged.
+  // Returns [{hit, in: [{hit, more}]}] in rank order.
+  Index.prototype.group = function (hits) {
+    var members = this.members, attached = new Map(), folded = new Set();
+    hits.forEach(function (h) {
+      var listed = members[h.doc];
+      if (!listed || !listed.size || h.titleMatch) return;
+      var here = hits.filter(function (x) { return listed.has(x.doc); });
+      if (!here.length) return;
+      if (!attached.has(here[0].doc)) attached.set(here[0].doc, []);
+      attached.get(here[0].doc).push({ hit: h, more: here.length - 1 });
+      folded.add(h.doc);
+    });
+    return hits.filter(function (h) { return !folded.has(h.doc); })
+      .map(function (h) { return { hit: h, in: attached.get(h.doc) || [] }; });
   };
 
   var api = { Index: Index, fold: fold, tokens: tokens };

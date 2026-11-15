@@ -95,6 +95,8 @@ jobs:
           c = app.test_client()
           for p in ['/search', '/search?q=bm25', '/search?q=%22inverted+index%22', '/search?q=porter+stemer', '/search?q=(a+OR', '/search?q=zzzzqx']:
               assert c.get(p).status_code == 200, p
+          html = c.get('/search?q=constitutional+classifiers+jailbreak+adaptive+attacks+false+refusals').get_data(as_text=True)
+          assert 'class=\"search-in\">in: <a href=\"/library/anthropic-research\">' in html, 'grouped results'
           "
           python tools/search/test_search.py
           python tools/search/test_parity.py

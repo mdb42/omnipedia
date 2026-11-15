@@ -124,7 +124,10 @@ def search():
     exact = request.args.get('exact') == '1'
     section = _section_arg()
     results = search_index.search(q, correct=not exact, section=section) if q else None
-    return render_template('search.html', q=q, results=results, index=search_index, section=section)
+    # Display only: a landing page whose listed pages are also here is shown under them.
+    groups = search_index.group(results) if results else []
+    return render_template('search.html', q=q, results=results, groups=groups, index=search_index,
+                           section=section)
 
 
 @app.route('/search-index.json')

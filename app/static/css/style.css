@@ -771,6 +771,20 @@ a:hover { text-decoration: underline; }
 .search-result-url { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); }
 .search-snippet { margin-top: 0.35rem; font-size: 0.925rem; }
 .search-snippet mark { background: none; color: var(--text); font-weight: 700; }
+/* A topic landing page shown under the first of its listed pages in the results */
+.search-in { margin-top: 0.35rem; font-size: 0.85rem; color: var(--text-muted); overflow-wrap: anywhere; }
+.search-in a { font-weight: 600; }
+.search-grouped { margin-left: 0.25rem; }
+.search-suggest a.search-suggest-in {
+    padding: 0.1rem 0.8rem 0.45rem 1.6rem;
+    margin-top: -0.3rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.search-suggest-in .search-suggest-in-title { color: var(--accent); font-weight: 600; }
 @media (max-width: 640px) {
     .nav-search { flex: 1 1 90px; min-width: 0; margin: 0 0 0 1rem; }
     .nav-search .search-input { width: 100%; min-width: 0; }

@@ -56,17 +56,30 @@
       if (!index || !q.trim() || /["()]|\b(AND|OR|NOT)\b|(^|\s)[+-]|\w:|\*/.test(q)) { close(); return; }
       var hits = index.search(q, 8);
       box.textContent = '';
-      items = hits.map(function (h, i) {
-        var a = el('a', 'search-suggest-item');
-        a.href = h.url;
-        a.id = box.id + '-' + i;
+      items = [];
+      function add(a) {
+        a.id = box.id + '-' + items.length;
         a.setAttribute('role', 'option');
+        box.appendChild(a);
+        items.push(a);
+      }
+      // A landing page listed with its pages follows the first of them, as its
+      // own option (so arrow keys reach it right after that article).
+      index.group(hits).forEach(function (g) {
+        var h = g.hit, a = el('a', 'search-suggest-item');
+        a.href = h.url;
         var title = el('span', 'search-suggest-title', h.title);
         if (h.type === 'topic') title.appendChild(el('span', 'tag tag-accent', 'topic'));
         a.appendChild(title);
         a.appendChild(el('span', 'search-suggest-summary', h.summary));
-        box.appendChild(a);
-        return a;
+        add(a);
+        g.in.forEach(function (c) {
+          var line = el('a', 'search-suggest-in', 'in: ');
+          line.href = c.hit.url;
+          line.appendChild(el('span', 'search-suggest-in-title', c.hit.title));
+          if (c.more) line.appendChild(document.createTextNode(' · +' + c.more + ' more from this collection below'));
+          add(line);
+        });
       });
       var all = el('a', 'search-suggest-all', hits.length ? 'All results for “' + q.trim() + '”' : 'Search for “' + q.trim() + '”');
       all.href = '/search?q=' + encodeURIComponent(q.trim());
