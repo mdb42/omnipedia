@@ -31,6 +31,11 @@ Personal site (Flask) hosted on Azure App Service as `Omniverse`.
     `tools/figures/<slug>.py` (shared style in `tools/figures/wikifig.py`, run with the system
     Python, which has matplotlib) into `app/static/wiki/<slug>/`; demos are plain JS in
     `app/static/wiki/demos/`. CI fails on a missing file. See the style guide's visuals section.
+    Figures and demos are served from the public blob container `images` (`app/static_media.py`):
+    after adding or changing any, run `.venv/Scripts/python.exe tools/storage/sync_static.py` and
+    commit `app/static/wiki/blob-manifest.json`. A file is served from blob only while the manifest
+    holds its current hash; until then it falls back to `/static`. `STATIC_MEDIA_BASE_URL=` (empty)
+    serves everything locally.
   - Structure: a course page's topic outline links to topic landing pages (`type: topic`,
     `course: <course slug>`), each an overview plus a curated list of articles; planned
     articles are listed as `[[links]]` before they exist. Articles set `topic: <slug>` for
