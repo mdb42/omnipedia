@@ -1,6 +1,6 @@
 ---
 title: The Wilcoxon Rank-Sum Test
-summary: Comparing two independent groups by ranks. Wilcoxon's rank sum W and Mann and Whitney's U shown to be the same test, the exact null distribution from Mann and Whitney's recurrence and by counting arrangements, the mean and variance derived with the correction for ties, the normal approximation, worked on NHANES blood pressures; what the test actually tests (the probability that one group's value exceeds the other's, not the medians in general), simulations of equal medians and unequal spreads, and its efficiency (3/pi under normality) and robustness against the two-sample t-test. Worked problems on the exact distribution for two samples of four, two age groups, the Hodges-Lehmann estimate and interval for a shift, the variance of U under unequal spreads, and three efficiencies in closed form.
+summary: Comparing two independent groups by ranks. Wilcoxon's rank sum W and Mann and Whitney's U shown to be the same test, the exact null distribution from Mann and Whitney's recurrence and by counting arrangements, the mean and variance derived with the correction for ties, the normal approximation, worked on NHANES blood pressures; what the test actually tests (the probability that one group's value exceeds the other's, not the medians in general), simulations of equal medians and unequal spreads, and its efficiency (3/pi under normality) and robustness against the two-sample t-test. Worked problems on the exact distribution for two samples of four, two age groups, the Hodges-Lehmann estimate and interval for a shift, and the variance of U under unequal spreads.
 tags: statistics, biostatistics, nonparametric methods, Wilcoxon rank-sum test, Mann-Whitney U test, ranks, two-sample test, asymptotic relative efficiency, NHANES
 topic: nonparametric-methods
 ---
@@ -9,7 +9,7 @@ A study measures the systolic blood pressure of 8 men and 8 women and asks wheth
 
 That question is the one the **Wilcoxon rank-sum test** asks. Frank Wilcoxon (1945) proposed it for experiments without pairing, in the same short paper that introduced [[sign-and-signed-rank-tests|the signed-rank test]]: rank all the observations together and add up the ranks of one group. Two years later H. B. Mann and D. R. Whitney (1947) proposed a statistic $U$ counting how often an observation of one group exceeds one of the other. They worked out its exact distribution by a recurrence, proved that it is asymptotically normal, and noted that Wilcoxon's test is equivalent to theirs. The two statistics differ by a constant. The test goes by both names: the rank-sum test, the Mann–Whitney $U$ test, or the Wilcoxon–Mann–Whitney test.
 
-First we show that $W$ and $U$ are the same test, and what $U$ estimates. Then we work the 8 men and 8 women by hand, find the exact null distribution by counting arrangements, and derive the normal approximation with its correction for ties. Then come two points that the shorthand "nonparametric test of medians" obscures: what hypothesis the test actually examines, and how it compares in power with the $t$-test, under normality and otherwise. Five worked problems close the article. The article assumes [[sign-and-signed-rank-tests|The Sign Test and the Wilcoxon Signed-Rank Test]], where exact counting, the tie correction and asymptotic relative efficiency are introduced.
+First we show that $W$ and $U$ are the same test, and what $U$ estimates. Then we work the 8 men and 8 women by hand, find the exact null distribution by counting arrangements, and derive the normal approximation with its correction for ties. Then come two points that the shorthand "nonparametric test of medians" obscures: what hypothesis the test actually examines, and how it compares in power with the $t$-test, under normality and otherwise. Four worked problems close the article. The article assumes [[sign-and-signed-rank-tests|The Sign Test and the Wilcoxon Signed-Rank Test]], where exact counting and the tie correction are introduced. Its efficiency against the $t$-test is derived in [[asymptotic-relative-efficiency-of-rank-tests|Asymptotic Relative Efficiency of Rank Tests]].
 
 ## The setting and the hypotheses
 
@@ -196,7 +196,7 @@ $$\theta(-\Delta) = P(V < -\Delta) + \tfrac12 P(V = -\Delta) = P(V > \Delta) + \
 
 The proof holds for any distribution, continuous or not. $\square$
 
-The test of $F = G$ is then a test of $\Delta = 0$, which is at once a test of equal medians and of equal means. This is the setting in which the test was derived, and in which its efficiency is computed below.
+The test of $F = G$ is then a test of $\Delta = 0$, which is at once a test of equal medians and of equal means. This is the setting in which the test was derived, and in which its efficiency is computed ([[asymptotic-relative-efficiency-of-rank-tests|Asymptotic Relative Efficiency of Rank Tests]]).
 
 **Without a shift model** the test responds to $\theta$. Mann and Whitney (1947) proved that the test is consistent against every alternative in which one variable is stochastically larger than the other: its power tends to 1 as both samples grow. The underlying reason is that $U/(n_1 n_2)$ estimates $\theta$. Whenever $\theta \ne \tfrac12$, the statistic drifts away from its null mean faster than its standard deviation grows. For continuous data the fourth worked problem makes this exact. The mean of $U$ differs from its null value by $n_1 n_2\,|\theta - \tfrac12|$. Its variance is at most $n_1 n_2\,(N - 1)$, because in the variance formula $\theta(1-\theta)$, $\xi_x$ and $\xi_y$ are each at most 1, so the bracket is at most $1 + (n_2 - 1) + (n_1 - 1)$. With both samples a fixed share of $N$, the first grows like $N^2$ and the standard deviation no faster than $N^{3/2}$. The test rejects when $|U - n_1 n_2/2|$ exceeds about $1.96$ null standard deviations, a distance of order $N^{3/2}$. The true mean lies a distance of order $N^2$ from $n_1 n_2/2$. For large $N$, then, $U$ can fall in the acceptance region only by lying a distance of order $N^2$ from its own mean. By Chebyshev's inequality ([[measures-of-center-and-spread|Measures of Center and Spread]]) the probability of that is at most the variance divided by the squared distance, a constant times $N^3/N^4$, which tends to 0. So the power tends to 1. Fay and Proschan (2010) list this among several interpretations of the same decision rule: under the assumption that $F = G$ when the null holds, rejecting means $\theta \ne \tfrac12$. Medians do not enter. Two consequences follow, and the script checked both by simulation (10,000 pairs of samples for each of 30 seeds; medians of the rejection rates).
 
@@ -233,53 +233,7 @@ When the shift model does hold, what remains is the cost of ranking in power, me
 
 ## Efficiency and robustness
 
-### Asymptotic relative efficiency
-
-The measure is the asymptotic relative efficiency defined in [[sign-and-signed-rank-tests|the signed-rank article]]: the limiting ratio of the sample sizes two tests need for the same power against small shifts. Under a shift model with a continuous density $f$ of variance $\sigma^2$, the efficiency of the rank-sum test to the two-sample $t$-test is
-
-$$\text{ARE} = 12\,\sigma^2\left(\int f(x)^2\,dx\right)^2$$
-
-(Fay and Proschan, 2010, §5.3.4). It is the same expression as for the signed-rank test against the paired $t$-test. Here is the idea of the derivation: find each test's slope, the rate at which its statistic moves with the shift divided by its standard deviation, and square the ratio.
-
-**The formal version.** The theorem is the one stated in [[sign-and-signed-rank-tests|the signed-rank article]] (see van der Vaart, 1998, chapter 14, Theorem 14.19): if a statistic $T_N$ settles on $\mu(\Delta)$ under a shift $\Delta$ and has standard deviation $\sigma(0)/\sqrt{N}$ near the null hypothesis, the test's slope is $\mu'(0)/\sigma(0)$, and, under the regularity conditions stated there, the efficiency of one test relative to another is the squared ratio of their slopes. As there, the theorem and its condition of asymptotic normality along shrinking shifts are cited, and the slopes are derived here. The number of observations is $N = n_1 + n_2$, and the share of the first sample, $\lambda = n_1/N$, is held fixed as $N$ grows. Let $f$ be the common density of the two populations apart from the shift, so that $X$ has the distribution of $Y + \Delta$.
-
-**The $t$-test.** Take $T_N = \bar{x} - \bar{y}$. Then $\mu(\Delta) = \Delta$ and $\mu'(0) = 1$. Its variance is
-
-$$\sigma^2\left(\frac{1}{n_1} + \frac{1}{n_2}\right) = \frac{\sigma^2 N}{n_1 n_2} = \frac{\sigma^2}{N\lambda(1-\lambda)},$$
-
-so $\sigma(0) = \sigma/\sqrt{\lambda(1-\lambda)}$ and the slope is $\sqrt{\lambda(1-\lambda)}/\sigma$.
-
-**The rank-sum test.** Take $T_N = U/(n_1 n_2)$, whose mean is $\theta$. By the proof in the section on what the test tests, with $V = Y - Y'$,
-
-$$\mu(\Delta) = \theta(\Delta) = P(V < \Delta),$$
-
-for continuous data. So $\mu'(0)$ is the density of $V$ at 0. The density of a difference of two independent variables with density $f$ is $\int f(y)f(y - v)\,dy$, which at $v = 0$ is $\int f(y)^2\,dy$. Hence $\mu'(0) = \int f^2$. Under the null hypothesis,
-
-$$\operatorname{Var}\left(\frac{U}{n_1 n_2}\right) = \frac{n_1 n_2 (N+1)}{12\,n_1^2 n_2^2} = \frac{N+1}{12\,n_1 n_2} = \frac{N+1}{12\,N^2\lambda(1-\lambda)},$$
-
-which is $1/\big(12N\lambda(1-\lambda)\big)$ to leading order. So $\sigma(0) = 1/\sqrt{12\lambda(1-\lambda)}$ and the slope is $\sqrt{12\lambda(1-\lambda)}\int f^2$.
-
-The squared ratio of the two slopes is
-
-$$\frac{12\lambda(1-\lambda)\left(\int f^2\right)^2}{\lambda(1-\lambda)/\sigma^2} = 12\,\sigma^2\left(\int f(x)^2\,dx\right)^2.$$
-
-The share $\lambda$ cancels, so the efficiency does not depend on how the observations are divided between the groups. For the normal distribution, $\int f^2 = 1/(2\sigma\sqrt\pi)$, as computed in the signed-rank article, so
-
-$$\text{ARE} = 12\sigma^2 \cdot \frac{1}{4\pi\sigma^2} = \frac{3}{\pi} = 0.955.$$
-
-When the data are normal, where the $t$-test is the best possible test, the rank-sum test needs only about 5% more observations to match it. For other shapes the script evaluated the integral numerically:
-
-| Shape | ARE, rank-sum vs $t$ |
-|---|---|
-| Normal | 0.955 |
-| Uniform | 1.000 |
-| Logistic | 1.097 |
-| Contaminated normal (10% with three times the SD) | 1.373 |
-| Laplace (double exponential) | 1.500 |
-| $t$ with 3 degrees of freedom | 1.900 |
-| Exponential | 3.000 |
-
-The efficiency can be far above 1 and never falls far below it. Fay and Proschan (2010, §5.3.4) give the smallest possible value over all shapes, $108/125 = 0.864$, attained by a parabolic density. The bound is a result of Hodges and Lehmann (1956), who showed that the efficiency never falls below 0.864. The fifth worked problem computes that value, and the uniform and exponential rows of the table, in closed form. They also show that for $t$ distributions the rank-sum test is the more efficient for 18 or fewer degrees of freedom. In their recommendations (§5.3.6) they cite a review of high-quality real measurements, which found that $t$ distributions with 3 to 10 degrees of freedom often fit better than the normal. They conclude that the rank-sum test "will often be asymptotically more powerful than the t-test for real high quality data".
+Under a shift model the asymptotic relative efficiency of the rank-sum test to the two-sample $t$-test is $12\sigma^2\left(\int f^2\right)^2$, the same expression as for the signed-rank test against the paired $t$-test. [[asymptotic-relative-efficiency-of-rank-tests|Asymptotic Relative Efficiency of Rank Tests]] defines the measure, derives the expression and tabulates it. For normal data it is $3/\pi = 0.955$, so the rank-sum test then needs only about 5% more observations than the $t$-test. For the other shapes used below it is exactly 1 for the uniform, above 1 for the logistic, Laplace, contaminated normal, $t$ with 3 degrees of freedom and exponential, and for no shape is it below $108/125 = 0.864$.
 
 ### Power at 20 per group
 
@@ -321,7 +275,7 @@ Fay and Proschan (2010, §5.3.5) show the same effect in a simulation with a sin
 
 ## Worked problems
 
-The five problems are posed here, on the unit's blood pressure samples and on the article's own results; none is taken from the course text. Each exercises one main result, and the script named under "In Python" checks every number.
+The four problems are posed here, on the unit's blood pressure samples and on the article's own results; none is taken from the course text. Each exercises one main result, and the script named under "In Python" checks every number.
 
 **Problem 1 (the null distribution for 4 and 4).** *Find the exact null distribution of $U$ for two samples of 4 without ties, check its mean and variance against the formulas, and find the values of $U$ for which a two-sided test at $\alpha = 0.05$ rejects.*
 
@@ -430,22 +384,6 @@ The second is far larger. Two different $x$'s compared with the same $y$ usually
 
 For example, with 10 and 40, $\operatorname{Var}(U) = 400\,[0.25 + 39(0.01594) + 9(0.17822)] = 400 \times 2.4757 = 990.3$, against $400 \cdot 51/12 = 1{,}700$ from the null formula. The test divides by a standard deviation that is too large by the factor $1/\sqrt{0.583}$. If $U$ is approximately normal with its true variance, the test rejects when a standard normal variable exceeds $1.96/\sqrt{0.583} = 2.57$ in absolute value, which has probability 0.010. The other rows are computed the same way from their ratios: $1.96/\sqrt{1.155} = 1.82$ gives 0.068, and $1.96/\sqrt{1.728} = 1.49$ gives 0.136. The predictions agree with the simulated rates to within 0.004. The large covariance $\xi_y$ is multiplied by $n_1 - 1$, the size of the sample from the narrow distribution, less one. That is why the variance, and with it the rejection rate, is largest when the narrow population has the large sample and the wide population the small one.
 
-**Problem 5 (three efficiencies in closed form).** *Find the asymptotic relative efficiency of the rank-sum test to the $t$-test under a shift model for the uniform density on $[0, 1]$, the exponential density $e^{-x}$ on $x \ge 0$, and the parabolic density $\tfrac34(1 - x^2)$ on $[-1, 1]$.*
-
-*Solution.* The efficiencies are 1, 3 and $108/125 = 0.864$. Each is $12\sigma^2\left(\int f^2\right)^2$.
-
-*Uniform.* $\sigma^2 = \int_0^1 x^2\,dx - \left(\tfrac12\right)^2 = \tfrac13 - \tfrac14 = \tfrac1{12}$ and $\int f^2 = 1$, so the efficiency is $12 \cdot \tfrac1{12} \cdot 1 = 1$.
-
-*Exponential.* The mean is $\int_0^\infty x e^{-x}\,dx = 1$ and $\int_0^\infty x^2 e^{-x}\,dx = 2$, so $\sigma^2 = 2 - 1 = 1$. Also $\int f^2 = \int_0^\infty e^{-2x}\,dx = \tfrac12$. The efficiency is $12 \cdot 1 \cdot \tfrac14 = 3$.
-
-*Parabolic.* First, it is a density: $\tfrac34\int_{-1}^{1}(1 - x^2)\,dx = \tfrac34\left(2 - \tfrac23\right) = 1$. Its mean is 0 by symmetry, so
-
-$$\sigma^2 = \frac34\int_{-1}^{1}(x^2 - x^4)\,dx = \frac34\left(\frac23 - \frac25\right) = \frac34 \cdot \frac{4}{15} = \frac15,$$
-
-$$\int f^2 = \frac{9}{16}\int_{-1}^{1}(1 - 2x^2 + x^4)\,dx = \frac{9}{16}\left(2 - \frac43 + \frac25\right) = \frac{9}{16}\cdot\frac{16}{15} = \frac35,$$
-
-and the efficiency is $12 \cdot \tfrac15 \cdot \tfrac{9}{25} = \tfrac{108}{125} = 0.864$. This is the smallest value the efficiency can take, as cited in the section on efficiency. That no density gives less is Hodges and Lehmann's (1956) result, not proved here. The uniform density is not a smooth location family, and the cited efficiency theorem's conditions are not checked for it; its value 1 is the classical one. The script's numerical integrals give 1.000, 3.001 and 0.864.
-
 ## What we have learned
 
 Ranking two samples together and adding one group's ranks gives Wilcoxon's $W$. Subtracting its minimum gives Mann and Whitney's $U$, the number of pairs in which the first group's value is the larger. Under the null hypothesis every arrangement of the group labels is equally likely, so the exact distribution comes from counting, and the normal approximation with its tie correction is close by 8 per group. On 8 men and 8 women the men were higher in 72% of pairs, but $p = 0.161$.
@@ -474,10 +412,8 @@ print(res.statistic / (8 * 8))                          # estimate of theta: 0.7
 ## References
 
 - Fay, M. P., and Proschan, M. A. (2010). Wilcoxon–Mann–Whitney or t-test? On assumptions for hypothesis tests and multiple interpretations of decision rules. *Statistics Surveys*, 4, 1–39.
-- Hodges, J. L., and Lehmann, E. L. (1956). The efficiency of some nonparametric competitors of the t-test. *The Annals of Mathematical Statistics*, 27(2), 324–335.
 - Kruskal, W. H., and Wallis, W. A. (1952). Use of ranks in one-criterion variance analysis. *Journal of the American Statistical Association*, 47(260), 583–621.
 - Mann, H. B., and Whitney, D. R. (1947). On a test of whether one of two random variables is stochastically larger than the other. *The Annals of Mathematical Statistics*, 18(1), 50–60.
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: Demographic Variables and Sample Weights (DEMO_J) and Blood Pressure (BPX_J) data files. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
 - SciPy. `scipy.stats.mannwhitneyu`. SciPy reference documentation. https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.mannwhitneyu.html
-- van der Vaart, A. W. (1998). *Asymptotic Statistics*. Cambridge: Cambridge University Press. Chapter 14 (relative efficiency of tests).
 - Wilcoxon, F. (1945). Individual comparisons by ranking methods. *Biometrics Bulletin*, 1(6), 80–83.

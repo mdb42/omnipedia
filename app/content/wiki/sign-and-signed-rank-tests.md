@@ -1,6 +1,6 @@
 ---
 title: The Sign Test and the Wilcoxon Signed-Rank Test
-summary: Testing paired differences, or one sample against a hypothesized center, by signs and ranks instead of a normal model. The sign test as an exact binomial test, Wilcoxon's signed-rank statistic with its exact null distribution computed by enumerating the sign patterns, its mean and variance derived, the normal approximation with corrections for ties and zero differences, worked on Student's sleep data, Wilcoxon's own 1945 example and repeated NHANES blood pressure readings; what each test actually tests, and their efficiency and robustness against the paired t-test by simulation. Worked problems on the second sleeping drug, the smallest sample that can reject, the tie correction and two efficiencies in closed form.
+summary: Testing paired differences, or one sample against a hypothesized center, by signs and ranks instead of a normal model. The sign test as an exact binomial test, Wilcoxon's signed-rank statistic with its exact null distribution computed by enumerating the sign patterns, its mean and variance derived, the normal approximation with corrections for ties and zero differences, worked on Student's sleep data, Wilcoxon's own 1945 example and repeated NHANES blood pressure readings; what each test actually tests, and their efficiency and robustness against the paired t-test by simulation. Worked problems on the second sleeping drug, the smallest sample that can reject and the tie correction.
 tags: statistics, biostatistics, nonparametric methods, sign test, Wilcoxon signed-rank test, ranks, paired data, asymptotic relative efficiency, NHANES
 topic: nonparametric-methods
 ---
@@ -14,7 +14,7 @@ This article develops two tests built on that idea:
 - The **sign test** counts how many differences are positive and refers the count to a [[binomial-distribution|binomial distribution]].
 - The **Wilcoxon signed-rank test**, proposed by Frank Wilcoxon (1945), also uses the order of the differences' sizes. It ranks the absolute differences and adds up the ranks that carry a plus sign.
 
-First we state what each test's null hypothesis says, and work the sign test. Then we build the signed-rank test and find its exact null distribution by counting sign patterns, on drug 1 alone and on Wilcoxon's own example. Next comes the normal approximation, with corrections for ties and zero differences, on repeated NHANES blood pressure readings. Finally we establish what each test actually tests and what it costs, in efficiency and power, against the $t$-test, and solve four problems in full. The article assumes [[paired-samples-t-test|The Paired Samples t-Test]]. It is the unit's home of exact null distributions by counting, the correction for ties and the asymptotic relative efficiency; [[wilcoxon-rank-sum-test|the rank-sum test]] and [[kruskal-wallis-test|the Kruskal–Wallis test]] build on all three.
+First we state what each test's null hypothesis says, and work the sign test. Then we build the signed-rank test and find its exact null distribution by counting sign patterns, on drug 1 alone and on Wilcoxon's own example. Next comes the normal approximation, with corrections for ties and zero differences, on repeated NHANES blood pressure readings. Finally we establish what each test actually tests and what it costs, in efficiency and power, against the $t$-test, and solve three problems in full. The article assumes [[paired-samples-t-test|The Paired Samples t-Test]]. It is the unit's home of exact null distributions by counting and the correction for ties; [[wilcoxon-rank-sum-test|the rank-sum test]] and [[kruskal-wallis-test|the Kruskal–Wallis test]] build on both. The efficiencies it quotes are derived in [[asymptotic-relative-efficiency-of-rank-tests|Asymptotic Relative Efficiency of Rank Tests]].
 
 ## Paired data and the null hypothesis
 
@@ -310,59 +310,7 @@ Suppose, then, that the differences are symmetric and all three tests are about 
 
 The rank tests use less of the information in the data than the $t$-test does, and when the data are normal they pay for it in power. When the data are not normal they can be much more powerful. Both effects can be measured.
 
-### Asymptotic relative efficiency
-
-The standard measure is the **asymptotic relative efficiency** (ARE) of one test to another. For alternatives close to the null hypothesis and large samples, it is the limiting ratio of the sample sizes the two tests need to reach the same power. An efficiency of 0.9 for test A relative to test B means that A needs about $1/0.9 = 1.11$ times as many observations as B to do as well. This article is the unit's home of the measure; the rank-sum and Kruskal–Wallis articles use it as defined here.
-
-Consider a shift in location of a continuous distribution with density $f$ and variance $\sigma^2$, symmetric for the signed-rank and sign tests. The efficiencies relative to the $t$-test are
-
-$$\text{ARE}(\text{signed-rank},\ t) = 12\,\sigma^2\left(\int f(x)^2\,dx\right)^2, \qquad \text{ARE}(\text{sign},\ t) = 4\,\sigma^2 f(0)^2,$$
-
-where $f(0)$ is the density at the center of symmetry. These are the standard Pitman efficiencies.
-
-Here is the idea behind them. A test is good at detecting a small shift if its statistic moves a lot when the center moves, compared with how much it varies by chance. The ratio of the two is the test's slope, and efficiency compares slopes.
-
-**The formal version.** The general result is a theorem of asymptotic statistics, cited here and not proved (see van der Vaart, 1998, chapter 14, Theorem 14.19). The model is the shift family: $D = \Delta + E$, where $E$ has the symmetric density $f$, so the null hypothesis is $\Delta = 0$. A test rejects for large values of a statistic $T_n$ computed from $n$ observations. Suppose there are functions $\mu(\Delta)$ and $\sigma(\Delta)$ such that
-
-$$\frac{\sqrt{n}\,\big(T_n - \mu(\Delta_n)\big)}{\sigma(\Delta_n)} \to N(0, 1) \quad \text{in distribution, along every sequence of shifts } \Delta_n = h/\sqrt{n},$$
-
-with $\mu$ differentiable at 0 and $\sigma$ continuous at 0. So $\mu(\Delta)$ is the value the statistic settles on when the shift is $\Delta$, and $\sigma(0)/\sqrt{n}$ is its standard deviation near the null hypothesis. The **slope** of the test is $\mu'(0)/\sigma(0)$. The theorem says that, under further regularity conditions on the family of distributions stated there (among them $\mu'(0) > 0$), the efficiency of one such test relative to another is the squared ratio of their slopes.
-
-The slopes are derived next. The convergence along shrinking shifts, which the theorem assumes, is not verified on this page. For the three statistics below it is part of the cited theory. Smooth shapes such as those in the table below are the setting the theorem is stated for. For the uniform density of the fourth worked problem, whose support moves with the shift, the slopes are computed in the same way, and the values 1 and $\tfrac13$ are the classical ones, but the cited theorem's conditions are not checked here.
-
-**The $t$-test.** Take $T_n = \bar{d}$, the mean difference. Then $\mu(\Delta) = \Delta$, so $\mu'(0) = 1$. The standard deviation of $\bar{d}$ is $\sigma/\sqrt{n}$, so $\sigma(0) = \sigma$. The slope is $1/\sigma$. (The $t$ statistic divides by the sample standard deviation instead of $\sigma$. The two agree in the limit, which is again part of the cited theory.)
-
-**The sign test.** Take $T_n = S/n$, the proportion of plus signs. Write $F$ for the distribution function of $E$. Then
-
-$$\mu(\Delta) = P(D > 0) = P(E > -\Delta) = 1 - F(-\Delta) = F(\Delta),$$
-
-the last step by symmetry. So $\mu'(0) = f(0)$. Under the null hypothesis $S$ is binomial with $p = \tfrac12$, so the variance of $S/n$ is $1/(4n)$ and $\sigma(0) = \tfrac12$. The slope is $2f(0)$, and the squared ratio to the $t$-test's slope is $4\sigma^2 f(0)^2$.
-
-**The signed-rank test.** Take $T_n = W^+/\binom{n}{2}$. By the formula for $E(W^+)$ in the previous section, its mean is $P(D_1 + D_2 > 0)$ plus a term of order $1/n$, so
-
-$$\mu(\Delta) = P(D_1 + D_2 > 0) = P(E_1 + E_2 > -2\Delta).$$
-
-Let $h$ be the density of $E_1 + E_2$. The derivative of $\mu$ at 0 is $2h(0)$: the factor 2 comes from the $-2\Delta$. The density of a sum of two independent variables is $h(s) = \int f(x)f(s - x)\,dx$, so $h(0) = \int f(x)f(-x)\,dx = \int f(x)^2\,dx$ by symmetry. Hence $\mu'(0) = 2\int f^2$. For the standard deviation, $\operatorname{Var}(W^+) = n(n+1)(2n+1)/24$ is $n^3/12$ to leading order, and $\binom{n}{2}^2$ is $n^4/4$ to leading order. So the variance of $T_n$ is $(n^3/12)/(n^4/4) = 1/(3n)$ to leading order, and $\sigma(0) = 1/\sqrt{3}$. The slope is $2\sqrt{3}\int f^2 = \sqrt{12}\int f^2$, and the squared ratio to $1/\sigma$ is $12\sigma^2\left(\int f^2\right)^2$, the first expression.
-
-Fay and Proschan (2010, §5.3.4) give the same expression for the two-sample rank-sum test, and [[wilcoxon-rank-sum-test|the rank-sum article]] derives its slopes.
-
-Now the check on the normal case. For the normal density with standard deviation $\sigma$, $f(x)^2 = e^{-x^2/\sigma^2}/(2\pi\sigma^2)$. Since $\int e^{-x^2/\sigma^2}\,dx = \sigma\sqrt{\pi}$ (the normal integral of [[normal-distribution|The Normal Distribution]] with $\sigma^2/2$ in place of $\sigma^2$), $\int f^2 = \sigma\sqrt{\pi}/(2\pi\sigma^2) = 1/(2\sigma\sqrt{\pi})$. Also $f(0) = 1/(\sigma\sqrt{2\pi})$. So
-
-$$\text{ARE}(\text{signed-rank},\ t) = 12\sigma^2 \cdot \frac{1}{4\pi\sigma^2} = \frac{3}{\pi} = 0.955, \qquad \text{ARE}(\text{sign},\ t) = 4\sigma^2\cdot\frac{1}{2\pi\sigma^2} = \frac{2}{\pi} = 0.637.$$
-
-Under normality the signed-rank test needs about 5% more pairs than the $t$-test for the same power, and the sign test about 57% more. The second number is the price of the median met in [[sampling-distribution-of-the-mean|the sampling distribution of the mean]], whose variance for normal data is $\pi/2$ times that of the mean. Wilcoxon (1945) cited an efficiency of 63 percent for the sign test from Cochran's work. He expected that his test, which uses the sizes of the differences as well as their signs, should do better, but wrote that he did not know its efficiency.
-
-**Example (the Laplace distribution).** For the Laplace (double exponential) distribution, which has a sharp peak at its center and heavier tails than the normal, the sign test is the most efficient of the three: it scores 2.0 against the $t$-test, and the signed-rank test 1.5. The fourth worked problem derives both values. For heavier-tailed distributions the comparison with the $t$-test reverses. The script computed the two expressions by numerical integration for five symmetric shapes:
-
-| Shape of the differences | Signed-rank vs $t$ | Sign vs $t$ |
-|---|---|---|
-| Normal | 0.955 | 0.637 |
-| Logistic | 1.097 | 0.822 |
-| Laplace (double exponential) | 1.500 | 2.000 |
-| $t$ with 3 degrees of freedom | 1.900 | 1.621 |
-| Contaminated normal (10% with three times the SD) | 1.373 | 0.998 |
-
-The signed-rank test loses at most a little when the data are normal, and gains a great deal when they have heavy tails or occasional wild values. The sign test is the best of the three for the Laplace distribution and the worst for the normal. The Laplace distribution's sharp peak at the center makes the sign of an observation unusually informative.
+The standard measure is the **asymptotic relative efficiency** of one test to another: for large samples and alternatives close to the null hypothesis, the limiting ratio of the sample sizes the two tests need to reach the same power. [[asymptotic-relative-efficiency-of-rank-tests|Asymptotic Relative Efficiency of Rank Tests]] defines it, derives it for these tests and tabulates it. For normal differences the efficiency relative to the $t$-test is $3/\pi = 0.955$ for the signed-rank test and $2/\pi = 0.637$ for the sign test: the signed-rank test needs about 5% more pairs than the $t$-test for the same power, and the sign test about 57% more. For the other shapes used below, the signed-rank test's efficiency is above 1 for all four (logistic, Laplace, $t$ with 3 degrees of freedom and contaminated normal). The sign test's is above 1 for the Laplace shape (2.0, against the signed-rank test's 1.5) and for the $t$ with 3 degrees of freedom, below 1 for the logistic, and 0.998 for the contaminated normal.
 
 ### Power in small samples
 
@@ -399,7 +347,7 @@ In information retrieval, [[significance-testing|Significance Testing]] applies 
 
 ## Worked problems
 
-The four problems are posed here, on the unit's sleep data and on the article's own results; none is taken from the course text. Each exercises one main result, and the script named under "In Python" checks every number.
+The three problems are posed here, on the unit's sleep data and on the article's own results; none is taken from the course text. Each exercises one main result, and the script named under "In Python" checks every number.
 
 **Problem 1 (drug 2 against no drug).** *Student's ten values for the second drug, the extra hours of sleep each patient gained over nights without a drug, are $1.9,\ 0.8,\ 1.1,\ 0.1,\ -0.1,\ 4.4,\ 5.5,\ 1.6,\ 4.6,\ 3.4$. Test whether they come from a distribution centered at zero, with the sign test, the signed-rank test (exactly and by the normal approximation) and the one-sample $t$-test.*
 
@@ -458,35 +406,11 @@ Five pairs can never reject at 0.05, and seven can never reject at 0.01. This is
 
 The mean is $(0 + 1.5 + 1.5 + 3 + 3 + 4.5 + 4.5 + 6)/8 = 24/8 = 3$, which is $n(n+1)/4 = 3 \cdot 4/4$. The squared deviations from 3 are $9,\ 2.25,\ 2.25,\ 0,\ 0,\ 2.25,\ 2.25,\ 9$, with mean $27/8 = 3.375$. The general formula gives the same: $\tfrac14\sum r_i^2 = \tfrac14(2.25 + 2.25 + 9) = 3.375$. So does the tie-corrected form: without ties the variance would be $3 \cdot 4 \cdot 7/24 = 3.5$, and the one tie group with $t = 2$ removes $(2^3 - 2)/48 = 0.125$.
 
-**Problem 4 (two efficiencies in closed form).** *Find the asymptotic relative efficiencies of the signed-rank test and the sign test to the $t$-test for the Laplace density $f(x) = e^{-|x|/b}/(2b)$ and for the uniform density on $[-a, a]$.*
-
-*Solution.* For the Laplace density the efficiencies are $\tfrac32$ and 2. For the uniform density they are 1 and $\tfrac13$. Each needs three ingredients: the variance $\sigma^2$, the integral $\int f^2$ and the central height $f(0)$.
-
-*Laplace.* By symmetry, and with $\int_0^\infty x^2 e^{-x/b}\,dx = 2b^3$,
-
-$$\sigma^2 = 2\int_0^\infty x^2\,\frac{e^{-x/b}}{2b}\,dx = \frac{2b^3}{b} = 2b^2, \qquad \int f^2 = 2\int_0^\infty \frac{e^{-2x/b}}{4b^2}\,dx = \frac{1}{2b^2}\cdot\frac{b}{2} = \frac{1}{4b}, \qquad f(0) = \frac{1}{2b}.$$
-
-So
-
-$$\text{ARE}(\text{signed-rank},\ t) = 12 \cdot 2b^2 \cdot \frac{1}{16b^2} = \frac32, \qquad \text{ARE}(\text{sign},\ t) = 4 \cdot 2b^2 \cdot \frac{1}{4b^2} = 2.$$
-
-The scale $b$ cancels, as it must: an efficiency cannot depend on the units of measurement.
-
-*Uniform.* Here $f = 1/(2a)$ on an interval of length $2a$, so
-
-$$\sigma^2 = \int_{-a}^{a}\frac{x^2}{2a}\,dx = \frac{a^2}{3}, \qquad \int f^2 = \frac{2a}{4a^2} = \frac{1}{2a}, \qquad f(0) = \frac{1}{2a},$$
-
-and
-
-$$\text{ARE}(\text{signed-rank},\ t) = 12 \cdot \frac{a^2}{3} \cdot \frac{1}{4a^2} = 1, \qquad \text{ARE}(\text{sign},\ t) = 4 \cdot \frac{a^2}{3} \cdot \frac{1}{4a^2} = \frac13.$$
-
-For flat data the signed-rank test matches the $t$-test in large samples, and the sign test needs three times as many pairs. The two shapes are at opposite ends: the sign test gains the most where the density is peaked at its center and loses the most where it is flat. The script's numerical integration agrees with all four values.
-
 ## What we have learned
 
 Under the null hypothesis each sign is a fair coin toss, so the sign test is an exact binomial test. Attaching the signs to the ranks of the sizes gives Wilcoxon's $W^+$, whose exact distribution comes from counting the $2^n$ equally likely sign patterns. Its mean and variance, reduced for ties, give a normal approximation that is already close at nine pairs. Under normality the signed-rank test needs about 5% more pairs than the $t$-test and the sign test about 57% more; for heavy tails both can need far fewer. But each test answers its own question, as the NHANES readings showed.
 
-When the two measurements come from different people, there are no pairs to subtract. [[wilcoxon-rank-sum-test|The Wilcoxon rank-sum test]] ranks the two samples together and counts the same way, and [[kruskal-wallis-test|the Kruskal–Wallis test]] extends it to several groups.
+When the two measurements come from different people, there are no pairs to subtract. [[wilcoxon-rank-sum-test|The Wilcoxon rank-sum test]] ranks the two samples together and counts the same way, and [[kruskal-wallis-test|the Kruskal–Wallis test]] extends it to several groups. [[asymptotic-relative-efficiency-of-rank-tests|Asymptotic Relative Efficiency of Rank Tests]] derives the efficiencies quoted here.
 
 ## In Python
 
@@ -510,12 +434,10 @@ print(stats.wilcoxon(drug1, method='asymptotic', correction=True).pvalue)   # 0.
 
 - Billingsley, P. (1995). *Probability and Measure* (3rd ed.). New York: Wiley. The chapter on the central limit theorem (Lyapunov's condition).
 - Cushny, A. R., and Peebles, A. R. (1905). The action of optical isomers. II. Hyoscines. *The Journal of Physiology*, 32(5–6), 501–510.
-- Fay, M. P., and Proschan, M. A. (2010). Wilcoxon–Mann–Whitney or t-test? On assumptions for hypothesis tests and multiple interpretations of decision rules. *Statistics Surveys*, 4, 1–39.
 - Fisher, R. A. (1925). *Statistical Methods for Research Workers*. Edinburgh: Oliver and Boyd. §24, Ex. 19. Online edition: Classics in the History of Psychology, York University. https://psychclassics.yorku.ca/Fisher/Methods/
 - Fisher, R. A. (1935). *The Design of Experiments*. Edinburgh: Oliver and Boyd. Chapter III (§§14 to 17, Darwin's experiment on the growth of plants).
 - Kruskal, W. H., and Wallis, W. A. (1952). Use of ranks in one-criterion variance analysis. *Journal of the American Statistical Association*, 47(260), 583–621.
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: Demographic Variables and Sample Weights (DEMO_J) and Blood Pressure (BPX_J) data files. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
 - SciPy. `scipy.stats.wilcoxon` and `scipy.stats.binomtest`. SciPy reference documentation. https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.wilcoxon.html
 - Student (1908). The probable error of a mean. *Biometrika*, 6(1), 1–25.
-- van der Vaart, A. W. (1998). *Asymptotic Statistics*. Cambridge: Cambridge University Press. Chapter 14 (relative efficiency of tests).
 - Wilcoxon, F. (1945). Individual comparisons by ranking methods. *Biometrics Bulletin*, 1(6), 80–83.

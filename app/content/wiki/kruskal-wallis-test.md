@@ -204,7 +204,7 @@ With equal group sizes the Kruskal–Wallis test holds its level. With unequal s
 
 ### Power
 
-Under a shift model, the [[sign-and-signed-rank-tests|asymptotic relative efficiency]] of the Kruskal–Wallis test to the $F$ test is the same expression as that of the rank-sum test to the $t$-test, $12\sigma^2\left(\int f^2\right)^2$. That is a cited result (Andrews, 1954), not derived here. It gives $3/\pi = 0.955$ for normal data, 1.9 for the $t$ distribution with 3 degrees of freedom and 3 for the exponential, the values in [[wilcoxon-rank-sum-test|the rank-sum article's]] table. The script compared the three tests at small sample sizes in two settings:
+Under a shift model, the asymptotic relative efficiency of the Kruskal–Wallis test to the $F$ test is the same expression as that of the rank-sum test to the $t$-test, a cited result stated in [[asymptotic-relative-efficiency-of-rank-tests|Asymptotic Relative Efficiency of Rank Tests]]: $3/\pi = 0.955$ for normal data, 1.9 for the $t$ distribution with 3 degrees of freedom and 3 for the exponential. The script compared the three tests at small sample sizes in two settings:
 
 - four groups of 10 in a shift model, with group means $0, d, 2d, 3d$ standard deviations apart and $d = 0.493$ chosen to give the $F$ test power 0.80 for normal data;
 - samples from the four NHANES age groups themselves.
@@ -327,7 +327,7 @@ The critical value of $\chi^2_2$ at $\alpha = 0.05$ is 5.991, so $H_0$ is reject
 
 Ranking all the groups together and running the analysis of variance on the ranks gives Kruskal and Wallis's $H$. Because the ranks are always the integers 1 to $N$, their total variation is known, and no variance needs estimating. $H$ is approximately chi-squared with $k - 1$ degrees of freedom, a little conservatively for four groups of 10. For two groups it is the square of the rank-sum test's $z$. On the four age groups it gave $H = 9.141$ and $p = 0.0275$, and Dunn's comparisons separated only the youngest and oldest groups. (The $t$-based procedures of [[multiple-comparisons-and-bonferroni|the Bonferroni article]] placed the oldest group above both the 18 to 29 and the 30 to 44 groups.) Like the rank-sum test, it tests whether values in some groups tend to be larger, not whether the means or medians differ, and it does not repair unequal spreads.
 
-The whole unit has rested on one device: under the null hypothesis, signs are fair coin tosses and ranks are a random arrangement, so null distributions come from counting. The sign test was the simplest case, a binomial count of plus signs with $p = \tfrac12$. The next unit, [[inference-on-proportions|Inference on Proportions]], takes up counts of yes-or-no outcomes with any probability. It begins with [[normal-approximation-to-the-binomial|the normal approximation to the binomial]], the same approximation the sign test used for large samples.
+The whole unit has rested on one device: under the null hypothesis, signs are fair coin tosses and ranks are a random arrangement, so null distributions come from counting. The sign test was the simplest case, a binomial count of plus signs with $p = \tfrac12$. The next unit, [[inference-on-proportions|Inference on Proportions]], takes up counts of yes-or-no outcomes with any probability. It begins with [[normal-approximation-to-the-binomial|the normal approximation to the binomial]], the same approximation the sign test used for large samples. Before it, [[asymptotic-relative-efficiency-of-rank-tests|Asymptotic Relative Efficiency of Rank Tests]] collects the efficiencies of all the unit's tests.
 
 ## In Python
 
@@ -348,7 +348,6 @@ Rounding the values to 0.1 mm Hg keeps the same ranks and ties, so `kruskal` rep
 
 ## References
 
-- Andrews, F. C. (1954). Asymptotic behavior of some rank tests for analysis of variance. *The Annals of Mathematical Statistics*, 25(4), 724–736.
 - Dunn, O. J. (1964). Multiple comparisons using rank sums. *Technometrics*, 6(3), 241–252.
 - Kruskal, W. H. (1952). A nonparametric test for the several sample problem. *The Annals of Mathematical Statistics*, 23(4), 525–540.
 - Kruskal, W. H., and Wallis, W. A. (1952). Use of ranks in one-criterion variance analysis. *Journal of the American Statistical Association*, 47(260), 583–621.
