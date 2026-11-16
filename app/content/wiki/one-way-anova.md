@@ -1,6 +1,6 @@
 ---
 title: One-Way Analysis of Variance
-summary: Comparing the means of several independent groups with one test. The partition of the total sum of squares into between-groups and within-groups parts, the expected mean squares, the F distribution of s_B^2 / s_W^2 under the null hypothesis derived, a worked example on NHANES blood pressures in four age groups, why F equals t squared for two groups, the assumptions and what unequal variances do, Welch's analysis of variance, the link to regression on indicator variables, and a note on two-way designs and interaction.
+summary: Comparing the means of several independent groups with one test. The partition of the total sum of squares into between-groups and within-groups parts, the expected mean squares, the F distribution of s_B^2 / s_W^2 under the null hypothesis derived, a worked example on NHANES blood pressures in four age groups, why F equals t squared for two groups, the assumptions and what unequal variances do, Welch's analysis of variance, the link to regression on indicator variables, and a two-way layout with interaction worked on age group and sex. Worked problems on blood pressure in four groups defined by tobacco use.
 tags: statistics, biostatistics, hypothesis testing, analysis of variance, ANOVA, F test, F distribution, Welch ANOVA, sums of squares, NHANES
 topic: analysis-of-variance
 ---
@@ -9,11 +9,11 @@ Systolic blood pressure rises with age. Among the adults examined in the NHANES 
 
 **Analysis of variance** is that test. It estimates the population variance in two ways. One estimate uses the spread within each group, which does not depend on whether the group means differ. The other uses the spread of the group means, which is inflated when they do. If the means are equal, the two estimates agree apart from sampling error; if not, the second is larger. Under the null hypothesis their ratio has Fisher's $F$ distribution, and that gives the test.
 
-First we split the total variation into a part between groups and a part within them, and show what each estimates. Then we derive the distribution of their ratio and work the test by hand on the age groups. Finally we show that for two groups it is the pooled $t$-test, and examine the assumptions, in particular the common variance that Welch's version drops. The article assumes [[two-sample-t-test|The Two-Sample $t$-Test]]. It is also the course's home of the $F$ distribution, which [[multiple-comparisons-and-bonferroni|Multiple Comparisons and the Bonferroni Correction]] and the variance test of the two-sample article build on.
+First we split the total variation into a part between groups and a part within them, and show what each estimates. Then we prove the distribution of their ratio and work the test by hand on the age groups. Next we show that for two groups it is the pooled $t$-test, and examine the assumptions, in particular the common variance that Welch's version drops. A two-way layout and worked problems close the article. The article assumes [[two-sample-t-test|The Two-Sample $t$-Test]]. It is also the course's home of the $F$ distribution, which [[multiple-comparisons-and-bonferroni|Multiple Comparisons and the Bonferroni Correction]] and the variance test of the two-sample article build on.
 
 ## Notation and hypotheses
 
-The notation follows the course's formula sheet. There are $k$ groups. Group $i$ is a random sample of size $n_i$ from a population with mean $\mu_i$, and its observations are $x_{i1}, \ldots, x_{in_i}$, with sample mean $\bar{x}_i$ and sample variance $s_i^2$. The groups are independent of one another, and $n = n_1 + \cdots + n_k$ is the total number of observations. The **grand mean** is the mean of all $n$ observations,
+The notation follows the course text (Pagano, Gauvreau and Mattie, 2022). There are $k$ groups. Group $i$ is a random sample of size $n_i$ from a population with mean $\mu_i$, and its observations are $x_{i1}, \ldots, x_{in_i}$, with sample mean $\bar{x}_i$ and sample variance $s_i^2$. The groups are independent of one another, and $n = n_1 + \cdots + n_k$ is the total number of observations. The **grand mean** is the mean of all $n$ observations,
 
 $$\bar{x} = \frac{1}{n}\sum_{i=1}^{k}\sum_{j=1}^{n_i} x_{ij} = \frac{\sum_{i} n_i \bar{x}_i}{\sum_i n_i}.$$
 
@@ -72,7 +72,7 @@ Indeed $(k - 1) + (n - k) = n - 1$, and the worked example below checks the iden
 
 ## Two estimates of the variance
 
-The partition splits the variation, but a sum of squares grows with the number of terms in it. To compare the two parts on a common scale, we divide each by its degrees of freedom. The result is a **mean square**, and the formula sheet names the two that matter:
+The partition splits the variation, but a sum of squares grows with the number of terms in it. To compare the two parts on a common scale, we divide each by its degrees of freedom. The result is a **mean square**, and the course text names the two that matter:
 
 $$s_W^2 = \frac{(n_1 - 1)s_1^2 + \cdots + (n_k - 1)s_k^2}{n_1 + n_2 + \cdots + n_k - k}, \qquad s_B^2 = \frac{n_1(\bar{x}_1 - \bar{x})^2 + \cdots + n_k(\bar{x}_k - \bar{x})^2}{k - 1}.$$
 
@@ -86,11 +86,15 @@ $$E[s_W^2] = \sigma^2,$$
 
 whether or not the group means are equal. The within-groups variance never sees the differences between groups, because every observation is measured from its own group's mean.
 
-**The between-groups variance.** Write $\bar{\mu} = \sum_i n_i\mu_i / n$ for the weighted average of the population means, the quantity the grand mean estimates. Expanding the square, $SSB = \sum_i n_i\bar{X}_i^2 - n\bar{X}^2$. Each group mean has mean $\mu_i$ and variance $\sigma^2/n_i$, so $E[\bar{X}_i^2] = \mu_i^2 + \sigma^2/n_i$. The grand mean is $\bar{X} = \sum_i n_i\bar{X}_i/n$. Its mean is $\bar{\mu}$ and its variance is $\sum_i n_i^2(\sigma^2/n_i)/n^2 = \sigma^2/n$, so $E[\bar{X}^2] = \bar{\mu}^2 + \sigma^2/n$. Then
+**The between-groups variance.** The calculation uses one identity twice. For any numbers $a_1, \ldots, a_k$ with weighted average $\bar{a} = \sum_i n_i a_i/n$,
 
-$$E[SSB] = \sum_i n_i\mu_i^2 + k\sigma^2 - n\bar{\mu}^2 - \sigma^2 = (k - 1)\sigma^2 + \sum_i n_i(\mu_i - \bar{\mu})^2,$$
+$$\sum_i n_i(a_i - \bar{a})^2 = \sum_i n_i a_i^2 - 2\bar{a}\sum_i n_i a_i + n\bar{a}^2 = \sum_i n_i a_i^2 - n\bar{a}^2, \qquad (*)$$
 
-using $\sum_i n_i\mu_i^2 - n\bar{\mu}^2 = \sum_i n_i(\mu_i - \bar{\mu})^2$, the same identity as for any weighted variance. Dividing by $k - 1$,
+since $\sum_i n_i a_i = n\bar{a}$. Write $\bar{\mu} = \sum_i n_i\mu_i / n$ for the weighted average of the population means, the quantity the grand mean estimates. By $(*)$ with $a_i = \bar{X}_i$, whose weighted average is the grand mean, $SSB = \sum_i n_i\bar{X}_i^2 - n\bar{X}^2$. Each group mean has mean $\mu_i$ and variance $\sigma^2/n_i$, so $E[\bar{X}_i^2] = \mu_i^2 + \sigma^2/n_i$, because $E[Y^2] = (E[Y])^2 + \operatorname{Var}(Y)$ for any variable $Y$. The grand mean is $\bar{X} = \sum_i n_i\bar{X}_i/n$. Its mean is $\bar{\mu}$, and since the group means are independent its variance is $\sum_i n_i^2(\sigma^2/n_i)/n^2 = \sigma^2/n$, so $E[\bar{X}^2] = \bar{\mu}^2 + \sigma^2/n$. Then
+
+$$E[SSB] = \sum_i n_i\left(\mu_i^2 + \frac{\sigma^2}{n_i}\right) - n\left(\bar{\mu}^2 + \frac{\sigma^2}{n}\right) = \sum_i n_i\mu_i^2 + k\sigma^2 - n\bar{\mu}^2 - \sigma^2 = (k - 1)\sigma^2 + \sum_i n_i(\mu_i - \bar{\mu})^2,$$
+
+using $(*)$ again, with $a_i = \mu_i$, for the last step. Dividing by $k - 1$,
 
 $$E[s_B^2] = \sigma^2 + \frac{\sum_i n_i(\mu_i - \bar{\mu})^2}{k - 1}.$$
 
@@ -98,49 +102,67 @@ When $H_0$ is true, every $\mu_i$ equals $\bar{\mu}$ and the second term is zero
 
 To check the two expectations, the script drew 300,000 sets of four normal samples of 10. The population means were the four NHANES age-group means, and the common standard deviation was 17.057 mm Hg (the square root of the average of the four population variances). So $\sigma^2 = 290.94$ and $\sum_i n_i(\mu_i - \bar{\mu})^2/(k - 1) = 1074.96$, and the theory predicts $E[s_W^2] = 290.94$ and $E[s_B^2] = 1365.90$. The simulated averages, medians over 30 seeds of 10,000 sets each, were 290.63 and 1367.39.
 
-**Check your understanding.** Suppose the script had instead given all four populations the same mean, keeping $\sigma^2 = 290.94$. What would the average $s_B^2$ have been?
-
-About 290.94, the same as $s_W^2$. With equal means the extra term $\sum_i n_i(\mu_i - \bar{\mu})^2/(k - 1)$ is zero, so both mean squares estimate $\sigma^2$. The script ran exactly this case, and the median of the simulated averages was 290.49.
+**Example (equal means).** Had the script given all four populations the same mean, keeping $\sigma^2 = 290.94$, the average $s_B^2$ would have been about 290.94, the same as $s_W^2$. With equal means the extra term $\sum_i n_i(\mu_i - \bar{\mu})^2/(k - 1)$ is zero, so both mean squares estimate $\sigma^2$. The script ran exactly this case, and the median of the simulated averages was 290.49.
 
 ## The F distribution under the null hypothesis
 
-The test statistic is the ratio on the formula sheet,
+The test statistic is the course text's ratio,
 
 $$F = \frac{s_B^2}{s_W^2}.$$
 
-Under $H_0$ it should be near 1. How far above 1 can it go by chance? Here is the plan of the derivation. Each sum of squares, divided by $\sigma^2$, is a chi-squared variable, and the two are independent. The $F$ distribution is defined as a ratio of such variables, each over its degrees of freedom, and $\sigma^2$ cancels from it. For normal populations with a common variance, three facts supply the ingredients.
+Under $H_0$ it should be near 1, and the test needs the distribution of $F$ under $H_0$ to say how far above 1 it can go by chance.
 
-**1. $SSW/\sigma^2$ is chi-squared with $n - k$ degrees of freedom.** For a normal sample, $(n_i - 1)S_i^2/\sigma^2$ is chi-squared with $n_i - 1$ degrees of freedom, and independent chi-squared variables add. [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]] defines the chi-squared distribution and states both facts. The groups are independent, so $SSW/\sigma^2 = \sum_i (n_i - 1)S_i^2/\sigma^2$ has $\sum_i (n_i - 1) = n - k$ degrees of freedom. This holds whether or not $H_0$ is true.
+**Definition.** Let $U$ and $V$ be independent chi-squared variables on $d_1$ and $d_2$ degrees of freedom. The distribution of $(U/d_1)/(V/d_2)$ is the **$F$ distribution** with $d_1$ and $d_2$ degrees of freedom.
 
-**2. Under $H_0$, $SSB/\sigma^2$ is chi-squared with $k - 1$ degrees of freedom.** This is the one step that needs new work, and the idea is a rotation. When all means equal a common $\mu$, each $\bar{X}_i$ is normal with mean $\mu$ and variance $\sigma^2/n_i$, so the standardized means
+**Theorem.** Let the $k \ge 2$ groups be independent random samples of sizes $n_i \ge 1$ from normal populations with a common variance $\sigma^2$, with $n > k$. If the population means are all equal, then $F = s_B^2/s_W^2$ has the $F$ distribution with $k - 1$ and $n - k$ degrees of freedom.
+
+Here is the plan of the proof. Each sum of squares, divided by $\sigma^2$, is a chi-squared variable, and the two are independent. The $F$ distribution is defined as a ratio of such variables, each over its degrees of freedom, and $\sigma^2$ cancels from it. Three facts supply the ingredients. The proof uses the results of [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]], which defines the chi-squared distribution and proves, for one normal sample, that $(n_i - 1)S_i^2/\sigma^2$ is chi-squared with $n_i - 1$ degrees of freedom and independent of the sample mean, and that independent chi-squared variables add.
+
+**1. $SSW/\sigma^2$ is chi-squared with $n - k$ degrees of freedom.** For each group with $n_i \ge 2$, $(n_i - 1)S_i^2/\sigma^2$ is chi-squared with $n_i - 1$ degrees of freedom. A group with one observation contributes nothing to $SSW$. The groups are independent, and independent chi-squared variables add, so $SSW/\sigma^2 = \sum_i (n_i - 1)S_i^2/\sigma^2$ is chi-squared with $\sum_i (n_i - 1) = n - k$ degrees of freedom. This holds whether or not $H_0$ is true.
+
+**2. Under $H_0$, $SSB/\sigma^2$ is chi-squared with $k - 1$ degrees of freedom.** This is the one step that needs new work, and the idea is a rotation. When all means equal a common $\mu$, each $\bar{X}_i$ is normal with mean $\mu$ and variance $\sigma^2/n_i$, and the group means are independent because the groups are. So the standardized means
 
 $$Z_i = \frac{\sqrt{n_i}\,(\bar{X}_i - \mu)}{\sigma}, \qquad i = 1, \ldots, k,$$
 
-are independent standard normal variables. Let $u$ be the unit vector $(\sqrt{n_1}, \ldots, \sqrt{n_k})/\sqrt{n}$. The grand mean satisfies $\bar{X} - \mu = \sum_i n_i(\bar{X}_i - \mu)/n = (\sigma/\sqrt{n})\,(u \cdot Z)$. The shortcut $\sum_i n_i(a_i - \bar{a})^2 = \sum_i n_i a_i^2 - n\bar{a}^2$, applied to $a_i = \bar{X}_i - \mu$, then gives
+are independent standard normal variables. Let $u$ be the vector $(\sqrt{n_1}, \ldots, \sqrt{n_k})/\sqrt{n}$. It is a unit vector, since its squared length is $\sum_i n_i/n = 1$. The grand mean satisfies
+
+$$\bar{X} - \mu = \frac{1}{n}\sum_i n_i(\bar{X}_i - \mu) = \frac{1}{n}\sum_i n_i\cdot\frac{\sigma Z_i}{\sqrt{n_i}} = \frac{\sigma}{\sqrt{n}}\sum_i \frac{\sqrt{n_i}}{\sqrt{n}}\,Z_i = \frac{\sigma}{\sqrt{n}}\,(u \cdot Z).$$
+
+The identity $(*)$, applied to $a_i = \bar{X}_i - \mu$, whose weighted average is $\bar{X} - \mu$ and for which $a_i - \bar{a} = \bar{X}_i - \bar{X}$, then gives
 
 $$\frac{SSB}{\sigma^2} = \frac{\sum_i n_i(\bar{X}_i - \mu)^2 - n(\bar{X} - \mu)^2}{\sigma^2} = \sum_{i=1}^{k} Z_i^2 - (u \cdot Z)^2.$$
 
-This is the squared length of $Z$ minus the squared length of its component along $u$. In other words, it is the squared length of the part of $Z$ perpendicular to $u$. Now rotate the coordinates so that $u$ becomes the first axis. Let $Q$ be an orthogonal matrix whose first row is $u$, and set $W = QZ$. Then:
+This is the squared length of $Z$ minus the squared length of its component along $u$. In other words, it is the squared length of the part of $Z$ perpendicular to $u$. Now rotate the coordinates so that $u$ becomes the first axis. Let $Q$ be an orthogonal matrix whose first row is $u$, and set $W = QZ$. Such a matrix exists. Starting from $u$ and the standard basis vectors $e_1, \ldots, e_k$, the Gram–Schmidt process subtracts from each vector its components along those already kept, drops any vector that this reduces to zero, and scales the rest to unit length. It yields an orthonormal basis of $\mathbb{R}^k$ beginning with $u$, and those $k$ vectors are the rows of $Q$. Then:
 
-- $W$ has covariance matrix $QQ^{\mathsf{T}} = I$, so its components are again independent standard normal variables;
-- $W_1 = u \cdot Z$;
-- $\lVert W\rVert^2 = \lVert Z\rVert^2$, since a rotation preserves length.
+- **The components of $W$ are again independent standard normal variables.** This needs the joint distribution of $Z$, not only its covariances. The $Z_i$ are independent standard normals, so their joint density is the product
+$$f_Z(z) = \prod_{i=1}^{k}\frac{1}{\sqrt{2\pi}}e^{-z_i^2/2} = (2\pi)^{-k/2}\,e^{-\lVert z\rVert^2/2},$$
+which depends on $z$ only through its length. The map $z \mapsto Qz$ is linear and one-to-one, with inverse $w \mapsto Q^{\mathsf{T}}w$, and the determinant of $Q^{\mathsf{T}}$ is $\pm 1$. By the change-of-variables formula for densities, the joint density of $W$ at $w$ is $f_Z(Q^{\mathsf{T}}w)\,\lvert\det Q^{\mathsf{T}}\rvert = (2\pi)^{-k/2}e^{-\lVert Q^{\mathsf{T}}w\rVert^2/2}$. An orthogonal matrix preserves length, $\lVert Q^{\mathsf{T}}w\rVert^2 = w^{\mathsf{T}}QQ^{\mathsf{T}}w = \lVert w\rVert^2$, so the density of $W$ is $(2\pi)^{-k/2}e^{-\lVert w\rVert^2/2}$, the product of $k$ standard normal densities. A joint density that factors in this way is the density of independent standard normal variables. The covariance matrix of $W$, $QQ^{\mathsf{T}} = I$, agrees with this, but it would not be enough alone, since uncorrelated variables need not be independent.
+- $W_1 = u \cdot Z$, because the first row of $Q$ is $u$.
+- $\lVert W\rVert^2 = Z^{\mathsf{T}}Q^{\mathsf{T}}QZ = \lVert Z\rVert^2$, since a rotation preserves length.
 
-Hence $SSB/\sigma^2 = W_2^2 + \cdots + W_k^2$, a sum of $k - 1$ independent squared standard normals: chi-squared with $k - 1$ degrees of freedom. One degree of freedom is lost to the grand mean, just as one is lost to the sample mean in an ordinary sample variance.
+Hence
 
-**3. $SSB$ and $SSW$ are independent.** $SSB$ is a function of the group means only, and $SSW$ of the group variances only. Within a normal sample the mean and the variance are independent (the third fact in [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]]). The groups are independent of each other, so the collection of means is independent of the collection of variances.
+$$\frac{SSB}{\sigma^2} = \lVert Z\rVert^2 - (u \cdot Z)^2 = \lVert W\rVert^2 - W_1^2 = W_2^2 + \cdots + W_k^2,$$
 
-**The $F$ distribution.** Let $U$ and $V$ be independent chi-squared variables on $d_1$ and $d_2$ degrees of freedom. The random variable $(U/d_1)/(V/d_2)$ has, by definition, the **$F$ distribution** with $d_1$ and $d_2$ degrees of freedom. Facts 1 to 3 supply exactly such a ratio. Dividing the two chi-squared variables by their degrees of freedom,
+a sum of $k - 1$ independent squared standard normals: chi-squared with $k - 1$ degrees of freedom, by the definition of that distribution. One degree of freedom is lost to the grand mean, just as one is lost to the sample mean in an ordinary sample variance. The rotation also shows that $SSB$ is independent of the grand mean, which is a function of $W_1$ alone.
 
-$$F = \frac{\dfrac{SSB/\sigma^2}{k - 1}}{\dfrac{SSW/\sigma^2}{n - k}} = \frac{s_B^2}{s_W^2}.$$
+**3. $SSB$ and $SSW$ are independent.** $SSB$ is a function of the group means $\bar{X}_1, \ldots, \bar{X}_k$ only, and $SSW$ of the group variances $S_1^2, \ldots, S_k^2$ only. Within each normal sample the mean and the variance are independent, and the pair $(\bar{X}_i, S_i^2)$ from one group is independent of the pairs from the other groups. So all $2k$ variables are mutually independent: their joint distribution is the product of the $2k$ separate ones. A function of the $k$ means is then independent of a function of the $k$ variances. This too holds whether or not $H_0$ is true.
 
-The unknown $\sigma^2$ cancels, so under $H_0$ the statistic has the $F$ distribution with $k - 1$ and $n - k$ degrees of freedom, written $F_{k-1,\,n-k}$ on the formula sheet.
+**The ratio.** Facts 1 to 3 supply exactly the ratio of the definition, with $U = SSB/\sigma^2$, $d_1 = k - 1$, $V = SSW/\sigma^2$ and $d_2 = n - k$:
 
-**Check your understanding.** The alternative allows the means to differ in any direction. Should the test then reject in both tails of $F$, as a two-sided $t$-test does?
+$$\frac{U/d_1}{V/d_2} = \frac{\dfrac{SSB/\sigma^2}{k - 1}}{\dfrac{SSW/\sigma^2}{n - k}} = \frac{s_B^2}{s_W^2} = F.$$
 
-No. A false null hypothesis inflates only the numerator, whichever direction the means differ in. A small $F$ says the group means are unusually close together, which is no evidence that they differ. So the test is one-sided in $F$. At level $\alpha$ it rejects when $F > F_{k-1,\,n-k,\,1-\alpha}$, the point with probability $1 - \alpha$ below it (the formula sheet calls it $F^*$), and the $p$-value is $P(F_{k-1,\,n-k} \ge F)$.
+The unknown $\sigma^2$ cancels, so under $H_0$ the statistic has the $F$ distribution with $k - 1$ and $n - k$ degrees of freedom, written $F_{k-1,\,n-k}$ in the course text. $\blacksquare$
 
-When $H_0$ is false, the ratio has a noncentral $F$ distribution. Its noncentrality, $\sum_i n_i(\mu_i - \bar{\mu})^2/\sigma^2$, is the same quantity that appeared in $E[s_B^2]$, and the larger it is, the more power the test has.
+**Example (one tail, not two).** The alternative allows the means to differ in any direction, but the test does not reject in both tails of $F$ as a two-sided $t$-test does. A false null hypothesis inflates only the numerator, whichever direction the means differ in. A small $F$ says the group means are unusually close together, which is no evidence that they differ. So the test is one-sided in $F$. At level $\alpha$ it rejects when $F > F_{k-1,\,n-k,\,1-\alpha}$, the point with probability $1 - \alpha$ below it, often written $F^*$, and the $p$-value is $P(F_{k-1,\,n-k} \ge F)$.
+
+**When $H_0$ is false.** The same rotation gives the distribution of the statistic under the alternative. Standardize around $\bar{\mu}$: the variables $Z_i = \sqrt{n_i}(\bar{X}_i - \bar{\mu})/\sigma$ are independent and normal with variance 1 and means $a_i = \sqrt{n_i}(\mu_i - \bar{\mu})/\sigma$. The algebra of fact 2 did not use the means of the $Z_i$, so $SSB/\sigma^2 = W_2^2 + \cdots + W_k^2$ with $W = QZ$ as before. The joint density of $Z$ is now $(2\pi)^{-k/2}e^{-\lVert z - a\rVert^2/2}$, and $\lVert Q^{\mathsf{T}}w - a\rVert = \lVert w - Qa\rVert$. So the $W_i$ are independent normal variables with variance 1 and means $b = Qa$. The first mean is $b_1 = u \cdot a = \sum_i n_i(\mu_i - \bar{\mu})/(\sigma\sqrt{n}) = 0$, and the rest satisfy
+
+$$b_2^2 + \cdots + b_k^2 = \lVert Qa\rVert^2 = \lVert a\rVert^2 = \frac{\sum_i n_i(\mu_i - \bar{\mu})^2}{\sigma^2} = \lambda.$$
+
+The distribution of a sum of $m$ squared independent normal variables with variance 1 depends on their means only through the sum $\lambda$ of the squared means. One more rotation, with first row along the vector of means, turns it into $(Z_1 + \sqrt{\lambda})^2 + Z_2^2 + \cdots + Z_m^2$ for independent standard normals $Z_j$. That distribution is the **noncentral chi-squared** with $m$ degrees of freedom and noncentrality $\lambda$. So $SSB/\sigma^2$ is noncentral chi-squared with $k - 1$ degrees of freedom and noncentrality $\lambda$. It is still independent of $SSW/\sigma^2$, which is still chi-squared with $n - k$ degrees of freedom, and the ratio $F$ then has, by definition, the **noncentral $F$ distribution** with $k - 1$ and $n - k$ degrees of freedom and noncentrality $\lambda$.
+
+The noncentrality is $\sigma^{-2}$ times the quantity that appeared in $E[SSB]$, and the larger it is, the more power the test has. The reason is that $P(\lvert Z_1 + c\rvert > t)$ increases with $c > 0$ for every $t > 0$: its derivative with respect to $c$ is $\varphi(t - c) - \varphi(t + c)$, which is positive because $\lvert t - c\rvert < t + c$. So a larger $\lambda$ makes the numerator of $F$ more likely to exceed any given level, while the denominator is unaffected.
 
 Fisher's *Statistical Methods for Research Workers* (1925) presented the analysis of variance as a general method. In it (§41) he reduced all of its tests to "the single problem of testing whether one estimate of variance derived from $n_1$ degrees of freedom is significantly greater than a second such estimate derived from $n_2$ degrees of freedom". He tabulated $z$, half the natural logarithm of the ratio of the two estimates, whereas modern tables and software give the ratio itself.
 
@@ -174,9 +196,7 @@ The script drew 10 adults at random from each age group (seed 1):
 
 {{figure: worked-sample.svg | The worked sample: 10 adults from each age group (dots), each group's mean (bars) and the grand mean (dashed line). The between-groups sum of squares adds up the squared lengths of the arrows, each counted once per member of the group. The within-groups sum adds up the squared distances of the dots from their own group's bar. Notice that the longest arrow, by far, belongs to the oldest group.}}
 
-**Check your understanding.** Before computing, look at the four sample means. Which group will contribute most to the between-groups sum of squares, and roughly what share?
-
-The oldest. Its mean is 14 mm Hg above the grand mean and the others at most 8.1 mm Hg from it, and contributions grow with the squared distance. Step 2 finds that it supplies 1955.34 of the 2850.01, about two thirds.
+**Example (which group carries the between-groups sum).** The oldest group contributes most to the between-groups sum of squares, about two thirds of it. Its mean is 14 mm Hg above the grand mean and the others at most 8.1 mm Hg from it, and contributions grow with the squared distance. Step 2 finds that it supplies 1955.34 of the 2850.01.
 
 **Step 1, the grand mean.** With equal group sizes it is the plain average of the group means: $\bar{x} = (108.267 + 111.567 + 115.233 + 130.333)/4 = 116.350$ mm Hg.
 
@@ -210,7 +230,7 @@ A useful companion to the test is the share of the total variation that lies bet
 
 $$\eta^2 = \frac{SSB}{SST} = \frac{2850.01}{8833.10} = 0.3227.$$
 
-Age group accounts for about a third of the variation in these 40 blood pressures. Unlike $F$ and its $p$-value, $\eta^2$ does not grow with the sample size for a fixed pattern of means, so it describes the size of the effect, not the strength of the evidence. In the four populations the between-groups share of the total sum of squares is 0.2119, smaller than in this sample, because the population means differ by less, relative to their spread, than this sample's do.
+Age group accounts for about a third of the variation in these 40 blood pressures. Unlike $F$ and its $p$-value, $\eta^2$ does not grow with the sample size for a fixed pattern of means, so it describes the size of the effect, not the strength of the evidence. To see it, multiply every group's size by $r$ while keeping each group's mean and variance. Then $SSB = \sum_i n_i(\bar{x}_i - \bar{x})^2$ is multiplied by exactly $r$, and each term $(n_i - 1)s_i^2$ of $SSW$ by $(rn_i - 1)/(n_i - 1)$, which is close to $r$. So $\eta^2 = SSB/(SSB + SSW)$ changes little, while $F = [SSB/(k - 1)]/[SSW/(n - k)]$ is multiplied by about $r$, since $n - k$ grows about $r$-fold and $k - 1$ stays fixed. On the worked sample, doubling the groups in this way moves $\eta^2$ from 0.323 to 0.311 and doubles $F$ to 11.43. In the four populations the between-groups share of the total sum of squares is 0.2119, smaller than in this sample, because the population means differ by less, relative to their spread, than this sample's do.
 
 ## Two groups: F is t squared
 
@@ -228,29 +248,33 @@ the square of the pooled $t$ statistic.
 
 The distributions match too: if $T$ has a $t$ distribution with $\nu$ degrees of freedom, then $T = Z/\sqrt{V/\nu}$ with $Z$ standard normal and $V$ chi-squared. So $T^2 = (Z^2/1)/(V/\nu)$, and $Z^2$ is chi-squared with 1 degree of freedom: $T^2$ has the $F_{1,\,\nu}$ distribution. Since $P(T^2 > c^2) = P(|T| > c)$, the $F$ test's $p$-value equals the two-sided $t$-test's, and $F_{1,\,\nu,\,1-\alpha} = t_{\nu,\,1-\alpha/2}^2$. Fisher (1925, §41) noted this equivalence: with only two classes, his test "would have been equivalent to testing the significance of $t$", and his table of $z$ for one degree of freedom in the numerator is just a transformed table of $t$.
 
-**Check your understanding.** For the 20 men and 20 women of [[two-sample-t-test|the two-sample $t$-test article]], the pooled test gave $t = 0.6740$ with $p = 0.5044$. What $F$ and $p$-value will the analysis of variance give on the same sample?
-
-$F = 0.6740^2 = 0.4543$ on 1 and 38 degrees of freedom, with the same $p$-value, 0.5044. The script confirms it on that sample (seed 1): $s_W^2 = 376.06 = s_p^2$, $s_B^2 = SSB = 170.844$, and $F = 0.4543$. The critical values agree as well: $F_{1,\,38,\,0.95} = 4.0982 = 2.0244^2$.
+**Example (the men and women again).** For the 20 men and 20 women of [[two-sample-t-test|the two-sample $t$-test article]], the pooled test gave $t = 0.6740$ with $p = 0.5044$. The analysis of variance on the same sample gives $F = 0.6740^2 = 0.4543$ on 1 and 38 degrees of freedom, with the same $p$-value, 0.5044. The script confirms it on that sample (seed 1): $s_W^2 = 376.06 = s_p^2$, $s_B^2 = SSB = 170.844$, and $F = 0.4543$. The critical values agree as well: $F_{1,\,38,\,0.95} = 4.0982 = 2.0244^2$.
 
 One consequence: the one-way analysis of variance extends the pooled two-sample $t$-test and inherits that test's assumption of equal variances, with the same consequences when the assumption fails. A one-sided comparison of two groups ($H_A: \mu_1 > \mu_2$) has no counterpart in $F$, which squares away the sign; for that, the $t$-test is used.
 
 ## Assumptions
 
-The derivation of the $F$ distribution used three assumptions: independent observations, normal populations, and a common variance. The age groups already break the third. How much does each matter? The three are far from equal in importance, as the rest of this section shows.
+The proof of the $F$ distribution used three assumptions: independent observations, normal populations, and a common variance. The age groups already break the third. The three are far from equal in importance. In the simulations of this section, moderate skewness did the test no harm, while unequal variances combined with unequal group sizes more than doubled its error rate.
 
 **Independence** is the most important, and no formula repairs a failure of it. Observations must be independent within each group, and the groups independent of each other. A common violation measures the same subjects under every condition, for example blood pressure on the same patients under three drugs. The measurements on one patient are correlated, so the groups are not independent, and a one-way analysis overstates the variation that the comparison has to overcome. Such data call for a repeated-measures analysis, the many-condition counterpart of the [[paired-samples-t-test|paired $t$-test]], which is outside this article.
 
-**Normality** matters less, especially with equal group sizes of moderate size. The reason is the same as for the $t$-test: the statistic depends on the data through group means, which are close to normal by [[central-limit-theorem|the central limit theorem]]. [[two-sample-t-test|The two-sample $t$-test article]] shows how much more robust tests on means are than tests on variances. The simulations below agree: the actual NHANES age groups are right-skewed (skewness 0.75 to 1.10), yet drawing from them gave the classical test the same error rates as drawing from normal populations with the same standard deviations. For strongly skewed data or outliers, the [[kruskal-wallis-test|Kruskal–Wallis test]] compares the groups by ranks.
+**Normality** matters less, especially with equal group sizes of moderate size. The usual explanation is the one given for the $t$-test: the numerator depends on the data through group means, which are close to normal by [[central-limit-theorem|the central limit theorem]]. That is a heuristic, not a proof, and the evidence here is experimental. [[two-sample-t-test|The two-sample $t$-test article]] shows by simulation how much more robust tests on means are than tests on variances. The simulations below agree: the actual NHANES age groups are right-skewed (skewness 0.75 to 1.10), yet drawing from them gave the classical test the same error rates as drawing from normal populations with the same standard deviations. For strongly skewed data or outliers, the [[kruskal-wallis-test|Kruskal–Wallis test]] compares the groups by ranks.
 
-**Equal variances** matter a great deal when the group sizes differ. The reason is visible in the expected mean squares. If the population variances $\sigma_i^2$ differ, the same algebra as above gives, under $H_0$,
+**Equal variances** matter a great deal when the group sizes differ. The reason is visible in the expected mean squares. Suppose the population variances $\sigma_i^2$ differ and $H_0$ holds, with common mean $\mu$. Each $S_i^2$ is unbiased for its own $\sigma_i^2$, so $E[SSW] = \sum_i (n_i - 1)\sigma_i^2$. For $SSB = \sum_i n_i\bar{X}_i^2 - n\bar{X}^2$, each group mean now has variance $\sigma_i^2/n_i$, so $E[\bar{X}_i^2] = \mu^2 + \sigma_i^2/n_i$. The grand mean has variance $\sum_i n_i^2(\sigma_i^2/n_i)/n^2 = \sum_i n_i\sigma_i^2/n^2$, so $E[\bar{X}^2] = \mu^2 + \sum_i n_i\sigma_i^2/n^2$. Then
+
+$$E[SSB] = \sum_i n_i\left(\mu^2 + \frac{\sigma_i^2}{n_i}\right) - n\left(\mu^2 + \frac{\sum_i n_i\sigma_i^2}{n^2}\right) = \sum_i \sigma_i^2 - \sum_i \frac{n_i}{n}\sigma_i^2.$$
+
+Together,
 
 $$E[SSW] = \sum_i (n_i - 1)\sigma_i^2, \qquad E[SSB] = \sum_i \left(1 - \frac{n_i}{n}\right)\sigma_i^2.$$
 
-The two weightings of the group variances differ. With equal group sizes they agree (both are proportional to the plain average of the $\sigma_i^2$), so $s_B^2$ and $s_W^2$ still estimate the same quantity under $H_0$. With unequal sizes, $s_W^2$ gives the large groups the most weight, while $s_B^2$ gives them the least.
+The two weightings of the group variances differ. With equal group sizes $n_i = n_0$ they agree. Then $n = kn_0$, and
 
-**Check your understanding.** Suppose the largest groups have the smallest variances. Will the classical test reject a true null hypothesis too often or too rarely?
+$$E[s_W^2] = \frac{(n_0 - 1)\sum_i\sigma_i^2}{k(n_0 - 1)} = \frac{1}{k}\sum_i\sigma_i^2, \qquad E[s_B^2] = \frac{(1 - 1/k)\sum_i\sigma_i^2}{k - 1} = \frac{1}{k}\sum_i\sigma_i^2,$$
 
-Too often. The small variances dominate $s_W^2$, so the denominator is too small relative to $s_B^2$, and $F$ runs large. When the large groups have the large variances, the reverse happens and the test becomes too cautious.
+so $s_B^2$ and $s_W^2$ still estimate the same quantity under $H_0$, the plain average of the variances. With unequal sizes, $s_W^2$ gives the large groups the most weight, while $s_B^2$ gives them the least.
+
+**Example (large groups with small variances).** When the largest groups have the smallest variances, the classical test rejects a true null hypothesis too often. The small variances dominate $s_W^2$, so the denominator is too small relative to $s_B^2$, and $F$ runs large. When the large groups have the large variances, the reverse happens and the test becomes too cautious. The table's last column gives the ratio of the two expected mean squares for each design, and the simulated error rates move with it.
 
 The script measured the Type I error rate at $\alpha = 0.05$ for four populations with equal means. Their standard deviations were those of the NHANES age groups (11.32, 15.36, 18.91 and 21.02 mm Hg). There were three designs:
 
@@ -288,13 +312,23 @@ referred to an $F$ distribution with $k - 1$ and
 
 $$\nu_2 = \frac{k^2 - 1}{3\Lambda}$$
 
-degrees of freedom. In the numerator, a noisy group cannot dominate the comparison as it can in $s_W^2$. The denominator and $\nu_2$ come from an approximation of the same kind as the [[two-sample-t-test|Satterthwaite degrees of freedom]], and $\Lambda$ plays the same role: it is small when every group has many observations, and grows when the comparison leans on a small, imprecise group. In scipy, `f_oneway` with `equal_var=False` computes this statistic, and the script's implementation agrees with it to the printed digits.
+degrees of freedom. In the numerator, a noisy group cannot dominate the comparison as it can in $s_W^2$.
 
-**Two groups.** With $k = 2$ the correction term vanishes ($k - 2 = 0$), and the statistic reduces to Welch's $t$-test. Write $v_i = s_i^2/n_i = 1/w_i$. Then $1 - w_1/W = w_2/W = v_1/(v_1 + v_2)$, and likewise for group 2, so
+**What is exact and what is approximate.** Nothing in this test is exact. If the weights used the true variances, $w_i = n_i/\sigma_i^2$, the sum $\sum_i w_i(\bar{X}_i - \tilde{X})^2$ would be exactly chi-squared with $k - 1$ degrees of freedom under $H_0$: the rotation proof above applies to $Z_i = \sqrt{w_i}(\bar{X}_i - \mu)$ with $u_i = \sqrt{w_i/W}$. With estimated weights it is not, and its distribution depends on the unknown variances. Welch (1951) derived the denominator $1 + 2(k - 2)\Lambda/(k^2 - 1)$ and the degrees of freedom $\nu_2$ as an approximation to that distribution for group sizes that are not small, and this article states his formulas without deriving them. The quantity $\Lambda$ plays the role that the denominator of the [[two-sample-t-test|Satterthwaite degrees of freedom]] plays for two groups: it is small when every group has many observations, and grows when the comparison leans on a small, imprecise group. As with Welch's $t$-test, how well the test holds its level is a matter of evidence, and the simulations above supply it for the designs they cover. In scipy, `f_oneway` with `equal_var=False` computes this statistic, and the script's implementation agrees with it to the printed digits.
 
-$$\Lambda = \frac{v_1^2/(n_1 - 1) + v_2^2/(n_2 - 1)}{(v_1 + v_2)^2}, \qquad \nu_2 = \frac{1}{\Lambda} = \frac{(v_1 + v_2)^2}{v_1^2/(n_1 - 1) + v_2^2/(n_2 - 1)},$$
+**Two groups.** With $k = 2$ the correction term vanishes ($k - 2 = 0$), and the statistic reduces to Welch's $t$-test. Write $v_i = s_i^2/n_i = 1/w_i$. Then
 
-the Welch–Satterthwaite degrees of freedom. The numerator is $\sum_i w_i(\bar{x}_i - \tilde{x})^2 = \dfrac{w_1 w_2}{w_1 + w_2}\,d^2 = \dfrac{d^2}{v_1 + v_2}$, the square of Welch's $t$. For the 10 older and 30 younger adults of the two-sample article, Welch's ANOVA gives $F_W = 11.4332$ on 1 and 10.1881 degrees of freedom. Welch's $t$ there was 3.3813 on 10.1881 degrees of freedom: $3.3813^2 = 11.4332$, and both $p$-values are 0.0068.
+$$\frac{w_2}{W} = \frac{1/v_2}{1/v_1 + 1/v_2} = \frac{v_1}{v_1 + v_2}, \qquad \frac{w_1}{W} = \frac{v_2}{v_1 + v_2},$$
+
+so $1 - w_1/W = w_2/W = v_1/(v_1 + v_2)$ and $1 - w_2/W = w_1/W = v_2/(v_1 + v_2)$. With $k^2 - 1 = 3$,
+
+$$\Lambda = \frac{v_1^2/(n_1 - 1) + v_2^2/(n_2 - 1)}{(v_1 + v_2)^2}, \qquad \nu_2 = \frac{3}{3\Lambda} = \frac{(v_1 + v_2)^2}{v_1^2/(n_1 - 1) + v_2^2/(n_2 - 1)},$$
+
+the Welch–Satterthwaite degrees of freedom. For the numerator, write $d = \bar{x}_1 - \bar{x}_2$. The weighted mean is $\tilde{x} = (w_1\bar{x}_1 + w_2\bar{x}_2)/W$, so $\bar{x}_1 - \tilde{x} = w_2 d/W$ and $\bar{x}_2 - \tilde{x} = -w_1 d/W$, and
+
+$$\sum_i w_i(\bar{x}_i - \tilde{x})^2 = \frac{w_1 w_2^2 + w_2 w_1^2}{W^2}\,d^2 = \frac{w_1 w_2}{w_1 + w_2}\,d^2 = \frac{d^2}{1/w_1 + 1/w_2} = \frac{d^2}{v_1 + v_2},$$
+
+the square of Welch's $t$. For the 10 older and 30 younger adults of the two-sample article, Welch's ANOVA gives $F_W = 11.4332$ on 1 and 10.1881 degrees of freedom. Welch's $t$ there was 3.3813 on 10.1881 degrees of freedom: $3.3813^2 = 11.4332$, and both $p$-values are 0.0068.
 
 **The worked example.** For the four age groups the weights are $w_i = 10/s_i^2$: 0.14217, 0.04935, 0.07892 and 0.03772, summing to $W = 0.30815$. The youngest group, the least variable, gets nearly four times the weight of the oldest. The weighted mean, $\tilde{x} = 113.280$ mm Hg, is below the grand mean of 116.350 because the precise groups are the younger ones. The numerator is 4.996, and the terms of $\Lambda$ are 0.03224, 0.07837, 0.06149 and 0.08557, so $\Lambda = 0.25767$ and the denominator is $1 + (4/15)(0.25767) = 1.06871$. So
 
@@ -306,13 +340,14 @@ with $p = 0.0128$. The conclusion is the same as the classical test's at the 0.0
 
 ## ANOVA as regression
 
-How does the method grow beyond one factor? The answer starts from another view of the same analysis: the one-way analysis of variance is a special case of linear regression.
+The method grows beyond one factor through another view of the same analysis: the one-way analysis of variance is a special case of linear regression.
 
 Code the age group with three indicator variables, one each for 30–44, 45–59 and 60 and over, with 18–29 as the baseline. Then fit a [[multiple-linear-regression|multiple linear regression]] of blood pressure on them, as described there for categorical inputs. For the worked sample the fitted intercept is 108.267, the mean of the baseline group. The three coefficients are 3.300, 6.967 and 22.067, the differences between each group's mean and the baseline's. Every quantity of the analysis of variance reappears:
 
-- the fitted value for every person is their group's mean, so the residual sum of squares is $SSW$ and the residual mean square is $s_W^2 = 166.20$;
-- the regression's $R^2$ is 0.3227, which is $\eta^2$;
-- the regression's overall $F$ statistic, $(R^2/3)/((1 - R^2)/36) = 5.716$, is the ANOVA $F$.
+- the fitted value for every person is their group's mean, so the residual sum of squares is $SSW$ and the residual mean square is $s_W^2 = 166.20$. The reason: with an intercept and one indicator for each other group, the model can assign any four values $m_1, \ldots, m_4$ to the four groups. Least squares minimizes $\sum_i\sum_j (x_{ij} - m_i)^2$, and each inner sum is smallest at $m_i = \bar{x}_i$, because the mean minimizes the sum of squared deviations ([[measures-of-center-and-spread|Measures of Center and Spread]]);
+- the regression's $R^2$, one minus the residual share of the total sum of squares, is $1 - SSW/SST = SSB/SST = 0.3227$, which is $\eta^2$;
+- the regression's overall $F$ statistic is the ANOVA $F$. Dividing the numerator and denominator of $F$ by $SST$,
+$$F = \frac{SSB/3}{SSW/36} = \frac{R^2/3}{(1 - R^2)/36} = 5.716.$$
 
 The null hypothesis that all four means are equal is the hypothesis that all three indicator coefficients are zero.
 
@@ -324,11 +359,128 @@ The groups here are defined by one factor, age. Often observations are classifie
 
 A **two-way analysis of variance** splits the total sum of squares into four parts: one for each factor, one for their interaction and a within-cells part. It tests each of the first three against the within-cells mean square with its own $F$ ratio. An **interaction** means that the effect of one factor depends on the level of the other: for example, the gap in blood pressure between men and women might be different at different ages. When the interaction is present, the effect of either factor alone is an average over levels of the other, and that average may describe no actual group.
 
-In regression terms, a two-way analysis with interaction is a regression on the indicators for both factors and their products, the [[multiple-linear-regression|interaction terms]] of multiple regression. With the same number of observations in every cell, the sums of squares for the two factors and the interaction add up exactly to the between-cells sum of squares, as in the one-way partition. With unequal cell sizes they no longer separate uniquely, and the analysis is best done as a comparison of regression models.
+**The partition for equal cell sizes.** Let factor A have $a$ levels and factor B have $b$, with $r$ observations $x_{ijl}$ in each of the $ab$ cells. Write $\bar{x}_{ij}$ for a cell mean, $\bar{x}_{i\cdot}$ for the mean of all $br$ observations at level $i$ of A, $\bar{x}_{\cdot j}$ for the mean of all $ar$ observations at level $j$ of B, and $\bar{x}$ for the grand mean. Each deviation from the grand mean is a sum of four parts,
+
+$$x_{ijl} - \bar{x} = (\bar{x}_{i\cdot} - \bar{x}) + (\bar{x}_{\cdot j} - \bar{x}) + (\bar{x}_{ij} - \bar{x}_{i\cdot} - \bar{x}_{\cdot j} + \bar{x}) + (x_{ijl} - \bar{x}_{ij}),$$
+
+and squaring and summing over all observations gives
+
+$$SST = \underbrace{br\sum_i(\bar{x}_{i\cdot} - \bar{x})^2}_{SS_A} + \underbrace{ar\sum_j(\bar{x}_{\cdot j} - \bar{x})^2}_{SS_B} + \underbrace{r\sum_i\sum_j(\bar{x}_{ij} - \bar{x}_{i\cdot} - \bar{x}_{\cdot j} + \bar{x})^2}_{SS_{AB}} + \underbrace{\sum_i\sum_j\sum_l(x_{ijl} - \bar{x}_{ij})^2}_{SS_E},$$
+
+because all six cross terms vanish. Write $A_i$, $B_j$, $C_{ij}$ and $E_{ijl}$ for the four parts in the order above. With equal cell sizes, $\bar{x}_{i\cdot}$ is the plain average of the cell means in row $i$, $\bar{x}_{\cdot j}$ of those in column $j$, and $\bar{x}$ of all the row means or all the column means. So:
+
+- $\sum_l E_{ijl} = 0$ in every cell, since deviations from a cell's own mean sum to zero. The other three parts are constant within a cell, so their cross terms with $E$ vanish.
+- $\sum_j C_{ij} = b\bar{x}_{i\cdot} - b\bar{x}_{i\cdot} - b\bar{x} + b\bar{x} = 0$ for every $i$, and $\sum_i C_{ij} = a\bar{x}_{\cdot j} - a\bar{x} - a\bar{x}_{\cdot j} + a\bar{x} = 0$ for every $j$. Since $A_i$ does not depend on $j$ and $B_j$ does not depend on $i$, the cross terms of $C$ with $A$ and with $B$ vanish.
+- $\sum_i A_i = 0$, so $\sum_i\sum_j A_i B_j = (\sum_i A_i)(\sum_j B_j) = 0$.
+
+The first three parts add up to the between-cells sum of squares $r\sum_i\sum_j(\bar{x}_{ij} - \bar{x})^2$, the $SSB$ of a one-way analysis that treats the $ab$ cells as groups, and $SS_E$ is that analysis's $SSW$. The degrees of freedom split the same way: $a - 1$ for A, $b - 1$ for B, $(a - 1)(b - 1)$ for the interaction and $ab(r - 1)$ within cells, which add up to $abr - 1$.
+
+**The tests.** For independent normal observations with a common variance, each of the three mean squares, divided by the within-cells mean square $SS_E/[ab(r - 1)]$, has an $F$ distribution under its own null hypothesis (no effect of A, no effect of B, no interaction), with the degrees of freedom just listed. This article does not prove those three distributions. Scheffé (1959, Chapters 2 and 4) proves them, from the general theory of tests of linear hypotheses under normality.
+
+**Example (age group and sex).** The script drew 5 men and 5 women at random from each of the four NHANES age groups (seed 1), so $a = 4$, $b = 2$ and $r = 5$. The cell means, in mm Hg:
+
+| Age group | Men | Women | Both |
+|---|---|---|---|
+| 18–29 | 110.93 | 111.33 | 111.13 |
+| 30–44 | 122.27 | 110.13 | 116.20 |
+| 45–59 | 126.13 | 121.60 | 123.87 |
+| 60 and over | 138.80 | 136.93 | 137.87 |
+| All ages | 124.53 | 120.00 | 122.27 |
+
+| Source | Sum of squares | df | Mean square | $F$ | $p$ |
+|---|---|---|---|---|---|
+| Age group | 4066.76 | 3 | 1355.59 | 7.827 | 0.0005 |
+| Sex | 205.51 | 1 | 205.51 | 1.187 | 0.284 |
+| Interaction | 223.02 | 3 | 74.34 | 0.429 | 0.733 |
+| Within cells | 5541.87 | 32 | 173.18 | | |
+| Total | 10037.16 | 39 | | | |
+
+The four sums of squares add up to the total, as the partition requires, and the first three add up to the between-cells sum of squares, 4495.29. Age group is significant, as in the one-way analysis. The men's mean is 4.53 mm Hg above the women's, but with 20 of each that difference is well within chance ($p = 0.284$). The interaction is not significant either. In this sample the gap between men and women runs from $-0.40$ mm Hg in the youngest group to 12.13 in the 30–44 group, and the test says that differences of that size between the four gaps are what samples of five would show by chance.
+
+In regression terms, a two-way analysis with interaction is a regression on the indicators for both factors and their products, the [[multiple-linear-regression|interaction terms]] of multiple regression. With unequal cell sizes the cross terms above no longer vanish, so the sums of squares for the two factors and the interaction no longer add up to the between-cells sum, and the share credited to each factor depends on the order in which the terms are fitted (Scheffé, 1959, Chapter 4, treats unequal numbers in the cells). The analysis is then done as a comparison of regression models.
+
+## Worked problems
+
+The first problem is an exercise in the course text's chapter on the analysis of variance (Pagano, Gauvreau and Mattie, 2022), restated here with its data and solved in full. The other three are posed here: one on the same data, one on a sample from [[two-sample-t-test|The Two-Sample t-Test]], and one on the age groups' standard deviations. The script recomputes every number.
+
+**Problem 1 (blood pressure and tobacco use).** A study of patients with insulin-dependent diabetes compared baseline systolic blood pressure across four groups defined by tobacco use. The sample sizes, means and standard deviations (mm Hg) were:
+
+| Group | $n_i$ | $\bar{x}_i$ | $s_i$ |
+|---|---|---|---|
+| Nonsmokers | 269 | 115 | 13.4 |
+| Current smokers | 53 | 114 | 10.1 |
+| Exsmokers | 28 | 118 | 11.6 |
+| Tobacco chewers | 9 | 126 | 12.2 |
+
+Systolic blood pressure is assumed normal. (a) Find the within-groups variance. (b) Find the between-groups variance. (c) Compute the statistic for testing that the four population means are equal. (d) Give its distribution under the null hypothesis. (e) Is the null hypothesis rejected at the 0.05 level? (f) State the conclusion.
+
+*Solution.* The answers are: (a) $s_W^2 = 164.09$; (b) $s_B^2 = 448.97$; (c) $F = 2.736$; (d) the $F$ distribution with 3 and 355 degrees of freedom; (e) yes, $p = 0.0435$; (f) the mean pressures of the four groups are not all equal, on evidence that is just significant and rests mostly on the nine tobacco chewers.
+
+Here $k = 4$ and $n = 269 + 53 + 28 + 9 = 359$.
+
+(a) Each group contributes $(n_i - 1)s_i^2$ to $SSW$: $268 \times 13.4^2 = 48122.08$, $52 \times 10.1^2 = 5304.52$, $27 \times 11.6^2 = 3633.12$ and $8 \times 12.2^2 = 1190.72$. So
+
+$$SSW = 58250.44, \qquad s_W^2 = \frac{58250.44}{359 - 4} = 164.09,$$
+
+and $s_W = 12.81$ mm Hg, a weighted average of the four standard deviations that sits close to the nonsmokers' 13.4 because they supply 268 of the 355 degrees of freedom.
+
+(b) The groups differ in size, so the grand mean is the weighted average, not the plain average 118.25 of the four means:
+
+$$\bar{x} = \frac{269(115) + 53(114) + 28(118) + 9(126)}{359} = \frac{41415}{359} = 115.362.$$
+
+The deviations $\bar{x}_i - \bar{x}$ are $-0.362$, $-1.362$, $2.638$ and $10.638$, and the contributions $n_i(\bar{x}_i - \bar{x})^2$ are 35.27, 98.33, 194.84 and 1018.48. So
+
+$$SSB = 1346.92, \qquad s_B^2 = \frac{1346.92}{4 - 1} = 448.97.$$
+
+(c) $F = s_B^2/s_W^2 = 448.97/164.09 = 2.736$.
+
+(d) By the theorem of this article, if the four population means are equal and the populations are normal with a common variance, $F$ has the $F$ distribution with $k - 1 = 3$ and $n - k = 355$ degrees of freedom.
+
+(e) The critical value is $F_{3,\,355,\,0.95} = 2.6301$. Since $2.736 > 2.6301$, the null hypothesis is rejected at the 0.05 level. The $p$-value is $P(F_{3,355} \ge 2.736) = 0.0435$. At the 0.01 level it would not be rejected, since $F_{3,\,355,\,0.99} = 3.8372$.
+
+(f) The data are evidence, at the 0.05 level, that mean baseline systolic pressure is not the same in all four tobacco-use groups. Three qualifications belong with that conclusion. The evidence is close to the line. The tobacco chewers, a group of nine, supply $1018.48/1346.92 = 76\%$ of the between-groups sum of squares, so the result depends heavily on one small group. And the differences are small next to the variation between patients: $\eta^2 = 1346.92/(1346.92 + 58250.44) = 0.023$, so group membership accounts for about 2% of the variation in pressure. The test does not say which groups differ; the worked problems of [[multiple-comparisons-and-bonferroni|Multiple Comparisons and the Bonferroni Correction]] take that up for these data.
+
+**Problem 2 (the same data without the equal-variance assumption).** Apply Welch's analysis of variance to the data of Problem 1.
+
+*Solution.* $F_W = 3.020$ on 3 and 31.06 degrees of freedom, $p = 0.0445$: the same conclusion as the classical test.
+
+The weights $w_i = n_i/s_i^2$ are $269/179.56 = 1.4981$, $53/102.01 = 0.5196$, $28/134.56 = 0.2081$ and $9/148.84 = 0.0605$, with sum $W = 2.2862$. The weighted mean is $\tilde{x} = \sum_i w_i\bar{x}_i/W = 115.337$. The terms $w_i(\bar{x}_i - \tilde{x})^2$ are 0.170, 0.928, 1.476 and 6.875, so the numerator is $9.450/3 = 3.150$. The terms $(1 - w_i/W)^2/(n_i - 1)$ of $\Lambda$ are 0.00044, 0.01148, 0.03060 and 0.11848, so $\Lambda = 0.16100$. Then
+
+$$F_W = \frac{3.150}{1 + \frac{2(4 - 2)}{4^2 - 1}(0.16100)} = \frac{3.150}{1.04293} = 3.020, \qquad \nu_2 = \frac{4^2 - 1}{3(0.16100)} = 31.06,$$
+
+and $p = P(F_{3,\,31.06} \ge 3.020) = 0.0445$. The tobacco chewers contribute 74% of $\Lambda$: the second degrees of freedom fall from 355 to 31 because the comparison leans on a group of nine. The $p$-value barely changes (0.0445 against 0.0435), because the four sample standard deviations are close to each other, from 10.1 to 13.4.
+
+**Problem 3 (two groups of unequal size).** For the 10 adults aged 60 and over and the 30 aged 18 to 39 of [[two-sample-t-test|The Two-Sample t-Test]] (means 142.333 and 115.511 mm Hg, pooled variance 227.47), compute the analysis of variance and confirm that $F = t^2$.
+
+*Solution.* $F = 23.72 = 4.870^2$, on 1 and 38 degrees of freedom.
+
+The grand mean is the weighted average $(10 \times 142.333 + 30 \times 115.511)/40 = 122.217$ mm Hg, not the plain average 128.922. The deviations of the group means from it are $20.117$ and $-6.706$, in the ratio $n_2 : n_1$ with opposite signs, as the proof of $F = t^2$ found. So
+
+$$SSB = 10(20.117)^2 + 30(-6.706)^2 = 4046.80 + 1348.93 = 5395.74,$$
+
+(the sum is taken before rounding), which is also $d^2/(1/n_1 + 1/n_2) = 26.822^2/(1/10 + 1/30) = 5395.74$. With one degree of freedom, $s_B^2 = SSB$. The within-groups variance is the pooled variance, $s_W^2 = 227.47$, on 38 degrees of freedom. Therefore
+
+$$F = \frac{5395.74}{227.47} = 23.72.$$
+
+The pooled $t$ statistic of the two-sample article was 4.870, and $4.870^2 = 23.72$. The critical values match as well: $F_{1,\,38,\,0.95} = 4.0982 = 2.0244^2$. The article showed that pooling is the wrong choice for these two groups, whose variances differ. The identity $F = t^2$ says the analysis of variance makes exactly the same choice.
+
+**Problem 4 (expected mean squares with unequal variances).** Four populations have equal means and the standard deviations of the NHANES age groups, 11.32, 15.36, 18.91 and 21.02 mm Hg. Samples of 20, 15, 10 and 5 are drawn, the largest from the least variable population. Find $E[s_W^2]$ and $E[s_B^2]$, and their ratio.
+
+*Solution.* $E[s_W^2] = 233.12$ and $E[s_B^2] = 308.59$, a ratio of 1.324: the numerator of $F$ is too large on average by a third.
+
+The variances are 128.14, 235.93, 357.59 and 441.84, and $n = 50$. By the formulas of the section on assumptions,
+
+$$E[SSW] = \sum_i (n_i - 1)\sigma_i^2 = 19(128.14) + 14(235.93) + 9(357.59) + 4(441.84) = 10723.37,$$
+
+so $E[s_W^2] = 10723.37/46 = 233.12$. And
+
+$$E[SSB] = \sum_i\left(1 - \frac{n_i}{n}\right)\sigma_i^2 = 0.6(128.14) + 0.7(235.93) + 0.8(357.59) + 0.9(441.84) = 925.76,$$
+
+so $E[s_B^2] = 925.76/3 = 308.59$. The ratio is $308.59/233.12 = 1.324$, the entry in the table of the section on assumptions. The plain average of the four variances is 290.88 (the article's 290.94 uses the standard deviations before rounding). The within-groups mean square falls below it, because the large samples come from the quiet populations. The between-groups mean square rises above it, because its weights $1 - n_i/n$ favor the small samples, which come from the noisy ones. With equal sample sizes both expectations are 290.88 and the ratio is 1.
 
 ## What we have learned
 
-The analysis of variance compares several means by comparing two estimates of one variance. The within-groups mean square estimates $\sigma^2$ whatever the means are, and the between-groups mean square is inflated when they differ. For normal populations with a common variance, their ratio has the $F$ distribution with $k - 1$ and $n - k$ degrees of freedom. For two groups it is the square of the pooled $t$ statistic. On the 40 blood pressures, $F = 5.716$ and $p = 0.0026$. The test is robust to moderate skewness, but not to unequal variances combined with unequal group sizes, where Welch's version holds its level.
+The analysis of variance compares several means by comparing two estimates of one variance. The within-groups mean square estimates $\sigma^2$ whatever the means are, and the between-groups mean square is inflated when they differ. For normal populations with a common variance, their ratio has the $F$ distribution with $k - 1$ and $n - k$ degrees of freedom when the means are equal, which the rotation of the standardized group means proves. For two groups it is the square of the pooled $t$ statistic. On the 40 blood pressures, $F = 5.716$ and $p = 0.0026$. The test is robust to moderate skewness, but not to unequal variances combined with unequal group sizes, where Welch's version holds its level.
 
 | | Classical one-way ANOVA | Welch's ANOVA |
 |---|---|---|
@@ -338,7 +490,7 @@ The analysis of variance compares several means by comparing two estimates of on
 | Two groups | Pooled $t$ squared | Welch's $t$ squared |
 | When variances differ | Fine with equal $n_i$; wrong error rates with unequal $n_i$ | Holds its level, slightly liberal with very small groups |
 
-A significant $F$ leaves the obvious next question open: which of the four age groups differ from which? Answering it means returning to the six pairwise comparisons the analysis of variance was meant to replace, without letting their false alarms multiply. That is the subject of [[multiple-comparisons-and-bonferroni|Multiple Comparisons and the Bonferroni Correction]].
+A significant $F$ does not say which of the four age groups differ from which. Finding out means returning to the six pairwise comparisons the analysis of variance was meant to replace, without letting their false alarms multiply. [[multiple-comparisons-and-bonferroni|Multiple Comparisons and the Bonferroni Correction]] does that with the Bonferroni, Holm and Tukey procedures. On this sample all three establish that the oldest group differs from the two youngest, and none of the other four differences.
 
 ## In Python
 
@@ -366,5 +518,6 @@ The values are rounded to 0.1 mm Hg, so the statistics differ slightly from the 
 - NIST/SEMATECH. *e-Handbook of Statistical Methods*, §1.3.5.7 (Bartlett's test), §1.3.5.10 (Levene test for equality of variances), §7.4.3.1 (One-way ANOVA overview), §7.4.3.2 (The one-way ANOVA model and assumptions) and §7.4.3.3 (The ANOVA table and tests of hypotheses about means). National Institute of Standards and Technology. https://www.itl.nist.gov/div898/handbook/
 - Pagano, M., Gauvreau, K., and Mattie, H. (2022). *Principles of Biostatistics* (3rd ed.). CRC Press. The course text.
 - R Core Team. `oneway.test`: Test for Equal Means in a One-Way Layout. Documentation for package stats, R. https://stat.ethz.ch/R-manual/R-devel/library/stats/html/oneway.test.html
+- Scheffé, H. (1959). *The Analysis of Variance*. Wiley.
 - SciPy. `scipy.stats.f_oneway`. SciPy reference documentation. https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.f_oneway.html
 - Welch, B. L. (1951). On the comparison of several mean values: an alternative approach. *Biometrika*, 38(3–4), 330–336.
