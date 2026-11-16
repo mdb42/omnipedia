@@ -5,11 +5,11 @@ tags: abstract algebra, number theory, modular arithmetic, integers modulo n, we
 topic: congruence-and-modular-arithmetic
 ---
 
-At 7 o'clock, eight hours from now it will be 3 o'clock. Clock arithmetic adds hours and throws away multiples of 12, and nobody needs to know which day it is. Whether "7 o'clock" means hour 7, hour 19 or hour $-5$ of some reference day, adding 8 hours lands on 3 o'clock. Can the twelve hours, and the classes modulo any $n$, be treated as numbers in their own right, with an addition and a multiplication of their own?
+At 7 o'clock, eight hours from now it will be 3 o'clock. Clock arithmetic adds hours and throws away multiples of 12, and nobody needs to know which day it is. Whether "7 o'clock" means hour 7, hour 19 or hour $-5$ of some reference day, adding 8 hours lands on 3 o'clock. This article shows that the twelve hours, and the classes modulo any $n$, can be treated as numbers in their own right, with an addition and a multiplication of their own.
 
 In the language of the [[congruence-modulo-n|previous article]], the hours are congruence classes modulo 12, and the clock is adding classes. The classes modulo $n$ form a set $\mathbb{Z}_n$ with $n$ elements, the **integers modulo $n$**. The natural way to add two classes is to add one representative of each and take the class of the result, and that rule is ambiguous until it is proved that the choice of representatives cannot affect the answer. Once that central step of the unit is done, $\mathbb{Z}_n$ is a number system that obeys the familiar laws, and the first new example of a ring in the course.
 
-First we define $\mathbb{Z}_n$, prove that its operations are well defined, and see two rules that fail the same test. Then we show that $\mathbb{Z}_n$ inherits the laws of arithmetic from the integers. Next we read its tables and meet a quadratic equation with eight solutions. Finally we compute large powers quickly and see that a computer's unsigned integers are arithmetic in $\mathbb{Z}_{2^{32}}$.
+First we define $\mathbb{Z}_n$, prove that its operations are well defined, and see three rules that fail the same test. Then we show that $\mathbb{Z}_n$ inherits the laws of arithmetic from the integers. Next we read its tables and meet a quadratic equation with eight solutions. Finally we compute large powers quickly and see that a computer's unsigned integers are arithmetic in $\mathbb{Z}_{2^{32}}$.
 
 This is the third article of [[congruence-and-modular-arithmetic|Congruence and Modular Arithmetic]]. It covers §2.2 and the notation at the start of §2.3 of the course text (Hungerford, 2014), and assumes [[congruence-modulo-n|congruence modulo $n$]] and the idea of a well-defined rule from [[equivalence-relations-and-partitions|equivalence relations and partitions]].
 
@@ -23,9 +23,7 @@ A common misreading is that $\mathbb{Z}_n$ is the set of numbers $0, 1, \ldots, 
 
 The notation $\mathbb{Z}/n\mathbb{Z}$, read "$\mathbb{Z}$ modulo $n\mathbb{Z}$", is also common. It says how the set was made: the integers, with multiples of $n$ treated as zero.
 
-**Check your understanding.** The class $[3]$ belongs to $\mathbb{Z}_{12}$, and a class $[3]$ also belongs to $\mathbb{Z}_6$. Are they the same set?
-
-They are not. Every integer $3 + 12k$ is also $3 + 6 \cdot 2k$, so $[3]_{12}$ is contained in $[3]_6$, but $[3]_6$ also contains 9. In fact $[3]_6 = [3]_{12} \cup [9]_{12}$, as the script confirms. The symbol "[3]" names different sets for different moduli.
+**Example (one symbol, two sets).** The class $[3]$ in $\mathbb{Z}_{12}$ and the class $[3]$ in $\mathbb{Z}_6$ are not the same set. Every integer $3 + 12k$ is also $3 + 6 \cdot 2k$, so $[3]_{12}$ is contained in $[3]_6$. But $[3]_6$ also contains 9, which is not in $[3]_{12}$, because $9 - 3 = 6$ is not a multiple of 12. In fact $[3]_6 = [3]_{12} \cup [9]_{12}$. An element $3 + 6j$ of $[3]_6$ equals $3 + 12k$ when $j = 2k$ is even, and $9 + 12k$ when $j = 2k + 1$ is odd. Conversely $9 + 12k = 3 + 6(2k + 1)$ is in $[3]_6$. The script confirms the equality on a range of integers. The symbol "[3]" names different sets for different moduli.
 
 ## Adding and multiplying classes
 
@@ -69,15 +67,13 @@ What it establishes is worth stating plainly. Arithmetic in $\mathbb{Z}_n$ can b
 
 Not every reasonable-looking rule passes this test. Seeing one fail shows what the theorem accomplished.
 
-**Check your understanding.** Try to define the later of two hours on the clock by $\max([a], [b]) = [\max(a, b)]$. Is this well defined on $\mathbb{Z}_{12}$?
+**Example (the later of two hours).** Try to define the later of two hours on the clock by $\max([a], [b]) = [\max(a, b)]$. This rule is not well defined on $\mathbb{Z}_{12}$. With representatives 7 and 8 the rule gives $[8]$, and with 19 and 8, which name the same two classes, it gives $[19] = [7]$. Adding a multiple of 12 to one integer can change which is larger, so on a clock "later" has no meaning without a day attached.
 
-It is not. With representatives 7 and 8 the rule gives $[8]$, and with 19 and 8, which name the same two classes, it gives $[19] = [7]$. Adding a multiple of 12 to one integer can change which is larger, so on a clock "later" has no meaning without a day attached.
+**Example (a class as the exponent).** Try to define $2^{[k]}$ in $\mathbb{Z}_5$ as $[2^k]$. In $\mathbb{Z}_5$, $[1] = [6]$, but $2^1 = 2$ and $2^6 = 64 \equiv 4 \pmod 5$. So the rule gives $[2]$ for one representative and $[4]$ for the other.
 
-**Powers with a class as the exponent.** Try to define $2^{[k]}$ in $\mathbb{Z}_5$ as $[2^k]$. In $\mathbb{Z}_5$, $[1] = [6]$, but $2^1 = 2$ and $2^6 = 64 \equiv 4 \pmod 5$. So the rule gives $[2]$ for one representative and $[4]$ for the other.
+Raising a class to an integer power is fine, since $[a]^k = [a] \cdots [a]$ is repeated multiplication. What fails is treating the exponent as a class modulo 5. The powers of 2 modulo 5 run $2, 4, 3, 1, 2, 4, 3, 1, \ldots$ with period 4, so exponents behave as classes modulo 4, not modulo 5. The googol-days example in the previous article met the same trap. Which modulus governs exponents is the subject of [[fermats-little-theorem|Fermat's little theorem]]. Getting it right is what makes the [[rsa-cryptosystem|RSA cryptosystem]] decrypt correctly.
 
-Raising a class to an integer power is fine, since $[a]^k = [a] \cdots [a]$ is repeated multiplication. What fails is treating the exponent as a class modulo 5. The powers of 2 modulo 5 run $2, 4, 3, 1, 2, 4, 3, 1, \ldots$ with period 4, so exponents behave as classes modulo 4, not modulo 5. The googol-days check in the previous article met the same trap. Which modulus governs exponents is the subject of [[fermats-little-theorem|Fermat's little theorem]]. Getting it right is what makes the [[rsa-cryptosystem|RSA cryptosystem]] decrypt correctly.
-
-**Changing the modulus.** Try to define a function from $\mathbb{Z}_6$ to $\mathbb{Z}_4$ by $[a]_6 \mapsto [a]_4$. In $\mathbb{Z}_6$, $[0]_6 = [6]_6$, but $[0]_4 \neq [6]_4 = [2]_4$. The rule assigns two values to one class, so it is not a function. The analogous rule from $\mathbb{Z}_{21}$ to $\mathbb{Z}_7$ does work. Two representatives of one class modulo 21 differ by a multiple of 21, which is also a multiple of 7, so they have the same class modulo 7. Maps of that kind are the starting point of [[ring-homomorphisms|ring homomorphisms]].
+**Example (changing the modulus).** Try to define a function from $\mathbb{Z}_6$ to $\mathbb{Z}_4$ by $[a]_6 \mapsto [a]_4$. In $\mathbb{Z}_6$, $[0]_6 = [6]_6$, but $[0]_4 \neq [6]_4 = [2]_4$. The rule assigns two values to one class, so it is not a function. The analogous rule from $\mathbb{Z}_{21}$ to $\mathbb{Z}_7$ does work. Two representatives of one class modulo 21 differ by a multiple of 21, which is also a multiple of 7, so they have the same class modulo 7. Maps of that kind are the starting point of [[ring-homomorphisms|ring homomorphisms]].
 
 In each failure, two representatives of the same class differ by a multiple of the modulus, and the rule does not ignore that multiple. Addition and multiplication ignore it, which is the content of the theorem.
 
@@ -100,7 +96,25 @@ Here is the idea: compute each side of a law through representatives, where it b
 
 $$\pi(a + b) = \pi(a) + \pi(b) \qquad \text{and} \qquad \pi(ab) = \pi(a)\,\pi(b)$$
 
-for all integers $a$ and $b$. Each law is an equation between two expressions built from $[a]$, $[b]$, $[c]$, $[0]$, $[1]$ and $[-a]$ with sums and products. Applying the two rules from the inside out turns each side into $\pi$ of the corresponding expression in the integers $a$, $b$, $c$, $0$, $1$ and $-a$. For instance, the left side of the distributive law becomes $\pi(a(b + c))$ and the right side $\pi(ab + ac)$. The two integer expressions are equal by the same law in $\mathbb{Z}$, so their images under $\pi$ are equal. For the identities and inverses the integer equations are $a + 0 = a$, $a \cdot 1 = a$ and $a + (-a) = 0$. $\blacksquare$
+for all integers $a$ and $b$. Each law is an equation between two expressions built from $[a]$, $[b]$, $[c]$, $[0]$, $[1]$ and $[-a]$ with sums and products. Applying the two rules from the inside out turns each side into $\pi$ of the corresponding expression in the integers $a$, $b$, $c$, $0$, $1$ and $-a$. The two integer expressions are equal by the same law in $\mathbb{Z}$, so their images under $\pi$ are equal. Written out with brackets, each law is one chain of equalities. The middle step of each chain is the law in $\mathbb{Z}$, and every other step is the definition of an operation on classes.
+
+Associativity:
+
+$$([a] + [b]) + [c] = [a + b] + [c] = [(a + b) + c] = [a + (b + c)] = [a] + [b + c] = [a] + ([b] + [c]),$$
+
+$$([a][b])[c] = [ab][c] = [(ab)c] = [a(bc)] = [a][bc] = [a]([b][c]).$$
+
+Commutativity:
+
+$$[a] + [b] = [a + b] = [b + a] = [b] + [a], \qquad [a][b] = [ab] = [ba] = [b][a].$$
+
+Identities and additive inverses:
+
+$$[a] + [0] = [a + 0] = [a], \qquad [a][1] = [a \cdot 1] = [a], \qquad [a] + [-a] = [a + (-a)] = [0].$$
+
+Distributivity:
+
+$$[a]([b] + [c]) = [a][b + c] = [a(b + c)] = [ab + ac] = [ab] + [ac] = [a][b] + [a][c]. \qquad \blacksquare$$
 
 The pattern of the proof is the important part. Any identity among sums and products that holds for all integers holds in $\mathbb{Z}_n$. Each side can be computed from representatives, where the identity holds, and the passage to classes respects both operations. The script verifies all the laws exhaustively for $n \le 12$.
 
@@ -130,13 +144,13 @@ The tables show structure that the laws alone do not make obvious.
 
 - Each row of the addition table contains every element exactly once, because the equation $a + x = b$ has the unique solution $x = b - a$. The row of 5 is $5, 6, \ldots, 12, 0, 1, 2, 3, 4$.
 - Adding $1$ to itself 13 times gives $0$. In $\mathbb{Z}_n$, $n \cdot 1 = [n] = [0]$, so repeated addition returns to the start. In the integers it never does, and this is the main structural difference between $\mathbb{Z}$ and every $\mathbb{Z}_n$.
-- Each nonzero row of the multiplication table of $\mathbb{Z}_{13}$ also contains every element exactly once. The row of 5 is $0, 5, 10, 2, 7, 12, 4, 9, 1, 6, 11, 3, 8$. The 1 in column 8 says $5 \cdot 8 = 1$: the class 8 is a multiplicative inverse of 5, and division by 5 is possible in $\mathbb{Z}_{13}$. Every nonzero element of $\mathbb{Z}_{13}$ has an inverse, from $2 \cdot 7 = 1$ to $12 \cdot 12 = 1$.
+- Each nonzero row of the multiplication table of $\mathbb{Z}_{13}$ also contains every element exactly once, as the script confirms for all twelve rows. The row of 5 is $0, 5, 10, 2, 7, 12, 4, 9, 1, 6, 11, 3, 8$. The 1 in column 8 says $5 \cdot 8 = 1$: the class 8 is a multiplicative inverse of 5, and division by 5 is possible in $\mathbb{Z}_{13}$. Every nonzero element of $\mathbb{Z}_{13}$ has an inverse, from $2 \cdot 7 = 1$ to $12 \cdot 12 = 1$.
 
 That property of the nonzero rows fails for most moduli. In $\mathbb{Z}_{21}$, the row of 7 contains only $0, 7, 14$, and no 1. Which classes have inverses, and why 13 behaves so differently from 21, is the subject of [[units-and-zero-divisors-in-zn|the next article]].
 
 ## Equations in $\mathbb{Z}_n$
 
-Linear equations of the form $x + a = b$ behave exactly as in the integers. Do quadratic equations? Over the integers, or the real numbers, $x^2 = 1$ has two solutions, $1$ and $-1$. In $\mathbb{Z}_{13}$ it also has two, $1$ and $12 = -1$. In $\mathbb{Z}_{24}$ it has eight:
+Linear equations of the form $x + a = b$ behave exactly as in the integers. Quadratic equations do not. Over the integers, or the real numbers, $x^2 = 1$ has two solutions, $1$ and $-1$. In $\mathbb{Z}_{13}$ it also has two, $1$ and $12 = -1$. In $\mathbb{Z}_{24}$ it has eight:
 
 $$x \in \{1, 5, 7, 11, 13, 17, 19, 23\}.$$
 
@@ -162,13 +176,11 @@ The method of **repeated squaring** writes the exponent in binary, $100 = 64 + 3
 
 Then $3^{100} = 3^{64} \cdot 3^{32} \cdot 3^4 = 81 \cdot 9 \cdot 81$. Since $81 \cdot 9 = 729$ and $729 \cdot 81 = 59{,}049 \equiv 991$, the answer is $3^{100} = 991$ in $\mathbb{Z}_{1001}$. It took six squarings and two further multiplications, and the script confirms it against the full integer.
 
-For an exponent $k$, the method needs about $\log_2 k$ squarings and at most as many further multiplications. So an exponent with hundreds of digits costs only a few thousand multiplications. This is how the [[rsa-cryptosystem|RSA cryptosystem]] can raise numbers to enormous powers.
+The count is easy to bound. Let the exponent $k \ge 1$ have $L$ binary digits, so that $2^{L-1} \le k < 2^L$. The method uses $L - 1$ squarings, to reach the power with exponent $2^{L-1}$. It then multiplies together the powers for the binary digits equal to 1. There are at most $L$ of them, so this takes at most $L - 1$ multiplications. That is at most $2(L - 1) \le 2\log_2 k$ multiplications in all. An exponent with 300 decimal digits is less than $10^{300} < 2^{1000}$, because $10^3 < 2^{10}$. So it has at most 1,000 binary digits and costs fewer than 2,000 multiplications. This is how the [[rsa-cryptosystem|RSA cryptosystem]] can raise numbers to enormous powers.
 
-**Check your understanding.** How many multiplications would repeated squaring need for $3^{1001}$?
+**Example (counting multiplications).** Repeated squaring computes $3^{1001}$ with 15 multiplications. In binary, $1001 = 1111101001_2$, with 10 digits, seven of them 1. That means 9 squarings to reach $3^{512}$ and 6 multiplications to combine seven powers: 15 in all, against 1,000 when the factors of 3 are multiplied in one at a time.
 
-In binary, $1001 = 1111101001_2$, with 10 digits, seven of them 1. That means 9 squarings to reach $3^{512}$ and 6 multiplications to combine seven powers: 15 in all, against 1,000.
-
-The table also shows a coincidence that is not one: $3^{32} = 9 = 3^2$ in $\mathbb{Z}_{1001}$. Since 3 has an inverse in $\mathbb{Z}_{1001}$, the two sides can be divided by $3^2$, giving $3^{30} = 1$. The script finds that 30 is the smallest positive exponent with this property. Powers of 3 therefore repeat with period 30, and $3^{100} = 3^{90} \cdot 3^{10} = 3^{10}$, which is again 991.
+The table also shows a coincidence that is not one: $3^{32} = 9 = 3^2$ in $\mathbb{Z}_{1001}$. Now $3 \cdot 334 = 1002 = 1$ in $\mathbb{Z}_{1001}$. Multiplying both sides of $3^{32} = 3^2$ by $334^2$ therefore removes two factors of 3 from each side and gives $3^{30} = 1$. The script finds that 30 is the smallest positive exponent with this property. Powers of 3 therefore repeat with period 30. Since $3^{90} = (3^{30})^3 = 1$, we get $3^{100} = 3^{90} \cdot 3^{10} = 3^{10}$, which is again 991.
 
 ### Integers in a computer
 
@@ -180,9 +192,32 @@ Fixed-size integer arithmetic in computers is arithmetic in $\mathbb{Z}_n$ with 
 
 The script reproduces these with 32-bit unsigned integers. The laws of the theorem above hold for this arithmetic. So unsigned sums and products can be regrouped and reordered without changing the result, even when intermediate values wrap around. The guarantee is for unsigned types only: for signed integers, the same standard leaves a result outside the representable range undefined (§6.5, paragraph 5). Python's integers have no fixed size, and its `%` operator returns the least nonnegative residue for a positive modulus, as described in [[division-algorithm|the division algorithm]].
 
-**Check your understanding.** Can two nonzero 32-bit unsigned integers multiply to 0?
+**Example (zero divisors in a machine word).** Two nonzero 32-bit unsigned integers can multiply to 0, because $2^{32}$ is composite: $65{,}536 \cdot 65{,}536 = 2^{32}$ is stored as 0, and so is $2^{31} \cdot 2$, as the script confirms. In the terms of the section on equations, $\mathbb{Z}_{2^{32}}$ has zero divisors, and every nonzero even number is one. If $a = 2m$ is a nonzero class, then $a \cdot 2^{31} = m \cdot 2^{32} = 0$, and $2^{31}$ is a nonzero class.
 
-They can, because $2^{32}$ is composite: $65{,}536 \cdot 65{,}536 = 2^{32}$ is stored as 0, and so is $2^{31} \cdot 2$, as the script confirms. In the terms of the previous section, $\mathbb{Z}_{2^{32}}$ has zero divisors, and every nonzero even number is one.
+## Worked problems
+
+These problems are from the course's assignment on §2.1 and §2.2. Each is solved in full from the results of this unit.
+
+**Problem 1.** Find the number of elements of $\mathbb{Z}_4$ and list them.
+
+$\mathbb{Z}_4$ has exactly 4 elements:
+
+$$\mathbb{Z}_4 = \{\, [0], [1], [2], [3] \,\}.$$
+
+This is the theorem on congruence classes in [[congruence-modulo-n|the previous article]] with $n = 4$: every class modulo 4 is one of these four, and the four are distinct. Each element is an infinite set of integers, the integers with one remainder on division by 4:
+
+- $[0] = \{\ldots, -8, -4, 0, 4, 8, \ldots\}$;
+- $[1] = \{\ldots, -7, -3, 1, 5, 9, \ldots\}$;
+- $[2] = \{\ldots, -6, -2, 2, 6, 10, \ldots\}$;
+- $[3] = \{\ldots, -5, -1, 3, 7, 11, \ldots\}$.
+
+Every integer lies in exactly one of the four. The same elements have other names, such as $[4] = [0]$ and $[-1] = [3]$, but there are four of them however they are named.
+
+**Problem 2.** Find the smallest positive integer that is a representative of the class $[33]$ in $\mathbb{Z}_7$.
+
+It is 5. Dividing, $33 = 7 \cdot 4 + 5$, so $33 \equiv 5 \pmod 7$ and $[33] = [5]$. The representatives of this class are its elements, the integers $5 + 7k$ for $k \in \mathbb{Z}$. For $k \ge 0$ they are $5, 12, 19, \ldots$, all at least 5. For $k \le -1$ they are at most $5 - 7 = -2$, so they are negative. The smallest positive representative is therefore 5.
+
+The argument works for any class $[a]$ in $\mathbb{Z}_n$. Let $r$ be the remainder of $a$ on division by $n$, so that the class is the set of integers $r + nk$. Those with $k \ge 0$ are at least $r$, and those with $k \le -1$ are at most $r - n < 0$. If $r > 0$, the smallest positive representative is $r$. If $r = 0$, the class is the set of multiples of $n$, and its smallest positive representative is $n$.
 
 ## Where it leads
 
@@ -194,7 +229,7 @@ They can, because $2^{32}$ is composite: $65{,}536 \cdot 65{,}536 = 2^{32}$ is s
 
 Adding and multiplying classes through representatives is well defined, because changing a representative only adds a multiple of $n$; rules that do not ignore that multiple, such as "the later hour", are not. Every identity of integer arithmetic carries over to $\mathbb{Z}_n$, so it is a commutative ring with identity, and a computation in it may reduce at every step.
 
-Implications do not carry over. In $\mathbb{Z}_{13}$ every nonzero element has an inverse, while in $\mathbb{Z}_{21}$ the class 7 has none and in $\mathbb{Z}_{24}$ nonzero elements multiply to zero. Which classes can we divide by? The next article, [[units-and-zero-divisors-in-zn|Units and Zero Divisors in the Integers Modulo n]], answers with the greatest common divisor.
+Implications do not carry over. In $\mathbb{Z}_{13}$ every nonzero element has an inverse, while in $\mathbb{Z}_{21}$ the class 7 has none and in $\mathbb{Z}_{24}$ nonzero elements multiply to zero. The next article, [[units-and-zero-divisors-in-zn|Units and Zero Divisors in the Integers Modulo n]], determines which classes we can divide by, using the greatest common divisor.
 
 ## References
 

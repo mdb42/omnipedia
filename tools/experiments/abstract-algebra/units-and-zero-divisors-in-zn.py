@@ -132,3 +132,36 @@ print('  728 * 19 mod 1729 =', 728 * 19 % 1729, '; gcd(728, 1729) =', gcd(728, 1
 print('  number of solutions = gcd(a, n) is never 2 for odd n <= 99:',
       all(gcd(a, n) != 2 for n in range(3, 100, 2) for a in range(1, n)))
 print('  1728! mod 1729 =', math.factorial(1728) % 1729, '; 8! mod 9 =', math.factorial(8) % 9, '; 3! mod 4 =', math.factorial(3) % 4)
+
+print('\n== Worked problems (reference pass, Nov 2026)')
+# Problem 1: 9b = 1 (mod 11)
+assert 11 == 9 * 1 + 2 and 9 == 2 * 4 + 1 and 2 == 1 * 2 + 0
+assert 1 == 9 - 2 * 4 == 9 - (11 - 9) * 4 == 9 * 5 - 11 * 4 and 9 * 5 == 45 == 11 * 4 + 1
+row9 = [9 * b % 11 for b in range(1, 11)]
+print('  9b for b = 1..10:', [9 * b for b in range(1, 11)], '; mod 11:', row9)
+assert [9 * b for b in range(1, 11)] == [9, 18, 27, 36, 45, 54, 63, 72, 81, 90]
+assert row9 == [9, 7, 5, 3, 1, 10, 8, 6, 4, 2]
+assert [b for b in range(-300, 301) if 9 * b % 11 == 1] == [b for b in range(-300, 301) if b % 11 == 5]
+assert min(b for b in range(1, 300) if 9 * b % 11 == 1) == 5 == pow(9, -1, 11) and 5 - 11 == -6
+print('  solutions of 9b = 1 (mod 11) in [-300, 300] are exactly b = 5 mod 11; smallest positive: 5')
+# Problem 2: ab = 0 does not force a = 0 or b = 0; it does exactly for n = 1 and n prime
+assert 2 * 3 % 6 == 0 and 2 % 6 != 0 and 3 % 6 != 0
+is_prime = lambda n: n >= 2 and all(n % d for d in range(2, int(n ** 0.5) + 1))
+for n in range(1, 121):
+    holds = all(a % n == 0 or b % n == 0 for a in range(n) for b in range(n) if a * b % n == 0)
+    assert holds == (n == 1 or is_prime(n)), n
+print('  "ab = 0 implies a = 0 or b = 0 (mod n)" holds exactly for n = 1 and n prime, checked n <= 120: True')
+partners = {a: [b for b in range(1, 6) if a * b % 6 == 0] for a in range(1, 6)}
+assert {a for a, bs in partners.items() if bs} == {2, 3, 4} == {a for a in range(1, 6) if gcd(a, 6) > 1}
+print('  classes of Z_6 in a counterexample:', {a: bs for a, bs in partners.items() if bs})
+# the problem noted as proved in the body: gcd(a, n) = 1 gives b with ab = 1 (mod n), including n = 1
+assert all(any(a * b % n == 1 % n for b in range(n)) for n in range(1, 60) for a in range(-60, 61) if gcd(a, n) == 1)
+print('  gcd(a, n) = 1 implies ab = 1 (mod n) for some b, checked n < 60 (n = 1 included): True')
+# Proof steps written out in the pass
+assert all((-a) * (-pow(a, -1, n)) % n == 1 for n in range(2, 80) for a in range(1, n) if gcd(a, n) == 1)
+assert all(((12 * x - 30) % 42 == 0) == ((2 * x - 5) % 7 == 0) for x in range(-200, 201)) and 2 * 4 % 7 == 1
+import math as _m
+composite = [n for n in range(4, 201) if not is_prime(n)]
+assert all((_m.factorial(n - 1) % n == 0) == (n != 4) for n in composite) and _m.factorial(3) % 4 == 2
+assert all(2 * r < r * r for r in range(3, 100))
+print('  -a has inverse -(a^-1); 12x = 30 (mod 42) iff 2x = 5 (mod 7); (n-1)! = 0 (mod n) for composite n <= 200 except 4: True')
