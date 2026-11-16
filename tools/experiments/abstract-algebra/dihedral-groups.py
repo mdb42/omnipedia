@@ -217,3 +217,112 @@ print('  (rs)s =', name(compose((-1, 1), (-1, 0), n), n), 'of order', order(comp
       '; orders of rs and s:', order((-1, 1), n), order((-1, 0), n))
 print('  decagon (n = 10): r^3 s fixes vertices', [x for x in range(10) if (-x + 3) % 10 == x],
       '; r^4 s fixes', [x for x in range(10) if (-x + 4) % 10 == x])
+
+print('\n== Worked problems (reference pass, Nov 2026)')
+# Body claims added in the reference pass.
+for m in range(3, 13):
+    # distances between vertices: chord 2 sin(pi d / n), smallest exactly for neighbours
+    P = [(cos(2 * pi * k / m), sin(2 * pi * k / m)) for k in range(m)]
+    for j in range(1, m):
+        dd = min(j, m - j)
+        dist = ((P[0][0] - P[j][0]) ** 2 + (P[0][1] - P[j][1]) ** 2) ** 0.5
+        assert isclose(dist, 2 * sin(pi * dd / m), abs_tol=1e-12)
+        assert (dd == 1) == isclose(dist, 2 * sin(pi / m), abs_tol=1e-9)
+    # s r^k = r^k s exactly when r^(2k) = 1
+    for k in range(m):
+        assert (compose((-1, 0), (1, k), m) == compose((1, k), (-1, 0), m)) == ((2 * k) % m == 0)
+    # rotations of order d: k = (n/d) j with gcd(d, j) = 1
+    for d in range(1, m + 1):
+        if m % d == 0:
+            c = m // d
+            assert [k for k in range(m) if order((1, k), m) == d] == [c * j for j in range(d) if gcd(d, j) == 1]
+print('  chord lengths, commuting rotations, and rotations of order d as k = (n/d) j with gcd(d, j) = 1 (n = 3..12): True')
+assert [k for k in range(8) if compose((-1, 0), (1, k), 8) == compose((1, k), (-1, 0), 8)] == [0, 4]
+
+# Problem 1: D_6 in the assignment's notation. r = clockwise rotation = (1, -1) = the article's r^5;
+# s = flip about the vertical axis = (-1, 3) = the article's r^3 s. Products right factor first.
+n = 6
+E6, R6, S6 = (1, 0), (1, 5), (-1, 3)
+assert R6 == r_pow(-1, n) and S6 == r_pow_s(3, n)
+assert [x for x in range(n) if as_map(S6, n)[x] == x] == []  # mirror line through midpoints of sides
+
+
+def gpow(g, k):
+    """g^k for any integer k (negative powers through the inverse)."""
+    if k < 0:
+        g = next(h for h in [(e, j) for e in (1, -1) for j in range(n)] if compose(g, h, n) == E6)
+        k = -k
+    out = E6
+    for _ in range(k):
+        out = compose(out, g, n)
+    return out
+
+
+def ev(*factors):
+    """Product of (generator, exponent) pairs, written left to right as in the article."""
+    out = E6
+    for g, k in factors:
+        out = compose(out, gpow(g, k), n)
+    return out
+
+
+listed = {('r', k): gpow(R6, k) for k in range(6)}
+listed.update({('sr', k): compose(S6, gpow(R6, k), n) for k in range(6)})
+assert len(set(listed.values())) == 12
+nm = {v: (f'r^{k}' if t == 'r' else f'sr^{k}') for (t, k), v in listed.items()}
+assert gpow(S6, 2) == E6 and gpow(R6, 6) == E6 and compose(R6, S6, n) == compose(S6, gpow(R6, 5), n)
+for k in range(-12, 13):
+    assert compose(gpow(R6, k), S6, n) == compose(S6, gpow(R6, -k), n)
+    assert compose(S6, gpow(R6, k), n) == compose(gpow(R6, -k), S6, n)
+    assert gpow(R6, k) == gpow(R6, k % 6) and gpow(S6, k) == gpow(S6, k % 2)
+answers = [
+    ('s^-1', ev((S6, -1)), listed[('sr', 0)]),
+    ('r^-1', ev((R6, -1)), listed[('r', 5)]),
+    ('r^8', ev((R6, 8)), listed[('r', 2)]),
+    ('r^-2', ev((R6, -2)), listed[('r', 4)]),
+    ('r^2 s', ev((R6, 2), (S6, 1)), listed[('sr', 4)]),
+    ('(sr)(sr^2)', ev((S6, 1), (R6, 1), (S6, 1), (R6, 2)), listed[('r', 1)]),
+    ('s^3 r^2 s^-4 r^-7 s r^3', ev((S6, 3), (R6, 2), (S6, -4), (R6, -7), (S6, 1), (R6, 3)), listed[('r', 2)]),
+]
+for label, got, want in answers:
+    assert got == want, label
+    print(f'  Problem 1(a): {label} = {nm[got]}')
+# the answers do not depend on which reflection s is, or on the direction of r
+for rr in ((1, 1), (1, 5)):
+    for a in range(6):
+        ss = (-1, a)
+        gp = lambda g, k: gpow(g, k)
+        w = lambda *fs: ev(*fs)
+        assert w((rr, 2), (ss, 1)) == compose(ss, gp(rr, 4), n)
+        assert w((ss, 1), (rr, 1), (ss, 1), (rr, 2)) == rr
+        assert w((ss, 3), (rr, 2), (ss, -4), (rr, -7), (ss, 1), (rr, 3)) == gp(rr, 2)
+ords = [order(listed[('r', k)], n) for k in range(6)] + [order(listed[('sr', k)], n) for k in range(6)]
+assert ords == [1, 6, 3, 2, 3, 6, 2, 2, 2, 2, 2, 2]
+assert [gcd(6, k) for k in range(6)] == [6, 1, 2, 3, 2, 1] and all(gcd(6, 6 - k) == gcd(6, k) for k in range(6))
+assert [ords.count(d) for d in (1, 2, 3, 6)] == [1, 7, 2, 2]
+print('  Problem 1(b): orders of 1, r, ..., r^5:', ords[:6], '; of s, sr, ..., sr^5:', ords[6:])
+# The Cayley table of D_8 (figure cayley-d8.svg and the printout above), entry by entry against the product rule.
+n = 8
+elts8 = [(1, k) for k in range(n)] + [(-1, k) for k in range(n)]
+for (e1, a) in elts8:
+    row = [compose((e1, a), g, n) for g in elts8]
+    assert sorted(row) == sorted(elts8)
+    for (e2, b), got in zip(elts8, row):
+        assert got == (e1 * e2, (a + e1 * b) % n) and as_map(got, n) == tuple(as_map((e1, a), n)[y] for y in as_map((e2, b), n))
+print('  Cayley table of D_8: all 256 entries agree with the product rule and with composition of the vertex maps')
+
+# Independent review (Nov 2026)
+for m in range(3, 13):
+    P = [(cos(2 * pi * k / m), sin(2 * pi * k / m)) for k in range(m)]
+    assert isclose(sum(p[0] for p in P), 0, abs_tol=1e-12) and isclose(sum(p[1] for p in P), 0, abs_tol=1e-12)
+    th_ = 2 * pi / m  # rotation through 2 pi / m fixes only the origin: det(R - I) = 2 - 2 cos(th) != 0
+    assert (cos(th_) - 1) ** 2 + sin(th_) ** 2 > 1e-6 and isclose((cos(th_) - 1) ** 2 + sin(th_) ** 2, 2 - 2 * cos(th_))
+    s_, r_ = (-1, 0), (1, 1)
+    srs = compose(compose(s_, r_, m), s_, m)
+    for k in range(-2 * m, 2 * m + 1):
+        srks = compose(compose(s_, r_pow(k, m), m), s_, m)
+        p_ = (1, 0)
+        for _ in range(abs(k)):
+            p_ = compose(p_, srs if k > 0 else compose(compose(s_, r_pow(-1, m), m), s_, m), m)
+        assert srks == p_ == r_pow(-k, m)
+print('  review: the vertices average to the origin; s r^k s = (s r s)^k = r^-k for all k (n = 3..12): True')
