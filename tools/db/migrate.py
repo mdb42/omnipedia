@@ -47,7 +47,7 @@ def migrations():
     return out
 
 
-def main(apply):
+def main(apply, to=None):
     with engine().begin() as conn:
         for batch in _GO.split(BOOTSTRAP):
             if batch.strip():
@@ -61,6 +61,8 @@ def main(apply):
             ok = applied[mid][0] == sha
             changed |= not ok
             print(f'  applied  {name}  {applied[mid][1]}' + ('' if ok else '  CHANGED SINCE APPLIED'))
+        elif to is not None and mid > to:
+            print(f'  skipped  {name}  (--to {to})')
         else:
             pending.append((mid, name, sha, body))
             print(f'  pending  {name}')
@@ -81,4 +83,6 @@ def main(apply):
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
     p.add_argument('--apply', action='store_true')
-    main(p.parse_args().apply)
+    p.add_argument('--to', type=int, default=None, help='apply no migration numbered above this')
+    a = p.parse_args()
+    main(a.apply, a.to)
