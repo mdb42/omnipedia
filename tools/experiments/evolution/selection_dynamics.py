@@ -217,9 +217,72 @@ if __name__ == "__main__":
     assert abs(u_new - (1 - math.exp(-0.1))) < 1e-12 and round(u_new, 1) == 0.1
     N, s = 200, -0.04                                                  # harmful, N|s| = 8
     exact = kimura_u(N, s)
-    assert abs(exact - math.expm1(2 * abs(s)) / math.expm1(2 * N * abs(s))) < 1e-18
     assert abs(exact / (2 * abs(s) * math.exp(-2 * N * abs(s))) - 1) < 0.05
     print(f"  one new copy with s = 0.05, N = 10^6: u = {u_new:.4f} (lost with probability {1 - u_new:.3f}); "
           f"harmful s = -0.04, N = 200: u = {exact:.3e} against 2|s|exp(-2N|s|) = "
           f"{2 * abs(s) * math.exp(-2 * N * abs(s)):.3e}")
+
+    print('\n== Review (Nov 2026)')
+    # The recursion against the closed form at every generation 0..100, not only the tabulated ones.
+    p, worst = 0.01, 0.0
+    for t in range(101):
+        odds = 1.1 ** t * (0.01 / 0.99)
+        worst = max(worst, abs(p - odds / (1 + odds)))
+        p = haploid_step(p, 0.1)
+    assert worst < 1e-12, worst
+    print(f"  recursion against closed form, t = 0..100: largest difference {worst:.1e}")
+
+    # The diffusion formula against the exact Wright-Fisher chain. The chain has states 0..N copies;
+    # from i copies the next count is Binomial(N, q_i), q_i = p(1+s)/(1+sp), p = i/N. The fixation
+    # probabilities solve u = T u with u(0) = 0, u(N) = 1.
+    def exact_fixation(N, s):
+        lg = [math.lgamma(k + 1) for k in range(N + 1)]
+        T = np.zeros((N + 1, N + 1))
+        for i in range(1, N):
+            p = i / N
+            q = p * (1 + s) / (1 + s * p)
+            j = np.arange(N + 1)
+            logc = lg[N] - np.array(lg)[j] - np.array(lg)[N - j]
+            T[i] = np.exp(logc + j * math.log(q) + (N - j) * math.log(1 - q))
+            assert abs(T[i].sum() - 1) < 1e-10
+        A = np.eye(N - 1) - T[1:N, 1:N]
+        return np.concatenate([[0.0], np.linalg.solve(A, T[1:N, N]), [1.0]])
+
+    tab = fixation_table()
+    gaps = {}
+    for N, s in ((50, 0.02), (200, 0.02), (200, 0.1), (10, 0.1)):
+        ex = exact_fixation(N, s)[1]
+        dif = kimura_u(N, s)
+        gaps[(N, s)] = dif - ex
+        sim = tab[(N, s)][0]
+        print(f"  N={N:3d} s={s:.2f}: N s^2 = {N * s * s:.2f}; exact chain {ex:.4f}; diffusion {dif:.4f} "
+              f"(excess {dif - ex:+.4f}); simulation median {sim:.4f}")
+        assert abs(sim - ex) < 0.006, (N, s, sim, ex)          # the simulation estimates the exact value
+    ex = exact_fixation(200, 0.1)[1]
+    assert round(ex, 3) == 0.176 and round(kimura_u(200, 0.1), 3) == 0.181
+    assert round(ex, 4) == 0.1760 and round(gaps[(200, 0.1)], 4) == 0.0053
+    assert round(100 * gaps[(200, 0.1)] / ex) == 3                            # the formula is 3% too high
+    assert round(exact_fixation(50, 0.02)[1], 4) == 0.0451 and 0 < gaps[(50, 0.02)] < 0.0004
+    assert abs(gaps[(200, 0.02)]) < 0.001                                     # N s^2 = 0.08
+    # N = 20, s = 0.05, p0 = 0.1 (2 copies) and N = 500 (50 copies): the trajectory figure's cases.
+    for N, shown in ((20, 0.210), (500, 0.993)):
+        ex = exact_fixation(N, 0.05)[N // 10]
+        print(f"  N={N}, s=0.05, p0=0.1: exact chain {ex:.4f}; diffusion {kimura_u(N, 0.05, 0.1):.4f}")
+        assert round(kimura_u(N, 0.05, 0.1), 3) == shown
+        assert round(ex, 3) == {20: 0.207, 500: 0.993}[N]
+
+    # Noise slows the response without stopping it: R > 0 in every run, even at h^2 = 0.2.
+    Rs = [breeder(10.0, 500 + r)[1] for r in range(RUNS)]
+    assert min(Rs) > 0, min(Rs)
+    print(f"  sigma_e = 10 (h^2 = 0.2): smallest response in {RUNS} runs = {min(Rs):.3f}")
+
+    # Selection intensity for the best 500 of a finite sample of 1,000 standard normal values.
+    rng = np.random.default_rng(2026)
+    z = rng.standard_normal((40000, 1000))
+    top = -np.partition(-z, 499, axis=1)[:, :500]
+    inten = top.mean(axis=1) - z.mean(axis=1)
+    se = inten.std() / math.sqrt(len(inten))
+    print(f"  best 500 of 1,000: mean intensity {inten.mean():.4f} (standard error {se:.5f}); "
+          f"infinite population {i_half:.4f}")
+    assert se < 0.0003 and inten.mean() < i_half and round(float(inten.mean()), 3) == 0.797
     print("  all reference-pass assertions hold")

@@ -72,11 +72,11 @@ if __name__ == "__main__":
     assert abs(d8[2] - comb(8, 2) * (1 / 8) ** 2 * (7 / 8) ** 6) < 1e-15
     shown = [round(d8[0], 3), round(d8[1], 3), round(d8[2], 3), round(1 - d8[0] - d8[1] - d8[2], 3)]
     assert shown == [0.344, 0.393, 0.196, 0.067], shown
-    assert round(1 - 0.344 - 0.393 - 0.196, 3) == 0.067
     print(f"  8 bits at 1/8: P(0), P(1), P(2), P(3 or more) = {shown}")
     # Example (random search on the same problem): mean of a geometric distribution with p = 1/256.
-    assert 2 ** 8 == 256
-    p = Fraction(1, 256)
+    strings8 = ["".join(bits) for bits in product("01", repeat=8)]
+    assert len(strings8) == 256 and sum(fitness(s) == 8 for s in strings8) == 1
+    p = Fraction(1, len(strings8))
     mean = sum(k * float(p) * float(1 - p) ** (k - 1) for k in range(1, 20000))
     assert abs(mean - 256) < 1e-6, mean
     print(f"  random search on 8 bits: mean draws to the first success = {mean:.3f}")
@@ -89,4 +89,28 @@ if __name__ == "__main__":
         assert i * (1 / L) * (1 - 1 / L) ** (L - 1) >= i / (e * L)
     assert round(1 / (50 * e), 4) == 0.0074 and round(50 * e) == 136
     print(f"  L = 50, one zero left: bound 1/(50e) = {1 / (50 * e):.4f}, wait at most 50e = {50 * e:.1f}")
+    # A mutation improves a OneMax string only if it flips more zeros than ones (all pairs, L = 6).
+    for x, y in product(range(64), repeat=2):
+        gained = bin(~x & y & 63).count("1")          # zeros of x that the mutation turned into ones
+        lost = bin(x & ~y & 63).count("1")
+        assert (bin(y).count("1") > bin(x).count("1")) == (gained > lost)
+    # Review (Nov 2026). Variation without selection is a blind random walk, not random search.
+    # Exact, by enumerating the 256 mutation masks of an 8-bit parent at p_m = 1/8:
+    #   a child differs from its parent in 1 bit on average, where two independent uniform strings
+    #   differ in 4; and the child's expected fitness is pulled toward 4, whatever the parent's fitness.
+    pm = Fraction(1, 8)
+    masks = [(m, pm ** bin(m).count("1") * (1 - pm) ** (8 - bin(m).count("1"))) for m in range(256)]
+    assert sum(w for _, w in masks) == 1
+    step = sum(w * bin(m).count("1") for m, w in masks)
+    indep = Fraction(sum(bin(a ^ b).count("1") for a in range(256) for b in range(256)), 256 * 256)
+    assert step == 1 and indep == 4
+    drift = {}
+    for name, s in POP:
+        x = int(s, 2)
+        drift[name] = sum(w * bin(x ^ m).count("1") for m, w in masks)
+        k = fitness(s)
+        assert drift[name] == k * (1 - pm) + (8 - k) * pm
+        assert abs(drift[name] - 4) < abs(k - 4) or k == 4
+    print(f"  mutation only: mean Hamming distance child to parent = {step} (independent draws: {indep}); "
+          f"expected child fitness for A, B, C, D = {[float(v) for v in drift.values()]}")
     print("  all reference-pass assertions hold")

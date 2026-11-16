@@ -77,7 +77,7 @@ so the **odds** $p/(1 - p)$ are multiplied by exactly $1 + s$ each generation. A
 
 $$\frac{p_t}{1 - p_t} = (1 + s)^t\, \frac{p_0}{1 - p_0}.$$
 
-**The check.** Start from $p_0 = 0.01$ with $s = 0.1$. The odds start at $1/99$ and must reach $99$ for A to make up 99% of the population, a factor of $99^2 = 9{,}801$. That takes $\ln 9{,}801 / \ln 1.1 \approx 96.4$ generations, so the frequency first exceeds 0.99 in generation 97. The script `tools/experiments/evolution/selection_dynamics.py` iterates the recursion and agrees with the closed form at every step (values rounded to four decimals):
+**The check.** Start from $p_0 = 0.01$ with $s = 0.1$. The odds start at $1/99$ and must reach $99$ for A to make up 99% of the population, a factor of $99^2 = 9{,}801$. That takes $\ln 9{,}801 / \ln 1.1 \approx 96.4$ generations, so the frequency first exceeds 0.99 in generation 97. The script `tools/experiments/evolution/selection_dynamics.py` iterates the recursion and asserts that it agrees with the closed form at every generation from 0 to 100 (values rounded to four decimals):
 
 | Generation $t$ | $p_t$ | $\bar w_t$ |
 |---|---|---|
@@ -178,7 +178,7 @@ This is known in breeding as the **breeder's equation**. Here $h^2$ plays the ro
 
 **Example (noise as large as the signal).** If the noise variance equals the variance of true quality, half of the selection differential reaches the offspring. With $\sigma_e^2 = \sigma_g^2$, the formula gives $h^2 = \tfrac12$, so $R = S/2$. The middle row of the table below tests exactly this case.
 
-**The check.** The script `tools/experiments/evolution/selection_dynamics.py` checks the equation on OneMax with 100 bits and a population of 1,000. In a random population $g$ has variance $100 \cdot \tfrac14 = 25$. Each generation of the test runs as follows:
+**The check.** The script `tools/experiments/evolution/selection_dynamics.py` checks the equation on OneMax with 100 bits and a population of 1,000. In a random population $g$ has variance $100 \cdot \tfrac14 = 25$. Each run is a single generation from a random population, which is where the variance of 25 holds:
 
 - truncation selection keeps the better half by measured fitness;
 - uniform crossover of random pairs of the selected parents makes 1,000 children, without mutation;
@@ -192,7 +192,7 @@ Thirty seeded runs per noise level, median with interquartile range in brackets,
 | 5 | 0.5 | 5.67 | 2.83 | 0.51 [0.46, 0.53] |
 | 10 | 0.2 | 8.93 | 1.60 | 0.18 [0.15, 0.25] |
 
-The selection differential grows with the noise, because the measured values spread out, yet the response shrinks. The size of $S$ follows from the normal distribution. The mean of the upper half of a standard normal variable is $2 \int_0^\infty x\, \varphi(x)\, dx = 2 \varphi(0) = \sqrt{2/\pi} \approx 0.798$, where $\varphi$ is the standard normal density and $-\varphi(x)$ is an antiderivative of $x \varphi(x)$. So truncation to the better half gives $S \approx 0.798\, \sigma_z$ with $\sigma_z = \sqrt{25 + \sigma_e^2}$: 3.99, 5.64 and 8.92 for the three rows, against the measured 4.00, 5.67 and 8.93. Much of what selection picks out is luck in the measurement, and luck is not inherited.
+The selection differential grows with the noise, because the measured values spread out, yet the response shrinks. The size of $S$ follows from the normal distribution. The mean of the upper half of a standard normal variable is $2 \int_0^\infty x\, \varphi(x)\, dx = 2 \varphi(0) = \sqrt{2/\pi} \approx 0.798$, where $\varphi$ is the standard normal density and $-\varphi(x)$ is an antiderivative of $x \varphi(x)$. So truncation to the better half gives $S \approx 0.798\, \sigma_z$ with $\sigma_z = \sqrt{25 + \sigma_e^2}$: 3.99, 5.64 and 8.92 for the three rows, against the measured 4.00, 5.67 and 8.93. The constant is for an infinite population. For the best 500 of a finite sample of 1,000 normal values the script's simulation gives 0.797. Much of what selection picks out is luck in the measurement, and luck is not inherited.
 
 This is the precise sense in which noisy evaluation weakens an EA: it lowers the heritability of fitness. Selecting harder raises $S$, but only the fraction $h^2$ of the extra differential is passed on. Raising $h^2$ improves every generation's return instead. One way is to average $k$ repeated evaluations of each candidate, which divides $\sigma_e^2$ by $k$.
 
@@ -223,7 +223,7 @@ Let $u(p)$ be the probability that A is eventually fixed when its frequency is $
 
 $$u(p) \approx u(p) + u'(p)\, \mathrm{E}[\Delta p] + \tfrac12 u''(p)\, \mathrm{E}[\Delta p^2],$$
 
-Here $\mathrm{E}[\Delta p] \approx s p (1 - p)$ is the mean change. The mean square $\mathrm{E}[\Delta p^2]$ is the variance plus the square of the mean, $p(1-p)/N + s^2 p^2 (1-p)^2$, and the second term is dropped because it is of order $s^2$. Substituting both and canceling $u(p)$ gives
+Here $\mathrm{E}[\Delta p] \approx s p (1 - p)$ is the mean change. The mean square $\mathrm{E}[\Delta p^2]$ is the variance plus the square of the mean, $p(1-p)/N + s^2 p^2 (1-p)^2$, and the second term is dropped. It is smaller than the first by the factor $N s^2 p (1 - p)$, which is small when $N s^2 \ll 1$, that is, when $s$ is small compared with $1/\sqrt{N}$. That is the usual setting of the diffusion approximation, and the factor $1/(1+sp)$ in the mean was dropped on the same grounds. When selection is stronger the formula is no longer accurate to that order. It remains a good guide for a new mutation, whose fate is mostly settled while $p$ is near 0 and the factor is still small. The check below measures the error in such a case. Substituting both and canceling $u(p)$ gives
 
 $$u'(p)\, s p (1 - p) + \tfrac12 u''(p)\, \frac{p(1-p)}{N} = 0,$$
 
@@ -238,6 +238,8 @@ $$u(p) = c \int_0^p e^{-2Nsx}\, dx = \frac{c}{2Ns} \left(1 - e^{-2Nsp}\right).$$
 At frequency 1 A is already fixed, so $u(1) = 1$, which sets $c/(2Ns) = 1/(1 - e^{-2Ns})$. Therefore
 
 $$u(p) = \frac{1 - e^{-2Nsp}}{1 - e^{-2Ns}}.$$
+
+This is the haploid form of the fixation formula of Kimura (1962). For diploids, with $s$ the advantage that one copy of the allele gives, the same derivation gives $4N_e s$ in place of $2Ns$, because a diploid population of $N_e$ individuals carries $2N_e$ copies of each gene, which halves the variance of one generation's change.
 
 Everything in the formula depends on $s$ and $N$ only through their product $Ns$, which is the exact form of the rule of thumb.
 
@@ -254,8 +256,8 @@ Everything in the formula depends on $s$ and $N$ only through their product $Ns$
 The simulated and approximate values agree to within 0.007 everywhere in this range.
 
 - For $N = 50$ and $s = 0.02$ the simulation gives 0.046 and the formula 0.045.
-- For $N = 200$ and $s = 0.1$ they are 0.176 and 0.181. The formula's small excess comes from the diffusion approximation itself, which keeps only the mean and variance of each generation's change and is most accurate when $s$ is small.
-- For $N = 20$, $s = 0.05$ and $p_0 = 0.1$, the case on the left of the trajectory figure, the formula gives 0.210, so about 4 of the 20 populations should fix A; 5 did. For $N = 500$ it gives 0.993.
+- For $N = 200$ and $s = 0.1$ they are 0.176 and 0.181. Here $N s^2 = 2$, so the condition $N s^2 \ll 1$ of the derivation does not hold. The script also solves the Wright-Fisher chain exactly, as a linear system over the 201 possible counts of A, and gets 0.1760. So the simulation is right and the formula is 0.0053 too high, an error of 3%. In the first case, where $N s^2 = 0.02$, the exact value is 0.0451 and the formula is within 0.0003 of it.
+- For $N = 20$, $s = 0.05$ and $p_0 = 0.1$, the case on the left of the trajectory figure, the formula gives 0.210 and the exact chain 0.207, so about 4 of the 20 populations should fix A; 5 did. For $N = 500$ the formula gives 0.993, and so does the exact chain.
 
 {{demo: wright-fisher | Twenty Wright-Fisher populations. Choose the population size N, the advantage s of type A and its starting frequency, and compare how often A fixes with the diffusion formula in the readout. Small N with small s looks like noise; large N with the same s looks like the dashed deterministic curve.}}
 
@@ -263,9 +265,11 @@ The simulated and approximate values agree to within 0.007 everywhere in this ra
 
 EA populations are tiny by biological standards, typically tens to hundreds of individuals, so drift is strong. The script `tools/experiments/evolution/neutral_drift.py` in the site repository measures it. Each run uses $N = 50$ random bitstrings of length 20 and no mutation, so the only sources of change are selection and sampling. All results are over 30 seeded runs.
 
-**Neutral, no crossover.** Every individual has the same fitness, so each generation draws 50 parents uniformly at random with replacement. This is the haploid Wright-Fisher model of population genetics. Every run ended with all 50 individuals descended from a single founder, after a median of 95.5 generations (interquartile range 71 to 128.5; minimum 42, maximum 228). Coalescent theory predicts a mean of about $2N(1 - 1/N) = 98$ generations. The 30 runs averaged 107.3, within the large run-to-run spread.
+**Neutral, no crossover.** Every individual has the same fitness, so each generation draws 50 parents uniformly at random with replacement. This is the haploid Wright-Fisher model of population genetics. Every run ended with all 50 individuals descended from a single founder, after a median of 95.5 generations (interquartile range 71 to 128.5; minimum 42, maximum 228). Coalescent theory predicts a mean of about $2N(1 - 1/N) = 98$ generations. The 30 runs averaged 107.3. The standard deviation of this time is about 53 generations, so a 30-run mean has a standard error of about 10, and the observed mean is about one standard error above the prediction.
 
-The prediction comes from following lineages backward in time. The whole population at generation $t$ descends from one founder exactly when its $N$ lines of ancestry have merged into one within $t$ generations. Suppose $k$ distinct lines remain. Each picks its parent uniformly among $N$ individuals, so a given pair picks the same parent with probability $1/N$. With $\binom{k}{2}$ pairs, and $N$ large enough that two mergers in one generation can be neglected, some pair merges with probability about $\binom{k}{2}/N$ per generation. The expected wait is $N / \binom{k}{2} = 2N \bigl(\tfrac{1}{k-1} - \tfrac{1}{k}\bigr)$ generations. Summing from $k = N$ down to $k = 2$, the terms telescope to $2N(1 - 1/N)$. The neglected simultaneous mergers make this an approximation, not an exact value.
+The prediction comes from following lineages backward in time. The whole population at generation $t$ descends from one founder exactly when its $N$ lines of ancestry have merged into one within $t$ generations. Suppose $k$ distinct lines remain. Each picks its parent uniformly among $N$ individuals, so a given pair picks the same parent with probability $1/N$. With $\binom{k}{2}$ pairs, and if two mergers in one generation are neglected, some pair merges with probability about $\binom{k}{2}/N$ per generation. The expected wait is $N / \binom{k}{2} = 2N \bigl(\tfrac{1}{k-1} - \tfrac{1}{k}\bigr)$ generations. Summing from $k = N$ down to $k = 2$, the terms telescope to $2N(1 - 1/N)$.
+
+The approximation is good only once $k$ is well below $\sqrt{N}$. With many lines, several mergers happen in one generation, and for $k = 50$ the expression $\binom{k}{2}/N = 24.5$ is not even a probability. Those stages are short, though, so the total is hardly affected. The script computes the exact mean for this model from the exact probabilities that $k$ lines have $j$ distinct parents. It is 96.97 generations, one less than the approximation, with a standard deviation of 53.2.
 
 **Neutral, uniform crossover.** With each bit of a child taken from one of two random parents, the 20 loci drift almost independently. The population still became uniform in every run, after a median of 199.5 generations (interquartile range 183 to 219).
 
@@ -318,6 +322,7 @@ One consequence was flagged along the way. Natural selection makes a population 
 - Futuyma, D. J., and Kirkpatrick, M. (2017). *Evolution*, 4th ed. Sinauer Associates.
 - Huxley, J. (1942). *Evolution: The Modern Synthesis*. George Allen and Unwin.
 - Johannsen, W. (1911). The genotype conception of heredity. *The American Naturalist*, 45(531), 129–159.
+- Kimura, M. (1962). On the probability of fixation of mutant genes in a population. *Genetics*, 47(6), 713–719.
 - Kimura, M. (1968). Evolutionary rate at the molecular level. *Nature*, 217(5129), 624–626.
 - Kong, A., Frigge, M. L., Masson, G., Besenbacher, S., Sulem, P., Magnusson, G., et al. (2012). Rate of de novo mutations and the importance of father's age to disease risk. *Nature*, 488(7412), 471–475.
 - Lewontin, R. C. (1970). The units of selection. *Annual Review of Ecology and Systematics*, 1, 1–18.

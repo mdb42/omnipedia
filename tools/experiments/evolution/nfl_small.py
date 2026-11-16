@@ -104,6 +104,8 @@ if __name__ == "__main__":
                 sums[g] += edges[g + 1] - edges[g] - 1
         means = [x / len(placements) for x in sums]
         assert set(means) == {Fraction(n - k, k + 1)}, means
-        assert Fraction(n - k, k + 1) + 1 == Fraction(n + 1, k + 1)
+        # the first optimum is reached after the whole first gap plus one evaluation
+        first_hit = Fraction(sum(min(c) + 1 for c in placements), len(placements))
+        assert first_hit == means[0] + 1 == Fraction(n + 1, k + 1)
         print(f"  k={k}: mean size of each of the {k + 1} gaps = {means[0]}")
     print("  all reference-pass assertions hold")

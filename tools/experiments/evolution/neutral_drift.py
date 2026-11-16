@@ -122,4 +122,45 @@ if __name__ == "__main__":
     assert np.allclose(P[:, 1:n], 0, atol=1e-12)        # every start ends at frequency 0 or 1
     assert np.allclose(P[:, n], u, atol=1e-9)           # and is fixed with probability i/n
     print(f"  exact neutral Wright-Fisher chain, N = {n}: fixation probabilities {np.round(P[:, n], 4).tolist()}")
+
+    print('\n== Review (Nov 2026)')
+    # The exact mean time to a single founder lineage, without neglecting simultaneous mergers.
+    # k lines of ancestry pick parents among N; they have j distinct parents with probability
+    # S(k, j) N (N-1) ... (N-j+1) / N^k, S the Stirling numbers of the second kind (exact fractions).
+    S2 = [[Fraction(0)] * (N + 1) for _ in range(N + 1)]
+    S2[0][0] = Fraction(1)
+    for k in range(1, N + 1):
+        for j in range(1, k + 1):
+            S2[k][j] = j * S2[k - 1][j] + S2[k - 1][j - 1]
+
+    def falling(j):
+        out = Fraction(1)
+        for i in range(j):
+            out *= N - i
+        return out
+
+    step = {k: [S2[k][j] * falling(j) / Fraction(N) ** k for j in range(k + 1)] for k in range(1, N + 1)}
+    for k in step:
+        assert sum(step[k]) == 1
+    m1, m2 = {1: Fraction(0)}, {1: Fraction(0)}          # first and second moments of the time from k lines
+    for k in range(2, N + 1):
+        stay = step[k][k]
+        a = sum(step[k][j] * m1[j] for j in range(1, k))
+        m1[k] = (1 + a) / (1 - stay)
+        b = sum(step[k][j] * (m2[j] + 2 * m1[j] + 1) for j in range(1, k))
+        m2[k] = (b + stay * (2 * m1[k] + 1)) / (1 - stay)
+    exact_mean = m1[N]
+    exact_sd = float(m2[N] - m1[N] ** 2) ** 0.5
+    obs = float(np.mean([a for a, _ in r1]))
+    se = exact_sd / RUNS ** 0.5
+    print(f"  exact mean {float(exact_mean):.2f} generations (approximation {float(total):.0f}); "
+          f"standard deviation {exact_sd:.1f}; standard error of a {RUNS}-run mean {se:.1f}; "
+          f"observed mean {obs:.1f} is {(obs - float(exact_mean)) / se:.1f} standard errors above")
+    assert round(float(exact_mean), 2) == 96.97 and round(exact_sd, 1) == 53.2 and round(se) == 10
+    assert round(float(total) - float(exact_mean)) == 1
+    # the pairwise approximation is not a probability for many lines: C(50, 2)/50 = 24.5 > 1
+    assert Fraction(comb(N, 2), N) == Fraction(49, 2)
+    # with two lines the exact chain and the approximation agree: a wait of exactly N generations
+    assert m1[2] == N
+    assert abs(obs - float(exact_mean)) < 2 * se
     print("  all reference-pass assertions hold")
