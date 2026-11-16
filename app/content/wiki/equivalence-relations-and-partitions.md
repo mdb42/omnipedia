@@ -15,11 +15,11 @@ Sort the integers from 1 to 12 by how many positive divisors they have:
 | 4 | 6, 8, 10 |
 | 6 | 12 |
 
-Every integer lands in exactly one row, and no row is empty. Within a row the integers are "the same" for the purpose at hand, although they are different integers: the rows with 2 divisors hold the primes, and the row with 3 holds the squares of primes. Which rules for "the same" always sort a set this cleanly, and when can we compute with the rows as if each were a single object?
+Every integer lands in exactly one row, and no row is empty. Within a row the integers are "the same" for the purpose at hand, although they are different integers: the rows with 2 divisors hold the primes, and the row with 3 holds the squares of primes. This article finds the rules for "the same" that always sort a set this cleanly, and the condition under which we can compute with the rows as if each were a single object.
 
 Mathematics does this kind of sorting constantly. The fractions $\frac{1}{2}$ and $\frac{3}{6}$ are different expressions for the same number, angles of $30^\circ$ and $390^\circ$ point the same way, and integers that leave the same remainder on division by 7 name the same weekday when they count days. An **equivalence relation** is the precise version of "the same for this purpose". It always produces a sorting like the table above, called a **partition**, and every partition comes from one.
 
-First we define the three properties of an equivalence relation and see that none follows from the other two. Then we prove that the classes partition the set, and that every partition comes from exactly one equivalence relation. Next we build the rational numbers as classes of pairs of integers. Finally we ask when a rule defined on classes is **well defined**, the question on which the rest of the unit depends.
+First we define the three properties of an equivalence relation and see that none follows from the other two. Then we prove that the classes partition the set, and that every partition comes from exactly one equivalence relation. Next we build the rational numbers as classes of pairs of integers. Finally we say when a rule defined on classes is **well defined**, the condition on which the rest of the unit depends.
 
 This is the first article of [[congruence-and-modular-arithmetic|Congruence and Modular Arithmetic]], the second unit of the course notes for MTH 532, and later articles build on it: [[congruence-modulo-n|congruence modulo $n$]], the [[modular-arithmetic|integers modulo $n$]], quotient rings and cosets all use its results. The course text proves the three properties for congruence and then uses only those properties when it works with congruence classes (Hungerford, 2014, §2.1). This article develops that pattern for relations in general, as in Judson (2026, §1.2.3).
 
@@ -27,7 +27,7 @@ This is the first article of [[congruence-and-modular-arithmetic|Congruence and 
 
 A **relation** on a set $S$ is a rule that, for each ordered pair $(a, b)$ of elements of $S$, says either that $a$ is related to $b$ or that it is not. Formally, a relation is a subset $R$ of the Cartesian product $S \times S$, the set of all ordered pairs. "$a$ is related to $b$" means $(a, b) \in R$. We write $a \sim b$ for this, and $a \not\sim b$ when it fails.
 
-Familiar relations on the integers include $a = b$, $a \le b$, $a \mid b$ (for nonzero $a$), and "$a$ and $b$ have the same number of positive divisors". The definition allows any subset of $S \times S$, so relations need not have a pattern at all. The useful ones do. Which patterns make a relation behave like equality?
+Familiar relations on the integers include $a = b$, $a \le b$, $a \mid b$ (for nonzero $a$), and "$a$ and $b$ have the same number of positive divisors". The definition allows any subset of $S \times S$, so relations need not have a pattern at all. The useful ones do, and three patterns make a relation behave like equality.
 
 ## Three properties
 
@@ -63,9 +63,7 @@ The second row is the reason that "close to" is never an equivalence relation. C
 
 The third row answers a tempting argument: "symmetry and transitivity give reflexivity for free." If $a \sim b$, then $b \sim a$ by symmetry, and transitivity applied to $a \sim b$ and $b \sim a$ gives $a \sim a$. The argument is correct, but it needs some $b$ with $a \sim b$ to start. Under $ab > 0$, the integer $0$ is related to nothing at all. So the argument never begins, and reflexivity fails exactly there.
 
-**Check your understanding.** On the integers from 2 upward, call $a$ and $b$ related when they share a prime factor. Which of the three properties hold? Try the running pair 1729 and 1001 together with 38.
-
-Reflexivity and symmetry hold, but transitivity fails: 1001 and 1729 share 7 and 13, and 1729 and $38 = 2 \cdot 19$ share 19, yet $1001 = 7 \cdot 11 \cdot 13$ and 38 share no prime. Like closeness, sharing a factor does not accumulate along a chain.
+**Example (sharing a prime factor).** On the integers from 2 upward, call $a$ and $b$ related when they share a prime factor. This relation is reflexive and symmetric but not transitive. It is reflexive because every integer from 2 upward has a prime factor, by the existence of prime factorizations ([[fundamental-theorem-of-arithmetic|the fundamental theorem of arithmetic]]), and it shares that factor with itself. It is symmetric because "$a$ and $b$ share a prime factor" reads the same in both directions. Transitivity fails on the running pair 1729 and 1001 together with 38: 1001 and 1729 share 7 and 13, and 1729 and $38 = 2 \cdot 19$ share 19, yet $1001 = 7 \cdot 11 \cdot 13$ and 38 share no prime. Like closeness, sharing a factor does not accumulate along a chain.
 
 ## Equivalence classes
 
@@ -99,9 +97,7 @@ The theorem converts statements about the relation into statements of equality b
 
 *Proof.* Suppose $[a]$ and $[b]$ have an element $x$ in common. Then $x \sim a$ and $x \sim b$. By symmetry $a \sim x$, and transitivity applied to $a \sim x$ and $x \sim b$ gives $a \sim b$. By the theorem, $[a] = [b]$. So two classes that are not disjoint are equal. $\blacksquare$
 
-**Check your understanding.** Extend the opening sort to all positive integers. Are 1729 and 1001 in the same class?
-
-They are. By the [[fundamental-theorem-of-arithmetic|fundamental theorem of arithmetic]], $1729 = 7 \cdot 13 \cdot 19$ and $1001 = 7 \cdot 11 \cdot 13$ are each a product of three distinct primes, so each has $2^3 = 8$ divisors, one for each subset of its primes, as the script confirms. By the theorem, $[1729] = [1001]$: the class records only the count, not the primes.
+**Example (the running pair).** Extend the opening sort to all positive integers. Then 1729 and 1001 are in the same class. The numbers $1729 = 7 \cdot 13 \cdot 19$ and $1001 = 7 \cdot 11 \cdot 13$ are each a product of three distinct primes. By the count of divisors from prime exponents in [[fundamental-theorem-of-arithmetic|the fundamental theorem of arithmetic]], each has $(1 + 1)^3 = 8$ positive divisors, one for each subset of its primes, as the script confirms. By the theorem, $[1729] = [1001]$: the class records only the count, not the primes.
 
 ## Partitions
 
@@ -125,7 +121,7 @@ Here is the plan: part 1 is the lemma and the corollary, part 2 reads the three 
 
 *Proof.* (1) Each class is nonempty by the lemma. Distinct classes are disjoint by the corollary. Every $a \in S$ lies in a class, namely $[a]$.
 
-(2) Every element lies in some block, so it lies in the same block as itself: the relation is reflexive. "Same block" reads the same in both directions, so it is symmetric. For transitivity, suppose $a$ and $b$ lie in a block $B$, and $b$ and $c$ lie in a block $B'$. Then $b \in B \cap B'$, and since distinct blocks are disjoint, $B = B'$. So $a$ and $c$ lie in the same block. Finally, if $B$ is the block containing $a$, then the class of $a$ is the set of elements in the same block as $a$, which is $B$.
+(2) Every element lies in some block, so it lies in the same block as itself: the relation is reflexive. "Same block" reads the same in both directions, so it is symmetric. For transitivity, suppose $a$ and $b$ lie in a block $B$, and $b$ and $c$ lie in a block $B'$. Then $b \in B \cap B'$, and since distinct blocks are disjoint, $B = B'$. So $a$ and $c$ lie in the same block. Finally, if $B$ is the block containing $a$, then the class of $a$ is the set of elements in the same block as $a$, which is $B$. So every class is a block. Every block is a class: a block $B$ is nonempty, so it contains some $a$, and it is the class of that $a$.
 
 (3) Under the relation of part 2 built from the classes of $\sim$, $a$ is related to $b$ when they lie in a common class. By the theorem on classes, that happens exactly when $a \sim b$. In the other direction, part 2 already showed that the classes of the "same block" relation are the blocks. $\blacksquare$
 
@@ -196,13 +192,13 @@ Among the 78 pairs in the figure there are 47 distinct classes, and exactly 47 o
 
 Here is the idea. Any pair can be reduced to lowest terms, which gives existence. Two reduced pairs in one class must have denominators that divide each other, which gives uniqueness.
 
-*Proof.* Existence: given $(c, d)$ in the class, replace it by $(-c, -d)$ if $d < 0$, which is an equivalent pair. Then divide both entries by $g = \gcd(c, d)$. The pair $(c/g, d/g)$ has positive second entry and relatively prime entries. It is equivalent to $(c, d)$ because $c \cdot (d/g) = d \cdot (c/g)$.
+*Proof.* Existence: given $(c, d)$ in the class, replace it by $(-c, -d)$ if $d < 0$, which is an equivalent pair because $c \cdot (-d) = d \cdot (-c)$. So we may take $d > 0$. Let $g = \gcd(c, d)$, which exists and is positive because $d \neq 0$, and divide both entries by it. The pair $(c/g, d/g)$ has positive second entry. Its entries are relatively prime: dividing Bezout's identity $g = cu + dv$ by $g$ gives $1 = (c/g)u + (d/g)v$, and integers with a linear combination equal to 1 are relatively prime (both results are in [[divisibility-and-the-euclidean-algorithm|the previous unit]]). The pair is equivalent to $(c, d)$ because $c \cdot (d/g) = d \cdot (c/g)$.
 
-Uniqueness: suppose $(a, b) \sim (c, d)$ with $b, d > 0$ and $\gcd(a, b) = \gcd(c, d) = 1$. Then $ad = bc$, so $b \mid ad$. Since $\gcd(a, b) = 1$, the cancellation theorem of [[divisibility-and-the-euclidean-algorithm|the previous unit]] gives $b \mid d$. The same argument with the roles exchanged gives $d \mid b$. Two positive integers that divide each other are equal, so $b = d$, and then $ad = bc$ gives $a = c$. $\blacksquare$
+Uniqueness: suppose $(a, b) \sim (c, d)$ with $b, d > 0$ and $\gcd(a, b) = \gcd(c, d) = 1$. Then $ad = bc$, so $b \mid ad$. Since $\gcd(a, b) = 1$, the cancellation theorem of [[divisibility-and-the-euclidean-algorithm|the previous unit]] gives $b \mid d$. In the other direction, $cb = ad$, so $d \mid cb$. Since $\gcd(d, c) = 1$, the cancellation theorem gives $d \mid b$. Integers that divide each other are equal up to sign (the laws of divisibility, in the same article), and $b$ and $d$ are both positive, so $b = d$. Then $ad = bc = dc$, and canceling the nonzero integer $d$ gives $a = c$. $\blacksquare$
 
 ## Well-defined definitions
 
-Now the classes are objects. Can we compute with them? To define something about a class, one chooses a representative and computes with it. This is legitimate only when the answer does not depend on which representative was chosen. A rule with that property is called **well defined**.
+Now the classes are objects, and the next step is to compute with them. To define something about a class, one chooses a representative and computes with it. This is legitimate only when the answer does not depend on which representative was chosen. A rule with that property is called **well defined**.
 
 The class of $\frac{2}{3}$ has representatives $(2, 3)$, $(4, 6)$ and $(-6, -9)$, among infinitely many others. Three attempted definitions:
 
@@ -216,19 +212,17 @@ The class of $\frac{2}{3}$ has representatives $(2, 3)$, $(4, 6)$ and $(-6, -9)$
 
 A common slip is to treat agreement on a few representatives as proof. The sign of $ab$ is well defined, but checking three representatives does not show it. A proof does: if $ad = bc$, multiply both sides by $bd$ to get $ab \cdot d^2 = cd \cdot b^2$. Since $b^2$ and $d^2$ are positive, $ab$ and $cd$ have the same sign. This is the sign of the rational number.
 
-Arithmetic on fractions faces the same question. Multiplication is defined by $[(a, b)] \cdot [(c, d)] = [(ac, bd)]$. Before this can be called a definition, it must be checked that equivalent inputs give equivalent outputs. The idea is to rearrange the products so that each cross-multiplication hypothesis can be substituted in turn. Suppose $(a, b) \sim (a', b')$ and $(c, d) \sim (c', d')$, so $ab' = ba'$ and $cd' = dc'$. Then
+Arithmetic on fractions faces the same question. Multiplication is defined by $[(a, b)] \cdot [(c, d)] = [(ac, bd)]$. The pair $(ac, bd)$ is in $S$, because $bd \neq 0$ when $b \neq 0$ and $d \neq 0$. Before this can be called a definition, it must be checked that equivalent inputs give equivalent outputs. The idea is to rearrange the products so that each cross-multiplication hypothesis can be substituted in turn. Suppose $(a, b) \sim (a', b')$ and $(c, d) \sim (c', d')$, so $ab' = ba'$ and $cd' = dc'$. Then
 
 $$(ac)(b'd') = (ab')(cd') = (ba')(dc') = (bd)(a'c'),$$
 
 which says $(ac, bd) \sim (a'c', b'd')$. Addition, $[(a, b)] + [(c, d)] = [(ad + bc, bd)]$, passes the same test:
 
-$$(ad + bc)\, b'd' = (ab')\, dd' + (cd')\, bb' = (ba')\, dd' + (dc')\, bb' = (a'd' + b'c')\, bd.$$
+$$(ad + bc)\, b'd' = (ab')\, dd' + (cd')\, bb' = (ba')\, dd' + (dc')\, bb' = (a'd' + b'c')\, bd,$$
 
-Both operations are well defined, and the rational numbers with these operations are the familiar ones. The same check, with "differ by a multiple of $n$" in place of cross-multiplication, is the central step in building [[modular-arithmetic|the integers modulo $n$]].
+which says $(ad + bc, bd) \sim (a'd' + b'c', b'd')$. Both operations are well defined, and the rational numbers with these operations are the familiar ones. The same check, with "differ by a multiple of $n$" in place of cross-multiplication, is the central step in building [[modular-arithmetic|the integers modulo $n$]].
 
-**Check your understanding.** Is the rule $[(a, b)] \mapsto a + b$ well defined on fractions? What about the reciprocal, $[(a, b)] \mapsto [(b, a)]$?
-
-The sum is not: $(1, 2)$ and $(2, 4)$ name the same fraction but give 3 and 6. The reciprocal is well defined for $a \neq 0$, because the condition $ad = bc$ for $(a, b) \sim (c, d)$ is also the condition for $(b, a) \sim (d, c)$ (and $c \neq 0$, since $bc = ad \neq 0$). For $a = 0$ the pair $(b, 0)$ is not in $S$, which is why 0 has no reciprocal.
+**Example (a sum and a reciprocal).** The rule $[(a, b)] \mapsto a + b$ is not well defined on fractions: $(1, 2)$ and $(2, 4)$ name the same fraction but give 3 and 6. The reciprocal, $[(a, b)] \mapsto [(b, a)]$, is well defined for $a \neq 0$, because the condition $ad = bc$ for $(a, b) \sim (c, d)$ is also the condition for $(b, a) \sim (d, c)$ (and $c \neq 0$, since $bc = ad \neq 0$). For $a = 0$ the pair $(b, 0)$ is not in $S$, which is why 0 has no reciprocal.
 
 ## Where it leads
 

@@ -135,3 +135,44 @@ frac_pairs = [(a, b) for a in range(-6, 7) for b in range(-6, 7) if b != 0]
 recip_ok = all((b * c == a * d) for (a, b) in frac_pairs for (c, d) in frac_pairs
                if a != 0 and c != 0 and a * d == b * c)
 print('  reciprocal well defined on pairs with |a|, |b| <= 6, a != 0:', recip_ok)
+
+print('\n== Worked problems (reference pass, Nov 2026)')
+# The course's assignment on 2.1 and 2.2 sets no problem on equivalence relations in general,
+# so this article has no worked problems. The block checks the proof steps written out in the pass.
+from math import gcd as _gcd
+
+
+def _prime_factors(n):
+    out, p = set(), 2
+    while p * p <= n:
+        while n % p == 0:
+            out.add(p)
+            n //= p
+        p += 1
+    if n > 1:
+        out.add(n)
+    return out
+
+
+assert all(_prime_factors(n) for n in range(2, 3000))
+print('every integer from 2 to 2999 has a prime factor (sharing a prime factor is reflexive): True')
+assert _prime_factors(1001) & _prime_factors(1729) == {7, 13} and _prime_factors(1729) & _prime_factors(38) == {19}
+assert not (_prime_factors(1001) & _prime_factors(38))
+print('1001 ~ 1729 and 1729 ~ 38 but not 1001 ~ 38: True')
+assert sum(1 for d in range(1, 1730) if 1729 % d == 0) == 8 == sum(1 for d in range(1, 1002) if 1001 % d == 0) == (1 + 1) ** 3
+print('1729 and 1001 each have (1 + 1)^3 = 8 positive divisors: True')
+_pairs = [(c, d) for c in range(-12, 13) for d in range(-12, 13) if d != 0]
+for c, d in _pairs:
+    if d < 0:
+        assert c * (-d) == d * (-c)          # (c, d) ~ (-c, -d)
+        c, d = -c, -d
+    g = _gcd(c, d)
+    assert g > 0 and _gcd(c // g, d // g) == 1 and d // g > 0 and c * (d // g) == d * (c // g)
+print('reduction to lowest terms: (c/g, d/g) is equivalent, coprime, positive denominator, for |c|, |d| <= 12: True')
+_red = [(a, b) for (a, b) in _pairs if b > 0 and _gcd(a, b) == 1]
+assert all((a, b) == (c, d) for (a, b) in _red for (c, d) in _red if a * d == b * c)
+print('two equivalent reduced pairs are equal:', True, '(', len(_red), 'reduced pairs )')
+assert all(b * d != 0 and (a * d + b * c) * b2 * d2 == (a2 * d2 + b2 * c2) * b * d and (a * c) * (b2 * d2) == (b * d) * (a2 * c2)
+           for (a, b) in _pairs[::7] for (a2, b2) in _pairs[::5] if a * b2 == b * a2
+           for (c, d) in _pairs[::11] for (c2, d2) in _pairs[::3] if c * d2 == d * c2)
+print('sum and product of fractions land in S and are well defined on a sample of pairs: True')

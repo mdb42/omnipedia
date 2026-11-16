@@ -5,7 +5,7 @@ tags: abstract algebra, number theory, modular arithmetic, units, zero divisors,
 topic: congruence-and-modular-arithmetic
 ---
 
-In $\mathbb{Z}_{21}$, the equation $10x = 1$ has a solution: $10 \cdot 19 = 190 = 21 \cdot 9 + 1$, so $x = 19$ works, and dividing by 10 in $\mathbb{Z}_{21}$ means multiplying by 19. The equation $14x = 1$ has none. Worse, $14 \cdot 3 = 42 = 0$ in $\mathbb{Z}_{21}$: two nonzero elements multiply to zero. In $\mathbb{Z}_{13}$ neither problem arises. Which classes can we divide by, and what makes 13 behave so differently from 21?
+In $\mathbb{Z}_{21}$, the equation $10x = 1$ has a solution: $10 \cdot 19 = 190 = 21 \cdot 9 + 1$, so $x = 19$ works, and dividing by 10 in $\mathbb{Z}_{21}$ means multiplying by 19. The equation $14x = 1$ has none. Worse, $14 \cdot 3 = 42 = 0$ in $\mathbb{Z}_{21}$: two nonzero elements multiply to zero. In $\mathbb{Z}_{13}$ neither problem arises. This article determines which classes we can divide by, and what makes 13 behave so differently from 21.
 
 An element with a multiplicative inverse is a **unit**, and a nonzero element that multiplies some nonzero element to zero is a **zero divisor**. The trouble with 14 can be seen directly: every multiple of 14 is a multiple of 7, and stays one after subtracting multiples of 21, so the multiples of 14 in $\mathbb{Z}_{21}$ are only $0$, $7$ and $14$. The [[modular-arithmetic|multiplication table of $\mathbb{Z}_{13}$]], by contrast, has exactly one 1 in every nonzero row. A single condition separates the two cases, whether $a$ and $n$ have a common factor, and Bezout's identity from [[divisibility-and-the-euclidean-algorithm|the previous unit]] proves it and computes the inverses.
 
@@ -45,9 +45,7 @@ $$1, 2, 4, 5, 8, 10, 11, 13, 16, 17, 19, 20.$$
 
 These 12 classes are the units, and the script confirms that they are exactly the classes with an inverse. Their inverses pair them up: $2 \cdot 11 = 22 = 1$, $4 \cdot 16 = 64 = 1$, $5 \cdot 17 = 85 = 1$ and $10 \cdot 19 = 190 = 1$. The units 1, 8, 13 and 20 are their own inverses: $8 \cdot 8 = 64 = 1$, $13 \cdot 13 = 169 = 1$, and $20 = -1$.
 
-**Check your understanding.** The pair $2 \cdot 11 = 1$ is listed above. Without searching, predict the inverse of $19 = -2$.
-
-It is $-11 = 10$. As integers, $(-2)(-11) = 22$, the same product as $2 \cdot 11$, so $(-2)(-11) = 1$ in $\mathbb{Z}_{21}$, and indeed the list pairs 10 with 19: $10 \cdot 19 = 190 = 21 \cdot 9 + 1$. The same argument shows that the negative of every unit is a unit, with $(-a)^{-1} = -(a^{-1})$, and the script confirms it for all twelve units. In terms of factors, $-a$ and $a$ have the same prime factors, so $\gcd(-a, 21) = \gcd(a, 21)$.
+**Example (the inverse of a negative).** The pair $2 \cdot 11 = 1$ is listed above. It gives the inverse of $19 = -2$ without a search: the inverse is $-11 = 10$. As integers, $(-2)(-11) = 22$, the same product as $2 \cdot 11$, so $(-2)(-11) = 1$ in $\mathbb{Z}_{21}$, and indeed the list pairs 10 with 19: $10 \cdot 19 = 190 = 21 \cdot 9 + 1$. The computation works for every unit $a$ of $\mathbb{Z}_n$: $(-a)(-a^{-1}) = a a^{-1} = 1$. So the negative of every unit is a unit, with $(-a)^{-1} = -(a^{-1})$, and the script confirms it for all twelve units of $\mathbb{Z}_{21}$. In terms of factors, $-a$ and $a$ have the same divisors, so $\gcd(-a, 21) = \gcd(a, 21)$.
 
 ### Computing inverses
 
@@ -69,7 +67,7 @@ Only the $t$ column is needed. The algorithm takes as many steps as the Euclidea
 
 ## Zero divisors
 
-The class 14 in $\mathbb{Z}_{21}$ had no inverse, and it also multiplied a nonzero class to zero. Is that a coincidence?
+The class 14 in $\mathbb{Z}_{21}$ had no inverse, and it also multiplied a nonzero class to zero. That is not a coincidence, as this section proves.
 
 **Definition.** A nonzero element $a$ of $\mathbb{Z}_n$ is a **zero divisor** if there is a nonzero element $b$ of $\mathbb{Z}_n$ with $ab = 0$.
 
@@ -81,9 +79,7 @@ $$1001 \cdot 19 = 0,$$
 
 with both factors nonzero. The class 1001 is a zero divisor in $\mathbb{Z}_{1729}$, and $\gcd(1001, 1729) = 91$ is the reason. Since $19 = 1729/91$, multiplying 1001 by $1729/91$ produces $(1001/91) \cdot 1729$, a multiple of 1729.
 
-**Check your understanding.** Is 728 a zero divisor in $\mathbb{Z}_{1729}$? Use $728 = 1729 - 1001$.
-
-It is. In $\mathbb{Z}_{1729}$ the class 728 is $-1001$, so $728 \cdot 19 = -(1001 \cdot 19) = 0$, with the same partner 19. The gcd agrees: $\gcd(728, 1729) = 91$, as the script confirms.
+**Example (another zero divisor).** The class 728 is also a zero divisor in $\mathbb{Z}_{1729}$. Since $728 = 1729 - 1001$, in $\mathbb{Z}_{1729}$ the class 728 is $-1001$, so $728 \cdot 19 = -(1001 \cdot 19) = 0$, with the same partner 19. The gcd agrees: $\gcd(728, 1729) = 91$, as the script confirms.
 
 ### Every nonzero class is one or the other
 
@@ -109,7 +105,7 @@ In $\mathbb{Z}_{21}$ the zero divisors are therefore the eight nonzero classes d
 
 {{figure: z21-table.svg | The multiplication table of the integers modulo 21. Read across the 12 rows labeled u (the units): each contains every element exactly once, including exactly one 1, shaded blue, and no 0 except in column 0. The 8 rows labeled z (the zero divisors) contain a 0, shaded orange, outside column 0 and never contain a 1. Notice that rows divisible by 3 take only the values 0, 3, 6, ..., 18, and rows divisible by 7 only 0, 7 and 14.}}
 
-The dichotomy is special to finite rings such as $\mathbb{Z}_n$. In $\mathbb{Z}$, the integer 2 is neither a unit nor a zero divisor. In $\mathbb{Z}_n$ the finiteness forces the choice. If $a$ is not a zero divisor, then $ax = ay$ implies $a(x - y) = 0$, hence $x = y$. So the $n$ products $a \cdot 0, a \cdot 1, \ldots, a \cdot (n - 1)$ are all different. Then they are all $n$ elements of $\mathbb{Z}_n$ in some order, and one of them is 1. This is the reason each unit row of the table is a rearrangement of $0, 1, \ldots, 20$.
+The dichotomy is special to finite rings such as $\mathbb{Z}_n$. In $\mathbb{Z}$, the integer 2 is neither a unit nor a zero divisor. In $\mathbb{Z}_n$ the finiteness forces the choice. If $a$ is nonzero and not a zero divisor, then $ax = ay$ implies $a(x - y) = 0$, hence $x = y$. So the $n$ products $a \cdot 0, a \cdot 1, \ldots, a \cdot (n - 1)$ are all different. Then they are all $n$ elements of $\mathbb{Z}_n$ in some order, and one of them is 1. This is the reason each unit row of the table is a rearrangement of $0, 1, \ldots, 20$.
 
 ## Prime moduli
 
@@ -139,7 +135,7 @@ Ordinary algebra cancels nonzero factors. In $\mathbb{Z}_n$ a unit can be cancel
 
 ## Linear equations
 
-Units settle the equation $ax = 1$. What about $ax = b$ for any $b$? In $\mathbb{Z}_n$ it is the linear congruence $ax \equiv b \pmod n$. If $a$ is a unit it has exactly one solution, $x = a^{-1}b$. In general the answer depends on $d = \gcd(a, n)$.
+Units settle the equation $ax = 1$. The next case is $ax = b$ for any $b$. In $\mathbb{Z}_n$ it is the linear congruence $ax \equiv b \pmod n$. If $a$ is a unit it has exactly one solution, $x = a^{-1}b$. In general the answer depends on $d = \gcd(a, n)$.
 
 **Theorem.** Let $n \ge 2$, let $a$ and $b$ be integers, and let $d = \gcd(a, n)$. The equation $[a]x = [b]$ has a solution in $\mathbb{Z}_n$ if and only if $d \mid b$. In that case it has exactly $d$ solutions: if $x_0$ is one solution, the solutions are
 
@@ -155,7 +151,7 @@ So the solutions in $\mathbb{Z}_n$ are the classes of the integers $x$ that occu
 
 *Counting the classes.* Two of these values, for $k$ and $k'$, are congruent modulo $n$ exactly when $n \mid \frac{n}{d}(k - k')$, that is, when $d \mid (k - k')$. So the values for $k = 0, 1, \ldots, d - 1$ lie in $d$ different classes. Every other $k$ is congruent modulo $d$ to one of these, so it gives one of the same classes. Hence there are exactly $d$ solutions in $\mathbb{Z}_n$, and they are the ones listed. $\blacksquare$
 
-**Example.** Solve $12x = 30$ in $\mathbb{Z}_{42}$. Here $d = \gcd(12, 42) = 6$, which divides 30, so there are six solutions, spaced $42/6 = 7$ apart. To find one, divide the congruence $12x \equiv 30 \pmod{42}$ through by 6 to get $2x \equiv 5 \pmod 7$. The inverse of 2 in $\mathbb{Z}_7$ is 4, so $x \equiv 20 \equiv 6 \pmod 7$. The solutions in $\mathbb{Z}_{42}$ are
+**Example.** Solve $12x = 30$ in $\mathbb{Z}_{42}$. Here $d = \gcd(12, 42) = 6$, which divides 30, so there are six solutions, spaced $42/6 = 7$ apart. To find one, divide the congruence $12x \equiv 30 \pmod{42}$ through by 6 to get $2x \equiv 5 \pmod 7$. The two are equivalent, because $12x - 30 = 42k$ holds exactly when $2x - 5 = 7k$. The inverse of 2 in $\mathbb{Z}_7$ is 4, since $2 \cdot 4 = 8 = 1$, so $x \equiv 20 \equiv 6 \pmod 7$. The solutions in $\mathbb{Z}_{42}$ are
 
 $$6, \; 13, \; 20, \; 27, \; 34, \; 41.$$
 
@@ -163,15 +159,13 @@ By contrast $12x = 20$ has no solutions in $\mathbb{Z}_{42}$, since 6 does not d
 
 The same theorem solves a congruence from the previous unit. The Diophantine equation $1729x + 1001y = 455$ was solved there, with $y = 35 - 19k$. Reading it modulo 1729 gives the equation $1001y = 455$ in $\mathbb{Z}_{1729}$, with $d = 91$, which divides $455 = 5 \cdot 91$. So there are 91 solutions, spaced $1729/91 = 19$ apart. The script confirms that they are exactly the classes of $y \equiv 16 \pmod{19}$, which is $35 - 19$: the two descriptions agree.
 
-**Check your understanding.** For an odd modulus $n$, can an equation $ax = b$ in $\mathbb{Z}_n$ have exactly two solutions?
-
-It cannot. The number of solutions is 0 or $d = \gcd(a, n)$, and $d$ divides $n$. A divisor of an odd number is odd, so $d$ is never 2. The script confirms it for every odd $n$ below 100.
+**Example (never exactly two solutions for an odd modulus).** For an odd modulus $n$, an equation $ax = b$ in $\mathbb{Z}_n$ never has exactly two solutions. The number of solutions is 0 or $d = \gcd(a, n)$, and $d$ divides $n$. A divisor of an odd number is odd, so $d$ is never 2. The script confirms it for every odd $n$ below 100.
 
 The theorem is the modular form of the result on linear equations in integers, and the [[chinese-remainder-theorem|Chinese remainder theorem]] extends it to several congruences with different moduli.
 
 ## The group of units
 
-Do the units form a number system of their own under multiplication?
+The units form a system of their own under multiplication.
 
 **Proposition.** Let $n \ge 2$. The product of two units of $\mathbb{Z}_n$ is a unit, the inverse of a unit is a unit, and $(ab)^{-1} = a^{-1}b^{-1}$.
 
@@ -185,7 +179,7 @@ $$1, 1, 2, 2, 4, 2, 6, 4, 6, 4, 10, 4,$$
 
 and $\varphi(p) = p - 1$ for a prime $p$, as the theorem on prime moduli says. For the running examples, $\varphi(13) = 12$, $\varphi(21) = 12$ and $\varphi(1729) = 1296 = 6 \cdot 12 \cdot 18$. Here $6$, $12$ and $18$ are $\varphi$ of the prime factors 7, 13 and 19. That $\varphi$ multiplies over relatively prime factors is a consequence of the [[chinese-remainder-theorem|Chinese remainder theorem]].
 
-The observation that ended the section on zero divisors, that multiplying by a fixed unit rearranges the elements of $\mathbb{Z}_n$, applies to the units themselves. Multiplying each element of $U(n)$ by a fixed unit $a$ gives the same $\varphi(n)$ units in a new order. Comparing the products of the two lists gives Euler's theorem, $a^{\varphi(n)} = 1$ for every unit $a$; for example $5^{12} = 1$ in $\mathbb{Z}_{21}$. With $n$ prime this is [[fermats-little-theorem|Fermat's little theorem]], and both are proved in the unit on public-key cryptography.
+The observation that ended the section on zero divisors, that multiplying by a fixed unit rearranges the elements of $\mathbb{Z}_n$, applies to the units themselves. Multiplying each element of $U(n)$ by a fixed unit $a$ gives the same $\varphi(n)$ units in a new order. Comparing the products of the two lists gives Euler's theorem, $a^{\varphi(n)} = 1$ for every unit $a$; for example $5^{12} = 1$ in $\mathbb{Z}_{21}$. With $n$ prime this is Fermat's little theorem. Both theorems are proved in full in [[fermats-little-theorem|the article on Fermat's little theorem]], in the unit on public-key cryptography.
 
 ## Wilson's theorem
 
@@ -207,9 +201,47 @@ The idea is the one just seen for 13: the factors of $(p - 1)!$ cancel in invers
 
 The proof used the absence of zero divisors exactly where the [[modular-arithmetic|integers modulo 24]] failed, in concluding from $(a - 1)(a + 1) = 0$ that one factor is zero. For composite moduli the theorem fails badly: the script finds $20! \equiv 0 \pmod{21}$, since 3 and 7 both appear among the factors.
 
-**Check your understanding.** Is $(n - 1)! \equiv 0 \pmod n$ for every composite $n$? Try $n = 9$ and $n = 4$.
+**Example (composite moduli).** The congruence $(n - 1)! \equiv 0 \pmod n$ holds for every composite $n \ge 2$ except $n = 4$. For $n = 9$, the factors of $8!$ include 3 and 6, whose product 18 is a multiple of 9, so $8! \equiv 0 \pmod 9$. For $n = 4$, $3! = 6 \equiv 2 \pmod 4$: the only way to write 4 as a product of two factors larger than 1 is $2 \cdot 2$, and $3!$ contains the factor 2 only once. For the running modulus the answer is 0 again: 7, 13 and 19 all appear among the factors of $1728!$, so their product 1729 divides it. The script confirms all three. Far from $-1$, the product of the nonzero classes of $\mathbb{Z}_{1729}$ is 0.
 
-Not for every one. For $n = 9$, the factors of $8!$ include 3 and 6, whose product 18 is a multiple of 9, so $8! \equiv 0 \pmod 9$. For $n = 4$, $3! = 6 \equiv 2 \pmod 4$: the only way to write 4 as a product of two factors larger than 1 is $2 \cdot 2$, and $3!$ contains the factor 2 only once. For the running modulus the answer is 0 again: 7, 13 and 19 all appear among the factors of $1728!$, so their product 1729 divides it. The script confirms all three. Far from $-1$, the product of the nonzero classes of $\mathbb{Z}_{1729}$ is 0.
+Here is the proof of the general rule. Let $n > 4$ be composite, and write $n = rs$ with $1 < r \le s < n$. If $r < s$, then $r$ and $s$ are two different factors of $(n - 1)!$, so their product $n$ divides it. If $r = s$, then $n = r^2$ with $r \ge 3$, so $2r < r^2 = n$. Then $r$ and $2r$ are two different factors of $(n - 1)!$, so $2r^2 = 2n$ divides it, and so does $n$. The script confirms the rule for every composite $n$ up to 200.
+
+## Worked problems
+
+These problems are from the course's assignment on §2.1 and §2.2. Each is solved in full from the results of this unit. The assignment also asks for a proof that if $\gcd(a, n) = 1$, then $ab \equiv 1 \pmod n$ for some integer $b$. That is the first half of the theorem on units, proved above. The argument there uses only that $n$ is a positive integer, so it covers $n = 1$ as well.
+
+**Problem 1.** Find the smallest positive integer $b$ that is a solution of the congruence $9b \equiv 1 \pmod{11}$, and find all solutions.
+
+The smallest positive solution is $b = 5$, and the solutions are exactly the integers $5 + 11k$ for $k \in \mathbb{Z}$.
+
+The Euclidean algorithm on 11 and 9 takes three divisions:
+
+$$11 = 9 \cdot 1 + 2, \qquad 9 = 2 \cdot 4 + 1, \qquad 2 = 1 \cdot 2 + 0.$$
+
+So $\gcd(9, 11) = 1$, and a solution exists by the theorem on units. Working back from the second division,
+
+$$1 = 9 - 2 \cdot 4 = 9 - (11 - 9) \cdot 4 = 9 \cdot 5 - 11 \cdot 4.$$
+
+Hence $9 \cdot 5 = 45 = 11 \cdot 4 + 1 \equiv 1 \pmod{11}$, and $b = 5$ is a solution.
+
+*Proof that the answer is complete.* If $b \equiv 5 \pmod{11}$, then $9b \equiv 9 \cdot 5 \equiv 1 \pmod{11}$, so every integer $5 + 11k$ is a solution. Conversely, if $9b \equiv 1 \pmod{11}$, then $[9][b] = [1]$ in $\mathbb{Z}_{11}$, so $[b]$ is an inverse of $[9]$. An inverse is unique, so $[b] = [5]$, that is, $b = 5 + 11k$ for some integer $k$. For $k \ge 0$ these integers are at least 5, and for $k \le -1$ they are at most $-6$. So the smallest positive solution is 5. $\blacksquare$
+
+The row of 9 in the multiplication table of $\mathbb{Z}_{11}$ shows the same thing by search. For $b = 1, 2, \ldots, 10$ the products $9b$ are $9, 18, 27, 36, 45, 54, 63, 72, 81, 90$, and their remainders on division by 11 are
+
+$$9, \; 7, \; 5, \; 3, \; 1, \; 10, \; 8, \; 6, \; 4, \; 2.$$
+
+The remainder 1 occurs once, at $b = 5$.
+
+**Problem 2.** Disprove by a counterexample: for every positive integer $n$ and all integers $a$ and $b$, if $ab \equiv 0 \pmod n$, then $a \equiv 0 \pmod n$ or $b \equiv 0 \pmod n$. Then determine the moduli $n$ for which the implication does hold for all $a$ and $b$.
+
+A counterexample is $n = 6$, $a = 2$, $b = 3$. Here $ab = 6 \equiv 0 \pmod 6$, but neither 2 nor 3 is a multiple of 6, so $2 \not\equiv 0$ and $3 \not\equiv 0 \pmod 6$. The complete answer is that the implication holds for all integers $a$ and $b$ exactly when $n = 1$ or $n$ is prime.
+
+*Proof.* If $n = 1$, every integer is congruent to 0, so the conclusion always holds.
+
+If $n$ is prime and $ab \equiv 0 \pmod n$, then $[a][b] = [0]$ in $\mathbb{Z}_n$. By the theorem on prime moduli, $\mathbb{Z}_n$ has no zero divisors, so $[a] = [0]$ or $[b] = [0]$. That is, $a \equiv 0$ or $b \equiv 0 \pmod n$.
+
+If $n \ge 2$ is not prime, then $n = rs$ for integers with $1 < r < n$ and $1 < s < n$. Take $a = r$ and $b = s$. Then $ab = n \equiv 0 \pmod n$. But a positive integer smaller than $n$ is not a multiple of $n$, so $r \not\equiv 0$ and $s \not\equiv 0 \pmod n$. The implication fails. $\blacksquare$
+
+For a composite modulus the theorem on units and zero divisors says more. A class $[a] \neq [0]$ occurs in a counterexample, with some $[b] \neq [0]$ and $[a][b] = [0]$, exactly when $[a]$ is a zero divisor, that is, when $\gcd(a, n) > 1$. In $\mathbb{Z}_6$ these are the classes 2, 3 and 4, with $2 \cdot 3 = 6$, $3 \cdot 4 = 12$ and $4 \cdot 3 = 12$ all equal to 0.
 
 ## Where it leads
 
@@ -222,7 +254,7 @@ Not for every one. For $n = 9$, the factors of $8!$ include 3 and 6, whose produ
 
 A class $[a]$ in $\mathbb{Z}_n$ can be inverted exactly when $\gcd(a, n) = 1$, and the extended Euclidean algorithm finds the inverse. Every other nonzero class is a zero divisor, so 13 and 21 differ because 13 is prime. A linear equation $ax = b$ has 0 or $\gcd(a, n)$ solutions, and the units form a group whose inverse pairs proved Wilson's theorem.
 
-The integers and $\mathbb{Z}_n$ now share one list of laws while differing in units and zero divisors. What can be proved from the laws alone, for every system that obeys them? That question starts the next unit, [[rings|Rings]], with [[definition-of-a-ring|Rings: Definition and Examples]].
+The integers and $\mathbb{Z}_n$ now share one list of laws while differing in units and zero divisors. The next unit, [[rings|Rings]], asks what can be proved from the laws alone, for every system that obeys them. It starts with [[definition-of-a-ring|Rings: Definition and Examples]].
 
 ## References
 

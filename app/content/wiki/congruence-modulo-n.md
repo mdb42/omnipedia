@@ -9,7 +9,7 @@ The first of January 2026 was a Thursday. The first of January 2027 is 365 days 
 
 $$365 = 7 \cdot 52 + 1,$$
 
-so the 365 days make 52 whole weeks and one day more, and that date is a Friday. What exactly is computed when we count "up to whole weeks", and which rules of ordinary arithmetic still hold when we do?
+so the 365 days make 52 whole weeks and one day more, and that date is a Friday. This article says exactly what is computed when we count "up to whole weeks", and proves which rules of ordinary arithmetic still hold when we do.
 
 The weekday of a date depends only on the remainder when the number of days separating it from a known date is divided by 7. From 1 January 2026 to 1 January 2029 is 1,096 days, because 2028 is a leap year, and since $1096 = 7 \cdot 156 + 4$, that date is a Monday. The script for this article confirms these dates with Python's `datetime` module. Integers that differ by a multiple of $n$ are **congruent modulo $n$**, the name and notation Gauss gave the idea at the start of the *Disquisitiones Arithmeticae* (1801).
 
@@ -109,9 +109,7 @@ A set containing exactly one integer from each class is a **complete system of r
 
 The smaller numbers can make hand computation easier: modulo 7, the integer 6 is easier to handle as $-1$.
 
-**Check your understanding.** Can a complete system of residues modulo 7 consist of even numbers only?
-
-It can: $0, 2, 4, 6, 8, 10, 12$ leave the remainders $0, 2, 4, 6, 1, 3, 5$, one in each class. Each class modulo 7 contains both even and odd integers ($3$ and $10$, for instance), so parity says nothing about a class.
+**Example (a complete system of even numbers).** A complete system of residues modulo 7 can consist of even numbers only: $0, 2, 4, 6, 8, 10, 12$ leave the remainders $0, 2, 4, 6, 1, 3, 5$, one in each class. Each class modulo 7 contains both even and odd integers ($3$ and $10$, for instance). The reason is that $a$ and $a + 7$ lie in one class and differ by an odd number, while two integers that are both even or both odd differ by an even number. So one of $a$ and $a + 7$ is even and the other is odd, and parity says nothing about a class.
 
 ## Arithmetic with congruences
 
@@ -142,15 +140,15 @@ and indeed $1410 \equiv 10 \pmod 7$. Replacing 47 and 30 by the much smaller 5 a
 
 Repeated use of the theorem gives more:
 
-- **Differences and multiples.** Since $-1 \equiv -1$, multiplying gives $-c \equiv -d$, and adding to $a \equiv b$ gives $a - c \equiv b - d$. Any integer multiple satisfies $ka \equiv kb$.
+- **Differences and multiples.** Since $-1 \equiv -1$, multiplying gives $-c \equiv -d$, and adding to $a \equiv b$ gives $a - c \equiv b - d$. For any integer $k$, multiplying $k \equiv k$ by $a \equiv b$ gives $ka \equiv kb$.
 - **Powers.** If $a \equiv b \pmod n$, then $a^k \equiv b^k \pmod n$ for every positive integer $k$. By induction: the case $k = 1$ is the hypothesis, and if $a^k \equiv b^k$, multiplying by $a \equiv b$ gives $a^{k+1} \equiv b^{k+1}$.
-- **Polynomials.** If $f(x) = c_m x^m + \cdots + c_1 x + c_0$ has integer coefficients and $a \equiv b \pmod n$, then $f(a) \equiv f(b) \pmod n$. Each term $c_i a^i$ is congruent to $c_i b^i$ by the previous two rules, and the terms can be added. This is Gauss's article 9.
+- **Polynomials.** If $f(x) = c_m x^m + \cdots + c_1 x + c_0$ has integer coefficients and $a \equiv b \pmod n$, then $f(a) \equiv f(b) \pmod n$. For $i \ge 1$, each term $c_i a^i$ is congruent to $c_i b^i$ by the previous two rules, and the constant term $c_0$ is congruent to itself. Adding these congruences, by part 1 of the theorem, gives $f(a) \equiv f(b)$. This is Gauss's article 9.
 
 The practical meaning is that a computation modulo $n$ can replace any number by any congruent one, at any stage. Large numbers never need to be formed.
 
 ### A googol days from Thursday
 
-What day of the week will it be $10^{100}$ days after a Thursday? The number $10^{100}$ has 101 digits, but only its remainder modulo 7 matters. Since $10 \equiv 3 \pmod 7$, the rule for powers gives $10^{100} \equiv 3^{100} \pmod 7$. The powers of 3 modulo 7, each found from the previous one by multiplying by 3 and reducing, are
+The rule for powers finds the day of the week $10^{100}$ days after a Thursday. The number $10^{100}$ has 101 digits, but only its remainder modulo 7 matters. Since $10 \equiv 3 \pmod 7$, the rule for powers gives $10^{100} \equiv 3^{100} \pmod 7$. The powers of 3 modulo 7, each found from the previous one by multiplying by 3 and reducing, are
 
 $$3, \; 2, \; 6, \; 4, \; 5, \; 1, \; 3, \; 2, \; 6, \; \ldots$$
 
@@ -160,9 +158,7 @@ $$3^{100} = (3^6)^{16} \cdot 3^4 \equiv 1^{16} \cdot 81 \equiv 4 \pmod 7.$$
 
 The day is four weekdays after Thursday, a Monday. The script confirms $10^{100} \equiv 4 \pmod 7$ both by Python's modular power function and by forming the full integer. That $3^6 \equiv 1 \pmod 7$, with exponent one less than the modulus, is no accident. It is an instance of [[fermats-little-theorem|Fermat's little theorem]].
 
-**Check your understanding.** The base 10 was replaced by its residue 3. Why not also reduce the exponent 100 modulo 7 and compute $3^2$?
-
-That gives $3^2 = 9 \equiv 2$, a Saturday, but the true answer is 4, a Monday. The exponent is not a number being multiplied; it counts the factors. Changing 100 to 2 removes 98 factors of 3, and 98 is a multiple of 7, not of the period 6. Exponents may be reduced only modulo a period of the powers.
+**Example (the exponent is not reduced modulo 7).** The base 10 was replaced by its residue 3, but the exponent 100 may not be replaced by its residue 2 modulo 7. That would give $3^2 = 9 \equiv 2$, a Saturday, but the true answer is 4, a Monday. The exponent is not a number being multiplied; it counts the factors. Changing 100 to 2 removes 98 factors of 3, and 98 is a multiple of 7, not of the period 6. Exponents may be reduced only modulo a period of the powers.
 
 ## Checking multiplication by digit sums
 
@@ -186,9 +182,7 @@ Take $31{,}415 \times 27{,}183 = 853{,}953{,}945$.
 
 Now suppose two adjacent digits of the answer are swapped by mistake, giving $853{,}593{,}945$. Swapping digits does not change the digit sum, so the check modulo 9 still passes, and the error goes unnoticed. The alternating sum changes from 9 to 17, so the residue modulo 11 becomes 6 instead of 9, and the check modulo 11 catches the mistake. An answer that is off by a multiple of 9, such as $853{,}962{,}945$, also passes the check modulo 9 and fails the one modulo 11. A failed check proves that the multiplication is wrong. A passed check only makes an error less likely, since any answer congruent to the true one passes.
 
-**Check your understanding.** Can a swap of two adjacent, different digits ever pass the check modulo 11?
-
-It cannot. Adjacent digits enter the alternating sum with opposite signs, so swapping $d_i$ and $d_{i+1}$ changes the sum by $\pm 2(d_i - d_{i+1})$, a nonzero even number between $-18$ and $18$, never a multiple of 11. The script confirms it for all eight such swaps in $853{,}953{,}945$.
+**Example (adjacent swaps are always caught modulo 11).** A swap of two adjacent, different digits never passes the check modulo 11. Adjacent digits enter the alternating sum with opposite signs, so swapping $d_i$ and $d_{i+1}$ changes the sum by $\pm 2(d_i - d_{i+1})$. The two digits differ and lie between 0 and 9, so this change is a nonzero even number between $-18$ and $18$. The only nonzero multiples of 11 in that range are $11$ and $-11$, which are odd. So the change is not a multiple of 11, and the residue modulo 11 changes. The script confirms it for all eight such swaps in $853{,}953{,}945$.
 
 ## Polynomials with no integer roots
 
@@ -214,6 +208,8 @@ $$ca \equiv cb \pmod n \quad \text{if and only if} \quad a \equiv b \pmod{n/d}.$
 
 In particular, if $\gcd(c, n) = 1$, then $ca \equiv cb \pmod n$ implies $a \equiv b \pmod n$.
 
+The gcd exists because $n \neq 0$, and $c = 0$ is allowed. Then $d = n$, and the proposition says only that $0 \equiv 0 \pmod n$ always holds and that any two integers are congruent modulo 1.
+
 Here is the idea: $n$ divides $c(a - b)$, and after the common part $d$ is divided out of $c$ and $n$, what remains of $c$ shares nothing with $n/d$, so $n/d$ must divide $a - b$.
 
 *Proof.* Write $c = d c'$ and $n = d n'$, where $c'$ and $n'$ are integers. They are relatively prime: dividing Bezout's identity $d = cu + nv$ by $d$ gives $1 = c'u + n'v$.
@@ -224,11 +220,44 @@ Conversely, if $a - b = n'm$, then $c(a - b) = d c' n' m = n (c' m)$, so $ca \eq
 
 In the example, $d = \gcd(6, 18) = 6$, and $6 \cdot 5 \equiv 6 \cdot 2 \pmod{18}$ gives exactly $5 \equiv 2 \pmod 3$, which is true. When the common factor is relatively prime to the modulus, as with $7 \cdot 11 = 77 \equiv 5$ and $7 \cdot 29 = 203 \equiv 5$ modulo 18, cancellation is allowed, and indeed $11 \equiv 29 \pmod{18}$. The script checks the proposition for every $n$ and $c$ from 1 to 30 and every $a, b$ from 0 to 30.
 
-**Check your understanding.** Suppose $91a \equiv 91b \pmod{1729}$. What can we conclude about $a$ and $b$?
-
-Since $1729 = 91 \cdot 19$, we have $d = \gcd(91, 1729) = 91$ and $n/d = 19$, and the congruence holds exactly when $a \equiv b \pmod{19}$. For example, $a = 1$ and $b = 20$ satisfy it, and $a = 1$, $b = 2$ do not.
+**Example (the running modulus).** Suppose $91a \equiv 91b \pmod{1729}$. Then $a \equiv b \pmod{19}$, and that is all that follows. Since $1729 = 91 \cdot 19$, we have $d = \gcd(91, 1729) = 91$ and $n/d = 19$, and the congruence holds exactly when $a \equiv b \pmod{19}$. For example, $a = 1$ and $b = 20$ satisfy it, and $a = 1$, $b = 2$ do not.
 
 In the language of the next articles, the factors that can always be canceled are the [[units-and-zero-divisors-in-zn|units]] of the integers modulo $n$, and the obstruction is the existence of zero divisors.
+
+## Worked problems
+
+These problems are from the course's assignment on §2.1 and §2.2. Each is solved in full from the results of this unit. The assignment also asks for a proof that congruence is transitive. That is part 3 of the theorem that congruence is an equivalence relation, proved above.
+
+**Problem 1.** List six elements of the congruence class $[2]$ modulo 5, and describe the whole class.
+
+By the definition of a congruence class, $[2] = \{\, 2 + 5k : k \in \mathbb{Z} \,\}$. Taking $k = -2, -1, 0, 1, 2, 3$ gives six elements:
+
+$$-8, \; -3, \; 2, \; 7, \; 12, \; 17.$$
+
+Each differs from 2 by a multiple of 5: the differences are $-10, -5, 0, 5, 10$ and $15$. The whole class is the infinite set
+
+$$[2] = \{\ldots, -13, -8, -3, 2, 7, 12, 17, 22, \ldots\}.$$
+
+By the three ways to state a congruence, it consists of exactly the integers that leave remainder 2 on division by 5. Any six of its elements answer the problem.
+
+**Problem 2.** Find all integers $x$ such that $x^2 - 7x + 12 \equiv 0 \pmod 7$, and prove that the answer is complete.
+
+The solutions are exactly the integers $x$ with $x \equiv 3 \pmod 7$ or $x \equiv 4 \pmod 7$, that is, the integers $3 + 7k$ and $4 + 7k$ for $k \in \mathbb{Z}$.
+
+*Proof.* Let $f(x) = x^2 - 7x + 12$, a polynomial with integer coefficients. By the corollary on remainders, every integer $x$ is congruent modulo 7 to exactly one $r$ among $0, 1, \ldots, 6$. By the rule for polynomials, $f(x) \equiv f(r) \pmod 7$. Since congruence is symmetric and transitive, $f(x) \equiv 0$ if and only if $f(r) \equiv 0$. So it is enough to evaluate $f$ at the seven remainders.
+
+| $r$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|---|
+| $r^2$ | 0 | 1 | 4 | 9 | 16 | 25 | 36 |
+| $-7r$ | 0 | $-7$ | $-14$ | $-21$ | $-28$ | $-35$ | $-42$ |
+| $f(r) = r^2 - 7r + 12$ | 12 | 6 | 2 | 0 | 0 | 2 | 6 |
+| remainder of $f(r)$ on division by 7 | 5 | 6 | 2 | 0 | 0 | 2 | 6 |
+
+An integer is congruent to 0 modulo 7 exactly when its remainder is 0. That happens only for $r = 3$ and $r = 4$. So $x$ is a solution exactly when its remainder on division by 7 is 3 or 4. $\blacksquare$
+
+Two remarks. First, the work can be shortened before the table is made. Since $-7x \equiv 0$ and $12 \equiv 5 \pmod 7$, the rules for sums give $f(x) \equiv x^2 + 5 \pmod 7$. Adding 2 or subtracting 2 on both sides, and using $7 \equiv 0$, shows that $x^2 + 5 \equiv 0$ exactly when $x^2 \equiv 2 \pmod 7$. The squares of $0, 1, \ldots, 6$ leave the remainders $0, 1, 4, 2, 2, 4, 1$, and the remainder 2 occurs at 3 and 4 only.
+
+Second, the factorization $f(x) = (x - 3)(x - 4)$ shows at once that 3 and 4 are solutions, but by itself it does not show that there are no others. Modulo a composite number a product can be congruent to 0 when neither factor is: $6 \cdot 3 = 18 \equiv 0 \pmod{18}$. Modulo a prime such as 7 that cannot happen, which is proved in [[units-and-zero-divisors-in-zn]]. The table needs no such result.
 
 ## Where it leads
 
@@ -241,7 +270,7 @@ In the language of the next articles, the factors that can always be canceled ar
 
 Congruence modulo $n$ is an equivalence relation with exactly $n$ classes, one for each remainder. Congruences can be added, multiplied and raised to powers like equations, so a computation may replace any number by a congruent one, which is how a googol days were counted in a few lines. Cancellation is the exception: a factor $c$ cancels modulo $n$ only when $\gcd(c, n) = 1$, and otherwise only modulo $n/d$.
 
-The weekday counts treated each class as a single thing. Can the classes themselves be added and multiplied as numbers? That is the subject of the next article, [[modular-arithmetic|The Integers Modulo n]].
+The weekday counts treated each class as a single thing. The next article, [[modular-arithmetic|The Integers Modulo n]], shows that the classes themselves can be added and multiplied as numbers.
 
 ## References
 
