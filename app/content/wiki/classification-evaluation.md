@@ -23,7 +23,7 @@ The second form of F1 follows by substitution. With $P = \mathrm{TP}/(\mathrm{TP
 
 $$\frac{2PR}{P + R} = \frac{2\,\mathrm{TP}^2 / \big((\mathrm{TP} + \mathrm{FP})(\mathrm{TP} + \mathrm{FN})\big)}{\mathrm{TP}\,\big((\mathrm{TP} + \mathrm{FN}) + (\mathrm{TP} + \mathrm{FP})\big) / \big((\mathrm{TP} + \mathrm{FP})(\mathrm{TP} + \mathrm{FN})\big)} = \frac{2\,\mathrm{TP}}{2\,\mathrm{TP} + \mathrm{FP} + \mathrm{FN}}.$$
 
-When $\mathrm{TP} = 0$ the second form gives 0, which is the value F1 is assigned in that case.
+When $\mathrm{TP} = 0$ and $\mathrm{FP} + \mathrm{FN} > 0$, the second form gives 0, which is the value F1 is assigned in that case. When all three counts are 0, F1 is undefined, and conventions differ.
 
 True negatives appear in none of the three. That omission is deliberate. For skewed classes true negatives dominate, so accuracy, $(\mathrm{TP} + \mathrm{TN})/N$, rewards doing nothing.
 
@@ -75,7 +75,7 @@ Which matters depends on the application. A system routing news to desks of equa
 
 Macro-averaged F1 has two definitions in use. The one above averages the per-class F1 values. The other computes F1 from macro-averaged precision and recall, here $2 \times 0.612 \times 0.925/(0.612 + 0.925) = 0.737$. The two differ whenever classes differ in their balance of precision and recall, so a reported macro-F1 should say which it is. This topic uses the average of per-class F1 throughout.
 
-The table also shows a pattern that the averages hide. Recall is above 0.84 for every category, while precision is below 0.6 for five of them. The classifier is not uniformly mediocre. It is systematically too willing to say yes. That can be corrected without retraining, by moving the decision threshold.
+The table also shows a pattern that the averages hide. Recall is above 0.84 for every category, while precision is below 0.6 for six of them. The classifier is not uniformly mediocre. It is systematically too willing to say yes. That can be corrected without retraining, by moving the decision threshold.
 
 ## The threshold and the precision-recall trade-off
 
@@ -98,7 +98,7 @@ On the test stories it gives precision 0.751, recall 0.872, and F1 0.807, an imp
 | corn | 0.495 | 8.4 | 0.570 |
 | trade | 0.532 | 27.9 | 0.594 |
 
-The best thresholds are log odds of 7 to 28, posterior probabilities from 0.999 to above $1 - 10^{-12}$, nowhere near the nominal 0.5. That is the poor calibration of Naive Bayes described in [[bernoulli-naive-bayes|the Bernoulli model and why Naive Bayes works]]. Its scores rank stories well, but their scale is wrong. Tuning the threshold on held-out data is the cheapest correction, and it is standard practice for text classifiers that make binary decisions. Yang (2001) compared the common strategies; the one used here, a score threshold set separately for each category on held-out data, is the one that study calls SCut.
+The thresholds chosen on the development split are log odds of 7 to 28, posterior probabilities from 0.999 to above $1 - 10^{-12}$, nowhere near the nominal 0.5. That is the poor calibration of Naive Bayes described in [[bernoulli-naive-bayes|the Bernoulli model and why Naive Bayes works]]. Its scores rank stories well, but their scale is wrong. Tuning the threshold on held-out data is the cheapest correction, and it is standard practice for text classifiers that make binary decisions. Yang (2001) compared the common strategies; the one used here, a score threshold set separately for each category on held-out data, is the one that study calls SCut.
 
 Sometimes a single number is wanted that does not depend on any threshold. The area under the precision-recall curve, or [[mean-average-precision|average precision]] over the ranking of test stories, summarizes the whole curve. For *grain* it is 0.833.
 
@@ -191,7 +191,7 @@ On the eight-class Reuters matrix above, $N = 2{,}190$ and the diagonal holds $6
 
 **Problem 2.** At the default threshold the *grain* classifier has 142 true positives, 109 false positives and 7 false negatives. At the threshold of 17.7 chosen on the development split, its precision is 0.751 and its recall is 0.872 on the same 149 grain stories. Recover the three counts at the new threshold, and say what the move bought and what it cost.
 
-*Solution.* Recall is $\mathrm{TP}/149 = 0.872$, so $\mathrm{TP} = 0.872 \times 149 = 129.9$, which must be the integer 130, and $\mathrm{FN} = 149 - 130 = 19$. Precision is $130/(130 + \mathrm{FP}) = 0.751$, so $130 + \mathrm{FP} = 130/0.751 = 173.1$, which must be 173, and $\mathrm{FP} = 43$. Check: $130/173 = 0.7514$, $130/149 = 0.8725$, and $F_1 = 2 \times 130/(2 \times 130 + 43 + 19) = 260/322 = 0.807$, the value in the table. Raising the threshold removed $109 - 43 = 66$ false positives and lost $142 - 130 = 12$ true positives. The classifier went from assigning $142 + 109 = 251$ stories to assigning 173.
+*Solution.* Recall is $\mathrm{TP}/149$, rounded to 0.872. $\mathrm{TP} = 130$ gives 0.8725, while 129 and 131 give 0.866 and 0.879, so $\mathrm{TP} = 130$ and $\mathrm{FN} = 149 - 130 = 19$. Precision is $130/(130 + \mathrm{FP})$, rounded to 0.751. $\mathrm{FP} = 43$ gives 0.7514, while 42 and 44 give 0.756 and 0.747, so $\mathrm{FP} = 43$. Check: $130/173 = 0.7514$, $130/149 = 0.8725$, and $F_1 = 2 \times 130/(2 \times 130 + 43 + 19) = 260/322 = 0.807$, the value in the table. Raising the threshold removed $109 - 43 = 66$ false positives and lost $142 - 130 = 12$ true positives. The classifier went from assigning $142 + 109 = 251$ stories to assigning 173.
 
 **Problem 3.** Compute the micro- and macro-averaged F1 of the same classifier over the four smallest categories only: *trade*, *ship*, *wheat* and *corn*. Which is higher?
 

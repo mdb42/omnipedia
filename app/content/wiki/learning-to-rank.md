@@ -65,11 +65,11 @@ $$\Phi(d_i, d_j, q) = \Psi(d_i, q) - \Psi(d_j, q).$$
 If $d_i$ was judged more relevant, the model should satisfy $\mathbf{w}^{\mathsf{T}} \Phi(d_i, d_j, q) > 0$. The ranking SVM, which Cao et al. (2007) credit to Herbrich and colleagues, finds $\mathbf{w}$ by minimizing $\tfrac{1}{2}\mathbf{w}^{\mathsf{T}}\mathbf{w} + C \sum \xi_{i,j}$ subject to $\mathbf{w}^{\mathsf{T}}\Phi(d_i, d_j, q) \ge 1 - \xi_{i,j}$ and $\xi_{i,j} \ge 0$ for every such pair (Manning, Raghavan, and Schütze, 2008, eqs. 15.18 to 15.20). Every symbol has a meaning carried over from the support vector machine:
 
 - $\mathbf{w}$ is the weight vector of the linear scoring function $f(\mathbf{x}) = \mathbf{w}^{\mathsf{T}}\mathbf{x}$, one vector for all queries. Since $\mathbf{w}^{\mathsf{T}}\Phi(d_i, d_j, q) = f(\Psi(d_i, q)) - f(\Psi(d_j, q))$, the constraint asks the more relevant document to outscore the other by at least 1.
-- $\xi_{i,j} \ge 0$ is the **slack variable** of the pair, the amount by which the pair falls short of that requirement. It is zero for a pair ordered correctly with room to spare, and it exceeds 1 for a pair ordered wrongly.
+- $\xi_{i,j} \ge 0$ is the **slack variable** of the pair, the amount by which the pair falls short of that requirement. Pairs are formed within each query, and the sum runs over every judged pair of every training query; Joachims (2002) writes $\xi_{i,j,k}$, with $k$ the query. The slack is zero for a pair ordered correctly with room to spare, and at the optimum it exceeds 1 for a pair ordered wrongly.
 - $C > 0$ is the cost charged for each unit of slack. A large $C$ insists on ordering the training pairs correctly, and a small $C$ accepts some misordered pairs in exchange for a smaller $\mathbf{w}$.
 - $\tfrac{1}{2}\mathbf{w}^{\mathsf{T}}\mathbf{w}$ is half the squared length of $\mathbf{w}$. Making it small makes the margin $2/\lVert \mathbf{w} \rVert$ wide.
 
-This is the soft-margin problem derived in [[vector-space-classification|vector space classification]], where the margin $2/\lVert \mathbf{w} \rVert$ is obtained step by step. The training points are the difference vectors, one for each pair, written with the more relevant document first so that every label is $+1$. There is no intercept, because an intercept added to both scores would cancel in their difference. It is a two-class SVM on difference vectors. The library's [[support-vector-machines|support vector machines]] derives the soft margin's dual problem and the hinge loss it is equivalent to. In the textbook's table, the one usable pair gives $\Phi = (0.030 - 0.027,\ 2 - 5) = (0.003, -3)$, and the line above scores it $100 \times 0.003 + 3 = 3.3 > 0$, ranking the pair correctly. Joachims (2002) trained a ranking SVM on preferences derived from the results that users clicked in a search engine's logs, in place of expert judgments.
+This is the soft-margin problem stated in [[vector-space-classification|vector space classification]] and derived, with the margin $2/\lVert \mathbf{w} \rVert$, in the library's [[support-vector-machines|support vector machines]]. The training points are the difference vectors, one for each pair, written with the more relevant document first so that every label is $+1$. There is no intercept, because an intercept added to both scores would cancel in their difference. It is a two-class SVM on difference vectors. That page derives the dual of the separable problem, states the soft-margin dual with a citation without deriving it, and derives the equivalent hinge-loss formulation. In the textbook's table, the one usable pair gives $\Phi = (0.030 - 0.027,\ 2 - 5) = (0.003, -3)$, and the line above scores it $100 \times 0.003 + 3 = 3.3 > 0$, ranking the pair correctly. Joachims (2002) trained a ranking SVM on preferences derived from the results that users clicked in a search engine's logs, in place of expert judgments.
 
 **RankNet.** Burges and colleagues (2005) gave the pairwise idea a probabilistic loss, trained by gradient descent. The model scores two documents, $s_i = f(\mathbf{x}_i)$ and $s_j = f(\mathbf{x}_j)$, and the difference becomes the probability that $d_i$ should rank above $d_j$:
 
@@ -105,7 +105,7 @@ A misordered pair near the top of the current ranking now pushes much harder tha
 
 ## Listwise learning
 
-The listwise approach defines the loss on the whole candidate list. **ListNet** (Cao et al., 2007) turns a list of scores into a probability distribution over which document is ranked first. The paper's technical report (MSR-TR-2007-40) calls it the **top one probability**; the conference version defines a top $k$ probability and uses $k = 1$:
+The listwise approach defines the loss on the whole candidate list. **ListNet** (Cao et al., 2007) turns a list of scores into a probability distribution over which document is ranked first. Cao et al. call it the **top one probability**, the probability that a document is ranked first. With an exponential transformation of the scores it is
 
 $$P_s(j) = \frac{e^{s_j}}{\sum_{k} e^{s_k}}.$$
 
@@ -198,7 +198,7 @@ The same two-stage design now often ends in a neural network that reads the quer
 
 ## Worked problems
 
-Problems 1 and 2 are two of the exercises that close §15.4 of the course text (Manning, Raghavan, and Schütze, 2008), on its Table 15.3, restated in our own words. Problems 3 to 5 are posed on this article's examples, one for each family of losses. The arithmetic is rechecked at the end of `tools/experiments/cranfield/ltr_example.py`.
+Problems 1 and 2 are Exercises 15.8 and 15.9 of the course text (Manning, Raghavan, and Schütze, 2008), on its Table 15.3, restated in our own words; the figure above answers Exercise 15.7. Problems 3 to 5 are posed on this article's examples, one for each family of losses. The arithmetic is rechecked at the end of `tools/experiments/cranfield/ltr_example.py`.
 
 **Problem 1.** For the seven training examples of the table above, write down the equation of a line in the $(\alpha, \omega)$ plane that separates the relevant examples from the nonrelevant ones, and describe all the lines of the form $100\,\alpha - \omega = \theta$ that do.
 

@@ -258,7 +258,10 @@ w2 = math.log(0.8 / 0.4)
 post = lambda lo: 1 / (1 + math.exp(-lo))
 assert close(w2, 0.693) and close(post(w2), 0.667)
 assert [round(post(k * w2), 3) for k in (2, 3, 10)] == [0.8, 0.889, 0.999]
-assert all(k * w2 > 0 for k in range(1, 50))
+# over a grid of priors b and copy counts k: the decision with k copies differs from the true one only
+# when the prior opposes the evidence (b < 0 here), and it does differ for some such b
+flips = [(bb / 10, k) for bb in range(-30, 31) for k in range(2, 11) if (bb / 10 + k * w2 > 0) != (bb / 10 + w2 > 0)]
+assert flips and all(bb < 0 for bb, _ in flips) and (-1.0, 2) in flips
 assert close(-1 + w2, -0.307) and close(post(-1 + w2), 0.424) and close(-1 + 2 * w2, 0.386) and close(post(-1 + 2 * w2), 0.595)
 print("duplicated feature: equal priors 0.667 -> 0.800, 0.889, 0.999; prior -1: truth -0.307 (0.424), two copies 0.386 (0.595)")
 
@@ -290,7 +293,12 @@ assert sets[0] == sets[1] == sets[2] and len(sets[0]) == 7
 assert bags[0] == bags[1] != bags[2] and bags[0].count("london") == 2 and bags[2].count("london") == 1
 
 # --- bernoulli-naive-bayes, Problem 3 (Exercise 13.4) on the running example: Chinese
-assert mult_cond("China", 1)["Chinese"] == 6 / 14 and pc["Chinese"] == 4 / 5
+china_docs = [d.split() for d, y in TRAIN if y == "China"]
+china_toks = [t for d in china_docs for t in d]
+assert (china_toks.count("Chinese"), len(china_toks), sum("Chinese" in d for d in china_docs), len(china_docs)) == (5, 8, 3, 3)
+assert close((china_toks.count("Chinese") + 1) / (len(china_toks) + B), mult_cond("China", 1)["Chinese"], 1e-12)
+assert close((sum("Chinese" in d for d in china_docs) + 1) / (len(china_docs) + 2), pc["Chinese"], 1e-12)
+assert close(mult_cond("China", 1)["Chinese"], 0.429) and close(pc["Chinese"], 0.8)
 
 # --- bernoulli-naive-bayes, Problem 4: all 64 documents over the six terms
 assert close(const, 2.023) and close(wpres["Chinese"], 0.693) and close(wpres["Beijing"], 0.288) and close(wpres["Tokyo"], -2.079)

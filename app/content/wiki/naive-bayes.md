@@ -94,7 +94,7 @@ $$\hat{\theta}_t = \frac{T_{ct}}{\sum_{t'} T_{ct'}},$$
 
 the relative frequency above.
 
-*The stationary point is the maximum.* Write $T = \sum_{t'} T_{ct'}$ and $p_t = T_{ct}/T$ for the relative frequencies, and let $\theta$ be any other distribution over the vocabulary. Using $\log x \le x - 1$ for $x > 0$, and summing only over terms with $p_t > 0$,
+*The stationary point is the maximum.* Write $T = \sum_{t'} T_{ct'}$ and $p_t = T_{ct}/T$ for the relative frequencies, and let $\theta$ be any other distribution over the vocabulary. If $\theta_t = 0$ for some term with $p_t > 0$, the training tokens have probability zero under $\theta$ and there is nothing to prove, so assume $\theta_t > 0$ for every such term. Using $\log x \le x - 1$ for $x > 0$, where $\log$ is the natural logarithm, and summing only over terms with $p_t > 0$,
 
 $$\sum_t T_{ct} \log \theta_t - \sum_t T_{ct} \log p_t = T \sum_t p_t \log \frac{\theta_t}{p_t} \le T \sum_t p_t \Big( \frac{\theta_t}{p_t} - 1 \Big) = T \Big( \sum_{t:\, p_t > 0} \theta_t - 1 \Big) \le 0.$$
 
@@ -130,7 +130,7 @@ Zero estimates are disastrous. The test document contains *Tokyo*, so its probab
 
 $$\hat{P}(t \mid c) = \frac{T_{ct} + 1}{\sum_{t' \in V} T_{ct'} + B},$$
 
-where $B = \lvert V \rvert$ is the vocabulary size, added to the denominator so that the probabilities still sum to 1. Every term then has a small nonzero probability in every class. The added counts act like one imaginary occurrence of every term in every class. That is a uniform prior belief, which the training data then revises (Manning, Raghavan, and Schütze, 2008, §13.2). The section after the worked numbers derives that reading. A more general form adds a constant $\alpha > 0$ instead of 1, giving $(T_{ct} + \alpha)/(\sum_{t'} T_{ct'} + \alpha B)$. It is known as add-$\alpha$ or **Lidstone smoothing** (Manning and Schütze, 1999, §6.2.2).
+where $B = \lvert V \rvert$ is the vocabulary size, added to the denominator so that the probabilities still sum to 1. Every term then has a small nonzero probability in every class. The added counts act like one imaginary occurrence of every term in every class. That is a uniform prior belief, which the training data then revises (Manning, Raghavan, and Schütze, 2008, §13.2). The section after the worked numbers derives that reading. A more general form adds a constant $\alpha > 0$ instead of 1, giving $(T_{ct} + \alpha)/(\sum_{t'} T_{ct'} + \alpha B)$. It is known as add-$\alpha$ or **Lidstone smoothing** (Manning and Schütze, 1999, ch. 6).
 
 With $B = 6$, the smoothed estimates for the running example are:
 
@@ -161,7 +161,7 @@ Adding one to every count can look like an arbitrary repair. It is the exact ans
 
 $$p(\theta) = \frac{1}{Z(a)} \prod_{t=1}^{B} \theta_t^{\,a_t - 1}, \qquad Z(a) = \frac{\prod_t \Gamma(a_t)}{\Gamma\big(\sum_t a_t\big)},$$
 
-where $\Gamma$ is the gamma function, which satisfies $\Gamma(x + 1) = x\,\Gamma(x)$, and $Z(a)$ is the integral of the product over the simplex, the constant that makes the density integrate to 1 (Bishop, 2006, §2.2.1). With every $a_t = 1$ the product is 1, so the density is constant: every distribution is equally plausible. That is the uniform prior. With every $a_t = \alpha$ the prior is called symmetric.
+where $\Gamma$ is the gamma function, which satisfies $\Gamma(x + 1) = x\,\Gamma(x)$, and $Z(a)$ is the integral of the product over the simplex, the constant that makes the density integrate to 1 (Bishop, 2006, ch. 2). With every $a_t = 1$ the product is 1, so the density is constant: every distribution is equally plausible. That is the uniform prior. With every $a_t = \alpha$ the prior is called symmetric.
 
 *Step 1: the posterior is again a Dirichlet distribution.* Take the prior to be Dirichlet with parameters $\alpha_t$. The training tokens of the class have probability $\prod_t \theta_t^{T_t}$ given $\theta$. By Bayes' rule the density of $\theta$ given the tokens is proportional to the likelihood times the prior:
 
@@ -358,11 +358,11 @@ This is positive exactly when $n > 1.171/0.657 = 1.78$. So the classifier choose
 
 (ii) For *zoo*, with letters z, o, o:
 
-$$\text{English: } \tfrac{1}{9} \cdot \tfrac{1}{6} \cdot \tfrac{1}{3} \cdot \tfrac{1}{3} = \tfrac{1}{486} = 0.00206, \qquad \text{not English: } \tfrac{8}{9} \cdot \tfrac{1}{3} \cdot \tfrac{1}{6} \cdot \tfrac{1}{6} = \tfrac{8}{972} = 0.00823.$$
+$$\text{English: } \tfrac{1}{9} \cdot \tfrac{1}{6} \cdot \tfrac{1}{3} \cdot \tfrac{1}{3} = \tfrac{1}{486} = 0.00206, \qquad \text{not English: } \tfrac{8}{9} \cdot \tfrac{1}{3} \cdot \tfrac{1}{6} \cdot \tfrac{1}{6} = \tfrac{8}{972} = \tfrac{2}{243} = 0.00823.$$
 
 The classifier says *zoo* is not English, by a factor of 4, although *zoo* is one of the two English words. The letters z and o are both common in the non-English words, and the prior favors that class 8 to 1.
 
-(iii) With a distribution for each position, the English class has z or b first, o or u second, and o or n third, each with probability 1/2. So $P(\textit{zoo} \mid \text{English}) = (1/2)^3 = 1/8$, and the English score is $\tfrac{1}{9} \cdot \tfrac{1}{8} = 1/72 = 0.0139$. In the other class the first letter is o or u, the second is always z, and the third is b or u. None of z first, o second, o third occurs, so each of the three probabilities is zero and is replaced by 0.01, and the score is $\tfrac{8}{9} \times 0.01^3 = 8.9 \times 10^{-7}$. The classifier now says English, by a factor of about 15,600. Here position carries the information: z is common in the non-English words but never first, and o never second or third. Positional independence threw that away. For documents, with thousands of positions and little regularity in what appears where, the positional model would have far too many parameters to estimate, which is why the multinomial model pools the positions.
+(iii) With a distribution for each position, the English class has z or b first, o or u second, and o or n third, each with probability 1/2. So $P(\textit{zoo} \mid \text{English}) = (1/2)^3 = 1/8$, and the English score is $\tfrac{1}{9} \cdot \tfrac{1}{8} = 1/72 = 0.0139$. In the other class the first letter is o or u, the second is always z, and the third is b or u. None of z first, o second, o third occurs, so each of the three probabilities is zero and is replaced by 0.01, and the score is $\tfrac{8}{9} \times 0.01^3 = 8.9 \times 10^{-7}$. The classifier now says English, by a factor of exactly 15,625. Here position carries the information: z is common in the non-English words but never first, and o never second or third. Positional independence threw that away. For documents, with thousands of positions and little regularity in what appears where, the positional model would have far too many parameters to estimate, which is why the multinomial model pools the positions.
 
 ## What we have learned
 
@@ -372,7 +372,7 @@ The multinomial model counts every occurrence of a term and ignores the terms a 
 
 ## References
 
-- Bishop, C. M. (2006). *Pattern Recognition and Machine Learning*, section 2.2.1. Springer.
+- Bishop, C. M. (2006). *Pattern Recognition and Machine Learning*, chapter 2. Springer.
 - Lewis, D. D. (1998). Naive (Bayes) at forty: The independence assumption in information retrieval. In *Proceedings of ECML 1998*, 4–15.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 13.2 and 13.4. Cambridge University Press.
-- Manning, C. D., and Schütze, H. (1999). *Foundations of Statistical Natural Language Processing*, section 6.2.2. MIT Press.
+- Manning, C. D., and Schütze, H. (1999). *Foundations of Statistical Natural Language Processing*, chapter 6. MIT Press.

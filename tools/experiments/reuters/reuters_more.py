@@ -434,7 +434,9 @@ for key, want_counts, want in (("rule_test", (119, 14, 30), (0.895, 0.799, 0.844
     got = rp_prf(tp, fp, fn)
     assert all(rp_close(g, w_) for g, w_ in zip(got, want)), (key, got)
     assert rp_close(got[2], 2 * tp / (2 * tp + fp + fn), 1e-12)
-assert 119 + 14 == 133 and 119 + 30 == 149 and 386 + 75 == 461 and 386 + 47 == 433
+rt, rtr = [int(v) for v in RP["rule_test"][:3]], [int(v) for v in RP["rule_training"][:3]]
+gtr, gte = (int(v) for v in RP["stats"]["sizes"]["grain"])
+assert (rt[0] + rt[1], rt[0] + rt[2], rtr[0] + rtr[1], rtr[0] + rtr[2]) == (133, gte, 461, gtr) and (gte, gtr) == (149, 433)
 print("rule: test P 119/133, R 119/149, F1 0.844; training P 386/461, R 386/433, F1 0.864")
 
 # Problem 2: labels per story
@@ -450,10 +452,13 @@ for name, n_cat, n_both, want in (("wheat", 283, 280, (0.481, 0.989, 0.647)), ("
     got = rp_prf(n_both, 582 - n_both, n_cat - n_both)
     assert all(rp_close(g, w_) for g, w_ in zip(got, want)), (name, got)
     assert rp_close(got[2], 2 * n_both / (582 + n_cat), 1e-12)
-assert 2 * 280 == 560 and 582 + 283 == 865 and 2 * 235 == 470 and 582 + 237 == 819
+if "labels" in globals():      # with the corpus loaded, check the three label counts the problem takes from section 1
+    rp_all = train_ids + test_ids
+    rp_n = lambda *cs: sum(all(c in labels[f] for c in cs) for f in rp_all)
+    assert (rp_n("grain"), rp_n("wheat"), rp_n("wheat", "grain"), rp_n("corn"), rp_n("corn", "grain")) == (582, 283, 280, 237, 235)
 
 # Problem 4: the lookup table on the test stories
-assert 3019 - 149 == 2870 and rp_close(2870 / 3019, 0.951)
+assert rp_close((3019 - gte) / 3019, 0.951) and 3019 - gte == 2870
 
 # classification-evaluation: F1 identity on every category, and the corn and trade examples
 pc_ = {c: [int(v) for v in RP["per_class"][c][:3]] for c in RP["per_class"]}
@@ -487,7 +492,11 @@ p, r, f = rp_prf(tp, fp, fn)
 dev = RP["pr"]["grain"]["dev"]
 assert all(rp_close(a, b_, 1e-5) for a, b_ in zip((p, r, f), dev)), ((p, r, f), dev)
 assert rp_close(0.872 * 149, 129.9, 0.05) and rp_close(130 / 0.751, 173.1, 0.05) and rp_close(f, 260 / 322, 1e-12) and rp_close(f, 0.807)
-assert 109 - 43 == 66 and 142 - 130 == 12 and 142 + 109 == 251 and 130 + 43 == 173
+g0 = pc_["grain"]
+assert (g0[1] - fp, g0[0] - tp, g0[0] + g0[1], tp + fp, tp + fn) == (66, 12, 251, 173, gte)
+# (130, 43) is the only pair of counts consistent with the rounded precision 0.751 and recall 0.872
+assert [(a, c) for a in range(100, 150) for c in range(0, 120)
+        if round(a / gte, 3) == 0.872 and round(a / (a + c), 3) == 0.751] == [(130, 43)]
 
 # Problem 3: the four smallest categories
 small = ["trade", "ship", "wheat", "corn"]

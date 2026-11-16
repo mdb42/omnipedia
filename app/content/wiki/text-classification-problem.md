@@ -110,7 +110,7 @@ The course text sets no exercises on its introduction and §13.1, so these probl
 
 $$P = \frac{119}{133} = 0.895, \qquad R = \frac{119}{149} = 0.799, \qquad F_1 = \frac{2 \times 0.8947 \times 0.7987}{0.8947 + 0.7987} = 0.844.$$
 
-On the training stories TP = 386, FP = 461 − 386 = 75 and FN = 433 − 386 = 47, so $P = 386/461 = 0.837$, $R = 386/433 = 0.891$ and $F_1 = 0.864$. These are the two rows of the table above. The rule was written without looking at either set, so neither row is a training score in the usual sense, and the two differ only because the stories differ: the rule is more precise and less complete on the test stories.
+On the training stories TP = 386, FP = 461 − 386 = 75 and FN = 433 − 386 = 47, so $P = 386/461 = 0.837$, $R = 386/433 = 0.891$ and $F_1 = 0.864$. These are the two rows of the table above. The rule was written without looking at either set, so neither row is a training score in the usual sense. The two rows differ because the stories differ, and on the test stories the rule happens to be more precise and less complete.
 
 **Problem 2.** Of the 10,788 stories in the split, 9,160 carry exactly one category and 1,173 carry two. How many carry three or more, and what fraction is that? If each of the 90 categories gets its own binary classifier, how many yes-or-no decisions are made on the 3,019 test stories?
 
@@ -126,7 +126,7 @@ The last form uses $F_1 = 2\,\mathrm{TP}/(2\,\mathrm{TP} + \mathrm{FP} + \mathrm
 
 **Problem 4.** A lookup table stores the 7,769 training stories with their labels and answers "not grain" for any story it has not stored. Find its accuracy and F1 for *grain* on the training stories and on the 3,019 test stories, 149 of which are about grain. Assume no test story is identical to a training story.
 
-*Solution.* On the training stories every answer is read from the table, so accuracy and F1 are both 1. On the test stories it answers "not grain" 3,019 times. It is right about the $3{,}019 - 149 = 2{,}870$ stories that are not about grain, so its accuracy is $2{,}870/3{,}019 = 0.951$. It has no true positives, so its recall is 0 and its F1 is 0. The table has memorized its training set and learned nothing that carries to a new story, which is overfitting in its purest form. The accuracy of 0.951 comes entirely from the rarity of the class, which is why this unit reports F1.
+*Solution.* On the training stories every answer is read from the table, so accuracy and F1 are both 1 (assuming no two training stories with the same text carry different labels). On the test stories it answers "not grain" 3,019 times. It is right about the $3{,}019 - 149 = 2{,}870$ stories that are not about grain, so its accuracy is $2{,}870/3{,}019 = 0.951$. It has no true positives, so its recall is 0 and its F1 is 0. The table has memorized its training set and learned nothing that carries to a new story, which is overfitting in its purest form. The accuracy of 0.951 comes entirely from the rarity of the class, which is why this unit reports F1.
 
 ## What we have learned
 
@@ -137,5 +137,5 @@ The simplest probabilistic learning method applies Bayes' rule to the words of a
 ## References
 
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, chapter 13 introduction and section 13.1. Cambridge University Press.
-- Sahami, M., Dumais, S., Heckerman, D., and Horvitz, E. (1998). A Bayesian approach to filtering junk e-mail. In *Learning for Text Categorization: Papers from the 1998 Workshop*, AAAI Technical Report WS-98-05, 55–62.
+- Sahami, M., Dumais, S., Heckerman, D., and Horvitz, E. (1998). A Bayesian approach to filtering junk e-mail. In *Learning for Text Categorization: Papers from the 1998 Workshop*, AAAI Technical Report WS-98-05.
 - Sebastiani, F. (2002). Machine learning in automated text categorization. *ACM Computing Surveys*, 34(1), 1–47.

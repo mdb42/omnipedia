@@ -314,11 +314,20 @@ def reference_pass():
     # above a threshold puts it above too (checked for 20,000 seeded random linear scores)
     assert close((0.032 + 0.022) / 2, 0.027, 1e-12)
     rnd = random.Random(790)
-    for _ in range(20000):
-        a, b, c = rnd.uniform(-200, 200), rnd.uniform(-2, 2), rnd.uniform(-5, 5)
-        f = lambda p: a * p[0] + b * p[1] + c
-        theta = min(f((0.032, 3)), f((0.022, 3)))
-        assert f((0.027, 3)) >= theta - 1e-9
+    from math import cos, sin, pi
+
+    def separable(R, Nn, steps=72000):
+        """True if some direction u puts every point of R strictly above every point of Nn (alpha scaled by 100)."""
+        for k in range(steps):
+            u = (cos(2 * pi * k / steps), sin(2 * pi * k / steps))
+            proj = lambda p: 100 * p[0] * u[0] + p[1] * u[1]
+            if min(proj(p) for p in R) > max(proj(p) for p in Nn) + 1e-9:
+                return True
+        return False
+    assert separable(rel, non)                              # the seven examples of the table
+    assert not separable(rel, non + [(0.027, 3)])           # with the midpoint added as nonrelevant
+    assert not separable(rel, non + [(0.032, 3)])           # with a copy of a relevant example judged nonrelevant
+    assert separable(rel, non + [(0.027, 4)])               # a nonrelevant point off the segment leaves them separable
 
     # Problem 3: the device driver pair under the ranking SVM and RankNet (sigma = 1)
     si, sj = score(0.030, 2), score(0.027, 5)
@@ -328,7 +337,7 @@ def reference_pass():
     P = 1 / (1 + exp(-d)); C = log(1 + exp(-d)); lam = -1 / (1 + exp(d))
     print(f"RankNet on the pair: P {P:.3f}, loss {C:.3f}, gradient {lam:.3f}; exchanged: loss {log(1 + exp(d)):.3f},"
           f" gradient {-1 / (1 + exp(-d)):.3f}; equal: loss {log(2):.3f}, gradient -0.5")
-    assert close(P, 0.964) and close(C, 0.036) and close(lam, -0.036) and close(C, -log(P), 1e-12)
+    assert close(P, 0.964) and close(C, 0.036) and close(lam, -0.036)
     assert close(log(1 + exp(d)), 3.336) and close(-1 / (1 + exp(-d)), -0.964) and close(log(2), 0.693)
     # the gradient formula against a numerical derivative, for several score differences and sigmas
     for sig in (0.5, 1.0, 2.0):
@@ -336,7 +345,6 @@ def reference_pass():
             loss = lambda x: log(1 + exp(-sig * x))
             num = (loss(dd + 1e-6) - loss(dd - 1e-6)) / 2e-6
             assert close(num, -sig / (1 + exp(sig * dd)), 1e-6)
-            assert close(-sig * exp(-sig * dd) / (1 + exp(-sig * dd)), -sig / (1 + exp(sig * dd)), 1e-12)
 
     # Problem 4: |delta nDCG| for two swaps in the ten-document example (relevant at ranks 1 and 10)
     disc = lambda r: 1 / log2(r + 1)

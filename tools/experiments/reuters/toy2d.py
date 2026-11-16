@@ -185,8 +185,15 @@ def reference_pass():
     assert np.allclose((alpha * lab) @ pts, ws) and close(float(alpha @ lab), 0, 1e-12)
     dual = alpha.sum() - 0.5 * float(ws @ ws)
     assert close(dual, 2 / 5, 1e-12) and close(0.5 * float(ws @ ws), 2 / 5, 1e-12)
-    for q in rng.normal(size=(50, 2)) * 3:
-        assert close(float(2 / 5 * pts[2] @ q - 2 / 5 * pts[0] @ q - 11 / 5), float(ws @ q + bs), 1e-12)
+    # the dual form, built from alpha alone, reproduces the three constraint values and the intercept
+    g = lambda q: float(sum(alpha[i] * lab[i] * (pts[i] @ q) for i in range(3)))
+    assert close(lab[0] - g(pts[0]), bs, 1e-12) and close(lab[2] - g(pts[2]), bs, 1e-12)
+    assert np.allclose([g(p) + bs for p in pts], [-1, -7 / 5, 1])
+    # 1NN with 20 points per class against the Cover-Hart limit of twice the Bayes error (one-cloud problem)
+    saved = json.load(open(Path(__file__).with_name("data") / "toy2d.json"))
+    bayes, nn1 = saved["bayes_one_cloud"], saved["bias_variance"]["one-cloud"]["1NN"][0]
+    print(f"one cloud: Bayes error {bayes:.3f}, twice it {2 * bayes:.3f}, 1NN median error {nn1:.3f}")
+    assert close(bayes, 0.130) and close(2 * bayes, 0.261) and close(nn1, 0.188) and bayes < nn1 < 2 * bayes
     print("reference pass: all checks passed")
 
 

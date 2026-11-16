@@ -20,13 +20,13 @@ Feature selection serves two purposes (Manning, Raghavan, and Schütze, 2008, §
 
 The usual procedure is simple. For each class, compute a utility score for every term, rank the terms by it, and keep the top $k$ (Manning, Raghavan, and Schütze, 2008, Figure 13.6). In a multilabel setting, each binary classifier gets its own set of features. That is how every experiment in this article is run.
 
-A system with many classifiers may prefer one feature set shared by all of them, so that each document is represented once. The course text describes three ways to build it (§13.5, on feature selection for multiple classifiers):
+A system with many classifiers may prefer one feature set shared by all of them, so that each document is represented once. The course text describes three ways to build it (Manning, Raghavan, and Schütze, 2008, §13.5.4):
 
 - compute one statistic per term over all the classes at once, for example χ² for the table with one row per class and two columns, term present and term absent;
-- compute the two-class score of the term for each class and combine the scores into one figure of merit, for example their average. Yang and Pedersen (1997) used both the average and the maximum over classes;
+- compute the two-class score of the term for each class and combine the scores into one figure of merit, for example their average. Yang and Pedersen (1997) used both an average weighted by the class priors and the maximum over classes;
 - select the top $k/n$ terms for each of the $n$ classifiers and pool the $n$ lists.
 
-The text adds that accuracy often decreases with a shared set of $k$ features compared with $n$ separate sets of $k$, and that the common representation may be worth the loss. A one-of problem such as the star ratings of the [[goodreads-rating-prediction|Goodreads project]] needs a shared set, since one classifier chooses among all the classes.
+The text adds that accuracy often decreases with a shared set of $k$ features compared with $n$ separate sets of $k$, and that the common representation may be worth the loss. A one-of problem such as the star ratings of the [[goodreads-rating-prediction|Goodreads project]], when it is solved by a single classifier that chooses among all the classes, needs a shared set, since every class's score must be computed over the same terms.
 
 The measures differ in what "utility" means. Where does a utility score come from? All the measures in this article start from the same four numbers for each term and class, so it is worth setting them out first.
 
@@ -80,17 +80,21 @@ A cell with a count of zero contributes zero, since $x \log x \to 0$ as $x \to 0
 
 Two bounds give the measure a scale. Write $p_{ij}$ for the four joint probabilities, $p_{i.}$ for the two probabilities of the term variable and $p_{.j}$ for the two of the class variable, so that $I = \sum_{i,j} p_{ij} \log_2 \frac{p_{ij}}{p_{i.}\,p_{.j}}$, summed over the cells with $p_{ij} > 0$.
 
-**Mutual information is never negative, and it is zero only under independence.** The proof uses the inequality $\log x \le x - 1$, with equality only at $x = 1$, that [[naive-bayes|Naive Bayes classification]] used for maximum likelihood. Applying it to $x = p_{i.}\,p_{.j}/p_{ij}$ in each cell,
+**Mutual information is never negative, and it is zero only under independence.** The proof uses the inequality $\ln x \le x - 1$ for $x > 0$, with equality only at $x = 1$, that [[naive-bayes|Naive Bayes classification]] used for maximum likelihood. Applying it to $x = p_{i.}\,p_{.j}/p_{ij}$ in each cell,
 
 $$-I = \sum_{i,j} p_{ij} \log_2 \frac{p_{i.}\,p_{.j}}{p_{ij}} \le \frac{1}{\ln 2} \sum_{i,j} p_{ij} \Big( \frac{p_{i.}\,p_{.j}}{p_{ij}} - 1 \Big) = \frac{1}{\ln 2} \Big( \sum_{i,j:\, p_{ij} > 0} p_{i.}\,p_{.j} - 1 \Big) \le 0.$$
 
-The last step holds because the products $p_{i.}\,p_{.j}$ over all four cells sum to $(p_{1.} + p_{0.})(p_{.1} + p_{.0}) = 1$. So $I \ge 0$. Equality requires $p_{ij} = p_{i.}\,p_{.j}$ in every cell, which is independence. Individual cells can contribute negative amounts, as the worked example below shows, but the total cannot be negative.
+The last step holds because the products $p_{i.}\,p_{.j}$ over all four cells sum to $(p_{1.} + p_{0.})(p_{.1} + p_{.0}) = 1$. So $I \ge 0$. Equality in the first step requires $p_{ij} = p_{i.}\,p_{.j}$ in every cell with $p_{ij} > 0$. Equality in the second requires the products over those cells to sum to 1, so $p_{i.}\,p_{.j} = 0$ in any cell with $p_{ij} = 0$. Together they say $p_{ij} = p_{i.}\,p_{.j}$ in every cell, which is independence. Conversely, under independence every ratio inside the logarithm is 1 and $I = 0$. Individual cells can contribute negative amounts, as the worked example below shows, but the total cannot be negative.
 
 **Mutual information is at most the entropy of the class.** The entropy of the class variable is $H(C) = -\sum_j p_{.j} \log_2 p_{.j}$, the uncertainty in bits about whether a document is in the class before anything is known about it. Split the logarithm, $\log_2 \frac{p_{ij}}{p_{i.}\,p_{.j}} = \log_2 \frac{p_{ij}}{p_{i.}} - \log_2 p_{.j}$, and sum the second part over $i$ first:
 
 $$I = \sum_{i,j} p_{ij} \log_2 \frac{p_{ij}}{p_{i.}} - \sum_{j} p_{.j} \log_2 p_{.j} = H(C) + \sum_{i,j} p_{ij} \log_2 \frac{p_{ij}}{p_{i.}}.$$
 
-Each ratio $p_{ij}/p_{i.}$ is a conditional probability, at most 1, so every term of the remaining sum is zero or negative and $I \le H(C)$. Equality requires every nonzero cell to have $p_{ij} = p_{i.}$, that is, each row of the table to have only one nonzero cell: knowing whether the term occurs then settles the class. The remaining sum is the negative of the uncertainty about the class that is left once the term is known, so mutual information is the reduction in uncertainty described above. By the symmetry of the definition, $I \le H(U)$ as well, and since a two-valued variable has entropy at most 1 bit, $I \le 1$ bit.
+Each ratio $p_{ij}/p_{i.}$ is a conditional probability, at most 1, so every term of the remaining sum is zero or negative and $I \le H(C)$. Equality requires every nonzero cell to have $p_{ij} = p_{i.}$, that is, each row of the table to have only one nonzero cell: knowing whether the term occurs then settles the class. The remaining sum is the negative of the uncertainty about the class that is left once the term is known, so mutual information is the reduction in uncertainty described above. By the symmetry of the definition, $I \le H(U)$ as well. A two-valued variable has entropy at most 1 bit, by the same inequality $\ln x \le x - 1$:
+
+$$H(C) - 1 = \sum_{j:\, p_{.j} > 0} p_{.j} \log_2 \frac{1}{2\,p_{.j}} \le \frac{1}{\ln 2} \sum_{j:\, p_{.j} > 0} p_{.j} \Big( \frac{1}{2\,p_{.j}} - 1 \Big) \le \frac{1}{\ln 2} \Big( \frac{2}{2} - 1 \Big) = 0,$$
+
+with equality when $p_{.1} = p_{.0} = \tfrac{1}{2}$. So $I \le 1$ bit.
 
 For *grain*, 433 of the 7,769 training stories are in the class, so $H(C) = -\tfrac{433}{7769} \log_2 \tfrac{433}{7769} - \tfrac{7336}{7769} \log_2 \tfrac{7336}{7769} = 0.310$ bits. No term can score more than that for *grain*.
 
@@ -106,7 +110,7 @@ For *grain*, 433 of the 7,769 training stories are in the class, so $H(C) = -\tf
 | lacks, not in grain | 7,320/7,769 = 0.9422 | 1.0300 | +0.0427 | +0.04023 |
 | Total | | | | 0.12395 bits |
 
-The first cell dominates: stories containing *wheat* are 16.8 times more likely to be about grain than independence predicts. Two contributions are negative, because those cells occur less often than independence predicts. The total is positive, as the first bound requires. With 0.124 bits, *wheat* ranks first among all 18,135 terms for *grain*. That is 40 percent of the 0.310 bits a perfect predictor of *grain* would score.
+The first cell dominates: stories containing *wheat* are 16.8 times as likely to be about grain as independence predicts. Two contributions are negative, because those cells occur less often than independence predicts. The total is positive, as the first bound requires. With 0.124 bits, *wheat* ranks first among all 18,135 terms for *grain*. That is 40 percent of the 0.310 bits a perfect predictor of *grain* would score.
 
 ### The textbook's example
 
@@ -128,7 +132,7 @@ Cell by cell, as for *wheat* (probabilities to seven decimals, contributions to 
 | lacks, not in poultry | 0.9652820 | 1.0001 | +0.0001 | +0.00007635 |
 | Total | | | | 0.00011054 bits |
 
-So $I \approx 0.0001105$ bits, the textbook's value. Stories containing *export* are 7.5 times as likely to be about poultry as independence predicts, a strong association, yet the score is about a thousandth of *wheat*'s. The second bound explains why. Only 190 of the 801,948 documents are about poultry, so $H(C) = 0.00320$ bits, and no term can score more than that for *poultry*. *Export* reaches 3.5 percent of the bound. Only the ranking of MI values among the terms of one class matters for selection, so the difference in scale between classes does no harm.
+So $I \approx 0.0001105$ bits, the textbook's value. Stories containing *export* are 7.5 times as likely to be about poultry as independence predicts, a strong association, yet the score is about a thousandth of *wheat*'s. The second bound explains why. Only 190 of the 801,948 documents are about poultry, so $H(C) = 0.00320$ bits, and no term can score more than that for *poultry*. *Export* reaches 3.5 percent of the bound. When features are selected class by class, only the ranking of MI values among the terms of one class matters, so the difference in scale between classes does no harm. It does matter when per-class scores are averaged into one figure of merit for a shared feature set: the classes with the larger bound can then dominate the average.
 
 ### Negative association counts too
 
@@ -174,7 +178,7 @@ $$X^2 = \frac{N (N_{11} N_{00} - N_{10} N_{01})^2}{(N_{11} + N_{01})(N_{11} + N_
 
 The course text gives both forms (§13.5.2), and this is the derivation of the second from the first. Here is the idea. The observed and expected tables have the same row and column totals, so the four differences between them are one number with alternating signs. Factoring its square out of the sum leaves a sum of reciprocals that can be added up exactly.
 
-**The formal version.** Write $D = N_{11} N_{00} - N_{10} N_{01}$.
+**The formal version.** Write $D = N_{11} N_{00} - N_{10} N_{01}$. Assume all four totals $N_{1.}, N_{0.}, N_{.1}, N_{.0}$ are positive, so that every expected count is positive; otherwise $X^2$ is not defined.
 
 *Step 1: the first difference.* Put $N_{11} - E_{11}$ over the denominator $N$ and expand, using $N = N_{11} + N_{10} + N_{01} + N_{00}$:
 
@@ -232,9 +236,9 @@ In practice the three lists share their core and differ at the edges. For the Re
 
 The textbook's remark that χ² prefers rarer terms can be seen by plotting every term's score against the number of training stories that contain it:
 
-{{figure: scores-by-df.svg | Notice that χ²'s colored top terms sit further left, among rarer terms. The panels show mutual information (left) and χ² (right) for every term and the category grain, against the number of training stories containing the term, both on log scales. The 50 top-scoring terms under each measure are colored. The median document frequency of the top 50 is 178 stories for mutual information and 63 for χ². The isolated point at the far right is lt, which occurs in more than half the stories.}}
+{{figure: scores-by-df.svg | Notice that χ²'s colored top terms sit further left, among rarer terms. The panels show mutual information (left) and χ² (right) for every term and the category grain, against the number of training stories containing the term, both on log scales. The 50 top-scoring terms under each measure are colored. The median document frequency of the top 50 is 178.5 stories for mutual information and 63 for χ². The isolated point at the far right is lt, which occurs in more than half the stories.}}
 
-Under χ², the 50 selected terms have a median document frequency of 63; under mutual information, 178. The two lists share 37 of their 50 terms. The preference is relative, not extreme: none of χ²'s top 100 terms for *grain* occurs in fewer than four training stories.
+Under χ², the 50 selected terms have a median document frequency of 63; under mutual information, 178.5. The two lists share 37 of their 50 terms. The preference is relative, not extreme: none of χ²'s top 100 terms for *grain* occurs in fewer than six training stories.
 
 ## The effect on accuracy
 
@@ -278,7 +282,7 @@ One caution applies. These numbers were read off the test set at a handful of va
 
 ### What selection buys
 
-The results still show the main practical value of selection. With only 50 features per category, 0.3 percent of the vocabulary, χ² selection came within 0.005 of the full model's macro-F1. It was 0.037 below it on micro-F1, and the result was sensitive to the exact number of features. Yang and Pedersen (1997) reported the same finding with other classifiers: information gain and χ² could remove the great majority of terms with little or no loss of accuracy.
+The results still show the main practical value of selection. With only 50 features per category, 0.3 percent of the vocabulary, χ² selection came within 0.006 of the full model's macro-F1 (0.716 against 0.721). It was 0.037 below it on micro-F1, and the result was sensitive to the exact number of features. Yang and Pedersen (1997) reported the same finding with other classifiers: information gain and χ² could remove the great majority of terms with little or no loss of accuracy.
 
 Selection buys efficiency cheaply. Whether it also improves accuracy depends on the classifier, the collection, and the measure. Forman (2003), in a larger comparison, found a measure called bi-normal separation best overall, especially for highly skewed classes. Information gain was a strong choice when only a few features are kept. The Bernoulli model, whose scores multiply over every vocabulary term, benefits from selection far more than the multinomial model does.
 
@@ -288,7 +292,7 @@ One rule applies to every measure here. Feature selection uses the class labels,
 
 ## Worked problems
 
-Problems 1 to 4 are Exercises 13.5, 13.11, 13.13 and 13.16 of the course text (Manning, Raghavan, and Schütze, 2008), restated in our own words with their data. Problem 5 is posed on this article's Reuters counts. Exercises 13.14 and 13.15 of the text, the equivalence of the two χ² formulas and the equal magnitude of the four differences, are proved in the body above. The script `tools/experiments/reuters/fs_worked.py` recomputes every number.
+Problems 1 to 4 are Exercises 13.5, 13.11, 13.13 and 13.16 of the course text (Manning, Raghavan, and Schütze, 2008), restated in our own words with their data. Problem 5 is posed on this article's Reuters counts. Exercises 13.14 and 13.15 of the text, the equivalence of the two χ² formulas and the equal magnitude of the four differences, are proved in the body above. The script `tools/experiments/reuters/fs_worked.py` recomputes every number in the problems except Problem 5's ranks, which come from `reuters_more.py`.
 
 **Problem 1.** For the class *coffee* in the first 100,000 documents of Reuters-RCV1, four terms have these counts:
 

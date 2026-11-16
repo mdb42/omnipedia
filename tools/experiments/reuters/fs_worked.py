@@ -144,14 +144,14 @@ for variant in ("producers", "producers*"):
     names = ["brazil", "council", variant, "roasted"]
     top2 = lambda i: sorted(sorted(names, key=lambda k: -score[k][i])[:2])
     assert top2(0) == ["brazil", "roasted"] and top2(1) == ["brazil", variant] and top2(2) == ["brazil", variant]
-assert 23 + 10 == 33 and close(100000 * (51 * 98012 - 1835 * 102) ** 2 / (153 * 1886 * 99847 * 98114), 818.9, 0.05)
+assert COFFEE["roasted"][2] + COFFEE["roasted"][3] == 33 and close(100000 * (51 * 98012 - 1835 * 102) ** 2 / (153 * 1886 * 99847 * 98114), 818.9, 0.05)
 
 # Problem 3 (Exercise 13.13): information gain for wheat
 h1, h0 = H(227 / 243), H(206 / 7526)
 wavg = (243 * h1 + 7526 * h0) / N
 print(f"IG wheat: H(C) {Hg:.5f}, H with wheat {h1:.5f}, without {h0:.5f}, weighted {wavg:.5f}, IG {Hg - wavg:.5f}")
 assert close(Hg, 0.31027, 5e-6) and close(h1, 0.35022, 5e-6) and close(h0, 0.18104, 5e-6) and close(wavg, 0.18633, 5e-6)
-assert close(Hg - wavg, 0.12395, 5e-6) and close(0.31027 - 0.18633, 0.12394, 1e-9)
+assert close(Hg - wavg, 0.12395, 5e-6) and close(round(Hg, 5) - round(wavg, 5), 0.12394, 1e-9)
 
 # Problem 4 (Exercise 13.16): the sign of D
 assert 227 * 7320 - 16 * 206 == 1658344 and 2 * 3020 - 4316 * 431 == -1854156
