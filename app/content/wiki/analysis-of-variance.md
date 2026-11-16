@@ -31,7 +31,7 @@ Every number comes from a script in the site's repository.
 
 ## Related topics
 
-The unit builds on [[comparison-of-two-means|Comparison of Two Means]]. The within-groups variance generalizes the pooled variance of [[two-sample-t-test|the two-sample $t$-test]], the two-group analysis of variance is that test, and Welch's analysis of variance extends Welch's test in the same way. The chi-squared distribution, from which the $F$ distribution is built, is defined in [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]].
+The unit builds on [[comparison-of-two-means|Comparison of Two Means]]. The within-groups variance generalizes the pooled variance of [[two-sample-t-test|the two-sample $t$-test]], the two-group analysis of variance is that test, and Welch's analysis of variance extends [[welch-t-test|Welch's test]] in the same way. The chi-squared distribution, from which the $F$ distribution is built, is defined in [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]].
 
 The library's [[multiple-linear-regression|Multiple Linear Regression]] covers indicator variables and interaction terms. These turn the analysis of variance into a regression and extend it to several factors. In information retrieval, [[significance-testing|Significance Testing]] meets the multiple comparisons problem when many search engine variants are compared with one baseline.
 

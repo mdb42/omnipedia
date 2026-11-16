@@ -9,7 +9,7 @@ Systolic blood pressure rises with age. Among the adults examined in the NHANES 
 
 **Analysis of variance** is that test. It estimates the population variance in two ways. One estimate uses the spread within each group, which does not depend on whether the group means differ. The other uses the spread of the group means, which is inflated when they do. If the means are equal, the two estimates agree apart from sampling error; if not, the second is larger. Under the null hypothesis their ratio has Fisher's $F$ distribution, and that gives the test.
 
-First we split the total variation into a part between groups and a part within them, and show what each estimates. Then we prove the distribution of their ratio and work the test by hand on the age groups. Next we show that for two groups it is the pooled $t$-test, and examine the assumptions, in particular the common variance that Welch's version drops. A two-way layout and worked problems close the article. The article assumes [[two-sample-t-test|The Two-Sample $t$-Test]]. It is also the course's home of the $F$ distribution, which [[multiple-comparisons-and-bonferroni|Multiple Comparisons and the Bonferroni Correction]] and the variance test of the two-sample article build on.
+First we split the total variation into a part between groups and a part within them, and show what each estimates. Then we prove the distribution of their ratio and work the test by hand on the age groups. Next we show that for two groups it is the pooled $t$-test, and examine the assumptions, in particular the common variance that Welch's version drops. A two-way layout and worked problems close the article. The article assumes [[two-sample-t-test|The Two-Sample $t$-Test]]. It is also the course's home of the $F$ distribution, which [[multiple-comparisons-and-bonferroni|Multiple Comparisons and the Bonferroni Correction]] and the variance test of [[welch-t-test|Welch's t-Test and Unequal Variances]] build on.
 
 ## Notation and hypotheses
 
@@ -258,7 +258,7 @@ The proof of the $F$ distribution used three assumptions: independent observatio
 
 **Independence** is the most important, and no formula repairs a failure of it. Observations must be independent within each group, and the groups independent of each other. A common violation measures the same subjects under every condition, for example blood pressure on the same patients under three drugs. The measurements on one patient are correlated, so the groups are not independent, and a one-way analysis overstates the variation that the comparison has to overcome. Such data call for a repeated-measures analysis, the many-condition counterpart of the [[paired-samples-t-test|paired $t$-test]], which is outside this article.
 
-**Normality** matters less, especially with equal group sizes of moderate size. The usual explanation is the one given for the $t$-test: the numerator depends on the data through group means, which are close to normal by [[central-limit-theorem|the central limit theorem]]. That is a heuristic, not a proof, and the evidence here is experimental. [[two-sample-t-test|The two-sample $t$-test article]] shows by simulation how much more robust tests on means are than tests on variances. The simulations below agree: the actual NHANES age groups are right-skewed (skewness 0.75 to 1.10), yet drawing from them gave the classical test nearly the same error rates (within 0.001) as drawing from normal populations with the same standard deviations. For strongly skewed data or outliers, the [[kruskal-wallis-test|Kruskal–Wallis test]] compares the groups by ranks.
+**Normality** matters less, especially with equal group sizes of moderate size. The usual explanation is the one given for the $t$-test: the numerator depends on the data through group means, which are close to normal by [[central-limit-theorem|the central limit theorem]]. That is a heuristic, not a proof, and the evidence here is experimental. [[welch-t-test|Welch's t-Test and Unequal Variances]] shows by simulation how much more robust tests on means are than tests on variances. The simulations below agree: the actual NHANES age groups are right-skewed (skewness 0.75 to 1.10), yet drawing from them gave the classical test nearly the same error rates (within 0.001) as drawing from normal populations with the same standard deviations. For strongly skewed data or outliers, the [[kruskal-wallis-test|Kruskal–Wallis test]] compares the groups by ranks.
 
 **Equal variances** matter a great deal when the group sizes differ. The reason is visible in the expected mean squares. Suppose the population variances $\sigma_i^2$ differ and $H_0$ holds, with common mean $\mu$. Each $S_i^2$ is unbiased for its own $\sigma_i^2$, so $E[SSW] = \sum_i (n_i - 1)\sigma_i^2$. For $SSB = \sum_i n_i\bar{X}_i^2 - n\bar{X}^2$, each group mean now has variance $\sigma_i^2/n_i$, so $E[\bar{X}_i^2] = \mu^2 + \sigma_i^2/n_i$. The grand mean has variance $\sum_i n_i^2(\sigma_i^2/n_i)/n^2 = \sum_i n_i\sigma_i^2/n^2$, so $E[\bar{X}^2] = \mu^2 + \sum_i n_i\sigma_i^2/n^2$. Then
 
@@ -293,18 +293,18 @@ Each entry is the median over 30 seeds of 10,000 samples. The last column is the
 
 Sampling from the actual NHANES age groups gave nearly the same rates. These populations were shifted to a common mean, so that $H_0$ holds but their skewness and unequal spreads remain. The classical test's error rates were 0.056, 0.116 and 0.026, and Welch's 0.052, 0.067 and 0.051.
 
-The pattern is the one the [[two-sample-t-test|two-sample $t$-test]] showed. With equal group sizes the classical test is close to its nominal level, even with a variance ratio of 3.45. With unequal sizes it fails in the direction the expected mean squares predict: when the small groups are the variable ones, it rejects a true null hypothesis more than twice as often as it should. Unequal group sizes on their own do no harm (the last row); it is the combination with unequal variances that does. A common rule of thumb calls for caution when the largest group is more than twice the smallest. It can be stated more precisely: unequal sizes matter only in combination with unequal variances, and then even modest imbalance changes the error rate.
+The pattern is the one the [[welch-t-test|two-sample $t$-tests]] showed. With equal group sizes the classical test is close to its nominal level, even with a variance ratio of 3.45. With unequal sizes it fails in the direction the expected mean squares predict: when the small groups are the variable ones, it rejects a true null hypothesis more than twice as often as it should. Unequal group sizes on their own do no harm (the last row); it is the combination with unequal variances that does. A common rule of thumb calls for caution when the largest group is more than twice the smallest. It can be stated more precisely: unequal sizes matter only in combination with unequal variances, and then even modest imbalance changes the error rate.
 
 Why not test the variances first and choose the analysis accordingly? Because a preliminary test is a poor guide.
 
 - The **Levene test** (NIST handbook §1.3.5.10) is itself a one-way analysis of variance, applied to each observation's absolute deviation from its group's median. The median version, due to Brown and Forsythe, is the one NIST recommends for its robustness. On the worked sample, the mean absolute deviations were 6.133, 10.967, 7.500 and 13.800 mm Hg, and the test gave $W = 2.031$ on 3 and 36 degrees of freedom, $p = 0.127$: it did not detect a variance ratio of 3.45 between the populations.
 - **Bartlett's test**, the classical alternative, is sensitive to non-normality. With non-normal data it "may simply be testing for non-normality" (NIST handbook §1.3.5.7).
 
-[[two-sample-t-test|The two-sample $t$-test article]] made the case against a preliminary test of variances for two groups, and it applies unchanged. The better course is a test that does not need the assumption.
+[[welch-t-test|Welch's t-Test and Unequal Variances]] made the case against a preliminary test of variances for two groups, and it applies unchanged. The better course is a test that does not need the assumption.
 
 ## Welch's analysis of variance
 
-Welch (1951) extended his unequal-variance $t$-test to $k$ groups. Here is the idea in one sentence: compare each group mean with the others in units of its own standard error, so that a noisy group counts for less. The statistic weights each group by the precision of its mean, $w_i = n_i/s_i^2$, the reciprocal of the estimated variance of $\bar{x}_i$. With $W = \sum_i w_i$ and the precision-weighted mean $\tilde{x} = \sum_i w_i\bar{x}_i / W$,
+Welch (1951) extended his unequal-variance $t$-test ([[welch-t-test|Welch's t-Test and Unequal Variances]]) to $k$ groups. Here is the idea in one sentence: compare each group mean with the others in units of its own standard error, so that a noisy group counts for less. The statistic weights each group by the precision of its mean, $w_i = n_i/s_i^2$, the reciprocal of the estimated variance of $\bar{x}_i$. With $W = \sum_i w_i$ and the precision-weighted mean $\tilde{x} = \sum_i w_i\bar{x}_i / W$,
 
 $$F_W = \frac{\dfrac{1}{k - 1}\displaystyle\sum_i w_i(\bar{x}_i - \tilde{x})^2}{1 + \dfrac{2(k - 2)}{k^2 - 1}\,\Lambda}, \qquad \Lambda = \sum_i \frac{(1 - w_i/W)^2}{n_i - 1},$$
 
@@ -314,7 +314,7 @@ $$\nu_2 = \frac{k^2 - 1}{3\Lambda}$$
 
 degrees of freedom. In the numerator, a noisy group cannot dominate the comparison as it can in $s_W^2$.
 
-**What is exact and what is approximate.** Nothing in this test is exact. If the weights used the true variances, $w_i = n_i/\sigma_i^2$, the sum $\sum_i w_i(\bar{X}_i - \tilde{X})^2$ would be exactly chi-squared with $k - 1$ degrees of freedom under $H_0$: the rotation proof above applies to $Z_i = \sqrt{w_i}(\bar{X}_i - \mu)$ with $u_i = \sqrt{w_i/W}$. With estimated weights it is not, and its distribution depends on the unknown variances. Welch (1951) derived the denominator $1 + 2(k - 2)\Lambda/(k^2 - 1)$ and the degrees of freedom $\nu_2$ as an approximation to that distribution, and this article states his formulas without deriving them. The quantity $\Lambda$ plays the role that the denominator of the [[two-sample-t-test|Satterthwaite degrees of freedom]] plays for two groups: it is small when every group has many observations, and grows when the comparison leans on a small, imprecise group. As with Welch's $t$-test, how well the test holds its level is a matter of evidence, and the simulations above supply it for the designs they cover. In scipy, `f_oneway` with `equal_var=False` computes this statistic, and the script's implementation agrees with it to the printed digits.
+**What is exact and what is approximate.** Nothing in this test is exact. If the weights used the true variances, $w_i = n_i/\sigma_i^2$, the sum $\sum_i w_i(\bar{X}_i - \tilde{X})^2$ would be exactly chi-squared with $k - 1$ degrees of freedom under $H_0$: the rotation proof above applies to $Z_i = \sqrt{w_i}(\bar{X}_i - \mu)$ with $u_i = \sqrt{w_i/W}$. With estimated weights it is not, and its distribution depends on the unknown variances. Welch (1951) derived the denominator $1 + 2(k - 2)\Lambda/(k^2 - 1)$ and the degrees of freedom $\nu_2$ as an approximation to that distribution, and this article states his formulas without deriving them. The quantity $\Lambda$ plays the role that the denominator of the [[welch-t-test|Satterthwaite degrees of freedom]] plays for two groups: it is small when every group has many observations, and grows when the comparison leans on a small, imprecise group. As with Welch's $t$-test, how well the test holds its level is a matter of evidence, and the simulations above supply it for the designs they cover. In scipy, `f_oneway` with `equal_var=False` computes this statistic, and the script's implementation agrees with it to the printed digits.
 
 **Two groups.** With $k = 2$ the correction term vanishes ($k - 2 = 0$), and the statistic reduces to Welch's $t$-test. Write $v_i = s_i^2/n_i = 1/w_i$. Then
 
@@ -328,7 +328,7 @@ the Welch–Satterthwaite degrees of freedom. For the numerator, write $d = \bar
 
 $$\sum_i w_i(\bar{x}_i - \tilde{x})^2 = \frac{w_1 w_2^2 + w_2 w_1^2}{W^2}\,d^2 = \frac{w_1 w_2}{w_1 + w_2}\,d^2 = \frac{d^2}{1/w_1 + 1/w_2} = \frac{d^2}{v_1 + v_2},$$
 
-the square of Welch's $t$. For the 10 older and 30 younger adults of the two-sample article, Welch's ANOVA gives $F_W = 11.4332$ on 1 and 10.1881 degrees of freedom. Welch's $t$ there was 3.3813 on 10.1881 degrees of freedom: $3.3813^2 = 11.4332$, and both $p$-values are 0.0068.
+the square of Welch's $t$. For the 10 older and 30 younger adults of the article on Welch's $t$-test, Welch's ANOVA gives $F_W = 11.4332$ on 1 and 10.1881 degrees of freedom. Welch's $t$ there was 3.3813 on 10.1881 degrees of freedom: $3.3813^2 = 11.4332$, and both $p$-values are 0.0068.
 
 **The worked example.** For the four age groups the weights are $w_i = 10/s_i^2$: 0.14217, 0.04935, 0.07892 and 0.03772, summing to $W = 0.30815$. The youngest group, the least variable, gets nearly four times the weight of the oldest. The weighted mean, $\tilde{x} = 113.280$ mm Hg, is below the grand mean of 116.350 because the precise groups are the younger ones. The numerator is 4.996, and the terms of $\Lambda$ are 0.03224, 0.07837, 0.06149 and 0.08557, so $\Lambda = 0.25767$ and the denominator is $1 + (4/15)(0.25767) = 1.06871$. So
 
@@ -401,7 +401,7 @@ In regression terms, a two-way analysis with interaction is a regression on the 
 
 ## Worked problems
 
-The first problem is an exercise in the course text's chapter on the analysis of variance (Pagano, Gauvreau and Mattie, 2022), restated here with its data and solved in full. The other three are posed here: one on the same data, one on a sample from [[two-sample-t-test|The Two-Sample t-Test]], and one on the age groups' standard deviations. The script recomputes every number.
+The first problem is an exercise in the course text's chapter on the analysis of variance (Pagano, Gauvreau and Mattie, 2022), restated here with its data and solved in full. The other three are posed here: one on the same data, one on a sample from [[welch-t-test|Welch's t-Test and Unequal Variances]], and one on the age groups' standard deviations. The script recomputes every number.
 
 **Problem 1 (blood pressure and tobacco use).** A study of patients with insulin-dependent diabetes compared baseline systolic blood pressure across four groups defined by tobacco use. The sample sizes, means and standard deviations (mm Hg) were:
 
@@ -450,7 +450,7 @@ $$F_W = \frac{3.150}{1 + \frac{2(4 - 2)}{4^2 - 1}(0.16100)} = \frac{3.150}{1.042
 
 and $p = P(F_{3,\,31.06} \ge 3.020) = 0.0445$. The tobacco chewers contribute 74% of $\Lambda$: the second degrees of freedom fall from 355 to 31 because the comparison leans on a group of nine. The $p$-value barely changes (0.0445 against 0.0435), because the four sample standard deviations are close to each other, from 10.1 to 13.4.
 
-**Problem 3 (two groups of unequal size).** For the 10 adults aged 60 and over and the 30 aged 18 to 39 of [[two-sample-t-test|The Two-Sample t-Test]] (means 142.333 and 115.511 mm Hg, pooled variance 227.47), compute the analysis of variance and confirm that $F = t^2$.
+**Problem 3 (two groups of unequal size).** For the 10 adults aged 60 and over and the 30 aged 18 to 39 of [[welch-t-test|Welch's t-Test and Unequal Variances]] (means 142.333 and 115.511 mm Hg, pooled variance 227.47), compute the analysis of variance and confirm that $F = t^2$.
 
 *Solution.* $F = 23.72 = 4.870^2$, on 1 and 38 degrees of freedom.
 
@@ -462,7 +462,7 @@ $$SSB = 10(20.117)^2 + 30(-6.706)^2 = 4046.80 + 1348.93 = 5395.74,$$
 
 $$F = \frac{5395.74}{227.47} = 23.72.$$
 
-The pooled $t$ statistic of the two-sample article was 4.870, and $4.870^2 = 23.72$. The critical values match as well: $F_{1,\,38,\,0.95} = 4.0982 = 2.0244^2$. The article showed that pooling is the wrong choice for these two groups, whose variances differ. The identity $F = t^2$ says the analysis of variance makes exactly the same choice.
+The pooled $t$ statistic of that article was 4.870, and $4.870^2 = 23.72$. The critical values match as well: $F_{1,\,38,\,0.95} = 4.0982 = 2.0244^2$. The article showed that pooling is the wrong choice for these two groups, whose variances differ. The identity $F = t^2$ says the analysis of variance makes exactly the same choice.
 
 **Problem 4 (expected mean squares with unequal variances).** Four populations have equal means and the standard deviations of the NHANES age groups, 11.32, 15.36, 18.91 and 21.02 mm Hg. Samples of 20, 15, 10 and 5 are drawn, the largest from the least variable population. Find $E[s_W^2]$ and $E[s_B^2]$, and their ratio.
 

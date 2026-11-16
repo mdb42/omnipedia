@@ -112,7 +112,7 @@ The formula allows $\sigma_1 \ne \sigma_2$. Suppose a study will compare an outc
 
 $$n = \left(\frac{1.9600 + 0.8416}{5}\right)^2 (21.024^2 + 12.849^2) = 190.60, \quad\text{so } 191 \text{ per group, 382 in all}.$$
 
-The analysis would use [[two-sample-t-test|Welch's test]], since the variances are not assumed equal. Simulating it from the two NHANES groups, with the older group's values shifted so that the means differ by exactly 5 mm Hg, gave power 0.805.
+The analysis would use [[welch-t-test|Welch's test]], since the variances are not assumed equal. Simulating it from the two NHANES groups, with the older group's values shifted so that the means differ by exactly 5 mm Hg, gave power 0.805.
 
 ### The optimal allocation
 
