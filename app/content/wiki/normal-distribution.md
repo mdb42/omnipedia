@@ -114,7 +114,7 @@ So a linear change of units keeps a normal variable normal: heights in inches ar
 
 $$P(X \le x) = \Phi\!\left(\frac{x - \mu}{\sigma}\right).$$
 
-The quantity $z = (x - \mu)/\sigma$ is the **z-score** of [[measures-of-center-and-spread|Measures of Center and Spread]], the number of standard deviations $x$ lies from the mean. What the normal model adds is a probability for each z-score.
+The quantity $z = (x - \mu)/\sigma$ is the **z-score** of [[standard-scores-chebyshevs-inequality-and-grouped-data|Standard Scores, Chebyshev's Inequality and Grouped Data]], the number of standard deviations $x$ lies from the mean. What the normal model adds is a probability for each z-score.
 
 {{figure: normal-curve.svg | The standard normal density, with the shares of the area within one, two and three standard deviations of the mean. The top axis shows the same curve in centimeters for the normal model of men's heights, mean 173.5 cm and standard deviation 7.68 cm. Notice that only the labels change: standardization is a change of scale.}}
 
@@ -165,7 +165,7 @@ Integrating $\phi$ between $-k$ and $k$ gives the share of a normal distribution
 
 Rounded, these are the **68–95–99.7 rule**, or empirical rule. Exactly 95% lies within $\pm 1.96\sigma$, which is where the 1.96 of every 95% [[confidence-intervals-and-coverage|confidence interval]] comes from. The rule holds for every normal distribution, whatever its mean and standard deviation, because standardization reduces each one to the standard normal.
 
-[[measures-of-center-and-spread|Measures of Center and Spread]] tests the rule on NHANES data. Men's heights follow it closely, while skewed measurements have too many values within one standard deviation and too many beyond three. For data of any shape, Chebyshev's inequality, proved there, guarantees only that at least 75% lie within two standard deviations.
+[[standard-scores-chebyshevs-inequality-and-grouped-data|Standard Scores, Chebyshev's Inequality and Grouped Data]] tests the rule on NHANES data. Men's heights follow it closely, while skewed measurements have too many values within one standard deviation and too many beyond three. For data of any shape, Chebyshev's inequality, proved there, guarantees only that at least 75% lie within two standard deviations.
 
 ## Checking normality
 

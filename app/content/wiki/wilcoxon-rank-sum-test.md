@@ -218,7 +218,7 @@ Fay and Proschan (2010, §5.3.5) show the same effect in a simulation with a sin
 
 ### Choosing between the tests
 
-- When the question is about **means** (total cost, mean blood pressure reduction), use a test of means: [[two-sample-t-test|Welch's $t$-test]] in general. The rank-sum test does not test means unless the shapes are the same.
+- When the question is about **means** (total cost, mean blood pressure reduction), use a test of means: [[welch-t-test|Welch's $t$-test]] in general. The rank-sum test does not test means unless the shapes are the same.
 - When the populations plausibly differ by a **shift** and may have heavy tails, outliers or skewness, the rank-sum test is the more powerful choice and loses little if the data turn out normal.
 - When the data are **ordinal** (pain scores, stages, ratings), means may not be meaningful at all, and the rank-sum test's $\theta$ is a natural summary.
 - When the **spreads differ** and the group sizes are unequal, neither the pooled $t$-test nor the rank-sum test holds its level. Welch's $t$-test does for means; for $\theta$, a test with a variance estimate that does not assume equal distributions is needed.

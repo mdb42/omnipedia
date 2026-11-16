@@ -35,7 +35,7 @@ This unit builds on the previous one and points to several later ones.
 - Every accuracy measure is a proportion, and its interval comes from [[confidence-intervals-for-a-proportion|Confidence Intervals for a Proportion]].
 - The area under the ROC curve is the statistic of [[wilcoxon-rank-sum-test|The Wilcoxon Rank-Sum Test]].
 - The same measures appear outside medicine under other names. The library's [[binary-classification-metrics|Binary Classification Metrics]] treats the confusion matrix, ROC curves and calibration for machine-learning classifiers. The course wiki's [[classification-evaluation|Evaluating Classifiers]] treats precision and recall for text classification, where sensitivity is called recall and the positive predictive value precision.
-- The next unit, [[theoretical-probability-distributions|Theoretical Probability Distributions]], moves from single events to random variables. It begins with [[binomial-distribution|The Binomial Distribution]], the distribution of a count of successes in a fixed number of independent trials.
+- The next unit, [[theoretical-probability-distributions|Theoretical Probability Distributions]], moves from single events to random variables. It begins with [[random-variables-expectation-and-variance|Random Variables, Expectation and Variance]], which defines them, and goes on to [[binomial-distribution|The Binomial Distribution]], the distribution of a count of successes in a fixed number of independent trials.
 
 ## References
 

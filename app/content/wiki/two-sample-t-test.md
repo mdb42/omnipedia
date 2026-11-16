@@ -1,5 +1,5 @@
 ---
-title: The Two-Sample t-Test: Pooled and Welch
+title: The Two-Sample t-Test
 summary: Comparing the means of two independent groups. The sampling distribution of a difference in means, the pooled two-sample t-test derived from a common variance with a full proof that its statistic has the t distribution on n1 + n2 - 2 degrees of freedom, the interval for the difference, worked on NHANES blood pressures of 20 men and 20 women, and the bias of the pooled standard error when the variances differ. A worked problem on the bone mineral content of newborns. Welch's test for unequal variances has its own article.
 tags: statistics, biostatistics, hypothesis testing, two-sample t test, pooled variance, independent samples, NHANES
 topic: comparison-of-two-means

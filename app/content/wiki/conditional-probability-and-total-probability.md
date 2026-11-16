@@ -154,8 +154,8 @@ Bayes' theorem is the calculation that connects the accuracy of a diagnostic tes
 
 The second use combines the same group probabilities with different weights. The law of total probability is the formula behind two results of the previous unit.
 
-- A **crude death rate** is the weighted average of the age-specific rates, with the population's own age distribution as weights. That is total probability with "death" for $D$, and it is the observation from which [[rates-in-public-health|Rates in Public Health]] starts.
-- A **directly standardized rate** keeps the age-specific rates and replaces the weights with those of a standard population. It is total probability computed for a population that does not exist, to answer "what would the overall rate be if this population had the standard's ages?" [[direct-and-indirect-standardization|Direct and Indirect Standardization]] develops the method.
+- A **crude death rate** is the weighted average of the age-specific rates, with the population's own age distribution as weights. That is total probability with "death" for $D$, and it is the observation from which [[crude-rates-and-their-precision|Crude Rates and Their Precision]] starts.
+- A **directly standardized rate** keeps the age-specific rates and replaces the weights with those of a standard population. It is total probability computed for a population that does not exist, to answer "what would the overall rate be if this population had the standard's ages?" [[direct-and-indirect-standardization|Direct Standardization]] develops the method.
 
 The same device, applied to a comparison between two groups, exposes confounding.
 
@@ -198,7 +198,7 @@ The distortion can be strong enough to reverse the direction of a comparison. Su
 
 A reversal of this kind, in which an association that holds within every group is reversed in the combined data, is known as **Simpson's paradox**, after Simpson (1951).
 
-In the NHANES example the direction survives and only the size changes. [[direct-and-indirect-standardization|Direct and Indirect Standardization]] shows a full reversal: U.S. death rates fell in every age group between 2007 and 2013 while the crude death rate rose.
+In the NHANES example the direction survives and only the size changes. [[direct-and-indirect-standardization|Direct Standardization]] shows a full reversal: U.S. death rates fell in every age group between 2007 and 2013 while the crude death rate rose.
 
 Total probability also shows when a reversal is impossible. Here is the idea in one sentence: if the two exposure groups have the same weights, the overall comparison is a weighted average of the group comparisons and cannot change sign.
 

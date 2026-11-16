@@ -246,7 +246,7 @@ This standardized mean is the starting point of the confidence interval in [[con
 Every statistic computed from a random sample has a sampling distribution, and the ideas above apply to each. Three come up in the course.
 
 - **The sample proportion.** A proportion is the mean of observations coded 0 and 1, so it is a special case of this article, with $\mu = p$ and $\sigma^2 = p(1 - p)$. [[normal-approximation-to-the-binomial|The Normal Approximation to the Binomial]] works it out, including the finite population correction.
-- **The sample variance.** For a normal population, its sampling distribution is a scaled chi-squared distribution, derived in [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean: z and t]].
+- **The sample variance.** For a normal population, its sampling distribution is a scaled chi-squared distribution, derived in [[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]].
 - **The sample median**, treated next.
 
 ### The sample median

@@ -135,7 +135,7 @@ Dividing,
 
 $$z^2 = \frac{(ad - bc)^2}{n_1^2 n_2^2}\cdot\frac{N n_1 n_2}{m_1 m_2} = \frac{N(ad - bc)^2}{n_1 n_2 m_1 m_2} = X^2.$$
 
-The two statistics are equal for every $2 \times 2$ table. Their reference distributions match as well. The chi-squared distribution with one degree of freedom is by definition the distribution of the square of a standard normal variable ([[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]] defines the chi-squared family). So $P(\chi^2_1 \ge z^2) = P(|Z| \ge |z|)$, and the two-sided $z$ test and the chi-square test give identical $p$-values. The same relation holds for means: with two groups, the $F$ statistic of [[one-way-anova|one-way analysis of variance]] is the square of the pooled $t$ statistic.
+The two statistics are equal for every $2 \times 2$ table. Their reference distributions match as well. The chi-squared distribution with one degree of freedom is by definition the distribution of the square of a standard normal variable ([[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]] defines the chi-squared family). So $P(\chi^2_1 \ge z^2) = P(|Z| \ge |z|)$, and the two-sided $z$ test and the chi-square test give identical $p$-values. The same relation holds for means: with two groups, the $F$ statistic of [[one-way-anova|one-way analysis of variance]] is the square of the pooled $t$ statistic.
 
 Each form has its uses:
 
@@ -182,7 +182,7 @@ The test asks whether the proportions differ. Three measures say by how much, an
 | Relative risk | $p_1/p_2$ | 2.17 | 2.89 |
 | Odds ratio | $\dfrac{p_1/(1-p_1)}{p_2/(1-p_2)}$ | 2.71 | 3.80 |
 
-The difference is what this article's interval estimates. The relative risk says young men are about twice as likely as young women to have hypertension. The odds ratio is the measure that case-control studies and logistic regression produce. The difference is zero, and the two ratios are one, exactly when $p_1 = p_2$, so the test of this article tests them all. Intervals for the ratios, and when each measure is appropriate, are the subject of [[relative-risk-and-odds-ratio|Relative Risk and the Odds Ratio]] in the probability unit. The library's [[logistic-regression|Logistic Regression]] estimates odds ratios that adjust for other variables.
+The difference is what this article's interval estimates. The relative risk says young men are about twice as likely as young women to have hypertension. The odds ratio is the measure that case-control studies and logistic regression produce. The difference is zero, and the two ratios are one, exactly when $p_1 = p_2$, so the test of this article tests them all. When each measure is appropriate is the subject of [[relative-risk-and-odds-ratio|Relative Risk and the Odds Ratio]] in the probability unit, and intervals for the ratios are the subject of [[intervals-and-adjustment-for-relative-risk-and-odds-ratio|Intervals and Adjustment for Relative Risks and Odds Ratios]]. The library's [[logistic-regression|Logistic Regression]] estimates odds ratios that adjust for other variables.
 
 ## Sample size for comparing two proportions
 

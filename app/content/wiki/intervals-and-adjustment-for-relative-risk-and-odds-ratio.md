@@ -25,7 +25,7 @@ Here is the idea in one sentence: near $\theta$ a smooth function is almost a st
 
 $$\operatorname{Var}\big(g(\hat\theta)\big) \approx g'(\theta)^2 \operatorname{Var}(\hat\theta).$$
 
-This is the **delta method**, already used for the log of a rate ratio in [[rates-in-public-health|Rates in Public Health]]. The expansion is a heuristic. The precise result is a statement about limiting distributions.
+This is the **delta method**, already used for the log of a rate ratio in [[crude-rates-and-their-precision|Crude Rates and Their Precision]]. The expansion is a heuristic. The precise result is a statement about limiting distributions.
 
 *Theorem.* Let $Y_1, Y_2, \ldots$ be random variables and $\theta$ and $\sigma > 0$ numbers such that $\sqrt{n}\,(Y_n - \theta)$ converges in distribution to the normal distribution with mean 0 and variance $\sigma^2$. Let $g$ be a function that is defined at every value the $Y_n$ can take and differentiable at $\theta$, with $g'(\theta) \ne 0$. Then $\sqrt{n}\,\big(g(Y_n) - g(\theta)\big)$ converges in distribution to the normal distribution with mean 0 and variance $g'(\theta)^2\sigma^2$.
 
@@ -42,7 +42,7 @@ Four points of the statement matter in practice.
 
 $$\operatorname{Var}(\ln \hat{p}) \approx \frac{1}{p^2} \cdot \frac{p(1-p)}{n} = \frac{1 - p}{np}.$$
 
-Estimating $p$ by $x/n$ gives $(1 - x/n)/x = 1/x - 1/n$. Replacing $p$ by its estimate inside the variance does not change the limiting normal distribution of the standardized statistic. By the law of large numbers (Grinstead and Snell, 1997, Theorem 8.2), $\hat{p}$ is within any fixed margin of $p$ with probability tending to 1, so the estimated variance divided by the true one tends to 1 in the same sense, and Slutsky's theorem then applies.
+Estimating $p$ by $x/n$ gives $(1 - x/n)/x = 1/x - 1/n$. Replacing $p$ by its estimate inside the variance does not change the limiting normal distribution of the standardized statistic. By the law of large numbers (Grinstead and Snell, 1997, Theorem 8.2), $\hat{p}$ is within any fixed margin of $p$ with probability tending to 1, so the estimated variance divided by the true one tends to 1 in the same sense, and Slutsky's theorem then applies ([[moment-generating-functions-and-slutskys-theorem|Moment Generating Functions and Slutsky's Theorem]] proves this case of it, a factor that tends to 1).
 
 Back to the running example. For a sample of $n = 200$ obese adults, with $p = 0.2058$, the formula gives $(1 - p)/(np) = 0.0193$. The exact variance of $\ln \hat{p}$, computed from the binomial distribution over the samples with at least one case, is 0.0200, about 4% larger. (A sample of 200 with no case has probability below $10^{-19}$.) With $n = 1{,}000$ the two agree to within 1%.
 
@@ -54,7 +54,7 @@ Estimating $p$ by $x/n$ gives $n/[x(n - x)]$, and since $1/x + 1/(n - x) = (n - 
 
 ### The Katz interval for the relative risk
 
-The two groups are independent samples, so $\ln \hat{p}_1$ and $\ln \hat{p}_2$ are independent, and each is approximately normal by the theorem above. A difference of independent normal variables is normal, with variance the sum of the two variances: [[sampling-distribution-of-the-mean|The Sampling Distribution of the Mean]] cites the proof for sums, and [[binomial-distribution|The Binomial Distribution]] proves that the variances add. So $\ln \widehat{\text{RR}} = \ln \hat{p}_1 - \ln \hat{p}_2$ is approximately normal with mean $\ln \text{RR}$ and variance the sum of the two variances. Take $x = a$, $n = a + b$ in the exposed group and $x = c$, $n = c + d$ in the unexposed:
+The two groups are independent samples, so $\ln \hat{p}_1$ and $\ln \hat{p}_2$ are independent, and each is approximately normal by the theorem above. A difference of independent normal variables is normal, with variance the sum of the two variances: [[sampling-distribution-of-the-mean|The Sampling Distribution of the Mean]] cites the proof for sums, and [[random-variables-expectation-and-variance|Random Variables, Expectation and Variance]] proves that the variances add. So $\ln \widehat{\text{RR}} = \ln \hat{p}_1 - \ln \hat{p}_2$ is approximately normal with mean $\ln \text{RR}$ and variance the sum of the two variances. Take $x = a$, $n = a + b$ in the exposed group and $x = c$, $n = c + d$ in the unexposed:
 
 $$\operatorname{SE}(\ln \widehat{\text{RR}}) = \sqrt{\frac{1}{a} - \frac{1}{a + b} + \frac{1}{c} - \frac{1}{c + d}}.$$
 

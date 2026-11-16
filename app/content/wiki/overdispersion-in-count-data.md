@@ -63,7 +63,7 @@ For all-cause deaths the median ratio is 4.728. It ranges from 1.432 to 35.58 in
 
 ### Models for overdispersed counts
 
-Methods that assume Poisson variance understate standard errors, and the confidence intervals for rates from [[rates-in-public-health|Rates in Public Health]] become too narrow. Three remedies are common:
+Methods that assume Poisson variance understate standard errors, and the confidence intervals for rates from [[crude-rates-and-their-precision|Crude Rates and Their Precision]] become too narrow. Three remedies are common:
 
 1. Model the variation in the rate directly, for example by giving each week of the year its own expected value. This is how excess deaths during an epidemic are measured.
 2. Scale the Poisson variance up by an estimated factor, the ratio of variance to mean.

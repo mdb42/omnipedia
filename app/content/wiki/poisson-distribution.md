@@ -78,7 +78,7 @@ $$\operatorname{Var}(X) = E[X(X-1)] + E[X] - (E[X])^2 = \lambda^2 + \lambda - \l
 
 The result agrees with the binomial it came from, whose variance $np(1 - p) = \lambda(1 - \lambda/n)$ tends to $\lambda$ as $n$ grows.
 
-**Example (the spread of a Poisson count).** A Poisson count with mean 100 typically falls about 10 from its mean, and one with mean 10,000 about 100, because the standard deviation is $\sqrt{\lambda}$. The relative spread, $1/\sqrt{\lambda}$, shrinks from 10% to 1%. That is why a rate based on many events is more precise than one based on few, whatever the size of the population. [[rates-in-public-health|Rates in Public Health]] turns this into the relative standard error $1/\sqrt{D}$ for $D$ deaths.
+**Example (the spread of a Poisson count).** A Poisson count with mean 100 typically falls about 10 from its mean, and one with mean 10,000 about 100, because the standard deviation is $\sqrt{\lambda}$. The relative spread, $1/\sqrt{\lambda}$, shrinks from 10% to 1%. That is why a rate based on many events is more precise than one based on few, whatever the size of the population. [[crude-rates-and-their-precision|Crude Rates and Their Precision]] turns this into the relative standard error $1/\sqrt{D}$ for $D$ deaths.
 
 Equality of mean and variance is the property that makes the Poisson model testable. Three kinds of count differ here:
 
@@ -108,7 +108,7 @@ $$P(X + Y = n) = \sum_{k=0}^{n} \frac{e^{-\lambda}\lambda^k}{k!}\cdot\frac{e^{-\
 
 by the binomial theorem. $\square$
 
-So deaths can be added across days, counties or age groups and remain Poisson, as long as the parts are independent. This is also what makes the indirect standardization of [[direct-and-indirect-standardization|Direct and Indirect Standardization]] work. The observed deaths in a study population, summed over age groups, form a single Poisson count to compare with its expected value.
+So deaths can be added across days, counties or age groups and remain Poisson, as long as the parts are independent. This is also what makes the method of [[indirect-standardization-and-the-standardized-mortality-ratio|Indirect Standardization and the Standardized Mortality Ratio]] work. The observed deaths in a study population, summed over age groups, form a single Poisson count to compare with its expected value.
 
 The result extends to any number of independent Poisson counts by adding them one at a time. Three counts are independent when $P(X_1 = a, X_2 = b, X_3 = c)$ is the product of the three separate probabilities for all values, and likewise for more. The sum of the first two is then independent of the third:
 
@@ -227,7 +227,7 @@ Fisher (1925; 2nd ed. 1928, §16) gave the test, still used, of whether a ratio 
 
 $$\chi^2 = \frac{\sum_{i=1}^{n}(x_i - \bar{x})^2}{\bar{x}} = \frac{(n - 1)s^2}{\bar{x}}.$$
 
-For true Poisson samples it is distributed approximately as chi-square with $n - 1$ degrees of freedom. That statement is Fisher's and is cited, not proved here. His reasoning: if the counts are Poisson, $\bar{x}$ estimates the variance as well as the mean. The statistic is then the familiar sum of squared deviations divided by the variance. That sum has the chi-square distribution for normal data, as [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]] shows (the same article defines the chi-square distribution), and approximately so for Poisson counts that are not too small. The simulation at the end of this section tests the approximation for larger counts, of the size used in [[overdispersion-in-count-data|Overdispersion in Count Data]].
+For true Poisson samples it is distributed approximately as chi-square with $n - 1$ degrees of freedom. That statement is Fisher's and is cited, not proved here. His reasoning: if the counts are Poisson, $\bar{x}$ estimates the variance as well as the mean. The statistic is then the familiar sum of squared deviations divided by the variance. That sum has the chi-square distribution for normal data, as [[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]] shows (the same article defines the chi-square distribution), and approximately so for Poisson counts that are not too small. The simulation at the end of this section tests the approximation for larger counts, of the size used in [[overdispersion-in-count-data|Overdispersion in Count Data]].
 
 - Values far above $n - 1$ indicate more variation than the Poisson allows (**overdispersion**).
 - Values far below it indicate less (**underdispersion**), as in a binomial with a large $p$ or counts more regular than chance.
@@ -260,7 +260,7 @@ The skewness $1/\sqrt{\lambda}$ measures how far from normal the count still is.
 | 25 | $X \le 15$ | 0.0223 | 0.0287 | $X \ge 35$ | 0.0338 | 0.0287 |
 | 122.67 | $X \le 100$ | 0.0201 | 0.0227 | $X \ge 145$ | 0.0267 | 0.0244 |
 
-The normal curve, being symmetric, puts equal probability in both tails. The Poisson puts more in the upper tail at every $\lambda$; even at $\lambda = 122.67$ the two tails differ by a third. This is why the exact Poisson limits of [[rates-in-public-health|Rates in Public Health]], built from the gamma distribution, are preferred for counts below about 100, and they are what NCHS uses, as that article documents from the NCHS report it cites.
+The normal curve, being symmetric, puts equal probability in both tails. The Poisson puts more in the upper tail at every $\lambda$; even at $\lambda = 122.67$ the two tails differ by a third. This is why the exact Poisson limits of [[crude-rates-and-their-precision|Crude Rates and Their Precision]], built from the gamma distribution, are preferred for counts below about 100, and they are what NCHS uses, as that article documents from the NCHS report it cites.
 
 ## Worked problems
 

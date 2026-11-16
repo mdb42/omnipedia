@@ -215,7 +215,7 @@ so the probability is $\Phi(-0.618) - \Phi(-4.372) = 0.268 - 0.000006 = 0.268$. 
 
 A confidence interval is point estimate plus or minus margin of error, and it comes from turning around a probability statement about a pivot. Its confidence level is a promise about the method: across many samples, that share of intervals will contain the true mean. The NHANES simulations confirmed the promise when the assumptions hold, showed what one interval cannot tell us, and showed that no margin of error protects against sampling the wrong population.
 
-One assumption remains unrealistic: we treated $\sigma$ as known. Replacing it with the sample standard deviation looks like a small step, but for small samples it quietly breaks the 95%. Repairing it is what Student did in 1908, and it is the subject of the next article, [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean: z and t]].
+One assumption remains unrealistic: we treated $\sigma$ as known. Replacing it with the sample standard deviation looks like a small step, but for small samples it quietly breaks the 95%. Repairing it is what Student did in 1908, and it is the subject of the next two articles: [[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]] proves the theorem his repair rests on, and [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean: z and t]] builds the interval from it.
 
 ## In Python
 

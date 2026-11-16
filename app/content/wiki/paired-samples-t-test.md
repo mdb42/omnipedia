@@ -34,7 +34,7 @@ Here is the idea in one sentence. A difference between two measurements on the s
 
 $$\operatorname{Var}(D) = E\big[(X_1 - \mu_1)^2\big] + E\big[(X_2 - \mu_2)^2\big] - 2E\big[(X_1 - \mu_1)(X_2 - \mu_2)\big] = \operatorname{Var}(X_1) + \operatorname{Var}(X_2) - 2\operatorname{Cov}(X_1, X_2).$$
 
-This is the rule for the variance of a sum, proved in [[binomial-distribution|The Binomial Distribution]], applied to $X_1 + (-X_2)$. The correlation is defined as $\rho = \operatorname{Cov}(X_1, X_2)/(\sigma_1\sigma_2)$, so
+This is the rule for the variance of a sum, proved in [[random-variables-expectation-and-variance|Random Variables, Expectation and Variance]], applied to $X_1 + (-X_2)$. The correlation is defined as $\rho = \operatorname{Cov}(X_1, X_2)/(\sigma_1\sigma_2)$, so
 
 $$\operatorname{Var}(D) = \sigma_1^2 + \sigma_2^2 - 2\rho\,\sigma_1\sigma_2.$$
 
@@ -278,7 +278,7 @@ For a general threshold $\delta_0$, the test rejects when $(1.580 - \delta_0)/0.
 
 A paired design turns a comparison of two means into a one-sample problem on the differences. The variance of a difference, $\sigma_1^2 + \sigma_2^2 - 2\rho\sigma_1\sigma_2$, shows that the gain comes entirely from the correlation within pairs. On Student's data that correlation, 0.80, cut the standard error by a factor of 2.18 and turned $p = 0.079$ into $p = 0.0028$. On repeated blood pressure readings, ignoring the pairing left a test that almost never rejected. Pairing loses only when the correlation is near zero, below about 0.11 for ten pairs. The number of pairs a paired study needs, and how much smaller it is than a parallel-group study, is worked out in [[sample-size-for-comparing-two-means|Sample Size for Comparing Two Means]].
 
-Many comparisons cannot be paired at all: men and women, or patients randomized to one drug or the other. Without a correlation to remove, the variation in both groups enters the standard error. [[two-sample-t-test|The Two-Sample t-Test: Pooled and Welch]] builds the test for that case, and [[welch-t-test|Welch's t-Test and Unequal Variances]] gives Welch's version for groups that vary by different amounts.
+Many comparisons cannot be paired at all: men and women, or patients randomized to one drug or the other. Without a correlation to remove, the variation in both groups enters the standard error. [[two-sample-t-test|The Two-Sample t-Test]] builds the test for that case, and [[welch-t-test|Welch's t-Test and Unequal Variances]] gives Welch's version for groups that vary by different amounts.
 
 ## In Python
 

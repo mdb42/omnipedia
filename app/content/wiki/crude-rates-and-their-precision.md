@@ -157,7 +157,7 @@ $$z = \frac{1{,}258.4 - 847.3}{\sqrt{9.58^2 + 10.75^2}} = 28.6.$$
 
 The 95% interval for the difference is (382.9, 439.4) per 100,000.
 
-The **rate ratio** $R_1/R_2 = 1.485$ is usually analyzed on the log scale, where its standard error has a simple approximate form. The approximation is the delta method, a first-order Taylor expansion, which [[relative-risk-and-odds-ratio|Relative Risk and the Odds Ratio]] sets out in general. Here it runs as follows. The log of a rate is $\log R = \log D - \log N$, and $N$ is a constant. Near its mean $\mu$, $\log D \approx \log \mu + (D - \mu)/\mu$, so $\operatorname{Var}(\log D) \approx \operatorname{Var}(D)/\mu^2 = \mu/\mu^2 = 1/\mu$, estimated by $1/D$. The log of the ratio is $\log R_1 - \log R_2$, a difference of independent quantities, so the variances add:
+The **rate ratio** $R_1/R_2 = 1.485$ is usually analyzed on the log scale, where its standard error has a simple approximate form. The approximation is the delta method, a first-order Taylor expansion, which [[intervals-and-adjustment-for-relative-risk-and-odds-ratio|Intervals and Adjustment for Relative Risks and Odds Ratios]] sets out in general. Here it runs as follows. The log of a rate is $\log R = \log D - \log N$, and $N$ is a constant. Near its mean $\mu$, $\log D \approx \log \mu + (D - \mu)/\mu$, so $\operatorname{Var}(\log D) \approx \operatorname{Var}(D)/\mu^2 = \mu/\mu^2 = 1/\mu$, estimated by $1/D$. The log of the ratio is $\log R_1 - \log R_2$, a difference of independent quantities, so the variances add:
 
 $$\operatorname{SE}(\log(R_1/R_2)) = \sqrt{\frac{1}{D_1} + \frac{1}{D_2}} = \sqrt{\frac{1}{17{,}269} + \frac{1}{6{,}208}} = 0.0148,$$
 

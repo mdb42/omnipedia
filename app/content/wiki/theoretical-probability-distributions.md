@@ -43,8 +43,8 @@ Every number comes from a script in the repository.
 This unit builds on earlier ones and leads into the rest of the course.
 
 - It uses [[rules-of-probability|The Rules of Probability]] and [[conditional-probability-and-total-probability|Conditional Probability and the Law of Total Probability]].
-- It uses the means, standard deviations, z-scores and empirical rule of [[measures-of-center-and-spread|Measures of Center and Spread]].
-- The Poisson model underlies the confidence intervals for rates in [[rates-in-public-health|Rates in Public Health]] and [[direct-and-indirect-standardization|Direct and Indirect Standardization]].
+- It uses the means and standard deviations of [[measures-of-center-and-spread|Measures of Center and Spread]], and the z-scores and empirical rule of [[standard-scores-chebyshevs-inequality-and-grouped-data|Standard Scores, Chebyshev's Inequality and Grouped Data]].
+- The Poisson model underlies the confidence intervals for rates in [[crude-rates-and-their-precision|Crude Rates and Their Precision]], [[direct-and-indirect-standardization|Direct Standardization]] and [[indirect-standardization-and-the-standardized-mortality-ratio|Indirect Standardization and the Standardized Mortality Ratio]].
 - The next unit, [[sampling-distributions|Sampling Distributions]], turns from the distribution of one observation to the distribution of a sample mean. It begins with [[sampling-distribution-of-the-mean|The Sampling Distribution of the Mean]].
 - The normal approximation to the binomial, with the sample proportion's standard error, is developed in [[normal-approximation-to-the-binomial|The Normal Approximation to the Binomial]], at the start of [[inference-on-proportions|Inference on Proportions]].
 - The information retrieval wiki uses the same distributions. [[probability-for-information-retrieval|Probability for Information Retrieval]] uses random variables for ranking documents. Its [[two-poisson-model|2-Poisson Model]] meets overdispersion in word counts, and [[crawl-freshness|Crawl Freshness]] models changes to web pages as a Poisson process.

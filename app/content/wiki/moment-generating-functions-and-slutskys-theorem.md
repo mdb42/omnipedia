@@ -27,7 +27,7 @@ $$P\big(\lvert \bar{X}_n - \mu\rvert \ge \varepsilon\big) \le \frac{\sigma^2}{n\
 
 The idea: the variance of the mean, $\sigma^2/n$, goes to zero, and a variable with a small variance is rarely far from its mean.
 
-*Proof.* The second half of the idea is **Chebyshev's inequality**: a random variable $W$ with mean $m$ and variance $v$ satisfies $P(\lvert W - m\rvert \ge \varepsilon) \le v/\varepsilon^2$. ([[measures-of-center-and-spread|Measures of Center and Spread]] proves it for a list of values; the proof for a random variable is the same idea.) Let $I$ be the indicator of the event $\lvert W - m\rvert \ge \varepsilon$, equal to 1 when the event occurs and 0 otherwise. Then $(W - m)^2 \ge \varepsilon^2 I$ always: when the event occurs the left side is at least $\varepsilon^2$, and when it does not the right side is 0. The difference $(W - m)^2 - \varepsilon^2 I$ is a variable that is never negative, so its expected value is not negative, and by linearity
+*Proof.* The second half of the idea is **Chebyshev's inequality**: a random variable $W$ with mean $m$ and variance $v$ satisfies $P(\lvert W - m\rvert \ge \varepsilon) \le v/\varepsilon^2$. ([[standard-scores-chebyshevs-inequality-and-grouped-data|Standard Scores, Chebyshev's Inequality and Grouped Data]] proves it for a list of values; the proof for a random variable is the same idea.) Let $I$ be the indicator of the event $\lvert W - m\rvert \ge \varepsilon$, equal to 1 when the event occurs and 0 otherwise. Then $(W - m)^2 \ge \varepsilon^2 I$ always: when the event occurs the left side is at least $\varepsilon^2$, and when it does not the right side is 0. The difference $(W - m)^2 - \varepsilon^2 I$ is a variable that is never negative, so its expected value is not negative, and by linearity
 
 $$v = E\big[(W - m)^2\big] \ \ge\ \varepsilon^2 E[I] = \varepsilon^2\,P(\lvert W - m\rvert \ge \varepsilon).$$
 
@@ -107,7 +107,7 @@ The theorem standardizes the mean with the true $\sigma$. In practice $\sigma$ i
 
 $$T_n = \frac{\bar{X}_n - \mu}{s_n/\sqrt{n}} = Z_n \cdot \frac{\sigma}{s_n},$$
 
-where $s_n$ is the sample standard deviation and $Z_n$ the standardized mean of the theorem. For small samples its distribution is not normal: for a normal population it is Student's $t$ ([[confidence-intervals-for-a-mean|Confidence Intervals for a Mean: z and t]]). For large samples it has the same normal limit as $Z_n$. The reason is that the factor $\sigma/s_n$ settles at 1, and a factor that settles at 1 does not change a limit in distribution. The second half of that sentence is a theorem.
+where $s_n$ is the sample standard deviation and $Z_n$ the standardized mean of the theorem. For small samples its distribution is not normal: for a normal population it is Student's $t$ ([[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]]). For large samples it has the same normal limit as $Z_n$. The reason is that the factor $\sigma/s_n$ settles at 1, and a factor that settles at 1 does not change a limit in distribution. The second half of that sentence is a theorem.
 
 **Theorem (Slutsky).** Let $Z_n$ be random variables whose distribution functions converge to that of $Z$ at every point where the latter is continuous, and let $A_n$ and $B_n$ be random variables that converge in probability to constants $a$ and $b$. Then the distribution function of $A_nZ_n + B_n$ converges to that of $aZ + b$ at every point where the latter is continuous.
 

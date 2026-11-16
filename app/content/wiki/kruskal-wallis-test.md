@@ -62,7 +62,7 @@ Large values of $H$ mean that the groups occupy different parts of the joint ran
 
 ### The chi-squared approximation
 
-Here is the idea: $H$ is a weighted sum of squared standardized mean ranks, and such a sum is approximately [[confidence-intervals-for-a-mean|chi-squared]].
+Here is the idea: $H$ is a weighted sum of squared standardized mean ranks, and such a sum is approximately [[chi-squared-and-t-distributions|chi-squared]].
 
 **The formal version.** Write $Z_i$ for the standardized mean rank of group $i$. By the formula for $\operatorname{Var}(\bar{R}_i)$,
 

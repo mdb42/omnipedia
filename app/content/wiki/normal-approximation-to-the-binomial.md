@@ -54,7 +54,7 @@ Suppose the observations are independent with the same $p$. That holds exactly f
 
 $$P(X = x) = \binom{n}{x} p^x (1 - p)^{n - x}, \qquad x = 0, 1, \ldots, n,$$
 
-developed in [[binomial-distribution|The Binomial Distribution]]. Its mean and variance follow from the Bernoulli ones, since means add and variances of independent variables add:
+developed in [[binomial-distribution|The Binomial Distribution]]. Its mean and variance follow from the Bernoulli ones, since means add and variances of independent variables add ([[random-variables-expectation-and-variance|Random Variables, Expectation and Variance]] proves both rules):
 
 $$E[X] = np, \qquad \operatorname{Var}(X) = np(1 - p).$$
 
