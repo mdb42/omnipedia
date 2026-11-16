@@ -356,8 +356,59 @@ def part4():
     print_ranks(["X", "Y"], all_ranks(counts))
 
 
+def reference_pass():
+    print('\n== Reference pass (Nov 2026)')
+    # The overall scores behind Table V, as tabulated in the article.
+    shown = {  # level-1 runs, linear, exponential (3 dp), adaptive (4 dp), mean rank
+        "fastCAR": (747, 15808, "798.506", "1.8491", 1.00),
+        "HHcMOEA": (747, 15669, "783.750", "1.8321", 2.25),
+        "BCE-IBEA": (618, 15677, "712.945", "1.8253", 3.25),
+        "CVEA3": (619, 15660, "713.656", "1.8235", 3.50),
+        "KnEA": (595, 15506, "693.184", "1.8040", 5.75),
+        "AMPDEA": (571, 15608, "684.641", "1.8145", 6.00),
+        "AGE-II": (601, 15403, "685.916", "1.7918", 6.25),
+        "RSEA": (517, 15315, "632.783", "1.7763", 8.00),
+        "RVEA": (513, 15081, "619.665", "1.7487", 9.00),
+        "RPEA": (467, 14993, "579.953", "1.7347", 10.00),
+    }
+    lin, ex, ad = linear_scores(TABLE_IV), exponential_scores(TABLE_IV), adaptive_scores(TABLE_IV)
+    r = all_ranks(TABLE_IV)
+    assert TABLE_IV.shape == (10, 18) and all(r[k] == TABLE_V[k] for k in TABLE_V)
+    for i, n in enumerate(PAPER_ALGS):
+        mean_rank = np.mean([r[k][i] for k in ("Olympic", "Linear", "Expo", "Adaptive")])
+        got = (int(TABLE_IV[i, 0]), int(lin[i]), f"{ex[i]:.3f}", f"{ad[i]:.4f}", float(mean_rank))
+        assert got == shown[n], (n, got)
+        print(f"  {n:<9} level 1 {got[0]}, linear {got[1]}, exponential {got[2]}, adaptive {got[3]}, "
+              f"mean rank {got[4]:.2f}")
+    # Only one tie on level 1 (fastCAR and HHcMOEA), broken on level 2.
+    lv1 = TABLE_IV[:, 0].tolist()
+    assert sorted(lv1).count(747) == 2 and len(set(lv1)) == 9
+    i3 = [PAPER_ALGS.index(n) for n in ("BCE-IBEA", "HHcMOEA", "CVEA3")]
+    assert int(lin[i3].max() - lin[i3].min()) == 17
+    age, knea, amp = (PAPER_ALGS.index(n) for n in ("AGE-II", "KnEA", "AMPDEA"))
+    assert [int(TABLE_IV[i, 1:3].sum()) for i in (age, knea, amp)] == [186, 228, 263]
+    assert [int(TABLE_IV[i, 6:].sum()) for i in (age, knea, amp)] == [29, 23, 1]
+    r15 = all_ranks(FIG2_M15)
+    h = PAPER_ALGS.index("HHcMOEA")
+    assert r15["Olympic"][h] == 2 and r15["Linear"][h] == 6
+    # The small example: y2, y3, y4 are mutually non-dominated and dominated only by y1.
+    V = {name: (g, i) for _, name, g, i in SMALL_RUNS}
+    for a in ("y2", "y3", "y4"):
+        assert [b for b in V if b != a and dominates(np.array(V[b]), np.array(V[a]))] == ["y1"]
+    # Part 3: no Narrow run is dominated by another algorithm's run; levels 4 and 6.
+    _, scores, owner = simulate()
+    signs = np.array([-1.0 if lb else 1.0 for _, _, lb in INDICATORS])
+    mins = scores * signs
+    narrow = np.where(owner == 0)[0]
+    assert not any(dominates(mins[j], mins[i]) for i in narrow for j in np.where(owner != 0)[0])
+    counts = level_counts(nondominated_levels(mins), owner, len(ALGORITHMS))
+    assert counts[0].tolist() == [4, 6, 0, 0, 0, 0]
+    print("  all reference-pass assertions passed")
+
+
 if __name__ == "__main__":
     part1()
     part2()
     part3()
     part4()
+    reference_pass()

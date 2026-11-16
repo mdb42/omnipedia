@@ -94,5 +94,46 @@ def main():
     print("  M = 3, p = 2 points:", [tuple(float(v) for v in w) for w in das_dennis(3, 2)])
 
 
+def reference_pass():
+    print('\n== Reference pass (Nov 2026)')
+    from fractions import Fraction
+    from itertools import permutations, product
+    # E(n, 2) is the harmonic number.
+    for n in (1, 2, 5, 100):
+        assert abs(expected_maxima(n, 2) - sum(1 / k for k in range(1, n + 1))) < 1e-12
+    assert f"{expected_maxima(100, 2):.2f}" == "5.19" and f"{expected_maxima(100, 2) / 100:.3f}" == "0.052"
+
+    # The recursion against exact enumeration: dominance depends only on the m rank orders,
+    # each uniformly random and independent, so average over all tuples of m - 1 permutations
+    # (the first order can be fixed as the identity by relabelling the points).
+    def exact(n, m):
+        total, count = Fraction(0), 0
+        perms = list(permutations(range(n)))
+        for orders in product(perms, repeat=m - 1):
+            pts = [(i,) + tuple(o[i] for o in orders) for i in range(n)]
+            nd = sum(1 for p in pts
+                     if not any(all(a <= b for a, b in zip(q, p)) and q != p for q in pts))
+            total += nd
+            count += 1
+        return total / count
+
+    def rec(n, m):
+        if m == 1 or n == 1:
+            return Fraction(1)
+        return rec(n - 1, m) + rec(n, m - 1) / n
+
+    for n, m in [(2, 2), (3, 2), (4, 2), (5, 2), (2, 3), (3, 3), (4, 3), (3, 4)]:
+        assert exact(n, m) == rec(n, m), (n, m)
+        assert abs(float(rec(n, m)) - expected_maxima(n, m)) < 1e-12
+    print("  recursion E(n, m) equals exact enumeration for (n, m) up to (5, 2), (4, 3), (3, 4)")
+    # Reference-point counts quoted in the article, and the interior argument (p < M).
+    assert comb(14, 12) == 91 and comb(10, 6) == 210 and comb(12, 3) == 220
+    for M, p in [(3, 2), (5, 3), (10, 3), (10, 9)]:
+        assert int(np.all(das_dennis(M, p) > 0, axis=1).sum()) == 0
+    assert int(np.all(das_dennis(3, 12) > 0, axis=1).sum()) == 55
+    print("  all reference-pass assertions passed")
+
+
 if __name__ == "__main__":
     main()
+    reference_pass()

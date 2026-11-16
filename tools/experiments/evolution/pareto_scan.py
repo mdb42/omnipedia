@@ -122,5 +122,43 @@ def main():
     print(f"  the front point at 1 kg: d = {d1:.2f} mm, l = 200 mm, deflection {K:.4f} mm")
 
 
+def reference_pass():
+    print('\n== Reference pass (Nov 2026)')
+    from pareto_basics import RHO, P, E
+    l = 200.0
+    # The two lower bounds on d at l = 200 mm, with their intermediate values.
+    d3 = 32 * P * l / (math.pi * S_Y)
+    d4 = 64 * P * l ** 3 / (3 * E * math.pi * DELTA_MAX)
+    print(f"  stress limit: d^3 >= {d3:.1f} mm^3, d >= {d3 ** (1 / 3):.3f} mm")
+    print(f"  deflection limit: d^4 >= {d4:.0f} mm^4, d >= {d4 ** 0.25:.3f} mm")
+    assert f"{d3:.1f}" == "6790.6" and f"{d3 ** (1 / 3):.3f}" == "18.937"
+    assert f"{d4:.0f}" == "52488" and f"{d4 ** 0.25:.3f}" == "15.136"
+    assert abs(stress(d3 ** (1 / 3), l) - S_Y) < 1e-6
+    assert abs(deflection(d4 ** 0.25, l) - DELTA_MAX) < 1e-9
+    # The 1 kg beam: d^2 = 4 f1 / (rho pi l).
+    d2 = 4 * 1.0 / (RHO * math.pi * l)
+    print(f"  1 kg beam: d^2 = {d2:.1f} mm^2, d = {math.sqrt(d2):.2f} mm")
+    assert f"{d2:.1f}" == "816.2" and f"{math.sqrt(d2):.2f}" == "28.57"
+    assert abs(weight(math.sqrt(d2), l) - 1.0) < 1e-12
+    # Second derivative of the front f2 = K / f1^2 is 6 K / f1^4 > 0 (convex): numeric check.
+    K = 4 * math.pi * P * RHO ** 2 * l ** 5 / (3 * E)
+    f1 = np.linspace(0.4394, 3.0631, 2001)
+    assert (np.diff(K / f1 ** 2, 2) > 0).all()
+    # Every design on the edge l = 200 mm is non-dominated among a grid of feasible designs.
+    ds, ls = np.linspace(10, 50, 161), np.linspace(200, 1000, 161)
+    grid = [(weight(d, ll), deflection(d, ll)) for d in ds for ll in ls
+            if stress(d, ll) <= S_Y and deflection(d, ll) <= DELTA_MAX]
+    edge = [(weight(d, 200.0), deflection(d, 200.0)) for d in ds if d >= d3 ** (1 / 3)]
+    assert not any(dominates(q, p) for p in edge for q in grid)
+    print(f"  {len(edge)} edge designs (l = 200 mm): none dominated by any of {len(grid)} feasible grid designs")
+    # Values of g at its two minima.
+    g06, g02 = float(g_vec(np.array(0.6))), float(g_vec(np.array(0.2)))
+    print(f"  g(0.6) = {g06:.4f}, g(0.2) = {g02:.4f}, 0.8 / e = {0.8 / math.e:.4f}")
+    assert f"{g06:.4f}" == "1.2000" and f"{g02:.4f}" == "0.7057" and f"{0.8 / math.e:.4f}" == "0.2943"
+    assert f"{2000 * 0.0066:.1f}" == "13.2"
+    print("  all reference-pass assertions passed")
+
+
 if __name__ == "__main__":
     main()
+    reference_pass()

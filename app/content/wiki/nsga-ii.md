@@ -11,12 +11,12 @@ Nine candidate designs have been evaluated on two objectives to be minimized, sa
 |---|---|---|---|---|---|---|---|---|---|
 | $(f_1, f_2)$ | (1, 8) | (2, 5) | (4, 4) | (6, 2) | (9, 1) | (3, 7) | (5, 5) | (7, 3) | (8, 6) |
 
-Only seven may survive into the next generation, so which seven? A single-objective algorithm would sort by fitness and keep the top seven, but here no single order exists. B is better than F in both objectives, so F should rank below B. But A and E are each best in one objective and cannot be compared at all. A multi-objective [[genetic-algorithms|genetic algorithm]] has to answer two questions to make the choice:
+Only seven may survive into the next generation. A single-objective algorithm would sort by fitness and keep the top seven, but here no single order exists. B is better than F in both objectives, so F should rank below B. But A and E are each best in one objective and cannot be compared at all. A multi-objective [[genetic-algorithms|genetic algorithm]] has to answer two questions to make the choice:
 
 - which designs are closest to the [[pareto-dominance|Pareto front]];
 - among designs that are equally close, which ones keep the population spread along it.
 
-**NSGA-II** (Deb, Pratap, Agarwal and Meyarivan, 2002) answers the first question with non-dominated sorting and the second with a crowding distance. It keeps the best designs found so far by choosing survivors from parents and offspring together. It became one of the most widely used [[multi-objective-evolutionary-algorithms|multi-objective evolutionary algorithms]], and this article specifies it fully.
+**NSGA-II** (Deb, Pratap, Agarwal and Meyarivan, 2002) answers the first question with non-dominated sorting and the second with a crowding distance. It keeps the best designs found so far by choosing survivors from parents and offspring together. Of the nine designs it keeps A, B, C, D, E, F and H, as worked out below. It became one of the most widely used [[multi-objective-evolutionary-algorithms|multi-objective evolutionary algorithms]], and this article specifies it fully.
 
 Here is the route. First we see what the original NSGA lacked. Then we build the algorithm on the nine designs: sorting, crowding, and the main loop. Next we trace one real generation on ZDT1, a test problem from [[weighted-sum-and-epsilon-constraint|weighted sums and the ε-constraint method]], and add constraints. Finally we reproduce the paper's experiments, where a detail the paper never mentions decides the outcome. The article assumes [[pareto-dominance|Pareto dominance]].
 
@@ -67,9 +67,9 @@ The whole procedure fits in one table. The columns $n_p$ and $S_p$ are the resul
 
 Two checks are worth making when tracing the procedure by hand. First, the column $n_p$ sums to the total length of the sets $S_p$, here 9, since each domination relation is counted once from each end. Second, a count reaches zero exactly when the last of the point's dominators has been placed.
 
-**Check your understanding.** Three of I's five dominators, B, C and D, are on the first front. Why does I not join the second front?
+**Example (why I is on the third front).** I does not join the second front, although three of its five dominators, B, C and D, are on the first. Its other two dominators, G and H, are on the second front, and I's count reaches zero only after they are processed.
 
-Because its other two dominators, G and H, are on the second front, and I's count reaches zero only after they are processed. A point's front is one more than the largest front among its dominators. That rule is a useful definition of rank in its own right. It also shows why the fronts are layers: a point on front $k$ is dominated by some point on front $k - 1$, but never by a point on front $k$ or later.
+The same holds for every point: a dominated point's front is one more than the largest front among its dominators. Step 3 lowers $n_q$ once for each dominator $p$ of $q$, at the moment $p$'s front is processed, and at no other time. So $n_q$ reaches zero while the front that holds the last of $q$'s dominators is being processed. If that front is $\mathcal{F}_k$, then $q$ is put in $\mathcal{F}_{k+1}$. That rule is a useful definition of rank in its own right. It also shows why the fronts are layers: a point on front $k \ge 2$ is dominated by some point on front $k - 1$, and never by a point on front $k$ or later, since all of its dominators lie on fronts 1 to $k - 1$.
 
 ## Crowding distance
 
@@ -88,9 +88,7 @@ In the example, the first front spans 8 units of $f_1$ (1 to 9) and 7 units of $
 
 $$d_B = \frac{4 - 1}{8} + \frac{8 - 4}{7} = 0.375 + 0.5714 = 0.9464.$$
 
-**Check your understanding.** Compute $d_C$. Its neighbors are B and D in both objectives.
-
-$d_C = (6 - 2)/8 + (5 - 2)/7 = 4/8 + 3/7 = 0.9286$. Likewise $d_D = 5/8 + 3/7 = 1.0536$. In the second front, which spans 4 units in each objective, F and H are boundary points, and $d_G = 4/4 + 4/4 = 2$.
+**Example (the other interior points).** C's neighbors are B and D in both objectives, so $d_C = (6 - 2)/8 + (5 - 2)/7 = 4/8 + 3/7 = 0.9286$. D's neighbors are C and E, so $d_D = (9 - 4)/8 + (4 - 1)/7 = 5/8 + 3/7 = 1.0536$. In the second front, which spans 4 units in each objective, F and H are boundary points, and $d_G = 4/4 + 4/4 = 2$.
 
 ## The crowded-comparison operator
 
@@ -116,15 +114,13 @@ Sorting dominates the cost of a generation, $O(M(2N)^2) = O(MN^2)$. The sorting 
 
 **Back to the nine designs, with $N = 7$.** The first front's five members fit ($5 \le 7$). The second front does not ($5 + 3 > 7$), so it is cut to two members by crowding distance.
 
-**Check your understanding.** G has a crowding distance of 2, the largest finite distance of all nine designs. Does it survive?
-
-It does not, because F and H have infinite distance. G is rejected although neither F nor H dominates it, because it lies between the two solutions that hold the front's extremes. The script `tools/experiments/evolution/nsga2.py` in the site repository prints all of these counts, fronts and distances, and the survivors: A, B, C, D, E, F and H.
+**Example (the largest finite distance does not save G).** G does not survive, although its crowding distance of 2 is the largest finite distance of all nine designs. F and H have infinite distance and take the two places. G is rejected although neither F nor H dominates it, because it lies between the two solutions that hold the front's extremes. The script `tools/experiments/evolution/nsga2.py` in the site repository prints all of these counts, fronts and distances, and the survivors: A, B, C, D, E, F and H.
 
 {{figure: sorting-example.svg | The nine designs. Left: the three fronts, each drawn as the boundary of the region its members dominate; notice that every point on a later front lies inside the region dominated by an earlier one. Right: the crowding cuboids (dashed) of the interior points of fronts 1 and 2, with each point's crowding distance, and the survivors for N = 7 filled. G's cuboid spans the whole second front, giving it the largest finite distance of all, yet it is rejected, because F and H are the front's boundary points and their infinite distance always wins.}}
 
 ### How strong is the elitism?
 
-Because parents compete with their offspring, a solution that is non-dominated in $R_t$ can leave the population only if at least $N$ other members of $R_t$ are also non-dominated. That is the elitism NSGA had lacked.
+Because parents compete with their offspring, a solution that is non-dominated in $R_t$ can leave the population only if at least $N$ other members of $R_t$ are also non-dominated. With fewer, the first front has at most $N$ members and step 3 admits all of it. That is the elitism NSGA had lacked.
 
 It is easy to read this as "a non-dominated solution, once found, is never lost", but that is too strong. The guarantee is only that a non-dominated solution is never displaced by a dominated one. When the first front alone holds more than $N$ members, crowding removes some non-dominated solutions, and nothing remembers them.
 
@@ -162,9 +158,7 @@ Values are rounded to three decimals. The two extremes survive as always, and c,
 
 {{figure: one-generation.svg | The first survivor selection of a run with N = 10 on ZDT1. Left: the 20 members of R0, parents as circles and offspring as triangles, sorted into four fronts, each drawn with its own color and line style. Right: P1, with rejected members hollow and the crowding distances of the second front's members labeled. Notice that all seven first-front members survive, and three of the six second-front members join them.}}
 
-**Check your understanding.** Several offspring share their $f_1$ value exactly with a parent, m with h for example. Why?
-
-In ZDT problems $f_1 = x_1$, and a child keeps its parent's $x_1$ unless that variable is crossed or mutated. Crossing happens with probability $0.9 \times 0.5$, and mutation with probability $1/30$. Such a child differs from its parent only in $f_2$, so it either dominates the parent or is dominated by it. That is why parents and offspring so often land on adjacent fronts at the same $f_1$, as on the left of the figure.
+**Example (offspring that share $f_1$ with a parent).** Several offspring share their $f_1$ value exactly with a parent, m with h for example, because in ZDT problems $f_1 = x_1$, and a child keeps its parent's $x_1$ unless that variable is crossed or mutated. Crossing happens with probability $0.9 \times 0.5$, and mutation with probability $1/30$. Such a child differs from its parent only in $f_2$. Unless the two $f_2$ values are equal as well, it either dominates the parent or is dominated by it. That is why parents and offspring so often land on adjacent fronts at the same $f_1$, as on the left of the figure.
 
 ## Constrained domination
 
@@ -202,7 +196,7 @@ A perfectly even set that reaches both extremes scores 0. NSGA-II achieved the b
 
 ## A reproduction on ZDT1, ZDT2 and ZDT3
 
-Do the paper's settings reproduce its results? The script `tools/experiments/evolution/nsga2.py` implements NSGA-II in numpy, exactly as specified above. It runs it with the paper's settings on three problems with $n = 30$ variables in $[0, 1]$, defined by $f_1(x) = x_1$, $g(x) = 1 + 9 \sum_{i=2}^{n} x_i / (n - 1)$ and
+This section runs the paper's settings and compares the outcome with the paper's tables. The outcome depends on a detail of the crossover operator that the settings do not fix. The script `tools/experiments/evolution/nsga2.py` implements NSGA-II in numpy, exactly as specified above. It runs it with the paper's settings on three problems with $n = 30$ variables in $[0, 1]$, defined by $f_1(x) = x_1$, $g(x) = 1 + 9 \sum_{i=2}^{n} x_i / (n - 1)$ and
 
 - ZDT1: $f_2 = g \left(1 - \sqrt{f_1 / g}\right)$, a convex front;
 - ZDT2: $f_2 = g \left(1 - (f_1 / g)^2\right)$, a non-convex front;
@@ -233,9 +227,7 @@ With the reference operators, median (and interquartile range) over 30 runs:
 
 These values are close to what 100 points can achieve. As a yardstick, the script measures an ideal set, 100 points on the true front spaced evenly by arc length. On ZDT1 that set has IGD 0.00373 and HV 0.87203, against the front's 0.8766; the remaining hypervolume lies in the gaps between the points. Every run of every problem ended with all 100 members in the first front.
 
-**Check your understanding.** Suppose the textbook formulas replace the reference operators, with the same distribution indices and probabilities. Should the results be about as good?
-
-They were much worse, as the next table shows:
+**Example (the textbook operators with the same settings).** When the textbook formulas replace the reference operators, with the same distribution indices and probabilities, the results are much worse, unless each crossed variable's two values are also assigned to the children in random order:
 
 | Operators | Problem | HV | GD | IGD | $\Delta$ |
 |---|---|---|---|---|---|
@@ -272,7 +264,7 @@ The three variants start from the same random populations, so they agree at gene
 
 Adding only the exchange closed the whole gap. The basic operators with exchange did as well as the reference operators, slightly better in GD. So on these problems the bounded form of the distributions was not needed to reach the reference results, and the random assignment of values to children was.
 
-A likely explanation runs as follows.
+The experiment establishes that the exchange makes the difference on these three problems. It does not establish why. A likely explanation runs as follows.
 
 - **Without the exchange**, SBX with $\eta_c = 20$ makes children that are near-copies of their parents. Each variable moves only slightly toward or away from the other parent's value. Progress toward $g = 1$ then falls largely to mutation, which changes about one variable per child.
 - **With the exchange**, each child takes about half of its crossed variables from the other parent's side, a recombination much like uniform crossover. Good values of different variables, found in different individuals, can then be combined. The ZDT functions reward this, since $g$ is a sum over separate variables.
@@ -311,7 +303,7 @@ Other open issues are those of the whole family. The result is a set, and how go
 
 NSGA-II turns a vector of objectives into selection decisions with two numbers per solution. Rank, from fast non-dominated sorting in $O(MN^2)$, says how close a solution is to the front. Crowding distance says how much room it has there, and boundary points always win. Choosing survivors from parents and offspring together keeps every non-dominated solution unless the first front overflows. With the paper's settings, the reference operators brought 100 points within a median GD of 0.00124 or less of all three ZDT fronts. An unmentioned crossover detail decided whether they got there.
 
-NSGA-II was neither the first nor the last answer to its two questions. How did earlier algorithms assign fitness, what did later ones change, and how does NSGA-III cope with many objectives? Those are the subjects of [[multi-objective-evolutionary-algorithms|multi-objective evolutionary algorithms]].
+NSGA-II was neither the first nor the last answer to its two questions. The next article, [[multi-objective-evolutionary-algorithms|multi-objective evolutionary algorithms]], describes how earlier algorithms assigned fitness and what later ones changed. It shows that their rules can discard different designs from the same front, and that NSGA-III copes with many objectives by replacing the crowding distance with reference points.
 
 ## References
 

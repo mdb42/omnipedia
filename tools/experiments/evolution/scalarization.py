@@ -113,5 +113,56 @@ def main():
           + ", ".join(f"{v:.4f}" for v in ((1 - w) / (2 * w)) ** 2))
 
 
+def reference_pass():
+    print('\n== Reference pass (Nov 2026)')
+    # Convex front: the point with sqrt(f1) = t is the weighted-sum minimizer for w = 1/(1 + 2t).
+    for t in (0.1, 0.25, 0.5, 0.75, 1.0):
+        w = 1 / (1 + 2 * t)
+        f1, _, tie = solve("ZDT1", "weighted sum", w)
+        assert tie is None and abs(f1 - t * t) < 2e-6, (t, f1)
+    assert solve("ZDT1", "weighted sum", 1.0)[0] == 0.0
+    assert abs(1 / (1 + 2 * 0.5) - 0.5) < 1e-15 and abs(1 / (1 + 2 * 1.0) - 1 / 3) < 1e-15
+    # 101 weights: the endpoint gets w < 1/3 (34 weights), the first tenth gets w > 0.6126 (39).
+    cut = 1 / (1 + 2 * np.sqrt(0.1))
+    ws = np.arange(101) / 100
+    f1s = np.array([solve("ZDT1", "weighted sum", w)[0] for w in ws])
+    print(f"  1/(1 + 2 sqrt 0.1) = {cut:.4f}; weights below 1/3: {(ws < 1 / 3).sum()}; "
+          f"weights above the cut: {(ws > cut).sum()}")
+    assert f"{cut:.4f}" == "0.6126"
+    assert (ws < 1 / 3).sum() == 34 == (f1s > 1 - 1e-9).sum()
+    assert (ws > cut).sum() == 39 == (f1s < 0.1).sum() and ws[ws > cut].min() == 0.62
+    assert ((f1s >= 0.5) & (f1s < 1 - 1e-9)).sum() == 8 and ((f1s >= 0.1) & (f1s < 0.5)).sum() == 20
+    # Nonconvex front: every interior point (t, 1 - t^2) has a chord point strictly below-left.
+    for t in np.linspace(0.001, 0.999, 999):
+        d = t * (1 - t) / 2
+        q = (t - d, 1 - t + d)
+        lam = 1 - t + d
+        assert 0 < lam < 1 and q[0] < t and q[1] < 1 - t * t
+        for w in np.linspace(0, 1, 101):
+            assert min(w * 0 + (1 - w) * 1, w * 1 + (1 - w) * 0) < w * t + (1 - w) * (1 - t * t)
+    assert 0.7 * 0 + 0.3 * 1 == 0.3 and 0.7 * 1 + 0.3 * 0 == 0.7
+    # The reflection (f1, f2) -> (1 - f2, 1 - f1) maps the ZDT1 front onto the ZDT2 front.
+    a = np.linspace(0, 1, 1001)
+    r1, r2 = 1 - FRONTS["ZDT1"](a), 1 - a
+    assert np.allclose(r2, FRONTS["ZDT2"](r1))
+    t = (np.sqrt(5) - 1) / 2
+    phi = (1 + np.sqrt(5)) / 2
+    assert abs(t - 1 / phi) < 1e-15 and abs(t * t - 1 / phi ** 2) < 1e-15
+    assert f"{1 - t * t:.4f}" == "0.6180" and f"{t * t:.4f}" == "0.3820"
+    # f2 increases with g for fixed x1 (both problems), so scalarized minimizers have g = 1.
+    g = np.linspace(1.0, 10.0, 901)
+    for x1 in np.linspace(0, 1, 101):
+        assert (np.diff(g * (1 - np.sqrt(x1 / g))) > 0).all()
+        assert (np.diff(g * (1 - (x1 / g) ** 2)) > 0).all()
+    # Tchebycheff with positive weights: the minimizer is where w f1 = (1 - w) f2 on the front.
+    for name in FRONTS:
+        f2 = FRONTS[name](X1)
+        for w in (0.2, 0.5, 0.8):
+            i = int(np.argmin(np.maximum(w * X1, (1 - w) * f2)))
+            assert abs(w * X1[i] - (1 - w) * f2[i]) < 1e-5
+    print("  all reference-pass assertions passed")
+
+
 if __name__ == "__main__":
     main()
+    reference_pass()
