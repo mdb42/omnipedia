@@ -176,3 +176,19 @@ assert all(b * d != 0 and (a * d + b * c) * b2 * d2 == (a2 * d2 + b2 * c2) * b *
            for (a, b) in _pairs[::7] for (a2, b2) in _pairs[::5] if a * b2 == b * a2
            for (c, d) in _pairs[::11] for (c2, d2) in _pairs[::3] if c * d2 == d * c2)
 print('sum and product of fractions land in S and are well defined on a sample of pairs: True')
+
+# Applied from the independent review (Nov 2026)
+_rel21 = lambda p, q: (p[0] * q[1] - p[1] * q[0]) % 21 == 0
+assert _rel21((1, 1), (7, 7)) and _rel21((7, 7), (1, 4)) and not _rel21((1, 1), (1, 4)) and 7 * 4 % 21 == 7
+print('cross-multiplication over Z_21: (1,1) ~ (7,7), (7,7) ~ (1,4), but not (1,1) ~ (1,4): True')
+assert 1001 == 38 * 26 + 13 and 38 == 13 * 2 + 12 and 13 == 12 * 1 + 1 and 12 == 1 * 12 + 0 and _gcd(1001, 38) == 1
+print('gcd(1001, 38) = 1 by the Euclidean algorithm: True')
+_fig = [(a, b) for a in range(-6, 7) for b in range(1, 7)]
+_reduced = lambda a, b: (a // _gcd(a, b), b // _gcd(a, b))
+assert all(_reduced(a, b) in _fig for (a, b) in _fig)
+assert len(_fig) == 78 and len({_reduced(a, b) for (a, b) in _fig}) == 47 == sum(1 for (a, b) in _fig if _gcd(a, b) == 1)
+print('figure: 78 pairs, every reduced pair is in the figure, 47 classes = 47 reduced pairs: True')
+import math as _m2
+assert all(abs(_m2.cos(_m2.radians(t)) - 1) > 1e-9 for t in range(-1080, 1081) if t % 360)
+assert all(abs(_m2.cos(_m2.radians(t)) - 1) < 1e-12 for t in range(-1080, 1081, 360))
+print('cos(t degrees) = 1 only at multiples of 360, for integer t in [-1080, 1080]: True')

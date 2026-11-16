@@ -255,7 +255,7 @@ The solutions are exactly the integers $x$ with $x \equiv 3 \pmod 7$ or $x \equi
 
 An integer is congruent to 0 modulo 7 exactly when its remainder is 0. That happens only for $r = 3$ and $r = 4$. So $x$ is a solution exactly when its remainder on division by 7 is 3 or 4. $\blacksquare$
 
-Two remarks. First, the work can be shortened before the table is made. Since $-7x \equiv 0$ and $12 \equiv 5 \pmod 7$, the rules for sums give $f(x) \equiv x^2 + 5 \pmod 7$. Adding 2 or subtracting 2 on both sides, and using $7 \equiv 0$, shows that $x^2 + 5 \equiv 0$ exactly when $x^2 \equiv 2 \pmod 7$. The squares of $0, 1, \ldots, 6$ leave the remainders $0, 1, 4, 2, 2, 4, 1$, and the remainder 2 occurs at 3 and 4 only.
+Two remarks. First, the work can be shortened before the table is made. Since $-7x \equiv 0$ and $12 \equiv 5 \pmod 7$, the rules for sums give $f(x) \equiv x^2 + 5 \pmod 7$. Subtracting 5 from both sides, and using $-5 \equiv 2 \pmod 7$, shows that $x^2 + 5 \equiv 0$ exactly when $x^2 \equiv 2 \pmod 7$. The squares of $0, 1, \ldots, 6$ leave the remainders $0, 1, 4, 2, 2, 4, 1$, and the remainder 2 occurs at 3 and 4 only.
 
 Second, the factorization $f(x) = (x - 3)(x - 4)$ shows at once that 3 and 4 are solutions, but by itself it does not show that there are no others. Modulo a composite number a product can be congruent to 0 when neither factor is: $6 \cdot 3 = 18 \equiv 0 \pmod{18}$. Modulo a prime such as 7 that cannot happen, which is proved in [[units-and-zero-divisors-in-zn]]. The table needs no such result.
 

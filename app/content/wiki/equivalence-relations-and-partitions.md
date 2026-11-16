@@ -47,7 +47,7 @@ Equality is the model. Everything equals itself, equality reads the same in both
 
 The opening table is this example with $S = \{1, \ldots, 12\}$ and $f(n)$ the number of positive divisors of $n$. Sorting the integers by their remainder on division by 7 is another, with $f(a)$ the remainder. That relation is [[congruence-modulo-n|congruence modulo 7]].
 
-Many relations that look different are of this kind once the right function is found. Two angles, measured in degrees, are equivalent when they differ by a multiple of $360$. That happens exactly when they have the same cosine and the same sine, so the function is "the point on the unit circle".
+Many relations that look different are of this kind once the right function is found. Two angles, measured in degrees, are equivalent when they differ by a multiple of $360$. That happens exactly when they have the same cosine and the same sine, so the function is "the point on the unit circle". If $\theta - \varphi = 360k$ for an integer $k$, the cosines and sines agree because both functions have period 360. Conversely, if $\cos\theta = \cos\varphi$ and $\sin\theta = \sin\varphi$, then $\cos(\theta - \varphi) = \cos\theta\cos\varphi + \sin\theta\sin\varphi = \cos^2\theta + \sin^2\theta = 1$, and the cosine equals 1 only at multiples of 360.
 
 ### Relations with two of the three properties
 
@@ -63,7 +63,7 @@ The second row is the reason that "close to" is never an equivalence relation. C
 
 The third row answers a tempting argument: "symmetry and transitivity give reflexivity for free." If $a \sim b$, then $b \sim a$ by symmetry, and transitivity applied to $a \sim b$ and $b \sim a$ gives $a \sim a$. The argument is correct, but it needs some $b$ with $a \sim b$ to start. Under $ab > 0$, the integer $0$ is related to nothing at all. So the argument never begins, and reflexivity fails exactly there.
 
-**Example (sharing a prime factor).** On the integers from 2 upward, call $a$ and $b$ related when they share a prime factor. This relation is reflexive and symmetric but not transitive. It is reflexive because every integer from 2 upward has a prime factor, by the existence of prime factorizations ([[fundamental-theorem-of-arithmetic|the fundamental theorem of arithmetic]]), and it shares that factor with itself. It is symmetric because "$a$ and $b$ share a prime factor" reads the same in both directions. Transitivity fails on the running pair 1729 and 1001 together with 38: 1001 and 1729 share 7 and 13, and 1729 and $38 = 2 \cdot 19$ share 19, yet $1001 = 7 \cdot 11 \cdot 13$ and 38 share no prime. Like closeness, sharing a factor does not accumulate along a chain.
+**Example (sharing a prime factor).** On the integers from 2 upward, call $a$ and $b$ related when they share a prime factor. This relation is reflexive and symmetric but not transitive. It is reflexive because every integer from 2 upward has a prime factor, by the existence of prime factorizations ([[fundamental-theorem-of-arithmetic|the fundamental theorem of arithmetic]]), and it shares that factor with itself. It is symmetric because "$a$ and $b$ share a prime factor" reads the same in both directions. Transitivity fails on the running pair 1729 and 1001 together with 38: 1001 and 1729 share 7 and 13, and 1729 and $38 = 2 \cdot 19$ share 19, yet $1001 = 7 \cdot 11 \cdot 13$ and 38 share no prime: a prime dividing both would divide $\gcd(1001, 38)$, and the Euclidean algorithm gives $1001 = 38 \cdot 26 + 13$, $38 = 13 \cdot 2 + 12$, $13 = 12 \cdot 1 + 1$ and $12 = 1 \cdot 12 + 0$, so $\gcd(1001, 38) = 1$. Like closeness, sharing a factor does not accumulate along a chain.
 
 ## Equivalence classes
 
@@ -123,7 +123,7 @@ Here is the plan: part 1 is the lemma and the corollary, part 2 reads the three 
 
 (2) Every element lies in some block, so it lies in the same block as itself: the relation is reflexive. "Same block" reads the same in both directions, so it is symmetric. For transitivity, suppose $a$ and $b$ lie in a block $B$, and $b$ and $c$ lie in a block $B'$. Then $b \in B \cap B'$, and since distinct blocks are disjoint, $B = B'$. So $a$ and $c$ lie in the same block. Finally, if $B$ is the block containing $a$, then the class of $a$ is the set of elements in the same block as $a$, which is $B$. So every class is a block. Every block is a class: a block $B$ is nonempty, so it contains some $a$, and it is the class of that $a$.
 
-(3) Under the relation of part 2 built from the classes of $\sim$, $a$ is related to $b$ when they lie in a common class. By the theorem on classes, that happens exactly when $a \sim b$. In the other direction, part 2 already showed that the classes of the "same block" relation are the blocks. $\blacksquare$
+(3) Under the relation of part 2 built from the classes of $\sim$, $a$ is related to $b$ when they lie in a common class. If $a$ and $b$ lie in a common class $[c]$, then $a \sim c$ and $b \sim c$, so $[a] = [c] = [b]$ by the theorem on classes, and hence $a \sim b$. Conversely, if $a \sim b$, both lie in $[b]$. So the relation of part 2 is the original relation. In the other direction, part 2 already showed that the classes of the "same block" relation are the blocks. $\blacksquare$
 
 So equivalence relations and partitions are two descriptions of one thing. Sometimes the relation is easier to state, as with "differ by a multiple of 7". Sometimes the blocks are, as with the table at the top of the article.
 
@@ -180,7 +180,7 @@ So $d(af - be) = 0$. Since $d \neq 0$, and a product of two integers is zero onl
 
 The transitivity step canceled the factor $d$, and that is where the condition on denominators matters. Suppose pairs with second entry 0 were allowed. Then $(1, 0) \sim (0, 0)$, since $1 \cdot 0 = 0 \cdot 0$, and $(0, 0) \sim (0, 1)$, since $0 \cdot 1 = 0 \cdot 0$. But $(1, 0) \not\sim (0, 1)$, since $1 \cdot 1 \neq 0 \cdot 0$. The single pair $(0, 0)$ would link every class to every other.
 
-The step also used the fact that two nonzero integers never have product zero. Number systems in which that fails, such as the integers modulo 21, are met in [[units-and-zero-divisors-in-zn]]. There the same cross-multiplication rule would not be transitive.
+The step also used the fact that two nonzero integers never have product zero. Number systems in which that fails, such as the integers modulo 21, are met in [[units-and-zero-divisors-in-zn]]. There the same cross-multiplication rule is not transitive: with entries in $\mathbb{Z}_{21}$, $(1, 1) \sim (7, 7)$ since $1 \cdot 7 = 1 \cdot 7$, and $(7, 7) \sim (1, 4)$ since $7 \cdot 4 = 28 = 7 = 7 \cdot 1$, but $(1, 1) \not\sim (1, 4)$, since $1 \cdot 4 \neq 1 \cdot 1$.
 
 The rational number $\frac{a}{b}$ is *defined* to be the class $[(a, b)]$, and $\mathbb{Q}$ is the quotient set $S/{\sim}$. Geometrically, $(a, b) \sim (c, d)$ says that the points $(a, b)$ and $(c, d)$ of the plane lie on the same line through the origin. So each class is the set of lattice points, other than the origin, on one such line.
 
@@ -195,6 +195,8 @@ Here is the idea. Any pair can be reduced to lowest terms, which gives existence
 *Proof.* Existence: given $(c, d)$ in the class, replace it by $(-c, -d)$ if $d < 0$, which is an equivalent pair because $c \cdot (-d) = d \cdot (-c)$. So we may take $d > 0$. Let $g = \gcd(c, d)$, which exists and is positive because $d \neq 0$, and divide both entries by it. The pair $(c/g, d/g)$ has positive second entry. Its entries are relatively prime: dividing Bezout's identity $g = cu + dv$ by $g$ gives $1 = (c/g)u + (d/g)v$, and integers with a linear combination equal to 1 are relatively prime (both results are in [[divisibility-and-the-euclidean-algorithm|the previous unit]]). The pair is equivalent to $(c, d)$ because $c \cdot (d/g) = d \cdot (c/g)$.
 
 Uniqueness: suppose $(a, b) \sim (c, d)$ with $b, d > 0$ and $\gcd(a, b) = \gcd(c, d) = 1$. Then $ad = bc$, so $b \mid ad$. Since $\gcd(a, b) = 1$, the cancellation theorem of [[divisibility-and-the-euclidean-algorithm|the previous unit]] gives $b \mid d$. In the other direction, $cb = ad$, so $d \mid cb$. Since $\gcd(d, c) = 1$, the cancellation theorem gives $d \mid b$. Integers that divide each other are equal up to sign (the laws of divisibility, in the same article), and $b$ and $d$ are both positive, so $b = d$. Then $ad = bc = dc$, and canceling the nonzero integer $d$ gives $a = c$. $\blacksquare$
+
+Reducing a pair never increases $\lvert a \rvert$ or $b$, so the reduced pair of every pair in the figure is also in the figure. Each class that appears in the figure therefore contains exactly one of the figure's reduced pairs, and the two counts must agree.
 
 ## Well-defined definitions
 
