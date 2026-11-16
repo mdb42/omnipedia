@@ -275,12 +275,15 @@ def reference_pass():
     assert abs(xs[0] - 14.095) < 1e-12 and abs(xs[1] - 0.8429608) < 5e-8
     assert abs((82.81 - 8.095 ** 2) - (100 - 9.095 ** 2)) < 1e-9 and round(82.81 - 8.095 ** 2, 3) == 17.281
     assert abs(5 - np.sqrt(82.81 - 8.095 ** 2) - xs[1]) < 1e-9
-    assert violations(xs).sum() < 1e-12 and 5 + 9.1 < 20
+    assert violations(xs).sum() < 1e-12
     rng = np.random.default_rng(7)
     pts = np.array([14.0, 0.0]) + rng.random((4_000_000, 2)) * np.array([1.2, 10.0])   # contains the crescent
     feas = pts[violations(pts).sum(-1) == 0]
     assert len(feas) > 100_000
     assert feas[:, 0].min() >= xs[0] and feas[:, 1].min() >= xs[1] and objective(feas).min() >= fs
+    # Every feasible sample has x2 below 20 (the second constraint caps it at 5 + 9.1), so the
+    # objective's partial derivative 3 (x2 - 20)^2 is positive on the feasible region.
+    assert feas[:, 1].max() < 5 + 9.1 < 20 and (3 * (feas[:, 1] - 20) ** 2).min() > 0
     box = LB + rng.random((4_000_000, 2)) * (UB - LB)
     fb = box[violations(box).sum(-1) == 0]
     assert np.all((fb[:, 0] >= 14.0) & (fb[:, 0] <= 15.2) & (fb[:, 1] <= 10.0))

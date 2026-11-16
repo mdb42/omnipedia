@@ -127,7 +127,7 @@ Bit by bit, the first child takes positions 1 to 4 of its first parent and posit
 
 **Example (a bit value neither parent carries).** The second pair, 11000 and 10011, cannot produce the optimum 11111 at any crossover site. Both parents have a 0 in position 3, and crossover only rearranges the parents' bits position by position. Every child of this pair has a 0 there, whatever the site. Only mutation can put a 1 in a position where neither parent has one. The seeded run below shows what that means for a whole population.
 
-**Mutation.** With $p_m = 0.001$ and 20 bits in the population, the expected number of flips is $20 \times 0.001 = 0.02$. The probability that no bit flips is $0.999^{20} = 0.980$, so mutation leaves all four children alone.
+**Mutation.** With $p_m = 0.001$ and 20 bits in the population, the expected number of flips is $20 \times 0.001 = 0.02$. The probability that no bit flips is $0.999^{20} = 0.980$. In this generation, as in 98 percent of generations, no bit flips, and mutation leaves all four children alone.
 
 **The result.** In one generation the total fitness has risen from 1,170 to 1,754, the mean from 292.5 to 438.5, and the maximum from 576 to 729. Two of the children, 11001 and 11011, are better than any parent. Crossover combined the leading 11 of 11000 with the trailing ones of 01101 and 10011, which no single parent had together. The [[schema-theorem|schema theorem]] article follows three patterns of bits, such as "first bit 1", through this same generation and compares their counts with what the theorem predicts.
 

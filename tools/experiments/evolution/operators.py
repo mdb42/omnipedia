@@ -367,6 +367,9 @@ def reference_pass():
     assert changed(x, sw) == ([(1, 2), (2, 3), (4, 5), (5, 6)], [(1, 5), (2, 4), (2, 6), (3, 5)])
     assert changed(x, ins) == ([(2, 3), (4, 5), (5, 6)], [(2, 5), (3, 5), (4, 6)])
     assert changed(x, inv) == ([(1, 2), (5, 6)], [(1, 5), (2, 6)])
+    # An inversion can change fewer than two edges: reversing positions 2 to 9 of the nine
+    # cities gives the same closed tour traversed backward.
+    assert changed(x, x[:1] + x[1:][::-1]) == ([], [])
     for _ in range(5_000):
         n = rng.randint(5, 12)
         t = rng.sample(range(n), n)

@@ -83,7 +83,7 @@ Three bins, equal to $L_1$, so this packing is optimal.
 
 Large items placed first leave the small ones to fill the gaps. Small items placed first use up the space that the large ones needed. That is the reasoning behind sorting before packing. It is also why an encoding that chooses the order, as the one later in this article does, can reach good packings with a simple decoder.
 
-Back to the submission's instances. When FFD and $L_1$ agree, both equal the optimum. On the twenty instances of the submission, they agree on nineteen. For the baseline instances, the optimum is 2, 3, 6 and 11 bins, against the GA's 3, 7, 18 and 42. The report's estimate of "approximately 10" for 100 items was close, but the optimum is 11. The ratio to the optimum grows with the problem: 1.5, 2.3, 3.0 and 3.8.
+Back to the submission's instances. When FFD and $L_1$ agree, both equal the optimum. On the twenty instances of the submission, they agree on nineteen. For the baseline instances, the optimum is 2, 3, 6 and 11 bins, against the GA's 3, 7, 18 and 42. The report estimated the optimum for 100 items at "approximately 10"; the bound and FFD together fix it at 11. The ratio to the optimum grows with the problem: 1.5, 2.3, 3.0 and 3.8.
 
 The single exception is the short run's 100-item instance. Its weights total 99.98 kg, so that $L_1 = 10$ while FFD uses 11. Ten bins would have only 0.024 kg of free space among them, and neither bound settles whether such a packing exists.
 

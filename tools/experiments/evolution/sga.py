@@ -191,8 +191,6 @@ def reference_pass():
     p = 1 - (31 / 32) ** 20
     assert round(p, 3) == 0.470
     print(f"  P(a random population of 20 contains 11111) = 1 - (31/32)^20 = {p:.4f}")
-    # 1/L for L = 100 and 200 against Schaffer et al.'s range 0.005 to 0.01.
-    assert 1 / 100 == 0.01 and 1 / 200 == 0.005
     # N = 4: runs out of 30 that reach 11111 within 50 generations (quoted in the opening).
     found = sum(sga(square, 5, 4, 1.0, 0.001, 50, seed, stop=961)[2][-1][0] == 961 for seed in range(30))
     assert found == 9

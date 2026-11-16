@@ -351,10 +351,20 @@ def reference_pass():
         worst = max(worst, len(loads))
     print(f"  100-item instance: every bin but the last above 8 kg in 2,000 random orders; "
           f"most bins used {worst} (bound 13)")
-    # Random assignment of N items to N labels occupies N (1 - (1 - 1/N)^N) labels on average.
-    assert round(100 * (1 - (1 - 1 / 100) ** 100)) == 63
-    # Encodings of an 11-bin packing with labels from 0..99.
-    assert f"{math.perm(100, 11):.1e}" == "5.7e+21"
+    # Random assignment of N items to N labels occupies N (1 - (1 - 1/N)^N) labels on average:
+    # the formula against 20,000 simulated random individuals of 100 genes.
+    formula = 100 * (1 - (1 - 1 / 100) ** 100)
+    sim = sum(len({rng.randrange(100) for _ in range(100)}) for _ in range(20_000)) / 20_000
+    assert abs(sim - formula) < 0.1 and round(formula) == 63
+    print(f"  labels in use by a random 100-gene individual: formula {formula:.2f}, simulated {sim:.2f}")
+    # Encodings of a packing into k bins with labels from 0..N-1: N (N-1) ... (N-k+1), checked by
+    # brute force on 4 items in 2 bins with labels 0..3, then evaluated for 11 bins and 100 labels.
+    import itertools
+    groups = [0, 0, 1, 1]
+    same = sum(1 for c in itertools.product(range(4), repeat=4)
+               if all((c[i] == c[j]) == (groups[i] == groups[j]) for i in range(4) for j in range(4)))
+    assert same == math.perm(4, 2) == 12
+    print(f"  encodings of an 11-bin packing with labels 0..99: {math.perm(100, 11):.1e}")
 
 
 if __name__ == "__main__":

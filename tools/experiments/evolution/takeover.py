@@ -314,8 +314,14 @@ def reference_pass():
     assert round(100 * (1 - 0.99 ** 4), 2) == 3.94
     print(f"  n = 100: the best expects {best_tour:.3f} copies under binary tournament, "
           f"{best_prop:.3f} under proportional selection on f = i/n")
-    # Binary tournament among four: rank i wins with probability (2i - 1)/16.
-    assert [4 * (2 * i - 1) / 16 for i in (1, 2, 3, 4)] == [0.25, 0.75, 1.25, 1.75]
+    # Binary tournament among four: enumerate the 16 equally likely ordered pairs of contestants
+    # (drawn with replacement); the higher rank wins. Four tournaments give the expected copies.
+    wins = [0, 0, 0, 0]
+    for a in range(4):
+        for b in range(4):
+            wins[max(a, b)] += 1
+    assert wins == [1, 3, 5, 7] and [4 * c / 16 for c in wins] == [0.25, 0.75, 1.25, 1.75]
+    assert wins == [2 * i - 1 for i in (1, 2, 3, 4)]
     # Ranking with s = 2 against binary tournament: 2r/(n-1) - (2r+1)/n = (2r - (n-1))/(n(n-1)),
     # at most 1/n in size; both are within 2/n of 2q with q = r/n.
     for n in (4, 100, 1000):
@@ -329,10 +335,25 @@ def reference_pass():
     # The tournament recursion with k = 2 is the ranking recursion with c0 = 2.
     for P in np.linspace(0, 1, 101):
         assert abs((1 - (1 - P) ** 2) - P * (2 - P)) < 1e-12
-    # Drift: the simulated median of 100 generations against the recursion's 459.
-    assert 100 / 459 < 0.25
-    # Loss of diversity of binary tournament, k^(-1/(k-1)) - k^(-k/(k-1)) with k = 2.
-    assert 2 ** -1 - 2 ** -2 == 0.25
+    # Drift: the simulated median takeover time of proportional selection with independent
+    # spins (runs in which the best survived) against the recursion, both recomputed here.
+    rec = recursion(100, ("roulette", None))
+    times = [t for t in (run(100, ("roulette", None), s) for s in SEEDS) if t is not None]
+    assert rec == 459 and len(times) == 13 and np.median(times) == 100.0
+    assert np.median(times) / rec < 0.25
+    print(f"  proportional, independent spins, n = 100: median takeover {np.median(times):g} generations "
+          f"in {len(times)} surviving runs; recursion {rec}")
+    # Loss of diversity of a tournament of size k: the shortfall below one copy, summed over the
+    # ranks that expect fewer than one, in a population of 100,000 (expected copies of rank
+    # fraction q: n ((i/n)^k - ((i-1)/n)^k)), against the closed form k^(-1/(k-1)) - k^(-k/(k-1)).
+    n = 100_000
+    i = np.arange(1, n + 1)
+    for k in (2, 4, 8):
+        copies = n * ((i / n) ** k - ((i - 1) / n) ** k)
+        shortfall = np.clip(1 - copies, 0, None).sum() / n
+        assert abs(shortfall - (k ** (-1 / (k - 1)) - k ** (-k / (k - 1)))) < 1e-4
+        if k == 2:
+            assert round(shortfall, 4) == 0.25
     # Fitness sharing: three individuals of fitness 1 at 0, 0.1 and 1.0, sigma_share = 0.5, alpha = 1.
     pos = [0.0, 0.1, 1.0]
     sh = lambda d: 1 - d / 0.5 if d < 0.5 else 0.0
