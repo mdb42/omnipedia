@@ -196,7 +196,7 @@ The difference between the two cases is that 3 and 7 are relatively prime while 
 
 ## Worked problems
 
-These problems are from the course's assignment on subrings. Each is solved in full from the results of this unit. The assignment's problems on quotient rings belong to a later unit.
+Problems 1 to 6 are from the course's assignment on subrings, and Problems 7 to 9 are from its assignment on §4.1, §5.1 and §5.2. Each is solved in full from the results of this unit. The problems on quotient rings in the assignment on subrings belong to a later unit.
 
 **Problem 1.** Decide whether the set $\{1, -1, i, -i\}$ is a subring of $\mathbb{C}$.
 
@@ -280,6 +280,50 @@ Suppose $-a = a$. Then $-b \neq a$, since $-b = a$ would give $b = -a = a$. So $
 The element $a + a = a - (-a) = a - b$ lies in $S$. It is not $a$, since $a \neq 0$. It is not 0, since $a + a = 0$ would give $a = -a = b$. So $a + a = b = -a$, and therefore $3a = 0$ in $\mathbb{Z}_{12}$. Then 12 divides $3a$, so 4 divides $a$, and $a$ is 4 or 8. In both cases $S = \{0, a, -a\} = \{0, 4, 8\}$. $\blacksquare$
 
 This subring has an identity of its own, the class 4: $4 \cdot 4 = 16 = 4$ and $4 \cdot 8 = 32 = 8$. With that identity it is a field with three elements, since $8 \cdot 8 = 64 = 4$ makes 8 its own inverse. Its identity differs from the identity 1 of $\mathbb{Z}_{12}$.
+
+**Problem 7.** Write the addition and multiplication tables of $\mathbb{Z}_2 \times \mathbb{Z}_3$.
+
+The ring has $2 \cdot 3 = 6$ elements, the pairs $(a, b)$ with $a$ in $\mathbb{Z}_2$ and $b$ in $\mathbb{Z}_3$. In the tables the pair $(a, b)$ is written $ab$, so that 12 stands for $(1, 2)$. First coordinates are added and multiplied modulo 2, second coordinates modulo 3. For example $(1, 2) + (1, 2) = (2, 4) = (0, 1)$ and $(1, 2)(1, 2) = (1, 4) = (1, 1)$. The entry in the row of $u$ and the column of $v$ is $u + v$ in the first table and $uv$ in the second.
+
+| $+$ | 00 | 01 | 02 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|
+| **00** | 00 | 01 | 02 | 10 | 11 | 12 |
+| **01** | 01 | 02 | 00 | 11 | 12 | 10 |
+| **02** | 02 | 00 | 01 | 12 | 10 | 11 |
+| **10** | 10 | 11 | 12 | 00 | 01 | 02 |
+| **11** | 11 | 12 | 10 | 01 | 02 | 00 |
+| **12** | 12 | 10 | 11 | 02 | 00 | 01 |
+
+| $\cdot$ | 00 | 01 | 02 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|
+| **00** | 00 | 00 | 00 | 00 | 00 | 00 |
+| **01** | 00 | 01 | 02 | 00 | 01 | 02 |
+| **02** | 00 | 02 | 01 | 00 | 02 | 01 |
+| **10** | 00 | 00 | 00 | 10 | 10 | 10 |
+| **11** | 00 | 01 | 02 | 10 | 11 | 12 |
+| **12** | 00 | 02 | 01 | 10 | 12 | 11 |
+
+Both tables are symmetric about the diagonal, since the ring is commutative. The row of 00 in the first table and the row of 11 in the second repeat the column headings: the zero is $(0, 0)$ and the identity is $(1, 1)$, as the theorem on direct products says.
+
+**Problem 8.** Find all the units and all the zero divisors of $\mathbb{Z}_2 \times \mathbb{Z}_3$.
+
+The assignment asks for two units and three zero divisors. Those are all there are: the units are $(1, 1)$ and $(1, 2)$, and the zero divisors are $(0, 1)$, $(0, 2)$ and $(1, 0)$.
+
+*Units.* By the proposition on units of a product, $(r, s)$ is a unit exactly when $r$ is a unit of $\mathbb{Z}_2$ and $s$ is a unit of $\mathbb{Z}_3$. The only unit of $\mathbb{Z}_2$ is 1, and the units of $\mathbb{Z}_3$ are 1 and 2, since $2 \cdot 2 = 4 = 1$. So the units are $(1, 1)$ and $(1, 2)$. Each is its own inverse: $(1, 2)(1, 2) = (1, 4) = (1, 1)$. In the multiplication table, these are the only two rows that contain the identity 11.
+
+*Zero divisors.* The other three nonzero elements each have a zero coordinate, and
+
+$$(0, 1)(1, 0) = (0, 0), \qquad (0, 2)(1, 0) = (0, 0).$$
+
+So $(0, 1)$, $(0, 2)$ and $(1, 0)$ are zero divisors. The list is complete, because the two remaining nonzero elements are units, and a unit is not a zero divisor. In the table, the rows of 01, 02 and 10 are the nonzero rows with a 00 outside the first column.
+
+Every nonzero element is a unit or a zero divisor, as in $\mathbb{Z}_n$. The correspondence $a \mapsto (a \bmod 2, a \bmod 3)$ matches the two rings: the units 1 and 5 of $\mathbb{Z}_6$ go to $(1, 1)$ and $(1, 2)$, and the zero divisors 2, 3 and 4 go to $(0, 2)$, $(1, 0)$ and $(0, 1)$.
+
+**Problem 9.** Decide whether $\mathbb{Z}_2 \times \mathbb{Z}_3$ is a field, an integral domain, neither or both.
+
+It is neither. It is a commutative ring with identity $(1, 1) \neq (0, 0)$, but it has zero divisors by Problem 8, for instance $(0, 1)(1, 0) = (0, 0)$. So it is not an integral domain. Every field is an integral domain, so it is not a field either; directly, the nonzero element $(1, 0)$ has no inverse. This is an instance of the proposition above: a direct product of two rings that each have a nonzero element always has zero divisors.
+
+The choice "both" describes every field, since a field is also an integral domain. "Integral domain only" describes rings such as $\mathbb{Z}$. No ring is a field without being an integral domain.
 
 ## Where it leads
 

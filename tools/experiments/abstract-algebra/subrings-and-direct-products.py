@@ -170,3 +170,29 @@ assert MF(Fraction(1, 2), Fraction(-3, 4)) == MF(1 / Fraction(2), -Fraction(3) /
 assert len({(a % 3, a % 7) for a in range(21)}) == 21 and len({(a % 4, a % 6) for a in range(24)}) == 12
 assert len({(a % 4, a % 6) for a in range(12)}) == 12
 print('  norm multiplicative; {0, 2, 4} in Z_6 has identity 4; M(a, b)^(-1) = M(1/a, -b/a^2); 21 and 12 remainder pairs: True')
+
+print('  -- from the assignment on 4.1, 5.1 and 5.2: Z_2 x Z_3')
+E = [(a, b) for a in range(2) for b in range(3)]
+padd = lambda p, q: ((p[0] + q[0]) % 2, (p[1] + q[1]) % 3)
+pmul = lambda p, q: ((p[0] * q[0]) % 2, (p[1] * q[1]) % 3)
+lab = lambda p: f'{p[0]}{p[1]}'
+for name, op in (('+', padd), ('*', pmul)):
+    print('   ', name, ' ', ' '.join(lab(e) for e in E))
+    for p in E:
+        print('   ', lab(p), ' ', ' '.join(lab(op(p, q)) for q in E))
+add_rows = ['00 01 02 10 11 12', '01 02 00 11 12 10', '02 00 01 12 10 11', '10 11 12 00 01 02', '11 12 10 01 02 00', '12 10 11 02 00 01']
+mul_rows = ['00 00 00 00 00 00', '00 01 02 00 01 02', '00 02 01 00 02 01', '00 00 00 10 10 10', '00 01 02 10 11 12', '00 02 01 10 12 11']
+assert [' '.join(lab(padd(p, q)) for q in E) for p in E] == add_rows
+assert [' '.join(lab(pmul(p, q)) for q in E) for p in E] == mul_rows
+assert all(padd(p, q) == padd(q, p) and pmul(p, q) == pmul(q, p) for p in E for q in E)
+assert all(padd((0, 0), p) == p == pmul((1, 1), p) for p in E)
+units6 = [p for p in E if any(pmul(p, q) == (1, 1) for q in E)]
+zd6 = [p for p in E if p != (0, 0) and any(pmul(p, q) == (0, 0) for q in E if q != (0, 0))]
+print('  units:', units6, ' zero divisors:', zd6)
+assert units6 == [(1, 1), (1, 2)] and zd6 == [(0, 1), (0, 2), (1, 0)] and pmul((1, 2), (1, 2)) == (1, 1)
+assert pmul((0, 1), (1, 0)) == (0, 0) == pmul((0, 2), (1, 0)) and padd((1, 2), (1, 2)) == (0, 1)
+assert not any(pmul((1, 0), q) == (1, 1) for q in E)
+f6 = {a: (a % 2, a % 3) for a in range(6)}
+assert len(set(f6.values())) == 6 and all(f6[(a + b) % 6] == padd(f6[a], f6[b]) and f6[a * b % 6] == pmul(f6[a], f6[b]) for a in range(6) for b in range(6))
+assert [f6[a] for a in (1, 5)] == [(1, 1), (1, 2)] and [f6[a] for a in (2, 3, 4)] == [(0, 2), (1, 0), (0, 1)]
+print('  not an integral domain, not a field; a -> (a mod 2, a mod 3) matches Z_6 with it, units 1, 5 and zero divisors 2, 3, 4: True')

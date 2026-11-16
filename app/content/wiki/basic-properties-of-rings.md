@@ -369,9 +369,9 @@ Rings without zero divisors, where products of nonzero elements are nonzero as t
 
 ## Worked problems
 
-These problems are from the course's assignment on §3.1. Each is solved in full from the results of this unit.
+These problems are from the course's assignment on §3.1 (Problem 1) and its assignment on §4.1, §5.1 and §5.2 (Problem 2). Each is solved in full from the results of this unit.
 
-Four problems of that assignment are propositions proved above, and they are not repeated here: the identity of a ring is unique; a unit has exactly one inverse; a product of units is a unit; and a unit is not a zero divisor. The last was assigned for commutative rings and is proved above for every ring with identity. One problem remains.
+Four problems of the assignment on §3.1 are propositions proved above, and they are not repeated here: the identity of a ring is unique; a unit has exactly one inverse; a product of units is a unit; and a unit is not a zero divisor. The last was assigned for commutative rings and is proved above for every ring with identity. One problem of that assignment remains.
 
 **Problem 1.** Let $R$ be a commutative ring, and let $a$ and $b$ be zero divisors of $R$. Then $ab = 0$ or $ab$ is a zero divisor.
 
@@ -409,6 +409,38 @@ Each term of $\ell(v)$, $s(v)$ and $p(v)$ is a term of $v$ or 0, so all three fu
 $$\ell(p(v)) = (0, 0, \ldots), \qquad p(s(v)) = p(0, v_1, v_2, \ldots) = (0, 0, \ldots), \qquad \ell(s(v)) = \ell(0, v_1, v_2, \ldots) = v.$$
 
 So $\ell p = 0$, which makes $\ell$ a zero divisor, and $ps = 0$, which makes $s$ a zero divisor. But $\ell s = 1_E$. The identity is not zero, and it is a unit, so it is not a zero divisor. The product of the zero divisors $\ell$ and $s$ is neither zero nor a zero divisor.
+
+**Problem 2.** Let $a$ and $b$ be elements of a ring $R$. (a) Expand $(a + b)^2$. (b) Expand $(a - b)(a + b)$. (c) Find two matrices $a$ and $b$ in $M_2(\mathbb{R})$ with $(a + b)^2 \neq a^2 + 2ab + b^2$. (d) Find two matrices $a$ and $b$ in $M_2(\mathbb{R})$ with $(a + b)(a - b) \neq a^2 - b^2$. Determine all pairs for which each inequality holds.
+
+The assignment asks (a) and (b) for a noncommutative ring with identity. The expansions hold in every ring, and neither uses an identity.
+
+(a) By the two distributive laws, as in the section on what needs commutativity,
+
+$$(a + b)^2 = (a + b)a + (a + b)b = a^2 + ba + ab + b^2.$$
+
+(b) By the distributive laws and the rules of signs,
+
+$$(a - b)(a + b) = (a - b)a + (a - b)b = a^2 - ba + ab - b^2.$$
+
+In the other order, $(a + b)(a - b) = (a + b)a - (a + b)b = a^2 + ba - ab - b^2$.
+
+The complete answer to (c) and (d) comes from comparing these with the school formulas, using additive cancellation. $(a + b)^2 = a^2 + 2ab + b^2$ holds exactly when $ba + ab = ab + ab$, that is, when $ba = ab$. $(a + b)(a - b) = a^2 - b^2$ holds exactly when $ba - ab = 0$, that is, when $ba = ab$. The same is true of $(a - b)(a + b) = a^2 - b^2$. So each school formula fails for exactly the pairs that do not commute, and one pair of matrices with $ab \neq ba$ answers both (c) and (d).
+
+(c) Take the matrices of this article,
+
+$$a = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}, \qquad b = \begin{pmatrix} 1 & 0 \\ 1 & 1 \end{pmatrix}, \qquad ab = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}, \qquad ba = \begin{pmatrix} 1 & 1 \\ 1 & 2 \end{pmatrix}.$$
+
+Then $a + b = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$, $a^2 = \begin{pmatrix} 1 & 2 \\ 0 & 1 \end{pmatrix}$ and $b^2 = \begin{pmatrix} 1 & 0 \\ 2 & 1 \end{pmatrix}$, so
+
+$$(a + b)^2 = \begin{pmatrix} 5 & 4 \\ 4 & 5 \end{pmatrix}, \qquad a^2 + 2ab + b^2 = \begin{pmatrix} 1 + 4 + 1 & 2 + 2 + 0 \\ 0 + 2 + 2 & 1 + 2 + 1 \end{pmatrix} = \begin{pmatrix} 6 & 4 \\ 4 & 4 \end{pmatrix}.$$
+
+The two differ by $ba - ab = \begin{pmatrix} -1 & 0 \\ 0 & 1 \end{pmatrix}$, as part (a) predicts.
+
+(d) With the same matrices, $a - b = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}$, and
+
+$$(a + b)(a - b) = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}\begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix} = \begin{pmatrix} -1 & 2 \\ -2 & 1 \end{pmatrix}, \qquad a^2 - b^2 = \begin{pmatrix} 0 & 2 \\ -2 & 0 \end{pmatrix}.$$
+
+Again the difference is $ba - ab$.
 
 ## Where it leads
 

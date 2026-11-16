@@ -232,7 +232,7 @@ A check with $p = 13$: $x = 6! = 720 \equiv 5$, and $5^2 = 25 \equiv -1 \pmod{13
 
 ## Worked problems
 
-These problems are from the course's assignment on §3.1. Each is solved in full from the results of this unit.
+These problems are from the course's assignment on §3.1 (Problems 1 and 2) and its assignment on §4.1, §5.1 and §5.2 (Problems 3 and 4). Each is solved in full from the results of this unit.
 
 **Problem 1.** Find all the units and all the zero divisors of each ring: (a) $\mathbb{Z}$; (b) $\mathbb{Q}$; (c) $\mathbb{Z}_7$; (d) $\mathbb{Z}_8$; (e) $\mathbb{Z}_{12}$.
 
@@ -287,6 +287,32 @@ By Problem 1 there are seven zero divisors, $2, 3, 4, 6, 8, 9, 10$, and so $49$ 
 | 10 | 6 | 1 |
 
 So 17 ordered pairs have product zero, and the other 32 have a nonzero product. The table includes $6 \cdot 6 = 36 = 0$: a nonzero element whose square is zero. Each nonzero product is again a zero divisor, by the worked problem in [[basic-properties-of-rings]]. For example $2 \cdot 3 = 6$, and $6 \cdot 2 = 0$.
+
+**Problem 3.** Let $R$ be a ring, and let $a$, $x$, $y$ be elements of $R$ with $a \neq 0$ and $ax = ay$. (a) If $R$ has an identity and $a$ is a unit, then $x = y$. (b) If $a$ is not a zero divisor, then $x = y$. (c) Give a ring $R$ and elements $a \neq 0$, $x \neq y$ with $ax = ay$, and say for which $a$ such elements exist.
+
+The assignment states (a) for "a ring"; a unit only makes sense in a ring with identity, so that hypothesis is added. Nothing here needs $R$ to be commutative.
+
+(a) *Proof.* Multiply $ax = ay$ on the left by $a^{-1}$. By associativity, $x = (a^{-1}a)x = a^{-1}(ax) = a^{-1}(ay) = (a^{-1}a)y = y$. $\blacksquare$
+
+(b) *Proof.* By the rules of signs, $a(x - y) = ax - ay = 0$. Suppose $x \neq y$. Then $x - y \neq 0$, since $x - y = 0$ would give $x = (x - y) + y = y$. So the nonzero element $a$ multiplies the nonzero element $x - y$ to zero, and $a$ is a zero divisor by definition. That contradicts the hypothesis. So $x = y$. $\blacksquare$
+
+Part (b) is the cancellation theorem of this article, proved for one element at a time and without commutativity or an identity. Part (a) also follows from (b), because a unit is not a zero divisor.
+
+(c) In $\mathbb{Z}_{12}$ take $a = 6$, $x = 1$ and $y = 3$. Then $ax = 6$ and $ay = 18 = 6$, but $1 \neq 3$. By (b), every example must use a zero divisor $a$, and 6 is one, since $6 \cdot 2 = 0$.
+
+The complete answer: for a nonzero $a$ in a ring $R$, there are $x \neq y$ with $ax = ay$ exactly when $ac = 0$ for some nonzero $c$. If $ac = 0$ with $c \neq 0$, then $a \cdot c = a \cdot 0$ and $c \neq 0$. Conversely, if $ax = ay$ with $x \neq y$, then $c = x - y$ is nonzero and $ac = 0$, as in (b). In a commutative ring such $a$ are exactly the zero divisors. In $\mathbb{Z}_{12}$ they are $2, 3, 4, 6, 8, 9, 10$, by Problem 1.
+
+**Problem 4.** Give examples of (a) a finite field; (b) an infinite field; (c) an integral domain that is not a field.
+
+Every example below is justified by a result of this unit or of the unit before it.
+
+(a) *Finite fields.* $\mathbb{Z}_p$ is a field with $p$ elements for every prime $p$, by the theorem on [[units-and-zero-divisors-in-zn|prime moduli]]; the smallest is $\mathbb{Z}_2 = \{0, 1\}$, and $\mathbb{Z}_7$ is the field of Problem 1. These are the only fields among the rings $\mathbb{Z}_n$, by the same theorem. A finite field of another kind is $\mathbb{Z}_3[i]$, with 9 elements, and more generally $\mathbb{Z}_p[i]$, with $p^2$ elements, for every prime $p \equiv 3 \pmod 4$, such as $\mathbb{Z}_7[i]$ with 49.
+
+(b) *Infinite fields.* $\mathbb{Q}$, $\mathbb{R}$ and $\mathbb{C}$. Each is a commutative ring with $1 \neq 0$ in which every nonzero element has a reciprocal, and each contains the infinitely many integers.
+
+(c) *Integral domains that are not fields.* $\mathbb{Z}$: a product of nonzero integers is nonzero, and 2 is not a unit, since the units are $\pm 1$. The Gaussian integers $\mathbb{Z}[i]$: they contain 1 and lie in the field $\mathbb{C}$, so they form an integral domain by the proposition on subrings of fields, and $2 + i$, of norm 5, is not a unit. Both are infinite, and they have to be: a finite integral domain is a field. The polynomial ring $\mathbb{Z}[x]$ is a third example, by the argument after the table of this article; polynomial rings are treated in full in [[polynomial-rings]].
+
+No part of the problem needs a polynomial ring or a quotient of one. Further finite fields, such as one with 4 elements, do need a quotient of a polynomial ring, and they are built in [[finite-fields-and-field-extensions]].
 
 ## Where it leads
 

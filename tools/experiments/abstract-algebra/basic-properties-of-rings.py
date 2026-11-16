@@ -228,3 +228,28 @@ for v in vs:
             assert f(vadd(v, w)) == vadd(f(v), f(w))
 ones = (1,) * LEN
 print('  shifts: l(p(v)) = 0, p(s(v)) = 0, l(s(v)) = v, all additive; on (1,1,...):', ell(ones)[:3], ess(ones)[:3], pee(ones)[:3])
+
+print('  -- from the assignment on 4.1, 5.1 and 5.2')
+a_, b_ = ((1, 1), (0, 1)), ((1, 0), (1, 1))
+sub = lambda U, V: add(U, neg(V))
+s_, d_ = add(a_, b_), sub(a_, b_)
+lhs_c, rhs_c = mul(s_, s_), add(mul(a_, a_), scal(2, mul(a_, b_)), mul(b_, b_))
+lhs_d, rhs_d = mul(s_, d_), sub(mul(a_, a_), mul(b_, b_))
+comm = sub(mul(b_, a_), mul(a_, b_))
+print('  ab =', mul(a_, b_), ' ba =', mul(b_, a_), ' ba - ab =', comm)
+print('  (a+b)^2 =', lhs_c, ' a^2 + 2ab + b^2 =', rhs_c)
+print('  (a+b)(a-b) =', lhs_d, ' a^2 - b^2 =', rhs_d)
+assert mul(a_, b_) == ((2, 1), (1, 1)) and mul(b_, a_) == ((1, 1), (1, 2)) and comm == ((-1, 0), (0, 1))
+assert lhs_c == ((5, 4), (4, 5)) and rhs_c == ((6, 4), (4, 4)) and sub(lhs_c, rhs_c) == comm
+assert d_ == ((0, 1), (-1, 0)) and lhs_d == ((-1, 2), (-2, 1)) and rhs_d == ((0, 2), (-2, 0)) and sub(lhs_d, rhs_d) == comm
+grid = [((p, q), (r, t)) for p, q, r, t in product((-1, 0, 2), repeat=4)]
+for X in grid:
+    for Y in grid:
+        S, D = add(X, Y), sub(X, Y)
+        XX, YY, XY, YX = mul(X, X), mul(Y, Y), mul(X, Y), mul(Y, X)
+        assert mul(S, S) == add(XX, YX, XY, YY) and mul(D, S) == add(XX, neg(YX), XY, neg(YY))
+        assert mul(S, D) == add(XX, YX, neg(XY), neg(YY))
+        commute = XY == YX
+        assert (mul(S, S) == add(XX, scal(2, XY), YY)) == commute
+        assert (mul(S, D) == sub(XX, YY)) == commute and (mul(D, S) == sub(XX, YY)) == commute
+print('  expansions of (a+b)^2, (a-b)(a+b), (a+b)(a-b), and "school formula holds iff ab = ba", for', len(grid) ** 2, 'pairs: True')

@@ -196,3 +196,36 @@ for a, c in product(range(7), repeat=2):
         assert fr(a, b) * fr(c, d) % 7 == fr(a * c % 7, b * d % 7)
         assert (fr(a, b) == fr(c, d)) == ((a * d - b * c) % 7 == 0)
 print('  rules for fractions (sum, product, equality) in the field Z_7: True')
+
+print('  -- from the assignment on 4.1, 5.1 and 5.2')
+# Problem 3: cancellation of one element. In Z_n: a cancels (ax = ay forces x = y) exactly when a is not a zero divisor.
+for n in range(2, 41):
+    for a in range(1, n):
+        cancels = all(x == y for x in range(n) for y in range(n) if a * x % n == a * y % n)
+        kills = any(a * c % n == 0 for c in range(1, n))
+        assert cancels == (not kills)
+        if gcd(a, n) == 1:
+            assert cancels
+print('  Z_n, n = 2..40: a nonzero a can be canceled exactly when it is not a zero divisor; units always cancel: True')
+print('  Z_12: 6*1 =', 6 * 1 % 12, ' 6*3 =', 6 * 3 % 12, ' 6*2 =', 6 * 2 % 12)
+assert 6 * 1 % 12 == 6 * 3 % 12 == 6 and 6 * 2 % 12 == 0
+# the same in the noncommutative ring M_2(Z_2): left cancellation fails exactly when a c = 0 for some nonzero c
+m2 = [((p, q), (r, t)) for p, q, r, t in product(range(2), repeat=4)]
+mm2 = lambda A, B: tuple(tuple(sum(A[i][k] * B[k][j] for k in range(2)) % 2 for j in range(2)) for i in range(2))
+Z2 = ((0, 0), (0, 0))
+for A in m2:
+    if A != Z2:
+        assert all(X == Y for X in m2 for Y in m2 if mm2(A, X) == mm2(A, Y)) == (not any(mm2(A, C) == Z2 for C in m2 if C != Z2))
+print('  M_2(Z_2): ax = ay forces x = y exactly when ac = 0 only for c = 0: True')
+# Problem 4: the examples.
+for p in (2, 3, 5, 7, 11, 13):
+    assert all(any(a * b % p == 1 for b in range(p)) for a in range(1, p))
+for n in (4, 6, 8, 9, 10, 12):
+    assert any(a * b % n == 0 for a in range(1, n) for b in range(1, n))
+for p in (3, 7, 11):
+    els, add_, mul_ = ring(p)
+    assert len(els) == p * p and all(any(mul_(z, w) == (1, 0) for w in els) for z in els if z != (0, 0))
+assert not [b for b in range(-100, 101) if 2 * b == 1]
+assert not [(c, d) for c in range(-30, 31) for d in range(-30, 31) if (2 * c - d, 2 * d + c) == (1, 0)]   # (2 + i)(c + di) = 1
+print('  Z_p is a field for p = 2..13 and Z_n is not for n = 4..12 composite; Z_3[i], Z_7[i], Z_11[i] are fields with 9, 49, 121 elements;')
+print('  2 has no inverse in Z and 2 + i none in Z[i] (search): True')
