@@ -206,7 +206,7 @@ Data with infinite variance are not only a mathematical curiosity. Vilfredo Pare
 
 The theorem's other condition is independence. Dependence need not destroy approximate normality: central limit theorems exist for sequences whose dependence dies away with distance (Billingsley, 1995, proves one in its section on the central limit theorem). But the standard error is no longer $\sigma/\sqrt{n}$.
 
-Take a sequence in which each observation is correlated 0.5 with the one before it: a first-order autoregressive process, with correlation $r^k$ between observations $k$ apart, where $r = 0.5$. For observations with standard deviation 1, the script found the standard deviation of the mean of 25 to be 0.3364 (exact value 0.3370). The exact value comes from the formula for the variance of a sum with its covariances ([[binomial-distribution|The Binomial Distribution]]). Each observation has variance 1, observations $k$ apart have covariance $r^k$, and there are $2(n - k)$ ordered pairs of positions $k$ apart, so
+Take a sequence in which each observation is correlated 0.5 with the one before it: a first-order autoregressive process, with correlation $r^k$ between observations $k$ apart, where $r = 0.5$. For observations with standard deviation 1, the script found the standard deviation of the mean of 25 to be 0.3364 (exact value 0.3370). The exact value comes from the formula for the variance of a sum with its covariances ([[random-variables-expectation-and-variance|Random Variables, Expectation and Variance]]). Each observation has variance 1, observations $k$ apart have covariance $r^k$, and there are $2(n - k)$ ordered pairs of positions $k$ apart, so
 
 $$\operatorname{Var}(\bar{X}) = \frac{1}{n^2}\Big[n + 2\sum_{k=1}^{n-1}(n - k)\,r^k\Big].$$
 
@@ -253,7 +253,7 @@ The standardized observation has a moment generating function too: $M_Y(t) = E[e
 
 $$M_{Z_n}(t) = E\Big[\prod_{i=1}^n e^{tY_i/\sqrt{n}}\Big] = \prod_{i=1}^n E\big[e^{tY_i/\sqrt{n}}\big] = \Big[M_Y\Big(\frac{t}{\sqrt{n}}\Big)\Big]^n.$$
 
-(For discrete variables the product rule is the computation of $E[XY]$ in [[binomial-distribution|The Binomial Distribution]] with $n$ factors in place of two: the joint probabilities of $n$ independent variables are products, so the $n$-fold sum of $\prod g_i(x_i)\prod P(X_i = x_i)$ splits into the product of $n$ single sums. For continuous variables it is the rule cited in [[normal-distribution|The Normal Distribution]].) The right side is finite whenever $\lvert t\rvert/\sqrt{n} < h\sigma$, so for every $n$ on the interval $\lvert t\rvert < h\sigma$.
+(For discrete variables the product rule is the computation of $E[XY]$ in [[random-variables-expectation-and-variance|Random Variables, Expectation and Variance]] with $n$ factors in place of two: the joint probabilities of $n$ independent variables are products, so the $n$-fold sum of $\prod g_i(x_i)\prod P(X_i = x_i)$ splits into the product of $n$ single sums. For continuous variables it is the rule cited in [[normal-distribution|The Normal Distribution]].) The right side is finite whenever $\lvert t\rvert/\sqrt{n} < h\sigma$, so for every $n$ on the interval $\lvert t\rvert < h\sigma$.
 
 **Step 3: expand near zero.** The claim is that
 

@@ -11,7 +11,7 @@ The same two numbers for systolic blood pressure do much worse. Among 5,247 adul
 
 The **normal distribution** is the bell-shaped distribution, fixed by its mean and standard deviation, that describes the heights. This article develops it in four steps. First we set up the mathematics of continuous random variables that it needs. Then we define the curve and prove its properties, and show how standardization, tables and software turn it into probabilities. Next we take up the practical questions: how to tell whether data are close enough to normal, and what to do when they are not. Finally we ask why so many measurements, and so many statistics, turn out to be normal at all.
 
-The article assumes the expected values and variances of [[binomial-distribution|The Binomial Distribution]]. It is the course's home for the normal distribution: every later unit that assumes normal data, or a normal [[sampling-distribution-of-the-mean|sampling distribution]], builds on the facts proved here.
+The article assumes the expected values and variances of [[random-variables-expectation-and-variance|Random Variables, Expectation and Variance]]. It is the course's home for the normal distribution: every later unit that assumes normal data, or a normal [[sampling-distribution-of-the-mean|sampling distribution]], builds on the facts proved here.
 
 ## Continuous random variables
 
@@ -31,7 +31,7 @@ the second by the fundamental theorem of calculus. The expected value and varian
 
 $$E[X] = \mu = \int_{-\infty}^{\infty} x f(x)\,dx, \qquad \operatorname{Var}(X) = \sigma^2 = \int_{-\infty}^{\infty} (x - \mu)^2 f(x)\,dx.$$
 
-Every rule proved for discrete variables in [[binomial-distribution|The Binomial Distribution]] holds for continuous variables too, with integrals in place of sums:
+Every rule proved for discrete variables in [[random-variables-expectation-and-variance|Random Variables, Expectation and Variance]] holds for continuous variables too, with integrals in place of sums:
 
 - linearity of expectation, and $E[g(X)] = \int g(x) f(x)\,dx$;
 - $\operatorname{Var}(aX + b) = a^2\operatorname{Var}(X)$ and $\operatorname{Var}(X) = E[X^2] - \mu^2$;

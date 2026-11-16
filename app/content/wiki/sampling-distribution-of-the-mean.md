@@ -21,7 +21,7 @@ None of the five means equals 126.36, and they range over 9 mm Hg. Each is a rea
 
 The distribution of a statistic over all possible samples is its **sampling distribution**. The standard deviation of the sampling distribution of a mean is the **standard error** of the mean. This article is the course's home for both ideas. The [[confidence-intervals|confidence intervals]] and [[hypothesis-testing|hypothesis tests]] of later units are statements about this sampling distribution, and they build on the results proved here.
 
-First we separate three distributions that are easy to confuse, and list every sample of a population of five. Then we prove where sample means are centered and how widely they spread, with and without replacement. Finally we separate the standard error from the standard deviation and look at the shape of the sampling distribution. The proofs use the expectation and variance rules of [[binomial-distribution|The Binomial Distribution]].
+First we separate three distributions that are easy to confuse, and list every sample of a population of five. Then we prove where sample means are centered and how widely they spread, with and without replacement. Finally we separate the standard error from the standard deviation and look at the shape of the sampling distribution. The proofs use the expectation and variance rules of [[random-variables-expectation-and-variance|Random Variables, Expectation and Variance]].
 
 ## Three distributions
 
@@ -76,7 +76,7 @@ Here is the idea in one sentence: each draw is, on average, the population mean,
 
 **Proposition.** If each $X_i$ has the population distribution, so that $E[X_i] = \mu$ for every $i$, then $E[\bar{X}] = \mu$.
 
-*Proof.* The expected value of a sum is the sum of the expected values, and a constant factor comes outside ([[binomial-distribution|The Binomial Distribution]] proves both rules). So
+*Proof.* The expected value of a sum is the sum of the expected values, and a constant factor comes outside ([[random-variables-expectation-and-variance|Random Variables, Expectation and Variance]] proves both rules). So
 
 $$E[\bar{X}] = \frac{1}{n}\sum_{i=1}^{n} E[X_i] = \frac{1}{n}\cdot n\mu = \mu. \qquad \square$$
 
@@ -96,7 +96,7 @@ Here is the idea. A sum of $n$ independent values has $n$ times the variance of 
 
 $$\operatorname{Var}(\bar{X}) = \frac{\sigma^2}{n}, \qquad \sigma_{\bar{X}} = \frac{\sigma}{\sqrt{n}}.$$
 
-*Proof.* For independent variables the variance of a sum is the sum of the variances. ([[binomial-distribution|The Binomial Distribution]] proves this from the vanishing of the covariances.) Multiplying a variable by a constant $c$ multiplies its variance by $c^2$. So
+*Proof.* For independent variables the variance of a sum is the sum of the variances. ([[random-variables-expectation-and-variance|Random Variables, Expectation and Variance]] proves this from the vanishing of the covariances.) Multiplying a variable by a constant $c$ multiplies its variance by $c^2$. So
 
 $$\operatorname{Var}(\bar{X}) = \frac{1}{n^2}\operatorname{Var}\Big(\sum_{i=1}^n X_i\Big) = \frac{1}{n^2}\sum_{i=1}^n \operatorname{Var}(X_i) = \frac{1}{n^2}\cdot n\sigma^2 = \frac{\sigma^2}{n},$$
 
@@ -138,7 +138,7 @@ $$\operatorname{Var}(\bar{X}) = \frac{\sigma^2}{n}\cdot\frac{N - n}{N - 1}.$$
 
 The plan of the proof: keep the covariances that the independent case dropped, show that every pair of draws has the same covariance, and compute it from the fact that deviations from the mean sum to zero.
 
-*Proof.* The variance of a sum, without assuming independence, is the sum of the variances plus the covariances of all ordered pairs, as [[binomial-distribution|The Binomial Distribution]] proves:
+*Proof.* The variance of a sum, without assuming independence, is the sum of the variances plus the covariances of all ordered pairs, as [[random-variables-expectation-and-variance|Random Variables, Expectation and Variance]] proves:
 
 $$\operatorname{Var}\Big(\sum_{i=1}^n X_i\Big) = \sum_{i=1}^n \operatorname{Var}(X_i) + \sum_{i \ne j} \operatorname{Cov}(X_i, X_j).$$
 
@@ -197,7 +197,7 @@ The two are easy to confuse: both are standard deviations, and both are reported
 
 In practice $\sigma$ is unknown. The standard error is then estimated by $s/\sqrt{n}$, the **estimated standard error**, which is often also just called the standard error. It is an estimate of the standard error, not the standard error itself, and it varies from sample to sample, as measured below.
 
-**Example (a common misstatement).** "The standard error measures how much different sample means vary from each other." The precise statement is that it measures the typical distance of a sample mean from the population mean. Two independent sample means $\bar{X}_1$ and $\bar{X}_2$ of the same size differ from each other by more. The variance of a difference of independent variables is the sum of their variances ([[binomial-distribution|The Binomial Distribution]]), so
+**Example (a common misstatement).** "The standard error measures how much different sample means vary from each other." The precise statement is that it measures the typical distance of a sample mean from the population mean. Two independent sample means $\bar{X}_1$ and $\bar{X}_2$ of the same size differ from each other by more. The variance of a difference of independent variables is the sum of their variances ([[random-variables-expectation-and-variance|Random Variables, Expectation and Variance]]), so
 
 $$\operatorname{Var}(\bar{X}_1 - \bar{X}_2) = \frac{\sigma^2}{n} + \frac{\sigma^2}{n}, \qquad \text{a standard deviation of } \sqrt{2}\,\frac{\sigma}{\sqrt{n}}.$$
 

@@ -29,7 +29,7 @@ Two examples run through the unit. The 5,247 adults with blood pressure measurem
 
 This unit builds on earlier ones and leads into the rest of the course.
 
-- It uses the expectation and variance rules proved in [[binomial-distribution|The Binomial Distribution]], the normal curve of [[normal-distribution|The Normal Distribution]], and the mean, standard deviation and skewness of [[measures-of-center-and-spread|Measures of Center and Spread]].
+- It uses the expectation and variance rules proved in [[random-variables-expectation-and-variance|Random Variables, Expectation and Variance]], the normal curve of [[normal-distribution|The Normal Distribution]], and the mean, standard deviation and skewness of [[measures-of-center-and-spread|Measures of Center and Spread]].
 - The next unit, [[confidence-intervals|Confidence Intervals]], turns the sampling distribution into an interval estimate. It begins with [[confidence-intervals-and-coverage|Confidence Intervals and Coverage]], and [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean: z and t]] handles the usual case where $\sigma$ is estimated.
 - The sample proportion, a mean of zeros and ones, is treated in [[normal-approximation-to-the-binomial|The Normal Approximation to the Binomial]].
 - In the library, [[a-statistical-approach-to-model-evaluations|A Statistical Approach to Model Evaluations]] applies the same standard error to the scores of language models on benchmark questions.

@@ -9,7 +9,7 @@ From 1875 to 1894 the Prussian army recorded, for each of its army corps and eac
 
 It can. These are counts of a rare event, in a population of thousands of men each with a tiny chance of the accident in a given year. Bortkiewicz showed that they follow the distribution that Siméon-Denis Poisson had published in 1837 for events with a very small chance in a very large number of trials (Bortkiewicz, 1898, §12; O'Connor and Robertson, 2002). Fisher reprinted the table in *Statistical Methods for Research Workers* as his first example of the Poisson series (Fisher, 1925; 2nd ed. 1928, §15), and it has remained a standard textbook example.
 
-Counts like these are everywhere in public health: deaths in a county in a year, cases of a disease in a week, admissions to an emergency department in an hour. The [[rates-and-standardization|Rates and Standardization]] unit modeled the numerator of every rate as a Poisson count and built its confidence intervals on that model. This article supplies the model. It assumes the binomial distribution and the rules for expected values and variances of [[binomial-distribution|The Binomial Distribution]].
+Counts like these are everywhere in public health: deaths in a county in a year, cases of a disease in a week, admissions to an emergency department in an hour. The [[rates-and-standardization|Rates and Standardization]] unit modeled the numerator of every rate as a Poisson count and built its confidence intervals on that model. This article supplies the model. It assumes [[binomial-distribution|The Binomial Distribution]] and the rules for expected values and variances of [[random-variables-expectation-and-variance|Random Variables, Expectation and Variance]].
 
 First we derive the **Poisson distribution** as the limit of the binomial, and prove its central property: the variance equals the mean. Then we describe the Poisson process, which produces the same distribution for events in time. Next we test the model on the horse kicks. Finally we test it on weekly death counts, where the result cuts both ways. Weekly cancer deaths in Iowa fit the Poisson almost exactly, while weekly deaths from all causes vary nearly four times as much as the model allows, and the reason is visible in the data.
 
@@ -263,7 +263,7 @@ Removing the average seasonal pattern takes away part of the excess. Subtract fr
 
 Here is the idea in one sentence. A count whose rate wanders varies for two reasons, the Poisson chance at a given rate and the wandering of the rate itself, and the two variances add.
 
-Suppose the count in each week is Poisson given that week's rate $\Lambda$, but the rate itself varies from week to week, with mean $\mu$ and variance $\operatorname{Var}(\Lambda)$. The law of total variance, used for clusters in [[binomial-distribution|The Binomial Distribution]], gives
+Suppose the count in each week is Poisson given that week's rate $\Lambda$, but the rate itself varies from week to week, with mean $\mu$ and variance $\operatorname{Var}(\Lambda)$. The law of total variance, proved in [[random-variables-expectation-and-variance|Random Variables, Expectation and Variance]] and used for clusters in [[binomial-distribution|The Binomial Distribution]], gives
 
 $$\operatorname{Var}(X) = E[\operatorname{Var}(X \mid \Lambda)] + \operatorname{Var}(E[X \mid \Lambda]) = E[\Lambda] + \operatorname{Var}(\Lambda) = \mu + \operatorname{Var}(\Lambda),$$
 
