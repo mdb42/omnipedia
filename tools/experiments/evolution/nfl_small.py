@@ -70,3 +70,40 @@ if __name__ == "__main__":
         firsts = [min(c) + 1 for c in combinations(range(n), k)]
         mean = Fraction(sum(firsts), len(firsts))
         print(f"  k={k}: mean {mean} = {float(mean):.4f}; (n+1)/(k+1) = {Fraction(n + 1, k + 1)}")
+
+    print('\n== Reference pass (Nov 2026)')
+    from math import factorial
+    # Step 4 of the counting proof: every sequence of m first values occurs for |Y|^(|X|-m) functions,
+    # for each of the three algorithms on the three-bit space (|X| = 8, |Y| = 3).
+    for name, run in (("fixed order", nc.run_fixed), ("hill climber", nc.run_hill),
+                      ("hill descender", lambda f: nc.run_hill(f, -1))):
+        seqs = [tuple(run(f)) for f in nc.ALL]
+        assert len(seqs) == 3 ** 8 == 6561 and len(set(seqs)) == 6561
+        for m in range(1, 9):
+            counts = Counter(s[:m] for s in seqs)
+            assert len(counts) == 3 ** m and set(counts.values()) == {3 ** (8 - m)}, (name, m)
+    print("  each prefix of m values occurs for 3^(8-m) functions, m = 1..8, for all three algorithms")
+    # A stochastic algorithm as a mixture: A with probability 1/3, F with probability 2/3, on {p,q,r}.
+    mix = Counter()
+    for s in seqs_f:
+        mix[s] += Fraction(2, 3)
+    for s in seqs_a:
+        mix[s] += Fraction(1, 3)
+    assert set(mix.values()) == {Fraction(1)} and len(mix) == 8
+    # Same histogram <=> one is a permutation of the other: the class with 2 once, 1 twice, 0 five times.
+    cls = [f for f in product((0, 1, 2), repeat=8) if (f.count(2), f.count(1), f.count(0)) == (1, 2, 5)]
+    assert len(cls) == factorial(8) // (factorial(1) * factorial(2) * factorial(5)) == 168
+    print(f"  functions taking 2 once, 1 twice, 0 five times: {len(cls)}")
+    # The k + 1 gaps left by k marked points among n have the same mean size, (n - k)/(k + 1).
+    for k in (1, 2, 3):
+        placements = list(combinations(range(n), k))
+        sums = [Fraction(0)] * (k + 1)
+        for c in placements:
+            edges = (-1,) + c + (n,)
+            for g in range(k + 1):
+                sums[g] += edges[g + 1] - edges[g] - 1
+        means = [x / len(placements) for x in sums]
+        assert set(means) == {Fraction(n - k, k + 1)}, means
+        assert Fraction(n - k, k + 1) + 1 == Fraction(n + 1, k + 1)
+        print(f"  k={k}: mean size of each of the {k + 1} gaps = {means[0]}")
+    print("  all reference-pass assertions hold")

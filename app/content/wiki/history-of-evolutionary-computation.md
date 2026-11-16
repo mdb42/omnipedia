@@ -39,9 +39,7 @@ Operators cycled through a small planned set of variants around the standard con
 
 **Evolving programs.** Richard Friedberg at IBM attempted something far more ambitious: a machine that would learn to write programs for a simple simulated computer (Friedberg, 1958; Friedberg, Dunham, and North, 1959). Programs were generated at random and run on simple tasks. Individual instructions that appeared in successful programs were made more likely to appear again.
 
-**Check your understanding.** Friedberg's machine gave credit to single instructions found in successful programs. Why might that fail, even if the tasks are simple?
-
-Because a program succeeds through instructions working together, not through any one of them. The machine learned some very simple tasks. But Minsky (1961) observed that it took about a thousand times longer than pure chance would, and that the later improvements did little more than make the search more random. He attributed the failure to **credit assignment**: success belongs to groups of instructions working together, not to each instruction in isolation. Program evolution was set aside for a generation.
+**Example (credit to single instructions).** Giving credit to single instructions found in successful programs is a poor guide even on simple tasks, because a program succeeds through instructions working together, not through any one of them. The machine learned some very simple tasks. But Minsky (1961) observed that it took about a thousand times longer than pure chance would, and that the later improvements did little more than make the search more random. He attributed the failure to **credit assignment**: success belongs to groups of instructions working together, not to each instruction in isolation. Program evolution was set aside for a generation.
 
 **Optimization by evolution.** Hans-Joachim Bremermann, a mathematician at Berkeley, proposed treating evolution, with both mutation and recombination, explicitly as a method of optimization (Bremermann, 1962). The same paper also considered limits that quantum theory places on data processing. That line of work gave its name to the Bremermann limit on computation.
 
@@ -62,9 +60,7 @@ The decisive experiment, in June 1964, showed that a simple randomized rule did 
 
 With one parent and one offspring per generation, this is what was later called the **$(1+1)$ evolution strategy**.
 
-**Check your understanding.** Compare this rule with the $(1+1)$ EA that solved 50-bit OneMax in [[what-is-evolutionary-computation|the evolutionary algorithm loop]]. What is the same, and what differs?
-
-The selection is the same: one parent, one child, and the child replaces the parent if it is at least as good. What differs is the representation and therefore the mutation. The $(1+1)$ EA flips bits of a string. The Berlin rule changes the settings of an experiment by small random amounts, at first in discrete steps and later by Gaussian noise on continuous variables. Choosing the size of those amounts became the central question of the school.
+**Example (the Berlin rule and the $(1+1)$ EA).** The Berlin rule and the $(1+1)$ EA that solved 50-bit OneMax in [[what-is-evolutionary-computation|the evolutionary algorithm loop]] share their selection and differ in their mutation. The selection is the same: one parent, one child, and the child replaces the parent if it is at least as good. What differs is the representation and therefore the mutation. The $(1+1)$ EA flips bits of a string. The Berlin rule changes the settings of an experiment by small random amounts, at first in discrete steps and later by Gaussian noise on continuous variables. Choosing the size of those amounts became the central question of the school.
 
 The method was soon used on other experiments. The most striking was the design of a supersonic two-phase flow nozzle, whose segments could be duplicated or deleted, so that the number of variables itself evolved (Schwefel, 1968; Klockgether and Schwefel, 1970). Three theses then set the direction of the school.
 
@@ -94,9 +90,7 @@ Friedberg's goal of evolving programs returned in the 1980s with a different rep
 
 John Koza developed the idea into **genetic programming**. Programs are represented as trees of functions and terminals, in the style of Lisp expressions, and crossover swaps subtrees between parents. His book *Genetic Programming: On the Programming of Computers by Means of Natural Selection* (Koza, 1992) demonstrated the method on a wide range of problems and established it as a fourth branch.
 
-**Check your understanding.** Friedberg's machine failed on credit assignment. Why should tree crossover do better?
-
-Where Friedberg had credited individual instructions, tree crossover moves whole subexpressions. A subtree is a group of operations that already works together, which is the kind of unit Minsky had argued was the real carrier of credit. The [[program-trees-in-genetic-programming|program trees]] article describes the representation, and [[genetic-programming|genetic programming]] covers the method in full.
+**Example (tree crossover and credit assignment).** Tree crossover addresses the credit-assignment problem that Friedberg's machine failed on, because it moves groups of instructions instead of single ones. Where Friedberg had credited individual instructions, tree crossover moves whole subexpressions. A subtree is a group of operations that already works together, which is the kind of unit Minsky had argued was the real carrier of credit. The [[program-trees-in-genetic-programming|program trees]] article describes the representation, and [[genetic-programming|genetic programming]] covers the method in full.
 
 ### The schools side by side
 
@@ -114,7 +108,7 @@ Read by column, the table suggests a reason for the slow merger, beyond the lang
 - Evolution strategies came from experimental optimization of a few real-valued variables. Their early theory concerned the size of mutation steps, as in Rechenberg's one-fifth rule.
 - Genetic algorithms came from a theory of adaptation. Their early theory concerned how selection and crossover process patterns of bits, as in Holland's schema theorem.
 
-The two communities were answering different questions with what turned out to be the same loop. What finally brought them together?
+The two communities were answering different questions with what turned out to be the same loop. What finally brought them together was a series of shared conferences and journals, set out in the next section.
 
 ## One field
 
@@ -145,7 +139,7 @@ The questions that separated the early schools are still the questions an algori
 
 Evolutionary computation was not designed as one family. After isolated attempts in the 1950s, three schools grew from three problems: noisy engineering experiments in Berlin, prediction by finite-state machines in San Diego, and a theory of adaptation in Ann Arbor. Genetic programming later revived Friedberg's goal with a representation suited to his credit-assignment problem. Each school's representation and main operator follow from its first problem, and through the meetings of 1985 to 1999 the schools came to see that they all run the same loop.
 
-Every school also took its vocabulary from biology. How closely do genes, mutation, crossover, fitness and selection match what biologists mean by them? That is the subject of the next article, [[natural-selection-for-computer-scientists|natural selection for computer scientists]].
+Every school also took its vocabulary from biology: genes, mutation, crossover, fitness and selection. The next article, [[natural-selection-for-computer-scientists|natural selection for computer scientists]], compares each word with what biologists mean by it. It shows that an evolutionary algorithm keeps the three conditions natural selection needs and reshapes almost everything else, fitness above all.
 
 ## References
 

@@ -7,7 +7,7 @@ topic: evolutionary-computing-foundations
 
 Two strains of bacteria grow in a flask of nutrient broth with food to spare. One divides slightly faster than the other. Nothing struggles, nothing starves, and no individual is killed, yet after enough generations the faster strain makes up nearly the whole culture. Richard Lewontin used this example to make a point about Darwin's theory: competition for scarce resources is not part of its logic (Lewontin, 1970). If not a struggle for survival, what does natural selection actually need, and how much of it do evolutionary algorithms borrow?
 
-**Natural selection** is the process by which heritable variants that leave more offspring become more common in a population. What it needs is less dramatic than a struggle and more general, and it is exactly the part that [[what-is-evolutionary-computation|evolutionary algorithms]] borrow. This article assumes the loop described there: a population, parent and survivor selection, recombination and mutation.
+**Natural selection** is the process by which heritable variants that leave more offspring become more common in a population. What it needs is less dramatic than a struggle and more general: variation among individuals, differences in how fast the variants reproduce, and heritability. Those three conditions are exactly the part that [[what-is-evolutionary-computation|evolutionary algorithms]] borrow. This article assumes the loop described there: a population, parent and survivor selection, recombination and mutation.
 
 The plan is to set out the biology as biologists state it, and then say for each idea what an evolutionary algorithm (EA) keeps, what it simplifies, and what it leaves out. First come Lewontin's three conditions for selection, and what fitness means in biology. Then we turn selection into arithmetic and predict how fast a fitter type spreads. Next come heredity and variation, and how much of a selected advantage is passed on when fitness is measured with noise. Then we see how chance competes with selection in small populations, which EA populations always are. Finally we place all of this in the modern synthesis and collect the comparisons in one table.
 
@@ -23,13 +23,11 @@ Darwin (1859) argued that species change over time by natural selection acting o
 
 While all three hold, the population changes. Lewontin stressed how little the principles specify. Inheritance can be genetic, cytoplasmic, or cultural, and the reason one variant out-reproduces another is left open. Any set of entities with variation, reproduction, and heritability can evolve. That is why the principles transfer to programs and bitstrings at all.
 
-**Check your understanding.** Does the flask of bacteria meet all three conditions, even though no cell dies?
-
-It does. The two strains are the variation. The faster-dividing strain reproduces at a higher rate, which is differential fitness. And each cell's daughters belong to its own strain, which is heritability. Nothing in the three conditions mentions death or scarcity.
+**Example (the flask of bacteria).** The flask meets all three conditions, even though no cell dies. The two strains are the variation. The faster-dividing strain reproduces at a higher rate, which is differential fitness. And each cell's daughters belong to its own strain, which is heritability. Nothing in the three conditions mentions death or scarcity.
 
 **What an EA keeps.** All three, deliberately. A population of candidate solutions supplies variation, a selection operator makes reproduction depend on a score, and copying with small changes makes offspring resemble their parents.
 
-**What it adds.** The principles say that the population changes. They do not say that it improves, still less that it finds anything best. An EA becomes an optimizer only because its designer fixes what counts as fitness and holds it constant. What, then, does "fitness" mean on each side?
+**What it adds.** The principles say that the population changes. They do not say that it improves, still less that it finds anything best. An EA becomes an optimizer only because its designer fixes what counts as fitness and holds it constant. The word "fitness" therefore means something different on each side, and the next section sets the two meanings out.
 
 ## Fitness is reproductive success
 
@@ -47,9 +45,7 @@ $$N \cdot \frac{f_i}{\sum_j f_j} = \frac{f_i}{\bar{f}}$$
 
 copies, where $\bar{f}$ is the population's mean fitness. That ratio is exactly the biologist's relative fitness: expected offspring compared with the average.
 
-**Check your understanding.** In the hand-traced run of [[what-is-evolutionary-computation|the evolutionary algorithm loop]], the four strings had fitness 3, 4, 3 and 5. Under fitness-proportional selection, how many copies does the best string, D, expect from four draws?
-
-Its fitness is 5 and the mean is $15/4 = 3.75$, so it expects $5/3.75 = 1.33$ copies, the figure in that article's table. Its relative fitness is $4/3$.
+**Example (the best string of the hand-traced run).** Under fitness-proportional selection the best string, D, expects $1.33$ copies from four draws. In the hand-traced run of [[what-is-evolutionary-computation|the evolutionary algorithm loop]], the four strings had fitness 3, 4, 3 and 5. D's fitness is 5 and the mean is $15/4 = 3.75$, so it expects $5/3.75 = 1.33$ copies, the figure in that article's table. Its relative fitness is $4/3$.
 
 Other schemes, such as tournament selection, give each individual an expected number of offspring that depends only on its rank. The number the fitness function returns is then just an ordering. Either way, the algorithm's "fitness" is an engineering quantity that becomes reproductive success only through the selection operator. [[selection-pressure-and-premature-convergence|Selection pressure]] is the measure of how strongly that operator favors the best.
 
@@ -69,7 +65,15 @@ $$p' = \frac{p\, w_A}{\bar w} = \frac{p (1 + s)}{1 + s p}.$$
 
 This is the same expression as fitness-proportional selection, $f_i / \bar f$ copies per individual, written for two types instead of $N$ individuals.
 
-The recursion has a closed form. Divide the equation for $p'$ by the same equation for $1 - p' = (1 - p)/(1 + sp)$. The denominators cancel, and the **odds** $p/(1 - p)$ are multiplied by exactly $1 + s$ each generation. After $t$ generations,
+The recursion has a closed form. The frequency of type a in the next generation is
+
+$$1 - p' = \frac{(1 + sp) - p(1 + s)}{1 + sp} = \frac{1 - p}{1 + sp}.$$
+
+Divide the equation for $p'$ by this one. The denominators $1 + sp$ cancel and leave
+
+$$\frac{p'}{1 - p'} = (1 + s)\, \frac{p}{1 - p},$$
+
+so the **odds** $p/(1 - p)$ are multiplied by exactly $1 + s$ each generation. After $t$ generations,
 
 $$\frac{p_t}{1 - p_t} = (1 + s)^t\, \frac{p_0}{1 - p_0}.$$
 
@@ -89,15 +93,15 @@ $$\frac{p_t}{1 - p_t} = (1 + s)^t\, \frac{p_0}{1 - p_0}.$$
 
 The curve is an S shape. For 30 generations A is rare, and its frequency grows by about 10% per generation in relative terms, barely visible in absolute terms. Most of the change happens in the middle. The last stretch is slow again, because a has become rare and is replaced at a rate proportional to its own small frequency.
 
-**Check your understanding.** If the advantage is halved to $s = 0.05$, roughly how much longer does the same takeover take?
-
-About twice as long. The number of generations is $\ln 9{,}801 / \ln(1 + s)$, and for small $s$ the denominator $\ln(1 + s)$ is close to $s$ itself. The left panel of the figure below shows it: halving $s$ roughly doubles the time the S-shaped curve takes.
+**Example (half the advantage).** If the advantage is halved to $s = 0.05$, the same takeover takes about twice as long. The number of generations is $\ln 9{,}801 / \ln(1 + s)$, and for small $s$ the denominator $\ln(1 + s)$ is close to $s$ itself. With $s = 0.05$ it is $\ln 9{,}801 / \ln 1.05 \approx 188.4$ generations against 96.4, a ratio of 1.95. The left panel of the figure below shows it: halving $s$ roughly doubles the time the S-shaped curve takes.
 
 ### Mean fitness rises
 
-Why must mean fitness rise throughout the table? The reason can be stated in one line. With constant fitness values, $\bar w' = \sum_i p'_i w_i = \sum_i p_i w_i^2 / \bar w$, so
+Why must mean fitness rise throughout the table? The reason can be stated in one line. Let type $i$ have frequency $p_i$ and constant fitness $w_i$, so that $\bar w = \sum_i p_i w_i$ and selection gives $p'_i = p_i w_i / \bar w$, as in step 3 above. Then $\bar w' = \sum_i p'_i w_i = \sum_i p_i w_i^2 / \bar w$, and
 
 $$\bar w' - \bar w = \frac{\sum_i p_i w_i^2 - \bar w^2}{\bar w} = \frac{\operatorname{Var}(w)}{\bar w} \ge 0.$$
+
+The last equality is the definition of the variance of fitness over the population, $\operatorname{Var}(w) = \sum_i p_i w_i^2 - \bar w^2$.
 
 Selection on fixed fitness values raises mean fitness by the variance in fitness divided by its mean. It stops raising it only when the variance is gone. In the first generation of the table, $\operatorname{Var}(w) = s^2 p (1 - p) = 0.000099$, and $\bar w$ rises from 1.0010 to 1.0011.
 
@@ -133,13 +137,11 @@ Wilhelm Johannsen introduced the terms in 1909 and set out in English the distin
 
 **What it can break.** Biological inheritance does not pass on traits an organism acquires in its lifetime; the phenotype does not write back to the genotype. An EA is free to break this rule.
 
-**Check your understanding.** A **memetic algorithm** improves each offspring with a local search such as [[hill-climbing|hill climbing]] before it is evaluated. If it then copies the improved solution back into the genotype, which rule of biological inheritance has it broken?
-
-It lets an acquired trait be inherited, which is Lamarckian inheritance. Alternatively, a memetic algorithm may keep the original genotype but score it by the improved phenotype. That is called the Baldwinian variant (Eiben and Smith, 2015, ch. 10), and it respects the biological rule.
+**Example (memetic algorithms).** A **memetic algorithm** improves each offspring with a local search such as [[hill-climbing|hill climbing]] before it is evaluated. If it then copies the improved solution back into the genotype, it lets an acquired trait be inherited, which is Lamarckian inheritance and breaks the biological rule. Alternatively, a memetic algorithm may keep the original genotype but score it by the improved phenotype. That is called the Baldwinian variant (Eiben and Smith, 2015, ch. 10), and it respects the biological rule.
 
 ## Variation: mutation and recombination
 
-Genes explain what is inherited. Where do new variants come from?
+Genes explain what is inherited. New variants come from two sources: mutation, which changes a gene, and recombination, which rearranges existing ones.
 
 **Mutation** in biology is any change in the DNA sequence: a substituted nucleotide, an insertion or deletion, a duplicated gene, a rearranged chromosome. Mutation is random with respect to its effect: it does not occur preferentially where it would help. Most mutations that affect fitness are harmful, and many have little or no effect. Rates are low. In humans, Kong and colleagues (2012) measured an average of $1.20 \times 10^{-8}$ new mutations per nucleotide per generation. Over a diploid genome of about $6 \times 10^9$ nucleotides, that is roughly 70 new mutations per child.
 
@@ -166,7 +168,7 @@ An EA with a noisy fitness function shows why the ratio can be well below 1. Her
 
 **The formal version.** Suppose each candidate has a true quality $g$, but every evaluation returns $z = g + e$. The noise $e$ is drawn independently each time, with mean 0 and variance $\sigma_e^2$. Selection sees only $z$. The derivation takes three steps.
 
-1. **What selection on $z$ does to $g$.** The best linear prediction of $g$ from $z$ is $\bar g + h^2 (z - \bar z)$. Its slope is $h^2 = \operatorname{cov}(g, z) / \operatorname{Var}(z) = \sigma_g^2 / (\sigma_g^2 + \sigma_e^2)$, the share of the measured variance that is real. The prediction is exact when $g$ and $e$ are [[normal-distribution|normally distributed]], and close to exact for sums of many bits. Averaging it over the selected parents, whose mean $z$ exceeds $\bar z$ by $S$, gives a mean true quality of $\bar g + h^2 S$.
+1. **What selection on $z$ does to $g$.** The best linear prediction of $g$ from $z$ is $\bar g + h^2 (z - \bar z)$. Its slope is $h^2 = \operatorname{cov}(g, z) / \operatorname{Var}(z) = \sigma_g^2 / (\sigma_g^2 + \sigma_e^2)$, the share of the measured variance that is real. Here $\sigma_g^2$ is the variance of $g$ over the population. The noise is independent of $g$, so $\operatorname{cov}(g, z) = \operatorname{cov}(g, g) + \operatorname{cov}(g, e) = \sigma_g^2$ and $\operatorname{Var}(z) = \sigma_g^2 + \sigma_e^2$. The linear prediction equals the true mean of $g$ at each value of $z$ when $g$ and $e$ are [[normal-distribution|normally distributed]]. For OneMax, where $g$ is a sum of many bits and so only approximately normal, that equality is not proved here; the experiment below tests the result. Averaging the prediction over the selected parents, whose mean $z$ exceeds $\bar z$ by $S$, gives a mean true quality of $\bar g + h^2 S$.
 2. **What crossover passes on.** On a problem where every bit contributes separately to $g$, such as OneMax, uniform crossover takes each bit from one parent or the other with probability $\tfrac12$. So a child's expected $g$ is the mean of its two parents' $g$. Averaged over all children, the population of offspring has mean true quality $\bar g + h^2 S$.
 3. **What the next evaluation sees.** The noise has mean 0, so the offspring's mean measured fitness is also $\bar g + h^2 S$, and the response is
 
@@ -174,9 +176,7 @@ $$R = h^2 S.$$
 
 This is known in breeding as the **breeder's equation**. Here $h^2$ plays the role of heritability, and in this setting it is fixed by the noise.
 
-**Check your understanding.** If the noise variance equals the variance of true quality, what fraction of the selection differential should reach the offspring?
-
-Half. With $\sigma_e^2 = \sigma_g^2$, the formula gives $h^2 = \tfrac12$, so $R = S/2$. The middle row of the table below tests exactly this case.
+**Example (noise as large as the signal).** If the noise variance equals the variance of true quality, half of the selection differential reaches the offspring. With $\sigma_e^2 = \sigma_g^2$, the formula gives $h^2 = \tfrac12$, so $R = S/2$. The middle row of the table below tests exactly this case.
 
 **The check.** The script `tools/experiments/evolution/selection_dynamics.py` checks the equation on OneMax with 100 bits and a population of 1,000. In a random population $g$ has variance $100 \cdot \tfrac14 = 25$. Each generation of the test runs as follows:
 
@@ -192,7 +192,7 @@ Thirty seeded runs per noise level, median with interquartile range in brackets,
 | 5 | 0.5 | 5.67 | 2.83 | 0.51 [0.46, 0.53] |
 | 10 | 0.2 | 8.93 | 1.60 | 0.18 [0.15, 0.25] |
 
-The selection differential grows with the noise, because the measured values spread out (truncation to the better half of a normal distribution gives $S \approx 0.80\, \sigma_z$), yet the response shrinks. Much of what selection picks out is luck in the measurement, and luck is not inherited.
+The selection differential grows with the noise, because the measured values spread out, yet the response shrinks. The size of $S$ follows from the normal distribution. The mean of the upper half of a standard normal variable is $2 \int_0^\infty x\, \varphi(x)\, dx = 2 \varphi(0) = \sqrt{2/\pi} \approx 0.798$, where $\varphi$ is the standard normal density and $-\varphi(x)$ is an antiderivative of $x \varphi(x)$. So truncation to the better half gives $S \approx 0.798\, \sigma_z$ with $\sigma_z = \sqrt{25 + \sigma_e^2}$: 3.99, 5.64 and 8.92 for the three rows, against the measured 4.00, 5.67 and 8.93. Much of what selection picks out is luck in the measurement, and luck is not inherited.
 
 This is the precise sense in which noisy evaluation weakens an EA: it lowers the heritability of fitness. Selecting harder raises $S$, but only the fraction $h^2$ of the extra differential is passed on. Raising $h^2$ improves every generation's return instead. One way is to average $k$ repeated evaluations of each candidate, which divides $\sigma_e^2$ by $k$.
 
@@ -200,7 +200,9 @@ This is the precise sense in which noisy evaluation weakens an EA: it lowers the
 
 So far every source of change has been systematic. But a finite population also changes by chance.
 
-In a finite population, which individuals happen to reproduce is partly a matter of chance. So the frequency of an allele wanders from generation to generation even when it has no effect on fitness. This is **genetic drift**. Drift eventually fixes or eliminates every neutral allele. A neutral allele at frequency $p$ becomes fixed, present in every individual, with probability $p$.
+In a finite population, which individuals happen to reproduce is partly a matter of chance. So the frequency of an allele wanders from generation to generation even when it has no effect on fitness. This is **genetic drift**. Without new mutation, drift eventually fixes or eliminates every neutral allele. Frequencies 0 and 1 are the only ones that cannot change, since an absent allele has no copies to pass on. From any other frequency there is a positive chance that the next generation's parents all happen to carry the allele, so sooner or later the frequency lands on 0 or 1 and stays there.
+
+A neutral allele at frequency $p$ becomes fixed, present in every individual, with probability $p$. The reason is a symmetry. Tag the descendants of each present individual with that individual's name. A tag behaves like a neutral allele, so by the argument just given each tag is eventually lost or fixed. The population never becomes empty, so exactly one tag is fixed, and the whole population then descends from that one individual. With no fitness differences, each present individual is equally likely to be that ancestor. The allele is fixed exactly when the ancestor carries it, and a fraction $p$ of the individuals do.
 
 Drift is stronger in small populations. A common rule of thumb is that selection dominates an allele's fate only when its selective advantage $s$ is large compared with the reciprocal of the population size. When $s$ is comparable to $1/N$ or smaller, the allele behaves almost as if it were neutral (Futuyma and Kirkpatrick, 2017). Kimura (1968) argued that much of evolutionary change at the molecular level is the fixation of neutral mutations by drift, not adaptation.
 
@@ -210,34 +212,40 @@ The rule of thumb can be made exact enough to compute with. The **Wright-Fisher 
 
 {{figure: drift-trajectories.svg | The frequency of a type with advantage s = 0.05, starting at 10%, in 20 Wright-Fisher populations of each size. With N = 20 (left), notice how the paths jump about and most hit zero within a few generations: A was lost in 15 populations and fixed in 5. With N = 500 (right), the paths stay close to the dashed deterministic curve, and A had fixed in 19 of the 20 by generation 200 and was still present in the last.}}
 
-How likely is A to take over in the end? Here is the plan of the derivation. We describe one generation's move by its mean and its variance. We then require that the chance of eventual fixation be the same, on average, before and after one generation. That gives a differential equation whose solution is the fixation probability.
+The probability that A takes over in the end has a closed form, derived next. Here is the plan of the derivation. We describe one generation's move by its mean and its variance. We then require that the chance of eventual fixation be the same, on average, before and after one generation. That gives a differential equation whose solution is the fixation probability.
 
 **The formal version.** The **diffusion approximation** treats $p$ as a continuous quantity that moves a little each generation. Two numbers describe one generation's move.
 
-- The mean change is $p(1+s)/(1+sp) - p = sp(1-p)/(1+sp) \approx s p (1 - p)$ for small $s$.
+- The mean change is $\dfrac{p(1+s)}{1+sp} - p = \dfrac{p + sp - p - sp^2}{1+sp} = \dfrac{sp(1-p)}{1+sp} \approx s p (1 - p)$ for small $s$.
 - The variance of the change is that of a binomial frequency, $q(1-q)/N \approx p(1-p)/N$, where $q$ is the probability used for the draw.
 
 Let $u(p)$ be the probability that A is eventually fixed when its frequency is $p$. One generation later the frequency is $p + \Delta p$, and the eventual outcome is the same random event, so $u(p)$ equals the average of $u(p + \Delta p)$. Expanding $u(p + \Delta p)$ to second order and averaging,
 
 $$u(p) \approx u(p) + u'(p)\, \mathrm{E}[\Delta p] + \tfrac12 u''(p)\, \mathrm{E}[\Delta p^2],$$
 
-and with the two numbers above, after canceling $u(p)$ and dividing by $p(1-p)$:
+Here $\mathrm{E}[\Delta p] \approx s p (1 - p)$ is the mean change. The mean square $\mathrm{E}[\Delta p^2]$ is the variance plus the square of the mean, $p(1-p)/N + s^2 p^2 (1-p)^2$, and the second term is dropped because it is of order $s^2$. Substituting both and canceling $u(p)$ gives
+
+$$u'(p)\, s p (1 - p) + \tfrac12 u''(p)\, \frac{p(1-p)}{N} = 0,$$
+
+and dividing by $p(1-p)$:
 
 $$s\, u'(p) + \frac{1}{2N} u''(p) = 0.$$
 
-This says $u'' = -2Ns\, u'$, so $u'(p) = c\, e^{-2Nsp}$ for a constant $c$. Integrating and imposing $u(0) = 0$ (A already lost) and $u(1) = 1$ (A already fixed) gives
+This says $u'' = -2Ns\, u'$, so $u'(p) = c\, e^{-2Nsp}$ for a constant $c$. Integrating from 0 to $p$, with $u(0) = 0$ because A is already lost at frequency 0, gives
+
+$$u(p) = c \int_0^p e^{-2Nsx}\, dx = \frac{c}{2Ns} \left(1 - e^{-2Nsp}\right).$$
+
+At frequency 1 A is already fixed, so $u(1) = 1$, which sets $c/(2Ns) = 1/(1 - e^{-2Ns})$. Therefore
 
 $$u(p) = \frac{1 - e^{-2Nsp}}{1 - e^{-2Ns}}.$$
 
 Everything in the formula depends on $s$ and $N$ only through their product $Ns$, which is the exact form of the rule of thumb.
 
-**Check your understanding.** A single new mutation has a 5% advantage in a very large population. Is it nearly certain to take over?
+**Example (a new mutation with a 5% advantage).** A single new mutation with a 5% advantage is not nearly certain to take over, even in a very large population: it is lost about nine times in ten. The second of the three cases below shows why.
 
-No. It is lost about nine times in ten. The three cases below show why.
-
-- **Neutral, $s \to 0$.** Both exponentials expand to first order and $u(p) \to p$. A neutral allele fixes with probability equal to its frequency, as stated above.
-- **Strong selection, $Ns \gg 1$.** The denominator is close to 1. A single new copy, $p = 1/N$, fixes with probability $1 - e^{-2s} \approx 2s$. So a new mutation with a 5% advantage fixes with probability about 0.1, however large the population. It starts as one copy and can be lost by chance before selection has had time to act.
-- **Harmful, $s < 0$ with $N|s| \gg 1$.** The probability falls off exponentially in $N|s|$. Small populations can fix harmful alleles; large ones almost never do.
+- **Neutral, $s \to 0$.** For small $x$, $1 - e^{-x} \approx x$. Applied to both exponentials, $u(p) \to 2Nsp / (2Ns) = p$. A neutral allele fixes with probability equal to its frequency, in agreement with the symmetry argument above.
+- **Strong selection, $Ns \gg 1$.** The denominator is close to 1, since $e^{-2Ns}$ is tiny. A single new copy has $p = 1/N$, so the numerator is $1 - e^{-2s}$, and it fixes with probability $1 - e^{-2s} \approx 2s$. So a new mutation with a 5% advantage fixes with probability about 0.1, however large the population. It starts as one copy and can be lost by chance before selection has had time to act.
+- **Harmful, $s < 0$ with $N|s| \gg 1$.** Write $s = -|s|$ and multiply numerator and denominator by $-1$: $u(p) = (e^{2N|s|p} - 1)/(e^{2N|s|} - 1)$. For a single copy, $p = 1/N$, this is $(e^{2|s|} - 1)/(e^{2N|s|} - 1) \approx 2|s|\, e^{-2N|s|}$. The probability falls off exponentially in $N|s|$. Small populations can fix harmful alleles; large ones almost never do.
 
 **The check.** The script `tools/experiments/evolution/selection_dynamics.py` checks the formula by simulation: for each $N$ and $s$, 30 seeded batches of 2,000 populations, each started with one copy of A.
 
@@ -255,13 +263,13 @@ The simulated and approximate values agree to within 0.007 everywhere in this ra
 
 EA populations are tiny by biological standards, typically tens to hundreds of individuals, so drift is strong. The script `tools/experiments/evolution/neutral_drift.py` in the site repository measures it. Each run uses $N = 50$ random bitstrings of length 20 and no mutation, so the only sources of change are selection and sampling. All results are over 30 seeded runs.
 
-**Neutral, no crossover.** Every individual has the same fitness, so each generation draws 50 parents uniformly at random with replacement. This is the haploid Wright-Fisher model of population genetics. Every run ended with all 50 individuals descended from a single founder, after a median of 95.5 generations (interquartile range 71 to 128.5; minimum 42, maximum 228). Coalescent theory predicts a mean of $2N(1 - 1/N) = 98$ generations. The 30 runs averaged 107.3, within the large run-to-run spread.
+**Neutral, no crossover.** Every individual has the same fitness, so each generation draws 50 parents uniformly at random with replacement. This is the haploid Wright-Fisher model of population genetics. Every run ended with all 50 individuals descended from a single founder, after a median of 95.5 generations (interquartile range 71 to 128.5; minimum 42, maximum 228). Coalescent theory predicts a mean of about $2N(1 - 1/N) = 98$ generations. The 30 runs averaged 107.3, within the large run-to-run spread.
+
+The prediction comes from following lineages backward in time. The whole population at generation $t$ descends from one founder exactly when its $N$ lines of ancestry have merged into one within $t$ generations. Suppose $k$ distinct lines remain. Each picks its parent uniformly among $N$ individuals, so a given pair picks the same parent with probability $1/N$. With $\binom{k}{2}$ pairs, and $N$ large enough that two mergers in one generation can be neglected, some pair merges with probability about $\binom{k}{2}/N$ per generation. The expected wait is $N / \binom{k}{2} = 2N \bigl(\tfrac{1}{k-1} - \tfrac{1}{k}\bigr)$ generations. Summing from $k = N$ down to $k = 2$, the terms telescope to $2N(1 - 1/N)$. The neglected simultaneous mergers make this an approximation, not an exact value.
 
 **Neutral, uniform crossover.** With each bit of a child taken from one of two random parents, the 20 loci drift almost independently. The population still became uniform in every run, after a median of 199.5 generations (interquartile range 183 to 219).
 
-**Check your understanding.** Now make every 1 the right allele: OneMax on strings of length 100, uniform crossover, still no mutation. Which selection scheme will leave more loci stuck at the wrong allele, fitness-proportional or binary tournament?
-
-Fitness-proportional, by a wide margin. Under fitness-proportional selection, every run converged to a single string, after a median of 253 generations, and a median of 30 of the 100 loci were fixed at the wrong allele (interquartile range 28 to 33). No run found the optimum. Under binary tournament selection the population converged in a median of 35 generations with a median of 2 wrong loci (interquartile range 1 to 2), and 5 of 30 runs found the optimum.
+**Example (drift under two selection schemes).** Now make every 1 the right allele: OneMax on strings of length 100, uniform crossover, still no mutation. Fitness-proportional selection leaves far more loci stuck at the wrong allele than binary tournament selection does. Under fitness-proportional selection, every run converged to a single string, after a median of 253 generations, and a median of 30 of the 100 loci were fixed at the wrong allele (interquartile range 28 to 33). No run found the optimum. Under binary tournament selection the population converged in a median of 35 generations with a median of 2 wrong loci (interquartile range 1 to 2), and 5 of 30 runs found the optimum.
 
 The rule of thumb explains the difference. Under fitness-proportional selection, carrying a 1 at one locus adds 1 to a fitness of about 50 to 70. That is a relative advantage of about $1/50$ to $1/70$, no larger than $1/N = 0.02$. Each locus is close to neutral, and drift fixes many of them at 0 before selection can act. Tournament selection uses only comparisons, so a one-bit difference decides any contest between two individuals that are otherwise tied, however large their fitness values are.
 
@@ -300,7 +308,7 @@ Eiben and Smith (2015, §2.1) summarize the borrowed analogy as a correspondence
 
 Natural selection needs only Lewontin's three conditions, and an EA keeps all three. Almost everything else is reshaped. Fitness becomes a fixed score instead of realized reproductive success, and the genotype is decoded directly instead of developing. A typical mutation rate is nearly a million times the human rate per site. The arithmetic carried over intact: the haploid recursion, the breeder's equation and the diffusion formula all predicted the script's numbers. They also explained two practical facts about EAs. Noisy evaluation lowers the heritability of fitness, and in small populations drift can fix wrong alleles that weak selection cannot protect.
 
-One consequence was flagged along the way. Natural selection makes a population change, not optimize, and an EA optimizes only because its designer fixes what fitness means. How far can the biological metaphor then be trusted as a guide to designing algorithms? That is the question of the next article, the [[limits-of-the-evolutionary-metaphor|limits of the evolutionary metaphor]].
+One consequence was flagged along the way. Natural selection makes a population change, not optimize, and an EA optimizes only because its designer fixes what fitness means. That limits how far the biological metaphor can be trusted as a guide to designing algorithms. The next article, the [[limits-of-the-evolutionary-metaphor|limits of the evolutionary metaphor]], shows a model in which selection lowers mean fitness. It concludes that a metaphor is a reason to try an idea, not a reason to believe it works.
 
 ## References
 

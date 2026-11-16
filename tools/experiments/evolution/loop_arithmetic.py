@@ -64,3 +64,29 @@ if __name__ == "__main__":
           f"the children only if a differing position lies on each side of the cut, so the "
           f"cuts that do nothing are those after bit {max(diff)} or later "
           f"({8 - max(diff)} of 7 cuts) or before bit {min(diff)} ({min(diff) - 1} of 7 cuts)")
+
+    print('\n== Reference pass (Nov 2026)')
+    from math import log
+    # Example (children with no flip): the four probabilities, to three decimals.
+    d8 = flips_dist(8, 1 / 8)
+    assert abs(d8[2] - comb(8, 2) * (1 / 8) ** 2 * (7 / 8) ** 6) < 1e-15
+    shown = [round(d8[0], 3), round(d8[1], 3), round(d8[2], 3), round(1 - d8[0] - d8[1] - d8[2], 3)]
+    assert shown == [0.344, 0.393, 0.196, 0.067], shown
+    assert round(1 - 0.344 - 0.393 - 0.196, 3) == 0.067
+    print(f"  8 bits at 1/8: P(0), P(1), P(2), P(3 or more) = {shown}")
+    # Example (random search on the same problem): mean of a geometric distribution with p = 1/256.
+    assert 2 ** 8 == 256
+    p = Fraction(1, 256)
+    mean = sum(k * float(p) * float(1 - p) ** (k - 1) for k in range(1, 20000))
+    assert abs(mean - 256) < 1e-6, mean
+    print(f"  random search on 8 bits: mean draws to the first success = {mean:.3f}")
+    # The bound i/(eL): (1 - 1/L)^(L-1) >= 1/e, by ln(1 + 1/(L-1)) <= 1/(L-1).
+    for L in range(2, 2001):
+        assert log(1 + 1 / (L - 1)) <= 1 / (L - 1)
+        assert (1 - 1 / L) ** (L - 1) >= 1 / e
+    L = 50
+    for i in range(1, L + 1):
+        assert i * (1 / L) * (1 - 1 / L) ** (L - 1) >= i / (e * L)
+    assert round(1 / (50 * e), 4) == 0.0074 and round(50 * e) == 136
+    print(f"  L = 50, one zero left: bound 1/(50e) = {1 / (50 * e):.4f}, wait at most 50e = {50 * e:.1f}")
+    print("  all reference-pass assertions hold")

@@ -100,3 +100,26 @@ if __name__ == "__main__":
         print("   generations to a uniform population:    ", quartiles([g for g, _ in r3]))
         print(f"   loci fixed at the wrong allele (of {L3}):", quartiles(wrong))
         print(f"   runs reaching the optimum: {sum(w == 0 for w in wrong)} of {RUNS}")
+
+    print('\n== Reference pass (Nov 2026)')
+    from fractions import Fraction
+    from math import comb
+    # Coalescent mean: with k lines of ancestry a pair merges with probability about C(k,2)/N per
+    # generation, so the wait is N/C(k,2) = 2N(1/(k-1) - 1/k); the sum over k = N..2 telescopes.
+    for k in range(2, N + 1):
+        assert Fraction(N, comb(k, 2)) == 2 * N * (Fraction(1, k - 1) - Fraction(1, k))
+    total = sum(Fraction(N, comb(k, 2)) for k in range(2, N + 1))
+    assert total == 2 * N * (1 - Fraction(1, N)) == 98
+    print(f"  sum of N/C(k,2) for k = 2..{N}: {total} generations")
+    # Neutral fixation probability equals the starting frequency (the symmetry argument): the exact
+    # Wright-Fisher chain for a small population, solved by iterating the absorption probabilities.
+    n = 8
+    T = np.array([[comb(n, j) * (i / n) ** j * (1 - i / n) ** (n - j) for j in range(n + 1)]
+                  for i in range(n + 1)])
+    u = np.arange(n + 1) / n
+    assert np.allclose(T @ u, u)                       # u(i) = i/n is unchanged by one generation
+    P = np.linalg.matrix_power(T, 4000)
+    assert np.allclose(P[:, 1:n], 0, atol=1e-12)        # every start ends at frequency 0 or 1
+    assert np.allclose(P[:, n], u, atol=1e-9)           # and is fixed with probability i/n
+    print(f"  exact neutral Wright-Fisher chain, N = {n}: fixation probabilities {np.round(P[:, n], 4).tolist()}")
+    print("  all reference-pass assertions hold")

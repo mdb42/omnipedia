@@ -181,3 +181,64 @@ if __name__ == "__main__":
     it, neu, acc, hist = blocks_run(900, trace=True)
     print(f"  run with seed 900: {it} iterations, {acc} accepted moves of which {neu} neutral; "
           f"improvements at {hist}")
+
+    print('\n== Reference pass (Nov 2026)')
+    from fractions import Fraction
+    # Expected local optima of an uncorrelated landscape: 2^N/(N+1). By simulation, the chance that
+    # the first of N+1 independent uniform values is the largest is 1/(N+1).
+    assert round(2 ** 16 / 17) == 3855
+    rng = np.random.default_rng(2026)
+    draws = rng.random((400000, 17))
+    share = float((draws.argmax(axis=1) == 0).mean())
+    assert abs(share - 1 / 17) < 0.002, share
+    print(f"  P(a point beats its 16 neighbors) = {share:.4f} (1/17 = {1 / 17:.4f})")
+    # Entries of one table of M independent values, as deviations from the table mean:
+    # Var(d_a) = sigma^2 (M-1)/M, cov(d_a, d_b) = -sigma^2/M, ratio -1/(M-1).
+    for M in (2, 8, 32):
+        t = rng.random((400000, M))
+        d = t - t.mean(axis=1, keepdims=True)
+        var, cov = float((d[:, 0] ** 2).mean()), float((d[:, 0] * d[:, 1]).mean())
+        sigma2 = 1 / 12
+        assert abs(var - sigma2 * (M - 1) / M) < 5e-4 and abs(cov + sigma2 / M) < 5e-4, (M, var, cov)
+        assert abs(cov / var + 1 / (M - 1)) < 0.01, (M, cov / var)
+        print(f"  M = {M:2d}: cov/var of two entries about their table mean = {cov / var:+.4f} "
+              f"(-1/(M-1) = {-1 / (M - 1):+.4f})")
+    # The algebra of the corrected formula, exactly, and the values quoted in the article.
+    for K in range(16):
+        M = 2 ** (K + 1)
+        lhs = (Fraction(16 - K - 1) - Fraction(K + 1, M - 1)) / 16
+        assert lhs == 1 - Fraction(K + 1, 16) * Fraction(M, M - 1)
+        assert abs(float(lhs) - rho1(16, K)) < 1e-12
+    assert [round(rho1(16, K), 3) for K in (0, 2, 8)] == [0.875, 0.786, 0.436]
+    assert abs(rho1(16, 15)) < 2e-5 and round(2 ** 16 / (2 ** 16 - 1), 4) == 1.0
+    assert rho1(16, 0) == 1 - 2 / 16
+    # Example (the basin of 0000): steepest ascent on 4-bit Trap.
+    def trap(x, n=4):
+        return bin(x).count("1") + (n + 1) * (x == 0)
+    ends = {}
+    for x in range(16):
+        cur = x
+        while True:
+            best = max((cur ^ (1 << i) for i in range(4)), key=trap)
+            if trap(best) <= trap(cur):
+                break
+            cur = best
+        ends[x] = cur
+    to_zero = sorted(format(x, "04b") for x, e in ends.items() if e == 0)
+    assert to_zero == ["0000", "0001", "0010", "0100", "1000"], to_zero
+    assert all(e == 15 for x, e in ends.items() if bin(x).count("1") >= 2)
+    assert 20 + 1 == 21 and abs(21 / 2 ** 20 - 2e-5) < 1e-7
+    print(f"  4-bit Trap, steepest ascent: strings ending at 0000: {to_zero}")
+    # Example (strict improvements only): probability of flipping k given bits at rate 1/32.
+    assert 32 ** 2 == 1024 and 32 ** 3 == 32768
+    # The OneMax bound: (1 - 1/n)^(n-1) >= 1/e and ln n < H_n <= ln n + 1.
+    H = 0.0
+    for n in range(1, 2001):
+        H += 1 / n
+        if n > 1:
+            assert (1 - 1 / n) ** (n - 1) >= 1 / math.e
+            assert math.log(n) < H <= math.log(n) + 1
+    for n in (25, 50, 100, 200):
+        Hn = sum(1 / i for i in range(1, n + 1))
+        assert math.e * n * math.log(n) < math.e * n * Hn <= math.e * n * math.log(n) + math.e * n
+    print("  all reference-pass assertions hold")
