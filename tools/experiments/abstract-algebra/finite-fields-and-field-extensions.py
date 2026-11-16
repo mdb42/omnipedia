@@ -178,3 +178,92 @@ inv = qpow(K2, byte(0x57), 254, m)
 print('  {57}^254 =', hex(tobyte(inv)), ' check product', hex(tobyte(rem(K2, mul(K2, byte(0x57), inv), m))))
 d, u, v = gcd(K2, byte(0x57), m)
 print('  extended Euclid inverse of {57}:', hex(tobyte(rem(K2, u, m))))
+
+
+print('\n== Worked problems (reference pass, Nov 2026)')
+print('  Assignment 7 has no problem on fields built from irreducible polynomials, so this article')
+print('  has no worked problems. The checks below cover the proofs written out in the reference pass.')
+
+# Powers of 1 + alpha in K, step by step, and of beta in L.
+assert [fmt(qpow(K3, one_a, k, pK), 'a') for k in range(1, 5)] == ['a + 1', '2a', '2a + 1', '2']
+for k in range(1, 5):
+    assert qpow(K3, one_a, k + 4, pK) == rem(K3, mul(K3, P(K3, [2]), qpow(K3, one_a, k, pK)), pK)
+assert [g(pw[k]) for k in range(9)] == ['1', 'b', '2b + 1', '2b + 2', '2', '2b', 'b + 2', 'b + 1', '1']
+print('  (1 + a)^1..^4 = a + 1, 2a, 2a + 1, 2; powers 5..8 are 2 times powers 1..4; table of b^k: ok')
+
+# psi(a + b*alpha) = a + b*s with s = 2b + 1, s^2 = 2: sums, products, one-to-one, generators.
+s_ = pw[2]
+assert rem(K3, mul(K3, s_, s_), pL) == (2,)
+assert bij and hom
+assert phi[()] == () and phi[P(K3, [1])] == P(K3, [1])
+gensK = [e for e in Kel if e and order(K3, e, pK) == 8]
+assert all(order(K3, phi[e], pL) == 8 for e in gensK) and len(gensK) == 4
+print('  psi is a bijection respecting + and x; it sends the', len(gensK), 'generators of K to generators of L: ok')
+
+# omega = -1/2 + (sqrt 3 / 2) i is a root of x^2 + x + 1, and t^2 + t + 1 > 0 for real t.
+w = complex(-0.5, 3 ** 0.5 / 2)
+assert abs(w * w + w + 1) < 1e-12 and abs(w * w - complex(-0.5, -3 ** 0.5 / 2)) < 1e-12
+assert all((t / 100) ** 2 + t / 100 + 1 >= 0.75 for t in range(-1000, 1001))
+print('  omega^2 + omega + 1 =', abs(w * w + w + 1), ' min of t^2 + t + 1 on a grid:',
+      min((t / 100) ** 2 + t / 100 + 1 for t in range(-1000, 1001)))
+
+# x^n - 2 over Q: Eisenstein at 2 (2 | -2, 4 does not divide -2, leading coefficient 1).
+assert (-2) % 2 == 0 and (-2) % 4 != 0
+print('  Eisenstein at 2 applies to x^n - 2: 2 | 2, 4 does not divide 2')
+
+
+def splits_in(Kp, m_, pE):
+    """Number of different roots of m_ in the field Kp[x]/(pE)."""
+    return sum(1 for e in elements(Kp, pE) if not evalq(Kp, m_, e, pE))
+
+
+# Proposition: an irreducible m of degree n over Z_p divides x^q - x (q = p^n) and has n different
+# roots in every field with q elements built here.
+for p_, n_ in [(2, 2), (2, 3), (2, 4), (3, 2), (3, 3), (5, 2), (11, 2)]:
+    Kp = Zmod(p_)
+    q_ = p_ ** n_
+    irr = [h for h in all_monic(Kp, n_) if is_irreducible_fp(Kp, h)]
+    xq = P(Kp, [0, -1] + [0] * (q_ - 2) + [1])
+    for m_ in irr:
+        assert not rem(Kp, xq, m_), (p_, n_, m_)
+    fields = irr[:2] if q_ > 30 else irr
+    checked = 0
+    for pE in fields:
+        for m_ in (irr if q_ <= 30 else irr[:6]):
+            assert splits_in(Kp, m_, pE) == n_
+            checked += 1
+    print(f'  p = {p_}, n = {n_}: all {len(irr)} monic irreducibles divide x^{q_} - x;'
+          f' {checked} (field, polynomial) pairs checked for {n_} different roots: ok')
+
+# The Z_11 case named in the article: x^2 + x + 1 in Z_11[x]/(x^2 + 9) has the roots g + 5 and 10g + 5.
+m11 = P(K11, [1, 1, 1])
+assert is_irreducible_fp(K11, m11)
+r11 = sorted(fmt(e, 'g') for e in E if not evalq(K11, m11, e, p121))
+assert r11 == sorted(['g + 5', '10g + 5']), r11
+print('  roots of x^2 + x + 1 in Z_11[x]/(x^2 + 9):', r11)
+
+# Cubing permutes the roots of each quadratic over Z_3 in L, and (a + b)^3 = a^3 + b^3 in L.
+for a in L:
+    for b in L:
+        assert qpow(K3, rem(K3, add(K3, a, b), pL), 3, pL) == rem(K3, add(K3, qpow(K3, a, 3, pL), qpow(K3, b, 3, pL)), pL)
+for h in all_monic(K3, 2):
+    for e in L:
+        if not evalq(K3, h, e, pL):
+            assert not evalq(K3, h, qpow(K3, e, 3, pL), pL)
+assert [e for e in L if qpow(K3, e, 3, pL) == e] == [(), P(K3, [1]), P(K3, [2])]
+for h in all_monic(K3, 2):
+    if is_irreducible_fp(K3, h):
+        assert all(qpow(K3, e, 3, pL) != e for e in L if not evalq(K3, h, e, pL))
+print('  (a + b)^3 = a^3 + b^3 for all 81 pairs in L; the cube of a root of a monic quadratic over Z_3 is a root: ok')
+
+# Splitting corollary on the running example: f splits over Z_11[x]/(x^2 + 9) into 4 linear factors.
+rts = [e for e in E if not evalq(K11, f11, e, p121)]
+prod_ = [P(K11, [1])]            # polynomial in y with coefficients in the field, lowest first
+for r_ in rts:
+    new = [()] * (len(prod_) + 1)
+    for i, c in enumerate(prod_):
+        new[i + 1] = rem(K11, add(K11, new[i + 1], c), p121)
+        new[i] = rem(K11, sub(K11, new[i], mul(K11, c, r_)), p121)
+    prod_ = new
+assert len(rts) == 4 and prod_ == [P(K11, [c]) for c in f11]
+print('  f = (y - r1)(y - r2)(y - r3)(y - r4) over the 121-element field, with the four roots found above: ok')
