@@ -54,13 +54,17 @@ A **B-tree** eases that cost by letting the number of children of a node vary. E
 
 What a tree offers that a hash table does not is that terms with a common prefix are neighbors.
 
-**Claim.** Let $p$ be a nonempty string, and let $p^{+}$ be $p$ with its last character replaced by the next character of the alphabet. A term $t$ begins with $p$ if and only if $p \le t < p^{+}$ in dictionary order.
+**Claim.** Let $p$ be a nonempty string whose last character is not the largest character of the alphabet, and let $p^{+}$ be $p$ with its last character replaced by the next character of the alphabet. A term $t$ begins with $p$ if and only if $p \le t < p^{+}$ in dictionary order.
 
 *Proof.* Suppose $t$ begins with $p$. Then $t \ge p$, since a string is never smaller than its own prefix. And $t < p^{+}$, because $t$ and $p^{+}$ agree before the last position of $p$ and there $t$ has the smaller character.
 
 Conversely, suppose $p \le t < p^{+}$ and $t$ does not begin with $p$. Since $t \ge p$, $t$ is not a proper prefix of $p$, so the two strings first differ at some position $i$ of $p$, and $t$ has the larger character there. If $i$ is before the last position of $p$, then $p^{+}$ agrees with $p$ up to and at position $i$, so $t > p^{+}$, which contradicts $t < p^{+}$. If $i$ is the last position of $p$, the character of $t$ there is larger than the last character of $p$, so it is at least the last character of $p^{+}$. Then $t \ge p^{+}$, again a contradiction. $\blacksquare$
 
-So the terms with a given prefix form one unbroken run of the sorted order, and two lookups find its ends.
+**Prefixes that end in the largest character.** With the alphabet a to z, the prefix *mz* has no $p^{+}$ of this kind, since nothing follows *z*. Write such a prefix as $p = q z^m$, where $q$ does not end in *z* and $m \ge 1$. If $q$ is not empty, the upper end is $q^{+}$: a term begins with $p$ if and only if $p \le t < q^{+}$. For *mz* that is *mz* $\le t <$ *n*. If $q$ is empty, as for the prefix *z*, there is no upper end, and the terms are those with $t \ge p$, to the end of the dictionary.
+
+*Proof.* A term that begins with $p$ is at least $p$. It also begins with $q$, so it is below $q^{+}$ by the claim. Conversely, let $t \ge p$, and let $t < q^{+}$ if $q$ is not empty. Since $q \le p \le t$, the claim gives that $t$ begins with $q$, which holds trivially if $q$ is empty. Write $t = q w$. Then $t \ge q z^m$ means $w \ge z^m$. A string that is not below $z^m$ must begin with $z^m$: if it differed from $z^m$ at one of the first $m$ positions it would have a smaller character there, since *z* is the largest, and if it were a proper prefix of $z^m$ it would be smaller as well. So $w$ begins with $z^m$ and $t$ begins with $p$. $\blacksquare$
+
+So the terms with a given prefix form one unbroken run of the sorted order, and two lookups find its ends. The script checks both rules against a plain test of every term for 609 prefixes of the Reuters vocabulary, more than 300 of them ending in *z*.
 
 ### The prefix lookup worked
 
@@ -162,7 +166,7 @@ For `*mon*` the key is `mon`, and eight rotations begin with it: `mon$com`, `mon
 
 **Several wildcards.** For `m*n*r`, rotate so that the last wildcard is at the end and ignore what lies between the first and the last: the key is `r$m`, the lookup for `m*r`. It returns *major*, *manner*, *miner*, *minor* and *monitor*. Each is then tested against the full pattern, and *major*, which has no *n* between its *m* and its *r*, is dropped. The course text's example is `fi*mo*er`: the lookup for `er$fi` returns terms such as *fishmonger* and *filibuster*, and the test for *mo* in the middle keeps the first and rejects the second (Manning, Raghavan, and Schütze, 2008, §3.2.1).
 
-**The size cost.** The permuterm index holds one key for every letter of every term, and one more per term. On the Reuters vocabulary that is $203{,}992 + 29{,}187 = 233{,}179$ rotations, 7.99 for each term. If every rotation is stored in full, the keys take 2,079,293 characters, 10.2 times the 203,992 characters of the terms themselves. The course text names this as the index's disadvantage: its dictionary becomes quite large, because it includes every rotation of every term. Garfield (1976) gives an early full description of the permuterm index, and Ferragina and Venturini (2007) show how to store one in compressed form.
+**The size cost.** The permuterm index holds one key for every letter of every term, and one more per term. On the Reuters vocabulary that is $203{,}992 + 29{,}187 = 233{,}179$ rotations, 7.99 for each term. If every rotation is stored in full, the keys take 2,079,293 characters, 10.2 times the 203,992 characters of the terms themselves. The course text names this as the index's disadvantage (§3.2.1) and puts the increase for a dictionary of English terms at almost tenfold (§3.2.2), close to the 10.2 measured here. It credits Garfield (1976) with one of the first complete descriptions. Garfield's Permuterm Subject Index permuted pairs of title words, not the characters of a term, and the character-rotation index of this article borrows its name. Ferragina and Venturini (2007) show how to store a permuterm index in compressed form.
 
 ## The k-gram index
 
@@ -266,8 +270,8 @@ A selective pattern costs little. A careless one, such as a single letter and a 
 Systems respond in three ways.
 
 - **They limit where the wildcard may stand.** Lucene's documentation of its wildcard query warns that the query can be slow because it must iterate over many terms, and advises against patterns that begin with `*` (Apache Software Foundation, Lucene documentation). Solr offers a filter that also indexes each term reversed, so that a leading wildcard becomes a trailing one, which is the reverse tree of this article (Apache Software Foundation, Solr Reference Guide).
-- **They limit the expansion.** [[how-this-search-works|This site's own search]] accepts a trailing wildcard only, after at least two letters. It finds the matching words by binary search in a sorted list, as in the prefix lookup above, and keeps at most the 64 most frequent of them, 16 while a query is still being typed.
-- **They keep the feature out of the way.** The course text observes that engines which support wildcards combined with Boolean operators tend to place them behind an advanced interface that most users never see, because exposing them invites queries that cost far more than the user realizes (Manning, Raghavan, and Schütze, 2008, §3.2.2).
+- **They limit the expansion.** [[how-this-search-works|This site's own search]] accepts a trailing wildcard only, after at least two letters. It finds the matching words by binary search in a sorted list, as in the prefix lookup above, and keeps the index terms of the most frequent of them, at most 64 (16 in the instant results shown while a query is typed).
+- **They keep the feature out of the way.** The course text observes that engines which support wildcards combined with Boolean operators tend to place them behind an advanced interface that most users never see, because exposing them encourages users to type wildcards they do not need, such as a prefix followed by `*`, which increases the load on the engine (Manning, Raghavan, and Schütze, 2008, §3.2.2).
 
 One more point follows from where the pattern is matched. A wildcard is matched against the dictionary's terms, so on an index of stems it matches stems, not the words of the text. The Reuters vocabulary of this article is unstemmed. A system that stems and also offers wildcards on whole words keeps the unstemmed words as well, as this site's search does with its sorted list of surface words.
 
@@ -314,6 +318,6 @@ The dictionary has now been searched by exact term, by prefix and by pattern. Th
 - Bayer, R., and McCreight, E. (1972). Organization and maintenance of large ordered indexes. *Acta Informatica*, 1(3), 173–189.
 - Comer, D. (1979). The ubiquitous B-tree. *ACM Computing Surveys*, 11(2), 121–137.
 - Ferragina, P., and Venturini, R. (2007). Compressed permuterm index. In *Proceedings of SIGIR 2007*, 535–542.
-- Garfield, E. (1976). The permuterm subject index: An autobiographical review. *Journal of the American Society for Information Science*, 27(5), 288–291.
+- Garfield, E. (1976). The permuterm subject index: An autobiographical review. *Journal of the American Society for Information Science*, 27(5–6), 288–291.
 - Lewis, D. D. (1997). Reuters-21578 text categorization test collection, distribution 1.0.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 3.1–3.2. Cambridge University Press.

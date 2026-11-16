@@ -135,7 +135,13 @@ assert zb.decode("utf-8", errors="ignore") == "Zrich" and zb.decode("utf-8", err
 assert zb.decode("utf-8", errors="replace").count("�") == 1 and zb.decode("latin-1") == "Zürich"
 zu = "Zürich".encode("utf-8")
 assert zu.hex(" ") == "5a c3 bc 72 69 63 68" and zu.decode("latin-1") == "ZÃ¼rich"
-assert 0xFC == 0b11111100 and 0x72 == 0b01110010      # FC announces a longer sequence; 72 is not a continuation byte
+assert f"{zb[1]:08b}" == "11111100"                    # the byte of the u-umlaut starts with five 1 bits
+for bad in range(0xF8, 0x100):                         # no byte 11111xxx can start a UTF-8 sequence
+    try:
+        bytes([bad, 0x80, 0x80, 0x80, 0x80, 0x80]).decode("utf-8")
+        raise AssertionError(bad)
+    except UnicodeDecodeError:
+        pass
 # 2. the filter on a newswire sentence
 s2 = "U.S. oil prices rose 3.5 pct to $18.20 a barrel on Friday, OPEC's highest since mid-1986."
 t2 = nltk.word_tokenize(s2)
@@ -148,7 +154,11 @@ assert [stemmer.stem(w.lower()) for w in alpha] == ["oil", "price", "rose", "pct
                                                     "opec", "highest", "sinc"]
 # 3. what the single-story terms cost
 assert sizes[1] == 9401 and round(sizes[1] / len(index), 3) == 0.458
-assert 9401 * 216 == 2030616 and round(9401 * 216 / 1e6, 2) == 2.03 and 9401 * 2 == 18802
-assert round(mem / P, 1) == 66.8 and round(2030616 / 18802) == 108
-assert round(100 * 9401 * 216 / mem, 1) == 4.6
+single = [next(iter(v)) for v in index.values() if len(v) == 1]
+set_bytes = sum(sys.getsizeof(v) for v in index.values() if len(v) == 1)
+vb_single = sum(len(vb_encode([d])) for d in single)
+print(f"single-story terms: {len(single)}; their sets {set_bytes} bytes; as VB gaps {vb_single} bytes")
+assert len(single) == 9401 and set_bytes == 2030616 and round(set_bytes / 1e6, 2) == 2.03
+assert vb_single <= 2 * len(single) == 18802 and round(set_bytes / (2 * len(single))) == 108
+assert round(mem / P, 1) == 66.8 and round(100 * set_bytes / mem, 1) == 4.6
 print("reference-pass checks ok")

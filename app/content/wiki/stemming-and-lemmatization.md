@@ -276,7 +276,7 @@ Porter's algorithm came up again and again: it joined *warms* to *warming*, left
 - Apache Software Foundation. *Apache Lucene* analysis documentation: package `org.apache.lucene.analysis.en`. https://lucene.apache.org/core/
 - Braschler, M., and Ripplinger, B. (2004). How effective is stemming and decompounding for German text retrieval? *Information Retrieval*, 7(3–4), 291–316.
 - Harman, D. (1991). How effective is suffixing? *Journal of the American Society for Information Science*, 42(1), 7–15.
-- Harman, D. (1992). Automatic indexing. NIST Interagency Report 4873, table 3, "An 'S' stemmer". National Institute of Standards and Technology.
+- Harman, D. (1992). Automatic indexing. NIST Interagency Report 4873. National Institute of Standards and Technology.
 - Hull, D. A. (1996). Stemming algorithms: A case study for detailed evaluation. *Journal of the American Society for Information Science*, 47(1), 70–84.
 - Krovetz, R. (1993). Viewing morphology as an inference process. In *Proceedings of SIGIR 1993*, 191–202.
 - Lovins, J. B. (1968). Development of a stemming algorithm. *Mechanical Translation and Computational Linguistics*, 11(1–2), 22–31.

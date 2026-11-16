@@ -38,7 +38,7 @@ $$D[i][j] = \min \begin{cases} D[i-1][j] + 1 & \text{(delete } a_i\text{)} \\ D[
 
 where $[a_i \ne b_j]$ is 1 if the characters differ and 0 if they are equal.
 
-**Why the recurrence is correct.** An edit sequence may change the same position several times and in any order, so "the last operation" of a sequence is not obviously an operation on the last characters. The proof therefore goes in two steps. First, the distance equals the cost of the cheapest *alignment* of the two strings. Second, cheapest alignments obey the recurrence. The argument is that of Wagner and Fischer (1974), who call alignments traces.
+**Why the recurrence is correct.** An edit sequence may change the same position several times and in any order, so "the last operation" of a sequence is not obviously an operation on the last characters. The proof therefore goes in two steps. First, the distance equals the cost of the cheapest *alignment* of the two strings. Second, cheapest alignments obey the recurrence. The dynamic program is the one published by Wagner and Fischer (1974).
 
 An **alignment** of $a$ and $b$ is a sequence of columns of three kinds: a pair $(a_i, b_j)$, a character of $a$ alone $(a_i, -)$, or a character of $b$ alone $(-, b_j)$. Reading the top entries from left to right must give $a$, and reading the bottom entries must give $b$. The **cost** of an alignment is the number of its columns that are not a pair of equal characters. For *kitten* and *sitting*, this alignment has cost 3, from its first, fifth and seventh columns:
 
@@ -109,9 +109,9 @@ Two versions are in use. The restricted version, also called optimal string alig
 | **c** | 1 | 1 | 2 | 2 |
 | **a** | 2 | 1 | 2 | 3 |
 
-Its distance is 3: for instance insert *a*, substitute *b* for *c*, and substitute *c* for *a*. The unrestricted distance of 2 is computed in the script by the algorithm of Lowrance and Wagner (1975), which keeps for each character the last row in which it occurred and so allows a transposition across characters inserted or deleted between the pair. On every pair of strings of length up to three over two letters, the script confirms that the unrestricted distance is at most the restricted one, which is at most the Levenshtein distance.
+Its distance is 3: for instance insert *a*, substitute *b* for *c*, and substitute *c* for *a*. The unrestricted distance of 2 is computed in the script by a dynamic program that keeps, for each character, the last row in which it occurred, and so allows a transposition across characters inserted or deleted between the pair; Lowrance and Wagner (1975) is the reference for the unrestricted problem. A breadth-first search over the four kinds of edit, also in the script, gives the same 2. On every pair of strings of length up to three over two letters, the script confirms that the unrestricted distance is at most the restricted one, which is at most the Levenshtein distance.
 
-**Weighted edit distance** assigns different costs to different operations. Substituting a letter with one next to it on the keyboard, such as *m* for *n*, can cost less than substituting a distant one (Manning, Raghavan, and Schütze, 2008, §3.3.3). The measure then reflects which errors people actually make.
+**Weighted edit distance** assigns different costs to different operations. Substituting a letter with one next to it on the keyboard can cost less than substituting a distant one: replacing *s* by *a*, its neighbor, costs less than replacing it by *p*. Manning, Raghavan, and Schütze (2008, §3.3.3) give this example and report that weights set by the likelihood of such substitutions are very effective in practice. The measure then reflects which errors people actually make.
 
 {{demo: edit-distance | Fill an edit-distance table one cell at a time. Each step shows the three neighbors the new cell is computed from (and, with transpositions allowed, the cell two rows and two columns back), and the readout gives the arithmetic. When the table is full, an optimal path is shaded. Try retreival with and without transpositions, and notice that ca and abc stay at distance 3, because the restricted transposition rule cannot help.}}
 
@@ -158,7 +158,7 @@ The table above uses a handful of hand-picked words. A real dictionary is less t
 | borden | 0.500 | 2 | 9 |
 | boasrd | 0.500 | 2 | 1 |
 
-Two of the three best candidates, *borad* and *baord*, are themselves typing errors that occur once each in the newswire. *Ord*, *brd*, and *bor* are fragments and abbreviations. All five tie with *board* on distance. Only frequency, the second principle, separates them, and it does so decisively: *board* occurs 1,159 times, these five rivals at most 17 times each. Any dictionary built from real text contains its own misspellings, as the [[term-statistics|long tail of hapax legomena]] showed. That is why frequency, not mere membership in the dictionary, is the evidence that a word is correct.
+Two of the three best candidates, *borad* and *baord*, are themselves typing errors that occur once each in the newswire. *Ord*, *brd*, and *bor* are fragments and abbreviations. All five tie with *board* on distance, and so do fifteen more of the 33 survivors, among them *bond* (260 occurrences), *borg* (140), *ford* (46) and *lord* (28), which sit just below the table at a coefficient of $3/7 = 0.429$. In all, 21 survivors are one edit from `bord`. Only frequency, the second principle, separates them: *board* occurs 1,159 times, more than four times as often as its most frequent rival, *bond*, and the misspellings and fragments in the table at most 17 times each. Any dictionary built from real text contains its own misspellings, as the [[term-statistics|long tail of hapax legomena]] showed. That is why frequency, not mere membership in the dictionary, is the evidence that a word is correct.
 
 **Example (a transposition at the threshold).** The typo `exprot` is one transposition away from *export*, which occurs 1,067 times in Reuters, and *export* passes a Jaccard threshold of 0.4 only just. The two words have seven bigrams each and share four, `$e`, `ex`, `xp`, and `t$`. The coefficient is $4/(7 + 7 - 4) = 0.4$ exactly, because swapping two letters breaks three bigrams at once. With a slightly stricter threshold, *export* would never reach the edit-distance stage. Short words and transposed letters are where k-gram filters most often lose the right answer.
 
@@ -233,7 +233,7 @@ Zobel and Dart (1996) compared methods for matching personal names. On their dat
 
 Spelling correction usually runs on queries, leaving the index unchanged. Query terms not found in the dictionary, or found only rarely, are checked for close alternatives. [[how-this-search-works|This site's own search]] works this way, with a bigram index over the words its pages use.
 
-How the result is presented is a separate decision. The system can suggest a correction, rerun the query with it and say so, or apply it silently, as described in the [[how-web-search-answers-a-query|web search article]]. Correction is applied to documents mainly when they contain systematic errors. Text produced by optical character recognition is the main example: the same confusions, such as *rn* read as *m*, recur throughout a collection. Kukich (1992) surveys the error patterns of typists and of character recognition and the correction techniques built for each.
+How the result is presented is a separate decision. The system can suggest a correction, rerun the query with it and say so, or apply it silently, as described in the [[how-web-search-answers-a-query|web search article]]. Correction is applied to documents mainly when they contain systematic errors. Text produced by optical character recognition is the main example: the same confusions, such as *rn* read as *m*, recur throughout a collection. Kukich (1992) surveys techniques for correcting words in text automatically.
 
 ## Worked problems
 
@@ -309,7 +309,7 @@ Text has now become normalized, stemmed terms, and queries can be corrected agai
 - Levenshtein, V. I. (1966). Binary codes capable of correcting deletions, insertions, and reversals. *Soviet Physics Doklady*, 10(8), 707–710.
 - Lewis, D. D. (1997). Reuters-21578 text categorization test collection, distribution 1.0.
 - Lowrance, R., and Wagner, R. A. (1975). An extension of the string-to-string correction problem. *Journal of the ACM*, 22(2), 177–183.
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 3.2–3.4. Cambridge University Press.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 3.3–3.4. Cambridge University Press.
 - National Archives and Records Administration. The Soundex indexing system. https://www.archives.gov/research/census/soundex
 - Russell, R. C. (1918). U.S. Patent 1,261,167. Index.
 - Wagner, R. A., and Fischer, M. J. (1974). The string-to-string correction problem. *Journal of the ACM*, 21(1), 168–173.

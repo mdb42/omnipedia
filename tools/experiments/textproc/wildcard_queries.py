@@ -478,7 +478,26 @@ if __name__ == '__main__':
                     '*e*': (16373, 348202, 10719)}
     assert [round(100 * cost[p][1] / P, 1) for p in ('mon*', 's*', '*s', '*e*')] == [0.4, 10.0, 16.7, 48.0]
     assert usable == {'X*': (121.6, 100), '*X': (271.8, 100), 'X*Y': (125.1, 8), 'X*Y*Z': None, '*X*': (108.4, 100)}
-    assert 46 + 46 + 26 + 200 + 64 == 382
+    assert sum(v[8] for v in summary.values()) == 382       # patterns the trigram index cannot filter
+
+    # the upper end of a prefix's run when the alphabet has a largest character (a to z here)
+    def successor(prefix, last='z'):
+        """Drop trailing largest characters, then raise the last remaining one; None if nothing remains."""
+        q = prefix.rstrip(last)
+        return q[:-1] + chr(ord(q[-1]) + 1) if q else None
+
+    assert (successor('mon'), successor('mz'), successor('mzz'), successor('z'), successor('zz')) == \
+        ('moo', 'n', 'n', None, None)
+    rng2 = random.Random(SEED + 1)
+    prefixes = ['mz', 'z', 'zz', 'az', 'oz', 'buzz', 'jazz', 'zu', 'mon'] + [
+        rng2.choice(vocab)[:rng2.randint(1, 4)] for _ in range(300)] + [
+        rng2.choice(vocab)[:rng2.randint(1, 3)] + 'z' * rng2.randint(1, 2) for _ in range(300)]
+    for pre in prefixes:
+        up = successor(pre)
+        lo = bisect.bisect_left(vocab, pre)
+        hi = len(vocab) if up is None else bisect.bisect_left(vocab, up)
+        assert vocab[lo:hi] == [t for t in vocab if t.startswith(pre)], pre
+    assert [t for t in vocab if t.startswith('mz')] == [] and len([t for t in vocab if t.startswith('z')]) == 79 and vocab[-1] == 'zzzz'
 
     print('== Worked problems')
     # 1. Exercise 3.1 of the course text: a rotation determines its term

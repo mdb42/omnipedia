@@ -54,7 +54,7 @@ The `isalpha()` filter has a larger effect than it appears to. It keeps only tok
 
 > O'Neill's state-of-the-art C++ library wasn't released until 3/20/91 (see www.example.com).
 
-**Example (what survives the filter).** Five of the fifteen tokens survive `isalpha()`: *library*, *was*, *released*, *until*, and *see*. *O'Neill*, *state-of-the-art*, *C++*, the date, and the web address are all discarded, along with the punctuation the filter was meant to remove.
+**Example (what survives the filter).** Five of the fifteen tokens survive `isalpha()`: *library*, *was*, *released*, *until*, and *see*. *O'Neill*, *state-of-the-art*, *C++*, the date, the web address and the split-off pieces *'s* and *n't* are all discarded, along with the three punctuation tokens the filter was meant to remove.
 
 ### The filter on a whole collection
 

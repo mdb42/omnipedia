@@ -104,13 +104,24 @@ assert vb_bytes(16383) == 2 and vb_bytes(16384) == 3 and 16384 == 2 ** 14
 
 # -- examples in the text
 assert gamma_encode_number(6) == "11010" and gamma_encode_number(1) == "0"
-assert gamma_decode("10111111000100") == [3, 36] and "101" + "111110" + "00100" == "10111111000100"
+assert gamma_decode("10111111000100") == [3, 36]
+assert gamma_encode_number(3) + gamma_encode_number(36) == "10111111000100"
 # prefix-free: no gamma code is a proper prefix of another (checked on 1..4096)
 cs = [gamma_encode_number(g) for g in range(1, 4097)]
 cset = set(cs)
 assert all(c[:i] not in cset for c in cs for i in range(1, len(c)))
-# complete: the Kraft sum over all gamma codes is 1 (2^k codes of length 2k+1 for each k)
-assert abs(sum(2 ** k * 2.0 ** -(2 * k + 1) for k in range(60)) - 1) < 1e-12
+# complete: every bit string that contains a 0 followed by enough bits begins with exactly one gamma
+# code (checked on every string of 12 bits whose first 0 leaves room for the offset), and the Kraft
+# sum over the actual codes of 1 .. 2^K - 1 is 1 - 2^-K
+import itertools  # noqa: E402
+for bits in map("".join, itertools.product("01", repeat=12)):
+    k = bits.find("0")
+    if k == -1 or 2 * k + 1 > 12:
+        continue
+    starts = [c for c in cs if bits.startswith(c)]
+    assert starts == [bits[:2 * k + 1]] and gamma_decode(starts[0]) == [int("1" + bits[k + 1:2 * k + 1], 2)]
+for K in (5, 10, 12):
+    assert abs(sum(2.0 ** -len(gamma_encode_number(g)) for g in range(1, 2 ** K)) - (1 - 2.0 ** -K)) < 1e-12
 
 
 # -- delta codes: gamma code of the number of binary digits, then the offset
@@ -212,7 +223,10 @@ assert sum(1 for g in range(1, max(cnt)) if cnt.get(g, 0) < cnt.get(g + 1, 0)) >
 # a distribution that is not nonincreasing: uniform on 4 values near 2^20 has entropy 2 bits,
 # gamma spends 41 bits on each, so the ratio is 20.5, far above 3
 vals = [2 ** 20 + i for i in range(4)]
-assert all(gamma_bits(v) == 41 for v in vals) and -sum(0.25 * math.log2(0.25) for _ in vals) == 2
+pv = {v: 1 / len(vals) for v in vals}
+Hv = -sum(p * math.log2(p) for p in pv.values())
+Ev = sum(p * len(gamma_encode_number(v)) for v, p in pv.items())
+assert (Hv, Ev, Ev / Hv) == (2, 41, 20.5)
 # the bound itself, checked on Zipf-like nonincreasing distributions P(G) proportional to 1/G^s
 for s_, top in ((1.0, 10 ** 4), (1.5, 10 ** 4), (2.0, 10 ** 4), (1.0, 50)):
     w = [1 / g ** s_ for g in range(1, top + 1)]
@@ -232,7 +246,8 @@ def zipf_estimate(N, Lc, blocks, exact=False):
 
 H400k = sum(1 / i for i in range(1, 400001))
 print(f"RCV1: H_M = {H400k:.2f} (ln M = {math.log(400000):.2f}); the text rounds c to 1/13 and Lc to 15")
-assert round(math.log(400000), 1) == 12.9 and round(200 / 13, 1) == 15.4 and round(400000 / 15) == 26667
+assert round(math.log(400000), 1) == 12.9 and round(H400k, 2) == 13.48
+assert round(H400k - math.log(400000), 3) == 0.577          # H_M is about ln M + 0.577
 rcv = zipf_estimate(800_000, 15, 26667) / 8 / 1e6
 rcv27 = zipf_estimate(800_000, 15, 27000) / 8 / 1e6
 print(f"RCV1 estimate: {rcv:.1f} MB with 26,667 blocks, {rcv27:.1f} MB with 27,000")
@@ -254,27 +269,27 @@ print(f"Reuters-21578: N={N_}, M={M_}, T={T_}, L={L_:.1f}, H_M={HM_:.2f}, Lc={Lc
 assert (N_, M_, T_) == (10788, 29187, 1330267)
 assert round(L_, 1) == 123.3 and round(HM_, 2) == 10.86 and round(Lc_, 2) == 11.36 and J_ == 2570
 assert round(est, 2) == 1.36 and round(est_exact, 2) == 1.39 and round(actual, 3) == 0.783
-assert round(est / actual, 1) == 1.7 and round(224 / 101, 1) == 2.2
+assert round(est / actual, 1) == 1.7 and round(rcv / 101, 1) == 2.2        # 101 MB: the text's measured size
 assert round(pred_postings / 1e6, 2) == 1.03 and round(pred_postings / n, 2) == 1.42
 S_ = sum(math.log2(j) / j for j in range(1, 26668))
 assert round(S_, 1) == 74.8 and round(2 * 800_000 * 15 * S_ / 1e9, 2) == 1.80
 assert round(T_ / n, 2) == 1.83 and round(Ed - H, 2) == 0.90
 
 print('\n== Worked problems')
-# 1. Exercise 5.1 of the course text: blocked storage with k = 8 and k = 16 on RCV1 (400,000 terms)
+# 1. Exercise 5.2 of the course text: blocked storage with k = 8 and k = 16 on RCV1 (400,000 terms)
 base = 400_000 * 19                        # dictionary as a string, bytes
 for k, saved, total in ((4, 5, 7.1), (8, 13, 6.95), (16, 29, 6.875)):
     assert 3 * (k - 1) - k == saved == 2 * k - 3
     assert (base - 400_000 // k * saved) / 1e6 == total
-# 2. Exercise 5.4: VB and gamma codes for the list 777, 17743, 294068, 31251336
+# 2. Exercise 5.5: VB and gamma codes for the list 777, 17743, 294068, 31251336
 ex = [777, 17743, 294068, 31251336]
 g54 = gaps(ex)
 assert g54 == [777, 16966, 276325, 30957268]
 vb54 = [" ".join(f"{b:08b}" for b in vb_encode_number(g)) for g in g54]
 gm54 = [gamma_encode_number(g) for g in g54]
-print("Ex 5.4 binary:", [f"{g:b}" for g in g54])
-print("Ex 5.4 VB:", vb54)
-print("Ex 5.4 gamma:", gm54, [len(c) for c in gm54])
+print("Ex 5.5 binary:", [f"{g:b}" for g in g54])
+print("Ex 5.5 VB:", vb54)
+print("Ex 5.5 gamma:", gm54, [len(c) for c in gm54])
 assert [f"{g:b}" for g in g54] == ["1100001001", "100001001000110", "1000011011101100101",
                                    "1110110000101111011010100"]
 assert vb54 == ["00000110 10001001", "00000001 00000100 11000110", "00010000 01101110 11100101",
@@ -284,19 +299,22 @@ assert gm54 == ["1111111110" + "100001001", "11111111111111" + "0" + "0000100100
 assert [len(c) for c in gm54] == [19, 29, 37, 49] and sum(len(c) for c in gm54) == 134
 assert sum(len(vb_encode_number(g)) for g in g54) == 12
 bytestr = "".join(gm54)
-assert math.ceil(len(bytestr) / 8) == 17
+assert len(bytestr) == 134 and math.ceil(len(bytestr) / 8) == 17 and 17 * 8 - len(bytestr) == 2   # two padding bits
+padded = bytestr + "0" * (17 * 8 - len(bytestr))
+blocks = [padded[i:i + 8] for i in range(0, len(padded), 8)]
+assert blocks[-1] == "01010000" and blocks[0] == "11111111" and len(blocks) == 17
 assert vb_decode(vb_encode(g54)) == g54 and gamma_decode("".join(gm54)) == g54
-# 3. Exercise 5.5: the list 4, 10, 11, 12, 15, 62, 63, 265, 268, 270, 400
+# 3. Exercise 5.6: the list 4, 10, 11, 12, 15, 62, 63, 265, 268, 270, 400
 p55 = [4, 10, 11, 12, 15, 62, 63, 265, 268, 270, 400]
 g55 = gaps(p55)
 assert g55 == [4, 6, 1, 1, 3, 47, 1, 202, 3, 2, 130]
-assert 2 ** 7 - 1 == 127 and 2 ** 14 - 1 == 16383
+assert (vb_bytes(127), vb_bytes(128), vb_bytes(16383), vb_bytes(16384)) == (1, 2, 2, 3)
 assert [vb_bytes(g) for g in g55] == [1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2] and sum(vb_bytes(g) for g in g55) == 13
 assert sum(gamma_bits(g) for g in g55) == 63 and [gamma_bits(g) for g in g55] == [5, 5, 1, 1, 3, 11, 1, 15, 3, 3, 15]
-# 4. Exercise 5.7: decode a gamma-coded gap sequence
+# 4. Exercise 5.8: decode a gamma-coded gap sequence
 s57 = "1110001110101011111101101111011"
 d57 = gamma_decode(s57)
-print("Ex 5.7:", d57, ungaps(d57))
+print("Ex 5.8:", d57, ungaps(d57))
 assert d57 == [9, 6, 3, 59, 7] and ungaps(d57) == [9, 15, 18, 77, 84]
 assert [gamma_encode_number(g) for g in d57] == ["1110001", "11010", "101", "11111011011", "11011"]
 # 5. decoding a front-coded block and palladium's delta stream
@@ -320,4 +338,52 @@ def front_decode(s):
 assert front_decode("8automat*a1◊e2◊ic3◊ion") == ["automata", "automate", "automatic", "automation"]
 assert front_decode("8computer*4◊ised7◊ization4◊ized") == blk
 assert ungaps(delta_decode("".join(dcodes))) == [1467, 1521, 1792, 1795, 8079]
+# the textbook's example block: 40 characters as printed (39 bytes with one-byte lengths), 22 front coded
+auto = ["automata", "automate", "automatic", "automation"]
+assert len("".join(f"{len(t)}{t}" for t in auto)) == 40 and sum(1 + len(t) for t in auto) == 39
+assert len("8automat*a1◊e2◊ic3◊ion") == 22                     # characters as printed
+assert 1 + (1 + 8) + sum(1 + len(t) - 7 for t in auto[1:]) == 19     # bytes in the layout of front_coded()
+
+
+# Golomb codes with any parameter b: quotient in unary, remainder in truncated binary
+def golomb_encode_number(g, b):
+    q, r = divmod(g - 1, b)
+    c = (b - 1).bit_length()                 # ceil(log2 b)
+    short = 2 ** c - b                       # this many remainders take c - 1 bits
+    if b == 1:
+        rem = ""                             # no remainder: the code is unary
+    elif r < short:
+        rem = f"{r:0{c - 1}b}" if c > 1 else ""
+    else:
+        rem = f"{r + short:0{c}b}"
+    return "1" * q + "0" + rem
+
+
+def golomb_decode(bits, b):
+    out, i = [], 0
+    c = (b - 1).bit_length()
+    short = 2 ** c - b
+    while i < len(bits):
+        q = 0
+        while bits[i] == "1":
+            q += 1
+            i += 1
+        i += 1
+        r = int(bits[i:i + c - 1], 2) if c > 1 else 0
+        i += max(c - 1, 0)
+        if b > 1 and r >= short:
+            r = 2 * r + int(bits[i]) - short
+            i += 1
+        out.append(q * b + r + 1)
+    return out
+
+
+for b in range(1, 40):
+    gs_ = list(range(1, 200))
+    assert golomb_decode("".join(golomb_encode_number(g, b) for g in gs_), b) == gs_, b
+for k in range(0, 6):                         # a power of two gives the Rice code
+    assert all(golomb_encode_number(g, 2 ** k) == rice_encode_number(g, k) for g in range(1, 300))
+g7 = [golomb_encode_number(g, 7) for g in (54, 6, 7, 8)]
+print("Golomb b=7:", g7)
+assert g7 == ["1111111" + "0" + "101", "0" + "110", "0" + "111", "10" + "00"] and 53 == 7 * 7 + 4
 print("reference-pass checks ok")

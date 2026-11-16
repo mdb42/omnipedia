@@ -317,7 +317,7 @@ One further property matters in practice: the algorithm is not **idempotent**. A
 | proposal | `propos` | `propo` |
 | use | `us` | `u` |
 
-Of those 1,134 words, 1,076 settle after one more pass and 57 after two. The longest chain in the collection belongs to a misspelling, *rapeseeed*, which becomes `rapesee`, `rapese`, `rapes`, and finally `rape`. Code that stems a term that has already been stemmed will look up the wrong term, as [[building-an-indexing-pipeline|my first indexer]] did. That article counts 1,060 such words among 27,959, or 3.8 percent, where this one counts 1,134 among 28,390. Both counts are of Reuters-21578. They differ because the vocabularies come from different tokenizers (a regular expression here, NLTK's tokenizer with a letters-only filter there) and because this article uses the original algorithm and that one NLTK's default mode, described next.
+Of those 1,134 words, 1,076 settle after one more pass, 57 after two, and one after three. That one is a misspelling, *rapeseeed*, the longest chain in the collection: it becomes `rapesee`, `rapese`, `rapes`, and finally `rape`. Code that stems a term that has already been stemmed will look up the wrong term, as [[building-an-indexing-pipeline|my first indexer]] did. That article counts 1,060 such words among 27,959, or 3.8 percent, where this one counts 1,134 among 28,390. Both counts are of Reuters-21578. They differ because the vocabularies come from different tokenizers (a regular expression here, NLTK's tokenizer with a letters-only filter there) and because this article uses the original algorithm and that one NLTK's default mode, described next.
 
 A subtler mismatch arises between two versions of the algorithm.
 

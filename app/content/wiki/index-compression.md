@@ -40,13 +40,13 @@ That is a total of 19 bytes, or $400{,}000 \times 19 = 7.6$ megabytes.
 8automata8automate9automatic10automation
 ```
 
-which is 40 characters. With front coding, the common prefix *automat* is written once, followed by each term's remaining characters:
+which is 40 characters as printed, and 39 bytes as stored, since each length is one byte. With front coding, the common prefix *automat* is written once, followed by each term's remaining characters:
 
 ```text
 8automat*a1◊e2◊ic3◊ion
 ```
 
-Here `8automat*a` gives the first term, of length 8, with `*` marking the end of the shared prefix *automat*. Each later term is then given by the number of extra characters, a `◊`, and those characters: `1◊e` is *automate*, `2◊ic` is *automatic*, and `3◊ion` is *automation*. The block shrinks from 40 characters to 22. Front coding brings the RCV1 dictionary to about 5.9 megabytes (Manning, Raghavan, and Schütze, 2008, §5.2).
+Here `8automat*a` gives the first term, of length 8, with `*` marking the end of the shared prefix *automat*. Each later term is then given by the number of extra characters, a `◊`, and those characters: `1◊e` is *automate*, `2◊ic` is *automatic*, and `3◊ion` is *automation*. In this notation the block shrinks from 40 printed characters to 22. Counted in bytes, with one byte for each length and for the length of the shared prefix as in the next section, it shrinks from 39 bytes to 19. Front coding brings the RCV1 dictionary to about 5.9 megabytes (Manning, Raghavan, and Schütze, 2008, §5.2).
 
 ### The same steps on a real dictionary
 
@@ -234,7 +234,7 @@ Decoding the stream `10111111000100...` shows that the codes need no separators.
 
 ### How far a gamma code is from the best possible code
 
-A gamma code spends about twice the bits of $G$ itself. Whether that is a good price depends on which gaps occur how often. Here is the idea. A code can be short for some integers only by being long for others, so the best code for a collection depends on the probabilities of its gaps. A gamma code is fixed in advance and is not the best code for most collections. But whenever smaller gaps are at least as probable as larger ones, it is within a fixed factor of the best code, whatever the probabilities are.
+A gamma code spends about twice the bits of $G$ itself. Whether that is a good price depends on which gaps occur how often. Here is the idea. A code can be short for some integers only by being long for others, so the best code for a collection depends on the probabilities of its gaps. A gamma code is fixed in advance and is not the best code for most collections. But whenever smaller gaps are at least as probable as larger ones, and the entropy defined below is above one bit, it is within a factor of 3 of the best code, whatever the probabilities are.
 
 **Against writing $G$ in binary.** The course text takes $\log_2 G$ bits as its benchmark: if the $2^n$ gaps from 1 to $2^n$ were equally likely, a fixed-length code would need $n$ bits for each. The gamma length satisfies $2\lfloor \log_2 G \rfloor + 1 \le 2\log_2 G + 1$, so a gamma code is at most one bit longer than twice that benchmark (Manning, Raghavan, and Schütze, 2008, §5.3.2). Gaps are not equally likely, though, so the right benchmark is the entropy.
 
@@ -242,7 +242,7 @@ A gamma code spends about twice the bits of $G$ itself. Whether that is a good p
 
 $$H(P) = -\sum_{G} P(G) \log_2 P(G),$$
 
-measured in bits, where terms with $P(G) = 0$ are left out. A code that gives the gap $G$ a codeword of $\ell(G)$ bits has expected length $E[\ell] = \sum_G P(G)\,\ell(G)$. Shannon's source coding theorem says that every prefix-free binary code has $E[\ell] \ge H(P)$, and the same bound holds for every code that can be decoded unambiguously (Cover and Thomas, 2006, §5.3 and §5.5). No code averages fewer bits per gap than the entropy.
+measured in bits, where terms with $P(G) = 0$ are left out. A code that gives the gap $G$ a codeword of $\ell(G)$ bits has expected length $E[\ell] = \sum_G P(G)\,\ell(G)$. Shannon's source coding theorem says that every prefix-free binary code has $E[\ell] \ge H(P)$, and the same bound holds for every code that can be decoded unambiguously (Cover and Thomas, 2006, chapter 5). No code averages fewer bits per gap than the entropy.
 
 **The upper bound (proved here).** Write $\ell_\gamma(G) = 2\lfloor \log_2 G \rfloor + 1$ for the gamma length.
 
@@ -262,15 +262,15 @@ Dividing by $H(P)$ and using the lower bound gives the result in the form the co
 
 $$1 \le \frac{E[\ell_\gamma]}{H(P)} \le 2 + \frac{1}{H(P)} \le 3,$$
 
-so gamma encoding is within a factor of 3 of the optimal code, and the factor approaches 2 as the entropy grows (Manning, Raghavan, and Schütze, 2008, §5.3.2). The result is due to Elias (1975), who called a code **universal** when its expected length is within a constant factor of the entropy for every such distribution.
+so gamma encoding is within a factor of 3 of the optimal code, and the factor approaches 2 as the entropy grows (Manning, Raghavan, and Schütze, 2008, §5.3.2). A code with a guarantee of this kind, within a constant factor of optimal whatever the distribution, is called **universal**. The term is in the title of the paper that introduced the gamma code, "Universal codeword sets and representations of the integers" (Elias, 1975).
 
-**Example (a common misstatement).** "Gamma codes are within a factor of 3 of optimal for any distribution of gaps" is false as it stands. Take the distribution that gives probability $1/4$ to each of the four gaps $2^{20}, 2^{20}+1, 2^{20}+2, 2^{20}+3$. Its entropy is $\log_2 4 = 2$ bits, and a two-bit code is optimal. The gamma code spends $2 \times 20 + 1 = 41$ bits on each of the four, a ratio of 20.5. The theorem needs the hypothesis that probabilities do not increase with the size of the gap, which is the class of distributions Elias considered. The course text presents the bound as holding for any distribution; the hypothesis is the one its proof needs.
+**Example (a common misstatement).** "Gamma codes are within a factor of 3 of optimal for any distribution of gaps" is false as it stands. Take the distribution that gives probability $1/4$ to each of the four gaps $2^{20}, 2^{20}+1, 2^{20}+2, 2^{20}+3$. Its entropy is $\log_2 4 = 2$ bits, and a two-bit code is optimal. The gamma code spends $2 \times 20 + 1 = 41$ bits on each of the four, a ratio of 20.5. The course text states the bound and adds that it holds for any probability distribution (§5.3.2); it gives no proof. This distribution has entropy above one bit and breaks the bound, so the statement fails in that generality. What the theorem above proves is the bound $E[\ell_\gamma] \le 2H(P) + 1$ under the hypothesis that probabilities do not increase with the size of the gap. The example violates that hypothesis: the gap $2^{20}$ has probability $1/4$ and every smaller gap has probability 0.
 
 **The gamma code wastes nothing.** For each $k \ge 0$ there are $2^k$ integers with $\lfloor \log_2 G \rfloor = k$, each with a code of $2k + 1$ bits. So
 
 $$\sum_{G \ge 1} 2^{-\ell_\gamma(G)} = \sum_{k \ge 0} 2^k \cdot 2^{-(2k+1)} = \sum_{k \ge 0} 2^{-(k+1)} = 1.$$
 
-Every infinite binary string therefore begins with exactly one gamma code or consists only of 1s, and no bit pattern is left unused. It also identifies the one distribution for which gamma is exactly optimal, $P(G) = 2^{-\ell_\gamma(G)}$, which is between $1/(2G^2)$ and $2/G^2$. For that distribution $\ell_\gamma(G) = \log_2(1/P(G))$ for every $G$, so $E[\ell_\gamma] = H(P)$.
+Every infinite binary string begins with exactly one gamma code or consists only of 1s. If its first 0 is at position $k + 1$, the string begins with the gamma code whose offset is its next $k$ bits, and with no other, since the code is prefix-free. The sum equal to 1 says the same thing by weight: no bit pattern is left unused. The sum also identifies the one distribution for which gamma is exactly optimal, $P(G) = 2^{-\ell_\gamma(G)}$, which is between $1/(2G^2)$ and $2/G^2$. For that distribution $\ell_\gamma(G) = \log_2(1/P(G))$ for every $G$, so $E[\ell_\gamma] = H(P)$.
 
 **On Reuters-21578.** Pool the 725,793 gaps of all the postings lists into one distribution. It has 8,911 distinct values and an entropy of 7.19 bits. So no single prefix-free code that gives each gap value one codeword can average fewer than 7.19 bits per posting on this index. The gamma code averages 8.63 bits, a ratio of 1.20, far inside the bound $2H + 1 = 15.37$. The measured distribution is not exactly nonincreasing, since counts of neighboring large gaps fluctuate. But the proof used only the inequality $G \cdot P(G) \le 1$, and here the largest value of $G \cdot P(G)$ is 0.308. The bound says nothing about codes that change from list to list, such as the Rice codes below, which can go under the pooled entropy by fitting a parameter to each list.
 
@@ -280,7 +280,7 @@ How large will a gamma-coded index be? The course text derives an estimate from 
 
 Write $N$ for the number of documents, $M$ for the number of distinct terms, and $L$ for the average number of tokens in a document.
 
-1. **Relative frequencies.** By Zipf's law the collection frequency of the term of rank $i$ is proportional to $1/i$. Write its share of all tokens as $c/i$. The shares sum to 1, so $c \sum_{i=1}^{M} 1/i = c\,H_M = 1$, where $H_M$ is the $M$th harmonic number, and $c = 1/H_M \approx 1/\ln M$. For RCV1, $M = 400{,}000$ and $\ln M = 12.9$, which the text rounds to $c \approx 1/13$.
+1. **Relative frequencies.** By Zipf's law the collection frequency of the term of rank $i$ is proportional to $1/i$. Write its share of all tokens as $c/i$. The shares sum to 1, so $c \sum_{i=1}^{M} 1/i = c\,H_M = 1$, where $H_M$ is the $M$th harmonic number, and $c = 1/H_M \approx 1/\ln M$. For RCV1, $M = 400{,}000$ and $\ln M = 12.9$, which the text rounds to $c \approx 1/13$. (The approximation is the text's. The exact value is $H_M = 13.48$, since $H_M$ is about $\ln M + 0.577$.)
 2. **Occurrences per document.** A document of $L$ tokens contains the term of rank $i$ an expected $Lc/i$ times. For RCV1, $L = 200$ and $Lc = 200/13 \approx 15$, so the term of rank $i$ occurs about $15/i$ times per document.
 3. **Blocks of terms.** Cut the ranked vocabulary into blocks of $Lc$ terms: block $j$ holds the ranks from $(j-1)Lc + 1$ to $jLc$. A term in block $j$ has rank $i \le jLc$, so it occurs at least $Lc/(jLc) = 1/j$ times per document on average. The estimate takes this lower bound and reads it as the fraction of documents that contain the term. A term in block $j$ then has $N/j$ postings.
 4. **Equal gaps.** Assume the $N/j$ postings of a term in block $j$ are spread evenly over the $N$ documents. Every gap of the term is then $j$.
@@ -289,13 +289,13 @@ Write $N$ for the number of documents, $M$ for the number of distinct terms, and
 
 $$\sum_{j=1}^{M/(Lc)} Lc \cdot \frac{2N\log_2 j}{j} \ \text{bits}.$$
 
-For RCV1, $N = 800{,}000$, $Lc = 15$ and $M/(Lc) = 400{,}000/15 \approx 26{,}667$ blocks. The sum $\sum_{j \le 26{,}667} (\log_2 j)/j$ is 74.8, so the total is $2 \times 800{,}000 \times 15 \times 74.8 \approx 1.80 \times 10^{9}$ bits, or 224 megabytes, the figure the text reports. The measured size of the gamma-coded RCV1 index is 101 megabytes. The text gives two reasons for the gap between them: Zipf's law is not a close description of RCV1's term frequencies, and gaps are not all the same size.
+For RCV1, $N = 800{,}000$, $Lc = 15$ and $M/(Lc) = 400{,}000/15 \approx 26{,}667$ blocks. The sum $\sum_{j \le 26{,}667} (\log_2 j)/j$ is 74.8, so the total is $2 \times 800{,}000 \times 15 \times 74.8 \approx 1.80 \times 10^{9}$ bits, or 224 megabytes, the figure the text reports (it rounds the number of blocks to 27,000, for which the sum gives 225). The measured size of the gamma-coded RCV1 index is 101 megabytes. The text gives two reasons for the gap between them: Zipf's law is not a close description of RCV1's term frequencies, and gaps are not all the same size.
 
 The same derivation on Reuters-21578 uses $N = 10{,}788$, $M = 29{,}187$ and $L = 1{,}330{,}267 / 10{,}788 = 123.3$ tokens per story. Then $H_M = 10.86$, $Lc = 123.3/10.86 = 11.36$, and there are $29{,}187 / 11.36 \approx 2{,}570$ blocks. The sum gives 1.36 megabytes, or 1.39 with the exact length $2\lfloor \log_2 j \rfloor + 1$ in step 5, against the 0.783 megabytes measured below. The estimate is 1.7 times too large, where for RCV1 it was 2.2 times too large. One cause is visible in the counts. Step 3 counts a term's occurrences as if each fell in a different document, and the model so predicts 1.03 million postings. The collection has 725,793, because a term that occurs in a story occurs there 1.83 times on average. The estimate gives the order of magnitude of the index, not a prediction of its size.
 
 ### Beyond gamma: delta, Golomb and Rice codes
 
-Codes that encode the length itself more efficiently, such as Elias **delta** codes, do better for large gaps. A delta code writes the number of binary digits of $G$ as a gamma code, followed by the same offset. For 1467, which has 11 binary digits, that is the gamma code of 11, `1110011`, followed by the 10-bit offset `0110111011`. The result is 17 bits instead of gamma's 21. With $k = \lfloor \log_2 G \rfloor$, the gap has $k + 1$ binary digits, so the delta code takes $2\lfloor \log_2 (k+1) \rfloor + 1 + k$ bits. The delta codes of *palladium*'s five gaps, bit by bit:
+Codes that encode the length itself more efficiently, such as the **delta** codes of Elias (1975), do better for large gaps. A delta code writes the number of binary digits of $G$ as a gamma code, followed by the same offset. For 1467, which has 11 binary digits, that is the gamma code of 11, `1110011`, followed by the 10-bit offset `0110111011`. The result is 17 bits instead of gamma's 21. With $k = \lfloor \log_2 G \rfloor$, the gap has $k + 1$ binary digits, so the delta code takes $2\lfloor \log_2 (k+1) \rfloor + 1 + k$ bits. The delta codes of *palladium*'s five gaps, bit by bit:
 
 | Gap | Binary digits | Gamma code of that count | Offset | Delta code | Bits |
 |---|---|---|---|---|---|
@@ -307,9 +307,11 @@ Codes that encode the length itself more efficiently, such as Elias **delta** co
 
 The list takes 65 bits as delta codes, against 77 as gamma codes and 64 as variable bytes. To decode the first delta code, read a gamma code: `1110011` is 11. The gap therefore has 11 binary digits, so read 10 more bits, `0110111011`, and restore the leading 1 to get `10110111011`, which is 1467.
 
-For small gaps delta can be slightly longer: 2 takes 3 bits in gamma and 4 in delta. Comparing the two length formulas for every gap, the delta code is one bit longer for the gaps 2, 3 and 8 to 15, the same length for 1, 4 to 7 and 16 to 31, and shorter for every gap from 32 on (checked by the script up to $2^{20}$).
+For small gaps delta can be slightly longer: 2 takes 3 bits in gamma and 4 in delta. Comparing the two length formulas for every gap, the delta code is one bit longer for the gaps 2, 3 and 8 to 15, the same length for 1, 4 to 7 and 16 to 31, and shorter for every gap from 32 on (checked by the script up to $2^{20}$). The course text's Exercise 5.9 defines a variant of the delta code that gamma-codes the length of the offset, not the number of binary digits. Its code lengths differ from the delta lengths given here.
 
-**Golomb** codes take a parameter $b$ fitted to each list. Write $G - 1 = qb + r$ with $0 \le r < b$. The code is the quotient $q$ in unary, as $q$ ones and a zero, followed by the remainder $r$ in binary. A **Rice** code is the special case $b = 2^k$, where the remainder takes exactly $k$ bits and the whole code takes $q + 1 + k$. For the gap 54 with $k = 5$: $53 = 1 \times 32 + 21$, so the code is `10` followed by `10101`, 7 bits, against 11 for gamma and 8 for VB. These codes are the best choice when gaps follow a geometric distribution, as they do when a term's documents are scattered at random through the collection, and a good parameter is then about 0.69 times the mean gap (Witten, Moffat, and Bell, 1999).
+**Golomb** codes take a parameter $b$ fitted to each list. Write $G - 1 = qb + r$ with $0 \le r < b$. The code is the quotient $q$ in unary, as $q$ ones and a zero, followed by the remainder $r$ in **truncated binary**: with $c = \lceil \log_2 b \rceil$, the first $2^c - b$ remainders are written in $c - 1$ bits, and each other remainder $r$ is written as the number $r + 2^c - b$ in $c$ bits. For $b = 7$, $c = 3$ and $2^3 - 7 = 1$: the remainder 0 is `00`, and the remainders 1 to 6 are `010` to `111`. The gap 54 has $53 = 7 \times 7 + 4$, so its code is seven 1s and a 0 followed by `101`, 11 bits. A decoder reads $c - 1$ bits and reads one more only if their value is at least $2^c - b$.
+
+A **Rice** code is the special case $b = 2^k$, where no remainder is shortened: the remainder takes exactly $k$ bits and the whole code takes $q + 1 + k$. For the gap 54 with $k = 5$: $53 = 1 \times 32 + 21$, so the code is `10` followed by `10101`, 7 bits, against 11 for gamma and 8 for VB. Golomb codes with a well-chosen $b$ are optimal prefix codes when gaps follow a geometric distribution (Gallager and Van Voorhis, 1975), as they do when a term's documents are scattered at random through the collection. A good $b$ is then about 0.69 times the mean gap (Witten, Moffat, and Bell, 1999), and Rice codes, restricted to powers of two, come close.
 
 On the two lists the fitted parameter pays off:
 
@@ -388,7 +390,7 @@ Compression is what makes many other design decisions affordable. It is one reas
 
 The first four problems are exercises from chapter 5 of the course text (Manning, Raghavan, and Schütze, 2008), restated here with their data and solved in our own words. The fifth is posed on this article's *palladium* list. The script `tools/experiments/indexing/compression_examples.py` checks every code and total.
 
-**Problem 1 (Exercise 5.1 of the course text).** Estimate the size of the RCV1 dictionary with blocked storage for blocks of $k = 8$ and $k = 16$ terms.
+**Problem 1 (Exercise 5.2 of the course text).** Estimate the size of the RCV1 dictionary with blocked storage for blocks of $k = 8$ and $k = 16$ terms.
 
 *Solution.* The sizes are 6.95 and 6.875 megabytes. Start from the dictionary as a string, 7.6 megabytes for 400,000 terms. A block of $k$ terms keeps one 3-byte string pointer instead of $k$, saving $3(k-1)$ bytes, and adds one length byte for each of its $k$ terms. The net saving per block is $3(k - 1) - k = 2k - 3$ bytes.
 
@@ -397,7 +399,7 @@ The first four problems are exercises from chapter 5 of the course text (Manning
 
 The same formula gives the article's $k = 4$: 5 bytes over 100,000 blocks, 7.1 megabytes. Each doubling of $k$ saves less than the one before, 0.15 and then 0.075 megabytes, while the scan inside a block doubles. The saving per term, $(2k-3)/k$, can never reach 2 bytes.
 
-**Problem 2 (Exercise 5.4).** Compute the variable byte and gamma codes for the postings list 777, 17743, 294068, 31251336, using gaps where possible, and write the binary codes in 8-bit blocks.
+**Problem 2 (Exercise 5.5).** Compute the variable byte and gamma codes for the postings list 777, 17743, 294068, 31251336, using gaps where possible, and write the binary codes in 8-bit blocks.
 
 *Solution.* The first entry has no predecessor and is encoded as it stands. The other three become gaps: $17743 - 777 = 16966$, $294068 - 17743 = 276325$, and $31251336 - 294068 = 30957268$. The variable byte codes take 12 bytes:
 
@@ -417,7 +419,7 @@ For the gamma codes, drop the leading 1 of each binary form to get the offset, a
 | 276325 | `000011011101100101` (18 bits) | eighteen 1s and a 0 | 37 |
 | 30957268 | `110110000101111011010100` (24 bits) | twenty-four 1s and a 0 | 49 |
 
-The four codes take $19 + 29 + 37 + 49 = 134$ bits. Written one after another in 8-bit blocks, with six zero bits of padding in the last block, they fill 17 bytes:
+The four codes take $19 + 29 + 37 + 49 = 134$ bits. Written one after another in 8-bit blocks, with two zero bits of padding in the last block, they fill 17 bytes:
 
 ```text
 11111111 10100001 00111111 11111111 10000010 01000110 11111111 11111111
@@ -427,11 +429,11 @@ The four codes take $19 + 29 + 37 + 49 = 134$ bits. Written one after another in
 
 With gaps this large the gamma code is the longer one, 134 bits against 96, as the table of ranges above predicts for gaps of 256 and more.
 
-**Problem 3 (Exercise 5.5).** The postings list 4, 10, 11, 12, 15, 62, 63, 265, 268, 270, 400 has the gaps 4, 6, 1, 1, 3, 47, 1, 202, 3, 2, 130. With variable byte encoding, find the largest gap that fits in one byte, the largest that fits in two, and the number of bytes the list needs.
+**Problem 3 (Exercise 5.6).** The postings list 4, 10, 11, 12, 15, 62, 63, 265, 268, 270, 400 has the gaps 4, 6, 1, 1, 3, 47, 1, 202, 3, 2, 130. With variable byte encoding, find the largest gap that fits in one byte, the largest that fits in two, and the number of bytes the list needs.
 
 *Solution.* The answers are 127, 16,383, and 13 bytes. One byte carries 7 data bits, so the largest one-byte gap is $2^7 - 1 = 127$. Two bytes carry 14, so the largest two-byte gap is $2^{14} - 1 = 16{,}383$. Of the eleven gaps, 202 and 130 exceed 127 and take two bytes each. The other nine take one byte each. The total is $9 + 2 \times 2 = 13$ bytes, 104 bits. For comparison, the gamma codes of the same gaps take $5 + 5 + 1 + 1 + 3 + 11 + 1 + 15 + 3 + 3 + 15 = 63$ bits, since most of these gaps are below 16.
 
-**Problem 4 (Exercise 5.7).** Reconstruct the gaps and then the postings from the gamma-coded sequence `1110001110101011111101101111011`.
+**Problem 4 (Exercise 5.8).** Reconstruct the gaps and then the postings from the gamma-coded sequence `1110001110101011111101101111011`.
 
 *Solution.* The gaps are 9, 6, 3, 59, 7 and the postings are 9, 15, 18, 77, 84. Decode one code at a time: count 1s up to the first 0, read that many offset bits, and restore the leading 1.
 
@@ -470,6 +472,7 @@ The index of this topic now exists, at scale and compactly. The last article of 
 - Carmel, D., Cohen, D., Fagin, R., Farchi, E., Herscovici, M., Maarek, Y. S., and Soffer, A. (2001). Static index pruning for information retrieval systems. In *Proceedings of SIGIR 2001*, 43–50.
 - Cover, T. M., and Thomas, J. A. (2006). *Elements of Information Theory*, 2nd edition, chapter 5. Wiley.
 - Elias, P. (1975). Universal codeword sets and representations of the integers. *IEEE Transactions on Information Theory*, 21(2), 194–203.
+- Gallager, R. G., and Van Voorhis, D. C. (1975). Optimal source codes for geometrically distributed integer alphabets. *IEEE Transactions on Information Theory*, 21(2), 228–230.
 - Jégou, H., Douze, M., and Schmid, C. (2011). Product quantization for nearest neighbor search. *IEEE Transactions on Pattern Analysis and Machine Intelligence*, 33(1), 117–128.
 - Lemire, D., and Boytsov, L. (2015). Decoding billions of integers per second through vectorization. *Software: Practice and Experience*, 45(1), 1–29.
 - Lewis, D. D. (1997). Reuters-21578 text categorization test collection, distribution 1.0.

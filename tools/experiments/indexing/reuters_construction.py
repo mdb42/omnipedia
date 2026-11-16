@@ -88,8 +88,17 @@ for n in (10_000, 50_000):
 
 print('\n== Reference pass (Nov 2026)')
 # -- disk arithmetic: the article's illustrative disk and the course text's Table 4.1
-assert 800 / 100 == 8 and 1e8 * 5e-3 == 5e5 and round(5e5 / 86400, 2) == 5.79
-assert round(8e8 * 2e-8) == 16 and round(1 / 2e-8 / 1e6) == 50        # 0.02 microseconds per byte = 50 MB/s
+def disk_seconds(n_bytes, n_seeks, seek_s, bytes_per_s):
+    return n_seeks * seek_s + n_bytes / bytes_per_s
+
+
+PAIRS, PAIR_BYTES = 10 ** 8, 8                         # RCV1: 100 million pairs of 8 bytes
+seq_article = disk_seconds(PAIRS * PAIR_BYTES, 0, 5e-3, 100e6)
+seq_text = disk_seconds(PAIRS * PAIR_BYTES, 0, 5e-3, 1 / 2e-8)        # Table 4.1: 0.02 microseconds per byte
+rand = disk_seconds(0, PAIRS, 5e-3, 100e6)
+print(f"sequential {seq_article:.0f} s (article's disk), {seq_text:.0f} s (Table 4.1); random {rand:.0f} s "
+      f"= {rand / 86400:.2f} days")
+assert (round(seq_article), round(seq_text), round(rand)) == (8, 16, 500000) and round(rand / 86400, 2) == 5.79
 
 # -- cost of BSBI and SPIMI on the Reuters blocks above
 assert len(blocks) == 8 and sum(p for p, _, _ in blocks) == P == 725793
@@ -180,6 +189,6 @@ assert [d for d in result if not invalid[d - 1]] == [4]
 assert sum(len(i.get("arctic", [])) for i in (I1, I0, mem)) == 3    # df still counts the deleted posting
 assert [6 * c for c, _ in fc[:3]] == [6, 12, 6] and 6 + 12 + 6 == 24     # postings written at flushes 1 to 3
 # 3. sixteen flushes
-assert sum(c for c, _ in fc[:16]) == 72 == 16 * 4 + 8 and 16 * 17 // 2 == 136
+assert sum(c for c, _ in fc[:16]) == 72 and sum(range(1, 17)) == 136     # logarithmic; auxiliary n + 2n + ... + 16n
 assert fc[12][1] == [0, 2, 3] and fc[11][0] == 6 and fc[15][0] == 30
 print("reference-pass checks ok")

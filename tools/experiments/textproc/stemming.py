@@ -200,7 +200,8 @@ if __name__ == '__main__':
     pool = json.load(open(os.path.join(here, '..', 'cranfield', 'data', 'pooling.json')))['true_map']
     assert (round(sig['map_stem'], 3), round(sig['map_nostem'], 3), round(sig['dbar'], 3)) == (0.307, 0.282, 0.024)
     assert round(100 * sig['dbar'] / sig['map_nostem'], 1) == 8.6
-    assert (sig['wins'], sig['losses'], sig['ties']) == (129, 83, 13) and 129 + 83 + 13 == 225
+    assert (sig['wins'], sig['losses'], sig['ties']) == (129, 83, 13)
+    assert sig['wins'] + sig['losses'] + sig['ties'] == len(sig['ap_pairs']) == 225
     assert round(sig['p_t'], 3) == 0.001 and [round(x, 3) for x in sig['t_ci']] == [0.010, 0.039]
     assert round(sig['s_d'], 3) == 0.109
     assert round(max(sig['big_wins']), 3) == 0.716 and round(min(sig['big_losses']), 3) == -0.453

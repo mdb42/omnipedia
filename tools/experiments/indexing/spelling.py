@@ -168,6 +168,26 @@ if __name__ == "__main__":
     osa = lev_table("ca", "abc", True)
     assert osa == [[0, 1, 2, 3], [1, 1, 2, 2], [2, 1, 2, 3]] and osa[-1][-1] == 3
     assert damerau("ca", "abc") == 2 and lev("ca", "abc") == 3
+    # the same by breadth-first search over insertions, deletions, substitutions and adjacent transpositions
+    def bfs_damerau(x, y, alphabet, limit=5):
+        seen, frontier, d = {x}, [x], 0
+        while y not in seen:
+            nxt = []
+            for w in frontier:
+                cands = [w[:i] + w[i + 1:] for i in range(len(w))]
+                cands += [w[:i] + c + w[i:] for i in range(len(w) + 1) for c in alphabet]
+                cands += [w[:i] + c + w[i + 1:] for i in range(len(w)) for c in alphabet]
+                cands += [w[:i] + w[i + 1] + w[i] + w[i + 2:] for i in range(len(w) - 1)]
+                for t in cands:
+                    if t not in seen and len(t) <= limit:
+                        seen.add(t)
+                        nxt.append(t)
+            frontier, d = nxt, d + 1
+        return d
+
+    assert bfs_damerau("ca", "abc", "abc") == 2
+    for x, y in itertools.product(words, repeat=2):
+        assert bfs_damerau(x, y, "ab") == damerau(x, y), (x, y)
     assert damerau("retreival", "retrieval") == 1
     for a, b in itertools.product(words, repeat=2):
         assert damerau(a, b) <= lev_table(a, b, True)[-1][-1] <= lev(a, b)
@@ -182,12 +202,25 @@ if __name__ == "__main__":
         assert (len(qg & tg), len(qg | tg), round(len(qg & tg) / len(qg | tg), 3), lev("bord", t)) == \
                (inter, union, jac, dist), t
     assert bigrams("board") == {"$b", "bo", "oa", "ar", "rd", "d$"}
-    assert qg & bigrams("board") == {"$b", "bo", "rd", "d$"} and len(bigrams("board")) == 6 and 5 + 6 - 4 == 7
+    assert qg & bigrams("board") == {"$b", "bo", "rd", "d$"} and len(bigrams("board")) == 6
+    assert len(qg) + len(bigrams("board")) - len(qg & bigrams("board")) == len(qg | bigrams("board")) == 7
     assert (cf["board"], cf["bored"], cf["lord"], cf["border"]) == (1159, 0, 28, 31)
     eg = bigrams("exprot") & bigrams("export")
     assert eg == {"$e", "ex", "xp", "t$"} and len(bigrams("exprot") | bigrams("export")) == 10
-    assert cf["export"] == 1067 and (cf["goverment"], cf["government"]) == (8, 1730) and 1730 / 8 == 216.25
-    assert round(216.25 * 0.001, 2) == 0.22 and round(1 / 216.25, 4) == 0.0046
+    assert cf["export"] == 1067 and (cf["goverment"], cf["government"]) == (8, 1730)
+    odds = cf["government"] / cf["goverment"]
+    assert odds == 216.25 and round(odds * 0.001, 2) == 0.22 and round(1 / odds, 4) == 0.0046
+    # the survivors of the 0.4 threshold for bord: 33 terms, 21 of them at edit distance 1
+    surv = [(len(qg & bigrams(t)) / len(qg | bigrams(t)), t) for t in vocab]
+    surv = [(j, t) for j, t in surv if j >= 0.4]
+    d1 = sorted((t for _, t in surv if lev("bord", t) == 1), key=lambda t: -cf[t])
+    print("bord survivors:", len(surv), "at distance 1:", len(d1), [(t, cf[t]) for t in d1[:8]])
+    assert len(surv) == 33 and len(d1) == 21
+    assert [(t, cf[t]) for t in d1[:5]] == [("board", 1159), ("bond", 260), ("borg", 140), ("ford", 46), ("lord", 28)]
+    in_table = ["borad", "baord", "ord", "brd", "bor"]
+    assert set(in_table) <= set(d1) and max(cf[t] for t in in_table) == 17 and len(d1) - 1 - len(in_table) == 15
+    assert all(round(len(qg & bigrams(t)) / len(qg | bigrams(t)), 3) == 0.429 for t in ("bond", "borg", "ford", "lord"))
+    assert cf["board"] / cf["bond"] > 4
 
     # -- Soundex, the common American version described in the article
     CODES = {c: d for d, cs in {"1": "bfpv", "2": "cgjkqsxz", "3": "dt", "4": "l", "5": "mn", "6": "r"}.items()
@@ -246,10 +279,13 @@ if __name__ == "__main__":
     assert plain("bord") == {"bo", "or", "rd"}
     for t, (inter, union) in {"border": (3, 5), "lord": (2, 4), "morbid": (1, 7), "sordid": (2, 6)}.items():
         assert (len(plain("bord") & plain(t)), len(plain("bord") | plain(t))) == (inter, union), t
-    assert len(plain("boardroom")) == 8 and len(plain("bord") & plain("boardroom")) == 2 and 8 + 3 - 2 == 9
-    assert [round(x, 3) for x in (3 / 5, 2 / 4, 1 / 7, 2 / 6)] == [0.6, 0.5, 0.143, 0.333]
+    assert len(plain("boardroom")) == 8 and len(plain("bord") & plain("boardroom")) == 2
+    assert len(plain("bord") | plain("boardroom")) == 9
+    assert [round(len(plain("bord") & plain(t)) / len(plain("bord") | plain(t)), 3)
+            for t in ("border", "lord", "morbid", "sordid")] == [0.6, 0.5, 0.143, 0.333]
     # 4. Exercise 3.11
-    assert 6 ** 4 == 1296
+    alts = {w: [w] + [f"{w}{i}" for i in range(5)] for w in "catched in the rye".split()}   # six variants each
+    assert len(list(itertools.product(*alts.values()))) == 1296
     # 5. Soundex by hand: Tchebycheff and Ashcraft
     assert soundex("Tchebycheff") == "T212" and soundex("Ashcraft") == "A261" and soundex("Pfister") == "P236"
     print("reference-pass checks ok")
