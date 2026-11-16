@@ -102,7 +102,7 @@ To see what each choice does, we ran the strategies over a toy collection of 30 
 
 Two of the relevant records are hard on purpose. One is too recent to have been indexed, so it has no headings or publication type. The other calls the condition *gonarthrosis* and never says *knee osteoarthritis*.
 
-The whole collection follows, so that every row of the results can be checked by hand. Records r1 to r10 are the relevant ones and n1 to n20 are not. Free-text terms are matched against the title. In the last column, RCT stands for the publication type Randomized Controlled Trial, and a dash means the record has none.
+The whole collection follows, so that every row of the results can be checked by hand. Records r1 to r10 are the relevant ones and n1 to n20 are not. Free-text terms are matched against the title. In the last column, RCT stands for the publication type Randomized Controlled Trial.
 
 | ID | Title | Headings | Type |
 |---|---|---|---|
@@ -112,14 +112,14 @@ The whole collection follows, so that every row of the results can be checked by
 | r4 | Walking program and pain in knee osteoarthritis: randomized clinical trial | Osteoarthritis, Knee; Walking | RCT |
 | r5 | Tai chi for knee osteoarthritis: a randomized trial | Osteoarthritis, Knee; Tai Ji | RCT |
 | r6 | Physiotherapist-led home programme for painful knee osteoarthritis: randomised trial | Osteoarthritis, Knee; Exercise Therapy | RCT |
-| r7 | Neuromuscular exercise for knee osteoarthritis, randomized trial (in process, not yet indexed) | none | — |
+| r7 | Neuromuscular exercise for knee osteoarthritis, randomized trial (in process, not yet indexed) | none | none |
 | r8 | Endurance cycling training in older adults with knee osteoarthritis: randomized trial | Osteoarthritis, Knee; Endurance Training | RCT |
-| r9 | Gonarthrosis and supervised exercise: randomised trial | none | — |
+| r9 | Gonarthrosis and supervised exercise: randomised trial | none | none |
 | r10 | Stretching and strengthening exercise in knee osteoarthritis: randomized trial | Osteoarthritis, Knee; Muscle Stretching Exercises; Resistance Training | RCT |
 | n1 | Exercise adherence in knee osteoarthritis: a cohort study | Osteoarthritis, Knee; Exercise Therapy | Observational Study |
 | n2 | Exercise therapy for knee osteoarthritis: a narrative review | Osteoarthritis, Knee; Exercise Therapy | Review |
-| n3 | Patients' views of strengthening exercise for knee osteoarthritis: qualitative study | Osteoarthritis, Knee; Resistance Training | — |
-| n4 | Physical activity levels in people with knee osteoarthritis: cross-sectional survey | Osteoarthritis, Knee; Exercise | — |
+| n3 | Patients' views of strengthening exercise for knee osteoarthritis: qualitative study | Osteoarthritis, Knee; Resistance Training | none |
+| n4 | Physical activity levels in people with knee osteoarthritis: cross-sectional survey | Osteoarthritis, Knee; Exercise | none |
 | n5 | Intra-articular corticosteroid injection for knee osteoarthritis: randomized trial | Osteoarthritis, Knee | RCT |
 | n6 | Topical NSAID for knee osteoarthritis pain: randomized placebo-controlled trial | Osteoarthritis, Knee | RCT |
 | n7 | Knee brace for medial knee osteoarthritis: randomized trial | Osteoarthritis, Knee | RCT |
@@ -131,11 +131,11 @@ The whole collection follows, so that every row of the results can be checked by
 | n13 | Exercise for chronic low back pain: randomized trial | Low Back Pain; Exercise Therapy | RCT |
 | n14 | Exercise for patellofemoral knee pain in adolescents: randomized trial | Patellofemoral Pain Syndrome; Exercise Therapy | RCT |
 | n15 | Knee osteoarthritis prevalence and risk factors including exercise history | Osteoarthritis, Knee | Observational Study |
-| n16 | Imaging biomarkers of knee osteoarthritis progression | Osteoarthritis, Knee | — |
+| n16 | Imaging biomarkers of knee osteoarthritis progression | Osteoarthritis, Knee | none |
 | n17 | Randomized trial of glucosamine in knee osteoarthritis | Osteoarthritis, Knee | RCT |
-| n18 | Protocol for a randomized trial of exercise in knee osteoarthritis | Osteoarthritis, Knee; Exercise Therapy | — |
+| n18 | Protocol for a randomized trial of exercise in knee osteoarthritis | Osteoarthritis, Knee; Exercise Therapy | none |
 | n19 | Exercise and cartilage in healthy runners: randomized trial | Cartilage, Articular; Running | RCT |
-| n20 | Cost of knee osteoarthritis care in primary practice | Osteoarthritis, Knee; Health Care Costs | — |
+| n20 | Cost of knee osteoarthritis care in primary practice | Osteoarthritis, Knee; Health Care Costs | none |
 
 Two details of the matching matter when checking rows. The truncated term `random*` matches both spellings, *randomized* and *randomised*. And the heading *Exercise* on n4 is a different descriptor from *Exercise Therapy*, so no intervention block matches n4 through its heading.
 

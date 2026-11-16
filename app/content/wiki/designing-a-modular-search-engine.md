@@ -1,15 +1,15 @@
 ---
 title: Designing a Modular Search Engine
-summary: How to structure a search engine so that its components can be replaced, compared, and tested independently. Interfaces for analysis, indexing, and ranking, a working Python sketch, and lessons from my course project code.
+summary: How to structure a search engine so that its components can be replaced, compared, and tested independently. Interfaces for analysis, indexing, and ranking, a working Python sketch, lessons from my course project code, and the course project worked in full (layout, command-line shell, a BM25 ranker checked against this site's engine, and a test scaffold).
 tags: information retrieval, software design, search engines, implementation
 topic: information-retrieval-foundations
 ---
 
-The [[search-engine-architecture|architecture article]] ranked four short Arctic documents for the query `arctic climate warming` twice, once with a Boolean AND and once with TF-IDF weights. A search engine built over a semester faces that comparison again and again. The first version answers [[boolean-retrieval|Boolean]] queries. A few weeks later it needs [[tf-idf|TF-IDF]] weighting and [[cosine-similarity|cosine similarity]], then [[binary-independence-model|probabilistic weights]], then [[okapi-bm25|BM25]], and eventually classifiers and clustering built on the same index. Each new model has to be compared with the previous ones on the same documents and queries. That is only a fair comparison if everything except the model stays fixed. How should a search engine be built so that one part can change while everything else stays exactly the same?
+The [[search-engine-architecture|architecture article]] ranked four short Arctic documents for the query `arctic climate warming` twice, once with a Boolean AND and once with TF-IDF weights. A search engine built over a semester faces that comparison again and again. The first version answers [[boolean-retrieval|Boolean]] queries. A few weeks later it needs [[tf-idf|TF-IDF]] weighting and [[cosine-similarity|cosine similarity]], then [[binary-independence-model|probabilistic weights]], then [[okapi-bm25|BM25]], and eventually classifiers and clustering built on the same index. Each new model has to be compared with the previous ones on the same documents and queries. That is only a fair comparison if everything except the model stays fixed. How should a search engine be built so that one part can change while everything else stays exactly the same? Each stage is put behind a small interface, and the other stages are written against the interface and never against the code behind it.
 
 A system written as one long script makes this painful. Changing the ranking function means editing code that also tokenizes, indexes, and prints results, and every change risks breaking something unrelated. The remedy is a **modular design**: each stage of the [[search-engine-architecture|search engine pipeline]] is a separate component behind an interface, so that any one of them can be replaced without touching the others. The [[enterprise-personal-and-product-search|previous article]] gave a second reason. Each setting needed a different part swapped in: a permission filter, date sorting, attribute parsing.
 
-First we see why retrieval in particular needs modularity. Then we list the components and give a working Python sketch that reproduces the four-document example. Next we turn to testing, where the design pays for itself. Finally we compare the design with real code: the course code, written week by week as new models were added, which this article's sketch develops further; this site's own search engine; and the Lucene library. The article assumes the [[search-engine-architecture|architecture article]], whose pipeline the components follow.
+First we see why retrieval in particular needs modularity. Then we list the components and give a working Python sketch that reproduces the four-document example. Next we turn to testing, where the design pays for itself. Then we compare the design with real code: the course code, written week by week as new models were added, which this article's sketch develops further; this site's own search engine; and the Lucene library. Finally the worked problems state the course project for this topic and solve it with the sketch. The article assumes the [[search-engine-architecture|architecture article]], whose pipeline the components follow.
 
 ## Why modularity matters for retrieval in particular
 
@@ -19,9 +19,7 @@ Modularity is good general practice, but retrieval has three specific reasons to
 
 **Documents and queries must be analyzed identically.** As the [[search-engine-architecture|architecture article]] showed, a query must pass through exactly the same [[tokenization|tokenization]], [[stop-words|stop-word]] removal, and stemming as the documents, or terms silently fail to match. Deliberate query-side additions, such as synonym expansion, are a separate design decision. The danger is accidental differences.
 
-**Check your understanding.** The four Arctic documents are indexed with stemming. Suppose a second, hand-written query path lowercases but forgets to stem. What does the Boolean AND return for `arctic climate warming`?
-
-Nothing. The index holds the stems *climat* and *warm*, so the unstemmed *climate* and *warming* match no document, and only *arctic* survives (checked by running the sketch below with the stemmer removed from the query side). No error is raised; the result is simply empty. The most reliable way to prevent this is to have one analysis component that both paths call. Duplicating the analysis code in two places invites the two copies to drift apart.
+**Example (a query path that forgets to stem).** The four Arctic documents are indexed with stemming. If a second, hand-written query path lowercases but forgets to stem, the Boolean AND returns nothing for `arctic climate warming`. The index holds the stems *climat* and *warm*, so the unstemmed *climate* and *warming* match no document, and only *arctic* survives, with a document frequency of 3 against 0 for the other two (checked by `tools/experiments/foundations/modular_sketch.py`, which runs the sketch below with the stemmer removed from the query side). No error is raised; the result is simply empty. The most reliable way to prevent this is to have one analysis component that both paths call. Duplicating the analysis code in two places invites the two copies to drift apart.
 
 **The index is a contract.** Each ranking model needs particular statistics from the index: postings, term frequencies, document frequencies, document lengths. Suppose ranking code reads the index's internal data structures directly. Then changing how the index stores postings, for instance by compressing them or moving them to disk, breaks every ranking model at once. If ranking code asks the index for statistics through a defined interface, the index can change freely behind it.
 
@@ -52,7 +50,7 @@ Nothing depends on the presenter, so the same engine can drive a command-line in
 
 ## A working sketch
 
-A table of boundaries is easy to agree with. Does it hold up as code? The following Python implements the core of this design. It is deliberately small, but it runs, and it reproduces the four-document example from the [[search-engine-architecture|architecture article]].
+A table of boundaries is easy to agree with. Does it hold up as code? It does: the following Python implements the core of this design. It is deliberately small, but it runs, and it reproduces the four-document example from the [[search-engine-architecture|architecture article]].
 
 The **analyzer** is a single class used for both documents and queries:
 
@@ -201,7 +199,7 @@ TfIdf [('d1', 0.551), ('d2', 0.551), ('d3', 0.125), ('d4', 0.125)]
 
 which matches the hand computation in the architecture article. The Boolean ranker returns d1 and d2, the two documents that contain all three stems. TF-IDF also ranks them first and adds d3 and d4 below them.
 
-Adding BM25 later means writing one new `Ranker` subclass. It also needs the average document length, which the interface above does not provide. A ranker cannot sum `doc_length` without a way to list the documents. The fix is to add one method, such as `avg_doc_length`, to `Index` and implement it once in each index class. That is the normal way an interface grows. A new model reveals a statistic it needs, the index learns to supply it, and the analyzer and search engine are unchanged.
+Adding BM25 later means writing one new `Ranker` subclass. It also needs the average document length, which the interface above does not provide. A ranker cannot sum `doc_length` without a way to list the documents. The fix is to add one method, such as `avg_doc_length`, to `Index` and implement it once in each index class. That is the normal way an interface grows. A new model reveals a statistic it needs, the index learns to supply it, and the analyzer and search engine are unchanged. The worked problems below make the change and run it.
 
 ## Testing
 
@@ -215,9 +213,7 @@ def test_tfidf_matches_hand_computation():
     assert abs(results["d3"] - 0.125) < 1e-3
 ```
 
-**Check your understanding.** Suppose the `TfIdf` class computed idf with the natural logarithm instead of base 10. Would the ranking of the four documents change? Would the test above catch the slip?
-
-The ranking would not change. Every idf, and so every score, would be multiplied by the same constant, $\ln 10$, which preserves the order. The test would catch it, because it checks the score 0.551 itself and not only the order. A test that compared rankings alone would pass, which is why hand-computed scores are worth the trouble.
+**Example (a change of logarithm).** Suppose the `TfIdf` class computed idf with the natural logarithm instead of base 10. The ranking of the four documents would not change, and the test above would still catch the slip. Every idf, and so every score, would be multiplied by the same constant, $\ln 10 \approx 2.3026$, which preserves the order: the scores become 1.269, 1.269, 0.288 and 0.288. The test would catch it, because it checks the score 0.551 itself and not only the order. A test that compared rankings alone would pass, which is why hand-computed scores are worth the trouble.
 
 Other useful tests check properties that should hold for any correct implementation:
 
@@ -275,9 +271,11 @@ Several of the article's points show up in this code.
 
 **The evaluator is a script over judged queries.** `evaluate.py` measures mean reciprocal rank and success at 1 and 3 on a file of known-item queries, each paired with the one article that should come first. The BM25F weights were tuned on the first half of the file and checked on the held-out second half. That is the controlled comparison described at the start of this article, in miniature.
 
+**Nothing depends on the presenter.** The same `SearchIndex` serves three presenters: the results page, the instant results in the browser, and a JSON interface (`/api/search` and `/api/page`, described for tool use at `/openapi.json`) through which a language-model assistant can search the site and read a page section by section. [[how-this-search-works|How this site's search works]] traces the engine on its real index.
+
 ## How production systems divide the work
 
-Are these boundaries a matter of taste? The same divisions appear in established search libraries, which is good evidence that they reflect real boundaries in the problem. Apache Lucene, the library beneath Elasticsearch and Solr, separates three things:
+Are these boundaries a matter of taste? Not only: the same divisions appear in established search libraries, which is good evidence that they reflect real boundaries in the problem. Apache Lucene, the library beneath Elasticsearch and Solr, separates three things:
 
 - an `Analyzer`, a tokenizer followed by a chain of token filters;
 - the index writer;
@@ -285,11 +283,198 @@ Are these boundaries a matter of taste? The same divisions appear in established
 
 Switching between classic TF-IDF scoring and BM25 means choosing a different `Similarity`, without rebuilding the index, provided the index stores the statistics the new model needs. Research toolkits built on Lucene, such as Anserini (Yang, Fang, and Lin, 2017), exploit this separation to make retrieval experiments reproducible. The same index can be searched with many ranking models, and every result can be regenerated from a documented configuration. [[implementing-bm25|Implementing BM25]] returns to Anserini as a source of reproducible BM25 baselines.
 
+## Worked problems
+
+The course's project for this topic asked for the skeleton of a search engine that the later topics would fill in. It had four parts: a repository with a sensible layout; a shell through which the engine is run, on the command line or in a window; abstract base classes for the core components; and conventions for code and documentation, with a scaffold for tests. The four problems below are those parts, restated in our own words and solved with this article's sketch. The script `tools/experiments/foundations/modular_sketch.py` contains every class and test shown here and asserts every number.
+
+**Problem 1 (the layout).** Arrange the components as files so that the dependencies run in one direction.
+
+*Solution.* One file per component, with imports that follow the arrows of the component figure, satisfies the rule:
+
+```text
+searchengine/
+    analysis.py     Analyzer
+    index.py        Index (interface), InMemoryIndex, SortedListIndex
+    ranking.py      Ranker (interface), BooleanAnd, TfIdf, BM25
+    engine.py       SearchEngine
+    cli.py          the command-line shell
+tests/
+    test_engine.py  hand-computed scores and property tests
+```
+
+- `analysis.py` imports nothing from the package.
+- `index.py` imports nothing from the package either. An index is handed an analyzer when it is built and calls its `analyze` method.
+- `ranking.py` imports nothing from the package. A ranker receives an index as an argument and uses only the methods of the `Index` interface.
+- `engine.py` uses an analyzer, an index and a ranker, all passed to it.
+- `cli.py` is the only file that names concrete classes, because it is where the choice among them is made.
+
+No file imports from a file below it in the list, so there is no cycle, and each of the first three files can be tested with nothing else present.
+
+The course code is organized on the same lines, one folder per assignment. The third assignment's folder has a `main.py` that parses command-line options, a `src/index/` package with `base.py` (the abstract `BaseIndex`), `factory.py`, `standard_index.py` and `parallel_index.py`, a `src/vsm/` package built the same way for the vector space models, and a profiler. The fourth keeps the index package and adds the Binary Independence Model beside it. The layout above differs in one respect, which is the lesson of the section on that code: the analyzer is a file of its own, where the course code makes text processing a method of the index.
+
+**Problem 2 (the shell).** Write a command-line shell that builds an index from a file of documents and answers a query with a chosen ranker.
+
+*Solution.* The shell is the presenter, and it needs about twenty lines. It reads one document per line, as an identifier, a tab and the text:
+
+```python
+RANKERS = {"boolean": BooleanAnd, "tfidf": TfIdf, "bm25": BM25}
+STOP = ["a", "and", "as", "in", "is", "of", "the", "their"]
+
+
+def cli(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Search a file of documents, one 'id<TAB>text' per line.")
+    parser.add_argument("docs")
+    parser.add_argument("query", nargs="+")
+    parser.add_argument("--ranker", choices=sorted(RANKERS), default="tfidf")
+    parser.add_argument("-k", type=int, default=10)
+    args = parser.parse_args(argv)
+    analyzer = Analyzer(STOP)
+    index = InMemoryIndex(analyzer)
+    for line in Path(args.docs).read_text(encoding="utf-8").splitlines():
+        doc_id, text = line.split("\t", 1)
+        index.add(doc_id, text)
+    engine = SearchEngine(analyzer, index, RANKERS[args.ranker]())
+    hits = engine.search(" ".join(args.query), args.k)
+    for rank, (doc_id, score) in enumerate(hits, 1):
+        print(f"{rank}. {doc_id}  {score:.4f}")
+```
+
+On a file holding the four Arctic documents, `cli.py arctic.tsv --ranker tfidf arctic climate warming` prints
+
+```text
+1. d1  0.5509
+2. d2  0.5509
+3. d3  0.1249
+4. d4  0.1249
+```
+
+and with `--ranker boolean` it prints `1. d1  1.0000` and `2. d2  1.0000`. These are the sketch's two results to four places: 0.5509 is the 0.551 of the earlier output, the sum $2\log_{10}(4/3) + \log_{10} 2 = 2 \times 0.1249 + 0.3010$. The ranker is chosen by name from a table, so adding a model means adding one entry. Nothing else in the shell refers to a particular model.
+
+**Problem 3 (the base classes, extended for BM25).** Add what BM25 needs to the `Index` interface, write the ranker, and check it on the four documents against the scores of [[search-engine-architecture|the architecture article]], 0.6182 for d1 and d2 and 0.1678 for d3 and d4.
+
+*Solution.* The interface gains one property, the ranker is one class, and the scores match the architecture article's once document length is defined as that article's engine defines it.
+
+The interface gains `avg_doc_length`, and each index class implements it:
+
+```python
+class Index(ABC):
+    ...
+    @property
+    @abstractmethod
+    def avg_doc_length(self): ...
+
+
+class InMemoryIndex(Index):
+    ...
+    @property
+    def avg_doc_length(self):
+        return sum(self._lengths.values()) / len(self._lengths)
+```
+
+The ranker uses the formula of the architecture article, with $k_1 = 1.2$ and $b = 0.5$:
+
+```python
+class BM25(Ranker):
+    def __init__(self, k1=1.2, b=0.5):
+        self.k1, self.b = k1, b
+
+    def score(self, query_terms, index):
+        scores = defaultdict(float)
+        n, avg = index.num_docs, index.avg_doc_length
+        for t in query_terms:
+            df = index.doc_freq(t)
+            if df == 0:
+                continue
+            idf = math.log(1 + (n - df + 0.5) / (df + 0.5))
+            for doc_id, tf in index.postings(t):
+                norm = 1 - self.b + self.b * index.doc_length(doc_id) / avg
+                pseudo = tf / norm
+                scores[doc_id] += idf * pseudo / (self.k1 + pseudo)
+        return dict(scores)
+```
+
+Run on the sketch's index, it gives
+
+```text
+BM25 [('d1', 0.6238), ('d2', 0.6238), ('d4', 0.1752), ('d3', 0.1582)]
+```
+
+These are not the architecture article's scores, and d4 is now ahead of d3 where that article had them tied. The ranker is the same. The difference is in what the index reports as a document's length. `InMemoryIndex` counts index terms, after stop words are removed: 6, 6, 6 and 4, with an average of 5.5. The site's engine counts every token, stop words included: 9, 9, 7 and 7, with an average of 8. By hand, for the sketch's lengths:
+
+- d1 and d2: the divisor is $1 - 0.5 + 0.5 \times 6/5.5 = 1.0455$, so $tf' = 1/1.0455 = 0.9565$ and $tf'/(k_1 + tf') = 0.9565/2.1565 = 0.4435$. The three terms have IDF 0.3567, 0.3567 and 0.6931, which sum to 1.4065, and $0.4435 \times 1.4065 = 0.6238$.
+- d3 has the same length as d1, so its one term, *climat*, gives $0.4435 \times 0.3567 = 0.1582$.
+- d4: the divisor is $1 - 0.5 + 0.5 \times 4/5.5 = 0.8636$, so $tf' = 1.1579$ and $tf'/(k_1 + tf') = 1.1579/2.3579 = 0.4911$. Its one term, *arctic*, gives $0.4911 \times 0.3567 = 0.1752$.
+
+d3 and d4 have 7 tokens each, but d4 loses three of them to the stop list (*of*, *the*, *a*) and d3 loses one (*in*). Counted in index terms, d4 is the shorter document, and BM25 rewards it.
+
+A second index class that counts tokens changes one method:
+
+```python
+class TokenLengthIndex(InMemoryIndex):
+    """Counts every token, stop words included, as this site's engine does."""
+
+    def add(self, doc_id, text):
+        super().add(doc_id, text)
+        self._lengths[doc_id] = len(re.findall(r"[a-z]+", text.lower()))
+```
+
+With it, the same `BM25` class gives
+
+```text
+BM25 [('d1', 0.6182), ('d2', 0.6182), ('d3', 0.1678), ('d4', 0.1678)]
+```
+
+which is the architecture article's table to four places. The result of the problem is therefore two things. The BM25 ranker is correct against an independent implementation, the site's own. And "document length" turned out to be part of the index's contract that the interface's name did not settle. Two indexes that both satisfy the interface gave two different rankings of d3 and d4. A docstring on `doc_length` that says which tokens are counted is not decoration.
+
+**Problem 4 (conventions and the test scaffold).** State the conventions the code follows and write the tests that hold the skeleton together.
+
+*Solution.* Six tests, each a plain function with `assert` statements, cover the sketch; all six pass. The conventions are the ones the sketch already shows:
+
+- every interface method has a docstring that states what it returns, including units and order (`postings` returns pairs sorted by document identifier);
+- a ranker touches an index only through the interface;
+- every result is deterministic, with ties broken by identifier, so that a test can compare whole outputs;
+- a number in a test comes from a hand computation that is written down, here the architecture article's tables.
+
+The tests:
+
+| Test | What it asserts on the four documents |
+|---|---|
+| `test_tfidf_matches_hand_computation` | d1 scores 0.551 and d3 scores 0.125, to within 0.001 |
+| `test_no_query_term_no_result` | for three queries and all three rankers, every document returned contains at least one query term |
+| `test_analyzer_is_the_same_on_both_paths` | *warming*, *Warms*, *CLIMATE* and *seabirds*, analyzed as queries, each give a term that is in the index |
+| `test_duplicate_identifier_is_rejected` | a second `add` of d1 raises an error and leaves postings, document count and average length unchanged |
+| `test_save_and_load_change_nothing` | an index saved to a file and loaded back has the same vocabulary, postings, lengths and average, and gives the same results under all three rankers |
+| `test_two_index_implementations_agree` | `InMemoryIndex` and `SortedListIndex` return identical postings for every term and identical results under all three rankers |
+
+The fifth test needs the index to save and load itself, which is two short methods:
+
+```python
+    def save(self, path):
+        data = {"postings": self._postings, "lengths": self._lengths}
+        Path(path).write_text(json.dumps(data, sort_keys=True), encoding="utf-8")
+
+    @classmethod
+    def load(cls, path, analyzer):
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        index = cls(analyzer)
+        index._lengths = dict(data["lengths"])
+        for term, docs in data["postings"].items():
+            index._postings[term] = dict(docs)
+        return index
+```
+
+The analyzer is passed to `load` and not stored in the file. That keeps the file format simple, and it is the gap this article named earlier: nothing checks that the analyzer handed to `load` is the one the index was built with. A fuller version writes the analyzer's configuration (stop list, stemmer and its mode) into the file and rebuilds the analyzer from it.
+
+The sixth test needs a second implementation. `SortedListIndex` keeps each postings list as a sorted list of pairs instead of a dictionary, and implements the same five members of the interface. It exists to make the test possible, and the test is what would make it safe to replace the dictionary index by a compressed or on-disk one later.
+
+Together the four parts are the project's result: a layout whose imports run one way, a shell that selects a ranker by name, an index interface with five members and three implementations, three rankers that agree with hand computation and with the site's engine, and six tests that pass. Each later topic of the course adds to one file of the layout.
+
 ## What we have learned
 
 The design in this article is a small version of the same idea. It divides the system along the pipeline described in the [[search-engine-architecture|architecture article]], connects the parts through narrow interfaces, and keeps one analyzer for both documents and queries. The four Arctic documents showed what the boundaries protect. A query path that skipped stemming returned nothing, without raising an error. A test on the score 0.551, not just the order, catches a change of logarithm that a ranking comparison would miss. A system built this way can grow through the whole course: each later topic adds or replaces one component, and the evaluator shows whether each change helped.
 
-That growth starts at the first component. The sketch's analyzer assumed clean English sentences, split on letters. Real collections arrive as files, in many encodings, formats, and languages, and someone must first decide what counts as a document at all. How do bytes on disk become the text an analyzer can work with? The next topic, [[text-processing-and-indexing|Text Processing and Indexing]], begins there, with [[document-delineation|From Bytes to Documents]].
+That growth starts at the first component. The sketch's analyzer assumed clean English sentences, split on letters. Real collections arrive as files, in many encodings, formats, and languages, and someone must first decide what counts as a document at all. The next topic, [[text-processing-and-indexing|Text Processing and Indexing]], begins there: [[document-delineation|From Bytes to Documents]] shows how bytes on disk become the text an analyzer can work with.
 
 ## References
 
