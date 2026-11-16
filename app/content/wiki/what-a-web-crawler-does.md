@@ -98,7 +98,7 @@ The web contains **spider traps**: parts of sites that generate an unbounded num
 - A site that puts a session identifier in every URL makes each visit's links look new.
 - A misconfigured server may return the same page, with the same relative links, for any path under a directory. It can then be crawled at `/a/`, `/a/a/`, `/a/a/a/`, and so on.
 
-Some traps are deliberate. Spammers build them to fill a search engine's index with their pages, or to waste the resources of crawlers that ignore the site's rules (Olston and Najork, 2010, §6.2).
+Some traps are deliberate. Spammers build them to fill a search engine's index with their pages, or to waste the resources of crawlers that ignore the site's rules (Olston and Najork, 2010).
 
 A crawler has no general way to tell that a site is infinite. It defends itself instead with limits and checks, of which the toy crawler's host quota is only the first:
 
@@ -131,8 +131,8 @@ The toy crawl reached every page because every page could be reached from the se
 **The graph is not strongly connected.** A directed graph is strongly connected when every node can reach every other along directed edges. Broder and colleagues (2000) tested this on a crawl of about 203 million pages and 1,466 million links made by the AltaVista search engine in May 1999. They found the structure now called the **bow-tie**:
 
 - a **strongly connected core** (SCC) of about 56 million pages, 28 percent of the crawl, in which every page can reach every other;
-- a set **IN** of about 44 million pages that can reach the core but cannot be reached from it, such as new pages that nothing in the core links to yet;
-- a set **OUT** of about 44 million pages that can be reached from the core but do not lead back to it, such as sites whose links are all internal;
+- a set **IN** of about 43 million pages that can reach the core but cannot be reached from it, such as new pages that nothing in the core links to yet;
+- a set **OUT** of about 43 million pages that can be reached from the core but do not lead back to it, such as sites whose links are all internal;
 - about 44 million pages in **tendrils**, which hang off IN or OUT without passing through the core, and a remainder in small pieces not connected to the rest at all.
 
 The consequences for a crawl follow from the definitions. A crawl seeded inside the core reaches the core and OUT, about 100 million of the 203 million pages, and nothing in IN or the tendrils, however long it runs. Pages in IN are found only if a seed lies in IN or upstream of it, which is why crawlers accept submitted URLs and sitemaps as extra seeds. Broder and colleagues observed exactly this split. A breadth-first search from a randomly chosen page either died out after a small number of pages or went on to cover about 100 million. For a random pair of pages, a directed path from the first to the second existed only 24 percent of the time.
@@ -188,7 +188,7 @@ The average in-degree is
 
 $$\sum_{i=1}^{\infty} i \cdot \frac{c}{i^{2.1}} = c \sum_{i=1}^{\infty} \frac{1}{i^{1.1}} = \frac{\zeta(1.1)}{\zeta(2.1)} = \frac{10.5844}{1.5602} = 6.78.$$
 
-The mean is more than six times the most common value. The series for $\zeta(1.1)$ converges very slowly, which is another way of saying that the rare pages with huge in-degree carry most of the links. The model leaves out pages with no in-links at all, for which $1/i^{2.1}$ is undefined, so it describes pages that have at least one.
+The mean is more than six times the most common value. The series for $\zeta(1.1)$ converges very slowly, because the rare pages with large in-degree carry a large share of the links: under this law the pages with more than 100 in-links, about 0.4 percent of all pages, receive 60 percent of the links. The model leaves out pages with no in-links at all, for which $1/i^{2.1}$ is undefined, so it describes pages that have at least one.
 
 **Problem 3 (Exercise 19.3).** With the same law, what happens to the fraction of pages with in-degree $i$ as the largest in-degree in the graph grows without bound? How does the answer depend on the exponent?
 

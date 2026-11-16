@@ -443,10 +443,12 @@ for p in (0, 0.2, 0.5, 0.9, 1):
     t = first_positive_power(chain(p))
     print(f"   p = {p}: first t with every entry of P^t positive: {t}")
 assert first_positive_power(chain(0)) is None and first_positive_power(chain(1)) is None
-assert first_positive_power(chain(0.5)) == 5 and first_positive_power(chain(0.2)) == 5
-Q = np.linalg.matrix_power(chain(0.5), 5)
-for t in range(5, 40):                           # once positive, always positive
-    assert (Q > 0).all(); Q = Q @ chain(0.5)
+for pp in (0.2, 0.5, 0.9):
+    assert first_positive_power(chain(pp)) == 5
+    assert not (np.linalg.matrix_power(chain(pp), 4) > 1e-15).all()
+    Q = np.linalg.matrix_power(chain(pp), 5)
+    for t in range(5, 60):                       # once positive, always positive
+        assert (Q > 1e-15).all(); Q = Q @ chain(pp)
 pst = np.linalg.solve(np.vstack([(chain(0.5).T - np.eye(3))[:2], np.ones(3)]), [0, 0, 1])
 print("   stationary distribution for p = 0.5:", fmt(pst, 4))
 assert np.allclose(pst, [0.4, 0.4, 0.2])

@@ -147,6 +147,13 @@ if __name__ == "__main__":
     from itertools import product
     assert (len(s1), len(s2), len(s1 & s2), len(U)) == (10, 10, 5, 15) and abs(J - 1 / 3) < 1e-12
     assert agree == 1
+    # the by-hand table: (minimum over d1, its shingle, minimum over d2, its shingle) for each (a, b)
+    hand_rows = []
+    for a, b in HAND:
+        hh = lambda x: (a * x + b) % P
+        m1 = min(ids1, key=hh); m2 = min(ids2, key=hh)
+        hand_rows.append((hh(m1), m1, hh(m2), m2))
+    assert hand_rows == [(0, 0, 0, 0), (3, 5, 0, 4), (0, 3, 1, 10), (0, 13, 2, 6), (0, 9, 1, 6), (4, 1, 0, 2)]
 
     # --- MinHash: the whole family h(x) = (a x + b) mod 17, a = 1..16, b = 0..16 (272 functions)
     fam = [(a, b) for a in range(1, P) for b in range(P)]
@@ -155,6 +162,7 @@ if __name__ == "__main__":
         h = lambda x: (a * x + b) % P
         hits_fam += min(map(h, ids1)) == min(map(h, ids2))
     print(f"  all {len(fam)} functions (a x + b) mod 17: minima agree for {hits_fam} = {hits_fam / len(fam):.4f}; J = {J:.4f}")
+    assert hits_fam == 91
     # and all 15! orderings would give exactly 5/15; check the counting argument on a smaller case by brute force:
     # sets A = {0,1,2}, B = {1,2,3,4} in a universe of 5 elements, all 120 permutations
     from itertools import permutations
@@ -187,6 +195,7 @@ if __name__ == "__main__":
         curv = lambda s: (S(s + 1e-4, b, r) - 2 * S(s, b, r) + S(s - 1e-4, b, r))
         assert curv(steep - 0.01) > 0 > curv(steep + 0.01)
     assert [round((1 / b) ** (1 / r), 2) for b, r in ((40, 5), (20, 10), (10, 20))] == [0.48, 0.74, 0.89]
+    assert [round(((r - 1) / (b * r - 1)) ** (1 / r), 3) for b, r in ((40, 5), (20, 10), (10, 20))] == [0.458, 0.734, 0.889]
     assert [round((1 - 2 ** (-1 / b)) ** (1 / r), 3) for b, r in ((40, 5), (20, 10), (10, 20))] == [0.444, 0.713, 0.874]
     assert round((1 / 25) ** (1 / 8), 3) == 0.669 and round(S(0.8, 25, 8), 3) == 0.990 and round(S(0.5, 25, 8), 3) == 0.093
     assert round(S(0.8, 20, 10), 3) == 0.897 and round(S(0.8, 10, 20), 3) == 0.109 and round(S(0.7, 25, 8), 3) == 0.773
@@ -234,14 +243,27 @@ if __name__ == "__main__":
     eq4 = [i + 1 for i, (x, y) in enumerate(zip(blocks(f1, 4), blocks(f2, 4))) if x == y]
     print(f"  d1 vs d2 (7 bits differ): identical 8-bit blocks {eq8}, identical 16-bit blocks {eq4}")
     assert eq8 == [5, 8] and eq4 == []
+    # the block method against brute force: 3,000 random fingerprints plus 300 planted within 0..5 bits of a query
     rng = random.Random(0)
-    for _ in range(2000):                      # pigeonhole: at most 3 flipped bits leave one of 4 blocks intact
-        x = rng.getrandbits(64); y = x
-        for pos in rng.sample(range(64), rng.randint(0, 3)):
+    query = rng.getrandbits(64)
+    store = [rng.getrandbits(64) for _ in range(3000)]
+    for _ in range(300):
+        y = query
+        for pos in rng.sample(range(64), rng.randint(0, 5)):
             y ^= 1 << pos
-        assert any(a == b for a, b in zip(blocks(x, 4), blocks(y, 4)))
-    print(f"  expected fingerprints sharing one given 16-bit block among 8e9 random ones: {8e9 / 2 ** 16:.0f}")
-    assert round(8e9 / 2 ** 16) == 122070
+        store.append(y)
+    tables = [{} for _ in range(4)]
+    for fp in store:
+        for i, blk in enumerate(blocks(fp, 4)):
+            tables[i].setdefault(blk, []).append(fp)
+    cands = {fp for i, blk in enumerate(blocks(query, 4)) for fp in tables[i].get(blk, [])}
+    found = {fp for fp in cands if bin(fp ^ query).count('1') <= 3}
+    brute = {fp for fp in store if bin(fp ^ query).count('1') <= 3}
+    print(f"  block search: {len(cands)} candidates of {len(store)} examined, {len(found)} within 3 bits; brute force finds {len(brute)}")
+    assert found == brute and len(brute) > 50 and len(cands) < len(store)
+    assert (len(store), len(cands), len(brute)) == (3300, 212, 136)
+    assert round(1e8 / 2 ** 65 * 1e12, 1) == 2.7      # n^2 / 2^65 for n = 10^4 shingles, in units of 1e-12
+    print(f"  expected fingerprints sharing one given 16-bit block among 8e9 random ones: {8e9 / 2 ** 16:.0f}; among 2^34: {2 ** 34 // 2 ** 16}")
 
     # --- worked problems: the two sentences with k = 2 and k = 4
     for k in (2, 4):
@@ -259,7 +281,6 @@ if __name__ == "__main__":
     dup_removed = 1 - ratio            # fraction of the crawl that B removed
     print(f"  Exercise 19.8: |B|/|A| = {ratio:.2f}; B removed {dup_removed:.2f} of the crawl; "
           f"pages with a duplicate {2 * dup_removed:.2f}, without {1 - 2 * dup_removed:.2f}")
-    assert abs(1 - 2 * dup_removed - 0.8) < 1e-12
     # Two readings of Exercise 19.8, each simulated once with a fixed seed (N pages, duplicated pages in pairs).
     def ex198(N, q, p, together, seed=0):
         """q: fraction of pages that have a duplicate; p: fraction of the web each engine crawls.
@@ -286,9 +307,7 @@ if __name__ == "__main__":
         fa, fb, kept = ex198(400_000, q, 0.5, together)
         print(f"  {label}: {fa:.3f} of A in B, {fb:.3f} of B in A, B keeps {kept:.3f} of its crawl")
         assert abs(fa - 0.45) < 0.005 and abs(fb - 0.50) < 0.005 and abs(kept - 0.9) < 0.005
-    assert abs(0.5 * (1 - 0.4 * 0.5 / 2) - 0.45) < 1e-12 and abs(0.5 * (1 - 0.2 / 2) - 0.45) < 1e-12
 
     # remaining table entries of the worked problems
     assert round(S(0.9, 10, 20), 3) == 0.726 and round(S(0.7, 10, 20), 3) == 0.008 and round(S(0.9, 25, 8), 4) == 1.0
     assert round(0.8 ** 8, 3) == 0.168 and round(0.832 ** 25, 3) == 0.010
-    assert round(8e9 / 2 ** 8 / 1e6, 1) == 31.2

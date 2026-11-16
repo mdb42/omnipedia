@@ -169,3 +169,12 @@ if __name__ == "__main__":
     foc = ordered_crawl(focus=lambda u: host(u) != "cal.org")
     print("focused (calendar pages irrelevant, no host limit):", foc)
     assert len(foc) == 7 and foc[-1] == "cal.org/?m=1" and set(real) <= set(foc)
+
+    # share of pages and of in-links held by pages with more than 100 (or 1,000) in-links under the same law
+    for cut in (100, 1000):
+        pages_above = 1 - sum(i ** -2.1 for i in range(1, cut + 1)) / z21
+        links_above = 1 - sum(i ** -1.1 for i in range(1, cut + 1)) / z11
+        print(f"in-degree above {cut}: {100 * pages_above:.2f}% of pages, {100 * links_above:.0f}% of in-links")
+    assert round(100 * (1 - sum(i ** -2.1 for i in range(1, 101)) / z21), 1) == 0.4
+    assert round(100 * (1 - sum(i ** -1.1 for i in range(1, 101)) / z11)) == 60
+    assert round(100 * (1 - sum(i ** -1.1 for i in range(1, 1001)) / z11)) == 47

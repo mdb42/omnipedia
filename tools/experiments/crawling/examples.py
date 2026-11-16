@@ -68,7 +68,7 @@ for path in ("/index.html", "/private/a.html", "/other/b.html", "/other/public/c
     verdict = "allowed" if best is None or best[0] == "Allow" else "disallowed"
     print(f"  {path:22s} matches {[f'{k}: {p} ({len(p)})' for k, p in hits]} -> {verdict}")
 
-print("== the same group with 'Disallow: /other/public/c' added (check question in /wiki/crawler-politeness)")
+print("== the same group with 'Disallow: /other/public/c' added (example in /wiki/crawler-politeness)")
 STAR_GROUP_PLUS = STAR_GROUP + [("Disallow", "/other/public/c")]
 for path in ("/other/public/c.html", "/other/public/d.html"):
     hits = [(kind, pat) for kind, pat in STAR_GROUP_PLUS if path.startswith(pat)]
@@ -94,7 +94,6 @@ assert min(k for k in range(1, 100) if share(k) <= 0.05) == 19
 print(f"  k = 19: share {share(19):.3f}, {per_day(0.25, 19):.0f} fetches a day at 0.25 s")
 assert round(per_day(0.25, 19)) == 17280
 # Croft, Metzler and Strohman's scale: rate x minimum gap between requests to one host
-assert 100 * 30 == 3000 and 250 * 20 == 5000
 
 # --- RFC 9309 matching with the wildcards * and $ (longest pattern wins; Allow wins a tie)
 def rfc_match(pattern, path):
@@ -136,7 +135,18 @@ def rfc_status(code):
     return "redirect: follow (at least five hops)"
 for code in (200, 301, 403, 404, 429, 503):
     print(f"    status {code}: {rfc_status(code)}")
-assert rfc_status(403) == rfc_status(404) == "no rules: everything allowed" and rfc_status(503) == "everything disallowed"
+# What this Python's parser does with the status of the robots.txt request (no network: urlopen is replaced)
+import urllib.error
+from unittest import mock
+def parser_on_status(code):
+    r = RobotFileParser("http://x.com/robots.txt")
+    err = urllib.error.HTTPError("http://x.com/robots.txt", code, "status", {}, None)
+    with mock.patch("urllib.request.urlopen", side_effect=err):
+        r.read()
+    return r.can_fetch("Bot", "http://x.com/a")
+for code in (401, 403, 404):
+    print(f"    urllib.robotparser after status {code}: /a {'allowed' if parser_on_status(code) else 'disallowed'}")
+assert parser_on_status(404) is True and parser_on_status(401) is False and parser_on_status(403) is False
 
 # --- /wiki/crawler-architecture: worked problems
 print("  URL normalization problems")

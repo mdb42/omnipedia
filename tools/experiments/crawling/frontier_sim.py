@@ -181,3 +181,24 @@ if __name__ == "__main__":
         print(f"  {n:2d} hosts: thread busy {busy_share(n):.3f} of the time (min(1, n/11) = {min(1, n / 11):.3f})")
         assert abs(busy_share(n) - min(1, n / 11)) < 2e-3
     assert round(3 / 11, 3) == 0.273
+
+    # The same model when each URL also costs the thread c seconds of other work (parsing, link extraction)
+    # after its fetch, during which the host's wait runs: n hosts keep the thread busy if n >= 11 d / (d + c).
+    def busy_with_work(n, c, k=10, d=0.3, urls=6000):
+        due = [0.0] * n
+        now = fetch_t = work_t = 0.0
+        for _ in range(urls):
+            i = min(range(n), key=lambda j: due[j])
+            now = max(now, due[i]) + d
+            due[i] = now + k * d
+            now += c
+            fetch_t += d; work_t += c
+        return (fetch_t + work_t) / now, fetch_t / now
+    d_ = 0.3
+    for n, c in ((3, 8 * d_ / 3), (3, d_), (3, 4 * d_), (11, 0.0)):
+        tot, fet = busy_with_work(n, c)
+        print(f"  {n} hosts, other work c = {c / d_:.2f} d: thread busy {tot:.3f}, fetching {fet:.3f}")
+    tot, fet = busy_with_work(3, 8 * d_ / 3)
+    assert abs(tot - 1) < 2e-3 and abs(fet - 3 / 11) < 2e-3
+    tot, fet = busy_with_work(3, d_)                      # less other work: three hosts no longer suffice
+    assert abs(tot - 6 / 11) < 2e-3

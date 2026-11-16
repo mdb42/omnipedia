@@ -200,7 +200,10 @@ if __name__ == "__main__":
     x5t, x50t = hits(Mt, 5)[-1][0], hits(Mt, 50)[-1][0]
     assert (round(x5t[9], 3), round(x5t[12], 3), round(x5t[12:].sum(), 3)) == (0.182, 0.227, 0.454)
     assert (round(x50t[9], 3), round(x50t[12], 3), round(x50t[12:].sum(), 3)) == (0.332, 0.002, 0.004)
-    assert round(8 / 9, 3) == 0.889
+    # the share of community 2 relative to community 1 falls by the eigenvalue ratio 8/9 each round
+    rel = [hits(Mt, k)[-1][0][12:].sum() / hits(Mt, k)[-1][0][9:12].sum() for k in (1, 5, 6, 30, 31)]
+    print('  share of community 2 / share of community 1 after rounds 1, 5:', round(rel[0], 4), round(rel[1], 4))
+    assert abs(rel[1] / rel[0] - (8 / 9) ** 4) < 1e-9 and abs(rel[2] / rel[1] - 8 / 9) < 1e-9 and abs(rel[4] / rel[3] - 8 / 9) < 1e-9
 
     section("7. SALSA on the five-page web")
     s5, P5 = salsa_authority(M)
@@ -212,6 +215,16 @@ if __name__ == "__main__":
     section("8. Worked problems")
     # Exercise 21.19: one iteration from all ones
     print("in-degrees", M.sum(0), "out-degrees", M.sum(1), "; hubs after a sequential round", M @ (M.T @ np.ones(N)))
+    # the course text's order (Equation 21.8): hubs first, then authorities from the new hub scores
+    y_first = M @ np.ones(N); x_after = M.T @ y_first
+    print("hub-first round: hubs", y_first, " authorities", x_after)
+    assert y_first.tolist() == [2, 2, 1, 1, 0] and x_after.tolist() == [1, 2, 5, 0, 2]
+    # and that order reaches the same limits
+    yy = np.ones(N)
+    for _ in range(60):
+        yy = M @ np.ones(N) if _ == 0 else M @ xx
+        yy = yy / yy.sum(); xx = M.T @ yy; xx = xx / xx.sum()
+    assert np.allclose(xx, exact_x, atol=1e-10) and np.allclose(yy, exact_y, atol=1e-10)
     assert M.sum(0).tolist() == [1, 1, 3, 0, 1] and M.sum(1).tolist() == [2, 2, 1, 1, 0]
     # Exercise 21.21: the principal eigenvalues of M M^T and M^T M are equal (random 0/1 matrices, seeded)
     for _ in range(200):
@@ -234,10 +247,37 @@ if __name__ == "__main__":
         print(f"  round {k}: authority (R, S) = ({t3[k - 1][0][2]:.4f}, {t3[k - 1][0][3]:.4f}), hub (P, Q) = ({t3[k - 1][1][0]:.4f}, {t3[k - 1][1][1]:.4f})")
     assert [round(t3[k][0][2], 4) for k in range(4)] == [0.6667, 0.625, 0.619, 0.6182]
     assert [round(t3[k][1][1], 4) for k in range(4)] == [0.6, 0.6154, 0.6176, 0.618]
-    assert round(((3 - math.sqrt(5)) / 2) / ((3 + math.sqrt(5)) / 2), 4) == 0.1459
+    e3 = [abs(t3[k][0][2] - phi / (1 + phi)) for k in range(6)]
+    print('  ratios of successive errors of x_R:', [round(float(e3[k + 1] / e3[k]), 4) for k in range(5)], ' lambda_2/lambda_1 =', round(w3[1] / w3[0], 4))
+    assert all(abs(e3[k + 1] / e3[k] - w3[1] / w3[0]) < 5e-3 for k in range(4)) and abs(e3[5] / e3[4] - w3[1] / w3[0]) < 1e-4 and round(w3[1] / w3[0], 3) == 0.146
     # PageRank of the five-page web, for the comparison table (d = 0.85, dangling page repaired)
     H = M / np.where(M.sum(1, keepdims=True) == 0, 1, M.sum(1, keepdims=True))
     S = H + np.outer(M.sum(1) == 0, np.ones(N) / N)
     pr = np.linalg.solve((np.eye(N) - 0.85 * S).T, 0.15 / N * np.ones(N))
     print("PageRank:", fmt(pr), " HITS authority:", fmt(exact_x), " SALSA authority:", fmt(s5))
     assert [round(v, 4) for v in pr] == [0.3171, 0.1872, 0.3113, 0.0524, 0.132]
+
+    section("9. Exercise 21.22 of the course text: d1 -> d2, d1 -> d3, d2 -> d3, d3 -> d2 (Figure 21.7)")
+    from fractions import Fraction as Fr
+    Mx = adjacency({"1": "23", "2": "3", "3": "2"}, "123")
+    # PageRank with teleport probability alpha = 0.1 (d = 0.9); no page is dangling
+    al = 0.1
+    Px = (1 - al) * Mx / Mx.sum(1, keepdims=True) + al / 3
+    prx = np.linalg.solve(np.vstack([(Px.T - np.eye(3))[:2], np.ones(3)]), [0, 0, 1])
+    print("PageRank:", fmt(prx), " exact (1/30, 29/60, 29/60) =", fmt([1 / 30, 29 / 60, 29 / 60]))
+    assert np.allclose(prx, [1 / 30, 29 / 60, 29 / 60]) and np.allclose(prx @ Px, prx)
+    assert Fr(1, 30) + Fr(9, 10) * (Fr(1, 30) / 2 + Fr(29, 60)) == Fr(29, 60)        # the balance at d2, exactly
+    wxa, vxa = top_eigvec(Mx.T @ Mx)
+    wxh, vxh = top_eigvec(Mx @ Mx.T)
+    print("M^T M =", (Mx.T @ Mx).tolist(), " M M^T =", (Mx @ Mx.T).tolist())
+    print("eigenvalues:", np.round(wxa, 4), np.round(wxh, 4))
+    assert (Mx.T @ Mx).tolist() == [[0, 0, 0], [0, 2, 1], [0, 1, 2]] and (Mx @ Mx.T).tolist() == [[2, 1, 1], [1, 1, 0], [1, 0, 1]]
+    assert np.allclose(wxa, [3, 1, 0]) and np.allclose(wxh, [3, 1, 0])
+    print("authority, largest = 1:", fmt(vxa / vxa.max()), " hub, largest = 1:", fmt(vxh / vxh.max()))
+    print("authority, sum = 1:", fmt(vxa / vxa.sum()), " hub, sum = 1:", fmt(vxh / vxh.sum()))
+    assert np.allclose(vxa / vxa.max(), [0, 1, 1]) and np.allclose(vxh / vxh.max(), [1, 0.5, 0.5])
+    assert np.allclose(vxa / vxa.sum(), [0, 0.5, 0.5]) and np.allclose(vxh / vxh.sum(), [0.5, 0.25, 0.25])
+    xi, yi = hits(Mx, 40, scale=np.max)[-1]
+    assert np.allclose(xi, [0, 1, 1]) and np.allclose(yi, [1, 0.5, 0.5])
+    x1r, y1r = hits(Mx, 1, scale=np.max)[-1]
+    print("after one round from all ones, largest = 1:", fmt(x1r), fmt(y1r))

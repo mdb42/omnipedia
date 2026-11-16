@@ -176,6 +176,10 @@ if __name__ == "__main__":
         return -1 / (2 * f * f) + (1 - math.exp(-r)) / lam ** 2 - math.exp(-r) / (lam * f)
     for lam, f in ((1, 1), (2, 1), (5, 0.3)):
         assert abs(dA(lam, f) - (A(lam, f + 1e-6) - A(lam, f - 1e-6)) / 2e-6) < 1e-7
+        # second derivative (1 - e^-r) / f^3 > 0: age is convex in the visit rate
+        d2A = (dA(lam, f + 1e-5) - dA(lam, f - 1e-5)) / 2e-5
+        assert abs(d2A - (1 - math.exp(-lam / f)) / f ** 3) < 1e-5 * max(1, d2A) and d2A > 0
+    assert dA(3, 1e-3) < -1e5                          # the derivative falls without bound as f -> 0
     def f_age(lam, nu):                 # visit rate at which -dA/df = nu  (A is decreasing and convex in f)
         return brentq(lambda f: -dA(lam, f) - nu, 1e-3, 1e3)
     nu = brentq(lambda nu: sum(f_age(l, nu) for l in lams) - 5, 1e-4, 10)
@@ -213,6 +217,7 @@ if __name__ == "__main__":
         qs = statistics.quantiles(v, n=4, method='inclusive')
         print(f"    {k:9s} median {statistics.median(v):.3f} [{qs[0]:.3f}, {qs[2]:.3f}]  (true rate 2)")
     assert abs(statistics.median(res["naive"]) - 0.865) < 0.01 and abs(statistics.median(res["mle"]) - 2.0) < 0.06
+    assert round(statistics.median(res["mle"]), 3) == 1.970 and round(statistics.median(res["corrected"]), 3) == 1.967
 
     # --- worked problems
     f1, a1 = F(2, 4), A(2, 4)

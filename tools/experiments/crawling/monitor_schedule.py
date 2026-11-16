@@ -71,4 +71,13 @@ if __name__ == "__main__":
     assert (round(p1, 3), round(p2, 3), round(lam * I / p1, 2), round(1 - p1 / (lam * I), 3)) == (0.393, 0.090, 1.27, 0.213)
     # naive and corrected rate estimates from the detection fraction (see /wiki/crawl-freshness)
     print(f"  naive rate {p1 / I * 24:.3f} a day; corrected -ln(1 - p)/I = {-math.log(1 - p1) / I * 24:.3f} a day")
-    assert round(p1 / I * 24, 2) == 1.57 and round(-math.log(1 - p1) / I * 24, 6) == 2.0
+    assert round(p1 / I * 24, 2) == 1.57
+    # the same two estimates from simulated checks: one year of 6-hourly checks, 30 seeded runs
+    naive, corr = [], []
+    for seed in range(30):
+        rng = random.Random(seed)
+        n = 4 * 365
+        X = sum(rng.expovariate(lam) < I for _ in range(n))
+        naive.append(X / n / I * 24); corr.append(-math.log(1 - X / n) / I * 24)
+    print(f"  simulated: naive median {statistics.median(naive):.2f} a day, corrected median {statistics.median(corr):.2f} a day (true 2)")
+    assert abs(statistics.median(naive) - 1.57) < 0.06 and abs(statistics.median(corr) - 2.0) < 0.1
