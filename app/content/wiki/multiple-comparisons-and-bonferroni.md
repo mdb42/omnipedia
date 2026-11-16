@@ -42,7 +42,7 @@ is standard normal. [[one-way-anova|One-Way Analysis of Variance]] proved that $
 
 $$t_{ij} = \frac{Z}{\sqrt{V/(n - k)}}$$
 
-has the $t$ distribution with $n - k$ degrees of freedom, by the definition of that distribution in [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]]. The other groups enter only through $s_W^2$, so the result does not need their means to equal anything.
+has the $t$ distribution with $n - k$ degrees of freedom, by the definition of that distribution in [[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]]. The other groups enter only through $s_W^2$, so the result does not need their means to equal anything.
 
 The **family-wise error rate** (FWER) is the probability that a set of tests rejects at least one true null hypothesis. For one test it is the significance level. Suppose $m$ independent tests are each run at level $\alpha$, and all their null hypotheses are true. Each test fails to reject with probability $1 - \alpha$, and by independence all $m$ fail to reject with probability $(1 - \alpha)^m$. So the family-wise error rate is $1 - (1 - \alpha)^m$, or 0.265 for six tests at 0.05. [[type-i-and-type-ii-errors|Type I and Type II Errors]] gives the same argument, and [[significance-testing|Significance Testing]] works it for comparisons of search engines.
 
@@ -151,7 +151,7 @@ The Bonferroni and Holm procedures use only the union bound, so they must allow 
 
 Here is the idea in one sentence. All the pairwise differences are within a margin of their targets exactly when the errors in the group means, largest minus smallest, are within that margin. So a bound on the range of the errors covers every pair at once.
 
-**The studentized range.** Let $Z_1, \ldots, Z_k$ be independent standard normal variables. Let $S$ be independent of them, with $\nu S^2$ chi-squared on $\nu$ degrees of freedom (the distribution is defined in [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]]). The **studentized range** is
+**The studentized range.** Let $Z_1, \ldots, Z_k$ be independent standard normal variables. Let $S$ be independent of them, with $\nu S^2$ chi-squared on $\nu$ degrees of freedom (the distribution is defined in [[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]]). The **studentized range** is
 
 $$Q = \frac{\max_i Z_i - \min_i Z_i}{S},$$
 

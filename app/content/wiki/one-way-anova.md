@@ -1,6 +1,6 @@
 ---
 title: One-Way Analysis of Variance
-summary: Comparing the means of several independent groups with one test. The partition of the total sum of squares into between-groups and within-groups parts, the expected mean squares, the F distribution of s_B^2 / s_W^2 under the null hypothesis derived, a worked example on NHANES blood pressures in four age groups, why F equals t squared for two groups, the assumptions and what unequal variances do, Welch's analysis of variance, the link to regression on indicator variables, and a two-way layout with interaction worked on age group and sex. Worked problems on blood pressure in four groups defined by tobacco use.
+summary: Comparing the means of several independent groups with one test. The partition of the total sum of squares into between-groups and within-groups parts, the expected mean squares, the F distribution of s_B^2 / s_W^2 under the null hypothesis derived, a worked example on NHANES blood pressures in four age groups, why F equals t squared for two groups, the assumptions and what unequal variances do, and Welch's analysis of variance. Worked problems on blood pressure in four groups defined by tobacco use.
 tags: statistics, biostatistics, hypothesis testing, analysis of variance, ANOVA, F test, F distribution, Welch ANOVA, sums of squares, NHANES
 topic: analysis-of-variance
 ---
@@ -9,7 +9,7 @@ Systolic blood pressure rises with age. Among the adults examined in the NHANES 
 
 **Analysis of variance** is that test. It estimates the population variance in two ways. One estimate uses the spread within each group, which does not depend on whether the group means differ. The other uses the spread of the group means, which is inflated when they do. If the means are equal, the two estimates agree apart from sampling error; if not, the second is larger. Under the null hypothesis their ratio has Fisher's $F$ distribution, and that gives the test.
 
-First we split the total variation into a part between groups and a part within them, and show what each estimates. Then we prove the distribution of their ratio and work the test by hand on the age groups. Next we show that for two groups it is the pooled $t$-test, and examine the assumptions, in particular the common variance that Welch's version drops. A two-way layout and worked problems close the article. The article assumes [[two-sample-t-test|The Two-Sample $t$-Test]]. It is also the course's home of the $F$ distribution, which [[multiple-comparisons-and-bonferroni|Multiple Comparisons and the Bonferroni Correction]] and the variance test of [[welch-t-test|Welch's t-Test and Unequal Variances]] build on.
+First we split the total variation into a part between groups and a part within them, and show what each estimates. Then we prove the distribution of their ratio and work the test by hand on the age groups. Next we show that for two groups it is the pooled $t$-test, and examine the assumptions, in particular the common variance that Welch's version drops. Worked problems close the article. The regression view of the analysis and the two-way layout are in [[two-way-analysis-of-variance|Two-Way Analysis of Variance]]. The article assumes [[two-sample-t-test|The Two-Sample $t$-Test]]. It is also the course's home of the $F$ distribution, which [[multiple-comparisons-and-bonferroni|Multiple Comparisons and the Bonferroni Correction]] and the variance test of [[welch-t-test|Welch's t-Test and Unequal Variances]] build on.
 
 ## Notation and hypotheses
 
@@ -116,7 +116,7 @@ Under $H_0$ it should be near 1, and the test needs the distribution of $F$ unde
 
 **Theorem.** Let the $k \ge 2$ groups be independent random samples of sizes $n_i \ge 1$ from normal populations with a common variance $\sigma^2$, with $n > k$. If the population means are all equal, then $F = s_B^2/s_W^2$ has the $F$ distribution with $k - 1$ and $n - k$ degrees of freedom.
 
-Here is the plan of the proof. Each sum of squares, divided by $\sigma^2$, is a chi-squared variable, and the two are independent. The $F$ distribution is defined as a ratio of such variables, each over its degrees of freedom, and $\sigma^2$ cancels from it. Three facts supply the ingredients. The proof uses the results of [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]], which defines the chi-squared distribution and proves, for one normal sample, that $(n_i - 1)S_i^2/\sigma^2$ is chi-squared with $n_i - 1$ degrees of freedom and independent of the sample mean, and that independent chi-squared variables add.
+Here is the plan of the proof. Each sum of squares, divided by $\sigma^2$, is a chi-squared variable, and the two are independent. The $F$ distribution is defined as a ratio of such variables, each over its degrees of freedom, and $\sigma^2$ cancels from it. Three facts supply the ingredients. The proof uses the results of [[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]], which defines the chi-squared distribution and proves, for one normal sample, that $(n_i - 1)S_i^2/\sigma^2$ is chi-squared with $n_i - 1$ degrees of freedom and independent of the sample mean, and that independent chi-squared variables add.
 
 **1. $SSW/\sigma^2$ is chi-squared with $n - k$ degrees of freedom.** For each group with $n_i \ge 2$, $(n_i - 1)S_i^2/\sigma^2$ is chi-squared with $n_i - 1$ degrees of freedom. A group with one observation contributes nothing to $SSW$. The groups are independent, and independent chi-squared variables add, so $SSW/\sigma^2 = \sum_i (n_i - 1)S_i^2/\sigma^2$ is chi-squared with $\sum_i (n_i - 1) = n - k$ degrees of freedom. This holds whether or not $H_0$ is true.
 
@@ -338,66 +338,9 @@ with $p = 0.0128$. The conclusion is the same as the classical test's at the 0.0
 
 **Its level and its cost.** In the simulations above, Welch's ANOVA stayed within 0.008 of the 0.05 level with one exception: with the skewed NHANES populations and the most variable group the smallest (5), it reached 0.067. With equal variances it gives up a little power. The script tested four normal groups with a common standard deviation and means 0, 0.3, 0.6 and 0.9 standard deviations apart. With 10 per group, the classical test rejected in 36.3% of samples and Welch's in 33.6%; with 5 per group, 17.5% against 15.1%. As for two groups, the choice is between a small, predictable loss of power and an error rate that depends on unknown variances. With equal group sizes the classical test is nearly safe; with unequal sizes and any reason to expect unequal spreads, Welch's version is the better default.
 
-## ANOVA as regression
+## Beyond one factor
 
-The method grows beyond one factor through another view of the same analysis: the one-way analysis of variance is a special case of linear regression.
-
-Code the age group with three indicator variables, one each for 30–44, 45–59 and 60 and over, with 18–29 as the baseline. Then fit a [[multiple-linear-regression|multiple linear regression]] of blood pressure on them, as described there for categorical inputs. For the worked sample the fitted intercept is 108.267, the mean of the baseline group. The three coefficients are 3.300, 6.967 and 22.067, the differences between each group's mean and the baseline's. Every quantity of the analysis of variance reappears:
-
-- the fitted value for every person is their group's mean, so the residual sum of squares is $SSW$ and the residual mean square is $s_W^2 = 166.20$. The reason: with an intercept and one indicator for each other group, the model can assign any four values $m_1, \ldots, m_4$ to the four groups. Least squares minimizes $\sum_i\sum_j (x_{ij} - m_i)^2$, and each inner sum is smallest at $m_i = \bar{x}_i$, because the mean minimizes the sum of squared deviations ([[measures-of-center-and-spread|Measures of Center and Spread]]);
-- the regression's $R^2$, one minus the residual share of the total sum of squares, is $1 - SSW/SST = SSB/SST = 0.3227$, which is $\eta^2$;
-- the regression's overall $F$ statistic is the ANOVA $F$. Dividing the numerator and denominator of $F$ by $SST$,
-$$F = \frac{SSB/3}{SSW/36} = \frac{R^2/3}{(1 - R^2)/36} = 5.716.$$
-
-The null hypothesis that all four means are equal is the hypothesis that all three indicator coefficients are zero.
-
-The regression view explains why the analysis of variance extends so readily. Other factors, numerical covariates and interactions enter as more columns of the same design matrix, and the $F$ test compares the fit with and without them.
-
-## More than one factor
-
-The groups here are defined by one factor, age. Often observations are classified in two ways at once: by age group and by sex, or by drug and by dose. Fisher (1925, §42) described this case: each observation "belongs to one class of type A and to a different class of type B", the variance can be found separately between classes of each type, and what remains may include "an interaction of causes, so that a change in class of type A does not have the same effect in all B classes".
-
-A **two-way analysis of variance** splits the total sum of squares into four parts: one for each factor, one for their interaction and a within-cells part. It tests each of the first three against the within-cells mean square with its own $F$ ratio. An **interaction** means that the effect of one factor depends on the level of the other: for example, the gap in blood pressure between men and women might be different at different ages. When the interaction is present, the effect of either factor alone is an average over levels of the other, and that average may describe no actual group.
-
-**The partition for equal cell sizes.** Let factor A have $a$ levels and factor B have $b$, with $r$ observations $x_{ijl}$ in each of the $ab$ cells. Write $\bar{x}_{ij}$ for a cell mean, $\bar{x}_{i\cdot}$ for the mean of all $br$ observations at level $i$ of A, $\bar{x}_{\cdot j}$ for the mean of all $ar$ observations at level $j$ of B, and $\bar{x}$ for the grand mean. Each deviation from the grand mean is a sum of four parts,
-
-$$x_{ijl} - \bar{x} = (\bar{x}_{i\cdot} - \bar{x}) + (\bar{x}_{\cdot j} - \bar{x}) + (\bar{x}_{ij} - \bar{x}_{i\cdot} - \bar{x}_{\cdot j} + \bar{x}) + (x_{ijl} - \bar{x}_{ij}),$$
-
-and squaring and summing over all observations gives
-
-$$SST = \underbrace{br\sum_i(\bar{x}_{i\cdot} - \bar{x})^2}_{SS_A} + \underbrace{ar\sum_j(\bar{x}_{\cdot j} - \bar{x})^2}_{SS_B} + \underbrace{r\sum_i\sum_j(\bar{x}_{ij} - \bar{x}_{i\cdot} - \bar{x}_{\cdot j} + \bar{x})^2}_{SS_{AB}} + \underbrace{\sum_i\sum_j\sum_l(x_{ijl} - \bar{x}_{ij})^2}_{SS_E},$$
-
-because all six cross terms vanish. Write $A_i$, $B_j$, $C_{ij}$ and $E_{ijl}$ for the four parts in the order above. With equal cell sizes, $\bar{x}_{i\cdot}$ is the plain average of the cell means in row $i$, $\bar{x}_{\cdot j}$ of those in column $j$, and $\bar{x}$ of all the row means or all the column means. So:
-
-- $\sum_l E_{ijl} = 0$ in every cell, since deviations from a cell's own mean sum to zero. The other three parts are constant within a cell, so their cross terms with $E$ vanish.
-- $\sum_j C_{ij} = b\bar{x}_{i\cdot} - b\bar{x}_{i\cdot} - b\bar{x} + b\bar{x} = 0$ for every $i$, and $\sum_i C_{ij} = a\bar{x}_{\cdot j} - a\bar{x} - a\bar{x}_{\cdot j} + a\bar{x} = 0$ for every $j$. Since $A_i$ does not depend on $j$ and $B_j$ does not depend on $i$, the cross terms of $C$ with $A$ and with $B$ vanish.
-- $\sum_i A_i = 0$, so $\sum_i\sum_j A_i B_j = (\sum_i A_i)(\sum_j B_j) = 0$.
-
-The first three parts add up to the between-cells sum of squares $r\sum_i\sum_j(\bar{x}_{ij} - \bar{x})^2$, the $SSB$ of a one-way analysis that treats the $ab$ cells as groups, and $SS_E$ is that analysis's $SSW$. The degrees of freedom split the same way: $a - 1$ for A, $b - 1$ for B, $(a - 1)(b - 1)$ for the interaction and $ab(r - 1)$ within cells, which add up to $abr - 1$.
-
-**The tests.** For independent normal observations with a common variance, each of the three mean squares, divided by the within-cells mean square $SS_E/[ab(r - 1)]$, has an $F$ distribution under its own null hypothesis (no effect of A, no effect of B, no interaction), with the degrees of freedom just listed. This article states those three distributions and does not prove them. They follow from the general normal theory of tests of linear hypotheses, which Scheffé (1959) develops and applies to the two-way layout.
-
-**Example (age group and sex).** The script drew 5 men and 5 women at random from each of the four NHANES age groups (seed 1), so $a = 4$, $b = 2$ and $r = 5$. The cell means, in mm Hg:
-
-| Age group | Men | Women | Both |
-|---|---|---|---|
-| 18–29 | 110.93 | 111.33 | 111.13 |
-| 30–44 | 122.27 | 110.13 | 116.20 |
-| 45–59 | 126.13 | 121.60 | 123.87 |
-| 60 and over | 138.80 | 136.93 | 137.87 |
-| All ages | 124.53 | 120.00 | 122.27 |
-
-| Source | Sum of squares | df | Mean square | $F$ | $p$ |
-|---|---|---|---|---|---|
-| Age group | 4066.76 | 3 | 1355.59 | 7.827 | 0.0005 |
-| Sex | 205.51 | 1 | 205.51 | 1.187 | 0.284 |
-| Interaction | 223.02 | 3 | 74.34 | 0.429 | 0.733 |
-| Within cells | 5541.87 | 32 | 173.18 | | |
-| Total | 10037.16 | 39 | | | |
-
-The four sums of squares add up to the total, as the partition requires, and the first three add up to the between-cells sum of squares, 4495.29. Age group is significant, as in the one-way analysis. The men's mean is 4.53 mm Hg above the women's, but with 20 of each that difference is well within chance ($p = 0.284$). The interaction is not significant either. In this sample the gap between men and women runs from $-0.40$ mm Hg in the youngest group to 12.13 in the 30–44 group, and the test says that differences of that size between the four gaps are what samples of five would show by chance.
-
-In regression terms, a two-way analysis with interaction is a regression on the indicators for both factors and their products, the [[multiple-linear-regression|interaction terms]] of multiple regression. With unequal cell sizes the cross terms above no longer vanish, so the sums of squares for the two factors and the interaction no longer add up to the between-cells sum, and the share credited to each factor depends on the order in which the terms are fitted (Scheffé, 1959, discusses the two-way layout with unequal numbers in the cells). The analysis is then done as a comparison of regression models.
+The one-way analysis of variance is a special case of linear regression: regress the response on indicator variables for the groups, and the fitted values are the group means, the regression's $R^2$ is $\eta^2$ and its overall $F$ statistic is the ANOVA $F$. That view carries the method to observations classified by two factors at once, with a sum of squares and an $F$ test for each factor and for their interaction. [[two-way-analysis-of-variance|Two-Way Analysis of Variance]] proves the regression identities and the two-way partition of the sum of squares, and works an example on age group and sex.
 
 ## Worked problems
 
@@ -513,11 +456,10 @@ The values are rounded to 0.1 mm Hg, so the statistics differ slightly from the 
 
 ## References
 
-- Fisher, R. A. (1925). *Statistical Methods for Research Workers*. Oliver and Boyd. Chapter VII, §§41–42. Online edition: Classics in the History of Psychology, York University. https://psychclassics.yorku.ca/Fisher/Methods/
+- Fisher, R. A. (1925). *Statistical Methods for Research Workers*. Oliver and Boyd. Chapter VII, §41. Online edition: Classics in the History of Psychology, York University. https://psychclassics.yorku.ca/Fisher/Methods/
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: Demographic Variables and Sample Weights (DEMO_J) and Blood Pressure (BPX_J) data files. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
 - NIST/SEMATECH. *e-Handbook of Statistical Methods*, §1.3.5.7 (Bartlett's test), §1.3.5.10 (Levene test for equality of variances), §7.4.3.1 (One-way ANOVA overview), §7.4.3.2 (The one-way ANOVA model and assumptions) and §7.4.3.3 (The ANOVA table and tests of hypotheses about means). National Institute of Standards and Technology. https://www.itl.nist.gov/div898/handbook/
 - Pagano, M., Gauvreau, K., and Mattie, H. (2022). *Principles of Biostatistics* (3rd ed.). CRC Press. The course text.
 - R Core Team. `oneway.test`: Test for Equal Means in a One-Way Layout. Documentation for package stats, R. https://stat.ethz.ch/R-manual/R-devel/library/stats/html/oneway.test.html
-- Scheffé, H. (1959). *The Analysis of Variance*. Wiley.
 - SciPy. `scipy.stats.f_oneway`. SciPy reference documentation. https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.f_oneway.html
 - Welch, B. L. (1951). On the comparison of several mean values: an alternative approach. *Biometrika*, 38(3–4), 330–336.
