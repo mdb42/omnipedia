@@ -382,7 +382,7 @@ $$gH = \{u, u + 3\} \times x\langle r \rangle, \qquad Hg = \{u, u + 3\} \times \
 
 so it is enough to show that $x\langle r \rangle = \langle r \rangle x$ in $D_3$. If $x = r^b$ is a rotation, both sets consist of the products $r^{a+b}$, which are the three rotations. If $x = r^b s$ is a reflection, then $x r^a = r^{b-a}s$ and $r^a x = r^{a+b}s$. As $a$ runs over 0, 1, 2, both $b - a$ and $a + b$ run over all three exponents modulo 3, so both sets are the three reflections. The script lists the right cosets and finds the same six sets. The elements still do not commute with $a$ one by one: $(0, s)\,a = (3, sr) = (3, r^2 s)$, while $a\,(0, s) = (3, rs)$. Subgroups whose left and right cosets agree are the normal subgroups of the [[normal-subgroups-and-quotient-groups|next article]].
 
-**Problem 5.** For cyclic groups the converse of Lagrange's theorem holds: every positive divisor of the order of the group is the order of a subgroup. For $G = \mathbb{Z}_{12}$, give the order of $G$, list the positive divisors of $\lvert G \rvert$, and find the subgroups of $G$ of each of those orders.
+**Problem 5.** For cyclic groups the converse of Lagrange's theorem holds: every positive divisor of the order of the group is the order of a subgroup. For $G = \mathbb{Z}_{12}$, give the order of $G$, list the positive divisors of $\lvert G \rvert$, and for each of those divisors find a subgroup of $G$ of that order.
 
 $\mathbb{Z}_{12}$ has 12 elements, the classes $0, 1, \ldots, 11$. A positive divisor of 12 is at most 12, and of the numbers from 1 to 12 exactly six divide 12:
 

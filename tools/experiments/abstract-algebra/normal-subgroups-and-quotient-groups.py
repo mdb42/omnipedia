@@ -368,6 +368,10 @@ for g, row in zip(order3, rowsH):
         assert conjH == {e3, perms_in(inner)[0]} and conjH != Hx
 assert [g for g in S3.el if {cj(g, h) for h in Hx} <= Hx] == [e3, t12]
 assert not is_normal(S3, Hx) and is_normal(S3, Kx)
+# review G1: conjugating by (1 2) exchanges {1, (1 3)} and {1, (2 3)}, so neither is normal
+assert cj(t12, t13) == t23 == from_cycles(3, (t12[0], t12[2])) and cj(t12, t23) == t13 == from_cycles(3, (t12[1], t12[2]))
+assert {cj(t12, h) for h in (e3, t13)} == {e3, t23} and {cj(t12, h) for h in (e3, t23)} == {e3, t13}
+assert not any(is_normal(S3, {e3, t}) for t in (t12, t13, t23))
 assert len(S3) // len(Kx) == 2 and len({coset(S3, g, Kx) for g in S3.el}) == 2
 rowsK = table_rows(problem_text(PAGE, 1), '| $\\rho$ | $\\rho\\,(1\\;2\\;3)')
 assert len(rowsK) == 6

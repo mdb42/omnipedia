@@ -357,7 +357,11 @@ for i in range(-15, 30):
     for j in range(-15, 30):
         same = frozenset((i + h) % 15 for h in H3) == frozenset((j + h) % 15 for h in H3)
         assert same == ((j - i) % 15 in H3) == ((j - i) % 3 == 0)
-assert 13 == 3 * 4 + 1 and 14 == 3 * 4 + 2 and Z15.inv(1) == 14
+# the two examples typed in the page, "13 = 3 . 4 + 1" and "14 = 3 . 4 + 2", read back and recomputed
+divs3 = [tuple(map(int, m)) for m in re.findall(r'\$(\d+) = (\d+) \\cdot (\d+) \+ (\d+)\$', problem_text(PAGE, 3))]
+assert [(n_, d_) for n_, d_, q_, r_ in divs3] == [(13, 3), (14, 3)]
+assert all(divmod(n_, d_) == (q_, r_) for n_, d_, q_, r_ in divs3)
+assert Z15.inv(1) == 14 and 13 in cos15[1] and 14 in cos15[2]                 # a^13 H = aH, a^-1 = a^14 in a^2 H
 assert len(Z15) == len(cos15) * len(H3) == 3 * 5 == 15
 
 
@@ -432,7 +436,13 @@ print('  Problem 4: |Z_6 x D_3| = 36, |(3, r)| = 6, 6 left cosets = the 6 right 
 Z12 = Zn(12)
 divs12 = [c for c in range(1, 13) if 12 % c == 0]
 assert divs12 == [1, 2, 3, 4, 6, 12]
-assert [divmod(12, m) for m in (5, 7, 8, 9, 10, 11)] == [(2, 2), (1, 5), (1, 4), (1, 3), (1, 2), (1, 1)]
+# the remainders typed in the page ("12 = 2 . 5 + 2 = 1 . 7 + 5 = ..."), read back and recomputed
+rem_line = next(ln for ln in problem_text(PAGE, 5).splitlines() if ln.startswith('The others leave remainders'))
+typed_rem = [tuple(map(int, m)) for m in re.findall(r'(\d+) \\cdot (\d+) \+ (\d+)', rem_line)]
+assert [m for q_, m, r_ in typed_rem] == [m for m in range(1, 13) if 12 % m != 0]
+assert all(divmod(12, m) == (q_, r_) and r_ > 0 for q_, m, r_ in typed_rem)
+typed_divs = [int(t) for t in re.findall(r'(\d+)', problem_text(PAGE, 5).split('exactly six divide 12:')[1].split('$$')[1])]
+assert typed_divs == divs12
 subs12 = []
 for k in range(13):                                 # all 2^12 = 4096 subsets
     for T in combinations(range(12), k):
@@ -457,7 +467,11 @@ for c, row in zip(divs12, rows5g):
     assert all(Z12.order(k) == c == 12 // gcd(12, k) for k in gens)
     assert all(sorted(Z12.cyclic(k)) == sorted(Z12.cyclic(gcd(12, k) % 12)) for k in gens)
     allg += gens
-assert sorted(allg) == list(range(12)) and 1 + 1 + 2 + 2 + 2 + 4 == 12
-assert Z12.cyclic(8) == [0, 8, 4] and 16 % 12 == 4 and 24 % 12 == 0
+assert sorted(allg) == list(range(12))
+# the count typed in the page, "1 + 1 + 2 + 2 + 2 + 4 = 12": the numbers of generators, row by row
+typed_sum = re.search(r'\$((?:\d+ \+ )+\d+) = (\d+)\$', problem_text(PAGE, 5).split('| Subgroup | Order |')[1])
+assert [int(t) for t in typed_sum.group(1).split(' + ')] == [len(r_[2].split(',')) for r_ in rows5g]
+assert int(typed_sum.group(2)) == len(allg) == len(Z12)
+assert Z12.cyclic(8) == [0, 8, 4] and Z12.mul(8, 8) == 4 and Z12.pow(8, 3) == 0
 print('  Problem 5: Z_12 has exactly the six subgroups <12/c>, c =', divs12, '(all 4096 subsets tested); page tables match')
 print('  final exam problems: all assertions passed')
