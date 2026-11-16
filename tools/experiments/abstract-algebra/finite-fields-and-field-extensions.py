@@ -304,3 +304,31 @@ assert [e for e in F8 if not evalq(K2, c8, e, c8)] and \
 assert {names[e] for e in F8 if not evalq(K2, other, e, c8)} == {names[tp[6]], names[tp[5]], names[tp[3]]}
 assert qpow(K2, P(K2, [1, 1]), 2, c8) == P(K2, [1, 0, 1]) and qpow(K2, P(K2, [1, 1]), 3, c8) == P(K2, [0, 0, 1])
 print('  roots of x^3 + x + 1: t, t^2, t^4; roots of x^3 + x^2 + 1: t^6, t^5, t^3 (their inverses): ok')
+
+
+print('\n-- Independent review (Nov 2026): the cube pattern holds in L, the 11th power over Z_11')
+from math import comb  # noqa: E402
+
+g5 = P(K11, [5, 1])                      # g + 5 in Z_11[x]/(x^2 + 9), g^2 = 2
+g5sq = rem(K11, mul(K11, g5, g5), p121)
+assert g5sq == P(K11, [5, 10])           # (g + 5)^2 = 10g + 5
+assert qpow(K11, g5, 3, p121) == (1,)    # (g + 5)^3 = 1, not the other root
+assert qpow(K11, g5, 11, p121) == P(K11, [5, 10])   # (g + 5)^11 = 10g + 5, the other root
+gam = P(K11, [0, 1])
+assert qpow(K11, gam, 11, p121) == P(K11, [0, 10]) and pow(5, 11, 11) == 5 and 32 % 11 == 10
+assert qpow(K11, gam, 3, p121) == P(K11, [0, 2])    # g^3 = 2g, not -g
+assert all(comb(11, k) % 11 == 0 for k in range(1, 11))
+for a in E[::7]:
+    for b in E[::5]:
+        assert qpow(K11, rem(K11, add(K11, a, b), p121), 11, p121) == \
+            rem(K11, add(K11, qpow(K11, a, 11, p121), qpow(K11, b, 11, p121)), p121)
+for h in all_monic(K11, 2):              # the 11th power of a root of a quadratic over Z_11 is a root
+    for e in E:
+        if not evalq(K11, h, e, p121):
+            assert not evalq(K11, h, qpow(K11, e, 11, p121), p121)
+print('  (g + 5)^2 =', fmt(g5sq, 'g'), ' (g + 5)^3 =', fmt(qpow(K11, g5, 3, p121), 'g'),
+      ' (g + 5)^11 =', fmt(qpow(K11, g5, 11, p121), 'g'))
+print('  11 | C(11, k) for 0 < k < 11; (a + b)^11 = a^11 + b^11 on a sample; 11th powers permute roots: ok')
+# generators: the table for L, the powers of 1 + a for K
+assert order(K3, X, pL) == 8 and order(K3, one_a, pK) == 8
+print('  b generates the nonzero elements of L and 1 + a those of K: ok')

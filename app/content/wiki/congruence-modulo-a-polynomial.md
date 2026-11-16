@@ -173,7 +173,7 @@ At $k = 7$ the powers return to 1: $x^7 \equiv 1$, which says that $p(x)$ divide
 
 $$x^{100} = (x^7)^{14} \cdot x^2 \equiv x^2 \pmod{x^3 + x^2 + 1},$$
 
-which the script confirms by direct reduction. This is the computation that found the weekday [[congruence-modulo-n|a googol days after a Thursday]], with $x$ in place of 10 and $x^3 + x^2 + 1$ in place of 7. The seven powers before the repetition are seven different remainders, as the table shows, so they are exactly the seven nonzero classes, each appearing once. The congruence $x^7 \equiv 1$ is not special to this cubic. [[finite-fields-and-field-extensions|Building fields from irreducible polynomials]] proves that $a^{q-1} = 1$ for every nonzero element $a$ of a field with $q$ elements, and here $q = 2^3$.
+which the script confirms by direct reduction. This is the computation that found the weekday [[congruence-modulo-n|a googol days after a Thursday]], with $x$ in place of 10 and $x^3 + x^2 + 1$ in place of 7. The seven powers before the repetition are seven different remainders, as the table shows, so they are exactly the seven nonzero classes, each appearing once. The congruence $x^7 \equiv 1$ is not special to this cubic. [[finite-fields-and-field-extensions|Building fields from irreducible polynomials]] proves that, because $x^3 + x^2 + 1$ is irreducible, its eight classes form a field, and that $a^{q-1} = 1$ for every nonzero element $a$ of a field with $q$ elements; here $q = 2^3$.
 
 ## Cancellation
 

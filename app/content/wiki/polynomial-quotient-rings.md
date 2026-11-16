@@ -112,7 +112,7 @@ The same calculation applied to the modulus itself gives
 
 $$p(\alpha) = [p(x)] = [0] = 0,$$
 
-since $p(x) \equiv 0 \pmod{p(x)}$. So $\alpha$ is a root of $p$ in the new ring, whether or not $p$ has a root in $F$. That one line is the heart of [[finite-fields-and-field-extensions|the third article]], where it becomes Kronecker's theorem. For computing it gives the reduction rule: if $p$ is monic, $\alpha^d = -(c_{d-1}\alpha^{d-1} + \cdots + c_0)$, the rule "replace $x^2$ by 2" of the previous article now written as an equation.
+since $p(x) \equiv 0 \pmod{p(x)}$. So $\alpha$ is a root of $p$ in the new ring, whether or not $p$ has a root in $F$. That one line is the heart of [[finite-fields-and-field-extensions|the third article]], where it becomes Kronecker's theorem. For computing it gives the reduction rule: if $p(x) = x^d + c_{d-1}x^{d-1} + \cdots + c_0$ is monic, then $\alpha^d = -(c_{d-1}\alpha^{d-1} + \cdots + c_0)$, the rule "replace $x^2$ by 2" of the previous article now written as an equation.
 
 ## Two familiar fields
 
