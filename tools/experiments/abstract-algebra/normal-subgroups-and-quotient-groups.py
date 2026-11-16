@@ -249,3 +249,38 @@ for n in range(2, 41):
             assert G.order(d % n) == n // d      # the element a^d (here d * 1) has order m = n / d
 print('  Z_n is simple exactly for prime n, 2 <= n <= 40; a^d has order n/d for each divisor d')
 print('  all assertions passed')
+
+
+# --- independent review (Nov 2026)
+# the generators test needs the inverses in an infinite group: g(x) = 2x, t(x) = x + 1 as affine maps (m, c): x -> m x + c
+from fractions import Fraction as Fr  # noqa: E402
+acomp = lambda p, q: (p[0] * q[0], p[0] * q[1] + p[1])      # p o q  # noqa: E731
+ainv = lambda p: (1 / Fr(p[0]), -Fr(p[1]) / p[0])           # noqa: E731
+g_, t_ = (Fr(2), Fr(0)), (Fr(1), Fr(1))
+inN = lambda p: p[0] == 1 and p[1].denominator == 1         # N = <t> = integer translations  # noqa: E731
+for n_ in range(-20, 21):
+    tn = (Fr(1), Fr(n_))
+    assert acomp(acomp(g_, tn), ainv(g_)) == (1, 2 * n_) and inN(acomp(acomp(g_, tn), ainv(g_)))
+    assert acomp(acomp(t_, tn), ainv(t_)) == tn
+bad = acomp(acomp(ainv(g_), t_), g_)
+assert bad == (1, Fr(1, 2)) and not inN(bad)
+print('  affine maps: g N g^-1 and t N t^-1 lie in N, but g^-1 t g is x -> x + 1/2, not in N')
+# the cube: the sticker sign and the corner sign are homomorphisms although MN reverses composition
+import random  # noqa: E402
+rng = random.Random(532)
+faces = [GEN[f] for f in 'UDFBRL']
+def rmove(k=12):  # noqa: E302
+    m_ = ns['ID']
+    for _ in range(k):
+        m_ = then(m_, rng.choice(faces))
+    return m_
+for _ in range(300):  # noqa: E305
+    a_, b_ = rmove(), rmove()
+    ab = then(a_, b_)
+    assert facet_sign(ab) == facet_sign(a_) * facet_sign(b_)
+    sc = lambda m_: ns['sign'](ns['cubie_perm'](m_, ns['CORNERS']))  # noqa: E731
+    assert sc(ab) == sc(a_) * sc(b_) == facet_sign(ab)
+# (1 2) is odd and (1 2) A_n is the complement of A_n
+for n in (2, 3, 4, 5):
+    assert psign(from_cycles(n, (1, 2))) == -1
+print('  review assertions passed')

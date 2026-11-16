@@ -63,7 +63,15 @@ where $r^4 s \cdot r = r^4 r^{-1} s = r^3 s$. The script computes all four rows:
 
 {{figure: cosets-in-d8.svg | The 16 symmetries of the octagon, rotations above and reflections below, each lettered and outlined by the coset of $H = \langle r^4, s \rangle$ that contains it: left cosets gH in the upper panel and right cosets Hg in the lower one. Notice that both families split the group into four pieces of four, and both group the rotations in the same pairs r^a, r^(a+4). Then compare the reflections: rH contains rs and r^5 s, while Hr contains r^3 s and r^7 s.}}
 
-Both families consist of four sets of four that fill $D_8$ without overlap, but they are different families. The left coset $rH$ and the right coset $Hr$ share the rotations $r, r^5$ and differ in their reflections. For $g = r^2$ the two cosets agree, and the script finds that $gH = Hg$ holds for exactly eight of the sixteen elements, those of $\langle r^2, s \rangle$. Subgroups for which left and right cosets always agree are the normal subgroups of the [[normal-subgroups-and-quotient-groups|next article]].
+Both families consist of four sets of four that fill $D_8$ without overlap, but they are different families. The left coset $rH$ and the right coset $Hr$ share the rotations $r, r^5$ and differ in their reflections. For $g = r^2$ the two cosets agree. In fact $gH = Hg$ holds for exactly eight of the sixteen elements, those of $\langle r^2, s \rangle$. For $g = r^a$,
+
+$$gH = \{r^a, \; r^{a+4}, \; r^a s, \; r^{a+4}s\}, \qquad Hg = \{r^a, \; r^{a+4}, \; r^{-a}s, \; r^{4-a}s\},$$
+
+and for $g = r^a s$,
+
+$$gH = \{r^a s, \; r^{a+4}s, \; r^a, \; r^{a+4}\}, \qquad Hg = \{r^a s, \; r^{a+4}s, \; r^{-a}, \; r^{4-a}\}.$$
+
+In both cases the two sets agree exactly when $\{a, a+4\} = \{-a, 4-a\}$ modulo 8. That happens when $2a \equiv 0$ or $2a \equiv 4 \pmod 8$, that is, when $a$ is even: for the four rotations $r^a$ and the four reflections $r^a s$ with $a$ even, which are the elements of $\langle r^2, s \rangle$. The script confirms the count. Subgroups for which left and right cosets always agree are the normal subgroups of the [[normal-subgroups-and-quotient-groups|next article]].
 
 On either side, the cosets were pieces of one size that did not overlap. The next two sections prove that this always happens.
 
@@ -81,7 +89,7 @@ The idea: the three properties of an equivalence relation are the three subgroup
 
 *Proof.* *Reflexive:* $a^{-1}a = e \in H$. *Symmetric:* if $a^{-1}b \in H$, then its inverse $(a^{-1}b)^{-1} = b^{-1}a$ is in $H$, by the [[basic-properties-of-groups|reversal rule]] and closure of $H$ under inverses. *Transitive:* if $a^{-1}b \in H$ and $b^{-1}c \in H$, then their product $a^{-1}b\,b^{-1}c = a^{-1}c$ is in $H$.
 
-*The class of $a$.* If $b$ is congruent to $a$, then $h = a^{-1}b$ is in $H$ and $b = ah \in aH$. Conversely, an element $ah$ of $aH$ satisfies $a^{-1}(ah) = h \in H$. So the class of $a$ is exactly $aH$. $\blacksquare$
+*The class of $a$.* If $b$ is congruent to $a$, then $a$ is congruent to $b$ by symmetry, so $h = a^{-1}b$ is in $H$ and $b = ah \in aH$. Conversely, an element $ah$ of $aH$ satisfies $a^{-1}(ah) = h \in H$, so $a$ is congruent to $ah$, and by symmetry $ah$ is congruent to $a$. So the class of $a$ is exactly $aH$. $\blacksquare$
 
 Because the classes of an equivalence relation partition the set they live in ([[equivalence-relations-and-partitions]]), the left cosets of $H$ partition $G$: every element lies in exactly one of them. The theorem also gives a practical test for when two cosets are the same.
 
@@ -108,7 +116,7 @@ The idea: the proof for left cosets, with every product written in the other ord
 
 *Proof.* *Reflexive:* $aa^{-1} = e \in H$. *Symmetric:* if $ab^{-1} \in H$, then its inverse $(ab^{-1})^{-1} = ba^{-1}$ is in $H$. *Transitive:* if $ab^{-1} \in H$ and $bc^{-1} \in H$, then their product $ab^{-1}\,bc^{-1} = ac^{-1}$ is in $H$.
 
-*The class of $a$.* If $b$ is related to $a$, then $h = ba^{-1}$ is in $H$ by symmetry, and $b = ha \in Ha$. Conversely, an element $ha$ of $Ha$ satisfies $(ha)a^{-1} = h \in H$, so it is related to $a$. So the class of $a$ is exactly $Ha$. The classes of an equivalence relation partition the set ([[equivalence-relations-and-partitions]]), and two elements have the same class exactly when they are related. That is the statement that $Ha = Hb$ exactly when $ab^{-1} \in H$. $\blacksquare$
+*The class of $a$.* If $b$ is related to $a$, then $h = ba^{-1}$ is in $H$ by the definition of the relation, and $b = ha \in Ha$. Conversely, an element $ha$ of $Ha$ satisfies $(ha)a^{-1} = h \in H$, so it is related to $a$. So the class of $a$ is exactly $Ha$. The classes of an equivalence relation partition the set ([[equivalence-relations-and-partitions]]), and two elements have the same class exactly when they are related. That is the statement that $Ha = Hb$ exactly when $ab^{-1} \in H$. $\blacksquare$
 
 These are the course text's Theorems 8.1 and 8.2 and Corollary 8.3. In the table above, $Hr$ contains $r^7 s$, and the test agrees: $r \cdot (r^7 s)^{-1} = r \cdot r^7 s = r^8 s = s \in H$, since a reflection is its own inverse.
 
@@ -242,11 +250,11 @@ The stabilizer is a subgroup: it contains the identity, if $g(x) = x$ and $h(x) 
 
 $$\lvert G \rvert = \lvert G x \rvert \cdot \lvert G_x \rvert.$$
 
-Here is the idea in one sentence: two symmetries send $x$ to the same point exactly when they differ by a symmetry that fixes $x$, that is, when they lie in one coset of the stabilizer.
+Here is the idea in one sentence: two symmetries send $x$ to the same point exactly when they differ by a symmetry that fixes $x$, that is, when they lie in one left coset of the stabilizer.
 
 *Proof.* For $g, h \in G$, $g(x) = h(x)$ holds exactly when $h^{-1}g(x) = x$, that is, when $h^{-1}g \in G_x$. By the coset test this means $gG_x = hG_x$. So the rule $gG_x \mapsto g(x)$ is well defined and one-to-one, and it is onto the orbit by the definition of the orbit. The left cosets of $G_x$ therefore correspond one to one with the points of the orbit. So $[G : G_x] = \lvert Gx \rvert$, and Lagrange's theorem gives the formula. $\blacksquare$
 
-The proof shows more than the count: the symmetries sending $x$ to a given point $y$ form one coset of the stabilizer. Take $D_8$ acting on the vertex labels $0, \ldots, 7$. The orbit of vertex 0 is all eight vertices, and its stabilizer is $\{1, s\}$, the identity and the reflection in the mirror line through vertex 0. The formula reads $16 = 8 \cdot 2$, and the script confirms that the two symmetries taking vertex 0 to vertex 3 are $r^3$ and $r^3 s$, which form the coset $r^3\{1, s\}$. Judson (2026, Theorem 14.1.11) states the theorem as $\lvert Gx \rvert = [G : G_x]$.
+The proof shows more than the count: the symmetries sending $x$ to a given point $y$ form one left coset $gG_x$ of the stabilizer, for any $g$ with $g(x) = y$. A right coset need not be of this kind: in the example that follows, the right coset $\{1, s\}\,r^3 = \{r^3, r^5 s\}$ sends vertex 0 to 3 and to 5. Take $D_8$ acting on the vertex labels $0, \ldots, 7$. The orbit of vertex 0 is all eight vertices, and its stabilizer is $\{1, s\}$, the identity and the reflection in the mirror line through vertex 0. The formula reads $16 = 8 \cdot 2$, and the script confirms that the two symmetries taking vertex 0 to vertex 3 are $r^3$ and $r^3 s$, which form the left coset $r^3\{1, s\}$. Judson (2026, Theorem 14.1.11) states the theorem as $\lvert Gx \rvert = [G : G_x]$.
 
 **Example (the stabilizer of an edge midpoint).** Exactly two symmetries of the octagon fix the midpoint of the edge from vertex 0 to vertex 1: the identity and the reflection $rs$. The rotation $r^k$ carries this midpoint to the midpoint of the edge from vertex $k$ to vertex $k + 1$, so its orbit is all eight edge midpoints, and its stabilizer has $16 / 8 = 2$ elements. The reflection $rs$ sends vertex $k$ to $1 - k$ and so exchanges vertices 0 and 1, which fixes the midpoint between them. The script confirms that the stabilizer is $\{1, rs\}$.
 
@@ -254,7 +262,7 @@ The relation explains the computation of the order of the cube group in [[rubiks
 
 $$\frac{43{,}252{,}003{,}274{,}489{,}856{,}000}{24} = 1{,}802{,}166{,}803{,}103{,}744{,}000.$$
 
-Repeating the step inside each stabilizer, with a new sticker each time, until the stabilizer that remains is trivial, writes $\lvert G \rvert$ as the product of the eighteen orbit sizes, from 24 down to 2, that the cube article lists.
+Repeating the step inside each stabilizer, with a new sticker each time, until the stabilizer that remains is trivial, writes $\lvert G \rvert$ as the product of the eighteen orbit sizes that the cube article lists, the first 24 and the last 2.
 
 ## Worked problems
 
@@ -289,7 +297,7 @@ By Lagrange's theorem the number of left cosets of $H$ is
 
 $$[G : H] = \frac{\lvert G \rvert}{\lvert H \rvert} = \frac{120}{6} = 20, \qquad \text{and} \qquad 120 = 20 \cdot 6.$$
 
-$H$ has 20 right cosets as well, since a subgroup has as many right cosets as left cosets. The two families of 20 are different, because $S_5$ is not abelian. For example $(1\;2)H \neq H(1\;2)$. The left coset contains $(1\;2)\tau$. If that element were $h(1\;2)$ for some $h \in H$, then $h = (1\;2)\,\tau\,(1\;2)^{-1} = (2\;3\;5)(1\;4)$, the permutation $\tau$ with 1 and 2 exchanged in its cycles ([[symmetric-groups]]). It sends 1 to 4, while every power of $\tau$ listed above sends 1 to 1, 3 or 5. So $(1\;2)\tau$ is not in $H(1\;2)$. The script counts 20 cosets on each side and finds that $gH = Hg$ for only 12 of the 120 elements $g$.
+$H$ has 20 right cosets as well, since a subgroup has as many right cosets as left cosets. The two families of 20 are different, although both partition $S_5$ into sets of 6. Being nonabelian does not by itself force this (the rotations of $D_8$ have equal left and right cosets), so it needs an example: $(1\;2)H \neq H(1\;2)$. Since $(1\;2)$ lies in both, and the right cosets are disjoint, $(1\;2)H$ is then not a right coset at all. The left coset contains $(1\;2)\tau$. If that element were $h(1\;2)$ for some $h \in H$, then $h = (1\;2)\,\tau\,(1\;2)^{-1} = (2\;3\;5)(1\;4)$, the permutation $\tau$ with 1 and 2 exchanged in its cycles ([[symmetric-groups]]). It sends 1 to 4, while every power of $\tau$ listed above sends 1 to 1, 3 or 5. So $(1\;2)\tau$ is not in $H(1\;2)$. The script counts 20 cosets on each side and finds that $gH = Hg$ for only 12 of the 120 elements $g$.
 
 ## Where it leads
 

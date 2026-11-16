@@ -282,3 +282,25 @@ print('    |S_5| =', len(S5), ' |H| =', len(Ht), ' left cosets', len(Lc), ' righ
       ' families equal:', set(Lc) == set(Rc), ' g with gH = Hg:', len(same5))
 assert set(Lc) != set(Rc) and len(same5) == 12
 print('  worked problems: all assertions passed')
+
+
+# --- independent review (Nov 2026)
+# gH = Hg for H = <r^4, s> exactly when a is even, for g = r^a and for g = r^a s (the hand proof)
+for a_ in range(8):
+    for g_, gH_, Hg_ in ((R(a_), {R(a_), R(a_ + 4), RS(a_), RS(a_ + 4)}, {R(a_), R(a_ + 4), RS(-a_ % 8), RS((4 - a_) % 8)}),
+                         (RS(a_), {RS(a_), RS(a_ + 4), R(a_), R(a_ + 4)}, {RS(a_), RS(a_ + 4), R(-a_ % 8), R((4 - a_) % 8)})):
+        assert {D8.mul(g_, h) for h in H} == gH_ and {D8.mul(h, g_) for h in H} == Hg_
+        assert (gH_ == Hg_) == (a_ % 2 == 0) == ({a_ % 8, (a_ + 4) % 8} == {-a_ % 8, (4 - a_) % 8})
+        assert (a_ % 2 == 0) == (2 * a_ % 8 in (0, 4)) == (g_ in D8.generated([R(2), s]))
+print('  gH = Hg for H = <r^4, s> exactly for g = r^a, r^a s with a even: checked against the formulas')
+# orbit-stabilizer is a statement about LEFT cosets: the right coset {1, s} r^3 sends vertex 0 to 3 and to 5
+rc3 = {D8.mul(h, R(3)) for h in stab}
+assert rc3 == {R(3), RS(5)} and sorted(act(x, 0) for x in rc3) == [3, 5]
+assert {D8.mul(R(3), h) for h in stab} == {R(3), RS(3)} == {x for x in D8.el if act(x, 0) == 3}
+# Problem 2: (1 2) lies in (1 2)H and in H(1 2); (1 2)H is not a right coset at all
+lH = frozenset(pmul(t12, h) for h in Ht)
+assert t12 in lH and t12 in {pmul(h, t12) for h in Ht} and lH not in set(Rc)
+# the cube's basic orbit sizes: eighteen, the first 24 and the last 2 (not in decreasing order)
+osz = ns['orbit_sizes']
+assert len(osz) == 18 and osz[0] == 24 and osz[-1] == 2 and osz != sorted(osz, reverse=True)
+print('  review assertions passed')
