@@ -24,18 +24,18 @@ One small problem recurs through the unit: **OneMax**, where a candidate is a st
 
 ### The algorithm
 
-- [[what-is-evolutionary-computation|The evolutionary algorithm loop]]: what does the loop do, step by step, and is it worth its cost? The parts of the loop, a run on 8-bit OneMax worked by hand, and a comparison with simpler methods on 50 bits.
-- [[history-of-evolutionary-computation|History of evolutionary computation]]: why are there several kinds of evolutionary algorithm? Early proposals by Turing, Box, and Bremermann; the separate schools of evolution strategies, evolutionary programming, and genetic algorithms; genetic programming; and how they merged into one field.
+- [[what-is-evolutionary-computation|The evolutionary algorithm loop]]: the loop taken apart step by step, and what it costs. The parts of the loop, a run on 8-bit OneMax worked by hand, and a comparison with simpler methods on 50 bits. The loop beats random search by a wide margin there, and loses to a single-string variant of itself and to a method that uses the structure of the problem.
+- [[history-of-evolutionary-computation|History of evolutionary computation]]: there are several kinds of evolutionary algorithm because the loop was invented several times, each time as the answer to a different problem. Early proposals by Turing, Box, and Bremermann; the separate schools of evolution strategies, evolutionary programming, and genetic algorithms; genetic programming; and how they merged into one field.
 
 ### The analogy
 
-- [[natural-selection-for-computer-scientists|Natural selection for computer scientists]]: what exactly does the loop borrow from biology? Heredity, variation, selection, genotype and phenotype, and genetic drift, and what an evolutionary algorithm keeps of each.
-- [[limits-of-the-evolutionary-metaphor|Limits of the evolutionary metaphor]]: if natural evolution is not an optimizer, what justifies the method? The critique of metaphor-driven metaheuristics, and the problems where evolutionary methods have earned their place.
+- [[natural-selection-for-computer-scientists|Natural selection for computer scientists]]: what the loop borrows from biology. Heredity, variation, selection, genotype and phenotype, and genetic drift, and what an evolutionary algorithm keeps of each. It keeps the three conditions for selection and reshapes almost everything else.
+- [[limits-of-the-evolutionary-metaphor|Limits of the evolutionary metaphor]]: natural evolution is not an optimizer, so the method is justified by its tested results and not by its resemblance to evolution. A model in which selection lowers mean fitness, the critique of metaphor-driven metaheuristics, and the problems where evolutionary methods have earned their place.
 
 ### Search and its limits
 
-- [[fitness-landscapes|Fitness landscapes]]: why is the same algorithm fast on one problem and hopeless on another? Wright's adaptive landscape, neighborhoods defined by operators, local optima, neutrality, epistasis, and deception, measured on small benchmark problems.
-- [[no-free-lunch-theorems|No Free Lunch theorems]]: can any search method be best in general? What Wolpert and Macready proved, why no algorithm beats random search averaged over all problems, and why that says little about the problems people actually solve.
+- [[fitness-landscapes|Fitness landscapes]]: the same algorithm is fast on one problem and hopeless on another because of how fitness is arranged relative to the moves the algorithm can make. Wright's adaptive landscape, neighborhoods defined by operators, local optima, neutrality, epistasis, and deception, measured on small benchmark problems.
+- [[no-free-lunch-theorems|No Free Lunch theorems]]: no search method is best in general. What Wolpert and Macready proved, why no algorithm beats random search averaged over all problems, and why that says little about the problems people actually solve.
 
 ## What comes next
 

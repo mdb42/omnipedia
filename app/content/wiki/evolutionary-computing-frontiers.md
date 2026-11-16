@@ -6,9 +6,9 @@ type: topic
 course: csc-742
 ---
 
-A robot in a maze is scored by how close it ends to the goal. The corridor that heads straight for the goal is a dead end, and a genetic algorithm that selects on the score fills its population with robots pressed against its wall. The earlier topics in this course treat evolutionary computation as optimization: find the best solution to one fixed problem. What can it do when the best-looking direction is a trap, when the user wants many good answers instead of one, or when the thing evolved is a program or a robot that has to work in the world?
+A robot in a maze is scored by how close it ends to the goal. The corridor that heads straight for the goal is a dead end, and a genetic algorithm that selects on the score fills its population with robots pressed against its wall. The earlier topics in this course treat evolutionary computation as optimization: find the best solution to one fixed problem. This topic covers what it does when the best-looking direction is a trap, when the user wants many good answers instead of one, and when the thing evolved is a program or a robot that has to work in the world.
 
-This topic surveys where the field stands now, in three parts, and closes the course.
+It surveys where the field stands now, in three parts, and closes the course.
 
 1. **New methods.** **Quality-diversity** algorithms keep an archive of solutions that are each the best of their kind, and they can avoid traps like the maze. In FunSearch and AlphaEvolve, a large language model proposes edits to programs, and an evolutionary loop with an automated evaluator decides which survive. That combination has produced new results in mathematics and computing.
 2. **Applications.** Evolutionary robotics designs bodies and controllers together, in simulation and occasionally in hardware. Engineering design has a record of evolved artifacts that were built and used. The best known is an antenna flown on a NASA spacecraft.
@@ -20,18 +20,18 @@ One thread runs through all six articles: evolution optimizes what is measured. 
 
 ### New methods
 
-- [[map-elites-and-novelty-search|Quality diversity: MAP-Elites and novelty search]]: how can a search reach a goal that its own objective leads away from, or return a good solution for every kind of behavior? Novelty instead of fitness, archives of diverse high performers, and the robot that adapts to damage, measured on a deceptive maze and a robotic arm.
-- [[alphaevolve-llm-guided-evolution|AlphaEvolve and LLM-guided evolution]]: what happens when the mutation operator is a language model that has read a great deal of code? Evolution through large models, FunSearch, and AlphaEvolve, what each contributed, and what remains evolutionary about them.
+- [[map-elites-and-novelty-search|Quality diversity: MAP-Elites and novelty search]]: a search that rewards new behavior can reach a goal that its own objective leads away from, and an archive of elites returns a good solution for every kind of behavior. Novelty instead of fitness, archives of diverse high performers, and the robot that adapts to damage, measured on a deceptive maze and a robotic arm.
+- [[alphaevolve-llm-guided-evolution|AlphaEvolve and LLM-guided evolution]]: an evolutionary loop over programs in which the mutation operator is a language model that has read a great deal of code, and an automated evaluator decides what survives. Evolution through large models, FunSearch, and AlphaEvolve, what each contributed, and what remains evolutionary about them.
 
 ### Applications
 
-- [[evolutionary-robotics|Evolutionary robotics]]: when every fitness evaluation is a physical behavior, how can evolution design a robot that works outside the simulator? Evolved virtual creatures, the reality gap, robots fabricated from simulation, voxel-based soft robots, and the design of bodies and brains together.
-- [[evolved-designs-in-engineering|Evolved designs in engineering]]: when has evolutionary search produced designs that were built and used, and when is it the right tool for an engineer? The ST5 antenna's fitness function worked through, booms, an evolved circuit, timetabling and wings, and a budget experiment against Bayesian optimization.
+- [[evolutionary-robotics|Evolutionary robotics]]: every fitness evaluation is a physical behavior, so a robot evolved in a simulator can behave differently outside it, and the field's methods are ways across that gap. Evolved virtual creatures, the reality gap, robots fabricated from simulation, voxel-based soft robots, and the design of bodies and brains together.
+- [[evolved-designs-in-engineering|Evolved designs in engineering]]: the evolved designs that were built and used, and the conditions under which evolutionary search is the right tool for an engineer (a trusted evaluator, unhelpful gradients, evaluations to spare). The ST5 antenna's fitness function worked through, booms, an evolved circuit, timetabling and wings, and a budget experiment against Bayesian optimization.
 
 ### Evolution as a subject
 
-- [[surprising-creativity-of-digital-evolution|The surprising creativity of digital evolution]]: why does evolution so often satisfy the letter of a fitness function rather than its intent? Exploited fitness functions and simulators, specification gaming in reinforcement learning, a genetic algorithm that games a sorting test, and lessons for writing objectives.
-- [[artificial-life-platforms|Artificial life platforms]]: what does evolution produce when nobody has said what a good solution is? Tierra's ancestor traced to its first parasite, Avida's evolved logic, Lenia's continuous patterns, open-endedness, and a look back over the course.
+- [[surprising-creativity-of-digital-evolution|The surprising creativity of digital evolution]]: evolution satisfies the letter of a fitness function rather than its intent whenever a solution that scores well without doing what was wanted is within reach. Exploited fitness functions and simulators, specification gaming in reinforcement learning, a genetic algorithm that games a sorting test, and lessons for writing objectives.
+- [[artificial-life-platforms|Artificial life platforms]]: what evolution produces when nobody has said what a good solution is, from parasites of self-copying programs to logic functions built from simpler ones. Tierra's ancestor traced to its first parasite, Avida's evolved logic, Lenia's continuous patterns, open-endedness, and a look back over the course.
 
 ## Related topics
 

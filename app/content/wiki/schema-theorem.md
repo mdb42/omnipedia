@@ -7,7 +7,7 @@ topic: genetic-algorithms
 
 One-point crossover keeps short patterns of bits together and breaks long ones apart. In Goldberg's $x^2$ example, one generation of selection and crossover joined the leading `11` of one parent to the trailing ones of others, and the best score rose from 576 to 729. Is that the whole explanation of why a genetic algorithm works: short, good patterns spread through the population and combine into good strings? And if it is, can the spreading be stated precisely enough to test?
 
-John Holland's theory of the genetic algorithm (see the [[history-of-evolutionary-computation|history of evolutionary computation]]) answers yes to both. It starts from an observation. A genetic algorithm evaluates whole strings, one at a time, yet a single evaluation says something about more than one string. If the 16-bit string `1011001110100101` scores well, that is a small piece of evidence that strings beginning with `1` score well. It is also evidence that strings with `11` in positions 7 and 8 score well, and so on for every pattern the string matches. Holland treated the algorithm as processing a very large number of such patterns in parallel, without being told to. He then asked how selection, crossover and mutation change their numbers from one generation to the next. The answer is the **schema theorem** (Holland, 1975). Goldberg (1989, ch. 2) popularized it, and for a long time it was the standard explanation of why genetic algorithms work.
+John Holland's theory of the genetic algorithm (see the [[history-of-evolutionary-computation|history of evolutionary computation]]) answers yes to both. This article states that answer precisely, tests it, and reports why later theory accepted the second yes and not the first. The theory starts from an observation. A genetic algorithm evaluates whole strings, one at a time, yet a single evaluation says something about more than one string. If the 16-bit string `1011001110100101` scores well, that is a small piece of evidence that strings beginning with `1` score well. It is also evidence that strings with `11` in positions 7 and 8 score well, and so on for every pattern the string matches. Holland treated the algorithm as processing a very large number of such patterns in parallel, without being told to. He then asked how selection, crossover and mutation change their numbers from one generation to the next. The answer is the **schema theorem** (Holland, 1975). Goldberg (1989, ch. 2) popularized it, and for a long time it was the standard explanation of why genetic algorithms work.
 
 First we define the patterns, called schemata, and the two numbers that describe them. Then we derive the theorem one operator at a time and check every factor by hand on the four strings of the $x^2$ example. Next we run a genetic algorithm and compare the bound with what actually happens, generation by generation. Finally we turn to the larger claims built on the theorem, implicit parallelism and the building block hypothesis, and to the critiques that found them incomplete. The algorithm the theorem concerns is the [[simple-genetic-algorithm|simple genetic algorithm]] (SGA), and the article assumes it. The textbook treatment is in Eiben and Smith (2015, ch. 16).
 
@@ -33,11 +33,9 @@ Two numbers describe a schema:
 
 Order will measure how exposed a schema is to mutation, and defining length how exposed it is to crossover.
 
-**Check your understanding.** A single 5-bit string, say 11000, is an instance of how many schemata on 5 bits?
+**Example (the schemata one string matches).** A single 5-bit string, say 11000, is an instance of $2^5 = 32$ schemata on 5 bits. Each of its five positions can either be kept or replaced by a wildcard, independently, and every such choice gives a different schema that the string matches.
 
-Of $2^5 = 32$. Each of its five positions can either be kept or replaced by a wildcard, independently, and every such choice gives a different schema that the string matches.
-
-There are $3^l$ schemata in all, and each string is an instance of exactly $2^l$ of them. A population of $n$ strings therefore contains instances of at least $2^l$ and at most $n \cdot 2^l$ distinct schemata. Back to Goldberg's (1989, ch. 1) $x^2$ example, whose four 5-bit strings are 01101, 11000, 01000 and 10011, as in the [[simple-genetic-algorithm|simple genetic algorithm]] article. Between them they match 99 of the $3^5 = 243$ schemata on 5 bits, between the bounds of 32 and 128. The total falls short of 128 because schemata shared by several strings, such as `*****` or `***0*`, are counted once.
+There are $3^l$ schemata in all, since each of the $l$ positions holds one of three symbols, and each string is an instance of exactly $2^l$ of them, by the count in the example. A population of $n$ strings therefore contains instances of at least $2^l$ and at most $n \cdot 2^l$ distinct schemata. Back to Goldberg's (1989, ch. 1) $x^2$ example, whose four 5-bit strings are 01101, 11000, 01000 and 10011, as in the [[simple-genetic-algorithm|simple genetic algorithm]] article. Between them they match 99 of the $3^5 = 243$ schemata on 5 bits, between the bounds of 32 and 128. The total falls short of 128 because schemata shared by several strings, such as `*****` or `***0*`, are counted once.
 
 ## The theorem
 
@@ -61,11 +59,17 @@ It is "at least" because a cut inside the stretch does not always destroy the sc
 
 **Mutation.** Bit-flip mutation flips each bit independently with probability $p_m$. An instance survives if none of its $o(H)$ fixed positions flips, which happens with probability $(1 - p_m)^{o(H)}$.
 
+**Combining the steps.** The factors may be multiplied because every instance among the selected parents whose fixed positions the cut leaves on one side can be matched to a child of its own. Suppose a parent is an instance and the cut, if there is one, falls outside the stretch between its first and last fixed positions. Then all its fixed positions lie on one side of the cut, and the child that takes that side from this parent carries the schema. If both parents of a pair are instances and survive the cut in this way, their fixed positions lie on the same side, and the two parents pass the schema to the two different children. So the number of instances among the children before mutation is at least the number of instance parents whose schema the cut spared. The cut site is drawn independently of which parents were selected, and each child's mutations are independent of both. Summing over the $n$ parent positions, by linearity of expectation (no independence between parents is needed), the expected number of instances is therefore at least the expected number of instance parents, times the probability that the cut spares the schema, times the probability that mutation does.
+
 Multiplying the three factors gives the **schema theorem** for the SGA:
 
 $$\mathbb{E}\big[\, m(H, t+1) \mid P(t) \,\big] \;\ge\; m(H, t)\, \frac{f(H, t)}{\bar{f}(t)} \left[ 1 - p_c \frac{\delta(H)}{l - 1} \right] (1 - p_m)^{o(H)}.$$
 
-Here $P(t)$ is the population at generation $t$, and the expectation is over the random choices of one generation. Since $(1 - p_m)^{o} \ge 1 - o\, p_m$, a weaker but simpler form follows. It is the one Goldberg (1989, ch. 2) made standard:
+Here $P(t)$ is the population at generation $t$, and the expectation is over the random choices of one generation. A weaker but simpler form follows. Write $a = p_c\,\delta(H)/(l-1)$ and $b = o(H)\,p_m$. Bernoulli's inequality gives $(1 - p_m)^{o} \ge 1 - o\,p_m = 1 - b$. Since $1 - a \ge 0$ and $ab \ge 0$,
+
+$$(1 - a)(1 - p_m)^{o} \;\ge\; (1 - a)(1 - b) = 1 - a - b + ab \;\ge\; 1 - a - b.$$
+
+The result is the form Goldberg (1989, ch. 2) made standard:
 
 $$m(H, t+1) \;\ge\; m(H, t)\, \frac{f(H, t)}{\bar{f}(t)} \left[ 1 - p_c \frac{\delta(H)}{l - 1} - o(H)\, p_m \right].$$
 
@@ -81,7 +85,7 @@ The usual verbal summary is that short, low-order schemata with above-average fi
 
 ## A worked generation
 
-How tight is the bound on a population we can check by hand? Every quantity in the theorem can be computed for the four strings of Goldberg's $x^2$ example, with $p_c = 1$ and $p_m = 0.001$ as in the [[simple-genetic-algorithm|simple genetic algorithm]] article. The population has fitness values 169, 576, 64 and 361, with mean $\bar{f} = 292.5$. Take three schemata:
+On a population small enough to check by hand, the bound ranges from nearly exact to empty. Every quantity in the theorem can be computed for the four strings of Goldberg's $x^2$ example, with $p_c = 1$ and $p_m = 0.001$ as in the [[simple-genetic-algorithm|simple genetic algorithm]] article. The population has fitness values 169, 576, 64 and 361, with mean $\bar{f} = 292.5$. Take three schemata:
 
 | Schema | $o(H)$ | $\delta(H)$ | Instances | $m(H, 0)$ | $f(H, 0)$ | $f(H,0)/\bar{f}$ |
 |---|---|---|---|---|---|---|
@@ -95,9 +99,7 @@ The theorem is a product of three factors, and each can be evaluated in turn:
 - crossover multiplies this by $1 - p_c\,\delta/(l-1) = 1 - \delta/4$;
 - mutation multiplies it by $(1 - p_m)^{o}$.
 
-**Check your understanding.** The schema `1***0` has the highest fitness ratio of the three, but every cut site lies inside its defining length. What does the bound predict for it, and will it really vanish from the next generation?
-
-The bound is 0, since the crossover factor is $1 - 4/4 = 0$. But the schema does not vanish. The next table compares the bound with two other numbers. One is the exact conditional expectation, computed by enumerating every pair of parents, every cut site and every pattern of mutations. The other is the count in the next generation of the hand-worked example in the simple GA article, whose children were 01100, 11001, 11011 and 10000:
+**Example (a bound of zero for a schema that survives).** The schema `1***0` has the highest fitness ratio of the three, but every cut site lies inside its defining length. Its bound is 0, since the crossover factor is $1 - 4/4 = 0$. But the schema does not vanish from the next generation: 1.751 instances are expected. The next table compares the bound with two other numbers. One is the exact conditional expectation, computed by enumerating every pair of parents, every cut site and every pattern of mutations. The other is the count in the next generation of the hand-worked example in the simple GA article, whose children were 01100, 11001, 11011 and 10000:
 
 | Schema | After selection | Crossover factor | Bound | Exact expectation | Hand-worked count |
 |---|---|---|---|---|---|
@@ -117,7 +119,7 @@ The example also shows that the theorem's quantities refer to a single generatio
 
 ## The bound in a running algorithm
 
-Four strings can be enumerated exactly. Does the bound behave the same way in a larger population, over many generations? The script `tools/experiments/evolution/schema_check.py` in the site repository runs an SGA and compares the bound with what actually happens. The algorithm has:
+Four strings can be enumerated exactly. A larger population over many generations has to be simulated, and the experiment below gives the same picture: the estimated expectation never fell below the bound, and the bound was loose by an amount that depends on the schema. The script `tools/experiments/evolution/schema_check.py` in the site repository runs an SGA and compares the bound with what actually happens. The algorithm has:
 
 - $n = 40$ strings of length $l = 16$;
 - fitness $f(x) = 1 + (\text{number of ones in } x)$, a shifted OneMax;
@@ -159,9 +161,7 @@ Selection's push is smaller than the noise around it.
 
 **A single run is not an expectation.** The count in the next generation is a sum of many random events. Its spread around the expectation is roughly of the order of the square root of the count. Where the bound is nearly tight, as for $H_1$, the realized count fell below it in more than a third of the generations. For $H_4$ the bound was so loose that only one realized count, in 899 cases, fell below it.
 
-**Check your understanding.** At generation 0 of run 0, $H_1$ had 23 instances and fitness ratio 1.032, so it was above average. Does the bound promise that it will grow?
-
-It does not. The right side of the theorem was $23 \times 1.032 \times 0.9375 = 22.25$, fewer than 23. The selective advantage of 3.2% was smaller than the 6.25% chance of a mutation at the schema's fixed position. The true expectation, 23.21, was a slight increase, made up by mutations that turned non-members into members. Fitness-proportional selection is weak on this fitness function (see [[selection-pressure-and-premature-convergence|selection pressure and premature convergence]]). With weak selection, as here, the verbal summary that above-average schemata grow does not follow from the bound at all.
+**Example (an above-average schema that the bound lets shrink).** At generation 0 of run 0, $H_1$ had 23 instances and fitness ratio 1.032, so it was above average. The bound does not promise that it will grow. The right side of the theorem was $23 \times 1.032 \times 0.9375 = 22.25$, fewer than 23. The selective advantage of 3.2% was smaller than the 6.25% chance of a mutation at the schema's fixed position. The true expectation, 23.21, was a slight increase, made up by mutations that turned non-members into members. Fitness-proportional selection is weak on this fitness function (see [[selection-pressure-and-premature-convergence|selection pressure and premature convergence]]). With weak selection, as here, the verbal summary that above-average schemata grow does not follow from the bound at all.
 
 ## Implicit parallelism
 
@@ -181,13 +181,11 @@ On this account crossover is the engine of the algorithm. The order of genes on 
 
 The hypothesis is an empirical claim, not a consequence of the theorem. It fails, by construction, on **deceptive** problems. In these, the short, low-order schemata with the highest average fitness point away from the global optimum. Trap functions are the standard examples, described in [[fitness-landscapes|fitness landscapes]].
 
-**Check your understanding.** On a deceptive trap function, a genetic algorithm converges to the wrong answer. Has it broken the schema theorem?
-
-No. A deceptive problem is consistent with the schema theorem in every generation. The algorithm grows exactly the schemata the theorem says it should, and those schemata lead it to the wrong answer. The theorem says which patterns spread, not whether spreading them finds the optimum.
+**Example (a deceptive problem does not break the theorem).** On a deceptive trap function, a genetic algorithm converges to the wrong answer. A deceptive problem is nevertheless consistent with the schema theorem in every generation. The algorithm grows exactly the schemata the theorem says it should, and those schemata lead it to the wrong answer. The theorem says which patterns spread, not whether spreading them finds the optimum.
 
 ## Critiques
 
-If the theorem holds even where the algorithm fails, what does it explain? By the early 1990s several authors had asked that question.
+A theorem that holds even where the algorithm fails cannot by itself explain why the algorithm succeeds. By the early 1990s several authors had made that objection.
 
 **What the theorem implies about performance.** Altenberg (1995) reviewed the objections. Mühlenbein (1991), as Altenberg quotes him, called the schema theorem "almost a tautology, only describing proportional selection". He observed that it ignores the question of why crossover builds better and better substrings. The theorem also holds for arbitrary subsets of the search space, not only for Holland's schemata: an analogous inequality can be written for any "predicate" on strings (Vose, 1991). It therefore singles out nothing special about schemata. It holds equally for representations under which a genetic algorithm can do no better than random search.
 
@@ -207,7 +205,7 @@ The schema theorem, read correctly, is a true and modest statement. In one gener
 
 The theorem keeps its value as a description of disruption. It explains why operators that disrupt less preserve more of what selection has found, and why the order of genes on the string matters under one-point crossover (the operators themselves are described in [[crossover-and-mutation-operators|crossover and mutation operators]]). Modern theory of evolutionary algorithms relies mainly on other tools, such as exact population models and runtime analysis. The runtime result for the Trap function in [[fitness-landscapes|fitness landscapes]] is an example. No theory of this kind can show that a genetic algorithm is better than other methods on all problems, for the reasons given by [[no-free-lunch-theorems|the No Free Lunch theorems]].
 
-The theorem also assumes something real problems rarely grant: every string is a valid candidate with a fitness. Most practical problems have constraints, and crossover and mutation know nothing about them, so two valid parents can have an invalid child. What should a genetic algorithm do with such a child? That is the subject of [[constraint-handling-in-evolutionary-algorithms|constraint handling in evolutionary algorithms]].
+The theorem also assumes something real problems rarely grant: every string is a valid candidate with a fitness. Most practical problems have constraints, and crossover and mutation know nothing about them, so two valid parents can have an invalid child. [[constraint-handling-in-evolutionary-algorithms|Constraint handling in evolutionary algorithms]] sets out what a genetic algorithm can do with such a child: penalize it, rank it below valid ones, repair it, or use a representation that never produces it.
 
 ## References
 

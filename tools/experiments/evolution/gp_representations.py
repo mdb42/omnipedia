@@ -341,9 +341,50 @@ def measurements():
     print(f"  GE: bit flips giving an invalid individual: {quart(inval)}")
 
 
+def reference_pass():
+    print('\n== Reference pass (Nov 2026)')
+    # 1. CGP: 2k single-gene mutants for the node numbered k, 7 for the output gene; the
+    #    mutants in the inactive nodes 3, 5, 7 are exactly the 30 that leave the program alone.
+    per_node = {}
+    for pos in range(len(CGP) - 1):
+        k = pos // 3 + N_IN
+        per_node[k] = per_node.get(k, 0) + len(cgp_alleles(CGP, pos)) - 1
+    out = len(cgp_alleles(CGP, len(CGP) - 1)) - 1
+    assert per_node == {k: 2 * k for k in range(2, 8)} and out == 7
+    assert sum(per_node.values()) == 54 and 54 + out == 61
+    inactive = [k for k in per_node if k not in cgp_active(CGP)]
+    assert inactive == [3, 5, 7] and sum(per_node[k] for k in inactive) == 6 + 10 + 14 == 30
+    total, same_graph, same_func = cgp_neutrality(CGP)
+    assert (total, same_graph, same_func) == (61, 30, 30)
+    for pos in range(len(CGP) - 1):  # every mutant in an inactive node is neutral, no other is
+        for v in cgp_alleles(CGP, pos):
+            if v != CGP[pos]:
+                h = list(CGP)
+                h[pos] = v
+                neutral = cgp_expr(h) == cgp_expr(CGP)
+                assert neutral == ((pos // 3 + N_IN) in inactive)
+    print(f"  CGP mutants per node {per_node}, output gene {out}; inactive nodes {inactive}: 30")
+    # 2. GE: the genome 0 1 never completes. After its first two codons the derivation
+    #    repeats <v> -> x, <o> -> -, <e> -> (<e><o><e>), <e> -> <v> every four codons.
+    e, used, steps = ge_decode([0, 1], max_wraps=200)
+    assert e is None and used == 402
+    seen = [(nt, rhs) for _, _, nt, _, _, rhs in steps]
+    assert seen[:2] == [("<e>", "( <e> <o> <e> )"), ("<e>", "<v>")]
+    cycle = [("<v>", "x"), ("<o>", "-"), ("<e>", "( <e> <o> <e> )"), ("<e>", "<v>")]
+    assert seen[2:] == cycle * 100
+    print("  GE genome [0, 1]: incomplete after 200 wraps; derivation cycles with period 4")
+    # 3. Bit flips against the modulo rule: mod 2, one flip in eight changes the choice;
+    #    mod 3, every flip does.
+    for c in range(256):
+        assert sum((c ^ (1 << j)) % 2 != c % 2 for j in range(8)) == 1
+        assert all((c ^ (1 << j)) % 3 != c % 3 for j in range(8))
+    print("  bit flips: 1 of 8 changes a two-way choice, 8 of 8 change a three-way choice")
+
+
 if __name__ == "__main__":
     linear_gp()
     cartesian_gp()
     grammatical_evolution()
     push()
     measurements()
+    reference_pass()

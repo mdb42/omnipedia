@@ -5,7 +5,7 @@ tags: evolutionary computation, genetic programming, large language models, prog
 topic: evolutionary-computing-frontiers
 ---
 
-[[genetic-programming|Genetic programming]] has always had a problem with mutation. A random change to a program, whether a swapped subtree or an edited character, usually breaks it, and a change that improves it is rare. Much of the field's work on [[gp-representations-beyond-trees|representations]] has been an effort to make random variation of programs less destructive. Large language models (LLMs) trained on code offer a different answer. What happens when the mutation operator is a model that has read a great deal of code, proposes changes that usually run, and can be told in plain language what to try?
+[[genetic-programming|Genetic programming]] has always had a problem with mutation. A random change to a program, whether a swapped subtree or an edited character, usually breaks it, and a change that improves it is rare. Much of the field's work on [[gp-representations-beyond-trees|representations]] has been an effort to make random variation of programs less destructive. Large language models (LLMs) trained on code offer a different answer: a mutation operator that has read a great deal of code, proposes changes that usually run, and can be told in plain language what to try.
 
 Three systems built on that idea between 2022 and 2025. **Evolution through large models** (ELM) showed that a code model could serve as the mutation operator in a quality-diversity search. **FunSearch** paired a code model with an automated evaluator and an island-model database, and found new results in combinatorics. **AlphaEvolve** scaled the approach to whole files, frontier models and problems at Google. We call the family **LLM-guided evolution**: an evolutionary loop over programs in which a language model writes the variations and an automated evaluator decides what survives.
 
@@ -49,9 +49,7 @@ The `inspirations` are the one part with no standard counterpart. They are other
 
 Does a language model actually make a better mutation operator than a random edit? Lehman, Gordon, Jain, Ndousse, Yeh and Stanley (2022) argued that it does. A model trained on code changes approximates the changes a human programmer would make, and those are far more often useful than random edits. They used a **diff model**, a 300-million-parameter model trained on code changes from GitHub. It was prompted with a program and a commit message drawn at random from a short list, saying for example that the function that builds the program's robot was changed.
 
-**Check your understanding.** A correct 4-bit parity function is broken by one to five bugs, and an operator must repair it in a single mutation. How should a standard GP mutation operator's success rate change as the number of bugs grows?
-
-Lehman and colleagues found that it fell exponentially with the number of bugs. That is what one would expect if a single random mutation has to fix each bug by a separate lucky change, so that every extra bug multiplies the odds against it; the explanation is ours, not the paper's. None of the GP operator's 100,000 attempts fixed all five bugs. The diff model fixed all five, and its success depended more on how many kinds of bug there were than on how many bugs.
+**Example (repairing a parity function).** When a correct 4-bit parity function is broken by one to five bugs and an operator must repair it in a single mutation, a standard GP mutation operator's success rate fell exponentially with the number of bugs in the tests of Lehman and colleagues (2022). That is what one would expect if a single random mutation has to fix each bug by a separate lucky change, so that every extra bug multiplies the odds against it; the explanation is ours, not the paper's. None of the GP operator's 100,000 attempts fixed all five bugs. The diff model fixed all five, and its success depended more on how many kinds of bug there were than on how many bugs.
 
 The main experiment used [[map-elites-and-novelty-search|MAP-Elites]] with the diff model as its mutation operator. The candidates were Python programs that build **Sodaracers**, two-dimensional walking robots made of masses and oscillating springs. The archive was a 12 by 12 by 12 grid over the robots' height, width and mass, 1,728 cells in all, and fitness rewarded effective locomotion across the ground. Each run started from a single hand-written program and made 1,024,000 evaluations (2,000 iterations of 512 diffs). The runs filled a large share of the cells, at different speeds for different seed programs. They generated hundreds of thousands of working programs in a domain the model had not seen in training.
 
@@ -59,7 +57,7 @@ The authors then fine-tuned a model on those programs and trained a terrain-cond
 
 ## FunSearch
 
-Could the same loop find something new to mathematicians? FunSearch (Romera-Paredes et al., 2024) applied it to open mathematical problems and to heuristics. Its design choices recur in AlphaEvolve.
+The same loop found results that were new to mathematicians. FunSearch (Romera-Paredes et al., 2024) applied it to open mathematical problems and to heuristics. Its design choices recur in AlphaEvolve.
 
 - **Evolve a function, not a solution.** The user writes a program skeleton and an `evaluate` function, and only one function is evolved. For the cap set problem, it is a `priority` function that a fixed greedy loop uses to decide which vector to add next. A short program can generate a large, structured object, and a person can read it.
 - **Best-shot prompting.** Each prompt contains $k = 2$ programs from the database, sorted by score, and asks the model for the next version. The authors found two better than one, with diminishing returns beyond.
@@ -75,13 +73,21 @@ The discovered programs were short and readable. Simplifying by hand the program
 
 ### Cap sets and the priority function, worked
 
-What exactly was being searched? The cap set problem is small enough to try by hand in two dimensions. $\mathbb{Z}_3^2$ has 9 points and 12 lines of three points each (rows, columns, and diagonals that wrap around modulo 3). The points $(0,0), (0,1), (1,0), (1,1)$ form a cap: any third point on a line through two of them lies outside the set. For instance, $(0,0)$ and $(1,1)$ lie on the line completed by $(2,2)$, and $(0,0) + (1,1) + (2,2) = (3,3) \equiv (0,0)$, which is the sum-to-zero test.
+The cap set problem is small enough to try by hand in two dimensions, and doing so shows what FunSearch searched for. $\mathbb{Z}_3^2$ has 9 points and 12 lines of three points each (rows, columns, and diagonals that wrap around modulo 3).
 
-**Check your understanding.** Add the point $(0,2)$ to that cap. Is the result still a cap?
+The two descriptions of a cap agree in every dimension. A line in $\mathbb{Z}_3^n$ is a set $\{p,\ p + d,\ p + 2d\}$ with $d \ne 0$, so the line through two distinct points $p$ and $q$ is the one with $d = q - p$, and its points sum to $3p + 3d \equiv 0$. Conversely, if $p + q + r \equiv 0$, then $r \equiv -p - q \equiv p + 2(q - p)$, because the two sides differ by $3q$. So $r$ is the third point of that line. The third point on the line through $p$ and $q$ is therefore always $-(p + q)$.
 
-No. With $(0,0)$ and $(0,1)$ it completes the first column, a line, and the sum test agrees: $(0,0) + (0,1) + (0,2) = (0,3) \equiv (0,0)$.
+The points $(0,0), (0,1), (1,0), (1,1)$ form a cap: the third point on the line through any two of them lies outside the set. The four points make six pairs, and the third points $-(p+q)$ are
 
-No set of five points avoids all 12 lines, so 4 is the maximum; Romera-Paredes et al. (2024, Fig. 3) draw this cap with its lines. The script `tools/experiments/evolution/cap_sets.py` checks, over every triple of distinct points in $\mathbb{Z}_3^2$ and $\mathbb{Z}_3^3$, that the triple is collinear exactly when it sums to zero. It also finds by exhaustive search that the largest caps have sizes 4 and 9. Beyond that, exhaustive search becomes hopeless, and the exact maximum is known only for $n \le 6$ (Romera-Paredes et al., 2024).
+- $(0,2)$ for $(0,0), (0,1)$ and $(2,0)$ for $(0,0), (1,0)$;
+- $(2,2)$ for $(0,0), (1,1)$ and also for $(0,1), (1,0)$;
+- $(2,1)$ for $(0,1), (1,1)$ and $(1,2)$ for $(1,0), (1,1)$.
+
+Each has a coordinate equal to 2, and no point of the set does. For instance, $(0,0)$ and $(1,1)$ lie on the line completed by $(2,2)$, and $(0,0) + (1,1) + (2,2) = (3,3) \equiv (0,0)$, which is the sum-to-zero test.
+
+**Example (a fifth point).** Adding the point $(0,2)$ to that cap gives a set that is no longer a cap. With $(0,0)$ and $(0,1)$ it completes the first column, a line, and the sum test agrees: $(0,0) + (0,1) + (0,2) = (0,3) \equiv (0,0)$.
+
+No set of five points avoids all 12 lines, so 4 is the maximum; Romera-Paredes et al. (2024, Fig. 3) draw this cap with its lines. The script `tools/experiments/evolution/cap_sets.py` establishes the maximum by exhaustive search, which finds that the largest caps in $\mathbb{Z}_3^2$ and $\mathbb{Z}_3^3$ have sizes 4 and 9. It also checks, over every triple of distinct points in those two spaces, that the triple is collinear exactly when it sums to zero. Beyond that, exhaustive search becomes hopeless, and the exact maximum is known only for $n \le 6$ (Romera-Paredes et al., 2024).
 
 FunSearch did not search over sets. Its user-written skeleton is a greedy loop that never changes. It is shown here abridged from Romera-Paredes et al. (2024, Fig. 2a): the `main` and `evaluate` functions, the docstrings and the `utils_capset.` module prefix are left out, and the comments are ours.
 
@@ -133,7 +139,7 @@ The evaluator is the requirement on which everything else depends. The authors n
 
 ### Reported results
 
-What did the system find? The following are the paper's claims, stated as the paper gives them.
+The following are the paper's claims about what the system found, stated as the paper gives them.
 
 **Matrix multiplication.** Multiplying an $m \times n$ matrix by an $n \times p$ matrix with $r$ scalar multiplications corresponds to a rank-$r$ decomposition of a fixed three-dimensional tensor. AlphaEvolve evolved the code of a gradient-based decomposition search, starting from a standard initializer, loss and Adam optimizer. Candidates were scored by the lowest rank reached on a set of targets and the fraction of random seeds that reached it. Entries were rounded to integers or half-integers so that decompositions were exact.
 
@@ -185,11 +191,24 @@ $$c_{11} = M_1 + M_4 - M_5 + M_7, \quad c_{12} = M_3 + M_5, \quad c_{21} = M_2 +
 
 A check on numbers comes first. With $A = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}$ and $B = \begin{pmatrix} 5 & 6 \\ 7 & 8 \end{pmatrix}$, the products are $M_1 = 5 \cdot 13 = 65$, $M_2 = 7 \cdot 5 = 35$, $M_3 = 1 \cdot (-2) = -2$, $M_4 = 4 \cdot 2 = 8$, $M_5 = 3 \cdot 8 = 24$, $M_6 = 2 \cdot 11 = 22$ and $M_7 = (-2) \cdot 15 = -30$. Then $c_{11} = 65 + 8 - 24 - 30 = 19$, $c_{12} = -2 + 24 = 22$, $c_{21} = 35 + 8 = 43$ and $c_{22} = 65 - 35 - 2 + 22 = 50$, which is $AB$.
 
-To check that the cross terms cancel in general, expand one entry: $c_{12} = M_3 + M_5 = a_{11} b_{12} - a_{11} b_{22} + a_{11} b_{22} + a_{12} b_{22} = a_{11} b_{12} + a_{12} b_{22}$. The other three entries cancel the same way.
+The cross terms cancel in general. Expanding each entry, and keeping every entry of $A$ to the left of every entry of $B$:
 
-**Check your understanding.** Before reading on: how many scalar multiplications does Strassen's method need for two $4 \times 4$ matrices, applied recursively, and how many does the ordinary method need?
+$$\begin{aligned}
+c_{11} &= M_1 + M_4 - M_5 + M_7 \\
+&= (a_{11} b_{11} + a_{11} b_{22} + a_{22} b_{11} + a_{22} b_{22}) + (a_{22} b_{21} - a_{22} b_{11}) \\
+&\quad - (a_{11} b_{22} + a_{12} b_{22}) + (a_{12} b_{21} + a_{12} b_{22} - a_{22} b_{21} - a_{22} b_{22}) \\
+&= a_{11} b_{11} + a_{12} b_{21}, \\
+c_{12} &= M_3 + M_5 = (a_{11} b_{12} - a_{11} b_{22}) + (a_{11} b_{22} + a_{12} b_{22}) = a_{11} b_{12} + a_{12} b_{22}, \\
+c_{21} &= M_2 + M_4 = (a_{21} b_{11} + a_{22} b_{11}) + (a_{22} b_{21} - a_{22} b_{11}) = a_{21} b_{11} + a_{22} b_{21}, \\
+c_{22} &= M_1 - M_2 + M_3 + M_6 \\
+&= (a_{11} b_{11} + a_{11} b_{22} + a_{22} b_{11} + a_{22} b_{22}) - (a_{21} b_{11} + a_{22} b_{11}) \\
+&\quad + (a_{11} b_{12} - a_{11} b_{22}) + (a_{21} b_{11} + a_{21} b_{12} - a_{11} b_{11} - a_{11} b_{12}) \\
+&= a_{21} b_{12} + a_{22} b_{22}.
+\end{aligned}$$
 
-Strassen needs 49, and the ordinary method 64. Saving one multiplication in eight matters because nothing in the formulas uses commutativity, so the entries can themselves be matrices. A $4 \times 4$ matrix is a $2 \times 2$ matrix of $2 \times 2$ blocks. Strassen's formulas multiply it with seven block products, each of which is again a $2 \times 2$ product done with seven scalar multiplications: $7 \times 7 = 49$, against $4^3 = 64$ for the ordinary method. Applied recursively to $n \times n$ matrices, the count is $7^{\log_2 n} = n^{\log_2 7} \approx n^{2.807}$. This is the "rank 49" that stood for 4 × 4 matrices. Our script `tools/experiments/evolution/matmul_tensor.py` runs the recursion on integer matrices, counts 49 scalar products and checks the result against the ordinary product.
+These are the four entries of the ordinary product. The cancellations reorder sums only, never a product $a\,b$.
+
+**Example (Strassen applied recursively).** For two $4 \times 4$ matrices, Strassen's method applied recursively needs 49 scalar multiplications, and the ordinary method needs 64. Saving one multiplication in eight matters because nothing in the formulas uses commutativity of multiplication, as the expansion above shows, so the entries can themselves be matrices. A $4 \times 4$ matrix is a $2 \times 2$ matrix of $2 \times 2$ blocks. Strassen's formulas multiply it with seven block products, each of which is again a $2 \times 2$ product done with seven scalar multiplications: $7 \times 7 = 49$, against $4^3 = 64$ for the ordinary method. Applied recursively to $n \times n$ matrices, the count is $7^{\log_2 n} = n^{\log_2 7} \approx n^{2.807}$. This is the "rank 49" that stood for 4 × 4 matrices. Our script `tools/experiments/evolution/matmul_tensor.py` runs the recursion on integer matrices, counts 49 scalar products and checks the result against the ordinary product.
 
 **The tensor.** Every bilinear algorithm of this kind can be written down as numbers. Index the four entries of $A$, of $B$ and of $C$, and form a $4 \times 4 \times 4$ array $\mathcal{T}$. It has a 1 at position $(a_{ij}, b_{jk}, c_{ik})$ for every term $a_{ij} b_{jk}$ that contributes to $c_{ik}$, and 0 elsewhere. The $2 \times 2$ tensor has eight ones, one per multiplication of the ordinary method.
 
@@ -201,7 +220,7 @@ A rank-one tensor $u \otimes v \otimes w$ has entries $u_x v_y w_z$, and it desc
 2. multiply the two numbers;
 3. add $w_z$ times the product to each entry $c_z$ of $C$.
 
-A sum of $R$ rank-one tensors that equals $\mathcal{T}$ exactly is therefore an algorithm with $R$ multiplications. The least such $R$ is the **rank** of the tensor (Fawzi et al., 2022). The ordinary method is the decomposition into eight rank-one tensors, one per 1. Strassen's algorithm is a decomposition into seven, whose factor vectors are the columns of three $4 \times 7$ matrices:
+A sum of $R$ rank-one tensors that equals $\mathcal{T}$ exactly is therefore an algorithm with $R$ multiplications. The $R$ steps together add $\sum_r w^{(r)}_z \big(\sum_x u^{(r)}_x a_x\big)\big(\sum_y v^{(r)}_y b_y\big) = \sum_{x,y} \mathcal{T}_{xyz}\, a_x b_y$ to $c_z$, and by the definition of $\mathcal{T}$ that is the sum of the products $a_{ij} b_{jk}$ that make up $c_z$. The least such $R$ is the **rank** of the tensor (Fawzi et al., 2022). The ordinary method is the decomposition into eight rank-one tensors, one per 1. Strassen's algorithm is a decomposition into seven, whose factor vectors are the columns of three $4 \times 7$ matrices:
 
 {{figure: strassen-factors.svg | Strassen's algorithm as three factor matrices. Column r of U says which entries of A are added or subtracted to form the left factor of product Mr, column r of V does the same for B, and column r of W says where the product is added into C. Check one row against the formulas: row c11 has +1 under M1, M4 and M7 and −1 under M5. Summing the seven outer products of the columns reproduces the eight ones of the tensor above, and every other entry cancels to zero.}}
 
@@ -218,9 +237,7 @@ Every one of the 48 left-hand combinations has complex coefficients. So even whe
 
 A common reading is that the language model does the discovering and the evolutionary loop is packaging. The paper's evidence points the other way. The loop is evolutionary in the plain technical sense. A database holds a population of candidates, variation produces children from parents, an evaluator assigns fitness, and selection decides what is kept and what is shown to the model next. Its diversity mechanisms are borrowed directly from the field: islands with resets in FunSearch, and a database inspired by MAP-Elites and island models in AlphaEvolve.
 
-**Check your understanding.** Suppose the database is removed and the model is simply prompted again and again with the initial program, with the same models and the same evaluator. Would results be as good?
-
-They were worse. That is the "no evolution" ablation, so the accumulation of improvements across generations matters, and the model alone is not the whole story. The authors place AlphaEvolve in the genetic programming tradition. They describe the use of an LLM as automating the construction of the mutation operators that GP had to design by hand (Novikov et al., 2025, §5).
+**Example (the "no evolution" ablation).** With the database removed and the model simply prompted again and again with the initial program, with the same models and the same evaluator, results were worse (Novikov et al., 2025, §4), so the accumulation of improvements across generations matters, and the model alone is not the whole story. The authors place AlphaEvolve in the genetic programming tradition. They describe the use of an LLM as automating the construction of the mutation operators that GP had to design by hand (Novikov et al., 2025, §5).
 
 What is missing is most of what the biological metaphor suggests (see [[limits-of-the-evolutionary-metaphor|limits of the evolutionary metaphor]]). There is no genome separate from the program and no recombination by a fixed operator. AlphaEvolve's prompts can contain several programs, so a single child may draw on many parents. "Mutation" here is closer to a programmer's edit, informed by scores, context and the code of other programs, than to a random change.
 
@@ -232,7 +249,7 @@ What the model does not supply is correctness. In the authors' words, evaluation
 
 ### Limits
 
-Where does the approach stop?
+The approach stops at four limits.
 
 - **An evaluator is required.** The approach applies to problems whose answers a program can score. That covers much of mathematics and computer systems, but in the natural sciences only some experiments can be simulated (Novikov et al., 2025, §6). The evaluator also defines success. Any flaw in it is a target for search, a problem with a long history in [[surprising-creativity-of-digital-evolution|digital evolution]]. The safeguards described in the paper (rounding to exact values, testing on held-out inputs, correctness by construction, expert review) are specific to each application.
 - **Cost.** Each candidate costs a model call plus an evaluation that may run for hours. The paper does not report the total compute for its results. That makes comparisons with other methods at equal budget impossible from the paper alone.
@@ -245,7 +262,7 @@ LLM-guided evolution does not replace the classical methods on problems where a 
 
 ELM, FunSearch and AlphaEvolve keep the evolutionary loop and replace its mutation operator with a language model. The loop supplies population, selection and an evaluator that guarantees correctness; the model supplies edits that usually run and often make sense. On the cap set problem, one evolved priority function turned a greedy loop that builds 256 vectors into one that builds 512. For $4 \times 4$ matrices, our script confirms AlphaEvolve's 48-term decomposition exactly. The [[history-of-evolutionary-computation|history of evolutionary computation]] begins with Friedberg's attempt to evolve programs in the 1950s, which learned only very simple tasks. These systems bring a far more capable mutation operator to that old problem, and they work only where an automated evaluator can be written.
 
-Programs can be scored by running them. What happens when the thing evolved must move through the physical world, and every evaluation is slow, noisy, or made in a simulator that is not the world? The next article, [[evolutionary-robotics|evolutionary robotics]], follows that problem from controllers to bodies.
+Programs can be scored by running them. A robot must move through the physical world, and every evaluation of it is slow, noisy, or made in a simulator that is not the world. The next article, [[evolutionary-robotics|evolutionary robotics]], follows that problem from controllers to bodies.
 
 ## References
 

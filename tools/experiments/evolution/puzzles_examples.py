@@ -235,6 +235,116 @@ def report_puzzle(dist=None):
     return dist
 
 
+# ---------------------------------------------------------------- reference pass
+
+def inversions(s):
+    tiles = [t for t in s if t]
+    return sum(1 for i in range(8) for j in range(i + 1, 8) if tiles[i] > tiles[j])
+
+
+def puzzle_trace(s, h, seed=7):
+    """Strict steepest descent on the 8-puzzle, random ties (random.Random(seed)).
+    Rows: (state, h, sorted neighbor h values)."""
+    rng = random.Random(seed)
+    rows = []
+    while True:
+        scored = [(h(t), t) for t in neighbors(s)]
+        best = min(v for v, _ in scored)
+        rows.append((s, h(s), sorted(v for v, _ in scored)))
+        if h(s) == 0 or best >= h(s):
+            return rows
+        s = rng.choice([t for v, t in scored if v == best])
+
+
+def reference_pass(dist):
+    from itertools import permutations
+    from hill_climbing_puzzles import scramble, uniform_state
+    print('\n== Reference pass (Nov 2026)')
+
+    # A successful 8-queens run: the first seeded random board (seeds 0, 1, ...) from which
+    # descent_trace (tie seed 7, as for EXAMPLE) reaches h = 0.
+    seed = 0
+    while True:
+        board = random_queens(random.Random(seed))
+        tr = descent_trace(board, 7)
+        if tr[-1][0] == 0:
+            break
+        seed += 1
+    print(f'8-queens successful run: seed {seed}, board {board}')
+    for h, nt, best, mv, st in tr:
+        print(f'    h {h:2d}  best neighbor {best:2d} ({nt} tied)  move {mv}  state {st}')
+    assert seed == 28 and board == [1, 2, 2, 3, 2, 7, 6, 3]
+    assert [r[0] for r in tr] == [10, 6, 4, 2, 0]
+    assert [r[1] for r in tr[:-1]] == [1, 1, 2, 1]
+    assert [r[3] for r in tr[:-1]] == [(2, 2, 5), (3, 3, 0), (1, 2, 7), (5, 7, 4)]
+    assert tr[-1][4] == [1, 7, 5, 0, 2, 4, 6, 3] and queens_h(tr[-1][4]) == 0
+    print('  lines of the start board:', lines(board))
+    assert sum(comb(len(cs), 2) for _, _, cs in lines(board)) == 10
+
+    # A successful 8-puzzle run under h1: the first instance of the depth-8 set (seed 2008,
+    # as in hill_climbing_puzzles.py) at true distance >= 6 with h1 equal to that distance
+    # from which strict descent (tie seed 7) reaches the goal.
+    rng = random.Random(2008)
+    inst = [scramble(rng, 8) for _ in range(1000)]
+    for idx, s in enumerate(inst):
+        if dist[s] >= 6 and h1(s) == dist[s]:
+            tr = puzzle_trace(s, h1)
+            if tr[-1][1] == 0:
+                break
+    print(f'8-puzzle successful run under h1: depth-8 instance {idx}, {show(s)}')
+    for st, h, nb in tr:
+        print(f'    {show(st)}  h1 {h}  distance {dist[st]}  h2 {h2(st)}  neighbor h1 {nb}')
+    assert idx == 42 and s == (1, 4, 0, 6, 3, 2, 7, 8, 5)
+    assert [r[1] for r in tr] == [8, 7, 6, 5, 4, 3, 2, 1, 0]
+    assert all(dist[st] == h for st, h, _ in tr)           # h1 exact along the whole path
+    assert all(nb.count(min(nb)) == 1 for _, _, nb in tr[:-1])   # one best move at every step
+    assert [st.index(0) for st, _, _ in tr] == [2, 5, 8, 7, 6, 3, 4, 1, 0]
+
+    # An 8-puzzle run that stops on a plateau of h1: the first instance of the uniform set.
+    rng = random.Random(2999)
+    u = uniform_state(rng)
+    nb = sorted(h1(t) for t in neighbors(u))
+    print(f'8-puzzle plateau stop under h1: {show(u)}, h1 {h1(u)}, distance {dist[u]},'
+          f' h2 {h2(u)}, neighbor h1 {nb}, neighbor h2 {sorted(h2(t) for t in neighbors(u))}')
+    assert u == (5, 3, 0, 4, 7, 6, 1, 8, 2) and h1(u) == 8 and dist[u] == 22 and nb == [8, 8]
+    assert len(puzzle_trace(u, h1)) == 1
+
+    # Parity. Exchanging tiles 1 and 2 changes the inversion count by exactly one, so it
+    # pairs the arrangements of even and odd count; the reachable states are the even ones.
+    even = 0
+    for p in permutations(range(9)):
+        q = list(p)
+        i, j = q.index(1), q.index(2)
+        q[i], q[j] = 2, 1
+        assert abs(inversions(p) - inversions(q)) == 1
+        even += inversions(p) % 2 == 0
+    assert even == 181440 == len(dist)
+    assert all(inversions(s) % 2 == 0 for s in dist)
+    swapped = (0, 2, 1, 3, 4, 5, 6, 7, 8)
+    assert inversions(swapped) == 1 and swapped not in dist
+    # A horizontal move keeps the inversion count; a vertical move changes it by -2, 0 or +2.
+    # Every move changes h2 by exactly 1 and h1 by at most 1; h2 >= h1 everywhere.
+    changes = set()
+    for s in dist:
+        b = s.index(0)
+        assert h2(s) >= h1(s)
+        for t in neighbors(s):
+            d = inversions(t) - inversions(s)
+            if abs(t.index(0) - b) == 1:
+                assert d == 0
+            else:
+                changes.add(d)
+            assert abs(h2(t) - h2(s)) == 1 and abs(h1(t) - h1(s)) <= 1
+    assert changes == {-2, 0, 2}
+    print('  parity, move and heuristic checks passed over all 181,440 states')
+
+    # Random restarts on 8-queens with the table's rounded figures (hand arithmetic on the page).
+    for p, s_ok, s_fail, want in ((0.1402, 4.09, 3.05, 22.8), (0.9428, 19.16, 60.68, 22.8)):
+        assert round(s_ok + (1 - p) / p * s_fail, 1) == want
+    assert round(1 / 0.1402, 2) == 7.13
+    print('  restart arithmetic checked')
+
+
 if __name__ == '__main__':
     report_queens()
-    report_puzzle()
+    reference_pass(report_puzzle())

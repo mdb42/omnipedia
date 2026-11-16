@@ -5,7 +5,7 @@ tags: evolutionary computation, metaheuristics, research methodology, criticism
 topic: evolutionary-computing-foundations
 ---
 
-On OneMax the goal is written down before [[what-is-evolutionary-computation|the evolutionary algorithm loop]] starts: count the ones, and stop at the all-ones string. Natural selection has no such target; as [[natural-selection-for-computer-scientists|natural selection for computer scientists]] showed, it makes a population change, not optimize. If the process that inspired evolutionary algorithms is not an optimizer, what justifies the method, and how can we tell when a borrowed story adds nothing to it?
+On OneMax the goal is written down before [[what-is-evolutionary-computation|the evolutionary algorithm loop]] starts: count the ones, and stop at the all-ones string. Natural selection has no such target; as [[natural-selection-for-computer-scientists|natural selection for computer scientists]] showed, it makes a population change, not optimize. The process that inspired evolutionary algorithms is not an optimizer, so resemblance to it cannot be what justifies the method. This article argues that the justification is a mechanism stated precisely and tested on a class of problems, and that a borrowed story adds nothing when the method, restated in standard terms, is one already known.
 
 A **metaphor-based metaheuristic** is an optimization method presented through a story about some natural or human process, and described in the story's vocabulary. In 2007, to take one case, a new optimization method appeared, inspired by water drops in rivers. Each drop carried soil and chose its path by the amount of soil on the paths ahead, eroding the paths it used. The "intelligent water drops" algorithm was applied to the traveling salesman problem and many others, and a literature of extensions grew around it. A little over a decade later, Camacho-Villalón, Dorigo, and Stützle (2019) showed that each of its main components is a simplification or special case of a component of ant colony optimization, a method published years earlier. Most of the ideas explored in its extensions had already been studied there. The rivers and the soil had added a vocabulary, not a method.
 
@@ -31,11 +31,13 @@ Take a large population of two heritable types. A **cooperator** pays a cost $c$
 
 $$w_C = 1 + b\,p - c, \qquad w_D = 1 + b\,p, \qquad \bar w = p\, w_C + (1 - p)\, w_D = 1 + (b - c)\, p.$$
 
-At every frequency a defector is fitter than a cooperator, by exactly $c$. So selection always favors defectors, and $p$ falls toward 0. But mean fitness $1 + (b - c)p$ is largest when $p = 1$, everyone cooperating, as long as the benefit exceeds the cost. Selection drives the population to the point of lowest mean fitness.
+At every frequency a defector is fitter than a cooperator, by exactly $c$. So selection always favors defectors, and $p$ falls toward 0. In symbols, the recursion of the companion article, $p' = p\, w_C / \bar w$, gives a change of
 
-**Check your understanding.** Take $b = 0.5$ and $c = 0.1$, and start with 99% cooperators. Before reading the table, predict which way $p$ moves, and whether mean fitness rises or falls.
+$$p' - p = \frac{p\, (w_C - \bar w)}{\bar w} = -\frac{c\, p\, (1 - p)}{\bar w},$$
 
-Both fall: a defector is fitter by 0.1 at every frequency, and mean fitness $1 + 0.4\,p$ falls with $p$. The recursion $p' = p\, w_C / \bar w$ shows how fast (computed by `tools/experiments/evolution/selection_not_optimizer.py`, rounded to four decimals):
+because $w_C - \bar w = (1 - p)(w_C - w_D) = -c\,(1 - p)$. The change is negative whenever both types are present. Mean fitness changes by $\bar w' - \bar w = (b - c)(p' - p)$, which is also negative when $b > c$. And mean fitness $1 + (b - c)p$ is largest when $p = 1$, everyone cooperating, as long as the benefit exceeds the cost. Selection drives the population to the point of lowest mean fitness.
+
+**Example (99% cooperators).** Take $b = 0.5$ and $c = 0.1$, and start with 99% cooperators. Both $p$ and mean fitness fall: a defector is fitter by 0.1 at every frequency, and mean fitness $1 + 0.4\,p$ falls with $p$. The recursion $p' = p\, w_C / \bar w$ shows how fast (computed by `tools/experiments/evolution/selection_not_optimizer.py`, rounded to four decimals):
 
 | Generation | Cooperators $p$ | $w_C$ | $w_D$ | Mean fitness $\bar w$ |
 |---|---|---|---|---|
@@ -62,7 +64,7 @@ An EA becomes an optimizer through choices that have no counterpart in nature. T
 
 These choices are what make the result a solution to a stated problem. They also mean that EAs inherit drift and short-sightedness without inheriting the vast populations and timescales that let natural evolution produce complex adaptations. The drift experiment in the companion article shows the effect directly. On 100-bit OneMax with a population of 50 and no mutation, fitness-proportional selection fixed a median of 30 bits at the wrong value over 30 runs.
 
-What happens, then, when the fitness function says something its designer did not mean?
+The fitness function therefore carries the whole statement of the problem. The next section shows what follows when it says something its designer did not mean.
 
 ## A fitness function is a statement of intent
 
@@ -73,9 +75,7 @@ Because the fitness function replaces the environment, an EA optimizes exactly w
 
 These are not failures of evolution. They are fitness functions working as written. The point applies to every optimizer, but it bites EAs especially hard, because they need no model of the problem. Whatever the fitness function does not penalize is permitted. [[surprising-creativity-of-digital-evolution|The surprising creativity of digital evolution]] collects more cases.
 
-**Check your understanding.** A designer wants the all-ones string, but writes the fitness function by mistake to count the adjacent pairs of bits that differ, instead of the bits that are 1. What will a correctly working EA return?
-
-An alternating string, 0101... or 1010..., with the maximum score of $n - 1$ differing pairs. The EA did its job perfectly; the job was misstated. Nothing in the fitness curve signals the mistake, which shows up only when someone looks at the result.
+**Example (a misstated OneMax).** A designer wants the all-ones string, but writes the fitness function by mistake to count the adjacent pairs of bits that differ, instead of the bits that are 1. A correctly working EA then returns an alternating string, 0101... or 1010..., with the maximum score of $n - 1$ differing pairs. A string of $n$ bits has $n - 1$ adjacent pairs, and all of them differ only in those two strings. The all-ones string scores 0. The EA did its job perfectly; the job was misstated. Nothing in the fitness curve signals the mistake, which shows up only when someone looks at the result.
 
 Practical systems acknowledge this. In the ST5 antenna project, the spacecraft's orbit changed during development. The team met the new requirements with "minimal changes" to its evolutionary system, "mostly in the fitness function" (Hornby, Globus, Linden, and Lohn, 2006). The authors of AlphaEvolve name its main limitation as applying only to problems for which an automated evaluator can be written (Novikov and colleagues, 2025). In both cases the evaluator is where the engineering knowledge lives.
 
@@ -91,9 +91,7 @@ Several careful analyses then took individual methods apart:
 - Camacho-Villalón, Dorigo, and Stützle (2019) showed, as described above, that the intelligent water drops algorithm is a particular instantiation of ant colony optimization. They judged its metaphor to be unnecessary and misleading.
 - Camacho-Villalón, Dorigo, and Stützle (2023) decomposed six widely used algorithms into components: the grey wolf, moth-flame, whale, firefly, bat, and antlion optimizers. They matched each component with an equivalent one in particle swarm optimization or evolutionary algorithms, and concluded that the only novelty in the six was terminology derived from the metaphors.
 
-**Check your understanding.** Harmony search turned out to be a special case of evolution strategies. Does that mean it performs badly?
-
-Not necessarily; what the analysis removes is the claim of novelty. Results obtained with harmony search are results for a kind of evolution strategy, and should be compared with that family.
+**Example (what the harmony search analysis shows).** That harmony search is a special case of evolution strategies does not mean that it performs badly. What the analysis removes is the claim of novelty. Results obtained with harmony search are results for a kind of evolution strategy, and should be compared with that family.
 
 Aranha and colleagues (2022) summarized the harm in an open letter signed by many researchers in the field. New terminology for known ideas confuses the literature and makes methods hard to compare. Metaphors are often oversimplified or modified until the mathematical model and the implementation have little to do with the inspiring phenomenon. Experimental comparisons are often against weak or outdated baselines.
 
@@ -112,9 +110,7 @@ A common defense of yet another metaphor-based method invokes the [[no-free-lunc
 
 Camacho-Villalón, Dorigo, and Stützle (2023) call this rationale a wrong understanding of the theorems. Among other things, they note that the methods in question optimize continuous functions, a setting in which the theorems do not hold. Read correctly, the theorems say that performance comes from a match between an algorithm's assumptions and a problem's structure. They do not say that a new algorithm will find unexploited structure, and they give no reason to expect that a new metaphor encodes any.
 
-**Check your understanding.** Does No Free Lunch at least guarantee that a new algorithm beats the established ones on some problems?
-
-Only in a hollow sense. Doing worse on some functions means doing better on others, but nothing says those others matter. In the [[no-free-lunch-theorems|No Free Lunch article]], a hill descender ties with a hill climber over all three-bit functions. On the smooth ones it loses even to a fixed order.
+**Example (the guarantee No Free Lunch does give).** No Free Lunch guarantees that a new algorithm beats the established ones on some problems only in a hollow sense. Doing worse on some functions means doing better on others, but nothing says those others matter. In the [[no-free-lunch-theorems|No Free Lunch article]], a hill descender ties with a hill climber over all three-bit functions. On the smooth ones it loses even to a fixed order.
 
 The constructive reading is the opposite of the defense. An EA works when its representation and operators make good solutions reachable by small, mostly improving steps. That is a statement about the [[fitness-landscapes|fitness landscape]] the operators define. The useful question about any method, evolutionary or not, is what structure it exploits. The benchmarking literature reflects this. The BBOB-2009 comparison ran 31 algorithms on 24 noiseless continuous test functions. Which algorithm was best depended strongly on the number of function evaluations available (Hansen, Auger, Ros, Finck, and Pošík, 2010).
 
@@ -151,7 +147,7 @@ The limit is that a metaphor is a reason to try an idea, not a reason to believe
 
 Natural selection can drive mean fitness to its minimum, and an EA optimizes only because its designer fixes a fitness function, mistakes included. A new metaphor adds vocabulary, not a method. The methods that have earned their place are stated in standard terms, with a trusted evaluator.
 
-The argument kept returning to one claim: an EA works when its operators make good solutions reachable by small, mostly improving steps. What does that mean precisely, and can it be measured? That is the question of the next article, [[fitness-landscapes|fitness landscapes]].
+The argument kept returning to one claim: an EA works when its operators make good solutions reachable by small, mostly improving steps. The next article, [[fitness-landscapes|fitness landscapes]], makes that claim precise. It defines a fitness landscape as the candidates, the moves that connect them and the fitness of each, and it measures the features that make one hard to search: local optima, plateaus, ruggedness and deception.
 
 ## References
 

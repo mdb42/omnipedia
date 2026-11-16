@@ -5,7 +5,7 @@ tags: evolutionary computation, engineering design, evolvable hardware, scheduli
 topic: evolutionary-computing-frontiers
 ---
 
-In March 2006 three small NASA spacecraft were launched carrying an X-band antenna that no engineer had drawn. It was a bent wire of irregular shape, small enough to fit in a cylinder 15 cm across. An [[what-is-evolutionary-computation|evolutionary algorithm]] had found it by searching a space of wire shapes, each one scored by an electromagnetic simulator. The antenna is the best-known evolved artifact in engineering, but it is not the only one. When has evolutionary search produced designs that were built and used, and when is it the right tool for an engineer?
+In March 2006 three small NASA spacecraft were launched carrying an X-band antenna that no engineer had drawn. It was a bent wire of irregular shape, small enough to fit in a cylinder 15 cm across. An [[what-is-evolutionary-computation|evolutionary algorithm]] had found it by searching a space of wire shapes, each one scored by an electromagnetic simulator. The antenna is the best-known evolved artifact in engineering, but it is not the only one. This article records the cases in which evolutionary search produced designs that were built and used, and sets out when it is the right tool for an engineer.
 
 An **evolved design** here means an artifact whose form was chosen by evolutionary search, with every candidate scored by an automatic evaluator: a simulator, a model or a measurement on hardware. The engineers still choose what kind of thing is searched and how it is scored. The previous article, [[evolutionary-robotics|evolutionary robotics]], met this division of labor in robots. The topic's thread, that evolution optimizes what is measured, runs through every case here.
 
@@ -89,9 +89,7 @@ A worked case makes the shape concrete. Take θ = 70° in the high band, where $
 
 These values are computed by `tools/figures/evolved-designs-in-engineering.py`.
 
-**Check your understanding.** The same antenna has a gain of −1.0 dBic at θ = 85°, also in the high band. Is its penalty there larger or smaller than the 20.0 it pays at 70°?
-
-Smaller: it is zero. At θ = 85° the target is −3.0 dBic, and −1.0 dBic is above it. A gain that is a serious violation in the band the mission cares about is free near the horizon.
+**Example (the same gain near the horizon).** A gain of −1.0 dBic at θ = 85°, also in the high band, costs nothing, against the 20.0 it costs at 70°. At θ = 85° the target is −3.0 dBic, and −1.0 dBic is above it, so the first case of the formula applies. A gain that is a serious violation in the band the mission cares about is free near the horizon.
 
 {{figure: st5-penalty.svg | The revised ST5 gain penalty for one sample direction, as a function of the computed gain, for three elevation angles and bands. Notice the three regimes: zero above the 2 dBic target, a slope equal to the weight between the target and the 0 dBic outlier level, and three times that slope below the outlier level. Compare the lines to see how the weight sets how much each direction matters, from 4.0 at θ = 70° in the high band to 0.4 at θ = 15°.}}
 
@@ -107,7 +105,7 @@ That graded shape, like the target and outlier levels of the gain term, encodes 
 
 Was the evolved antenna actually better than a conventional one? The comparison is part of the record. The mission had hired a contractor, who produced a quadrifilar helix antenna. On a spacecraft mock-up, two contractor antennas achieved 38% efficiency, one of each achieved 80%, and two evolved antennas achieved 93%. The evolved antenna needed no phasing circuit. It took about three person-months to design and fabricate, against about five for the conventional one. The authors attribute the speed of the redesign to "minimal changes" to their evolutionary system, "mostly in the fitness function" (Hornby, Globus, Linden, and Lohn, 2006). [[limits-of-the-evolutionary-metaphor|The limits of the evolutionary metaphor]] uses the same project to make that point about where engineering knowledge lives.
 
-Did other evolved designs survive being built?
+The next two cases are evolved designs that were also built and tested.
 
 ## Satellite booms with unusual geometry
 
@@ -136,9 +134,7 @@ Fitness was measured with an analog integrator over five 500 ms bursts of each t
 
 The finished circuit is the reason the experiment is remembered. A search for the largest set of cells that could be clamped to constant values without changing the behavior left a functional core of only 32 of the 100 cells. Some of those 32 had no connected path to the output, yet clamping them degraded performance. They must have influenced the circuit through some route other than the normal wiring, probably the power supply or electromagnetic coupling between neighbors.
 
-**Check your understanding.** The circuit was evolved on one region of one chip, and it experienced a range of only about 10 °C during the run. What would we predict when it is run hotter or colder, or moved elsewhere on the chip?
-
-We would predict trouble, and Thompson found it. The circuit worked perfectly over the temperatures it had experienced during evolution and degraded outside them, at 23.5 °C and 43.0 °C. Moved to a different 10 × 10 region of the same chip, the previously best individual lost about 7% of its fitness. Another individual in the final population was within 0.1% of perfect there, though, and 100 further generations restored perfect behavior. The fitness function never measured robustness to temperature or position, so evolution had no reason to provide it.
+**Example (outside the conditions of evolution).** The circuit was evolved on one region of one chip, and it experienced a range of only about 10 °C during the run. Run hotter or colder, or moved elsewhere on the chip, it performed worse (Thompson, 1997): it worked perfectly over the temperatures it had experienced during evolution and degraded outside them, at 23.5 °C and 43.0 °C. Moved to a different 10 × 10 region of the same chip, the previously best individual lost about 7% of its fitness. Another individual in the final population was within 0.1% of perfect there, though, and 100 further generations restored perfect behavior. The fitness function never measured robustness to temperature or position, so evolution had no reason to provide it.
 
 The paper did not test the circuit on other chips. Thompson proposed evaluating future circuits on about ten chips at different temperatures and supply voltages, so that evolution would be rewarded for robustness. The experiment was a demonstration, not a product, and its lesson cuts both ways. Unconstrained evolution used resources that conventional design rules out, and for the same reason its result was tied to the conditions it was evolved in. [[surprising-creativity-of-digital-evolution|The surprising creativity of digital evolution]] places it among other unexpected evolved solutions.
 
@@ -156,7 +152,7 @@ Napier University in Edinburgh used an evolutionary timetabler developed by its 
 
 Scheduling more generally has a long evolutionary literature, reviewed by Hart, Ross, and Corne (2005). Two cases elsewhere on this site belong here. The course's [[genetic-algorithm-bin-packing|bin-packing assignment]] used a genetic algorithm on a packing problem. AlphaEvolve's most widely reported result is a heuristic for scheduling jobs in Google's data centers. The authors report that it recovers on average 0.7% of fleet-wide compute resources (see [[alphaevolve-llm-guided-evolution|AlphaEvolve and LLM-guided evolution]]).
 
-So far the evaluators were cheap enough to call thousands of times. What happens when each evaluation is a large flow simulation?
+So far the evaluators were cheap enough to call thousands of times. In the next case each evaluation is a large flow simulation, and parallel computers pay for it.
 
 ## Wings and compressor blades
 
@@ -172,7 +168,7 @@ Oyama, Liou, and Obayashi (2004) redesigned NASA rotor 67, a transonic axial com
 
 Both studies report computed results: the improvements are those predicted by the flow solvers. They show that evolutionary search can drive high-fidelity solvers on realistic design problems when enough parallel computation is available. The [[multi-objective-evolutionary-algorithms|multi-objective evolutionary algorithms]] used in such work give designers a set of trade-offs to choose from rather than a single answer.
 
-Five cases, each a success on its own terms. Does that make evolution the engineer's default optimizer?
+Five cases, each a success on its own terms. They do not make evolution the engineer's default optimizer, for the reasons the next section gives.
 
 ## Where evolutionary methods are and are not the tool of choice
 
@@ -204,7 +200,7 @@ They also parallelize trivially, as [[master-slave-parallel-evaluation|master-sl
 
 ### A budget experiment
 
-How much does the budget matter? A small experiment, `tools/experiments/evolution/budget_bo_vs_es.py` in the site repository, makes the trade-off visible. Three methods minimize two functions of five variables on $[-5, 5]^5$. Both are shifted so that the minimum, 0, is at $s = (1.3, -0.7, 2.1, -1.9, 0.4)$. Write $z = x - s$ for the offset from the minimum. Then:
+A small experiment, `tools/experiments/evolution/budget_bo_vs_es.py` in the site repository, shows how much the budget matters. Three methods minimize two functions of five variables on $[-5, 5]^5$. Both are shifted so that the minimum, 0, is at $s = (1.3, -0.7, 2.1, -1.9, 0.4)$. Write $z = x - s$ for the offset from the minimum. Then:
 
 - the **ellipsoid** $\sum_{i=1}^{5} 10^{(i-1)/2} z_i^2$ is smooth and unimodal, with weights differing by a factor of 100;
 - **Rastrigin's function** $50 + \sum_{i=1}^{5} (z_i^2 - 10\cos 2\pi z_i)$ has a regular grid of local minima.
@@ -212,14 +208,12 @@ How much does the budget matter? A small experiment, `tools/experiments/evolutio
 The three methods are:
 
 - random search;
-- a (1+1) [[evolution-strategies|evolution strategy]] whose step size grows by a factor $e^{1/3}$ after each success and shrinks by $e^{-1/12}$ after each failure, which holds the success rate near one fifth (see [[one-fifth-success-rule|the one-fifth success rule]]);
+- a (1+1) [[evolution-strategies|evolution strategy]] whose step size grows by a factor $e^{1/3}$ after each success and shrinks by $e^{-1/12}$ after each failure, which holds the success rate near one fifth: with success rate $p$, the logarithm of the step size changes on average by $p/3 - (1 - p)/12$ per step, which is zero exactly when $4p = 1 - p$, that is $p = 1/5$. That makes one fifth the balance point. The step size is drawn toward it when larger steps succeed less often: a step size whose success rate is above one fifth then grows, and one below it shrinks. This page does not show that premise for its two test functions. [[one-fifth-success-rule|The one-fifth success rule]] cites it for the sphere model, where the success probability $1 - \Phi(\sigma^*/2)$ falls as the normalized step size $\sigma^*$ grows;
 - Bayesian optimization with a Gaussian process (an isotropic Matérn-5/2 kernel whose length scale is chosen by marginal likelihood) and expected improvement, starting from 5 random points.
 
 The script specifies every detail. Each method had 30 seeded runs.
 
-**Check your understanding.** Before reading the table, predict the order of the three methods on the ellipsoid after 100 evaluations, and whether the order should be the same on Rastrigin's function.
-
-On the ellipsoid, a smooth bowl that a Gaussian process models well, the order is Bayesian optimization, the evolution strategy, then random search. On Rastrigin's function the local minima make the model's job harder, and at 100 evaluations its lead has all but disappeared. The table gives the best value found, median [Q1, Q3]:
+**Example (the order after 100 evaluations).** On the ellipsoid, a smooth bowl that a Gaussian process models well, the order after 100 evaluations is Bayesian optimization, the evolution strategy, then random search (medians 0.716, 8.05 and 85.6). On Rastrigin's function, whose local minima make the model's job harder, Bayesian optimization's lead over the evolution strategy has all but disappeared at 100 evaluations (medians 19.8 and 19.5, with nearly the same interquartile ranges), and random search is still last (38.9). The table gives the best value found, median [Q1, Q3]:
 
 | Function | Method | After 25 | After 50 | After 100 | After 200 |
 |---|---|---|---|---|---|
@@ -247,7 +241,7 @@ These are our observations on two toy functions in five dimensions, with a simpl
 
 Evolved designs have been built and used: the ST5 antenna flew, and Keane's booms held up as scale models. In each case the engineers chose the representation and wrote the requirements into the fitness function, and evolution searched inside those choices. Evolution is the right tool when an evaluator is trusted, gradients are unhelpful, and evaluations can be spent by the thousand. When evaluations are scarce, our budget experiment put Bayesian optimization ahead on a smooth problem.
 
-Thompson's circuit left a harder lesson. It used physics no one had asked it to use, and it failed where its fitness had never looked. How often does evolution find solutions its designers did not intend? The next article, [[surprising-creativity-of-digital-evolution|the surprising creativity of digital evolution]], collects the cases.
+Thompson's circuit left a harder lesson. It used physics no one had asked it to use, and it failed where its fitness had never looked. Evolution finds solutions its designers did not intend often enough to fill a collection, and the next article, [[surprising-creativity-of-digital-evolution|the surprising creativity of digital evolution]], goes through its cases.
 
 ## References
 

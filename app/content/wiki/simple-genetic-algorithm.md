@@ -5,9 +5,9 @@ tags: evolutionary computation, genetic algorithms, selection, crossover, algori
 topic: genetic-algorithms
 ---
 
-Take four strings of five bits each, read each string as an unsigned integer $x$ between 0 and 31, and score it by $f(x) = x^2$. The best string, 11111, is obvious to a person. But suppose the scoring function were a black box that returns a number and nothing else. How could a procedure find good strings using only the scores, and how reliably would it find the best one?
+Take four strings of five bits each, read each string as an unsigned integer $x$ between 0 and 31, and score it by $f(x) = x^2$. The best string, 11111, is obvious to a person. But suppose the scoring function were a black box that returns a number and nothing else. How could a procedure find good strings using only the scores?
 
-A **genetic algorithm** (GA) answers by imitating a population under natural selection. Strings with higher scores get more copies in the next generation. The copies are paired and recombined by swapping pieces, and a few bits are flipped at random. Nothing in the procedure uses the formula $x^2$; it uses only the scores. The version that textbooks call the **simple genetic algorithm** (SGA), or the canonical GA, is the reference point for everything else in this topic, and the later articles of the unit build on the specification given here.
+A **genetic algorithm** (GA) answers by imitating a population under natural selection. Strings with higher scores get more copies in the next generation. The copies are paired and recombined by swapping pieces, and a few bits are flipped at random. Nothing in the procedure uses the formula $x^2$; it uses only the scores. The version that textbooks call the **simple genetic algorithm** (SGA), or the canonical GA, is the reference point for everything else in this topic, and the later articles of the unit build on the specification given here. How reliably it finds the best string is measured below: with a population of four on this problem, 9 of 30 seeded runs reached 11111.
 
 First we see where the SGA comes from and list its five design choices. Then we specify every detail of the algorithm and work one generation of Goldberg's (1989, ch. 1) $x^2$ example by hand. Next we follow a seeded run until it converges, and look at the parameter settings early researchers recommended. Finally we measure where the algorithm falls short on OneMax and see which later variants answer each shortfall. The article assumes [[what-is-evolutionary-computation|the evolutionary algorithm loop]], which the SGA instantiates.
 
@@ -31,7 +31,7 @@ Eiben and Smith (2015, ch. 6) summarize the SGA in five design choices:
 | Mutation | Bit flip, each bit independently with probability $p_m$ |
 | Survivor selection | Generational: the offspring replace the whole population |
 
-A table of five choices still leaves room for two programs to behave differently. What exactly does each step do?
+A table of five choices still leaves room for two programs to behave differently. The next section fixes exactly what each step does.
 
 ## The algorithm in full
 
@@ -103,11 +103,9 @@ A spin draws $u$ uniformly from $[0, 1)$, sets $r = 1170\,u$, and selects the st
 
 Suppose the four spins select strings 1, 2, 2 and 4, as in the example, so the pool is 01101, 11000, 11000, 10011. String 2 receives two copies, close to its expected 1.97. String 3, with an expectation of 0.22, receives none.
 
-Is two copies of the best string what we should expect every time? The expected copies are only averages. Since the four spins are independent, the number of copies string $i$ receives is binomial, with 4 trials and success probability $p_i$.
+Two copies of the best string is the most likely outcome, not a certain one. The expected copies are only averages. Since the four spins are independent, the number of copies string $i$ receives is binomial, with 4 trials and success probability $p_i$: it receives exactly $c$ copies with probability $\binom{4}{c} p_i^c (1 - p_i)^{4 - c}$.
 
-**Check your understanding.** The best string, 11000, has $p_2 = 0.4923$. In what share of generations do all four spins miss it?
-
-The chance that one spin misses is $1 - 0.4923$, so all four miss with probability $(1 - 0.4923)^4 = 0.066$. The full distribution is in the table:
+**Example (all four spins miss the best string).** The best string, 11000, receives no copy in 6.6 percent of generations. It has $p_2 = 0.4923$, so the chance that one spin misses it is $1 - 0.4923$, and all four miss with probability $(1 - 0.4923)^4 = 0.066$. The full distribution is in the table:
 
 | String | $p_i$ | 0 copies | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|---|---|
@@ -127,11 +125,9 @@ The chance that one spin misses is $1 - 0.4923$, so all four miss with probabili
 
 Bit by bit, the first child takes positions 1 to 4 of its first parent and position 5 of its second: 0110 from 01101 and 0 from 11000, giving 01100. The second child takes the complementary pieces, 1100 from 11000 and 1 from 01101, giving 11001. A cut at site $k$ always produces two children that between them hold exactly the bits of the two parents, position by position.
 
-**Check your understanding.** Could the second pair, 11000 and 10011, produce the optimum 11111 by crossing at some other site?
+**Example (a bit value neither parent carries).** The second pair, 11000 and 10011, cannot produce the optimum 11111 at any crossover site. Both parents have a 0 in position 3, and crossover only rearranges the parents' bits position by position. Every child of this pair has a 0 there, whatever the site. Only mutation can put a 1 in a position where neither parent has one. The seeded run below shows what that means for a whole population.
 
-No. Both parents have a 0 in position 3, and crossover only rearranges the parents' bits position by position. Every child of this pair has a 0 there, whatever the site. Only mutation can put a 1 in a position where neither parent has one. The seeded run below shows what that means for a whole population.
-
-**Mutation.** With $p_m = 0.001$ and 20 bits in the population, the expected number of flips is $20 \times 0.001 = 0.02$. The probability that no bit flips is $0.999^{20} = 0.980$, so mutation leaves all four children alone.
+**Mutation.** With $p_m = 0.001$ and 20 bits in the population, the expected number of flips is $20 \times 0.001 = 0.02$. The probability that no bit flips is $0.999^{20} = 0.980$. In this generation, as in 98 percent of generations, no bit flips, and mutation leaves all four children alone.
 
 **The result.** In one generation the total fitness has risen from 1,170 to 1,754, the mean from 292.5 to 438.5, and the maximum from 576 to 729. Two of the children, 11001 and 11011, are better than any parent. Crossover combined the leading 11 of 11000 with the trailing ones of 01101 and 10011, which no single parent had together. The [[schema-theorem|schema theorem]] article follows three patterns of bits, such as "first bit 1", through this same generation and compares their counts with what the theorem predicts.
 
@@ -139,7 +135,7 @@ The demo below runs the same algorithm. It starts from Goldberg's four strings, 
 
 {{demo: sga-x2 | One generation at a time of the simple GA on $f(x) = x^2$ over 5-bit strings. Raise the mutation rate or choose a larger population to see how often the optimum 11111 is found, and watch how quickly a population of four loses a bit value for good.}}
 
-One good generation does not say where the run ends. What happens when the algorithm keeps going?
+One good generation does not say where the run ends. The next section follows a run until it converges.
 
 ## A seeded run
 
@@ -155,11 +151,11 @@ The same problem run to completion shows the other side of the algorithm. With $
 
 In generation 1 the only string ending in 1 is 11001. Its selection probability is $625 / 2677 = 0.233$. So the chance that four spins all miss it is $(1 - 0.233)^4 = 0.345$, and in this run they did. From generation 2 onward no string has a 1 in the last position. As the second pair in the hand-worked generation showed, crossover cannot create a bit value that no parent carries. The optimum 11111 can now be reached only by mutation.
 
-In generation 3, crossover of 10110 and 11100 at site 2 produced 11110 ($x = 30$), and by generation 6 every string was a copy of it. The run then stayed at 900 until the twentieth generation. The only mutation in that time came in generation 18, when a flip of the first bit produced 01110 (196), which selection removed in the next generation. With $p_m = 0.001$, the chance that a given bit position is flipped in at least one of four strings in a generation is about 0.004.
+In generation 3, crossover of 10110 and 11100 at site 2 produced 11110 ($x = 30$), and by generation 6 every string was a copy of it. The run then stayed at 900 until the twentieth generation. The only mutation in that time came in generation 18, when a flip of the first bit produced 01110 (196), which selection removed in the next generation. With $p_m = 0.001$, the chance that a given bit position is flipped in at least one of four strings in a generation is $1 - 0.999^4$, about 0.004.
 
-This is **premature convergence**: the population has lost the diversity it needs before reaching the optimum. A population of four is unrealistically small, but it shows the mechanism clearly. Over 30 seeds (0 to 29) with 50 generations, the $N = 4$ algorithm found 11111 in 9 runs. With $N = 20$ it found it in 29 runs, but this says little. Each random 5-bit string is 11111 with probability $1/32$, so a population of 20 contains the optimum from the start in almost half of all runs. Problems where a GA earns its keep are much larger than this one. The causes and remedies of premature convergence are the subject of [[selection-pressure-and-premature-convergence|selection pressure and premature convergence]].
+This is **premature convergence**: the population has lost the diversity it needs before reaching the optimum. A population of four is unrealistically small, but it shows the mechanism clearly. Over 30 seeds (0 to 29) with 50 generations, the $N = 4$ algorithm found 11111 in 9 runs. With $N = 20$ it found it in 29 runs, but this says little. Each random 5-bit string is 11111 with probability $1/32$, so a population of 20 contains the optimum from the start with probability $1 - (31/32)^{20} = 0.470$, almost half of all runs. Problems where a GA earns its keep are much larger than this one. The causes and remedies of premature convergence are the subject of [[selection-pressure-and-premature-convergence|selection pressure and premature convergence]].
 
-The run used $p_m = 0.001$ and $p_c = 1.0$. Where do such numbers come from?
+The run used $p_m = 0.001$ and $p_c = 1.0$. Such numbers come from the early parameter studies described next.
 
 ## Classic parameter settings
 
@@ -171,9 +167,9 @@ The SGA has three numerical parameters, $N$, $p_c$ and $p_m$, and early work spe
 - **Grefenstette, offline performance** (the average of the best values so far): the best setting used a population of 80, crossover probability 0.45 and mutation probability 0.01, without elitism.
 - **Schaffer, Caruana, Eshelman and Das (1989)** ran a large factorial experiment on a wider set of functions. They found interactions between the three parameters: small populations were sensitive to the mutation rate and much less to the crossover rate. The settings usually quoted from their study are a population of 20 to 30, crossover probability 0.75 to 0.95 and mutation probability 0.005 to 0.01.
 
-These settings are still quoted as defaults, but they disagree with one another. Each was found for particular test functions, particular performance measures and particular variants of the algorithm. Grefenstette's two best settings differ by a factor of two in crossover rate because they optimize different measures. Mills, Filliben and Haines (2015) summarize the later literature as having reached no general agreement. Eiben and Smith (2015, ch. 7) treat parameter tuning as a problem to be solved for each application, with its own methods, rather than one with a universal answer. A common modern default for mutation is one flip per string on average ($p_m = 1/L$). It is close to Schaffer and colleagues' range for strings of about 100 to 200 bits.
+These settings are still quoted as defaults, but they disagree with one another. Each was found for particular test functions, particular performance measures and particular variants of the algorithm. Grefenstette's two best settings differ by a factor of two in crossover rate because they optimize different measures. Mills, Filliben and Haines (2015) summarize the later literature as having reached no general agreement. Eiben and Smith (2015, ch. 7) treat parameter tuning as a problem to be solved for each application, with its own methods, rather than one with a universal answer. A common modern default for mutation is one flip per string on average ($p_m = 1/L$). It falls in Schaffer and colleagues' range for strings of 100 to 200 bits, where $1/L$ runs from 0.01 down to 0.005.
 
-Good parameters cannot fix a design flaw, though. Which of the SGA's choices cost it the most?
+Good parameters cannot fix a design flaw, though. The next section measures which of the SGA's choices cost it the most.
 
 ## What the SGA does well and badly
 
@@ -181,9 +177,7 @@ The SGA's strengths come from its simplicity. It needs only a way to encode cand
 
 Its weaknesses come from two of its choices: fitness-proportional selection and full generational replacement. The script measures them on **OneMax**, the problem whose fitness is the number of ones in the string. The settings are $L = 100$, $N = 50$, $p_c = 0.6$ and 200 generations, with 30 seeds for each setting. One setting adds 100 to every fitness value, a change that alters no comparison between strings.
 
-**Check your understanding.** Before reading the table, predict the effect of adding 100 to every fitness value. Should the results change at all, and if so, in which direction?
-
-They get worse. Without elitism at $p_m = 0.001$, the median best-ever string fell from 74 ones to 67. The table reports medians, with the interquartile range in brackets, and the rest of this section explains why.
+**Example (adding a constant to fitness).** Adding 100 to every fitness value makes the results worse, although no comparison between strings changes. Without elitism at $p_m = 0.001$, the median best-ever string fell from 74 ones to 67. The table reports medians, with the interquartile range in brackets, and the rest of this section explains why.
 
 | $p_m$ | Fitness used | Elitism | Best ever | Best in final population | Runs that lost their best |
 |---|---|---|---|---|---|
@@ -202,13 +196,13 @@ Three weaknesses show in these numbers, and the figure follows the $p_m = 0.01$ 
 
 On OneMax the ratio has a simple reading. In the final generation of a typical plain run, the best string has about 70 ones and the population mean is about 62. So the best expects $70/62 \approx 1.13$ copies, only slightly more than an average string. Mutation pulls the other way. A string with $k$ ones loses on average $p_m k$ ones and gains $p_m (L - k)$. For a string at the mean that is a net change of $0.01 \times (38 - 62) = -0.24$ ones per generation. Selection that barely favors the best string can only just offset that loss, and the population stalls where the two balance. Selection then barely distinguishes good strings from average ones. After 10,000 evaluations, no run without elitism had found a string with more than 82 ones. Eiben and Smith (2015, ch. 5) describe this loss of selection pressure as a known drawback of fitness-proportional selection.
 
-**Results depend on how fitness is expressed.** This is the answer to the prediction above. Adding 100 to every fitness value changes no comparison between strings, but it shrinks the ratio $f_{\max} / \bar{f}$ further (a median of 1.02 for $p_m = 0.001$). The median best-ever result fell from 74 to 67. The algorithm is not invariant to translating the fitness function. So the choice of transformation for a minimization problem, such as $1/(1 + f)$, quietly sets the selection pressure. Rank-based and tournament selection depend only on the order of fitness values, which removes this problem.
+**Results depend on how fitness is expressed.** This is the reason for the example above. Adding 100 to every fitness value changes no comparison between strings, but it shrinks the ratio $f_{\max} / \bar{f}$ further (a median of 1.02 for $p_m = 0.001$). The median best-ever result fell from 74 to 67. The algorithm is not invariant to translating the fitness function. So the choice of transformation for a minimization problem, such as $1/(1 + f)$, quietly sets the selection pressure. Rank-based and tournament selection depend only on the order of fitness values, which removes this problem.
 
-**The best string is lost.** With generational replacement, the best string survives only if selection copies it and crossover and mutation leave it intact. In 25 to 30 of every 30 runs without elitism, the final population was worse than the best string seen earlier. Keeping the best string is the elitist variant used by De Jong and by Grefenstette's online setting. It raised the median final result from 72 to 87 for $p_m = 0.001$. It has a cost in other settings: an elite that is never displaced can pull the whole population toward a local optimum.
+**The best string is lost.** With generational replacement, the best string survives only if selection copies it and crossover and mutation leave it intact. In 25 to 30 of every 30 runs without elitism, the final population was worse than the best string seen earlier. Keeping the best string is the elitist variant used by De Jong and by Grefenstette's online setting. It raised the median final result from 72 to 87 for $p_m = 0.001$. It has a cost in other settings: an elite that is never displaced keeps reproducing, which adds selection pressure and can pull the whole population toward a local optimum ([[selection-pressure-and-premature-convergence|selection pressure and premature convergence]] discusses that pressure).
 
 The SGA was also slow on this problem. A population of 50 run for 200 generations spends 10,000 evaluations, and even with elitism no run reached the optimum of 100; the best reached 95. OneMax is easy for simpler methods, as the measurements in [[what-is-evolutionary-computation|the evolutionary algorithm loop]] show for a single-string $(1+1)$ evolutionary algorithm. The SGA's population, crossover and weak selection buy robustness on rugged problems, not speed on smooth ones. Its bit-string representation adds a further weakness when the variables are real numbers, discussed in [[binary-encoding-and-gray-codes|binary encoding and Gray codes]].
 
-Each weakness points at one component. What did later genetic algorithms change?
+Each weakness points at one component, and later genetic algorithms changed those components.
 
 ## Later variants
 
@@ -226,7 +220,7 @@ The course's own binary GA combined the SGA's roulette wheel with two-point cros
 
 The SGA is five choices: bit strings, a roulette wheel, one-point crossover, bit-flip mutation and full replacement. On Goldberg's $x^2$ example one generation raised the mean fitness from 292.5 to 438.5, because crossover joined pieces that no single parent held. The same example run longer lost a bit value in generation 2 and settled on 11110, one mutation away from the optimum it could no longer reach by crossover. On OneMax, three weaknesses showed. Selection pressure faded as fitness values drew together, results changed when a constant was added to fitness, and without elitism the best string was routinely lost.
 
-Every candidate in this article was a string of bits, and the strings meant integers. Most practical problems have real-valued variables instead. How should a real number be written as bits, and does the choice of code change what the GA can find? That is the subject of [[binary-encoding-and-gray-codes|binary encoding and Gray codes]].
+Every candidate in this article was a string of bits, and the strings meant integers. Most practical problems have real-valued variables instead. [[binary-encoding-and-gray-codes|Binary encoding and Gray codes]] sets out how a real number is written as bits, and shows that the choice of code changes which candidates a single mutation can reach.
 
 ## References
 

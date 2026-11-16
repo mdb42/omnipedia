@@ -5,9 +5,9 @@ tags: evolutionary computation, local search, optimization, simulated annealing,
 topic: local-search
 ---
 
-Start a [[hill-climbing|hill climber]] with the 2-opt neighborhood from a random tour of the 100 cities in the TSPLIB instance kroA100. It stops after about a hundred moves, at a tour roughly 7% longer than the optimum. Nothing in the neighborhood of that tour is shorter. Every way out goes uphill first, through longer tours, and a hill climber never takes such a step. How should a search decide when to accept a worse state, or when to abandon the current state altogether?
+Start a [[hill-climbing|hill climber]] with the 2-opt neighborhood from a random tour of the 100 cities in the TSPLIB instance kroA100. It stops after about a hundred moves, at a tour roughly 7% longer than the optimum. Nothing in the neighborhood of that tour is shorter. Every way out goes uphill first, through longer tours, and a hill climber never takes such a step. To do better, a search must sometimes accept a worse state, or abandon the current state altogether, and it needs a rule for deciding when.
 
-The methods in this article are different answers to that one question. Each is a rule, layered on top of local search, for leaving a local optimum without losing the best state found. Such general strategies for guiding a heuristic are called **metaheuristics**, a term Glover (1986) introduced along with tabu search. There are four broad answers for a single search:
+The methods in this article are different rules of that kind. Each is, layered on top of local search, for leaving a local optimum without losing the best state found. Such general strategies for guiding a heuristic are called **metaheuristics**, a term Glover (1986) introduced along with tabu search. There are four broad answers for a single search:
 
 - start again somewhere else (**random restarts**);
 - accept worse moves at random, less and less often over time (**simulated annealing**);
@@ -51,13 +51,17 @@ $$k \ge \frac{\ln(1 - c)}{\ln(1 - p)}.$$
 
 $$\mathbb{E}[\text{climbs}] = \sum_{k=1}^{\infty} k\,(1 - p)^{k-1} p = \frac{1}{p},$$
 
-using $\sum_{k \ge 1} k q^{k-1} = 1/(1 - q)^2$ with $q = 1 - p$. Of these climbs, on average $1/p - 1 = (1 - p)/p$ fail before the one that succeeds. Let $c_f$ be the average cost in evaluations of a failed climb and $c_s$ that of a successful one. The expected cost of finding the optimum is
+using $\sum_{k \ge 1} k q^{k-1} = 1/(1 - q)^2$ with $q = 1 - p$. That sum comes from the geometric series. Write $S = \sum_{k \ge 1} k q^{k-1} = 1 + 2q + 3q^2 + \cdots$. Then $qS = q + 2q^2 + \cdots$, and subtracting term by term,
+
+$$S - qS = 1 + q + q^2 + \cdots = \frac{1}{1 - q}, \qquad\text{so}\qquad S = \frac{1}{(1 - q)^2} = \frac{1}{p^2}.$$
+
+The mean is $p \cdot S = p / p^2 = 1/p$.
+
+Of these climbs, on average $1/p - 1 = (1 - p)/p$ fail before the one that succeeds. Let $c_f$ be the average cost in evaluations of a failed climb and $c_s$ that of a successful one. A trial consists of some number $j$ of failed climbs followed by one successful climb. Given $j$, its expected cost is $j\,c_f + c_s$, because each failed climb costs $c_f$ on average whatever the others did. Averaging over $j$, whose mean is $(1 - p)/p$, the expected cost of finding the optimum is
 
 $$\mathbb{E}[\text{cost}] = c_s + \frac{1 - p}{p}\, c_f.$$
 
-**Check your understanding.** On 8-queens, sideways moves raise the success rate of a single climb from 14% to 94%. Do they make a solution much cheaper to find by restarting?
-
-They do not. Without sideways moves, $p = 0.1402$, so about 7.1 climbs are needed on average. The expected number of moves is $4.09 + (0.8598 / 0.1402) \times 3.05 \approx 22.8$. With sideways moves, $p = 0.9428$, and the expected number of moves is $19.16 + (0.0572 / 0.9428) \times 60.68 \approx 22.8$ as well. The two strategies cost about the same. Sideways moves buy fewer restarts with longer climbs.
+**Example (sideways moves and restarts on 8-queens).** On 8-queens, sideways moves raise the success rate of a single climb from 14% to 94%, but they do not make a solution cheaper to find by restarting. Without sideways moves, $p = 0.1402$, so about $1/0.1402 \approx 7.1$ climbs are needed on average. The expected number of moves is $4.09 + (0.8598 / 0.1402) \times 3.05 \approx 22.8$. With sideways moves, $p = 0.9428$, and the expected number of moves is $19.16 + (0.0572 / 0.9428) \times 60.68 \approx 22.8$ as well. The two strategies cost about the same. Sideways moves buy fewer restarts with longer climbs.
 
 The success formula can be checked directly. The 8-queens experiment ran 10,000 restart trials for each setting. Each trial climbed from fresh random boards until one climb succeeded, and recorded how many climbs it took. Without sideways moves:
 
@@ -84,7 +88,7 @@ What sets $p$? It is the fraction of the search space inside the basin of attrac
 | 8 | 931 | 0.0079 | 127.0 | 2.6 | 7,512 |
 | 15 | 3,813 | 0.0007 | 1,337.5 | 1.6 | 56,182 |
 
-As epistasis grows, the basin of the global optimum shrinks, the climbs get shorter, and the number of restarts needed grows quickly. On these small instances restarts are still effective. With $K = 4$, random restarts need about 2,300 evaluations on average. The $(1+1)$ EA in [[fitness-landscapes|fitness landscapes]] found the optimum of the same instance in only 10 of 30 runs within 20,000 evaluations.
+On these five instances, as epistasis grows, the basin of the global optimum shrinks, the climbs get shorter, and the number of restarts needed grows quickly. The table is a measurement on one random instance per value of $K$, not a general law. On these small instances restarts are still effective. With $K = 4$, random restarts need about 2,300 evaluations on average. The $(1+1)$ EA in [[fitness-landscapes|fitness landscapes]] found the optimum of the same instance in only 10 of 30 runs within 20,000 evaluations.
 
 Restarts become less useful as problems grow. Each climb is an independent sample from the distribution of local optima, so restarts can only find what that distribution puts some weight on. Lourenço, Martin, and Stützle (2003) point out what happens to that distribution on large instances. Empirical studies and general arguments indicate that the costs of local optima found from random starts have a mean a fixed percentage above the optimum. Their distribution also becomes more and more sharply peaked around that mean as the instance grows. Independent sampling then almost never reaches the lower tail, where the good solutions are.
 
@@ -113,9 +117,7 @@ At high temperature nearly every move is accepted, and the search is close to a 
 | 50 | $1.93 \times 10^{-22}$ | 0.00674 | 0.607 | 0.951 |
 | 200 | $1.38 \times 10^{-87}$ | $2.06 \times 10^{-9}$ | 0.135 | 0.819 |
 
-**Check your understanding.** Which is accepted more often: a move that worsens the cost by 10 at $T = 10$, or one that worsens it by 50 at $T = 100$?
-
-The second, 0.607 against 0.368. What matters is the ratio $\Delta / T$, which is 1 for the first move and 0.5 for the second.
+**Example (the ratio decides).** A move that worsens the cost by 50 at $T = 100$ is accepted more often than one that worsens it by 10 at $T = 10$: 0.607 against 0.368. What matters is the ratio $\Delta / T$, which is 0.5 for the first move and 1 for the second.
 
 Two general points follow. First, the temperature has the same units as the cost, and only $\Delta / T$ matters. A move is accepted about half the time when $\Delta \approx 0.69\,T$, since $e^{-0.69} \approx 0.5$. Second, at every temperature, small worsening moves are accepted far more readily than large ones. So annealing climbs out of shallow valleys long before it climbs out of deep ones.
 
@@ -131,20 +133,30 @@ $$\pi_T(x) = \frac{e^{f(x)/T}}{\sum_{z} e^{f(z)/T}},$$
 
 the maximization version of the $e^{-E/kT}$ of Metropolis and colleagues.
 
-Here is the plan of the argument. If the probability of stepping from $x$ to $y$ equals the probability of stepping back, for every pair of neighbors, the distribution over states cannot change. So it is enough to check that pairwise balance for $\pi_T$.
+Here is the plan of the argument. Suppose the chain is in the distribution $\pi_T$. If, for every pair of states, the probability of being at $x$ and stepping to $y$ equals the probability of being at $y$ and stepping to $x$, then every state gains exactly as much probability in one step as it loses, so the distribution cannot change. It is enough to check that pairwise balance for neighbors. For two states that are not neighbors both sides are zero.
 
 **The formal version.** Let $y$ be a neighbor of $x$ with $f(y) < f(x)$.
 
 - The probability of being at $x$ and moving to $y$ in one step is $\pi_T(x) \cdot \tfrac{1}{2} \cdot e^{-(f(x) - f(y))/T}$.
 - The probability of being at $y$ and moving to $x$ is $\pi_T(y) \cdot \tfrac{1}{2} \cdot 1$, since a rise is always accepted.
 
-Substituting $\pi_T$, both equal $\tfrac{1}{2} e^{f(y)/T} / \sum_z e^{f(z)/T}$. When the flow in each direction between every pair of neighbors is equal (the **detailed balance** condition), the total flow into each state equals the flow out. So $\pi_T$ does not change from one step to the next: it is the chain's stationary distribution. The chain can reach every state, and it can stay put (at the ends, and whenever a fall is refused). So it converges to $\pi_T$ from any start.
+Write $Z = \sum_z e^{f(z)/T}$ and substitute $\pi_T$. The first is
+
+$$\frac{e^{f(x)/T}}{Z} \cdot \frac{1}{2} \cdot e^{-(f(x) - f(y))/T} = \frac{1}{2} \cdot \frac{e^{f(y)/T}}{Z},$$
+
+because the exponents add to $f(x)/T - f(x)/T + f(y)/T$. The second is $\tfrac{1}{2} e^{f(y)/T} / Z$ directly. The two are equal. Two neighbors of equal height, as on the shoulder and the flat maximum, balance as well: each move is accepted with probability 1, and $\pi_T(x) = \pi_T(y)$.
+
+Write $P(x, y)$ for the probability of stepping from $x$ to $y$, with $P(y, y)$ the probability of staying at $y$. Equal flow in each direction between every pair of states, $\pi_T(x) P(x, y) = \pi_T(y) P(y, x)$, is the **detailed balance** condition. Summing it over $x$ gives the probability of being at $y$ after one step:
+
+$$\sum_x \pi_T(x)\, P(x, y) = \sum_x \pi_T(y)\, P(y, x) = \pi_T(y),$$
+
+since the probabilities of leaving $y$ or staying there sum to 1. So $\pi_T$ does not change from one step to the next: it is the chain's stationary distribution.
+
+Convergence to $\pi_T$ from any start needs two more properties. The chain can reach every state from every other (it is irreducible), since every step to a neighbor has positive probability. It can also stay put: at $x = 0$ a proposal off the end is refused with probability $\tfrac{1}{2}$, so $P(0, 0) > 0$. That one state makes the whole chain aperiodic. Any state can go to $0$, stay there for one step or not, and come back, so it can return to itself in two numbers of steps that differ by one. A finite chain with both properties has exactly one stationary distribution and approaches it from any start. That is the standard convergence theorem for Markov chains, which [[pagerank|PageRank]] states and uses, and it is cited here, not proved. The script checks the conclusion on this chain. At $T = 2$, after $2^{20}$ steps the distribution from each of the starts $x = 0$, 8 and 60 agrees with $\pi_T$ to within $10^{-9}$ at every state.
 
 The Boltzmann distribution makes the role of the temperature exact. The higher a state, the more weight it gets, and lowering $T$ sharpens the preference.
 
-**Check your understanding.** At $T = 5$, which holds more probability: the single global maximum at height 21, or the flat maximum, six states at height 18?
-
-The flat maximum, 0.1907 against 0.0579. At high temperature, six states three units lower outweigh one state at the top. The table shows how cooling reverses that:
+**Example (six lower states outweigh the top).** At $T = 5$, the flat maximum, six states at height 18, holds more probability than the single global maximum at height 21: 0.1907 against 0.0579. At high temperature, six states three units lower outweigh one state at the top. The table shows how cooling reverses that:
 
 | Temperature | $\pi_T(36)$ | $\pi_T(35) + \pi_T(36) + \pi_T(37)$ | Flat maximum, $x = 45$ to 50 | Local maximum, $x = 8$ |
 |---|---|---|---|---|
@@ -161,7 +173,7 @@ The catch is time. At low temperature the chain needs a very long time to reach 
 
 ### Cooling schedules
 
-How fast should the temperature fall? The most common schedule in practice is **geometric**: $T_{k+1} = \alpha T_k$ for a constant $\alpha$ slightly below 1. The experiment below cools geometrically from $T_0 = 100$ to $T = 1$ over the whole run. For 2 million steps that means $\alpha = 0.01^{1/2{,}000{,}000} \approx 0.9999977$.
+The remaining choice is how fast the temperature falls. The most common schedule in practice is **geometric**: $T_{k+1} = \alpha T_k$ for a constant $\alpha$ slightly below 1. The experiment below cools geometrically from $T_0 = 100$ to $T = 1$ over the whole run. For 2 million steps that means $\alpha = 0.01^{1/2{,}000{,}000} \approx 0.9999977$.
 
 The figure below follows one of those runs on kroA100 (seed 0 of the experiment later in this article) through its 2 million steps. It found a tour of length 21,431, 0.70% above the optimum.
 
@@ -191,9 +203,9 @@ Take a local minimum $s$ that is not global. Its **depth** is the smallest $d > 
 
 $$\sum_{k=1}^{\infty} e^{-d^* / T_k} = \infty.$$
 
-For the logarithmic schedule, $e^{-d^* \log(k+1)/c} = (k+1)^{-d^*/c}$, and this series diverges exactly when $d^*/c \le 1$. Annealing with $T_k = c/\log(k+1)$ therefore converges if and only if $c \ge d^*$.
+For the logarithmic schedule, $e^{-d^* \log(k+1)/c} = (k+1)^{-d^*/c}$, and this series diverges exactly when $d^*/c \le 1$: a series $\sum_k k^{-s}$ diverges for $s \le 1$ and converges for $s > 1$. Annealing with $T_k = c/\log(k+1)$ therefore converges if and only if $c \ge d^*$.
 
-The theorem guarantees convergence, not speed, and the logarithmic schedule is extremely slow. With $T_k = c / \log(k + 1)$, the temperature falls to a tenth of $c$ only after about 22,000 steps, and to a twentieth after about $4.9 \times 10^8$. Lowering it from 100 at the first step to 1 would take about $2^{100} \approx 1.3 \times 10^{30}$ steps. Practical schedules cool much faster and give up the guarantee. Simulated annealing as used is a heuristic whose schedule must be tuned, with convergence theory as a statement about the limit.
+The theorem guarantees convergence, not speed, and the logarithmic schedule is extremely slow. With $T_k = c / \log(k + 1)$, the temperature is $c/10$ when $\log(k + 1) = 10$, that is, only after $e^{10} \approx 22{,}000$ steps. It is $c/20$ after $e^{20} \approx 4.9 \times 10^8$ steps. Lowering it from 100 at the first step to 1 would take about $2^{100} \approx 1.3 \times 10^{30}$ steps: $T_1 = c/\log 2 = 100$ fixes $c = 100 \log 2$, and then $T_k = 1$ requires $\log(k + 1) = 100 \log 2$, which is $k + 1 = 2^{100}$. Practical schedules cool much faster and give up the guarantee. Simulated annealing as used is a heuristic whose schedule must be tuned, with convergence theory as a statement about the limit.
 
 ### Hajek's condition on a small example
 
@@ -205,18 +217,16 @@ The one-dimensional example is small enough to apply the theorem by hand and the
 
 The shoulder is not a local maximum in this sense, since a higher state can be reached from it without going down at all. So $d^* = 6$.
 
-**Check your understanding.** Does annealing with $T_k = 4 / \log(k + 1)$ converge to the global maximum on this example?
-
-No. The condition is $c \ge d^* = 6$, and $c = 4$ is too small for the peak at $x = 8$. The depths of the other two traps, 3 and 4, do not matter: the deepest trap sets the constant. Annealing converges with probability tending to 1 if and only if $c \ge 6$.
+**Example (a constant of 4 is too small).** Annealing with $T_k = 4 / \log(k + 1)$ does not converge to the global maximum on this example. The condition is $c \ge d^* = 6$, and $c = 4$ is too small for the peak at $x = 8$. The depths of the other two traps, 3 and 4, do not matter: the deepest trap sets the constant. Annealing converges with probability tending to 1 if and only if $c \ge 6$.
 
 {{figure: depths-1d.svg | Depths of the three local maxima of the one-dimensional example that are not global. Each arrow measures how far a search must descend from the local maximum (dotted level) before a strictly higher state is reachable: 6 for the peak at x = 8, 3 for the flat maximum, and 4 for the peak at the right edge. Notice that the left peak, though lowest, is the deepest trap: its depth, d* = 6, is the constant in Hajek's condition.}}
 
 An informal argument, not Hajek's proof, shows why the condition has this form. Take the peak at $x = 8$. To leave it, the search must accept falls totaling 6, which at temperature $T_k$ has probability of order $e^{-6/T_k}$. With $T_k = c/\log(k + 1)$ that is $(k + 1)^{-6/c}$.
 
 - For $c = 6$ it is $1/(k + 1)$. The sum of these chances over all steps diverges, like the harmonic series, so a search caught there gets unboundedly many opportunities to leave.
-- For $c = 2$ it is $(k + 1)^{-3}$, whose sum is finite. With positive probability the search never leaves at all.
+- For $c = 2$ it is $(k + 1)^{-3}$, whose sum is finite. The chances of leaving add up to a finite total, which suggests that a search caught there may never leave. The theorem confirms that convergence fails for $c = 2 < d^*$, and the exact computation below finds about a quarter of the probability still on that peak after a million steps.
 
-Hajek's proof makes this precise by estimating how long the chain takes to leave the neighborhood of each local minimum.
+This is a heuristic reading, not a proof. Hajek's proof (1988) makes it precise by estimating how long the chain takes to leave the neighborhood of each local minimum.
 
 The chain is also small enough that its distribution can be computed exactly, step by step, with no sampling. Start with probability $1/61$ on each state and apply the transition probabilities of the annealing step a million times. Four schedules were compared:
 
@@ -245,7 +255,7 @@ The table shows the theorem and its limits at once.
 
 A schedule that is provably convergent in the limit can lose badly at a fixed budget. That is why practice uses fast schedules tuned to the problem. The exact computation is in `tools/experiments/evolution/escaping_examples.py` in the site repository. So are the other worked examples in this article: the acceptance table, the annealing run, the tabu trace and the restart check.
 
-Annealing escapes at random. Can a search escape deliberately, and still avoid falling straight back?
+Annealing escapes at random. The next method escapes deliberately, and uses memory to avoid falling straight back.
 
 ## Tabu search
 
@@ -266,9 +276,7 @@ Because it evaluates the whole neighborhood every iteration, tabu search pays th
 
 The mechanism is easiest to follow on an instance small enough to solve exactly. Take the first 12 cities of kroA100, numbered 0 to 11, with 54 possible 2-opt moves per tour. The Held-Karp dynamic program gives the optimal tour length, 9,775. Steepest descent from a seeded random tour (length 21,857) stops at a 2-opt local optimum of length 9,842, 0.7% too long. Tabu search starts from there with tenure 3: an edge removed at iteration $i$ cannot be added back at iterations $i + 1$ and $i + 2$, unless the aspiration criterion applies.
 
-**Check your understanding.** From the local optimum, the best move lengthens the tour by 11, by removing the edges 2-11 and 8-10 and adding 2-8 and 11-10. With no memory at all (tenure 0), what is the best move from the new tour, and what happens next?
-
-The best move is the exact reverse, which shortens the tour by 11. The search then alternates between the two tours forever.
+**Example (no memory at all).** With tenure 0 the search alternates between two tours forever. From the local optimum, the best move lengthens the tour by 11, by removing the edges 2-11 and 8-10 and adding 2-8 and 11-10. From the new tour, the best move is the exact reverse, which shortens the tour by 11 and returns to the local optimum. The same two moves then repeat.
 
 **With tenure 3**, the reverse move is forbidden, and the search is pushed further:
 
@@ -294,7 +302,7 @@ The whole escape took three uphill moves totaling +156 followed by three downhil
 
 The trace also shows the limit of short-term memory. After reaching the optimum, the search has to keep moving. It takes the least bad move that is not tabu (+180; two smaller increases, +11 and +42, are tabu), which undoes iteration 4. Iteration 8 undoes iteration 3 and returns to the starting tour, and from iteration 9 the whole sequence repeats with period 8. A tenure of 3 forbids only moves that undo the last two iterations, so it cannot prevent a longer cycle. In practice the tenure is set long enough to make cycles rare (the experiment below uses 40 on 100 cities). The best tour found is kept regardless of where the search wanders afterwards.
 
-Tabu search pays for a full scan at every step, including the many steps it spends near one local optimum. Could a search jump straight to a nearby, different local optimum instead?
+Tabu search pays for a full scan at every step, including the many steps it spends near one local optimum. The last single-trajectory method jumps straight to a nearby, different local optimum instead.
 
 ## Iterated local search
 
@@ -341,9 +349,7 @@ The four methods were compared on kroA100 (100 cities, optimal tour length 21,28
 
 The annealing temperatures and the tabu tenure were chosen in a small pilot on seeds outside the reported runs. The pilot used the smaller budget, and the settings were not retuned for the larger one. Each method had 30 seeded runs.
 
-**Check your understanding.** At 2 million evaluations, annealing spends one evaluation per move, and the other three spend 4,850 per scan. Which method should lead?
-
-Annealing, by far. The table gives the median excess of the best tour over the optimum, with the interquartile range, and the number of runs that found an optimal tour.
+**Example (the leader at 2 million evaluations).** At 2 million evaluations annealing leads, by far. It spends one evaluation per move, and the other three spend 4,850 per scan. The table gives the median excess of the best tour over the optimum, with the interquartile range, and the number of runs that found an optimal tour.
 
 | Method | 2 million evaluations | Optimal | 10 million evaluations | Optimal |
 |---|---|---|---|---|
@@ -386,7 +392,7 @@ The [[simple-genetic-algorithm|simple genetic algorithm]] is the standard exampl
 
 A local optimum can be left in four ways, and each costs something different. Sideways moves cross plateaus but do nothing at a strict optimum. Restarts are simple and their cost is exact, $1/p$ climbs on average, but $p$ shrinks quickly as the problem grows rugged. Annealing samples the Boltzmann distribution, and Hajek's condition says how slowly it must cool to be sure of the optimum. Yet on the one-dimensional example a guaranteed schedule lost to an unguaranteed one at a fixed budget. Tabu search escapes deliberately, with memory to stop it falling back, and iterated local search jumps between neighboring local optima. On kroA100 the winner depended on the budget and on what a step costs.
 
-How do these methods fare on a real assignment, where the problem and the heuristic are fixed in advance? [[hill-climbing-8-queens-8-puzzle|Hill climbing on 8-queens and the 8-puzzle]] applies steepest descent, sideways moves, and restarts to two classic puzzles, and finds that one yields easily and the other almost never does.
+The next article takes these methods to an assignment, where the problem and the heuristic are fixed in advance. [[hill-climbing-8-queens-8-puzzle|Hill climbing on 8-queens and the 8-puzzle]] applies steepest descent, sideways moves, and restarts to two classic puzzles, and finds that one yields easily and the other almost never does.
 
 ## References
 

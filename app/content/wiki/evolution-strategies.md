@@ -6,7 +6,7 @@ type: topic
 course: csc-742
 ---
 
-Minimize a sum of ten squares by adding Gaussian noise to the current point and keeping the result when it is no worse. With a step size of 0.01, the search makes good progress and then stalls: a step that was small far from the optimum is far too large near it. Make the bowl a million times more sharply curved in one direction than another, and no single step size suits both. How should a search set the size, and then the shape, of its own mutations while it runs?
+Minimize a sum of ten squares by adding Gaussian noise to the current point and keeping the result when it is no worse. With a step size of 0.01, the search makes good progress and then stalls: a step that was small far from the optimum is far too large near it. Make the bowl a million times more sharply curved in one direction than another, and no single step size suits both. This topic is about how a search sets the size, and then the shape, of its own mutations while it runs.
 
 **Evolution strategies** are evolutionary algorithms that work directly on real-valued parameters, mutate them mainly with draws from a normal distribution, and adapt that distribution during the run. They began in Berlin in the 1960s, when Ingo Rechenberg and Hans-Paul Schwefel optimized the shapes of objects in flow experiments by random variation and selection ([[history-of-evolutionary-computation|history]]). Where [[genetic-algorithms|genetic algorithms]] grew out of models of adaptation and favored binary strings and crossover, evolution strategies asked how large each mutation should be. Steps that are too small make little progress, and steps that are too large miss improvements nearby, so the right step size changes as the search approaches an optimum.
 
@@ -31,10 +31,10 @@ Rotate the ellipsoid so that its axes no longer match the coordinates, and CMA-E
 
 ## Articles
 
-- [[one-fifth-success-rule|The (1+1) ES and the 1/5 success rule]]: why does every fixed step size stall, and how can a rule that only counts successes keep the search moving? Rechenberg's progress-rate analysis and the evolution window, where 1/5 comes from, step-size control by success rate, and linear convergence.
-- [[mu-lambda-selection-and-self-adaptation|Plus and comma selection and self-adaptation]]: can selection, which only compares positions, tune a step size it never looks at? The $(\mu, \lambda)$ (mu, lambda) notation, recombination, self-adapted step sizes, why comma selection helps them, and cumulative step-size adaptation.
-- [[cma-es|CMA-ES]]: can a search learn the shape of a rotated ellipsoid from nothing but the ranking of its samples? Weighted recombination, path-based step-size control, the rank-one and rank-μ covariance updates, the inverse Hessian, restarts, and a comparison with a binary genetic algorithm.
-- [[natural-evolution-strategies|Natural evolution strategies and evolution strategies for reinforcement learning]]: what if the update is derived from one principle, gradient ascent on expected fitness? Search gradients, the natural gradient, xNES and SNES, the link to CMA-ES, and evolution strategies for reinforcement learning at scale.
+- [[one-fifth-success-rule|The (1+1) ES and the 1/5 success rule]]: every fixed step size stalls on the sphere, because the useful range of step sizes shrinks with the distance to the optimum, and a rule that only counts successes keeps the search converging linearly. Rechenberg's progress-rate analysis and the evolution window, where 1/5 comes from, step-size control by success rate, and linear convergence.
+- [[mu-lambda-selection-and-self-adaptation|Plus and comma selection and self-adaptation]]: selection, which only compares positions, also sorts the step sizes that produced them, and the article's experiments measure that pull under plus and comma selection. The $(\mu, \lambda)$ (mu, lambda) notation, recombination, self-adapted step sizes, why comma selection helps them, and cumulative step-size adaptation.
+- [[cma-es|CMA-ES]]: a search that learns the shape of a rotated ellipsoid from nothing but the ranking of its samples. Weighted recombination, path-based step-size control, the rank-one and rank-μ covariance updates, the inverse Hessian, restarts, and a comparison with a binary genetic algorithm.
+- [[natural-evolution-strategies|Natural evolution strategies and evolution strategies for reinforcement learning]]: the update derived from one principle, gradient ascent on expected fitness, which accounts approximately for the mean and rank-μ updates of CMA-ES and not for its evolution paths. Search gradients, the natural gradient, xNES and SNES, the link to CMA-ES, and evolution strategies for reinforcement learning at scale.
 
 ## Related topics
 
@@ -42,7 +42,7 @@ Evolution strategies share their history and vocabulary with the rest of [[evolu
 
 ## What comes next
 
-Every method in this topic optimizes one objective and returns one best point. What if the goal is a whole repertoire of good and different solutions, or a program written with the help of a language model? The next topic, [[evolutionary-computing-frontiers|recent trends and applications]], begins with [[map-elites-and-novelty-search|MAP-Elites and novelty search]].
+Every method in this topic optimizes one objective and returns one best point. The next topic, [[evolutionary-computing-frontiers|recent trends and applications]], takes up other goals, a whole repertoire of good and different solutions or a program written with the help of a language model, and begins with [[map-elites-and-novelty-search|MAP-Elites and novelty search]].
 
 ## References
 

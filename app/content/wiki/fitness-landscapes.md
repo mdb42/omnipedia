@@ -7,7 +7,7 @@ topic: evolutionary-computing-foundations
 
 Consider two functions on bitstrings of length 20. The first is **OneMax**, the unit's running example, which counts the ones. The second, which Droste, Jansen, and Wegener (2002) call **Trap**, also counts the ones, except that the all-zeros string scores $n + 1 = 21$, more than any other string. Both have a single best point, and they agree everywhere else. Yet a simple evolutionary algorithm that flips random bits, and keeps any child at least as good as its parent, is expected to find the optimum of OneMax after about 130 evaluations. In 30 runs of 100,000 evaluations each, it never finds the optimum of Trap. Every run ends at the all-ones string, the point farthest from the answer. The two functions differ at a single point, so why is one trivial and the other hopeless?
 
-Nothing about the algorithm changed between the two runs, and the search space is the same. What differs is how fitness is arranged over that space relative to the moves the algorithm can make. The **fitness landscape** is the standard way to describe that arrangement: the candidate solutions, the moves that connect them, and the fitness of each.
+The answer is in how fitness is arranged over the search space relative to the moves the algorithm can make. Nothing about the algorithm changed between the two runs, and the search space is the same. The **fitness landscape** is the standard way to describe that arrangement: the candidate solutions, the moves that connect them, and the fitness of each.
 
 First we trace the idea to Wright's adaptive landscape in population genetics, and then define it precisely, with closeness set by the algorithm's operators. Next come the features that make a fitness landscape hard to search: local optima, plateaus, ruggedness, and deception. Then we test one attempt to summarize hardness in a single number. Finally one small algorithm, the $(1+1)$ EA of [[what-is-evolutionary-computation|the evolutionary algorithm loop]], is run on all of these problems, so the differences in its behavior come from the problems alone.
 
@@ -19,9 +19,9 @@ Wright's question was how a population on a minor peak could ever reach a higher
 
 Wright was explicit that the two-dimensional diagram is a drastic simplification. The real field of gene combinations has an enormous number of dimensions, one for each locus. The diagram has also been read in two different ways: as a surface over the genotypes of individuals, or as mean fitness over the gene frequencies of a population. Its value as a heuristic has been disputed by historians and philosophers of biology (Skipper, 2004).
 
-Evolutionary computation takes the first reading. Each candidate solution is a point and its fitness is the height. A population is a cloud of points that moves over the surface as it evolves (Eiben and Smith, 2015, ch. 2). Wright's valley-crossing question becomes the central question of search: how does an algorithm that mostly accepts improvements escape a point that is better than everything near it?
+Evolutionary computation takes the first reading. Each candidate solution is a point and its fitness is the height. A population is a cloud of points that moves over the surface as it evolves (Eiben and Smith, 2015, ch. 2). Wright's valley-crossing question becomes the central problem of search: an algorithm that mostly accepts improvements has to escape a point that is better than everything near it. The section on local optima below names the ways it can.
 
-To ask that question precisely, we need to say what "near" means.
+To state that problem precisely, we need to say what "near" means.
 
 ## A precise definition
 
@@ -35,9 +35,7 @@ Jones (1995) made the dependence on the algorithm the center of his account, sum
 
 Back to Trap. Under single-bit flips, Trap has two local optima: the all-zeros string, which is the global optimum, and the all-ones string. Every other string can gain fitness by gaining a one.
 
-**Check your understanding.** Can we make Trap easy without changing its fitness function at all?
-
-Yes, by changing the moves. Add a second operator that complements every bit, and the all-ones string becomes a neighbor of the all-zeros string. It is then no longer a local optimum, and the problem is easy. The fitness function did not change, only the moves.
+**Example (making Trap easy).** Trap becomes easy without any change to its fitness function, by changing the moves. Add a second operator that complements every bit, and the all-ones string becomes a neighbor of the all-zeros string. It is then no longer a local optimum, and the problem is easy. The fitness function did not change, only the moves.
 
 The same reasoning explains why the choice between standard binary and Gray coding changes the difficulty of a numeric problem (see [[binary-encoding-and-gray-codes|binary encoding and Gray codes]]). It also explains why [[crossover-and-mutation-operators|crossover]], which combines two parents, does not fit a simple neighbor graph at all.
 
@@ -61,15 +59,13 @@ A steepest-ascent hill climber moves to the best neighbor until no neighbor is b
 
 {{figure: contour-basins.svg | Contours of a fitness surface with three peaks, the global one marked with a star. The shaded regions separated by dashed lines are the basins of attraction of steepest ascent, and the white paths are climbs from six starting points. Notice that each climb ends at the peak of the basin it starts in, whatever lies beyond the basin's edge. The global peak's basin covers 44.2% of the square, the other two 39.0% and 16.8%.}}
 
-**Check your understanding.** A climber starts inside the basin of the small peak, the one of height 0.56. Would a larger budget of evaluations help it reach the global peak?
+**Example (a larger budget does not help).** A climber that starts inside the basin of the small peak, the one of height 0.56, does not reach the global peak however large its budget of evaluations. Once it reaches the small peak, every neighbor is worse, so it stops, however many evaluations remain. Only a different kind of move helps: a restart from a new point, or a jump larger than one grid step.
 
-No. Once it reaches the small peak, every neighbor is worse, so it stops, however many evaluations remain. Only a different kind of move helps: a restart from a new point, or a jump larger than one grid step.
-
-The basin shares turn into a cost. A climber started at a uniformly random point finds the global peak with probability 0.442. Independent restarts fail together with probability $0.558^r$, where $r$ is the number of restarts. So the chance of at least one success is 0.688 with two restarts, 0.826 with three and 0.946 with five (rounded to three decimals). Restarting is the simplest cure for local optima, and its cost is set by the size of the best basin, which nobody knows in advance on a real problem. Where basins are many and small, as in the rugged NK fitness landscapes below, restarts become hopeless.
+The basin shares turn into a cost. A climber started at a uniformly random point finds the global peak with probability 0.442. So $r$ independent climbs from uniformly random starts all fail with probability $0.558^r$, and the chance of at least one success is $1 - 0.558^r$: 0.688 with two climbs, 0.826 with three and 0.946 with five (rounded to three decimals, and computed from the unrounded basin share). Restarting is the simplest cure for local optima, and its cost is set by the size of the best basin, which nobody knows in advance on a real problem. Where basins are many and small, as in the rugged NK fitness landscapes below, restarts become hopeless.
 
 ### Plateaus and neutrality
 
-A **plateau** is a connected set of neighboring points with equal fitness. On a plateau, selection provides no direction, and the search drifts at random until it stumbles on an edge. The extreme case is a "needle in a haystack" function, equal everywhere except at one point, where no algorithm can do better than guess.
+A **plateau** is a connected set of neighboring points with equal fitness. On a plateau, selection provides no direction, and the search drifts at random until it stumbles on an edge. The extreme case is a "needle in a haystack" function, equal everywhere except at one point. There no algorithm can do better than guess, because every evaluation that misses the needle returns the same value and so says nothing about where the needle is.
 
 Neutrality is not always harmful. In biology, and in some [[genetic-programming|genetic programming]] and grammatical encodings, networks of equal-fitness points let a population move a long way without losing fitness. From there it can reach regions where improvements are possible. Genetic drift, the random change that dominates when selection provides no direction, is treated in [[natural-selection-for-computer-scientists|natural selection for computer scientists]].
 
@@ -81,9 +77,11 @@ The $(1+1)$-EA described in the experiment below accepts a child of equal fitnes
 
 The flat stretches in the top panel are not idle time. The neutral moves carry the string across its plateau, and each improvement happens when a drifting incomplete block happens to complete.
 
-**Check your understanding.** Suppose the algorithm accepted only strict improvements on the block function. Would it be faster or slower?
+**Example (strict improvements only).** If the algorithm accepted only strict improvements on the block function, it would be slower. Between improvements the string would not move at all. So it would have to complete each block from wherever its bits happened to be, flipping all of the missing bits in one mutation. That is far less likely when two or three bits are missing than when drift has already brought the block to three ones. With a flip probability of $1/32$ per bit, a mutation flips one given bit with probability $1/32$, two given bits with probability $1/32^2 = 1/1{,}024$, and three with probability $1/32^3 = 1/32{,}768$.
 
-Slower. It would have to complete each block from wherever its bits happened to be, flipping all of the missing bits in one mutation. That is far less likely when two or three bits are missing than when drift has already brought the block to three ones.
+The worst case is a block that starts as four zeros. A random start has at least one such block with probability $1 - (15/16)^8 \approx 0.40$. Under strict acceptance, progress inside the block is never accepted on its own, because it does not raise fitness. The block is completed only by one mutation that flips all four of its bits, which has probability at most $32^{-4} \approx 9.5 \times 10^{-7}$ per iteration. The one exception is that the block may change as a side effect of an accepted mutation that completes another block, and a run has at most eight accepted mutations. So the expected wait for such a block is of the order of a million iterations.
+
+The script ran the strict variant on the same 30 starting strings, with a cap of 10 million iterations. All 30 runs reached the optimum, after a median of 634,534 iterations (interquartile range 115,442 to 3,061,148; minimum 3,999, maximum 6,073,519). That is about 1,050 times the median of 602, and the fastest strict run was slower than the slowest run that accepted neutral moves. As it happened, 20 of the 30 starts contained a block of four zeros. Those runs took a median of 1,601,179 iterations, and the other 10 a median of 143,054.
 
 ### Ruggedness and epistasis
 
@@ -97,23 +95,33 @@ $$F(x) = \frac{1}{N} \sum_{i=1}^{N} f_i\bigl(x_i, x_{i_1}, \dots, x_{i_K}\bigr).
 
 With $K = 0$ each locus contributes independently, so setting every bit to its better value gives a single optimum, and every other point has an improving neighbor. With $K = N - 1$ every contribution depends on the whole string. Changing one bit then draws fresh random values for every term, and fitness values at neighboring points are effectively unrelated.
 
-For such an uncorrelated fitness landscape on the hypercube, a point is a local optimum when it is the best of itself and its $N$ neighbors. Those are $N + 1$ independent values, so this happens with probability $1/(N+1)$. The expected number of local optima is therefore $2^N / (N + 1)$, which for $N = 16$ is about 3,855, out of 65,536 points. Between the two extremes, $K$ tunes the fitness landscape from smooth to random.
+For such an uncorrelated fitness landscape on the hypercube, a point is a local optimum when it is the best of itself and its $N$ neighbors. Those are $N + 1$ independent values from the same continuous distribution. Each of them is equally likely to be the largest, and ties have probability zero, so the point is the best with probability $1/(N+1)$. Adding that probability over the $2^N$ points, the expected number of local optima is $2^N / (N + 1)$, which for $N = 16$ is about 3,855, out of 65,536 points. Between the two extremes, $K$ tunes the fitness landscape from smooth to random.
 
 **How fast correlation decays with $K$.** Weinberger's autocorrelation can be worked out for the NK model in a few lines. Here is the idea in one sentence: a one-bit flip changes only the contributions that read that bit, so the correlation after one step is roughly the share of contributions left untouched.
 
-**The formal version.** Take one step of a random walk: flip one bit, chosen uniformly. With the ring neighborhoods used here, that bit is read by exactly $K + 1$ of the $N$ contributions (its own and the $K$ loci before it). The other $N - K - 1$ contributions do not change. Fitness is the mean of the contributions, each with the same variance $v$, so $\operatorname{Var}(F) = v/N$. The covariance between the fitness before and after the step comes from the terms the two values share. Writing $x'$ for the string after the step,
+**The formal version.** Take one step of a random walk: flip one bit, chosen uniformly. With the ring neighborhoods used here, that bit is read by exactly $K + 1$ of the $N$ contributions (its own and the $K$ loci before it). The other $N - K - 1$ contributions do not change. Fitness is the mean of the contributions, each with the same variance $v$, so $\operatorname{Var}(F) = v/N$. The covariance between the fitness before and after the step comes from the terms the two values share. Write $x'$ for the string after the step. Each of the $N - K - 1$ unchanged contributions appears in both $F(x)$ and $F(x')$ with weight $1/N$, and adds $v/N^2$ to the covariance. If each changed contribution takes a fresh, independent value, the changed terms add nothing, and
 
 $$\rho(1) = \frac{\operatorname{cov}(F(x), F(x'))}{\operatorname{Var}(F)} \approx \frac{(N - K - 1)\, v / N^2}{v / N} = 1 - \frac{K + 1}{N}.$$
 
-This assumes that each changed contribution takes a fresh, independent value. Inside one fixed instance it does not quite. A changed contribution moves to another entry of its own table of $M = 2^{K+1}$ random numbers. Two different entries of the same finite table are slightly negatively correlated, by $-1/(M - 1)$ on average, because they deviate from the same table mean. Including that term gives
+Inside one fixed instance a changed contribution does not quite take a fresh value. It moves to another entry of its own table of $M = 2^{K+1}$ random numbers, and the correlation is measured over the points of that one instance, so each entry counts as a deviation from the mean of its own table. Two different entries of the same finite table are slightly negatively correlated in that sense, by $-1/(M - 1)$ on average over tables.
 
-$$\rho(1) \approx 1 - \frac{K + 1}{N} \cdot \frac{M}{M - 1}.$$
+The reason is short. Let the entries $t_1, \dots, t_M$ be independent with variance $\sigma^2$, let $\bar t$ be their mean, and let $d_a = t_a - \bar t$. Then $\operatorname{cov}(t_a, \bar t) = \sigma^2/M$ and $\operatorname{Var}(\bar t) = \sigma^2/M$, so
 
-For $K = 0$ the correction is large: each contribution has only two values, and flipping its bit always swaps one for the other, so $\rho(1) = 1 - 2/N$. For $K \ge 4$ it is negligible.
+$$\operatorname{Var}(d_a) = \sigma^2 - \frac{2\sigma^2}{M} + \frac{\sigma^2}{M} = \sigma^2\, \frac{M - 1}{M},$$
 
-**Check your understanding.** With $N = 16$, what does the formula predict for $\rho(1)$ at $K = 15$, where every contribution reads every bit?
+and for two different entries $a \ne b$, which are independent, so that $\operatorname{cov}(t_a, t_b) = 0$,
 
-Essentially zero. All $K + 1 = 16$ contributions change, so nothing is shared, and the correction $M/(M-1)$ is 1 to four decimals.
+$$\operatorname{cov}(d_a, d_b) = 0 - \frac{\sigma^2}{M} - \frac{\sigma^2}{M} + \frac{\sigma^2}{M} = -\frac{\sigma^2}{M}.$$
+
+Their ratio is $-1/(M - 1)$. So with $v = \operatorname{Var}(d_a)$, each of the $K + 1$ changed contributions adds $-\frac{1}{M-1} \cdot v/N^2$ to the covariance instead of nothing, and
+
+$$\rho(1) \approx \frac{(N - K - 1) - (K + 1)/(M - 1)}{N} = 1 - \frac{K + 1}{N} \left(1 + \frac{1}{M - 1}\right) = 1 - \frac{K + 1}{N} \cdot \frac{M}{M - 1}.$$
+
+The formula remains an approximation for a single instance, because it replaces each table's own variances and covariances by their averages over tables.
+
+For $K = 0$ the correction is large: each contribution has only two values, and flipping its bit always swaps one for the other, so $\rho(1) = 1 - 2/N$. In general the correction is $\frac{K + 1}{N} \cdot \frac{1}{M - 1}$. For $N = 16$ it is about 0.01 at $K = 4$, which still matters for the walk at $K = 4$ below, about 0.001 at $K = 8$, and below 0.0001 from $K = 12$ on.
+
+**Example (the formula at $K = 15$).** With $N = 16$ and $K = 15$, where every contribution reads every bit, the formula predicts a $\rho(1)$ of essentially zero. All $K + 1 = 16$ contributions change, so nothing is shared, and the correction $M/(M-1)$ is 1 to four decimals.
 
 The script `tools/experiments/evolution/landscape_structure.py` checked the formula exactly, over every edge of the hypercube, on 30 random instances for each $K$ from 0 to 15 with $N = 16$. The median measured $\rho(1)$ was:
 
@@ -146,15 +154,13 @@ With $n = 4$ the whole fitness landscape fits in a picture. Every string with $k
 
 {{figure: trap-cube.svg | All 16 four-bit strings, placed by number of ones and fitness, with an arrow along every one-bit edge pointing to the fitter end. Under OneMax (left) every arrow points up and to the right, and 1111 is the only local optimum. Notice that under Trap (right) only the four arrows on the edges at 0000 change, and they now point into it. Each string with a single one has improving moves both toward 0000 and toward the strings with two ones, and 1111 is a local optimum with fitness 4 next to a global optimum it shares no edge with.}}
 
-**Check your understanding.** Under steepest ascent, which of the 16 strings end at 0000?
-
-Five of them: 0000 itself and the four strings with a single one. From a string with a single one, the best neighbor is 0000, with fitness 5 against 2. Every string with two or more ones climbs to 1111.
+**Example (the basin of 0000).** Under steepest ascent, five of the 16 strings end at 0000: 0000 itself and the four strings with a single one. From a string with a single one, the best neighbor is 0000, with fitness 5 against 2 for the neighbors with two ones. Every string with two or more ones climbs to 1111, since its neighbors with one more one score higher than it does and its neighbors with one fewer score lower.
 
 For $n = 20$ the same reasoning gives a basin of 21 points out of $2^{20} = 1{,}048{,}576$. A random start lands in it with probability about $2 \times 10^{-5}$.
 
 Deception is a property of a fitness function together with a search process, not of the function alone. Trap is perfectly easy for an algorithm whose first guess is the all-zeros string, and for the complement operator above.
 
-Local optima, plateaus, ruggedness and deception all describe hardness in words. Can it be put in a number?
+Local optima, plateaus, ruggedness and deception all describe hardness in words. The next section examines one attempt to put it in a number, and finds it a useful summary but not a verdict.
 
 ## Fitness-distance correlation
 
@@ -172,9 +178,7 @@ Jones and Forrest proposed rough bands:
 
 On the problems they tested, FDC classified easy deceptive problems as easy and hard non-deceptive problems as hard. It also predicted when Gray coding outperformed binary coding.
 
-**Check your understanding.** Before reading the table, work out the FDC of OneMax, and estimate the FDC of Trap.
-
-For OneMax on $n$ bits, a string with $k$ ones has fitness $k$ and distance $n - k$ to the all-ones optimum. Fitness is an exact decreasing linear function of distance, so $r = -1$. For Trap, fitness equals distance everywhere except at the optimum itself, which is one point in $2^n$, so $r$ is just below $+1$.
+**Example (the two extremes).** The FDC of OneMax is exactly $-1$, and the FDC of Trap is just below $+1$. For OneMax on $n$ bits, a string with $k$ ones has fitness $k$ and distance $n - k$ to the all-ones optimum. Fitness is an exact decreasing linear function of distance, so $r = -1$. For Trap, fitness equals distance everywhere except at the optimum itself, which is one point in $2^n$, so $r$ is just below $+1$.
 
 Every other function falls between these. The exact values over all $2^{16}$ points for $n = 16$ are (script `tools/experiments/evolution/landscape_structure.py`, rounded to three decimals):
 
@@ -207,7 +211,7 @@ The **(1+1)-EA** is the simplest evolutionary algorithm: a population of one par
 
 **OneMax.** Here the fitness landscape is as smooth as possible. With $d(x)$ the distance to the all-ones optimum, $f(x) = n - d(x)$, so FDC is exactly $-1$.
 
-A standard argument bounds the run time. In words: progress is slowest at the end, when the few remaining zeros are hard to hit, and adding up the waits at each level gives $n \ln n$ up to a constant. In detail, with $i$ zeros left, one way to improve is to flip exactly one of those $i$ bits and nothing else, which has probability $i \cdot \frac{1}{n} (1 - \frac{1}{n})^{n-1} \ge \frac{i}{en}$. The expected wait at that level is at most $en/i$ iterations. Summing over $i = 1, \dots, n$ gives at most $e n H_n \approx e n \ln n$, where $H_n$ is the $n$-th harmonic number.
+A standard argument bounds the run time. In words: progress is slowest at the end, when the few remaining zeros are hard to hit, and adding up the waits at each level gives $n \ln n$ up to a constant. In detail, with $i$ zeros left, one way to improve is to flip exactly one of those $i$ bits and nothing else, which has probability $i \cdot \frac{1}{n} (1 - \frac{1}{n})^{n-1} \ge \frac{i}{en}$. For $n = 1$ the factor $(1 - \frac1n)^{n-1}$ is 1. For $n \ge 2$ the inequality $(1 - \frac1n)^{n-1} \ge \frac1e$ holds because $\ln(1 + \frac{1}{n-1}) \le \frac{1}{n-1}$, so $(n-1) \ln(1 - \frac1n) = -(n-1) \ln(1 + \frac{1}{n-1}) \ge -1$. The number of zeros never rises, because a child with more zeros is rejected. So the run leaves the level with $i$ zeros at most once, and the expected wait there is at most $en/i$ iterations. Summing over $i = 1, \dots, n$ gives at most $e n \sum_{i=1}^{n} \frac1i = e n H_n$, where $H_n$ is the $n$-th harmonic number. Since $\ln n < H_n \le \ln n + 1$, this is $e n \ln n$ up to a term of at most $en$.
 
 Droste, Jansen, and Wegener (2002) proved that every linear function, OneMax included, is optimized in expected time $O(n \ln n)$. The precise constant took longer. Hwang, Panholzer, Rolin, Tsai, and Chen (2018) give the expected number of iterations as
 

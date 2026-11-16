@@ -151,8 +151,63 @@ def part4():
     print(f"  total work {c.sum():.2f} ms; lower bound total/S = {c.sum() / TL_S:.2f} ms")
 
 
+def reference_pass():
+    print('\n== Reference pass (Nov 2026)')
+    # efficiency E(P) = 1 / (1 + (P / P*)^2), checked against T_s / (P T_p)
+    n, tf, tc = 64, 20.0, 0.04
+    pstar = math.sqrt(n * tf / tc)
+    for frac, want in ((0.1, 1 / 1.01), (0.5, 0.8), (1.0, 0.5)):
+        P = frac * pstar
+        eff = n * tf / (P * tp(P, n, tf, tc))
+        assert abs(eff - want) < 1e-12 and abs(eff - 1 / (1 + frac ** 2)) < 1e-12
+    eff10 = n * tf / (0.1 * pstar * tp(0.1 * pstar, n, tf, tc))    # from the model, not the formula
+    assert round(eff10, 2) == 0.99 and round(100 * eff10) == 99
+    print(f"  efficiency at P*/10, P*/2, P*: {1 / 1.01:.4f}, 0.8, 0.5")
+    # a tenfold cheaper evaluation: P* and the best speedup fall by sqrt(10)
+    for t, p_want, s_want in ((2.0, 57, 28), (0.2, 18, 9)):
+        ps = math.sqrt(n * t / tc)
+        assert round(ps) == p_want and round(ps / 2) == s_want
+        assert abs(pstar / ps - math.sqrt(20.0 / t)) < 1e-9
+    # Amdahl: half the limit 1/s is reached at P = (1 - s) / s
+    s = 0.05
+    P = (1 - s) / s
+    assert abs(P - 19) < 1e-9 and abs(1 / (s + (1 - s) / P) - 10) < 1e-9
+    assert round(1 / (s + (1 - s) / 16), 1) == 9.1
+    print("  Amdahl, s = 0.05: speedup 10 at P = 19")
+    # measured constants: T_0 + n T_f / S + S T_c is lowest at S* = sqrt(n T_f / T_c)
+    t0, tf_m, tc_m, ts = 1.14, 20.2, 0.045, 1293.0
+    sstar = math.sqrt(n * tf_m / tc_m)
+    model = lambda S: t0 + n * tf_m / S + S * tc_m
+    best = min(range(1, 1000), key=model)
+    # with the constants as rounded in the article S* is 169.5; master_slave.py, which keeps
+    # the unrounded constants, reports 170
+    assert round(sstar, 1) == 169.5 and abs(best - sstar) < 1
+    t_best = t0 + 2 * math.sqrt(n * tf_m * tc_m)
+    assert abs(t_best - model(sstar)) < 1e-9
+    assert round(2 * math.sqrt(n * tf_m * tc_m), 2) == 15.25 and round(t_best, 2) == 16.39
+    assert round(ts / t_best) == 79
+    print(f"  measured constants: S* = {sstar:.1f}, T_p = {t_best:.2f} ms, speedup {ts / t_best:.1f}")
+    # one evaluation per worker per generation, m uniform on [0.1, 1.9], 8 workers:
+    # E[max of 8] = 0.1 + 1.8 * 8/9 = 1.7, so utilization is about 1 / 1.7
+    emax = 0.1 + 1.8 * 8 / 9
+    assert abs(emax - 1.7) < 1e-12 and round(1 / emax, 2) == 0.59
+    rng = np.random.default_rng(0)
+    sim = rng.uniform(0.1, 1.9, size=(200000, 8)).max(axis=1).mean()
+    assert abs(sim - emax) < 0.005
+    utils = []
+    for seed in range(30):
+        c = costs(np.random.default_rng(seed), 640, 5.0, 0.9)
+        mk, _ = synchronous(c, 8, 8)
+        utils.append(c.sum() / (8 * mk))
+    med = float(np.median(utils))
+    assert abs(med - 1 / emax) < 0.02
+    print(f"  barrier, 8 evaluations on 8 workers: E[max m] = {emax:.2f}, 1/1.7 = {1 / emax:.3f}, "
+          f"simulated utilization (median of 30) {med:.3f}")
+
+
 if __name__ == "__main__":
     part1()
     part2()
     part3()
     part4()
+    reference_pass()

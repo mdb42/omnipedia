@@ -99,5 +99,87 @@ def main():
         print(f"  last point at f1 = {x:.1f}: HV {hypervolume_2d(S, HV_REF):.3f}, IGD {igd(S, REF_SET):.3f}")
 
 
+def reference_pass():
+    print('\n== Reference pass (Nov 2026)')
+    from indicators import EXTREMES, igd_plus, spacing, spread_delta
+    A, B, C, D = (FRONTS[k] for k in ("A even", "B clustered", "C shifted", "D uneven"))
+
+    def weakly_dominates(a, b):
+        return bool(np.all(np.asarray(a) <= np.asarray(b) + 1e-12))
+
+    # Closed forms HV(P) = r^2 - 2/3 and HV(Q) = r^2 - r/4 - 23/64 for r >= 1.
+    P = on_front([0.0, 1 / 3, 2 / 3, 1.0])
+    Q = on_front([0.125, 0.375, 0.625, 0.875])
+    for r in (1.0, 1.1, 1.2, 59 / 48, 1.3, 1.5, 2.0):
+        assert abs(hypervolume_2d(P, (r, r)) - (r * r - 2 / 3)) < 1e-12
+        assert abs(hypervolume_2d(Q, (r, r)) - (r * r - r / 4 - 23 / 64)) < 1e-12
+    # The difference is r/4 - 59/192 and changes sign at r = 59/48.
+    for r in (1.0, 1.2, 1.3, 2.0):
+        diff = hypervolume_2d(P, (r, r)) - hypervolume_2d(Q, (r, r))
+        assert abs(diff - (r / 4 - 59 / 192)) < 1e-12 and (diff > 0) == (r > 59 / 48)
+    # P and Q: no point of either set dominates a point of the other.
+    assert not any(weakly_dominates(p, q) or weakly_dominates(q, p) for p in P for q in Q)
+    # B and C are incomparable: (0.4, 0.6) of B and (0.1, 1.1) of C are not weakly dominated.
+    assert any(np.allclose(b, (0.4, 0.6)) for b in B) and any(np.allclose(c, (0.1, 1.1)) for c in C)
+    assert not any(weakly_dominates(c, (0.4, 0.6)) for c in C)
+    assert not any(weakly_dominates(b, (0.1, 1.1)) for b in B)
+    assert np.allclose(C.sum(axis=1), 1.2) and B[:, 0].min() >= 0.4 - 1e-12
+    assert f"{hypervolume_2d(B, HV_REF):.3f}" == "0.466" and f"{hypervolume_2d(C, HV_REF):.3f}" == "0.400"
+    # The compliance proof on an example: A is better than C. For the point a = (0, 1) of A,
+    # which no point of C weakly dominates, build the proof's small box of side delta and
+    # check that A dominates all of it, C none of it, and HV(A) >= HV(C) + delta^2.
+    assert all(any(weakly_dominates(a, c) for a in A) for c in C)
+    assert not all(any(weakly_dominates(c, a) for c in C) for a in A)
+    a = A[0]
+    assert np.allclose(a, (0.0, 1.0)) and not any(weakly_dominates(c, a) for c in C)
+    gaps = [max(c[i] - a[i] for i in range(2)) for c in C]      # c exceeds a in objective i(c)
+    delta = min(gaps + [HV_REF[i] - a[i] for i in range(2)])
+    assert delta > 0
+    ys = a + delta * np.random.default_rng(5).uniform(0, 1, (2000, 2)) * (1 - 1e-9)
+    assert all(weakly_dominates(a, y) and y[0] < HV_REF[0] and y[1] < HV_REF[1] for y in ys)
+    assert not any(weakly_dominates(c, y) for c in C for y in ys)
+    hv_a, hv_c = hypervolume_2d(A, HV_REF), hypervolume_2d(C, HV_REF)
+    print(f"  compliance example: delta = {delta:.3f}, HV(A) = {hv_a:.3f} >= HV(C) + delta^2 = {hv_c + delta ** 2:.3f}")
+    assert hv_a >= hv_c + delta ** 2 - 1e-12
+    # The hypothesis is needed: a point outside the reference box adds nothing.
+    B1 = np.array([[0.5, 0.5]])
+    A1 = np.vstack([B1, [0.0, 1.1]])
+    assert abs(hypervolume_2d(A1, HV_REF) - hypervolume_2d(B1, HV_REF)) < 1e-12
+    # A dominated seventh point leaves HV(A) unchanged.
+    assert abs(hypervolume_2d(np.vstack([A, [0.5, 0.6]]), HV_REF) - hypervolume_2d(A, HV_REF)) < 1e-12
+    # GD and IGD of the two-point example of Zitzler et al. (2003), and IGD+.
+    Z2 = np.array([[1.0, 0.0], [0.0, 10.0]])
+    Ap, Bp, Dp = np.array([[2.0, 5.0]]), np.array([[3.0, 9.0]]), np.array([[2.0, 1.0]])
+    d = lambda u, v: float(np.hypot(u[0] - v[0], u[1] - v[1]))
+    vals = {
+        "d(B',(0,10))": (d((3, 9), (0, 10)), "3.162"), "d(A',(1,0))": (d((2, 5), (1, 0)), "5.099"),
+        "d(A',(0,10))": (d((2, 5), (0, 10)), "5.385"), "GD(A')": (gd(Ap, Z2), "5.099"),
+        "GD(B')": (gd(Bp, Z2), "3.162"), "IGD(A')": (igd(Ap, Z2), "5.242"),
+        "IGD(D')": (igd(Dp, Z2), "5.317"), "IGD+(A')": (igd_plus(Ap, Z2), "3.550"),
+        "IGD+(B')": (igd_plus(Bp, Z2), "6.110"), "IGD+(D')": (igd_plus(Dp, Z2), "1.707"),
+        "sqrt 26": (26 ** 0.5, "5.099"), "sqrt 85": (85 ** 0.5, "9.220"),
+    }
+    for name, (v, shown) in vals.items():
+        assert f"{v:.3f}" == shown, (name, v)
+    print("  " + ", ".join(f"{k} = {s}" for k, (_, s) in vals.items()))
+    # GD of B is zero because each point of B is one of the 101 reference points.
+    assert gd(B, REF_SET) < 1e-12
+    assert all(np.isclose(REF_SET, b).all(axis=1).any() for b in B)
+    assert spacing(A) < 1e-12 and spacing(B) < 1e-12 and spacing(C) < 1e-12 and f"{spacing(D):.3f}" == "0.612"
+    # Delta of D in units of sqrt 2: gaps 0.05 x 4 and 0.8, mean 0.2, deviations 1.2, denominator 1.
+    gaps = [0.05, 0.05, 0.05, 0.05, 0.8]
+    mean = sum(gaps) / 5
+    dev = sum(abs(g - mean) for g in gaps)
+    assert abs(mean - 0.2) < 1e-12 and abs(dev - 1.2) < 1e-12 and abs(dev / (5 * mean) - 1.2) < 1e-12
+    assert abs(spread_delta(D, EXTREMES) - 1.2) < 1e-9
+    # Epsilon indicator of A at the reference point (0.1, 0.9).
+    z = np.array([0.1, 0.9])
+    per_a = (A - z).max(axis=1)
+    assert np.allclose(sorted(per_a)[:2], [0.1, 0.1]) and sorted(per_a)[2] > 0.1 + 1e-9
+    assert abs(eps_additive(A, REF_SET) - 0.1) < 1e-12 and abs(eps_additive(C, REF_SET) - 0.2) < 1e-12
+    print("  all reference-pass assertions passed")
+
+
 if __name__ == "__main__":
     main()
+    reference_pass()

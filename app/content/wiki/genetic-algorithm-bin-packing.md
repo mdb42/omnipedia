@@ -5,7 +5,7 @@ tags: evolutionary computation, genetic algorithms, bin packing, combinatorial o
 topic: genetic-algorithms
 ---
 
-The third assignment in CSC 742 set a bin packing problem in the language of an online shop. Orders weighing between 0 and 2 kg each are to be packed into boxes that hold at most 10 kg, using as few boxes as possible. In the submitted baseline run, the genetic algorithm's best packing of 100 items used 42 boxes, and the report observed that its packings used "nearly 4x more bins than necessary". Where does a gap of that size come from, when the operators are standard and the constraint is simple?
+The third assignment in CSC 742 set a bin packing problem in the language of an online shop. Orders weighing between 0 and 2 kg each are to be packed into boxes that hold at most 10 kg, using as few boxes as possible. In the submitted baseline run, the genetic algorithm's best packing of 100 items used 42 boxes, and the report observed that its packings used "nearly 4x more bins than necessary". The operators were standard and the constraint simple. The gap came from the encoding and the objective that the assignment specified, not from the instances, as the sections below show.
 
 The assignment fixed most of the design:
 
@@ -77,15 +77,13 @@ A small instance shows how the bound and first fit work, and why the order of th
 
 Three bins, equal to $L_1$, so this packing is optimal.
 
-**Check your understanding.** Apply the same first-fit rule to the eight items in increasing order, H first. How many bins does it use?
-
-Four. Bin 1 takes H, G, F and E (1 + 2 + 3 + 4 = 10), and D and C go into bin 2 (9 kg). Then there is no room for B or A anywhere: B opens bin 3, and A, at 6 kg, does not fit with B and opens bin 4.
+**Example (first fit in increasing order).** The same first-fit rule applied to the eight items in increasing order, H first, uses four bins. Bin 1 takes H, G, F and E (1 + 2 + 3 + 4 = 10), and D and C go into bin 2 (9 kg). Then there is no room for B or A anywhere: B opens bin 3, and A, at 6 kg, does not fit with B and opens bin 4.
 
 {{figure: first-fit.svg | First fit on the eight-item example in two orders. Notice that taking the items from heaviest to lightest fills three bins exactly, which matches the lower bound and is optimal. Taking them from lightest to heaviest packs the small items together early, leaving the 5 and 6 kg items to open bins of their own: four bins.}}
 
 Large items placed first leave the small ones to fill the gaps. Small items placed first use up the space that the large ones needed. That is the reasoning behind sorting before packing. It is also why an encoding that chooses the order, as the one later in this article does, can reach good packings with a simple decoder.
 
-Back to the submission's instances. When FFD and $L_1$ agree, both equal the optimum. On the twenty instances of the submission, they agree on nineteen. For the baseline instances, the optimum is 2, 3, 6 and 11 bins, against the GA's 3, 7, 18 and 42. The report's estimate of "approximately 10" for 100 items was close, but the optimum is 11. The ratio to the optimum grows with the problem: 1.5, 2.3, 3.0 and 3.8.
+Back to the submission's instances. When FFD and $L_1$ agree, both equal the optimum. On the twenty instances of the submission, they agree on nineteen. For the baseline instances, the optimum is 2, 3, 6 and 11 bins, against the GA's 3, 7, 18 and 42. The report estimated the optimum for 100 items at "approximately 10"; the bound and FFD together fix it at 11. The ratio to the optimum grows with the problem: 1.5, 2.3, 3.0 and 3.8.
 
 The single exception is the short run's 100-item instance. Its weights total 99.98 kg, so that $L_1 = 10$ while FFD uses 11. Ten bins would have only 0.024 kg of free space among them, and neither bound settles whether such a packing exists.
 
@@ -110,7 +108,7 @@ The left panel shows the shape of the assignment GA's progress on 100 items. The
 
 ## Why the assignment encoding struggles
 
-If more computation helps so slowly, what holds the search back? What a stalled run looks like is clearest on the 25-item instance. The run with seed 0 ended with 7 bins, against an optimum of 3:
+More computation helps slowly because of the encoding and the objective, whose effects this section takes one at a time. What a stalled run looks like is clearest on the 25-item instance. The run with seed 0 ended with 7 bins, against an optimum of 3:
 
 {{figure: packings.svg | Two packings of the same 25 items into boxes of 10 kg, with each item drawn as a block of its weight; blue blocks weigh at least 1 kg, green ones less. Left, the best packing found by the assignment GA with seed 0: notice that only one of its seven bins is more than half full, and two hold a single small item. Right, First Fit Decreasing: three bins, two of them essentially full.}}
 
@@ -127,9 +125,7 @@ The eight-item example makes this concrete. Both parents below describe the same
 | Parent 1 | 0 | 1 | 1 | 0 | 2 | 2 | 2 | 2 |
 | Parent 2 | 5 | 0 | 0 | 5 | 3 | 3 | 3 | 3 |
 
-**Check your understanding.** Two-point crossover with cuts after positions 2 and 5 swaps the genes of C, D and E. Will either child be the optimal packing both parents describe?
-
-No. Neither child is optimal:
+**Example (crossing two encodings of one optimal packing).** Two-point crossover with cuts after positions 2 and 5 swaps the genes of C, D and E. Neither child is the optimal packing both parents describe:
 
 | | A | B | C | D | E | F | G | H |
 |---|---|---|---|---|---|---|---|---|
@@ -153,9 +149,9 @@ Two optimal, identical packings produce children with five bins each, one of the
 
 ## A permutation encoding with a decoder
 
-The small example suggested that the order of the items carries what a packing needs. Can a GA search over orders instead? An alternative representation encodes an *order* of the items and leaves the packing to a deterministic **decoder**, here first fit. The decoder takes the items in the encoded order and puts each into the lowest-numbered bin that has room, opening a new bin when none has. Every permutation decodes to a feasible packing, so the constraint disappears from the search. That is the idea behind decoder-based constraint handling (Eiben and Smith, 2015, ch. 13; see [[constraint-handling-in-evolutionary-algorithms|constraint handling in evolutionary algorithms]]).
+The small example suggested that the order of the items carries what a packing needs, and a GA can search over orders instead. An alternative representation encodes an *order* of the items and leaves the packing to a deterministic **decoder**, here first fit. The decoder takes the items in the encoded order and puts each into the lowest-numbered bin that has room, opening a new bin when none has. Every permutation decodes to a feasible packing, so the constraint disappears from the search. That is the idea behind decoder-based constraint handling (Eiben and Smith, 2015, ch. 13; see [[constraint-handling-in-evolutionary-algorithms|constraint handling in evolutionary algorithms]]).
 
-Nothing is lost by restricting the search to first-fit packings. Here is the argument. Take any packing into $k$ bins and list its items bin by bin. Decoding that order with first fit uses at most $k$ bins. The items of each listed bin either fit into bins already open or go into new ones. They can open at most one new bin between them, since their total weight fits in one bin and a newly opened bin holds only items of the current group. So some order decodes to an optimal packing.
+Nothing is lost by restricting the search to first-fit packings: some order decodes to an optimal packing. Here is the argument. Take any packing into $k$ bins and list its items bin by bin, so that the list is $k$ groups, each with a total weight of at most the capacity. Decoding that order with first fit uses at most $k$ bins, because each group opens at most one new bin. Suppose an item of a group opens a new bin. That bin is then the last one open, and until the group ends it holds only items of this group. A later item of the same group therefore finds room there, if not in an earlier bin, since the items of the group together weigh no more than the capacity. So no second bin is opened during the group, and $k$ groups open at most $k$ bins. Applied to an optimal packing, the argument gives an order that first fit decodes into no more bins than the optimum, and no packing uses fewer. The script checks the argument on 2,000 random packings of random instances.
 
 The permutation GA in the script uses:
 
@@ -168,9 +164,7 @@ Eiben and Smith (2015, ch. 4) describe these operators for permutations. The fit
 
 With the same budget of 1,000 evaluations, on the same four instances and the same thirty seeds, the permutation GA reached the optimum in every run, 2, 3, 6 and 11 bins. So did a control with no evolution at all: the best of 1,000 random orders, each decoded by first fit. On these instances the decoder does the work.
 
-**Check your understanding.** When first fit opens a new bin for an item of at most 2 kg, every bin already open holds more than 8 kg. For the 100-item instance, whose items total 101.24 kg, what is the most bins any order can produce?
-
-Thirteen. In any order, all bins but the last are more than 80 percent full. Twelve such bins would already hold more than 96 kg, and thirteen would hold more than 104 kg, more than the instance's total. So at most twelve bins are more than 8 kg full, and the last makes thirteen. In fact, of 10,000 random orders, every one decodes to an optimal packing on each of the four instances. The assignment's instances turn out to be easy; the difficulty the GA met came from the integer encoding.
+**Example (no order can do badly on these instances).** On the 100-item instance, whose items total 101.24 kg, no order can produce more than thirteen bins. First fit opens a new bin only for an item that fits in no open bin, and every item weighs at most 2 kg, so at that moment every bin already open holds more than 8 kg. When the last bin is opened, that is true of all the others, so in any order all bins but the last end more than 80 percent full. Twelve such bins hold more than 96 kg, and thirteen would hold more than 104 kg, more than the instance's total. So at most twelve bins are more than 8 kg full, and the last makes thirteen. The bound is far from tight: of 10,000 random orders, every one decodes to an optimal packing on each of the four instances. The assignment's instances turn out to be easy; the difficulty the GA met came from the integer encoding.
 
 ## Harder instances
 

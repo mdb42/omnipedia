@@ -54,3 +54,23 @@ if __name__ == "__main__":
     print(f"cooperation game, p0 = 0.99: wbar {w0:.6f} -> {1 + (B - COST) * p1:.6f}; "
           f"Var(w)/wbar = {0.99 * 0.01 * COST ** 2 / w0:.7f} (the constant-fitness formula would "
           f"predict a rise)")
+
+    print('\n== Reference pass (Nov 2026)')
+    # p' - p = -c p (1 - p)/wbar and wbar' - wbar = (b - c)(p' - p): both negative at every step.
+    for t, p, wc, wd, wbar in run(0.99):
+        nxt = step(p)[0]
+        assert abs((wc - wbar) + COST * (1 - p)) < 1e-15
+        assert abs((nxt - p) + COST * p * (1 - p) / wbar) < 1e-15
+        wnext = 1 + (B - COST) * nxt
+        assert abs((wnext - wbar) - (B - COST) * (nxt - p)) < 1e-15
+        assert nxt < p and wnext < wbar
+    print("  p and mean fitness fall at each of the 200 generations from p0 = 0.99")
+    # Example (a misstated OneMax): counting adjacent differing pairs, n = 8.
+    n = 8
+    score = lambda s: sum(a != b for a, b in zip(s, s[1:]))
+    strings = [format(x, f"0{n}b") for x in range(2 ** n)]
+    best = max(map(score, strings))
+    winners = sorted(s for s in strings if score(s) == best)
+    assert best == n - 1 and winners == ["01010101", "10101010"] and score("1" * n) == 0
+    print(f"  differing adjacent pairs, n = {n}: maximum {best}, reached only by {winners}; all ones scores 0")
+    print("  all reference-pass assertions hold")

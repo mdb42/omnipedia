@@ -265,7 +265,44 @@ def main():
     wt = 2 * np.pi * fmed * TAU_LAG
     print("30 ms lag at %.2f Hz: amplitude gain %.3f, phase delay %.1f degrees, period %.0f ms"
           % (fmed, 1 / np.sqrt(1 + wt ** 2), np.degrees(np.arctan(wt)), 1000 / fmed))
+    return decode(G)[0]
+
+
+def reference_pass(nominal_freqs=None):
+    """Checks for the article's derivations. nominal_freqs: the gait frequencies evolved by
+    the 30 nominal runs (returned by main); without them (--reference-only) the comparison
+    of the mode with the runs is skipped."""
+    print('\n== Reference pass (Nov 2026)')
+    # 1. Modes of three equal masses joined by two equal springs: m x'' = -K x.
+    Kmat = K0 * np.array([[1.0, -1.0, 0.0], [-1.0, 2.0, -1.0], [0.0, -1.0, 1.0]])
+    for shape, w2 in (((1, 1, 1), 0.0), ((1, 0, -1), K0 / M0), ((1, -2, 1), 3 * K0 / M0)):
+        v = np.array(shape, dtype=float)
+        assert np.allclose(Kmat @ v / M0, w2 * v)
+    w1, w2 = np.sqrt(K0 / M0), np.sqrt(3 * K0 / M0)
+    assert abs(w1 - 22.36) < 0.005 and abs(w2 - 38.73) < 0.005
+    f1, f2 = w1 / (2 * np.pi), w2 / (2 * np.pi)
+    assert round(f1, 2) == 3.56 and round(f2, 2) == 6.16
+    assert np.allclose(sorted(np.linalg.eigvalsh(Kmat / M0)), [0.0, w1 ** 2, w2 ** 2], atol=1e-9)
+    if nominal_freqs is None:
+        print("(run without --reference-only to compare the mode with the evolved frequencies)")
+    else:
+        # the frequencies the 30 nominal runs evolved bracket the slower mode
+        lo, hi = float(np.min(nominal_freqs)), float(np.max(nominal_freqs))
+        assert lo < f1 < hi and hi - lo < 0.2, (lo, f1, hi)
+        assert abs(float(np.median(nominal_freqs)) - f1) < 0.02
+        print("evolved frequencies of the nominal runs: %.2f to %.2f Hz, median %.2f; mode %.2f Hz"
+              % (lo, hi, np.median(nominal_freqs), f1))
+    print("modes (1,1,1), (1,0,-1), (1,-2,1): 0, %.2f and %.2f rad/s = 0, %.2f and %.2f Hz"
+          % (w1, w2, f1, f2))
+    # 2. First-order lag of 30 ms at 3.55 Hz.
+    wt = 2 * np.pi * 3.55 * TAU_LAG
+    gain, phase = 1 / np.sqrt(1 + wt ** 2), np.degrees(np.arctan(wt))
+    assert round(wt, 3) == 0.669 and round(100 * gain) == 83 and round(phase) == 34
+    print("lag: 2 pi f tau = %.3f, gain %.3f, phase %.1f degrees" % (wt, gain, phase))
+    # The part counts of the Sims-style body (21, and 29 with the leg limit raised) are
+    # computed from the genotype by tools/figures/evolutionary-robotics.py (limit_variants).
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    reference_pass(None if "--reference-only" in sys.argv else main())
