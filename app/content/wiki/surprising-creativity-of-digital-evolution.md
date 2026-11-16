@@ -138,7 +138,7 @@ The [[genetic-algorithms|genetic algorithm]] has these settings (the components 
 
 The best final program of each run was tested on 1,000 held-out lists, with 30 seeded runs per fitness function.
 
-**Example (F1 never produced a sorter).** None of the 30 runs under F1 ended with a true sorter, although the honest repair (three more CSWAPs) scores a perfect 1 under F1. A perfect score is available by the honest route, but evolution reached it by another one first:
+**Example (F1 never produced a sorter).** None of the 30 runs under F1 ended with a true sorter, although the honest repair (three more CSWAPs) scores a perfect 1 under F1. Evolution reached that score by another route first:
 
 | Fitness | Runs with training fitness 1 | Held-out lists sorted correctly, median (IQR) | Held-out outputs in order, median | Input elements kept, median (IQR) | True sorters |
 |---|---|---|---|---|---|
@@ -148,7 +148,7 @@ The best final program of each run was tested on 1,000 held-out lists, with 30 s
 
 Under F1 every run reached perfect fitness, and no run produced a sorter: the best program sorted at most 1.9 percent of the held-out lists. In 29 of the 30 runs at least 99 percent of the outputs were in order. The programs were satisfying the test by losing or duplicating elements.
 
-How does such a program work? The program from seed 0 keeps the two buggy passes and adds DROP 1 and COPY 0. After two passes the last two positions hold the two largest values in order. Deleting position 1 and copying the first value over the second leaves a four-element list. Its first two entries are equal, and both are no larger than the last two. It turns [42, 7, 93, 7, 15] into [7, 7, 42, 93], which is in order and wrong. The honest repair also scores 1 under F1, so evolution was not forced into the hack. It found it first, plausibly because it needs two particular instructions where the repair needs three in a fixed order.
+How does such a program work? The program from seed 0 keeps the two buggy passes and adds DROP 1 and COPY 0. After two passes the last two positions hold the two largest values in order. Deleting position 1 and copying the first value over the second leaves a four-element list. Its first two entries are equal, and both are no larger than the last two. It turns [42, 7, 93, 7, 15] into [7, 7, 42, 93], which is in order and wrong. Evolution found the hack first, plausibly because it needs two particular instructions where the repair needs three in a fixed order.
 
 The difference is easiest to see on a list the buggy program gets wrong. The table runs the three programs on the reversed list [50, 40, 30, 20, 10]. Each row is the list after one pass or one further instruction, and the first seven instructions, the two passes, are shared:
 
@@ -168,7 +168,7 @@ The difference is easiest to see on a list the buggy program gets wrong. The tab
 
 The buggy program leaves two of its four adjacent pairs out of order, so it scores 0.5 under F1 on this list. The repair and the hack both score 1.0; only the contents of the output tell them apart. The hack works on every input for the reason given above. After two passes the two largest values sit at the end in order, and the first value, copied twice, is no larger than either of them. The traces are printed by `tools/figures/surprising-creativity-of-digital-evolution.py`.
 
-**Example (the patch moves the exploit).** The patch F2 scores zero for any output shorter than five elements, so DROP no longer pays, and evolution found another way to put the list in order without sorting it. Under F2 the runs found programs that keep five elements and copy values over one another until the list is in order. Seed 0 turns [42, 7, 93, 7, 15] into [7, 42, 42, 93, 93]. In 26 of 30 runs at least 99 percent of outputs were in order while at most 2.6 percent were correct. The patch closed one loophole and opened another. This is the pattern of the carbon-structure anecdote, where each patch to the energy model produced a new violation of physics.
+**Example (the patch moves the exploit).** The patch F2 scores zero for any output shorter than five elements, so DROP no longer pays, and evolution found another way to put the list in order without sorting it. Under F2 the runs found programs that keep five elements and copy values over one another until the list is in order. Seed 0 turns [42, 7, 93, 7, 15] into [7, 42, 42, 93, 93]. In 26 of 30 runs at least 99 percent of outputs were in order while at most 2.6 percent were correct. The patch closed one loophole and opened another. This is the pattern of the carbon-structure anecdote. When the physicists patched the energy model to forbid placing all the atoms at one point, evolution again found very low energies that violated another physical law, and the physicists then ended the collaboration (Lehman et al., 2020).
 
 F3 tests what was actually wanted, that the output is ordered and contains what the input contained. Twenty-five of the 30 runs produced true sorters, correct on all 1,000 held-out lists. The other five reached perfect training fitness and sorted only 89.7 to 91.2 percent of the held-out lists. Their programs happened to sort all 16 training lists without sorting every list. A finite test set is itself a specification, and a search can overfit to it as it does to any other.
 

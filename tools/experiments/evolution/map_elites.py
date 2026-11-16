@@ -197,11 +197,13 @@ def main():
     print("Median filled cells at the end: " +
           ", ".join(f"{k} {v:.1f}" for k, v in final.items()) +
           f" (of {reach} reachable).")
+    return final
 
 
-def reference_pass():
-    """Checks for the article's worked statements about the arm. Needs no runs:
-    python map_elites.py --reference-only"""
+def reference_pass(final=None):
+    """Checks for the article's worked statements about the arm. final: the median filled
+    cells per method (returned by main); without it (python map_elites.py --reference-only)
+    the check of the quoted cell counts against the runs is skipped."""
     print('\n== Reference pass (Nov 2026)')
     k = np.arange(1, N_JOINTS + 1)
 
@@ -236,12 +238,18 @@ def reference_pass():
     # 3. The repeated end point of the novelty example, and the cell counts quoted.
     d = sorted(np.hypot(8 - x, 3 - y) for x, y in [(8, 3), (6, 1), (3, 2), (1, 1), (2, 1), (1, 3)])
     assert round(sum(d[:3]) / 3, 3) == 2.642
-    assert 2.7 < 1800 / 649 < 2.8 and round(100 * 1800 / 2052) == 88 and 5 ** 6 == 15625
-    print("repeated end point: sparseness %.3f; 1,800 / 649 = %.2f" % (sum(d[:3]) / 3, 1800 / 649))
+    print("repeated end point: sparseness %.3f" % (sum(d[:3]) / 3))
+    # 4. The cell counts quoted in the text, from the runs themselves.
+    if final is None:
+        print("(run without --reference-only to check the cell counts against the runs)")
+    else:
+        me, ga, reach = final["map-elites"], final["ga"], reachable_cells()
+        assert (me, ga, reach) == (1800.0, 649.0, 2052), (me, ga, reach)
+        assert 2.7 < me / ga < 2.8 and round(100 * me / reach) == 88 and round(100 * ga / reach) == 32
+        print("median filled cells: MAP-Elites %.0f = %.2f x the GA's %.0f; %.0f%% and %.0f%% of "
+              "the %d reachable" % (me, me / ga, ga, 100 * me / reach, 100 * ga / reach, reach))
 
 
 if __name__ == "__main__":
     import sys
-    if "--reference-only" not in sys.argv:
-        main()
-    reference_pass()
+    reference_pass(None if "--reference-only" in sys.argv else main())
