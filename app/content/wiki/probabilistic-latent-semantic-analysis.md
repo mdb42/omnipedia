@@ -9,7 +9,7 @@ On the six documents, [[latent-semantic-indexing|latent semantic indexing]] sepa
 
 **Probabilistic latent semantic analysis** (pLSA) is that model. Hofmann (1999a, 1999b) kept LSI's idea, a small number of latent factors explaining word co-occurrence, and replaced its squared error, which has no natural interpretation for word counts, with a probability model. pLSA, called probabilistic latent semantic indexing (pLSI) when used for retrieval, was the first model to describe documents as mixtures of topics, each topic a distribution over words.
 
-First we state the model and draw it in a triangle. Then we derive the expectation-maximization algorithm that fits it, and run two iterations by hand on the six documents. Finally we find the two weaknesses that led to its successor. The course first met EM in the [[two-poisson-model|2-Poisson model]], which stated its steps for one mixture; this article is the course's home for its general derivation.
+First we state the model and draw it in a triangle. Then we derive the expectation-maximization algorithm that fits it, and run two iterations by hand on the six documents. Finally we find the two weaknesses that led to its successor. The course first met EM in the [[two-poisson-model|2-Poisson model]], which stated its steps for one mixture. [[model-based-clustering|Model-based clustering]] is the site's home for the general derivation of EM: the lower bound from Jensen's inequality, the two steps, and the proof that the likelihood never decreases. This article carries that derivation out for pLSA, with the model's own E-step and both M-step updates in full.
 
 ## The aspect model
 
@@ -74,7 +74,7 @@ $$\log \sum_z P(w \mid z) P(z \mid d) = \log \sum_z q_{dw}(z)\, \frac{P(w \mid z
 2. **Apply Jensen's inequality.** The logarithm is concave, so the log of an average is at least the average of the logs:
 $$\log \sum_z q_{dw}(z)\, \frac{P(w \mid z) P(z \mid d)}{q_{dw}(z)} \;\ge\; \sum_z q_{dw}(z) \log \frac{P(w \mid z) P(z \mid d)}{q_{dw}(z)}.$$
 Weighting by $n(d, w)$ and summing gives a lower bound $F(q, \text{parameters}) \le \mathcal{L}$ that holds for every choice of $q$.
-3. **The E-step makes the bound tight.** Jensen's inequality is an equality when the quantity being averaged is the same for every $z$, that is, when $q_{dw}(z)$ is proportional to $P(w \mid z) P(z \mid d)$. Normalizing gives exactly the posterior $P(z \mid d, w)$ of the E-step. Substituting it shows the equality directly: with $q_{dw}(z) = P(w \mid z) P(z \mid d) / \sum_{z'} P(w \mid z') P(z' \mid d)$, the ratio inside the logarithm on the right is $\sum_{z'} P(w \mid z') P(z' \mid d)$ for every $z$, so the right side is the logarithm of that sum, which is the left side. With that $q$, $F = \mathcal{L}$ at the current parameters.
+3. **The E-step makes the bound tight.** The bound is an equality when $q_{dw}(z)$ is the posterior $P(z \mid d, w)$ of the E-step; [[model-based-clustering|model-based clustering]] proves the general statement, for any mixture. For pLSA, substituting the posterior shows it directly: with $q_{dw}(z) = P(w \mid z) P(z \mid d) / \sum_{z'} P(w \mid z') P(z' \mid d)$, the ratio inside the logarithm on the right is $\sum_{z'} P(w \mid z') P(z' \mid d)$ for every $z$, so the right side is the logarithm of that sum, which is the left side. With that $q$, $F = \mathcal{L}$ at the current parameters.
 4. **The M-step maximizes the bound.** With $q$ fixed, $F$ is
 $$F = \sum_{d,w} n(d,w) \sum_z q_{dw}(z) \left[ \log P(w \mid z) + \log P(z \mid d) \right] - \sum_{d,w} n(d,w) \sum_z q_{dw}(z) \log q_{dw}(z),$$
 and the parameters appear only in the first sum. That sum splits into one piece for each topic's word distribution and one piece for each document's mixture. Each piece has its own constraint and can be maximized by itself.
@@ -83,7 +83,7 @@ and the parameters appear only in the first sum. That sum splits into one piece 
     - *Why each stationary point is the maximum.* Both pieces have the form $\sum_i c_i \log p_i$, with weights $c_i \ge 0$ of total $c > 0$ and $p$ a probability distribution. The updates set $p_i = c_i / c$. For any other distribution $p$, Jensen's inequality over the indices with $c_i > 0$ gives
 $$\sum_i c_i \log p_i - \sum_i c_i \log \frac{c_i}{c} = c \sum_{i:\, c_i > 0} \frac{c_i}{c} \log \frac{p_i}{c_i / c} \le c \log \sum_{i:\, c_i > 0} p_i \le c \log 1 = 0.$$
 So no distribution gives a piece a larger value than its update does. Later articles use this fact again; call it the **weighted-log inequality**.
-5. **Why the likelihood cannot fall.** Write $\theta$ for the old parameters and $\theta'$ for the new. Then $\mathcal{L}(\theta') \ge F(q, \theta') \ge F(q, \theta) = \mathcal{L}(\theta)$: the first inequality is step 2, the second is step 4, and the equality is step 3.
+5. **Why the likelihood cannot fall.** With $\theta$ the old parameters and $\theta'$ the new, $\mathcal{L}(\theta') \ge F(q, \theta') \ge F(q, \theta) = \mathcal{L}(\theta)$, by steps 2, 4 and 3. This is the monotonicity of EM, proved in general in [[model-based-clustering|model-based clustering]].
 
 Two consequences are visible in the derivation. First, EM climbs, but only to a point where no single E-step and M-step can improve; nothing guarantees that this is the global maximum. The second is easier to miss.
 
