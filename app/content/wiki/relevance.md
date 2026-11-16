@@ -5,11 +5,11 @@ tags: information retrieval, foundations, relevance, evaluation
 topic: information-retrieval-foundations
 ---
 
-Consider three documents returned for the query `jaguar habitat loss`. The first is a 2009 conservation report on deforestation in the jaguar's range. The second is a recent peer-reviewed study on the same subject, written for ecologists and dense with population models. The third is a short magazine piece that summarizes the study. All three are about the topic of the query. A conservation biologist who has already read the 2009 report gains nothing from it and wants the study. A high-school student writing a report cannot use the study and wants the magazine piece. A journalist checking a claim may need all three. So which of the three documents is relevant?
+Consider three documents returned for the query `jaguar habitat loss`. The first is a 2009 conservation report on deforestation in the jaguar's range. The second is a recent peer-reviewed study on the same subject, written for ecologists and dense with population models. The third is a short magazine piece that summarizes the study. All three are about the topic of the query. A conservation biologist who has already read the 2009 report gains nothing from it and wants the study. A high-school student writing a report cannot use the study and wants the magazine piece. A journalist checking a claim may need all three. So which of the three documents is relevant? By topic, all three are. For a particular reader the answer changes: one document for the biologist, another for the student, all three for the journalist.
 
 Every retrieval model in this course is a method for estimating **relevance**, and every evaluation measure compares a system's ranking to human judgments of it. Yet relevance is not a property of a document. It is a relationship between a document and a person's need at a particular moment, and it resists precise definition. [[what-is-information-retrieval|What Information Retrieval Is]] introduced the term; this article is its home, and later topics build on the distinctions made here.
 
-Here is the route. First we follow a need from a person's head into a query, and see how it shifts as the person searches. Then we sort out the kinds of relevance, and judge the three jaguar documents by each. Next we look at the simplified version of relevance the field actually works with, and at what happens when two people judge the same documents. Finally we ask what a working system can observe in place of the need itself.
+Here is the route. First we follow a need from a person's head into a query, and see how it shifts as the person searches. Then we sort out the kinds of relevance, and judge the three jaguar documents by each. Next we look at the simplified version of relevance the field actually works with, and at what happens when two people judge the same documents. Finally we see what a working system can observe in place of the need itself, and the worked problems compute how far topical judgments and a reader's utility can part.
 
 ## From need to query
 
@@ -72,9 +72,7 @@ Relevance as people experience it is a combination of these factors, and people 
 
 Back to the three jaguar documents. Suppose the conservation biologist has already read the 2009 report, the student is writing for a general audience, and the journalist is checking a figure quoted in the press.
 
-**Check your understanding.** Before reading the table, predict: for how many of the three documents do all three readers agree?
-
-None. The table shows why.
+**Example (three readers, three documents).** The three readers agree on none of the three documents. The table shows why.
 
 | Document | Topical | Biologist | Student | Journalist |
 |---|---|---|---|---|
@@ -99,17 +97,17 @@ The six Arctic documents of [[what-is-information-retrieval|the previous article
 
 Independence here means that an assessor judges each document without regard to the other documents seen. It is a different assumption from the statistical independence of terms used by the [[binary-independence-model|binary independence model]].
 
-The last assumption is the most consequential for ranking. Here is the argument in one sentence: if each relevant document is worth the same whatever is ranked above it, the best ranking simply sorts documents by their individual probability of relevance. That is the [[probability-ranking-principle|Probability Ranking Principle]] (Robertson, 1977).
+The last assumption is the most consequential for ranking. Here is the argument in one sentence: if each relevant document is worth the same whatever is ranked above it, the best ranking simply sorts documents by their individual probability of relevance. That is the [[probability-ranking-principle|Probability Ranking Principle]] (Robertson, 1977). The argument behind the sentence is short. The expected number of relevant documents among the top $k$ is the sum of their $k$ probabilities of relevance, and that sum is largest when it contains the $k$ largest probabilities, which is what sorting places first, for every $k$ at once. The article on the principle proves it step by step in its section "Why the ordering is optimal", by showing that exchanging any adjacent pair that is out of order raises the expected count at one cutoff and lowers it at none.
 
 Cognitive relevance violates the assumption. Ten near-duplicate copies of the best document would each be judged relevant. But a ranking that lists all ten serves the reader worse than one that lists the best document followed by nine different ones. Methods for result **diversification** and **novelty** address this directly, and so do evaluation measures that penalize redundancy. The [[how-web-search-answers-a-query|web search article]] works one such method on the query `jaguar`.
 
 The simplification is not naive. It makes it possible to compare two systems on the same queries with the same judgments, which is the basis of the experimental method described in [[retrieval-evaluation|evaluation]]. Whether systems that score better under the simplified definition also serve real users better is less certain. User studies have found that improvements measured this way do not always produce better performance on real search tasks (Hersh et al., 2000; Turpin and Hersh, 2001). The [[retrieval-evaluation|evaluation topic]] examines that gap.
 
-The simplification still leaves one judge per document. What happens if we change the judge?
+The simplification still leaves one judge per document. The next section changes the judge: individual judgments move a great deal, and the comparison of systems moves very little.
 
 ## People disagree, and it matters less than expected
 
-If relevance depends on the judge, two assessors given the same documents and the same need should disagree. They do. Ellen Voorhees (2000) had TREC topics judged by additional assessors and compared their judgments. The sets of documents that different assessors marked relevant overlapped by less than half. For pairs of assessors on TREC-4 topics, the size of the intersection divided by the size of the union averaged between about 0.42 and 0.49.
+If relevance depends on the judge, two assessors given the same documents and the same need should disagree. They do. Ellen Voorhees (2000) had TREC topics judged by additional assessors and compared their judgments. The sets of documents that different assessors marked relevant overlapped by less than half. For pairs of assessors on TREC-4 topics, the size of the intersection divided by the size of the union averaged between about 0.42 and 0.49 (Voorhees, 2000, Table 1). The sets of all three assessors of a topic taken together overlapped by 0.30 on average.
 
 A small constructed example shows what an overlap of that size means. Two assessors judge the same twelve pooled documents, labeled a to l, for one topic. Assessor A marks seven relevant, assessor B six:
 
@@ -122,11 +120,19 @@ A small constructed example shows what an overlap of that size means. Two assess
 
 The overlap is $4/9 \approx 0.44$, inside the range Voorhees measured. The assessors agree on only four of the nine documents that either of them thought relevant, and each would call the other's judgments wrong on five documents.
 
+The same table gives the kappa statistic, which [[relevance-judgments|Relevance judgments, pooling, and agreement]] derives: the agreement the two assessors reached beyond what chance would produce, as a share of the most they could have reached. The assessors agree on seven of the twelve documents: the four both marked relevant and the three neither did (f, h and i). So the observed agreement is $P(A) = 7/12 \approx 0.583$. Assessor A marks $7/12$ of the documents relevant and assessor B $6/12$. If each judged at random at those rates, they would agree with probability
+
+$$P(E) = \frac{7}{12} \cdot \frac{6}{12} + \frac{5}{12} \cdot \frac{6}{12} = \frac{42 + 30}{144} = 0.5,$$
+
+and
+
+$$\kappa = \frac{P(A) - P(E)}{1 - P(E)} = \frac{7/12 - 1/2}{1/2} = \frac{1}{6} \approx 0.167.$$
+
+This is Cohen's form of the statistic, which uses each assessor's own rate. The course text pools the two rates into one, $p = 13/24$, which gives $P(E) = (13/24)^2 + (11/24)^2 = 290/576 \approx 0.503$ and $\kappa \approx 0.161$. Either way the agreement is far below the 0.67 that Manning, Raghavan, and Schütze (2008, §8.5) give as the lower end of the acceptable range. An overlap of 0.44 is poor agreement by this measure as well.
+
 Now score three systems by **precision at 5** (P@5), the fraction of each system's top five that is relevant, under each assessor's judgments.
 
-**Check your understanding.** With agreement this poor, will the three systems come out in the same order under both assessors?
-
-They do:
+**Example (poor agreement, same order of systems).** With agreement this poor, the three systems still come out in the same order under both assessors:
 
 | System | Top five | P@5 under A | P@5 under B |
 |---|---|---|---|
@@ -143,9 +149,9 @@ Two words from measurement keep the two findings apart:
 - Voorhees's result concerns **reliability**: whether comparisons are stable when the judges change.
 - The user studies of Hersh and Turpin concern **validity**: whether those comparisons predict how well people complete real tasks.
 
-[[relevance-judgments|Relevance judgments, pooling, and agreement]] returns to this with the kappa statistic for measuring assessor agreement. It also covers **pooling**, the method that makes judging large collections feasible by judging only the documents that some system ranked highly.
+[[relevance-judgments|Relevance judgments, pooling, and agreement]] returns to this with the derivation of the kappa statistic computed above. It also covers **pooling**, the method that makes judging large collections feasible by judging only the documents that some system ranked highly.
 
-Assessors are an expensive, offline answer. A working system, answering a query right now, has no assessor at all. What does it use instead?
+Assessors are an expensive, offline answer. A working system, answering a query right now, has no assessor at all. It uses signals it can observe, each of which stands in for some kind of relevance.
 
 ## What systems can observe
 
@@ -163,15 +169,13 @@ Click data deserves particular caution. People click the top results more often 
 
 Joachims and colleagues turned that observation into explicit rules for reading clicks (2005, §5.3). The simplest, "Click > Skip Above", says that a clicked result is preferred to every result ranked above it that was not clicked. Their own example is a ranking of seven results in which the user clicks the first, third and fifth.
 
-**Check your understanding.** Apply the rule before looking at the figure. With clicks on l1, l3 and l5, which preferences does Click > Skip Above produce?
-
-Three: l3 over l2, l5 over l2, and l5 over l4. Each clicked result is preferred to each unclicked result above it, and l1 has nothing above it.
+**Example (Click > Skip Above on clicks at l1, l3 and l5).** The rule produces three preferences: l3 over l2, l5 over l2, and l5 over l4. Each clicked result is preferred to each unclicked result above it, and l1 has nothing above it.
 
 {{figure: click-preferences.svg | The Click > Skip Above rule on the example of Joachims and colleagues: seven results, clicks on l1, l3 and l5. Each arrow points from a clicked result to an unclicked result above it, giving three preferences: l3 over l2, l5 over l2, and l5 over l4. Notice what gets no arrow: l1, since nothing above it was passed over, and l6 and l7, which the user may never have read.}}
 
 The rule extracts three preferences and no absolute judgments. It does not say that l1 is relevant, only that nothing suggests it was worse than what lay below it. It says nothing at all about results below the last click. Joachims and colleagues also define more conservative variants. "Last Click > Skip Above" reads preferences only from the final click, which here leaves two of the three: l5 over l2 and l5 over l4.
 
-How trustworthy are such preferences? In the first phase of their study, preferences extracted by Click > Skip Above agreed in direction with judges' explicit preferences between result summaries 80.8 percent of the time. Chance would give 50 percent, and two judges agreed with each other 89.5 percent of the time. So clicks read as relative preferences come fairly close to explicit judgments. Relative evidence of this kind is what [[online-evaluation|online evaluation]] and click-trained rankers are built on.
+How trustworthy are such preferences? In the first phase of their study, preferences extracted by Click > Skip Above agreed in direction with judges' explicit preferences between result summaries 80.8 percent of the time (2005, Table 4, with a 95 percent confidence interval of 3.6 points either way). Chance would give 50 percent, and two judges agreed with each other 89.5 percent of the time. So clicks read as relative preferences come fairly close to explicit judgments. Relative evidence of this kind is what [[online-evaluation|online evaluation]] and click-trained rankers are built on.
 
 ## Where relevance appears in the course
 
@@ -184,13 +188,65 @@ Each later topic handles relevance in a different way, and the differences are a
 - [[relevance-feedback|Relevance feedback]] uses relevance judgments from the searcher, rather than an assessor, to revise the query. It is the clearest case of a system responding to the searcher's own sense of relevance during a search.
 - [[text-classification|Text classification]] reverses the setting: relevance to a standing category is learned from labeled examples, as in spam filtering or routing documents to the right team.
 
-Ultimately a system is built to be useful, and relevance is the measurable stand-in for usefulness. Manning, Raghavan, and Schütze (2008, §8.6) call the true objective **user utility**, and note that relevance is a proxy for it.
+Ultimately a system is built to be useful, and relevance is the measurable stand-in for usefulness. Manning, Raghavan, and Schütze (2008, §8.6) call the true objective **user utility**, and note that relevance is a proxy for it. The same distinction returns when the reader of the retrieved passages is a language model: Salemi and Zamani (2024) score each passage by whether the model answers correctly when given it, which is situational relevance with the model as the reader, and report that topical relevance labels correlate only weakly with the quality of the generated answers.
+
+## Worked problems
+
+These problems are posed on this article's own examples (the three jaguar documents, the two assessors' twelve documents, and the click rules); none comes from the course text, whose exercises on judgments belong to [[relevance-judgments|the evaluation topic]]. The script `worked_examples.py` recomputes every number.
+
+**Problem 1 (topical judgments against three readers' utility).** A system returns the three jaguar documents in some order. Score each of the six possible orders twice: by topical relevance, as precision at each cutoff, and by utility, as the number of documents each reader reads before reaching the first one that the table marks "yes" for that reader. Find the orders that are best under each score.
+
+*Solution.* Topical judgments score all six orders the same, and utility separates them: two orders are best, two are worst, and no order is best for every reader. All three documents are topically relevant, so precision is $1/1$, $2/2$ and $3/3$ at cutoffs 1, 2 and 3 for every order. For utility, the biologist's only "yes" is the study, the student's is the magazine summary (the report is only "partly"), and the journalist's is every document. The rank of the first useful document, reader by reader:
+
+| Order | Biologist | Student | Journalist | Total |
+|---|---|---|---|---|
+| report, study, magazine | 2 | 3 | 1 | 6 |
+| report, magazine, study | 3 | 2 | 1 | 6 |
+| study, report, magazine | 1 | 3 | 1 | 5 |
+| study, magazine, report | 1 | 2 | 1 | 4 |
+| magazine, report, study | 3 | 1 | 1 | 5 |
+| magazine, study, report | 2 | 1 | 1 | 4 |
+
+The two orders that place the report last have the smallest total, 4 documents read across the three readers. The two that place it first have the largest, 6. A topical evaluation calls all six orders perfect. No row is 1, 1, 1, because the biologist and the student need different documents first. That is the computed form of the statement that no single ranking is best for all three people. The totals also depend on a choice the topical score never has to make, which is how to weigh one reader against another.
+
+**Problem 2 (lenient and strict combinations of two assessors).** Voorhees (2000) also built judgment sets from several assessors at once: the union, in which a document is relevant if any assessor marked it, and the intersection, in which all must have. Compute P@5 for S1, S2 and S3 under the union and the intersection of assessors A and B.
+
+*Solution.* The order S1, S2, S3 holds under both, although every score changes. The union is the nine documents a, b, c, d, e, g, j, k, l, and the intersection is the four documents a, c, g, j.
+
+| System | Top five | In the union | P@5, union | In the intersection | P@5, intersection |
+|---|---|---|---|---|---|
+| S1 | a, c, g, b, d | a, c, g, b, d | $5/5 = 1.0$ | a, c, g | $3/5 = 0.6$ |
+| S2 | a, e, j, f, h | a, e, j | $3/5 = 0.6$ | a, j | $2/5 = 0.4$ |
+| S3 | f, i, k, l, h | k, l | $2/5 = 0.4$ | none | $0/5 = 0.0$ |
+
+With the two single assessors of the article, that makes four judgment sets. S1 scores 0.8, 0.8, 1.0 and 0.6 under them, S2 scores 0.6, 0.4, 0.6 and 0.4, and S3 scores 0.2, 0.2, 0.4 and 0.0. Within every set the order is S1, S2, S3. Across sets the scores are not comparable: S3 under the union ties S2 under assessor B. As in the article, the example is constructed to show the pattern and does not prove that it holds in general.
+
+**Problem 3 (a strict third assessor).** A third assessor, C, marks only documents a and c relevant. Compute the overlap, the observed agreement and Cohen's kappa between A and C, compare them with the values for A and B, and compute P@5 for the three systems under C.
+
+*Solution.* Assessors A and C have the same observed agreement as A and B, $7/12$, with a lower overlap ($2/7 \approx 0.29$ against $4/9 \approx 0.44$) and a higher kappa ($0.25$ against $0.167$).
+
+- Overlap: both of C's documents are among A's seven, so the intersection has 2 documents and the union 7. The overlap is $2/7$.
+- Observed agreement: the assessors agree on the 2 documents both marked relevant and on the 5 that A marked nonrelevant (d, f, h, i, k), none of which C marked. That is $7/12$.
+- Chance agreement: A's rate is $7/12$ and C's is $2/12$, so $P(E) = \frac{7}{12} \cdot \frac{2}{12} + \frac{5}{12} \cdot \frac{10}{12} = \frac{14 + 50}{144} = \frac{4}{9}$.
+- Kappa: $\kappa = \dfrac{7/12 - 4/9}{1 - 4/9} = \dfrac{5/36}{20/36} = \dfrac{1}{4}$.
+
+The three measures answer different questions, and here they order the two pairs of assessors differently. Raw agreement cannot tell the pairs apart. Overlap looks only at documents someone marked relevant and is lower for the strict assessor. Kappa is higher because an assessor who marks so few documents would agree with A less often by chance. Under C, S1 has a and c in its top five, S2 has a, and S3 has neither: P@5 is 0.4, 0.2 and 0.0, and the order is S1, S2, S3 once more.
+
+**Problem 4 (reading a second click pattern).** A user is shown seven results and clicks l2, l4 and l7. List the preferences that Click > Skip Above extracts, and those of Last Click > Skip Above.
+
+*Solution.* Click > Skip Above gives seven preferences and Last Click > Skip Above gives four of them. The unclicked results are l1, l3, l5 and l6.
+
+- The click on l2 passed over l1: l2 over l1.
+- The click on l4 passed over l1 and l3: l4 over l1, l4 over l3.
+- The click on l7 passed over l1, l3, l5 and l6: l7 over each of the four.
+
+That is $1 + 2 + 4 = 7$. The last click is l7, so the conservative rule keeps only its four preferences. Neither rule compares two clicked results with each other, and neither says anything about l1, l3, l5 and l6 among themselves. A later click yields more preferences than an earlier one because more unclicked results lie above it. In the article's example the three clicks gave $0 + 1 + 2 = 3$.
 
 ## What we have learned
 
 Relevance is a relationship between a document and a person's need at a moment, not a property of the document. The need reaches the system only as a compromised query, and it shifts as the person searches. The jaguar documents showed that topical, situational and cognitive relevance can disagree on every document, and that order matters once a reader has learned something. The field works with a simplified version (topical, judged by an assessor, binary or graded, document by document), which makes systems comparable. Assessors disagree substantially, yet they tend to rank systems in the same order. In place of judgments, a working system observes proxies, and clicks are best read as relative preferences.
 
-The rest of the course works mostly with topical relevance, binary or graded, because that is what can be modeled and measured. The kinds of relevance it leaves out mark where those models are most likely to fail. How did the field settle on this simplification, and on the methods built around it? The next article, [[history-of-information-retrieval|A History of Information Retrieval]], follows that story from the first mechanical selectors to neural rankers.
+The rest of the course works mostly with topical relevance, binary or graded, because that is what can be modeled and measured. The kinds of relevance it leaves out mark where those models are most likely to fail. The next article, [[history-of-information-retrieval|A History of Information Retrieval]], shows how the field settled on this simplification and on the methods built around it, from the first mechanical selectors to neural rankers.
 
 ## References
 
@@ -205,6 +261,7 @@ The rest of the course works mostly with topical relevance, binary or graded, be
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 8.1, 8.5, and 8.6. Cambridge University Press.
 - Mizzaro, S. (1997). Relevance: The whole history. *Journal of the American Society for Information Science*, 48(9), 810–832.
 - Robertson, S. E. (1977). The probability ranking principle in IR. *Journal of Documentation*, 33(4), 294–304.
+- Salemi, A., and Zamani, H. (2024). Evaluating retrieval quality in retrieval-augmented generation. In *Proceedings of SIGIR 2024*, 2395–2400.
 - Saracevic, T. (1975). Relevance: A review of and a framework for the thinking on the notion in information science. *Journal of the American Society for Information Science*, 26(6), 321–343.
 - Saracevic, T. (2007). Relevance: A review of the literature and a framework for thinking on the notion in information science. Part II: Nature and manifestations of relevance. *Journal of the American Society for Information Science and Technology*, 58(13), 1915–1933.
 - Taylor, R. S. (1968). Question-negotiation and information seeking in libraries. *College and Research Libraries*, 29(3), 178–194.
