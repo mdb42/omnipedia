@@ -5,7 +5,7 @@ tags: evolutionary computation, neuroevolution, neural networks, competing conve
 topic: neuroevolution
 ---
 
-A neural network with two inputs, two hidden units and one output has nine adjustable numbers. Each hidden unit has two incoming weights and a bias, and the output has two weights and a bias. Fix that structure, and choosing the network is the same as choosing a point in nine-dimensional real space. A [[simple-genetic-algorithm|genetic algorithm]] can search that space like any other. It treats the nine numbers as a chromosome, scores each chromosome by how well its network performs, and breeds the better ones. Can such a search, which never computes a gradient, find a network that computes XOR, and what goes wrong when it crosses two good networks?
+A neural network with two inputs, two hidden units and one output has nine adjustable numbers. Each hidden unit has two incoming weights and a bias, and the output has two weights and a bias. Fix that structure, and choosing the network is the same as choosing a point in nine-dimensional real space. A [[simple-genetic-algorithm|genetic algorithm]] can search that space like any other. It treats the nine numbers as a chromosome, scores each chromosome by how well its network performs, and breeds the better ones. Such a search never computes a gradient, and it still finds a network that computes XOR: in the experiment below it does so in all 30 seeded runs. Its weak point is crossover. Two good networks can compute the same function with their hidden units in a different order, and crossing them can destroy what both had.
 
 This is the oldest and simplest form of **neuroevolution**: a person chooses the network's topology, and evolution searches only its connection weights. In the traditional setup that Stanley and Miikkulainen (2002) describe, the topology is a single hidden layer, with every hidden unit connected to every input and every output. Evolution explores the weights through crossover of weight vectors and mutation of single networks. No gradient is needed, so the score can be anything measurable: how long a controller keeps a pole balanced, or how many points an agent earns in a game. Later articles in this unit build on two results from this one: the XOR task and its fitness trap, and the competing conventions problem.
 
@@ -30,7 +30,11 @@ This article covers the first. [[neat-augmenting-topologies|NEAT]] and [[evoluti
 
 ## A seeded experiment: XOR with a fixed 2-2-1 network
 
-XOR is the classic test because a network without hidden units cannot compute it. No single weighted sum of $x_1$ and $x_2$ separates the inputs $(0,1)$ and $(1,0)$ from $(0,0)$ and $(1,1)$. With two hidden units it can. The network here computes
+XOR is the classic test because a network without hidden units cannot compute it. No single weighted sum of $x_1$ and $x_2$ separates the inputs $(0,1)$ and $(1,0)$ from $(0,0)$ and $(1,1)$.
+
+**Why no single unit computes XOR.** Suppose a unit that is on when its weighted sum $w_1 x_1 + w_2 x_2 + b$ is positive, and off otherwise, computed XOR. Being off at $(0,0)$ requires $b \le 0$. Being on at $(1,0)$ and at $(0,1)$ requires $w_1 + b > 0$ and $w_2 + b > 0$. Being off at $(1,1)$ requires $w_1 + w_2 + b \le 0$. Adding the two middle inequalities gives $w_1 + w_2 + 2b > 0$, so $w_1 + w_2 + b > -b \ge 0$, which contradicts the last requirement. The sigmoid used below is above 0.5 exactly when its weighted sum is positive, so the argument covers a network whose output unit reads the inputs directly.
+
+With two hidden units a network can compute XOR. The network here computes
 
 $$h_1 = s(a_1 x_1 + b_1 x_2 + c_1), \quad h_2 = s(a_2 x_1 + b_2 x_2 + c_2), \quad y = s(v_1 h_1 + v_2 h_2 + d).$$
 
@@ -82,9 +86,7 @@ The genetic algorithm is implemented in `tools/experiments/evolution/weight_evol
 
 Two baselines run on the same seeds. One is the same algorithm with crossover switched off. The other is random search: draw genomes uniformly from $[-2, 2]^9$ until one solves XOR.
 
-**Check your understanding.** The genetic algorithm uses selection, crossover and elitism, and random search uses none of them. Should we expect it to need far fewer evaluations than random search on this problem?
-
-Not necessarily, and here it does not. Over 30 seeds:
+**Example (the genetic algorithm against random search).** The genetic algorithm does not need far fewer evaluations than random search on this problem, although it uses selection, crossover and elitism and random search uses none of them. Over 30 seeds:
 
 | Search | Runs solved | Evaluations to solve, median [Q1, Q3] |
 |---|---|---|
@@ -100,7 +102,7 @@ The medians hide part of the comparison, and the curves show it in full. The gen
 
 The mutation-only variant failed in 6 runs, and all six ended on the same kind of trap: a best network with fitness 9.0. Its saturated outputs are right on three patterns and fully wrong on the fourth. Three of them compute OR, and the other three output 1 on a single pattern. Such a network computes a different Boolean function exactly, and small mutations of it score no better. In these runs, a population without crossover, under tournament selection and elitism, settled on the trap and stayed there. Random search never concentrates its samples, so it did not get stuck.
 
-Larger networks and harder tasks change these proportions, and random search does not scale to them. The comparison is still worth running whenever a new method is reported on a small problem. Crossover, then, helped on this task. Does it always help when both parents are good networks?
+Larger networks and harder tasks change these proportions, and random search does not scale to them. The comparison is still worth running whenever a new method is reported on a small problem. Crossover, then, helped on this task. It does not always help, even when both parents are good networks, as the next section shows.
 
 ## The competing conventions problem
 
@@ -118,9 +120,7 @@ $$A = [4, 4, -2, \; -3, -3, 5, \; 4, 6, -8], \qquad B = [-3, -3, 5, \; 4, 4, -2,
 
 $B$ is $A$ with its hidden units swapped. Both produce the outputs 0.0001, 0.9999, 0.9999 and 0.0000 on the four patterns, which round to the correct 0, 1, 1, 0.
 
-**Check your understanding.** Cross $A$ and $B$ by one-point crossover at each of the eight cuts, in both orders, for 16 children. Both parents are perfect and compute the same function. How many of the children solve XOR?
-
-Only 5 of the 16:
+**Example (crossing $A$ with $B$).** Only 5 of the 16 children of $A$ and $B$ solve XOR, although both parents are perfect and compute the same function. The 16 children come from one-point crossover at each of the eight cuts, in both orders:
 
 | Cut after gene | Child $A \mid B$ | Solves XOR | Child $B \mid A$ | Solves XOR |
 |---|---|---|---|---|
@@ -133,7 +133,7 @@ Only 5 of the 16:
 | 7 | $[4, 4, -2, -3, -3, 5, 4, 4, -8]$ | no | $[-3, -3, 5, 4, 4, -2, 6, 6, -8]$ | yes |
 | 8 | $[4, 4, -2, -3, -3, 5, 4, 6, -8]$ | yes | $[-3, -3, 5, 4, 4, -2, 6, 4, -8]$ | yes |
 
-The cut after gene 3 is the clearest case. It exchanges whole hidden units, which is the kind of crossover that should preserve building blocks. Yet the child $A \mid B$ has two OR units and no NAND unit, so it computes OR and is wrong on $(1,1)$. Its sibling $B \mid A$ has two NAND units and computes NAND. Every child that solves XOR keeps both hidden units of one parent. It differs from that parent at most in the output weights, which this particular output unit tolerates.
+The cut after gene 3 is the clearest case. It exchanges whole hidden units, which is the kind of crossover that should preserve building blocks. Yet the child $A \mid B$ has two OR units and no NAND unit, so it computes OR and is wrong on $(1,1)$. Its sibling $B \mid A$ has two NAND units and computes NAND. Every child that solves XOR keeps both hidden units of one parent. It differs from that parent at most in the output weights, and this output unit tolerates some of those changes and not others. The two children of the cut after gene 7 show both cases. Child $B \mid A$ has output weights 6 and 6. Its output sums on the four patterns are about $-2$, $4$, $4$ and $-2$, all on the correct side of 0. Child $A \mid B$ has output weights 4 and 4. At $(0,1)$ its sum is $4h_1 + 4h_2 - 8$ with both hidden outputs just below 1, so the sum is just below 0, the output is just under 0.5, and the child fails.
 
 {{figure: conventions-surfaces.svg | The output of each network over the whole unit square of inputs, dark for 0 and light for 1, with the outputs at the four XOR patterns printed in the corners. Notice that A and B are pixel for pixel the same function, while the two children of the cut after gene 3 are not: A|B has two OR units and outputs 1 at (1, 1), and B|A has two NAND units and outputs 1 at (0, 0). The dashed red corners are the patterns each child gets wrong.}}
 
@@ -143,7 +143,11 @@ The child's genome shows why the cut after gene 3 fails: $[4, 4, -2, \; 4, 4, -2
 
 Permutation is not the only symmetry. Here is the idea in one sentence: a hidden unit can be turned upside down, and the output unit can undo the flip.
 
-**The formal version.** Since $s(-z) = 1 - s(z)$, negating a hidden unit's incoming weights and bias turns its output $h$ into $1 - h$. Now change the sign of its outgoing weight $v$ and add $v$ to the output bias. The output unit received $v h$ from the original unit. From the negated unit it now receives $-v(1 - h) + v = v h$, the same contribution, so the function is unchanged.
+**The formal version.** The sigmoid satisfies $s(-z) = 1 - s(z)$, because
+
+$$1 - s(z) = 1 - \frac{1}{1 + e^{-4.9z}} = \frac{e^{-4.9z}}{1 + e^{-4.9z}} = \frac{1}{e^{4.9z} + 1} = s(-z).$$
+
+So negating a hidden unit's incoming weights and bias turns its output $h$ into $1 - h$. Now change the sign of its outgoing weight $v$ and add $v$ to the output bias. The output unit received $v h$ from the original unit. From the negated unit it now receives $-v(1 - h) + v = v h$, the same contribution, so the function is unchanged.
 
 Each hidden unit can be flipped or not, and the units can be put in any order. A two-hidden-unit network therefore has $2! \times 2^2 = 8$ genomes for each function, before counting near-equivalent ones. For $A$ they are, from `fixed_topology_worked.py`:
 
@@ -160,13 +164,11 @@ Each hidden unit can be flipped or not, and the units can be put in any order. A
 
 The check on genome $A$ confirms the algebra. All eight genomes compute the same outputs to within $10^{-18}$, so all eight have the same fitness, and selection treats them as the same network. Crossed with $A$ by one-point crossover, three of them produce no child that solves XOR at all. Negating a unit turns OR into NOR. A child that mixes the two halves of a unit, or that takes $A$'s output weights with the other genome's hidden units, receives a signal of the wrong sign.
 
-**Check your understanding.** How many genomes compute each function in a network with one hidden layer of three units? Of five?
-
-The count is $n! \times 2^n$: $3! \times 2^3 = 48$ for three units and $120 \times 32 = 3{,}840$ for five (Part 4 of the script). The redundancy grows faster than exponentially with the width of the layer.
+**Example (wider layers).** A network with one hidden layer of three units has 48 genomes for each function, and one with five units has 3,840. With $n$ units there are $n!$ orderings and $2^n$ choices of which units to flip, so the count is $n! \times 2^n$: $3! \times 2^3 = 6 \times 8 = 48$ for three units and $5! \times 2^5 = 120 \times 32 = 3{,}840$ for five (Part 4 of the script). The redundancy grows faster than exponentially with the width of the layer.
 
 ### How much it matters among evolved networks
 
-Hand-built mirror images are an extreme case. How often do independently evolved solutions follow different conventions? The experiment took the 30 solutions found by the genetic algorithm with crossover. For each of the 435 pairs, it evaluated all 16 one-point children twice:
+Hand-built mirror images are an extreme case. To measure how often independently evolved solutions follow different conventions, and what that costs, the experiment took the 30 solutions found by the genetic algorithm with crossover. For each of the 435 pairs, it evaluated all 16 one-point children twice:
 
 - first with the parents as evolved;
 - then after reordering the second parent's hidden units to match the first as closely as possible (the order with the smaller squared distance between corresponding weights).
@@ -195,11 +197,9 @@ The authors argue that this symbiotic arrangement encourages both cooperation an
 
 Gomez and Miikkulainen give two reasons this speeds up SANE. First, the specialized groups that have to organize themselves out of SANE's single population are fixed by design in ESP. Second, recombination no longer mixes neurons that fill different roles in the network.
 
-**Check your understanding.** Can two ESP networks follow different conventions, in the sense of genome $A$ and its swapped copy $B$?
+**Example (conventions in ESP).** Two ESP networks cannot follow different conventions between subpopulations, in the sense of genome $A$ and its swapped copy $B$. A neuron's role is tied to its slot, so the reorderings behind competing conventions cannot arise there. This is a consequence of the design, which the authors do not list among its reasons. Gomez and Miikkulainen describe ESP's main contribution differently: it made it possible to evolve recurrent networks. Their prey-capture task needed them, because the agent has to remember where it last saw the prey.
 
-Not between subpopulations. A neuron's role is tied to its slot, so the reorderings behind competing conventions cannot arise there. This is a consequence of the design, which the authors do not list among its reasons. Gomez and Miikkulainen describe ESP's main contribution differently: it made it possible to evolve recurrent networks. Their prey-capture task needed them, because the agent has to remember where it last saw the prey.
-
-How much did the neuron-level methods gain? Stanley and Miikkulainen (2002, Table 1) collected published results on double pole balancing with velocity inputs. In this standard control benchmark, two poles of different lengths on one cart must be kept upright:
+Published results show how much the neuron-level methods gained. Stanley and Miikkulainen (2002, Table 1) collected them for double pole balancing with velocity inputs. In this standard control benchmark, two poles of different lengths on one cart must be kept upright:
 
 | Method | Evaluations to solve (average) |
 |---|---|
@@ -213,15 +213,13 @@ The neuron-level methods needed 6 to 21 times fewer evaluations than conventiona
 
 ## When weight evolution competes with gradient descent
 
-So far the comparisons have been among evolutionary methods. How does weight evolution fare against gradient-based training? For supervised learning on large networks, where every example supplies a target and the loss is differentiable, backpropagation is the standard method. The comparisons below are all in reinforcement learning, where the gradient has to be estimated from rewards.
+So far the comparisons have been among evolutionary methods. This section compares weight evolution with gradient-based training. For supervised learning on large networks, where every example supplies a target and the loss is differentiable, backpropagation is the standard method. The comparisons below are all in reinforcement learning, where the gradient has to be estimated from rewards.
 
 Salimans, Ho, Chen, Sidor and Sutskever (2017) used an [[evolution-strategies|evolution strategy]] to train policy networks on the MuJoCo locomotion tasks and on Atari games. Each worker perturbs the network's parameters with Gaussian noise, runs an episode and reports a single number, its return. The updates combine the returns into an estimate of the gradient of expected return. The authors point out that this is a finite-difference derivative estimate in a randomly chosen direction.
 
 Workers need to exchange only returns and random seeds, so the method parallelized well. With 1,440 workers it solved the 3D humanoid walking task in under 10 minutes. On Atari, with 720 CPUs and about an hour per game, it did better than published A3C results on 23 of 51 games and worse on 28.
 
-**Check your understanding.** The evolution strategy of Salimans et al. never runs backpropagation. Does it avoid gradients altogether?
-
-It does not. It estimates the gradient of expected return from sampled perturbations, as the authors themselves note. It avoids backpropagation, not the gradient. The next study removed the gradient estimate too.
+**Example (no backpropagation, but still a gradient).** The evolution strategy of Salimans et al. never runs backpropagation, yet it does not avoid gradients altogether. It estimates the gradient of expected return from sampled perturbations, as the authors themselves note. It avoids backpropagation, not the gradient. The next study removed the gradient estimate too.
 
 Such, Madhavan, Conti, Lehman, Stanley and Clune (2017) asked whether an algorithm that does not estimate a gradient at all could work at that scale. Their genetic algorithm is about as simple as one can be:
 
@@ -237,7 +235,7 @@ It evolved networks with over four million parameters. On Atari it was competiti
 
 A fixed network turns neuroevolution into ordinary parameter search, over nine numbers for the 2-2-1 XOR network and four million for an Atari policy. It needs only a score. On XOR the genetic algorithm solved all 30 runs, but random search came close, and mutation alone stalled on the fitness-9 trap. The large studies share that pattern. A search with no gradient can be competitive when the reward is sparse or deceptive and good solutions are plentiful. A random-search baseline tells whether the evolutionary machinery is doing the work.
 
-Crossover is where the fixed encoding shows its limit. Genome $A$ and its swapped copy compute the same function, yet only 5 of their 16 children do. ESP sidestepped the problem by fixing each neuron's slot. In every method here, though, a person chose the network, and evolution chose only its weights. What happens when evolution must also choose the structure, so that two parents may not even have the same number of genes? That is the harder form of the competing conventions problem, and [[neat-augmenting-topologies|NEAT: NeuroEvolution of Augmenting Topologies]] answers it with historical markings.
+Crossover is where the fixed encoding shows its limit. Genome $A$ and its swapped copy compute the same function, yet only 5 of their 16 children do. ESP sidestepped the problem by fixing each neuron's slot. In every method here, though, a person chose the network, and evolution chose only its weights. When evolution must also choose the structure, two parents may not even have the same number of genes. That is the harder form of the competing conventions problem, and [[neat-augmenting-topologies|NEAT: NeuroEvolution of Augmenting Topologies]] answers it with historical markings.
 
 ## References
 

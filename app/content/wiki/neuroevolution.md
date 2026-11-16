@@ -6,7 +6,7 @@ type: topic
 course: csc-742
 ---
 
-XOR is the classic problem a neural network cannot solve without a hidden unit. Given a network with two hidden units, a genetic algorithm finds weights for XOR after a median of 840 evaluations. Asked to start with no hidden units and discover that one is needed, it faces a different problem. Can evolution design the network itself, its structure as well as its weights, when the only feedback is a score?
+XOR is the classic problem a neural network cannot solve without a hidden unit. Given a network with two hidden units, a genetic algorithm finds weights for XOR after a median of 840 evaluations. Asked to start with no hidden units and discover that one is needed, it faces a different problem. This topic is about evolution designing the network itself, its structure as well as its weights, when the only feedback is a score.
 
 **Neuroevolution** uses evolutionary algorithms to design neural networks. In its simplest form, the structure is fixed and evolution searches only the weights. That needs no gradient, so it works when the only feedback is a score at the end of an episode, as in many control and game-playing tasks.
 
@@ -30,18 +30,18 @@ XOR runs through the first three articles, with one fitness, $(4 - \sum \lvert \
 
 ### Evolving networks
 
-- [[fixed-topology-neuroevolution|Evolving neural network weights]]: if a person fixes the network, can evolution find its weights, and what goes wrong when two good networks are crossed? A seeded genetic algorithm on XOR against mutation alone and random search, competing conventions, SANE and ESP, and where evolution competes with gradient-based training.
-- [[neat-augmenting-topologies|NEAT: NeuroEvolution of Augmenting Topologies]]: how can networks of different shapes be crossed, and how can new structure survive long enough to be tuned? Historical markings, crossover worked by hand, complexification, and the paper's results beside a reimplementation over 100 seeds.
-- [[speciation-in-neat|Speciation in NEAT]]: how does NEAT decide which networks compete with which, and what happens without it? The compatibility distance, fitness sharing, stagnation, dynamic thresholds, and XOR with speciation switched off.
+- [[fixed-topology-neuroevolution|Evolving neural network weights]]: when a person fixes the network, evolution can find its weights, and crossing two good networks can destroy what both had. A seeded genetic algorithm on XOR against mutation alone and random search, competing conventions, SANE and ESP, and where evolution competes with gradient-based training.
+- [[neat-augmenting-topologies|NEAT: NeuroEvolution of Augmenting Topologies]]: networks of different shapes are crossed by lining up their genes by history, and new structure survives long enough to be tuned because it competes within its own species. Historical markings, crossover worked by hand, complexification, and the paper's results beside a reimplementation over 100 seeds.
+- [[speciation-in-neat|Speciation in NEAT]]: how NEAT decides which networks compete with which, and how new structure disappears from the population without it. The compatibility distance, fitness sharing, stagnation, dynamic thresholds, and XOR with speciation switched off.
 
 ### Indirect encodings and architecture search
 
-- [[cppns-and-hyperneat|CPPNs and HyperNEAT]]: can a small evolved network state a rule once and expand it into the connections of a much larger one? Pattern-producing networks and the regularities they produce, HyperNEAT's substrates with one CPPN queried at five resolutions, and what a bias toward regularity costs.
-- [[evolutionary-neural-architecture-search|Evolutionary neural architecture search]]: when gradient descent trains the weights, can evolution design the architecture, and does it beat random search? Regularized (aging) evolution against reinforcement-learning search, weight sharing, random-search baselines, an aging experiment on NAS-Bench-101, and population-based training.
+- [[cppns-and-hyperneat|CPPNs and HyperNEAT]]: a small evolved network states a rule once and expands it into the connections of a much larger one. Pattern-producing networks and the regularities they produce, HyperNEAT's substrates with one CPPN queried at five resolutions, and what a bias toward regularity costs.
+- [[evolutionary-neural-architecture-search|Evolutionary neural architecture search]]: when gradient descent trains the weights, evolution can design the architecture, and on a table of trained cells it beats random search. Regularized (aging) evolution against reinforcement-learning search, weight sharing, random-search baselines, an aging experiment on NAS-Bench-101, and population-based training.
 
 ### From my course work
 
-- [[coevolving-soft-robots-with-neat|Coevolving soft robots with NEAT]]: what happens when the body evolves along with its controller, and how much can single runs show? The course's final project, a from-scratch NEAT that evolved voxel bodies and their controllers in EvoGym, presented as a single-run case study with the design of a controlled follow-up.
+- [[coevolving-soft-robots-with-neat|Coevolving soft robots with NEAT]]: the body evolves along with its controller, and single runs show that the system works without ranking its parts. The course's final project, a from-scratch NEAT that evolved voxel bodies and their controllers in EvoGym, presented as a single-run case study with the design of a controlled follow-up.
 
 ## Related topics
 
@@ -49,7 +49,7 @@ Neuroevolution relies on the selection and variation machinery of [[genetic-algo
 
 ## What comes next
 
-Evaluating fitness is usually the expensive part of an evolutionary algorithm. Can it run in parallel, and what changes if the population is split, or if fitness depends on other evolving individuals? The next topic, [[parallel-and-coevolutionary-algorithms|parallel and coevolutionary algorithms]], begins with [[master-slave-parallel-evaluation|master-slave parallel evaluation]].
+Evaluating fitness is usually the expensive part of an evolutionary algorithm. The next topic, [[parallel-and-coevolutionary-algorithms|parallel and coevolutionary algorithms]], covers running it in parallel, and what changes when the population is split or when fitness depends on other evolving individuals. It begins with [[master-slave-parallel-evaluation|master-slave parallel evaluation]].
 
 ## References
 

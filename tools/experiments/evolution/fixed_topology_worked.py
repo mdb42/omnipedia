@@ -103,8 +103,56 @@ def part4():
         print(f"  n = {n}: {math.factorial(n)} x {2 ** n} = {math.factorial(n) * 2 ** n}")
 
 
+def reference_pass():
+    print('\n== Reference pass (Nov 2026)')
+    # s(-z) = 1 - s(z), the identity behind the sign-flip symmetry.
+    z = np.linspace(-3, 3, 601)
+    assert np.max(np.abs(sig(-z) - (1 - sig(z)))) < 1e-12
+    print("  s(-z) = 1 - s(z) on 601 points in [-3, 3]")
+
+    # No single threshold unit computes XOR: the proof in the article, confirmed on a grid.
+    grid = np.arange(-6.0, 6.0001, 0.25)
+    w1, w2, b = np.meshgrid(grid, grid, grid, indexing="ij")
+    on = [(w1 * x1 + w2 * x2 + b) > 0 for x1, x2 in X]
+    solves = np.ones_like(w1, dtype=bool)
+    for o, t in zip(on, Y):
+        solves &= (o == (t == 1.0))
+    assert not solves.any()
+    print(f"  single unit on a grid of {w1.size} weight settings: none computes XOR")
+
+    # The two children of the cut after gene 7 (article: B|A solves, A|B does not).
+    B = permute(A)
+
+    def out_sums(w):
+        h1 = sig(w[0] * X[:, 0] + w[1] * X[:, 1] + w[2])
+        h2 = sig(w[3] * X[:, 0] + w[4] * X[:, 1] + w[5])
+        return w[6] * h1 + w[7] * h2 + w[8]
+
+    ba, ab = one_point(B, A, 7), one_point(A, B, 7)
+    assert ba.tolist() == [-3, -3, 5, 4, 4, -2, 6, 6, -8] and ab.tolist() == [4, 4, -2, -3, -3, 5, 4, 4, -8]
+    s_ba, s_ab = out_sums(ba), out_sums(ab)
+    print("  cut 7, B|A output sums", np.round(s_ba, 4).tolist(), "solves", evaluate(ba)[1])
+    print("  cut 7, A|B output sums", np.round(s_ab, 4).tolist(), "solves", evaluate(ab)[1],
+          "outputs", np.round(forward(ab), 4).tolist())
+    assert evaluate(ba)[1] and not evaluate(ab)[1]
+    assert np.allclose(s_ba, [-2, 4, 4, -2], atol=0.05)
+    i01 = [tuple(x) for x in X.tolist()].index((0.0, 1.0))
+    assert -0.01 < s_ab[i01] < 0 and 0.49 < forward(ab)[i01] < 0.5
+
+    # Every viable child of A and B keeps both hidden units of one parent (genes 1-6).
+    viable = [(k, n) for k in range(1, 9) for n, c in (("A|B", one_point(A, B, k)), ("B|A", one_point(B, A, k)))
+              if evaluate(c)[1]]
+    assert len(viable) == 5 and all(k >= 6 for k, _ in viable)
+    print("  viable children of A and B:", viable)
+
+    # Genomes per function: 3 and 5 hidden units.
+    assert math.factorial(3) * 2 ** 3 == 48 and math.factorial(5) * 2 ** 5 == 3840
+    print("  n! x 2^n: 48 for n = 3, 3840 for n = 5")
+
+
 if __name__ == "__main__":
     part1()
     part2()
     part3()
     part4()
+    reference_pass()
