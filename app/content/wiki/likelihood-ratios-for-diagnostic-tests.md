@@ -29,7 +29,7 @@ $$\mathrm{LR}^- = \frac{P(T^- \mid D)}{P(T^- \mid D^c)} = \frac{1 - \mathrm{Se}}
 
 A positive HbA1c is 35 times as common among adults with a diabetic fasting glucose as among the others, which is strong evidence. A negative HbA1c is 0.54 times as common among them. That is weak evidence against, because more than half of them have a negative HbA1c.
 
-Like sensitivity and specificity, likelihood ratios condition on the truth, and so they do not depend on the prevalence. They inherit all the dependence on the case mix that [[sensitivity-and-specificity|Sensitivity and Specificity]] described. Deeks and Altman (2004) describe likelihood ratios above 10 and below 0.1 as providing strong evidence to rule a diagnosis in or out in most circumstances. By that rule a positive HbA1c rules in, and a negative one does not rule out. A finer scale is in common use. Jaeschke, Guyatt and Sackett (1994) describe ratios above 10 or below 0.1 as producing large changes from pre-test to post-test probability, ratios of 5 to 10 or 0.1 to 0.2 as producing moderate changes, and ratios of 2 to 5 or 0.2 to 0.5 as producing small changes. The two scales agree where they overlap.
+Like sensitivity and specificity, likelihood ratios condition on the truth, and so they do not depend on the prevalence. They inherit all the dependence on the case mix that [[sensitivity-and-specificity|Sensitivity and Specificity]] described. Deeks and Altman (2004) describe likelihood ratios above 10 and below 0.1 as providing strong evidence to rule a diagnosis in or out in most circumstances. By that rule a positive HbA1c rules in, and a negative one does not rule out. A finer scale is in common use, and it is usually attributed to Jaeschke, Guyatt and Sackett (1994). As commonly quoted, ratios above 10 or below 0.1 produce large changes from pre-test to post-test probability, ratios of 5 to 10 or 0.1 to 0.2 moderate changes, and ratios of 2 to 5 or 0.2 to 0.5 small changes. The two scales agree where they overlap.
 
 ## Bayes' theorem in odds form
 
@@ -159,7 +159,26 @@ $$P(r_1, r_2 \mid D) = P(r_1 \mid D)\,P(r_2 \mid D) \quad\text{and}\quad P(r_1, 
 
 that is, when the two results are **conditionally independent** given the disease status. Dividing the first equation by the second gives the product of the two ratios. The condition is sufficient for the multiplication, and it is the assumption under which likelihood ratios are multiplied in practice.
 
-**Example (a common misstatement: likelihood ratios multiply if the tests are independent).** The condition is conditional independence given the disease status, which is a different condition from independence of the two tests in the population. Two informative tests for the same disease are generally not independent in the population, since both are more often positive in the diseased. What the multiplication needs is that, among the diseased and separately among the non-diseased, one result carries no information about the other. If both tests respond to severity, or to the same nuisance factor, the condition fails, and multiplying counts the shared evidence twice. The same assumption underlies [[naive-bayes|naive Bayes]] classification, which multiplies the likelihood ratios of many words.
+It is not necessary. The equality concerns one pair of results, and it also holds when both joint probabilities exceed the products by the same factor.
+
+**Example (the product holds for one pair without conditional independence).** For two tests with positive and negative results, take
+
+- among people with the condition: $P(++ \mid D) = 0.72$, $P(+- \mid D) = P(-+ \mid D) = 0.08$ and $P(-- \mid D) = 0.12$;
+- among people without it: $P(++ \mid D^c) = 0.045$, $P(+- \mid D^c) = P(-+ \mid D^c) = 0.155$ and $P(-- \mid D^c) = 0.645$.
+
+Each test then has sensitivity $0.72 + 0.08 = 0.8$ and false positive rate $0.045 + 0.155 = 0.2$, so $\mathrm{LR}^+ = 4$ and $\mathrm{LR}^- = 0.2/0.8 = 0.25$ for each. The pair $++$ has ratio $0.72/0.045 = 16 = 4 \times 4$, the product. Yet the tests are dependent within each group: $0.72 \ne 0.8 \times 0.8 = 0.64$ and $0.045 \ne 0.2 \times 0.2 = 0.04$. And for the pair $+-$ the product fails: the joint ratio is $0.08/0.155 = 0.52$, while $\mathrm{LR}_1^+ \times \mathrm{LR}_2^- = 4 \times 0.25 = 1$. The script checks the example in exact fractions.
+
+**Example (a common misstatement: likelihood ratios multiply if the tests are independent).** The condition is conditional independence given the disease status, which is a different condition from independence of the two tests in the population. Neither implies the other.
+
+In one direction, two tests that are conditionally independent and both informative are positively associated in the population, so they are not independent in it. Write $a_i = P(T_i^+ \mid D)$ and $b_i = P(T_i^+ \mid D^c)$ for test $i$, and $\pi$ for the prevalence. By the law of total probability and conditional independence, $P(T_1^+ \cap T_2^+) = \pi a_1 a_2 + (1 - \pi) b_1 b_2$ and $P(T_i^+) = \pi a_i + (1 - \pi) b_i$. Expanding the product of the two single probabilities and collecting terms,
+
+$$P(T_1^+ \cap T_2^+) - P(T_1^+)\,P(T_2^+) = \pi(1 - \pi)\,(a_1 a_2 + b_1 b_2 - a_1 b_2 - b_1 a_2) = \pi(1 - \pi)\,(a_1 - b_1)(a_2 - b_2),$$
+
+which is positive when each test is positive more often among people with the condition, $a_i > b_i$, and $0 < \pi < 1$.
+
+In the other direction, two tests can be independent in the population without being conditionally independent. Take a prevalence of one half. Among people with the condition let the four pairs $++$, $+-$, $-+$, $--$ have probabilities 0.5, 0.1, 0.1 and 0.3, and among people without it 0, 0.4, 0.4 and 0.2. In the population each pair then has probability $\tfrac12(0.5 + 0) = \tfrac12(0.1 + 0.4) = \tfrac12(0.3 + 0.2) = 0.25$, and each test is positive with probability 0.5, so the tests are independent: $0.25 = 0.5 \times 0.5$. Within the groups they are not. With the condition each test is positive with probability 0.6 and both with probability 0.5, not 0.36. Without it each is positive with probability 0.4 and both with probability 0, not 0.16.
+
+What the multiplication needs is that, among the diseased and separately among the non-diseased, one result carries no information about the other. If both tests respond to severity, or to the same nuisance factor, the condition fails, and multiplying counts the shared evidence twice. The same assumption underlies [[naive-bayes|naive Bayes]] classification, which multiplies the likelihood ratios of many words.
 
 The NHANES data allow a check with two inexpensive screening measurements: HbA1c of 5.7% or more (the prediabetes threshold), and a body mass index (BMI) of 30 or more (obesity). On the 1,942 adults with a BMI (113 cases):
 
@@ -254,7 +273,7 @@ The pre-test odds are $0.0582/0.9418 = 0.06183$.
 
 (a) A probability of one half is odds of 1, so the likelihood ratio must be at least $1/0.06183 = (1 - \pi)/\pi = 16.17$. A positive result at 6.5% supplies it (34.9), and so do the bands 6.5–6.9% (20.0) and 7.0% and over (113). The band 6.0–6.4% does not (2.70). This threshold, $(1 - \pi)/\pi$, reappears in [[roc-curves-for-diagnostic-tests|ROC Curves for Diagnostic Tests]] as the slope of the iso-cost lines when the two errors cost the same.
 
-(b) A probability of 0.01 is odds of $0.01/0.99 = 0.01010$, so the likelihood ratio must be at most $0.01010/0.06183 = 0.1634$. No HbA1c result supplies it. The negative result at 6.5% has $\mathrm{LR}^- = 0.538$ and leaves a probability of 0.0322. Even the lowest band, below 5.7%, has a ratio of 0.217 and leaves 0.0133. In this population HbA1c can make the condition likely, but no value of it brings the probability below 1%.
+(b) A probability of 0.01 is odds of $0.01/0.99 = 0.01010$, so the likelihood ratio must be at most $0.01010/0.06183 = 0.1634$. None of the five bands supplies it. The negative result at 6.5% has $\mathrm{LR}^- = 0.538$ and leaves a probability of 0.0322, and even the lowest band, below 5.7%, has a ratio of 0.217 and leaves 0.0133. That band is wide. Split more finely, the lowest HbA1c values do carry enough evidence. Below 5.4% there are 3 cases and 700 non-cases, a ratio of $(3/115)/(700/1{,}860) = 0.069$, which brings the probability down to 0.0043, the observed $3/703$. Below 5.2% there are 2 cases and 381 non-cases (a ratio of 0.085), and below 5.0% 1 case and 158 non-cases (0.102). These finer ratios rest on one to three cases, so they are very imprecise. The answer therefore depends on how the result is reported: in five bands, HbA1c can make the condition likely but cannot bring its probability below 1%, and reported as a value below 5.4% it can.
 
 **Problem 4.** Among the 1,942 adults with a BMI on record, 113 have the condition. Of these, 61 are positive on both screens (HbA1c of 5.7% or more and BMI of 30 or more), and of the 1,829 others, 260 are. Find the probability of the condition for an adult positive on both, first with the joint likelihood ratio and then with the product of the two separate ratios, 2.652 and 1.741.
 

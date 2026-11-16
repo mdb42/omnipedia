@@ -99,7 +99,7 @@ The tree used the NHANES prevalence. What happens to the same test in a populati
 
 When the condition is rare, almost everyone tested is free of it. Even a small false positive rate, applied to that large group, yields more false alarms than the true cases can supply. At a prevalence of 0.5%, the 1.34% false positive rate produces 134 false positives against 23 true ones, and a positive result means the condition with probability 0.15.
 
-The table's pattern holds for every test that carries any information.
+The table's pattern holds for every test with positive sensitivity and specificity.
 
 *Proposition.* For a test with $\mathrm{Se} > 0$ and $\mathrm{Sp} > 0$, and a prevalence $0 < \pi < 1$, write $o = \pi/(1 - \pi)$ for the odds of the condition. Then
 
@@ -235,9 +235,9 @@ Compared with the NHANES prevalence of 5.8%, the PPV is higher (0.795 against 0.
 
 By the proposition the PPV rises with the prevalence, so the answer is every population whose prevalence is at least the value at which the PPV equals 0.8. With $t = 0.8$ in the formula for that prevalence,
 
-$$\pi = \frac{0.8 \times 0.0134}{0.2 \times 0.4696 + 0.8 \times 0.0134} = \frac{0.01075}{0.09391 + 0.01075} = 0.1027.$$
+$$\pi = \frac{0.8 \times 0.0134}{0.2 \times 0.4696 + 0.8 \times 0.0134} = \frac{0.01075}{0.09391 + 0.01075} = 0.10273.$$
 
-So the prevalence must be at least 10.3%. Among the NHANES adults only the oldest group reaches it: adults aged 60 and over have a prevalence of 0.1026, for which Bayes' theorem gave a PPV of 0.800. The observed PPV in that group was 0.750, lower because the group's own specificity is lower than the overall value. A threshold computed from the overall sensitivity and specificity is only as good as their transfer to the group.
+So the prevalence must be at least 10.27%. No NHANES age group quite reaches it. The oldest, adults aged 60 and over, comes closest, with a prevalence of $62/604 = 0.10265$, just below the threshold. Bayes' theorem gives that group a PPV of 0.7999, which rounds to the 0.800 of the age table but falls short of 0.8. The observed PPV in that group was 0.750, lower still because the group's own specificity is lower than the overall value. A threshold computed from the overall sensitivity and specificity is only as good as their transfer to the group.
 
 **Problem 4.** Of the 1,975 adults, 1,942 have a body mass index (BMI) on record: 731 with a BMI of 30 or more, of whom 51 have a positive HbA1c, and 1,211 with a BMI below 30, of whom 26 do. Estimate the prevalence of the condition in each group with the Rogan–Gladen correction, using the overall sensitivity and specificity. Then compare the estimates with the true prevalences, 71 of 731 and 42 of 1,211.
 
@@ -254,7 +254,7 @@ $$\hat\pi_{\ge 30} = \frac{0.0698 - 0.0134}{0.4561} = 0.1235, \qquad \hat\pi_{< 
 | BMI $\ge 30$ | 0.0698 | 0.1235 | 71/731 = 0.0971 | 36/71 = 0.5070 | 645/660 = 0.9773 |
 | BMI $< 30$ | 0.0215 | 0.0176 | 42/1,211 = 0.0347 | 16/42 = 0.3810 | 1,159/1,169 = 0.9914 |
 
-In the group with a BMI of 30 or more the correction moves the estimate the right way and overshoots, from 0.0698 past the true 0.0971 to 0.1235. In the other group it moves the estimate the wrong way, from 0.0215 down to 0.0176, when the truth is 0.0347. The last two columns say why. The correction assumes a false positive rate of 0.0134 and a sensitivity of 0.4696 in both groups. In the first group the false positive rate is $15/660 = 0.0227$, so more of the positives are false than the correction removes. In the second group the sensitivity is only 0.3810, so the test finds fewer of the cases than the correction assumes, and the false positive rate is $10/1{,}169 = 0.0086$, so the correction removes too much. With each group's own sensitivity and specificity the formula returns the true prevalence exactly, as it must, and the script confirms it.
+In the group with a BMI of 30 or more the correction moves the estimate the right way and overshoots, from 0.0698 past the true 0.0971 to 0.1235. In the other group it moves the estimate the wrong way, from 0.0215 down to 0.0176, when the truth is 0.0347. The last two columns say why. The correction assumes a false positive rate of 0.0134 and a sensitivity of 0.4696 in both groups. In the first group the false positive rate is $15/660 = 0.0227$, so more of the positives are false than the correction removes, and the sensitivity, 0.5070, is higher than assumed, so the test finds more of the cases than the correction allows for. Both push the estimate up. Putting right one assumption at a time shows their sizes: with the group's own false positive rate and the overall sensitivity the estimate is 0.1053, and with the group's own sensitivity and the overall specificity it is 0.1141, against 0.1235 with neither and the true 0.0971 with both. In the second group the sensitivity is only 0.3810, so the test finds fewer of the cases than the correction assumes, and the false positive rate is $10/1{,}169 = 0.0086$, so the correction removes too much. Both push the estimate down: with the group's own false positive rate alone it is 0.0280, and with its own sensitivity alone 0.0218, against 0.0176 with neither and the true 0.0347 with both. That the estimate falls below the apparent prevalence at all has a simple cause. With the overall sensitivity and specificity, the correction leaves an apparent prevalence of $(1 - \mathrm{Sp})/(2 - \mathrm{Se} - \mathrm{Sp}) = 0.0247$ unchanged, raises every larger one and lowers every smaller one, and 0.0215 is smaller. With each group's own sensitivity and specificity the formula returns the true prevalence exactly, as it must, and the script confirms it.
 
 ## What we have learned
 

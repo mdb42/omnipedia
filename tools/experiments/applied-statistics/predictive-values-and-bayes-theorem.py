@@ -148,15 +148,23 @@ print(f'P2: prevalence 0.10: per 10,000: TP {tpk:.0f}, FN {fnk:.0f}, FP {fpk:.0f
 assert (round(tpk), round(fnk), round(fpk), round(tnk)) == (470, 530, 121, 8879)
 assert (round(sc.ppv(p10, se, sp), 4), round(sc.npv(p10, se, sp), 4)) == (0.7952, 0.9436)
 assert (round(p10 * se, 5), round((1 - p10) * (1 - sp), 5), round((1 - p10) * sp, 5), round(p10 * (1 - se), 5)) == (0.04696, 0.01210, 0.88790, 0.05304)
-assert (round(470 / 591, 3), round(8879 / 9409, 4)) == (0.795, 0.9437)
+assert (round(round(tpk) / (round(tpk) + round(fpk)), 3), round(round(tnk) / (round(tnk) + round(fnk)), 4)) == (0.795, 0.9437)
 
 # Problem 3: the prevalence needed for a PPV of 0.8
 pi8 = 0.8 * (1 - sp) / (0.2 * se + 0.8 * (1 - sp))
 print(f'P3: 0.8 (1 - Sp) = {0.8 * (1 - sp):.5f}; 0.2 Se = {0.2 * se:.5f}; prevalence {pi8:.4f}; '
       f'4 (1 - Sp)/(Se + 4 (1 - Sp)) = {4 * (1 - sp) / (se + 4 * (1 - sp)):.4f}')
 assert (round(0.8 * (1 - sp), 5), round(0.2 * se, 5), round(pi8, 4)) == (0.01075, 0.09391, 0.1027)
-assert round(0.0278, 4) == round(0.5 * (1 - sp) / (0.5 * se + 0.5 * (1 - sp)), 4)
+assert round(0.5 * (1 - sp) / (0.5 * se + 0.5 * (1 - sp)), 4) == 0.0278
 assert round(0.9 * (1 - sp) / (0.1 * se + 0.9 * (1 - sp)), 4) == 0.2048
+# which age groups reach a PPV of 0.8 with the overall sensitivity and specificity: none
+age_prev = [d_['prev'] for d_ in out['age']]
+age_ppv = [sc.ppv(p_, se, sp) for p_ in age_prev]
+print(f'P3: threshold {pi8:.5f}; age-group prevalences {[round(p_, 5) for p_ in age_prev]}; Bayes PPVs '
+      f'{[round(v_, 4) for v_ in age_ppv]}')
+assert round(pi8, 5) == 0.10273 and [round(p_, 5) for p_ in age_prev] == [0.01615, 0.06529, 0.10265]
+assert all(p_ < pi8 for p_ in age_prev) and all(v_ < 0.8 for v_ in age_ppv)
+assert round(age_ppv[2], 4) == 0.7999 and round(age_ppv[2], 3) == 0.800 and out['age'][2]['ppv'] == 0.75
 
 # Problem 4: the Rogan-Gladen correction in two groups defined by body mass index
 ok = U.bmi.notna().to_numpy()
@@ -183,5 +191,25 @@ for s in (ob, no):
     assert abs((ap + own_sp - 1) / (own_se + own_sp - 1) - D[s].mean()) < 1e-12
 assert rg_vals == [(0.0698, 0.1235, 0.0971, 0.5070, 0.9773), (0.0215, 0.0176, 0.0347, 0.3810, 0.9914)]
 assert [sc.cells(T[s], D[s]) for s in (ob, no)] == [(36, 15, 35, 645), (16, 10, 26, 1159)]
-assert (round((0.0698 - 0.0134) / 0.4561, 3), round((0.0215 - 0.0134) / 0.4561, 3)) == (0.124, 0.018)
-assert (round(15 / 660, 4), round(10 / 1169, 4)) == (0.0227, 0.0086)
+fpr_own = [b_ / (b_ + d_) for (_, b_, _, d_) in (sc.cells(T[s], D[s]) for s in (ob, no))]
+assert [round(v_, 4) for v_ in fpr_own] == [0.0227, 0.0086] and round(1 - sp, 4) == 0.0134
+
+print('-- Independent review (Nov 2026)')
+# Problem 4: each cause alone. The correction with one of the group's own two values and one overall value
+alone = []
+for s in (ob, no):
+    ap = T[s].mean()
+    a_, b_, c_, d_ = sc.cells(T[s], D[s])
+    own_se, own_sp = a_ / (a_ + c_), d_ / (d_ + b_)
+    only_sp = (ap + own_sp - 1) / (se + own_sp - 1)       # the group's false positive rate, overall sensitivity
+    only_se = (ap + sp - 1) / (own_se + sp - 1)           # the group's sensitivity, overall specificity
+    alone.append((round(only_sp, 4), round(only_se, 4)))
+    print(f'  apparent {ap:.4f}: own false positive rate alone {only_sp:.4f}; own sensitivity alone {only_se:.4f}; '
+          f'both overall {(ap + sp - 1) / (se + sp - 1):.4f}; truth {D[s].mean():.4f}')
+assert alone == [(0.1053, 0.1141), (0.0280, 0.0218)]
+# the correction lowers an apparent prevalence exactly when it is below (1 - Sp)/(2 - Se - Sp)
+fixed = (1 - sp) / (2 - se - sp)
+assert round(fixed, 4) == 0.0247 and abs((fixed + sp - 1) / (se + sp - 1) - fixed) < 1e-12
+for ap_ in (0.0215, 0.0240, 0.0250, 0.0698):
+    assert ((ap_ + sp - 1) / (se + sp - 1) < ap_) == (ap_ < fixed)
+print(f'  the correction leaves {fixed:.4f} unchanged, lowers smaller apparent prevalences and raises larger ones')

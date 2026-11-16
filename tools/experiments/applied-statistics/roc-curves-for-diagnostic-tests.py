@@ -272,7 +272,7 @@ assert [by[k_] * bx[k_] for k_ in range(5)] == [112, 546, 6144, 4536, 21505]
 assert [round(cumy[k_] / n0, 4) for k_ in range(5)] == [0.0022, 0.0134, 0.1167, 0.3199, 1.0]
 assert [round(cumx[k_] / n1, 4) for k_ in range(5)] == [0.2435, 0.4696, 0.7478, 0.8522, 1.0]
 assert [round((bx[k_] / n1) / (by[k_] / n0), 3) for k_ in range(5)] == [113.217, 20.025, 2.696, 0.513, 0.217]
-assert round((167434 + 32843 / 2) / 213900, 4) == 0.8595 and 167434 + 32843 / 2 == 183855.5
+assert higher + tied / 2 == 183855.5 and n1 * n0 == 213900
 assert (round(Ab, 4), nb1, nb0, round(q1b, 4), round(q2b, 4), round(Ab * Ab, 4)) == (0.6567, 113, 1829, 0.4889, 0.5207, 0.4313)
 assert (round(Ab * (1 - Ab), 4), round((nb1 - 1) * (q1b - Ab * Ab), 4), round((nb0 - 1) * (q2b - Ab * Ab), 4)) == (0.2254, 6.4523, 163.3556)
 assert (round(num_b, 4), nb1 * nb0, round(np.sqrt(num_b / (nb1 * nb0)), 4), round(np.sqrt(S[1, 1]), 4)) == (170.0333, 206677, 0.0287, 0.0244)
@@ -296,19 +296,32 @@ print(f'BMI AUC to six places {Ab:.6f}; 2A^2 = {2 * Ab * Ab:.6f}; 2 - A = {2 - A
       f'{(nb0 - 1) * (q2b - Ab * Ab) / num_b:.3f}; variance {num_b / (nb1 * nb0):.7f}')
 assert round((nb0 - 1) * (q2b - Ab * Ab) / num_b, 2) == 0.96 and round(num_b / (nb1 * nb0), 7) == 0.0008227
 assert round(np.sqrt(num_b / (nb1 * nb0)) - np.sqrt(S[1, 1]), 4) == 0.0043
-assert round(1860 / 2300, 4) == 0.8087 and abs(1860 / 2300 - (1 - prev) / (prev * 20)) < 1e-12
-assert round(d3 / 0.02825, 2) == 7.49 and round(np.sqrt(v3), 5) == 0.02825
+assert (n0, 20 * n1) == (1860, 2300) and abs(n0 / (20 * n1) - (1 - prev) / (prev * 20)) < 1e-12
+assert round(d3 / round(np.sqrt(v3), 5), 2) == 7.49 and round(np.sqrt(v3), 5) == 0.02825
 # Youden's criterion is the expected-cost criterion with slope 1, that is, C_FN/C_FP = (1 - pi)/pi
 r_y = (1 - prev) / prev
 cost_y = (1 - prev) * fpr + r_y * prev * (1 - tpr)
 assert int(np.argmin(cost_y)) == j and round(r_y, 2) == 16.17
 assert np.allclose(cost_y, (1 - prev) * (1 - (tpr - fpr)))
-assert 4 + 21 == 25 and 25 + 192 == 217 and 217 + 378 == 595 and 595 + 1265 == 1860
-assert [int(v) for v in cumx] == [28, 54, 86, 98, 115] and round(0.9418 * 0.1629, 4) == 0.1534
+assert [int(v) for v in cumy] == [4, 25, 217, 595, 1860]
+assert [int(v) for v in cumx] == [28, 54, 86, 98, 115]
 # within-band pairs: the full measurement orders most of them, more often with the case higher
 within_hi, within_tie = int(gt) - higher, int(eq)
 within_lo = tied - within_hi - within_tie
 assert (within_hi, within_tie, within_lo) == (19894, 5817, 7132) and within_hi > within_lo
-assert round(0.2115 / np.sqrt(0.00079), 2) == 7.52 and round(1.96 * 0.02825, 4) == 0.0554
+assert round(round(d3, 4) / np.sqrt(round(S[0, 0], 6) + round(S[2, 2], 6)), 2) == 7.52
 i59 = int(np.argmin(np.abs(thr - 5.9)))
 assert round(float(tpr[i59]), 4) == 0.7913 and round(float(fpr[i59]), 4) == 0.1629
+assert round((1 - prev) * float(fpr[i59]), 4) == 0.1534 and round(20 * prev * (1 - float(tpr[i59])), 4) == 0.2430
+
+print('-- Independent review (Nov 2026)')
+# Problem 4: the per-1,000 figures are per 1,000 adults screened, the basis of the article's table
+fp59, fn59 = int(round(fpr[i59] * n0)), int(round((1 - tpr[i59]) * n1))
+N_all = n1 + n0
+print(f'  cut-off 5.9: false positives {fp59}, missed cases {fn59} of {N_all} screened; per 1,000 screened '
+      f'{1000 * fp59 / N_all:.1f} and {1000 * fn59 / N_all:.1f}; per 1,000 without the condition {1000 * fp59 / n0:.1f}; '
+      f'per 1,000 with it {1000 * fn59 / n1:.1f}')
+assert (fp59, fn59, N_all) == (303, 24, 1975) and k20 == i59
+assert (round(1000 * fp59 / N_all, 1), round(1000 * fn59 / N_all, 1)) == (153.4, 12.2)
+assert (round(1000 * fp59 / n0, 1), round(1000 * fn59 / n1, 1)) == (162.9, 208.7)
+assert abs(1000 * (1 - prev) * fpr[k20] - 1000 * fp59 / N_all) < 1e-9 and abs(1000 * prev * (1 - tpr[k20]) - 1000 * fn59 / N_all) < 1e-9

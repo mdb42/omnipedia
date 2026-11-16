@@ -2,8 +2,8 @@
 
 Index test HbA1c, reference FPG >= 126 mg/dL, 1,975 NHANES 2017-2018 adults without diagnosed
 diabetes (screendata).
-Part 1: LR+ and LR- of HbA1c >= 6.5% with log-scale (Katz) intervals; the course notes' variance
-  formula evaluated for comparison.
+Part 1: LR+ and LR- of HbA1c >= 6.5% with log-scale (Katz) intervals; the variance written in terms
+  of sensitivity and specificity, evaluated for comparison.
 Part 2: pre-test to post-test odds for the age groups, against the observed proportions.
 Part 3: interval likelihood ratios for five HbA1c bands, with intervals and post-test
   probabilities at the overall prevalence; LR+ as the weighted average of the bands' LRs.
@@ -40,8 +40,8 @@ lrn = sc.katz_lr(fn, n1, tn, n0)
 print(f'LR+ = ({tp}/{n1})/({fp}/{n0}) = {lrp[0]:.2f}, SE(ln) {lrp[1]:.4f}, 95% ({lrp[2]:.1f}, {lrp[3]:.1f})')
 print(f'LR- = ({fn}/{n1})/({tn}/{n0}) = {lrn[0]:.4f}, SE(ln) {lrn[1]:.4f}, 95% ({lrn[2]:.3f}, {lrn[3]:.3f})')
 se, sp = m['sens'], m['spec']
-notes = np.sqrt((1 - se) / (se * n1) + sp / ((1 - sp) * n0))
-print(f'notes formula sqrt((1-se)/(se n1) + sp/((1-sp) n0)) = {notes:.4f}')
+se_form = np.sqrt((1 - se) / (se * n1) + sp / ((1 - sp) * n0))
+print(f'the form sqrt((1-se)/(se n1) + sp/((1-sp) n0)) = {se_form:.4f}')
 print(f'diagnostic odds ratio LR+/LR- = {lrp[0] / lrn[0]:.1f} = (TP TN)/(FP FN) = {tp * tn / (fp * fn):.1f}')
 print(f'ln LR+ {np.log(lrp[0]):.3f}, ln LR- {np.log(lrn[0]):.3f}')
 for s1, p1 in [(0.9, 0.6), (0.6, 0.9)]:
@@ -49,9 +49,9 @@ for s1, p1 in [(0.9, 0.6), (0.6, 0.9)]:
 pi = m['prev']
 print(f"PPV from LR+: pi LR+/(pi LR+ + 1 - pi) = {pi * lrp[0] / (pi * lrp[0] + 1 - pi):.4f} (table {m['ppv']:.4f}); "
       f"NPV (1-pi)/((1-pi) + pi LR-) = {(1 - pi) / ((1 - pi) + pi * lrn[0]):.4f} (table {m['npv']:.4f}); "
-      f"notes' spec/(LR- pi + spec) = {sp / (lrn[0] * pi + sp):.4f}")
+      f"the misstated form spec/(LR- pi + spec) = {sp / (lrn[0] * pi + sp):.4f}")
 for p in (0.2, 0.5):
-    print(f"  at prevalence {p}: NPV {(1 - p) / ((1 - p) + p * lrn[0]):.4f}, notes' form {sp / (lrn[0] * p + sp):.4f}")
+    print(f"  at prevalence {p}: NPV {(1 - p) / ((1 - p) + p * lrn[0]):.4f}, misstated form {sp / (lrn[0] * p + sp):.4f}")
 out.update(lrp=lrp[0], lrn=lrn[0], lrp_ci=[lrp[2], lrp[3]], lrn_ci=[lrn[2], lrn[3]])
 
 print('\n=== Part 2: pre-test to post-test ===')
@@ -124,7 +124,7 @@ sd.save(SLUG, out)
 print('\n== Reference pass (Nov 2026)')
 # the two forms of the variance of ln LR+ agree term by term
 assert abs((1 - se) / (se * n1) - (1 / tp - 1 / n1)) < 1e-15 and abs(sp / ((1 - sp) * n0) - (1 / fp - 1 / n0)) < 1e-15
-assert round(notes, 4) == round(lrp[1], 4) == 0.2220
+assert round(se_form, 4) == round(lrp[1], 4) == 0.2220
 # LR+ as the weighted mean of the upper bands' ratios, weights 21/25 and 4/25
 b65, b70 = out['bands'][3], out['bands'][4]
 assert (b65['x0'], b70['x0']) == (21, 4) and abs(21 / 25 * b65['lr'] + 4 / 25 * b70['lr'] - lrp[0]) < 1e-9
@@ -193,10 +193,55 @@ assert (round(pre4, 4), round(odds(pre4), 5), round(prob(odds(pre4) * jl), 4), r
 assert (both_d, both_n) == (61, 260) and (round(odds(pre4) * jl, 4), round(odds(pre4) * pl, 4)) == (0.2346, 0.2852)
 assert (round(both_d / k1, 4), round(both_n / k0, 4)) == (0.5398, 0.1422)
 # further hand arithmetic shown on the page
-assert 86 * 1643 == 141298 and 217 * 29 == 6293 and round(141298 / 6293, 1) == 22.5
-assert 61 * 1829 == 111569 and 113 * 260 == 29380 and round(111569 / 29380, 3) == 3.797
-assert round(l6n[0], 3) == 0.285 and round(l6p[0], 2) == 6.41 and round(0.00293 + 0.00407, 5) == 0.00700
-assert round(0.06985 * 113.2, 2) == 7.91 and round(0.06985 * 0.217, 4) == 0.0152 and round(0.06985 * 2.696, 4) == 0.1883
-assert round(2.652 * 1.741, 3) == 4.617 and round(1 / 0.06183, 2) == 16.17 and round(0.01010 / 0.06183, 4) == 0.1634
-assert round(prob(odds(41 / 628) * lrn[0]), 3) == 0.036 and round(np.sqrt(1 / 29 - 1 / 115 + 1 / 1643 - 1 / 1860), 4) == 0.1608
+assert c6[0] * c6[3] == 141298 and c6[1] * c6[2] == 6293 and round(dor6, 1) == 22.5
+assert both_d * k0 == 111569 and k1 * both_n == 29380 and round(jl, 3) == 3.797
+assert round(l6n[0], 3) == 0.285 and round(l6p[0], 2) == 6.41 and round(l6p[1] ** 2, 5) == 0.00700
+assert round(o_pre * out['bands'][4]['lr'], 2) == 7.91 and (round(la_p, 3), round(lb_p, 3), round(pl, 3)) == (2.652, 1.741, 4.617)
+assert round(prob(o_pre * lrn[0]), 3) == 0.036 and (c6[2], c6[3]) == (29, 1643)
+
+print('-- Independent review (Nov 2026)')
+# Problem 3(b): the five bands do not bring the probability below 0.01, but finer low bands do
+assert all(b_['lr'] > need_dn for b_ in out['bands']) and lrn[0] > need_dn
+fine = []
+for cut in (5.4, 5.2, 5.0):
+    s_ = A1 < cut - 1e-9
+    x1_, x0_ = int((s_ & D).sum()), int((s_ & ~D).sum())
+    lr_ = (x1_ / n1) / (x0_ / n0)
+    post_ = prob(odds(pi) * lr_)
+    fine.append((x1_, x0_, round(lr_, 3), round(post_, 4)))
+    print(f'  HbA1c below {cut}: cases {x1_}, non-cases {x0_}, LR {lr_:.3f}, post-test odds {odds(pi) * lr_:.4f}, '
+          f'probability {post_:.4f} (observed {x1_}/{x1_ + x0_} = {x1_ / (x1_ + x0_):.4f})')
+    assert lr_ < need_dn and post_ < 0.01 and abs(post_ - x1_ / (x1_ + x0_)) < 1e-12
+assert [f_[:2] for f_ in fine] == [(3, 700), (2, 381), (1, 158)] and fine[0][2:] == (0.069, 0.0043)
+
+# conditional independence is sufficient, not necessary: a pair of binary tests, dependent within each
+# group, whose ++ ratio is still the product of the single ratios (and whose +- ratio is not)
+from fractions import Fraction as Fr  # noqa: E402
+jD = {'++': Fr(72, 100), '+-': Fr(8, 100), '-+': Fr(8, 100), '--': Fr(12, 100)}
+jN = {'++': Fr(45, 1000), '+-': Fr(155, 1000), '-+': Fr(155, 1000), '--': Fr(645, 1000)}
+assert sum(jD.values()) == 1 and sum(jN.values()) == 1
+se1, se2 = jD['++'] + jD['+-'], jD['++'] + jD['-+']
+fp1, fp2 = jN['++'] + jN['+-'], jN['++'] + jN['-+']
+assert (se1, se2, fp1, fp2) == (Fr(4, 5), Fr(4, 5), Fr(1, 5), Fr(1, 5))
+assert se1 / fp1 == 4 and (1 - se2) / (1 - fp2) == Fr(1, 4)
+assert jD['++'] / jN['++'] == 16 == (se1 / fp1) * (se2 / fp2)
+assert jD['++'] != se1 * se2 and jN['++'] != fp1 * fp2 and (se1 * se2, fp1 * fp2) == (Fr(16, 25), Fr(1, 25))
+assert jD['+-'] / jN['+-'] == Fr(16, 31) and (se1 / fp1) * ((1 - se2) / (1 - fp2)) == 1
+print(f"  dependent tests: ++ ratio {jD['++'] / jN['++']} = 4 x 4; +- ratio {float(jD['+-'] / jN['+-']):.2f} against the product 1")
+
+# conditionally independent, informative tests are positively associated in the population:
+# P(T1 and T2) - P(T1) P(T2) = pi (1 - pi) (a1 - b1)(a2 - b2)
+for pi_, a1_, b1_, a2_, b2_ in [(Fr(1, 10), Fr(4, 5), Fr(1, 5), Fr(3, 5), Fr(1, 10)), (Fr(1, 2), Fr(9, 10), Fr(3, 10), Fr(7, 10), Fr(1, 2)),
+                                (Fr(3, 10), Fr(2, 5), Fr(1, 5), Fr(1, 5), Fr(3, 5))]:
+    both_ = pi_ * a1_ * a2_ + (1 - pi_) * b1_ * b2_
+    m1_, m2_ = pi_ * a1_ + (1 - pi_) * b1_, pi_ * a2_ + (1 - pi_) * b2_
+    assert both_ - m1_ * m2_ == pi_ * (1 - pi_) * (a1_ - b1_) * (a2_ - b2_)
+# the converse: independent in the population, dependent within each group (prevalence 1/2)
+kD = {'++': Fr(5, 10), '+-': Fr(1, 10), '-+': Fr(1, 10), '--': Fr(3, 10)}
+kN = {'++': Fr(0), '+-': Fr(4, 10), '-+': Fr(4, 10), '--': Fr(2, 10)}
+mix = {k_: Fr(1, 2) * kD[k_] + Fr(1, 2) * kN[k_] for k_ in kD}
+assert all(v_ == Fr(1, 4) for v_ in mix.values())                      # independent, each test positive in half
+assert kD['++'] != (kD['++'] + kD['+-']) * (kD['++'] + kD['-+']) and (kD['++'] + kD['+-']) == Fr(3, 5)
+assert kN['++'] != (kN['++'] + kN['+-']) * (kN['++'] + kN['-+']) and (kN['++'] + kN['+-']) == Fr(2, 5)
+print('  converse example: mixture cells all 1/4 (independent); within groups 0.5 against 0.36 and 0 against 0.16')
 assert [round(b_['lr'], 3) for b_ in out['bands']] == [0.217, 0.513, 2.696, 20.025, 113.217]

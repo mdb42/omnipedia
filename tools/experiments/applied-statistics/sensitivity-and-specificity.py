@@ -130,7 +130,8 @@ print('\n== Reference pass (Nov 2026)')
 N = len(T)
 # accuracy as the prevalence-weighted average of sensitivity and specificity
 assert abs(m['prev'] * m['sens'] + (1 - m['prev']) * m['spec'] - m['acc']) < 1e-12
-assert round(0.0582 * 0.4696 + 0.9418 * 0.9866, 4) == 0.9565 and tp + tn == 1889
+assert round(m['acc'], 4) == 0.9565 and tp + tn == 1889
+assert (round(m['prev'], 4), round(m['sens'], 4), round(m['spec'], 4)) == (0.0582, 0.4696, 0.9866)
 # sensitivity as an average over the case mix (FPG bands)
 bands = [(59, 15), (39, 24), (17, 15)]
 assert [(d_['n'], d_['x']) for d_ in out['fpg']] == bands and sum(n_ for n_, _ in bands) == tp + fn
@@ -145,8 +146,8 @@ print(f'expected counts under the verification rule: sens {tp}/({tp} + {0.1 * fn
       f'spec {0.1 * tn:.1f}/({0.1 * tn:.1f} + {fp}) = {e_sp:.3f}; verified negatives about {0.1 * (fn + tn):.0f}')
 assert (round(e_se, 3), round(e_sp, 3)) == (0.899, 0.880) and round(0.1 * (fn + tn)) == 190
 # the sample-size formula n = z^2 p (1 - p) / h^2
-assert int(np.ceil(1.96 ** 2 * 0.4696 * 0.5304 / 0.05 ** 2)) == 383
-assert int(np.ceil(1.96 ** 2 * 0.4696 * 0.5304 / 0.10 ** 2)) == 96
+assert int(np.ceil(1.96 ** 2 * m['sens'] * (1 - m['sens']) / 0.05 ** 2)) == 383
+assert int(np.ceil(1.96 ** 2 * m['sens'] * (1 - m['sens']) / 0.10 ** 2)) == 96
 
 print('-- Worked problems')
 # Problem 1: the cut-off 6.0%
@@ -163,8 +164,8 @@ assert c6 == (86, 217, 29, 1643) and c6[0] + c6[3] == 1729 and c6[0] + c6[1] == 
 assert (round(m6['sens'], 4), round(m6['spec'], 4), round(m6['acc'], 4)) == (0.7478, 0.8833, 0.8754)
 assert (round(1 - m6['sens'], 4), round(1 - m6['spec'], 4)) == (0.2522, 0.1167)
 assert (round(w_se[0], 3), round(w_se[1], 3), round(w_sp[0], 3), round(w_sp[1], 3)) == (0.661, 0.818, 0.868, 0.897)
-assert round(0.0582 * 0.7478 + 0.9418 * 0.8833, 4) == 0.8754
-assert 54 - 86 == -32 and 217 - 25 == 192
+assert abs(m['prev'] * m6['sens'] + (1 - m['prev']) * m6['spec'] - m6['acc']) < 1e-12
+assert c6[0] - tp == 32 and c6[1] - fp == 192
 
 # Problem 2: numbers of cases and non-cases for a given margin
 z2 = 1.96 ** 2
@@ -209,8 +210,23 @@ assert [round(x_ / n_, 4) for n_, x_ in bands] == [0.2542, 0.6154, 0.8824]
 assert [round(w_ * x_ / n_, 4) for w_, (n_, x_) in zip(alt, bands)] == [0.0508, 0.1846, 0.4412]
 assert round(alt_se, 4) == 0.6766 and round(100 * (alt_se - 54 / 115)) == 21
 # further hand arithmetic shown on the page
-assert round(115 / (1975 + 1860), 4) == 0.0300 and 1975 + 1860 == 3835
-assert round(2038 * 1975 / 1860, 2) == 2164.01 and round(290 * 1975 / 115, 1) == 4980.4
-assert round(3.8416 * 0.01326, 5) == 0.05094 and round(3.8416 * 0.1886, 4) == 0.7245
-assert round(0.0303 * 1896, 1) == 57.4 and (round(192 / 198, 4), round(25 / 79, 4)) == (0.9697, 0.3165)
-assert round(54 / 79, 4) == 0.6835 and round(1835 / 1896, 4) == 0.9678
+n_dis, n_hea = tp + fn, fp + tn
+assert (n_dis, n_hea, N) == (115, 1860, 1975) and round(n_dis / (N + n_hea), 4) == 0.0300 and N + n_hea == 3835
+assert round(np.ceil(n_sp) * N / n_hea, 2) == 2164.01 and round(np.ceil(n_se6) * N / n_dis, 1) == 4980.4
+assert round(z2 * m['spec'] * (1 - m['spec']), 5) == 0.05094 and round(z2 * m6['sens'] * (1 - m6['sens']), 4) == 0.7245
+assert round(m['spec'] * (1 - m['spec']), 5) == 0.01326 and round(m6['sens'] * (1 - m6['sens']), 4) == 0.1886
+assert round(round(pD_nT, 4) * (fn + tn), 1) == 57.4 and (round(1 - pD_nT, 4), round(1 - pD_T, 4)) == (0.9697, 0.3165)
+assert round(tp / (tp + fp), 4) == 0.6835 and round(tn / (tn + fn), 4) == 0.9678
+
+print('-- Independent review (Nov 2026)')
+# the direction of verification bias: apparent sensitivity TP v+/(TP v+ + FN v-) and apparent
+# specificity TN v-/(TN v- + FP v+), for verification rates v+ > v- (expected counts)
+for vp, vm in [(1.0, 0.1), (0.9, 0.5), (0.6, 0.59), (0.3, 0.01)]:
+    ap_se = tp * vp / (tp * vp + fn * vm)
+    ap_sp = tn * vm / (tn * vm + fp * vp)
+    assert ap_se > m['sens'] and ap_sp < m['spec']
+    print(f'  v+ = {vp}, v- = {vm}: apparent sens {ap_se:.3f} (true {m["sens"]:.3f}), apparent spec {ap_sp:.3f} (true {m["spec"]:.3f})')
+assert abs(tp * 1.0 / (tp * 1.0 + fn * 0.1) - e_se) < 1e-12 and abs(tn * 0.1 / (tn * 0.1 + fp * 1.0) - e_sp) < 1e-12
+# equal rates give no bias; reversed rates reverse it
+assert abs(tp * 0.4 / (tp * 0.4 + fn * 0.4) - m['sens']) < 1e-12
+assert tp * 0.2 / (tp * 0.2 + fn * 0.8) < m['sens'] and tn * 0.8 / (tn * 0.8 + fp * 0.2) > m['spec']
