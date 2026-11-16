@@ -96,7 +96,7 @@ The groups of units of the rings met so far:
 
 The units of $\mathbb{Z}[i]$ were found from the norm in [[basic-properties-of-rings]]. Their multiplication is the multiplication of the powers of $i$: $i^2 = -1$, $i^3 = -i$, $i^4 = 1$. The units of $\mathbb{Z}_n$ are the classes relatively prime to $n$ ([[units-and-zero-divisors-in-zn]]), and their number is Euler's $\varphi(n)$. The notation $U(n)$ follows Judson (2026, §3.2); the course text writes $U_n$, and $\mathbb{Z}_n^\times$ is also common.
 
-**Example (the nonzero classes of $\mathbb{Z}_n$).** For $n \ge 2$, the nonzero elements of $\mathbb{Z}_n$ form a group under multiplication exactly when $n$ is prime. So $\mathbb{Z}_{12}$ is not a special case: every composite $n$ fails. The proof has two steps.
+**Example (the nonzero classes of $\mathbb{Z}_n$).** For $n \ge 2$, the nonzero elements of $\mathbb{Z}_n$ form a group under multiplication exactly when $n$ is prime. So $\mathbb{Z}_{12}$ is not a special case: every composite $n$ fails. (For $n = 1$ there are no nonzero classes, and the empty set is not a group, since a group contains an identity.) The proof has two steps.
 
 - *The nonzero elements form a group exactly when every one of them is a unit.* If every nonzero element is a unit, the nonzero elements are the group $U(n)$. Conversely, suppose they form a group under multiplication, with identity $e$. The class 1 is nonzero because $n \ge 2$. Then $e \cdot 1 = 1$ because $e$ is the identity of the group, and $e \cdot 1 = e$ in the ring $\mathbb{Z}_n$, so $e = 1$. Each nonzero $a$ then has an inverse $d$ in the group with $ad = 1$, so $a$ is a unit.
 - *Every nonzero element is a unit exactly when $n$ is prime.* A class $[a]$ is a unit exactly when $\gcd(a, n) = 1$ ([[units-and-zero-divisors-in-zn]]). If $n$ is prime and $1 \le a \le n - 1$, then $\gcd(a, n)$ is a positive divisor of $n$, so it is 1 or $n$. It is not $n$, because $n$ does not divide $a$. So every nonzero class is a unit. If $n$ is not prime, then $n = ab$ with $1 < a < n$, and $\gcd(a, n) = a > 1$. So the nonzero class $[a]$ is not a unit.
@@ -105,7 +105,11 @@ The **general linear group** $GL_2(\mathbb{R})$ is the group of units of the rin
 
 $$\begin{pmatrix} a & b \\ c & d \end{pmatrix}^{-1} = \frac{1}{ad - bc} \begin{pmatrix} d & -b \\ -c & a \end{pmatrix}.$$
 
-Both directions are short. If $ad - bc \neq 0$, multiplying out shows that the matrix on the right is an inverse on both sides: before the division by $ad - bc$, each of the two products has $ad - bc$ in both diagonal entries and 0 in the other two. For example, the first row of $\begin{pmatrix} a & b \\ c & d \end{pmatrix} \begin{pmatrix} d & -b \\ -c & a \end{pmatrix}$ is $(ad - bc, \; -ab + ba)$. If $AB = I$, then $\det A \det B = \det I = 1$, because the determinant of a product is the product of the determinants ([[definition-of-a-ring]]), so $\det A \neq 0$.
+Both directions are short. Write $A^* = \begin{pmatrix} d & -b \\ -c & a \end{pmatrix}$. Multiplying out,
+
+$$A A^* = \begin{pmatrix} ad - bc & -ab + ba \\ cd - dc & -cb + da \end{pmatrix} = (\det A)\, I, \qquad A^* A = \begin{pmatrix} da - bc & db - bd \\ -ca + ac & -cb + ad \end{pmatrix} = (\det A)\, I.$$
+
+If $\det A \neq 0$, dividing by $\det A$ shows that the matrix in the formula above is an inverse of $A$ on both sides. If $\det A = 0$, then $A$ has no inverse, not even on one side. In that case $A A^* = A^* A$ is the zero matrix. If $BA = I$ for some $B$, then $A^* = (BA)A^* = B(AA^*) = 0$, so $a = b = c = d = 0$ and $A = 0$; but then $BA = 0 \neq I$. If $AB = I$ for some $B$, then $A^* = A^*(AB) = (A^*A)B = 0$, so again $A = 0$, and $AB = 0 \neq I$. The argument does not use the rule $\det(XY) = \det X \det Y$.
 
 The group $GL_2(\mathbb{R})$ is nonabelian, and in a strong sense: [[subgroups-and-cyclic-groups]] proves that the only matrices in $GL_2(\mathbb{R})$ that commute with every other are the nonzero scalar multiples of the identity matrix.
 
@@ -181,7 +185,7 @@ which follows by expanding both numerators: each equals $1 + x^2y^2 - x^2 - y^2$
 
 So $(G, *)$ is an abelian group. The script for this article also checks associativity on a grid of rational triples. The formula is the addition rule for the hyperbolic tangent, $\tanh(a + b) = (\tanh a + \tanh b)/(1 + \tanh a \tanh b)$. So $\tanh$ turns ordinary addition of real numbers into $*$. The group $(G, *)$ is the additive group $\mathbb{R}$ with renamed elements, a fact that [[group-homomorphisms]] expresses as an isomorphism.
 
-**Example (light speed has no inverse).** Enlarging $G$ to include 1 breaks axiom 4. Light speed is 1 in these units. Suppose we tried to include it, leaving out only the pair $1 * (-1)$ where the formula breaks down. For $x \neq -1$ the formula gives $1 * x = (1 + x)/(1 + x) = 1$: light speed combined with any other speed is still light speed. So $1 * x$ is never the identity 0, and 1 has no inverse. This is one reason $G$ is the open interval.
+**Example (light speed has no inverse).** Enlarging $G$ to include 1 breaks axiom 4. Light speed is 1 in these units, and the enlarged set is $(-1, 1]$. For every $x$ in it, $1 + x > 0$, so the formula applies and gives $1 * x = (1 + x)/(1 + x) = 1$: light speed combined with any other speed is still light speed. So $1 * x$ is never the identity 0, and 1 has no inverse. This is one reason $G$ is the open interval.
 
 ## Systems that are not groups
 

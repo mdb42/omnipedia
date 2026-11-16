@@ -331,3 +331,12 @@ p5 = mul(mul(mul(sq, f3), f2), f1)
 assert p5 == from_cycles(4, [1, 3], [2, 4]) and mul(f2, f1) == f3 and mul(mul(sq, f3), f3) == sq
 assert mul(mul(sq, f3), f3) == sq and mul(sq, f3) == from_cycles(4, [2, 4]) and mul(from_cycles(4, [2, 4]), f3) == p5
 print('  Problem 5: (1 2 3 4)^2 (1 3)(1 2)(3 2 1) =', show(p5), '; trace rows', rows)
+
+# Independent review (Nov 2026)
+g1, g2, ident8 = from_cycles(8, [1, 5, 2, 8]), from_cycles(8, [3, 6, 7]), {x: x for x in range(1, 9)}
+pj, a_j, b_j = ident8, ident8, ident8
+for j in range(1, 13):
+    pj, a_j, b_j = mul(pj, sigma), mul(a_j, g1), mul(b_j, g2)
+    assert pj == mul(a_j, b_j) == mul(b_j, a_j)
+assert from_transpositions(8, []) == ident8 and from_transpositions(8, [(1, 2), (1, 2)]) == ident8
+print('  review: sigma^j = (1 5 2 8)^j (3 6 7)^j for j = 1..12; the identity is the empty product and (1 2)(1 2): True')

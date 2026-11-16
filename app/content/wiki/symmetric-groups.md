@@ -196,7 +196,7 @@ Follow the elements through the factors from the right:
 - $a_k$ is untouched until the last factor sends it to $a_1$;
 - every other element is fixed by every factor.
 
-So a cycle of length $k \ge 2$ is a product of $k - 1$ transpositions. The identity is the product $(1 \; 2)(1 \; 2)$, which needs $n \ge 2$. With the disjoint cycle theorem this proves:
+So a cycle of length $k \ge 2$ is a product of $k - 1$ transpositions. The identity is the product of no transpositions, and also, when $n \ge 2$, the product $(1 \; 2)(1 \; 2)$. With the disjoint cycle theorem this proves:
 
 **Proposition.** Every permutation in $S_n$, $n \ge 2$, is a product of transpositions.
 
@@ -345,7 +345,7 @@ So the product sends $1 \mapsto 3$, $3 \mapsto 1$, $2 \mapsto 4$ and $4 \mapsto 
 
 Every permutation is a product of disjoint cycles in essentially one way. The cycles turn orders into least common multiples and make conjugation a relabeling. Every permutation is also a product of transpositions, and since each transposition changes the number of cycles by exactly one, the parity of their number is fixed. That is why the 15 puzzle with 14 and 15 exchanged cannot be solved.
 
-We used rules such as $(\sigma\tau)^{-1} = \tau^{-1}\sigma^{-1}$ freely. They hold in every group: the next article, [[basic-properties-of-groups|Basic Properties of Groups]], proves them from the four axioms alone.
+We used rules such as $(\sigma\tau)^{-1} = \tau^{-1}\sigma^{-1}$, and the regrouping of products of commuting factors, freely. They hold in every group: the next article, [[basic-properties-of-groups|Basic Properties of Groups]], proves them from the four axioms alone.
 
 ## References
 

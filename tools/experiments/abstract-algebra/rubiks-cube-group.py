@@ -669,3 +669,33 @@ for depth in range(1, 5):
         red_seq.setdefault(m_, depth)
 assert all_seq == red_seq
 print('  moves of at most 4 face turns:', len(all_seq), '; each is reached by a reduced sequence of the same least length: True')
+
+# Independent review (Nov 2026): the corner and edge position maps. c_M sends a position to where M puts its cubie.
+# With MN = "M first", c_MN = c_N o c_M, so M -> c_M reverses right-factor-first products; M -> c_M^-1 is a homomorphism.
+def comp(f, g):
+    """f g = f o g (g first), the convention of S_n on this site."""
+    return {p_: f[g[p_]] for p_ in g}
+
+
+def dinv(f):
+    return {v_: k_ for k_, v_ in f.items()}
+
+
+rng2 = random.Random(9)
+rand_move = lambda: parse(' '.join(rng2.choice('UDFBRL') + rng2.choice(['', "'", '2']) for _ in range(rng2.randint(1, 20))))
+hom_ok, rev_ok, fails = True, True, 0
+for _ in range(300):
+    M_, N_ = rand_move(), rand_move()
+    MN_ = then(M_, N_)
+    for POS in (CORNERS, EDGES):
+        cM, cN, cMN = cubie_perm(M_, POS), cubie_perm(N_, POS), cubie_perm(MN_, POS)
+        rev_ok = rev_ok and cMN == comp(cN, cM)
+        hom_ok = hom_ok and dinv(cMN) == comp(dinv(cM), dinv(cN))
+        fails += cMN != comp(cM, cN)
+        assert sign(dinv(cM)) == sign(cM)
+        assert sorted(len(c_) for c_ in cubie_cycles(dinv(cM))) == sorted(len(c_) for c_ in cubie_cycles(cM))
+assert hom_ok and rev_ok and fails > 0
+cF, cR, cFR = cubie_perm(F, CORNERS), cubie_perm(R, CORNERS), cubie_perm(parse('F R'), CORNERS)
+assert cFR == comp(cR, cF) and cFR != comp(cF, cR) and dinv(cFR) == comp(dinv(cF), dinv(cR))
+print('  review: on 300 seeded pairs, c_MN = c_N o c_M and M -> c_M^-1 respects products (corners and edges): True;'
+      ' M -> c_M fails the product rule on', fails, 'of 600 cases, e.g. for F, R')

@@ -310,3 +310,19 @@ for (e1, a) in elts8:
     for (e2, b), got in zip(elts8, row):
         assert got == (e1 * e2, (a + e1 * b) % n) and as_map(got, n) == tuple(as_map((e1, a), n)[y] for y in as_map((e2, b), n))
 print('  Cayley table of D_8: all 256 entries agree with the product rule and with composition of the vertex maps')
+
+# Independent review (Nov 2026)
+for m in range(3, 13):
+    P = [(cos(2 * pi * k / m), sin(2 * pi * k / m)) for k in range(m)]
+    assert isclose(sum(p[0] for p in P), 0, abs_tol=1e-12) and isclose(sum(p[1] for p in P), 0, abs_tol=1e-12)
+    th_ = 2 * pi / m  # rotation through 2 pi / m fixes only the origin: det(R - I) = 2 - 2 cos(th) != 0
+    assert (cos(th_) - 1) ** 2 + sin(th_) ** 2 > 1e-6 and isclose((cos(th_) - 1) ** 2 + sin(th_) ** 2, 2 - 2 * cos(th_))
+    s_, r_ = (-1, 0), (1, 1)
+    srs = compose(compose(s_, r_, m), s_, m)
+    for k in range(-2 * m, 2 * m + 1):
+        srks = compose(compose(s_, r_pow(k, m), m), s_, m)
+        p_ = (1, 0)
+        for _ in range(abs(k)):
+            p_ = compose(p_, srs if k > 0 else compose(compose(s_, r_pow(-1, m), m), s_, m), m)
+        assert srks == p_ == r_pow(-k, m)
+print('  review: the vertices average to the origin; s r^k s = (s r s)^k = r^-k for all k (n = 3..12): True')

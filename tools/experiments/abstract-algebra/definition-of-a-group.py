@@ -193,3 +193,20 @@ page_table = [[1, 2, 4, 5, 7, 8], [2, 4, 8, 1, 5, 7], [4, 8, 7, 2, 1, 5],
 assert all(page_table[i][j] == U9[i] * U9[j] % 9 for i in range(6) for j in range(6))
 assert all(sorted(row) == U9 for row in page_table) and all(sorted(col) == U9 for col in zip(*page_table))
 print('  Cayley table of U(9) as printed in the article: all 36 entries correct, a Latin square')
+
+# Independent review (Nov 2026): a 2 x 2 matrix of determinant 0 has no inverse on either side, by the adjugate
+# argument (no product rule for determinants); checked exhaustively over Z_n, n = 2..5, and on integer matrices.
+for n_ in range(2, 6):
+    Mn = list(product(range(n_), repeat=4))
+    mmn = lambda X, Y, n_=n_: ((X[0] * Y[0] + X[1] * Y[2]) % n_, (X[0] * Y[1] + X[1] * Y[3]) % n_,
+                               (X[2] * Y[0] + X[3] * Y[2]) % n_, (X[2] * Y[1] + X[3] * Y[3]) % n_)
+    for X in Mn:
+        adj = (X[3] % n_, -X[1] % n_, -X[2] % n_, X[0] % n_)
+        det = (X[0] * X[3] - X[1] * X[2]) % n_
+        assert mmn(X, adj) == mmn(adj, X) == (det, 0, 0, det)
+        assert (adj == (0, 0, 0, 0)) == (X == (0, 0, 0, 0))
+        if det == 0:
+            assert not any(mmn(Y, X) == I2 for Y in Mn) and not any(mmn(X, Y) == I2 for Y in Mn)
+print('  review: matrices of determinant 0 over Z_n (n = 2..5) have no left or right inverse; A* = 0 only for A = 0: True')
+assert all(star(Fr(1), x) == 1 and 1 + x > 0 for x in S + [Fr(1)])
+print('  review: on (-1, 1], 1 * x = 1 for every x, so 1 has no inverse: True')
