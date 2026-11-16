@@ -48,7 +48,8 @@ ENRICHMENT = Path(__file__).parent / 'content' / 'bibliography' / 'enrichment.js
 log = logging.getLogger(__name__)
 
 
-@lru_cache(maxsize=None)
+# Bounded: the bibliography's search box feeds it request text, so without a limit it would grow forever.
+@lru_cache(maxsize=100_000)
 def fold(text):
     """Lowercase with accents removed (Schütze -> schutze)."""
     if text.isascii():
@@ -847,6 +848,12 @@ def _bib_author(a):
     return tex_escape(a) if _personal(a) else '{' + tex_escape(a) + '}'  # a corporate author, kept whole
 
 
+def _verbatim(value):
+    """A value for a BibLaTeX verbatim field (doi, eprint, url): no TeX escaping, since % # _ & are read
+    literally there; only what would unbalance the braces around the value is percent-encoded."""
+    return str(value).strip().replace(chr(92), '%5C').replace('{', '%7B').replace('}', '%7D')
+
+
 def primary_url(w):
     url = next((u for u in w.get('urls', []) if 'doi.org/' not in u and 'arxiv.org/' not in u), None)
     return url if not url or url.startswith('http') else 'https://' + url
@@ -869,18 +876,17 @@ def biblatex(w):
         if w.get(key):
             fields.append((field, tex_escape(w[key])))
     if w.get('edition'):
-        ed = re.match(r'\d+', w['edition'])
+        ed = re.match(r'\d+', str(w['edition']))
         fields.append(('edition', ed.group(0) if ed else tex_escape(w['edition'])))
     if w.get('pages'):
         fields.append(('pages', tex_escape(w['pages']).replace('–', '--')))
     if w.get('doi'):
-        fields.append(('doi', tex_escape(w['doi'])))
+        fields.append(('doi', _verbatim(w['doi'])))
     if w.get('arxiv'):
-        fields += [('eprint', w['arxiv']), ('eprinttype', 'arxiv')]
+        fields += [('eprint', _verbatim(w['arxiv'])), ('eprinttype', 'arxiv')]
     url = primary_url(w)
     if url:
-        fields.append(('url', url.replace('\\', '%5C').replace('%', r'\%').replace('{', '%7B')
-                       .replace('}', '%7D').replace('#', r'\#')))
+        fields.append(('url', _verbatim(url)))
     body = ',\n'.join(f'  {k} = {{{v}}}' for k, v in fields)
     return f"@{_BIBTYPE.get(t, 'misc')}{{{w['id']},\n{body}\n}}\n"
 
@@ -1151,8 +1157,28 @@ class Bibliography:
             return None, self.aliases[wid]
         return None, None
 
+    def prepare_search(self):
+        """What /bibliography's search box matches against. Called by build(), inside its guard, so a
+        malformed record (a number where text belongs, from a correction or lookup file) is repaired or,
+        failing that, costs the bibliography and not the site."""
+        for w in self.works.values():
+            for key in _TEXT_FIELDS:
+                if w.get(key) is not None and not isinstance(w[key], str):
+                    w[key] = str(w[key])
+        self.search_text = {w['id']: fold(' '.join(w['authors']) + ' ' + w['title'] + ' ' + (w['container'] or ''))
+                            for w in self.works.values()}
+
     def biblatex_all(self):
-        return '\n'.join(biblatex(w) for w in self.works.values())
+        """Every work as BibLaTeX. A record that cannot be written (a malformed correction, say) is left
+        out with a comment naming it, so one bad record never takes the whole file down."""
+        out = []
+        for w in self.works.values():
+            try:
+                out.append(biblatex(w))
+            except Exception:
+                log.exception('bibliography: no BibLaTeX for %s', w.get('id'))
+                out.append(f"% {w.get('id')}: this record could not be written\n")
+        return '\n'.join(out)
 
     def lock(self):
         """The id lock for the current works: {"works": {id: [fingerprints]}, "retired": {old: current}}."""
@@ -1199,11 +1225,15 @@ class Bibliography:
         return linked, unlinked
 
 
+_TEXT_FIELDS = ('title', 'container', 'volume', 'issue', 'pages', 'edition', 'doi', 'arxiv')
+
+
 def build(articles, link=True, **kwargs):
     """The bibliography, or None if it cannot be built (logged): the site then
     serves its pages without bibliography links."""
     try:
         bib = Bibliography(articles, **kwargs)
+        bib.prepare_search()
         if link:
             t0 = time.perf_counter()
             bib.link_pages()

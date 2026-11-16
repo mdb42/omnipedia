@@ -241,8 +241,6 @@ def research_article_redirect(slug):
 
 BIB_SORTS = {'title': 'Title', 'year': 'Year (newest first)', 'cited': 'Most cited'}
 BIB_PER_PAGE = 100
-_BIB_TEXT = {w['id']: bib.fold(' '.join(w['authors']) + ' ' + w['title'] + ' ' + (w['container'] or ''))
-             for w in bibliography.works.values()} if bibliography else {}
 
 
 def _bib_query(args):
@@ -257,7 +255,7 @@ def _bib_query(args):
     works = [w for w in bibliography.works.values()
              if (not wtype or w['container_type'] == wtype)
              and (not year or (str(w['year']) == year if year != 'nd' else not w['year']))
-             and all(x in _BIB_TEXT[w['id']] for x in words)]
+             and all(x in bibliography.search_text[w['id']] for x in words)]
     title_key = lambda w: bib.norm_title(w['title']) or '~'  # noqa: E731
     if sort == 'year':
         works.sort(key=lambda w: (-(w['year'] or 0), title_key(w)))
