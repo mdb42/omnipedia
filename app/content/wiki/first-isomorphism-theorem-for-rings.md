@@ -93,7 +93,7 @@ So $\bar f$ is a bijective homomorphism from $R/K$ to $f(R)$, an isomorphism. Fi
 
 The course text states the theorem for onto homomorphisms (Theorem 6.13). Judson (2026, Theorem 16.3.12) states it with the image, as here, and adds that $\bar f$ is the only isomorphism with $f = \bar f \circ \pi$. That holds because $\pi$ is onto, so the values of $\bar f$ are forced. The factorization $f = \bar f \circ \pi$ describes every homomorphism as two steps: first collapse each coset of the kernel to a point, which is the only information $f$ loses, and then rename the result without loss.
 
-**Example (the image, not the codomain).** Evaluation at $\sqrt 2$, from $\mathbb{Q}[x]$ to $\mathbb{R}$, has kernel $(x^2 - 2)$, but the theorem does not say that $\mathbb{Q}[x]/(x^2 - 2) \cong \mathbb{R}$. The map is not onto. The theorem identifies the quotient with the image, which is the set $\mathbb{Q}[\sqrt 2]$ of numbers $a + b\sqrt 2$ with $a, b$ rational: dividing $f$ by $x^2 - 2$ leaves a remainder $a + bx$, and then $f(\sqrt 2) = a + b\sqrt 2$.
+**Example (the image, not the codomain).** Evaluation at $\sqrt 2$, from $\mathbb{Q}[x]$ to $\mathbb{R}$, has kernel $(x^2 - 2)$, but the theorem does not say that $\mathbb{Q}[x]/(x^2 - 2) \cong \mathbb{R}$. The map is not onto. The theorem identifies the quotient with the image, which is the set $\mathbb{Q}[\sqrt 2]$ of numbers $a + b\sqrt 2$ with $a, b$ rational. Dividing $f$ by $x^2 - 2$ leaves a remainder $a + bx$ with $f(\sqrt 2) = a + b\sqrt 2$, so every value has this form. Conversely, $a + b\sqrt 2$ is the value of the polynomial $a + bx$.
 
 ### How to use it
 
@@ -141,7 +141,7 @@ The idea: the kernel is principal, and the quotient sits inside a field, so its 
 
 The generator $p(x)$, taken monic, is the polynomial of least degree with $c$ as a root, called the **minimal polynomial** of $c$ over $F$. Two cases:
 
-- **$\mathbb{Q}$ and $\sqrt 2$.** The [[ideals-and-principal-ideal-domains|previous article]] found the kernel of evaluation at $\sqrt 2$ to be $(x^2 - 2)$, so $\mathbb{Q}[x]/(x^2 - 2) \cong \mathbb{Q}[\sqrt 2] = \{a + b\sqrt 2 : a, b \in \mathbb{Q}\}$, and this ring is a field. The image is this set because the remainder $a + bx$ of $f$ on division by $x^2 - 2$ has the same value at $\sqrt 2$ as $f$.
+- **$\mathbb{Q}$ and $\sqrt 2$.** The [[ideals-and-principal-ideal-domains|previous article]] found the kernel of evaluation at $\sqrt 2$ to be $(x^2 - 2)$, so $\mathbb{Q}[x]/(x^2 - 2) \cong \mathbb{Q}[\sqrt 2] = \{a + b\sqrt 2 : a, b \in \mathbb{Q}\}$, and this ring is a field. The image is this set: the remainder $a + bx$ of $f$ on division by $x^2 - 2$ has the same value at $\sqrt 2$ as $f$, and every $a + b\sqrt 2$ is the value of $a + bx$.
 - **$\mathbb{R}$ and $i$.** Evaluation $\mathbb{R}[x] \to \mathbb{C}$ at $i$ is onto, since $a + bx \mapsto a + bi$. Its kernel contains $x^2 + 1$ and no nonzero polynomial of degree less than 2, since $a + bi = 0$ forces $a = b = 0$. So $x^2 + 1$ is the monic element of least degree in the kernel, the kernel is $(x^2 + 1)$ by the [[ideals-and-principal-ideal-domains|theorem on the ideals of $F[x]$]], and $\mathbb{R}[x]/(x^2 + 1) \cong \mathbb{C}$.
 
 This is the converse direction of [[finite-fields-and-field-extensions|Kronecker's theorem]]. Kronecker started from an irreducible $p(x)$ and built a field $F[x]/(p(x))$ in which $p$ has a root. The proposition starts from a root $c$ in a known field and shows that the field it generates is of Kronecker's kind.
@@ -170,7 +170,7 @@ With the theorem of [[integral-domains-and-fields]] that $\mathbb{Z}_p[i]$ is a 
 
 **Corollary.** For an odd prime $p$, the ideal $(p)$ of $\mathbb{Z}[i]$ is maximal if and only if $p \equiv 3 \pmod 4$. For $p \equiv 1 \pmod 4$, and for $p = 2$, it is not even prime.
 
-*Proof.* $\mathbb{Z}[i]/(p) \cong \mathbb{Z}_p[i]$ is a field exactly when $p \equiv 3 \pmod 4$. In the remaining cases $\mathbb{Z}_p[i]$ is not a field: for $p \equiv 1 \pmod 4$ by the same theorem, and for $p = 2$ because $(1 + i)^2 = 2i = 0$ there while $1 + i \neq 0$. A [[integral-domains-and-fields|finite integral domain is a field]], so $\mathbb{Z}_p[i]$ is not an integral domain, and $(p)$ is not prime. $\blacksquare$
+*Proof.* $\mathbb{Z}[i]/(p) \cong \mathbb{Z}_p[i]$ is a field exactly when $p \equiv 3 \pmod 4$, so $(p)$ is maximal exactly then, by the [[quotient-rings|theorem on maximal ideals]]. In the remaining cases $\mathbb{Z}_p[i]$ is not a field: for $p \equiv 1 \pmod 4$ by the same theorem, and for $p = 2$ because $(1 + i)^2 = 2i = 0$ there while $1 + i \neq 0$. A [[integral-domains-and-fields|finite integral domain is a field]], so $\mathbb{Z}_p[i]$ is not an integral domain, and $(p)$ is not prime. $\blacksquare$
 
 The script confirms the three cases it is given.
 
@@ -194,7 +194,7 @@ For example, $f = x^4 + 3x^3 + x + 5$ has $f(i) = 1 - 3i + i + 5 = 6 - 2i$, and 
 
 **Example (membership by evaluation).** The polynomial $x^3 + x^2 + x + 1$ lies in $(x^2 + 1)$, and no division is needed to see it: its value at $i$ is $-i - 1 + i + 1 = 0$. The script's division agrees: it is $(x^2 + 1)(x + 1)$.
 
-The ideal $(x^2 + 1)$ lies inside a maximal ideal. Compose evaluation at $i$ with the map $\rho$ of the previous section for $n = 7$: $f \mapsto f(i)$ reduced modulo 7 is a homomorphism from $\mathbb{Z}[x]$ onto $\mathbb{Z}_7[i]$. Its kernel is $(7, x^2 + 1)$. Indeed, a combination $7g + (x^2 + 1)h$ goes to $7g(i)$, whose coordinates are multiples of 7. Conversely, suppose $f(i) = c + di$ has $7 \mid c$ and $7 \mid d$. Dividing as before, $f = (x^2 + 1)q + (c + dx)$, and $c + dx = 7(c/7 + (d/7)x)$, so $f \in (7, x^2 + 1)$. For instance $x^4 + 7x + 6 = (x^2 + 1)(x^2 - 1) + 7(x + 1)$, with value $7 + 7i$ at $i$. Since $\mathbb{Z}_7[i]$ is a field,
+The ideal $(x^2 + 1)$ lies inside a maximal ideal. Compose evaluation at $i$ with the map $\rho$ of the previous section for $n = 7$: $f \mapsto f(i)$ reduced modulo 7 is a homomorphism from $\mathbb{Z}[x]$ onto $\mathbb{Z}_7[i]$. Its kernel is $(7, x^2 + 1)$. Indeed, a combination $7g + (x^2 + 1)h$ goes to $7g(i)$, whose coordinates are multiples of 7. Conversely, suppose $f(i) = c + di$ has $7 \mid c$ and $7 \mid d$. Dividing as before, $f = (x^2 + 1)q + (c + dx)$, and $c + dx = 7(c/7 + (d/7)x)$, so $f \in (7, x^2 + 1)$. For instance $x^4 + 7x + 6 = (x^2 + 1)(x^2 - 1) + 7(x + 1)$, with value $7 + 7i$ at $i$. The inclusion $(x^2 + 1) \subseteq (7, x^2 + 1)$ is strict, because 7 has the value $7 \neq 0$ at $i$ and so is not in $(x^2 + 1)$. Since $\mathbb{Z}_7[i]$ is a field,
 
 $$(x^2 + 1) \subsetneq (7, \, x^2 + 1) \subsetneq \mathbb{Z}[x],$$
 
@@ -247,7 +247,7 @@ The theorem says that the homomorphic images of a ring $R$, up to isomorphism, a
 - **Images of $\mathbb{Z}$.** The ideals of $\mathbb{Z}$ are the $(n)$ with $n \ge 0$. So the images of $\mathbb{Z}$ are $\mathbb{Z}$ itself (for $n = 0$), the zero ring (for $n = 1$) and the rings $\mathbb{Z}_n$ with $n \ge 2$. Applied to $n \mapsto n1_R$ in a ring $R$ with identity, the theorem says that the multiples of $1_R$ form a copy of $\mathbb{Z}$ (characteristic 0) or of $\mathbb{Z}_c$ (characteristic $c$). That is the dichotomy that [[ring-homomorphisms]] found by a direct argument. The script records the cases $\mathbb{Z}_{45}$ (kernel $(45)$), $\mathbb{Z}_7[i]$ (kernel $(7)$) and $\mathbb{Z} \times \mathbb{Z}$ (kernel $(0)$).
 - **Images of $\mathbb{Z}_{45}$.** The six ideals give the six images $\mathbb{Z}_d$, $d \mid 45$, as in the [[ideals-and-principal-ideal-domains|figure of the first article]].
 
-**Example (the multiples of 1 in the field with 25 elements).** In the field $\mathbb{Z}[x]/(5, x^2 - 3)$ of [[quotient-rings]], the multiples of 1 form a copy of $\mathbb{Z}_5$. The integer 5 lies in the ideal, while $0, 1, 2, 3, 4$ are distinct representatives, so the kernel of $n \mapsto n \cdot 1$ is $(5)$.
+**Example (the multiples of 1 in the field with 25 elements).** In the field $\mathbb{Z}[x]/(5, x^2 - 3)$ of [[quotient-rings]], the multiples of 1 form a copy of $\mathbb{Z}_5$. The integer 5 lies in the ideal, so 5 is in the kernel, and 1 is not, since 0 and 1 are distinct representatives. The kernel is an ideal $(d)$ of $\mathbb{Z}$ with $d \ge 0$. It contains 5, so $d \mid 5$, and it does not contain 1, so $d \neq 1$. Hence $d = 5$, and the kernel of $n \mapsto n \cdot 1$ is $(5)$.
 
 There are further isomorphism theorems, describing the quotient of a sum $(I + J)/J$ and quotients of quotients (Judson, 2026, Theorems 16.3.13 and 16.3.14). They follow from the first, and the course did not need them.
 
@@ -257,7 +257,7 @@ Groups have homomorphisms, kernels and quotients too, and the theorem holds ther
 
 ## Worked problems
 
-These problems are from the course's assignment on the first isomorphism theorem. Each is solved in full from the results of this unit. The assignment also asks for three items that the body above already gives. The kernel is defined, and proved to be an ideal, in the section "Kernels". The image of a homomorphism $F: R \to S$ is the set $F(R) = \{F(r) : r \in R\}$ of its values. The first isomorphism theorem is stated and proved in its own section.
+These problems are from the course's assignment on the first isomorphism theorem. Each is solved in full from the results of this unit. The assignment also asks for three items that the body above already gives. The kernel is defined, and proved to be an ideal, in the section "Kernels". The image of a homomorphism $F: R \to S$ is the set $F(R) = \{F(r) : r \in R\}$ of its values. The first isomorphism theorem is stated and proved in its own section, so the assignment's part (f), which asks for its statement, is omitted below, and its part (g) appears as (f).
 
 **Problem 1.** Let $F: R \to S$ be a homomorphism of rings. Then the image $F(R)$ is a subring of $S$.
 
@@ -303,7 +303,7 @@ $$\mathbb{Z}[x]/(x - 3) \cong \mathbb{Z}, \qquad g + (x - 3) \mapsto g(3).$$
 
 Three consequences follow. First, each coset of $(x - 3)$ contains exactly one constant, the value $g(3)$ of any of its elements: $g$ and the constant $g(3)$ have the same value at 3, so they share a coset, and different constants have different values. Second, the answers to part (a) sort the three polynomials into cosets. $x^2 - x - 6 = (x - 3)(x + 2)$ lies in the kernel, $3x - 3 = 3(x - 3) + 6$ lies in the coset of 6, and 7 lies in the coset of 7. Third, $\mathbb{Z}$ is an integral domain but not a field, so $(x - 3)$ is a [[quotient-rings|prime ideal]] of $\mathbb{Z}[x]$ that is not maximal.
 
-A maximal ideal above $(x - 3)$ comes from one more step. Follow $F$ by reduction modulo 2, giving the homomorphism $g \mapsto [g(3)]$ from $\mathbb{Z}[x]$ onto $\mathbb{Z}_2$. It is onto because the constants 0 and 1 go to $[0]$ and $[1]$. Its kernel is $(2, x - 3)$. Indeed, a combination $2a(x) + (x - 3)b(x)$ has the even value $2a(3)$ at 3. Conversely, if $g(3) = 2k$, the division in part (d) gives $g = (x - 3)q + 2k$, a combination of $x - 3$ and 2. So $\mathbb{Z}[x]/(2, x - 3) \cong \mathbb{Z}_2$, a field, and $(x - 3) \subsetneq (2, x - 3) \subsetneq \mathbb{Z}[x]$ with $(2, x - 3)$ maximal.
+A maximal ideal above $(x - 3)$ comes from one more step. Follow $F$ by reduction modulo 2, giving the homomorphism $g \mapsto [g(3)]$ from $\mathbb{Z}[x]$ onto $\mathbb{Z}_2$. It is onto because the constants 0 and 1 go to $[0]$ and $[1]$. Its kernel is $(2, x - 3)$. Indeed, a combination $2a(x) + (x - 3)b(x)$ has the even value $2a(3)$ at 3. Conversely, if $g(3) = 2k$, the division in part (d) gives $g = (x - 3)q + 2k$, a combination of $x - 3$ and 2. So $\mathbb{Z}[x]/(2, x - 3) \cong \mathbb{Z}_2$, a field, and $(2, x - 3)$ is maximal, hence proper. It contains $(x - 3)$ strictly, since $F(2) = 2 \neq 0$ puts 2 outside $\ker F = (x - 3)$. So $(x - 3) \subsetneq (2, x - 3) \subsetneq \mathbb{Z}[x]$.
 
 ## Where it leads
 

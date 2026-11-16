@@ -166,3 +166,29 @@ for g in polys:
         assert add(ZZ, mul(ZZ, m3, q), mul(ZZ, P(ZZ, [2]), P(ZZ, [k // 2]))) == g
 assert all(ev3(add(ZZ, mul(ZZ, P(ZZ, [2]), g), mul(ZZ, m3, h))) % 2 == 0 for g in polys[::5] for h in polys[::7])
 print('  the kernel of g -> g(3) mod 2 is (2, x - 3): g(3) even exactly when g = (x - 3)q + 2k')
+
+
+print('\n== Independent review (Nov 2026)')
+assert atI(P(ZZ, [7])) == (7, 0) and divmod_poly(ZZ, P(ZZ, [7]), P(ZZ, [1, 0, 1]))[1] == P(ZZ, [7])
+print('  7 has value 7 at i and remainder 7 on division by x^2 + 1, so 7 is not in (x^2 + 1)')
+assert ev3(P(ZZ, [2])) == 2 and divmod_poly(ZZ, P(ZZ, [2]), m3)[1] == P(ZZ, [2])
+print('  F(2) = 2, so 2 is not in (x - 3)')
+from fractions import Fraction as Fr
+from polyarith import QQ  # noqa: E402
+def at_sqrt2(f):
+    """Value of a rational polynomial at sqrt 2, as the pair (a, b) meaning a + b sqrt 2."""
+    a = b = Fr(0)
+    pw = (Fr(1), Fr(0))
+    for c in f:
+        a, b = a + c * pw[0], b + c * pw[1]
+        pw = (2 * pw[1], pw[0])
+    return a, b
+x22 = P(QQ, [-2, 0, 1])
+for c in product(range(-2, 3), repeat=4):
+    f = P(QQ, list(c))
+    r = list(divmod_poly(QQ, f, x22)[1]) + [0, 0]
+    assert at_sqrt2(f) == (r[0], r[1])
+assert all(at_sqrt2(P(QQ, [a, b])) == (a, b) for a in range(-3, 4) for b in range(-3, 4))
+print('  evaluation at sqrt 2: f and its remainder a + bx have the value a + b sqrt 2 (625 polynomials), and a + bx has the value a + b sqrt 2')
+assert [d for d in range(0, 26) if (5 % d == 0 if d else False) and d != 1] == [5]
+print('  an ideal (d) of Z, d >= 0, that contains 5 but not 1 has d = 5')

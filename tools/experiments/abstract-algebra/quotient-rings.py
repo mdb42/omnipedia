@@ -169,3 +169,16 @@ for pp, mcoef in ((5, [-1, 0, 1]), (5, [-2, 0, 1]), (5, [-3, 0, 1]), (5, [-4, 0,
 assert all((a * a - 2 * b * b) % 5 for a in range(5) for b in range(5) if (a, b) != (0, 0))
 assert all((a * a - 3 * b * b) % 5 for a in range(5) for b in range(5) if (a, b) != (0, 0))
 print('  a^2 - 2b^2 and a^2 - 3b^2 are nonzero mod 5 unless a = b = 0')
+
+
+print('\n== Independent review (Nov 2026)')
+assert sorted({a * a % 7 for a in range(7)}) == [0, 1, 2, 4]
+assert all((a * a + b * b) % 7 for a in range(7) for b in range(7) if (a, b) != (0, 0))
+print('  squares mod 7 are 0, 1, 2, 4; a^2 + b^2 is nonzero mod 7 unless a = b = 0, so Z_7[i] is a field with', 7 * 7, 'elements')
+m4 = P(F5, [-4, 0, 1])
+els4 = [P(F5, [a, b]) for a, b in product(range(5), repeat=2)]
+roots4 = [h for h in els4 if red(mul(F5, h, h), m4) == P(F5, [4])]
+zd4 = [h for h in els4 if h and any(k and not red(mul(F5, h, k), m4) for k in els4)]
+assert len(els4) == 25 and len(roots4) == 4 and len(zd4) == 8
+print('  Z[x]/(5, x^2 - 4): 25 elements, y^2 = 4 has', len(roots4), 'roots, and there are', len(zd4), 'zero divisors')
+assert all((a * a - 2 * b * b) % 5 for a in range(5) for b in range(1, 5)) and [a for a in range(5) if a * a % 5 == 0] == [0]

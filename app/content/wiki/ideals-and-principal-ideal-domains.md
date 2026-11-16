@@ -130,7 +130,7 @@ For integral domains the three parts are Judson's Lemma 18.2.4. They let each no
 - in $\mathbb{Z}$ the units are $\pm 1$, so $(n)$ has exactly one positive generator;
 - in $F[x]$ the units are the nonzero constants, so a nonzero ideal $(p(x))$ has exactly one monic generator.
 
-The proof of part (3) cancels $a$, which is where the integral domain is used. In $\mathbb{Z}_{45}$, which has zero divisors, the conclusion happens to survive: 3 and 6 generate the same ideal and $6 = 2 \cdot 3$ with 2 a unit, and likewise $36 = 4 \cdot 9$. But the proposition makes no claim for rings with zero divisors. Commutative rings exist in which two elements generate the same principal ideal without being associates; no example is needed here, and none is given.
+The proof of part (3) cancels $a$, which is where the integral domain is used. In $\mathbb{Z}_{45}$, which has zero divisors, the conclusion happens to survive: 3 and 6 generate the same ideal and $6 = 2 \cdot 3$ with 2 a unit, and likewise $36 = 4 \cdot 9$. But the proposition makes no claim for rings with zero divisors, and its proof does not apply to them.
 
 ## Principal ideal domains
 
@@ -154,7 +154,7 @@ This is Judson's Theorem 16.3.6, and the class sessions proved it the same way. 
 
 The idea is the same, with degree in place of size.
 
-*Proof.* Let $p(x)$ be a nonzero element of $I$ of least degree; degrees are nonnegative integers, so one exists. Then $(p) \subseteq I$. For $f \in I$, the [[polynomial-division-algorithm|division algorithm over a field]] gives $f = pq + r$ with $r = 0$ or $\deg r < \deg p$. Then $r = f - qp$ lies in $I$, because $I$ contains $f$ and $qp$ and is closed under subtraction. A nonzero $r$ would be a nonzero element of $I$ of smaller degree than $p$, contrary to the choice of $p$. So $r = 0$ and $f = pq \in (p)$. Two monic generators are associates by the previous proposition. Associates in $F[x]$ differ by a nonzero constant factor, which must be 1 if both are monic. $\blacksquare$
+*Proof.* Let $p(x)$ be a nonzero element of $I$ of least degree; degrees are nonnegative integers, so one exists. Then $(p) \subseteq I$. For $f \in I$, the [[polynomial-division-algorithm|division algorithm over a field]] gives $f = pq + r$ with $r = 0$ or $\deg r < \deg p$. Then $r = f - qp$ lies in $I$, because $I$ contains $f$ and $qp$ and is closed under subtraction. A nonzero $r$ would be a nonzero element of $I$ of smaller degree than $p$, contrary to the choice of $p$. So $r = 0$ and $f = pq \in (p)$. If $c$ is the leading coefficient of $p$, then $c^{-1}p$ is monic, and it generates the same ideal as $p$, by part (3) of the previous proposition, since $c^{-1}$ is a unit of $F[x]$. Two monic generators are associates by the same proposition. Associates in $F[x]$ differ by a nonzero constant factor, which must be 1 if both are monic. $\blacksquare$
 
 This is Judson's Theorem 17.3.10. Since $\mathbb{Z}$ and $F[x]$ are integral domains, both are principal ideal domains. An integral domain with a division algorithm measured by some size function of this kind is a **Euclidean domain**. Judson (2026, §18.2.2) gives the precise definition and proves, by the division argument used twice here, that every Euclidean domain is a principal ideal domain. The Gaussian integers are a third example, with the norm $a^2 + b^2$ as the size (Judson, 2026, Example 18.2.13).
 
@@ -252,7 +252,7 @@ The number 6 factors in two ways:
 
 $$6 = 2 \cdot 3 = (1 + s)(1 - s).$$
 
-The norms are $N(2) = 4$, $N(3) = 9$ and $N(1 \pm s) = 6$. A factorization $z = xy$ into two nonunits needs $N(x)$ and $N(y)$ greater than 1 with product $N(z)$. So a factorization of 2 would need an element of norm 2, and a factorization of 3 or of $1 \pm s$ an element of norm 2 or 3. But $a^2 + 5b^2$ is never 2 or 3: with $b \neq 0$ it is at least 5, and with $b = 0$ it is a perfect square. (The script lists the norms below 30: 0, 1, 4, 5, 6, 9, 14, ...) So 2, 3, $1 + s$ and $1 - s$ are all irreducible.
+The norms are $N(2) = 4$, $N(3) = 9$ and $N(1 \pm s) = 6$. A factorization $z = xy$ of a nonzero $z$ into two nonunits has $x, y \neq 0$, so $N(x)$ and $N(y)$ are positive. Neither is 1, because the elements of norm 1 are the units $\pm 1$. So both are greater than 1, with product $N(z)$. So a factorization of 2 would need an element of norm 2, and a factorization of 3 or of $1 \pm s$ an element of norm 2 or 3. But $a^2 + 5b^2$ is never 2 or 3: with $b \neq 0$ it is at least 5, and with $b = 0$ it is a perfect square. (The script lists the norms below 30: 0, 1, 4, 5, 6, 9, 14, ...) So 2, 3, $1 + s$ and $1 - s$ are all irreducible.
 
 But 2 is not prime. It divides $(1 + s)(1 - s) = 6$. It divides neither factor, since $\tfrac12(1 \pm s)$ does not have integer coordinates. So $\mathbb{Z}[\sqrt{-5}]$ is not a principal ideal domain, and the ideal that shows it is the one the proof above would have used.
 
@@ -283,13 +283,13 @@ So in $\mathbb{Z}[\sqrt{-5}]$ factorization into irreducibles is not unique. The
 
 ## Worked problems
 
-These problems are from the course's assignments on ideals and principal ideals and on ideals and congruence. Each is solved in full from the results of this article. Two further assigned items are in the body above. The definitions of the principal ideal $(a)$ and of the ideal $(a, b)$ are the two displayed sets in "Ideals generated by elements". The proof that the combinations $r_1 a_1 + \cdots + r_n a_n$ form an ideal is the second theorem of that section.
+These problems are from the course's assignments on ideals and principal ideals and on ideals and congruence. Each is solved in full from the results of this article. Two further assigned items are in the body above. The definitions of the principal ideal $(a)$ and of the ideal $(a, b)$, for a commutative ring with identity, are the two displayed sets in "Ideals generated by elements". The proof that the combinations $r_1 a_1 + \cdots + r_n a_n$ form an ideal is the second theorem of that section.
 
 **Problem 1.** List all the principal ideals of $\mathbb{Z}_{12}$, of $\mathbb{Z}_9$ and of $\mathbb{Z}_5$, and count them.
 
 $\mathbb{Z}_{12}$ has six, $\mathbb{Z}_9$ has three and $\mathbb{Z}_5$ has two. In each ring these are all the ideals.
 
-By the proposition on the ideals of $\mathbb{Z}_n$, every ideal of $\mathbb{Z}_n$ is $([d])$ for a positive divisor $d$ of $n$, different divisors give different ideals, and $([a]) = ([\gcd(a, n)])$ for every integer $a$. So the principal ideals are exactly the ideals $([d])$, one for each positive divisor of $n$, and the list below is complete. The ideal $([d])$ consists of the $n/d$ multiples of $d$ below $n$. The element $[a]$ generates $([d])$ exactly when $\gcd(a, n) = d$, where the class $[0]$ is taken as $a = n$, which gives the last column. Brackets are dropped in the tables.
+By the proposition on the ideals of $\mathbb{Z}_n$, every ideal of $\mathbb{Z}_n$ is $([d])$ for a positive divisor $d$ of $n$, different divisors give different ideals, and $([a]) = ([\gcd(a, n)])$ for every integer $a$. So the principal ideals are exactly the ideals $([d])$, one for each positive divisor of $n$, and the list below is complete. The ideal $([d])$ consists of the $n/d$ multiples of $d$ below $n$. The element $[a]$ generates $([d])$ exactly when $\gcd(a, n) = d$, which gives the last column. Brackets are dropped in the tables.
 
 The divisors of 12 are 1, 2, 3, 4, 6 and 12.
 
@@ -316,7 +316,7 @@ The script confirms the three lists in two ways. It computes the set of multiple
 
 **Problem 2.** Let $R$ be a commutative ring with identity and $t \in R$. Then $t$ is a unit if and only if $tR = R$, where $tR = \{tr : r \in R\}$.
 
-The set $tR$ is the principal ideal $(t)$, so this is part (2) of the proposition on generators that differ by a unit. Here is a direct proof.
+The set $tR$ is the principal ideal $(t)$, so this is part (2) of the proposition on generators that differ by a unit. That proof went through divisibility and inclusion of ideals. Here is a second, direct proof that uses only the definition of a unit, as the assignment asks.
 
 *Proof.* Suppose $t$ is a unit, with inverse $t^{-1}$. Every product $tr$ lies in $R$, so $tR \subseteq R$. For any $s \in R$, $s = t(t^{-1}s)$ lies in $tR$, so $R \subseteq tR$. Conversely, suppose $tR = R$. Then $1 \in tR$, so $1 = tr$ for some $r \in R$. Since $R$ is commutative, $rt = tr = 1$ as well, so $t$ is a unit with inverse $r$. $\blacksquare$
 

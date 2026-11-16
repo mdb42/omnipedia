@@ -182,3 +182,13 @@ print('  Problem 4: 2g + xh has an even constant term (15625 pairs), and each f 
 f = P(ZZ, [6, -5, 0, 1])
 assert add(ZZ, mul(ZZ, two, P(ZZ, [3])), mul(ZZ, xx, P(ZZ, [-5, 0, 1]))) == f
 print('    x^3 - 5x + 6 = 2*3 + x(x^2 - 5):', fmt(f))
+
+
+print('\n== Independent review (Nov 2026)')
+assert sorted((a, b) for a in range(-6, 7) for b in range(-6, 7) if N(a, b) == 1) == [(-1, 0), (1, 0)]
+print('  the elements of norm 1 in Z[sqrt-5] are 1 and -1 (coordinates -6..6)')
+pp2 = P(QQ, [-4, 0, 2])  # 2x^2 - 4, leading coefficient 2
+mon = mul(QQ, P(QQ, [Fraction(1, 2)]), pp2)
+assert mon == P(QQ, [-2, 0, 1]) and not divmod_poly(QQ, pp2, mon)[1] and not divmod_poly(QQ, mon, pp2)[1]
+print('  (1/2)(2x^2 - 4) =', fmt(mon), 'is monic, and each of the two divides the other')
+assert all(gcd(0, n) == n for n in (5, 9, 12))

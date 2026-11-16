@@ -27,7 +27,7 @@ The articles are in reading order; each ends with a link to the next. Each artic
 
 ## Three constructions, one construction
 
-| | $\mathbb{Z}$ modulo $n$ | $F[x]$ modulo $p(x)$ | $R$ modulo an ideal $I$ |
+| | $\mathbb{Z}$ modulo $n \ge 2$ | $F[x]$ modulo $p(x)$ of degree $\ge 1$ | $R$ modulo an ideal $I$ |
 |---|---|---|---|
 | modulus | the multiples $(n)$ | the multiples $(p(x))$ | any ideal $I$ |
 | $a \equiv b$ when | $n \mid a - b$ | $p(x) \mid a - b$ | $a - b \in I$ |
