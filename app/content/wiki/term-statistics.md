@@ -55,11 +55,11 @@ $$\mathit{cf}_i \propto \frac{1}{i},$$
 
 where $\mathit{cf}_i$ is the collection frequency of the term at rank $i$. In plain words, the second most frequent term occurs about half as often as the first, the third about a third as often, and so on.
 
-**The model.** Written as an equation, the law is $\mathit{cf}_i = c/i$ for a constant $c$ that depends on the collection. Taking logarithms gives $\log \mathit{cf}_i = \log c - \log i$. On a plot with logarithmic axes, the terms therefore fall close to a straight line with slope $-1$. The course text states the law in this form, as a power law $\mathit{cf}_i = c\,i^{k}$ with exponent $k = -1$ (Manning, Raghavan, and Schütze, 2008, §5.1.2, equation 5.2). A **Zipf-like** law allows another exponent, $\mathit{cf}_i = c\,i^{-s}$ with $s > 0$, a line of slope $-s$.
+**The model.** Written as an equation, the law is $\mathit{cf}_i = c/i$ for a constant $c$ that depends on the collection. Taking logarithms gives $\log \mathit{cf}_i = \log c - \log i$. On a plot with logarithmic axes, the terms therefore fall close to a straight line with slope $-1$. The course text states the law in this form, as a power law $\mathit{cf}_i = c\,i^{k}$ with exponent $k = -1$ (Manning, Raghavan, and Schütze, 2008, §5.1.2, equation 5.2 and the text after it). A **Zipf-like** law allows another exponent, $\mathit{cf}_i = c\,i^{-s}$ with $s > 0$, a line of slope $-s$.
 
 **Fitting it.** The law is fitted to a collection by least squares on the logarithms: the line $\log_{10} \mathit{cf}_i = a - s \log_{10} i$ is chosen to minimize the sum of squared vertical distances from the points $(\log_{10} i, \log_{10} \mathit{cf}_i)$, one point for each term in a chosen range of ranks. The slope gives $s$, and the intercept gives $c = 10^{a}$. Which ranks are included changes the result a great deal, as the Reuters fits below show.
 
-Real collections deviate from the line at both ends, with the very top ranks and the long tail usually falling below it. Mandelbrot proposed a better-fitting generalization, $\mathit{cf}_i = P(i + \rho)^{-B}$, with parameters $P$, $\rho$, and $B$ fitted to each collection (Manning and Schütze, 1999, §1.4.3). The course text judges the fit of the simple form to RCV1 "not particularly good, but good enough to serve as a model" for the calculations in its section on postings compression (Manning, Raghavan, and Schütze, 2008, §5.1.2).
+Real collections deviate from the line at both ends, with the very top ranks and the long tail usually falling below it. Mandelbrot proposed a better-fitting generalization, $\mathit{cf}_i = P(i + \rho)^{-B}$, with parameters $P$, $\rho$, and $B$ fitted to each collection (Manning and Schütze, 1999). The course text judges the fit of the simple form to RCV1 "not particularly good, but good enough to serve as a model" for the calculations in its section on postings compression (Manning, Raghavan, and Schütze, 2008, §5.1.2).
 
 ### What the law predicts for an ideal collection
 
@@ -87,7 +87,7 @@ These figures describe an idealized collection, but real ones are similar. A sho
 Two steps in this calculation need a justification.
 
 - **The constant is not free.** Once the vocabulary is fixed, setting the total to $T$ forces $c = T / H_M$. The most frequent term's share of the collection is therefore $c/T = 1/H_M$. A larger vocabulary means a larger $H_M$ and a smaller share for every term.
-- **The approximation for $H_M$.** It comes from comparing the sum with the integral $\int_1^M dx/x = \ln M$. Since $1/x$ decreases, $1/i$ is larger than $\int_i^{i+1} dx/x$ and smaller than $\int_{i-1}^{i} dx/x$. Adding the first inequality for $i = 1, \dots, M$ and the second for $i = 2, \dots, M$ gives $\ln(M+1) < H_M < 1 + \ln M$. So the sum overshoots $\ln M$ by an amount between 0 and 1. That amount tends to the Euler–Mascheroni constant $\gamma \approx 0.5772$ as $M$ grows (Knuth, 1997, §1.2.7). For $M = 400{,}000$ the approximation gives $12.899 + 0.577 = 13.476$, the same as the exact sum to three decimals.
+- **The approximation for $H_M$.** It comes from comparing the sum with the integral $\int_1^M dx/x = \ln M$. Since $1/x$ decreases, $1/i$ is larger than $\int_i^{i+1} dx/x$ and smaller than $\int_{i-1}^{i} dx/x$. Adding the first inequality for $i = 1, \dots, M$ and the second for $i = 2, \dots, M$ gives $\ln(M+1) < H_M \le 1 + \ln M$, with equality on the right only for $M = 1$. So the sum overshoots $\ln M$ by an amount greater than 0 and at most 1. That amount tends to the Euler–Mascheroni constant $\gamma \approx 0.5772$ as $M$ grows (Knuth, 1997). For $M = 400{,}000$ the approximation gives $12.899 + 0.577 = 13.476$, the same as the exact sum to three decimals.
 
 **Example (a smaller vocabulary).** Under an ideal Zipf law, the most frequent term of Reuters-21578 would carry a larger share of the tokens than the 7.4 percent of the table, namely 9.2 percent. Reuters-21578 has a vocabulary of 29,187 terms, not 400,000. The share is $1/H_M$, and a smaller vocabulary has a smaller harmonic number. For $M = 29{,}187$, $H_M = 10.859$, so the share is $1/10.859 = 9.2$ percent. The next section compares that with what *the* actually carries.
 
@@ -130,7 +130,7 @@ $$\frac{c}{f} - \frac{c}{f+1} = \frac{c\,(f+1) - c f}{f(f+1)} = \frac{c}{f(f+1)}
 
 The shares add up to the whole vocabulary, as they must. Since $\frac{1}{f(f+1)} = \frac{1}{f} - \frac{1}{f+1}$, the sum over $f = 1, \dots, F$ telescopes to $1 - \frac{1}{F+1}$, which tends to 1. The same identity gives the share of terms occurring at most $F$ times, $F/(F+1)$: five sixths of the vocabulary occurs at most five times.
 
-This is an idealized estimate, and it is not the model of the previous section. There the vocabulary size was given and the constant followed, $c = T/H_M$. Here the constant is the vocabulary size. The two agree only for a collection with $T = M H_M$ tokens. For $M = 29{,}187$ that would be about 317,000 tokens, and Reuters-21578 has 4.2 times as many. Seen the other way, the middle of the Reuters curve has $i \cdot \mathit{cf}_i \approx 0.114\,T \approx 152{,}000$. An exact Zipf law with that constant would run on to rank 152,000 before reaching frequency 1, and the real vocabulary ends at rank 29,187, a fifth of the way there. That is the steep tail of the figure in another form. The exact law does not describe the tail of this collection, so the shares it predicts for the rarest terms should be read as rough guides. The tail of a finite collection is also shaped by sampling and by text processing. Croft, Metzler, and Strohman (2010, §4.2) use this argument to conclude that about half of the distinct terms in a large collection occur only once. Such terms are called **hapax legomena**. They include genuine rare words, but also names, misspellings, codes, and tokenization accidents. They make up much of the dictionary while contributing very little to the postings.
+This is an idealized estimate, and it is not the model of the previous section. There the vocabulary size was given and the constant followed, $c = T/H_M$. Here the constant is the vocabulary size. The two agree only for a collection with $T = M H_M$ tokens. For $M = 29{,}187$ that would be about 317,000 tokens, and Reuters-21578 has 4.2 times as many. (With the whole-number frequencies of this section the total is $\sum_{i} \lfloor M/i \rfloor = 304{,}602$ tokens, and Reuters-21578 has 4.4 times as many.) Seen the other way, the middle of the Reuters curve has $i \cdot \mathit{cf}_i \approx 0.114\,T \approx 152{,}000$. An exact Zipf law with that constant would run on to rank 152,000 before reaching frequency 1, and the real vocabulary ends at rank 29,187, a fifth of the way there. That is the steep tail of the figure in another form. The exact law does not describe the tail of this collection, so the shares it predicts for the rarest terms should be read as rough guides. The tail of a finite collection is also shaped by sampling and by text processing. Croft, Metzler, and Strohman (2010, §4.2) use this argument to conclude that about half of the distinct terms in a large collection occur only once. Such terms are called **hapax legomena**. They include genuine rare words, but also names, misspellings, codes, and tokenization accidents. They make up much of the dictionary while contributing very little to the postings.
 
 Reuters-21578 can be compared with the prediction directly (proportions of the vocabulary, rounded to three decimals):
 
@@ -167,17 +167,21 @@ $$M = k \, T^{b},$$
 
 where $M$ is the vocabulary size, $T$ is the number of tokens in the collection, and $k$ and $b$ are parameters fitted to the collection. Typical values are $30 \le k \le 100$ and $b \approx 0.5$ (Manning, Raghavan, and Schütze, 2008, §5.1.1). On logarithmic axes this too is a straight line, $\log_{10} M = \log_{10} k + b \log_{10} T$, with slope $b$ and intercept $\log_{10} k$.
 
-**Fitting it.** The collection is read in a fixed order, and the vocabulary size $M_j$ is recorded at checkpoints $T_j$. The parameters are those of the least-squares line through the points $(\log_{10} T_j, \log_{10} M_j)$: the slope is $b$, and $k$ is 10 raised to the intercept. This is how the course text obtains its line for RCV1, $\log_{10} M = 0.49 \log_{10} T + 1.64$, from which $k = 10^{1.64} \approx 44$ (§5.1.1, Figure 5.1). The law is an empirical description. The course text motivates it only as the simplest possible relationship between the two sizes, a straight line in log-log space.
+**Fitting it.** The collection is read in a fixed order, and the vocabulary size $M_j$ is recorded at checkpoints $T_j$. The parameters are those of the least-squares line through the points $(\log_{10} T_j, \log_{10} M_j)$: the slope is $b$, and $k$ is 10 raised to the intercept. The course text's line for RCV1 is also a least-squares fit in log space, $\log_{10} M = 0.49 \log_{10} T + 1.64$, from which $k = 10^{1.64} \approx 44$ (§5.1.1, Figure 5.1). The law is an empirical description. The course text motivates it only as the simplest possible relationship between the two sizes, a straight line in log-log space.
 
 For the Reuters RCV1 collection, Manning, Raghavan, and Schütze fit $k = 44$ and $b = 0.49$. For the first 1,000,020 tokens the law predicts
 
 $$M = 44 \times 1{,}000{,}020^{0.49} \approx 38{,}323$$
 
-distinct terms. The actual count is 38,365, a close fit. They report that the fit is excellent for $T > 10^{5}$. Extrapolating to the whole collection, which the textbook describes as about $10^{8}$ tokens, predicts
+distinct terms. The actual count is 38,365, a close fit. They report that the fit is excellent for $T > 10^{5}$. Extrapolating to the whole collection is less reassuring, and the extrapolation is this article's, not the textbook's. The book's Table 4.2 lists RCV1 as $10^{8}$ tokens, which gives
 
 $$M = 44 \times (10^{8})^{0.49} \approx 365{,}976$$
 
-terms, close to the collection's actual vocabulary of about 400,000 terms.
+terms, close to the vocabulary of about 400,000 in the same table. But that round figure stands for 96,969,056, the number the table's caption gives, and in the book's Table 5.1 that is the count of nonpositional postings after case folding. The same line of Table 5.1 counts 179,158,204 tokens and 391,523 terms. For that many tokens the law predicts
+
+$$M = 44 \times 179{,}158{,}204^{0.49} \approx 487{,}000$$
+
+terms, 24 percent more than the 391,523 counted.
 
 ### Heaps' law on a real collection
 
@@ -206,7 +210,7 @@ A hundred times the text yields only about eleven times the vocabulary.
 
 This kind of extrapolation is also where the law is weakest. Fitting only the first 10 percent of the collection (133,000 tokens) gives $k = 7.6$ and $b = 0.603$. That predicts 37,442 terms for the whole collection, instead of the 29,187 observed.
 
-Why is the exponent fitted on a small sample too large? Because the curve is not quite straight on logarithmic axes. Its slope is steeper over the first few thousand tokens, when even common words are still appearing for the first time. It flattens as the collection grows, as the right-hand panel of the figure shows. Extrapolations over two orders of magnitude, like the RCV1 one above, deserve the same caution even when they turn out well.
+Why is the exponent fitted on a small sample too large? Because the curve is not quite straight on logarithmic axes. Its slope is steeper over the first few thousand tokens, when even common words are still appearing for the first time. It flattens as the collection grows, as the right-hand panel of the figure shows. Extrapolations over two orders of magnitude deserve the same caution. The RCV1 one above, from a million tokens to 179 million, came out 24 percent too high.
 
 The order of the text matters as well. Shuffling all the tokens of the collection into a random order destroys the grouping of words into stories and of stories into weeks of news. Refitting then gives $b = 0.465$ (median over 30 shuffles with different random seeds, interquartile range 0.463 to 0.467). Halfway through the shuffled stream, the vocabulary already holds a median of 22,387 terms, against 20,553 in the original order.
 
@@ -216,7 +220,7 @@ In real text, rare words cluster. A story about a company names it several times
 
 The important property of Heaps' law is that $b < 1$ but $b > 0$. Vocabulary grows more slowly than the collection, roughly with its square root, but under the law it never stops growing. Doubling a collection's size increases its vocabulary by a factor of about $2^{0.5} \approx 1.4$. New names, products, technical terms, and misspellings keep appearing however much text has already been seen. This has practical consequences:
 
-- **Dictionary size.** The dictionary of a large collection does not level off at the size of a natural-language vocabulary. A web-scale index has hundreds of millions of distinct terms, and the dictionary must be designed to hold them. That is one motivation for [[index-compression|dictionary compression]].
+- **Dictionary size.** The dictionary of a large collection does not level off at the size of a natural-language vocabulary. With the RCV1 parameters the law gives about 487,000 terms at 179 million tokens and several million at a hundred times that, and the dictionary must be designed to hold them. That is one motivation for [[index-compression|dictionary compression]].
 - **Dynamic indexes.** A system that adds documents over time will keep encountering terms it has never seen, so an indexer cannot fix its vocabulary in advance. The [[index-construction|index construction]] algorithms are designed with this in mind.
 - **Out-of-vocabulary queries.** A query term absent from the dictionary is common, not exceptional. Systems respond with [[spelling-correction|spelling correction]], or, in neural models, with [[tokenization|subword tokenization]].
 
@@ -232,7 +236,7 @@ A version of the argument that can be proved in a few lines shows where the expo
 
 $$\left(1 - \tfrac{1}{e}\right) \lfloor r^{*} \rfloor \;\le\; E[M_T] \;\le\; \frac{s}{s-1}\, r^{*} + 1.$$
 
-Both bounds are constant multiples of $T^{1/s}$, apart from the rounding and the added 1. So in this model the expected vocabulary grows as Heaps' law says, with exponent $b = 1/s$, and the constant $k$ lies between $0.63\,Z^{-1/s}$ and $\frac{s}{s-1} Z^{-1/s}$.
+Both bounds are constant multiples of $T^{1/s}$, apart from the rounding and the added 1. So in this model the expected vocabulary grows as Heaps' law says, with exponent $b = 1/s$, and, as $T$ grows, the constant $k$ lies between $0.63\,Z^{-1/s}$ and $\frac{s}{s-1} Z^{-1/s}$.
 
 *Proof.* The plan: write the expected vocabulary as a sum over ranks, and bound the ranks up to $r^{*}$ and the ranks beyond it separately.
 
@@ -261,13 +265,13 @@ Two computations check the theorem. The first evaluates the sum of step 1 exactl
 
 The second is a simulation. Drawing a million tokens from such a distribution over two million ranks, and fitting Heaps' law by least squares in log space as for Reuters, gives $b = 0.661$ for $s = 1.5$ and $b = 0.502$ for $s = 2$. These are medians over 30 seeds, with interquartile ranges 0.658 to 0.664 and 0.495 to 0.507, against predictions of 0.667 and 0.5.
 
-**Example (a common misstatement).** "Heaps' law follows from Zipf's law, with $b = 1/s$" is true of the model above and needs two qualifications. First, it needs $s > 1$. For $s \le 1$ the sum $\sum r^{-s}$ has no finite value, so the model exists only with a finite vocabulary, and then the vocabulary cannot grow without limit. The value $b = 1/s \ge 1$ would in any case be impossible for large $T$, since a collection of $T$ tokens has at most $T$ distinct terms. Zipf's law in its exact form, with $s = 1$, is such a case: the worked problems show that it gives a vocabulary of fixed size $c$ for a given collection. Second, the relation does not predict the exponent of Reuters-21578. The slope of its rank-frequency curve is $-0.974$ through the middle ranks and $-1.69$ over ranks 3,000 to 10,000. The first is below 1 in size, where the theorem does not apply. The second would give $b = 1/1.69 = 0.59$, against the fitted 0.527.
+**Example (a common misstatement).** "Heaps' law follows from Zipf's law, with $b = 1/s$" is true of the model above and needs two qualifications. First, it needs $s > 1$. For $s \le 1$ the sum $\sum r^{-s}$ has no finite value, so the model exists only with a finite vocabulary, and then the vocabulary cannot grow without limit. For $s < 1$ the value $b = 1/s > 1$ would in any case be impossible for large $T$, since a collection of $T$ tokens has at most $T$ distinct terms. At $s = 1$ it would mean a vocabulary growing in proportion to the text. Zipf's law in its exact form, with $s = 1$, is such a case: the worked problems show that it gives a vocabulary of fixed size $c$ for a given collection. Second, the relation does not predict the exponent of Reuters-21578. The slope of its rank-frequency curve is $-0.974$ through the middle ranks and $-1.69$ over ranks 3,000 to 10,000. The first is below 1 in size, where the theorem does not apply. The second would give $b = 1/1.69 = 0.59$, against the fitted 0.527.
 
 Real text is not drawn independently, as the shuffling experiment showed, and its rank-frequency curve is not one straight line. So the relation explains the form of Heaps' law better than it predicts a particular collection's exponent.
 
 ## Worked problems
 
-The first problem is Exercise 5.18 of the course text (Manning, Raghavan, and Schütze, 2008, chapter 5). The other three are posed on the Reuters-21578 measurements of this article. Every number is checked in `tools/experiments/indexing/reuters_laws.py`.
+The first problem is Exercise 5.18 of the course text (Manning, Raghavan, and Schütze, 2008, chapter 5). The other three are posed on the Reuters-21578 measurements of this article. Every Reuters-21578 number is recomputed and checked in `tools/experiments/indexing/reuters_laws.py`.
 
 **Problem 1 (Exercise 5.18: finite and infinite vocabularies).** (i) Show that the size of the vocabulary is finite according to Zipf's law and infinite according to Heaps' law. (ii) Decide whether Heaps' law can be derived from Zipf's law.
 
@@ -277,7 +281,7 @@ Heaps' law gives $M = k\,T^{b}$ with $k > 0$ and $b > 0$. For any number $V$, ho
 
 (ii) Not from the exact law with exponent 1, and yes from a Zipf-like law with exponent $s > 1$.
 
-Under the exact law the vocabulary is $M = c$ and the number of tokens is $T = \sum_{i=1}^{M} c/i = M H_M$. With $H_M \approx \ln M + 0.577$ this reads $T \approx M(\ln M + 0.577)$: the number of tokens per distinct term, $T/M = H_M$, grows only as the logarithm of the vocabulary. A power law $M = k\,T^{b}$ with $b = 0.5$ would instead make $T/M = M/k^{2}$ grow in proportion to $M$. The two cannot both hold over a range of collection sizes. On Reuters-21578 the difference is visible: $M H_M = 29{,}187 \times 10.859 \approx 317{,}000$, and the collection has 1,330,267 tokens, 4.2 times as many.
+Assume that each collection, whatever its size, follows the exact law down to frequency 1. Then the vocabulary is $M = c$ and the number of tokens is $T = \sum_{i=1}^{M} c/i = M H_M$. With $H_M \approx \ln M + 0.577$ this reads $T \approx M(\ln M + 0.577)$: the number of tokens per distinct term, $T/M = H_M$, grows only as the logarithm of the vocabulary. A power law $M = k\,T^{b}$ with $0 < b < 1$ gives $T = (M/k)^{1/b}$, and so $T/M = M^{1/b - 1}/k^{1/b}$, a positive power of $M$ (for $b = 0.5$ it is $M/k^{2}$). A positive power of $M$ outgrows $\ln M$, so the two cannot both hold over a wide range of collection sizes. Read this way, the exact law makes the vocabulary grow roughly as $T/\ln T$, faster than any $T^{b}$ with $b < 1$. On Reuters-21578 the difference is visible: $M H_M = 29{,}187 \times 10.859 \approx 317{,}000$, and the collection has 1,330,267 tokens, 4.2 times as many.
 
 For a Zipf-like law with exponent $s > 1$, the theorem of the section on how the two laws relate gives the derivation, for text drawn independently: the expected vocabulary lies between two constant multiples of $T^{1/s}$, which is Heaps' law with $b = 1/s$. Van Leijenhorst and van der Weide (2005) give a derivation under more general assumptions.
 
@@ -362,10 +366,10 @@ Heaps' law fit with $k \approx 3.8$ and $b \approx 0.67$, outside the typical ra
 
 - Croft, W. B., Metzler, D., and Strohman, T. (2010). *Search Engines: Information Retrieval in Practice*, section 4.2. Addison-Wesley.
 - Heaps, H. S. (1978). *Information Retrieval: Computational and Theoretical Aspects*. Academic Press.
-- Knuth, D. E. (1997). *The Art of Computer Programming, Volume 1: Fundamental Algorithms*, 3rd edition, section 1.2.7. Addison-Wesley.
+- Knuth, D. E. (1997). *The Art of Computer Programming, Volume 1: Fundamental Algorithms*, 3rd edition. Addison-Wesley.
 - Lewis, D. D. (1997). Reuters-21578 text categorization test collection, distribution 1.0.
 - Luhn, H. P. (1958). The automatic creation of literature abstracts. *IBM Journal of Research and Development*, 2(2), 159–165.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 5.1 and 6.2. Cambridge University Press.
-- Manning, C. D., and Schütze, H. (1999). *Foundations of Statistical Natural Language Processing*, section 1.4.3. MIT Press.
+- Manning, C. D., and Schütze, H. (1999). *Foundations of Statistical Natural Language Processing*. MIT Press.
 - van Leijenhorst, D. C., and van der Weide, T. P. (2005). A formal derivation of Heaps' Law. *Information Sciences*, 170(2–4), 263–272.
 - Zipf, G. K. (1949). *Human Behavior and the Principle of Least Effort*. Addison-Wesley.

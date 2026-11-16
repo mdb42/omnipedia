@@ -72,7 +72,7 @@ A heuristic alternative lowercases only words whose capitalization is probably d
 
 ### What case folding merges in Reuters
 
-How much of what folding merges is harmless? Most of it, by the count of merged groups. Split into tokens by the Unicode word-boundary rules described in [[tokenization|Tokenization]], the 10,788 stories have 60,203 distinct types. Lowercasing them leaves 49,530, a reduction of 17.7 percent. The course text reports nearly the same proportion for the much larger Reuters-RCV1: case folding removes 17 percent of its distinct terms and 3 percent of its nonpositional postings (Manning, Raghavan, and Schütze, 2008, §5.1, Table 5.1; from its counts, 17.4 and 3.7 percent). [[stop-words|Stop Words]] reproduces the table. That reduction comes from 8,232 groups of types that differ only in case. In 8,031 of those groups, every form has one of three shapes:
+How much of what folding merges is harmless? Most of it, by the count of merged groups. Split into tokens by the Unicode word-boundary rules described in [[tokenization|Tokenization]], the 10,788 stories have 60,203 distinct types. Lowercasing them leaves 49,530, a reduction of 17.7 percent. The course text reports nearly the same proportion for the much larger Reuters-RCV1: case folding, applied after numbers have been removed, cuts 17 percent of its distinct terms and 3 percent of its nonpositional postings (Manning, Raghavan, and Schütze, 2008, §5.1, Table 5.1; from its counts, 473,723 to 391,523 terms and 100,680,242 to 96,969,056 postings, 17.4 and 3.7 percent). The 17.7 percent measured here includes the types that contain digits. [[stop-words|Stop Words]] reproduces the table. That reduction comes from 8,232 groups of types that differ only in case. In 8,031 of those groups, every form has one of three shapes:
 
 - all lowercase, as in *oil*;
 - a capital first letter, as in *Oil*;
@@ -174,7 +174,7 @@ Every rule in this article increases recall and risks precision. The right set d
 
 **Example (two rules that change nothing here).** NFKC and diacritic removal leave the size of the Reuters vocabulary unchanged. The collection contains a single non-ASCII character, a stray *ü* inside the token `growth.üside`. NFKC does not alter it, and removing its diaeresis changes that one type into `growth.uside`, which merges with no other. With no other accents to remove and no compatibility characters to map, the count of types stays the same through both steps:
 
-{{figure: vocabulary-stages.svg | Distinct terms in Reuters-21578 as normalization rules are added one after another, with the percentage change at each step. Notice the two flat steps: NFKC and diacritic removal change nothing, because the collection is plain ASCII. Case folding removes 17.7 percent of the vocabulary and deleting periods and apostrophes a further 6.1 percent. Porter stemming, shown hatched for comparison, removes another 18.5 percent, about as much as case folding.}}
+{{figure: vocabulary-stages.svg | Distinct terms in Reuters-21578 as normalization rules are added one after another, with the percentage change at each step. Notice the two flat steps: NFKC and diacritic removal leave the count unchanged, because the collection is ASCII apart from a single *ü*. Case folding removes 17.7 percent of the vocabulary and deleting periods and apostrophes a further 6.1 percent. Porter stemming, shown hatched for comparison, removes another 18.5 percent, about as much as case folding.}}
 
 The two flat steps are a property of this collection, not of the rules. On text extracted from PDFs, or on any collection in a language other than English, the same two steps merge many types.
 
@@ -205,12 +205,14 @@ The first problem is Exercise 2.2 of the course text (Manning, Raghavan, and Sch
 | Hawai'i | `hawaii` | `hawai` `i` | `Hawai'i` | `Hawai` `'` `i` |
 | O'Rourke | `orourke` | `o` `rourke` | `O'Rourke` | `O'Rourke` |
 
+The NLTK column is from version 3.9.1. The tokenizer's treatment of apostrophes is not stable across versions: version 3.10.4 gives `'` `Cos` for the first word and leaves *Hawai'i* whole. That instability is itself an argument for normalizing these forms by an explicit rule.
+
 The reasons, word by word:
 
 - **Shi'ite** and **Hawai'i** are each also written without the apostrophe, as *Shiite* and *Hawaii*. Deleting the apostrophe maps both spellings of each to one term, `shiite` and `hawaii`, which is what a searcher typing either spelling needs. Splitting at the apostrophe does not: `shi` `ite` and `hawai` `i` match neither *Shiite* nor *Hawaii*.
 - **O'Rourke** is normally written with its apostrophe, but a searcher may type the name without it. The form `orourke` matches the queries `O'Rourke` and `ORourke`. The split form `o` `rourke` matches `O'Rourke` and `O Rourke`, and it lets the name match a bare *Rourke*. Either is defensible if documents and queries are treated alike. `orourke` is the more precise.
 - **cont'd** abbreviates *continued*. Deleting the apostrophe gives `contd`, which matches the other common abbreviation *contd.* and does not match *continued*. Mapping it to `continued` needs a table of abbreviations, which is asymmetric expansion and not a normalization rule.
-- **'Cos** is an informal *because*. Folding gives `cos`, and so do two of the three tokenizers after lowercasing. That term collides with the abbreviation of *cosine* and with the island of Cos. Keeping the leading apostrophe, as NLTK does, avoids the collision and then misses the spelling *cos*, which is the same word. The suggested form is `cos`, with the collision accepted as the price.
+- **'Cos** is an informal *because*. Folding gives `cos`, and so do two of the three tokenizers after lowercasing. That term collides with the abbreviation of *cosine* and with the island of Cos. Keeping the leading apostrophe, as this version of NLTK does, avoids the collision and then misses the spelling *cos*, which is the same word. The suggested form is `cos`, with the collision accepted as the price.
 
 No single rule is clearly right for all five. *Shi'ite* and *Hawai'i* argue for deleting apostrophes, and the same rule turns *it's* into `its`, one of the two harmful merges found on Reuters above.
 
@@ -254,7 +256,7 @@ Nine types have become three terms. One of the three, `usa`, holds only forms of
 
 ## What we have learned
 
-Normalization decides which tokens become one term, and each decision trades precision for recall. Equivalence classes are cheap and fixed at indexing time. Asymmetric expansion is more expressive, but only as complete as its table, and it costs something on every query. On Reuters, case folding removes 17.7 percent of the types. Most of what it merges is the harmless *oil*, *Oil*, *OIL* pattern, and the harm sits in a few words such as *Fed*, *May*, and *U.S*. Unicode normalization and diacritic removal change nothing on this plain-ASCII collection, and a great deal on text from PDFs or other languages.
+Normalization decides which tokens become one term, and each decision trades precision for recall. Equivalence classes are cheap and fixed at indexing time. Asymmetric expansion is more expressive, but only as complete as its table, and it costs something on every query. On Reuters, case folding removes 17.7 percent of the types. Most of what it merges is the harmless *oil*, *Oil*, *OIL* pattern, and the harm sits in a few words such as *Fed*, *May*, and *U.S*. Unicode normalization and diacritic removal leave the vocabulary size unchanged on this collection, which is ASCII apart from one character, and change a great deal on text from PDFs or other languages.
 
 Every rule so far compares whole words. *Connected*, *connecting*, and *connection* remain three terms, though a searcher would usually accept any of them. The next article, [[stemming-and-lemmatization|Stemming and Lemmatization]], treats the removal of word endings. It compares stemming with lemmatization, measures the errors of the main stemmers on the Reuters vocabulary, and reports what retrieval experiments show about when the reduction helps.
 

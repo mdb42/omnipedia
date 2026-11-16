@@ -1,7 +1,9 @@
 """Numbers behind the worked examples in the wiki article "Tokenization" (/wiki/tokenization).
 
-1. Edge cases under four tokenizers: whitespace, lowercase alphanumeric runs (this
-   site's own search), Unicode default word boundaries (UAX #29, via the `regex`
+1. Edge cases under four tokenizers: whitespace, this site's own search tokenizer
+   (app.search.tokens, imported when the site's dependencies are installed, as in the
+   repository .venv; otherwise the copy below, checked against it on every Reuters story),
+   Unicode default word boundaries (UAX #29, via the `regex`
    module's WORD flag; Lucene's StandardTokenizer implements the same rules), and
    NLTK's word_tokenize (Penn Treebank conventions).
 2. Token and type counts for each tokenizer on Reuters-21578 (all 10,788 NLTK documents).
@@ -27,13 +29,35 @@ def t_space(s):
     return s.split()
 
 
-def t_alnum(s):
-    """This site's search tokenizer (app/search.py, fold + tokens): NFKD, drop
-    combining marks, lowercase, drop a possessive 's, then runs of [a-z0-9]."""
+_SITE_TOKEN = re.compile(r'[0-9]+(?:\.[0-9]+)+|[a-z0-9]+')      # app/search.py, _TOKEN
+_SITE_POSSESSIVE = re.compile(r"(?<=[^\W_])['’][sS](?![^\W_])")  # app/query.py, _POSSESSIVE
+
+
+def site_copy(s):
+    """A copy of this site's search tokenizer (app/search.py, tokens): NFKD, drop combining
+    marks, lowercase, drop a possessive 's, then a decimal or version number (3.14, 4.3.1) as
+    one token and otherwise runs of [a-z0-9]. It leaves out one step of the original, which
+    names Greek letters (mu for the letter); none of the strings used here contains one."""
     s = unicodedata.normalize('NFKD', s)
     s = ''.join(c for c in s if not unicodedata.combining(c)).lower()
-    s = re.sub(r"(?<=[^\W_])['’]s(?![^\W_])", '', s)
-    return re.findall(r'[a-z0-9]+', s)
+    return _SITE_TOKEN.findall(_SITE_POSSESSIVE.sub('', s))
+
+
+try:        # the site's own function, when its dependencies are installed (the repository .venv)
+    sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..')))
+    from app.search import tokens as _site_tokens
+    SITE_IS_REAL = True
+except ImportError:
+    _site_tokens = site_copy
+    SITE_IS_REAL = False
+finally:
+    sys.path.pop(0)
+
+
+def t_alnum(s):
+    """This site's search tokenizer: app.search.tokens itself when it can be imported,
+    otherwise the copy above. The reference pass checks that the two agree."""
+    return _site_tokens(s)
 
 
 def t_runs(s):
@@ -49,7 +73,7 @@ def t_nltk(s):
     return word_tokenize(s)
 
 
-TOKENIZERS = [('whitespace', t_space), ('site [a-z0-9]+', t_alnum), ('UAX #29', t_uax29), ('NLTK', t_nltk)]
+TOKENIZERS = [('whitespace', t_space), ('site search', t_alnum), ('UAX #29', t_uax29), ('NLTK', t_nltk)]
 
 CASES = [
     ('hyphen', 'state-of-the-art'),
@@ -89,6 +113,7 @@ def sentence():
 def reuters_counts():
     from nltk.corpus import reuters
     docs = [reuters.raw(f) for f in reuters.fileids()]
+    stats = {}
     print('\n== Reuters-21578 (NLTK, %d documents, %d characters) ==' % (len(docs), sum(map(len, docs))))
     for name, f in TOKENIZERS:
         c = collections.Counter()
@@ -100,6 +125,16 @@ def reuters_counts():
               f'lowercased types {lower:7,d}  hapax {once:7,d}')
         digits = sum(1 for t in c if any(ch.isdigit() for ch in t))
         print(f'   types containing a digit: {digits:,} ({100 * digits / len(c):.1f}%)')
+        stats[name] = (sum(c.values()), len(c), lower, digits)
+        if name == 'site search':
+            # the site's function against the copy above, on every story
+            same = all(_site_tokens(d) == site_copy(d) for d in docs)
+            print(f'   app.search.tokens imported: {SITE_IS_REAL}; agrees with the copy on all {len(docs):,} stories: {same}')
+            assert same
+            stats['site decimals'] = sum(1 for t in c if '.' in t)
+            stats['site runs only'] = len({u for t in c for u in re.findall(r'[a-z0-9]+', t)})
+            print(f'   types that are decimal or version numbers: {stats["site decimals"]:,}; '
+                  f'types if those were split at the period as well: {stats["site runs only"]:,}')
         if name == 'whitespace':
             # types that differ only by attached punctuation
             stripped = collections.Counter()
@@ -109,6 +144,9 @@ def reuters_counts():
                   len(c) - len(stripped))
             for w in ['said', 'said.', 'said,', '(said', 'oil', 'oil.', 'oil,']:
                 print('   ', repr(w), c[w])
+            stats['whitespace collapse'] = len(c) - len(stripped)
+            stats['said'] = (c['said'], c['said.'], c['said,'])
+    return stats
 
 
 def max_match():
@@ -169,7 +207,7 @@ if __name__ == '__main__':
     sentence()
     max_match()
     types_tokens()
-    reuters_counts()
+    REUTERS_STATS = reuters_counts()
 
 
 def bpe_learn(vocab, n_merges):
@@ -228,8 +266,27 @@ def max_match_any(s, dictionary, forward=True):
     return out
 
 
-def reference_pass():
+def reference_pass(stats=None):
     print('\n== Reference pass (Nov 2026)')
+    # -- the site's tokenizer (the real function where importable) and the copy, on the hard cases
+    print('site tokenizer is app.search.tokens:', SITE_IS_REAL)
+    site_rows = {'state-of-the-art': 'state of the art', "O'Neill's": 'o neill', "wasn't": 'wasn t', '3.14': '3.14',
+                 '1,000.50': '1 000.50', '3/20/91': '3 20 91', 'U.S.A.': 'u s a', 'C++': 'c',
+                 'www.example.com': 'www example com', 'jo@example.com': 'jo example com', '#IR2026': 'ir2026',
+                 'naïve': 'naive', 'ﬁnd': 'find', '研究生命起源': '', '3.2.1': '3.2.1', 'B-52': 'b 52',
+                 '100.2.86.144': '100.2.86.144', 'Opus 5.5': 'opus 5.5'}
+    for text, want in site_rows.items():
+        assert t_alnum(text) == site_copy(text) == want.split(), (text, t_alnum(text), site_copy(text))
+    if stats:
+        print('Reuters (tokens, types, lowercased types, types with a digit):', stats)
+        assert stats['whitespace'][:3] == (1378305, 84873, 73249)
+        assert stats['UAX #29'] == (1403026, 60203, 49530, 18373)
+        print('NLTK version', nltk.__version__, '(the article reports 3.9.1)')
+        assert stats['NLTK'][:3] == NLTK_REUTERS[nltk.__version__], (nltk.__version__, stats['NLTK'])
+        assert stats['site decimals'] == 7131 and 18373 - stats['site search'][3] == 9676
+        assert 49530 - stats['site search'][1] == 11659 and f"{stats['site search'][3] / stats['site search'][1]:.1%}" == '23.0%'
+        assert stats['site search'] == SITE_REUTERS, stats['site search']
+        assert stats['said'] == (16662, 7885, 614) and stats['whitespace collapse'] == 19026
     # -- examples on the page, pinned
     assert t_nltk('C++ library')[0] == 'C++' and t_alnum('C++') == ['c'] and t_uax29('C++') == ['C']
     s = "O'Neill's state-of-the-art C++ library wasn't released until 3/20/91 (see www.example.com)."
@@ -263,7 +320,7 @@ def reference_pass():
     shared = [t for t in out['UAX #29'] if t in out['NLTK']]
     print('  tokens that UAX #29 and NLTK both produce:', shared)
     assert shared == ["O'Brien", '2,500.75', 'dlrs', 'to', 'AT', 'office', 'on']
-    assert out['site [a-z0-9]+'] == 'dr o brien e mailed 2 500 75 dlrs to at t u k office on 12 31 86'.split()
+    assert out['site search'] == 'dr o brien e mailed 2 500.75 dlrs to at t u k office on 12 31 86'.split()
     assert out['UAX #29'] == "Dr O'Brien e mailed 2,500.75 dlrs to AT T's U.K office on 12 31 86".split()
     assert out['NLTK'] == "Dr. O'Brien e-mailed 2,500.75 dlrs to AT & T 's U.K. office on 12/31/86 .".split()
     assert t_alnum('AT&T') == ['at', 't'] and t_uax29('AT&T') == ['AT', 'T'] and t_nltk('AT&T') == ['AT', '&', 'T']
@@ -284,8 +341,11 @@ def reference_pass():
     assert [m[0] for m in merges[5:]] == MERGES_6_10, [m[0] for m in merges[5:]]
 
 
-NEW_COUNTS = [11, 19, 15, 15]          # whitespace, this site's search, UAX #29, NLTK
+NEW_COUNTS = [11, 18, 15, 15]          # whitespace, this site's search, UAX #29, NLTK
+SITE_REUTERS = (1436924, 37871, 37871, 8697)    # tokens, types, lowercased types, types with a digit
 MERGES_6_10 = [('n', 'e'), ('ne', 'w'), ('new', 'est</w>'), ('low', '</w>'), ('w', 'i')]
+# word_tokenize on Reuters depends on the NLTK version: (tokens, types, lowercased types)
+NLTK_REUTERS = {'3.9.1': (1549426, 62856, 52230), '3.10.4': (1549352, 62828, 52206)}
 
 if __name__ == '__main__':
-    reference_pass()
+    reference_pass(REUTERS_STATS)

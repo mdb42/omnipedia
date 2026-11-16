@@ -228,7 +228,18 @@ if __name__ == "__main__":
     toy_cells, toy_ones = len(index) * len(DOCS), len(set(pairs))
     print(f"Arctic: matrix {toy_cells} bits = {toy_cells // 8} bytes; postings {toy_ones * 4} bytes; density {toy_ones / toy_cells:.1%}")
     assert (toy_cells // 8, toy_ones * 4, f"{toy_ones / toy_cells:.1%}") == (8, 88, "34.4%")
-    assert f"{5e11 / 8 / 1e9:.1f}" == "62.5" and 1e9 * 4 / 1e9 == 4.0 and 1e9 / 5e11 == 0.002
+    # the article's million-document collection: these three figures are arithmetic on its stated sizes
+    big_m, big_n, big_tokens = 500_000, 1_000_000, 1_000_000 * 1_000
+    print(f"million documents: matrix {big_m * big_n / 8 / 1e9:.1f} GB; postings at most {big_tokens * 4 / 1e9:.0f} GB; "
+          f"density at most {big_tokens / (big_m * big_n):.1%}")
+    # break-even: postings (32 bits each) are smaller than the matrix exactly when density < 1/32, on random sizes
+    import random
+    rng = random.Random(0)
+    for _ in range(10000):
+        m_, n_ = rng.randint(1, 400), rng.randint(1, 400)
+        p_ = rng.randint(0, m_ * n_)
+        assert (32 * p_ < m_ * n_) == (p_ / (m_ * n_) < 1 / 32)
+    assert (32 * Pr < cells) and not (32 * toy_ones < toy_cells)
 
     # Binary search traces
     for q in ("field", "winter", "zebra"):

@@ -141,12 +141,18 @@ def reference_pass(N, cf, df, ranked, NLTK):
             assert abs(d - bd) < 1 and abs(t - bt) < 1, (name, col, d, t)     # the book's figures, to within a point
             out.append(f'{d:5.1f} / {t:4.1f}')
         print(f'  {name:15s} terms {out[0]}   postings {out[1]}   tokens {out[2]}')
-    pct = lambda new, old: f'{100 * (1 - new / old):.1f}'  # noqa: E731
-    assert pct(391523, 473723) == '17.4' and pct(96969056, 100680242) == '3.7'          # case folding
-    assert pct(83390443, 96969056) == '14.0' and pct(121857825, 179158204) == '32.0'    # 30 stop words
-    assert pct(67001847, 96969056) == '30.9' and pct(94516599, 179158204) == '47.2'     # 150 stop words
-    assert pct(322383, 391373) == '17.6' and pct(63812300, 67001847) == '4.8'           # stemming
-    assert pct(391493, 391523) == '0.0' and 391523 - 391493 == 30 and 391523 - 391373 == 150
+    # The page's second table, derived from the rows above (the counts themselves are copied from the book,
+    # so these lines check the derivation, not the book).
+    def reductions(name):
+        row, ref = rows[name], rows[rows[name][4]]
+        return tuple(f'{100 * (1 - row[c] / ref[c]):.1f}' for c in (1, 2, 3))
+
+    page_table = {'case folding': ('17.4', '3.7', '0.0'), '30 stop words': ('0.0', '14.0', '32.0'),
+                  '150 stop words': ('0.0', '30.9', '47.2'), 'stemming': ('17.6', '4.8', '0.0')}
+    for name, want in page_table.items():
+        assert reductions(name) == want, (name, reductions(name))
+    assert rows['case folding'][1] - rows['30 stop words'][1] == 30
+    assert rows['case folding'][1] - rows['150 stop words'][1] == 150
     top30 = sum(cf[w] for w in ranked[:30]) / ntok
     print(f'Reuters-21578: the 30 most frequent terms are {top30:.1%} of the tokens')
     assert f'{top30:.1%}' == '34.6%'
@@ -156,8 +162,15 @@ def reference_pass(N, cf, df, ranked, NLTK):
     for name, _, post, _, _ in TABLE_5_1:
         print(f'  {name:15s} {post:>12,d} postings x 4 bytes = {post * 4:>12,d} bytes = {post * 4 / 1e6:.0f} MB')
     assert [round(r[2] * 4 / 1e6) for r in TABLE_5_1] == [440, 403, 388, 334, 268, 255]
-    assert 100_000_000 * 4 / 1e6 == 400.0 and f'{1 - 96969056 / 1e8:.1%}' == '3.0%'
-    assert f'{1 - 255 / 440:.0%}' == '42%'
+    table_5_6_uncompressed_mb, table_4_2_round = 400.0, 100_000_000        # copied from the book
+    exact = rows['case folding'][2]
+    print(f'  Table 5.6: {table_5_6_uncompressed_mb} MB = {table_4_2_round:,} x 4 bytes; the case-folding line has '
+          f'{exact:,} postings, {1 - exact / table_4_2_round:.1%} fewer; all steps together cut '
+          f'{1 - rows["stemming"][2] / rows["unfiltered"][2]:.0%}')
+    assert table_4_2_round * 4 / 1e6 == table_5_6_uncompressed_mb and round(exact, -8) == table_4_2_round
+    assert f'{1 - exact / table_4_2_round:.1%}' == '3.0%'
+    assert f'{1 - rows["stemming"][2] / rows["unfiltered"][2]:.0%}' == '42%'
+    assert f'{100 * (1 - rows["30 stop words"][3] / rows["case folding"][3]):.1f}' == '32.0'    # the rule of 30
 
     # Removing one word: "the" in a positional and in a nonpositional index
     print(f'  the: {cf["the"]:,} of {ntok:,} tokens = {cf["the"] / ntok:.2%}; '

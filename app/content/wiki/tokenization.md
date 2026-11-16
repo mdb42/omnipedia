@@ -25,7 +25,7 @@ Each output makes different queries possible. And whatever the tokenizer does to
 
 ## Words, tokens, types, and terms
 
-To compare tokenizers, we need to say exactly what they count. Manning, Raghavan, and Schütze (2008, §2.2) distinguish four related notions:
+To compare tokenizers, we need to say exactly what they count. Manning, Raghavan, and Schütze (2008, §2.2.1) distinguish three notions, and the everyday word covers all of them:
 
 - A **token** is an instance of a sequence of characters, grouped as a useful unit, at a particular position in a document.
 - A **type** is the class of all tokens with the same character sequence.
@@ -70,9 +70,9 @@ The Unicode Standard defines default rules for word boundaries in Unicode Standa
 
 The problems above are easiest to compare side by side. The table runs the hard cases through three rule-based tokenizers:
 
-- **this site's own search tokenizer**, which lowercases, removes accents, drops a possessive *'s*, and keeps runs of the letters *a* to *z* and digits;
+- **this site's own search tokenizer**, which lowercases, removes accents, drops a possessive *'s*, keeps a decimal or version number such as *3.14* or *3.2.1* as one token, and otherwise keeps runs of the letters *a* to *z* and digits;
 - **the Unicode default word boundaries of UAX #29**, computed with the `regex` module for Python, whose word-boundary mode follows that annex;
-- **NLTK's `word_tokenize`**.
+- **NLTK's `word_tokenize`**, in version 3.9.1 of the toolkit. Its rules change between versions: version 3.10.4 gives the same rows in the table below but slightly different counts on Reuters (1,549,352 tokens and 62,828 types).
 
 Splitting on whitespace is omitted, because it returns every one of these strings unchanged.
 
@@ -81,8 +81,8 @@ Splitting on whitespace is omitted, because it returns every one of these string
 | `state-of-the-art` | `state` `of` `the` `art` | `state` `of` `the` `art` | `state-of-the-art` |
 | `O'Neill's` | `o` `neill` | `O'Neill's` | `O'Neill` `'s` |
 | `wasn't` | `wasn` `t` | `wasn't` | `was` `n't` |
-| `3.14` | `3` `14` | `3.14` | `3.14` |
-| `1,000.50` | `1` `000` `50` | `1,000.50` | `1,000.50` |
+| `3.14` | `3.14` | `3.14` | `3.14` |
+| `1,000.50` | `1` `000.50` | `1,000.50` | `1,000.50` |
 | `3/20/91` | `3` `20` `91` | `3` `20` `91` | `3/20/91` |
 | `U.S.A.` | `u` `s` `a` | `U.S.A` | `U.S.A` `.` |
 | `C++` | `c` | `C` | `C++` |
@@ -97,13 +97,13 @@ Each tokenizer embodies a different idea of what a token is.
 
 - **UAX #29** never breaks between letters joined by an apostrophe or a period, or between digits joined by a period or a comma. So it keeps contractions, decimals, abbreviations, and host names whole, and it splits at every hyphen and slash. It treats each Chinese character as a separate word, since it does not attempt dictionary segmentation.
 - **NLTK** applies English-specific conventions. It splits off possessive *'s* and the *n't* of contractions, which keeps *was* matchable, and it leaves hyphenated words and dates whole.
-- **This site's tokenizer** is the bluntest, which suits a small English-language wiki. Its users search for words rather than version numbers. Its accent and ligature folding comes for free from the [[token-normalization|normalization]] it applies first. It cannot index Chinese at all.
+- **This site's tokenizer** is the bluntest, which suits a small English-language wiki. It makes one exception, for decimal and version numbers, so that a title such as *Opus 5.5* is not confused with *Opus 5*. A comma is still a boundary, so *1,000.50* becomes `1` and `000.50`. Its accent and ligature folding comes for free from the [[token-normalization|normalization]] it applies first. It cannot index Chinese at all.
 
-Of the three, only NLTK keeps `C++`. UAX #29 reduces it to `C` and this site's tokenizer to `c`, so under either of them a search for the language also matches the letter. The script runs all three on the string and confirms the table.
+Of the three, only NLTK keeps `C++`. UAX #29 reduces it to `C` and this site's tokenizer to `c`, so under either of them a search for the language also matches the letter. The script runs all three on every string of the table, using the site's own tokenizing function for the first column.
 
 ### The same choice on a whole collection
 
-The hard cases are rare in any one sentence. Do the differences matter on a real collection? They do: on the same stories the four tokenizers produce between 30,953 and 84,873 types. The tokenizers were run on the 10,788 stories of Reuters-21578 with `tools/experiments/textproc/tokenizers.py`. The column "lowercased types" lowercases each type afterwards, to separate the effect of splitting from the effect of [[token-normalization|case folding]].
+The hard cases are rare in any one sentence. Do the differences matter on a real collection? They do: on the same stories the four tokenizers produce between 37,871 and 84,873 types. The tokenizers were run on the 10,788 stories of Reuters-21578 with `tools/experiments/textproc/tokenizers.py`. The column "lowercased types" lowercases each type afterwards, to separate the effect of splitting from the effect of [[token-normalization|case folding]].
 
 **Example (most types, most tokens).** Whitespace splitting produces the most types, because punctuation stays attached to words and multiplies their forms. NLTK produces the most tokens, because it makes separate tokens of punctuation marks and of clitics such as *'s* and *n't*.
 
@@ -112,11 +112,11 @@ The hard cases are rare in any one sentence. Do the differences matter on a real
 | Split on whitespace | 1,378,305 | 84,873 | 73,249 |
 | UAX #29 | 1,403,026 | 60,203 | 49,530 |
 | NLTK `word_tokenize` | 1,549,426 | 62,856 | 52,230 |
-| This site's search | 1,467,260 | 30,953 | 30,953 |
+| This site's search | 1,436,924 | 37,871 | 37,871 |
 
 Under whitespace splitting, *said* appears as `said` 16,662 times, but also as `said.` 7,885 times and `said,` 614 times: three types for one word. Stripping punctuation from the two ends of each whitespace token collapses 19,026 types.
 
-The site's tokenizer has by far the fewest types. The main reason is that it breaks every number at its decimal point and commas. Reuters is full of figures such as *1,000.50*, each of which would otherwise be a type of its own. Under UAX #29, 18,373 types (30.5 percent) contain a digit, against 1,779 under the site's tokenizer. A financial newswire may well want those figures searchable, so the smaller vocabulary is not simply better.
+The site's tokenizer has the fewest types. The main reason is that it breaks numbers at their commas and slashes, and identifiers at every other punctuation mark: *1,000.50* becomes `1` and `000.50`. Reuters is full of such figures, each of which would otherwise be a type of its own. Under UAX #29, 18,373 types (30.5 percent) contain a digit, against 8,697 (23.0 percent) under the site's tokenizer, and that difference of 9,676 is most of the gap of 11,659 between the two lowercased vocabularies. Of the site's 8,697, 7,131 are decimals such as *000.50*, which its number rule keeps whole. A financial newswire may well want those figures searchable, so the smaller vocabulary is not simply better.
 
 ## Languages without spaces
 
@@ -147,7 +147,7 @@ The result, 研究生 / 命 / 起源, reads 'graduate student / fate / origin'. 
 | 4 | 究生命, 生命 | 生命 |
 | 2 | 研究 | 研究 |
 
-Neither direction is right in general. A common heuristic runs both and, when they disagree, prefers the segmentation with fewer words, or the one with fewer single characters. Statistical segmenters resolve such cases by scoring whole segmentations with word and context probabilities, instead of committing greedily.
+Neither direction is right in general. One simple rule, adopted here as this article's own convention and used in its problems, runs both and, when they disagree, prefers the segmentation with fewer words, and then the one with fewer single characters. Statistical segmenters resolve such cases by scoring whole segmentations with word and context probabilities, instead of committing greedily.
 
 The bigram alternative indexes 研究, 究生, 生命, 命起, and 起源. A query for 生命 (*life*) or 研究 (*research*) matches exactly, with no segmentation decision to get wrong. The pairs 究生 and 命起 are not words, and they are the price. They inflate the index, and a query that happens to contain the same pair matches this text spuriously. (The worked example is computed by `tools/experiments/textproc/tokenizers.py`.)
 
@@ -214,14 +214,14 @@ The course text's exercises on this material ask for normalized forms and are so
 | Tokenizer | Tokens | Output |
 |---|---|---|
 | Split on whitespace | 11 | `Dr.` `O'Brien` `e-mailed` `2,500.75` `dlrs` `to` `AT&T's` `U.K.` `office` `on` `12/31/86.` |
-| This site's search | 19 | `dr` `o` `brien` `e` `mailed` `2` `500` `75` `dlrs` `to` `at` `t` `u` `k` `office` `on` `12` `31` `86` |
+| This site's search | 18 | `dr` `o` `brien` `e` `mailed` `2` `500.75` `dlrs` `to` `at` `t` `u` `k` `office` `on` `12` `31` `86` |
 | UAX #29 | 15 | `Dr` `O'Brien` `e` `mailed` `2,500.75` `dlrs` `to` `AT` `T's` `U.K` `office` `on` `12` `31` `86` |
 | NLTK | 15 | `Dr.` `O'Brien` `e-mailed` `2,500.75` `dlrs` `to` `AT` `&` `T` `'s` `U.K.` `office` `on` `12/31/86` `.` |
 
 Each row follows from the rules stated above.
 
 - Whitespace splitting leaves the final period on the date, so the last token is `12/31/86.` and not the date.
-- This site's tokenizer breaks at every character that is not a letter or a digit. The name gives `o` and `brien`, the amount three numbers, and the date three more. It drops the possessive *'s*, so *AT&T's* gives `at` and `t`.
+- This site's tokenizer breaks at every character that is not a letter or a digit, except a period between digits. The name gives `o` and `brien`, the amount `2` and `500.75` (the comma breaks it, the decimal point does not), and the date three numbers. It drops the possessive *'s*, so *AT&T's* gives `at` and `t`.
 - UAX #29 keeps letters joined by an apostrophe or a period and digits joined by a comma or a period. So *O'Brien*, *2,500.75* and the inner period of *U.K.* survive, while the hyphen, the ampersand and the slashes are boundaries. The trailing period of *Dr.* and of *U.K.* is dropped.
 - NLTK keeps the hyphenated word and the date whole, keeps the periods of the abbreviations *Dr.* and *U.K.*, and splits off the possessive and the sentence's final period as tokens of their own.
 
@@ -229,7 +229,7 @@ UAX #29 and NLTK both produce 15 tokens, but only seven of them are the same str
 
 The query `AT&T` becomes `at` `t` under this site's tokenizer, `AT` `T` under UAX #29, and `AT` `&` `T` under NLTK. Under this site's tokenizer the document's *AT&T's* gave exactly the query's two tokens. Under NLTK it gave `AT` `&` `T` `'s`, which begins with the query's three. Under UAX #29 it gave `AT` `T's`, and the document holds `T's` where the query has `T`. So the query matches the sentence as a phrase under this site's tokenizer and under NLTK, and under UAX #29 only if a later step removes the possessive.
 
-**Problem 3 (maximum matching in both directions).** The string `thetabledownthere` is to be segmented with the dictionary *the*, *theta*, *table*, *bled*, *down*, *own*, *there*, whose longest word has five letters. Run forward and backward maximum matching, and apply the heuristics for a disagreement.
+**Problem 3 (maximum matching in both directions).** The string `thetabledownthere` is to be segmented with the dictionary *the*, *theta*, *table*, *bled*, *down*, *own*, *there*, whose longest word has five letters. Run forward and backward maximum matching, and apply this article's rule for a disagreement.
 
 *Solution.* Forward matching tries the longest candidate first at each position:
 
@@ -249,7 +249,7 @@ Backward matching takes the longest dictionary word that ends at each position:
 | 8 | table | table |
 | 3 | the | the |
 
-Forward matching gives *theta / bled / own / there* and backward matching gives the intended *the / table / down / there*. The greedy first choice of *theta* over *the* strands the rest, as 研究生 did above. The two heuristics do not settle this case: both segmentations have four words, and neither contains a single character. A segmenter that scores whole segmentations by how probable their words are would be needed to prefer the second.
+Forward matching gives *theta / bled / own / there* and backward matching gives the intended *the / table / down / there*. The greedy first choice of *theta* over *the* strands the rest, as 研究生 did above. The rule's two preferences do not settle this case: both segmentations have four words, and neither contains a single character. A segmenter that scores whole segmentations by how probable their words are would be needed to prefer the second.
 
 **Problem 4 (byte-pair encoding continued).** Continue the byte-pair encoding example from five merges to ten. A tie goes to the pair met first when the four words are scanned in the order *low*, *lower*, *newest*, *widest*, each from left to right. Then tokenize *newest*, *widest* and *lower*, and the unseen words *lowest*, *newer* and *wider*.
 
@@ -280,14 +280,14 @@ The most frequent training word has become a single token. *Lowest* is still two
 
 ## What we have learned
 
-A tokenizer decides what the units of the index are, and there is no neutral way to decide. On the same Reuters stories, four reasonable tokenizers produced between 30,953 and 84,873 types. The differences came from punctuation, numbers, and clitics, not from exotic text. Languages without spaces turn tokenization into segmentation, compounds call for splitting words apart, and neural models replace words with learned subword pieces. Through all of it, one rule holds: documents and queries must be cut the same way.
+A tokenizer decides what the units of the index are, and there is no neutral way to decide. On the same Reuters stories, four reasonable tokenizers produced between 37,871 and 84,873 types. The differences came from punctuation, numbers, and clitics, not from exotic text. Languages without spaces turn tokenization into segmentation, compounds call for splitting words apart, and neural models replace words with learned subword pieces. Through all of it, one rule holds: documents and queries must be cut the same way.
 
 Once a collection is a stream of tokens, it can be counted. The counts are regular: a few types account for a large share of all tokens, and new types keep appearing however much text has been read. The next article, [[term-statistics|Term Statistics: Zipf's Law and Heaps' Law]], measures both regularities on Reuters-21578. They shape the steps that follow, [[stop-words|stop-word removal]] and [[token-normalization|normalization]], which decide which tokens become terms, and they predict how large the index will be.
 
 ## References
 
 - Braschler, M., and Ripplinger, B. (2004). How effective is stemming and decompounding for German text retrieval? *Information Retrieval*, 7(3–4), 291–316.
-- Formal, T., Piwowarski, B., and Clinchant, S. (2021). SPLADE: Sparse lexical and expansion model for first stage ranking. In *Proceedings of SIGIR 2021*, 2288–2292.
+- Formal, T., Piwowarski, B., and Clinchant, S. (2021). SPLADE: Sparse lexical and expansion model for first stage ranking. In *Proceedings of SIGIR 2021*.
 - Gage, P. (1994). A new algorithm for data compression. *The C Users Journal*, 12(2), 23–38.
 - Kudo, T. (2018). Subword regularization: Improving neural network translation models with multiple subword candidates. In *Proceedings of ACL 2018*, 66–75.
 - Kudo, T., and Richardson, J. (2018). SentencePiece: A simple and language independent subword tokenizer and detokenizer for neural text processing. In *Proceedings of EMNLP 2018: System Demonstrations*, 66–71.

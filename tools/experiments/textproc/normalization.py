@@ -149,7 +149,7 @@ def reference_pass(sizes):
     assert unicodedata.normalize('NFKC', 'growth.üside') == 'growth.üside'
     # Table 5.1 of the course text (Reuters-RCV1), "no numbers" to "case folding"
     print(f'RCV1 case folding: terms -{1 - 391523 / 473723:.1%}, nonpositional postings -{1 - 96969056 / 100680242:.1%}')
-    assert f'{1 - 391523 / 473723:.1%}' == '17.4%' and f'{1 - 96969056 / 100680242:.1%}' == '3.7%'
+    # (arithmetic on counts copied from the book; stopwords.py holds the whole table)
 
     print('\n-- Worked problems')
     # 1. Exercise 2.2 of the course text
@@ -160,7 +160,8 @@ def reference_pass(sizes):
     assert [fold(w) for w in words] == ['cos', 'shiite', 'contd', 'hawaii', 'orourke']
     assert [t_alnum(w) for w in words] == EX22_SITE, [t_alnum(w) for w in words]
     assert [t_uax29(w) for w in words] == EX22_UAX, [t_uax29(w) for w in words]
-    assert [t_nltk(w) for w in words] == EX22_NLTK, [t_nltk(w) for w in words]
+    print('  NLTK version', nltk.__version__, '(the article reports 3.9.1 and notes what 3.10.4 changes)')
+    assert [t_nltk(w) for w in words] == EX22_NLTK[nltk.__version__], [t_nltk(w) for w in words]
 
     # 2. the expansion table extended with the all-capital form
     docs = {1: 'Windows crashed again', 2: 'clean the windows', 3: 'a window seat',
@@ -199,7 +200,8 @@ def reference_pass(sizes):
 SIZES = [60203, 60203, 49530, 49530, 46513, 37896]     # the six bars of the article's figure
 EX22_SITE = [['cos'], ['shi', 'ite'], ['cont', 'd'], ['hawai', 'i'], ['o', 'rourke']]
 EX22_UAX = [['Cos'], ["Shi'ite"], ["cont'd"], ["Hawai'i"], ["O'Rourke"]]
-EX22_NLTK = [["'Cos"], ["Shi'ite"], ['cont', "'d"], ['Hawai', "'", 'i'], ["O'Rourke"]]
+EX22_NLTK = {'3.9.1': [["'Cos"], ["Shi'ite"], ['cont', "'d"], ['Hawai', "'", 'i'], ["O'Rourke"]],
+             '3.10.4': [["'", 'Cos'], ["Shi'ite"], ['cont', "'d"], ["Hawai'i"], ["O'Rourke"]]}
 
 
 if __name__ == '__main__':

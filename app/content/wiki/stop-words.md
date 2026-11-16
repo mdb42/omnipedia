@@ -7,7 +7,7 @@ topic: text-processing-and-indexing
 
 When the [[search-engine-architecture|architecture article]] analyzed the thesis student's four Arctic sentences, it dropped eight words before indexing anything: *a*, *and*, *as*, *in*, *is*, *of*, *the*, and *their*. Words like these sit at the head of the frequency ranking that [[term-statistics|Term Statistics]] measured. In the Reuters-21578 news stories, the 25 most frequent terms make up about a third of all tokens, so dropping them shrinks an index considerably. But the same habit has costs. With a typical English stop list, the query `to be or not to be` disappears entirely. The band *The Who* becomes the single word `who`, which is also usually a stop word. *Flights to London* and *flights from London* become the same query, and *vitamin A* loses its letter. Do the savings justify failures like these? For a small system they can. For a larger or longer-lived one they no longer do, because compression and term weighting now provide most of the savings without the losses.
 
-**Stop words** are the very frequent words of a language that carry little information about what a document is about: articles, prepositions, conjunctions, pronouns, and auxiliary verbs. Removing them at indexing time was standard practice for decades. The query failures above are the standard examples of what that removal costs (Manning, Raghavan, and Schütze, 2008, §2.2.2).
+**Stop words** are the very frequent words of a language that carry little information about what a document is about: articles, prepositions, conjunctions, pronouns, and auxiliary verbs. Removing them at indexing time was standard practice for decades. Most of the query failures above are the course text's examples of what that removal costs: *to be or not to be* and *flights to London* (Manning, Raghavan, and Schütze, 2008, §2.2.2). *The Who*, *flights from London* and *vitamin A* are added here.
 
 Here is the route. First we see why common words carry little information, using the most frequent terms in Reuters. Then we build stop lists and measure what two published lists save on that collection. Next we count the cost, query by query. Finally we see why practice has shifted from removing stop words to keeping them and reducing their influence in other ways, and why neural rankers push further in the same direction. Worked problems at the end include the course text's exercise on index size.
 
@@ -73,7 +73,7 @@ Removing stop words at indexing time has three benefits:
 
 How large is the first saving? It depends on what the index stores. In a [[phrase-queries|positional index]], every occurrence of every term is a posting, so a stop list saves the share of tokens it covers. In an index with one posting per document, it saves the share of document postings: the sum of the listed terms' document frequencies.
 
-**Example (which index shrinks more).** For each of the four stop lists measured below, the positional index shrinks by a larger share than the index with one posting per document. The most frequent words occur many times in each document that contains them, and a positional index pays for every occurrence. *The* averages ten occurrences per story that contains it, so removing it deletes ten positional postings for each document posting. The worked problems state the condition in general: a term's removal saves a larger share of the positional index exactly when the term occurs more often per document that contains it than the average term does.
+**Example (which index shrinks more).** For each of the four stop lists measured below, the positional index shrinks by a larger share than the index with one posting per document. The most frequent words occur many times in each document that contains them, and a positional index pays for every occurrence. *The* averages ten occurrences per story that contains it, so removing it deletes ten positional postings for each document posting. The worked problems state the condition in general: a term's removal saves a larger share of the positional index exactly when the term occurs more often per document that contains it than the collection as a whole does per document posting.
 
 On Reuters:
 
@@ -114,7 +114,7 @@ Three things can be read from the two tables.
 
 - **A stop list hardly changes the dictionary.** Removing 30 words removes 30 of 391,523 terms, and removing 150 removes 150. All of the saving is in the postings.
 - **The saving is larger in a positional index**, as on Reuters-21578: 32.0 percent of the tokens against 14.0 percent of the nonpositional postings for the 30 words, and 47.2 against 30.9 percent for the 150.
-- **Thirty words are about thirty percent of the text.** The course text calls this the rule of 30: the 30 most common words account for about 30 percent of the tokens in written text. On Reuters-21578 the 30 most frequent terms are 34.6 percent of the tokens.
+- **Thirty words are about thirty percent of the text.** The course text calls this the rule of 30: the 30 most common words account for about 30 percent of the tokens in written text. (The book says 31 percent for its table, which prints −31; its counts give 32.0.) On Reuters-21578 the 30 most frequent terms are 34.6 percent of the tokens.
 
 Case folding and stemming do the opposite of a stop list. Each removes about 17 percent of the terms and only a few percent of the postings, since merging two terms merges two postings only in the documents that contain both. They are the subjects of [[token-normalization|Token Normalization]] and [[stemming-and-lemmatization|Stemming and Lemmatization]].
 
@@ -219,7 +219,7 @@ Whichever order is chosen, it must be the same for documents and queries.
 
 ## Worked problems
 
-The first problem is Exercise 5.1 of the course text (Manning, Raghavan, and Schütze, 2008, §5.1). The other four are posed on the Reuters-21578 measurements and the two stop lists of this article. Every number is checked in `tools/experiments/textproc/stopwords.py`.
+The first problem is Exercise 5.1 of the course text (Manning, Raghavan, and Schütze, 2008, §5.1). The other four are posed on the Reuters-21578 measurements and the two stop lists of this article. Every Reuters-21578 number is recomputed and checked in `tools/experiments/textproc/stopwords.py`. The RCV1 counts are copied from the book's tables, and the script derives the sizes and percentages from them.
 
 **Problem 1 (Exercise 5.1: index size after each step).** Assuming one machine word per posting, find the size of the uncompressed nonpositional index of Reuters-RCV1 after each preprocessing step of Table 5.1. Compare the results with the uncompressed size in the course text's Table 5.6.
 
@@ -234,7 +234,7 @@ The first problem is Exercise 5.1 of the course text (Manning, Raghavan, and Sch
 | 150 stop words | 67,001,847 | 268,007,388 | 268 MB |
 | Stemming | 63,812,300 | 255,249,200 | 255 MB |
 
-Table 5.6 gives 400.0 MB for "postings, uncompressed (32-bit words)". That figure is $100{,}000{,}000 \times 4$ bytes: it uses the round number of postings that the course text's chapter 4 adopts for RCV1, which corresponds to the case-folding line. The exact count on that line, 96,969,056, is 3.0 percent below the round number, and gives 388 MB. All of the preprocessing together takes the uncompressed index from 440 MB to 255 MB, a reduction of 42 percent. Table 5.6 reaches 101 MB from the 400 MB line by compression alone, with no stop list and no stemming, which is the comparison behind the section on why practice changed.
+Table 5.6 gives 400.0 MB for "postings, uncompressed (32-bit words)". That figure is $100{,}000{,}000 \times 4$ bytes: it uses the round figure of the course text's Table 4.2 for RCV1 (listed there as tokens), which stands for the postings count of the case-folding line. The exact count on that line, 96,969,056, is 3.0 percent below the round number, and gives 388 MB. All of the preprocessing together takes the uncompressed index from 440 MB to 255 MB, a reduction of 42 percent. Table 5.6 reaches 101 MB from the 400 MB line by compression alone, with no stop list and no stemming, which is the comparison behind the section on why practice changed.
 
 **Problem 2 (removing one word).** Find the share of a positional index and of a nonpositional index of Reuters-21578 that removing *the* alone would save. State the condition under which removing a term saves a larger share of the positional index.
 
@@ -244,7 +244,7 @@ In general, let a term have collection frequency $\mathit{cf}$ and document freq
 
 $$\frac{\mathit{cf}}{\mathit{df}} > \frac{T}{P},$$
 
-that is, when the term occurs more often per document that contains it than the average term does. For Reuters-21578, $T/P = 1{,}330{,}267 / 725{,}793 = 1.83$ occurrences per posting, and *the* has $69{,}277 / 6{,}951 = 9.97$. The ratio of the two, $9.97 / 1.83 = 5.4$, is the factor found above.
+that is, when the term occurs more often per document that contains it than the collection as a whole, which has $T/P$ occurrences per document posting. For Reuters-21578, $T/P = 1{,}330{,}267 / 725{,}793 = 1.83$ occurrences per posting, and *the* has $69{,}277 / 6{,}951 = 9.97$. The ratio of the two, $9.97 / 1.83 = 5.4$, is the factor found above.
 
 **Problem 3 (how common must a word be to weigh almost nothing).** With $N = 10{,}788$ stories and the weight $\log_{10}(N/\mathit{df})$, find the document frequency above which a term's weight falls below 0.1, and decide whether any term of Reuters-21578 reaches it. Find the weight of *to*.
 
@@ -285,5 +285,5 @@ The tokens that survive still come in many superficial variants. *The* and *THE*
 - Fox, C. (1989). A stop list for general text. *SIGIR Forum*, 24(1–2), 19–21.
 - Lo, R. T.-W., He, B., and Ounis, I. (2005). Automatically building a stopword list for an information retrieval system. *Journal on Digital Information Management*, 3(1), 3–8.
 - Luhn, H. P. (1958). The automatic creation of literature abstracts. *IBM Journal of Research and Development*, 2(2), 159–165.
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, section 2.2.2. Cambridge University Press.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 2.2.2, 5.1 and 5.3. Cambridge University Press.
 - van Rijsbergen, C. J. (1979). *Information Retrieval*, 2nd edition, chapter 2. Butterworths.

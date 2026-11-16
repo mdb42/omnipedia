@@ -163,7 +163,14 @@ if __name__ == "__main__":
     H_M = float(H[-1])
     print(f"exact Zipf with c = M: T = M * H_M = {M * H_M:.0f} tokens ({T / (M * H_M):.1f} times fewer than Reuters has)")
     assert round(M * H_M, -3) == 317000 and f"{T / (M * H_M):.1f}" == "4.2"
-    assert abs(sum(1 / (f * (f + 1)) for f in range(1, 10 ** 6)) - 1) < 1e-5     # the shares telescope to 1
+    floor_total = sum(M // i for i in range(1, M + 1))      # whole-number frequencies floor(M/i)
+    print(f"whole-number Zipf with c = M: {floor_total} tokens ({T / floor_total:.1f} times fewer than Reuters has)")
+    assert floor_total == 304602 and f"{T / floor_total:.1f}" == "4.4"
+    spectrum_model = Counter(M // i for i in range(1, M + 1))       # the long-tail model, counted
+    for f in (1, 2, 3, 10):
+        print(f"  model terms with frequency {f}: {spectrum_model[f]} ({spectrum_model[f] / M:.3f}); "
+              f"1/(f(f+1)) = {1 / (f * (f + 1)):.3f}")
+        assert abs(spectrum_model[f] - M / (f * (f + 1))) <= 1         # 'to within 1 at each end'
     low5 = sum(spec[f] for f in range(1, 6))
     print(f"terms with cf <= 5: {low5} ({low5 / M:.3f}); ideal 1 - 1/6 = {5 / 6:.3f}")
     assert low5 == 10559 + 4212 + 2347 + 1639 + 1081 == 19838 and f"{low5 / M:.3f}" == "0.680"
@@ -199,7 +206,17 @@ if __name__ == "__main__":
         assert lower <= expected <= upper
         assert (round(r_star), round(lower), round(expected), round(upper)) == \
             {1.5: (5274, 3333, 13586, 15823), 2.0: (780, 492, 1381, 1560)}[s_exp]
-    assert f"{1 / 1.69:.2f}" == "0.59" and f"{1 / 0.974:.2f}" == "1.03"
+    tail = (ranks >= 3000) & (ranks <= 10000)
+    slope_tail = np.polyfit(np.log10(ranks[tail]), np.log10(freqs[tail]), 1)[0]
+    print(f"tail slope (ranks 3,000-10,000) {slope_tail:.3f}: b = 1/s would be {-1 / slope_tail:.2f}, fitted b {b:.3f}")
+    assert f"{slope_tail:.2f}" == "-1.69" and f"{-1 / slope_tail:.2f}" == "0.59"
+    # the RCV1 extrapolation with the course text's parameters and Table 5.1's token count (case-folding line)
+    rcv1_tokens, rcv1_terms = 179158204, 391523
+    rcv1_pred = 44 * rcv1_tokens ** 0.49
+    print(f"RCV1: 44 * {rcv1_tokens}^0.49 = {rcv1_pred:.0f} against {rcv1_terms} terms ({rcv1_pred / rcv1_terms - 1:+.0%}); "
+          f"at 100 times the tokens {44 * (100 * rcv1_tokens) ** 0.49:.0f}")
+    assert round(rcv1_pred, -3) == 487000 and f"{rcv1_pred / rcv1_terms - 1:.0%}" == "24%"
+    assert 4e6 < 44 * (100 * rcv1_tokens) ** 0.49 < 5e6
     assert spec[10] == 369 and round(M / 110) == 265
     assert half_ideal_check(H, H_M) == 128
 

@@ -7,7 +7,7 @@ topic: text-processing-and-indexing
 
 In the [[search-engine-architecture|architecture article]], the thesis student's four Arctic documents arrived as clean English sentences, so parsing them took no work at all. A real collection does not arrive that way. It arrives as files: bytes on a disk, in some character encoding, inside some file format, written in some language, and grouped in units that nobody chose with search in mind. How do those bytes become text that an analyzer can split into words, and what should count as one document?
 
-The answer has four parts, and together they make up the first stage of text processing, sometimes called **document delineation**: decoding the character encoding, identifying the file format and extracting its text, identifying the language, and choosing the unit that will count as one document (Manning, Raghavan, and Schütze, 2008, §2.1).
+The answer has four parts, and together they make up the first stage of text processing, sometimes called **document delineation**: decoding the character encoding, identifying the file format and extracting its text, identifying the language, and choosing the unit that will count as one document (Manning, Raghavan, and Schütze, 2008, §2.1; language identification in §2.2.1).
 
 Here is the route. First we follow one word, *résumé*, from its bytes to a broken index entry, to see why this stage needs explicit checks. Then we look at how encodings work, how UTF-8 packs a character into bytes, and the three ways decoding goes wrong. Next we turn to file formats and text extraction, with an extraction error that sits in Reuters-21578, the collection of 10,788 news stories that this topic uses for all its measurements. Then we work a classic language identifier by hand and measure where it fails. Finally we decide what counts as a document. Worked problems at the end encode, decode and mis-decode further strings by hand.
 
@@ -36,7 +36,7 @@ To cover other languages, many **single-byte code pages** used the remaining 128
 
 Unicode defines what the characters are. Several **encoding forms** then define how code points become bytes:
 
-| Character | Code point | UTF-8 bytes | UTF-8 length | UTF-16 length |
+| Character | Code point | UTF-8 bytes | UTF-8 length (bytes) | UTF-16 length (bytes) |
 |---|---|---|---|---|
 | A | U+0041 | `41` | 1 | 2 |
 | é | U+00E9 | `C3 A9` | 2 | 2 |
@@ -105,7 +105,7 @@ What happens when this evidence is missing or wrong? Decoding errors take three 
 
 All three can be produced from the two byte sequences that encode *résumé*, and their mechanics seen exactly. In UTF-8 it is the eight bytes shown at the top of this article. In Latin-1 it is six bytes, `72 E9 73 75 6D E9`, with *é* as the single byte E9.
 
-**Example (mojibake, byte by byte).** Given the UTF-8 pair C3 A9, a Windows-1252 decoder produces two characters, Ã for C3 and © for A9, and *résumé* becomes two tokens. Windows-1252 assigns a character to both bytes, as it does to nearly every byte value, so the decoder reports no error. The © is not a letter, so a tokenizer that keeps runs of letters treats it as a boundary, and *résumé* becomes two tokens, `rã` and `sumã`.
+**Example (mojibake, byte by byte).** Given the UTF-8 pair C3 A9, a Windows-1252 decoder produces two characters, Ã for C3 and © for A9. Windows-1252 assigns a character to both bytes, as it does to nearly every byte value, so the decoder reports no error. The © is not a letter, so a tokenizer that keeps runs of letters treats it as a boundary, and *résumé* becomes two tokens, `rã` and `sumã`.
 
 The table shows each failure and the tokens an indexer would then extract. It uses a tokenizer that lowercases and keeps runs of letters and digits:
 
@@ -235,7 +235,7 @@ These numbers come from small profiles, so they are lower than those of producti
 
 ## What counts as a document
 
-The text is now decoded, extracted, and labeled with a language. One decision remains: the **document unit**, what the index treats as one retrievable item. It is easy to take for granted that one file is one document. But the right unit depends on what people want returned (Manning, Raghavan, and Schütze, 2008, §2.1.2):
+The text is now decoded, extracted, and labeled with a language. One decision remains: the **document unit**, what the index treats as one retrievable item. It is easy to take for granted that one file is one document. But the right unit depends on what people want returned. Manning, Raghavan, and Schütze (2008, §2.1.2) give the first three of these cases, and the fourth is added here:
 
 - An **email** may be one document, or its body and each attachment may be separate documents, or the message with all its attachments may be one. A mail archive file containing thousands of messages should certainly not be one document.
 - A **book** as one document makes almost every query match it, somewhere among its hundreds of pages. Chapters, sections, or pages may be better units.
