@@ -1,6 +1,6 @@
 ---
 title: Relevance Feedback
-summary: Improving a query from the searcher's judgments of initial results. Rocchio's vector-space method drawn in two dimensions, Ide's variants, probabilistic reweighting with the Robertson–Spärck Jones weight worked on a real query, choosing expansion terms by offer weight, evaluating on the residual collection, experiments on the Cranfield collection, and why explicit feedback is rarely used.
+summary: Improving a query from the searcher's judgments of initial results. Rocchio's vector-space method drawn in two dimensions, Ide's variants, probabilistic reweighting with the Robertson–Spärck Jones weight worked on a real query, choosing expansion terms by offer weight, evaluating on the residual collection, experiments on the Cranfield collection, and why explicit feedback is rarely used. The Rocchio formula derived as the practical form of the optimal query, the difference of centroids. Worked problems from the course text's chapter 9 and on query 180.
 tags: information retrieval, relevance feedback, query expansion, probabilistic models
 topic: probabilistic-retrieval
 ---
@@ -32,7 +32,29 @@ where:
 - $D_r$ and $D_{nr}$ are the documents judged relevant and nonrelevant;
 - $\alpha$, $\beta$, $\gamma$ set how much each part counts.
 
-The two sums divided by the set sizes are **centroids**, the average vectors of the judged relevant and nonrelevant documents. Typical values are $\alpha = 1$, $\beta = 0.75$, $\gamma = 0.15$, and negative components of the result are set to zero (Manning, Raghavan, and Schütze, 2008, §9.1.1). [[vector-space-model-limits|The limits of the vector space model]] works the formula on two small examples: a four-term query *jaguar* drifting toward *cat*, and a query for car insurance that learns *auto*. The centroids contain every term of the judged documents, so Rocchio both reweights and expands. In practice the expansion is usually limited to the highest-weighted new terms.
+The two sums divided by the set sizes are **centroids**, the average vectors of the judged relevant and nonrelevant documents. [[vector-space-model-limits|The limits of the vector space model]] works the formula on two small examples: a four-term query *jaguar* drifting toward *cat*, and a query for car insurance that learns *auto*. The centroids contain every term of the judged documents, so Rocchio both reweights and expands. In practice the expansion is usually limited to the highest-weighted new terms.
+
+### Where the formula comes from
+
+Here is the idea in one sentence: if every relevant and nonrelevant document were known, the best direction for a query would be the difference of their two centroids, and Rocchio's formula is that difference computed from the judged documents only and added to the original query.
+
+**The formal version.** Let $C_r$ and $C_{nr}$ be the sets of all relevant and all nonrelevant documents, with centroids $\vec{\mu}_r = \frac{1}{\lvert C_r \rvert}\sum_{\vec{d} \in C_r} \vec{d}$ and $\vec{\mu}_{nr} = \frac{1}{\lvert C_{nr} \rvert}\sum_{\vec{d} \in C_{nr}} \vec{d}$. The course text asks for the query that maximizes similarity to the relevant documents minus similarity to the nonrelevant ones (Manning, Raghavan, and Schütze, 2008, §9.1.1, eq. 9.1). Take the similarity of a query and a document to be their inner product $\vec{q} \cdot \vec{d}$, which is the cosine when both vectors have length 1. Take the query to have length 1, since the ranking ignores its length. The objective is then the average similarity to the relevant documents minus the average similarity to the nonrelevant ones:
+
+$$J(\vec{q}) = \frac{1}{\lvert C_r \rvert}\sum_{\vec{d} \in C_r} \vec{q} \cdot \vec{d} \;-\; \frac{1}{\lvert C_{nr} \rvert}\sum_{\vec{d} \in C_{nr}} \vec{q} \cdot \vec{d}.$$
+
+1. *The objective is one inner product.* The inner product is linear, so the query can be taken outside both sums: $J(\vec{q}) = \vec{q} \cdot \left(\vec{\mu}_r - \vec{\mu}_{nr}\right)$.
+2. *An inner product with a unit vector is largest in the direction of the other vector.* By the Cauchy–Schwarz inequality, $\vec{q} \cdot \vec{v} \le \lVert \vec{q} \rVert\, \lVert \vec{v} \rVert = \lVert \vec{v} \rVert$ for a unit vector $\vec{q}$, with equality exactly when $\vec{q} = \vec{v} / \lVert \vec{v} \rVert$ (for $\vec{v} \ne \vec{0}$).
+3. *The optimum.* With $\vec{v} = \vec{\mu}_r - \vec{\mu}_{nr}$, the objective is at most $\lVert \vec{\mu}_r - \vec{\mu}_{nr} \rVert$, and the only unit query that reaches it points along the difference of the centroids:
+
+$$\vec{q}_{\mathrm{opt}} \;\propto\; \vec{\mu}_r - \vec{\mu}_{nr} = \frac{1}{\lvert C_r \rvert}\sum_{\vec{d} \in C_r} \vec{d} \;-\; \frac{1}{\lvert C_{nr} \rvert}\sum_{\vec{d} \in C_{nr}} \vec{d}.$$
+
+This is the course text's optimal query (eq. 9.2). It cannot be used as it stands, because the full set of relevant documents is what the search is trying to find. Rocchio's algorithm, the practical form (eq. 9.3), makes three changes:
+
+- The unknown sets $C_r$ and $C_{nr}$ are replaced by the judged sets $D_r$ and $D_{nr}$.
+- The original query is kept, with weight $\alpha$. A handful of judged documents is a small sample of the relevant set, and the query is the only other evidence of what the searcher wants.
+- The two centroids get separate weights $\beta$ and $\gamma$. The course text suggests $\alpha = 1$, $\beta = 0.75$ and $\gamma = 0.15$ as reasonable values, with $\gamma < \beta$ because positive feedback has proved more valuable than negative. It notes that many systems allow only positive feedback, $\gamma = 0$. Negative components of the result are set to zero (§9.1.1).
+
+**Example (which objective the centroid difference maximizes).** The difference of the centroids is the exact maximizer of $J$ above, the difference of *average inner products*. It is not in general the maximizer of $\cos(\vec{q}, \vec{\mu}_r) - \cos(\vec{q}, \vec{\mu}_{nr})$, the difference of the cosines with the two centroids. The same two steps applied to that objective, which equals $\vec{q} \cdot \left(\vec{\mu}_r / \lVert \vec{\mu}_r \rVert - \vec{\mu}_{nr} / \lVert \vec{\mu}_{nr} \rVert\right)$ for a unit query, give the difference of the *unit-length* centroids. The two directions coincide when the centroids have equal lengths. The plane below gives a case where they differ.
 
 ### Rocchio in two dimensions
 
@@ -57,9 +79,7 @@ The computation, with $\alpha = 1$, $\beta = 0.75$, $\gamma = 0.15$:
 
 The revised query points 28.1 degrees above the *rocket* axis.
 
-**Check your understanding.** Before feedback, U2's cosine with the query is 0.936 and U1's is 0.141. After one round of Rocchio, does U1 overtake U2?
-
-Not in one round. U1's cosine rises from 0.141 to 0.591, but U2's also rises, from 0.936 to 0.991. With these weights, one round turns the query only part of the way. What has changed is that *nozzle*, a word the searcher never typed, now carries 0.63 of weight. A document that uses only *nozzle* is no longer invisible.
+**Example (one round does not reorder the unseen documents).** After one round of Rocchio, U1 does not overtake U2. Before feedback, U2's cosine with the query is 0.936 and U1's is 0.141. Afterward U1's cosine has risen to 0.591, but U2's has also risen, from 0.936 to 0.991. With these weights, one round turns the query only part of the way. What has changed is that *nozzle*, a word the searcher never typed, now carries 0.63 of weight. A document that uses only *nozzle* is no longer invisible.
 
 {{figure: rocchio-plane.svg | Left: the Rocchio update in the rocket-nozzle plane. The original query q0 (blue) points along the rocket axis; adding 0.75 times the relevant centroid (green cross, dashed green step) and subtracting 0.15 times the nonrelevant centroid (orange cross, short orange step) gives qm, turned 28 degrees toward the relevant documents R1 and R2. Notice how short the orange step is next to the green one. Right: Ide dec-hi, which adds the relevant vectors whole and subtracts only the top-ranked nonrelevant document N2, turns the query to 57 degrees, past U2 and toward U1; the Rocchio direction is dotted for comparison.}}
 
@@ -67,6 +87,8 @@ Two properties of the formula are visible here:
 
 - **Only the ratios matter for ranking.** Documents are ranked by cosine, which ignores the query vector's length. Multiplying $\alpha$, $\beta$, and $\gamma$ by the same number changes the length of $\vec{q}_m$ but not its direction. So only $\beta/\alpha$ and $\gamma/\alpha$ affect the results. With $\alpha = 1$, $\beta = 0.5$, $\gamma = 0.5$ the query is $(0.80, 0.40)$, at 26.6 degrees.
 - **Negative feedback is weak by design.** The nonrelevant centroid lies almost on the original query. Subtracting it mostly shortens the query along the *rocket* axis, which tilts it only slightly. With $\gamma = 0$ the angle is 26.1 degrees instead of 28.1. Nonrelevant documents can be wrong in many different ways, so their centroid is a poor description of what to avoid. That is one reason $\gamma$ is usually set much smaller than $\beta$.
+
+**Example (the optimal query in the plane).** Treat the four judged documents as the whole of $C_r$ and $C_{nr}$. The difference of the centroids is $(0.40, 0.85) - (0.80, 0.05) = (-0.40, 0.80)$, which points 116.6 degrees from the *rocket* axis and has length 0.894. That length is the largest value $J$ can take, and a search over every direction in steps of 0.01 degree finds the maximum at 116.57 degrees. The original query has $J = (1, 0) \cdot (-0.40, 0.80) = -0.40$: it is more similar to the nonrelevant documents than to the relevant ones. Rocchio's revised query, at 28.1 degrees, has $J = 0.024$, just past zero. The optimal direction has a negative *rocket* weight. It would rank documents by how little they say about rockets, which separates these four documents and is not what the searcher asked for. Keeping $\alpha\,\vec{q}_0$ and clipping negative weights holds the revised query near the request. For the other objective, the difference of cosines with the centroids, the maximizer is $(0.4258, 0.9048) - (0.9981, 0.0624) = (-0.5723, 0.8424)$, at 124.2 degrees, not 116.6: the relevant centroid is longer than the nonrelevant one (0.939 against 0.802).
 
 {{demo: rocchio-plane | The rocket-nozzle example, live. Change the method, move the α, β, and γ sliders (they apply to Rocchio), or press a document's button to change its judgment, and watch the revised query turn. The readout gives the revised vector, its angle, and the cosine ranking of all six documents, with the unjudged ones starred. With the defaults it shows (1.18, 0.63) at 28.1 degrees.}}
 
@@ -89,7 +111,19 @@ The [[binary-independence-model|Binary Independence Model]] was designed for fee
 
 $$c_t = \ln \frac{(s + \tfrac12) \,/\, (S - s + \tfrac12)}{(\mathrm{df}_t - s + \tfrac12) \,/\, (N - \mathrm{df}_t - S + s + \tfrac12)},$$
 
-where $S$ is the number of documents judged relevant and $s$ the number of those that contain the term. Without judgments, $S = s = 0$ and the weight reduces to $\ln \frac{N - \mathrm{df}_t + 0.5}{\mathrm{df}_t + 0.5}$, an IDF. With judgments, terms that occur in many relevant documents gain weight and terms that occur in none lose it. The BIM article works the weight with full knowledge of a query's relevant documents. In feedback the judgments are partial: only what the searcher saw. In [[okapi-bm25|BM25]], the same weight replaces the IDF component.
+where $S$ is the number of documents judged relevant and $s$ the number of those that contain the term.
+
+**Where the judgments enter.** The BIM's weight for a query term is a log odds ratio, $c_t = \ln \frac{p_t\,(1 - u_t)}{u_t\,(1 - p_t)}$, where $p_t$ is the probability that a relevant document contains the term and $u_t$ the probability that a nonrelevant one does. Feedback re-estimates both from counts. Of the $S$ judged relevant documents, $s$ contain the term. Every other document, judged nonrelevant or not judged at all, is counted as nonrelevant: there are $N - S$ of them, and $\mathrm{df}_t - s$ contain the term. Adding one half to each count, as the [[probability-for-information-retrieval|primer]] derives from a Beta prior, gives
+
+$$p_t = \frac{s + \tfrac12}{S + 1}, \qquad u_t = \frac{\mathrm{df}_t - s + \tfrac12}{N - S + 1}$$
+
+(the first is the course text's smoothed estimate, Manning, Raghavan, and Schütze, 2008, §11.3.4). The complements are $1 - p_t = \frac{S - s + \frac12}{S + 1}$ and $1 - u_t = \frac{N - S - \mathrm{df}_t + s + \frac12}{N - S + 1}$. In each odds the denominators cancel:
+
+$$\frac{p_t}{1 - p_t} = \frac{s + \tfrac12}{S - s + \tfrac12}, \qquad \frac{1 - u_t}{u_t} = \frac{N - \mathrm{df}_t - S + s + \tfrac12}{\mathrm{df}_t - s + \tfrac12}.$$
+
+Their product is the ratio inside the logarithm above. So the Robertson–Spärck Jones weight is exactly the BIM's weight with $p_t$ and $u_t$ estimated from the judged documents, and nothing else in the model changes.
+
+Without judgments, $S = s = 0$ and the weight reduces to $\ln \frac{N - \mathrm{df}_t + 0.5}{\mathrm{df}_t + 0.5}$, an IDF. With judgments, terms that occur in many relevant documents gain weight and terms that occur in none lose it. The BIM article works the weight with full knowledge of a query's relevant documents. In feedback the judgments are partial: only what the searcher saw. In [[okapi-bm25|BM25]], the same weight replaces the IDF component.
 
 ### Why query 185 cannot show it
 
@@ -99,9 +133,7 @@ On query 185 the judged top 10 holds six relevant abstracts, so $S = 6$. *Panel*
 
 Query 180 of the Cranfield collection asks "how does scale height vary with altitude in an atmosphere". It analyzes to seven terms, *how*, *doe*, *scale*, *height*, *vari*, *altitud*, and *atmospher*. The collection has $N = 1{,}400$ documents, and 7 are relevant to this query. The BIM without judgments ranks them. The searcher judges the top 10 and finds three relevant (documents 617, 616, and 622), so $S = 3$.
 
-**Check your understanding.** Before feedback, the two highest weights belong to *how* and *doe* (the stem of *does*), rare words in a collection of technical abstracts. Neither occurs in any of the three judged relevant documents. What happens to their weights?
-
-Each loses 1.948, the most of any term. For each query term, with natural logarithms, rounded to three decimals:
+**Example (two rare function words lose the most).** Feedback takes 1.948 from the weight of *how* and from that of *doe* (the stem of *does*), the largest loss of any term. Before feedback these two had the highest weights of all, because they are rare words in a collection of technical abstracts. Neither occurs in any of the three judged relevant documents. For each query term, with natural logarithms, rounded to three decimals:
 
 | Term | $\mathrm{df}_t$ | $s$ (of 3) | Weight before | Weight after | Change |
 |---|---|---|---|---|---|
@@ -113,15 +145,17 @@ Each loses 1.948, the most of any term. For each query term, with natural logari
 | how | 31 | 0 | 3.772 | 1.824 | −1.948 |
 | doe | 46 | 0 | 3.372 | 1.424 | −1.948 |
 
-Take *height* as a check: $\frac{3.5/0.5}{31.5/1{,}366.5} = 7 \times 43.38 = 303.7$, and $\ln 303.7 = 5.716$.
+For *height*, the estimates are $p_t = 3.5/4 = 0.875$ and $u_t = 31.5/1{,}398 = 0.0225$, and the weight is $\ln \frac{3.5/0.5}{31.5/1{,}366.5} = \ln(7 \times 43.38) = \ln 303.7 = 5.716$.
 
-Before feedback, *how* and *doe* had the two highest weights of all. An IDF has no way to tell a rare function word from a rare content word. The judgments tell them apart. A term in every judged relevant document gains about 2.0, and a term in none loses about 1.9, whatever its document frequency. The change is driven by the first half of the log odds ratio, $\ln \frac{s + 0.5}{S - s + 0.5}$. With $S = 3$ it goes from $\ln 1 = 0$ to $\ln 7 = 1.95$ or $\ln(1/7) = -1.95$. *Altitud* drops a little, since only one of the three relevant documents uses it.
+An IDF has no way to tell a rare function word from a rare content word. The judgments tell them apart. A term in every judged relevant document gains about 2.0, and a term in none loses about 1.9, whatever its document frequency. The change is driven by the first half of the log odds ratio, $\ln \frac{s + 0.5}{S - s + 0.5}$. With $S = 3$ it goes from $\ln 1 = 0$ to $\ln 7 = 1.946$ or $\ln(1/7) = -1.946$. The second half, the odds for nonrelevant documents, barely moves, because three documents are a small part of 1,400: it accounts for $+0.091$ of the $+2.037$ gained by *height* and for $-0.002$ of the $-1.948$ lost by *how*. *Altitud* drops a little, since only one of the three relevant documents uses it.
 
 The effect shows on the documents the searcher has not seen. Of the four remaining relevant documents, document 621 moves from rank 10 to rank 1 of the residual ranking. Average precision over the unseen documents rises from 0.086 to 0.306.
 
 ### Choosing expansion terms
 
 Reweighting cannot find a relevant document that shares no words with the query. For expansion, candidate terms from the relevant documents must be ranked. Robertson (1990) analyzed term selection. He proposed ranking candidates by $c_t (p_t - u_t)$, a term's weight times the difference between its probabilities in relevant and nonrelevant documents. The Okapi experiments used an approximation, the **offer weight** $s \times c_t$. It balances how strongly a term indicates relevance against how many relevant documents it would help find. The top 10 to 30 candidates are typically added.
+
+The approximation is two substitutions. Estimate $p_t$ by the fraction $s/S$ of judged relevant documents that contain the term, and neglect $u_t$, which is small for any term that is not common in the collection. Then $c_t\,(p_t - u_t) \approx c_t\, s / S$. Within one query $S$ is the same for every candidate, so ranking by $c_t\, s/S$ is ranking by $s \times c_t$. What the offer weight leaves out is the term $-c_t\,u_t$, which matters only for frequent candidates.
 
 For query 180, the ten best candidates from the three judged relevant documents are:
 
@@ -140,13 +174,13 @@ For query 180, the ten best candidates from the three judged relevant documents 
 
 The judged documents are about measuring the density of the upper atmosphere from satellite orbits, and the candidates say so: *perigee*, *orbit*, *satellite*, *density*. None of these appear in the query. The offer weight favors terms found in all three documents: nine of the ten have $s = 3$. A term in only two needs a much higher weight to compete, as *200* does (presumably an altitude in kilometers, and in only 7 documents). The list also shows the method's weakness. Generic words such as *chang* and *determin* qualify simply by being in every judged document.
 
+**Example (the two selection rules on query 180).** Ranking the same candidates by Robertson's $c_t\,(p_t - u_t)$, with $p_t = s/S$ and $u_t = (\mathrm{df}_t - s)/(N - S)$, gives nearly the same list. The first six terms are the same in the same order. Then *200* (value 4.008) moves ahead of *chang* (3.948), *air* stays ninth, and *h* (3.115) takes tenth place from *determin* (2.568). The differences are where the neglected term predicts: *chang*, *air* and *determin* occur in 122, 184 and 299 documents, so their $u_t$ is not negligible, and the full rule marks them down. For *km*, in only 10 documents, $c_t\,s/S = 7.168$ and $c_t\,(p_t - u_t) = 7.133$ hardly differ.
+
 That rise from 0.086 to 0.306 was measured in a particular way, and the way matters.
 
 ## Evaluating feedback fairly
 
-**Check your understanding.** Suppose the feedback query finds no new relevant document at all. Would average precision over the whole collection still go up?
-
-Usually, yes. After feedback, the documents the searcher judged relevant rank at the top of the new results, so measures computed over the whole ranking improve even if the new query finds nothing new. The searcher has already seen those documents, so their reappearance is worth nothing. Measuring feedback naively overstates it.
+**Example (a gain that finds nothing new).** Average precision over the whole collection usually goes up after feedback even when the feedback query finds no new relevant document at all. After feedback, the documents the searcher judged relevant rank at the top of the new results, so measures computed over the whole ranking improve even if the new query finds nothing new. The searcher has already seen those documents, so their reappearance is worth nothing. Measuring feedback naively overstates it.
 
 The standard remedy is **residual collection** evaluation (Manning, Raghavan, and Schütze, 2008, §9.1.5). Remove the documents the searcher judged from the collection. Then evaluate both the original ranking and the feedback ranking on what remains. The question becomes whether feedback helps find relevant documents the searcher has not yet seen. Residual scores are lower than full-collection scores, because the easiest relevant documents have been removed. So only before-and-after comparisons on the same residual collection are meaningful. In query 180, the residual collection is the 1,390 documents outside the top 10, and the four relevant documents among them.
 
@@ -196,11 +230,82 @@ The idea survived in less demanding forms:
 - **[[pseudo-relevance-feedback|Pseudo-relevance feedback]]** assumes the top results are relevant and applies feedback with no searcher involvement at all.
 - **Professional search** still uses explicit feedback heavily. Technology-assisted review in legal discovery is relevance feedback run until a recall target is met (see [[search-in-professional-domains|search in professional domains]]).
 
+## Worked problems
+
+Problems 1 to 3 are exercises from chapter 9 of the course text (Manning, Raghavan, and Schütze, 2008), restated here with their data and solved in our own words. Problems 4 and 5 are posed on this article's two examples, the *rocket*-*nozzle* plane and Cranfield query 180. The scripts `tools/experiments/feedback/rocchio2d.py` and `tools/experiments/cranfield/feedback_detail.py` check every number.
+
+**Problem 1 (Exercise 9.3 of the course text).** A searcher's query is *cheap CDs cheap DVDs extremely cheap CDs*. She judges document $d_1$, *CDs cheap software cheap CDs*, relevant, and document $d_2$, *cheap thrills DVDs*, nonrelevant. Weights are raw term frequencies, with no scaling, no document frequency and no length normalization. Find the revised query under Rocchio's formula with $\alpha = 1$, $\beta = 0.75$, $\gamma = 0.25$.
+
+*Solution.* There is one judged document of each kind, so each centroid is that document's vector. Term by term, $\vec{q}_m = \vec{q}_0 + 0.75\,\vec{d}_1 - 0.25\,\vec{d}_2$:
+
+| Term | $\vec{q}_0$ | $\vec{d}_1$ | $\vec{d}_2$ | $\vec{q}_0 + 0.75\,\vec{d}_1 - 0.25\,\vec{d}_2$ | Revised query |
+|---|---|---|---|---|---|
+| CDs | 2 | 2 | 0 | $2 + 1.5 - 0 = 3.5$ | 3.5 |
+| cheap | 3 | 2 | 1 | $3 + 1.5 - 0.25 = 4.25$ | 4.25 |
+| DVDs | 1 | 0 | 1 | $1 + 0 - 0.25 = 0.75$ | 0.75 |
+| extremely | 1 | 0 | 0 | 1 | 1 |
+| software | 0 | 1 | 0 | $0 + 0.75 - 0 = 0.75$ | 0.75 |
+| thrills | 0 | 0 | 1 | $0 + 0 - 0.25 = -0.25$ | 0 |
+
+The negative weight of *thrills* is set to zero. The revised query has gained one term, *software*, and its weight on *DVDs* has fallen because the nonrelevant document contains that word.
+
+**Problem 2 (Exercise 9.4 of the course text).** A search system applies relevance feedback to the words of result titles only, with term frequency weights and neither length normalization nor IDF. For the query *banana slug*, the top three titles are *banana slug Ariolimax columbianus*, *Santa Cruz mountains banana slug* and *Santa Cruz Campus Mascot*. The searcher judges the first two relevant and the third nonrelevant. Find the revised query under Rocchio's formula with $\alpha = \beta = \gamma = 1$, listing the terms in alphabetical order.
+
+*Solution.* The relevant centroid is half the sum of the first two titles: *banana* 1, *slug* 1, and 0.5 each for *Ariolimax*, *columbianus*, *Santa*, *Cruz* and *mountains*. The nonrelevant centroid is the third title: *Santa*, *Cruz*, *Campus* and *Mascot*, 1 each. Then $\vec{q}_m = \vec{q}_0 + \vec{\mu}_r - \vec{\mu}_{nr}$:
+
+| Term | $\vec{q}_0$ | Relevant centroid | Nonrelevant centroid | Sum | Revised query |
+|---|---|---|---|---|---|
+| Ariolimax | 0 | 0.5 | 0 | 0.5 | 0.5 |
+| banana | 1 | 1 | 0 | 2 | 2 |
+| Campus | 0 | 0 | 1 | −1 | 0 |
+| columbianus | 0 | 0.5 | 0 | 0.5 | 0.5 |
+| Cruz | 0 | 0.5 | 1 | −0.5 | 0 |
+| Mascot | 0 | 0 | 1 | −1 | 0 |
+| mountains | 0 | 0.5 | 0 | 0.5 | 0.5 |
+| Santa | 0 | 0.5 | 1 | −0.5 | 0 |
+| slug | 1 | 1 | 0 | 2 | 2 |
+
+The revised query is *Ariolimax* 0.5, *banana* 2, *columbianus* 0.5, *mountains* 0.5, *slug* 2, with the other four terms at zero. *Santa* and *Cruz* occur in a relevant title, yet they are removed: with $\gamma = \beta$ the single nonrelevant title outweighs the half share each word has in the relevant centroid.
+
+**Problem 3 (Exercise 9.1 of the course text).** State when the revised query $\vec{q}_m$ of Rocchio's formula equals the original query $\vec{q}_0$, and decide whether in every other case $\vec{q}_m$ is closer than $\vec{q}_0$ to the centroid of the relevant documents.
+
+*Solution.* Subtracting $\vec{q}_0$ from the formula gives $\vec{q}_m - \vec{q}_0 = (\alpha - 1)\,\vec{q}_0 + \beta\,\vec{\mu}_r - \gamma\,\vec{\mu}_{nr}$, where the centroids are those of the judged documents. So $\vec{q}_m = \vec{q}_0$ exactly when that vector is zero. With $\alpha = 1$ the condition is $\beta\,\vec{\mu}_r = \gamma\,\vec{\mu}_{nr}$. It holds when $\beta = \gamma = 0$, when no documents are judged (both sums are empty), and in the coincidence that the two weighted centroids are equal, for example $\beta = \gamma$ with relevant and nonrelevant documents that have the same centroid. If negative weights are clipped, $\vec{q}_m$ can also equal $\vec{q}_0$ when the change falls only on terms whose weight is zero in $\vec{q}_0$ and is negative there. For ranking by cosine, only the direction matters, and the direction is unchanged whenever $\vec{q}_m$ is a positive multiple of $\vec{q}_0$, which adds the case $\beta = \gamma = 0$ with any $\alpha > 0$.
+
+The answer to the second part is no. The formula moves the query toward the relevant centroid and away from the nonrelevant one, and the second movement can carry it away from the relevant centroid too. In the plane of this article, take $\vec{q}_0 = (1, 0.5)$, the relevant documents R1 and R2 with centroid $(0.40, 0.85)$, one judged nonrelevant document at $(0.1, 0.7)$, and $\alpha = 1$, $\beta = 0.1$, $\gamma = 0.5$. Then
+
+$$\vec{q}_m = (1, 0.5) + 0.1\,(0.40, 0.85) - 0.5\,(0.1, 0.7) = (0.99, 0.235).$$
+
+The original query points at 26.6 degrees and the revised one at 13.4 degrees, while the relevant centroid lies at 64.8 degrees. The cosine with the relevant centroid falls from 0.785 to 0.623. A nonrelevant document that lies in the direction of the relevant ones, weighted more heavily than they are, pushes the query the wrong way. With $\gamma = 0$ and $\beta > 0$ this cannot happen: $\vec{q}_0 + \beta\,\vec{\mu}_r$ lies between $\vec{q}_0$ and $\vec{\mu}_r$ in angle whenever the two are not already parallel, since it is a combination of the two with positive coefficients.
+
+**Problem 4 (how strong positive feedback must be).** In the *rocket*-*nozzle* plane, with $\alpha = 1$ and $\gamma = 0.15$, find the values of $\beta$ for which one round of Rocchio ranks U1 above U2.
+
+*Solution.* The revised query is $\vec{q}(\beta) = (1, 0) + \beta\,(0.40, 0.85) - 0.15\,(0.80, 0.05) = (0.88 + 0.40\,\beta,\; 0.85\,\beta - 0.0075)$. Its cosines with U1 and U2 are equal when it is perpendicular to the difference of their unit vectors. Those are $(0.1, 0.7)/0.7071 = (0.1414, 0.9899)$ and $(0.8, 0.3)/0.8544 = (0.9363, 0.3511)$, and their difference is $\vec{w} = (-0.7949, 0.6388)$. U1 ranks higher when $\vec{q}(\beta) \cdot \vec{w} > 0$:
+
+$$-0.7949\,(0.88 + 0.40\,\beta) + 0.6388\,(0.85\,\beta - 0.0075) = 0.2250\,\beta - 0.7043 > 0,$$
+
+that is, $\beta > 3.130$. At $\beta = 3.0$ the cosines are 0.8558 for U1 and 0.8646 for U2; at $\beta = 3.2$ they are 0.8625 and 0.8579. The default $\beta = 0.75$ is far below the threshold, which is why one round left U2 ahead. Ide's methods, which add the relevant vectors whole, are the equivalent of a large $\beta$, and they do reorder the two.
+
+**Problem 5 (query 180 by hand).** Using the counts in the table for query 180 ($N = 1{,}400$, $S = 3$): (a) compute the weight of *vari* after feedback; (b) the four unseen relevant documents stand at ranks 10, 19, 25 and 200 of the residual ranking before feedback and at ranks 1, 23, 29 and 119 after it; compute the residual average precision in each case; (c) explain from the weights why document 621 rises to rank 1.
+
+*Solution.* (a) *Vari* has $\mathrm{df}_t = 144$ and $s = 2$. The relevant odds are $\frac{2.5}{1.5} = 1.667$. The nonrelevant odds are $\frac{144 - 2 + 0.5}{1{,}400 - 144 - 3 + 2 + 0.5} = \frac{142.5}{1{,}255.5} = 0.1135$. The weight is $\ln(1.667 / 0.1135) = \ln 14.684 = 2.687$, as in the table.
+
+(b) Average precision averages the precision at the rank of each relevant document. Before feedback:
+
+$$\frac{1}{4}\left(\frac{1}{10} + \frac{2}{19} + \frac{3}{25} + \frac{4}{200}\right) = \frac{0.1000 + 0.1053 + 0.1200 + 0.0200}{4} = 0.086.$$
+
+After feedback:
+
+$$\frac{1}{4}\left(\frac{1}{1} + \frac{2}{23} + \frac{3}{29} + \frac{4}{119}\right) = \frac{1.0000 + 0.0870 + 0.1034 + 0.0336}{4} = 0.306.$$
+
+Nearly all of the gain is the first term: one relevant document at rank 1 contributes 0.25 on its own. Two of the other three documents moved down, from 19 to 23 and from 25 to 29.
+
+(c) Document 621 contains two of the query's terms, *height* and *scale*. Before feedback its score is $3.679 + 3.266 = 6.945$. After feedback both weights have risen by about 2, and its score is $5.716 + 5.272 = 10.988$. Nine unseen documents stood above it before feedback. Seven of them matched through *how* or *doe*, each of which lost 1.948; the best of the seven now scores 9.382. The other two contain *altitud*, *atmospher* and *vari*, and rise from 8.395 to 10.414, still below 10.988. So 621 passes all nine. Two nonrelevant documents with the same two terms tie with it at 10.988, and the tie is broken by document number.
+
 ## What we have learned
 
-A few judged results tell a system what vocabulary relevant documents use. Rocchio and Ide turn the query vector toward them. The RSJ weight re-estimates each term, which on query 180 demoted *how* and *doe* and lifted document 621 from rank 10 to rank 1, and offer weights add terms the searcher never typed. Measured on the residual collection, one round of feedback raised Cranfield's residual MAP in every method tried, and expansion gained more than reweighting.
+A few judged results tell a system what vocabulary relevant documents use. Rocchio and Ide turn the query vector toward them, and Rocchio's formula is the practical form of a provable optimum, the difference of the relevant and nonrelevant centroids. The RSJ weight re-estimates each term's two probabilities from the judged counts, which on query 180 demoted *how* and *doe* and lifted document 621 from rank 10 to rank 1, and offer weights add terms the searcher never typed. Measured on the residual collection, one round of feedback raised Cranfield's residual MAP in every method tried, and expansion gained more than reweighting.
 
-The catch is the searcher, who rarely wants to judge anything. What if the system assumed its own top results were relevant? [[pseudo-relevance-feedback|Pseudo-relevance feedback]] does exactly that, and shows which queries gain, which lose, and how a query drifts.
+The catch is the searcher, who rarely wants to judge anything. [[pseudo-relevance-feedback|Pseudo-relevance feedback]] removes the searcher by assuming that the system's own top results are relevant. That article shows which queries gain, which lose, and how a query drifts.
 
 ## References
 

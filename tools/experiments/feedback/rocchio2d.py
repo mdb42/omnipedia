@@ -71,3 +71,97 @@ if __name__ == "__main__":
         r = sorted(UNSEEN, key=lambda k: -cos(q, UNSEEN[k]))
         print(f"{name:20s} q = ({q[0]:.4f}, {q[1]:.4f})  angle {angle(q):5.1f} deg  "
               + "  ".join(f"cos {k} {cos(q, UNSEEN[k]):.3f}" for k in UNSEEN) + f"  order {r}")
+
+    print('\n== Reference pass (Nov 2026)')
+    close = lambda a, b, tol=5e-4: abs(a - b) < tol
+    dot = lambda a, b: a[0] * b[0] + a[1] * b[1]
+    unit = lambda v: (v[0] / math.hypot(*v), v[1] / math.hypot(*v))
+    mr, mn = centroid(REL.values()), centroid(NON.values())
+
+    # --- the optimal query: maximize (mean of q.d over relevant) - (mean over nonrelevant), |q| = 1 ---
+    def objective(q):
+        return (sum(dot(q, d) for d in REL.values()) / len(REL)
+                - sum(dot(q, d) for d in NON.values()) / len(NON))
+    diff = (mr[0] - mn[0], mr[1] - mn[1])
+    thetas = [i / 100 for i in range(36000)]
+    best = max(thetas, key=lambda t: objective((math.cos(math.radians(t)), math.sin(math.radians(t)))))
+    print(f"centroid difference ({diff[0]:.2f}, {diff[1]:.2f}), length {math.hypot(*diff):.4f}, angle {angle(diff):.2f} deg; "
+          f"grid maximizer at {best:.2f} deg, value {objective(unit(diff)):.4f}")
+    assert close(diff[0], -0.40, 1e-12) and close(diff[1], 0.80, 1e-12)
+    assert abs(best - angle(diff)) <= 0.01 and close(objective(unit(diff)), math.hypot(*diff), 1e-12)
+    assert close(math.hypot(*diff), 0.8944, 5e-5) and close(angle(diff), 116.57, 5e-3)
+    for name, q in (("q0", Q0), ("Rocchio qm", rocchio())):
+        print(f"  objective at the direction of {name}: {objective(unit(q)):.4f}")
+    assert close(objective(unit(Q0)), -0.40, 1e-12) and close(objective(unit(rocchio())), 0.0239, 5e-5)
+    # the other reading: cosine with the two centroids; the maximizer is the difference of the UNIT centroids
+    obj2 = lambda q: cos(q, mr) - cos(q, mn)
+    best2 = max(thetas, key=lambda t: obj2((math.cos(math.radians(t)), math.sin(math.radians(t)))))
+    d2 = (unit(mr)[0] - unit(mn)[0], unit(mr)[1] - unit(mn)[1])
+    print(f"cosine-with-centroids objective: maximizer at {best2:.2f} deg; unit-centroid difference "
+          f"({d2[0]:.4f}, {d2[1]:.4f}) at {angle(d2):.2f} deg")
+    assert abs(best2 - angle(d2)) <= 0.01 and close(angle(d2), 124.19, 5e-3)
+    assert close(d2[0], -0.5723, 5e-5) and close(d2[1], 0.8424, 5e-5)
+    assert close(math.hypot(*mr), 0.939) and close(math.hypot(*mn), 0.802)
+    assert close(unit(mr)[0], 0.4258, 5e-5) and close(unit(mr)[1], 0.9048, 5e-5)
+    assert close(unit(mn)[0], 0.9981, 5e-5) and close(unit(mn)[1], 0.0624, 5e-5)
+
+    print("\nWorked problems")
+    from collections import Counter
+
+    def rocchio_terms(q0, rel, non, alpha, beta, gamma):
+        terms = sorted(set(q0) | {t for d in rel + non for t in d})
+        out = {}
+        for t in terms:
+            v = alpha * q0.get(t, 0)
+            v += beta * sum(d.get(t, 0) for d in rel) / len(rel) if rel else 0
+            v -= gamma * sum(d.get(t, 0) for d in non) / len(non) if non else 0
+            out[t] = v
+        return out
+
+    # 1. the course text's exercise on "cheap CDs cheap DVDs extremely cheap CDs"
+    q0 = Counter("cheap cds cheap dvds extremely cheap cds".split())
+    d1 = Counter("cds cheap software cheap cds".split())
+    d2 = Counter("cheap thrills dvds".split())
+    raw = rocchio_terms(q0, [d1], [d2], 1, 0.75, 0.25)
+    print("1.", {t: round(v, 2) for t, v in raw.items()})
+    assert raw == {"cds": 3.5, "cheap": 4.25, "dvds": 0.75, "extremely": 1.0, "software": 0.75, "thrills": -0.25}
+    assert {t: max(v, 0) for t, v in raw.items()}["thrills"] == 0
+
+    # 2. the course text's exercise on the titles returned for "banana slug"
+    q0 = Counter("banana slug".split())
+    t1 = Counter("banana slug ariolimax columbianus".split())
+    t2 = Counter("santa cruz mountains banana slug".split())
+    t3 = Counter("santa cruz campus mascot".split())
+    raw = rocchio_terms(q0, [t1, t2], [t3], 1, 1, 1)
+    print("2. before clipping", raw)
+    print("   after clipping ", {t: max(v, 0) for t, v in raw.items()})
+    assert raw == {"ariolimax": 0.5, "banana": 2.0, "campus": -1.0, "columbianus": 0.5, "cruz": -0.5,
+                   "mascot": -1.0, "mountains": 0.5, "santa": -0.5, "slug": 2.0}
+
+    # 3. a revised query that is farther from the relevant centroid than the original was
+    #    (alpha = 1, beta = 0.1, gamma = 0.5; relevant R1 and R2; one judged nonrelevant document at U1's position)
+    q0b, dn = (1.0, 0.5), UNSEEN["U1"]
+    qm = (q0b[0] + 0.1 * mr[0] - 0.5 * dn[0], q0b[1] + 0.1 * mr[1] - 0.5 * dn[1])
+    print(f"3. q0 ({q0b[0]}, {q0b[1]}) at {angle(q0b):.1f} deg, cos with relevant centroid {cos(q0b, mr):.3f}; "
+          f"qm ({qm[0]:.2f}, {qm[1]:.3f}) at {angle(qm):.1f} deg, cos {cos(qm, mr):.3f}; centroid at {angle(mr):.1f} deg")
+    assert close(qm[0], 0.99, 1e-12) and close(qm[1], 0.235, 1e-12)
+    assert close(cos(q0b, mr), 0.785) and close(cos(qm, mr), 0.623) and cos(qm, mr) < cos(q0b, mr)
+    assert close(angle(q0b), 26.6, 0.05) and close(angle(qm), 13.4, 0.05) and close(angle(mr), 64.8, 0.05)
+
+    # 4. how large beta must be (alpha = 1, gamma = 0.15) for U1 to overtake U2
+    u1, u2 = unit(UNSEEN["U1"]), unit(UNSEEN["U2"])
+    w = (u1[0] - u2[0], u1[1] - u2[1])
+    # q(beta) = (0.88 + 0.40 beta, 0.85 beta - 0.0075); the cosines are equal when q.w = 0
+    const = w[0] * 0.88 + w[1] * (-0.0075)
+    slope = w[0] * 0.40 + w[1] * 0.85
+    beta_star = -const / slope
+    print(f"4. u1 - u2 = ({w[0]:.4f}, {w[1]:.4f}); q.w = {slope:.4f} beta {const:+.4f}; equal at beta = {beta_star:.3f}")
+    assert close(w[0], -0.7949, 5e-5) and close(w[1], 0.6388, 5e-5)
+    assert close(slope, 0.2250, 5e-5) and close(const, -0.7043, 5e-5) and close(beta_star, 3.130, 5e-4)
+    for b_ in (3.0, 3.2):
+        q = rocchio(1, b_, 0.15)
+        print(f"   beta {b_}: q ({q[0]:.3f}, {q[1]:.4f}), cos U1 {cos(q, UNSEEN['U1']):.4f}, cos U2 {cos(q, UNSEEN['U2']):.4f}")
+    assert cos(rocchio(1, 3.0, 0.15), UNSEEN["U1"]) < cos(rocchio(1, 3.0, 0.15), UNSEEN["U2"])
+    assert cos(rocchio(1, 3.2, 0.15), UNSEEN["U1"]) > cos(rocchio(1, 3.2, 0.15), UNSEEN["U2"])
+    qd = rocchio()
+    assert close(qd[0], 1.18, 1e-12) and close(qd[1], 0.63, 1e-12)

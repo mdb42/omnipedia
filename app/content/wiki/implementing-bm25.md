@@ -1,11 +1,11 @@
 ---
 title: Implementing BM25
-summary: A tested implementation of BM25 over an inverted index. What to precompute at indexing time, scoring with accumulators traced step by step, document-at-a-time scoring with upper bounds, a hand-checked example on the four Arctic sentences, the effect of k1 and b on Cranfield, the variants that different systems compute under the same name, and an experiment showing how much the variants matter.
+summary: A tested implementation of BM25 over an inverted index. What to precompute at indexing time, scoring with accumulators traced step by step, document-at-a-time scoring with upper bounds, a hand-checked example on the four Arctic sentences, the effect of k1 and b on Cranfield, the variants that different systems compute under the same name, an experiment showing how much the variants matter, and the same design in this site's own search. Worked problems on scoring, bounds, saturation and updating an index.
 tags: information retrieval, BM25, implementation, Python
 topic: probabilistic-retrieval
 ---
 
-Query 185's average precision of 0.784, and every other BM25 number in this unit, came from scoring Cranfield's 1,400 abstracts thousands of times over. A typical Cranfield query has about twelve terms and touches about two thousand postings. How should the scoring be organized so that it stays cheap? And when two systems both report "BM25", are they computing the same thing?
+Query 185's average precision of 0.784, and every other BM25 number in this unit, came from scoring Cranfield's 1,400 abstracts thousands of times over. A typical Cranfield query has about twelve terms and touches about two thousand postings. This article shows how the scoring is organized so that it stays cheap, and how far two systems that both report "BM25" are computing the same thing.
 
 [[okapi-bm25|BM25]] is a short formula, and a working implementation is about thirty lines. The decisions that matter are what to compute in advance, so that query time involves only a few multiplications per posting, and which of several slightly different versions of the formula to compute. Systems that all claim to use "BM25" differ in their IDF, in whether they include a constant factor, in how they store document lengths, and in how they treat repeated query terms.
 
@@ -114,9 +114,7 @@ The search processes one query term at a time. It walks the term's postings list
 | *climat* | 0.6878 | 0.6878 | 0.3439 | 0.4015 |
 | *warm* | $0.6878 + 0.6931 \times 0.9641 = 1.3561$ | 1.3561 | 0.3439 | 0.4015 |
 
-**Check your understanding.** Documents 3 and 4 each match one query term, and the two terms have the same IDF. Under cosine scoring, document 4 ranked higher because it is shorter. Do these scores agree?
-
-They do, by a different mechanism. Cosine divides the whole score by the document's vector length. Here, instead, document 4's four tokens give it a smaller $K_d$, so one occurrence earns a larger share of the saturation curve: 1.1256 of the possible 2.2, against 0.9641. The final step selects the $k$ largest accumulators:
+**Example (the same order as cosine, by a different mechanism).** These scores agree with cosine scoring about documents 3 and 4. Each matches one query term, the two terms have the same IDF, and under cosine scoring document 4 ranked higher because it is shorter. BM25 also ranks document 4 higher, for a different reason. Cosine divides the whole score by the document's vector length. Here, instead, document 4's four tokens give it a smaller $K_d$, so one occurrence earns a larger share of the saturation curve: 1.1256 of the possible 2.2, against 0.9641. The final step selects the $k$ largest accumulators:
 
 | Rank | Document | Terms matched | Score |
 |---|---|---|---|
@@ -159,9 +157,22 @@ A document-at-a-time evaluation in the style of MaxScore, with exact per-term bo
 3. For each candidate, add the essential terms' contributions. Then add the non-essential ones in decreasing order of bound, stopping as soon as the partial score plus the remaining bounds falls to $\theta$ or below.
 4. As the top 10 fills and $\theta$ rises, more terms become non-essential.
 
-Pruning cannot change the top 10 when the bounds are true bounds: a skipped document's score is at most its bound, which is at most $\theta$. Across the 225 queries, the pruned evaluation returned the same top 10, in the same order, as exhaustive scoring for every query. It considered 510 candidate documents per query on average and completed the score of 89. That is 9.2 percent of the documents that term-at-a-time scoring scored in full. The saving grows with collection size. The threshold for the top 10 rises as more good documents are seen, while the number of documents that can beat it stays small.
+Pruning cannot change the top 10 when the bounds are true bounds. A document is skipped, or its scoring abandoned, only when its score so far plus the bounds of the terms not yet added is at most $\theta$. Its full score is at most that sum, so it is at most $\theta$, the score of the tenth document already held. The threshold never falls, so the document could not enter the top 10 later either. A document that ties the tenth score exactly is the one case to watch: the evaluation here visits documents in increasing document number and keeps the earlier of two tied documents, which is the same rule the exhaustive ranking uses to break ties.
 
-Speed is half the story; the other half is what the parameters do to the ranking.
+Across the 225 queries, the pruned evaluation returned the same top 10, in the same order, as exhaustive scoring for every query. It considered 510 candidate documents per query on average and completed the score of 89. That is 9.2 percent of the documents that term-at-a-time scoring scored in full.
+
+On Cranfield the saving grows with the size of the collection. Running the same comparison on the first 175, 350 and 700 abstracts, with every collection statistic recomputed for the smaller collection, gives:
+
+| Abstracts | Scored exhaustively, per query | Scores completed with pruning | Completed, as a share |
+|---|---|---|---|
+| 175 | 127.2 | 44.6 | 35.1% |
+| 350 | 253.2 | 56.8 | 22.4% |
+| 700 | 492.7 | 69.5 | 14.1% |
+| 1,400 | 969.3 | 89.2 | 9.2% |
+
+Each doubling of the collection doubles the exhaustive work and adds only 12 to 20 completed scores. The top 10 was identical to the exhaustive one for all 225 queries at every size. The pattern has a plain reading: the threshold for the top 10 rises as more good documents are seen, while the number of documents that can beat it grows slowly. It is a measurement on nested parts of one small collection, not a law; the size of the saving on other collections depends on their queries and their score distributions.
+
+Speed is half the story. The other half is what the parameters do to the ranking, which the next section measures.
 
 ## The effect of $k_1$ and $b$
 
@@ -178,7 +189,7 @@ Reading the grid row by row and column by column:
 
 Measured by nDCG at 10, the picture is the same: 0.368 at the defaults and 0.380 at the best grid point ($k_1 = 6$, $b = 0.5$). Values are rounded to three decimals. This grid was evaluated on all the queries, so its best point is an optimistic estimate of what tuning would achieve on new queries. The [[comparing-ranking-models|comparison article]] tunes on half the queries and tests on the other half, and finds a gain of 0.003.
 
-Within the plateau, then, the parameters matter little. Does the exact form of the formula matter more?
+Within the plateau, then, the parameters matter little. The next section shows that the exact form of the formula matters even less for effectiveness, with one exception.
 
 ## Variants that share a name
 
@@ -205,9 +216,7 @@ Running the variants on the Cranfield collection, with the setup of [[comparing-
 
 Removing the constant factor changes nothing, as expected. Only the original IDF makes a measurable difference, and it is small. On Cranfield only one term, *flow*, occurs in more than half the documents. Its negative weight penalizes documents about the collection's most common subject. On collections where stop-word removal is light, more terms cross the halfway point and the effect can grow. Counting repeated query terms twice, which matters for 66 of the 225 queries, makes no meaningful difference.
 
-**Check your understanding.** In the Arctic sentences, *arctic* and *climat* each occur in three of the four documents, and *warm* in two. What would the original RSJ IDF do to the query `arctic climate warming`?
-
-It would reverse the ranking. The original IDF of *arctic* and *climat* is $\ln(1.5/3.5) = -0.8473$, and that of *warm* is $\ln(2.5/2.5) = 0$. Every matching document scores below zero: document 3 −0.8169, document 4 −0.9537, and documents 1 and 2 −1.6338 each. The two documents that match every query word come last, and a document matching none would beat all four. A tiny collection makes the effect extreme; Lucene's added 1 prevents it.
+**Example (a negative IDF reverses a ranking).** On the Arctic sentences, the original RSJ IDF reverses the ranking for the query `arctic climate warming`. *Arctic* and *climat* each occur in three of the four documents, and *warm* in two. The original IDF of *arctic* and *climat* is $\ln(1.5/3.5) = -0.8473$, and that of *warm* is $\ln(2.5/2.5) = 0$. Every matching document scores below zero: document 3 −0.8169, document 4 −0.9537, and documents 1 and 2 −1.6338 each. The two documents that match every query word come last, and a document matching none would beat all four. A tiny collection makes the effect extreme; Lucene's added 1 prevents it.
 
 ## Scaling up
 
@@ -219,11 +228,75 @@ The implementation above keeps everything in memory and scores every document th
 
 For research, toolkits such as Anserini (Yang, Fang, and Lin, 2017), built on Lucene, and its Python interface Pyserini provide BM25 with documented settings and published baselines on standard collections. That makes results reproducible.
 
+### The same formula in this site's search
+
+The search box of this site is a working instance of the design above, and each choice in it can be named in this article's terms (`app/search.py`; [[how-this-search-works|How This Search Works]] describes the whole engine).
+
+- **IDF.** It uses the same Lucene form as the class above, $\ln\left(1 + \frac{N - \mathit{df} + 0.5}{\mathit{df} + 0.5}\right)$, with $\mathit{df}$ counted over whole pages.
+- **Term score.** It forms the [[bm25f|BM25F]] pseudo frequency $x = \sum_f w_f\, \mathit{tf}_f / B_f$, with $B_f = 1 - b_f + b_f\, l_f / \bar{l}_f$ for each field, and scores a term as $\mathrm{IDF} \times \frac{x}{k_1 + x}$, with $k_1 = 1.2$ and every $b_f = 0.5$. For a single field of weight 1 this is $\mathrm{IDF} \times \frac{\mathit{tf}}{\mathit{tf} + k_1 B}$, the formula of this article without the constant $(k_1 + 1)$.
+- **Lengths.** Field lengths count stop words, because the index keeps positions for phrase queries and a stop word occupies a position.
+- **Impacts.** At startup the server computes the contribution of every (term, page) pair, rounded to four decimals, and sends the table to the browser. The instant results add those numbers and the title bonus, and a parity test (`tools/search/test_parity.py`) checks that they rank as the server does.
+
+**Example (the single-field case, checked).** Scoring the Arctic sentences with the site's term score, one field of weight 1 and $b = 0.5$, gives 0.6238 for documents 1 and 2, 0.1582 for document 3 and 0.1752 for document 4. The `BM25Index` class with $b = 0.5$ gives 1.3725, 1.3725, 0.3480 and 0.3853. Each is exactly 2.2 times the site's value, the factor $(k_1 + 1)$, so the two rank identically. The script transcribes the site's two lines of scoring code and asserts the ratio.
+
+## Worked problems
+
+These problems are posed on the article's own example, the four Arctic sentences with $k_1 = 1.2$ and $b = 0.75$; the course text's chapter 11 has no exercise on implementing BM25. The script `tools/experiments/cranfield/bm25_impl.py` checks every number.
+
+**Problem 1 (another query).** Score the query `seabirds climate` against the four sentences and rank them.
+
+*Solution.* The query analyzes to *seabird* and *climat*. *Seabird* occurs once each in documents 2 and 4, so its IDF is $\ln(1 + 2.5/2.5) = 0.6931$. *Climat* has IDF 0.3567 and postings in documents 1, 2 and 3. Every frequency is 1, so the frequency factors are those of step 1: 0.9641 for the six-token documents and 1.1256 for document 4.
+
+| Document | From *seabird* | From *climat* | Score |
+|---|---|---|---|
+| 1 | | $0.3567 \times 0.9641 = 0.3439$ | 0.3439 |
+| 2 | $0.6931 \times 0.9641 = 0.6683$ | 0.3439 | 1.0122 |
+| 3 | | 0.3439 | 0.3439 |
+| 4 | $0.6931 \times 1.1256 = 0.7802$ | | 0.7802 |
+
+The ranking is document 2, then 4, then 1 and 3 tied. Document 4 matches one term and beats two documents that also match one, because its term is the rarer one and its length the shorter.
+
+**Problem 2 (two kinds of bound).** Find the best document for `seabirds climate` with a document-at-a-time pass and $k = 1$, first with the bound $(k_1 + 1)\,\mathrm{IDF}$ for each term, then with the exact bound, the largest contribution in the term's postings list. Say which documents each pass scores.
+
+*Solution.* The loose bounds are $2.2 \times 0.6931 = 1.5249$ for *seabird* and $2.2 \times 0.3567 = 0.7847$ for *climat*. The exact bounds are the largest entries of the table in Problem 1: 0.7802 for *seabird* (document 4) and 0.3439 for *climat*.
+
+| Document | Terms | Loose bound | Action | Exact bound | Action | Threshold after |
+|---|---|---|---|---|---|---|
+| 1 | climat | 0.7847 | score: 0.3439 | 0.3439 | score: 0.3439 | 0.3439 |
+| 2 | seabird, climat | 2.3096 | score: 1.0122 | 1.1241 | score: 1.0122 | 1.0122 |
+| 3 | climat | 0.7847 | skip | 0.3439 | skip | 1.0122 |
+| 4 | seabird | 1.5249 | score: 0.7802 | 0.7802 | skip | 1.0122 |
+
+Both passes return document 2. The loose bound scores three documents and skips one. The exact bound scores two and skips two: for document 4 it is 0.7802, which is at most the threshold 1.0122, while the loose bound 1.5249 is not. The loose bound assumes a term could reach its full saturation in some document. The exact bound knows that no document in the list comes close, and that knowledge costs one stored number per term.
+
+**Problem 3 (how fast the frequency factor saturates).** For a six-token document of this collection, compute the frequency factor $\frac{\mathit{tf}\,(k_1 + 1)}{\mathit{tf} + K_d}$ for term frequencies 1, 2, 3 and 10, and express each as a share of its limit.
+
+*Solution.* $K_d = 1.2818$ for a six-token document, and the limit as $\mathit{tf}$ grows is $k_1 + 1 = 2.2$.
+
+| $\mathit{tf}$ | Factor | Share of 2.2 |
+|---|---|---|
+| 1 | $2.2/2.2818 = 0.9641$ | 43.8% |
+| 2 | $4.4/3.2818 = 1.3407$ | 60.9% |
+| 3 | $6.6/4.2818 = 1.5414$ | 70.1% |
+| 10 | $22/11.2818 = 1.9500$ | 88.6% |
+
+The first occurrence earns 44 percent of everything the term can ever contribute, and the second adds 17 points more. This is why the loose bound of Problem 2 is loose for short documents with low counts: it sits at 100 percent.
+
+**Problem 4 (one new document changes every stored number).** A fifth document, *Arctic climate report*, is added. Recompute the IDFs, the normalizers and the scores for the query `arctic climate warming`.
+
+*Solution.* The new document analyzes to *arctic*, *climat*, *report*, three tokens. Now $N = 5$ and the average length is $(6 + 6 + 6 + 4 + 3)/5 = 5.0$.
+
+- *IDFs.* *Arctic* and *climat* now occur in 4 of 5 documents: $\ln(1 + 1.5/4.5) = 0.2877$, down from 0.3567. *Warm* still occurs in 2, but $N$ has grown: $\ln(1 + 3.5/2.5) = 0.8755$, up from 0.6931.
+- *Normalizers.* $K_d = 1.2\,(0.25 + 0.75\,L_d/5)$, which is 1.38 for six tokens (it was 1.2818), 1.02 for four (0.9545) and 0.84 for three. The frequency factors for one occurrence are $2.2/2.38 = 0.9244$, $2.2/2.02 = 1.0891$ and $2.2/1.84 = 1.1957$.
+- *Scores.* Documents 1 and 2: $(0.2877 + 0.2877 + 0.8755) \times 0.9244 = 1.3411$. Document 3: $0.2877 \times 0.9244 = 0.2659$. Document 4: $0.2877 \times 1.0891 = 0.3133$. Document 5: $2 \times 0.2877 \times 1.1957 = 0.6879$.
+
+The ranking is 1 and 2 tied, then 5, 4 and 3. No word of documents 1 to 4 changed, yet every one of their scores did, because $N$, two document frequencies and the average length all moved. An index that stored the old IDFs and normalizers would now be computing a slightly different formula from a freshly built one, which is the inconsistency that systems updating in segments accept.
+
 ## What we have learned
 
-The formula is cheap because almost everything in it can be computed before the query arrives: the IDF in the dictionary, $K_d$ in an array, and three operations per posting. On the Arctic sentences the implementation reproduced the hand calculation exactly. Bounding each term's contribution let a document-at-a-time pass skip two of the four documents; on Cranfield it completed 9.2 percent as many scores as exhaustive scoring, with the same top 10. The parameters sit on a broad plateau, and the variants differ little in effectiveness, though enough to break reproducibility.
+The formula is cheap because almost everything in it can be computed before the query arrives: the IDF in the dictionary, $K_d$ in an array, and three operations per posting. On the Arctic sentences the implementation reproduced the hand calculation exactly. Bounding each term's contribution let a document-at-a-time pass skip two of the four documents; on Cranfield it completed 9.2 percent as many scores as exhaustive scoring, with the same top 10, and the share fell each time the collection doubled. The parameters sit on a broad plateau, and the variants differ little in effectiveness, though enough to break reproducibility.
 
-All of this measured one model against itself. How does it compare with Boolean retrieval, TF-IDF and the BIM on the same collection? [[comparing-ranking-models|Comparing ranking models]] runs all four and tests whether the differences are real.
+All of this measured one model against itself. [[comparing-ranking-models|Comparing ranking models]] runs BM25 against Boolean retrieval, TF-IDF and the BIM on the same collection and tests whether the differences are real.
 
 ## References
 

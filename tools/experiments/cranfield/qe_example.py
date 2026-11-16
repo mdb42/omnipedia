@@ -156,7 +156,7 @@ def compare(name, base, new):
     return {"name": name, "map": round(mean(B_), 5), "improved": imp, "harmed": har, "p": p}
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and "reference" not in __import__("sys").argv:   # `reference`: only the last block
     out = {}
     print("thesaurus: nearest neighbors by cosine over documents (df >= 2)")
     nn = {}
@@ -255,3 +255,88 @@ if __name__ == "__main__":
     d = Path(__file__).resolve().parent / "data"
     d.mkdir(exist_ok=True)
     (d / "qe.json").write_text(json.dumps(out, indent=0), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    print('\n== Reference pass (Nov 2026)')
+    from fractions import Fraction as Fr
+    close = lambda a, b, tol=5e-4: abs(a - b) < tol
+    base = run(bm25)
+
+    # --- term-by-term expansion, the six rows now tabulated in the article ---
+    print("term-by-term expansion (each query term's own nearest neighbors):")
+    expect = {(5, 0.25): ("0.305", 100, 113), (5, 0.5): ("0.305", 96, 120), (10, 0.25): ("0.311", 107, 103),
+              (10, 0.5): ("0.301", 94, 123), (20, 0.25): ("0.308", 106, 109), (20, 0.5): ("0.283", 85, 134)}
+    for (n, w), (m_, imp, har) in expect.items():
+        res = run(lambda qq: bm25_weighted(expanded_query(qq, per_term_terms(qq, max(1, n // 5)), w)))
+        r = compare(f"per-term n={n} ({max(1, n // 5)} per query term) w={w}", base, res)
+        assert f"{r['map']:.3f}" == m_ and (r["improved"], r["harmed"]) == (imp, har)
+
+    # --- RM3: the mixed query model of query 185, and the reduction to query likelihood ---
+    ranking, model, top = rm3(queries["185"], 200, 10, 10, 0.5, return_model=True)
+    tot = sum(v for _, v in top)
+    print(f"query 185: sum of the ten relevance-model probabilities {tot:.4f}")
+    for t in ("panel", "flutter", "studi", "experiment", "buckl"):
+        rmv = dict(top).get(t, 0.0)
+        print(f"   {t:10s} relevance model {rmv:.4f}  share {rmv / tot:.4f}  mixed {model[t]:.4f}")
+        assert close(model[t], 0.5 * (0.25 if t in queries["185"] else 0.0) + 0.5 * rmv / tot, 1e-12)
+    assert f"{tot:.3f}" == "0.176" and close(model["panel"], 0.245) and close(model["flutter"], 0.204)
+    assert close(model["studi"], 0.158) and close(model["experiment"], 0.157) and close(model["buckl"], 0.041)
+    assert close(0.125 + 0.5 * 0.0421 / 0.1758, 0.245) and close(0.125 + 0.5 * 0.0277 / 0.1758, 0.204)
+    assert close(sum(model.values()), 1.0, 1e-12)
+    # (rm3 also gives a score to documents that contain only a zero-weight relevance-model term, which
+    #  ql_dirichlet never considers; that candidate-set difference, not the model, is why a few queries differ)
+    same = sum(rm3(queries[x], 200, 10, 10, 1.0)[:100] == ql_dirichlet(queries[x], 200)[:100] for x in qids)
+    print(f"RM3 with original weight 1 gives the query-likelihood top 100 for {same} of {len(qids)} queries")
+    assert rm3(queries["185"], 200, 10, 10, 1.0)[:100] == ql_dirichlet(queries["185"], 200)[:100]
+    has_q = lambda x, d_: any(d_ in postings[t] for t in queries[x] if t in postings)
+    same_f = sum([d_ for d_ in rm3(queries[x], 200, 10, 10, 1.0) if has_q(x, d_)][:100] == ql_dirichlet(queries[x], 200)[:100]
+                 for x in qids)
+    print(f"   restricted to documents that contain a query term: {same_f} of {len(qids)}")
+    assert same_f == len(qids)
+
+    print("\nWorked problems")
+    # 1. Exercise 9.7: C = A A^T for a Boolean term-document matrix (the four Arctic sentences)
+    occ = {"arctic": {1, 2, 4}, "climat": {1, 2, 3}, "seabird": {2, 4}, "warm": {1, 2}}
+    names = sorted(occ)
+    Ab = np.array([[1 if d in occ[t] else 0 for d in (1, 2, 3, 4)] for t in names])
+    Cb = Ab @ Ab.T
+    print("1. A =", Ab.tolist(), " C = A A^T =", Cb.tolist())
+    assert Cb.tolist() == [[3, 2, 2, 2], [2, 3, 1, 2], [2, 1, 2, 1], [2, 2, 1, 2]]
+    for i, t in enumerate(names):
+        for j, v in enumerate(names):
+            assert Cb[i, j] == len(occ[t] & occ[v])
+    # with rows normalized to length 1 the same product gives cosines
+    An = Ab / np.linalg.norm(Ab, axis=1, keepdims=True)
+    Cn = An @ An.T
+    print("   normalized: arctic-climat", round(float(Cn[0, 1]), 4), " arctic-warm", round(float(Cn[0, 3]), 4),
+          " climat-seabird", round(float(Cn[1, 2]), 4))
+    assert close(Cn[0, 1], 2 / 3, 1e-12) and close(Cn[0, 3], 2 / math.sqrt(6), 1e-12) and close(Cn[1, 2], 1 / math.sqrt(6), 1e-12)
+    assert close(2 / math.sqrt(6), 0.8165, 5e-5) and close(1 / math.sqrt(6), 0.4082, 5e-5)
+
+    # 2. a relevance model by hand: two documents, query "revenue down", Jelinek-Mercer with lambda = 1/2
+    d1 = "xyzzy reports a profit but revenue is down".split()
+    d2 = "quorus narrows quarter loss but revenue decreases further".split()
+    coll = d1 + d2
+    def pj(w, d):
+        return Fr(1, 2) * Fr(d.count(w), len(d)) + Fr(1, 2) * Fr(coll.count(w), len(coll))
+    qd = ["revenue", "down"]
+    like = {1: pj("revenue", d1) * pj("down", d1), 2: pj("revenue", d2) * pj("down", d2)}
+    wts = {k: v / sum(like.values()) for k, v in like.items()}
+    rm = {w: wts[1] * pj(w, d1) + wts[2] * pj(w, d2) for w in sorted(set(coll))}
+    print("2. P(q|d1), P(q|d2):", like[1], like[2], " weights", wts[1], wts[2])
+    print("   relevance model:", {w: str(v) for w, v in sorted(rm.items(), key=lambda x: (-x[1], x[0]))})
+    assert like == {1: Fr(3, 256), 2: Fr(1, 256)} and wts == {1: Fr(3, 4), 2: Fr(1, 4)}
+    assert rm["revenue"] == Fr(1, 8) and rm["but"] == Fr(1, 8) and rm["down"] == Fr(5, 64) and rm["profit"] == Fr(5, 64)
+    assert rm["loss"] == Fr(3, 64) and sum(rm.values()) == 1
+    assert pj("down", d1) == Fr(3, 32) and pj("down", d2) == Fr(1, 32) and pj("revenue", d1) == Fr(1, 8)
+    # RM3 with alpha = 1/2 and the model truncated to its 2 most probable words (no tie at the cut)
+    top2 = sorted(rm.items(), key=lambda x: (-x[1], x[0]))[:2]
+    s2 = sum(v for _, v in top2)
+    mix = {w: Fr(1, 2) * Fr(qd.count(w), len(qd)) for w in qd}
+    for w, v in top2:
+        mix[w] = mix.get(w, 0) + Fr(1, 2) * v / s2
+    print("   top 2:", [(w, str(v)) for w, v in top2], " sum", s2, " RM3 model:", {w: str(v) for w, v in mix.items()})
+    assert [w for w, _ in top2] == ["but", "revenue"] and s2 == Fr(1, 4)
+    assert mix == {"revenue": Fr(1, 2), "down": Fr(1, 4), "but": Fr(1, 4)} and sum(mix.values()) == 1
+    assert sorted(rm.values(), reverse=True)[2] == Fr(5, 64) and list(rm.values()).count(Fr(5, 64)) == 6

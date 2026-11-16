@@ -1,15 +1,15 @@
 ---
 title: BM25F
-summary: Extending BM25 to documents with fields such as title, body, and anchor text. Why adding separate per-field BM25 scores breaks term frequency saturation, how BM25F combines weighted, length-normalized field frequencies before saturating, a worked comparison, BM25F traced on this site's own search index, and how the field weights are chosen.
+summary: Extending BM25 to documents with fields such as title, body, and anchor text. Why adding separate per-field BM25 scores breaks term frequency saturation, how BM25F combines weighted, length-normalized field frequencies before saturating, a worked comparison, a proof that no weighting of summed field scores ranks like BM25F, BM25F traced on this site's own search index, and how the field weights are chosen. Worked problems on pseudo frequencies, the copied-document reading of the simple version and the rescaling of k1.
 tags: information retrieval, probabilistic models, BM25, fields, ranking
 topic: probabilistic-retrieval
 ---
 
-Every Cranfield abstract has a title as well as a text. Abstract 390, the theoretical paper that [[okapi-bm25|BM25]] ranked fourth for query 185, is titled *some panel-flutter studies using piston theory*. The Cranfield experiments in this topic run title and text together as one bag of words, so a *panel* in that title counts exactly like a *panel* in the text. Yet an author chooses a title to say what the document is about, so a query word there is stronger evidence. [[zones-and-weighted-zone-scoring|Weighted zone scoring]] applies that idea to Boolean matches. How should BM25, with its saturating curve, give a title word more weight?
+Every Cranfield abstract has a title as well as a text. Abstract 390, the theoretical paper that [[okapi-bm25|BM25]] ranked fourth for query 185, is titled *some panel-flutter studies using piston theory*. The Cranfield experiments in this topic run title and text together as one bag of words, so a *panel* in that title counts exactly like a *panel* in the text. Yet an author chooses a title to say what the document is about, so a query word there is stronger evidence. [[zones-and-weighted-zone-scoring|Weighted zone scoring]] applies that idea to Boolean matches. This article shows how BM25, with its saturating curve, can give a title word more weight without losing the saturation.
 
 The obvious answer is to compute a BM25 score for each field separately and add the scores with weights. Robertson, Zaragoza, and Taylor (2004) showed that this approach is subtly wrong. They proposed **BM25F**, which combines the fields before the term frequency saturation rather than after. BM25F became the standard way to rank structured documents with BM25, and it was central to strong web search results at TREC.
 
-Here is the route. First we see what goes wrong when field scores are added, both in numbers and in the terms of the 2-Poisson model. Then we derive the BM25F formula and check that it reduces to BM25. Next we work a small two-field example by hand. Finally we trace BM25F on a real fielded index, the search box of this site, and see where it and per-field summing disagree. The article assumes [[okapi-bm25|Okapi BM25]]; the site's implementation is described in full in [[how-this-search-works|How This Search Works]].
+Here is the route. First we see what goes wrong when field scores are added, both in numbers and in the terms of the 2-Poisson model. Then we derive the BM25F formula in its two published versions and check that it reduces to BM25. Next we work a small two-field example by hand and prove from it that no choice of weights makes a sum of field scores rank like BM25F. Finally we trace BM25F on a real fielded index, the search box of this site, and see where it and per-field summing disagree. The article assumes [[okapi-bm25|Okapi BM25]]; the site's implementation is described in full in [[how-this-search-works|How This Search Works]].
 
 ## The problem with adding field scores
 
@@ -34,9 +34,7 @@ Robertson and Zaragoza (2009, sec. 3.6.1) call this "a little unreasonable". A b
 
 The difference shows clearly if we ask what a single title occurrence is worth in body occurrences. Take the two-field setting above, with IDF 2.0 and every field of average length.
 
-**Check your understanding.** Under per-field summing, one title occurrence scores $3 \times 2.0 \times \frac{1 \times 2.2}{1 + 1.2} = 6.0$. How many body occurrences does it take to score as much?
-
-No number does. The body's score approaches $2.0 \times 2.2 = 4.4$ as its frequency grows without limit (4.348 at 100 occurrences). So under summing, one word in the title outweighs any amount of body text, a ratio no one chose.
+**Example (one title word against any amount of body text).** Under per-field summing, no number of body occurrences scores as much as one title occurrence. The title occurrence scores $3 \times 2.0 \times \frac{1 \times 2.2}{1 + 1.2} = 6.0$. The body's score is $2.0 \times \frac{2.2\,n}{n + 1.2}$ for $n$ occurrences, which is below $2.0 \times 2.2 = 4.4$ for every $n$ and approaches 4.4 as $n$ grows without limit (4.348 at 100 occurrences). So under summing, one word in the title outweighs any amount of body text, a ratio no one chose.
 
 - **BM25F.** One title occurrence adds 3 to the pseudo frequency, so it scores exactly what three body occurrences score, $2.0 \times \frac{3 \times 2.2}{3 + 1.2} = 3.143$. The weight 3 means what it says.
 - **A second title occurrence.** On top of the first, it adds 2.250 under summing, more than the first body occurrence (2.000), because the title's curve is multiplied by 3. Under BM25F it adds 0.524, since the shared curve is already flattening.
@@ -64,7 +62,17 @@ The score then applies the saturation once:
 
 $$\mathrm{BM25F}(d, q) = \sum_{t \in q} \mathrm{IDF}(t)\, \frac{\widetilde{\mathit{tf}}_{t,d}\,(k_1 + 1)}{\widetilde{\mathit{tf}}_{t,d} + k_1}.$$
 
-Length normalization has moved inside the field sum, so each field is normalized by its own typical length. A long body and a long title are long in different senses, and a single document-level length would conflate them. The original 2004 proposal normalized by a single document length, the weighted sum of the field lengths. The per-field form shown here was used by Zaragoza and colleagues (2004) at TREC. It is also the version given by Robertson and Zaragoza (2009). They omit the $(k_1 + 1)$ factor, which only rescales scores and does not change the ranking.
+Length normalization has moved inside the field sum, so each field is normalized by its own typical length. A long body and a long title are long in different senses, and a single document-level length would conflate them. This per-field form was used by Zaragoza and colleagues (2004) at TREC, and Robertson and Zaragoza (2009, eqs. 3.19 to 3.21) give it as BM25F. They write the weight as $v_s$ and the field (a *stream*) as $s$, and they omit the $(k_1 + 1)$ factor, which multiplies every score by the same constant and so does not change the ranking.
+
+**The simple version.** The original proposal (Robertson, Zaragoza, and Taylor, 2004) normalized by a single document length. Robertson and Zaragoza (2009, eqs. 3.16 to 3.18) call it the simple BM25F. It forms a weighted term frequency and a weighted document length,
+
+$$\mathit{tf}'_{t,d} = \sum_f w_f\, \mathit{tf}_{t,f,d}, \qquad L'_d = \sum_f w_f\, l_{f,d}, \qquad L'_{\mathrm{avg}} = \text{the average of } L'_d \text{ over the collection},$$
+
+and applies ordinary BM25 to them with one $b$:
+
+$$\mathrm{IDF}(t)\, \frac{\mathit{tf}'_{t,d}}{\mathit{tf}'_{t,d} + k_1\left(1 - b + b\, L'_d / L'_{\mathrm{avg}}\right)}.$$
+
+Both versions do the same two things in the same order. They add the fields' weighted frequencies into one number per term, and only then apply the saturation, once. They differ only in where the length normalization sits: on the whole document in the simple version, on each field in the other.
 
 ### Checking that it reduces to BM25
 
@@ -76,7 +84,7 @@ $$\mathrm{IDF}(t)\,\frac{(\mathit{tf}/B_d)(k_1 + 1)}{\mathit{tf}/B_d + k_1} = \m
 
 after multiplying the numerator and denominator by $B_d$. Since $k_1 B_d = k_1\left(1 - b + b\,L_d/L_{\mathrm{avg}}\right)$, this is exactly BM25. Dividing the frequency by $B_d$ before saturating is the same as scaling $k_1$ by $B_d$ inside the saturation, which is how the BM25 article writes it.
 
-**Integer weights, one shared $b$.** In the simpler 2004 version, the pseudo frequency is $\sum_f w_f\, \mathit{tf}_{t,f,d}$ and the document length is the weighted sum $\sum_f w_f\, l_{f,d}$ (Robertson and Zaragoza, 2009, eqs. 3.16 to 3.18). If the weights are integers, this is ordinary BM25 applied to a document in which each field's text has been copied $w_f$ times. The copies multiply both the term's count and the document's length. With per-field $b_f$, as in the formula above, the copying picture no longer holds exactly. But the weights still count occurrences, since each field's frequency is first scaled by its own normalizer and then multiplied by $w_f$.
+**Integer weights, one shared $b$.** If the weights of the simple version are integers, it is ordinary BM25 applied to a document in which each field's text has been copied $w_f$ times (Robertson and Zaragoza, 2009, sec. 3.6.4). The reason is a count. In the copied document, term $t$ occurs $\sum_f w_f\, \mathit{tf}_{t,f,d}$ times, which is $\mathit{tf}'_{t,d}$. The copied document has $\sum_f w_f\, l_{f,d}$ tokens, which is $L'_d$, and the average of that over the collection is $L'_{\mathrm{avg}}$. BM25 on the copied collection therefore computes exactly the simple formula; the worked problems check one case. With per-field $b_f$, the copying picture no longer holds exactly. But the weights still count occurrences, since each field's frequency is first scaled by its own normalizer and then multiplied by $w_f$.
 
 ### The IDF
 
@@ -88,9 +96,7 @@ With the formula in hand, we can put the two methods side by side on a few docum
 
 Take two fields: title, with weight 3 and $b = 0.5$, and body, with weight 1 and $b = 0.75$. Let $k_1 = 1.2$ and take a term with IDF 2.0. Three documents contain the term. All their fields are of average length except Z's body, which is twice the average.
 
-**Check your understanding.** Document X has one title occurrence and one body occurrence. Document Y has four body occurrences and none in the title. Which scores higher under BM25F, and which under per-field summing?
-
-Under BM25F they tie. A title occurrence is worth three body occurrences, as the weights say, so both have a pseudo frequency of 4 and score 3.385. Under per-field summing X scores 8.000, more than twice Y's 3.385. Its single title occurrence and single body occurrence each receive the steep first step of a separate saturation curve.
+**Example (a tie under BM25F, a factor of two under summing).** Document X has one title occurrence and one body occurrence. Document Y has four body occurrences and none in the title. Under BM25F they tie. A title occurrence is worth three body occurrences, as the weights say, so both have a pseudo frequency of 4 and score 3.385. Under per-field summing X scores 8.000, more than twice Y's 3.385. Its single title occurrence and single body occurrence each receive the steep first step of a separate saturation curve.
 
 | Document | Title occurrences | Body occurrences | Sum of field scores | Pseudo tf | BM25F |
 |---|---|---|---|---|---|
@@ -106,6 +112,29 @@ The intermediate values, rounded to three decimals, are:
 - **X under BM25F.** Pseudo frequency $3 \times 1/1 + 1 \times 1/1 = 4$. Score $2.0 \times \frac{4 \times 2.2}{4 + 1.2} = 3.385$.
 - **Y.** One field only, so both methods give $2.0 \times \frac{4 \times 2.2}{4 + 1.2} = 3.385$. When all the evidence is in one field, summing and BM25F agree.
 - **Z.** The body normalizer is $B = 0.25 + 0.75 \times 2 = 1.75$, so the body contributes $4/1.75 = 2.286$ to the pseudo frequency, which is $3 + 2.286 = 5.286$, and BM25F gives $2.0 \times \frac{5.286 \times 2.2}{5.286 + 1.2} = 3.586$. Summing gives the title's 6.000 plus the body's $2.0 \times \frac{4 \times 2.2}{4 + 1.2 \times 1.75} = 2.885$, for 8.885.
+
+### No choice of weights repairs the sum
+
+The comparison used the same weights, 3 and 1, in both methods. A sum of field scores might still be made to rank like BM25F with other weights. It cannot, and three documents are enough to prove it.
+
+Here is the idea in one sentence: BM25F says that X and Y are equally good and that a document with two title occurrences is better than both, and no pair of weights on the two field scores can say both things at once.
+
+**The formal version.** Let a sum of field scores be $a\, s(\mathit{tf}_{\text{title}}) + c\, s(\mathit{tf}_{\text{body}})$ with any weights $a, c \ge 0$, not both zero, where $s(x) = 2.0 \times \frac{2.2\,x}{x + 1.2}$ is one field's BM25 score for this term at average length. The values needed are $s(1) = 2.000$, $s(2) = 2.750$ and $s(4) = 3.385$. Add a third document W with two title occurrences and none in the body, all fields of average length. Under BM25F, with weights 3 and 1:
+
+| Document | Title occurrences | Body occurrences | Pseudo tf | BM25F |
+|---|---|---|---|---|
+| W | 2 | 0 | 6 | $2.0 \times \frac{6 \times 2.2}{6 + 1.2} = 3.667$ |
+| X | 1 | 1 | 4 | 3.385 |
+| Y | 0 | 4 | 4 | 3.385 |
+
+So BM25F ranks W above X, and Y level with X. For the sum to agree, two conditions must hold.
+
+1. *Y is not below X.* That is $c\, s(4) \ge a\, s(1) + c\, s(1)$, or $a \le \frac{s(4) - s(1)}{s(1)}\, c = 0.692\, c$.
+2. *W is above X.* That is $a\, s(2) > a\, s(1) + c\, s(1)$, or $a > \frac{s(1)}{s(2) - s(1)}\, c = 2.667\, c$.
+
+The first needs $a \le 0.692\,c$ and the second needs $a > 2.667\,c$. If $c > 0$ these contradict each other. If $c = 0$ the first forces $a \le 0$, so both weights are zero, which was excluded. No weights satisfy both, so no weighted sum of the two field scores orders W, X and Y as BM25F does. The script also searches every pair of weights from 0 to 20 in steps of 0.01 and finds none.
+
+The same conclusion can be read from one number. Write $F(i, j)$ for the score of a document with $i$ title and $j$ body occurrences. For any function of the form $g(i) + h(j)$, the *mixed difference* $F(1,1) - F(1,0) - F(0,1) + F(0,0)$ is zero, because $g$ and $h$ each appear once with each sign. For BM25F it is $3.385 - 3.143 - 2.000 + 0 = -1.758$. The second occurrence, in whichever field it falls, is worth less because of the first, and a sum of separate field scores has no term through which one field's count can affect the other's contribution. The counterexample above shows more than this, since it concerns the ranking and not only the score values.
 
 ## BM25F on this site
 
@@ -132,9 +161,7 @@ $$\mathrm{IDF}(t)\,\frac{\widetilde{\mathit{tf}}_{t,d}}{k_1 + \widetilde{\mathit
 
 which is at most the IDF itself.
 
-**Check your understanding.** The title weight of 12 looks large next to the body's 1. For a title of average length, roughly what fraction of a term's maximum score does a single title occurrence earn on its own?
-
-About 91 percent. A title of average length (3.8 tokens) has $B = 1$, so one occurrence there adds 12 to the pseudo frequency, and the saturation factor is $12/13.2 = 0.91$. A single title word nearly saturates the term, which is what a known-item search wants.
+**Example (what a title weight of 12 buys).** A single occurrence in a title of average length earns about 91 percent of a term's maximum score on its own. The title weight of 12 looks large next to the body's 1, and this is its effect: a title of average length (3.8 tokens) has $B = 1$, so one occurrence there adds 12 to the pseudo frequency, and the saturation factor is $12/13.2 = 0.91$. A single title word nearly saturates the term, which is what a known-item search wants.
 
 Robertson and Zaragoza (2009, eq. 5.1) suggest scaling $k_1$ when fields are weighted, since the weights inflate the pseudo frequencies. The factor is the ratio of weighted to unweighted average document length. Here the ratio is $\frac{12 \times 3.8 + 54.9 + 4 \times 29.1 + 2{,}117.2}{3.8 + 54.9 + 29.1 + 2{,}117.2} = 1.06$ (rounded), because the body dominates both sums. So the suggested $k_1$ would be about 1.27, close to the 1.2 the tuning chose.
 
@@ -149,9 +176,11 @@ For the query *pagerank*, the term occurs in 9 of the 152 articles (one of them 
 | headings | 2 | 102 | 2.25 | 3.55 |
 | body | 48 | 5,445 | 1.79 | 26.88 |
 
-The pseudo frequency is about 52.1 and the saturation factor $52.1/(1.2 + 52.1) = 0.977$. The term score is $2.779 \times 0.977 = 2.72$, close to the ceiling of 2.78. Per-field summing would instead give each field its own factor, $w_f$ times $x/(1.2 + x)$ for that field's normalized frequency $x$, and add them. That gives a score of 28.3, ten times the ceiling that BM25F respects.
+The table's inputs are rounded and its last column is not: the column was computed from the unrounded lengths and averages. The title row shows the difference. With the average title length rounded to 3.8, $B_f = 0.632$ and $12/0.632 = 19.00$. The unrounded average was a little above 3.8. A value of 19.04 is what a total of 583 or 584 title tokens over the 152 articles gives (an average of 3.84 either way, and $B_f = 0.630$); neighboring totals give 19.03 or 19.05.
 
-For a one-word query the inflation hardly matters. Every article is inflated by the same rule, and both methods put *PageRank* first. It matters when a query has several words and the inflation favors whichever word happens to appear in many fields. Does that happen on real queries?
+The pseudo frequency is the sum of the last column, $19.04 + 2.60 + 3.55 + 26.88 = 52.07$, about 52.1, and the saturation factor is $52.1/(1.2 + 52.1) = 0.977$. The term score is $2.779 \times 0.977 = 2.72$, close to the ceiling of 2.78. Per-field summing would instead give each field its own factor, $w_f$ times $x/(1.2 + x)$ for that field's normalized frequency $x$, and add them. That gives a score of 28.3, ten times the ceiling that BM25F respects.
+
+For a one-word query the inflation hardly matters. Every article is inflated by the same rule, and both methods put *PageRank* first. It matters when a query has several words and the inflation favors whichever word happens to appear in many fields. The next section shows that happening on one of the site's real queries.
 
 ### Where the two methods disagree
 
@@ -184,7 +213,7 @@ BM25F combines fields before saturating, but it still adds up over query terms. 
 
 ## Choosing the weights
 
-The site's weights came from a grid search on known-item queries. How are they chosen in general? BM25F has more parameters than BM25: a weight and a length normalization parameter for every field, plus $k_1$. They are tuned on queries with relevance judgments. The usual method optimizes a measure such as [[ndcg|nDCG]] over a grid, or with coordinate search, one parameter at a time.
+The site's weights came from a grid search on known-item queries. In general the weights are chosen the same way, by tuning on judged queries, with more to tune. BM25F has more parameters than BM25: a weight and a length normalization parameter for every field, plus $k_1$. They are tuned on queries with relevance judgments. The usual method optimizes a measure such as [[ndcg|nDCG]] over a grid, or with coordinate search, one parameter at a time.
 
 Typical findings give high weights to the title and to anchor text, which are short and written to describe the page, and lower weights to the body. Anchor text is aggregated from all links pointing to a page, so its length varies enormously. Fields of such different lengths were the reason for giving each field its own $b$ (Zaragoza et al., 2004).
 
@@ -205,16 +234,45 @@ The number of parameters makes overfitting a real risk. The [[test-collections|t
 
 ## Where BM25F is used
 
-BM25F was used in strong submissions to TREC web search tracks in the mid-2000s (Zaragoza et al., 2004). The idea of combining field frequencies before saturating has carried into production search libraries. Elasticsearch, for example, offers a query type that searches several fields as if they were one combined field, in the spirit of BM25F. In systems that use [[learning-to-rank|learning to rank]], BM25F scores, or per-field BM25 scores, are common features, so that a learned model can decide how much each field should count.
+BM25F was used in strong submissions to TREC web search tracks in the mid-2000s (Zaragoza et al., 2004). The idea of combining field frequencies before saturating has carried into production search libraries. Elasticsearch, for example, offers a `combined_fields` query that searches several text fields as if their contents had been indexed into one combined field. Its documentation says that the scoring is based on the simple BM25F formula of Robertson and Zaragoza (2009), and adds that the scores do not obey the BM25F model perfectly (Elastic, n.d.). In systems that use [[learning-to-rank|learning to rank]], BM25F scores, or per-field BM25 scores, are common features, so that a learned model can decide how much each field should count.
+
+## Worked problems
+
+These problems are posed on the article's two-field example (title weight 3 with $b = 0.5$, body weight 1 with $b = 0.75$, $k_1 = 1.2$, IDF 2.0); the course text has no exercises on BM25F. The script `tools/experiments/search/bm25f_example.py` checks every number.
+
+**Problem 1 (a long title and a short body).** A document has the term twice in a title that is 1.5 times the average title length, and three times in a body that is half the average body length. Find its pseudo frequency, its BM25F score, and the sum of its per-field scores.
+
+*Solution.* The normalizers are $B_{\text{title}} = 0.5 + 0.5 \times 1.5 = 1.25$ and $B_{\text{body}} = 0.25 + 0.75 \times 0.5 = 0.625$. The title contributes $3 \times 2/1.25 = 4.8$ and the body $1 \times 3/0.625 = 4.8$, so the pseudo frequency is 9.6. Then
+
+$$\mathrm{BM25F} = 2.0 \times \frac{9.6 \times 2.2}{9.6 + 1.2} = 2.0 \times 1.9556 = 3.911.$$
+
+For the sum, the title's normalized frequency is $2/1.25 = 1.6$ and its score is $3 \times 2.0 \times \frac{1.6 \times 2.2}{1.6 + 1.2} = 7.543$. The body's normalized frequency is 4.8 and its score is $2.0 \times \frac{4.8 \times 2.2}{4.8 + 1.2} = 3.520$. The sum is 11.063, about 2.8 times the BM25F score and 2.5 times the ceiling of 4.4 that a single saturation allows.
+
+**Problem 2 (the simple version is BM25 on a copied document).** Use the simple version with weights 3 and 1 and one $b = 0.75$, without the $(k_1 + 1)$ factor. A document has a 4-token title containing the term once and a 96-token body containing it twice. Across the collection the average title has 5 tokens and the average body 120. Compute the simple BM25F score, and check that BM25 gives the same score to the document obtained by writing the title three times before the body.
+
+*Solution.* The weighted frequency is $3 \times 1 + 2 = 5$, the weighted length $3 \times 4 + 96 = 108$, and the weighted average length $3 \times 5 + 120 = 135$. The normalizer is $0.25 + 0.75 \times 108/135 = 0.85$, and the score is
+
+$$2.0 \times \frac{5}{5 + 1.2 \times 0.85} = \frac{10}{6.02} = 1.661.$$
+
+The copied document has $3 \times 4 + 96 = 108$ tokens, of which $3 \times 1 + 2 = 5$ are the term. Every document of the copied collection gains two extra titles, so its average length is $3 \times 5 + 120 = 135$. BM25 therefore sees the same three numbers, 5, 108 and 135, and returns the same 1.661. The script builds the copied token list and confirms that the two scores are equal.
+
+**Problem 3 (rescaling $k_1$).** For the collection of Problem 2, find the $k_1$ that Robertson and Zaragoza's rule (2009, eq. 5.1) suggests for weights 3 and 1 when plain BM25 uses $k_1 = 1.2$.
+
+*Solution.* The rule multiplies $k_1$ by the ratio of the weighted to the unweighted average document length. That ratio is $\frac{3 \times 5 + 120}{5 + 120} = \frac{135}{125} = 1.08$, so the suggested value is $1.2 \times 1.08 = 1.296$. The change is small because the body, whose weight is 1, holds most of the tokens. A weight of 3 on a field that held most of the tokens would nearly triple $k_1$.
+
+**Problem 4 (a short title).** A term occurs once in a title that is half the average title length and nowhere else. Find how many body occurrences it is worth in a body of average length, and how many in a body of twice the average length.
+
+*Solution.* The title's normalizer is $B_{\text{title}} = 0.5 + 0.5 \times 0.5 = 0.75$, so the occurrence adds $3 \times 1/0.75 = 4$ to the pseudo frequency. A body of average length has $B_{\text{body}} = 1$, so four body occurrences add the same 4. A body of twice the average length has $B_{\text{body}} = 0.25 + 0.75 \times 2 = 1.75$, and $n$ occurrences add $n/1.75$, which equals 4 when $n = 7$. Both documents then score $2.0 \times \frac{4 \times 2.2}{4 + 1.2} = 3.385$, the score of X and Y above. A short title raises the worth of its words, and a long body lowers the worth of its own.
 
 ## What we have learned
 
-Fields carry evidence of different strength, but they are evidence about one question: whether the document is about the term. Adding a BM25 score per field answers that question once per field, so a term spread across fields escapes saturation. On this site's snapshot that let *web* swell to ten times its BM25F contribution. BM25F instead converts each field's occurrences into weighted, length-normalized counts, adds them, and saturates once. A weight then means what it says: a title weight of 3 makes one title occurrence worth three body occurrences.
+Fields carry evidence of different strength, but they are evidence about one question: whether the document is about the term. Adding a BM25 score per field answers that question once per field, so a term spread across fields escapes saturation. On this site's snapshot that let *web* swell to ten times its BM25F contribution. BM25F instead converts each field's occurrences into weighted, length-normalized counts, adds them, and saturates once. A weight then means what it says: a title weight of 3 makes one title occurrence worth three body occurrences. No reweighting of the summed field scores can reproduce that, as documents W, X and Y showed.
 
-BM25 and BM25F both treat a query as a flat list of terms. A searcher may mean something more structured: *panel* and *flutter* together, *experimental* insisted on, one concept counting twice as much as another. [[inference-network-model|Bayesian inference networks]] represent that structure explicitly, and they rank query 185 with it.
+BM25 and BM25F both treat a query as a flat list of terms. A searcher may mean something more structured: *panel* and *flutter* together, *experimental* insisted on, one concept counting twice as much as another. [[inference-network-model|Bayesian inference networks]] represent that structure explicitly, and they rank query 185 with it. [[term-dependence-models|Term dependence models]] take up the first of those cases, query words that should occur near each other.
 
 ## References
 
+- Elastic (n.d.). *Combined fields query*. Elasticsearch Guide. elastic.co/guide/en/elasticsearch/reference/current/query-dsl-combined-fields-query.html (accessed November 2026).
 - Robertson, S., Zaragoza, H., and Taylor, M. (2004). Simple BM25 extension to multiple weighted fields. In *Proceedings of CIKM 2004*, 42–49.
 - Robertson, S., and Zaragoza, H. (2009). The probabilistic relevance framework: BM25 and beyond. *Foundations and Trends in Information Retrieval*, 3(4), 333–389.
 - Zaragoza, H., Craswell, N., Taylor, M., Saria, S., and Robertson, S. (2004). Microsoft Cambridge at TREC-13: Web and HARD tracks. In *Proceedings of the Thirteenth Text REtrieval Conference (TREC 2004)*.
