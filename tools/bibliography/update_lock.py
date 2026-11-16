@@ -13,7 +13,6 @@ or rewritten) is refused: add an alias for it to overrides.json first
 ("aliases": {"old-id": "current-id"}), so its URL keeps working.
 """
 import argparse
-import importlib.util
 import sys
 from pathlib import Path
 
@@ -21,11 +20,12 @@ REPO = Path(__file__).resolve().parents[2]
 
 
 def load_app_module(name):
-    """app/<name>.py as a module, without importing the `app` package (which builds the site)."""
-    spec = importlib.util.spec_from_file_location(f'omnipedia_app_{name}', REPO / 'app' / f'{name}.py')
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    """app/<name>.py as a module, without importing the `app` package (which builds the site). The modules
+    use relative imports (app/wiki.py: `from . import render_cache`), so they are loaded through the
+    stand-in package of tools/analysis/corpus.py, not as lone files."""
+    sys.path.insert(0, str(REPO))
+    from tools.analysis.corpus import load_app_module as load
+    return load(name)
 
 
 def build():
