@@ -6,11 +6,11 @@ type: topic
 course: mth-532
 ---
 
-The earlier units built many rings and kept finding the same ring twice. The complex numbers reappeared as $\mathbb{R}[x]/(x^2 + 1)$. The field with nine elements was built from $\mathbb{Z}_3[i]$ and twice more from polynomials over $\mathbb{Z}_3$. And the [[subrings-and-direct-products|direct product]] $\mathbb{Z}_3 \times \mathbb{Z}_7$ behaved, element for element, like $\mathbb{Z}_{21}$. When are two rings "the same ring under different names", and what does knowing it buy us?
+The earlier units built many rings and kept finding the same ring twice. The complex numbers reappeared as $\mathbb{R}[x]/(x^2 + 1)$. The field with nine elements was built from $\mathbb{Z}_3[i]$ and twice more from polynomials over $\mathbb{Z}_3$. And the [[subrings-and-direct-products|direct product]] $\mathbb{Z}_3 \times \mathbb{Z}_7$ behaved, element for element, like $\mathbb{Z}_{21}$. In each case two rings were "the same ring under different names".
 
 This unit makes the phrase precise. A **homomorphism** is a function between rings that respects addition and multiplication. An **isomorphism** is a homomorphism that is also a one-to-one correspondence. Isomorphic rings share every property that can be stated in terms of their operations. So a result proved for one ring holds for the other, and a single differing property, such as the number of units, proves that two rings are not isomorphic.
 
-The unit has two steps.
+The unit has two steps. Each article closes with a worked problem from the course's assignments, solved completely.
 
 1. First, the definitions and the tools. Homomorphisms send 0 to 0 and negatives to negatives, but not always 1 to 1. Isomorphisms preserve units, zero divisors and the characteristic, which is enough to tell apart three rings with nine elements.
 2. Then, the leading example. The **Chinese remainder theorem** says that when $m$ and $n$ are relatively prime, sending a number modulo $mn$ to its pair of remainders is an isomorphism $\mathbb{Z}_{mn} \cong \mathbb{Z}_m \times \mathbb{Z}_n$. Arithmetic modulo 45 is arithmetic modulo 5 and modulo 9 carried out side by side.
@@ -27,8 +27,8 @@ The unit covers §3.3 of the course text (Hungerford, 2014), with the Chinese re
 
 ## Articles
 
-- [[ring-homomorphisms|Ring Homomorphisms and Isomorphisms]]: what exactly is a map that respects both operations, and what does it preserve? The article opens with two rings of four elements that are one ring. It gives examples (reduction and change of modulus, evaluation, the Eisenstein integers onto $\mathbb{Z}_7$ by $\omega \mapsto 2$, the Frobenius map and conjugation in $\mathbb{Z}_3[i]$) and maps that respect only one operation (determinant, transpose). It proves the first properties of homomorphisms, shows what happens to the identity and to units, and derives the characteristic of a ring from the homomorphisms out of $\mathbb{Z}$. It closes with composites and inverses, the properties isomorphisms preserve, three rings with nine elements that are pairwise not isomorphic, and the dual numbers $\mathbb{R}[x]/(x^2)$ as a ring of matrices.
-- [[chinese-remainder-theorem|The Chinese Remainder Theorem]]: why does Sunzi's recipe for remainders always work, and what does it say about rings? The article solves two congruences through Bezout's identity and handles moduli with a common factor. It proves the isomorphism $\mathbb{Z}_{mn} \cong \mathbb{Z}_m \times \mathbb{Z}_n$ and why it fails when $\gcd(m, n) > 1$. It then finds idempotents, computes a power and a product through the isomorphism, counts square roots of 1, and recombines RSA decryption in the form of the PKCS #1 standard. It closes with Euler's $\varphi$ as a product, any number of moduli, and the theorem for polynomials as Lagrange interpolation.
+- [[ring-homomorphisms|Ring Homomorphisms and Isomorphisms]]: the maps that respect both operations, and what they preserve. The article opens with two rings of four elements that are one ring. It gives examples (reduction and change of modulus, evaluation, the Eisenstein integers onto $\mathbb{Z}_7$ by $\omega \mapsto 2$, the Frobenius map and conjugation in $\mathbb{Z}_3[i]$) and maps that respect only one operation (determinant, transpose). It proves the first properties of homomorphisms, shows what happens to the identity and to units, and derives the characteristic of a ring from the homomorphisms out of $\mathbb{Z}$. It closes with composites and inverses, the properties isomorphisms preserve, three rings with nine elements that are pairwise not isomorphic, and the dual numbers $\mathbb{R}[x]/(x^2)$ as a ring of matrices. The worked problem shows that the real matrices $\begin{pmatrix} a & b \\ -b & a \end{pmatrix}$ form a ring isomorphic to $\mathbb{C}$.
+- [[chinese-remainder-theorem|The Chinese Remainder Theorem]]: why Sunzi's recipe for remainders always works, and what it says about rings. The article solves two congruences through Bezout's identity and handles moduli with a common factor. It proves the isomorphism $\mathbb{Z}_{mn} \cong \mathbb{Z}_m \times \mathbb{Z}_n$ and why it fails when $\gcd(m, n) > 1$. It then finds idempotents, computes a power and a product through the isomorphism, counts square roots of 1, and recombines RSA decryption in the form of the PKCS #1 standard. It closes with Euler's $\varphi$ as a product, any number of moduli, and the theorem for polynomials as Lagrange interpolation. The worked problem shows that $(x, y) \mapsto 4x + 9y$ is an isomorphism from $\mathbb{Z}_3 \times \mathbb{Z}_4$ onto $\mathbb{Z}_{12}$.
 
 ## Isomorphisms met so far
 
@@ -39,6 +39,7 @@ The unit covers §3.3 of the course text (Hungerford, 2014), with the Chinese re
 | $\mathbb{Z}_3[x]/(x^2 - 2)$ and $\mathbb{Z}_3[x]/(x^2 + x + 2)$ | a square root of 2 to a square root of 2 | [[finite-fields-and-field-extensions]] |
 | $\mathbb{Z}_2[x]/(x^2 + x + 1)$ and four matrices over $\mathbb{Z}_2$ | $[x] \mapsto A$ with $A^2 = A + I$ | [[ring-homomorphisms]] |
 | $\mathbb{R}[x]/(x^2)$ and the matrices $\begin{pmatrix} a & b \\ 0 & a \end{pmatrix}$ | $[a + bx] \mapsto \begin{pmatrix} a & b \\ 0 & a \end{pmatrix}$ | [[ring-homomorphisms]] |
+| $\mathbb{C}$ and the real matrices $\begin{pmatrix} a & b \\ -b & a \end{pmatrix}$ | $a + bi \mapsto \begin{pmatrix} a & b \\ -b & a \end{pmatrix}$ | [[ring-homomorphisms]] |
 | $\mathbb{Z}_{mn}$ and $\mathbb{Z}_m \times \mathbb{Z}_n$, $\gcd(m, n) = 1$ | $[a] \mapsto ([a]_m, [a]_n)$ | [[chinese-remainder-theorem]] |
 
 ## Related topics

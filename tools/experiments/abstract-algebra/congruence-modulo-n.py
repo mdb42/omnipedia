@@ -97,3 +97,31 @@ print('  every adjacent swap of two different digits changes the residue mod 11 
       all((10 * a + b - (10 * b + a)) % 11 != 0 for a in range(10) for b in range(10) if a != b))
 print('  91a = 91b (mod 1729): gcd(91, 1729) =', gcd(91, 1729), '; 1729/91 =', 1729 // 91)
 print('  check on a = 1, b = 20 (20 = 1 mod 19):', (91 * 1 - 91 * 20) % 1729 == 0, '; a = 1, b = 2:', (91 * 1 - 91 * 2) % 1729 == 0)
+
+print('\n== Worked problems (reference pass, Nov 2026)')
+# Problem 1: the class [2] modulo 5
+six = [2 + 5 * k for k in (-2, -1, 0, 1, 2, 3)]
+assert six == [-8, -3, 2, 7, 12, 17] and all((x - 2) % 5 == 0 for x in six)
+assert [x - 2 for x in six] == [-10, -5, 0, 5, 10, 15]
+assert [x for x in range(-13, 23) if x % 5 == 2] == [-13, -8, -3, 2, 7, 12, 17, 22]
+print('  [2] mod 5: six elements', six, '; elements from -13 to 22:', [x for x in range(-13, 23) if x % 5 == 2])
+# Problem 2: x^2 - 7x + 12 = 0 (mod 7)
+f = lambda x: x * x - 7 * x + 12
+print('  r, r^2, -7r, f(r), f(r) mod 7:')
+for r in range(7):
+    print('   ', r, r * r, -7 * r, f(r), f(r) % 7)
+assert [f(r) for r in range(7)] == [12, 6, 2, 0, 0, 2, 6]
+assert [f(r) % 7 for r in range(7)] == [5, 6, 2, 0, 0, 2, 6]
+assert [r * r % 7 for r in range(7)] == [0, 1, 4, 2, 2, 4, 1]
+assert all((f(x) % 7 == 0) == (x % 7 in (3, 4)) for x in range(-500, 501))
+assert all((f(x) - (x * x + 5)) % 7 == 0 and ((x * x + 5) % 7 == 0) == (x * x % 7 == 2) for x in range(-500, 501))
+assert all(f(x) == (x - 3) * (x - 4) for x in range(-50, 51)) and 6 * 3 % 18 == 0 and 6 % 18 and 3 % 18
+print('  solutions for -500 <= x <= 500 are exactly x = 3, 4 mod 7: True; f(x) = x^2 + 5 = (x-3)(x-4): True')
+# Proof steps written out in the pass
+assert all((a % 2) != ((a + 7) % 2) for a in range(-50, 51))
+assert all((k * a - k * b) % n == 0 for n in range(1, 13) for a in range(-15, 16) for b in range(-15, 16)
+           if (a - b) % n == 0 for k in range(-6, 7))
+assert all(2 * (a - b) % 11 != 0 and -18 <= 2 * (a - b) <= 18 for a in range(10) for b in range(10) if a != b)
+assert 100 % 7 == 2 and pow(3, 2, 7) == 2 and pow(3, 100, 7) == 4
+assert all(((0 * a - 0 * b) % n == 0) and ((a - b) % 1 == 0) for n in range(1, 10) for a in range(5) for b in range(5))
+print('  a and a + 7 have opposite parity; ka = kb; swap change 2(d_i - d_j) never a multiple of 11; c = 0 case: True')

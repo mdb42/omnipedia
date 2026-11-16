@@ -145,3 +145,63 @@ print('  second pair: u + (x^2 - x - 2) has u(2) =', ev(QQ, u2, 2))
 w = P(QQ, [-2, 0, 1])
 print('  gcd(x^2 - 2, g) =', fmt(gcd(QQ, w, g)[0]), '; g^2 mod (x^2 - 2) =', fmt(divmod_poly(QQ, mul(QQ, g, g), w)[1]))
 print('  integers: 1001 mod 19 =', 1001 % 19, '; 13^2 mod 19 =', 13 ** 2 % 19, '; 1001^2 mod 19 =', 1001 ** 2 % 19)
+
+print('\n== Worked problems (reference pass, Nov 2026)')
+# Problem 1: divide 3x^2 + 2 by 2x + 3 in Z_5[x].
+K5 = Zmod(5)
+A, B = [2, 0, 3], [3, 2]
+trace = []
+q5, r5 = divmod_poly(K5, P(K5, A), P(K5, B), trace)
+assert pow(2, -1, 5) == 3
+for c, e, rem in trace:
+    term = P(K5, [0] * e + [c])
+    print(f'  Z_5[x]: quotient term {fmt(term)}; subtract {fmt(mul(K5, term, P(K5, B)))}; left {fmt(rem) or 0}')
+assert q5 == (4, 4) and r5 == () and len(trace) == 2
+assert trace[0][2] == (2, 3)                       # after step 1 the remainder is 3x + 2
+assert mul(K5, P(K5, B), q5) == P(K5, A)
+print('  Z_5[x]: q =', fmt(q5), ', r = 0; (2x + 3)(4x + 4) =', fmt(mul(K5, P(K5, B), q5)))
+pz = mul(ZZ, P(ZZ, B), P(ZZ, [4, 4]))
+assert pz == (12, 20, 8) and sub(ZZ, pz, P(ZZ, A)) == (10, 20, 5)
+print('  Z[x]: (2x + 3)(4x + 4) =', fmt(pz), '; minus (3x^2 + 2) =', fmt(sub(ZZ, pz, P(ZZ, A))), '= 5(x^2 + 4x + 2)')
+# no division in Z[x]: 2c = 3 has no integer solution; brute force over small q = cx + d and constants r
+assert not [(c, d, r) for c in range(-20, 21) for d in range(-20, 21) for r in range(-60, 61)
+            if add(ZZ, mul(ZZ, P(ZZ, B), P(ZZ, [d, c])), P(ZZ, [r])) == P(ZZ, A)]
+print('  Z[x]: no q = cx + d, r constant with |c|, |d| <= 20, |r| <= 60 gives 3x^2 + 2 = (2x + 3)q + r: True')
+trace = []
+qq, rq = divmod_poly(QQ, P(QQ, A), P(QQ, B), trace)
+assert qq == (Fraction(-9, 4), Fraction(3, 2)) and rq == (Fraction(35, 4),)
+assert trace[0][2] == (2, Fraction(-9, 2))         # after step 1: -(9/2)x + 2
+print('  Q[x]: q =', fmt(qq), ', r =', fmt(rq), '; remainders', [fmt(t[2]) for t in trace])
+assert add(ZZ, mul(ZZ, P(ZZ, B), P(ZZ, [-9, 6])), P(ZZ, [35])) == scal(ZZ, 4, P(ZZ, A))
+print('  Z[x]: 4(3x^2 + 2) = (2x + 3)(6x - 9) + 35: True')
+assert P(K5, [-9, 6]) == (1, 1) and 35 % 5 == 0 and pow(4, -1, 5) == 4 and scal(K5, 4, P(K5, [-9, 6])) == q5
+# primes p for which 2x + 3 divides 3x^2 + 2 in Z_p[x]
+good = []
+for p in [n for n in range(2, 200) if all(n % d for d in range(2, int(n ** 0.5) + 1))]:
+    Kp = Zmod(p)
+    qp, rp = divmod_poly(Kp, P(Kp, A), P(Kp, B))
+    if p > 2:
+        assert rp == P(Kp, [pow(4, -1, p) * 35]) and qp == scal(Kp, pow(4, -1, p), P(Kp, [-9, 6]))
+    if not rp:
+        good.append(p)
+assert good == [2, 5, 7]
+K7 = Zmod(7)
+assert pow(4, -1, 7) == 2 and divmod_poly(K7, P(K7, A), P(K7, B)) == ((3, 5), ())
+assert mul(ZZ, P(ZZ, B), P(ZZ, [3, 5])) == (9, 21, 10)
+print('  primes p < 200 with 2x + 3 dividing 3x^2 + 2 in Z_p[x]:', good, '; in Z_7[x] the quotient is', fmt(P(K7, [3, 5])))
+# Steps written out in the reference pass
+assert (1729 + 1001) % 10 == 0 and 1001 == 19 * 52 + 13
+s2 = math.sqrt(2)
+assert abs((s2 ** 4 - 2 * s2 ** 2 - 3 * s2 - 2) - (-2 - 3 * s2)) < 1e-12
+assert abs((s2 ** 4 - 2 * s2 ** 2 + 3 * s2 - 2) - (-2 + 3 * s2)) < 1e-12
+assert sub(QQ, P(QQ, a), mul(QQ, P(QQ, [0, 0, 1]), P(QQ, [-1, 1, 1]))) == P(QQ, [3, -1, 1, 1])
+print('  1729 + 1001 = 2730; 1001 = 19 * 52 + 13; g(+-sqrt 2) = -2 -+ 3 sqrt 2; a - x^2(x^2 + x - 1) = x^3 + x^2 - x + 3: True')
+
+print('\n== Independent review (Nov 2026): the cleared identity modulo odd n > 1')
+for n in range(3, 100, 2):
+    Kn = Zmod(n)
+    assert math.gcd(2, n) == 1 == math.gcd(8, n)
+    qn, rn = divmod_poly(Kn, P(Kn, a), P(Kn, b))
+    assert deg(rn) == 1 and qn == scal(Kn, pow(8, -1, n), P(Kn, q8)) and rn == scal(Kn, pow(8, -1, n), P(Kn, r8))
+assert P(Zmod(1), b) == ()
+print('  odd n from 3 to 99: 2 and 8 are units, the remainder has degree 1; in Z_1[x] the divisor is 0: True')

@@ -124,3 +124,43 @@ I2 = ((1, 0), (0, 1))
 print('  det I =', det(I2), ' det(I + I) =', det(mat_add(I2, I2)), ' det(zero matrix) =', det(((0, 0), (0, 0))))
 X, Y = ((2, 1), (1, 1)), ((1, 3), (0, 1))
 print('  closed under products (spot): det X, det Y, det XY =', det(X), det(Y), det(mat_mul(X, Y)))
+
+print('\n== Worked problems (reference pass, Nov 2026)')
+# The ring L = Z with a (+) b = a + b - 1 and a (x) b = ab - (a + b) + 2.
+oplus = lambda a, b: a + b - 1
+otimes = lambda a, b: a * b - (a + b) + 2
+RNG = range(-9, 10)
+print('  5 (+) 3 =', oplus(5, 3), ' 5 (x) 3 =', otimes(5, 3))
+assert oplus(5, 3) == 7 and otimes(5, 3) == 9
+assert all(otimes(a, b) == (a - 1) * (b - 1) + 1 for a in RNG for b in RNG)
+zeros = [z for z in range(-50, 51) if all(oplus(a, z) == a for a in RNG)]
+ids = [e for e in range(-50, 51) if all(otimes(a, e) == a == otimes(e, a) for a in RNG)]
+print('  zero elements of L in -50..50:', zeros, ' identities:', ids)
+assert zeros == [1] and ids == [2]
+assert all(otimes(a, e) - a == (a - 1) * (e - 2) for a in RNG for e in RNG)
+for a, b, c in product(RNG, RNG, RNG):
+    assert otimes(a, oplus(b, c)) == oplus(otimes(a, b), otimes(a, c)) == a * b + a * c - 2 * a - b - c + 3
+    assert otimes(oplus(a, b), c) == oplus(otimes(a, c), otimes(b, c))
+    assert oplus(oplus(a, b), c) == oplus(a, oplus(b, c)) == a + b + c - 2
+    assert otimes(otimes(a, b), c) == otimes(a, otimes(b, c)) == (a - 1) * (b - 1) * (c - 1) + 1
+assert all(oplus(a, b) == oplus(b, a) and otimes(a, b) == otimes(b, a) for a in RNG for b in RNG)
+assert all(oplus(a, 2 - a) == 1 for a in RNG) and oplus(5, -3) == 1
+assert all(otimes(1, a) == 1 for a in RNG)          # a . 0 = 0 in L: the zero is 1
+assert all(oplus(a, b) - 1 == (a - 1) + (b - 1) and otimes(a, b) - 1 == (a - 1) * (b - 1) for a in RNG for b in RNG)
+print('  all ring axioms of L, commutativity, negatives 2 - a and the renaming n -> n + 1 hold for a, b, c in -9..9: True')
+
+# Checks of the proofs written out in the body.
+for n in range(2, 13):
+    assert not [e for e in range(-200, 201) if e % n == 0 and e * n == n]
+print('  nZ has no identity (no multiple e of n with e n = n), n = 2..12: True')
+vals = (-2, 0, 1, 3)
+mats = [((a, b), (c, d)) for a, b, c, d in product(vals, repeat=4)]
+assert all(det(mat_mul(X, Y)) == det(X) * det(Y) for X in mats for Y in mats)
+print('  det(XY) = det X det Y for', len(mats) ** 2, 'pairs of integer matrices: True')
+sample = mats[::7]
+assert all(mat_mul(mat_mul(X, Y), Z) == mat_mul(X, mat_mul(Y, Z))
+           and mat_mul(X, mat_add(Y, Z)) == mat_add(mat_mul(X, Y), mat_mul(X, Z))
+           and mat_mul(mat_add(X, Y), Z) == mat_add(mat_mul(X, Z), mat_mul(Y, Z))
+           for X in sample for Y in sample for Z in sample)
+print('  matrix associativity and both distributive laws for', len(sample) ** 3, 'triples: True')
+assert all(mat_mul(I2, X) == X == mat_mul(X, I2) for X in mats)
