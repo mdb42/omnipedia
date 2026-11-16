@@ -258,7 +258,8 @@ class AutoLoadDecisions(unittest.TestCase):
                             ('state', mock.patch.object(WL, '_state', side_effect=boom))):
             with self.subTest(name), patch:
                 (status, detail), cm = self.auto(on_success=lambda: self.refreshed.append(1))
-                self.assertEqual(status, 'failed')
+                # The first question to the database failing means nothing was attempted (retried later).
+                self.assertEqual(status, 'failed' if name == 'run' else 'unreachable')
                 self.assertEqual(detail, 'RuntimeError: injected failure')
                 self.assertEqual(len(cm.output), 1)
                 self.assertNotIn('Traceback', cm.output[0])
@@ -285,8 +286,9 @@ class AutoLoadDecisions(unittest.TestCase):
                 raise ConnectionError('login timeout expired')
         with mock.patch.object(WL, '_state', REAL_STATE), self.assertLogs(WL.log, logging.WARNING) as cm:
             status, detail = WL.autoload(Engine(), self.path)
-        self.assertEqual((status, detail), ('failed', 'ConnectionError: login timeout expired'))
+        self.assertEqual((status, detail), ('unreachable', 'ConnectionError: login timeout expired'))
         self.assertEqual(len(cm.output), 1)
+        self.assertEqual(self.ran, [])
 
 
 class Startup(unittest.TestCase):
@@ -338,10 +340,43 @@ class Startup(unittest.TestCase):
             WL._background('url', self.path, None)
         self.assertEqual(len(cm.output), 1)
 
+    def test_unreachable_database_is_tried_again_then_left(self):
+        results = [('unreachable', 'x'), ('unreachable', 'x'), ('loaded', 'ok'), ('loaded', 'never reached')]
+        slept, seen = [], []
+
+        def auto(eng, path, on_success):
+            seen.append(1)
+            return results[len(seen) - 1]
+        with mock.patch.object(WL, 'make_engine', return_value=mock.Mock()), mock.patch.object(WL, 'autoload', auto):
+            WL._background('url', self.path, None, delays=(1, 2, 3), sleep=slept.append)
+            self.assertEqual((len(seen), slept), (3, [1, 2]))            # stopped at the first answer
+            seen.clear(), slept.clear()
+            results[:] = [('unreachable', 'x')] * 4
+            with self.assertLogs(WL.log, logging.WARNING) as cm:
+                WL._background('url', self.path, None, delays=(1, 2, 3), sleep=slept.append)
+            self.assertEqual((len(seen), slept), (4, [1, 2, 3]))         # every wait used, then given up
+            self.assertIn('stayed unreachable', cm.output[-1])
+            for status in ('failed', 'busy', 'gave up', 'schema behind', 'already loaded'):
+                seen.clear(), slept.clear()
+                results[:] = [(status, None)]
+                WL._background('url', self.path, None, delays=(1, 2, 3), sleep=slept.append)
+                self.assertEqual((len(seen), slept), (1, []), status)    # only an unreachable database is retried
+        self.assertGreaterEqual(sum(WL.RETRY_DELAYS), 600)
+
+    def test_shipped_sha(self):
+        env = {WL.SETTING: 'mssql+pyodbc://example', 'WEBSITE_SITE_NAME': 'Omniverse'}
+        self.assertIsNone(WL.shipped_sha(self.path, env))                # not a snapshot: no commit, no error
+        rows = {t: [] for t in WL._STAGE_COLUMNS}
+        WL.write_snapshot(self.path, WL.header('c' * 40, 'test parser', 8, rows), rows)
+        self.assertEqual(WL.shipped_sha(self.path, env), 'c' * 40)
+        self.assertIsNone(WL.shipped_sha(self.path, {WL.SETTING: 'x'}))  # a local run does not load
+        self.assertIsNone(WL.shipped_sha(self.path.with_name('none'), env))
+
     def test_the_site_starts_it(self):
         """app/routes.py hands the statistics refresh to the load, and the import starts nothing locally."""
         source = (REPO / 'app' / 'routes.py').read_text(encoding='utf-8')
         self.assertIn('warehouse_load.start_from_settings(on_success=warehouse.refresh', source)
+        self.assertIn('home_stats.start_from_settings(expect_sha=warehouse_load.shipped_sha())', source)
 
 
 if __name__ == '__main__':

@@ -9,6 +9,7 @@ import logging
 import os
 import sys
 import threading
+import time
 import types
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -143,6 +144,34 @@ class Cache(unittest.TestCase):
         w.stop()
         self.assertEqual(calls, [1])
         self.assertEqual(w.get(), {'n': 1})
+
+    def test_looks_again_soon_until_the_figures_are_from_this_commit(self):
+        done = threading.Event()
+        calls = []
+
+        def fetcher():
+            calls.append(1)
+            if len(calls) == 3:
+                done.set()
+            return {'git_sha': 'old' if len(calls) < 3 else 'new'}
+        w = H.Warehouse(fetcher, interval=3600, expect_sha='new', catch_up=0.01)
+        self.assertTrue(w.behind())
+        w.start()
+        self.assertTrue(done.wait(5))                # two quick looks while the old load's figures show
+        time.sleep(0.2)
+        w.stop()
+        self.assertEqual(len(calls), 3)              # then back to the long interval
+        self.assertFalse(w.behind())
+        self.assertFalse(H.Warehouse(lambda: None, expect_sha=None).behind())
+
+    def test_catch_up_is_bounded(self):
+        calls = []
+        w = H.Warehouse(lambda: calls.append(1) or {'git_sha': 'old'}, interval=3600, expect_sha='new', catch_up=0.001)
+        with mock.patch.object(H, 'CATCH_UP_TRIES', 4):
+            w.start()
+            time.sleep(0.5)
+            w.stop()
+        self.assertEqual(len(calls), 5)              # the first look and four more, then the long interval
 
     def test_no_setting_no_thread(self):
         with mock.patch.dict(os.environ, {}, clear=False):

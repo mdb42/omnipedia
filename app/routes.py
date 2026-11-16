@@ -77,7 +77,7 @@ SITE_COUNTS = home_stats.content_counts(wiki.articles, COURSES)
 SITE_COUNTS['works_cited'] = len(bibliography.works) if bibliography else None
 SITE_COUNTS['works_verified'] = (sum(map(bib.work_is_indexable, bibliography.works.values()))
                                  if bibliography else None)
-warehouse = home_stats.start_from_settings()
+warehouse = home_stats.start_from_settings(expect_sha=warehouse_load.shipped_sha())
 # The warehouse load at startup (app/warehouse_load.py): on App Service, one worker applies the snapshot the
 # deploy shipped, once per commit, in the background; that worker then refreshes its figures at once (the
 # others on their six-hour schedule).

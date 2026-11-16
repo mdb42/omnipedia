@@ -44,6 +44,13 @@ SETTING = 'APPSETTING_SQL_CONNECTION_STRING'
 # there), so a local run of the site with .env never writes to the warehouse.
 ENABLE = 'WAREHOUSE_AUTOLOAD'
 LOCK_RESOURCE = 'omnipedia-warehouse-load'
+# A second lock, owned by each writing transaction (see `write_lock`): the session lock above says who is
+# loading; this one makes the writes themselves exclusive even if that session is lost mid-load.
+WRITE_LOCK_RESOURCE = 'omnipedia-warehouse-load-write'
+WRITE_LOCK_WAIT_MS = 60_000
+# Startup: seconds to wait before trying again when the database cannot be reached (it may be resuming, or
+# the network may not be up yet). After the last wait the load is left to the next restart or to load.py.
+RETRY_DELAYS = (30, 120, 300, 900)
 AUTO_LOCK_WAIT_MS = 2000        # startup: another worker holds the lock, so it is loading; give up quickly
 LOCAL_LOCK_WAIT_MS = 600_000    # tools/db/load.py: wait up to ten minutes for a load in progress
 MAX_ATTEMPTS = 3                # startup: stop retrying a commit after this many failed or abandoned loads
@@ -777,9 +784,55 @@ def check_authority(conn):
         raise LoadError('refusing to touch tables that are not derived or imported: ' + ', '.join(bad))
 
 
+def write_lock(conn):
+    """Take the write lock for the current transaction (released when it commits or rolls back, so it cannot
+    outlive the work it protects). Raises LoadError if another load's transaction holds it too long."""
+    from sqlalchemy import text
+    result = conn.execute(text(
+        "SET NOCOUNT ON; DECLARE @r int; EXEC @r = sp_getapplock @Resource = :res, @LockMode = 'Exclusive', "
+        "@LockOwner = 'Transaction', @LockTimeout = :ms; SELECT @r"),
+        {'res': WRITE_LOCK_RESOURCE, 'ms': WRITE_LOCK_WAIT_MS}).scalar()
+    if result is None or result < 0:
+        raise LoadError('another load is writing; this one stopped without changing anything')
+
+
+def check_still_ours(conn, load_id, rows):
+    """Inside the reconcile transaction, with the write lock held: this load is still the newest and its
+    staged rows are all there. If its session lock was lost, another load may have started and cleared them
+    (`stage` removes other loads' rows); reconciling against an emptied stage would retire every page."""
+    from sqlalchemy import text
+    newest = conn.execute(text('SELECT MAX(load_id) FROM meta.[load]')).scalar()
+    if newest != load_id:
+        raise LoadError(f'load {newest} started after this one (load {load_id}); stopped without changing anything')
+    for table in _STAGE_COLUMNS:
+        staged = conn.execute(text(f'SELECT COUNT(*) FROM {table} WHERE load_id = :lid'), {'lid': load_id}).scalar()
+        if staged != len(rows[table]):
+            raise LoadError(f'{table} holds {staged} of the {len(rows[table])} rows this load staged; '
+                            'stopped without changing anything')
+
+
+# Imported tables and where their rows are staged. A source file missing at the commit reads as no rows,
+# and reconciling would then empty the table; that is refused unless the caller says it is intended.
+IMPORTS = [('review.ledger', 'SELECT COUNT(*) FROM review.ledger', 'stage.ledger'),
+           ('search.query', "SELECT COUNT(*) FROM search.query WHERE status = 'active'", 'stage.query'),
+           ('search.judgment', 'SELECT COUNT(*) FROM search.judgment', 'stage.judgment')]
+
+
+def check_imports(conn, rows, allow):
+    from sqlalchemy import text
+    for table, count_sql, staged in IMPORTS:
+        if rows[staged]:
+            continue
+        have = conn.execute(text(count_sql)).scalar()
+        if have and not allow:
+            raise LoadError(f'the source has no rows for {table}, which holds {have}: a missing or empty file '
+                            'would empty it; pass --allow-mass-retire if that is intended')
+
+
 def stage(eng, load_id, rows):
     from sqlalchemy import text
     with eng.begin() as conn:
+        write_lock(conn)
         for table in STAGE_TABLES:      # clear earlier loads; at most one load's rows stay for inspection
             conn.execute(text(f'DELETE FROM {table} WHERE load_id <> :lid'), {'lid': load_id})
         cursor = conn.connection.cursor()
@@ -843,6 +896,9 @@ def run(eng, sha, parser_version, source, allow_mass_retire=False, fail_hook=Non
         rows = source()
         stage(eng, load_id, rows)
         with eng.begin() as conn:
+            write_lock(conn)
+            check_still_ours(conn, load_id, rows)
+            check_imports(conn, rows, allow_mass_retire)
             active = conn.execute(text(
                 "SELECT COUNT(*) FROM content.page WHERE publication_status = 'active'")).scalar()
             leaving = conn.execute(text(
@@ -897,12 +953,19 @@ def _state(eng, sha):
 def autoload(eng, path=SNAPSHOT_PATH, on_success=None, lock_wait_ms=AUTO_LOCK_WAIT_MS, fail_hook=None):
     """Apply the snapshot at `path` unless its commit is loaded already. Never raises. Returns
     (status, detail): status is 'loaded', 'already loaded', 'busy' (another session holds the lock),
-    'schema behind', 'gave up' (MAX_ATTEMPTS failures) or 'failed'. One log line per outcome that matters."""
+    'schema behind', 'gave up' (MAX_ATTEMPTS failures), 'unreachable' (the database did not answer the first
+    question, so nothing was attempted and trying again later is safe) or 'failed'. One log line per outcome
+    that matters."""
     sha = '?'
     try:
         head = read_header(path)
         sha = head['git_sha']
-        schema, done, bad = _state(eng, sha)
+        try:
+            schema, done, bad = _state(eng, sha)
+        except Exception as e:  # noqa: BLE001
+            detail = _describe(e)
+            log.warning('warehouse load: %s not attempted, the database is unreachable (%s)', sha[:7], detail)
+            return 'unreachable', detail
         if schema < head['schema_version']:
             detail = (f'the database has migrations up to {schema:04d}, the snapshot needs '
                       f'{head["schema_version"]:04d}; apply them with tools/db/migrate.py, then load')
@@ -959,16 +1022,35 @@ _started = {'pid': None}
 _start_lock = threading.Lock()
 
 
-def _background(url, path, on_success):
+def _background(url, path, on_success, delays=RETRY_DELAYS, sleep=time.sleep):
     try:
         eng = make_engine(url)
     except Exception as e:  # noqa: BLE001
         log.warning('warehouse load: no engine (%s)', _describe(e))
         return
     try:
-        autoload(eng, path, on_success)
+        for delay in (*delays, None):
+            status, _ = autoload(eng, path, on_success)
+            if status != 'unreachable':
+                break
+            if delay is None:
+                log.warning('warehouse load: the database stayed unreachable; left to the next restart '
+                            'or tools/db/load.py')
+                break
+            sleep(delay)
     finally:
         eng.dispose()
+
+
+def shipped_sha(path=SNAPSHOT_PATH, environ=os.environ):
+    """The commit of the snapshot this process will load at startup, or None when it will not load one
+    (so the statistics know which load to wait for; app/home_stats.py)."""
+    try:
+        if environ.get(SETTING) and enabled(environ) and Path(path).is_file():
+            return read_header(path)['git_sha']
+    except Exception:  # noqa: BLE001 - a bad snapshot is reported by the load itself
+        pass
+    return None
 
 
 def start_from_settings(on_success=None, path=SNAPSHOT_PATH, environ=os.environ):
