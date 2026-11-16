@@ -9,7 +9,7 @@ Give the same positive HbA1c to an adult aged 18 to 39 and to an adult over 60. 
 
 In [[predictive-values-and-bayes-theorem|Predictive Values and Bayes' Theorem]], that probability came from a formula that mixes the prevalence, which describes the patient's population, with the sensitivity and specificity, which describe the test. A **likelihood ratio** separates the two. It summarizes the evidence of a test result in a single number. Bayes' theorem in odds form then applies it to any patient by one multiplication. The odds of disease after the test are the odds before the test times the likelihood ratio.
 
-First we define the ratios for a positive and a negative result. Then we prove the odds form of Bayes' theorem, check it by age group and draw it as Fagan's nomogram. Next come confidence intervals, and a ratio for each band of HbA1c values. Finally we ask when the ratios of two tests can be multiplied. The article assumes the odds and the log-scale intervals of [[relative-risk-and-odds-ratio|Relative Risk and the Odds Ratio]].
+First we define the ratios for a positive and a negative result. Then we prove the odds form of Bayes' theorem, check it by age group and draw it as Fagan's nomogram. Next come confidence intervals, and a ratio for each band of HbA1c values. Finally we ask when the ratios of two tests can be multiplied. The article assumes the odds of [[relative-risk-and-odds-ratio|Relative Risk and the Odds Ratio]] and the log-scale intervals of [[intervals-and-adjustment-for-relative-risk-and-odds-ratio|Intervals and Adjustment for Relative Risks and Odds Ratios]].
 
 The examples continue with the unit's 1,975 adults from the National Health and Nutrition Examination Survey (NHANES) 2017 to 2018, of whom 115 have a fasting plasma glucose (FPG) of 126 mg/dL or more. [[sensitivity-and-specificity|Sensitivity and Specificity]] discusses the limits of that reference definition. The test is HbA1c, either positive at 6.5% or more or as its measured value.
 
@@ -87,7 +87,7 @@ A line from the pre-test probability on the left, at height $y_L = -\ln(\text{pr
 
 The estimates 34.94 and 0.5377 come from 115 cases and 1,860 non-cases, and their 95% intervals are $(22.6, 54.0)$ and $(0.453, 0.639)$.
 
-The positive likelihood ratio is the ratio of two independent proportions: the proportion positive among the 115 cases, and the proportion positive among the 1,860 non-cases. In the language of [[relative-risk-and-odds-ratio|Relative Risk and the Odds Ratio]], it is the relative risk of a positive result in the diseased group against the non-diseased group. Deeks and Altman (2004) note that likelihood ratios can be given confidence intervals in the same way as risk ratios. The log-scale interval of that article applies, with $x_1$ positives of $n_1$ cases and $x_0$ positives of $n_0$ non-cases:
+The positive likelihood ratio is the ratio of two independent proportions: the proportion positive among the 115 cases, and the proportion positive among the 1,860 non-cases. In the language of [[relative-risk-and-odds-ratio|Relative Risk and the Odds Ratio]], it is the relative risk of a positive result in the diseased group against the non-diseased group. Deeks and Altman (2004) note that likelihood ratios can be given confidence intervals in the same way as risk ratios. The log-scale interval for a relative risk, derived in [[intervals-and-adjustment-for-relative-risk-and-odds-ratio|Intervals and Adjustment for Relative Risks and Odds Ratios]], applies, with $x_1$ positives of $n_1$ cases and $x_0$ positives of $n_0$ non-cases:
 
 $$\mathrm{SE}(\ln \widehat{\mathrm{LR}}) = \sqrt{\frac{1}{x_1} - \frac{1}{n_1} + \frac{1}{x_0} - \frac{1}{n_0}}, \qquad \widehat{\mathrm{LR}}\, e^{\pm 1.96\,\mathrm{SE}}.$$
 
@@ -109,7 +109,7 @@ Dividing the two likelihood ratios gives the **diagnostic odds ratio**,
 
 $$\mathrm{DOR} = \frac{\mathrm{LR}^+}{\mathrm{LR}^-} = \frac{\mathrm{Se}/(1 - \mathrm{Se})}{(1 - \mathrm{Sp})/\mathrm{Sp}} = \frac{\mathrm{TP} \cdot \mathrm{TN}}{\mathrm{FP} \cdot \mathrm{FN}} = \frac{54 \times 1{,}835}{25 \times 61} = 65.0.$$
 
-It is the odds ratio of the 2 by 2 table, with Woolf's interval from the same article. It is a single summary of a test's discrimination, convenient for combining studies in a meta-analysis. But like any single number it hides the split between the two kinds of error. A test with sensitivity 0.9 and specificity 0.6, and one with sensitivity 0.6 and specificity 0.9, have the same DOR, 13.5, and very different uses.
+It is the odds ratio of the 2 by 2 table, with Woolf's interval from the same article as the interval above. It is a single summary of a test's discrimination, convenient for combining studies in a meta-analysis. But like any single number it hides the split between the two kinds of error. A test with sensitivity 0.9 and specificity 0.6, and one with sensitivity 0.6 and specificity 0.9, have the same DOR, 13.5, and very different uses.
 
 ## Likelihood ratios for bands of a continuous result
 
@@ -228,7 +228,7 @@ Serial testing gains less specificity, and parallel testing less sensitivity, th
 
 ## Worked problems
 
-These problems are posed on the unit's own data, the 1,975 NHANES adults, and each is solved from the results above and from [[relative-risk-and-odds-ratio|Relative Risk and the Odds Ratio]]; none is taken from the course text. The script recomputes every number.
+These problems are posed on the unit's own data, the 1,975 NHANES adults, and each is solved from the results above and from [[intervals-and-adjustment-for-relative-risk-and-odds-ratio|Intervals and Adjustment for Relative Risks and Odds Ratios]]; none is taken from the course text. The script recomputes every number.
 
 **Problem 1.** At the cut-off of 6.0%, HbA1c is positive in 86 of the 115 adults with the condition and in 217 of the 1,860 without. Find both likelihood ratios with their 95% intervals and the diagnostic odds ratio, and compare them with the values at 6.5%.
 

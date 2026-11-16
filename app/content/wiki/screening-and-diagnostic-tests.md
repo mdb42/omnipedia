@@ -31,7 +31,7 @@ The examples use one population throughout: 1,975 nonpregnant adults in NHANES 2
 This unit builds on the previous one and points to several later ones.
 
 - Sensitivity, specificity and the predictive values are conditional probabilities. Bayes' theorem, which connects them, is introduced in [[conditional-probability-and-total-probability|Conditional Probability and the Law of Total Probability]].
-- The likelihood ratio and the diagnostic odds ratio take their intervals from [[relative-risk-and-odds-ratio|Relative Risk and the Odds Ratio]]. That article's result that a case-control study cannot estimate risk has a counterpart here for predictive values.
+- The likelihood ratio and the diagnostic odds ratio take their intervals from [[intervals-and-adjustment-for-relative-risk-and-odds-ratio|Intervals and Adjustment for Relative Risks and Odds Ratios]]. The result of [[relative-risk-and-odds-ratio|Relative Risk and the Odds Ratio]] that a case-control study cannot estimate risk has a counterpart here for predictive values.
 - Every accuracy measure is a proportion, and its interval comes from [[confidence-intervals-for-a-proportion|Confidence Intervals for a Proportion]].
 - The area under the ROC curve is the statistic of [[wilcoxon-rank-sum-test|The Wilcoxon Rank-Sum Test]].
 - The same measures appear outside medicine under other names. The library's [[binary-classification-metrics|Binary Classification Metrics]] treats the confusion matrix, ROC curves and calibration for machine-learning classifiers. The course wiki's [[classification-evaluation|Evaluating Classifiers]] treats precision and recall for text classification, where sensitivity is called recall and the positive predictive value precision.

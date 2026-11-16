@@ -1,4 +1,8 @@
-"""Numbers for the MTH 645 article relative-risk-and-odds-ratio.
+"""Numbers for the MTH 645 articles relative-risk-and-odds-ratio and
+intervals-and-adjustment-for-relative-risk-and-odds-ratio (split from it in November 2026; the
+checks share tables and samples, so the script stays whole). Parts 3, 5 and 6, the limit-theorem
+and Mantel-Haenszel checks, and the worked problems printed as P2, P4 and P5 belong to the second
+article, where they are Problems 1, 2 and 3; P1 and P3 are Problems 1 and 2 of the first.
 
 All on the 5,107 NHANES 2017-2018 adults of probdata; exposure obesity (BMI >= 30), outcome
 diagnosed diabetes unless stated.

@@ -188,7 +188,7 @@ That is a ratio of $0.1612/0.1306 = 1.23$ to the never smokers. The crude excess
 
 {{figure: smoking-age.svg | Left: the age distributions of never smokers and former smokers among the NHANES adults; former smokers are concentrated in the oldest group. Right: the probability of diagnosed diabetes within each age group. Notice that the gaps on the right are small compared with the overall comparison of 22.9% against 13.1%. Former smokers have more diabetes at every age, but the overall figure weights the oldest group, where diabetes is commonest, far more heavily for former smokers.}}
 
-A **confounder** is a variable that is associated with the exposure (here, smoking history) and, separately, with the outcome (diabetes), and so can distort the comparison of the outcome between exposure groups. Breslow and Day (1980) give the epidemiologist's treatment. Age is the classic confounder. That is why [[rates-and-standardization|Rates and Standardization]] adjusts death rates for it, and why the Mantel–Haenszel methods of [[relative-risk-and-odds-ratio|Relative Risk and the Odds Ratio]] adjust risk ratios for it.
+A **confounder** is a variable that is associated with the exposure (here, smoking history) and, separately, with the outcome (diabetes), and so can distort the comparison of the outcome between exposure groups. Breslow and Day (1980) give the epidemiologist's treatment. Age is the classic confounder. That is why [[rates-and-standardization|Rates and Standardization]] adjusts death rates for it, and why the Mantel–Haenszel methods of [[intervals-and-adjustment-for-relative-risk-and-odds-ratio|Intervals and Adjustment for Relative Risks and Odds Ratios]] adjust risk ratios for it.
 
 ### When a comparison reverses
 
