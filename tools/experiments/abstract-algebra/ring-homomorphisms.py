@@ -179,3 +179,62 @@ for n in (5, 13):
           '; a + bw -> [a + cb] respects x for the roots:', ok, '; and fails for every other c:', bad)
 print('  13 = 3^2 + 3 + 1 =', 9 + 3 + 1, '; 9^2 + 9 + 1 =', 81 + 9 + 1, '= 7 * 13')
 print('  dual numbers: (2 + e)^3 = 8 + 12e:', imul(imul(M(2, 1), M(2, 1)), M(2, 1)))
+
+print('\n== Worked problems (reference pass, Nov 2026)')
+from fractions import Fraction
+# Problem 1: N(a, b) = [[a, b], [-b, a]] and f(a + bi) = N(a, b).
+N = lambda a, b: ((a, b), (-b, a))
+G = range(-4, 5)
+assert all(imul(N(a, b), N(c, d)) == N(a * c - b * d, a * d + b * c) for a, b, c, d in product(G, repeat=4))
+assert all(tuple(tuple(N(a, b)[i][j] - N(c, d)[i][j] for j in range(2)) for i in range(2)) == N(a - c, b - d)
+           for a, b, c, d in product(G, repeat=4))
+print('  N(a,b) - N(c,d) = N(a-c, b-d) and N(a,b)N(c,d) = N(ac-bd, ad+bc) for |a|,|b|,|c|,|d| <= 4: True')
+fC = lambda z: N(int(z.real), int(z.imag))
+for a, b, c, d in product(G, repeat=4):
+    z, w2 = complex(a, b), complex(c, d)
+    assert fC(z + w2) == tuple(tuple(N(a, b)[i][j] + N(c, d)[i][j] for j in range(2)) for i in range(2))
+    assert fC(z * w2) == imul(N(a, b), N(c, d))
+print('  f(z + w) = f(z) + f(w) and f(zw) = f(z)f(w) for Gaussian integers with parts in -4..4: True')
+assert len({N(a, b) for a, b in product(G, repeat=2)}) == 81
+print('  (1 + 2i)(3 - i) =', complex(1, 2) * complex(3, -1), '; N(1,2)N(3,-1) =', imul(N(1, 2), N(3, -1)))
+assert imul(N(1, 2), N(3, -1)) == N(5, 5) and imul(N(0, 1), N(0, 1)) == N(-1, 0) and N(1, 0) == ((1, 0), (0, 1))
+for a, b in product(range(-3, 4), repeat=2):
+    if (a, b) != (0, 0):
+        n2 = a * a + b * b
+        assert n2 == a * a - b * (-b)                      # det N(a, b)
+        assert imul(N(Fraction(a), Fraction(b)), N(Fraction(a, n2), Fraction(-b, n2))) == N(1, 0)
+print('  J^2 = -I; N(a,b) N(a/(a^2+b^2), -b/(a^2+b^2)) = I for all (a,b) != (0,0) in -3..3; N(1,2)^-1 = N(1/5, -2/5):',
+      imul(N(Fraction(1), Fraction(2)), N(Fraction(1, 5), Fraction(-2, 5))) == N(1, 0))
+# The assigned composite: Z_12 -> Z_6 -> Z_3, and R -> M_2(R) -> ... on a finite sample.
+comp = lambda a: (a % 6) % 3
+assert all(comp((a + b) % 12) == (comp(a) + comp(b)) % 3 and comp(a * b % 12) == comp(a) * comp(b) % 3
+           for a in range(12) for b in range(12))
+print('  composite Z_12 -> Z_6 -> Z_3 respects + and x: True')
+# Statements written out in the reference pass.
+assert all(((m * a) % 21) * b % 21 == (m * (a * b)) % 21 for m in range(-6, 7) for a in range(21) for b in range(21))
+print('  (ma)b = m(ab) in Z_21 for m = -6..6: True')
+assert (0 + 1, 0 + 1 + 0 + 1, 1 * 1 + 1, (1 + 1) * (1 + 1)) == (1, 2, 2, 4)
+print('  h(a) = a + 1: h(0 + 0), h(0) + h(0), h(1 * 1), h(1)h(1) =', 1, 2, 2, 4)
+for n in range(2, 31):
+    for r in range(n):
+        ok = all((((a * e - b * d) + r * (a * d + b * e - b * d)) - (a + r * b) * (e + r * d)) % n == 0
+                 for a, b, d, e in product(range(-2, 3), repeat=4))
+        assert ok == ((r * r + r + 1) % n == 0)
+        assert ((-1 - r) % n == r * r % n) == ((r * r + r + 1) % n == 0)      # the product w * w alone decides
+print('  a + bw -> [a + rb] respects x exactly when r^2 + r + 1 = 0 mod n, for every n = 2..30 and every r: True')
+print('  squares in Z_9:', [x * x % 9 for x in range(9)])
+assert [x * x % 9 for x in range(9)] == [0, 1, 4, 0, 7, 7, 0, 4, 1]
+assert [u for u in P if pm(u, u) == (0, 0)] == [(0, 0)] and len([u for u in P if pm(u, u) == (1, 1)]) == 4
+assert not any(all(0 == y for y in Z9) for e in Z9)     # zero-product ring on Z_9: e*y = 0 is never y for y = 1
+print('  Z_9 with all products 0: no e with e*1 = 1 (every product is 0): True')
+# Z_3[x]/(x^2 + 1) -> Z_3[i], [a + bx] -> a + bi; x^2 - 2 = x^2 + 1 over Z_3.
+def kmul(u, v):
+    (a, b), (c, d) = u, v
+    # (a + bx)(c + dx) = ac + (ad + bc)x + bd x^2, x^2 = -1
+    return ((a * c - b * d) % 3, (a * d + b * c) % 3)
+assert (-2) % 3 == 1 and all(kmul(u, v) == zmul(u, v) for u in Z3i for v in Z3i)
+print('  [a + bx] -> a + bi from Z_3[x]/(x^2 + 1) to Z_3[i] respects x on all 81 pairs: True')
+# Solutions of the three equations in an integral domain, on Z_13 and Z_3[i] as samples.
+assert [y for y in range(13) if y * y % 13 == y] == [0, 1] and [y for y in range(13) if y * y % 13 == 1] == [1, 12]
+assert [u for u in Z3i if zmul(u, u) == u] == [(0, 0), (1, 0)]
+print('  y^2 = y has only 0, 1 and y^2 = 1 only +-1 in the fields Z_13 and Z_3[i]: True')
