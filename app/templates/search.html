@@ -22,12 +22,12 @@
     {% if results %}
         {% if results.corrected_from %}
         <p class="search-correction">
-            Showing results for <a href="{{ url_for('search', q=results.query) }}"><strong>{{ results.query }}</strong></a>.
-            Search instead for <a href="{{ url_for('search', q=results.corrected_from, exact=1) }}">{{ results.corrected_from }}</a>.
+            Showing results for <a href="{{ url_for('search', q=results.query, section=section) }}"><strong>{{ results.query }}</strong></a>.
+            Search instead for <a href="{{ url_for('search', q=results.corrected_from, exact=1, section=section) }}">{{ results.corrected_from }}</a>.
         </p>
         {% elif results.suggestion %}
         <p class="search-correction">
-            Did you mean <a href="{{ url_for('search', q=results.suggestion) }}"><strong>{{ results.suggestion }}</strong></a>?
+            Did you mean <a href="{{ url_for('search', q=results.suggestion, section=section) }}"><strong>{{ results.suggestion }}</strong></a>?
         </p>
         {% endif %}
         {% for note in results.notes %}
@@ -36,7 +36,7 @@
         <p class="search-stats">
             {% if results.total %}
                 {{ results.total }} result{{ '' if results.total == 1 else 's' }}
-                {% if results.total > results.hits|length %}(showing the top {{ results.hits|length }}){% endif %}
+                {% if pages > 1 %}(showing {{ results.offset + 1 }} to {{ results.offset + results.hits|length }}){% endif %}
                 {% set folded = results.hits|length - groups|length %}
                 {% if folded %}<span class="search-grouped">· {{ folded }} collection page{{ '' if folded == 1 else 's' }} shown as an “in:” line under {{ 'its' if folded == 1 else 'their' }} first listed result</span>{% endif %}
             {% else %}
@@ -58,6 +58,13 @@
             </li>
             {% endfor %}
         </ol>
+        {% if pages > 1 %}
+        <nav class="search-pages" aria-label="Result pages">
+            {% if page > 1 %}<a rel="prev" href="{{ url_for('search', q=q, section=section, exact=1 if exact else None, page=page - 1 if page > 2 else None) }}">← Previous</a>{% else %}<span class="search-pages-off">← Previous</span>{% endif %}
+            <span>Page {{ page }} of {{ pages }}</span>
+            {% if page < pages %}<a rel="next" href="{{ url_for('search', q=q, section=section, exact=1 if exact else None, page=page + 1) }}">Next →</a>{% else %}<span class="search-pages-off">Next →</span>{% endif %}
+        </nav>
+        {% endif %}
     {% endif %}
     {% if not q or (results and not results.total) %}
         <div class="search-help">

@@ -764,6 +764,8 @@ a:hover { text-decoration: underline; }
 .search-page { padding-top: 2rem; }
 .search-stats { color: var(--text-muted); font-size: 0.875rem; margin: 1.25rem 0 0.5rem; }
 .search-time { margin-left: 0.75rem; opacity: 0.7; }
+.search-pages { display: flex; gap: 1.5rem; align-items: center; margin: 2rem 0 1rem; font-size: 0.9rem; color: var(--text-muted); }
+.search-pages-off { opacity: 0.45; }
 .search-about { float: right; color: var(--text-muted); }
 .search-help { color: var(--text-muted); margin-top: 1.25rem; }
 .search-results { list-style: none; }

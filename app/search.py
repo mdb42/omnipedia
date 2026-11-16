@@ -31,7 +31,9 @@ from app.query import parse as parse_query, word_spans, greek_names, strip_posse
 from app.wiki import SHORTCODE
 
 
-@lru_cache(maxsize=None)
+# Bounded: queries feed it too, so without a limit any visitor could grow it. The site's own vocabulary
+# is a few tens of thousands of words, well inside the limit, so indexing never evicts.
+@lru_cache(maxsize=200_000)
 def stem(word):
     """Porter stem, except that words of one or two letters are kept as they
     are. This is the one departure Porter's own reference implementation makes
@@ -40,6 +42,7 @@ def stem(word):
     return word if len(word) <= 2 else _porter_stem(word)
 
 MATH_WEIGHT = 0.1
+MAX_SPELLING_LOOKUPS = 5   # words per query that suggest() looks up alternatives for
 FIELDS = ('title', 'summary', 'headings', 'body', 'math')
 # Tuned on the first half of tools/search/queries.tsv (tools/search/evaluate.py --tune).
 # math holds the names of Greek letters used in an article's mathematics (see
@@ -358,8 +361,9 @@ class SearchIndex:
             docs -= self.evaluate(node) or set()
         return docs
 
-    def search(self, query, limit=20, correct=True, section=None):
-        """section: 'wiki' or 'library' to search one section only."""
+    def search(self, query, limit=20, correct=True, section=None, offset=0):
+        """section: 'wiki' or 'library' to search one section only. offset: how
+        many of the best results to skip (the results page shows `limit` a page)."""
         t0 = time.perf_counter()
         tree, notes = parse_query(query)
         notes = [f'Query adjusted: {n}.' for n in notes]
@@ -381,7 +385,7 @@ class SearchIndex:
         if correct:
             suggestion, confident = self.suggest(query)
             if suggestion and (confident or not results):
-                fixed = self.search(suggestion, limit, correct=False, section=section)
+                fixed = self.search(suggestion, limit, correct=False, section=section, offset=offset)
                 if fixed['total']:
                     fixed.update(corrected_from=query, ms=round((time.perf_counter() - t0) * 1000, 2))
                     return fixed
@@ -391,7 +395,8 @@ class SearchIndex:
         out['hits'] = [{**{k: self.docs[d][k] for k in ('slug', 'title', 'summary', 'type', 'section', 'url')},
                         'doc': d,
                         'score': round(s, 3), 'snippet': self.snippet(d, terms)}
-                       for s, d in results[:limit]]
+                       for s, d in results[offset:offset + limit]]
+        out['offset'] = offset
         out['ms'] = round((time.perf_counter() - t0) * 1000, 2)
         return out
 
@@ -506,10 +511,13 @@ class SearchIndex:
             if t in self.postings and self.df[t] > 2:
                 context |= set(self.postings[t])
         pieces, last, changed, confident = [], 0, False, False
+        lookups = 0
         for (start, end, word), t in zip(spans, terms):
             w = fold(word)
             if t is None or len(w) < 3 or not any(c.isalpha() for c in w) or len(tokens(word)) != 1:
                 continue    # μsec is searched as "mu sec", not corrected to "sec"
+            if query[end:end + 1] == ':':
+                continue    # written as a field (foo:bar) but not one: left as typed, not "corrected"
             df = self.df.get(t, 0)
             if df > 2:
                 # The stemmer may already have absorbed a typo (politness and
@@ -521,6 +529,11 @@ class SearchIndex:
                         pieces += [query[last:start], forms[0].capitalize() if word[:1].isupper() else forms[0]]
                         last, changed = end, True
                 continue
+            # Each lookup scans candidate words (about 9 ms); a query of 50 unknown words would take
+            # half a second. Beyond a few, the query is not a typo to repair.
+            if lookups >= MAX_SPELLING_LOOKUPS:
+                continue
+            lookups += 1
             fix = self._split(w, rare=df > 0) or self._nearest(w, context, rare=df > 0)
             if not fix:
                 continue

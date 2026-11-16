@@ -26,6 +26,9 @@
 
   document.querySelectorAll('form.search-form').forEach(function (form) {
     var input = form.querySelector('input[name=q]');
+    // The results page's form carries its section filter; instant results keep to it.
+    var sectionInput = form.querySelector('input[name=section]');
+    var section = sectionInput ? sectionInput.value : '';
     var box = el('div', 'search-suggest');
     box.id = 'search-suggest-' + Math.random().toString(36).slice(2, 8);
     box.setAttribute('role', 'listbox');
@@ -54,7 +57,8 @@
     function render() {
       var q = input.value;
       if (!index || !q.trim() || /["()]|\b(AND|OR|NOT)\b|(^|\s)[+-]|\w:|\*/.test(q)) { close(); return; }
-      var hits = index.search(q, 8);
+      var hits = index.search(q, section ? 60 : 8);
+      if (section) hits = hits.filter(function (h) { return h.url.indexOf('/' + section + '/') === 0; }).slice(0, 8);
       box.textContent = '';
       items = [];
       function add(a) {
@@ -82,7 +86,7 @@
         });
       });
       var all = el('a', 'search-suggest-all', hits.length ? 'All results for “' + q.trim() + '”' : 'Search for “' + q.trim() + '”');
-      all.href = '/search?q=' + encodeURIComponent(q.trim());
+      all.href = '/search?q=' + encodeURIComponent(q.trim()) + (section ? '&section=' + encodeURIComponent(section) : '');
       all.id = box.id + '-all';
       all.setAttribute('role', 'option');
       box.appendChild(all);
