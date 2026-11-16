@@ -202,3 +202,105 @@ first_one = next(k for k in range(2, 1000) if sd.t_test_power(ds, k, 0.05) >= 0.
 print(f'80% reached: one-sample n = {first_one}, two-sample n per group = {first_two}')
 out['n80'] = dict(one=first_one, two=first_two)
 sd.save(SLUG, out)
+print('\n== Reference pass (Nov 2026)')
+rp_K = sd.z(0.975) + sd.z(0.8)
+# Worked problem 1: men and women (planning values from the two-sample article's population table).
+rp_s1, rp_s2, rp_delta = 18.37, 21.60, 2.04
+rp_raw = (rp_K / rp_delta) ** 2 * (rp_s1 ** 2 + rp_s2 ** 2)
+print(f'men/women: (z sum)^2 = {rp_K ** 2:.4f}; ((z)/2.04)^2 = {(rp_K / rp_delta) ** 2:.4f}; s1^2 + s2^2 = '
+      f'{rp_s1 ** 2:.2f} + {rp_s2 ** 2:.2f} = {rp_s1 ** 2 + rp_s2 ** 2:.2f}; n = {rp_raw:.2f} -> {math.ceil(rp_raw)} per group')
+rp_n = math.ceil(rp_raw)
+rp_zp = sd.N01.cdf(rp_delta / math.sqrt((rp_s1 ** 2 + rp_s2 ** 2) / rp_n) - sd.z(0.975))
+print(f'   z power at {rp_n} per group: {rp_zp:.4f}')
+assert rp_zp >= 0.8
+# with 20 per group, as in the two-sample article's worked sample
+rp_lam20 = rp_delta / math.sqrt((rp_s1 ** 2 + rp_s2 ** 2) / 20)
+print(f'   at 20 per group: lambda = {rp_lam20:.4f}, z power = '
+      f'{sd.N01.cdf(rp_lam20 - sd.z(0.975)) + sd.N01.cdf(-rp_lam20 - sd.z(0.975)):.4f}')
+
+# Worked problem 2: the optimal allocation for the same comparison.
+rp_V = (rp_delta / rp_K) ** 2
+rp_tot = (rp_s1 + rp_s2) ** 2 / rp_V
+rp_o1, rp_o2 = rp_s1 * (rp_s1 + rp_s2) / rp_V, rp_s2 * (rp_s1 + rp_s2) / rp_V
+print(f'   V = {rp_V:.5f}; optimal n_men = {rp_o1:.2f}, n_women = {rp_o2:.2f}, total {rp_tot:.2f}; '
+      f'rounded {math.ceil(rp_o1)} + {math.ceil(rp_o2)} = {math.ceil(rp_o1) + math.ceil(rp_o2)}; equal total {2 * rp_raw:.2f} '
+      f'({2 * rp_n}); ratio {2 * (rp_s1 ** 2 + rp_s2 ** 2) / (rp_s1 + rp_s2) ** 2:.4f}; '
+      f'n1/n2 = {rp_s1 / rp_s2:.4f}')
+rp_chk = rp_s1 ** 2 / math.ceil(rp_o1) + rp_s2 ** 2 / math.ceil(rp_o2)
+print(f'   variance of the difference at the rounded optimum {rp_chk:.5f} <= V {rp_V:.5f}')
+
+# Worked problem 3: a 3:1 allocation for the trial in older adults (sigma = 21.024, delta = 5).
+rp_sig = s_old
+rp_m = 2 * (rp_K * rp_sig / 5.0) ** 2
+rp_small = rp_m * (1 + 3) / (2 * 3)
+rp_ns = math.ceil(rp_small)
+rp_pw = sd.two_sample_t_power(5.0 / rp_sig, 3 * rp_ns, rp_ns, 0.05)
+rp_ex = next(k for k in range(rp_ns - 10, rp_ns + 20) if sd.two_sample_t_power(5.0 / rp_sig, 3 * k, k, 0.05) >= 0.8)
+print(f'3:1: balanced m = {rp_m:.2f}; smaller arm {rp_small:.2f} -> {rp_ns}, larger {3 * rp_ns}, total {4 * rp_ns}; '
+      f'exact t power at that size {rp_pw:.4f}; smallest smaller arm with power 0.80: {rp_ex} '
+      f'(power {sd.two_sample_t_power(5.0 / rp_sig, 3 * rp_ex, rp_ex, 0.05):.4f}, total {4 * rp_ex}); '
+      f'inflation (1+3)^2/(4x3) = {16 / 12:.4f}; total / 558 = {4 * rp_ex / 558:.3f}')
+
+# Worked problem 4: a paired design on the NHANES repeated readings (values from the paired article).
+rp_sd_d, rp_dl, rp_sa, rp_sb, rp_rho = 5.629, 0.786, 19.65, 19.35, 0.9584
+rp_pairs = (rp_K * rp_sd_d / rp_dl) ** 2
+rp_par = (rp_K / rp_dl) ** 2 * (rp_sa ** 2 + rp_sb ** 2)
+print(f'NHANES readings: pairs = ({rp_K:.4f} x 5.629/0.786)^2 = {rp_pairs:.2f} -> {math.ceil(rp_pairs)}; exact t power at '
+      f'{math.ceil(rp_pairs)} pairs {sd.t_test_power(rp_dl / rp_sd_d, math.ceil(rp_pairs), 0.05):.4f}, at 400 '
+      f'{sd.t_test_power(rp_dl / rp_sd_d, 400, 0.05):.4f}; exact smallest '
+      f'{next(k for k in range(380, 430) if sd.t_test_power(rp_dl / rp_sd_d, k, 0.05) >= 0.8)}')
+print(f'   parallel: s^2 sum {rp_sa ** 2 + rp_sb ** 2:.2f}; n = {rp_par:.1f} -> {math.ceil(rp_par)} per group, '
+      f'{2 * math.ceil(rp_par)} in all; pairs/per group = {rp_pairs / rp_par:.4f}; sigma_d^2/(s1^2+s2^2) = '
+      f'{rp_sd_d ** 2 / (rp_sa ** 2 + rp_sb ** 2):.4f}; 1 - rho = {1 - rp_rho:.4f}; '
+      f'identity sd_d^2 = {rp_sa ** 2 + rp_sb ** 2 - 2 * rp_rho * rp_sa * rp_sb:.3f} vs {rp_sd_d ** 2:.3f}; '
+      f'subjects ratio {2 * math.ceil(rp_par) / math.ceil(rp_pairs):.1f}')
+
+# The sleep comparison of the paired-designs section: why 50/456 is not exactly (1 - r)/2.
+rp_x1 = np.array([a for _, a, _ in sd.SLEEP])
+rp_x2 = np.array([b for _, _, b in sd.SLEEP])
+rp_q1, rp_q2 = rp_x1.var(ddof=1), rp_x2.var(ddof=1)
+rp_r = np.corrcoef(rp_x1, rp_x2)[0, 1]
+rp_sdd2 = sd.sleep_differences().var(ddof=1)
+rp_zc = (rp_K / 0.5) ** 2 * rp_sdd2
+rp_zp2 = (rp_K / 0.5) ** 2 * (rp_q1 + rp_q2)
+print(f'sleep: z pairs {rp_zc:.2f}, z per group {rp_zp2:.2f}, ratio {rp_zc / rp_zp2:.4f} = s_d^2/(s1^2+s2^2) = '
+      f'{rp_sdd2 / (rp_q1 + rp_q2):.4f}; 1 - r = {1 - rp_r:.4f}; half: {rp_zc / rp_zp2 / 2:.4f} vs {(1 - rp_r) / 2:.4f}; '
+      f'exact 50/456 = {50 / 456:.4f}; 2 sqrt(q1 q2)/(q1+q2) = {2 * math.sqrt(rp_q1 * rp_q2) / (rp_q1 + rp_q2):.4f}')
+
+# ---- assertions for every number the reference pass added to the article ----
+rp_Phi = sd.N01.cdf
+assert abs(rp_Phi(-2 * sd.z(0.975)) - 0.00004) < 5e-6                      # wrong-direction term at lambda = z
+assert abs(21.024 / 33.873 - 0.62) < 0.005 and abs(s_old - 21.024) < 5e-4   # the more variable group's share
+# problem 1
+assert abs(rp_K - 2.8016) < 5e-5 and abs((rp_K / 2.04) ** 2 - 1.8860) < 5e-5
+assert abs(18.37 ** 2 - 337.46) < 0.005 and abs(21.60 ** 2 - 466.56) < 0.005 and abs(rp_raw - 1516.40) < 0.005
+assert rp_n == 1517 and 2 * rp_n == 3034
+rp_se20 = math.sqrt(804.02 / 20)
+assert abs(rp_se20 - 6.340) < 5e-4 and abs(rp_lam20 - 0.3217) < 5e-5
+assert abs(rp_Phi(rp_lam20 - sd.z(0.975)) - 0.0507) < 5e-5 and abs(rp_Phi(-rp_lam20 - sd.z(0.975)) - 0.0113) < 5e-5
+assert abs(rp_Phi(rp_lam20 - sd.z(0.975)) + rp_Phi(-rp_lam20 - sd.z(0.975)) - 0.062) < 5e-4
+assert abs(sd.z(0.975) - rp_lam20 - 1.6383) < 1e-4 and abs(sd.z(0.975) + rp_lam20 - 2.2817) < 1e-4   # 1.9600 -/+ 0.3217
+# problem 2
+assert abs(rp_V - 0.53022) < 5e-6 and abs(rp_s1 / rp_s2 - 0.8505) < 5e-5 and abs(rp_s1 + rp_s2 - 39.97) < 1e-9
+assert abs(rp_o1 - 1384.81) < 0.005 and abs(rp_o2 - 1628.30) < 0.005 and abs(rp_tot - 3013.11) < 0.005
+assert math.ceil(rp_o1) == 1385 and math.ceil(rp_o2) == 1629 and 1385 + 1629 == 3014 and 3034 - 3014 == 20
+assert abs(rp_chk - 0.53006) < 5e-6 and rp_chk < rp_V and abs(2 * rp_raw - 3032.79) < 0.005
+assert abs(2 * 804.02 / 39.97 ** 2 - 1.0065) < 5e-5 and abs(20 / 3034 - 0.007) < 5e-4
+assert abs(21.60 / 18.37 - 1.18) < 0.005
+# problem 3
+assert abs(rp_m - 277.54) < 0.005 and abs(rp_small - 185.03) < 0.005 and rp_ns == 186 and rp_ex == 186
+assert abs(rp_pw - 0.8010) < 5e-5 and sd.two_sample_t_power(5.0 / rp_sig, 3 * 185, 185, 0.05) < 0.8
+assert 4 * 186 == 744 and abs(744 / 558 - 1.333) < 5e-4 and 558 + 186 - 2 == 742
+# problem 4
+assert abs(rp_K * rp_sd_d / rp_dl - 20.064) < 5e-4 and abs(rp_pairs - 402.55) < 0.005
+rp_p403 = sd.t_test_power(rp_dl / rp_sd_d, 403, 0.05)
+assert abs(rp_p403 - 0.7986) < 5e-5 and sd.t_test_power(rp_dl / rp_sd_d, 404, 0.05) < 0.8
+assert sd.t_test_power(rp_dl / rp_sd_d, 405, 0.05) >= 0.8
+assert abs((rp_K / rp_dl) ** 2 - 12.7046) < 5e-5 and abs(rp_sa ** 2 + rp_sb ** 2 - 760.55) < 0.005
+assert abs(rp_par - 9662.5) < 0.05 and math.ceil(rp_par) == 9663 and 2 * 9663 == 19326
+assert abs(rp_pairs / rp_par - 0.0417) < 5e-5 and abs(rp_sd_d ** 2 - 31.686) < 5e-4 and abs(1 - rp_rho - 0.0416) < 1e-9
+assert abs(rp_pairs / rp_par - rp_sd_d ** 2 / (rp_sa ** 2 + rp_sb ** 2)) < 1e-12 and abs(19326 / 405 - 48) < 0.5
+# the sleep comparison
+assert abs(rp_zc - 47.50) < 0.005 and abs(rp_zp2 - 226.35) < 0.005 and abs(rp_zc / rp_zp2 - 0.210) < 5e-4
+assert abs(1 - rp_r - 0.205) < 5e-4 and abs(50 / 456 - 0.110) < 5e-4
+print('reference pass: all assertions passed')

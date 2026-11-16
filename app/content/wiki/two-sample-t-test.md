@@ -1,39 +1,37 @@
 ---
 title: The Two-Sample t-Test: Pooled and Welch
-summary: Comparing the means of two independent groups. The sampling distribution of a difference in means, the pooled two-sample t-test derived from a common variance, Welch's test for unequal variances with the Satterthwaite degrees of freedom derived and checked, intervals for the difference, worked on NHANES blood pressures of men and women and of younger and older adults, simulations of when pooling fails, and why a preliminary F test of the variances is discouraged.
+summary: Comparing the means of two independent groups. The sampling distribution of a difference in means, the pooled two-sample t-test derived from a common variance, Welch's test for unequal variances with the Satterthwaite degrees of freedom derived and checked, intervals for the difference, worked on NHANES blood pressures of men and women and of younger and older adults, simulations of when pooling fails, and why a preliminary F test of the variances is discouraged. The t distribution of the pooled statistic and the bounds on Welch's degrees of freedom are proved in full. Worked problems on the bone mineral content of newborns.
 tags: statistics, biostatistics, hypothesis testing, two-sample t test, Welch test, pooled variance, Satterthwaite, F test, NHANES
 topic: comparison-of-two-means
 ---
 
-In the NHANES survey of 2017 to 2018, the 2,547 men examined had a mean systolic blood pressure of 127.41 mm Hg and the 2,700 women 125.37 mm Hg. A study that measures 20 men and 20 women will not see those numbers. In one such sample, drawn by this article's script, the men averaged 4.13 mm Hg higher than the women. Each sample mean is off from its population mean by an amount that depends on the spread of blood pressures and the size of the sample. Does a gap of 4.13 mm Hg between two sample means show a real difference between the populations?
+In the NHANES survey of 2017 to 2018, the 2,547 men examined had a mean systolic blood pressure of 127.41 mm Hg and the 2,700 women 125.37 mm Hg. A study that measures 20 men and 20 women will not see those numbers. In one such sample, drawn by this article's script, the men averaged 4.13 mm Hg higher than the women. Each sample mean is off from its population mean by an amount that depends on the spread of blood pressures and the size of the sample. Does a gap of 4.13 mm Hg between two sample means show a real difference between the populations? Not by itself: the test built in this article gives $p = 0.504$ for that sample, and its 95% interval for the difference runs from $-8.3$ to $16.6$ mm Hg.
 
 Unlike the [[paired-samples-t-test|paired designs]] of the previous article, the men and women here have nothing to do with each other. No man is matched to a particular woman, and the groups could as well have different sizes. The two samples are **independent**, and the comparison has to account for the variation in both. The **two-sample $t$-test** makes that comparison.
 
-Here is the route. First we find the sampling distribution of a difference between two means. Then we derive the classical test, which assumes the two populations share one variance. Next we drop that assumption and derive Welch's test, whose degrees of freedom come from an approximation due to Satterthwaite. Simulations then show when the classical test fails and by how much. Finally we ask how to choose between the two tests, and why the traditional answer, a preliminary $F$ test of the variances, is a poor one.
+Here is the route. First we find the sampling distribution of a difference between two means. Then we derive the classical test, which assumes the two populations share one variance, and prove that its statistic has a $t$ distribution. Next we drop that assumption and derive Welch's test, whose degrees of freedom come from an approximation due to Satterthwaite, and say exactly which of its steps are approximations. Simulations then show when the classical test fails and by how much. Finally we show how to choose between the two tests, and why the traditional answer, a preliminary $F$ test of the variances, is a poor one. Worked problems close the article.
 
 ## Two independent samples
 
-The notation follows the course's formula sheet. From a population with mean $\mu_1$ and standard deviation $\sigma_1$, a random sample of size $n_1$ is drawn, with mean $\bar{x}_1$ and standard deviation $s_1$. From a second population, independently, a sample of size $n_2$ is drawn, with mean $\bar{x}_2$ and standard deviation $s_2$. The hypotheses are
+The notation follows the course text (Pagano, Gauvreau and Mattie, 2022). From a population with mean $\mu_1$ and standard deviation $\sigma_1$, a random sample of size $n_1$ is drawn, with mean $\bar{x}_1$ and standard deviation $s_1$. From a second population, independently, a sample of size $n_2$ is drawn, with mean $\bar{x}_2$ and standard deviation $s_2$. The hypotheses are
 
 $$H_0: \mu_1 = \mu_2 \ \ (\text{equivalently } \mu_1 - \mu_2 = 0), \qquad H_A: \mu_1 \ne \mu_2,$$
 
 or a one-sided alternative such as $H_A: \mu_1 > \mu_2$.
 
-The natural estimate of $\mu_1 - \mu_2$ is $\bar{X}_1 - \bar{X}_2$, and its mean is $\mu_1 - \mu_2$.
+The natural estimate of $\mu_1 - \mu_2$ is $\bar{X}_1 - \bar{X}_2$, and its mean is $E[\bar{X}_1] - E[\bar{X}_2] = \mu_1 - \mu_2$, by the linearity of expectation.
 
-**Check your understanding.** The two means are subtracted. Is the variance of $\bar{X}_1 - \bar{X}_2$ the difference of their variances?
-
-No, it is the sum. Each mean wobbles on its own, and the wobbles do not cancel; they compound. Because the samples are independent,
+**Example (the variances add).** The two means are subtracted, but the variance of $\bar{X}_1 - \bar{X}_2$ is the sum of their variances, not the difference. Each mean wobbles on its own, and the wobbles do not cancel; they compound. The variance identity of [[paired-samples-t-test|the paired article]], $\operatorname{Var}(X - Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) - 2\operatorname{Cov}(X, Y)$, applies with $X = \bar{X}_1$ and $Y = \bar{X}_2$. The samples are independent, so the covariance is zero, and each mean has variance $\sigma_i^2/n_i$ ([[sampling-distribution-of-the-mean|The Sampling Distribution of the Mean]]):
 
 $$\operatorname{Var}(\bar{X}_1 - \bar{X}_2) = \operatorname{Var}(\bar{X}_1) + \operatorname{Var}(\bar{X}_2) = \frac{\sigma_1^2}{n_1} + \frac{\sigma_2^2}{n_2}.$$
 
-The covariance term that made [[paired-samples-t-test|paired differences]] precise is zero here, because the samples are independent.
+The covariance term that made paired differences precise is the one that is zero here.
 
-Each sample mean is normal for a normal population. It is approximately normal for large samples from any population, by [[central-limit-theorem|the central limit theorem]]. A difference of independent normal variables is normal, so
+Each sample mean is normal for a normal population. It is approximately normal for large samples from any population with a finite variance, by [[central-limit-theorem|the central limit theorem]]. A difference of independent normal variables is normal: $-\bar{X}_2$ is normal, as a linear change of a normal variable ([[normal-distribution|The Normal Distribution]]), and a sum of independent normal variables is normal ([[sampling-distribution-of-the-mean|The Sampling Distribution of the Mean]] cites the proof). So for normal populations
 
 $$Z = \frac{(\bar{X}_1 - \bar{X}_2) - (\mu_1 - \mu_2)}{\sqrt{\sigma_1^2/n_1 + \sigma_2^2/n_2}}$$
 
-is standard normal. If $\sigma_1$ and $\sigma_2$ were known, this would be the test statistic: the **two-sample $z$-test**, which appears on the formula sheet for completeness. In practice the standard deviations are estimated, and how to estimate them is where the two versions of the test part ways.
+is exactly standard normal. If $\sigma_1$ and $\sigma_2$ were known, this would be the test statistic: the **two-sample $z$-test**, which the course text lists beside each $t$-test for the case of known variances. In practice the standard deviations are estimated, and how to estimate them is where the two versions of the test part ways.
 
 ## Equal variances: the pooled t-test
 
@@ -45,7 +43,9 @@ and only one unknown, $\sigma^2$, has to be estimated. Both samples carry inform
 
 $$s_p^2 = \frac{(n_1 - 1)s_1^2 + (n_2 - 1)s_2^2}{n_1 + n_2 - 2}.$$
 
-The numerator is the sum of the squared deviations of every observation from its own group's mean. The denominator is the total number of observations less the two means estimated. The weights make sense: a variance computed from 40 observations deserves more say than one computed from 10. Since $E[S_1^2] = E[S_2^2] = \sigma^2$, the weighted average is unbiased, $E[S_p^2] = \sigma^2$.
+The numerator is the sum of the squared deviations of every observation from its own group's mean. The denominator is the total number of observations less the two means estimated. The weights make sense: a variance computed from 40 observations deserves more say than one computed from 10. Since $E[S_1^2] = E[S_2^2] = \sigma^2$, the weighted average is unbiased:
+
+$$E[S_p^2] = \frac{(n_1 - 1)\sigma^2 + (n_2 - 1)\sigma^2}{n_1 + n_2 - 2} = \sigma^2.$$
 
 ### The t distribution with n1 + n2 - 2 degrees of freedom
 
@@ -53,27 +53,43 @@ The test statistic replaces $\sigma$ by $s_p$:
 
 $$t = \frac{(\bar{x}_1 - \bar{x}_2) - (\mu_1 - \mu_2)}{\sqrt{s_p^2\left(\dfrac{1}{n_1} + \dfrac{1}{n_2}\right)}}.$$
 
-Here is the plan of the derivation. The argument that gave the one-sample $t$ distribution goes through with two samples, once the two variance estimates are combined into one chi-squared variable. The three facts about normal samples, and the definitions of the chi-squared and $t$ distributions, are in [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]].
+Here is the plan of the proof. A $t$ variable is, by definition, a standard normal variable divided by the square root of an independent chi-squared variable over its degrees of freedom. The numerator of the statistic supplies the normal variable, and the pooled variance supplies the chi-squared one, because two independent chi-squared variables add. The proof uses three results of [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]], which defines the chi-squared and $t$ distributions and proves, for one normal sample of size $n$ with variance $\sigma^2$:
 
-**The formal version.** Applied to two normal populations with a common $\sigma$, the three facts give:
+- $(n - 1)S^2/\sigma^2$ has the chi-squared distribution with $n - 1$ degrees of freedom;
+- $\bar{X}$ and $S^2$ are independent;
+- independent chi-squared variables add: if $U$ is $\chi^2_a$ and $V$ is an independent $\chi^2_b$, then $U + V$ is $\chi^2_{a+b}$.
 
-1. $Z$ above, with $\sigma_1 = \sigma_2 = \sigma$, is standard normal.
-2. $(n_1 - 1)S_1^2/\sigma^2$ and $(n_2 - 1)S_2^2/\sigma^2$ are independent chi-squared variables on $n_1 - 1$ and $n_2 - 1$ degrees of freedom. Independent chi-squared variables add, so
-$$V = \frac{(n_1 + n_2 - 2)S_p^2}{\sigma^2}$$
-is chi-squared with $n_1 + n_2 - 2$ degrees of freedom.
-3. Within each normal sample the mean is independent of the variance, and the samples are independent of each other, so $Z$ and $V$ are independent.
+**Theorem.** Let $X_{11}, \dots, X_{1n_1}$ and $X_{21}, \dots, X_{2n_2}$ be independent, the first sample from a normal population with mean $\mu_1$ and the second from a normal population with mean $\mu_2$, both with variance $\sigma^2$, and let $n_1, n_2 \ge 2$. Then
 
-Dividing,
+$$T = \frac{(\bar{X}_1 - \bar{X}_2) - (\mu_1 - \mu_2)}{S_p\sqrt{1/n_1 + 1/n_2}}$$
 
-$$\frac{Z}{\sqrt{V/(n_1 + n_2 - 2)}} = \frac{(\bar{X}_1 - \bar{X}_2) - (\mu_1 - \mu_2)}{\sigma\sqrt{1/n_1 + 1/n_2}} \cdot \frac{\sigma}{S_p} = t.$$
+has the $t$ distribution with $n_1 + n_2 - 2$ degrees of freedom.
 
-The unknown $\sigma$ cancels, and $t$ has the form that defines the $t$ distribution, here with $n_1 + n_2 - 2$ degrees of freedom. This is the **pooled two-sample $t$-test**. It is exact for normal populations with equal variances at any sample sizes. The NIST/SEMATECH *e-Handbook of Statistical Methods* (§1.3.5.3) gives it in the same form.
+*Proof.* *Step 1, the numerator.* By the previous section with $\sigma_1 = \sigma_2 = \sigma$,
 
-The $100(1-\alpha)\%$ confidence interval for $\mu_1 - \mu_2$ comes from the same pivot:
+$$Z = \frac{(\bar{X}_1 - \bar{X}_2) - (\mu_1 - \mu_2)}{\sigma\sqrt{1/n_1 + 1/n_2}}$$
 
-$$(\bar{x}_1 - \bar{x}_2) \pm t_{n_1+n_2-2,\,1-\alpha/2}\; s_p\sqrt{\frac{1}{n_1} + \frac{1}{n_2}}.$$
+is standard normal.
 
-As for one mean, the two-sided test at level $\alpha$ rejects $H_0: \mu_1 = \mu_2$ exactly when this interval excludes zero.
+*Step 2, the denominator.* Write $V_1 = (n_1 - 1)S_1^2/\sigma^2$ and $V_2 = (n_2 - 1)S_2^2/\sigma^2$. By the first result, $V_1$ is $\chi^2_{n_1 - 1}$ and $V_2$ is $\chi^2_{n_2 - 1}$. They are independent, because $V_1$ is computed from the first sample only and $V_2$ from the second only, and the samples are independent. By the third result their sum is $\chi^2_{n_1 + n_2 - 2}$, and by the definition of the pooled variance the sum is
+
+$$V = V_1 + V_2 = \frac{(n_1 - 1)S_1^2 + (n_2 - 1)S_2^2}{\sigma^2} = \frac{(n_1 + n_2 - 2)S_p^2}{\sigma^2}.$$
+
+*Step 3, independence.* The four variables $\bar{X}_1$, $S_1^2$, $\bar{X}_2$, $S_2^2$ are mutually independent. Within each sample the mean and the variance are independent, by the second result, and the pair from the first sample is independent of the pair from the second, because the samples are. Their joint distribution therefore factors into the four separate distributions. $Z$ is a function of $\bar{X}_1$ and $\bar{X}_2$ only, and $V$ is a function of $S_1^2$ and $S_2^2$ only, so $Z$ and $V$ are independent.
+
+*Step 4, the ratio.* By Steps 1 to 3 and the definition of the $t$ distribution, $Z/\sqrt{V/(n_1 + n_2 - 2)}$ has the $t$ distribution with $n_1 + n_2 - 2$ degrees of freedom. And
+
+$$\frac{Z}{\sqrt{V/(n_1 + n_2 - 2)}} = \frac{(\bar{X}_1 - \bar{X}_2) - (\mu_1 - \mu_2)}{\sigma\sqrt{1/n_1 + 1/n_2}} \cdot \frac{\sigma}{S_p} = T,$$
+
+since $\sqrt{V/(n_1 + n_2 - 2)} = S_p/\sigma$. $\blacksquare$
+
+The unknown $\sigma$ cancels, so $T$ is a pivot: its distribution is known whatever $\mu_1$, $\mu_2$ and $\sigma$ are. Under $H_0$ the term $\mu_1 - \mu_2$ is zero, and the statistic $t$ above is computed from the data alone. This is the **pooled two-sample $t$-test**. It is exact for normal populations with equal variances at any sample sizes of at least 2. The NIST/SEMATECH *e-Handbook of Statistical Methods* (§1.3.5.3) gives it in the same form.
+
+The $100(1-\alpha)\%$ confidence interval for $\mu_1 - \mu_2$ comes from the same pivot. Write $c = t_{n_1+n_2-2,\,1-\alpha/2}$. The event $|T| \le c$ has probability $1 - \alpha$, and it rearranges to
+
+$$(\bar{x}_1 - \bar{x}_2) - c\,s_p\sqrt{\frac{1}{n_1} + \frac{1}{n_2}} \;\le\; \mu_1 - \mu_2 \;\le\; (\bar{x}_1 - \bar{x}_2) + c\,s_p\sqrt{\frac{1}{n_1} + \frac{1}{n_2}}.$$
+
+The two-sided test at level $\alpha$ rejects $H_0: \mu_1 = \mu_2$ exactly when this interval excludes zero. The test rejects when $|\bar{x}_1 - \bar{x}_2| > c\,s_p\sqrt{1/n_1 + 1/n_2}$, and that is the statement that zero lies more than the interval's half-width from its center.
 
 ### Men and women
 
@@ -107,9 +123,9 @@ on $20 + 20 - 2 = 38$ degrees of freedom, and $p = 2\,P(T_{38} \ge 0.674) = 0.50
 
 **Step 4, the interval.** With $t_{38,\,0.975} = 2.0244$, the 95% interval is $4.133 \pm 2.0244 \times 6.132 = [-8.28, 16.55]$ mm Hg.
 
-The test does not reject, and the interval shows why the result says little. It contains the true difference of 2.04 mm Hg. It also contains every difference from 8 mm Hg in favor of women to 16.5 mm Hg in favor of men. Forty people cannot resolve a difference of two millimeters of mercury between populations whose members vary by twenty. How many people could is the subject of [[sample-size-for-comparing-two-means|Sample Size for Comparing Two Means]].
+The test does not reject, and the interval shows why the result says little. It contains the true difference of 2.04 mm Hg. It also contains every difference from 8 mm Hg in favor of women to 16.5 mm Hg in favor of men. Forty people cannot resolve a difference of two millimeters of mercury between populations whose members vary by twenty. [[sample-size-for-comparing-two-means|Sample Size for Comparing Two Means]] works out how many could: about 1,500 in each group for an 80% chance of detecting it.
 
-Men and women have similar spreads. What if two groups clearly do not?
+Men and women have similar spreads. The next section takes two groups that clearly do not.
 
 ## Unequal variances: Welch's t-test
 
@@ -121,7 +137,11 @@ Without a common variance there is nothing to pool. The natural statistic estima
 
 $$t = \frac{(\bar{x}_1 - \bar{x}_2) - (\mu_1 - \mu_2)}{\sqrt{s_1^2/n_1 + s_2^2/n_2}}.$$
 
-Its denominator estimates the true standard error correctly whatever the two variances are. The difficulty is its distribution. The square of the denominator is now a weighted sum of two independent chi-squared variables with different, unknown weights, and that sum is not a multiple of a single chi-squared variable. So the ratio is not exactly $t$ with any number of degrees of freedom, and its exact distribution depends on the unknown ratio $\sigma_1^2/\sigma_2^2$.
+The square of its denominator is an unbiased estimate of the true variance of the difference whatever the two variances are, since $E[S_1^2/n_1 + S_2^2/n_2] = \sigma_1^2/n_1 + \sigma_2^2/n_2$. The difficulty is its distribution. For normal populations, the square of the denominator is
+
+$$\frac{S_1^2}{n_1} + \frac{S_2^2}{n_2} = \frac{\sigma_1^2}{n_1(n_1 - 1)}\,V_1 + \frac{\sigma_2^2}{n_2(n_2 - 1)}\,V_2,$$
+
+where $V_i = (n_i - 1)S_i^2/\sigma_i^2$ are independent chi-squared variables. It is a weighted sum of two chi-squared variables with unknown weights. Only when the two weights are equal is it a multiple of $V_1 + V_2$, a single chi-squared variable, and the proof of the pooled test then applies. Otherwise the proof has nothing to offer: the distribution of the ratio depends on the unknown ratio $\sigma_1^2/\sigma_2^2$, and no choice of degrees of freedom makes it exactly a $t$ distribution (Welch, 1947, treats the exact distribution; Satterthwaite, 1946, the weighted sum).
 
 Testing equality of two normal means without assuming equal variances is known as the Behrens–Fisher problem. The name comes from a solution proposed by Behrens in 1929 and defended by Fisher, which Welch (1947, §5) discusses and rejects. The problem has no solution as simple as the one Student found for one mean.
 
@@ -129,35 +149,68 @@ Testing equality of two normal means without assuming equal variances is known a
 
 Here is the idea in one sentence. We cannot make the statistic exactly $t$, so we find the $t$ distribution it most resembles, by choosing the degrees of freedom that make its denominator behave most like a chi-squared variable.
 
-**The formal version.** Write $V = S_1^2/n_1 + S_2^2/n_2$ for the estimated variance of the difference and $\theta = \sigma_1^2/n_1 + \sigma_2^2/n_2$ for the true one. Suppose $V$ behaved like $\theta$ times a chi-squared variable with $\nu$ degrees of freedom, divided by $\nu$. Then the statistic would be exactly $t$ with $\nu$ degrees of freedom, by the argument of the pooled test. So choose $\nu$ to make $V$ match such a variable in its first two moments.
+**The formal version.** Write $V = S_1^2/n_1 + S_2^2/n_2$ for the estimated variance of the difference and $\theta = \sigma_1^2/n_1 + \sigma_2^2/n_2$ for the true one. The statistic is
 
-**The mean.** $E[V] = \sigma_1^2/n_1 + \sigma_2^2/n_2 = \theta$, and $E[\theta\chi^2_\nu/\nu] = \theta$ for every $\nu$. The means agree automatically.
+$$t = \frac{(\bar{X}_1 - \bar{X}_2) - (\mu_1 - \mu_2)}{\sqrt{\theta}} \Big/ \sqrt{\frac{V}{\theta}}.$$
 
-**The variance.** A chi-squared variable with $\nu$ degrees of freedom has variance $2\nu$, so $\operatorname{Var}(\theta\chi^2_\nu/\nu) = 2\theta^2/\nu$. For $V$: since $(n_i - 1)S_i^2/\sigma_i^2$ is chi-squared with $n_i - 1$ degrees of freedom, $\operatorname{Var}(S_i^2) = 2\sigma_i^4/(n_i - 1)$. The two samples are independent, so
+Its first factor is the standard normal $Z$ of the first section. $V$ is independent of it, because $V$ depends only on the two sample variances and $Z$ only on the two sample means (Step 3 of the pooled proof, which did not use the equality of the variances). So if $\nu V/\theta$ were chi-squared with $\nu$ degrees of freedom, the statistic would be exactly $t$ with $\nu$ degrees of freedom, by the definition of the $t$ distribution. It is not, but we can choose $\nu$ to make $V$ match $\theta\chi^2_\nu/\nu$ in its first two moments.
 
-$$\operatorname{Var}(V) = \frac{2(\sigma_1^2/n_1)^2}{n_1 - 1} + \frac{2(\sigma_2^2/n_2)^2}{n_2 - 1}.$$
+**The mean.** $E[V] = \sigma_1^2/n_1 + \sigma_2^2/n_2 = \theta$. A chi-squared variable with $\nu$ degrees of freedom has mean $\nu$, so $E[\theta\chi^2_\nu/\nu] = \theta$ for every $\nu$. The means agree automatically.
+
+**The variance of a chi-squared variable is $2\nu$.** A $\chi^2_\nu$ variable is a sum of $\nu$ independent squares $Z_j^2$ of standard normal variables, so its variance is $\nu\operatorname{Var}(Z^2)$, and $\operatorname{Var}(Z^2) = E[Z^4] - (E[Z^2])^2 = E[Z^4] - 1$. The fourth moment comes from one integration by parts. The standard normal density $\varphi$ satisfies $\varphi'(z) = -z\varphi(z)$, so
+
+$$E[Z^4] = \int_{-\infty}^{\infty} z^3 \cdot z\varphi(z)\,dz = \Big[-z^3\varphi(z)\Big]_{-\infty}^{\infty} + 3\int_{-\infty}^{\infty} z^2\varphi(z)\,dz = 0 + 3E[Z^2] = 3.$$
+
+Hence $\operatorname{Var}(Z^2) = 2$ and $\operatorname{Var}(\chi^2_\nu) = 2\nu$. It follows that $\operatorname{Var}(\theta\chi^2_\nu/\nu) = (\theta^2/\nu^2)(2\nu) = 2\theta^2/\nu$.
+
+**The variance of $V$.** Since $(n_i - 1)S_i^2/\sigma_i^2$ is chi-squared with $n_i - 1$ degrees of freedom, its variance is $2(n_i - 1)$, so
+
+$$\operatorname{Var}(S_i^2) = \frac{\sigma_i^4}{(n_i - 1)^2}\cdot 2(n_i - 1) = \frac{2\sigma_i^4}{n_i - 1}.$$
+
+The two samples are independent, so the variances of the two terms of $V$ add:
+
+$$\operatorname{Var}(V) = \frac{\operatorname{Var}(S_1^2)}{n_1^2} + \frac{\operatorname{Var}(S_2^2)}{n_2^2} = \frac{2(\sigma_1^2/n_1)^2}{n_1 - 1} + \frac{2(\sigma_2^2/n_2)^2}{n_2 - 1}.$$
 
 **Matching** $2\theta^2/\nu = \operatorname{Var}(V)$ and solving for $\nu$:
 
 $$\nu = \frac{\left(\dfrac{\sigma_1^2}{n_1} + \dfrac{\sigma_2^2}{n_2}\right)^2}{\dfrac{(\sigma_1^2/n_1)^2}{n_1 - 1} + \dfrac{(\sigma_2^2/n_2)^2}{n_2 - 1}}.$$
 
-The population variances are unknown, so the sample variances are substituted. That gives the degrees of freedom on the formula sheet:
+The population variances are unknown, so the sample variances are substituted. That gives the degrees of freedom in the course text:
 
 $$\nu = \frac{\left(\dfrac{s_1^2}{n_1} + \dfrac{s_2^2}{n_2}\right)^2}{\dfrac{(s_1^2/n_1)^2}{n_1 - 1} + \dfrac{(s_2^2/n_2)^2}{n_2 - 1}}.$$
 
 The statistic is referred to a $t$ distribution with $\nu$ degrees of freedom. This is **Welch's $t$-test**, also called the unequal-variance or separate-variance $t$-test.
 
-**Who derived it.** Welch (1947, §4) obtained the approximation by matching the first two moments, as above. He called $\nu$ the "effective degrees of freedom" and noted that he had used the method in papers of 1936 and 1938. With the population variances, the formula is his exactly. For the version with sample variances he suggested a slightly different estimate: $n_i + 1$ in place of $n_i - 1$ in the denominator, and 2 subtracted from the result, so that its numerator and denominator have the right averages over repeated samples. Satterthwaite (1946) proposed the same moment-matching rule for any linear combination of independent mean squares. He substituted the observed mean squares, as here, and applied the rule to the difference of two means. Software and the formula sheet use the plain substitution, and $\nu$ is often called the Welch–Satterthwaite degrees of freedom. The NIST handbook (§1.3.5.3 and §7.3.1) gives the test and the formula in this form.
+**What is exact and what is approximate.** Three statements in the derivation are exact for normal populations: the numerator over $\sqrt{\theta}$ is standard normal, $V$ is independent of it, and $V$ has mean $\theta$ and the variance computed above. Two steps are approximations, and neither comes with a proof that the test's level is exactly $\alpha$.
+
+- *The shape of $V$.* The distribution of $V$ is replaced by that of $\theta\chi^2_\nu/\nu$, which shares its mean and variance but not its higher moments. The replacement is exact only when the two weights of the weighted sum above are equal.
+- *The plug-in.* The $\nu$ that matches the moments depends on the unknown $\sigma_1^2$ and $\sigma_2^2$. The test uses the value computed from $s_1^2$ and $s_2^2$, which is itself random and changes from sample to sample.
+
+The test is therefore an approximate one, due to Welch (1947) and Satterthwaite (1946). Its accuracy is a matter of evidence, which this article's simulations supply for the designs they cover.
+
+**Who derived it.** Welch (1947, §4) obtained the approximation by matching the first two moments, as above. He called $\nu$ the "effective degrees of freedom" and noted that he had used the method in papers of 1936 and 1938. With the population variances, the formula is his exactly. For the version with sample variances he suggested a slightly different estimate: $n_i + 1$ in place of $n_i - 1$ in the denominator, and 2 subtracted from the result, so that its numerator and denominator have the right averages over repeated samples. Satterthwaite (1946) proposed the same moment-matching rule for any linear combination of independent mean squares. He substituted the observed mean squares, as here, and applied the rule to the difference of two means. Software and the course text use the plain substitution, and $\nu$ is often called the Welch–Satterthwaite degrees of freedom. The NIST handbook (§1.3.5.3 and §7.3.1) gives the test and the formula in this form.
 
 Three properties of $\nu$ are worth knowing.
 
-- **It is usually not a whole number.** Software uses it as it is, while tables need it rounded. The course's convention rounds down, which is slightly conservative.
-- **It always lies between $\min(n_1, n_2) - 1$ and $n_1 + n_2 - 2$.** It reaches the upper end when the two terms are in proportion to their degrees of freedom, $(s_1^2/n_1)/(n_1 - 1) = (s_2^2/n_2)/(n_2 - 1)$, as with equal sample sizes and equal sample variances. It falls toward the lower end when one group's term dominates the standard error. The uncertainty about the standard error is then essentially the uncertainty in that one group's variance.
-- **With equal sample sizes, Welch's statistic is the pooled one.** Since $s_p^2(2/n) = (s_1^2 + s_2^2)/n$, the two standard errors coincide, and only the degrees of freedom differ.
+- **It is usually not a whole number.** Software uses it as it is, while tables need it rounded. The course text rounds it down to the nearest integer, which is slightly conservative: fewer degrees of freedom give a larger critical value.
+- **It always lies between $\min(n_1, n_2) - 1$ and $n_1 + n_2 - 2$.** The proof follows this list. It reaches the upper end exactly when the two terms are in proportion to their degrees of freedom, $(s_1^2/n_1)/(n_1 - 1) = (s_2^2/n_2)/(n_2 - 1)$, as with equal sample sizes and equal sample variances. It falls toward the lower end when one group's term dominates the standard error. The uncertainty about the standard error is then essentially the uncertainty in that one group's variance.
+- **With equal sample sizes, Welch's statistic is the pooled one.** With $n_1 = n_2 = n$ the pooled variance is the plain average $(s_1^2 + s_2^2)/2$, so $s_p^2(1/n + 1/n) = (s_1^2 + s_2^2)/n = s_1^2/n + s_2^2/n$. The two standard errors coincide, and only the degrees of freedom differ.
+
+**Proof of the bounds.** Write $a = s_1^2/n_1$, $b = s_2^2/n_2$, $p = n_1 - 1$ and $q = n_2 - 1$, so that $\nu = (a + b)^2/(a^2/p + b^2/q)$ with $a, b > 0$.
+
+*Upper bound.* By the Cauchy–Schwarz inequality applied to the pairs $(a/\sqrt{p},\, b/\sqrt{q})$ and $(\sqrt{p},\, \sqrt{q})$,
+
+$$(a + b)^2 = \left(\frac{a}{\sqrt{p}}\sqrt{p} + \frac{b}{\sqrt{q}}\sqrt{q}\right)^2 \le \left(\frac{a^2}{p} + \frac{b^2}{q}\right)(p + q),$$
+
+so $\nu \le p + q = n_1 + n_2 - 2$. Equality holds exactly when the two pairs are proportional, that is, when $a/p = b/q$.
+
+*Lower bound.* Let $m = \min(p, q)$. Then $a^2/p + b^2/q \le (a^2 + b^2)/m \le (a + b)^2/m$, the last step because $2ab > 0$. So $\nu \ge m = \min(n_1, n_2) - 1$, and the inequality is strict. $\blacksquare$
+
+The same proof applies to the version with population variances, so the moment-matched $\nu$ has the same bounds.
 
 For the men and women above, Welch's test gives the same $t = 0.674$ on $\nu = 37.47$ degrees of freedom, $p = 0.504$, and the interval $[-8.29, 16.55]$.
 
-How good is the approximation? The script checked it for normal populations with the NHANES standard deviations, 21.02 and 12.85 mm Hg, and samples of 10 and 30. With the true standard deviations, $\nu = 11.33$ and the variance of $V$ is 436.25. Across 300,000 simulated pairs of samples the variance of $V$ was 435.98. The upper 2.5% point of Welch's statistic was 2.186, against 2.193 for the $t$ distribution with 11.33 degrees of freedom. The Type I error rates below confirm that the approximation holds its level across a wide range of designs.
+How good is the approximation? The script checked it for normal populations with the NHANES standard deviations, 21.02 and 12.85 mm Hg, and samples of 10 and 30. With the true standard deviations, $\nu = 11.33$ and the variance of $V$ is 436.25. Across 300,000 simulated pairs of samples the variance of $V$ was 435.98. The upper 2.5% point of Welch's statistic was 2.186, against 2.193 for the $t$ distribution with 11.33 degrees of freedom. The Type I error rates in the section on when pooling fails show the approximation holding its level in every design simulated there. These are results of this article's experiments, not a general theorem.
 
 ### Older and younger adults
 
@@ -176,7 +229,7 @@ The difference in means is $142.333 - 115.511 = 26.822$ mm Hg. Welch's test proc
 
 $$\nu = \frac{(59.104 + 3.821)^2}{59.104^2/9 + 3.821^2/29} = \frac{3959.53}{388.139 + 0.503} = 10.19.$$
 
-That is close to the lower limit of 9, as expected when one group dominates. The course's convention rounds down to 10.
+That is close to the lower limit of 9, as expected when one group dominates. Rounded down, as in the course text, it is 10.
 
 **Step 3, the test and interval.** $t = 26.822/7.933 = 3.381$, and $p = 0.0068$ on 10.19 degrees of freedom (0.0070 on 10). The 95% interval is $26.822 \pm 2.2226 \times 7.933 = [9.19, 44.45]$ mm Hg. With 10 degrees of freedom, $t_{10,\,0.975} = 2.2281$ and the interval is $[9.15, 44.50]$.
 
@@ -191,15 +244,21 @@ dominated by the 30 young adults' small variance. The standard error is $15.082\
 | Pooled | 5.507 | 4.870 | 38 | 0.00002 | $[15.67, 37.97]$ |
 | Welch | 7.933 | 3.381 | 10.19 | 0.0068 | $[9.19, 44.45]$ |
 
-Both tests reject, as they should: the true difference is 22.01 mm Hg. But the pooled test claims far more precision than the data contain. The true standard error of the difference in means for this design, computed from the population standard deviations, is $\sqrt{21.02^2/10 + 12.85^2/30} = 7.05$ mm Hg. The pooled formula, even with the population variances plugged in, would give 5.55. So the pooled standard error is too small by construction, not by bad luck in this sample. What does that do to the error rate?
+Both tests reject, as they should: the true difference is 22.01 mm Hg. But the pooled test claims far more precision than the data contain. The true standard error of the difference in means for this design, computed from the population standard deviations, is $\sqrt{21.02^2/10 + 12.85^2/30} = 7.05$ mm Hg. The pooled formula, even with the population variances plugged in, would give 5.55. So the pooled standard error is too small by construction, not by bad luck in this sample. The next section measures what that does to the error rate.
 
 ## When pooling fails
 
-The pooled standard error weights each sample variance by its degrees of freedom, $n_i - 1$. The true variance of the difference weights each population variance by $1/n_i$. The two weightings agree only when the variances are equal or the sample sizes are.
+The pooled standard error weights each sample variance by its degrees of freedom, $n_i - 1$. The true variance of the difference weights each population variance by $1/n_i$. The expected value of the pooled estimate of that variance is
 
-**Check your understanding.** Suppose the smaller sample comes from the more variable population, as with the 10 older and 30 younger adults. Will the pooled test reject a true null hypothesis more often than 5%, or less often?
+$$E\left[S_p^2\left(\frac{1}{n_1} + \frac{1}{n_2}\right)\right] = \frac{(n_1 - 1)\sigma_1^2 + (n_2 - 1)\sigma_2^2}{n_1 + n_2 - 2}\cdot\frac{n_1 + n_2}{n_1 n_2},$$
 
-More often. The large sample's small variance dominates $s_p^2$, so the standard error is too small and $t$ too large. When the larger sample comes from the more variable population, the error runs the other way, and the test is too cautious.
+and subtracting the true variance $\sigma_1^2/n_1 + \sigma_2^2/n_2$ and collecting terms leaves
+
+$$\frac{(n_1 - n_2)(\sigma_1^2 - \sigma_2^2)}{n_1 n_2}\cdot\frac{n_1 + n_2 - 1}{n_1 + n_2 - 2}.$$
+
+So the pooled estimate is unbiased exactly when the variances are equal or the sample sizes are. It is too small on average when the smaller sample comes from the more variable population, and too large when the larger sample does.
+
+**Example (the direction of the failure).** When the smaller sample comes from the more variable population, as with the 10 older and 30 younger adults, the pooled test rejects a true null hypothesis more often than 5%. The large sample's small variance dominates $s_p^2$, so the standard error is too small and $t$ too large. When the larger sample comes from the more variable population, the error runs the other way, and the test is too cautious.
 
 The script measured the Type I error rate, the share of samples in which a test at $\alpha = 0.05$ rejects a true null hypothesis. It used two normal populations with equal means, group 1 having the larger standard deviation, and drew 10,000 samples for each of 30 seeds (medians reported). The last column gives the expected pooled variance of the difference divided by the true variance.
 
@@ -220,11 +279,11 @@ The script measured the Type I error rate, the share of samples in which a test 
 
 Three patterns stand out.
 
-- **With equal sample sizes the pooled test is nearly unaffected.** It rises only to 0.055 at a threefold difference in standard deviations. Its standard error is unbiased then, and only its degrees of freedom are too generous.
+- **With equal sample sizes the pooled test is nearly unaffected.** It rises only to 0.055 at a threefold difference in standard deviations. Its estimate of the variance of the difference is unbiased then, by the formula above, and only its degrees of freedom are too generous.
 - **With unequal sizes it fails badly, in the direction set by which group is more variable.** When the small group has three times the standard deviation, a nominal 5% test rejects true null hypotheses a quarter of the time.
 - **Welch's test holds its level within a point in every case.**
 
-Real data behave the same way. The script shifted the NHANES older adults so that their mean equals the younger adults', keeping their spread and skewness, and sampled from the two groups:
+These are observations on the ten designs of the table, all with normal populations. The next table repeats four of them on real data, with the same result. The script shifted the NHANES older adults so that their mean equals the younger adults', keeping their spread and skewness, and sampled from the two groups:
 
 | $n$, aged 60+ | $n$, aged 18–39 | Pooled | Welch |
 |---|---|---|---|
@@ -235,24 +294,26 @@ Real data behave the same way. The script shifted the NHANES older adults so tha
 
 With 10 older and 40 younger adults the pooled test's error rate is almost three times its nominal level. Welch's is close to 5%, a little above it because the populations are skewed as well as unequally spread.
 
-So the pooled test is safe only when the variances are equal or the sizes are. Can the data tell us which case we are in?
+So the pooled test kept its level in these simulations only when the variances were equal or the sizes were. The next section shows that the data are a poor guide to which case holds.
 
 ## Choosing between the tests
 
 ### The F test and why it is discouraged
 
-The traditional procedure is to test the equality of the variances first, and to pool if that test does not reject. The test usually used is the **$F$ test**. The NIST handbook (§1.3.5.9) defines it by the statistic $F = s_1^2/s_2^2$. For normal populations with equal variances, $F$ has an $F$ distribution with $n_1 - 1$ and $n_2 - 1$ degrees of freedom: the ratio of two independent chi-squared variables, each over its degrees of freedom, as defined in [[one-way-anova|One-Way Analysis of Variance]]. The test rejects equality when $F$ falls below the lower $\alpha/2$ point or above the upper one.
+The traditional procedure is to test the equality of the variances first, and to pool if that test does not reject. The test usually used is the **$F$ test**. The NIST handbook (§1.3.5.9) defines it by the statistic $F = s_1^2/s_2^2$. For normal populations with equal variances, $F$ has an $F$ distribution with $n_1 - 1$ and $n_2 - 1$ degrees of freedom. The $F$ distribution is defined in [[one-way-anova|One-Way Analysis of Variance]] as that of the ratio of two independent chi-squared variables, each over its degrees of freedom. Here the two chi-squared variables are $V_i = (n_i - 1)S_i^2/\sigma^2$ from the pooled proof, and the common $\sigma^2$ cancels:
+
+$$\frac{V_1/(n_1 - 1)}{V_2/(n_2 - 1)} = \frac{S_1^2/\sigma^2}{S_2^2/\sigma^2} = \frac{S_1^2}{S_2^2} = F.$$
+
+The test rejects equality when $F$ falls below the lower $\alpha/2$ point or above the upper one.
 
 - **Men and women:** $F = 331.27/420.85 = 0.787$ on 19 and 19 degrees of freedom, $p = 0.61$.
 - **Age groups:** $F = 591.04/114.63 = 5.156$ on 9 and 29 degrees of freedom, $p = 0.0007$.
 
 Three problems make this a poor guide to choosing a $t$-test.
 
-**It is far more sensitive to non-normality than the test it guards.** The $F$ test's null distribution relies on normality much more heavily than the $t$-test's does, because the variance of a sample variance depends on the tails of the population. The script drew two samples from the same population, so that the variances were exactly equal, and counted how often the $F$ test at 0.05 rejected.
+**It is far more sensitive to non-normality than the test it guards.** The $F$ test's null distribution relies on normality much more heavily than the $t$-test's does. The variance of a sample variance depends on the fourth moment of the population, and so on its tails, while the variance of a sample mean depends only on the population variance (Box, 1953). The script drew two samples from the same population, so that the variances were exactly equal, and counted how often the $F$ test at 0.05 rejected.
 
-**Check your understanding.** For a skewed population, do larger samples cure the $F$ test's false alarms?
-
-They make them worse:
+**Example (larger samples do not cure the $F$ test).** For the two skewed populations tried here, larger samples made the $F$ test's false alarms more frequent, not less:
 
 | Population | $n = 10$ each | $n = 25$ each | $n = 100$ each |
 |---|---|---|---|
@@ -302,13 +363,88 @@ Each interval contains zero exactly when its test fails to reject at level $\alp
 | Exact? | Yes, when its assumptions hold | Approximate, accurate in practice |
 | When $\sigma_1 \ne \sigma_2$ | Fine with equal $n$; wrong error rates with unequal $n$ | Holds its level |
 
-Both tests rely on normality for exact small-sample error rates. Both are as tolerant of moderate skewness as the one-sample $t$-test, and more so with equal and larger samples. For strongly skewed data or outliers, [[wilcoxon-rank-sum-test|the Wilcoxon rank-sum test]] compares two independent groups by ranks.
+Both tests rely on normality for exact small-sample error rates. In this article's simulations from the skewed NHANES age groups, both stayed within 0.003 of the 0.05 level when the two samples were the same size (25 and 25, or 10 and 10). Equal sizes help for a reason that can be stated exactly. For independent $A$ and $B$ with means zero, $E[(A - B)^3] = E[A^3] - 3E[A^2]E[B] + 3E[A]E[B^2] - E[B^3] = E[A^3] - E[B^3]$. So the third central moment of $\bar{X}_1 - \bar{X}_2$ is the difference of the two means' third central moments. It shrinks when both populations are skewed in the same direction, and it vanishes when they have the same third central moment and the samples the same size. The difference in means is then free of the skewness that a single mean keeps. For strongly skewed data or outliers, [[wilcoxon-rank-sum-test|the Wilcoxon rank-sum test]] compares two independent groups by ranks.
+
+## Worked problems
+
+The first problem is an exercise in the course text's chapter on the comparison of two means (Pagano, Gauvreau and Mattie, 2022), restated here with its data and solved in full. The other three are posed here, two on the same data and one on the 20 men and 20 women. The script recomputes every number.
+
+**Problem 1 (bone mineral content of newborns).** A study asked whether a mother's smoking during pregnancy affects the bone mineral content of her otherwise healthy child. A sample of 77 newborns whose mothers smoked has mean bone mineral content $\bar{x}_1 = 0.098$ g/cm and standard deviation $s_1 = 0.026$ g/cm. A sample of 161 newborns whose mothers did not smoke has $\bar{x}_2 = 0.095$ g/cm and $s_2 = 0.025$ g/cm. The population variances are assumed equal. (a) Are the samples paired or independent? (b) Find separate 95% confidence intervals for the two population means and compare them. (c) State the hypotheses of the two-sided test of equal means, compute the test statistic and give its distribution under the null hypothesis. (d) Is the null hypothesis rejected at the 0.05 level? (e) State the conclusion. (f) Find a 95% confidence interval for the difference in population means.
+
+*Solution.* The answers are: (a) independent; (b) $[0.0921, 0.1039]$ and $[0.0911, 0.0989]$ g/cm, which overlap; (c) $t = 0.855$, with the $t$ distribution on 236 degrees of freedom; (d) no, $p = 0.39$; (e) the data show no difference in mean bone mineral content; (f) $[-0.0039, 0.0099]$ g/cm.
+
+(a) The samples are independent. The newborns of the two groups are different children of different mothers, no child in one group corresponds to a particular child in the other, and the group sizes differ.
+
+(b) Each interval is the one-sample $t$ interval $\bar{x} \pm t_{n-1,\,0.975}\,s/\sqrt{n}$ of [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]].
+
+- Mothers who smoked: $s_1/\sqrt{77} = 0.026/8.775 = 0.00296$ and $t_{76,\,0.975} = 1.9917$, so the interval is $0.098 \pm 0.0059 = [0.0921, 0.1039]$.
+- Mothers who did not: $s_2/\sqrt{161} = 0.025/12.689 = 0.00197$ and $t_{160,\,0.975} = 1.9749$, so the interval is $0.095 \pm 0.0039 = [0.0911, 0.0989]$.
+
+Drawn side by side, the second interval lies almost wholly inside the first, and each contains the other group's sample mean. The picture gives no suggestion that the population means differ. It is not a test. The intervals would fail to overlap only if the sample means differed by more than $0.0059 + 0.0039 = 0.0098$, while the test of part (d) rejects once they differ by more than 0.0069. So two intervals can overlap when the test rejects.
+
+(c) The hypotheses are $H_0: \mu_1 = \mu_2$ against $H_A: \mu_1 \ne \mu_2$. With a common variance assumed, the test is the pooled two-sample $t$-test. The pooled variance is
+
+$$s_p^2 = \frac{76(0.026)^2 + 160(0.025)^2}{77 + 161 - 2} = \frac{0.051376 + 0.100000}{236} = 0.0006414, \qquad s_p = 0.02533.$$
+
+The standard error of the difference is $s_p\sqrt{1/77 + 1/161} = 0.02533 \times 0.13856 = 0.003509$, and
+
+$$t = \frac{0.098 - 0.095}{0.003509} = 0.855.$$
+
+By the theorem of this article, when $H_0$ is true and the populations are normal with a common variance, the statistic has the $t$ distribution with $77 + 161 - 2 = 236$ degrees of freedom.
+
+(d) The critical value is $t_{236,\,0.975} = 1.9701$. Since $0.855 < 1.9701$, the null hypothesis is not rejected at the 0.05 level. The $p$-value is $2P(T_{236} \ge 0.855) = 0.39$.
+
+(e) These samples give no evidence that mean bone mineral content differs between newborns whose mothers smoked and those whose mothers did not. That is not a demonstration that the means are equal. Part (f) says how large a difference the data leave open.
+
+(f) The interval is
+
+$$(0.098 - 0.095) \pm 1.9701 \times 0.003509 = 0.003 \pm 0.0069 = [-0.0039, 0.0099] \text{ g/cm}.$$
+
+It contains zero, in agreement with the test. A difference of up to about 0.004 g/cm in favor of the nonsmokers' children, or 0.010 g/cm in favor of the smokers', is compatible with the data. Against means near 0.095 g/cm, those are differences of roughly 4% and 10%.
+
+**Problem 2 (the same data without the equal-variance assumption).** Repeat the test and the interval of Problem 1 with Welch's test.
+
+*Solution.* Welch's test gives $t = 0.843$ on $\nu = 144.6$ degrees of freedom, $p = 0.40$, and the interval $[-0.0040, 0.0100]$ g/cm: the same conclusion.
+
+The two terms of the standard error are $s_1^2/n_1 = 0.000676/77 = 8.779 \times 10^{-6}$ and $s_2^2/n_2 = 0.000625/161 = 3.882 \times 10^{-6}$. Their sum is $1.2661 \times 10^{-5}$, so the standard error is $\sqrt{1.2661 \times 10^{-5}} = 0.003558$ and $t = 0.003/0.003558 = 0.843$. The degrees of freedom are
+
+$$\nu = \frac{(1.2661 \times 10^{-5})^2}{\dfrac{(8.779 \times 10^{-6})^2}{76} + \dfrac{(3.882 \times 10^{-6})^2}{160}} = \frac{1.6031 \times 10^{-10}}{1.0141 \times 10^{-12} + 9.419 \times 10^{-14}} = 144.6,$$
+
+between the proved bounds $\min(77, 161) - 1 = 76$ and $77 + 161 - 2 = 236$. Rounded down it is 144. With $t_{144.6,\,0.975} = 1.9765$, the interval is $0.003 \pm 1.9765 \times 0.003558 = [-0.0040, 0.0100]$, and $p = 0.40$ with either 144.6 or 144 degrees of freedom.
+
+The pooled standard error, 0.003509, is slightly smaller than Welch's 0.003558. That is the direction the bias formula predicts: the smaller sample has the larger variance. With sample variances this close, the two tests barely differ.
+
+**Problem 3 (testing the variances).** Apply the $F$ test for equal variances to the data of Problem 1, two-sided at 0.05.
+
+*Solution.* $F = 1.082$ on 76 and 160 degrees of freedom, with $p = 0.67$: the test does not reject equal variances.
+
+The statistic is $F = s_1^2/s_2^2 = 0.000676/0.000625 = 1.0816$. Under equal variances and normal populations it has the $F$ distribution with $77 - 1 = 76$ and $161 - 1 = 160$ degrees of freedom. The two-sided test at 0.05 rejects below $F_{76,\,160,\,0.025} = 0.669$ or above $F_{76,\,160,\,0.975} = 1.455$, and 1.0816 lies between them. The $p$-value is twice the smaller tail, 0.67.
+
+By this article's argument, that result is not what justifies pooling. The $F$ test is sensitive to non-normality, and a non-significant $F$ is not evidence of equality. Here the question hardly matters, since Problem 2 shows the two tests agreeing.
+
+**Problem 4 (Welch's degrees of freedom with equal sample sizes).** Show that when $n_1 = n_2 = n$, Welch's degrees of freedom depend on the data only through the ratio $R = s_1^2/s_2^2$:
+
+$$\nu = (n - 1)\,\frac{(1 + R)^2}{1 + R^2}.$$
+
+Evaluate it for the 20 men and 20 women, and find its largest and smallest possible values.
+
+*Solution.* For the men and women $\nu = 37.47$. The largest value is $2(n - 1)$, at $R = 1$, and $\nu$ decreases toward $n - 1$ as $R$ goes to zero or to infinity.
+
+With $n_1 = n_2 = n$, every term of the formula carries the same power of $n$:
+
+$$\nu = \frac{(s_1^2/n + s_2^2/n)^2}{\dfrac{(s_1^2/n)^2}{n - 1} + \dfrac{(s_2^2/n)^2}{n - 1}} = (n - 1)\,\frac{(s_1^2 + s_2^2)^2}{s_1^4 + s_2^4}.$$
+
+Dividing the numerator and the denominator by $s_2^4$ gives the stated form. For the men and women, $s_1^2 = 331.27$ and $s_2^2 = 420.85$, so $R = 0.7871$ and
+
+$$\nu = 19 \times \frac{(1 + R)^2}{1 + R^2} = 19 \times \frac{3.1939}{1.6196} = 37.47,$$
+
+the value found in the article (the squares are computed with the unrounded ratio). For the extremes, write $(1 + R)^2/(1 + R^2) = 1 + 2R/(1 + R^2)$. Since $1 + R^2 - 2R = (1 - R)^2 \ge 0$, the fraction $2R/(1 + R^2)$ is at most 1, with equality only at $R = 1$, and it tends to 0 as $R \to 0$ or $R \to \infty$. So $n - 1 < \nu \le 2(n - 1)$, which are the general bounds for equal sizes. With $n = 20$: 38 at $R = 1$, 34.20 at $R = 2$, 31.45 at $R = 2.68$ (the variance ratio of this article's two age groups) and 22.76 at $R = 10$. Equal sample sizes keep the standard error honest whatever the variances are, but unequal variances still cost degrees of freedom.
 
 ## What we have learned
 
-The variance of a difference between independent means is the sum of the two variances. With a common variance, pooling the two estimates gives an exact $t$ test on $n_1 + n_2 - 2$ degrees of freedom. Without one, Welch's statistic and the Satterthwaite degrees of freedom give an approximate test that held its level in every design simulated here. Pooling is safe with equal group sizes and can fail badly with unequal ones, rejecting a true null hypothesis a quarter of the time in the worst design simulated here. A preliminary $F$ test does not rescue it, so Welch's test is the sensible default. For 20 men and 20 women, both tests gave $p = 0.504$ and an interval too wide to say much.
+The variance of a difference between independent means is the sum of the two variances. With a common variance, pooling the two estimates gives an exact $t$ test on $n_1 + n_2 - 2$ degrees of freedom, proved here from the one-sample facts. Without one, Welch's statistic and the Satterthwaite degrees of freedom give an approximate test that held its level in every design simulated here. Pooling was nearly harmless with equal group sizes and failed badly with unequal ones, rejecting a true null hypothesis a quarter of the time in the worst design simulated here. A preliminary $F$ test does not rescue it, so Welch's test is the sensible default. For 20 men and 20 women, both tests gave $p = 0.504$ and an interval too wide to say much.
 
-That last result leaves a planning question: how many subjects would a study need in each group to detect a difference of a few mm Hg? [[sample-size-for-comparing-two-means|Sample Size for Comparing Two Means]] answers it. Comparing more than two groups at once is the subject of [[one-way-anova|one-way analysis of variance]]. Its within-groups variance $s_W^2$ is the pooled variance extended to $k$ groups, and it assumes equal variances in the same way the pooled test does.
+That last result is a matter of sample size. [[sample-size-for-comparing-two-means|Sample Size for Comparing Two Means]] derives the number of subjects a study needs in each group to detect a given difference: 279 per group for 5 mm Hg among older adults, and about 1,500 per group for the 2 mm Hg between men and women. Comparing more than two groups at once is the subject of [[one-way-anova|one-way analysis of variance]]. Its within-groups variance $s_W^2$ is the pooled variance extended to $k$ groups, and it assumes equal variances in the same way the pooled test does.
 
 ## In Python
 
@@ -339,6 +475,7 @@ scipy's `ttest_ind` pools by default (`equal_var=True`); Welch's test has to be 
 - Delacre, M., Lakens, D., and Leys, C. (2017). Why psychologists should by default use Welch's t-test instead of Student's t-test. *International Review of Social Psychology*, 30(1), 92–101.
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: Demographic Variables and Sample Weights (DEMO_J) and Blood Pressure (BPX_J) data files. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
 - NIST/SEMATECH. *e-Handbook of Statistical Methods*, §1.3.5.3 (Two-sample t-test for equal means), §1.3.5.9 (F-test for equality of two variances), §1.3.5.10 (Levene test for equality of variances) and §7.3.1 (Do two processes have the same mean?). National Institute of Standards and Technology. https://www.itl.nist.gov/div898/handbook/
+- Pagano, M., Gauvreau, K., and Mattie, H. (2022). *Principles of Biostatistics* (3rd ed.). CRC Press. The course text.
 - R Core Team. `t.test`: Student's t-Test. Documentation for package stats, R. https://stat.ethz.ch/R-manual/R-devel/library/stats/html/t.test.html
 - Satterthwaite, F. E. (1946). An approximate distribution of estimates of variance components. *Biometrics Bulletin*, 2(6), 110–114.
 - Welch, B. L. (1947). The generalization of "Student's" problem when several different population variances are involved. *Biometrika*, 34(1–2), 28–35.

@@ -175,3 +175,84 @@ rho_grid = np.linspace(-0.2, 0.95, 47)
 out['rho_curve'] = dict(rho=rho_grid.tolist(), paired=[paired_power(1.0, 10, x) for x in rho_grid],
                         indep=sd.two_sample_t_power(1.0, 10, 10, 0.05))
 sd.save(SLUG, out)
+print('\n== Reference pass (Nov 2026)')
+# Worked problem 1: saliva cotinine 12 and 24 hours after one cigarette (an exercise in the
+# course text's chapter on the comparison of two means; seven subjects).
+rp_c12 = np.array([73, 58, 67, 93, 33, 18, 147], float)
+rp_c24 = np.array([24, 27, 49, 59, 0, 11, 43], float)
+rp_d = rp_c12 - rp_c24
+assert rp_d.tolist() == [49, 31, 18, 34, 33, 7, 104] and rp_d.sum() == 276
+rp_n = len(rp_d)
+rp_dbar, rp_sd = rp_d.mean(), rp_d.std(ddof=1)
+rp_ss = ((rp_d - rp_dbar) ** 2).sum()
+rp_se = rp_sd / math.sqrt(rp_n)
+rp_t = rp_dbar / rp_se
+rp_t95 = sd.t(0.95, rp_n - 1)
+rp_p1 = 1 - sd.t_cdf(rp_t, rp_n - 1)
+rp_lo = rp_dbar - rp_t95 * rp_se
+print(f'cotinine: differences {rp_d.tolist()}, mean {rp_dbar:.4f}, sum of squared deviations {rp_ss:.2f}, '
+      f's_d^2 {rp_sd ** 2:.2f}, s_d {rp_sd:.3f}, SE {rp_se:.3f}')
+print(f'   t = {rp_t:.3f} on {rp_n - 1} df, one-sided p = {rp_p1:.4f}; t_(6,0.95) = {rp_t95:.4f}; '
+      f'one-sided 95% lower bound {rp_lo:.2f}')
+assert abs(rp_dbar - 39.4286) < 5e-5 and abs(rp_ss - 5913.71) < 0.01
+assert abs(rp_sd ** 2 - 985.62) < 0.01 and abs(rp_sd - 31.395) < 1e-3 and abs(rp_se - 11.866) < 1e-3
+assert abs(rp_t - 3.323) < 1e-3 and abs(rp_t95 - 1.9432) < 1e-4
+assert abs(rp_lo - 16.37) < 0.01 and abs(rp_p1 - 0.0080) < 1e-4
+
+rp_sq = np.round((rp_d - rp_dbar) ** 2, 2).tolist()
+print('   squared deviations', rp_sq, '; t crit x SE =', round(rp_t95 * rp_se, 2), '; sign check (1/2)^7 =', 0.5 ** 7)
+assert rp_sq == [91.61, 71.04, 459.18, 29.47, 41.33, 1051.61, 4169.47]
+assert abs(rp_t95 * rp_se - 23.06) < 0.005 and abs(0.5 ** 7 - 0.0078) < 5e-5 and bool(np.all(rp_d > 0))
+assert abs(math.sqrt(7) - 2.6458) < 5e-5 and abs(31.39 / 2.6458 - 11.866) < 2e-3
+
+# Worked problem 2: the same data, variance identity and the unpaired analysis.
+rp_s1, rp_s2 = rp_c12.std(ddof=1), rp_c24.std(ddof=1)
+rp_r = np.corrcoef(rp_c12, rp_c24)[0, 1]
+rp_cov = ((rp_c12 - rp_c12.mean()) * (rp_c24 - rp_c24.mean())).sum() / (rp_n - 1)
+print(f'   means {rp_c12.mean():.3f}, {rp_c24.mean():.3f}; s1^2 {rp_s1 ** 2:.2f}, s2^2 {rp_s2 ** 2:.2f}, '
+      f'covariance {rp_cov:.2f}, r {rp_r:.4f}; s1^2 + s2^2 - 2 cov = {rp_s1 ** 2 + rp_s2 ** 2 - 2 * rp_cov:.2f}')
+assert abs(rp_s1 ** 2 + rp_s2 ** 2 - 2 * rp_cov - rp_sd ** 2) < 1e-9
+assert abs(rp_c12.mean() - 69.857) < 1e-3 and abs(rp_c24.mean() - 30.429) < 1e-3
+assert abs(rp_s1 ** 2 - 1782.14) < 0.01 and abs(rp_s2 ** 2 - 445.95) < 0.01
+assert abs(rp_cov - 621.24) < 0.01 and abs(rp_r - 0.6969) < 1e-4
+rp_sp2 = (rp_s1 ** 2 + rp_s2 ** 2) / 2
+rp_seu = math.sqrt(rp_sp2 * 2 / rp_n)
+rp_tu = rp_dbar / rp_seu
+rp_pu = 1 - sd.t_cdf(rp_tu, 2 * rp_n - 2)
+rp_lou = rp_dbar - sd.t(0.95, 2 * rp_n - 2) * rp_seu
+print(f'   pairing ignored: s_p^2 {rp_sp2:.2f}, SE {rp_seu:.3f}, t {rp_tu:.3f} on 12 df, one-sided p {rp_pu:.4f}, '
+      f't_(12,0.95) {sd.t(0.95, 12):.4f}, lower bound {rp_lou:.2f}; SE ratio {rp_seu / rp_se:.3f}')
+assert abs(rp_sp2 - 1114.05) < 0.01 and abs(rp_seu - 17.841) < 1e-3 and abs(rp_tu - 2.210) < 1e-3
+assert abs(rp_pu - 0.0236) < 1e-4 and abs(sd.t(0.95, 12) - 1.7823) < 1e-4 and abs(rp_lou - 7.63) < 0.01
+assert abs(rp_seu / rp_se - 1.504) < 1e-3
+
+rp_pred = math.sqrt(1 - 2 * rp_cov / (rp_s1 ** 2 + rp_s2 ** 2))
+print(f'   sqrt(s1^2 s2^2) = {math.sqrt(rp_s1 ** 2 * rp_s2 ** 2):.2f}; s_p^2 x 2/7 = {rp_sp2 * 2 / 7:.2f}; '
+      f'predicted SE ratio {rp_pred:.4f} = 1/{1 / rp_pred:.3f}')
+assert abs(math.sqrt(rp_s1 ** 2 * rp_s2 ** 2) - 891.49) < 0.005 and abs(rp_sp2 * 2 / 7 - 318.30) < 0.01
+assert abs(1782.14 + 445.95 - 1242.48 - 985.61) < 1e-9 and abs(2 * rp_cov - 1242.48) < 0.01
+assert abs(rp_pred - 0.665) < 1e-3 and abs(rp_pred - rp_se / rp_seu) < 1e-12
+
+# Worked problem 3: Student's sleep data against a threshold of half an hour (one-sided).
+rp_s = sd.sleep_differences()
+rp_ses = rp_s.std(ddof=1) / math.sqrt(10)
+rp_ts = (rp_s.mean() - 0.5) / rp_ses
+rp_ps = 1 - sd.t_cdf(rp_ts, 9)
+print(f'sleep, H0: delta = 0.5: t = (1.580 - 0.5)/{rp_ses:.4f} = {rp_ts:.3f}, one-sided p = {rp_ps:.4f}; '
+      f'lower bound {rp_s.mean() - sd.t(0.95, 9) * rp_ses:.3f}')
+assert abs(rp_ts - 2.777) < 1e-3 and abs(rp_ps - 0.0108) < 1e-4
+assert abs(rp_s.mean() - sd.t(0.95, 9) * rp_ses - 0.867) < 1e-3
+
+rp_t1 = (rp_s.mean() - 1.0) / rp_ses
+print(f'   threshold 1 hour: t = {rp_t1:.3f} against t_(9,0.95) = {sd.t(0.95, 9):.4f}; sleep SE ratio paired/unpaired '
+      f'{rp_ses / math.sqrt((np.var([a for _, a, _ in sd.SLEEP], ddof=1) + np.var([b for _, _, b in sd.SLEEP], ddof=1)) / 10):.3f}')
+assert abs(rp_t1 - 1.491) < 1e-3 and abs(sd.t(0.95, 9) - 1.8331) < 1e-4 and abs(rp_ses - 0.38896) < 1e-5
+assert abs(rp_ses / math.sqrt((np.var([a for _, a, _ in sd.SLEEP], ddof=1)
+                               + np.var([b for _, _, b in sd.SLEEP], ddof=1)) / 10) - 0.458) < 1e-3
+
+# The ratio of the true to the assumed standard error when pairing is ignored (NHANES pairs):
+# sqrt(1 - 2 rho s1 s3 / (s1^2 + s3^2)).
+rp_ratio = math.sqrt(1 - 2 * rho * r1.std() * r3.std() / (r1.var() + r3.var()))
+print(f'NHANES pairs: true SE / unpaired SE = {rp_ratio:.4f} (5.629/27.58 = {dd.std() / math.sqrt(r1.var() + r3.var()):.4f})')
+assert abs(rp_ratio - dd.std() / math.sqrt(r1.var() + r3.var())) < 1e-12 and abs(rp_ratio - 0.204) < 1e-3
+print('reference pass: all assertions passed')

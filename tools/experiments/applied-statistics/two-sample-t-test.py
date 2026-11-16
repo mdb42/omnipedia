@@ -276,3 +276,120 @@ for n1, n2 in ((5, 5), (10, 10), (10, 40)):
     print(f'n = ({n1}, {n2}): pooled power {pp:.4f} (theory {sd.two_sample_t_power(1.0, n1, n2, 0.05):.4f}); '
           f'Welch {pw:.4f}')
 sd.save(SLUG, out)
+print('\n== Reference pass (Nov 2026)')
+# The variance of a chi-squared variable: E[Z^4] = 3 for a standard normal Z (numerical check).
+rp_z = np.linspace(-12, 12, 240_001)
+rp_phi = np.exp(-rp_z ** 2 / 2) / math.sqrt(2 * math.pi)
+rp_m4 = float(np.sum(rp_z ** 4 * rp_phi) * (rp_z[1] - rp_z[0]))
+print(f'E[Z^4] by numerical integration = {rp_m4:.6f}; Var(Z^2) = {rp_m4 - 1:.6f}')
+assert abs(rp_m4 - 3) < 1e-6
+
+# The bounds min(n1, n2) - 1 <= nu <= n1 + n2 - 2 on a grid of variances and sample sizes.
+for rp_n1 in (2, 3, 5, 10, 40):
+    for rp_n2 in (2, 4, 10, 30, 200):
+        for rp_ratio in (1e-6, 0.01, 0.3, 1.0, 2.7, 50.0, 1e6):
+            rp_a, rp_b = rp_ratio / rp_n1, 1.0 / rp_n2
+            rp_nu = (rp_a + rp_b) ** 2 / (rp_a ** 2 / (rp_n1 - 1) + rp_b ** 2 / (rp_n2 - 1))
+            assert min(rp_n1, rp_n2) - 1 - 1e-9 <= rp_nu <= rp_n1 + rp_n2 - 2 + 1e-9
+# the upper bound is attained when (s1^2/n1)/(n1-1) = (s2^2/n2)/(n2-1)
+rp_a, rp_b = 9.0, 29.0
+assert abs((rp_a + rp_b) ** 2 / (rp_a ** 2 / 9 + rp_b ** 2 / 29) - 38) < 1e-12
+print('bounds on nu hold on the grid; upper bound attained at proportional terms')
+
+# The bias of the pooled estimate of Var(xbar1 - xbar2):
+# E[S_p^2 (1/n1 + 1/n2)] - (s1^2/n1 + s2^2/n2) = (n1 - n2)(s1^2 - s2^2)(n1 + n2 - 1) / (n1 n2 (n1 + n2 - 2)).
+for rp_n1, rp_n2, rp_v1, rp_v2 in ((10, 40, 2.25, 1.0), (40, 10, 9.0, 1.0), (15, 15, 4.0, 1.0), (7, 23, 1.0, 1.0),
+                                   (77, 161, 0.026 ** 2, 0.025 ** 2)):
+    rp_ep = ((rp_n1 - 1) * rp_v1 + (rp_n2 - 1) * rp_v2) / (rp_n1 + rp_n2 - 2) * (1 / rp_n1 + 1 / rp_n2)
+    rp_true = rp_v1 / rp_n1 + rp_v2 / rp_n2
+    rp_bias = (rp_n1 - rp_n2) * (rp_v1 - rp_v2) * (rp_n1 + rp_n2 - 1) / (rp_n1 * rp_n2 * (rp_n1 + rp_n2 - 2))
+    assert abs(rp_ep - rp_true - rp_bias) < 1e-12
+    print(f'n = ({rp_n1}, {rp_n2}), variances ({rp_v1:g}, {rp_v2:g}): pooled/true = {rp_ep / rp_true:.3f}')
+assert abs(((9 * 2.25 + 39) / 48 * (1 / 10 + 1 / 40)) / (2.25 / 10 + 1 / 40) - 0.62) < 0.005   # the table's 0.62
+
+# Worked problem 1: bone mineral content of newborns (an exercise in the course text's chapter
+# on the comparison of two means), from summary statistics.
+rp_n1, rp_m1, rp_s1 = 77, 0.098, 0.026
+rp_n2, rp_m2, rp_s2 = 161, 0.095, 0.025
+rp_se1, rp_se2 = rp_s1 / math.sqrt(rp_n1), rp_s2 / math.sqrt(rp_n2)
+rp_c1, rp_c2 = sd.t(0.975, rp_n1 - 1), sd.t(0.975, rp_n2 - 1)
+print(f'bone mineral: SE1 {rp_se1:.5f}, t_(76,0.975) {rp_c1:.4f}, CI1 [{rp_m1 - rp_c1 * rp_se1:.4f}, '
+      f'{rp_m1 + rp_c1 * rp_se1:.4f}]; SE2 {rp_se2:.5f}, t_(160,0.975) {rp_c2:.4f}, '
+      f'CI2 [{rp_m2 - rp_c2 * rp_se2:.4f}, {rp_m2 + rp_c2 * rp_se2:.4f}]')
+rp_sp2 = ((rp_n1 - 1) * rp_s1 ** 2 + (rp_n2 - 1) * rp_s2 ** 2) / (rp_n1 + rp_n2 - 2)
+rp_se = math.sqrt(rp_sp2 * (1 / rp_n1 + 1 / rp_n2))
+rp_t = (rp_m1 - rp_m2) / rp_se
+rp_df = rp_n1 + rp_n2 - 2
+rp_p = 2 * (1 - sd.t_cdf(abs(rp_t), rp_df))
+rp_c = sd.t(0.975, rp_df)
+print(f'   pooled: 76 s1^2 = {76 * rp_s1 ** 2:.6f}, 160 s2^2 = {160 * rp_s2 ** 2:.6f}, s_p^2 = {rp_sp2:.7f}, '
+      f's_p = {math.sqrt(rp_sp2):.5f}, sqrt(1/77 + 1/161) = {math.sqrt(1 / 77 + 1 / 161):.5f}, SE = {rp_se:.6f}, '
+      f't = {rp_t:.3f}, df {rp_df}, p = {rp_p:.4f}, t_(236,0.975) = {rp_c:.4f}, '
+      f'CI [{rp_m1 - rp_m2 - rp_c * rp_se:.4f}, {rp_m1 - rp_m2 + rp_c * rp_se:.4f}], margin {rp_c * rp_se:.5f}')
+
+assert abs(math.sqrt(77) - 8.775) < 5e-4 and abs(math.sqrt(161) - 12.689) < 5e-4
+assert abs(rp_se1 - 0.00296) < 5e-6 and abs(rp_se2 - 0.00197) < 5e-6
+assert abs(rp_c1 - 1.9917) < 5e-5 and abs(rp_c2 - 1.9749) < 5e-5
+assert abs(rp_c1 * rp_se1 - 0.0059) < 5e-5 and abs(rp_c2 * rp_se2 - 0.0039) < 5e-5
+assert [round(rp_m1 - rp_c1 * rp_se1, 4), round(rp_m1 + rp_c1 * rp_se1, 4)] == [0.0921, 0.1039]
+assert [round(rp_m2 - rp_c2 * rp_se2, 4), round(rp_m2 + rp_c2 * rp_se2, 4)] == [0.0911, 0.0989]
+assert rp_m2 - rp_c2 * rp_se2 < rp_m1 < rp_m2 + rp_c2 * rp_se2 and rp_m1 - rp_c1 * rp_se1 < rp_m2 < rp_m1 + rp_c1 * rp_se1
+assert abs(rp_c1 * rp_se1 + rp_c2 * rp_se2 - 0.0098) < 5e-5 and abs(rp_c * rp_se - 0.0069) < 5e-5
+assert abs(76 * rp_s1 ** 2 - 0.051376) < 1e-9 and abs(160 * rp_s2 ** 2 - 0.1) < 1e-9
+assert abs(rp_sp2 - 0.0006414) < 5e-8 and abs(math.sqrt(rp_sp2) - 0.02533) < 5e-6
+assert abs(math.sqrt(1 / 77 + 1 / 161) - 0.13856) < 5e-6 and abs(rp_se - 0.003509) < 5e-7
+assert abs(rp_t - 0.855) < 5e-4 and rp_df == 236 and abs(rp_c - 1.9701) < 5e-5 and abs(rp_p - 0.39) < 0.005
+assert [round(rp_m1 - rp_m2 - rp_c * rp_se, 4), round(rp_m1 - rp_m2 + rp_c * rp_se, 4)] == [-0.0039, 0.0099]
+assert abs(0.0039 / 0.095 - 0.04) < 0.002 and abs(0.0099 / 0.095 - 0.10) < 0.005
+
+# Worked problem 2: Welch's test on the same summary statistics.
+rp_v1, rp_v2 = rp_s1 ** 2 / rp_n1, rp_s2 ** 2 / rp_n2
+rp_sew = math.sqrt(rp_v1 + rp_v2)
+rp_nu = (rp_v1 + rp_v2) ** 2 / (rp_v1 ** 2 / (rp_n1 - 1) + rp_v2 ** 2 / (rp_n2 - 1))
+rp_tw = (rp_m1 - rp_m2) / rp_sew
+rp_pw = 2 * (1 - sd.t_cdf(abs(rp_tw), rp_nu))
+rp_cw = sd.t(0.975, rp_nu)
+print(f'   Welch: v1 = {rp_v1:.4e}, v2 = {rp_v2:.4e}, sum {rp_v1 + rp_v2:.4e}, SE = {rp_sew:.6f}, t = {rp_tw:.3f}; '
+      f'nu = {(rp_v1 + rp_v2) ** 2:.4e} / ({rp_v1 ** 2 / 76:.4e} + {rp_v2 ** 2 / 160:.4e}) = {rp_nu:.2f}, '
+      f'p = {rp_pw:.4f} (floor {math.floor(rp_nu)}: p = {2 * (1 - sd.t_cdf(abs(rp_tw), math.floor(rp_nu))):.4f}), '
+      f't crit {rp_cw:.4f}, CI [{rp_m1 - rp_m2 - rp_cw * rp_sew:.4f}, {rp_m1 - rp_m2 + rp_cw * rp_sew:.4f}]')
+
+assert abs(rp_v1 - 8.779e-6) < 5e-10 and abs(rp_v2 - 3.882e-6) < 5e-10 and abs(rp_v1 + rp_v2 - 1.2661e-5) < 5e-10
+assert abs(rp_sew - 0.003558) < 5e-7 and abs(rp_tw - 0.843) < 5e-4
+assert abs((rp_v1 + rp_v2) ** 2 - 1.6031e-10) < 5e-15 and abs(rp_v1 ** 2 / 76 - 1.0141e-12) < 5e-17
+assert abs(rp_v2 ** 2 / 160 - 9.419e-14) < 5e-18 and abs(rp_nu - 144.6) < 0.05 and math.floor(rp_nu) == 144
+assert 76 < rp_nu < 236 and abs(rp_cw - 1.9765) < 5e-5 and abs(rp_pw - 0.40) < 0.005
+assert abs(2 * (1 - sd.t_cdf(abs(rp_tw), 144)) - 0.40) < 0.005
+assert [round(rp_m1 - rp_m2 - rp_cw * rp_sew, 4), round(rp_m1 - rp_m2 + rp_cw * rp_sew, 4)] == [-0.0040, 0.0100]
+assert rp_se < rp_sew
+
+# Worked problem 3: the F test of the two variances on the same data.
+rp_F = rp_s1 ** 2 / rp_s2 ** 2
+rp_pF = 2 * min(sd.f_cdf(rp_F, 76, 160), 1 - sd.f_cdf(rp_F, 76, 160))
+print(f'   F = {rp_F:.4f} on (76, 160) df, two-sided p = {rp_pF:.3f}; F_(76,160,0.975) = {sd.f(0.975, 76, 160):.3f}, '
+      f'F_(76,160,0.025) = {sd.f(0.025, 76, 160):.3f}')
+
+assert abs(rp_F - 1.0816) < 5e-5 and abs(rp_pF - 0.67) < 0.005
+assert abs(sd.f(0.025, 76, 160) - 0.669) < 5e-4 and abs(sd.f(0.975, 76, 160) - 1.455) < 5e-4
+
+# Worked problem 4: equal sample sizes, nu = (n - 1)(s1^2 + s2^2)^2 / (s1^4 + s2^4), on the 20 men
+# and 20 women of Part 2 (seed 1).
+rp_g = np.random.default_rng(1)
+rp_a = rp_g.choice(men, 20, replace=False)
+rp_b = rp_g.choice(women, 20, replace=False)
+rp_q1, rp_q2 = rp_a.var(ddof=1), rp_b.var(ddof=1)
+rp_nue = 19 * (rp_q1 + rp_q2) ** 2 / (rp_q1 ** 2 + rp_q2 ** 2)
+print(f'men/women: s1^2 {rp_q1:.2f}, s2^2 {rp_q2:.2f}; (s1^2 + s2^2)^2 = {(rp_q1 + rp_q2) ** 2:.1f}, '
+      f's1^4 + s2^4 = {rp_q1 ** 2 + rp_q2 ** 2:.1f}; nu = {rp_nue:.2f}; welch() gives {welch(rp_a, rp_b)[4]:.2f}')
+assert abs(rp_nue - welch(rp_a, rp_b)[4]) < 1e-9
+# with equal n, nu = (n-1)(1+R)^2/(1+R^2) for R = s1^2/s2^2; smallest value n - 1 as R -> 0 or infinity
+for rp_R in (1.0, 2.0, 2.68, 10.0, 1e9):
+    print(f'   equal n = 20, variance ratio {rp_R:g}: nu = {19 * (1 + rp_R) ** 2 / (1 + rp_R ** 2):.2f}')
+rp_R = rp_q1 / rp_q2
+assert abs(rp_q1 - 331.27) < 0.005 and abs(rp_q2 - 420.85) < 0.005 and abs(rp_R - 0.7871) < 5e-5
+assert abs((1 + rp_R) ** 2 - 3.1939) < 5e-5 and abs(1 + rp_R ** 2 - 1.6196) < 5e-5 and abs(rp_nue - 37.47) < 0.005
+rp_f = lambda R: 19 * (1 + R) ** 2 / (1 + R ** 2)   # noqa: E731
+assert abs(rp_f(1) - 38) < 1e-12 and abs(rp_f(2) - 34.20) < 0.005 and abs(rp_f(2.68) - 31.45) < 0.005
+assert abs(rp_f(10) - 22.76) < 0.005 and all(19 < rp_f(R) <= 38 for R in np.logspace(-6, 6, 2001))
+assert abs(old.var() / young.var() - 2.68) < 0.005
+print('reference pass: all assertions passed')
