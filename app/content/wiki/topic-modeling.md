@@ -16,7 +16,7 @@ The topic follows the historical sequence, in which each model kept its predeces
 - **Probabilistic latent semantic analysis** (1999) recast the idea as a statistical model.
 - **Latent Dirichlet allocation** (2003) made that model fully generative, and became the standard method for exploring large text collections.
 
-Here is the route. First we say what a topic is and how a document can be a mixture of several. Then we follow the three models in order, fitting each one by hand. Finally we ask how to tell whether a topic model is any good, which turns out to be as hard as fitting one, and survey the models that came after LDA.
+Here is the route. First we say what a topic is and how a document can be a mixture of several. Then we follow the three models in order, fitting each one by hand. Finally we set out how a topic model is judged, which is as hard as fitting one, and survey the models that came after LDA.
 
 The course ran out of time before reaching this topic. These articles were therefore written from the textbook and the original papers rather than from lectures. The experiments test the methods on the collections used in earlier topics: LSI for retrieval on Cranfield, and LDA, LSI, and nonnegative matrix factorization for topic discovery on Reuters.
 
@@ -26,18 +26,18 @@ Alongside them, one tiny collection runs through every article: the textbook's s
 
 ### The idea
 
-- [[what-is-topic-modeling|What is topic modeling]]: what is a topic, and how can one document be about several? Topics as distributions over words, documents as mixtures of topics, how topic models relate to clustering, preparing text for them, and what they are used for.
+- [[what-is-topic-modeling|What is topic modeling]]: a topic is a probability distribution over words, and a document can be about several topics because it is a mixture of them. Topics as distributions over words, documents as mixtures of topics, how topic models relate to clustering, preparing text for them, and what they are used for.
 
 ### The models
 
-- [[latent-semantic-indexing|Latent semantic indexing]]: can linear algebra find the dimensions that words only stand in for? The singular value decomposition built from an eigendecomposition, low-rank approximation, the textbook's worked example computed step by step, folding in queries, and an experiment on Cranfield in which LSI outperformed BM25.
-- [[probabilistic-latent-semantic-analysis|Probabilistic latent semantic analysis]]: what does LSI's idea become as a probability model, and what does that cost? The aspect model and its geometry, expectation-maximization derived and run by hand, and why it overfits and has no model for new documents.
-- [[latent-dirichlet-allocation|Latent Dirichlet allocation]]: what changes when each document's mixture is drawn from a distribution shared by the whole collection? The generative story and the Dirichlet prior, and collapsed Gibbs sampling derived, traced by hand, checked against the exact posterior, and explored in a demo. Variational inference, and twenty topics found in Reuters.
+- [[latent-semantic-indexing|Latent semantic indexing]]: linear algebra finds dimensions that place documents with related words close together, even when they share none. The singular value decomposition built from an eigendecomposition, low-rank approximation with the Eckart–Young theorem proved in the spectral and Frobenius norms, the textbook's worked example computed step by step, folding in queries, and an experiment on Cranfield in which LSI outperformed BM25.
+- [[probabilistic-latent-semantic-analysis|Probabilistic latent semantic analysis]]: LSI's idea as a probability model, in which every factor is a probability, at the cost of overfitting and of having no model for new documents. The aspect model and its geometry, and expectation-maximization derived in full and run by hand.
+- [[latent-dirichlet-allocation|Latent Dirichlet allocation]]: each document's mixture is drawn from a distribution shared by the whole collection, which fixes the number of parameters and gives every document a probability. The generative story and the Dirichlet prior, and collapsed Gibbs sampling derived, proved to converge, traced by hand, checked against the exact posterior, and explored in a demo. Variational inference derived from its lower bound and checked on the same documents, and twenty topics found in Reuters.
 
 ### Judging and extending
 
-- [[evaluating-topic-models|Evaluating topic models]]: how can we tell whether a topic model is any good, and how many topics it should have? Held-out perplexity derived and computed, human judgments by word and topic intrusion, and coherence measures worked by hand. On Reuters, perplexity and coherence disagree about the number of topics.
-- [[topic-models-beyond-lda|Topic models beyond LDA]]: where did topic modeling go after LDA, and did it ever improve retrieval? Topic models as smoothing for retrieval, correlated, dynamic, supervised, and nonparametric models, nonnegative matrix factorization, and neural and embedding-based methods. As the last article of the course, it closes with a look back.
+- [[evaluating-topic-models|Evaluating topic models]]: a topic model is judged by how well it predicts held-out text, by what people make of its topics, and by coherence scores that stand in for people; none of them settles the number of topics. Held-out perplexity derived and computed, human judgments by word and topic intrusion, and coherence measures worked by hand. On Reuters, perplexity and coherence disagree about the number of topics.
+- [[topic-models-beyond-lda|Topic models beyond LDA]]: after LDA, its generative story was extended piece by piece, and matrix factorization and neural methods came to compete with it; in retrieval, topic models helped as smoothing beside exact word matching. Topic models as smoothing for retrieval, with the published results, correlated, dynamic, supervised, and nonparametric models, nonnegative matrix factorization, and neural and embedding-based methods. As the last article of the course, it closes with a look back.
 
 ## Related topics
 
@@ -47,7 +47,7 @@ Alongside them, one tiny collection runs through every article: the textbook's s
 
 ## Course materials
 
-The course did not reach this topic, and there was no assignment for it. The experiments were written for this site and are in `tools/experiments/topics/` in the site repository.
+The course did not reach this topic, and there was no assignment for it. The experiments were written for this site and are in `tools/experiments/topics/` in the site repository. Each article ends with worked problems posed on the six documents and, in the evaluation article, on the Reuters counts it prints, since there are no assignment problems to solve. Their numbers are verified by the same scripts.
 
 ## References
 
