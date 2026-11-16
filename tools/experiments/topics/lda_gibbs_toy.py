@@ -242,6 +242,26 @@ if __name__ == "__main__":
     print(f"smallest one-sweep transition probability {sweepT.min():.2e}; largest distance of any row of the n-sweep matrix "
           f"from the posterior: " + ", ".join(f"n={n}: {v:.1e}" for n, v in dist.items()))
     assert dist[10] > dist[50] > dist[100] > dist[500] and dist[500] < 1e-9
+    # the convergence proof on the page: for a positive stochastic P with smallest entry eps and S states,
+    # ||pP - pi||_1 <= (1 - S eps) ||p - pi||_1. Checked on the sweep matrix (eps is tiny there) and on small
+    # random positive matrices, where the factor matters.
+    rc = np.random.default_rng(21)
+    S_eps = nS * sweepT.min()
+    for trial in range(20):
+        p0 = rc.dirichlet(np.ones(nS))
+        assert np.abs(p0 @ sweepT - post).sum() <= (1 - S_eps) * np.abs(p0 - post).sum() + 1e-12
+    for trial in range(200):
+        n_s = int(rc.integers(2, 7))
+        Pm = rc.dirichlet(np.ones(n_s), size=n_s) * 0.9 + 0.1 / n_s          # rows sum to 1, every entry positive
+        eps_m = Pm.min(); Qm = (Pm - eps_m) / (1 - n_s * eps_m)
+        assert Qm.min() >= -1e-12 and np.allclose(Qm.sum(1), 1)
+        evals, evecs = np.linalg.eig(Pm.T); pim = np.real(evecs[:, np.argmax(np.real(evals))]); pim = pim / pim.sum()
+        p0 = rc.dirichlet(np.ones(n_s)); pn = p0.copy()
+        for n_step in range(1, 30):
+            pn = pn @ Pm
+            assert np.abs(pn - pim).sum() <= 2 * (1 - n_s * eps_m) ** n_step + 1e-12
+        assert np.abs(p0 @ Pm - pim).sum() <= (1 - n_s * eps_m) * np.abs(p0 - pim).sum() + 1e-12
+    print(f"contraction bound of the convergence proof holds; for the sweep matrix S eps = {S_eps:.1e}")
 
     print("-- variational inference (Blei, Ng, and Jordan 2003, section 5 and appendix A.3), topics fixed")
     docs_i = [[TERMS.index(w) for w in doc] for doc in DOCS]
@@ -384,5 +404,11 @@ if __name__ == "__main__":
     assert [f4(v) for v in elog2] == ["-0.5135", "-1.4226"] and [f3(v) for v in np.exp(elog2)] == ["0.598", "0.241"]
     assert f3(np.exp(elog2).sum()) in ("0.839", "0.840") and f"{np.exp(elog2)[0] / np.exp(elog2).sum():.3f}" == "0.713"
     # Problem 3 uses the d3 trace above: exact 0.225, bound log 0.15, gap log 1.5
-    assert abs(0.5 * 0.30 + 0.5 * 0.15 - 0.225) < 1e-15 and abs(0.15 / 0.225 - 2 / 3) < 1e-12
+    joint_k = np.array([math.exp(lB(alpha_v + np.eye(K)[k]) - lB(alpha_v)) * topics0[k, docs_i[2][0]] for k in range(K)])
+    assert np.allclose(joint_k, [0.150, 0.075]) and abs(math.log(joint_k.sum()) - lp3) < 1e-12
+    assert np.allclose(joint_k / joint_k.sum(), [2 / 3, 1 / 3])
+    # how close the converged bound is to log 0.15, and the gap to log 1.5
+    print(f"converged phi for topic 2: {p3[0, 1]:.1e}; bound - log 0.15 = {h3[-1] - math.log(0.15):.1e}; gap {lp3 - h3[-1]:.5f}; log 1.5 = {math.log(1.5):.5f}")
+    assert 1.5e-5 < p3[0, 1] < 3e-5 and f"{h3[-1] - math.log(0.15):.1e}" == "2.3e-05"
+    assert f"{lp3 - h3[-1]:.5f}" == "0.40544" and f"{math.log(1.5):.5f}" == "0.40547"
     print("all reference-pass checks passed")

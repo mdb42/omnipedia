@@ -48,7 +48,7 @@ for loss in ("frobenius", "kullback-leibler"):
         print("pLSA log-likelihood of the normalized solution:", round(P.loglik(Pwz, Pzd), 4))
         W_kl, H_kl = W.copy(), H.copy()
     else:
-        err_fro = err
+        err_fro, W_fro = err, W.copy()
 
 print('\n== Reference pass (Nov 2026)')
 f3 = lambda v: f"{v:.3f}"
@@ -81,14 +81,22 @@ assert [f3(v) for v in pb] == ["0.040", "0.410", "0.060", "0.000", "0.000", "0.0
 assert [f3(v) for v in pv] == ["0.293", "0.000", "0.000", "0.530", "0.880", "0.180"]
 prod = np.multiply(pb, pv)
 assert f"{prod[0]:.4f}" == "0.0117" and np.allclose(prod[1:], 0)
-assert f3(0.7 * (1 / 3) + 0.3 * 0.2) == "0.293" and f"{0.040 * 0.2933:.4f}" == "0.0117"
+v_i = terms.index("voyage")
+doc_part, topic_part = C[v_i, 0] / C[:, 0].sum(), float(pw[v_i] @ pd[:, 0])      # d1: 1/3 and (1/3)(0.6)
+assert f3(doc_part) == "0.333" and f3(topic_part) == "0.200" and f3(lam * doc_part + (1 - lam) * topic_part) == "0.293"
+assert f"{round(pb[0], 3) * round(pv[0], 3):.4f}" == "0.0117"                     # the product as the table shows it
 # Problem 2: the KL solution's product W H in d1's column is the document's length times pLSA's P(w | d1)
 col = (W_kl @ H_kl)[:, 0]
 print("W H, column d1:", np.round(col, 3), " sum", round(col.sum(), 3), " 3 P(w|d1):", np.round(3 * (pw @ pd)[:, 0], 3))
 assert np.allclose(col, [0.8, 0.4, 0.8, 0.6, 0.4], atol=2e-3) and abs(col.sum() - 3) < 2e-3
 assert np.allclose(3 * (pw @ pd)[:, 0], [0.8, 0.4, 0.8, 0.6, 0.4])
 assert [f3(v) for v in W_kl[:3, 0]] == ["0.742", "0.371", "0.742"] and [f3(v) for v in H_kl[:, 0]] == ["1.078", "0.390"]
-assert f3(0.742 * 1.078) == "0.800" and f3(0.371 * 1.078) == "0.400" and f3(1.537 * 0.390) == "0.599" and f3(1.025 * 0.390) == "0.400"
+r3 = lambda v: round(float(v), 3)                                                 # the factors as the article prints them
+assert [f3(v) for v in W_kl[3:, 1]] == ["1.537", "1.025"]
+assert [f3(r3(W_kl[i, 0]) * r3(H_kl[0, 0])) for i in (0, 1)] == ["0.800", "0.400"]
+assert [f3(r3(W_kl[i, 1]) * r3(H_kl[1, 0])) for i in (3, 4)] == ["0.599", "0.400"]
+# the squared-error factor quoted in the article: raw weights of the first component
+assert [f"{v:.2f}" for v in W_fro[:4, 0]] == ["0.63", "0.28", "0.73", "0.36"]
 assert np.allclose((W_kl @ H_kl).sum(0), C.sum(0), atol=5e-3) and np.allclose((W_kl @ H_kl).sum(1), C.sum(1), atol=5e-3)
 # Problem 3: with one component, nonnegativity costs nothing: the first SVD layer is already nonnegative
 U, s, Vt = np.linalg.svd(C, full_matrices=False)

@@ -63,7 +63,7 @@ $$P(z \mid d, w) = \frac{P(w \mid z)\, P(z \mid d)}{\sum_{z'} P(w \mid z')\, P(z
 - **M-step.** Re-estimate the parameters from the expected counts, as if each occurrence were divided among topics in those proportions:
 $$P(w \mid z) \propto \sum_{d} n(d, w)\, P(z \mid d, w), \qquad P(z \mid d) \propto \sum_{w} n(d, w)\, P(z \mid d, w).$$
 
-Each round never decreases the log-likelihood, as the derivation below proves. The log-likelihood is a sum of logarithms of probabilities, so it is at most 0, and a sequence that never decreases and is bounded above converges. So the values of $\mathcal{L}$ settle. Where they settle depends on the start, as with [[k-means|k-means]]: EM stops at a point its own two steps cannot improve, which need not be the best fit. Hofmann (1999b, eqs. 3 to 6) gives the same steps for the symmetric form, with $P(d \mid z)$ and $P(z)$ in place of $P(z \mid d)$.
+Each round never decreases the log-likelihood, as the derivation below proves. The log-likelihood is a sum of logarithms of probabilities, so it is at most 0, and a sequence that never decreases and is bounded above converges. So the values of $\mathcal{L}$ settle. Where they settle depends on the start, as with [[k-means|k-means]]. If the parameters settle, they settle at a point that EM's two steps cannot improve, which need not be the best fit. The derivation does not prove that the parameters must settle; in every run on this page they do. Hofmann (1999b, eqs. 3 to 6) gives the same steps for the symmetric form, with $P(d \mid z)$ and $P(z)$ in place of $P(z \mid d)$.
 
 ### Deriving the two steps
 
@@ -139,7 +139,7 @@ The log-likelihood rises to $-15.242$. The bound of the derivation shows the mec
 
 The M-step gives $P(w \mid z_1) = (0.316, 0.132, 0.228, 0.173, 0.151)$ and $P(w \mid z_2) = (0.095, 0.071, 0.175, 0.415, 0.244)$. The mixtures are $P(z_1 \mid d) = (0.522, 0.594, 0.815, 0.295, 0.216, 0.382)$, with 0.815 for $d_3$ as the example said, and the log-likelihood is $-14.678$.
 
-**Afterward.** The separation feeds on itself. The log-likelihood over the first ten iterations is $-15.906$, $-15.242$, $-14.678$, $-13.571$, $-12.050$, $-10.970$, $-10.650$, $-10.589$, $-10.571$, $-10.563$, $-10.558$. It settles at $-10.549$ by iteration 50. The final topics put *ship* 0.4, *ocean* 0.4, *boat* 0.2 in topic 1 and *voyage* 0.6, *trip* 0.4 in topic 2, with every other probability zero. That is the best solution, described next.
+**Afterward.** The separation feeds on itself. The log-likelihood over the first ten iterations is $-15.906$, $-15.242$, $-14.678$, $-13.571$, $-12.050$, $-10.970$, $-10.650$, $-10.589$, $-10.571$, $-10.563$, $-10.558$. It settles at $-10.549$ by iteration 50. The parameters approach a limit that puts *ship* 0.4, *ocean* 0.4, *boat* 0.2 in topic 1 and *voyage* 0.6, *trip* 0.4 in topic 2, with every other probability tending to zero. From a start in which every parameter is positive, every update keeps them positive: each E-step numerator is a product of positive numbers, so each expected count is positive. The zeros are therefore reached only in the limit. Some are approached very fast. The smallest parameter is $5.5 \times 10^{-4}$ after 5 iterations and about $4 \times 10^{-49}$ after 10, and in the script's double-precision arithmetic it becomes exactly 0 at iteration 15, by underflow. The limit is the best solution, described next.
 
 ### The example
 

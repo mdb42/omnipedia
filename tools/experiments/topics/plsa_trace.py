@@ -181,7 +181,50 @@ if __name__ == "__main__":
                     assert loglik(a2, b2) <= base + 1e-12
     print("no perturbation of any endpoint raised the log-likelihood (9,000 per endpoint)")
     # the three solutions at the lowest level have exactly the same likelihood, 1/186,624
-    assert abs(math.exp(-12.136851176488) * 186624 - 1) < 1e-9 and 4 * 16 * 36 * 81 == 186624
+    for a, b in sols[-12.14]:
+        assert abs(math.exp(loglik(a, b)) * 186624 - 1) < 1e-9
+
+    # From a start in which every parameter is positive, EM keeps every parameter positive: the zeros of the
+    # limit are approached, not reached. The traced start after 50 iterations, and 200 random positive starts.
+    # (In exact arithmetic that holds at every iteration. In double precision the smallest parameters shrink so
+    # fast that they underflow to exactly 0.0; the loop records when.)
+    a, b = start_w.copy(), start_d.copy()
+    first_zero, mins = None, {}
+    for it in range(1, 201):
+        _, _, a, b = em_step(a, b)
+        mins[it] = min(a.min(), b.min())
+        if first_zero is None and mins[it] == 0: first_zero = it
+    print("smallest parameter by iteration:", {i: f"{mins[i]:.1e}" for i in (5, 10, 15, 20, 30, 50)},
+          " first exact 0.0 in double precision at iteration", first_zero)
+    assert all(mins[i] > 0 for i in range(1, 15)) and first_zero == 15
+    assert f"{mins[5]:.1e}" == "5.5e-04" and 1e-49 < mins[10] < 1e-48
+    # the same iterations in exact rational arithmetic stay strictly positive
+    from fractions import Fraction as Fr
+    Cq = [[Fr(int(v)) for v in row] for row in C]
+    aq = [[Fr(str(v)) for v in row] for row in start_w.tolist()]
+    bq = [[Fr(1, 2)] * N for _ in range(K)]
+    for it in range(6):
+        cw = [[Fr(0)] * K for _ in range(M)]; cd = [[Fr(0)] * N for _ in range(K)]
+        for w_ in range(M):
+            for d_ in range(N):
+                if Cq[w_][d_] == 0: continue
+                den = sum(aq[w_][k] * bq[k][d_] for k in range(K))
+                for k in range(K):
+                    share = Cq[w_][d_] * aq[w_][k] * bq[k][d_] / den
+                    cw[w_][k] += share; cd[k][d_] += share
+        aq = [[cw[w_][k] / sum(cw[x][k] for x in range(M)) for k in range(K)] for w_ in range(M)]
+        bq = [[cd[k][d_] / sum(cd[x][d_] for x in range(K)) for d_ in range(N)] for k in range(K)]
+        assert all(v > 0 for row in aq for v in row) and all(v > 0 for row in bq for v in row)
+    assert np.allclose(np.array(aq, dtype=float), [list(map(float, r)) for r in aq])
+    a6, b6 = start_w.copy(), start_d.copy()
+    for it in range(6): _, _, a6, b6 = em_step(a6, b6)
+    assert np.allclose(np.array([[float(v) for v in r] for r in aq]), a6) and np.allclose(np.array([[float(v) for v in r] for r in bq]), b6)
+    r4 = np.random.default_rng(3)
+    for trial in range(200):
+        a = r4.dirichlet(np.ones(M), size=K).T + 1e-6; a /= a.sum(0)
+        b = r4.dirichlet(np.ones(K), size=N).T + 1e-6; b /= b.sum(0)
+        _, _, a2, b2 = em_step(a, b)
+        assert a2.min() > 0 and b2.min() > 0
 
     # tempered E-step (Hofmann 1999b, eq. 9) for 'ship' in d3 at iteration 2
     num = w1[0] * d1[:, 2]
@@ -220,9 +263,10 @@ if __name__ == "__main__":
     print(f"fold-in of 'boat trip': mixture (0.5, 0.5), log-likelihood {L(0.5):.4f}, P(w|d) = {np.round(best_w @ [0.5, 0.5], 3)}")
     assert f3(L(0.5)) == "-3.912" and np.allclose(best_w @ [0.5, 0.5], [0.2, 0.1, 0.2, 0.3, 0.2])
     # Problem 3: parameter counts
-    assert 2 * 4 + 6 * 1 == 14
-    assert 20 * 6854 == 137080 and 7769 * 19 == 147611 and 137080 + 147611 == 284691
-    assert 15538 * 19 == 295222 and 137080 + 295222 == 432302
+    n_par = lambda k_, m_, n_: (k_ * (m_ - 1), n_ * (k_ - 1), k_ * (m_ - 1) + n_ * (k_ - 1))
+    assert n_par(K, M, N) == (8, 6, 14)                         # from the shape of the six-document matrix
+    # Reuters: the article's formula applied to the sizes it quotes (arithmetic, not recomputed from the corpus)
+    assert n_par(20, 6855, 7769) == (137080, 147611, 284691) and n_par(20, 6855, 2 * 7769) == (137080, 295222, 432302)
     # Problem 4: a start with identical topics and identical mixtures never moves
     uni = C.sum(1) / C.sum()
     for p in (0.5, 0.3):
@@ -244,6 +288,8 @@ if __name__ == "__main__":
     p_boat, p_trip = float(best_w[1] @ pi), float(best_w[4] @ pi)
     print(f"mixture inferred from 'ship': {pi}; P(boat) = {p_boat}, perplexity {1 / p_boat}; P(trip) = {p_trip}")
     assert p_boat == 0.2 and 1 / p_boat == 5 and p_trip == 0
+    # Problems 2 to 4 check the ARITHMETIC of figures the article prints (document frequencies and perplexities from
+    # the Reuters scripts, and an invented panel). They do not recompute those figures from the corpus.
     # Problem 2: one pair of the incoherent topic by hand (document frequencies from reuters_coherence_hand.py)
     Nd, d_dutch, d_guild, d_both = 7769, 97, 37, 29
     pmi = math.log((d_both / Nd) / ((d_dutch / Nd) * (d_guild / Nd)))

@@ -26,7 +26,7 @@ The next section says exactly what a topic is.
 
 The probabilistic topic models share a simple picture (Blei, 2012):
 
-- A **topic** is a probability distribution over the vocabulary. An interest-rate topic gives high probability to *bank*, *rate*, and *money* and almost none to *wheat*. Every topic assigns some probability to every word, but in practice each is characterized by its few dozen most probable words.
+- A **topic** is a probability distribution over the vocabulary. An interest-rate topic gives high probability to *bank*, *rate*, and *money* and almost none to *wheat*. In LDA, whose prior adds pseudo-counts, every topic assigns some probability to every word (the pLSA fit below does not), but in practice each is characterized by its few dozen most probable words.
 - A **document** is a mixture of topics. A story might be 60 percent interest rates, 30 percent currency markets, and 10 percent other subjects. Its words are imagined as drawn from those topics in those proportions.
 
 Fitting a topic model means working backward: given only the words, we look for topics and mixtures that would plausibly have produced them. The topics are **latent**: never observed directly, and inferred from the way words co-occur across many documents. Words that often appear in the same documents end up in the same topics.

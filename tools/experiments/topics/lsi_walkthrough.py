@@ -166,7 +166,9 @@ if __name__ == "__main__":
         print(f"rank {k}: 3,000 other rank-{k} matrices; smallest Frobenius error {best_f:.4f} (C_k: {fro_k:.4f}), "
               f"smallest spectral error {best_s:.4f} (C_k: {spec_k:.4f})")
     assert f"{np.sqrt((s[2:] ** 2).sum()):.3f}" == "1.668" and f"{s[2]:.3f}" == "1.275"
-    assert min(best) >= np.sqrt((s[2:] ** 2).sum()) - 1e-6     # the gradient-descent runs above
+    # the gradient-descent runs above: all 30 ended at the bound, to four decimals, and none below it
+    assert min(best) >= np.sqrt((s[2:] ** 2).sum()) - 1e-6
+    assert all(f"{b:.3f}" == "1.668" for b in best) and max(best) - np.sqrt((s[2:] ** 2).sum()) < 1e-4
 
     print("-- Worked problems")
     # Problem 1: errors at k = 1 and k = 3 in both norms

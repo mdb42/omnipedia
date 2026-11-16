@@ -53,7 +53,7 @@ Wei and Croft reported improvements over query likelihood alone on all five TREC
 | LA | 0.2468 | 0.2666 | 0.2614 |
 | WSJ | 0.2958 | 0.3253 | 0.3422 |
 
-Computed from these values, the gain over query likelihood runs from 8 percent (LA) to 22 percent (AP, the collection on which the parameters were tuned). The last column is the relevance model, the probabilistic form of [[pseudo-relevance-feedback|pseudo-relevance feedback]]. LDA smoothing came within 5 percent of it on three collections, was 12 percent below it on SJMN, and was 2 percent above it on LA. Unlike feedback, it needs no extra retrieval at query time. These are the paper's results. This site has not run LDA smoothing on a test collection; its own retrieval experiment in this topic is the LSI experiment on Cranfield.
+Computed from these values (two of the paper's printed percentages, +7.54 for FT in Table 4 and +0.20 for LA in Table 5, disagree with its own MAP values, which give +8.4 and +2.0), the gain over query likelihood runs from 8 percent (LA) to 22 percent (AP, the collection on which the parameters were tuned). The last column is the relevance model, the probabilistic form of [[pseudo-relevance-feedback|pseudo-relevance feedback]]. LDA smoothing came within 5 percent of it on three collections, was 12 percent below it on SJMN, and was 2 percent above it on LA. Unlike feedback, it needs no extra retrieval at query time. These are the paper's results. This site has not run LDA smoothing on a test collection; its own retrieval experiment in this topic is the LSI experiment on Cranfield.
 
 The cost is fitting a topic model to the whole collection. And the topic term must be combined with exact matching, not substituted for it: the authors report that using the LDA estimate alone hurt retrieval. Topic models have since been used more for exploring collections than for ranking. Matching beyond shared words passed to dense neural representations, which encode queries and documents as vectors and retrieve by nearest neighbors (Karpukhin and colleagues, 2020); [[history-of-information-retrieval|the history of information retrieval]] places them.
 
@@ -94,9 +94,9 @@ and the document factor gives $d_1$ weights 1.078 and 0.390, $d_2$ 1.078 and 0, 
 
 The computation confirms it. Dividing each component's term weights by their sum (0.742 + 0.371 + 0.742 = 1.855 for the first, 1.537 + 1.025 = 2.562 for the second) turns them into $P(w \mid z)$ = (0.4, 0.2, 0.4) and (0.6, 0.4). Multiplying the document weights by the same sums gives expected counts. $d_1$'s are $1.078 \times 1.855 = 2.0$ and $0.390 \times 2.562 = 1.0$, so its mixture is (0.667, 0.333). That is exactly the best pLSA solution, with the same log-likelihood, −10.549, as Gaussier and Goutte (2005) predict.
 
-With squared error instead, the solution changes. The first component becomes *ship* 0.63, *boat* 0.28, *ocean* 0.73, and *voyage* 0.36, absorbing part of *voyage* to fit $d_1$ better.
+With squared error instead, the solution changes. The first component becomes *ship* 0.63, *boat* 0.28, *ocean* 0.73, and *voyage* 0.36 (raw weights; the scale of a component is arbitrary), absorbing part of *voyage* to fit $d_1$ better.
 
-**Example (the price of nonnegativity).** LSI's rank-2 approximation of the same matrix has Frobenius error 1.668, and no nonnegative rank-2 factorization can do better. By the Eckart–Young theorem, proved in [[latent-semantic-indexing|latent semantic indexing]], no matrix of rank at most 2 can beat LSI's, and NMF's product is such a matrix. Its error is 1.736, close to but above 1.668. The difference, 0.068, is the cost of requiring every entry to be nonnegative.
+**Example (the price of nonnegativity).** LSI's rank-2 approximation of the same matrix has Frobenius error 1.668, and no nonnegative rank-2 factorization can do better. By the Eckart–Young theorem, proved in [[latent-semantic-indexing|latent semantic indexing]], no matrix of rank at most 2 can beat LSI's, and NMF's product is such a matrix. Its error is 1.736, the best of 20 random starts, close to but above 1.668. So requiring every entry to be nonnegative costs at most 0.068 here; local search does not prove that no nonnegative factorization does better.
 
 ### NMF on Reuters
 
@@ -146,11 +146,11 @@ The column is $(0.8, 0.4, 0.8, 0.6, 0.4)$ over *ship, boat, ocean, voyage, trip*
 
 pLSA's model gives $d_1$ the word distribution $\tfrac{2}{3}(0.4, 0.2, 0.4, 0, 0) + \tfrac{1}{3}(0, 0, 0, 0.6, 0.4) = (0.267, 0.133, 0.267, 0.2, 0.133)$, and three times that is the column above. The entries sum to 3, the number of words in $d_1$. So the product $WH$ is a table of expected counts: it predicts 0.4 occurrences of *boat* in $d_1$, which has none, and 0.8 of *ship*, which has one. In this solution every row and column of $WH$ has the same total as the corresponding row or column of the counts.
 
-**Problem 3 (when nonnegativity costs nothing).** With two components, requiring nonnegative factors raised the squared-error fit from 1.668 to 1.736. Find the cost with one component.
+**Problem 3 (when nonnegativity costs nothing).** With two components, the best nonnegative factorization found had Frobenius error 1.736, against 1.668 for the SVD. Find the cost of nonnegativity with one component.
 
 It is zero: the best nonnegative rank-1 approximation is the first layer of the SVD, with Frobenius error 2.307. By [[latent-semantic-indexing|the LSI article]], the first singular vectors $u_1$ and $v_1$ of this matrix have only positive entries. So the first layer $\sigma_1 u_1 v_1^{\mathsf{T}}$ is itself a product of two nonnegative factors, $\sigma_1 u_1$ and $v_1^{\mathsf{T}}$, with smallest entry 0.034. By the Eckart–Young theorem no matrix of rank 1 has a smaller error than its 2.307, so no nonnegative factorization with one component does either, and this one attains it. Multiplicative updates with one component ended at the same error, 2.3073, from five random starts.
 
-With two components the situation differs. $C_2$, the rank-2 matrix that attains the Eckart–Young bound, has negative entries, such as $-0.39$ for *trip* in $d_2$, so it is not a product of nonnegative factors. The best nonnegative factorization found, at 1.736, is 0.068 worse.
+With two components the situation differs. $C_2$, the rank-2 matrix that attains the Eckart–Young bound, has negative entries, such as $-0.39$ for *trip* in $d_2$, so it is not a product of nonnegative factors. That alone does not show a positive cost, because this article does not prove that $C_2$ is the only rank-2 matrix with error 1.668. What the experiment shows is that the best nonnegative factorization found, at 1.736, is 0.068 worse, so the cost is at most 0.068. Whether it is exactly that, or smaller, the local search does not settle.
 
 ## What we have learned
 
