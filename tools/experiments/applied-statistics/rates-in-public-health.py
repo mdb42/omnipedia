@@ -219,9 +219,29 @@ def pois_sf(d_, mu_):
 steps = r19[6:] / r19[5:-1]
 print('  ratio of each age-specific rate to the one a decade younger, from 45-54 on:', np.round(steps, 3).tolist())
 assert round(steps.min(), 2) == 1.97 and round(steps.max(), 2) == 3.07
-# 1 - exp(-x) <= x, and the second-order term.
-for xx in (0.0816, 5 * lam, 1.0):
-    assert 1 - math.exp(-xx) <= xx and abs(1 - math.exp(-xx) - (xx - xx ** 2 / 2)) <= xx ** 3 / 6
+# Agreement with the figures NCHS published, to the precision published.
+for s_name in ('Maine', 'Alaska'):
+    assert round(states[s_name]['crude'], 1) == rd.STATES_2021[s_name]['crude'], s_name
+assert round(crude19, 1) == rd.NVSR_US[2019][0]
+for dd_, (L_, U_x) in rd.NVSR_TABLE_XI.items():
+    a_, b_ = rd.poisson_ci(dd_)
+    assert round(a_ / dd_, 6) == L_ and round(b_ / dd_, 6) == U_x, dd_
+# The cohort's risks, Maine's interval and the two-state comparison, as quoted on the page.
+assert round(1 - math.exp(-5 * lam), 3) == 0.335 and round(1 - math.exp(-lam), 4) == 0.0784
+assert (round(R - Z * se, 1), round(R + Z * se, 1)) == (1239.7, 1277.2) and round(se, 2) == 9.58
+assert round(zst, 1) == 28.6 and round(rr, 3) == 1.485 and round(sel, 4) == 0.0148
+assert (round(rr * math.exp(-Z * sel), 3), round(rr * math.exp(Z * sel), 3)) == (1.443, 1.529)
+assert round(np.sum(states['Maine']['share'] * r21), 1) == 1257.9
+assert round(np.sum(states['Alaska']['share'] * r21), 1) == 799.0
+# Coverage figures quoted on the page (mu on a grid of 0.25).
+m110 = (mus >= 1) & (mus <= 10)
+m20100 = (mus >= 20) & (mus <= 100)
+assert round(cov_n[m110].min(), 3) == 0.632 and round(cov_n[m110].mean(), 3) == 0.889
+print(f'  normal coverage, mu in [20, 100]: mean {cov_n[m20100].mean():.6f}, min {cov_n[m20100].min():.6f}; '
+      f'mu in [1, 10]: mean {cov_n[m110].mean():.6f}')
+assert round(cov_n[m20100].min(), 3) == 0.929 and round(cov_n[m20100].mean(), 3) == 0.945
+k5_ = int(np.argmin(abs(mus - 5.0)))
+assert round(cov_n[k5_], 3) == 0.870 and round(cov_e[k5_], 3) == 0.980
 # The Poisson-gamma identity P(D >= d | mu) = P(G_d <= mu).
 for d_, mu_ in ((1, 0.3), (7, 2.814), (7, 14.423), (20, 12.2), (50, 61.0)):
     assert abs(pois_sf(d_, mu_) - rd.gamma_cdf(mu_, d_)) < 1e-10
@@ -233,15 +253,17 @@ assert cov_e.min() >= 0.95
 Rm, Nm = states['Maine']['deaths'] / states['Maine']['pop'], states['Maine']['pop']
 print(f'  Maine: sqrt(R/N) with R per person = {math.sqrt(Rm / Nm) * 1e5:.2f} per 100,000; '
       f'with R per 100,000 = {math.sqrt(Rm * 1e5 / Nm):.4f}')
-assert abs(math.sqrt(Rm / Nm) - Rm / math.sqrt(states['Maine']['deaths'])) < 1e-15
 assert round(math.sqrt(Rm / Nm) * 1e5, 2) == 9.58 and round(math.sqrt(Rm * 1e5 / Nm), 4) == 0.0303
-# Length bias: mean length of prevalent episodes = E(T^2)/E(T) = D + Var/D.
+# Length bias, by sampling: episodes are found by a survey in proportion to their length, so the
+# mean length of the episodes found is compared with the theoretical D + Var(T)/D.
 g = np.random.default_rng(2026)
-for name, T_ in (('exponential, mean 5', g.exponential(5.0, 400_000)), ('uniform on (0, 10)', g.uniform(0, 10, 400_000)),
-                 ('constant 5', np.full(10, 5.0))):
-    print(f'  durations {name}: E(T^2)/E(T) = {(T_ ** 2).mean() / T_.mean():.3f}; D + Var/D = '
-          f'{T_.mean() + T_.var() / T_.mean():.3f}')
-    assert abs((T_ ** 2).mean() / T_.mean() - (T_.mean() + T_.var() / T_.mean())) < 1e-9
+for name, T_, theory in (('exponential, mean 5', g.exponential(5.0, 400_000), 10.0),
+                         ('uniform on (0, 10)', g.uniform(0, 10, 400_000), 5 + (100 / 12) / 5)):
+    found = g.choice(T_, 400_000, p=T_ / T_.sum())      # length-biased sample of the episodes
+    print(f'  durations {name}: mean of all episodes {T_.mean():.3f}; mean of the episodes a survey finds '
+          f'{found.mean():.3f}; D + Var/D = {theory:.3f}')
+    assert abs(found.mean() - theory) < 0.02 * theory
+assert round(dur.mean(), 2) == 10.01                    # the simulation's prevalent episodes
 
 print('  Worked problems')
 # Problem 1: the eight-person cohort.
@@ -253,12 +275,11 @@ assert round(1 - math.exp(-10 * lam), 4) == 0.5579 and round(math.log(2) / lam, 
 # Problem 2: steady state.
 for I_, D_ in ((0.02, 5.0), (0.02, 10.0)):
     print(f'  problem 2: I = {I_}, D = {D_}: P = {I_ * D_ / (1 + I_ * D_):.4f} (I x D = {I_ * D_})')
-assert round(0.02 * 10 / 1.2, 4) == 0.1667
 P_, I_ = 0.10, 0.004
 print(f'    P = {P_}, I = {I_}: D = P / ((1 - P) I) = {P_ / ((1 - P_) * I_):.1f} years; rare-disease P / I = {P_ / I_:.1f}')
-assert round(P_ / ((1 - P_) * I_), 1) == 27.8
 print(f'    uniform (0, 10) durations: mean {5.0}, variance {100 / 12:.3f}, prevalent mean {5 + (100 / 12) / 5:.3f}')
-assert abs((100 / 3) / 5 - (5 + (100 / 12) / 5)) < 1e-12
+# (Problem 2 is hand arithmetic on given values; the prints above show it. The uniform case is
+# checked by sampling in the length-bias block.)
 # Problem 3: two age groups, United States 2019.
 d_old, p_old = d19[8:].sum(), p19[8:].sum()
 d_yng, p_yng = d19[:8].sum(), p19[:8].sum()
@@ -296,7 +317,19 @@ print(f'  problem 5: Florida SE {seF:.2f}, Utah SE {seU:.2f}; difference {F_["cr
 assert round(rrFU, 3) == 1.775 and round(zFU, 1) == 103.2
 # Derived figures quoted in the worked problems.
 assert round(2 * lam / (1 - math.exp(-2 * lam)), 2) == 1.08 and round(10 * lam / (1 - math.exp(-10 * lam)), 2) == 1.46
-assert round(1 / lam, 2) == 12.25 and round(0.2 / (0.2 / 1.2), 2) == 1.2
+assert round(1 / lam, 2) == 12.25
+# Problem 3(b), with the year held fixed: the 2019 rates in all eleven groups on the two states' ages.
+m11, a11 = np.sum(states['Maine']['share'] * r19), np.sum(states['Alaska']['share'] * r19)
+print(f'  problem 3: 2019 rates in eleven groups on the 2021 age shares: Maine {m11:.1f}, Alaska {a11:.1f}, '
+      f'ratio {m11 / a11:.2f}')
+assert round(m11, 1) == 1028.8 and round(a11, 1) == 646.0 and round(m11 / a11, 2) == 1.59
+# Problem 5: the intervals.
+dFU = F_['crude'] - U_['crude']
+assert (round(dFU - Z * math.hypot(seF, seU), 1), round(dFU + Z * math.hypot(seF, seU), 1)) == (514.0, 533.8)
+assert (round(rrFU * math.exp(-Z * slFU), 3), round(rrFU * math.exp(Z * slFU), 3)) == (1.751, 1.799)
+assert round(seF, 2) == 2.35 and round(seU, 2) == 4.50 and round(slFU, 5) == 0.00694
+assert (round(r20 - Z * r20 / math.sqrt(d20), 1), round(r20 + Z * r20 / math.sqrt(d20), 1)) == (22.5, 57.5)
+assert (round(a20 / n20 * 1e5, 1), round(b20 / n20 * 1e5, 1)) == (24.4, 61.8)
 assert round((0.2166 * r_old + 0.7834 * r_yng) / (0.1333 * r_old + 0.8667 * r_yng), 2) == 1.40
 assert round(d_old / d19.sum(), 3) == 0.742
 assert round(b20 / n20 * 1e5 - r20, 1) == 21.8 and round(r20 - a20 / n20 * 1e5, 1) == 15.6

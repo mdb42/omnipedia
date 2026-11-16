@@ -17,7 +17,7 @@ The article uses three sources of data:
 - the Census Bureau's population estimates for July 1, 2021 by single year of age, which NCHS used as its denominators;
 - deaths of U.S. residents by age from CDC WONDER, the federal online query system for vital statistics.
 
-Every number below is computed by a script in the site's repository. Where NCHS published the same figure, the script checks it.
+Every number below is computed by a script in the site's repository. Where NCHS published the same figure, the script asserts that the two agree to the precision published.
 
 ## Counts, proportions, ratios and rates
 
@@ -33,7 +33,9 @@ The terms blur in practice. A "death rate" of 1,258.4 per 100,000 is a rate in t
 
 **Example (rates in name only).** A "case-fatality rate", the share of people with a disease who die of it, and a "prevalence rate", the share of a population who have a disease, are both proportions, despite their names. Each numerator (the people who died, the people who are ill) is part of its denominator, and neither denominator contains any time. The same goes for an "attack rate", the share of an exposed group who fall ill during an outbreak.
 
-**Example (a common misstatement).** "The birth rate divides births by the number of women of reproductive age" describes a different measure. That restriction defines the general fertility rate, births per 1,000 women aged 15 to 44. The crude birth rate, by convention, divides births by the whole midyear population, as the crude death rate divides deaths. The example shows why the question to put to any published figure is what its denominator contains.
+**Example (a common misstatement).** "Prevalence rate" is often listed among the types of rate, beside incidence rates. Prevalence is a proportion: the share of a population who have the disease at a point or over a period, with no time in its denominator. It is not a rate in the sense used here, and keeping it apart from the incidence rate is what makes the steady-state relation $P/(1 - P) = I \times D$ below intelligible.
+
+**Example (a second common misstatement).** "The birth rate divides births by the number of women of reproductive age" describes a different measure. That restriction defines the general fertility rate, births per 1,000 women aged 15 to 44. The crude birth rate, by convention, divides births by the whole midyear population, as the crude death rate divides deaths. The example shows why the question to put to any published figure is what its denominator contains.
 
 Every rate also has a scale, a power of 10 chosen so that the values are readable: per 100 (percent), per 1,000 or per 100,000 people per year. The scale is cosmetic, but rates compared with each other must share it, along with the definitions of the event and of the population at risk.
 
@@ -113,11 +115,11 @@ The prevalence odds equal incidence times mean duration, and for a rare disease,
 
 The exponential durations only make the outflow easy to write down. Whatever the distribution of durations, the steady state still balances. The number of people who have the disease equals the number who become cases per year times the average number of years each remains a case: $NP = I\,N(1 - P) \times D$, the same relation.
 
-Here is the argument for a general duration $T$ with mean $D$, working with expected numbers. Let $\nu = I\,N(1 - P)$ be the number of new cases per year, constant in steady state. The cases present now are those that began some time $u$ ago and have lasted longer than $u$. About $\nu\,du$ cases began between $u$ and $u + du$ years ago, and a fraction $P(T > u)$ of them are still ill. Adding over all $u$,
+Here is the argument for a general duration $T$ with mean $D$, working with expected numbers. Let $\nu = I\,N(1 - P)$ be the number of new cases per year, constant in steady state. Steady state here means that cases have begun at this constant rate for longer than any episode can last, and that every episode's duration has the same distribution, whenever it began. The cases present now are those that began some time $u$ ago and have lasted longer than $u$. About $\nu\,du$ cases began between $u$ and $u + du$ years ago, and a fraction $P(T > u)$ of them are still ill. Adding over all $u$,
 
 $$NP = \int_0^\infty \nu\,P(T > u)\,du = \nu\,E(T) = \nu D.$$
 
-The middle step uses the identity $E(T) = \int_0^\infty P(T > u)\,du$ for a nonnegative duration. It holds because $T = \int_0^\infty \mathbf{1}\{T > u\}\,du$ (the integrand is 1 until $u$ reaches $T$ and 0 after), and the expected value of the indicator $\mathbf{1}\{T > u\}$ is $P(T > u)$. For exponential durations, $P(T > u) = e^{-u/D}$ and the integral is $D$ directly.
+The middle step uses the identity $E(T) = \int_0^\infty P(T > u)\,du$ for a nonnegative duration. It holds because $T = \int_0^\infty \mathbf{1}\{T > u\}\,du$ (the integrand is 1 until $u$ reaches $T$ and 0 after), the expected value of the indicator $\mathbf{1}\{T > u\}$ is $P(T > u)$, and the expectation may be taken inside the integral because the integrand is nonnegative (Tonelli's theorem). For exponential durations, $P(T > u) = e^{-u/D}$ and the integral is $D$ directly.
 
 The script checks the relation by simulation, in continuous time. It starts 100,000 people disease-free at time 0 and follows them for 100 years. They become cases at $I = 0.02$ per year and recover after exponential durations with mean $D = 5$ years.
 
@@ -233,7 +235,7 @@ What happens when a rate rests on a handful of deaths? The normal approximation 
 
 Exact limits for the Poisson mean are built the way the Clopper–Pearson limits are built for a proportion in [[confidence-intervals-for-a-proportion|Confidence Intervals for a Proportion]]. Here is the idea. Having observed $d$ deaths, the lower limit is the mean so small that a count of $d$ or more would have probability only 0.025, and the upper limit is the mean so large that a count of $d$ or fewer would have probability only 0.025. Means outside those limits are the ones under which the observed count would be in an extreme tail.
 
-**The formal version.** For an observed count $d \ge 1$, the limits $L$ and $U$ solve
+**The formal version.** For an observed count $d$, the lower limit $L$ (for $d \ge 1$) and the upper limit $U$ (for every $d \ge 0$) solve
 
 $$P(D \ge d \mid \mu = L) = 0.025, \qquad P(D \le d \mid \mu = U) = 0.025.$$
 
@@ -268,7 +270,7 @@ Which interval keeps its promise of 95%? Only the exact one, as the argument abo
 
 {{figure: poisson-coverage.svg | Exact coverage of two 95% intervals for a Poisson mean, against the expected count. Notice how far the normal interval (orange) falls short for small counts: to 0.63 when one death is expected and 0.87 at five. The exact interval (blue) never falls below 0.95. Both saw-tooth because the count is discrete. Above about 100 expected deaths (dotted line), the two are close.}}
 
-For expected counts between 1 and 10, the normal interval's coverage fell as low as 0.632 and averaged 0.889. At $\mu = 5$ it was 0.870, against 0.980 for the exact interval. Between 20 and 100 expected deaths, the normal interval's coverage averaged 0.946, with a low of 0.929. The exact interval's coverage never fell below 0.950 anywhere from 1 to 150. NCHS uses the normal approximation for counts of 100 or more and the gamma limits below that.
+For expected counts between 1 and 10, the normal interval's coverage fell as low as 0.632 and averaged 0.889 (averages are over a grid of expected counts 0.25 apart). At $\mu = 5$ it was 0.870, against 0.980 for the exact interval. Between 20 and 100 expected deaths, the normal interval's coverage averaged 0.945, with a low of 0.929. The exact interval's coverage never fell below 0.950 anywhere from 1 to 150. NCHS uses the normal approximation for counts of 100 or more and the gamma limits below that.
 
 ### Too few deaths to publish
 
@@ -314,7 +316,7 @@ Precision and validity are different properties: a large population makes a rate
 
 ## Worked problems
 
-These five problems are posed on the article's own examples and data: the eight-person cohort, the steady-state model, the U.S. deaths of 2019 and the 2021 state figures. Each exercises one of the main results, and the script named under "In Python" checks every number.
+These five problems are posed on the article's own examples and data: the eight-person cohort, the steady-state model, the U.S. deaths of 2019 and the 2021 state figures. Each exercises one of the main results, and the script named under "In Python" computes every number and asserts the main ones.
 
 **Problem 1 (a rate in other units, and the risks it implies).** *The eight-person cohort has an incidence rate of 0.0816 per person-year. (a) Express it per 1,000 person-months. (b) Assuming the rate stays constant, find the two-year and ten-year risks, and compare each with the rate times the time. (c) After how long does the risk reach one half?*
 
@@ -340,7 +342,7 @@ $$0.1647 \times 3{,}916.8 + 0.8353 \times 268.9 = 645.1 + 224.6 = 869.7 \text{ p
 
 the crude rate. The 16.5% of the population aged 65 and over account for 74.2% of the deaths.
 
-(b) With a share of 0.2166 aged 65 and over, the crude rate would be $0.2166 \times 3{,}916.8 + 0.7834 \times 268.9 = 1{,}059.1$. With a share of 0.1333 it would be $0.1333 \times 3{,}916.8 + 0.8667 \times 268.9 = 755.2$. The two hypothetical populations have identical death rates in both age groups, and their crude rates differ by a factor of 1.40. The eleven-group calculation in the section on the crude rate, made with the national rates of 2021, found a factor of 1.57 for the actual age structures of the two states. Two broad groups capture much of the effect of age structure. Eleven capture more, because the two states also differ in their ages within each broad group.
+(b) With a share of 0.2166 aged 65 and over, the crude rate would be $0.2166 \times 3{,}916.8 + 0.7834 \times 268.9 = 1{,}059.1$. With a share of 0.1333 it would be $0.1333 \times 3{,}916.8 + 0.8667 \times 268.9 = 755.2$. The two hypothetical populations have identical death rates in both age groups, and their crude rates differ by a factor of 1.40. With the same 2019 rates in all eleven age groups, the two states' actual age structures give crude rates of 1,028.8 and 646.0, a factor of 1.59 (the section on the crude rate found 1.57 with the national rates of 2021). Two broad groups capture much of the effect of age structure. Eleven capture more, because the two states also differ in their ages within each broad group.
 
 **Problem 4 (a rate at the publication threshold).** *A county of 50,000 people records 20 deaths from some cause in a year. Find the rate, its relative standard error, and the normal and exact 95% intervals.*
 

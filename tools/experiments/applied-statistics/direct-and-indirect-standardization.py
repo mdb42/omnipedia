@@ -246,11 +246,24 @@ aA, rA = np.array([0.4, 0.6]), np.array([1.0, 10.0])
 aB, rB = np.array([0.9, 0.1]), np.array([2.0, 12.0])
 print(f'  two-group example: crude A {aA @ rA:.1f}, crude B {aB @ rB:.1f}; with equal weights: A '
       f'{0.5 * rA.sum():.1f}, B {0.5 * rB.sum():.1f}')
-assert (rA < rB).all() and abs(aA @ rA - 6.4) < 1e-12 and abs(aB @ rB - 3.0) < 1e-12
-assert abs(0.5 * rA.sum() - 5.5) < 1e-12 and abs(0.5 * rB.sum() - 7.0) < 1e-12
-# The matching gamma has mean x and variance v.
-x_, v_ = 607.1, 120.9 ** 2
-assert abs((x_ ** 2 / v_) * (v_ / x_) - x_) < 1e-9 and abs((x_ ** 2 / v_) * (v_ / x_) ** 2 - v_) < 1e-6
+# (The two-group example is hand arithmetic on invented values; the print shows it.)
+# Agreement with the figures NCHS published, to the precision published (Murphy et al., 2024,
+# Tables 6 and 17). One exception, noted in the article: the 2019 adjusted rate computes to
+# 715.2517 and NCHS publishes 715.2.
+for y_ in (2007, 2010, 2013, 2019):
+    assert round(crude(y_), 1) == rd.NVSR_US[y_][0], y_
+for y_ in (2007, 2010, 2013):
+    assert round(adj(y_, W2000), 1) == rd.NVSR_US[y_][1], y_
+assert round(adj(2019, W2000), 4) == 715.2517 and abs(adj(2019, W2000) - rd.NVSR_US[2019][1]) < 0.06
+# Every one of the seven standards shows a fall from 2007 to 2013.
+for name_ in ['US 2000', 'US 1940', 'WHO World', 'Segi world', 'European',
+              'US population 2007', 'US population 2013']:
+    assert adj(2013, std[name_][0]) < adj(2007, std[name_][0]), name_
+assert bool(np.all(tab[2013] < tab[2007]))
+# The national intervals and their comparison.
+assert round(a7['se'] * 1e5, 3) == 0.500 and round(a13['se'] * 1e5, 3) == 0.460 and round(zst, 1) == 63.8
+assert round(a7['rate'] ** 2 / a7['var']) == 2405972
+assert all(abs(a7['gamma'][i_] - a7['normal'][i_]) * 1e5 < 0.005 for i_ in (0, 1))
 # Fay-Feuer reduces to the exact Poisson interval when the standard is the population itself.
 for dd in ([0, 1, 0, 2, 4], [3, 9, 12, 20, 31]):
     dd = np.array(dd, float)
@@ -271,7 +284,9 @@ eM = nM * R
 print(f'  Maine: share of expected deaths at 65+ {eM[8:].sum() / eM.sum():.3f}')
 assert round(eM[8:].sum() / eM.sum(), 2) == 0.75
 O_, E_ = 6208, smr['Alaska']['E']
-assert abs(O_ / E_ ** 2 - (O_ / E_) ** 2 / O_) < 1e-15
+for s_, want_ in (('Maine', (1.0004, 0.9855, 1.0154)), ('Alaska', (1.0604, 1.0342, 1.0871)),
+                  ('Florida', (0.9338, 0.9303, 0.9374)), ('Utah', (0.9037, 0.8920, 0.9156))):
+    assert (round(smr[s_]['smr'], 4), round(smr[s_]['lo'], 4), round(smr[s_]['hi'], 4)) == want_, s_
 print(f'  Alaska: SE(SMR) = sqrt(O)/E = {math.sqrt(O_) / E_:.4f}; SMR +- 1.96 SE = '
       f'({O_ / E_ - Z * math.sqrt(O_) / E_:.4f}, {O_ / E_ + Z * math.sqrt(O_) / E_:.4f})')
 
@@ -305,6 +320,20 @@ print(f'  problem 2: O = {O5}, E = {E5:.2f}, SMR = {O5 / E5:.3f}, exact ({lo5 / 
       f'{O5 / E5 * math.exp(Z / math.sqrt(O5)):.3f}); ISR = SMR x {crude19:.1f} = {O5 / E5 * crude19:.1f}; '
       f'CMF = {x5 * 1e5:.1f} / {truth * 1e5:.2f} = {x5 / truth:.3f}')
 assert O5 == 28 and round(E5, 1) == 32.3
+assert (round(lo5 / E5, 3), round(hi5 / E5, 3)) == (0.576, 1.253)
+assert (round(lo5, 3), round(hi5, 3)) == (18.606, 40.468)
+# Why the adjusted rate is above the crude rate: the standard's weight at the oldest ages.
+ak_share = ak / ak.sum()
+print(f'    weight at 75 and over: standard {W2000[-2:].sum():.4f}, Alaska {ak_share[-2:].sum():.4f}; at 65 and over: '
+      f'standard {W2000[-3:].sum():.4f}, Alaska {ak_share[-3:].sum():.4f}; at 65-74: standard {W2000[-3]:.4f}, '
+      f'Alaska {ak_share[-3]:.4f}')
+assert round(W2000[-2:].sum(), 3) == 0.060 and round(ak_share[-2:].sum(), 3) == 0.043
+assert round(W2000[-3:].sum(), 3) == 0.126 and round(ak_share[-3:].sum(), 3) == 0.133
+# The CMF's weights w_i R_i put more on ages 75 and over than the SMR's n_i R_i.
+cw, sw = W2000 * true_r, n5 * true_r
+print(f'    share of weight at 75 and over: CMF {cw[-2:].sum() / cw.sum():.3f}, SMR {sw[-2:].sum() / sw.sum():.3f}')
+assert round(cw[-2:].sum() / cw.sum(), 2) == 0.56 and round(sw[-2:].sum() / sw.sum(), 2) == 0.41
+assert round(W2000[-3], 3) == 0.066 and round(ak_share[-3], 3) == 0.091
 # Problem 3: decomposition of the change in the crude rate, 2007 to 2013 (deaths of known age).
 w07, w13 = U[2007][1] / U[2007][1].sum(), U[2013][1] / U[2013][1].sum()
 c07, c13 = adj(2007, w07), adj(2013, w13)
@@ -315,6 +344,7 @@ print(f'  problem 3: crude (known age) 2007 {c07:.2f}, 2013 {c13:.2f}, change {c
 assert abs((mid_a - c07) + (c13 - mid_a) - (c13 - c07)) < 1e-9
 assert abs((mid_b - c07) + (c13 - mid_b) - (c13 - c07)) < 1e-9
 assert mid_a < c07 < c13 and c13 < mid_b
+assert (round(c07, 2), round(c13, 2), round(mid_a, 2), round(mid_b, 2)) == (804.54, 821.46, 761.13, 867.81)
 # Problem 4: three deaths where 1.2 are expected.
 O3, E3 = 3, 1.2
 p3 = 1 - sum(math.exp(-E3) * E3 ** j / math.factorial(j) for j in range(O3))

@@ -23,7 +23,7 @@ The examples use real vital statistics throughout:
 - the final 2021 figures for the states, published by NCHS;
 - the Census Bureau's population estimates by single year of age.
 
-The national data hold two surprises. Between 2007 and 2013, every one of the eleven age-specific death rates fell, while the crude death rate rose. Between 2010 and 2019, some age groups improved and others got worse, the young adults of the opioid epidemic among them. Whether mortality fell or rose then depends on which ages the summary weights most. Every number comes from a script in the site's repository, and each computed rate is checked against the figure NCHS published.
+The national data hold two surprises. Between 2007 and 2013, every one of the eleven age-specific death rates fell, while the crude death rate rose. Between 2010 and 2019, some age groups improved and others got worse, the young adults of the opioid epidemic among them. Whether mortality fell or rose then depends on which ages the summary weights most. Every number comes from a script in the site's repository, and each computed rate is checked against the figure NCHS published, with one rounding exception noted in [[direct-and-indirect-standardization|Direct and Indirect Standardization]].
 
 ## Articles
 

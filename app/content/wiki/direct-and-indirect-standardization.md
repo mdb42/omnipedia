@@ -128,7 +128,7 @@ Which standard to use is a convention, not a fact about the data, and the conven
 
 Ahmad et al. state the difficulty plainly: "There is clearly no conceptual justification for choosing one standard over another, hence the choice is arbitrary."
 
-**Example (a common misstatement).** "An inappropriate standard population biases the adjusted rate" suggests that some standard gives the true rate. No standard is correct or incorrect. An adjusted rate is a relative index whose level always depends on the standard, as the next subsection shows. Comparisons between adjusted rates depend on the standard only when the age-specific rates do not move in proportion, as the 2010 to 2019 example below shows. What a standard can be is unsuited to a purpose: one that puts little weight on the ages of interest says little about them.
+**Example (a common misstatement).** "An inappropriate standard population biases the adjusted rate" suggests that some standard gives the true rate. No standard is correct or incorrect. An adjusted rate is a relative index whose level always depends on the standard, as the next subsection shows. Ratios of adjusted rates depend on the standard only when the age-specific rates do not move in proportion, as the 2010 to 2019 example below shows. What a standard can be is unsuited to a purpose: one that puts little weight on the ages of interest says little about them.
 
 The standards differ most in the weight they give to old age:
 
@@ -148,7 +148,7 @@ Anderson and Rosenberg (1998) report the same effect when the standard changed. 
 
 ### The direction of a trend
 
-When the age-specific rates move in parallel, the choice of standard changes the level of the adjusted rates but not the comparison between them. When they do not, the comparison depends on the standard. Anderson and Rosenberg (1998) make the point with cancer mortality from 1979 to 1995. It fell at young ages and rose at old ages, while the adjusted rate on the 1940 standard barely moved. The years 2010 and 2019 give a recent example.
+When every age-specific rate changes by the same factor, the choice of standard changes the level of the adjusted rates, and their difference, but not their ratio, which equals that factor under every standard. When they do not, even the ratio, and at the extreme the direction, depends on the standard. Anderson and Rosenberg (1998) make the point with cancer mortality from 1979 to 1995. It fell at young ages and rose at old ages, while the adjusted rate on the 1940 standard barely moved. The years 2010 and 2019 give a recent example.
 
 {{figure: standards.svg | Top: the ratio of each U.S. age-specific death rate in 2019 to its 2010 value. Notice that the dots fall on both sides of 1: rates rose at ages 5 to 44 and 55 to 64, most at 25 to 34 (by 25%), and fell in infancy, early childhood, at 45 to 54 and at 65 and over. Bottom: the weights of five standard populations. The U.S. 2000 standard gives the most weight to the oldest groups, where rates fell; the Segi standard gives the most to the youngest.}}
 
@@ -217,7 +217,7 @@ Two facts connect the interval to what we already know. When the study populatio
 
 $$x = \sum_i \frac{n_i}{N}\,\frac{d_i}{n_i} = \frac{D}{N}, \qquad v = \sum_i \frac{n_i^2}{N^2}\,\frac{d_i}{n_i^2} = \frac{D}{N^2}, \qquad k = \max_i \frac{w_i}{n_i} = \frac{1}{N}.$$
 
-The lower limit has shape $x^2/v = D$ and scale $v/x = 1/N$, so $L = G^{-1}_{D}(0.025)/N$. For the upper limit, $x + k = (D + 1)/N$ and $v + k^2 = (D + 1)/N^2$, so the shape is $D + 1$ and the scale $1/N$, and $U = G^{-1}_{D+1}(0.975)/N$. These are the exact Poisson limits for $D$ deaths, divided by the population. Fay and Feuer report that the interval is conservative, in their simulations, when the two populations differ. The quantity $x^2/v$ acts as an effective number of deaths, and Anderson and Rosenberg (1998) suggest the normal interval when it is 100 or more. For 2007 it is 2,405,972, and the gamma and normal intervals agree to the second decimal.
+The lower limit has shape $x^2/v = D$ and scale $v/x = 1/N$, so $L = G^{-1}_{D}(0.025)/N$. For the upper limit, $x + k = (D + 1)/N$ and $v + k^2 = (D + 1)/N^2$, so the shape is $D + 1$ and the scale $1/N$, and $U = G^{-1}_{D+1}(0.975)/N$. These are the exact Poisson limits for $D$ deaths, divided by the population. Fay and Feuer report that the interval is conservative, in their simulations, when the two populations differ. The quantity $x^2/v$ acts as an effective number of deaths: it is the shape of the matching gamma distribution, and in the single-count case it is the count itself. For a single count, NCHS uses the normal approximation at 100 deaths or more, as the previous article noted. The effective number shows why the normal interval is safe for national data. For 2007 it is 2,405,972, and the gamma and normal intervals agree to the second decimal.
 
 To see the difference in a small population, the script runs a simulation:
 
@@ -348,7 +348,7 @@ Age is the usual adjustment variable because it is the strongest influence on mo
 
 ## Worked problems
 
-These four problems are posed on the article's own data: the simulated population of 5,000, the U.S. deaths of 2007 and 2013, and a small cohort of our own construction. The script named under "In Python" checks every number.
+These four problems are posed on the article's own data: the simulated population of 5,000, the U.S. deaths of 2007 and 2013, and a small cohort of our own construction. The script named under "In Python" computes every number and asserts the main ones.
 
 **Problem 1 (an adjusted rate and its two intervals, in full).** *The simulated population of 5,000 with Alaska's age structure had 28 deaths in one year, distributed by age as in the table. Compute its crude rate, its rate adjusted to the 2000 standard, the standard error, and the normal and gamma 95% intervals.*
 
@@ -371,7 +371,7 @@ These four problems are posed on the article's own data: the simulated populatio
 
 The group sizes $n_i$ are Alaska's age shares times 5,000, so they are not whole numbers. The last column is in units of (deaths per 100,000) squared.
 
-- **Adjusted rate.** $x = \sum_i w_i r_i = 607.1$ per 100,000. It is above the crude rate because the 2000 standard is older than Alaska's population.
+- **Adjusted rate.** $x = \sum_i w_i r_i = 607.1$ per 100,000. It is above the crude rate because the 2000 standard puts more of its weight on ages 75 and over (6.0%, against 4.3% of Alaska's population), where the death rates are highest. Its share aged 65 and over (12.6%) is in fact slightly below Alaska's (13.3%), because it has less weight at ages 65 to 74 (6.6% against 9.1%).
 - **Standard error.** $v = \sum_i w_i^2 d_i/n_i^2 = 14{,}608.3$, so $\operatorname{SE} = \sqrt{14{,}608.3} = 120.9$. Two age groups, 75 to 84 and 85 and over, supply 66% of the variance from 11 of the 28 deaths.
 - **Normal interval.** $607.1 \pm 1.96 \times 120.9 = (370.3,\ 844.0)$.
 - **Gamma interval, lower limit.** The shape is $x^2/v = 607.1^2/14{,}608.3 = 25.2$, the effective number of deaths, and the scale is $v/x = 24.06$. The 2.5th percentile of the gamma distribution with shape 25.2 is 16.37, so $L = 24.06 \times 16.37 = 393.8$.
@@ -389,9 +389,9 @@ which sum to $E = 32.30$. With $O = 28$ observed,
 
 $$\text{SMR} = \frac{28}{32.30} = 0.867.$$
 
-The exact 95% limits for a count of 28 are $G^{-1}_{28}(0.025) = 18.606$ and $G^{-1}_{29}(0.975) = 40.468$, so the interval for the SMR is $(18.606/32.30,\ 40.468/32.30) = (0.576,\ 1.253)$. It contains 1, as it should: the population was simulated with exactly the standard rates, so its true SMR is 1. The log-scale interval, $0.867 \times e^{\pm 1.96/\sqrt{28}} = (0.599,\ 1.256)$, has a lower limit that is too high, the weakness seen in the cohort example.
+The exact 95% limits for a count of 28 are $G^{-1}_{28}(0.025) = 18.606$ and $G^{-1}_{29}(0.975) = 40.468$, so the interval for the SMR is $(18.606/32.30,\ 40.468/32.30) = (0.576,\ 1.253)$. It contains 1, the true SMR here, since the population was simulated with exactly the standard rates; an exact interval misses the true value in at most 5% of replicates. The log-scale interval, $0.867 \times e^{\pm 1.96/\sqrt{28}} = (0.599,\ 1.256)$, has a lower limit that is too high, the weakness seen in the cohort example.
 
-The indirectly standardized rate is $0.867 \times 869.7 = 754.0$ per 100,000, on the scale of the 2019 U.S. crude rate. The comparative mortality figure is the ratio of the adjusted rates, $607.1/715.25 = 0.849$. The SMR and the CMF agree on the direction and roughly on the size, 13% and 15% below the standard. They differ because they weight the same age-specific ratios differently. The SMR treats the 28 deaths as a single count, where the adjusted rate has an effective count of 25.2.
+The indirectly standardized rate is $0.867 \times 869.7 = 754.0$ per 100,000, on the scale of the 2019 U.S. crude rate. The comparative mortality figure is the ratio of the adjusted rates, $607.1/715.25 = 0.849$. The SMR and the CMF agree on the direction and roughly on the size, 13% and 15% below the standard. They differ because they weight the same age-specific ratios $r_i/R_i$ differently: the SMR by this population's expected deaths $n_i R_i$, the CMF by the standard population's $w_i R_i$. The CMF's weights put 56% on ages 75 and over, the SMR's 41%.
 
 **Problem 3 (how much of the rise in the crude rate was aging).** *Between 2007 and 2013 the U.S. crude death rate, computed from deaths of known age, rose from 804.5 to 821.5 per 100,000. Split the change into a part due to the change in age-specific rates and a part due to the change in age structure.*
 
@@ -451,7 +451,7 @@ print(smr(6208, 5854.3))   # Alaska: 1.0604, (1.0342, 1.0871)
 print(smr(12, 7.5))        # 1.6, (0.827, 2.795)
 ```
 
-Every number in this article is computed by `tools/experiments/applied-statistics/direct-and-indirect-standardization.py` in the site's repository. The script queries CDC WONDER and the Census estimates, checks each adjusted and crude rate against the NCHS publications, and runs the simulation with fixed seeds.
+Every number in this article is computed by `tools/experiments/applied-statistics/direct-and-indirect-standardization.py` in the site's repository. The script queries CDC WONDER and the Census estimates, asserts that each adjusted and crude rate agrees with the NCHS publications to the precision published (with the one rounding exception noted above), and runs the simulation with fixed seeds.
 
 ## References
 
