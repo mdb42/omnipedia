@@ -210,7 +210,10 @@ ez4 = integrate(lambda z: z ** 4 * np.exp(-z * z / 2) / math.sqrt(2 * math.pi), 
 assert abs(ez4 - 3) < 1e-8
 # The chi-squared density: integrates to 1, mean nu, variance 2 nu, agrees with the distribution
 # function; E(1/V) = 1/(nu - 2); E(sqrt V) = sqrt(2) Gamma((nu+1)/2) / Gamma(nu/2). Gamma(1/2) = sqrt(pi).
-assert abs(math.gamma(0.5) - math.sqrt(math.pi)) < 1e-12
+# The base case's normalization, by numerical integration with x = u^2: the integral of
+# x^(-1/2) e^(-x/2) over x > 0 is sqrt(2 pi), which is what gives Gamma(1/2) = sqrt(pi).
+base = integrate(lambda u: 2 * np.exp(-u * u / 2), 0, 40)
+assert abs(base - math.sqrt(2 * math.pi)) < 1e-9 and abs(base / math.sqrt(2) - math.gamma(0.5)) < 1e-9
 for df in (3, 4, 9, 13):
     one = integrate(lambda x: chi2_pdf(x, df), 0, 200)
     mean = integrate(lambda x: x * chi2_pdf(x, df), 0, 200)
@@ -244,9 +247,27 @@ assert abs(t_pdf_formula(1.7, 1) - 1 / (math.pi * (1 + 1.7 ** 2))) < 1e-15
 for df in (5, 9):
     v_t = integrate(lambda t: t * t * t_pdf_formula(t, df), -4000, 4000, 4_000_000)
     assert abs(v_t - df / (df - 2)) < 2e-3, v_t
-# The coverage of xbar +/- 1.96 s/sqrt(n) for a normal sample is below 0.95 for every n.
-for m in (2, 3, 5, 10, 30, 100, 1000):
-    assert 2 * sd.t_cdf(z95, m - 1) - 1 < 0.95
+# Review (Nov 2026). The coverage of xbar +/- c s/sqrt(n) for a normal sample is P(|T_(n-1)| <= c).
+# With the exact quantile c = z_0.975 it is below 0.95 at every n; with c = 1.96 it is below
+# g(1) = 2 Phi(1.96) - 1 = 0.950004 at every n, and passes 0.95 itself near n = 65,900.
+g1 = 2 * sd.N01.cdf(1.96) - 1
+print(f'g(1) = 2 Phi(1.96) - 1 = {g1:.6f}; z_0.975 = {z95:.6f}')
+assert round(g1, 6) == 0.950004 and round(z95, 6) == 1.959964 and round(g1 - 0.95, 6) == 0.000004
+# (Up to n = 1,000,000, where the deficit is about 6e-8; beyond that it nears the precision of t_cdf.)
+for m in (2, 3, 5, 10, 30, 100, 1000, 10_000, 60_000, 70_000, 1_000_000):
+    assert 2 * sd.t_cdf(z95, m - 1) - 1 < 0.95, m
+    assert 2 * sd.t_cdf(1.96, m - 1) - 1 < g1, m
+assert 2 * sd.t_cdf(1.96, 60_000 - 1) - 1 < 0.95 < 2 * sd.t_cdf(1.96, 70_000 - 1) - 1
+lo_n, hi_n = 60_000, 70_000
+while hi_n - lo_n > 1:
+    mid_n = (lo_n + hi_n) // 2
+    if 2 * sd.t_cdf(1.96, mid_n - 1) - 1 >= 0.95:
+        hi_n = mid_n
+    else:
+        lo_n = mid_n
+print(f'coverage with 1.96 first reaches 0.95 at n = {hi_n}: {2 * sd.t_cdf(1.96, hi_n - 1) - 1 - 0.95:.2e} above; '
+      f'at n = 60,000 it is {0.95 - (2 * sd.t_cdf(1.96, 59_999) - 1):.1e} below')
+assert 65_800 < hi_n < 65_950 and round(hi_n, -2) == 65_900
 
 # Problem 1: gestational ages (course text exercise), n = 14, mean 29.6, s = 3.6.
 t13 = sd.t(0.975, 13)

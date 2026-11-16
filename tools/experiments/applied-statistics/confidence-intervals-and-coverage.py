@@ -173,4 +173,14 @@ assert round(se_old, 3) == 4.204 and (lim_lo, lim_hi) == (118.47, 134.25)
 assert round(z_hi, 3) == -0.618 and round(z_lo, 3) == -4.372
 assert round(approx, 3) == 0.268 and round(exact_in, 3) == 0.268 and round(Phi(z_lo), 6) == 0.000006
 assert round(med_old, 3) == 0.274
+# Review (Nov 2026): the printed standard error reproduces from the printed sigma, 20.125/5 = 4.025.
+assert round(sigma, 3) == 20.125 and round(20.125 / 5, 3) == 4.025 and round(se, 3) == 4.025
+# The first Edgeworth correction, gamma (1 - z^2) phi(z) / (6 sqrt(n)), at the upper limit of Problem 4.
+skew_old = ((old - old.mean()) ** 3).mean() / sd_old ** 3
+phi_hi = math.exp(-0.618 ** 2 / 2) / math.sqrt(2 * math.pi)
+edge = 0.75 * (1 - 0.618 ** 2) * phi_hi / (6 * math.sqrt(n))
+print(f'P4: skewness of older adults {skew_old:.2f}; phi(0.618) = {phi_hi:.4f}; 1 - 0.618^2 = {1 - 0.618 ** 2:.3f}; '
+      f'Edgeworth term {edge:.4f}; corrected {approx + edge:.3f}')
+assert round(skew_old, 2) == 0.75 and round(phi_hi, 4) == 0.3296 and round(1 - 0.618 ** 2, 3) == 0.618
+assert round(edge, 3) == 0.005 and round(approx + edge, 3) == 0.273 and abs(approx + edge - med_old) < 0.002
 print('reference pass checks passed')

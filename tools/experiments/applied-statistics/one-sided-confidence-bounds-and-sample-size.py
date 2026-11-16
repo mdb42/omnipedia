@@ -190,8 +190,22 @@ for off in (0.0, 1.0, 2.0):
     assert np.array_equal(missed, by_formula)
     print(f'side chosen after looking, mu - mu0 = {off} SE: miss rate {missed.mean():.4f} '
           f'= P(T > c) {np.mean(tt > t95):.4f} + P(T < -c, xbar < mu0) {np.mean((tt < -t95) & (xb < mu0)):.4f}')
-    assert 0.049 < missed.mean() < 0.102
 assert abs(2 * (1 - sd.t_cdf(t95, 9)) - 0.10) < 1e-9
+# Review (Nov 2026): the formula evaluated exactly, 0.05 + E[Phi(min(-c sqrt(V/9), -delta))] with
+# V chi-squared on 9 degrees of freedom (midpoint rule), against the simulations.
+hh = 120 / 400_000
+vg = hh * (np.arange(400_000) + 0.5)
+f9 = vg ** 3.5 * np.exp(-vg / 2) / (2 ** 4.5 * math.gamma(4.5))
+Phi_v = np.vectorize(sd.N01.cdf)
+exact_row = {}
+for off in (0.0, 0.5, 1.0, 2.0, 3.0):
+    exact_row[off] = 0.05 + float(np.sum(Phi_v(np.minimum(-t95 * np.sqrt(vg / 9), -off)) * f9) * hh)
+    mu0 = -off / math.sqrt(10)
+    sim_big = np.mean((tt > t95) | ((tt < -t95) & (xb < mu0)))
+    print(f'exact miss rate, mu - mu0 = {off} SE: {exact_row[off]:.4f}; 400,000 samples {sim_big:.4f}; '
+          f'30-seed median {post[off]:.4f}')
+    assert abs(sim_big - exact_row[off]) < 0.0015 and abs(post[off] - exact_row[off]) < 0.0015
+assert [round(exact_row[o], 4) for o in (0.0, 0.5, 1.0, 2.0, 3.0)] == [0.1000, 0.1000, 0.0992, 0.0698, 0.0513]
 # P(S > sigma) for a normal sample of 26, and the variance of S^2 by kurtosis.
 p_above = 1 - sd.chi2_cdf(25, 25)
 print(f'P(S > sigma), n = 26, normal: {p_above:.3f}')
@@ -200,8 +214,10 @@ kurt = ((pop - mu_sbp) ** 4).mean() / sigma_sbp ** 4
 ratio426 = ((426 - 1) * kurt - (426 - 3)) / (2 * 426)
 print(f'kurtosis {kurt:.2f}; Var(S^2) relative to the normal value at n = 426: {ratio426:.2f}')
 assert round(kurt, 2) == 4.68 and round(ratio426, 2) == 1.84
-for kk, nn_ in ((3.0, 10), (3.0, 426)):   # the formula reduces to 2 sigma^4/(n-1) for kurtosis 3
-    assert abs((kk - (nn_ - 3) / (nn_ - 1)) / nn_ - 2 / (nn_ - 1)) < 1e-12
+# The formula with kurtosis 3 against simulated normal samples of 10 (variance of S^2 is 2/9 for sigma = 1).
+v_norm = x.var(axis=1, ddof=1).var()
+print(f'Var(S^2), n = 10, normal: simulated {v_norm:.4f}, formula {(3 - 7 / 9) / 10:.4f}')
+assert abs(v_norm / ((3 - 7 / 9) / 10) - 1) < 0.02
 # The formula against simulation: samples of 10 from the NHANES population (with replacement).
 s2 = r.choice(pop, (400_000, 10)).var(axis=1, ddof=1)
 v_formula = sigma_sbp ** 4 / 10 * (kurt - 7 / 9)

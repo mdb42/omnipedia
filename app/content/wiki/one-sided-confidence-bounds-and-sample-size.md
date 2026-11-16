@@ -103,7 +103,10 @@ The simulation agrees. For a normal population with samples of 10, the script ch
 
 | True mean minus $\mu_0$, in standard errors $\sigma/\sqrt{n}$ | 0 | 0.5 | 1 | 2 | 3 |
 |---|---|---|---|---|---|
-| Miss rate of the "95%" bound | 0.1006 | 0.1006 | 0.0996 | 0.0692 | 0.0518 |
+| Miss rate of the "95%" bound, simulated | 0.1006 | 0.1006 | 0.0996 | 0.0692 | 0.0518 |
+| Exact, from the formula | 0.1000 | 0.1000 | 0.0992 | 0.0698 | 0.0513 |
+
+The exact row evaluates $0.05 + P(T < -c \ \text{and}\ \bar{X} < \mu_0)$ by numerical integration over the chi-squared distribution of $(n-1)S^2/\sigma^2$. Given $S$, both conditions are conditions on the standard normal $Z = (\bar{X} - \mu)/(\sigma/\sqrt{n})$: $Z < -c\,S/\sigma$ and $Z < -\delta$, where $\delta$ is the column's distance in standard errors. Their joint probability is $\Phi(\min(-c\,S/\sigma,\ -\delta))$, which is then averaged over $S$.
 
 When the true mean is at or near the reference value, the miss rate doubles from 5% to 10%. Only when the true mean is far from $\mu_0$, so that the side is almost always the same, does the rate fall back toward 5%. A "95%" bound chosen this way is really a 90% procedure. That is why the direction of a one-sided analysis belongs in the study protocol, written before the data arrive.
 
@@ -179,7 +182,7 @@ Real populations add a further effect. The chi-squared calculation assumes norma
 
 $$\operatorname{Var}(S^2) = \frac{\sigma^4}{n}\left(\kappa - \frac{n-3}{n-1}\right),$$
 
-where $\kappa$ is the population's kurtosis, its fourth central moment divided by $\sigma^4$. The formula is cited, not derived here (Casella and Berger, 2002, exercises to Chapter 5). For a normal population $\kappa = 3$ and it reduces to $2\sigma^4/(n-1)$, which agrees with the variance $2(n-1)$ of a $\chi^2_{n-1}$ variable. The NHANES blood pressure population has a kurtosis of 4.68. For samples of 426 the formula then gives a variance of $S^2$ that is 1.84 times the normal-population value. When the script drew samples of 426 from it, only 0.834 of the intervals came out within $\pm 2$ mm Hg, not 0.90. A planning value of $\sigma$ that is itself an estimate from a small pilot study adds yet more uncertainty. The sample size formula is the right starting point, and a careful plan adds a margin on top of it.
+where $\kappa$ is the population's kurtosis, its fourth central moment divided by $\sigma^4$. The formula is cited, not derived here (Casella and Berger, 2002, an exercise of the chapter "Properties of a Random Sample"). The script checks it by simulation on samples of 10 from the NHANES population, where it agrees to within 0.1%. For a normal population $\kappa = 3$ and it reduces to $2\sigma^4/(n-1)$, which agrees with the variance $2(n-1)$ of a $\chi^2_{n-1}$ variable. The NHANES blood pressure population has a kurtosis of 4.68. For samples of 426 the formula then gives a variance of $S^2$ that is 1.84 times the normal-population value. When the script drew samples of 426 from it, only 0.834 of the intervals came out within $\pm 2$ mm Hg, not 0.90. A planning value of $\sigma$ that is itself an estimate from a small pilot study adds yet more uncertainty. The sample size formula is the right starting point, and a careful plan adds a margin on top of it.
 
 ## Worked problems
 
@@ -256,7 +259,7 @@ Every number in this article is computed by `tools/experiments/applied-statistic
 
 ## References
 
-- Casella, G., and Berger, R. L. (2002). *Statistical Inference* (2nd ed.). Duxbury. Exercises to Chapter 5 (the variance of the sample variance).
+- Casella, G., and Berger, R. L. (2002). *Statistical Inference* (2nd ed.). Duxbury. The exercises of the chapter "Properties of a Random Sample" (the variance of the sample variance).
 - NIST/SEMATECH. *e-Handbook of Statistical Methods*, §7.2.2.1 (Confidence interval approach) and §7.2.2.2 (Sample sizes required). National Institute of Standards and Technology. https://www.itl.nist.gov/div898/handbook/
 - Pagano, M., Gauvreau, K., and Mattie, H. (2022). *Principles of Biostatistics* (3rd ed.). CRC Press. The course text.
 - Student (1908). The probable error of a mean. *Biometrika*, 6(1), 1–25.

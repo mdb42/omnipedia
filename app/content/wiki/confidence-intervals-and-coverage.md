@@ -42,7 +42,7 @@ How $\bar{X}$ varies over repeated samples is its [[sampling-distribution-of-the
 2. its standard deviation, called the standard error of the mean, is $\sigma/\sqrt{n}$;
 3. for large enough $n$ it is approximately [[normal-distribution|normal]], whatever the shape of the population (the [[central-limit-theorem|central limit theorem]]); for a normal population it is exactly normal for every $n$.
 
-For samples of 25 from the blood pressure population, the standard error is $20.12/\sqrt{25} = 4.025$ mm Hg. Sample means are five times less spread out than individual adults.
+For samples of 25 from the blood pressure population, the standard error is $\sigma/\sqrt{25} = 20.125/5 = 4.025$ mm Hg ($\sigma$ is 20.125 to three decimals; the table rounds it to 20.12). Sample means are five times less spread out than individual adults.
 
 The figure shows this directly. The script drew 10,000 samples of 25 (with replacement, so the draws are independent) and recorded each mean. The means averaged 126.31 mm Hg with a standard deviation of 4.009, against the theoretical 126.36 and 4.025. Their histogram is close to symmetric even though the population is not.
 
@@ -86,7 +86,7 @@ That last form recurs for almost every interval in this course, so it is worth r
 
 ### One sample, three levels
 
-Back to the health department. The script's first sample of 25 adults (seed 1) has mean $\bar{x} = 128.88$ mm Hg. With $\sigma = 20.12$ treated as known, the standard error is 4.025. The three common confidence levels give:
+Back to the health department. The script's first sample of 25 adults (seed 1) has mean $\bar{x} = 128.88$ mm Hg. With $\sigma = 20.125$ treated as known, the standard error is 4.025. The three common confidence levels give:
 
 | Level $1 - \alpha$ | $z_{1-\alpha/2}$ | Margin of error | Interval (mm Hg) | Width |
 |---|---|---|---|---|
@@ -189,7 +189,7 @@ The first problem is an exercise from the course text's chapter on confidence in
 
 The derivation assumed that $\bar{X}$ is normal. With 10 observations that holds exactly if blood pressures in this population are normal, and approximately if they are only moderately skewed, as the samples of 5 from the NHANES population showed.
 
-**Problem 2 (the level of a given width).** *For samples of 25 from the NHANES population, with $\sigma = 20.12$ mm Hg known, find the confidence level of (a) the interval $\bar{x} \pm$ one standard error and (b) the interval $\bar{x} \pm 5$ mm Hg.*
+**Problem 2 (the level of a given width).** *For samples of 25 from the NHANES population, with $\sigma = 20.125$ mm Hg known, find the confidence level of (a) the interval $\bar{x} \pm$ one standard error and (b) the interval $\bar{x} \pm 5$ mm Hg.*
 
 *Solution.* (a) The level is 68.3%. The interval $\bar{x} \pm z\,\sigma/\sqrt{n}$ contains $\mu$ exactly when $|Z| \le z$, an event of probability $2\Phi(z) - 1$, where $\Phi$ is the standard normal distribution function. With $z = 1$ that is $2 \times 0.8413 - 1 = 0.683$.
 
@@ -209,7 +209,7 @@ So the nine misses in the figure are an outcome that about one set of 100 interv
 
 $$\frac{134.25 - 136.85}{4.204} = -0.618, \qquad \frac{118.47 - 136.85}{4.204} = -4.372,$$
 
-so the probability is $\Phi(-0.618) - \Phi(-4.372) = 0.268 - 0.000006 = 0.268$. The interval covers only when the sample mean falls at least 0.618 standard errors below its own center. The simulation found 0.274. The small difference comes from the normal approximation: the older adults' pressures are skewed to the right, so the sample mean of 25 is not exactly normal.
+so the probability is $\Phi(-0.618) - \Phi(-4.372) = 0.268 - 0.000006 = 0.268$. The interval covers only when the sample mean falls at least 0.618 standard errors below its own center. The simulation found 0.274. The small difference comes from the normal approximation: the older adults' pressures are skewed to the right (skewness 0.75), so the sample mean of 25 is not exactly normal. The size of the difference is what the first Edgeworth correction quoted in [[central-limit-theorem|The Central Limit Theorem]] predicts. It adds $\gamma(1 - z^2)\varphi(z)/(6\sqrt{n})$ to $\Phi(z)$, where $\gamma$ is the skewness and $\varphi$ the standard normal density. At $z = -0.618$ with $\gamma = 0.75$ and $n = 25$ that is $0.75 \times 0.618 \times 0.3296/30 = 0.005$, which brings 0.268 to 0.273. That expansion is stated for continuous populations, so here it is a consistency check and not a proof.
 
 ## What we have learned
 

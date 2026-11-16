@@ -51,9 +51,11 @@ $$g(c) \le g(1) + g'(1)\,(c - 1), \qquad \text{with equality only at } c = 1.$$
 
 Taking expectations with $c = S/\sigma$, and noting that $S$ differs from $\sigma$ with probability 1,
 
-$$E\left[g(S/\sigma)\right] < 0.95 + g'(1)\left(\frac{E(S)}{\sigma} - 1\right).$$
+$$E\left[g(S/\sigma)\right] < g(1) + g'(1)\left(\frac{E(S)}{\sigma} - 1\right), \qquad g(1) = 2\Phi(1.96) - 1 = 0.950004.$$
 
-The last term is negative as well, because $E(S) < \sigma$. The reason is that $S$ varies: $0 < \operatorname{Var}(S) = E(S^2) - E(S)^2 = \sigma^2 - E(S)^2$, using $E(S^2) = \sigma^2$, which the section on the divisor proves. So the coverage is below 95% for every sample size, by both effects named above.
+The last term is negative as well, because $E(S) < \sigma$. The reason is that $S$ varies: $0 < \operatorname{Var}(S) = E(S^2) - E(S)^2 = \sigma^2 - E(S)^2$, using $E(S^2) = \sigma^2$, which the section on the divisor proves. So, for a normal population, the coverage is below $g(1)$ at every sample size, by both effects named above. Here $g(1)$ is the coverage the same interval would have with $\sigma$ known.
+
+One detail of rounding is worth stating exactly. With the exact quantile $z_{0.975} = 1.959964$ in place of 1.96, $g(1)$ is exactly 0.95, and the same argument shows that the coverage is below 95% for every $n$. With 1.96 itself, $g(1)$ exceeds 0.95 by 0.000004. The coverage, which is exactly $P(|T_{n-1}| \le 1.96)$, stays below 0.95 for every sample size of practical interest, but the script finds that it passes 0.95 once $n$ reaches about 65,900, where the deficit from estimating $\sigma$ has become smaller than that 0.000004.
 
 The repair, then, is a larger critical value that pays for the variability of $s$. Finding it means finding the distribution of the ratio
 
@@ -91,16 +93,17 @@ $$V = \frac{(n-1)S^2}{\sigma^2} = \sum_{i=1}^{n}\left(\frac{X_i - \bar{X}}{\sigm
 
 has a $\chi^2_{n-1}$ distribution. It looks like a sum of $n$ squared standardized deviations, but the deviations are not independent. Deviations from the sample mean always sum to zero, so once $n - 1$ of them are known, the last is determined. One degree of freedom is used up by estimating $\mu$ with $\bar{X}$, and $n - 1$ remain. As a check, the mean of $V$ is $n - 1$, which says $E(S^2) = \sigma^2$; the section on the divisor below proves the same thing another way.
 
-**3. The mean and the variance are independent.** For a normal population, and only for a normal population, $\bar{X}$ and $S^2$ are statistically independent. Knowing how spread out a sample is tells nothing about where its mean fell. Student derived the distribution of the sample standard deviation of a normal sample in Section I of his paper, and showed in Section II that it is uncorrelated with the sample mean. The independence is proved below. The "only" is cited, not proved here: Geary (1936) showed that independence of the sample mean and variance forces the population to be normal under conditions on its moments, and Lukacs (1942) proved it for every population with a finite variance.
+**3. The mean and the variance are independent.** For a normal population, and only for a normal population, $\bar{X}$ and $S^2$ are statistically independent. Knowing how spread out a sample is tells nothing about where its mean fell. Student derived the distribution of the sample standard deviation of a normal sample in Section I of his paper, and showed in Section II that it is uncorrelated with the sample mean. The independence is proved below. The "only" is cited, not proved here. Geary (1936) and Lukacs (1942) showed that if $\bar{X}$ and $S^2$ of an independent sample of size $n \ge 2$ are independent, the population must be normal, under conditions on the population's moments that the two papers state. (A population concentrated at one value is the trivial exception, or the normal with $\sigma = 0$: its $S^2$ is always 0.)
 
 ### Proof of the three facts: a rotation
 
 Here is the idea. Standardize the observations, so that the sample becomes a point $Z = (Z_1, \dots, Z_n)$ in $n$-dimensional space whose coordinates are independent standard normal variables. The density of such a point depends only on its distance from the origin, so it is the same after any rotation of the axes. Choose a rotation whose first axis points along $(1, 1, \dots, 1)$. The first new coordinate then carries the sample mean, the other $n - 1$ carry the deviations from it, and the new coordinates are again independent standard normal variables. The three facts can be read off.
 
-Two properties of joint densities are used and cited, not proved here (Casella and Berger, 2002, Sections 4.2 and 4.6):
+Three properties of joint densities and independence are used and cited, not proved here (Casella and Berger, 2002, the chapter "Multiple Random Variables"):
 
 - *The product rule.* Random variables $Z_1, \dots, Z_n$ with densities are independent exactly when their joint density is the product of their individual densities.
 - *The linear change of variables.* If the random vector $Z$ has joint density $f$ and $Q$ is an invertible $n \times n$ matrix, then $W = QZ$ has joint density $f(Q^{-1}w)/\lvert\det Q\rvert$.
+- *Functions of independent variables.* If $(Y_1, \dots, Y_k)$ and $(Y_{k+1}, \dots, Y_n)$ are independent random vectors, then any function of the first is independent of any function of the second. In particular, functions $g_i(Y_i)$ of mutually independent variables $Y_i$ are mutually independent.
 
 Everything else in the proof is written out.
 
@@ -130,7 +133,7 @@ Row $k$ has $k - 1$ ones, then the entry $-(k-1)$ in position $k$, then zeros. F
 
 Orthonormal rows mean $QQ^{\mathsf{T}} = I$, so $Q$ is orthogonal.
 
-**Step 3: reading off the three facts.** Let $Z_i = (X_i - \mu)/\sigma$. The $Z_i$ are independent, because the $X_i$ are, and each is standard normal ([[normal-distribution|standardization]]). Set $W = QZ$ with the matrix of step 2. By step 1, $W_1, \dots, W_n$ are independent standard normal variables. Write $\bar{Z}$ for the mean of the $Z_i$, so that $\bar{Z} = (\bar{X} - \mu)/\sigma$ and $Z_i - \bar{Z} = (X_i - \bar{X})/\sigma$.
+**Step 3: reading off the three facts.** Let $Z_i = (X_i - \mu)/\sigma$. The $Z_i$ are independent, because the $X_i$ are and each $Z_i$ is a function of its own $X_i$ (the third cited property), and each is standard normal ([[normal-distribution|standardization]]). Set $W = QZ$ with the matrix of step 2. By step 1, $W_1, \dots, W_n$ are independent standard normal variables. Write $\bar{Z}$ for the mean of the $Z_i$, so that $\bar{Z} = (\bar{X} - \mu)/\sigma$ and $Z_i - \bar{Z} = (X_i - \bar{X})/\sigma$.
 
 The first coordinate is
 
@@ -144,7 +147,7 @@ Now the three facts follow.
 
 - *Fact 1.* $W_1$ is standard normal, and $W_1$ is exactly the $Z$ of fact 1. So $\bar{X} = \mu + (\sigma/\sqrt{n})\,W_1$ is normal with mean $\mu$ and standard deviation $\sigma/\sqrt{n}$.
 - *Fact 2.* $(n-1)S^2/\sigma^2$ is a sum of the squares of $n - 1$ independent standard normal variables, $W_2, \dots, W_n$. By definition that is $\chi^2_{n-1}$.
-- *Fact 3.* $\bar{X}$ is a function of $W_1$ alone, and $S^2 = \sigma^2(W_2^2 + \cdots + W_n^2)/(n-1)$ is a function of $W_2, \dots, W_n$ alone. Since $W_1$ is independent of $(W_2, \dots, W_n)$, $\bar{X}$ and $S^2$ are independent. $\blacksquare$
+- *Fact 3.* $\bar{X}$ is a function of $W_1$ alone, and $S^2 = \sigma^2(W_2^2 + \cdots + W_n^2)/(n-1)$ is a function of $W_2, \dots, W_n$ alone. The variable $W_1$ is independent of the vector $(W_2, \dots, W_n)$: their joint density $\phi(w_1)\prod_{i \ge 2}\phi(w_i)$ factors into a function of $w_1$ times a function of the rest. By the third cited property, $\bar{X}$ and $S^2$ are therefore independent. $\blacksquare$
 
 The count of degrees of freedom is now literal. The sample has $n$ independent coordinates. After the rotation one of them, $W_1$, holds the mean, and the remaining $n - 1$ hold the variance.
 
@@ -160,7 +163,7 @@ and 0 for $x \le 0$. Here $\Gamma$ is the **gamma function**, $\Gamma(a) = \int_
 
 $$\int_0^\infty x^{a-1}e^{-x/2}\,dx = 2^a\,\Gamma(a). \qquad (1)$$
 
-The idea of the proof is induction on $\nu$: find the density of one squared normal directly, then add one squared normal at a time. One more property of densities is cited, not proved here, the **convolution formula** (Casella and Berger, 2002, Section 5.2): if $U$ and $Y$ are independent and positive with densities $f_U$ and $f_Y$, then $U + Y$ has density $\int_0^x f_U(u)\,f_Y(x - u)\,du$ at $x > 0$.
+The idea of the proof is induction on $\nu$: find the density of one squared normal directly, then add one squared normal at a time. One more property of densities is cited, not proved here, the **convolution formula** (Casella and Berger, 2002, the chapter "Properties of a Random Sample"): if $U$ and $Y$ are independent and positive with densities $f_U$ and $f_Y$, then $U + Y$ has density $\int_0^x f_U(u)\,f_Y(x - u)\,du$ at $x > 0$.
 
 *Proof.* *One degree of freedom.* For $x > 0$, $P(Z^2 \le x) = P(-\sqrt{x} \le Z \le \sqrt{x}) = 2\Phi(\sqrt{x}) - 1$. Differentiating, the density of $Z^2$ is
 
@@ -202,7 +205,7 @@ $$T = \frac{\bar{X} - \mu}{S/\sqrt{n}}$$
 
 has the $t$ distribution with $n - 1$ degrees of freedom, whatever the values of $\mu$ and $\sigma$.
 
-It is therefore a pivot: a quantity involving the unknown $\mu$ whose distribution is completely known. What has been proved and what has been cited can now be stated exactly. The three facts and the theorem are proved in full above, given the product rule and the linear change of variables for joint densities, which are cited. Casella and Berger (2002, Theorem 5.3.1) prove the three facts by a different route.
+It is therefore a pivot: a quantity involving the unknown $\mu$ whose distribution is completely known. What has been proved and what has been cited can now be stated exactly. The three facts and the theorem are proved in full above, given the three cited properties of joint densities and independence. Casella and Berger (2002), in the chapter "Properties of a Random Sample", prove the three facts by a different route.
 
 ### The density of t
 
@@ -379,7 +382,7 @@ The first problem is an exercise from the course text's chapter on confidence in
 
 **Problem 1 (gestational ages).** *Among infants who undergo fetal surgery for congenital anomalies, gestational age at birth is approximately normal with unknown mean $\mu$ and unknown standard deviation. A random sample of 14 such infants has mean gestational age 29.6 weeks and standard deviation 3.6 weeks. (a) Construct a 95% confidence interval for $\mu$. (b) Find the length of the interval.*
 
-*Solution.* (a) The interval is $[27.52, 31.68]$ weeks. The standard deviation is estimated from the sample, so the interval is $\bar{x} \pm t_{n-1,\,1-\alpha/2}\,s/\sqrt{n}$, exact here because the population is normal. The estimated standard error is $3.6/\sqrt{14} = 0.9621$ weeks. With $14 - 1 = 13$ degrees of freedom, $t_{13,\,0.975} = 2.1604$, so the margin of error is $2.1604 \times 0.9621 = 2.079$ and the interval is $29.6 \pm 2.079$.
+*Solution.* (a) The interval is $[27.52, 31.68]$ weeks. The standard deviation is estimated from the sample, so the interval is $\bar{x} \pm t_{n-1,\,1-\alpha/2}\,s/\sqrt{n}$, exact if gestational age is normal, and close to exact since it is approximately normal. The estimated standard error is $3.6/\sqrt{14} = 0.9621$ weeks. With $14 - 1 = 13$ degrees of freedom, $t_{13,\,0.975} = 2.1604$, so the margin of error is $2.1604 \times 0.9621 = 2.079$ and the interval is $29.6 \pm 2.079$.
 
 (b) The length is twice the margin, $2 \times 2.079 = 4.16$ weeks. Using 1.96 in place of 2.1604 would have given $[27.71, 31.49]$, about 9% shorter, and for 14 observations the coverage of that interval is $P(|T_{13}| \le 1.96) = 0.928$, not 0.95.
 
@@ -413,7 +416,7 @@ Taking reciprocals reverses the inequalities, and multiplying by $(n-1)S^2 > 0$ 
 
 $$\frac{(n-1)S^2}{b} \le \sigma^2 \le \frac{(n-1)S^2}{a}.$$
 
-For the sleep data $(n-1)s^2 = 13.616$, the sum of squared deviations. So the interval for $\sigma^2$ is $[13.616/19.023,\ 13.616/2.700] = [0.716, 5.042]$, and taking square roots, $[0.846, 2.245]$ for $\sigma$. The interval is not symmetric about $s = 1.230$, because the chi-squared distribution is skewed to the right. It is also wide: ten differences determine the standard deviation only to within a factor of about 2.7 from one end to the other. That is the uncertainty in $s$ that the $t$ critical value pays for, and the reason [[one-sided-confidence-bounds-and-sample-size|One-Sided Confidence Bounds and Sample Size]] treats a planning value of $\sigma$ from a small study with caution. Its exactness depends on the normality of the differences; this article's simulations checked the $t$ interval for the mean against non-normal populations, not this interval.
+For the sleep data $(n-1)s^2 = 13.616$, the sum of squared deviations. So the interval for $\sigma^2$ is $[13.616/19.023,\ 13.616/2.700] = [0.716, 5.042]$, and taking square roots, $[0.846, 2.245]$ for $\sigma$. The interval is not symmetric about $s = 1.230$, because the chi-squared distribution is skewed to the right. It is also wide: ten differences determine the standard deviation only to within a factor of about 2.7 from one end to the other. That is the uncertainty in $s$ that the $t$ critical value pays for, and the reason [[one-sided-confidence-bounds-and-sample-size|One-Sided Confidence Bounds and Sample Size]] treats a planning value of $\sigma$ from a small study with caution. Its exactness depends on the normality of the differences, more heavily than the $t$ interval's does. The variance of $S^2$ depends on the population's kurtosis ([[one-sided-confidence-bounds-and-sample-size|One-Sided Confidence Bounds and Sample Size]] gives the formula), and the chi-squared interval allows only for the variance that a normal population gives. For a population with heavier tails than the normal, $S^2$ varies more than that at every sample size, so a larger sample does not repair the interval as it repairs the $t$ interval. This article's simulations checked the $t$ interval against non-normal populations, not this one.
 
 ## What we have learned
 
@@ -446,7 +449,7 @@ NumPy's `std` divides by $n$ unless told otherwise; `ddof=1` gives the sample st
 
 ## References
 
-- Casella, G., and Berger, R. L. (2002). *Statistical Inference* (2nd ed.). Duxbury. Section 4.2 (independence and joint densities), Section 4.6 (transformations of random vectors), Section 5.2 (the convolution formula) and Theorem 5.3.1 (the mean and variance of a normal sample).
+- Casella, G., and Berger, R. L. (2002). *Statistical Inference* (2nd ed.). Duxbury. The chapters "Multiple Random Variables" (independence, joint densities and transformations of random vectors) and "Properties of a Random Sample" (the convolution formula; the mean and variance of a normal sample).
 - Cushny, A. R., and Peebles, A. R. (1905). The action of optical isomers. II. Hyoscines. *The Journal of Physiology*, 32(5–6), 501–510.
 - Geary, R. C. (1936). The distribution of "Student's" ratio for non-normal samples. *Supplement to the Journal of the Royal Statistical Society*, 3(2), 178–184.
 - Lukacs, E. (1942). A characterization of the normal distribution. *The Annals of Mathematical Statistics*, 13(1), 91–93.
