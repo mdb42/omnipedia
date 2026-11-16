@@ -31,9 +31,9 @@ $$\lambda_g \circ \lambda_h = \lambda_{gh}, \qquad \lambda_e = \mathrm{id}_G.$$
 
 The idea: multiplying by $h$ and then by $g$ is multiplying by $gh$, by associativity, and multiplying by $g^{-1}$ undoes multiplying by $g$.
 
-*Proof.* For every $x$, $(\lambda_g \circ \lambda_h)(x) = g(hx) = (gh)x = \lambda_{gh}(x)$ by associativity, and $\lambda_e(x) = ex = x$. Then $\lambda_g \circ \lambda_{g^{-1}} = \lambda_{gg^{-1}} = \lambda_e$ and likewise $\lambda_{g^{-1}} \circ \lambda_g = \lambda_e$, so $\lambda_{g^{-1}}$ is an inverse function for $\lambda_g$, and $\lambda_g$ is a bijection. $\blacksquare$
+*Proof.* For every $x$, $(\lambda_g \circ \lambda_h)(x) = g(hx) = (gh)x = \lambda_{gh}(x)$ by associativity, and $\lambda_e(x) = ex = x$. Then $\lambda_g \circ \lambda_{g^{-1}} = \lambda_{gg^{-1}} = \lambda_e$ and $\lambda_{g^{-1}} \circ \lambda_g = \lambda_{g^{-1}g} = \lambda_e$, so $\lambda_{g^{-1}}$ is an inverse function for $\lambda_g$, and $\lambda_g$ is a bijection. $\blacksquare$
 
-The order of composition is what makes left multiplication the right choice. Multiplying on the right, $\rho_g(x) = xg$, also gives permutations, but $(\rho_g \circ \rho_h)(x) = (xh)g = x(hg)$. So $\rho_g \circ \rho_h = \rho_{hg}$: the order of the factors is reversed, and $g \mapsto \rho_g$ respects products only when the group is abelian.
+The order of composition is what makes left multiplication the right choice. Multiplying on the right, $\rho_g(x) = xg$, also gives permutations, but $(\rho_g \circ \rho_h)(x) = (xh)g = x(hg)$. So $\rho_g \circ \rho_h = \rho_{hg}$: the order of the factors is reversed. The map $g \mapsto \rho_g$ respects products only when the group is abelian: $\rho_g \circ \rho_h = \rho_{gh}$ means $\rho_{hg} = \rho_{gh}$, and applying both sides to $e$ gives $hg = gh$.
 
 Here is the plan of the proof: the lemma already makes $g \mapsto \lambda_g$ a homomorphism, and its kernel shows that different elements give different permutations.
 
@@ -65,7 +65,7 @@ The same argument applies to every finite cyclic group. If $G = \langle g \rangl
 
 ## The cycles of a left multiplication
 
-In $U(9)$ the generator gave one long cycle. What happens for an element that does not generate? In $\mathbb{Z}_{12}$, adding 4 sends $0 \to 4 \to 8 \to 0$, $1 \to 5 \to 9 \to 1$, $2 \to 6 \to 10 \to 2$ and $3 \to 7 \to 11 \to 3$. That is four cycles, each of length 3, and 3 is the order of 4. Is every cycle of $\lambda_g$ always as long as the order of $g$? Here is the idea of the proof: $x$ returns to itself after $k$ steps exactly when $g^k x = x$, and cancellation turns that into $g^k = e$.
+In $U(9)$ the generator gave one long cycle. What happens for an element that does not generate? In $\mathbb{Z}_{12}$, adding 4 sends $0 \to 4 \to 8 \to 0$, $1 \to 5 \to 9 \to 1$, $2 \to 6 \to 10 \to 2$ and $3 \to 7 \to 11 \to 3$. That is four cycles, each of length 3, and 3 is the order of 4. Is every cycle of $\lambda_g$ always as long as the order of $g$? It is, in every finite group. Here is the idea of the proof: $x$ returns to itself after $k$ steps exactly when $g^k x = x$, and cancellation turns that into $g^k = e$.
 
 **Proposition.** Let $G$ be a finite group and $g \in G$ of order $m$. Then $\lambda_g$ is a product of $\lvert G \rvert / m$ disjoint cycles, each of length $m$. In particular, for $g \neq e$, $\lambda_g$ moves every element of $G$.
 
@@ -83,17 +83,13 @@ $$\operatorname{sgn}(\lambda_g) = (-1)^{(m - 1)\,\lvert G \rvert / m}, \qquad m 
 
 In $U(9)$ the elements 2 and 5 have order 6 and 8 has order 2, so for them the exponent is $5 \cdot 1$ or $1 \cdot 3$, both odd, and the sign is $-1$. The elements 4 and 7 have order 3, with exponent $2 \cdot 2$, and the identity has exponent 0, so their sign is $+1$. So the image of $U(9)$ in $S_6$ contains odd permutations, and it is not inside the alternating group $A_6$. In $D_8$, $\lvert G \rvert / m$ is even for every element (16 divided by 1, 2, 4 or 8). So every $\lambda_g$ is even, and the image of $D_8$ lies in $A_{16}$. The script checks the formula for every element of both groups.
 
-**Check your understanding.** In $\mathbb{Z}_{36}$, the element 9 has order 4. Without writing it out, describe $\lambda_9$, the permutation $x \mapsto 9 + x$ of the 36 elements. Is it even or odd?
-
-It is nine disjoint 4-cycles, such as $0 \to 9 \to 18 \to 27 \to 0$. Each 4-cycle has sign $-1$, and nine of them give $(-1)^9 = -1$, so $\lambda_9$ is odd. The script finds nine cycles of length 4 and sign $-1$.
+**Example (a shape and a sign without writing the permutation out).** In $\mathbb{Z}_{36}$, the element 9 has order 4. So $\lambda_9$, the permutation $x \mapsto 9 + x$ of the 36 elements, is nine disjoint 4-cycles, such as $0 \to 9 \to 18 \to 27 \to 0$, and it is odd. Each 4-cycle has sign $-1$, and nine of them give $(-1)^9 = -1$, so $\lambda_9$ is odd. The script finds nine cycles of length 4 and sign $-1$.
 
 ## The octagon's group in $S_{16}$
 
-The same construction works for a nonabelian group. The stop sign's group $D_8$ ([[dihedral-groups]]) has 16 elements, so once they are numbered the theorem places a copy of $D_8$ inside $S_{16}$. What do its sixteen permutations look like? Tracing each one through sixteen objects is not needed: the proposition gives the cycle type of $\lambda_g$ from the order of $g$ alone. By the [[dihedral-groups|orders in $D_n$]], the rotation $r^k$ has order $8/\gcd(8, k)$ and every reflection has order 2.
+The same construction works for a nonabelian group. The stop sign's group $D_8$ ([[dihedral-groups]]) has 16 elements, so once they are numbered the theorem places a copy of $D_8$ inside $S_{16}$. The shapes of its sixteen permutations can be found without tracing each one through sixteen objects: the proposition gives the cycle type of $\lambda_g$ from the order of $g$ alone. By the [[dihedral-groups|orders in $D_n$]], the rotation $r^k$ has order $8/\gcd(8, k)$ and every reflection has order 2.
 
-**Check your understanding.** Before reading the table below, predict how many of the sixteen permutations $\lambda_g$ are products of eight disjoint 2-cycles.
-
-Nine. By the proposition these are the $\lambda_g$ with $\lvert g \rvert = 2$. The eight reflections have order 2, and among the rotations only the half turn $r^4$ does, since $8/\gcd(8, k) = 2$ forces $\gcd(8, k) = 4$, that is, $k = 4$.
+**Example (the products of eight 2-cycles).** Nine of the sixteen permutations $\lambda_g$ are products of eight disjoint 2-cycles. By the proposition these are the $\lambda_g$ with $\lvert g \rvert = 2$. The eight reflections have order 2, and among the rotations only the half turn $r^4$ does, since $8/\gcd(8, k) = 2$ forces $\gcd(8, k) = 4$, that is, $k = 4$.
 
 Sorting all the elements by order gives the shapes of all sixteen permutations:
 
@@ -122,15 +118,92 @@ Cayley's theorem places a group of order $n$ inside $S_n$, but often a much smal
 
 In each case the smaller representation comes from a set on which the group acts naturally, such as vertices, stickers, or (for $U(9)$) two separate cycles running at once. The regular representation comes from the group acting on itself.
 
-**Check your understanding.** The stop sign has four long diagonals, each joining two opposite corners, and every symmetry permutes them. Does this give a copy of $D_8$ inside $S_4$?
-
-No. The half turn $r^4$ swaps the ends of every diagonal, so it leaves all four in place, as the identity does. The script finds the kernel $\{1, r^4\}$ and an image of 8 elements. No action on four objects could be faithful: [[lagranges-theorem|Lagrange's theorem]] will show that a subgroup's order divides the group's, and 16 does not divide $4! = 24$. Studying a group through the ways it acts on sets, and through the matrices it maps into, is the beginning of representation theory (Judson, 2026, §9.1.1).
+**Example (an action that is not faithful).** The stop sign has four long diagonals, each joining two opposite corners, and every symmetry permutes them. This does not give a copy of $D_8$ inside $S_4$. The half turn $r^4$ swaps the ends of every diagonal, so it leaves all four in place, as the identity does. The script finds the kernel $\{1, r^4\}$ and an image of 8 elements. No action on four objects could be faithful. A one-to-one homomorphism is an isomorphism onto its image, so it preserves orders ([[group-homomorphisms]]); $r$ has order 8, and no element of $S_4$ has order more than 4. A second reason comes with [[lagranges-theorem|Lagrange's theorem]], which will show that a subgroup's order divides the group's: 16 does not divide $4! = 24$. Studying a group through the ways it acts on sets, and through the matrices it maps into, is the beginning of representation theory (Judson, 2026, §9.1.1).
 
 ## Why the theorem matters
 
 Cayley's theorem settles a question about the definition. The axioms of a group were abstracted from groups of permutations and symmetries ([[definition-of-a-group]]). One might ask whether the abstraction admitted anything new, some group that is not a group of transformations in disguise. The answer is no: every group, given only by its Cayley table, is a group of permutations of its own elements. In that sense the abstract definition and the concrete examples describe the same class of objects, and $S_n$ contains every group of order $n$.
 
 A natural misreading is that the theorem reduces group theory to the study of $S_n$. It does not make the symmetric groups an easy way to study groups. $S_n$ is enormous, and knowing that a group of order 16 sits somewhere among the $16!$ permutations of 16 objects says little about which subgroup it is. Its value is conceptual. It guarantees that facts proved for all permutation groups hold for all groups, and it gives every group a concrete model in which its elements can be computed with cycle notation. Arthur Cayley, born in 1821, gave his name to both the theorem and the tables. He wrote more than 900 papers, many of them while practicing law, before becoming a professor at Cambridge in 1863 (Judson, 2026, §9.1.2).
+
+## Worked problems
+
+These problems are from the course's assignment on Cayley's theorem. Each is solved in full from the results of this unit. In both, the elements of the group are numbered, and $\varphi(g)$ denotes the permutation $\lambda_g$ written on the numbers, as in the corollary: $\varphi(g)$ sends the number of $x$ to the number of $gx$. Products of permutations apply the right factor first.
+
+**Problem 1.** Number the elements of $U(10) = \{1, 3, 7, 9\}$ as
+
+$$1 = 1, \qquad 2 = 3, \qquad 3 = 7, \qquad 4 = 9$$
+
+(number on the left, element on the right). Write out the left regular representation $\varphi: U(10) \to S_4$, give $\varphi(3)$, $\varphi(9)$ and $\varphi(7)$ in cycle notation, and check that $\varphi$ is a one-to-one homomorphism.
+
+The answers are $\varphi(3) = (1\;2\;4\;3)$, $\varphi(9) = (1\;4)(2\;3)$ and $\varphi(7) = (1\;3\;4\;2)$.
+
+*The table.* Modulo 10, $3 \cdot 3 = 9$, $3 \cdot 7 = 21 = 1$, $3 \cdot 9 = 27 = 7$, $7 \cdot 7 = 49 = 9$, $7 \cdot 9 = 63 = 3$ and $9 \cdot 9 = 81 = 1$. So the Cayley table, with the row of $g$ listing $g \cdot 1$, $g \cdot 3$, $g \cdot 7$, $g \cdot 9$, is
+
+| $\cdot$ | 1 | 3 | 7 | 9 |
+|---|---|---|---|---|
+| **1** | 1 | 3 | 7 | 9 |
+| **3** | 3 | 9 | 1 | 7 |
+| **7** | 7 | 1 | 9 | 3 |
+| **9** | 9 | 7 | 3 | 1 |
+
+*The permutations.* Replacing each element in the row of $g$ by its number gives the images of 1, 2, 3, 4 under $\varphi(g)$:
+
+| $g$ | Images of 1 2 3 4 | $\varphi(g)$ |
+|---|---|---|
+| 1 | 1 2 3 4 | identity |
+| 3 | 2 4 1 3 | $(1\;2\;4\;3)$ |
+| 7 | 3 1 4 2 | $(1\;3\;4\;2)$ |
+| 9 | 4 3 2 1 | $(1\;4)(2\;3)$ |
+
+For $g = 3$, in elements: $1 \to 3 \to 9 \to 7 \to 1$, which in numbers is $1 \to 2 \to 4 \to 3 \to 1$. For $g = 9$: 1 and 9 are exchanged, and so are 3 and 7, which in numbers is $(1\;4)(2\;3)$. For $g = 7$: $1 \to 7 \to 9 \to 3 \to 1$, in numbers $1 \to 3 \to 4 \to 2 \to 1$.
+
+*The check.* The four permutations are different, so $\varphi$ is one-to-one. Put $c = \varphi(3) = (1\;2\;4\;3)$. Then $c^2$ sends $1 \to 4$, $4 \to 1$, $2 \to 3$ and $3 \to 2$, so $c^2 = (1\;4)(2\;3) = \varphi(9) = \varphi(3^2)$. And $c^3 = c \cdot c^2$ sends $1 \to 4 \to 3$, $3 \to 2 \to 4$, $4 \to 1 \to 2$ and $2 \to 3 \to 1$, so $c^3 = (1\;3\;4\;2) = \varphi(7) = \varphi(3^3)$; finally $c^4$ is the identity, as $3^4 = 1$. So $\varphi(3^k) = c^k$ for every $k$, and since every element of $U(10)$ is a power of 3,
+
+$$\varphi(3^j \cdot 3^k) = \varphi(3^{j+k}) = c^{j+k} = c^j c^k = \varphi(3^j)\,\varphi(3^k).$$
+
+So $\varphi$ is a homomorphism, and $U(10)$ is isomorphic to the cyclic subgroup $\langle (1\;2\;4\;3) \rangle$ of $S_4$. The shapes agree with the proposition on the cycles of a left multiplication: 3 and 7 have order 4 and give one 4-cycle, and 9 has order 2 and gives two 2-cycles.
+
+**Problem 2.** Let $D_4 = \{1, r, r^2, r^3, s, sr, sr^2, sr^3\}$, with $r^4 = s^2 = 1$ and $rs = sr^3$, and number its elements
+
+$$1 = 1, \quad 2 = r, \quad 3 = r^2, \quad 4 = r^3, \quad 5 = s, \quad 6 = sr, \quad 7 = sr^2, \quad 8 = sr^3.$$
+
+Write out the left regular representation $\varphi: D_4 \to S_8$, give $\varphi(s)$, $\varphi(r)$ and $\varphi(sr)$ as products of disjoint cycles, and check that $\varphi$ is a one-to-one homomorphism.
+
+The answers are
+
+$$\varphi(s) = (1\;5)(2\;6)(3\;7)(4\;8), \qquad \varphi(r) = (1\;2\;3\;4)(5\;8\;7\;6), \qquad \varphi(sr) = (1\;6)(2\;7)(3\;8)(4\;5).$$
+
+*The multiplication rules.* The problem writes the reflections as $sr^k$, where [[dihedral-groups]] writes $r^a s$; the group is the same, and $rs = sr^3 = sr^{-1}$ is the case $k = -1$ of that article's rule $sr^k = r^{-k}s$. From $rs = sr^{-1}$, induction on $j$ gives $r^j s = s r^{-j}$: if it holds for $j$, then $r^{j+1}s = r(r^j s) = (rs)r^{-j} = sr^{-1}r^{-j} = sr^{-(j+1)}$. So, with exponents read modulo 4,
+
+$$r^j \cdot r^k = r^{j+k}, \qquad r^j \cdot sr^k = sr^{k-j}, \qquad sr^j \cdot r^k = sr^{j+k}, \qquad sr^j \cdot sr^k = s(r^j s)r^k = s\,s\,r^{-j}r^k = r^{k-j}.$$
+
+*The three permutations.* Left multiplication by $s$ sends $r^k$ to $sr^k$ and $sr^k$ to $r^k$. So it exchanges the numbers $k + 1$ and $k + 5$ for $k = 0, 1, 2, 3$, which is $(1\;5)(2\;6)(3\;7)(4\;8)$.
+
+Left multiplication by $r$ sends $r^k$ to $r^{k+1}$, which in numbers is $1 \to 2 \to 3 \to 4 \to 1$. It sends $sr^k$ to $sr^{k-1}$, so $s \to sr^3 \to sr^2 \to sr \to s$, which in numbers is $5 \to 8 \to 7 \to 6 \to 5$.
+
+Left multiplication by $sr$ sends $r^k$ to $sr^{k+1}$, so $1 \to 6$, $2 \to 7$, $3 \to 8$ and $4 \to 5$. It sends $sr^k$ to $r^{k-1}$, so $5 \to 4$, $6 \to 1$, $7 \to 2$ and $8 \to 3$. Together these are the four 2-cycles $(1\;6)(2\;7)(3\;8)(4\;5)$.
+
+*All eight.* The same rules give every row. Each row lists the images of $1, \ldots, 8$; it is the row of $g$ in the Cayley table with each element replaced by its number.
+
+| $g$ | Images of 1 2 3 4 5 6 7 8 | $\varphi(g)$ |
+|---|---|---|
+| $1$ | 1 2 3 4 5 6 7 8 | identity |
+| $r$ | 2 3 4 1 8 5 6 7 | $(1\;2\;3\;4)(5\;8\;7\;6)$ |
+| $r^2$ | 3 4 1 2 7 8 5 6 | $(1\;3)(2\;4)(5\;7)(6\;8)$ |
+| $r^3$ | 4 1 2 3 6 7 8 5 | $(1\;4\;3\;2)(5\;6\;7\;8)$ |
+| $s$ | 5 6 7 8 1 2 3 4 | $(1\;5)(2\;6)(3\;7)(4\;8)$ |
+| $sr$ | 6 7 8 5 4 1 2 3 | $(1\;6)(2\;7)(3\;8)(4\;5)$ |
+| $sr^2$ | 7 8 5 6 3 4 1 2 | $(1\;7)(2\;8)(3\;5)(4\;6)$ |
+| $sr^3$ | 8 5 6 7 2 3 4 1 | $(1\;8)(2\;5)(3\;6)(4\;7)$ |
+
+*The check.* The eight rows begin with eight different numbers, because $\varphi(g)$ sends 1, the number of the identity, to the number of $g$. So $\varphi$ is one-to-one. It is a homomorphism by the lemma, $\lambda_{gh} = \lambda_g \circ \lambda_h$, and the script confirms $\varphi(gh) = \varphi(g)\varphi(h)$ for all 64 pairs. One instance by hand: applying $\varphi(r)$ and then $\varphi(s)$,
+
+$$1 \to 2 \to 6, \quad 2 \to 3 \to 7, \quad 3 \to 4 \to 8, \quad 4 \to 1 \to 5, \quad 5 \to 8 \to 4, \quad 6 \to 5 \to 1, \quad 7 \to 6 \to 2, \quad 8 \to 7 \to 3,$$
+
+which is $(1\;6)(2\;7)(3\;8)(4\;5)$, so $\varphi(s)\varphi(r) = \varphi(sr)$. In the other order, $\varphi(r)\varphi(s) = \varphi(rs) = \varphi(sr^3)$, a different permutation, as it must be in a nonabelian group.
+
+The shapes agree with the proposition on the cycles of a left multiplication. The elements $r$ and $r^3$ have order 4 and give two 4-cycles. The five elements of order 2, which are $r^2$ and the four reflections, give four 2-cycles each. No permutation other than the identity fixes a number.
 
 ## Where it leads
 
@@ -142,7 +215,7 @@ A natural misreading is that the theorem reduces group theory to the study of $S
 
 Left multiplication by $g$ permutes the elements of any group, and $g \mapsto \lambda_g$ is a one-to-one homomorphism. So every group is a group of permutations, and a group of order $n$ lies in $S_n$. Each $\lambda_g$ splits the group into cycles of length $\lvert g \rvert$, which fixes its sign and shows that $\lvert g \rvert$ divides $\lvert G \rvert$. A natural action, such as $D_8$ on the vertices or $U(9)$ in $S_5$, usually needs far fewer objects.
 
-The cycles of $\lambda_g$ were cosets of the subgroup $\langle g \rangle$, and they all had the same size. Do the cosets of every subgroup cut a group into equal pieces? The first article of the next unit, [[lagranges-theorem|Cosets and Lagrange's Theorem]], proves that they do.
+The cycles of $\lambda_g$ were cosets of the subgroup $\langle g \rangle$, and they all had the same size. The first article of the next unit, [[lagranges-theorem|Cosets and Lagrange's Theorem]], proves that the cosets of every subgroup cut a group into equal pieces.
 
 ## References
 

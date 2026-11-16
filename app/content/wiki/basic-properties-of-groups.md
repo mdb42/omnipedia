@@ -15,7 +15,7 @@ This is the fifth article of [[groups|Groups]]. It covers §7.2 of the course te
 
 ## Identities and inverses
 
-The [[definition-of-a-group|definition]] showed that a group has only one identity: if $e$ and $e'$ both are identities, then $e = ee' = e'$. Can an element have two different inverses? The idea of the answer: sandwich one candidate against the other, and associativity forces them to agree.
+The [[definition-of-a-group|definition]] showed that a group has only one identity: if $e$ and $e'$ both are identities, then $e = ee' = e'$. Can an element have two different inverses? It cannot. The idea: sandwich one candidate against the other, and associativity forces them to agree.
 
 **Proposition.** Each element $a$ of $G$ has exactly one inverse.
 
@@ -45,7 +45,7 @@ With inverses unique, can we divide? In the real numbers, $2x = 2y$ implies $x =
 1. if $ab = ac$, then $b = c$;
 2. if $ba = ca$, then $b = c$.
 
-*Proof.* (1) Multiply both sides of $ab = ac$ on the left by $a^{-1}$ and use associativity: $b = eb = (a^{-1}a)b = a^{-1}(ab) = a^{-1}(ac) = (a^{-1}a)c = c$. (2) Multiply $ba = ca$ on the right by $a^{-1}$ in the same way. $\blacksquare$
+*Proof.* (1) Multiply both sides of $ab = ac$ on the left by $a^{-1}$ and use associativity: $b = eb = (a^{-1}a)b = a^{-1}(ab) = a^{-1}(ac) = (a^{-1}a)c = ec = c$. (2) Multiply both sides of $ba = ca$ on the right by $a^{-1}$: $b = be = b(aa^{-1}) = (ba)a^{-1} = (ca)a^{-1} = c(aa^{-1}) = ce = c$. $\blacksquare$
 
 The canceled element must stand on the same side of both products. In a nonabelian group $ab = ca$ does not imply $b = c$. The rule $sr = r^{-1}s$ of [[dihedral-groups]] is an example. In $D_8$, $sr = r^7 s$, so the products $s \cdot r$ and $r^7 \cdot s$ are equal, but $r \neq r^7$. Canceling the $s$ that stands on the left of one product and on the right of the other would be an error.
 
@@ -53,7 +53,7 @@ The same multiplication by $a^{-1}$ solves equations.
 
 **Theorem.** For all $a$ and $b$ in $G$, the equation $ax = b$ has exactly one solution $x$ in $G$, namely $x = a^{-1}b$, and the equation $ya = b$ has exactly one solution, $y = ba^{-1}$.
 
-*Proof.* The element $x = a^{-1}b$ is a solution, since $a(a^{-1}b) = (aa^{-1})b = eb = b$. If $x'$ is another, then $ax' = b = ax$, and left cancellation gives $x' = x$. The equation $ya = b$ is handled in the same way, with $y = ba^{-1}$ and right cancellation. $\blacksquare$
+*Proof.* The element $x = a^{-1}b$ is a solution, since $a(a^{-1}b) = (aa^{-1})b = eb = b$. If $x'$ is another, then $ax' = b = ax$, and left cancellation gives $x' = x$. For the second equation, $y = ba^{-1}$ is a solution, since $(ba^{-1})a = b(a^{-1}a) = be = b$. If $y'$ is another, then $y'a = b = ya$, and right cancellation gives $y' = y$. $\blacksquare$
 
 How are the two solutions related? Since $b = ax$,
 
@@ -61,15 +61,13 @@ $$y = ba^{-1} = (ax)a^{-1} = a x a^{-1}.$$
 
 So $y$ is obtained from $x$ by multiplying by $a$ on the left and by $a^{-1}$ on the right, and $y = x$ exactly when $axa^{-1} = x$, that is, when $a$ commutes with $x$. The script checks the relation for every pair $a$, $b$ in $D_8$ and finds 144 of the 256 pairs for which the two solutions differ. Elements of the form $axa^{-1}$ are called conjugates of $x$, and they reappear in [[symmetric-groups]] and [[group-homomorphisms]].
 
-**Check your understanding.** In $U(9)$, solve $4x = 2$ and $y \cdot 4 = 2$. Do the two solutions differ?
-
-Both are $4^{-1} \cdot 2 = 7 \cdot 2 = 14 = 5$, and indeed $4 \cdot 5 = 20 = 2$. They agree because $U(9)$ is abelian, so $y = 4 x 4^{-1} = x$. The two-sided distinction is a feature of nonabelian groups.
+**Example (the two equations in an abelian group).** In $U(9)$ the equations $4x = 2$ and $y \cdot 4 = 2$ have the same solution, 5. By the theorem $x = 4^{-1} \cdot 2 = 7 \cdot 2 = 14 = 5$ and $y = 2 \cdot 4^{-1} = 2 \cdot 7 = 5$, and indeed $4 \cdot 5 = 20 = 2$. They agree because $U(9)$ is abelian, so $y = 4 x 4^{-1} = x$. The two-sided distinction is a feature of nonabelian groups.
 
 ### Cayley tables are Latin squares
 
-The theorem has a picture. In the [[definition-of-a-group|Cayley table]] of a finite group, the row of $a$ lists the products $ax$ as $x$ runs through $G$. Each element $b$ appears in that row for exactly one $x$, because $ax = b$ has exactly one solution. So every row lists each element of $G$ exactly once, and by the equation $ya = b$ so does every column: the table is a **Latin square**. The script confirms this for the tables of $U(9)$, $D_8$ and $\mathbb{Z}_{36}$. A row of the table is therefore a rearrangement of the elements of $G$, a permutation, and [[cayleys-theorem|Cayley's theorem]] is built on this observation.
+The theorem has a picture. In the [[definition-of-a-group|Cayley table]] of a finite group, the row of $a$ lists the products $ax$ as $x$ runs through $G$. Each element $b$ appears in that row for exactly one $x$, because $ax = b$ has exactly one solution. So every row lists each element of $G$ exactly once. The column of $a$ lists the products $ya$ as $y$ runs through $G$, and each $b$ appears in it for exactly one $y$, because $ya = b$ has exactly one solution. So every column also lists each element exactly once: the table is a **Latin square**. The script confirms this for the tables of $U(9)$, $D_8$ and $\mathbb{Z}_{36}$. A row of the table is therefore a rearrangement of the elements of $G$, a permutation, and [[cayleys-theorem|Cayley's theorem]] is built on this observation.
 
-The converse fails: a Latin square need not be the table of a group, since nothing in the Latin property forces associativity.
+The converse fails: a Latin square need not be the table of a group, since nothing in the Latin property forces associativity. Subtraction on $\mathbb{Z}_3$ is an example. The table of $a * b = a - b$ has the rows $0, 2, 1$ and $1, 0, 2$ and $2, 1, 0$, and each row and each column lists every element once. But $(0 - 1) - 1 = 1$ while $0 - (1 - 1) = 0$, so the operation is not associative. It has no identity either, since $e - a = a$ would force $e = 2a$ for every $a$.
 
 ## The inverse of a product
 
@@ -83,7 +81,7 @@ $$(a_1 a_2 \cdots a_k)^{-1} = a_k^{-1} \cdots a_2^{-1} a_1^{-1}.$$
 
 $$(a_1 \cdots a_{k+1})^{-1} = a_{k+1}^{-1}\,(a_1 \cdots a_k)^{-1} = a_{k+1}^{-1} a_k^{-1} \cdots a_1^{-1}. \qquad \blacksquare$$
 
-A common slip is to write $(ab)^{-1} = a^{-1}b^{-1}$, which in general is false. The cube of the opening shows why. The rule says that $(RU)^{-1} = U^{-1}R^{-1} = U'R'$, and the script confirms that this move undoes $RU$ while $R'U'$ does not. The [[rubiks-cube-group|cube article]] reads its products left to right, but the reversal rule is the same in either convention. In an abelian group the order of the factors does not matter, and $(ab)^{-1} = a^{-1}b^{-1}$.
+A common slip is to write $(ab)^{-1} = a^{-1}b^{-1}$, which in general is false. The cube of the opening shows why. The rule says that $(RU)^{-1} = U^{-1}R^{-1} = U'R'$, and the script confirms that this move undoes $RU$ while $R'U'$ does not. The [[rubiks-cube-group|cube article]] reads its products left to right, but the reversal rule is the same in either convention. In an abelian group the order of the factors does not matter, and $(ab)^{-1} = b^{-1}a^{-1} = a^{-1}b^{-1}$.
 
 Longer products reverse in the same way. In $D_8$, $(r^3 s r^2)^{-1} = r^{-2} s^{-1} r^{-3}$, and the script finds that both sides equal the reflection $rs$.
 
@@ -109,7 +107,7 @@ Many textbooks take this theorem for granted; it is the reason the group axioms 
 
 ## Powers and the laws of exponents
 
-A product of one element with itself needs no parentheses either, so powers are well defined. Do they obey the familiar rules for exponents? For an element $a$ and an integer $n$, the [[definition-of-a-group|powers]] of $a$ are defined by
+A product of one element with itself needs no parentheses either, so powers are well defined. They obey the familiar rules for exponents, for negative exponents as well as positive ones; that is the theorem of this section. For an element $a$ and an integer $n$, the [[definition-of-a-group|powers]] of $a$ are defined by
 
 $$a^0 = e, \qquad a^n = \underbrace{a a \cdots a}_{n \text{ factors}} \ (n \ge 1), \qquad a^{-n} = (a^{-1})^n \ (n \ge 1).$$
 
@@ -121,19 +119,17 @@ For positive exponents the laws are just counting factors. The work is in the ne
 
 $$a^m a^n = a^{m+n} \qquad \text{and} \qquad (a^m)^n = a^{mn}.$$
 
-*Proof.* The first step is the case $n = 1$: $a^m a = a^{m+1}$ for every integer $m$. For $m \ge 0$ this is the definition. For $m = -p$ with $p \ge 1$, $a^{-p}a = (a^{-1})^p a = (a^{-1})^{p-1}(a^{-1}a) = (a^{-1})^{p-1} = a^{-(p-1)} = a^{m+1}$, where for $p = 1$ the factor $(a^{-1})^0$ is $e$. Similarly $a^m a^{-1} = a^{m-1}$ for every integer $m$: for $m = -p \le 0$ this is the definition $(a^{-1})^p a^{-1} = (a^{-1})^{p+1}$, and for $m \ge 1$, $a^m a^{-1} = (a^{m-1}a)a^{-1} = a^{m-1}(aa^{-1}) = a^{m-1}$.
+*Proof.* The first step is the case $n = 1$: $a^m a = a^{m+1}$ for every integer $m$. For $m \ge 0$ this is the definition. For $m = -p$ with $p \ge 1$, $a^{-p}a = (a^{-1})^p a = (a^{-1})^{p-1}(a^{-1}a) = (a^{-1})^{p-1} = a^{-(p-1)} = a^{m+1}$, where for $p = 1$ the factor $(a^{-1})^0$ is $e$. The second step is the case $n = -1$: $a^m a^{-1} = a^{m-1}$ for every integer $m$. For $m = -p \le 0$ this is the definition $(a^{-1})^p a^{-1} = (a^{-1})^{p+1}$, and for $m \ge 1$, $a^m a^{-1} = (a^{m-1}a)a^{-1} = a^{m-1}(aa^{-1}) = a^{m-1}$.
 
-Now fix $m$ and prove $a^m a^n = a^{m+n}$ by induction on $n \ge 0$: it holds for $n = 0$, and if it holds for $n$, then $a^m a^{n+1} = a^m (a^n a) = (a^m a^n) a = a^{m+n} a = a^{m+n+1}$, using the first step twice. For negative $n$, induct downward in the same way: if $a^m a^n = a^{m+n}$, then $a^m a^{n-1} = a^m(a^n a^{-1}) = (a^m a^n)a^{-1} = a^{m+n}a^{-1} = a^{m+n-1}$.
+Now fix $m$ and prove $a^m a^n = a^{m+n}$ by induction on $n \ge 0$: it holds for $n = 0$, and if it holds for $n$, then $a^m a^{n+1} = a^m (a^n a) = (a^m a^n) a = a^{m+n} a = a^{m+n+1}$, using the first step twice. For negative $n$, induct downward from $n = 0$: if $a^m a^n = a^{m+n}$ for some $n \le 0$, then $a^m a^{n-1} = a^m(a^n a^{-1}) = (a^m a^n)a^{-1} = a^{m+n}a^{-1} = a^{m+n-1}$, using the second step twice.
 
 For the second law, fix $m$. For $n \ge 0$ induct on $n$: $(a^m)^0 = e = a^0$, and $(a^m)^{n+1} = (a^m)^n a^m = a^{mn} a^m = a^{mn + m}$ by the first law. For $n = -p$ with $p \ge 1$, $(a^m)^{-p}$ is the inverse of $(a^m)^p = a^{mp}$, and the inverse of $a^{mp}$ is $a^{-mp}$, because $a^{mp}a^{-mp} = a^0 = e$ by the first law. $\blacksquare$
 
 The course text states these laws as Theorem 7.7 and Judson as Theorem 3.2.16. The script checks both laws for every element of $U(9)$ and of $D_8$ and all exponents from $-30$ to $30$. In particular all powers of one element commute with each other, since $a^m a^n = a^{m+n} = a^n a^m$.
 
-**Check your understanding.** On the cube, which move undoes $(RU)^2 = RURU$: $(U'R')^2$ or $(R'U')^2$?
+**Example (undoing a repeated move).** On the cube, the move that undoes $(RU)^2 = RURU$ is $(U'R')^2$, not $(R'U')^2$. By the laws of exponents $((RU)^2)^{-1} = ((RU)^{-1})^2$, and $(RU)^{-1} = U'R'$ by the reversal rule. The script confirms that $(U'R')^2$ undoes $RURU$ and that $(R'U')^2$ does not.
 
-It is $(U'R')^2$. By the laws of exponents $((RU)^2)^{-1} = ((RU)^{-1})^2$, and $(RU)^{-1} = U'R'$ by the reversal rule. The script confirms that $(U'R')^2$ undoes $RURU$ and that $(R'U')^2$ does not.
-
-A third law of the real numbers, $(ab)^n = a^n b^n$, needs the factors to commute. The idea: if $a$ and $b$ commute, every $b$ in $abab \cdots ab$ can be slid to the right past the $a$'s. Suppose $ab = ba$. Then $b^n a = a b^n$ for every $n \ge 0$, by induction: $b^{n+1}a = b^n(ba) = b^n(ab) = (b^n a)b = (ab^n)b = ab^{n+1}$. So $(ab)^n = a^n b^n$ for $n \ge 0$, again by induction: $(ab)^{n+1} = (ab)^n(ab) = a^n (b^n a) b = a^n (a b^n) b = a^{n+1}b^{n+1}$. For $n = -p$ with $p \ge 1$, $(ab)^{-p}$ is the inverse of $(ab)^p = a^p b^p = b^p a^p$. (The last step is the same induction with $a$ and $b$ exchanged.) By the reversal rule that inverse is $a^{-p}b^{-p}$.
+A third law of the real numbers, $(ab)^n = a^n b^n$, needs the factors to commute. The idea: if $a$ and $b$ commute, every $b$ in $abab \cdots ab$ can be slid to the right past the $a$'s. Suppose $ab = ba$. Then $b^n a = a b^n$ for every $n \ge 0$, by induction: $b^{n+1}a = b^n(ba) = b^n(ab) = (b^n a)b = (ab^n)b = ab^{n+1}$. So $(ab)^n = a^n b^n$ for $n \ge 0$, again by induction: $(ab)^{n+1} = (ab)^n(ab) = a^n (b^n a) b = a^n (a b^n) b = a^{n+1}b^{n+1}$. For $n = -p$ with $p \ge 1$, $(ab)^{-p}$ is the inverse of $(ab)^p = a^p b^p$. The two factors commute: $b^p$ commutes with $a$ by the first induction, and the first induction applied to the commuting pair $b^p$, $a$ (in place of $a$, $b$) gives $a^p b^p = b^p a^p$. So $(ab)^p = b^p a^p$, and by the reversal rule its inverse is $(a^p)^{-1}(b^p)^{-1} = a^{-p}b^{-p}$.
 
 Without commutativity the law fails. In $D_8$, the script finds that $(ab)^2 \neq a^2 b^2$ for 144 of the 256 pairs $(a, b)$. On the cube, $(RU)^2 = RURU$ and $R^2U^2$ place 18 of the 48 movable stickers differently.
 
@@ -149,7 +145,7 @@ In additive notation the laws of exponents become the familiar rules for multipl
 
 ## The order of an element
 
-When are two powers of an element equal? The order $\lvert a \rvert$ is defined in [[definition-of-a-group]], where the powers of 2 in $U(9)$ repeat with period 6. For units of $\mathbb{Z}_n$, [[fermats-little-theorem|Fermat's little theorem]] proved that $a^m = 1$ exactly when the order divides $m$, for $m \ge 0$. That proof works in any group; the version below adds negative exponents and infinite order.
+This section determines when two powers of an element are equal. The order $\lvert a \rvert$ is defined in [[definition-of-a-group]], where the powers of 2 in $U(9)$ repeat with period 6. For units of $\mathbb{Z}_n$, [[fermats-little-theorem|Fermat's little theorem]] proved that $a^m = 1$ exactly when the order divides $m$, for $m \ge 0$. That proof works in any group; the version below adds negative exponents and infinite order.
 
 Here is the idea in one sentence. If two different powers agree, dividing one by the other gives a positive power equal to $e$, and the division algorithm then reduces every exponent to its remainder modulo the order.
 
@@ -168,9 +164,7 @@ Since $n$ is the least positive integer with $a^n = e$ and $0 \le r < n$, $r$ ca
 
 The theorem combines the course text's Theorems 7.8 and 7.9 (Judson proves the same facts for cyclic groups in Proposition 4.1.12 and §4.1). It turns computations with large exponents into arithmetic modulo the order. In $U(9)$, $100 = 6 \cdot 16 + 4$, so $2^{100} = 2^4 = 7$. Negative exponents work the same way: $2^{-5} = 2^{1} = 2$, since $-5 \equiv 1 \pmod 6$.
 
-**Check your understanding.** What is $2^{-100}$ in $U(9)$?
-
-It is $2^2 = 4$, since $-100 = 6 \cdot (-17) + 2$, so $-100 \equiv 2 \pmod 6$. As a cross-check, $2^{-100}$ is the inverse of $2^{100} = 7$, and $4 \cdot 7 = 28 = 1$ in $U(9)$. The script agrees.
+**Example (a large negative exponent).** In $U(9)$, $2^{-100} = 2^2 = 4$, since $-100 = 6 \cdot (-17) + 2$, so $-100 \equiv 2 \pmod 6$. As a cross-check, $2^{-100}$ is the inverse of $2^{100} = 7$, and $4 \cdot 7 = 28 = 1$ in $U(9)$. The script agrees.
 
 Exponents behave like elements of $\mathbb{Z}_n$, an observation that [[group-homomorphisms]] turns into an isomorphism between the powers of $a$ and the additive group $\mathbb{Z}_n$.
 
@@ -188,7 +182,7 @@ In an infinite group the proposition says nothing, and an element can have infin
 
 ## The order of a power
 
-The cube's move $RU$ has order 105. What is the order of $(RU)^{15}$, or of any other power? If $a$ has order $n$, the powers of $a^k$ are among the powers of $a$, and their number is the order of $a^k$. Place $a^0, a^1, \ldots, a^{n-1}$ around a circle. The powers of $a^k$ are reached by stepping $k$ places at a time, and the walk closes when it returns to $a^0$.
+The cube's move $RU$ has order 105. This section finds the order of every power of an element from the order of the element; $(RU)^{15}$, for instance, has order 7. If $a$ has order $n$, the powers of $a^k$ are among the powers of $a$, and their number is the order of $a^k$. Place $a^0, a^1, \ldots, a^{n-1}$ around a circle. The powers of $a^k$ are reached by stepping $k$ places at a time, and the walk closes when it returns to $a^0$.
 
 {{figure: powers-of-an-element.svg | The 18 powers of an element a of order 18 placed around a circle, a^j at position j. The powers of a^k are reached by stepping k places at a time from a^0. Stepping by 4 visits the 9 even positions before returning to 0, stepping by 15 visits the 6 multiples of 3, and stepping by 6 visits 0, 6 and 12. Notice that in each case the walk has 18 / gcd(18, k) steps, which is the order of a^k.}}
 
@@ -208,9 +202,7 @@ where the last step holds because $n'$ and $k'$ are relatively prime (by the the
 
 The course text proves the special case $k \mid n$ (Theorem 7.9(3)), and Judson the general formula for cyclic groups (Theorem 4.1.13). The rotation case $\lvert r^k \rvert = n/\gcd(n, k)$ in $D_n$ was proved in [[dihedral-groups]] by the same argument.
 
-**Check your understanding.** In the figure, stepping by 4 visits the 9 even positions. Which positions does stepping by 14 visit?
-
-The same 9 even positions, in a different order. Since $\gcd(18, 14) = 2 = \gcd(18, 4)$, both walks have $18/2 = 9$ steps, and every position they visit is even. So $a^{14}$ and $a^4$ have the same order and the same powers. The script confirms both. [[subgroups-and-cyclic-groups]] proves that in general the powers of $a^k$ depend only on $\gcd(n, k)$.
+**Example (two step sizes, one walk).** In the figure, stepping by 4 visits the 9 even positions, and stepping by 14 visits the same 9 even positions in a different order. Since $\gcd(18, 14) = 2 = \gcd(18, 4)$, both walks have $18/2 = 9$ steps, and every position they visit is even. So $a^{14}$ and $a^4$ have the same order and the same powers. The script confirms both. [[subgroups-and-cyclic-groups]] proves that in general the powers of $a^k$ depend only on $\gcd(n, k)$.
 
 Some consequences of the formula:
 
@@ -220,11 +212,11 @@ Some consequences of the formula:
 
 ## Orders in a direct product
 
-The last tool combines two groups. In the [[definition-of-a-group|direct product]] $G \times H$, powers are computed coordinate by coordinate: $(g, h)^k = (g^k, h^k)$. This holds by induction on $k$ for $k \ge 0$, and by the inverse rule $(g, h)^{-1} = (g^{-1}, h^{-1})$ for negative $k$. The idea of the next result: a pair returns to the identity exactly when both coordinates do at once.
+The last tool combines two groups. In the [[definition-of-a-group|direct product]] $G \times H$, powers are computed coordinate by coordinate: $(g, h)^k = (g^k, h^k)$ for every integer $k$. For $k \ge 0$ this holds by induction: both sides are the identity $(e_G, e_H)$ for $k = 0$, and $(g, h)^{k+1} = (g, h)^k (g, h) = (g^k, h^k)(g, h) = (g^{k+1}, h^{k+1})$. The inverse of a pair is $(g, h)^{-1} = (g^{-1}, h^{-1})$, since $(g, h)(g^{-1}, h^{-1}) = (e_G, e_H)$. So for $k = -p$ with $p \ge 1$, $(g, h)^{-p} = (g^{-1}, h^{-1})^p = ((g^{-1})^p, (h^{-1})^p) = (g^{-p}, h^{-p})$. The idea of the next result: a pair returns to the identity exactly when both coordinates do at once.
 
-**Proposition.** If $g \in G$ and $h \in H$ have finite orders, then $\lvert (g, h) \rvert = \operatorname{lcm}(\lvert g \rvert, \lvert h \rvert)$.
+**Proposition.** If $g \in G$ and $h \in H$ have finite orders, then $\lvert (g, h) \rvert = \operatorname{lcm}(\lvert g \rvert, \lvert h \rvert)$. If $g$ or $h$ has infinite order, so does $(g, h)$.
 
-*Proof.* $(g, h)^k = (g^k, h^k)$ is the identity $(e_G, e_H)$ exactly when $g^k = e_G$ and $h^k = e_H$, that is, when $\lvert g \rvert \mid k$ and $\lvert h \rvert \mid k$, by the theorem on orders. The least positive such $k$ is the least common multiple. $\blacksquare$
+*Proof.* $(g, h)^k = (g^k, h^k)$ is the identity $(e_G, e_H)$ exactly when $g^k = e_G$ and $h^k = e_H$. If both orders are finite, that happens exactly when $\lvert g \rvert \mid k$ and $\lvert h \rvert \mid k$, by the theorem on orders, and the least positive such $k$ is the least common multiple. If $g$ has infinite order, no positive $k$ gives $g^k = e_G$, so no positive power of $(g, h)$ is the identity. If $h$ has infinite order, no positive $k$ gives $h^k = e_H$, and again no positive power of $(g, h)$ is the identity. $\blacksquare$
 
 Judson proves this as Theorem 9.2.5. It is the group version of the rule that the order of a permutation is the least common multiple of the lengths of its disjoint cycles ([[symmetric-groups]]). Disjoint cycles act independently, like the coordinates of a pair. The check uses $\mathbb{Z}_5 \times U(9)$, the group of order 30 from [[definition-of-a-group]], whose first coordinates are added modulo 5 and second coordinates multiplied modulo 9:
 
@@ -238,9 +230,7 @@ Judson proves this as Theorem 9.2.5. It is the group version of the rule that th
 
 The script checks the formula for all 30 elements.
 
-**Check your understanding.** How many elements of $\mathbb{Z}_5 \times U(9)$ have order 30?
-
-Eight. The order is $\operatorname{lcm}(\lvert u \rvert, \lvert v \rvert) = 30$ exactly when $u$ has order 5 and $v$ has order 6. That allows the 4 nonzero classes of $\mathbb{Z}_5$ and the 2 elements 2 and 5 of $U(9)$, so $4 \cdot 2 = 8$ pairs. The script counts 8.
+**Example (counting the elements of order 30).** Eight elements of $\mathbb{Z}_5 \times U(9)$ have order 30. The order is $\operatorname{lcm}(\lvert u \rvert, \lvert v \rvert) = 30$ exactly when $u$ has order 5 and $v$ has order 6. That allows the 4 nonzero classes of $\mathbb{Z}_5$ and the 2 elements 2 and 5 of $U(9)$, so $4 \cdot 2 = 8$ pairs. The script counts 8.
 
 Since $(3, 2)$ has order 30, its powers are 30 different elements, so they make up the whole group: $\mathbb{Z}_5 \times U(9)$ consists of the powers of a single element. Groups of this kind are the cyclic groups of [[subgroups-and-cyclic-groups]], where the proposition decides exactly when a product $\mathbb{Z}_m \times \mathbb{Z}_n$ is cyclic.
 
@@ -259,6 +249,36 @@ Since $(3, 2)$ has order 30, its powers are 30 different elements, so they make 
 | powers | $\lvert a^k \rvert = n/\gcd(n, k)$ |
 | products | $\lvert (g, h) \rvert = \operatorname{lcm}(\lvert g \rvert, \lvert h \rvert)$ |
 
+## Worked problems
+
+This problem is from the course's assignment on the properties of groups. It is solved in full from the results of this unit.
+
+**Problem 1.** Find all the elements of order 10 in $\mathbb{Z}_{15} \times S_3$. (The assignment asks for one such element, with proof.)
+
+One such element is $(3, (1\;2))$. The complete answer is the twelve pairs $(u, \tau)$ in which $u$ is 3, 6, 9 or 12 and $\tau$ is one of the transpositions $(1\;2)$, $(1\;3)$, $(2\;3)$.
+
+*Proof.* In $\mathbb{Z}_{15} \times S_3$ the first coordinates are added modulo 15 and the second are composed, so the group has $15 \cdot 6 = 90$ elements. By the proposition on orders in a direct product, $\lvert (u, \pi) \rvert = \operatorname{lcm}(\lvert u \rvert, \lvert \pi \rvert)$.
+
+The order of $u$ in $\mathbb{Z}_{15}$ is $15/\gcd(15, u)$, which is 1, 3, 5 or 15. It is 5 exactly when $\gcd(15, u) = 3$, that is, for $u = 3, 6, 9, 12$. In $S_3$ the identity has order 1, the three transpositions have order 2 and the two 3-cycles $(1\;2\;3)$ and $(1\;3\;2)$ have order 3, since a $k$-cycle has order $k$ ([[symmetric-groups]]). The least common multiples of the possible pairs of orders are:
+
+| | $\lvert \pi \rvert = 1$ | $\lvert \pi \rvert = 2$ | $\lvert \pi \rvert = 3$ |
+|---|---|---|---|
+| $\lvert u \rvert = 1$ | 1 | 2 | 3 |
+| $\lvert u \rvert = 3$ | 3 | 6 | 3 |
+| $\lvert u \rvert = 5$ | 5 | 10 | 15 |
+| $\lvert u \rvert = 15$ | 15 | 30 | 15 |
+
+The value 10 appears once, for $\lvert u \rvert = 5$ and $\lvert \pi \rvert = 2$. So the elements of order 10 are the $4 \cdot 3 = 12$ pairs of an element of order 5 in $\mathbb{Z}_{15}$ with a transposition. $\blacksquare$
+
+The order of $(3, (1\;2))$ can also be seen directly from its powers, $(3, (1\;2))^k = (3k \bmod 15, \, (1\;2)^k)$:
+
+| $k$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| first coordinate | 3 | 6 | 9 | 12 | 0 | 3 | 6 | 9 | 12 | 0 |
+| second coordinate | $(1\;2)$ | $1$ | $(1\;2)$ | $1$ | $(1\;2)$ | $1$ | $(1\;2)$ | $1$ | $(1\;2)$ | $1$ |
+
+The first coordinate is 0 exactly when $5 \mid k$ and the second is the identity exactly when $2 \mid k$, so the first power equal to the identity $(0, 1)$ is the tenth. The script lists the same twelve elements of order 10 by computing the order of all 90 elements.
+
 ## Where it leads
 
 - The powers of a single element form a subgroup with $\lvert a \rvert$ elements, the cyclic subgroup $\langle a \rangle$; subgroups, cyclic groups and their subgroups are in [[subgroups-and-cyclic-groups]].
@@ -270,7 +290,7 @@ Since $(3, 2)$ has order 30, its powers are 30 different elements, so they make 
 
 Four axioms are enough for the working rules of group theory. Inverses are unique, elements cancel on the side where they stand, and every Cayley table is a Latin square. Products reverse under inversion, and the laws of exponents hold for all integers. Exponents reduce modulo the order, and $\lvert a^k \rvert = n/\gcd(n, k)$, as for the powers of $RU$.
 
-The powers of one element form a group of their own inside $G$. Which subsets of a group are groups in their own right? The next article, [[subgroups-and-cyclic-groups|Subgroups and Cyclic Groups]], answers that.
+The powers of one element form a group of their own inside $G$. The next article, [[subgroups-and-cyclic-groups|Subgroups and Cyclic Groups]], determines which subsets of a group are groups in their own right.
 
 ## References
 

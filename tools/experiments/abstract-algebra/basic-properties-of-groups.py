@@ -124,3 +124,41 @@ walk = lambda k: sorted({(k * j) % 18 for j in range(18)})
 print('  steps of 4 and of 14 around 18 positions visit the same positions:', walk(4) == walk(14),
       ' count:', len(walk(4)), ' orders 18/gcd:', 18 // gcd(18, 4), 18 // gcd(18, 14))
 print('  elements of order 30 in Z_5 x U(9):', sum(1 for g in P.el if P.order(g) == 30))
+
+print('\n== Worked problems (reference pass, Nov 2026)')
+from groupkit import S, from_cycles, pcycles, Group
+
+# a Latin square that is not a group table: a * b = a - b on Z_3
+sub3 = [[(a - b) % 3 for b in range(3)] for a in range(3)]
+latin3 = all(sorted(row) == [0, 1, 2] for row in sub3) and all(sorted(sub3[a][b] for a in range(3)) == [0, 1, 2] for b in range(3))
+assert latin3 and ((0 - 1) % 3 - 1) % 3 == 1 and (0 - (1 - 1) % 3) % 3 == 0
+assert not any(all((e - a) % 3 == a for a in range(3)) for e in range(3))
+print('  a - b on Z_3: table', sub3, 'is a Latin square:', latin3,
+      '; (0 - 1) - 1 =', ((0 - 1) % 3 - 1) % 3, 'but 0 - (1 - 1) =', (0 - (1 - 1) % 3) % 3, '; no left identity')
+
+# right-hand versions of cancellation and of ya = b, and (g, h)^k = (g^k, h^k), on D_8 and Z_5 x U(9)
+assert all((m(b, a) != m(c, a)) or b == c for a in D8.el for b in D8.el for c in D8.el)
+assert all([y for y in D8.el if m(y, a) == b] == [m(b, D8.inv(a))] for a in D8.el for b in D8.el)
+assert all(P.pow(g, k) == (Zn(5).pow(g[0], k), U9.pow(g[1], k)) for g in P.el for k in range(-12, 13))
+# commuting elements: (ab)^n = a^n b^n for negative n too
+assert all(D8.pow(m(a, b), n) == m(D8.pow(a, n), D8.pow(b, n))
+           for a in D8.el for b in D8.el if m(a, b) == m(b, a) for n in range(-9, 10))
+print('  right cancellation, unique solution of ya = b, (g, h)^k = (g^k, h^k), (ab)^n = a^n b^n for commuting a, b: checked')
+
+# Problem 1 (Assignment 13, problem 2): elements of order 10 in Z_15 x S_3
+Z15, S3 = Zn(15), S(3)
+G = product_group(Z15, S3)
+assert len(G) == 90
+print('  orders in Z_15:', Z15.order_profile(), ' orders in S_3:', S3.order_profile())
+assert Z15.order_profile() == {1: 1, 3: 2, 5: 4, 15: 8} and S3.order_profile() == {1: 1, 2: 3, 3: 2}
+t = from_cycles(3, (1, 2))
+g = (3, t)
+pw = [G.pow(g, k) for k in range(1, 11)]
+print('  powers of (3, (1 2)):', [(u, pcycles(p)) for u, p in pw])
+assert G.order(g) == 10 and pw[9] == G.e and all(x != G.e for x in pw[:9])
+ten = [x for x in G.el if G.order(x) == 10]
+print('  elements of order 10:', [(u, pcycles(p)) for u, p in ten], ' count', len(ten))
+assert len(ten) == 12
+assert sorted(ten) == sorted((u, p) for u in (3, 6, 9, 12) for p in S3.el if S3.order(p) == 2)
+assert all(G.order(x) == lcm(Z15.order(x[0]), S3.order(x[1])) for x in G.el)
+print('  order profile of Z_15 x S_3:', G.order_profile())

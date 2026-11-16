@@ -11,7 +11,7 @@ The group of units $U(9)$ and the additive group $\mathbb{Z}_6$ have the same Ca
 |---|---|---|---|---|---|---|
 | $2^k$ in $U(9)$ | 1 | 2 | 4 | 8 | 7 | 5 |
 
-and the rule $2^j \cdot 2^k = 2^{j + k}$ says that it turns sums in $\mathbb{Z}_6$ into products in $U(9)$. Not every renaming works. Sending each unit $a$ to its remainder modulo 6 sends $2 \cdot 4 = 8$ to 2, but $2 + 4 = 6 = 0$ in $\mathbb{Z}_6$, and the script confirms that this map fails. What exactly must a map between two groups do for the tables to match, and what can a map tell us when it merges elements instead of renaming them?
+and the rule $2^j \cdot 2^k = 2^{j + k}$ says that it turns sums in $\mathbb{Z}_6$ into products in $U(9)$. Not every renaming works. Sending each unit $a$ to its remainder modulo 6 sends $2 \cdot 4 = 8$ to 2, but $2 + 4 = 6 = 0$ in $\mathbb{Z}_6$, and the script confirms that this map fails. What exactly must a map between two groups do for the tables to match, and what can a map tell us when it merges elements instead of renaming them? It must turn products into products, $f(ab) = f(a)f(b)$. A map that does so while merging elements still records, in its kernel, exactly which elements it merges.
 
 A renaming that matches the tables is an **isomorphism**. The broader notion, a map that respects the operation while possibly merging elements, is a **homomorphism**. The ideas repeat [[ring-homomorphisms|ring homomorphisms]] with one operation instead of two, and the proofs are often the ring proofs with addition removed. But groups have more homomorphisms than rings, and more varied ones. The sign of a permutation is one. So are the passage from a symmetry of the octagon to the permutation of its corners, the powers of a single element, and conjugation by a fixed element.
 
@@ -29,7 +29,7 @@ A homomorphism that is a bijection is an **isomorphism**, and $G$ and $H$ are **
 
 On the left the product is taken in $G$, on the right in $H$, and the two operations may be written differently. For a homomorphism from the additive group $\mathbb{Z}_6$ to the multiplicative group $U(9)$, the condition reads $f(j + k) = f(j)f(k)$. From a multiplicative group to an additive one it reads $f(ab) = f(a) + f(b)$, as for logarithms. Unlike the ring case, there is only one condition to check. There is no separate question about identities either: a group homomorphism always sends the identity to the identity, as shown below.
 
-What do homomorphisms look like in this unit's groups?
+The examples that follow show what homomorphisms look like in this unit's groups.
 
 ## Examples
 
@@ -37,7 +37,7 @@ What do homomorphisms look like in this unit's groups?
 
 **Rotation or reflection.** The map $D_n \to \{1, -1\}$ sending rotations to $1$ and reflections to $-1$ is a homomorphism; [[dihedral-groups]] read this off its product rule, in which the exponent of $s$ adds modulo 2. In the notation $x \mapsto \varepsilon x + k$ for a symmetry acting on vertex labels, the map is $\varepsilon$.
 
-**Reduction modulo $n$.** The map $\mathbb{Z} \to \mathbb{Z}_n$, $a \mapsto [a]$, is a homomorphism of additive groups, since $[a + b] = [a] + [b]$; it is also a ring homomorphism ([[ring-homomorphisms]]). Changing the modulus works when the new modulus divides the old: $\mathbb{Z}_{36} \to \mathbb{Z}_9$, $[a]_{36} \mapsto [a]_9$, is a well-defined homomorphism onto $\mathbb{Z}_9$.
+**Reduction modulo $n$.** The map $\mathbb{Z} \to \mathbb{Z}_n$, $a \mapsto [a]$, is a homomorphism of additive groups, since $[a + b] = [a] + [b]$; it is also a ring homomorphism ([[ring-homomorphisms]]). Changing the modulus works when the new modulus divides the old. If $m \mid n$, the map $\mathbb{Z}_n \to \mathbb{Z}_m$, $[a]_n \mapsto [a]_m$, is well defined: $[a]_n = [b]_n$ means $n \mid a - b$, and then $m \mid a - b$, so $[a]_m = [b]_m$. It is a homomorphism, since $[a + b]_m = [a]_m + [b]_m$, and it is onto, since each $[a]_m$ is the image of $[a]_n$. So $\mathbb{Z}_{36} \to \mathbb{Z}_9$, $[a]_{36} \mapsto [a]_9$, is a well-defined homomorphism onto $\mathbb{Z}_9$. If $m$ does not divide $n$, the rule is not well defined: $[0]_n = [n]_n$, but $[0]_m \neq [n]_m$.
 
 **Powers of an element.** For any element $a$ of a group $G$, the map
 
@@ -45,9 +45,9 @@ $$\exp_a: \mathbb{Z} \to G, \qquad k \mapsto a^k,$$
 
 is a homomorphism from the additive group $\mathbb{Z}$, because $a^{j + k} = a^j a^k$ is the first [[basic-properties-of-groups|law of exponents]]. Its image is the cyclic subgroup $\langle a \rangle$. This map turns out to be the whole story of cyclic groups.
 
-**Symmetries as permutations.** Sending each symmetry of the octagon to the permutation it induces on the eight vertex labels is a one-to-one homomorphism $D_8 \to S_8$, with an image of 16 elements; [[dihedral-groups]] describes the cycle types of these permutations. In the same way each move of the [[rubiks-cube-group|Rubik's cube]] permutes the eight corner positions, giving a homomorphism from the cube group to $S_8$.
+**Symmetries as permutations.** Sending each symmetry of the octagon to the permutation it induces on the eight vertex labels is a one-to-one homomorphism $D_8 \to S_8$ (writing the label 0 as 8), with an image of 16 elements; [[dihedral-groups]] describes the cycle types of these permutations. It is a homomorphism because the vertex permutation of a composite is the composite of the vertex permutations. If $g$ sends vertex $x$ to vertex $\phi_g(x)$, then $fg$ sends $x$ first to $\phi_g(x)$ and then to $\phi_f(\phi_g(x))$, so $\phi_{fg} = \phi_f \circ \phi_g$. It is one-to-one because a symmetry is determined by where it sends vertices 0 and 1 ([[dihedral-groups]]). Each move of the [[rubiks-cube-group|Rubik's cube]] permutes the eight corner positions, and doing one move after another composes their corner permutations. This gives a homomorphism from the cube group to $S_8$, provided the products of $S_8$ are read left to right, as cube moves are; with the right factor applied first, the map would reverse the order of the factors.
 
-**Trivial maps and inclusions.** The map sending every element of $G$ to $e_H$ is a homomorphism. If $K$ is a subgroup of $G$, the inclusion $K \to G$, $x \mapsto x$, is a one-to-one homomorphism, and the identity map of $G$ is an automorphism.
+**Trivial maps and inclusions.** The map sending every element of $G$ to $e_H$ is a homomorphism, since $e_H e_H = e_H$. If $K$ is a subgroup of $G$, the inclusion $K \to G$, $x \mapsto x$, is a one-to-one homomorphism, since the product in $K$ is the product in $G$. The identity map of $G$ is an automorphism.
 
 **A renamed operation.** The operation $x * y = (x + y)/(1 + xy)$ on the interval $(-1, 1)$, from [[definition-of-a-group]], is the addition rule of the hyperbolic tangent: $\tanh(a + b) = \tanh a * \tanh b$. So $\tanh$ is a homomorphism from the additive group $\mathbb{R}$ to $((-1, 1), *)$. Since $\tanh$ is a bijection from $\mathbb{R}$ onto $(-1, 1)$, it is an isomorphism.
 
@@ -59,7 +59,7 @@ A map can look natural and still fail; one bad product rules it out.
 - **The exponent of $r$ on $D_8$.** Sending $r^a$ and $r^a s$ to $a$ in $\mathbb{Z}_8$ looks natural, but $r^3 s \cdot r^2 = r^{3 - 2}s = rs$, which goes to 1, while $3 + 2 = 5$. The map forgets that moving $r^2$ past $s$ inverts it.
 - **Moving the identity.** On $\mathbb{Z}$, $h(a) = a + 1$ fails at once: $h(0 + 0) = 1$ but $h(0) + h(0) = 2$. Every homomorphism sends the identity to the identity, so a map that moves it is ruled out.
 
-The last item used a fact not yet proved. Which properties does the single condition $f(ab) = f(a)f(b)$ force?
+The last item used a fact not yet proved. The next theorem lists the properties that the single condition $f(ab) = f(a)f(b)$ forces.
 
 ## First properties
 
@@ -85,11 +85,9 @@ Here is the idea in one sentence: the identity is the only element that equals i
 
 Parts (1), (2) and (4) are the course text's Theorem 7.20. Part (5) is an obstacle to the existence of homomorphisms: an element of order 9 cannot go to an element of order 2, since 2 does not divide 9. Under the reduction $\mathbb{Z}_{36} \to \mathbb{Z}_9$, the element 1 of order 36 goes to 1 of order 9, and 30 of order 6 goes to 3 of order 3. Each image order divides the original.
 
-**Check your understanding.** The element 8 of $\mathbb{Z}_{36}$ has order $36/\gcd(36, 8) = 9$. What is the order of its image 8 in $\mathbb{Z}_9$?
+**Example (an order that does not shrink).** The element 8 of $\mathbb{Z}_{36}$ has order $36/\gcd(36, 8) = 9$, and its image 8 in $\mathbb{Z}_9$ also has order 9, as the script confirms: 8 is coprime to 9, so it generates $\mathbb{Z}_9$. Part (5) allows 1, 3 or 9. A map that merges elements need not shrink every order.
 
-Also 9, as the script confirms: 8 is coprime to 9, so it generates $\mathbb{Z}_9$. Part (5) allows 1, 3 or 9. A map that merges elements need not shrink every order.
-
-Which elements does a homomorphism merge, and how can we tell?
+The kernel, defined next, records which elements a homomorphism merges.
 
 ## The kernel
 
@@ -125,9 +123,7 @@ The kernel plays the part it played for [[first-isomorphism-theorem-for-rings|ri
 
 The kernel of $\exp_a$ follows from the theorem on orders: $a^k = e$ exactly when $\lvert a \rvert$ divides $k$. The last kernel is large. It contains the superflip, which flips all twelve edges and moves no corner. It also contains the move $(R U R' U')^2$, which the script confirms leaves all eight corners in their positions (twisting four of them) while moving three edges.
 
-**Check your understanding.** Under the reduction $\mathbb{Z}_{36} \to \mathbb{Z}_9$, which elements of $\mathbb{Z}_{36}$ go to 5?
-
-Four of them: 5, 14, 23 and 32. By part (2) of the theorem, these are the elements that differ from 5 by an element of the kernel $\{0, 9, 18, 27\}$, written additively. The script lists the same four.
+**Example (the elements with one image).** Under the reduction $\mathbb{Z}_{36} \to \mathbb{Z}_9$, four elements of $\mathbb{Z}_{36}$ go to 5: they are 5, 14, 23 and 32. By part (2) of the theorem, these are the elements that differ from 5 by an element of the kernel $\{0, 9, 18, 27\}$, written additively. The script lists the same four.
 
 Kernels of group homomorphisms have one more property, which arbitrary subgroups lack. If $k \in K$ and $g \in G$, then $f(gkg^{-1}) = f(g)e_H f(g)^{-1} = e_H$, so $gkg^{-1} \in K$. Subgroups with this property are the normal subgroups, the group counterpart of ideals. They are the subject of [[normal-subgroups-and-quotient-groups]], and the [[first-isomorphism-theorem-for-groups|first isomorphism theorem for groups]] identifies the image of $f$ with the quotient of $G$ by its kernel.
 
@@ -135,11 +131,11 @@ Kernels of group homomorphisms have one more property, which arbitrary subgroups
 
 How much must be known to pin down a homomorphism? Its values on a generating set suffice, because by part (3) of the first theorem $f(a_1^{k_1} \cdots a_m^{k_m}) = f(a_1)^{k_1} \cdots f(a_m)^{k_m}$. For a cyclic group one value decides everything, and the possible values can be described exactly.
 
-**Proposition.** Let $H$ be a group and $n$ a positive integer. For each $h \in H$ with $h^n = e_H$, the rule $f([k]) = h^k$ is a well-defined homomorphism $f: \mathbb{Z}_n \to H$ with $f([1]) = h$, and every homomorphism from $\mathbb{Z}_n$ to $H$ arises in this way from exactly one such $h$. Similarly, every homomorphism from $\mathbb{Z}$ to $H$ is $\exp_h$ for exactly one $h \in H$.
+**Proposition.** Let $H$ be a group and $n$ a positive integer. For each $h \in H$ with $h^n = e_H$, the rule $f([k]) = h^k$ is a well-defined homomorphism $f: \mathbb{Z}_n \to H$ with $f([1]) = h$, and every homomorphism from $\mathbb{Z}_n$ to $H$ arises in this way from exactly one such $h$. Every homomorphism from $\mathbb{Z}$ to $H$ is $\exp_h$ for exactly one $h \in H$.
 
 The idea: the image $h$ of $[1]$ decides every other value, and the only constraint is that $n$ steps around $\mathbb{Z}_n$ return to $[0]$, so $h^n$ must be $e_H$.
 
-*Proof.* Well defined: if $[k] = [k']$, then $n \mid k - k'$, and since $h^n = e_H$ the order of $h$ divides $n$, hence divides $k - k'$, so $h^k = h^{k'}$ by the theorem on orders. Homomorphism: $f([j] + [k]) = f([j + k]) = h^{j + k} = h^j h^k$. Conversely, if $g: \mathbb{Z}_n \to H$ is any homomorphism, put $h = g([1])$. Then $h^n = g(n[1]) = g([0]) = e_H$ by part (3) of the first theorem written additively, and $g([k]) = g(k[1]) = h^k = f([k])$. Different $h$ give different homomorphisms, since $h = f([1])$. The statement for $\mathbb{Z}$ is the same argument without the condition $h^n = e$, since $\exp_h$ is a homomorphism for every $h$. $\blacksquare$
+*Proof.* Well defined: if $[k] = [k']$, then $n \mid k - k'$, and since $h^n = e_H$ the order of $h$ divides $n$, hence divides $k - k'$, so $h^k = h^{k'}$ by the theorem on orders. Homomorphism: $f([j] + [k]) = f([j + k]) = h^{j + k} = h^j h^k$. Conversely, if $g: \mathbb{Z}_n \to H$ is any homomorphism, put $h = g([1])$. Then $h^n = g(n[1]) = g([0]) = e_H$ by part (3) of the first theorem written additively, and $g([k]) = g(k[1]) = h^k = f([k])$. Different $h$ give different homomorphisms, since $h = f([1])$. For $\mathbb{Z}$, the map $\exp_h$ is a homomorphism for every $h \in H$, by the first law of exponents. If $g: \mathbb{Z} \to H$ is any homomorphism, put $h = g(1)$; then $g(k) = g(k \cdot 1) = h^k = \exp_h(k)$ for every integer $k$, by part (3) of the first theorem. Different $h$ give different homomorphisms, since $h = \exp_h(1)$. $\blacksquare$
 
 So the homomorphisms from $\mathbb{Z}_n$ to $H$ correspond one to one with the elements $h$ of $H$ whose order divides $n$. The script counts them by brute force, trying every possible image of $[1]$, and gets agreement in every case it tries:
 
@@ -147,11 +143,9 @@ So the homomorphisms from $\mathbb{Z}_n$ to $H$ correspond one to one with the e
 - $\mathbb{Z}_6 \to D_8$: 10 homomorphisms, from the identity and the nine elements of order 2.
 - $\mathbb{Z}_9 \to D_8$: only the trivial homomorphism, since no element of $D_8$ other than 1 has order dividing 9.
 
-**Check your understanding.** How many homomorphisms are there from $\mathbb{Z}_{12}$ to the stop sign's group $D_8$?
+**Example (counting homomorphisms).** There are twelve homomorphisms from $\mathbb{Z}_{12}$ to the stop sign's group $D_8$, one for each element whose order divides 12. Only the four rotations of order 8 are ruled out, leaving the identity, nine elements of order 2, and $r^2$ and $r^6$. The script's brute-force count is also 12.
 
-Twelve, one for each element whose order divides 12. Only the four rotations of order 8 are ruled out, leaving the identity, nine elements of order 2, and $r^2$ and $r^6$. The script's brute-force count is also 12.
-
-Now to the bijective maps. Is "isomorphic" a sensible way to say "the same"?
+Now to the bijective maps. This section shows that "isomorphic" behaves as a way of saying "the same" must: it is an equivalence relation.
 
 ## Composites, inverses and the isomorphism relation
 
@@ -164,11 +158,11 @@ The idea: a composite of maps that respect the operation respects it, and undoin
 
 *Proof.* (1) $g(f(ab)) = g(f(a)f(b)) = g(f(a))\,g(f(b))$, and a composite of bijections is a bijection. (2) $f^{-1}$ is a bijection. For $x, y \in H$ let $a = f^{-1}(x)$ and $b = f^{-1}(y)$. Then $f(ab) = f(a)f(b) = xy$, so $f^{-1}(xy) = ab = f^{-1}(x)f^{-1}(y)$. $\blacksquare$
 
-With the identity maps, this makes "is isomorphic to" an [[equivalence-relations-and-partitions|equivalence relation]] on groups, as for [[ring-homomorphisms|rings]] (Judson, 2026, Theorem 9.1.10). Group theory studies groups up to isomorphism. Two isomorphic groups are the same group with different names for the elements, and anything stated in terms of the operation is true of one exactly when it is true of the other.
+This makes "is isomorphic to" an [[equivalence-relations-and-partitions|equivalence relation]] on groups, as for [[ring-homomorphisms|rings]] (Judson, 2026, Theorem 9.1.10). It is reflexive, since the identity map of $G$ is an isomorphism. It is symmetric by part (2), and transitive by part (1). Group theory studies groups up to isomorphism. Two isomorphic groups are the same group with different names for the elements, and anything stated in terms of the operation is true of one exactly when it is true of the other.
 
 ## What an isomorphism preserves
 
-Which statements "in terms of the operation" are worth checking first? Here is the idea of the next theorem: an isomorphism matches elements one to one and turns every equation $ab = c$ in $G$ into an equation in $H$, so any property defined by such equations survives.
+The next theorem lists the statements "in terms of the operation" that are worth checking first. Here is its idea: an isomorphism matches elements one to one and turns every equation $ab = c$ in $G$ into an equation in $H$, so any property defined by such equations survives.
 
 **Theorem.** Let $f: G \to H$ be an isomorphism. Then:
 
@@ -196,7 +190,7 @@ Counting the elements of each order is a quick test. For five groups of order 16
 
 The profiles of $\mathbb{Z}_{16}$, $\mathbb{Z}_2 \times \mathbb{Z}_8$, $\mathbb{Z}_4 \times \mathbb{Z}_4$ and $D_8$ are all different, so no two of these four groups are isomorphic. The table also shows that a single statistic is often not enough: the column of elements of order 2, for instance, separates only $\mathbb{Z}_{16}$ and $D_8$ from the rest.
 
-The group of units $U(32)$, the 16 odd classes modulo 32, has the same profile as $\mathbb{Z}_2 \times \mathbb{Z}_8$. Are they therefore isomorphic? That is the tempting conclusion, but the preserved properties never prove that two groups *are* isomorphic, however many agree; for that an isomorphism must be written down. Equal profiles can belong to different groups. The script gives the pairs $(i, j)$ of $\mathbb{Z}_4 \times \mathbb{Z}_4$ the twisted product $(i, j)(k, l) = (i + (-1)^j k, \, j + l)$. The result is a nonabelian group with exactly the profile of $\mathbb{Z}_4 \times \mathbb{Z}_4$.
+The group of units $U(32)$, the 16 odd classes modulo 32, has the same profile as $\mathbb{Z}_2 \times \mathbb{Z}_8$. The tempting conclusion is that they are therefore isomorphic. They are isomorphic, as the proposition below proves, but the equal profiles do not prove it. The preserved properties never prove that two groups *are* isomorphic, however many agree; for that an isomorphism must be written down. Equal profiles can belong to different groups. The script gives the pairs $(i, j)$ of $\mathbb{Z}_4 \times \mathbb{Z}_4$ the twisted product $(i, j)(k, l) = (i + (-1)^j k, \, j + l)$. The result is a nonabelian group with exactly the profile of $\mathbb{Z}_4 \times \mathbb{Z}_4$.
 
 What the table can do is say which map to look for: an element of order 8, such as 3, and an element of order 2 outside $\langle 3 \rangle$, such as $-1 = 31$. The idea of the proof is that the 16 products $\pm 3^j$ are all different, as remainders modulo 8 show.
 
@@ -240,9 +234,7 @@ This is the course text's Theorem 7.19 and Judson's Theorems 9.1.7 and 9.1.8. It
 
 So there is, up to isomorphism, exactly one cyclic group of each order. All the facts about cyclic groups in [[subgroups-and-cyclic-groups]], such as one subgroup for each divisor and $\varphi(n)$ generators, can be read off from $\mathbb{Z}_n$. Isomorphisms carry them to every other cyclic group of order $n$.
 
-**Check your understanding.** [[subgroups-and-cyclic-groups]] found that 5 has order 22 in $U(23)$, so $U(23)$ is cyclic. Without computing any powers modulo 23, how many elements of $U(23)$ have order 11?
-
-Ten. By part (2) of the theorem, $[k] \mapsto 5^k$ is an isomorphism from $\mathbb{Z}_{22}$ onto $U(23)$, and isomorphisms preserve orders, so the count is the same as in $\mathbb{Z}_{22}$. There $k$ has order $22/\gcd(22, k)$, which is 11 exactly when $\gcd(22, k) = 2$, that is, for the ten even $k$ from 2 to 20. The elements of order 11 in $U(23)$ are the ten powers $5^k$ with those exponents. The script checks the isomorphism on all $22^2$ sums and counts ten elements of order 11.
+**Example (counting through an isomorphism).** [[subgroups-and-cyclic-groups]] found that 5 has order 22 in $U(23)$, so $U(23)$ is cyclic. It has ten elements of order 11, and no powers modulo 23 are needed to count them. By part (2) of the theorem, $[k] \mapsto 5^k$ is an isomorphism from $\mathbb{Z}_{22}$ onto $U(23)$, and isomorphisms preserve orders, so the count is the same as in $\mathbb{Z}_{22}$. There $k$ has order $22/\gcd(22, k)$, which is 11 exactly when $\gcd(22, k) = 2$, that is, for the ten even $k$ from 2 to 20. The elements of order 11 in $U(23)$ are the ten powers $5^k$ with those exponents. The script checks the isomorphism on all $22^2$ sums and counts ten elements of order 11.
 
 ## Conjugation
 
@@ -266,9 +258,86 @@ The automorphisms $\gamma_c$ are called **inner automorphisms**. In an abelian g
 - **In $S_n$.** Conjugating a permutation by $\rho$ renames each object $x$ as $\rho(x)$ ([[symmetric-groups]]). That explains why conjugate permutations have the same cycle type.
 - **On the cube.** A conjugate $XMX^{-1}$ does the work of $M$ on other pieces, and has the same order as $M$. The [[rubiks-cube-group|cube article]] found that $RF = F'(FR)F$ is a conjugate of $FR$ (in the cube's left-to-right reading). Both have order 105, as the proposition requires.
 
-**Check your understanding.** In the stop sign's group, what is $s r^3 s^{-1}$, and what is its order?
+**Example (a conjugate rotation).** In the stop sign's group, $s r^3 s^{-1} = r^{-3} = r^5$, the same turn the other way, and like $r^3$ it has order 8. The script also sends $r^3$ to $r^5$.
 
-It is $r^{-3} = r^5$, the same turn the other way, and like $r^3$ it has order 8. The script also sends $r^3$ to $r^5$.
+## Worked problems
+
+These problems are from the course's assignments on the properties of groups and on Cayley's theorem. Each is solved in full from the results of this unit. The first of these assignments also asks for a proof that $x \mapsto dxd^{-1}$ is an isomorphism from $G$ to itself, for a fixed $d \in G$; that is the proposition on conjugation above.
+
+**Problem 1.** Number the corners of a regular hexagon 1 to 6 clockwise, with corners 6 and 1 at the top, so that the vertical line through the center passes between corners 6 and 1 and between corners 3 and 4. Let $r$ be the clockwise rotation through 60 degrees and $s$ the reflection in that vertical line. Let $f: D_6 \to S_6$ send each symmetry to the permutation of the corner labels that it produces. Show that $f$ is a one-to-one homomorphism, and find $f(s)$, $f(r)$, $f(r^2)$, $f(r^3)$ and $f(sr)$.
+
+The answers are
+
+$$f(s) = (1\;6)(2\;5)(3\;4), \quad f(r) = (1\;2\;3\;4\;5\;6), \quad f(r^2) = (1\;3\;5)(2\;4\;6), \quad f(r^3) = (1\;4)(2\;5)(3\;6), \quad f(sr) = (1\;5)(2\;4).$$
+
+*The map.* For a symmetry $g$, the permutation $f(g)$ sends the label $j$ to the label of the place where $g$ puts corner $j$. Products in $D_6$ and in $S_6$ are composites with the right factor applied first. The symmetry $gh$ moves corner $j$ first to the place $f(h)(j)$ and then to the place $f(g)(f(h)(j))$, so $f(gh) = f(g)f(h)$: $f$ is a homomorphism. It is one-to-one because a symmetry of a polygon is determined by where it sends two neighboring corners ([[dihedral-groups]]).
+
+*The two generators.* The rotation $r$ moves each corner one place clockwise, so it sends $j$ to $j + 1$, with 6 going to 1: $f(r) = (1\;2\;3\;4\;5\;6)$. The reflection $s$ exchanges the two corners at the top, 6 and 1, the two at the sides, 5 and 2, and the two at the bottom, 4 and 3. So it sends $j$ to $7 - j$, and $f(s) = (1\;6)(2\;5)(3\;4)$.
+
+*The other three.* Since $f$ is a homomorphism, $f(r^2) = f(r)^2$ sends $j$ to $j + 2$, which gives $(1\;3\;5)(2\;4\;6)$, and $f(r^3) = f(r)^3$ sends $j$ to $j + 3$, which gives $(1\;4)(2\;5)(3\;6)$. For $f(sr) = f(s)f(r)$, apply $r$ first and then $s$:
+
+$$1 \to 2 \to 5, \quad 2 \to 3 \to 4, \quad 3 \to 4 \to 3, \quad 4 \to 5 \to 2, \quad 5 \to 6 \to 1, \quad 6 \to 1 \to 6.$$
+
+So $f(sr) = (1\;5)(2\;4)$, with 3 and 6 fixed: $sr$ is the reflection in the line through corners 3 and 6.
+
+*All twelve.* In general $f(r^k)$ sends $j$ to $j + k$ and $f(sr^k)$ sends $j$ to $7 - k - j$, with labels read modulo 6 and 0 written as 6. Each row of the table lists the images of $1, \ldots, 6$:
+
+| Element | Images of 1 2 3 4 5 6 | Cycle notation |
+|---|---|---|
+| $1$ | 1 2 3 4 5 6 | identity |
+| $r$ | 2 3 4 5 6 1 | $(1\;2\;3\;4\;5\;6)$ |
+| $r^2$ | 3 4 5 6 1 2 | $(1\;3\;5)(2\;4\;6)$ |
+| $r^3$ | 4 5 6 1 2 3 | $(1\;4)(2\;5)(3\;6)$ |
+| $r^4$ | 5 6 1 2 3 4 | $(1\;5\;3)(2\;6\;4)$ |
+| $r^5$ | 6 1 2 3 4 5 | $(1\;6\;5\;4\;3\;2)$ |
+| $s$ | 6 5 4 3 2 1 | $(1\;6)(2\;5)(3\;4)$ |
+| $sr$ | 5 4 3 2 1 6 | $(1\;5)(2\;4)$ |
+| $sr^2$ | 4 3 2 1 6 5 | $(1\;4)(2\;3)(5\;6)$ |
+| $sr^3$ | 3 2 1 6 5 4 | $(1\;3)(4\;6)$ |
+| $sr^4$ | 2 1 6 5 4 3 | $(1\;2)(3\;6)(4\;5)$ |
+| $sr^5$ | 1 6 5 4 3 2 | $(2\;6)(3\;5)$ |
+
+The twelve permutations are different, as a one-to-one map requires. In the coordinates of [[dihedral-groups]], with labels read modulo 6, this $r$ is the map $x \mapsto x + 1$ and this $s$ is the map $x \mapsto 1 - x$, the reflection that article calls $rs$; its mirror passes through the midpoints of two sides instead of through a corner. The script builds $f$ from these two maps and checks $f(gh) = f(g)f(h)$ for all 144 pairs.
+
+For a triangle the same construction gives a one-to-one homomorphism $D_3 \to S_3$ between two groups of 6 elements, so it is onto, and $D_3 \cong S_3$. For $n \ge 4$ the image is a proper subgroup of $S_n$, since $2n < n!$.
+
+**Problem 2.** Decide which of the groups $D_6$, $U(13)$ and $U(21)$ are isomorphic.
+
+No two of them are isomorphic.
+
+*Proof.* All three have order 12: $\lvert D_6 \rvert = 2 \cdot 6$, $\lvert U(13) \rvert = \varphi(13) = 12$, and $U(21) = \{1, 2, 4, 5, 8, 10, 11, 13, 16, 17, 19, 20\}$. So the order alone does not separate them, and we compare properties that an isomorphism preserves.
+
+$D_6$ is nonabelian, since $rs \neq sr$ in $D_n$ for $n \ge 3$ ([[dihedral-groups]]). $U(13)$ and $U(21)$ are abelian, because multiplication modulo $n$ is commutative. An isomorphism preserves being abelian, so $D_6$ is isomorphic to neither.
+
+$U(13)$ is cyclic. The powers of 2 modulo 13 are
+
+$$2, \; 4, \; 8, \; 3, \; 6, \; 12, \; 11, \; 9, \; 5, \; 10, \; 7, \; 1,$$
+
+so 2 has order 12 and generates the group.
+
+$U(21)$ is not cyclic. Modulo 21, $8^2 = 64 = 3 \cdot 21 + 1$, $13^2 = 169 = 8 \cdot 21 + 1$ and $20^2 = 400 = 19 \cdot 21 + 1$, so 8, 13 and 20 are three elements of order 2. A cyclic group of order 12 has exactly one subgroup of order 2 ([[subgroups-and-cyclic-groups]]), and every element of order 2 generates a subgroup of order 2, so a cyclic group of order 12 has exactly one element of order 2. An isomorphism preserves being cyclic, so $U(13)$ and $U(21)$ are not isomorphic. $\blacksquare$
+
+The script's count of the elements of each order shows the three groups apart at a glance:
+
+| Group | Abelian | Cyclic | Order 1 | Order 2 | Order 3 | Order 4 | Order 6 | Order 12 |
+|---|---|---|---|---|---|---|---|---|
+| $D_6$ | no | no | 1 | 7 | 2 | 0 | 2 | 0 |
+| $U(13)$ | yes | yes | 1 | 1 | 2 | 2 | 2 | 4 |
+| $U(21)$ | yes | no | 1 | 3 | 2 | 0 | 6 | 0 |
+
+**Problem 3.** Prove that $U(5)$ and $U(10)$ are isomorphic, and find all the isomorphisms between them.
+
+*Proof.* $U(5) = \{1, 2, 3, 4\}$ and $U(10) = \{1, 3, 7, 9\}$ both have order 4. Modulo 5 the powers of 2 are $2, 4, 8 = 3, 6 = 1$, so 2 has order 4 and $U(5) = \langle 2 \rangle$. Modulo 10 the powers of 3 are $3, 9, 27 = 7, 21 = 1$, so 3 has order 4 and $U(10) = \langle 3 \rangle$. Both groups are cyclic of order 4, so by the classification of cyclic groups each is isomorphic to $\mathbb{Z}_4$, by $[k] \mapsto 2^k$ and by $[k] \mapsto 3^k$. Isomorphism is an equivalence relation, so $U(5) \cong U(10)$. $\blacksquare$
+
+Composing the inverse of the first isomorphism with the second gives the explicit isomorphism $\theta(2^k) = 3^k$:
+
+| $a$ in $U(5)$ | $1 = 2^0$ | $2 = 2^1$ | $4 = 2^2$ | $3 = 2^3$ |
+|---|---|---|---|---|
+| $\theta(a)$ in $U(10)$ | 1 | 3 | 9 | 7 |
+
+For instance $\theta(2 \cdot 3) = \theta(1) = 1$, and $\theta(2)\theta(3) = 3 \cdot 7 = 21 = 1$ in $U(10)$.
+
+There are exactly two isomorphisms. An isomorphism $\theta$ sends the generator 2 to a generator of $U(10)$, and it is determined by that image, since $\theta(2^k) = \theta(2)^k$. The generators of $U(10) = \langle 3 \rangle$ are $3^1 = 3$ and $3^3 = 7$. So $\theta(2)$ is 3 or 7. The first choice is the map above. The second is $2^k \mapsto 7^k$, which sends $1, 2, 4, 3$ to $1, 7, 9, 3$; it is an isomorphism because 7 also has order 4. Its inverse is reduction modulo 5, $a \mapsto a \bmod 5$, which sends $1, 3, 7, 9$ to $1, 3, 2, 4$. The script tests all 24 bijections from $U(5)$ to $U(10)$ and finds these two.
 
 ## Where it leads
 
@@ -280,7 +349,7 @@ It is $r^{-3} = r^5$, the same turn the other way, and like $r^3$ it has order 8
 
 A homomorphism is a map with $f(ab) = f(a)f(b)$. That one condition forces it to respect identities, inverses and powers, and to shrink orders only to divisors. Its kernel records which elements it merges, and a trivial kernel means one-to-one. An isomorphism preserves every property stated through the operation. So order counts can prove that groups differ, but only an explicit map, such as $(i, j) \mapsto (-1)^i 3^j$, proves that $U(32) \cong \mathbb{Z}_2 \times \mathbb{Z}_8$. Every cyclic group is $\mathbb{Z}$ or some $\mathbb{Z}_n$.
 
-The opening showed $U(9)$ renamed as $\mathbb{Z}_6$. Can every group, however abstract, be renamed as a group of permutations? The next article, [[cayleys-theorem|Cayley's Theorem]], proves that it can.
+The opening showed $U(9)$ renamed as $\mathbb{Z}_6$. The next article, [[cayleys-theorem|Cayley's Theorem]], proves that every group, however abstract, can be renamed as a group of permutations.
 
 ## References
 
