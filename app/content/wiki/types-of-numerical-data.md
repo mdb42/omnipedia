@@ -54,7 +54,7 @@ The codes are names written as digits. The survey documentation notes that code 
 
 What survives such a relabeling is all that nominal data can say: which category each person is in, how many people are in each, and therefore which category is most common. The **mode**, the most frequent category, is non-Hispanic White (code 3).
 
-The mean of the codes, 3.509, describes nothing. Relabel the categories in order of size (3 becomes 1, 4 becomes 2, and so on), and the mean is 2.676 for exactly the same people. A statistic that changes when nothing about the people changes is a statistic of the labels, not of the data.
+The mean of the codes, 3.509, describes nothing. Relabel the categories in order of size (3 becomes 1, 4 becomes 2, 6 becomes 3, 1 becomes 4, 2 becomes 5 and 7 becomes 6), and the mean is 2.550 for exactly the same people. A statistic that changes when nothing about the people changes is a statistic of the labels, not of the data.
 
 **Example (one code changed).** Had the survey used code 70 instead of 7 for the last category, only the mean of the codes would change. Each of the 278 adults in that category would add 63 more to the sum of the codes, so the mean would rise by $63 \times 278/5247 = 3.338$, from 3.509 to 6.847, though nothing about the 278 people has changed. The counts, the shares and the mode belong to the categories, not to the digits that name them, and stay as they are.
 
@@ -142,11 +142,9 @@ Taking instead every gap equal to 1 except $g_m = G$, the difference is $-G\delt
 
 **Example (the two older groups).** For the adults aged 60 to 69 (A) and 70 and over (B), the differences $\delta_k$ are $-0.002$, $-0.046$, $-0.010$ and $+0.020$. The curves cross between "good or better" and "fair or better", so the proposition's second part applies, and the table shows both orders. The second worked problem below finds the exact code for "poor" at which the order changes.
 
-When one cumulative distribution lies entirely above another, the first group is said to be **stochastically smaller** (here, healthier), and every reasonable summary of an ordinal rating agrees on the comparison. When the distributions cross, the ordinal data alone do not say which group is better off. A mean of codes appears to settle the question only because the codes have quietly decided it.
+**Example (a common misstatement).** "The median is meaningful for ordinal data and the mean is not" is a common summary, and it is too blunt in both halves. The precise statement is the proposition. A comparison of two groups' mean codes is meaningful, in the sense that every order-preserving coding gives the same answer, exactly when one group's cumulative shares lie on or above the other's at every category. The first group is then said to be **stochastically smaller** (here, healthier). That holds for the younger and older adults. When the curves cross, as for the two older groups, the ordinal data alone do not say which group is better off, and a mean of codes appears to settle the question only because the codes have quietly decided it. The median has its own limit: all four groups in the table have the same median rating, "good", so it cannot separate even the younger adults from the older ones.
 
-**Example (a common misstatement).** "The median is meaningful for ordinal data and the mean is not" is a common summary, and it is too blunt in both halves. The precise statement is the proposition. A comparison of two groups' mean codes is meaningful, in the sense that every order-preserving coding gives the same answer, exactly when one group's cumulative shares lie on or above the other's at every category. That holds for the younger and older adults here. When the curves cross, as for the two older groups, the order of the means is a property of the coding. The median has its own limit: all four groups in the table have the same median rating, "good", so it cannot separate even the younger adults from the older ones.
-
-This is the sense in which the mean is not a statistic of ordinal data. It is also why the comparisons of ordinal outcomes in [[nonparametric-methods|Nonparametric Methods]] are built on ranks, which use the order and nothing else.
+This is also why the comparisons of ordinal outcomes in [[nonparametric-methods|Nonparametric Methods]] are built on ranks, which use the order and nothing else.
 
 ### Ordinal categories made from measurements
 
@@ -178,7 +176,7 @@ The proposition above showed that comparisons of ordinal data are safe when they
 
 Ranking a set of values replaces each by its position in order. Eight adults drawn from the survey (seed 3 in the script) have systolic pressures 120.0, 104.7, 124.0, 116.7, 117.3, 125.3, 118.7 and 134.0 mm Hg, rounded to one decimal. Their ranks, from smallest to largest, are 5, 1, 6, 2, 3, 7, 4 and 8. Tied values share the average of the positions they occupy (the **midrank**), so two values tied for third and fourth both get 3.5.
 
-Ranks are sometimes listed as a separate type of data. They are better thought of as a transformation that turns any data with an order into ordinal data of a standard form: whatever the original scale, the ranks of $n$ values without ties are the numbers 1 to $n$.
+**Example (a common misstatement).** "Ranked data" is often listed as a fifth type of data beside nominal, ordinal, discrete and continuous. Ranks are better thought of as a transformation that turns any data with an order into ordinal data of a standard form: whatever the original scale, the ranks of $n$ values without ties are the numbers 1 to $n$.
 
 That is their strength. A statistic computed from ranks is unaffected by:
 
@@ -257,18 +255,11 @@ Velleman and Wilkinson (1993) went further. They argued that the scale type of d
 
 The view this course takes follows from both. The type of a variable is a fact about how its values were produced and what they record. It should be the first thing an analysis establishes, because it decides which summaries and graphs describe the data faithfully and which inferential methods have their assumptions met.
 
-But the type does not by itself dictate the analysis.
-
-- The race codes cannot be averaged meaningfully for any question.
-- The health ratings can be averaged when the result is checked against a coding-free comparison, like the cumulative shares above.
-- A household count can be treated as continuous when its values are many.
-- Blood pressure can be cut into categories when the question is clinical.
-
-What matters is to know which assumption each summary adds, and to check whether the conclusion depends on it.
+But the type does not by itself dictate the analysis. What matters is to know which assumption each summary adds, and to check whether the conclusion depends on it.
 
 ## Worked problems
 
-The first problem is an exercise from the course text's chapter on descriptive statistics (Pagano, Gauvreau and Mattie, 2022), restated in our own words. The other three are posed on this article's NHANES data, and the script named under "In Python" checks every number in them.
+The first problem is an exercise from the course text's chapter on descriptive statistics (Pagano, Gauvreau and Mattie, 2022), restated in our own words. The other three are posed on this article's NHANES data, and the script named under "In Python" computes every number in them and asserts the ones quoted.
 
 **Problem 1 (classifying nine measurements).** *Classify each measurement as nominal, ordinal, discrete or continuous: (a) the number of suicides in the United States in a given year; (b) response to a treatment, recorded as no response, minor improvement, major improvement or complete recovery; (c) the concentration of lead in a sample of water; (d) political party affiliation; (e) the presence or absence of hepatitis C; (f) the length of time a cancer patient survives after diagnosis; (g) the number of previous miscarriages an expectant mother has had; (h) satisfaction with care during a hospital admission, recorded as poor, fair, good, very good or excellent; (i) the age of a child undergoing tonsillectomy.*
 
@@ -283,7 +274,7 @@ The first problem is an exercise from the course text's chapter on descriptive s
 
 **Problem 2 (the code at which the comparison reverses).** *Score the health ratings as 1, 2, 3 and 4 for excellent to fair and as $c > 4$ for poor. For which values of $c$ do the adults aged 60 to 69 have a worse (higher) mean than the adults aged 70 and over?*
 
-*Solution.* The answer is every $c$ below 6.93, and the order reverses above it. Take A as ages 60 to 69 and B as ages 70 and over. Their cumulative shares at the first four ratings are
+*Solution.* The answer is every $c$ with $4 < c < 6.931$. At $c = 6.931$ the two means are equal, and above it the order reverses. Take A as ages 60 to 69 and B as ages 70 and over. Their cumulative shares at the first four ratings are
 
 | | Excellent | Very good or better | Good or better | Fair or better |
 |---|---|---|---|---|

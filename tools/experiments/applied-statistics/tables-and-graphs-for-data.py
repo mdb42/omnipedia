@@ -151,14 +151,16 @@ assert round(zq, 4) == 0.6745 and round(2 * zq, 3) == 1.349 and round(4 * zq, 3)
 assert round(share_out, 4) == 0.0070 and round(share_out * N, 1) == 36.6
 # The density scale: areas sum to 1 for the unequal classes.
 dens = uc / N / np.diff(ue)
-assert abs((dens * np.diff(ue)).sum() - 1) < 1e-12
-# The correlation coefficient from its definition, and its invariance under changes of units.
+assert np.round(dens * 10, 4).tolist() == [0.0156, 0.1542, 0.2201, 0.2169, 0.1500, 0.0852, 0.0604, 0.0083]
+assert round(dens[0] * 30, 4) == 0.0467                       # area of the first bar = its share# The correlation coefficient from its definition, and its invariance under changes of units.
 ag = d.age.to_numpy(float)
 r_def = ((ag - ag.mean()) * (x - x.mean())).sum() / math.sqrt(((ag - ag.mean()) ** 2).sum()
                                                                * ((x - x.mean()) ** 2).sum())
 r_units = np.corrcoef(12 * ag, 0.133322 * x)[0, 1]
 print(f'  r from the definition {r_def:.4f}; with age in months and pressure in kPa {r_units:.4f}')
 assert abs(r_def - r) < 1e-12 and abs(r_units - r) < 1e-12 and round(r, 3) == 0.487
+# A reversed scale changes the sign of r and keeps its size.
+assert abs(np.corrcoef(100 - ag, x)[0, 1] + r) < 1e-12 and abs(np.corrcoef(100 - ag, -x)[0, 1] - r) < 1e-12
 # The truncated axis: the ratio of the visible bars equals the true ratio only at baseline 0.
 pmr, pwr = 0.5856, 0.5108
 assert round(pm, 4) == pmr and round(pw, 4) == pwr

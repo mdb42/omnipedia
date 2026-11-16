@@ -205,7 +205,7 @@ $$r = \frac{\sum_i (x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_i (x_i - \bar{x})^
 
 a number between $-1$ and 1. Its properties, and the least-squares line through a scatter plot, are developed in [[simple-linear-regression|Simple Linear Regression]], which is the home of the definition.
 
-**Example (a correlation is not a slope).** The value $r = 0.487$ does not mean that systolic pressure rises by about 0.487 mm Hg per year of age. The correlation coefficient has no units, and it does not change if age is measured in months or pressure in kilopascals. To see why, replace every $x_i$ by $a + b x_i$ with $b > 0$. The mean becomes $a + b\bar{x}$, so every deviation $x_i - \bar{x}$ is multiplied by $b$. The numerator of $r$ is multiplied by $b$, and so is the denominator, since $\sqrt{b^2} = b$. The same holds for a change of units in $y$. So $r$ measures how tightly the points cluster around a line, not how steep the line is. The steepness, in mm Hg per year, is the slope of the regression line.
+**Example (a correlation is not a slope).** The value $r = 0.487$ does not mean that systolic pressure rises by about 0.487 mm Hg per year of age. The correlation coefficient has no units, and it does not change if age is measured in months or pressure in kilopascals. To see why, replace every $x_i$ by $a + b x_i$ with $b > 0$. The mean becomes $a + b\bar{x}$, so every deviation $x_i - \bar{x}$ is multiplied by $b$. The numerator of $r$ is multiplied by $b$, and so is the denominator, since $\sqrt{b^2} = b$. The same holds for a change of units in $y$. If $b < 0$, as when a scale is reversed, the numerator is still multiplied by $b$ but the denominator by $\sqrt{b^2} = |b|$, so $r$ changes sign and keeps its size. In general, changing $x$ to $a + bx$ and $y$ to $c + dy$, with $b$ and $d$ not zero, multiplies $r$ by the sign of $bd$. So $r$ measures how tightly the points cluster around a line, not how steep the line is. The steepness, in mm Hg per year, is the slope of the regression line.
 
 The plot also shows a recording artifact. The dense column at 80 years is the 350 adults aged 80 and over, all recorded as 80. A regression of pressure on age that ignored this would treat a 95-year-old as 80.
 
@@ -250,7 +250,7 @@ Other common distortions follow the same logic:
 
 ## Worked problems
 
-The first problem is an exercise from the course text's chapter on descriptive statistics (Pagano, Gauvreau and Mattie, 2022), restated in our own words with its data. The other three are posed on this article's NHANES data. The script named under "In Python" checks every number.
+The first problem is an exercise from the course text's chapter on descriptive statistics (Pagano, Gauvreau and Mattie, 2022), restated in our own words with its data. The other three are posed on this article's NHANES data. The script named under "In Python" computes every number and asserts the main ones.
 
 **Problem 1 (serum cotinine in smokers and nonsmokers).** *In a study of risk factors for cardiovascular disease, serum cotinine, a metabolic product of nicotine, was measured in 1,539 people who reported that they smoked and 3,445 who reported that they did not. The frequencies were:*
 
@@ -287,7 +287,7 @@ The first problem is an exercise from the course text's chapter on descriptive s
 
 For example, $78/1539 = 0.0507$ and $3300/3445 = 0.9579$. Each column sums to 1.0000.
 
-(d) The nonsmokers' polygon is a single spike: 95.8% of them are in the lowest class, and every other class holds under 2.1%. Their distribution is concentrated near zero with a thin tail to the right. The smokers' polygon is low at the left and spread across the whole range. No class up to 299 ng/ml holds more than 14.3% of them, and 26.8% are at 300 or over. The middle smoker (half of 1,539 is 769.5, and the cumulative frequencies are 756 through 199 ng/ml and 976 through 249) is in the class 200–249, while the middle nonsmoker is in 0–13. The two distributions barely overlap: 77.1% of smokers are at 100 ng/ml or more, against 1.45% of nonsmokers.
+(d) The exercise in the text asks for the polygons to be constructed. They are described here and not drawn, because the last class, "300 and over", has no midpoint at which to plot a point, as explained below. The nonsmokers' polygon is a single spike: 95.8% of them are in the lowest class, and every other class holds under 2.1%. Their distribution is concentrated near zero with a thin tail to the right. The smokers' polygon is low at the left and spread across the whole range. No class up to 299 ng/ml holds more than 14.3% of them, and 26.8% are at 300 or over. The middle smoker (half of 1,539 is 769.5, and the cumulative frequencies are 756 through 199 ng/ml and 976 through 249) is in the class 200–249, while the middle nonsmoker is in 0–13. The two distributions barely overlap: 77.1% of smokers are at 100 ng/ml or more, against 1.45% of nonsmokers.
 
 Two features of the classes limit what a polygon of these relative frequencies can show, and both are the subject of the section on unequal classes. First, the classes are not equally wide: 0–13 spans 14 whole values and 14–49 spans 36, while the next five span 50 each. On the density scale, per 50 ng/ml, the smokers' first two heights are $0.0507 \times 50/14 = 0.1810$ and $0.0864 \times 50/36 = 0.1200$, against 0.0923 to 0.1429 for the five classes of width 50. So the smokers' low values are denser near zero than the raw relative frequency 0.0507 suggests. Second, the class "300 and over" has no upper limit, so it has no midpoint and no density. Its 26.8% can be reported but not drawn to scale.
 
@@ -310,11 +310,7 @@ NumPy's `histogram_bin_edges` returns the same two counts for these data. Compar
 
 **Problem 4 (choosing a baseline to exaggerate).** *The proportions with hypertension are 0.5856 for men and 0.5108 for women. At what baseline would the men's bar be drawn exactly twice as long as the women's? One and a half times as long?*
 
-*Solution.* A baseline of 0.4360 doubles the bar, and one of 0.3612 makes it one and a half times as long. With baseline $b$, the visible bars are $0.5856 - b$ and $0.5108 - b$. Setting their ratio to a chosen value $k > 1$:
-
-$$0.5856 - b = k\,(0.5108 - b) \quad\Longrightarrow\quad b = \frac{k \times 0.5108 - 0.5856}{k - 1}.$$
-
-For $k = 2$, $b = 1.0216 - 0.5856 = 0.4360$, and the bars are 0.1496 and 0.0748. For $k = 1.5$, $b = (0.7662 - 0.5856)/0.5 = 0.3612$. As $k$ decreases toward the true ratio $0.5856/0.5108 = 1.146$, the numerator $k \times 0.5108 - 0.5856$ falls to zero, so $b$ falls to zero: every baseline between 0 and 0.5108 produces some ratio above the true one, and any ratio above the true one can be produced. That is why the baseline of a bar chart is not a free choice.
+*Solution.* A baseline of 0.4360 doubles the bar, and one of 0.3612 makes it one and a half times as long. By the formula of the example on other baselines, the visible bars have ratio $k$ when $0.5856 - b = k\,(0.5108 - b)$, that is, when $b = (k \times 0.5108 - 0.5856)/(k - 1)$. For $k = 2$, $b = 1.0216 - 0.5856 = 0.4360$, and the bars are 0.1496 and 0.0748. For $k = 1.5$, $b = (0.7662 - 0.5856)/0.5 = 0.3612$. That is why the baseline of a bar chart is not a free choice.
 
 ## What we have learned
 

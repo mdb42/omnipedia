@@ -199,9 +199,9 @@ for _ in range(200):                                  # the criterion on random 
 # Proposition 1 at the median, and the shortcut formula.
 c = float(np.median(x))
 print(f'  Proposition 1 at c = {c}: {SS:.2f} + {n} x ({xbar:.4f} - {c})^2 = {SS + n * (xbar - c) ** 2:.2f}')
-assert abs(SS + n * (xbar - c) ** 2 - ((x - c) ** 2).sum()) < 1e-8
-assert round(SS + n * (xbar - c) ** 2, 2) == 6003.16 and round(n * (xbar - c) ** 2, 2) == 471.27
-assert abs((x ** 2).sum() - n * xbar ** 2 - SS) < 1e-8
+assert round(float(((x - c) ** 2).sum()), 2) == 6003.16 and round(SS, 2) == 5531.89   # each summed directly
+assert round(n * (xbar - c) ** 2, 2) == 471.27
+assert round(float((x ** 2).sum()), 2) == 181683.16 and round(n * xbar ** 2, 2) == 176151.27
 # Changes of units: y = a + b x for b > 0 and b < 0, with numpy's default quartiles.
 for a_, b_ in ((32.0, 1.8), (0.0, 0.133322), (5.0, -2.0)):
     yv = a_ + b_ * x
@@ -210,13 +210,40 @@ for a_, b_ in ((32.0, 1.8), (0.0, 0.133322), (5.0, -2.0)):
     qx, qy = np.percentile(x, [25, 75]), np.percentile(yv, [25, 75])
     want = a_ + b_ * (qx if b_ > 0 else qx[::-1])
     assert np.allclose(qy, want)
-zsc = (x - xbar) / math.sqrt(s2)
-assert abs(zsc.mean()) < 1e-12 and abs(zsc.std(ddof=1) - 1) < 1e-12
+# Quartiles under y = a + b x with b < 0: Q1(y) = a + b Q3(x) for the five methods of the article's
+# table, which share the symmetry h(1 - p) = n + 1 - h(p); two other numpy rules do not have it.
+for v in (x, x12):
+    qx_all, qy_all = quartiles(v), quartiles(5.0 - 2.0 * v)
+    for m_ in ('weibull', 'linear', 'median_unbiased', 'halves, median excluded',
+               'halves, median included (hinges)'):
+        assert np.allclose(qy_all[m_], (5.0 - 2.0 * qx_all[m_][1], 5.0 - 2.0 * qx_all[m_][0])), m_
+asym = []
+for m_ in ('closest_observation', 'interpolated_inverted_cdf'):
+    qx2 = np.percentile(x, [25, 75], method=m_)
+    qy2 = np.percentile(-x, [25, 75], method=m_)
+    asym.append(not np.allclose(qy2, -qx2[::-1]))
+print(f'  quartile rules without the symmetry on the eleven values (closest_observation, '
+      f'interpolated_inverted_cdf): {asym}')
+assert all(asym)
+mh_ = summ['men height']
+assert round((180 - pop.mean()) / pop.std(), 3) == 2.665 and round((190 - mh_['mean']) / mh_['sd'], 3) == 2.143
+assert round((185 - mh_['mean']) / mh_['sd'], 3) == 1.492
 # Chebyshev with s (divisor n - 1) on the eleven adults, k = 1.5.
 far = int((np.abs(dev) >= 1.5 * math.sqrt(s2)).sum())
 print(f'  Chebyshev, eleven adults, k = 1.5: 1.5 s = {1.5 * math.sqrt(s2):.2f}; values at least that far: {far}; '
       f'bound n/k^2 = {n / 1.5 ** 2:.2f}')
-assert far == 1 and far <= n / 1.5 ** 2
+assert far == 1 and round(1.5 * math.sqrt(s2), 2) == 35.28 and round(n / 1.5 ** 2, 2) == 4.89
+assert round((n - 1) / 1.5 ** 2, 2) == 4.44        # the sharper bound (n - 1)/k^2 on the count
+# The recording lattice: possible positions of a mean pressure inside a class of 10 mm Hg.
+lattice = sorted({round(2 * k_ / 3, 4) for k_ in range(15)} | {1.0, 3.0, 5.0, 7.0, 9.0})
+seen = sorted(set(np.round(pop % 10, 4).tolist()))
+print(f'  lattice positions in a class: {len(lattice)}, mean {np.mean(lattice):.3f}; observed positions {len(seen)}')
+assert len(lattice) == 20 and abs(np.mean(lattice) - 4.75) < 1e-4 and set(seen) <= set(lattice)
+off_ = pop - (np.floor(pop / 10) * 10 + 5)
+print(f'  value minus class midpoint: all {off_.mean():.3f}; from 140 up {off_[pop >= 140].mean():.3f}; '
+      f'below 140 {off_[pop < 140].mean():.3f}')
+assert round(off_.mean(), 2) == -0.32 and round(off_[pop >= 140].mean(), 2) == -0.83
+assert round(off_[pop < 140].mean(), 2) == -0.18 and abs(off_[pop < 140].mean()) < 0.25
 # Median by interpolation in the grouped table.
 cumf = np.cumsum(f)
 j = int(np.searchsorted(cumf, N / 2))
@@ -224,9 +251,10 @@ med_g = edges[j] + 10 * (N / 2 - cumf[j - 1]) / f[j]
 print(f'  grouped median: class from {edges[j]}, {cumf[j - 1]} below, {f[j]} in class: {med_g:.2f} '
       f'(exact {np.median(pop):.2f})')
 assert edges[j] == 120 and cumf[j - 1] == 2209 and f[j] == 1138 and round(med_g, 2) == 123.64
-# Positions used by quartile types 6 and 7 differ by 2p - 1.
-for p_ in (0.25, 0.75):
-    assert abs(p_ * (N + 1) - (1 + p_ * (N - 1)) - (2 * p_ - 1)) < 1e-9
+# Every quartile method of the table gives 112.0 and 136.67 on the 5,247 pressures.
+for k_, v_ in quartiles(pop).items():
+    if k_ != 'inverted_cdf':
+        assert (round(v_[0], 2), round(v_[1], 2)) == (112.0, 136.67), k_
 
 print('  Worked problems')
 # Problem 1: times to seizure, 13 children (exercise in the course text, chapter 2), months.
