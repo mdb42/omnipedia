@@ -243,3 +243,15 @@ print('  (a, b) with ax + by a well-defined homomorphism, [bijective, value at (
 assert homs == [(0, 0, False, 0), (0, 9, False, 9), (4, 0, False, 4), (4, 9, True, 1)]
 assert [a_ for a_ in range(12) if 3 * a_ % 12 == 0] == [0, 4, 8] and [b_ for b_ in range(12) if 4 * b_ % 12 == 0] == [0, 3, 6, 9]
 assert (8 * 8 % 12, 3 * 3 % 12, 6 * 6 % 12) == (4, 9, 0)
+
+# Added with the independent review.
+assert all((pow(a_, 12) - 1) % 45 == 0 for a_ in range(45) if gcd(a_, 45) == 1)
+for mods_ in ([3, 5, 7], [99, 100, 101], [4, 9, 5, 7]):
+    N_ = prod(mods_)
+    es = [(N_ // n_) * egcd(n_, N_ // n_)[2] % N_ for n_ in mods_]
+    assert all(es[i] * es[j] % N_ == (es[i] if i == j else 0) for i in range(len(es)) for j in range(len(es)))
+    assert all((N_ // n_) * egcd(n_, N_ // n_)[2] == 1 - n_ * egcd(n_, N_ // n_)[1] for n_ in mods_)
+assert all((36 * u_) % 45 == next(a_ for a_ in range(45) if (a_ % 5, a_ % 9) == (u_, 0)) for u_ in range(5))
+assert phi_(360) == phi_(72) * phi_(5) == phi_(8) * phi_(9) * phi_(5)
+assert [(16 * x + 9 * y) % 12 for x in range(3) for y in range(4)] == [f12((x, y)) for x in range(3) for y in range(4)]
+print('  review: e_i e_j = 0, e_i^2 = e_i, e_i = 1 - n_i s_i; u -> 36u is theta^-1(u, 0); phi(360) by induction; 16x + 9y = 4x + 9y: True')

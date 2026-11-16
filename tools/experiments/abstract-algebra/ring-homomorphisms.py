@@ -238,3 +238,24 @@ print('  [a + bx] -> a + bi from Z_3[x]/(x^2 + 1) to Z_3[i] respects x on all 81
 assert [y for y in range(13) if y * y % 13 == y] == [0, 1] and [y for y in range(13) if y * y % 13 == 1] == [1, 12]
 assert [u for u in Z3i if zmul(u, u) == u] == [(0, 0), (1, 0)]
 print('  y^2 = y has only 0, 1 and y^2 = 1 only +-1 in the fields Z_13 and Z_3[i]: True')
+
+# Added with the independent review.
+assert all(pow(y, k, 13) != 0 for y in range(1, 13) for k in range(1, 30))
+def height_list(h):
+    """Nonzero integer polynomials (a_0, ..., a_d), a_d != 0, with d + |a_0| + ... + |a_d| = h."""
+    out = []
+    for d in range(h):
+        for co in product(range(-h, h + 1), repeat=d + 1):
+            if co[-1] != 0 and d + sum(abs(c_) for c_ in co) == h:
+                out.append(co)
+    return out
+levels = [height_list(h) for h in range(1, 6)]
+flat = [q for lv in levels for q in lv]
+assert len(flat) == len(set(flat)) and all(lv for lv in levels)
+assert all(q in flat for q in [(1,), (-1,), (0, 1), (2,), (1, 1), (0, 0, 1), (-2, 1), (0, -1, 1)])
+print('  listing Z[x] by h = d + sum |a_i|: sizes for h = 1..5:', [len(lv) for lv in levels], '; no polynomial listed twice: True')
+assert add_order(I, madd, Z) == 2 and add_order((1, 0), lambda u, v: ((u[0] + v[0]) % 3, (u[1] + v[1]) % 3), (0, 0)) == 3
+sc = lambda k, X: X if k % 2 else Z
+assert all(mmul(f[(a, b)], f[(c, d)]) == madd(madd(sc(a * c, I), sc(a * d + b * c, A)), sc(b * d, madd(A, I)))
+           for a, b, c, d in product(range(2), repeat=4))
+print('  (aI + bA)(cI + dA) = acI + (ad + bc)A + bd(A + I) on all 16 pairs; least n with n*1 = 0 is 2 and 3: True')
