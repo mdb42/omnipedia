@@ -9,7 +9,7 @@ The integers modulo $n$ were built by adding congruence classes through their re
 
 $$(aH)(bH) = abH.$$
 
-Does this rule make sense for every subgroup?
+Does this rule make sense for every subgroup? It does not: it works for some subgroups and fails for others.
 
 Sometimes it works. In the stop sign's group [[dihedral-groups|$D_8$]], take the rotation subgroup $\langle r \rangle$. Its two cosets are the rotations and the reflections. The rule says that a rotation times a rotation is a rotation, a rotation times a reflection is a reflection, and a reflection times a reflection is a rotation. All three are true whichever rotations and reflections are chosen, so the cosets multiply like the two elements of $\{1, -1\}$.
 
@@ -23,7 +23,7 @@ This is the second article of [[cosets-and-quotient-groups|Cosets, Normal Subgro
 
 ## Normal subgroups
 
-What property of $\langle r \rangle$ made its left and right cosets agree? For elements $g$ and $x$ of a group $G$, the element $gxg^{-1}$ is the **conjugate** of $x$ by $g$. Conjugation by a fixed $g$ is an automorphism of $G$ ([[group-homomorphisms]]), so it carries each subgroup $H$ to a subgroup $gHg^{-1} = \{ ghg^{-1} : h \in H \}$ of the same order. In the [[symmetric-groups|symmetric groups]] conjugation renames the objects being permuted, and on the [[rubiks-cube-group|cube]] it does the work of a move on other pieces.
+The property of $\langle r \rangle$ that makes its left and right cosets agree is closure under conjugation. For elements $g$ and $x$ of a group $G$, the element $gxg^{-1}$ is the **conjugate** of $x$ by $g$. Conjugation by a fixed $g$ is an automorphism of $G$ ([[group-homomorphisms]]). Restricted to a subgroup $H$, it is a one-to-one homomorphism from $H$ into $G$, and the image of a homomorphism is a subgroup. So $gHg^{-1} = \{ ghg^{-1} : h \in H \}$ is a subgroup of $G$ with as many elements as $H$. In the [[symmetric-groups|symmetric groups]] conjugation renames the objects being permuted, and on the [[rubiks-cube-group|cube]] it does the work of a move on other pieces.
 
 **Definition.** A subgroup $N$ of a group $G$ is **normal**, written $N \trianglelefteq G$, if $gng^{-1} \in N$ for every $g \in G$ and every $n \in N$; that is, if $gNg^{-1} \subseteq N$ for every $g \in G$.
 
@@ -37,7 +37,7 @@ The course text defines a normal subgroup by the condition $Na = aN$ for every $
 
 *Proof.* (1) implies (2). Let $g \in G$; one inclusion is (1). For the other, let $n \in N$. Applying (1) to the element $g^{-1}$ gives $g^{-1} n g \in N$, and then $n = g(g^{-1}ng)g^{-1}$ is an element of $gNg^{-1}$.
 
-(2) implies (3). Let $n \in N$. By (2), $gng^{-1} = n'$ for some $n' \in N$, and then $gn = n'g \in Ng$; so $gN \subseteq Ng$. Applying (2) to $g^{-1}$ in the same way, $g^{-1}ng = n''$ for some $n'' \in N$, so $ng = gn'' \in gN$; so $Ng \subseteq gN$.
+(2) implies (3). Let $n \in N$. By (2), $gng^{-1} = n'$ for some $n' \in N$, and then $gn = n'g \in Ng$; so $gN \subseteq Ng$. Statement (2) for the element $g^{-1}$, whose inverse is $g$, reads $g^{-1}Ng = N$. So $g^{-1}ng = n''$ for some $n'' \in N$, so $ng = gn'' \in gN$; so $Ng \subseteq gN$.
 
 (3) implies (1). Let $n \in N$. Then $gn \in gN = Ng$, so $gn = n'g$ for some $n' \in N$, and $gng^{-1} = n' \in N$. $\blacksquare$
 
@@ -45,7 +45,7 @@ This is the course text's Theorem 8.11 and Judson's Theorem 10.1.3. A common mis
 
 ### Examples
 
-**Abelian groups.** In an abelian group $gng^{-1} = n$, so every subgroup is normal. All nine subgroups of $\mathbb{Z}_{36}$, all subgroups of $U(n)$ and every $n\mathbb{Z}$ in $\mathbb{Z}$ are normal. In every group, $\{e\}$ and $G$ are normal.
+**Abelian groups.** In an abelian group $gng^{-1} = n$, so every subgroup is normal. All nine subgroups of $\mathbb{Z}_{36}$, all subgroups of $U(n)$ and every $n\mathbb{Z}$ in $\mathbb{Z}$ are normal. In every group, $\{e\}$ and $G$ are normal: $geg^{-1} = e$, and every conjugate of an element of $G$ is an element of $G$.
 
 **Kernels.** If $f: G \to K$ is a homomorphism, its kernel is normal: for $k$ in the kernel, $f(gkg^{-1}) = f(g)\,e\,f(g)^{-1} = e$. This was observed in [[group-homomorphisms]], and it is the course text's Theorem 8.16. Three kernels met earlier are therefore normal:
 
@@ -61,43 +61,43 @@ The last has a direct meaning. If $M$ leaves the corners in place, then so does 
 
 The idea: with only two cosets on each side, the coset other than $N$ must be everything outside $N$, on the left and on the right alike.
 
-*Proof.* Let $[G : N] = 2$ and $g \in G$. If $g \in N$, then $gN = N = Ng$. If $g \notin N$, then $gN \neq N$, and since the two left cosets $N$ and $gN$ cover $G$ without overlap, $gN$ is the complement $G \setminus N$. The same argument with right cosets gives $Ng = G \setminus N$. So $gN = Ng$ for every $g$, and $N$ is normal by the theorem. $\blacksquare$
+*Proof.* Let $[G : N] = 2$ and $g \in G$. If $g \in N$, then $gN = N = Ng$. If $g \notin N$, then $gN \neq N$, because $g = ge$ lies in $gN$ and not in $N$. Since the two left cosets $N$ and $gN$ cover $G$ without overlap, $gN$ is the complement $G \setminus N$. On the right, $N$ also has exactly two right cosets, because a subgroup has as many right cosets as left cosets ([[lagranges-theorem]]). The right coset $Ng$ contains $g = eg$, which is not in $N$, so $Ng \neq N$. The two right cosets $N$ and $Ng$ cover $G$ without overlap, so $Ng$ is the complement $G \setminus N$ as well. So $gN = Ng$ for every $g$, and $N$ is normal by the theorem. $\blacksquare$
 
 So in a group of order 16 every subgroup of order 8 is normal, without a single conjugate being computed. In $D_8$ these are the rotations $\langle r \rangle$ and the two subgroups $\langle r^2, s \rangle$ and $\langle r^2, rs \rangle$. The script checks all three, and confirms that $A_4$, of index 2 in $S_4$, is normal as well. The same reasoning applies to $A_n$ in $S_n$, half of $S_n$ ([[symmetric-groups]]).
 
 ### Checking generators is enough
 
-Must a test of normality conjugate by every element of $G$? Conjugating by a generating set suffices.
+Must a test of normality conjugate by every element of $G$? In a finite group, conjugating by a generating set suffices.
 
 **Proposition.** Let $N$ be a subgroup of a finite group $G$, and let $S$ be a set of generators of $G$. If $sNs^{-1} \subseteq N$ for every $s \in S$, then $N$ is normal.
 
 The idea: the elements that conjugate $N$ into itself are closed under products, so they form a subgroup, and a subgroup that contains the generators is all of $G$.
 
-*Proof.* Let $T$ be the set of elements $g \in G$ with $gNg^{-1} \subseteq N$. It is closed under products: if $g, h \in T$, then $(gh)N(gh)^{-1} = g(hNh^{-1})g^{-1} \subseteq gNg^{-1} \subseteq N$. Since $G$ is finite, $T$ is a nonempty finite subset closed under products, hence a subgroup by the [[subgroups-and-cyclic-groups|finite subgroup test]]. It contains $S$ by hypothesis, so it contains the subgroup generated by $S$, which is $G$. $\blacksquare$
+*Proof.* Let $T$ be the set of elements $g \in G$ with $gNg^{-1} \subseteq N$. It is closed under products: if $g, h \in T$, then $(gh)N(gh)^{-1} = g(hNh^{-1})g^{-1} \subseteq gNg^{-1} \subseteq N$. It contains $e$, since $eNe^{-1} = N$. Since $G$ is finite, $T$ is a nonempty finite subset closed under products, hence a subgroup by the [[subgroups-and-cyclic-groups|finite subgroup test]]. It contains $S$ by hypothesis, so it contains the subgroup generated by $S$, which is $G$. $\blacksquare$
 
-Without finiteness the same proof works if the hypothesis is required for the inverses of the generators too. For $D_8 = \langle r, s \rangle$ the two conjugations are
+Without finiteness the conclusion still holds if the hypothesis is required for the inverses of the generators too. Then the set $T$ of the proof contains every element of $S$ and the inverse of each. It contains $e$ and is closed under products, as the proof showed. Every element of $G = \langle S \rangle$ is a finite product of elements of $S$ and their inverses ([[subgroups-and-cyclic-groups]]), so it lies in $T$, and $N$ is normal.
 
-$$r \, r^a \, r^{-1} = r^a, \qquad s \, r^a \, s^{-1} = r^{-a},$$
+For $D_8 = \langle r, s \rangle$ the two conjugations are
 
-so conjugation by either generator carries every rotation to a rotation in the same cyclic subgroup. (The subgroup $\langle r^d \rangle$ contains $r^{-a}$ whenever it contains $r^a$.) Hence each rotation subgroup $\langle r \rangle$, $\langle r^2 \rangle$, $\langle r^4 \rangle$ is normal in $D_8$. The script confirms this, and checks that for all 19 subgroups of $D_8$ the test with $r$ and $s$ alone gives the same answer as conjugating by all sixteen elements.
+$$r \, r^a \, r^{-1} = r^a, \qquad s \, r^a \, s^{-1} = r^{-a}\, s \, s^{-1} = r^{-a},$$
+
+by the relation $s r^a = r^{-a} s$. So conjugation by either generator carries every rotation to a rotation in the same cyclic subgroup. (The subgroup $\langle r^d \rangle$ contains $r^{-a}$ whenever it contains $r^a$.) Hence each rotation subgroup $\langle r \rangle$, $\langle r^2 \rangle$, $\langle r^4 \rangle$ is normal in $D_8$. The script confirms this, and checks that for all 19 subgroups of $D_8$ the test with $r$ and $s$ alone gives the same answer as conjugating by all sixteen elements.
 
 ### Subgroups that are not normal
 
 How is a subgroup shown not to be normal? A single conjugate that leaves the subgroup is enough. A single conjugate that stays inside proves nothing.
 
-**In $D_8$.** For $H = \langle r^4, s \rangle$, conjugation by $r$ sends a reflection $r^a s$ to $r^{a+2}s$, turning its mirror line through 45 degrees ([[group-homomorphisms]]). So $r s r^{-1} = r^2 s$, which is not in $H$, and $rHr^{-1} = \{1, r^4, r^2 s, r^6 s\}$ is a different subgroup. This is the subgroup whose left and right cosets differ in the [[lagranges-theorem|previous article's figure]].
+**In $D_8$.** For $H = \langle r^4, s \rangle$, conjugation by $r$ sends a reflection $r^a s$ to $r^{a+2}s$, turning its mirror line through 45 degrees ([[group-homomorphisms]]). The computation is $r \cdot r^a s \cdot r^{-1} = r^{a+1} \, s r^{-1} = r^{a+1} \, r s = r^{a+2} s$, by the relation $s r^{-1} = r s$. So $r s r^{-1} = r^2 s$, which is not in $H$. The four conjugates are $r 1 r^{-1} = 1$, $r r^4 r^{-1} = r^4$, $r s r^{-1} = r^2 s$ and $r (r^4 s) r^{-1} = r^6 s$, so $rHr^{-1} = \{1, r^4, r^2 s, r^6 s\}$ is a different subgroup. This is the subgroup whose left and right cosets differ in the [[lagranges-theorem|previous article's figure]].
 
 **In $S_8$.** Let $\sigma = (1\;5\;2\;8)(3\;6\;7)$, the running example of [[symmetric-groups]], with the cyclic subgroup $\langle \sigma \rangle$ of order 12. Conjugating by a permutation renames the objects in the cycles. Conjugating by $(1\;2)$ gives $(1\;8\;2\;5)(3\;6\;7)$, which the script finds is $\sigma^7$, inside $\langle \sigma \rangle$.
 
-**Check your understanding.** Does that conjugate show that $\langle \sigma \rangle$ is normal in $S_8$?
-
-No. Normality needs every conjugate inside, and one conjugate inside settles nothing. Conjugating by $(1\;3)$ gives $(1\;6\;7)(2\;8\;3\;5)$, which sends 3 to 5. Every power of $\sigma$ sends 3 into the cycle $\{3, 6, 7\}$, so this conjugate lies outside, and $\langle \sigma \rangle$ is not normal.
+**Example (one conjugate inside proves nothing).** That conjugate does not show that $\langle \sigma \rangle$ is normal in $S_8$, and in fact it is not normal. Normality needs every conjugate inside, and one conjugate inside settles nothing. Conjugating $\sigma$ by $(1\;3)$ gives $(1\;6\;7)(2\;8\;3\;5)$, which sends 3 to 5. Every power of $\sigma$ sends 3 into the cycle $\{3, 6, 7\}$, so this conjugate lies outside, and $\langle \sigma \rangle$ is not normal.
 
 **On the cube.** The 16 moves of the subgroup $\langle U, D \rangle$ turn only the top and bottom layers. The conjugate $R\,U\,R'$ of $U$ moves the two stickers of the front-right edge, which lies in the middle layer, so the script confirms that it is not in $\langle U, D \rangle$, and this subgroup is not normal in the cube group.
 
 ## Multiplying cosets
 
-Back to the question of the opening: for which subgroups does the rule $(aN)(bN) = abN$ make sense?
+Back to the rule $(aN)(bN) = abN$ of the opening. The next theorem says exactly which subgroups it makes sense for.
 
 **Theorem.** Let $N$ be a subgroup of $G$. The rule $(aN)(bN) = abN$ is well defined, meaning that $aN = a'N$ and $bN = b'N$ always imply $abN = a'b'N$, if and only if $N$ is normal.
 
@@ -107,7 +107,7 @@ Here is the plan of the proof. For normal $N$, a change of representative adds a
 
 $$a'b' = a\,n_1\,b\,n_2 = ab\,(b^{-1}n_1 b)\,n_2.$$
 
-The element $b^{-1}n_1 b$ is a conjugate of $n_1$ (by $b^{-1}$), so it lies in $N$, and so does its product with $n_2$. Hence $a'b' \in abN$, and $a'b'N = abN$ by the [[lagranges-theorem|coset test]].
+The element $b^{-1}n_1 b$ is a conjugate of $n_1$ (by $b^{-1}$), so it lies in $N$ because $N$ is normal. This is the only step of the proof that uses normality: it moves the factor $n_1$ past $b$. The product $(b^{-1}n_1 b)\,n_2$ is then in $N$ as well. Hence $a'b' \in abN$, and $a'b'N = abN$ by the [[lagranges-theorem|coset test]].
 
 Conversely, suppose the rule is well defined, and let $g \in G$ and $n \in N$. Since $nN = N = eN$, the rule gives the same coset for the products $(nN)(g^{-1}N)$ and $(eN)(g^{-1}N)$, that is, $ng^{-1}N = g^{-1}N$. By the coset test, $(g^{-1})^{-1} n g^{-1} = gng^{-1}$ lies in $N$. So $N$ is normal. $\blacksquare$
 
@@ -117,13 +117,20 @@ The course text proves the first half as Theorem 8.12, in the language of congru
 
 For a normal subgroup the coset $abN$ is also the product of the two cosets as sets: every product $xy$ with $x \in aN$ and $y \in bN$ lies in $abN$, by the computation in the proof, and every element $abn$ of $abN$ is such a product, $a \cdot bn$.
 
-**Check your understanding.** In the right panel, take every $x$ in $H$ and every $y$ in $rH$. How many different products $xy$ are there, and which cosets do they fill?
+**Example (the products of two cosets of a subgroup that is not normal).** For $H = \langle r^4, s \rangle$, the right panel of the figure, the sixteen products $xy$ with $x \in H$ and $y \in rH$ take eight different values, which fill the two left cosets $rH$ and $r^3 H$. Each row of the table multiplies one $x$ by the four elements of $rH = \{r, r^5, rs, r^5 s\}$, using $s r^a = r^{-a} s$ and $s^2 = 1$:
 
-Eight, filling the two cosets $rH$ and $r^3 H$, as the script confirms. The opening found one product in each: $1 \cdot r$ in $rH$ and $s \cdot r$ in $r^3 H$. For a normal subgroup the products of two cosets would fill exactly one coset.
+| $x$ | $x \cdot r$ | $x \cdot r^5$ | $x \cdot rs$ | $x \cdot r^5 s$ |
+|---|---|---|---|---|
+| $1$ | $r$ | $r^5$ | $rs$ | $r^5 s$ |
+| $r^4$ | $r^5$ | $r$ | $r^5 s$ | $rs$ |
+| $s$ | $r^7 s$ | $r^3 s$ | $r^7$ | $r^3$ |
+| $r^4 s$ | $r^3 s$ | $r^7 s$ | $r^3$ | $r^7$ |
+
+The first two rows fill $rH$, and the last two fill $r^3 H = \{r^3, r^7, r^3 s, r^7 s\}$, as the script confirms. The opening found one product in each: $1 \cdot r$ in $rH$ and $s \cdot r$ in $r^3 H$. So the coset $H$, under its names $1H$ and $r^4 H$, gives products in $rH$, and under its names $sH$ and $r^4 s H$ it gives products in $r^3 H$. No single left coset can be called the product of $H$ and $rH$. For a normal subgroup the products of two cosets fill exactly one coset, as shown above.
 
 ## The quotient group
 
-When $N$ is normal, the cosets can be multiplied. Do they form a group?
+When $N$ is normal, the cosets can be multiplied, and they form a group.
 
 **Theorem.** Let $N$ be a normal subgroup of $G$, and let $G/N$ be the set of left cosets of $N$. With the operation $(aN)(bN) = abN$, $G/N$ is a group. Its identity is $N = eN$, and the inverse of $aN$ is $a^{-1}N$. If $G$ is finite, then $\lvert G/N \rvert = [G : N] = \lvert G \rvert / \lvert N \rvert$. If $G$ is abelian, so is $G/N$.
 
@@ -133,9 +140,9 @@ The idea: each group axiom for cosets is the same axiom in $G$, read through rep
 
 $$\big((aN)(bN)\big)(cN) = (ab)c\,N = a(bc)\,N = (aN)\big((bN)(cN)\big).$$
 
-$(eN)(aN) = aN = (aN)(eN)$, and $(aN)(a^{-1}N) = eN = (a^{-1}N)(aN)$. The number of cosets is the index, which is $\lvert G \rvert / \lvert N \rvert$ by [[lagranges-theorem|Lagrange's theorem]]. If $ab = ba$ for all $a, b$, then $abN = baN$. $\blacksquare$
+The coset $eN$ is an identity: $(eN)(aN) = eaN = aN = aeN = (aN)(eN)$. The coset $a^{-1}N$ is an inverse of $aN$: $(aN)(a^{-1}N) = aa^{-1}N = eN = a^{-1}aN = (a^{-1}N)(aN)$. The number of cosets is the index, which is $\lvert G \rvert / \lvert N \rvert$ by [[lagranges-theorem|Lagrange's theorem]]. If $ab = ba$ for all $a, b$, then $(aN)(bN) = abN = baN = (bN)(aN)$. $\blacksquare$
 
-$G/N$ is the **quotient group**, or **factor group**, of $G$ by $N$, read "$G$ mod $N$". This is the course text's Theorem 8.13 and Judson's Theorem 10.1.4. Computing in $G/N$ means computing in $G$ and then ignoring factors that lie in $N$: two elements of $G$ become equal in $G/N$ when they differ by a factor from $N$. In particular a power $(aN)^k = a^k N$ is the identity of $G/N$ exactly when $a^k \in N$.
+$G/N$ is the **quotient group**, or **factor group**, of $G$ by $N$, read "$G$ mod $N$". This is the course text's Theorem 8.13 and Judson's Theorem 10.1.4. Computing in $G/N$ means computing in $G$ and then ignoring factors that lie in $N$: two elements of $G$ become equal in $G/N$ when they differ by a factor from $N$. In particular $(aN)^k = a^k N$ for every $k \ge 1$, by applying the rule $k - 1$ times, so the power $(aN)^k$ is the identity of $G/N$ exactly when $a^k \in N$.
 
 A quotient group is not a subgroup of $G$. Its elements are subsets of $G$, and its identity is the whole of $N$. In $D_8/\langle r \rangle$, the eight rotations together are one element. What connects $G/N$ back to $G$ is a homomorphism.
 
@@ -149,11 +156,11 @@ $\pi$ is the **natural homomorphism** (the course text's Theorem 8.18). With the
 
 ## Examples of quotient groups
 
-Which quotient groups has the course already met without the name?
+The course has already met several quotient groups without the name.
 
 **The integers modulo $n$.** In the additive group $\mathbb{Z}$, the subgroup $n\mathbb{Z}$ is normal, and its cosets $a + n\mathbb{Z}$ are the congruence classes $[a]$. The quotient operation $(a + n\mathbb{Z}) + (b + n\mathbb{Z}) = (a + b) + n\mathbb{Z}$ is the addition of [[modular-arithmetic|$\mathbb{Z}_n$]]. So $\mathbb{Z}/n\mathbb{Z}$ is $\mathbb{Z}_n$, and the course's first construction of a new number system was the first quotient group. The natural homomorphism is reduction modulo $n$.
 
-**Even and odd permutations.** $S_n/A_n$ has two elements, $A_n$ and the coset $(1\;2)A_n$ of odd permutations, each with $n!/2$ elements. The script checks $n = 4$ and $n = 5$. Its table is the familiar parity rule:
+**Even and odd permutations.** For $n \ge 2$, $A_n$ has $n!/2$ elements ([[symmetric-groups]]), so its index in $S_n$ is 2, and $S_n/A_n$ has two elements. They are $A_n$ and the coset $(1\;2)A_n$, which is the complement of $A_n$, the set of odd permutations. Each has $n!/2$ elements. The script checks $n = 4$ and $n = 5$. Its table is the familiar parity rule:
 
 | | even | odd |
 |---|---|---|
@@ -174,13 +181,11 @@ The script checks this for all six quarter turns. A 4-cycle is odd, and five odd
 
 The kernel $G^{+}$ of this sign, the moves that permute the stickers evenly, is a normal subgroup of index 2, of order
 
-$$\frac{43{,}252{,}003{,}274{,}489{,}856{,}000}{2} = 21{,}626{,}001{,}637{,}244{,}928{,}000,$$
+$$\frac{43{,}252{,}003{,}274{,}489{,}856{,}000}{2} = 21{,}626{,}001{,}637{,}244{,}928{,}000.$$
 
 The quotient $G/G^{+}$ has two elements: the positions reachable with an even number of quarter turns and those reachable with an odd number. That makes a fact about every sequence of moves: **no position can be reached both by an even number of quarter turns and by an odd number**, because the parity of the count is the sign of the resulting permutation of the stickers, which depends only on the position. The commutator $R\,U\,R'\,U'$ (4 quarter turns) and the move $R\,U2\,D'\,B\,D'$ (6) lie in $G^{+}$; $R\,U2$ (3) does not.
 
-**Check your understanding.** A cube is scrambled with 25 quarter turns. Could some sequence of exactly 30 quarter turns solve it?
-
-No. A solving sequence is a move $Y$ with $XY = e$, where $X$ is the scramble, so $Y = X^{-1}$ has the sign of $X$, which is $(-1)^{25} = -1$. A sequence of 30 quarter turns has sign $+1$. Every solution of this scramble uses an odd number of quarter turns. The script confirms the sign $-1$ for one fixed scramble of 25 quarter turns and for its inverse.
+**Example (a scramble of 25 quarter turns).** A cube scrambled with 25 quarter turns cannot be solved by any sequence of exactly 30 quarter turns. A solving sequence is a move $Y$ with $XY = e$, where $X$ is the scramble, so $Y = X^{-1}$ has the sign of $X$, which is $(-1)^{25} = -1$. A sequence of 30 quarter turns has sign $+1$. Every solution of this scramble uses an odd number of quarter turns. The script confirms the sign $-1$ for one fixed scramble of 25 quarter turns and for its inverse.
 
 The script also finds that each quarter turn permutes the eight corner cubies by a single 4-cycle, an odd permutation. Two homomorphisms that agree on a set of generators agree everywhere ([[group-homomorphisms]]), so the sign of the sticker permutation equals the sign of the corner permutation for every move, and $G^{+}$ consists of the moves that permute the corners evenly. By the first invariant of the [[rubiks-cube-group|cube article]], these are also the moves that permute the edges evenly.
 
@@ -198,13 +203,13 @@ The construction is the one that produced [[quotient-rings|quotient rings]], wit
 | natural map | $a \mapsto a + I$, kernel $I$ | $a \mapsto aN$, kernel $N$ |
 | kernels are | ideals | normal subgroups |
 
-**Check your understanding.** The course's work on rings never asked whether an ideal was "normal." Why not, and what did it ask instead?
-
-The additive group of a ring is abelian, so every additive subgroup is normal, and the cosets $a + I$ can always be added. The absorption condition on an ideal is what makes their products well defined. In a group the single operation is usually not commutative, and conjugation takes over the part of absorption. The two proofs split the same way: well-definedness forces the condition, and the condition makes the quotient a structure of the same kind.
+**Example (why ideals were never called normal).** The course's work on rings never asked whether an ideal was "normal," because for the addition of a ring the answer is always yes. The additive group of a ring is abelian, so every additive subgroup is normal, and the cosets $a + I$ can always be added. What that work asked for instead was absorption: the absorption condition on an ideal is what makes the products of cosets well defined. In a group the single operation is usually not commutative, and conjugation takes over the part of absorption. The two proofs split the same way: well-definedness forces the condition, and the condition makes the quotient a structure of the same kind.
 
 ## Simple groups
 
-Can every group be divided by some normal subgroup? A group $G \neq \{e\}$ whose only normal subgroups are $\{e\}$ and $G$ is **simple**. It has no proper quotients other than the trivial one, so it cannot be broken into smaller pieces by this construction. Groups of prime order are simple, since by Lagrange's theorem they have no other subgroups at all. These are the only simple abelian groups (the course text, Theorem 8.25).
+Some groups cannot be divided by any normal subgroup other than the two that every group has. A group $G \neq \{e\}$ whose only normal subgroups are $\{e\}$ and $G$ is **simple**. It has no proper quotients other than the trivial one, so it cannot be broken into smaller pieces by this construction. Groups of prime order are simple, since by Lagrange's theorem they have no other subgroups at all. These are the only simple abelian groups (the course text, Theorem 8.25).
+
+*Proof that a simple abelian group has prime order.* Let $G$ be abelian and simple. Every subgroup of an abelian group is normal, so the only subgroups of $G$ are $\{e\}$ and $G$. Pick $a \neq e$ in $G$. The cyclic subgroup $\langle a \rangle$ is not $\{e\}$, so $\langle a \rangle = G$. Suppose $a$ had infinite order. Then $a^2 \neq e$, so $\langle a^2 \rangle \neq \{e\}$. And $a \notin \langle a^2 \rangle$, because $a = a^{2k}$ would make two different powers of $a$ equal, which cannot happen for an element of infinite order ([[basic-properties-of-groups]]). So $\langle a^2 \rangle$ would be a third subgroup, which is impossible. Hence $a$ has finite order $n$, with $n \ge 2$, and $\lvert G \rvert = n$. If $n = dm$ with $1 < d < n$, then $a^d$ has order $n/\gcd(n, d) = n/d = m$ ([[basic-properties-of-groups]]), and $\langle a^d \rangle$ would be a subgroup of order $m$ with $1 < m < n$, again a third subgroup. So $n$ has no divisor strictly between 1 and $n$, and $n$ is prime. $\blacksquare$
 
 Nonabelian simple groups are rarer. The course text (§8.5) and Judson (2026, Theorem 10.2.4) prove that the alternating group $A_n$ is simple for every $n \ge 5$, so $A_5$, of order 60, cannot be divided by any normal subgroup, although it has many subgroups. Ruffini and Abel found that the general equation of degree 5 cannot be solved by a formula in radicals, and Galois explained which equations can be solved through their groups of permutations of the roots. In that theory the simplicity of $A_5$ is what makes $S_5$ fail the test (Judson, 2026, Chapter 23 and §23.3).
 
@@ -217,7 +222,7 @@ Nonabelian simple groups are rarer. The course text (§8.5) and Judson (2026, Th
 
 Cosets can be multiplied through representatives exactly when the subgroup is normal, closed under conjugation. They then form the quotient group $G/N$, and the natural map $a \mapsto aN$ is a homomorphism with kernel $N$, so the normal subgroups are exactly the kernels. The rotations in $D_8$, $A_n$ in $S_n$ and the even moves of the cube are kernels of a sign.
 
-Each of those quotients was recognized by hand, by matching its two cosets with $1$ and $-1$. Is there a general way to tell which group a quotient is? The next article, [[first-isomorphism-theorem-for-groups|The First Isomorphism Theorem for Groups]], gives one.
+Each of those quotients was recognized by hand, by matching its two cosets with $1$ and $-1$. The next article, [[first-isomorphism-theorem-for-groups|The First Isomorphism Theorem for Groups]], gives a general way to tell which group a quotient is: find a homomorphism with the given kernel, and the quotient is isomorphic to its image.
 
 ## References
 

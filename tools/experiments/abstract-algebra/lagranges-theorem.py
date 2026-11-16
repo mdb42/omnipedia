@@ -170,3 +170,115 @@ H_rok = 19508428800
 print('  Rokicki subgroup order', f'{H_rok:,}', '= 8! 8! 4!/2:', H_rok == factorial(8) ** 2 * factorial(4) // 2,
       ' index', f'{order_G // H_rok:,}', ' divides:', order_G % H_rok == 0)
 print('  |G| factorization 2^27 3^14 5^3 7^2 11:', order_G == 2 ** 27 * 3 ** 14 * 5 ** 3 * 7 ** 2 * 11)
+
+
+print('\n== Worked problems (reference pass, Nov 2026)')
+from itertools import combinations  # noqa: E402
+from groupkit import cycle_list  # noqa: E402
+
+# --- body: the rotation subgroup has exactly two left cosets, and the right cosets are the same two sets
+assert len(left_cosets(D8, Rot)) == 2 and set(left_cosets(D8, Rot)) == set(right_cosets(D8, Rot))
+# --- body: the row of r in the table of cosets of H = <r^4, s>
+assert {D8.mul(r, h) for h in H} == {R(1), R(5), RS(1), RS(5)}
+assert {D8.mul(h, r) for h in H} == {R(1), R(5), RS(7), RS(3)}
+assert D8.mul(RS(4), r) == RS(3)
+print('  rH = {r, r^5, rs, r^5 s}, Hr = {r, r^5, r^7 s, r^3 s}: checked')
+
+# --- body: right cosets are the classes of "a b^-1 in H" (every subgroup of D_8, S_4, U(45))
+S4g = S(4)
+for G in (D8, S4g, U(45)):
+    for K in G.subgroups():
+        rc = right_cosets(G, K)
+        assert sum(len(c) for c in rc) == len(G) and all(len(c) == len(K) for c in rc)   # partition, equal size
+        for a in G.el:
+            cls = frozenset(b for b in G.el if G.mul(a, G.inv(b)) in K)
+            assert cls == frozenset(G.mul(k, a) for k in K)                               # class of a is Ka
+        assert len(rc) == len(left_cosets(G, K)) == len(G) // len(K)                      # as many right as left
+print('  classes of "a b^-1 in H" are the right cosets Ha, for every subgroup of D_8, S_4, U(45): checked')
+assert D8.mul(r, D8.inv(RS(7))) == s and s in H
+print('  r (r^7 s)^-1 =', dname(D8.mul(r, D8.inv(RS(7)))), 'in H, so Hr = H r^7 s')
+
+# --- body: translates of S = {1, r}
+assert all(g in {D8.mul(g, x) for x in Sset} for g in D8.el) and D8.mul(r, r) not in Sset
+
+# --- body: U(45) and U(23)
+assert sorted(U45.order_profile()) == [1, 2, 3, 4, 6, 12]
+assert all(12 % k == 0 for k in U45.order_profile())
+assert U(23).order_profile() == {1: 1, 2: 1, 11: 10, 22: 10}
+for p in (2, 3, 5, 7, 11, 13, 23):
+    assert len(U(p)) == p - 1 and all(pow(a, p - 1, p) == 1 for a in range(1, 60) if a % p)
+print('  U(45): element orders', sorted(U45.order_profile()), '(no 8, no 24), all divide 12')
+
+# --- body: A_4 has no subgroup of order 6, by exhaustive search and by the argument with squares
+A4l = sorted(A4)
+e4 = S4g.e
+others = [p for p in A4l if p != e4]
+n_sets, closed = 0, []
+for c in combinations(others, 5):
+    T = set(c) | {e4}
+    n_sets += 1
+    if all(pmul(a, b) in T for a in T for b in T):
+        closed.append(T)
+print('  A_4: six-element subsets containing the identity:', n_sets, ' closed under multiplication:', len(closed))
+assert n_sets == 462 and not closed
+# a subgroup of any order contains e, so the search above is exhaustive; also search all 924 subsets
+assert not any(S4g.is_subgroup(c) for c in combinations(A4l, 6))
+three = [p for p in S4g.el if sorted(len(c) for c in cycle_list(p)) == [1, 3]]
+assert len(three) == 8 and all(psign(p) == 1 for p in three)
+assert all(pmul(pmul(p, p), pmul(p, p)) == p for p in three)           # gamma = (gamma^2)^2
+squares = {pmul(p, p) for p in A4l}
+assert set(three) <= squares
+print('  A_4: 3-cycles:', len(three), ', all even, all squares of elements of A_4')
+assert from_cycles(4, (1, 2, 3)) == pmul(from_cycles(4, (1, 3)), from_cycles(4, (1, 2)))  # (x y z) = (x z)(x y)
+# a subgroup of index 2 contains every square (checked on every index-2 subgroup of D_8 and S_4)
+for G in (D8, S4g):
+    for K in G.subgroups():
+        if 2 * len(K) == len(G):
+            assert all(G.mul(g, g) in K for g in G.el)
+print('  every subgroup of index 2 in D_8 and S_4 contains all squares: checked')
+
+# --- body: the stabilizer of the edge midpoint
+assert set(stab_e) == {D8.e, RS(1)} and len(orbit_e) == 8
+assert all((RS(1)[0] * k + RS(1)[1]) % 8 == (1 - k) % 8 for k in range(8))
+
+# --- Problem 1: cosets of <7> in U(16)
+U16 = U(16)
+assert U16.el == [1, 3, 5, 7, 9, 11, 13, 15] and all(a % 2 == 1 for a in U16.el)
+H7 = U16.cyclic(7)
+assert H7 == [1, 7] and 7 * 7 == 3 * 16 + 1
+cos, reps, seen = [], [], set()
+for g in U16.el:                       # smallest unused element is the next representative
+    if g not in seen:
+        c = sorted(g * h % 16 for h in H7)
+        cos.append(c)
+        reps.append(g)
+        seen |= set(c)
+print('  Problem 1: U(16) =', U16.el, ' H = <7> =', H7)
+for g, c in zip(reps, cos):
+    print(f'    g = {g:2}: 7g = {7 * g} = {7 * g // 16} * 16 + {7 * g % 16}, gH = {c}')
+assert reps == [1, 3, 9, 11] and cos == [[1, 7], [3, 5], [9, 15], [11, 13]]
+assert sorted(x for c in cos for x in c) == U16.el
+assert (21, 63, 77) == (16 + 5, 3 * 16 + 15, 4 * 16 + 13)
+assert U16.inv(3) == 11 and 3 * 11 == 2 * 16 + 1 and 11 * 5 == 3 * 16 + 7
+assert all(sorted(g * h % 16 for h in H7) == sorted(h * g % 16 for h in H7) for g in U16.el)
+assert len(U16) == len(cos) * len(H7) == 4 * 2
+print('    |G| = [G:H] |H|:', len(U16), '=', len(cos), 'x', len(H7))
+
+# --- Problem 2: the index of <(1 3 5)(2 4)> in S_5
+S5 = S(5)
+tau = from_cycles(5, (1, 3, 5), (2, 4))
+Ht = S5.cyclic(tau)
+print('  Problem 2: powers of tau:', [pcycles(S5.pow(tau, k)) for k in range(1, 7)])
+assert [pcycles(S5.pow(tau, k)) for k in range(1, 7)] == ['(1 3 5)(2 4)', '(1 5 3)', '(2 4)', '(1 3 5)', '(1 5 3)(2 4)', '1']
+assert S5.order(tau) == 6 == len(Ht) and len(S5) == factorial(5) == 120
+Lc, Rc = left_cosets(S5, Ht), right_cosets(S5, Ht)
+assert len(Lc) == len(Rc) == 20 and 120 == 20 * 6
+t12 = from_cycles(5, (1, 2))
+conj = pmul(pmul(t12, tau), pinv(t12))
+assert conj == from_cycles(5, (2, 3, 5), (1, 4)) and conj[0] == 4 and {h[0] for h in Ht} == {1, 3, 5}
+assert pmul(t12, tau) not in {pmul(h, t12) for h in Ht}
+same5 = [g for g in S5.el if {pmul(g, h) for h in Ht} == {pmul(h, g) for h in Ht}]
+print('    |S_5| =', len(S5), ' |H| =', len(Ht), ' left cosets', len(Lc), ' right cosets', len(Rc),
+      ' families equal:', set(Lc) == set(Rc), ' g with gH = Hg:', len(same5))
+assert set(Lc) != set(Rc) and len(same5) == 12
+print('  worked problems: all assertions passed')

@@ -162,3 +162,90 @@ print('  |<U, D>| =', len(UD), ";  R U R' in <U, D>:", c in UD)
 moved = {ns['facet_name'](ns['FACETS'][i]) for i in range(N48) if c[i] != i}
 ud_moved = {ns['facet_name'](ns['FACETS'][i]) for g in UD for i in range(N48) if g[i] != i}
 print("  facets moved by R U R' but by no move of <U, D>:", sorted(moved - ud_moved))
+
+
+print('\n== Worked problems (reference pass, Nov 2026)')
+# (this article has no assignment problems; the block checks the steps written out in the reference pass)
+from groupkit import U  # noqa: E402
+
+# --- the sixteen products x y, x in H, y in rH
+ys = [R(1), R(5), RS(1), RS(5)]
+xs = [D8.e, R(4), s, RS(4)]
+expect = [[R(1), R(5), RS(1), RS(5)], [R(5), R(1), RS(5), RS(1)], [RS(7), RS(3), R(7), R(3)], [RS(3), RS(7), R(3), R(7)]]
+print('  products x y, x in H (rows), y in rH = {r, r^5, rs, r^5 s} (columns):')
+for x, row in zip(xs, expect):
+    got = [D8.mul(x, y) for y in ys]
+    assert got == row
+    print('   ', dname(x).ljust(5), [dname(g) for g in got])
+assert set(coset(D8, r, H)) == set(ys) and set(coset(D8, R(3), H)) == {R(3), R(7), RS(3), RS(7)}
+assert {D8.mul(x, y) for x in xs[:2] for y in ys} == set(coset(D8, r, H))
+assert {D8.mul(x, y) for x in xs[2:] for y in ys} == set(coset(D8, R(3), H))
+assert coset(D8, R(4), H) == coset(D8, D8.e, H) == coset(D8, s, H) == coset(D8, RS(4), H)
+assert len({D8.mul(x, y) for x in xs for y in ys}) == 8
+
+# --- conjugates
+conj = lambda g, x: D8.mul(D8.mul(g, x), D8.inv(g))  # noqa: E731
+assert [conj(r, h) for h in xs] == [D8.e, R(4), RS(2), RS(6)]
+assert all(conj(r, R(a)) == R(a) and conj(s, R(a)) == R(-a % 8) for a in range(8))
+assert D8.mul(s, D8.inv(r)) == D8.mul(r, s)
+t13 = from_cycles(8, (1, 3))
+c13 = pmul(pmul(t13, sigma), pinv(t13))
+assert c13 == from_cycles(8, (1, 6, 7), (2, 8, 3, 5)) and c13[2] == 5 and all(q[2] in (3, 6, 7) for q in P)
+assert pmul(pmul(from_cycles(8, (1, 2)), sigma), pinv(from_cycles(8, (1, 2)))) == pw[7]
+
+# --- index 2: gN = complement of N = Ng for g outside N; exactly three subgroups of order 8 in D_8
+S4 = S(4)
+for G in (D8, S4):
+    for K in G.subgroups():
+        if 2 * len(K) == len(G):
+            comp = frozenset(G.el) - K
+            assert all(coset(G, g, K) == comp == frozenset(G.mul(k, g) for k in K) for g in comp)
+idx2 = [K for K in subs if len(K) == 8]
+assert len(idx2) == 3 and set(idx2) == {D8.generated([r]), D8.generated([R(2), s]), D8.generated([R(2), RS(1)])}
+
+# --- normality by three equivalent conditions, and the coset product is well defined exactly for normal subgroups
+for G in (D8, S4):
+    for K in G.subgroups():
+        n1 = is_normal(G, K)
+        n2 = all(frozenset(G.mul(G.mul(g, k), G.inv(g)) for k in K) == K for g in G.el)
+        n3 = all(coset(G, g, K) == frozenset(G.mul(k, g) for k in K) for g in G.el)
+        assert n1 == n2 == n3 == product_well_defined(G, K)[0]
+print('  three conditions for normality and "coset product well defined" agree on every subgroup of D_8 and S_4')
+
+# --- quotient groups: axioms, order, powers, for every normal subgroup of D_8 and S_4
+for G in (D8, S4):
+    for K in G.subgroups():
+        if not is_normal(G, K):
+            continue
+        Q = {coset(G, g, K) for g in G.el}
+        mul = lambda A, B: coset(G, G.mul(next(iter(A)), next(iter(B))), K)  # noqa: E731
+        assert len(Q) == len(G) // len(K)
+        assert all(mul(K, A) == A == mul(A, K) for A in Q)
+        assert all(mul(coset(G, a, K), coset(G, G.inv(a), K)) == K for a in G.el)
+        assert all(mul(mul(A, B), C) == mul(A, mul(B, C)) for A in Q for B in Q for C in Q)
+        assert all(frozenset(G.mul(x, y) for x in coset(G, a, K) for y in coset(G, b, K)) == coset(G, G.mul(a, b), K)
+                   for a in G.el for b in G.el)                      # the set product is the coset abN
+        for a in G.el:                                              # (aN)^k = a^k N
+            A, P_ = coset(G, a, K), K
+            for k in range(1, 6):
+                P_ = mul(P_, A)
+                assert P_ == coset(G, G.pow(a, k), K)
+print('  G/N is a group of order |G|/|N|, with (aN)^k = a^k N, for every normal N in D_8 and S_4')
+
+# --- S_n / A_n: the other coset is (1 2) A_n, the odd permutations
+for n in (2, 3, 4, 5):
+    G = S(n)
+    A = frozenset(p for p in G.el if psign(p) == 1)
+    t = from_cycles(n, (1, 2))
+    assert len(A) * 2 == factorial(n) and coset(G, t, A) == frozenset(G.el) - A
+
+# --- simple abelian groups: Z_n has only the two trivial subgroups exactly when n is prime
+for n in range(2, 41):
+    G = Zn(n)
+    prime = all(n % d for d in range(2, n))
+    assert (len(G.subgroups()) == 2) == prime
+    for d in range(2, n):
+        if n % d == 0:
+            assert G.order(d % n) == n // d      # the element a^d (here d * 1) has order m = n / d
+print('  Z_n is simple exactly for prime n, 2 <= n <= 40; a^d has order n/d for each divisor d')
+print('  all assertions passed')

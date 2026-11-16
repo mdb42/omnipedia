@@ -1,6 +1,6 @@
 ---
 title: Cosets and Lagrange's Theorem
-summary: The translates gH of a subgroup H split a group into pieces of equal size. Left and right cosets in the octagon's group D_8, where they differ, and in Z_36, where they are congruence classes; congruence modulo a subgroup and the index. Lagrange's theorem that the order of a subgroup divides the order of a finite group, and its corollaries: element orders divide the group order, groups of prime order are cyclic, and Euler's and Fermat's theorems. The converse fails in A_4; orbit-stabilizer and the Rubik's cube group.
+summary: The translates gH of a subgroup H split a group into pieces of equal size. Left and right cosets in the octagon's group D_8, where they differ, and in Z_36, where they are congruence classes; congruence modulo a subgroup and the index. Lagrange's theorem that the order of a subgroup divides the order of a finite group, and its corollaries: element orders divide the group order, groups of prime order are cyclic, and Euler's and Fermat's theorems. The converse fails in A_4; orbit-stabilizer and the Rubik's cube group. Worked problems on cosets in U(16) and S_5.
 tags: abstract algebra, groups, cosets, Lagrange's theorem, index, Euler's theorem, Fermat's little theorem, orbit-stabilizer, proofs
 topic: cosets-and-quotient-groups
 ---
@@ -37,7 +37,8 @@ The subgroup itself is a coset, $H = eH = He$. It is the only coset that is a su
 | $3 + \langle 4 \rangle$ | 3, 7, 11, 15, 19, 23, 27, 31, 35 |
 
 Each is the set of classes with a given remainder modulo 4. Since 4 divides 36, that remainder is well defined on $\mathbb{Z}_{36}$. The [[quotient-rings|cosets of an ideal]] were sets of exactly this kind, $a + I$, for the additive group of a [[rings|ring]].
-**Rotations and reflections.** In $D_8$, the rotation subgroup $\langle r \rangle$ has two left cosets: $\langle r \rangle$ itself, and $s\langle r \rangle = \{ s r^a \} = \{ r^{-a} s \}$, which is the set of all eight reflections. The right cosets are the same two sets.
+
+**Rotations and reflections.** In $D_8$, the rotation subgroup $\langle r \rangle$ has two left cosets: $\langle r \rangle$ itself, and $s\langle r \rangle = \{ s r^a \} = \{ r^{-a} s \}$, which is the set of all eight reflections, since $-a$ runs over all exponents modulo 8 as $a$ does. No other left coset exists. For a rotation $g = r^b$, $g\langle r \rangle = \{ r^{b+a} \}$ is the set of rotations. For a reflection $g = r^b s$, $g\langle r \rangle = \{ r^b s r^a \} = \{ r^{b-a} s \}$ is the set of reflections. The right cosets are the same two sets: $\langle r \rangle r^b = \{ r^{a+b} \}$ is the set of rotations, and $\langle r \rangle r^b s = \{ r^{a+b} s \}$ is the set of reflections.
 
 ### Left and right cosets can differ
 
@@ -45,7 +46,13 @@ Is $gH$ always the same set as $Hg$? In a nonabelian group it need not be. Take 
 
 $$H = \langle r^4, s \rangle = \{1, \; r^4, \; s, \; r^4 s\}$$
 
-of $D_8$, of order 4, made of the half turn, the identity and the reflections in two perpendicular mirror lines. Its left cosets are computed with the rule $r^a \cdot r^b s = r^{a+b}s$. Its right cosets need the rule $s r^a = r^{-a} s$ of [[dihedral-groups]] as well; for example $Hr$ contains $sr = r^{-1}s = r^7 s$. The script finds:
+of $D_8$, of order 4, made of the half turn, the identity and the reflections in two perpendicular mirror lines. Its left cosets are computed with the rule $r^a \cdot r^b s = r^{a+b}s$. Its right cosets need the rule $s r^a = r^{-a} s$ of [[dihedral-groups]] as well; for example $Hr$ contains $sr = r^{-1}s = r^7 s$. The row of $r$, in full:
+
+$$rH = \{r \cdot 1, \; r \cdot r^4, \; r \cdot s, \; r \cdot r^4 s\} = \{r, \; r^5, \; rs, \; r^5 s\},$$
+
+$$Hr = \{1 \cdot r, \; r^4 \cdot r, \; s \cdot r, \; r^4 s \cdot r\} = \{r, \; r^5, \; r^7 s, \; r^3 s\},$$
+
+where $r^4 s \cdot r = r^4 r^{-1} s = r^3 s$. The script computes all four rows:
 
 | Representative | Left coset $gH$ | Right coset $Hg$ |
 |---|---|---|
@@ -91,7 +98,21 @@ The idea: each statement says, in its own way, that $a$ and $b$ lie in the same 
 
 So two cosets are either equal or disjoint, and **any element of a coset can serve as its representative**: if $b \in aH$, then $bH = aH$. A coset has many names, one for each of its elements, and none of them is the correct one. With $a = e$, a coset $bH$ equals $H$ exactly when $b \in H$. That is why $H$ is the only coset containing $e$, and the only coset that is a subgroup. Back to the table above: $r^3 H$ contains $r^7 s$, as the test confirms: $(r^3)^{-1} r^7 s = r^4 s \in H$. And $r^3 s$ is not in $rH$, since $r^{-1} \cdot r^3 s = r^2 s \notin H$.
 
-The cosets never partly overlap. Do they also all have the same size?
+### Right cosets
+
+The mirror statements hold for right cosets, with $ab^{-1}$ in place of $a^{-1}b$.
+
+**Proposition.** Let $H \le G$. The relation "$ab^{-1} \in H$" between elements $a, b$ of $G$ is an equivalence relation, and the class of $a$ is the right coset $Ha$. So the right cosets of $H$ partition $G$, and $Ha = Hb$ exactly when $ab^{-1} \in H$.
+
+The idea: the proof for left cosets, with every product written in the other order.
+
+*Proof.* *Reflexive:* $aa^{-1} = e \in H$. *Symmetric:* if $ab^{-1} \in H$, then its inverse $(ab^{-1})^{-1} = ba^{-1}$ is in $H$. *Transitive:* if $ab^{-1} \in H$ and $bc^{-1} \in H$, then their product $ab^{-1}\,bc^{-1} = ac^{-1}$ is in $H$.
+
+*The class of $a$.* If $b$ is related to $a$, then $h = ba^{-1}$ is in $H$ by symmetry, and $b = ha \in Ha$. Conversely, an element $ha$ of $Ha$ satisfies $(ha)a^{-1} = h \in H$, so it is related to $a$. So the class of $a$ is exactly $Ha$. The classes of an equivalence relation partition the set ([[equivalence-relations-and-partitions]]), and two elements have the same class exactly when they are related. That is the statement that $Ha = Hb$ exactly when $ab^{-1} \in H$. $\blacksquare$
+
+These are the course text's Theorems 8.1 and 8.2 and Corollary 8.3. In the table above, $Hr$ contains $r^7 s$, and the test agrees: $r \cdot (r^7 s)^{-1} = r \cdot r^7 s = r^8 s = s \in H$, since a reflection is its own inverse.
+
+On either side, the cosets never partly overlap. The next section shows that they also all have the same size.
 
 ## All cosets have the same size
 
@@ -99,23 +120,21 @@ The cosets never partly overlap. Do they also all have the same size?
 
 The idea: multiplying by $g$ can be undone by multiplying by $g^{-1}$, so it never merges two elements.
 
-*Proof.* The map is onto $gH$ by the definition of $gH$. It is one-to-one by left cancellation: $gh = gh'$ implies $h = h'$ ([[basic-properties-of-groups]]). For right cosets use $h \mapsto hg$ and right cancellation. $\blacksquare$
+*Proof.* The map is onto $gH$ by the definition of $gH$. It is one-to-one by left cancellation: $gh = gh'$ implies $h = h'$ ([[basic-properties-of-groups]]). So $gH$ has as many elements as $H$. For right cosets, the map $h \mapsto hg$ is onto $Hg$ by the definition of $Hg$, and it is one-to-one by right cancellation: $hg = h'g$ implies $h = h'$. So $Hg$ has as many elements as $H$ too. $\blacksquare$
 
 The lemma is where cancellation is used. In a set with an operation but no cancellation, multiplying a set by an element can shrink it.
 
-**Check your understanding.** The cosets cover $G$, never partly overlap, and all have $\lvert H \rvert$ elements. Which of these facts survive for the translates of a subset that is not a subgroup, such as $S = \{1, r\}$ in $D_8$?
-
-Covering and equal size survive, since $g \in gS$ and cancellation still holds. Disjointness fails: $1S = \{1, r\}$ and $rS = \{r, r^2\}$ share $r$ without being equal. The script finds 16 different translates of 2 elements each, too many to be separate pieces of a 16-element group. Disjointness came from the equivalence relation, which needed the subgroup properties.
+**Example (translates of a subset that is not a subgroup).** The translates $gS$ of the subset $S = \{1, r\}$ of $D_8$ still cover the group and still have two elements each, but they overlap. The cosets of a subgroup cover $G$, never partly overlap, and all have $\lvert H \rvert$ elements; of these three facts, only the first and the third survive for $S$, which is not a subgroup because $r \cdot r = r^2$ is not in it. Covering survives because $1 \in S$, so $g = g \cdot 1 \in gS$. Equal size survives because cancellation still holds, so $x \mapsto gx$ is one-to-one on $S$. Disjointness fails: $1S = \{1, r\}$ and $rS = \{r, r^2\}$ share $r$ without being equal. The script finds 16 different translates of 2 elements each, too many to be separate pieces of a 16-element group. Disjointness came from the equivalence relation, which needed the subgroup properties.
 
 **Definition.** The **index** of $H$ in $G$, written $[G : H]$, is the number of left cosets of $H$ in $G$.
 
-The index counts cosets, which may be infinitely many: $[\mathbb{Z} : n\mathbb{Z}] = n$ for $n \ge 1$, while $\{0\}$ has infinitely many cosets in $\mathbb{Z}$. The definition chose left cosets. Could a subgroup have more right cosets than left ones? The next proposition shows that it cannot.
+The index counts cosets, which may be infinitely many: $[\mathbb{Z} : n\mathbb{Z}] = n$ for $n \ge 1$, while $\{0\}$ has infinitely many cosets in $\mathbb{Z}$, the one-element sets $a + \{0\} = \{a\}$. The definition chose left cosets. Could a subgroup have more right cosets than left ones? The next proposition shows that it cannot.
 
 **Proposition.** The rule $gH \mapsto Hg^{-1}$ is a well-defined bijection from the set of left cosets of $H$ onto the set of right cosets. So $H$ has as many right cosets as left cosets.
 
 The idea: taking inverses of all the elements of a set turns the left coset $gH$ into the right coset $Hg^{-1}$, since $(gh)^{-1} = h^{-1}g^{-1}$.
 
-*Proof.* Right cosets satisfy the mirror image of the corollary: $Hx = Hy$ exactly when $xy^{-1} \in H$. Now $aH = bH$ holds exactly when $a^{-1}b \in H$, and $a^{-1}b = a^{-1}(b^{-1})^{-1}$, so this holds exactly when $Ha^{-1} = Hb^{-1}$. Read from left to right, this says the rule does not depend on the representative, so it is a function. Read from right to left, it says the rule is one-to-one. It is onto, since $Hg$ is the image of $g^{-1}H$. $\blacksquare$
+*Proof.* By the proposition on right cosets, $Hx = Hy$ exactly when $xy^{-1} \in H$. Now $aH = bH$ holds exactly when $a^{-1}b \in H$, and $a^{-1}b = a^{-1}(b^{-1})^{-1}$, so this holds exactly when $Ha^{-1} = Hb^{-1}$. Read from left to right, this says the rule does not depend on the representative, so it is a function. Read from right to left, it says the rule is one-to-one. It is onto, since $Hg$ is the image of $g^{-1}H$. $\blacksquare$
 
 Judson (2026, Theorem 6.1.8) proves the count with the same map.
 
@@ -148,7 +167,7 @@ Back to the opening examples. In $\mathbb{Z}_{36}$ the subgroup $\langle 4 \rang
 
 Lagrange's theorem also gives indices without listing a single coset. Take the [[rubiks-cube-group|Rubik's cube group]] $G$, of order 43,252,003,274,489,856,000. Every subgroup order in that article's table divides $\lvert G \rvert$. The subgroup $\langle U, D, R2, L2, F2, B2 \rangle$ of order 19,508,428,800 has index
 
-$$\frac{43{,}252{,}003{,}274{,}489{,}856{,}000}{19{,}508{,}428{,}800} = 2{,}217{,}093{,}120,$$
+$$\frac{43{,}252{,}003{,}274{,}489{,}856{,}000}{19{,}508{,}428{,}800} = 2{,}217{,}093{,}120.$$
 
 These cosets are the pieces into which Rokicki, Kociemba, Davidson and Dethridge (2013, §4) divided the positions of the cube in their proof that every position can be solved in 20 moves.
 
@@ -186,25 +205,33 @@ The group of units $U(n)$ consists of the classes modulo $n$ that are relatively
 
 **Corollary (Fermat's little theorem).** If $p$ is prime and $p \nmid a$, then $a^{p-1} \equiv 1 \pmod p$.
 
-*Proof.* Take $n = p$ in Euler's theorem; $\varphi(p) = p - 1$. $\blacksquare$
+*Proof.* The greatest common divisor of $a$ and $p$ divides the prime $p$, so it is 1 or $p$, and it is not $p$ because $p \nmid a$. So $\gcd(a, p) = 1$, and Euler's theorem applies with $n = p$. Its exponent is $\varphi(p) = p - 1$, since each of the classes $1, \ldots, p - 1$ is relatively prime to $p$. $\blacksquare$
 
 [[fermats-little-theorem|The article on Fermat's little theorem]] proved both by multiplying all the units together, an argument that uses commutativity. The proof by Lagrange's theorem needs only that the units form a group. It also says more: the order of each unit divides $\varphi(n)$.
 
-**Check your understanding.** $U(23)$ has order 22. Before reading on, list the orders its elements can have. Must an element of each of these orders exist?
+**Example (the orders of the elements of $U(23)$).** $U(23)$ has order 22, so the order of each of its elements is one of the divisors of 22: 1, 2, 11 or 22. Lagrange's theorem allows these orders but does not promise that an element of each order exists. Here all four occur: the script finds one element of order 1, one of order 2, and 10 of each of the orders 11 and 22. Among the latter is 5, so $5^{22} \equiv 1 \pmod{23}$ with no smaller positive exponent.
 
-The possible orders are the divisors of 22: 1, 2, 11 and 22. Lagrange's theorem allows them but does not promise them. Here all four occur: the script finds one element of order 1, one of order 2, and 10 of each of the orders 11 and 22. Among the latter is 5, so $5^{22} \equiv 1 \pmod{23}$ with no smaller positive exponent.
-
-In $U(45)$, of order $\varphi(45) = 24$, an allowed order is missing. The script finds that the largest order of an element is 12, so $a^{12} \equiv 1 \pmod{45}$ for every unit $a$, and Euler's exponent is not the smallest that works. Lagrange's theorem gives a multiple of each order, not the order itself, a point the Fermat article made for $\mathbb{Z}_{21}$.
+In $U(45)$, of order $\varphi(45) = 24$, two allowed orders are missing. The script finds that the orders of its elements are 1, 2, 3, 4, 6 and 12, and that no element has order 8 or 24. Each of the orders that occur divides 12, so $a^{12} \equiv 1 \pmod{45}$ for every unit $a$, and Euler's exponent 24 is not the smallest that works. Lagrange's theorem gives a multiple of each order, not the order itself, a point the Fermat article made for $\mathbb{Z}_{21}$.
 
 ## The converse is false
 
 A common misreading is "6 divides 12, so a group of order 12 has a subgroup of order 6." Lagrange's theorem says which orders a subgroup may have, not that each of them occurs.
 
-For cyclic groups every divisor does occur, with exactly one subgroup of each order ([[subgroups-and-cyclic-groups]]). The same happens in $D_8$ and in $U(45)$: in the table above, their subgroups take every order dividing 16 and 24. But not in every group. The alternating group $A_4$ has order 12, and the script finds subgroups of orders 1, 2, 3, 4 and 12 only: none of order 6. Judson (2026, Proposition 6.2.7) gives a proof by hand. The [[normal-subgroups-and-quotient-groups|next article]] proves that a subgroup of index 2 is always normal, which is the key to such arguments.
+For cyclic groups every divisor does occur, with exactly one subgroup of each order ([[subgroups-and-cyclic-groups]]). Every divisor also occurs in $D_8$ and in $U(45)$: in the table above, their subgroups take every order dividing 16 and 24. But not in every group.
+
+**Proposition.** The alternating group $A_4$, of order 12, has no subgroup of order 6. So the converse of Lagrange's theorem is false: a divisor of the order of a finite group need not be the order of a subgroup.
+
+The idea: a subgroup with only two cosets contains the square of every element, and in $A_4$ the squares include all eight 3-cycles, too many for a subgroup of order 6.
+
+*Proof.* Suppose $H$ were a subgroup of $A_4$ of order 6. Its index is $12/6 = 2$, so it has exactly two left cosets. Let $g \in A_4$; we show that $g^2 \in H$. If $g \in H$, this is closure. If $g \notin H$, then $gH \neq H$, so the two left cosets are $H$ and $gH$, and $g^2$ lies in one of them. If $g^2$ were in $gH$, then $g^2 = gh$ for some $h \in H$, and cancelling $g$ on the left would give $g = h \in H$, which is false. So $g^2 \in H$.
+
+Now let $\gamma = (x\;y\;z)$ be a 3-cycle on three of the four objects. It is even, since $(x\;y\;z) = (x\;z)(x\;y)$ is a product of two transpositions, so $\gamma \in A_4$. It has order 3, so $\gamma = \gamma^4 = (\gamma^2)^2$ is the square of the element $\gamma^2$ of $A_4$, and therefore $\gamma \in H$. There are eight 3-cycles on four objects: four choices of the object left fixed, and two cyclic orders of the other three. So $H$ would have at least eight elements, which contradicts $\lvert H \rvert = 6$. $\blacksquare$
+
+The script confirms the proposition by exhaustive search. Of the 462 six-element subsets of $A_4$ that contain the identity, none is closed under multiplication. Its list of all subgroups of $A_4$ has orders 1, 2, 3, 4 and 12 only. Judson (2026, Proposition 6.2.7) gives another proof by hand. The [[normal-subgroups-and-quotient-groups|next article]] proves that a subgroup of index 2 is always normal, which is the key to many such arguments.
 
 ## Orbits and stabilizers
 
-Lagrange's theorem counts more than subgroups. Many groups are groups of permutations of some set: $D_8$ permutes the eight vertices of the octagon, and the cube group permutes the 48 movable stickers. How many places can a symmetry carry a given point to? For such a group $G$ acting on a set $X$ and a point $x \in X$:
+Lagrange's theorem counts more than subgroups. Many groups are groups of permutations of some set: $D_8$ permutes the eight vertices of the octagon, and the cube group permutes the 48 movable stickers. The same count tells how many places the symmetries can carry a given point to. For such a group $G$ acting on a set $X$ and a point $x \in X$:
 
 - the **orbit** of $x$ is the set $G x = \{ g(x) : g \in G \}$ of points that $x$ can be carried to;
 - the **stabilizer** of $x$ is $G_x = \{ g \in G : g(x) = x \}$, the elements that leave $x$ where it is.
@@ -221,15 +248,48 @@ Here is the idea in one sentence: two symmetries send $x$ to the same point exac
 
 The proof shows more than the count: the symmetries sending $x$ to a given point $y$ form one coset of the stabilizer. Take $D_8$ acting on the vertex labels $0, \ldots, 7$. The orbit of vertex 0 is all eight vertices, and its stabilizer is $\{1, s\}$, the identity and the reflection in the mirror line through vertex 0. The formula reads $16 = 8 \cdot 2$, and the script confirms that the two symmetries taking vertex 0 to vertex 3 are $r^3$ and $r^3 s$, which form the coset $r^3\{1, s\}$. Judson (2026, Theorem 14.1.11) states the theorem as $\lvert Gx \rvert = [G : G_x]$.
 
-**Check your understanding.** The midpoint of the edge from vertex 0 to vertex 1 can be carried to all eight edge midpoints. How many symmetries fix it, and which one besides the identity?
-
-Two, since $16 / 8 = 2$. The other is the reflection $rs$, which sends vertex $k$ to $1 - k$ and so exchanges vertices 0 and 1. The script confirms that the stabilizer is $\{1, rs\}$.
+**Example (the stabilizer of an edge midpoint).** Exactly two symmetries of the octagon fix the midpoint of the edge from vertex 0 to vertex 1: the identity and the reflection $rs$. The rotation $r^k$ carries this midpoint to the midpoint of the edge from vertex $k$ to vertex $k + 1$, so its orbit is all eight edge midpoints, and its stabilizer has $16 / 8 = 2$ elements. The reflection $rs$ sends vertex $k$ to $1 - k$ and so exchanges vertices 0 and 1, which fixes the midpoint between them. The script confirms that the stabilizer is $\{1, rs\}$.
 
 The relation explains the computation of the order of the cube group in [[rubiks-cube-group]]. The Schreier-Sims algorithm fixes a sticker, finds its orbit, and then works inside the stabilizer of that sticker. The first sticker can be carried to 24 positions, the stickers of the corner cubies, so its stabilizer has index 24 and order
 
 $$\frac{43{,}252{,}003{,}274{,}489{,}856{,}000}{24} = 1{,}802{,}166{,}803{,}103{,}744{,}000.$$
 
 Repeating the step inside each stabilizer, with a new sticker each time, until the stabilizer that remains is trivial, writes $\lvert G \rvert$ as the product of the eighteen orbit sizes, from 24 down to 2, that the cube article lists.
+
+## Worked problems
+
+These problems are from the course's assignments on groups. Each is solved in full from the results of this unit.
+
+**Problem 1.** Let $G = U(16)$ and $H = \langle 7 \rangle$. List the cosets of $H$ in $G$, and write the equation of Lagrange's theorem for them.
+
+The units modulo 16 are the classes of the odd numbers, since $\gcd(a, 16) = 1$ exactly when $a$ is odd:
+
+$$U(16) = \{1, 3, 5, 7, 9, 11, 13, 15\}, \qquad \lvert G \rvert = 8.$$
+
+Since $7^2 = 49 = 3 \cdot 16 + 1$, the element 7 has order 2, and $H = \{1, 7\}$. The group $U(16)$ is abelian, so the left coset $gH$ and the right coset $Hg$ are the same set, $\{g, 7g\}$. We take $H$ first, and then each time the smallest element not yet listed as the next representative:
+
+| Representative $g$ | $7g$ modulo 16 | Coset $gH$ |
+|---|---|---|
+| 1 | $7$ | $\{1, 7\}$ |
+| 3 | $21 = 16 + 5$ | $\{3, 5\}$ |
+| 9 | $63 = 3 \cdot 16 + 15$ | $\{9, 15\}$ |
+| 11 | $77 = 4 \cdot 16 + 13$ | $\{11, 13\}$ |
+
+The four cosets have two elements each, do not overlap, and together contain all eight elements of $G$, so the list is complete. The other four elements name the same cosets: $5H = 3H$, $7H = H$, $13H = 11H$ and $15H = 9H$, because each of 5, 7, 13 and 15 lies in the coset named. The coset test agrees. For example $3^{-1} = 11$ in $U(16)$, since $3 \cdot 11 = 33 = 2 \cdot 16 + 1$, and $3^{-1} \cdot 5 = 55 = 3 \cdot 16 + 7$, which is in $H$; so $3H = 5H$. The index is $[G : H] = 4$, and Lagrange's theorem reads
+
+$$\lvert G \rvert = [G : H] \cdot \lvert H \rvert, \qquad 8 = 4 \cdot 2.$$
+
+**Problem 2.** Let $G = S_5$ and $H = \langle \tau \rangle$ with $\tau = (1\;3\;5)(2\;4)$. Find the number of cosets of $H$ in $G$ without listing them, and write the equation of Lagrange's theorem.
+
+$S_5$ has $5! = 120$ elements. The generator $\tau$ is a product of disjoint cycles of lengths 3 and 2, so its order is $\operatorname{lcm}(3, 2) = 6$ ([[symmetric-groups]]), and the cyclic subgroup $H$ has 6 elements, the powers of $\tau$. Since the two cycles commute, $\tau^k = (1\;3\;5)^k (2\;4)^k$:
+
+$$\tau = (1\;3\;5)(2\;4), \quad \tau^2 = (1\;5\;3), \quad \tau^3 = (2\;4), \quad \tau^4 = (1\;3\;5), \quad \tau^5 = (1\;5\;3)(2\;4), \quad \tau^6 = e.$$
+
+By Lagrange's theorem the number of left cosets of $H$ is
+
+$$[G : H] = \frac{\lvert G \rvert}{\lvert H \rvert} = \frac{120}{6} = 20, \qquad \text{and} \qquad 120 = 20 \cdot 6.$$
+
+$H$ has 20 right cosets as well, since a subgroup has as many right cosets as left cosets. The two families of 20 are different, because $S_5$ is not abelian. For example $(1\;2)H \neq H(1\;2)$. The left coset contains $(1\;2)\tau$. If that element were $h(1\;2)$ for some $h \in H$, then $h = (1\;2)\,\tau\,(1\;2)^{-1} = (2\;3\;5)(1\;4)$, the permutation $\tau$ with 1 and 2 exchanged in its cycles ([[symmetric-groups]]). It sends 1 to 4, while every power of $\tau$ listed above sends 1 to 1, 3 or 5. So $(1\;2)\tau$ is not in $H(1\;2)$. The script counts 20 cosets on each side and finds that $gH = Hg$ for only 12 of the 120 elements $g$.
 
 ## Where it leads
 
@@ -241,7 +301,7 @@ Repeating the step inside each stabilizer, with a new sticker each time, until t
 
 The cosets of a subgroup $H$ split the group into pieces of $\lvert H \rvert$ elements, so $\lvert G \rvert = [G : H] \cdot \lvert H \rvert$. That one count limits the orders of subgroups and elements, makes groups of prime order cyclic, reproves Euler's and Fermat's theorems, and gives the orbit-stabilizer relation. It does not run backward, as $A_4$ shows.
 
-The cosets of the rotations in $D_8$ multiplied like the signs $1$ and $-1$, but those of $\langle r^4, s \rangle$ did not even agree on the two sides. Which subgroups have cosets that can be multiplied? The next article, [[normal-subgroups-and-quotient-groups|Normal Subgroups and Quotient Groups]], answers that.
+The left and right cosets of the rotations in $D_8$ agreed, but those of $\langle r^4, s \rangle$ did not. The next article, [[normal-subgroups-and-quotient-groups|Normal Subgroups and Quotient Groups]], shows that the cosets of a subgroup can be multiplied exactly when its left and right cosets agree. The two cosets of the rotations then multiply like the signs $1$ and $-1$.
 
 ## References
 
