@@ -183,3 +183,53 @@ roots_f = [complex(-0.5, math.sqrt(3) / 2), complex(-0.5, -math.sqrt(3) / 2)]
 print('  discriminant of x^2 + x + 1:', 1 - 4)
 print('  conjugate of a root is a root:', [abs(sum(c * z.conjugate() ** i for i, c in enumerate(F))) < 1e-12 for z in roots_f])
 print('  2x^3 + 3x^2 - x + 5 changes sign: c(-3) =', ev(QQ, cc, -3), ', c(0) =', ev(QQ, cc, 0))
+
+print('\n== Steps written out (reference pass, Nov 2026)')
+# This article has no assigned problem; the block checks the claims the reference pass proves in full.
+# Horner's rule: the running totals b_n, ..., b_1 are the quotient by x - c and b_0 is the remainder f(c).
+import itertools  # noqa: E402
+for K, cs in ((ZZ, range(-3, 4)), (Zmod(7), range(7)), (Zmod(15), range(15))):
+    for coeffs in itertools.product(range(-2, 3), repeat=4):
+        poly = P(K, list(coeffs) + [1])
+        for c in cs:
+            b = []
+            for a_k in reversed(poly):
+                b.append(K.norm(a_k + c * (b[-1] if b else 0)))
+            quo, rem = divmod_poly(K, poly, P(K, [-c, 1]))
+            assert quo == P(K, list(reversed(b[:-1]))) and (rem or (0,)) == (b[-1],) and b[-1] == ev(K, poly, c)
+print('  Horner totals give the quotient and remainder by x - c, over Z, Z_7 and Z_15 (625 quartics each): True')
+g_int = P(ZZ, [-2, -3, -2, 0, 1])
+assert divmod_poly(ZZ, g_int, P(ZZ, [-3, 1])) == ((18, 7, 3, 1), (52,))
+# x^2 - 2 splits mod p exactly when 2 is a square; x^2 + x + 1 exactly when -3 is a square (p odd).
+for p in [n for n in range(3, 200) if all(n % d for d in range(2, int(n ** 0.5) + 1))]:
+    K = Zmod(p)
+    squares = {c * c % p for c in range(p)}
+    assert bool(roots(K, P(K, [-2, 0, 1]))) == (2 % p in squares)
+    assert bool(roots(K, P(K, [1, 1, 1]))) == (-3 % p in squares)
+    for s in range(p):
+        if s * s % p == -3 % p:
+            assert ev(K, P(K, [1, 1, 1]), (s - 1) * pow(2, -1, p)) == 0
+print('  x^2 - 2 has a root mod p iff 2 is a square, x^2 + x + 1 iff -3 is a square, odd primes p < 200: True')
+pat = {p: (2 % p in {c * c % p for c in range(p)}, -3 % p in {c * c % p for c in range(p)}) for p in (7, 11, 13, 17)}
+assert pat == {7: (True, True), 11: (False, False), 13: (False, True), 17: (True, False)}
+print('  (2 is a square, -3 is a square) mod 7, 11, 13, 17:', pat)
+# Eisenstein's hypotheses force a reducible reduction in degree >= 2: x^4 - 10 mod 5 is x^4.
+assert P(Zmod(5), [-10, 0, 0, 0, 1]) == (0, 0, 0, 0, 1) and not is_irreducible_fp(Zmod(5), P(Zmod(5), [0, 0, 0, 0, 1]))
+# Wilson: the constant term of prod (x - a), a = 1..p-1, is (-1)^(p-1) (p-1)!, which is -1 mod p.
+for p in (2, 3, 5, 7, 11, 13):
+    K = Zmod(p)
+    h = P(K, [1])
+    for a_ in range(1, p):
+        h = mul(K, h, P(K, [-a_, 1]))
+    assert h[0] == (-1) ** (p - 1) * math.factorial(p - 1) % p == (p - 1) % p
+print('  constant term of prod_{a=1}^{p-1} (x - a) is (p-1)! up to sign and equals -1 mod p, p <= 13: True')
+
+print('\n== Independent review (Nov 2026): 0 as a rational root, and the prime 2')
+assert ev(QQ, f, 0) == -2 and ev(QQ, P(QQ, [1, 1, 1]), 0) == 1 and ev(QQ, P(QQ, [5, -1, 3, 2]), 0) == 5
+assert all(ev(QQ, P(QQ, [a0, 1, 4, 3]), 0) == a0 for a0 in range(-5, 6))
+print('  f(0) = -2, (x^2 + x + 1)(0) = 1, c(0) = 5: 0 is a root of none; f(0) is the constant term: True')
+assert all(a ** 5 % 3 == a ** 3 * a ** 2 % 3 == a * a ** 2 % 3 == a for a in range(3))
+K2 = Zmod(2)
+assert -3 % 2 == 1 == 1 * 1 % 2 and roots(K2, P(K2, [1, 1, 1])) == [] and [ev(K2, P(K2, [1, 1, 1]), a) for a in (0, 1)] == [1, 1]
+assert P(K2, [-2, 0, 1]) == mul(K2, P(K2, [0, 1]), P(K2, [0, 1]))
+print('  mod 2: -3 = 1 is a square, x^2 + x + 1 has no root, x^2 - 2 = x * x: True')

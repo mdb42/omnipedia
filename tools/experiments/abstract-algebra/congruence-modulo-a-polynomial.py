@@ -137,3 +137,74 @@ for pm in mods:
 print('  cancellation proposition over Z_3: monic moduli of degree 1..3, k, a, b of degree < 3:',
       checked, 'cases, failures', fails)
 print('  x^3 + x^2 + 1 irreducible over Z_2:', is_irreducible_fp(K2, p8))
+
+
+print('\n== Worked problems (reference pass, Nov 2026)')
+print('  The unit has two assigned problems (assignment on subrings and quotient rings, problems 8 and 9).')
+print('  They are in the next two articles; this article has none. The checks below cover the proof')
+print('  steps written out in the reference pass.')
+from polyarith import all_monic, scal, lc  # noqa: E402
+
+K3 = Zmod(3)
+low2 = [P(K2, list(c)) for c in product(range(2), repeat=5)]   # all 32 polynomials of degree < 5
+
+# Powers: f = g (mod p) implies f^k = g^k; tested as rem(f^k) == rem(rem(f)^k), k = 1..6.
+for a in low2:
+    for k in range(1, 7):
+        assert rem(K2, power(K2, a, k), p8) == rem(K2, power(K2, rem(K2, a, p8), k), p8)
+print('  powers rule: f^k = (f mod p)^k (mod p) for all 32 f of degree < 5, k = 1..6: ok')
+
+
+def subst(K, H, a):
+    """H(a) for a polynomial a, H a list of constants (constant term first)."""
+    out = ()
+    for c in reversed(H):
+        out = add(K, mul(K, out, a), P(K, [c]))
+    return out
+
+
+# Substitution: H(f) = H(f mod p) (mod p) for every H of degree <= 3 over Z_2.
+for H in product(range(2), repeat=4):
+    for a in low2:
+        assert rem(K2, subst(K2, H, a), p8) == rem(K2, subst(K2, H, rem(K2, a, p8)), p8)
+print('  substitution rule for all 16 H of degree <= 3 and all 32 f: ok')
+
+# Degree bound: a product of two remainders (degree <= d - 1) has degree <= 2d - 2.
+rems = [P(K2, list(c)) for c in product(range(2), repeat=3)]
+assert max(deg(mul(K2, a, b)) for a in rems for b in rems if a and b) == 2 * 3 - 2
+print('  largest degree of a product of two remainders modulo the cubic:', 2 * 3 - 2)
+
+# A modulus and its monic associate have the same multiples (Z_3, p = 2x^2 + x + 1).
+pn = P(K3, [1, 1, 2])
+pm = scal(K3, K3.inv(lc(pn)), pn)
+allf = [P(K3, list(c)) for c in product(range(3), repeat=5)]
+assert all((not rem(K3, a, pn)) == (not rem(K3, a, pm)) for a in allf)
+print('  ', fmt(pn), 'and its monic associate', fmt(pm), 'divide the same polynomials of degree < 5: ok')
+
+# Powers of x modulo x^3 + x^2 + 1: never 0, period 7, seven different remainders.
+X = P(K2, [0, 1])
+pw = [rem(K2, power(K2, X, k), p8) for k in range(0, 60)]
+assert all(pw), 'a power of x is congruent to 0'
+assert all(pw[k + 7] == pw[k] for k in range(0, 53))
+assert len(set(pw[:7])) == 7 and pw[7] == (1,)
+assert rem(K2, power(K2, X, 100), p8) == pw[2]
+print('  x^k is never 0 mod p (k < 60); x^(k+7) = x^k; x^0..x^6 are 7 different classes; x^100 = x^2: ok')
+
+# gcd(x, f) = 1 over Q, and f(0) = -2.
+d_, u_, v_ = gcd(QQ, P(QQ, [0, 1]), f)
+assert d_ == (1,) and f[0] == -2
+print('  gcd(x, f) =', fmt(d_), ' f(0) =', f[0])
+
+# Irreducible modulus: every k not divisible by p is relatively prime to p (Z_3, degrees 2 and 3).
+cnt = 0
+for dgr in (2, 3):
+    for p_ in all_monic(K3, dgr):
+        if not is_irreducible_fp(K3, p_):
+            continue
+        for a in allf:
+            if a and rem(K3, a, p_):
+                assert gcd(K3, a, p_)[0] == (1,)
+                cnt += 1
+print('  irreducible p over Z_3 (degree 2, 3): gcd(k, p) = 1 for every k of degree < 5 with p not dividing k:',
+      cnt, 'cases ok')
+

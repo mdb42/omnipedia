@@ -118,3 +118,67 @@ print('  m = 1 - (1 + x)(2 + 3x) =', fmt(mm), '; equals -3(x^2 - 3) - 5(x + 2):'
 print('  Z_n, d | n: [a] - [b] in ([d]) exactly when d | a - b, for n = 45 and all d:',
       all(((a - b) % n in {(k * d) % n for k in range(n)}) == ((a - b) % d == 0)
           for d in (1, 3, 5, 9, 15, 45) for a in range(n) for b in range(n)))
+
+
+print('\n== Worked problems (reference pass, Nov 2026)')
+from itertools import combinations
+
+
+def is_ideal_zn(n, S):
+    return bool(S) and all((a - b) % n in S for a in S for b in S) and all(r * a % n in S for r in range(n) for a in S)
+
+
+def equivalence(n, S):
+    rel = lambda a, b: (a - b) % n in S
+    R = range(n)
+    return (all(rel(a, a) for a in R), all(rel(b, a) for a in R for b in R if rel(a, b)),
+            all(rel(a, c) for a in R for b in R if rel(a, b) for c in R if rel(b, c)))
+
+
+for n in (12, 45):
+    ideals_n = [frozenset(k * d % n for k in range(n)) for d in range(1, n + 1) if n % d == 0]
+    assert all(is_ideal_zn(n, I) for I in ideals_n)
+    assert all(equivalence(n, I) == (True, True, True) for I in ideals_n)
+    print(f'  Problem 1: congruence modulo each of the {len(ideals_n)} ideals of Z_{n} is reflexive, symmetric and transitive')
+all12 = [frozenset(c) for k in range(1, 13) for c in combinations(range(12), k) if is_ideal_zn(12, frozenset(c))]
+assert len(all12) == 6 and all(equivalence(12, I) == (True, True, True) for I in all12)
+odd = lambda a: a % 2 == 1
+assert not any(odd(a - a) for a in range(-10, 11))
+print('  modulo the odd integers no integer is related to itself: a - a = 0 is even')
+from fractions import Fraction as Fr
+inZ = lambda q: q.denominator == 1
+qs = [Fr(a, b) for a in range(-4, 5) for b in (1, 2, 3)]
+assert all(inZ(a - a) for a in qs) and all(inZ(b - a) for a in qs for b in qs if inZ(a - b))
+assert all(inZ(a - c) for a in qs for b in qs if inZ(a - b) for c in qs if inZ(b - c))
+print('  congruence modulo the subring Z of Q is an equivalence relation on a sample of', len(set(qs)), 'rationals')
+
+print('  statement on representatives, used for (5, x^2 - c) and (3, x^2 + x + 1):')
+for pp, mcoef in ((5, [-1, 0, 1]), (5, [-2, 0, 1]), (5, [-3, 0, 1]), (5, [-4, 0, 1]), (3, [1, 1, 1])):
+    Fp = Zmod(pp)
+    mz, mp = P(ZZ, mcoef), P(Fp, mcoef)
+    sample = [P(ZZ, list(c)) for c in product(range(-2, 3), repeat=3)]
+    ok = True
+    for g in sample:
+        for h in sample[::7]:
+            e = add(ZZ, mul(ZZ, P(ZZ, [pp]), g), mul(ZZ, mz, h))
+            if len(e) <= 2:  # an element c + dx of the ideal
+                ok = ok and all(c % pp == 0 for c in e)
+            ok = ok and not divmod_poly(Fp, P(Fp, list(e)), mp)[1]
+    assert ok
+    print(f'    ({pp}, {fmt(mz)}): sampled elements reduce to multiples of m, and those of degree < 2 have coefficients divisible by {pp}')
+assert all((a * a - 2 * b * b) % 5 for a in range(5) for b in range(5) if (a, b) != (0, 0))
+assert all((a * a - 3 * b * b) % 5 for a in range(5) for b in range(5) if (a, b) != (0, 0))
+print('  a^2 - 2b^2 and a^2 - 3b^2 are nonzero mod 5 unless a = b = 0')
+
+
+print('\n== Independent review (Nov 2026)')
+assert sorted({a * a % 7 for a in range(7)}) == [0, 1, 2, 4]
+assert all((a * a + b * b) % 7 for a in range(7) for b in range(7) if (a, b) != (0, 0))
+print('  squares mod 7 are 0, 1, 2, 4; a^2 + b^2 is nonzero mod 7 unless a = b = 0, so Z_7[i] is a field with', 7 * 7, 'elements')
+m4 = P(F5, [-4, 0, 1])
+els4 = [P(F5, [a, b]) for a, b in product(range(5), repeat=2)]
+roots4 = [h for h in els4 if red(mul(F5, h, h), m4) == P(F5, [4])]
+zd4 = [h for h in els4 if h and any(k and not red(mul(F5, h, k), m4) for k in els4)]
+assert len(els4) == 25 and len(roots4) == 4 and len(zd4) == 8
+print('  Z[x]/(5, x^2 - 4): 25 elements, y^2 = 4 has', len(roots4), 'roots, and there are', len(zd4), 'zero divisors')
+assert all((a * a - 2 * b * b) % 5 for a in range(5) for b in range(1, 5)) and [a for a in range(5) if a * a % 5 == 0] == [0]
