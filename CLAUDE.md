@@ -117,6 +117,8 @@ for the owner's own work. Commits before this date have no trailers; history bui
     It adds a link after each References entry at render time; no Markdown changes. Published ids are
     kept in `app/content/bibliography/ids.lock.json` (refresh with `python tools/bibliography/update_lock.py`
     after adding references); reviewed corrections go in `overrides.json` there. Plan: `docs/bibliography-plan.md`.
+    The deploy also writes a cache of parsed entries (`.bib-parse-cache.json.gz`, with the render cache), used at
+    startup while `bibliography.py` is unchanged; it only saves time.
     Tests: `tools/bibliography/test_bibliography.py` (in CI). `tools/analysis/refs.py` is a report over it.
 - `tools/` — local-only development tooling, never deployed.
   - `tools/db/` — the Azure SQL database (Basic tier, T-SQL) and blob storage, reached through

@@ -193,7 +193,7 @@ jobs:
           git rev-parse HEAD > app/content/.commit   # what /api/version reports
           # The build job already failed on a snapshot that cannot be built; here a failure only skips the load.
           python tools/db/load.py --snapshot app/content/.warehouse-snapshot.json.gz || { echo "::warning::no warehouse snapshot: the site will not load the warehouse"; rm -f app/content/.warehouse-snapshot.json.gz; }
-          ls -l app/content/.lastmod.json app/content/.render-cache.json.gz app/content/.search-cache.pickle.gz
+          ls -l app/content/.lastmod.json app/content/.render-cache.json.gz app/content/.search-cache.pickle.gz app/content/.bib-parse-cache.json.gz
           ls -l app/content/.warehouse-snapshot.json.gz || true
           find . -name __pycache__ -type d -prune -exec rm -rf {} +
 

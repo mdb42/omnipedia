@@ -31,10 +31,12 @@ This module imports nothing from the `app` package, so local tools
 (tools/analysis/refs.py) load it straight from its file and report on exactly
 what the site serves.
 """
+import gzip
 import hashlib
 import html as htmllib
 import json
 import logging
+import os
 import re
 import time
 import unicodedata
@@ -45,6 +47,8 @@ from pathlib import Path
 OVERRIDES = Path(__file__).parent / 'content' / 'bibliography' / 'overrides.json'
 LOCK = Path(__file__).parent / 'content' / 'bibliography' / 'ids.lock.json'
 ENRICHMENT = Path(__file__).parent / 'content' / 'bibliography' / 'enrichment.json'
+PARSE_CACHE = Path(__file__).parent / 'content' / '.bib-parse-cache.json.gz'
+PARSE_CACHE_FORMAT = 1
 log = logging.getLogger(__name__)
 
 
@@ -409,6 +413,56 @@ def parse_entry(raw):
     if not rec['title']:
         rec['problems'].append('no title')
     return rec
+
+
+# ---------------------------------------------------------------- the parse cache
+#
+# Parsing the References entries is about half of the bibliography's build, and what parse_entry returns
+# depends only on the entry's text and on this file. The deploy job writes every entry's parse to
+# PARSE_CACHE (gitignored; app/render_cache.py's build() calls write_parse_cache); at startup an entry
+# whose text is in the cache is not parsed again. The cache is used only when its version equals
+# parser_version(), a hash of this file, so any change to the parser discards it. A missing, stale or
+# corrupt cache means parsing as before: the cache makes startup faster and never changes a record.
+
+def parser_version():
+    source = Path(__file__).read_bytes().replace(b'\r\n', b'\n')
+    return hashlib.sha256(f'format={PARSE_CACHE_FORMAT};'.encode() + source).hexdigest()
+
+
+def load_parse_cache(path=PARSE_CACHE):
+    """{entry text: parsed record} from the cache at `path`, or {} when it cannot be used."""
+    try:
+        if path is None or not Path(path).is_file():
+            return {}
+        with gzip.open(path, 'rt', encoding='utf-8') as f:
+            data = json.load(f)
+        if data.get('version') != parser_version() or not isinstance(data.get('entries'), dict):
+            return {}
+        return data['entries']
+    except Exception as e:  # noqa: BLE001 - a bad cache is the same as none
+        log.warning('bibliography: cannot read the parse cache (%s: %s); parsing', type(e).__name__, e)
+        return {}
+
+
+def write_parse_cache(articles, path=PARSE_CACHE):
+    """Parse every References entry of the pages fresh and write the cache; returns the number of entries."""
+    entries = {}
+    for slug in sorted(articles):
+        body = articles[slug]['body']
+        if 'eferences' not in body and 'EFERENCES' not in body:
+            continue
+        for r in references_block(mask_code(body), body)[1]:
+            if r['raw'] not in entries:
+                try:
+                    entries[r['raw']] = parse_entry(r['raw'])
+                except Exception:  # noqa: BLE001 - left out: startup parses it and reports the error itself
+                    pass
+    path = Path(path)
+    tmp = path.with_name(path.name + '.tmp')
+    with gzip.open(tmp, 'wt', encoding='utf-8', compresslevel=6) as f:
+        json.dump({'version': parser_version(), 'entries': entries}, f, ensure_ascii=False, separators=(',', ':'))
+    os.replace(tmp, path)
+    return len(entries)
 
 
 def _title_container(rest, rec):
@@ -1063,12 +1117,16 @@ class Bibliography:
       build_ms   time to build
     """
 
-    def __init__(self, articles, overrides_path=OVERRIDES, lock_path=LOCK, parse=None, enrichment_path=ENRICHMENT):
+    def __init__(self, articles, overrides_path=OVERRIDES, lock_path=LOCK, parse=None, enrichment_path=ENRICHMENT,
+                 parse_cache=PARSE_CACHE):
+        """parse: another parser for the entries (tests); the parse cache is then not used.
+        parse_cache: the cache file to take parsed entries from (None for none)."""
         t0 = time.perf_counter()
+        parsed = dict(load_parse_cache(parse_cache)) if parse is None else {}
+        self.parse_cached = len(parsed)   # entries the cache offered (0: every entry was parsed here)
         parse = parse or parse_entry
         self.articles = articles
         self.entries, self.notes, self.errors, self.page_refs = [], [], [], {}
-        parsed = {}
         for slug in sorted(articles):
             body = articles[slug]['body']
             if 'eferences' not in body and 'EFERENCES' not in body:
