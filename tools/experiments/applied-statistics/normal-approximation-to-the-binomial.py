@@ -163,3 +163,92 @@ for nn in (100, 400):
           f'{(1 - 2 * pp) / math.sqrt(nn * pp * (1 - pp)):.3f}')
 
 sd.save(SLUG, out)
+
+print('\n== Reference pass (Nov 2026)')
+assert (N, M) == (1696, 389) and round(p, 4) == 0.2294
+
+
+def hyper_pmf(k_, N_, M_, n_):
+    lc_ = lambda a_, b_: math.lgamma(a_ + 1) - math.lgamma(b_ + 1) - math.lgamma(a_ - b_ + 1)  # noqa: E731
+    return math.exp(lc_(M_, k_) + lc_(N_ - M_, n_ - k_) - lc_(N_, n_)) if k_ <= M_ and n_ - k_ <= N_ - M_ else 0.0
+
+
+# the hypergeometric count has mean np and variance np(1-p)(N-n)/(N-1): from its probabilities
+for n_ in (50, 200):
+    pm = np.array([hyper_pmf(k_, N, M, n_) for k_ in range(n_ + 1)])
+    ks_ = np.arange(n_ + 1)
+    mean_h = (ks_ * pm).sum()
+    var_h = ((ks_ - mean_h) ** 2 * pm).sum()
+    assert abs(pm.sum() - 1) < 1e-9 and abs(mean_h - n_ * p) < 1e-8
+    assert abs(var_h - n_ * p * (1 - p) * (N - n_) / (N - 1)) < 1e-7
+print('hypergeometric mean np and variance np(1-p)(N-n)/(N-1): checked for n = 50 and 200')
+
+# halving the standard error takes four times the sample
+se50, se200 = math.sqrt(p * (1 - p) / 50), math.sqrt(p * (1 - p) / 200)
+assert abs(se200 - se50 / 2) < 1e-15 and round(se50, 4) == 0.0595 and round(se200, 4) == 0.0297
+
+# for p <= 1/2 the skewness is at most 1/sqrt(np), so np >= 5 gives at most 1/sqrt(5)
+for pp in np.linspace(0.0005, 0.5, 1000):
+    assert (1 - 2 * pp) ** 2 <= 1 - pp + 1e-15
+    for nn in (math.ceil(5 / pp), math.ceil(5 / pp) + 7, 3 * math.ceil(5 / pp)):
+        sk = (1 - 2 * pp) / math.sqrt(nn * pp * (1 - pp))
+        assert sk <= 1 / math.sqrt(nn * pp) + 1e-12 <= 1 / math.sqrt(5) + 1e-12
+assert round(1 / math.sqrt(5), 3) == 0.447
+assert round((1 - 0.1) / math.sqrt(100 * 0.05 * 0.95), 3) == 0.413
+# a probability at a single count, without the half unit, is zero; with it, the bar's area
+assert round(Phi((11.5 - mu) / sig) - Phi((10.5 - mu) / sig), 4) == 0.1319
+
+print('\n-- Worked problems')
+# Problem 1: 40 women, lifetime probability of coronary heart disease 0.32; P(X <= 5)
+n1_, p1_ = 40, 0.32
+pm1 = pr.binom_pmf(n1_, p1_)
+terms = [float(pm1[k_]) for k_ in range(6)]
+exact1 = sum(terms)
+mu1, sig1 = n1_ * p1_, math.sqrt(n1_ * p1_ * (1 - p1_))
+z_raw, z_cc = (5 - mu1) / sig1, (5.5 - mu1) / sig1
+print('P1 terms P(X = 0..5):', [f'{t_:.6f}' for t_ in terms], f'sum {exact1:.5f}')
+print(f'   np = {mu1}, n(1-p) = {n1_ * (1 - p1_)}, sigma = {sig1:.4f}; z = {z_raw:.3f}, Phi = {Phi(z_raw):.4f}; '
+      f'with correction z = {z_cc:.3f}, Phi = {Phi(z_cc):.4f}; ratio to exact {Phi(z_cc) / exact1:.2f}, {Phi(z_raw) / exact1:.2f}; '
+      f'skewness {(1 - 2 * p1_) / sig1:.3f}')
+assert abs(exact1 - pr.binom_cdf(5, n1_, p1_)) < 1e-12
+assert abs(mu1 - 12.8) < 1e-12 and abs(n1_ * (1 - p1_) - 27.2) < 1e-12 and round(sig1, 3) == 2.950
+assert round(40 * 0.32 * 0.68, 3) == 8.704
+
+# Problem 2: 200 young adults, a tenth of the population more or less: standard errors and P(|p-hat - p| <= 0.03)
+n2_ = 200
+se_b = math.sqrt(p * (1 - p) / n2_)
+fpc2 = math.sqrt((N - n2_) / (N - 1))
+lo_x, hi_x = math.ceil((p - 0.03) * n2_ - 1e-9), math.floor((p + 0.03) * n2_ + 1e-9)
+pm2 = pr.binom_pmf(n2_, p)
+p_bin = float(pm2[lo_x:hi_x + 1].sum())
+mu2, sig2 = n2_ * p, math.sqrt(n2_ * p * (1 - p))
+p_norm = Phi((hi_x + 0.5 - mu2) / sig2) - Phi((lo_x - 0.5 - mu2) / sig2)
+p_hyp = sum(hyper_pmf(k_, N, M, n2_) for k_ in range(lo_x, hi_x + 1))
+sig2h = sig2 * fpc2
+p_norm_h = Phi((hi_x + 0.5 - mu2) / sig2h) - Phi((lo_x - 0.5 - mu2) / sig2h)
+print(f'P2 n = 200: SE {se_b:.5f}, fpc {fpc2:.4f}, corrected SE {se_b * fpc2:.5f}; counts {lo_x}..{hi_x}; '
+      f'mu {mu2:.3f}, sigma {sig2:.4f}; binomial {p_bin:.4f}, normal cc {p_norm:.4f} (z {(lo_x - 0.5 - mu2) / sig2:.3f}, '
+      f'{(hi_x + 0.5 - mu2) / sig2:.3f}); hypergeometric {p_hyp:.4f}, normal with corrected sigma {sig2h:.4f}: {p_norm_h:.4f} '
+      f'(z {(lo_x - 0.5 - mu2) / sig2h:.3f}, {(hi_x + 0.5 - mu2) / sig2h:.3f})')
+assert (lo_x, hi_x) == (40, 51) and round(math.sqrt(1496 / 1695), 4) == round(fpc2, 4)
+
+# Problem 3: the sample size at which the skewness falls to 0.1
+for pp, n_ref in ((p, None), (0.05, None), (0.5, 1)):
+    need = (1 - 2 * pp) ** 2 / (0.1 ** 2 * pp * (1 - pp))
+    n_min = max(1, math.ceil(need - 1e-9))
+    assert (1 - 2 * pp) / math.sqrt(n_min * pp * (1 - pp)) <= 0.1 + 1e-12
+    if n_min > 1:
+        assert (1 - 2 * pp) / math.sqrt((n_min - 1) * pp * (1 - pp)) > 0.1
+    print(f'P3 p = {pp:.4f}: (1-2p)^2 = {(1 - 2 * pp) ** 2:.5f}, p(1-p) = {pp * (1 - pp):.5f}, n >= {need:.1f} -> {n_min}, np = {n_min * pp:.1f}')
+assert [round(t_, 7) for t_ in terms] == [0.0000002, 0.0000038, 0.0000345, 0.0002056, 0.0008950, 0.0030324]
+assert round(exact1, 5) == 0.00417 and round(z_raw, 3) == -2.644 and round(z_cc, 3) == -2.474
+assert round(Phi(z_raw), 4) == 0.0041 and round(Phi(z_cc), 4) == 0.0067 and round((1 - 2 * p1_) / sig1, 3) == 0.122
+assert abs(Phi(z_raw) - exact1) < 0.0001 and round(abs(Phi(z_cc) - exact1), 4) == 0.0025
+assert round(se_b, 5) == 0.02973 and round(fpc2, 4) == 0.9395 and round(se_b * fpc2, 5) == 0.02793
+assert round(mu2, 3) == 45.873 and round(sig2, 3) == 5.946 and round(sig2h, 3) == 5.586
+assert round(p_bin, 4) == 0.6872 and round(p_norm, 4) == 0.6861 and round(p_hyp, 4) == 0.7172 and round(p_norm_h, 4) == 0.7162
+assert round((39.5 - mu2) / sig2, 3) == -1.072 and round((51.5 - mu2) / sig2, 3) == 0.946
+assert round((39.5 - mu2) / sig2h, 3) == -1.141 and round((51.5 - mu2) / sig2h, 3) == 1.007
+assert math.ceil((1 - 2 * p) ** 2 / (0.01 * p * (1 - p))) == 166 and math.ceil(0.81 / (0.01 * 0.0475)) == 1706
+assert round((1 - 2 * p) ** 2, 4) == 0.2930 and round(p * (1 - p), 4) == 0.1768 and round(166 * p, 1) == 38.1 and round(1706 * 0.05, 1) == 85.3
+print('reference pass checks passed')

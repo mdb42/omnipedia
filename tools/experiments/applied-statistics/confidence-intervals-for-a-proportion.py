@@ -152,3 +152,118 @@ print(f'one-sided 95% exact upper bound 1 - 0.05^(1/40) = {1 - 0.05 ** (1 / 40):
 print(f'Wilson upper limit for x = 0: z^2/(n + z^2) = {k * k / (40 + k * k):.4f}')
 
 sd.save(SLUG, out)
+
+print('\n== Reference pass (Nov 2026)')
+assert abs(P - 389 / 1696) < 1e-12 and abs(k - 1.959963984540054) < 1e-9
+
+# Wald at x = 0 is the point 0, so its coverage is at most 1 - (1 - p)^n, which tends to 0 with p
+loW, hiW = pr.limits('Wald', 40)
+assert loW[0] == 0 == hiW[0] and loW[40] == 1 == hiW[40]
+for pp in (0.0001, 0.001, 0.005, 0.01, 0.02):
+    cvg = pr.coverage(loW, hiW, 40, pp)
+    assert cvg <= 1 - (1 - pp) ** 40 + 1e-12
+    assert abs(pr.coverage(loW, hiW, 40, 1 - pp) - cvg) < 1e-9
+assert round(pr.coverage(loW, hiW, 40, 0.01), 3) == 0.331 == round(1 - 0.99 ** 40, 3)
+assert round(pr.coverage(loW, hiW, 40, 0.005), 2) == 0.18 and round(0.99 ** 40, 3) == 0.669
+
+# Wilson: limits inside [0, 1]; (0, z^2/(n + z^2)) at x = 0; and contained in Agresti-Coull, with
+# AC half-width^2 - Wilson half-width^2 = z^4 n (1/4 - p-hat(1 - p-hat))/(n + z^2)^3
+for n_ in list(range(1, 61)) + [100, 200, 746]:
+    xs_ = np.arange(n_ + 1)
+    lw, hw = pr.wilson(xs_, n_)
+    la, ha = pr.agresti_coull(xs_, n_)
+    assert (lw >= -1e-15).all() and (hw <= 1 + 1e-15).all()
+    assert abs(lw[0]) < 1e-15 and abs(hw[0] - k * k / (n_ + k * k)) < 1e-12
+    assert (la <= lw + 1e-12).all() and (ha >= hw - 1e-12).all()
+    assert np.allclose((la + ha) / 2, (lw + hw) / 2)
+    ph_ = xs_ / n_
+    gap = ((ha - la) / 2) ** 2 - ((hw - lw) / 2) ** 2
+    assert np.allclose(gap, k ** 4 * n_ * (0.25 - ph_ * (1 - ph_)) / (n_ + k * k) ** 3, atol=1e-14)
+print('Wilson inside [0, 1] and inside Agresti-Coull, with the half-width identity: n = 1..60, 100, 200, 746')
+
+# binomial tails: d/dp P_p(X >= x) = n C(n-1, x-1) p^(x-1) (1-p)^(n-x) > 0, and P_p(X >= x) = I_p(x, n-x+1)
+for n_, x_ in ((40, 10), (12, 1), (12, 12), (25, 7)):
+    for pp in (0.05, 0.2294, 0.5, 0.8):
+        tail = lambda q: float(pr.binom_pmf(n_, q)[x_:].sum())  # noqa: E731
+        h_ = 1e-6
+        num = (tail(pp + h_) - tail(pp - h_)) / (2 * h_)
+        ana = n_ * math.comb(n_ - 1, x_ - 1) * pp ** (x_ - 1) * (1 - pp) ** (n_ - x_)
+        assert abs(num - ana) < 1e-6 * max(1, ana) and ana > 0
+        assert abs(tail(pp) - sd.betainc(x_, n_ - x_ + 1, pp)) < 1e-10
+print('derivative of the upper binomial tail and the incomplete beta identity: checked')
+
+# Clopper-Pearson: each side misses with probability below alpha/2
+loC, hiC = pr.limits('Clopper-Pearson', 40)
+worst_lo = worst_hi = 0.0
+for pp in np.linspace(0.002, 0.998, 499):
+    pm = pr.binom_pmf(40, pp)
+    miss_hi = float(pm[hiC < pp].sum())      # interval entirely below p
+    miss_lo = float(pm[loC > pp].sum())      # interval entirely above p
+    assert miss_hi < 0.025 and miss_lo < 0.025
+    worst_hi, worst_lo = max(worst_hi, miss_hi), max(worst_lo, miss_lo)
+print(f'Clopper-Pearson n = 40: largest one-sided miss probabilities {worst_hi:.4f} and {worst_lo:.4f} (< 0.025)')
+
+print('\n-- Worked problems')
+# Problem 1: 86 of 746 with post-traumatic stress disorder
+xq, nq = 86, 746
+phq = xq / nq
+seq = math.sqrt(phq * (1 - phq) / nq)
+k99 = sd.z(0.995)
+res1 = {}
+for conf, kk in ((0.95, k), (0.99, k99)):
+    w_lo, w_hi = phq - kk * seq, phq + kk * seq
+    s_lo, s_hi = (float(v) for v in pr.wilson(xq, nq, conf))
+    c_lo, c_hi = pr.clopper_pearson(xq, nq, conf)
+    centre_q = (xq + kk * kk / 2) / (nq + kk * kk)
+    half_q = kk * math.sqrt(nq) / (nq + kk * kk) * math.sqrt(phq * (1 - phq) + kk * kk / (4 * nq))
+    assert abs(centre_q - half_q - s_lo) < 1e-12 and abs(centre_q + half_q - s_hi) < 1e-12
+    res1[conf] = (w_lo, w_hi, s_lo, s_hi, c_lo, c_hi, centre_q, half_q)
+    print(f'P1 {conf:.0%}: z = {kk:.4f}, z^2 = {kk * kk:.4f}; Wald margin {kk * seq:.5f}: ({w_lo:.4f}, {w_hi:.4f}); '
+          f'Wilson centre {centre_q:.5f}, half-width {half_q:.5f}: ({s_lo:.4f}, {s_hi:.4f}); '
+          f'Clopper-Pearson ({c_lo:.4f}, {c_hi:.4f})')
+print(f'   p-hat = {phq:.5f}, SE = {seq:.5f}; np-hat = {xq}, n(1 - p-hat) = {nq - xq}')
+assert round(phq, 4) == 0.1153 and round(seq, 5) == 0.01169
+assert res1[0.99][1] - res1[0.99][0] > res1[0.95][1] - res1[0.95][0]
+assert res1[0.99][3] - res1[0.99][2] > res1[0.95][3] - res1[0.95][2]
+
+# Problem 2: exact coverage for samples of 5 at p = 0.2294
+pm5 = pr.binom_pmf(5, P)
+loW5, hiW5 = pr.limits('Wald', 5)
+loS5, hiS5 = pr.limits('Wilson', 5)
+inW = [(loW5[v] <= P <= hiW5[v]) for v in range(6)]
+inS = [(loS5[v] <= P <= hiS5[v]) for v in range(6)]
+print('P2 n = 5: pmf', [f'{v:.4f}' for v in pm5])
+print('   Wald  ', [f'({loW5[v]:.3f}, {hiW5[v]:.3f})' for v in range(6)], inW, f'coverage {pm5[inW].sum():.4f}')
+print('   Wilson', [f'({loS5[v]:.3f}, {hiS5[v]:.3f})' for v in range(6)], inS, f'coverage {pm5[inS].sum():.4f}')
+assert inW == [False, True, True, True, False, False] and abs(pm5[inW].sum() - pr.coverage(loW5, hiW5, 5, P)) < 1e-12
+assert abs(pm5[inS].sum() - pr.coverage(loS5, hiS5, 5, P)) < 1e-12
+
+# Problem 3: no events: Clopper-Pearson and one-sided bounds in closed form
+for n_ in (40, 100):
+    cp_u = 1 - 0.025 ** (1 / n_)
+    one_u = 1 - 0.05 ** (1 / n_)
+    assert abs(cp_u - pr.clopper_pearson(0, n_)[1]) < 1e-9
+    assert abs((1 - cp_u) ** n_ - 0.025) < 1e-12 and abs((1 - one_u) ** n_ - 0.05) < 1e-12
+    print(f'P3 n = {n_}: Clopper-Pearson upper 1 - 0.025^(1/n) = {cp_u:.4f}; one-sided 1 - 0.05^(1/n) = {one_u:.4f}; '
+          f'3/n = {3 / n_:.4f}; -ln(0.025)/n = {-math.log(0.025) / n_:.4f}; Wilson upper {k * k / (n_ + k * k):.4f}')
+assert round(1 - 0.025 ** (1 / 40), 4) == 0.0881 and round(1 - 0.05 ** (1 / 40), 4) == 0.0722
+assert round(-math.log(0.05), 3) == 2.996 and round(-math.log(0.025), 3) == 3.689
+assert round(1 - 0.025 ** (1 / 100), 4) == 0.0362 and round(1 - 0.05 ** (1 / 100), 4) == 0.0295
+assert round(k * k / (100 + k * k), 4) == 0.0370 and round(k * k / (40 + k * k), 4) == 0.0876
+# the numbers quoted in the worked problems
+r95, r99 = res1[0.95], res1[0.99]
+assert [round(v, 4) for v in r95[:6]] == [0.0924, 0.1382, 0.0943, 0.1402, 0.0933, 0.1404]
+assert [round(v, 4) for v in r99[:6]] == [0.0852, 0.1454, 0.0885, 0.1488, 0.0870, 0.1486]
+assert round(k * seq, 4) == 0.0229 and round(k99 * seq, 4) == 0.0301 and round(k99, 3) == 2.576 and round(k99 ** 2, 4) == 6.6349
+assert round(r95[6], 4) == 0.1173 and round(r95[7], 4) == 0.0229 and round(r99[6], 4) == 0.1187 and round(r99[7], 4) == 0.0302
+assert round(r95[1] - r95[0], 4) == 0.0458 and round(r99[1] - r99[0], 4) == 0.0602
+assert not (r99[2] <= 0.07 <= r99[3]) and not (r95[2] <= 0.07 <= r95[3])
+assert [round(float(v), 4) for v in pm5] == [0.2718, 0.4045, 0.2408, 0.0717, 0.0107, 0.0006]
+assert [(round(float(loW5[v]), 3), round(float(hiW5[v]), 3)) for v in range(6)] == [
+    (0.0, 0.0), (-0.151, 0.551), (-0.029, 0.829), (0.171, 1.029), (0.449, 1.151), (1.0, 1.0)]
+assert [(round(float(loS5[v]), 3), round(float(hiS5[v]), 3)) for v in range(6)] == [
+    (0.0, 0.434), (0.036, 0.624), (0.118, 0.769), (0.231, 0.882), (0.376, 0.964), (0.566, 1.0)]
+assert inS == [True, True, True, False, False, False]
+assert round(float(pm5[inW].sum()), 4) == 0.7169 and round(float(pm5[inS].sum()), 4) == 0.9170
+assert round(0.4 * 0.6 / 5, 3) == 0.048 and round(1.96 * math.sqrt(0.032), 3) == 0.351 and round(1.96 * math.sqrt(0.048), 3) == 0.429
+print('reference pass checks passed')

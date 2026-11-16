@@ -1,29 +1,27 @@
 ---
 title: Tests and Sample Size for a Proportion
-summary: Testing whether a population proportion equals a stated value. The one-sample z test and why its standard error uses the null value, its exact equivalence to Wilson's interval, the exact binomial test, and the actual Type I error of each computed exactly; power and the sample size formula derived from it, with the sawtooth that discreteness puts in exact power; and the sample size needed to estimate a proportion to a given margin. Worked on hypertension among young men in NHANES against the national prevalence.
+summary: Testing whether a population proportion equals a stated value. The one-sample z test and why its standard error uses the null value, its exact equivalence to Wilson's interval, the exact binomial test, and the actual Type I error of each computed exactly; power and the sample size formula derived from it, with the sawtooth that discreteness puts in exact power; and the sample size needed to estimate a proportion to a given margin. Worked on hypertension among young men in NHANES against the national prevalence. Worked problems on post-traumatic stress disorder among 746 clinic patients, the power of a study of young women, and the sample size for a margin of four points.
 tags: statistics, biostatistics, hypothesis testing, proportions, z test, exact binomial test, power, sample size, NHANES, hypertension
 topic: inference-on-proportions
 ---
 
-Among US adults aged 18 to 39, an estimated 22.4% had hypertension in 2017 to 2018 by the definition of the 2017 ACC/AHA guideline (Ostchega et al., 2020). Is the proportion among young men different? A random sample of 60 men aged 18 to 39 from the National Health and Nutrition Examination Survey (NHANES) contains 15 with hypertension. That is $\hat{p} = 0.250$, close to 0.224, and a test finds no evidence of a difference. Should we conclude that young men are like young adults in general?
+Among US adults aged 18 to 39, an estimated 22.4% had hypertension in 2017 to 2018 by the definition of the 2017 ACC/AHA guideline (Ostchega et al., 2020). A study asks whether the proportion among young men is different. A random sample of 60 men aged 18 to 39 from the National Health and Nutrition Examination Survey (NHANES) contains 15 with hypertension. That is $\hat{p} = 0.250$, close to 0.224, and a test finds no evidence of a difference. Should we conclude that young men are like young adults in general?
 
 We should not. The sample came from the 822 men aged 18 to 39 defined in [[normal-approximation-to-the-binomial|The Normal Approximation to the Binomial]], and their true proportion is 0.3175, almost ten points higher. The test was not wrong in any formal sense. It was a test that could see a difference of that size only about 44% of the time. A **test for a proportion** asks whether the data are consistent with a stated value $p_0$, and how well it can answer depends on how many observations it has.
 
-First we set out the one-sample $z$ test on the course's formula sheet, and find the interval that matches it. Then comes its exact binomial counterpart, and the actual error rates of both, computed exactly. Finally we answer the question the opening raises: how many observations a study of a proportion needs, whether it aims to test a hypothesis or to estimate the proportion to a given precision. The logic of tests, $p$-values and errors is that of [[hypothesis-tests-for-a-mean|Hypothesis Tests for a Mean]] and [[type-i-and-type-ii-errors|Type I and Type II Errors]], and is not repeated here.
+First we set out the one-sample $z$ test of the course text, and find the interval that matches it. Then comes its exact binomial counterpart, and the actual error rates of both, computed exactly. Finally we derive how many observations a study of a proportion needs, whether it aims to test a hypothesis or to estimate the proportion to a given precision, and solve three problems in full. The logic of tests, $p$-values and errors is that of [[hypothesis-tests-for-a-mean|Hypothesis Tests for a Mean]] and [[type-i-and-type-ii-errors|Type I and Type II Errors]], and is not repeated here.
 
 ## The one-sample z test
 
-To test $H_0: p = p_0$ against $H_A: p \ne p_0$, the formula sheet uses
+To test $H_0: p = p_0$ against $H_A: p \ne p_0$, the course text uses
 
 $$z = \frac{\hat{p} - p_0}{\operatorname{SE}_0}, \qquad \operatorname{SE}_0 = \sqrt{\frac{p_0(1 - p_0)}{n}},$$
 
 and refers $z$ to the standard [[normal-distribution|normal distribution]]. The two-sided $p$-value is $2P(Z \ge |z|)$, and the test at level $\alpha$ rejects when $|z| \ge z_{1-\alpha/2}$. For a one-sided alternative such as $H_A: p > p_0$, the $p$-value is $P(Z \ge z)$ and the test rejects when $z \ge z_{1-\alpha}$. The NIST/SEMATECH *e-Handbook of Statistical Methods* (§7.2.4) gives the same statistic. Its rule for when the normal approximation may be used is $\min\{np_0,\ n(1 - p_0)\} \ge 5$.
 
-The standard error uses $p_0$, not $\hat{p}$. The formula sheet's table of cautions makes the point explicitly: for a test use $p_0$, for an interval use $\hat{p}$.
+The standard error uses $p_0$, not $\hat{p}$. The rule is worth stating on its own: for a test use $p_0$, for an interval use $\hat{p}$.
 
-**Check your understanding.** A test of a mean must estimate the standard deviation from the sample. Why can the test of a proportion compute its standard error without looking at the sample at all?
-
-Because a test computes probabilities on the assumption that $H_0$ is true. If $p = p_0$, the variance of $\hat{p}$ is known exactly, $p_0(1-p_0)/n$, and there is nothing to estimate. For a mean, the null hypothesis fixes the mean but says nothing about the standard deviation, which must be estimated from the sample. For a proportion, the null hypothesis fixes both.
+**Example (a standard error known without the sample).** A test of a mean must estimate the standard deviation from the sample, but the test of a proportion computes its standard error without looking at the sample at all. The reason is that a test computes probabilities on the assumption that $H_0$ is true. If $p = p_0$, the variance of $\hat{p}$ is known exactly, $p_0(1-p_0)/n$, and there is nothing to estimate. For a mean, the null hypothesis fixes the mean but says nothing about the standard deviation, which must be estimated from the sample. For a proportion, the null hypothesis fixes both.
 
 ### The worked test
 
@@ -49,11 +47,11 @@ A test at level $\alpha$ and a $1 - \alpha$ [[confidence-intervals|confidence in
 
 The interval that matches the $z$ test is Wilson's. [[confidence-intervals-for-a-proportion|Confidence Intervals for a Proportion]] derives it as the set of $p$ satisfying $|\hat{p} - p| \le z\sqrt{p(1-p)/n}$. That is precisely the set of $p_0$ for which the $z$ test does not reject. The script confirmed this for every possible count from 0 to 60 with $p_0 = 0.224$: the test rejects if and only if 0.224 lies outside the 95% Wilson interval. With the Wald interval the agreement fails for some counts. The consistent pairing, then, is the $z$ test with the Wilson interval, one more reason to prefer the Wilson interval in reports.
 
-Some texts and software test with the estimated standard error $\sqrt{\hat{p}(1-\hat{p})/n}$ instead, which is the test the Wald interval inverts. For the worked sample the two statistics are nearly equal ($0.465$ against $0.483$). Over repeated samples the difference matters, as we will see.
+Some texts and software test with the estimated standard error $\sqrt{\hat{p}(1-\hat{p})/n}$ instead, which is the test the Wald interval inverts. For the worked sample the two statistics are nearly equal ($0.465$ against $0.483$). Over repeated samples the difference matters, as the section on actual Type I error rates shows.
 
 ## The exact binomial test
 
-When $n$ is small or $p_0$ is near 0 or 1, the normal approximation is unreliable. The formula sheet's alternative is then the exact binomial test. Under $H_0$ the count $X$ is binomial with parameters $n$ and $p_0$, so the probability of any result can be computed exactly. A one-sided $p$-value is a binomial tail probability, for example $P_{p_0}(X \ge x)$ for $H_A: p > p_0$.
+When $n$ is small or $p_0$ is near 0 or 1, the normal approximation is unreliable. The alternative, which the course text also names, is then the exact binomial test. Under $H_0$ the count $X$ is binomial with parameters $n$ and $p_0$, so the probability of any result can be computed exactly. A one-sided $p$-value is a binomial tail probability, for example $P_{p_0}(X \ge x)$ for $H_A: p > p_0$.
 
 For a two-sided test there is no single obvious rule, because the binomial is not symmetric. The rule scipy's `binomtest` uses, and the one used here, adds the probabilities of every outcome that is no more likely under $H_0$ than the one observed:
 
@@ -61,15 +59,19 @@ $$p\text{-value} = \sum_{k:\ P_{p_0}(X = k) \le P_{p_0}(X = x)} P_{p_0}(X = k).$
 
 For the worked sample, the counts no more likely than 15 under $p_0 = 0.224$ with $n = 60$ have total probability 0.642. That is the exact $p$-value, close to the $z$ test's 0.629. For the NIST wafers, the exact one-sided $p$-value $P(X \ge 26)$ with $p_0 = 0.10$ and $n = 200$ is 0.1005, against the normal approximation's 0.079. Even at $n = 200$ the two differ noticeably in the tail, for the reasons explained in [[normal-approximation-to-the-binomial|The Normal Approximation to the Binomial]].
 
-The test is built from binomial probabilities, so its rejection region contains only outcomes whose total probability under $H_0$ is at most $\alpha$. Its Type I error rate can never exceed $\alpha$. Like the Clopper–Pearson interval, though, it usually falls short of $\alpha$, which costs power.
+The test is built from binomial probabilities, and its Type I error rate can never exceed $\alpha$.
+
+**Proof.** Write $f(k) = P_{p_0}(X = k)$. The test rejects at the counts in $R = \{x : p\text{-value}(x) \le \alpha\}$. If $R$ is empty the error rate is 0. Otherwise let $x^\circ$ be a count in $R$ with the largest probability $f(x^\circ)$. Every count $x$ in $R$ then has $f(x) \le f(x^\circ)$, so $R$ is contained in the set of counts no more likely than $x^\circ$. The total probability of that set is, by definition, the $p$-value of $x^\circ$. Hence
+
+$$P_{p_0}(X \in R) \le \sum_{k:\ f(k) \le f(x^\circ)} f(k) = p\text{-value}(x^\circ) \le \alpha. \qquad\square$$
+
+Like the Clopper–Pearson interval, though, it usually falls short of $\alpha$, which costs power.
 
 ## The actual Type I error rates
 
 A test's stated level is a promise about its Type I error rate. Is the promise kept? For any test of a proportion this can be computed exactly, by adding the binomial probabilities under $p_0$ of all the counts the test rejects. At $n = 60$ and $p_0 = 0.224$, the $z$ test rejects when $x \le 7$ or $x \ge 20$, and the exact test when $x \le 7$ or $x \ge 21$. Their actual Type I error rates are 0.0612 and 0.0446.
 
-**Check your understanding.** The test with the estimated standard error is the test the Wald interval inverts. Given how the Wald interval's coverage fell short, should this test's actual error rate be above or below 0.05?
-
-Above. At $n = 60$ it rejects when $x \le 8$ or $x \ge 21$, with an error rate of 0.0749. Over all sample sizes from 10 to 200 it averages 0.0634, and it reaches 0.1892 at $n = 13$. A test that rejects too often is the mirror image of an interval that misses too often.
+**Example (the test the Wald interval inverts).** The test with the estimated standard error is the test the Wald interval inverts: it rejects $p_0$ exactly when $p_0$ lies outside the Wald interval. Its actual error rate at $p_0$ is therefore one minus the Wald interval's coverage at $p_0$, which is above 0.05 wherever that coverage falls short of 0.95. At $n = 60$ it rejects when $x \le 8$ or $x \ge 21$, with an error rate of 0.0749. Over all sample sizes from 10 to 200 it averages 0.0634, and it reaches 0.1892 at $n = 13$. A test that rejects too often is the mirror image of an interval that misses too often.
 
 {{figure: actual-size.svg | The actual Type I error rate of two nominal 5% tests of p = 0.224, computed exactly for every sample size from 10 to 200. Notice that the solid line, the z test with the null standard error, oscillates around 0.05, from 0.020 to 0.071, and exceeds 0.05 at about 45% of sample sizes. The exact binomial test (dashed) never exceeds 0.05 but is often well below it, averaging 0.042. Both jump between neighboring n because the count is a whole number.}}
 
@@ -91,7 +93,11 @@ Suppose the true proportion is $p_1 \ne p_0$. Consider the upper half of the rej
 
 $$1 - \beta \approx P\!\left(\hat{p} \ge p_0 + z_{1-\alpha/2}\sqrt{\frac{p_0(1-p_0)}{n}}\right) = \Phi\!\left(\frac{(p_1 - p_0)\sqrt{n} - z_{1-\alpha/2}\sqrt{p_0(1-p_0)}}{\sqrt{p_1(1-p_1)}}\right),$$
 
-after multiplying numerator and denominator by $\sqrt{n}$. For $p_1 < p_0$ the same expression holds with $|p_1 - p_0|$. The structure is that of [[power-and-sample-size-for-a-mean|the power of a test of a mean]], with one difference. The standard deviation under the alternative, $\sqrt{p_1(1-p_1)}$, is not the one under the null, $\sqrt{p_0(1-p_0)}$, because for a proportion the variance moves with the mean.
+after multiplying numerator and denominator by $\sqrt{n}$. For $p_1 < p_0$ it is the lower half of the rejection region, $\hat{p} \le p_0 - z_{1-\alpha/2}\operatorname{SE}_0$, that matters, and standardizing in the same way gives
+
+$$1 - \beta \approx P\!\left(\hat{p} \le p_0 - z_{1-\alpha/2}\sqrt{\frac{p_0(1-p_0)}{n}}\right) = \Phi\!\left(\frac{(p_0 - p_1)\sqrt{n} - z_{1-\alpha/2}\sqrt{p_0(1-p_0)}}{\sqrt{p_1(1-p_1)}}\right).$$
+
+Both cases are the first expression with $|p_1 - p_0|$ in place of $p_1 - p_0$. The structure is that of [[power-and-sample-size-for-a-mean|the power of a test of a mean]], with one difference. The standard deviation under the alternative, $\sqrt{p_1(1-p_1)}$, is not the one under the null, $\sqrt{p_0(1-p_0)}$, because for a proportion the variance moves with the mean.
 
 Back to the 60 young men, with $p_0 = 0.224$, $p_1 = 0.3175$ and $n = 60$:
 
@@ -101,11 +107,11 @@ The exact power is the binomial probability under $p_1$ of the rejection region 
 
 ## Sample size for a test
 
-How many men would have given the test a fair chance? Setting the power expression equal to $1 - \beta$ means its argument must equal $z_{1-\beta}$:
+The number of men that would have given the test a fair chance comes from the same expression. Setting the power expression equal to $1 - \beta$ means its argument must equal $z_{1-\beta}$:
 
 $$(p_1 - p_0)\sqrt{n} - z_{1-\alpha/2}\sqrt{p_0(1-p_0)} = z_{1-\beta}\sqrt{p_1(1-p_1)},$$
 
-and solving for $n$ gives the formula on the course's formula sheet:
+and solving for $n$ gives the formula of the course text:
 
 $$n = \left(\frac{z_{1-\alpha/2}\sqrt{p_0(1-p_0)} + z_{1-\beta}\sqrt{p_1(1-p_1)}}{p_1 - p_0}\right)^2 \ \text{(two-sided)},$$
 
@@ -127,9 +133,7 @@ The script then drew a sample of 168 men. Of them, 57 had hypertension: $\hat{p}
 
 ### The sawtooth in exact power
 
-**Check your understanding.** The formula says 168 men give 80% power. Computed exactly from the binomial, will the power of the $z$ test at $n = 168$ be at least 0.80? And does adding one more man always add power?
-
-The answer to both is no. For a binomial count, the exact power of a test does not rise smoothly with $n$. At 168 it is 0.788, and the table below shows 167 men doing better than 168.
+**Example (168 men, computed exactly).** The formula says 168 men give 80% power. Computed exactly from the binomial, the power of the $z$ test at $n = 168$ is 0.788, short of 0.80, and adding one more man does not always add power. For a binomial count, the exact power of a test does not rise smoothly with $n$. The table below shows 167 men doing better than 168.
 
 {{figure: power-sawtooth.svg | Exact power of the two-sided 5% z test (solid) and exact binomial test (dashed) of p = 0.224 when the true proportion is 0.318, for every n from 100 to 260. Notice the sawtooth: adding one observation can lower the power by as much as six points near n = 100 and three near n = 170. The vertical line marks n = 168 from the normal formula, where the exact power of both tests is 0.788, short of 0.80. The z test first reaches 0.80 at n = 159 but dips below it again until n = 176.}}
 
@@ -163,11 +167,55 @@ Halving the margin quadruples the sample, and a planning value well away from 0.
 
 The formula has the same blind spot as its counterpart for means in [[one-sided-confidence-bounds-and-sample-size|One-Sided Confidence Bounds and Sample Size]]. It sets the margin equal to $E$ at the planning value of $p$, so about half of all studies will see a wider one.
 
-**Check your understanding.** Planning with the true prevalence of young men, 0.3175, and $E = 0.05$ gives $n = 333$. Planning with $p = 0.5$ gives 385. What do the extra 52 participants buy?
-
-A guarantee. With 333 men, the realized Wald half-width is at most 0.05 with probability 0.492. With 385, the half-width is at most 0.05 in every possible sample, with an expected value of 0.046. The cautious planning value removes the coin toss from the design.
+**Example (what the cautious planning value buys).** Planning with the true prevalence of young men, 0.3175, and $E = 0.05$ gives $n = 333$. Planning with $p = 0.5$ gives 385. The extra 52 participants buy a guarantee. With 333 men, the realized Wald half-width is at most 0.05 with probability 0.492. With 385, the half-width is at most 0.05 in every possible sample, with an expected value of 0.046. The cautious planning value removes the coin toss from the design.
 
 The estimation formula is the test formula with $z_{1-\beta} = 0$, that is, with power one half. [[power-and-sample-size-for-a-mean|Power and Sample Size for a Test of a Mean]] found the same relation for means. In both forms the sample size should then be increased for expected nonresponse or dropout: divide by the expected response rate, or by one minus the dropout rate.
+
+## Worked problems
+
+The first problem is the last five parts of an exercise from the course text's chapter on inference on proportions (Pagano, Gauvreau and Mattie, 2022), restated in our own words with its data; its first three parts, on estimation, are solved in [[confidence-intervals-for-a-proportion|Confidence Intervals for a Proportion]]. The other two are posed on this unit's NHANES populations. The script named under "In Python" checks every number.
+
+**Problem 1 (post-traumatic stress disorder against a reported 7%).** *In a random sample of 746 patients treated in Veterans Affairs primary care clinics, 86 had post-traumatic stress disorder (PTSD). An earlier study reported a prevalence of 7% among primary care patients in the general population. (a) State the hypotheses for testing whether the proportion among Veterans Affairs patients is the same. (b) Carry out the test at the 0.01 level with the normal approximation. (c) Find the $p$-value and say in words what it means. (d) State the decision and the conclusion. (e) Repeat the test with the exact binomial method, and say whether the conclusion changes.*
+
+*Solution.* (a) With $p$ the proportion with PTSD among patients of Veterans Affairs primary care clinics, $H_0: p = 0.07$ against $H_A: p \ne 0.07$. The question asks whether the proportion is "the same", with no direction given in advance, so the alternative is two-sided.
+
+(b) The approximation is justified: $np_0 = 746 \times 0.07 = 52.2$ and $n(1 - p_0) = 693.8$, both far above 5. The sample proportion is $\hat{p} = 86/746 = 0.1153$, and
+
+$$\operatorname{SE}_0 = \sqrt{\frac{0.07 \times 0.93}{746}} = 0.009342, \qquad z = \frac{0.1153 - 0.07}{0.009342} = 4.847.$$
+
+At the 0.01 level the test rejects when $|z| \ge z_{0.995} = 2.576$. In terms of the count, it rejects when $x \le 34$ or $x \ge 71$, and 86 is well inside that region.
+
+(c) The two-sided $p$-value is $2P(Z \ge 4.847) = 1.25 \times 10^{-6}$, about one in 800,000. In words: if the true proportion among these patients were 7%, a sample of 746 would give a sample proportion at least as far from 7% as the observed 11.5%, in either direction, about once in 800,000 samples. It is not the probability that the null hypothesis is true.
+
+(d) Since $p < 0.01$, reject $H_0$. The data give strong evidence that the proportion with PTSD among Veterans Affairs primary care patients differs from 7%, and the sample proportion says it is higher. The 99% Wilson interval from the companion problem, $(0.0885,\ 0.1488)$, excludes 0.07, as it must: it is the set of null values this test does not reject at the 0.01 level.
+
+(e) Under $H_0$ the count is $\text{Binomial}(746, 0.07)$. The exact two-sided $p$-value, the total probability of all counts no more likely than 86, is $7.4 \times 10^{-6}$; the one-sided probability $P(X \ge 86)$ is $4.9 \times 10^{-6}$. The conclusion is the same: reject $H_0$ at the 0.01 level. The exact $p$-value is about six times the normal one. Both are far below any level in use, so the difference does not matter here, but it shows again that the normal approximation is least accurate, in relative terms, far out in a tail.
+
+**Problem 2 (the power of a study of young women).** *Among the 874 women aged 18 to 39 in the NHANES population, 128 have hypertension, a proportion of 0.1465. A study will test $H_0: p = 0.224$ against a two-sided alternative at $\alpha = 0.05$ in a sample of young women. (a) Find the power with 60 women, by the normal approximation and exactly. (b) Find the sample sizes the formula gives for 80% and 90% power, and the exact power at each.*
+
+*Solution.* (a) Here $p_1 = 0.1465$ is below $p_0 = 0.224$, a difference of 0.07755 (from the unrounded $128/874$), so the lower half of the rejection region does the work. With $\sqrt{p_0(1-p_0)} = \sqrt{0.224 \times 0.776} = 0.4169$ and $\sqrt{p_1(1-p_1)} = \sqrt{0.1465 \times 0.8535} = 0.3536$,
+
+$$1 - \beta \approx \Phi\!\left(\frac{0.07755\sqrt{60} - 1.960 \times 0.4169}{0.3536}\right) = \Phi(-0.612) = 0.270.$$
+
+Exactly: with 60 observations the $z$ test rejects when $x \le 7$ or $x \ge 20$, as found in the section on actual Type I error rates. Under $p = 0.1465$,
+
+$$P(X \le 7) + P(X \ge 20) = 0.3319 + 0.0002 = 0.332.$$
+
+The exact binomial test, which rejects when $x \le 7$ or $x \ge 21$, has the same power to three decimals. So 60 women give about one chance in three of detecting the difference. The normal approximation, 0.270, is six points too low here. The formula places the critical value at $60\,(0.224 - 1.960 \times 0.05382) = 7.11$ on a continuous scale, while the count takes whole values and every count up to 7 is rejected. The alternative's mean, $60 \times 0.1465 = 8.8$, is close to that critical count, where a fraction of a count changes the probability a good deal. The approximation was a little low for the young men too, 0.421 against 0.444.
+
+(b) From the sample size formula with $z_{0.80} = 0.8416$ and $z_{0.90} = 1.2816$:
+
+$$n = \left(\frac{1.960 \times 0.4169 + 0.8416 \times 0.3536}{0.07755}\right)^2 = 206.63, \qquad n = \left(\frac{1.960 \times 0.4169 + 1.2816 \times 0.3536}{0.07755}\right)^2 = 268.32,$$
+
+so 207 women for 80% power and 269 for 90%. The exact power of the $z$ test is 0.797 at $n = 207$ and 0.888 at $n = 269$, each a little short of its target. That is the sawtooth of the section on exact power again, and a reason to compute exact power at the chosen $n$ and at a few values around it. The study of women needs more observations than the study of men (207 against 168), mainly because the difference to be detected is smaller, 0.0775 against 0.0935. The smaller standard deviation under the alternative, 0.3536 against 0.4655 for the men, offsets part of that.
+
+**Problem 3 (a margin of four points).** *A survey of young men is to estimate their hypertension prevalence with a 95% margin of error of at most 0.04. Find the sample size when planning with the true prevalence, 0.3175, and with the cautious value 0.5, and say what each plan delivers.*
+
+*Solution.* Planning with 0.3175 gives 521 men, and planning with 0.5 gives 601. From the formula $n = z_{1-\alpha/2}^2\,p(1-p)/E^2$ with $z^2 = 3.8415$ and $E^2 = 0.0016$:
+
+$$n = \frac{3.8415 \times 0.3175 \times 0.6825}{0.0016} = 520.28 \to 521, \qquad n = \frac{3.8415 \times 0.25}{0.0016} = 600.23 \to 601.$$
+
+With 521 men the realized Wald half-width, $1.96\sqrt{\hat{p}(1-\hat{p})/521}$, depends on the sample. Computed exactly from the binomial distribution with $p = 0.3175$, it is at most 0.04 with probability 0.505. The plan meets its target in about half of all surveys, as the article said of the formula in general. With 601 men the half-width is at most $1.96\sqrt{0.25/601} = 0.0400$ whatever the sample shows, so the target is met with certainty, and the expected half-width is 0.0372. The 80 extra men, 15% more, turn an even chance into a guarantee.
 
 ## Summary
 
