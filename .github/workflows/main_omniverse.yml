@@ -137,6 +137,7 @@ jobs:
           python tools/db/test_page_lock.py
           python tools/db/test_snapshot.py
           python tools/db/test_load.py
+          python tools/db/test_backup.py
           python tools/db/test_home_stats.py
 
       - name: Static media tests (blob or /static URL choice; manifest hashes against local files, stale entries reported)

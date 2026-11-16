@@ -111,8 +111,10 @@ for the owner's own work. Commits before this date have no trailers; history bui
   - `tools/db/` — the Azure SQL database (Basic tier, T-SQL) and blob storage, reached through
     `APPSETTING_SQL_CONNECTION_STRING` and `APPSETTING_STORAGE_SAS_URL` from `.env` (never print them).
     `inventory.py` (read-only), `backup.py` (every table to the private `backups` container, verified),
-    `restore.py` (into an empty schema, verified row by row), `migrate.py` (numbered T-SQL files in
+    `restore.py` (recovery: rows into a database prepared by `migrate.py`; or `--into X`: copies in schemas
+    `X_<schema>` beside the live ones; both verified value by value), `migrate.py` (numbered T-SQL files in
     `migrations/`, recorded in `meta.schema_migrations`). Back up before any migration that drops data.
+    `test_backup.py` runs a backup and both restores on local throwaway databases (unit tests only in CI).
     Markdown in git stays the source of truth; schema draft in `docs/db-schema-draft.md`.
     `load.py` reconciles `content.*` from the pages at a commit (parsed by `app/wiki.py`, history from
     `git log --follow`; retiring over 5% of pages needs `--allow-mass-retire`). The load is split: PARSE
