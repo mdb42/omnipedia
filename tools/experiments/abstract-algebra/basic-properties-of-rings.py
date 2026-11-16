@@ -120,3 +120,111 @@ print('\n== Check: units among functions, sin x and 2 + sin x')
 import math
 grid = [k / 100 for k in range(-1000, 1001)]
 print('  sin(0) =', math.sin(0), ' min of 2 + sin x on the grid:', round(min(2 + math.sin(x) for x in grid), 4))
+
+print('\n== Worked problems (reference pass, Nov 2026)')
+from math import comb, gcd
+
+
+def multiple(n, a, plus, negate, zero):
+    """na by the article's definition: 1a = a, (n+1)a = na + a, 0a = 0, (-n)a = n(-a)."""
+    if n == 0:
+        return zero
+    if n < 0:
+        return multiple(-n, negate(a), plus, negate, zero)
+    out = a
+    for _ in range(n - 1):
+        out = plus(out, a)
+    return out
+
+
+def power(a, n, times):
+    out = a
+    for _ in range(n - 1):
+        out = times(out, a)
+    return out
+
+
+# Rules for multiples (Steps 1-7) in Z_21, with m, n from -6 to 6.
+P21 = lambda x, y: (x + y) % 21
+N21 = lambda x: (-x) % 21
+mz = lambda n, a: multiple(n, a, P21, N21, 0)
+ok = True
+for a, b in product(range(21), repeat=2):
+    for m, n in product(range(-6, 7), repeat=2):
+        ok &= mz(m + n, a) == P21(mz(m, a), mz(n, a)) and mz(m, mz(n, a)) == mz(m * n, a)
+    for n in range(-6, 7):
+        ok &= mz(n, P21(a, b)) == P21(mz(n, a), mz(n, b)) and mz(-n, a) == N21(mz(n, a))
+        ok &= mz(n, a) * b % 21 == mz(n, a * b % 21) == a * mz(n, b) % 21
+assert ok and mz(5, 4) == 20 and mz(-5, 4) == 1 and 5 * 17 == 85 == 4 * 21 + 1
+print('  rules for multiples, including (na)b = n(ab) = a(nb), in Z_21 for m, n in -6..6:', ok)
+
+# The same rule for 2 x 2 integer matrices.
+mm = lambda n, X: multiple(n, X, lambda U, V: add(U, V), neg, ((0, 0), (0, 0)))
+Xs = [((1, 1), (0, 1)), ((1, 0), (1, 1)), ((0, -1), (1, 0)), ((2, 3), (-1, 4))]
+assert all(mul(mm(n, X), Y) == mm(n, mul(X, Y)) == mul(X, mm(n, Y)) and mm(n, X) == scal(n, X)
+           for X in Xs for Y in Xs for n in range(-5, 6))
+print('  (nX)Y = n(XY) = X(nY) for integer matrices, n in -5..5: True')
+
+# Powers.
+assert all(power(a, k, lambda x, y: x * y % 21) * power(a, l, lambda x, y: x * y % 21) % 21 == pow(a, k + l, 21)
+           and power(power(a, k, lambda x, y: x * y % 21), l, lambda x, y: x * y % 21) == pow(a, k * l, 21)
+           for a in range(21) for k in range(1, 6) for l in range(1, 6))
+print('  a^k a^l = a^(k+l) and (a^k)^l = a^(kl) in Z_21, k, l in 1..5: True')
+
+# Pascal's rule and the binomial theorem.
+assert all(comb(n, k - 1) + comb(n, k) == comb(n + 1, k) for n in range(1, 30) for k in range(1, n + 1))
+for n in range(2, 13):
+    for a, b in product(range(n), repeat=2):
+        for e in range(1, 8):
+            total = 0
+            for k in range(e + 1):
+                term = pow(a, e - k, n) * pow(b, k, n) % n
+                total = (total + multiple(comb(e, k), term, lambda x, y: (x + y) % n, lambda x: -x % n, 0)) % n
+            assert total == pow(a + b, e, n)
+            assert pow(a * b, e, n) == pow(a, e, n) * pow(b, e, n) % n
+print('  binomial theorem and (ab)^n = a^n b^n in Z_n, n = 2..12, exponents 1..7: True')
+A_, B_ = ((1, 1), (0, 1)), ((1, 0), (1, 1))
+C_ = add(mul(A_, A_), I)                     # commutes with A_
+assert mul(A_, C_) == mul(C_, A_) and mul(A_, B_) != mul(B_, A_)
+pw = lambda X, n: power(X, n, mul)
+for e in range(1, 7):
+    total = ((0, 0), (0, 0))
+    for k in range(e + 1):
+        term = pw(A_, e - k) if k == 0 else pw(C_, k) if k == e else mul(pw(A_, e - k), pw(C_, k))
+        total = add(total, mm(comb(e, k), term))
+    assert total == pw(add(A_, C_), e) and pw(mul(A_, C_), e) == mul(pw(A_, e), pw(C_, e))
+assert pw(add(A_, B_), 2) != add(pw(A_, 2), scal(2, mul(A_, B_)), pw(B_, 2))
+assert pw(add(A_, B_), 2) == add(pw(A_, 2), mul(B_, A_), mul(A_, B_), pw(B_, 2))
+print('  binomial theorem for the commuting matrices A and A^2 + I, exponents 1..6: True; it fails for A, B')
+
+# X X\' = (ad - bc) I = X\' X, used for inverses and for zero divisors among matrices.
+for a, b, c, d in product(range(-3, 4), repeat=4):
+    X, Xp = ((a, b), (c, d)), ((d, -b), (-c, a))
+    assert mul(X, Xp) == scal(a * d - b * c, I) == mul(Xp, X)
+print("  X X' = (ad - bc) I = X' X for entries in -3..3: True")
+
+# Problem 1: in a commutative ring a product of zero divisors is 0 or a zero divisor.
+for n in range(2, 61):
+    zd = [a for a in range(1, n) if any(a * c % n == 0 for c in range(1, n))]
+    assert zd == [a for a in range(1, n) if gcd(a, n) > 1]
+    assert all(a * b % n == 0 or a * b % n in zd for a in zd for b in zd)
+    assert all(a * b % n == 0 or a * b % n in zd for a in range(n) for b in zd)
+print('  Z_n, n = 2..60: every product of zero divisors (and of any element with a zero divisor) is 0 or a zero divisor: True')
+print('  Z_21: 3*7 =', 3 * 7 % 21, ' 6*7 =', 6 * 7 % 21, ' 3*6 =', 3 * 6 % 21, ' 18*7 =', 18 * 7, '=', 18 * 7 % 21)
+assert 3 * 7 % 21 == 0 and 6 * 7 % 21 == 0 and 3 * 6 % 21 == 18 and 18 * 7 == 126 == 21 * 6
+
+# Remark: shifts on integer sequences (first LEN terms kept; LEN large enough for the compositions used).
+LEN = 12
+ell = lambda v: v[1:] + (0,)                 # drop the first term (the true next term is unknown; pad)
+ess = lambda v: (0,) + v[:-1]
+pee = lambda v: (v[0],) + (0,) * (len(v) - 1)
+vadd = lambda v, w: tuple(x + y for x, y in zip(v, w))
+vs = [tuple((3 * i * i + 7 * i * j + j) % 11 - 5 for i in range(LEN)) for j in range(1, 9)]
+for v in vs:
+    assert ell(pee(v)) == (0,) * LEN and pee(ess(v)) == (0,) * LEN
+    assert ell(ess(v))[:LEN - 1] == v[:LEN - 1]            # l(s(v)) = v on every term the truncation keeps
+    for w in vs:
+        for f in (ell, ess, pee):
+            assert f(vadd(v, w)) == vadd(f(v), f(w))
+ones = (1,) * LEN
+print('  shifts: l(p(v)) = 0, p(s(v)) = 0, l(s(v)) = v, all additive; on (1,1,...):', ell(ones)[:3], ess(ones)[:3], pee(ones)[:3])

@@ -1,13 +1,13 @@
 ---
 title: Rings: Definition and Examples
-summary: The definition of a ring, abstracted from the arithmetic of the integers and the integers modulo n. The eight ring axioms and what they leave out, commutative rings and rings with identity, and a catalog of examples (number systems, multiples of n, the Gaussian integers, polynomials, 2 x 2 matrices with a rotation and a reflection that do not commute, and functions under pointwise operations), with systems that fail to be rings and the axiom each one breaks.
+summary: The definition of a ring, abstracted from the arithmetic of the integers and the integers modulo n. The eight ring axioms and what they leave out, commutative rings and rings with identity, and a catalog of examples (number systems, multiples of n, the Gaussian integers, polynomials, 2 x 2 matrices with a rotation and a reflection that do not commute, and functions under pointwise operations), with systems that fail to be rings and the axiom each one breaks. Worked problems from the course's assignment close the article.
 tags: abstract algebra, rings, ring axioms, Gaussian integers, matrices, rings of functions, proofs
 topic: rings
 ---
 
-In the [[modular-arithmetic|integers modulo 21]], $20 + 1 = 0$ and $20 \cdot 20 = 1$, and yet addition and multiplication there obey the same laws as in the integers. Five familiar systems share those laws. The integers $\mathbb{Z}$ are the model, and $\mathbb{Z}_n$ is a finite copy of them. Polynomials are added and multiplied by collecting terms. Square matrices are added entry by entry and multiplied by the row-times-column rule. Real-valued functions are added and multiplied point by point, so that the product of $x^2$ and $x + 1$ is $x^3 + x^2$. The elements are numbers, classes of integers, formal expressions, arrays and functions. What exactly do the five systems have in common, and what can be proved from it alone?
+In the [[modular-arithmetic|integers modulo 21]], $20 + 1 = 0$ and $20 \cdot 20 = 1$, and yet addition and multiplication there obey the same laws as in the integers. Five familiar systems share those laws. The integers $\mathbb{Z}$ are the model, and $\mathbb{Z}_n$ is a finite copy of them. Polynomials are added and multiplied by collecting terms. Square matrices are added entry by entry and multiplied by the row-times-column rule. Real-valued functions are added and multiplied point by point, so that the product of $x^2$ and $x + 1$ is $x^3 + x^2$. The elements are numbers, classes of integers, formal expressions, arrays and functions. What the five systems have in common is a short list of laws.
 
-The answer is a definition. A **ring** is a set with an addition and a multiplication that obey a fixed list of laws. The list contains the laws that the arguments of the first two units actually used, and nothing else. A theorem derived from the list then holds in all five systems at once, and in every other ring. This article is the canonical home of the definition: later articles in the course build on it and link here rather than restating it.
+That list becomes a definition. A **ring** is a set with an addition and a multiplication that obey a fixed list of laws. The list contains the laws that the arguments of the first two units actually used, and nothing else. A theorem derived from the list then holds in all five systems at once, and in every other ring. This article is the canonical home of the definition: later articles in the course build on it and link here rather than restating it.
 
 First we state the eight axioms and the two laws they leave out, commutativity of multiplication and an identity. Then we work through a catalog of examples. The running ones for this unit are $\mathbb{Z}_{21}$, the Gaussian integers, and a rotation and a reflection of the plane that do not commute. Finally we look at systems that fail to be rings, to see what each axiom contributes.
 
@@ -63,7 +63,7 @@ A common first reading is that a ring is a system in which "the usual algebra" w
 
 ## Examples
 
-Which systems satisfy the eight axioms? Each example below checks them, usually by inheriting them from a larger system where they are already known.
+The systems below satisfy the eight axioms. Each example checks them, usually by inheriting them from a larger system where they are already known.
 
 ### Number systems
 
@@ -75,7 +75,7 @@ For every positive integer $n$, the set $\mathbb{Z}_n$ of congruence classes mod
 
 ### Multiples of $n$
 
-For an integer $n \ge 2$, let $n\mathbb{Z} = \{\ldots, -2n, -n, 0, n, 2n, \ldots\}$ be the set of multiples of $n$. It is closed under addition and multiplication, and it contains $0$ and the negative of each of its elements. The remaining axioms hold because they hold for all integers. So $n\mathbb{Z}$ is a commutative ring. It has no identity. For $2\mathbb{Z}$: an identity $e$ would satisfy $e \cdot 2 = 2$, which forces $e = 1$, and 1 is not even. The same argument works for every $n \ge 2$.
+For an integer $n \ge 2$, let $n\mathbb{Z} = \{\ldots, -2n, -n, 0, n, 2n, \ldots\}$ be the set of multiples of $n$. It is closed under addition and multiplication, since $na + nb = n(a + b)$ and $(na)(nb) = n(nab)$. It contains $0 = n \cdot 0$ and the negative $-(na) = n(-a)$ of each of its elements. The remaining axioms hold because they hold for all integers. So $n\mathbb{Z}$ is a commutative ring. It has no identity. An identity $e$ would be an integer with $e \cdot n = n$. Then $(e - 1)n = 0$ with $n \neq 0$, which forces $e = 1$, and 1 is not a multiple of $n$ when $n \ge 2$. For $2\mathbb{Z}$: $e \cdot 2 = 2$ forces $e = 1$, and 1 is not even.
 
 ### The Gaussian integers
 
@@ -93,7 +93,7 @@ It is a running example in this unit. Its units are found in [[basic-properties-
 
 ### Polynomials
 
-For a ring $R$, the polynomials $a_0 + a_1 x + \cdots + a_m x^m$ with coefficients $a_k$ in $R$ form a ring $R[x]$. The rules are the usual ones: add coefficients of like powers, and multiply by distributing and collecting powers of $x$. In $\mathbb{Z}[x]$,
+For a ring $R$, the polynomials $a_0 + a_1 x + \cdots + a_m x^m$ with coefficients $a_k$ in $R$ form a ring $R[x]$. The rules are the usual ones: add coefficients of like powers, and multiply by distributing and collecting powers of $x$. That these rules satisfy the ring axioms is the first theorem of [[polynomial-rings]], where polynomials are defined precisely. In $\mathbb{Z}[x]$,
 
 $$(1 + 2x)(3 - x + x^2) = 3 + 5x - x^2 + 2x^3.$$
 
@@ -105,13 +105,23 @@ Let $M_2(\mathbb{R})$ be the set of $2 \times 2$ matrices with real entries, wit
 
 $$\begin{pmatrix} a & b \\ c & d \end{pmatrix} \begin{pmatrix} e & f \\ g & h \end{pmatrix} = \begin{pmatrix} ae + bg & af + bh \\ ce + dg & cf + dh \end{pmatrix}.$$
 
-The zero element is the zero matrix and the identity is $I = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$. Addition is entrywise, so its laws are those of $\mathbb{R}$.
+The zero element is the zero matrix, and the negative of a matrix has the negatives of its entries. The identity is $I = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$: putting $a = d = 1$ and $b = c = 0$ in the product formula gives $IX = X$, and putting $e = h = 1$ and $f = g = 0$ gives $XI = X$. Addition is entrywise, so its associative and commutative laws are those of $\mathbb{R}$, applied in each entry.
 
-Associativity of multiplication can be checked directly. Write $a_{ik}$ for the entry of $A$ in row $i$ and column $k$, and similarly for $B$ and $C$. The entry in row $i$ and column $j$ of $(AB)C$ and of $A(BC)$ are both
+Associativity of multiplication can be checked directly. Write $a_{ik}$ for the entry of $A$ in row $i$ and column $k$, $b_{kl}$ for the entries of $B$ and $c_{lj}$ for those of $C$. By the product formula, the entry of $AB$ in row $i$ and column $l$ is $\sum_k a_{ik} b_{kl}$, and the entry of $BC$ in row $k$ and column $j$ is $\sum_l b_{kl} c_{lj}$. So the entries in row $i$ and column $j$ of $(AB)C$ and of $A(BC)$ are
+
+$$\sum_{l} \Big( \sum_{k} a_{ik} \, b_{kl} \Big) c_{lj} \qquad \text{and} \qquad \sum_{k} a_{ik} \Big( \sum_{l} b_{kl} \, c_{lj} \Big).$$
+
+By the distributive and associative laws of $\mathbb{R}$, both equal
 
 $$\sum_{k} \sum_{l} a_{ik} \, b_{kl} \, c_{lj},$$
 
-summed over $k$ and $l$ from 1 to 2. The distributive laws are checked the same way. So $M_2(\mathbb{R})$ is a ring with identity. The same construction works with entries from any commutative ring with identity, such as $\mathbb{Z}$ or $\mathbb{Z}_n$, and gives a ring $M_2(\mathbb{Z})$ or $M_2(\mathbb{Z}_n)$. The $n \times n$ matrices form a ring for every $n$.
+summed over $k$ and $l$ from 1 to 2. For the distributive laws, the entries in row $i$ and column $j$ of $A(B + C)$ and of $(A + B)C$ are
+
+$$\sum_k a_{ik}(b_{kj} + c_{kj}) = \sum_k a_{ik} b_{kj} + \sum_k a_{ik} c_{kj}, \qquad \sum_k (a_{ik} + b_{ik}) c_{kj} = \sum_k a_{ik} c_{kj} + \sum_k b_{ik} c_{kj},$$
+
+which are the entries of $AB + AC$ and of $AC + BC$. So $M_2(\mathbb{R})$ is a ring with identity.
+
+These verifications used only the ring laws of the entries and, for the identity matrix, the elements 0 and 1. So the same construction works with entries from any commutative ring with identity, such as $\mathbb{Z}$ or $\mathbb{Z}_n$, and gives a ring $M_2(\mathbb{Z})$ or $M_2(\mathbb{Z}_n)$. With the sums running from 1 to $n$ instead of from 1 to 2, the computations above show that the $n \times n$ matrices form a ring for every $n$.
 
 Matrix multiplication is not commutative. A $2 \times 2$ matrix describes a linear transformation of the plane, and the product $AB$ describes doing $B$ first and then $A$. Take
 
@@ -125,11 +135,9 @@ The first is the reflection in the line $y = x$, which sends $(1, 0)$ to $(0, 1)
 
 {{figure: rotate-reflect.svg | A letter F (left) moved by the matrix products AB (middle) and BA (right), where A rotates the plane by 90 degrees and B reflects it in the horizontal axis. The dashed outline is the original F. Notice that both images are mirror images of the F, flipped across different lines (y = x for AB, y = -x for BA), so AB and BA are different matrices: multiplication in the ring of 2 x 2 matrices is not commutative.}}
 
-**Check your understanding.** The rotation $A$ does not commute with $B$. Does it commute with $A^2$?
+**Example (powers of one element commute).** The rotation $A$ does not commute with $B$, but it commutes with $A^2$. Associativity gives $A \cdot A^2 = A(AA) = (AA)A = A^2 \cdot A$. Any two powers of one element commute, in every ring, by the rule $a^k a^l = a^{k + l}$ proved in [[basic-properties-of-rings]]. Here $A^2 = -I$, the rotation by 180 degrees, and the script confirms that $A \cdot A^2 = A^2 \cdot A = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}$. Noncommutativity is a property of particular pairs, not of every pair.
 
-It does. Associativity gives $A \cdot A^2 = A^3 = A^2 \cdot A$, so any two powers of one element commute, in every ring. Here $A^2 = -I$, the rotation by 180 degrees, and the script confirms that $A \cdot A^2 = A^2 \cdot A = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}$. Noncommutativity is a property of particular pairs, not of every pair.
-
-Restricting the entries to even integers gives a ring without identity, the fourth corner of the table above. Sums and products of matrices with even entries have even entries, so the set is closed under both operations. It is not commutative: with $P = \begin{pmatrix} 0 & 2 \\ 0 & 0 \end{pmatrix}$ and $Q = \begin{pmatrix} 0 & 0 \\ 2 & 0 \end{pmatrix}$, $PQ = \begin{pmatrix} 4 & 0 \\ 0 & 0 \end{pmatrix}$ while $QP = \begin{pmatrix} 0 & 0 \\ 0 & 4 \end{pmatrix}$. An identity $E$ would have to satisfy $E(2I) = 2I$. Since $E(2I) = 2E$, this forces $E = I$, whose entries are odd.
+Restricting the entries to even integers gives a ring without identity, the fourth corner of the table above. Each entry of a sum of two such matrices is a sum of two even integers, and each entry of a product is a sum of products of even integers. So sums and products of matrices with even entries have even entries, and the set is closed under both operations. It contains the zero matrix and the negative of each of its elements, and the remaining axioms hold because they hold for all real matrices. It is not commutative: with $P = \begin{pmatrix} 0 & 2 \\ 0 & 0 \end{pmatrix}$ and $Q = \begin{pmatrix} 0 & 0 \\ 2 & 0 \end{pmatrix}$, $PQ = \begin{pmatrix} 4 & 0 \\ 0 & 0 \end{pmatrix}$ while $QP = \begin{pmatrix} 0 & 0 \\ 0 & 4 \end{pmatrix}$. An identity $E$ would have to satisfy $E(2I) = 2I$. Since $E(2I) = 2E$, this forces $E = I$, whose entries are odd.
 
 ### Functions
 
@@ -137,7 +145,17 @@ Let $F(\mathbb{R})$ be the set of all functions from $\mathbb{R}$ to $\mathbb{R}
 
 $$(f + g)(x) = f(x) + g(x), \qquad (fg)(x) = f(x)\, g(x).$$
 
-To check an axiom, evaluate both sides at an arbitrary real number $x$. For associativity of multiplication, $((fg)h)(x) = (f(x) g(x)) h(x)$ and $(f(gh))(x) = f(x) (g(x) h(x))$. These are equal by associativity in $\mathbb{R}$, and two functions that agree at every $x$ are equal. Every other axiom is inherited from $\mathbb{R}$ in the same way. The zero element is the constant function $0$, the negative of $f$ is the function $x \mapsto -f(x)$, and the identity is the constant function $1$. So $F(\mathbb{R})$ is a commutative ring with identity. More generally, the functions from any nonempty set into any ring form a ring under the pointwise operations, for the same reason.
+To check an axiom, evaluate both sides at an arbitrary real number $x$. For associativity of multiplication, $((fg)h)(x) = (f(x) g(x)) h(x)$ and $(f(gh))(x) = f(x) (g(x) h(x))$. These are equal by associativity in $\mathbb{R}$, and two functions that agree at every $x$ are equal. Every other axiom is inherited from $\mathbb{R}$ by evaluating at $x$. The zero element is the constant function $0$, the negative of $f$ is the function $x \mapsto -f(x)$, and the identity is the constant function $1$. At every real number $x$:
+
+- $(f + g)(x) = f(x) + g(x)$ and $(fg)(x) = f(x)\,g(x)$ are real numbers, so $f + g$ and $fg$ are again functions from $\mathbb{R}$ to $\mathbb{R}$ (closure);
+- $((f + g) + h)(x) = (f(x) + g(x)) + h(x) = f(x) + (g(x) + h(x)) = (f + (g + h))(x)$;
+- $(f + g)(x) = f(x) + g(x) = g(x) + f(x) = (g + f)(x)$;
+- $(f + 0)(x) = f(x) + 0 = f(x)$;
+- $(f + (-f))(x) = f(x) + (-f(x)) = 0$;
+- $(f(g + h))(x) = f(x)(g(x) + h(x)) = f(x)g(x) + f(x)h(x) = (fg + fh)(x)$, and $((f + g)h)(x) = (f(x) + g(x))h(x) = f(x)h(x) + g(x)h(x) = (fh + gh)(x)$;
+- $(fg)(x) = f(x)g(x) = g(x)f(x) = (gf)(x)$, and $(f \cdot 1)(x) = f(x) \cdot 1 = f(x)$.
+
+So $F(\mathbb{R})$ is a commutative ring with identity. More generally, the functions from any nonempty set $X$ into any ring $R$ form a ring under the pointwise operations. The first six lines above and the associativity of multiplication used only the ring axioms for the values, so they hold with $R$ in place of $\mathbb{R}$. By the last line, the ring of functions is commutative when $R$ is. When $R$ has an identity, the constant function $1_R$ is an identity, since $(f \cdot 1_R)(x) = f(x) 1_R = f(x)$ and $(1_R \cdot f)(x) = 1_R f(x) = f(x)$.
 
 With $f(x) = x^2$ and $g(x) = x + 1$:
 
@@ -155,16 +173,18 @@ The continuous functions, the differentiable functions and the polynomial functi
 
 Seeing an axiom fail shows what it contributes.
 
-- **The subsets of a set, with union as addition and intersection as multiplication**, satisfy every axiom except additive inverses (axiom 5). Union and intersection are associative, union is commutative, and the empty set plays the part of 0, since $X \cup \varnothing = X$. Intersection distributes over union from both sides, as a Venn diagram shows. But a union can only grow: $\{1\} \cup Y$ contains 1 for every $Y$, so no $Y$ gives $\{1\} \cup Y = \varnothing$. For the eight subsets of $\{1, 2, 3\}$ the script checks every law and finds that only the empty set has an additive inverse.
-- **Vectors in $\mathbb{R}^3$ with the cross product** satisfy every axiom except associativity of multiplication (axiom 7). The cross product distributes over vector addition, but with the standard basis vectors $e_1$, $e_2$, $e_3$,
+- **The subsets of a set, with union as addition and intersection as multiplication**, satisfy every axiom except additive inverses (axiom 5). Union and intersection are associative, union is commutative, and the empty set plays the part of 0, since $X \cup \varnothing = X$. Intersection distributes over union. An element lies in $X \cap (Y \cup Z)$ exactly when it lies in $X$ and in at least one of $Y$ and $Z$. That is exactly when it lies in $X \cap Y$ or in $X \cap Z$, that is, in $(X \cap Y) \cup (X \cap Z)$. The law on the other side follows because intersection is commutative. But a union can only grow: $\{1\} \cup Y$ contains 1 for every $Y$, so no $Y$ gives $\{1\} \cup Y = \varnothing$. For the eight subsets of $\{1, 2, 3\}$ the script checks every law and finds that only the empty set has an additive inverse.
+- **Vectors in $\mathbb{R}^3$ with the cross product** satisfy every axiom except associativity of multiplication (axiom 7). The cross product distributes over vector addition, because each coordinate of $u \times v$ is a difference of products of one coordinate of $u$ with one coordinate of $v$; the first is $u_2 v_3 - u_3 v_2$. But with the standard basis vectors $e_1$, $e_2$, $e_3$,
 
 $$(e_1 \times e_1) \times e_2 = 0 \times e_2 = 0, \qquad e_1 \times (e_1 \times e_2) = e_1 \times e_3 = -e_2.$$
 
 $\mathbb{R}^3$ with the cross product is an example of a Lie algebra, a kind of system with a nonassociative multiplication that is studied separately. It is not a ring in the sense of this course.
 
-**Check your understanding.** The $2 \times 2$ real matrices with determinant 1, under the usual operations: which axioms fail, and which hold?
+**Example (matrices with determinant 1).** The $2 \times 2$ real matrices with determinant 1, under the usual operations, fail axioms 1 and 4, while the two axioms about multiplication alone, 6 and 7, hold. Addition leads out of the set: $I$ has determinant 1, but $I + I = 2I$ has determinant 4, as the script confirms (axiom 1). There is no zero element (axiom 4): a zero element $Z$ would satisfy $I + Z = I$, and comparing entries shows that $Z$ would be the zero matrix, which has determinant 0. Multiplication behaves well. Write $\det X = ad - bc$ for the first matrix in the product formula above and $\det Y = eh - fg$ for the second. Expanding the determinant of the product gives
 
-The zero matrix has determinant 0, so there is no zero element (axiom 4), and addition leads out of the set: $I$ has determinant 1, but $I + I = 2I$ has determinant 4, as the script confirms (axiom 1). Multiplication behaves well. Since $\det(XY) = \det X \det Y$, products stay in the set, and $I$ belongs to it. A set closed under one operation but not the other is not a ring; it is, however, a [[definition-of-a-group|group]] under multiplication, a structure the course defines later.
+$$(ae + bg)(cf + dh) - (af + bh)(ce + dg) = adeh + bcfg - adfg - bceh = (ad - bc)(eh - fg),$$
+
+that is, $\det(XY) = \det X \det Y$. So products stay in the set, and they are associative because all matrix products are. The identity $I$ belongs to the set. A set closed under one operation but not the other is not a ring; it is, however, a [[definition-of-a-group|group]] under multiplication, a structure the course defines later.
 
 ## Why abstract
 
@@ -173,6 +193,62 @@ What does the definition buy? It turns a large number of separate verifications 
 The argument also runs in reverse. When a familiar rule fails in some ring, as commutativity fails for matrices, it cannot be a consequence of the axioms. No proof that uses only the axioms can depend on it.
 
 The axiomatic point of view is relatively recent. From 1922 onward, Emmy Noether used axiomatic methods to develop an abstract theory of rings and their ideals (Judson, 2026, §16.4.1). Ideals, the main tool of her theory, appear in this course in the unit on [[ideals-and-quotient-rings]].
+
+## Worked problems
+
+These problems are from the course's assignment on §3.1. Each is solved in full from the results of this unit.
+
+Both problems concern one system. Let $L$ be the set $\mathbb{Z}$ of integers with the two operations
+
+$$a \oplus b = a + b - 1, \qquad a \otimes b = ab - (a + b) + 2,$$
+
+where the right sides use ordinary integer arithmetic. For example $5 \oplus 3 = 7$ and $5 \otimes 3 = 15 - 8 + 2 = 9$. The second formula can be rewritten. Since $(a - 1)(b - 1) = ab - a - b + 1$,
+
+$$a \otimes b = (a - 1)(b - 1) + 1.$$
+
+**Problem 1.** Find the zero element $0_L$ and the identity $1_L$ of $L$, and show that no other elements play those parts.
+
+The zero element is $0_L = 1$ and the identity is $1_L = 2$.
+
+An integer $z$ is a zero element of $L$ when $a \oplus z = a$ for every integer $a$. Since $a \oplus z = a + z - 1$, that holds exactly when $z - 1 = 0$, that is, when $z = 1$. The check is one line: $a \oplus 1 = a + 1 - 1 = a$.
+
+An integer $e$ is an identity of $L$ when $a \otimes e = a = e \otimes a$ for every $a$. The formula for $\otimes$ is unchanged when $a$ and $b$ are exchanged, so $\otimes$ is commutative and one of the two equations is enough. By the rewritten formula,
+
+$$a \otimes e - a = (a - 1)(e - 1) + 1 - a = (a - 1)(e - 1) - (a - 1) = (a - 1)(e - 2).$$
+
+If $e = 2$ this is 0 for every $a$. If it is 0 for every $a$, then taking $a = 0$ gives $-(e - 2) = 0$, so $e = 2$. The check: $a \otimes 2 = 2a - (a + 2) + 2 = a$.
+
+So the zero of $L$ is the integer 1 and its identity is the integer 2. The symbols $0_R$ and $1_R$ in the axioms name the parts that elements play, not particular numbers.
+
+**Problem 2.** Prove the left distributive law $a \otimes (b \oplus c) = (a \otimes b) \oplus (a \otimes c)$ in $L$, and verify the remaining axioms, so that $L$ is a commutative ring with identity.
+
+*Proof.* Use the rewritten formula for $\otimes$. On the left,
+
+$$a \otimes (b \oplus c) = (a - 1)\big((b + c - 1) - 1\big) + 1 = (a - 1)(b + c - 2) + 1.$$
+
+On the right,
+
+$$(a \otimes b) \oplus (a \otimes c) = \big((a - 1)(b - 1) + 1\big) + \big((a - 1)(c - 1) + 1\big) - 1 = (a - 1)(b + c - 2) + 1.$$
+
+The two sides agree; multiplied out, both are $ab + ac - 2a - b - c + 3$. That is the left distributive law.
+
+The other axioms, with the numbering of the definition:
+
+- *Axioms 1 and 6.* $a + b - 1$ and $ab - (a + b) + 2$ are integers, so $L$ is closed under both operations.
+- *Axiom 2.* $(a \oplus b) \oplus c = (a + b - 1) + c - 1 = a + b + c - 2$, and $a \oplus (b \oplus c) = a + (b + c - 1) - 1 = a + b + c - 2$.
+- *Axiom 3.* $a \oplus b = a + b - 1 = b + a - 1 = b \oplus a$.
+- *Axiom 4.* The zero element is 1, by Problem 1.
+- *Axiom 5.* $a \oplus (2 - a) = a + (2 - a) - 1 = 1 = 0_L$, so $2 - a$ is an additive inverse of $a$. For example the additive inverse of 5 is $-3$.
+- *Axiom 7.* $(a \otimes b) \otimes c = \big((a - 1)(b - 1) + 1 - 1\big)(c - 1) + 1 = (a - 1)(b - 1)(c - 1) + 1$, and $a \otimes (b \otimes c) = (a - 1)\big((b - 1)(c - 1) + 1 - 1\big) + 1 = (a - 1)(b - 1)(c - 1) + 1$.
+- *Axiom 8.* The left law is proved above. The right law follows from it because $\otimes$ is commutative: $(a \oplus b) \otimes c = c \otimes (a \oplus b) = (c \otimes a) \oplus (c \otimes b) = (a \otimes c) \oplus (b \otimes c)$.
+
+So $L$ is a ring. It is commutative, and it has the identity 2, by Problem 1. $\blacksquare$
+
+The rewritten formulas explain why everything works. Subtracting 1 from each element turns the new operations into the ordinary ones:
+
+$$(a \oplus b) - 1 = (a - 1) + (b - 1), \qquad (a \otimes b) - 1 = (a - 1)(b - 1).$$
+
+So $L$ is the ring of integers with every element $n$ renamed $n + 1$. The zero 0 is renamed 1 and the identity 1 is renamed 2. The unit on [[ring-homomorphisms|ring homomorphisms]] makes renamings of this kind precise.
 
 ## Where it leads
 
@@ -185,7 +261,7 @@ The axiomatic point of view is relatively recent. From 1922 onward, Emmy Noether
 
 A ring is a set with an addition and a multiplication that satisfy eight axioms: the laws of $\mathbb{Z}_n$ without commutativity of multiplication and without an identity. The integers, $\mathbb{Z}_n$, the Gaussian integers, polynomials, matrices and functions all satisfy them. The rotation and reflection showed that a ring need not be commutative, the even integers that it need not have a 1, and $\mathbb{Z}_6[x]$ that nonzero elements can multiply to zero.
 
-The axioms say nothing directly about $a \cdot 0$ or about $(-1)(-1)$. Do the familiar answers follow from them, in every ring? The next article, [[basic-properties-of-rings|Basic Properties of Rings]], proves that they do, and finds the rules that do not.
+The axioms say nothing directly about $a \cdot 0$ or about $(-1)(-1)$. The familiar answers follow from them: $a \cdot 0 = 0$ in every ring, and $(-1)(-1) = 1$ in every ring with identity. The next article, [[basic-properties-of-rings|Basic Properties of Rings]], proves both, and finds familiar rules that do not follow.
 
 ## References
 

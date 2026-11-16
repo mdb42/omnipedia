@@ -146,3 +146,53 @@ for n in (7, 17):
           [x for x in range(n) if (x * x + 1) % n == 0])
 els, add, mul = ring(17)
 print('  in Z_17[i]: (4 + i)(4 - i) =', mul((4, 1), (4, 16)), ' 4^2 =', 16, '= -1 mod 17')
+
+print('\n== Worked problems (reference pass, Nov 2026)')
+from fractions import Fraction
+from math import gcd
+
+# Problem 1: units and zero divisors of Z, Q, Z_7, Z_8, Z_12.
+ints = range(-60, 61)
+assert sorted({a for a in ints for b in ints if a * b == 1}) == [-1, 1]
+assert all(a * b != 0 for a in ints for b in ints if a and b)
+print('  Z (search |a|, |b| <= 60): units [-1, 1]; no zero divisors')
+qs = [Fraction(a, b) for a in range(-6, 7) for b in range(1, 7)]
+assert all(q * (1 / q) == 1 for q in qs if q) and all(q * r != 0 for q in qs for r in qs if q and r)
+print('  Q (sample of fractions): every nonzero element has an inverse; no zero divisors')
+expected = {7: ([1, 2, 3, 4, 5, 6], []), 8: ([1, 3, 5, 7], [2, 4, 6]), 12: ([1, 5, 7, 11], [2, 3, 4, 6, 8, 9, 10])}
+for n in (7, 8, 12):
+    units = [a for a in range(1, n) if any(a * b % n == 1 for b in range(n))]
+    zds = [a for a in range(1, n) if any(a * b % n == 0 for b in range(1, n))]
+    assert (units, zds) == expected[n]
+    assert units == [a for a in range(1, n) if gcd(a, n) == 1] and zds == [a for a in range(1, n) if gcd(a, n) > 1]
+    print(f'  Z_{n}: gcd(a, {n}) for a = 1..{n - 1}:', [gcd(a, n) for a in range(1, n)])
+    print(f'        units {units} with inverses', [next(b for b in range(n) if a * b % n == 1) for a in units],
+          f'; zero divisors {zds}')
+assert [2 * 4 % 7, 3 * 5 % 7, 6 * 6 % 7] == [1, 1, 1]
+assert [3 * 3 % 8, 5 * 5 % 8, 7 * 7 % 8] == [1, 1, 1] and [2 * 4 % 8, 6 * 4 % 8] == [0, 0]
+assert [5 * 5 % 12, 7 * 7 % 12, 11 * 11 % 12] == [1, 1, 1]
+assert all(a * b % 12 == 0 for a, b in [(2, 6), (3, 4), (4, 3), (6, 2), (8, 3), (9, 4), (10, 6)])
+assert [gcd(a, 8) for a in range(1, 8)] == [1, 2, 1, 4, 1, 2, 1]
+assert [gcd(a, 12) for a in range(1, 12)] == [1, 2, 3, 4, 1, 6, 1, 4, 3, 2, 1]
+
+# Problem 2: pairs of zero divisors of Z_12.
+zd12 = expected[12][1]
+rows = {a: [b for b in zd12 if a * b % 12 == 0] for a in zd12}
+for a, bs in rows.items():
+    print(f'  Z_12: {a} * b = 0 for zero divisors b in', bs)
+count = sum(len(bs) for bs in rows.values())
+print('  ordered pairs of zero divisors:', len(zd12) ** 2, ' with product 0:', count, ' with nonzero product:', len(zd12) ** 2 - count)
+assert rows == {2: [6], 3: [4, 8], 4: [3, 6, 9], 6: [2, 4, 6, 8, 10], 8: [3, 6, 9], 9: [4, 8], 10: [6]}
+assert count == 17 and len(zd12) ** 2 - count == 32
+assert all(a * b % 12 in zd12 for a in zd12 for b in zd12 if a * b % 12)
+assert 3 * 4 % 12 == 0 and 2 * 3 % 12 == 6 and 6 * 2 % 12 == 0 and 6 * 6 % 12 == 0
+
+# The rules for fractions in a field, checked in Z_7 with a/b = a b^(-1).
+inv7 = {b: next(x for x in range(7) if b * x % 7 == 1) for b in range(1, 7)}
+fr = lambda a, b: a * inv7[b] % 7
+for a, c in product(range(7), repeat=2):
+    for b, d in product(range(1, 7), repeat=2):
+        assert (fr(a, b) + fr(c, d)) % 7 == fr((a * d + b * c) % 7, b * d % 7)
+        assert fr(a, b) * fr(c, d) % 7 == fr(a * c % 7, b * d % 7)
+        assert (fr(a, b) == fr(c, d)) == ((a * d - b * c) % 7 == 0)
+print('  rules for fractions (sum, product, equality) in the field Z_7: True')

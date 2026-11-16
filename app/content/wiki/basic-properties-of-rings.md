@@ -1,6 +1,6 @@
 ---
 title: Basic Properties of Rings
-summary: The first theorems about an arbitrary ring, each proved from the axioms alone. The zero, negatives and the identity are unique; a times 0 is 0; the rules of signs, including why (-1)(-1) = 1; multiples and powers, and why (a + b)^2 has four terms for matrices; units and the uniqueness of inverses, with the units of the Gaussian integers found from the norm; the group of units and the order of inverses in a product; and zero divisors among matrices and functions.
+summary: The first theorems about an arbitrary ring, each proved from the axioms alone. The zero, negatives and the identity are unique; a times 0 is 0; the rules of signs, including why (-1)(-1) = 1; multiples and powers, and why (a + b)^2 has four terms for matrices; units and the uniqueness of inverses, with the units of the Gaussian integers found from the norm; the group of units and the order of inverses in a product; and zero divisors among matrices and functions. Worked problems from the course's assignment close the article.
 tags: abstract algebra, rings, units, zero divisors, Gaussian integers, proofs
 topic: rings
 ---
@@ -39,7 +39,7 @@ The unique additive inverse of $a$ is written $-a$, and **subtraction** is defin
 
 **Proposition (additive cancellation).** If $a + b = a + c$, then $b = c$.
 
-*Proof.* Add $-a$ on the left of both sides: $-a + (a + b) = -a + (a + c)$. By associativity this is $(-a + a) + b = (-a + a) + c$, that is, $0 + b = 0 + c$, so $b = c$. $\blacksquare$
+*Proof.* Add $-a$ on the left of both sides: $-a + (a + b) = -a + (a + c)$. By associativity this is $(-a + a) + b = (-a + a) + c$, that is, $0 + b = 0 + c$. Since $0 + x = x + 0 = x$ for every $x$, by commutativity, this says $b = c$. $\blacksquare$
 
 Uniqueness gives a convenient way to identify a negative. To show that some element $y$ equals $-x$, it is enough to show $x + y = 0$. Two rules follow at once.
 
@@ -60,7 +60,7 @@ The idea in one sentence: since $0 = 0 + 0$, distributing gives $a \cdot 0 = a \
 
 $$a \cdot 0 = a(0 + 0) = a \cdot 0 + a \cdot 0.$$
 
-The left side equals $a \cdot 0 + 0$, so $a \cdot 0 + 0 = a \cdot 0 + a \cdot 0$, and additive cancellation leaves $0 = a \cdot 0$. The other distributive law gives $0 \cdot a = 0 \cdot a + 0 \cdot a$ in the same way, so $0 \cdot a = 0$. $\blacksquare$
+The left side equals $a \cdot 0 + 0$, so $a \cdot 0 + 0 = a \cdot 0 + a \cdot 0$, and additive cancellation leaves $0 = a \cdot 0$. The other distributive law gives $0 \cdot a = (0 + 0)a = 0 \cdot a + 0 \cdot a$. So $0 \cdot a + 0 = 0 \cdot a + 0 \cdot a$, and additive cancellation leaves $0 = 0 \cdot a$. $\blacksquare$
 
 The proof uses the fact that $0 + 0 = 0$ and nothing about what 0 "is". It never uses associativity or commutativity of multiplication, or a 1, so it holds even in $2\mathbb{Z}$. In $M_2(\mathbb{R})$ it says that any matrix times the zero matrix is the zero matrix, and in the ring of functions that $f \cdot 0$ is the zero function. Both are obvious by computation; the point is that they did not need computing.
 
@@ -82,15 +82,15 @@ If $R$ has an identity, then also
 
 $$ab + a(-b) = a(b + (-b)) = a \cdot 0 = 0.$$
 
-So $a(-b)$ is an additive inverse of $ab$, and by uniqueness $a(-b) = -(ab)$. Similarly $ab + (-a)b = (a + (-a))b = 0 \cdot b = 0$, so $(-a)b = -(ab)$.
+So $a(-b)$ is an additive inverse of $ab$, and by uniqueness $a(-b) = -(ab)$. By the other distributive law, $ab + (-a)b = (a + (-a))b = 0 \cdot b = 0$, so $(-a)b = -(ab)$ as well.
 
 (2) Apply (1) twice, the second time with $-a$ in place of $a$, and then the rule $-(-x) = x$:
 
 $$(-a)(-b) = -((-a)b) = -(-(ab)) = ab.$$
 
-(3) $a(b - c) = a(b + (-c)) = ab + a(-c) = ab + (-(ac)) = ab - ac$, by the distributive law and (1). The second identity is proved the same way.
+(3) $a(b - c) = a(b + (-c)) = ab + a(-c) = ab + (-(ac)) = ab - ac$, by the distributive law and (1). By the other distributive law and (1), $(a - b)c = (a + (-b))c = ac + (-b)c = ac + (-(bc)) = ac - bc$.
 
-(4) By (1) with $a = 1$, $(-1)b = -(1 \cdot b) = -b$, and $a(-1) = -(a \cdot 1) = -a$ in the same way. Taking $b = -1$ gives $(-1)(-1) = -(-1) = 1$. $\blacksquare$
+(4) By (1), $(-1)b = -(1 \cdot b) = -b$ for every $b$, and $a(-1) = -(a \cdot 1) = -a$ for every $a$. Taking $b = -1$ gives $(-1)(-1) = -(-1) = 1$. $\blacksquare$
 
 This is the course text's Theorem 3.5 and Judson's Proposition 16.1.8. It answers the opening question. In every ring with identity, $(-1)(-1) = 1$, because $-1$ times anything is the negative of that thing, and the negative of $-1$ is $1$. No ring can be built in which $(-1)(-1) = -1$ unless $1 = -1$, as happens in $\mathbb{Z}_2$.
 
@@ -100,9 +100,7 @@ $$A = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}, \quad B = \begin{pmatrix} 1 
 
 both $A(-B)$ and $(-A)B$ equal $\begin{pmatrix} -2 & -1 \\ -1 & -1 \end{pmatrix} = -(AB)$, and $(-A)(-B) = AB$. In $\mathbb{Z}_{21}$ it confirms $(-a)(-b) = ab$ for all 441 pairs.
 
-**Check your understanding.** In $\mathbb{Z}_{21}$, $-2 = 19$ and $-10 = 11$. Predict $19 \cdot 11$ without multiplying.
-
-By rule (2), $19 \cdot 11 = (-2)(-10) = 2 \cdot 10 = 20$. Multiplying out confirms it: $19 \cdot 11 = 209 = 21 \cdot 9 + 20$.
+**Example (a product of two negatives).** In $\mathbb{Z}_{21}$, $-2 = 19$ and $-10 = 11$, so $19 \cdot 11 = 20$ without any long multiplication. By rule (2), $19 \cdot 11 = (-2)(-10) = 2 \cdot 10 = 20$. Multiplying out confirms it: $19 \cdot 11 = 209 = 21 \cdot 9 + 20$.
 
 ## Multiples and powers
 
@@ -110,13 +108,75 @@ Repeated addition and repeated multiplication need notation. For a positive inte
 
 $$na = \underbrace{a + a + \cdots + a}_{n \text{ terms}}, \qquad 0a = 0, \qquad (-n)a = n(-a),$$
 
-and for a positive integer $n$ define $a^n = a \cdot a \cdots a$ with $n$ factors. By associativity no parentheses are needed in either expression. Induction on the number of terms proves the expected rules for all integers $m$ and $n$ and all positive integers $k$ and $l$:
+and for a positive integer $n$ define $a^n = a \cdot a \cdots a$ with $n$ factors. By associativity no parentheses are needed in either expression, as is shown after the rules below. To have a definite meaning in the meantime, both expressions are built one step at a time:
+
+$$1a = a, \quad (n + 1)a = na + a, \qquad a^1 = a, \quad a^{n + 1} = a^n a.$$
+
+Induction on the number of terms proves the expected rules for all integers $m$ and $n$ and all positive integers $k$ and $l$:
 
 $$(m + n)a = ma + na, \qquad m(na) = (mn)a, \qquad n(a + b) = na + nb,$$
 
 $$a^k a^l = a^{k + l}, \qquad (a^k)^l = a^{kl}.$$
 
-The integer $n$ in $na$ is not an element of $R$, so $na$ is not a ring product. In a ring with identity, though, $na = (n1)a$ by the distributive law, where $n1 = 1 + \cdots + 1$ is an element of $R$. In $\mathbb{Z}_{21}$, $5 \cdot 4 = 20$ and $(-5) \cdot 4 = 1$. The script checks the first three rules for all $a$ and $b$ in $\mathbb{Z}_{21}$ and $m$, $n$ from $-5$ to 5. If $R$ has an identity, $a^0$ is defined to be $1$.
+One more rule connects multiples with products. For every integer $n$,
+
+$$(na)b = n(ab) = a(nb).$$
+
+**Proof of the rules.** Throughout, $j$, $k$ and $l$ are positive integers, and $m$ and $n$ are any integers.
+
+*Step 1: $(k + l)a = ka + la$.* Induction on $l$. For $l = 1$ this is the definition of $(k + 1)a$. If it holds for $l$, then by associativity
+
+$$(k + l + 1)a = (k + l)a + a = (ka + la) + a = ka + (la + a) = ka + (l + 1)a.$$
+
+*Step 2: $k(a + b) = ka + kb$, and $k0 = 0$.* Induction on $k$. For $k = 1$ both are clear. If they hold for $k$, then
+
+$$(k + 1)(a + b) = k(a + b) + (a + b) = (ka + kb) + (a + b) = (ka + a) + (kb + b) = (k + 1)a + (k + 1)b,$$
+
+after rearranging the four terms by associativity and commutativity of addition, and $(k + 1)0 = k0 + 0 = 0 + 0 = 0$.
+
+*Step 3: $(-n)a = -(na)$.* For $n = k$ positive, Step 2 gives $ka + k(-a) = k(a + (-a)) = k0 = 0$. So $k(-a) = -(ka)$ by uniqueness of negatives, and $(-k)a = k(-a)$ by definition. For $n = 0$ both sides are 0. For $n = -k$, the left side is $ka$, and the right side is $-(k(-a)) = -(-(ka)) = ka$.
+
+*Step 4: $(m + n)a = ma + na$.* If $m = 0$ or $n = 0$, the two sides agree because $0a = 0$. If both are positive, this is Step 1. If both are negative, say $m = -j$ and $n = -k$, then by Step 1 applied to $-a$,
+
+$$(m + n)a = (j + k)(-a) = j(-a) + k(-a) = ma + na.$$
+
+There remains the case of one positive and one negative integer. Exchanging $m$ and $n$ changes neither side, so let $m = j$ and $n = -k$. Then $na = -(ka)$ by Step 3.
+
+- If $j > k$, Step 1 gives $ja = (j - k)a + ka$. Adding $-(ka)$ to both sides gives $(j - k)a = ja + (-(ka))$, which is $(m + n)a = ma + na$.
+- If $j = k$, then $(m + n)a = 0a = 0 = ja + (-(ja)) = ma + na$.
+- If $j < k$, Step 1 gives $ka = (k - j)a + ja$, so $(k - j)a = ka + (-(ja))$. By Step 3 and the rules $-(x + y) = (-x) + (-y)$ and $-(-x) = x$,
+
+$$(m + n)a = (-(k - j))a = -\big((k - j)a\big) = -\big(ka + (-(ja))\big) = -(ka) + ja = na + ma = ma + na.$$
+
+*Step 5: $n(a + b) = na + nb$.* For $n$ positive this is Step 2, and for $n = 0$ it reads $0 = 0 + 0$. For $n = -k$, by the rule for the negative of a sum and Step 2,
+
+$$n(a + b) = k(-(a + b)) = k((-a) + (-b)) = k(-a) + k(-b) = na + nb.$$
+
+*Step 6: $m(na) = (mn)a$.* For $m = j$ positive, induction on $j$. For $j = 1$ both sides are $na$. If it holds for $j$, then by Step 4
+
+$$(j + 1)(na) = j(na) + na = (jn)a + na = (jn + n)a = ((j + 1)n)a.$$
+
+For $m = 0$ both sides are 0. For $m = -j$, by Step 3 and the positive case,
+
+$$m(na) = j(-(na)) = j((-n)a) = (j(-n))a = (mn)a.$$
+
+*Step 7: $(na)b = n(ab) = a(nb)$.* For $n = k$ positive, induction on $k$. For $k = 1$ all three are $ab$. If the rule holds for $k$, then by the distributive laws
+
+$$((k + 1)a)b = (ka + a)b = (ka)b + ab = k(ab) + ab = (k + 1)(ab),$$
+
+$$a((k + 1)b) = a(kb + b) = a(kb) + ab = k(ab) + ab = (k + 1)(ab).$$
+
+For $n = 0$ the rule reads $0 \cdot b = 0 = a \cdot 0$, the proposition on multiplying by zero. For $n = -k$, by the rules of signs and the positive case,
+
+$$((-k)a)b = (k(-a))b = k((-a)b) = k(-(ab)) = (-k)(ab), \qquad a((-k)b) = a(k(-b)) = k(a(-b)) = k(-(ab)) = (-k)(ab).$$
+
+*Step 8: powers.* Induction on $l$. For $l = 1$, $a^k a^1 = a^{k + 1}$ is the definition, and $(a^k)^1 = a^k$. If both rules hold for $l$, then by associativity
+
+$$a^k a^{l + 1} = a^k (a^l a) = (a^k a^l) a = a^{k + l} a = a^{k + l + 1}, \qquad (a^k)^{l + 1} = (a^k)^l a^k = a^{kl} a^k = a^{kl + k}. \qquad \blacksquare$$
+
+Now the claim about parentheses. Every way of grouping a product of $n$ factors $a$ gives $a^n$. For $n = 1$ and $n = 2$ there is only one grouping. For larger $n$, the last multiplication carried out joins a grouped product of $k$ factors and a grouped product of $n - k$ factors. By induction on $n$ these are $a^k$ and $a^{n - k}$, and $a^k a^{n - k} = a^n$ by Step 8. For sums, the last addition joins a grouped sum of $k$ terms and one of $n - k$ terms. By induction these are $ka$ and $(n - k)a$, and $ka + (n - k)a = na$ by Step 1.
+
+The integer $n$ in $na$ is not an element of $R$, so $na$ is not a ring product. In a ring with identity, though, $na = (n1)a$ by Step 7, which rests on the distributive law: $(n1)a = n(1a) = na$. Here $n1$ is an element of $R$, equal to $1 + \cdots + 1$ when $n$ is positive. In $\mathbb{Z}_{21}$, $5 \cdot 4 = 20$ and $(-5) \cdot 4 = 5 \cdot (-4) = 5 \cdot 17 = 85 = 1$. The script checks the first three rules for all $a$ and $b$ in $\mathbb{Z}_{21}$ and $m$, $n$ from $-5$ to 5. If $R$ has an identity, $a^0$ is defined to be $1$. The two rules for powers then hold when $k$ or $l$ is 0 as well: $a^k a^0 = a^k \cdot 1 = a^k$, $a^0 a^l = 1 \cdot a^l = a^l$, $(a^k)^0 = 1 = a^0$, and $(a^0)^l = 1^l = 1$ because $1 \cdot 1 = 1$.
 
 ### What needs commutativity
 
@@ -124,19 +184,48 @@ Two familiar rules need commutativity of multiplication: $(ab)^n = a^n b^n$, and
 
 $$(a + b)^2 = (a + b)a + (a + b)b = a^2 + ba + ab + b^2,$$
 
-and the middle terms combine into $2ab$ exactly when $ab = ba$ (Hungerford, 2014, §3.2, makes the same point). In a commutative ring the usual binomial theorem holds.
+and the middle terms combine into $2ab$ exactly when $ab = ba$ (Hungerford, 2014, §3.2, makes the same point). Indeed $ba + ab = ab + ab$ holds if and only if $ba = ab$, by additive cancellation. In a commutative ring the usual binomial theorem holds. More precisely, both rules hold for any two elements that commute with each other.
 
-The rule for powers of a product fails in the same way. By associativity $(ab)^2 = abab$ and $a^2b^2 = aabb$, and the two differ by the order of the middle pair. With the matrices $A$ and $B$ above, where $AB \neq BA$, the script finds
+**Proposition.** Let $a$ and $b$ be elements of a ring with $ab = ba$, and let $n$ be a positive integer. Then
+
+1. $(ab)^n = a^n b^n$;
+2. (binomial theorem) $(a + b)^n = \sum_{k=0}^{n} \binom{n}{k} a^{n-k} b^k$.
+
+Here $\binom{n}{k} = \frac{n!}{k!\,(n - k)!}$ is the binomial coefficient, a positive integer, and each term is a multiple in the sense defined above. The terms with $k = 0$ and $k = n$ are read as $a^n$ and $b^n$. That agrees with the convention $x^0 = 1$ when the ring has an identity.
+
+The idea: when $a$ and $b$ commute, every $a$ can be moved to the left of every $b$, and then like terms can be collected.
+
+*Proof.* First, $b^k a = a b^k$ for every positive integer $k$, by induction. For $k = 1$ it is the hypothesis. If it holds for $k$, then $b^{k+1} a = b^k (ba) = b^k (ab) = (b^k a) b = (a b^k) b = a b^{k+1}$.
+
+(1) Induction on $n$. For $n = 1$ there is nothing to prove. If $(ab)^n = a^n b^n$, then
+
+$$(ab)^{n+1} = (ab)^n (ab) = a^n (b^n a) b = a^n (a b^n) b = a^{n+1} b^{n+1}.$$
+
+(2) The binomial coefficients satisfy $\binom{n}{0} = \binom{n}{n} = 1$ and Pascal's rule: for $1 \le k \le n$,
+
+$$\binom{n}{k-1} + \binom{n}{k} = \frac{n!}{(k-1)!\,(n-k)!} \left( \frac{1}{n - k + 1} + \frac{1}{k} \right) = \frac{n!}{(k-1)!\,(n-k)!} \cdot \frac{n + 1}{k\,(n - k + 1)} = \binom{n+1}{k}.$$
+
+By induction on $n$, the rule shows that every $\binom{n}{k}$ is a positive integer: each coefficient for $n + 1$ is 1 or a sum of two coefficients for $n$.
+
+Now induction on $n$. For $n = 1$ the formula reads $a + b$. Suppose it holds for $n$. Then $(a + b)^{n+1} = (a + b)^n a + (a + b)^n b$. Multiply each term of $(a + b)^n$ by $a$ and by $b$, using Step 7 above to move the integer coefficient outside and $b^k a = a b^k$:
+
+$$\binom{n}{k} a^{n-k} b^k \cdot a = \binom{n}{k} a^{n+1-k} b^k, \qquad \binom{n}{k} a^{n-k} b^k \cdot b = \binom{n}{k} a^{n-k} b^{k+1}.$$
+
+So, renaming $k + 1$ as $k$ in the second sum,
+
+$$(a + b)^{n+1} = \sum_{k=0}^{n} \binom{n}{k} a^{n+1-k} b^k + \sum_{k=1}^{n+1} \binom{n}{k-1} a^{n+1-k} b^k.$$
+
+The term with $k = 0$ is $a^{n+1}$ and the term with $k = n + 1$ is $b^{n+1}$. For $1 \le k \le n$ the two sums each contribute a multiple of $a^{n+1-k} b^k$, and by the rule $(m + n)x = mx + nx$ and Pascal's rule the coefficients add to $\binom{n+1}{k}$. That is the formula for $n + 1$. $\blacksquare$
+
+For $n = 2$ the binomial theorem reads $(a + b)^2 = a^2 + 2ab + b^2$. Without commutativity the rule for powers of a product fails as well. By associativity $(ab)^2 = abab$ and $a^2b^2 = aabb$, and the two differ by the order of the middle pair. With the matrices $A$ and $B$ above, where $AB \neq BA$, the script finds
 
 $$(AB)^2 = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}^2 = \begin{pmatrix} 5 & 3 \\ 3 & 2 \end{pmatrix}, \qquad A^2 B^2 = \begin{pmatrix} 1 & 2 \\ 0 & 1 \end{pmatrix} \begin{pmatrix} 1 & 0 \\ 2 & 1 \end{pmatrix} = \begin{pmatrix} 5 & 2 \\ 2 & 1 \end{pmatrix}.$$
 
-**Check your understanding.** Does $(A + I)^2 = A^2 + 2A + I$ hold for the matrix $A$ above, which does not commute with $B$?
-
-It does, and for every square matrix $A$. The identity commutes with everything, $AI = A = IA$, so the middle terms $AI + IA$ combine into $2A$. The script confirms that both sides equal $\begin{pmatrix} 4 & 4 \\ 0 & 4 \end{pmatrix}$.
+**Example (the identity commutes with everything).** The expansion $(A + I)^2 = A^2 + 2A + I$ holds for the matrix $A$ above, although $A$ does not commute with $B$, and it holds for every square matrix $A$. The identity commutes with everything, $AI = A = IA$, so the middle terms $AI + IA$ combine into $2A$. The script confirms that both sides equal $\begin{pmatrix} 4 & 4 \\ 0 & 4 \end{pmatrix}$.
 
 ## The identity
 
-The zero is unique. Is the identity, when there is one?
+The zero is unique. So is the identity, when there is one.
 
 **Proposition.** A ring has at most one identity.
 
@@ -154,7 +243,7 @@ So the condition $1_R \neq 0_R$, which the definitions of [[integral-domains-and
 
 ## Units
 
-In $\mathbb{Z}_{21}$, 10 had the inverse 19 and 14 had none. What does inverting mean in a ring that may not be commutative?
+In $\mathbb{Z}_{21}$, 10 had the inverse 19 and 14 had none. In a ring that may not be commutative, an inverse has to work on both sides.
 
 **Definition.** Let $R$ be a ring with identity. An element $a$ of $R$ is a **unit** if there is an element $b$ of $R$ with
 
@@ -178,25 +267,23 @@ $$b - c = 1(b - c) = (ba)(b - c) = b\big(a(b - c)\big) = b \cdot 0 = 0,$$
 
 so $b = c$. $\blacksquare$
 
-The same idea, multiplying by an inverse to undo a product, reappears below in the proof that a unit is not a zero divisor. Judson (2026, Propositions 3.2.10 and 3.2.11) proves the uniqueness of the identity and of inverses for groups, where the arguments are the same. The inverse of a unit $a$ is written $a^{-1}$. It is itself a unit with inverse $a$, since the defining equations are symmetric in $a$ and $b$.
+The same idea, multiplying by an inverse to undo a product, reappears below in the proof that a unit is not a zero divisor. Judson (2026, Propositions 3.2.10 and 3.2.11) proves the uniqueness of the identity and of inverses for groups, by these two arguments. The inverse of a unit $a$ is written $a^{-1}$. It is itself a unit with inverse $a$, since the defining equations are symmetric in $a$ and $b$.
 
 ### Examples of units
 
 - **Integers.** The units of $\mathbb{Z}$ are $1$ and $-1$. If $ab = 1$ in $\mathbb{Z}$, then $\lvert a \rvert \lvert b \rvert = 1$ with $\lvert a \rvert, \lvert b \rvert$ positive integers, so $\lvert a \rvert = 1$.
 - **Number fields.** In $\mathbb{Q}$, $\mathbb{R}$ and $\mathbb{C}$ every nonzero element is a unit.
 - **Integers modulo $n$.** The units of $\mathbb{Z}_n$ are the classes $[a]$ with $\gcd(a, n) = 1$, by the theorem in [[units-and-zero-divisors-in-zn]]; $\mathbb{Z}_{21}$ has twelve.
-- **Matrices.** By linear algebra, a matrix in $M_2(\mathbb{R})$ is a unit (an invertible matrix) exactly when its determinant $ad - bc$ is nonzero. Its inverse is then $\frac{1}{ad - bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}$. For example $C = \begin{pmatrix} 3 & 1 \\ 4 & 2 \end{pmatrix}$ has determinant 2 and inverse $\begin{pmatrix} 1 & -1/2 \\ -2 & 3/2 \end{pmatrix}$; the script confirms that both products are $I$.
+- **Matrices.** A matrix $X = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$ in $M_2(\mathbb{R})$ is a unit (an invertible matrix) exactly when its determinant $ad - bc$ is nonzero. Its inverse is then $\frac{1}{ad - bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}$. To see this, let $X' = \begin{pmatrix} d & -b \\ -c & a \end{pmatrix}$. Multiplying out gives $XX' = (ad - bc)I = X'X$, so when $ad - bc \neq 0$ the matrix $\frac{1}{ad - bc}X'$ is an inverse of $X$. Conversely, if $XY = I$, then $\det X \det Y = \det I = 1$ by the product rule for determinants computed in [[definition-of-a-ring]], so $\det X \neq 0$. For example $C = \begin{pmatrix} 3 & 1 \\ 4 & 2 \end{pmatrix}$ has determinant 2 and inverse $\begin{pmatrix} 1 & -1/2 \\ -2 & 3/2 \end{pmatrix}$; the script confirms that both products are $I$.
 - **Functions.** A function $f$ in $F(\mathbb{R})$ is a unit exactly when $f(x) \neq 0$ for every $x$. If so, the function $g(x) = 1/f(x)$ satisfies $fg = 1 = gf$, the constant function 1. If $f(c) = 0$ for some $c$, then $(fg)(c) = 0 \neq 1$ for every $g$. So $x^2 + 1$ is a unit, with inverse $1/(x^2 + 1)$, while $x$ is not.
 
 A common slip is to read "the inverse of $f$" as the inverse function. In the ring, the inverse is the reciprocal. For $h(x) = 2x + 1$, the ring inverse takes the value $1/7$ at $x = 3$, while the inverse function $(x - 1)/2$ takes the value 1 there.
 
-**Check your understanding.** Is $\sin x$ a unit of $F(\mathbb{R})$? Is $2 + \sin x$?
-
-$\sin x$ is not, because $\sin 0 = 0$. The function $2 + \sin x$ is a unit, because $\sin x \ge -1$ makes $2 + \sin x \ge 1$, so it is never 0; its inverse is $1/(2 + \sin x)$.
+**Example (two functions).** In $F(\mathbb{R})$, the function $\sin x$ is not a unit and $2 + \sin x$ is. The first has a zero, $\sin 0 = 0$. The function $2 + \sin x$ is a unit, because $\sin x \ge -1$ makes $2 + \sin x \ge 1$, so it is never 0; its inverse is $1/(2 + \sin x)$.
 
 ### The units of the Gaussian integers
 
-Which Gaussian integers are units? In $\mathbb{C}$, every nonzero Gaussian integer has an inverse, but usually not one in $\mathbb{Z}[i]$: $1/(2 + i) = (2 - i)/5 = 0.4 - 0.2i$. A size function finds the units exactly.
+Only four Gaussian integers are units. In $\mathbb{C}$, every nonzero Gaussian integer has an inverse, but usually not one in $\mathbb{Z}[i]$: $1/(2 + i) = (2 - i)/5 = 0.4 - 0.2i$. A size function finds the units exactly.
 
 **Definition.** The **norm** of a Gaussian integer $z = a + bi$ is $N(z) = a^2 + b^2$, the square of its distance from 0 in the plane.
 
@@ -218,13 +305,11 @@ This is the argument of Judson (2026, Example 16.2.1). The script confirms it by
 
 {{figure: gaussian-units.svg | The Gaussian integers with real and imaginary parts from -3 to 3, as points of the plane. Notice that the four units 1, i, -1 and -i (blue) are the only points on the circle of norm 1. The product of 2 + i (norm 5, green) and 1 - i (norm 2, yellow) is 3 - i, which lies on the circle of norm 10 (orange): norms multiply, so an element with norm greater than 1 cannot multiply to 1.}}
 
-**Check your understanding.** $(3 + 2i)(3 - 2i) = 13$, so $3 + 2i$ divides 13 in $\mathbb{Z}[i]$. Is $3 + 2i$ a unit? Is $i^7$?
-
-$3 + 2i$ is not: its norm is $3^2 + 2^2 = 13$, not 1, and in $\mathbb{C}$ its inverse is $(3 - 2i)/13$, which is not a Gaussian integer. $i^7$ is a unit. Since $i^4 = 1$, $i^7 = i^3 = -i$, which has norm 1 and inverse $i$.
+**Example (a factor of 13, and a power of $i$).** $(3 + 2i)(3 - 2i) = 13$, so 13 is a multiple of $3 + 2i$ in $\mathbb{Z}[i]$. Still, $3 + 2i$ is not a unit, while $i^7$ is one. The norm of $3 + 2i$ is $3^2 + 2^2 = 13$, not 1, and in $\mathbb{C}$ its inverse is $(3 - 2i)/13$, which is not a Gaussian integer. $i^7$ is a unit. Since $i^4 = 1$, $i^7 = i^3 = -i$, which has norm 1 and inverse $i$.
 
 ### Products of units
 
-Are products of units again units? Without commutativity the inverse has to be guessed with care.
+Products of units are again units. Without commutativity the inverse has to be guessed with care.
 
 **Proposition.** Let $R$ be a ring with identity. If $a$ and $b$ are units, then $ab$ is a unit, and
 
@@ -240,7 +325,7 @@ In the other order, $ua = b^{-1}(a^{-1}a) = b^{-1}$, so $u(ab) = (ua)b = b^{-1}b
 
 The order of the factors is reversed, as with undoing two actions: to undo putting on socks and then shoes, take off the shoes first. In a commutative ring the order does not matter. Among matrices, where $a^{-1}$ and $b^{-1}$ need not commute, it does. The same statement for groups is Judson's Proposition 3.2.12.
 
-With the facts that $1$ is a unit and that the inverse of a unit is a unit, the proposition says that the units of $R$ form a closed system under multiplication. This set is the **group of units** of $R$, written $R^\times$:
+With the facts that $1$ is a unit, since $1 \cdot 1 = 1$, and that the inverse of a unit is a unit, the proposition says that the units of $R$ form a closed system under multiplication. This set is the **group of units** of $R$, written $R^\times$:
 
 $$\mathbb{Z}^\times = \{1, -1\}, \qquad \mathbb{Z}[i]^\times = \{1, -1, i, -i\}, \qquad \mathbb{Q}^\times = \mathbb{Q} \setminus \{0\},$$
 
@@ -256,13 +341,13 @@ In a commutative ring the two conditions coincide. In $\mathbb{Z}_{21}$, $14 \cd
 
 $$D = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}, \quad E = \begin{pmatrix} 0 & 0 \\ 0 & 1 \end{pmatrix}, \quad DE = ED = \begin{pmatrix} 0 & 0 \\ 0 & 0 \end{pmatrix},$$
 
-so $D$ and $E$ are zero divisors. Geometrically, $D$ projects the plane onto the horizontal axis and $E$ onto the vertical axis; projecting onto one axis and then onto the other sends every point to the origin. Both have determinant 0. Every nonzero matrix with determinant 0 is a zero divisor. By linear algebra it sends some nonzero column vector $v$ to zero, and then it sends to zero the nonzero matrix whose two columns are both $v$. No matrix with nonzero determinant is a zero divisor, by the next proposition.
+so $D$ and $E$ are zero divisors. Geometrically, $D$ projects the plane onto the horizontal axis and $E$ onto the vertical axis; projecting onto one axis and then onto the other sends every point to the origin. Both have determinant 0. Every nonzero matrix $X = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$ with determinant 0 is a zero divisor. The matrix $X' = \begin{pmatrix} d & -b \\ -c & a \end{pmatrix}$ has the entries of $X$ up to sign and position, so it is nonzero, and $XX' = (ad - bc)I$ is the zero matrix, by the computation in the list of units above. In the language of linear algebra, $X$ sends each column of $X'$ to the zero vector, and at least one of those columns is nonzero. No matrix with nonzero determinant is a zero divisor, by the next proposition.
 
 **Proposition.** In a ring with identity, a unit is not a zero divisor.
 
 The idea: multiplying by a unit loses no information, because the multiplication can be undone. If $ac = 0$, undoing the multiplication by $a$ turns 0 back into $c$; but undoing it also turns 0 into 0, so $c = 0$.
 
-*Proof.* Let $a$ be a unit, and consider the function $\lambda: R \to R$, $\lambda(x) = ax$, that multiplies on the left by $a$, together with $\mu(x) = a^{-1}x$. By associativity, $\mu(\lambda(x)) = (a^{-1}a)x = x$ and $\lambda(\mu(x)) = (aa^{-1})x = x$ for every $x$, so $\mu$ is an inverse function of $\lambda$ and $\lambda$ is a bijection. A bijection takes each value once. Since $\lambda(0) = a \cdot 0 = 0$ by the proposition on multiplying by zero, $0$ is the only element that $\lambda$ sends to $0$; that is, $ac = 0$ only for $c = 0$. Multiplication on the right by $a$, with inverse function $x \mapsto xa^{-1}$, is a bijection for the same reason, so $ca = 0$ only for $c = 0$. $\blacksquare$
+*Proof.* Let $a$ be a unit, and consider the function $\lambda: R \to R$, $\lambda(x) = ax$, that multiplies on the left by $a$, together with $\mu(x) = a^{-1}x$. By associativity, $\mu(\lambda(x)) = (a^{-1}a)x = x$ and $\lambda(\mu(x)) = (aa^{-1})x = x$ for every $x$, so $\mu$ is an inverse function of $\lambda$ and $\lambda$ is a bijection. A bijection takes each value once. Since $\lambda(0) = a \cdot 0 = 0$ by the proposition on multiplying by zero, $0$ is the only element that $\lambda$ sends to $0$; that is, $ac = 0$ only for $c = 0$. Now multiply on the right. Let $\rho(x) = xa$ and $\sigma(x) = xa^{-1}$. By associativity, $\sigma(\rho(x)) = x(aa^{-1}) = x$ and $\rho(\sigma(x)) = x(a^{-1}a) = x$ for every $x$, so $\rho$ is a bijection with inverse function $\sigma$, and $\rho(0) = 0 \cdot a = 0$. Hence $ca = 0$ only for $c = 0$. $\blacksquare$
 
 The bijection $\lambda$ is the "rearranging" that [[fermats-little-theorem|Fermat's little theorem]] uses for the units of $\mathbb{Z}_n$, and [[cayleys-theorem|Cayley's theorem]] uses for every group.
 
@@ -276,11 +361,54 @@ the positive and the negative arches of the sine curve. Where $\sin x \ge 0$, $g
 
 {{figure: function-zero-divisors.svg | Two nonzero functions whose product is the zero function. Notice that f keeps the arches of sin x above the axis and g flips the arches below it, so their nonzero stretches alternate and never overlap: at every x one of the factors is 0, and the pointwise product (right) is identically 0. Both functions are continuous, so they are zero divisors in the ring of continuous functions too.}}
 
-The example generalizes. Suppose $f$ is not the zero function but $f(c) = 0$ for some $c$. Let $g$ be the function that equals 1 at $c$ and 0 everywhere else. Then $fg$ is the zero function: at $c$ the factor $f(c)$ is 0, and elsewhere the factor $g(x)$ is 0. So every nonzero function with a zero is a zero divisor, and every function without a zero is a unit. In $F(\mathbb{R})$, as in $\mathbb{Z}_n$, every nonzero element is a unit or a zero divisor.
+The example generalizes. Suppose $f$ is not the zero function but $f(c) = 0$ for some $c$. Let $g$ be the function that equals 1 at $c$ and 0 everywhere else. Then $fg$ is the zero function: at $c$ the factor $f(c)$ is 0, and elsewhere the factor $g(x)$ is 0. And $g$ is not the zero function, since $g(c) = 1$. So every nonzero function with a zero is a zero divisor, and every function without a zero is a unit. In $F(\mathbb{R})$, as in $\mathbb{Z}_n$, every nonzero element is a unit or a zero divisor.
 
-It is tempting to conclude that every nonzero element of every ring is one or the other. That dichotomy is not a law of rings. In $\mathbb{Z}$, the integer 2 is neither a unit nor a zero divisor. In the ring of continuous functions, the function $x$ has a zero at 0, so it is not a unit there either. But it is not a zero divisor. If $xg(x) = 0$ for every $x$ with $g$ continuous, then $g(x) = 0$ for every $x \neq 0$, and continuity forces $g(0) = 0$ too. The partner $g$ that worked in $F(\mathbb{R})$ is not continuous, and no continuous partner exists.
+It is tempting to conclude that every nonzero element of every ring is one or the other. That dichotomy is not a law of rings. In $\mathbb{Z}$, the integer 2 is neither a unit nor a zero divisor. In the ring of continuous functions, the function $x$ has a zero at 0, so it is not a unit there either: its product with any function takes the value 0 at 0, not 1. But it is not a zero divisor. If $xg(x) = 0$ for every $x$ with $g$ continuous, then $g(x) = 0$ for every $x \neq 0$, and continuity forces $g(0) = 0$ too. The partner $g$ that worked in $F(\mathbb{R})$ is not continuous, and no continuous partner exists.
 
 Rings without zero divisors, where products of nonzero elements are nonzero as they are in $\mathbb{Z}$, are the subject of [[integral-domains-and-fields]].
+
+## Worked problems
+
+These problems are from the course's assignment on §3.1. Each is solved in full from the results of this unit.
+
+Four problems of that assignment are propositions proved above, and they are not repeated here: the identity of a ring is unique; a unit has exactly one inverse; a product of units is a unit; and a unit is not a zero divisor. The last was assigned for commutative rings and is proved above for every ring with identity. One problem remains.
+
+**Problem 1.** Let $R$ be a commutative ring, and let $a$ and $b$ be zero divisors of $R$. Then $ab = 0$ or $ab$ is a zero divisor.
+
+The assignment says only "a ring". The statement needs commutativity, as the remark after the proof shows.
+
+The idea: whatever $b$ sends to zero, $ab$ sends to zero too.
+
+*Proof.* Since $b$ is a zero divisor, there is a nonzero $y$ in $R$ with $by = 0$ or $yb = 0$. Because $R$ is commutative, these are the same equation, so $by = 0$. By associativity and the proposition on multiplying by zero,
+
+$$(ab)y = a(by) = a \cdot 0 = 0.$$
+
+If $ab \neq 0$, then $ab$ is a nonzero element that multiplies the nonzero element $y$ to zero, so $ab$ is a zero divisor. Otherwise $ab = 0$. $\blacksquare$
+
+The proof used only that $b$ is a zero divisor. So in a commutative ring, the product of any element with a zero divisor is zero or a zero divisor. Both outcomes occur. In $\mathbb{Z}_{21}$ the elements 3, 6 and 7 are zero divisors, since $3 \cdot 7 = 21 = 0$ and $6 \cdot 7 = 42 = 0$. The product $3 \cdot 7$ is 0. The product $3 \cdot 6 = 18$ is not 0, and it is a zero divisor: $18 \cdot 7 = 126 = 21 \cdot 6 = 0$.
+
+In a ring that is not commutative, the computation proves two one-sided statements. If $by = 0$ for some nonzero $y$, then $(ab)y = a(by) = 0$. If $xa = 0$ for some nonzero $x$, then $x(ab) = (xa)b = 0 \cdot b = 0$. In both cases $ab$ is zero or a zero divisor. The case left over is that $a$ only multiplies something to zero on its right and $b$ only on its left, and there the statement can fail.
+
+**Remark (the statement fails without commutativity).** Let $V$ be the set of all sequences $v = (v_1, v_2, v_3, \ldots)$ of integers, added term by term. Call a function $f: V \to V$ additive if $f(v + w) = f(v) + f(w)$ for all $v$ and $w$ in $V$. Let $E$ be the set of additive functions, with the operations
+
+$$(f + g)(v) = f(v) + g(v), \qquad (fg)(v) = f(g(v)).$$
+
+The product is composition. $E$ is a ring with identity:
+
+- *Closure.* $(f + g)(v + w) = f(v) + f(w) + g(v) + g(w) = (f + g)(v) + (f + g)(w)$, and $(fg)(v + w) = f(g(v) + g(w)) = (fg)(v) + (fg)(w)$. So sums and products of additive functions are additive.
+- *Addition.* It is associative and commutative because addition of sequences is. The zero is the function that sends every sequence to the zero sequence. The negative of $f$ is $v \mapsto -f(v)$, which is additive because $-(f(v) + f(w)) = (-f(v)) + (-f(w))$.
+- *Multiplication.* Composition of functions is associative, and the function $v \mapsto v$ is an identity.
+- *Distributive laws.* $((f + g)h)(v) = f(h(v)) + g(h(v)) = (fh + gh)(v)$ by the definition of the sum. $(f(g + h))(v) = f(g(v) + h(v)) = f(g(v)) + f(h(v)) = (fg + fh)(v)$ because $f$ is additive. This is the law that failed for composition of arbitrary functions in [[definition-of-a-ring]].
+
+Now let
+
+$$\ell(v) = (v_2, v_3, v_4, \ldots), \qquad s(v) = (0, v_1, v_2, \ldots), \qquad p(v) = (v_1, 0, 0, \ldots).$$
+
+Each term of $\ell(v)$, $s(v)$ and $p(v)$ is a term of $v$ or 0, so all three functions are additive. None is the zero of $E$: on the sequence $(1, 1, 1, \ldots)$ they give $(1, 1, 1, \ldots)$, $(0, 1, 1, \ldots)$ and $(1, 0, 0, \ldots)$. Then
+
+$$\ell(p(v)) = (0, 0, \ldots), \qquad p(s(v)) = p(0, v_1, v_2, \ldots) = (0, 0, \ldots), \qquad \ell(s(v)) = \ell(0, v_1, v_2, \ldots) = v.$$
+
+So $\ell p = 0$, which makes $\ell$ a zero divisor, and $ps = 0$, which makes $s$ a zero divisor. But $\ell s = 1_E$. The identity is not zero, and it is a unit, so it is not a zero divisor. The product of the zero divisors $\ell$ and $s$ is neither zero nor a zero divisor.
 
 ## Where it leads
 
@@ -293,7 +421,7 @@ Rings without zero divisors, where products of nonzero elements are nonzero as t
 
 The rules for zero and signs are theorems, not conventions: $a \cdot 0 = 0$ comes from the distributive law alone, and $(-1)(-1) = 1$ in every ring with identity. Rules that need commutativity fail for matrices. Units have unique inverses and form a group, and the norm showed that the Gaussian integers have exactly four. A unit is never a zero divisor, but an element can be neither, as 2 is in $\mathbb{Z}$.
 
-In which rings does no nonzero element multiply to zero, so that factoring and canceling work as they do in the integers? The next article, [[integral-domains-and-fields|Integral Domains and Fields]], names those rings and finds the finite ones.
+In some rings no nonzero element multiplies to zero, so that factoring and canceling work as they do in the integers. The next article, [[integral-domains-and-fields|Integral Domains and Fields]], names those rings and proves that the finite ones are fields.
 
 ## References
 
