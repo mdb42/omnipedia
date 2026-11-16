@@ -186,6 +186,31 @@ def reference_pass():
     assert len(changes) == 1 and d[0] > 0 and d[-1] < 0
     assert grid[changes[0]] <= root <= grid[changes[0] + 1]
     assert round(phi_star(root), 3) == 0.202 and round(1 - norm.cdf(root / 2), 2) == 0.27
+    # uniqueness proof: M(a) = (1 - Phi(a)) / phi(a); the steps of the article's argument, numerically
+    def M(a):
+        return norm.sf(a) / norm.pdf(a)
+    def u(a):
+        return norm.sf(a) - a * norm.pdf(a) / (1 + a * a)
+    aa = np.arange(0, 20.0005, 0.001)
+    h = 1e-5
+    inner = aa[1:-1]
+    # M' = a M - 1 and (a M)' = (1 + a^2) M - a, against central differences (a up to 8, where M is well resolved)
+    sel = inner[inner <= 8]
+    assert np.max(np.abs((M(sel + h) - M(sel - h)) / (2 * h) - (sel * M(sel) - 1))) < 1e-6
+    assert np.max(np.abs(((sel + h) * M(sel + h) - (sel - h) * M(sel - h)) / (2 * h) - ((1 + sel ** 2) * M(sel) - sel))) < 1e-6
+    # u' = -2 phi / (1 + a^2)^2 against central differences; u > 0 and decreasing on the grid; u(20) is tiny
+    assert np.max(np.abs((u(sel + h) - u(sel - h)) / (2 * h) + 2 * norm.pdf(sel) / (1 + sel ** 2) ** 2)) < 1e-6
+    assert np.all(u(aa) > 0) and np.all(np.diff(u(aa)) < 0) and u(20.0) < 1e-80
+    # a M(a) increases strictly from 0, passes 1/2 once, and is 0.656 at a = 1
+    am = aa * M(aa)
+    cross = np.nonzero((am[:-1] < 0.5) & (am[1:] >= 0.5))[0]
+    print(f"   a M(a): 0 at a = 0, {1 * M(1.0):.3f} at a = 1, {am[-1]:.4f} at a = 20; strictly increasing: "
+          f"{bool(np.all(np.diff(am) > 0))}; passes 1/2 between a = {aa[cross[0]]:.3f} and {aa[cross[0] + 1]:.3f}")
+    assert am[0] == 0 and np.all(np.diff(am) > 0) and len(cross) == 1 and f"{M(1.0):.3f}" == "0.656"
+    assert aa[cross[0]] <= root / 2 <= aa[cross[0] + 1]
+    # the derivative of phi* equals phi(a) (1 - 2 a M(a))
+    for s in (0.3, 1.224, 2.0, 5.0):
+        assert abs(dphi(s) - norm.pdf(s / 2) * (1 - s * M(s / 2))) < 1e-12
     # R shrinks by (1 - phi*/n)^n over n generations, close to exp(-phi*)
     best = phi_star(root)
     v30, v100, lim = (1 - best / 30) ** 30, (1 - best / 100) ** 100, math.exp(-best)
@@ -194,22 +219,24 @@ def reference_pass():
     # example: sigma = 0.01 at the start (R about 4) and at the stall (f = 10^-3.8), n = 10
     R = math.sqrt(10 ** -3.8)
     print(f"   sigma n / R: start {0.01 * 10 / 4:.3f}; at f = 10^-3.8, R = {R:.4f}, sigma n / R = {0.01 * 10 / R:.2f}")
-    assert 0.01 * 10 / 4 == 0.025 and round(R, 3) == 0.013 and round(0.01 * 10 / R) == 8
-    # example: 2 successes and 22 failures from sigma = 1.2; four failures undo one success
+    assert round(R, 3) == 0.013 and round(0.01 * 10 / R) == 8
+    # example: 2 successes and 22 failures from sigma = 1.2, against the run's own trace
     s24 = 1.2 * math.exp(2 / 3 - 22 / 12)
-    assert abs(s24 - 1.2 * math.exp(-7 / 6)) < 1e-12 and f"{s24:.4f}" == "0.3737"
-    assert abs(math.exp(1 / 3) * math.exp(-1 / 12) ** 4 - 1) < 1e-12
     t = trace_sphere(10, 0, "per-step", 24)
-    assert sum(r[3] for r in t["rows"]) == 2 and abs(t["sigma"][-1] - s24) < 1e-12
-    # mean change of ln sigma per generation is alpha (p - p_target) / (1 - p_target)
-    alpha, pt = 1 / 3, 0.2
+    assert sum(r[3] for r in t["rows"]) == 2 and abs(t["sigma"][-1] - s24) < 1e-12 and f"{s24:.4f}" == "0.3737"
+    # mean change of ln sigma per generation is alpha (p - p_target) / (1 - p_target): simulate the
+    # update on random success sequences (the rule of trace_sphere: e^(1/3) on success, e^(-1/12) on failure)
+    rng = np.random.default_rng(3)
+    up, down = math.exp(1 / 3), math.exp(-1 / 12)
     for p in (0.1, 0.2, 0.27):
-        mean = p * alpha * (1 - pt) / (1 - pt) + (1 - p) * alpha * (0 - pt) / (1 - pt)
-        assert abs(mean - alpha * (p - pt) / (1 - pt)) < 1e-12
-    # decimal places of f per 100 n evaluations at normalized rate c
+        ok = rng.random(400_000) < p
+        mean = float(np.mean(np.log(np.where(ok, up, down))))
+        want = (1 / 3) * (p - 0.2) / (1 - 0.2)
+        print(f"   success rate {p}: mean change of ln sigma {mean:+.4f} (formula {want:+.4f})")
+        assert abs(mean - want) < 1e-3
+    # decimal places of f per 100 n evaluations at normalized rate c (printed for the article; plain arithmetic)
     k = 200 / math.log(10)
     print(f"   200 / ln 10 = {k:.2f}; with c = 0.161: {k * 0.161:.1f} decimal places per 100 n evaluations")
-    assert f"{k:.1f}" == "86.9" and f"{k * 0.161:.1f}" == "14.0"
     print("   all reference-pass checks passed")
 
 

@@ -93,7 +93,7 @@ where $\xi$ is drawn once per offspring and shared by all coordinates, while $\x
 
 $$\tau' = \frac{c}{\sqrt{2n}}, \qquad \tau = \frac{c}{\sqrt{2\sqrt{n}}},$$
 
-with $c = 1$ a reasonable choice for a $(10, 100)$-ES (Beyer and Schwefel, 2002, eq. 27, citing Schwefel, 1995, p. 388). For $n = 10$ these are $\tau' = 0.224$ and $\tau = 0.398$. The individual learning rate is larger: each $\sigma_i$ must be able to drift away from the others.
+with $c = 1$ a reasonable choice for a $(10, 100)$-ES (Beyer and Schwefel, 2002, eq. 27, citing Schwefel, 1995, p. 388). For $n = 10$ these are $\tau' = 0.224$ and $\tau = 0.398$. For every $n > 1$ the individual rate is the larger, by the factor $\tau/\tau' = n^{1/4}$ (1.78 for $n = 10$). The shared factor rescales all step sizes together and leaves their ratios unchanged. Only the individual factors change the shape, through $\ln(\sigma_i/\sigma_j) \leftarrow \ln(\sigma_i/\sigma_j) + \tau(\xi_i - \xi_j)$. The recommendation is empirical; we know of no derivation of the two constants.
 
 ### Correlated mutations
 

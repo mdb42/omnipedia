@@ -267,9 +267,17 @@ def reference_pass():
     for g in range(1, 41):
         v = (1 - cs) ** 2 * v + cs * (2 - cs)
         assert abs(v - (1 - (1 - cs) ** (2 * g))) < 1e-12
-    assert abs((1 - cs) ** 2 + cs * (2 - cs) - 1) < 1e-12
-    # stalled path (h_sigma = 0) loses the fraction c_c (2 - c_c) of its covariance
-    assert abs(1 - (1 - cc) ** 2 - cc * (2 - cc)) < 1e-12
+    # from p_sigma = 0 the path is shorter than stationary for a few multiples of 1 / c_sigma generations
+    horizon = round(3 / cs)
+    print(f"   path variance from p = 0: after 1 generation {1 - (1 - cs) ** 2:.3f}, "
+          f"after {horizon} (3 / c_sigma) {1 - (1 - cs) ** (2 * horizon):.4f}")
+    assert 1 - (1 - cs) ** 2 < 0.5 and 1 - (1 - cs) ** (2 * horizon) > 0.99
+    # worked generation (n = 2, seed 1): direction of the mean's step against the long axis of the new C
+    d = CMA2("ellipse", 1).step()
+    step_angle = math.degrees(math.atan2(d["yw"][1], d["yw"][0]))
+    axis_angle = (math.degrees(math.atan2(d["B"][1][0], d["B"][0][0])) + 90) % 180 - 90
+    print(f"   worked generation: mean step at {step_angle:.1f} degrees, long axis of the new C at {axis_angle:.1f}")
+    assert f"{step_angle:.1f}" == "-34.8" and f"{axis_angle:.0f}" == "-36" and abs(step_angle - axis_angle) < 1.5
     # decay of old information in the rank-mu update after 1 / c_mu generations
     decay = (1 - cmu) ** (1 / cmu)
     print(f"   (1 - c_mu)^(1 / c_mu) = {decay:.3f}; 1/e = {math.exp(-1):.3f}")

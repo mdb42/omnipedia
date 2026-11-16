@@ -180,14 +180,63 @@ def reference_pass():
         y = p * dlog
         kl = float(np.sum((y[1:] + y[:-1]) / 2) * (z[1] - z[0]))
         assert abs(kl - 0.2 ** 2 / (2 * sg * sg)) < 1e-6 and f"{kl:.2f}" == want, (sg, kl)
-    # quadratic form (1/2) d^T F d with F = diag(1/sigma^2, 2/sigma^2) and d = (dmu, 0)
-    assert abs(0.5 * 0.2 ** 2 / 0.1 ** 2 - 2.0) < 1e-12
-    # natural gradient at (1, 0.5): F^-1 (2 mu, 2 sigma) = (2 mu sigma^2, sigma^3)
-    Finv = np.diag([0.5 ** 2, 0.5 ** 2 / 2])
-    assert np.allclose(Finv @ np.array([2.0, 1.0]), [0.5, 0.125])
-    # first-order form of the exponential step-size update
-    eta, g = 0.1, 0.37
-    assert abs(math.exp(eta / 2 * g) - (1 + eta * g / 2)) < (eta * g) ** 2
+    # natural gradient at (1, 0.5) from a Fisher matrix estimated from scores (not the closed form):
+    # F^-1 (2 mu, 2 sigma) should be close to (2 mu sigma^2, sigma^3) = (0.5, 0.125)
+    sc = rng.standard_normal(2_000_000)
+    G = np.stack([sc / 0.5, (sc * sc - 1) / 0.5])
+    Fhat = G @ G.T / sc.size
+    nat = np.linalg.solve(Fhat, np.array([2.0, 1.0]))
+    print(f"   natural gradient from the estimated Fisher matrix: ({nat[0]:.3f}, {nat[1]:.3f}); exact (0.5, 0.125)")
+    assert abs(nat[0] - 0.5) < 0.01 and abs(nat[1] - 0.125) < 0.005
+    # xNES matrix order. Column convention of the article: Sigma = sigma^2 B B^T, z = mu + sigma B s,
+    # sigma <- sigma exp(eta/2 grad_sigma), B <- B exp(eta/2 grad_B). Its new covariance must equal the
+    # first-order form (1 - U eta) Sigma + eta sum u_k (z_k - mu)(z_k - mu)^T up to O(eta^2). The mixed
+    # form printed in Wierstra et al. (2014, Algorithm 5), Sigma = sigma^2 B^T B, z = mu + sigma B^T s with
+    # the same right multiplication, misses it at O(eta); left multiplication repairs that convention.
+    def expm_sym(S):
+        w_, V = np.linalg.eigh((S + S.T) / 2)
+        return (V * np.exp(w_)) @ V.T
+
+    rx = np.random.default_rng(21)
+    dd, lam_x = 3, 7
+    B = rx.standard_normal((dd, dd))
+    B = B / abs(np.linalg.det(B)) ** (1 / dd)
+    sig = 0.7
+    S = rx.standard_normal((lam_x, dd))
+    ux = utilities(lam_x)
+    U = ux.sum()
+    GM = sum(ux[k] * (np.outer(S[k], S[k]) - np.eye(dd)) for k in range(lam_x))
+    gs = np.trace(GM) / dd
+    GB = GM - gs * np.eye(dd)
+    assert abs(abs(np.linalg.det(B)) - 1) < 1e-12 and abs(np.trace(GB)) < 1e-12
+
+    def errors(eta):
+        s_new = sig * math.exp(eta / 2 * gs)
+        E = expm_sym(eta / 2 * GB)
+        out = {}
+        # column convention, right multiplication (the article)
+        Zc = sig * S @ B.T                                  # rows are z_k - mu = sigma B s_k
+        first = (1 - U * eta) * sig ** 2 * B @ B.T + eta * sum(ux[k] * np.outer(Zc[k], Zc[k]) for k in range(lam_x))
+        Bn = B @ E
+        out["column, right"] = np.linalg.norm(s_new ** 2 * Bn @ Bn.T - first)
+        # transposed convention: z_k - mu = sigma B^T s_k, Sigma = sigma^2 B^T B
+        Zr = sig * S @ B
+        first_r = (1 - U * eta) * sig ** 2 * B.T @ B + eta * sum(ux[k] * np.outer(Zr[k], Zr[k]) for k in range(lam_x))
+        Bn = B @ E
+        out["transposed, right"] = np.linalg.norm(s_new ** 2 * Bn.T @ Bn - first_r)
+        Bn = E @ B
+        out["transposed, left"] = np.linalg.norm(s_new ** 2 * Bn.T @ Bn - first_r)
+        return out
+
+    e1, e2 = errors(1e-3), errors(1e-4)
+    for name in e1:
+        print(f"   xNES {name:18s}: error of the first-order form {e1[name]:.2e} at eta = 1e-3, {e2[name]:.2e} at 1e-4 "
+              f"(ratio {e1[name] / e2[name]:.0f})")
+    # O(eta^2): ten times smaller eta, a hundred times smaller error; O(eta): ten times smaller
+    assert 80 < e1["column, right"] / e2["column, right"] < 120
+    assert 80 < e1["transposed, left"] / e2["transposed, left"] < 120
+    assert 8 < e1["transposed, right"] / e2["transposed, right"] < 12
+    assert e2["transposed, right"] > 100 * e2["column, right"]
     # E[(g.eps)^2 |eps|^2] = (d + 2) |g|^2 and the error (d + 1) |g|^2 of (g.eps) eps, d = 10, |g| = 2
     d = 10
     gvec = np.zeros(d)
@@ -198,10 +247,10 @@ def reference_pass():
     mse = np.mean(np.sum((ge[:, None] * eps - gvec) ** 2, axis=1))
     print(f"   E[(g.eps)^2 |eps|^2] = {m4:.2f} (exact {(d + 2) * 4}); error of (g.eps) eps = {mse:.2f} (exact {(d + 1) * 4})")
     assert abs(m4 - (d + 2) * 4) < 0.5 and abs(mse - (d + 1) * 4) < 0.5
-    # the F(theta) eps / sigma term: d F^2 / sigma^2 per sample, / 20 samples
-    assert abs(d * 1.0 / 0.1 ** 2 - 1000.0) < 1e-9 and 1000 / 20 == 50
-    # parameter count of a full Gaussian
-    assert all(dd + dd * (dd + 1) // 2 == dd * (dd + 3) // 2 for dd in range(1, 50))
+    # the F(theta) eps / sigma term (F(theta) = -1, sigma = 0.1): mean squared length per sample, by Monte Carlo
+    term = np.mean(np.sum((-1.0 * eps / 0.1) ** 2, axis=1))
+    print(f"   |F(theta) eps / sigma|^2 per sample = {term:.1f} (exact 1000); over 20 samples {term / 20:.1f}")
+    assert abs(term - 1000) < 5
     print("   all reference-pass checks passed")
 
 
