@@ -176,5 +176,33 @@ def main():
           f"{len(funsearch_skeleton(8, lambda el, n: 0.0))}")
 
 
+def reference_pass():
+    print('\n== Reference pass (Nov 2026)')
+    # 1. The third point of the line through p and q is -(p + q) = p + 2(q - p), in every
+    #    dimension tried, and it is collinear with p and q.
+    for n in (2, 3, 4):
+        for p, q in itertools.combinations(vectors(n), 2):
+            r = third(p, q)
+            assert r == tuple((a + 2 * (b - a)) % 3 for a, b in zip(p, q))
+            assert r not in (p, q) and collinear(p, q, r)
+            assert all((a + b + c) % 3 == 0 for a, b, c in zip(p, q, r))
+    print("third point -(p + q) = p + 2(q - p) lies on the line through p and q: n = 2, 3, 4")
+    # 2. The worked cap: six pairs and their third points, each with a coordinate equal to 2.
+    cap = [(0, 0), (0, 1), (1, 0), (1, 1)]
+    thirds = {(p, q): third(p, q) for p, q in itertools.combinations(cap, 2)}
+    assert thirds == {((0, 0), (0, 1)): (0, 2), ((0, 0), (1, 0)): (2, 0),
+                      ((0, 0), (1, 1)): (2, 2), ((0, 1), (1, 0)): (2, 2),
+                      ((0, 1), (1, 1)): (2, 1), ((1, 0), (1, 1)): (1, 2)}
+    assert all(2 in r for r in thirds.values()) and is_cap(cap)
+    print("worked cap, pair -> third point:", thirds)
+    # 3. Adding (0, 2) completes the first column; no five points of Z_3^2 form a cap.
+    assert not is_cap(cap + [(0, 2)]) and third((0, 0), (0, 1)) == (0, 2)
+    fives = list(itertools.combinations(vectors(2), 5))
+    assert not any(is_cap(s) for s in fives)
+    assert len(max_cap(2)) == 4 and len(max_cap(3)) == 9
+    print(f"none of the {len(fives)} five-point subsets of Z_3^2 is a cap; largest caps 4 and 9")
+
+
 if __name__ == "__main__":
     main()
+    reference_pass()

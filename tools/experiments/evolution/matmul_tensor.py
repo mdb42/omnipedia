@@ -163,5 +163,60 @@ def main():
     print("  real-valued columns of U:", sum(np.all(Ux[:, r].imag == 0) for r in range(48)))
 
 
+def reference_pass():
+    print('\n== Reference pass (Nov 2026)')
+    # 1. Strassen's four entries expanded symbolically, without commuting any product: a linear
+    #    form is {entry name: coefficient}, a product of an A-form and a B-form is
+    #    {(a name, b name): coefficient} with the A entry always on the left.
+    def form(*terms):
+        return {name: sign for sign, name in terms}
+
+    def mul(fa, fb):
+        return {(x, y): s * t for x, s in fa.items() for y, t in fb.items()}
+
+    def add(*signed):
+        out = {}
+        for sign, poly in signed:
+            for key, c in poly.items():
+                out[key] = out.get(key, 0) + sign * c
+        return {k: c for k, c in out.items() if c}
+
+    M = [None,
+         mul(form((1, 'a11'), (1, 'a22')), form((1, 'b11'), (1, 'b22'))),
+         mul(form((1, 'a21'), (1, 'a22')), form((1, 'b11'))),
+         mul(form((1, 'a11')), form((1, 'b12'), (-1, 'b22'))),
+         mul(form((1, 'a22')), form((1, 'b21'), (-1, 'b11'))),
+         mul(form((1, 'a11'), (1, 'a12')), form((1, 'b22'))),
+         mul(form((1, 'a21'), (-1, 'a11')), form((1, 'b11'), (1, 'b12'))),
+         mul(form((1, 'a12'), (-1, 'a22')), form((1, 'b21'), (1, 'b22')))]
+    C = {'c11': add((1, M[1]), (1, M[4]), (-1, M[5]), (1, M[7])),
+         'c12': add((1, M[3]), (1, M[5])),
+         'c21': add((1, M[2]), (1, M[4])),
+         'c22': add((1, M[1]), (-1, M[2]), (1, M[3]), (1, M[6]))}
+    for i in '12':
+        for k in '12':
+            want = {(f'a{i}1', f'b1{k}'): 1, (f'a{i}2', f'b2{k}'): 1}
+            assert C[f'c{i}{k}'] == want, (i, k, C[f'c{i}{k}'])
+    print("Strassen: c_ik = a_i1 b_1k + a_i2 b_2k for all four entries, expanded without "
+          "commuting a product")
+    # 2. The worked numbers, and the counts 49 and 64.
+    Mv, Cv = strassen_products([[1, 2], [3, 4]], [[5, 6], [7, 8]])
+    assert Mv == [65, 35, -2, 8, 24, 22, -30] and Cv == [[19, 22], [43, 50]]
+    rng = np.random.default_rng(1)
+    A4, B4 = rng.integers(-9, 10, (4, 4)), rng.integers(-9, 10, (4, 4))
+    cnt = [0]
+    assert np.array_equal(strassen(A4, B4, cnt), A4 @ B4) and cnt[0] == 49 == 7 * 7
+    assert int(matmul_tensor(4, 4, 4).sum()) == 64 == 4 ** 3
+    print("worked example M1..M7 and C; 4 x 4: 49 products by recursion, 64 ordinary")
+    # 3. A rank-R decomposition is an algorithm: sum_r W[z, r] (U[:, r].a)(V[:, r].b)
+    #    equals sum_xy T[x, y, z] a_x b_y, here for Strassen's factors on random integers.
+    U, V, W = strassen_factors()
+    T2 = matmul_tensor(2, 2, 2)
+    a, b = rng.integers(-9, 10, 4), rng.integers(-9, 10, 4)
+    assert np.array_equal(W @ ((U.T @ a) * (V.T @ b)), np.einsum('xyz,x,y->z', T2, a, b))
+    print("rank-one terms of a decomposition add sum_xy T[x, y, z] a_x b_y to c_z")
+
+
 if __name__ == "__main__":
     main()
+    reference_pass()

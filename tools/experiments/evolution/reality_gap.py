@@ -267,5 +267,35 @@ def main():
           % (fmed, 1 / np.sqrt(1 + wt ** 2), np.degrees(np.arctan(wt)), 1000 / fmed))
 
 
+def reference_pass():
+    """Checks for the article's derivations. Needs no simulation:
+    python -c "import reality_gap; reality_gap.reference_pass()" runs it alone."""
+    print('\n== Reference pass (Nov 2026)')
+    # 1. Modes of three equal masses joined by two equal springs: m x'' = -K x.
+    Kmat = K0 * np.array([[1.0, -1.0, 0.0], [-1.0, 2.0, -1.0], [0.0, -1.0, 1.0]])
+    for shape, w2 in (((1, 1, 1), 0.0), ((1, 0, -1), K0 / M0), ((1, -2, 1), 3 * K0 / M0)):
+        v = np.array(shape, dtype=float)
+        assert np.allclose(Kmat @ v / M0, w2 * v)
+    w1, w2 = np.sqrt(K0 / M0), np.sqrt(3 * K0 / M0)
+    assert abs(w1 - 22.36) < 0.005 and abs(w2 - 38.73) < 0.005
+    f1, f2 = w1 / (2 * np.pi), w2 / (2 * np.pi)
+    assert round(f1, 2) == 3.56 and round(f2, 2) == 6.16
+    assert np.allclose(sorted(np.linalg.eigvalsh(Kmat / M0)), [0.0, w1 ** 2, w2 ** 2], atol=1e-9)
+    assert 3.50 < f1 < 3.61
+    print("modes (1,1,1), (1,0,-1), (1,-2,1): 0, %.2f and %.2f rad/s = 0, %.2f and %.2f Hz"
+          % (w1, w2, f1, f2))
+    # 2. First-order lag of 30 ms at 3.55 Hz.
+    wt = 2 * np.pi * 3.55 * TAU_LAG
+    gain, phase = 1 / np.sqrt(1 + wt ** 2), np.degrees(np.arctan(wt))
+    assert round(wt, 3) == 0.669 and round(100 * gain) == 83 and round(phase) == 34
+    print("lag: 2 pi f tau = %.3f, gain %.3f, phase %.1f degrees" % (wt, gain, phase))
+    # 3. Sims's example body: 4 segments, 8 legs of 2 (then 3) parts, 1 head.
+    assert 4 + 8 * 2 + 1 == 21 and 4 + 8 * 3 + 1 == 29
+    print("example body: 21 parts; with the leg node's recursive limit 3: 29")
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    if "--reference-only" not in sys.argv:
+        main()
+    reference_pass()

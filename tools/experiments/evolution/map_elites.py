@@ -199,5 +199,49 @@ def main():
           f" (of {reach} reachable).")
 
 
+def reference_pass():
+    """Checks for the article's worked statements about the arm. Needs no runs:
+    python map_elites.py --reference-only"""
+    print('\n== Reference pass (Nov 2026)')
+    k = np.arange(1, N_JOINTS + 1)
+
+    def end(alpha):
+        return np.array([LINK * np.cos(alpha * k).sum(), LINK * np.sin(alpha * k).sum()])
+
+    # 1. q lies in [0, 1]: angles in [-pi, pi] have variance at most pi^2 (attained with half
+    #    the joints at each end), and equal bends give q = 1 exactly.
+    rng = np.random.default_rng(0)
+    q, _ = evaluate(rng.random((100000, N_JOINTS)))
+    assert q.min() >= 0.0 and q.max() <= 1.0
+    q_ext, _ = evaluate(np.array([[0.0, 1.0] * (N_JOINTS // 2)]))
+    assert abs(q_ext[0]) < 1e-12
+    for deg in (-90, -15, 0, 15, 30, 100):
+        q_eq, _ = evaluate(np.full((1, N_JOINTS), 0.5 + np.radians(deg) / (2 * np.pi)))
+        assert abs(q_eq[0] - 1.0) < 1e-12
+    # 2. The equal-bend curve: (1, 0) at 0, (-0.0833, 0.6330) at 15 degrees, the base at 30;
+    #    its distance from the base falls all the way from 0 to 30 degrees; negative bends
+    #    mirror it; beyond 30 degrees it stays within 0.23 of the base.
+    assert np.allclose(end(0.0), (1.0, 0.0))
+    assert np.allclose(end(np.radians(15)), (-0.0833, 0.6330), atol=5e-5)
+    assert np.allclose(end(np.radians(30)), (0.0, 0.0), atol=1e-12)
+    r = [np.hypot(*end(a)) for a in np.radians(np.linspace(0, 30, 3001))]
+    assert all(r[i + 1] < r[i] for i in range(len(r) - 1))
+    for deg in (5, 15, 40, 120):
+        e, m = end(np.radians(deg)), end(np.radians(-deg))
+        assert np.allclose(m, (e[0], -e[1]))
+    far = max(np.hypot(*end(a)) for a in np.radians(np.linspace(30, 180, 15001)))
+    assert 0.22 < far < 0.23
+    print("equal bends: q = 1; end point (-0.0833, 0.6330) at 15 degrees; beyond 30 degrees "
+          "at most %.4f from the base" % far)
+    # 3. The repeated end point of the novelty example, and the cell counts quoted.
+    d = sorted(np.hypot(8 - x, 3 - y) for x, y in [(8, 3), (6, 1), (3, 2), (1, 1), (2, 1), (1, 3)])
+    assert round(sum(d[:3]) / 3, 3) == 2.642
+    assert 2.7 < 1800 / 649 < 2.8 and round(100 * 1800 / 2052) == 88 and 5 ** 6 == 15625
+    print("repeated end point: sparseness %.3f; 1,800 / 649 = %.2f" % (sum(d[:3]) / 3, 1800 / 649))
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    if "--reference-only" not in sys.argv:
+        main()
+    reference_pass()

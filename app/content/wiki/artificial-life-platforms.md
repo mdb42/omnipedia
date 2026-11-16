@@ -5,7 +5,7 @@ tags: evolutionary computation, artificial life, digital evolution, open-endedne
 topic: evolutionary-computing-frontiers
 ---
 
-In 1990, Thomas Ray placed a single hand-written program of 80 machine instructions into a block of computer memory. The program did one thing: it found its own beginning and end, asked for a new block of memory, and copied itself into it. Copies were made with occasional errors. Nothing scored the copies, and no fitness function existed. Within a few million executed instructions the memory held programs that were too short to copy themselves and borrowed the copying code of their neighbors. Later came programs that resisted the borrowers, and programs that hijacked them (Ray, 1991). What does an evolutionary process produce when nobody has said what a good solution is?
+In 1990, Thomas Ray placed a single hand-written program of 80 machine instructions into a block of computer memory. The program did one thing: it found its own beginning and end, asked for a new block of memory, and copied itself into it. Copies were made with occasional errors. Nothing scored the copies, and no fitness function existed. Within a few million executed instructions the memory held programs that were too short to copy themselves and borrowed the copying code of their neighbors. Later came programs that resisted the borrowers, and programs that hijacked them (Ray, 1991). That is what an evolutionary process produced when nobody had said what a good solution is.
 
 An **artificial life platform** is a system in which digital organisms replicate, mutate and compete, so that evolution happens as a consequence of the system's rules. It is not an optimization loop run by the experimenter. The course description for CSC 742 lists, alongside genetic algorithms and their use in search and optimization, "artificial life and the use of evolutionary computation in robotics". This article covers the first half of that phrase. The second half is the subject of [[evolutionary-robotics|evolutionary robotics]].
 
@@ -50,7 +50,7 @@ The whole instruction set fits in a table. It is listed in Ray (1991, Appendix B
 | Addresses | `adr` (1b), `adrb` (1c), `adrf` (1d) | put the address of the complementary template in ax, searching outward, backward or forward |
 | Life cycle | `mal` (1e), `divide` (1f) | allocate memory for a daughter; split off the daughter as an independent cell |
 
-The CPU has four registers (ax and bx for addresses, cx and dx for numbers), a ten-word stack and an instruction pointer (Ray, 1991, Appendix A). There are no constants. The only way to get the number 4 into a register is to build it, `zero`, `or1`, `shl`, `shl`, which is exactly how the ancestor begins.
+The CPU has four registers (ax and bx for addresses, cx and dx for numbers), a ten-word stack and an instruction pointer (Ray, 1991, Appendix A). There are no constants. The only way to get the number 4 into a register is to build it, `zero`, `or1`, `shl`, `shl` (cx becomes 0, then 1, then 2, then 4), which is exactly how the ancestor begins.
 
 The memory, called the **soup**, held 60,000 instructions in most of Ray's runs. Each organism has exclusive write access to its own block of memory and to one daughter block it allocates when it reproduces. Read and execute access are not protected. An organism can examine and run the code of its neighbors but cannot overwrite it. Ray called this a semi-permeable membrane, and it is what makes the parasites below possible.
 
@@ -99,9 +99,7 @@ Nothing in the program refers to an absolute address. The beginning, the end, th
 
 Template addressing makes the code robust to where it sits. It also makes one particular mutation very effective. The copy procedure's template at 40–43 is 1 1 0 0, and the end template at 75–78 is 1 1 1 0.
 
-**Check your understanding.** A copying error flips the low-order bit of instruction 42, turning the copy procedure's template into 1 1 1 0. The ancestor takes its size as the address just past the first 1 1 1 0 found searching forward, plus one (79 + 1 = 80). What size will the mutant compute, and what will its daughter be missing?
-
-It computes 45. Run in the interpreter, the mutant's `adrf` now stops at the first 1 1 1 0 it meets, at 40, so the size is 45, the number Ray gives. Its daughter, the first 45 instructions, has lost the copy procedure. Run alone, its `call` finds no 1 1 0 0 template anywhere and nothing is copied.
+**Example (the one-bit parasite).** A copying error that flips the low-order bit of instruction 42 makes the mutant compute its size as 45 instead of 80, and its daughter lacks the copy procedure. The flip turns `nop_0` (00) into `nop_1` (01), and so the copy procedure's template into 1 1 1 0. The ancestor takes its size as the address just past the first 1 1 1 0 found searching forward, plus one ($79 + 1 = 80$). Run in the interpreter, the mutant's `adrf` now stops at the first 1 1 1 0 it meets, at 40 to 43, so the address just past it is 44 and the size is $44 + 1 = 45$, the number Ray gives. Its daughter, the first 45 instructions, has lost the copy procedure. Run alone, its `call` finds no 1 1 0 0 template anywhere and nothing is copied.
 
 Placed in memory right after an intact ancestor, the same daughter behaves differently. Its `call` finds the host's template 1 1 0 0 and executes the host's copy procedure (host addresses 44 to 74) with its own registers. It produces an exact copy of itself, 489 instructions after it starts. That is the informational parasitism Ray describes: the parasite does not damage the host's code, it borrows it.
 
@@ -116,7 +114,7 @@ Ray also reports a lineage that dropped its end template entirely. It located it
 
 The sequence of parasite, immunity, circumvention and hyper-parasite is a coevolutionary arms race of the kind discussed in [[competitive-coevolution|competitive coevolution]] and [[red-queen-dynamics|Red Queen dynamics]]. The difference is that no one designed the competition. Lehman and colleagues (2020) report that Ray called the process a bit-string race.
 
-Tierra shows that evolution without a fitness function produces novelty. Can such a system be steered toward something specific, such as computation, without becoming an optimizer again?
+Tierra shows that evolution without a fitness function produces novelty. Avida steers such a system toward something specific, computation, while leaving reproduction to the organisms' own code.
 
 ## Avida
 
@@ -156,9 +154,7 @@ EQU, which outputs 1 in every bit position where its two inputs agree, is the mo
 
 Each population started from 3,600 copies of a 50-instruction ancestor that could replicate but perform no logic function. It evolved for 100,000 updates, about 15,873 ancestral generations. Point mutations occurred at 0.0025 per instruction copied, and single-instruction insertions and deletions each at 0.05 per genome copied.
 
-**Check your understanding.** EQU earns by far the largest reward, 32. Suppose an environment rewards only EQU, so no effort goes to the eight simpler functions. Would EQU evolve more often or less often than when all nine are rewarded?
-
-Less often: never. The results (Lenski et al., 2003):
+**Example (rewarding only EQU).** In an environment that rewarded only EQU, EQU never evolved, although it earns by far the largest reward, 32, and no effort went to the eight simpler functions. The results (Lenski et al., 2003):
 
 - **EQU evolved in 23 of 50 populations** in the environment that rewarded all nine functions.
 - **It never evolved when only EQU was rewarded.** None of 50 populations evolved it. Those populations even tested more genotypes on average (about $2.15 \times 10^7$ against $1.22 \times 10^7$), because their smaller genomes replicated faster. Simpler functions were needed as stepping stones, but no particular one was. In 36 environments that each removed the reward for one or two simpler functions, EQU still evolved in at least one population each, and in 124 of 360 populations overall.
@@ -167,7 +163,7 @@ Less often: never. The results (Lenski et al., 2003):
 
 The authors conclude that complex functions can originate by random mutation and natural selection, building on simpler functions that are themselves favored. The result connects to [[fitness-landscapes|fitness landscapes]]. The line of descent to EQU was not a steady climb, and crossing a valley was part of the route in some populations. Our reading of the result for optimization is the familiar argument for partial credit: a target with no intermediate rewards gave selection nothing to act on.
 
-Tierra and Avida evolve programs, organisms with a genome that is copied. Must an evolving thing be a program?
+Tierra and Avida evolve programs, organisms with a genome that is copied. The organisms of the next platform are not programs but patterns.
 
 ## Lenia
 
@@ -187,7 +183,7 @@ With suitable $\mu$ and $\sigma$ (for example $\mu = 0.15$, $\sigma = 0.016$ for
 
 Lenia's relation to evolutionary computation runs the other way from Tierra's. Its patterns do not reproduce, and the 2019 paper lists self-replication as not yet discovered. The species were found largely by **interactive evolutionary computation**: a person mutates parameters or patterns and selects promising results by eye. As Chan notes, recognizing a new lifeform is hard to automate. The human is the fitness function, as in Picbreeder (see [[cppns-and-hyperneat|CPPNs and HyperNEAT]]).
 
-Each platform produced a burst of new things. Can any of them keep doing so forever?
+Each platform produced a burst of new things. Whether any artificial system can keep doing so indefinitely is an open question, the subject of the next section.
 
 ## Open-endedness as a research problem
 
