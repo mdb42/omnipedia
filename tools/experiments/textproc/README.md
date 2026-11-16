@@ -2,7 +2,7 @@
 
 Scripts behind the worked examples and figures in the text-processing wiki articles
 (document-delineation, tokenization, token-normalization, stop-words,
-stemming-and-lemmatization, porter-stemmer). Local only; `tools/` is not deployed.
+stemming-and-lemmatization, porter-stemmer, wildcard-queries). Local only; `tools/` is not deployed.
 
 Setup (once), with the system python (nltk 3.9, regex):
 
@@ -18,5 +18,6 @@ Run from this directory with NLTK_DATA_DIR pointing at that download:
     python porter_trace.py [words]   # Porter (1980) with a step-by-step trace
     python porter_stats.py <outdir>  # checks against app/porter.py and NLTK; step and idempotence statistics
     node porter_js_check.js <outdir>/porter_words.txt   # the demo's JavaScript port against app/porter.py
+    python wildcard_queries.py   # wildcard-queries: trees, permuterm and k-gram indexes on 20 terms and on the Reuters vocabulary (seed 790; about 2 minutes)
 
 The figure scripts in `tools/figures/` for these articles import these modules.
