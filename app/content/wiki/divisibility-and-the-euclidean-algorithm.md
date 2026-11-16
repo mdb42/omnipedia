@@ -341,7 +341,7 @@ The first cases are $7^2 - 1 = 48 = 6 \cdot 8$ and $7^3 - 1 = 342 = 6 \cdot 57$.
 
 Euclid's algorithm finds $\gcd(1729, 1001) = 91$ in five divisions without listing a divisor. It works because each division keeps the common divisors, and by Lamé's bound its steps grow only with the number of digits. Run backwards, it gives Bezout's identity, $91 = 1729 \cdot (-4) + 1001 \cdot 7$, and from that come cancellation and every solution of a linear equation in integers.
 
-Cancellation matters most when the divisor is a prime. It then shows that a factorization into primes, such as $1729 = 7 \cdot 13 \cdot 19$, is the only one. That is the subject of [[fundamental-theorem-of-arithmetic|Primes and the Fundamental Theorem of Arithmetic]].
+Cancellation matters most when the divisor is a prime. It then shows that a factorization into primes, such as $1729 = 7 \cdot 13 \cdot 19$, is the only one, up to the order and signs of the factors. That is the subject of [[fundamental-theorem-of-arithmetic|Primes and the Fundamental Theorem of Arithmetic]].
 
 ## References
 

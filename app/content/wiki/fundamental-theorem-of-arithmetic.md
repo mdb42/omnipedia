@@ -5,7 +5,7 @@ tags: abstract algebra, number theory, prime numbers, unique factorization, Eucl
 topic: arithmetic-in-the-integers
 ---
 
-The number 60 is divisible by 10, and it is the product $4 \cdot 15$. Yet 10 divides neither 4 nor 15. The factors of 10, a 2 and a 5, have been split between the two numbers: the 2 sits in 4 and the 5 in 15. A number that cannot be split this way, because it has no factors to share out, can never divide a product without dividing one of the factors. Those numbers are the primes. This one property of theirs forces every integer to factor into primes in essentially one way.
+The number 60 is divisible by 10, and it is the product $4 \cdot 15$. Yet 10 divides neither 4 nor 15. The factors of 10, a 2 and a 5, have been split between the two numbers: the 2 sits in 4 and the 5 in 15. A number that cannot be split this way, because it has no factors to share out, can never divide a product without dividing one of the factors. Those numbers are the primes. This one property of theirs is what makes the factorization of an integer into primes unique.
 
 That last claim, the **fundamental theorem of arithmetic**, is so familiar from school that it can seem to need no proof. Gauss thought otherwise. In the *Disquisitiones Arithmeticae* he stated it as a theorem, remarking that its uniqueness half "is usually assumed tacitly", and wrongly so (Gauss, 1801, art. 16; our translation).
 
@@ -17,7 +17,7 @@ The article completes [[arithmetic-in-the-integers|Arithmetic in the Integers]],
 
 **Definition.** An integer $p$ is **prime** if $p \neq 0, \pm 1$ and the only divisors of $p$ are $\pm 1$ and $\pm p$. An integer other than $0, \pm 1$ that is not prime is **composite**.
 
-The positive primes begin 2, 3, 5, 7, 11, 13. Following the course text, the definition also counts their negatives as primes, so $-7$ is prime. This costs nothing and makes the statements about factorization uniform for negative integers. The integers $1$ and $-1$ are neither prime nor composite: they divide everything, and in the language of rings they are the **units** of $\mathbb{Z}$, the elements with multiplicative inverses. A composite $n$ has a divisor other than $\pm 1$ and $\pm n$, so it can be written $n = ab$ with $1 < \lvert a \rvert, \lvert b \rvert < \lvert n \rvert$.
+The positive primes begin 2, 3, 5, 7, 11, 13. Following the course text, the definition also counts their negatives as primes, so $-7$ is prime. This costs nothing and makes the statements about factorization uniform for negative integers. The integers $1$ and $-1$ are neither prime nor composite: they divide everything, and in the language of rings they are the **units** of $\mathbb{Z}$, the elements with multiplicative inverses. A composite $n$ has a divisor $a$ other than $\pm 1$ and $\pm n$. Write $n = ab$. Then $\lvert a \rvert > 1$, and $\lvert a \rvert < \lvert n \rvert$ by law (4) of divisibility, since $\lvert a \rvert \neq \lvert n \rvert$. Hence $\lvert b \rvert = \lvert n \rvert / \lvert a \rvert$ also lies strictly between 1 and $\lvert n \rvert$. So a composite can be written $n = ab$ with $1 < \lvert a \rvert, \lvert b \rvert < \lvert n \rvert$.
 
 A first consequence of the definition is that a prime shares either nothing or everything with any integer.
 
@@ -37,7 +37,7 @@ The idea: a prime that does not divide $b$ shares nothing with it, so cancellati
 
 *Proof.* Suppose $p$ is prime and $p \mid bc$. If $p \mid b$ there is nothing to prove. If $p \nmid b$, the lemma gives $\gcd(p, b) = 1$, and the cancellation theorem of the previous article (if $a \mid bc$ and $\gcd(a, b) = 1$ then $a \mid c$) gives $p \mid c$.
 
-Conversely, suppose $p$ has the property but is not prime. Since $p \neq 0, \pm 1$, it is composite, so $p = ab$ with $1 < \lvert a \rvert < \lvert p \rvert$ and $1 < \lvert b \rvert < \lvert p \rvert$. Then $p \mid ab$, because $ab = p \cdot 1$, and the property gives $p \mid a$ or $p \mid b$. Suppose $p \mid a$. Since $a \neq 0$, the law of divisibility that compares sizes gives $\lvert p \rvert \le \lvert a \rvert$, contradicting $\lvert a \rvert < \lvert p \rvert$. If instead $p \mid b$, then $b \neq 0$ gives $\lvert p \rvert \le \lvert b \rvert$ in the same way, contradicting $\lvert b \rvert < \lvert p \rvert$. So $p$ is prime. $\blacksquare$
+Conversely, suppose $p$ has the property but is not prime. Since $p \neq 0, \pm 1$, it is composite, so $p = ab$ with $1 < \lvert a \rvert < \lvert p \rvert$ and $1 < \lvert b \rvert < \lvert p \rvert$. Then $p \mid ab$, because $ab = p \cdot 1$, and the property gives $p \mid a$ or $p \mid b$. Suppose $p \mid a$. Since $a \neq 0$, the law of divisibility that compares sizes gives $\lvert p \rvert \le \lvert a \rvert$, contradicting $\lvert a \rvert < \lvert p \rvert$. If instead $p \mid b$, then, since $b \neq 0$, that law gives $\lvert p \rvert \le \lvert b \rvert$, contradicting $\lvert b \rvert < \lvert p \rvert$. So $p$ is prime. $\blacksquare$
 
 The forward direction is Proposition 30 of Book VII of Euclid's *Elements* (Euclid, ed. Joyce, 1996), and it is Theorem 1.5 of the course text. The opening example shows why it fails for composites: $10 \mid 4 \cdot 15$ although $10 \nmid 4$ and $10 \nmid 15$.
 
@@ -93,7 +93,7 @@ $$n = p_1^{e_1} p_2^{e_2} \cdots p_k^{e_k}, \qquad p_1 < p_2 < \cdots < p_k \tex
 
 and the primes $p_i$ and exponents $e_i$ are uniquely determined by $n$.
 
-This is the **standard form** of $n$; for instance $720 = 2^4 \cdot 3^2 \cdot 5$ and $1729 = 7 \cdot 13 \cdot 19$. A negative integer is $-1$ times the standard form of its absolute value. Write $v_p(n)$ for the exponent of the prime $p$ in $n$, zero if $p$ does not appear. The theorem says that $n$ is determined by the list of numbers $v_p(n)$. Multiplication adds them, $v_p(mn) = v_p(m) + v_p(n)$, because multiplying standard forms collects the powers of each prime.
+This is the **standard form** of $n$; for instance $720 = 2^4 \cdot 3^2 \cdot 5$ and $1729 = 7 \cdot 13 \cdot 19$. A negative integer is $-1$ times the standard form of its absolute value. Write $v_p(n)$ for the exponent of the prime $p$ in $n$, zero if $p$ does not appear (and $v_p(1) = 0$ for every $p$). The theorem says that $n$ is determined by the list of numbers $v_p(n)$. Multiplication adds them, $v_p(mn) = v_p(m) + v_p(n)$, because multiplying standard forms collects the powers of each prime.
 
 The proof of uniqueness used Euclid's lemma at exactly one point, to match $p_r$ with some $q_j$. The chain behind that step runs all the way back through the unit:
 
@@ -163,7 +163,7 @@ The idea: a fraction $m/n$ equal to $\log_2 3$ would make a power of 2 equal to 
 
 *Proof.* Since $3 > 2 > 1$, $\log_2 3$ is positive. Suppose $\log_2 3 = m/n$ with $m$ and $n$ positive integers. Then $2^{m/n} = 3$, and raising both sides to the power $n$ gives $2^m = 3^n$. This integer is greater than 1, and $2^m$ and $3^n$ are two factorizations of it into positive primes. One uses only the prime 2 and the other only the prime 3, which contradicts uniqueness. $\blacksquare$
 
-The value is $\log_2 3 = 1.58496\ldots$, and no fraction equals it exactly: no power of 2 is a power of 3. The proof that $\sqrt{2}$ is irrational is an argument of the same kind, comparing the exponents of a prime on the two sides of an equation between integers. It is given in full, for every root of every prime, as Problem 4 of the worked problems below.
+The value is $\log_2 3 = 1.58496\ldots$, and no fraction equals it exactly: no power of 2 is a power of 3. The proof that $\sqrt{2}$ is irrational is an argument of the same kind, comparing the exponents of a prime on the two sides of an equation between integers. It is given in full, for the $n$-th root of every positive prime and every $n \ge 2$, as Problem 4 of the worked problems below.
 
 **Example (where the argument stops).** The same argument does not prove that $\log_4 8$ is irrational, and it could not: $\log_4 8 = 3/2$. The equation $4^m = 8^n$ is $2^{2m} = 2^{3n}$, with the same prime on both sides, and $4^3 = 8^2 = 64$. The proof needed two different primes.
 
@@ -250,7 +250,7 @@ The integer 6 fails the property: for $a = 4$, $\gcd(4, 6) = 2 \neq 1$ and $6 \n
 
 **Problem 4.** If $p$ is a positive prime and $n \ge 2$ is an integer, then $\sqrt[n]{p}$ is irrational. In particular $\sqrt{2}$ is irrational.
 
-*Proof.* Suppose $\sqrt[n]{p} = a/b$ with $a$ and $b$ positive integers. Raising to the power $n$ and clearing the denominator gives an equation between positive integers,
+*Proof.* Since $\sqrt[n]{p} > 0$, suppose $\sqrt[n]{p} = a/b$ with $a$ and $b$ positive integers. Raising to the power $n$ and clearing the denominator gives an equation between positive integers,
 
 $$a^n = p \, b^n.$$
 
