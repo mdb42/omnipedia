@@ -5,7 +5,7 @@ tags: evolutionary computation, genetic algorithms, benchmark functions, experim
 topic: genetic-algorithms
 ---
 
-The second assignment in CSC 742 asked for a [[simple-genetic-algorithm|genetic algorithm]] with a binary representation, applied to four of the test functions Kenneth De Jong used in his 1975 dissertation. Each variable was to be encoded as a bit string and decoded linearly into its interval. The population was to evolve with fitness-proportionate selection, one- or two-point crossover with probability 0.9, and bit-flip mutation at rate $1/L$, where $L$ is the chromosome length. The runs used a population of 20 for 50 generations. They plotted the best and average fitness per generation, compared 8-bit and 16-bit encodings, and ranked the functions from easiest to hardest. Each configuration was run once. How much of what a single run shows holds up when the same algorithm is run again with other random numbers?
+The second assignment in CSC 742 asked for a [[simple-genetic-algorithm|genetic algorithm]] with a binary representation, applied to four of the test functions Kenneth De Jong used in his 1975 dissertation. Each variable was to be encoded as a bit string and decoded linearly into its interval. The population was to evolve with fitness-proportionate selection, one- or two-point crossover with probability 0.9, and bit-flip mutation at rate $1/L$, where $L$ is the chromosome length. The runs used a population of 20 for 50 generations. They plotted the best and average fitness per generation, compared 8-bit and 16-bit encodings, and ranked the functions from easiest to hardest. Each configuration was run once. Run again over thirty seeds, the same algorithm confirms part of what the single runs showed: it works on all four functions, and every submitted value lies inside the range of the thirty reruns of its configuration. It does not confirm the comparisons drawn from them, between the two encodings and between the functions.
 
 This article describes what I submitted, relates the assignment's versions of the functions to De Jong's originals, and extends the study by rerunning the same algorithm over thirty seeds to see which of the conclusions hold across repeated runs. The route is in five steps:
 
@@ -45,9 +45,7 @@ The 25 points $(a_{1j}, a_{2j})$ form a $5 \times 5$ grid with coordinates in $\
 
 The formula is easier to read term by term. Far from every hole, all the terms of the sum are tiny, the right-hand side is close to $1/500$, and F5 is close to 500 (499.98 at $(0, 50)$, for instance).
 
-**Check your understanding.** At the center of hole $j$, about what value does F5 take, and is it a little above or a little below $j$?
-
-A little below $j$. At the center the $j$-th term is $1/j$, and the other holes' terms add slightly to the sum, so its reciprocal is a little less than $j$. The sixth power makes the holes steep-sided and flat-bottomed. One unit away from a center the term has fallen from $1/j$ to $1/(j + 1)$, and two units away to $1/(j + 64)$. The script computes 0.998 at the center of hole 1, $(-32, -32)$, and 1.992 at hole 2. At hole 25, where the influence of the other 24 holes is largest, it computes 23.81.
+**Example (the value at the center of a hole).** At the center of hole $j$, F5 takes a value a little below $j$. At the center the $j$-th term is $1/j$, and the constant $1/500$ and the other holes' terms add slightly to the sum, so its reciprocal is a little less than $j$. The sixth power makes the holes steep-sided and flat-bottomed. One unit away from a center the term has fallen from $1/j$ to $1/(j + 1)$, and two units away to $1/(j + 64)$. The script computes 0.998 at the center of hole 1, $(-32, -32)$, and 1.992 at hole 2. At hole 25, where the influence of the other 24 holes is largest, it computes 23.81.
 
 {{figure: functions.svg | F1 to F4 drawn over their first two variables, darker meaning lower, with the minimum starred. The sphere's contours are circles. Notice the curved, nearly flat valley of Rosenbrock's function along x₂ = x₁² (dashed), with the minimum at (1, 1) at its far end. The step function is constant on unit squares, so nearby points often have identical values and give selection nothing to distinguish. The quartic is flat near its minimum, almost square in its contours.}}
 
@@ -105,7 +103,7 @@ The decoded points are consistent with the values. For example, $0.100^2 + 0.141
 
 ## Thirty seeds
 
-How much of that table is the algorithm, and how much is the draw of random numbers? To see, I ported the program's operators unchanged into `tools/experiments/evolution/dejong_ga.py` in the site repository and ran each function and encoding with seeds 0 to 29. The table gives, for the best value found:
+A table of single runs cannot say how much of each value is the algorithm and how much is the draw of random numbers. To separate the two, I ported the program's operators unchanged into `tools/experiments/evolution/dejong_ga.py` in the site repository and ran each function and encoding with seeds 0 to 29. The table gives, for the best value found:
 
 - the median and interquartile range over the thirty runs;
 - the range over all thirty runs;
@@ -151,7 +149,18 @@ On the sphere, the median falls by a factor of about 20 in the first ten generat
 
 **A difference between encodings needs many runs.** On Rosenbrock the thirty 8-bit runs span three orders of magnitude, from 0.0016 to 1.22. Two runs drawn from such a distribution can differ by a factor of 4.5 with the same encoding. So a factor of 4.5 between one 8-bit run and one 16-bit run cannot by itself separate the encodings. Over thirty runs, the report's conclusion that 16 bits helped on the continuous functions is not borne out: the medians favor 8 bits on two of the three. The report's expectation of minimal variance between runs on the sphere can now be checked as well: the thirty 8-bit sphere runs range from 0.0012 to 0.101.
 
-**Ranking the functions by difficulty needs a common scale.** The best values are on different scales. A Rosenbrock value of 0.05 and a sphere value of 0.05 are not equally good, and a step value of $-23$ is not comparable to either. A ranking needs a common measure, such as the fraction of runs that reach a fixed tolerance of the optimum, or the number of evaluations needed to get there. It also needs enough runs to estimate that measure (Eiben and Smith, 2015, ch. 9), compared with the kind of care described in [[significance-testing|significance testing]]. On the step function, for instance, the reruns reach the minimum of $-24$ in 14 of 30 runs with 8 bits and 12 of 30 with 16 bits. The one function that might have upset the ranking, the multimodal F5, was not in the set; I run it [below](#the-function-the-assignment-left-out).
+**Ranking the functions by difficulty needs a common scale.** The best values are on different scales. A Rosenbrock value of 0.05 and a sphere value of 0.05 are not equally good, and a step value of $-23$ is not comparable to either. A ranking needs a common measure, such as the fraction of runs that reach a fixed tolerance of the optimum, or the number of evaluations needed to get there. It also needs enough runs to estimate that measure (Eiben and Smith, 2015, ch. 9), compared with the kind of care described in [[significance-testing|significance testing]]. On the step function, for instance, the reruns reach the minimum of $-24$ in 14 of 30 runs with 8 bits and 12 of 30 with 16 bits.
+
+One such measure can be read off the thirty 8-bit reruns: the number of runs whose best individual is the best point the 8-bit grid can represent. For the noisy quartic the individual is judged by its noise-free value.
+
+| Function, 8 bits | Best value on the grid | Runs that reached it |
+|---|---|---|
+| Step ($n = 4$) | −24 | 14 of 30 |
+| Sphere | 0.0012 | 7 of 30 |
+| Rosenbrock | 0.0016 | 2 of 30 |
+| Noisy quartic ($n = 4$) | $6.3 \times 10^{-9}$ | 0 of 30 |
+
+By this measure the order from easiest to hardest is step, sphere, Rosenbrock, noisy quartic, which is not the order the single runs suggested. The result belongs to this measure, this algorithm and this budget. A looser tolerance or a longer run could reorder the functions, and counts out of thirty runs are rough estimates. The one function that might have upset any ranking, the multimodal F5, was not in the set; I run it [below](#the-function-the-assignment-left-out).
 
 **The noisy quartic's "best value" partly reflects the noise.** The program kept the lowest value ever evaluated, and each evaluation added a fresh uniform draw from $[0, 1)$, whose mean is 0.5. Over 1,000 evaluations, the minimum is selected partly for a small noise draw. In the reruns, the noise in the reported best value has a median of 0.010 (8 bits) and 0.012 (16 bits), against an expected 0.5. The noise-free quartic of the same individual has a median of 0.013 and 0.018. The noise draw and the quality of the solution contribute comparable amounts to the reported value. With De Jong's Gaussian noise the effect would be stronger, since the reported minimum would typically be negative.
 
@@ -161,9 +170,7 @@ A fairer report gives the noise-free value when, as here, the noise-free functio
 
 The reruns leave a puzzle: a finer grid should help a search get closer to the minimum, yet it did not. Precision was not what limited these runs.
 
-**Check your understanding.** With 8 bits on $[-5.12, 5.12]$, the two grid points nearest zero are $\pm 0.0201$. What is the lowest value an 8-bit sphere solution can reach?
-
-$3 \times 0.0201^2 = 0.0012$, with every variable at one of the two points nearest zero. The median 8-bit run ended at 0.0077, more than six times that floor, and 7 of the thirty runs reached it. A finer grid lowers a floor that the search was not reaching.
+**Example (the floor of the 8-bit sphere).** With 8 bits on $[-5.12, 5.12]$, the two grid points nearest zero are $\pm 0.0201$. The lowest value an 8-bit sphere solution can reach is therefore $3 \times 0.0201^2 = 0.0012$, with every variable at one of the two points nearest zero. The median 8-bit run ended at 0.0077, more than six times that floor, and 7 of the thirty runs reached it. A finer grid lowers a floor that the search was not reaching.
 
 Meanwhile the 16-bit chromosome is twice as long, so the same 1,000 evaluations explore a far larger space. At rate $1/L$, mutation still flips about one bit per offspring. Half the time that bit is among the eight low-order bits of a variable, and flipping it moves the decoded value by less than 0.04 on $[-5.12, 5.12]$.
 
@@ -201,13 +208,13 @@ The assignment had no multimodal function. So its comparison could not show the 
 3. **Measure difficulty on a common scale**, by success rate at a tolerance or by evaluations to reach it.
 4. **Keep the best individual** (elitism of one) and replace the $1/(f + 1)$ roulette wheel with rank-based or tournament selection, so that selection pressure does not fade as the population improves.
 5. **Report a noise-free or re-evaluated value** for the noisy function.
-6. **Test the encoding question with a larger budget** than the assignment allowed. At 50 generations the 8-bit grid is not the bottleneck, so the question of how many bits to use only becomes interesting when the search can get close to the 8-bit floor.
+6. **Test the encoding question with a larger budget** than the assignment allowed. At 50 generations the 8-bit grid is not the bottleneck, so the number of bits only matters once the search can get close to the 8-bit floor. The experiment in [[binary-encoding-and-gray-codes|binary encoding and Gray codes]] runs this same GA for 500 generations on the sphere and Rosenbrock's function. On the sphere the 8-bit runs then sit on their floor (median 0.00121, with both quartiles equal to it) and the 16-bit median, 0.000534, is below it, so the finer grid helps. On Rosenbrock's function the 8-bit median, 0.00403, is still lower than the 16-bit median, 0.0306.
 
 ## What the reruns established
 
 Single runs were enough to show that the algorithm worked, and not enough to compare encodings or rank functions. Over thirty seeds, every submitted value fell inside its row's range, the 16-bit encoding was no better on any function, and grid precision was not what limited progress: the search slowed as selection pressure faded. On F5, every run but three ended in one of the five deepest holes, and eleven of the thirty 8-bit runs settled in a shallower hole than the global minimum.
 
-These were continuous functions with every bit string a valid candidate. The course's third assignment changed both: a combinatorial problem, in which items are assigned to bins, with a capacity that a candidate can violate. What happens to a genetic algorithm when the encoding no longer matches the structure of a good solution? That is the case of [[genetic-algorithm-bin-packing|a genetic algorithm for bin packing]].
+These were continuous functions with every bit string a valid candidate. The course's third assignment changed both: a combinatorial problem, in which items are assigned to bins, with a capacity that a candidate can violate. [[genetic-algorithm-bin-packing|A genetic algorithm for bin packing]] shows what happens to a genetic algorithm when the encoding does not match the structure of a good solution: it stops at about four times the optimum on instances that a different encoding solves.
 
 ## References
 

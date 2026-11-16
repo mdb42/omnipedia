@@ -5,7 +5,7 @@ tags: evolutionary computation, genetic algorithms, selection, diversity, nichin
 topic: genetic-algorithms
 ---
 
-Suppose a population of 100 candidate solutions contains one individual better than all the others, and the algorithm does nothing but select. There is no crossover and no mutation; each generation is formed by choosing 100 individuals from the current one. Copies of the best individual multiply until they fill the population. Under binary tournament selection this takes about 9 generations. Under fitness-proportional selection with the same population it can take several hundred, or never happen at all, because the best individual is lost by chance. Why do two reasonable ways of favoring the fit differ so widely, and which one should a genetic algorithm use?
+Suppose a population of 100 candidate solutions contains one individual better than all the others, and the algorithm does nothing but select. There is no crossover and no mutation; each generation is formed by choosing 100 individuals from the current one. Copies of the best individual multiply until they fill the population. Under binary tournament selection this takes about 9 generations. Under fitness-proportional selection with the same population it can take several hundred, or never happen at all, because the best individual is lost by chance. Two reasonable ways of favoring the fit differ this widely because one depends on the fitness values themselves, so its preference for the best shrinks as those values draw together, and the other depends only on their order. This article works through the consequences for the choice of a selection scheme.
 
 That speed is one way to measure **selection pressure**, the degree to which a selection scheme favors better individuals. Selection pressure is a trade-off. Too little, and the search drifts: good individuals reproduce barely more than poor ones, and the algorithm behaves like random sampling. The [[simple-genetic-algorithm|simple genetic algorithm]] showed this on OneMax, where late in a run the best string expected only about 1.13 copies. Too much, and the population fills with copies of whatever was best early on, before crossover and mutation have had time to find anything better. The second failure is **premature convergence**: the population loses its diversity while it is still far from the optimum. With no diversity left, recombination has nothing to combine.
 
@@ -21,9 +21,7 @@ In $n$ selections it receives on average $n p_i = f_i / \bar{f}$ copies, its fit
 
 The scheme depends on the absolute values of fitness, not only their order. That causes two problems, and one small example shows both.
 
-**Check your understanding.** Four individuals have fitness 1, 2, 3 and 4, so their expected copies are 0.4, 0.8, 1.2 and 1.6. Add 100 to every value. The ranking and the optimum are untouched. What happens to the expected copies?
-
-They become 0.985, 0.995, 1.005 and 1.015. Selection has almost vanished.
+**Example (adding 100 to every fitness value).** Four individuals have fitness 1, 2, 3 and 4. Their sum is 10, so their expected copies $4 f_i / 10$ are 0.4, 0.8, 1.2 and 1.6. Add 100 to every value. The ranking and the optimum are untouched, but the sum is now 410, and the expected copies $4 f_i / 410$ become 0.985, 0.995, 1.005 and 1.015. Selection has almost vanished.
 
 The same thing happens during a run:
 
@@ -53,7 +51,7 @@ Back to the four individuals. For the values 1 to 4, $\bar{f} = 2.5$ and $\sigma
 
 On the values 1 to 4 with $c = 2$, the baseline is $\bar{f} - 2\sigma = 2.5 - 2.236 = 0.264$. The scaled values are 0.736, 1.736, 2.736 and 3.736, with sum 8.944. The expected copies are $4 \times 0.736/8.944 = 0.33$, then 0.78, 1.22 and 1.67. On 101 to 104 the baseline is $102.5 - 2.236 = 100.264$, the scaled values are the same four numbers, and so are the expected copies.
 
-Expected copies are still only averages. How are they turned into actual counts?
+Expected copies are still only averages. A sampling algorithm turns them into actual counts.
 
 ### Sampling: roulette wheel and stochastic universal sampling
 
@@ -63,11 +61,9 @@ The difference shows on Goldberg's $x^2$ example from the simple genetic algorit
 
 {{figure: sampling.svg | The two samplers on Goldberg's four strings, with each string's interval as wide as its expected number of copies. Above, four independent spins (at the positions used in the simple GA article). Below, SUS with offset 0.4. Notice that the pointers are exactly one unit apart, so an interval of width 1.969 always contains one or two of them, never zero or three.}}
 
-Since the pointers are one unit apart, an interval of width $e$ contains either $\lfloor e \rfloor$ or $\lfloor e \rfloor + 1$ of them, the second with probability $e - \lfloor e \rfloor$.
+Since the pointers are one unit apart, an interval of width $e$ contains either $\lfloor e \rfloor$ or $\lfloor e \rfloor + 1$ of them, the second with probability $e - \lfloor e \rfloor$. The reason is that the first pointer at or after the interval's left end lies at a distance $d$ from it that is uniformly distributed on $[0, 1)$. The pointers inside the interval are those at distances $d, d + 1, d + 2, \dots$ below $e$. There are $\lfloor e \rfloor + 1$ of them when $d$ is below the fractional part $e - \lfloor e \rfloor$, and $\lfloor e \rfloor$ otherwise. The expected count is then $\lfloor e \rfloor + (e - \lfloor e \rfloor) = e$, as it should be.
 
-**Check your understanding.** Under independent spins the best string, 11000, is lost in 6.6 percent of generations. Using the rule just stated, how often is it lost under SUS?
-
-Never. Its interval has width 1.969, so it always holds at least one pointer. It gets two with probability 0.969. The full distributions of the number of copies under the two samplers are:
+**Example (the best string under SUS).** Under independent spins the best string, 11000, is lost in 6.6 percent of generations. Under SUS it is never lost. Its interval has width 1.969, so it always holds at least one pointer. It gets two with probability 0.969. The full distributions of the number of copies under the two samplers are:
 
 | String | Expected | Independent spins, P(0 to 4 copies) | SUS |
 |---|---|---|---|
@@ -86,25 +82,29 @@ Ranking removes the dependence on fitness values altogether. Individuals are sor
 
 $$p(r) = \frac{2 - s}{n} + \frac{2 r (s - 1)}{n (n - 1)}$$
 
-(Eiben and Smith, 2015, ch. 5). The best individual expects $s$ copies and the worst $2 - s$, so $s$ sets the pressure directly. With four individuals and $s = 1.5$, the expected copies are 0.5, 0.833, 1.167 and 1.5, whatever the fitness values are. Adding 100 to every fitness changes nothing. The cost is a sort, $O(n \log n)$ per generation, and the loss of information about how much better one individual is than another.
+(Eiben and Smith, 2015, ch. 5). The probabilities sum to 1: the first term contributes $2 - s$ over the $n$ ranks, and since $\sum_{r=0}^{n-1} r = n(n-1)/2$, the second contributes $s - 1$. The best individual expects $n\,p(n-1) = (2 - s) + 2(s - 1) = s$ copies and the worst $n\,p(0) = 2 - s$, so $s$ sets the pressure directly. With four individuals and $s = 1.5$, the expected copies are 0.5, 0.833, 1.167 and 1.5, whatever the fitness values are. Adding 100 to every fitness changes nothing. The cost is a sort, $O(n \log n)$ per generation, and the loss of information about how much better one individual is than another.
 
-Ranking still needs the whole population sorted. Can selection work from comparisons alone?
+Ranking still needs the whole population sorted. Tournament selection works from comparisons alone.
 
 ## Tournament selection
 
-**Tournament selection** draws $k$ individuals at random and selects the best of them, repeating until enough parents are chosen. Goldberg and Deb (1991) trace it to unpublished work by Wetzel studied in Brindle's dissertation. It needs no global sort and no knowledge of the population's fitness distribution, only pairwise comparisons. That makes it easy to parallelize, and usable when fitness is defined only by comparison. The tournament size $k$ controls pressure. The best individual in a large population wins a tournament whenever it is drawn, so with replacement it expects about $k$ copies.
+**Tournament selection** draws $k$ individuals at random and selects the best of them, repeating until enough parents are chosen. Goldberg and Deb (1991) trace it to unpublished work by Wetzel studied in Brindle's dissertation. It needs no global sort and no knowledge of the population's fitness distribution, only pairwise comparisons. That makes it easy to parallelize, and usable when fitness is defined only by comparison. The tournament size $k$ controls pressure. The best individual wins a tournament whenever it is drawn. With contestants drawn with replacement, it is drawn in a given tournament with probability $1 - (1 - 1/n)^k$, so over $n$ tournaments it expects $n\,[1 - (1 - 1/n)^k]$ copies. That is close to $k$ in a large population: 1.99 for $n = 100$ and $k = 2$.
 
-**Check your understanding.** Four individuals hold binary tournaments ($k = 2$), with contestants drawn with replacement. How many copies does the worst individual expect?
+**Example (binary tournaments among four).** Four individuals hold binary tournaments ($k = 2$), with contestants drawn with replacement. The worst individual expects a quarter of a copy. It wins only when both contestants are the worst, with probability $(1/4)^2 = 1/16$, and four selections give $4/16 = 0.25$. In general the individual of rank $i$ (counting from 1 for the worst) wins when both contestants have rank at most $i$ and not both have rank at most $i - 1$, with probability $(i^2 - (i-1)^2)/16 = (2i - 1)/16$. The expected copies by rank are exactly 0.25, 0.75, 1.25 and 1.75.
 
-A quarter of a copy. The worst wins only when both contestants are the worst, with probability $(1/4)^2 = 1/16$, and four selections give $4/16 = 0.25$. In general the individual of rank $i$ (counting from 1 for the worst) wins when it is the better of the two drawn, with probability $(i^2 - (i-1)^2)/16$. The expected copies by rank are exactly 0.25, 0.75, 1.25 and 1.75.
+Goldberg and Deb (1991) showed that two of these schemes are the same in expectation. Their model divides a population into classes of equal fitness. Under it, binary tournament and linear ranking with $s = 2$ are identical in expectation. They also analyzed a probabilistic binary tournament in which the better individual wins only with probability $p$. It matches ranking with $s = 2p$, so every linear ranking scheme has a tournament with the same expected effect.
 
-Goldberg and Deb (1991) showed that two of these schemes are the same in expectation. Their model divides a population into classes of equal fitness. Under it, binary tournament and linear ranking with $s = 2$ are identical in expectation. They also analyzed a probabilistic binary tournament in which the better individual wins only with probability $p$. It matches ranking with $s = 2p$, so every linear ranking scheme has a tournament with the same expected effect. (In a finite population of distinct individuals the two differ slightly, and agree as $n$ grows.)
+In a finite population of distinct individuals the two differ slightly, and agree as $n$ grows. The individual with $r$ others below it expects $2r/(n-1)$ copies under ranking with $s = 2$, from the formula above, and $(2r + 1)/n$ under binary tournament: the count in the example, with $n$ in place of 4 and $i = r + 1$, gives a winning probability of $(2i - 1)/n^2$ in each of $n$ tournaments. The difference is
+
+$$\frac{2r}{n-1} - \frac{2r+1}{n} = \frac{2r - (n - 1)}{n(n-1)},$$
+
+which is at most $1/n$ in size, since $0 \le r \le n - 1$. For $n = 4$ it is a quarter of a copy at the two ends, as the table in the section after next shows.
 
 ## Truncation selection
 
 **Truncation selection** keeps the best fraction $T$ of the population and selects uniformly among them; everything below the threshold is discarded. It is the selection of animal and plant breeding. Mühlenbein and Schlierkamp-Voosen (1993) built their breeder genetic algorithm on it. The survivor selection of evolution strategies, keeping the best $\mu$ of $\lambda$ offspring, is truncation of the same kind (see [[mu-lambda-selection-and-self-adaptation|$(\mu,\lambda)$ selection and self-adaptation]]).
 
-We now have several ways to select. How do they compare on the same population?
+We now have several ways to select, and the next section compares them on the same population.
 
 ## The schemes side by side
 
@@ -126,11 +126,11 @@ The tournament entries follow from counting. With $k$ contestants drawn with rep
 
 In a larger population the same comparison becomes a curve. The figure plots expected copies against rank in a population of 100 with one individual in each fitness class $i/100$, the setting of the takeover experiment below.
 
-{{figure: copies-by-rank.svg | Expected copies by rank in a population of 100 whose fitness values are evenly spaced. Notice that proportional selection on $f = i/n$ is almost identical to binary tournament, both giving the best about 1.98 copies, while adding 1 to every fitness value flattens the proportional line so the best expects only 1.33. Ranking with $s = 1.5$ is a gentler straight line, a tournament of 4 gives the best 3.94 copies and the individual at the median rank about half a copy, and truncation is a step from 0 to 2.}}
+{{figure: copies-by-rank.svg | Expected copies by rank in a population of 100 whose fitness values are evenly spaced. Notice that proportional selection on $f = i/n$ is almost identical to binary tournament, giving the best 1.98 copies against the tournament's 1.99, while adding 1 to every fitness value flattens the proportional line so the best expects only 1.33. Ranking with $s = 1.5$ is a gentler straight line, a tournament of 4 gives the best 3.94 copies and the individual at the median rank about half a copy, and truncation is a step from 0 to 2.}}
 
 The coincidence of the two top lines is not general. Proportional selection behaves like binary tournament here only because fitness happens to be proportional to rank and to start near zero. Shift the fitness values, as the dashed line shows, and the match is gone.
 
-Expected copies describe one generation. What do they add up to over many?
+Expected copies describe one generation. Takeover time measures what they add up to over many.
 
 ## Takeover time
 
@@ -139,7 +139,9 @@ Goldberg and Deb (1991) compared selection schemes by the **takeover time** $t^*
 - **Tournament of size $k$.** An individual outside the best class is selected only if all $k$ contestants come from outside it, so $1 - P_{t+1} = (1 - P_t)^k$.
 - **Linear ranking** with parameter $c_0$, the expected copies of the best individual (which is $s$ above): $P_{t+1} = P_t \left[ c_0 - (c_0 - 1) P_t \right]$.
 
-Solving from $P_0 = 1/n$ to $(n-1)/n$ gives the approximations in their Table 2:
+With $k = 2$ the tournament recursion expands to $P_{t+1} = 1 - (1 - P_t)^2 = P_t\,[2 - P_t]$, which is the ranking recursion with $c_0 = 2$. That is the equivalence of the two schemes in expectation, seen for the best class.
+
+Solving from $P_0 = 1/n$ to $(n-1)/n$ gives the approximations in their Table 2. The tournament row is derived in the next subsection, and the other rows are quoted from Goldberg and Deb:
 
 | Scheme | Takeover time $t^*$ |
 |---|---|
@@ -167,7 +169,7 @@ Where does the $\ln \ln n$ term come from? Here is the plan of the derivation. T
 
 **The check.** For $n = 100$ and $k = 2$, the exact solution of step 3 is $t = 8.840$ and the approximation gives 8.847. Following the recursion one generation at a time shows the shape of takeover. The best class's proportion $P_t$ is 0.010, 0.020, 0.039, 0.077, 0.149, 0.275, 0.474, 0.724, 0.924 and 0.994 for $t = 0, \dots, 9$ (rounded to three places). It roughly doubles each generation while it is small, since $1 - (1 - P)^2 \approx 2P$. It then closes the remaining gap in two or three generations, the logistic shape common to all the schemes.
 
-The formulas describe expected proportions. A real population is finite and sampled at random. Do the formulas survive that?
+The formulas describe expected proportions. A real population is finite and sampled at random. The next subsection measures how well the formulas survive that.
 
 ### Takeover time measured
 
@@ -178,9 +180,7 @@ The script `tools/experiments/evolution/takeover.py` in the site repository runs
 - the median and interquartile range of the simulated takeover times, over the runs in which the best survived;
 - the number of runs in which the best was lost.
 
-**Check your understanding.** The closed form predicts 459.5 generations for proportional selection with $n = 100$. With independent spins, will the simulated takeover be slower or faster than that?
-
-Faster, when it happens at all. The median was 100 generations, and the best was lost in 17 of the 30 runs. The rest of the section explains why.
+**Example (proportional selection with independent spins).** The closed form predicts 459.5 generations for proportional selection with $n = 100$. With independent spins the simulated takeover was faster than that, when it happened at all. The median was 100 generations, and the best was lost in 17 of the 30 runs. The rest of the section explains why.
 
 | Scheme, $n = 100$ | Closed form | Recursion | Simulated median [Q1, Q3] | Best lost |
 |---|---|---|---|---|
@@ -200,13 +200,13 @@ For ranking and tournament selection, the medians agree with the theory to withi
 Fitness-proportional selection with independent spins departs from the theory completely. Both effects in the table come from sampling error.
 
 - **The best is often lost.** The best individual starts with an expected 1.98 copies. The number it actually receives is close to a Poisson count with that mean, which is zero about 14% of the time.
-- **Takeover, when it happens, is fast.** Later in the run the top classes have nearly equal fitness, the wheel barely distinguishes them, and their numbers wander at random. This is [[natural-selection-for-computer-scientists|genetic drift]]. Drift, not selection, then decides which class fills the population, and it does so faster than selection would.
+- **Takeover, when it happens, is fast.** Later in the run the top classes have nearly equal fitness, the wheel barely distinguishes them, and their numbers wander at random. This is [[natural-selection-for-computer-scientists|genetic drift]]. Drift, not selection, then decides which class fills the population. In these runs it did so faster than selection would: the median of 100 generations is less than a quarter of the 459 the recursion predicts for selection alone.
 
 With SUS, which removes most of the sampling error, no run lost the best individual, and the median of 397.5 generations came much closer to the prediction. At $n = 1000$ the gap is larger still. Independent spins took 544 generations, with the best lost in 21 runs, against 6,484 with SUS and a prediction of 6,907.
 
 The column of losses is a result in its own right. Even binary tournament selection, the most common scheme in practice, lost the best individual in 5 of 30 runs. An individual that is never drawn into a tournament is never copied. That happens to any given individual with probability $(1 - 1/100)^{200} \approx 0.13$. Truncation selection never discards the best individual from the candidate pool, yet it still lost it in 6 runs: 100 uniform draws from the top 50 miss a given individual with probability $(1 - 1/50)^{100} \approx 0.13$.
 
-Takeover time watches one individual. What does selection do to the population as a whole?
+Takeover time watches one individual. Selection intensity measures what selection does to the population as a whole.
 
 ## Selection intensity
 
@@ -221,13 +221,11 @@ For comparison, they computed $I$ on a population whose fitness follows the stan
 - **Truncation with threshold $T$:** $I = \varphi(z)/T$, where $z$ is the point above which a fraction $T$ of the standard normal lies and $\varphi$ is the standard normal density.
 - **Fitness-proportional selection** is not invariant to translation, so it has no standardized value. The calculation at the start of this article gives $\sigma/\bar{f}$ for it.
 
-**The check.** The binary tournament value can be checked by hand. For two numbers, $\max(X_1, X_2) = \frac{1}{2}(X_1 + X_2) + \frac{1}{2}|X_1 - X_2|$. If $X_1$ and $X_2$ are independent standard normal values, the first term has expectation 0. The difference $X_1 - X_2$ is normal with mean 0 and variance 2. The mean absolute value of a normal variable with standard deviation $s$ is $s\sqrt{2/\pi}$, so $\mathbb{E}|X_1 - X_2| = \sqrt{2} \cdot \sqrt{2/\pi} = 2/\sqrt{\pi}$. Halving it gives $I = 1/\sqrt{\pi} = 0.5642$. The same value for linear ranking with $s = 2$ is no coincidence. Goldberg and Deb's equivalence of the two schemes in expectation, described above, carries over to their effect on a normal population.
+**The check.** The binary tournament value can be checked by hand. For two numbers, $\max(X_1, X_2) = \frac{1}{2}(X_1 + X_2) + \frac{1}{2}|X_1 - X_2|$. If $X_1$ and $X_2$ are independent standard normal values, the first term has expectation 0. The difference $X_1 - X_2$ is normal with mean 0 and variance 2. The mean absolute value of a normal variable with standard deviation $s$ is $s\sqrt{2/\pi}$, so $\mathbb{E}|X_1 - X_2| = \sqrt{2} \cdot \sqrt{2/\pi} = 2/\sqrt{\pi}$. Halving it gives $I = 1/\sqrt{\pi} = 0.5642$. The same value for linear ranking with $s = 2$ is no coincidence. By the two formulas compared in the tournament section, an individual with $r = qn$ others below it expects $2r/(n-1)$ copies under ranking and $(2r+1)/n$ under binary tournament. Both are within $2/n$ of $2q$. In a large population the two schemes therefore give every rank the same expected number of copies, and so change any fitness distribution, the normal one included, in the same way.
 
 Blickle and Thiele also defined the **loss of diversity** $p_d$, the fraction of the population not selected. Their formulas give the smallest loss the expected numbers of copies allow. That is the shortfall below one copy, summed over the individuals expected to receive fewer than one, as a fraction of the population. It gives $p_d = k^{-1/(k-1)} - k^{-k/(k-1)}$ for tournaments, $(s - 1)/4$ for linear ranking, and $1 - T$ for truncation.
 
-**Check your understanding.** The theory says binary tournament leaves out a quarter of the population. With independent draws, should the measured loss be larger or smaller?
-
-Larger. The theoretical value is a minimum, reached only when each individual's count is as close to its expectation as possible. Independent draws also miss individuals that would have been selected on average. The second part of `takeover.py` checks both measures on 10,000 standard normal fitness values, 30 seeds, with independent draws:
+**Example (loss of diversity under independent draws).** The theory says binary tournament leaves out a quarter of the population: $2^{-1} - 2^{-2} = 0.25$. With independent draws the measured loss is larger. The theoretical value is a minimum, reached only when each individual's count is as close to its expectation as possible. Independent draws also miss individuals that would have been selected on average. The second part of `takeover.py` checks both measures on 10,000 standard normal fitness values, 30 seeds, with independent draws:
 
 | Scheme | $I$, theory | $I$, measured | $p_d$, theory | $p_d$, measured |
 |---|---|---|---|---|
@@ -240,7 +238,7 @@ Larger. The theoretical value is a minimum, reached only when each individual's 
 
 Intensity matches the theory to two or three decimal places. The measured loss of diversity is much larger: binary tournament leaves out 43% of the population each generation, not 25%. Ranking with $s = 1.5$, the gentlest scheme in the table, loses 38% under independent sampling and exactly 12.5% under SUS, which the script also prints. How a scheme is sampled can matter as much as which scheme it is.
 
-So every scheme can lose the best individual, and every scheme discards diversity. What protects against each?
+So every scheme can lose the best individual, and every scheme discards diversity. Elitism protects against the first, and the remedies of the later sections against the second.
 
 ## Elitism
 
@@ -280,13 +278,11 @@ $$f'_i = \frac{f_i}{\sum_{j=1}^{n} \mathrm{sh}(d_{ij})}, \qquad \mathrm{sh}(d) =
 
 Here $d_{ij}$ is the distance between individuals $i$ and $j$ (in genotype or phenotype space), $\sigma_{\text{share}}$ is the niche radius, and $\alpha$ shapes the sharing function, commonly 1. The sum includes $j = i$, with $\mathrm{sh}(0) = 1$.
 
-**Check your understanding.** Three individuals of equal fitness 1 sit at positions 0, 0.1 and 1.0, with $\sigma_{\text{share}} = 0.5$ and $\alpha = 1$. Under proportional selection on shared fitness, which one is favored?
+**Example (sharing favors the isolated individual).** Three individuals of equal fitness 1 sit at positions 0, 0.1 and 1.0, with $\sigma_{\text{share}} = 0.5$ and $\alpha = 1$. Proportional selection on shared fitness favors the isolated one at 1.0. The first two are 0.1 apart, so $\mathrm{sh}(0.1) = 1 - 0.1/0.5 = 0.8$ and each has niche count $1 + 0.8 = 1.8$. The third is more than 0.5 from both and has niche count 1. Shared fitness is $1/1.8 = 0.556$, 0.556 and 1.0, with sum 2.111, and the expected copies $3 f'_i / 2.111$ are 0.79, 0.79 and 1.42. The isolated individual, alone on its peak, is favored, and the crowded niche loses ground.
 
-The isolated one at 1.0. The first two are 0.1 apart, so $\mathrm{sh}(0.1) = 0.8$ and each has niche count 1.8. The third is more than 0.5 from both and has niche count 1. Shared fitness is 0.556, 0.556 and 1.0, and the expected copies are 0.79, 0.79 and 1.42. The isolated individual, alone on its peak, is favored, and the crowded niche loses ground.
+Suppose niches are tight and far apart: members of one niche are at nearly zero distance from each other, so $\mathrm{sh} \approx 1$ between them, and more than $\sigma_{\text{share}}$ from every other niche, so $\mathrm{sh} = 0$ across niches. Then each of the $m$ members of a niche on a peak of height $f$ has niche count $m$ and shared fitness $f/m$, and the niche's total shared fitness is $m \cdot f/m = f$. So the niche as a whole receives a share proportional to the height of its peak, whatever its size. Sharing has two practical costs. Computing all pairwise distances takes $O(n^2)$ time per generation. And $\sigma_{\text{share}}$ must be set in advance, which presumes some knowledge of how far apart the optima are.
 
-When niches are tight and far apart, each of the $m$ members of a niche has shared fitness $f/m$. So the niche as a whole receives a share proportional to the height of its peak, whatever its size. Sharing has two practical costs. Computing all pairwise distances takes $O(n^2)$ time per generation. And $\sigma_{\text{share}}$ must be set in advance, which presumes some knowledge of how far apart the optima are.
-
-Can niches be kept without choosing a radius?
+Crowding keeps niches without choosing a radius.
 
 ### Crowding
 
@@ -306,7 +302,7 @@ Speciation in [[speciation-in-neat|NEAT]] applies explicit fitness sharing to ne
 
 Fitness-proportional selection raises the mean by $\sigma^2/\bar f$, so it fades as fitness values draw together and nearly vanishes when a constant is added. Ranking, tournaments and truncation look only at order and keep their pressure. Measured by takeover time, they fill a population of 100 in 3 to about 17 generations, against hundreds for the roulette wheel. How a scheme is sampled matters too. Independent spins lost the best individual in 17 of 30 runs and let drift, not selection, decide the winner, while SUS lost it in none. Elitism keeps the best, and niching keeps several peaks occupied, at the price of extra pressure or extra computation.
 
-Selection only chooses among the candidates that exist. New candidates come from crossover and mutation, and the right operator depends on the representation: bit strings, real vectors or permutations. How do the standard operators work, and how much should they change a parent? That is the subject of [[crossover-and-mutation-operators|crossover and mutation operators]].
+Selection only chooses among the candidates that exist. New candidates come from crossover and mutation, and the right operator depends on the representation: bit strings, real vectors or permutations. [[crossover-and-mutation-operators|Crossover and mutation operators]] describes how the standard operators work for each representation, and how each one sets the distance between a child and its parents.
 
 ## References
 

@@ -175,7 +175,32 @@ def part3():
                       f"final max/mean of selected fitness, median {np.median(ratio):.3f}")
 
 
+def reference_pass():
+    print('\n== Reference pass (Nov 2026)')
+    from math import comb
+    # Copies of the best string 11000 (p = 576/1170) in four independent spins.
+    p2 = 576 / 1170
+    dist = [comb(4, c) * p2 ** c * (1 - p2) ** (4 - c) for c in range(5)]
+    assert abs(sum(dist) - 1) < 1e-12
+    assert round(dist[0], 3) == 0.066 and round((1 - p2) ** 4, 3) == 0.066
+    assert max(range(5), key=lambda c: dist[c]) == 2          # two copies is the most likely count
+    print(f"  best string, copies 0..4: {[round(d, 3) for d in dist]}; most likely count 2")
+    # A given bit position flipped in at least one of four strings, pm = 0.001.
+    assert round(1 - 0.999 ** 4, 3) == 0.004
+    # A random population of 20 five-bit strings contains 11111.
+    p = 1 - (31 / 32) ** 20
+    assert round(p, 3) == 0.470
+    print(f"  P(a random population of 20 contains 11111) = 1 - (31/32)^20 = {p:.4f}")
+    # 1/L for L = 100 and 200 against Schaffer et al.'s range 0.005 to 0.01.
+    assert 1 / 100 == 0.01 and 1 / 200 == 0.005
+    # N = 4: runs out of 30 that reach 11111 within 50 generations (quoted in the opening).
+    found = sum(sga(square, 5, 4, 1.0, 0.001, 50, seed, stop=961)[2][-1][0] == 961 for seed in range(30))
+    assert found == 9
+    print(f"  N = 4: optimum found in {found} of 30 runs")
+
+
 if __name__ == "__main__":
     part1()
     part2()
     part3()
+    reference_pass()

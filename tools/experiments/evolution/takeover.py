@@ -285,6 +285,66 @@ def select_values(f, scheme, rng):
     raise ValueError(name)
 
 
+def reference_pass():
+    print('\n== Reference pass (Nov 2026)')
+    r3 = lambda xs: [round(float(x), 3) for x in xs]
+    # Proportional selection on fitness 1..4 and 101..104: expected copies 4 f / sum f.
+    assert r3(4 * f / 10 for f in (1, 2, 3, 4)) == [0.4, 0.8, 1.2, 1.6]
+    assert r3(4 * f / 410 for f in (101, 102, 103, 104)) == [0.985, 0.995, 1.005, 1.015]
+    # SUS: an interval of width e holds floor(e) or floor(e) + 1 pointers, the latter with
+    # probability e - floor(e); checked on Goldberg's expected copies with a fine grid of offsets.
+    exp = [4 * f / 1170 for f in (169, 576, 64, 361)]
+    edges = np.concatenate([[0.0], np.cumsum(exp)])
+    offsets = (np.arange(200_000) + 0.5) / 200_000
+    for i, e in enumerate(exp):
+        counts = sum(((offsets + j >= edges[i]) & (offsets + j < edges[i + 1])).astype(int) for j in range(4))
+        assert set(np.unique(counts)) <= {math.floor(e), math.floor(e) + 1}
+        assert abs((counts == math.floor(e) + 1).mean() - (e - math.floor(e))) < 1e-4
+        assert abs(counts.mean() - e) < 1e-4
+    print("  SUS on Goldberg's strings: counts are floor or floor + 1, the latter with probability frac(e)")
+    # Linear ranking: probabilities sum to 1; the best expects s copies and the worst 2 - s.
+    for n in (4, 100):
+        for s in (1.5, 2.0):
+            p = ranking_probs(n, s)
+            assert abs(p.sum() - 1) < 1e-12 and abs(n * p[-1] - s) < 1e-12 and abs(n * p[0] - (2 - s)) < 1e-12
+    # Tournament of size k with replacement: the best expects n (1 - (1 - 1/n)^k) copies.
+    best_tour = 100 * (1 - (1 - 1 / 100) ** 2)
+    best_prop = 1.0 / np.mean(np.arange(1, 101) / 100)
+    assert round(best_tour, 2) == 1.99 and round(best_prop, 2) == 1.98
+    assert round(100 * (1 - 0.99 ** 4), 2) == 3.94
+    print(f"  n = 100: the best expects {best_tour:.3f} copies under binary tournament, "
+          f"{best_prop:.3f} under proportional selection on f = i/n")
+    # Binary tournament among four: rank i wins with probability (2i - 1)/16.
+    assert [4 * (2 * i - 1) / 16 for i in (1, 2, 3, 4)] == [0.25, 0.75, 1.25, 1.75]
+    # Ranking with s = 2 against binary tournament: 2r/(n-1) - (2r+1)/n = (2r - (n-1))/(n(n-1)),
+    # at most 1/n in size; both are within 2/n of 2q with q = r/n.
+    for n in (4, 100, 1000):
+        r = np.arange(n)
+        rank, tour = n * ranking_probs(n, 2.0), (2 * r + 1) / n
+        assert np.allclose(rank, 2 * r / (n - 1))
+        assert np.allclose(rank - tour, (2 * r - (n - 1)) / (n * (n - 1)))
+        assert np.abs(rank - tour).max() <= 1 / n + 1e-12
+        assert np.abs(rank - 2 * r / n).max() <= 2 / n + 1e-12 and np.abs(tour - 2 * r / n).max() <= 2 / n
+    assert abs(4 * ranking_probs(4, 2.0)[-1] - 1.75 - 0.25) < 1e-12
+    # The tournament recursion with k = 2 is the ranking recursion with c0 = 2.
+    for P in np.linspace(0, 1, 101):
+        assert abs((1 - (1 - P) ** 2) - P * (2 - P)) < 1e-12
+    # Drift: the simulated median of 100 generations against the recursion's 459.
+    assert 100 / 459 < 0.25
+    # Loss of diversity of binary tournament, k^(-1/(k-1)) - k^(-k/(k-1)) with k = 2.
+    assert 2 ** -1 - 2 ** -2 == 0.25
+    # Fitness sharing: three individuals of fitness 1 at 0, 0.1 and 1.0, sigma_share = 0.5, alpha = 1.
+    pos = [0.0, 0.1, 1.0]
+    sh = lambda d: 1 - d / 0.5 if d < 0.5 else 0.0
+    niche = [sum(sh(abs(a - b)) for b in pos) for a in pos]
+    shared = [1 / c for c in niche]
+    copies = [3 * v / sum(shared) for v in shared]
+    assert r3(niche) == [1.8, 1.8, 1.0] and r3(shared) == [0.556, 0.556, 1.0]
+    assert round(sum(shared), 3) == 2.111 and [round(c, 2) for c in copies] == [0.79, 0.79, 1.42]
+    print(f"  sharing example: niche counts {r3(niche)}, shared fitness {r3(shared)}, copies {r3(copies)}")
+
+
 if __name__ == "__main__":
     part1()
     part2()
+    reference_pass()

@@ -260,7 +260,67 @@ def part3():
                 print(line)
 
 
+def reference_pass():
+    print('\n== Reference pass (Nov 2026)')
+    import math
+    # Precision on [-5.12, 5.12]: ten bits fall just short of 0.01; bits needed for 0.01 and 0.001.
+    assert 10.24 / 1023 > 0.01 and round(10.24 / 1023, 5) == 0.01001
+    need = lambda eps: math.ceil(math.log2(10.24 / eps + 1))
+    assert need(0.01) == 11 and 2 ** 10 < 1025 <= 2 ** 11
+    assert need(0.001) == 14 and 2 ** 13 < 10241 <= 2 ** 14
+    print(f"  bits for precision 0.01: {need(0.01)}; for 0.001: {need(0.001)}")
+    # Adjacent integers on 8 bits: 2^(8-j) pairs differ in j bits, j = 1..8; they total 255.
+    dist = {}
+    for k in range(255):
+        dist[hamming(k, k + 1)] = dist.get(hamming(k, k + 1), 0) + 1
+    assert dist == {j: 2 ** (8 - j) for j in range(1, 9)} and sum(dist.values()) == 255
+    # The number of bits that change is one more than the number of trailing ones of k.
+    for k in range(255):
+        trailing = len(format(k, "08b")) - len(format(k, "08b").rstrip("1"))
+        assert hamming(k, k + 1) == trailing + 1
+    # The reflected construction and the formula k ^ (k >> 1) give the same list, n = 1..12;
+    # consecutive entries, and the last and first, differ in one bit.
+    lst = ["0", "1"]
+    for n in range(1, 13):
+        if n > 1:
+            lst = ["0" + s for s in lst] + ["1" + s for s in reversed(lst)]
+        assert lst == [format(to_gray(k), f"0{n}b") for k in range(2 ** n)]
+        vals = [int(s, 2) for s in lst]
+        assert all(hamming(vals[i], vals[(i + 1) % len(vals)]) == 1 for i in range(len(vals)))
+    print("  reflected construction == k ^ (k >> 1) for n = 1..12; every step, and the wrap, is one bit")
+    # The second case of the proof: for k >= 2^(n-1), Gray(k) is 1 followed by the (n-1)-bit code of 2^n - 1 - k.
+    for n in range(2, 11):
+        for k in range(2 ** (n - 1), 2 ** n):
+            assert format(to_gray(k), f"0{n}b") == "1" + format(to_gray(2 ** n - 1 - k), f"0{n - 1}b")
+    # One variable of the sphere on the 8-bit grid of [-5.12, 5.12] under standard binary:
+    # the strings that no single bit flip improves are exactly 127 and 128.
+    eps = 10.24 / 255
+    val = lambda k: (-5.12 + k * eps) ** 2
+    stuck = [k for k in range(256) if all(val(k ^ (1 << i)) >= val(k) for i in range(8))]
+    assert stuck == [127, 128]
+    print(f"  x^2 on the 8-bit binary grid: no improving flip from k in {stuck}")
+    # 5-bit example quoted in the opening: steepest descent on (k - 15)^2 reaches 15 from
+    # 17 starts under binary and from all 32 under Gray.
+    def descend(k, gray):
+        f = lambda v: (v - 15) ** 2
+        while True:
+            if gray:
+                nb = [from_gray(to_gray(k) ^ (1 << i)) for i in range(5)]
+            else:
+                nb = [k ^ (1 << i) for i in range(5)]
+            best = min(nb, key=f)
+            if f(best) >= f(k):
+                return k
+            k = best
+    ends_bin = [descend(k, False) for k in range(32)]
+    ends_gray = [descend(k, True) for k in range(32)]
+    assert ends_bin.count(15) == 17 and ends_bin.count(16) == 15 and ends_gray.count(15) == 32
+    print(f"  steepest descent on (k - 15)^2: binary reaches 15 from {ends_bin.count(15)} starts, "
+          f"Gray from {ends_gray.count(15)}")
+
+
 if __name__ == "__main__":
     part1()
     part2()
     part3()
+    reference_pass()

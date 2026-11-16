@@ -195,5 +195,17 @@ def main():
                   f"median x = ({xm[0]:.4f}, {xm[1]:.4f})")
 
 
+def reference_pass():
+    print('\n== Reference pass (Nov 2026)')
+    # Quadratic penalty with R = 1e2: every one of the 30 runs returns the corner (13, 0), point D.
+    res = [run(penalty_key(1e2, 2), s) for s in range(RUNS)]
+    at_corner = sum(1 for x, f, cv in res if abs(x[0] - 13) < 1e-9 and abs(x[1]) < 1e-9)
+    assert at_corner == RUNS and all(abs(f + 7973) < 1e-6 for _, f, _ in res)
+    print(f"  quadratic penalty R = 1e2: {at_corner} of {RUNS} runs return (13, 0), f = -7973")
+    # A uniform population of 50 holds no feasible point with probability (1 - 675/1e7)^50.
+    assert round((1 - 675 / 1e7) ** 50, 3) == 0.997
+
+
 if __name__ == "__main__":
     main()
+    reference_pass()

@@ -153,5 +153,50 @@ def main():
               f"{mc_below:12d}  {q(mc / b):30} {q(real / b)}")
 
 
+def reference_pass():
+    print('\n== Reference pass (Nov 2026)')
+    rng = np.random.default_rng(2026)
+    # Counting schemata: 3^l in all, and a string matches 2^l of them (l = 5).
+    patterns = [''.join(p) for p in __import__('itertools').product('01*', repeat=5)]
+    matches = [p for p in patterns if all(c in ('*', b) for c, b in zip(p, '11000'))]
+    assert len(patterns) == 243 and len(matches) == 32
+    # "Combining the steps": in a pair of parents under one-point crossover, the number of
+    # children that are instances is at least the number of instance parents whose fixed
+    # positions all lie on one side of the cut (or whose pair is not crossed).
+    trials, tight = 20_000, 0
+    for _ in range(trials):
+        l = int(rng.integers(3, 13))
+        k = int(rng.integers(1, l + 1))
+        pos = np.sort(rng.choice(l, size=k, replace=False))
+        val = rng.integers(0, 2, size=k)
+        parents = rng.integers(0, 2, size=(2, l))
+        for p in parents:                       # make instances common
+            if rng.random() < 0.6:
+                p[pos] = val
+        inst = lambda s: bool(np.all(s[pos] == val))
+        crossed = rng.random() < 0.8
+        cut = int(rng.integers(1, l))           # children keep their own bits at indices < cut
+        if crossed:
+            kids = [np.concatenate([parents[0][:cut], parents[1][cut:]]),
+                    np.concatenate([parents[1][:cut], parents[0][cut:]])]
+            spared_cut = cut <= pos.min() or cut > pos.max()
+        else:
+            kids, spared_cut = [parents[0], parents[1]], True
+        spared = sum(inst(p) for p in parents) if spared_cut else 0
+        got = sum(inst(c) for c in kids)
+        assert got >= spared
+        tight += got == spared
+    print(f"  instance children >= instance parents spared by the cut in all {trials} random pairs "
+          f"(equal in {tight})")
+    # Bernoulli's inequality and the weaker form: (1 - a)(1 - pm)^o >= 1 - a - o pm for 0 <= a <= 1.
+    for a in np.linspace(0, 1, 21):
+        for pm in np.linspace(0, 1, 21):
+            for o in range(1, 17):
+                assert (1 - pm) ** o >= 1 - o * pm - 1e-12
+                assert (1 - a) * (1 - pm) ** o >= 1 - a - o * pm - 1e-12
+    print("  (1 - a)(1 - pm)^o >= 1 - a - o pm on a grid of a, pm in [0, 1] and o = 1..16")
+
+
 if __name__ == "__main__":
     main()
+    reference_pass()

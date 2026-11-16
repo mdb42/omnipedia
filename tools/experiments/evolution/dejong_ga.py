@@ -231,5 +231,36 @@ def main():
               f"runs ending in hole 1: {holes.count(1)}/{RUNS}; holes reached (hole: runs) {counts}")
 
 
+def reference_pass():
+    print('\n== Reference pass (Nov 2026)')
+    # A common scale for ranking the four functions: of the thirty 8-bit runs, how many end with
+    # a best individual at the best point the 8-bit grid can represent (for the noisy quartic,
+    # judged by the noise-free value of that individual).
+    reached = {}
+    for fid, (name, func, n, _) in FUNCS.items():
+        floor = grid_floor(fid, 8)
+        runs = [run(fid, 8, s) for s in range(RUNS)]
+        if fid == "f4":
+            vals = [quartic(r[1]) for r in runs]
+        elif fid == "f3":
+            vals = [r[0] for r in runs]
+        else:
+            vals = [func(r[1], None) for r in runs]
+        reached[fid] = sum(v <= floor + 1e-12 * max(1.0, abs(floor)) for v in vals)
+        print(f"  {fid} {name}: best value on the 8-bit grid {fmt(floor)}; runs that reached it "
+              f"{reached[fid]}/{RUNS}")
+    assert reached == {"f1": 7, "f2": 2, "f3": 14, "f4": 0}
+    assert fmt(grid_floor("f1", 8)) == "0.001209" and fmt(grid_floor("f2", 8)) == "0.001565"
+    assert grid_floor("f3", 8) == -24 and f"{grid_floor('f4', 8):.1e}" == "6.3e-09"
+    order = sorted(reached, key=lambda k: -reached[k])
+    assert order == ["f3", "f1", "f2", "f4"]
+    print(f"  order from most to fewest runs at the grid optimum: {order}")
+    # The floor of the 8-bit sphere: three variables at +/- 0.0201.
+    assert round(3 * (10.24 / 255 / 2) ** 2, 4) == 0.0012
+    # F5 at the center of a hole is a little below the hole's index.
+    assert all(f5(HOLES[j - 1]) < j for j in range(1, 26)) and round(f5(HOLES[0]), 3) == 0.998
+
+
 if __name__ == "__main__":
     main()
+    reference_pass()

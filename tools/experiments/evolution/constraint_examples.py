@@ -246,5 +246,48 @@ def main():
     print('   share of seeds ranking it in the top three:', ', '.join(f'{lab[k]} {top3[k] / 1000:.3f}' for k in range(len(lab))))
 
 
+def reference_pass():
+    print('\n== Reference pass (Nov 2026)')
+    # One variable, both sides of the boundary. On x <= 1 the penalized objective is (x - 2)^2,
+    # decreasing up to x = 1 with slope -2 there, for both penalties.
+    left = np.linspace(-1, 1, 2001)
+    assert np.all(np.diff((left - 2) ** 2) < 0) and 2 * (1 - 2) == -2
+    right = np.linspace(1, 4, 300_001)[1:]
+    for R in (0.5, 1, 1.5, 1.99):       # linear, R < 2: minimizer 2 - R/2 > 1, violation 1 - R/2
+        F = (right - 2) ** 2 + R * (right - 1)
+        assert abs(right[np.argmin(F)] - (2 - R / 2)) < 2e-5 and 2 - R / 2 > 1
+        assert abs((2 - R / 2 - 1) - (1 - R / 2)) < 1e-12
+    for R in (2, 2.5, 4, 10, 100):      # linear, R >= 2: F' = 2(x - 1) + (R - 2) > 0 on x > 1
+        assert np.all(2 * (right - 2) + R > 0)
+        assert np.allclose(2 * (right - 2) + R, 2 * (right - 1) + (R - 2))
+    for R in (0.5, 1, 2, 4, 10, 100):   # quadratic: the stationary point (2 + R)/(1 + R) is always > 1
+        xq = (2 + R) / (1 + R)
+        assert xq > 1 and abs(2 * (xq - 2) + 2 * R * (xq - 1)) < 1e-12 and abs(xq - 1 - 1 / (1 + R)) < 1e-12
+    # The prediction lambda/(2R) = 1/R against the exact violation 1/(1 + R): within 1% from R = 100.
+    for R in (100, 1e3, 1e6):
+        assert (1 / R) / (1 / (1 + R)) - 1 <= 0.01 + 1e-12
+    assert (1 / 10) / (1 / 11) - 1 > 0.01
+    print('  one variable: linear minimizer 2 - R/2 for R < 2 and exactly 1 for R >= 2; '
+          'quadratic violation 1/(1 + R), predicted 1/R')
+    # g06: x* has the smallest x1 and the smallest x2 of any feasible point, and f increases
+    # with each variable there, so x* is the constrained optimum.
+    xs, fs = optimum()
+    assert abs(xs[0] - 14.095) < 1e-12 and abs(xs[1] - 0.8429608) < 5e-8
+    assert abs((82.81 - 8.095 ** 2) - (100 - 9.095 ** 2)) < 1e-9 and round(82.81 - 8.095 ** 2, 3) == 17.281
+    assert abs(5 - np.sqrt(82.81 - 8.095 ** 2) - xs[1]) < 1e-9
+    assert violations(xs).sum() < 1e-12 and 5 + 9.1 < 20
+    rng = np.random.default_rng(7)
+    pts = np.array([14.0, 0.0]) + rng.random((4_000_000, 2)) * np.array([1.2, 10.0])   # contains the crescent
+    feas = pts[violations(pts).sum(-1) == 0]
+    assert len(feas) > 100_000
+    assert feas[:, 0].min() >= xs[0] and feas[:, 1].min() >= xs[1] and objective(feas).min() >= fs
+    box = LB + rng.random((4_000_000, 2)) * (UB - LB)
+    fb = box[violations(box).sum(-1) == 0]
+    assert np.all((fb[:, 0] >= 14.0) & (fb[:, 0] <= 15.2) & (fb[:, 1] <= 10.0))
+    print(f'  g06: {len(feas)} feasible sample points, min x1 {feas[:, 0].min():.4f} >= {xs[0]:.4f}, '
+          f'min x2 {feas[:, 1].min():.4f} >= {xs[1]:.4f}, min f {objective(feas).min():.2f} >= {fs:.2f}')
+
+
 if __name__ == '__main__':
     main()
+    reference_pass()
