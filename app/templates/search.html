@@ -4,6 +4,7 @@
 
 {% block content %}
 <div class="container search-page">
+    <h1 class="visually-hidden">{% if q %}Search results for {{ q }}{% else %}Search{% endif %}</h1>
     <form class="search-form search-form-large" action="{{ url_for('search') }}" method="get" role="search">
         <input class="search-input" type="search" name="q" value="{{ q }}" placeholder="Search the wiki"
                aria-label="Search the wiki" autocomplete="off" {% if not q %}autofocus{% endif %}>

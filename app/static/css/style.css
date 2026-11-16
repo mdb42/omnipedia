@@ -6,6 +6,7 @@
     --surface:     #16161e;
     --surface-2:   #1e1e2a;
     --border:      #2a2a3a;
+    --border-input: #62678a;   /* 3:1 against --bg and --surface: the edge of a control must be visible */
     --text:        #c9d1d9;
     --text-muted:  #8b949e;
     --accent:      #7c8cf8;
@@ -275,7 +276,7 @@ a:hover { text-decoration: underline; }
 }
 .tag-accent {
     background: var(--accent-dim);
-    color: var(--accent);
+    color: #c5ccfd;   /* 5.9:1 on --accent-dim (--accent is 3.05:1) */
     border-color: var(--accent-dim);
 }
 
@@ -290,7 +291,7 @@ a:hover { text-decoration: underline; }
 .search-input {
     flex: 1;
     background: var(--surface);
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-input);
     border-radius: 6px;
     color: var(--text);
     font-family: var(--font-body);
@@ -528,8 +529,9 @@ a:hover { text-decoration: underline; }
    ============================================================ */
 .breadcrumb {
     display: flex;
+    flex-wrap: wrap;   /* four levels do not fit a phone's width on one line */
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.2rem 0.4rem;
     font-size: 0.8rem;
     color: var(--text-muted);
     margin-bottom: 1.75rem;
@@ -734,7 +736,7 @@ a:hover { text-decoration: underline; }
     min-width: 0;
     background: var(--surface);
     color: var(--text);
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-input);
     border-radius: 6px;
     padding: 0.4rem 0.75rem;
     font: inherit;
@@ -912,4 +914,26 @@ a:hover { text-decoration: underline; }
 .stats .stats-asof { margin-top: 2rem; font-size: 0.85rem; color: var(--text-muted); }
 @media (max-width: 640px) {
     .home-counts { margin-top: 2rem; }
+}
+
+/* ============================================================
+   Anchors, contrast and headings for assistive technology
+   ============================================================ */
+/* A link to #section scrolls its heading to below the sticky nav, not under it. The nav wraps to two
+   rows on narrow screens. */
+html { scroll-padding-top: calc(var(--nav-h) + 1rem); }
+@media (max-width: 640px) { html { scroll-padding-top: 7.5rem; } }
+/* highlight.js's atom-one-dark comment colour is 3.06:1 on --code-bg; this is 6:1. */
+.hljs-comment, .hljs-quote { color: var(--text-muted); }
+/* Present for screen readers and outlines, not drawn. */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
 }
