@@ -9,7 +9,8 @@ Needs SQL Server on this machine (localhost\\SQLEXPRESS, Windows authentication,
 DB_TEST_SERVER for another instance). It creates the database omni_test, applies every migration with
 migrate.py, runs the tests and drops the database. Without sqlalchemy, pyodbc or a reachable server (as in
 CI) every test is skipped. Most tests build small git repositories in a temporary folder; the
-RealRepository tests load this repository's HEAD (about a minute per load).
+RealRepository tests load this repository's HEAD (about a minute per load). AutoLoad tests the load at
+startup (app/warehouse_load.py) from a snapshot file; tools/db/test_snapshot.py tests it without a database.
 """
 import contextlib
 import datetime as dt
@@ -22,6 +23,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
 import types
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -1083,6 +1085,108 @@ class SearchEval(LoaderTest):
 
 
 # ---------------------------------------------------------------------------------------------------------
+# The load at startup (app/warehouse_load.py): a snapshot file applied once per commit, under a lock
+# ---------------------------------------------------------------------------------------------------------
+
+def staged():
+    """The rows of every stage table without their load_id (the first column), sorted."""
+    return {t: sorted(r[1:] for r in rows(f'SELECT * FROM {t}')) for t in STAGED}
+
+
+def load_count():
+    return one('SELECT COUNT(*) FROM meta.[load]')
+
+
+class AutoLoad(LoaderTest):
+    def setUp(self):
+        super().setUp()
+        self.tmp = Path(tempfile.mkdtemp(prefix='omni-snap-'))
+        self.path = self.tmp / 'snapshot.json.gz'
+        self.snap()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+        super().tearDown()
+
+    def snap(self, **header):
+        head, rows_ = load.build_snapshot(self.repo.root, 'HEAD', say=lambda *a: None)
+        load.WL.write_snapshot(self.path, dict(head, **header), rows_)
+        return head
+
+    def auto(self, **kw):
+        return load.WL.autoload(ENGINE, self.path, **kw)
+
+    def test_snapshot_file_stages_what_the_loader_stages_once_per_commit(self):
+        refreshed = []
+        with self.assertLogs(load.WL.log) as cm:
+            status, _ = self.auto(on_success=lambda: refreshed.append(1))
+        self.assertEqual((status, refreshed, len(cm.output)), ('loaded', [1], 1))
+        via_file, staged_via_file = logical(), staged()
+        reset()
+        self.load()                          # tools/db/load.py: parse and apply in one command
+        self.assertEqual(staged(), staged_via_file)
+        self.assertEqual(logical(), via_file)
+        # The commit has a succeeded load now: nothing more happens, however often a worker starts.
+        before, n = snapshot(), load_count()
+        for _ in range(3):
+            self.assertEqual(self.auto(on_success=lambda: refreshed.append(1)), ('already loaded', None))
+        self.assertEqual((snapshot(), load_count(), refreshed), (before, n, [1]))
+
+    def test_one_loader_at_a_time(self):
+        with load.WL.applock(ENGINE, 0) as got:
+            self.assertTrue(got)
+            self.assertEqual(self.auto(lock_wait_ms=200), ('busy', None))     # another worker is loading
+            with mock.patch.object(load.WL, 'LOCAL_LOCK_WAIT_MS', 200), self.assertRaises(load.LoadError) as e:
+                self.load()                                                    # and so does load.py wait
+            self.assertIn('load lock', str(e.exception))
+        self.assertEqual(load_count(), 0)
+        self.assertEqual(self.auto()[0], 'loaded')                             # the lock was released
+
+    def test_schema_behind_skips_without_a_trace(self):
+        self.snap(schema_version=99)
+        with self.assertLogs(load.WL.log) as cm:
+            status, detail = self.auto()
+        self.assertEqual(status, 'schema behind')
+        self.assertIn('0099', detail)
+        self.assertEqual(len(cm.output), 1)
+        self.assertEqual(load_count(), 0)
+        latest = one('SELECT MAX(id) FROM meta.schema_migrations')
+        self.snap(schema_version=latest)
+        self.assertEqual(self.auto()[0], 'loaded')
+
+    def test_failure_is_recorded_soft_and_retried_a_few_times(self):
+        self.load()
+        self.repo.write('beta', BETA + '\nOne more line.\n', section='library', date='2024-05-01',
+                        authors='A. Author; B. Author', source='https://example.com/paper', tags='y')
+        self.repo.commit('Edit beta')
+        self.snap()
+        before = snapshot()
+
+        def boom(conn):
+            raise RuntimeError('injected failure')
+        for attempt in range(load.WL.MAX_ATTEMPTS):
+            with self.assertLogs(load.WL.log) as cm:
+                self.assertEqual(self.auto(fail_hook=boom), ('failed', 'RuntimeError: injected failure'))
+            self.assertEqual(len(cm.output), 1)
+            self.assertEqual(snapshot(), before)
+            self.assertEqual(last_load()[:2], ('failed', 'RuntimeError: injected failure'))
+        n = load_count()
+        with self.assertLogs(load.WL.log):
+            self.assertEqual(self.auto()[0], 'gave up')                        # no endless retries
+        self.assertEqual(load_count(), n)
+        self.assertEqual(self.load()['pages_changed'], 1)                     # the owner's load goes through
+
+    def test_abandoned_load_is_closed(self):
+        """A worker killed mid-load leaves its row 'running'; the next load (holding the lock) closes it."""
+        sha = self.repo.git('rev-parse', 'HEAD').decode().strip()
+        with ENGINE.begin() as c:
+            c.execute(text("INSERT INTO meta.[load] (git_sha, parser_version) VALUES (:s, 'killed')"), {'s': sha})
+        self.assertEqual(self.auto()[0], 'loaded')
+        self.assertEqual(rows("SELECT status, error FROM meta.[load] WHERE parser_version = 'killed'"),
+                         [('failed', 'abandoned: the process ended before the load finished')])
+
+
+# ---------------------------------------------------------------------------------------------------------
 # The statistics page's warehouse queries (app/home_stats.sql), on a migrated and loaded database
 # ---------------------------------------------------------------------------------------------------------
 
@@ -1227,6 +1331,30 @@ class RealRepository(unittest.TestCase):
         reset()
         load.load(ENGINE, quiet=True)
         self.assertEqual(logical(), before)
+
+    def test_snapshot_file_real(self):
+        """A clean rebuild through the deploy's path: this repository's snapshot written to a file (as the
+        deploy job does), then applied as the site does at startup, with the site's own engine settings."""
+        before = logical()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'snapshot.json.gz'
+            t0 = time.perf_counter()
+            head, rows_ = load.build_snapshot(load.REPO, 'HEAD', say=lambda *a: None)
+            size = load.WL.write_snapshot(path, head, rows_)
+            parsed = time.perf_counter() - t0
+            reset()
+            eng = load.WL.make_engine(os.environ['DB_URL'])
+            try:
+                t0 = time.perf_counter()
+                status, detail = load.WL.autoload(eng, path)
+                applied = time.perf_counter() - t0
+                self.assertEqual(load.WL.autoload(eng, path), ('already loaded', None))
+            finally:
+                eng.dispose()
+        self.assertEqual(status, 'loaded', detail)
+        self.assertEqual(logical(), before)
+        print(f'\n  snapshot: {size // 1024} KB, parsed in {parsed:.0f} s, applied in {applied:.0f} s ({detail})',
+              file=sys.stderr)
 
     def test_search_real(self):
         """Every query and judgment in tools/search is in the warehouse, each judgment with the page it names

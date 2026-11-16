@@ -1,0 +1,986 @@
+"""The warehouse load's APPLY half: a snapshot of the parsed source, staged and reconciled into the Azure SQL
+warehouse (content.*, bib.*, review.ledger and the imported search.* tables; docs/db-schema-draft.md).
+
+A load has two halves.
+
+* PARSE needs the git history (page revisions come from `git log --follow`), so it runs where the
+  repository is: tools/db/load.py parses a commit and writes a SNAPSHOT, a gzipped file holding every row
+  the load stages, keyed by the commit. The deploy job writes SNAPSHOT_PATH (gitignored, like the render
+  cache) before it removes tools/ and .git, so the snapshot ships with the app.
+* APPLY needs only the database, so it lives here, under app/, which is deployed. `run` records the attempt
+  in meta.[load], stages the rows into stage.* and reconciles in one transaction, exactly as the loader
+  always has: idempotent, pages retired and never deleted, more than 5% retired refused, only tables classed
+  derived or imported touched. Any failure rolls back and is recorded as a failed load.
+
+tools/db/load.py runs both halves in one command (the snapshot passing through memory), so the local
+workflow is unchanged.
+
+At App Service startup, `start_from_settings` starts one background thread per process that applies the
+shipped snapshot once per commit (`autoload`): it does nothing when the commit already has a succeeded load,
+when the database's schema is behind the snapshot's (migrations stay a reviewed manual step), or when the
+commit has already failed MAX_ATTEMPTS times; it takes a database-wide application lock (sp_getapplock) so
+that one worker of one instance applies while the others give up at once. Every outcome is one log line, and
+nothing it does can stop the site from serving.
+
+Standard library only at import (sqlalchemy is imported where it is used): tools/db/load.py loads this file
+by path, without importing the `app` package.
+"""
+import datetime as dt
+import gzip
+import json
+import logging
+import os
+import threading
+import time
+from contextlib import contextmanager
+from pathlib import Path
+
+log = logging.getLogger(__name__)
+
+SNAPSHOT_PATH = Path(__file__).parent / 'content' / '.warehouse-snapshot.json.gz'
+FORMAT = 1
+SETTING = 'APPSETTING_SQL_CONNECTION_STRING'
+# '1' or '0' forces the startup load on or off; unset, it runs only on App Service (WEBSITE_SITE_NAME is set
+# there), so a local run of the site with .env never writes to the warehouse.
+ENABLE = 'WAREHOUSE_AUTOLOAD'
+LOCK_RESOURCE = 'omnipedia-warehouse-load'
+AUTO_LOCK_WAIT_MS = 2000        # startup: another worker holds the lock, so it is loading; give up quickly
+LOCAL_LOCK_WAIT_MS = 600_000    # tools/db/load.py: wait up to ten minutes for a load in progress
+MAX_ATTEMPTS = 3                # startup: stop retrying a commit after this many failed or abandoned loads
+CONNECT_TIMEOUT = 15            # seconds to log in
+STATEMENT_TIMEOUT = 1800        # seconds per statement (staging the passages on Basic tier takes minutes)
+
+RETIRE_LIMIT = 0.05
+# The tables the load reconciles; each must be classed derived or imported in meta.table_class.
+TABLES = [('content', t) for t in ('page', 'page_alias', 'page_revision', 'section', 'tag', 'page_tag', 'link',
+                                   'passage')]
+TABLES += [('bib', t) for t in ('work', 'work_author', 'work_url', 'work_alias', 'citation', 'citation_locator',
+                               'note_source')]
+TABLES += [('review', 'ledger')]
+# search.run, run_query and run_result (0006) are authoritative and deliberately absent: the loader never
+# writes them (tools/db/record_run.py does).
+TABLES += [('search', t) for t in ('query', 'query_version', 'judgment_set', 'judgment')]
+TABLES += [('stage', t) for t in ('page', 'page_tag', 'section', 'link', 'page_revision', 'page_alias', 'passage',
+                                 'work', 'work_author', 'work_url', 'work_alias', 'citation', 'citation_locator',
+                                 'note_source', 'ledger', 'query', 'judgment_set', 'judgment')]
+STAGE_TABLES = ['stage.' + t for s, t in TABLES if s == 'stage']
+
+
+class LoadError(Exception):
+    pass
+
+
+_STAGE_COLUMNS = {
+    'stage.page': ['page_uid', 'section', 'slug', 'type', 'title', 'summary', 'topic_slug', 'course',
+                   'sort_order', 'note_date', 'authors_text', 'source_url', 'word_count', 'content_sha256',
+                   'head_commit_sha'],
+    'stage.page_tag': ['page_uid', 'tag_name'],
+    'stage.section': ['page_uid', 'ordinal', 'heading', 'level', 'word_count'],
+    'stage.link': ['page_uid', 'ordinal', 'section_ordinal', 'raw_target', 'anchor_text'],
+    'stage.page_revision': ['page_uid', 'git_commit_sha', 'git_blob_sha', 'source_path', 'authored_at',
+                            'committed_at', 'author_name', 'commit_message', 'written_by', 'reviewed_by',
+                            'content_sha256'],
+    'stage.page_alias': ['page_uid', 'old_route'],
+    'stage.passage': ['page_uid', 'ordinal', 'section_ordinal', 'text', 'word_count', 'text_sha256',
+                      'chunker_version', 'source_start_offset', 'source_end_offset'],
+    'stage.work': ['work_key', 'title', 'year', 'container', 'container_type', 'volume', 'issue', 'page_range',
+                   'edition', 'doi', 'arxiv', 'et_al', 'verification'],
+    'stage.work_author': ['work_key', 'ordinal', 'author'],
+    'stage.work_url': ['work_key', 'ordinal', 'url', 'url_sha256', 'norm_url_sha256'],
+    'stage.work_alias': ['old_key', 'work_key'],
+    'stage.citation': ['page_uid', 'ordinal', 'work_key', 'entry_text', 'read_status', 'is_note', 'parse_error',
+                       'subsection', 'body_line'],
+    'stage.citation_locator': ['page_uid', 'citation_ordinal', 'ordinal', 'locator'],
+    'stage.note_source': ['page_uid', 'norm_url_sha256', 'arxiv', 'doi'],
+    'stage.ledger': ['source_line', 'row_text', 'review_date', 'page_slug', 'pass_name', 'reviewer', 'checks',
+                     'verdict', 'notes', 'recorded_content_sha256'],
+    'stage.query': ['query_id', 'set_name', 'split', 'section', 'stratum', 'source', 'target_slug', 'query_text',
+                    'need', 'definition_sha256'],
+    'stage.judgment_set': ['name', 'judge', 'protocol', 'created', 'notes_path'],
+    'stage.judgment': ['judgment_set_name', 'query_id', 'page_slug', 'grade', 'reason'],
+}
+_STAGE_SOURCE = {'stage.page': 'pages', 'stage.page_tag': 'tags', 'stage.section': 'sections',
+                 'stage.link': 'links', 'stage.page_revision': 'revisions', 'stage.page_alias': 'aliases',
+                 'stage.passage': 'passages', 'stage.work': 'works', 'stage.work_author': 'work_authors',
+                 'stage.work_url': 'work_urls', 'stage.work_alias': 'work_aliases', 'stage.citation': 'citations',
+                 'stage.citation_locator': 'citation_locators', 'stage.note_source': 'note_sources',
+                 'stage.ledger': 'ledger', 'stage.query': 'queries', 'stage.judgment_set': 'judgment_sets',
+                 'stage.judgment': 'judgments'}
+
+# Text comparisons in the change checks below use a binary collation. The database's default collation is
+# case-insensitive, so under it 'PageRank' = 'pagerank', and a heading whose only change is its case would
+# never be updated. Slug lookups use it too, because the site's own lookup (a Python dict) is exact.
+BIN = 'COLLATE Latin1_General_100_BIN2'
+
+# The reconciling statements, in order, run in one transaction with :lid = this load's id. Each UPDATE has
+# a WHERE EXISTS (SELECT <current> EXCEPT SELECT <new>) test: EXCEPT treats two NULLs as equal, which
+# `a <> b` does not, so this is the compact NULL-safe way to write "some column differs". Rows that match
+# are not touched, which is what makes a second load of the same commit change nothing.
+APPLY = [
+    ('update changed pages (and reactivate restored ones)', f"""
+UPDATE p
+SET    section = s.section, slug = s.slug, type = s.type, title = s.title, summary = s.summary,
+       course = s.course, sort_order = s.sort_order, note_date = s.note_date,
+       authors_text = s.authors_text, source_url = s.source_url, word_count = s.word_count,
+       content_sha256 = s.content_sha256, publication_status = 'active', last_load_id = :lid
+FROM   content.page AS p
+JOIN   stage.page AS s ON s.load_id = :lid AND s.page_uid = p.page_uid
+WHERE  EXISTS (SELECT p.section, p.slug {BIN}, p.type, p.title {BIN}, p.summary {BIN}, p.course,
+                      p.sort_order, p.note_date, p.authors_text {BIN}, p.source_url {BIN}, p.word_count,
+                      p.content_sha256, p.publication_status
+               EXCEPT
+               SELECT s.section, s.slug {BIN}, s.type, s.title {BIN}, s.summary {BIN}, s.course,
+                      s.sort_order, s.note_date, s.authors_text {BIN}, s.source_url {BIN}, s.word_count,
+                      s.content_sha256, 'active')"""),
+    ('insert new pages', """
+INSERT INTO content.page (page_uid, section, slug, type, title, summary, course, sort_order, note_date,
+                          authors_text, source_url, word_count, content_sha256, first_load_id, last_load_id)
+SELECT s.page_uid, s.section, s.slug, s.type, s.title, s.summary, s.course, s.sort_order, s.note_date,
+       s.authors_text, s.source_url, s.word_count, s.content_sha256, :lid, :lid
+FROM   stage.page AS s
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM content.page AS p WHERE p.page_uid = s.page_uid)"""),
+    ('retire pages missing from the source', """
+UPDATE p
+SET    publication_status = 'retired', last_load_id = :lid
+FROM   content.page AS p
+WHERE  p.publication_status = 'active'
+  AND  NOT EXISTS (SELECT 1 FROM stage.page AS s WHERE s.load_id = :lid AND s.page_uid = p.page_uid)"""),
+    ('insert new revisions', """
+INSERT INTO content.page_revision (page_id, git_commit_sha, git_blob_sha, source_path, authored_at,
+                                   committed_at, author_name, commit_message, written_by, reviewed_by,
+                                   content_sha256)
+SELECT p.page_id, r.git_commit_sha, r.git_blob_sha, r.source_path, r.authored_at, r.committed_at,
+       r.author_name, r.commit_message, r.written_by, r.reviewed_by, r.content_sha256
+FROM   stage.page_revision AS r
+JOIN   content.page AS p ON p.page_uid = r.page_uid
+WHERE  r.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM content.page_revision AS x
+                   WHERE x.page_id = p.page_id AND x.git_commit_sha = r.git_commit_sha)"""),
+    # A topic resolves only to an active page, as the site's breadcrumb does. Both columns are set after
+    # the inserts above, because the topic page or the revision may be new in this load.
+    ('set topic pages and current revisions', f"""
+UPDATE p
+SET    topic_page_id = t.page_id, current_revision_id = r.revision_id, last_load_id = :lid
+FROM   content.page AS p
+JOIN   stage.page AS s ON s.load_id = :lid AND s.page_uid = p.page_uid
+LEFT JOIN content.page AS t ON t.slug = s.topic_slug {BIN} AND t.publication_status = 'active'
+LEFT JOIN content.page_revision AS r ON r.page_id = p.page_id AND r.git_commit_sha = s.head_commit_sha
+WHERE  EXISTS (SELECT p.topic_page_id, p.current_revision_id EXCEPT SELECT t.page_id, r.revision_id)"""),
+    ('insert new tags', """
+INSERT INTO content.tag (name)
+SELECT DISTINCT st.tag_name
+FROM   stage.page_tag AS st
+WHERE  st.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM content.tag AS t WHERE t.name = st.tag_name)"""),
+    ('insert new page tags', """
+INSERT INTO content.page_tag (page_id, tag_id)
+SELECT p.page_id, t.tag_id
+FROM   stage.page_tag AS st
+JOIN   content.page AS p ON p.page_uid = st.page_uid
+JOIN   content.tag AS t ON t.name = st.tag_name
+WHERE  st.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM content.page_tag AS x WHERE x.page_id = p.page_id AND x.tag_id = t.tag_id)"""),
+    ('delete removed page tags', """
+DELETE pt
+FROM   content.page_tag AS pt
+JOIN   content.page AS p ON p.page_id = pt.page_id
+JOIN   stage.page AS s ON s.load_id = :lid AND s.page_uid = p.page_uid
+WHERE  NOT EXISTS (SELECT 1 FROM stage.page_tag AS st
+                   JOIN content.tag AS t ON t.name = st.tag_name
+                   WHERE st.load_id = :lid AND st.page_uid = p.page_uid AND t.tag_id = pt.tag_id)"""),
+    ('delete unused tags', """
+DELETE t FROM content.tag AS t
+WHERE  NOT EXISTS (SELECT 1 FROM content.page_tag AS pt WHERE pt.tag_id = t.tag_id)"""),
+    ('update changed sections', f"""
+UPDATE c
+SET    heading = s.heading, level = s.level, word_count = s.word_count
+FROM   content.section AS c
+JOIN   content.page AS p ON p.page_id = c.page_id
+JOIN   stage.section AS s ON s.load_id = :lid AND s.page_uid = p.page_uid AND s.ordinal = c.ordinal
+WHERE  EXISTS (SELECT c.heading {BIN}, c.level, c.word_count
+               EXCEPT
+               SELECT s.heading {BIN}, s.level, s.word_count)"""),
+    ('insert new sections', """
+INSERT INTO content.section (page_id, ordinal, heading, level, word_count)
+SELECT p.page_id, s.ordinal, s.heading, s.level, s.word_count
+FROM   stage.section AS s
+JOIN   content.page AS p ON p.page_uid = s.page_uid
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM content.section AS c WHERE c.page_id = p.page_id AND c.ordinal = s.ordinal)"""),
+    ('update changed links', f"""
+UPDATE l
+SET    from_section_id = c.section_id, raw_target = s.raw_target, anchor_text = s.anchor_text
+FROM   content.link AS l
+JOIN   content.page AS p ON p.page_id = l.from_page_id
+JOIN   stage.link AS s ON s.load_id = :lid AND s.page_uid = p.page_uid AND s.ordinal = l.ordinal
+JOIN   content.section AS c ON c.page_id = p.page_id AND c.ordinal = s.section_ordinal
+WHERE  EXISTS (SELECT l.from_section_id, l.raw_target {BIN}, l.anchor_text {BIN}
+               EXCEPT
+               SELECT c.section_id, s.raw_target {BIN}, s.anchor_text {BIN})"""),
+    ('insert new links', """
+INSERT INTO content.link (from_page_id, from_section_id, ordinal, raw_target, anchor_text)
+SELECT p.page_id, c.section_id, s.ordinal, s.raw_target, s.anchor_text
+FROM   stage.link AS s
+JOIN   content.page AS p ON p.page_uid = s.page_uid
+JOIN   content.section AS c ON c.page_id = p.page_id AND c.ordinal = s.section_ordinal
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM content.link AS l WHERE l.from_page_id = p.page_id AND l.ordinal = s.ordinal)"""),
+    # Passages (0003) are reconciled like links, by (page, ordinal). The change test compares the text's hash
+    # rather than the text: equal hashes mean equal text, and the hash is 32 bytes instead of a long string.
+    ('update changed passages', """
+UPDATE ps
+SET    section_id = c.section_id, text = s.text, word_count = s.word_count, text_sha256 = s.text_sha256,
+       chunker_version = s.chunker_version, source_start_offset = s.source_start_offset,
+       source_end_offset = s.source_end_offset
+FROM   content.passage AS ps
+JOIN   content.page AS p ON p.page_id = ps.page_id
+JOIN   stage.passage AS s ON s.load_id = :lid AND s.page_uid = p.page_uid AND s.ordinal = ps.ordinal
+JOIN   content.section AS c ON c.page_id = p.page_id AND c.ordinal = s.section_ordinal
+WHERE  EXISTS (SELECT ps.section_id, ps.word_count, ps.text_sha256, ps.chunker_version,
+                      ps.source_start_offset, ps.source_end_offset
+               EXCEPT
+               SELECT c.section_id, s.word_count, s.text_sha256, s.chunker_version,
+                      s.source_start_offset, s.source_end_offset)"""),
+    ('insert new passages', """
+INSERT INTO content.passage (page_id, section_id, ordinal, text, word_count, text_sha256, chunker_version,
+                             source_start_offset, source_end_offset)
+SELECT p.page_id, c.section_id, s.ordinal, s.text, s.word_count, s.text_sha256, s.chunker_version,
+       s.source_start_offset, s.source_end_offset
+FROM   stage.passage AS s
+JOIN   content.page AS p ON p.page_uid = s.page_uid
+JOIN   content.section AS c ON c.page_id = p.page_id AND c.ordinal = s.section_ordinal
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM content.passage AS x WHERE x.page_id = p.page_id AND x.ordinal = s.ordinal)"""),
+    ('delete removed passages', """
+DELETE ps
+FROM   content.passage AS ps
+JOIN   content.page AS p ON p.page_id = ps.page_id
+JOIN   stage.page AS sp ON sp.load_id = :lid AND sp.page_uid = p.page_uid
+WHERE  NOT EXISTS (SELECT 1 FROM stage.passage AS s
+                   WHERE s.load_id = :lid AND s.page_uid = p.page_uid AND s.ordinal = ps.ordinal)"""),
+    # Links and passages before sections: their rows reference a section, so it can go only after them.
+    ('delete removed links', """
+DELETE l
+FROM   content.link AS l
+JOIN   content.page AS p ON p.page_id = l.from_page_id
+JOIN   stage.page AS sp ON sp.load_id = :lid AND sp.page_uid = p.page_uid
+WHERE  NOT EXISTS (SELECT 1 FROM stage.link AS s
+                   WHERE s.load_id = :lid AND s.page_uid = p.page_uid AND s.ordinal = l.ordinal)"""),
+    ('delete removed sections', """
+DELETE c
+FROM   content.section AS c
+JOIN   content.page AS p ON p.page_id = c.page_id
+JOIN   stage.page AS sp ON sp.load_id = :lid AND sp.page_uid = p.page_uid
+WHERE  NOT EXISTS (SELECT 1 FROM stage.section AS s
+                   WHERE s.load_id = :lid AND s.page_uid = p.page_uid AND s.ordinal = c.ordinal)"""),
+    # Every link, on every load: a link to an unwritten page starts resolving when the page appears, and a
+    # link to a retired page stops (the site then shows it as plain text). The site strips the target.
+    ('resolve link targets', f"""
+UPDATE l
+SET    to_page_id = t.page_id
+FROM   content.link AS l
+LEFT JOIN content.page AS t ON t.slug = LTRIM(RTRIM(l.raw_target)) {BIN} AND t.publication_status = 'active'
+WHERE  EXISTS (SELECT l.to_page_id EXCEPT SELECT t.page_id)"""),
+    ('delete aliases no longer derived', """
+DELETE a
+FROM   content.page_alias AS a
+WHERE  NOT EXISTS (SELECT 1 FROM stage.page_alias AS s
+                   JOIN content.page AS p ON p.page_uid = s.page_uid
+                   WHERE s.load_id = :lid AND s.old_route = a.old_route AND p.page_id = a.page_id)"""),
+    ('insert new aliases', """
+INSERT INTO content.page_alias (page_id, old_route)
+SELECT p.page_id, s.old_route
+FROM   stage.page_alias AS s
+JOIN   content.page AS p ON p.page_uid = s.page_uid
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM content.page_alias AS a WHERE a.old_route = s.old_route)"""),
+    # The bibliography (0004). Works are matched by their public id, work_key, and retired rather than deleted
+    # when no page cites them any more, so the id keeps its row. Their authors, URLs, citations and locators
+    # are reconciled by (parent, ordinal), like sections and links.
+    ('update changed works (and reactivate cited ones)', f"""
+UPDATE w
+SET    title = s.title, year = s.year, container = s.container, container_type = s.container_type,
+       volume = s.volume, issue = s.issue, page_range = s.page_range, edition = s.edition, doi = s.doi,
+       arxiv = s.arxiv, et_al = s.et_al, verification = s.verification, publication_status = 'active',
+       last_load_id = :lid
+FROM   bib.work AS w
+JOIN   stage.work AS s ON s.load_id = :lid AND s.work_key = w.work_key
+WHERE  EXISTS (SELECT w.title {BIN}, w.year, w.container {BIN}, w.container_type, w.volume {BIN},
+                      w.issue {BIN}, w.page_range {BIN}, w.edition {BIN}, w.doi {BIN}, w.arxiv, w.et_al,
+                      w.verification, w.publication_status
+               EXCEPT
+               SELECT s.title {BIN}, s.year, s.container {BIN}, s.container_type, s.volume {BIN},
+                      s.issue {BIN}, s.page_range {BIN}, s.edition {BIN}, s.doi {BIN}, s.arxiv, s.et_al,
+                      s.verification, 'active')"""),
+    ('insert new works', """
+INSERT INTO bib.work (work_key, title, year, container, container_type, volume, issue, page_range, edition,
+                      doi, arxiv, et_al, verification, first_load_id, last_load_id)
+SELECT s.work_key, s.title, s.year, s.container, s.container_type, s.volume, s.issue, s.page_range,
+       s.edition, s.doi, s.arxiv, s.et_al, s.verification, :lid, :lid
+FROM   stage.work AS s
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM bib.work AS w WHERE w.work_key = s.work_key)"""),
+    ('retire works no longer cited', """
+UPDATE w
+SET    publication_status = 'retired', last_load_id = :lid
+FROM   bib.work AS w
+WHERE  w.publication_status = 'active'
+  AND  NOT EXISTS (SELECT 1 FROM stage.work AS s WHERE s.load_id = :lid AND s.work_key = w.work_key)"""),
+    ('update changed work authors', f"""
+UPDATE a
+SET    author = s.author
+FROM   bib.work_author AS a
+JOIN   bib.work AS w ON w.work_id = a.work_id
+JOIN   stage.work_author AS s ON s.load_id = :lid AND s.work_key = w.work_key AND s.ordinal = a.ordinal
+WHERE  a.author <> s.author {BIN}"""),
+    ('insert new work authors', """
+INSERT INTO bib.work_author (work_id, ordinal, author)
+SELECT w.work_id, s.ordinal, s.author
+FROM   stage.work_author AS s
+JOIN   bib.work AS w ON w.work_key = s.work_key
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM bib.work_author AS a WHERE a.work_id = w.work_id AND a.ordinal = s.ordinal)"""),
+    ('delete removed work authors', """
+DELETE a
+FROM   bib.work_author AS a
+JOIN   bib.work AS w ON w.work_id = a.work_id
+JOIN   stage.work AS sw ON sw.load_id = :lid AND sw.work_key = w.work_key
+WHERE  NOT EXISTS (SELECT 1 FROM stage.work_author AS s
+                   WHERE s.load_id = :lid AND s.work_key = w.work_key AND s.ordinal = a.ordinal)"""),
+    ('update changed work URLs', f"""
+UPDATE u
+SET    url = s.url, url_sha256 = s.url_sha256, norm_url_sha256 = s.norm_url_sha256
+FROM   bib.work_url AS u
+JOIN   bib.work AS w ON w.work_id = u.work_id
+JOIN   stage.work_url AS s ON s.load_id = :lid AND s.work_key = w.work_key AND s.ordinal = u.ordinal
+WHERE  EXISTS (SELECT u.url_sha256, u.norm_url_sha256 EXCEPT SELECT s.url_sha256, s.norm_url_sha256)"""),
+    ('insert new work URLs', """
+INSERT INTO bib.work_url (work_id, ordinal, url, url_sha256, norm_url_sha256)
+SELECT w.work_id, s.ordinal, s.url, s.url_sha256, s.norm_url_sha256
+FROM   stage.work_url AS s
+JOIN   bib.work AS w ON w.work_key = s.work_key
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM bib.work_url AS u WHERE u.work_id = w.work_id AND u.ordinal = s.ordinal)"""),
+    ('delete removed work URLs', """
+DELETE u
+FROM   bib.work_url AS u
+JOIN   bib.work AS w ON w.work_id = u.work_id
+JOIN   stage.work AS sw ON sw.load_id = :lid AND sw.work_key = w.work_key
+WHERE  NOT EXISTS (SELECT 1 FROM stage.work_url AS s
+                   WHERE s.load_id = :lid AND s.work_key = w.work_key AND s.ordinal = u.ordinal)"""),
+    ('delete work aliases no longer derived', """
+DELETE a
+FROM   bib.work_alias AS a
+WHERE  NOT EXISTS (SELECT 1 FROM stage.work_alias AS s
+                   JOIN bib.work AS w ON w.work_key = s.work_key
+                   WHERE s.load_id = :lid AND s.old_key = a.old_key AND w.work_id = a.work_id)"""),
+    ('insert new work aliases', """
+INSERT INTO bib.work_alias (old_key, work_id)
+SELECT s.old_key, w.work_id
+FROM   stage.work_alias AS s
+JOIN   bib.work AS w ON w.work_key = s.work_key
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM bib.work_alias AS a WHERE a.old_key = s.old_key)"""),
+    # The work is looked up by key with a LEFT JOIN: a note (and an entry the parser failed on) has none.
+    ('update changed citations', f"""
+UPDATE c
+SET    work_id = w.work_id, entry_text = s.entry_text, read_status = s.read_status, is_note = s.is_note,
+       parse_error = s.parse_error, subsection = s.subsection, body_line = s.body_line
+FROM   bib.citation AS c
+JOIN   content.page AS p ON p.page_id = c.page_id
+JOIN   stage.citation AS s ON s.load_id = :lid AND s.page_uid = p.page_uid AND s.ordinal = c.ordinal
+LEFT JOIN bib.work AS w ON w.work_key = s.work_key
+WHERE  EXISTS (SELECT c.work_id, c.entry_text {BIN}, c.read_status, c.is_note, c.parse_error {BIN},
+                      c.subsection {BIN}, c.body_line
+               EXCEPT
+               SELECT w.work_id, s.entry_text {BIN}, s.read_status, s.is_note, s.parse_error {BIN},
+                      s.subsection {BIN}, s.body_line)"""),
+    ('insert new citations', """
+INSERT INTO bib.citation (page_id, ordinal, work_id, entry_text, read_status, is_note, parse_error,
+                          subsection, body_line)
+SELECT p.page_id, s.ordinal, w.work_id, s.entry_text, s.read_status, s.is_note, s.parse_error,
+       s.subsection, s.body_line
+FROM   stage.citation AS s
+JOIN   content.page AS p ON p.page_uid = s.page_uid
+LEFT JOIN bib.work AS w ON w.work_key = s.work_key
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM bib.citation AS c WHERE c.page_id = p.page_id AND c.ordinal = s.ordinal)"""),
+    ('update changed citation locators', f"""
+UPDATE l
+SET    locator = s.locator
+FROM   bib.citation_locator AS l
+JOIN   bib.citation AS c ON c.citation_id = l.citation_id
+JOIN   content.page AS p ON p.page_id = c.page_id
+JOIN   stage.citation_locator AS s ON s.load_id = :lid AND s.page_uid = p.page_uid
+                                  AND s.citation_ordinal = c.ordinal AND s.ordinal = l.ordinal
+WHERE  l.locator <> s.locator {BIN}"""),
+    ('insert new citation locators', """
+INSERT INTO bib.citation_locator (citation_id, ordinal, locator)
+SELECT c.citation_id, s.ordinal, s.locator
+FROM   stage.citation_locator AS s
+JOIN   content.page AS p ON p.page_uid = s.page_uid
+JOIN   bib.citation AS c ON c.page_id = p.page_id AND c.ordinal = s.citation_ordinal
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM bib.citation_locator AS l
+                   WHERE l.citation_id = c.citation_id AND l.ordinal = s.ordinal)"""),
+    # Locators before citations: a locator row references its citation.
+    ('delete removed citation locators', """
+DELETE l
+FROM   bib.citation_locator AS l
+JOIN   bib.citation AS c ON c.citation_id = l.citation_id
+JOIN   content.page AS p ON p.page_id = c.page_id
+JOIN   stage.page AS sp ON sp.load_id = :lid AND sp.page_uid = p.page_uid
+WHERE  NOT EXISTS (SELECT 1 FROM stage.citation_locator AS s
+                   WHERE s.load_id = :lid AND s.page_uid = p.page_uid
+                     AND s.citation_ordinal = c.ordinal AND s.ordinal = l.ordinal)"""),
+    ('delete removed citations', """
+DELETE c
+FROM   bib.citation AS c
+JOIN   content.page AS p ON p.page_id = c.page_id
+JOIN   stage.page AS sp ON sp.load_id = :lid AND sp.page_uid = p.page_uid
+WHERE  NOT EXISTS (SELECT 1 FROM stage.citation AS s
+                   WHERE s.load_id = :lid AND s.page_uid = p.page_uid AND s.ordinal = c.ordinal)"""),
+    ('update changed note sources', f"""
+UPDATE n
+SET    norm_url_sha256 = s.norm_url_sha256, arxiv = s.arxiv, doi = s.doi
+FROM   bib.note_source AS n
+JOIN   content.page AS p ON p.page_id = n.page_id
+JOIN   stage.note_source AS s ON s.load_id = :lid AND s.page_uid = p.page_uid
+WHERE  EXISTS (SELECT n.norm_url_sha256, n.arxiv {BIN}, n.doi {BIN}
+               EXCEPT
+               SELECT s.norm_url_sha256, s.arxiv {BIN}, s.doi {BIN})"""),
+    ('insert new note sources', """
+INSERT INTO bib.note_source (page_id, norm_url_sha256, arxiv, doi)
+SELECT p.page_id, s.norm_url_sha256, s.arxiv, s.doi
+FROM   stage.note_source AS s
+JOIN   content.page AS p ON p.page_uid = s.page_uid
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM bib.note_source AS n WHERE n.page_id = p.page_id)"""),
+    ('delete removed note sources', """
+DELETE n
+FROM   bib.note_source AS n
+JOIN   content.page AS p ON p.page_id = n.page_id
+JOIN   stage.page AS sp ON sp.load_id = :lid AND sp.page_uid = p.page_uid
+WHERE  NOT EXISTS (SELECT 1 FROM stage.note_source AS s WHERE s.load_id = :lid AND s.page_uid = p.page_uid)"""),
+    # The review ledger (0005), imported from docs/review-ledger.tsv and keyed by line number. Rows are
+    # updated when their line changed and deleted when the file no longer has the line.
+    ('update changed ledger rows', f"""
+UPDATE l
+SET    row_text = s.row_text, review_date = s.review_date, page_slug = s.page_slug, pass_name = s.pass_name,
+       reviewer = s.reviewer, checks = s.checks, verdict = s.verdict, notes = s.notes,
+       recorded_content_sha256 = s.recorded_content_sha256
+FROM   review.ledger AS l
+JOIN   stage.ledger AS s ON s.load_id = :lid AND s.source_line = l.source_line
+WHERE  EXISTS (SELECT l.row_text {BIN}, l.review_date, l.page_slug {BIN}, l.pass_name {BIN}, l.reviewer {BIN},
+                      l.checks {BIN}, l.verdict, l.notes {BIN}, l.recorded_content_sha256
+               EXCEPT
+               SELECT s.row_text {BIN}, s.review_date, s.page_slug {BIN}, s.pass_name {BIN}, s.reviewer {BIN},
+                      s.checks {BIN}, s.verdict, s.notes {BIN}, s.recorded_content_sha256)"""),
+    ('insert new ledger rows', """
+INSERT INTO review.ledger (source_line, row_text, review_date, page_slug, pass_name, reviewer, checks, verdict,
+                           notes, recorded_content_sha256)
+SELECT s.source_line, s.row_text, s.review_date, s.page_slug, s.pass_name, s.reviewer, s.checks, s.verdict,
+       s.notes, s.recorded_content_sha256
+FROM   stage.ledger AS s
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM review.ledger AS l WHERE l.source_line = s.source_line)"""),
+    ('delete ledger rows no longer in the file', """
+DELETE l
+FROM   review.ledger AS l
+WHERE  NOT EXISTS (SELECT 1 FROM stage.ledger AS s WHERE s.load_id = :lid AND s.source_line = l.source_line)"""),
+    # Which page and which revision each row reviewed, settled again on every load (like link targets), and
+    # written only where the answer changed. The page: the one with the slug as written, else the page a
+    # former route of that name now leads to (a renamed page). The revision, in order of preference:
+    #   'content hash'  the row records a hash: the page's latest revision with exactly that content;
+    #   'inferred'      no hash: the page's last revision committed on or before the review date, taking the
+    #                   commit's date in its own time zone (CAST of a datetimeoffset to date keeps its local
+    #                   date), as the reviewer's date was written in theirs;
+    #   NULL            neither exists. Nothing is guessed: a recorded hash with no matching revision (the
+    #                   text was reviewed before it was committed, then changed) gets no revision, though the
+    #                   hash itself is kept as what was reviewed.
+    # OUTER APPLY runs the TOP 1 subquery once per ledger row; it is the T-SQL way to join each row to
+    # "the latest matching row" elsewhere, and keeps the ledger row when there is no match (like a LEFT JOIN).
+    ('resolve reviewed pages and revisions', f"""
+UPDATE l
+SET    page_id = pg.page_id,
+       reviewed_revision_id = rv.revision_id,
+       reviewed_content_sha256 = COALESCE(l.recorded_content_sha256, rv.content_sha256),
+       revision_match = rv.how
+FROM   review.ledger AS l
+OUTER APPLY (SELECT TOP 1 p.page_id
+             FROM   content.page AS p
+             WHERE  p.slug = l.page_slug {BIN}
+                OR  p.page_id IN (SELECT a.page_id FROM content.page_alias AS a
+                                  WHERE a.old_route IN ('/wiki/' + l.page_slug, '/library/' + l.page_slug))
+             ORDER BY CASE WHEN p.slug = l.page_slug {BIN} THEN 0 ELSE 1 END) AS pg
+OUTER APPLY (SELECT TOP 1 r.revision_id, r.content_sha256,
+                    CASE WHEN l.recorded_content_sha256 IS NULL THEN 'inferred' ELSE 'content hash' END AS how
+             FROM   content.page_revision AS r
+             WHERE  r.page_id = pg.page_id
+               AND  (   (l.recorded_content_sha256 IS NULL AND CAST(r.committed_at AS date) <= l.review_date)
+                     OR r.content_sha256 = l.recorded_content_sha256)
+             ORDER BY r.committed_at DESC, r.git_commit_sha DESC) AS rv
+WHERE  EXISTS (SELECT l.page_id, l.reviewed_revision_id, l.reviewed_content_sha256, l.revision_match
+               EXCEPT
+               SELECT pg.page_id, rv.revision_id, COALESCE(l.recorded_content_sha256, rv.content_sha256),
+                      rv.how)"""),
+    # Search evaluation (0006), imported from tools/search. Queries are keyed by their id and retired, never
+    # deleted, when they leave their file: search.run_query (authoritative) references them. A query row is
+    # inserted before its first version (the version's foreign key needs it), and its current version is set
+    # after (the query's foreign key needs the version).
+    ('insert new queries', """
+INSERT INTO search.query (query_id, set_name, split, section, stratum, source, target_slug, first_load_id,
+                          last_load_id)
+SELECT s.query_id, s.set_name, s.split, s.section, s.stratum, s.source, s.target_slug, :lid, :lid
+FROM   stage.query AS s
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM search.query AS q WHERE q.query_id = s.query_id)"""),
+    # A wording is new when no version of the query has its hash. Its number is one more than the query's
+    # highest; ISNULL gives 0 for a query with no versions yet. Versions are never updated or deleted.
+    ('insert new query versions', """
+INSERT INTO search.query_version (query_id, version, query_text, need, definition_sha256, first_load_id)
+SELECT s.query_id,
+       ISNULL((SELECT MAX(v.version) FROM search.query_version AS v WHERE v.query_id = s.query_id), 0) + 1,
+       s.query_text, s.need, s.definition_sha256, :lid
+FROM   stage.query AS s
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM search.query_version AS v
+                   WHERE v.query_id = s.query_id AND v.definition_sha256 = s.definition_sha256)"""),
+    ('update changed queries (and point them at their current wording)', f"""
+UPDATE q
+SET    set_name = s.set_name, split = s.split, section = s.section, stratum = s.stratum, source = s.source,
+       target_slug = s.target_slug, current_version_id = v.query_version_id, status = 'active', last_load_id = :lid
+FROM   search.query AS q
+JOIN   stage.query AS s ON s.load_id = :lid AND s.query_id = q.query_id
+JOIN   search.query_version AS v ON v.query_id = s.query_id AND v.definition_sha256 = s.definition_sha256
+WHERE  EXISTS (SELECT q.set_name, q.split, q.section, q.stratum {BIN}, q.source {BIN}, q.target_slug {BIN},
+                      q.current_version_id, q.status
+               EXCEPT
+               SELECT s.set_name, s.split, s.section, s.stratum {BIN}, s.source {BIN}, s.target_slug {BIN},
+                      v.query_version_id, 'active')"""),
+    ('retire queries missing from the files', """
+UPDATE q
+SET    status = 'retired', last_load_id = :lid
+FROM   search.query AS q
+WHERE  q.status = 'active'
+  AND  NOT EXISTS (SELECT 1 FROM stage.query AS s WHERE s.load_id = :lid AND s.query_id = q.query_id)"""),
+    # A known item's target page, found like a ledger row's page: by slug, else by a former route.
+    ('resolve query targets', f"""
+UPDATE q
+SET    target_page_id = pg.page_id
+FROM   search.query AS q
+OUTER APPLY (SELECT TOP 1 p.page_id
+             FROM   content.page AS p
+             WHERE  p.slug = q.target_slug {BIN}
+                OR  p.page_id IN (SELECT a.page_id FROM content.page_alias AS a
+                                  WHERE a.old_route IN ('/wiki/' + q.target_slug, '/library/' + q.target_slug))
+             ORDER BY CASE WHEN p.slug = q.target_slug {BIN} THEN 0 ELSE 1 END) AS pg
+WHERE  EXISTS (SELECT q.target_page_id EXCEPT SELECT pg.page_id)"""),
+    ('update changed judgment sets', f"""
+UPDATE js
+SET    judge = s.judge, protocol = s.protocol, created = s.created, notes_path = s.notes_path
+FROM   search.judgment_set AS js
+JOIN   stage.judgment_set AS s ON s.load_id = :lid AND s.name = js.name
+WHERE  EXISTS (SELECT js.judge {BIN}, js.protocol {BIN}, js.created, js.notes_path {BIN}
+               EXCEPT
+               SELECT s.judge {BIN}, s.protocol {BIN}, s.created, s.notes_path {BIN})"""),
+    ('insert new judgment sets', """
+INSERT INTO search.judgment_set (name, judge, protocol, created, notes_path)
+SELECT s.name, s.judge, s.protocol, s.created, s.notes_path
+FROM   stage.judgment_set AS s
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM search.judgment_set AS js WHERE js.name = s.name)"""),
+    # Judgments are keyed by (set, query, slug as written), the file's own key, so each set's rows are
+    # reconciled against that set's lines only: one set's changes never touch another's judgments. A grade or
+    # reason is updated in place; the version judged is never changed (see 0006).
+    ('update changed judgments', f"""
+UPDATE j
+SET    grade = s.grade, reason = s.reason
+FROM   search.judgment AS j
+JOIN   search.judgment_set AS js ON js.judgment_set_id = j.judgment_set_id
+JOIN   stage.judgment AS s ON s.load_id = :lid AND s.judgment_set_name = js.name AND s.query_id = j.query_id
+                          AND s.page_slug = j.page_slug {BIN}
+WHERE  EXISTS (SELECT j.grade, j.reason {BIN} EXCEPT SELECT s.grade, s.reason {BIN})"""),
+    ('insert new judgments (against the current wording)', f"""
+INSERT INTO search.judgment (judgment_set_id, query_id, query_version_id, page_slug, grade, reason)
+SELECT js.judgment_set_id, s.query_id, q.current_version_id, s.page_slug, s.grade, s.reason
+FROM   stage.judgment AS s
+JOIN   search.judgment_set AS js ON js.name = s.judgment_set_name
+JOIN   search.query AS q ON q.query_id = s.query_id
+WHERE  s.load_id = :lid
+  AND  NOT EXISTS (SELECT 1 FROM search.judgment AS j
+                   WHERE j.judgment_set_id = js.judgment_set_id AND j.query_id = s.query_id
+                     AND j.page_slug = s.page_slug {BIN})"""),
+    ('delete judgments no longer in the file', f"""
+DELETE j
+FROM   search.judgment AS j
+JOIN   search.judgment_set AS js ON js.judgment_set_id = j.judgment_set_id
+WHERE  NOT EXISTS (SELECT 1 FROM stage.judgment AS s
+                   WHERE s.load_id = :lid AND s.judgment_set_name = js.name AND s.query_id = j.query_id
+                     AND s.page_slug = j.page_slug {BIN})"""),
+    ('delete judgment sets no longer in the file', """
+DELETE js
+FROM   search.judgment_set AS js
+WHERE  NOT EXISTS (SELECT 1 FROM stage.judgment_set AS s WHERE s.load_id = :lid AND s.name = js.name)"""),
+    # The page each judgment names and the revision judged, settled on every load like the ledger's: the
+    # page by slug or former route; the revision inferred as the page's last commit on or before the set's
+    # date (in the commit's own time zone), NULL when there is none.
+    ('resolve judged pages and revisions', f"""
+UPDATE j
+SET    page_id = pg.page_id, judged_revision_id = rv.revision_id,
+       revision_match = CASE WHEN rv.revision_id IS NOT NULL THEN 'inferred' END
+FROM   search.judgment AS j
+JOIN   search.judgment_set AS js ON js.judgment_set_id = j.judgment_set_id
+OUTER APPLY (SELECT TOP 1 p.page_id
+             FROM   content.page AS p
+             WHERE  p.slug = j.page_slug {BIN}
+                OR  p.page_id IN (SELECT a.page_id FROM content.page_alias AS a
+                                  WHERE a.old_route IN ('/wiki/' + j.page_slug, '/library/' + j.page_slug))
+             ORDER BY CASE WHEN p.slug = j.page_slug {BIN} THEN 0 ELSE 1 END) AS pg
+OUTER APPLY (SELECT TOP 1 r.revision_id
+             FROM   content.page_revision AS r
+             WHERE  r.page_id = pg.page_id AND CAST(r.committed_at AS date) <= js.created
+             ORDER BY r.committed_at DESC, r.git_commit_sha DESC) AS rv
+WHERE  EXISTS (SELECT j.page_id, j.judged_revision_id, j.revision_match
+               EXCEPT
+               SELECT pg.page_id, rv.revision_id, CASE WHEN rv.revision_id IS NOT NULL THEN 'inferred' END)"""),
+]
+
+_FINISH = """
+UPDATE meta.[load]
+SET    status = 'succeeded', finished_at = SYSUTCDATETIME(),
+       pages_seen    = (SELECT COUNT(*) FROM stage.page WHERE load_id = :lid),
+       pages_changed = (SELECT COUNT(*) FROM content.page WHERE last_load_id = :lid AND publication_status = 'active'),
+       pages_retired = (SELECT COUNT(*) FROM content.page WHERE last_load_id = :lid AND publication_status = 'retired')
+WHERE  load_id = :lid"""
+
+# ---------------------------------------------------------------------------------------------------------
+# The snapshot: one gzipped file of JSON lines. The first is the header (commit, parser version, schema
+# version, row counts), so a startup that finds the commit already loaded reads only that line; then one line
+# per stage table, its rows as lists in column order, typed by column: bytes as hex, dates as ISO strings.
+# ---------------------------------------------------------------------------------------------------------
+
+def tables(src):
+    """The parse (tools/db/load.py, `parse`) as {stage table: [row tuple in _STAGE_COLUMNS order]}."""
+    return {t: [tuple(r[c] for c in cols) for r in src[_STAGE_SOURCE[t]]] for t, cols in _STAGE_COLUMNS.items()}
+
+
+_ENCODE = {'bytes': bytes.hex, 'date': dt.date.isoformat}
+_DECODE = {'bytes': bytes.fromhex, 'date': dt.date.fromisoformat}
+
+
+def _encode_table(columns, rows):
+    kinds = {}
+    for i, column in enumerate(columns):
+        seen = {type(r[i]) for r in rows if r[i] is not None}
+        if seen - {str, int, bool}:
+            if seen == {bytes}:
+                kinds[column] = 'bytes'
+            elif seen == {dt.date}:
+                kinds[column] = 'date'
+            else:
+                raise LoadError(f'{column}: a snapshot cannot hold {sorted(t.__name__ for t in seen)} values')
+    fns = [_ENCODE.get(kinds.get(c)) for c in columns]
+    return {'columns': columns, 'types': kinds,
+            'rows': [[v if f is None or v is None else f(v) for f, v in zip(fns, r)] for r in rows]}
+
+
+def _decode_table(table, data):
+    if data.get('columns') != _STAGE_COLUMNS[table]:
+        raise LoadError(f'snapshot: {table} has columns {data.get("columns")}, not {_STAGE_COLUMNS[table]}')
+    fns = [_DECODE.get(data['types'].get(c)) for c in data['columns']]
+    return [tuple(v if f is None or v is None else f(v) for f, v in zip(fns, r)) for r in data['rows']]
+
+
+def header(git_sha, parser_version, schema_version, rows):
+    return {'format': FORMAT, 'git_sha': git_sha, 'parser_version': parser_version,
+            'schema_version': schema_version, 'built_at': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
+            'rows': {t: len(r) for t, r in rows.items()}}
+
+
+def _lines(head, rows):
+    yield json.dumps(head, ensure_ascii=False, separators=(',', ':')) + '\n'
+    for t, cols in _STAGE_COLUMNS.items():
+        yield json.dumps(dict(table=t, **_encode_table(cols, rows[t])), ensure_ascii=False, separators=(',', ':')) + '\n'
+
+
+def snapshot_bytes(head, rows):
+    return gzip.compress(''.join(_lines(head, rows)).encode('utf-8'), compresslevel=6)
+
+
+def _check_header(head):
+    if not isinstance(head, dict) or head.get('format') != FORMAT:
+        raise LoadError(f'snapshot: format {head.get("format") if isinstance(head, dict) else head!r}, '
+                        f'not {FORMAT}')
+    for key in ('git_sha', 'parser_version', 'schema_version', 'rows'):
+        if key not in head:
+            raise LoadError(f'snapshot: no {key} in the header')
+    return head
+
+
+def _read(lines):
+    """(header, rows) from the snapshot's lines, read one table at a time (so only one table's JSON is in
+    memory at once), every table checked against this loader's columns and the header's counts."""
+    head = _check_header(json.loads(next(lines)))
+    rows = {}
+    for line in lines:
+        if not line.strip():
+            continue
+        data = json.loads(line)
+        table = data.get('table')
+        if table not in _STAGE_COLUMNS or table in rows:
+            raise LoadError(f'snapshot: unexpected table {table!r}')
+        rows[table] = _decode_table(table, data)
+    if set(rows) != set(_STAGE_COLUMNS):
+        raise LoadError(f'snapshot: tables {sorted(rows)} are not the loader\'s {sorted(_STAGE_COLUMNS)}')
+    if {t: len(r) for t, r in rows.items()} != head['rows']:
+        raise LoadError('snapshot: the row counts differ from its header')
+    return head, rows
+
+
+def read_snapshot_bytes(data):
+    return _read(iter(gzip.decompress(data).decode('utf-8').splitlines()))
+
+
+def write_snapshot(path, head, rows):
+    """Write the snapshot atomically; returns its size in bytes."""
+    path = Path(path)
+    tmp = path.with_name(path.name + '.tmp')
+    tmp.write_bytes(snapshot_bytes(head, rows))
+    os.replace(tmp, path)
+    return path.stat().st_size
+
+
+def read_snapshot(path):
+    with gzip.open(path, 'rt', encoding='utf-8') as f:
+        return _read(iter(f))
+
+
+def read_header(path):
+    """The snapshot's header alone (its first line), without decoding the rows."""
+    with gzip.open(path, 'rt', encoding='utf-8') as f:
+        return _check_header(json.loads(f.readline()))
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Apply
+# ---------------------------------------------------------------------------------------------------------
+
+def check_authority(conn):
+    from sqlalchemy import text
+    rows = dict(((s, t), a) for s, t, a in conn.execute(text(
+        'SELECT schema_name, table_name, authority FROM meta.table_class')))
+    bad = [f'{s}.{t} ({rows.get((s, t), "not classified")})' for s, t in TABLES
+           if rows.get((s, t)) not in ('derived', 'imported')]
+    if bad:
+        raise LoadError('refusing to touch tables that are not derived or imported: ' + ', '.join(bad))
+
+
+def stage(eng, load_id, rows):
+    from sqlalchemy import text
+    with eng.begin() as conn:
+        for table in STAGE_TABLES:      # clear earlier loads; at most one load's rows stay for inspection
+            conn.execute(text(f'DELETE FROM {table} WHERE load_id <> :lid'), {'lid': load_id})
+        cursor = conn.connection.cursor()
+        cursor.fast_executemany = True  # one round trip per batch instead of one per row
+        for table, columns in _STAGE_COLUMNS.items():
+            batch = [(load_id, *r) for r in rows[table]]
+            if batch:
+                marks = ', '.join('?' * (len(columns) + 1))
+                cursor.executemany(f'INSERT INTO {table} (load_id, {", ".join(columns)}) VALUES ({marks})', batch)
+
+
+@contextmanager
+def applock(eng, wait_ms):
+    """Hold the database-wide load lock (sp_getapplock, owned by a session of its own) while the block runs;
+    yields False, holding nothing, when another session keeps it for longer than wait_ms. The lock is
+    released when the block ends, or by the server if the process dies."""
+    from sqlalchemy import text
+    conn = eng.connect().execution_options(isolation_level='AUTOCOMMIT')
+    got = False
+    try:
+        result = conn.execute(text(
+            "SET NOCOUNT ON; DECLARE @r int; EXEC @r = sp_getapplock @Resource = :res, @LockMode = 'Exclusive', "
+            "@LockOwner = 'Session', @LockTimeout = :ms; SELECT @r"), {'res': LOCK_RESOURCE, 'ms': int(wait_ms)}).scalar()
+        got = result is not None and result >= 0
+        yield got
+    finally:
+        try:
+            if got:
+                conn.execute(text("EXEC sp_releaseapplock @Resource = :res, @LockOwner = 'Session'"),
+                             {'res': LOCK_RESOURCE})
+        except Exception:   # noqa: BLE001 - a broken session: drop it, which releases the lock
+            conn.invalidate()
+        finally:
+            conn.close()
+
+
+def close_abandoned(eng):
+    """Mark loads still 'running' as failed. Called with the lock held, when no load can be running, so these
+    are loads whose process ended before they finished (their work was rolled back with the connection)."""
+    from sqlalchemy import text
+    with eng.begin() as conn:
+        return conn.execute(text(
+            "UPDATE meta.[load] SET status = 'failed', finished_at = SYSUTCDATETIME(), "
+            "error = 'abandoned: the process ended before the load finished' WHERE status = 'running'")).rowcount
+
+
+def run(eng, sha, parser_version, source, allow_mass_retire=False, fail_hook=None, say=print):
+    """Load one commit; call with the lock held (`applock`). source() gives the rows (`tables`) and may raise.
+    Returns the meta.[load] row as a dict; raises (after recording the failure)."""
+    from sqlalchemy import text
+    t0 = time.perf_counter()
+    close_abandoned(eng)
+    with eng.begin() as conn:
+        load_id = conn.execute(text(
+            'INSERT INTO meta.[load] (git_sha, parser_version) OUTPUT inserted.load_id VALUES (:sha, :pv)'),
+            {'sha': sha, 'pv': parser_version}).scalar()
+    say(f'load {load_id}: {sha}')
+    try:
+        with eng.connect() as conn:
+            check_authority(conn)
+        rows = source()
+        stage(eng, load_id, rows)
+        with eng.begin() as conn:
+            active = conn.execute(text(
+                "SELECT COUNT(*) FROM content.page WHERE publication_status = 'active'")).scalar()
+            leaving = conn.execute(text(
+                "SELECT COUNT(*) FROM content.page AS p WHERE p.publication_status = 'active' AND NOT EXISTS "
+                "(SELECT 1 FROM stage.page AS s WHERE s.load_id = :lid AND s.page_uid = p.page_uid)"),
+                {'lid': load_id}).scalar()
+            if leaving > RETIRE_LIMIT * active and not allow_mass_retire:
+                raise LoadError(f'this load would retire {leaving} of {active} active pages (more than '
+                                f'{RETIRE_LIMIT:.0%}); pass --allow-mass-retire if that is intended')
+            for name, sql in APPLY:
+                n = conn.execute(text(sql), {'lid': load_id}).rowcount
+                if n:
+                    say(f'  {name}: {n}')
+            if fail_hook:
+                fail_hook(conn)
+            conn.execute(text(_FINISH), {'lid': load_id})
+    except Exception as e:
+        with eng.begin() as conn:
+            conn.execute(text("UPDATE meta.[load] SET status = 'failed', finished_at = SYSUTCDATETIME(), "
+                              'error = :e WHERE load_id = :lid'),
+                         {'e': f'{type(e).__name__}: {e}', 'lid': load_id})
+        raise
+    with eng.connect() as conn:
+        row = conn.execute(text('SELECT * FROM meta.[load] WHERE load_id = :lid'), {'lid': load_id}).mappings().one()
+    say(f'  {row["status"]}: {row["pages_seen"]} pages seen, {row["pages_changed"]} changed, '
+        f'{row["pages_retired"]} retired, {time.perf_counter() - t0:.1f} s')
+    return dict(row)
+
+
+# ---------------------------------------------------------------------------------------------------------
+# The load at startup
+# ---------------------------------------------------------------------------------------------------------
+
+def _describe(error):
+    """One line about a failure: its type and the first line of its message, shortened (never a stack trace,
+    and never the connection string, which no message here contains)."""
+    first = (str(error).strip().splitlines() or [''])[0]
+    return f'{type(error).__name__}: {first[:300]}'
+
+
+def _state(eng, sha):
+    """(schema version, succeeded loads of the commit, failed or unfinished loads of the commit)."""
+    from sqlalchemy import text
+    with eng.connect() as conn:
+        schema = conn.execute(text('SELECT MAX(id) FROM meta.schema_migrations')).scalar() or 0
+        done, bad = conn.execute(text(
+            "SELECT COUNT(CASE WHEN status = 'succeeded' THEN 1 END), COUNT(CASE WHEN status <> 'succeeded' THEN 1 END) "
+            'FROM meta.[load] WHERE git_sha = :sha'), {'sha': sha}).one()
+    return schema, done, bad
+
+
+def autoload(eng, path=SNAPSHOT_PATH, on_success=None, lock_wait_ms=AUTO_LOCK_WAIT_MS, fail_hook=None):
+    """Apply the snapshot at `path` unless its commit is loaded already. Never raises. Returns
+    (status, detail): status is 'loaded', 'already loaded', 'busy' (another session holds the lock),
+    'schema behind', 'gave up' (MAX_ATTEMPTS failures) or 'failed'. One log line per outcome that matters."""
+    sha = '?'
+    try:
+        head = read_header(path)
+        sha = head['git_sha']
+        schema, done, bad = _state(eng, sha)
+        if schema < head['schema_version']:
+            detail = (f'the database has migrations up to {schema:04d}, the snapshot needs '
+                      f'{head["schema_version"]:04d}; apply them with tools/db/migrate.py, then load')
+            log.warning('warehouse load: %s skipped: %s', sha[:7], detail)
+            return 'schema behind', detail
+        if done:
+            return 'already loaded', None
+        if bad >= MAX_ATTEMPTS:
+            detail = f'{bad} failed or unfinished loads of this commit; load it with tools/db/load.py'
+            log.warning('warehouse load: %s skipped: %s', sha[:7], detail)
+            return 'gave up', detail
+        with applock(eng, lock_wait_ms) as got:
+            if not got:
+                return 'busy', None
+            if _state(eng, sha)[1]:          # another worker finished it while this one waited
+                return 'already loaded', None
+            t0 = time.perf_counter()
+            row = run(eng, sha, head['parser_version'], lambda: read_snapshot(path)[1],
+                      fail_hook=fail_hook, say=lambda *a: None)
+        detail = (f'load {row["load_id"]}: {row["pages_seen"]} pages, {row["pages_changed"]} changed, '
+                  f'{row["pages_retired"]} retired in {time.perf_counter() - t0:.0f} s')
+        log.warning('warehouse load: %s loaded (%s)', sha[:7], detail)
+    except Exception as e:  # noqa: BLE001 - the site serves on whatever happens here
+        detail = _describe(e)
+        log.warning('warehouse load: %s failed (%s)', sha[:7], detail)
+        return 'failed', detail
+    if on_success:
+        try:
+            on_success()
+        except Exception as e:  # noqa: BLE001
+            log.warning('warehouse load: refresh after the load failed (%s)', _describe(e))
+    return 'loaded', detail
+
+
+def make_engine(url):
+    """An engine for the startup load: no pool (each step opens and closes its connection), a login timeout,
+    and a per-statement timeout on every connection."""
+    from sqlalchemy import create_engine, event
+    from sqlalchemy.pool import NullPool
+    eng = create_engine(url, poolclass=NullPool, connect_args={'timeout': CONNECT_TIMEOUT})
+
+    @event.listens_for(eng, 'connect')
+    def _statement_timeout(dbapi_connection, _record):
+        dbapi_connection.timeout = STATEMENT_TIMEOUT   # pyodbc: seconds per statement
+    return eng
+
+
+def enabled(environ=os.environ):
+    flag = environ.get(ENABLE)
+    return flag == '1' or (flag is None and bool(environ.get('WEBSITE_SITE_NAME')))
+
+
+_started = {'pid': None}
+_start_lock = threading.Lock()
+
+
+def _background(url, path, on_success):
+    try:
+        eng = make_engine(url)
+    except Exception as e:  # noqa: BLE001
+        log.warning('warehouse load: no engine (%s)', _describe(e))
+        return
+    try:
+        autoload(eng, path, on_success)
+    finally:
+        eng.dispose()
+
+
+def start_from_settings(on_success=None, path=SNAPSHOT_PATH, environ=os.environ):
+    """Start the startup load in a background thread, once per process, when the connection setting is set,
+    the load is enabled (`enabled`) and a snapshot was shipped. Returns the thread, or None."""
+    url = environ.get(SETTING)
+    if not (url and enabled(environ) and Path(path).is_file()):
+        return None
+    with _start_lock:
+        if _started['pid'] == os.getpid():
+            return None
+        _started['pid'] = os.getpid()
+    thread = threading.Thread(target=_background, args=(url, path, on_success), name='warehouse-load', daemon=True)
+    thread.start()
+    return thread
