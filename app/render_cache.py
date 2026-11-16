@@ -205,3 +205,8 @@ def build(path=CACHE_PATH, search_path=SEARCH_CACHE_PATH):
     articles = wiki.all()
     kb = write_search(articles, SearchIndex(articles), search_path)
     print(f'search cache: {len(articles)} pages in {search_path} ({kb} KB, {time.perf_counter() - t0:.1f} s)')
+    if path == CACHE_PATH:   # the site's own caches (tests build into other paths)
+        from . import bibliography
+        t0 = time.perf_counter()
+        n = bibliography.write_parse_cache(wiki.articles)
+        print(f'bibliography parse cache: {n} entries in {bibliography.PARSE_CACHE} ({time.perf_counter() - t0:.1f} s)')

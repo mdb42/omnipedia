@@ -55,7 +55,9 @@ class Build(unittest.TestCase):
             t0 = time.perf_counter()
             B.Bibliography(copy).link_pages()
             runs.append(round((time.perf_counter() - t0) * 1000))
-        print(f'\nbibliography build and linking, three runs: {runs} ms (budget {budget} ms for the best)')
+        cached = B.Bibliography(copy).parse_cached
+        print(f'\nbibliography build and linking, three runs: {runs} ms (budget {budget} ms for the best; '
+              + (f'{cached} entries from the parse cache)' if cached else 'no parse cache: every entry parsed here)'))
         self.assertLess(min(runs), budget)
 
     def test_ids_unique_and_well_formed(self):
@@ -277,6 +279,62 @@ def biblatex_problems(text):
             if field.group(1) not in ('url', 'doi', 'eprint') and re.search(r'(?<!\\)[&%$#_]', field.group(2)):
                 problems.append(('unescaped', head.group(2), line[:80]))
     return problems
+
+
+class ParseCache(unittest.TestCase):
+    """The cache of parsed entries (written at deploy) makes the build faster and changes nothing."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.path = Path(cls.tmp.name) / 'parse.json.gz'
+        cls.n = B.write_parse_cache(shared_fresh(), cls.path)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_cached_build_equals_fresh_build(self):
+        plain = B.Bibliography(shared_fresh(), parse_cache=None)
+        cached = B.Bibliography(shared_fresh(), parse_cache=self.path)
+        self.assertEqual((plain.parse_cached, cached.parse_cached), (0, self.n))
+        self.assertGreater(self.n, 2000)
+        self.assertEqual(cached.works, plain.works)
+        self.assertEqual(cached.entries, plain.entries)
+        self.assertEqual(cached.notes, plain.notes)
+        self.assertEqual(cached.page_refs, plain.page_refs)
+        self.assertEqual(cached.lock(), plain.lock())
+
+    def test_a_cache_from_another_parser_is_ignored(self):
+        import gzip
+        with gzip.open(self.path, 'rt', encoding='utf-8') as f:
+            data = json.load(f)
+        self.assertEqual(data['version'], B.parser_version())
+        first = next(iter(data['entries']))
+        data['entries'][first]['title'] = 'A TITLE THE PARSER NEVER PRODUCED'
+        stale = self.path.with_name('stale.json.gz')
+        with gzip.open(stale, 'wt', encoding='utf-8') as f:
+            json.dump(dict(data, version='0' * 64), f)
+        self.assertEqual(B.load_parse_cache(stale), {})
+        self.assertEqual(B.Bibliography(shared_fresh(), parse_cache=stale).parse_cached, 0)
+
+    def test_missing_or_corrupt_cache_means_parsing(self):
+        self.assertEqual(B.load_parse_cache(self.path.with_name('none.json.gz')), {})
+        self.assertEqual(B.load_parse_cache(None), {})
+        bad = self.path.with_name('bad.json.gz')
+        bad.write_bytes(b'not gzip at all')
+        with self.assertLogs('app.bibliography', level='WARNING'):
+            self.assertEqual(B.load_parse_cache(bad), {})
+
+    def test_another_parser_never_reads_the_cache(self):
+        calls = []
+
+        def parse(text):
+            calls.append(text)
+            return B.parse_entry(text)
+        b = B.Bibliography(shared_fresh(), parse=parse, parse_cache=self.path)
+        self.assertEqual(b.parse_cached, 0)
+        self.assertGreater(len(calls), 2000)
 
 
 class BibLaTeX(unittest.TestCase):

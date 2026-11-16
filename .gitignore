@@ -30,6 +30,8 @@ app/content/.warehouse-snapshot.json.gz.tmp
 # Git dates of the source files for /sitemap.xml, built at deploy (app/lastmod.py)
 app/content/.lastmod.json
 app/content/.commit
+app/content/.bib-parse-cache.json.gz
+app/content/.bib-parse-cache.json.gz.tmp
 
 # Bulk export (tools/storage/export_dump.py)
 tools/storage/out/
