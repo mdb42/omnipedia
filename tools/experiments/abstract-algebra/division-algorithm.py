@@ -122,3 +122,22 @@ print('1729 - 1001 =', 1729 - 1001, '= 2^3 * 7 * 13:', 2 ** 3 * 7 * 13 == 728)
 for n in (8, 12, 13):
     print(f'n={n}: remainders of 1729 and 1001: {1729 % n}, {1001 % n}; 728 % n = {728 % n}')
 print('1729 ends in', 1729 % 10, '; 41^2 =', 41 ** 2, '; 42^2 =', 42 ** 2, '; isqrt(1729) =', math.isqrt(1729))
+
+print('\n== Worked problems (reference pass, Nov 2026)')
+print('8 = 3 * (%d) + %d' % divmod(8, 3), '; -8 = 3 * (%d) + %d' % divmod(-8, 3))
+assert all((a - 1) % 7 == (a + 20) % 7 == (a + 6) % 7 == (a + 13) % 7 for a in range(-200, 200))
+print('a - 1, a + 6, a + 13, a + 20 share a remainder by 7 for |a| < 200: True')
+assert {a * a % 3 for a in range(-300, 300)} == {0, 1} and all(a * a % 3 == 1 for a in range(-300, 300) if a % 3)
+print('squares are 3k or 3k + 1, and 3k + 1 when 3 does not divide a, for |a| < 300: True')
+found = []
+for m in range(-12, 13):
+    for b in range(-12, 13):
+        values = {m * x + b for x in range(-400, 401)}
+        if all(v % 5 == 2 for v in values) and all(5 * k + 2 in values for k in range(-30, 31)):
+            found.append((m, b))
+assert all(abs(m) == 5 and b % 5 == 2 for m, b in found) and len(found) == 2 * len([b for b in range(-12, 13) if b % 5 == 2])
+print('f(x) = mx + b with range {5k + 2}, for |m|, |b| <= 12:', sorted(set(m for m, _ in found)), 'with b in', sorted(set(b for _, b in found)))
+print('365 = 7 * (%d) + %d' % divmod(365, 7), '; 83 = 4 * (%d) + %d' % divmod(83, 4))
+powers = [1, 1j, -1, -1j]
+assert len(set(powers)) == 4 and powers[83 % 4] == -1j
+print('i^83 = i^3 = -i; k in [-9, 12] with i^k = i^3:', [k for k in range(-9, 13) if powers[k % 4] == powers[3]])

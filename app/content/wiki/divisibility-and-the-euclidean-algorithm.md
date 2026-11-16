@@ -44,9 +44,7 @@ Each law comes from writing a divisibility statement as an equation, $b = ak$, a
 
 Law (3) is used more than any other. An integer of the form $bu + cv$ with $u, v \in \mathbb{Z}$ is called an (integer) **linear combination** of $b$ and $c$. The law says that a common divisor of two integers divides every linear combination of them. For instance, 7 divides 1729 and 1001, so it divides $1729 \cdot 2 - 1001 \cdot 3 = 455$, and indeed $455 = 7 \cdot 65$.
 
-**Check your understanding.** Both 7 and 10 divide the sum $1729 + 1001 = 2730$. Does law (3) say that 7 divides 1729? That 10 does?
-
-No to both: law (3) runs in one direction only. A divisor of the sum need not divide either number. Here 7 happens to divide both, while 10 divides neither, since they end in 9 and 1.
+**Example (law (3) runs one way).** Both 7 and 10 divide the sum $1729 + 1001 = 2730$. Law (3) does not say that either of them divides 1729. A divisor of the sum need not divide either number. Here 7 happens to divide both, while 10 divides neither, since they end in 9 and 1.
 
 ## The greatest common divisor
 
@@ -54,7 +52,7 @@ No to both: law (3) runs in one direction only. A divisor of the sum need not di
 
 The course text writes $(a, b)$ for the same number. The definition makes sense: 1 is always a common divisor, and if, say, $a \neq 0$, every common divisor is at most $\lvert a \rvert$ by law (4). A nonempty set of integers bounded above has a largest element, so the greatest common divisor exists, and it is at least 1. Two immediate consequences of law (1) are used repeatedly. Since $a$ and $-a$ have the same divisors, $\gcd(a, b) = \gcd(\lvert a \rvert, \lvert b \rvert)$, so signs never matter. And if $a \neq 0$ then $\gcd(a, 0) = \lvert a \rvert$, because every divisor of $a$ divides 0, and the largest divisor of $a$ is $\lvert a \rvert$.
 
-Integers $a$ and $b$ with $\gcd(a, b) = 1$ are **relatively prime** (or **coprime**). For example, $\gcd(19, 11) = 1$, and $\gcd(1729, 1001) = 91$, as the listing above showed. The definition says what the gcd is, but finding it from the definition means listing divisors. Can we avoid that?
+Integers $a$ and $b$ with $\gcd(a, b) = 1$ are **relatively prime** (or **coprime**). For example, $\gcd(19, 11) = 1$, and $\gcd(1729, 1001) = 91$, as the listing above showed. The definition says what the gcd is, but finding it from the definition means listing divisors. Euclid's method avoids the listing.
 
 ## Euclid's idea
 
@@ -104,7 +102,7 @@ The algorithm has a geometric reading that matches the tiling problem. Cut the l
 
 This is close to how Euclid stated it. In the *Elements*, Book VII, Proposition 2 finds the "greatest common measure" of two numbers by subtracting the smaller from the larger "continually". Proposition 1 shows that if the process ends at the unit, the numbers are relatively prime (Euclid, ed. Joyce, 1996). Repeated subtraction of the smaller number is division done slowly: subtracting 273 from 728 twice before 273 exceeds what is left is the division $728 = 273 \cdot 2 + 182$. Euclid's proof of Proposition 2 already contains the argument of the lemma above. His corollary states that any number dividing two numbers divides their greatest common measure, which is proved below as a consequence of Bezout's identity.
 
-The algorithm finds 91. Can its equations tell us more?
+The algorithm finds 91, and its equations hold more than that.
 
 ## Bezout's identity
 
@@ -169,7 +167,7 @@ def extended_gcd(a, b):
 
 ## What Bezout's identity gives
 
-Why does writing 91 as a combination matter as much as finding 91? Four consequences follow, each used later in the course.
+Writing 91 as a combination matters as much as finding 91, because of four consequences, each used later in the course.
 
 ### The combinations of two numbers are the multiples of their gcd
 
@@ -216,9 +214,7 @@ The idea is to multiply $1 = au + bv$ by $c$. That writes $c$ as a combination o
 
 The hypothesis $\gcd(a, b) = 1$ cannot be dropped: $10 \mid 4 \cdot 15$, but $10 \nmid 15$, because 10 shares the factor 2 with 4. The theorem is Hungerford's Theorem 1.4, and with $a$ a prime it becomes Euclid's lemma, the key to [[fundamental-theorem-of-arithmetic|unique factorization]].
 
-**Check your understanding.** Suppose $19 \mid 1001c$ for some integer $c$. Must 19 divide $c$? And if $91 \mid 1729c$, must 91 divide $c$?
-
-The first, yes: $1001 = 7 \cdot 11 \cdot 13$ shares no factor with 19, so $\gcd(19, 1001) = 1$ and the theorem applies. The second, no: $\gcd(91, 1729) = 91$, and $c = 1$ already gives $91 \mid 1729$ with $91 \nmid 1$.
+**Example.** If $19 \mid 1001c$ for an integer $c$, then $19 \mid c$: $1001 = 7 \cdot 11 \cdot 13$ shares no factor with 19, so $\gcd(19, 1001) = 1$ and the theorem applies. But $91 \mid 1729c$ does not force $91 \mid c$: $\gcd(91, 1729) = 91$, and $c = 1$ already gives $91 \mid 1729$ with $91 \nmid 1$.
 
 ## Linear equations in integers
 
@@ -232,7 +228,7 @@ Here is the plan. Existence is the theorem on combinations. Two solutions differ
 
 *Proof.* The left side $ax + by$ is a linear combination of $a$ and $b$, so by the theorem on combinations a solution exists exactly when $c$ is a multiple of $d$.
 
-For the description of all solutions, suppose $b \neq 0$ (the case $b = 0$, $a \neq 0$ is the same with the roles of $x$ and $y$ swapped). Let $a' = a/d$ and $b' = b/d$, which are integers. Dividing Bezout's identity $d = au + bv$ by $d$ gives $1 = a'u + b'v$, so $\gcd(a', b') = 1$ by the corollary on relatively prime integers.
+For the description of all solutions, suppose first that $b \neq 0$. Let $a' = a/d$ and $b' = b/d$, which are integers. Dividing Bezout's identity $d = au + bv$ by $d$ gives $1 = a'u + b'v$, so $\gcd(a', b') = 1$ by the corollary on relatively prime integers.
 
 The pairs in the formula are solutions: $a(x_0 + b'k) + b(y_0 - a'k) = ax_0 + by_0 + (ab' - ba')k = c + 0$, because $ab' = ab/d = ba'$.
 
@@ -240,7 +236,9 @@ Conversely, let $(x, y)$ be any solution. Subtracting $ax_0 + by_0 = c$ from $ax
 
 $$a'(x - x_0) = b'(y_0 - y).$$
 
-So $b'$ divides $a'(x - x_0)$, and since $\gcd(b', a') = 1$, the cancellation theorem gives $b' \mid (x - x_0)$, say $x - x_0 = b'k$. Substituting, $a'b'k = b'(y_0 - y)$, and canceling the nonzero integer $b'$ gives $y_0 - y = a'k$. Hence $x = x_0 + b'k$ and $y = y_0 - a'k$. $\blacksquare$
+So $b'$ divides $a'(x - x_0)$, and since $\gcd(b', a') = 1$, the cancellation theorem gives $b' \mid (x - x_0)$, say $x - x_0 = b'k$. Substituting, $a'b'k = b'(y_0 - y)$, and canceling the nonzero integer $b'$ gives $y_0 - y = a'k$. Hence $x = x_0 + b'k$ and $y = y_0 - a'k$.
+
+If $b = 0$, then $a \neq 0$ and $d = \lvert a \rvert$. The equation is $ax = c$, so $x = c/a$ is forced and $y$ is arbitrary. The formula says the same: $b/d = 0$ and $a/d = \pm 1$, so $x = x_0$ and $y = y_0 \mp k$, which runs through every integer as $k$ does. $\blacksquare$
 
 **Example.** Solve $1729x + 1001y = 455$. Here $d = 91$ and $455 = 5 \cdot 91$, so solutions exist. Multiplying Bezout's identity $1729 \cdot (-4) + 1001 \cdot 7 = 91$ by 5 gives the solution $(x_0, y_0) = (-20, 35)$. With $b/d = 11$ and $a/d = 19$, all solutions are
 
@@ -248,9 +246,7 @@ $$x = -20 + 11k, \qquad y = 35 - 19k.$$
 
 Taking $k = 2$ gives the solution with the smallest nonnegative $x$, namely $(2, -3)$: indeed $1729 \cdot 2 - 1001 \cdot 3 = 3458 - 3003 = 455$. The equation $1729x + 1001y = 100$ has no integer solutions at all, because 91 does not divide 100. Equations of this kind are called linear Diophantine equations. Solving them is the same problem as solving the linear congruences of [[congruence-modulo-n|modular arithmetic]].
 
-**Check your understanding.** Which solution of $1729x + 1001y = 455$ has the smallest positive $y$?
-
-Since $y = 35 - 19k$ falls by 19 at each step, the smallest positive value is $35 - 19 = 16$, at $k = 1$. Then $x = -20 + 11 = -9$, and $1729 \cdot (-9) + 1001 \cdot 16 = -15561 + 16016 = 455$.
+**Example (the smallest positive $y$).** Among the solutions of $1729x + 1001y = 455$, $y = 35 - 19k$ falls by 19 at each step, so the smallest positive value is $35 - 19 = 16$, at $k = 1$. Then $x = -20 + 11 = -9$, and $1729 \cdot (-9) + 1001 \cdot 16 = -15561 + 16016 = 455$.
 
 ## How fast is the Euclidean algorithm?
 
@@ -266,9 +262,7 @@ $$a = bq + r \ge b + r \ge F_{n+1} + F_n = F_{n+2}. \qquad \blacksquare$$
 
 The bound is attained by consecutive Fibonacci numbers. For $k \ge 2$, $F_{k+2} = F_{k+1} \cdot 1 + F_k$ with $0 < F_k < F_{k+1}$. So every quotient is 1 until the pair reaches $(F_3, F_2) = (2, 1)$, and the algorithm on $(F_{n+2}, F_{n+1})$ performs exactly $n$ divisions. The pair $(13, 8)$ takes five divisions, with quotients 1, 1, 1, 1, 2, and $(144, 89)$ takes ten. A brute-force search in the script confirms that for every $n$ up to 14, the smallest $b$ for which some $a > b$ needs $n$ divisions is $F_{n+1}$.
 
-**Check your understanding.** The next Fibonacci pair after $(13, 8)$ is $(21, 13)$. Predict the number of divisions and the quotients.
-
-Six divisions, with quotients 1, 1, 1, 1, 1, 2: the pair steps down through $(13, 8), (8, 5), (5, 3), (3, 2)$ to $(2, 1)$, and the last division leaves remainder 0. No pair with a smaller $b$ needs six.
+**Example.** The next Fibonacci pair after $(13, 8)$ is $(21, 13)$. It takes six divisions, with quotients 1, 1, 1, 1, 1, 2: the pair steps down through $(13, 8), (8, 5), (5, 3), (3, 2)$ to $(2, 1)$, and the last division leaves remainder 0. No pair with a smaller $b$ needs six.
 
 To turn the proposition into a bound in terms of digits, compare the Fibonacci numbers with powers of the golden ratio $\varphi = (1 + \sqrt{5})/2 \approx 1.618$, which satisfies $\varphi^2 = \varphi + 1$. By induction, $F_k \ge \varphi^{k-2}$ for all $k \ge 2$: this holds for $k = 2$ and $k = 3$ ($1 \ge 1$ and $2 \ge 1.618$), and if it holds for $k - 1$ and $k$, then
 
@@ -286,6 +280,57 @@ Lamé stated the bound with "less than", and on his own count that is right. For
 
 The practical meaning is that the number of steps grows with the number of digits, not with the size of the numbers. Doubling the length of the inputs at most doubles the number of divisions. This is why the algorithm and its extension remain efficient for the integers of several hundred digits used in [[rsa-cryptosystem|RSA]]. There, listing divisors, or even trying all of them up to the square root, is out of the question.
 
+## Worked problems
+
+These problems are from the course's assignment on §1.2. Each is solved in full from the results of this article.
+
+**Problem 1.** Let $\ell$, $s$ and $d$ be integers with $\ell \mid s$. Then $\ell \mid (s + d)$ if and only if $\ell \mid d$.
+
+*Proof.* If $\ell \mid d$, then $\ell$ divides the linear combination $s \cdot 1 + d \cdot 1 = s + d$ by law (3). Conversely, if $\ell \mid (s + d)$, then $\ell$ divides the linear combination $(s + d) \cdot 1 + s \cdot (-1) = d$, again by law (3). $\blacksquare$
+
+**Problem 2.** The statement "if $a \mid bc$, then $a \mid b$ or $a \mid c$" is false.
+
+A counterexample: $6 \mid 4 \cdot 9$, because $36 = 6 \cdot 6$, but $6 \nmid 4$ and $6 \nmid 9$. The cancellation theorem does not apply, because $\gcd(6, 4) = 2$ and $\gcd(6, 9) = 3$. The statement is true when $a$ is prime; that is Euclid's lemma, proved in the next article.
+
+**Problem 3.** The statement "if $a \mid c$ and $b \mid c$, then $ab \mid c$" is false.
+
+A counterexample: $4 \mid 12$ and $6 \mid 12$, but $4 \cdot 6 = 24$ does not divide 12, by law (4). Here $\gcd(4, 6) = 2$. The next problem shows that a common factor of $a$ and $b$ is the only obstacle.
+
+**Problem 4.** If $a \mid c$ and $b \mid c$ and $\gcd(a, b) = 1$, then $ab \mid c$.
+
+*Proof.* Write $c = ak$ for an integer $k$. Then $b \mid ak$, and $\gcd(b, a) = 1$, so the cancellation theorem gives $b \mid k$. Write $k = bm$. Then $c = a(bm) = (ab)m$, so $ab \mid c$. $\blacksquare$
+
+For example, $7 \mid 1001$ and $11 \mid 1001$ with $\gcd(7, 11) = 1$, so $77 \mid 1001$; indeed $1001 = 77 \cdot 13$.
+
+**Problem 5.** Find $d = \gcd(657, 306)$ and write $d$ as a linear combination of 657 and 306.
+
+The extended Euclidean algorithm, with each row formed as in the table for 1729 and 1001:
+
+| $i$ | $r_i$ | $s_i$ | $t_i$ | $q_i$ |
+|---|---|---|---|---|
+| 0 | 657 | 1 | 0 | |
+| 1 | 306 | 0 | 1 | 2 |
+| 2 | 45 | 1 | $-2$ | 6 |
+| 3 | 36 | $-6$ | 13 | 1 |
+| 4 | 9 | 7 | $-15$ | 4 |
+| 5 | 0 | $-34$ | 73 | |
+
+The divisions are $657 = 306 \cdot 2 + 45$, $306 = 45 \cdot 6 + 36$, $45 = 36 \cdot 1 + 9$ and $36 = 9 \cdot 4 + 0$. The last nonzero remainder is 9, so $d = 9$, and row 4 gives
+
+$$9 = 657 \cdot 7 + 306 \cdot (-15).$$
+
+The check: $657 \cdot 7 = 4599$ and $306 \cdot 15 = 4590$. The final row is the relation $657 \cdot (-34) + 306 \cdot 73 = 0$, with $34 = 306/9$ and $73 = 657/9$.
+
+**Problem 6.** For every integer $n \ge 1$, $6 \mid 7^n - 1$.
+
+*Proof.* By induction on $n$. For $n = 1$, $7 - 1 = 6$. Suppose $6 \mid 7^n - 1$. Then
+
+$$7^{n+1} - 1 = 7(7^n - 1) + 6$$
+
+is a linear combination of two multiples of 6, so $6 \mid 7^{n+1} - 1$ by law (3). $\blacksquare$
+
+The first cases are $7^2 - 1 = 48 = 6 \cdot 8$ and $7^3 - 1 = 342 = 6 \cdot 57$. In the language of remainders, 7 leaves remainder 1 on division by 6, so every power of 7 does.
+
 ## Where it leads
 
 - Euclid's lemma, that a prime dividing a product divides one of the factors, is the cancellation theorem with $a$ prime, and it is what makes [[fundamental-theorem-of-arithmetic|factorization into primes unique]]. The least common multiple is treated there as well, through prime factorizations.
@@ -296,7 +341,7 @@ The practical meaning is that the number of steps grows with the number of digit
 
 Euclid's algorithm finds $\gcd(1729, 1001) = 91$ in five divisions without listing a divisor. It works because each division keeps the common divisors, and by Lamé's bound its steps grow only with the number of digits. Run backwards, it gives Bezout's identity, $91 = 1729 \cdot (-4) + 1001 \cdot 7$, and from that come cancellation and every solution of a linear equation in integers.
 
-Cancellation matters most when the divisor is a prime. What does that say about factoring 1729 and 1001 into primes, and why are those factorizations unique? That is [[fundamental-theorem-of-arithmetic|Primes and the Fundamental Theorem of Arithmetic]].
+Cancellation matters most when the divisor is a prime. It then shows that a factorization into primes, such as $1729 = 7 \cdot 13 \cdot 19$, is the only one. That is the subject of [[fundamental-theorem-of-arithmetic|Primes and the Fundamental Theorem of Arithmetic]].
 
 ## References
 

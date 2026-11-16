@@ -148,3 +148,26 @@ print('2*3*5*7*11*13 + 1 =', math.prod((2, 3, 5, 7, 11, 13)) + 1, '=', show(fact
 print('961 =', show(factor(961)), '; isqrt(961) =', math.isqrt(961),
       '; primes < 31 dividing 961:', [p for p in range(2, 31) if is_prime(p) and 961 % p == 0])
 print('numbers up to 120 crossed out first by 7:', [n for n in range(2, 121) if spf[n] == 7])
+
+print('\n== Worked problems (reference pass, Nov 2026)')
+import math as _math
+
+
+def _is_prime(n):
+    return n > 1 and all(n % k for k in range(2, _math.isqrt(n) + 1))
+
+
+assert all((p * p + 2) % 3 == 0 and not _is_prime(p * p + 2) for p in range(5, 20000) if _is_prime(p))
+print('p^2 + 2 is a multiple of 3 and composite for every prime 3 < p < 20000: True; 5^2 + 2 =', 27, '= 3 * 9; 7^2 + 2 = 51 = 3 *', 51 // 3,
+      '; 3^2 + 2 = 11 prime:', _is_prime(11))
+assert all((b * c) % p == 0 and (b % p == 0 or c % p == 0) for p in (2, 3, 5, 7, 11) for a in range(-2 * p, 3 * p, p)
+           for b in range(-15, 16) for c in range(-15, 16) if (a + b * c) % p == 0)
+print('p | a and p | a + bc imply p | b or p | c, checked for p <= 11: True')
+for p in range(2, 400):
+    has_property = all(_math.gcd(a, p) == 1 or a % p == 0 for a in range(-2 * p, 2 * p + 1))
+    assert has_property == _is_prime(p), p
+print('for 1 < p < 400: (gcd(a, p) = 1 or p | a for all a) holds exactly for the primes: True; gcd(4, 6) =', _math.gcd(4, 6))
+# n-th roots of primes: a^n = p * b^n has no solution in positive integers (searched for small values).
+assert not [(p, n, a, b) for p in (2, 3, 5, 7) for n in (2, 3, 4) for b in range(1, 300) for a in range(1, 600)
+            if a ** n == p * b ** n]
+print('a^n = p * b^n has no solution with p in {2,3,5,7}, n in {2,3,4}, b < 300, a < 600: True')
