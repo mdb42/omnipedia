@@ -1,13 +1,13 @@
 ---
 title: Hypothesis Tests for a Mean
-summary: How a test of a population mean works and what its p-value says. The logic of a test, the z test with known standard deviation and the t test with estimated standard deviation, worked on NHANES blood pressures and Student's sleep data, one- and two-sided alternatives, why a test and a confidence interval always agree, the American Statistical Association's six principles for reading a p-value, and the common misreadings they warn against.
+summary: How a test of a population mean works and what its p-value says. The logic of a test, the z test with known standard deviation and the t test with estimated standard deviation, worked on NHANES blood pressures and Student's sleep data, one- and two-sided alternatives, why a test and a confidence interval always agree, the American Statistical Association's six principles for reading a p-value, and the common misreadings they warn against. Worked problems from the course text on blood pressure, white blood cell counts, body mass index and percentage of ideal body weight.
 tags: statistics, biostatistics, hypothesis testing, p-value, t test, z test, NHANES
 topic: hypothesis-testing
 ---
 
 Ten patients each took two sleeping drugs, and on average they slept 1.58 hours longer with the second than with the first. [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]] turned that number into a 95% confidence interval, 0.70 to 2.46 hours, which says how large the difference plausibly is. But ten patients is a small sample, and some of the 1.58 hours is surely chance. So a different question is often asked first: are the data consistent with the two drugs being equally effective?
 
-A **hypothesis test** answers that question. It asks whether a difference this large is the kind of thing chance alone would be expected to produce. This article is the course's home for the logic of a test and the $p$-value, and later articles build on it.
+A **hypothesis test** answers that question, and for these ten patients its answer is no. It asks whether a difference this large is the kind of thing chance alone would be expected to produce. This article is the course's home for the logic of a test and the $p$-value, and later articles build on it.
 
 Here is the route. First we name the parts of a test. Then we work the $z$ test on NHANES blood pressures, where the truth is known, and the $t$ test on Student's sleep data. Next we treat one- and two-sided alternatives, and prove that a test and an interval are one calculation. Finally we read the $p$-value as the American Statistical Association's 2016 statement asks, and name the misreadings it warns against. The article assumes the $t$ distribution of [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]].
 
@@ -56,19 +56,17 @@ where $\Phi$ is the standard normal distribution function. At level $\alpha$ the
 
 The NHANES blood pressure population of [[confidence-intervals-and-coverage|Confidence Intervals and Coverage]] lets us watch a test at work with the truth in view. The 5,247 adults examined in the 2017 to 2018 survey have a mean systolic blood pressure of $\mu = 126.36$ mm Hg and a standard deviation of $\sigma = 20.12$ mm Hg. That article's first random sample of 25 adults had mean $\bar{x} = 128.88$.
 
-**Check your understanding.** The sample mean is 2.52 mm Hg above 126.36, and the standard error is $20.12/\sqrt{25} = 4.025$ mm Hg. Before computing anything further, is that distance unusual?
-
-It is not. The distance is less than one standard error, and the rejection region begins at 1.96 standard errors. The full calculation, testing $H_0: \mu = 126.36$, which here we know to be true, confirms it:
+**Example (judging the distance before computing).** The distance between this sample mean and 126.36 is not unusual, and that can be seen before any calculation. The sample mean is 2.52 mm Hg above 126.36, and the standard error is $20.12/\sqrt{25} = 4.025$ mm Hg. The distance is less than one standard error, and the rejection region begins at 1.96 standard errors. The full calculation, testing $H_0: \mu = 126.36$, which here we know to be true, confirms it:
 
 $$z = \frac{128.88 - 126.36}{20.12/\sqrt{25}} = \frac{2.52}{4.025} = 0.626, \qquad p = 2[1 - \Phi(0.626)] = 0.531.$$
 
 The sample mean is about six tenths of a standard error from the hypothesized value. When $H_0$ is true, a distance at least that large happens in 53% of samples. There is no evidence against $H_0$, and the test does not reject it. The 95% interval from the same sample, $[120.99, 136.77]$, contains 126.36, as the section on intervals below shows it must.
 
-In practice, of course, nobody knows $\sigma$. What changes when it must be estimated?
+In practice, of course, nobody knows $\sigma$. The next section shows what changes when it must be estimated: the statistic keeps its form, and its distribution under $H_0$ becomes Student's $t$.
 
 ## The t test: when sigma is estimated
 
-When $\sigma$ is unknown, it is replaced by the sample standard deviation $s$. [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]] derived the consequence: for a normal population, $(\bar{X} - \mu)/(S/\sqrt{n})$ has a $t$ distribution with $n - 1$ degrees of freedom. Under $H_0: \mu = \mu_0$,
+When $\sigma$ is unknown, it is replaced by the sample standard deviation $s$. [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]] proved the consequence: for a normal population, $(\bar{X} - \mu)/(S/\sqrt{n})$ has a $t$ distribution with $n - 1$ degrees of freedom. Under $H_0: \mu = \mu_0$,
 
 $$t = \frac{\bar{x} - \mu_0}{s/\sqrt{n}} \sim t_{n-1} \text{ under } H_0.$$
 
@@ -96,9 +94,7 @@ $$p = 2\,P(T_9 \ge 4.062) = 0.0028.$$
 
 The data are hard to reconcile with equal effectiveness. Suppose the drugs were equally effective and the model's assumptions held. Then a mean difference at least four standard errors from zero would occur in about 3 samples in 1,000. The confidence interval adds what the test does not: how large the difference plausibly is, 0.70 to 2.46 hours.
 
-**Check your understanding.** Suppose we had ignored the estimation of $\sigma$ and used the normal distribution with $s_d$ in its place. Would the $p$-value come out larger or smaller than 0.0028?
-
-Smaller: $p = 2[1 - \Phi(4.062)] = 0.00005$, nearly sixty times smaller. The $t$ distribution's heavier tails are the price of estimating $\sigma$ from ten numbers. Ignoring them overstates the evidence, just as it understates the width of an interval.
+**Example (the normal distribution in place of $t$).** Ignoring the estimation of $\sigma$, and using the normal distribution with $s_d$ in its place, gives a $p$-value that is too small: $p = 2[1 - \Phi(4.062)] = 0.00005$, nearly sixty times smaller than 0.0028. The $t$ distribution's heavier tails are the price of estimating $\sigma$ from ten numbers. Ignoring them overstates the evidence, just as it understates the width of an interval.
 
 ### Fisher's version
 
@@ -108,7 +104,7 @@ He then checked the conclusion a second way. Of the nine differences that are no
 
 The book is also the source usually cited for the convention of 0.05. Discussing the normal distribution, Fisher wrote that the deviation for which $P = .05$ "is 1.96 or nearly 2; it is convenient to take this point as a limit in judging whether a deviation is to be considered significant or not" (Fisher, 1925, §12). The reason he gave was convenience.
 
-So far both tests reached the right verdict. What happens when the null hypothesis is false but the sample is small?
+So far both tests reached the right verdict. The next section shows one that does not, because the null hypothesis is false but the sample is small.
 
 ## A sample where the effect is real
 
@@ -134,9 +130,13 @@ The $z$ test has the same table with $z$ and the normal distribution in place of
 
 The one-sided nulls are composite: $H_0: \mu \le \mu_0$ contains many values of $\mu$. The test statistic is still computed at the boundary value $\mu_0$, and that is enough. If the true mean is below $\mu_0$, the sample mean tends to fall even further from the rejection region than it would at $\mu_0$. So the chance of rejecting is at most $\alpha$. The boundary is the worst case, and controlling the error there controls it everywhere in $H_0$.
 
-**Check your understanding.** For the sleep data, the one-sided alternative is $H_A: \mu > 0$, that drug 2 gives more sleep. Without a table, what is its $p$-value?
+The argument is exact for a normal population. Let the true mean be $\mu \le \mu_0$, and write $T = (\bar{X} - \mu)/(S/\sqrt{n})$, which has the $t$ distribution with $n - 1$ degrees of freedom. Since $\mu \le \mu_0$, the statistic satisfies $t = (\bar{X} - \mu_0)/(S/\sqrt{n}) \le T$. So whenever $t \ge t_{n-1,\,1-\alpha}$, also $T \ge t_{n-1,\,1-\alpha}$, and
 
-Half the two-sided value: $p = P(T_9 \ge 4.062) = 0.0014$. The $t$ distribution is symmetric, and the observed $t$ lies on the side the alternative names, so the one tail holds half of the two-tailed area. This is the number that [[one-sided-confidence-bounds-and-sample-size|One-Sided Confidence Bounds and Sample Size]] found as the confidence level 0.99858 at which the lower bound reaches zero. It agrees with the 0.9985 that Student (1908) reported as the probability that drug 2 is the better soporific. Student's reading of it is not the modern one, as the section on reading a $p$-value explains.
+$$P\left(t \ge t_{n-1,\,1-\alpha}\right) \le P\left(T \ge t_{n-1,\,1-\alpha}\right) = \alpha,$$
+
+with equality when $\mu = \mu_0$. For the third row of the table, let $\mu \ge \mu_0$. Then $t \ge T$, so $t \le -t_{n-1,\,1-\alpha}$ forces $T \le -t_{n-1,\,1-\alpha}$, and the chance of rejecting is again at most $P(T \le -t_{n-1,\,1-\alpha}) = \alpha$.
+
+**Example (a one-sided $p$-value without a table).** For the sleep data and the one-sided alternative $H_A: \mu > 0$, that drug 2 gives more sleep, the $p$-value is half the two-sided value: $p = P(T_9 \ge 4.062) = 0.0014$. The $t$ distribution is symmetric, and the observed $t$ lies on the side the alternative names, so the one tail holds half of the two-tailed area. This is the number that [[one-sided-confidence-bounds-and-sample-size|One-Sided Confidence Bounds and Sample Size]] found as the confidence level 0.99858 at which the lower bound reaches zero. It agrees with the 0.9985 that Student (1908) reported as the probability that drug 2 is the better soporific. Student's reading of it is not the modern one, as the section on reading a $p$-value explains.
 
 A one-sided test is more sensitive in its chosen direction and blind in the other. Two cautions follow.
 
@@ -161,9 +161,7 @@ The equivalence can be drawn. Compute the two-sided $p$-value for every hypothes
 
 {{figure: p-value-function.svg | The two-sided p-value of the t test for Student's sleep data, computed for every hypothesized mean mu0 rather than only for zero. Notice that it equals 1 at the sample mean, 1.58 hours, and crosses p = 0.05 exactly at 0.70 and 2.46, the ends of the 95% confidence interval. The null value of zero, far out on the left, has p = 0.0028.}}
 
-**Check your understanding.** Would a two-sided test at 0.05 reject the hypothesis that drug 2 adds a mean of 2.0 hours?
-
-No. The value 2.0 lies inside the 95% interval, so the test cannot reject it. The table gives its $p$-value, 0.308.
+**Example (testing a mean of 2.0 hours).** A two-sided test at 0.05 does not reject the hypothesis that drug 2 adds a mean of 2.0 hours. The value 2.0 lies inside the 95% interval, so the test cannot reject it. The table gives its $p$-value, 0.308.
 
 | Hypothesized mean $\mu_0$ (hours) | 0 | 0.5 | 0.70 | 1.0 | 1.58 | 2.0 | 2.46 | 3.0 |
 |---|---|---|---|---|---|---|---|---|
@@ -182,11 +180,9 @@ A practical consequence is that an interval carries everything the test does and
 
 The $p$-value is among the most misread numbers in science. In 2016 the American Statistical Association issued, for the first time, a statement on a matter of statistical practice. It set out six principles for the use and interpretation of $p$-values, for researchers, practitioners and science writers who are not primarily statisticians (Wasserstein and Lazar, 2016). The accompanying editorial explains that the board was responding in part to concern about the reproducibility of published research. It deliberately left out alternative hypotheses, error types and power, which the next two articles of this topic take up.
 
-Before reading the principles, try the most common misreading.
+The most common misreading comes before the principles.
 
-**Check your understanding.** A report on the sleep trial says: "$p = 0.0028$, so there is only a 0.28% chance that the two drugs are equally effective." Is that right?
-
-It is not. The $p$-value was computed by supposing the drugs are equally effective. It is a probability about the data, given that supposition, so it cannot also be the probability of the supposition. The second principle below says so directly.
+**Example (the probability of the hypothesis).** A report on the sleep trial that says "$p = 0.0028$, so there is only a 0.28% chance that the two drugs are equally effective" is wrong. The $p$-value was computed by supposing the drugs are equally effective. It is a probability about the data, given that supposition, so it cannot also be the probability of the supposition. The second principle below says so directly.
 
 Here are the six principles, with what each means for a test of a mean.
 
@@ -244,11 +240,75 @@ The paired design of the sleep trial reduces to a one-sample test on the differe
 
 The same tests, applied to the per-topic differences between two search engines, are worked in the information retrieval wiki's [[significance-testing|Significance Testing]]. That article sets them alongside the sign test, the Wilcoxon test, the randomization test and the bootstrap, on one example where they disagree.
 
+## Worked problems
+
+The five problems are exercises from the course text's chapter on hypothesis testing (Pagano, Gauvreau and Mattie, 2022), restated in our words with their data and solved here. Every number is recomputed by the article's script.
+
+**Problem 1 (diastolic pressure of women with diabetes).** *Diastolic blood pressures of women aged 30 to 34 with diabetes have unknown mean $\mu_d$ and known standard deviation $\sigma_d = 9.1$ mm Hg. The mean for all women of that age is 74.4 mm Hg. A sample of 10 women with diabetes has mean 84 mm Hg. State the hypotheses of a two-sided test, compute the test statistic, name its distribution, find the $p$-value, and give the decision and conclusion at $\alpha = 0.05$. Would the conclusion change at $\alpha = 0.01$?*
+
+*Solution.* The test rejects $H_0$ at both levels: $z = 3.34$ and $p = 0.0008$. The hypotheses are $H_0: \mu_d = 74.4$ and $H_A: \mu_d \ne 74.4$. The standard deviation is known, so this is a $z$ test. The standard error is $9.1/\sqrt{10} = 2.8777$, and
+
+$$z = \frac{84 - 74.4}{2.8777} = \frac{9.6}{2.8777} = 3.336.$$
+
+Under $H_0$ the statistic is standard normal, exactly if the pressures are normal and approximately otherwise. The $p$-value is $2[1 - \Phi(3.336)] = 2 \times 0.000425 = 0.00085$. Since $0.00085 < 0.05$, equivalently $3.336 > 1.960$, $H_0$ is rejected. The sample mean lies more than three standard errors above 74.4, and the data indicate that the mean diastolic pressure of women with diabetes in this age group is higher than that of women in general. At $\alpha = 0.01$ the critical value is $z_{0.995} = 2.576$, and $3.336$ still exceeds it, so the conclusion is the same.
+
+**Problem 2 (white blood cell counts).** *Among people infected with E. canis, a tick-borne disease of dogs that people sometimes contract, white blood cell counts have unknown mean $\mu$ and unknown standard deviation. The mean count in the general population is 7,250 per mm³, and infected people are believed to have lower counts on average. A sample of 15 infected people has mean 4,476 per mm³ and standard deviation 3,204 per mm³. Carry out the one-sided test at $\alpha = 0.05$.*
+
+*Solution.* The test rejects $H_0$: $t = -3.35$ with 14 degrees of freedom, and $p = 0.0024$. The belief to be examined is that the mean is lower, so the hypotheses are $H_0: \mu \ge 7250$ and $H_A: \mu < 7250$. The standard deviation is estimated, so this is a $t$ test. The estimated standard error is $3204/\sqrt{15} = 827.27$, and
+
+$$t = \frac{4476 - 7250}{827.27} = \frac{-2774}{827.27} = -3.353.$$
+
+If the counts are normal and $\mu = 7250$, the statistic has the $t$ distribution with $15 - 1 = 14$ degrees of freedom. The alternative names the lower tail, so $p = P(T_{14} \le -3.353) = 0.0024$. The rejection region is $t \le -t_{14,\,0.95} = -1.761$, and $-3.353$ lies in it. The data indicate that infected people have a lower mean white blood cell count than the general population.
+
+One caution belongs with the conclusion. The sample standard deviation is more than two thirds of the sample mean, and counts cannot be negative, so the population is probably skewed to the right. The Assumptions section notes that a lower-tailed $t$ test on a right-skewed population rejects a true null hypothesis more often than $\alpha$. With a statistic this far out the conclusion is unlikely to depend on that, but the $p$-value should not be read to four decimals.
+
+**Problem 3 (body mass index and diabetes).** *For middle-aged men who later develop diabetes, baseline body mass index is approximately normal with unknown mean $\mu$ and unknown standard deviation. A sample of 58 such men has mean 25.0 kg/m² and standard deviation 2.7 kg/m². (a) Construct a 95% confidence interval for $\mu$. (b) Test at the 0.05 level whether $\mu$ equals 24.0 kg/m², the mean for men who do not develop diabetes. (c) State the conclusion. (d) Could the result of the test have been predicted from the interval?*
+
+*Solution.* (a) The interval is $[24.29, 25.71]$ kg/m². The estimated standard error is $2.7/\sqrt{58} = 0.3545$. With 57 degrees of freedom, $t_{57,\,0.975} = 2.0025$, so the margin is $2.0025 \times 0.3545 = 0.710$ and the interval is $25.0 \pm 0.710$.
+
+(b) The test rejects $H_0: \mu = 24.0$ against $H_A: \mu \ne 24.0$. The statistic is
+
+$$t = \frac{25.0 - 24.0}{0.3545} = 2.821,$$
+
+which under $H_0$ has the $t$ distribution with 57 degrees of freedom. The $p$-value is $2\,P(T_{57} \ge 2.821) = 0.0066$, below 0.05.
+
+(c) The data indicate that men who later develop diabetes have a higher mean baseline body mass index than men who do not. The interval adds the size: the difference is plausibly between 0.29 and 1.71 kg/m².
+
+(d) Yes. The 95% interval is the set of values a two-sided test at 0.05 does not reject, by the equivalence proved above. The value 24.0 lies below the interval's lower end, 24.29, so the test had to reject it.
+
+**Problem 4 (blood pressure after a coronary event).** *Male industrial workers in London who have never had a major coronary event have mean systolic pressure 136 mm Hg and mean diastolic pressure 84 mm Hg. A sample of 86 workers who have had such an event has mean systolic pressure 143 mm Hg with standard deviation 24.4 mm Hg, and mean diastolic pressure 87 mm Hg with standard deviation 16.0 mm Hg. Test at the 0.10 level, two-sided, whether each mean equals the value for workers without an event, and state the conclusions.*
+
+*Solution.* Both tests reject at the 0.10 level: $t = 2.66$ ($p = 0.0093$) for systolic pressure and $t = 1.74$ ($p = 0.086$) for diastolic. Each is a $t$ test with $86 - 1 = 85$ degrees of freedom, and the critical value is $t_{85,\,0.95} = 1.663$.
+
+*Systolic.* $H_0: \mu_s = 136$ against $H_A: \mu_s \ne 136$. The standard error is $24.4/\sqrt{86} = 2.6311$, so $t = (143 - 136)/2.6311 = 2.660$ and $p = 2\,P(T_{85} \ge 2.660) = 0.0093$.
+
+*Diastolic.* $H_0: \mu_d = 84$ against $H_A: \mu_d \ne 84$. The standard error is $16.0/\sqrt{86} = 1.7253$, so $t = (87 - 84)/1.7253 = 1.739$ and $p = 2\,P(T_{85} \ge 1.739) = 0.086$.
+
+Both statistics exceed 1.663, so both null hypotheses are rejected at the 0.10 level. The data indicate that workers who have had a coronary event have higher mean systolic and diastolic pressures than those who have not. The two results are not equally strong. The systolic difference would also be significant at 0.01. The diastolic difference would not be significant at 0.05, since $0.086 > 0.05$. With 86 observations the $t$ distribution is close to normal, so the tests do not lean on the normality of blood pressures.
+
+**Problem 5 (percentage of ideal body weight).** *The percentages of ideal body weight of 18 randomly selected people with insulin-dependent diabetes were*
+
+*107, 119, 99, 114, 120, 104, 88, 114, 124, 116, 101, 121, 152, 100, 125, 114, 95, 117.*
+
+*A value of 120 means a weight 20% above ideal. Test at the 0.05 level the null hypothesis that the population mean is 100%, and state the conclusion.*
+
+*Solution.* The test rejects $H_0$: $t = 3.76$ with 17 degrees of freedom, and $p = 0.0016$. The hypotheses are $H_0: \mu = 100$ and $H_A: \mu \ne 100$; the problem names no direction, so the test is two-sided. The summary statistics come first.
+
+- The 18 values sum to 2,030, so $\bar{x} = 2030/18 = 112.78$.
+- The squared deviations from the mean sum to 3,537.11, so $s = \sqrt{3537.11/17} = \sqrt{208.07} = 14.42$.
+- The estimated standard error is $14.42/\sqrt{18} = 3.400$.
+
+The statistic is
+
+$$t = \frac{112.78 - 100}{3.400} = 3.758,$$
+
+and $p = 2\,P(T_{17} \ge 3.758) = 0.0016$. The critical value is $t_{17,\,0.975} = 2.110$, which 3.758 exceeds. The data indicate that people with insulin-dependent diabetes weigh more than their ideal weight on average. The 95% interval gives the size: $112.78 \pm 2.110 \times 3.400 = [105.60, 119.95]$, a mean between about 6% and 20% above ideal. One value, 152, is far above the others. Without it the mean of the remaining 17 is 110.47 and the statistic is $t = 3.95$ with 16 degrees of freedom, larger than before: removing the value lowers the standard error (from 3.40 to 2.65) by a larger proportion than it lowers the excess over 100 (from 12.78 to 10.47). So the conclusion does not rest on that one person.
+
 ## What we have learned
 
 A test measures, in standard errors, how far the data fall from what the null hypothesis predicts. The $p$-value is the chance of a distance at least that large if the null hypothesis and the model hold: 0.0028 for the ten sleep patients, 0.53 for a true null in NHANES, 0.081 for a real difference studied with 25 people. A two-sided test rejects exactly the values outside the matching confidence interval, so the interval carries the verdict and the size of the effect. The $p$-value is not the probability that the null hypothesis is true, nor a measure of effect size.
 
-The older-adult study left an uncomfortable fact: a test can reach the wrong verdict with no error in the arithmetic. How often, in each direction? That is the next article, [[type-i-and-type-ii-errors|Type I and Type II Errors]]. What sample size makes a miss rare is in [[power-and-sample-size-for-a-mean|Power and Sample Size for a Test of a Mean]].
+The older-adult study left an uncomfortable fact: a test can reach the wrong verdict with no error in the arithmetic. How often that happens, in each direction, is measured in the next article, [[type-i-and-type-ii-errors|Type I and Type II Errors]]. What sample size makes a miss rare is in [[power-and-sample-size-for-a-mean|Power and Sample Size for a Test of a Mean]].
 
 ## In Python
 
@@ -276,5 +336,6 @@ print(z, 2 * (1 - NormalDist().cdf(abs(z))))      # 0.626, 0.531
 - Greenland, S., Senn, S. J., Rothman, K. J., Carlin, J. B., Poole, C., Goodman, S. N., and Altman, D. G. (2016). Statistical tests, P values, confidence intervals, and power: a guide to misinterpretations. *European Journal of Epidemiology*, 31(4), 337–350.
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: Demographic Variables and Sample Weights (DEMO_J) and Blood Pressure (BPX_J) data files. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
 - NIST/SEMATECH. *e-Handbook of Statistical Methods*, §7.1.3.1 (Critical values and p values), §7.2.2 (Are the data consistent with the assumed process mean?) and §7.2.2.1 (Confidence interval approach). National Institute of Standards and Technology. https://www.itl.nist.gov/div898/handbook/
+- Pagano, M., Gauvreau, K., and Mattie, H. (2022). *Principles of Biostatistics* (3rd ed.). CRC Press. The course text.
 - Student (1908). The probable error of a mean. *Biometrika*, 6(1), 1–25.
 - Wasserstein, R. L., and Lazar, N. A. (2016). The ASA statement on p-values: Context, process, and purpose. *The American Statistician*, 70(2), 129–133. https://doi.org/10.1080/00031305.2016.1154108

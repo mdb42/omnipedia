@@ -166,3 +166,58 @@ sd.save(SLUG, {
     'edges': edges.tolist(), 'hist': hist, 'looks': looks, 'stop': med.tolist(),
     'delta': delta, 'sd_old': sd_old,
 })
+
+print('\n== Reference pass (Nov 2026)')
+# Every number added to the article is recomputed and asserted here.
+Phi = sd.N01.cdf
+# One-sided p-values are uniform under H0 too (normal samples of 10, 200,000 samples).
+rr = np.random.default_rng(99)
+tt0 = tstats(rr.standard_normal((200_000, 10)), 0.0)
+p_up = 1 - np.array([sd.t_cdf(v, 9) for v in tt0[:50_000]])
+for a in (0.01, 0.05, 0.3, 0.65):
+    assert abs(np.mean(p_up <= a) - a) < 0.006
+    assert np.array_equal(p_up <= a, tt0[:50_000] >= sd.t(1 - a, 9))
+# A one-sided 5% test whose side is chosen after looking rejects exactly when |t| >= t_(n-1,0.95).
+c1 = sd.t(0.95, 9)
+chosen = np.where(tt0 > 0, tt0 >= c1, tt0 <= -c1)
+assert np.array_equal(chosen, np.abs(tt0) >= c1) and abs(chosen.mean() - 0.10) < 0.003
+print(f'side chosen after looking, H0 true: rejection rate {chosen.mean():.4f}')
+# Example (where a null p-value lands) and the many-tests arithmetic.
+assert round(1 - 0.95 ** 2, 4) == 0.0975 and round(1 - 0.95 ** 10, 2) == 0.40
+
+# Problem 1: beta of the z version of the older-adult test at n = 25.
+lam25 = delta / sd_old * 5
+z975, z995 = sd.z(0.975), sd.z(0.995)
+b05 = Phi(z975 - lam25) - Phi(-z975 - lam25)
+b01 = Phi(z995 - lam25) - Phi(-z995 - lam25)
+print(f'P1: lambda = {lam25:.3f}; alpha 0.05: Phi({z975 - lam25:.3f}) - Phi({-z975 - lam25:.3f}) = '
+      f'{Phi(z975 - lam25):.4f} - {Phi(-z975 - lam25):.6f} = {b05:.3f}; alpha 0.01: Phi({z995 - lam25:.3f}) - '
+      f'Phi({-z995 - lam25:.3f}) = {b01:.3f}; t-test theory {1 - sd.t_test_power(delta / sd_old, 25, 0.05):.3f} '
+      f'and {1 - sd.t_test_power(delta / sd_old, 25, 0.01):.3f}')
+assert round(lam25, 3) == 2.494 and round(z975 - lam25, 3) == -0.534 and round(-z975 - lam25, 3) == -4.454
+assert round(b05, 3) == 0.297 and round(Phi(-z975 - lam25), 6) == 0.000004
+assert round(z995 - lam25, 3) == 0.081 and round(-z995 - lam25, 2) == -5.07 and round(b01, 3) == 0.532
+assert Phi(-z995 - lam25) < 1e-6
+assert round(1 - sd.t_test_power(delta / sd_old, 25, 0.05), 3) == 0.332
+assert round(1 - sd.t_test_power(delta / sd_old, 25, 0.01), 3) == 0.600
+assert abs(b05 - (1 - sd.z_test_power(delta / sd_old, 25, 0.05))) < 1e-12
+# Problem 2: many independent tests of true null hypotheses.
+m_half = next(m for m in range(1, 100) if 1 - 0.95 ** m > 0.5)
+print(f'P2: 1 - 0.95^13 = {1 - 0.95 ** 13:.3f}, 1 - 0.95^14 = {1 - 0.95 ** 14:.3f}; ln 0.5 / ln 0.95 = '
+      f'{math.log(0.5) / math.log(0.95):.2f}; ten tests at 0.005: {1 - 0.995 ** 10:.4f}; '
+      f'both of two p <= 0.05: {0.05 ** 2:.4f}')
+assert m_half == 14 and round(1 - 0.95 ** 13, 3) == 0.487 and round(1 - 0.95 ** 14, 3) == 0.512
+assert round(math.log(0.5) / math.log(0.95), 2) == 13.51 and round(1 - 0.995 ** 10, 4) == 0.0489
+# Problem 3: the share of significant results that are false.
+
+
+def false_share(prior, power, alpha):
+    return (1 - prior) * alpha / ((1 - prior) * alpha + prior * power)
+
+
+print(f'P3: prior 0.2, power 0.5: alpha 0.05 -> {false_share(0.2, 0.5, 0.05):.3f}; alpha 0.005 -> '
+      f'{false_share(0.2, 0.5, 0.005):.3f}; prior 0.1, power 0.8, alpha 0.05 -> {false_share(0.1, 0.8, 0.05):.3f}')
+assert round(false_share(0.2, 0.5, 0.05), 3) == 0.286 and round(false_share(0.2, 0.5, 0.005), 3) == 0.038
+assert round(false_share(0.1, 0.8, 0.05), 3) == 0.360
+assert (1000 * 0.2 * 0.5, 1000 * 0.8 * 0.05, 1000 * 0.8 * 0.005) == (100.0, 40.0, 4.0)
+print('reference pass checks passed')

@@ -186,3 +186,73 @@ sd.save(SLUG, {
     'diffs': diffs.tolist(), 'curves': {str(k): v for k, v in curves.items()},
     'ns': ns, 'pn': pn, 'sigma': s_old, 'lam_unit': lam_unit, 'obs': obs,
 })
+
+print('\n== Reference pass (Nov 2026)')
+# Every number added to the article is recomputed and asserted here.
+Phi = sd.N01.cdf
+# The sample size that gives the older-adult test 80% power against its true difference.
+assert out2['old_delta'][1] == 34
+# Properties of the z power function: alpha at lambda = 0, symmetric in lambda, increasing to 1.
+for lam in (0.0, 0.7, 2.5):
+    up = Phi(lam - zc) + Phi(-lam - zc)
+    dn = Phi(-lam - zc) + Phi(lam - zc)
+    assert abs(up - dn) < 1e-15
+assert abs(2 * Phi(-zc) - 0.05) < 1e-9 and Phi(40 - zc) + Phi(-40 - zc) > 1 - 1e-12
+assert abs(sd.t_test_power(0.3, 20, 0.05) - sd.t_test_power(-0.3, 20, 0.05)) < 1e-9
+assert abs(sd.t_test_power(0.0, 20, 0.05) - 0.05) < 1e-9
+# The density of the square root of a chi-squared variable, from the chi-squared density by the
+# change of variable v = w^2: g(w) = 2 w f(w^2).
+for nu in (4, 9, 24):
+    for wv in (0.5, 2.0, 4.5):
+        f_v = (wv * wv) ** (nu / 2 - 1) * math.exp(-wv * wv / 2) / (2 ** (nu / 2) * math.gamma(nu / 2))
+        g_w = wv ** (nu - 1) * math.exp(-wv * wv / 2) / (2 ** (nu / 2 - 1) * math.gamma(nu / 2))
+        assert abs(2 * wv * f_v - g_w) < 1e-12 * max(1.0, g_w)
+        hstep = 1e-5
+        slope = (sd.chi2_cdf((wv + hstep) ** 2, nu) - sd.chi2_cdf((wv - hstep) ** 2, nu)) / (2 * hstep)
+        assert abs(slope - g_w) < 1e-6
+# Doubling the difference against doubling n (the example after the power function).
+assert round(lam_unit * math.sqrt(5), 3) == 1.116 and round(lam_unit * math.sqrt(10), 3) == 1.578
+assert abs(2 * lam_unit * math.sqrt(5) - lam_unit * math.sqrt(20)) < 1e-12
+
+# Problem 1: bone mineral content (course text exercise). delta = 1, sigma = 2, two-sided 0.05.
+pw = {}
+for nn in (25, 40, 43):
+    lam = 1 * math.sqrt(nn) / 2
+    pw[nn] = (lam, Phi(lam - zc), Phi(-lam - zc))
+    print(f'P1: n = {nn}: lambda = {lam:.3f}; Phi({lam - zc:.3f}) + Phi({-lam - zc:.3f}) = {pw[nn][1]:.4f} + '
+          f'{pw[nn][2]:.7f} = {pw[nn][1] + pw[nn][2]:.3f}; t test {sd.t_test_power(0.5, nn, 0.05):.4f}')
+assert round(pw[25][0], 3) == 2.5 and round(pw[25][0] - zc, 3) == 0.540 and round(pw[25][1] + pw[25][2], 3) == 0.705
+assert round(pw[25][2], 6) == 0.000004
+assert round(pw[40][0], 3) == 3.162 and round(pw[40][0] - zc, 3) == 1.202 and round(pw[40][1] + pw[40][2], 3) == 0.885
+raw90, n90 = n_z(0.5, 0.05, 0.90)
+print(f'P1(c): (({zc:.4f} + {sd.z(0.90):.4f}) x 2 / 1)^2 = {raw90:.2f} -> {n90}; z power at {n90}: '
+      f'{pw[43][1] + pw[43][2]:.4f}, at 42: {Phi(math.sqrt(42) / 2 - zc):.4f}; exact t n = {n_exact(0.5, 0.05, 0.90)} '
+      f'(power {sd.t_test_power(0.5, 44, 0.05):.4f}; at 43: {sd.t_test_power(0.5, 43, 0.05):.4f})')
+assert (round(raw90, 2), n90) == (42.03, 43) and round(sd.z(0.90), 4) == 1.2816
+assert round(pw[43][1] + pw[43][2], 3) == 0.906 and round(Phi(math.sqrt(42) / 2 - zc), 4) == 0.8998
+assert n_exact(0.5, 0.05, 0.90) == 44 and round(sd.t_test_power(0.5, 43, 0.05), 3) == 0.893
+assert round(sd.t_test_power(0.5, 44, 0.05), 4) == 0.9000 and sd.t_test_power(0.5, 44, 0.05) >= 0.90
+assert round(sd.t_test_power(0.5, 25, 0.05), 3) == 0.670 and round(sd.t_test_power(0.5, 40, 0.05), 3) == 0.869
+# Problem 2: a one-sided sleep trial, 80% power, alpha 0.05, delta 0.5 h, sigma 1.23 h.
+raw1, n1 = n_z(0.5 / 1.23, 0.05, 0.80, 1)
+ne1 = n_exact(0.5 / 1.23, 0.05, 0.80, 1)
+print(f'P2: (({sd.z(0.95):.4f} + {sd.z(0.80):.4f}) x 1.23 / 0.5)^2 = {raw1:.2f} -> {n1}; t power at {n1}: '
+      f'{sd.t_test_power(0.5 / 1.23, n1, 0.05, 1):.4f}; exact {ne1} (power {sd.t_test_power(0.5 / 1.23, ne1, 0.05, 1):.4f})')
+assert (round(raw1, 2), n1, ne1) == (37.41, 38, 39) and round(sd.z(0.95), 4) == 1.6449 and round(sd.z(0.80), 4) == 0.8416
+assert round(sd.t_test_power(0.5 / 1.23, 38, 0.05, 1), 4) == 0.7924
+assert round(sd.t_test_power(0.5 / 1.23, 39, 0.05, 1), 4) == 0.8018
+assert out2['sleep'] == (48, 50)
+# Problem 3: "observed power" of the older-adult sample with two-sided p = 0.081.
+zo = sd.z(1 - 0.081 / 2)
+op = Phi(zo - zc) + Phi(-zo - zc)
+print(f'P3: p = 0.081: |z| = {zo:.3f}; Phi({zo - zc:.3f}) + Phi({-zo - zc:.3f}) = {Phi(zo - zc):.4f} + '
+      f'{Phi(-zo - zc):.4f} = {op:.3f}; design power at n = 25: {sd.t_test_power(lam_unit, 25, 0.05):.3f}')
+assert round(zo, 3) == 1.745 and round(zo - zc, 3) == -0.215 and round(-zo - zc, 3) == -3.705
+assert round(Phi(zo - zc), 4) == 0.4149 and round(Phi(-zo - zc), 4) == 0.0001 and round(op, 3) == 0.415
+assert round(sd.t_test_power(lam_unit, 25, 0.05), 3) == 0.668
+# Intermediate values shown in the solutions.
+assert round((zc + sd.z(0.90)) * 2, 3) == 6.483 and round((sd.z(0.95) + sd.z(0.80)) * 1.23 / 0.5, 3) == 6.117
+assert round(zc * 2 / math.sqrt(25), 3) == 0.784 and round((1 - zc * 0.4) / 0.4, 3) == 0.540
+assert round(Phi(math.sqrt(43) / 2 - zc), 3) == 0.906 and round(math.sqrt(43) / 2 - zc, 3) == 1.319
+assert round(1 - 39 / 50, 2) == 0.22 and round(1 - 38 / 48, 2) == 0.21
+print('reference pass checks passed')
