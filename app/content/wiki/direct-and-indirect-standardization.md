@@ -5,7 +5,7 @@ tags: statistics, biostatistics, epidemiology, age adjustment, direct standardiz
 topic: rates-and-standardization
 ---
 
-Maine's crude death rate in 2021 was 49% above Alaska's. But the National Center for Health Statistics (NCHS) publishes a second death rate for every state each year, the age-adjusted rate, and by that rate Alaska's mortality is the higher. Here are both rates for four states (Murphy et al., 2024, Table 17). Which comparison should we believe, and how is the second rate made?
+Maine's crude death rate in 2021 was 49% above Alaska's. But the National Center for Health Statistics (NCHS) publishes a second death rate for every state each year, the age-adjusted rate, and by that rate Alaska's mortality is the higher. Which comparison should we believe, and how is the second rate made? For comparing the risk of death at the same ages, the second: it is made by applying each state's death rates at each age to one agreed population, so that the states differ only in their rates. Here are both rates for four states (Murphy et al., 2024, Table 17).
 
 | State | Deaths | Crude rate | Age-adjusted rate | Share aged 65 and over |
 |---|---|---|---|---|
@@ -37,7 +37,7 @@ The second form explains the name and the interpretation. $P_{si} r_i$ is the nu
 
 The crude rate has the same form, with the population's own shares $n_i/N$ as weights. A DSR is therefore a crude rate computed for a fictitious population, and its value depends on the standard chosen. NCHS (Murphy et al., 2024, Technical Notes) says that age-adjusted rates "should be viewed as relative indexes rather than as actual measures of mortality risk". Anderson and Rosenberg (1998) note that they are meaningful only in comparisons of groups or times adjusted to the same standard.
 
-Which population should serve as the standard? For U.S. vital statistics, the question has an official answer.
+That leaves the choice of the standard population. For U.S. vital statistics, the choice has an official answer.
 
 ### The U.S. standard population
 
@@ -64,9 +64,7 @@ Klein and Schoenborn (2001, Table 2) publish six-decimal weights computed from t
 
 Now the method can meet national data. Between 2007 and 2013, the number of deaths of U.S. residents rose from 2,423,712 to 2,596,993. The crude death rate rose from 804.6 to 821.5 per 100,000, an increase of 2.1%.
 
-**Check your understanding.** Over the same years the U.S. population grew older. Does the rise in the crude rate mean that the risk of dying at a given age rose?
-
-Not necessarily: an older population has a higher crude rate even at unchanged rates by age. And here the risk fell. The age-specific rates tell a different story from the crude rate, and the age-adjusted rate fell by 5.6%:
+**Example (a rising crude rate with falling risks).** Over the same years the U.S. population grew older, and the rise in the crude rate does not mean that the risk of dying at a given age rose. An older population has a higher crude rate even at unchanged rates by age. And here the risk fell at every age. The age-specific rates tell a different story from the crude rate, and the age-adjusted rate fell by 5.6%:
 
 | Age | Weight | Rate 2007 | $w_i r_i$ | Rate 2013 | $w_i r_i$ | Ratio 2013/2007 |
 |---|---|---|---|---|---|---|
@@ -99,9 +97,9 @@ The example has the structure of what is often called Simpson's paradox: a compa
 
 The crude rates are not covered, because they give the two populations different weights. Write $a_i$ and $b_i$ for the age shares of A and B. Then $R_A - R_B = \sum_i (a_i r_{Ai} - b_i r_{Bi})$. If $a_i$ is larger where the rates are large, the sum can be positive even though $r_{Ai} < r_{Bi}$ in every term.
 
-**Check your understanding.** Seven standard populations are tried in the table below, from the young 1940 U.S. population to the old 2013 one. Under which of them is the 2013 adjusted rate higher than the 2007 one?
+**Example (lower at every age, higher crude rate).** Two hypothetical populations of our own construction have two age groups each. In A, 40% are young, with a death rate of 1 per 1,000, and 60% are old, with a rate of 10 per 1,000. In B, 90% are young, with a rate of 2, and 10% are old, with a rate of 12. A has the lower rate in both groups. Its crude rate is $0.4 \times 1 + 0.6 \times 10 = 6.4$ per 1,000, more than twice B's, $0.9 \times 2 + 0.1 \times 12 = 3.0$. Standardized to any common weights the order is the proposition's: with equal weights, for instance, A's adjusted rate is $0.5 \times 1 + 0.5 \times 10 = 5.5$ and B's is $0.5 \times 2 + 0.5 \times 12 = 7.0$.
 
-None. Every age-specific rate fell, so the proposition says the adjusted rate must fall under every standard, and the script confirms it:
+**Example (seven standards, one direction).** Seven standard populations are tried in the table below, from the young 1940 U.S. population to the old 2013 one, and under none of them is the 2013 adjusted rate higher than the 2007 one. Every age-specific rate fell, so the proposition says the adjusted rate must fall under every standard, and the script confirms it:
 
 | Standard | 2007 | 2013 | Change |
 |---|---|---|---|
@@ -117,7 +115,7 @@ The last two rows standardize both years to one year's actual population. Standa
 
 The same arithmetic explains Maine and Alaska. NCHS's adjusted rates say that Alaska's age-specific rates are, on the whole, the higher. Maine's crude rate is the higher because 21.7% of its residents were 65 or over, against 13.3% of Alaska's. Anderson and Rosenberg (1998, Table A) illustrate the same reversal with two hypothetical groups. One has 60% of its members aged 65 and over and lower death rates at every age; it has the higher crude rate and the lower adjusted rate.
 
-The proposition guarantees the direction of a comparison only when one population is lower at every age. When it is not, how much does the choice of standard matter?
+The proposition guarantees the direction of a comparison only when one population is lower at every age. When it is not, the choice of standard can change the size of a difference and, at the extreme, its direction, as the next section shows on the years 2010 and 2019.
 
 ## Choosing the standard
 
@@ -129,6 +127,8 @@ Which standard to use is a convention, not a fact about the data, and the conven
 - Internationally, the World Health Organization adopted a **WHO World Standard** in 2001. It is the average age structure projected for the world's population over 2000 to 2025, in 5-year groups up to 100 and over. Two older international standards are the **Segi** "world" population, younger, and the **Scandinavian** or "European" population, older (Ahmad et al., 2001, Tables 1 and 4).
 
 Ahmad et al. state the difficulty plainly: "There is clearly no conceptual justification for choosing one standard over another, hence the choice is arbitrary."
+
+**Example (a common misstatement).** "An inappropriate standard population biases the adjusted rate" suggests that some standard gives the true rate. No standard is correct or incorrect. An adjusted rate is a relative index whose level always depends on the standard, as the next subsection shows. Comparisons between adjusted rates depend on the standard only when the age-specific rates do not move in proportion, as the 2010 to 2019 example below shows. What a standard can be is unsuited to a purpose: one that puts little weight on the ages of interest says little about them.
 
 The standards differ most in the weight they give to old age:
 
@@ -159,9 +159,7 @@ From 2010 to 2019, death rates fell for infants (by 11%), young children, ages 4
 
 Meanwhile the crude rate rose from 799.5 to 869.7, by 8.8%, as the population aged.
 
-**Check your understanding.** Rates fell at the oldest ages and rose at many younger ones. Which standard will show the larger decline from 2010 to 2019: the old 2000 standard, or the young 1940 one?
-
-The old one. The more weight a standard gives to the ages whose rates fell, the larger the decline it reports. The adjusted rates:
+**Example (an old standard and a young one).** Rates fell at the oldest ages and rose at many younger ones, so the old 2000 standard shows a larger decline from 2010 to 2019 than the young 1940 one. The more weight a standard gives to the ages whose rates fell, the larger the decline it reports. The adjusted rates:
 
 | Standard | 2010 | 2019 | Change |
 |---|---|---|---|
@@ -185,7 +183,7 @@ Two smaller choices also matter.
 
 ## The precision of an adjusted rate
 
-An adjusted rate is built from counts of deaths, so it carries the random variation of [[rates-in-public-health|Rates in Public Health]]. How much? Here is the idea. The DSR is a fixed weighted sum of independent rates, so its variance is the sum of the squared weights times the variances of the rates.
+An adjusted rate is built from counts of deaths, so it carries the random variation of [[rates-in-public-health|Rates in Public Health]]. The amount follows from one idea. The DSR is a fixed weighted sum of independent rates, so its variance is the sum of the squared weights times the variances of the rates.
 
 **The formal version.** Treat the deaths $d_i$ in the age groups as independent Poisson counts, with the populations $n_i$ and weights $w_i$ fixed. Then $\operatorname{Var}(r_i) = \operatorname{Var}(d_i)/n_i^2$, estimated by $d_i/n_i^2$. Since the DSR is a fixed linear combination of independent rates,
 
@@ -205,7 +203,7 @@ The formula has a weakness that Breslow and Day (1987, §2.2) point out: the wei
 
 Fay and Feuer (1997) proposed an interval based on the gamma distribution. Here is the idea. A DSR is a weighted sum of independent Poisson variables. It is not itself Poisson, but it can be approximated by a gamma distribution with the same mean and variance, and the interval is read from that gamma distribution.
 
-Write $x = \text{DSR}$ for the mean and $v = \operatorname{Var}(\text{DSR})$ for the variance. The matching gamma distribution has shape $x^2/v$ and scale $v/x$. The lower 95% limit is the corresponding gamma percentile,
+Write $x = \text{DSR}$ for the mean and $v = \operatorname{Var}(\text{DSR})$ for the variance. The matching gamma distribution has shape $x^2/v$ and scale $v/x$. (A gamma distribution with shape $a$ and scale $b$ has mean $ab$ and variance $ab^2$. Here $ab = (x^2/v)(v/x) = x$ and $ab^2 = (x^2/v)(v/x)^2 = v$.) The lower 95% limit is the corresponding gamma percentile,
 
 $$L = \frac{v}{x}\, G^{-1}_{x^2/v}(0.025),$$
 
@@ -215,7 +213,11 @@ $$U = \frac{v + k^2}{x + k}\, G^{-1}_{(x + k)^2/(v + k^2)}(0.975).$$
 
 This is the form Anderson and Rosenberg (1998, Technical notes, equations 9 to 14) give for NCHS.
 
-Two checks connect the interval to what we already know. When the study population has the same age structure as the standard, the DSR is a fixed multiple of a single Poisson count. The interval then reduces to the exact Poisson interval of the previous article. Fay and Feuer report that it is exact in that case and conservative, in their simulations, when the two populations differ. The quantity $x^2/v$ acts as an effective number of deaths, and Anderson and Rosenberg (1998) suggest the normal interval when it is 100 or more. For 2007 it is 2,405,972, and the gamma and normal intervals agree to the second decimal.
+Two facts connect the interval to what we already know. When the study population has the same age structure as the standard, the DSR is a fixed multiple of a single Poisson count, and the interval reduces to the exact Poisson interval of the previous article. To see it, put $w_i = n_i/N$, where $N = \sum n_i$, and write $D = \sum d_i$ for the total deaths. Then
+
+$$x = \sum_i \frac{n_i}{N}\,\frac{d_i}{n_i} = \frac{D}{N}, \qquad v = \sum_i \frac{n_i^2}{N^2}\,\frac{d_i}{n_i^2} = \frac{D}{N^2}, \qquad k = \max_i \frac{w_i}{n_i} = \frac{1}{N}.$$
+
+The lower limit has shape $x^2/v = D$ and scale $v/x = 1/N$, so $L = G^{-1}_{D}(0.025)/N$. For the upper limit, $x + k = (D + 1)/N$ and $v + k^2 = (D + 1)/N^2$, so the shape is $D + 1$ and the scale $1/N$, and $U = G^{-1}_{D+1}(0.975)/N$. These are the exact Poisson limits for $D$ deaths, divided by the population. Fay and Feuer report that the interval is conservative, in their simulations, when the two populations differ. The quantity $x^2/v$ acts as an effective number of deaths, and Anderson and Rosenberg (1998) suggest the normal interval when it is 100 or more. For 2007 it is 2,405,972, and the gamma and normal intervals agree to the second decimal.
 
 To see the difference in a small population, the script runs a simulation:
 
@@ -225,9 +227,7 @@ To see the difference in a small population, the script runs a simulation:
 
 The true adjusted rate is 715.25 per 100,000. A population of 5,000 expects 32.3 deaths a year. In one replicate it had 28, distributed over the eleven age groups as 0, 0, 0, 0, 1, 1, 3, 6, 6, 7, 4. Its crude rate is 560.0 and its adjusted rate 607.1, with SE 120.9. The normal interval is (370.3, 844.0), and the gamma interval (393.8, 909.2) is shifted upward. Here $k$ is 33.7 per 100,000, from the 85-and-over group, where each death in a group of about 46 people carries a weight of 0.0155.
 
-**Check your understanding.** A population of 2,000 expects about 13 deaths. Will the normal interval cover the true adjusted rate more or less often than 95%?
-
-Less often, as the normal interval for a single small count did in the previous article. The figure and the numbers below show by how much.
+**Example (the normal interval in a population of 2,000).** A population of 2,000 expects about 13 deaths, and in this simulation the normal interval covers the true adjusted rate less often than 95%: in 92.8% of replicates, as the normal interval for a single small count fell short in the previous article. The figure and the numbers below give the other sizes.
 
 {{figure: dsr-coverage.svg | Coverage of 95% intervals for an age-adjusted death rate in small populations with Alaska's age structure and the U.S. 2019 death rates, by population size (median and interquartile range over 30 seeds of 10,000 populations each). Notice that the normal interval falls short of 95%, by most in the smallest populations, while the gamma interval of Fay and Feuer stays above 95%, conservatively.}}
 
@@ -237,9 +237,9 @@ Over 30 seeds of 10,000 replicates each, the normal interval covered the true ra
 - 94.0% for 5,000;
 - 94.7% for 20,000 (about 129 deaths).
 
-The gamma interval covered in 97.2%, 96.4% and 95.7%. Its conservatism has a price in width. The mean widths were 926 against 812 per 100,000 for 2,000 people, 559 against 518 for 5,000, and 269 against 260 for 20,000. For populations of 2,000, 0.35% of normal intervals had a negative lower limit.
+The gamma interval covered in 97.2%, 96.4% and 95.7%. Its conservatism has a price in width. The mean widths were 926 against 812 per 100,000 for 2,000 people, 559 against 518 for 5,000, and 269 against 260 for 20,000. For populations of 2,000, 0.35% of normal intervals had a negative lower limit. These coverage figures are results of this simulation, for one age structure and one set of rates. They are not a general guarantee. The gamma interval is exact in the single-count case above; its conservatism elsewhere rests on simulations, Fay and Feuer's and this one.
 
-What if a population's deaths by age are too few, or not known at all?
+Direct standardization has now reached its limit. It is unstable when a population's deaths by age are few, and it cannot be used at all when they are not known. The second method is built for those cases.
 
 ## Indirect standardization
 
@@ -288,13 +288,15 @@ The indirectly standardized rates multiply each SMR by the U.S. crude rate in 20
 
 The last column divides each state's published adjusted rate by the U.S. adjusted rate, 879.7. Breslow and Day (1987, §2.3) call this ratio of directly standardized rates the **comparative mortality figure** (CMF). The SMR and the CMF tell the same story for every state, as Breslow and Day observe they usually do in practice. They never differ here by more than 0.025.
 
-**Check your understanding.** Maine's SMR is 1.0004, and its exact interval contains 1. Does that show that Maine's death rates matched the nation's at every age?
-
-It does not. Here is what the SMR does say. Maine's crude death rate was 21% above the nation's (1,258.4 against 1,043.8). The SMR says that the whole of that excess is accounted for by its age structure: for a population of its ages, Maine recorded almost exactly the deaths the national rates predict.
+**Example (what an SMR of 1 does not show).** Maine's SMR is 1.0004, and its exact interval contains 1, but that does not show that Maine's death rates matched the nation's at every age. Here is what the SMR does say. Maine's crude death rate was 21% above the nation's (1,258.4 against 1,043.8). The SMR says that the whole of that excess is accounted for by its age structure: for a population of its ages, Maine recorded almost exactly the deaths the national rates predict.
 
 But the SMR is an average of Maine's age-specific ratios $r_i/R_i$, weighted by its expected deaths, and three quarters of those fall at ages 65 and over. A ratio above 1 at some ages can offset one below 1 at others. Nor does an interval that contains 1 show that the true ratio is 1. It shows only that random variation cannot tell it from 1, at a precision of about 1.5% either way.
 
-The CMF averages the same ratios with different weights. Its weights are the deaths the 2000 standard population would have at the national rates ($w_i R_i$ in place of $n_i R_i$), and it puts Maine 1.1% above the nation.
+The CMF averages the same ratios with different weights. Its weights are the deaths the 2000 standard population would have at the national rates ($w_i R_i$ in place of $n_i R_i$), by the same algebra as for the SMR:
+
+$$\text{CMF} = \frac{\sum_i w_i r_i}{\sum_i w_i R_i} = \frac{\sum_i (w_i R_i)\,(r_i/R_i)}{\sum_i w_i R_i}.$$
+
+It puts Maine 1.1% above the nation.
 
 ### A confidence interval for the SMR
 
@@ -302,7 +304,9 @@ Where did the exact intervals in the table come from? The idea is to treat the s
 
 $$\text{SMR}_L = \frac{G^{-1}_{O}(0.025)}{E}, \qquad \text{SMR}_U = \frac{G^{-1}_{O+1}(0.975)}{E}.$$
 
-A simpler approximation uses $\operatorname{SE}(\log \text{SMR}) = 1/\sqrt{O}$ (Breslow and Day, 1987, equation 2.9), giving $\text{SMR} \times e^{\pm 1.96/\sqrt{O}}$. For the states, with thousands of deaths, the two agree to three decimals; for Alaska the log-scale interval is (1.0344, 1.0871). Neither interval for Maine excludes 1. Alaska's, Florida's and Utah's do.
+On the scale of the SMR itself, $E$ is a constant, so $\operatorname{Var}(\text{SMR}) = \operatorname{Var}(O)/E^2$, estimated by $O/E^2$. The standard error is $\sqrt{O}/E = \text{SMR}/\sqrt{O}$, the relative standard error $1/\sqrt{O}$ of a single count.
+
+A simpler approximation than the exact limits uses $\operatorname{SE}(\log \text{SMR}) = 1/\sqrt{O}$ (Breslow and Day, 1987, equation 2.9), giving $\text{SMR} \times e^{\pm 1.96/\sqrt{O}}$. It is the delta-method result of [[rates-in-public-health|Rates in Public Health]] for the log of a Poisson count: $\log \text{SMR} = \log O - \log E$, with $\operatorname{Var}(\log O) \approx 1/O$. For the states, with thousands of deaths, the two agree to three decimals; for Alaska the log-scale interval is (1.0344, 1.0871). Neither interval for Maine excludes 1. Alaska's, Florida's and Utah's do.
 
 For small counts they diverge. Suppose an occupational cohort records 12 deaths from some cause where the standard rates predict 7.5. The SMR is 1.60. The exact interval is (0.827, 2.795) and the log-scale interval (0.909, 2.817), with the lower limit too high. Breslow and Day (1987, Example 2.8) find the same weakness in the log-scale lower limit. The exact one-sided probability of 12 or more deaths when 7.5 are expected is 0.0792. Doubling it, the two-sided exact test of $\text{SMR} = 1$ gives $p = 0.158$, consistent with the exact interval's inclusion of 1.
 
@@ -310,7 +314,11 @@ For small counts they diverge. Suppose an occupational cohort records 12 deaths 
 
 An SMR compares one population with the standard. Is it safe to compare two populations' SMRs with each other? Less so. Each SMR weights the age-specific ratios by its own population's expected deaths. An older population's SMR is dominated by the ratios at old ages, and a younger one's by those at younger ages.
 
-Breslow and Day (1987, §2.3, Table 2.13) give an example, after Kilpatrick (1963), in which one cohort has the higher death rate at every age and yet the lower SMR. They quote Kilpatrick: "the ratio of two CMFs is a CMF but the ratio of two SMRs is not an SMR". Ratios of directly standardized rates are always weighted averages of the age-specific rate ratios, and so never show this reversal.
+Breslow and Day (1987, §2.3, Table 2.13) give an example, after Kilpatrick (1963), in which one cohort has the higher death rate at every age and yet the lower SMR. They quote Kilpatrick: "the ratio of two CMFs is a CMF but the ratio of two SMRs is not an SMR". Ratios of directly standardized rates are always weighted averages of the age-specific rate ratios, and so never show this reversal. For two populations A and B with positive rates, standardized to the same weights,
+
+$$\frac{\text{DSR}_A}{\text{DSR}_B} = \frac{\sum_i w_i r_{Ai}}{\sum_i w_i r_{Bi}} = \frac{\sum_i (w_i r_{Bi})\,(r_{Ai}/r_{Bi})}{\sum_i w_i r_{Bi}},$$
+
+an average of the ratios $r_{Ai}/r_{Bi}$ with the nonnegative weights $w_i r_{Bi}$. An average lies between the smallest and the largest of the values averaged, so if A's rate is the higher at every age, every ratio exceeds 1 and so does the ratio of the adjusted rates. For 2013 against 2007, the eleven ratios run from 0.823 to 0.992 and their weighted average is the adjusted ratio, 0.944.
 
 Back to the four states. For Maine and Alaska, the ratio of the SMRs is $1.0004/1.0604 = 0.943$, and the ratio of the published adjusted rates is $889.4/931.0 = 0.955$. For Florida and Utah, the two ratios are 1.033 and 1.021. Both measures agree that Alaska's mortality exceeded Maine's once age is taken into account, the reverse of the crude rates' ratio of 1.485. Both put Florida slightly above Utah.
 
@@ -338,11 +346,75 @@ Age is the usual adjustment variable because it is the strongest influence on mo
 | Standardized mortality ratio | $\text{SMR} = O/E$; exact limits $G^{-1}_{O}(0.025)/E$ and $G^{-1}_{O+1}(0.975)/E$ |
 | Indirectly standardized rate | $\text{ISR} = \text{SMR} \times R_s$ |
 
-## Corrections to the course notes
+## Worked problems
 
-The unit's notes warn that an inappropriate standard population can bias the adjusted rate. Stated more precisely, no standard is correct or incorrect. An adjusted rate is a relative index whose level always depends on the standard. Comparisons between adjusted rates depend on it only when the age-specific rates do not move in proportion, as the 2010 to 2019 example shows.
+These four problems are posed on the article's own data: the simulated population of 5,000, the U.S. deaths of 2007 and 2013, and a small cohort of our own construction. The script named under "In Python" checks every number.
 
-The notes' observation that indirect standardization suits small populations, and that its adjusted rates are not directly comparable between populations, agrees with Breslow and Day (1987). The notes' formulas agree with this article's. These include the variance of the directly standardized rate and the variance $O/E^2$ of the SMR, which is $\text{SMR}^2/O$, the square of the standard error above. The course's formula sheets do not cover this unit.
+**Problem 1 (an adjusted rate and its two intervals, in full).** *The simulated population of 5,000 with Alaska's age structure had 28 deaths in one year, distributed by age as in the table. Compute its crude rate, its rate adjusted to the 2000 standard, the standard error, and the normal and gamma 95% intervals.*
+
+*Solution.* The crude rate is $28/5{,}000 = 560.0$ per 100,000. The adjusted rate is 607.1, with standard error 120.9, normal interval (370.3, 844.0) and gamma interval (393.8, 909.2). The steps:
+
+| Age | $n_i$ | $d_i$ | $r_i$ per 100,000 | $w_i$ | $w_i r_i$ | $w_i^2 d_i/n_i^2$ |
+|---|---|---|---|---|---|---|
+| Under 1 | 63.0 | 0 | 0.0 | 0.013818 | 0.00 | 0.0 |
+| 1–4 | 265.3 | 0 | 0.0 | 0.055316 | 0.00 | 0.0 |
+| 5–14 | 698.6 | 0 | 0.0 | 0.145563 | 0.00 | 0.0 |
+| 15–24 | 653.7 | 0 | 0.0 | 0.138646 | 0.00 | 0.0 |
+| 25–34 | 774.9 | 1 | 129.0 | 0.135575 | 17.50 | 306.1 |
+| 35–44 | 693.7 | 1 | 144.1 | 0.162614 | 23.44 | 549.4 |
+| 45–54 | 567.5 | 3 | 528.6 | 0.134835 | 71.27 | 1,693.3 |
+| 55–64 | 616.8 | 6 | 972.8 | 0.087249 | 84.88 | 1,200.7 |
+| 65–74 | 453.3 | 6 | 1,323.6 | 0.066035 | 87.40 | 1,273.2 |
+| 75–84 | 167.2 | 7 | 4,186.9 | 0.044841 | 187.74 | 5,035.3 |
+| 85 and over | 46.0 | 4 | 8,699.0 | 0.015509 | 134.91 | 4,550.1 |
+| Sum | 5,000 | 28 | | 1 | 607.1 | 14,608.3 |
+
+The group sizes $n_i$ are Alaska's age shares times 5,000, so they are not whole numbers. The last column is in units of (deaths per 100,000) squared.
+
+- **Adjusted rate.** $x = \sum_i w_i r_i = 607.1$ per 100,000. It is above the crude rate because the 2000 standard is older than Alaska's population.
+- **Standard error.** $v = \sum_i w_i^2 d_i/n_i^2 = 14{,}608.3$, so $\operatorname{SE} = \sqrt{14{,}608.3} = 120.9$. Two age groups, 75 to 84 and 85 and over, supply 66% of the variance from 11 of the 28 deaths.
+- **Normal interval.** $607.1 \pm 1.96 \times 120.9 = (370.3,\ 844.0)$.
+- **Gamma interval, lower limit.** The shape is $x^2/v = 607.1^2/14{,}608.3 = 25.2$, the effective number of deaths, and the scale is $v/x = 24.06$. The 2.5th percentile of the gamma distribution with shape 25.2 is 16.37, so $L = 24.06 \times 16.37 = 393.8$.
+- **Gamma interval, upper limit.** The largest $w_i/n_i$ is in the oldest group: $k = 0.015509/46.0$ per person, or 33.73 per 100,000. Then $x + k = 640.9$ and $v + k^2 = 14{,}608.3 + 1{,}137.5 = 15{,}745.8$. The shape is $640.9^2/15{,}745.8 = 26.1$ and the scale $15{,}745.8/640.9 = 24.57$. The 97.5th percentile of the gamma distribution with shape 26.1 is 37.01, so $U = 24.57 \times 37.01 = 909.2$.
+
+(The products use unrounded values, so the last digit can differ from a recomputation with the rounded ones shown.) The true adjusted rate behind the simulation, 715.25, lies inside both intervals. The gamma interval is the one whose coverage held in the simulation, and it reaches 65 per 100,000 further up than the normal interval.
+
+**Problem 2 (the same population by indirect standardization).** *For the same 5,000 people, use the U.S. 2019 age-specific rates as the standard. Find the expected deaths, the SMR with its exact interval, the indirectly standardized rate, and the comparative mortality figure.*
+
+*Solution.* The expected deaths by age are the simulation's own expected counts,
+
+$$0.35,\ 0.06,\ 0.09,\ 0.46,\ 1.00,\ 1.38,\ 2.23,\ 5.45,\ 8.00,\ 7.20,\ 6.08,$$
+
+which sum to $E = 32.30$. With $O = 28$ observed,
+
+$$\text{SMR} = \frac{28}{32.30} = 0.867.$$
+
+The exact 95% limits for a count of 28 are $G^{-1}_{28}(0.025) = 18.606$ and $G^{-1}_{29}(0.975) = 40.468$, so the interval for the SMR is $(18.606/32.30,\ 40.468/32.30) = (0.576,\ 1.253)$. It contains 1, as it should: the population was simulated with exactly the standard rates, so its true SMR is 1. The log-scale interval, $0.867 \times e^{\pm 1.96/\sqrt{28}} = (0.599,\ 1.256)$, has a lower limit that is too high, the weakness seen in the cohort example.
+
+The indirectly standardized rate is $0.867 \times 869.7 = 754.0$ per 100,000, on the scale of the 2019 U.S. crude rate. The comparative mortality figure is the ratio of the adjusted rates, $607.1/715.25 = 0.849$. The SMR and the CMF agree on the direction and roughly on the size, 13% and 15% below the standard. They differ because they weight the same age-specific ratios differently. The SMR treats the 28 deaths as a single count, where the adjusted rate has an effective count of 25.2.
+
+**Problem 3 (how much of the rise in the crude rate was aging).** *Between 2007 and 2013 the U.S. crude death rate, computed from deaths of known age, rose from 804.5 to 821.5 per 100,000. Split the change into a part due to the change in age-specific rates and a part due to the change in age structure.*
+
+*Solution.* Falling rates lowered the crude rate by about 43 to 46 per 100,000, and aging raised it by about 60 to 63; the net change is $+16.9$. The split uses the rows of the table of standards that apply one year's population to both years. Write $C(r, n)$ for the crude rate that rates $r$ would give in a population with age structure $n$. Then for any intermediate combination,
+
+$$C(r_{13}, n_{13}) - C(r_{07}, n_{07}) = \underbrace{\big[C(r_{13}, n_{07}) - C(r_{07}, n_{07})\big]}_{\text{rates change, ages fixed}} + \underbrace{\big[C(r_{13}, n_{13}) - C(r_{13}, n_{07})\big]}_{\text{ages change, rates fixed}},$$
+
+an identity, since the middle terms cancel.
+
+- With the 2007 population as the fixed structure: the 2013 rates would have given $C(r_{13}, n_{07}) = 761.13$. The rate effect is $761.13 - 804.54 = -43.40$, and the age effect is $821.46 - 761.13 = +60.32$.
+- With the 2013 population as the fixed structure instead: the 2007 rates would have given $C(r_{07}, n_{13}) = 867.81$. The age effect is $867.81 - 804.54 = +63.28$, and the rate effect is $821.46 - 867.81 = -46.36$.
+
+Each pair sums to the change of $+16.92$ (to rounding). The two splits differ by about 3 per 100,000 because each effect depends on the level at which the other is held. Both say the same thing. Had the age structure stayed as it was in 2007, the crude rate would have fallen by 5.4%, close to the 5.6% fall of the rate adjusted to the 2000 standard. The aging of the population added about 60 per 100,000, more than enough to turn that fall into a rise.
+
+**Problem 4 (a small cohort).** *In a cohort of workers, 3 deaths from a cause are observed where the standard rates predict 1.2. Find the SMR, test whether it differs from 1, and give the exact 95% interval.*
+
+*Solution.* The SMR is $3/1.2 = 2.50$, but neither the test nor the interval excludes 1. Under the hypothesis that the cohort's rates are the standard rates, the count is Poisson with mean 1.2. The probabilities of 0, 1 and 2 deaths are
+
+$$e^{-1.2} = 0.3012, \qquad 1.2\,e^{-1.2} = 0.3614, \qquad \frac{1.2^2}{2}\,e^{-1.2} = 0.2169,$$
+
+so $P(D \ge 3) = 1 - 0.3012 - 0.3614 - 0.2169 = 0.1205$. Doubled, the two-sided p-value is 0.241. The exact limits for a count of 3 are $G^{-1}_{3}(0.025) = 0.619$ and $G^{-1}_{4}(0.975) = 8.767$, so the interval for the SMR is $(0.619/1.2,\ 8.767/1.2) = (0.52,\ 7.31)$.
+
+Three deaths against 1.2 expected is two and a half times the expectation, and it is still an outcome that the standard rates produce about one time in eight. The log-scale interval, $2.50 \times e^{\pm 1.96/\sqrt{3}} = (0.81,\ 7.75)$, should not be used at a count this small: its lower limit is more than half again the exact one.
 
 ## What we have learned
 
