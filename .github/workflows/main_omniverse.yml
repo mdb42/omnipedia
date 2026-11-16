@@ -98,6 +98,9 @@ jobs:
           assert not heavy
           "
 
+      - name: Response tests (compression, security headers, integrity hashes, static cache headers, error pages)
+        run: python tools/test_responses.py
+
       - name: Crawler tests (robots.txt rules, sitemap.xml complete and valid, llms.txt, bulk export built locally, never uploaded)
         run: python tools/test_crawlers.py
 

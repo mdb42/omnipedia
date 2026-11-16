@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} · omnipedia.tech{% endblock %}
+
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block content %}
+<div class="container search-page">
+    <div class="page-header">
+        <h1>{{ title }}</h1>
+        <p>{{ message }}</p>
+    </div>
+    <form class="search-form search-form-large" action="{{ url_for('search') }}" method="get" role="search">
+        <input class="search-input" type="search" name="q" value="{{ q }}" placeholder="Search the site"
+               aria-label="Search the site" autocomplete="off">
+        <button class="search-button" type="submit">Search</button>
+    </form>
+    <p>Or start from <a href="{{ url_for('academics') }}">Academics</a>,
+        the <a href="{{ url_for('library') }}">Library</a> or the <a href="{{ url_for('index') }}">home page</a>.</p>
+</div>
+{% endblock %}

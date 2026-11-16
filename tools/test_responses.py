@@ -1,0 +1,167 @@
+"""Tests for app/responses.py: compression, security headers, static cache headers, error pages, and the
+integrity hashes on the CDN files in base.html.
+
+    python tools/test_responses.py
+"""
+import gzip
+import os
+import re
+import sys
+import unittest
+import warnings
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+os.environ.setdefault('HOME_STATS_WAREHOUSE', '0')
+
+from app import app, responses  # noqa: E402
+
+
+
+@app.route('/_test/boom')   # registered before the first request; exists only in this test process
+def _boom():
+    raise RuntimeError('boom')
+
+
+client = app.test_client()
+GZIP = {'Accept-Encoding': 'gzip, deflate, br'}
+
+
+class Compression(unittest.TestCase):
+    def test_pages_are_compressed_when_accepted(self):
+        plain = client.get('/wiki/pagerank')
+        packed = client.get('/wiki/pagerank', headers=GZIP)
+        self.assertEqual(packed.status_code, 200)
+        self.assertNotIn('Content-Encoding', plain.headers)
+        self.assertEqual(packed.headers['Content-Encoding'], 'gzip')
+        self.assertEqual(gzip.decompress(packed.data), plain.data)
+        self.assertLess(len(packed.data), len(plain.data) / 2)
+        self.assertEqual(int(packed.headers['Content-Length']), len(packed.data))
+        for r in (plain, packed):
+            self.assertIn('Accept-Encoding', r.headers['Vary'])
+
+    def test_other_text_types(self):
+        for path in ('/api/page/pagerank', '/bibliography.bib', '/sitemap.xml', '/static/css/style.css',
+                     '/static/js/search-core.js'):
+            plain, packed = client.get(path), client.get(path, headers=GZIP)
+            self.assertEqual(packed.headers.get('Content-Encoding'), 'gzip', path)
+            self.assertEqual(gzip.decompress(packed.data), plain.data, path)
+
+    def test_refused_or_unsuitable(self):
+        for accept in ('gzip;q=0', 'identity', 'br'):
+            r = client.get('/wiki/pagerank', headers={'Accept-Encoding': accept})
+            self.assertNotIn('Content-Encoding', r.headers, accept)
+        self.assertNotIn('Content-Encoding', client.get('/static/favicon.ico', headers=GZIP).headers)   # not text
+        self.assertNotIn('Content-Encoding', client.get('/api/search', headers=GZIP).headers)           # 400, tiny
+        self.assertNotIn('Content-Encoding', client.get('/research', headers=GZIP).headers)             # redirect
+        self.assertEqual(client.head('/wiki/pagerank', headers=GZIP).data, b'')
+
+    def test_the_search_index_is_not_compressed_twice(self):
+        plain = client.get('/search-index.json')
+        packed = client.get('/search-index.json', headers=GZIP)
+        self.assertEqual(packed.headers['Content-Encoding'], 'gzip')
+        self.assertEqual(gzip.decompress(packed.data), plain.data)
+        self.assertNotIn('Content-Encoding', client.get('/search-index.json', headers={'Accept-Encoding': 'gzip;q=0'}).headers)
+
+    def test_conditional_static_requests_still_answer_304(self):
+        first = client.get('/static/css/style.css', headers=GZIP)
+        again = client.get('/static/css/style.css', headers={**GZIP, 'If-None-Match': first.headers['ETag']})
+        self.assertEqual(again.status_code, 304)
+        self.assertEqual(again.data, b'')
+
+
+class Headers(unittest.TestCase):
+    def test_security_headers_on_every_kind_of_response(self):
+        for path in ('/', '/wiki/pagerank', '/api/search?q=bm25', '/static/css/style.css', '/no-such-page', '/research'):
+            r = client.get(path)
+            for name, value in responses.SECURITY_HEADERS.items():
+                self.assertEqual(r.headers.get(name), value, (path, name))
+
+    def test_policy_allows_what_pages_load(self):
+        csp = dict(part.split(' ', 1) for part in responses.CSP.split('; '))
+        html = ''.join(client.get(p).get_data(as_text=True) for p in
+                       ('/', '/wiki/pagerank', '/wiki/k-means', '/search?q=bm25', '/bibliography', '/academics/eng-684'))
+        for attr, directive in (('script', 'script-src'), ('link', 'style-src'), ('img', 'img-src'), ('iframe', 'frame-src')):
+            for url in re.findall(rf'<{attr}\b[^>]*?(?:src|href)="(https?://[^"]+)"', html):
+                if attr == 'link' and 'stylesheet' not in html[html.find(url) - 40: html.find(url)]:
+                    continue
+                origin = '/'.join(url.split('/')[:3])
+                self.assertIn(origin, csp[directive].split(), (directive, url))
+        self.assertEqual(csp['object-src'], "'none'")
+        self.assertEqual(csp['frame-ancestors'], "'self'")
+        # With blob storage off, no blob origin is named.
+        self.assertNotIn('blob.core', responses.content_security_policy(''))
+
+    def test_hsts_only_over_https(self):
+        self.assertNotIn('Strict-Transport-Security', client.get('/').headers)
+        r = client.get('/', headers={'X-Forwarded-Proto': 'https'})
+        self.assertEqual(r.headers['Strict-Transport-Security'], 'max-age=31536000')
+
+    def test_cdn_files_carry_integrity_hashes(self):
+        html = client.get('/').get_data(as_text=True)
+        tags = re.findall(r'<(?:script|link)\b[^>]*?(?:src|href)="https?://[^"]+"[^>]*>', html)
+        tags = [t for t in tags if 'rel="license"' not in t]
+        self.assertEqual(len(tags), 5, tags)
+        for tag in tags:
+            self.assertRegex(tag, r'integrity="sha384-[A-Za-z0-9+/]{64}"', tag)
+            self.assertIn('crossorigin="anonymous"', tag)
+            self.assertRegex(tag, r'@\d+\.\d+\.\d+/|/\d+\.\d+\.\d+/', 'pinned to an exact version: ' + tag)
+
+
+class StaticCache(unittest.TestCase):
+    def test_versioned_urls_are_immutable(self):
+        html = client.get('/').get_data(as_text=True)
+        urls = re.findall(r'(?:href|src)="(/static/[^"]+)"', html)
+        self.assertGreaterEqual(len(urls), 4, urls)
+        for url in urls:
+            self.assertRegex(url, r'\?v=[0-9a-f]{12}$', url)
+            r = client.get(url.replace('&amp;', '&'))
+            self.assertEqual(r.status_code, 200, url)
+            self.assertEqual(r.headers['Cache-Control'], responses.IMMUTABLE, url)
+
+    def test_unversioned_or_stale_urls_are_revalidated(self):
+        for url in ('/static/css/style.css', '/static/css/style.css?v=000000000000'):
+            r = client.get(url)
+            self.assertEqual(r.status_code, 200)
+            self.assertNotIn('immutable', r.headers.get('Cache-Control', ''), url)
+            self.assertTrue(r.headers.get('ETag'))
+
+    def test_version_follows_the_file(self):
+        self.assertIsNone(responses.static_version('no/such/file.css'))
+        self.assertIsNone(responses.static_version('../routes.py'))
+        self.assertRegex(responses.static_version('css/style.css'), r'^[0-9a-f]{12}$')
+
+
+class ErrorPages(unittest.TestCase):
+    def test_missing_page_uses_the_site_layout(self):
+        for path in ('/no-such-page', '/wiki/no-such-article', '/library/nope', '/academics/xyz-000', '/bibliography/nope'):
+            r = client.get(path)
+            html = r.get_data(as_text=True)
+            self.assertEqual(r.status_code, 404, path)
+            self.assertIn('<h1>Page not found</h1>', html)
+            self.assertIn('class="nav-brand"', html)
+            self.assertIn('noindex', html)
+        html = client.get('/wiki/page-rank_"><script>').get_data(as_text=True)
+        self.assertIn('value="page rank &#34;&gt;&lt;script&gt;"', html)   # offered as a search, escaped
+
+    def test_api_errors_stay_json(self):
+        r = client.get('/api/nothing-here')
+        self.assertEqual(r.status_code, 404)
+        self.assertEqual(r.get_json(), {'error': 'not found'})
+        self.assertEqual(client.get('/api/page/no-such-page').get_json(), {'error': 'no page no-such-page'})
+
+    def test_other_http_errors_pass_through(self):
+        self.assertEqual(client.post('/').status_code, 405)
+
+    def test_unexpected_error_is_a_500_page(self):
+        app.config['PROPAGATE_EXCEPTIONS'] = False
+        r = client.get('/_test/boom')
+        self.assertEqual(r.status_code, 500)
+        self.assertIn('<h1>Something went wrong</h1>', r.get_data(as_text=True))
+        self.assertNotIn('boom', r.get_data(as_text=True))
+
+
+if __name__ == '__main__':
+    warnings.simplefilter('ignore', ResourceWarning)   # the test client leaves unread static files open
+    unittest.main(verbosity=1)
