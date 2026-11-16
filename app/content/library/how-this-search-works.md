@@ -323,5 +323,3 @@ A site of a few hundred pages can build its search from the course's own parts: 
 - Voorhees, E. M. (1999). The TREC-8 question answering track report. In *Proceedings of the Eighth Text REtrieval Conference (TREC-8)*, 77–82.
 
 Code for this page: `tools/experiments/search/how-this-search-works.py` prints every number quoted about the index, and `tools/figures/how-this-search-works.py` draws the figures.
-
-The same tokenizer and stemmer drive the tools that review the site's content: [[how-the-content-analysis-tools-work|How the content analysis tools work]].
