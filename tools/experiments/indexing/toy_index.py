@@ -148,3 +148,94 @@ for p, ds in enumerate(blocks, 1):
         print(f"parser {p} segment {name}: {seg}")
 for name, lo, hi in parts:
     print(f"inverter {name}: {sorted((t, sm[t]) for t in sm if lo <= t[0] <= hi)}")
+
+if __name__ == "__main__":
+    print('\n== Reference pass (Nov 2026)')
+    import math
+
+    # -- examples on the page, pinned
+    assert len(index) == 16 and len(set(pairs)) == 22 and len(pairs) == 22
+    assert (len(vpairs), len(set(vpairs))) == (22, 21)
+    assert sum(1 for t in index if len(index[t]) == 1) == 12
+
+    def probes(sorted_terms, q):
+        """Positions inspected by the binary search above, and the position found (or None)."""
+        lo_, hi_, seen = 0, len(sorted_terms) - 1, []
+        while lo_ <= hi_:
+            mid_ = (lo_ + hi_) // 2
+            seen.append(mid_)
+            if sorted_terms[mid_] == q:
+                return seen, mid_
+            if sorted_terms[mid_] < q:
+                lo_ = mid_ + 1
+            else:
+                hi_ = mid_ - 1
+        return seen, None
+
+    assert probes(terms, "warm") == ([7, 11, 13], 13)
+    assert probes(terms, "ocean") == ([7, 11, 9, 8], None)
+    # the bound floor(log2 M) + 1 on probes, checked for every dictionary size up to 2,000
+    for m in range(1, 2001):
+        words = list(range(m))
+        worst = max(len(probes(words, q)[0]) for q in list(words) + [-1, m, 0.5])
+        assert worst == math.floor(math.log2(m)) + 1, m
+    worst16 = max(len(probes(terms, q)[0]) for q in terms)
+    print("most probes for a term among the 16:", worst16, "; bounds for 16, 29,187 and 400,000 terms:",
+          [math.floor(math.log2(m)) + 1 for m in (16, 29187, 400000)])
+    assert worst16 == 5 and [math.floor(math.log2(m)) + 1 for m in (16, 29187, 400000)] == [5, 15, 19]
+
+    print("\n-- Worked problems")
+
+    def build(docs):
+        ix = {}
+        for d, text in docs.items():
+            for w in text.split():
+                ix.setdefault(w, set()).add(d)
+        return {t: sorted(ix[t]) for t in sorted(ix)}
+
+    # Exercise 1.1 of the course text
+    ex11 = build({1: "new home sales top forecasts", 2: "home sales rise in july",
+                  3: "increase in home sales in july", 4: "july new home sales rise"})
+    print("Exercise 1.1:", ex11)
+    assert ex11 == {"forecasts": [1], "home": [1, 2, 3, 4], "in": [2, 3], "increase": [3], "july": [2, 3, 4],
+                    "new": [1, 4], "rise": [2, 4], "sales": [1, 2, 3, 4], "top": [1]}
+    n_pairs = sum(len(t.split()) for t in ("new home sales top forecasts", "home sales rise in july",
+                                           "increase in home sales in july", "july new home sales rise"))
+    assert (n_pairs, sum(map(len, ex11.values())), len(ex11)) == (21, 20, 9)
+
+    # Exercises 1.2 and 1.3
+    ex12 = build({1: "breakthrough drug for schizophrenia", 2: "new schizophrenia drug",
+                  3: "new approach for treatment of schizophrenia", 4: "new hopes for schizophrenia patients"})
+    print("Exercise 1.2:", ex12)
+    for t, p in ex12.items():
+        print(f"  {t:14s}", " ".join("1" if d in p else "0" for d in (1, 2, 3, 4)))
+    assert ex12 == {"approach": [3], "breakthrough": [1], "drug": [1, 2], "for": [1, 3, 4], "hopes": [4],
+                    "new": [2, 3, 4], "of": [3], "patients": [4], "schizophrenia": [1, 2, 3, 4], "treatment": [3]}
+    ones = sum(map(len, ex12.values()))
+    assert (len(ex12), ones, f"{ones / 40:.0%}") == (10, 18, "45%")
+    a = sorted(set(ex12["schizophrenia"]) & set(ex12["drug"]))
+    b_ = sorted(set(ex12["for"]) - (set(ex12["drug"]) | set(ex12["approach"])))
+    print("Exercise 1.3: a", a, " b", b_)
+    assert a == [1, 2] and b_ == [4]
+
+    # Matrix against postings: sizes and the break-even density
+    Mr, Nr, Pr = 29187, 10788, 725793
+    cells = Mr * Nr
+    print(f"Reuters: {cells:,} cells; matrix {cells / 8 / 1e6:.1f} MB; postings at 4 bytes {Pr * 4 / 1e6:.1f} MB; "
+          f"ratio {cells / 8 / (Pr * 4):.1f}; density {Pr / cells:.4%}; break-even 1/32 = {1 / 32:.3%}")
+    assert cells == 314869356 and f"{cells / 8 / 1e6:.1f}" == "39.4" and f"{Pr * 4 / 1e6:.1f}" == "2.9"
+    assert f"{cells / 8 / (Pr * 4):.1f}" == "13.6" and f"{Pr / cells:.2%}" == "0.23%"
+    toy_cells, toy_ones = len(index) * len(DOCS), len(set(pairs))
+    print(f"Arctic: matrix {toy_cells} bits = {toy_cells // 8} bytes; postings {toy_ones * 4} bytes; density {toy_ones / toy_cells:.1%}")
+    assert (toy_cells // 8, toy_ones * 4, f"{toy_ones / toy_cells:.1%}") == (8, 88, "34.4%")
+    assert f"{5e11 / 8 / 1e9:.1f}" == "62.5" and 1e9 * 4 / 1e9 == 4.0 and 1e9 / 5e11 == 0.002
+
+    # Binary search traces
+    for q in ("field", "winter", "zebra"):
+        seen, found = probes(terms, q)
+        print(f"binary search for {q!r}: probes {[(i, terms[i]) for i in seen]} -> {found}")
+    assert probes(terms, "field") == ([7, 3, 5, 4], 4)
+    assert probes(terms, "winter") == ([7, 11, 13, 14, 15], 15)
+    assert probes(terms, "zebra") == ([7, 11, 13, 14, 15], None)
+    prefix = [t for t in terms if t.startswith("sea")]
+    assert prefix == ["sea", "seabird"] and terms.index("sea") == 10

@@ -130,8 +130,80 @@ def expansion():
         print(f'  {q:8s} expansion -> {sorted(exp)}   case-folded classes -> {sorted(folded[q.lower()])}')
 
 
+def fold(t):
+    """The article's rule sequence: NFKD, drop combining marks, case-fold, delete periods and apostrophes."""
+    t = ''.join(c for c in unicodedata.normalize('NFKD', t) if not unicodedata.combining(c))
+    return t.casefold().replace('.', '').replace("'", '')
+
+
+def reference_pass(sizes):
+    print('\n== Reference pass (Nov 2026)')
+    # -- numbers on the page, pinned
+    assert [n for _, n in sizes] == SIZES, [n for _, n in sizes]
+    assert f'{1 - sizes[2][1] / sizes[0][1]:.1%}' == '17.7%'
+    # the collection's one non-ASCII character
+    from nltk.corpus import reuters
+    odd = [(f, t) for f in reuters.fileids() for t in tokens(reuters.raw(f)) if any(ord(ch) > 127 for ch in t)]
+    print('tokens with a non-ASCII character:', odd)
+    assert odd == [('test/17980', 'growth.üside')]
+    assert unicodedata.normalize('NFKC', 'growth.üside') == 'growth.üside'
+    # Table 5.1 of the course text (Reuters-RCV1), "no numbers" to "case folding"
+    print(f'RCV1 case folding: terms -{1 - 391523 / 473723:.1%}, nonpositional postings -{1 - 96969056 / 100680242:.1%}')
+    assert f'{1 - 391523 / 473723:.1%}' == '17.4%' and f'{1 - 96969056 / 100680242:.1%}' == '3.7%'
+
+    print('\n-- Worked problems')
+    # 1. Exercise 2.2 of the course text
+    from tokenizers import t_alnum, t_nltk, t_uax29
+    words = ["'Cos", "Shi'ite", "cont'd", "Hawai'i", "O'Rourke"]
+    for w in words:
+        print(f'  {w:10s} fold -> {fold(w):9s} site {t_alnum(w)}  UAX #29 {t_uax29(w)}  NLTK {t_nltk(w)}')
+    assert [fold(w) for w in words] == ['cos', 'shiite', 'contd', 'hawaii', 'orourke']
+    assert [t_alnum(w) for w in words] == EX22_SITE, [t_alnum(w) for w in words]
+    assert [t_uax29(w) for w in words] == EX22_UAX, [t_uax29(w) for w in words]
+    assert [t_nltk(w) for w in words] == EX22_NLTK, [t_nltk(w) for w in words]
+
+    # 2. the expansion table extended with the all-capital form
+    docs = {1: 'Windows crashed again', 2: 'clean the windows', 3: 'a window seat',
+            4: 'WINDOWS update failed', 5: 'the window of opportunity'}
+    index = collections.defaultdict(set)
+    for d, text in docs.items():
+        for t in text.split():
+            index[t].add(d)
+    table = {'window': ['window', 'windows'], 'windows': ['Windows', 'windows', 'window', 'WINDOWS'],
+             'Windows': ['Windows', 'WINDOWS']}
+    got = {q: sorted(set().union(*(index[t] for t in terms))) for q, terms in table.items()}
+    lists = {q: len(terms) for q, terms in table.items()}
+    print('  extended table:', got, ' postings lists read per query:', lists)
+    assert got == {'window': [2, 3, 5], 'windows': [1, 2, 3, 4, 5], 'Windows': [1, 4]}
+    assert sorted(index['WINDOWS']) == [4] and lists == {'window': 2, 'windows': 4, 'Windows': 2}
+
+    # 3. one word, four stored forms
+    forms = ['ﬁancé', 'ﬁancé', 'FIANCÉ', 'fiance']
+    for s in forms:
+        row = {f: len(unicodedata.normalize(f, s)) for f in ('NFC', 'NFD', 'NFKC', 'NFKD')}
+        print(f'  {s!r}: stored {len(s)}  {row}  lower {s.lower()!r}  casefold {s.casefold()!r}  fold {fold(s)!r}')
+    lens = [[len(s)] + [len(unicodedata.normalize(f, s)) for f in ('NFC', 'NFD', 'NFKC', 'NFKD')] for s in forms]
+    assert lens == [[5, 5, 6, 6, 7], [6, 5, 6, 6, 7], [6, 6, 7, 6, 7], [6, 6, 6, 6, 6]], lens
+    assert {fold(s) for s in forms} == {'fiance'}
+    assert len({s.lower() for s in forms}) == 4 and len({s.casefold() for s in forms}) == 3
+    assert len({unicodedata.normalize('NFKC', s).casefold() for s in forms}) == 2
+
+    # 4. nine types through two rules
+    types = ['U.S.A.', 'USA', 'usa', 'U.S', 'us', 'US', "it's", 'its', 'Its']
+    step1 = sorted({t.casefold() for t in types})
+    step2 = sorted({fold(t) for t in types})
+    print(f'  {len(types)} types -> case folding {len(step1)} {step1} -> periods and apostrophes deleted {len(step2)} {step2}')
+    assert step1 == ["it's", 'its', 'u.s', 'u.s.a.', 'us', 'usa'] and step2 == ['its', 'us', 'usa']
+
+
+SIZES = [60203, 60203, 49530, 49530, 46513, 37896]     # the six bars of the article's figure
+EX22_SITE = [['cos'], ['shi', 'ite'], ['cont', 'd'], ['hawai', 'i'], ['o', 'rourke']]
+EX22_UAX = [['Cos'], ["Shi'ite"], ["cont'd"], ["Hawai'i"], ["O'Rourke"]]
+EX22_NLTK = [["'Cos"], ["Shi'ite"], ['cont', "'d"], ['Hawai', "'", 'i'], ["O'Rourke"]]
+
+
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
     unicode_forms()
     expansion()
-    reuters_vocab()
+    reference_pass(reuters_vocab())
