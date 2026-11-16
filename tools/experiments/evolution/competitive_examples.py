@@ -138,8 +138,51 @@ def part4():
           f"(solve x*{a} + (1-x)*{b} = x*{c} + (1-x)*{d})")
 
 
+def reference_pass():
+    print('\n== Reference pass (Nov 2026)')
+    # 0-1 principle on the 4-input network: a comparator commutes with a threshold, so the
+    # network applied to a thresholded input gives the thresholded output
+    net = [(0, 1), (2, 3), (0, 2), (1, 3), (1, 2)]
+    for perm in permutations(range(1, 5)):
+        out = apply(net, list(perm))
+        for y in range(0, 5):
+            g = lambda v: 1 if v > y else 0
+            assert list(apply(net, [g(v) for v in perm])) == [g(v) for v in out]
+    short = net[:-1]
+    fails = ["".join(map(str, b)) for b in product((0, 1), repeat=4)
+             if list(apply(short, list(b))) != sorted(b)]
+    assert fails == ["0101", "0110", "1001", "1010"]
+    assert all("".join(map(str, apply(short, [int(ch) for ch in b]))) == "0101" for b in fails)
+    bad = [p for p in permutations(range(1, 5)) if list(apply(short, list(p))) != [1, 2, 3, 4]]
+    assert len(bad) == 16 and all(list(apply(short, list(p))) == [1, 3, 2, 4] for p in bad)
+    print("  thresholding commutes with the network on all 24 permutations; the shortened "
+          "network fails", fails)
+    # tit for tat against always defect, five rounds
+    p1, p2, h1, h2 = game("TFT", "ALLD", 5)
+    assert ("".join(h1), "".join(h2), p1, p2) == ("CDDDD", "DDDDD", 4, 9)
+    assert p1 == 0 + 4 * 1 and p2 == 5 + 4 * 1
+    # break-even share of TFT: 453x + 150(1 - x) > 155x + 151(1 - x)  <=>  299x > 1
+    a, b = game("TFT", "TFT")[0], game("TFT", "ALLD")[0]
+    c, d = game("ALLD", "TFT")[0], game("ALLD", "ALLD")[0]
+    assert (a, b, c, d) == (453, 150, 155, 151)
+    assert (a - b, c - d) == (303, 4) and (a - b) - (c - d) == 299
+    x = Fraction(d - b, (a - b) - (c - d))
+    assert x == Fraction(1, 299) and round(float(x), 4) == 0.0033
+    for share in (Fraction(1, 300), Fraction(1, 298)):
+        tft = a * share + b * (1 - share)
+        alld = c * share + d * (1 - share)
+        assert (tft > alld) == (share > x)
+    print(f"  TFT v ALLD over 5 rounds: {p1} against {p2}; TFT outscores ALLD above a share of {x}")
+    # Sims's score: f1 + f2 = 2 for any distances
+    for d1, d2 in ((1.0, 3.0), (0.5, 0.5), (2.0, 0.1)):
+        f1 = 1 + (d2 - d1) / (d1 + d2)
+        f2 = 1 + (d1 - d2) / (d1 + d2)
+        assert abs(f1 + f2 - 2) < 1e-12 and 0 <= f1 <= 2
+
+
 if __name__ == "__main__":
     part1()
     part2()
     part3()
     part4()
+    reference_pass()

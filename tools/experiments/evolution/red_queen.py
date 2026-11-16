@@ -315,6 +315,83 @@ def part2(png):
         save_png(seed0)
 
 
+def reference_pass():
+    print('\n== Reference pass (Nov 2026)')
+    a, b, c, d = ALPHA, BETA, GAMMA, DELTA
+    xs, ys = c / d, a / b
+    # equilibrium, and V convex with its minimum there
+    assert np.allclose(lv_rhs((xs, ys)), 0) and (xs, ys) == (20.0, 10.0)
+    v0 = lv_invariant(xs, ys)
+    rng = np.random.default_rng(0)
+    for x, y in rng.uniform(0.5, 80, size=(1000, 2)):
+        assert lv_invariant(x, y) > v0 or (abs(x - xs) < 1e-9 and abs(y - ys) < 1e-9)
+        # dV/dt = (delta - gamma/x) dx/dt + (beta - alpha/y) dy/dt = 0
+        dx, dy = lv_rhs((x, y))
+        assert abs((d - c / x) * dx + (b - a / y) * dy) < 1e-9
+    # linearization: du/dt = -(beta gamma / delta) v, dv/dt = (alpha delta / beta) u,
+    # so u'' = -alpha gamma u; compare with a finite-difference Jacobian
+    h = 1e-6
+    J = np.column_stack([(lv_rhs((xs + h, ys)) - lv_rhs((xs - h, ys))) / (2 * h),
+                         (lv_rhs((xs, ys + h)) - lv_rhs((xs, ys - h))) / (2 * h)])
+    assert np.allclose(J, [[0, -b * c / d], [a * d / b, 0]], atol=1e-6)
+    assert abs((-b * c / d) * (a * d / b) + a * c) < 1e-12
+    eig = np.linalg.eigvals(J)
+    assert np.allclose(sorted(abs(eig.imag)), [math.sqrt(a * c)] * 2, atol=1e-6)
+    period = 2 * math.pi / math.sqrt(a * c)
+    assert round(period, 3) == 5.130 and round(period / 4, 2) == 1.28
+    print(f"  linearization: frequency sqrt(alpha gamma) = {math.sqrt(a * c):.4f}, period {period:.3f}, "
+          f"quarter period {period / 4:.2f}")
+    # prey self-limitation, alpha x (1 - x/K): V falls at the rate (alpha delta / K)(x - x*)^2
+    # and the orbit from (10, 5) ends at the new equilibrium
+    K = 100.0
+    yk = (a / b) * (1 - xs / K)
+    assert (xs, round(yk, 12)) == (20.0, 8.0)
+
+    def rhs(s):
+        x, y = s
+        return np.array([a * x * (1 - x / K) - b * x * y, d * x * y - c * y])
+
+    def vk(x, y):
+        return d * (x - xs * math.log(x)) + b * (y - yk * math.log(y))
+
+    assert abs(d * (7.0 - xs * math.log(7.0)) + b * (3.0 - ys * math.log(3.0)) - lv_invariant(7.0, 3.0)) < 1e-12
+    for x, y in rng.uniform(0.5, 80, size=(1000, 2)):
+        dx, dy = rhs((x, y))
+        dv = d * (1 - xs / x) * dx + b * (1 - yk / y) * dy
+        assert abs(dv + (a * d / K) * (x - xs) ** 2) < 1e-9
+    s, dt = np.array([10.0, 5.0]), 0.001
+    v_prev = vk(*s)
+    for i in range(int(round(200 / dt))):
+        k1 = rhs(s)
+        k2 = rhs(s + 0.5 * dt * k1)
+        k3 = rhs(s + 0.5 * dt * k2)
+        k4 = rhs(s + dt * k3)
+        s = s + dt / 6.0 * (k1 + 2 * k2 + 2 * k3 + k4)
+        if i % 1000 == 999:
+            v_now = vk(*s)
+            assert v_now <= v_prev + 1e-12
+            v_prev = v_now
+    assert abs(s[0] - xs) < 0.001 and abs(s[1] - yk) < 0.001
+    print(f"  self-limitation, K = {K:g}: equilibrium ({xs:g}, {yk:g}); orbit from (10, 5) at "
+          f"t = 200 is ({s[0]:.6f}, {s[1]:.6f})")
+    # exploitability of a mean strategy m: the largest of m_S - m_P, m_R - m_S, m_P - m_R
+    A = np.array([[0, -1, 1], [1, 0, -1], [-1, 1, 0]], dtype=float)
+    for m in rng.dirichlet(np.ones(3), size=200):
+        assert abs((A @ m).max() - max(m[2] - m[1], m[0] - m[2], m[1] - m[0])) < 1e-12
+    assert abs((A @ np.full(3, 1 / 3)).max()) < 1e-12 and (A @ np.array([1.0, 0, 0])).max() == 1
+    # master fitness in a perfect arms race over G = 300 generations
+    G = 300
+    mf = [(g - (G - 1 - g)) / G for g in range(G)]
+    assert all(abs(mf[g] - (2 * g - G + 1) / G) < 1e-12 for g in range(G))
+    assert round(mf[0], 3) == -0.997 and round(mf[-1], 3) == 0.997
+    assert abs((mf[-1] - mf[0]) - 598 / 300) < 1e-12 and round(598 / 300, 3) == 1.993
+    print(f"  master fitness, perfect arms race: {mf[0]:.3f} to {mf[-1]:.3f}, difference {mf[-1] - mf[0]:.3f}")
+
+
 if __name__ == "__main__":
-    part1()
-    part2("--png" in sys.argv)
+    if "--reference" in sys.argv:        # the hand checks only, without the experiments
+        reference_pass()
+    else:
+        part1()
+        part2("--png" in sys.argv)
+        reference_pass()

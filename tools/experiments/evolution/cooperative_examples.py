@@ -223,8 +223,84 @@ def part4():
             p, q = 0.95 * tournament(p, fa) + 0.05 / 3, 0.95 * tournament(q, fb) + 0.05 / 3
 
 
+def dg_evaluations(n, group_of):
+    """Evaluations used by differential grouping (Omidvar et al. 2014, Algorithm 1) on a
+    function whose variables i and j interact exactly when group_of[i] == group_of[j]:
+    the function is the sum over groups of (sum of the group's variables)^2. Each scan takes
+    the first remaining variable i, evaluates f at two points that differ in x_i, and for
+    every other remaining variable j evaluates two more points with x_j moved; j joins i's
+    group when the two differences differ by more than 1e-3. Returns (evaluations, groups)."""
+    gid = np.asarray(group_of)
+    ngroups = int(gid.max()) + 1
+    count = 0
+
+    def f(x):
+        nonlocal count
+        count += 1
+        return float((np.bincount(gid, weights=x, minlength=ngroups) ** 2).sum())
+
+    dims, groups = list(range(n)), []
+    while dims:
+        i = dims[0]
+        p1 = np.full(n, -1.0)
+        p2 = p1.copy()
+        p2[i] = 1.0
+        d1 = f(p1) - f(p2)
+        group = [i]
+        for j in dims[1:]:
+            q1, q2 = p1.copy(), p2.copy()
+            q1[j] = q2[j] = 0.0
+            d2 = f(q1) - f(q2)
+            if abs(d1 - d2) > 1e-3:
+                group.append(j)
+        groups.append(group)
+        dims = [j for j in dims if j not in set(group)]
+    return count, groups
+
+
+def reference_pass():
+    print('\n== Reference pass (Nov 2026)')
+    # climbing game, uniform partner: the three row averages
+    P = np.array([[11, -30, 0], [-30, 7, 6], [0, 0, 5]], dtype=float)
+    avg = P.mean(axis=1)
+    assert [round(float(a), 2) for a in avg] == [-6.33, -5.67, 1.67]
+    assert int(np.argmax(avg)) == 2 and int(np.argmin(avg)) == 0
+    print("  climbing game, uniform partner: row averages", [round(float(a), 2) for a in avg])
+    # random grouping: P_1, P_2, and five variables together at least once in 50 cycles
+    N, m = 50, 10
+    p1 = 1 - (1 - 1 / m) ** N
+    p2 = p1 - N * (1 / m) * (1 - 1 / m) ** (N - 1)
+    p2_sum = sum(math.comb(N, r) * (1 / m) ** r * (1 - 1 / m) ** (N - r) for r in range(2, N + 1))
+    assert round(p1, 4) == 0.9948 and round(p2, 4) == 0.9662 and abs(p2 - p2_sum) < 1e-12
+    five = 1 - (1 - (1 / m) ** 4) ** N
+    assert abs((1 / m) ** 4 - 1e-4) < 1e-18 and round(100 * five, 1) == 0.5
+    print(f"  random grouping: P_1 = {p1:.4f}, P_2 = {p2:.4f}, five together at least once {five:.4%}")
+    # differential grouping: a scan of a list of r variables costs 2r evaluations
+    n = 1000
+    grouped = 2 * sum(range(50, 1001, 50))
+    separable = 2 * sum(range(1, 1001))
+    assert sum(range(50, 1001, 50)) == 10500 and grouped == 21000
+    assert sum(range(1, 1001)) == 500500 and separable == 1001000
+    c, g = dg_evaluations(n, [i // 50 for i in range(n)])
+    assert c == grouped and len(g) == 20 and all(len(x) == 50 for x in g)
+    c2, g2 = dg_evaluations(n, list(range(n)))
+    assert c2 == separable and len(g2) == n
+    print(f"  differential grouping, 1,000 variables: 20 groups of 50 -> {c} evaluations, "
+          f"fully separable -> {c2}")
+    # the test on the article's two functions, delta = 1
+    fa = lambda a, b: a * a + a * b + b * b
+    assert fa(1, 0) - fa(0, 0) == 1 and fa(1, 1) - fa(0, 1) == 2
+    fb = lambda a, b: a * a + b * b
+    assert fb(1, 0) - fb(0, 0) == 1 and fb(1, 1) - fb(0, 1) == 1
+
+
 if __name__ == "__main__":
-    part1()
-    part2()
-    part3()
-    part4()
+    import sys
+    if "--reference" in sys.argv:        # the hand checks only, without the experiments
+        reference_pass()
+    else:
+        part1()
+        part2()
+        part3()
+        part4()
+        reference_pass()

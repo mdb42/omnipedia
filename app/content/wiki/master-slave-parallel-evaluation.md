@@ -5,7 +5,7 @@ tags: evolutionary computation, parallel computing, genetic algorithms, speedup
 topic: parallel-and-coevolutionary-algorithms
 ---
 
-A genetic algorithm with 64 individuals evaluates each one by running a simulation that takes 20 milliseconds. Selection, crossover and mutation for the whole population take under a millisecond. So one generation costs about 1.3 seconds, nearly all of it spent waiting for fitness values. The 64 evaluations are independent of each other, and a machine with 8 cores could in principle run eight at a time. How much faster can the algorithm get by running them in parallel, and what does it cost?
+A genetic algorithm with 64 individuals evaluates each one by running a simulation that takes 20 milliseconds. Selection, crossover and mutation for the whole population take under a millisecond. So one generation costs about 1.3 seconds, nearly all of it spent waiting for fitness values. The 64 evaluations are independent of each other, and a machine with 8 cores could in principle run eight at a time. How much faster can the algorithm get by running them in parallel, and what does it cost? In the standard model the answer is a speedup of up to about 89, bought with half of every generation spent on communication. On a real 8-core desktop the speedup was 4.6 with eight workers.
 
 This is the idea of **master-slave parallel evaluation**. One process, the master, holds the population and performs selection and variation. The other processes, the slaves or workers, receive individuals, compute their fitness, and send the values back. It is the simplest way to parallelize an evolutionary algorithm and one of the oldest. In many applications it is also the most useful, because the expensive part of the algorithm is usually the fitness function.
 
@@ -29,9 +29,7 @@ Master-slave evaluation, in its synchronous form, is a parallel implementation o
 
 Structured models are different. Dividing the population into islands or placing it on a grid changes which individuals compete and mate. It therefore changes the search itself, whether or not the islands run on separate processors.
 
-**Check your understanding.** A program splits a population of 64 into four islands of 16 and runs all four, one after another, on a single core. Is it a parallel genetic algorithm?
-
-Yes, in the sense that matters for the search: its implementation is sequential, but its model is a structured, parallel one. It sits in the bottom-left cell of the table. Selection on each island sees only 16 individuals, so the run differs from the panmictic algorithm's even though no two evaluations ever happen at once. Moving it onto four processors would change its speed, not its behavior.
+**Example (four islands on one core).** A program that splits a population of 64 into four islands of 16 and runs all four, one after another, on a single core is a parallel genetic algorithm in the sense that matters for the search. Its implementation is sequential, but its model is a structured, parallel one. It sits in the bottom-left cell of the table. Selection on each island sees only 16 individuals, so the run differs from the panmictic algorithm's even though no two evaluations ever happen at once. Moving it onto four processors would change its speed, not its behavior.
 
 ## Synchronous and asynchronous schemes
 
@@ -47,9 +45,7 @@ An **asynchronous** master-slave algorithm removes the barrier, and the master k
 
 The price is that the asynchronous algorithm is a different model. It is steady-state rather than generational. The order in which individuals enter the population depends on how long their evaluations took, and that depends on the hardware, the operating system's scheduling and the other load on the machine. The run is no longer reproducible from the random seed alone.
 
-**Check your understanding.** In [[neuroevolution|neuroevolution]], a larger network takes longer to evaluate. Which networks does the asynchronous scheme tend to favor, before fitness has any say?
-
-Small ones. Individuals that evaluate quickly return first and so reproduce first. Scott and De Jong (2015) analyzed this scheme and found that such a bias toward fast-evaluating individuals exists in some cases. Whether it matters depends on the problem. A bias toward cheap evaluations does little harm where cheap solutions are also good ones. It works against the search where the best solutions are the expensive ones.
+**Example (a bias toward fast evaluations).** In [[neuroevolution|neuroevolution]], where a larger network takes longer to evaluate, the asynchronous scheme tends to favor small networks before fitness has any say. Individuals that evaluate quickly return first and so reproduce first. Scott and De Jong (2015) analyzed this scheme and found that such a bias toward fast-evaluating individuals exists in some cases. Whether it matters depends on the problem. A bias toward cheap evaluations does little harm where cheap solutions are also good ones. It works against the search where the best solutions are the expensive ones.
 
 ## Cantú-Paz's model of the optimal number of slaves
 
@@ -81,17 +77,15 @@ $$P^* = \sqrt{\frac{n\,T_f}{T_c}} = \sqrt{\gamma\, n},$$
 
 and the optimal number of slaves is $S^* = P^* - 1$. The ratio $\gamma$ does most of the work. A cheap fitness function on a slow network has small $\gamma$ and gains little from parallelism. An expensive simulation has large $\gamma$ and can use many processors. The square root matters too: quadrupling the population or the cost of an evaluation only doubles the number of processors worth using.
 
-**Check your understanding.** At the optimal $P^*$, what share of each generation goes to communication?
-
-Exactly half. Substituting $P^*$ back into the two terms of $T_p$ gives $P^* T_c = \sqrt{n\,T_f\,T_c}$ and $n\,T_f / P^* = \sqrt{n\,T_f\,T_c}$, so at the optimum communication and evaluation take the same time. The sequential generation takes $T_s = n\,T_f$, so the best possible speedup is
+**Example (the share of communication at the optimum).** At the optimal $P^*$, exactly half of each generation goes to communication. Substituting $P^*$ back into the two terms of $T_p$ gives $P^* T_c = \sqrt{n\,T_f\,T_c}$ and $n\,T_f / P^* = \sqrt{n\,T_f\,T_c}$, so at the optimum communication and evaluation take the same time. The sequential generation takes $T_s = n\,T_f$, so the best possible speedup is
 
 $$\frac{T_s}{T_p} = \frac{n\,T_f}{2\sqrt{n\,T_f\,T_c}} = \frac{1}{2}\sqrt{\frac{n\,T_f}{T_c}} = \frac{P^*}{2}.$$
 
-The **efficiency**, speedup divided by the number of processors, has a closed form at every $P$. Dividing numerator and denominator of $T_s / (P\,T_p)$ by $n\,T_f$,
+The **efficiency**, speedup divided by the number of processors, has a closed form at every $P$. It is $T_s / (P\,T_p)$, and $P\,T_p = P^2 T_c + n\,T_f$. Dividing numerator and denominator by $n\,T_f$, and using $T_c / (n\,T_f) = 1/(\gamma\,n) = 1/(P^*)^2$,
 
 $$E(P) = \frac{n\,T_f}{P^2 T_c + n\,T_f} = \frac{1}{1 + P^2 / (\gamma\, n)} = \frac{1}{1 + (P/P^*)^2}.$$
 
-Efficiency depends only on how $P$ compares with $P^*$. It is 99% at $P = P^*/10$, 80% at $P^*/2$, and exactly 50% at $P^*$. In other words, at its optimal configuration a master-slave algorithm spends half its time communicating. The optimum minimizes the time per generation, not the cost in processor-hours. A user paying for processors would stop well short of it.
+Efficiency depends only on how $P$ compares with $P^*$. It is $1/1.01 \approx 99\%$ at $P = P^*/10$, $1/1.25 = 80\%$ at $P^*/2$, and exactly 50% at $P^*$. In other words, at its optimal configuration a master-slave algorithm spends half its time communicating. The optimum minimizes the time per generation, not the cost in processor-hours. A user paying for processors would stop well short of it.
 
 Cantú-Paz also derives the condition for parallelism to help at all. The smallest parallel configuration, $P = 2$, is faster than the sequential algorithm when $2\,T_c + n\,T_f/2 < n\,T_f$. Subtracting $n\,T_f/2$ from both sides gives $2\,T_c < n\,T_f / 2$, which is $\gamma > 4/n$. With a population of 64, evaluation must cost more than a sixteenth of a message. He argues too that a more detailed communication cost changes $P^*$ little in most cases. Such a cost would add a bandwidth term proportional to the size of the message to a fixed latency per message, and the latency dominates.
 
@@ -109,9 +103,7 @@ Cantú-Paz also derives the condition for parallelism to help at all. The smalle
 
 At $P = 16$ the prediction is nearly linear: $T_p = 0.64 + 80 = 80.64$ ms, a speedup of $1280 / 80.64 \approx 15.9$. Past the optimum the curve turns over, and 512 processors are slower than 64.
 
-**Check your understanding.** If each evaluation cost 2 ms instead of 20, a tenfold drop, how would the optimum and the best speedup change?
-
-Both fall by a factor of $\sqrt{10} \approx 3.2$, since $P^*$ grows as the square root of $T_f$. With $T_f = 2$ ms, $P^* \approx 57$ and the best speedup is about 28. With $T_f = 0.2$ ms, $P^* \approx 18$ and the best speedup is about 9.
+**Example (a tenfold cheaper evaluation).** If each evaluation cost 2 ms instead of 20, the optimum and the best speedup would both fall by a factor of $\sqrt{10} \approx 3.2$, since $P^*$ grows as the square root of $T_f$ and the best speedup is $P^*/2$. With $T_f = 2$ ms, $P^* \approx 57$ and the best speedup is about 28. With $T_f = 0.2$ ms, $P^* \approx 18$ and the best speedup is about 9.
 
 {{figure: cantu-paz-model.svg | Left: for an evaluation cost of 20 ms, notice that the communication term rises in proportion to the number of processors while the evaluation term falls in inverse proportion; their sum is lowest at 179 processors, where the two terms cross. Right: the predicted speedup for evaluation costs of 20, 2 and 0.2 ms. Each curve follows the ideal line at first, peaks at its optimal processor count with a speedup of half that count, and falls beyond it; a tenfold cheaper evaluation lowers the peak by a factor of about three.}}
 
@@ -123,9 +115,9 @@ The usual form of the argument is short. Let a computation take time $T$ on one 
 
 $$\text{speedup}(P) = \frac{T}{sT + (1 - s)T/P} = \frac{1}{s + (1 - s)/P} \le \frac{1}{s}.$$
 
-**Check your understanding.** With a serial fraction of 5%, the limit is $1/0.05 = 20$. How many processors does it take to reach a speedup of 10, half that limit?
+The bound holds because the term $(1 - s)/P$ in the denominator is positive for every $P$, so the denominator always exceeds $s$.
 
-Only 19, but every gain after that costs more. Setting the speedup to half its limit, $1/(2s)$, requires $s + (1 - s)/P = 2s$, so $P = (1 - s)/s$. With $s = 0.05$ that is 19 processors. The bound itself is reached only as $P \to \infty$. With $s = 0.05$, 16 processors give a speedup of $1/(0.05 + 0.95/16) \approx 9.1$, and no number of processors gives more than 20.
+**Example (half the limit with 19 processors).** With a serial fraction of 5%, the limit is $1/0.05 = 20$, and only 19 processors are needed to reach a speedup of 10, half that limit. Every gain after that costs more. Setting the speedup to half its limit, $1/(2s)$, requires $s + (1 - s)/P = 2s$, so $(1 - s)/P = s$ and $P = (1 - s)/s$. With $s = 0.05$ that is $0.95/0.05 = 19$ processors. The bound itself is reached only as $P \to \infty$. With $s = 0.05$, 16 processors give a speedup of $1/(0.05 + 0.95/16) \approx 9.1$, and no number of processors gives more than 20.
 
 {{figure: amdahl.svg | Amdahl's speedup for serial fractions of 1, 5, 10 and 25 percent, on logarithmic axes. Notice that every curve leaves the ideal line early and flattens toward its limit of one over the serial fraction; with a 5 percent serial part, a thousand processors give a speedup of about 19.6.}}
 
@@ -133,17 +125,15 @@ In a master-slave genetic algorithm, the serial part is everything the master do
 
 ## Measured on a desktop
 
-Both models rest on constants: a fixed $T_f$, a fixed $T_c$, a fixed serial part. How well do they predict a real run?
+Both models rest on constants: a fixed $T_f$, a fixed $T_c$, a fixed serial part. The measurement in this section shows how well they predict a real run: to within about 20% up to four workers, and poorly beyond.
 
 **The setup.** The script `tools/experiments/evolution/master_slave.py` in the site repository runs a genetic algorithm on OneMax: 64 bits, population 64, binary tournament, uniform crossover, and bit-flip mutation at rate 1/64. Its fitness function also performs a fixed number of iterations of a pure-Python arithmetic loop. The number of iterations is calibrated so that one evaluation costs a chosen $T_f$ on one core. The workers are processes from Python's `multiprocessing` module. Each generation, the master sends each worker one batch of $\lceil n/S \rceil$ individuals. Here the master only waits, so the number of workers $S$ plays the role of Cantú-Paz's $P$. The machine has an Intel Core i9-9900K with 8 cores and 16 hardware threads. One other single-threaded job (another experiment) was running during the measurements. Times are the fastest of five repetitions.
 
 **Communication cost.** With $T_f \approx 0$, a parallel generation took between 1.12 ms ($S = 1$) and 1.80 ms ($S = 16$). A least-squares line through the six measurements gives a fixed cost of $T_0 = 1.14$ ms per generation and $T_c = 0.045$ ms per worker. Interprocess communication on one machine is cheap. The fixed cost is not: it exceeds the 0.88 ms the whole sequential generation takes with free evaluations.
 
-**Check your understanding.** Before looking at the table, predict the speedup with a single worker. Should it be 1, more, or less?
+**Example (a single worker).** With a single worker the speedup is less than 1. One worker adds the cost of sending the population to another process and back without dividing any work. The first row of the table below shows it was about 5% slower than the sequential program: 1,353 ms against 1,293, a speedup of 0.96. That row also shows what a fair baseline is. Speedups measured against the parallel program run with one worker, rather than against the best sequential program, look better than they are.
 
-Less. One worker adds the cost of sending the population to another process and back without dividing any work. The first row of the table below shows it was about 5% slower than the sequential program: 1,353 ms against 1,293, a speedup of 0.96. That row also shows what a fair baseline is. Speedups measured against the parallel program run with one worker, rather than against the best sequential program, look better than they are.
-
-**Speedup.** With $T_f = 20.2$ ms, the measured sequential generation took 1,293 ms. The model's prediction, $T_0 + n\,T_f/S + S\,T_c$ with the measured constants, gives $S^* = 170$ and a best speedup of 79:
+**Speedup.** With $T_f = 20.2$ ms, the measured sequential generation took 1,293 ms. The model's prediction is $T_0 + n\,T_f/S + S\,T_c$ with the measured constants. The fixed cost $T_0$ does not depend on $S$, so the derivative is the same as before and the minimum is again at $S^* = \sqrt{n\,T_f / T_c}$. With the constants as rounded here that is $\sqrt{64 \times 20.2 / 0.045} \approx 169.5$, and the script, which keeps the unrounded constants, reports $S^* = 170$. The time there is $T_0 + 2\sqrt{n\,T_f\,T_c} \approx 1.14 + 15.25 = 16.39$ ms, for a best speedup of $1{,}293 / 16.39 \approx 79$:
 
 | Workers $S$ | Measured $T_p$ (ms) | Speedup | Model $T_p$ (ms) | Model speedup | Time per evaluation in a worker (ms) |
 |---|---|---|---|---|---|
@@ -166,7 +156,7 @@ The general lesson is to measure $T_f$ and $T_c$ on the hardware that will run t
 
 ## Uneven evaluation times
 
-The desktop run gave every evaluation the same cost. Real evaluations rarely do, and that is where the synchronous barrier starts to cost time. How much?
+The desktop run gave every evaluation the same cost. Real evaluations rarely do, and that is where the synchronous barrier starts to cost time. This section works out how much, first in a simulation and then on real processes.
 
 ### Where the barrier loses time
 
@@ -183,9 +173,7 @@ The total work is 109.6 ms, so four perfectly busy workers would need 27.4 ms. T
 
 How much the barrier costs depends on two things: how variable the evaluation times are, and how many evaluations each worker performs per generation.
 
-**Check your understanding.** With 8 workers and the same spread of costs, which wastes more time at the barrier: 8 evaluations per generation or 64?
-
-Eight, by a wide margin. With more evaluations per worker, the uneven loads average out before the barrier. Simulating 640 evaluations on 8 workers in the same way, over 30 seeds (medians, interquartile ranges within 0.01 of them):
+**Example (8 evaluations per generation against 64).** With 8 workers and the same spread of costs, 8 evaluations per generation waste far more time at the barrier than 64 do. With more evaluations per worker, the uneven loads average out before the barrier. Simulating 640 evaluations on 8 workers in the same way, over 30 seeds (medians, interquartile ranges within 0.01 of them):
 
 | Evaluations per generation | Spread of $m$ | Synchronous utilization | Asynchronous utilization | Asynchronous time / synchronous time |
 |---|---|---|---|---|
@@ -197,11 +185,11 @@ Eight, by a wide margin. With more evaluations per worker, the uneven loads aver
 | 32 | $[0.1, 1.9]$ | 0.844 | 0.990 | 0.852 |
 | 64 | $[0.1, 1.9]$ | 0.917 | 0.990 | 0.925 |
 
-With equal evaluation times the barrier costs nothing. With one evaluation per worker per generation and costs spread over $[0.1, 1.9]$, the synchronous scheme wastes 41% of the workers' time, because every generation lasts as long as its slowest evaluation. With eight evaluations per worker the waste falls to 8%.
+With equal evaluation times the barrier costs nothing. With one evaluation per worker per generation and costs spread over $[0.1, 1.9]$, the synchronous scheme wastes 41% of the workers' time, because every generation lasts as long as its slowest evaluation. The figure can be checked by hand. The largest of 8 independent draws from a uniform distribution lies, on average, $8/9$ of the way along the interval, so the slowest multiplier averages $0.1 + 1.8 \times 8/9 = 1.7$, while the average multiplier is 1. The workers are then busy for about $1/1.7 \approx 0.59$ of the time, as in the simulation. With eight evaluations per worker the waste falls to 8%.
 
 ### Measured
 
-Does the simulation survive real processes? The third part of `master_slave.py` gives each evaluation a cost of $5\,\text{ms} \times m$, with $m$ drawn uniformly from $[0.1, 1.9]$. It runs 640 evaluations on 8 workers with a population of 16, in two ways:
+The simulation's ratio between the two schemes survives real processes, although both run slower than it predicts. The third part of `master_slave.py` gives each evaluation a cost of $5\,\text{ms} \times m$, with $m$ drawn uniformly from $[0.1, 1.9]$. It runs 640 evaluations on 8 workers with a population of 16, in two ways:
 
 - The synchronous version submits each generation's 16 evaluations together, letting an idle worker take the next waiting task, and waits for all of them.
 - The asynchronous version keeps 8 evaluations in flight. As each finishes, it inserts the result by replacing the worst member if it is better, and submits one new child.
@@ -234,7 +222,7 @@ On graphics processors and other accelerators the picture changes again. When th
 
 Master-slave evaluation is worth using when evaluation dominates the generation time and the evaluations are independent. It requires no change to the algorithm's design. In its synchronous form it keeps every property of the sequential algorithm, including reproducibility. For our 64 individuals at 20 ms each, the model allows a speedup near 89, and the desktop delivered 4.6 with eight workers. The benefit is bounded by the serial work the master does, by the cost of communicating with each slave, and by how the slaves share the hardware. The asynchronous form trades reproducibility and the generational model for higher utilization when evaluation times vary.
 
-Everything here sped up one algorithm without changing it. What if there are more processors than one population can use, or the goal is a different search rather than a faster one? Then the population itself can be divided into subpopulations that evolve apart and trade migrants. That is the subject of the next article, [[island-model-genetic-algorithms|island model genetic algorithms]].
+Everything here sped up one algorithm without changing it. When there are more processors than one population can use, or the goal is a different search rather than a faster one, the population itself can be divided into subpopulations that evolve apart and trade migrants. The next article, [[island-model-genetic-algorithms|island model genetic algorithms]], shows that this changes the search. In its experiment, islands that migrate at moderate intervals find the optimum of a test function in most runs, where one population of the same total size never does.
 
 ## References
 

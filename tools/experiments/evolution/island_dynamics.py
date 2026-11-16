@@ -273,11 +273,91 @@ def part3_4(pool):
     (DATA / "island_curves.json").write_text(json.dumps(curves))
 
 
+def fill_time(n, copies):
+    """Generations of the recursion q -> q^3 until less than half an individual is unfilled."""
+    qv, t = 1 - copies / n, 0
+    while qv >= 1 / (2 * n):
+        qv = qv ** 3
+        t += 1
+    return t
+
+
+def graph_diameter(nodes, neighbours):
+    worst = 0
+    for s in nodes:
+        dist = {s: 0}
+        dq = deque([s])
+        while dq:
+            u = dq.popleft()
+            for v in neighbours(u):
+                if v not in dist:
+                    dist[v] = dist[u] + 1
+                    dq.append(v)
+        worst = max(worst, max(dist.values()))
+    return worst
+
+
+def reference_pass():
+    import math
+    print('\n== Reference pass (Nov 2026)')
+    # takeover time of the recursion against the bound t > log_3(N ln(2N))
+    for n, want, arg, bound in ((256, 7, 1597, 6.71), (32, 5, 133, 4.45)):
+        x = n * math.log(2 * n)
+        b = math.log(x, 3)
+        assert round(x) == arg and round(b, 2) == bound
+        assert abs(b - (math.log(n, 3) + math.log(math.log(2 * n), 3))) < 1e-12
+        assert math.ceil(b) == want == fill_time(n, 1)
+        print(f"  N = {n}: N ln(2N) = {x:.1f}, log_3 = {b:.2f}, recursion fills in {fill_time(n, 1)}")
+    # one, two or three copies arriving in an island of 32
+    fills = [fill_time(32, c) for c in (1, 2, 3)]
+    assert fills == [5, 4, 4]
+    print(f"  island of 32, 1/2/3 copies: filled after {fills} generations")
+    # copies the farthest island receives when the best first reaches it (one per source
+    # that already holds it), and diameter * tau + fill time against the measured medians
+    out = {name: [[i for i in range(M) if j in src[i]] for j in range(M)]
+           for name, src in TOPOLOGIES.items()}
+    measured = {"unidirectional ring": 40, "bidirectional ring": 24, "2 x 4 torus": 19,
+                "hypercube": 19, "fully connected": 10}
+    for name, src in TOPOLOGIES.items():
+        dist = {0: 0}
+        dq = deque([0])
+        while dq:
+            u = dq.popleft()
+            for v in out[name][u]:
+                if v not in dist:
+                    dist[v] = dist[u] + 1
+                    dq.append(v)
+        d = max(dist.values())
+        assert d == diameter(src)
+        far = [i for i in range(M) if dist[i] == d]
+        copies = min(sum(1 for j in src[i] if dist[j] == d - 1) for i in far)
+        pred = d * 5 + fill_time(32, copies)
+        assert pred == measured[name], (name, pred)
+        print(f"  {name:20s} diameter {d}, copies at the farthest island {copies}, "
+              f"predicted takeover {pred} (measured median {measured[name]})")
+    # diameters: k x k torus 2 floor(k/2); hypercube of 2^d islands d
+    for k in range(2, 8):
+        nodes = [(r, c) for r in range(k) for c in range(k)]
+        nb = lambda u, k=k: [((u[0] + 1) % k, u[1]), ((u[0] - 1) % k, u[1]),
+                             (u[0], (u[1] + 1) % k), (u[0], (u[1] - 1) % k)]
+        assert graph_diameter(nodes, nb) == 2 * (k // 2)
+    for d in range(1, 8):
+        assert graph_diameter(range(2 ** d), lambda u, d=d: [u ^ (1 << b) for b in range(d)]) == d
+    print("  torus k x k (k = 2..7) and hypercube (d = 1..7) diameters agree with the formulas")
+    # the deceptive example: nine subfunctions at 0000 (28) and one at 1111 (30)
+    assert 9 * 28 + 30 == 282 and 10 * 28 == 280 and 10 * 30 == 300
+
+
 def main():
+    import sys
+    if "--reference" in sys.argv:        # the hand checks only, without the experiments
+        reference_pass()
+        return
     part1()
     with Pool(os.cpu_count()) as pool:
         part2(pool)
         part3_4(pool)
+    reference_pass()
 
 
 if __name__ == "__main__":
