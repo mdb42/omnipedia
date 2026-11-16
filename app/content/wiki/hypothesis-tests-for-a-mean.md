@@ -56,9 +56,9 @@ where $\Phi$ is the standard normal distribution function. At level $\alpha$ the
 
 The NHANES blood pressure population of [[confidence-intervals-and-coverage|Confidence Intervals and Coverage]] lets us watch a test at work with the truth in view. The 5,247 adults examined in the 2017 to 2018 survey have a mean systolic blood pressure of $\mu = 126.36$ mm Hg and a standard deviation of $\sigma = 20.12$ mm Hg. That article's first random sample of 25 adults had mean $\bar{x} = 128.88$.
 
-**Example (judging the distance before computing).** The distance between this sample mean and 126.36 is not unusual, and that can be seen before any calculation. The sample mean is 2.52 mm Hg above 126.36, and the standard error is $20.12/\sqrt{25} = 4.025$ mm Hg. The distance is less than one standard error, and the rejection region begins at 1.96 standard errors. The full calculation, testing $H_0: \mu = 126.36$, which here we know to be true, confirms it:
+**Example (judging the distance before computing).** The distance between this sample mean and 126.36 is not unusual, and that can be seen before any calculation. The sample mean is 2.52 mm Hg above 126.36, and the standard error is $20.12/\sqrt{25} = 4.024$ mm Hg. The distance is less than one standard error, and the rejection region begins at 1.96 standard errors. The full calculation, testing $H_0: \mu = 126.36$, which here we know to be true, confirms it:
 
-$$z = \frac{128.88 - 126.36}{20.12/\sqrt{25}} = \frac{2.52}{4.025} = 0.626, \qquad p = 2[1 - \Phi(0.626)] = 0.531.$$
+$$z = \frac{128.88 - 126.36}{20.12/\sqrt{25}} = \frac{2.52}{4.024} = 0.626, \qquad p = 2[1 - \Phi(0.626)] = 0.531.$$
 
 The sample mean is about six tenths of a standard error from the hypothesized value. When $H_0$ is true, a distance at least that large happens in 53% of samples. There is no evidence against $H_0$, and the test does not reject it. The 95% interval from the same sample, $[120.99, 136.77]$, contains 126.36, as the section on intervals below shows it must.
 
@@ -98,7 +98,7 @@ The data are hard to reconcile with equal effectiveness. Suppose the drugs were 
 
 ### Fisher's version
 
-R. A. Fisher's *Statistical Methods for Research Workers* (1925) was a handbook written for working scientists. It used the same data as its example of the significance of the mean of a small sample (§24, Ex. 19), quoted from Student's paper. Fisher compared the statistic with his table of $t$. For 9 degrees of freedom only one value in a hundred exceeds 3.250 by chance, so "the difference between the results is clearly significant."
+R. A. Fisher's *Statistical Methods for Research Workers* (1925) was a handbook written for working scientists. It used the same data as its example of the significance of the mean of a small sample (§24, Ex. 19), quoted from Student's paper. Fisher compared the statistic with his table of $t$. For 9 degrees of freedom only one value in a hundred exceeds 3.250 in absolute value by chance, so "the difference between the results is clearly significant."
 
 He then checked the conclusion a second way. Of the nine differences that are not zero, all are positive. If the drugs were equally effective, each sign would be like a coin toss, so all nine would agree by chance only twice in $2^9 = 512$ trials. This is the sign test, developed in [[sign-and-signed-rank-tests|The Sign Test and the Wilcoxon Signed-Rank Test]]. Fisher preferred the $t$ test because it uses "the actual values and not merely of their signs" (Fisher, 1925, §24).
 
@@ -110,7 +110,7 @@ So far both tests reached the right verdict. The next section shows one that doe
 
 Adults aged 60 and over in the NHANES population, 1,923 of them, have a mean systolic pressure of 136.85 mm Hg. That is 10.49 mm Hg above the all-adult mean. Suppose a study draws 25 of them and asks whether older adults' mean differs from the all-adult value. It tests $H_0: \mu = 126.36$ against $H_A: \mu \ne 126.36$, and here we know $H_0$ is false. The script's sample (seed 1) gave $\bar{x} = 133.19$ and $s = 18.76$, so
 
-$$t = \frac{133.19 - 126.36}{18.76/\sqrt{25}} = \frac{6.83}{3.751} = 1.820, \qquad p = 2\,P(T_{24} \ge 1.820) = 0.081.$$
+$$t = \frac{133.19 - 126.36}{18.76/\sqrt{25}} = \frac{6.83}{3.752} = 1.820, \qquad p = 2\,P(T_{24} \ge 1.820) = 0.081.$$
 
 The critical value is $t_{24,\,0.975} = 2.0639$, so the test does not reject $H_0$ at the 0.05 level. Yet the difference it was looking for is real and clinically meaningful.
 
@@ -134,7 +134,7 @@ The argument is exact for a normal population. Let the true mean be $\mu \le \mu
 
 $$P\left(t \ge t_{n-1,\,1-\alpha}\right) \le P\left(T \ge t_{n-1,\,1-\alpha}\right) = \alpha,$$
 
-with equality when $\mu = \mu_0$. For the third row of the table, let $\mu \ge \mu_0$. Then $t \ge T$, so $t \le -t_{n-1,\,1-\alpha}$ forces $T \le -t_{n-1,\,1-\alpha}$, and the chance of rejecting is again at most $P(T \le -t_{n-1,\,1-\alpha}) = \alpha$.
+with equality when $\mu = \mu_0$. For the third row of the table, let $\mu \ge \mu_0$. Then $t \ge T$, so $t \le -t_{n-1,\,1-\alpha}$ forces $T \le -t_{n-1,\,1-\alpha}$, and the chance of rejecting is again at most $P(T \le -t_{n-1,\,1-\alpha}) = \alpha$. The same argument with $\sigma$ in place of $S$, and the standard normal $Z = (\bar{X} - \mu)/(\sigma/\sqrt{n})$ in place of $T$, proves it for the one-sided $z$ tests.
 
 **Example (a one-sided $p$-value without a table).** For the sleep data and the one-sided alternative $H_A: \mu > 0$, that drug 2 gives more sleep, the $p$-value is half the two-sided value: $p = P(T_9 \ge 4.062) = 0.0014$. The $t$ distribution is symmetric, and the observed $t$ lies on the side the alternative names, so the one tail holds half of the two-tailed area. This is the number that [[one-sided-confidence-bounds-and-sample-size|One-Sided Confidence Bounds and Sample Size]] found as the confidence level 0.99858 at which the lower bound reaches zero. It agrees with the 0.9985 that Student (1908) reported as the probability that drug 2 is the better soporific. Student's reading of it is not the modern one, as the section on reading a $p$-value explains.
 
@@ -246,7 +246,7 @@ The five problems are exercises from the course text's chapter on hypothesis tes
 
 **Problem 1 (diastolic pressure of women with diabetes).** *Diastolic blood pressures of women aged 30 to 34 with diabetes have unknown mean $\mu_d$ and known standard deviation $\sigma_d = 9.1$ mm Hg. The mean for all women of that age is 74.4 mm Hg. A sample of 10 women with diabetes has mean 84 mm Hg. State the hypotheses of a two-sided test, compute the test statistic, name its distribution, find the $p$-value, and give the decision and conclusion at $\alpha = 0.05$. Would the conclusion change at $\alpha = 0.01$?*
 
-*Solution.* The test rejects $H_0$ at both levels: $z = 3.34$ and $p = 0.0008$. The hypotheses are $H_0: \mu_d = 74.4$ and $H_A: \mu_d \ne 74.4$. The standard deviation is known, so this is a $z$ test. The standard error is $9.1/\sqrt{10} = 2.8777$, and
+*Solution.* The test rejects $H_0$ at both levels: $z = 3.34$ and $p = 0.00085$. The hypotheses are $H_0: \mu_d = 74.4$ and $H_A: \mu_d \ne 74.4$. The standard deviation is known, so this is a $z$ test. The standard error is $9.1/\sqrt{10} = 2.8777$, and
 
 $$z = \frac{84 - 74.4}{2.8777} = \frac{9.6}{2.8777} = 3.336.$$
 
@@ -284,7 +284,7 @@ which under $H_0$ has the $t$ distribution with 57 degrees of freedom. The $p$-v
 
 *Diastolic.* $H_0: \mu_d = 84$ against $H_A: \mu_d \ne 84$. The standard error is $16.0/\sqrt{86} = 1.7253$, so $t = (87 - 84)/1.7253 = 1.739$ and $p = 2\,P(T_{85} \ge 1.739) = 0.086$.
 
-Both statistics exceed 1.663, so both null hypotheses are rejected at the 0.10 level. The data indicate that workers who have had a coronary event have higher mean systolic and diastolic pressures than those who have not. The two results are not equally strong. The systolic difference would also be significant at 0.01. The diastolic difference would not be significant at 0.05, since $0.086 > 0.05$. With 86 observations the $t$ distribution is close to normal, so the tests do not lean on the normality of blood pressures.
+Both statistics exceed 1.663, so both null hypotheses are rejected at the 0.10 level. The data indicate that workers who have had a coronary event have higher mean systolic and diastolic pressures than those who have not. The two results are not equally strong. The systolic difference would also be significant at 0.01. The diastolic difference would not be significant at 0.05, since $0.086 > 0.05$. With 86 observations the sample mean is close to normally distributed whatever the shape of the population (the [[central-limit-theorem|central limit theorem]]), and $s$ is close to $\sigma$, so the tests do not lean heavily on the normality of blood pressures.
 
 **Problem 5 (percentage of ideal body weight).** *The percentages of ideal body weight of 18 randomly selected people with insulin-dependent diabetes were*
 

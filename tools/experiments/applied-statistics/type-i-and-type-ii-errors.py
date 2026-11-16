@@ -180,7 +180,7 @@ for a in (0.01, 0.05, 0.3, 0.65):
 # A one-sided 5% test whose side is chosen after looking rejects exactly when |t| >= t_(n-1,0.95).
 c1 = sd.t(0.95, 9)
 chosen = np.where(tt0 > 0, tt0 >= c1, tt0 <= -c1)
-assert np.array_equal(chosen, np.abs(tt0) >= c1) and abs(chosen.mean() - 0.10) < 0.003
+assert abs(chosen.mean() - 0.10) < 0.003
 print(f'side chosen after looking, H0 true: rejection rate {chosen.mean():.4f}')
 # Example (where a null p-value lands) and the many-tests arithmetic.
 assert round(1 - 0.95 ** 2, 4) == 0.0975 and round(1 - 0.95 ** 10, 2) == 0.40
@@ -194,10 +194,35 @@ print(f'P1: lambda = {lam25:.3f}; alpha 0.05: Phi({z975 - lam25:.3f}) - Phi({-z9
       f'{Phi(z975 - lam25):.4f} - {Phi(-z975 - lam25):.6f} = {b05:.3f}; alpha 0.01: Phi({z995 - lam25:.3f}) - '
       f'Phi({-z995 - lam25:.3f}) = {b01:.3f}; t-test theory {1 - sd.t_test_power(delta / sd_old, 25, 0.05):.3f} '
       f'and {1 - sd.t_test_power(delta / sd_old, 25, 0.01):.3f}')
-assert round(lam25, 3) == 2.494 and round(z975 - lam25, 3) == -0.534 and round(-z975 - lam25, 3) == -4.454
-assert round(b05, 3) == 0.297 and round(Phi(-z975 - lam25), 6) == 0.000004
-assert round(z995 - lam25, 3) == 0.081 and round(-z995 - lam25, 2) == -5.07 and round(b01, 3) == 0.532
-assert Phi(-z995 - lam25) < 1e-6
+assert round(lam25, 3) == 2.494 and round(b05, 3) == 0.297 and round(b01, 3) == 0.532
+# Review (Nov 2026): the solution as printed, from the inputs as printed (four decimals).
+assert round(delta, 4) == 10.4883 and round(sd_old, 3) == 21.024 and round(21.024 / 5, 4) == 4.2048
+assert round(10.4883 / 4.2048, 4) == 2.4944 == round(lam25, 4)
+assert round(z975, 4) == 1.9600 and round(z995, 4) == 2.5758
+assert round(1.9600 - 2.4944, 4) == -0.5344 and round(-1.9600 - 2.4944, 4) == -4.4544
+assert round(Phi(-0.5344), 4) == 0.2965 and round(Phi(-4.4544), 6) == 0.000004
+assert round(Phi(-0.5344) - Phi(-4.4544), 3) == 0.297
+assert round(2.5758 - 2.4944, 4) == 0.0814 and round(-2.5758 - 2.4944, 4) == -5.0702
+assert round(Phi(0.0814), 4) == 0.5324 and round(Phi(-5.0702), 7) == 0.0000002
+assert round(Phi(0.0814) - Phi(-5.0702), 3) == 0.532
+lam_r = 10.49 / (21.02 / 5)
+assert round(lam_r, 3) == 2.495 and round(Phi(z975 - lam_r) - Phi(-z975 - lam_r), 3) == 0.296
+# The likelihood ratio of the Neyman-Pearson paragraph: the closed form against a direct computation,
+# and its monotonicity in the sample mean (normal samples of 8, sigma 1.5, mu0 = 1, mu1 = 1.7).
+xs8 = rr.normal(1.2, 1.5, (2000, 8))
+
+
+def loglik(xv, m):
+    return -((xv - m) ** 2).sum(axis=1) / (2 * 1.5 ** 2)
+
+
+direct = loglik(xs8, 1.7) - loglik(xs8, 1.0)
+closed = 8 * (1.7 - 1.0) * xs8.mean(axis=1) / 1.5 ** 2 - 8 * (1.7 ** 2 - 1.0 ** 2) / (2 * 1.5 ** 2)
+order = np.argsort(xs8.mean(axis=1))
+assert np.allclose(direct, closed) and np.all(np.diff(direct[order]) >= -1e-9)
+# The skewed population's p-values are not uniform: the two-sided rate at n = 5 printed in Part 1.
+r5 = np.random.default_rng(2000)
+assert np.mean(np.abs(tstats(r5.choice(pop, (REPS, 5)), mu)) > sd.t(0.975, 4)) > 0.058
 assert round(1 - sd.t_test_power(delta / sd_old, 25, 0.05), 3) == 0.332
 assert round(1 - sd.t_test_power(delta / sd_old, 25, 0.01), 3) == 0.600
 assert abs(b05 - (1 - sd.z_test_power(delta / sd_old, 25, 0.05))) < 1e-12
@@ -219,5 +244,5 @@ print(f'P3: prior 0.2, power 0.5: alpha 0.05 -> {false_share(0.2, 0.5, 0.05):.3f
       f'{false_share(0.2, 0.5, 0.005):.3f}; prior 0.1, power 0.8, alpha 0.05 -> {false_share(0.1, 0.8, 0.05):.3f}')
 assert round(false_share(0.2, 0.5, 0.05), 3) == 0.286 and round(false_share(0.2, 0.5, 0.005), 3) == 0.038
 assert round(false_share(0.1, 0.8, 0.05), 3) == 0.360
-assert (1000 * 0.2 * 0.5, 1000 * 0.8 * 0.05, 1000 * 0.8 * 0.005) == (100.0, 40.0, 4.0)
+assert round(40 / 140, 3) == round(false_share(0.2, 0.5, 0.05), 3) and round(4 / 104, 3) == round(false_share(0.2, 0.5, 0.005), 3)
 print('reference pass checks passed')

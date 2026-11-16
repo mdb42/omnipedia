@@ -193,10 +193,15 @@ Phi = sd.N01.cdf
 # The sample size that gives the older-adult test 80% power against its true difference.
 assert out2['old_delta'][1] == 34
 # Properties of the z power function: alpha at lambda = 0, symmetric in lambda, increasing to 1.
-for lam in (0.0, 0.7, 2.5):
-    up = Phi(lam - zc) + Phi(-lam - zc)
-    dn = Phi(-lam - zc) + Phi(lam - zc)
-    assert abs(up - dn) < 1e-15
+# (Review, Nov 2026: symmetry is checked by simulation, not by adding the same two terms in the other
+# order. Normal samples of 25 with mean +0.4 and -0.4, sigma 1, tested against 0 with sigma known.)
+rs = np.random.default_rng(31)
+zs = rs.standard_normal((200_000, 25)).mean(axis=1) * 5
+rej_up = np.mean(np.abs(zs + 0.4 * 5) >= zc)
+rej_dn = np.mean(np.abs(zs - 0.4 * 5) >= zc)
+formula = Phi(2.0 - zc) + Phi(-2.0 - zc)
+print(f'z power at lambda = +2 and -2 by simulation: {rej_up:.4f}, {rej_dn:.4f}; formula {formula:.4f}')
+assert abs(rej_up - formula) < 0.004 and abs(rej_dn - formula) < 0.004
 assert abs(2 * Phi(-zc) - 0.05) < 1e-9 and Phi(40 - zc) + Phi(-40 - zc) > 1 - 1e-12
 assert abs(sd.t_test_power(0.3, 20, 0.05) - sd.t_test_power(-0.3, 20, 0.05)) < 1e-9
 assert abs(sd.t_test_power(0.0, 20, 0.05) - 0.05) < 1e-9
@@ -212,7 +217,30 @@ for nu in (4, 9, 24):
         assert abs(slope - g_w) < 1e-6
 # Doubling the difference against doubling n (the example after the power function).
 assert round(lam_unit * math.sqrt(5), 3) == 1.116 and round(lam_unit * math.sqrt(10), 3) == 1.578
-assert abs(2 * lam_unit * math.sqrt(5) - lam_unit * math.sqrt(20)) < 1e-12
+# Doubling the difference gives the power of four times the sample, and more than twice the sample.
+assert abs(sd.z_test_power(2 * lam_unit, 5, 0.05) - sd.z_test_power(lam_unit, 20, 0.05)) < 1e-12
+assert sd.z_test_power(2 * lam_unit, 5, 0.05) > sd.z_test_power(lam_unit, 10, 0.05)
+# Review (Nov 2026). The lambda column from rounded and unrounded inputs.
+print(f'unrounded delta {delta:.4f}, sigma {s_old:.4f}; lambda at 25 and 50: {lam_unit * 5:.3f}, '
+      f'{lam_unit * math.sqrt(50):.3f}; from 10.49 and 21.02: {10.49 * 5 / 21.02:.3f}, {10.49 * math.sqrt(50) / 21.02:.3f}')
+assert round(delta, 3) == 10.488 and round(s_old, 3) == 21.024
+assert (round(lam_unit * 5, 3), round(lam_unit * math.sqrt(50), 3)) == (2.494, 3.528)
+assert (round(10.49 * 5 / 21.02, 3), round(10.49 * math.sqrt(50) / 21.02, 3)) == (2.495, 3.529)
+assert (round(10.49 * math.sqrt(5) / 21.02, 3), round(10.49 * math.sqrt(10) / 21.02, 3)) == (1.116, 1.578)
+# The t test's power tends to 1. The critical values are bounded by sqrt(3/alpha) for n >= 4, and the
+# power is at least 1 - P(Z0 < -lambda/2) - (2c/lambda)^2; the exact power respects the bound and rises.
+cb = math.sqrt(3 / 0.05)
+prev = 0.0
+for nn in (4, 10, 30, 100, 1000, 5000, 20000):
+    assert sd.t(0.975, nn - 1) <= cb
+    lam = 0.2 * math.sqrt(nn)
+    bound = 1 - Phi(-lam / 2) - (2 * cb / lam) ** 2
+    exact = sd.t_test_power(0.2, nn, 0.05)
+    print(f'n = {nn}: t_(n-1,0.975) = {sd.t(0.975, nn - 1):.3f} <= {cb:.3f}; lower bound {bound:.4f}; power {exact:.4f}')
+    assert exact >= bound and exact >= prev and (exact > prev or exact > 0.9999)
+    prev = exact
+lam6 = 0.2 * math.sqrt(1_000_000)
+assert round(bound, 2) == 0.70 and 1 - Phi(-lam6 / 2) - (2 * cb / lam6) ** 2 > 0.99
 
 # Problem 1: bone mineral content (course text exercise). delta = 1, sigma = 2, two-sided 0.05.
 pw = {}

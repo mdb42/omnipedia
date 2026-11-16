@@ -55,7 +55,15 @@ The curves have three properties. Each can be read from the $z$ formula $\Phi(\l
 - **The curves are symmetric for a two-sided test**, because a difference of $-\delta$ is as easy to detect as $+\delta$. Replacing $\lambda$ by $-\lambda$ exchanges the two terms of the formula.
 - **For every difference other than zero, power rises toward 1 as $n$ grows.** Since $\lambda = \delta\sqrt{n}/\sigma$, $|\lambda|$ grows without bound, and one of the two terms tends to $\Phi(\infty) = 1$. The test eventually detects any real difference, however small. That is the reason behind the ASA's warning that statistical significance does not measure the size of an effect (Wasserstein and Lazar, 2016).
 
-For the $t$ test of the next section the first two hold exactly, by the same reasoning: at $\lambda = 0$ the statistic has the $t$ distribution, whose two tails beyond the critical values hold $\alpha$, and changing the sign of $\delta$ changes the sign of the statistic. The third is what the figure shows for the $t$ test; it is not proved here.
+For the $t$ test of the next section the first two hold exactly, by the same reasoning: at $\lambda = 0$ the statistic has the $t$ distribution, whose two tails beyond the critical values hold $\alpha$, and changing the sign of $\delta$ changes the sign of the statistic. The third also holds for the $t$ test, for a normal population. The proof uses the form of the statistic derived in the next section, $T' = (Z_0 + \lambda)/\sqrt{V/\nu}$, with $Z_0$ standard normal, $V$ chi-squared with $\nu = n - 1$ degrees of freedom and $\lambda = \delta\sqrt{n}/\sigma$. It also uses Markov's inequality: for a nonnegative random variable $Y$ and $a > 0$, $P(Y \ge a) \le E(Y)/a$, because $Y$ is at least $a$ whenever $Y \ge a$ and at least 0 otherwise, so $E(Y) \ge a\,P(Y \ge a)$.
+
+First, the critical values $c_n = t_{n-1,\,1-\alpha/2}$ are bounded. For $n \ge 4$ a $t$ variable $T$ with $n - 1 \ge 3$ degrees of freedom has $E(T^2) = \nu/(\nu - 2) \le 3$ ([[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]]). By Markov's inequality applied to $T^2$, $\alpha = P(|T| \ge c_n) \le 3/c_n^2$, so $c_n \le c = \sqrt{3/\alpha}$.
+
+Now take $\delta > 0$ and $n \ge 4$. Suppose $Z_0 \ge -\lambda/2$ and $V/\nu \le (\lambda/2c)^2$. Then $T' \ge (\lambda/2)/(\lambda/2c) = c \ge c_n$, so the test rejects. As $n$ grows, $\lambda \to \infty$, so $P(Z_0 < -\lambda/2) \to 0$. And $E(V/\nu) = 1$, so by Markov's inequality $P(V/\nu > (\lambda/2c)^2) \le (2c/\lambda)^2 \to 0$. The power is therefore at least
+
+$$1 - P(Z_0 < -\lambda/2) - (2c/\lambda)^2,$$
+
+which tends to 1. For $\delta < 0$ the second property gives the same limit.
 
 The NIST/SEMATECH *e-Handbook of Statistical Methods* (§7.1.3) calls the curve of $\beta$ against the true value, one minus the power function, the operating characteristic curve.
 
@@ -69,7 +77,7 @@ Here is the plan of the derivation. The same split into a random part and a shif
 
 $$T = \frac{\bar{X} - \mu_0}{S/\sqrt{n}} = \frac{Z_0 + \lambda}{S/\sigma} = \frac{Z_0 + \lambda}{\sqrt{V/(n-1)}}, \qquad V = \frac{(n-1)S^2}{\sigma^2}.$$
 
-For a normal population, $Z_0$ is standard normal, $V$ is chi-squared with $n - 1$ degrees of freedom, and the two are independent (the three facts of [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]], proved there). When $\lambda = 0$ this is the definition of the $t$ distribution. When $\lambda \ne 0$, the ratio $(Z_0 + \lambda)/\sqrt{V/\nu}$ has, by definition, the **noncentral $t$ distribution** with $\nu$ degrees of freedom and noncentrality parameter $\lambda$. That is how scipy defines it (`scipy.stats.nct`). Its density is not needed here and is not derived; Johnson, Kotz and Balakrishnan (1995, Chapter 31) give it. The power of the two-sided $t$ test is then
+For a normal population, $Z_0$ is standard normal, $V$ is chi-squared with $n - 1$ degrees of freedom, and the two are independent (the three facts of [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]], proved there). When $\lambda = 0$ this is the definition of the $t$ distribution. When $\lambda \ne 0$, the ratio $(Z_0 + \lambda)/\sqrt{V/\nu}$ has, by definition, the **noncentral $t$ distribution** with $\nu$ degrees of freedom and noncentrality parameter $\lambda$. That is how scipy defines it (`scipy.stats.nct`). Its density is not needed here and is not derived; Johnson, Kotz and Balakrishnan (1995), in their chapter on noncentral $t$ distributions, give it. The power of the two-sided $t$ test is then
 
 $$1 - \beta = P(T' \ge t_{n-1,\,1-\alpha/2}) + P(T' \le -t_{n-1,\,1-\alpha/2}),$$
 
@@ -95,6 +103,8 @@ where $g$ is the density of the square root of a chi-squared variable with $\nu$
 | 10 | 1.578 | 0.351 | 0.292 | 0.250 |
 | 25 | 2.494 | 0.703 | 0.668 | 0.688 |
 | 50 | 3.528 | 0.942 | 0.933 | 0.956 |
+
+The $\lambda$ column is computed from the unrounded difference 10.488 mm Hg and standard deviation 21.024 mm Hg; the rounded 10.49 and 21.02 give 2.495 and 3.529 in the last two rows.
 
 At every sample size in the table the $t$ test has less power than the $z$ test. The gap is large for tiny samples and nearly gone by $n = 50$. The real population, skewed to the right, departs from normal theory by a few points in either direction, as [[type-i-and-type-ii-errors|Type I and Type II Errors]] discussed. For planning, the normal-theory calculation is the standard tool, and simulation from realistic data is a check on it.
 
@@ -294,7 +304,7 @@ Every number in this article is computed by `tools/experiments/applied-statistic
 ## References
 
 - Greenland, S., Senn, S. J., Rothman, K. J., Carlin, J. B., Poole, C., Goodman, S. N., and Altman, D. G. (2016). Statistical tests, P values, confidence intervals, and power: a guide to misinterpretations. *European Journal of Epidemiology*, 31(4), 337–350.
-- Johnson, N. L., Kotz, S., and Balakrishnan, N. (1995). *Continuous Univariate Distributions, Volume 2* (2nd ed.). Wiley. Chapter 31 (Noncentral t-distributions).
+- Johnson, N. L., Kotz, S., and Balakrishnan, N. (1995). *Continuous Univariate Distributions, Volume 2* (2nd ed.). Wiley. The chapter on noncentral t-distributions.
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: Demographic Variables and Sample Weights (DEMO_J) and Blood Pressure (BPX_J) data files. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
 - NIST/SEMATECH. *e-Handbook of Statistical Methods*, §7.1.3 (What are statistical tests?) and §7.2.2.2 (Sample sizes required). National Institute of Standards and Technology. https://www.itl.nist.gov/div898/handbook/
 - Pagano, M., Gauvreau, K., and Mattie, H. (2022). *Principles of Biostatistics* (3rd ed.). CRC Press. The course text.

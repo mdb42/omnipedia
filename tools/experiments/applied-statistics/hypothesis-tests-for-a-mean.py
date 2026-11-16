@@ -130,7 +130,11 @@ xx = rr.normal(-0.3, 1.0, (200_000, 10))
 sem = xx.std(axis=1, ddof=1) / math.sqrt(10)
 t_at_mu0 = xx.mean(axis=1) / sem                # mu0 = 0
 t_pivot = (xx.mean(axis=1) + 0.3) / sem
-assert np.all(t_at_mu0 <= t_pivot)
+# (t_at_mu0 <= t_pivot holds by algebra; the check that can fail is the rejection rate below, and the
+# same for the z version with sigma = 1 known.)
+z_at_mu0 = xx.mean(axis=1) * math.sqrt(10)
+print(f'composite null, z test: P(reject) = {np.mean(z_at_mu0 >= sd.z(0.95)):.4f}')
+assert np.mean(z_at_mu0 >= sd.z(0.95)) < 0.05
 c95 = sd.t(0.95, 9)
 print(f'composite null, mu = mu0 - 0.3 sigma, n = 10: P(reject) = {np.mean(t_at_mu0 >= c95):.4f} <= '
       f'P(T >= c) = {np.mean(t_pivot >= c95):.4f}')
@@ -193,4 +197,8 @@ assert (round(w.mean() - t17 * se5, 2), round(w.mean() + t17 * se5, 2)) == (105.
 assert len(w17) == 17 and round(w17.mean(), 2) == 110.47 and round(t5b, 2) == 3.95 and t5b > t5
 se5b = w17.std(ddof=1) / math.sqrt(17)
 assert round(se5b, 2) == 2.65 and round(se5, 2) == 3.40 and se5b / se5 < (w17.mean() - 100) / (w.mean() - 100)
+# Review (Nov 2026): the printed quotients reproduce from the printed inputs.
+assert round(20.12 / 5, 3) == 4.024 and round(2.52 / 4.024, 3) == 0.626 == round(zst, 3)
+assert round(18.76 / 5, 3) == 3.752 and round(6.83 / 3.752, 3) == 1.820 == round(ty, 3)
+assert round(sd.t(0.995, 9), 3) == 3.250 and round(p_two(3.250, 9), 3) == 0.010
 print('reference pass checks passed')

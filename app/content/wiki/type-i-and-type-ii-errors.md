@@ -49,7 +49,15 @@ Fisher's significance tests and Neyman and Pearson's decision rules are differen
 
 Rejecting when $p \le \alpha$ joins them, and the rest of this article uses that joined form.
 
-The 1933 paper also says which test to use. Its main result, now called the **Neyman–Pearson lemma**, concerns a choice between two fully specified hypotheses. Among all tests with a given $\alpha$, the one with the smallest $\beta$ rejects when the ratio of the likelihoods of the data under the two hypotheses is large enough. For a normal mean with known $\sigma$, that ratio depends on the data only through $\bar{x}$. The one-sided $z$ test is therefore the most powerful test of its level against every alternative on its side. With $\sigma$ unknown, no single test is most powerful against every alternative. The $t$ test is the most powerful among the unbiased tests, those whose power is at least $\alpha$ at every alternative (Lehmann and Romano, 2005, Chapters 3 and 5). These results are cited here, not proved. The lemma and the likelihood ratio tests built on it belong to [[neyman-pearson-lemma|The Neyman–Pearson Lemma]] and [[likelihood-ratio-wald-and-score-tests|Likelihood Ratio, Wald and Score Tests]].
+The 1933 paper also says which test to use. Its main result, now called the **Neyman–Pearson lemma**, concerns a choice between two fully specified hypotheses. Among all tests whose chance of a Type I error is at most $\alpha$, the one with the smallest $\beta$ rejects when the ratio of the likelihood of the data under the alternative to that under the null is large enough. (For continuous data the cut-off can be set to give probability exactly $\alpha$; discrete data may need a randomized rule.)
+
+For independent normal observations with known $\sigma$ and an alternative $\mu_1 > \mu_0$, the ratio is
+
+$$\exp\left\{\frac{n(\mu_1 - \mu_0)\,\bar{x}}{\sigma^2} - \frac{n(\mu_1^2 - \mu_0^2)}{2\sigma^2}\right\},$$
+
+an increasing function of $\bar{x}$. So "the ratio is large" means "$\bar{x}$ is large", and the cut-off for $\bar{x}$ is fixed by $\alpha$ alone, whatever $\mu_1$ is. The one-sided $z$ test is therefore the most powerful level-$\alpha$ test against every $\mu_1 > \mu_0$ at once: it is **uniformly most powerful**. Its chance of rejecting is at most $\alpha$ throughout $\mu \le \mu_0$ ([[hypothesis-tests-for-a-mean|Hypothesis Tests for a Mean]] proves it), so the same holds for the composite null hypothesis.
+
+With $\sigma$ unknown, no test is uniformly most powerful. A test is **unbiased** if its chance of rejecting is at most $\alpha$ under the null hypothesis and at least $\alpha$ under every alternative. Among the unbiased tests the one-sample $t$ test is uniformly most powerful, for one-sided and two-sided hypotheses about the mean of a normal population (Lehmann and Romano, 2005, the chapter "Uniformly Most Powerful Tests" for the lemma and the chapter "Unbiasedness: Applications to Normal Distributions" for the $t$ test). The lemma and the optimality of the $t$ test are cited here, not proved. The lemma and the likelihood ratio tests built on it belong to [[neyman-pearson-lemma|The Neyman–Pearson Lemma]] and [[likelihood-ratio-wald-and-score-tests|Likelihood Ratio, Wald and Score Tests]].
 
 The figure shows the two error rates for the $z$ version of the older-adult test, with $n = 10$ and $\sigma = 21.02$ mm Hg treated as known. If $H_0$ is true, the statistic $z = (\bar{x} - 126.36)/(\sigma/\sqrt{n})$ follows the standard normal curve on the left, and the orange tails beyond $\pm 1.96$ are $\alpha$. If the true mean is 136.85, $z$ follows the same curve shifted right by $10.49/(21.02/\sqrt{10}) = 1.578$. The hatched part of that curve between the critical values is $\beta$, here 0.65.
 
@@ -84,7 +92,7 @@ The one-sided tests are lopsided. A test of $H_A: \mu < \mu_0$ rejects a true nu
 
 ### The p-value is uniform when the null hypothesis is true
 
-There is a neat way to see what controlling the Type I error rate means. When $H_0$ is true and the test statistic has a continuous distribution, the $p$-value is equally likely to fall anywhere between 0 and 1.
+There is a neat way to see what controlling the Type I error rate means. When $H_0$ is true, the test's assumptions hold (for the $t$ test, independent draws from a normal population), and the test statistic has a continuous distribution, the $p$-value is equally likely to fall anywhere between 0 and 1.
 
 The proof is two lines. For a two-sided $t$ test, $p \le a$ exactly when $|t| \ge t_{n-1,\,1-a/2}$, because the $p$-value falls as $|t|$ rises and equals $a$ at that critical value. Under $H_0$ that event has probability $a$. So
 
@@ -92,7 +100,9 @@ $$P(p \le a \mid H_0) = a \quad \text{for every } a \text{ between 0 and 1},$$
 
 which is the definition of a uniform distribution on $[0, 1]$. Rejecting when $p \le 0.05$ therefore rejects a true null 5% of the time, and rejecting when $p \le 0.01$ does so 1% of the time.
 
-The one-sided tests go the same way. For the upper-tailed $t$ test the $p$-value is $P(T_{n-1} \ge t)$, which falls as $t$ rises and equals $a$ at $t = t_{n-1,\,1-a}$. So $p \le a$ exactly when $t \ge t_{n-1,\,1-a}$, an event of probability $a$ when $\mu = \mu_0$. For the lower-tailed test, $p = P(T_{n-1} \le t) \le a$ exactly when $t \le -t_{n-1,\,1-a}$, again of probability $a$. The $z$ tests have the same proof with the normal distribution in place of $t$. In each case the only property used is that the null distribution of the statistic is continuous, so that the tail beyond a critical value has probability exactly $a$ for every $a$.
+The one-sided tests go the same way. For the upper-tailed $t$ test the $p$-value is $P(T_{n-1} \ge t)$, which falls as $t$ rises and equals $a$ at $t = t_{n-1,\,1-a}$. So $p \le a$ exactly when $t \ge t_{n-1,\,1-a}$, an event of probability $a$ when $\mu = \mu_0$. For the lower-tailed test, $p = P(T_{n-1} \le t) \le a$ exactly when $t \le -t_{n-1,\,1-a}$, again of probability $a$. The $z$ tests have the same proof with the normal distribution in place of $t$. Elsewhere in a composite null hypothesis, such as $\mu < \mu_0$ for the upper-tailed test, $P(p \le a) \le a$ by the boundary argument of [[hypothesis-tests-for-a-mean|Hypothesis Tests for a Mean]].
+
+In each case the proof uses two properties. The $p$-value is computed from the statistic's actual null distribution, which for the $t$ test requires a normal population. And that distribution is continuous, so the tail beyond a critical value has probability exactly $a$ for every $a$. When the first property fails, as for the skewed blood pressures in the table above, the $p$-value is not exactly uniform: there the two-sided test at $n = 5$ gave $p \le 0.05$ in 6.6% of samples, not 5%.
 
 **Example (where a null $p$-value lands).** With a true null hypothesis the $p$-value lands between 0.60 and 0.65 about 5% of the time, and $p = 0.6$ is no more surprising under $H_0$ than $p = 0.3$. The interval from 0.60 to 0.65 has width 0.05, so its probability is $0.65 - 0.60 = 0.05$, the same as the interval from 0 to 0.05. Neither value is more surprising than the other because under $H_0$ every value between 0 and 1 is equally likely. The left panel of the figure shows it.
 
@@ -208,15 +218,15 @@ When real effects are common and studies well powered, about 6% of significant f
 
 The three problems are posed on this article's own examples, to exercise the two error rates, the arithmetic of many tests and the share of false discoveries once each. The course text's exercises on hypothesis tests are solved in [[hypothesis-tests-for-a-mean|Hypothesis Tests for a Mean]], and its exercise on power in [[power-and-sample-size-for-a-mean|Power and Sample Size for a Test of a Mean]]. Every number is recomputed by the article's script.
 
-**Problem 1 (the Type II error rate of a $z$ test).** *For the older adults, the true mean is 10.49 mm Hg above the null value and the standard deviation is 21.02 mm Hg. Treating that standard deviation as known, find $\beta$ for the two-sided $z$ test with $n = 25$ at $\alpha = 0.05$ and at $\alpha = 0.01$.*
+**Problem 1 (the Type II error rate of a $z$ test).** *For the older adults, the true mean is 10.4883 mm Hg above the null value and the standard deviation is 21.024 mm Hg (the article's 10.49 and 21.02 before rounding). Treating that standard deviation as known, find $\beta$ for the two-sided $z$ test with $n = 25$ at $\alpha = 0.05$ and at $\alpha = 0.01$.*
 
-*Solution.* $\beta$ is 0.297 at $\alpha = 0.05$ and 0.532 at $\alpha = 0.01$. The standard error is $21.02/\sqrt{25} = 4.204$, so the true mean lies $\lambda = 2.494$ standard errors above the null value. (That is the script's value, from the unrounded difference and standard deviation; the rounded figures give $10.49/4.204 = 2.495$. The differences below also use unrounded values.) Under the alternative the statistic $z$ is normal with mean $\lambda$ and standard deviation 1, as in the figure of the two error regions. The test fails to reject when $-z_{1-\alpha/2} < z < z_{1-\alpha/2}$, so
+*Solution.* $\beta$ is 0.297 at $\alpha = 0.05$ and 0.532 at $\alpha = 0.01$. The standard error is $21.024/\sqrt{25} = 4.2048$, so the true mean lies $\lambda = 10.4883/4.2048 = 2.4944$ standard errors above the null value. (With the rounded 10.49 and 21.02, $\lambda$ is 2.495 and $\beta$ is 0.296 at $\alpha = 0.05$, which is why the unrounded values are used here.) Under the alternative the statistic $z$ is normal with mean $\lambda$ and standard deviation 1, as in the figure of the two error regions. The test fails to reject when $-z_{1-\alpha/2} < z < z_{1-\alpha/2}$, so
 
 $$\beta = \Phi\left(z_{1-\alpha/2} - \lambda\right) - \Phi\left(-z_{1-\alpha/2} - \lambda\right).$$
 
-At $\alpha = 0.05$: $\beta = \Phi(1.960 - 2.494) - \Phi(-1.960 - 2.494) = \Phi(-0.534) - \Phi(-4.454) = 0.2965 - 0.000004 = 0.297$.
+At $\alpha = 0.05$: $\beta = \Phi(1.9600 - 2.4944) - \Phi(-1.9600 - 2.4944) = \Phi(-0.5344) - \Phi(-4.4544) = 0.2965 - 0.000004 = 0.297$.
 
-At $\alpha = 0.01$: $\beta = \Phi(2.576 - 2.494) - \Phi(-2.576 - 2.494) = \Phi(0.081) - \Phi(-5.07) = 0.532$, the second term being below one in a million.
+At $\alpha = 0.01$: $\beta = \Phi(2.5758 - 2.4944) - \Phi(-2.5758 - 2.4944) = \Phi(0.0814) - \Phi(-5.0702) = 0.5324 - 0.0000002 = 0.532$.
 
 Lowering $\alpha$ from 0.05 to 0.01 moves the upper critical value from below the center of the alternative distribution to just above it, so $\beta$ passes one half. The $t$ test, which must also estimate $\sigma$, has the larger values in the article's table of normal theory, 0.332 and 0.600.
 
@@ -264,7 +274,7 @@ Every number in this article is computed by `tools/experiments/applied-statistic
 
 - Greenland, S., Senn, S. J., Rothman, K. J., Carlin, J. B., Poole, C., Goodman, S. N., and Altman, D. G. (2016). Statistical tests, P values, confidence intervals, and power: a guide to misinterpretations. *European Journal of Epidemiology*, 31(4), 337–350.
 - ICH (1998). *E9: Statistical Principles for Clinical Trials*. International Council for Harmonisation. https://database.ich.org/sites/default/files/E9_Guideline.pdf
-- Lehmann, E. L., and Romano, J. P. (2005). *Testing Statistical Hypotheses* (3rd ed.). Springer. Chapter 3 (Uniformly most powerful tests) and Chapter 5 (Unbiasedness: applications to normal distributions).
+- Lehmann, E. L., and Romano, J. P. (2005). *Testing Statistical Hypotheses* (3rd ed.). Springer. The chapters "Uniformly Most Powerful Tests" and "Unbiasedness: Applications to Normal Distributions".
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: Demographic Variables and Sample Weights (DEMO_J) and Blood Pressure (BPX_J) data files. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
 - Neyman, J., and Pearson, E. S. (1933). On the problem of the most efficient tests of statistical hypotheses. *Philosophical Transactions of the Royal Society of London, Series A*, 231, 289–337.
 - NIST/SEMATECH. *e-Handbook of Statistical Methods*, §7.1.3 (What are statistical tests?). National Institute of Standards and Technology. https://www.itl.nist.gov/div898/handbook/
