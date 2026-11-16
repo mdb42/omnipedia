@@ -125,7 +125,7 @@ $$\log 0.0101 + \log 16 + \log 6 = -4.5951 + 2.7726 + 1.7918 \approx -0.031,$$
 
 using natural logarithms. That corresponds to odds of 0.970 and a probability of 0.492: two clues, each insufficient alone, raise a 1 percent prior to nearly even odds.
 
-Real terms about the same subject tend to occur together, so this calculation overcounts correlated evidence. The models work anyway because ranking depends only on the order of the scores, a point taken up in the [[binary-independence-model|BIM article]].
+Real terms about the same subject tend to occur together, so this calculation overcounts correlated evidence. The models often rank well anyway, since ranking depends only on the order of the scores and the overcounting tends to inflate related documents together, as the next section and the [[binary-independence-model|BIM article]] show on a real query. [[term-dependence-models|Term dependence models]] treat what happens when the assumption is relaxed.
 
 ### Two kinds of independence
 
@@ -187,7 +187,7 @@ The bracket vanishes at both ends because $a$ and $b$ are positive.
 
 Substituting $I(a, b + 1) = \tfrac{b}{a}\, I(a + 1, b)$ into the first fact gives $I(a, b) = I(a + 1, b)\,(1 + \tfrac{b}{a})$, so $I(a + 1, b) / I(a, b) = a / (a + b)$.
 
-With $\alpha = 1$ the posterior mean is add-one (Laplace) smoothing, and with $\alpha = \tfrac12$ it is the add-a-half estimate above. For $s = 1$ of $S = 4$ the formula gives $1.5 / 5 = 0.300$ and $2 / 6 = 0.333$, the table's entries, and the script's numerical integration of the two posteriors agrees to four decimal places. A larger $\alpha$ expresses a stronger prior belief that $p$ is near one half, and needs more data to overcome. Manning, Raghavan, and Schütze (2008, §11.3.2 and §11.3.4) present the same idea. They use it again in relevance feedback, where the previous estimate of $p_t$ serves as the prior for the next.
+With $\alpha = 1$ the posterior mean is add-one (Laplace) smoothing, and with $\alpha = \tfrac12$ it is the add-a-half estimate above. For $s = 1$ of $S = 4$ the formula gives $1.5 / 5 = 0.300$ and $2 / 6 = 0.333$, the table's entries, and the script's numerical integration of the two posteriors agrees to four decimal places. A larger $\alpha$ expresses a stronger prior belief that $p$ is near one half, and needs more data to overcome. Manning, Raghavan, and Schütze (2008, §11.3.2 and §11.3.4) present the same idea, calling the estimate maximum a posteriori: the same add-$\alpha$ value is also the posterior mode under a Beta prior with parameter $\alpha + 1$. They use it again in relevance feedback, where the previous estimate of $p_t$ serves as the prior for the next.
 
 ## The quantities this topic uses
 

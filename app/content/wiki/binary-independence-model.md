@@ -239,6 +239,8 @@ Its weaknesses come straight from the binary representation:
 - A document that mentions *flutter* forty times scores the same as one that mentions it once in passing.
 - A long document has more chances to contain any given term, and the model does nothing to correct for that.
 
+The independence assumption is a third limit, shared with every model of this unit that scores one term at a time: the model cannot tell an abstract in which *panel* and *flutter* stand together from one in which they are far apart. [[term-dependence-models|Term dependence models]] relax it.
+
 The large tie groups of query 185 are the same weakness seen from the inside. In experiments on TREC topics 101 to 150 with queries built from the title and concepts fields, binary weights reached an average precision of 0.199, against 0.300 once term frequency and document length were added (Robertson and Walker, 1994, Table 1, functions BM1 and BM11). The same happens on the Cranfield collection. Without relevance information, the BIM reaches a mean average precision of 0.220, against 0.294 for TF-IDF and 0.307 for BM25 (see [[comparing-ranking-models|comparing ranking models]]). Fixing those two weaknesses within the probabilistic framework is what produced [[okapi-bm25|Okapi BM25]].
 
 ## Worked problems

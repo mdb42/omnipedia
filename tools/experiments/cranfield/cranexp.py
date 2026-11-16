@@ -47,7 +47,9 @@ def bim(q):
         w = math.log10(0.5 * (1 - u) / (0.5 * u))
         for d in postings[t]:
             sc[d] += w
-    return [d for d, _ in sorted(sc.items(), key=lambda x: (-x[1], int(x[0])))]
+    # BIM scores are sums of a few term weights, so different term sets can give mathematically equal
+    # scores that differ in the last bit; rounding makes such ties fall to the document number, as intended.
+    return [d for d, _ in sorted(sc.items(), key=lambda x: (-round(x[1], 9), int(x[0])))]
 
 def bm25(q, k1=1.2, b=0.75):
     sc = collections.defaultdict(float)

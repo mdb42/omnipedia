@@ -96,7 +96,8 @@ def _I(a_, b_, n_=400000):
 for a_, b_ in ((1.5, 3.5), (2.0, 4.0), (3.0, 2.0)):
     assert abs(_I(a_ + 1, b_) / _I(a_, b_) - a_ / (a_ + b_)) < 1e-4
     assert abs(_I(a_, b_) - _I(a_ + 1, b_) - _I(a_, b_ + 1)) < 1e-9
-assert round(1.5 / 5, 3) == 0.300 and round(2 / 6, 3) == 0.333
+# posterior means for s = 1 of S = 4 by integration: I(s + a + 1, S - s + a) / I(s + a, S - s + a)
+assert round(_I(1 + .5 + 1, 3 + .5) / _I(1 + .5, 3 + .5), 3) == 0.300 and round(_I(1 + 1 + 1, 3 + 1) / _I(1 + 1, 3 + 1), 3) == 0.333
 print('Example (absent term): posterior odds and probability')
 assert round(po * 0.2 / 0.95, 5) == 0.00213 and round(po * 0.2 / 0.95 / (1 + po * 0.2 / 0.95), 4) == 0.0021
 print('Worked problems 1 to 3')

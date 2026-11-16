@@ -190,7 +190,7 @@ Its limits are the usual ones for probabilistic models. The operators assume ind
 
 ## Descendants
 
-The model's query language and combination of evidence carried forward. Metzler and Croft (2004) combined inference networks with [[language-models-for-retrieval|language models]]. They kept most of INQUERY's operators but estimated the beliefs at the representation nodes from smoothed language models instead of the TF-IDF formula. The combined model was implemented in the **Indri** search engine (Croft, Metzler, and Strohman, 2010, §7.4).
+The model's query language and combination of evidence carried forward. Metzler and Croft (2004) combined inference networks with [[language-models-for-retrieval|language models]]. They kept most of INQUERY's operators but estimated the beliefs at the representation nodes from smoothed language models instead of the TF-IDF formula. The combined model is presented by Croft, Metzler, and Strohman (2010, §7.4), who note in that chapter's References and Further Reading that it was implemented as the **Indri** search engine.
 
 Indri's structured queries, with operators for phrases, unordered windows, weighted combinations and fields, were widely used in research. They form the basis of influential models of term dependence, which reward query terms that appear near one another. The Markov random field model of Metzler and Croft (2005) is one, and [[term-dependence-models|term dependence models]] treats it. In that sense the inference network's main legacy is a language for expressing how evidence should be combined. [[learning-to-rank|Learning to rank]] later replaced that language with combinations learned from data.
 

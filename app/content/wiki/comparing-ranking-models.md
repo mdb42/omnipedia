@@ -30,7 +30,7 @@ The documents average 111.6 tokens after processing, and the vocabulary has 4,80
 |---|---|
 | Boolean AND | documents containing every query term, in document order |
 | TF-IDF | cosine similarity with lnc.ltc weighting (see [[tf-idf-variants|variants of TF-IDF]]) |
-| BIM | Robertson–Spärck Jones weight with no relevance information: $p_t = 0.5$, smoothed $u_t$, as in my HW04 |
+| BIM | Robertson–Spärck Jones weight with no relevance information: $p_t = 0.5$, smoothed $u_t$, as in my HW04 (see [[binary-independence-model|the BIM article]]) |
 | BM25 | $k_1 = 1.2$, $b = 0.75$, Lucene's IDF (see [[implementing-bm25|implementing BM25]]) |
 
 **Measures.**
@@ -146,6 +146,7 @@ The results should be read with the limits of the experiment in mind:
 - **One small, old collection.** Cranfield is 1,400 abstracts in one technical field, and its queries are unusually long and well formed. Results on web pages, news, or short keyword queries can differ.
 - **One text processing pipeline.** Different stop lists, stemmers, or tokenizers would change every number, though usually not the ordering of models.
 - **Default settings.** Each model was run largely with standard settings. A model tuned more carefully may close or widen a gap.
+- **Four models only.** The unit's other rankers are measured on the same queries in their own articles: [[language-models-for-retrieval|query likelihood]], the [[inference-network-model|inference network]]'s belief function, and the proximity features of [[term-dependence-models|term dependence models]].
 - **No modern methods.** [[learning-to-rank|Learned rankers]] and neural models, which exceed all four on collections they are trained for, are outside this comparison.
 
 ## Worked problems

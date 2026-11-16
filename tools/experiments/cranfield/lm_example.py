@@ -255,6 +255,16 @@ def reference_pass():
         s = sum(max(tfd.get(t, 0) - delta, 0) / dlen[d] + delta * u / dlen[d] * pc[t] for t in pc)
         assert abs(s - 1) < 1e-9
 
+    print('Unsmoothed query likelihood against Boolean AND: same retrieved sets, different order within them')
+    from cranexp import boolean_and
+    m_ap = [ap(ql_mle(queries[x]), qrels[x]) for x in qids]
+    b_ap = [ap(boolean_and(queries[x]), qrels[x]) for x in qids]
+    assert all(set(ql_mle(queries[x])) == set(boolean_and(queries[x])) for x in qids)
+    assert sum(1 for x in qids if not ql_mle(queries[x])) == 216
+    print(f'   MAP unsmoothed {mean(m_ap):.4f}, Boolean AND {mean(b_ap):.4f}; queries that differ:',
+          [(x, round(a, 3), round(b, 3)) for x, a, b in zip(qids, m_ap, b_ap) if abs(a - b) > 1e-12])
+    assert round(mean(m_ap), 4) == 0.0098 and round(mean(b_ap), 4) == 0.0102
+
     print('Worked problems')
     # Exercise 12.6
     text = "the martian has landed on the latin pop sensation ricky martin".split()

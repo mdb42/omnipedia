@@ -55,7 +55,13 @@ try:
     from scipy import stats
     pt = 2 * stats.t.sf(abs(t), n - 1)
 except ImportError:
-    pt = math.erfc(abs(t) / math.sqrt(2))  # normal approximation, n = 225
+    # the t distribution's two-sided tail by Simpson's rule (no scipy needed), so the script prints the page's value
+    def _tpdf(x, nu=n - 1):
+        return math.exp(math.lgamma((nu + 1) / 2) - math.lgamma(nu / 2)) / math.sqrt(nu * math.pi) * (1 + x * x / nu) ** (-(nu + 1) / 2)
+    _a, _b, _m = abs(t), abs(t) + 60.0, 6000
+    _h = (_b - _a) / _m
+    pt = 2 * _h / 3 * (_tpdf(_a) + _tpdf(_b) + sum((4 if i % 2 else 2) * _tpdf(_a + i * _h) for i in range(1, _m)))
+assert round(pt, 3) == 0.073, pt
 print(f"paired t = {t:.3f}, two-sided p = {pt:.4f}")
 
 # Holm over the three pairwise tests (randomization p values, 20000 trials, seed 1 as cranexp)
@@ -159,7 +165,10 @@ assert round(p_sign, 4) == 0.0025 and round(z, 2) == 3.08 and round(math.sqrt(m 
 assert round(mean(d), 4) == 0.0124 and round(sd, 4) == 0.1032 and round(se, 5) == 0.00688 and round(t, 2) == 1.80
 assert [round(mean(d) - 1.9706 * se, 4), round(mean(d) + 1.9706 * se, 4)] == [-0.0012, 0.0260]
 assert [round(boots[249], 4), round(boots[9749], 4)] == [-0.0012, 0.0256]
-assert round((1 + 2 / 69) / 2, 3) == 0.514 and round((1 / 6 + 2 / 112) / 2, 3) == 0.092 and round((1 - 1 / 6) / 2, 3) == 0.417
+_r17 = {name: sorted(runs[name]['17'].index(dd) + 1 for dd, g in qrels['17'].items() if g > 0) for name in ('TF-IDF', 'BM25')}
+assert _r17 == {'TF-IDF': [1, 69], 'BM25': [6, 112]}
+assert round(ap(runs['TF-IDF']['17'], qrels['17']), 3) == 0.514 and round(ap(runs['BM25']['17'], qrels['17']), 3) == 0.092
+assert round((1 / _r17['TF-IDF'][0] - 1 / _r17['BM25'][0]) / 2, 3) == 0.417
 assert round(dq['17'], 3) == -0.422 and min(d) == dq['17']
 assert round(idf_r, 4) == 2.8947 and round(K106, 4) == 0.6547 and round(3 * 2.2 / (3 + K106), 4) == 1.8059
 print('   all asserts passed')

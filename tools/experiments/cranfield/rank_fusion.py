@@ -117,11 +117,10 @@ def constructed():
     assert [round(C2[d], 3) for d in 'yxz'] == [1.122, 1.0, 0.0] and round(norm2[2]['x'], 3) == 0.891
     assert [round(cs2[d], 3) for d in 'xyz'] == [2.891, 2.8, 0.0] and order(cs2) == ['x', 'y', 'z']
     assert order(rrf([order(s) for s in (A, B, C2)])) == order(rr) and borda([order(s) for s in (A, B, C2)]) == bo
-    # raw scores: multiplying one run's scores by 100 also changes CombSUM
-    raw = comb_sum([A, B, C]); raw100 = comb_sum([A, B, {d: 100 * s for d, s in C.items()}])
-    print('   raw CombSUM', raw, '->', order(raw), '; with run C times 100', raw100, '->', order(raw100))
+    # raw scores: dividing one run's scores by 100 changes raw CombSUM
+    raw = comb_sum([A, B, C]); raw_small = comb_sum([A, B, {d: s / 100 for d, s in C.items()}])
+    print('   raw CombSUM', raw, '->', order(raw), '; with run C divided by 100', {d: round(v, 2) for d, v in raw_small.items()}, '->', order(raw_small))
     assert order(raw) == ['y', 'x', 'z'] and raw == {'x': 21.0, 'y': 28.0, 'z': 0.0}
-    raw_small = comb_sum([A, B, {d: s / 100 for d, s in C.items()}])
     assert order(raw_small) == ['x', 'y', 'z'] and [round(raw_small[d], 2) for d in 'xyz'] == [20.01, 18.1, 0.0]
     # CombMNZ = CombSUM when every run retrieves every document (all counts equal)
     assert order(comb_mnz(norm)) == order(cs) and all(abs(comb_mnz(norm)[d] - 3 * cs[d]) < 1e-12 for d in cs)
@@ -149,13 +148,15 @@ def rrf_properties():
     for r in (1, 2, 10, 100, 1000):
         print(f'   rank {r:4d}: 1/(60 + r) = {1 / (60 + r):.5f}   (k = 0: {1 / r:.5f})')
     assert [round(1 / (60 + r), 5) for r in (1, 2, 10, 100, 1000)] == [0.01639, 0.01613, 0.01429, 0.00625, 0.00094]
-    assert round((1 / 61) / (1 / 70), 2) == 1.15 and round(1 / 1 / (1 / 10)) == 10
+    assert round((1 / 61) / (1 / 70), 2) == 1.15
     # a document ranked r in two runs beats a document ranked first in one run and unretrieved in the other iff r < k + 2
     for k in (0, 10, 60):
         best = max(r for r in range(1, 5000) if 2 / (k + r) > 1 / (k + 1))
         assert best == k + 1, (k, best)
         assert abs(2 / (k + k + 2) - 1 / (k + 1)) < 1e-15           # equality exactly at r = k + 2
-    print('   two runs agreeing on rank r beat one run\'s rank 1 exactly when r <= k + 1: r <= 61 for k = 60, r = 1 for k = 0')
+    print('   two runs agreeing on rank r beat one run\'s rank 1 exactly when r <= k + 1: r <= 61 for k = 60; for k = 0 never '
+          '(r >= 2 because the other document holds rank 1, and r = 2 ties)')
+    assert not any(2 / r > 1 / 1 for r in range(2, 200)) and all(2 / (60 + r) > 1 / 61 for r in range(2, 62))
     # m runs agreeing on rank r against one run's rank 1: r < m (k + 1) - k
     for m, k in ((3, 60), (2, 60), (3, 0)):
         best = max(r for r in range(1, 5000) if m / (k + r) > 1 / (k + 1))
@@ -255,6 +256,14 @@ def cranfield():
         print(f'   {m:20s}  {res[m]["map"]:.3f}  {res[m]["ndcg"]:.3f}   |   {res[m]["tmap"]:.3f}      {res[m]["tndcg"]:.3f}  | '
               f'{res[m]["diff"]:+.3f}  {w:3d} {l:3d}  {p:.4f}')
 
+    # how often the three cut runs retrieve exactly the same documents, and whether CombSUM and CombMNZ then differ
+    same = [q for q in qids if len({frozenset(runs[n][q]) for n in names}) == 1]
+    eq_same = sum(1 for q in same if final['CombSUM'][q] == final['CombMNZ'][q])
+    eq_other = sum(1 for q in qids if q not in same and final['CombSUM'][q] == final['CombMNZ'][q])
+    full = sum(1 for q in qids if q not in same and all(len(runs[n][q]) == DEPTH for n in names))
+    print(f'   identical retrieved sets on {len(same)} of {len(qids)} queries (CombSUM = CombMNZ order on {eq_same} of them); '
+          f'on the other {len(qids) - len(same)}: every run is cut at {DEPTH} on {full}, same fused order on {eq_other}')
+    setcounts = (len(same), eq_same, len(qids) - len(same), full, eq_other)
     # sensitivity of RRF to k
     print('   RRF over the three inputs, by k:', end='')
     ks = {}
@@ -298,7 +307,7 @@ def cranfield():
               f'{[round(nm[n][d], 3) for n in names]}, sum {cs[d]:.3f}, fused rank {final["CombSUM"][q].index(d) + 1}')
     print('      score ranges of the three runs for query 185 (min, max over the retrieved documents):',
           {n: (round(min(scores[n][q].values()), 3), round(max(scores[n][q].values()), 3)) for n in names})
-    return res, ks, ov, hand, apq, final, runs, scores, names, qrels
+    return res, ks, ov, hand, apq, final, runs, scores, names, qrels, setcounts
 
 
 def worked_problems():
@@ -324,14 +333,14 @@ def worked_problems():
     assert 2 / (60 + 61) > 1 / 61 and abs(2 / (60 + 62) - 1 / 61) < 1e-15 and 2 / (60 + 63) < 1 / 61
     assert 3 / (60 + 122) > 1 / 61 and abs(3 / (60 + 123) - 1 / 61) < 1e-15
     # Problem 3: CombMNZ against CombSUM
-    u = [{'u': 1.0, 'v': 0.45}, {'v': 0.45, 'w': 0.2}]
+    u = [{'u': 1.0, 'v': 0.45, 'w': 0.0}, {'x': 1.0, 'v': 0.45, 'y': 0.0}]
+    assert all(minmax(s) == s for s in u)             # both runs are already min-max normalized
     assert order(comb_sum(u))[0] == 'u' and order(comb_mnz(u))[0] == 'v'
     assert round(comb_sum(u)['v'], 2) == 0.9 and round(comb_mnz(u)['v'], 2) == 1.8 and comb_mnz(u)['u'] == 1.0
     # Problem 4: abstracts 1008 and 766 of query 185
     s1008 = 2 / 66 + 1 / 62; s766 = 2 / 63 + 1 / 69
     assert round(s1008, 5) == 0.04643 and round(s766, 5) == 0.04624
     assert round(2 * (1 / 63 - 1 / 66), 5) == 0.00144 and round(1 / 62 - 1 / 69, 5) == 0.00164
-    assert 6 + 6 + 2 == 14 and 3 + 3 + 9 == 15      # 1008 also has the smaller rank sum, so Borda agrees
     print('   all asserts passed')
 
 
@@ -340,7 +349,10 @@ if __name__ == '__main__':
     assert changed == 1981
     rrf_properties()
     worked_problems()
-    res, ks, ov, hand, apq, final, runs, scores, names, qrels = cranfield()
+    res, ks, ov, hand, apq, final, runs, scores, names, qrels, setcounts = cranfield()
+    print('   set counts', setcounts, 'CombSUM/CombMNZ MAP', res['CombSUM']['map'], res['CombMNZ']['map'], 'nDCG', res['CombSUM']['ndcg'], res['CombMNZ']['ndcg'])
+    assert setcounts[:4] == (102, 102, 123, 123), setcounts
+    assert all(len(runs[n]['185']) == 542 and set(runs[n]['185']) == set(runs['BM25']['185']) for n in names)
 
     # the numbers the article quotes
     R3 = lambda x: round(x, 3)

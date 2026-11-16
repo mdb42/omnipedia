@@ -50,7 +50,7 @@ A thread runs through all of these models. Each introduces an assumption it know
 
 - [[implementing-bm25|Implementing BM25]]: BM25 is computed from postings lists with pruning, and the functions that share its name differ in details that change scores. A tested implementation traced by hand on the four Arctic sentences, upper-bound pruning that completes fewer than a tenth of the scores on Cranfield, the effect of $k_1$ and $b$, and the variants that share the name.
 - [[comparing-ranking-models|Comparing ranking models]]: on Cranfield, ranking beats Boolean matching and BM25 beats the BIM by more than chance, while BM25's lead over TF-IDF is not established. Boolean retrieval, TF-IDF, the BIM and BM25 on all 225 Cranfield queries, with precision-recall curves, per-query differences, significance tests and fair tuning.
-- [[rank-fusion|Rank fusion]]: several rankings of the same documents can be merged into one, by scores or by ranks. CombSUM, CombMNZ, the Borda count and reciprocal rank fusion, what is provable about them, and the unit's own rankers fused on Cranfield.
+- [[rank-fusion|Rank fusion]]: several rankings of the same documents can be merged into one, by scores or by ranks. CombSUM, CombMNZ, the Borda count, reciprocal rank fusion and Condorcet fusion, what is provable about them, and the unit's own rankers fused on Cranfield.
 
 ## Related topics
 
