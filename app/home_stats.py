@@ -30,6 +30,10 @@ SETTING = 'APPSETTING_SQL_CONNECTION_STRING'
 # Set to 0 to keep the thread from starting (tests, tools that import the app).
 ENABLE = 'HOME_STATS_WAREHOUSE'
 REFRESH_SECONDS = 6 * 3600
+# After a deploy the warehouse is loading this commit (app/warehouse_load.py), in this worker or another.
+# Until the figures come from that load, look again this often, for at most this many looks.
+CATCH_UP_SECONDS = 120
+CATCH_UP_TRIES = 30
 CONNECT_TIMEOUT = 10   # seconds to log in
 QUERY_TIMEOUT = 30     # seconds per query
 SQL_FILE = Path(__file__).with_name('home_stats.sql')
@@ -177,9 +181,11 @@ def _describe(error):
 class Warehouse:
     """The cached warehouse figures, refreshed by a background thread every `interval` seconds."""
 
-    def __init__(self, fetcher, interval=REFRESH_SECONDS):
+    def __init__(self, fetcher, interval=REFRESH_SECONDS, expect_sha=None, catch_up=CATCH_UP_SECONDS):
         self.fetcher = fetcher     # None: no warehouse (start() does nothing)
         self.interval = interval
+        self.expect_sha = expect_sha   # the commit whose load the figures should come from, if known
+        self.catch_up = catch_up
         self.figures = None        # the last good fetch, or None
         self.fetched_at = None     # when that fetch ran (time.time())
         self.last_seconds = None   # how long it took
@@ -207,10 +213,19 @@ class Warehouse:
         self._failing = False
         return True
 
+    def behind(self):
+        """True while the figures are not from the load of the expected commit."""
+        with self._lock:
+            return bool(self.expect_sha) and (self.figures is None or self.figures.get('git_sha') != self.expect_sha)
+
     def _loop(self):
+        tries = 0
         while True:
             self.refresh()
-            if self._stop.wait(self.interval):
+            wait = self.interval
+            if self.behind() and tries < CATCH_UP_TRIES:
+                tries, wait = tries + 1, self.catch_up
+            if self._stop.wait(wait):
                 return
 
     def start(self):
@@ -233,11 +248,12 @@ class Warehouse:
             return self.figures
 
 
-def start_from_settings():
+def start_from_settings(expect_sha=None):
     """The app's Warehouse, its thread started when the connection setting is present and
-    HOME_STATS_WAREHOUSE is not 0. Otherwise it never fetches and get() stays None."""
+    HOME_STATS_WAREHOUSE is not 0. Otherwise it never fetches and get() stays None. expect_sha: the commit
+    being loaded at startup, so the figures are refreshed soon after that load instead of hours later."""
     url = os.environ.get(SETTING)
     enabled = url and os.environ.get(ENABLE, '1') != '0'
-    warehouse = Warehouse((lambda: fetch(url)) if enabled else None)
+    warehouse = Warehouse((lambda: fetch(url)) if enabled else None, expect_sha=expect_sha)
     warehouse.start()
     return warehouse

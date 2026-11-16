@@ -1026,7 +1026,7 @@ class SearchEval(LoaderTest):
         self.assertEqual(rows("SELECT query_id, status FROM search.query WHERE query_id IN ('K001', 'T02') ORDER BY 1"),
                          [('K001', 'retired'), ('T02', 'retired')])
         # A loader that listed a run table would be refused before touching anything.
-        with mock.patch.object(load, 'TABLES', load.TABLES + [('search', 'run_result')]):
+        with mock.patch.object(load.WL, 'TABLES', load.WL.TABLES + [('search', 'run_result')]):
             with self.assertRaises(load.LoadError):
                 self.load()
         self.assertIn('search.run_result (authoritative)', last_load()[1])
@@ -1189,6 +1189,79 @@ class AutoLoad(LoaderTest):
 # ---------------------------------------------------------------------------------------------------------
 # The statistics page's warehouse queries (app/home_stats.sql), on a migrated and loaded database
 # ---------------------------------------------------------------------------------------------------------
+
+class Hardening(LoaderTest):
+    """The write lock, the check that a load still owns its staged rows, and the guard on imported tables
+    (docs/reviews/2026-11-15-code-review.md, database findings)."""
+
+    def ledger_row(self, slug):
+        return '\t'.join([dt.date.today().isoformat(), slug, 'prose-1', 'agent:test', 'checks', 'pass', 'notes'])
+
+    def test_a_missing_ledger_file_does_not_empty_the_table(self):
+        write_ledger(self.repo, [self.ledger_row('alpha'), self.ledger_row('beta')])
+        self.repo.commit('Add the review ledger')
+        self.load()
+        self.assertEqual(one('SELECT COUNT(*) FROM review.ledger'), 2)
+        before = snapshot()
+        (self.repo.root / 'docs' / 'review-ledger.tsv').unlink()
+        self.repo.commit('Lose the ledger')
+        with self.assertRaises(load.LoadError) as e:
+            self.load()
+        self.assertIn('review.ledger, which holds 2', str(e.exception))
+        self.assertEqual(snapshot(), before)
+        self.assertEqual(last_load()[0], 'failed')
+        self.assertIn('--allow-mass-retire', last_load()[1])
+        self.load(allow_mass_retire=True)                        # said to be intended: the table empties
+        self.assertEqual(one('SELECT COUNT(*) FROM review.ledger'), 0)
+        self.load()                                              # and an empty table needs no flag again
+        self.assertEqual(last_load()[0], 'succeeded')
+
+    def interfere(self, sql):
+        """Run a load during which, between staging and reconciling, another session runs `sql` (as a
+        second loader would if this one's session lock were lost)."""
+        real = load.WL.stage
+
+        def stage_then_interfere(eng, load_id, rows_):
+            real(eng, load_id, rows_)
+            with eng.begin() as c:
+                c.execute(text(sql), {'lid': load_id})
+        with mock.patch.object(load.WL, 'stage', stage_then_interfere):
+            return self.load()
+
+    def test_a_load_whose_staged_rows_were_cleared_changes_nothing(self):
+        self.load()
+        before = snapshot()
+        self.repo.write('alpha', 'Changed text.\n', title='Alpha')
+        self.repo.commit('Change alpha')
+        with self.assertRaises(load.LoadError) as e:
+            self.interfere('DELETE FROM stage.page WHERE load_id = :lid')
+        self.assertIn('stage.page holds 0 of', str(e.exception))
+        self.assertEqual(snapshot(), before)                     # no page retired, nothing changed
+        self.assertEqual(last_load()[0], 'failed')
+        self.load()
+        self.assertEqual(last_load()[0], 'succeeded')
+
+    def test_a_load_overtaken_by_a_newer_one_changes_nothing(self):
+        self.load()
+        before = snapshot()
+        self.repo.write('alpha', 'Changed text.\n', title='Alpha')
+        self.repo.commit('Change alpha')
+        with self.assertRaises(load.LoadError) as e:
+            self.interfere("INSERT INTO meta.[load] (git_sha, parser_version, status, finished_at) "
+                           "VALUES (REPLICATE('b', 40), 'other', 'failed', SYSUTCDATETIME())")
+        self.assertIn('started after this one', str(e.exception))
+        self.assertEqual(snapshot(), before)
+
+    def test_writes_wait_for_the_write_lock(self):
+        with ENGINE.begin() as c:
+            load.WL.write_lock(c)                                # another load's transaction is writing
+            with mock.patch.object(load.WL, 'WRITE_LOCK_WAIT_MS', 200), self.assertRaises(load.LoadError) as e:
+                self.load()
+            self.assertIn('another load is writing', str(e.exception))
+        self.assertEqual(one("SELECT COUNT(*) FROM content.page"), 0)
+        self.load()                                              # released with that transaction
+        self.assertEqual(last_load()[0], 'succeeded')
+
 
 class HomeStats(LoaderTest):
     def test_home_page_queries(self):
