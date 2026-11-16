@@ -151,7 +151,62 @@ def part_c():
           f"antithetic exactly (d + 1) |g|^2 / 10 = {(d + 1) * 4 / 10:.1f}")
 
 
+def reference_pass():
+    """Numbers and identities added to the article by the reference pass."""
+    print('\n== Reference pass (Nov 2026)')
+    # utilities for lambda = 10: numerators ln 6 - ln k, their sum, zero total
+    lam = 10
+    raw = np.maximum(0, math.log(lam / 2 + 1) - np.log(np.arange(1, lam + 1)))
+    u = utilities(lam)
+    print("   numerators:", " ".join(f"{v:.3f}" for v in raw), f"sum {raw.sum():.3f}")
+    assert [f"{v:.3f}" for v in raw[:5]] == ["1.792", "1.099", "0.693", "0.405", "0.182"]
+    assert np.all(raw[5:] == 0) and f"{raw.sum():.3f}" == "4.171" and abs(u.sum()) < 1e-12
+    assert [f"{v:.3f}" for v in u[:6]] == ["0.330", "0.163", "0.066", "-0.003", "-0.056", "-0.100"]
+    # the batch-mean baseline scales the expected estimate by exactly (lambda - 1) / lambda
+    rng = np.random.default_rng(11)
+    mu, sigma, reps = 1.0, 0.5, 400_000
+    s = rng.standard_normal((reps, lam))
+    f = (mu + sigma * s) ** 2
+    fb = f - f.mean(1, keepdims=True)
+    e = np.array([(fb * s / sigma).mean(), (fb * (s * s - 1) / sigma).mean()])
+    print(f"   baseline estimate mean ({e[0]:.3f}, {e[1]:.3f}); (1 - 1/lambda) (2, 1) = (1.8, 0.9)")
+    assert abs(e[0] - 1.8) < 0.01 and abs(e[1] - 0.9) < 0.02
+    # KL divergence between N(mu, sigma^2) and N(mu + dmu, sigma^2) is dmu^2 / (2 sigma^2):
+    # closed form against numerical integration, for the two cases of the figure
+    for sg, want in ((1.0, "0.02"), (0.1, "2.00")):
+        z = np.linspace(1.0 - 12 * sg, 1.0 + 12 * sg, 400_001)
+        p = np.exp(-(z - 1.0) ** 2 / (2 * sg * sg)) / (sg * math.sqrt(2 * math.pi))
+        dlog = ((z - 1.2) ** 2 - (z - 1.0) ** 2) / (2 * sg * sg)
+        y = p * dlog
+        kl = float(np.sum((y[1:] + y[:-1]) / 2) * (z[1] - z[0]))
+        assert abs(kl - 0.2 ** 2 / (2 * sg * sg)) < 1e-6 and f"{kl:.2f}" == want, (sg, kl)
+    # quadratic form (1/2) d^T F d with F = diag(1/sigma^2, 2/sigma^2) and d = (dmu, 0)
+    assert abs(0.5 * 0.2 ** 2 / 0.1 ** 2 - 2.0) < 1e-12
+    # natural gradient at (1, 0.5): F^-1 (2 mu, 2 sigma) = (2 mu sigma^2, sigma^3)
+    Finv = np.diag([0.5 ** 2, 0.5 ** 2 / 2])
+    assert np.allclose(Finv @ np.array([2.0, 1.0]), [0.5, 0.125])
+    # first-order form of the exponential step-size update
+    eta, g = 0.1, 0.37
+    assert abs(math.exp(eta / 2 * g) - (1 + eta * g / 2)) < (eta * g) ** 2
+    # E[(g.eps)^2 |eps|^2] = (d + 2) |g|^2 and the error (d + 1) |g|^2 of (g.eps) eps, d = 10, |g| = 2
+    d = 10
+    gvec = np.zeros(d)
+    gvec[0] = -2.0
+    eps = np.random.default_rng(12).standard_normal((1_000_000, d))
+    ge = eps @ gvec
+    m4 = np.mean(ge ** 2 * np.sum(eps ** 2, axis=1))
+    mse = np.mean(np.sum((ge[:, None] * eps - gvec) ** 2, axis=1))
+    print(f"   E[(g.eps)^2 |eps|^2] = {m4:.2f} (exact {(d + 2) * 4}); error of (g.eps) eps = {mse:.2f} (exact {(d + 1) * 4})")
+    assert abs(m4 - (d + 2) * 4) < 0.5 and abs(mse - (d + 1) * 4) < 0.5
+    # the F(theta) eps / sigma term: d F^2 / sigma^2 per sample, / 20 samples
+    assert abs(d * 1.0 / 0.1 ** 2 - 1000.0) < 1e-9 and 1000 / 20 == 50
+    # parameter count of a full Gaussian
+    assert all(dd + dd * (dd + 1) // 2 == dd * (dd + 3) // 2 for dd in range(1, 50))
+    print("   all reference-pass checks passed")
+
+
 if __name__ == "__main__":
     part_a()
     part_b()
     part_c()
+    reference_pass()
