@@ -123,3 +123,46 @@ print('  x^3 + x^2 + x + 1 = (x^2 + 1)(' + fmt(q) + ') + (' + (fmt(r) or '0') + 
       '; value at i:', tuple(sum(c * ipow[k % 4][j] for k, c in enumerate(f)) for j in (0, 1)))
 print('  x^2 + x + 1: value at i =', atI(B), '; remainder mod x^2 + x + 1 =', fmt(modB(B)) or '0',
       '; x * b mod p =', fmt(modp(mul(ZZ, P(ZZ, [0, 1]), b))))
+
+
+print('\n== Worked problems (reference pass, Nov 2026)')
+n = 12
+F4 = lambda x: 4 * x % n
+assert all(F4((x + y) % n) == (F4(x) + F4(y)) % n and F4(x * y % n) == F4(x) * F4(y) % n for x in range(n) for y in range(n))
+img = sorted({F4(x) for x in range(n)})
+ker = [x for x in range(n) if F4(x) == 0]
+assert img == [0, 4, 8] and ker == [0, 3, 6, 9]
+assert all((a - b) % n in img and a * b % n in img for a in img for b in img) and all(4 * a % n == a for a in img)
+assert all((F4(x) == F4(y)) == ((x - y) % 3 == 0) for x in range(n) for y in range(n))
+print('  Problem 1: x -> 4x on Z_12 is a homomorphism; image', img, '(a subring with identity 4); kernel', ker,
+      '; equal values exactly when x = y mod 3')
+
+ev3 = lambda f: sum(c * 3 ** k for k, c in enumerate(f))
+vals = [ev3(P(ZZ, c)) for c in ([-6, -1, 1], [-3, 3], [7])]
+assert vals == [0, 6, 7]
+print('  Problem 2(a): F(x^2 - x - 6), F(3x - 3), F(7) =', vals)
+assert [c for c in range(-50, 51) if ev3(P(ZZ, [c, 1])) == 0] == [-3]
+print('  2(b): x + c is in the kernel only for c = -3')
+m3 = P(ZZ, [-3, 1])
+polys = [P(ZZ, list(c)) for c in product(range(-2, 3), repeat=4)]
+assert all(ev3(mul(ZZ, m3, h)) == 0 for h in polys)
+for g in polys:
+    q, r = divmod_poly(ZZ, g, m3)
+    assert len(r) <= 1 and (r[0] if r else 0) == ev3(g)
+    assert (ev3(g) == 0) == (not r)
+print('  2(c), 2(d): multiples of x - 3 have value 0 at 3; for all 625 g of degree < 4 with coefficients -2..2,')
+print('    the remainder on division by x - 3 is the constant g(3), so g(3) = 0 exactly when x - 3 divides g')
+assert all(ev3(P(ZZ, [k])) == k for k in range(-20, 21))
+assert all(ev3(add(ZZ, g, h)) == ev3(g) + ev3(h) and ev3(mul(ZZ, g, h)) == ev3(g) * ev3(h) for g in polys[::5] for h in polys[::7])
+print('  2(e): F(n) = n for constants; F respects sums and products on a sample')
+assert mul(ZZ, m3, P(ZZ, [2, 1])) == P(ZZ, [-6, -1, 1])
+assert add(ZZ, mul(ZZ, P(ZZ, [3]), m3), P(ZZ, [6])) == P(ZZ, [-3, 3])
+print('  2(f): x^2 - x - 6 = (x - 3)(x + 2); 3x - 3 = 3(x - 3) + 6')
+for g in polys:
+    q, r = divmod_poly(ZZ, g, m3)
+    k = r[0] if r else 0
+    assert (ev3(g) % 2 == 0) == (k % 2 == 0)
+    if k % 2 == 0:
+        assert add(ZZ, mul(ZZ, m3, q), mul(ZZ, P(ZZ, [2]), P(ZZ, [k // 2]))) == g
+assert all(ev3(add(ZZ, mul(ZZ, P(ZZ, [2]), g), mul(ZZ, m3, h))) % 2 == 0 for g in polys[::5] for h in polys[::7])
+print('  the kernel of g -> g(3) mod 2 is (2, x - 3): g(3) even exactly when g = (x - 3)q + 2k')
