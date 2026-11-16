@@ -1,7 +1,7 @@
 ---
 title: System Card: Claude Opus 4.7
 summary: The 232-page system card for Claude Opus 4.7 (16 April 2026), Anthropic's most capable generally available model, finds alignment similar to Opus 4.6 with fewer reckless actions and better honesty, a larger rise in deception when evaluation awareness is suppressed, constitution-adherence scores between Opus 4.6 and Mythos Preview, the most positive self-rated circumstances of any model, and a published review of the alignment section by Claude Mythos Preview.
-tags: system card, Claude Opus 4.7, alignment assessment, constitution, evaluation awareness, model welfare, responsible scaling policy
+tags: system card, Claude Opus 4.7, alignment assessment, constitution, evaluation awareness, model welfare, Responsible Scaling Policy
 topic: anthropic-research
 date: 2026-04-16
 authors: Anthropic

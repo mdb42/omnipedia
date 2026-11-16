@@ -1,7 +1,7 @@
 ---
 title: Introduction to Supervised Learning
 summary: The setup shared by every method that learns from labeled examples. Inputs, outputs and the training set, regression and classification, the best possible predictions derived (the regression function under squared error and the Bayes classifier under 0-1 loss), the Bayes error rate computed for a simulated problem, two routes to approximating the ideal, Gaussian naive Bayes worked by hand on the wine data, flexibility against interpretability, and prediction against explanation.
-tags: data science, supervised learning, classification, Bayes classifier, Bayes error rate, naive Bayes, generative models
+tags: data science, supervised learning, classification, Bayes classifier, Bayes error rate, Naive Bayes, generative models
 topic: data-science
 ---
 

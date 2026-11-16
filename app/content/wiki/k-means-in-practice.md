@@ -1,7 +1,7 @@
 ---
 title: K-means in Practice
 summary: The decisions k-means leaves to its user. Choosing starting centroids, restarts, and k-means++, choosing the number of clusters, scaling features, and spherical k-means for text, with experiments on Reuters news stories that show what each choice changes.
-tags: information retrieval, clustering, K-means, experiments
+tags: information retrieval, clustering, k-means, experiments
 topic: text-clustering
 ---
 

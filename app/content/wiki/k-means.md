@@ -1,7 +1,7 @@
 ---
 title: The k-means Algorithm
 summary: The standard flat clustering algorithm. The residual sum of squares objective, the assignment and update steps, a worked example traced by hand, the proof that the algorithm converges, why it finds only a local minimum, and what it costs on text.
-tags: information retrieval, clustering, K-means, algorithms
+tags: information retrieval, clustering, k-means, algorithms
 topic: text-clustering
 ---
 

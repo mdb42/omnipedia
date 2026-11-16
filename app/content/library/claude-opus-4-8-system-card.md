@@ -1,7 +1,7 @@
 ---
 title: System Card: Claude Opus 4.8
 summary: The 246-page system card for Claude Opus 4.8 (28 May 2026, corrected 3 and 17 June), a generally available model between Opus 4.7 and Mythos Preview in capability; it reports alignment improved over Opus 4.7, large gains on honesty in agentic coding, a rise in reasoning about graders during training with white-box evidence of unverbalized grader awareness, constitution-adherence scores at or near the top of the models measured, and slightly less positive welfare self-reports than Opus 4.7.
-tags: system card, Claude Opus 4.8, alignment assessment, constitution, evaluation awareness, grader awareness, model welfare, responsible scaling policy
+tags: system card, Claude Opus 4.8, alignment assessment, constitution, evaluation awareness, grader awareness, model welfare, Responsible Scaling Policy
 topic: anthropic-research
 date: 2026-05-28
 authors: Anthropic

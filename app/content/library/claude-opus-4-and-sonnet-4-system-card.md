@@ -1,7 +1,7 @@
 ---
 title: System Card: Claude Opus 4 & Claude Sonnet 4
 summary: Anthropic's 123-page system card for Claude Opus 4 and Claude Sonnet 4 (May 2025), the first with a broad alignment assessment and a model welfare assessment; it reports self-preservation actions in extreme test scenarios, high-agency whistleblowing, over-compliance with harmful system prompts in early snapshots, effects of training data from the alignment faking paper, lower reward hacking than Claude 3.7 Sonnet, and the decision to deploy Opus 4 under ASL-3 as a precaution and Sonnet 4 under ASL-2.
-tags: system card, claude opus 4, claude sonnet 4, alignment assessment, model welfare, reward hacking, responsible scaling policy, asl-3, documentation
+tags: system card, Claude Opus 4, Claude Sonnet 4, alignment assessment, model welfare, reward hacking, Responsible Scaling Policy, asl-3, documentation
 topic: anthropic-research
 date: 2025-05-22
 authors: Anthropic

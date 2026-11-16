@@ -1,7 +1,7 @@
 ---
 title: Constitutional Classifiers: Defending against Universal Jailbreaks across Thousands of Hours of Red Teaming
 summary: Sharma et al. train input and output classifiers on synthetic data generated from a written constitution listing restricted and permitted content, and report that no participant in a bug bounty of over 3,000 estimated hours found a universal jailbreak of a classifier-guarded Claude 3.5 Sonnet whose classifiers refused about 44% of traffic, and that an improved chemical-weapons system blocked over 95% of held-out jailbreak attempts (14% with no classifier) at a 0.38% absolute increase in production refusals.
-tags: jailbreaks, classifiers, constitution, synthetic data, red teaming, cbrn
+tags: jailbreaks, classifiers, constitution, synthetic data, red teaming, CBRN
 topic: anthropic-research
 date: 2025-02-03
 authors: Mrinank Sharma et al.

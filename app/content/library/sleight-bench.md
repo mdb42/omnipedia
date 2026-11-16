@@ -1,7 +1,7 @@
 ---
 title: SLEIGHT-Bench: Finding Blind Spots in AI Monitors
 summary: Anthropic Fellows work that builds SLEIGHT-Bench, 40 hand-designed, AI-assisted synthetic transcripts in which a coding agent covertly causes an egregious harm by exploiting one of 11 "blind spots" of LLM monitors; at a 1% false-positive rate calibrated on paired benign transcripts, an Opus 4.6 monitor with extended thinking caught 32% of trials and never caught 20 of the 40 attacks in 10 trials, while extended thinking, a Claude Code monitor and prompts aimed at particular blind spots raised catch rates, the prompts at a cost on other categories.
-tags: monitoring, ai control, agents, benchmarks, red teaming, monitor prompts, anthropic fellows
+tags: monitoring, ai control, agents, benchmarks, red teaming, monitor prompts, Anthropic Fellows
 topic: anthropic-research
 date: 2026-05-19
 authors: Elle Najt, Colin Toft et al.

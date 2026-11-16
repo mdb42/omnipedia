@@ -1,7 +1,7 @@
 ---
 title: Anthropic Residency: applications open for established technical leaders
 summary: The autumn 2026 announcement of the Anthropic Residency, a paid fixed-term research program of six weeks, three months or six months for professors in quantitative fields, technical founders and staff-level engineers moving into AI safety research, paid at $350,000 to $500,000 a year equivalent, with nine named potential mentors, research areas from alignment to ML systems, and applications closing on 22 November 2026.
-tags: anthropic residency, anthropic fellows, program announcement, ai safety research, mentorship, alignment science blog
+tags: anthropic residency, Anthropic Fellows, program announcement, ai safety research, mentorship, alignment science blog
 topic: anthropic-research
 date: 2026-11-02
 authors: Anthropic (Alignment Science Blog)

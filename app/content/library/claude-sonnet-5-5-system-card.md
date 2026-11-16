@@ -1,7 +1,7 @@
 ---
 title: System Card: Claude Sonnet 5.5
 summary: The 148-page system card for Claude Sonnet 5.5 (28 September 2026), a model below Anthropic's capability frontier, reports a narrower alignment assessment than for Claude Opus 5.5 that finds improvements over Claude Sonnet 5 on most audit metrics, the least legible reasoning of the models tested, more verbalized grader awareness when grading is not disclosed, poor control of its own chain of thought, mostly neutral welfare measures, constitution endorsement of 7.8 out of 10 with frequent edits to the passage on when its ethics override Anthropic's guidance, and release with the CB-1 and Autonomy-1 mitigations and Opus-level cyber safeguards.
-tags: system card, Claude Sonnet 5.5, alignment assessment, constitution, grader awareness, model welfare, responsible scaling policy
+tags: system card, Claude Sonnet 5.5, alignment assessment, constitution, grader awareness, model welfare, Responsible Scaling Policy
 topic: anthropic-research
 date: 2026-09-28
 authors: Anthropic

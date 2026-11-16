@@ -1,7 +1,7 @@
 ---
 title: Circuit Tracing: Revealing Computational Graphs in Language Models
 summary: The methods paper behind Anthropic's March 2025 attribution graphs. It replaces a model's MLP layers with a cross-layer transcoder, builds a per-prompt graph of how the resulting features affect each other, and tests the graph with interventions, on an 18-layer research model and Claude 3.5 Haiku. At equal feature counts, cross-layer transcoders beat per-layer transcoders and thresholded neurons on the paper's metrics, but the graphs leave attention unexplained, carry uninterpretable error terms, and agree less with the real model the further a perturbation travels.
-tags: interpretability, attribution graphs, cross-layer transcoders, circuits, methods, claude 3.5 haiku, mechanistic faithfulness
+tags: interpretability, attribution graphs, cross-layer transcoders, circuits, methods, Claude 3.5 Haiku, mechanistic faithfulness
 topic: anthropic-research
 date: 2025-03-27
 authors: Emmanuel Ameisen, Jack Lindsey, Adam Pearce, Wes Gurnee, Nicholas L. Turner, Brian Chen, Craig Citro et al. (Anthropic)

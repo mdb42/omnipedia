@@ -1,7 +1,7 @@
 ---
 title: Tracing Attention Computation Through Feature Interactions
 summary: Kamath, Ameisen et al. extend Anthropic's attribution graphs to explain attention, by writing each attention score as a sum of interactions between features at the query and key positions ("QK attributions") and recording which heads carry each graph edge; in case studies on Claude 3.5 Haiku they test, with steering, mechanisms for induction, antonyms, multiple-choice answers and yes/no fact checks, including heads the authors call concordance and discordance heads.
-tags: interpretability, attention, attribution graphs, QK circuits, circuit tracing, claude 3.5 haiku
+tags: interpretability, attention, attribution graphs, QK circuits, circuit tracing, Claude 3.5 Haiku
 topic: anthropic-research
 date: 2025-07-31
 authors: Harish Kamath, Emmanuel Ameisen, Isaac Kauvar, Rodrigo Luger et al. (Anthropic)

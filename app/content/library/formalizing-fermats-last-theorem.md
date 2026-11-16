@@ -1,7 +1,7 @@
 ---
 title: Formalizing Fermat's Last Theorem
 summary: A September 2026 Science post reporting that a team of Claude agents, running largely autonomously for eleven days on the Prove2Me platform, wrote a complete Lean proof of Fermat's Last Theorem (about 13 million lines and 29,511 theorems) following the Darmon-Diamond-Taylor account of Wiles's proof; Lean, the comparator tool and a second kernel accepted it, and Kevin Buzzard, who leads the human formalization project, compiled and checked it and judged that it adds nothing new mathematically but shows what autoformalization can now do.
-tags: ai for science, mathematics, formal verification, lean, autoformalization, agents
+tags: ai for science, mathematics, formal verification, Lean, autoformalization, agents
 topic: anthropic-research
 date: 2026-09-04
 authors: Anthropic (Science); the work was led by Tianyi Peng (Anthropic and Columbia University)

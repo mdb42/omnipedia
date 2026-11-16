@@ -1,7 +1,7 @@
 ---
 title: Anthropic Economic Index report: Learning curves
 summary: The fifth Anthropic Economic Index report, on Claude usage in February 2026, finds Claude.ai use more diverse and slightly lower in task value than in November 2025, shows that users choose Opus more often for higher-wage tasks, and finds that users who signed up at least six months earlier have more successful conversations, by about 3 to 5 percentage points depending on controls, which the authors read as consistent with learning-by-doing while noting selection and survivorship as alternatives.
-tags: economics, anthropic economic index, ai adoption, model selection, learning by doing
+tags: economics, anthropic economic index, AI adoption, model selection, learning by doing
 topic: anthropic-research
 date: 2026-03-24
 authors: Maxim Massenkoff, Eva Lyubich, Peter McCrory, et al. (Anthropic)

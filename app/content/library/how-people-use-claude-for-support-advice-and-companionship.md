@@ -1,7 +1,7 @@
 ---
 title: How people use Claude for support, advice, and companionship
 summary: McCain and colleagues use Clio to study affective use of Claude.ai in about 4.5 million conversations from April 2025; they find that 2.9% of conversations are affective, that companionship and roleplay together are under 0.5%, that Claude pushes back in under 10% of supportive conversations (mostly for safety), and that users' expressed sentiment, rated by Claude 3.5 Haiku, typically ends slightly more positive than it began (by 0.022 to 0.046 on a -1 to +1 scale), while stressing that they measured language within single conversations, not well-being or dependency.
-tags: affective use, emotional support, companionship, clio, usage data, pushback, societal impacts
+tags: affective use, emotional support, companionship, Clio, usage data, pushback, societal impacts
 topic: anthropic-research
 date: 2025-06-27
 authors: Miles McCain et al. (Anthropic)

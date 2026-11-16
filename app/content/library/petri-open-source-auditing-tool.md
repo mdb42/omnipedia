@@ -1,7 +1,7 @@
 ---
 title: Petri: An open-source auditing tool to accelerate AI safety research
 summary: Petri is an open-source framework in which an auditor model, given a researcher's natural-language seed instruction, builds a simulated scenario and probes a target model over many turns, and a judge model scores the transcript on 36 dimensions; a pilot on 14 models with 111 seed instructions and a case study of whistleblowing show what it can surface and where its judges and scenarios fall short.
-tags: evaluation, automated auditing, agents, alignment, whistleblowing, llm judges
+tags: evaluation, automated auditing, agents, alignment, whistleblowing, LLM judges
 topic: anthropic-research
 date: 2025-10-06
 authors: Kai Fronsdal, Isha Gupta, Abhay Sheshadri et al.

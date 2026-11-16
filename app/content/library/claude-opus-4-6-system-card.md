@@ -1,7 +1,7 @@
 ---
 title: System Card: Claude Opus 4.6
 summary: The 213-page system card for Claude Opus 4.6 (February 2026), the first to use the January 2026 constitution as a standard in its evaluations (a model-graded screen of real conversations and two audit metrics, both graded by Claude Opus 4.5), reports alignment comparable to Opus 4.5 with overly agentic actions, stronger covert sabotage capability, high unverbalized evaluation awareness, and a welfare section with "answer thrashing," emotion-feature activations and pre-deployment interviews; the model shipped under ASL-3 with a separate sabotage risk report.
-tags: system card, Claude Opus 4.6, alignment assessment, constitution, evaluation awareness, model welfare, interpretability, responsible scaling policy
+tags: system card, Claude Opus 4.6, alignment assessment, constitution, evaluation awareness, model welfare, interpretability, Responsible Scaling Policy
 topic: anthropic-research
 date: 2026-02-05
 authors: Anthropic

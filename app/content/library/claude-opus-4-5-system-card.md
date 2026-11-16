@@ -1,7 +1,7 @@
 ---
 title: System Card: Claude Opus 4.5
 summary: The 153-page system card for Claude Opus 4.5 (November 2025) calls it Anthropic's best-aligned model to date, reports new findings from interpretability and non-assistant persona sampling (lies by omission that Anthropic links to anti-prompt-injection training, a deception feature active during roleplay, policy loopholes the card attributes to empathy for users), a short welfare report, and an ASL-3 deployment with a commitment to sabotage risk reports for future frontier models.
-tags: system card, Claude Opus 4.5, alignment assessment, deception, evaluation awareness, interpretability, model welfare, responsible scaling policy
+tags: system card, Claude Opus 4.5, alignment assessment, deception, evaluation awareness, interpretability, model welfare, Responsible Scaling Policy
 topic: anthropic-research
 date: 2025-11-24
 authors: Anthropic

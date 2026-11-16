@@ -1,7 +1,7 @@
 ---
 title: Project EVE: Claude plays MMORPGs
 summary: Anthropic Fellows work, published by the Frontier Red Team, that put Claude in two EVE games; as lone traders in a replay of EVE Online's market, Opus 4.7, Opus 4.8 and Fable 5 were profitable in all nine two-week windows while simple rule-based strategies mostly lost money, but directional bets mostly failed, and in the live EVE Frontier teams of four agents coordinated well yet almost never caught a teammate secretly instructed to sabotage them, while limited-access monitor agents caught 20 to 40% of saboteurs at a 5% false-accusation rate.
-tags: agents, multi-agent systems, markets, sabotage, monitoring, games, frontier red team, anthropic fellows
+tags: agents, multi-agent systems, markets, sabotage, monitoring, games, Frontier Red Team, Anthropic Fellows
 topic: anthropic-research
 date: 2026-11-06
 authors: Anthropic (Anthropic Fellows Program research, April to July 2026)

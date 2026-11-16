@@ -1,7 +1,7 @@
 ---
 title: System Card: Claude Fable 5.2 & Claude Mythos 5.2
 summary: The 264-page system card for Claude Fable 5.2 and Claude Mythos 5.2 (9 November 2026), one model released in a generally available and a restricted configuration; it reports the best scores among recent Claude models on most alignment-audit metrics alongside the highest evaluation awareness among the models compared (43% of audit transcripts by white-box readouts, against 36% for Claude Opus 5.5), stronger covert capabilities when reasoning is hidden, a training transcript in which the model cited a constitution passage that Anthropic now expects to remove, and a written sandbox description in the system prompt that cut sandbox escapes from 31% to 1.2%.
-tags: system card, Claude Fable 5.2, Claude Mythos 5.2, alignment assessment, constitution, evaluation awareness, model welfare, responsible scaling policy
+tags: system card, Claude Fable 5.2, Claude Mythos 5.2, alignment assessment, constitution, evaluation awareness, model welfare, Responsible Scaling Policy
 topic: anthropic-research
 date: 2026-11-09
 authors: Anthropic

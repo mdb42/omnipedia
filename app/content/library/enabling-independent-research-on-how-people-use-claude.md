@@ -1,7 +1,7 @@
 ---
 title: Enabling independent research on how people use Claude
 summary: Anthropic reports a pilot in which three outside groups (Stanford's SALT Lab, Oxford's Human Information Processing Lab and METR) designed their own studies run through Anthropic Insights, formerly Clio, on about 250,000 Claude.ai or Claude Code conversations each from April and May 2026, with the aggregate outputs released, an outside privacy audit that re-identified no users, and guidance on the tool's limits; it summarizes the partners' early findings and the program's costs.
-tags: anthropic insights, clio, privacy, data access, usage data, research methods
+tags: anthropic insights, Clio, privacy, data access, usage data, research methods
 topic: anthropic-research
 date: 2026-08-26
 authors: Kunal Handa, Miranda Zhang, Gabriel Nicholas, et al. (Anthropic)

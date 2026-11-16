@@ -1,7 +1,7 @@
 ---
 title: Claude-shaped science
 summary: A guest essay by the physicist Matthew Schwartz on BootLoops, an open-source harness of scientific programs that Claude (Fable 5) built and operated under his supervision; he reports thirty Feynman integrals in closed form, fifteen of them new, and a run of projects in other fields that domain experts reshaped, and argues that current models do best on problems a known method from another field would solve. The results are in a companion arXiv overview, an NBER working paper and self-hosted manuscripts, most not yet peer reviewed.
-tags: ai for science, guest post, agents, harness, verification, interdisciplinary research, claude fable 5
+tags: ai for science, guest post, agents, harness, verification, interdisciplinary research, Claude Fable 5
 topic: anthropic-research
 date: 2026-10-01
 authors: Matthew Schwartz (guest post)

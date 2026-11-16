@@ -1,7 +1,7 @@
 ---
 title: Project Fetch: Can Claude train a robot dog?
 summary: A one-day uplift study in which eight Anthropic staff without robotics experience, split at random into a team with Claude and a team without, tried to program a quadruped robot to fetch a beach ball; the team with Claude completed 7 of 8 tasks to the other team's 6, took about half the time on the six tasks both finished (193 against 392 minutes, one team per condition), and wrote about nine times more code, while the team without Claude asked 44% more questions and expressed more negative emotion.
-tags: uplift study, robotics, agents, physical world, frontier red team
+tags: uplift study, robotics, agents, physical world, Frontier Red Team
 topic: anthropic-research
 date: 2025-11-12
 authors: Anthropic

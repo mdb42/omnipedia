@@ -1,7 +1,7 @@
 ---
 title: Claude can design electronic prototypes from start to finish
 summary: A Science blog post, written with the circuit-board company Diode Computers, in which Claude Fable 5.2 designed three devices (a USB speakerphone, a voice-assistant hub and a handheld virtual pet) from short prompts, including schematics, board layout, enclosures and firmware, and Diode built working prototypes without changes to the circuitry; the post also reports 69% on Diode's internal PCB Gym against 25% for Fable 5, and 83.5% on the public BenchCAD 2.1, a with-tools score from the Fable 5.2 system card. The devices have had no electrical validation or certification, and Anthropic has a commercial relationship with Diode.
-tags: ai for science, engineering, electronics, circuit board design, agents, claude fable 5.2, benchmarks
+tags: ai for science, engineering, electronics, circuit board design, agents, Claude Fable 5.2, benchmarks
 topic: anthropic-research
 date: 2026-11-09
 authors: Anthropic and Diode Computers

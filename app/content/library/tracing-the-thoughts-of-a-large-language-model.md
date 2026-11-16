@@ -1,7 +1,7 @@
 ---
 title: Tracing the thoughts of a large language model
 summary: Anthropic's summary post for two March 2025 papers, Circuit Tracing (a method that replaces a model's neurons with interpretable features and draws attribution graphs of how they interact) and On the Biology of a Large Language Model (case studies in Claude 3.5 Haiku); the case studies show two-step reasoning, planned rhymes, shared multilingual features, default refusal circuits behind hallucination, a jailbreak held in place by grammar, unfaithful chain of thought, and a hidden goal tied to the Assistant persona, with the method giving useful insight on about a quarter of prompts tried.
-tags: interpretability, attribution graphs, circuits, claude 3.5 haiku, faithfulness, planning
+tags: interpretability, attribution graphs, circuits, Claude 3.5 Haiku, faithfulness, planning
 topic: anthropic-research
 date: 2025-03-27
 authors: Jack Lindsey, Wes Gurnee, Emmanuel Ameisen et al. (Anthropic)

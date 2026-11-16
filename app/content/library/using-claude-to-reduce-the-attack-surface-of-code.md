@@ -1,7 +1,7 @@
 ---
 title: Using Claude to reduce the attack surface of code
 summary: Chris Rohlf of Anthropic's Frontier Red Team reports using Claude to find code that is reachable but not needed in 25 open-source projects, with 493 issues found by three analyses (default configuration, configuration interaction, early reachability), and an OpenSSH case in which the resulting fixes removed about a fifth of the code an unauthenticated client could reach; findings were not independently graded and no false-positive rate is given.
-tags: cybersecurity, attack surface, configuration, open source, frontier red team
+tags: cybersecurity, attack surface, configuration, open source, Frontier Red Team
 topic: anthropic-research
 date: 2026-10-20
 authors: Chris Rohlf (Anthropic)

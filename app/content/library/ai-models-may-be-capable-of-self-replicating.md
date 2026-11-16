@@ -1,7 +1,7 @@
 ---
 title: AI models may be capable of self-replicating without access to a datacenter
 summary: Zhou and Freeman of Anthropic's Frontier Red Team test whether small open-weight models could replicate across cheap internet-connected devices. They run a 26B model across 15 TV boxes, find that small agents set up inference on most hardware they tried, and find that in an 8-node test with a trivial exploit only GLM-5.2, of four models tested, replicated end to end. They project from a capability trend that small models may reach that level by the end of 2026, and estimate that such a worm would be slow.
-tags: autonomous replication, cybersecurity, dangerous capability evaluations, open-weight models, agents, frontier red team
+tags: autonomous replication, cybersecurity, dangerous capability evaluations, open-weight models, agents, Frontier Red Team
 topic: anthropic-research
 date: 2026-10-12
 authors: William Zhou, Daniel Freeman

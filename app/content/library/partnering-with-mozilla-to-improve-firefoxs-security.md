@@ -1,7 +1,7 @@
 ---
 title: Partnering with Mozilla to improve Firefox’s security
 summary: Anthropic reports that Claude Opus 4.6 found 22 vulnerabilities in Firefox over two weeks, 14 of them rated high-severity by Mozilla, but turned a vulnerability into a working exploit in only two of several hundred attempts, in a test environment with browser protections removed; the post describes how the reports were made trustworthy for maintainers and argues that defenders should use the gap between finding and exploiting bugs while it lasts.
-tags: cybersecurity, vulnerability discovery, open source, frontier red team, disclosure
+tags: cybersecurity, vulnerability discovery, open source, Frontier Red Team, disclosure
 topic: anthropic-research
 date: 2026-03-06
 authors: Anthropic

@@ -1,7 +1,7 @@
 ---
 title: Mapping AI-enabled cyber threats
 summary: Anthropic's Frontier Red Team maps 832 accounts it banned for malicious cyber activity (March 2025 to March 2026) onto the MITRE ATT&CK framework, scores each with a new additive risk score (ARiES), and reports that most actors used Claude for preparatory work such as malware development and evasion, that use for lateral movement marked the highest-scoring actors, and that the share scored medium risk or higher rose from 33% to 56% between the two halves of the year.
-tags: cybersecurity, threat intelligence, misuse, MITRE ATT&CK, risk scoring, agents, frontier red team
+tags: cybersecurity, threat intelligence, misuse, MITRE ATT&CK, risk scoring, agents, Frontier Red Team
 topic: anthropic-research
 date: 2026-06-03
 authors: Kyla Guru, Alex Moix, Jacob Klein

@@ -1,7 +1,7 @@
 ---
 title: Enhancing Model Safety through Pretraining Data Filtering
 summary: Chen, Tucker et al. (Anthropic) score pretraining documents for chemical, biological, radiological and nuclear (CBRN) weapons content with a classifier, remove those above a threshold, and pretrain models from scratch; at one threshold a medium-sized model's accuracy on WMDP fell from 33.7% to 30.8% (a 33% relative drop measured against the 25% chance level) with no significant drop on the post's prose, code, MMLU, natural-science or math evaluations. A two-step filter that used the prompted classifier, the best scorer on synthetic test documents, slightly raised WMDP performance instead.
-tags: pretraining, data filtering, cbrn, classifiers, misuse, capability removal
+tags: pretraining, data filtering, CBRN, classifiers, misuse, capability removal
 topic: anthropic-research
 date: 2025-08-19
 authors: Yanda Chen, Mycal Tucker et al. (Anthropic)
