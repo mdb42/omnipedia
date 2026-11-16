@@ -66,6 +66,7 @@ The SMART system named each weighting scheme with three letters for documents an
 | l | logarithm: $1 + \log \mathit{tf}$ | t | IDF: $\log(N/\mathit{df})$ | c | cosine |
 | a | augmented: $0.5 + 0.5\,\mathit{tf}/\mathit{tf}_{\max}$ | p | probabilistic IDF: $\max(0, \log\frac{N - \mathit{df}}{\mathit{df}})$ | u | pivoted unique |
 | b | Boolean: 1 if $\mathit{tf} > 0$ | | | b | byte size |
+| L | log average: $(1 + \log \mathit{tf})/(1 + \log \mathrm{ave}_{t \in d}\,\mathit{tf})$ | | | | |
 
 A weight is the product of the first two components, divided by the third. Reading a name is mechanical: ltc means "logarithmic term frequency, times IDF, then cosine normalization", and nnn means the raw count. The score of a document is the dot product of its weight vector with the query's.
 
@@ -122,7 +123,7 @@ Reading down the table, one component at a time:
 - **Dropping IDF from documents** (ltc to lnc) helps the car-loan page $d_4$ most, from 0.114 to 0.339. Under ltc, the rare term *loan* had a large weight, which made $d_4$'s vector long and every other component of it small after normalization. IDF on the document side affects scores even through terms the query does not contain, because they enter the length.
 - **Boolean term frequency** (bnc.btc) discards counts entirely, and $d_1$ and $d_3$ tie.
 
-Once lengths are normalized, every scheme in the table agrees on the order $d_1$, $d_3$, $d_2$, $d_4$, and they differ only in the margins. On real collections the differences are larger. They are measured with [[retrieval-evaluation|evaluation]] on test collections rather than read off one query. The demo in [[cosine-similarity|cosine similarity]] computes any of these schemes on the running example and on edited versions of it.
+Once lengths are normalized, every scheme in the table agrees on the order $d_1$, $d_3$, $d_2$, $d_4$ (bnc.btc with $d_1$ and $d_3$ tied), and they differ only in the margins. On real collections the differences are larger. They are measured with [[retrieval-evaluation|evaluation]] on test collections rather than read off one query. The demo in [[cosine-similarity|cosine similarity]] computes any of these schemes on the running example and on edited versions of it.
 
 Every scheme in the table that ranks well uses cosine normalization. The next section shows that this normalization is not fair to documents of every length.
 
@@ -193,11 +194,11 @@ The pattern Singhal and colleagues found on TREC appears here too: cosine normal
 - **Tuned and tested on the same queries.** Over all 225 queries, the best slope, 0.60, gave 0.306 against 0.294, about 4%, but that figure tunes and tests on the same queries.
 - **Pivoted unique.** Tuned the same way (slope 0.30), it scored 0.292 on the even-numbered queries, slightly below cosine.
 
-The gain is much smaller than on TREC. A likely reason, which this experiment does not test, is that Cranfield's abstracts span a narrow range of lengths, from 26 to 131.5 distinct terms at the bin medians, so there is less length bias to correct. In TREC the bin medians run from a few hundred bytes to more than 100 kilobytes (Singhal, Buckley, and Mitra, 1996, Figure 1). On that reading, how much a length correction helps depends on how varied the collection's lengths are, which is the point Salton and Buckley made about weighting schemes in general.
+The gain is much smaller than on TREC. A likely reason, which this experiment does not test, is that Cranfield's abstracts span a narrow range of lengths, from 26 to 131.5 distinct terms at the bin medians, so there is less length bias to correct. In TREC the bin medians run from a few hundred bytes to more than 100 kilobytes (Singhal, Buckley, and Mitra, 1996, Figure 1). On that reading, how much a length correction helps depends on how varied the collection's lengths are.
 
 ## Choosing a scheme
 
-Salton and Buckley (1988) compared many combinations of these components on several test collections. Their general recommendations were term frequency with IDF and cosine normalization for documents, and augmented term frequency with IDF for queries. They noted that the best choice depends on the collection, especially on how long and varied its documents are.
+Salton and Buckley (1988) compared many combinations of these components on several test collections. Their general recommendations were term frequency with IDF and cosine normalization for documents, and augmented term frequency with IDF for queries. Their summary of some twenty years of experiments is that single terms with appropriate weights retrieve better than more elaborate representations of text, and that this result depends heavily on the choice of weighting.
 
 Later work replaced fixed choices with tuned parameters, as in pivoted normalization and BM25, chosen by measuring effectiveness on test collections with the methods of [[retrieval-evaluation|evaluation]]. The components themselves remain the building blocks: some dampened form of term frequency, some form of IDF, and some form of length normalization.
 

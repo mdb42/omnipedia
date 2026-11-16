@@ -9,7 +9,7 @@ In [[tf-idf|TF-IDF weighting]], the four documents of this topic's running examp
 
 The answer of the vector space model is **cosine similarity**. Treat each document and the query as a vector of term weights, and measure the **angle** between two vectors rather than the distance between their tips. Doubling a vector does not change its direction, so the doubled document and the original get the same score. Later articles in this topic, and the clustering and classification topics of the course, build on the definitions here.
 
-The measure was already in use in Salton's SMART system in the 1960s. The model is customarily cited to Salton, Wong, and Yang (1975), a paper mainly about choosing index terms by their discrimination value, and Dubin (2004) traces how the citation came to stand for the whole model.
+The measure is older than the model's usual citation. Dubin (2004) finds the cosine of the angle between vectors recommended as a measure of association in an article by Gerard Salton from 1963, and the same procedures at the center of the SMART system in its earliest descriptions of 1965. The model itself is often cited to a 1975 overview, "A vector space model for information retrieval", which does not exist. Dubin shows that the citation confuses two 1975 articles, Salton, Wong, and Yang (1975) and a companion paper by Salton, Yang, and Yu, both about choosing index terms by their discrimination value and neither an overview of the vector space as a model of retrieval. By his account Salton first referred to it as a model of retrieval in 1979.
 
 Here is the route. First we set up the vector representation. Then we see why distance fails and angle works, and prove that the dot product divided by the lengths is a cosine. Next we score the running example and compare cosine with the dot product and with distance when vectors are left unnormalized. Then we compare three novels and score a query against them, adapting examples from Manning, Raghavan, and Schütze (2008, §6.3). Finally we look at what a cosine is worth in a space of many dimensions, and solve three problems.
 
@@ -242,12 +242,12 @@ A seeded simulation agrees with the proposition. For each dimension it draws 20,
 | Dimensions $m$ | $1/\sqrt{m}$ | Standard deviation of the cosine | Largest distance ÷ smallest |
 |---|---|---|---|
 | 2 | 0.707 | 0.706 | |
-| 6 | 0.408 | 0.408 | 6.46 |
-| 100 | 0.100 | 0.100 | 1.39 |
-| 1,000 | 0.032 | 0.032 | 1.11 |
-| 10,000 | 0.010 | 0.010 | 1.03 |
+| 6 | 0.408 | 0.408 | 6.46 [5.24, 8.13] |
+| 100 | 0.100 | 0.100 | 1.39 [1.37, 1.43] |
+| 1,000 | 0.032 | 0.032 | 1.11 [1.11, 1.11] |
+| 10,000 | 0.010 | 0.010 | 1.03 [1.03, 1.03] |
 
-(The ratio is left out for $m = 2$, where one of 1,000 points on a circle lies almost on top of the query and the ratio is in the hundreds.) The last column follows from the proposition together with the one on unit vectors. The distance between two unit vectors is $\sqrt{2(1 - \cos\theta)}$, so when every cosine is close to 0 every distance is close to $\sqrt{2}$, and the nearest and the farthest of the random points are almost equally far away. Beyer, Goldstein, Ramakrishnan, and Shaft (1999) proved a general form of this for points drawn from one distribution: if the spread of the distances from a query shrinks relative to their mean as the dimension grows, the ratio of the farthest distance to the nearest converges to 1 in probability. The table's last column is a measurement of that convergence for uniformly random directions, not a proof of it.
+The brackets in the last column are the quartiles over the 30 runs. The ratio for $m = 6$ varies widely from run to run and should be read as "about 6". (The ratio is left out for $m = 2$, where one of 1,000 points on a circle lies almost on top of the query and the ratio is in the hundreds.) The last column is explained by the proposition together with the one on unit vectors. The distance between two unit vectors is $\sqrt{2(1 - \cos\theta)}$, so when every cosine is close to 0 every distance is close to $\sqrt{2}$, and the nearest and the farthest of the random points are almost equally far away. Beyer, Goldstein, Ramakrishnan, and Shaft (1999) proved a general form of this: for a fixed number of points drawn independently from one distribution and a query drawn independently of them, if the variance of the distance (raised to any fixed power $p$), divided by the square of its mean, tends to 0 as the dimension grows, the ratio of the farthest distance to the nearest converges to 1 in probability. The table's last column is a measurement of that convergence for uniformly random directions, not a proof of it.
 
 Two consequences matter for this topic.
 
@@ -263,7 +263,7 @@ Two consequences matter for this topic.
 
 ## Worked problems
 
-The first problem is Exercise 6.15 of the course text (Manning, Raghavan, and Schütze, 2008), which continues its Exercise 6.10, solved in [[tf-idf|TF-IDF weighting]]. The second ranks the same three documents for a query, and the third is posed on the running example. All numbers are computed by `tools/experiments/vsm/running_example.py`.
+The first problem is Exercise 6.15 of the course text (Manning, Raghavan, and Schütze, 2008), which continues its Exercise 6.10, solved in [[tf-idf|TF-IDF weighting]]. The second is its Exercise 6.17, which ranks the same three documents for a query, and the third is posed on the running example. All numbers are computed by `tools/experiments/vsm/running_example.py`.
 
 **Problem 1 (Exercise 6.15 of the course text).** The TF-IDF weights of four terms in three documents were computed in the worked problems of [[tf-idf|TF-IDF weighting]]:
 
@@ -291,7 +291,7 @@ Compute the Euclidean-normalized document vectors, with one component for each o
 
 Each column's squares now add to 1, up to rounding: for Doc1, $0.897^2 + 0.126^2 + 0.423^2 = 0.805 + 0.016 + 0.179 = 1.000$. That is what dividing by the length does: the squared length $\sum_t V_t^2$ is divided by itself.
 
-**Problem 2 (ranking the three documents).** With the normalized vectors of Problem 1, rank the documents for the query `car insurance` when (a) each query term has weight 1, and (b) the query weights are the terms' IDF values, 1.65 and 1.62, normalized to unit length.
+**Problem 2 (Exercise 6.17 of the course text).** With the normalized vectors of Problem 1, rank the documents for the query `car insurance` when (a) each query term has weight 1, and (b) the query weights are the terms' IDF values, 1.65 and 1.62, normalized to unit length.
 
 *Solution.* Both weightings rank Doc3, Doc1, Doc2. (a) The score is the sum of the document's *car* and *insurance* components. (b) The query's length is $\sqrt{1.65^2 + 1.62^2} = \sqrt{5.3469} \approx 2.312$, so its weights are $1.65/2.312 = 0.714$ and $1.62/2.312 = 0.701$:
 

@@ -39,20 +39,21 @@ def main():
     print('m | 1/sqrt(m) | sd of cosine: median [quartiles] | max/min distance: median [quartiles]')
     out = {}
     for m in DIMS:
-        sds, ratios = [], []
+        sds, ratios, big = [], [], []
         for seed in SEEDS:
             rng = np.random.default_rng(seed)
             v = unit(rng, 1, m)[0]
             n = 20_000 if m <= 1_000 else 2_000
             cos = np.concatenate([unit(rng, 2_000, m) @ v for _ in range(n // 2_000)])
             sds.append(float(np.sqrt(np.mean(cos ** 2))))          # the mean is 0, so this is the sd
+            big.append(float(np.mean(np.abs(cos) >= 0.1)))         # for the Chebyshev bound
             pts = unit(rng, 1_000, m)
             q = unit(rng, 1, m)[0]
             dist = np.linalg.norm(pts - q, axis=1)
             assert np.allclose(dist ** 2, 2 * (1 - pts @ q))        # the proposition on unit vectors
             ratios.append(float(dist.max() / dist.min()))
         sd, r = quartiles(sds), quartiles(ratios)
-        out[m] = (sd, r)
+        out[m] = (sd, r, max(big))
         print(f'{m:6d} | {1 / math.sqrt(m):.4f} | {sd[0]:.4f} [{sd[1]:.4f}, {sd[2]:.4f}] | '
               f'{r[0]:.2f} [{r[1]:.2f}, {r[2]:.2f}]')
         assert abs(sd[0] * math.sqrt(m) - 1) < 0.02, (m, sd)
@@ -60,14 +61,19 @@ def main():
     assert [f'{out[m][0][0]:.3f}' for m in DIMS] == SD_EXPECTED, [f'{out[m][0][0]:.3f}' for m in DIMS]
     assert [f'{out[m][1][0]:.2f}' for m in DIMS[1:]] == RATIO_EXPECTED, [f'{out[m][1][0]:.2f}' for m in DIMS[1:]]
     assert 100 < out[2][1][0] < 1000            # m = 2: "in the hundreds", not tabulated
-    # Chebyshev: P(|cos| >= e) <= 1 / (m e^2)
+    got = [f'{out[m][1][1]:.2f} {out[m][1][2]:.2f}' for m in DIMS[1:]]
+    assert got == RATIO_QUARTILES_EXPECTED, got
+    # Chebyshev: P(|cos| >= e) <= 1 / (m e^2). The largest observed share over the 30 runs
+    # must respect the bound (it is far below it: the bound is not tight).
     for m, e in ((1_000, 0.1), (10_000, 0.1)):
-        print(f'Chebyshev bound, m = {m}: P(|cos| >= {e}) <= {1 / (m * e * e):.3f}')
-    assert 1 / (1_000 * 0.01) == 0.1 and 1 / (10_000 * 0.01) == 0.01
+        bound = 1 / (m * e * e)
+        print(f'Chebyshev bound, m = {m}: P(|cos| >= {e}) <= {bound:.3f}; largest observed share {out[m][2]:.5f}')
+        assert f'{bound:.2f}' == {1_000: '0.10', 10_000: '0.01'}[m] and out[m][2] <= bound
 
 
 SD_EXPECTED = ['0.706', '0.408', '0.100', '0.032', '0.010']
 RATIO_EXPECTED = ['6.46', '1.39', '1.11', '1.03']        # m = 6, 100, 1,000, 10,000
+RATIO_QUARTILES_EXPECTED = ['5.24 8.13', '1.37 1.43', '1.11 1.11', '1.03 1.03']
 
 if __name__ == '__main__':
     main()

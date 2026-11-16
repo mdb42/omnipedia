@@ -239,7 +239,13 @@ For small $t$ the point $\vec{z} + t(\vec{g}^* - \vec{z})$ is still inside the t
 | title weight 0 | 3/7, 0, 4/7 | 47/7 ≈ 6.714 |
 | body weight 0 | 1/9, 8/9, 0 | 17/9 ≈ 1.889 |
 
-On the first edge, for instance, the author column is ignored and only title and body remain. The title then matches alone in five examples, four of them relevant (rows 2, 3 and 7), and the body matches alone in five, one of them relevant (rows 4, 5 and 6). The closed form gives $g_T = (n_{10r} + n_{01n})/10 = (4 + 4)/10 = 4/5$. The other two edges are computed the same way from their own two columns: with the title ignored, $g_A = (1 + 2)/7 = 3/7$, and with the body ignored, $g_A = (0 + 1)/9 = 1/9$. The smallest of the three errors is 1.600, on the edge where the author weight is zero. A search over a grid of all allowed weight triples, in steps of 0.005, finds the same minimum. The constrained error, 1.600, is only slightly above the unconstrained 1.593.
+On the first edge, for instance, the author column is ignored and only title and body remain. The title then matches alone in five examples, four of them relevant (rows 2, 3 and 7), and the body matches alone in five, one of them relevant (rows 4, 5 and 6). The closed form gives $g_T = (n_{10r} + n_{01n})/10 = (4 + 4)/10 = 4/5$. No example has both of these zones matching, and the three examples with neither (row 1) are not relevant, so the constant is 0 and the error is $8(1 - g_T)^2 + 2g_T^2 = 8/25 + 32/25 = 8/5$.
+
+With the title weight zero, only author and body remain. The author matches alone in four examples, one of them relevant (rows 1 and 7), and the body alone in three, one relevant (rows 4 and 5), so $g_A = (1 + 2)/7 = 3/7$. The constant is 5: rows 2 and 3 match neither zone and three of their four examples are relevant, and the two examples of row 6 match both and are not relevant. The error is $3(1 - g_A)^2 + 4g_A^2 + 5 = 12/7 + 5 = 47/7$.
+
+With the body weight zero, the author matches alone in five examples, none relevant (rows 1 and 6), and the title alone in four, three relevant (rows 2 and 3), so $g_A = (0 + 1)/9 = 1/9$. Row 7 matches both and is relevant, an error of 0, and rows 4 and 5 match neither, with one of their three examples relevant, an error of 1. The error is $(1 - g_A)^2 + 8g_A^2 + 1 = 8/9 + 1 = 17/9$.
+
+The smallest of the three errors is 1.600, on the edge where the author weight is zero. A search over a grid of all allowed weight triples, in steps of 0.005, finds the same minimum. The constrained error, 1.600, is only slightly above the unconstrained 1.593.
 
 The approach generalizes further. With features that are not Boolean, such as a TF-IDF score per zone, the same regression applies unchanged. Replacing the squared error with measures closer to ranking quality, and the linear combination with richer models, leads to modern learned ranking functions.
 

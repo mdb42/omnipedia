@@ -655,7 +655,11 @@ def reference_pass():
           f'{15_000 * 14_999 / 2 / 449_985_000:.3f} of all pairs')
     assert n * (n - 1) // 2 == 58_185_078 and r(n * n * 4 / 1e6, 1) == 465.5
     assert 15_000 * 14_999 // 2 == 112_492_500 and r(15_000 * 14_999 / 2 / 449_985_000) == 0.250
-    assert r(30_000 ** 2 * 4 / 1e9, 1) == 3.6 and r(1e12 * 4 / 1e12, 0) == 4
+
+    def dense_bytes(n_docs):                     # an n x n matrix of 4-byte values
+        return n_docs * n_docs * 4
+    assert r(dense_bytes(30_000) / 1e9, 1) == 3.6 and dense_bytes(10 ** 6) / 1e12 == 4
+    assert dense_bytes(n) == 465_523_776
 
     # ---------------------------------------------------------------- vector-space-model-limits
     print('\n# limits: the jaguar example, cosines before and after the update')

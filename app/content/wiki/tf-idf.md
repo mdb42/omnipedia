@@ -193,7 +193,7 @@ The reading has two weak points. The independence assumption is plainly false fo
 
 ### The probabilistic reading, in one line
 
-The Binary Independence Model, without relevance information, gives each matching term the weight $\log \frac{N - \mathit{df}_t}{\mathit{df}_t}$ (the derivation is in [[binary-independence-model|its article]]). The two weights differ by $\log \frac{N}{\mathit{df}_t} - \log \frac{N - \mathit{df}_t}{\mathit{df}_t} = \log \frac{N}{N - \mathit{df}_t} = -\log\!\left(1 - \frac{\mathit{df}_t}{N}\right)$, which is close to zero when $\mathit{df}_t$ is a small fraction of $N$. For *car* in Reuters the fraction is 0.0225, and the two weights are 1.638 and 1.648.
+The Binary Independence Model, without relevance information, gives each matching term the weight $\log \frac{N - \mathit{df}_t}{\mathit{df}_t}$, when the probability that a relevant document contains the term is taken as 1/2 and the probability for a nonrelevant one as $\mathit{df}_t/N$ (the derivation is in [[binary-independence-model|its article]]). The two weights differ by $\log \frac{N}{\mathit{df}_t} - \log \frac{N - \mathit{df}_t}{\mathit{df}_t} = \log \frac{N}{N - \mathit{df}_t} = -\log\!\left(1 - \frac{\mathit{df}_t}{N}\right)$, which is close to zero when $\mathit{df}_t$ is a small fraction of $N$. For *car* in Reuters the fraction is 0.0225, and the two weights are 1.638 and 1.648.
 
 They part company for common terms. A term in half the documents gets IDF $\log 2 \approx 0.301$, but probabilistic weight $\log 1 = 0$. A term in more than half gets a negative probabilistic weight, which practical systems clip at zero. This clipped form is the "probabilistic IDF" option of the SMART notation in [[tf-idf-variants|variants of TF-IDF]].
 

@@ -159,8 +159,13 @@ def reference_pass():
               f'n x2^2 {parts[2]}, n x1 y {parts[3]}, n x2 y {parts[4]}')
     print('  column sums:', tot)
     assert tot == [12, 6, 10, 5, 7]
-    assert Fraction(5 * 10 - 6 * 7, 84) == Fraction(2, 21) and Fraction(12 * 7 - 6 * 5, 84) == Fraction(9, 14)
-    assert 1 - Fraction(2, 21) - Fraction(9, 14) == Fraction(11, 42)
+    # Cramer's rule on the sums just built, against the article's fractions and the numpy fit
+    a11, a12, a22, b1, b2 = tot
+    det = a11 * a22 - a12 * a12
+    cA, cT = Fraction(b1 * a22 - a12 * b2, det), Fraction(a11 * b2 - a12 * b1, det)
+    assert det == 84 and (cA, cT, 1 - cA - cT) == (Fraction(2, 21), Fraction(9, 14), Fraction(11, 42))
+    nA, nT, nB, _, _ = fit_three()
+    assert abs(nA - cA) < 1e-12 and abs(nT - cT) < 1e-12 and abs(nB - (1 - cA - cT)) < 1e-12
 
     print('# a group given one score c: sum (r - c)^2 is smallest at the fraction relevant')
     for k, m in ((2, 3), (1, 4)):                     # k relevant of m, as in the two-zone example
@@ -170,7 +175,15 @@ def reference_pass():
         for c in (Fraction(0), Fraction(1, 4), Fraction(1, 2), Fraction(3, 4), Fraction(1)):
             assert err(c) == m * (c - p) ** 2 + m * p * (1 - p)
         print(f'  {k} of {m}: minimum at c = {p}, error there {err(p)} = {float(err(p)):.3f}')
-    assert Fraction(3 * Fraction(2, 3) + 4 * Fraction(3, 4), 7) == Fraction(5, 7)
+    # the learned g is the average of the two groups' wishes (g = 2/3 and 1 - g = 1/4), weighted
+    # by group size, computed here from the ten training examples
+    t_only = [(r, n) for sT, sB, r, n in TRAIN2 if (sT, sB) == (1, 0)]
+    b_only = [(r, n) for sT, sB, r, n in TRAIN2 if (sT, sB) == (0, 1)]
+    mt, mb = sum(n for _, n in t_only), sum(n for _, n in b_only)
+    wish_t = Fraction(sum(r * n for r, n in t_only), mt)
+    wish_b = 1 - Fraction(sum(r * n for r, n in b_only), mb)
+    assert (mt, mb, wish_t, wish_b) == (3, 4, Fraction(2, 3), Fraction(3, 4))
+    assert (mt * wish_t + mb * wish_b) / (mt + mb) == closed_form()[0] == Fraction(5, 7)
 
     print('# thirteen examples where unconstrained least squares gives a negative weight')
     assert sum(t[-1] for t in TRAIN_NEG) == 13
@@ -178,7 +191,12 @@ def reference_pass():
     print('  normal equations', XtX.tolist(), Xty.tolist(), f'-> gA {gA:.4f}, gT {gT:.4f}, gB {gB:.4f}, '
           f'SSE {sse3((gA, gT, gB), TRAIN_NEG):.4f}')
     assert XtX.tolist() == [[7.0, 4.0], [4.0, 10.0]] and Xty.tolist() == [3.0, 8.0]
-    assert Fraction(3 * 10 - 4 * 8, 54) == Fraction(-1, 27) and Fraction(7 * 8 - 4 * 3, 54) == Fraction(22, 27)
+    (m11, m12), (_, m22) = [[int(v) for v in row] for row in XtX.tolist()]
+    v1, v2 = [int(v) for v in Xty.tolist()]
+    detn = m11 * m22 - m12 * m12
+    assert detn == 54 and Fraction(v1 * m22 - m12 * v2, detn) == Fraction(-1, 27)
+    assert Fraction(m11 * v2 - m12 * v1, detn) == Fraction(22, 27)
+    assert sse3((Fraction(-1, 27), Fraction(22, 27), Fraction(6, 27)), TRAIN_NEG) == Fraction(43, 27)
     assert abs(gA + 1 / 27) < 1e-12 and abs(gT - 22 / 27) < 1e-12 and abs(gB - 6 / 27) < 1e-12
     assert f'{sse3((gA, gT, gB), TRAIN_NEG):.3f}' == '1.593'
     # each edge of the triangle gA, gT, gB >= 0, gA + gT + gB = 1 is a two-zone problem
@@ -196,6 +214,30 @@ def reference_pass():
     assert edges['author = 0'] == ([Fraction(0), Fraction(4, 5), Fraction(1, 5)], Fraction(8, 5))
     assert edges['title = 0'] == ([Fraction(3, 7), Fraction(0), Fraction(4, 7)], Fraction(47, 7))
     assert edges['body = 0'] == ([Fraction(1, 9), Fraction(8, 9), Fraction(0)], Fraction(17, 9))
+
+    # the derivation of each edge error printed in the article: counts of the disagreements
+    # between the two remaining zones and the constant from the examples where they agree
+    def edge_counts(i, j):
+        """(n10r, n10n, n01r, n01n, constant) for zones i and j of TRAIN_NEG."""
+        c = [0, 0, 0, 0, 0]
+        for e in TRAIN_NEG:
+            si, sj, r, n = e[i], e[j], e[3], e[4]
+            if (si, sj) == (1, 0):
+                c[0 if r else 1] += n
+            elif (si, sj) == (0, 1):
+                c[2 if r else 3] += n
+            else:
+                c[4] += n * (r - si) ** 2          # both match: score 1; neither: score 0
+        return tuple(c)
+    expected = {(1, 2): (4, 1, 1, 4, 0), (0, 2): (1, 3, 1, 2, 5), (0, 1): (0, 5, 3, 1, 1)}
+    for (i, j), name in (((1, 2), 'author = 0'), ((0, 2), 'title = 0'), ((0, 1), 'body = 0')):
+        n10r, n10n, n01r, n01n, const = edge_counts(i, j)
+        assert (n10r, n10n, n01r, n01n, const) == expected[(i, j)], (name, edge_counts(i, j))
+        g = Fraction(n10r + n01n, n10r + n10n + n01r + n01n)
+        err = (n10r + n01n) * (1 - g) ** 2 + (n10n + n01r) * g ** 2 + const
+        print(f'  edge {name}: g = ({n10r} + {n01n})/{n10r + n10n + n01r + n01n} = {g}, '
+              f'error {n10r + n01n}(1 - g)^2 + {n10n + n01r} g^2 + {const} = {err}')
+        assert g == edges[name][0][i] and err == edges[name][1]
     best = min(((sse3((a, b, 1 - a - b), TRAIN_NEG), a, b) for a in np.linspace(0, 1, 201) for b in np.linspace(0, 1, 201)
                 if a + b <= 1 + 1e-12))
     print(f'  grid search over the triangle (step 0.005): min SSE {best[0]:.4f} at gA {best[1]:.3f}, gT {best[2]:.3f}')

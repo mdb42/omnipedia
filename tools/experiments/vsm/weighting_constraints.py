@@ -16,14 +16,19 @@ Every query term occurs once in the query, and the query's own normalization is 
 constant, so it is left out. IDF values are constants taken from the running example
 (0.125, 0.301, 0.602); a term with IDF 0 is excluded, since it adds nothing to any score.
 
-Part 1 evaluates explicit small cases (the ones printed in the article) with asserts.
+Part 1 evaluates explicit cases (the ones printed in the article) with asserts, including
+the constraints as printed where they leave the non-query words free, and pivoted
+normalization on long documents (added after the independent review).
 Part 2 is a seeded random search: for every (scheme, constraint, reading) it draws 20,000
 instances and counts violations and ties, then asserts that the verdict table of the article
-agrees: a "holds" cell has no violation, a "fails" cell has at least one.
+agrees: a "holds" cell has no violation or tie, a "ties" cell no violation, a "fails" cell at
+least one violation. Half the documents are short (up to four other terms) and half are
+long (up to 60 other terms, query-term counts up to 120). A search can refute a verdict, not
+prove one: every "holds" in the article has a proof there.
 Part 3 evaluates the bound on the slope s that the 2004 paper derives from LNC2 for the
 pivoted normalization formula it analyzes (with |d2| = avdl).
 
-Run:  python weighting_constraints.py        (about 20 seconds; seed 790)
+Run:  python weighting_constraints.py        (about a minute; seed 790)
 """
 import math
 import random
@@ -90,15 +95,44 @@ def weak_ge(a, b):
     return 'ok' if a >= b - EPS else 'viol'
 
 
+N_REST = 60                                    # distinct non-query terms available to a document
+REST_TERMS = [f'x{i}' for i in range(N_REST)]
+
+
 def rand_idf(rng, terms):
-    return {t: rng.choice(IDFS) for t in terms}
+    """IDF for the named (query) terms and for every possible non-query term."""
+    return {t: rng.choice(IDFS) for t in list(terms) + REST_TERMS}
 
 
-def rand_rest(rng, n_terms=4, max_c=6, min_tokens=0):
+def qcount(rng, lo):
+    """Count of a query term: usually small, in two draws of five up to 120."""
+    return rng.randint(lo, 8) if rng.random() < 0.6 else rng.randint(max(lo, 1), 120)
+
+
+def rand_rest(rng, min_tokens=0):
+    """The non-query part of a document. Half the draws are short (1 to 4 terms, counts 0 to
+    6). Half are long: 5 to 60 distinct terms, four in five of them once and the rest 2 to
+    100 times. The first version of the search drew only short documents and so missed the
+    violations of LNC2 by pivoted normalization at small slopes."""
     while True:
-        d = clean({f'x{i}': rng.randint(0, max_c) for i in range(rng.randint(1, n_terms))})
+        if rng.random() < 0.5:
+            d = {f'x{i}': rng.randint(0, 6) for i in range(rng.randint(1, 4))}
+        else:
+            d = {t: (1 if rng.random() < 0.8 else rng.randint(2, 100))
+                 for t in rng.sample(REST_TERMS, rng.randint(5, N_REST))}
+        d = clean(d)
         if tokens(d) >= min_tokens:
             return d
+
+
+def fill(rng, k):
+    """k non-query tokens, spread over 6 or over all 60 terms."""
+    pool = 6 if rng.random() < 0.5 else N_REST
+    d = {}
+    for _ in range(k):
+        t = f'x{rng.randint(0, pool - 1)}'
+        d[t] = d.get(t, 0) + 1
+    return d
 
 
 def move_to(rng, d, w, j):
@@ -113,68 +147,58 @@ def move_to(rng, d, w, j):
 
 def gen_tfc1_literal(rng):
     """Equal token length, c(w, d1) > c(w, d2), everything else free."""
-    n = rng.randint(3, 20)
+    n = rng.randint(3, 20) if rng.random() < 0.5 else rng.randint(21, 150)
     c2 = rng.randint(0, n - 1)
     c1 = rng.randint(c2 + 1, n)
-
-    def fill(k):
-        d = {}
-        for _ in range(k):
-            t = f'x{rng.randint(0, 5)}'
-            d[t] = d.get(t, 0) + 1
-        return d
-    d1, d2 = fill(n - c1), fill(n - c2)
+    d1, d2 = fill(rng, n - c1), fill(rng, n - c2)
     d1['w'], d2['w'] = c1, c2
-    idf = rand_idf(rng, ['w'] + [f'x{i}' for i in range(6)])
-    return ['w'], idf, [clean(d1), clean(d2)], lambda s: strict_gt(s[0], s[1])
+    return ['w'], rand_idf(rng, ['w']), [clean(d1), clean(d2)], lambda s: strict_gt(s[0], s[1])
 
 
 def gen_tfc1_replace(rng):
     d2 = rand_rest(rng, min_tokens=1)
-    d2['w'] = rng.randint(0, 5)
+    rest = tokens(d2)
+    d2['w'] = qcount(rng, 0)
     d2 = clean(d2)
-    j = rng.randint(1, tokens(d2) - d2.get('w', 0))
-    d1 = move_to(rng, d2, 'w', j)
-    idf = rand_idf(rng, ['w'] + [f'x{i}' for i in range(4)])
-    return ['w'], idf, [d1, d2], lambda s: strict_gt(s[0], s[1])
+    d1 = move_to(rng, d2, 'w', rng.randint(1, min(rest, 30)))
+    return ['w'], rand_idf(rng, ['w']), [d1, d2], lambda s: strict_gt(s[0], s[1])
 
 
 def gen_tfc2_replace(rng):
     d1 = rand_rest(rng, min_tokens=2)
-    d1['w'] = rng.randint(1, 5)
+    d1['w'] = qcount(rng, 1)
     d2 = move_to(rng, d1, 'w', 1)
     d3 = move_to(rng, d2, 'w', 1)
-    idf = rand_idf(rng, ['w'] + [f'x{i}' for i in range(4)])
-    return ['w'], idf, [d1, d2, d3], lambda s: strict_gt(s[1] - s[0], s[2] - s[1])
+    return ['w'], rand_idf(rng, ['w']), [d1, d2, d3], lambda s: strict_gt(s[1] - s[0], s[2] - s[1])
 
 
 def gen_tfc3(rng):
     rest = rand_rest(rng)
-    a, b = rng.randint(1, 6), rng.randint(1, 6)
+    a, b = qcount(rng, 1), qcount(rng, 1)
     d1 = dict(rest, w1=a + b)
     d2 = dict(rest, w1=a, w2=b)
-    idf = rand_idf(rng, [f'x{i}' for i in range(4)])
+    idf = rand_idf(rng, [])
     idf['w1'] = idf['w2'] = rng.choice(IDFS)
     return ['w1', 'w2'], idf, [d1, d2], lambda s: strict_gt(s[1], s[0])
 
 
 def gen_tdc04(rng):
     rest = rand_rest(rng)
-    total = rng.randint(1, 10)
+    total = qcount(rng, 1)
     c12 = rng.randint(0, total)
     c11 = rng.randint(c12, total)
     d1 = clean(dict(rest, w1=c11, w2=total - c11))
     d2 = clean(dict(rest, w1=c12, w2=total - c12))
-    idf = rand_idf(rng, [f'x{i}' for i in range(4)])
+    idf = rand_idf(rng, [])
     i1, i2 = sorted((rng.choice(IDFS), rng.choice(IDFS)), reverse=True)
     idf['w1'], idf['w2'] = i1, i2
     return ['w1', 'w2'], idf, [d1, d2], lambda s: weak_ge(s[0], s[1])
 
 
 def gen_tdc11_literal(rng):
-    d = clean(dict(rand_rest(rng), w1=rng.randint(0, 8), w2=rng.randint(0, 8)))
+    d = clean(dict(rand_rest(rng), w1=qcount(rng, 0), w2=qcount(rng, 0)))
     k = rng.randint(1, 3)
-    idf = rand_idf(rng, [f'x{i}' for i in range(4)])
+    idf = rand_idf(rng, [])
     i2, i1 = sorted(rng.sample(IDFS, 2))
     idf['w1'], idf['w2'] = i1, i2
     da = dict(d, w1=d.get('w1', 0) + k)
@@ -183,10 +207,10 @@ def gen_tdc11_literal(rng):
 
 
 def gen_tdc11_derived(rng):
-    c1 = rng.randint(1, 8)
-    c2 = rng.randint(c1, 8)
+    c1 = qcount(rng, 1)
+    c2 = c1 + (0 if rng.random() < 0.3 else qcount(rng, 0))
     d = dict(rand_rest(rng), w1=c1, w2=c2)
-    idf = rand_idf(rng, [f'x{i}' for i in range(4)])
+    idf = rand_idf(rng, [])
     i2, i1 = sorted(rng.sample(IDFS, 2))
     idf['w1'], idf['w2'] = i1, i2
     da = dict(d, w1=c1 + 1)
@@ -195,14 +219,28 @@ def gen_tdc11_derived(rng):
 
 
 def gen_lnc1(rng, strict=False):
-    d1 = clean(dict(rand_rest(rng), w1=rng.randint(0, 5), w2=rng.randint(0, 5)))
-    t = f'x{rng.randint(0, 5)}'
+    """LNC1 in its 2011 form: one non-query occurrence added, every other count equal."""
+    d1 = clean(dict(rand_rest(rng), w1=qcount(rng, 0), w2=qcount(rng, 0)))
+    t = rng.choice(REST_TERMS)
     d2 = dict(d1)
     d2[t] = d2.get(t, 0) + 1
-    idf = rand_idf(rng, ['w1', 'w2'] + [f'x{i}' for i in range(6)])
+    idf = rand_idf(rng, ['w1', 'w2'])
     if strict:
         return ['w1', 'w2'], idf, [d1, d2], lambda s: strict_gt(s[0], s[1])
     return ['w1', 'w2'], idf, [d1, d2], lambda s: weak_ge(s[0], s[1])
+
+
+def gen_lnc1_2004(rng):
+    """LNC1 as printed in 2004: the query terms' counts are equal and one non-query word has
+    one more occurrence in d2; the other non-query words are not constrained."""
+    qpart = clean({'w1': qcount(rng, 0), 'w2': qcount(rng, 0)})
+    wp = rng.choice(REST_TERMS)
+    c = rng.randint(0, 5)
+    r1 = {t: v for t, v in rand_rest(rng).items() if t != wp}
+    r2 = {t: v for t, v in rand_rest(rng).items() if t != wp}
+    d1 = clean(dict(r1, **qpart, **{wp: c}))
+    d2 = clean(dict(r2, **qpart, **{wp: c + 1}))
+    return ['w1', 'w2'], rand_idf(rng, ['w1', 'w2']), [d1, d2], lambda s: weak_ge(s[0], s[1])
 
 
 def gen_lnc1_strict(rng):
@@ -214,64 +252,102 @@ def gen_lnc1_strict(rng):
 
 
 def gen_lnc2(rng):
-    d2 = clean(dict(rand_rest(rng), w1=rng.randint(1, 8), w2=rng.randint(0, 8)))
+    d2 = clean(dict(rand_rest(rng), w1=qcount(rng, 1), w2=qcount(rng, 0)))
     k = rng.randint(2, 4)
     d1 = {t: k * c for t, c in d2.items()}
-    idf = rand_idf(rng, ['w1', 'w2'] + [f'x{i}' for i in range(4)])
-    return ['w1', 'w2'], idf, [d1, d2], lambda s: weak_ge(s[0], s[1])
+    return ['w1', 'w2'], rand_idf(rng, ['w1', 'w2']), [d1, d2], lambda s: weak_ge(s[0], s[1])
+
+
+def gen_lnc2_short(rng):
+    """LNC2 on short documents only (at most four other terms, counts up to 8), the kind
+    the first version of the search drew."""
+    rest = clean({f'x{i}': rng.randint(0, 6) for i in range(rng.randint(1, 4))})
+    d2 = clean(dict(rest, w1=rng.randint(1, 8), w2=rng.randint(0, 8)))
+    k = rng.randint(2, 4)
+    d1 = {t: k * c for t, c in d2.items()}
+    return ['w1', 'w2'], rand_idf(rng, ['w1', 'w2']), [d1, d2], lambda s: weak_ge(s[0], s[1])
 
 
 def gen_tflnc(rng):
-    d2 = clean(dict(rand_rest(rng, min_tokens=1), w=rng.randint(0, 6)))
+    """TF-LNC like for like: d1 is d2 with occurrences of w added and nothing else changed.
+    One draw in ten is a document that consists of w alone."""
+    if rng.random() < 0.1:
+        d2 = {'w': qcount(rng, 1)}
+    else:
+        d2 = clean(dict(rand_rest(rng, min_tokens=1), w=qcount(rng, 0)))
     d1 = dict(d2, w=d2.get('w', 0) + rng.randint(1, 4))
-    idf = rand_idf(rng, ['w'] + [f'x{i}' for i in range(4)])
-    return ['w'], idf, [d1, d2], lambda s: strict_gt(s[0], s[1])
+    return ['w'], rand_idf(rng, ['w']), [d1, d2], lambda s: strict_gt(s[0], s[1])
+
+
+def gen_tflnc_printed(rng):
+    """TF-LNC as printed: c(w, d1) > c(w, d2) and |d1| = |d2| + c(w, d1) - c(w, d2); the
+    non-query tokens are equal in number but otherwise free."""
+    k = rng.randint(1, 20) if rng.random() < 0.5 else rng.randint(21, 150)
+    c2 = qcount(rng, 0)
+    c1 = c2 + rng.randint(1, 4)
+    d1, d2 = fill(rng, k), fill(rng, k)
+    d1['w'], d2['w'] = c1, c2
+    d1, d2 = clean(d1), clean(d2)
+    assert tokens(d1) == tokens(d2) + c1 - c2
+    return ['w'], rand_idf(rng, ['w']), [d1, d2], lambda s: strict_gt(s[0], s[1])
 
 
 def gen_grow_concave(rng):
     """Constraint 3 of Fang and Zhai (2005): adding w to D raises the score by more than
-    adding it to D + {w}. D contains w and at least one other term."""
-    d1 = clean(dict(rand_rest(rng, min_tokens=1), w=rng.randint(1, 6)))
+    adding it to D + {w}. D contains w; one draw in ten is a document of w alone."""
+    if rng.random() < 0.1:
+        d1 = {'w': qcount(rng, 1)}
+    else:
+        d1 = clean(dict(rand_rest(rng, min_tokens=1), w=qcount(rng, 1)))
     d2 = dict(d1, w=d1['w'] + 1)
     d3 = dict(d1, w=d1['w'] + 2)
-    idf = rand_idf(rng, ['w'] + [f'x{i}' for i in range(4)])
-    return ['w'], idf, [d1, d2, d3], lambda s: strict_gt(s[1] - s[0], s[2] - s[1])
+    return ['w'], rand_idf(rng, ['w']), [d1, d2, d3], lambda s: strict_gt(s[1] - s[0], s[2] - s[1])
 
 
 GENERATORS = {
-    'TFC1 as stated': gen_tfc1_literal,
+    'TFC1 as printed': gen_tfc1_literal,
     'TFC1 by replacement': gen_tfc1_replace,
     'TFC2 by replacement': gen_tfc2_replace,
     'TFC3': gen_tfc3,
     'TDC 2004': gen_tdc04,
-    'TDC 2011 as stated': gen_tdc11_literal,
+    'TDC 2011 as printed': gen_tdc11_literal,
     'TDC 2011 derived': gen_tdc11_derived,
-    'LNC1': gen_lnc1,
+    'LNC1 as printed (2004)': gen_lnc1_2004,
+    'LNC1 (2011 form)': gen_lnc1,
     'LNC1 strict (2005 C2)': gen_lnc1_strict,
     'LNC2': gen_lnc2,
-    'TF-LNC (2005 C1)': gen_tflnc,
+    'LNC2, short documents only': gen_lnc2_short,
+    'TF-LNC as printed': gen_tflnc_printed,
+    'TF-LNC like for like': gen_tflnc,
     'growing document (2005 C3)': gen_grow_concave,
 }
 
-# The article's verdicts. 'holds': no violation and no tie possible in the generator's cases;
-# 'ties': never violated in the weak sense but only by equality for a strict constraint, or
-# satisfied with equality throughout; 'fails': violated in at least one case; None: not claimed.
+# The article's verdicts, asserted against the search. 'holds': no violation and no tie in
+# the generator's cases; 'ties': never violated, but equality occurs (a strict constraint
+# then fails by a tie in those cases, which the article names); 'fails': violated in at
+# least one case; None: no claim is made in the article (the result is only printed).
 H, T, F_ = 'holds', 'ties', 'fails'
 VERDICTS = {
     #                              raw  log  ntc  lnc  piv.25 piv.50 piv.75
-    'TFC1 as stated':             (H,   H,   F_,  F_,  F_,    F_,    F_),
+    'TFC1 as printed':            (H,   H,   F_,  F_,  F_,    F_,    F_),
     'TFC1 by replacement':        (H,   H,   H,   H,   H,     H,     H),
     'TFC2 by replacement':        (T,   H,   F_,  F_,  F_,    F_,    F_),
     'TFC3':                       (T,   H,   H,   H,   H,     H,     H),
     'TDC 2004':                   (H,   F_,  F_,  F_,  F_,    F_,    F_),
-    'TDC 2011 as stated':         (H,   F_,  F_,  F_,  F_,    F_,    F_),
+    'TDC 2011 as printed':        (H,   F_,  F_,  F_,  F_,    F_,    F_),
     'TDC 2011 derived':           (H,   H,   None, None, None, None, None),
-    'LNC1':                       (H,   H,   H,   H,   H,     H,     H),
+    'LNC1 as printed (2004)':     (H,   H,   F_,  F_,  F_,    F_,    F_),
+    'LNC1 (2011 form)':           (H,   H,   H,   H,   H,     H,     H),
     'LNC1 strict (2005 C2)':      (T,   T,   H,   H,   H,     H,     H),
-    'LNC2':                       (H,   H,   H,   F_,  None,  None,  None),
-    'TF-LNC (2005 C1)':           (H,   H,   H,   H,   H,     H,     H),
-    'growing document (2005 C3)': (T,   H,   H,   H,   H,     H,     H),
+    'LNC2':                       (H,   H,   H,   F_,  F_,    F_,    F_),
+    'LNC2, short documents only': (H,   H,   H,   F_,  None,  None,  F_),
+    'TF-LNC as printed':          (H,   H,   F_,  F_,  F_,    F_,    F_),
+    'TF-LNC like for like':       (H,   H,   T,   T,   H,     H,     H),
+    'growing document (2005 C3)': (T,   H,   T,   T,   H,     H,     H),
 }
+
+
+PIVOTED_LNC2_EXPECTED = {'LNC2': [504, 3919, 8402], 'LNC2, short documents only': [0, 0, 100]}
 
 
 def search():
@@ -297,6 +373,11 @@ def search():
                 assert c['viol'] == 0 and c['tie'] > 0, (cname, n, c)
             elif v == F_:
                 assert c['viol'] > 0, (cname, n, c)
+    # the violation counts quoted in the article for pivoted LNC2
+    got = {row: [results[row][n]['viol'] for n in ('piv.25', 'piv.50', 'piv.75')]
+           for row in ('LNC2', 'LNC2, short documents only')}
+    print('pivoted LNC2 violations at s = 0.25, 0.5, 0.75:', got)
+    assert got == PIVOTED_LNC2_EXPECTED, got
     print('verdict table of the article agrees with the search')
     return results
 
@@ -468,6 +549,97 @@ def explicit():
     assert piv({'insurance': 5}, q, idf) > piv({'insurance': 1}, q, idf)
 
 
+def printed_forms_and_long_documents():
+    """Cases added after the independent review: the constraints as printed, where they leave
+    the non-query words free, and pivoted normalization on long documents."""
+    print('\n## Constraints as printed, and pivoted LNC2 on long documents')
+    i_ins = IDFS[1]
+    idf = {'insurance': i_ins}
+    idf.update({f'x{i}': i_ins for i in range(200)})
+    q = ['insurance']
+    piv = SCHEMES['piv.75']
+
+    def others(m, start=0):
+        return {f'x{i}': 1 for i in range(start, start + m)}
+
+    print('TF-LNC as printed, lnc and pivoted: d2 = insurance once + one word 19 times; d1 = insurance twice + 19 words once')
+    d2 = {'insurance': 1, 'x0': 19}
+    d1 = dict(others(19), insurance=2)
+    assert tokens(d1) == tokens(d2) + 1
+    print(f'  lnc {lnc(d2, q, idf):.3f} -> {lnc(d1, q, idf):.3f}; pivoted {piv(d2, q, idf):.3f} -> {piv(d1, q, idf):.3f}')
+    assert (r3(lnc(d2, q, idf)), r3(lnc(d1, q, idf))) == (0.121, 0.086)
+    assert (r3(piv(d2, q, idf)), r3(piv(d1, q, idf))) == (0.123, 0.098)
+    e2 = dict(others(19), insurance=1)
+    e1 = {'insurance': 2, 'x0': 19}
+    assert tokens(e1) == tokens(e2) + 1
+    print(f'  ntc (the opposite arrangement) {ntc(e2, q, idf):.3f} -> {ntc(e1, q, idf):.3f}')
+    assert (r3(ntc(e2, q, idf)), r3(ntc(e1, q, idf))) == (0.067, 0.032)
+    for f in (raw, log):
+        assert f(d1, q, idf) > f(d2, q, idf) and f(e1, q, idf) > f(e2, q, idf)
+
+    print('LNC1 as printed in 2004: d1 = insurance once + 19 words once; d2 = insurance once + the first of those words twice')
+    a1 = dict(others(19), insurance=1)
+    a2 = {'insurance': 1, 'x0': 2}
+    assert a2['x0'] == a1['x0'] + 1 and a2['insurance'] == a1['insurance']
+    for n, f in [('ntc', ntc), ('lnc', lnc), ('piv.75', piv)]:
+        print(f'  {n:7s} f(d1) = {f(a1, q, idf):.3f}, f(d2) = {f(a2, q, idf):.3f}')
+        assert f(a1, q, idf) < f(a2, q, idf)
+    assert (r3(ntc(a1, q, idf)), r3(ntc(a2, q, idf))) == (0.067, 0.135)
+    assert (r3(lnc(a1, q, idf)), r3(lnc(a2, q, idf))) == (0.067, 0.183)
+    assert (r3(piv(a1, q, idf)), r3(piv(a2, q, idf))) == (0.077, 0.166)
+    assert raw(a1, q, idf) == raw(a2, q, idf) and log(a1, q, idf) == log(a2, q, idf)
+
+    print('growing document, a document of insurance alone: counts 1, 2, 3')
+    alone = [{'insurance': c} for c in (1, 2, 3)]
+    for n, f in [('ntc', ntc), ('lnc', lnc), ('piv.75', piv)]:
+        s = [f(d, q, idf) for d in alone]
+        print(f'  {n:7s}', [r3(x) for x in s])
+    for f in (ntc, lnc):
+        s = [f(d, q, idf) for d in alone]
+        assert abs(s[0] - s[1]) < EPS and abs(s[1] - s[2]) < EPS and r3(s[0]) == 0.301
+    s = [piv(d, q, idf) for d in alone]
+    assert s[1] - s[0] > s[2] - s[1] > 0 and [r3(x) for x in s] == [0.227, 0.252, 0.264]
+    assert (r3(s[1] - s[0]), r3(s[2] - s[1])) == (0.025, 0.012), (s[1] - s[0], s[2] - s[1])
+
+    print('pivoted LNC2, k = 2: long documents put the cap on the slope as low as we like')
+
+    def cap(c, m, k=2):
+        """Largest slope for which a document with insurance c times and m other words once
+        each does not lose score when repeated k times, and the bound's right-hand side."""
+        L = math.log10(k)
+        x, n = lw(c), math.sqrt(lw(c) ** 2 + m)
+        x2, n2 = lw(k * c), math.sqrt(lw(k * c) ** 2 + m * (1 + L) ** 2)
+        rhs = (x * n2 - x2 * n) / (x2 - x)
+        return PIVOT / (PIVOT + rhs), rhs
+
+    for s, c, m, before, after, capv in ((0.5, 10, 50, 0.1247, 0.1175, 0.253), (0.25, 100, 100, 0.2080, 0.1953, 0.107)):
+        d = dict(others(m), insurance=c)
+        dd = {t: 2 * v for t, v in d.items()}
+        f = pivoted(s)
+        print(f'  s = {s}: insurance x{c} + {m} other words once: {f(d, q, idf):.4f} -> {f(dd, q, idf):.4f}; '
+              f'cap for this document s <= {cap(c, m)[0]:.3f}')
+        assert (round(f(d, q, idf), 4), round(f(dd, q, idf), 4)) == (before, after)
+        assert r3(cap(c, m)[0]) == capv and s > cap(c, m)[0]
+        g = pivoted(cap(c, m)[0] - 0.005)
+        assert g(dd, q, idf) > g(d, q, idf)
+    # the right-hand side grows like sqrt(m) (x - 1): its ratio to that tends to 1
+    x = lw(10)
+    ratios = [cap(10, m)[1] / (math.sqrt(m) * (x - 1)) for m in (10 ** 2, 10 ** 4, 10 ** 6)]
+    caps = [cap(10, m)[0] for m in (10 ** 2, 10 ** 4, 10 ** 6)]
+    print('  insurance x10, m = 100, 10,000, 1,000,000 other words: RHS / (sqrt(m)(x - 1)) =',
+          [round(v, 3) for v in ratios], '; caps', [round(v, 4) for v in caps])
+    assert abs(ratios[2] - 1) < 0.01 and abs(ratios[1] - 1) < abs(ratios[0] - 1)
+    assert caps[0] > caps[1] > caps[2] and caps[2] < 0.01
+    assert [round(v, 3) for v in caps] == CAPS_EXPECTED, [round(v, 3) for v in caps]
+    # a query term that occurs once (x = 1) among words that occur once: nothing changes
+    one = dict(others(50), insurance=1)
+    two = {t: 2 * v for t, v in one.items()}
+    assert abs(lnc(one, q, idf) - lnc(two, q, idf)) < EPS and pivoted(0.5)(two, q, idf) > pivoted(0.5)(one, q, idf)
+
+
+CAPS_EXPECTED = [0.19, 0.023, 0.002]       # insurance x10 with 100, 10,000, 1,000,000 other words
+
+
 def paper_bound():
     """Fang, Tao and Zhai (2004), section 3.1: for the pivoted formula with TF part
     1 + ln(1 + ln c) and |d2| = avdl, LNC2 holds iff s <= (tf1 / tf2 - 1) / (k - 1), where
@@ -548,6 +720,7 @@ def worked_problems():
 
 if __name__ == '__main__':
     explicit()
+    printed_forms_and_long_documents()
     paper_bound()
     worked_problems()
     search()

@@ -14,7 +14,7 @@ Here is the route. First we list what the model does well. Then we examine its t
 ## Strengths
 
 - **Ranking and partial matching.** Every document receives a graded score, so results can be ordered and documents that match part of a query are not lost. This removes the feast-or-famine problem of Boolean retrieval.
-- **Term weighting.** The model provides a framework in which the importance of terms, through [[tf-idf|TF-IDF]] and its [[tf-idf-variants|variants]], can be expressed and tested. Salton and Buckley (1988), reviewing two decades of experiments, concluded that single terms with well-chosen weights gave better retrieval than more elaborate representations of text, and that the results depend heavily on the weighting.
+- **Term weighting.** The model provides a framework in which the importance of terms, through [[tf-idf|TF-IDF]] and its [[tf-idf-variants|variants]], can be expressed and tested. Salton and Buckley (1988), summarizing some twenty years of experiments, report that single terms with appropriate weights retrieve better than more elaborate representations of text, and that this result depends heavily on the choice of weighting.
 - **Simplicity and speed.** Scores are sums of products over shared terms, computed directly from the [[inverted-index|inverted index]] as described in [[computing-vector-scores|computing vector scores]].
 - **Symmetry.** The same measure compares queries with documents and documents with each other, supporting [[document-similarity|similar-document search]], [[text-clustering|clustering]], and classification.
 - **Empirical strength.** The model was developed and tuned on test collections, up to the TREC collections of the 1990s, on which pivoted normalization raised SMART's average precision by more than a tenth over cosine normalization (Singhal, Buckley, and Mitra, 1996; the figures are in [[tf-idf-variants|variants of TF-IDF]]).
@@ -106,7 +106,7 @@ The update can be compared with the optimal direction described above. For these
 
 ### When feedback fails
 
-Relevance feedback works well when the relevant documents resemble one another and differ from the nonrelevant ones. It fails, or goes unused, in three common situations (Manning, Raghavan, and Schütze, 2008, §9.1):
+Relevance feedback works well when the relevant documents resemble one another and differ from the nonrelevant ones. It fails, or goes unused, in three common situations (Manning, Raghavan, and Schütze, 2008, §9.1.3):
 
 - **Several kinds of relevant document.** Relevant documents fall into distinct groups.
 - **Nothing relevant retrieved.** The initial query gives feedback nothing to learn from.

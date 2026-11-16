@@ -226,7 +226,7 @@ On this collection cluster pruning does much worse than champion lists at the sa
 
 These are measurements on one small collection, not a general ranking of the methods. Two features of Cranfield are relevant, though the experiment does not separate their effects. Its 1,400 abstracts are all about aeronautics, so the groups formed around random leaders are not well separated by subject. And its queries are sentences with a median of 11 terms, so a high-scoring document can lie in a different group from the leader that the query as a whole resembles most. Cluster pruning also differs in kind from the other two shortcuts: it does not use the inverted index at query time at all, only comparisons between vectors. The inverted-file indexes used for approximate nearest-neighbor search over dense vectors follow the same plan, with cluster centers found by [[k-means|k-means]] in place of random leaders (Jégou, Douze, and Schmid, 2011).
 
-Ranking does not require exact scores, only the right order at the top. That is why approximate methods are acceptable in practice. It is also why exact methods such as WAND, which skip documents only when they provably cannot reach the top $K$, are often fast enough not to need them.
+Ranking does not require exact scores, only the right order at the top. That is why approximate methods are acceptable in practice. Approximation is not the only way to save work. Dynamic pruning, described above, skips a document only when an upper bound on its score shows that it cannot reach the top $K$, and when the bounds are valid it returns the exact top $K$ (see [[search-at-scale|search at scale]]).
 
 ## Worked problems
 
