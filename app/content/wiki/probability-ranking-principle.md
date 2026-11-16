@@ -7,7 +7,7 @@ topic: probabilistic-retrieval
 
 Four documents have probabilities of relevance 0.2, 0.9, 0.5, and 0.6, and a user will read some number of them from the top of a list. The system does not know how many. In what order should they be shown, and can we prove that order is best?
 
-Intuition says highest probability first, and the intuition is right. The **Probability Ranking Principle** (PRP) states it precisely: rank documents in decreasing order of their probability of [[relevance|relevance]], and under stated conditions no other ordering does better. The principle is the theoretical justification for ranked retrieval. Every model in this topic, from the [[binary-independence-model|Binary Independence Model]] to [[okapi-bm25|BM25]], is an attempt to estimate the quantity the PRP says to sort by.
+Intuition says highest probability first, and the intuition is right: that order is provably best at every cutoff. The **Probability Ranking Principle** (PRP) states it precisely: rank documents in decreasing order of their probability of [[relevance|relevance]], and under stated conditions no other ordering does better. The principle is the theoretical justification for ranked retrieval. Every model in this topic, from the [[binary-independence-model|Binary Independence Model]] to [[okapi-bm25|BM25]], is an attempt to estimate the quantity the PRP says to sort by.
 
 The idea that retrieval should rank by probability of relevance goes back to Maron and Kuhns (1960). Stephen Robertson (1977) gave the principle its standard statement, which he credited to William Cooper. He showed that it is optimal under certain assumptions but can fail when they do not hold. This article follows Manning, Raghavan, and Schütze (2008, §11.2), and the numbers in its examples are computed by `tools/experiments/cranfield/prp_examples.py`.
 
@@ -19,7 +19,7 @@ Treat the relevance of document $d$ to query $q$ as a binary random variable $R$
 
 > If a reference retrieval system's response to each request is a ranking of the documents in the collection in order of decreasing probability of relevance to the user who submitted the request, where the probabilities are estimated as accurately as possible on the basis of whatever data have been made available to the system for this purpose, the overall effectiveness of the system to its user will be the best that is obtainable on the basis of those data.
 
-The statement is long, and its key phrase is "the best that is obtainable". What does "best" mean here, and why does sorting achieve it?
+The statement is long, and its key phrase is "the best that is obtainable". The next section makes "best" precise, as expected precision at every cutoff, and proves that sorting achieves it.
 
 ## Why the ordering is optimal
 
@@ -53,19 +53,33 @@ The same reasoning applied to a single decision gives the **Bayes optimal decisi
 
 $$P(R = 1 \mid d, q) > P(R = 0 \mid d, q),$$
 
-that is, if the document is more likely relevant than not. This is the decision a classifier makes. The PRP is the ranking version of the same idea, and Manning, Raghavan, and Schütze (2008, Theorem 11.1) state the result as minimizing expected loss under 1/0 loss.
+that is, if the document is more likely relevant than not. This is the decision a classifier makes. The PRP is the ranking version of the same idea, and Manning, Raghavan, and Schütze (2008, Theorem 11.1) state the result as minimizing expected loss under 1/0 loss. The textbook states the theorem and refers to Ripley (1996) for the proof. The proof is short enough to give here.
 
-**Check your understanding.** Under 1/0 loss, which of the four documents should a system return as a set?
+**Theorem (optimality under 1/0 loss).** Let each document $d$ have probability of relevance $p_d$. (a) Among all sets of documents a system could return, the set $\{d : p_d > \tfrac12\}$ has the least expected 1/0 loss. (b) Among all sets of exactly $k$ documents, the top $k$ of the ranking by decreasing $p_d$ has the least expected 1/0 loss, for every $k$.
 
-The documents at 0.9 and 0.6 go in, and the one at 0.2 stays out. The one at exactly 0.5 is a tie: including it or leaving it out costs the same. The table below confirms this. If a system returns the top $k$ of the sorted four, the expected loss is the expected number of nonrelevant documents returned plus the expected number of relevant documents left out:
+**Proof.** Let $S$ be the set returned. The loss is the number of nonrelevant documents in $S$ plus the number of relevant documents outside $S$. A document in $S$ is nonrelevant with probability $1 - p_d$, and a document outside $S$ is relevant with probability $p_d$. Expectation is additive, whatever the dependence between documents, so the expected loss is
+
+$$L(S) = \sum_{d \in S} (1 - p_d) + \sum_{d \notin S} p_d.$$
+
+(a) Each document contributes one term to $L(S)$, and the choice for one document does not affect any other document's term. A document contributes $1 - p_d$ if returned and $p_d$ if not, so $L(S) \ge \sum_d \min(p_d,\, 1 - p_d)$ for every $S$. The set $\{d : p_d > \tfrac12\}$ attains this bound, because $1 - p_d < p_d$ exactly when $p_d > \tfrac12$. A document with $p_d = \tfrac12$ contributes $\tfrac12$ either way.
+
+(b) Write $T = \sum_d p_d$ for the expected number of relevant documents in the collection. For a set $S$ of $k$ documents, $\sum_{d \in S}(1 - p_d) = k - \sum_{d \in S} p_d$ and $\sum_{d \notin S} p_d = T - \sum_{d \in S} p_d$, so
+
+$$L(S) = k + T - 2 \sum_{d \in S} p_d.$$
+
+Here $k$ and $T$ are fixed, so $L(S)$ is least when $\sum_{d \in S} p_d$ is greatest, and a sum of $k$ of the probabilities is greatest when it takes the $k$ largest. Those are the top $k$ of the sorted ranking. $\blacksquare$
+
+Part (b) says that a ranking by probability minimizes the expected loss wherever it is cut, which is the ranking form of the theorem. Part (a) says where to cut it.
+
+**Example (the Bayes set for the four documents).** Under 1/0 loss the documents at 0.9 and 0.6 go into the returned set, and the one at 0.2 stays out. The one at exactly 0.5 is a tie: including it or leaving it out costs the same. The table below confirms this. If a system returns the top $k$ of the sorted four, the expected loss is the expected number of nonrelevant documents returned plus the expected number of relevant documents left out:
 
 | Documents returned | none | top 1 | top 2 | top 3 | all 4 |
 |---|---|---|---|---|---|
 | Expected loss | 2.2 | 1.4 | 1.2 | 1.2 | 1.8 |
 
-The loss falls while the next document is more likely relevant than not (0.9, then 0.6) and rises once it is less likely (0.2). The document with probability exactly 0.5 costs as much to include as to leave out, which is why the top-2 and top-3 sets tie. Returning the top of the sorted list and stopping where the probability crosses one half is the Bayes rule.
+The formula of part (b) gives the same row: with $T = 2.2$, the top 2 cost $2 + 2.2 - 2(0.9 + 0.6) = 1.2$. The loss falls while the next document is more likely relevant than not (0.9, then 0.6) and rises once it is less likely (0.2). The document with probability exactly 0.5 costs as much to include as to leave out, which is why the top-2 and top-3 sets tie. Returning the top of the sorted list and stopping where the probability crosses one half is the Bayes rule.
 
-That threshold of one half came from treating both kinds of error as equally bad. What happens when they are not?
+That threshold of one half came from treating both kinds of error as equally bad. When they are not, the order stays the same and the threshold moves, as the next section shows.
 
 ## The principle with retrieval costs
 
@@ -73,7 +87,11 @@ Errors are rarely equally expensive. In legal discovery or a systematic medical 
 
 $$C_0 (1 - p_d) - C_1\, p_d \;\le\; C_0 (1 - p_{d'}) - C_1\, p_{d'}.$$
 
-The left side is the net expected cost of retrieving $d$: the cost of retrieving it if it is nonrelevant, minus the cost saved by not missing it if it is relevant. The expression decreases as $p_d$ increases. So for positive costs the generalized rule produces the same ordering as the basic one.
+The left side is the net expected cost of retrieving $d$: the cost of retrieving it if it is nonrelevant, minus the cost saved by not missing it if it is relevant. Collecting the terms in $p_d$ shows how it varies:
+
+$$C_0 (1 - p_d) - C_1\, p_d = C_0 - (C_0 + C_1)\, p_d.$$
+
+This is a straight line in $p_d$ with slope $-(C_0 + C_1)$, which is negative whenever the costs are positive. The expression therefore decreases as $p_d$ increases, the document with the least net cost is the one with the greatest probability, and the generalized rule produces the same ordering as the basic one.
 
 What the costs change is where to stop. Retrieving a document is worthwhile when its net expected cost is negative:
 
@@ -81,9 +99,7 @@ $$C_0 (1 - p_d) < C_1\, p_d \quad\Longleftrightarrow\quad p_d > \frac{C_0}{C_0 +
 
 With equal costs the threshold is 0.5, the Bayes rule above.
 
-**Check your understanding.** Suppose missing a relevant document is nine times as costly as reading a nonrelevant one, $C_1 = 9 C_0$. Which of the four documents are now worth returning?
-
-All four. The threshold falls to $C_0 / (C_0 + 9 C_0) = 1/10$, so every document with more than a 10 percent chance of relevance is worth reviewing, including the one at 0.2. The order in which they are shown has not changed at all.
+**Example (a miss nine times as costly).** If missing a relevant document is nine times as costly as reading a nonrelevant one, $C_1 = 9 C_0$, all four documents are worth returning. The threshold falls to $C_0 / (C_0 + 9 C_0) = 1/10$, so every document with more than a 10 percent chance of relevance is worth reviewing, including the one at 0.2. The order in which they are shown has not changed at all.
 
 This is the decision a filtering system or a technology-assisted legal review must make (see [[search-in-professional-domains|search in professional domains]]). It depends on the costs, not on the ranking.
 
@@ -102,14 +118,14 @@ Consider a query with two senses, such as *jaguar* the car and *jaguar* the anim
 - three about the car (A1, A2, A3), each relevant exactly when the user means the car;
 - one about the animal (B), relevant exactly when the user means the animal.
 
-Each A document has probability of relevance 0.6, and B has 0.4. The PRP ranks A1, A2, A3, B. A diversified ranking puts B second. Before reading the table, predict which ordering gives more users at least one relevant document in the top two.
+Each A document has probability of relevance 0.6, and B has 0.4. The PRP ranks A1, A2, A3, B. A diversified ranking puts B second. The diversified ranking gives more users at least one relevant document in the top two, although it has fewer relevant documents there on average:
 
 | Ordering | E[relevant in top 2] | P(at least one relevant in top 2) |
 |---|---|---|
 | PRP: A1, A2, A3, B | 1.2 | 0.6 |
 | Diverse: A1, B, A2, A3 | 1.0 | 1.0 |
 
-The PRP order wins on the measure it was proved for. Car users find two relevant documents in the top two, so the expectation is $2 \times 0.6 = 1.2$. But the 40 percent of users who meant the animal find nothing until position four. The diverse order gives every user at least one relevant document in the top two. Over all 24 orderings, 1.2 is the most relevant documents expected in the top two, and 1.0 the highest probability of at least one. The PRP order achieves the first and not the second.
+The PRP order wins on the measure it was proved for. Car users find two relevant documents in the top two, so the expectation is $2 \times 0.6 = 1.2$. But the 40 percent of users who meant the animal find nothing until position four. The diverse order gives every user at least one relevant document in the top two. Over all 24 orderings (the script enumerates them), 1.2 is the most relevant documents expected in the top two, and 1.0 the highest probability of at least one. The PRP order achieves the first and not the second.
 
 {{figure: ambiguous-query.svg | The ambiguous query at cutoffs 1 to 4. Left: the PRP order has the higher expected number of relevant documents at every cutoff. Right: notice the gap at position 2, where the diverse order already reaches a relevant document for every user while the PRP order leaves 40 percent of users with nothing until position 4.}}
 
@@ -145,9 +161,54 @@ A common misreading is that a model following the PRP must output probabilities.
 
 Calibration matters only when the scores themselves are used, as in the stopping threshold above.
 
+## Worked problems
+
+The course text sets no exercise on the principle itself, so these three problems are posed on new sets of documents, to exercise each result of the article once. The script recomputes every number.
+
+**Problem 1.** Five documents have probabilities of relevance 0.7, 0.3, 0.45, 0.85 and 0.1. Give the ranking the principle prescribes, its expected precision at each cutoff, and the set a system should return under 1/0 loss.
+
+The principle sorts by decreasing probability: 0.85, 0.7, 0.45, 0.3, 0.1. The expected number of relevant documents in the top $k$ is the running sum, and expected precision divides it by $k$:
+
+| Cutoff $k$ | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| Expected relevant in top $k$ | 0.85 | 1.55 | 2.00 | 2.30 | 2.40 |
+| Expected precision at $k$ | 0.850 | 0.775 | 0.667 | 0.575 | 0.480 |
+| Expected 1/0 loss of returning the top $k$ | 1.70 | 1.30 | 1.40 | 1.80 | 2.60 |
+
+By the swap argument no other ordering has a larger entry in the first two rows at any cutoff. The loss row uses $L = k + T - 2\sum_{d \in S} p_d$ with $T = 2.40$: for $k = 2$ it is $2 + 2.40 - 2(1.55) = 1.30$. Returning nothing costs $T = 2.40$. By part (a) of the theorem the best set holds the documents with probability above one half, which are the two at 0.85 and 0.7, and the table agrees: the loss is least, 1.30, at $k = 2$. The third document, at 0.45, is more likely nonrelevant than relevant, and adding it raises the loss by $(1 - 0.45) - 0.45 = 0.10$.
+
+**Problem 2.** For the same five documents, find the set to return (a) when a missed relevant document costs three times as much as a retrieved nonrelevant one, and (b) when it costs a third as much. Confirm (a) by computing the expected cost of each cutoff.
+
+The threshold is $C_0 / (C_0 + C_1)$. (a) With $C_1 = 3 C_0$ it is $1/4$, so the four documents with probability above 0.25 are returned: 0.85, 0.7, 0.45 and 0.3. (b) With $C_0 = 3 C_1$ it is $3/4$, and only the document at 0.85 is returned. The ranking is the same in both cases.
+
+For the confirmation take $C_0 = 1$ and $C_1 = 3$. Returning the top $k$ has expected cost $\sum_{d \in S}(1 - p_d) + 3 \sum_{d \notin S} p_d$:
+
+| Documents returned | none | top 1 | top 2 | top 3 | top 4 | all 5 |
+|---|---|---|---|---|---|---|
+| Expected cost | 7.20 | 4.80 | 3.00 | 2.20 | 2.00 | 2.60 |
+
+For example, the top 4 cost $(0.15 + 0.30 + 0.55 + 0.70) + 3(0.10) = 2.00$. The cost is least at the top 4, as the threshold predicted. Each added document changes the cost by $(1 - p_d) - 3 p_d = 1 - 4 p_d$, which is negative exactly when $p_d > 1/4$.
+
+**Problem 3.** A query has three senses, meant by 50, 30 and 20 percent of its users. Documents A1 and A2 are relevant exactly to the first sense, B to the second and C to the third. Compare the principle's ranking with the ranking A1, B, C, A2 on the expected number of relevant documents, on the probability of at least one relevant document, and on the expected reciprocal rank of the first relevant document.
+
+The probabilities of relevance are 0.5, 0.5, 0.3 and 0.2, so the principle ranks A1, A2, B, C. A user of the first sense finds relevant documents wherever A1 and A2 stand, a user of the second only at B, and a user of the third only at C.
+
+| Cutoff $k$ | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| PRP order, expected relevant in top $k$ | 0.5 | 1.0 | 1.3 | 1.5 |
+| Diverse order, expected relevant in top $k$ | 0.5 | 0.8 | 1.0 | 1.5 |
+| PRP order, P(at least one relevant in top $k$) | 0.5 | 0.5 | 0.8 | 1.0 |
+| Diverse order, P(at least one relevant in top $k$) | 0.5 | 0.8 | 1.0 | 1.0 |
+
+The principle's order is never worse on the expected count, as the proof guarantees, and strictly better at $k = 2$ and $k = 3$. The diverse order is never worse on the probability of at least one relevant document, and strictly better at the same two cutoffs. For the reciprocal rank, a user's first relevant document is at rank 1, 3 or 4 under the principle's order, according to sense, and at rank 1, 2 or 3 under the diverse order:
+
+$$0.5 \times 1 + 0.3 \times \tfrac13 + 0.2 \times \tfrac14 = 0.650, \qquad 0.5 \times 1 + 0.3 \times \tfrac12 + 0.2 \times \tfrac13 = 0.717.$$
+
+The diverse order is better for a user who wants one answer. Enumerating all 24 orderings, the script confirms that 0.717 is the largest expected reciprocal rank any ordering achieves, and that no ordering reaches both 1.0 expected relevant documents and probability 0.8 at $k = 2$. The two goals cannot both be met, and the principle is optimal for the first only.
+
 ## What we have learned
 
-Sorting by probability of relevance maximizes the expected number of relevant documents at every cutoff at once; the proof needs only additivity of expectation and adjacent swaps. As a set decision, the same idea returns every document more likely relevant than not. Unequal costs move that threshold, to 0.1 when a miss costs nine times a false alarm, but leave the order unchanged. The principle can fail when relevance is correlated across documents, as the ambiguous query showed, and it says nothing about how to obtain the probabilities.
+Sorting by probability of relevance maximizes the expected number of relevant documents at every cutoff at once; the proof needs only additivity of expectation and adjacent swaps. The same additivity proves that the sorted order minimizes expected 1/0 loss at every cutoff. As a set decision, the same idea returns every document more likely relevant than not. Unequal costs move that threshold, to 0.1 when a miss costs nine times a false alarm, but leave the order unchanged. The principle can fail when relevance is correlated across documents, as the ambiguous query showed, and it says nothing about how to obtain the probabilities.
 
 That last gap is the subject of the rest of the topic. The [[binary-independence-model|Binary Independence Model]] makes the first estimate, from nothing more than which query terms each document contains.
 
@@ -156,4 +217,5 @@ That last gap is the subject of the rest of the topic. The [[binary-independence
 - Carbonell, J., and Goldstein, J. (1998). The use of MMR, diversity-based reranking for reordering documents and producing summaries. In *Proceedings of SIGIR 1998*, 335–336.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, section 11.2. Cambridge University Press.
 - Maron, M. E., and Kuhns, J. L. (1960). On relevance, probabilistic indexing and information retrieval. *Journal of the ACM*, 7(3), 216–244.
+- Ripley, B. D. (1996). *Pattern Recognition and Neural Networks*. Cambridge University Press.
 - Robertson, S. E. (1977). The probability ranking principle in IR. *Journal of Documentation*, 33(4), 294–304.

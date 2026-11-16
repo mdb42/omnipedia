@@ -95,3 +95,79 @@ print('\nWarm-up: N = 1000, S = 10, query "tropical fish"')
 print('term       df   s  p_t (ML)  u_t (ML)  c_t judged  c_t none')
 for t, n, s in (('tropical', 50, 8), ('fish', 200, 9)):
     print(f'{t:9s} {n:4d} {s:3d}  {s / 10:8.3f}  {(n - s) / 990:8.3f}  {rsj(n, s, 10, 1000):10.3f}  {rsj(n, 0, 0, 1000):8.3f}')
+
+print('\n== Reference pass (Nov 2026)')
+W = {r['term']: r for r in rows}
+
+print('RSJ weight = log odds ratio of the smoothed estimates (the S + 1 and N - S + 1 cancel)')
+for r in rows:
+    p, u = r['p'], r['u']
+    assert abs(math.log(p * (1 - u) / (u * (1 - p))) - r['c_rel']) < 1e-12
+    assert abs(p / (1 - p) - (r['s'] + .5) / (S - r['s'] + .5)) < 1e-12
+    assert abs(u / (1 - u) - (r['df'] - r['s'] + .5) / (N - r['df'] - S + r['s'] + .5)) < 1e-12
+
+print('log((N - df)/df) = log(N/df) + log(1 - df/N)')
+for t, exact, approx, gap in (('panel', 3.405, 3.438, -0.033), ('experiment', 1.141, 1.418, -0.277)):
+    n = W[t]['df']
+    assert abs(math.log((N - n) / n) - (math.log(N / n) + math.log(1 - n / N))) < 1e-12
+    assert round(math.log((N - n) / n), 3) == exact and round(math.log(N / n), 3) == approx
+    assert round(math.log(1 - n / N), 3) == gap, (t, math.log(1 - n / N))
+assert (W['panel']['df'], W['experiment']['df']) == (45, 339)
+
+print('The BIM as Bernoulli naive Bayes: log odds of relevance = constant + RSV, for all 16 patterns')
+prior_logodds = math.log(S / (N - S))
+const = prior_logodds + sum(math.log((1 - r['p']) / (1 - r['u'])) for r in rows)
+for pat in patterns:
+    nb = prior_logodds + sum(math.log(W[t]['p'] / W[t]['u']) if b else math.log((1 - W[t]['p']) / (1 - W[t]['u']))
+                             for t, b in zip(terms, pat['bits']))
+    assert abs(nb - (const + pat['rsv_rel'])) < 1e-10
+print(f'   prior log odds {prior_logodds:.3f}; constant {const:.3f}')
+full = next(p for p in patterns if all(p['bits']))
+none = next(p for p in patterns if not any(p['bits']))
+pf = [p for p in patterns if p['has'] == ['panel', 'flutter']][0]
+for name, pat in (('all four', full), ('panel+flutter', pf), ('none', none)):
+    lo = const + pat['rsv_rel']
+    print(f'   {name}: log odds {lo:.3f}, probability {1 / (1 + math.exp(-lo)):.4f}; pattern has {pat["nrel"]} relevant of {pat["ndocs"]}')
+
+print("Greiff's estimate p_t = 1/3 + (2/3) df/N in place of 0.5 (IIR section 11.3.3)")
+greiff = {}
+for r in rows:
+    pg = 1 / 3 + 2 / 3 * r['df'] / N
+    greiff[r['term']] = math.log(pg / (1 - pg)) + r['c_none']
+    print(f"   {r['term']:10s} p {pg:.3f}  log p/(1-p) {math.log(pg / (1 - pg)):7.3f}  weight {greiff[r['term']]:.3f}  (p = 0.5: {r['c_none']:.3f})")
+order_g, sc_g = ranking(greiff)
+ranks_g = sorted(order_g.index(d) + 1 for d in rel if d in sc_g)
+ap_g = ap(order_g, qrels[QID])
+print(f'   ranks of the relevant documents {ranks_g}; AP {ap_g:.3f}')
+
+print('Worked problems')
+# 1. Exercise 11.1: the unsmoothed weight from the contingency table
+for r in rows[:2]:   # experiment, studi (panel and flutter have s = S, so the unsmoothed weight is infinite)
+    s, n = r['s'], r['df']
+    p, u = s / S, (n - s) / (N - S)
+    assert abs(math.log(p * (1 - u) / (u * (1 - p))) - math.log((s / (S - s)) / ((n - s) / ((N - n) - (S - s))))) < 1e-12
+    print(f"   1. {r['term']}: unsmoothed c = {math.log((s / (S - s)) / ((n - s) / ((N - n) - (S - s)))):.3f}")
+# 3. a term in none of the 9 relevant abstracts, df = 100
+c3 = rsj(100, 0, 9, 1400)
+print(f'   3. {0.5 / 9.5:.4f} / {100.5 / 1291.5:.4f} = {(0.5 / 9.5) / (100.5 / 1291.5):.4f}; c = {c3:.3f}; no judgments {rsj(100, 0, 0, 1400):.3f}')
+assert round(0.5 / 9.5, 4) == 0.0526 and round(100.5 / 1291.5, 4) == 0.0778
+assert round(c3, 3) == -0.391 and round(rsj(100, 0, 0, 1400), 3) == 2.560
+# 4. the course assignment's form: base-10 logarithms, p = 0.5, u = (df + 0.5)/(N + 1)
+from cranexp import bim as bim_log10
+w10 = {t: math.log10((N - df[t] + .5) / (df[t] + .5)) for t in terms}
+print('   4. base-10 weights', {t: round(w, 3) for t, w in w10.items()}, 'sum', round(sum(w10.values()), 3))
+assert [round(w10[t], 3) for t in terms] == [0.495, 0.684, 1.474, 1.377] and round(sum(w10.values()), 2) == 4.03
+assert [round(greiff[t], 3) for t in terms] == [1.119, 1.364, 2.796, 2.594] and ranks_g == out_rank['c_none']['ranks']
+assert [round(1 / 3 + 2 / 3 * W[t]['df'] / N, 3) for t in terms] == [0.495, 0.448, 0.355, 0.360]
+assert round(prior_logodds, 3) == -5.041 and round(const, 3) == -11.594
+assert round(const + full['rsv_rel'], 3) == 3.082 and round(1 / (1 + math.exp(-(const + full['rsv_rel']))), 3) == 0.956
+assert round(const + pf['rsv_rel'], 3) == 1.252 and round(1 / (1 + math.exp(-(const + pf['rsv_rel']))), 3) == 0.778
+assert (pf['nrel'], pf['ndocs']) == (4, 12)
+assert round(math.log((5 / 4) / (334 / 1057)), 3) == 1.375 and round(math.log((2 / 7) / (238 / 1153)), 3) == 0.325
+for t in terms:
+    assert abs(w10[t] - W[t]['c_none'] / math.log(10)) < 1e-12
+r10 = bim_log10(queries[QID])
+assert round(ap(r10, qrels[QID]), 3) == round(out_rank['c_none']['ap'], 3) == 0.659
+assert sorted(r10.index(d) + 1 for d in rel) == out_rank['c_none']['ranks'] == [1, 2, 6, 7, 8, 10, 11, 16, 18]
+assert len(r10) == 542
+print('   all asserts passed')

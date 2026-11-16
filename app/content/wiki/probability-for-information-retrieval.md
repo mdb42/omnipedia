@@ -47,9 +47,7 @@ $$P(A \mid B) = \frac{P(B \mid A)\, P(A)}{P(B)}.$$
 
 $P(A)$ is the **prior** probability of $A$, before $B$ is observed. $P(A \mid B)$ is the **posterior**, after. $P(B \mid A)$ is the **likelihood** of the evidence under $A$.
 
-**Check your understanding.** The term is sixteen times as common in relevant documents as in nonrelevant ones. Is a document that contains it more likely to be relevant than not?
-
-It is not. The prior probability of relevance is $P(R = 1) = 0.01$. The term appears in relevant documents with probability $P(x_t = 1 \mid R = 1) = 0.8$, and in nonrelevant documents with probability $P(x_t = 1 \mid R = 0) = 0.05$. By Bayes' rule, with the denominator expanded by total probability,
+**Example (strong evidence, low posterior).** A document that contains the term is still much more likely to be nonrelevant than relevant, although the term is sixteen times as common in relevant documents as in nonrelevant ones. The prior probability of relevance is $P(R = 1) = 0.01$. The term appears in relevant documents with probability $P(x_t = 1 \mid R = 1) = 0.8$, and in nonrelevant documents with probability $P(x_t = 1 \mid R = 0) = 0.05$. By Bayes' rule, with the denominator expanded by total probability,
 
 $$P(R = 1 \mid x_t = 1) = \frac{0.8 \times 0.01}{0.8 \times 0.01 + 0.05 \times 0.99} = \frac{0.008}{0.0575} \approx 0.139.$$
 
@@ -99,9 +97,7 @@ The second factor is the **likelihood ratio**: how much more probable the eviden
 
 Converting back with $p = O / (1 + O)$ gives the probability 0.139 found above; in the table of counts the posterior odds are simply $80 : 495$. Losing the denominator is exactly why the BIM derivation ranks by odds rather than probability.
 
-**Check your understanding.** By what factor does *lacking* the term change a document's odds of relevance?
-
-By $P(x_t = 0 \mid R = 1) / P(x_t = 0 \mid R = 0) = 0.2 / 0.95 = 0.2105$, about a fifth. The posterior is 0.0021, as the table of counts gave.
+**Example (the evidence of an absent term).** *Lacking* the term multiplies a document's odds of relevance by $P(x_t = 0 \mid R = 1) / P(x_t = 0 \mid R = 0) = 0.2 / 0.95 = 0.2105$, about a fifth. The posterior odds are $0.0101 \times 0.2105 = 0.00213$, and the posterior probability is $0.00213 / 1.00213 = 0.0021$, as the table of counts gave.
 
 Taking logarithms turns the multiplication into addition:
 
@@ -135,9 +131,7 @@ Real terms about the same subject tend to occur together, so this calculation ov
 
 Conditional independence and plain independence are different claims, and neither implies the other. In the example, the two terms are independent *within* the relevant documents and *within* the nonrelevant documents, by assumption.
 
-**Check your understanding.** Across the whole collection, mixing both classes, do the two terms co-occur more often, less often, or exactly as often as plain independence predicts?
-
-More often. The joint probability, by total probability over the two classes, is
+**Example (conditionally independent, yet associated).** Across the whole collection, mixing both classes, the two terms co-occur more often than plain independence predicts. The joint probability, by total probability over the two classes, is
 
 $$P(t_1, t_2) = 0.01 \times 0.8 \times 0.6 + 0.99 \times 0.05 \times 0.1 = 0.00975,$$
 
@@ -145,7 +139,7 @@ while $P(t_1)\, P(t_2) = 0.0575 \times 0.105 = 0.00604$. The terms co-occur 1.61
 
 ### Testing the assumption on real counts
 
-Is that close to true for real terms? The Cranfield collection of 1,400 aerodynamics abstracts, used throughout this topic as in [[comparing-ranking-models|comparing ranking models]], can answer. *Panel* occurs in 45 abstracts and *flutter* in 56. If they occurred independently, about $45 \times 56 / 1400 = 1.8$ abstracts would contain both. In fact 20 do, eleven times as many: panel flutter is a named phenomenon. Conditioning on relevance does not remove the association either. Take Cranfield query 185, *experimental studies on panel flutter*. Among the 1,391 abstracts not relevant to it, 11 contain both words, where independence within that class predicts 1.2. The terms are associated because they name one subject, and that subject is shared by relevant and nonrelevant documents alike.
+For real terms the assumption can be far from true, and two terms of the Cranfield collection show it. The collection holds 1,400 aerodynamics abstracts and is used throughout this topic, as in [[comparing-ranking-models|comparing ranking models]]. *Panel* occurs in 45 abstracts and *flutter* in 56. If they occurred independently, about $45 \times 56 / 1400 = 1.8$ abstracts would contain both. In fact 20 do, eleven times as many: panel flutter is a named phenomenon. Conditioning on relevance does not remove the association either. Take Cranfield query 185, *experimental studies on panel flutter*. Among the 1,391 abstracts not relevant to it, 11 contain both words, where independence within that class predicts 1.2. The terms are associated because they name one subject, and that subject is shared by relevant and nonrelevant documents alike.
 
 A model that assumes conditional independence double counts. A document containing both words receives credit for *panel* and again for *flutter*, though the second adds little, because it nearly always accompanies the first. For ranking, the damage is limited when the overcounting is similar across the documents being compared. All the abstracts that mention panel flutter are inflated together. How the BIM fares on this very query is worked through in the [[binary-independence-model|BIM article]].
 
@@ -157,7 +151,7 @@ Maximum likelihood estimates fail on small samples. If none of 10 relevant docum
 
 $$\hat{p} = \frac{s + \tfrac{1}{2}}{S + 1}$$
 
-for a term in $s$ of $S$ relevant documents. Adding 1 instead (**Laplace smoothing**) is common in [[naive-bayes|Naive Bayes]]. Both can be justified as Bayesian estimates under a prior belief about the probability. Both pull small-sample estimates toward the middle, which is what a careful estimate from little evidence should do.
+for a term in $s$ of $S$ relevant documents. Adding 1 instead (**Laplace smoothing**) is common in [[naive-bayes|Naive Bayes]]. Both are Bayesian estimates under a prior belief about the probability, as the last part of this section derives. Both pull small-sample estimates toward the middle, which is what a careful estimate from little evidence should do.
 
 With only four judged relevant documents, the three estimators disagree sharply at the extremes:
 
@@ -170,9 +164,7 @@ With only four judged relevant documents, the three estimators disagree sharply 
 
 Under maximum likelihood the outer columns give log odds of minus and plus infinity, so one term absent from four documents would veto a document outright. The smoothed estimates keep the weight finite and say, in effect, that four observations are not enough to be certain.
 
-**Check your understanding.** Cranfield query 185 has nine judged relevant abstracts, and all nine contain *panel*. What are the maximum likelihood and add-a-half estimates of $p_t$ for *panel*?
-
-The maximum likelihood estimate is $9/9 = 1$, which makes the log odds infinite. Adding a half gives $9.5/10 = 0.95$, the value the [[binary-independence-model|BIM article]] uses.
+**Example (*panel* in query 185).** Cranfield query 185 has nine judged relevant abstracts, and all nine contain *panel*. The maximum likelihood estimate of $p_t$ for *panel* is $9/9 = 1$, which makes the log odds infinite. Adding a half gives $9.5/10 = 0.95$, the value the [[binary-independence-model|BIM article]] uses.
 
 ### Where the pseudo-counts come from
 
@@ -182,11 +174,20 @@ Adding a half may look like an arbitrary patch. Here is the idea in one sentence
 
 1. **Likelihood.** Observing the term in $s$ of $S$ documents has probability proportional to $p^{s} (1 - p)^{S - s}$.
 2. **Posterior.** By Bayes' rule the posterior density is proportional to prior times likelihood, $p^{s + \alpha - 1} (1 - p)^{S - s + \alpha - 1}$. This is again a Beta density, with the counts added to the prior's parameters. That is why the prior's parameter behaves like a count.
-3. **Posterior mean.** The mean of a Beta density proportional to $p^{a - 1}(1 - p)^{b - 1}$ is $a / (a + b)$. Here that gives
+3. **Posterior mean.** The mean of a Beta density proportional to $p^{a - 1}(1 - p)^{b - 1}$ is $a / (a + b)$, as shown below. Here $a = s + \alpha$ and $b = S - s + \alpha$, which gives
 
 $$E[p \mid s, S] = \frac{s + \alpha}{S + 2\alpha}.$$
 
-With $\alpha = 1$ this is add-one (Laplace) smoothing, and with $\alpha = \tfrac12$ it is the add-a-half estimate above. As a check, numerically integrating the posterior for $s = 1$ of $S = 4$ reproduces the table's 0.300 and 0.333. A larger $\alpha$ expresses a stronger prior belief that $p$ is near one half, and needs more data to overcome. Manning, Raghavan, and Schütze (2008, §11.3.2 and §11.3.4) present the same idea. They use it again in relevance feedback, where the previous estimate of $p_t$ serves as the prior for the next.
+**The mean of a Beta density.** Write $I(a, b) = \int_0^1 p^{a - 1} (1 - p)^{b - 1}\, dp$ for $a, b > 0$. The density is $p^{a-1}(1-p)^{b-1} / I(a, b)$, so its mean is $\int_0^1 p \cdot p^{a-1}(1-p)^{b-1}\, dp \,/\, I(a, b) = I(a + 1, b) / I(a, b)$. Two facts give the ratio.
+
+- Since $p + (1 - p) = 1$, multiplying the integrand of $I(a, b)$ by it splits the integral: $I(a, b) = I(a + 1, b) + I(a, b + 1)$.
+- Integrating by parts, with $p^{a}$ differentiated and $(1 - p)^{b - 1}$ integrated to $-(1 - p)^{b} / b$,
+$$I(a + 1, b) = \left[ -\frac{p^{a} (1 - p)^{b}}{b} \right]_0^1 + \frac{a}{b} \int_0^1 p^{a - 1} (1 - p)^{b}\, dp = \frac{a}{b}\, I(a, b + 1).$$
+The bracket vanishes at both ends because $a$ and $b$ are positive.
+
+Substituting $I(a, b + 1) = \tfrac{b}{a}\, I(a + 1, b)$ into the first fact gives $I(a, b) = I(a + 1, b)\,(1 + \tfrac{b}{a})$, so $I(a + 1, b) / I(a, b) = a / (a + b)$.
+
+With $\alpha = 1$ the posterior mean is add-one (Laplace) smoothing, and with $\alpha = \tfrac12$ it is the add-a-half estimate above. For $s = 1$ of $S = 4$ the formula gives $1.5 / 5 = 0.300$ and $2 / 6 = 0.333$, the table's entries, and the script's numerical integration of the two posteriors agrees to four decimal places. A larger $\alpha$ expresses a stronger prior belief that $p$ is near one half, and needs more data to overcome. Manning, Raghavan, and Schütze (2008, §11.3.2 and §11.3.4) present the same idea. They use it again in relevance feedback, where the previous estimate of $p_t$ serves as the prior for the next.
 
 ## The quantities this topic uses
 
@@ -197,6 +198,44 @@ With $\alpha = 1$ this is add-one (Laplace) smoothing, and with $\alpha = \tfrac
 | $p_t = P(x_t = 1 \mid R = 1)$ | How often relevant documents contain term $t$ |
 | $u_t = P(x_t = 1 \mid R = 0)$ | How often nonrelevant documents contain $t$, close to $\mathit{df}_t / N$ |
 | $\log \frac{p_t (1 - u_t)}{u_t (1 - p_t)}$ | The log odds ratio weight of term $t$ in the BIM |
+
+## Worked problems
+
+Problem 1 is Exercise 11.3 of the course text (Manning, Raghavan, and Schütze, 2008). Problems 2 to 4 are posed on this article's own examples, and the script recomputes every number in them.
+
+**Problem 1 (Exercise 11.3 of the course text).** A term's presence is observed in each of the $S$ relevant documents of a collection, and the term occurs in $s$ of them. Taking those $S$ observations as the data, show that the value of $p_t = P(x_t = 1 \mid R = 1)$ that maximizes the probability of the data is $s / S$.
+
+Each relevant document contains the term with probability $p$ and lacks it with probability $1 - p$, and the observations are treated as independent. The probability of a particular set of observations with $s$ presences and $S - s$ absences is therefore the **likelihood**
+
+$$L(p) = p^{s} (1 - p)^{S - s}, \qquad 0 \le p \le 1.$$
+
+Suppose first that $0 < s < S$. Then $L(0) = L(1) = 0$ and $L(p) > 0$ in between, so the maximum is at an interior point where the derivative vanishes. The logarithm is increasing, so $\log L$ has its maximum at the same point, and
+
+$$\frac{d}{dp} \log L(p) = \frac{s}{p} - \frac{S - s}{1 - p} = 0 \iff s(1 - p) = (S - s)\,p \iff p = \frac{s}{S}.$$
+
+The second derivative, $-s/p^2 - (S - s)/(1 - p)^2$, is negative everywhere, so this single stationary point is the maximum. In the two remaining cases the formula still holds. If $s = 0$, then $L(p) = (1 - p)^S$ decreases in $p$ and is largest at $p = 0 = s/S$. If $s = S$, then $L(p) = p^S$ increases and is largest at $p = 1 = s/S$. So the maximum likelihood estimate is $s/S$ in every case. For *panel* in query 185 it is $9/9 = 1$, the boundary case that makes the unsmoothed weight infinite.
+
+**Problem 2.** In the opening example the prior is 0.01, and the first term has $P(x_1 = 1 \mid R = 1) = 0.8$ and $P(x_1 = 1 \mid R = 0) = 0.05$. For which priors does the first term alone make a document that contains it more likely relevant than not?
+
+A posterior above one half is posterior odds above 1. In odds form the posterior odds are the prior odds times the likelihood ratio 16, so the condition is $O(R) > 1/16$. Converting with $p = O/(1 + O)$, which increases with $O$, the prior must exceed $\tfrac{1/16}{1 + 1/16} = 1/17 \approx 0.0588$. At the example's prior of 0.01 the posterior is 0.139; at a prior of exactly $1/17$ it is exactly one half. The figure's middle curve crosses 0.5 at that point.
+
+**Problem 3.** With the same prior and the two terms of the conditional-independence example (the second has probabilities 0.6 and 0.1 of occurring in relevant and nonrelevant documents), find the probability of relevance of a document that contains the first term and lacks the second.
+
+Under conditional independence the likelihood ratios multiply. Presence of the first term contributes $0.8 / 0.05 = 16$. Absence of the second contributes $(1 - 0.6)/(1 - 0.1) = 0.4/0.9 = 0.4444$. The posterior odds are
+
+$$0.010101 \times 16 \times 0.4444 = 0.07183,$$
+
+and the probability is $0.07183 / 1.07183 = 0.0670$. In log odds this is $-4.5951 + 2.7726 - 0.8109 \approx -2.633$. The missing second term halves the 0.139 that the first term alone gave: absence is evidence, with a negative weight.
+
+**Problem 4.** In Cranfield, *panel* occurs in 45 abstracts, *flutter* in 56 and both in 20. All nine abstracts relevant to query 185 contain both words. (a) Find $P(\textit{flutter} \mid \textit{panel})$ and $P(\textit{panel} \mid \textit{flutter})$ over the collection and check Bayes' rule on them. (b) Find the true probability of relevance to query 185 of an abstract containing both words, and the probability a model would compute by multiplying the two terms' likelihood ratios as if they were conditionally independent.
+
+(a) Of the 45 abstracts with *panel*, 20 contain *flutter*, so $P(\textit{flutter} \mid \textit{panel}) = 20/45 = 0.444$, eleven times the unconditional $56/1400 = 0.040$. Of the 56 with *flutter*, 20 contain *panel*: $P(\textit{panel} \mid \textit{flutter}) = 20/56 = 0.357$. Bayes' rule gives the same value from the other direction: $\tfrac{20}{45} \times \tfrac{45}{1400} \big/ \tfrac{56}{1400} = \tfrac{20}{56}$.
+
+(b) By counting, 20 abstracts contain both words and 9 of them are relevant, so the true probability is $9/20 = 0.45$, odds of $9 : 11 = 0.818$. For the model's figure we need each term's rate in the two classes. All 9 relevant abstracts contain each word. Among the 1,391 nonrelevant abstracts, $45 - 9 = 36$ contain *panel* and $56 - 9 = 47$ contain *flutter*. The prior odds are $9/1391$, and the likelihood ratios are $1 \big/ \tfrac{36}{1391} = 38.64$ and $1 \big/ \tfrac{47}{1391} = 29.60$. Their product with the prior odds is
+
+$$\frac{9}{1391} \times \frac{1391}{36} \times \frac{1391}{47} = \frac{9 \times 1391}{36 \times 47} = 7.40,$$
+
+a probability of $7.40 / 8.40 = 0.881$. The independence assumption nearly doubles the probability (0.881 against 0.45) and inflates the odds by a factor of $7.40 / 0.818 = 9.04$. That factor is exactly the excess co-occurrence among the nonrelevant abstracts found above: 11 observed against $36 \times 47 / 1391 = 1.22$ predicted. The double counting does not reorder the 20 abstracts that contain both words, since all receive the same inflated score.
 
 ## What we have learned
 

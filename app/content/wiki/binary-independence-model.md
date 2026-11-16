@@ -27,19 +27,19 @@ A third assumption is easy to overlook: terms that do not appear in the query ar
 
 The binary assumption has a concrete consequence worth seeing before any algebra. Query 185 has four terms after stemming and stopping: *experiment*, *studi*, *panel*, and *flutter*. Under the third assumption, only these four matter.
 
-**Check your understanding.** However the weights turn out, how many different scores can the BIM give the 1,400 Cranfield abstracts for this query?
-
-At most 16, and in fact 15. The BIM sees each document as one of $2^4 = 16$ presence-absence patterns, and every document with the same pattern receives the same score. The abstracts fall into 15 of the 16 patterns (one, *studi* and *flutter* without the other two, is empty), and 858 of them contain none of the four terms. Whatever weights the model assigns, all it can do is put these 15 groups in some order. The rest of the derivation decides which order.
+**Example (fifteen possible scores).** However the weights turn out, the BIM can give the 1,400 Cranfield abstracts at most 16 different scores for this query, and in fact 15. The BIM sees each document as one of $2^4 = 16$ presence-absence patterns, and every document with the same pattern receives the same score. The abstracts fall into 15 of the 16 patterns (one, *studi* and *flutter* without the other two, is empty), and 858 of them contain none of the four terms. Whatever weights the model assigns, all it can do is put these 15 groups in some order. The rest of the derivation decides which order.
 
 ## Deriving the ranking function
 
 The derivation follows Manning, Raghavan, and Schütze (2008, §11.3.1). Here is the plan. We start from the probability of relevance and transform it until it becomes a sum over the query terms a document contains. Each step either uses a rule of probability or discards something that is the same for every document and so cannot change the ranking.
 
-**Step 1. Bayes' rule.** Start from the quantity the PRP says to rank by and turn it around, so that it is expressed through how documents look in each relevance class:
+Five assumptions are used, each named at the step that needs it: the binary representation (steps 1 and 4), conditional independence of terms given relevance (step 3), the neutrality of terms outside the query (step 5), and, from the Probability Ranking Principle itself, that a document's relevance does not depend on the other documents retrieved and that ranking by probability of relevance is the goal (step 1).
+
+**Step 1. Bayes' rule.** By the binary assumption the document enters only as its vector $\vec{x}$, so the quantity the PRP says to rank by is $P(R = 1 \mid \vec{x}, \vec{q})$. The PRP's own assumptions are what allow each document to be scored alone. Start from the quantity the PRP says to rank by and turn it around, so that it is expressed through how documents look in each relevance class:
 
 $$P(R = 1 \mid \vec{x}, \vec{q}) = \frac{P(\vec{x} \mid R = 1, \vec{q}) \, P(R = 1 \mid \vec{q})}{P(\vec{x} \mid \vec{q})}.$$
 
-**Step 2. Rank by odds.** The denominator $P(\vec{x} \mid \vec{q})$, the probability of seeing exactly this document vector, is hard to estimate. It disappears if we rank by the **odds** of relevance instead, which are monotonic in the probability and so give the same ordering. Writing Bayes' rule for $R = 0$ as well and dividing, the denominators cancel:
+**Step 2. Rank by odds.** The denominator $P(\vec{x} \mid \vec{q})$, the probability of seeing exactly this document vector, is hard to estimate. It disappears if we rank by the **odds** of relevance instead. The odds $O = P/(1 - P)$ increase whenever the probability $P$ does, so they give the same ordering; no assumption is needed for this step. Writing Bayes' rule for $R = 0$ as well and dividing, the denominators cancel:
 
 $$O(R \mid \vec{x}, \vec{q}) = \frac{P(R = 1 \mid \vec{x}, \vec{q})}{P(R = 0 \mid \vec{x}, \vec{q})} = \underbrace{\frac{P(R = 1 \mid \vec{q})}{P(R = 0 \mid \vec{q})}}_{O(R \mid \vec{q})} \cdot \frac{P(\vec{x} \mid R = 1, \vec{q})}{P(\vec{x} \mid R = 0, \vec{q})}.$$
 
@@ -49,14 +49,14 @@ The prior odds $O(R \mid \vec{q})$ are the same for every document, so they do n
 
 $$O(R \mid \vec{x}, \vec{q}) = O(R \mid \vec{q}) \cdot \prod_{t=1}^{M} \frac{P(x_t \mid R = 1, \vec{q})}{P(x_t \mid R = 0, \vec{q})}.$$
 
-**Step 4. Name the two probabilities per term.** Each $x_t$ is 0 or 1, so each term needs only two numbers:
+**Step 4. Name the two probabilities per term.** By the binary assumption each $x_t$ is 0 or 1, so each term needs only two numbers:
 
 - $p_t = P(x_t = 1 \mid R = 1, \vec{q})$, the probability that term $t$ appears in a **relevant** document.
 - $u_t = P(x_t = 1 \mid R = 0, \vec{q})$, the probability that it appears in a **nonrelevant** document.
 
 A present term contributes the ratio $p_t / u_t$, and an absent term contributes $(1 - p_t)/(1 - u_t)$.
 
-**Step 5. Drop the terms not in the query.** Assuming $p_t = u_t$ for terms not in the query, those terms contribute a factor of 1 whether present or absent. For query terms, split the product by whether the term is present in the document:
+**Step 5. Drop the terms not in the query.** This is where the third assumption enters. Assuming $p_t = u_t$ for terms not in the query ($q_t = 0$), those terms contribute a factor of $p_t/u_t = 1$ when present and $(1 - p_t)/(1 - u_t) = 1$ when absent. For query terms, split the product by whether the term is present in the document:
 
 $$O(R \mid \vec{x}, \vec{q}) = O(R \mid \vec{q}) \cdot \prod_{t:\, x_t = q_t = 1} \frac{p_t}{u_t} \cdot \prod_{t:\, x_t = 0,\, q_t = 1} \frac{1 - p_t}{1 - u_t}.$$
 
@@ -80,7 +80,17 @@ Because the score is a sum over terms the document contains, it can be computed 
 
 The RSV is not a probability, and nothing in steps 2, 6, and 7 tried to keep it one. Three quantities were dropped or transformed: the prior odds, the product over all query terms, and the scale, through the logarithm. Each is harmless for ranking and fatal for calibration.
 
-The derivation reduced everything to two numbers per query term, $p_t$ and $u_t$. Where do they come from?
+### The same model as a classifier
+
+The derivation never used the fact that the task is ranking until it dropped constants. Keep the constants, and the BIM is a two-class classifier with the classes "relevant" and "nonrelevant": the Bernoulli form of Naive Bayes, which [[bernoulli-naive-bayes|the text classification topic]] treats in full. That model scores a class $c$ by its prior times one factor per vocabulary term, $P(x_t = 1 \mid c)$ if the term is present and $1 - P(x_t = 1 \mid c)$ if it is absent, under the same conditional independence. With two classes it decides by the sign of the log odds, and steps 2 to 6 above computed exactly those log odds:
+
+$$\log O(R \mid \vec{x}, \vec{q}) = \underbrace{\log O(R \mid \vec{q}) + \sum_{t:\, q_t = 1} \log \frac{1 - p_t}{1 - u_t}}_{\text{the same for every document}} \; + \; \mathrm{RSV}_d.$$
+
+So the retrieval status value is the Bernoulli Naive Bayes decision function with its constant removed (Manning, Raghavan, and Schütze, 2008, §13.3; Lewis, 1998). The two uses differ in what happens next. A classifier compares the log odds with zero, so it needs the constant. A ranker compares documents with each other, so it does not. They differ also in where the parameters come from. A classifier estimates them from labeled training documents for a fixed set of classes. In retrieval the classes are new for every query, and usually no labeled document exists, which is why the estimation of $p_t$ and $u_t$ needs the section that follows.
+
+On query 185 with the judged estimates of the next section, the script checks the identity for all 16 presence patterns. The prior log odds are $\log(9/1391) = -5.041$ and the constant is $-11.594$. An abstract with all four terms then has log odds $-11.594 + 14.676 = 3.082$, a probability of 0.956, and both abstracts with that pattern are in fact relevant. An abstract with only *panel* and *flutter* has probability 0.778 under the model, while 4 of the 12 abstracts with that pattern are relevant. The order is right and the probability is too high, as expected of a model that counts two associated terms as independent evidence.
+
+The derivation reduced everything to two numbers per query term, $p_t$ and $u_t$. The next section estimates them, first from relevance judgments and then without any.
 
 ## Estimating the term weights
 
@@ -98,7 +108,19 @@ Here $N$ is the collection size, $S$ the number of relevant documents, $\mathrm{
 
 $$c_t = \log \frac{(s + \tfrac12) \,/\, (S - s + \tfrac12)}{(\mathrm{df}_t - s + \tfrac12) \,/\, (N - \mathrm{df}_t - S + s + \tfrac12)}.$$
 
-It is still the log odds ratio of step 7, with $p_t$ and $u_t$ now the smoothed estimates $(s + \tfrac12)/(S + 1)$ and $(\mathrm{df}_t - s + \tfrac12)/(N - S + 1)$.
+It is still the log odds ratio of step 7, with $p_t$ and $u_t$ now smoothed estimates. Adding $\tfrac12$ to each of the four inner cells raises each column total by 1, so the estimates are
+
+$$p_t = \frac{s + \tfrac12}{S + 1}, \qquad u_t = \frac{\mathrm{df}_t - s + \tfrac12}{N - S + 1}.$$
+
+Substituting them shows that the column totals cancel. For the relevant column, $1 - p_t = \frac{S - s + \frac12}{S + 1}$, so
+
+$$\frac{p_t}{1 - p_t} = \frac{s + \tfrac12}{S - s + \tfrac12}.$$
+
+For the nonrelevant column, $1 - u_t = \frac{(N - S + 1) - (\mathrm{df}_t - s + \frac12)}{N - S + 1} = \frac{N - \mathrm{df}_t - S + s + \frac12}{N - S + 1}$, so
+
+$$\frac{u_t}{1 - u_t} = \frac{\mathrm{df}_t - s + \tfrac12}{N - \mathrm{df}_t - S + s + \tfrac12}.$$
+
+The weight $c_t = \log \frac{p_t}{1 - p_t} - \log \frac{u_t}{1 - u_t}$ is the logarithm of the first ratio over the second, which is the formula above. Each of the two estimates is the add-a-half estimate of the [[probability-for-information-retrieval|probability primer]], the posterior mean under a Beta prior with parameter $\tfrac12$. The pseudo-counts keep every cell positive, so the weight is finite for any counts.
 
 **A warm-up.** Before the real query, a small hypothetical case shows the effect of judgments in two rows. A collection has $N = 1000$ documents, and for the query *tropical fish* we know $S = 10$ are relevant. The $p_t$ and $u_t$ columns are the unsmoothed estimates; the weights use the smoothed formula, with natural logarithms:
 
@@ -174,17 +196,17 @@ The weight then reduces to
 
 $$c_t = \log \frac{1 - u_t}{u_t} = \log \frac{N - \mathrm{df}_t}{\mathrm{df}_t} \approx \log \frac{N}{\mathrm{df}_t},$$
 
-which is **inverse document frequency**. The heuristic weight of [[tf-idf|TF-IDF]] falls out of a probabilistic derivation as the special case of knowing nothing about relevance. The column "without" in the tables above uses the smoothed form, which is what the Robertson–Spärck Jones weight gives with $S = s = 0$: $\log \frac{N - \mathrm{df}_t + 0.5}{\mathrm{df}_t + 0.5}$ (Manning, Raghavan, and Schütze, 2008, eq. 11.31).
+which is **inverse document frequency**. The last step is an approximation, and its error is exact to state: $\log \frac{N - \mathrm{df}_t}{\mathrm{df}_t} = \log \frac{N}{\mathrm{df}_t} + \log\bigl(1 - \frac{\mathrm{df}_t}{N}\bigr)$. The second term is close to $-\mathrm{df}_t / N$ when $\mathrm{df}_t$ is a small fraction of $N$, so the approximation holds for rare terms and fails for common ones. For *panel*, in 45 of 1,400 abstracts, the two forms are 3.405 and 3.438, a gap of 0.033. For *experiment*, in 339, they are 1.141 and 1.418, a gap of 0.277. The heuristic weight of [[tf-idf|TF-IDF]] falls out of a probabilistic derivation as the special case of knowing nothing about relevance. The column "without" in the tables above uses the smoothed form, which is what the Robertson–Spärck Jones weight gives with $S = s = 0$: $\log \frac{N - \mathrm{df}_t + 0.5}{\mathrm{df}_t + 0.5}$ (Manning, Raghavan, and Schütze, 2008, eq. 11.31).
 
 {{figure: idf-forms.svg | Three forms of the no-relevance term weight against the fraction of the 1,400 Cranfield abstracts that contain the term. For rare terms, at the left, they agree, which is where query 185's four terms sit (dots). Notice where they part as terms become common: log N/df falls to zero at df = N, while the RSJ form crosses zero at df = N/2 and becomes negative. Lucene's form adds 1 inside the logarithm and stays positive, almost exactly on top of log N/df.}}
 
-**Check your understanding.** With no judgments, what weight does the model give a term that appears in exactly half the collection, and what does that say about such a term?
-
-Its weight is zero, since $N - \mathrm{df}_t = \mathrm{df}_t$ makes the fraction 1 (the smoothed form gives the same). The model assumes the term is in half the relevant documents, and it is in half of all documents, so its presence says nothing either way.
+**Example (a term in half the collection).** With no judgments, a term that appears in exactly half the collection gets a weight of zero, since $N - \mathrm{df}_t = \mathrm{df}_t$ makes the fraction 1 (the smoothed form gives the same). The model assumes the term is in half the relevant documents, and it is in half of all documents, so its presence says nothing either way.
 
 The exact form $\log \frac{N - \mathrm{df}_t}{\mathrm{df}_t}$ has a property the approximation hides: it is negative for any term that appears in more than half the collection. Under the model, a document containing such a term is slightly *less* likely to be relevant. That follows from the $p_t = 0.5$ assumption. A term in 70 percent of all documents but assumed to be in only 50 percent of relevant ones is evidence against relevance. Implementations usually either remove those terms as stopwords or switch to a variant that is always positive, a choice that resurfaces in [[okapi-bm25|BM25]].
 
-The $p_t = 0.5$ guess is the weak point of the no-judgment model, and query 185 shows it both ways. It underrates *panel* and *flutter*, which real relevant documents nearly always contain, and it overrates *studi*. Manning, Raghavan, and Schütze (2008, §11.3.3) note an alternative proposed by Greiff, letting $p_t$ rise with $\mathrm{df}_t / N$, since common terms are also more likely to appear in relevant documents.
+The $p_t = 0.5$ guess is the weak point of the no-judgment model, and query 185 shows it both ways. It underrates *panel* and *flutter*, which real relevant documents nearly always contain, and it overrates *studi*. Manning, Raghavan, and Schütze (2008, §11.3.3) report Greiff's (1998) finding that $p_t$ rises with $\mathrm{df}_t$, since common terms are also more likely to appear in relevant documents. From it they propose the estimate $p_t = \tfrac13 + \tfrac23\, \mathrm{df}_t / N$.
+
+**Example (Greiff's estimate on query 185).** The proposal lowers all four weights and leaves the ranking of query 185 unchanged. It gives $p_t$ = 0.495, 0.448, 0.355 and 0.360 for *experiment*, *studi*, *panel* and *flutter*, so every term's first half $\log \frac{p_t}{1 - p_t}$ is now negative: −0.021, −0.210, −0.598 and −0.575. The weights become 1.119, 1.364, 2.796 and 2.594. *Studi* still outweighs *experiment*, the 15 patterns keep their order, and the relevant abstracts stay at ranks 1, 2, 6, 7, 8, 10, 11, 16 and 18, an average precision of 0.659. For this query the estimate moves $p_t$ the wrong way for the two terms that matter, since the judged value for *panel* and *flutter* is 0.95. That is one query, not an evaluation of the proposal.
 
 ### Between the two
 
@@ -217,17 +239,66 @@ Its weaknesses come straight from the binary representation:
 - A document that mentions *flutter* forty times scores the same as one that mentions it once in passing.
 - A long document has more chances to contain any given term, and the model does nothing to correct for that.
 
-The large tie groups of query 185 are the same weakness seen from the inside. In experiments on the TREC-2 ad hoc topics, binary weights reached an average precision of 0.199, against 0.300 once term frequency and document length were added (Robertson and Walker, 1994). The same happens on the Cranfield collection. Without relevance information, the BIM reaches a mean average precision of 0.220, against 0.294 for TF-IDF and 0.307 for BM25 (see [[comparing-ranking-models|comparing ranking models]]). Fixing those two weaknesses within the probabilistic framework is what produced [[okapi-bm25|Okapi BM25]].
+The large tie groups of query 185 are the same weakness seen from the inside. In experiments on TREC topics 101 to 150 with queries built from the title and concepts fields, binary weights reached an average precision of 0.199, against 0.300 once term frequency and document length were added (Robertson and Walker, 1994, Table 1, functions BM1 and BM11). The same happens on the Cranfield collection. Without relevance information, the BIM reaches a mean average precision of 0.220, against 0.294 for TF-IDF and 0.307 for BM25 (see [[comparing-ranking-models|comparing ranking models]]). Fixing those two weaknesses within the probabilistic framework is what produced [[okapi-bm25|Okapi BM25]].
+
+## Worked problems
+
+Problems 1 and 2 are Exercises 11.1 and 11.2 of the course text (Manning, Raghavan, and Schütze, 2008). Problem 3 is posed on query 185, and Problem 4 is the course's programming assignment on the model. The script recomputes every number.
+
+**Problem 1 (Exercise 11.1 of the course text).** Derive the unsmoothed weight
+
+$$c_t = \log \frac{s / (S - s)}{(\mathrm{df}_t - s) / \bigl((N - \mathrm{df}_t) - (S - s)\bigr)}$$
+
+from the log odds ratio $c_t = \log \frac{p_t (1 - u_t)}{u_t (1 - p_t)}$ and the contingency table.
+
+Read the two estimates off the table's columns. In the relevant column, $s$ of $S$ documents contain the term, so $p_t = s/S$ and $1 - p_t = (S - s)/S$. In the nonrelevant column, $\mathrm{df}_t - s$ of $N - S$ documents contain it, so $u_t = (\mathrm{df}_t - s)/(N - S)$ and $1 - u_t = \bigl((N - \mathrm{df}_t) - (S - s)\bigr)/(N - S)$, the bottom cell of that column over its total. In each odds the column total cancels:
+
+$$\frac{p_t}{1 - p_t} = \frac{s}{S - s}, \qquad \frac{u_t}{1 - u_t} = \frac{\mathrm{df}_t - s}{(N - \mathrm{df}_t) - (S - s)}.$$
+
+The weight is the logarithm of the first over the second, which is the formula. Each odds is simply the top cell of a column over its bottom cell, so the weight is the log of the table's cross-product ratio. For *experiment* in query 185 the cells are 5, 334, 4 and 1,057, and the unsmoothed weight is $\log \frac{5/4}{334/1057} = 1.375$; for *studi* it is $\log \frac{2/7}{238/1153} = 0.325$. For *panel* and *flutter* the cell $S - s$ is 0 and the formula divides by zero, which is the reason for the smoothed form (1.352 and 0.478 for the first two terms).
+
+**Problem 2 (Exercise 11.2 of the course text).** State the differences between standard vector space TF-IDF weighting and the BIM when no relevance information is available.
+
+Both score a document by a sum over the query terms it contains, and both give rarer terms more weight. They differ in four ways.
+
+- **Term frequency.** The BIM uses only presence. TF-IDF multiplies the term's weight by a function of its count in the document, such as $1 + \log \mathit{tf}$ ([[tf-idf]]). On query 185 the BIM therefore has 15 distinct scores for 542 matching abstracts, with 12 abstracts tied across ranks 9 to 20, where a count-based score separates them.
+- **Document length.** The BIM has no length normalization. The vector space score divides by the document vector's length ([[cosine-similarity]]).
+- **The form of the rarity weight.** The BIM's weight is $\log \frac{N - \mathrm{df}_t}{\mathrm{df}_t}$, or its smoothed form, which is zero at $\mathrm{df}_t = N/2$ and negative above it. TF-IDF uses $\log \frac{N}{\mathrm{df}_t}$, which is never negative. The two agree for rare terms, as the figure above shows.
+- **Where the weight comes from.** The BIM's weight is derived: it is the log odds ratio under $p_t = 0.5$ and $u_t = \mathrm{df}_t / N$, and relevance information changes it by a stated rule. The TF-IDF weight is a heuristic with no such rule. Query term frequency and query normalization likewise appear in the vector space score and not in the BIM, whose query is a set.
+
+The consequence for effectiveness is measured in [[comparing-ranking-models|comparing ranking models]]: on Cranfield the BIM without relevance information reaches a mean average precision of 0.220 and TF-IDF 0.294.
+
+**Problem 3.** For query 185 ($N = 1400$, $S = 9$), find the Robertson–Spärck Jones weight of a hypothetical term that occurs in 100 abstracts, none of them relevant, and compare it with the weight the term would get without judgments.
+
+Here $\mathrm{df}_t = 100$ and $s = 0$. The four smoothed cells are $s + \tfrac12 = 0.5$, $S - s + \tfrac12 = 9.5$, $\mathrm{df}_t - s + \tfrac12 = 100.5$ and $N - \mathrm{df}_t - S + s + \tfrac12 = 1291.5$. Then
+
+$$c_t = \log \frac{0.5 / 9.5}{100.5 / 1291.5} = \log \frac{0.0526}{0.0778} = \log 0.676 = -0.391.$$
+
+Without judgments ($S = s = 0$) the weight is $\log \frac{1300.5}{100.5} = 2.560$. The term looked like good evidence because it is fairly rare. The judgments show that no relevant abstract contains it, so its presence now counts against a document, and the smoothing keeps the penalty finite: the unsmoothed estimate $p_t = 0$ would give $-\infty$ and exclude every abstract containing the term.
+
+**Problem 4 (the course's programming assignment).** Implement ranked retrieval by the Binary Independence Model for a collection with no relevance information used in scoring, and report the ranking for each query.
+
+*Approach.* With no judgments the model is the one derived under "Without relevance judgments": $p_t = 0.5$, and $u_t$ estimated from the collection. The implementation smooths $u_t = (\mathrm{df}_t + 0.5)/(N + 1)$, so that
+
+$$c_t = \log_{10} \frac{1 - u_t}{u_t} = \log_{10} \frac{N - \mathrm{df}_t + 0.5}{\mathrm{df}_t + 0.5}, \qquad \mathrm{RSV}_d = \sum_{t \in q \cap d} c_t.$$
+
+The program has four parts. It builds an inverted index of the documents after tokenizing them and removing stopwords. For each distinct query term found in the index it computes $c_t$ once from $N$ and $\mathrm{df}_t$. It walks that term's postings list and adds $c_t$ to an accumulator for each document on the list. Finally it sorts the accumulators by decreasing score. Only documents on at least one query term's postings list receive a score, so the work is proportional to the total length of those lists and not to the size of the collection.
+
+*Why it works.* Each step of the derivation above either applied a rule of probability or dropped a factor common to all documents, so the sum of $c_t$ over matching terms orders documents exactly as the model's probability of relevance does. The base of the logarithm multiplies every score by the same constant and cannot change the order. A term count is never consulted, because the model's documents are sets.
+
+*Result on query 185.* The base-10 weights are 0.495 for *experiment*, 0.684 for *studi*, 1.474 for *panel* and 1.377 for *flutter*, each the natural-log weight of the table above divided by $\ln 10 = 2.303$. An abstract with all four terms scores 4.03. The ranking is the one in the pattern table: 542 abstracts scored, the relevant ones at ranks 1, 2, 6, 7, 8, 10, 11, 16 and 18 with ties broken by document number, an average precision of 0.659. Over all 225 Cranfield queries the same function reaches a mean average precision of 0.220 ([[comparing-ranking-models|comparing ranking models]]). The assignment's own collection came with relevance labels for each query, which the submitted program prints beside each result and does not use in scoring, as described under "In practice". Using them in the weight is Problem 3's calculation applied to every query term.
 
 ## What we have learned
 
 Two assumptions, binary terms and independence given relevance, turn the PRP's probability into a sum of term weights. Each weight is a log odds ratio, built from how often the term appears in relevant and in nonrelevant documents, and the evidence of absent terms is folded into it. With judgments, the Robertson–Spärck Jones weight can be computed directly; on query 185 it nearly doubles *panel* and *flutter* and demotes *studi*. Without judgments, the guesses $p_t = 0.5$ and $u_t \approx \mathrm{df}_t / N$ reduce the weight to inverse document frequency. On query 185 the model found all nine relevant abstracts among its top 20. But it left them in large ties that only term frequency could break.
 
-So how should term frequency enter a probabilistic model? Simply counting occurrences rewards repetition without limit. The [[two-poisson-model|2-Poisson model]] asks what a term's count says about whether a document is about the term, and finds that the evidence levels off after a few occurrences.
+Term frequency is the missing evidence, but it cannot enter simply as a count, which would reward repetition without limit. The [[two-poisson-model|2-Poisson model]] treats a term's count as evidence of whether a document is about the term, and establishes that the evidence levels off after a few occurrences.
 
 ## References
 
 - Croft, W. B., and Harper, D. J. (1979). Using probabilistic models of document retrieval without relevance information. *Journal of Documentation*, 35(4), 285–295.
+- Greiff, W. R. (1998). A theory of term weighting based on exploratory data analysis. In *Proceedings of SIGIR 1998*, 11–19.
+- Lewis, D. D. (1998). Naive (Bayes) at forty: The independence assumption in information retrieval. In *Proceedings of ECML-98*, 4–15.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 11.3–11.4. Cambridge University Press.
 - Robertson, S. E., and Spärck Jones, K. (1976). Relevance weighting of search terms. *Journal of the American Society for Information Science*, 27(3), 129–146.
 - Robertson, S. E., and Walker, S. (1994). Some simple effective approximations to the 2-Poisson model for probabilistic weighted retrieval. In *Proceedings of SIGIR 1994*, 232–241.
