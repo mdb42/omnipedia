@@ -1,11 +1,11 @@
 ---
 title: Predictive Values and Bayes' Theorem
-summary: What a test result means for the person tested. Positive and negative predictive values read from a 2 x 2 table and derived from sensitivity, specificity and prevalence by Bayes' theorem; natural frequencies; why a positive result for a rare condition is often a false alarm, shown at prevalences from 0.5% to 50%; how far the theorem's predictions hold across age groups when sensitivity and specificity themselves vary; why a case-control study cannot give predictive values; and estimating true prevalence from an imperfect test with the Rogan-Gladen correction. Worked on HbA1c and fasting glucose in NHANES adults.
+summary: What a test result means for the person tested. Positive and negative predictive values read from a 2 x 2 table and derived from sensitivity, specificity and prevalence by Bayes' theorem; natural frequencies; why a positive result for a rare condition is often a false alarm, shown at prevalences from 0.5% to 50%; how far the theorem's predictions hold across age groups when sensitivity and specificity themselves vary; why a case-control study cannot give predictive values; and estimating true prevalence from an imperfect test with the Rogan-Gladen correction. Worked on HbA1c and fasting glucose in NHANES adults, with worked problems on a second cut-off, a population with a different prevalence, the prevalence needed for a given predictive value and the correction in two groups.
 tags: statistics, biostatistics, diagnostic tests, screening, positive predictive value, negative predictive value, Bayes theorem, prevalence, base rate, natural frequencies, apparent prevalence, Rogan-Gladen, diabetes, HbA1c, NHANES
 topic: screening-and-diagnostic-tests
 ---
 
-An adult without a diabetes diagnosis has a routine blood test, and the HbA1c comes back at 6.6%, above the American Diabetes Association's threshold of 6.5%. How likely is it that this person's fasting glucose is also in the diabetic range?
+An adult without a diabetes diagnosis has a routine blood test, and the HbA1c comes back at 6.6%, above the American Diabetes Association's threshold of 6.5%. How likely is it that this person's fasting glucose is also in the diabetic range? Among adults like those of this unit the answer is about two chances in three: 54 of the 79 adults with a positive result.
 
 [[sensitivity-and-specificity|Sensitivity and Specificity]] described the test from the other direction. Among the adults whose fasting glucose was 126 mg/dL or more, 47.0% had a positive HbA1c; among the rest, 98.7% had a negative one. Neither number answers the patient's question. The patient knows the test result, not the disease status, and needs a probability conditioned on the result. That probability is a **predictive value**. The two directions are the conditional probabilities $P(T^+ \mid D)$ and $P(D \mid T^+)$, which [[conditional-probability-and-total-probability|Conditional Probability and the Law of Total Probability]] showed can differ by a large factor. That article is also the home of Bayes' theorem, which this one applies to a test result.
 
@@ -39,7 +39,7 @@ There is a condition on reading predictive values straight from the table. The t
 
 ## Bayes' theorem for a test result
 
-What if we know only how the test behaves, and how common the condition is? Here is the idea in one sentence. Out of the whole population, work out the share who are true positives and the share who are false positives; the PPV is the first share over their sum.
+When only the behavior of the test and the frequency of the condition are known, Bayes' theorem gives the predictive values. Here is the idea in one sentence. Out of the whole population, work out the share who are true positives and the share who are false positives; the PPV is the first share over their sum.
 
 **The formal version.** Three quantities describe a test in a population:
 
@@ -55,17 +55,25 @@ The definition of conditional probability, with the multiplication rule in the n
 
 $$\mathrm{PPV} = P(D \mid T^+) = \frac{P(D)\,P(T^+ \mid D)}{P(T^+)} = \frac{\pi\,\mathrm{Se}}{\pi\,\mathrm{Se} + (1 - \pi)(1 - \mathrm{Sp})}.$$
 
-The same argument with $T^-$ gives
+Here $P(T^+ \mid D^c) = 1 - \mathrm{Sp}$ by the complement rule for conditional probabilities, and the formula needs $P(T^+) > 0$.
 
-$$\mathrm{NPV} = P(D^c \mid T^-) = \frac{(1 - \pi)\,\mathrm{Sp}}{(1 - \pi)\,\mathrm{Sp} + \pi\,(1 - \mathrm{Se})}.$$
+For the negative predictive value the two steps are repeated with a negative result. Given the condition, a negative result is the complement of a positive one, so $P(T^- \mid D) = 1 - \mathrm{Se}$, and $P(T^- \mid D^c) = \mathrm{Sp}$ by definition. The law of total probability with the same partition gives the probability of a negative result:
 
-The numerator of the PPV is the share of the whole population that is a true positive. The second term of the denominator is the share that is a false positive.
+$$P(T^-) = P(D)\,P(T^- \mid D) + P(D^c)\,P(T^- \mid D^c) = \pi\,(1 - \mathrm{Se}) + (1 - \pi)\,\mathrm{Sp}.$$
+
+The definition of conditional probability, with the multiplication rule $P(D^c \cap T^-) = P(D^c)\,P(T^- \mid D^c)$ in the numerator, then gives
+
+$$\mathrm{NPV} = P(D^c \mid T^-) = \frac{P(D^c)\,P(T^- \mid D^c)}{P(T^-)} = \frac{(1 - \pi)\,\mathrm{Sp}}{(1 - \pi)\,\mathrm{Sp} + \pi\,(1 - \mathrm{Se})},$$
+
+provided $P(T^-) > 0$.
+
+The numerator of the PPV is the share of the whole population that is a true positive. The second term of the denominator is the share that is a false positive. In the NPV the numerator is the share that is a true negative, and the second term of the denominator the share that is a false negative.
 
 Back to the NHANES adults, with $\pi = 0.0582$, $\mathrm{Se} = 0.4696$ and $\mathrm{Sp} = 0.9866$. The true positives are $0.0582 \times 0.4696 = 0.02734$ of the population, and the false positives $0.9418 \times 0.0134 = 0.01266$. Together they are $P(T^+) = 0.04000$, which is $79/1{,}975$, and
 
 $$\mathrm{PPV} = \frac{0.02734}{0.02734 + 0.01266} = 0.6835,$$
 
-the value read from the table. On the population that produced the three inputs, the theorem simply reproduces the table. Its use is to transfer a test's sensitivity and specificity, measured in one study, to a population with a different prevalence.
+the value read from the table. For the negative result, the true negatives are $0.9418 \times 0.9866 = 0.92911$ of the population and the false negatives $0.0582 \times 0.5304 = 0.03089$. Together they are $P(T^-) = 0.96000$, which is $1{,}896/1{,}975$, and $\mathrm{NPV} = 0.92911/0.96000 = 0.9678$. (The products use the unrounded inputs.) On the population that produced the three inputs, the theorem simply reproduces the table. Its use is to transfer a test's sensitivity and specificity, measured in one study, to a population with a different prevalence.
 
 ## Natural frequencies
 
@@ -79,9 +87,7 @@ The tree is the law of total probability drawn as in the previous unit, scaled b
 
 The tree used the NHANES prevalence. What happens to the same test in a population where the condition is rarer, or more common? Sensitivity and specificity do not involve the prevalence, but the predictive values depend on it strongly.
 
-**Check your understanding.** Keep the test exactly as it is, and lower the prevalence from 5.8% to 0.5%. Will a positive result still mean the condition more often than not?
-
-It will not. Holding the test fixed and changing only $\pi$:
+**Example (the same test where the condition is rare).** Keep the test exactly as it is, and lower the prevalence from 5.8% to 0.5%. A positive result then no longer means the condition more often than not: it means it about one time in seven. Holding the test fixed and changing only $\pi$:
 
 | Prevalence | PPV | NPV | Per 10,000: TP | FP | FN | TN |
 |---|---|---|---|---|---|---|
@@ -91,7 +97,23 @@ It will not. Holding the test fixed and changing only $\pi$:
 | 20% | 0.897 | 0.8815 | 939 | 108 | 1,061 | 7,892 |
 | 50% | 0.972 | 0.6503 | 2,348 | 67 | 2,652 | 4,933 |
 
-When the condition is rare, almost everyone tested is free of it. Even a small false positive rate, applied to that large group, yields more false alarms than the true cases can supply. At a prevalence of 0.5%, the 1.34% false positive rate produces 134 false positives against 23 true ones, and a positive result means the condition with probability 0.15. The PPV reaches one half at a prevalence of 2.8%, and 0.9 at 20.5%.
+When the condition is rare, almost everyone tested is free of it. Even a small false positive rate, applied to that large group, yields more false alarms than the true cases can supply. At a prevalence of 0.5%, the 1.34% false positive rate produces 134 false positives against 23 true ones, and a positive result means the condition with probability 0.15.
+
+The table's pattern holds for every test that carries any information.
+
+*Proposition.* For a test with $\mathrm{Se} > 0$ and $\mathrm{Sp} > 0$, and a prevalence $0 < \pi < 1$, write $o = \pi/(1 - \pi)$ for the odds of the condition. Then
+
+$$\mathrm{PPV} = \frac{1}{1 + \dfrac{1 - \mathrm{Sp}}{\mathrm{Se}} \cdot \dfrac{1}{o}}, \qquad \mathrm{NPV} = \frac{1}{1 + \dfrac{1 - \mathrm{Se}}{\mathrm{Sp}} \cdot o}.$$
+
+So as the prevalence rises, the PPV rises if $\mathrm{Sp} < 1$ and the NPV falls if $\mathrm{Se} < 1$.
+
+*Proof.* Divide the numerator and the denominator of the PPV formula by $\pi\,\mathrm{Se}$, and those of the NPV formula by $(1 - \pi)\,\mathrm{Sp}$. The odds $o = \pi/(1 - \pi)$ increase with $\pi$, since the numerator grows and the denominator shrinks. In the PPV the second term of the denominator is a positive constant times $1/o$, which decreases, so the PPV increases. In the NPV it is a positive constant times $o$, which increases, so the NPV decreases. $\square$
+
+Setting the PPV equal to a target $t$ and solving for the prevalence gives the prevalence at which the target is reached. From $t\,[\pi\,\mathrm{Se} + (1 - \pi)(1 - \mathrm{Sp})] = \pi\,\mathrm{Se}$, collecting the terms in $\pi$,
+
+$$\pi = \frac{t\,(1 - \mathrm{Sp})}{(1 - t)\,\mathrm{Se} + t\,(1 - \mathrm{Sp})}.$$
+
+For HbA1c the PPV reaches one half at a prevalence of 2.8%, and 0.9 at 20.5%.
 
 The negative result moves the other way. It becomes more reassuring as the condition becomes rarer, and less so as it becomes common. At 50% prevalence a negative HbA1c still leaves a probability of 0.35 that the fasting glucose is in the diabetic range.
 
@@ -101,13 +123,11 @@ The common misreading has a name. Ignoring the prevalence when interpreting a po
 
 ### What a negative result says
 
-**Check your understanding.** Before testing, the probability of the condition is the prevalence, 0.0582. The NPV is 0.968, which sounds reassuring. By how much does a negative HbA1c lower the probability of the condition?
+**Example (how much a negative result lowers the probability).** Before testing, the probability of the condition is the prevalence, 0.0582. The NPV is 0.968, which sounds reassuring, but a negative HbA1c lowers the probability of the condition by a little under half. After a negative result it is $1 - \mathrm{NPV} = 61/1{,}896 = 0.0322$, a fall of 45%, to 0.55 times the prevalence. But most of the cases in the population (61 of 115) are among the negatives. A test with low sensitivity cannot rule a condition out, however high its NPV looks in a low-prevalence population.
 
-By a little under half. After a negative result it is $1 - \mathrm{NPV} = 61/1{,}896 = 0.0322$, a fall of 45%, to 0.55 times the prevalence. But most of the cases in the population (61 of 115) are among the negatives. A test with low sensitivity cannot rule a condition out, however high its NPV looks in a low-prevalence population.
+## The theorem within subgroups
 
-## Does the theorem hold within subgroups?
-
-The usual way to apply Bayes' theorem in practice is to take sensitivity and specificity from a published study, and combine them with the prevalence of the patient's own group. The NHANES data allow a check. The prevalence of the condition rises with age, and each age group can be treated as a new population:
+The usual way to apply Bayes' theorem in practice is to take sensitivity and specificity from a published study, and combine them with the prevalence of the patient's own group. The NHANES data allow a test of that practice, and it holds only in part: the predicted negative predictive values are close to the observed ones, and the predicted positive predictive values are not. The prevalence of the condition rises with age, and each age group can be treated as a new population:
 
 | Age | Prevalence | Observed PPV (Wilson 95%) | Bayes PPV | Observed NPV | Bayes NPV |
 |---|---|---|---|---|---|
@@ -124,13 +144,13 @@ Part of the difference is sampling error, since the young group has only 10 posi
 
 Using the young adults' own sensitivity and specificity, the theorem gives their PPV exactly, 0.600, as it must. Their specificity rests on only 4 false positives, so the gap between 0.600 and 0.364 is a pattern to note rather than a precise measurement. Transferring accuracy from one population to another is only as good as the assumption that the test behaves the same way in both.
 
+**Example (a common misstatement: sensitivity and specificity do not depend on the population).** The rule "predictive values depend on prevalence, sensitivity and specificity do not" is true of prevalence alone. Sensitivity and specificity do not change when the proportions of people with and without the condition change. They can still differ between populations whose cases, or whose non-cases, are of different kinds, as the specificities 0.9945 and 0.981 of the age groups show.
+
 ## When predictive values cannot be read from a study
 
 [[sensitivity-and-specificity|The previous article]] imitated a diagnostic case-control study. It took 264 diagnosed adults with high fasting glucose as cases and 444 young adults with normal glucose as controls.
 
-**Check your understanding.** In that sample, 223 cases and 1 control were positive. Is the PPV of HbA1c in that setting $223/224 = 0.996$?
-
-It is not a predictive value of anything. The proportion of cases in the sample, $264/708 = 0.373$, was fixed by the investigator's choice of how many of each to recruit. The PPV depends on that proportion, as the prevalence table above shows. A case-control design can estimate sensitivity and specificity, with the spectrum caveats of the previous article, but not predictive values. To obtain them, the sensitivity and specificity must be combined by Bayes' theorem with a prevalence from another source. This is the diagnostic counterpart of the result in [[relative-risk-and-odds-ratio|Relative Risk and the Odds Ratio]] that a case-control study cannot estimate a risk.
+**Example (a predictive value that is not one).** In that sample, 223 cases and 1 control were positive. The ratio $223/224 = 0.996$ is not the PPV of HbA1c in that setting, and it is not a predictive value of anything. The proportion of cases in the sample, $264/708 = 0.373$, was fixed by the investigator's choice of how many of each to recruit. The PPV depends on that proportion, as the prevalence table above shows. A case-control design can estimate sensitivity and specificity, with the spectrum caveats of the previous article, but not predictive values. To obtain them, the sensitivity and specificity must be combined by Bayes' theorem with a prevalence from another source. This is the diagnostic counterpart of the result in [[relative-risk-and-odds-ratio|Relative Risk and the Odds Ratio]] that a case-control study cannot estimate a risk.
 
 ## Estimating prevalence with an imperfect test
 
@@ -140,9 +160,9 @@ The proportion testing positive, the **apparent prevalence**, is by total probab
 
 $$\pi_a = P(T^+) = \pi\,\mathrm{Se} + (1 - \pi)(1 - \mathrm{Sp}).$$
 
-The equation is linear in $\pi$, and solving it gives the estimator of Rogan and Gladen (1978):
+The equation is linear in $\pi$. Collecting the terms in $\pi$ gives $\pi_a = \pi\,(\mathrm{Se} + \mathrm{Sp} - 1) + (1 - \mathrm{Sp})$, and solving it, for a test with $\mathrm{Se} + \mathrm{Sp} \ne 1$, gives the estimator of Rogan and Gladen (1978):
 
-$$\hat{\pi} = \frac{\pi_a + \mathrm{Sp} - 1}{\mathrm{Se} + \mathrm{Sp} - 1}.$$
+$$\hat{\pi} = \frac{\pi_a - (1 - \mathrm{Sp})}{\mathrm{Se} + \mathrm{Sp} - 1} = \frac{\pi_a + \mathrm{Sp} - 1}{\mathrm{Se} + \mathrm{Sp} - 1}.$$
 
 Its denominator is Youden's index, which [[roc-curves-for-diagnostic-tests|ROC Curves for Diagnostic Tests]] uses to choose a threshold. In the NHANES adults the apparent prevalence of the condition by HbA1c is $79/1{,}975 = 0.0400$. The correction gives back the true 0.0582, as it must on the data that supplied $\mathrm{Se}$ and $\mathrm{Sp}$. Applied to the age groups with the overall sensitivity and specificity:
 
@@ -154,10 +174,12 @@ Its denominator is Youden's index, which [[roc-curves-for-diagnostic-tests|ROC C
 
 The correction moves the estimates of the two older groups the right way but overshoots. In the youngest it gives a prevalence of zero (0.00004 before rounding), for a group in which 1.6% have the condition. Two features of the estimator explain this.
 
-- **It amplifies error.** Dividing by $\mathrm{Se} + \mathrm{Sp} - 1 = 0.4562$ multiplies any error in the apparent prevalence by 2.2, including sampling error.
+- **It amplifies error.** Dividing by $\mathrm{Se} + \mathrm{Sp} - 1 = 0.4561$ multiplies any error in the apparent prevalence by 2.2, including sampling error.
 - **It subtracts the false positive rate.** The numerator removes $1 - \mathrm{Sp} = 0.0134$ from the apparent prevalence, so an apparent prevalence at or below that rate gives an estimate of zero or less. The young adults' apparent prevalence, 0.0135, is barely above it. Their specificity, 0.9945, was higher than the overall value, so fewer of their positives were false than the correction assumed.
 
 A negative estimate is truncated to zero in practice. The formula is reliable only when sensitivity and specificity are known for the population being surveyed.
+
+**Example (a common misstatement: the corrected value is the true prevalence).** The quantity $(\pi_a + \mathrm{Sp} - 1)/(\mathrm{Se} + \mathrm{Sp} - 1)$ is sometimes presented as "the true prevalence." It is an estimate, and it has two limits. It can fall outside the range from 0 to 1: for a test with $\mathrm{Se} + \mathrm{Sp} > 1$ it is negative when the apparent prevalence is below the false positive rate $1 - \mathrm{Sp}$, and above 1 when the apparent prevalence exceeds the sensitivity. And it equals the true prevalence only when the sensitivity and specificity used are those of the population surveyed, as the age groups above and Problem 4 below show.
 
 ## Sequential testing
 
@@ -167,10 +189,6 @@ $$\frac{0.684 \times 0.4696}{0.684 \times 0.4696 + 0.316 \times 0.0134} = 0.987,
 
 if its errors were independent of the first test's within each disease group. That condition is strong, because repeating the same test on the same person tends to repeat its errors.
 
-## Corrections to the course notes
-
-The unit's notes state Bayes' theorem as $P(A \mid B) = P(B \mid A)P(A)/P(B)$ and apply it to the probability of disease after a positive result, as here. The predictive values in terms of sensitivity, specificity and prevalence follow by expanding $P(B)$ with the law of total probability, which the notes' version leaves implicit. Their prevalence formula $(\mathrm{TP} + \mathrm{FN})/N$ is correct, as are their expression for the apparent prevalence and the corrected estimate $(\mathrm{AP} + \mathrm{Sp} - 1)/(\mathrm{Se} + \mathrm{Sp} - 1)$. Stated more precisely, the corrected estimate can fall below 0 or above 1. It also needs sensitivity and specificity that hold in the population surveyed, as the age groups above show. The notes' remark that predictive values depend on prevalence while sensitivity and specificity do not is the theme of this article. It carries the qualification of the previous one, that sensitivity and specificity can still vary between populations.
-
 ## Summary
 
 | Quantity | Formula |
@@ -179,6 +197,64 @@ The unit's notes state Bayes' theorem as $P(A \mid B) = P(B \mid A)P(A)/P(B)$ an
 | Negative predictive value | $P(D^c \mid T^-) = \mathrm{TN}/(\mathrm{TN} + \mathrm{FN}) = (1 - \pi)\,\mathrm{Sp} / [(1 - \pi)\,\mathrm{Sp} + \pi\,(1 - \mathrm{Se})]$ |
 | Probability of a positive result | $P(T^+) = \pi\,\mathrm{Se} + (1 - \pi)(1 - \mathrm{Sp})$ |
 | Corrected prevalence (Rogan–Gladen) | $\hat\pi = (\pi_a + \mathrm{Sp} - 1)/(\mathrm{Se} + \mathrm{Sp} - 1)$ |
+| Prevalence at which $\mathrm{PPV} = t$ | $\pi = t\,(1 - \mathrm{Sp})/[(1 - t)\,\mathrm{Se} + t\,(1 - \mathrm{Sp})]$ |
+
+## Worked problems
+
+These problems are posed on the unit's own data, the 1,975 NHANES adults, and each is solved from the results above; none is taken from the course text. Unless a problem says otherwise, the test is HbA1c at 6.5%, with sensitivity 0.4696 and specificity 0.9866. The script recomputes every number.
+
+**Problem 1.** At the lower cut-off of 6.0%, HbA1c is positive in 86 of the 115 adults with the condition and in 217 of the 1,860 without. Find the predictive values from the table, rebuild the PPV with Bayes' theorem, and compare both values with those at 6.5%.
+
+*From the table.* There are $86 + 217 = 303$ positives and $29 + 1{,}643 = 1{,}672$ negatives, so
+
+$$\mathrm{PPV} = \frac{86}{303} = 0.2838, \qquad \mathrm{NPV} = \frac{1{,}643}{1{,}672} = 0.9827.$$
+
+The Wilson 95% interval for the PPV is $(0.236,\ 0.337)$.
+
+*By Bayes' theorem.* The sensitivity is $86/115 = 0.7478$ and the false positive rate $217/1{,}860 = 0.1167$. The true positives are $0.0582 \times 0.7478 = 0.04354$ of the population and the false positives $0.9418 \times 0.1167 = 0.10987$ (products of the unrounded inputs). Their sum is $P(T^+) = 0.15342$, which is $303/1{,}975$, and
+
+$$\mathrm{PPV} = \frac{0.04354}{0.04354 + 0.10987} = 0.2838.$$
+
+*The comparison.* Lowering the cut-off raises the sensitivity from 0.470 to 0.748 and the NPV from 0.9678 to 0.9827: after a negative result the probability of the condition is 0.0173 instead of 0.0322. The price is in the positive results. At 6.5% two positives in three have the condition, and at 6.0% fewer than three in ten do, because the false positive rate is nearly nine times as large (0.1167 against 0.0134) and applies to the 94% of adults who do not have the condition.
+
+**Problem 2.** The same test is used in a population where 10% of adults have the condition. Find the PPV and the NPV, and lay the calculation out for 10,000 adults.
+
+*In probabilities.* With $\pi = 0.10$,
+
+$$\mathrm{PPV} = \frac{0.10 \times 0.4696}{0.10 \times 0.4696 + 0.90 \times 0.0134} = \frac{0.04696}{0.04696 + 0.01210} = 0.7952,$$
+
+$$\mathrm{NPV} = \frac{0.90 \times 0.9866}{0.90 \times 0.9866 + 0.10 \times 0.5304} = \frac{0.88790}{0.88790 + 0.05304} = 0.9436.$$
+
+The terms are shown to five places, and the quotients are computed from the unrounded terms.
+
+*In natural frequencies.* Of 10,000 adults, 1,000 have the condition and 9,000 do not. The test is positive in 47.0% of the 1,000, about 470, and negative in the other 530. It is positive in 1.34% of the 9,000, about 121, and negative in the other 8,879. So there are $470 + 121 = 591$ positives, of whom 470 have the condition, a share of 0.795, and $530 + 8{,}879 = 9{,}409$ negatives, of whom 8,879 do not, a share of 0.9437. The last digit differs from the exact 0.9436 because the counts are rounded to whole people.
+
+Compared with the NHANES prevalence of 5.8%, the PPV is higher (0.795 against 0.684) and the NPV lower (0.944 against 0.968), the directions the proposition above requires.
+
+**Problem 3.** A clinic wants a positive HbA1c to mean the condition at least four times in five. In what populations does the test achieve that?
+
+By the proposition the PPV rises with the prevalence, so the answer is every population whose prevalence is at least the value at which the PPV equals 0.8. With $t = 0.8$ in the formula for that prevalence,
+
+$$\pi = \frac{0.8 \times 0.0134}{0.2 \times 0.4696 + 0.8 \times 0.0134} = \frac{0.01075}{0.09391 + 0.01075} = 0.1027.$$
+
+So the prevalence must be at least 10.3%. Among the NHANES adults only the oldest group reaches it: adults aged 60 and over have a prevalence of 0.1026, for which Bayes' theorem gave a PPV of 0.800. The observed PPV in that group was 0.750, lower because the group's own specificity is lower than the overall value. A threshold computed from the overall sensitivity and specificity is only as good as their transfer to the group.
+
+**Problem 4.** Of the 1,975 adults, 1,942 have a body mass index (BMI) on record: 731 with a BMI of 30 or more, of whom 51 have a positive HbA1c, and 1,211 with a BMI below 30, of whom 26 do. Estimate the prevalence of the condition in each group with the Rogan–Gladen correction, using the overall sensitivity and specificity. Then compare the estimates with the true prevalences, 71 of 731 and 42 of 1,211.
+
+*The corrections.* The apparent prevalences are $51/731 = 0.0698$ and $26/1{,}211 = 0.0215$. With $1 - \mathrm{Sp} = 0.0134$ and $\mathrm{Se} + \mathrm{Sp} - 1 = 0.4561$,
+
+$$\hat\pi_{\ge 30} = \frac{0.0698 - 0.0134}{0.4561} = 0.1235, \qquad \hat\pi_{< 30} = \frac{0.0215 - 0.0134}{0.4561} = 0.0176.$$
+
+(The quotients are computed from unrounded values; the rounded ones shown give 0.124 and 0.018.)
+
+*The comparison.*
+
+| Group | Apparent | Corrected | True | Sensitivity in the group | Specificity in the group |
+|---|---|---|---|---|---|
+| BMI $\ge 30$ | 0.0698 | 0.1235 | 71/731 = 0.0971 | 36/71 = 0.5070 | 645/660 = 0.9773 |
+| BMI $< 30$ | 0.0215 | 0.0176 | 42/1,211 = 0.0347 | 16/42 = 0.3810 | 1,159/1,169 = 0.9914 |
+
+In the group with a BMI of 30 or more the correction moves the estimate the right way and overshoots, from 0.0698 past the true 0.0971 to 0.1235. In the other group it moves the estimate the wrong way, from 0.0215 down to 0.0176, when the truth is 0.0347. The last two columns say why. The correction assumes a false positive rate of 0.0134 and a sensitivity of 0.4696 in both groups. In the first group the false positive rate is $15/660 = 0.0227$, so more of the positives are false than the correction removes. In the second group the sensitivity is only 0.3810, so the test finds fewer of the cases than the correction assumes, and the false positive rate is $10/1{,}169 = 0.0086$, so the correction removes too much. With each group's own sensitivity and specificity the formula returns the true prevalence exactly, as it must, and the script confirms it.
 
 ## What we have learned
 

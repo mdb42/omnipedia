@@ -120,3 +120,83 @@ print(f'parallel (either positive): sens {(either & Dk).sum() / k1:.3f} (indepen
       f'spec {(~either & ~Dk).sum() / k0:.3f} (independence {pa * pb:.3f})')
 print(f'single tests: HbA1c>=5.7 sens {sa:.3f} spec {pa:.3f}; BMI>=30 sens {sb:.3f} spec {pb:.3f}')
 sd.save(SLUG, out)
+
+print('\n== Reference pass (Nov 2026)')
+# the two forms of the variance of ln LR+ agree term by term
+assert abs((1 - se) / (se * n1) - (1 / tp - 1 / n1)) < 1e-15 and abs(sp / ((1 - sp) * n0) - (1 / fp - 1 / n0)) < 1e-15
+assert round(notes, 4) == round(lrp[1], 4) == 0.2220
+# LR+ as the weighted mean of the upper bands' ratios, weights 21/25 and 4/25
+b65, b70 = out['bands'][3], out['bands'][4]
+assert (b65['x0'], b70['x0']) == (21, 4) and abs(21 / 25 * b65['lr'] + 4 / 25 * b70['lr'] - lrp[0]) < 1e-9
+print(f'(21/25) x {b65["lr"]:.2f} + (4/25) x {b70["lr"]:.1f} = {21 / 25 * b65["lr"]:.2f} + {4 / 25 * b70["lr"]:.2f} = '
+      f'{21 / 25 * b65["lr"] + 4 / 25 * b70["lr"]:.2f}')
+assert (round(21 / 25 * b65['lr'], 2), round(4 / 25 * b70['lr'], 2)) == (16.82, 18.11)
+# the two forms of the NPV at the NHANES prevalence and at 0.5 (a common misstatement)
+assert (round(sp / (lrn[0] * pi + sp), 4), round((1 - pi) / ((1 - pi) + pi * lrn[0]), 4)) == (0.9692, 0.9678)
+assert (round(sp / (lrn[0] * 0.5 + sp), 4), round(0.5 / (0.5 + 0.5 * lrn[0]), 4)) == (0.7859, 0.6503)
+# serial and parallel rules under conditional independence
+assert (round(sa * sb, 3), round(1 - (1 - pa) * (1 - pb), 3), round(1 - (1 - sa) * (1 - sb), 3), round(pa * pb, 3)) == (0.534, 0.884, 0.944, 0.434)
+
+print('-- Worked problems')
+# Problem 1: likelihood ratios at the cut-off 6.0%
+T6 = A1 >= 6.0 - 1e-9
+c6 = sc.cells(T6, D)
+l6p = sc.katz_lr(c6[0], n1, c6[1], n0)
+l6n = sc.katz_lr(c6[2], n1, c6[3], n0)
+dor6 = c6[0] * c6[3] / (c6[1] * c6[2])
+se_dor = np.sqrt(sum(1 / x for x in c6))
+print(f'P1: cells {c6}; LR+ = {c6[0] / n1:.4f}/{c6[1] / n0:.4f} = {l6p[0]:.3f}, SE {l6p[1]:.4f}, ({l6p[2]:.2f}, {l6p[3]:.2f}); '
+      f'LR- = {c6[2] / n1:.4f}/{c6[3] / n0:.4f} = {l6n[0]:.4f}, SE {l6n[1]:.4f}, ({l6n[2]:.3f}, {l6n[3]:.3f}); DOR {dor6:.2f}, '
+      f'SE ln {se_dor:.4f}, ({dor6 * np.exp(-1.96 * se_dor):.1f}, {dor6 * np.exp(1.96 * se_dor):.1f}); '
+      f'LR+/LR- = {l6p[0] / l6n[0]:.2f}; variance terms {1 / c6[0] - 1 / n1:.5f} + {1 / c6[1] - 1 / n0:.5f}; '
+      f'ln LR+ {np.log(l6p[0]):.4f}, ln interval ({np.log(l6p[0]) - 1.96 * l6p[1]:.4f}, {np.log(l6p[0]) + 1.96 * l6p[1]:.4f})')
+assert c6 == (86, 217, 29, 1643)
+assert (round(l6p[0], 3), round(l6p[1], 4), round(l6p[2], 2), round(l6p[3], 2)) == (6.410, 0.0837, 5.44, 7.55)
+assert (round(l6n[0], 4), round(l6n[1], 4), round(l6n[2], 3), round(l6n[3], 3)) == (0.2855, 0.1608, 0.208, 0.391)
+assert round(dor6, 2) == 22.45 and round(l6p[0] / l6n[0], 2) == 22.45
+assert (round(se_dor, 4), round(dor6 * np.exp(-1.96 * se_dor), 1), round(dor6 * np.exp(1.96 * se_dor), 1)) == (0.2266, 14.4, 35.0)
+assert (round(1 / c6[0] - 1 / n1, 5), round(1 / c6[1] - 1 / n0, 5)) == (0.00293, 0.00407)
+assert (round(np.log(l6p[0]), 4), round(np.log(l6p[0]) - 1.96 * l6p[1], 4), round(np.log(l6p[0]) + 1.96 * l6p[1], 4)) == (1.8578, 1.6938, 2.0219)
+assert (round(c6[0] / n1, 4), round(c6[1] / n0, 4), round(c6[2] / n1, 4), round(c6[3] / n0, 4)) == (0.7478, 0.1167, 0.2522, 0.8833)
+
+# Problem 2: one patient, three possible results
+pre = 41 / 628
+o_pre = odds(pre)
+for lab, band in [('below 5.7', out['bands'][0]), ('6.0-6.4', out['bands'][2]), ('7.0 and over', out['bands'][4])]:
+    o_post = o_pre * band['lr']
+    print(f'P2: pre-test {pre:.4f}, odds {o_pre:.5f}; HbA1c {lab}: LR {band["lr"]:.3f}, post-test odds {o_post:.4f}, '
+          f'probability {prob(o_post):.4f}')
+assert round(o_pre, 5) == 0.06985
+assert [round(prob(o_pre * out['bands'][k]['lr']), 4) for k in (0, 2, 4)] == [0.0150, 0.1584, 0.8877]
+assert [round(o_pre * out['bands'][k]['lr'], 4) for k in (0, 2, 4)] == [0.0152, 0.1883, 7.9079]
+
+# Problem 3: the likelihood ratio needed to reach a target probability
+need_up = odds(0.5) / odds(pi)
+need_dn = odds(0.01) / odds(pi)
+print(f'P3: pre-test odds {odds(pi):.5f}; LR for post-test 0.5: {need_up:.2f}; for post-test 0.01: odds {odds(0.01):.5f}, '
+      f'LR {need_dn:.4f}; below 5.7: LR {out["bands"][0]["lr"]:.3f} gives {out["bands"][0]["post"]:.4f}; '
+      f'LR- gives {prob(odds(pi) * lrn[0]):.4f}')
+assert (round(odds(pi), 5), round(need_up, 2), round(odds(0.01), 5), round(need_dn, 4)) == (0.06183, 16.17, 0.01010, 0.1634)
+assert round(out['bands'][0]['post'], 4) == 0.0133 and round(prob(odds(pi) * lrn[0]), 4) == 0.0322
+
+# Problem 4: two positive results, joint ratio against the product
+pre4 = k1 / (k1 + k0)
+jl = out['combo'][0]['joint']
+pl = out['combo'][0]['product']
+both_d, both_n = int((Ak & Bk & Dk).sum()), int((Ak & Bk & ~Dk).sum())
+print(f'P4: pre-test {k1}/{k1 + k0} = {pre4:.4f}, odds {odds(pre4):.5f}; joint LR ({both_d}/{k1})/({both_n}/{k0}) = {jl:.3f}: '
+      f'odds {odds(pre4) * jl:.4f}, probability {prob(odds(pre4) * jl):.4f}; observed {both_d}/{both_d + both_n} = '
+      f'{both_d / (both_d + both_n):.4f}; product {la_p:.3f} x {lb_p:.3f} = {pl:.3f}: odds {odds(pre4) * pl:.4f}, '
+      f'probability {prob(odds(pre4) * pl):.4f}; shares {both_d / k1:.4f}, {both_n / k0:.4f}')
+assert abs(prob(odds(pre4) * jl) - both_d / (both_d + both_n)) < 1e-12
+assert (round(pre4, 4), round(odds(pre4), 5), round(prob(odds(pre4) * jl), 4), round(prob(odds(pre4) * pl), 4)) == (0.0582, 0.06178, 0.1900, 0.2219)
+assert (both_d, both_n) == (61, 260) and (round(odds(pre4) * jl, 4), round(odds(pre4) * pl, 4)) == (0.2346, 0.2852)
+assert (round(both_d / k1, 4), round(both_n / k0, 4)) == (0.5398, 0.1422)
+# further hand arithmetic shown on the page
+assert 86 * 1643 == 141298 and 217 * 29 == 6293 and round(141298 / 6293, 1) == 22.5
+assert 61 * 1829 == 111569 and 113 * 260 == 29380 and round(111569 / 29380, 3) == 3.797
+assert round(l6n[0], 3) == 0.285 and round(l6p[0], 2) == 6.41 and round(0.00293 + 0.00407, 5) == 0.00700
+assert round(0.06985 * 113.2, 2) == 7.91 and round(0.06985 * 0.217, 4) == 0.0152 and round(0.06985 * 2.696, 4) == 0.1883
+assert round(2.652 * 1.741, 3) == 4.617 and round(1 / 0.06183, 2) == 16.17 and round(0.01010 / 0.06183, 4) == 0.1634
+assert round(prob(odds(41 / 628) * lrn[0]), 3) == 0.036 and round(np.sqrt(1 / 29 - 1 / 115 + 1 / 1643 - 1 / 1860), 4) == 0.1608
+assert [round(b_['lr'], 3) for b_ in out['bands']] == [0.217, 0.513, 2.696, 20.025, 113.217]
