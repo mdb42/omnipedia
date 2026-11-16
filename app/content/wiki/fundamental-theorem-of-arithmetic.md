@@ -5,7 +5,7 @@ tags: abstract algebra, number theory, prime numbers, unique factorization, Eucl
 topic: arithmetic-in-the-integers
 ---
 
-The number 60 is divisible by 10, and it is the product $4 \cdot 15$. Yet 10 divides neither 4 nor 15. The factors of 10, a 2 and a 5, have been split between the two numbers: the 2 sits in 4 and the 5 in 15. A number that cannot be split this way, because it has no factors to share out, can never divide a product without dividing one of the factors. Those numbers are the primes. Why should this one property of theirs force every integer to factor into primes in essentially one way?
+The number 60 is divisible by 10, and it is the product $4 \cdot 15$. Yet 10 divides neither 4 nor 15. The factors of 10, a 2 and a 5, have been split between the two numbers: the 2 sits in 4 and the 5 in 15. A number that cannot be split this way, because it has no factors to share out, can never divide a product without dividing one of the factors. Those numbers are the primes. This one property of theirs is what makes the factorization of an integer into primes unique.
 
 That last claim, the **fundamental theorem of arithmetic**, is so familiar from school that it can seem to need no proof. Gauss thought otherwise. In the *Disquisitiones Arithmeticae* he stated it as a theorem, remarking that its uniqueness half "is usually assumed tacitly", and wrongly so (Gauss, 1801, art. 16; our translation).
 
@@ -17,7 +17,7 @@ The article completes [[arithmetic-in-the-integers|Arithmetic in the Integers]],
 
 **Definition.** An integer $p$ is **prime** if $p \neq 0, \pm 1$ and the only divisors of $p$ are $\pm 1$ and $\pm p$. An integer other than $0, \pm 1$ that is not prime is **composite**.
 
-The positive primes begin 2, 3, 5, 7, 11, 13. Following the course text, the definition also counts their negatives as primes, so $-7$ is prime. This costs nothing and makes the statements about factorization uniform for negative integers. The integers $1$ and $-1$ are neither prime nor composite: they divide everything, and in the language of rings they are the **units** of $\mathbb{Z}$, the elements with multiplicative inverses. A composite $n$ has a divisor other than $\pm 1$ and $\pm n$, so it can be written $n = ab$ with $1 < \lvert a \rvert, \lvert b \rvert < \lvert n \rvert$.
+The positive primes begin 2, 3, 5, 7, 11, 13. Following the course text, the definition also counts their negatives as primes, so $-7$ is prime. This costs nothing and makes the statements about factorization uniform for negative integers. The integers $1$ and $-1$ are neither prime nor composite: they divide everything, and in the language of rings they are the **units** of $\mathbb{Z}$, the elements with multiplicative inverses. A composite $n$ has a divisor $a$ other than $\pm 1$ and $\pm n$. Write $n = ab$. Then $\lvert a \rvert > 1$, and $\lvert a \rvert < \lvert n \rvert$ by law (4) of divisibility, since $\lvert a \rvert \neq \lvert n \rvert$. Hence $\lvert b \rvert = \lvert n \rvert / \lvert a \rvert$ also lies strictly between 1 and $\lvert n \rvert$. So a composite can be written $n = ab$ with $1 < \lvert a \rvert, \lvert b \rvert < \lvert n \rvert$.
 
 A first consequence of the definition is that a prime shares either nothing or everything with any integer.
 
@@ -37,7 +37,7 @@ The idea: a prime that does not divide $b$ shares nothing with it, so cancellati
 
 *Proof.* Suppose $p$ is prime and $p \mid bc$. If $p \mid b$ there is nothing to prove. If $p \nmid b$, the lemma gives $\gcd(p, b) = 1$, and the cancellation theorem of the previous article (if $a \mid bc$ and $\gcd(a, b) = 1$ then $a \mid c$) gives $p \mid c$.
 
-Conversely, suppose $p$ has the property but is not prime. Since $p \neq 0, \pm 1$, it is composite, so $p = ab$ with $1 < \lvert a \rvert < \lvert p \rvert$ and $1 < \lvert b \rvert < \lvert p \rvert$. Then $p \mid ab$, because $ab = p \cdot 1$, and the property gives $p \mid a$ or $p \mid b$. Suppose $p \mid a$. Since $a \neq 0$, the law of divisibility that compares sizes gives $\lvert p \rvert \le \lvert a \rvert$, contradicting $\lvert a \rvert < \lvert p \rvert$. The case $p \mid b$ is the same with $b$ in place of $a$. So $p$ is prime. $\blacksquare$
+Conversely, suppose $p$ has the property but is not prime. Since $p \neq 0, \pm 1$, it is composite, so $p = ab$ with $1 < \lvert a \rvert < \lvert p \rvert$ and $1 < \lvert b \rvert < \lvert p \rvert$. Then $p \mid ab$, because $ab = p \cdot 1$, and the property gives $p \mid a$ or $p \mid b$. Suppose $p \mid a$. Since $a \neq 0$, the law of divisibility that compares sizes gives $\lvert p \rvert \le \lvert a \rvert$, contradicting $\lvert a \rvert < \lvert p \rvert$. If instead $p \mid b$, then, since $b \neq 0$, that law gives $\lvert p \rvert \le \lvert b \rvert$, contradicting $\lvert b \rvert < \lvert p \rvert$. So $p$ is prime. $\blacksquare$
 
 The forward direction is Proposition 30 of Book VII of Euclid's *Elements* (Euclid, ed. Joyce, 1996), and it is Theorem 1.5 of the course text. The opening example shows why it fails for composites: $10 \mid 4 \cdot 15$ although $10 \nmid 4$ and $10 \nmid 15$.
 
@@ -65,9 +65,7 @@ In particular, every integer other than $0, \pm 1$ has a prime divisor, which ca
 
 The proof is a disguised recursive procedure: split $n$ into two smaller factors whenever possible, and continue on each factor until nothing splits. For 1729 the procedure ends with $7 \cdot 13 \cdot 19$, and for 1001 with $7 \cdot 11 \cdot 13$. But nothing in the existence proof says that another order of splitting could not end with different primes.
 
-**Check your understanding.** Split 1729 first as $91 \cdot 19$, then again as $7 \cdot 247$, and keep splitting. Do the two routes end with the same primes?
-
-They do: $91 = 7 \cdot 13$ and $247 = 13 \cdot 19$, so both routes end at $7 \cdot 13 \cdot 19$. One example proves nothing, though. That every route agrees, for every integer, is the uniqueness theorem.
+**Example (two routes, one result).** Split 1729 first as $91 \cdot 19$, or first as $7 \cdot 247$, and keep splitting. The two routes end with the same primes: $91 = 7 \cdot 13$ and $247 = 13 \cdot 19$, so both end at $7 \cdot 13 \cdot 19$. One example proves nothing, though. That every route agrees, for every integer, is the uniqueness theorem.
 
 ## Uniqueness
 
@@ -95,7 +93,7 @@ $$n = p_1^{e_1} p_2^{e_2} \cdots p_k^{e_k}, \qquad p_1 < p_2 < \cdots < p_k \tex
 
 and the primes $p_i$ and exponents $e_i$ are uniquely determined by $n$.
 
-This is the **standard form** of $n$; for instance $720 = 2^4 \cdot 3^2 \cdot 5$ and $1729 = 7 \cdot 13 \cdot 19$. A negative integer is $-1$ times the standard form of its absolute value. Write $v_p(n)$ for the exponent of the prime $p$ in $n$, zero if $p$ does not appear. The theorem says that $n$ is determined by the list of numbers $v_p(n)$. Multiplication adds them, $v_p(mn) = v_p(m) + v_p(n)$, because multiplying standard forms collects the powers of each prime.
+This is the **standard form** of $n$; for instance $720 = 2^4 \cdot 3^2 \cdot 5$ and $1729 = 7 \cdot 13 \cdot 19$. A negative integer is $-1$ times the standard form of its absolute value. Write $v_p(n)$ for the exponent of the prime $p$ in $n$, zero if $p$ does not appear (and $v_p(1) = 0$ for every $p$). The theorem says that $n$ is determined by the list of numbers $v_p(n)$. Multiplication adds them, $v_p(mn) = v_p(m) + v_p(n)$, because multiplying standard forms collects the powers of each prime.
 
 The proof of uniqueness used Euclid's lemma at exactly one point, to match $p_r$ with some $q_j$. The chain behind that step runs all the way back through the unit:
 
@@ -108,15 +106,13 @@ That chain of dependence is the reason the course proves these results in this o
 
 ## Why uniqueness needs a proof
 
-Is all this care really needed? Uniqueness is a property of $\mathbb{Z}$, not a law of logic, and it fails in number systems that look very similar. Consider the even integers $2\mathbb{Z} = \{\ldots, -4, -2, 0, 2, 4, \ldots\}$, which are closed under addition and multiplication but have no 1. Call a positive even number an **E-prime** if it is not the product of two even numbers. A product of two even numbers is a multiple of 4. So the E-primes are exactly the numbers $2 \times$ odd: 2, 6, 10, 14, 18, 22, 26, 30, 34, and so on. Every positive even number factors into E-primes, by the same well-ordering argument as before. But
+The care is needed. Uniqueness is a property of $\mathbb{Z}$, not a law of logic, and it fails in number systems that look very similar. Consider the even integers $2\mathbb{Z} = \{\ldots, -4, -2, 0, 2, 4, \ldots\}$, which are closed under addition and multiplication but have no 1. Call a positive even number an **E-prime** if it is not the product of two even numbers. A product of two even numbers is a multiple of 4. So the E-primes are exactly the numbers $2 \times$ odd: 2, 6, 10, 14, 18, 22, 26, 30, 34, and so on. Every positive even number factors into E-primes, by the same well-ordering argument as before. But
 
 $$60 = 2 \cdot 30 = 6 \cdot 10,$$
 
 where 2, 30, 6 and 10 are all E-primes, and 180 has three different factorizations, $2 \cdot 90 = 6 \cdot 30 = 10 \cdot 18$, as the script for this article finds by exhaustive search.
 
-**Check your understanding.** Does 36 have only one factorization into E-primes?
-
-It has two, $36 = 2 \cdot 18 = 6 \cdot 6$, and the script finds that it is the smallest positive even number with more than one.
+**Example.** The number 36 has two factorizations into E-primes, $36 = 2 \cdot 18 = 6 \cdot 6$, and the script finds that it is the smallest positive even number with more than one.
 
 The uniqueness proof breaks where Euclid's lemma is used. In $2\mathbb{Z}$, the E-prime 6 "divides" $60 = 2 \cdot 30$ (because $60 = 6 \cdot 10$ with 10 even), but it divides neither 2 nor 30 within $2\mathbb{Z}$, since $30 = 6 \cdot 5$ and 5 is not even. In $\mathbb{Z}$, Euclid's lemma came from Bezout's identity, which writes 1 as a combination of two numbers. $2\mathbb{Z}$ has no 1, so the chain of results never starts. Rings in which factorizations are unique are called unique factorization domains. Later articles show that rings of polynomials over a field are among them, for the same reason as $\mathbb{Z}$: they have a division algorithm.
 
@@ -167,15 +163,13 @@ The idea: a fraction $m/n$ equal to $\log_2 3$ would make a power of 2 equal to 
 
 *Proof.* Since $3 > 2 > 1$, $\log_2 3$ is positive. Suppose $\log_2 3 = m/n$ with $m$ and $n$ positive integers. Then $2^{m/n} = 3$, and raising both sides to the power $n$ gives $2^m = 3^n$. This integer is greater than 1, and $2^m$ and $3^n$ are two factorizations of it into positive primes. One uses only the prime 2 and the other only the prime 3, which contradicts uniqueness. $\blacksquare$
 
-The value is $\log_2 3 = 1.58496\ldots$, and no fraction equals it exactly: no power of 2 is a power of 3. The classical proof that $\sqrt{2}$ is irrational is another argument of the same kind, comparing the exponents of a prime on the two sides of an equation between integers.
+The value is $\log_2 3 = 1.58496\ldots$, and no fraction equals it exactly: no power of 2 is a power of 3. The proof that $\sqrt{2}$ is irrational is an argument of the same kind, comparing the exponents of a prime on the two sides of an equation between integers. It is given in full, for the $n$-th root of every positive prime and every $n \ge 2$, as Problem 4 of the worked problems below.
 
-**Check your understanding.** Does the same argument prove that $\log_4 8$ is irrational?
-
-It does not: $\log_4 8 = 3/2$. The equation $4^m = 8^n$ is $2^{2m} = 2^{3n}$, with the same prime on both sides, and $4^3 = 8^2 = 64$. The proof needed two different primes.
+**Example (where the argument stops).** The same argument does not prove that $\log_4 8$ is irrational, and it could not: $\log_4 8 = 3/2$. The equation $4^m = 8^n$ is $2^{2m} = 2^{3n}$, with the same prime on both sides, and $4^3 = 8^2 = 64$. The proof needed two different primes.
 
 ## There are infinitely many primes
 
-Every integer is built from primes. How many primes are there to build from?
+Every integer is built from primes, and there are infinitely many primes to build from.
 
 **Theorem (Euclid).** For any finite list of positive primes $p_1, \ldots, p_k$, there is a prime not on the list. Hence there are infinitely many primes.
 
@@ -185,13 +179,11 @@ The idea: multiply the listed primes and add 1. The result leaves remainder 1 on
 
 This is Proposition 20 of Book IX of the *Elements*, which Euclid states as "prime numbers are more than any assigned multitude of prime numbers" (Euclid, ed. Joyce, 1996). The argument in the *Elements* never supposes that the primes are finite in number: from any given primes it constructs another. It is often retold as a proof by contradiction that starts from a supposed list of all the primes. That is a valid variant, but not Euclid's form of the argument.
 
-**Check your understanding.** Is the product of the first $k$ primes plus 1 always prime? Try $k = 6$: $2 \cdot 3 \cdot 5 \cdot 7 \cdot 11 \cdot 13 + 1 = 30031$.
-
-It is not: $30031 = 59 \cdot 509$. The proof claims only that the prime factors of $N$ are new, and 59 and 509 are. From the list $3, 5, 7$, the construction gives $N = 106 = 2 \cdot 53$, which produces two primes not on the list. Starting from the first seven primes, $2 \cdot 3 \cdot 5 \cdot 7 \cdot 11 \cdot 13 \cdot 17 + 1 = 510511 = 19 \cdot 97 \cdot 277$, which is composite.
+**Example (the new number need not be prime).** The product of the first $k$ primes plus 1 is not always prime. For $k = 6$, $2 \cdot 3 \cdot 5 \cdot 7 \cdot 11 \cdot 13 + 1 = 30031 = 59 \cdot 509$. The proof claims only that the prime factors of $N$ are new, and 59 and 509 are. From the list $3, 5, 7$, the construction gives $N = 106 = 2 \cdot 53$, which produces two primes not on the list. Starting from the first seven primes, $2 \cdot 3 \cdot 5 \cdot 7 \cdot 11 \cdot 13 \cdot 17 + 1 = 510511 = 19 \cdot 97 \cdot 277$, which is composite.
 
 ## Finding primes
 
-There are infinitely many primes, but how do we recognize one?
+There are infinitely many primes. Two classical methods recognize them: trial division tests one number, and the sieve lists all primes up to a bound.
 
 ### Trial division
 
@@ -205,9 +197,7 @@ The idea: if $n = ab$, the two factors cannot both exceed $\sqrt{n}$, so the sma
 
 Since $\sqrt{1001} \approx 31.64$, testing 1001 means trying the 11 primes up to 31; the first one tried that works is 7, and $1001 = 7 \cdot 143$. For $1013$, with $\sqrt{1013} \approx 31.83$, none of the same 11 primes divides it, so 1013 is prime. Trial division is fine for numbers of a dozen digits and useless for numbers of a hundred. Testing those for primality relies instead on methods built on [[fermats-little-theorem|Fermat's little theorem]].
 
-**Check your understanding.** No prime below 31 divides 961. Is 961 prime?
-
-No: $961 = 31^2$. The theorem says "$p \le \sqrt{n}$", and here $\sqrt{961} = 31$ exactly. Stopping one prime short of the square root would wrongly call 961 prime.
+**Example (the bound includes the square root).** No prime below 31 divides 961, yet 961 is not prime: $961 = 31^2$. The theorem says "$p \le \sqrt{n}$", and here $\sqrt{961} = 31$ exactly. Stopping one prime short of the square root would wrongly call 961 prime.
 
 ### The sieve of Eratosthenes
 
@@ -217,9 +207,7 @@ To list all primes up to a bound $N$, it is faster to cross out composites than 
 
 Up to 120, the four sieving primes cross out 59, 19, 7 and 4 numbers respectively. The $59 + 19 + 7 + 4 = 89$ composites, the 30 primes and the number 1 account for all 120 numbers.
 
-**Check your understanding.** Which four numbers up to 120 does 7 cross out first?
-
-They are 49, 77, 91 and 119: the multiples of 7 from $7^2$ on with no prime factor smaller than 7. The third is the running example's gcd, $91 = 7 \cdot 13$.
+**Example.** The four numbers up to 120 that 7 is the first to cross out are 49, 77, 91 and 119: the multiples of 7 from $7^2$ on with no prime factor smaller than 7. The third is the running example's gcd, $91 = 7 \cdot 13$.
 
 ### How the primes thin out
 
@@ -237,6 +225,38 @@ Euclid's theorem says the primes never stop, and the sieve shows them becoming s
 The **prime number theorem** states that the ratio $\pi(x) / (x / \ln x)$ tends to 1 as $x$ grows: near a large number $x$, roughly one integer in $\ln x$ is prime. Hadamard and, independently, de la Vallée Poussin proved it in 1896. From 1,000 on, the table shows the ratio falling toward 1, slowly. The proof uses complex analysis and lies outside this course.
 
 Simple questions about primes remain open. Goldbach's conjecture, from a 1742 letter to Euler, says that every even integer greater than 2 is the sum of two primes. It has been verified for all even numbers up to $4 \times 10^{18}$ but not proved (Judson, 2026, §2.2.3). Whether there are infinitely many **twin primes**, pairs such as 41 and 43 that differ by 2, is also unknown.
+
+## Worked problems
+
+These problems are from the course's assignment on §1.3. Each is solved in full from the results of this unit.
+
+**Problem 1.** If $p > 3$ is prime, then $p^2 + 2$ is composite.
+
+*Proof.* The positive divisors of $p$ are 1 and $p$, and $p \neq 3$, so 3 does not divide $p$. By the case analysis for squares in [[division-algorithm|the division algorithm]] (Problem 3 there), $p^2 = 3m + 1$ for some integer $m$. Then $p^2 + 2 = 3(m + 1)$ is divisible by 3. Since $p^2 + 2 > 3$, the divisor 3 is neither $\pm 1$ nor $\pm(p^2 + 2)$, so $p^2 + 2$ is composite. $\blacksquare$
+
+For example, $5^2 + 2 = 27 = 3 \cdot 9$ and $7^2 + 2 = 51 = 3 \cdot 17$. The hypothesis $p > 3$ is needed: $3^2 + 2 = 11$ is prime.
+
+**Problem 2.** Let $a$, $b$ and $c$ be integers and $p$ a prime that divides both $a$ and $a + bc$. Then $p \mid b$ or $p \mid c$.
+
+*Proof.* The product $bc = (a + bc) \cdot 1 + a \cdot (-1)$ is a linear combination of two multiples of $p$, so $p \mid bc$ by law (3) of divisibility. By Euclid's lemma, $p \mid b$ or $p \mid c$. $\blacksquare$
+
+**Problem 3.** Let $p > 1$ be an integer. Then $p$ is prime if and only if, for every integer $a$, either $\gcd(a, p) = 1$ or $p \mid a$.
+
+This is a third description of the primes, beside the definition and Euclid's lemma.
+
+*Proof.* If $p$ is prime, the property is the lemma at the start of this article. Conversely, suppose $p$ has the property, and let $d$ be a positive divisor of $p$. Apply the property to $a = d$. Since $d$ divides both $d$ and $p$, and no common divisor of $d$ and $p$ exceeds $d$, $\gcd(d, p) = d$. So either $d = 1$, or $p \mid d$. In the second case $p \mid d$ and $d \mid p$ with both positive, so $d = p$ by law (5). Hence the only positive divisors of $p$ are 1 and $p$, the only divisors are $\pm 1$ and $\pm p$, and $p$ is prime. $\blacksquare$
+
+The integer 6 fails the property: for $a = 4$, $\gcd(4, 6) = 2 \neq 1$ and $6 \nmid 4$.
+
+**Problem 4.** If $p$ is a positive prime and $n \ge 2$ is an integer, then $\sqrt[n]{p}$ is irrational. In particular $\sqrt{2}$ is irrational.
+
+*Proof.* Since $\sqrt[n]{p} > 0$, suppose $\sqrt[n]{p} = a/b$ with $a$ and $b$ positive integers. Raising to the power $n$ and clearing the denominator gives an equation between positive integers,
+
+$$a^n = p \, b^n.$$
+
+Compare the exponent of the prime $p$ on the two sides. On the left it is $v_p(a^n) = n \, v_p(a)$, a multiple of $n$. On the right it is $v_p(p \, b^n) = 1 + n \, v_p(b)$, which leaves remainder 1 on division by $n$, because $n \ge 2$. By the uniqueness of prime factorization the two exponents are equal. But a multiple of $n$ leaves remainder 0, and remainders are unique. This contradiction shows that no such fraction exists. $\blacksquare$
+
+With $p = 2$ and $n = 2$: if $\sqrt{2} = a/b$ then $a^2 = 2b^2$, where the exponent of 2 is even on the left and odd on the right.
 
 ## Where it leads
 

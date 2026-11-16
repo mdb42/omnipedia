@@ -113,14 +113,40 @@ These rules add to "Building ideas" and "Language"; all earlier rules still hold
 
 **Depth and length.** Never cut a derivation, caveat, citation or number for readability; move it instead. Expect a pedagogical pass to add 10 to 20% to an article's words; more than that means the maps, bridges or closing are too long.
 
+### Reference over instruction (owner, 15 November 2026)
+
+The course pages are a reference, not a course to be examined on. After the owner's projects are graded they
+become collections in the combined library, with the curricula as starting guidelines. Where this section and
+the rules above disagree, this section wins.
+
+- **Answer every question where it is asked.** A question may open a page or a section only if the next
+  sentence or the same paragraph answers it. No question is left for a later section or a later article;
+  say what the later article establishes instead ("That is the subject of ...").
+- **No "Check your understanding".** State the result as a labelled example ("**Example (a negative
+  dividend).**") with its answer in the first sentence. Keep the content of every existing check; drop only
+  the withholding.
+- **Full proofs.** Never "the argument is the same", "similarly", "left to the reader" or a hint in place of a
+  proof. Write the other case out, or cite the article and result that proves it.
+- **Worked problems.** End each article, before "Where it leads", with a "Worked problems" section: the
+  course's assignment problems for that section, each stated and solved in full, in our own words, using only
+  results the unit has proved. Say which assignment they come from. Correct a problem's statement where the
+  original was loose, and say what the complete answer is, not only one answer.
+- **Verify.** Every new number and every general claim checked on small cases goes into the article's script
+  in `tools/experiments/` under a "Worked problems" heading.
+- Openings, maps, plain-words ideas before proofs, the running example and the closing section stay.
+- Ledger: record the conversion as `reference-1` (verdict `revise`, since the text changed), and the
+  independent read that follows as `review-2`.
+
 ### Checklist per page
 
+0. Reference over instruction: is every question answered where it is asked, every proof complete, and are
+   the worked problems in?
 1. Is there an opening question?
 2. Is there a map?
 3. Does each section start or end with a bridge?
 4. Is there a plain-words intuition before every derivation?
 5. Is every derived result checked on the running example?
-6. Is at least one misconception named (with check moments where a prediction is natural)?
+6. Is at least one misconception named (as a labelled example with its answer stated, not as a check moment)?
 7. Does every caption say what to notice?
 8. Is there a closing section with a next link?
 9. Is the long-sentence share ≤ 8%, words +≤ 20%, and are all numbers unchanged or re-run?

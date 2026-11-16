@@ -172,3 +172,28 @@ print('gcd(19, 1001) =', math.gcd(19, B), '; gcd(91, 1729) =', math.gcd(91, A), 
 ys = [(x0 + 11 * k, y0 - 19 * k) for k in range(-5, 6)]
 print('solutions of 1729x + 1001y = 455 with y > 0, smallest y:', min((p for p in ys if p[1] > 0), key=lambda p: p[1]))
 print('(21, 13):', euclid_steps(21, 13), 'divisions:', nsteps(21, 13))
+
+print('\n== Worked problems (reference pass, Nov 2026)')
+import math as _math
+assert all(((s + d) % l == 0) == (d % l == 0) for l in range(1, 30) for s in range(-3 * l, 3 * l + 1, l) for d in range(-40, 41))
+print('l | s implies (l | s + d iff l | d), checked for l < 30: True')
+print('6 | 4*9:', 36 % 6 == 0, '; 6 | 4:', 4 % 6 == 0, '; 6 | 9:', 9 % 6 == 0, '; gcds:', _math.gcd(6, 4), _math.gcd(6, 9))
+print('4 | 12 and 6 | 12:', 12 % 4 == 0 and 12 % 6 == 0, '; 24 | 12:', 12 % 24 == 0, '; gcd(4, 6) =', _math.gcd(4, 6))
+assert all(c % (a * b) == 0 for a in range(1, 40) for b in range(1, 40) if _math.gcd(a, b) == 1
+           for c in range(0, 2000, a) if c % b == 0)
+print('a | c, b | c, gcd(a, b) = 1 imply ab | c, checked for a, b < 40 and c < 2000: True; 1001 = 77 *', 1001 // 77)
+rows = [(657, 1, 0), (306, 0, 1)]
+quotients = []
+while rows[-1][0]:
+    q = rows[-2][0] // rows[-1][0]
+    quotients.append(q)
+    rows.append(tuple(x - q * y for x, y in zip(rows[-2], rows[-1])))
+print('extended Euclid on 657, 306: rows', rows, 'quotients', quotients)
+assert rows[-2] == (9, 7, -15) and 657 * 7 - 306 * 15 == 9 == _math.gcd(657, 306) and rows[-1] == (0, -34, 73)
+assert all((7 ** n - 1) % 6 == 0 for n in range(1, 200))
+print('6 | 7^n - 1 for n = 1..199: True; 7^2 - 1 = 6 *', 48 // 6, '; 7^3 - 1 = 6 *', 342 // 6)
+a, b, quotients = 21, 13, []
+while b:
+    quotients.append(a // b)
+    a, b = b, a % b
+print('(21, 13):', len(quotients), 'divisions, quotients', quotients)

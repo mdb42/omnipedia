@@ -21,7 +21,7 @@ The statement looks too familiar to need proof, and that is the reason to prove 
 
 The same statement for polynomials drives the second half of the ring theory in the course, and later articles cite this one rather than repeat it.
 
-First we state the well-ordering principle. Then we prove that a remainder exists and that it is unique. Next we read the theorem as a picture and a formula, and see why programming languages disagree about negative numbers. Finally we sort the integers by remainder and use the sorting on last digits. The small examples let us list every candidate remainder; the unit's running pair, 1729 and 1001, appears in the checks.
+First we state the well-ordering principle. Then we prove that a remainder exists and that it is unique. Next we read the theorem as a picture and a formula, and see why programming languages disagree about negative numbers. Finally we sort the integers by remainder and use the sorting on last digits. The small examples let us list every candidate remainder; the unit's running pair, 1729 and 1001, appears in the examples.
 
 This is the first article of [[arithmetic-in-the-integers|Arithmetic in the Integers]], the first unit of the course notes for MTH 532, Abstract Algebra. In the course text it is §1.1 (Hungerford, 2014, Theorem 1.1).
 
@@ -81,13 +81,11 @@ $$-100 = 12 \cdot (-9) + 8.$$
 
 The remainder of a negative number is still nonnegative, so the quotient is $-9$, one less than the $-8$ that a calculator's $-100/12 = -8.33\ldots$ might suggest.
 
-**Check your understanding.** Dividing 1729 by 1001 leaves quotient 1 and remainder 728. Without dividing again, what are the quotient and remainder of $-1729$? A calculator shows $-1729/1001 = -1.727\ldots$; is the quotient $-1$?
-
-It is not. Negating $1729 = 1001 \cdot 1 + 728$ gives $-1729 = 1001 \cdot (-1) - 728$, and $-728$ is not an allowed remainder. Borrowing one more 1001 fixes that: $-1729 = 1001 \cdot (-2) + (1001 - 728) = 1001 \cdot (-2) + 273$. In general, if $a$ leaves a nonzero remainder $r$, then $-a$ leaves $b - r$, as 100 and $-100$ leave 4 and 8 on division by 12.
+**Example (a negative dividend).** Dividing 1729 by 1001 leaves quotient 1 and remainder 728. The quotient of $-1729$ is $-2$ and its remainder is 273. The quotient is not the $-1$ that a calculator's $-1729/1001 = -1.727\ldots$ suggests. Negating $1729 = 1001 \cdot 1 + 728$ gives $-1729 = 1001 \cdot (-1) - 728$, and $-728$ is not an allowed remainder. Borrowing one more 1001 fixes that: $-1729 = 1001 \cdot (-2) + (1001 - 728) = 1001 \cdot (-2) + 273$. In general, if $a = bq + r$ with $0 < r < b$, then $-a = b(-q - 1) + (b - r)$ with $0 < b - r < b$, so $-a$ leaves $b - r$, as 100 and $-100$ leave 4 and 8 on division by 12.
 
 ## Proof of uniqueness
 
-Could a different choice of $k$ also land in the window? The idea is that two remainders in a window of width $b$ differ by less than $b$, yet their difference is a multiple of $b$, and the only such multiple is 0.
+No other choice of $k$ lands in the window. The idea is that two remainders in a window of width $b$ differ by less than $b$, yet their difference is a multiple of $b$, and the only such multiple is 0.
 
 *Proof.* Suppose that two pairs both work:
 
@@ -101,9 +99,7 @@ Both remainders lie in the interval from $0$ to $b - 1$, so their difference sat
 
 In the table for 100 and 12, the candidates are spaced 12 apart, so at most one fits. The two halves of the proof use different facts. Existence needs well-ordering, and uniqueness needs only the length of the window $0 \le r < b$. So any window of $b$ consecutive integers would give existence and uniqueness equally well. The window $-b/2 < r \le b/2$, for instance, gives the remainder of smallest absolute value. The convention $0 \le r < b$ is the standard one, and it is the one used throughout these notes.
 
-**Check your understanding.** In the window $-b/2 < r \le b/2$, what is the remainder of 100 divided by 12? Of 1729 divided by 1001?
-
-For 100 it is still 4, which already lies between $-6$ and $6$. For 1729 it changes: 728 is more than half of 1001, so the quotient goes up by one and $1729 = 1001 \cdot 2 + (-273)$. The window decides which remainder we get, but each window gives exactly one.
+**Example (another window).** In the window $-b/2 < r \le b/2$, the remainder of 100 divided by 12 is still 4, which already lies between $-6$ and $6$. For 1729 divided by 1001 it changes: 728 is more than half of 1001, so the quotient goes up by one and $1729 = 1001 \cdot 2 + (-273)$. The window decides which remainder we get, but each window gives exactly one.
 
 ## A picture and a formula
 
@@ -135,13 +131,13 @@ Both satisfy $a = bq + r$. They differ in which $q$ they choose, and therefore i
 | 23 | $-7$ | $-4$, $-5$ | $-3$, 2 | $-3$, 2 |
 | $-23$ | $-7$ | 3, $-2$ | 3, $-2$ | 4, 5 |
 
-For a positive divisor, Python agrees with the theorem, and C does not when the dividend is negative. A program that computes a day of the week as `n % 7` in C can produce negative "days" for negative `n`. On the running example, Python's `-1729 % 1001` is 273, as in the check above, while C gives $-728$.
+For a positive divisor, Python agrees with the theorem, and C does not when the dividend is negative. A program that computes a day of the week as `n % 7` in C can produce negative "days" for negative `n`. On the running example, Python's `-1729 % 1001` is 273, as in the example above (a negative dividend), while C gives $-728$.
 
 The last column extends the theorem to negative divisors: for any nonzero $b$ there are unique $q$ and $r$ with $a = bq + r$ and $0 \le r < \lvert b \rvert$, by the theorem applied to $\lvert b \rvert$. Neither language implements that convention for negative divisors. In these notes divisors are positive unless stated otherwise.
 
 ## Remainders sort the integers
 
-What happens when we fix the divisor and divide every integer by it? Fix a positive integer $n$. By the division algorithm, every integer $a$ has exactly one remainder on division by $n$, one of $0, 1, \ldots, n - 1$. So every integer has exactly one of the forms
+Fix the divisor and divide every integer by it. Let $n$ be a positive integer. By the division algorithm, every integer $a$ has exactly one remainder on division by $n$, one of $0, 1, \ldots, n - 1$. So every integer has exactly one of the forms
 
 $$nk, \quad nk + 1, \quad nk + 2, \quad \ldots, \quad nk + (n - 1)$$
 
@@ -173,9 +169,7 @@ This expresses $a$ in exactly the form the division algorithm describes, with qu
 
 For example, $38 = 12 \cdot 3 + 2$ and $-22 = 12 \cdot (-2) + 2$ both leave remainder 2 on division by 12, and their difference is $60 = 12 \cdot 5$. The second half of the proof is where uniqueness earns its keep. Finding *some* expression $a = n(q + k) + r$ with $0 \le r < n$ settles what the remainder of $a$ is.
 
-**Check your understanding.** The difference $1729 - 1001 = 728$ factors as $2^3 \cdot 7 \cdot 13$. Without dividing, do 1729 and 1001 leave the same remainder on division by 13, by 8, or by 12?
-
-By 13 and by 8 they do, because 728 is a multiple of each (the remainders are 0 and 1). By 12 they do not, because 728 is not a multiple of 12: 1729 leaves 1 and 1001 leaves 5.
+**Example.** The difference $1729 - 1001 = 728$ factors as $2^3 \cdot 7 \cdot 13$. So, without any division, 1729 and 1001 leave the same remainder on division by 13 and on division by 8, because 728 is a multiple of each (the remainders are 0 and 1). On division by 12 they do not, because 728 is not a multiple of 12: 1729 leaves 1 and 1001 leaves 5.
 
 The proposition says that adding a multiple of $n$ never changes the remainder. Two consequences are used constantly.
 
@@ -183,11 +177,15 @@ The proposition says that adding a multiple of $n$ never changes the remainder. 
 
 $$ac = n^2 q_1 q_2 + n q_1 s + n q_2 r + rs = n(nq_1q_2 + q_1 s + q_2 r) + rs,$$
 
-so $ac - rs$ is a multiple of $n$, and the proposition applies. The argument for sums is the same with one line of algebra. To find a remainder of a large expression, it is enough to work with the small remainders.
+so $ac - rs$ is a multiple of $n$, and the proposition applies. For sums,
+
+$$a + c = n(q_1 + q_2) + (r + s),$$
+
+so $(a + c) - (r + s)$ is a multiple of $n$, and the proposition applies again. To find a remainder of a large expression, it is enough to work with the small remainders.
 
 ### Application: last digits
 
-For a nonnegative integer, the last decimal digit is the remainder on division by 10. Which digits can end a perfect square?
+For a nonnegative integer, the last decimal digit is the remainder on division by 10. A perfect square can end only in 0, 1, 4, 5, 6 or 9; the proof is a check of ten cases.
 
 Write any integer $m$ as $m = 10q + r$ with $0 \le r \le 9$. By the product rule just shown, $m^2$ leaves the same remainder on division by 10 as $r^2$. So the last digit of $m^2$ is the last digit of $r^2$, and there are only ten cases to check:
 
@@ -199,9 +197,7 @@ So a perfect square ends in 0, 1, 4, 5, 6 or 9, and never in 2, 3, 7 or 8. Witho
 
 This is the method of **proof by cases on the remainder**. The division algorithm splits the integers into finitely many classes, and a question about all integers reduces to one check per class.
 
-**Check your understanding.** The number 1729 ends in 9, an allowed last digit, so is it a perfect square?
-
-It is not, since $41^2 = 1681$ and $42^2 = 1764$. The last-digit test can rule a number out, but passing it proves nothing: every square passes, and so do many numbers that are not squares.
+**Example (the test runs one way).** The number 1729 ends in 9, an allowed last digit, but it is not a perfect square, since $41^2 = 1681$ and $42^2 = 1764$. The last-digit test can rule a number out, but passing it proves nothing: every square passes, and so do many numbers that are not squares.
 
 Powers repeat in the same way. The last digits of $7, 7^2, 7^3, 7^4$ are $7, 9, 3, 1$. Since $7^4 = 2401$, the difference $7^{k+4} - 7^k = 7^k(7^4 - 1) = 7^k \cdot 2400$ is a multiple of 10 for every $k \ge 1$. By the proposition, $7^{k+4}$ and $7^k$ have the same last digit, so the pattern $7, 9, 3, 1$ repeats with period 4.
 
@@ -212,6 +208,54 @@ To find the last digit of $7^{2026}$, divide the exponent by the period: $2026 =
 Where is the procedure the name promises? The existence proof hides one: subtract $b$ from $a$ repeatedly (or add it, if $a$ is negative) until the result lands in the window $0 \le r < b$, and count the steps to get $q$.
 
 That procedure is correct but slow, because it takes $\lvert q \rvert$ steps or more. Dividing $1{,}000{,}003$ by 7 this way takes 142,857 subtractions, which leave remainder 4. School long division finds the same answer by working one decimal digit of the quotient at a time. So its work grows with the number of digits of $a$ rather than with its size. Computers do the same in base 2. Either way, the theorem guarantees that the procedure has a single correct answer to find.
+
+## Worked problems
+
+These problems are from the course's assignment on §1.1. Each is solved in full, using only the results of this article.
+
+**Problem 1.** Find the quotient and remainder when 8 and when $-8$ are divided by 3.
+
+$8 = 3 \cdot 2 + 2$, so the quotient is 2 and the remainder is 2. For $-8$, the largest multiple of 3 that does not exceed $-8$ is $-9$, so $-8 = 3 \cdot (-3) + 1$: the quotient is $-3$ and the remainder is 1. In both equations the remainder satisfies $0 \le r < 3$, so by uniqueness these are the quotients and remainders.
+
+**Problem 2.** For every integer $a$, the integers $a - 1$ and $a + 20$ leave the same remainder on division by 7.
+
+*Proof.* Their difference is $(a + 20) - (a - 1) = 21 = 7 \cdot 3$, a multiple of 7. By the proposition (same remainder, difference a multiple), they leave the same remainder. $\blacksquare$
+
+By the proposition, the integers with the same remainder as $a - 1$ are exactly the integers $a - 1 + 7k$. Strictly between $a - 1$ and $a + 20$ these are $a + 6$ and $a + 13$.
+
+**Problem 3.** The square of any integer has the form $3k$ or $3k + 1$ for some integer $k$.
+
+*Proof.* By the division algorithm, an integer $a$ has exactly one of the forms $3q$, $3q + 1$, $3q + 2$. In the three cases,
+
+$$(3q)^2 = 3(3q^2), \qquad (3q + 1)^2 = 3(3q^2 + 2q) + 1, \qquad (3q + 2)^2 = 3(3q^2 + 4q + 1) + 1.$$
+
+So $a^2$ is $3k$ in the first case and $3k + 1$ in the other two. $\blacksquare$
+
+Two consequences are used later. No integer of the form $3k + 2$ is a perfect square, since by uniqueness of the remainder such an integer has neither of the two allowed forms. And if $a$ is not a multiple of 3, then $a$ has the form $3q + 1$ or $3q + 2$, so $a^2$ has the form $3k + 1$ and, by uniqueness, leaves remainder 1 on division by 3.
+
+**Problem 4.** Find all functions $f(x) = mx + b$, with $m$ and $b$ integers and $x$ ranging over the integers, whose range is the set $T$ of all integers that leave remainder 2 on division by 5.
+
+One such function is $f(x) = 5x + 2$. The complete answer is: $m = 5$ or $m = -5$, and $b = 5j + 2$ for an integer $j$.
+
+*Proof.* Suppose $m = \pm 5$ and $b = 5j + 2$. Then $f(x) = 5(\pm x + j) + 2$ leaves remainder 2, so the range lies in $T$. Every element $5k + 2$ of $T$ is a value, namely $f(k - j)$ when $m = 5$ and $f(j - k)$ when $m = -5$. So the range is $T$.
+
+Conversely, suppose the range of $f$ is $T$. Then $b = f(0)$ is in $T$, so $b = 5j + 2$. The values $f(1)$ and $f(0)$ are both in $T$, so they leave the same remainder on division by 5, and by the proposition their difference $m$ is a multiple of 5. Next, $b + 5 = 5(j + 1) + 2$ is in $T$, so it is a value: $b + 5 = mx + b$ for some integer $x$, that is, $mx = 5$. So $m \neq 0$ and $x \neq 0$, and $\lvert m \rvert \lvert x \rvert = 5$ with $\lvert x \rvert \ge 1$ gives $\lvert m \rvert \le 5$. A nonzero multiple of 5 of absolute value at most 5 is $5$ or $-5$. $\blacksquare$
+
+**Problem 5.** If today is Monday, what day of the week is it 365 days from now?
+
+Tuesday. Days of the week repeat every 7 days, and $365 = 7 \cdot 52 + 1$. After 52 full weeks, which is 364 days, it is Monday again, and one more day gives Tuesday. Only the remainder of the number of days on division by 7 matters.
+
+**Problem 6.** Compute $i^{83}$, where $i^2 = -1$, and find all integers $k$ with $i^k = i^3$.
+
+The answers are $i^{83} = -i$, and $i^k = i^3$ exactly when $k = 4n + 3$ for an integer $n$.
+
+*Proof.* The first four powers are $i^0 = 1$, $i^1 = i$, $i^2 = -1$ and $i^3 = -i$, four different numbers, and $i^4 = (i^2)^2 = 1$. Let $k$ be any integer and divide it by 4: $k = 4q + r$ with $0 \le r \le 3$. Then
+
+$$i^k = (i^4)^q \, i^r = i^r.$$
+
+So $i^k$ depends only on the remainder $r$. Since $83 = 4 \cdot 20 + 3$, $i^{83} = i^3 = -i$. And because the four values $i^0, i^1, i^2, i^3$ are different, $i^k = i^3$ holds exactly when $r = 3$, that is, when $k = 4q + 3$. $\blacksquare$
+
+This is the same pattern as the last digits of the powers of 7: an exponent matters only through its remainder on division by the period, here 4.
 
 ## Where it leads
 
