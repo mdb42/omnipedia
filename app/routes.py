@@ -165,7 +165,7 @@ def search_index_json():
     etag = INDEX_VERSION
     if request.if_none_match.contains(etag):
         return Response(status=304)
-    gz = 'gzip' in request.headers.get('Accept-Encoding', '')
+    gz = request.accept_encodings['gzip'] > 0
     resp = Response(_INDEX_GZ if gz else _INDEX_JSON, mimetype='application/json')
     if gz:
         resp.headers['Content-Encoding'] = 'gzip'

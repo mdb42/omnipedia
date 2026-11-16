@@ -95,6 +95,11 @@ for the owner's own work. Commits before this date have no trailers; history bui
     (pages as JSONL, bibliography as BibLaTeX and CSL-JSON, manifest, README) into `tools/storage/out/`;
     `--upload` sends it to the `datasets` blob container, only with the user's approval; then set
     `BULK_DOWNLOAD_URL` in `app/crawlers.py`. Tests: `tools/test_crawlers.py`.
+  - Responses (`app/responses.py`): gzip for text, security headers with a Content-Security-Policy (a new
+    external host for scripts, styles, fonts, images or frames must be added there), `?v=<hash>` on
+    `url_for('static', ...)` URLs so they cache for a year, and 404/500 pages (`templates/error.html`).
+    CDN files in `base.html` are pinned by version and `integrity` hash; update both together.
+    Tests: `tools/test_responses.py`.
   - Search: `app/search.py` builds a fielded positional index from the wiki at startup and ranks
     with BM25F (stemmer in `app/porter.py`, query language and parser in `app/query.py`).
     `/search` serves results; `/search-index.json` exports precomputed weights for the instant
