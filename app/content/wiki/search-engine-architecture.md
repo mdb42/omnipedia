@@ -56,9 +56,11 @@ The split exists because the two processes face different constraints. Indexing 
 
 The query process is left with only the work that genuinely depends on the query.
 
-The principle can be pushed further than it first appears. In BM25 and its relatives, the contribution a term makes to a document's score depends only on the term and the document, not on the other words of the query. It can therefore be computed once, at indexing time, for every term and every document that contains it.
+The principle can be pushed further than it first appears. In BM25 and its relatives, the contribution a term makes to a document's score depends only on the term and the document, not on the other words of the query. The formula in the [scoring section](#scoring) below shows why. A term's contribution is built from the term's document frequency, the number of documents, the term's frequency in the document, the document's length and the average length, and the score is the sum of such contributions over the query's terms. No quantity in one term's contribution refers to another term. It can therefore be computed once, at indexing time, for every term and every document that contains it.
 
 This site does exactly that for the instant results that appear as a reader types. The server exports, for each term, the list of articles containing it with each article's precomputed contribution. The browser answers a query by adding up the numbers for its terms. The browser contains no stemmer and no scoring formula; a typed word is mapped to its index term through an exported word list. Yet for any word the wiki uses it ranks exactly as the server does, because every part of the score that could be computed in advance was. The price is flexibility: changing a ranking parameter means recomputing the exported weights.
+
+The same principle separates the two neural designs named in [[history-of-information-retrieval|the history]]. A dense retriever encodes each document to a vector with no query in view, so the vectors are computed at indexing time (Karpukhin et al., 2020). A re-ranker that reads the query and the document together (Nogueira and Cho, 2019) can precompute nothing about the pair, and is therefore applied only to a short list of candidates.
 
 The split is less clean in practice. A news search engine must make new articles searchable within minutes, so indexing becomes a continuous process that merges small fresh indexes into a large main one. Caches store the results of frequent queries, which in effect precomputes part of the query process. The [[search-at-scale|article on search at scale]] covers these mechanisms. The conceptual division still holds: work that can be moved before the query arrives should be.
 
@@ -112,9 +114,7 @@ Several features of this output are worth noting, because they recur in every re
 - **Variants join.** *Warms* and *warming* both become `warm`, which is the purpose of stemming.
 - **Some variants do not.** *Warmer* stays `warmer`, because the Porter rules do not remove *-er* from so short a stem.
 
-**Check your understanding.** d3 is about winters getting warmer. Will it match the query word *warming*?
-
-No. *Warming* becomes `warm` and *warmer* stays `warmer`, so the two never meet in the index. Stemming trades errors in both directions. It fails to join some related words, as here, and it joins some unrelated ones: the Porter stemmer reduces both *university* and *universe* to `univers`.
+**Example (a match the stemmer loses).** d3 is about winters getting warmer, and it does not match the query word *warming*. *Warming* becomes `warm` and *warmer* stays `warmer`, so the two never meet in the index. Stemming trades errors in both directions. It fails to join some related words, as here, and it joins some unrelated ones: the Porter stemmer reduces both *university* and *universe* to `univers`.
 
 ### Index construction
 
@@ -140,9 +140,7 @@ Query processing in real systems does more than this. It may correct spelling, r
 
 The simplest retrieval model is Boolean: return exactly the documents that contain every query term.
 
-**Check your understanding.** Using the postings table, which documents satisfy `arctic AND climat AND warm`?
-
-Only d1 and d2. Intersecting the three postings lists gives
+**Example (the Boolean result).** Only d1 and d2 satisfy `arctic AND climat AND warm`. Intersecting the three postings lists of the table gives
 
 $$\{d1, d2, d4\} \cap \{d1, d2, d3\} \cap \{d1, d2\} = \{d1, d2\}.$$
 
@@ -181,7 +179,7 @@ This score is the simplest form of [[tf-idf|TF-IDF]] weighting. The [[vector-spa
 
 The final stage turns the ranking into something a person can use. Each result is shown with a title, a link and a **snippet**. The best snippets are **query-dependent**: rather than showing the first lines of the document, the system selects passages that contain the query terms. For a query such as `symptoms of influenza`, a snippet listing the symptoms lets the searcher judge the result, or even satisfy the need, without opening the page. Generating snippets requires access to the document text at query time. Search engines therefore keep the text of each document, as a cached copy or in a separate document store, alongside the index.
 
-The hand calculation used a formula chosen to be easy to compute. How close is it to what a working engine does?
+The hand calculation used a formula chosen to be easy to compute. The next section measures how close it is to what a working engine does: on this query the engine's scores differ and its order is the same.
 
 ## The same collection in this site's search engine
 
@@ -224,9 +222,9 @@ Here is the idea before the formula. BM25 keeps the hand calculation's rule: eac
 
 $$\text{IDF}(t) \cdot \frac{tf'}{k_1 + tf'}, \qquad tf' = \frac{tf}{1 - b + b \cdot L_d / \bar L},$$
 
-where $L_d$ is the document's length, $\bar L$ the average length, $k_1$ sets how quickly repeated occurrences stop adding, and $b$ sets how strongly length is normalized. Three differences from the hand-worked TF-IDF score are visible in this formula, and the trace shows each of them.
+where $L_d$ is the document's length, $\bar L$ the average length, $k_1$ sets how quickly repeated occurrences stop adding, and $b$ sets how strongly length is normalized. The formula is stated here, not derived. [[okapi-bm25|Okapi BM25]] derives the saturating factor and the length normalization from a probabilistic model of term frequencies, and [[bm25f|BM25F]] derives the form for several fields. Three differences from the hand-worked TF-IDF score are visible in this formula, and the trace shows each of them.
 
-**A different IDF.** The engine uses $\text{IDF}(t) = \ln\left(1 + \frac{N - df_t + 0.5}{df_t + 0.5}\right)$, the form used by Lucene. It never reaches zero, so even a term found in every document counts a little. For *arctic* and *climat*, $\ln(1 + 1.5/3.5) = 0.3567$; for *warm*, $\ln(1 + 2.5/2.5) = \ln 2 = 0.6931$. The rarer term still counts about twice as much.
+**A different IDF.** The engine uses $\text{IDF}(t) = \ln\left(1 + \frac{N - df_t + 0.5}{df_t + 0.5}\right)$, the form used by Lucene. It never reaches zero, so even a term found in every document counts a little. The reason is one line: $df_t \le N$ makes the fraction at least $0.5/(N + 0.5)$, which is positive, so the logarithm's argument exceeds 1 and the logarithm is positive. For *arctic* and *climat*, $\ln(1 + 1.5/3.5) = 0.3567$; for *warm*, $\ln(1 + 2.5/2.5) = \ln 2 = 0.6931$. The rarer term still counts about twice as much.
 
 **Length normalization.** The divisor $1 - b + b L_d/\bar L$ is $1.0625$ for d1 and d2, which are longer than average, and $0.9375$ for d3 and d4, which are shorter. A single occurrence in a short document is worth slightly more than one in a long document.
 
@@ -239,11 +237,11 @@ where $L_d$ is the document's length, $\bar L$ the average length, $k_1$ sets ho
 | d3 | 0.9375 | 1.0667 | 0.4706 | climat 0.1678 | 0.1678 |
 | d4 | 0.9375 | 1.0667 | 0.4706 | arctic 0.1678 | 0.1678 |
 
+Each figure is rounded separately. The three printed contributions of d1 add to 0.6183, while the score, 0.61824 before rounding, prints as 0.6182.
+
 The ranking agrees with the hand computation: d1 and d2 tied above d3 and d4 tied. (The engine breaks exact ties alphabetically by title; these documents have no titles, so they keep their original order.) On this query the refinements change the scores but not the order.
 
-**Check your understanding.** For the one-word query `arctic`, TF-IDF gives d1, d2 and d4 the same score of 0.125. Which of the three does BM25F put first?
-
-d4, with 0.1678 against 0.1568 for d1 and d2. All three contain *arctic* once, but d4 is shorter: one occurrence among 7 tokens counts for more than one among 9. Whether that is the right call is exactly the kind of question [[retrieval-evaluation|evaluation]] exists to answer.
+**Example (a query on which the two scores disagree).** For the one-word query `arctic`, TF-IDF gives d1, d2 and d4 the same score of 0.125, and BM25F puts d4 first, with 0.1678 against 0.1568 for d1 and d2. All three contain *arctic* once, but d4 is shorter: one occurrence among 7 tokens counts for more than one among 9. Whether that is the right call is exactly the kind of question [[retrieval-evaluation|evaluation]] exists to answer.
 
 ### Snippets and spelling
 
@@ -256,9 +254,9 @@ The engine also corrects spelling before it gives up on a word. Take the query `
 
 It runs the corrected query `arctic climate warming` and says so above the results ("Showing results for ..."). That is the second of the three rewriting policies described in [[how-web-search-answers-a-query|how a web search engine answers a query]]. [[spelling-correction|Spelling correction]] covers the methods.
 
-### Try it
+### The pipeline as a demo
 
-The demo below runs the same pipeline on the same four documents, for any query. It shows the stop words dropped, the stems, the postings each term retrieves, the Boolean intersection, and the ranking under both the article's TF-IDF score and the site's BM25F. Queries worth trying:
+The demo below runs the same pipeline on the same four documents, for any query. It shows the stop words dropped, the stems, the postings each term retrieves, the Boolean intersection, and the ranking under both the article's TF-IDF score and the site's BM25F. Three queries show the main points, and the worked problems below compute the second:
 
 - `warmer winters`, which only d3 matches, because the stemmer keeps *warmer* apart from *warm*;
 - `the seabirds of europe`, whose Boolean intersection is empty while the ranked list still has three documents;
@@ -270,7 +268,9 @@ The demo treats every query as free text. It has no query parser, so quotes, sig
 
 ### At full size
 
-The same code indexes the whole wiki when the site starts. In November 2026 the wiki held 152 articles and topic pages. The index then had roughly 9,600 distinct terms, 97,000 postings (term and article pairs) and 330,000 recorded positions, built from about 460,000 tokens in a second or two. A query such as `how a search engine answers a query` matched every article, because *how* occurs in nearly all of them. It was ranked in a few milliseconds on a laptop, with this article's neighbor [[how-web-search-answers-a-query|how a web search engine answers a query]] first. These figures are a snapshot and move as the wiki grows; the second part of `site_engine_trace.py` recomputes them for the current wiki. A collection of this size needs none of the machinery of [[search-at-scale|search at scale]]: one process holds the whole index in memory, and a query touches only a handful of postings lists.
+The same code indexes the whole site when it starts. Two snapshots show how the index grows with the collection. Early in November 2026 the wiki held 152 articles and topic pages. The index then had roughly 9,600 distinct terms, 97,000 postings (term and article pairs) and 330,000 recorded positions, built from about 460,000 tokens in a second or two. A query such as `how a search engine answers a query` matched every article, because *how* occurs in nearly all of them. It was ranked in a few milliseconds on a laptop, with this article's neighbor [[how-web-search-answers-a-query|how a web search engine answers a query]] first.
+
+By 16 November 2026 the indexed pages, course articles and library pages together, numbered about 650. The index had about 25,000 distinct terms, 450,000 postings and 1.5 million recorded positions, from about 2.2 million tokens. The pages grew by a factor of about 4.3 and the tokens by about 4.7, while the vocabulary grew by a factor of only 2.7: new pages mostly reuse words the index already has, the pattern that [[term-statistics|term statistics]] describes as Heaps' law. The same query matched all but a few of the pages and was ranked in about ten milliseconds, with the same article first. Building the index took on the order of ten seconds. Both sets of figures are snapshots and move as the site grows; the second part of `site_engine_trace.py` recomputes them for the current pages. A collection of this size needs none of the machinery of [[search-at-scale|search at scale]]: one process holds the whole index in memory, and a query touches only a handful of postings lists.
 
 The trace showed each stage doing its job. It also hinted at something the pipeline diagram hides: d3 lost its match on *warming* at the analysis stage, and no later stage could give it back.
 
@@ -290,9 +290,7 @@ The pipeline diagram suggests independent stages, each passing its output to the
 
 None of these can be added at query time.
 
-**Check your understanding.** An index stores document IDs and term frequencies but no positions. Can it answer the phrase query `"new york university"` correctly?
-
-Not from the index alone. It cannot distinguish a document containing the phrase from one that mentions *new* in one paragraph and *York University* in another, short of re-reading every candidate document. Adding the capability means rebuilding the index. A positional index is typically two to four times larger than one that records only document IDs and frequencies (Manning, Raghavan, and Schütze, 2008, §2.4). The decision trades storage and speed for query capability, and it has to be made before the system is in use.
+**Example (a phrase query without positions).** An index that stores document IDs and term frequencies but no positions cannot answer the phrase query `"new york university"` correctly from the index alone. It cannot distinguish a document containing the phrase from one that mentions *new* in one paragraph and *York University* in another, short of re-reading every candidate document. Adding the capability means rebuilding the index. A positional index is typically two to four times larger than one that records only document IDs and frequencies (Manning, Raghavan, and Schütze, 2008, §2.4.2). The decision trades storage and speed for query capability, and it has to be made before the system is in use.
 
 **Ranking cannot repair analysis errors.** If the stemmer conflates *university* and *universe* and the index stores only stems, no ranking function can tell them apart, because the index no longer contains the distinction. If it fails to conflate *warmer* and *warm*, no ranking function can recover the match. Only a change outside ranking, such as query expansion, can add it back. Choosing stop words has the same character: removing *the* and *who* saves space but makes the band *The Who* unsearchable. These decisions sit at the start of the pipeline and are easy to overlook, but they bound the effectiveness of everything after them.
 
@@ -312,14 +310,75 @@ The architecture described here is an abstraction, and real systems add a great 
 
 Enterprise and domain-specific systems add access control, structured fields and specialized vocabularies. The [[how-web-search-answers-a-query|web search]] and [[search-at-scale|scale]] articles describe these additions, and [[search-applications|search applications]] describes how the architecture is adapted to different settings.
 
+## Worked problems
+
+These problems are posed on this article's four documents and its two scoring formulas; the course text's exercises on building and intersecting postings lists are worked in the topics that treat those subjects. Every number is recomputed with the site's own index classes by the reference-pass block of `site_engine_trace.py`.
+
+**Problem 1 (a second query through every stage).** Carry the query `arctic seabirds` through analysis, Boolean retrieval, the TF-IDF score and BM25F on the four documents. Find where the two rankings differ.
+
+*Solution.* Both scores put d2 and d4 above d1, and they differ in the order of d2 and d4: TF-IDF ties them and BM25F puts d4 first.
+
+- Analysis: `arctic` is already a stem, and `seabirds` becomes `seabird`. Neither is a stop word.
+- Postings: `arctic` has d1, d2, d4 ($df = 3$) and `seabird` has d2, d4 ($df = 2$). The Boolean AND is $\{d1, d2, d4\} \cap \{d2, d4\} = \{d2, d4\}$.
+- TF-IDF: the weights are $\log_{10}(4/3) = 0.125$ and $\log_{10}(4/2) = 0.301$. d2 and d4 contain both terms once and score $0.125 + 0.301 = 0.426$. d1 contains only `arctic` and scores 0.125.
+- BM25F: the IDF values are 0.3567 for `arctic` and 0.6931 for `seabird`. The saturated frequency $tf'/(k_1 + tf')$ of a single occurrence is 0.4396 in the 9-token documents d1 and d2 and 0.4706 in the 7-token documents d3 and d4, as in the table of the scoring section.
+
+| Document | `arctic` | `seabird` | BM25F score | TF-IDF score |
+|---|---|---|---|---|
+| d4 | $0.3567 \times 0.4706 = 0.1678$ | $0.6931 \times 0.4706 = 0.3262$ | 0.4940 | 0.426 |
+| d2 | $0.3567 \times 0.4396 = 0.1568$ | $0.6931 \times 0.4396 = 0.3047$ | 0.4615 | 0.426 |
+| d1 | 0.1568 | none | 0.1568 | 0.125 |
+
+The difference comes from length normalization alone. d2 and d4 contain the same query terms the same number of times, and d4 is two tokens shorter. For the searcher the preference happens to be reasonable, since d4 is a field guide to Arctic seabirds and d2 mentions them in passing, but the score does not know that. It knows only the lengths.
+
+**Problem 2 (an empty intersection and a ranked list).** For the query `the seabirds of europe`, find the Boolean AND result and both rankings.
+
+*Solution.* The AND result is empty, and both scores rank d3 first, then the two seabird documents: tied under TF-IDF, d4 above d2 under BM25F.
+
+- Analysis: *the* and *of* are stop words. The index terms are `seabird` and `europ`.
+- Postings: `seabird` has d2, d4 and `europ` has d3 only. No document has both, so the intersection is empty. A Boolean engine returns nothing, although three documents each match one of the two terms.
+- TF-IDF: `europ` occurs in one document of four, so its weight is $\log_{10}(4/1) = 0.602$. d3 scores 0.602, and d2 and d4 score 0.301 each.
+- BM25F: the IDF of `europ` is $\ln(1 + 3.5/1.5) = \ln(10/3) = 1.2040$. d3 scores $1.2040 \times 0.4706 = 0.5666$, d4 scores $0.6931 \times 0.4706 = 0.3262$, and d2 scores $0.6931 \times 0.4396 = 0.3047$.
+
+Both formulas put d3 first because `europ` is the rarest term in the collection, not because d3 is about seabirds. It is not: the highest-ranked document is about European winters. Rarity is evidence that a term discriminates between documents, and it is no evidence about which term the searcher cared more about.
+
+**Problem 3 (a term in every document).** Compute both IDF formulas for a term whose document frequency is 1, 2, 3 and 4 in a collection of four documents. Show that the engine's form stays positive for every collection size, and find its value for a term that occurs in all of a million documents.
+
+*Solution.* The logarithmic form reaches zero at $df = N$ and the engine's form does not: at $df = N = 4$ it is 0.1054, and at $df = N = 10^6$ it is about $5 \times 10^{-7}$.
+
+| $df$ | $\log_{10}(4/df)$ | $\ln\left(1 + \frac{4 - df + 0.5}{df + 0.5}\right)$ |
+|---|---|---|
+| 1 | 0.602 | $\ln(1 + 3.5/1.5) = 1.2040$ |
+| 2 | 0.301 | $\ln(1 + 2.5/2.5) = 0.6931$ |
+| 3 | 0.125 | $\ln(1 + 1.5/3.5) = 0.3567$ |
+| 4 | 0.000 | $\ln(1 + 0.5/4.5) = 0.1054$ |
+
+For any $N$ and any $df \le N$, the fraction $(N - df + 0.5)/(df + 0.5)$ has a numerator of at least 0.5 and a positive denominator, so it is positive and the logarithm of one plus it is positive. It decreases as $df$ grows, because the numerator falls and the denominator rises, so its smallest value is at $df = N$: $\ln(1 + 0.5/(N + 0.5))$. For $N = 10^6$ that is $\ln(1 + 4.9999975 \times 10^{-7}) \approx 5.0 \times 10^{-7}$, using $\ln(1 + x) \approx x$ for small $x$. So a word in every document is not ignored, but in a large collection it counts for almost nothing. In four documents it counts for 0.1054, nearly a third of the weight of *arctic*.
+
+**Problem 4 (saturation in numbers).** For a document of average length, so that $tf' = tf$, and $k_1 = 1.2$, compute the factor $tf/(k_1 + tf)$ for $tf = 1, 2, 5, 9$ and $10$. Compare what the first, second and tenth occurrences add.
+
+*Solution.* The first occurrence adds 0.4545, the second 0.1705 and the tenth 0.0105, about one forty-third of the first.
+
+| $tf$ | $tf/(1.2 + tf)$ |
+|---|---|
+| 1 | $1/2.2 = 0.4545$ |
+| 2 | $2/3.2 = 0.6250$ |
+| 5 | $5/6.2 = 0.8065$ |
+| 9 | $9/10.2 = 0.8824$ |
+| 10 | $10/11.2 = 0.8929$ |
+
+The second occurrence adds $0.6250 - 0.4545 = 0.1705$ and the tenth adds $0.8929 - 0.8824 = 0.0105$. The ratio of the first to the tenth is $0.4545/0.0105 \approx 43$. The factor stays below 1 for every $tf$, because the denominator exceeds the numerator by $k_1$. Under the hand formula of this article, in which the score is proportional to $tf$, the tenth occurrence would add exactly as much as the first. Saturation limits how far repetition alone can raise a score: fifty occurrences give a factor of $50/51.2 = 0.9766$, against 0.8065 for five.
+
 ## What we have learned
 
 A search engine is two processes sharing an index. The indexing process does everything that does not depend on the query: acquisition, analysis, and building postings with the statistics ranking will need. The query process analyzes the query the same way, retrieves candidates from the postings, ranks them and presents them. Four Arctic sentences showed each stage's output by hand, from stems such as `climat` to TF-IDF scores. This site's engine reproduced the same ranking with BM25F and showed where a working engine refines the hand formula. The stages are not independent: what indexing stores bounds what ranking can do, and an analysis decision such as keeping *warmer* apart from *warm* cannot be undone downstream.
 
-The same structure persists in every engine. Documents become terms, terms become an index, a query becomes terms analyzed the same way, and a ranking function uses the index to order candidates. But four documents and a query typed by someone who knows exactly what they want are the easy case. What changes when the collection is billions of adversarial web pages and the query is two ambiguous words? The next article, [[how-web-search-answers-a-query|How a Web Search Engine Answers a Query]], follows one query through a web engine.
+The same structure persists in every engine. Documents become terms, terms become an index, a query becomes terms analyzed the same way, and a ranking function uses the index to order candidates. But four documents and a query typed by someone who knows exactly what they want are the easy case. The next article, [[how-web-search-answers-a-query|How a Web Search Engine Answers a Query]], follows one query through a web engine and shows what changes when the collection is billions of adversarial web pages and the query is two ambiguous words.
 
 ## References
 
 - Croft, W. B., Metzler, D., and Strohman, T. (2010). *Search Engines: Information Retrieval in Practice*, chapter 2. Addison-Wesley.
+- Karpukhin, V., Oğuz, B., Min, S., Lewis, P., Wu, L., Edunov, S., Chen, D., and Yih, W. (2020). Dense passage retrieval for open-domain question answering. In *Proceedings of EMNLP 2020*, 6769–6781.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, chapters 1–2 and 6. Cambridge University Press.
+- Nogueira, R., and Cho, K. (2019). Passage re-ranking with BERT. arXiv:1901.04085.
 - Porter, M. F. (1980). An algorithm for suffix stripping. *Program*, 14(3), 130–137.

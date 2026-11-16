@@ -307,6 +307,41 @@ def reference_pass():
     assert prefs == [(2, 1), (4, 1), (4, 3), (7, 1), (7, 3), (7, 5), (7, 6)] and len(prefs) == 7
     assert last == [(7, 1), (7, 3), (7, 5), (7, 6)]
 
+    # ---- how-web-search-answers-a-query, Problem 1: MMR at lambda = 0.5
+    chosen, steps = mmr(0.5)
+    r = [{d: round(v, 3) for d, v in st['scores'].items()} for st in steps]
+    print('  WEB P1  lambda 0.5', chosen, r)
+    assert chosen == ['car1', 'cat1', 'car2']
+    assert r[0] == {'car1': 0.45, 'car2': 0.425, 'car3': 0.4, 'cat1': 0.35, 'cat2': 0.3}
+    assert r[1] == {'car2': 0.025, 'car3': 0.0, 'cat1': 0.3, 'cat2': 0.25}
+    assert r[2] == {'car2': 0.025, 'car3': 0.0, 'cat2': -0.1}
+    # Problem 2: the selection for every lambda on a grid; the threshold 14/17
+    assert Fr(7, 10) / Fr(85, 100) == Fr(14, 17) and round(14 / 17, 4) == 0.8235
+    for i in range(1, 100):
+        lam = i / 100
+        want = (['car1', 'cat1', 'car2'] if lam < 14 / 17 else
+                ['car1', 'car2', 'cat1'] if lam < 7 / 8 else ['car1', 'car2', 'car3'])
+        got = mmr(lam)[0]
+        assert got == want, (lam, got)
+    # at step 3 after car1, cat1: car2 and cat2 pay the same penalty, so car2 (0.85 > 0.60) always wins;
+    # after car1, car2: car3 beats cat1 only when 0.8 lam - 0.8 (1 - lam) > 0.7 lam - 0.1 (1 - lam), lam > 7/8
+    assert Fr(7, 10) / Fr(8, 10) == Fr(7, 8)
+    for lam, third in ((0.85, 'cat1'), (0.87, 'cat1'), (0.88, 'car3'), (0.95, 'car3')):
+        assert mmr(lam)[0][2] == third, (lam, mmr(lam)[0])
+    print('  WEB P2  thresholds 14/17 =', round(14 / 17, 4), 'and 7/8 =', 7 / 8, '; lambda 0.85:', mmr(0.85)[0], ' 0.9:', mmr(0.9)[0])
+
+    # Problem 3: the re-ranking slot
+    slot_ms, docs = 40, 300
+    per_doc = slot_ms / docs
+    assert round(per_doc, 3) == 0.133
+    assert slot_ms / 1.0 == 40 and -(-docs // 40) == 8            # 1 ms per document: 40 fit; 8 machines for 300
+    assert 20e6 * 1.0 / 1000 == 20000 and round(20000 / 3600, 2) == 5.56 and 300 * 1.0 / 1000 == 0.3
+    # Problem 4: a new feature adding 0.05 ms per document
+    new = per_doc + 0.05
+    assert round(docs * new, 1) == 55.0 and 200 - 40 + 55 == 215 and int(slot_ms / new) == 218
+    print(f'  WEB P3/P4  {per_doc:.4f} ms/doc; with feature {docs * new:.1f} ms; page {200 - 40 + docs * new:.0f} ms; '
+          f'documents that fit in 40 ms: {int(slot_ms / new)}')
+
 
 if __name__ == '__main__':
     part1()
