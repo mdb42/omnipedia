@@ -100,6 +100,7 @@ for seed in SEEDS:
     m = r.choice(old, (REPS, n)).mean(axis=1)
     cov.append(np.mean(np.abs(m - mu) <= z95 * se))
 med, q1, q3 = sd.median_iqr(cov)
+med_old = med
 print(f'coverage of the all-adult mean: median {med:.4f} (IQR {q1:.4f} to {q3:.4f})')
 
 print('\n=== Does a second study land inside the first study\'s 95% interval? ===')
@@ -122,3 +123,54 @@ sd.save(SLUG, {
     'lo100': lo100.tolist(), 'hi100': hi100.tolist(), 'xbar100': first.tolist(),
     'miss100': np.flatnonzero(miss).tolist(),
 })
+
+print('\n== Reference pass (Nov 2026)')
+# Worked problems. Every number added to the article is recomputed and asserted here.
+Phi = sd.N01.cdf
+# Problem 1: women aged 30 to 34 with diabetes, n = 10, sigma known (course text exercise).
+p1 = {}
+for lab, lev, xb1, sg in (('a', 0.95, 130.0, 11.8), ('c', 0.90, 84.0, 9.1), ('d', 0.99, 84.0, 9.1)):
+    zq = sd.z(1 - (1 - lev) / 2)
+    se1 = sg / math.sqrt(10)
+    p1[lab] = (se1, zq * se1, xb1 - zq * se1, xb1 + zq * se1)
+    print(f'P1({lab}): SE {se1:.4f}, z {zq:.3f}, margin {zq * se1:.2f}, '
+          f'interval [{xb1 - zq * se1:.2f}, {xb1 + zq * se1:.2f}], width {2 * zq * se1:.2f}')
+assert round(p1['a'][0], 4) == 3.7315 and round(p1['a'][1], 2) == 7.31
+assert (round(p1['a'][2], 2), round(p1['a'][3], 2)) == (122.69, 137.31)
+assert round(p1['c'][0], 4) == 2.8777 and round(p1['c'][1], 2) == 4.73
+assert (round(p1['c'][2], 2), round(p1['c'][3], 2)) == (79.27, 88.73)
+assert round(p1['d'][1], 2) == 7.41 and (round(p1['d'][2], 2), round(p1['d'][3], 2)) == (76.59, 91.41)
+assert round(2 * p1['c'][1], 2) == 9.47 and round(2 * p1['d'][1], 2) == 14.82
+assert round(sd.z(0.995) / sd.z(0.95), 2) == 1.57
+# Problem 2: the confidence level of a given half-width, n = 25.
+lev_a = 2 * Phi(1) - 1
+lev_b = 2 * Phi(5 / se) - 1
+print(f'P2: level of +/- 1 SE = {lev_a:.4f}; 5 mm Hg = {5 / se:.3f} SE, level {lev_b:.4f}; '
+      f'Phi(1) = {Phi(1):.4f}, Phi(1.242) = {Phi(1.242):.4f}')
+assert round(lev_a, 3) == 0.683 and round(Phi(1), 4) == 0.8413
+assert round(5 / se, 3) == 1.242 and round(lev_b, 3) == 0.786 and round(Phi(1.242), 4) == 0.8929
+assert round(2 * Phi(5 / 4.025) - 1, 3) == 0.786   # the same with the rounded standard error
+# Problem 3: misses among 100 intervals.
+pm = [math.comb(100, j) * 0.05 ** j * 0.95 ** (100 - j) for j in range(101)]
+print(f'P3: SD {math.sqrt(4.75):.2f}; P(M <= 8) = {sum(pm[:9]):.4f}; P(M >= 9) = {sum(pm[9:]):.4f}; '
+      f'P(M = 5) = {pm[5]:.4f}; mode {int(np.argmax(pm))}')
+assert round(math.sqrt(4.75), 2) == 2.18 and round(sum(pm[:9]), 4) == 0.9369 and round(sum(pm[9:]), 3) == 0.063
+assert round(pm[5], 3) == 0.180 and int(np.argmax(pm)) == 5 and round(1 / sum(pm[9:])) == 16
+# Problem 4: coverage of the all-adult mean by intervals centered on samples of older adults,
+# computed as on the page from the rounded values (136.85, 21.02, 126.36, 7.89), then unrounded.
+sd_old = old.std()
+assert round(sd_old, 2) == 21.02 and round(old.mean(), 2) == 136.85 and round(z95 * se, 2) == 7.89
+se_old = 21.02 / math.sqrt(n)
+lim_lo, lim_hi = round(126.36 - 7.89, 2), round(126.36 + 7.89, 2)
+z_hi = (lim_hi - 136.85) / se_old
+z_lo = (lim_lo - 136.85) / se_old
+approx = Phi(z_hi) - Phi(z_lo)
+exact_in = Phi((mu + z95 * se - old.mean()) / (sd_old / math.sqrt(n))) - Phi((mu - z95 * se - old.mean()) / (sd_old / math.sqrt(n)))
+print(f'P4: older adults SD {sd_old:.2f}, SE {se_old:.3f}; limits {lim_lo} and {lim_hi}; z {z_hi:.3f} and {z_lo:.3f}; '
+      f'Phi {Phi(z_hi):.4f} and {Phi(z_lo):.6f}; normal approximation {approx:.3f} (unrounded inputs {exact_in:.3f}); '
+      f'simulated median {med_old:.3f}')
+assert round(se_old, 3) == 4.204 and (lim_lo, lim_hi) == (118.47, 134.25)
+assert round(z_hi, 3) == -0.618 and round(z_lo, 3) == -4.372
+assert round(approx, 3) == 0.268 and round(exact_in, 3) == 0.268 and round(Phi(z_lo), 6) == 0.000006
+assert round(med_old, 3) == 0.274
+print('reference pass checks passed')

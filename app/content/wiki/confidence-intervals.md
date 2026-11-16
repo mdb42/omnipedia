@@ -6,7 +6,7 @@ type: topic
 course: mth-645
 ---
 
-A sample of 25 adults has a mean systolic blood pressure of 128.9 mm Hg. Another 25 would have given a different number. So how far from the true population mean could 128.9 be? This topic answers that question, and the answer has a name.
+A sample of 25 adults has a mean systolic blood pressure of 128.9 mm Hg. Another 25 would have given a different number. So the single number is not enough: a report also has to say how far from the true population mean 128.9 could be. The statement that does so has a name.
 
 A **confidence interval** is a range computed from a sample, such as 121.0 to 136.8 mm Hg, reported with a confidence level, such as 95%. The level describes how often the method of computing such ranges captures the true value. It is a property of the method, not of any one interval, and most misreadings of intervals come from forgetting that.
 
@@ -20,9 +20,9 @@ Two examples run through all three articles: systolic blood pressures of adults 
 
 ## Articles
 
-- [[confidence-intervals-and-coverage|Confidence Intervals and Coverage]]: what does "95% confidence" promise? The interval for a mean with known standard deviation, derived from the sampling distribution. A hundred intervals, then 300,000, drawn from 5,247 NHANES adults whose mean is known. How to read an interval, what higher confidence costs, and what happens when the sample is not random.
-- [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean: z and t]]: what changes when the standard deviation must be estimated? Why the plain substitution fails for small samples, and Student's repair. The chi-squared and $t$ distributions derived step by step, why the divisor is $n - 1$, and Student's sleep data worked by hand. How the $t$ interval fares for skewed populations.
-- [[one-sided-confidence-bounds-and-sample-size|One-Sided Confidence Bounds and Sample Size]]: what if only one direction matters, and how many observations are enough? Lower and upper bounds, their link to one-sided tests, and why the side must be chosen before the data are seen. Sample size for a target margin of error, the $t$ iteration, and the chance that the finished interval is as narrow as planned.
+- [[confidence-intervals-and-coverage|Confidence Intervals and Coverage]]: establishes what "95% confidence" promises, namely that the method captures the true mean in 95% of samples. The interval for a mean with known standard deviation, derived from the sampling distribution. A hundred intervals, then 300,000, drawn from 5,247 NHANES adults whose mean is known. How to read an interval, what higher confidence costs, and what happens when the sample is not random. Worked problems on the blood pressures of women with diabetes and on the NHANES population.
+- [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean: z and t]]: shows that estimating the standard deviation from the sample changes the critical value from the normal to Student's $t$. Why the plain substitution fails for small samples, and Student's repair. The chi-squared and $t$ distributions defined, with a full proof that the scaled variance of a normal sample is chi-squared and independent of the mean, why the divisor is $n - 1$, and Student's sleep data worked by hand. How the $t$ interval fares for skewed populations. Worked problems on gestational ages, on the smallest samples and on an interval for the standard deviation.
+- [[one-sided-confidence-bounds-and-sample-size|One-Sided Confidence Bounds and Sample Size]]: derives the bounds for questions with only one interesting direction, and the number of observations a target precision needs. Lower and upper bounds, their link to one-sided tests, and why the side must be chosen before the data are seen. Sample size for a target margin of error, the $t$ iteration, and the chance that the finished interval is as narrow as planned. Worked problems on gestational ages and on the sleep trial.
 
 ## Related topics
 
