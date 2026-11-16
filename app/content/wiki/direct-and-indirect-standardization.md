@@ -16,7 +16,7 @@ Maine's crude death rate in 2021 was 49% above Alaska's. But the National Center
 
 Rates are per 100,000; the shares aged 65 and over are from the Census Bureau's estimates for July 1, 2021. By the crude rates, Maine's mortality is 49% above Alaska's and Florida's 77% above Utah's. By the age-adjusted rates, both orders reverse. Alaska's rate is the higher of the first pair, and Florida's is only 2% above Utah's. The two older states, Maine and Florida, had the highest shares aged 65 and over of any state that year. Alaska and Utah were among the lowest.
 
-[[rates-in-public-health|Rates in Public Health]] showed why the crude rates mislead. A crude rate is a weighted average of age-specific rates, with the population's own age distribution as the weights. Death rates rise steeply with age. So an older population has a higher crude rate even if its residents are no more likely to die at any given age. This article develops the two classical remedies, and it is where the course defines them.
+[[crude-rates-and-their-precision|Crude Rates and Their Precision]] showed why the crude rates mislead. A crude rate is a weighted average of age-specific rates, with the population's own age distribution as the weights. Death rates rise steeply with age. So an older population has a higher crude rate even if its residents are no more likely to die at any given age. This article develops the two classical remedies, and it is where the course defines them.
 
 - **Direct standardization**, which produced the adjusted rates in the table, applies each population's age-specific rates to a single standard population.
 - **Indirect standardization** applies one standard set of age-specific rates to each population. It then compares the deaths observed with the deaths that set of rates would produce.
@@ -183,7 +183,7 @@ Two smaller choices also matter.
 
 ## The precision of an adjusted rate
 
-An adjusted rate is built from counts of deaths, so it carries the random variation of [[rates-in-public-health|Rates in Public Health]]. The amount follows from one idea. The DSR is a fixed weighted sum of independent rates, so its variance is the sum of the squared weights times the variances of the rates.
+An adjusted rate is built from counts of deaths, so it carries the random variation of [[crude-rates-and-their-precision|Crude Rates and Their Precision]]. The amount follows from one idea. The DSR is a fixed weighted sum of independent rates, so its variance is the sum of the squared weights times the variances of the rates.
 
 **The formal version.** Treat the deaths $d_i$ in the age groups as independent Poisson counts, with the populations $n_i$ and weights $w_i$ fixed. Then $\operatorname{Var}(r_i) = \operatorname{Var}(d_i)/n_i^2$, estimated by $d_i/n_i^2$. Since the DSR is a fixed linear combination of independent rates,
 
@@ -275,7 +275,7 @@ summing to $E = 17{,}261.9$. Maine recorded $O = 17{,}269$ deaths, so $\text{SMR
 
 $$51.6,\ 9.7,\ 14.7,\ 85.2,\ 205.4,\ 292.6,\ 441.6,\ 1{,}009.6,\ 1{,}429.0,\ 1{,}254.2,\ 1{,}060.8,$$
 
-summing to $E = 5{,}854.3$ against $O = 6{,}208$ observed, so $\text{SMR} = 1.0604$. Maine's mortality was what the national rates predict for a population of its ages; Alaska's was 6% higher. These are the predictions [[rates-in-public-health|Rates in Public Health]] made from the same national rates.
+summing to $E = 5{,}854.3$ against $O = 6{,}208$ observed, so $\text{SMR} = 1.0604$. Maine's mortality was what the national rates predict for a population of its ages; Alaska's was 6% higher. These are the predictions [[crude-rates-and-their-precision|Crude Rates and Their Precision]] made from the same national rates.
 
 | State | Observed | Expected | SMR | Exact 95% interval | ISR | DSR / U.S. DSR |
 |---|---|---|---|---|---|---|
@@ -306,7 +306,7 @@ $$\text{SMR}_L = \frac{G^{-1}_{O}(0.025)}{E}, \qquad \text{SMR}_U = \frac{G^{-1}
 
 On the scale of the SMR itself, $E$ is a constant, so $\operatorname{Var}(\text{SMR}) = \operatorname{Var}(O)/E^2$, estimated by $O/E^2$. The standard error is $\sqrt{O}/E = \text{SMR}/\sqrt{O}$, the relative standard error $1/\sqrt{O}$ of a single count.
 
-A simpler approximation than the exact limits uses $\operatorname{SE}(\log \text{SMR}) = 1/\sqrt{O}$ (Breslow and Day, 1987, equation 2.9), giving $\text{SMR} \times e^{\pm 1.96/\sqrt{O}}$. It is the delta-method result of [[rates-in-public-health|Rates in Public Health]] for the log of a Poisson count: $\log \text{SMR} = \log O - \log E$, with $\operatorname{Var}(\log O) \approx 1/O$. For the states, with thousands of deaths, the two agree to three decimals; for Alaska the log-scale interval is (1.0344, 1.0871). Neither interval for Maine excludes 1. Alaska's, Florida's and Utah's do.
+A simpler approximation than the exact limits uses $\operatorname{SE}(\log \text{SMR}) = 1/\sqrt{O}$ (Breslow and Day, 1987, equation 2.9), giving $\text{SMR} \times e^{\pm 1.96/\sqrt{O}}$. It is the delta-method result of [[crude-rates-and-their-precision|Crude Rates and Their Precision]] for the log of a Poisson count: $\log \text{SMR} = \log O - \log E$, with $\operatorname{Var}(\log O) \approx 1/O$. For the states, with thousands of deaths, the two agree to three decimals; for Alaska the log-scale interval is (1.0344, 1.0871). Neither interval for Maine excludes 1. Alaska's, Florida's and Utah's do.
 
 For small counts they diverge. Suppose an occupational cohort records 12 deaths from some cause where the standard rates predict 7.5. The SMR is 1.60. The exact interval is (0.827, 2.795) and the log-scale interval (0.909, 2.817), with the lower limit too high. Breslow and Day (1987, Example 2.8) find the same weakness in the log-scale lower limit. The exact one-sided probability of 12 or more deaths when 7.5 are expected is 0.0792. Doubling it, the two-sided exact test of $\text{SMR} = 1$ gives $p = 0.158$, consistent with the exact interval's inclusion of 1.
 
