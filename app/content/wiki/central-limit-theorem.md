@@ -1,15 +1,15 @@
 ---
 title: The Central Limit Theorem
-summary: Why sample means are approximately normal whatever the shape of the population, and how far to trust it. The Lindeberg–Lévy theorem stated and read carefully; exact distributions of exponential means; how fast the approximation works, with the skewness of a mean proved to fall as one over root n, and NHANES blood pressure against the far more skewed C-reactive protein; the Berry–Esseen bound; failures under infinite variance (Cauchy, Pareto) and dependence; and a proof sketch by moment generating functions.
+summary: Why sample means are approximately normal whatever the shape of the population, and how far to trust it. The Lindeberg–Lévy theorem stated and read carefully; exact distributions of exponential means; how fast the approximation works, with the skewness of a mean proved to fall as one over root n, and NHANES blood pressure against the far more skewed C-reactive protein; the Berry–Esseen bound; failures under infinite variance (Cauchy, Pareto) and dependence; a proof by moment generating functions for every population that has one, with the general case cited; the weak law of large numbers proved; and Slutsky's theorem, with the case that replaces sigma by s proved. Worked problems on albumin means, exponential means, C-reactive protein and correlated observations.
 tags: statistics, biostatistics, central limit theorem, sampling distribution, normal approximation, Berry–Esseen theorem, moment generating function, Cauchy distribution, heavy tails, C-reactive protein, NHANES
 topic: sampling-distributions
 ---
 
 C-reactive protein (CRP) is made by the liver and is one of the most sensitive, though nonspecific, indicators of inflammation. A high-sensitivity assay for it is used mainly to assess the risk of cardiovascular disease (National Center for Health Statistics, 2020b). Among the 5,146 adults of the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 with a measurement, its distribution is about as far from a bell curve as a medical measurement gets. The median is 1.94 mg/L, the mean 4.17 and the largest value 182.8. The skewness is 7.9, against 1.0 for systolic blood pressure, and the top 1% of adults account for 15.6% of the total. Yet the means of random samples of 400 of these adults have a nearly normal distribution, while the means of samples of 30 are clearly skewed. Why should averaging make such a distribution normal at all, and why does it take so many observations?
 
-The **central limit theorem** answers the first question and, read carefully, the second too. It says that the mean of many independent observations with finite variance has a distribution close to normal, whatever the shape of the population. [[sampling-distribution-of-the-mean|The Sampling Distribution of the Mean]] established the center and spread of a sample mean, $\mu$ and $\sigma/\sqrt{n}$, for any population. This article concerns its shape.
+The **central limit theorem** answers the first question and, read carefully, the second too. It says that the mean of many independent observations with finite variance has a distribution close to normal, whatever the shape of the population. It takes so many observations of CRP because the skewness of a mean falls only in proportion to $1/\sqrt{n}$, and CRP starts from 7.9. [[sampling-distribution-of-the-mean|The Sampling Distribution of the Mean]] established the center and spread of a sample mean, $\mu$ and $\sigma/\sqrt{n}$, for any population. This article concerns its shape.
 
-First we state the theorem and read it closely, because its popular paraphrase is wrong in several ways. Then we watch it work exactly on exponential means, measure how fast it works on blood pressure and CRP, and bound its error. Next we see where it fails: infinite variance and dependence. Finally we prove it with moment generating functions and trace its history.
+First we state the theorem and read it closely, because its popular paraphrase is wrong in several ways. Then we watch it work exactly on exponential means, measure how fast it works on blood pressure and CRP, and bound its error. Next we see where it fails: infinite variance and dependence. Finally we prove it for every population that has a moment generating function, show that the limit survives when $\sigma$ is replaced by its estimate $s$, and trace its history.
 
 ## The theorem
 
@@ -21,7 +21,7 @@ $$\lim_{n \to \infty} P\left(\frac{\bar{X}_n - \mu}{\sigma/\sqrt{n}} \le z\right
 
 where $\Phi$ is the standard normal distribution function.
 
-Multiplying numerator and denominator by $n$ gives the same statement for the sum $S_n = \sum X_i$, standardized as $(S_n - n\mu)/(\sigma\sqrt{n})$. That is the form in which Grinstead and Snell (1997, Theorems 9.4 and 9.6) state it. In practice it is used as an approximation for a fixed, large $n$. In the notation of the course's formula sheet, where the second argument is the standard deviation,
+Multiplying numerator and denominator by $n$ gives the same statement for the sum $S_n = \sum X_i$, standardized as $(S_n - n\mu)/(\sigma\sqrt{n})$. That is the form in which Grinstead and Snell (1997, Theorems 9.4 and 9.6) state it. In practice it is used as an approximation for a fixed, large $n$. In this site's notation, where the second argument is the standard deviation,
 
 $$\bar{X} \approx N\!\left(\mu,\ \frac{\sigma}{\sqrt{n}}\right), \qquad S_n \approx N\!\left(n\mu,\ \sigma\sqrt{n}\right).$$
 
@@ -37,16 +37,16 @@ Nothing is assumed about its shape. It may be skewed, discrete, bimodal or bound
 
 The theorem is often paraphrased as "large samples are normal". That is wrong in several ways at once.
 
-**Check your understanding.** A study collects CRP from 400 adults. Will a histogram of the 400 values be close to a normal curve?
+**Example (a large sample is not a normal sample).** A study collects CRP from 400 adults. A histogram of the 400 values will not be close to a normal curve. A sample of 400 CRP values has the same skewed shape as the population, only more of it. What becomes normal is the distribution of the *mean* over repeated samples. The theorem says nothing about the data themselves.
 
-No. A sample of 400 CRP values has the same skewed shape as the population, only more of it. What becomes normal is the distribution of the *mean* over repeated samples. The theorem says nothing about the data themselves.
+**Example (a common misstatement).** "Sample means follow a normal distribution." They follow it approximately, with an error that the sections below measure. Only for a normal population is the normal distribution of the mean exact, for every $n$.
 
 The other points are subtler.
 
-- **It is about the standardized mean.** The sample mean itself does not approach a normal distribution. It piles up at $\mu$, since its standard deviation $\sigma/\sqrt{n}$ goes to zero (that is the law of large numbers). The theorem describes the shape of the fluctuations around $\mu$ on the scale of $\sigma/\sqrt{n}$.
+- **It is about the standardized mean.** The sample mean itself does not approach a normal distribution. It piles up at $\mu$, since its standard deviation $\sigma/\sqrt{n}$ goes to zero. That is the law of large numbers, stated and proved at the end of this section. The theorem describes the shape of the fluctuations around $\mu$ on the scale of $\sigma/\sqrt{n}$.
 - **It gives no sample size.** A limit says what happens eventually, not when. How large $n$ must be depends on the population, and the next sections measure it.
 - **It is about distribution functions.** The count of successes in $n$ trials, a sum of zeros and ones, never has a density. Its distribution function approaches the normal one, which is why approximating it needs the continuity correction of [[normal-approximation-to-the-binomial|The Normal Approximation to the Binomial]].
-- **It uses the true $\sigma$.** Replacing $\sigma$ by the sample standard deviation $s$ changes the distribution for small samples: that is Student's $t$, in [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean: z and t]]. For large samples $s$ is close to $\sigma$ and the limit is the same, but that is a separate argument.
+- **It uses the true $\sigma$.** Replacing $\sigma$ by the sample standard deviation $s$ changes the distribution for small samples: that is Student's $t$, in [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean: z and t]]. For large samples $s$ is close to $\sigma$ and the limit is the same. That needs a separate argument, Slutsky's theorem, which the section "Replacing sigma by s" below states and, for this case, proves.
 - **It needs finite variance and independence.** Both conditions can fail in practice, and the theorem then fails too, as shown below.
 
 The theorem covers more than means of measurements.
@@ -54,6 +54,28 @@ The theorem covers more than means of measurements.
 - A binomial count is a sum of independent Bernoulli variables, so it is approximately normal for large $n$: the de Moivre–Laplace theorem.
 - A Poisson count with a large mean $\lambda$ is a sum of many independent Poisson counts with small means, so it too is approximately normal, as [[poisson-distribution|The Poisson Distribution]] uses.
 - A sample proportion is a sample mean of zeros and ones.
+
+It does not cover statistics that are not means or sums. A sample median, for example, has a sampling distribution of its own, with a different standard error: 1.11 times that of the mean for samples of 25 blood pressures, as [[sampling-distribution-of-the-mean|The Sampling Distribution of the Mean]] shows. The median is also approximately normal in large samples, but by a different theorem, cited there.
+
+### The law of large numbers
+
+The first point above used the fact that the sample mean settles at $\mu$. Here is the precise statement. A sequence of random variables $W_n$ **converges in probability** to a constant $c$ if, for every $\varepsilon > 0$, $P(\lvert W_n - c\rvert \ge \varepsilon) \to 0$ as $n \to \infty$.
+
+**Theorem (weak law of large numbers).** Let $X_1, X_2, \ldots$ be independent random variables with a common mean $\mu$ and a common finite variance $\sigma^2$. Then $\bar{X}_n$ converges in probability to $\mu$: for every $\varepsilon > 0$,
+
+$$P\big(\lvert \bar{X}_n - \mu\rvert \ge \varepsilon\big) \le \frac{\sigma^2}{n\varepsilon^2} \to 0.$$
+
+The idea: the variance of the mean, $\sigma^2/n$, goes to zero, and a variable with a small variance is rarely far from its mean.
+
+*Proof.* The second half of the idea is **Chebyshev's inequality**: a random variable $W$ with mean $m$ and variance $v$ satisfies $P(\lvert W - m\rvert \ge \varepsilon) \le v/\varepsilon^2$. ([[measures-of-center-and-spread|Measures of Center and Spread]] proves it for a list of values; the proof for a random variable is the same idea.) Let $I$ be the indicator of the event $\lvert W - m\rvert \ge \varepsilon$, equal to 1 when the event occurs and 0 otherwise. Then $(W - m)^2 \ge \varepsilon^2 I$ always: when the event occurs the left side is at least $\varepsilon^2$, and when it does not the right side is 0. The difference $(W - m)^2 - \varepsilon^2 I$ is a variable that is never negative, so its expected value is not negative, and by linearity
+
+$$v = E\big[(W - m)^2\big] \ \ge\ \varepsilon^2 E[I] = \varepsilon^2\,P(\lvert W - m\rvert \ge \varepsilon).$$
+
+Now take $W = \bar{X}_n$, which has mean $\mu$ and variance $\sigma^2/n$ by [[sampling-distribution-of-the-mean|The Sampling Distribution of the Mean]]. $\square$
+
+For the blood pressures, with $\sigma^2 = 405.01$, the bound says that a mean of 400 adults misses $\mu$ by 2 mm Hg or more with probability at most $405.01/(400 \times 4) = 0.253$. The script's samples did so 4.6% of the time (median of 30 seeds, 10,000 samples each), and the normal approximation gives 4.7%. The inequality is crude, since it must hold for every distribution, but it is enough to prove the law.
+
+The law holds under weaker conditions than the proof uses. The mean of independent observations with a common distribution converges to $\mu$ whenever the mean $\mu$ exists, with no assumption on the variance, and it does so in a stronger sense, the strong law of large numbers. Those results are cited, not proved here (Billingsley, 1995, §22).
 
 ## Watching it work: exponential means
 
@@ -65,9 +87,7 @@ The sum of $n$ independent exponential waiting times is the time to the $n$th ev
 
 The table compares the exact distribution with the normal in two ways that matter for inference. One is the largest gap between the two distribution functions over all $z$. The other is the probability in each tail beyond $\pm 1.96$, which the normal puts at 0.025.
 
-**Check your understanding.** The exponential is skewed to the right. At $n = 30$, will the upper tail beyond $+1.96$ hold more or less than 2.5%, and the lower tail?
-
-The upper tail holds more and the lower tail less: 3.4% and 1.4%, as the table shows. A right-skewed population leaves its means with a long right tail and a short left one.
+**Example (which tail is too heavy).** The exponential is skewed to the right. At $n = 30$ the upper tail beyond $+1.96$ holds more than 2.5% and the lower tail less: 3.4% and 1.4%, as the table shows. A right-skewed population leaves its means with a long right tail and a short left one.
 
 | $n$ | Largest gap $\sup_z \lvert F_n(z) - \Phi(z)\rvert$ | $P(Z > 1.96)$ | $P(Z < -1.96)$ | Both tails |
 |---|---|---|---|---|
@@ -103,9 +123,9 @@ $$\frac{n\gamma\sigma^3}{(n\sigma^2)^{3/2}} = \frac{\gamma}{\sqrt{n}}. \qquad \s
 
 The skewness falls, but slowly, and its starting value matters as much as $n$. To bring the skewness of the mean down to 0.2 takes $n = (\gamma/0.2)^2$ observations. Systolic blood pressure, with $\gamma = 1.04$, needs 27. The exponential, with $\gamma = 2$, needs 100.
 
-**Check your understanding.** CRP has skewness 7.89. How many observations bring the skewness of its mean down to 0.2?
+**Example (the sample size CRP needs).** CRP has skewness 7.89. Bringing the skewness of its mean down to 0.2 takes about 1,557 observations: $(\gamma/0.2)^2$ with $\gamma = 7.892$. That is nearly sixty times the 27 that blood pressure needs.
 
-About 1,557: $(\gamma/0.2)^2$ with $\gamma = 7.892$. That is nearly sixty times the 27 that blood pressure needs.
+**Example (a common misstatement).** "A sample of 30 is large enough for the central limit theorem." Guidelines of this kind, such as $n \ge 15$ for roughly symmetric populations, $n \ge 30$ for moderately skewed ones and $n \ge 50$ for highly skewed ones, are reasonable for blood pressure, but no fixed number covers strongly skewed data. The skewness of a mean is $\gamma/\sqrt{n}$, so CRP, with skewness 7.9, has means of 30 more skewed than individual blood pressures. The rule of thumb of 30, which Grinstead and Snell (1997, §9.3) also give for sums, is a starting point. It should be compared with the skewness of the data and with the tail that matters, since one-sided probabilities converge more slowly than two-sided ones.
 
 The script checked the proposition on the two NHANES populations. It drew 10,000 samples with replacement for each of 30 seeds, and recorded the skewness of the 10,000 means and the shares of standardized means beyond $\pm 1.96$ (with the true $\sigma$). Medians over the seeds:
 
@@ -135,31 +155,35 @@ The skewness explains the shape of the error. How large can the error be, for a 
 
 $$\sup_z \left|P\left(\frac{\bar{X}_n - \mu}{\sigma/\sqrt{n}} \le z\right) - \Phi(z)\right| \le \frac{C\rho}{\sigma^3\sqrt{n}}$$
 
-for a universal constant $C$, the same for every distribution. The ratio $\rho/\sigma^3$ is at least 1 and grows with skewness and heavy tails. So the worst error in any probability computed from the normal approximation shrinks like $1/\sqrt{n}$, faster for populations close to normal. The best value of $C$ has been narrowed over decades. Shevtsova (2011) proved $C < 0.4748$, and Esseen (1956) showed that no constant below $(\sqrt{10} + 3)/(6\sqrt{2\pi}) = 0.4097$ can work for every distribution.
+for a universal constant $C$, the same for every distribution. The theorem is cited, not proved here. The ratio $\rho/\sigma^3$ is at least 1 and grows with skewness and heavy tails. That it is at least 1 follows from the Cauchy–Schwarz inequality, $(E[UV])^2 \le E[U^2]\,E[V^2]$, a standard inequality that is not proved here. For the standardized variable $Y = (X - \mu)/\sigma$, taking $U = \lvert Y\rvert$ and $V = 1$ gives $(E\lvert Y\rvert)^2 \le E[Y^2] = 1$, and taking $U = \lvert Y\rvert^{1/2}$ and $V = \lvert Y\rvert^{3/2}$ gives $1 = (E[Y^2])^2 \le E\lvert Y\rvert \cdot E\lvert Y\rvert^3 \le E\lvert Y\rvert^3 = \rho/\sigma^3$. For the two NHANES populations the ratio is 1.868 for blood pressure and 7.960 for CRP. So the worst error in any probability computed from the normal approximation shrinks like $1/\sqrt{n}$, faster for populations close to normal. The best value of $C$ has been narrowed over decades. Shevtsova (2011) proved $C < 0.4748$, and Esseen (1956) showed that no constant below $(\sqrt{10} + 3)/(6\sqrt{2\pi}) = 0.4097$ can work for every distribution.
 
 For the exponential population, $\sigma = 1$ and
 
 $$\rho = \int_0^\infty \lvert x - 1\rvert^3 e^{-x}\,dx = \int_0^1 (1 - x)^3 e^{-x}\,dx + \int_1^\infty (x - 1)^3 e^{-x}\,dx = \Big(\frac{6}{e} - 2\Big) + \frac{6}{e} = \frac{12}{e} - 2 = 2.4146.$$
 
-The second integral is $e^{-1}\int_0^\infty u^3 e^{-u}\,du = 6/e$ after substituting $u = x - 1$, and the first follows by integrating by parts three times. The bound $0.4748 \times 2.4146/\sqrt{n}$ is 0.2093 at $n = 30$ and 0.1146 at $n = 100$, against exact gaps of 0.0243 and 0.0133.
+The second integral is $e^{-1}\int_0^\infty u^3 e^{-u}\,du = 6/e$ after substituting $u = x - 1$, since $\int_0^\infty u^3 e^{-u}\,du = 3! = 6$. For the first, substitute $u = 1 - x$, which turns it into $e^{-1}\int_0^1 u^3 e^{u}\,du$. Integrating by parts three times gives the antiderivative $e^u(u^3 - 3u^2 + 6u - 6)$, as differentiating it confirms: the derivative is $e^u(u^3 - 3u^2 + 6u - 6) + e^u(3u^2 - 6u + 6) = u^3e^u$. So
+
+$$\int_0^1 (1 - x)^3 e^{-x}\,dx = e^{-1}\Big[e^u(u^3 - 3u^2 + 6u - 6)\Big]_0^1 = e^{-1}\big(-2e + 6\big) = \frac{6}{e} - 2.$$
+
+**Example (a common misstatement).** "The Berry–Esseen bound is $C\rho/(\sigma^3\sqrt{n})$ with $\rho$ the third absolute moment." The precise statement has $\rho$ the third absolute *central* moment, $E[\lvert X - \mu\rvert^3]$, and bounds the largest difference between the two distribution functions over all $z$. For the exponential the uncentered moment $E[X^3] = 6$ would put 6 where the bound has 2.4146.
+
+The bound $0.4748 \times 2.4146/\sqrt{n}$ is 0.2093 at $n = 30$ and 0.1146 at $n = 100$, against exact gaps of 0.0243 and 0.0133.
 
 {{figure: berry-esseen.svg | The largest gap between the distribution function of the standardized exponential mean and the normal one, computed exactly (blue), and the Berry–Esseen bound (orange), on logarithmic axes. Notice that both fall with slope -1/2, like 1/root n, and that from n = 2 on the bound sits about 8.6 times above the actual gap.}}
 
 The bound is a guarantee, not an estimate. For this population it overstates the error by a factor of about 8.6 at every $n$ from 2 on, while getting the rate exactly right. Its value is that it holds for every population with the stated moments, with no simulation. It makes precise the informal statement that skewed and heavy-tailed populations need larger samples. It also shows that the guarantee can be weak where it matters. An error of 0.01 in a distribution function is small for a probability near one half and large for a tail probability of 0.025.
 
-Every result so far assumed the theorem's hypotheses. What happens when they fail?
+Every result so far assumed the theorem's hypotheses. The next section shows what happens when they do not hold.
 
 ## Where it fails
 
 ### Infinite variance
 
-The theorem assumes a finite variance, and the assumption is not a technicality. The **Cauchy distribution**, with density $1/(\pi(1 + x^2))$, is symmetric about 0 but so heavy-tailed that it has no mean at all.
+The theorem assumes a finite variance, and the assumption is not a technicality. The **Cauchy distribution**, with density $1/(\pi(1 + x^2))$, is symmetric about 0 but so heavy-tailed that it has no mean at all: the integral $\int_0^\infty x/(\pi(1 + x^2))\,dx = \big[\ln(1 + x^2)/(2\pi)\big]_0^\infty$ is infinite.
 
-**Check your understanding.** Does the mean of 1,000 Cauchy observations locate the center, 0, better than a single observation does?
+**Example (averaging Cauchy observations).** The mean of 1,000 Cauchy observations locates the center, 0, no better than a single observation does. The average of $n$ independent Cauchy variables has exactly the same Cauchy distribution as a single one, for every $n$. That fact is cited (Grinstead and Snell, 1997, §10.3, prove it with characteristic functions). Averaging does not help at all.
 
-No. The average of $n$ independent Cauchy variables has exactly the same Cauchy distribution as a single one, for every $n$ (Grinstead and Snell, 1997, §10.3, prove it with characteristic functions). Averaging does not help at all.
-
-Between the two extremes are distributions with a finite mean and infinite variance. The **Pareto distribution** with shape 1.5 and minimum 1 has density $1.5\,x^{-2.5}$ for $x \ge 1$ and mean 3. The law of large numbers holds, and sample means do settle at 3. But the variance is infinite, and the sample means fluctuate around 3 on a scale that shrinks only like $n^{-1/3}$, not $n^{-1/2}$. Their limiting distribution is skewed and not normal: one of the stable distributions of the generalized central limit theorem (Gnedenko and Kolmogorov, 1954).
+Between the two extremes are distributions with a finite mean and infinite variance. The **Pareto distribution** with shape 1.5 and minimum 1 has density $1.5\,x^{-2.5}$ for $x \ge 1$. Its mean is $\int_1^\infty x \cdot 1.5\,x^{-2.5}\,dx = 1.5\big[-2x^{-1/2}\big]_1^\infty = 3$, and its second moment $\int_1^\infty 1.5\,x^{-1/2}\,dx$ is infinite. The law of large numbers holds, in the version that needs only a finite mean, and sample means do settle at 3. But the variance is infinite, and the sample means fluctuate around 3 on a scale that shrinks only like $n^{-1/3}$, not $n^{-1/2}$. Their limiting distribution is skewed and not normal: one of the stable distributions of the generalized central limit theorem. The rate and the limit are cited, not derived here (Gnedenko and Kolmogorov, 1954).
 
 The script measured the interquartile range of the sample mean, which exists even when the variance does not, for 2,000 samples of each size and 30 seeds:
 
@@ -174,20 +198,24 @@ The script measured the interquartile range of the sample mean, which exists eve
 
 - For the exponential, the range falls by 3.15 and 3.16 per tenfold increase in $n$ beyond $n = 10$: the $\sqrt{10} = 3.162$ the theorem predicts.
 - For the Pareto, it falls by 1.69 and then 1.92, approaching the $10^{1/3} = 2.154$ of its stable limit only slowly.
-- For the Cauchy, it stays at 2, the distance between the quartiles $-1$ and $1$ of the standard Cauchy distribution. Half of all sample means lie beyond $\pm 1$ whatever $n$ is.
+- For the Cauchy, it stays at 2, the distance between the quartiles $-1$ and $1$ of the standard Cauchy distribution. (Its distribution function is $\tfrac12 + \arctan(x)/\pi$, which is $\tfrac34$ at $x = 1$.) Half of all sample means lie beyond $\pm 1$ whatever $n$ is.
 
 Data with infinite variance are not only a mathematical curiosity. Vilfredo Pareto proposed his distribution to describe incomes. Quantities with a few enormous values, such as costs and insurance claims, are sometimes modeled with tails this heavy, and a moderate sample cannot check the shape of such a tail. Any variable measured in a finite population has a finite variance, CRP included, so the theorem does apply to it in the end. But a variance dominated by a handful of values behaves, for samples of ordinary size, much like an infinite one.
 
 ### Dependence
 
-The theorem's other condition is independence. Many sequences of dependent observations still have approximately normal means, but the standard error is no longer $\sigma/\sqrt{n}$.
+The theorem's other condition is independence. Dependence need not destroy approximate normality: central limit theorems exist for sequences whose dependence dies away with distance (Billingsley, 1995, §27, proves one). But the standard error is no longer $\sigma/\sqrt{n}$.
 
-Take a sequence in which each observation is correlated 0.5 with the one before it: a first-order autoregressive process, with correlation $0.5^k$ between observations $k$ apart. For observations with standard deviation 1, the script found the standard deviation of the mean of 25 to be 0.3364 (exact value 0.3370). The independent formula gives $1/\sqrt{25} = 0.2$, so the true value is 1.685 times larger. For $n = 100$ the ratio is 1.720, approaching the large-sample value $\sqrt{(1 + 0.5)/(1 - 0.5)} = \sqrt{3} = 1.732$. An interval built with $\sigma/\sqrt{n}$ would be far too narrow. [[linear-regression-assumptions|Linear Regression Assumptions]] measures the same failure for correlated regression errors.
+Take a sequence in which each observation is correlated 0.5 with the one before it: a first-order autoregressive process, with correlation $r^k$ between observations $k$ apart, where $r = 0.5$. For observations with standard deviation 1, the script found the standard deviation of the mean of 25 to be 0.3364 (exact value 0.3370). The exact value comes from the formula for the variance of a sum with its covariances ([[binomial-distribution|The Binomial Distribution]]). Each observation has variance 1, observations $k$ apart have covariance $r^k$, and there are $2(n - k)$ ordered pairs of positions $k$ apart, so
+
+$$\operatorname{Var}(\bar{X}) = \frac{1}{n^2}\Big[n + 2\sum_{k=1}^{n-1}(n - k)\,r^k\Big].$$
+
+For $n = 25$ and $r = 0.5$ the bracket is 71.0000, the variance $71/625 = 0.1136$ and its square root 0.3370. The independent formula gives $1/\sqrt{25} = 0.2$, so the true value is 1.685 times larger. For $n = 100$ the ratio is 1.720, approaching the large-sample value $\sqrt{(1 + 0.5)/(1 - 0.5)} = \sqrt{3} = 1.732$. That limit follows from the formula: $n\operatorname{Var}(\bar{X}) = 1 + 2\sum_{k=1}^{n-1}(1 - k/n)\,r^k$, and as $n$ grows the sum tends to the geometric series $\sum_{k \ge 1} r^k = r/(1 - r)$, because the part removed, $\frac{1}{n}\sum_{k} k\,r^k$, is at most $\frac{1}{n}\cdot\frac{r}{(1 - r)^2}$ and so tends to 0. Hence $n\operatorname{Var}(\bar{X}) \to 1 + 2r/(1 - r) = (1 + r)/(1 - r)$, which is 3 for $r = 0.5$. An interval built with $\sigma/\sqrt{n}$ would be far too narrow. [[linear-regression-assumptions|Linear Regression Assumptions]] measures the same failure for correlated regression errors.
 
 Dependence can also stop the theorem altogether. Suppose every observation in a sample shares one common component: $X_i = W + E_i$. Here $W$ is a single exponential variable (minus its mean of 1) shared by the whole sample, and the $E_i$ are independent standard normal errors. This is the situation when every measurement in a study is made with one miscalibrated instrument whose offset is itself random. Then $\bar{X} = W + \bar{E}$, and however large $n$ is, the shared $W$ never averages out.
 
-- The variance of the mean is $1 + 1/n$, which tends to 1, not 0.
-- Its skewness, $2/(1 + 1/n)^{3/2}$, rises toward the skewness 2 of $W$ instead of falling to 0. The script found 0.691, 1.700, 1.948 and 1.982 for $n$ = 1, 10, 100 and 1,000, against theoretical values 0.707, 1.734, 1.970 and 1.997.
+- The variance of the mean is $1 + 1/n$, which tends to 1, not 0. It is the sum of the variance 1 of $W$ and the variance $1/n$ of $\bar{E}$, since the two are independent.
+- Its skewness, $2/(1 + 1/n)^{3/2}$, rises toward the skewness 2 of $W$ instead of falling to 0. The third central moment of a sum of two independent variables is the sum of their third central moments, by the cube expansion in the proof of the proposition above. That of $W$ is $2 \times 1^3 = 2$, and that of $\bar{E}$ is 0, since a mean of normal variables is normal and so symmetric. Dividing 2 by the variance to the power $3/2$ gives the formula. The script found 0.691, 1.700, 1.948 and 1.982 for $n$ = 1, 10, 100 and 1,000, against theoretical values 0.707, 1.734, 1.970 and 1.997.
 
 Clustered data are the realistic middle ground. There, correlation within clusters inflates the standard error by the design effect of [[binomial-distribution|The Binomial Distribution]].
 
@@ -195,17 +223,21 @@ Clustered data are the realistic middle ground. There, correlation within cluste
 
 The identical-distribution assumption, by contrast, can be relaxed a great deal. Lindeberg (1922) gave a condition under which sums of independent variables with different distributions are still asymptotically normal. Feller showed that the condition is also necessary when no single term is a large share of the total variance (Grinstead and Snell, 1997, §9.2). Roughly, the theorem holds as long as no single observation dominates the sum. That is why it applies to sums of contributions of different sizes, such as a patient's total exposure from many sources, provided none of them is overwhelming.
 
-We have seen what the theorem claims, how fast it works and where it fails. Why is it true?
+We have seen what the theorem claims, how fast it works and where it fails. The next section shows why it is true.
 
-## Why it is true: a proof sketch
+## Why it is true: a proof for populations with a moment generating function
 
-A full proof of the Lindeberg–Lévy theorem uses characteristic functions and a continuity theorem from analysis. The argument below, the one Grinstead and Snell (1997, §10.3) give, uses moment generating functions instead. It is complete except for one cited theorem, at the price of an extra assumption.
+The proof of the Lindeberg–Lévy theorem in full generality uses characteristic functions and a continuity theorem from analysis (Billingsley, 1995, Theorem 27.1). The argument below, the one Grinstead and Snell (1997, §10.3) give, uses moment generating functions instead. It is a complete proof under one extra assumption, with one theorem cited. To be exact about what is done:
+
+- **Assumed**, beyond the hypotheses of the theorem: the population has a moment generating function that is finite near 0, as defined in the next paragraph.
+- **Proved**: the full conclusion of the theorem, $P(Z_n \le z) \to \Phi(z)$ for every $z$, for every such population.
+- **Cited, not proved**: the continuity theorem for moment generating functions (Curtiss, 1942), stated below. Every other step is derived here.
 
 Here is the plan in one sentence. The moment generating function of the standardized mean is the $n$th power of one observation's, evaluated at $t/\sqrt{n}$, and expanding it near zero shows that the power tends to $e^{t^2/2}$, the normal's.
 
-**The extra assumption.** The **moment generating function** of a random variable $Y$ is $M_Y(t) = E[e^{tY}]$. Assume it is finite for all $t$ in some interval $(-h, h)$ around 0. This is stronger than a finite variance. It implies that all moments of $Y$ are finite, and it fails for some distributions whose variance is finite, such as the lognormal. It holds for the exponential (for $t < 1$), the normal, and every bounded variable, including any finite population.
+**The extra assumption.** The **moment generating function** of a random variable $X$ is $M_X(t) = E[e^{tX}]$. Assume it is finite for all $t$ in some interval $(-h, h)$ around 0. This is stronger than a finite variance. It implies that all moments of $X$ are finite, and it fails for some distributions whose variance is finite, such as the lognormal. It holds for the exponential (for $t < 1$), the normal, and every bounded variable, including any finite population.
 
-**Two facts taken from analysis.** First, a moment generating function that is finite near 0 determines the distribution. Second, the **continuity theorem** (Curtiss, 1942): if $M_{Z_n}(t) \to M_Z(t)$ for every $t$ in an interval around 0, and $M_Z$ is finite there, then $P(Z_n \le z) \to P(Z \le z)$ at every $z$ where the distribution function of $Z$ is continuous. For a normal limit that is every $z$. The rest is elementary.
+**The cited theorem.** The **continuity theorem** (Curtiss, 1942): if $M_{Z_n}(t) \to M_Z(t)$ for every $t$ in an interval around 0, and $M_Z$ is finite there, then $P(Z_n \le z) \to P(Z \le z)$ at every $z$ where the distribution function of $Z$ is continuous. For a normal limit that is every $z$. The theorem contains the fact that a moment generating function that is finite near 0 determines the distribution, since otherwise the limit could not be identified from $M_Z$. The rest is elementary.
 
 **Step 1: the target.** For a standard normal $Z$, completing the square in the exponent,
 
@@ -217,19 +249,35 @@ because the last integrand is the normal density with mean $t$, which integrates
 
 $$Z_n = \frac{\bar{X} - \mu}{\sigma/\sqrt{n}} = \frac{1}{\sqrt{n}}\sum_{i=1}^n Y_i.$$
 
-For independent variables the expected value of a product of functions of them factors, so
+The standardized observation has a moment generating function too: $M_Y(t) = E[e^{t(X - \mu)/\sigma}] = e^{-\mu t/\sigma}M_X(t/\sigma)$, which is finite for $\lvert t\rvert < h\sigma$. For independent variables the expected value of a product of functions of them factors, so
 
 $$M_{Z_n}(t) = E\Big[\prod_{i=1}^n e^{tY_i/\sqrt{n}}\Big] = \prod_{i=1}^n E\big[e^{tY_i/\sqrt{n}}\big] = \Big[M_Y\Big(\frac{t}{\sqrt{n}}\Big)\Big]^n.$$
 
-**Step 3: expand near zero.** A moment generating function that is finite near 0 has derivatives of all orders there, with $M_Y(0) = 1$, $M_Y'(0) = E[Y] = 0$ and $M_Y''(0) = E[Y^2] = 1$. By Taylor's theorem,
+(For discrete variables the product rule is the computation of $E[XY]$ in [[binomial-distribution|The Binomial Distribution]] with $n$ factors in place of two: the joint probabilities of $n$ independent variables are products, so the $n$-fold sum of $\prod g_i(x_i)\prod P(X_i = x_i)$ splits into the product of $n$ single sums. For continuous variables it is the rule cited in [[normal-distribution|The Normal Distribution]].) The right side is finite whenever $\lvert t\rvert/\sqrt{n} < h\sigma$, so for every $n$ on the interval $\lvert t\rvert < h\sigma$.
+
+**Step 3: expand near zero.** The claim is that
 
 $$M_Y(s) = 1 + \frac{s^2}{2} + r(s), \qquad \frac{r(s)}{s^2} \to 0 \text{ as } s \to 0.$$
+
+Taylor's theorem for the exponential function, with the remainder in Lagrange's form, gives for every real $x$
+
+$$e^x = 1 + x + \frac{x^2}{2} + R(x), \qquad \lvert R(x)\rvert \le \frac{\lvert x\rvert^3 e^{\lvert x\rvert}}{6}.$$
+
+Put $x = sY$ and take expected values. Since $E[Y] = 0$ and $E[Y^2] = 1$, linearity gives $M_Y(s) = 1 + s^2/2 + r(s)$ with $r(s) = E[R(sY)]$, and
+
+$$\lvert r(s)\rvert \le \frac{\lvert s\rvert^3}{6}\,E\big[\lvert Y\rvert^3 e^{\lvert sY\rvert}\big].$$
+
+It remains to bound the last expected value by a constant. Fix $c$ with $0 < c < h\sigma$. The function $y^3e^{-cy/2}$ is bounded on $y \ge 0$, say by $K$, so $\lvert Y\rvert^3 \le Ke^{c\lvert Y\rvert/2}$. For $\lvert s\rvert \le c/2$,
+
+$$\lvert Y\rvert^3 e^{\lvert sY\rvert} \le Ke^{c\lvert Y\rvert/2}\,e^{c\lvert Y\rvert/2} = Ke^{c\lvert Y\rvert} \le K\big(e^{cY} + e^{-cY}\big),$$
+
+and the expected value of the right side is $K\big(M_Y(c) + M_Y(-c)\big)$, finite by the assumption. Call it $B$. Then $\lvert r(s)\rvert \le B\lvert s\rvert^3/6$ for $\lvert s\rvert \le c/2$, so $\lvert r(s)\rvert/s^2 \le B\lvert s\rvert/6 \to 0$. This bound is where the extra assumption does its work.
 
 **Step 4: take the limit.** Fix $t$ and let $a_n = t^2/(2n) + r(t/\sqrt{n})$, so that $M_{Z_n}(t) = (1 + a_n)^n$. Then $a_n \to 0$, and
 
 $$n\,a_n = \frac{t^2}{2} + t^2\,\frac{r(t/\sqrt{n})}{(t/\sqrt{n})^2} \to \frac{t^2}{2}$$
 
-(for $t = 0$ everything equals 1 trivially). Since $\ln(1 + a)/a \to 1$ as $a \to 0$,
+(for $t = 0$ everything equals 1 trivially). For $t \ne 0$ the limit $t^2/2$ is positive, so $a_n$ is positive, and in particular not zero, for all large $n$. Since $\ln(1 + a)/a \to 1$ as $a \to 0$,
 
 $$\ln M_{Z_n}(t) = n\ln(1 + a_n) = n a_n \cdot \frac{\ln(1 + a_n)}{a_n} \to \frac{t^2}{2},$$
 
@@ -237,9 +285,76 @@ so $M_{Z_n}(t) \to e^{t^2/2} = M_Z(t)$. By the continuity theorem, $P(Z_n \le z)
 
 **Where each hypothesis enters.** Independence is used once, in Step 2. Without it the generating function of the sum does not factor, and the shared-component example shows that the conclusion can fail. The finite variance fixes the $s^2/2$ term in Step 3, the only term that survives the limit. Every feature of the population beyond its mean and variance is in the remainder $r$, which vanishes. That is the precise sense in which the normal limit forgets the shape of the population.
 
-**A check on the exponential.** Here $Y = X - 1$ has $M_Y(t) = e^{-t}/(1 - t)$. At $t = 0.5$, the values of $[M_Y(0.5/\sqrt{n})]^n$ for $n$ = 1, 10, 100, 1,000 and 10,000 are 1.2131, 1.1502, 1.1381, 1.1347 and 1.1336, approaching $e^{0.125} = 1.1331$.
+**The exponential as a test case.** The exponential with mean 1 has $M_X(t) = \int_0^\infty e^{tx}e^{-x}\,dx = 1/(1 - t)$ for $t < 1$, so $Y = X - 1$ has $M_Y(t) = e^{-t}/(1 - t)$. At $t = 0.5$, the values of $[M_Y(0.5/\sqrt{n})]^n$ for $n$ = 1, 10, 100, 1,000 and 10,000 are 1.2131, 1.1502, 1.1381, 1.1347 and 1.1336, approaching $e^{0.125} = 1.1331$.
 
-**Dropping the extra assumption.** Replace $e^{tY}$ by $e^{itY}$, with $i = \sqrt{-1}$. The resulting **characteristic function** exists for every distribution, because $\lvert e^{itY}\rvert = 1$. The same four steps go through with Lévy's continuity theorem in place of Curtiss's, and the Taylor expansion in Step 3 then needs only a finite second moment. The Cauchy distribution shows what happens without one. Its characteristic function is $e^{-\lvert t\rvert}$, which has no quadratic term at 0, and the characteristic function of the mean of $n$ Cauchy variables is $(e^{-\lvert t\rvert/n})^n = e^{-\lvert t\rvert}$ again (Grinstead and Snell, 1997, §10.3).
+**Dropping the extra assumption.** This paragraph describes the general proof and does not give it; the proof is in Billingsley (1995, Theorem 27.1). Replace $e^{tY}$ by $e^{itY}$, with $i = \sqrt{-1}$. The resulting **characteristic function** exists for every distribution, because $\lvert e^{itY}\rvert = 1$. The general proof follows the same four steps, with Lévy's continuity theorem in place of Curtiss's and a Taylor expansion in Step 3 that needs only a finite second moment. The Cauchy distribution shows what happens without one. Its characteristic function is $e^{-\lvert t\rvert}$, which has no quadratic term at 0, and the characteristic function of the mean of $n$ Cauchy variables is $(e^{-\lvert t\rvert/n})^n = e^{-\lvert t\rvert}$ again (Grinstead and Snell, 1997, §10.3).
+
+## Replacing sigma by s: Slutsky's theorem
+
+The theorem standardizes the mean with the true $\sigma$. In practice $\sigma$ is unknown, and the statistic actually computed is
+
+$$T_n = \frac{\bar{X}_n - \mu}{s_n/\sqrt{n}} = Z_n \cdot \frac{\sigma}{s_n},$$
+
+where $s_n$ is the sample standard deviation and $Z_n$ the standardized mean of the theorem. For small samples its distribution is not normal: for a normal population it is Student's $t$ ([[confidence-intervals-for-a-mean|Confidence Intervals for a Mean: z and t]]). For large samples it has the same normal limit as $Z_n$. The reason is that the factor $\sigma/s_n$ settles at 1, and a factor that settles at 1 does not change a limit in distribution. The second half of that sentence is a theorem.
+
+**Theorem (Slutsky).** Let $Z_n$ be random variables whose distribution functions converge to that of $Z$ at every point where the latter is continuous, and let $A_n$ and $B_n$ be random variables that converge in probability to constants $a$ and $b$. Then the distribution function of $A_nZ_n + B_n$ converges to that of $aZ + b$ at every point where the latter is continuous.
+
+The general theorem is cited, not proved here: van der Vaart (1998, Lemma 2.8) proves the statements for a product and for a sum that combine to give it. What this article needs is the case $a = 1$, $b = 0$ with a normal limit, and that case is proved here in full, in three parts.
+
+**Proposition 1 (a factor that settles at 1).** Let $Z_n$ be random variables with $P(Z_n \le z) \to \Phi(z)$ for every $z$, and let $R_n$ be positive random variables that converge in probability to 1. Then $P(R_nZ_n \le z) \to \Phi(z)$ for every $z$.
+
+The idea: when $R_n$ is within $\varepsilon$ of 1, the event $R_nZ_n \le z$ is caught between two events about $Z_n$ alone, with cut-offs close to $z$, and $\Phi$ is continuous.
+
+*Proof.* Fix $z$ and $\varepsilon$ with $0 < \varepsilon < 1$. Let $a$ be the smaller and $b$ the larger of the two numbers $z/(1 + \varepsilon)$ and $z/(1 - \varepsilon)$. Let $G_n$ be the event $\lvert R_n - 1\rvert \le \varepsilon$. On $G_n$, $R_n$ lies between $1 - \varepsilon$ and $1 + \varepsilon$, so $z/R_n$ lies between $a$ and $b$. Since $R_n > 0$, the event $R_nZ_n \le z$ is the event $Z_n \le z/R_n$. So on $G_n$,
+
+$$Z_n \le a \quad\Longrightarrow\quad R_nZ_n \le z \quad\Longrightarrow\quad Z_n \le b.$$
+
+The first implication says that the event $\{Z_n \le a\}$, apart from outcomes outside $G_n$, is contained in $\{R_nZ_n \le z\}$. The second says that $\{R_nZ_n \le z\}$, apart from outcomes outside $G_n$, is contained in $\{Z_n \le b\}$. Writing $q_n = P(\lvert R_n - 1\rvert > \varepsilon)$ for the probability of the outcomes outside $G_n$,
+
+$$P(Z_n \le a) - q_n \ \le\ P(R_nZ_n \le z) \ \le\ P(Z_n \le b) + q_n.$$
+
+As $n \to \infty$, $q_n \to 0$ because $R_n$ converges in probability to 1, and $P(Z_n \le a) \to \Phi(a)$ and $P(Z_n \le b) \to \Phi(b)$ by hypothesis. Now let $\eta > 0$. Because $\Phi$ is continuous and $a$ and $b$ both tend to $z$ as $\varepsilon \to 0$, we can choose $\varepsilon$ so small that $\Phi(a) > \Phi(z) - \eta$ and $\Phi(b) < \Phi(z) + \eta$. With that $\varepsilon$, the displayed inequality shows that for all large $n$
+
+$$\Phi(z) - 2\eta \ <\ P(R_nZ_n \le z) \ <\ \Phi(z) + 2\eta.$$
+
+Since $\eta$ was arbitrary, $P(R_nZ_n \le z) \to \Phi(z)$. $\square$
+
+**Proposition 2 (the sample standard deviation settles at sigma).** Let $X_1, X_2, \ldots$ be independent with a common distribution that has mean $\mu$, variance $\sigma^2 > 0$ and a finite fourth moment $E[(X - \mu)^4]$. Then $s_n^2/\sigma^2$ converges in probability to 1, and so does $\sigma/s_n$.
+
+The idea: $s_n^2$ is, up to a factor $n/(n - 1)$ and a small correction, the mean of the independent variables $(X_i - \mu)^2$, whose mean is $\sigma^2$, and the law of large numbers applies to that mean.
+
+*Proof.* Write $V_n = \frac{1}{n}\sum_{i=1}^n (X_i - \mu)^2$. Expanding $(X_i - \bar{X}_n)^2 = \big((X_i - \mu) - (\bar{X}_n - \mu)\big)^2$ and summing over $i$, the cross term is $-2(\bar{X}_n - \mu)\sum(X_i - \mu) = -2n(\bar{X}_n - \mu)^2$, so
+
+$$(n - 1)s_n^2 = \sum_{i=1}^n (X_i - \bar{X}_n)^2 = nV_n - n(\bar{X}_n - \mu)^2, \qquad s_n^2 = \frac{n}{n - 1}\Big(V_n - (\bar{X}_n - \mu)^2\Big).$$
+
+The variables $(X_i - \mu)^2$ are independent, with mean $\sigma^2$ and variance $E[(X - \mu)^4] - \sigma^4$, finite by assumption. So the weak law of large numbers proved above applies to their mean: $V_n$ converges in probability to $\sigma^2$. It also applies to $\bar{X}_n$ itself. Now fix $\delta$ with $0 < \delta < 1$, and suppose that three things hold:
+
+$$\lvert V_n - \sigma^2\rvert \le \frac{\delta\sigma^2}{3}, \qquad (\bar{X}_n - \mu)^2 \le \frac{\delta\sigma^2}{3}, \qquad \frac{n}{n - 1} \le 1 + \frac{\delta}{3}.$$
+
+Then $V_n - (\bar{X}_n - \mu)^2$ lies between $\sigma^2(1 - 2\delta/3)$ and $\sigma^2(1 + \delta/3)$, and multiplying by $n/(n-1)$, which is between 1 and $1 + \delta/3$,
+
+$$1 - \delta \ \le\ 1 - \frac{2\delta}{3} \ \le\ \frac{s_n^2}{\sigma^2} \ \le\ \Big(1 + \frac{\delta}{3}\Big)^2 = 1 + \frac{2\delta}{3} + \frac{\delta^2}{9} \ \le\ 1 + \delta.$$
+
+The third condition holds for all large $n$. The first fails with a probability that tends to 0, by the law for $V_n$. The second fails exactly when $\lvert\bar{X}_n - \mu\rvert > \sigma\sqrt{\delta/3}$, also with a probability that tends to 0. So $P(\lvert s_n^2/\sigma^2 - 1\rvert > \delta) \to 0$, which is the first claim.
+
+For the second, $\sigma/s_n = (s_n^2/\sigma^2)^{-1/2}$, and the function $u \mapsto u^{-1/2}$ is continuous at $u = 1$. So for every $\varepsilon > 0$ there is a $\delta$ between 0 and 1 such that $\lvert u - 1\rvert \le \delta$ implies $\lvert u^{-1/2} - 1\rvert \le \varepsilon$. Then $P(\lvert \sigma/s_n - 1\rvert > \varepsilon) \le P(\lvert s_n^2/\sigma^2 - 1\rvert > \delta) \to 0$. (When $\lvert s_n^2/\sigma^2 - 1\rvert \le \delta < 1$, $s_n$ is positive, so the ratio is defined; on the remaining outcomes, whose probability tends to 0, set it equal to 1.) $\square$
+
+**Corollary (the central limit theorem with s).** Under the hypotheses of Proposition 2, and whenever the central limit theorem holds for $Z_n$,
+
+$$\lim_{n \to \infty} P\left(\frac{\bar{X}_n - \mu}{s_n/\sqrt{n}} \le z\right) = \Phi(z) \quad \text{for every } z.$$
+
+*Proof.* $T_n = R_nZ_n$ with $R_n = \sigma/s_n$. The central limit theorem gives $P(Z_n \le z) \to \Phi(z)$, Proposition 2 gives $R_n \to 1$ in probability, and Proposition 1 gives the conclusion. $\square$
+
+**What is proved and what is cited.** The corollary is proved here for every population with a moment generating function finite near 0, since such a population has moments of every order (each power $\lvert y\rvert^k$ is bounded by a multiple of $e^{c\lvert y\rvert}$, as $\lvert y\rvert^3$ was in Step 3), so both the proof of the central limit theorem above and Proposition 2 apply. That covers every finite population, the two NHANES populations among them. For a population with only a finite variance the corollary is still true, by citation at two points: the central limit theorem itself (Billingsley, 1995, Theorem 27.1), and the law of large numbers for $V_n$ without a finite fourth moment (Billingsley, 1995, §22). Proposition 1 needs no change.
+
+**The blood pressures as a test case.** The limit is the same with $s$ as with $\sigma$, but the approach to it differs. The script drew 10,000 samples from the blood pressures for each of 30 seeds and standardized each mean both ways (medians over the seeds):
+
+| $n$ | With $\sigma$: above $+1.96$ | below $-1.96$ | With $s$: above $+1.96$ | below $-1.96$ | Both tails with $s$ |
+|---|---|---|---|---|---|
+| 30 | 0.0299 | 0.0195 | 0.0161 | 0.0496 | 0.0657 |
+| 400 | 0.0263 | 0.0232 | 0.0211 | 0.0296 | 0.0507 |
+
+At $n = 400$ the two-sided probability with $s$ is 5.07%, close to the limit of 5%. At $n = 30$ it is 6.57%, and the heavier tail has changed sides: with $\sigma$ the upper tail is too heavy, with $s$ the lower. That reversal is an observation from this experiment, not a result proved here. A reason consistent with it is that in a right-skewed population a sample with a low mean tends to have missed the large values, so its $s$ is small as well, which pushes $T_n$ further below zero. In samples of 30, $s$ was more than 10% away from $\sigma$ in 57% of samples; in samples of 400, in 3.6%.
 
 ## A short history
 
@@ -247,21 +362,64 @@ The theorem grew out of the binomial distribution, and its conditions were sharp
 
 - Abraham de Moivre approximated binomial probabilities by the normal curve in the 1730s, using what is now called Stirling's formula for factorials (Grinstead and Snell, 1997, §9.1).
 - Pierre-Simon Laplace extended the approximation to other probabilities of success and to sums of other kinds of errors in the early nineteenth century (Fischer, 2011).
-- Aleksandr Lyapunov proved the theorem for independent variables with different distributions under a condition on their third moments, using characteristic functions.
+- Aleksandr Lyapunov proved the theorem for independent variables with different distributions under a condition on their third moments, using characteristic functions (Fischer, 2011).
 - Jarl Waldemar Lindeberg (1922) found the weaker condition that bears his name, which covers the identically distributed case with finite variance.
 - Paul Lévy (1925) developed the characteristic function method into the form used in modern proofs, and the identically distributed theorem is named after both men.
 - William Feller showed that Lindeberg's condition cannot be weakened when no term dominates (Fischer, 2011; Grinstead and Snell, 1997, §9.2).
 
 The name is George Pólya's. His 1920 paper called it the "central" limit theorem, for its central place in probability theory (Pólya, 1920).
 
-## Corrections to the course notes
+## Worked problems
 
-The unit's notes state the theorem for a population with finite standard deviation, give the mean and standard error of the sampling distribution, and note that a normal population gives normal means for every $n$. They list the theorem's limits (it does not make individual observations normal, does not hold for infinite variance, and does not guarantee normality in small samples), all as here. Four points can be stated more precisely.
+The first problem is an exercise from the course text's chapter on the sampling distribution of the mean (Pagano, Gauvreau and Mattie, 2022), restated in our own words with its data. The other three are posed on this article's exponential population, on CRP and on the autoregressive sequence. The script named under "In Python" checks every number.
 
-- **Sample size guidelines.** The notes suggest $n \ge 15$ for roughly symmetric populations, $n \ge 30$ for moderately skewed ones and $n \ge 50$ for highly skewed ones. These are reasonable for blood pressure, but no fixed number covers strongly skewed data. The skewness of a mean is $\gamma/\sqrt{n}$, so CRP, with skewness 7.9, has means of 30 more skewed than individual blood pressures, and needs about 1,600 observations to bring the skewness of the mean down to 0.2. The rule of thumb of 30, which Grinstead and Snell (1997, §9.3) also give for sums, is a starting point. It should be checked against the skewness of the data and against the tail that matters, since one-sided probabilities converge more slowly than two-sided ones.
-- **The Berry–Esseen bound.** The notes give the bound as $C\rho/(\sigma^3\sqrt{n})$ with $\rho$ the third absolute moment. That is correct with $\rho$ the third absolute *central* moment, $E[\lvert X - \mu\rvert^3]$, and with the bound applying to the largest difference over all $z$. The best known constant is below 0.4748.
-- **"Sample means will follow a normal distribution."** They follow it approximately, with an error the previous sections measure. Only for a normal population is the normal distribution of the mean exact.
-- **Other statistics.** The notes say the theorem does not apply in the same way to other statistics such as medians. That is right for the theorem as stated, which concerns means and sums. Medians have sampling distributions of their own, with a different standard error: 1.11 times that of the mean for samples of 25 blood pressures, as [[sampling-distribution-of-the-mean|The Sampling Distribution of the Mean]] shows.
+**Problem 1 (mean albumin levels in samples of 20).** *Among adults in the United States, the concentration of the protein albumin in cerebrospinal fluid is roughly symmetric, with mean 29.5 mg/100 ml and standard deviation 9.25 mg/100 ml. Samples of 20 are drawn repeatedly and the mean of each is computed. (a) Find the mean of the sample means. (b) Find their standard deviation, and its other name. (c) Compare it with the standard deviation of the albumin levels. (d) Describe the shape of the distribution of the sample means. (e) Find the proportion of sample means greater than 33 mg/100 ml. (f) Find the proportion less than 28 mg/100 ml. (g) Find the proportion between 29 and 31 mg/100 ml.*
+
+*Solution.* (a) The sample mean is unbiased, so the sample means average $\mu = 29.5$ mg/100 ml.
+
+(b) Their standard deviation is $\sigma/\sqrt{n} = 9.25/\sqrt{20} = 2.0684$ mg/100 ml. It is called the standard error of the mean.
+
+(c) It is smaller than the standard deviation of individual levels by the factor $\sqrt{20} = 4.472$: means of 20 vary less than a quarter as much as single measurements.
+
+(d) Approximately normal, by the central limit theorem. The problem does not say that albumin levels are normal, so the normal shape is an approximation and not exact. The approximation should be good at $n = 20$ because the population is described as roughly symmetric: its skewness $\gamma$ is near 0, so the skewness of the mean, $\gamma/\sqrt{20}$, is nearer still. The problem gives no third moment, so the error cannot be bounded with the Berry–Esseen inequality, and the answers to (e) to (g) carry that unquantified approximation.
+
+(e) The z-score of 33 is $(33 - 29.5)/2.0684 = 1.692$, and $P(\bar{X} > 33) \approx 1 - \Phi(1.692) = 0.0453$.
+
+(f) The z-score of 28 is $(28 - 29.5)/2.0684 = -0.725$, and $P(\bar{X} < 28) \approx \Phi(-0.725) = 0.2342$.
+
+(g) The z-scores of 29 and 31 are $-0.242$ and $0.725$, and
+
+$$P(29 < \bar{X} < 31) \approx \Phi(0.725) - \Phi(-0.242) = 0.7658 - 0.4045 = 0.3613.$$
+
+So about 4.5% of the sample means exceed 33, about 23.4% fall below 28, and about 36.1% lie between 29 and 31.
+
+**Problem 2 (an exponential mean, exactly and approximately).** *For the exponential population with mean 1, find the probability that the mean of 10 observations exceeds 1.5: exactly, by the normal approximation, and with the first Edgeworth correction.*
+
+*Solution.* *Exactly.* The mean exceeds 1.5 when the sum of the 10 observations exceeds 15. The sum is the time of the 10th event of a Poisson process with rate 1, and that time is later than 15 exactly when at most 9 events have occurred by time 15. The number of events by time 15 is Poisson with mean 15, so
+
+$$P(\bar{X} > 1.5) = \sum_{k=0}^{9} \frac{e^{-15}\,15^k}{k!} = 0.0699.$$
+
+*Normal approximation.* The standard error is $1/\sqrt{10}$, so $z = (1.5 - 1)\sqrt{10} = 1.581$ and $1 - \Phi(1.581) = 0.0569$. The approximation is too small by nearly a fifth, on the side the right skew predicts.
+
+*With the Edgeworth correction.* The expansion quoted above adds $\gamma(1 - z^2)\varphi(z)/(6\sqrt{n})$ to $\Phi(z)$. With $\gamma = 2$, $z = 1.581$ and $\varphi(1.581) = 0.1143$, the term is
+
+$$\frac{2\,(1 - 2.5)(0.1143)}{6\sqrt{10}} = -0.0181,$$
+
+so the distribution function is lowered by 0.0181 and the upper tail raised to $0.0569 + 0.0181 = 0.0750$. The correction has the right sign and overshoots the exact 0.0699: at $n = 10$ the terms of the expansion beyond the first still matter.
+
+**Problem 3 (skewness and the Berry–Esseen bound).** *(a) Find the smallest sample size at which the mean of CRP values has skewness at most 0.5. (b) For the exponential population, compute the Berry–Esseen bound at $n = 400$ and compare it with the exact largest gap.*
+
+*Solution.* (a) The skewness of the mean is $\gamma/\sqrt{n}$ with $\gamma = 7.892$. It is at most 0.5 when $n \ge (7.892/0.5)^2 = 249.2$, so the smallest sample size is 250: the skewness is 0.5002 at $n = 249$ and 0.4992 at $n = 250$.
+
+(b) The bound is $C\rho/(\sigma^3\sqrt{n}) = 0.4748 \times 2.4146/\sqrt{400} = 0.0573$. The script computes the exact gap from the gamma distribution of the sum: 0.0066. The first Edgeworth term predicts $0.1330/\sqrt{400} = 0.0066$ as well. The bound is 8.62 times the true gap, the same factor as at the other sample sizes in the table: it guarantees an error below 0.0573 in every probability, where the true worst error is 0.0066.
+
+**Problem 4 (the mean of four correlated observations).** *Four observations with variance 1 come from the autoregressive sequence of this article, with correlation $0.5^k$ between observations $k$ apart. Find the standard deviation of their mean, and compare it with the value for independent observations and with the large-sample ratio.*
+
+*Solution.* Use the formula for the variance of the mean with $n = 4$ and $r = 0.5$. There are $2(4 - k)$ ordered pairs of positions $k$ apart: 6 pairs one apart, 4 pairs two apart and 2 pairs three apart. So
+
+$$\operatorname{Var}(\bar{X}) = \frac{1}{16}\Big[4 + 2\big(3(0.5) + 2(0.25) + 1(0.125)\big)\Big] = \frac{4 + 2(2.125)}{16} = \frac{8.25}{16} = 0.515625.$$
+
+The standard deviation is $\sqrt{0.515625} = 0.7181$. Independent observations would give $1/\sqrt{4} = 0.5$, so the correlation inflates the standard error by the factor 1.436. The factor grows with $n$: it is 1.685 at $n = 25$, 1.720 at $n = 100$, and tends to $\sqrt{3} = 1.732$. It is smaller for small $n$ because the weights $1 - k/n$ that multiply $r^k$ in $n\operatorname{Var}(\bar{X}) = 1 + 2\sum_k (1 - k/n)\,r^k$ are smaller: each observation has fewer neighbors to be correlated with.
 
 ## Summary
 
@@ -272,11 +430,13 @@ The unit's notes state the theorem for a population with finite standard deviati
 | Skewness of the mean | $\gamma/\sqrt{n}$; $n = (\gamma/0.2)^2$ brings it to 0.2 |
 | Berry–Esseen | $\sup_z \lvert F_n(z) - \Phi(z)\rvert \le C\rho/(\sigma^3\sqrt{n})$, $\rho = E\lvert X - \mu\rvert^3$, $0.4097 \le C < 0.4748$ |
 | Normal MGF | $E[e^{tZ}] = e^{t^2/2}$ |
+| Weak law of large numbers | $P(\lvert\bar{X}_n - \mu\rvert \ge \varepsilon) \le \sigma^2/(n\varepsilon^2) \to 0$ |
+| With $s$ for $\sigma$ (Slutsky) | $P\big(\frac{\bar{X} - \mu}{s/\sqrt{n}} \le z\big) \to \Phi(z)$ |
 | Fails | infinite variance (Cauchy: mean of $n$ is Cauchy); a shared component; dependence changes the standard error |
 
 ## What we have learned
 
-The central limit theorem makes the standardized mean of independent observations with finite variance approximately normal, whatever the population looks like. It says nothing about the data themselves and gives no sample size. Speed depends on skewness, which falls only as $\gamma/\sqrt{n}$: means of 30 blood pressures are close to normal, and means of 30 CRP values are not. One-sided tail probabilities converge more slowly than two-sided ones. With infinite variance or a shared component, the theorem fails outright, and ordinary correlation changes the standard error.
+The central limit theorem makes the standardized mean of independent observations with finite variance approximately normal, whatever the population looks like. It says nothing about the data themselves and gives no sample size. Speed depends on skewness, which falls only as $\gamma/\sqrt{n}$: means of 30 blood pressures are close to normal, and means of 30 CRP values are not. One-sided tail probabilities converge more slowly than two-sided ones. With infinite variance or a shared component, the theorem fails outright, and ordinary correlation changes the standard error. The theorem is proved here for every population with a moment generating function and cited in general; the limit is unchanged when $\sigma$ is replaced by $s$.
 
 With the sampling distribution of the mean in hand, the course can turn it around. If a sample mean lands within about two standard errors of $\mu$ in 95% of samples, then $\mu$ lies within two standard errors of the sample mean in those samples. That observation is the confidence interval, and the next unit begins with it in [[confidence-intervals-and-coverage|Confidence Intervals and Coverage]].
 
@@ -306,6 +466,7 @@ Every number in this article is computed by `tools/experiments/applied-statistic
 ## References
 
 - Berry, A. C. (1941). The accuracy of the Gaussian approximation to the sum of independent variates. *Transactions of the American Mathematical Society*, 49(1), 122–136.
+- Billingsley, P. (1995). *Probability and Measure* (3rd ed.). Wiley. §22 (the law of large numbers for independent identically distributed variables with a finite mean) and §27 (Theorem 27.1, the Lindeberg–Lévy theorem, and a central limit theorem for dependent variables).
 - Curtiss, J. H. (1942). A note on the theory of moment generating functions. *Annals of Mathematical Statistics*, 13(4), 430–433.
 - Esseen, C.-G. (1942). On the Liapounoff limit of error in the theory of probability. *Arkiv för Matematik, Astronomi och Fysik*, 28A(9), 1–19.
 - Esseen, C.-G. (1956). A moment inequality with an application to the central limit theorem. *Skandinavisk Aktuarietidskrift*, 39, 160–170.
@@ -320,3 +481,4 @@ Every number in this article is computed by `tools/experiments/applied-statistic
 - Pagano, M., Gauvreau, K., and Mattie, H. (2022). *Principles of Biostatistics* (3rd ed.). CRC Press. The course text.
 - Pólya, G. (1920). Über den zentralen Grenzwertsatz der Wahrscheinlichkeitsrechnung und das Momentenproblem. *Mathematische Zeitschrift*, 8, 171–181.
 - Shevtsova, I. (2011). On the absolute constants in the Berry–Esseen type inequalities for identically distributed summands. arXiv:1111.6554.
+- van der Vaart, A. W. (1998). *Asymptotic Statistics*. Cambridge University Press. Lemma 2.8 (Slutsky's lemma).
