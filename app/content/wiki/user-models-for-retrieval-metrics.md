@@ -26,9 +26,9 @@ $$P@k = \frac{1}{k} \sum_{i=1}^{k} r_i.$$
 
 The weights are $w_i = 1/k$ for $i \le k$ and 0 beyond. They sum to 1, so $P@k$ is also the probability that a document drawn uniformly from the top $k$ is relevant. For the worked ranking, $P@5 = 2/5 = 0.4$ and $P@10 = 4/10 = 0.4$. The model's weakness is visible in its weights: the user is certain to read rank $k$ and certain not to read rank $k + 1$.
 
-**The DCG discount** softens the cliff. DCG weights rank $i$ by $1/\log_2(i + 1)$, which falls slowly and never reaches zero. It is tempting to read these weights as the probability of reading rank $i$, and that reading fails in one precise way: the weights cannot be scaled to sum to 1 over an unbounded ranking, because their sum diverges. Since $\log_2(i + 1) \le i$ for every $i \ge 1$ (both sides are 1 at $i = 1$, and the right side grows faster), each weight is at least $1/i$, and the harmonic series $\sum 1/i$ has no finite sum. The script shows the growth: the first 10 weights sum to 4.54, the first 100 to 20.94, the first 1,000 to 123.09.
+**The DCG discount** softens the cliff. In its common form ([[ndcg|nDCG]] gives the variants), DCG weights rank $i$ by $1/\log_2(i + 1)$, which falls slowly and never reaches zero. It is tempting to read these weights as the probability of reading rank $i$, and that reading fails in one precise way: the weights cannot be scaled to sum to 1 over an unbounded ranking, because their sum diverges. Since $\log_2(i + 1) \le i$ for every $i \ge 1$ (both sides are 1 at $i = 1$, and from there each step raises the left side by $\log_2((i+2)/(i+1)) \le \log_2(3/2) < 1$ and the right side by 1), each weight is at least $1/i$, and the harmonic series $\sum 1/i$ has no finite sum. The script shows the growth: the first 10 weights sum to 4.54, the first 100 to 20.94, the first 1,000 to 123.09.
 
-So DCG needs a cutoff, and then a normalizer. With a cutoff of 10, the ten weights sum to 4.544. Dividing by that sum makes them probabilities, 0.220 for rank 1 down to 0.064 for rank 10, and the worked ranking's binary DCG@10 of 2.157 becomes $2.157/4.544 = 0.475$: the chance that a document drawn with those probabilities is relevant. nDCG divides by the ideal ranking's DCG instead (2.948 here, giving 0.732), which answers a different question: how close the ranking is to the best one possible for this query. The logarithmic discount is therefore a choice of weights, and Järvelin and Kekäläinen (2002) present it as such. It was not derived from a model of when users stop. RBP was.
+So DCG needs a cutoff, and then a normalizer. With a cutoff of 10, the ten weights sum to 4.544. Dividing by that sum makes them probabilities, 0.220 for rank 1 down to 0.064 for rank 10, and the worked ranking's binary DCG@10 of 2.157 becomes $2.157/4.544 = 0.475$: the chance that a document drawn with those probabilities is relevant. nDCG divides by the ideal ranking's DCG instead (2.948 here, giving 0.732), which answers a different question: how close the ranking is to the best one possible for this query. The logarithmic discount is therefore a choice of weights. Järvelin and Kekäläinen (2002, §2.2), whose own form divides by $\log_b i$ from rank $b$ on and leaves the earlier ranks undiscounted, present it that way: a function chosen to fall off gently, with a base to be set to suit the searcher's persistence. It was not derived from a model of when users stop. RBP was.
 
 ## Rank-biased precision
 
@@ -88,7 +88,7 @@ Moving a relevant document up one place, from rank $k$ to rank $k - 1$, past a n
 
 $$(1 - p)\,p^{\,k-2} - (1 - p)\,p^{\,k-1} = (1 - p)^2\, p^{\,k-2},$$
 
-whatever the rest of the ranking contains. With $p = 0.8$ the move from rank 3 to 2 gains 0.032 and the move from rank 9 to 8 gains 0.008. Compare [[mean-average-precision|average precision]], where the same move gains $j/(Rk(k-1))$, which depends on how many relevant documents stand above ($j$) and on how many exist ($R$). In RBP each document's contribution is independent of every other document. That independence is the mark of a position-based model, and it is the assumption the next model drops.
+whatever the rest of the ranking contains. With $p = 0.8$ the move from rank 3 to 2 gains 0.032 and the move from rank 9 to 8 gains 0.008. Compare [[mean-average-precision|average precision]], where the same move gains $j/(Rk(k-1))$, with $j$ the moved document's position among the relevant documents (one more than the number of relevant documents above it) and $R$ the number that exist. In RBP each document's contribution is independent of every other document. That independence is the mark of a position-based model, and it is the assumption the next model drops.
 
 ## The cascade model and expected reciprocal rank
 
@@ -149,7 +149,7 @@ Its reciprocal rank is 1. The difference is the model's allowance for a relevant
 
 ## Average precision as a user model
 
-Average precision was defined in [[mean-average-precision|its own article]] without any user in view, and Moffat and Zobel argued that none could be found for it, since no user knows the number of relevant documents in advance (2008; the argument is quoted and answered in Robertson, 2008). Robertson (2008) supplied one.
+Average precision was defined in [[mean-average-precision|its own article]] without any user in view, and Moffat, Webber, and Zobel (2007) argued that no plausible search model corresponds to it, "because no user knows in advance the number of relevant answers in the collection they are addressing" (quoted in Robertson, 2008, §3). Robertson (2008) supplied one, and showed that the user needs no such knowledge.
 
 **Robertson's model.** The user reads down the ranking and stops at a relevant document, the one at which their need is met. Different users need different amounts: one is satisfied by the first relevant document, another needs the third. Let $p_s(n)$ be the probability that a user's stopping point is the relevant document at rank $n$. A user who stops at rank $n$ has read $n$ documents, and the natural score for that outcome is the precision there. The expected precision at the stopping point is
 
@@ -256,5 +256,6 @@ The residual puts a number on what unjudged documents could do to a score. The n
 - Craswell, N., Zoeter, O., Taylor, M., and Ramsey, B. (2008). An experimental comparison of click position-bias models. In *Proceedings of WSDM 2008*, 87–94.
 - Järvelin, K., and Kekäläinen, J. (2002). Cumulated gain-based evaluation of IR techniques. *ACM Transactions on Information Systems*, 20(4), 422–446.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, section 8.4. Cambridge University Press.
+- Moffat, A., Webber, W., and Zobel, J. (2007). Strategic system comparisons via targeted relevance judgments. In *Proceedings of SIGIR 2007*, 375–382.
 - Moffat, A., and Zobel, J. (2008). Rank-biased precision for measurement of retrieval effectiveness. *ACM Transactions on Information Systems*, 27(1), article 2.
 - Robertson, S. (2008). A new interpretation of average precision. In *Proceedings of SIGIR 2008*, 689–690.

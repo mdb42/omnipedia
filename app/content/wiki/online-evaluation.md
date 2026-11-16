@@ -20,7 +20,7 @@ Typical metrics for search include:
 - **Click rate**: the fraction of queries with at least one click on a result. (Click-through rate more often means clicks per result shown, and definitions vary.)
 - **Time to first click**, and **rank of first click**: how quickly users find something worth opening.
 - **Reformulation rate**: how often users immediately rewrite a query, a sign the first results failed.
-- **Satisfied clicks**: clicks after which the user stays on the page for a while, rather than returning at once. They are often defined by a dwell time threshold such as 30 seconds. Fox and colleagues (2005) found dwell time and how a session ended to be among the best behavioral predictors of users' own satisfaction ratings.
+- **Satisfied clicks**: clicks after which the user stays on the page for a while, rather than returning at once. They are often defined by a dwell-time threshold, a fixed number of seconds chosen by the service. Fox and colleagues (2005) found dwell time and how a session ended to be among the best behavioral predictors of users' own satisfaction ratings.
 - **Session and long-term metrics**: queries per session, sessions per user, and whether users come back.
 
 A/B tests need large samples. Behavioral metrics are noisy, users differ greatly from one another, and the effect of a single ranking change is usually small. The calculation below puts numbers on this: detecting a change of 0.2 points in a 40 percent click rate takes nearly a million users in each group.
@@ -202,7 +202,11 @@ It is unbiased, and the proof is one line per occasion. Fix an occasion, and let
 
 $$\sum_{a} q(a) \cdot \frac{\mu(a)\,[a = \pi]}{q(a)} = \mu(\pi),$$
 
-because only the term $a = \pi$ survives and its $q(\pi)$ cancels. That is the expected outcome under the new policy. The condition is $q(\pi) > 0$: the old system must have had some chance of doing whatever the new one would do. Replay is the special case in which the old system chose uniformly among $K$ actions: every $p_i$ is $1/K$, and the estimate is $K/n$ times the sum of the outcomes over the matching events. Replay divides that sum by the number of matching events instead, which is $n/K$ on average. The price of unbiasedness is variance: a rarely shown action that matches gets a large weight $1/p_i$, so the estimate can swing on a few events.
+because only the term $a = \pi$ survives and its $q(\pi)$ cancels. That is the expected outcome under the new policy. The condition is $q(\pi) > 0$: the old system must have had some chance of doing whatever the new one would do. Replay is the special case in which the old system chose uniformly among $K$ actions: every $p_i$ is $1/K$, and the estimate is $K/n$ times the sum of the outcomes over the matching events. Replay divides that sum by the number of matching events instead, which is $n/K$ on average. The price of unbiasedness is variance: a rarely shown action that matches gets a large weight $1/p_i$, so the estimate can swing on a few events. The size of the effect follows from the same sum. Write $m_2(a)$ for the expected squared outcome when $a$ is shown. One term's second moment is
+
+$$\sum_{a} q(a) \cdot \frac{m_2(a)\,[a = \pi]}{q(a)^2} = \frac{m_2(\pi)}{q(\pi)},$$
+
+so its variance is $m_2(\pi)/q(\pi) - \mu(\pi)^2$, and the variance of the estimate over $n$ independent occasions with the same probabilities is that divided by $n$. For a click, the outcome is 0 or 1, so $m_2(\pi) = \mu(\pi)$ and the variance of a term is $\mu(\pi)/q(\pi) - \mu(\pi)^2$. It grows as $1/q(\pi)$: halving the chance that the old system showed what the new one would show roughly doubles the number of logged events needed. In Problem 4 below it is $0.5/0.2 - 0.25 = 2.25$.
 
 ## Online and offline together
 

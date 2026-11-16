@@ -93,7 +93,7 @@ def reciprocal_rank(ranking, judged):
 
 
 def ndcg_at(ranking, judged, k, exponential=False):
-    gain = (lambda g: 2 ** g - 1) if exponential else (lambda g: g)
+    gain = (lambda g: 2 ** max(g, 0) - 1) if exponential else (lambda g: max(g, 0))   # negative grades gain 0
     dcg = sum(gain(judged.get(d, 0)) / math.log2(i + 1) for i, d in enumerate(ranking[:k], 1))
     ideal = sorted(judged.values(), reverse=True)[:k]
     idcg = sum(gain(g) / math.log2(i + 1) for i, g in enumerate(ideal, 1))
@@ -122,6 +122,7 @@ Several details in this code prevent the common mistakes:
 - **Average precision divides by every relevant document in the qrels,** including those never retrieved, as explained in [[mean-average-precision|mean average precision]].
 - **Unjudged documents count as nonrelevant**, through `judged.get(d, 0)`. This is the standard convention, with the consequences discussed in [[relevance-judgments|relevance judgments, pooling, and agreement]].
 - **The ideal ranking for nDCG uses all judged documents for the topic,** not only the retrieved ones, as explained in [[ndcg|nDCG]].
+- **A negative grade counts as gain 0 in nDCG.** Some judgment files use a negative code for a judged document that is not relevant, such as the −1 entries of Cranfield described in [[test-collections|test collections]]. The binary measures already treat any grade that is not above 0 as nonrelevant, and `ndcg_at` gives such a grade a gain of 0, so that it can never subtract from the score.
 - **Topics with no relevant documents score zero** for recall, AP, and nDCG. Some tools skip them instead. Whichever convention is used should be stated, because it changes the mean.
 
 ## Testing against the worked examples
@@ -141,7 +142,7 @@ Encoded as qrels and run lines and evaluated at $k = 5$, they give:
 
 These match the hand calculations: AP 0.522 and 0.425, MAP 0.474, and MRR 0.75. On the graded example from [[ndcg|nDCG]], `ndcg_at` returns 0.961 with linear gain and 0.949 with exponential gain, again matching. Tests like these, built from small cases computed by hand, are the cheapest protection against evaluation bugs, and every measure should have one.
 
-The code above is kept, character for character, in `tools/experiments/eval_measures/measures.py` in the site's repository. The script `worked_examples.py` there checks two things: that the article's code block matches the file, and that the file reproduces every number in this topic's measure articles.
+The code above is kept, character for character, in `tools/experiments/eval_measures/measures.py` in the site's repository. The script `worked_examples.py` there checks two things: that the article's code block matches the file, and that the file reproduces the numbers of this topic's measure articles. Most are compared with a value copied from the article into the script; the worked problems of [[significance-testing|significance testing]] are compared with the article's own text, which the script reads.
 
 The same file holds, after the printed block, the measures that the other articles define and this code block omits. They take a list of judgments in rank order instead of run and qrels dictionaries, and each is tested against its article's hand calculation on the worked ranking:
 
@@ -233,7 +234,7 @@ The geometric mean is undefined when a topic has AP of zero. trec_eval's `gm_map
 | Unjudged documents | nonrelevant | nonrelevant (`-J` removes them) |
 | Relevant | grade greater than 0 | grade at least 1 (`-l` changes the threshold) |
 | AP denominator | all relevant documents in the qrels | the same |
-| nDCG gain and discount | grade, $1/\log_2(i + 1)$ | grade (configurable), $1/\log_2(i + 1)$ |
+| nDCG gain and discount | grade (a negative grade as 0), $1/\log_2(i + 1)$ | grade (configurable), $1/\log_2(i + 1)$ |
 | nDCG ideal ranking | all judged documents | the same |
 | Ranking depth | everything in the run | everything in the run (`-M` limits it) |
 

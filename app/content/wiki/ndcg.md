@@ -58,7 +58,7 @@ The $+1$ inside the logarithm is there so that rank 1 is not divided by $\log_2 
 The choice of discount is a choice of user model.
 
 - A **logarithmic discount** assumes users who keep reading, with slowly fading attention.
-- A **geometric discount**, as in [[mean-average-precision|rank-biased precision]], assumes each result is a fresh chance to stop.
+- A **geometric discount**, as in [[user-models-for-retrieval-metrics|rank-biased precision]], assumes each result is a fresh chance to stop.
 
 The figure shows how different the assumptions are in the tail.
 
@@ -159,7 +159,7 @@ The base is harmless, then, as long as the form is fixed. The gain formula and t
 
 ### Linear versus exponential gain
 
-The two gain formulas can disagree about which of two rankings is better. Take the same six judged documents and two other orderings:
+The two gain formulas can disagree about which of two rankings is better. Take two other rankings of six documents for the same query, whose judged documents, and so whose ideal ranking 3, 3, 2, 2, 1, 0, are those above. Each misses one of the grade-3 documents and shows a nonrelevant document in its place:
 
 | Ranking | Top three grades | nDCG@3 linear | nDCG@3 exponential |
 |---|---|---|---|
@@ -216,13 +216,13 @@ The [[ranked-retrieval-evaluation|demo in evaluating ranked results]] computes n
 
 **Expected reciprocal rank** (Chapelle, Metzler, Zhang, and Grinspan, 2009) assumes a **cascade** model of users. They read down the ranking and stop as soon as they are satisfied, and highly relevant documents are more likely to satisfy them. A highly relevant document near the top then reduces the value of everything below it, since the user has probably stopped. It generalizes [[ranked-retrieval-evaluation|reciprocal rank]] to graded relevance. [[user-models-for-retrieval-metrics|User models behind retrieval metrics]] is its home: it derives the formula from the cascade model and computes it for this article's worked example (0.922) and for the rankings X, Y, U and V.
 
-[[mean-average-precision|Rank-biased precision]] uses a different model, in which the user stops after each result with a fixed probability, whatever the result contained. These measures, nDCG, and average precision differ mainly in their assumptions about how people read results. Choosing among them means choosing a model of the user.
+[[user-models-for-retrieval-metrics|Rank-biased precision]] uses a different model, in which the user stops after each result with a fixed probability, whatever the result contained. These measures, nDCG, and average precision differ mainly in their assumptions about how people read results. Choosing among them means choosing a model of the user.
 
 ## Worked problems
 
 The course text defines nDCG in §8.4 and sets no exercise on it, so the problems below are posed on this unit's own data: the rankings X and Y above, the worked ranking of [[ranked-retrieval-evaluation|evaluating ranked results]], and Cranfield query 1 as described in [[test-collections|test collections]]. The numbers are recomputed in `tools/experiments/eval_measures/worked_examples.py`.
 
-**Problem 1 (the reversal at cutoff 3, step by step).** For the rankings X (grades 3, 0, 0, 2, 2, 1) and Y (grades 2, 2, 1, 3, 0, 0) of the same six judged documents, compute nDCG@3 under linear and under exponential gain, showing DCG and IDCG.
+**Problem 1 (the reversal at cutoff 3, step by step).** For the rankings X (grades 3, 0, 0, 2, 2, 1) and Y (grades 2, 2, 1, 3, 0, 0) of six documents for the query of the worked example (ideal ranking 3, 3, 2, 2, 1, 0), compute nDCG@3 under linear and under exponential gain, showing DCG and IDCG.
 
 *Solution.* Under linear gain X scores 0.509 and Y 0.638; under exponential gain X scores 0.542 and Y 0.418. The discount factors at ranks 1 to 3 are 1, 0.631 and 0.5. The ideal top three is 3, 3, 2.
 

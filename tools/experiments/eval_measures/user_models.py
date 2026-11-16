@@ -35,9 +35,13 @@ def check(name, got, want, tol=5e-4):
 
 def position_models():
     print("\n== position models: precision at k and the DCG discount")
-    # P@k is the chance that a document drawn uniformly from the top k is relevant
+    # P@k is the chance that a document drawn uniformly from the top k is relevant: by simulation
+    rng = random.Random(SEED + 3)
     for k in (5, 10):
-        assert abs(sum(Q1[:k]) / k - sum(r * (1 / k) for r in Q1[:k])) < 1e-15
+        n = 200000
+        hit = sum(Q1[rng.randrange(k)] for _ in range(n)) / n
+        print(f"  simulated: a uniformly drawn document of the top {k} is relevant {hit:.4f} (P@{k} {sum(Q1[:k]) / k:.1f})")
+        assert abs(hit - sum(Q1[:k]) / k) < 0.004
     check("P@5", sum(Q1[:5]) / 5, 0.4)
     check("P@10", sum(Q1[:10]) / 10, 0.4)
     # the DCG discount cannot be normalized over all ranks: log2(i+1) <= i, so the sum of

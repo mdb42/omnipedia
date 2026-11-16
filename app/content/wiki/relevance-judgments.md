@@ -159,7 +159,7 @@ Average precision with the unjudged documents counted as nonrelevant is still 0.
 
 $$\text{AP}' = \frac{1/1 + 2/2 + 3/4 + 4/7 + 0}{5} = \frac{3.321}{5} = 0.664.$$
 
-This is what trec_eval's `-J` option computes. Like bpref, it uses only judged documents, and like bpref it rose when the two nonrelevant documents lost their judgments (from 0.522 to 0.664). Sakai found that average precision and nDCG computed on condensed lists handled incomplete judgments better than bpref did in his experiments, and that graded measures were the most robust.
+This is what trec_eval's `-J` option computes. Like bpref, it uses only judged documents, and like bpref it rose when the two nonrelevant documents lost their judgments (from 0.522 to 0.664). Sakai found that average precision, nDCG and his Q-measure computed on condensed lists handled incomplete judgments better than bpref did in his experiments.
 
 **Inferred average precision.** Yilmaz and Aslam start from the fact that AP is an expectation: pick a relevant document at random, then pick a rank at random at or above it, and report whether the document there is relevant. For a relevant document at rank $k$, the second step picks rank $k$ itself with probability $1/k$, where the outcome is 1, and otherwise one of the $k - 1$ ranks above. They estimate the expected precision at rank $k$ as
 
@@ -220,7 +220,7 @@ Then
 
 $$\kappa = \frac{0.925 - 0.6653}{1 - 0.6653} = 0.776.$$
 
-The judges agreed on 92.5 percent of documents, but much of that is expected from chance, because both judged most documents relevant. Kappa reports the agreement beyond chance. Manning, Raghavan, and Schütze describe values above 0.8 as good agreement, 0.67 to 0.8 as fair, and below 0.67 as a dubious basis for evaluation. By that scale this pair's agreement is fair. They note that agreement on TREC and similar collections has generally fallen in the fair range. Other fields use other labels for the same numbers. The most quoted are those of Landis and Koch (1977): up to 0.20 slight, 0.21 to 0.40 fair, 0.41 to 0.60 moderate, 0.61 to 0.80 substantial, and above 0.80 almost perfect, which its authors offered as a convenience and not as a derived standard. On that scale 0.776 is "substantial", so a label for a kappa value means little without the scale it comes from.
+The judges agreed on 92.5 percent of documents, but much of that is expected from chance, because both judged most documents relevant. Kappa reports the agreement beyond chance. Manning, Raghavan, and Schütze describe values above 0.8 as good agreement, 0.67 to 0.8 as fair, and below 0.67 as a dubious basis for evaluation. By that scale this pair's agreement is fair. They note that agreement on TREC and similar collections has generally fallen in the fair range. Other fields use other labels for the same numbers. The most quoted are those of Landis and Koch (1977): below 0 poor, 0.00 to 0.20 slight, 0.21 to 0.40 fair, 0.41 to 0.60 moderate, 0.61 to 0.80 substantial, and 0.81 to 1.00 almost perfect, divisions that its authors themselves described as arbitrary but useful as benchmarks. On that scale 0.776 is "substantial", so a label for a kappa value means little without the scale it comes from.
 
 ### Pooled and Cohen's kappa
 

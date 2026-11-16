@@ -228,6 +228,13 @@ check("click rate of the log itself", float(naive), 0.34, 1e-12)
 second = q["y"] * mu["y"] / q["y"] ** 2
 var_term = second - mu["y"] ** 2
 check("variance of one reweighted term", float(var_term), 2.25, 1e-12)
+# the article's formula for a 0/1 outcome, mu/q - mu^2, by enumerating the term's distribution, for both policies
+for target in ("x", "y"):
+    values = [(q[a_] * mu[a_], 1 / q[a_]) if a_ == target else (q[a_] * mu[a_], Fraction(0)) for a_ in q]
+    mean_t = sum(pr * v for pr, v in values)
+    var_t = sum(pr * v * v for pr, v in values) - mean_t ** 2
+    assert var_t == mu[target] / q[target] - mu[target] ** 2, (target, var_t)
+check("variance for 'always x'", float(mu["x"] / q["x"] - mu["x"] ** 2), 0.285, 1e-12)
 check("variance of one term if y were always shown", float(mu["y"] * (1 - mu["y"])), 0.25, 1e-12)
 rng = np.random.default_rng(0)
 n_log = 200000

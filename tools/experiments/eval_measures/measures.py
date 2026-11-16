@@ -59,7 +59,7 @@ def reciprocal_rank(ranking, judged):
 
 
 def ndcg_at(ranking, judged, k, exponential=False):
-    gain = (lambda g: 2 ** g - 1) if exponential else (lambda g: g)
+    gain = (lambda g: 2 ** max(g, 0) - 1) if exponential else (lambda g: max(g, 0))   # negative grades gain 0
     dcg = sum(gain(judged.get(d, 0)) / math.log2(i + 1) for i, d in enumerate(ranking[:k], 1))
     ideal = sorted(judged.values(), reverse=True)[:k]
     idcg = sum(gain(g) / math.log2(i + 1) for i, g in enumerate(ideal, 1))

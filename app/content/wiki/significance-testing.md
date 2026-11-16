@@ -205,7 +205,9 @@ Every paired test finds the improvement significant, and the three that use the 
 
 The last row is the mistake that pairing prevents. Treated as two independent samples of 225 scores, the same data give $p = 0.27$. The unpaired statistic divides the same difference of means by a standard error built from the two systems' own standard deviations, 0.239 with stemming and 0.228 without (the statistics course derives it in [[two-sample-t-test|the two-sample t-test]]):
 
-$$t = \frac{0.0243}{\sqrt{\dfrac{0.239^2}{225} + \dfrac{0.228^2}{225}}} = \frac{0.0243}{0.0220} = 1.11.$$
+$$t = \frac{0.02434}{\sqrt{\dfrac{0.2394^2}{225} + \dfrac{0.2277^2}{225}}} = \frac{0.02434}{0.02203} = 1.105,$$
+
+which the table rounds to 1.11 (1.1051 before rounding; with the inputs cut to three figures the quotient would come out as 1.10).
 
 The comparison is then made against the scatter between queries, 0.23, instead of the scatter of the differences, 0.11. The paired standard error is $0.1093/\sqrt{225} = 0.0073$, a third of the unpaired 0.0220, and that factor of three is the whole difference between $t = 3.34$ and $t = 1.11$.
 
@@ -213,7 +215,7 @@ The size of the effect, the mean difference divided by the standard deviation of
 
 ## How many topics?
 
-Fewer topics mean noisier comparisons. Voorhees and Buckley (2002) estimated, from TREC data, how often a conclusion that one system beats another would reverse on a different set of topics of the same size. They computed these error rates directly for topic sets of up to 25 topics and extrapolated to larger sets, and reported that the rates were larger than anticipated. With 50 topics, the conventional size of a TREC track, a difference in MAP had to be fairly large, several points in absolute terms, before the error rate became small. With 25 topics the required difference was larger still. Small topic sets can show a significant difference, as the ten-topic example does, but small effects measured on them are fragile.
+Fewer topics mean noisier comparisons. Voorhees and Buckley (2002) estimated, from TREC data, how often a conclusion that one system beats another would reverse on a different set of topics of the same size. They computed these error rates directly for topic sets of up to 25 topics and extrapolated to larger sets, and reported that the rates were larger than anticipated. Their conclusion was that researchers need to take care in concluding that one method is better than another, especially when few topics are used. Small topic sets can show a significant difference, as the ten-topic example does, but small effects measured on them are fragile.
 
 Sakai (2016) reviewed a decade of papers in SIGIR and TOIS and found that many reported too little to assess their tests. Among those that could be assessed, some experiments were far too small to detect real differences. Others were so large that trivially small differences became significant. Sakai recommended reporting effect sizes alongside p-values and choosing sample sizes in advance from the effect sizes found in earlier studies.
 
@@ -243,7 +245,7 @@ The power can be planned. The formula is the sample-size formula for a test of a
 
 $$n \approx (z_{1-\alpha/2} + z_{1-\beta})^2 \left(\frac{s_d}{\delta}\right)^2.$$
 
-For $\alpha = 0.05$ and 80% power, $(1.960 + 0.842)^2 = 7.85$. With the stemming numbers, $s_d/\delta = 0.1093/0.0243 = 4.49$, so $n \approx 7.85 \times 20.2 \approx 158$ topics (158.4 with the unrounded inputs). That is the calculation Sakai recommends making before an experiment, with $s_d$ and $\delta$ taken from earlier work. It says that a collection of 50 topics is too small for an effect of this size, whatever the p-value of a particular run turns out to be. The same formula, applied to users instead of topics, sizes [[online-evaluation|online experiments]].
+For $\alpha = 0.05$ and 80% power, $(1.960 + 0.842)^2 = 7.85$. With the stemming numbers, $s_d/\delta = 0.1093/0.0243 = 4.49$, so $n \approx 7.85 \times 20.2 \approx 158$ topics. (With the unrounded inputs, $s_d = 0.10933$ and $\delta = 0.02434$, the script gives 158.4; with the four-figure values printed here the product is 158.8.) That is the calculation Sakai recommends making before an experiment, with $s_d$ and $\delta$ taken from earlier work. It says that a collection of 50 topics is too small for an effect of this size, whatever the p-value of a particular run turns out to be. The same formula, applied to users instead of topics, sizes [[online-evaluation|online experiments]].
 
 ## Pitfalls
 

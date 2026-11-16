@@ -624,7 +624,7 @@ def reference_pass():
     def pref_fraction(rels, R):
         pos = [i for i, r in enumerate(rels) if r == 1]
         neg = [i for i, r in enumerate(rels) if r == 0][:R]
-        kept = sum(1 for p in pos for n in neg if p < n) + (R - len(pos)) * 0
+        kept = sum(1 for p in pos for n in neg if p < n)
         return (kept + len(pos) * (R - len(neg))) / (R * R)
     assert abs(pref_fraction(part, R1) - bpref(part, R1)) < 1e-12
     assert abs(pref_fraction(full, R1) - bpref(full, R1)) < 1e-12
@@ -686,10 +686,16 @@ def reference_pass():
     cnt_r, tot_r = randomization_exact(d)
     assert (cnt_r, tot_r) == (14, 1024)
     check("sign test, 8 of 10", binom_two_sided(8, 10), 0.109)
-    # the unpaired t statistic of the Cranfield stemming comparison from its inputs (significance.json)
-    se_unpaired = math.sqrt(0.2394 ** 2 / 225 + 0.2277 ** 2 / 225)
-    check("unpaired standard error", se_unpaired, 0.0220)
-    check("unpaired t", 0.0243 / se_unpaired, 1.11, 1e-2)
+    # the unpaired t statistic of the Cranfield stemming comparison from its inputs: the unrounded
+    # values that ../cranfield/significance.py stores in data/significance.json
+    DBAR, SD_STEM, SD_NOSTEM, S_D = 0.024341580272093502, 0.2393518358741409, 0.2277469026217551, 0.10933431914980772
+    se_unpaired = math.sqrt(SD_STEM ** 2 / 225 + SD_NOSTEM ** 2 / 225)
+    t_unpaired = DBAR / se_unpaired
+    check("unpaired standard error", se_unpaired, 0.02203, 5e-6)
+    check("unpaired t", t_unpaired, 1.1051, 5e-5)
+    n80_stem = (1.959964 + 0.841621) ** 2 * (S_D / DBAR) ** 2
+    check("topics for 80% power, stemming, unrounded inputs", n80_stem, 158.4, 0.05)
+    check("the same from the four-figure values printed in the article", (1.959964 + 0.841621) ** 2 * (0.1093 / 0.0243) ** 2, 158.8, 0.05)
     check("sign test on Cranfield, 129 wins of 212", binom_two_sided(129, 212), 0.0019, 5e-5)
     # a second example: nine small gains and one large loss
     d2 = [0.01] * 9 + [-0.20]
@@ -711,7 +717,40 @@ def reference_pass():
     # five variants
     check("family-wise rate, five tests at 0.05", 1 - 0.95 ** 5, 0.226)
     check("Bonferroni level for five", 0.05 / 5, 0.01, 1e-12)
-    check("topics for 80% power, stemming", (1.959964 + 0.841621) ** 2 * (0.1093 / 0.0243) ** 2, 158.8, 0.5)
+    # ---- the significance article's own text: every number of its worked problems and of the passages
+    # added in the reference pass is formatted from the computed value and must appear in the Markdown
+    sig = (ROOT / 'app/content/wiki/significance-testing.md').read_text(encoding='utf-8')
+    wp = sig.split('## Worked problems')[1].split('## What we have learned')[0]
+
+    def stated(text, where, *strings):
+        for st in strings:
+            if st not in text:
+                raise SystemExit(f"the article ({where}) does not state {st!r}")
+        print(f"  ok  article states ({where}):", ", ".join(strings))
+
+    stated(sig, "unpaired t", f"= {t_unpaired:.3f},", f"{se_unpaired:.5f}", f"rounds to {t_unpaired:.2f}",
+           f"({t_unpaired:.4f} before rounding", f"{SD_STEM:.4f}^2", f"{SD_NOSTEM:.4f}^2", f"{DBAR:.5f}")
+    stated(sig, "planning", f"script gives {n80_stem:.1f}", f"product is {(1.959964 + 0.841621) ** 2 * (0.1093 / 0.0243) ** 2:.1f}")
+    stated(sig, "t-test p", f"is {p:.4f}", "critical value for 9 degrees of freedom is 3.690")
+    stated(sig, "sign test", "56/1024", f"p = 112/1024 = {binom_two_sided(8, 10):.3f}")
+    stated(sig, "Wilcoxon list", f"{cnt}/1024 = {cnt / 1024:.3f}", "Six and six make 12")
+    # Problem 1
+    stated(wp, "problem 1", f"$p = {binom_two_sided(9, 10):.3f}$", f"22/1024 = {22 / 1024:.3f}",
+           f"= {m2:.3f}$", f"s_d = {s2:.4f}$", f"= {s2 / math.sqrt(10):.4f}$", f"= {t2:.3f}$", f"$p = {p2:.2f}$",
+           f"[{m2 - 2.262 * s2 / math.sqrt(10):.3f}, {m2 + 2.262 * s2 / math.sqrt(10):.3f}]",
+           f"W^- = {wm2:.0f}$", f"W^+ = {wp2:.0f}$", f"{cnt2 // 2} patterns", f"{cnt2}/1024 = {cnt2 / tot2:.3f}",
+           f"{sum((x - m2) ** 2 for x in d2):.5f}", "$p = 1$")
+    assert c2 == n2
+    # Problem 2
+    zz = (128.5 - 106) / (math.sqrt(212) / 2)
+    stated(wp, "problem 2", f"$p = {binom_two_sided(129, 212):.4f}$", f"= {math.sqrt(212) / 2:.2f}$", f"= {zz:.2f}$",
+           f"two-sided tail of {math.erfc(zz / math.sqrt(2)):.4f}")
+    # Problem 4
+    stated(wp, "problem 4", f"= {1 - 0.95 ** 5:.3f}$", f"= {0.95 ** 5:.3f}$", f"= {1 - 0.99 ** 5:.3f}$", "0.05/5 = 0.01")
+    # negative grades in ndcg_at: gain 0, never a subtraction
+    check("ndcg_at with a negative grade", ndcg_at(['x', 'y'], {'x': -1, 'y': 2}, 2), 1 / math.log2(3) , 1e-12)
+    assert ndcg_at(['x', 'y'], {'x': -1, 'y': 2}, 2) == ndcg_at(['x', 'y'], {'x': 0, 'y': 2}, 2)
+    assert ndcg_at(['x', 'y'], {'x': -1, 'y': 2}, 2, exponential=True) == ndcg_at(['x', 'y'], {'x': 0, 'y': 2}, 2, exponential=True)
 
     # ------------------------------------------------------------------ implementing-evaluation-measures
     print("\n-- implementing-evaluation-measures")
@@ -801,6 +840,11 @@ def reference_pass():
     print(f"  TF-IDF - BIM: mean {md:.4f} s_d {sd_:.4f} effect size {md / sd_:.3f} topics for 80% power {n80:.1f}")
     check("TF-IDF - BIM mean difference", md, 0.0737, 5e-5); check("its s_d", sd_, 0.1579, 5e-5)
     check("topics for 80% power, TF-IDF against BIM", n80, 36.0, 0.05)
+    sig = (ROOT / 'app/content/wiki/significance-testing.md').read_text(encoding='utf-8')
+    wp3 = sig.split('**Problem 3')[1].split('**Problem 4')[0]
+    for st in (f"{md:.4f}", f"{sd_:.4f}", f"= {md / sd_:.3f}$", f"= {n80:.1f}."):
+        assert st in wp3, f"the article (problem 3) does not state {st!r}"
+    print("  ok  article states (problem 3) the mean, s_d, effect size and topic count")
 
 
 def inferred_ap(rels, R):
