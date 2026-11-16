@@ -290,3 +290,6 @@ for _m in range(2, 8):
                 assert sorted((_u[0] * _x % _m, _u[1] * _y % _k) for _x, _y in _nz) == _nz
 print('  Problem 2: multiplication by a unit permutes the nonzero elements of Z_n (n <= 40, with Z_1 the zero ring)')
 print('             and of Z_m x Z_k (m, k < 8): True; a non-unit can fail: 3 * 7 mod 21 =', 3 * 7 % 21)
+# review: 2 has period exactly 4 modulo 5
+assert [pow(2, _i, 5) for _i in (1, 2, 3, 4)] == [2, 4, 3, 1]
+print('  powers of 2 mod 5:', [pow(2, _i, 5) for _i in (1, 2, 3, 4)])

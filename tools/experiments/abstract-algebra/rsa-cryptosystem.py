@@ -270,3 +270,6 @@ assert (64 % 17, 169 % 17, 256 % 17, 104 % 17) == (13, 16, 1, 2) and 104 == 6 * 
 assert _power_steps(8, 11, 17, [8, 13, 16, 1], [13, 2], '8^11 mod 17') == 2
 assert all(pow(m, _e1 * _d1, _n1) == m for m in range(_n1))
 print('  Problem 1: n = 221, k = 192, d = 91, 2 -> 76 -> 2; M^(19*91) = M mod 221 for all 221 messages: True')
+# review: hypotheses for reducing exponents
+assert 1280 % 71 != 0 and 76 % 17 != 0 and 221 % 13 == 0 and 221 % 17 == 0
+print('  71 does not divide 1280; 17 does not divide 76; 13 and 17 divide 221: True')

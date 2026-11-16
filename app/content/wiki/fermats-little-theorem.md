@@ -105,7 +105,7 @@ What does the theorem buy? Smaller exponents, inverses as powers, and a limit on
 
 $$a^m = a^{m'} \bigl(a^{p-1}\bigr)^t \equiv a^{m'} \cdot 1^t = a^{m'} \pmod p. \qquad \blacksquare$$
 
-So modulo a prime $p$, exponents may be reduced modulo $p - 1$. To find $3^{100}$ modulo 13, divide 100 by 12: $100 = 12 \cdot 8 + 4$, so $3^{100} \equiv 3^4 = 81 \equiv 3 \pmod{13}$. This settles the puzzle of the powers of 2 modulo 5: the period there was 4 because $5 - 1 = 4$. The corollary does not say that $p - 1$ is the smallest period; in the table, $3^3$ is already 1 modulo 13, and the true period of a row is the subject of the next section.
+So modulo a prime $p$, exponents may be reduced modulo $p - 1$. To find $3^{100}$ modulo 13, divide 100 by 12: $100 = 12 \cdot 8 + 4$, so $3^{100} \equiv 3^4 = 81 \equiv 3 \pmod{13}$. This settles the puzzle of the powers of 2 modulo 5: by the corollary, $5 - 1 = 4$ is a period of the powers of every nonzero element modulo 5, and for 2 it is the smallest, since $2^1, 2^2, 2^3$ are $2, 4, 3$, none of them 1. The corollary does not say that $p - 1$ is the smallest period; in the table, $3^3$ is already 1 modulo 13, and the true period of a row is the subject of the next section.
 
 The theorem also gives a formula for inverses. If $p \nmid a$, then $a \cdot a^{p-2} = a^{p-1} = 1$ in $\mathbb{Z}_p$, so
 
@@ -139,7 +139,7 @@ This is why every period in the table divides 12. The orders modulo 13 are
 |---|---|---|---|---|---|---|
 | elements | 1 | 12 | 3, 9 | 5, 8 | 4, 10 | 2, 6, 7, 11 |
 
-An element whose order is $p - 1$, such as 2 modulo 13, is called a **primitive root** modulo $p$: its powers $a, a^2, \ldots, a^{p-1}$ are all the nonzero elements. They are distinct: if $a^i = a^j$ with $1 \le i < j \le p - 1$, multiplying by $(a^{-1})^i$ gives $a^{j-i} = 1$ with $0 < j - i < p - 1$, which contradicts the order. And $p - 1$ distinct nonzero elements of $\mathbb{Z}_p$ are all of them. Every prime has a primitive root. That fact is not proved in this article; it is usually proved in a course on fields. Judson (2026, Corollary 22.1.11) proves that the nonzero elements of any finite field are the powers of a single element. Primitive roots reappear in the [[rsa-cryptosystem|key exchange of Diffie and Hellman]].
+An element whose order is $p - 1$, such as 2 modulo 13, is called a **primitive root** modulo $p$: its powers $a, a^2, \ldots, a^{p-1}$ are all the nonzero elements. They are distinct: if $a^i = a^j$ with $1 \le i < j \le p - 1$, multiplying by $(a^{-1})^i$ gives $a^{j-i} = 1$ with $0 < j - i < p - 1$, which contradicts the order. Each power of the unit $a$ is a unit, hence nonzero, and $p - 1$ distinct nonzero elements of $\mathbb{Z}_p$ are all of them. Every prime has a primitive root. That fact is not proved in this article; it is usually proved in a course on fields. Judson (2026, Corollary 22.1.11) proves that the nonzero elements of any finite field are the powers of a single element. Primitive roots reappear in the [[rsa-cryptosystem|key exchange of Diffie and Hellman]].
 
 ### Square roots of $-1$
 
@@ -189,13 +189,13 @@ Euler published the generalization in 1763 (Euler, E271). The proof via group th
 
 Why does every unit of $\mathbb{Z}_{21}$ satisfy $a^6 = 1$, half of Euler's exponent? The reason is that 21 splits into 3 and 7, and congruences modulo relatively prime numbers can be checked separately.
 
-**Lemma.** Let $m$ and $k$ be nonzero integers that are relatively prime. If $m \mid c$ and $k \mid c$, then $mk \mid c$. Consequently, when $m$ and $k$ are positive, for all integers $a$ and $b$,
+**Lemma.** Let $m$ and $k$ be relatively prime integers. If $m \mid c$ and $k \mid c$, then $mk \mid c$. Consequently, when $m$ and $k$ are positive, for all integers $a$ and $b$,
 
 $$a \equiv b \pmod{mk} \quad \Longleftrightarrow \quad a \equiv b \pmod m \text{ and } a \equiv b \pmod k.$$
 
 Here is the idea. Bezout's identity writes 1 as a combination of $m$ and $k$. Multiplying it by $c$ writes $c$ as a sum of two terms, each of which visibly contains both $m$ and $k$.
 
-*Proof.* Since $\gcd(m, k) = 1$, [[divisibility-and-the-euclidean-algorithm|Bezout's identity]] gives integers $x$ and $y$ with $mx + ky = 1$. Multiplying by $c$,
+*Proof.* A divisor is nonzero by [[divisibility-and-the-euclidean-algorithm|definition]], so the hypotheses $m \mid c$ and $k \mid c$ include $m \neq 0$ and $k \neq 0$, and then $mk \neq 0$. Since $\gcd(m, k) = 1$, [[divisibility-and-the-euclidean-algorithm|Bezout's identity]] gives integers $x$ and $y$ with $mx + ky = 1$. Multiplying by $c$,
 
 $$c = c\,mx + c\,ky.$$
 
@@ -211,13 +211,13 @@ Distinct primes $p$ and $q$ are relatively prime: $\gcd(p, q)$ is a positive div
 
 **Corollary (distinct primes).** If $p_1, \ldots, p_r$ are distinct primes, each dividing $c$, then $p_1 p_2 \cdots p_r$ divides $c$.
 
-*Proof.* By induction on $r$. For $r = 1$ there is nothing to prove. Let $r \ge 2$ and suppose that $P = p_1 \cdots p_{r-1}$ divides $c$. If $p_r$ divided $P$, then by [[fundamental-theorem-of-arithmetic|Euclid's lemma for a product of several factors]] it would divide some $p_i$ with $i < r$. The only positive divisors of $p_i$ are 1 and $p_i$, so $p_r = p_i$, which is excluded. Hence $p_r \nmid P$, and so $\gcd(p_r, P) = 1$, because a prime either divides an integer or is [[fundamental-theorem-of-arithmetic|relatively prime to it]]. The lemma, applied to $P$ and $p_r$, gives $P p_r \mid c$. $\blacksquare$
+*Proof.* By induction on $r$. For $r = 1$ there is nothing to prove. Let $r \ge 2$. The primes $p_1, \ldots, p_{r-1}$ are distinct and each divides $c$, so by the induction hypothesis $P = p_1 \cdots p_{r-1}$ divides $c$. If $p_r$ divided $P$, then by [[fundamental-theorem-of-arithmetic|Euclid's lemma for a product of several factors]] it would divide some $p_i$ with $i < r$. The only positive divisors of $p_i$ are 1 and $p_i$, so $p_r = p_i$, which is excluded. Hence $p_r \nmid P$, and so $\gcd(p_r, P) = 1$, because a prime either divides an integer or is [[fundamental-theorem-of-arithmetic|relatively prime to it]]. The lemma, applied to $P$ and $p_r$, gives $P p_r \mid c$. $\blacksquare$
 
 Back to $\mathbb{Z}_{21}$. For a unit $a$, $\gcd(a, 21) = 1$, so neither 3 nor 7 divides $a$. By Fermat, $a^2 \equiv 1 \pmod 3$ and $a^6 \equiv 1 \pmod 7$. Raising the first to the third power gives $a^6 \equiv 1$ modulo both 3 and 7, and the lemma gives $a^6 \equiv 1 \pmod{21}$.
 
 The same steps prove a general statement. Let $p$ and $q$ be distinct primes, let $L = \operatorname{lcm}(p - 1, q - 1)$, and let $\gcd(a, pq) = 1$. Then $p \nmid a$ and $q \nmid a$. Write $L = (p - 1)s = (q - 1)t$ with positive integers $s$ and $t$. By Fermat's theorem, $a^L = (a^{p-1})^s \equiv 1 \pmod p$ and $a^L = (a^{q-1})^t \equiv 1 \pmod q$, and the lemma gives $a^L \equiv 1 \pmod{pq}$. So the exponent $\operatorname{lcm}(p - 1, q - 1)$ works modulo a product $pq$ of distinct primes. The original RSA paper notes it as an alternative to $(p - 1)(q - 1)$ (Rivest, Shamir and Adleman, 1978, §IX-C).
 
-The same reasoning explains a number met in the [[modular-arithmetic|article on modular arithmetic]]: the powers of 3 modulo $1001 = 7 \cdot 11 \cdot 13$ repeat with period 30. The orders of 3 modulo 7, 11 and 13 are 6, 5 and 3. By the corollary on distinct primes, $3^m \equiv 1 \pmod{1001}$ exactly when $3^m \equiv 1$ modulo each of 7, 11 and 13. By the proposition on orders, that happens exactly when 6, 5 and 3 all divide $m$, that is, when $\operatorname{lcm}(6, 5, 3) = 30$ divides $m$. (Since 6 and 5 are relatively prime, both divide $m$ exactly when 30 does, by the lemma, and then 3 divides $m$ as well.) Euler's theorem guarantees only the exponent $\varphi(1001) = 720$, which is a multiple of 30, as it must be.
+The same reasoning explains a number met in the [[modular-arithmetic|article on modular arithmetic]]: the powers of 3 modulo $1001 = 7 \cdot 11 \cdot 13$ repeat with period 30. The orders of 3 modulo 7, 11 and 13 are 6, 5 and 3. Since 7, 11 and 13 divide 1001, $3^m \equiv 1 \pmod{1001}$ implies $3^m \equiv 1$ modulo each of them, and conversely, by the corollary on distinct primes, $3^m \equiv 1$ modulo each of 7, 11 and 13 implies $3^m \equiv 1 \pmod{1001}$. By the proposition on orders, that happens exactly when 6, 5 and 3 all divide $m$, that is, when $\operatorname{lcm}(6, 5, 3) = 30$ divides $m$. (Since 6 and 5 are relatively prime, both divide $m$ exactly when 30 does, by the lemma, and then 3 divides $m$ as well.) Euler's theorem guarantees only the exponent $\varphi(1001) = 720$, which is a multiple of 30, as it must be.
 
 ### The phi function of a product of two primes
 
@@ -273,9 +273,9 @@ $$1728 = 6 \cdot 288 = 12 \cdot 144 = 18 \cdot 96.$$
 
 So every base relatively prime to 1729 passes the Fermat test. That is 1,296 of the 1,728 bases from 1 to 1728 (the units, $\varphi(1729) = 6 \cdot 12 \cdot 18$); the other 432 are the bases sharing a factor with 1729. The smallest Carmichael number is $561 = 3 \cdot 11 \cdot 17$, with $560 = 2 \cdot 280 = 10 \cdot 56 = 16 \cdot 35$. By contrast $1001 = 7 \cdot 11 \cdot 13$ fails the criterion, since 6 does not divide 1000, and the base 2 exposed it above.
 
-The condition cannot hold for a product of only two primes. If $n = pq$ with primes $p < q$, then $n - 1 = p(q - 1) + (p - 1)$. So $q - 1$ divides $n - 1$ only if it divides $p - 1$, and that is impossible because $0 < p - 1 < q - 1$.
+The condition cannot hold for a product of two distinct primes. If $n = pq$ with primes $p < q$, then $n - 1 = p(q - 1) + (p - 1)$. So $q - 1$ divides $n - 1$ only if it divides $p - 1$, and that is impossible because $0 < p - 1 < q - 1$.
 
-The converse of the proposition also holds: every Carmichael number is a product of distinct primes satisfying the divisibility condition, and therefore of at least three. The converse is not proved here; its proof needs primitive roots and the Chinese remainder theorem. The criterion is due to Korselt (1899), and the numbers carry the name of Carmichael (1910); the smallest is 561 (Judson, 2026, §7.5). The script finds the Carmichael numbers below 20,000 by brute force,
+The converse of the proposition also holds: every Carmichael number is a product of distinct primes satisfying the divisibility condition, and therefore of at least three. The converse is not proved here; its proof needs primitive roots and the Chinese remainder theorem (Conrad, n.d.-a, Theorem 2, which proves both directions; Theorem 5 deduces that there are at least three prime factors). The criterion is due to Korselt (1899), and the numbers carry the name of Carmichael (1910); the smallest is 561 (Judson, 2026, §7.5). The script finds the Carmichael numbers below 20,000 by brute force,
 
 $$561, \; 1105, \; 1729, \; 2465, \; 2821, \; 6601, \; 8911, \; 10585, \; 15841,$$
 
@@ -299,7 +299,7 @@ The first 1 is preceded by 67, not by $-1 = 560$. So 561 is composite, even thou
 
 Back to the running number. For 1729, with $1728 = 2^6 \cdot 27$, the base 2 gives $2^{27} \equiv 645$, then $645^2 \equiv 1065$ and $1065^2 \equiv 1$. The square root 1065 of 1 gives $\gcd(1064, 1729) = 133 = 7 \cdot 19$ and $\gcd(1066, 1729) = 13$. The strong test catches 1729 at the first base. For the prime 1013, $1012 = 2^2 \cdot 253$, and the sequence $2^{253} \equiv 45$, $45^2 \equiv 1012 = -1$, then 1, is exactly as the proposition requires.
 
-Unlike the Fermat test, the strong test has no Carmichael numbers to fear. Among the 1,728 bases for 1729, only 162 pass it, and for 561 only 10 of 560. The script finds that no odd composite below 5,000 passes for more than a quarter of the bases (the maximum, exactly one quarter, is at $n = 9$). The bound holds for every odd composite, a theorem proved independently by Rabin (1980) and by Monier (1980) (Conrad, n.d., Theorem 2.9 and §5). Repeating the test with independently chosen random bases therefore makes an error astronomically unlikely.
+Unlike the Fermat test, the strong test has no Carmichael numbers to fear. Among the 1,728 bases for 1729, only 162 pass it, and for 561 only 10 of 560. The script finds that no odd composite below 5,000 passes for more than a quarter of the bases (the maximum, exactly one quarter, is at $n = 9$). The bound holds for every odd composite, a theorem proved independently by Rabin (1980) and by Monier (1980) (Conrad, n.d.-b, Theorem 2.9 and §5). Repeating the test with independently chosen random bases therefore makes an error astronomically unlikely.
 
 The **Miller–Rabin test** built on this proposition is the test the U.S. federal digital signature standard prescribes for generating RSA primes (NIST, 2023, Appendix B.3). It is named for Rabin, who devised it, and for Miller, on whose ideas it draws. The original RSA paper recommended a different probabilistic test of the same kind, due to Solovay and Strassen (Rivest, Shamir and Adleman, 1978, §VII-B).
 
@@ -362,13 +362,14 @@ Raising to the thirteenth power modulo $3053 = 43 \cdot 71$ rearranges the numbe
 ## References
 
 - Carmichael, R. D. (1910). Note on a new number theory function. *Bulletin of the American Mathematical Society*, 16(5), 232–238. Cited for attribution only: the paper for which the numbers are named.
-- Conrad, K. (n.d.). The Miller–Rabin test. Expository note, University of Connecticut, kconrad.math.uconn.edu. Theorem 2.9, proved in §5: for an odd composite $n$, fewer than a quarter of the integers from 2 to $n - 2$ are nonwitnesses (bases passing the strong test), due independently to Monier and to Rabin.
+- Conrad, K. (n.d.-a). Carmichael numbers and Korselt's criterion. Expository note, University of Connecticut, kconrad.math.uconn.edu. Theorem 2: Korselt's criterion in both directions, proved with the Chinese remainder theorem and a primitive root; Theorem 5(ii): a Carmichael number has at least three different prime factors.
+- Conrad, K. (n.d.-b). The Miller–Rabin test. Expository note, University of Connecticut, kconrad.math.uconn.edu. Theorem 2.9, proved in §5: for an odd composite $n$, fewer than a quarter of the integers from 2 to $n - 2$ are nonwitnesses (bases passing the strong test), due independently to Monier and to Rabin.
 - Euler, L. (1741). Theorematum quorundam ad numeros primos spectantium demonstratio (E54, written 1736). *Commentarii academiae scientiarum Petropolitanae*, 8, 141–146. The Euler Archive's record describes it as the first proof of Fermat's little theorem, by induction on $a$; cited from that record.
 - Euler, L. (1763). Theoremata arithmetica nova methodo demonstrata (E271, written 1758). *Novi Commentarii academiae scientiarum Petropolitanae*, 8, 74–104. Cited from the Euler Archive's record: the generalization to any modulus, with the count of residues prime to $N$.
 - Hungerford, T. W. (2014). *Abstract Algebra: An Introduction* (3rd ed.), Chapter 13. Brooks/Cole, Cengage Learning. The course text: a cancellation lemma for primes (Lemma 13.1) and Fermat's little theorem (Lemma 13.2), proved by the rearrangement argument in the language of congruences.
 - Judson, T. W. (2026). *Abstract Algebra: Theory and Applications* (annual edition, August 2026). Free online at judsonbooks.org. §6.3: $\lvert U(n) \rvert = \varphi(n)$ (Theorem 6.3.1), Euler's theorem (Theorem 6.3.2) and Fermat's little theorem in both forms (Theorem 6.3.3), proved with Lagrange's theorem; §7.5: pseudoprimes, Carmichael numbers, 561 as the smallest, and the theorem of Alford, Granville and Pomerance that there are infinitely many; Corollary 22.1.11: the multiplicative group of a finite field is cyclic.
 - Korselt, A. (1899). Problème chinois. *L'Intermédiaire des mathématiciens*, 6, 142–143. Cited for priority only: the criterion for Carmichael numbers.
-- Monier, L. (1980). Evaluation and comparison of two efficient probabilistic primality testing algorithms. *Theoretical Computer Science*, 12, 97–108. Cited for attribution only, through Conrad (n.d.).
+- Monier, L. (1980). Evaluation and comparison of two efficient probabilistic primality testing algorithms. *Theoretical Computer Science*, 12, 97–108. Cited for attribution only, through Conrad (n.d.-b).
 - National Institute of Standards and Technology (2023). *Digital Signature Standard (DSS)*, FIPS 186-5. Appendix B.3: the Miller–Rabin probabilistic primality test, "due to M.O. Rabin, based in part on ideas from Gary L. Miller", is required when generating the primes of an RSA key.
-- Rabin, M. O. (1980). Probabilistic algorithm for testing primality. *Journal of Number Theory*, 12(1), 128–138. Cited for attribution only, through Conrad (n.d.): the bound of one quarter on the proportion of bases that an odd composite passes.
+- Rabin, M. O. (1980). Probabilistic algorithm for testing primality. *Journal of Number Theory*, 12(1), 128–138. Cited for attribution only, through Conrad (n.d.-b): the bound of one quarter on the proportion of bases that an odd composite passes.
 - Rivest, R. L., Shamir, A., and Adleman, L. (1978). A method for obtaining digital signatures and public-key cryptosystems. *Communications of the ACM*, 21(2), 120–126. §VII-B recommends the Solovay–Strassen probabilistic test for finding primes; §IX-C notes that $\varphi(n)$ may be replaced by $\operatorname{lcm}(p - 1, q - 1)$.
