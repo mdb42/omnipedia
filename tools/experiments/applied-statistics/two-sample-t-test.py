@@ -327,7 +327,7 @@ print(f'   pooled: 76 s1^2 = {76 * rp_s1 ** 2:.6f}, 160 s2^2 = {160 * rp_s2 ** 2
       f't = {rp_t:.3f}, df {rp_df}, p = {rp_p:.4f}, t_(236,0.975) = {rp_c:.4f}, '
       f'CI [{rp_m1 - rp_m2 - rp_c * rp_se:.4f}, {rp_m1 - rp_m2 + rp_c * rp_se:.4f}], margin {rp_c * rp_se:.5f}')
 
-assert abs(math.sqrt(77) - 8.775) < 5e-4 and abs(math.sqrt(161) - 12.689) < 5e-4
+assert abs(math.sqrt(rp_n1) - 8.775) < 5e-4 and abs(math.sqrt(rp_n2) - 12.689) < 5e-4
 assert abs(rp_se1 - 0.00296) < 5e-6 and abs(rp_se2 - 0.00197) < 5e-6
 assert abs(rp_c1 - 1.9917) < 5e-5 and abs(rp_c2 - 1.9749) < 5e-5
 assert abs(rp_c1 * rp_se1 - 0.0059) < 5e-5 and abs(rp_c2 * rp_se2 - 0.0039) < 5e-5
@@ -340,7 +340,7 @@ assert abs(rp_sp2 - 0.0006414) < 5e-8 and abs(math.sqrt(rp_sp2) - 0.02533) < 5e-
 assert abs(math.sqrt(1 / 77 + 1 / 161) - 0.13856) < 5e-6 and abs(rp_se - 0.003509) < 5e-7
 assert abs(rp_t - 0.855) < 5e-4 and rp_df == 236 and abs(rp_c - 1.9701) < 5e-5 and abs(rp_p - 0.39) < 0.005
 assert [round(rp_m1 - rp_m2 - rp_c * rp_se, 4), round(rp_m1 - rp_m2 + rp_c * rp_se, 4)] == [-0.0039, 0.0099]
-assert abs(0.0039 / 0.095 - 0.04) < 0.002 and abs(0.0099 / 0.095 - 0.10) < 0.005
+assert abs(-(rp_m1 - rp_m2 - rp_c * rp_se) / rp_m2 - 0.04) < 0.002 and abs((rp_m1 - rp_m2 + rp_c * rp_se) / rp_m2 - 0.10) < 0.005
 
 # Worked problem 2: Welch's test on the same summary statistics.
 rp_v1, rp_v2 = rp_s1 ** 2 / rp_n1, rp_s2 ** 2 / rp_n2
@@ -392,4 +392,23 @@ rp_f = lambda R: 19 * (1 + R) ** 2 / (1 + R ** 2)   # noqa: E731
 assert abs(rp_f(1) - 38) < 1e-12 and abs(rp_f(2) - 34.20) < 0.005 and abs(rp_f(2.68) - 31.45) < 0.005
 assert abs(rp_f(10) - 22.76) < 0.005 and all(19 < rp_f(R) <= 38 for R in np.logspace(-6, 6, 2001))
 assert abs(old.var() / young.var() - 2.68) < 0.005
+
+# Review (Nov 2026): third central moments of the two NHANES age groups, and the skewness of a
+# difference of two means of n each, (mu3_old - mu3_young) / (var_old + var_young)^1.5 / sqrt(n).
+rp_m3y = float(np.mean((young - young.mean()) ** 3))
+rp_m3o = float(np.mean((old - old.mean()) ** 3))
+rp_skd = (rp_m3o - rp_m3y) / (old.var() + young.var()) ** 1.5
+print(f'third central moments: 18-39 {rp_m3y:.0f} (skewness {skew(young):.2f}), 60+ {rp_m3o:.0f} (skewness {skew(old):.2f}); '
+      f'skewness of the difference of means x sqrt(n) = {rp_skd:.2f}')
+assert round(rp_m3y) == 2090 and round(rp_m3o) == 6976 and round(skew(young), 2) == 0.99 and round(skew(old), 2) == 0.75
+assert round(rp_skd, 2) == 0.33
+# E[Z^6] = 15 and the third central moment of Z^2 is 8 (numerical check)
+rp_m6 = float(np.sum(rp_z ** 6 * rp_phi) * (rp_z[1] - rp_z[0]))
+rp_c3 = float(np.sum((rp_z ** 2 - 1) ** 3 * rp_phi) * (rp_z[1] - rp_z[0]))
+assert abs(rp_m6 - 15) < 1e-5 and abs(rp_c3 - 8) < 1e-5
+# A weighted sum c1 chi2_p + c2 chi2_q matches c chi2_nu in mean, variance and third central moment
+# only when c1 = c2: (c1^2 p + c2^2 q)^2 <= (c1 p + c2 q)(c1^3 p + c2^3 q), with equality iff c1 = c2.
+for rp_c1, rp_c2, rp_p, rp_q in ((1.0, 1.0, 9, 29), (2.0, 1.0, 9, 29), (0.3, 1.7, 4, 4), (5.0, 4.9, 76, 160)):
+    rp_gap = (rp_c1 * rp_p + rp_c2 * rp_q) * (rp_c1 ** 3 * rp_p + rp_c2 ** 3 * rp_q) - (rp_c1 ** 2 * rp_p + rp_c2 ** 2 * rp_q) ** 2
+    assert (abs(rp_gap) < 1e-9) == (rp_c1 == rp_c2) and rp_gap > -1e-9
 print('reference pass: all assertions passed')

@@ -203,7 +203,7 @@ rp_sq = np.round((rp_d - rp_dbar) ** 2, 2).tolist()
 print('   squared deviations', rp_sq, '; t crit x SE =', round(rp_t95 * rp_se, 2), '; sign check (1/2)^7 =', 0.5 ** 7)
 assert rp_sq == [91.61, 71.04, 459.18, 29.47, 41.33, 1051.61, 4169.47]
 assert abs(rp_t95 * rp_se - 23.06) < 0.005 and abs(0.5 ** 7 - 0.0078) < 5e-5 and bool(np.all(rp_d > 0))
-assert abs(math.sqrt(7) - 2.6458) < 5e-5 and abs(31.39 / 2.6458 - 11.866) < 2e-3
+assert abs(math.sqrt(rp_n) - 2.6458) < 5e-5 and abs(round(rp_sd, 2) / round(math.sqrt(rp_n), 4) - 11.866) < 2e-3
 
 # Worked problem 2: the same data, variance identity and the unpaired analysis.
 rp_s1, rp_s2 = rp_c12.std(ddof=1), rp_c24.std(ddof=1)
@@ -230,7 +230,7 @@ rp_pred = math.sqrt(1 - 2 * rp_cov / (rp_s1 ** 2 + rp_s2 ** 2))
 print(f'   sqrt(s1^2 s2^2) = {math.sqrt(rp_s1 ** 2 * rp_s2 ** 2):.2f}; s_p^2 x 2/7 = {rp_sp2 * 2 / 7:.2f}; '
       f'predicted SE ratio {rp_pred:.4f} = 1/{1 / rp_pred:.3f}')
 assert abs(math.sqrt(rp_s1 ** 2 * rp_s2 ** 2) - 891.49) < 0.005 and abs(rp_sp2 * 2 / 7 - 318.30) < 0.01
-assert abs(1782.14 + 445.95 - 1242.48 - 985.61) < 1e-9 and abs(2 * rp_cov - 1242.48) < 0.01
+assert abs(round(rp_s1 ** 2, 2) + round(rp_s2 ** 2, 2) - round(2 * rp_cov, 2) - 985.61) < 1e-6 and abs(2 * rp_cov - 1242.48) < 0.005
 assert abs(rp_pred - 0.665) < 1e-3 and abs(rp_pred - rp_se / rp_seu) < 1e-12
 
 # Worked problem 3: Student's sleep data against a threshold of half an hour (one-sided).

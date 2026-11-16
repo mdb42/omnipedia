@@ -168,7 +168,7 @@ With 400 adults the paired test detects the 0.79 mm Hg difference four times in 
 
 The variance identity explains why. The unpaired standard error is built as if the spread of a difference were 27.58 mm Hg. The actual spread of the difference in means comes from the paired differences, 5.63 mm Hg, about a fifth as much. So the unpaired $t$ statistic varies from sample to sample with a standard deviation of about $5.63/27.58 = 0.20$ instead of 1. With no true difference, it would have to land about ten of its own standard deviations from zero to pass 1.96. Even with 400 adults, where the true difference puts its center near 0.57, it would need about seven. Neither happened in any sample.
 
-The direction of the error is general, and its size depends on the correlation. With $n$ pairs, the difference in means has variance $(\sigma_1^2 + \sigma_2^2 - 2\rho\sigma_1\sigma_2)/n$, while the unpaired standard error estimates $(\sigma_1^2 + \sigma_2^2)/n$. The ratio of the true standard error to the assumed one is
+The direction of the error is general, and its size depends on the correlation. With $n$ pairs, the difference in means has variance $(\sigma_1^2 + \sigma_2^2 - 2\rho\sigma_1\sigma_2)/n$, while the square of the unpaired standard error, $s_p^2(2/n) = (s_1^2 + s_2^2)/n$, has expectation $(\sigma_1^2 + \sigma_2^2)/n$ whatever the correlation. The ratio of the true standard error to the assumed one is
 
 $$\sqrt{1 - \frac{2\rho\,\sigma_1\sigma_2}{\sigma_1^2 + \sigma_2^2}},$$
 

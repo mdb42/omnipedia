@@ -9,7 +9,7 @@ topic: comparison-of-two-means
 
 About four times as many. For two independent groups with equal standard deviations, each group needs about twice as many subjects as the one-sample study needs in total: 279 per group, 558 in all, against 141. This article derives that answer and the choices that change it.
 
-Here is the route. First we derive the per-group formula from the power of the two-sample test, and see where the factor of 2 comes from. Then we plan a two-arm trial, correct the answer for the $t$ distribution and check it by simulation from NHANES. Next we turn to the choices that move the answer: unequal standard deviations, unequal group sizes, and pairing. Worked problems close the article. The article assumes the power function, the noncentral $t$ distribution and the one-sample formula of [[power-and-sample-size-for-a-mean|Power and Sample Size for a Test of a Mean]], and uses them without re-deriving them. The formulas are those of the course text (Pagano, Gauvreau and Mattie, 2022), written in its notation.
+Here is the route. First we derive the per-group formula from the power of the two-sample test, and see where the factor of 2 comes from. Then we plan a two-arm trial, correct the answer for the $t$ distribution and check it by simulation from NHANES. Next we turn to the choices that move the answer: unequal standard deviations, unequal group sizes, and pairing. Worked problems close the article. The article assumes the power function, the noncentral $t$ distribution and the one-sample formula of [[power-and-sample-size-for-a-mean|Power and Sample Size for a Test of a Mean]], and uses them without re-deriving them. The sample size formulas for paired designs and for two independent groups are those of the course text (Pagano, Gauvreau and Mattie, 2022), written in its notation; the allocation results are derived here.
 
 ## The power of a two-sample test
 
@@ -192,9 +192,9 @@ A paired study needs $(1 - \rho)$ times as many subjects as one arm of a paralle
 
 Student's sleep data show what this means in practice. The crossover trial planned in [[power-and-sample-size-for-a-mean|the one-sample article]], for 0.5 hours at 80% power with $\sigma_d = 1.23$ hours from Student's ten differences (Student, 1908), needed 50 patients (48 by the $z$ formula).
 
-A parallel-group trial of the same question, with each drug given to a different group, faces the variation between patients in full. The standard deviations of the two drugs' values in Student's table are 1.789 and 2.002 hours, with pooled value $s_p = 1.899$, and
+A parallel-group trial of the same question, with each drug given to a different group, faces the variation between patients in full. The standard deviations of the two drugs' values in Student's table are 1.789 and 2.002 hours, with pooled variance $s_p^2 = 3.6048$ ($s_p = 1.899$), and
 
-$$n = \left(\frac{1.9600 + 0.8416}{0.5}\right)^2 \times 2 \times 1.899^2 = 226.35, \quad\text{so } 227 \text{ per group}.$$
+$$n = \left(\frac{1.9600 + 0.8416}{0.5}\right)^2 \times 2 \times 3.6048 = 31.396 \times 7.2096 = 226.35, \quad\text{so } 227 \text{ per group}.$$
 
 The exact $t$ calculation gives 228 per group: 456 patients against 50, more than nine times as many. The correlation between the drugs in Student's data, 0.80, accounts for the saving: $(1 - 0.80)/2 = 0.10$, close to the actual ratio of 50 to 456, which is 0.110. Two things separate the two numbers. First, the two drugs' standard deviations are not quite equal, so $\sigma_d^2$ is not exactly $2\sigma^2(1 - \rho)$: the $z$ formulas give $47.50$ pairs against $226.35$ per group, a ratio of 0.210 where $1 - r = 0.205$. Second, the $t$ correction adds proportionally more to the small paired study (from 48 to 50) than to the large parallel one (from 227 to 228).
 
@@ -289,7 +289,7 @@ For two independent groups,
 
 $$n = \left(\frac{1.9600 + 0.8416}{0.786}\right)^2(19.65^2 + 19.35^2) = 12.7046 \times 760.55 = 9662.5,$$
 
-so 9,663 per group. The ratio of pairs to subjects per group is $402.55/9662.5 = 0.0417$. It equals $\sigma_d^2/(\sigma_1^2 + \sigma_2^2) = 31.686/760.55$ exactly, because the two formulas differ only in that factor, and it is close to $1 - \rho = 0.0416$, as the variance identity predicts for nearly equal standard deviations. Blood pressure varies so much more between people than between two readings of one person that the unpaired study is larger by a factor of $19326/405 = 48$.
+so 9,663 per group. The ratio of pairs to subjects per group is $402.55/9662.5 = 0.0417$. It equals $\sigma_d^2/(\sigma_1^2 + \sigma_2^2) = 31.686/760.55$ exactly, because the two formulas differ only in that factor, and it is close to $1 - \rho = 0.0416$, as the variance identity predicts for nearly equal standard deviations. Blood pressure varies so much more between people than between two readings of one person that the unpaired study is larger by a factor of about 48 ($19326/403 = 48.0$ by the $z$ formulas).
 
 ## What we have learned
 

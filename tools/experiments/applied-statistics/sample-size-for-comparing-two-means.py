@@ -270,7 +270,7 @@ print(f'sleep: z pairs {rp_zc:.2f}, z per group {rp_zp2:.2f}, ratio {rp_zc / rp_
 # ---- assertions for every number the reference pass added to the article ----
 rp_Phi = sd.N01.cdf
 assert abs(rp_Phi(-2 * sd.z(0.975)) - 0.00004) < 5e-6                      # wrong-direction term at lambda = z
-assert abs(21.024 / 33.873 - 0.62) < 0.005 and abs(s_old - 21.024) < 5e-4   # the more variable group's share
+assert abs(s_old / (s_old + s_young) - 0.62) < 0.005 and abs(s_old - 21.024) < 5e-4 and abs(s_old + s_young - 33.873) < 5e-4
 # problem 1
 assert abs(rp_K - 2.8016) < 5e-5 and abs((rp_K / 2.04) ** 2 - 1.8860) < 5e-5
 assert abs(18.37 ** 2 - 337.46) < 0.005 and abs(21.60 ** 2 - 466.56) < 0.005 and abs(rp_raw - 1516.40) < 0.005
@@ -283,24 +283,43 @@ assert abs(sd.z(0.975) - rp_lam20 - 1.6383) < 1e-4 and abs(sd.z(0.975) + rp_lam2
 # problem 2
 assert abs(rp_V - 0.53022) < 5e-6 and abs(rp_s1 / rp_s2 - 0.8505) < 5e-5 and abs(rp_s1 + rp_s2 - 39.97) < 1e-9
 assert abs(rp_o1 - 1384.81) < 0.005 and abs(rp_o2 - 1628.30) < 0.005 and abs(rp_tot - 3013.11) < 0.005
-assert math.ceil(rp_o1) == 1385 and math.ceil(rp_o2) == 1629 and 1385 + 1629 == 3014 and 3034 - 3014 == 20
+assert math.ceil(rp_o1) == 1385 and math.ceil(rp_o2) == 1629 and 2 * rp_n - math.ceil(rp_o1) - math.ceil(rp_o2) == 20
 assert abs(rp_chk - 0.53006) < 5e-6 and rp_chk < rp_V and abs(2 * rp_raw - 3032.79) < 0.005
-assert abs(2 * 804.02 / 39.97 ** 2 - 1.0065) < 5e-5 and abs(20 / 3034 - 0.007) < 5e-4
-assert abs(21.60 / 18.37 - 1.18) < 0.005
+assert abs(2 * (rp_s1 ** 2 + rp_s2 ** 2) / (rp_s1 + rp_s2) ** 2 - 1.0065) < 5e-5
+assert abs((2 * rp_n - math.ceil(rp_o1) - math.ceil(rp_o2)) / (2 * rp_n) - 0.007) < 5e-4
+rp_men, rp_women = A[A.sex == 1].sbp.to_numpy(), A[A.sex == 2].sbp.to_numpy()   # the planning values come from the data
+assert abs(rp_men.std() - rp_s1) < 0.005 and abs(rp_women.std() - rp_s2) < 0.005
+assert abs(rp_men.mean() - rp_women.mean() - rp_delta) < 0.005 and abs(rp_women.std() / rp_men.std() - 1.18) < 0.005
 # problem 3
 assert abs(rp_m - 277.54) < 0.005 and abs(rp_small - 185.03) < 0.005 and rp_ns == 186 and rp_ex == 186
 assert abs(rp_pw - 0.8010) < 5e-5 and sd.two_sample_t_power(5.0 / rp_sig, 3 * 185, 185, 0.05) < 0.8
-assert 4 * 186 == 744 and abs(744 / 558 - 1.333) < 5e-4 and 558 + 186 - 2 == 742
+assert 4 * rp_ex == 744 and 3 * rp_ex == 558 and abs(4 * rp_ex / (2 * 279) - 1.333) < 5e-4 and 3 * rp_ex + rp_ex - 2 == 742
+assert sd.two_sample_t_power(5.0 / rp_sig, 279, 279, 0.05) >= 0.8 > sd.two_sample_t_power(5.0 / rp_sig, 278, 278, 0.05)
 # problem 4
 assert abs(rp_K * rp_sd_d / rp_dl - 20.064) < 5e-4 and abs(rp_pairs - 402.55) < 0.005
 rp_p403 = sd.t_test_power(rp_dl / rp_sd_d, 403, 0.05)
 assert abs(rp_p403 - 0.7986) < 5e-5 and sd.t_test_power(rp_dl / rp_sd_d, 404, 0.05) < 0.8
 assert sd.t_test_power(rp_dl / rp_sd_d, 405, 0.05) >= 0.8
 assert abs((rp_K / rp_dl) ** 2 - 12.7046) < 5e-5 and abs(rp_sa ** 2 + rp_sb ** 2 - 760.55) < 0.005
-assert abs(rp_par - 9662.5) < 0.05 and math.ceil(rp_par) == 9663 and 2 * 9663 == 19326
-assert abs(rp_pairs / rp_par - 0.0417) < 5e-5 and abs(rp_sd_d ** 2 - 31.686) < 5e-4 and abs(1 - rp_rho - 0.0416) < 1e-9
-assert abs(rp_pairs / rp_par - rp_sd_d ** 2 / (rp_sa ** 2 + rp_sb ** 2)) < 1e-12 and abs(19326 / 405 - 48) < 0.5
+assert abs(rp_par - 9662.5) < 0.05 and math.ceil(rp_par) == 9663 and 2 * math.ceil(rp_par) == 19326
+assert abs(rp_pairs / rp_par - 0.0417) < 5e-5 and abs(rp_sd_d ** 2 - 31.686) < 5e-4
+assert abs(rp_pairs / rp_par - rp_sd_d ** 2 / (rp_sa ** 2 + rp_sb ** 2)) < 1e-12 and abs(2 * math.ceil(rp_par) / math.ceil(rp_pairs) - 48.0) < 0.05
 # the sleep comparison
 assert abs(rp_zc - 47.50) < 0.005 and abs(rp_zp2 - 226.35) < 0.005 and abs(rp_zc / rp_zp2 - 0.210) < 5e-4
 assert abs(1 - rp_r - 0.205) < 5e-4 and abs(50 / 456 - 0.110) < 5e-4
+
+# Review (Nov 2026): the planning values of worked problem 4 recomputed from the NHANES pairs.
+rp_P = A.dropna(subset=['sbp1', 'sbp3'])
+rp_r1, rp_r3 = rp_P.sbp1.to_numpy(), rp_P.sbp3.to_numpy()
+rp_rho_d = float(np.corrcoef(rp_r1, rp_r3)[0, 1])
+print(f'NHANES pairs: SD of differences {(rp_r1 - rp_r3).std():.3f}, mean {(rp_r1 - rp_r3).mean():.3f}, SDs {rp_r1.std():.2f}, '
+      f'{rp_r3.std():.2f}, 1 - rho = {1 - rp_rho_d:.4f}')
+assert abs((rp_r1 - rp_r3).std() - rp_sd_d) < 5e-4 and abs((rp_r1 - rp_r3).mean() - rp_dl) < 5e-4
+assert abs(rp_r1.std() - rp_sa) < 0.005 and abs(rp_r3.std() - rp_sb) < 0.005
+assert abs(rp_rho_d - rp_rho) < 5e-5 and abs(1 - rp_rho_d - 0.0416) < 5e-5
+# the parallel sleep trial: (z sum / 0.5)^2 x 2 s_p^2, with s_p^2 = 3.6048
+rp_sp2 = (rp_q1 + rp_q2) / 2
+print(f'sleep parallel trial: ({rp_K:.4f}/0.5)^2 = {(rp_K / 0.5) ** 2:.3f}, 2 s_p^2 = {2 * rp_sp2:.4f}, product {(rp_K / 0.5) ** 2 * 2 * rp_sp2:.2f}')
+assert abs(rp_sp2 - 3.6048) < 5e-5 and abs(math.sqrt(rp_sp2) - 1.899) < 5e-4 and abs((rp_K / 0.5) ** 2 - 31.396) < 5e-4
+assert abs(2 * rp_sp2 - 7.2096) < 1e-4 and abs((rp_K / 0.5) ** 2 * 2 * rp_sp2 - 226.35) < 0.005
 print('reference pass: all assertions passed')
