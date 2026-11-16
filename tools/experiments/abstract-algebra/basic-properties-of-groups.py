@@ -162,3 +162,5 @@ assert len(ten) == 12
 assert sorted(ten) == sorted((u, p) for u in (3, 6, 9, 12) for p in S3.el if S3.order(p) == 2)
 assert all(G.order(x) == lcm(Z15.order(x[0]), S3.order(x[1])) for x in G.el)
 print('  order profile of Z_15 x S_3:', G.order_profile())
+# review: an identity e for a - b on Z_3 would need e = 2a for every a
+assert (2 * 0) % 3 == 0 and (2 * 1) % 3 == 2 and len({(2 * a) % 3 for a in range(3)}) > 1

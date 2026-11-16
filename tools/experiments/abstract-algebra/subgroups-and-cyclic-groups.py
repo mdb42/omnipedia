@@ -220,3 +220,6 @@ print('  ab =', pcycles(word('ab')), ' ba =', pcycles(word('ba')), ' |<a, b>| ='
 for k in range(4):
     bk = S4.pow(b, k)
     assert pmul(bk, pmul(a, pinv(bk))) == from_cycles(4, (bk[0], bk[1]))
+# review: the trivial subgroup of a cyclic group is <a^0>
+for G_ in (Z36, U(9), U(14)):
+    assert set(G_.cyclic(G_.e)) == {G_.e} and G_.pow(G_.el[1], 0) == G_.e

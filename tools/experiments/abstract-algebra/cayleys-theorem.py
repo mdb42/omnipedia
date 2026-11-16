@@ -157,3 +157,23 @@ for j in range(4):
         assert D4.mul(els[4 + j], els[4 + k]) == els[(k - j) % 4]
         assert D4.mul(els[4 + j], els[k]) == els[4 + (j + k) % 4]
 print('  both representations are one-to-one homomorphisms; phi(sr) = phi(s) phi(r): True')
+
+# review: g -> rho_g fails in D_8, g -> rho_(g^-1) is a homomorphism (right factor first), and rho is one in abelian U(9)
+rho = lambda G, g: {x: G.mul(x, g) for x in G.el}
+comp = lambda f1, f2: {x: f1[f2[x]] for x in f2}
+assert any(comp(rho(D8, g), rho(D8, h)) != rho(D8, D8.mul(g, h)) for g in D8.el for h in D8.el)
+assert all(comp(rho(D8, D8.inv(g)), rho(D8, D8.inv(h))) == rho(D8, D8.inv(D8.mul(g, h))) for g in D8.el for h in D8.el)
+assert all(comp(rho(U9, g), rho(U9, h)) == rho(U9, U9.mul(g, h)) for g in U9.el for h in U9.el)
+# review: phi(3^k) = c^k for every integer k (both sides have period 4)
+lamU = regular(U10, [1, 3, 7, 9])[1]
+S4_ = S(4)
+c_ = lamU[3]
+assert S4_.order(c_) == 4 and U10.order(3) == 4
+assert all(lamU[U10.pow(3, k)] == S4_.pow(c_, k) for k in range(-12, 13))
+# review: the cycles of lambda_g are the sets <g>x
+for g in D8.el:
+    lab_, lam_ = regular(D8)
+    els_ = D8.el
+    cyc_sets = {frozenset(els_[i - 1] for i in c) for c in cycle_list(lam_[g])}
+    assert cyc_sets == {frozenset(D8.mul(h, x) for h in D8.cyclic(g)) for x in els_}
+print('  review checks: rho, phi(3^k) = c^k for k = -12..12, cycles of lambda_g are the sets <g>x: True')

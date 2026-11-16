@@ -33,7 +33,7 @@ The idea: multiplying by $h$ and then by $g$ is multiplying by $gh$, by associat
 
 *Proof.* For every $x$, $(\lambda_g \circ \lambda_h)(x) = g(hx) = (gh)x = \lambda_{gh}(x)$ by associativity, and $\lambda_e(x) = ex = x$. Then $\lambda_g \circ \lambda_{g^{-1}} = \lambda_{gg^{-1}} = \lambda_e$ and $\lambda_{g^{-1}} \circ \lambda_g = \lambda_{g^{-1}g} = \lambda_e$, so $\lambda_{g^{-1}}$ is an inverse function for $\lambda_g$, and $\lambda_g$ is a bijection. $\blacksquare$
 
-The order of composition is what makes left multiplication the right choice. Multiplying on the right, $\rho_g(x) = xg$, also gives permutations, but $(\rho_g \circ \rho_h)(x) = (xh)g = x(hg)$. So $\rho_g \circ \rho_h = \rho_{hg}$: the order of the factors is reversed. The map $g \mapsto \rho_g$ respects products only when the group is abelian: $\rho_g \circ \rho_h = \rho_{gh}$ means $\rho_{hg} = \rho_{gh}$, and applying both sides to $e$ gives $hg = gh$.
+The order of composition is what makes left multiplication the right choice. Multiplying on the right, $\rho_g(x) = xg$, also gives permutations, but $(\rho_g \circ \rho_h)(x) = (xh)g = x(hg)$. So $\rho_g \circ \rho_h = \rho_{hg}$: the order of the factors is reversed. So the map $g \mapsto \rho_g$ is a homomorphism exactly when $G$ is abelian. If it is one, then $\rho_g \circ \rho_h = \rho_{gh}$ means $\rho_{hg} = \rho_{gh}$, and applying both sides to $e$ gives $hg = gh$ for all $g$ and $h$; conversely, in an abelian group $\rho_{hg} = \rho_{gh}$. The map $g \mapsto \rho_{g^{-1}}$, by contrast, is a homomorphism in every group, since $\rho_{g^{-1}} \circ \rho_{h^{-1}} = \rho_{h^{-1}g^{-1}} = \rho_{(gh)^{-1}}$.
 
 Here is the plan of the proof: the lemma already makes $g \mapsto \lambda_g$ a homomorphism, and its kernel shows that different elements give different permutations.
 
@@ -75,7 +75,7 @@ In $U(9)$ the generator gave one long cycle. What happens for an element that do
 
 A permutation group is called **regular** if only the identity fixes a point and, as here, any element can be carried to any other (the element $yx^{-1}$ carries $x$ to $y$). That is the source of the name "regular representation". Two consequences of the proposition deserve notice.
 
-**The order of an element divides the order of the group.** The $\lvert G \rvert$ elements fall into cycles of length $\lvert g \rvert$, so $\lvert g \rvert$ divides $\lvert G \rvert$. In $D_8$, the elements have orders 1, 2, 4 and 8, all dividing 16; in $U(9)$, orders 1, 2, 3 and 6, all dividing 6. The cycles of $\lambda_g$ are the sets $\{x, gx, g^2x, \ldots\}$, which are the cosets $\langle g \rangle x$ of the cyclic subgroup $\langle g \rangle$. The cosets of any subgroup split a group into pieces of equal size, so the order of every subgroup divides the order of the group. That is [[lagranges-theorem|Lagrange's theorem]], the subject of the next unit.
+**The order of an element divides the order of the group.** The $\lvert G \rvert$ elements fall into cycles of length $\lvert g \rvert$, so $\lvert g \rvert$ divides $\lvert G \rvert$. In $D_8$, the elements have orders 1, 2, 4 and 8, all dividing 16; in $U(9)$, orders 1, 2, 3 and 6, all dividing 6. The cycles of $\lambda_g$ are the sets $\{x, gx, g^2x, \ldots\} = \{hx : h \in \langle g \rangle\}$, written $\langle g \rangle x$; the next unit calls them the right cosets of $\langle g \rangle$. [[lagranges-theorem|Lagrange's theorem]], the subject of that unit, proves that the cosets of any subgroup split a finite group into pieces of equal size, so that the order of every subgroup divides the order of the group.
 
 **The sign of $\lambda_g$ can be read off.** A cycle of length $m$ has sign $(-1)^{m-1}$ ([[symmetric-groups]]), so
 
@@ -158,7 +158,7 @@ The answers are $\varphi(3) = (1\;2\;4\;3)$, $\varphi(9) = (1\;4)(2\;3)$ and $\v
 
 For $g = 3$, in elements: $1 \to 3 \to 9 \to 7 \to 1$, which in numbers is $1 \to 2 \to 4 \to 3 \to 1$. For $g = 9$: 1 and 9 are exchanged, and so are 3 and 7, which in numbers is $(1\;4)(2\;3)$. For $g = 7$: $1 \to 7 \to 9 \to 3 \to 1$, in numbers $1 \to 3 \to 4 \to 2 \to 1$.
 
-*The check.* The four permutations are different, so $\varphi$ is one-to-one. Put $c = \varphi(3) = (1\;2\;4\;3)$. Then $c^2$ sends $1 \to 4$, $4 \to 1$, $2 \to 3$ and $3 \to 2$, so $c^2 = (1\;4)(2\;3) = \varphi(9) = \varphi(3^2)$. And $c^3 = c \cdot c^2$ sends $1 \to 4 \to 3$, $3 \to 2 \to 4$, $4 \to 1 \to 2$ and $2 \to 3 \to 1$, so $c^3 = (1\;3\;4\;2) = \varphi(7) = \varphi(3^3)$; finally $c^4$ is the identity, as $3^4 = 1$. So $\varphi(3^k) = c^k$ for every $k$, and since every element of $U(10)$ is a power of 3,
+*The check.* The four permutations are different, so $\varphi$ is one-to-one. Put $c = \varphi(3) = (1\;2\;4\;3)$. Then $c^2$ sends $1 \to 4$, $4 \to 1$, $2 \to 3$ and $3 \to 2$, so $c^2 = (1\;4)(2\;3) = \varphi(9) = \varphi(3^2)$. And $c^3 = c \cdot c^2$ sends $1 \to 4 \to 3$, $3 \to 2 \to 4$, $4 \to 1 \to 2$ and $2 \to 3 \to 1$, so $c^3 = (1\;3\;4\;2) = \varphi(7) = \varphi(3^3)$; finally $c^4$ is the identity, as $3^4 = 1$, and $\varphi(3^0) = \varphi(1)$ is the identity $c^0$. So $\varphi(3^k) = c^k$ for $k = 0, 1, 2, 3$. Both sides depend only on $k$ modulo 4, because 3 has order 4 in $U(10)$ and $c$ has order 4 in $S_4$ ([[basic-properties-of-groups|theorem on orders]]), so $\varphi(3^k) = c^k$ for every integer $k$. Since every element of $U(10)$ is a power of 3,
 
 $$\varphi(3^j \cdot 3^k) = \varphi(3^{j+k}) = c^{j+k} = c^j c^k = \varphi(3^j)\,\varphi(3^k).$$
 
@@ -207,7 +207,7 @@ The shapes agree with the proposition on the cycles of a left multiplication. Th
 
 ## Where it leads
 
-- The cycles of $\lambda_g$ are cosets of $\langle g \rangle$. Cosets of an arbitrary subgroup, and the theorem that the order of a subgroup divides the order of the group, are in [[lagranges-theorem]].
+- The cycles of $\lambda_g$ are right cosets of $\langle g \rangle$. Cosets of an arbitrary subgroup, and the theorem that the order of a subgroup divides the order of the group, are in [[lagranges-theorem]].
 - The next unit, [[cosets-and-quotient-groups|Cosets, Normal Subgroups and Quotient Groups]], continues with [[normal-subgroups-and-quotient-groups]] and the [[first-isomorphism-theorem-for-groups]].
 - The homomorphisms used in the proof, and the preservation of orders that rules out $U(9)$ inside $S_4$, are in [[group-homomorphisms]].
 
@@ -215,7 +215,7 @@ The shapes agree with the proposition on the cycles of a left multiplication. Th
 
 Left multiplication by $g$ permutes the elements of any group, and $g \mapsto \lambda_g$ is a one-to-one homomorphism. So every group is a group of permutations, and a group of order $n$ lies in $S_n$. Each $\lambda_g$ splits the group into cycles of length $\lvert g \rvert$, which fixes its sign and shows that $\lvert g \rvert$ divides $\lvert G \rvert$. A natural action, such as $D_8$ on the vertices or $U(9)$ in $S_5$, usually needs far fewer objects.
 
-The cycles of $\lambda_g$ were cosets of the subgroup $\langle g \rangle$, and they all had the same size. The first article of the next unit, [[lagranges-theorem|Cosets and Lagrange's Theorem]], proves that the cosets of every subgroup cut a group into equal pieces.
+The cycles of $\lambda_g$ were right cosets of the subgroup $\langle g \rangle$, and they all had the same size. The first article of the next unit, [[lagranges-theorem|Cosets and Lagrange's Theorem]], proves that the cosets of every subgroup cut a group into equal pieces.
 
 ## References
 
