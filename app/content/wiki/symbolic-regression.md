@@ -85,7 +85,7 @@ The approach has well-known weaknesses.
 - A constant can be refined only by building arithmetic around it, which costs nodes.
 - GP often prefers to build a constant from the variables. With protected division, `(% x x)` equals 1 for every $x$, including $x = 0$.
 
-In the runs below, every one of the nine programs that reproduced $x^2 + x + 1$ exactly built its 1 this way, although random constants were available. A constant drawn uniformly from $[-5, 5]$ is never exactly 1. Modern systems usually treat constants as parameters and fit them numerically inside the evolutionary loop. Operon, for example, optimizes them with the Levenberg–Marquardt algorithm (La Cava et al., 2021).
+In the runs below, every one of the nine programs that reproduced $x^2 + x + 1$ exactly built its 1 this way, although random constants were available. A constant drawn uniformly from $[-5, 5]$ equals 1 with probability zero (in floating-point arithmetic, about one chance in $10^{16}$), so an exact 1 has to be built. Modern systems usually treat constants as parameters and fit them numerically inside the evolutionary loop. Operon, for example, optimizes them with the Levenberg–Marquardt algorithm (La Cava et al., 2021).
 
 ## A worked run
 
@@ -168,7 +168,7 @@ The early programs show how GP uses its vocabulary. None of them is a polynomial
 | 16 | 1, 1, 0.667, 1 |
 | 45 | 1, 1, 1, 1 |
 
-The first rows can be confirmed by hand from the series $\sin x = x - x^3/6 + \cdots$ and $e^x = 1 + x + x^2/2 + x^3/6 + \cdots$. Generation 0 is $x^2 + \sin x = x + x^2 - x^3/6 + \cdots$, and generation 1 is $x e^x = x + x^2 + x^3/2 + x^4/6 + \cdots$. Generation 5 is $\sin x + x \sin x + x^2 \sin x\, e^x$. Its three terms contribute $x - x^3/6$, then $x^2 - x^4/6$, then $x^3 + x^4$, up to the fourth power, and the sum is $x + x^2 + \tfrac{5}{6}x^3 + \tfrac{5}{6}x^4$.
+The first rows can be confirmed by hand from the series $\sin x = x - x^3/6 + \cdots$ and $e^x = 1 + x + x^2/2 + x^3/6 + \cdots$. Generation 0 is $x^2 + \sin x = x + x^2 - x^3/6 + \cdots$, and generation 1 is $x e^x = x + x^2 + x^3/2 + x^4/6 + \cdots$. Generation 5 is $\sin x + x \sin x + x^2 \sin x\, e^x$. Its three terms contribute $x - x^3/6$, then $x^2 - x^4/6$, then $x^3 + x^4$, up to the fourth power, and the sum is $x + x^2 + \tfrac{5}{6}x^3 + \tfrac{5}{6}x^4$. Generation 16 is $\sin(\sin x) + x^2 + x^2 \sin x\, e^x$. Since $\sin(\sin x) = x - x^3/3 + \cdots$ and $x^2 \sin x\, e^x = x^3 + x^4 + \cdots$, the sum is $x + x^2 + \tfrac{2}{3}x^3 + x^4$.
 
 From the first generation the best program gets the two lowest-order terms right, since $\sin x \approx x$ and $x e^x \approx x + x^2$. Later generations approach the higher coefficients, which matter only for larger $\lvert x \rvert$. The products of $\sin$ and $\exp$ are standing in for powers of $x$.
 

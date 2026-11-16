@@ -330,15 +330,86 @@ def reference_pass(ps):
             return any(all(x if want else (not x) for x, want in zip(xs, r)) for r in true_rows)
         assert all(dnf(r) == v for r, v in zip(rows, table))
     print("  DNF reproduces all 256 Boolean functions of 3 variables")
-    # 6. A tree over {+, -, *, %} and {x, 1} is a rational function away from zero divisors:
-    #    (% (+ x 1) (- x 1)) against (x + 1)/(x - 1), and 1 at the zero divisor x = 1.
-    t = gp.parse("(% (+ x 1) (- x 1))", ps)
-    for x in (-2.0, 0.0, 0.5, 3.0):
-        assert gp.evaluate(t, {"x": x}) == (x + 1) / (x - 1)
-    assert gp.evaluate(t, {"x": 1.0}) == 1.0
-    # e^x / x^n grows without bound: already past 10^6 at x = 60 for n = 10.
-    assert math.exp(60) / 60 ** 10 > 1e6
-    print("  rational-function example and e^x / x^n checked")
+    # 6. The induction under protected division, on every tree of depth <= 2 over {+, -, *, %}
+    #    and {x, 1} (1,298 trees), in exact rational arithmetic. For each tree the induction's
+    #    rules give a rational function P/Q and a bound on the number of points where the tree
+    #    can differ from it (or where P/Q is undefined): 0 for a terminal, the sum of the
+    #    arguments' bounds for +, -, *, that sum plus the degree of the divisor's numerator for
+    #    a division whose divisor is not the zero function, and the divisor's bound when it is
+    #    (the node is then the constant 1). The tree is run at 61 points and the number of
+    #    points where it differs from P/Q must not exceed the bound.
+    from fractions import Fraction as Fr
+
+    def padd(p, q, sign=1):
+        n = max(len(p), len(q))
+        r = [(p[i] if i < len(p) else 0) + sign * (q[i] if i < len(q) else 0) for i in range(n)]
+        while r and r[-1] == 0:
+            r.pop()
+        return r
+
+    def pmul(p, q):
+        r = [Fr(0)] * (len(p) + len(q) - 1) if p and q else []
+        for i, a in enumerate(p):
+            for j, c in enumerate(q):
+                r[i + j] += a * c
+        return r
+
+    def pval(p, x):
+        return sum(c * x ** i for i, c in enumerate(p))
+
+    def model(n):
+        """(P, Q, bound) by the rules of the induction; a polynomial is a coefficient list."""
+        if not n.children:
+            return ([Fr(0), Fr(1)] if isinstance(n.prim, gp.Variable) else [Fr(1)]), [Fr(1)], 0
+        (p1, q1, e1), (p2, q2, e2) = (model(c) for c in n.children)
+        op = n.prim.name
+        if op in "+-":
+            return padd(pmul(p1, q2), pmul(p2, q1), 1 if op == "+" else -1), pmul(q1, q2), e1 + e2
+        if op == "*":
+            return pmul(p1, p2), pmul(q1, q2), e1 + e2
+        if not p2:  # the divisor's rational function is zero: the node is the constant 1
+            return [Fr(1)], [Fr(1)], e2
+        return pmul(p1, q2), pmul(q1, p2), e1 + e2 + len(p2) - 1
+
+    def run(n, x):
+        if not n.children:
+            return x if isinstance(n.prim, gp.Variable) else Fr(1)
+        a, c = (run(ch, x) for ch in n.children)
+        op = n.prim.name
+        return a + c if op == "+" else a - c if op == "-" else a * c if op == "*" else (
+            Fr(1) if c == 0 else a / c)
+
+    points = [Fr(k, 6) for k in range(-30, 31)]
+
+    def differs(t):
+        p, q, bound = model(t)
+        bad = [x for x in points if pval(q, x) == 0 or run(t, x) != pval(p, x) / pval(q, x)]
+        return bad, bound, p
+
+    level = ["x", "1"]
+    for _ in range(2):
+        level = ["x", "1"] + [f"({op} {a} {c})" for op in "+-*%" for a in level for c in level]
+    assert len(level) == 1298
+    worst = with_exceptions = zero_divisor = 0
+    for s in level:
+        t = gp.parse(s, ps)
+        bad, bound, _ = differs(t)
+        assert len(bad) <= bound, (s, bad, bound)
+        worst = max(worst, len(bad))
+        with_exceptions += bool(bad)
+        zero_divisor += s.startswith("(%") and not model(t.children[1])[0]
+    print(f"  rational-function induction: 1,298 trees of depth <= 2; {with_exceptions} differ from "
+          f"their rational function somewhere, at most at {worst} of 61 points, never beyond the "
+          f"bound; {zero_divisor} divide by a divisor whose rational function is zero")
+    # The reviewer's divisor: rational function 0, yet nonzero at x = 0.
+    t = gp.parse("(- (% (* x x) x) x)", ps)
+    bad, bound, p = differs(t)
+    assert p == [] and bad == [Fr(0)] and run(t, Fr(0)) == 1 and bound == 1
+    t = gp.parse("(% x (- (% (* x x) x) x))", ps)
+    bad, bound, p = differs(t)
+    assert p == [Fr(1)] and bad == [Fr(0)] and run(t, Fr(0)) == 0 and run(t, Fr(2)) == 1
+    print("  (- (% (* x x) x) x) is 1 at x = 0 and 0 elsewhere; x divided by it is the constant 1 "
+          "except at x = 0, where it is 0")
 
 
 def main():

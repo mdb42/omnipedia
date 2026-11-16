@@ -89,7 +89,7 @@ Any way of generating random programs has a bias, because there are infinitely m
 
 $$p = \frac{1 - 1/E}{\sum_{n \in N} q_n b_n},$$
 
-where $q_n$ is the probability of function $n$ among the functions and $b_n$ is its arity. This makes $g = p \sum_n q_n b_n = 1 - 1/E$, and so, by the unlimited-size formula above, the expected size is $1/(1 - g) = 1/(1/E) = E$ exactly. For four equally likely binary functions and $E = 20$, $p = 0.95/2 = 0.475$.
+where $q_n$ is the probability of function $n$ among the functions and $b_n$ is its arity. This makes $g = p \sum_n q_n b_n = 1 - 1/E$, and so, by the unlimited-size formula above, the expected size is $1/(1 - g) = 1/(1/E) = E$ exactly, when no depth limit cuts the tree off (and provided $1 - 1/E \le \sum_n q_n b_n$, so that $p \le 1$). For four equally likely binary functions and $E = 20$, $p = 0.95/2 = 0.475$.
 
 **PTC2** instead takes a whole distribution of desired sizes. It draws a size from it and builds a tree of that size or slightly larger, giving control over the spread as well as the mean. Luke shows both to be fast, effectively linear in the tree size under reasonable conditions, and gives versions of both for strongly typed GP. Other methods sample trees uniformly at random from all trees of a given size. They produce more asymmetric trees, with some leaves close to the root (Poli, Langdon and McPhee, 2008, §5.1.1).
 
@@ -242,7 +242,7 @@ The clearest difference in our runs is not in fitness but in size. The mutation 
 
 ## What we have learned
 
-Initialization is less neutral than it looks. With four binary functions and two terminals, full trees come in exactly five sizes, and grow trees pile up at the extremes: a third are single nodes and half reach the depth limit. The geometric sum $\sum_{i=0}^{D} g^i$ predicts the mean sizes, 19.47 for grow against a measured 19.33. Subtree crossover changes a child's size by the difference between the exchanged subtrees, and Koza's 90/10 rule keeps it from spending more than a third of its moves swapping one leaf for another. Among the mutations, only subtree mutation grows trees on average; point mutation keeps size, and hoist and shrink cut it. In the literature crossover usually beats mutation, but often by less than a change of tournament size makes.
+Initialization is less neutral than it looks. With four binary functions and two terminals, full trees come in exactly five sizes, and grow trees pile up at the extremes: a third are single nodes and half reach the depth limit. The geometric sum $\sum_{i=0}^{D} g^i$ predicts the mean sizes, 19.47 for grow against a measured 19.33. Subtree crossover changes a child's size by the difference between the exchanged subtrees, and Koza's 90/10 rule cuts the share of moves that swap one leaf for another from about 38% to about 1% ($0.1 \times 0.1$), apart from single-node parents. Among the mutations, only subtree mutation grows trees on average; point mutation keeps size, and hoist and shrink cut it. In the literature crossover usually beats mutation, but often by less than a change of tournament size makes.
 
 All of these are measurements of operators on random trees, with no selection driving them toward a target. The next article, [[symbolic-regression|symbolic regression]], runs a complete GP system on the quadratic and the quartic and reads the programs it evolves.
 

@@ -64,7 +64,7 @@ Selection carries inactive code along. Why a population accumulates more and mor
 
 These explanations are qualitative. Is there an exact statement that all of them must agree with? There is, and here is the idea in one sentence. Crossover only moves code between parents, so on average a child is exactly as large as a selected parent, and the mean size can change only through which parents selection picks.
 
-**The formal version.** Poli and McPhee (2003) derived from their schema theory an exact equation for the expected mean program size in a GP population, expressed through the selection probabilities of program shapes. Poli and McPhee (2008) later simplified it to the form given by Poli, Langdon and McPhee (2008, §11.3.1):
+**The formal version.** Poli and McPhee (2003) derived from their schema theory an exact equation for the expected mean program size in a GP population, expressed through the selection probabilities of program shapes. Poli, Langdon and McPhee (2008, §11.3.1) give it in a simplified form, in terms of program sizes:
 
 $$E[\mu(t + 1)] = \sum_{\ell} \ell \, p(\ell, t).$$
 

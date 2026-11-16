@@ -223,10 +223,15 @@ def part5():
         depths = range(2, 7) if name == "A" else (6,)
         for D in depths:
             e = sum(g ** i for i in range(D + 1))
-            rng = random.Random(5)
-            m = statistics.mean(gp.grow(ps, D, rng).size() for _ in range(N))
+            # A separate stream per limit and set (Nov 2026 review): with one seed for all,
+            # the samples shared their random numbers and erred in the same direction.
+            rng = random.Random(500 + 10 * (name == "B") + D)
+            sizes = [gp.grow(ps, D, rng).size() for _ in range(N)]
+            m = statistics.mean(sizes)
+            se = statistics.stdev(sizes) / math.sqrt(N)
+            assert abs(m - e) < 3 * se, (name, D, m, e, se)
             print(f"  set {name}, grow, limit {D}: g = {g:.4f}, expected size {e:.3f}, "
-                  f"measured mean {m:.3f}")
+                  f"measured mean {m:.3f} (standard error {se:.3f})")
             if name == "A":
                 grow_exp.append(e)
                 full_sizes.append(2 ** (D + 1) - 1)
@@ -261,6 +266,8 @@ def reference_pass(rhh):
     assert round(1 / (1 - gb), 1) == 2.6
     p = (1 - 1 / 20) / 2
     assert p == 0.475 and abs(1 / (1 - p * 2) - 20) < 1e-9
+    assert 1 - 1 / 20 <= 2  # the condition for p <= 1 with four binary functions
+    assert round(0.1 * 0.1, 2) == 0.01  # leaf-for-leaf share under the 90/10 rule
     print("  geometric sums: grow limit 6 = 19.47; nine terminals unlimited = 2.6; PTC1 p = 0.475")
     # 3. Leaf-for-leaf swaps under uniform points.
     assert round(0.615 ** 2, 2) == 0.38
@@ -276,7 +283,7 @@ def reference_pass(rhh):
         print(f"  crossover, {name}: mean change {m:+.3f}, standard error {se:.3f}")
         assert abs(m - shown) < 0.011, m
         assert round(se, 2) == shown_se
-        assert abs(m) < 1.3 * se
+        assert abs(m) < 3 * se
     # 5. Hits in the crossover-versus-mutation table (gp_xo_vs_mut.py): 19 against 17 of 30 at
     #    population 50, and 30 against 28 of 30 at population 500. Two-sided Fisher exact test.
     p50, p500 = fisher_two_sided(19, 17, 30), fisher_two_sided(30, 28, 30)

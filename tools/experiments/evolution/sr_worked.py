@@ -140,14 +140,21 @@ def reference_pass():
     assert np.allclose(g1, [0, 1, 1, 1 / 2, 1 / 6])
     assert np.allclose(t2, [0, 0, 1, 0, -1 / 6]) and np.allclose(t3, [0, 0, 0, 1, 1])
     assert np.allclose(g5, [0, 1, 1, 5 / 6, 5 / 6])
+    # Generation 16: sin(sin x) + x^2 + x^2 sin x e^x, with sin(s) = s - s^3/6 to this order.
+    sinsin = sin - mul(sin, mul(sin, sin)) / 6
+    g16 = sinsin + mul(X, X) + t3
+    assert np.allclose(sinsin, [0, 1, 0, -1 / 3, 0])
+    assert np.allclose(g16, [0, 1, 1, 2 / 3, 1])
     d = json.load(open(DATA))
     r = d["quartic"][11]
     progs = forward_fill(r["best_program"])
     xs = np.linspace(-1e-3, 1e-3, 9)
-    for g, series in ((0, g0), (1, g1), (5, g5)):
+    assert progs[16] == "(+ (+ (sin (sin x)) (* x x)) (* x (* (sin x) (* x (exp x)))))"
+    for g, series in ((0, g0), (1, g1), (5, g5), (16, g16)):
         c = P.polyfit(xs, sr.evaluate_vec(gp.parse(progs[g], sr.koza_pset()), xs), 4)
         assert np.allclose(np.round(c, 3), np.round(series, 3), atol=1e-3)
-    print("  series of generations 0, 1, 5:", np.round(g0, 3), np.round(g1, 3), np.round(g5, 3))
+    print("  series of generations 0, 1, 5, 16:", np.round(g0, 3), np.round(g1, 3), np.round(g5, 3),
+          np.round(g16, 3))
     # 4. Seed 28: equal to the quartic for x > -1 (x = 0 included), different for x <= -1.
     prog = gp.parse(d["quartic"][28]["best"], sr.koza_pset())
     val = lambda v: float(sr.evaluate_vec(prog, np.array([v]))[0])  # noqa: E731
@@ -160,6 +167,13 @@ def reference_pass():
     assert val(-2.0) == -6.0 and sr.quartic(-2.0) == 10.0
     assert val(-1.0) == -1.0 and sr.quartic(-1.0) == 0.0 and val(0.0) == 0.0
     print("  seed 28 = quartic on (-1, 2]; at -2: -6 against 10; at -1: -1 against 0")
+    # 5. A constant drawn as random.uniform(-5, 5) = -5 + 10 r, with r a multiple of 2^-53:
+    #    how many values of r give exactly 1.0, and the probability of drawing one.
+    k0 = round(0.6 * 2 ** 53)
+    exact = [k for k in range(k0 - 1000, k0 + 1001) if -5.0 + (5.0 - -5.0) * (k / 2 ** 53) == 1.0]
+    prob = len(exact) / 2 ** 53
+    print(f"  uniform(-5, 5) == 1.0 for {len(exact)} value(s) of r: probability {prob:.2e}")
+    assert len(exact) == 1 and 0.5e-16 < prob < 2e-16
 
 
 if __name__ == "__main__":

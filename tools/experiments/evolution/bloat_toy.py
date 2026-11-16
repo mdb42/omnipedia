@@ -146,14 +146,17 @@ def reference_pass():
             e_sub = sum(sel[k] * sum(q * nd.size() for q, nd in
                                      zip(point_probs(trees[k], rule), gp.nodes(trees[k])))
                         for k in sel)
-            e_child = F(0)
+            e_child = e_removed = e_inserted = F(0)
             for a in sel:
                 for b in sel:
                     for qi, ni in zip(point_probs(trees[a], rule), gp.nodes(trees[a])):
                         for qj, nj in zip(point_probs(trees[b], rule), gp.nodes(trees[b])):
-                            e_child += sel[a] * sel[b] * qi * qj * (
-                                trees[a].size() - ni.size() + nj.size())
-            assert e_child == e_parent - e_sub + e_sub == want
+                            w = sel[a] * sel[b] * qi * qj
+                            e_child += w * (trees[a].size() - ni.size() + nj.size())
+                            e_removed += w * ni.size()   # subtree cut from the first parent
+                            e_inserted += w * nj.size()  # subtree taken from the second parent
+            assert e_removed == e_sub and e_inserted == e_sub  # the two terms that cancel
+            assert e_child == e_parent == want
             print(f"  E|P1| = {e_parent}, E[s(P)] = {e_sub} ({rule}), E[child] = {e_child}")
 
 
