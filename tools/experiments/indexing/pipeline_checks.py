@@ -112,3 +112,43 @@ for w in ("increase", "because", "house", "financial", "japanese"):
     print(f"  {w}: double stem {s2} is an index term: {s2 in stems}; words with that stem: "
           f"{sorted(x for x, s in s1.items() if s == s2)[:6]}")
 print(f"characters in the {len(index)} index terms: {sum(len(t) for t in index)}")
+
+print('\n== Reference pass (Nov 2026)')
+# answers stated in the labelled examples
+assert raw.decode("utf-8", errors="ignore") == "rsum" and raw.decode("utf-8", errors="replace") == "r�sum�"
+sent = "O'Neill's state-of-the-art C++ library wasn't released until 3/20/91 (see www.example.com)."
+stoks = nltk.word_tokenize(sent)
+assert len(stoks) == 15 and [w for w in stoks if w.isalpha()] == ["library", "was", "released", "until", "see"]
+assert stemmer.stem("university") == "univers" and stemmer.stem("univers") == "univ"
+assert stemmer.stem("decisively") == "decis" and stemmer.stem("decis") == "deci"
+assert (len(vocab), len(changed), len(lost), len(changed) - len(lost)) == (27959, 1060, 792, 268)
+# object sizes quoted in the article, on this interpreter
+print("CPython", sys.version.split()[0], "sizes:", sys.getsizeof(10788), sys.getsizeof({}), sys.getsizeof({7}))
+assert (sys.getsizeof(10788), sys.getsizeof({}), sys.getsizeof({7})) == (28, 64, 216)
+assert (len(index), P) == (20540, 666541) and round(mem / 1e6, 2) == 44.50
+
+print('\n== Worked problems')
+# 1. one word, four decodings
+zb = "Zürich".encode("latin-1")
+assert zb.hex(" ") == "5a fc 72 69 63 68"
+assert zb.decode("utf-8", errors="ignore") == "Zrich" and zb.decode("utf-8", errors="replace") == "Z�rich"
+assert zb.decode("utf-8", errors="replace").count("�") == 1 and zb.decode("latin-1") == "Zürich"
+zu = "Zürich".encode("utf-8")
+assert zu.hex(" ") == "5a c3 bc 72 69 63 68" and zu.decode("latin-1") == "ZÃ¼rich"
+assert 0xFC == 0b11111100 and 0x72 == 0b01110010      # FC announces a longer sequence; 72 is not a continuation byte
+# 2. the filter on a newswire sentence
+s2 = "U.S. oil prices rose 3.5 pct to $18.20 a barrel on Friday, OPEC's highest since mid-1986."
+t2 = nltk.word_tokenize(s2)
+alpha = [w for w in t2 if w.isalpha()]
+other = [w for w in t2 if not w.isalpha() and any(c.isalnum() for c in w)]
+punc = [w for w in t2 if not any(c.isalnum() for c in w)]
+print(len(t2), alpha, other, punc)
+assert len(t2) == 20 and len(alpha) == 12 and other == ["U.S.", "3.5", "18.20", "'s", "mid-1986"] and punc == ["$", ",", "."]
+assert [stemmer.stem(w.lower()) for w in alpha] == ["oil", "price", "rose", "pct", "to", "a", "barrel", "on", "friday",
+                                                    "opec", "highest", "sinc"]
+# 3. what the single-story terms cost
+assert sizes[1] == 9401 and round(sizes[1] / len(index), 3) == 0.458
+assert 9401 * 216 == 2030616 and round(9401 * 216 / 1e6, 2) == 2.03 and 9401 * 2 == 18802
+assert round(mem / P, 1) == 66.8 and round(2030616 / 18802) == 108
+assert round(100 * 9401 * 216 / mem, 1) == 4.6
+print("reference-pass checks ok")

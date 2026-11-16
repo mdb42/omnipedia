@@ -31,9 +31,7 @@ A lemmatizer depends on the part of speech. *Saw* is the lemma *saw* as a noun a
 
 A real lemmatizer shows both the power and the dependence on part of speech. NLTK's interface to the WordNet lexical database takes a word and a part of speech and returns the lemma. The Porter stemmer takes only the word.
 
-**Check your understanding.** Asked for *are* as a noun, what does the lemmatizer return? And what can a suffix-stripping stemmer do with *ran*?
-
-The lemmatizer returns *are* unchanged; only the verb reading gives *be*. The stemmer can do nothing useful with *ran*, because no suffix separates it from *run*. The full comparison:
+**Example (*are* and *ran*).** Asked for *are* as a noun, the lemmatizer returns *are* unchanged; only the verb reading gives *be*. A suffix-stripping stemmer can do nothing useful with *ran*, because no suffix separates it from *run*. The full comparison:
 
 | Word | Lemma as noun | Lemma as verb or adjective | Porter stem |
 |---|---|---|---|
@@ -76,9 +74,7 @@ The history runs from a single pass, to a sequence of steps, to dictionaries:
 
 The differences are easy to see on individual words.
 
-**Check your understanding.** Which of the three stemmers below is likely to produce the shortest stem for *operational*?
-
-Lancaster, the iterative one, which takes it all the way to `op`. The stems were computed with the NLTK implementations of the original Porter algorithm, the Lancaster stemmer, and the Snowball English stemmer:
+**Example (the shortest stem for *operational*).** Of the three stemmers below, Lancaster, the iterative one, produces the shortest stem for *operational*: it takes the word all the way to `op`, where the other two stop at `oper`. The stems were computed with the NLTK implementations of the original Porter algorithm, the Lancaster stemmer, and the Snowball English stemmer:
 
 | Word | Porter | Lancaster | Snowball |
 |---|---|---|---|
@@ -104,7 +100,7 @@ Reducing one error increases the other. A stemmer conservative enough to keep *u
 
 ### Measuring conflation on Reuters
 
-How large is each error in practice? The trade-off can be measured by running several methods over the same vocabulary. The vocabulary here is every alphabetic word of two or more letters in Reuters-21578, lowercased: 28,390 distinct words. Besides the stemmers in the table above, the comparison includes two more methods:
+The size of each error in practice can be measured by running several methods over the same vocabulary. The vocabulary here is every alphabetic word of two or more letters in Reuters-21578, lowercased: 28,390 distinct words. Besides the stemmers in the table above, the comparison includes two more methods:
 
 - Harman's (1991) **S stemmer**, which only removes plural endings by three rules: *-ies* to *-y*, *-es* to *-e*, and a final *-s* dropped, each with a few exceptions;
 - the WordNet lemmatizer applied without context, trying the noun, verb, and adjective readings in turn.
@@ -136,9 +132,7 @@ To count both kinds of error, the lemmatizer's output can serve as a rough refer
 
 The second count mixes real over-stemming (*general* and *generous*) with derivational merges that are often wanted (*operate* and *operation*). So it measures aggressiveness rather than error.
 
-**Check your understanding.** Lancaster merges far more than Porter. Does it leave far fewer same-lemma pairs apart?
-
-No. It leaves 10 percent apart against Porter's 11 percent, and pays for that point with thousands of extra merges. The figure shows the whole trade-off:
+**Example (more merging, little gain).** Lancaster merges far more than Porter, and it does not leave far fewer same-lemma pairs apart. It leaves 10 percent apart against Porter's 11 percent, and pays for that point with thousands of extra merges. The figure shows the whole trade-off:
 
 {{figure: stemmer-tradeoff.svg | For each method, the share of same-lemma word pairs it leaves apart (vertical axis) against the number of pairs it merges across different lemmas (horizontal axis), on the Reuters vocabulary. Notice how the curve flattens: the S stemmer merges almost nothing extra but leaves 71 percent of inflected pairs apart, Porter and Snowball leave about 11 percent apart while merging about 2,000 cross-lemma pairs, and Lancaster leaves slightly fewer apart, 10 percent, at the cost of over 6,000 extra merges.}}
 
@@ -154,9 +148,25 @@ Conflation counts measure what a stemmer merges, not whether searches improve. F
 - Krovetz (1993) found more consistent gains, particularly for collections of short documents, where a word is less likely to appear in more than one form.
 - Hull (1996) analyzed results query by query, and found that stemming of some kind gave small but reliable improvements, that differences among reasonable stemmers were small, and that the effect depended heavily on the query.
 
-Manning, Raghavan, and Schütze (2008, §2.2.4) summarize the evidence. Stemming increases recall and harms precision, and its overall benefit for English is modest. For languages with richer morphology, such as Finnish, Hungarian, or Spanish, the benefit is clearer.
+Manning, Raghavan, and Schütze (2008, §2.2.4) summarize the evidence. Stemming increases recall and harms precision, and its overall benefit for English is modest. For languages with much more morphology, of which they name Spanish, German, and Finnish, the benefit is clearer.
 
 That last point recurs across studies, although the size of the gain still depends on the collection and the queries. A language that expresses more grammatical information through word endings produces more forms of each word. A query in its dictionary form therefore misses more documents without stemming. Braschler and Ripplinger (2004) found clear gains from stemming German, and larger gains from splitting compounds (see [[tokenization|tokenization]]).
+
+### Measured on Cranfield
+
+The site's own experiments contain one direct measurement. The evaluation unit runs the same ranking function over the 1,400 abstracts and 225 queries of the Cranfield collection with and without the original Porter stemmer, both with a 33-word stop list ([[test-collections|Test Collections]] describes the collection). Effectiveness is [[mean-average-precision|mean average precision]] (MAP), the mean over queries of a score between 0 and 1 that rewards ranking relevant documents early.
+
+| Ranking function | MAP, stemmed | MAP, unstemmed | Difference |
+|---|---|---|---|
+| [[okapi-bm25|BM25]] ($k_1 = 1.2$, $b = 0.75$) | 0.307 | 0.282 | +0.024 |
+| TF-IDF | 0.294 | 0.274 | +0.020 |
+| Query likelihood, Dirichlet smoothing | 0.277 | 0.255 | +0.022 |
+
+(MAP rounded to three decimals; the differences are computed before rounding.) Stemming helps under all three ranking functions, by 0.020 to 0.024 in MAP. For BM25 that is a relative gain of 8.6 percent.
+
+The per-query picture matches Harman's and Hull's. Of the 225 queries under BM25, 129 gain from stemming, 83 lose, and 13 are unchanged. The largest single gain in average precision is 0.716 and the largest loss is 0.453, both many times the mean difference of 0.024. The differences have a standard deviation of 0.109 across queries. A paired t-test gives $p = 0.001$ and a 95 percent confidence interval for the mean difference of 0.010 to 0.039, so on this collection the average gain is unlikely to be an accident of the queries. [[significance-testing|Comparing Systems with Significance Tests]] works that test in full and shows the per-query differences.
+
+These are measurements on one small collection of short abstracts in one technical field, and they do not settle the question for other collections. They are consistent with the literature above: a modest average gain, made of many small changes and a few large ones in both directions. The numbers are the saved outputs of `tools/experiments/cranfield/significance.py` and `pooling.py`, which the script for this article reads and checks; no new experiment was run for this section.
 
 Two refinements address over-stemming:
 
@@ -165,7 +175,7 @@ Two refinements address over-stemming:
 
 ## Current practice
 
-What do working systems choose? Search libraries generally offer a choice. Lucene and Elasticsearch provide the Porter and Snowball stemmers, a lighter stemmer based on Krovetz's, and minimal stemmers that remove only plurals. Light stemming, or none, is a common default where precision matters.
+What do working systems choose? Search libraries generally offer a choice. Lucene, and Elasticsearch which is built on it, provide the Porter and Snowball stemmers, a lighter stemmer based on Krovetz's, and minimal stemmers that remove only plurals (Apache Software Foundation, Lucene documentation for the English analysis package). Light stemming, or none, is a common default where precision matters.
 
 Neural retrieval models typically do not stem. They see text through [[tokenization|subword tokens]] and can learn from data that *running* and *ran* are related. That addresses the same problem by different means, though without a guarantee that every related form is matched.
 
@@ -211,14 +221,59 @@ With correct decoding, each later stage removes some distinctions:
 
 Each of the seven final terms is what the [[inverted-index|inverted index]] records for this sentence. A query reaches the sentence only if its own words pass through the same stages to the same terms. (The rows are computed by `tools/experiments/textproc/stemming.py`.)
 
+## Worked problems
+
+The first problem is an exercise from chapter 2 of the course text (Manning, Raghavan, and Schütze, 2008), restated and solved in our own words. The other two are posed on this article's S stemmer and on its measurements. The script `tools/experiments/textproc/stemming.py` checks every answer.
+
+**Problem 1 (Exercise 2.1 of the course text).** Decide whether each statement is true or false. (a) In a Boolean retrieval system, stemming never lowers precision. (b) In a Boolean retrieval system, stemming never lowers recall. (c) Stemming increases the size of the vocabulary. (d) Stemming should be invoked at indexing time but not while processing a query.
+
+*Solution.* (a) is false, (b) is true for queries without NOT and false with it, (c) is false, and (d) is false. Take three documents, d1 *the sea warms*, d2 *warming seas*, and d3 *a warm sea*, and the Porter stemmer.
+
+(a) False. Unstemmed, the query `warm` retrieves only d3. Stemmed, it retrieves all three, because *warms* and *warming* both become `warm`. If the searcher wanted only what d3 says, two of the three results are now unwanted. The same happens between unrelated words: *university* and *universe* share the stem `univers`, so a query for one retrieves documents about the other.
+
+(b) True for queries built with AND and OR only. If a document contains a query word, then after stemming it contains that word's stem, so every term of the query still matches wherever it matched before. A document that satisfied an AND or OR combination of the terms still satisfies it, and nothing retrieved is lost. With NOT the statement fails. The query `warm AND NOT warming` retrieves d3 without stemming. With stemming it becomes `warm AND NOT warm`, which retrieves nothing, so a document that was retrieved is lost. The statement is safe only for queries without negation.
+
+(c) False. A stemmer maps each word to one stem, so the number of distinct stems cannot exceed the number of distinct words. On the Reuters vocabulary it falls from 28,390 to 20,906.
+
+(d) False. The stemmer must be applied to both, or to neither. After stemming, the index holds `warm` and no entry for *warming*, so the unstemmed query `warming` retrieves nothing, where before stemming it retrieved d2. The alternative that stems neither side is the query-time expansion described above.
+
+**Problem 2.** Apply the S stemmer, as stated in this article, to *policies*, *houses*, *news*, *circus*, *glass*, *series* and *goes*. The rules, tried in order, are: *-ies* becomes *-y* unless the word ends in *-eies* or *-aies*; *-es* becomes *-e* unless it ends in *-aes*, *-ees* or *-oes*; a final *-s* is dropped unless the word ends in *-us* or *-ss*. Only the first rule that applies is used.
+
+*Solution.*
+
+| Word | Rule that applies | Result |
+|---|---|---|
+| policies | *-ies* to *-y* | policy |
+| houses | *-es* to *-e* | house |
+| news | drop *-s* | new |
+| circus | none: the *-us* exception blocks the third rule | circus |
+| glass | none: the *-ss* exception blocks the third rule | glass |
+| series | *-ies* to *-y* | sery |
+| goes | the *-oes* exception blocks the second rule, so the third drops *-s* | goe |
+
+Four of the seven are right. *News* becomes *new*, the same over-stemming error the Porter stemmer makes. *Series* becomes the non-word *sery*, which does no harm: the singular and the plural of that word are spelled alike, and both become *sery*. *Goes* becomes *goe* and so stays apart from *go*, an under-stemming error. Even a stemmer with three rules makes both kinds of error.
+
+**Problem 3.** Using the counts of the Reuters comparison, 3,766 same-lemma pairs in all, find how many more same-lemma pairs Porter joins than the S stemmer and how many more Lancaster joins than Porter, and the cost of each step in pairs merged across lemmas.
+
+*Solution.* Porter joins 2,246 more pairs than the S stemmer for 1,918 more cross-lemma merges; Lancaster joins 28 more than Porter for 4,210 more. The script's counts are:
+
+| Method | Same-lemma pairs left apart | Pairs merged across lemmas |
+|---|---|---|
+| S stemmer | 2,662 (70.7%) | 45 |
+| Porter | 416 (11.0%) | 1,963 |
+| Lancaster | 388 (10.3%) | 6,173 |
+
+From the S stemmer to Porter: $2{,}662 - 416 = 2{,}246$ more pairs joined, for $1{,}963 - 45 = 1{,}918$ more cross-lemma merges, about 1.17 wanted pairs per extra merge. From Porter to Lancaster: $416 - 388 = 28$ more pairs joined, for $6{,}173 - 1{,}963 = 4{,}210$ more cross-lemma merges, about 150 extra merges per wanted pair. This is the flattening of the curve in the figure, in numbers. The second count includes derivational merges that are often wanted, so the ratios measure aggressiveness and overstate the cost in errors.
+
 ## What we have learned
 
-Stemming and lemmatization both merge related word forms, and both trade precision for recall. Stemmers strip suffixes by rule and merge derived forms too. Lemmatizers look words up and join the irregular forms that no rule can reach, but they need a part of speech and merge less. On the Reuters vocabulary, Porter's stemmer shrinks the vocabulary by 26.4 percent and leaves 11.0 percent of same-lemma pairs apart. More aggressive stemming buys little beyond that. Experiments find the retrieval benefit for English modest and highly variable between queries, and clearer for languages with richer morphology.
+Stemming and lemmatization both merge related word forms, and both trade precision for recall. Stemmers strip suffixes by rule and merge derived forms too. Lemmatizers look words up and join the irregular forms that no rule can reach, but they need a part of speech and merge less. On the Reuters vocabulary, Porter's stemmer shrinks the vocabulary by 26.4 percent and leaves 11.0 percent of same-lemma pairs apart. More aggressive stemming buys little beyond that. Experiments find the retrieval benefit for English modest and highly variable between queries, and clearer for languages with richer morphology. On Cranfield the Porter stemmer raised BM25's mean average precision from 0.282 to 0.307, with 129 queries gaining and 83 losing.
 
-Porter's algorithm came up again and again: it joined *warms* to *warming*, left *warmer* alone, and put *operational* in a class of thirteen words. How does it decide, rule by rule, what to remove? The next article, [[porter-stemmer|The Porter Stemmer]], answers that question.
+Porter's algorithm came up again and again: it joined *warms* to *warming*, left *warmer* alone, and put *operational* in a class of thirteen words. The next article, [[porter-stemmer|The Porter Stemmer]], sets out how it decides, rule by rule, what to remove.
 
 ## References
 
+- Apache Software Foundation. *Apache Lucene* analysis documentation: package `org.apache.lucene.analysis.en`. https://lucene.apache.org/core/
 - Braschler, M., and Ripplinger, B. (2004). How effective is stemming and decompounding for German text retrieval? *Information Retrieval*, 7(3–4), 291–316.
 - Harman, D. (1991). How effective is suffixing? *Journal of the American Society for Information Science*, 42(1), 7–15.
 - Harman, D. (1992). Automatic indexing. NIST Interagency Report 4873, table 3, "An 'S' stemmer". National Institute of Standards and Technology.
