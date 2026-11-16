@@ -1,0 +1,326 @@
+[
+ {
+  "cluster": 1,
+  "size": 2581,
+  "table": [
+   412,
+   2070,
+   94,
+   0,
+   2,
+   3
+  ],
+  "centroid": [
+   "share",
+   "stock",
+   "acquir",
+   "it",
+   "compani",
+   "ha",
+   "common",
+   "inc"
+  ],
+  "mi": [
+   "v (-)",
+   "net (-)",
+   "shr (-)",
+   "qtr (-)",
+   "ct (-)",
+   "rev (-)",
+   "acquir",
+   "note (-)"
+  ],
+  "chi": [
+   "v (-)",
+   "net (-)",
+   "shr (-)",
+   "ct (-)",
+   "qtr (-)",
+   "acquir",
+   "rev (-)",
+   "common"
+  ],
+  "mi_pos": [
+   "acquir",
+   "it",
+   "common",
+   "compani",
+   "stock",
+   "sharehold",
+   "acquisit",
+   "share"
+  ],
+  "title": "FIRST FINANCIAL &lt;FFMC> BIDS FOR COMDATA &lt;CDN>",
+  "title_cat": "acq"
+ },
+ {
+  "cluster": 2,
+  "size": 515,
+  "table": [
+   515,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "centroid": [
+   "qtly",
+   "div",
+   "pai",
+   "record",
+   "prior",
+   "april",
+   "ct",
+   "set"
+  ],
+  "mi": [
+   "div",
+   "qtly",
+   "record",
+   "pai",
+   "prior",
+   "april",
+   "v",
+   "ct"
+  ],
+  "chi": [
+   "qtly",
+   "div",
+   "pai",
+   "prior",
+   "record",
+   "payout",
+   "april",
+   "quarterli"
+  ],
+  "mi_pos": [
+   "div",
+   "qtly",
+   "record",
+   "pai",
+   "prior",
+   "april",
+   "v",
+   "ct"
+  ],
+  "title": "SHAWMUT CORP &lt;SHAS> SETS REGULARY DIVIDEND",
+  "title_cat": "earn"
+ },
+ {
+  "cluster": 3,
+  "size": 836,
+  "table": [
+   836,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "centroid": [
+   "loss",
+   "v",
+   "profit",
+   "shr",
+   "rev",
+   "net",
+   "th",
+   "ct"
+  ],
+  "mi": [
+   "loss",
+   "shr",
+   "v",
+   "net",
+   "th",
+   "rev",
+   "ct",
+   "qtr"
+  ],
+  "chi": [
+   "loss",
+   "th",
+   "shr",
+   "rev",
+   "net",
+   "v",
+   "profit",
+   "note"
+  ],
+  "mi_pos": [
+   "loss",
+   "shr",
+   "v",
+   "net",
+   "th",
+   "rev",
+   "ct",
+   "qtr"
+  ],
+  "title": "MISCHER CORP &lt;MSHR> 4TH QTR LOSS",
+  "title_cat": "earn"
+ },
+ {
+  "cluster": 4,
+  "size": 864,
+  "table": [
+   863,
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "centroid": [
+   "v",
+   "shr",
+   "net",
+   "st",
+   "ct",
+   "qtr",
+   "rev",
+   "avg"
+  ],
+  "mi": [
+   "shr",
+   "v",
+   "net",
+   "qtr",
+   "st",
+   "ct",
+   "rev",
+   "it (-)"
+  ],
+  "chi": [
+   "shr",
+   "st",
+   "qtr",
+   "v",
+   "net",
+   "rev",
+   "ct",
+   "it (-)"
+  ],
+  "mi_pos": [
+   "shr",
+   "v",
+   "net",
+   "qtr",
+   "st",
+   "ct",
+   "rev",
+   "avg"
+  ],
+  "title": "ROTO-ROOTER INC &lt;ROTO> 1ST QTR NET",
+  "title_cat": "earn"
+ },
+ {
+  "cluster": 5,
+  "size": 513,
+  "table": [
+   513,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "centroid": [
+   "rd",
+   "nine",
+   "mth",
+   "v",
+   "shr",
+   "net",
+   "qtr",
+   "ct"
+  ],
+  "mi": [
+   "rd",
+   "nine",
+   "mth",
+   "qtr",
+   "shr",
+   "v",
+   "net",
+   "ct"
+  ],
+  "chi": [
+   "rd",
+   "mth",
+   "nine",
+   "qtr",
+   "shr",
+   "net",
+   "v",
+   "ct"
+  ],
+  "mi_pos": [
+   "rd",
+   "nine",
+   "mth",
+   "qtr",
+   "shr",
+   "v",
+   "net",
+   "ct"
+  ],
+  "title": "STANADYNE INC &lt;STNA.O> 3RD QTR NET",
+  "title_cat": "earn"
+ },
+ {
+  "cluster": 6,
+  "size": 2178,
+  "table": [
+   779,
+   221,
+   279,
+   326,
+   305,
+   268
+  ],
+  "centroid": [
+   "rate",
+   "billion",
+   "bank",
+   "pct",
+   "he",
+   "trade",
+   "from",
+   "market"
+  ],
+  "mi": [
+   "lt (-)",
+   "he",
+   "ct (-)",
+   "v (-)",
+   "shr (-)",
+   "rate",
+   "last",
+   "rev (-)"
+  ],
+  "chi": [
+   "lt (-)",
+   "he",
+   "ct (-)",
+   "v (-)",
+   "rate",
+   "last",
+   "market",
+   "trade"
+  ],
+  "mi_pos": [
+   "he",
+   "rate",
+   "last",
+   "market",
+   "trade",
+   "report",
+   "see",
+   "would"
+  ],
+  "title": "IMF, WORLD BANK TO MEET AMID NEW INFLATION FEARS",
+  "title_cat": "trade"
+ }
+]

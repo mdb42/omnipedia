@@ -6,6 +6,13 @@ the same measures for the two degenerate clusterings (all singletons, one cluste
 and the distribution of every measure under random clusterings with the same cluster
 sizes (30 seeded shuffles, median and IQR). Cross-checked against scikit-learn when it
 is installed. Run: python eval_worked.py
+
+The "Reference pass (Nov 2026)" block at the end asserts every number the reference pass
+added to the article: conditional entropies and the bounds on NMI, homogeneity,
+completeness and the V-measure, the expected true positives and expected Rand index
+under fixed cluster and class sizes, adjusted mutual information (exact expected mutual
+information under the hypergeometric model), the silhouette on the six points of the
+k-means article, and the four worked problems.
 """
 import collections, math, random
 
@@ -82,3 +89,257 @@ if __name__ == "__main__":
               "NMI(geometric)", metrics.normalized_mutual_info_score(g, a, average_method="geometric"))
     except ImportError:
         pass
+
+    print('\n== Reference pass (Nov 2026)')
+    # Every number the reference pass added to clustering-evaluation.md. Pure Python;
+    # scikit-learn, when installed, is used only as a cross-check at the end.
+    close = lambda x, y, tol=1e-9: abs(x - y) <= tol
+    r3 = lambda x: round(x, 3)
+    r4 = lambda x: round(x, 4)
+    N = n
+    m = measures(a, g)
+
+    def cond_entropy(a_, g_):
+        """H(classes | clusters) = -sum n_kj/N log(n_kj/n_k)."""
+        n_ = len(g_)
+        ca_, joint_ = collections.Counter(a_), collections.Counter(zip(a_, g_))
+        return -sum(v / n_ * math.log(v / ca_[k]) for (k, j), v in joint_.items())
+
+    def hyp(x, total, n_class, n_cluster):
+        """P(a cluster of n_cluster documents holds x of the n_class documents of a class)."""
+        return math.comb(n_class, x) * math.comb(total - n_class, n_cluster - x) / math.comb(total, n_cluster)
+
+    def expected_mi(a_, g_):
+        """Expected mutual information with both sets of sizes fixed (Vinh, Epps and Bailey, 2010)."""
+        n_ = len(g_)
+        ca_, cg_ = collections.Counter(a_), collections.Counter(g_)
+        e = 0.0
+        for nk in ca_.values():
+            for nj in cg_.values():
+                for x in range(max(1, nk + nj - n_), min(nk, nj) + 1):
+                    e += x / n_ * math.log(n_ * x / (nk * nj)) * hyp(x, n_, nj, nk)
+        return e
+
+    def ami(a_, g_):
+        mm = measures(a_, g_)
+        e = expected_mi(a_, g_)
+        return (mm["I"] - e) / ((mm["Hclu"] + mm["Hcls"]) / 2 - e)
+
+    def hcv(a_, g_, beta=1.0):
+        """Homogeneity, completeness and V-measure (Rosenberg and Hirschberg, 2007)."""
+        mm = measures(a_, g_)
+        h = mm["I"] / mm["Hcls"] if mm["Hcls"] > 1e-12 else 1.0
+        c = mm["I"] / mm["Hclu"] if mm["Hclu"] > 1e-12 else 1.0
+        v = (1 + beta) * h * c / (beta * h + c) if h + c > 0 else 0.0
+        return h, c, v
+
+    # --- mutual information as a difference of entropies; the bounds on NMI
+    HCgO, HOgC = cond_entropy(a, g), cond_entropy(g, a)
+    print(f"H(C|Omega) {HCgO:.4f}  H(Omega|C) {HOgC:.4f}")
+    assert close(m["I"], m["Hcls"] - HCgO) and close(m["I"], m["Hclu"] - HOgC)
+    assert HCgO >= 0 and HOgC >= 0 and m["I"] <= min(m["Hclu"], m["Hcls"]) <= (m["Hclu"] + m["Hcls"]) / 2
+    assert r4(HCgO) == 0.6632 and r4(HOgC) == 0.7031
+    assert r4(m["I"]) == 0.3919 and r4(m["Hclu"]) == 1.0951 and r4(m["Hcls"]) == 1.0551
+    # singletons: I = H(C), H(Omega) = log N, NMI = 2 H(C) / (H(C) + log N)
+    ms = measures(list(range(N)), g)
+    assert close(ms["I"], m["Hcls"]) and close(ms["Hclu"], math.log(N))
+    assert close(ms["NMI"], 2 * m["Hcls"] / (m["Hcls"] + math.log(N)))
+    print(f"singletons: log N {math.log(N):.4f}, NMI = 2*{m['Hcls']:.4f}/({m['Hcls']:.4f}+{math.log(N):.4f}) = {ms['NMI']:.4f}")
+    assert r4(math.log(N)) == 2.8332 and r3(ms["NMI"]) == 0.543
+    assert r4(2 * m["Hcls"]) == 2.1102 and r4(m["Hcls"] + math.log(N)) == 3.8883
+
+    # --- homogeneity, completeness, V-measure
+    h, c, v = hcv(a, g)
+    print(f"homogeneity {h:.4f} completeness {c:.4f} V_1 {v:.4f}  NMI {m['NMI']:.4f}")
+    assert close(h, 1 - HCgO / m["Hcls"]) and close(c, 1 - HOgC / m["Hclu"])
+    assert close(v, m["NMI"]) and close(v, 2 * h * c / (h + c))
+    assert r3(h) == 0.371 and r3(c) == 0.358 and r3(v) == 0.365
+    hs, cs, vs_ = hcv(list(range(N)), g)
+    ho, co, vo = hcv([0] * N, g)
+    print(f"singletons h {hs:.4f} c {cs:.4f} V {vs_:.4f}; one cluster h {ho:.4f} c {co:.4f} V {vo:.4f}")
+    assert close(hs, 1) and r3(cs) == 0.372 and r3(vs_) == 0.543 and close(cs, m["Hcls"] / math.log(N))
+    assert close(ho, 0) and close(co, 1) and close(vo, 0)
+    # V_beta for random tables equals the weighted form (1+beta) I / (beta H(Omega) + H(C))
+    for seed in range(30):
+        gg = g[:]; random.Random(seed).shuffle(gg)
+        mm = measures(a, gg)
+        for beta in (0.5, 1.0, 2.0):
+            assert close(hcv(a, gg, beta)[2], (1 + beta) * mm["I"] / (beta * mm["Hclu"] + mm["Hcls"]))
+        assert close(hcv(a, gg)[2], mm["NMI"])
+
+    # --- adjusted Rand index: the expectation under fixed cluster and class sizes
+    A_, B_, T_ = m["TP"] + m["FP"], m["TP"] + m["FN"], C2(N)
+    exact = sum(C2(x) * hyp(x, N, nj, nk) for nk in ca.values() for nj in cg.values() for x in range(0, min(nk, nj) + 1))
+    print(f"E[TP] exact from the hypergeometric cells {exact:.4f}; formula {A_}*{B_}/{T_} = {A_ * B_ / T_:.4f}")
+    assert (A_, B_, T_) == (40, 44, 136) and close(exact, A_ * B_ / T_) and round(exact, 2) == 12.94
+    # brute force on a small table: all arrangements of class labels, cluster sizes 3 and 2, class sizes 3 and 2
+    import itertools
+    small_a, small_g = [0, 0, 0, 1, 1], ["x", "x", "x", "o", "o"]
+    perms = list(itertools.permutations(small_g))
+    mean_tp = sum(measures(small_a, list(p))["TP"] for p in perms) / len(perms)
+    assert close(mean_tp, (C2(3) + C2(2)) * (C2(3) + C2(2)) / C2(5))
+    assert close(sum(measures(small_a, list(p))["ARI"] for p in perms) / len(perms), 0)
+    # ARI is the Rand index corrected for chance: (RI - E[RI]) / (1 - E[RI])
+    e_ri = 1 - (A_ + B_ - 2 * exact) / T_
+    print(f"E[RI] {e_ri:.4f}; (RI - E[RI])/(1 - E[RI]) = {(m['RI'] - e_ri) / (1 - e_ri):.4f}; ARI {m['ARI']:.4f}")
+    assert close(m["RI"], 1 - (A_ + B_ - 2 * m["TP"]) / T_)
+    assert close((m["RI"] - e_ri) / (1 - e_ri), m["ARI"]) and r3(e_ri) == 0.573 and r3(m["ARI"]) == 0.243
+    assert round(m["TP"] - exact, 2) == 7.06 and round((A_ + B_) / 2 - exact, 2) == 29.06
+    assert round(A_ + B_ - 2 * exact, 2) == 58.12 and r3(m["RI"] - e_ri) == 0.104 and r3(1 - e_ri) == 0.427
+
+    # --- adjusted mutual information
+    emi = expected_mi(a, g)
+    ami_ex = ami(a, g)
+    print(f"E[I] {emi:.4f}  AMI = ({m['I']:.4f} - {emi:.4f}) / ({(m['Hclu'] + m['Hcls']) / 2:.4f} - {emi:.4f}) = {ami_ex:.4f}")
+    print(f"   numerator {m['I'] - emi:.4f} denominator {(m['Hclu'] + m['Hcls']) / 2 - emi:.4f}")
+    assert close(expected_mi(list(range(N)), g), m["Hcls"]) and close(expected_mi([0] * N, g), 0)
+    assert close(ami(list(range(N)), g), 0) and close(ami([0] * N, g), 0)
+    # brute force on the small table: the mean of I over all arrangements is the expected MI
+    assert close(sum(measures(small_a, list(p))["I"] for p in perms) / len(perms), expected_mi(small_a, small_g))
+    amis, mis = [], []
+    for seed in range(30):
+        gg = g[:]; random.Random(seed).shuffle(gg)
+        amis.append(ami(a, gg)); mis.append(measures(a, gg)["I"])
+        assert close(expected_mi(a, gg), emi)
+    np_ = __import__("numpy")
+    print(f"random, 30 seeds: AMI median {np_.percentile(amis, 50):.3f} [{np_.percentile(amis, 25):.3f}, {np_.percentile(amis, 75):.3f}]; "
+          f"mean I {sum(mis) / 30:.4f}; E[I]/mean entropy {emi / ((m['Hclu'] + m['Hcls']) / 2):.4f}")
+
+    # --- silhouette on the six points of the k-means article
+    PTS = dict(A=(1, 1), B=(1.5, 2), C=(3, 4), D=(5, 7), E=(3.5, 5), F=(4.5, 5))
+    dist = lambda p, q: math.dist(PTS[p], PTS[q])
+
+    def silhouette(clusters):
+        out = {}
+        for ci, cl in enumerate(clusters):
+            for p in cl:
+                if len(cl) == 1:
+                    out[p] = (0.0, None, 0.0); continue
+                a_p = sum(dist(p, q) for q in cl if q != p) / (len(cl) - 1)
+                b_p = min(sum(dist(p, q) for q in other) / len(other) for cj, other in enumerate(clusters) if cj != ci)
+                out[p] = (a_p, b_p, (b_p - a_p) / max(a_p, b_p))
+        return out
+
+    sil = {}
+    for name, cl in (("optimum", ["AB", "CDEF"]), ("local minimum", ["ABC", "DEF"])):
+        s = silhouette(cl)
+        sil[name] = s
+        print(f"silhouette, {name} {cl}:")
+        for p in "ABCDEF":
+            print(f"   {p}: a {s[p][0]:.3f} b {s[p][1]:.3f} s {s[p][2]:.3f}")
+        print(f"   mean {sum(v_[2] for v_ in s.values()) / 6:.4f}")
+    mean_s = {k_: sum(v_[2] for v_ in s.values()) / 6 for k_, s in sil.items()}
+    print("   distances:", {p + q: round(dist(p, q), 3) for p, q in itertools.combinations("ABCDEF", 2)})
+
+    # --- Worked problems
+    print("\n-- Worked problems")
+    # Problem 1 (the exercise of section 16.3): every document doubled
+    a2, g2 = a + a, g + g
+    m2 = measures(a2, g2)
+    show("doubled", m2)
+    assert close(m2["purity"], m["purity"]) and close(m2["I"], m["I"]) and close(m2["NMI"], m["NMI"])
+    assert (m2["TP"], m2["FP"], m2["FN"], m2["TN"]) == (97, 80, 96, 288) and C2(34) == 561
+    assert sum(map(C2, (12, 12, 10))) == 177 and sum(map(C2, (16, 10, 8))) == 193
+    assert sum(map(C2, (10, 8, 6, 4, 2, 2, 2))) == 97
+    print(f"   doubled: P {m2['P']:.4f} R {m2['R']:.4f} RI {m2['RI']:.4f} F5 {m2['F5']:.4f} F1 {m2['F1']:.4f} ARI {m2['ARI']:.4f} "
+          f"AMI {ami(a2, g2):.4f} E[TP] {m2['expTP']:.2f}")
+    assert m2["RI"] > m["RI"] and m2["F5"] > m["F5"]
+    # Problem 2: subdividing a clustering that reproduces the classes leaves I at H(C)
+    cls_id = {"x": 0, "o": 1, "d": 2}
+    exact_a = [cls_id[x] for x in g]
+    sub_a, seen = [], 0
+    for x in g:
+        if x == "x":
+            sub_a.append(0 if seen < 5 else 3); seen += 1
+        else:
+            sub_a.append(cls_id[x])
+    me, msub = measures(exact_a, g), measures(sub_a, g)
+    show("exact", me); show("x split 5+3", msub)
+    assert close(me["I"], m["Hcls"]) and close(msub["I"], m["Hcls"]) and close(me["NMI"], 1)
+    assert sorted(collections.Counter(sub_a).values()) == [3, 4, 5, 5]
+    assert close(cond_entropy(sub_a, g), 0) and close(cond_entropy(exact_a, g), 0)
+    print(f"   split: H(Omega) {msub['Hclu']:.4f} NMI {msub['NMI']:.4f} purity {msub['purity']:.3f} RI {msub['RI']:.4f} ARI {msub['ARI']:.4f}")
+    # Problem 3: which measures are unchanged when clusters and classes swap roles
+    one = [0] * N
+    sw_ex, sw_one, m_one = measures(g, a), measures(g, one), measures(one, g)
+    print(f"   swapped example: purity {sw_ex['purity']:.4f} RI {sw_ex['RI']:.4f} F1 {sw_ex['F1']:.4f} F5 {sw_ex['F5']:.4f} P {sw_ex['P']:.4f} R {sw_ex['R']:.4f}")
+    print(f"   one cluster purity {m_one['purity']:.4f}; swapped {sw_one['purity']:.4f}")
+    assert close(sw_ex["I"], m["I"]) and close(sw_ex["NMI"], m["NMI"]) and close(sw_ex["RI"], m["RI"]) and close(sw_ex["ARI"], m["ARI"])
+    assert close(sw_ex["F1"], m["F1"]) and (sw_ex["TP"], sw_ex["FP"], sw_ex["FN"], sw_ex["TN"]) == (20, 24, 20, 72)
+    assert close(sw_ex["P"], m["R"]) and close(sw_ex["R"], m["P"])
+    assert r3(sw_ex["F5"]) == 0.498 and r3(m["F5"]) == 0.456
+    assert close(m_one["purity"], 8 / 17) and close(sw_one["purity"], 1)
+    assert close(sw_ex["purity"], m["purity"])       # equal here only because the column maxima are also 5, 4, 3
+    # Problem 4: the ARI of the two degenerate clusterings is exactly 0
+    mo = measures(one, g)
+    assert (mo["TP"], mo["FP"], mo["FN"], mo["TN"]) == (44, 92, 0, 0) and close(mo["expTP"], 44) and mo["ARI"] == 0
+    assert (ms["TP"], ms["FP"], ms["FN"], ms["TN"]) == (0, 0, 44, 92) and ms["expTP"] == 0 and ms["ARI"] == 0
+    assert close((136 + 44) / 2 - 44, 46) and close((0 + 44) / 2 - 0, 22)
+
+    # --- the numbers as the article prints them
+    # silhouette table (a, b, s for the two clusterings), means, and the distances quoted in the text
+    page_sil = {
+        "optimum": dict(A=(1.118, 5.212, 0.785), B=(1.118, 4.113, 0.728), C=(2.175, 3.053, 0.287),
+                        D=(2.722, 6.657, 0.591), E=(1.539, 4.161, 0.630), F=(1.621, 4.779, 0.661)),
+        "local minimum": dict(A=(2.362, 5.748, 0.589), B=(1.809, 4.650, 0.611), C=(3.053, 2.175, -0.287),
+                              D=(2.281, 5.640, 0.596), E=(1.750, 3.147, 0.444), F=(1.531, 3.787, 0.596)),
+    }
+    for name, tab in page_sil.items():
+        for p, vals in tab.items():
+            assert tuple(r3(x) for x in sil[name][p]) == vals, (name, p, sil[name][p])
+    assert r3(mean_s["optimum"]) == 0.614 and r3(mean_s["local minimum"]) == 0.425
+    assert [r3(dist("A", q)) for q in "BCDEF"] == [1.118, 3.606, 7.211, 4.717, 5.315]
+    assert [r3(dist("C", q)) for q in "DEFAB"] == [3.606, 1.118, 1.803, 3.606, 2.5]
+
+    def rss(clusters):
+        t = 0.0
+        for cl in clusters:
+            cx = sum(PTS[p][0] for p in cl) / len(cl); cy = sum(PTS[p][1] for p in cl) / len(cl)
+            t += sum((PTS[p][0] - cx) ** 2 + (PTS[p][1] - cy) ** 2 for p in cl)
+        return t
+
+    mean_sil = lambda cl: sum(v_[2] for v_ in silhouette(cl).values()) / 6
+    assert close(rss(["AB", "CDEF"]), 7.875) and round(rss(["ABC", "DEF"]), 2) == 10.67
+    # a pair of clusterings that RSS and the mean silhouette rank in opposite orders
+    assert close(rss(["ABE", "CDF"]), 19.0) and close(rss(["A", "BCDEF"]), 20.7)
+    assert r3(mean_sil(["ABE", "CDF"])) == 0.180 and r3(mean_sil(["A", "BCDEF"])) == 0.215
+    # splitting one point off a cluster never raises RSS (all 2-way splits of the six points against one cluster)
+    assert all(rss([p, "".join(q for q in "ABCDEF" if q != p)]) <= rss(["ABCDEF"]) for p in "ABCDEF")
+    # entropy identities and V-measure as printed
+    assert r4(m["Hcls"] - HCgO) == 0.3919 and round(1.0951 - 0.7031, 4) == 0.3920
+    assert r4(h) == 0.3715 and r4(c) == 0.3579 and r4(cs) == 0.3724 and r3(2 * cs / (1 + cs)) == 0.543
+    assert close(m["I"] / math.sqrt(m["Hclu"] * m["Hcls"]), math.sqrt(h * c))
+    # ARI as printed
+    assert r4(e_ri) == 0.5727 and r4(m["RI"]) == 0.6765 and round(2 * exact, 2) == 25.88 and round(e_ri, 2) == 0.57
+    # AMI as printed
+    assert r4(emi) == 0.1517 and r3(ami_ex) == 0.260 and r3(emi / ((m["Hclu"] + m["Hcls"]) / 2)) == 0.141
+    assert emi / ((m["Hclu"] + m["Hcls"]) / 2) / m["NMI"] > 1 / 3
+    assert r3(float(np_.percentile(amis, 50))) == -0.032
+    assert r3(float(np_.percentile(amis, 25))) == -0.106 and r3(float(np_.percentile(amis, 75))) == 0.101
+    # Problem 1 as printed
+    assert r3(m2["purity"]) == 0.706 and r3(m2["NMI"]) == 0.365 and r3(m2["RI"]) == 0.686 and r3(m2["F5"]) == 0.504
+    assert r4(m2["P"]) == 0.5480 and r4(m2["R"]) == 0.5026 and r3(m2["ARI"]) == 0.291 and r3(ami(a2, g2)) == 0.323
+    assert (4 * 20 + 17, 4 * 20, 4 * 24, 4 * 72) == (m2["TP"], m2["FP"], m2["FN"], m2["TN"])
+    # Problem 2 as printed
+    assert r4(msub["Hclu"]) == 1.3664 and r3(msub["NMI"]) == 0.871 and r3(msub["RI"]) == 0.890 and r3(msub["ARI"]) == 0.723
+    assert (msub["TP"], msub["FN"], msub["TN"], msub["FP"]) == (29, 15, 92, 0) and close(msub["purity"], 1)
+    # Reuters singleton formula: ln 7487
+    assert round(math.log(7487), 2) == 8.92
+
+    try:
+        from sklearn import metrics
+        import numpy as np
+        assert close(metrics.adjusted_mutual_info_score(g, a), ami_ex, 1e-9)
+        assert close(metrics.adjusted_mutual_info_score(g2, a2), ami(a2, g2), 1e-9)
+        hh, cc, vv = metrics.homogeneity_completeness_v_measure(g, a)
+        assert close(hh, h) and close(cc, c) and close(vv, v)
+        X = np.array([PTS[p] for p in "ABCDEF"], dtype=float)
+        for name, labels in (("optimum", [0, 0, 1, 1, 1, 1]), ("local minimum", [0, 0, 0, 1, 1, 1])):
+            assert close(metrics.silhouette_score(X, labels), mean_s[name])
+            ss = metrics.silhouette_samples(X, labels)
+            assert all(close(ss[i], sil[name][p][2]) for i, p in enumerate("ABCDEF"))
+        assert close(metrics.adjusted_rand_score(g2, a2), m2["ARI"])
+        print("scikit-learn agrees: AMI (arithmetic), homogeneity, completeness, V-measure, silhouette, ARI of the doubled table")
+    except ImportError:
+        print("scikit-learn not installed: cross-checks skipped")
+    print("reference-pass asserts passed")
