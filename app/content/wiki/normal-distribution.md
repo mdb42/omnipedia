@@ -70,7 +70,7 @@ Write $I = \int_{-\infty}^{\infty} e^{-z^2/2}\,dz$. Then
 
 $$I^2 = \int_{-\infty}^{\infty}\int_{-\infty}^{\infty} e^{-(x^2 + y^2)/2}\,dx\,dy = \int_0^{2\pi}\int_0^{\infty} e^{-r^2/2}\, r\,dr\,d\theta = 2\pi \Big[-e^{-r^2/2}\Big]_0^{\infty} = 2\pi,$$
 
-by changing to polar coordinates, $x^2 + y^2 = r^2$ and $dx\,dy = r\,dr\,d\theta$. So $I = \sqrt{2\pi}$ and $\int \phi = 1$. For general $\mu$ and $\sigma$, the substitution $z = (x - \mu)/\sigma$, $dx = \sigma\,dz$, reduces $\int f$ to $\int \phi$. $\square$
+by changing to polar coordinates, $x^2 + y^2 = r^2$ and $dx\,dy = r\,dr\,d\theta$. So $I = \sqrt{2\pi}$ and $\int \phi = 1$. (The double integral equals $I^2$ because the integrand is positive, so the order of integration may be changed; and $I > 0$, so $I$ is the positive square root.) For general $\mu$ and $\sigma$, the substitution $z = (x - \mu)/\sigma$, $dx = \sigma\,dz$, reduces $\int f$ to $\int \phi$. $\square$
 
 ### Proof that the mean is $\mu$ and the variance $\sigma^2$
 
@@ -258,7 +258,7 @@ The normal distribution is therefore a model, not a law of nature. It is exact f
 
 ## Worked problems
 
-The first problem is an exercise from the course text's chapter on theoretical probability distributions (Pagano, Gauvreau and Mattie, 2022), restated in our own words with its data. The other three are posed on this article's NHANES heights and blood pressures. The script named under "In Python" checks every number.
+The first problem is adapted from an exercise in the course text's chapter on theoretical probability distributions (Pagano, Gauvreau and Mattie, 2022), posed here in our own words; the population's mean and standard deviation are those the text gives for the same weights in its chapter on the sampling distribution of the mean. The other three are posed on this article's NHANES heights and blood pressures. The script named under "In Python" checks every number.
 
 **Problem 1 (weights of adult males).** *The weights of adult males in the United States are approximately normal with mean 172.2 pounds and standard deviation 29.8 pounds. (a) Find the z-score of a weight of 130 pounds. (b) Find the probability that a randomly selected male weighs less than 130 pounds. (c) Find the probability that he weighs more than 210 pounds. (d) Among five males selected at random, find the probability that exactly two have a weight outside the range 130 to 210 pounds. (e) Find the probability that at least one of the five does.*
 

@@ -192,12 +192,23 @@ assert abs(f9[4] - f9[5]) < 1e-15 and f9[4] == f9.max()
 # Var(sum) = sum of variances + sum of covariances over ordered pairs, on the three readings.
 Y = (three >= 130).astype(float)
 C = np.cov(Y.T, bias=True)
-assert abs(C.sum() - VK) < 1e-9 and abs(np.trace(C) + (C.sum() - np.trace(C)) - VK) < 1e-9
+assert abs(C.sum() - VK) < 1e-9
+Rm = np.corrcoef(Y.T)
+pair_r = [Rm[0, 1], Rm[0, 2], Rm[1, 2]]
+print(f'three readings: shares {np.round(Y.mean(axis=0), 4).tolist()}; pairwise correlations '
+      f'{[round(float(v), 3) for v in pair_r]}; average {np.mean(pair_r):.3f}; rho from the design effect {rho:.3f}')
+assert sorted(round(float(v), 3) for v in pair_r) == [0.817, 0.837, 0.852]
+assert round(float(np.mean(pair_r)), 3) == 0.835 and round(rho, 3) == 0.835
 print(f'three readings: sum of variances {np.trace(C):.4f} + sum of covariances {C.sum() - np.trace(C):.4f} = Var(K) {VK:.4f}')
 # rho = Var(P)/(pbar(1 - pbar)) is the correlation of two draws from one location.
-e12 = np.mean(pj ** 2)                                         # E[Y1 Y2] = E[P^2]
-corr = (e12 - pbar ** 2) / (pbar * (1 - pbar))
-assert abs(corr - rho_loc) < 1e-12
+# Checked by simulation: a location at random, then two adults from it with replacement.
+gsim = np.random.default_rng(20261116)
+which = gsim.integers(0, J, 2_000_000)
+y1 = gsim.random(2_000_000) < pj[which]
+y2 = gsim.random(2_000_000) < pj[which]
+corr_sim = float(np.corrcoef(y1, y2)[0, 1])
+print(f'correlation of two draws from one location: simulated {corr_sim:.4f}; rho {rho_loc:.4f}')
+assert abs(corr_sim - rho_loc) < 0.003
 # Law of total variance on the clustered count, n = 10: both parts by direct computation.
 evar = np.mean(n * pj * (1 - pj))
 vare = np.var(n * pj)
@@ -229,9 +240,23 @@ assert f'{g20[18:].sum():.2e}' == '5.98e-11' and f'{g20[18]:.2e}' == '5.82e-11'
 assert [round(float(v), 4) for v in g20[:8]] == [0.0097, 0.0505, 0.1252, 0.1961, 0.2175, 0.1817, 0.1186, 0.0619]
 # Problem 3: seven days with a common p and a common correlation rho between days:
 # Var = 7p(1-p)(1 + 6 rho), from the variance of a sum with covariances. Check by a direct sum.
-for pp, rr in [(0.2, 0.3), (0.5, 0.1)]:
-    vv = 7 * pp * (1 - pp) + 7 * 6 * rr * pp * (1 - pp)
-    assert abs(vv - 7 * pp * (1 - pp) * (1 + 6 * rr)) < 1e-12
+# Checked on an actual distribution with a common p and a common correlation: the beta-binomial, where the
+# week's probability is Beta(a, b), p = a/(a+b) and rho = 1/(a+b+1). Its variance is summed from its pmf.
+def _betabinom_pmf(n_, a_, b_):
+    lb = lambda u_, v_: math.lgamma(u_) + math.lgamma(v_) - math.lgamma(u_ + v_)  # noqa: E731
+    return np.array([math.comb(n_, x_) * math.exp(lb(x_ + a_, n_ - x_ + b_) - lb(a_, b_)) for x_ in range(n_ + 1)])
+
+
+for a_, b_ in [(1.0, 4.0), (2.0, 2.0), (0.5, 1.5)]:
+    fb = _betabinom_pmf(7, a_, b_)
+    xs7 = np.arange(8)
+    pp, rr = a_ / (a_ + b_), 1 / (a_ + b_ + 1)
+    mb = (xs7 * fb).sum()
+    vb7 = ((xs7 - mb) ** 2 * fb).sum()
+    assert abs(fb.sum() - 1) < 1e-12 and abs(mb - 7 * pp) < 1e-12
+    assert abs(vb7 - 7 * pp * (1 - pp) * (1 + 6 * rr)) < 1e-10
+    # more weeks with no high days than the binomial with the same p (convexity of (1 - q)^7)
+    assert fb[0] > (1 - pp) ** 7
 # Problem 4: 25 adults from one survey location.
 n25 = 25
 v25b = n25 * pbar * (1 - pbar)

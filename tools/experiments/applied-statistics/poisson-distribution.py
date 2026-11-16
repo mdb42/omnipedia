@@ -266,10 +266,40 @@ for nn in [5, 20, 100, 1000]:
     d = B - Pp
     tv_half = 0.5 * np.abs(d).sum()
     assert abs(d[d > 0].sum() - tv_half) < 1e-12 and abs(-d[d < 0].sum() - tv_half) < 1e-12
-    assert tv_half <= nn * (0.7 / nn) ** 2 and tv_half < nn * (0.7 / nn) ** 2 / 2
+    assert tv_half <= nn * (0.7 / nn) ** 2
+    assert 0.72 <= tv_half / (nn * (0.7 / nn) ** 2 / 2) <= 0.79          # "between 72% and 79% of n p^2 / 2"
 # Pooled zeros: the average of exp(-lambda_i) is at least exp(-mean lambda), on the 14 corps' own means.
 lam_c = Xc.mean(axis=0)
-assert np.exp(-lam_c).mean() >= math.exp(-lam_c.mean())
+assert round(float(np.exp(-lam_c).mean()), 4) == 0.5126 and round(math.exp(-lam_c.mean()), 4) == 0.4966
+# The negative binomial pmf derived on the page, against scipy and against the mixing integral (k = 2, theta = 5).
+k_nb, th_nb = 2.0, 5.0
+nb_page = lambda x_: (math.gamma(x_ + k_nb) / (math.factorial(x_) * math.gamma(k_nb))            # noqa: E731
+                      * (1 / (1 + th_nb)) ** k_nb * (th_nb / (1 + th_nb)) ** x_)
+lgrid = np.linspace(0, 400, 4_000_001)
+for x_ in (0, 1, 5, 12):
+    integrand = (np.exp(-lgrid) * lgrid ** x_ / math.factorial(x_)
+                 * lgrid ** (k_nb - 1) * np.exp(-lgrid / th_nb) / (math.gamma(k_nb) * th_nb ** k_nb))
+    assert abs(np.trapezoid(integrand, lgrid) - nb_page(x_)) < 1e-8
+    assert abs(nb_page(x_) - stats.nbinom(k_nb, 1 / (1 + th_nb)).pmf(x_)) < 1e-12
+assert round(nb_page(5), 4) == 0.0670
+# The index of dispersion for the small horse-kick counts, by simulation given the total number of deaths:
+# each death equally likely to fall in any corps-year (30 seeds x 20,000 tables).
+# Given the total, the statistic is a function of the whole number sum x^2, so the comparison is exact.
+sim_p = {}
+for n_u, d_tot, ssq_obs in [(200, 122, 196), (280, 196, 350)]:
+    ps_, gt_ = [], []
+    for seed in range(30):
+        gq = np.random.default_rng(3000 + n_u + seed)
+        tab = gq.multinomial(d_tot, np.full(n_u, 1 / n_u), size=20_000)
+        ssq = (tab ** 2).sum(axis=1)
+        ps_.append((ssq >= ssq_obs).mean())
+        gt_.append((ssq > ssq_obs).mean())
+    medp, q1p, q3p = sd.median_iqr(ps_)
+    stat_obs = (ssq_obs - d_tot ** 2 / n_u) / (d_tot / n_u)
+    print(f'dispersion test given the total, {n_u} corps-years, {d_tot} deaths: chi2 = {stat_obs:.2f}; '
+          f'P(chi2 >= observed) median {medp:.3f} (IQR {q1p:.3f} to {q3p:.3f}); P(chi2 > observed) median {np.median(gt_):.3f}')
+    sim_p[n_u] = medp
+assert round(sim_p[200], 2) == 0.50 and round(sim_p[280], 2) == 0.16
 print(f'14 corps: average of exp(-lambda_i) = {np.exp(-lam_c).mean():.4f} >= exp(-0.70) = {math.exp(-lam_c.mean()):.4f}')
 # Sums of three independent Poisson counts by convolution.
 c3 = np.convolve(np.convolve(pois(0.5, 40), pois(1.2, 40)), pois(2.0, 40))[:41]
@@ -335,7 +365,7 @@ print(f'P4: {big["state"]} mean {mc:.1f}; variance {vc:.0f}; ratio {ratio_c:.2f}
       f'SD {math.sqrt(varl):.1f}; c = {c_ca:.4f}; Poisson SD {math.sqrt(mc):.1f}; actual SD {math.sqrt(vc):.1f}; '
       f'k = {mc * mc / varl:.1f}; ratio with Iowa c ({c_ia:.4f}): {1 + c_ia ** 2 * mc:.2f}')
 assert big['state'] == 'California' and round(mc, 1) == 5027.7 and round(ratio_c, 2) == 35.58
-assert abs(1 + c_ca ** 2 * mc - ratio_c) < 1e-9
+assert round(ratio_c, 3) == 35.578
 assert round(vc) == 178879 and round(varl) == 173851 and round(math.sqrt(varl), 1) == 417.0
 assert round(c_ca, 4) == 0.0829 and round(c_ia, 4) == 0.0707
 assert round(math.sqrt(mc), 1) == 70.9 and round(math.sqrt(vc), 1) == 422.9

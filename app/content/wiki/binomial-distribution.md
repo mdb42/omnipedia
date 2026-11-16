@@ -102,7 +102,7 @@ Adding a constant shifts a distribution without changing its spread. Multiplying
 
 $$\operatorname{Var}(aX + b) = E\big[(aX + b - a\mu - b)^2\big] = a^2 \operatorname{Var}(X).$$
 
-For sums, independence matters. Two discrete random variables are **independent** when $P(X = x, Y = y) = P(X = x)\,P(Y = y)$ for all values $x$ and $y$. In words, every event about $X$ is independent, in the sense of [[rules-of-probability|The Rules of Probability]], of every event about $Y$. For independent variables the expected value of a product factors:
+For sums, independence matters. Two discrete random variables are **independent** when $P(X = x, Y = y) = P(X = x)\,P(Y = y)$ for all values $x$ and $y$. In words, every event about $X$ is independent, in the sense of [[rules-of-probability|The Rules of Probability]], of every event about $Y$. For independent variables the expected value of a product factors. Grouping the outcomes by the pair of values $(X(\omega), Y(\omega))$, exactly as in the proof of the third rule, gives $E[XY] = \sum_{x,y} xy\,P(X = x, Y = y)$, and independence factors each term:
 
 $$E[XY] = \sum_{x, y} xy\, P(X = x)P(Y = y) = \Big(\sum_x x\, P(X = x)\Big)\Big(\sum_y y\, P(Y = y)\Big) = E[X]\,E[Y].$$
 
@@ -247,7 +247,7 @@ The mean and variance locate and scale the distribution. Its shape depends on bo
 
 Three facts describe the shape.
 
-**The mode.** The ratio of successive probabilities is
+**The mode.** For $0 < p < 1$, the ratio of successive probabilities is
 
 $$\frac{P(X = x + 1)}{P(X = x)} = \frac{n - x}{x + 1} \cdot \frac{p}{1 - p}.$$
 
@@ -255,11 +255,13 @@ It follows from the formula, since $\binom{n}{x+1}\big/\binom{n}{x} = (n - x)/(x
 
 **Symmetry and reflection.** Counting failures instead of successes turns $X$ into $n - X$, which is $\text{Bin}(n, 1 - p)$, as the example of the non-obese count proved. So the distribution for $p = 0.9$ is the mirror image of the one for $p = 0.1$. For $p = 0.5$ the distribution is its own mirror image: $P(X = x) = P(X = n - x)$, for example $P(X = 3) = P(X = 7) = 0.1172$ when $n = 10$.
 
-**Skewness.** For $p < 0.5$ the distribution has a longer right tail, because the count cannot fall below zero but can rise to $n$. The skewness, derived in [[normal-approximation-to-the-binomial|The Normal Approximation to the Binomial]], is $(1 - 2p)/\sqrt{np(1 - p)}$. It is 0.843 for $n = 10$ and $p = 0.1$, 0.114 for $p = 0.411$, and 0.057 for $n = 40$ and $p = 0.411$. It shrinks like $1/\sqrt{n}$, in step with the binomial's approach to the normal curve as $n$ grows, which that article states and measures. When $n$ is large and $p$ small, so that the mean $np$ stays moderate, the binomial approaches a different limit, [[poisson-distribution|the Poisson distribution]].
+**Skewness.** For $p < 0.5$ the distribution has a longer right tail, because its mean $np$ lies closer to the lower limit 0 than to the upper limit $n$, so the count has more room to fall far above its mean than far below it. The skewness, derived in [[normal-approximation-to-the-binomial|The Normal Approximation to the Binomial]], is $(1 - 2p)/\sqrt{np(1 - p)}$. It is 0.843 for $n = 10$ and $p = 0.1$, 0.114 for $p = 0.411$, and 0.057 for $n = 40$ and $p = 0.411$. It shrinks like $1/\sqrt{n}$, in step with the binomial's approach to the normal curve as $n$ grows, which that article states and measures. When $n$ is large and $p$ small, so that the mean $np$ stays moderate, the binomial approaches a different limit, [[poisson-distribution|the Poisson distribution]].
 
 ## Computing binomial probabilities
 
-The formula can be evaluated directly for small $n$, and printed tables of binomial probabilities served when that was laborious. Software now computes exact probabilities for any $n$. It takes care with the very large and very small numbers in $\binom{n}{x}p^x(1-p)^{n-x}$, so there is no longer a reason to approximate a binomial probability in a calculation. The normal approximation keeps its importance for a different reason. It describes how the count behaves, and it yields the closed-form intervals and tests of [[inference-on-proportions|Inference on Proportions]]. Rules of thumb for when that approximation is adequate differ between sources: some ask that $np$ and $n(1 - p)$ both be at least 5, others at least 10. Both thresholds are in use, and [[normal-approximation-to-the-binomial|The Normal Approximation to the Binomial]] measures what each guarantees.
+The formula can be evaluated directly for small $n$, and printed tables of binomial probabilities served when that was laborious. Software now computes exact probabilities for any $n$. It takes care with the very large and very small numbers in $\binom{n}{x}p^x(1-p)^{n-x}$, so there is no longer a reason to approximate a binomial probability in a calculation. The normal approximation keeps its importance for a different reason. It describes how the count behaves, and it yields the closed-form intervals and tests of [[inference-on-proportions|Inference on Proportions]].
+
+**Example (a common misstatement).** "The normal approximation to the binomial may be used when $np$ and $n(1 - p)$ are at least 5." No single threshold is the rule. Sources differ on when the approximation is adequate: some ask that $np$ and $n(1 - p)$ both be at least 5, others at least 10. Both thresholds are in use, and [[normal-approximation-to-the-binomial|The Normal Approximation to the Binomial]] measures what each guarantees.
 
 ## When the conditions fail
 
@@ -302,7 +304,7 @@ The binomial predicts that most adults have one or two high readings out of thre
 
 The same mechanism operates whenever trials come in clusters: patients within the same hospital, children within the same school, people within the same household or neighborhood. NHANES itself samples people in geographic clusters. For variance estimation NCHS releases 30 masked variance units, 15 pseudo-strata of 2 pseudo-PSUs each (variables SDMVSTRA and SDMVPSU of the DEMO_J file). Each is an aggregate of the survey's lower-level sampling units, grouped and masked to protect participants' confidentiality, and the article treats each as one location. Among the adults of this article, the share who are obese ranges from 0.2659 in one group to 0.5479 in another.
 
-Suppose a study chooses one of the 30 groups at random and then draws 10 adults from it. How much more variable is the count? Here is the idea before the algebra. Given the group, the count is binomial with that group's probability, but the probability itself is now random, and its variation adds to the binomial variance.
+Suppose a study chooses one of the 30 groups at random and then draws 10 adults from it, with replacement. How much more variable is the count? Here is the idea before the algebra. Given the group, the count is binomial with that group's probability, but the probability itself is now random, and its variation adds to the binomial variance.
 
 **The formal version.** Write $P$ for the group's probability, a random variable with finitely many values $q$, with mean $\bar{p}$ and variance $\operatorname{Var}(P)$ over the groups. The **conditional expectation** of a variable $W$ given $P = q$ is its expected value under the conditional probabilities of [[conditional-probability-and-total-probability|Conditional Probability and the Law of Total Probability]]:
 
@@ -351,7 +353,7 @@ In the tails, no obese adults among the 10 has probability 0.0110, against 0.005
 
 **Example (clustering leaves the mean alone).** Sampling from one location does not change the mean number of obese adults among the 10. By the law of total expectation, $E[X] = E\big[E[X \mid P]\big] = E[nP] = n\bar{p} = 4.073$. (It differs from 4.110 only because the 30 locations get equal weight.) Clustering leaves the center alone and widens the spread, which is what makes it easy to overlook.
 
-For the three readings, setting the design effect $1 + (n - 1)\rho$ with $n = 3$ equal to the observed ratio of 2.670 gives $\rho = (2.670 - 1)/2 = 0.835$. Readings of the same person are very strongly correlated, as they should be if they measure the same blood pressure.
+For the three readings, setting the design effect $1 + (n - 1)\rho$ with $n = 3$ equal to the observed ratio of 2.670 gives $\rho = (2.670 - 1)/2 = 0.835$. The formula was derived for a cluster with one common probability, and the three readings have slightly different shares at or above 130 (0.3588, 0.3613 and 0.3476) and three different pairwise correlations, 0.837, 0.817 and 0.852. The number 0.835 is, to three decimals, the average of those three correlations. That is no accident: when three variables have equal variances $\sigma^2$, the variance of their sum is $3\sigma^2 + 6\bar{\rho}\sigma^2 = 3\sigma^2(1 + 2\bar{\rho})$, with $\bar{\rho}$ the average pairwise correlation, whatever the dependence, and the three readings' variances are nearly equal. Readings of the same person are very strongly correlated, as they should be if they measure the same blood pressure.
 
 The two departures act in opposite directions:
 
@@ -364,7 +366,7 @@ The second is far more common in practice and far more dangerous. A method that 
 
 ## Worked problems
 
-The first three problems are exercises from the course text's chapter on theoretical probability distributions (Pagano, Gauvreau and Mattie, 2022), restated in our own words with their data. The fourth is posed on this article's NHANES survey locations. The script named under "In Python" checks every number.
+The first three problems are adapted from exercises in the course text's chapter on theoretical probability distributions (Pagano, Gauvreau and Mattie, 2022). They are posed here in our own words, and parts of their statements are reconstructed, so they are not the text's wording. The fourth is posed on this article's NHANES survey locations. The script named under "In Python" checks every number.
 
 **Problem 1 (seven older adults and diabetes).** *Among adults aged 65 and over, 25.2% have been diagnosed with diabetes. Seven such adults are selected at random. (a) In how many ways can the seven be ordered in a list? (b) Without regard to order, in how many ways can four of the seven be chosen? (c) Find the probability that exactly two of the seven have been diagnosed with diabetes. (d) Find the probability that at most two have. (e) Find the probability that exactly four have.*
 
@@ -386,7 +388,7 @@ and $P(X \le 2) = 0.1310 + 0.3090 + 0.3123 = 0.7522$ (the sum is taken before ro
 
 (e) By part (b) there are 35 arrangements, each with probability $0.252^4 \times 0.748^3 = 0.004033 \times 0.418509 = 0.001688$, so $P(X = 4) = 35 \times 0.001688 = 0.0591$.
 
-The answers fit the shape results of this article. The mean is $7 \times 0.252 = 1.764$, and $(n + 1)p = 2.016$, so the mode is 2, the value found in (c) to be the most likely.
+The answers fit the shape results of this article. The mean is $7 \times 0.252 = 1.764$, and $(n + 1)p = 2.016$, so the mode is 2. Indeed $P(X = 2) = 0.3123$ from (c) exceeds $P(X = 1) = 0.3090$ from (d), though only narrowly.
 
 **Problem 2 (television hours in a class of twenty).** *According to the Youth Risk Behavior Surveillance System, 20.7% of American high school students watch three or more hours of television a day. Twenty students are selected at random. (a) Find the mean and standard deviation of the number who watch three or more hours. (b) Find the probability that 18 or more of the twenty do. (c) Find the probability that 8 or more do.*
 
@@ -423,7 +425,7 @@ The article's results say what each failure does. The mean is $\sum p_i$, the su
 
 $$\operatorname{Var}(X) = 7p(1 - p) + 42\,\rho\,p(1 - p) = 7p(1 - p)(1 + 6\rho).$$
 
-So weeks with no high days and weeks with many would both be more common than the binomial predicts. The complete answer is that $X$ is binomial only if the daily probability is constant and the days are independent, that neither is plausible here, and that daily records, compared with the binomial as the three readings were, would settle it.
+So the count would be more spread out around its mean than the binomial predicts. The script confirms the formula on the beta-binomial distribution, in which the week's probability is drawn from a beta distribution and shared by the seven days. If the dependence comes about in that way, from a probability $P$ that varies at random from week to week and is shared by the days of a week, as with the survey locations above, weeks with no high days are also more common than under the binomial. The probability of such a week is the average of $(1 - P)^7$, and that is at least $(1 - \bar{p})^7$: the function $g(q) = (1 - q)^7$ is convex on $0 \le q \le 1$, so it lies on or above its tangent line at $\bar{p}$, $g(q) \ge g(\bar{p}) + g'(\bar{p})(q - \bar{p})$, and taking expected values removes the last term. The complete answer is that $X$ is binomial only if the daily probability is constant and the days are independent, that neither is plausible here, and that daily records, compared with the binomial as the three readings were, would settle it.
 
 **Problem 4 (twenty-five adults from one survey location).** *A study chooses one of the 30 NHANES survey locations of this article at random and draws 25 adults from it, with replacement. Find the mean and standard deviation of the number who are obese, the design effect, and the size of a simple random sample that would give a proportion of the same precision.*
 

@@ -60,7 +60,7 @@ The script compared $\text{Bin}(n, 0.7/n)$ with $\text{Poisson}(0.7)$ for severa
 | 1,000 | 0.0007 | 0.4965 | 0.3478 | 0.1217 | 0.0284 | 0.0002 |
 | Poisson | | 0.4966 | 0.3476 | 0.1217 | 0.0284 | |
 
-The distance falls roughly in proportion to $p$; in this table it is a little below $np^2/2$ in every row. That is an observation about these four rows. The general fact is a theorem of Le Cam (1960), cited here and not proved: for every $n$ and $p$, the total variation distance between $\text{Bin}(n, p)$ and $\text{Poisson}(np)$ is at most $np^2$, which is $\lambda p$. So what matters for the approximation is that $p$ be small, not that $n$ be huge. A count of events among 20 people, each with a 3.5% chance, is already close to Poisson. This is the regime where the normal approximation to the binomial does worst, as [[normal-approximation-to-the-binomial|The Normal Approximation to the Binomial]] shows, and the Poisson takes over.
+The distance falls roughly in proportion to $p$; in this table it is between 72% and 79% of $np^2/2$ in every row. That is an observation about these four rows. The general fact is a theorem of Le Cam (1960, Theorem 1 and Proposition 1, pp. 1183–1184), cited here and not proved. Le Cam treats independent trials with any probabilities $p_i$ and bounds the sum of the absolute differences by $2\sum p_i^2$, so the total variation distance as defined here is at most $\sum p_i^2$. For $\text{Bin}(n, p)$ against $\text{Poisson}(np)$ that is $np^2$, which is $\lambda p$. So what matters for the approximation is that $p$ be small, not that $n$ be huge. A count of events among 20 people, each with a 3.5% chance, is already close to Poisson. This is the regime where the normal approximation to the binomial does worst, as [[normal-approximation-to-the-binomial|The Normal Approximation to the Binomial]] shows, and the Poisson takes over.
 
 ## Mean and variance
 
@@ -138,11 +138,17 @@ That argument is the idea, not a proof, because it treats the approximations in 
 
 $$P_0(t + h) = P_0(t)\,\big(1 - \lambda h + o(h)\big), \qquad \text{so} \qquad \frac{P_0(t + h) - P_0(t)}{h} = -\lambda P_0(t) + \frac{o(h)}{h}.$$
 
-Letting $h \to 0$ gives $P_0'(t) = -\lambda P_0(t)$. (This computes the derivative from the right. Writing the same equation for the intervals $[0, t - h]$ and $(t - h, t]$ gives $P_0(t) = P_0(t - h)(1 - \lambda h + o(h))$, and the derivative from the left is the same.) With $P_0(0) = 1$, the solution is $P_0(t) = e^{-\lambda t}$.
+Letting $h \to 0$ gives $P_0'(t) = -\lambda P_0(t)$, as a derivative from the right; the derivative from the left is treated below, for every $k$ at once. The starting value is $P_0(0) = 1$: by the second and third assumptions the probability of any event in an interval of length $h$ is $\lambda h + o(h)$, which tends to 0, so with probability 1 no event occurs at the single instant 0. The equation has only one solution with that starting value. Indeed $(e^{\lambda t}P_0(t))' = e^{\lambda t}(P_0' + \lambda P_0) = 0$, so $e^{\lambda t}P_0(t)$ is constant, equal to its value 1 at $t = 0$, and $P_0(t) = e^{-\lambda t}$.
 
 *$k$ events, $k \ge 1$.* There are $k$ events in $[0, t + h]$ in one of three ways: $k$ in $[0, t]$ and none after, $k - 1$ and then exactly one, or fewer than $k - 1$ and then two or more. The last has probability $o(h)$. So
 
 $$P_k(t + h) = P_k(t)\,(1 - \lambda h) + P_{k-1}(t)\,\lambda h + o(h), \qquad \text{and} \qquad P_k'(t) = -\lambda P_k(t) + \lambda P_{k-1}(t).$$
+
+(The products of $P_k(t)$ or $P_{k-1}(t)$ with $o(h)$ are themselves $o(h)$, since probabilities are at most 1.) Both displays compute derivatives from the right. For the left, write the same decomposition for the intervals $[0, t - h]$ and $(t - h, t]$:
+
+$$P_k(t) = P_k(t - h)\,(1 - \lambda h) + P_{k-1}(t - h)\,\lambda h + o(h),$$
+
+without the second term when $k = 0$. This shows first that $P_k(t) - P_k(t - h) \to 0$ as $h \to 0$, so each $P_k$ is continuous. Then, dividing $P_k(t) - P_k(t - h) = -\lambda h\,P_k(t - h) + \lambda h\,P_{k-1}(t - h) + o(h)$ by $h$ and letting $h \to 0$, continuity gives the same value, $-\lambda P_k(t) + \lambda P_{k-1}(t)$, for the derivative from the left. So the equations hold as ordinary derivatives.
 
 To solve these equations, put $Q_k(t) = e^{\lambda t}P_k(t)$. Then $Q_k' = e^{\lambda t}(P_k' + \lambda P_k) = \lambda Q_{k-1}$, with $Q_0(t) = 1$ and $Q_k(0) = P_k(0) = 0$ for $k \ge 1$. If $Q_{k-1}(t) = (\lambda t)^{k-1}/(k-1)!$, then integrating $Q_k' = \lambda(\lambda t)^{k-1}/(k - 1)!$ from 0 gives $Q_k(t) = (\lambda t)^k/k!$. By induction that holds for every $k$, and $P_k(t) = e^{-\lambda t}(\lambda t)^k/k!$. $\square$
 
@@ -174,7 +180,7 @@ The script simulated a Poisson process at rate 2 per unit time over 100,000 time
 - The mean gap between events had median 0.4998, against $1/\lambda = 0.5$.
 - The share of unit intervals with no event had median 0.1349, against $e^{-2} = 0.1353$.
 
-The second assumption, a constant rate, is the one that real data most often violate. Telephone calls, hospital admissions and deaths all have a daily, weekly or seasonal rhythm. A process whose rate changes over time in a known way is still Poisson in each interval, with mean equal to the integral of the rate over the interval. The formal derivation above shows it. With a rate $\lambda(t)$ the equations become $P_0' = -\lambda(t)P_0$ and $P_k' = -\lambda(t)P_k + \lambda(t)P_{k-1}$. Write $m(t) = \int_0^t \lambda(s)\,ds$, so that $m' = \lambda$. The functions $P_k(t) = e^{-m(t)}m(t)^k/k!$ satisfy the equations, as differentiating them shows:
+The second assumption, a constant rate, is the one that real data most often violate. Telephone calls, hospital admissions and deaths all have a daily, weekly or seasonal rhythm. A process whose rate changes over time in a known way is still Poisson in each interval, with mean equal to the integral of the rate over the interval. The formal derivation above shows it. Replace the second assumption by: the probability of exactly one event in $(t, t + h]$ is $\lambda(t)h + o(h)$, with $\lambda$ a continuous function. With a rate $\lambda(t)$ the equations become $P_0' = -\lambda(t)P_0$ and $P_k' = -\lambda(t)P_k + \lambda(t)P_{k-1}$. Write $m(t) = \int_0^t \lambda(s)\,ds$, so that $m' = \lambda$. The functions $P_k(t) = e^{-m(t)}m(t)^k/k!$ satisfy the equations, as differentiating them shows:
 
 $$P_k'(t) = -\lambda(t)\,e^{-m(t)}\frac{m(t)^k}{k!} + e^{-m(t)}\,\lambda(t)\,\frac{m(t)^{k-1}}{(k-1)!} = -\lambda(t)P_k(t) + \lambda(t)P_{k-1}(t).$$
 
@@ -226,7 +232,7 @@ For true Poisson samples it is distributed approximately as chi-square with $n -
 - Values far above $n - 1$ indicate more variation than the Poisson allows (**overdispersion**).
 - Values far below it indicate less (**underdispersion**), as in a binomial with a large $p$ or counts more regular than chance.
 
-For the ten corps, $\chi^2 = 199.31$ on 199 degrees of freedom, with an upper-tail $p$-value of 0.48: no evidence against the Poisson. For all fourteen, $\chi^2 = 304.00$ on 279 degrees of freedom, $p = 0.15$. The excess variation is visible but not, with 280 small counts, statistically clear.
+For the ten corps, $\chi^2 = 199.31$ on 199 degrees of freedom, with an upper-tail $p$-value of 0.48: no evidence against the Poisson. For all fourteen, $\chi^2 = 304.00$ on 279 degrees of freedom, $p = 0.15$. The excess variation is visible but not, with 280 small counts, statistically clear. With counts this small the chi-square distribution is only an approximation. The script therefore also simulated the statistic given the total number of deaths, with each death equally likely to fall in any corps-year (20,000 tables for each of 30 seeds). The share of tables with a statistic at least as large as the observed one had median 0.50 for the ten corps and 0.16 for the fourteen, against 0.48 and 0.15 from the chi-square distribution. The conclusions are the same.
 
 Does the chi-square approximation hold for the larger counts used next? The script drew 2,000 samples of 313 independent Poisson counts with mean 122.67, for each of 30 seeds. The test at the 5% level rejected in a share of samples with median 0.0495 (interquartile range 0.0475 to 0.0534), as it should.
 
@@ -290,6 +296,16 @@ Methods that assume Poisson variance understate standard errors, and the confide
 
 The best known distribution of the third kind is the **negative binomial**. It is the distribution of a Poisson count whose mean varies according to a gamma distribution with shape $k$. Its variance is $\mu + \mu^2/k$, a special case of the formula above with $\operatorname{Var}(\Lambda) = \mu^2/k$. That is the variance of a gamma distribution with shape $k$ and mean $\mu$. Its density is proportional to $x^{k-1}e^{-x/\theta}$ on $x > 0$, with scale $\theta = \mu/k$ and normalizing constant $\Gamma(k)\theta^k$, where $\Gamma(k) = \int_0^\infty u^{k-1}e^{-u}\,du$ is the gamma function. Substituting $u = x/\theta$ gives $E[\Lambda^r] = \theta^r\,\Gamma(k + r)/\Gamma(k)$, and $\Gamma(k + 1) = k\Gamma(k)$ by integration by parts. So $E[\Lambda] = k\theta = \mu$, $E[\Lambda^2] = k(k + 1)\theta^2$, and $\operatorname{Var}(\Lambda) = k\theta^2 = \mu^2/k$.
 
+Mixing the Poisson probabilities over this density gives the distribution itself:
+
+$$P(X = x) = \int_0^\infty \frac{e^{-\lambda}\lambda^x}{x!}\cdot\frac{\lambda^{k-1}e^{-\lambda/\theta}}{\Gamma(k)\theta^k}\,d\lambda = \frac{1}{x!\,\Gamma(k)\theta^k}\int_0^\infty \lambda^{x+k-1}e^{-\lambda(1 + 1/\theta)}\,d\lambda.$$
+
+The substitution $u = \lambda(1 + 1/\theta)$ turns the last integral into $\Gamma(x + k)\,\big(\theta/(1 + \theta)\big)^{x+k}$, and so
+
+$$P(X = x) = \frac{\Gamma(x + k)}{x!\,\Gamma(k)}\Big(\frac{1}{1 + \theta}\Big)^{k}\Big(\frac{\theta}{1 + \theta}\Big)^{x}, \qquad x = 0, 1, 2, \ldots$$
+
+This is the pmf of the negative binomial distribution with shape $k$ and mean $k\theta = \mu$. The script confirms the formula against numerical integration and against the library's negative binomial.
+
 **Example (a common misstatement).** "Overdispersion means the events are not independent." Dependence between events is one cause. A rate that varies, with the events still independent given the rate, is another, and it is the one the weekly deaths show: each week's deaths can be independent of one another while the weekly rate rises every winter.
 
 The script checked this by simulation. It drew a gamma rate with shape 2 and mean 10 and then a Poisson count with that rate, 200,000 times for each of 30 seeds. The variance had median 60.07, against $10 + 100/2 = 60$. The probability of exactly 5 events had median 0.0669, against 0.0670 from the negative binomial and 0.0378 from the Poisson with the same mean. For Iowa's all-cause deaths, $k = \mu^2/\operatorname{Var}(\Lambda) = 200.2$.
@@ -298,7 +314,17 @@ The information retrieval wiki's [[two-poisson-model|2-Poisson Model]] meets the
 
 ## The normal approximation
 
-For large $\lambda$, the Poisson distribution is close to normal with mean $\lambda$ and standard deviation $\sqrt{\lambda}$. The reason, for a whole number $\lambda = n$: by the result on sums, a $\text{Poisson}(n)$ count has the distribution of a sum of $n$ independent $\text{Poisson}(1)$ counts, each with mean 1 and variance 1. [[central-limit-theorem|The central limit theorem]] applies to that sum, so the distribution function of $(X - n)/\sqrt{n}$ approaches the standard normal one as $n$ grows. The skewness $1/\sqrt{\lambda}$ measures how far from normal the count still is. A common rule of thumb uses the approximation for $\lambda$ above about 10. It is accurate in the center of the distribution, but the table below shows that it leaves the two tails unequal well beyond $\lambda = 10$.
+For large $\lambda$, the Poisson distribution is close to normal with mean $\lambda$ and standard deviation $\sqrt{\lambda}$. The reason, for a whole number $\lambda = n$: by the result on sums, a $\text{Poisson}(n)$ count has the distribution of a sum of $n$ independent $\text{Poisson}(1)$ counts, each with mean 1 and variance 1. [[central-limit-theorem|The central limit theorem]] applies to that sum, so the distribution function of $(X - n)/\sqrt{n}$ approaches the standard normal one as $n$ grows.
+
+For $\lambda$ that is not a whole number, write $\lambda = n + r$ with $n$ a whole number and $0 \le r < 1$. By the result on sums, the count has the distribution of $X_n + R$, a $\text{Poisson}(n)$ count plus an independent $\text{Poisson}(r)$ count. Then
+
+$$\frac{X - \lambda}{\sqrt{\lambda}} = \sqrt{\frac{n}{\lambda}}\cdot\frac{X_n - n}{\sqrt{n}} + \frac{R - r}{\sqrt{\lambda}}.$$
+
+As $\lambda$ grows, the factor $\sqrt{n/\lambda}$ tends to 1. The last term converges in probability to 0, since by Chebyshev's inequality $P(\lvert R - r\rvert \ge \varepsilon\sqrt{\lambda}) \le r/(\varepsilon^2\lambda) \le 1/(\varepsilon^2\lambda)$. A factor that tends to 1 and an added term that tends to 0 in probability do not change a limit in distribution. That is Slutsky's theorem, which [[central-limit-theorem|The Central Limit Theorem]] states, proves for a factor and cites for an added term. So the normal limit holds for every large $\lambda$, with that one step resting on the cited theorem.
+
+The skewness $1/\sqrt{\lambda}$ measures how far from normal the count still is.
+
+**Example (a common misstatement).** "For $\lambda$ above about 10, a Poisson count is $N(\lambda, \sqrt{\lambda})$." Two things in the sentence need care. First, the notation: here the second argument is the standard deviation, $\sqrt{\lambda}$, while other sources write $N(\lambda, \lambda)$ with the variance; both describe the same curve, so it pays to see which convention a formula uses. Second, the threshold: the approximation is accurate in the center of the distribution, but the table below shows that it leaves the two tails unequal well beyond $\lambda = 10$.
 
 **Example (which tail the normal approximation underestimates).** In every row of the table below, the normal approximation underestimates the upper tail of the Poisson count and overestimates the lower. That is the direction its right skew suggests, since the normal curve is symmetric. The script compared exact tail probabilities two standard deviations from the mean with the continuity-corrected normal approximation:
 
@@ -308,7 +334,7 @@ For large $\lambda$, the Poisson distribution is close to normal with mean $\lam
 | 25 | $X \le 15$ | 0.0223 | 0.0287 | $X \ge 35$ | 0.0338 | 0.0287 |
 | 122.67 | $X \le 100$ | 0.0201 | 0.0227 | $X \ge 145$ | 0.0267 | 0.0244 |
 
-The normal curve, being symmetric, puts equal probability in both tails. The Poisson puts more in the upper tail at every $\lambda$; even at $\lambda = 122.67$ the two tails differ by a third. This is why the exact Poisson limits of [[rates-in-public-health|Rates in Public Health]], built from the gamma distribution, are preferred for counts below about 100, and they are what NCHS uses.
+The normal curve, being symmetric, puts equal probability in both tails. The Poisson puts more in the upper tail at every $\lambda$; even at $\lambda = 122.67$ the two tails differ by a third. This is why the exact Poisson limits of [[rates-in-public-health|Rates in Public Health]], built from the gamma distribution, are preferred for counts below about 100, and they are what NCHS uses, as that article documents from the NCHS report it cites.
 
 ## Worked problems
 
@@ -362,7 +388,7 @@ The answer is lower than in (a) because one third of the 90 minutes has passed w
 
 **Problem 4 (the varying rate behind California's deaths).** *California averaged 5,027.7 deaths a week from all causes, with a ratio of variance to mean of 35.58. Find the variance and the coefficient of variation of the underlying weekly rate, the shape $k$ of the negative binomial with the same mean and variance, and the ratio California would have with Iowa's coefficient of variation.*
 
-*Solution.* The variance of the counts is $35.58 \times 5{,}027.7 = 178{,}879$ (all values computed before rounding). By the formula $\operatorname{Var}(X) = \mu + \operatorname{Var}(\Lambda)$,
+*Solution.* The variance of the counts is 178,879, the mean 5,027.7 times the unrounded ratio 35.578 (all values are computed before rounding). By the formula $\operatorname{Var}(X) = \mu + \operatorname{Var}(\Lambda)$,
 
 $$\operatorname{Var}(\Lambda) = 178{,}879 - 5{,}028 = 173{,}851,$$
 
