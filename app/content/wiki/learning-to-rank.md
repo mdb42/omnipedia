@@ -96,11 +96,11 @@ A misordered pair near the top of the current ranking now pushes much harder tha
 
 ## Listwise learning
 
-The listwise approach defines the loss on the whole candidate list. **ListNet** (Cao et al., 2007) turns a list of scores into a probability distribution over which document is ranked first, the **top one probability**:
+The listwise approach defines the loss on the whole candidate list. **ListNet** (Cao et al., 2007) turns a list of scores into a probability distribution over which document is ranked first. The paper's technical report (MSR-TR-2007-40) calls it the **top one probability**; the conference version defines a top $k$ probability and uses $k = 1$:
 
 $$P_s(j) = \frac{e^{s_j}}{\sum_{k} e^{s_k}}.$$
 
-The judged relevance labels $y_j$ are turned into a distribution $P_y(j)$ the same way, and the loss is the cross entropy between them, $-\sum_j P_y(j) \log P_s(j)$. A model whose scores put the most probability on the most relevant documents has a low loss. Cao et al. reported that ListNet outperformed three pairwise methods, Ranking SVM, RankBoost and RankNet, on three retrieval datasets.
+The judged relevance labels $y_j$ are turned into a distribution $P_y(j)$ the same way, and the loss is the cross entropy between them, $-\sum_j P_y(j) \log P_s(j)$. A model whose scores put the most probability on the most relevant documents has a low loss. Cao et al. compared ListNet with three pairwise methods, Ranking SVM, RankBoost and RankNet, on three retrieval datasets. It outperformed RankNet and RankBoost on all three. Ranking SVM could be run on only two of them: ListNet beat it on every measure on one and on most measures on the other.
 
 ## An experiment on Cranfield
 
@@ -187,7 +187,7 @@ The textbook places the ideas in history. Learned ranking was pioneered in the l
 
 ### Neural re-rankers
 
-The same two-stage design now often ends in a neural network that reads the query and the document text together. Nogueira and Cho (2019) fine-tuned the pretrained language model BERT to judge whether a passage answers a query, and used it to re-rank the passages BM25 retrieved. It substantially outperformed previous methods on passage ranking benchmarks. Their model was trained pointwise, as a binary classifier of relevance with a cross-entropy loss, which is a reminder that the simplest formulation of learning to rank remains useful when the model is powerful enough to learn its own features.
+The same two-stage design now often ends in a neural network that reads the query and the document text together. Nogueira and Cho (2019) fine-tuned the pretrained language model BERT to estimate how relevant a passage is to a query, and used it to re-rank the passages BM25 retrieved. It outperformed previous methods by a large margin on two passage ranking benchmarks, MS MARCO and TREC-CAR. Their model was trained pointwise, as a binary classifier of relevance with a cross-entropy loss, which is a reminder that the simplest formulation of learning to rank remains useful when the model is powerful enough to learn its own features.
 
 ## What we have learned
 
