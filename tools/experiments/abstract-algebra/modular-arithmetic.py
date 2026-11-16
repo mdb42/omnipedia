@@ -104,3 +104,42 @@ e = 1001
 print('  1001 in binary:', bin(e), '; bits:', e.bit_length(), '; ones:', bin(e).count('1'),
       '; squarings', e.bit_length() - 1, ', further products', bin(e).count('1') - 1)
 print('  65536 * 65536 ->', u(65536 * 65536).value, '; 2^31 * 2 ->', u(2 ** 31 * 2).value)
+
+print('\n== Worked problems (reference pass, Nov 2026)')
+# Problem 1: Z_4
+classes4 = {r: [x for x in range(-8, 12) if x % 4 == r] for r in range(4)}
+for r, xs in classes4.items():
+    print(f'  [{r}] in Z_4 contains', xs)
+assert len(classes4) == 4 and sorted(x for xs in classes4.values() for x in xs) == list(range(-8, 12))
+assert classes4[0] == [-8, -4, 0, 4, 8] and classes4[1] == [-7, -3, 1, 5, 9]
+assert classes4[2] == [-6, -2, 2, 6, 10] and classes4[3] == [-5, -1, 3, 7, 11]
+assert 4 % 4 == 0 and -1 % 4 == 3
+# Problem 2: smallest positive representative of [33] in Z_7
+assert 33 == 7 * 4 + 5 and min(x for x in range(1, 200) if (x - 33) % 7 == 0) == 5 and 5 - 7 == -2
+print('  33 = 7*4 + 5; smallest positive representative of [33] in Z_7:', min(x for x in range(1, 200) if (x - 33) % 7 == 0))
+for n in range(1, 30):
+    for a in range(-60, 61):
+        r = a % n
+        assert min(x for x in range(1, 2 * n + 1) if (x - a) % n == 0) == (r if r > 0 else n)
+print('  smallest positive representative of [a] in Z_n is r if r > 0 and n if r = 0, checked n < 30: True')
+# Proof steps written out in the pass
+c3_6 = {x for x in range(-120, 121) if x % 6 == 3}
+assert c3_6 == {x for x in range(-120, 121) if x % 12 in (3, 9)} and 9 % 12 != 3
+assert 3 * 334 == 1002 and 1002 % 1001 == 1 and pow(3, 32, 1001) == pow(3, 2, 1001) == 9
+assert pow(3, 32, 1001) * 334 ** 2 % 1001 == pow(3, 30, 1001) == 1 and pow(3, 90, 1001) == 1
+assert pow(3, 100, 1001) == pow(3, 10, 1001) == 991
+assert all(a * 2 ** 31 % 2 ** 32 == 0 for a in range(2, 5000, 2)) and 2 ** 31 % 2 ** 32 != 0
+
+
+def square_and_multiply_count(k):
+    L = k.bit_length()
+    return (L - 1) + (bin(k).count('1') - 1)
+
+
+assert square_and_multiply_count(100) == 8 and square_and_multiply_count(1001) == 15 and bin(1001) == '0b1111101001'
+import math as _math
+assert all(square_and_multiply_count(k) <= 2 * (k.bit_length() - 1) <= 2 * _math.log2(k) + 1e-9 for k in range(1, 5000))
+assert 10 ** 3 < 2 ** 10 and 10 ** 300 < 2 ** 1000 and square_and_multiply_count(10 ** 300 - 1) < 2000
+print('  [3]_6 = [3]_12 u [9]_12; 3*334 = 1 in Z_1001 and 3^30 = 1; even classes are zero divisors mod 2^32: True')
+print('  multiplications for exponent 100, 1001:', square_and_multiply_count(100), square_and_multiply_count(1001),
+      '; at most 2(L - 1) <= 2 log2 k for k < 5000: True; for 10^300 - 1:', square_and_multiply_count(10 ** 300 - 1))

@@ -9,11 +9,11 @@ Divide $a(x) = x^4 + 2x^3 - x + 3$ by $b(x) = 2x^2 + x - 1$, with rational coeff
 
 $$x^4 + 2x^3 - x + 3 = (2x^2 + x - 1)\Big(\tfrac{1}{2}x^2 + \tfrac{3}{4}x - \tfrac{1}{8}\Big) + \Big({-\tfrac{1}{8}}x + \tfrac{23}{8}\Big).$$
 
-The remainder has degree 1, less than the degree 2 of the divisor, just as the remainder in $100 = 12 \cdot 8 + 4$ is less than 12. The denominators 2, 4 and 8 appear because every step divides by the leading coefficient 2 of $b(x)$. With integer coefficients that division is impossible, and so is this division with remainder: no quotient in $\mathbb{Z}[x]$ can even produce the leading term $x^4$, since $2c = 1$ has no integer solution $c$. So when does division with a smaller remainder work, and how much of the arithmetic of the integers comes with it?
+The remainder has degree 1, less than the degree 2 of the divisor, just as the remainder in $100 = 12 \cdot 8 + 4$ is less than 12. The denominators 2, 4 and 8 appear because every step divides by the leading coefficient 2 of $b(x)$. With integer coefficients that division is impossible, and so is this division with remainder: no quotient in $\mathbb{Z}[x]$ can even produce the leading term $x^4$, since $2c = 1$ has no integer solution $c$. This article settles when division with a smaller remainder works, and how much of the arithmetic of the integers comes with it.
 
 The **division algorithm** for polynomials says that over a field, division with remainder always works and has a unique answer. The rest of the article builds on it, as [[division-algorithm|the division algorithm]] and [[divisibility-and-the-euclidean-algorithm|divisibility and the Euclidean algorithm]] did for the integers 1729 and 1001. The proofs follow the integer proofs in order, with degree in place of size.
 
-First we prove the theorem, which long division runs as a procedure. Then the Euclidean algorithm finds the gcd of the unit's running pair of quartics, and run backwards it gives Bezout's identity and cancellation. Finally we ask whether the gcd depends on the field. The article assumes [[polynomial-rings|Polynomial Rings]], especially the degree of a product. It is the second of [[polynomial-arithmetic|Polynomial Arithmetic]] in the MTH 532 notes, and it covers Theorem 4.6 of §4.1 and all of §4.2 of the course text (Hungerford, 2014).
+First we prove the theorem, which long division runs as a procedure. Then the Euclidean algorithm finds the gcd of the unit's running pair of quartics, and run backwards it gives Bezout's identity and cancellation. Finally we show that the gcd does not change when the field is enlarged, although it can change modulo a prime. The article assumes [[polynomial-rings|Polynomial Rings]], especially the degree of a product. It is the second of [[polynomial-arithmetic|Polynomial Arithmetic]] in the MTH 532 notes, and it covers Theorem 4.6 of §4.1 and all of §4.2 of the course text (Hungerford, 2014).
 
 ## The theorem
 
@@ -41,9 +41,9 @@ Here is the plan of the proof. Among the candidate remainders $a - bk$, take one
 
 $$S = \{\, a(x) - b(x)k(x) : k(x) \in R[x] \,\}.$$
 
-If $S$ contains the zero polynomial, say $a - bk = 0$, then $q = k$ and $r = 0$ work. Otherwise every element of $S$ is nonzero and has a degree. The degrees form a nonempty set of nonnegative integers, which by the [[division-algorithm|well-ordering principle]] has a least element. Choose $q(x)$ so that $r(x) = a(x) - b(x)q(x)$ has this least degree, $s$.
+If $S$ contains the zero polynomial, say $a - bk = 0$, then $q = k$ and $r = 0$ work. Otherwise every element of $S$ is nonzero and has a degree. The set $S$ is not empty, since it contains $a - b \cdot 0 = a$. So the degrees form a nonempty set of nonnegative integers, which by the [[division-algorithm|well-ordering principle]] has a least element. Choose $q(x)$ so that $r(x) = a(x) - b(x)q(x)$ has this least degree, $s$.
 
-Suppose, for contradiction, that $s \ge n$. Let $c$ be the leading coefficient of $r(x)$, and let $t(x) = cu^{-1}x^{s - n}$, a polynomial because $s - n \ge 0$. The product $b(x)t(x)$ has degree $n + (s - n) = s$ and leading coefficient $u \cdot cu^{-1} = c$. So $r(x)$ and $b(x)t(x)$ have the same degree and the same leading coefficient, and their difference
+Suppose, for contradiction, that $s \ge n$. Let $c$ be the leading coefficient of $r(x)$, and let $t(x) = cu^{-1}x^{s - n}$, a polynomial because $s - n \ge 0$. It is nonzero: $c \neq 0$, and $cu^{-1} = 0$ would give $c = (cu^{-1})u = 0$. By the lemma, the product $b(x)t(x)$ has degree $n + (s - n) = s$, and its leading coefficient is $u \cdot cu^{-1} = c$. So $r(x)$ and $b(x)t(x)$ have the same degree and the same leading coefficient, and their difference
 
 $$r(x) - b(x)t(x) = a(x) - b(x)\big(q(x) + t(x)\big)$$
 
@@ -69,7 +69,7 @@ The same thing happened in the opening division of $a(x)$ by $2x^2 + x - 1$. Ove
 
 $$8\,a(x) = (2x^2 + x - 1)(4x^2 + 6x - 1) + (-x + 23),$$
 
-an identity in $\mathbb{Z}[x]$ (script). For odd $n$, 2 and $8 = 2^3$ are units of $\mathbb{Z}_n$. Reading the identity modulo $n$, which [[congruence-modulo-n|congruence arithmetic]] allows, and multiplying by the inverse of 8 gives $a = bq + r$ in $\mathbb{Z}_n[x]$ with $q = 8^{-1}(4x^2 + 6x - 1)$ and $r = 8^{-1}(-x + 23)$, a remainder of degree 1. By uniqueness, that is the division in $\mathbb{Z}_n[x]$, whether $\mathbb{Z}_n$ is a field, like $\mathbb{Z}_7$, or not, like $\mathbb{Z}_{15}$. The division needs an inverse for the leading coefficient 2, and nothing else.
+an identity in $\mathbb{Z}[x]$ (script). For odd $n > 1$, 2 and $8 = 2^3$ are units of $\mathbb{Z}_n$. Reading the identity modulo $n$, which [[congruence-modulo-n|congruence arithmetic]] allows, and multiplying by the inverse of 8 gives $a = bq + r$ in $\mathbb{Z}_n[x]$ with $q = 8^{-1}(4x^2 + 6x - 1)$ and $r = 8^{-1}(-x + 23)$, a remainder of degree 1. By uniqueness, that is the division in $\mathbb{Z}_n[x]$, whether $\mathbb{Z}_n$ is a field, like $\mathbb{Z}_7$, or not, like $\mathbb{Z}_{15}$. The division needs an inverse for the leading coefficient 2, and nothing else.
 
 ## Long division is the proof as a procedure
 
@@ -84,9 +84,7 @@ The existence proof hides a procedure, as it did for integers, and here the proc
 
 Each step lowers the degree of the remainder by at least one, so the procedure stops after at most $\deg a - \deg b + 1$ steps, three here. The count depends only on degrees, never on the size of the coefficients. This is the polynomial version of school long division handling one digit of the quotient at a time.
 
-**Check your understanding.** Dividing the same $a(x)$ by the monic $x^2 + x - 1$ gave the quotient $x^2 + x$ and remainder 3. How many steps did long division take, and why not three?
-
-Two. The first step leaves $x^3 + x^2 - x + 3$. The second subtracts $x(x^2 + x - 1)$ and leaves 3, so the degree falls from 3 straight to 0. The bound is reached only when each step lowers the degree by exactly one; a step that cancels more skips a quotient term, here the constant term of $x^2 + x$, which is 0.
+**Example (fewer steps than the bound).** Dividing the same $a(x)$ by the monic $x^2 + x - 1$, which gave the quotient $x^2 + x$ and remainder 3, takes two steps of long division, not three. The first step subtracts $x^2(x^2 + x - 1)$ and leaves $x^3 + x^2 - x + 3$. The second subtracts $x(x^2 + x - 1)$ and leaves 3, so the degree falls from 3 straight to 0. The bound is reached only when each step lowers the degree by exactly one; a step that cancels more skips a quotient term, here the constant term of $x^2 + x$, which is 0.
 
 Uniqueness says that no other quotient gives a remainder of degree less than 2. The script tries two nearby ones. With $q(x) + 1$ the "remainder" $a - b(q + 1)$ is $-2x^2 - \tfrac{9}{8}x + \tfrac{31}{8}$, of degree 2, and with $q(x) - x$ it is $2x^3 + x^2 - \tfrac{9}{8}x + \tfrac{23}{8}$, of degree 3. Changing the quotient by a nonzero $k(x)$ changes the remainder by $b(x)k(x)$, which has degree at least 2 and so cannot be absorbed.
 
@@ -159,6 +157,8 @@ Here is the plan of the proof. Falling degrees make the algorithm stop, and Eucl
 
 (1) A divisor of $r_n$ has degree at most $\deg r_n$, by law (2), and the monic associate $d = r_n / \mathrm{lc}(r_n)$ is a divisor of that degree, where $\mathrm{lc}$ denotes the leading coefficient. So the largest degree of a common divisor is $\deg r_n$. If $e$ is any monic common divisor of that degree, then $r_n = ek$ with $\deg k = 0$, so $k$ is a nonzero constant and $e$ is an associate of $r_n$. A family of associates contains exactly one monic member, so $e = d$. (2) Every common divisor divides $r_n$, hence divides its associate $d$, by law (1). $\blacksquare$
 
+The theorem assumes $b(x) \neq 0$. When $b(x) = 0$, and so $a(x) \neq 0$, no division is needed. Every nonzero polynomial divides 0, so the common divisors of $a$ and 0 are the divisors of $a$. Parts (1) and (2) of the proof used only that the common divisors are the divisors of $r_n$, so they hold with $a$ in place of $r_n$: the greatest common divisor is unique, it is $a$ divided by its leading coefficient, and every common divisor divides it.
+
 **Corollary.** A monic polynomial $d(x)$ is the greatest common divisor of $a(x)$ and $b(x)$ if and only if $d(x)$ divides both and every common divisor of $a(x)$ and $b(x)$ divides $d(x)$.
 
 *Proof.* The greatest common divisor has both properties, by the theorem. Conversely, if $d$ has them, then $d \mid \gcd(a, b)$ because $d$ is a common divisor, and $\gcd(a, b) \mid d$ because the gcd is a common divisor. By law (5), the two monic polynomials are equal. $\blacksquare$
@@ -189,9 +189,7 @@ The answer can be checked against factorizations, as $91 = 7 \cdot 13$ was check
 
 The bound of $\deg b + 1$ divisions is often reached, because each division usually lowers the degree by exactly one. Among all $81 \times 27 = 2187$ pairs of a monic quartic and a monic cubic in $\mathbb{Z}_3[x]$, the script finds that 648 need the full four divisions, 972 need three, 486 need two and 81 need one. There is no polynomial counterpart of Lamé's theorem to prove: the degree argument already gives a bound in terms of the size of the input, since the degree is the length of the polynomial.
 
-**Check your understanding.** The first division gave the remainder $f - g = x^3 + x^2 + x$, which both $x$ and $x^2 + x + 1$ divide. Does law (4) then say that $x$ divides $f$?
-
-It does not. Law (4) runs in one direction only, just as 10 divides $1729 + 1001$ without dividing either. Here $x$ divides a polynomial exactly when its constant term is 0, and the constant term of $f$ is $-2$. Euclid's step guarantees only that a common divisor of $f$ and $g$, such as $x^2 + x + 1$, divides every remainder.
+**Example (law (4) runs one way).** The first division gave the remainder $f - g = x^3 + x^2 + x$, which both $x$ and $x^2 + x + 1$ divide, but $x$ does not divide $f$. Law (4) runs in one direction only, just as 10 divides $1729 + 1001 = 2730$ without dividing either. Here $x$ divides a polynomial exactly when its constant term is 0. A product $x\,k(x)$ is $k(x)$ with its coefficients shifted one place, so its constant term is 0, and a polynomial $a_1 x + a_2 x^2 + \cdots + a_n x^n$ with constant term 0 is $x(a_1 + a_2 x + \cdots + a_n x^{n-1})$. The constant term of $f$ is $-2$. Euclid's step guarantees only that a common divisor of $f$ and $g$, such as $x^2 + x + 1$, divides every remainder.
 
 ## Bezout's identity
 
@@ -209,7 +207,7 @@ $$d(x) = a(x)u(x) + b(x)v(x).$$
 
 The idea of the proof is that each division forms the next remainder as a combination of the previous two, so every remainder is a combination of $a$ and $b$.
 
-*Proof.* If $b = 0$, then $a \neq 0$, the common divisors of $a$ and 0 are the divisors of $a$, and $d = a \cdot \mathrm{lc}(a)^{-1} + b \cdot 0$. Otherwise run the Euclidean algorithm. We show by induction that each remainder is a combination $r_i = a s_i + b t_i$. For $r_0 = a$ and $r_1 = b$, take $(s_0, t_0) = (1, 0)$ and $(s_1, t_1) = (0, 1)$. If the claim holds for $r_{i-1}$ and $r_i$, then
+*Proof.* If $b = 0$, then $a \neq 0$ and $d$ is $a$ divided by its leading coefficient, as shown after the Euclidean algorithm theorem, so $d = a \cdot \mathrm{lc}(a)^{-1} + b \cdot 0$. Otherwise run the Euclidean algorithm. We show by induction that each remainder is a combination $r_i = a s_i + b t_i$. For $r_0 = a$ and $r_1 = b$, take $(s_0, t_0) = (1, 0)$ and $(s_1, t_1) = (0, 1)$. If the claim holds for $r_{i-1}$ and $r_i$, then
 
 $$r_{i+1} = r_{i-1} - q_i r_i = a\,(s_{i-1} - q_i s_i) + b\,(t_{i-1} - q_i t_i).$$
 
@@ -225,15 +223,13 @@ The recurrences give the **extended Euclidean algorithm**, which computes the co
 | 3 | $-2x^2 - 2x - 2$ | $-x + 1$ | $x$ | $-\tfrac{1}{2}x$ |
 | 4 | $0$ | $-\tfrac{1}{2}x^2 + \tfrac{1}{2}x + 1$ | $\tfrac{1}{2}x^2 - 1$ | |
 
-Row 3, divided by $-2$, is the identity found above. Row 4 says $f s_4 + g t_4 = 0$, and its entries are $-\tfrac{1}{2}$ times $g/d = x^2 - x - 2$ and $\tfrac{1}{2}$ times $f/d = x^2 - 2$. As with integers, the coefficients are not unique: adding $(g/d)\,k$ to $u$ and subtracting $(f/d)\,k$ from $v$, for any polynomial $k$, leaves $fu + gv$ unchanged. With $k = 1$ this gives
+Row 3, divided by $-2$, is the identity found above. Row 4 says $f s_4 + g t_4 = 0$, and its entries are $-\tfrac{1}{2}$ times $g/d = x^2 - x - 2$ and $\tfrac{1}{2}$ times $f/d = x^2 - 2$. As with integers, the coefficients are not unique: adding $(g/d)\,k$ to $u$ and subtracting $(f/d)\,k$ from $v$, for any polynomial $k$, leaves $fu + gv$ unchanged, because the change is $f\,(g/d)\,k - g\,(f/d)\,k = 0$. With $k = 1$ this gives
 
 $$x^2 + x + 1 = \Big(x^2 - \tfrac{1}{2}x - \tfrac{5}{2}\Big) f(x) + \Big({-x^2} - \tfrac{1}{2}x + 2\Big) g(x),$$
 
 which the script confirms. Bezout's identity for polynomials is part of Hungerford's Theorem 4.8 and is Judson's Proposition 17.2.5. Both prove it by taking a combination of smallest degree, as the course text did for integers, and then derive the gcd from it.
 
-**Check your understanding.** Both Bezout pairs above have the denominator 2. Is there a pair $u(x), v(x)$ with integer coefficients that gives $x^2 + x + 1 = f u + g v$?
-
-There is not, and [[polynomial-rings|evaluation]] proves it without searching. Substitute $x = 2$, where $g(2) = 0$. Any such pair satisfies $d(2) = f(2)\,u(2)$, that is, $7 = 14\,u(2)$, so $u(2) = \tfrac{1}{2}$ for every choice of $u$. A polynomial with integer coefficients takes an integer value at 2, so the fractions are forced.
+**Example (the fractions are forced).** Both Bezout pairs above have the denominator 2, and no pair $u(x), v(x)$ with integer coefficients gives $x^2 + x + 1 = f u + g v$. [[polynomial-rings|Evaluation]] proves it without searching. Substitute $x = 2$, where $g(2) = 0$. Any such pair satisfies $d(2) = f(2)\,u(2)$, that is, $7 = 14\,u(2)$, so $u(2) = \tfrac{1}{2}$ for every choice of $u$. A polynomial with integer coefficients takes an integer value at 2, so the fractions are forced.
 
 ## Relatively prime polynomials
 
@@ -241,7 +237,7 @@ For integers, the most useful consequence of Bezout's identity was cancellation,
 
 **Corollary.** $a(x)$ and $b(x)$ are relatively prime if and only if $a(x)u(x) + b(x)v(x) = 1$ for some $u(x), v(x) \in F[x]$.
 
-*Proof.* If the gcd is 1, Bezout's identity gives the combination. Conversely, any common divisor divides the combination 1 by law (4), so it has degree 0; the only monic polynomial of degree 0 is 1. $\blacksquare$
+*Proof.* If the gcd is 1, Bezout's identity gives the combination. Conversely, any common divisor divides the combination 1 by law (4), so it has degree 0 by law (2); the only monic polynomial of degree 0 is 1. $\blacksquare$
 
 For example, $x^2 - 2$ and $g(x)$ are relatively prime, and the extended algorithm gives
 
@@ -255,9 +251,7 @@ The idea of cancellation is to multiply the combination $1 = au + bv$ by $c$. Th
 
 This is Hungerford's Theorem 4.10, and its proof is the integer proof with polynomials in every place. Coprimality is needed. The running example $f$ divides $g(x)(x^2 - 2) = x^6 - 4x^4 - 3x^3 + 2x^2 + 6x + 4$, with quotient $x^2 - x - 2$, but $f$ divides neither $g(x)$ nor $x^2 - 2$. The factors of $f$, namely $x^2 + x + 1$ and $x^2 - 2$, are shared out between the two, as the factors 2 and 5 of 10 were shared between 4 and 15 in $10 \mid 4 \cdot 15$. With $a(x)$ irreducible, the theorem becomes Euclid's lemma for polynomials, the key to [[irreducible-polynomials|unique factorization]].
 
-**Check your understanding.** The combination equal to 1 found above shows that $x^2 - 2$ and $g(x)$ are relatively prime. Can $x^2 - 2$ divide $g(x)^2$? Compare the integer question of whether 19 can divide $1001^2$.
-
-It cannot. If $x^2 - 2$ divided $g(x) \cdot g(x)$, cancellation, with $b = c = g$, would give $x^2 - 2 \mid g(x)$. Then $x^2 - 2$ would be a common divisor of itself and $g$ of degree 2, while their gcd is 1. The script confirms that $g(x)^2$ leaves the remainder $12x + 22$ on division by $x^2 - 2$. In the same way $\gcd(19, 1001) = 1$ keeps 19 from dividing $1001^2$.
+**Example (the square of a coprime polynomial).** The combination equal to 1 found above shows that $x^2 - 2$ and $g(x)$ are relatively prime, and it follows that $x^2 - 2$ does not divide $g(x)^2$, just as 19 does not divide $1001^2$. If $x^2 - 2$ divided $g(x) \cdot g(x)$, cancellation, with $b = c = g$, would give $x^2 - 2 \mid g(x)$. Then $x^2 - 2$ would be a common divisor of itself and $g$ of degree 2, while their gcd is 1. The script confirms that $g(x)^2$ leaves the remainder $12x + 22$ on division by $x^2 - 2$. For the integers, $1001 = 19 \cdot 52 + 13$, so 19 does not divide 1001, and since 19 is prime, $\gcd(19, 1001) = 1$. If 19 divided $1001 \cdot 1001$, the [[divisibility-and-the-euclidean-algorithm|cancellation theorem for integers]] would give $19 \mid 1001$.
 
 ## The gcd and the choice of field
 
@@ -267,9 +261,47 @@ The polynomials $f$ and $g$ have rational coefficients, but they are also polyno
 
 *Proof.* If $b = 0$, both gcds are the monic associate of $a$. Otherwise run the Euclidean algorithm in $F[x]$. Each of its division equations $r_{i-1} = r_i q_i + r_{i+1}$ is also an equation in $K[x]$, with a remainder of smaller degree than the divisor. By the uniqueness half of the division algorithm in $K[x]$, these are the divisions that the Euclidean algorithm performs in $K[x]$. So the algorithm in $K[x]$ produces the same remainders and the same last nonzero remainder, and the two gcds are its monic associate. $\blacksquare$
 
-So $\gcd(f, g) = x^2 + x + 1$ over $\mathbb{R}$ and over $\mathbb{C}$ as well. Over $\mathbb{C}$ it is $(x - \omega)(x - \bar\omega)$, with $\omega = -\tfrac{1}{2} + \tfrac{\sqrt{3}}{2}i$, and over $\mathbb{R}$ the new factors $x \mp \sqrt{2}$ of $f$ do not divide $g$, since $g(\pm\sqrt{2}) \neq 0$ (the [[irreducible-polynomials|factor theorem]] makes this a valid test). Enlarging the field can split the common factor, but it cannot create a new one.
+So $\gcd(f, g) = x^2 + x + 1$ over $\mathbb{R}$ and over $\mathbb{C}$ as well. Over $\mathbb{C}$ it is $(x - \omega)(x - \bar\omega)$, with $\omega = -\tfrac{1}{2} + \tfrac{\sqrt{3}}{2}i$, and over $\mathbb{R}$ the new factors $x \mp \sqrt{2}$ of $f$ do not divide $g$, since $g(\pm\sqrt{2}) = -2 \mp 3\sqrt{2} \neq 0$ (the [[irreducible-polynomials|factor theorem]] makes this a valid test). Enlarging the field can split the common factor, but it cannot create a new one.
 
 Reducing the coefficients modulo a prime is a different operation, because $\mathbb{Z}_p$ does not contain $\mathbb{Q}$, and it can create common factors. Modulo 2, $f$ becomes $x^4 + x^3 + x^2 = x^2(x^2 + x + 1)$ and $g$ becomes $x^4 + x = x(x + 1)(x^2 + x + 1)$, so the gcd in $\mathbb{Z}_2[x]$ is $x^3 + x^2 + x$, of degree 3. Modulo 3, 5, 7, 11 and 13 the script finds the gcd $x^2 + x + 1$ again. The divisions over $\mathbb{Q}$ involved the denominator 2, which has no meaning modulo 2, so the computation over $\mathbb{Q}$ says nothing about $\mathbb{Z}_2$.
+
+## Worked problems
+
+These problems are from the course's assignment on §4.1, §5.1 and §5.2. Each is solved in full from the results of this unit.
+
+**Problem 1.** Find the quotient and remainder when $a(x) = 3x^2 + 2$ is divided by $b(x) = 2x + 3$ in $\mathbb{Z}_5[x]$, and write the equation of the division algorithm for them. Decide whether that equation holds in $\mathbb{Z}[x]$, and whether $a(x)$ can be divided by $b(x)$ with a remainder in $\mathbb{Z}[x]$ at all.
+
+In $\mathbb{Z}_5[x]$ the quotient is $4x + 4$ and the remainder is 0:
+
+$$3x^2 + 2 = (2x + 3)(4x + 4) + 0.$$
+
+The equation is false in $\mathbb{Z}[x]$, and no division with remainder of $a(x)$ by $b(x)$ exists there.
+
+*The division in $\mathbb{Z}_5[x]$.* Since 5 is prime, $\mathbb{Z}_5$ is a [[integral-domains-and-fields|field]], so the division algorithm applies. The leading coefficient 2 of $b(x)$ has the inverse 3, because $2 \cdot 3 = 6 = 1$ in $\mathbb{Z}_5$. Each step of long division multiplies the leading coefficient of the current remainder by 3 to get the next term of the quotient:
+
+| Step | Term of $q(x)$ | Subtract | Remainder so far |
+|---|---|---|---|
+| | | | $3x^2 + 2$ |
+| 1 | $3 \cdot 3\,x = 9x = 4x$ | $4x(2x + 3) = 8x^2 + 12x = 3x^2 + 2x$ | $-2x + 2 = 3x + 2$ |
+| 2 | $3 \cdot 3 = 9 = 4$ | $4(2x + 3) = 8x + 12 = 3x + 2$ | $0$ |
+
+So $q(x) = 4x + 4$ and $r(x) = 0$. Multiplying back confirms it:
+
+$$(2x + 3)(4x + 4) = 8x^2 + 20x + 12 = 3x^2 + 0x + 2 \quad \text{in } \mathbb{Z}_5[x],$$
+
+since $8 = 3$, $20 = 0$ and $12 = 2$ in $\mathbb{Z}_5$. By the uniqueness half of the theorem, these are the quotient and the remainder. In particular $2x + 3$ divides $3x^2 + 2$ in $\mathbb{Z}_5[x]$.
+
+*The equation in $\mathbb{Z}[x]$.* With integer coefficients, $(2x + 3)(4x + 4) = 8x^2 + 20x + 12$, which is not $3x^2 + 2$, because polynomials are equal only when their coefficients are. The two sides differ by $5x^2 + 20x + 10 = 5(x^2 + 4x + 2)$, so they agree only after the coefficients are reduced modulo 5.
+
+*No division in $\mathbb{Z}[x]$.* Suppose $3x^2 + 2 = (2x + 3)q(x) + r(x)$ with $q, r \in \mathbb{Z}[x]$ and $r = 0$ or $\deg r < 1$. Then $r$ is a constant, so $(2x + 3)q(x) = 3x^2 + 2 - r$ has degree 2. Since $\mathbb{Z}$ is an integral domain, degrees add, so $q(x)$ has degree 1, with some leading coefficient $c$. Comparing the coefficients of $x^2$ gives $2c = 3$, which no integer satisfies. The division algorithm does not apply, because the leading coefficient 2 of $b(x)$ is not a unit of $\mathbb{Z}$.
+
+*What happens over $\mathbb{Q}$.* In $\mathbb{Q}[x]$ the division exists. The first term of the quotient is $\tfrac{3}{2}x$; subtracting $\tfrac{3}{2}x(2x + 3) = 3x^2 + \tfrac{9}{2}x$ leaves $-\tfrac{9}{2}x + 2$. The second term is $-\tfrac{9}{4}$; subtracting $-\tfrac{9}{4}(2x + 3) = -\tfrac{9}{2}x - \tfrac{27}{4}$ leaves $2 + \tfrac{27}{4} = \tfrac{35}{4}$. So
+
+$$3x^2 + 2 = (2x + 3)\Big(\tfrac{3}{2}x - \tfrac{9}{4}\Big) + \tfrac{35}{4}, \qquad \text{and, multiplying by 4,} \qquad 4(3x^2 + 2) = (2x + 3)(6x - 9) + 35$$
+
+in $\mathbb{Z}[x]$. The second identity explains the answer in $\mathbb{Z}_5[x]$, by the method of the section on invertible leading coefficients. Modulo 5 it reads $4\,a(x) = (2x + 3)(x + 1) + 0$, since $35 = 0$, $6 = 1$ and $-9 = 1$ in $\mathbb{Z}_5$. Multiplying by $4^{-1} = 4$ (as $4 \cdot 4 = 16 = 1$) gives $a(x) = (2x + 3)(4x + 4)$ again.
+
+The same identity gives the complete list of primes $p$ for which $2x + 3$ divides $3x^2 + 2$ in $\mathbb{Z}_p[x]$: they are 2, 5 and 7. For an odd prime $p$, 4 is a unit of $\mathbb{Z}_p$, and the identity modulo $p$, multiplied by $4^{-1}$, is $a = b \cdot 4^{-1}(6x - 9) + 4^{-1} \cdot 35$ with a constant remainder. The leading coefficient 2 of $b$ is not 0 in $\mathbb{Z}_p$, so $b$ has degree 1, and by uniqueness the remainder of $a$ on division by $b$ is $4^{-1} \cdot 35$. It is 0 exactly when $p$ divides $35 = 5 \cdot 7$. In $\mathbb{Z}_7[x]$, for instance, $4^{-1} = 2$ and $3x^2 + 2 = (2x + 3)(5x + 3)$, since $2(6x - 9) = 12x - 18 = 5x + 3$ and $(2x + 3)(5x + 3) = 10x^2 + 21x + 9 = 3x^2 + 2$. For $p = 2$ the divisor $2x + 3$ is the constant 1, which divides every polynomial.
 
 ## Where it leads
 
@@ -281,7 +313,7 @@ Reducing the coefficients modulo a prime is a different operation, because $\mat
 
 Division with a remainder of smaller degree works whenever the divisor's leading coefficient is invertible, so over a field it always works, with a unique quotient and remainder. The integer theory then returns almost word for word. The Euclidean algorithm finds $\gcd(f, g) = x^2 + x + 1$ in three divisions, once the last remainder is made monic. Run backwards, it gives $x^2 + x + 1 = \tfrac{x - 1}{2} f - \tfrac{x}{2} g$, and Bezout's identity gives cancellation. The gcd stays the same over any larger field but can change modulo a prime.
 
-For integers, cancellation by a prime became Euclid's lemma, and Euclid's lemma gave unique factorization. What are the "primes" of $F[x]$, and is factorization into them unique? That is [[irreducible-polynomials|Irreducible Polynomials and Roots]].
+For integers, cancellation by a prime became Euclid's lemma, and Euclid's lemma gave unique factorization. The "primes" of $F[x]$ are the irreducible polynomials, and factorization into them is unique up to order and constant multiples. [[irreducible-polynomials|Irreducible Polynomials and Roots]] proves it.
 
 ## References
 

@@ -6,9 +6,9 @@ type: topic
 course: mth-532
 ---
 
-The first of January 2026 was a Thursday, so what day is the first of January 2027? Nobody counts the 365 days one at a time. Since 365 leaves remainder 1 on division by 7, the answer is one weekday later, a Friday. A clock works the same way: eight hours after 7 o'clock it is 3 o'clock, whichever day it is. In both cases, integers that differ by a multiple of a fixed number are treated as the same, and the arithmetic still works. Why is that allowed, and what kind of number system does it produce?
+The first of January 2026 was a Thursday, so what day is the first of January 2027? Nobody counts the 365 days one at a time. Since 365 leaves remainder 1 on division by 7, the answer is one weekday later, a Friday. A clock works the same way: eight hours after 7 o'clock it is 3 o'clock, whichever day it is. In both cases, integers that differ by a multiple of a fixed number are treated as the same, and the arithmetic still works. This unit proves that this is allowed, and describes the number system it produces.
 
-This unit answers both questions. Making "treated as the same" precise needs a general idea, the **equivalence relation**, which sorts a set into disjoint classes. **Congruence modulo $n$**, the relation of differing by a multiple of $n$, is the leading example. Its classes can be added and multiplied, and with those operations they form the **integers modulo $n$**, written $\mathbb{Z}_n$. It is the first number system in the course outside the familiar chain of integers, rationals and reals.
+Making "treated as the same" precise needs a general idea, the **equivalence relation**, which sorts a set into disjoint classes. **Congruence modulo $n$**, the relation of differing by a multiple of $n$, is the leading example. Its classes can be added and multiplied, and with those operations they form the **integers modulo $n$**, written $\mathbb{Z}_n$. It is the first number system in the course outside the familiar chain of integers, rationals and reals.
 
 The route has four steps, one per article.
 
@@ -19,6 +19,8 @@ The route has four steps, one per article.
 
 The running examples are the calendar, the clock, and the pair 1729 and 1001 from [[arithmetic-in-the-integers|Arithmetic in the Integers]]. There the Euclidean algorithm found $\gcd(1729, 1001) = 91$. Here that 91 is the reason 1001 has no inverse modulo 1729. Every number comes from a script in the site's repository.
 
+Each step is proved in full. The articles on congruence, on $\mathbb{Z}_n$ and on units each close with worked problems from the course's assignment on §2.1 and §2.2, solved completely. That assignment sets no problem on equivalence relations in general, so the first article has none.
+
 The unit covers Chapter 2 of the course text (Hungerford, 2014), with the general theory of equivalence relations as in Judson (2026, §1.2). Every later unit uses it:
 
 - the ring axioms are abstracted from the laws of $\mathbb{Z}_n$;
@@ -27,10 +29,10 @@ The unit covers Chapter 2 of the course text (Hungerford, 2014), with the genera
 
 ## Articles
 
-- [[equivalence-relations-and-partitions|Equivalence Relations and Partitions]]: when can different objects be treated as the same? Relations, the reflexive, symmetric and transitive properties, and relations with only two of them. Equivalence classes, the proof that they partition the set, and the matching between equivalence relations and partitions. Fractions as classes of pairs of integers, and what makes a definition on classes well defined.
-- [[congruence-modulo-n|Congruence Modulo n]]: which rules of arithmetic survive when multiples of $n$ are ignored? The definition and its three equivalent forms, congruence as an equivalence relation with $n$ classes, and the rules for adding and multiplying congruences. When a common factor can be canceled. Applications to weekdays, digit checks on multiplication, and polynomials with no integer roots.
-- [[modular-arithmetic|The Integers Modulo n]]: can the classes themselves be added and multiplied? The set $\mathbb{Z}_n$, the proof that its operations are well defined, and operations that are not. The laws of arithmetic in $\mathbb{Z}_n$, addition and multiplication tables, a quadratic equation with eight solutions, fast powers by repeated squaring, and unsigned integers in computers.
-- [[units-and-zero-divisors-in-zn|Units and Zero Divisors in the Integers Modulo n]]: which classes can we divide by? The theorem that $[a]$ is invertible exactly when $\gcd(a, n) = 1$, and inverses by the extended Euclidean algorithm. Zero divisors, and the proof that every nonzero class is one or the other. Prime moduli, linear equations $ax = b$ and their number of solutions, the group of units, and Wilson's theorem.
+- [[equivalence-relations-and-partitions|Equivalence Relations and Partitions]]: the conditions under which different objects can be treated as the same. Relations, the reflexive, symmetric and transitive properties, and relations with only two of them. Equivalence classes, the proof that they partition the set, and the matching between equivalence relations and partitions. Fractions as classes of pairs of integers, and what makes a definition on classes well defined.
+- [[congruence-modulo-n|Congruence Modulo n]]: the rules of arithmetic that survive when multiples of $n$ are ignored. The definition and its three equivalent forms, congruence as an equivalence relation with $n$ classes, and the rules for adding and multiplying congruences. When a common factor can be canceled. Applications to weekdays, digit checks on multiplication, and polynomials with no integer roots.
+- [[modular-arithmetic|The Integers Modulo n]]: the classes themselves, added and multiplied. The set $\mathbb{Z}_n$, the proof that its operations are well defined, and operations that are not. The laws of arithmetic in $\mathbb{Z}_n$, addition and multiplication tables, a quadratic equation with eight solutions, fast powers by repeated squaring, and unsigned integers in computers.
+- [[units-and-zero-divisors-in-zn|Units and Zero Divisors in the Integers Modulo n]]: the classes we can divide by. The theorem that $[a]$ is invertible exactly when $\gcd(a, n) = 1$, and inverses by the extended Euclidean algorithm. Zero divisors, and the proof that every nonzero class is one or the other. Prime moduli, linear equations $ax = b$ and their number of solutions, the group of units, and Wilson's theorem.
 
 ## Related topics
 
