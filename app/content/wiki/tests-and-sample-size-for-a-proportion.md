@@ -173,7 +173,7 @@ The estimation formula is the test formula with $z_{1-\beta} = 0$, that is, with
 
 ## Worked problems
 
-The first problem is the last five parts of an exercise from the course text's chapter on inference on proportions (Pagano, Gauvreau and Mattie, 2022), restated in our own words with its data; its first three parts, on estimation, are solved in [[confidence-intervals-for-a-proportion|Confidence Intervals for a Proportion]]. The other two are posed on this unit's NHANES populations. The script named under "In Python" checks every number.
+The first problem is the last five parts of an exercise from the course text's chapter on inference on proportions (Pagano, Gauvreau and Mattie, 2022), restated in our own words with its data; its parts are relabeled (a) to (e) here, and its first three parts, on estimation, are solved in [[confidence-intervals-for-a-proportion|Confidence Intervals for a Proportion]]. The other two are posed on this unit's NHANES populations. The script named under "In Python" checks every number.
 
 **Problem 1 (post-traumatic stress disorder against a reported 7%).** *In a random sample of 746 patients treated in Veterans Affairs primary care clinics, 86 had post-traumatic stress disorder (PTSD). An earlier study reported a prevalence of 7% among primary care patients in the general population. (a) State the hypotheses for testing whether the proportion among Veterans Affairs patients is the same. (b) Carry out the test at the 0.01 level with the normal approximation. (c) Find the $p$-value and say in words what it means. (d) State the decision and the conclusion. (e) Repeat the test with the exact binomial method, and say whether the conclusion changes.*
 

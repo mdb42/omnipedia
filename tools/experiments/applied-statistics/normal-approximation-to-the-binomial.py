@@ -193,8 +193,10 @@ for pp in np.linspace(0.0005, 0.5, 1000):
     for nn in (math.ceil(5 / pp), math.ceil(5 / pp) + 7, 3 * math.ceil(5 / pp)):
         sk = (1 - 2 * pp) / math.sqrt(nn * pp * (1 - pp))
         assert sk <= 1 / math.sqrt(nn * pp) + 1e-12 <= 1 / math.sqrt(5) + 1e-12
-assert round(1 / math.sqrt(5), 3) == 0.447
-assert round((1 - 0.1) / math.sqrt(100 * 0.05 * 0.95), 3) == 0.413
+# the bound is nearly attained: at np = 5 the skewness approaches 1/sqrt(5) = 0.447 as p falls
+sk_small = (1 - 2 * 1e-4) / math.sqrt(50_000 * 1e-4 * (1 - 1e-4))
+assert round(sk_small, 3) == 0.447 and sk_small <= 1 / math.sqrt(5)
+assert round((1 - 2 * 0.05) / math.sqrt(100 * 0.05 * 0.95), 3) == 0.413
 # a probability at a single count, without the half unit, is zero; with it, the bar's area
 assert round(Phi((11.5 - mu) / sig) - Phi((10.5 - mu) / sig), 4) == 0.1319
 
@@ -212,7 +214,7 @@ print(f'   np = {mu1}, n(1-p) = {n1_ * (1 - p1_)}, sigma = {sig1:.4f}; z = {z_ra
       f'skewness {(1 - 2 * p1_) / sig1:.3f}')
 assert abs(exact1 - pr.binom_cdf(5, n1_, p1_)) < 1e-12
 assert abs(mu1 - 12.8) < 1e-12 and abs(n1_ * (1 - p1_) - 27.2) < 1e-12 and round(sig1, 3) == 2.950
-assert round(40 * 0.32 * 0.68, 3) == 8.704
+assert round(sig1 ** 2, 3) == 8.704
 
 # Problem 2: 200 young adults, a tenth of the population more or less: standard errors and P(|p-hat - p| <= 0.03)
 n2_ = 200

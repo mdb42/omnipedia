@@ -274,8 +274,9 @@ assert (round(pa_, 4), round(pb_, 4), round(pa_ - pb_, 4), round(ppq, 4)) == (0.
 assert round(seq0, 5) == 0.05156 and round(zq, 3) == 1.426 and round(pq, 3) == 0.154 and round(x2_q, 3) == 2.033
 assert round(seq_u, 5) == 0.05303 and round(z975 * seq_u, 4) == 0.1039 and [round(v, 4) for v in ci_q] == [-0.0304, 0.1774]
 assert [round(v, 4) for v in nq] == [-0.0265, 0.1807] and exp_q.round(1).tolist() == [[19.6, 77.4], [32.4, 128.6]]
-assert (s_m, s_w, m_tot) == (6, 1, 7) and math.comb(30, 7) == 2035800
-assert [math.comb(15, k_) * math.comb(15, 7 - k_) for k_ in range(8)] == [6435, 75075, 315315, 621075, 621075, 315315, 75075, 6435]
+assert (s_m, s_w, m_tot) == (6, 1, 7) and math.comb(30, m_tot) == 2035800
+assert [math.comb(15, k_) * math.comb(15, m_tot - k_) for k_ in hp2] == [6435, 75075, 315315, 621075, 621075, 315315, 75075, 6435]
+assert [round(v, 4) for v in hp2.values()] == [0.0032, 0.0369, 0.1549, 0.3051, 0.3051, 0.1549, 0.0369, 0.0032]
 assert round(fisher2, 4) == 0.0801 and abs(fisher2 - 2 * (6435 + 75075) / 2035800) < 1e-12
 assert round(z_s, 3) == 2.158 and round(pr.p_two_sided_z(z_s), 4) == 0.0309 and round(se_s, 4) == 0.1544
 assert round(yates_s, 3) == 2.981 and round(1 - sd.chi2_cdf(yates_s, 1), 3) == 0.084 and exp_s.tolist() == [[3.5, 11.5], [3.5, 11.5]]
@@ -283,4 +284,44 @@ assert (round(res3[0.80][0], 2), res3[0.80][1], round(res3[0.80][2], 3), round(r
 assert (round(res3[0.90][0], 2), res3[0.90][1], round(res3[0.90][2], 3), round(res3[0.90][3], 2)) == (94.10, 95, 0.905, 90.94)
 assert round(pbar3, 4) == 0.6918 and round(math.sqrt(2 * pbar3 * (1 - pbar3)), 4) == 0.6530
 assert round(math.sqrt(p40 * (1 - p40) + p60 * (1 - p60)), 4) == 0.6349 and round(p60 - p40, 4) == 0.2158
+
+print('\n-- Review (Nov 2026)')
+
+
+def test_and_interval(xa, na, xb, nb):
+    zz = pr.pooled_z(xa, na, xb, nb)[0]
+    qa, qb = xa / na, xb / nb
+    se_ = math.sqrt(qa * (1 - qa) / na + qb * (1 - qb) / nb)
+    return zz, qa - qb - z975 * se_, qa - qb + z975 * se_
+
+
+# the pooled test and the unpooled interval can disagree in both directions
+z_a, lo_a, hi_a = test_and_interval(2, 20, 7, 20)
+z_b, lo_b, hi_b = test_and_interval(1, 20, 0, 80)
+print(f'2/20 vs 7/20: z = {z_a:.3f}, interval ({lo_a:.3f}, {hi_a:.3f}); 1/20 vs 0/80: z = {z_b:.3f}, interval ({lo_b:.3f}, {hi_b:.3f})')
+assert abs(z_a) < z975 and hi_a < 0 and round(z_a, 2) == -1.89 and (round(lo_a, 3), round(hi_a, 3)) == (-0.497, -0.003)
+assert abs(z_b) >= z975 and lo_b < 0 < hi_b and round(z_b, 2) == 2.01 and (round(lo_b, 3), round(hi_b, 3)) == (-0.046, 0.146)
+# with equal group sizes the pooled variance exceeds the unpooled one by (p1 - p2)^2/(2n): the test never
+# rejects while the interval contains 0
+for nn_ in (5, 20, 37, 80):
+    for xa in range(nn_ + 1):
+        for xb in range(nn_ + 1):
+            qa, qb = xa / nn_, xb / nn_
+            pooled_var = (qa + qb) / 2 * (1 - (qa + qb) / 2) * 2 / nn_
+            unpooled_var = (qa * (1 - qa) + qb * (1 - qb)) / nn_
+            assert abs(pooled_var - unpooled_var - (qa - qb) ** 2 / (2 * nn_)) < 1e-12
+            if xa != xb and 0 < xa + xb < 2 * nn_:
+                zz, lo_, hi_ = test_and_interval(xa, nn_, xb, nn_)
+                assert not (abs(zz) >= z975 and lo_ <= 0 <= hi_)
+# the exact power printed as 0.900 for the simpler formula's 123 per group is just below 0.90
+pw123 = prob(123, 123, P1, P2, two_sample_reject(123, 123, 'pooled'))
+pw92 = prob(92, 92, P1, P2, two_sample_reject(92, 92, 'pooled'))
+assert round(pw123, 4) == 0.8997 and round(pw92, 3) == 0.796
+# the course text's form of the check: each group's own counts
+assert (x1, n1 - x1, x2, n2 - x2) == (26, 54, 9, 71) and (xa_, na_ - xa_, xb_, nb_ - xb_) == (24, 73, 28, 133)
+# Yates' corrected p-value against Fisher's and the uncorrected one, in the article's two tables
+p_y1, p_y2 = 1 - sd.chi2_cdf(Y2, 1), 1 - sd.chi2_cdf(yates_s, 1)
+assert pr.p_two_sided_z(zv) < fisher < p_y1 and pr.p_two_sided_z(z_s) < fisher2 < p_y2
+assert [round(v, 5) for v in (p_y1, fisher, pr.p_two_sided_z(zv))] == [0.00221, 0.00193, 0.00115]
+assert [round(v, 3) for v in (p_y2, fisher2, pr.p_two_sided_z(z_s))] == [0.084, 0.080, 0.031]
 print('reference pass checks passed')

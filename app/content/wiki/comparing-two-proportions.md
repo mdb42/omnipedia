@@ -51,7 +51,7 @@ $$\hat{p}_1 = \frac{26}{80} = 0.3250, \qquad \hat{p}_2 = \frac{9}{80} = 0.1125, 
 
 $$\operatorname{SE}_0 = \sqrt{0.2188 \times 0.7813 \times \left(\frac{1}{80} + \frac{1}{80}\right)} = 0.06536, \qquad z = \frac{0.3250 - 0.1125}{0.06536} = 3.251,$$
 
-and the two-sided $p$-value is 0.00115. The samples give strong evidence that hypertension is more common among young men than young women. The usual check for the normal approximation is that each group has at least 5 expected outcomes and 5 expected non-outcomes under $H_0$, that is, $n_i\hat{p}$ and $n_i(1 - \hat{p})$. Here they are 17.5 and 62.5 in each group, so the check is comfortably met.
+and the two-sided $p$-value is 0.00115. The samples give strong evidence that hypertension is more common among young men than young women. The usual check for the normal approximation is that each group has at least 5 expected outcomes and 5 expected non-outcomes under $H_0$, that is, $n_i\hat{p}$ and $n_i(1 - \hat{p})$. Here they are 17.5 and 62.5 in each group, so the check is comfortably met. The course text states the check with each group's own proportion instead, requiring $n_1\hat{p}_1$, $n_1(1-\hat{p}_1)$, $n_2\hat{p}_2$ and $n_2(1-\hat{p}_2)$ all to exceed 5. Here those counts are 26, 54, 9 and 71.
 
 The test says the difference is real. The interval of the next section says how large it is.
 
@@ -69,7 +69,7 @@ and the 95% interval is $0.2125 \pm 1.96 \times 0.06317 = (0.089,\ 0.336)$. The 
 
 This is a Wald interval. It shares the weakness of the one-sample Wald interval, though in a milder form, because the errors of two estimates partly offset. The script computed its exact coverage at the true proportions, 0.3175 and 0.1465, by summing the probabilities of all pairs of counts whose interval contains 0.1711. The coverage is 0.9366 with 20 per group, 0.9448 with 40 and 0.9455 with 80. For small samples, or proportions near 0 or 1, an interval built on Wilson's method for each group is preferred, along the lines of [[confidence-intervals-for-a-proportion|the one-sample case]].
 
-**Newcombe's interval.** The standard construction of that kind is due to Newcombe (1998), who compared eleven methods and recommended this one. Compute the Wilson interval for each group separately, $(l_1, u_1)$ for $p_1$ and $(l_2, u_2)$ for $p_2$. The interval for $p_1 - p_2$ is then
+**Newcombe's interval.** The standard construction of that kind is due to Newcombe (1998), in a comparison of eleven methods for this interval. Compute the Wilson interval for each group separately, $(l_1, u_1)$ for $p_1$ and $(l_2, u_2)$ for $p_2$. The interval for $p_1 - p_2$ is then
 
 $$\left(\hat{p}_1 - \hat{p}_2 - \sqrt{(\hat{p}_1 - l_1)^2 + (u_2 - \hat{p}_2)^2},\quad \hat{p}_1 - \hat{p}_2 + \sqrt{(u_1 - \hat{p}_1)^2 + (\hat{p}_2 - l_2)^2}\right).$$
 
@@ -79,9 +79,9 @@ For the worked samples the Wilson intervals are $(0.2324,\ 0.4336)$ for the men 
 
 $$\left(0.2125 - \sqrt{0.0926^2 + 0.0877^2},\quad 0.2125 + \sqrt{0.1086^2 + 0.0522^2}\right) = (0.085,\ 0.333).$$
 
-It sits a little lower than the Wald interval $(0.089,\ 0.336)$. Its exact coverage at the true proportions, computed in the same way, is 0.9539 with 20 per group, 0.9495 with 40 and 0.9492 with 80, against the Wald interval's 0.9366, 0.9448 and 0.9455. The gain is largest in the smallest samples. These coverages are for this one pair of proportions, not a general comparison; Newcombe (1998) reports the comparison over many pairs.
+It sits a little lower than the Wald interval $(0.089,\ 0.336)$. Its exact coverage at the true proportions, computed in the same way, is 0.9539 with 20 per group, 0.9495 with 40 and 0.9492 with 80, against the Wald interval's 0.9366, 0.9448 and 0.9455. The gain is largest in the smallest samples. These coverages are for this one pair of proportions, not a general comparison; Newcombe's (1998) paper is the place for that.
 
-Unlike the one-sample case, the pooled test and the unpooled interval do not correspond exactly. Near the boundary, the test can reject while the interval just includes 0, or the reverse. They agree in the worked example, where $z = 3.25$ and the interval is far from 0.
+Unlike the one-sample case, the pooled test and the unpooled interval do not correspond exactly. Near the boundary, the test can reject while the interval just includes 0, or the reverse. For example, with 20 per group, 2 and 7 events give $z = -1.89$, so the test does not reject, while the interval, $(-0.497,\ -0.003)$, excludes 0. With 1 event in 20 and 0 in 80, $z = 2.01$ rejects, while the interval, $(-0.046,\ 0.146)$, contains 0. With equal group sizes only the first kind of disagreement can occur. The pooled variance, $2\hat{p}(1-\hat{p})/n$ with $\hat{p} = (\hat{p}_1 + \hat{p}_2)/2$, exceeds the unpooled one, $[\hat{p}_1(1-\hat{p}_1) + \hat{p}_2(1-\hat{p}_2)]/n$, by $(\hat{p}_1 - \hat{p}_2)^2/(2n)$, which is never negative. So whenever the pooled test rejects, the difference is more than 1.96 unpooled standard errors from 0 and the interval excludes 0. They agree in the worked example, where $z = 3.25$ and the interval is far from 0.
 
 Why not test with the unpooled standard error, so that test and interval match? That test gives $z = 3.36$ here, but its actual Type I error rate runs above $\alpha$ in small samples. Computed exactly at $p_1 = p_2 = 0.2294$, it is 0.0675 with 20 per group, against 0.0507 for the pooled test. At 40 and 80 per group the two are 0.0525 against 0.0505 and 0.0517 against 0.0513. The pooled statistic keeps the stated level more closely in these cases, which is why it is the standard test.
 
@@ -148,7 +148,7 @@ Both forms rest on a normal approximation, which small samples strain. Like the 
 
 $$X^2_{\text{Yates}} = \sum \frac{(|O - E| - 0.5)^2}{E},$$
 
-which for the worked table gives 9.362 and $p = 0.00221$. scipy's `chi2_contingency` applies this correction by default for a $2 \times 2$ table. The correction moves the test toward the exact test described next, and like the exact test it tends to be conservative.
+which for the worked table gives 9.362 and $p = 0.00221$. scipy's `chi2_contingency` applies this correction by default for a $2 \times 2$ table. In both tables of this article the corrected $p$-value lies close to that of the exact test described next and above the uncorrected one: 0.00221 against 0.00193 and 0.00115 here, and 0.084 against 0.080 and 0.031 in the second worked problem.
 
 **Fisher's exact test** avoids the approximation altogether. It treats the row and column totals as fixed. Then, if group and outcome are independent, the count $a$ in the first cell has the hypergeometric distribution. It is the distribution of the number of hypertensive people among $n_1$ drawn without replacement from the $N$ people, of whom $m_1$ are hypertensive:
 
@@ -209,7 +209,7 @@ For a study designed to detect the population difference between young men and y
 | 80% | 94.39, so 95 per group | 0.810 | 91.65, so 92 | 0.796 |
 | 90% | 125.86, so 126 | 0.903 | 122.69, so 123 | 0.900 |
 
-The exact power is the probability, summed over every pair of counts, that the pooled test rejects. The pooled formula's 95 per group reaches 0.81, and the smallest group size with exact power of at least 0.80 is 93. The simpler formula, here, falls just short. The script also drew 95 men and 95 women from the NHANES populations, 10,000 times for each of 30 seeds. The pooled test rejected at a median rate of 0.8235. That is a little above the planned power, because the samples are a large fraction of the small populations.
+The exact power is the probability, summed over every pair of counts, that the pooled test rejects. The pooled formula's 95 per group reaches 0.81, and the smallest group size with exact power of at least 0.80 is 93. The simpler formula, here, falls just short: 0.796 at 92 per group and 0.8997 at 123, which the table rounds to 0.900. The script also drew 95 men and 95 women from the NHANES populations, 10,000 times for each of 30 seeds. The pooled test rejected at a median rate of 0.8235. That is a little above the planned power, because the samples are a large fraction of the small populations.
 
 {{figure: power-by-n.svg | Power of the two-sided 5% pooled test to detect hypertension proportions of 0.318 in men and 0.147 in women, against the number per group. Solid: exact, summing over all pairs of binomial counts. Dashed: the normal approximation. Notice that the two agree to within about one point, and both cross 0.80 near 95 per group (dotted line at 95, the pooled formula's answer). With 80 per group, as in the worked example, the power is 0.74.}}
 
@@ -227,7 +227,7 @@ The first problem is an exercise from the course text's chapter on inference on 
 
 (a) The pooled proportion is $\hat{p} = (24 + 28)/(97 + 161) = 52/258 = 0.2016$.
 
-(b) The hypotheses are $H_0: p_1 = p_2$ against $H_A: p_1 \ne p_2$. The expected counts under $H_0$ are 19.6 and 77.4 in the first group and 32.4 and 128.6 in the second, all well above 5. Then
+(b) The hypotheses are $H_0: p_1 = p_2$ against $H_A: p_1 \ne p_2$. The expected counts under $H_0$ are 19.6 and 77.4 in the first group and 32.4 and 128.6 in the second, all well above 5 (by the course text's form of the check, 24, 73, 28 and 133). Then
 
 $$\operatorname{SE}_0 = \sqrt{0.2016 \times 0.7984 \times \left(\frac{1}{97} + \frac{1}{161}\right)} = 0.05156, \qquad z = \frac{0.0735}{0.05156} = 1.426.$$
 

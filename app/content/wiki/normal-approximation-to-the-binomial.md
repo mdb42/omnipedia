@@ -178,7 +178,7 @@ Any method that assumes symmetric normal tails for $\hat{p}$ inherits this. It i
 
 Two further cautions about the rule:
 
-- It is stated in terms of $p$, which in practice is unknown. Checking it with $\hat{p}$ in place of $p$ is common but does not guarantee what the rule intends. Brown, Cai and DasGupta (2001, §2.3) make this point about the conditions attached to the textbook interval.
+- It is stated in terms of $p$, which in practice is unknown. Checking it with $\hat{p}$ in place of $p$ is common but does not guarantee what the rule intends. Brown, Cai and DasGupta (2001) make this point about the conditions attached to the textbook interval.
 - When $p$ is very small and $n$ large, so that $np$ is moderate but $p$ itself is tiny, the Poisson distribution with mean $np$ approximates the binomial better. It is the subject of [[poisson-distribution|The Poisson Distribution]].
 
 ## Exact probabilities need no approximation
