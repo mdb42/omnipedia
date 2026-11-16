@@ -146,16 +146,27 @@ def _missing(slug):
     abort(404)
 
 
+SEARCH_PER_PAGE = 20
+
+
 @app.route('/search')
 def search():
     q = request.args.get('q', '').strip()[:200]
     exact = request.args.get('exact') == '1'
     section = _section_arg()
-    results = search_index.search(q, correct=not exact, section=section) if q else None
+    page, pages, results = _int_arg('page', 1, 1, 10 ** 4), 1, None
+    if q:
+        find = lambda p: search_index.search(q, limit=SEARCH_PER_PAGE, correct=not exact, section=section,  # noqa: E731
+                                             offset=(p - 1) * SEARCH_PER_PAGE)
+        results = find(page)
+        pages = max(1, -(-results['total'] // SEARCH_PER_PAGE))
+        if page > pages:   # past the end: show the last page
+            page = pages
+            results = find(page)
     # Display only: a landing page whose listed pages are also here is shown under them.
     groups = search_index.group(results) if results else []
     return render_template('search.html', q=q, results=results, groups=groups, index=search_index,
-                           section=section)
+                           section=section, exact=exact, page=page, pages=pages)
 
 
 @app.route('/search-index.json')

@@ -157,6 +157,44 @@ check("site: a landing page searched by its title stays a result",
 check("site: every landing page member list is real",
       all(s.docs[c]["type"] == "topic" and all(s.docs[d]["type"] != "topic" for d in ms) for c, ms in s.members.items()))
 
+# --- pages of results, the section filter, and limits on what a request can cost
+import re
+import time
+from app import app
+from app.search import MAX_SPELLING_LOOKUPS, stem
+client = app.test_client()
+first, second = s.search("claude", limit=20), s.search("claude", limit=20, offset=20)
+check("pages: the second page continues the first", first["total"] > 40 and len(second["hits"]) == 20
+      and second["offset"] == 20 and not {h["slug"] for h in first["hits"]} & {h["slug"] for h in second["hits"]}
+      and [h["slug"] for h in first["hits"] + second["hits"]] == slugs("claude")[:40])
+html = client.get("/search?q=claude&page=2").get_data(as_text=True)
+check("pages: page 2 is served and links both ways", "Page 2 of" in html and 'rel="prev" href="/search?q=claude"' in html
+      and 'rel="next" href="/search?q=claude&amp;page=3"' in html and second["hits"][0]["url"] in html
+      and first["hits"][0]["url"] + '"' not in html.split('<ol class="search-results">')[1].split("</ol>")[0])
+last = client.get("/search?q=claude&page=9999").get_data(as_text=True)
+m = re.search(r"Page (\d+) of (\d+)<", last)
+check("pages: a page past the end shows the last one", m is not None and m.group(1) == m.group(2) and 'rel="next"' not in last)
+check("pages: one page of results has no pager", "search-pages" not in client.get("/search?q=pagerank+damping").get_data(as_text=True)
+      or s.search("pagerank damping")["total"] > 20)
+html = client.get("/search?q=claude&section=library&page=2").get_data(as_text=True)
+check("pages: the pager keeps the section", 'href="/search?q=claude&amp;section=library&amp;page=3"' in html)
+html = client.get("/search?q=porter+stemer&section=wiki").get_data(as_text=True)
+check("section kept in the correction links", 'href="/search?q=Porter+stemmer&amp;section=wiki"' in html.replace("porter", "Porter")
+      and "exact=1&amp;section=wiki" in html)
+html = client.get("/search?q=retreival&section=wiki").get_data(as_text=True)
+check("section kept in did-you-mean", 'href="/search?q=retrieval&amp;section=wiki"' in html)
+check("a word written as a field is not corrected", s.search("foo:bar")["corrected_from"] is None
+      and s.suggest("foo:bar") == (None, False))
+junk = " ".join("zq%dxw" % i + "vkj" for i in range(25))[:200]
+calls = []
+real = s._nearest
+s._nearest = lambda *a, **k: calls.append(1) or real(*a, **k)
+t0 = time.perf_counter()
+s.search(junk)
+s._nearest = real
+check("spelling lookups are capped per query", 0 < len(calls) <= MAX_SPELLING_LOOKUPS)
+check("the stem cache is bounded", stem.cache_info().maxsize is not None and stem.cache_info().currsize < stem.cache_info().maxsize / 2)
+
 # --- every article is first for its own title
 for a in wiki.all():
     if slugs(a["title"])[:1] != [a["slug"]]:
