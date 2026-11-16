@@ -45,9 +45,11 @@ How much does late binding cost? Here is the idea in one sentence: if only a fra
 
 **The formal version.** Suppose a searcher may read a fraction $a$ of the documents that match a query, and that readable documents are scattered through the ranking independently of score. Each candidate then passes its check with probability $a$, independently. To fill a page of 10 results, the system checks candidates one at a time until 10 have passed. The number checked follows a negative binomial distribution with mean $10/a$.
 
-**Check your understanding.** A contractor may read one document in twenty, so $a = 0.05$. About how many candidates must be checked to fill one page of 10?
+The mean comes from adding ten waits. Starting after one readable result, the number of candidates checked up to and including the next readable one is $j$ with probability $(1 - a)^{j - 1}a$: $j - 1$ failures, then a success. That is a geometric distribution, and its mean is $1/a$. The total for a page is the sum of ten such waits, one for each readable result. Means add, so the total has mean $10/a$. The waits are independent, so their variances, $(1 - a)/a^2$ each, add as well, to $10(1 - a)/a^2$. The total equals $m$ exactly when the $m$-th candidate is readable and 9 of the $m - 1$ before it are, which has probability
 
-About two hundred, since $10 / 0.05 = 200$. The simulation agrees (values from `tools/experiments/foundations/product_search.py`, rounded to whole candidates):
+$$P(m) = \binom{m - 1}{9} a^{10} (1 - a)^{m - 10}, \qquad m \ge 10.$$
+
+**Example (a contractor's page).** A contractor may read one document in twenty, so $a = 0.05$, and about two hundred candidates must be checked to fill one page of 10, since $10 / 0.05 = 200$. The table gives the means and the 95th percentiles of the distribution above (computed exactly, not simulated, by `tools/experiments/foundations/product_search.py`; means rounded to whole candidates):
 
 | Readable fraction $a$ | Candidates checked, mean | 95th percentile |
 |---|---|---|
@@ -58,7 +60,7 @@ About two hundred, since $10 / 0.05 = 200$. The simulation agrees (values from `
 
 An employee who may read most of the collection costs one or two extra checks per page. The contractor costs about two hundred, each a call to a source system, and occasionally more than three hundred. The users with the narrowest permissions get the slowest searches, and the ranking must retrieve deep enough to supply them.
 
-Real systems mix the two, indexing coarse permissions such as group membership and checking fine-grained ones at query time. Access control also affects ranking in a less obvious way. Statistics such as document frequency computed over the whole collection can leak information about documents a user cannot see. Some security-sensitive systems therefore compute them only over what each user may read. The same per-user dependence is why [[search-at-scale|search at scale]] puts access rights in the key of a result cache.
+Real systems mix the two, indexing coarse permissions such as group membership and checking fine-grained ones at query time. Access control also affects ranking in a less obvious way. Statistics such as document frequency computed over the whole collection can leak information about documents a user cannot see. A system that must rule that out has to compute them only over what each user may read, which makes the statistics, and so the scores, differ from one user to another. The same per-user dependence is why [[search-at-scale|search at scale]] puts access rights in the key of a result cache.
 
 ### What enterprise ranking relies on
 
@@ -85,9 +87,7 @@ Even on the web, re-finding is common. Teevan, Adar, Jones, and Potts (2007) stu
 
 Re-finding changes what matters. The searcher knows the item exists, so recall matters a great deal: if the system fails to return it, the user knows the system failed. The searcher also remembers things about the item other than its content: roughly when they saw it, who sent it, what kind of file it was, what they were working on at the time.
 
-**Check your understanding.** Someone is looking for a spreadsheet a colleague emailed last spring. Would a ranking by text relevance to their query, or a list sorted by date and filtered by sender, more likely serve them?
-
-The date and sender list, according to the evidence. Dumais and colleagues (2003), studying Microsoft's Stuff I've Seen system, found that people used dates and people's names heavily as retrieval cues. They often preferred results sorted by date rather than by computed relevance.
+**Example (a spreadsheet emailed last spring).** Someone is looking for a spreadsheet a colleague emailed last spring. A list sorted by date and filtered by sender is more likely to serve them than a ranking by text relevance to their query, according to the evidence. Dumais and colleagues (2003), studying Microsoft's Stuff I've Seen system, found that people used dates and people's names heavily as retrieval cues. They often preferred results sorted by date rather than by computed relevance.
 
 ### Orienteering instead of searching
 
@@ -122,7 +122,7 @@ Beyond attributes, the engine must also recognize what kind of shopping task a q
 
 **Faceted navigation** complements the query. After an initial search, the interface shows counts for the values of each attribute (brands, price ranges, sizes, ratings), and the user narrows the results by selecting values. Hearst (2006) argued that facets built from meaningful categories support exploration better than automatically generated clusters. Users understand them immediately and can combine them freely. Faceted search requires that the index store attribute values in a form that supports fast counting. That is an indexing decision of the kind discussed in the [[search-engine-architecture|architecture article]].
 
-What exactly should a facet count? A small catalog shows that the obvious answer is wrong.
+What a facet should count is less obvious than it looks. A small catalog shows that counting over the current results, the obvious choice, is wrong.
 
 ### A worked example: facets on a small catalog
 
@@ -158,9 +158,7 @@ The size counts add to 17, not 9, because size is **multi-valued**: P1 is in sto
 
 **Selecting values.** Facet interfaces conventionally combine selections with OR within a facet and AND across facets. Ticking Brooks and Saucony means "Brooks or Saucony", and adding size 10 means "and in stock in size 10".
 
-**Check your understanding.** The shopper ticks Brooks, and three results remain. What should the brand facet now show next to Saucony: 0, or 2?
-
-It should show 2. If the counts were taken over the current results, every other brand would show 0, since the three results are all Brooks. The interface would then no longer tell the shopper that adding Saucony would bring in two more shoes. The usual remedy is to compute each facet's counts with every selection applied except that facet's own. Ticking Brooks, then Saucony, then size 10:
+**Example (the count next to an unticked brand).** The shopper ticks Brooks, and three results remain. The brand facet should now show 2 next to Saucony, not 0. If the counts were taken over the current results, every other brand would show 0, since the three results are all Brooks. The interface would then no longer tell the shopper that adding Saucony would bring in two more shoes. The usual remedy is to compute each facet's counts with every selection applied except that facet's own. Ticking Brooks, then Saucony, then size 10:
 
 | Selection | Results | Brand counts | Size counts |
 |---|---|---|---|
@@ -235,11 +233,77 @@ Set beside the web, the three settings differ in the evidence they offer and in 
 
 The table makes the general lesson explicit. A ranking method depends on evidence, and the evidence available differs from one setting to another. Methods that depend on links or crowd behavior perform poorly where links and crowds are absent. Methods that depend only on text, such as [[okapi-bm25|BM25]], transfer everywhere. That is one reason they remain the default in open-source search engines and the first stage of many production systems. The settings also differ in what counts as success, and that difference determines the measures used to evaluate them, a theme developed in [[retrieval-evaluation|evaluation]].
 
+## Worked problems
+
+These problems are posed on this article's own examples: the late-binding model, the twelve-item catalog and the six jackets. None comes from the course text. The reference-pass block of `product_search.py` recomputes every number.
+
+**Problem 1 (how deep the ranking must go).** A searcher may read one matching document in five, $a = 0.2$. Find the mean and standard deviation of the number of candidates checked to fill a page of 10, the probability that the mean number of checks is enough, and the number of candidates the engine must retrieve so that a page can be filled 99 times in 100. Repeat the last two for the contractor with $a = 0.05$.
+
+*Solution.* For $a = 0.2$ the mean is 50 and the standard deviation 14.1; 50 checks suffice with probability 0.556; and 89 candidates are needed for 99 percent. For the contractor, 200 checks suffice with probability 0.545, and 371 candidates are needed.
+
+- Mean: $10/a = 10/0.2 = 50$.
+- Variance: $10(1 - a)/a^2 = 10 \times 0.8/0.04 = 200$, so the standard deviation is $\sqrt{200} \approx 14.1$.
+- $P(N \le 50)$ is the sum of $P(m) = \binom{m-1}{9}\,0.2^{10}\,0.8^{m - 10}$ for $m$ from 10 to 50, which the script evaluates as 0.556. The mean is enough a little more than half the time: the distribution has a long right tail, so its mean lies a little above its median.
+- The smallest $m$ with $P(N \le m) \ge 0.99$ is 89. Retrieving 100 candidates gives 0.9977.
+- For $a = 0.05$: the variance is $10 \times 0.95/0.0025 = 3{,}800$ and the standard deviation 61.6. $P(N \le 200) = 0.545$, and the 99th percentile is 371.
+
+An engine that retrieves only the top 100 results before checking permissions serves the first searcher almost always. For the contractor, 100 candidates fill a page with probability 0.028, about one search in 36, and even 200 candidates suffice only 54.5 percent of the time. That is the precise sense of the article's remark that the ranking must retrieve deep enough to supply the users with the narrowest permissions.
+
+**Problem 2 (facet counts after two selections).** On the nine matches for `running shoes`, the shopper ticks the price band 125 to 149 and then the brand Nike. Give the results and all four facets' counts after each tick, under the rule that a facet's counts ignore that facet's own selection.
+
+*Solution.* The first tick leaves six shoes (P1, P2, P3, P5, P7, P10) and the second leaves one, P10.
+
+After ticking 125 to 149:
+
+| Facet | Selections applied to the count | Counts |
+|---|---|---|
+| Brand | price | Asics 1, Brooks 3, Nike 1, Saucony 1 |
+| Size | price | 9: 3, 10: 4, 11: 4 |
+| Price | none | under 125: 1, 125 to 149: 6, 150 and up: 2 |
+| Rating | price | 4.5 and up: 3 |
+
+- The six shoes priced from 125 to 149 are P1, P2 and P3 (Brooks), P5 (Asics), P7 (Saucony) and P10 (Nike), which gives the brand counts. P4 at 160 and P11 at 250 are in the band above, and P8 at 120 is in the band below.
+- Sizes among the six: size 9 is in stock for P1, P3 and P10; size 10 for P1, P2, P7 and P10; size 11 for P1, P2, P5 and P10.
+- The price facet ignores its own selection, so it still shows all nine matches: 1, 6 and 2.
+- Ratings of 4.5 and up among the six: P1 (4.6), P2 (4.5) and P7 (4.5).
+
+After also ticking Nike:
+
+| Facet | Selections applied to the count | Counts |
+|---|---|---|
+| Brand | price | Asics 1, Brooks 3, Nike 1, Saucony 1 |
+| Size | price and brand | 9: 1, 10: 1, 11: 1 |
+| Price | brand | 125 to 149: 1, 150 and up: 1 |
+| Rating | price and brand | none |
+
+- The brand counts do not change, because they never applied the brand selection.
+- The price counts now apply the brand selection: Nike's running shoes are P10 at 130 and P11 at 250. The band under 125 disappears, because the basketball shoe P12 at 120 does not match the query.
+- The single result P10 is in stock in all three sizes and is rated 4.3, so no rating value has a count.
+
+Every count answers the same question: how many results there would be if that value were the only one ticked in its facet, with the other facets' selections kept. Ticking 150 and up in place of 125 to 149 would give exactly one result, the Vaporfly P11.
+
+**Problem 3 (ordering the relaxations by a penalty).** Suppose the store scores each jacket by a penalty for each constraint it fails: 4 for the wrong size, 3 for the wrong type, 2 for the wrong material, 1 for a different color and 0.5 for a similar shade. The weights are illustrative. Rank the six items for `red leather jacket size m`.
+
+*Solution.* The order is J1, J3, then J4 and J5 tied, then J6, then J2.
+
+Each of the six items fails exactly one of the four constraints, so each has a single penalty:
+
+| Item | Constraint failed | Penalty |
+|---|---|---|
+| J1 | color (burgundy, a similar shade) | 0.5 |
+| J3 | color (black) | 1 |
+| J4 | material (suede) | 2 |
+| J5 | material (denim) | 2 |
+| J6 | type (coat) | 3 |
+| J2 | size (L) | 4 |
+
+Counting failed constraints alone could not order the items, since all six fail one. The weights are where the knowledge about the domain enters: the jacket that does not fit comes last, and the near shade comes first. Changing the weights changes the order. A store that made material matter more than type would move J6 above J4 and J5. That is why the article suggests learning the order from what customers buy after a relaxed query, and why no single setting of the weights is correct for every category of product.
+
 ## What we have learned
 
 The intranet's forty results for `travel policy` were more likely a sign of missing evidence than of a poor engine. Enterprise search lacks links and clicks, and it must respect permissions. Late binding costs about $10/a$ checks per page, which is 200 for a searcher who may read one document in twenty. Personal search is mostly re-finding, guided by dates, senders, and remembered places. Product search works on structured records. Its facet counts must ignore each facet's own selection, and its relaxations must respect which constraints a customer will give up. In every setting, the text-only methods are the part that transfers.
 
-That leaves a practical question. The same engine needed a permission filter in one setting, date sorting in another, and attribute parsing and facet counting in a third. How should a search engine be built so that its text analysis, index, and ranking can each be swapped for the setting at hand? The last article of this topic, [[designing-a-modular-search-engine|Designing a Modular Search Engine]], takes up that design.
+That leaves a practical matter. The same engine needed a permission filter in one setting, date sorting in another, and attribute parsing and facet counting in a third. The last article of this topic, [[designing-a-modular-search-engine|Designing a Modular Search Engine]], shows how a search engine is built so that its text analysis, index, and ranking can each be swapped for the setting at hand.
 
 ## References
 

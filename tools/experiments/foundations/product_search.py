@@ -153,3 +153,78 @@ if __name__ == '__main__':
     print('\nnaive brand counts after selecting Brooks (counted over results):', naive)
     relax()
     late_binding()
+
+    print('\n== Reference pass (Nov 2026)')
+    from math import comb, sqrt
+
+    # Late binding: the number of candidates checked is a sum of 10 geometric waits.
+    # P(N = m) = C(m - 1, 9) a^10 (1 - a)^(m - 10) for m >= 10; mean 10 / a; variance 10 (1 - a) / a^2.
+    def pmf(m, a, k=10):
+        return comb(m - 1, k - 1) * a ** k * (1 - a) ** (m - k)
+
+    def cdf(m, a, k=10):
+        return sum(pmf(j, a, k) for j in range(k, m + 1))
+
+    def percentile(q, a, k=10):
+        m, c = k, 0.0
+        while True:
+            c += pmf(m, a, k)
+            if c >= q:
+                return m
+            m += 1
+
+    for a, mean, p95 in ((0.9, 11, 13), (0.5, 20, 28), (0.2, 50, 76), (0.05, 200, 311)):
+        assert round(10 / a) == mean and percentile(0.95, a) == p95 == nbinom.ppf(0.95, 10, a) + 10
+        m_num = sum(j * pmf(j, a) for j in range(10, 5000))
+        v_num = sum((j - 10 / a) ** 2 * pmf(j, a) for j in range(10, 5000))
+        assert abs(m_num - 10 / a) < 1e-6 and abs(v_num - 10 * (1 - a) / a ** 2) < 1e-4
+    assert round(10 / 0.9, 2) == 11.11
+    # Problem 1: a = 0.2
+    a = 0.2
+    sd = sqrt(10 * (1 - a) / a ** 2)
+    print(f'  P1: a=0.2 mean {10 / a:.0f}, sd {sd:.2f}, P(N <= 50) {cdf(50, a):.3f}, 99th percentile {percentile(0.99, a)},'
+          f' P(N <= 100) {cdf(100, a):.4f}')
+    assert round(sd, 2) == 14.14 and round(cdf(50, a), 3) == 0.556 and percentile(0.99, a) == 89
+    assert round(cdf(100, a), 4) == 0.9977
+    # the contractor, a = 0.05
+    a = 0.05
+    sd5 = sqrt(10 * (1 - a) / a ** 2)
+    print(f'  P1: a=0.05 sd {sd5:.2f}, P(N <= 200) {cdf(200, a):.3f}, 99th percentile {percentile(0.99, a)}')
+    print(f'  P1: a=0.05 P(N <= 100) {cdf(100, a):.3f}')
+    assert round(cdf(100, a), 3) == 0.028
+    assert round(sd5, 2) == 61.64 and round(cdf(200, a), 3) == 0.545 and percentile(0.99, a) == 371
+
+    # Problem 2: price band 125 to 149, then Nike
+    sel1 = {'price': {'125 to 149'}}
+    h1 = [it[0] for it in matches if passes(it, sel1)]
+    c1 = facet_counts(matches, sel1)
+    print('  P2: price 125-149 ->', h1, c1)
+    assert h1 == ['P1', 'P2', 'P3', 'P5', 'P7', 'P10']
+    assert c1['brand'] == {'Asics': 1, 'Brooks': 3, 'Nike': 1, 'Saucony': 1}
+    assert c1['price'] == {'125 to 149': 6, '150 and up': 2, 'under 125': 1}
+    assert c1['size'] == {'10': 4, '11': 4, '9': 3} and c1['rating'] == {'4.5 and up': 3}
+    sel2 = {'price': {'125 to 149'}, 'brand': {'Nike'}}
+    h2 = [it[0] for it in matches if passes(it, sel2)]
+    c2 = facet_counts(matches, sel2)
+    print('  P2: + Nike ->', h2, c2)
+    assert h2 == ['P10']
+    assert c2['brand'] == {'Asics': 1, 'Brooks': 3, 'Nike': 1, 'Saucony': 1}
+    assert c2['price'] == {'125 to 149': 1, '150 and up': 1}
+    assert c2['size'] == {'10': 1, '11': 1, '9': 1} and c2['rating'] == {}
+    # the multi-valued sum: sizes in stock over the nine matches
+    assert sum(len(it[5]) for it in matches) == 17 and len(matches) == 9
+
+    # Problem 3: illustrative mismatch penalties for the jacket query
+    want = ('jacket', 'leather', 'red', 'M')
+    pen = {'kind': 3, 'material': 2, 'size': 4}
+    def penalty(j):
+        _, kind, material, color, size = j
+        t = 0.0
+        t += pen['kind'] * (kind != want[0]) + pen['material'] * (material != want[1]) + pen['size'] * (size != want[3])
+        t += 0 if color == 'red' else 0.5 if color in SIMILAR_COLORS['red'] else 1
+        return t
+    order = sorted(JACKETS, key=lambda j: (penalty(j), j[0]))
+    print('  P3:', [(j[0], penalty(j)) for j in order])
+    assert [(j[0], penalty(j)) for j in order] == [('J1', 0.5), ('J3', 1), ('J4', 2), ('J5', 2), ('J6', 3), ('J2', 4)]
+    mism = {j[0]: sum(x != y for x, y in zip(j[1:], want)) for j in JACKETS}
+    assert set(mism.values()) == {1}

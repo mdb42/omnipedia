@@ -175,3 +175,56 @@ if __name__ == '__main__':
         missed = [r[0] for r in R if r[4] and r not in rel]
         print(f'  {key} {label:18s} retrieved {len(got):2d} relevant {len(rel):2d} '
               f'recall {rc:.2f} precision {pr:.2f} NNR {nnr:.1f} missed {missed}')
+
+    print('\n== Reference pass (Nov 2026)')
+    # The identifiers each strategy retrieves, as printed in the article's table.
+    got_ids = {}
+    for key, label, f in STRATEGIES:
+        got, rel, rc, pr, nnr = evaluate(f)
+        got_ids[key] = ([r[0] for r in got if r[4]], [r[0] for r in got if not r[4]])
+        print(f'  {key}: relevant {" ".join(got_ids[key][0])} | not relevant {" ".join(got_ids[key][1])}')
+    rs = lambda *n: ['r%d' % i for i in n]
+    ns = lambda *n: ['n%d' % i for i in n]
+    assert got_ids['A'] == (rs(1, 2, 3, 4, 5, 6, 7, 8, 10), ns(1, 2, 3, 4, 5, 6, 7, 8, 9, 15, 16, 17, 18, 20))
+    assert got_ids['B'] == (rs(1, 3, 7, 10), ns(1, 2, 3, 15, 18))
+    assert got_ids['C'] == (rs(1, 3, 6, 7, 10), ns(1, 2, 3, 15, 18))
+    assert got_ids['D'] == (rs(1, 2, 3, 4, 5, 6, 7, 8, 10), ns(1, 2, 3, 15, 18))
+    assert got_ids['E'] == (rs(1, 2, 3, 4, 5, 6, 8, 10), [])
+    assert got_ids['F'] == (rs(1, 2, 3, 4, 5, 6, 7, 8, 10), ns(18))
+    assert got_ids['G'] == (rs(1, 2, 3, 4, 5, 6, 7, 8, 9, 10), ns(18))
+    assert len(R) == 30 and sum(r[4] for r in R) == 10
+
+    # Worked problems
+    # 1: records screened per included study (retrieved / relevant retrieved)
+    nnr = {k: (len(a) + len(b)) / len(a) for k, (a, b) in got_ids.items()}
+    print('  screened per included study:', {k: round(v, 2) for k, v in nnr.items()})
+    assert [round(nnr[k], 2) for k in 'ABCDEFG'] == [2.56, 2.25, 2.0, 1.56, 1.0, 1.11, 1.1]
+    # 2: what each block retrieves on its own, and set arithmetic for strategy F
+    hits = {name.split(':')[0]: {r[0] for r in R if f(r)} for name, f in BLOCKS.items()}
+    print('  block sizes:', {k: len(v) for k, v in hits.items()})
+    assert {k: len(v) for k, v in hits.items()} == {'P': 23, 'P2': 24, 'I1': 15, 'I2': 16, 'I3': 21, 'D1': 20, 'D2': 23}
+    assert hits['P'] & hits['I3'] & hits['D2'] == set(got_ids['F'][0] + got_ids['F'][1])
+    assert hits['P2'] - hits['P'] == {'r9'} and hits['D2'] - hits['D1'] == {'r7', 'r9', 'n18'}
+    assert hits['I3'] - hits['I2'] == {'r2', 'r4', 'r5', 'r8', 'n11'} and hits['I2'] - hits['I1'] == {'r6'}
+
+    # 3: PRES (Magdy and Jones, 2010): 1 - (mean rank of the relevant - (n + 1) / 2) / N_max,
+    # a relevant document not retrieved within N_max counting as rank N_max + i (i its index, found ones first)
+    def pres(found_ranks, n, n_max):
+        ranks = sorted(found_ranks) + [n_max + i for i in range(len(found_ranks) + 1, n + 1)]
+        return 1 - (sum(ranks) / n - (n + 1) / 2) / n_max
+    assert pres([1, 2, 3, 4], 4, 10) == 1.0 and pres([], 4, 10) == 0.0
+    y, z = pres([2, 5, 9], 4, 10), pres([7, 8, 9, 10], 4, 10)
+    print('  PRES: Y', y, ' Z', z)
+    assert abs(y - 0.5) < 1e-12 and abs(z - 0.4) < 1e-12
+    assert sum([2, 5, 9, 14]) == 30 and sum([7, 8, 9, 10]) == 34
+    # the bounds stated by the authors: between n R^2 / N_max (worst order) and R (best order)
+    for n, n_max, k in ((4, 10, 3), (10, 20, 8), (10, 100, 5), (4, 10, 4)):
+        Rr = k / n
+        best = pres(range(1, k + 1), n, n_max)
+        worst = pres(range(n_max - k + 1, n_max + 1), n, n_max)
+        assert abs(best - Rr) < 1e-12 and abs(worst - n * Rr * Rr / n_max) < 1e-12
+    assert abs(4 * 0.75 ** 2 / 10 - 0.225) < 1e-12
+    # strategy G's eleven records in two orders, N_max = 11, n = 10
+    g_best, g_worst = pres(range(1, 11), 10, 11), pres(range(2, 12), 10, 11)
+    print('  PRES of G with the protocol last / first:', round(g_best, 3), round(g_worst, 3))
+    assert g_best == 1.0 and round(g_worst, 3) == 0.909
