@@ -353,3 +353,190 @@ for lab_, aa in (('as drawn', old10), ('with the error', a2)):
 out['eq_med'] = eq_med
 out['unequal'] = unequal
 sd.save(SLUG, out)
+
+print('\n== Reference pass (Nov 2026)')
+from fractions import Fraction  # noqa: E402
+from itertools import combinations  # noqa: E402
+
+g_rp = np.random.default_rng(2026)
+
+# W = U + n1(n1+1)/2 with ties of every kind (within a sample and between samples)
+for _ in range(500):
+    n1_, n2_ = int(g_rp.integers(1, 9)), int(g_rp.integers(1, 9))
+    xa = g_rp.integers(0, 6, n1_).astype(float)
+    ya = g_rp.integers(0, 6, n2_).astype(float)
+    rk = sd.midranks(np.concatenate([xa, ya]))
+    U_pairs = sum((xi > yj) + 0.5 * (xi == yj) for xi in xa for yj in ya)
+    assert rk[:n1_].sum() == U_pairs + n1_ * (n1_ + 1) / 2
+    # a midrank is (number of smaller observations) + (number tied with it, itself included, + 1)/2
+    allv_ = np.concatenate([xa, ya])
+    assert all(rk[i] == (allv_ < allv_[i]).sum() + ((allv_ == allv_[i]).sum() + 1) / 2 for i in range(len(allv_)))
+print('W = U + n1(n1+1)/2 holds with ties: 500 random tied samples')
+
+# reversing the order maps U to n1 n2 - U: the null distribution is symmetric about n1 n2/2
+pu8 = sd.mann_whitney_null(8, 8)
+assert np.allclose(pu8, pu8[::-1]) and len(pu8) == 65 and abs(pu8.sum() - 1) < 1e-12
+assert round(2 * pu8[:19].sum(), 3) == 0.161 and round(2 * pu8[:14].sum(), 4) == 0.0499
+assert math.comb(16, 8) == 12870 and round(2 / math.comb(6, 3), 1) == 0.1 and 2 / math.comb(8, 4) < 0.05
+
+# exact conditional distribution with ties: the recursion over the ranks against plain enumeration,
+# and the mean and the tie-corrected variance of W against both
+for _ in range(60):
+    n1_, n2_ = int(g_rp.integers(1, 6)), int(g_rp.integers(1, 6))
+    N_ = n1_ + n2_
+    vals_ = g_rp.integers(0, 4, N_).astype(float)
+    rk = sd.midranks(vals_)
+    sums = np.array([rk[list(c)].sum() for c in combinations(range(N_), n1_)])
+    v_, p_ = sd.ranksum_null(rk, n1_)
+    for s_ in np.unique(sums):
+        assert abs(p_[np.abs(v_ - s_) < 1e-9].sum() - np.mean(sums == s_)) < 1e-12
+    ts_ = sd.tie_sizes(vals_)
+    var_formula = n1_ * n2_ / 12 * ((N_ + 1) - (ts_ ** 3 - ts_).sum() / (N_ * (N_ - 1))) if N_ > 1 else 0.0
+    assert abs(sums.mean() - n1_ * (N_ + 1) / 2) < 1e-9
+    assert abs(sums.var() - var_formula) < 1e-9
+print('conditional null distribution, mean n1(N+1)/2 and tie-corrected variance: 60 random tied samples')
+assert abs(64 * 17 / 12 - 90.667) < 5e-4 and abs(64 / 12 * (17 - 12 / (16 * 15)) - 90.40) < 5e-3
+
+# theta(Delta) = P(Y' + Delta > Y) + P(=)/2 for Y, Y' i.i.d. from a discrete distribution, exactly:
+# theta(0) = 1/2, theta(-Delta) = 1 - theta(Delta), theta(Delta) - 1/2 >= P(|Y - Y'| < Delta)/2 > 0
+gdist = {0: Fraction(1, 2), 1: Fraction(1, 6), 4: Fraction(1, 3)}
+
+
+def theta_shift(dl):
+    tot = Fraction(0)
+    for y1, p1 in gdist.items():
+        for y2, p2 in gdist.items():
+            if y1 + dl > y2:
+                tot += p1 * p2
+            elif y1 + dl == y2:
+                tot += p1 * p2 / 2
+    return tot
+
+
+assert theta_shift(Fraction(0)) == Fraction(1, 2)
+for dl in (Fraction(1, 2), Fraction(1), Fraction(2), Fraction(3), Fraction(4), Fraction(9, 2)):
+    near = sum(p1 * p2 for y1, p1 in gdist.items() for y2, p2 in gdist.items() if abs(y1 - y2) < dl)
+    assert theta_shift(dl) - Fraction(1, 2) >= near / 2 > 0
+    assert theta_shift(-dl) == 1 - theta_shift(dl)
+print('shift model X = Y + Delta: theta > 1/2 for Delta > 0 and theta(-Delta) = 1 - theta(Delta) (exact, discrete case)')
+
+# the small-sample power table against the efficiencies
+for name in dens:
+    if name != 'uniform':
+        assert (pw[name][1][1] > pw[name][1][0]) == (ares[name] > 1)
+assert abs(ares['uniform'] - 1) < 1e-3 and round(pw['uniform'][1][1], 3) == 0.736 and round(pw['uniform'][1][0], 3) == 0.800
+
+print('\n-- Worked problems')
+# Problem 1: the null distribution of U for 4 and 4
+pu4 = sd.mann_whitney_null(4, 4)
+cnt4 = [int(round(x * 70)) for x in pu4]
+assert math.comb(8, 4) == 70 and cnt4 == [1, 1, 2, 3, 5, 5, 7, 7, 8, 7, 7, 5, 5, 3, 2, 1, 1]
+# the recurrence by hand for the first values: p_{4,4}(u) = (p_{3,4}(u - 4) + p_{4,3}(u))/2
+p34, p43 = sd.mann_whitney_null(3, 4), sd.mann_whitney_null(4, 3)
+c34 = [int(round(x * 35)) for x in p34]
+assert c34 == [1, 1, 2, 3, 4, 4, 5, 4, 4, 3, 2, 1, 1] and np.allclose(p34, p43)
+for u_ in range(17):
+    left = p34[u_ - 4] if 0 <= u_ - 4 < len(p34) else 0.0
+    right = p43[u_] if u_ < len(p43) else 0.0
+    assert abs(pu4[u_] - (left + right) / 2) < 1e-12
+mean4 = sum(u_ * c for u_, c in enumerate(cnt4)) / 70
+var4 = sum((u_ - mean4) ** 2 * c for u_, c in enumerate(cnt4)) / 70
+assert mean4 == 8 and abs(var4 - 4 * 4 * 9 / 12) < 1e-12 and 4 * 4 * 9 / 12 == 12
+assert Fraction(2, 70) == Fraction(1, 35) and round(2 / 70, 4) == 0.0286 and round(4 / 70, 4) == 0.0571
+print(f'P1 U for 4 and 4: counts {cnt4}; mean {mean4}, variance {var4}; 2/70 = {2 / 70:.4f}, 4/70 = {4 / 70:.4f}')
+
+# Problem 2: the youngest and oldest age groups of the one-way ANOVA sample (values to 0.1 mm Hg)
+g_y = np.array([114.7, 110.7, 110.0, 114.0, 118.7, 114.0, 96.7, 100.0, 110.0, 94.0])      # 18-29
+g_o = np.array([144.7, 156.0, 108.7, 134.0, 110.0, 122.7, 144.0, 126.0, 142.0, 115.3])    # 60 and over
+rs2 = ranksum(g_o, g_y)
+rk2 = rs2['ranks']
+print('P2 ranks, oldest:', rk2[:10].tolist(), 'youngest:', rk2[10:].tolist(), 'ties', rs2['ties'])
+assert sorted(rk2[:10].tolist()) == [4, 6, 12, 14, 15, 16, 17, 18, 19, 20]
+assert sorted(rk2[10:].tolist()) == [1, 2, 3, 6, 6, 8, 9.5, 9.5, 11, 13]
+assert rs2['W'] == 141 and rs2['U'] == 86 and rk2[10:].sum() == 69 and rs2['ties'] == [3, 2]
+assert rs2['EW'] == 105 and rs2['var0'] == 175
+tie_cut = 100 * ((3 ** 3 - 3) + (2 ** 3 - 2)) / (12 * 20 * 19)
+assert abs(rs2['var'] - (175 - tie_cut)) < 1e-12
+rs2n = ranksum(g_o, g_y, cc=False)
+print(f"   W = {rs2['W']}, U = {rs2['U']}; Var {rs2['var0']} - {tie_cut:.4f} = {rs2['var']:.4f}, SD {math.sqrt(rs2['var']):.4f}; "
+      f"z (cc) = {rs2['z']:.4f}, p = {rs2['p']:.4f}; z (no cc) = {rs2n['z']:.4f}, p = {rs2n['p']:.4f}; exact conditional p = {rs2['pexact']:.4f}")
+assert round(tie_cut, 3) == 0.658 and round(rs2['var'], 3) == 174.342 and round(math.sqrt(rs2['var']), 3) == 13.204
+assert round(rs2['z'], 3) == 2.689 and round(rs2['p'], 4) == 0.0072 and round(rs2['pexact'], 4) == 0.0047
+assert round(rs2n['z'], 3) == 2.726
+
+# Problem 3: Hodges-Lehmann estimate and interval for the 8 men and 8 women
+a8, b8 = np.array(out['worked8']['a']), np.array(out['worked8']['b'])
+# each value is a mean of three whole-number readings, so 3 x value is a whole number: work in thirds
+a3, b3 = np.rint(3 * a8), np.rint(3 * b8)
+assert np.allclose(a3 / 3, a8) and np.allclose(b3 / 3, b8)
+a8, b8 = a3 / 3, b3 / 3
+diffs = np.sort((a3[:, None] - b3[None, :]).ravel()) / 3
+assert len(diffs) == 64
+hl = (diffs[31] + diffs[32]) / 2
+lo_ci, hi_ci = diffs[13], diffs[50]                 # 14th smallest and 14th largest (51st smallest)
+print(f'P3 differences: median (32nd, 33rd = {diffs[31]:.3f}, {diffs[32]:.3f}) = {hl:.3f}; '
+      f'14th smallest {lo_ci:.3f}, 14th largest {hi_ci:.3f}; means differ by {a8.mean() - b8.mean():.3f}')
+ud = np.unique(diffs)
+for d0 in np.concatenate([ud[:-1] + np.diff(ud) / 2, [ud[0] - 1, ud[-1] + 1]]):   # shifts that tie no pair
+    u0 = sum(int(xi - d0 > yj) for xi in a8 for yj in b8)     # U for the samples a8 - d0 and b8
+    assert u0 == (diffs > d0).sum()
+    assert (14 <= u0 <= 50) == (lo_ci <= d0 < hi_ci)
+assert round(hl, 1) == 7.3 and round(lo_ci, 1) == -10.0 and round(hi_ci, 1) == 28.0
+assert round(diffs[31], 1) == 6.0 and round(diffs[32], 1) == 8.7
+assert round(1 - 2 * pu8[:14].sum(), 4) == 0.9501 and round(a8.mean() - b8.mean(), 1) == 10.7
+
+# Problem 4: the variance of U when the two distributions differ
+grid = np.linspace(-12, 12, 480_001)
+hg = grid[1] - grid[0]
+phi = np.exp(-grid ** 2 / 2) / math.sqrt(2 * math.pi)
+
+
+def Phi(x):
+    return np.array([sd.N01.cdf(float(v)) for v in x]) if np.ndim(x) else sd.N01.cdf(float(x))
+
+
+Phi_grid = np.interp(grid, np.linspace(-12, 12, 4801), Phi(np.linspace(-12, 12, 4801)))
+# X ~ N(0, 1), Y ~ N(0, 9): q_x = P(X > Y, X > Y') = E[Phi(X/3)^2]; q_y = P(X > Y, X' > Y) = E[(1 - Phi(Y))^2]
+q_x = float((np.interp(grid / 3, grid, Phi_grid) ** 2 * phi).sum() * hg)
+q_y = float(((1 - np.interp(3 * grid, grid, Phi_grid, left=0.0, right=1.0)) ** 2 * phi).sum() * hg)
+assert abs(q_x - (0.25 + math.asin(0.1) / (2 * math.pi))) < 1e-6      # closed form for normal variables
+assert abs(q_y - (0.25 + math.asin(0.9) / (2 * math.pi))) < 1e-6
+xi_x, xi_y = q_x - 0.25, q_y - 0.25
+print(f'P4 q_x = {q_x:.4f}, q_y = {q_y:.4f}; xi_x = {xi_x:.4f}, xi_y = {xi_y:.4f}')
+assert round(q_x, 4) == 0.2659 and round(q_y, 4) == 0.4282 and round(xi_x, 4) == 0.0159 and round(xi_y, 4) == 0.1782
+
+
+def var_u(n1_, n2_, th, cx, cy):
+    return n1_ * n2_ * (th * (1 - th) + (n2_ - 1) * cx + (n1_ - 1) * cy)
+
+
+# identical continuous distributions: both covariances are 1/3 - 1/4 = 1/12 and the formula is n1 n2 (N+1)/12
+for n1_, n2_ in ((8, 8), (10, 40), (3, 5)):
+    assert abs(var_u(n1_, n2_, 0.5, 1 / 12, 1 / 12) - n1_ * n2_ * (n1_ + n2_ + 1) / 12) < 1e-9
+expect = {'25,25': (3068.7, 2656.25, 1.155, 0.068), '10,40': (990.3, 1700.0, 0.583, 0.010),
+          '40,10': (2937.6, 1700.0, 1.728, 0.136)}
+for key, (v_true_ref, v_null_ref, ratio_ref, rate_ref) in expect.items():
+    n1_, n2_ = (int(s_) for s_ in key.split(','))
+    v_true = var_u(n1_, n2_, 0.5, xi_x, xi_y)
+    v_null = n1_ * n2_ * (n1_ + n2_ + 1) / 12
+    rate = 2 * (1 - sd.N01.cdf(1.959963984540054 / math.sqrt(v_true / v_null)))
+    gs = np.random.default_rng(31_000 + n1_)
+    Xs = gs.standard_normal((40_000, n1_))
+    Ys = 3 * gs.standard_normal((40_000, n2_))
+    Us = (Xs[:, :, None] > Ys[:, None, :]).sum(axis=(1, 2))
+    print(f'   n1 = {n1_} (SD 1), n2 = {n2_} (SD 3): Var(U) = {v_true:.1f} (simulated {Us.var():.1f}), null formula {v_null:.2f}, '
+          f'ratio {v_true / v_null:.3f}; predicted rejection rate {rate:.3f}, simulated in Part 5b {unequal[key]["rs"]:.4f}')
+    assert abs(v_true - v_true_ref) < 0.1 and abs(v_null - v_null_ref) < 1e-9
+    assert round(v_true / v_null, 3) == ratio_ref and round(rate, 3) == rate_ref
+    assert abs(Us.var() / v_true - 1) < 0.03
+    assert abs(rate - unequal[key]['rs']) < 0.004
+
+# Problem 5: efficiencies in closed form against the numerical integrals of Part 6
+assert abs(ares['uniform'] - 1) < 1e-3 and abs(ares['exponential'] - 3) < 1e-3
+assert abs(12 * 1.0 * ((fmin(xs) ** 2).sum() * hx) ** 2 - 108 / 125) < 1e-4 and 108 / 125 == 0.864
+assert Fraction(12) * Fraction(1, 5) * Fraction(3, 5) ** 2 == Fraction(108, 125)      # parabola on [-1, 1]
+par = lambda x: np.where(np.abs(x) <= 1, 0.75 * (1 - x * x), 0.0)  # noqa: E731
+assert abs((par(xs)).sum() * hx - 1) < 1e-6 and abs((xs ** 2 * par(xs)).sum() * hx - 0.2) < 1e-6
+assert abs((par(xs) ** 2).sum() * hx - 0.6) < 1e-6
+print(f"P5 uniform {ares['uniform']:.4f} (1), exponential {ares['exponential']:.4f} (3), parabola 108/125 = {108 / 125}")
+print('reference pass checks passed')

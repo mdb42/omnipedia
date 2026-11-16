@@ -390,3 +390,136 @@ for name in dists:
 out['power'] = {k: [[x[0] for x in r] for r in v] for k, v in power_tab.items()}
 out['ares'] = ares
 sd.save(SLUG, out)
+
+print('\n== Reference pass (Nov 2026)')
+from fractions import Fraction  # noqa: E402
+
+
+def enum_wplus(ranks):
+    """W+ for every one of the 2^n sign patterns of the given (mid)ranks."""
+    return np.array([sum(rk for rk, k in zip(ranks, pat) if k) for pat in product((0, 1), repeat=len(ranks))])
+
+
+# the sign is independent of the size under symmetry: a discrete symmetric distribution, exactly
+sym = {-3: Fraction(1, 10), -1: Fraction(3, 10), 0: Fraction(1, 5), 1: Fraction(3, 10), 3: Fraction(1, 10)}
+assert sum(sym.values()) == 1
+for a in (1, 3):
+    p_size = sym[a] + sym[-a]
+    assert sym[a] / p_size == Fraction(1, 2)          # P(D > 0 | |D| = a) = 1/2 for every nonzero size
+print('symmetric D: P(D > 0 | |D| = a) = 1/2 for each nonzero size a')
+
+# flipping every sign maps W+ to n(n+1)/2 - W+, so the null distribution is symmetric about n(n+1)/4
+cnt9 = [counts[w] for w in range(46)]
+assert cnt9 == cnt9[::-1] and sum(cnt9) == 512
+assert sum(cnt9[:15]) == 92 and sum(cnt9[31:]) == 92
+
+# the variance of the integers 1..t is (t^2 - 1)/12, so midranks cut the sum of squares by (t^3 - t)/12
+for tt in range(1, 40):
+    ints = range(1, tt + 1)
+    var_t = Fraction(sum(i * i for i in ints), tt) - Fraction(tt + 1, 2) ** 2
+    assert var_t == Fraction(tt * tt - 1, 12)
+    mid = Fraction(tt + 1, 2)
+    assert sum(i * i for i in ints) - tt * mid ** 2 == Fraction(tt ** 3 - tt, 12)
+print('variance of 1..t = (t^2 - 1)/12 and the reduction (t^3 - t)/12: checked for t = 1..39')
+
+# Lyapunov's ratio for W+: sum E|X_i|^3 / s^3 <= 2 sqrt(n)/(n + 1), with or without ties
+g_rp = np.random.default_rng(2026)
+for nn_ in (9, 20, 100, 1000):
+    for tied in (False, True):
+        raw = g_rp.integers(1, max(3, nn_ // 3), nn_) if tied else np.arange(1, nn_ + 1)
+        rk = sd.midranks(np.asarray(raw, float))
+        s2 = (rk ** 2).sum() / 4
+        ratio = ((rk / 2) ** 3).sum() / s2 ** 1.5
+        bound = 2 * math.sqrt(nn_) / (nn_ + 1)
+        assert ratio <= bound + 1e-12
+        assert s2 >= nn_ * (nn_ + 1) ** 2 / 16 - 1e-9
+    print(f'  n = {nn_:4d}: Lyapunov ratio (no ties) {((np.arange(1, nn_ + 1) / 2) ** 3).sum() / ((np.arange(1, nn_ + 1) ** 2).sum() / 4) ** 1.5:.4f} <= bound {bound:.4f}')
+
+# W+ = number of positive Walsh averages (no ties, no zeros): random continuous samples
+for _ in range(300):
+    nn_ = int(g_rp.integers(2, 15))
+    dv = g_rp.standard_normal(nn_) + 0.3
+    rk = sd.midranks(np.abs(dv))
+    wplus = rk[dv > 0].sum()
+    walsh_pos = sum(dv[i] + dv[j] > 0 for i in range(nn_) for j in range(i, nn_))
+    assert wplus == walsh_pos
+print('W+ = number of positive Walsh averages: 300 random samples')
+
+# normal density: int f^2 = 1/(2 sigma sqrt(pi)), f(0) = 1/(sigma sqrt(2 pi)); the two efficiencies
+for sg_ in (1.0, 2.5):
+    fn = lambda x, s=sg_: np.exp(-x * x / (2 * s * s)) / (s * math.sqrt(2 * math.pi))  # noqa: E731
+    i2 = (fn(xs) ** 2).sum() * hx
+    assert abs(i2 - 1 / (2 * sg_ * math.sqrt(math.pi))) < 1e-9
+    a_sr, a_s = are(fn, sg_ ** 2)
+    assert abs(a_sr - 3 / math.pi) < 1e-8 and abs(a_s - 2 / math.pi) < 1e-8
+assert round(3 / math.pi, 3) == 0.955 and round(2 / math.pi, 3) == 0.637
+assert round(math.pi / 3, 2) == 1.05 and round(math.pi / 2, 2) == 1.57
+
+# the small-sample table: every comparison with the t test goes the way the efficiency says;
+# the comparison between the two rank tests under the Laplace shape does not
+for name in dists:
+    pw_t, pw_sr, pw_s = (power_tab[name][1][j][0] for j in range(3))
+    a_sr, a_s = ares[name]
+    assert (pw_sr > pw_t) == (a_sr > 1)
+    if abs(a_s - 1) > 0.01:
+        assert (pw_s > pw_t) == (a_s > 1)
+assert ares['Laplace'][1] > ares['Laplace'][0] and power_tab['Laplace'][1][2][0] < power_tab['Laplace'][1][1][0]
+assert round(power_tab['Laplace'][1][1][0], 3) == 0.855 and round(power_tab['Laplace'][1][2][0], 3) == 0.817
+assert round(size_sr, 4) == 0.0484 and round(size_s, 4) == 0.0414
+
+print('\n-- Worked problems')
+# Problem 1: drug 2 alone against no drug
+x2 = np.array([b for _, _, b in sd.SLEEP])
+assert x2.tolist() == [1.9, 0.8, 1.1, 0.1, -0.1, 4.4, 5.5, 1.6, 4.6, 3.4]
+pos2, neg2, n2_, p_sign2 = sign_test(x2)
+assert (pos2, neg2, n2_) == (9, 1, 10)
+assert Fraction(2 * (1 + 10), 2 ** 10) == Fraction(11, 512) and abs(p_sign2 - 22 / 1024) < 1e-12
+wp2, wm2, r2, s2_ = signed_rank(x2)
+assert sorted(r2.tolist()) == [1.5, 1.5, 3, 4, 5, 6, 7, 8, 9, 10] and (wp2, wm2) == (53.5, 1.5)
+all_w = enum_wplus(sorted(r2.tolist()))
+n_low = int((all_w <= 1.5).sum())
+n_high = int((all_w >= 53.5).sum())
+assert n_low == 3 and n_high == 3
+p_exact2 = (n_low + n_high) / 1024
+assert abs(p_exact2 - exact_p(r2, wp2)) < 1e-12
+m2, v2, z2, pz2 = normal_p(r2, wp2)
+assert m2 == 27.5 and abs(v2 - (10 * 11 * 21 / 24 - (2 ** 3 - 2) / 48)) < 1e-12 and abs(v2 - 96.125) < 1e-12
+t2, pt2 = t_one(x2)
+print(f'P1 drug 2 alone: sign 9 of 10, p = 22/1024 = {p_sign2:.4f}; W- = {wm2}, W+ = {wp2}; exact p = 6/1024 = '
+      f'{p_exact2:.5f}; normal: E {m2}, Var {v2}, SD {math.sqrt(v2):.4f}, z = {z2:.3f}, p = {pz2:.4f}; '
+      f't: mean {x2.mean():.2f}, s {x2.std(ddof=1):.4f}, t = {t2:.3f}, p = {pt2:.4f}')
+assert round(p_sign2, 4) == 0.0215 and round(p_exact2, 4) == 0.0059
+assert round(math.sqrt(v2), 3) == 9.804 and round(z2, 3) == 2.601 and round(pz2, 4) == 0.0093
+assert round(float(x2.mean()), 2) == 2.33 and round(float(x2.std(ddof=1)), 3) == 2.002
+assert round(t2, 3) == 3.680 and round(pt2, 4) == 0.0051
+
+# Problem 2: the smallest two-sided p-value of either test with n nonzero differences is 2/2^n
+for nn_ in range(1, 13):
+    w_all = enum_wplus(range(1, nn_ + 1))
+    top = nn_ * (nn_ + 1) // 2
+    assert (w_all == 0).sum() == 1 and (w_all == top).sum() == 1
+assert [nn_ for nn_ in range(1, 20) if 2 / 2 ** nn_ <= 0.05][0] == 6
+assert [nn_ for nn_ in range(1, 20) if 2 / 2 ** nn_ <= 0.01][0] == 8
+assert 2 / 2 ** 5 == 0.0625 and 2 / 2 ** 6 == 0.03125 and 2 / 2 ** 7 == 0.015625 and 2 / 2 ** 8 == 0.0078125
+print('P2 smallest p = 2/2^n: n >= 6 for 0.05 (0.03125), n >= 8 for 0.01 (0.0078)')
+
+# Problem 3: sizes 2, 2, 5 -> midranks 1.5, 1.5, 3; the eight sign patterns
+rk3 = sd.midranks(np.array([2.0, 2.0, 5.0]))
+assert rk3.tolist() == [1.5, 1.5, 3.0]
+w3 = sorted(enum_wplus(rk3.tolist()).tolist())
+assert w3 == [0, 1.5, 1.5, 3.0, 3.0, 4.5, 4.5, 6.0]
+mean3 = sum(w3) / 8
+var3 = sum((w - mean3) ** 2 for w in w3) / 8
+assert mean3 == 3.0 == 3 * 4 / 4
+assert var3 == 3.375 == (rk3 ** 2).sum() / 4 == 3 * 4 * 7 / 24 - (2 ** 3 - 2) / 48
+assert 3 * 4 * 7 / 24 == 3.5
+print(f'P3 midranks 1.5, 1.5, 3: W+ values {w3}; mean {mean3}, variance {var3} = 3.5 - 0.125')
+
+# Problem 4: Laplace and uniform efficiencies in closed form against numerical integration
+a_sr, a_s = are(lambda x: 0.5 * np.exp(-np.abs(x)), 2.0)
+assert abs(a_sr - 1.5) < 1e-6 and abs(a_s - 2.0) < 1e-9
+half = 1.0
+a_sr_u, a_s_u = are(lambda x: np.where(np.abs(x) <= half, 1 / (2 * half), 0.0), half ** 2 / 3)
+assert abs(a_sr_u - 1.0) < 1e-3 and abs(a_s_u - 1 / 3) < 1e-9
+print(f'P4 Laplace: signed-rank {a_sr:.4f}, sign {a_s:.4f}; uniform: signed-rank {a_sr_u:.4f}, sign {a_s_u:.4f}')
+print('reference pass checks passed')
