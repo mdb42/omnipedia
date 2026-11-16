@@ -434,7 +434,7 @@ rp_n4 = np.array([20, 15, 10, 5], float)
 assert rp_r((rp_n4 - 1) * rp_var4, 2) == [2434.71, 3303.01, 3218.29, 1767.36]
 assert abs(((rp_n4 - 1) * rp_var4).sum() - 10723.37) < 0.005 and abs(((rp_n4 - 1) * rp_var4).sum() / 46 - 233.12) < 0.005
 assert abs(((1 - rp_n4 / 50) * rp_var4).sum() - 925.76) < 0.005 and abs(((1 - rp_n4 / 50) * rp_var4).sum() / 3 - 308.59) < 0.005
-assert abs(308.59 / 233.12 - 1.324) < 5e-4
+assert abs((((1 - rp_n4 / 50) * rp_var4).sum() / 3) / (((rp_n4 - 1) * rp_var4).sum() / 46) - 1.324) < 5e-4
 rp_e = np.full(4, 10.0)
 assert abs(((rp_e - 1) * rp_var4).sum() / 36 - rp_var4.mean()) < 1e-9 and abs(((1 - rp_e / 40) * rp_var4).sum() / 3 - rp_var4.mean()) < 1e-9
 # worked problem 1

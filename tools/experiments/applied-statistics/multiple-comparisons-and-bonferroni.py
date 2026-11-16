@@ -227,9 +227,8 @@ print('\n== Reference pass (Nov 2026)')
 # Uses k, n, n_i, means, sw2, se, rows and holm_adjust from Part 1 (the worked sample).
 assert k == 4 and n == 40 and len(rows) == 6 and abs(sw2 - 166.20) < 0.005 and abs(se - 5.765) < 5e-4
 # Independent tests each at alpha/m: family-wise error rate 1 - (1 - alpha/m)^m <= alpha.
-print(f'six independent tests at 0.05/6: FWER = {1 - (1 - 0.05 / 6) ** 6:.4f}')
-for rp_m in range(1, 60):
-    assert 1 - (1 - 0.05 / rp_m) ** rp_m <= 0.05 + 1e-15
+# the independent-tests formula of the article: 1 - 0.95^6 = 0.265
+assert abs(1 - (1 - alpha) ** len(rows) - 0.265) < 5e-4
 
 # Scheffe: the largest squared contrast statistic is (k - 1) F, attained at c_i = n_i (xbar_i - xbar).
 rp_grand = (n_i * means).sum() / n
@@ -327,11 +326,16 @@ rp_cx = np.array([0.5, 0.5, -0.5, -0.5])
 assert abs((rp_cx * rp_mm).sum() + 1.0) < 1e-12 and abs(math.sqrt((rp_cx ** 2 / 10).sum()) - 0.316) < 5e-4
 assert abs(-1.0 / math.sqrt((rp_cx ** 2 / 10).sum()) + 3.162) < 5e-4 and abs(rp_sch - 2.932) < 5e-4
 # power kept by each procedure in the table of 'What protection costs' (values printed in the article)
-assert 0.72 < 0.625 / 0.856 < 0.78 and 0.72 < 0.658 / 0.856 < 0.78 and 0.24 < 0.027 / 0.110 and 0.037 / 0.110 < 0.34
+rp_big = max(power, key=lambda r_: r_['diff'])
+rp_sml = min(power, key=lambda r_: r_['diff'])
+print('   share of unadjusted power kept, largest difference:', [round(rp_big[key_] / rp_big['unadj'], 2) for key_ in ('bonf', 'holm', 'tukey')],
+      '; smallest:', [round(rp_sml[key_] / rp_sml['unadj'], 2) for key_ in ('bonf', 'holm', 'tukey')])
+assert all(0.72 < rp_big[key_] / rp_big['unadj'] < 0.78 for key_ in ('bonf', 'holm', 'tukey'))
+assert all(0.23 < rp_sml[key_] / rp_sml['unadj'] < 0.35 for key_ in ('bonf', 'holm', 'tukey'))
 # worked problem 1
-assert abs(rp_sw2 - 164.09) < 0.005 and rp_dfw == 355 and abs(0.05 / 6 - 0.00833) < 5e-6
+assert abs(rp_sw2 - 164.09) < 0.005 and rp_dfw == 355 and round(alpha / len(rp_rows), 5) == 0.00833
 assert abs(rp_tb - 2.6531) < 5e-5 and abs(sd.t(0.975, 355) - 1.9667) < 5e-5
-assert abs(rp_q - 3.6504) < 5e-5 and abs(rp_q / math.sqrt(2) - 2.5812) < 5e-5 and abs(1 / 9 + 1 / 53 - 0.12998) < 5e-6
+assert abs(rp_q - 3.6504) < 5e-5 and abs(rp_q / math.sqrt(2) - 2.5812) < 5e-5 and abs(1 / rp_nn[3] + 1 / rp_nn[1] - 0.12998) < 5e-6
 rp_sorted = sorted(zip(rp_rows, rp_holm), key=lambda z_: z_[0][5])
 rp_expect = [(12, 4.618, 2.598, 0.0098, 0.0585), (11, 4.341, 2.534, 0.0117, 0.0702), (8, 4.908, 1.630, 0.1040, 0.6241),
              (4, 2.993, 1.337, 0.1822, 1.0), (3, 2.544, 1.179, 0.2390, 1.0), (-1, 1.925, -0.519, 0.6038, 1.0)]
