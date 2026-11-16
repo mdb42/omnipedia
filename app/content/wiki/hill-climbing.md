@@ -5,7 +5,7 @@ tags: evolutionary computation, local search, optimization, algorithms
 topic: local-search
 ---
 
-Take a tour of the 100 cities in kroA100, a standard instance from the TSPLIB library (Reinelt, 1991), and put the cities in random order. The resulting tour is typically about eight times as long as the shortest one, whose length, 21,282, is known. Now look at every pair of edges in the tour. Ask how much shorter the tour would be if those two edges were removed and the tour reconnected by reversing the path between them. Make the change that shortens the tour the most, and repeat until no pair of edges gives any improvement. Starting from 30 random tours, this procedure needed a median of 104 such moves and ended at tours a median of 6.8% longer than the optimum. It never reached the optimum, and when it stopped, it could not tell how far away the optimum was. Why does a procedure that improves the tour at every step stop short, and does the way it picks its steps matter?
+Take a tour of the 100 cities in kroA100, a standard instance from the TSPLIB library (Reinelt, 1991), and put the cities in random order. The resulting tour is typically about eight times as long as the shortest one, whose length, 21,282, is known. Now look at every pair of edges in the tour. Ask how much shorter the tour would be if those two edges were removed and the tour reconnected by reversing the path between them. Make the change that shortens the tour the most, and repeat until no pair of edges gives any improvement. Starting from 30 random tours, this procedure needed a median of 104 such moves and ended at tours a median of 6.8% longer than the optimum. It never reached the optimum, and when it stopped, it could not tell how far away the optimum was. Why does a procedure that improves the tour at every step stop short, and does the way it picks its steps matter? It stops short because it compares a tour only with the tours one move away, and a tour can be shorter than all of those without being the shortest. The way it picks its steps does matter: it changes what a climb costs and can change where the climb ends.
 
 That procedure is **hill climbing**, the simplest form of [[local-search|local search]]. It holds one candidate solution and looks only at solutions that differ from it by one small change. It moves to a better one until there is none. Later articles in the unit build on the variants and failure modes defined here.
 
@@ -44,17 +44,25 @@ Two facts follow from this picture.
   four distance lookups, whatever the number of cities. The reversed segment is traversed in the opposite direction. With symmetric distances its length does not change. This four-term difference is what the article calls one **evaluation**.
 - **The neighborhood has $n(n-3)/2$ members.** The count is every pair of edges, less the pairs that cannot be reconnected. A tour of $n$ cities has $n$ edges, so there are $\binom{n}{2} = n(n-1)/2$ pairs of edges. The $n$ pairs of adjacent edges share a city and cannot be reconnected any other way, so they give no move. That leaves $n(n-1)/2 - n = n(n-3)/2$ moves, and different pairs give different tours.
 
-**Check your understanding.** How many 2-opt moves does the eight-city tour have?
-
-Twenty. There are $\binom{8}{2} = 28$ pairs of edges, and the 8 adjacent pairs give no move, so $28 - 8 = 20 = 8 \times 5 / 2$. For kroA100 the same count is $100 \times 97 / 2 = 4{,}850$.
+**Example (the eight-city tour).** The eight-city tour has twenty 2-opt moves. There are $\binom{8}{2} = 28$ pairs of edges, and the 8 adjacent pairs give no move, so $28 - 8 = 20 = 8 \times 5 / 2$. For kroA100 the same count is $100 \times 97 / 2 = 4{,}850$.
 
 When $\Delta < 0$ the move shortens the tour. A 2-opt **local optimum** is a tour for which all $n(n-3)/2$ values of $\Delta$ are nonnegative. What does such a tour look like? Here is the claim in one sentence: with Euclidean distances, a tour whose path crosses itself always has an improving 2-opt move, so a 2-opt local optimum never crosses itself.
 
-The argument uses the triangle inequality. Suppose edges $a\text{-}b$ and $c\text{-}d$ cross at a point $X$. Then $d(a, c) \le d(a, X) + d(X, c)$ and $d(b, d) \le d(b, X) + d(X, d)$. The two right-hand sides add up to $d(a, b) + d(c, d)$. The same holds for the other pairing. So whichever reconnection 2-opt makes is shorter: strictly, unless the points are collinear, and up to the rounding that TSPLIB applies to distances. This is why the local optimum pictured later in the article looks tidy, even though it is 2.5% longer than the best tour.
+The argument uses the triangle inequality. Suppose the tour runs $a, b, \ldots, c, d, \ldots$ and back to $a$, and that its edges $a\text{-}b$ and $c\text{-}d$ cross at a point $X$ inside both. The 2-opt move on these two edges replaces them with $a\text{-}c$ and $b\text{-}d$. (The other pairing, $a\text{-}d$ and $b\text{-}c$, would close the path from $b$ to $c$ into a loop of its own and is not a tour.) The triangle inequality gives
+
+$$d(a, c) \le d(a, X) + d(X, c), \qquad d(b, d) \le d(b, X) + d(X, d).$$
+
+Add the two. Because $X$ lies on the segment from $a$ to $b$, $d(a, X) + d(X, b) = d(a, b)$, and because it lies on the segment from $c$ to $d$, $d(c, X) + d(X, d) = d(c, d)$. So the right-hand sides add up to $d(a, b) + d(c, d)$, and
+
+$$d(a, c) + d(b, d) \le d(a, b) + d(c, d).$$
+
+The inequality is strict unless all four cities lie on one line. Equality in $d(a, c) \le d(a, X) + d(X, c)$ requires $X$ to lie on the segment from $a$ to $c$. Then $b$ and $c$ both lie on the line through $a$ and $X$, and so does $d$, which is on the line through $c$ and $X$. Otherwise $\Delta < 0$ for this move, and the tour is not a local optimum.
+
+One caveat applies to kroA100. TSPLIB rounds each distance to the nearest integer, so a gain smaller than the rounding can disappear, and the proof covers exact Euclidean distances only. The local optimum pictured later in the article has no crossing edges, as the proof leads us to expect, even though it is 2.5% longer than the best tour.
 
 Because the state is a complete solution, a local search needs almost no memory: one state, and the best value seen. It also produces an answer at any time. That is why local search is used on problems far too large to search systematically (Russell and Norvig, 2020, §4.1). The names follow the direction of improvement. When $f$ is a fitness to maximize, the search climbs; when it is a cost such as tour length, the same algorithm is called descent. This article writes $f$ as a quantity to maximize, and the TSP examples minimize tour length.
 
-With the ingredients fixed, one question remains open: which improving neighbor should the search take?
+With the ingredients fixed, one choice remains: which improving neighbor the search takes. The next section specifies the four standard ways of making it.
 
 ## Four variants, completely specified
 
@@ -88,13 +96,13 @@ Eiben and Smith (2015, §10.2) call this choice the **pivot rule**. One option i
 
 Russell and Norvig recommend first-choice hill climbing when a state has very many neighbors, since it usually evaluates only a few of them per step. Stochastic hill climbing, in their account, usually climbs more slowly than steepest ascent but sometimes finds better solutions.
 
-**Check your understanding.** First-choice hill climbing often finds an improvement after a handful of evaluations. Could a cleverer variant also stop at a true local optimum after only a handful?
+**Example (the final scan cannot be skipped).** First-choice hill climbing often finds an improvement after a handful of evaluations, but no variant can stop at a true local optimum after only a handful. All four stop at a **local optimum**, a state no neighbor improves on (first-choice only when it draws without replacement). All four certify it the same way: by evaluating the whole neighborhood once and finding nothing better.
 
-No. All four stop at a **local optimum**, a state no neighbor improves on (first-choice only when it draws without replacement). All four certify it the same way: by evaluating the whole neighborhood once and finding nothing better. Any variant that stops only at a true local optimum must pay for that final scan.
+The reason is that the objective is known only through evaluations. Suppose a hill climber stops at $x$ without having evaluated some neighbor $y$. Nothing it has computed rules out $f(y) > f(x)$, so it cannot know that $x$ is a local optimum. The four variants keep no record of earlier evaluations, so each must evaluate all of $N(x)$ at the state where it stops. A climb that ends at a true local optimum therefore costs at least one full scan: 4,850 evaluations on kroA100, however cheap the earlier steps were.
 
 ## A worked example: two pivot rules on a small grid
 
-Does the pivot rule change only the cost of a climb, or also where it ends? The difference is easiest to see on a problem small enough to draw.
+The pivot rule changes more than the cost of a climb. It can also change where the climb ends. The difference is easiest to see on a problem small enough to draw.
 
 The states are the cells $(x, y)$ of a 25 by 25 grid, $0 \le x, y \le 24$. Each cell has up to four neighbors: the cells directly above, to the right, below, and to the left, scanned in that order. The objective is an integer height made of four hills, labeled $A$ to $D$, with peaks of 655, 893, 1046, and 669. A gentle tilt keeps the low ground between the hills from being flat. (The heights are $10 \times$ a sum of four Gaussian bumps and the tilt $0.3x + 0.2y$, rounded to integers; the script named at the end of this section lists the parameters.) Every cell other than the four peaks has a strictly higher neighbor. So the only places a hill climber can stop are the peaks, and $C$, at $(11, 6)$, is the global maximum.
 
@@ -114,9 +122,7 @@ Start both rules at $(17, 4)$, on the lower slope between $C$ and $D$. **Steepes
 
 It reaches the global maximum $C$ in 8 moves. It has evaluated $9 \times 4 = 36$ neighbors, including the final scan at $(11, 6)$ that finds nothing higher.
 
-**Check your understanding.** First improvement scans the same neighbors in the same order (up, right, down, left) but takes the first one that is higher than the current cell. From $(17, 4)$ it also moves up first. Using the steepest-ascent table, which move does it make at $(17, 5)$?
-
-It moves up, to 556. The cell above is higher than the current 532, and it is scanned first, so first improvement never looks at the cell to the left, worth 582. Here is the whole run:
+**Example (first improvement at $(17, 5)$).** At $(17, 5)$ first improvement moves up, to 556, where steepest ascent moved left. First improvement scans the same neighbors in the same order (up, right, down, left) but takes the first one that is higher than the current cell. From $(17, 4)$ it also moves up first, since 532 is higher than 471. At $(17, 5)$ the steepest-ascent table gives the cell above as 556. That is higher than the current 532, and it is scanned first, so first improvement never looks at the cell to the left, worth 582. Here is the whole run:
 
 | Step | Cell | $f$ | Neighbors read | First higher neighbor | Move |
 |---|---|---|---|---|---|
@@ -141,16 +147,14 @@ First improvement pays fewer evaluations per move but has a smaller chance of re
 
 ## Cost per step against number of steps
 
-How does that trade-off look when a state has 4,850 neighbors instead of four? The cost of a hill climb is the number of steps times the cost of a step, and the variants trade one against the other.
+This section measures the same trade-off when a state has 4,850 neighbors instead of four. The cost of a hill climb is the number of steps times the cost of a step, and the variants trade one against the other.
 
 - Steepest ascent takes the largest improvement available, so it needs few steps. But every step costs a full scan of the neighborhood.
 - First-improvement and first-choice take smaller improvements, so they need more steps. But a step ends as soon as an improvement turns up, which early in a climb is almost immediately.
 
 The four variants were run on kroA100 with the 2-opt neighborhood. Each of 30 seeded runs started all four from the same random tour. An evaluation is the computation of one move's change in tour length. First-choice drew moves without replacement, steepest ascent broke ties by move order, and stochastic hill climbing chose uniformly among improving moves.
 
-**Check your understanding.** Before reading the table, guess which variant used the fewest evaluations, and which used the most.
-
-First-choice used the fewest, by a wide margin, and stochastic hill climbing the most. Medians, with interquartile ranges in parentheses:
+**Example (evaluations by variant).** First-choice used the fewest evaluations, by a wide margin, and stochastic hill climbing the most. Medians, with interquartile ranges in parentheses:
 
 | Variant | Steps | Evaluations | Evaluations per step | Final tour above optimum |
 |---|---|---|---|---|
@@ -187,7 +191,7 @@ In this run steepest ascent ended best, at 21,812 (2.49% above the optimum). Fir
 
 {{figure: kroa100-tours.svg | The random starting tour of length 175,761 (left) and the 2-opt local optimum that steepest ascent reached from it, of length 21,812 (right). Notice that the local optimum has no crossing edges, yet it is still 2.5% longer than the optimal tour: the remaining improvements need several edges changed at once.}}
 
-Every one of these runs stopped at a 2-opt local optimum short of the best tour. So what exactly stops a hill climber?
+Every one of these runs stopped at a 2-opt local optimum short of the best tour. The next section sets out the features of a problem that stop a hill climber.
 
 ## Where hill climbing gets stuck
 
@@ -212,19 +216,36 @@ A strict hill climber stops on both. Allowing **sideways moves** to neighbors of
 
 The one-dimensional example shows both kinds and makes the cap concrete. Here is the idea in one sentence. On a shoulder, sideways moves with random tie-breaking are a random walk, which covers a distance $m$ in about $m^2$ steps.
 
-Its shoulder runs from $x = 20$ to $x = 26$ at height 11, and $x = 27$ is higher. A climber that arrives at $x = 20$ from the left has one neighbor of equal value, $x = 21$. Inside the shoulder it has two, and with random tie-breaking it steps left or right with probability $\tfrac{1}{2}$ each. At $x = 26$ the uphill exit appears. The sideways moves therefore form a symmetric random walk on the seven states 20 to 26, turned back at 20 and ending at 26. The expected number of steps for such a walk to cover a distance $m$ is $m^2$, here $6^2 = 36$ sideways moves. Propagating the walk's distribution exactly gives a probability of 0.9612 of reaching $x = 26$ within a cap of 100.
+Its shoulder runs from $x = 20$ to $x = 26$ at height 11, and $x = 27$ is higher. A climber that arrives at $x = 20$ from the left has one neighbor of equal value, $x = 21$. Inside the shoulder it has two, and with random tie-breaking it steps left or right with probability $\tfrac{1}{2}$ each. At $x = 26$ the uphill exit appears. The sideways moves therefore form a symmetric random walk on the seven states 20 to 26, turned back at 20 and ending at 26.
+
+**The expected length of the walk.** Number the states by their distance $i$ from the left end, so the walk starts at $i = 0$ and ends at $i = m$, with $m = 6$ here. Let $e_i$ be the expected number of steps still needed from $i$. Three facts determine it:
+
+- $e_m = 0$, since the walk has arrived;
+- $e_0 = 1 + e_1$, since the only move from the left end is to $i = 1$;
+- $e_i = 1 + \tfrac{1}{2}(e_{i-1} + e_{i+1})$ for $0 < i < m$, one step and then either neighbor with probability $\tfrac{1}{2}$.
+
+The formula $e_i = m^2 - i^2$ satisfies all three. The first is immediate, and the second reads $m^2 = 1 + (m^2 - 1)$. For the third,
+
+$$1 + \tfrac{1}{2}\left(m^2 - (i-1)^2 + m^2 - (i+1)^2\right) = 1 + m^2 - i^2 - 1 = m^2 - i^2.$$
+
+No other solution exists. The difference $g_i$ of two solutions satisfies $g_m = 0$, $g_0 = g_1$ and $g_i = \tfrac{1}{2}(g_{i-1} + g_{i+1})$. The last says that consecutive differences $g_{i+1} - g_i$ are all equal, the second says that the first of them is 0, so $g$ is constant, and $g_m = 0$ makes it zero. The walk from the left end therefore takes $e_0 = m^2$ steps on average, here $6^2 = 36$ sideways moves. The script confirms the value by summing the walk's exact distribution.
+
+Propagating that distribution for 100 steps gives a probability of 0.9612 of reaching $x = 26$ within a cap of 100.
 
 On the flat maximum from 45 to 50, by contrast, both edges lead down. The same walk spends the whole budget of 100 moves going back and forth before it stops. With the cap at 100, the probability of reaching the global maximum from a uniformly random start rises from 0.2787 to 0.4527. (The walk was computed with random tie-breaking throughout, so the two valley points $x = 14$ and $x = 42$ now go either way with equal probability.)
 
-**Check your understanding.** A climber starts at $x = 10$, with up to 100 sideways moves allowed. Does it reach the global maximum?
-
-No. It climbs to $x = 8$, a strict local maximum: both neighbors are lower, so there is no sideways move to make. The same holds for all the starts from 0 to 13. The 18 starts from 43 to 60, which end on the flat maximum or the edge maximum, are not helped either. Their climbs end where every way out goes down.
+**Example (a start at $x = 10$).** A climber that starts at $x = 10$ does not reach the global maximum, even with up to 100 sideways moves allowed. It climbs to $x = 8$, a strict local maximum: both neighbors are lower, so there is no sideways move to make. Every start from 0 to 13 climbs to $x = 8$ and stops there for the same reason. The 18 starts from 43 to 60, which end on the flat maximum or the edge maximum, are not helped either. Their climbs end where every way out goes down.
 
 **Ridges.** A ridge is a sequence of local maxima that rises, but in a direction no single move follows. A small example makes the geometry concrete. On the integer grid $0 \le x, y \le 10$, let
 
 $$f(x, y) = (x + y) - 10\,(x - y)^2,$$
 
-with moves that change one coordinate by $\pm 1$. The first term rewards moving up and to the right; the second punishes any distance from the diagonal, heavily. Along the diagonal, $f(k, k) = 2k$, rising from 0 to 20. But from any diagonal point, every move leaves the diagonal: $f(k + 1, k) = 2k + 1 - 10 = 2k - 9$, which is lower. Every diagonal point is therefore a local maximum. A hill climber started at $(0, 0)$ stops at once with $f = 0$, although $f(10, 10) = 20$.
+with moves that change one coordinate by $\pm 1$. The first term rewards moving up and to the right; the second punishes any distance from the diagonal, heavily. Along the diagonal, $f(k, k) = 2k$, rising from 0 to 20. But from any diagonal point, every move leaves the diagonal, to a cell where $(x - y)^2 = 1$. The four moves give two values:
+
+- raising a coordinate, $f(k + 1, k) = f(k, k + 1) = 2k + 1 - 10 = 2k - 9$;
+- lowering one, $f(k - 1, k) = f(k, k - 1) = 2k - 1 - 10 = 2k - 11$.
+
+Both are lower than $2k$. Every diagonal point is therefore a local maximum. A hill climber started at $(0, 0)$ stops at once with $f = 0$, although $f(10, 10) = 20$.
 
 A move along the diagonal, changing both coordinates at once, would climb the ridge directly. The ridge is a property of the objective together with the move set, as all of these features are.
 
@@ -249,9 +270,7 @@ $$\left(\frac{1}{n}\right)^{k} \left(1 - \frac{1}{n}\right)^{n-k}.$$
 
 The $k$ chosen bits must all flip, each with probability $1/n$, and the other $n - k$ must all stay, each with probability $1 - 1/n$. The product is never zero.
 
-**Check your understanding.** For $n = 100$, about how many children must the $(1+1)$ EA produce, on average, to hit one particular string two bits away?
-
-About 26,800. The probability is about $3.7 \times 10^{-5}$, and the expected number of tries is its reciprocal. For comparison:
+**Example (one particular string two bits away).** For $n = 100$, the $(1+1)$ EA must produce about 26,800 children, on average, to hit one particular string two bits away. The probability is $(1/100)^2 (99/100)^{98}$, about $3.7 \times 10^{-5}$. Each child is an independent try, so the number of tries is geometric and its mean is the reciprocal of that probability ([[escaping-local-optima|escaping local optima]] derives the mean). For comparison:
 
 | Distance $k$ | Probability of one particular string | Expected tries |
 |---|---|---|
@@ -265,7 +284,7 @@ The operator is called **global** because no string has probability zero. Under 
 
 It is tempting to conclude that the $(1+1)$ EA cannot get stuck. It can, in a different currency: what it has instead of local optima is waiting times. If the only improvement on a state lies $k$ bits away, the probability of producing it in one step is at most $n^{-k}$. So the expected wait is at least $n^k$ steps.
 
-Droste, Jansen, and Wegener (2002) made this exact with the functions $\mathrm{Jump}_m$. These rise with the number of ones, except for a gap of width $m$ just below the all-ones optimum. They proved that the expected optimization time of the $(1+1)$ EA on $\mathrm{Jump}_m$ is $\Theta(n^m + n \log n)$. For $m = 1$ that is the $\Theta(n \log n)$ of OneMax. For the trap function, where the gap spans the whole space, it is $\Theta(n^n)$. Randomized local search, by contrast, never crosses a gap of width 2 or more once it reaches the edge of one.
+Droste, Jansen, and Wegener (2002) made this exact with the functions $\mathrm{Jump}_m$. These rise with the number of ones, except for a gap of width $m$ just below the all-ones optimum. They proved that the expected optimization time of the $(1+1)$ EA on $\mathrm{Jump}_m$ is $\Theta(n^m + n \log n)$. For $m = 1$ that is the $\Theta(n \log n)$ of OneMax. For the trap function, where the gap spans the whole space, it is $\Theta(n^n)$. Randomized local search, by contrast, never crosses a gap of width 2 or more once it reaches the edge of one. Every string with one more one lies in the gap and has lower fitness, so the acceptance test refuses it.
 
 So the $(1+1)$ EA is best read as a stochastic hill climber on a weighted neighborhood. It mostly makes one- or two-bit moves, and occasionally a long jump. [[fitness-landscapes|Fitness landscapes]] shows the consequence on NK problems. There, most of the runs that found the global optimum had passed through a local optimum of the one-bit-flip neighborhood on the way. The $(1+1)$ EA also shows why the fitness landscape depends on the algorithm. The same function can have thousands of local optima for randomized local search and none, strictly speaking, for the $(1+1)$ EA.
 
@@ -279,7 +298,7 @@ Some evolutionary algorithms also apply a hill climber to each offspring before 
 
 Hill climbing is fully specified only when its pivot rule, tie-breaking, and stopping rule are. The pivot rule changes more than cost: on the grid it moved the start at $(17, 4)$ from the global peak to a lower one. On kroA100 it traded evaluations against tour quality, with first-choice about seventeen times cheaper than steepest ascent. Every variant stops at a local optimum. A stop can mean a strict local maximum, a plateau, or a ridge that no single move follows. The one-dimensional example lost 44 of its 61 starts to these features. The $(1+1)$ EA has no local optima in the strict sense, but it pays for distant improvements with long waits.
 
-Hill climbing is fast, and on smooth problems it is enough. Its weakness is that it never accepts a worse state, so it ends wherever the first local optimum lies. How can a search accept worse states, or start over, without giving up what it has found? [[escaping-local-optima|Escaping local optima]] takes up that question with sideways moves, restarts, simulated annealing, tabu search, iterated local search, and finally the population of an evolutionary algorithm.
+Hill climbing is fast, and on smooth problems it is enough. Its weakness is that it never accepts a worse state, so it ends wherever the first local optimum lies. [[escaping-local-optima|Escaping local optima]] shows how a search can accept worse states, or start over, without giving up what it has found. It does so with sideways moves, restarts, simulated annealing, tabu search, iterated local search, and finally the population of an evolutionary algorithm.
 
 ## References
 

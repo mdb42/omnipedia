@@ -370,9 +370,77 @@ def report_restarts():
     return out
 
 
+def transition_matrix(T, f=LANDSCAPE_1D):
+    """One annealing step at fixed T as a matrix: P[x, y] = probability of moving x -> y."""
+    n = len(f)
+    P = np.zeros((n, n))
+    for x in range(n):
+        for y in (x - 1, x + 1):
+            if 0 <= y < n:
+                P[x, y] = 0.5 * min(1.0, math.exp((float(f[y]) - float(f[x])) / T))
+        P[x, x] = 1.0 - P[x].sum()
+    return P
+
+
+def reference_pass():
+    print('\n== Reference pass (Nov 2026)')
+    f = LANDSCAPE_1D
+    # Geometric distribution: sum k q^(k-1) = 1/(1-q)^2, so the mean number of climbs is 1/p.
+    p = 0.1402
+    q = 1 - p
+    s = sum(k * q ** (k - 1) for k in range(1, 5000))
+    assert abs(s - 1 / (1 - q) ** 2) < 1e-9 and abs(p * s - 1 / p) < 1e-9
+    assert round(1 / p, 1) == 7.1
+    for pp, c_s, c_f in ((0.1402, 4.09, 3.05), (0.9428, 19.16, 60.68)):
+        assert round(c_s + (1 - pp) / pp * c_f, 1) == 22.8
+    assert math.ceil(math.log(0.1) / math.log(0.8598)) == 16
+    assert math.ceil(math.log(0.01) / math.log(0.8598)) == 31
+    # Acceptance example.
+    assert round(math.exp(-50 / 100), 3) == 0.607 and round(math.exp(-10 / 10), 3) == 0.368
+    # Detailed balance and stationarity of the Boltzmann distribution, every pair of
+    # neighbors (including pairs of equal height), at each temperature of the table.
+    for T in (5.0, 2.0, 1.0, 0.5):
+        P, pi = transition_matrix(T), boltzmann(T)
+        for x in range(len(f) - 1):
+            assert abs(pi[x] * P[x, x + 1] - pi[x + 1] * P[x + 1, x]) < 1e-15
+        assert np.allclose(pi @ P, pi, atol=1e-15)
+        assert (np.diag(P) > 0).any()                 # the chain can stay put
+    b = boltzmann(5.0)
+    assert round(b[45:51].sum(), 4) == 0.1907 and round(b[36], 4) == 0.0579
+    # Convergence at fixed T = 2 from three different starts (repeated squaring: 2^20 steps).
+    P, pi = transition_matrix(2.0), boltzmann(2.0)
+    M = P.copy()
+    for _ in range(20):
+        M = M @ M
+    for start in (0, 8, 60):
+        assert np.abs(M[start] - pi).max() < 1e-9
+    assert np.abs(np.full(len(f), 1 / len(f)) @ M - pi).max() < 1e-9
+    print('  detailed balance, stationarity and convergence at T = 2 checked')
+    # Logarithmic schedule T_k = c / log(k + 1).
+    assert round(math.exp(10) - 1, -3) == 22000
+    assert f'{math.exp(20):.2g}' == '4.9e+08'
+    c = 100 * math.log(2)                              # T_1 = c / log 2 = 100
+    assert abs(c / math.log(2) - 100) < 1e-12
+    assert abs(math.exp(c) - 2.0 ** 100) / 2.0 ** 100 < 1e-9   # T_k = 1 at k + 1 = 2^100
+    assert f'{2.0 ** 100:.2g}' == '1.3e+30'
+    # Depths and Hajek's constant; the example with c = 4.
+    d = depths()
+    assert {d[8], d[45], d[60]} == {6, 3, 4} and max(d.values()) == 6 and 4 < 6
+    # Tabu trace: three uphill moves, then three downhill moves, as the page totals them.
+    rows = tabu_example()[3]
+    assert [r['delta'] for r in rows[:6]] == [11, 32, 113, -180, -32, -11]
+    assert sum(r['delta'] for r in rows[:3]) == 156 and sum(r['delta'] for r in rows[3:6]) == -223
+    rows0 = tabu_example(0)[3]
+    assert [r['delta'] for r in rows0[:4]] == [11, -11, 11, -11]
+    # Scans available to a full-scan method at 2 million evaluations.
+    assert 2_000_000 // 4850 == 412
+    print('  all reference-pass checks passed')
+
+
 if __name__ == '__main__':
     report_acceptance()
     report_tabu()
     report_restarts()
     report_sa()
     report_chain()
+    reference_pass()
