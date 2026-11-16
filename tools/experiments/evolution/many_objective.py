@@ -127,7 +127,9 @@ def reference_pass():
         assert abs(float(rec(n, m)) - expected_maxima(n, m)) < 1e-12
     print("  recursion E(n, m) equals exact enumeration for (n, m) up to (5, 2), (4, 3), (3, 4)")
     # Reference-point counts quoted in the article, and the interior argument (p < M).
-    assert comb(14, 12) == 91 and comb(10, 6) == 210 and comb(12, 3) == 220
+    assert [len(das_dennis(M, p)) for M, p in [(3, 12), (5, 6), (10, 3)]] == [91, 210, 220]
+    for M, p in [(2, 4), (3, 2), (3, 12), (4, 5), (5, 6), (10, 3)]:
+        assert len(das_dennis(M, p)) == comb(M + p - 1, p)
     for M, p in [(3, 2), (5, 3), (10, 3), (10, 9)]:
         assert int(np.all(das_dennis(M, p) > 0, axis=1).sum()) == 0
     assert int(np.all(das_dennis(3, 12) > 0, axis=1).sum()) == 55

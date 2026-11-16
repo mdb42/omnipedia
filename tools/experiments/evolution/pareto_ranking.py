@@ -388,6 +388,25 @@ def reference_pass():
     age, knea, amp = (PAPER_ALGS.index(n) for n in ("AGE-II", "KnEA", "AMPDEA"))
     assert [int(TABLE_IV[i, 1:3].sum()) for i in (age, knea, amp)] == [186, 228, 263]
     assert [int(TABLE_IV[i, 6:].sum()) for i in (age, knea, amp)] == [29, 23, 1]
+    # Why AGE-II scores below KnEA and AMPDEA: runs on level 6 or below, and cumulative counts.
+    assert [900 - int(TABLE_IV[i, :5].sum()) for i in (age, knea, amp)] == [63, 27, 7]
+    assert int(TABLE_IV[age, 5]) == 34
+    cw = np.cumsum(TABLE_IV, axis=1)
+    assert (cw.sum(axis=1) == lin).all()          # linear score = sum of cumulative counts
+    dk, da = cw[age] - cw[knea], cw[age] - cw[amp]
+    assert int(dk.sum()) == -103 == int(lin[age] - lin[knea])
+    assert int(da.sum()) == -205 == int(lin[age] - lin[amp])
+    assert (dk[1:6] < 0).all() and int(dk[1:6].min()) == -38 and int(np.abs(dk[6:]).max()) == 7
+    assert int(dk[6:].sum()) > 0 and int(da[6:].sum()) == -43
+    total = cw.sum(axis=0)
+    parts = {}
+    for name, d in (("KnEA", dk), ("AMPDEA", da)):
+        parts[name] = (f"{(d / total)[:6].sum():+.4f}", f"{(d / total)[6:].sum():+.4f}", f"{(d / total).sum():+.4f}")
+        print(f"  AGE-II minus {name}: cumulative differences {d[:13].tolist()}; adaptive, levels 1-6 "
+              f"{parts[name][0]}, levels 7-18 {parts[name][1]}, total {parts[name][2]}")
+    assert parts["KnEA"] == ("-0.0140", "+0.0018", "-0.0122")
+    assert parts["AMPDEA"] == ("-0.0179", "-0.0048", "-0.0227")
+    assert f"{ad[age] - ad[knea]:+.4f}" == "-0.0122" and f"{ad[age] - ad[amp]:+.4f}" == "-0.0227"
     r15 = all_ranks(FIG2_M15)
     h = PAPER_ALGS.index("HHcMOEA")
     assert r15["Olympic"][h] == 2 and r15["Linear"][h] == 6

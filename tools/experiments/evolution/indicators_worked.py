@@ -101,7 +101,6 @@ def main():
 
 def reference_pass():
     print('\n== Reference pass (Nov 2026)')
-    from fractions import Fraction as Fr
     from indicators import EXTREMES, igd_plus, spacing, spread_delta
     A, B, C, D = (FRONTS[k] for k in ("A even", "B clustered", "C shifted", "D uneven"))
 
@@ -114,8 +113,10 @@ def reference_pass():
     for r in (1.0, 1.1, 1.2, 59 / 48, 1.3, 1.5, 2.0):
         assert abs(hypervolume_2d(P, (r, r)) - (r * r - 2 / 3)) < 1e-12
         assert abs(hypervolume_2d(Q, (r, r)) - (r * r - r / 4 - 23 / 64)) < 1e-12
-    assert Fr(1, 8) * Fr(7, 8) == Fr(7, 64) and Fr(1, 4) * (Fr(3, 8) + Fr(5, 8) + Fr(7, 8)) == Fr(30, 64)
-    assert Fr(2, 3) - Fr(23, 64) == Fr(59, 192) and 4 * Fr(59, 192) == Fr(59, 48)
+    # The difference is r/4 - 59/192 and changes sign at r = 59/48.
+    for r in (1.0, 1.2, 1.3, 2.0):
+        diff = hypervolume_2d(P, (r, r)) - hypervolume_2d(Q, (r, r))
+        assert abs(diff - (r / 4 - 59 / 192)) < 1e-12 and (diff > 0) == (r > 59 / 48)
     # P and Q: no point of either set dominates a point of the other.
     assert not any(weakly_dominates(p, q) or weakly_dominates(q, p) for p in P for q in Q)
     # B and C are incomparable: (0.4, 0.6) of B and (0.1, 1.1) of C are not weakly dominated.
@@ -124,11 +125,26 @@ def reference_pass():
     assert not any(weakly_dominates(b, (0.1, 1.1)) for b in B)
     assert np.allclose(C.sum(axis=1), 1.2) and B[:, 0].min() >= 0.4 - 1e-12
     assert f"{hypervolume_2d(B, HV_REF):.3f}" == "0.466" and f"{hypervolume_2d(C, HV_REF):.3f}" == "0.400"
-    # The strictness step of the compliance proof on an example: A is better than C, and the
-    # small box next to a = (0, 1) has side delta = min over C of the chosen coordinate gaps.
+    # The compliance proof on an example: A is better than C. For the point a = (0, 1) of A,
+    # which no point of C weakly dominates, build the proof's small box of side delta and
+    # check that A dominates all of it, C none of it, and HV(A) >= HV(C) + delta^2.
     assert all(any(weakly_dominates(a, c) for a in A) for c in C)
     assert not all(any(weakly_dominates(c, a) for c in C) for a in A)
-    assert hypervolume_2d(A, HV_REF) > hypervolume_2d(C, HV_REF)
+    a = A[0]
+    assert np.allclose(a, (0.0, 1.0)) and not any(weakly_dominates(c, a) for c in C)
+    gaps = [max(c[i] - a[i] for i in range(2)) for c in C]      # c exceeds a in objective i(c)
+    delta = min(gaps + [HV_REF[i] - a[i] for i in range(2)])
+    assert delta > 0
+    ys = a + delta * np.random.default_rng(5).uniform(0, 1, (2000, 2)) * (1 - 1e-9)
+    assert all(weakly_dominates(a, y) and y[0] < HV_REF[0] and y[1] < HV_REF[1] for y in ys)
+    assert not any(weakly_dominates(c, y) for c in C for y in ys)
+    hv_a, hv_c = hypervolume_2d(A, HV_REF), hypervolume_2d(C, HV_REF)
+    print(f"  compliance example: delta = {delta:.3f}, HV(A) = {hv_a:.3f} >= HV(C) + delta^2 = {hv_c + delta ** 2:.3f}")
+    assert hv_a >= hv_c + delta ** 2 - 1e-12
+    # The hypothesis is needed: a point outside the reference box adds nothing.
+    B1 = np.array([[0.5, 0.5]])
+    A1 = np.vstack([B1, [0.0, 1.1]])
+    assert abs(hypervolume_2d(A1, HV_REF) - hypervolume_2d(B1, HV_REF)) < 1e-12
     # A dominated seventh point leaves HV(A) unchanged.
     assert abs(hypervolume_2d(np.vstack([A, [0.5, 0.6]]), HV_REF) - hypervolume_2d(A, HV_REF)) < 1e-12
     # GD and IGD of the two-point example of Zitzler et al. (2003), and IGD+.

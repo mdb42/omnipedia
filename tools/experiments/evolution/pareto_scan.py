@@ -155,7 +155,15 @@ def reference_pass():
     g06, g02 = float(g_vec(np.array(0.6))), float(g_vec(np.array(0.2)))
     print(f"  g(0.6) = {g06:.4f}, g(0.2) = {g02:.4f}, 0.8 / e = {0.8 / math.e:.4f}")
     assert f"{g06:.4f}" == "1.2000" and f"{g02:.4f}" == "0.7057" and f"{0.8 / math.e:.4f}" == "0.2943"
-    assert f"{2000 * 0.0066:.1f}" == "13.2"
+    # The valley's width as measured on a grid, and the expected count it gives.
+    grid = np.linspace(0.0, 1.0, 1_000_001)
+    inside = grid[g_vec(grid) < 1.2]
+    width = len(inside) / len(grid)
+    print(f"  valley: x2 from {inside.min():.4f} to {inside.max():.4f}, share {100 * width:.2f}%, "
+          f"expected count {2000 * width:.1f} of 2,000")
+    assert f"{inside.min():.4f}" == "0.1967" and f"{inside.max():.4f}" == "0.2033"
+    assert f"{100 * width:.2f}" == "0.66" and f"{2000 * width:.1f}" == "13.2"
+    assert int((bimodal_sample()[2] < 1.2).sum()) == 10
     print("  all reference-pass assertions passed")
 
 
