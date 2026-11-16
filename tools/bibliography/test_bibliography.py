@@ -251,7 +251,7 @@ class Golden(unittest.TestCase):
 
 
 def biblatex_problems(text):
-    """Problems in BibLaTeX text: unbalanced braces, unescaped specials outside url fields, bad heads."""
+    """Problems in BibLaTeX text: unbalanced braces, unescaped specials outside the verbatim fields (url, doi, eprint), bad heads."""
     problems = []
     for entry in re.split(r'\n(?=@)', text.strip()):
         if entry.startswith('%'):
@@ -274,7 +274,7 @@ def biblatex_problems(text):
             if not field:
                 problems.append(('field', head.group(2), line[:60]))
                 continue
-            if field.group(1) != 'url' and re.search(r'(?<!\\)[&%$#_]', field.group(2)):
+            if field.group(1) not in ('url', 'doi', 'eprint') and re.search(r'(?<!\\)[&%$#_]', field.group(2)):
                 problems.append(('unescaped', head.group(2), line[:80]))
     return problems
 
@@ -294,6 +294,43 @@ class BibLaTeX(unittest.TestCase):
         self.assertIn('{R\\&D Lab} and others', text)
         self.assertIn('pages = {1--9}', text)
         self.assertTrue(text.startswith('@article{x-2000-y,'))
+        # doi, eprint and url are verbatim fields: written as they are, not TeX-escaped.
+        self.assertIn('doi = {10.1/a_b}', text)
+        self.assertIn('url = {https://e.org/a%20b#frag}', text)
+        odd = B.biblatex(dict(w, doi='10.1/a{b}c', urls=['https://e.org/x{y}\\z']))
+        self.assertEqual(biblatex_problems(odd), [])
+        self.assertIn('doi = {10.1/a%7Bb%7Dc}', odd)
+        self.assertIn('url = {https://e.org/x%7By%7D%5Cz}', odd)
+
+    def test_no_verbatim_field_is_escaped_on_the_site(self):
+        text = bib.biblatex_all()
+        for line in text.splitlines():
+            if line.startswith(('  doi = ', '  url = ', '  eprint = ')):
+                self.assertNotRegex(line, r'\\[%#_&]', line)
+
+    def test_a_number_where_text_belongs(self):
+        w = {'id': 'x-2000-y', 'authors': ['Smith, J.'], 'et_al': False, 'year': 2000, 'title': 'T', 'container': 'B',
+             'container_type': 'book', 'volume': 3, 'issue': None, 'pages': None, 'edition': 2, 'doi': None,
+             'arxiv': None, 'urls': []}
+        text = B.biblatex(w)
+        self.assertIn('edition = {2}', text)
+        self.assertIn('volume = {3}', text)
+
+    def test_one_bad_record_does_not_take_the_file_down(self):
+        fresh = B.build(shared_fresh(), link=False)
+        first, second = list(fresh.works)[:2]
+        fresh.works[first]['authors'] = [None]   # cannot be written
+        with self.assertLogs('app.bibliography', level='ERROR'):
+            text = fresh.biblatex_all()
+        self.assertIn(f'% {first}: this record could not be written', text)
+        self.assertIn('{' + second + ',', text)
+        self.assertEqual(len(re.findall(r'^@', text, re.M)), len(fresh.works) - 1)
+
+    def test_search_text_is_built_inside_the_guard(self):
+        fresh = B.build(shared_fresh(), link=False)
+        self.assertEqual(set(fresh.search_text), set(fresh.works))
+        self.assertTrue(all(isinstance(w[k], str) for w in fresh.works.values() for k in B._TEXT_FIELDS if w.get(k) is not None))
+        self.assertLessEqual(B.fold.cache_info().maxsize, 100_000)
 
     def test_types(self):
         types = {w['container_type']: B.biblatex(w).split('{')[0] for w in bib.works.values()}
