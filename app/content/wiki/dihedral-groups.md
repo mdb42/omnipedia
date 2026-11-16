@@ -5,7 +5,7 @@ tags: abstract algebra, groups, dihedral groups, symmetry, rotations, reflection
 topic: groups
 ---
 
-A stop sign is a regular octagon. Take one that has been unbolted from its post, lift it, move it about, and lay it back in its outline. The motions that end with the sign covering the outline exactly, regarded only for where they leave it, are its symmetries. Turning it through any multiple of 45 degrees works, which gives eight. Flipping it over about a line through the center also works, provided the line passes through two opposite corners or through the midpoints of two opposite sides. That gives eight more. Are these sixteen motions all of them, and what is the rule for combining two of them?
+A stop sign is a regular octagon. Take one that has been unbolted from its post, lift it, move it about, and lay it back in its outline. The motions that end with the sign covering the outline exactly, regarded only for where they leave it, are its symmetries. Turning it through any multiple of 45 degrees works, which gives eight. Flipping it over about a line through the center also works, provided the line passes through two opposite corners or through the midpoints of two opposite sides. That gives eight more. This article proves that these sixteen motions are all of them, and gives the rule for combining two of them.
 
 The motions can be combined, one after another, and each can be undone, so by [[definition-of-a-group|the definition]] they form a group. It is the **dihedral group** $D_8$. The regular polygon with $n$ sides has in the same way a dihedral group $D_n$ with $2n$ elements. The dihedral groups are the simplest nonabelian groups to picture, and also the simplest to compute in, because a single idea does all the work. Number the corners $0, 1, \ldots, n - 1$ around the polygon and treat the numbers as elements of $\mathbb{Z}_n$. Every rotation then adds a constant, every reflection subtracts from a constant, and composing symmetries becomes arithmetic modulo $n$.
 
@@ -26,15 +26,15 @@ Two kinds of symmetry are visible at once.
 - **Rotations** about the origin through the angles $2\pi k/n$, for $k = 0, 1, \ldots, n - 1$. The rotation through $2\pi k/n$ moves each vertex $k$ places counterclockwise, so it sends vertex $x$ to vertex $x + k$.
 - **Reflections** in the lines through the origin at the angles $\pi k/n$, for $k = 0, 1, \ldots, n - 1$. Reflection in the line at angle $\alpha$ sends the point at angle $\theta$ on the unit circle to the point at angle $2\alpha - \theta$; with $\alpha = \pi k/n$ it sends $v_x$, at angle $2\pi x/n$, to the point at angle $2\pi(k - x)/n$, which is $v_{k - x}$.
 
-These are $2n$ maps, and each carries the set of vertices onto itself, hence the polygon onto itself. Could some cleverer motion be a symmetry too? The theorem below shows that there are no others.
+These are $2n$ maps, and each carries the set of vertices onto itself: $x \mapsto x + k$ and $x \mapsto k - x$ are bijections of $\mathbb{Z}_n$, undone by $x \mapsto x - k$ and by $x \mapsto k - x$ itself. Each is a linear map, and the polygon is the set of weighted averages of its vertices, which a linear map carries to the weighted averages of their images. Hence each carries the polygon onto itself. Could some cleverer motion be a symmetry too? The theorem below shows that there are no others.
 
 Here is the idea. A symmetry is pinned down by where it puts vertices 0 and 1, and two neighbors can only go to two neighbors, which leaves $n \cdot 2$ choices. Two geometric facts make this precise.
 
-**Symmetries are determined by two vertices.** The proof needs one fact from plane geometry, which is taken as known. Every distance-preserving map of the plane has the form $y \mapsto Ay + c$ for an invertible $2 \times 2$ matrix $A$ and a vector $c$, and one that fixes the origin is linear (Judson, 2026, §12.2 and Lemma 12.2.2). Such a map carries line segments onto line segments. The vertices of $P$ are its corners, the points of $P$ that do not lie strictly inside a segment joining two other points of $P$. A symmetry of $P$ carries $P$ onto $P$ and segments onto segments, so it carries vertices to vertices.
+**Symmetries are determined by two vertices.** The proof needs one fact from plane geometry, which is taken as known. Every distance-preserving map of the plane has the form $y \mapsto Ay + c$ for an invertible $2 \times 2$ matrix $A$ and a vector $c$, and one that fixes the origin is linear (Judson, 2026, §12.2 and Lemma 12.2.2). Such a map carries line segments onto line segments. The vertices of $P$ are its corners, the points of $P$ that do not lie strictly inside a segment joining two other points of $P$. A symmetry $f$ of $P$ carries $P$ onto $P$ and segments onto segments, and so does its inverse $f^{-1}$, which is also a symmetry. So $f$ carries vertices to vertices. Suppose a vertex $v$ had an image $f(v)$ lying strictly inside a segment joining two other points of $P$. Applying $f^{-1}$ would put $v$ strictly inside the segment joining their images, which are two other points of $P$, and $v$ would not be a corner.
 
-A further consequence is that every symmetry $f$ of $P$ fixes the center. The map $f$ permutes the vertices, and a map of the form $y \mapsto Ay + c$ sends the average of points to the average of their images. So it sends the average of the vertices, which is the origin, to the average of the same vertices in another order, which is again the origin. So $f$ is linear. A linear map of the plane is determined by its values on two vectors that are not multiples of each other, here $v_0$ and $v_1$. **A symmetry is therefore determined by where it sends vertices 0 and 1.**
+A further consequence is that every symmetry $f$ of $P$ fixes the center. The map $f$ permutes the vertices, and a map of the form $y \mapsto Ay + c$ sends the average of points to the average of their images. So it sends the average of the vertices to the average of the same vertices in another order, which is the same point. That point is the origin. The rotation through $2\pi/n$ is linear and permutes the vertices, so it too sends their average to itself. That rotation fixes no point of the plane except the origin: it moves a point at angle $\theta$ and positive distance from the origin to the point at angle $\theta + 2\pi/n$ at that distance, a different point because $0 < 2\pi/n < 2\pi$. So every symmetry $f$ fixes the origin, and $f$ is linear. A linear map of the plane is determined by its values on two vectors that are not multiples of each other, here $v_0$ and $v_1$. **A symmetry is therefore determined by where it sends vertices 0 and 1.**
 
-**Symmetries preserve adjacency.** Two vertices are neighbors exactly when their distance is the side length of $P$, the smallest distance between distinct vertices, and distances are preserved.
+**Symmetries preserve adjacency.** Two vertices are neighbors exactly when their distance is the side length of $P$, the smallest distance between distinct vertices, and distances are preserved. In detail, two vertices that are $d$ places apart around the polygon, with $1 \le d \le n/2$, subtend the angle $2\pi d/n$ at the center, so their distance is the chord $2\sin(\pi d/n)$. The angle $\pi d/n$ lies between 0 and $\pi/2$, where the sine increases, so the distance is smallest exactly when $d = 1$.
 
 **Theorem.** For $n \ge 3$ the dihedral group $D_n$ has exactly $2n$ elements. Each symmetry acts on the vertex labels by one of the maps
 
@@ -50,13 +50,11 @@ So every symmetry is one of the $2n$ rotations and reflections listed above. The
 
 The count has a simple reading. A symmetry may put vertex 0 at any of the $n$ vertices, and vertex 1 at either neighbor of that one, after which there is no further freedom. For the stop sign that is $8 \cdot 2 = 16$, the sixteen motions of the opening. The script for this article confirms the theorem's combinatorial core for $n = 3, \ldots, 10$ by listing every permutation of $\mathbb{Z}_n$ that preserves adjacency. There are exactly $2n$, and they are exactly the maps $x \mapsto \pm x + k$.
 
-**Check your understanding.** A symmetry of the octagon sends vertex 0 to vertex 3 and vertex 1 to vertex 2. Which symmetry is it, and does it fix any vertex?
-
-It is the reflection $x \mapsto 3 - x$, since $\phi(1) = k - 1$ with $k = 3$; its mirror line is at angle $3\pi/8$, or 67.5 degrees. It fixes no vertex, because $3 - x = x$ would need $2x \equiv 3 \pmod 8$, and $2x$ is always even modulo 8. Its mirror line passes through the midpoints of two sides, a pattern explained in the section on mirror lines below.
+**Example (a symmetry from two vertices).** The symmetry of the octagon that sends vertex 0 to vertex 3 and vertex 1 to vertex 2 is the reflection $x \mapsto 3 - x$, and it fixes no vertex. It is that reflection because $\phi(1) = k - 1$ with $k = 3$. Its mirror line is at angle $3\pi/8$, or 67.5 degrees. It fixes no vertex, because $3 - x = x$ would need $2x \equiv 3 \pmod 8$, and $2x$ is always even modulo 8. Its mirror line passes through the midpoints of two sides, a pattern explained in the section on mirror lines below.
 
 ## Two generators and their relations
 
-Sixteen symmetries are too many to multiply one pair at a time. Can two of them, and a few rules, do all the work? Let $r$ be the rotation through $2\pi/n$ and $s$ the reflection in the horizontal axis (the line through vertex 0). On labels,
+Sixteen symmetries are too many to multiply one pair at a time. Two of them, and a few rules, do all the work. Let $r$ be the rotation through $2\pi/n$ and $s$ the reflection in the horizontal axis (the line through vertex 0). On labels,
 
 $$r(x) = x + 1, \qquad s(x) = -x.$$
 
@@ -84,11 +82,11 @@ The idea: each relation is an identity between maps $x \mapsto \pm x + k$ on $\m
 
 *Proof.* $r^n(x) = x + n = x$ in $\mathbb{Z}_n$, and $s^2(x) = -(-x) = x$. For the third relation, $(s r^k)(x) = s(x + k) = -x - k$, while $(r^{-k} s)(x) = r^{-k}(-x) = -x - k$; with $k = 1$ this is $sr = r^{-1}s$. For the product rule: if $i = 0$, then $r^a r^b s^j = r^{a + b} s^j$. If $i = 1$, then $r^a s r^b s^j = r^a r^{-b} s \, s^j = r^{a - b} s^{1 + j}$, using $s r^b = r^{-b} s$. In both cases the exponent of $r$ is $a + (-1)^i b$. Finally $s^{i + j}$ depends only on $i + j$ modulo 2, because $s^2 = 1$. $\blacksquare$
 
-The relation $s r = r^{-1} s$ is the whole content of the group's multiplication. An $s$ can be moved past a power of $r$ from left to right at the cost of inverting the power. Combined with $r^n = 1$ and $s^2 = 1$ it reduces any word in $r$ and $s$ to the form $r^a$ or $r^a s$. The script checks the product rule for all $4n^2$ products in $D_8$. For this reason $D_n$ is often described by the **presentation**
+The relation $s r = r^{-1} s$ is the whole content of the group's multiplication. An $s$ can be moved past a power of $r$ from left to right at the cost of inverting the power. Combined with $r^n = 1$ and $s^2 = 1$ it reduces any word in $r$ and $s$ to the form $r^a$ or $r^a s$. A word is a product of factors $r$, $s$, $r^{-1} = r^{n-1}$ and $s^{-1} = s$. Each factor has the form $r^b s^j$, so multiplying the factors in one at a time, from the left, applies the product rule once per factor and keeps the form $r^a s^i$ at every step. The script checks the product rule for all $4n^2$ products in $D_8$. For this reason $D_n$ is often described by the **presentation**
 
 $$D_n = \langle\, r, s \mid r^n = s^2 = 1, \; s r s = r^{-1} \,\rangle,$$
 
-meaning that $D_n$ is generated by $r$ and $s$ and that every relation between them follows from these three. Judson (2026, Theorem 5.2.3) describes $D_n$ by the same generators and relations.
+meaning that $D_n$ is generated by $r$ and $s$ and that every relation between them follows from these three. Judson (2026, Theorem 5.2.3) describes $D_n$ by the same generators and relations. The first half of that meaning was proved above. The second half is stated here, not proved, since the course does not define presentations formally, and nothing below depends on it. The reason behind it is the reduction just described, which uses only the three relations. They give $s r^k s = (s r s)^k = r^{-k}$ for every integer $k$ (the inner factors $s s = 1$ cancel), and hence $s r^k = r^{-k} s$. So they alone turn every word into one of the $2n$ forms $r^a s^i$, and these $2n$ forms are $2n$ different symmetries.
 
 ### What the relations say geometrically
 
@@ -108,9 +106,7 @@ $$r^j \,(r^a s)\, r^{-j} = r^{j + a} s \, r^{-j} = r^{j + a + j} s = r^{a + 2j} 
 
 The reflection $r^a s$ has its mirror line at angle $\pi a/n$, and $r^{a + 2j}s$ at angle $\pi a/n + 2\pi j/n$. So turning the polygon, reflecting and turning back is reflection in the mirror line turned through the same angle. In the octagon the rotations carry $s$ only to the reflections $r^{2j}s$ with even exponent, and $rs$ only to those with odd exponent. The eight reflections fall into two families of four, a split that the section on mirror lines below explains. The script checks both identities for every rotation and reflection of $D_8$.
 
-**Check your understanding.** Moving $s$ past $r$ inverts it. Does the half turn $r^4$ of the octagon commute with $s$, and why does $r$ not?
-
-The half turn does: $s r^4 = r^{-4} s = r^4 s$, because $r^8 = 1$. In general $s r^k = r^k s$ exactly when $r^{2k} = 1$, which in $D_8$ happens only for $k = 0$ and $k = 4$. For $r$ itself $r^{-1} \neq r$, so $sr \neq rs$.
+**Example (the half turn commutes with $s$).** The half turn $r^4$ of the octagon commutes with $s$, although moving $s$ past a rotation inverts it: $s r^4 = r^{-4} s = r^4 s$, because $r^8 = 1$ gives $r^{-4} = r^4$. In general $s r^k = r^k s$ exactly when $r^{2k} = 1$. The reason is that $s r^k = r^{-k} s$, and $r^{-k} s = r^k s$ exactly when $r^{-k} = r^k$ (multiply both sides on the right by $s$), that is, when $r^{2k} = 1$. In $D_8$, $r^{2k} = 1$ means $8 \mid 2k$, which for $0 \le k \le 7$ happens only for $k = 0$ and $k = 4$. For $r$ itself $r^{-1} \neq r$, so $sr \neq rs$.
 
 ### $D_n$ is not abelian
 
@@ -137,7 +133,7 @@ This is the product rule's statement that the exponent of $s$ adds modulo 2. It 
 
 ## Orders of elements
 
-The Cayley table shows every product once. How often must one symmetry be repeated before the sign is back where it started?
+The Cayley table shows every product once. The order of a symmetry says how often it must be repeated before the sign is back where it started.
 
 **Proposition.** In $D_n$ the rotation $r^k$ has order $n/\gcd(n, k)$, and every reflection has order 2.
 
@@ -145,17 +141,15 @@ The idea: $(r^k)^m$ is the identity when the total turn of $km$ steps is a whole
 
 *Proof.* Let $d = \gcd(n, k)$. For a positive integer $m$, $(r^k)^m = r^{km}$ is the identity exactly when $n$ divides $km$. Write $n = d n'$ and $k = d k'$, where $\gcd(n', k') = 1$. Then $n \mid km$ means $n' \mid k' m$. Since $n'$ and $k'$ are relatively prime, this happens exactly when $n' \mid m$, by the theorem in [[divisibility-and-the-euclidean-algorithm]] that $a \mid bc$ and $\gcd(a, b) = 1$ imply $a \mid c$. The smallest such positive $m$ is $n' = n/d$. For a reflection, $(r^a s)^2 = 1$ was shown above, and $r^a s \neq 1$, so its order is 2. $\blacksquare$
 
-In particular $r$ itself has order $n$, and the rotations of order $n$ are the powers $r^k$ with $\gcd(k, n) = 1$, of which there are $\varphi(n)$, the number of [[units-and-zero-divisors-in-zn|units of $\mathbb{Z}_n$]]. More generally, for each divisor $m$ of $n$ the rotations of order $m$ are the $r^k$ with $\gcd(n, k) = n/m$, and there are $\varphi(m)$ of them. The script checks these counts for $n = 3$ to 12. No element of $D_n$ has order larger than $n$: rotations have orders dividing $n$, and reflections order 2.
+In particular $r$ itself has order $n$, and the rotations of order $n$ are the powers $r^k$ with $\gcd(k, n) = 1$, of which there are $\varphi(n)$, the number of [[units-and-zero-divisors-in-zn|units of $\mathbb{Z}_n$]]. More generally, for each divisor $m$ of $n$ the rotations of order $m$ are the $r^k$ with $\gcd(n, k) = n/m$, and there are $\varphi(m)$ of them. To count them, put $c = n/m$, so that $n = cm$. If $\gcd(n, k) = c$ with $0 \le k < n$, then $c \mid k$, so $k = cj$ with $0 \le j < m$. For such a $k$, $\gcd(n, k) = c$ exactly when $\gcd(m, j) = 1$. If some $e > 1$ divides both $m$ and $j$, then $ce$ divides both $n = cm$ and $k = cj$, and $ce > c$, so $\gcd(n, k) \neq c$. If $\gcd(m, j) = 1$, write $1 = mu + jv$ with integers $u$ and $v$ ([[divisibility-and-the-euclidean-algorithm|Bezout's identity]]). Then $c = nu + kv$, so every common divisor of $n$ and $k$ divides $c$; and $c$ is itself a common divisor, so $\gcd(n, k) = c$. The number of $j$ with $0 \le j < m$ and $\gcd(m, j) = 1$ is $\varphi(m)$. The script checks these counts for $n = 3$ to 12. No element of $D_n$ has order larger than $n$: rotations have orders dividing $n$, and reflections order 2.
 
-**Check your understanding.** How many elements of order 2 does $D_n$ have? Does the answer depend on whether $n$ is odd or even?
+**Example (elements of order 2).** $D_n$ has $n$ elements of order 2 when $n$ is odd and $n + 1$ when $n$ is even. All $n$ reflections have order 2. A rotation $r^k$, $0 \le k < n$, has order 2 exactly when $n/\gcd(n, k) = 2$. That needs $n$ even and $\gcd(n, k) = n/2$; then $n/2$ divides $k$ and $k \neq 0$, so $k = n/2$, the half turn, which does have order 2. So $D_n$ has $n$ elements of order 2 when $n$ is odd and $n + 1$ when $n$ is even. The script confirms both counts for $n = 3$ to 12.
 
-It does. All $n$ reflections have order 2. A rotation $r^k$ has order 2 exactly when $n/\gcd(n, k) = 2$, which needs $n$ even and $k = n/2$, the half turn. So $D_n$ has $n$ elements of order 2 when $n$ is odd and $n + 1$ when $n$ is even. The script confirms both counts for $n = 3$ to 12.
-
-For the stop sign this gives nine elements of order 2, and no element of order 16, since the largest order is 8. This settles a question raised in [[definition-of-a-group]]. $D_8$ and the additive group $\mathbb{Z}_{16}$ have the same order but are different groups: $\mathbb{Z}_{16}$ has an element of order 16 (the class of 1) and an abelian table, and $D_8$ has neither.
+For the stop sign this gives nine elements of order 2, and no element of order 16, since the largest order is 8. This proves a claim made in [[definition-of-a-group]]. $D_8$ and the additive group $\mathbb{Z}_{16}$ have the same order but are different groups: $\mathbb{Z}_{16}$ has an element of order 16 (the class of 1) and an abelian table, and $D_8$ has neither.
 
 ## The mirror lines
 
-The opening said that the stop sign's mirror lines run through opposite corners or through midpoints of opposite sides. Which reflections are which? The reflection $r^k s$ is $x \mapsto k - x$, and it fixes vertex $x$ exactly when $k - x = x$, that is, when
+The opening said that the stop sign's mirror lines run through opposite corners or through midpoints of opposite sides. The vertices that a reflection fixes decide which kind it is. The reflection $r^k s$ is $x \mapsto k - x$, and it fixes vertex $x$ exactly when $k - x = x$, that is, when
 
 $$2x \equiv k \pmod n.$$
 
@@ -166,9 +160,7 @@ This is a linear congruence, and [[units-and-zero-divisors-in-zn|the theory of $
 
 {{figure: reflection-axes.svg | The mirror lines of the regular heptagon (left) and octagon (right), with vertices numbered counterclockwise from 0. The reflection r^k s is reflection in the line at angle 180k/n degrees. With n = 7 odd, notice that each of the 7 lines passes through one vertex and the midpoint of the opposite side. With n = 8 even, the lines for even k pass through two opposite vertices (solid) and those for odd k through the midpoints of two opposite sides (dashed), four of each.}}
 
-**Check your understanding.** In the regular decagon ($n = 10$), does the reflection $r^3 s$ fix a vertex? Which vertices does $r^4 s$ fix?
-
-Since 10 is even, the parity of $k$ decides. $2x \equiv 3 \pmod{10}$ has no solution, so $r^3 s$ fixes no vertex. $2x \equiv 4$ has the solutions 2 and 7, two opposite vertices.
+**Example (the decagon).** In the regular decagon ($n = 10$) the reflection $r^3 s$ fixes no vertex, and $r^4 s$ fixes the vertices 2 and 7. Since 10 is even, the parity of $k$ decides. $2x \equiv 3 \pmod{10}$ has no solution, because $2x$ is even modulo 10, so $r^3 s$ fixes no vertex. $2x \equiv 4 \pmod{10}$ has exactly the solutions 2 and 7, two opposite vertices.
 
 ### Two reflections make a rotation
 
@@ -176,7 +168,7 @@ A tempting guess is that combining two symmetries of order 2 gives another symme
 
 The product rule gives $(r^a s)(r^b s) = r^{a - b}$ in general. The first factor reflects in the line at angle $\pi a/n$, the second in the line at angle $\pi b/n$. The product rotates through $2\pi(a - b)/n$, which is twice the angle from the second mirror line to the first. This is the classical fact that reflecting in two lines through a point, one after the other, rotates about that point through twice the angle between the lines. In the octagon, $(r^3 s)(r s) = r^2$: the mirror lines at $67.5$ and $22.5$ degrees are 45 degrees apart, and the product is the quarter turn. In the other order, $(r s)(r^3 s) = r^{-2} = r^6$, the quarter turn the other way.
 
-A consequence is that $D_n$ is generated by its reflections alone: $r = (rs)s$ is the product of two reflections, so every rotation is too.
+A consequence is that $D_n$ is generated by its reflections alone: $r = (rs)s$ is the product of two reflections, so every rotation $r^k = ((rs)s)^k$ is a product of reflections too.
 
 ## Matrices
 
@@ -195,15 +187,56 @@ A third description needs no geometry at all. The proof of the theorem identifie
 
 For the octagon the shapes are an 8-cycle for the four rotations of order 8, two 4-cycles for the quarter turns, four 2-cycles for the half turn, and for the reflections either three 2-cycles with two fixed labels or four 2-cycles. The script lists all 16 permutations and confirms every shape, and checks the rule for rotations for $n = 3$ to 12. Only 16 of the $8! = 40{,}320$ permutations of eight labels arise, since a symmetry must preserve adjacency. The assignment of a permutation to each symmetry respects composition and sends different symmetries to different permutations. So $D_n$ appears as a group of permutations of $n$ objects. Maps of this kind are [[group-homomorphisms|homomorphisms]], and [[cayleys-theorem|Cayley's theorem]] shows that every group can be realized as a group of permutations in a similar way.
 
-**Check your understanding.** How many of the sixteen symmetries of the stop sign leave no corner where it was?
-
-Eleven. A rotation other than the identity moves every corner, since $x + k = x$ needs $k \equiv 0$, which accounts for seven. A reflection $r^k s$ with $k$ odd fixes no corner, because $2x \equiv k \pmod 8$ has no solution, which accounts for four more. The identity and the four reflections through opposite corners each fix at least one. The script finds the same eleven.
+**Example (symmetries that fix no corner).** Eleven of the sixteen symmetries of the stop sign leave no corner where it was. A rotation other than the identity moves every corner, since $x + k = x$ needs $k \equiv 0$, which accounts for seven. A reflection $r^k s$ with $k$ odd fixes no corner, because $2x \equiv k \pmod 8$ has no solution, which accounts for four more. The identity and the four reflections through opposite corners each fix at least one. The script finds the same eleven.
 
 ## Rotations alone, and other figures
 
 What if a figure cannot be flipped? The $n$ rotations $1, r, \ldots, r^{n-1}$ form a group by themselves, since products and inverses of rotations are rotations. It is a group inside $D_n$ of half its size, all of whose elements are powers of the single element $r$. Such a group is **cyclic**, and groups inside groups are the subject of [[subgroups-and-cyclic-groups]]. It is the full symmetry group of a figure that can be turned but not flipped, such as a pinwheel with $n$ identical bent blades.
 
 Polygons and pinwheels exhaust the possibilities. Every finite group of symmetries of a figure in the plane is either a group of $n$ rotations or a dihedral group $D_n$ (Judson, 2026, Theorem 12.2.4). Judson's historical note credits Leonardo da Vinci as probably the first to know all of these groups. Snowflakes, starfish and the floor plans of many buildings have dihedral symmetry. A figure in three dimensions can have more varied symmetry. The rotations of a cube, for example, form a group of order 24 (Judson, 2026, Proposition 5.2.8). Its layers, when they can be turned separately, generate the far larger [[rubiks-cube-group|Rubik's cube group]].
+
+## Worked problems
+
+These problems are from the course's assignment introducing groups. Each is solved in full from the results of this unit.
+
+**Problem 1.** Consider the group $D_6$ of symmetries of a regular hexagon. Let $r$ be the clockwise rotation through $360/6 = 60$ degrees, and let $s$ be the flip about the vertical axis, where the hexagon is drawn with a horizontal side at the top. Then
+
+$$D_6 = \{\, 1, r, r^2, r^3, r^4, r^5, \; s, sr, sr^2, sr^3, sr^4, sr^5 \,\}, \qquad s^2 = 1, \quad r^6 = 1, \quad rs = sr^5.$$
+
+(a) Rewrite each of the following as one of the twelve listed elements: $s^{-1}$, $r^{-1}$, $r^8$, $r^{-2}$, $r^2 s$, $(sr)(sr^2)$ and $s^3 r^2 s^{-4} r^{-7} s r^3$. (b) Find the orders of all twelve elements.
+
+*The notation.* The assignment's generators are not the $r$ and $s$ of this article, and it writes reflections as $s r^k$ with $s$ on the left. Within this problem, $r$ and $s$ have the assignment's meaning. In this article's labeling of the hexagon, with vertex 0 on the horizontal axis, the clockwise rotation through 60 degrees is $x \mapsto x - 1$, the article's $r^{-1} = r^5$. The vertical axis is the line at angle $\pi/2 = 3\pi/6$, so the flip is $x \mapsto 3 - x$, the article's $r^3 s$. It fixes no vertex, since $2x \equiv 3 \pmod 6$ has no solution, in agreement with a mirror line through the midpoints of the top and bottom sides. As before, the product $fg$ means first $g$, then $f$.
+
+*The rules.* Three facts about the problem's $r$ and $s$ are needed, and each follows from the results above.
+
+1. $r^6 = 1$ and $r^j = r^k$ exactly when $j \equiv k \pmod 6$. The powers of the problem's $r$ are the maps $x \mapsto x - k$ on $\mathbb{Z}_6$, and $x - j = x - k$ in $\mathbb{Z}_6$ exactly when $j \equiv k \pmod 6$. So exponents of $r$ may be reduced modulo 6, negative exponents included.
+2. $s^2 = 1$, because every reflection is its own inverse. So $s^{-1} = s$, and $s^j$ is $s$ for odd $j$ and 1 for even $j$, negative exponents included.
+3. $r^k s = s r^{-k}$ and $s r^k = r^{-k} s$ for every integer $k$. A reflection reverses every rotation: $s \rho s^{-1} = \rho^{-1}$ for every rotation $\rho$. Multiplying on the right by $s$ gives $s \rho = \rho^{-1} s$. With $\rho = r^k$ this is $s r^k = r^{-k} s$, and with $\rho = r^{-k}$ it is $s r^{-k} = r^k s$. The case $k = 1$ of the latter is the assignment's relation $rs = sr^{-1} = sr^5$.
+
+The twelve listed elements are all of $D_6$, each once. The powers $1, r, \ldots, r^5$ are the six rotations $x \mapsto x - k$. The products $s r^k$ are the maps $x \mapsto 3 - (x - k) = (3 + k) - x$ for $k = 0, \ldots, 5$, which are the six reflections. So each answer below is determined.
+
+*Solution of (a).*
+
+- $s^{-1} = s$, by rule 2.
+- $r^{-1} = r^5$, by rule 1, since $-1 \equiv 5 \pmod 6$.
+- $r^8 = r^2$, since $8 \equiv 2 \pmod 6$.
+- $r^{-2} = r^4$, since $-2 \equiv 4 \pmod 6$.
+- $r^2 s = s r^{-2} = s r^4$, by rule 3 and then rule 1.
+- $(sr)(sr^2) = s (r s) r^2 = s (s r^{-1}) r^2 = s^2 \, r^{-1} r^2 = r$.
+- For the last word, first reduce the powers: $s^3 = s$, $s^{-4} = 1$ and $r^{-7} = r^{-1}$. Then $s^3 r^2 s^{-4} r^{-7} s r^3 = s \, r^2 \, r^{-1} \, s \, r^3 = s \, (r s) \, r^3 = s \, (s r^{-1}) \, r^3 = s^2 \, r^2 = r^2$.
+
+*Solution of (b).* The problem's $r^k$ is the article's $r^{-k} = r^{6 - k}$, so by the proposition on orders it has order $6/\gcd(6, 6 - k)$, and $\gcd(6, 6 - k) = \gcd(6, k)$ because the two pairs have the same common divisors. Each $s r^k$ is a reflection, of order 2. The table also shows each order directly, from the powers.
+
+| Element | $1$ | $r$ | $r^2$ | $r^3$ | $r^4$ | $r^5$ |
+|---|---|---|---|---|---|---|
+| $\gcd(6, k)$ | 6 | 1 | 2 | 3 | 2 | 1 |
+| Order | 1 | 6 | 3 | 2 | 3 | 6 |
+
+| Element | $s$ | $sr$ | $sr^2$ | $sr^3$ | $sr^4$ | $sr^5$ |
+|---|---|---|---|---|---|---|
+| Order | 2 | 2 | 2 | 2 | 2 | 2 |
+
+Directly: the powers of $r$ are $r, r^2, r^3, r^4, r^5, r^6 = 1$, and none before the sixth is 1, by rule 1. The powers of $r^2$ are $r^2, r^4, r^6 = 1$. Those of $r^3$ are $r^3, r^6 = 1$. Those of $r^4$ are $r^4, r^8 = r^2, r^{12} = 1$. Those of $r^5$ are $r^5, r^{10} = r^4, r^{15} = r^3, r^{20} = r^2, r^{25} = r, r^{30} = 1$. For a reflection, $(s r^k)(s r^k) = s (r^k s) r^k = s (s r^{-k}) r^k = 1$, and $s r^k \neq 1$. So $D_6$ has one element of order 1, seven of order 2 (the half turn $r^3$ and the six reflections), two of order 3 and two of order 6. Seven is the count $n + 1$ of the example on elements of order 2, with $n = 6$ even.
 
 ## Where it leads
 
@@ -217,7 +250,7 @@ Polygons and pinwheels exhaust the possibilities. Every finite group of symmetri
 
 The stop sign has exactly the sixteen symmetries of the opening, and the regular $n$-gon has $2n$: every symmetry is $x \mapsto x + k$ or $x \mapsto k - x$ on the corners numbered by $\mathbb{Z}_n$. Two of them, $r$ and $s$, with $r^n = s^2 = 1$ and $sr = r^{-1}s$, generate the group and decide every product. Rotations have order $n/\gcd(n, k)$ and reflections order 2, so $D_8$ has no element of order 16. The parity of $n$ and $k$ decides which mirror lines pass through corners.
 
-What happens when a solid is cut into layers that turn separately? The next article, [[rubiks-cube-group|The Rubik's Cube Group]], studies the group generated by six turns of a cube's faces.
+The next article, [[rubiks-cube-group|The Rubik's Cube Group]], studies what happens when a solid is cut into layers that turn separately: the group generated by six turns of a cube's faces.
 
 ## References
 
