@@ -149,7 +149,7 @@ $$1 - s(z) = 1 - \frac{1}{1 + e^{-4.9z}} = \frac{e^{-4.9z}}{1 + e^{-4.9z}} = \fr
 
 So negating a hidden unit's incoming weights and bias turns its output $h$ into $1 - h$. Now change the sign of its outgoing weight $v$ and add $v$ to the output bias. The output unit received $v h$ from the original unit. From the negated unit it now receives $-v(1 - h) + v = v h$, the same contribution, so the function is unchanged.
 
-Each hidden unit can be flipped or not, and the units can be put in any order. A two-hidden-unit network therefore has $2! \times 2^2 = 8$ genomes for each function, before counting near-equivalent ones. For $A$ they are, from `fixed_topology_worked.py`:
+Each hidden unit can be flipped or not, and the units can be put in any order. So every genome of a two-hidden-unit network has $2! \times 2^2 = 8$ versions that compute exactly the same function. The count is of the versions these two symmetries produce. In degenerate cases some of them coincide, as with two identical hidden units, and a network can have further equivalents, as when the output ignores a hidden unit, whose incoming weights are then free. For $A$ the eight are different genomes. They are, from `fixed_topology_worked.py`:
 
 | Transformation of $A$ | Genome | Viable children of $A$ and it (of 16) |
 |---|---|---|
@@ -164,7 +164,7 @@ Each hidden unit can be flipped or not, and the units can be put in any order. A
 
 The check on genome $A$ confirms the algebra. All eight genomes compute the same outputs to within $10^{-18}$, so all eight have the same fitness, and selection treats them as the same network. Crossed with $A$ by one-point crossover, three of them produce no child that solves XOR at all. Negating a unit turns OR into NOR. A child that mixes the two halves of a unit, or that takes $A$'s output weights with the other genome's hidden units, receives a signal of the wrong sign.
 
-**Example (wider layers).** A network with one hidden layer of three units has 48 genomes for each function, and one with five units has 3,840. With $n$ units there are $n!$ orderings and $2^n$ choices of which units to flip, so the count is $n! \times 2^n$: $3! \times 2^3 = 6 \times 8 = 48$ for three units and $5! \times 2^5 = 120 \times 32 = 3{,}840$ for five (Part 4 of the script). The redundancy grows faster than exponentially with the width of the layer.
+**Example (wider layers).** In a network with one hidden layer of three units, each genome has 48 versions that compute exactly the same function, and with five units 3,840. With $n$ units there are $n!$ orderings and $2^n$ choices of which units to flip, so the count is $n! \times 2^n$: $3! \times 2^3 = 6 \times 8 = 48$ for three units and $5! \times 2^5 = 120 \times 32 = 3{,}840$ for five (Part 4 of the script). For a random genome with three hidden units, the script confirms that the 48 versions are 48 different genomes with identical outputs. The redundancy grows faster than exponentially with the width of the layer.
 
 ### How much it matters among evolved networks
 

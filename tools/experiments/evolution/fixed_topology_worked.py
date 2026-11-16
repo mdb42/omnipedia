@@ -145,9 +145,26 @@ def reference_pass():
     assert len(viable) == 5 and all(k >= 6 for k, _ in viable)
     print("  viable children of A and B:", viable)
 
-    # Genomes per function: 3 and 5 hidden units.
-    assert math.factorial(3) * 2 ** 3 == 48 and math.factorial(5) * 2 ** 5 == 3840
-    print("  n! x 2^n: 48 for n = 3, 3840 for n = 5")
+    # Orbit check for three hidden units: a random 2-3-1 genome, all 3! orderings x 2^3 sign
+    # flips. The 48 versions must be 48 different genomes with identical outputs.
+    rng = np.random.default_rng(0)
+    n = 3
+    W, c, v, d = rng.uniform(-2, 2, (n, 2)), rng.uniform(-2, 2, n), rng.uniform(-2, 2, n), rng.uniform(-2, 2)
+    pts = rng.uniform(-1, 2, (200, 2))
+
+    def net(W, c, v, d):
+        return sig(sig(pts @ W.T + c) @ v + d)
+
+    base, seen, worst = net(W, c, v, d), set(), 0.0
+    for order in itertools.permutations(range(n)):
+        for flips in itertools.product((1.0, -1.0), repeat=n):
+            f = np.array(flips)
+            Wp, cp, vp = W[list(order)] * f[:, None], c[list(order)] * f, v[list(order)] * f
+            dp = d + float(np.sum(v[list(order)][f < 0]))   # a flipped unit adds its old v to the bias
+            worst = max(worst, float(np.max(np.abs(net(Wp, cp, vp, dp) - base))))
+            seen.add(tuple(np.round(np.concatenate([Wp.ravel(), cp, vp, [dp]]), 12)))
+    assert len(seen) == math.factorial(n) * 2 ** n == 48 and worst < 1e-12
+    print(f"  2-3-1 orbit: {len(seen)} distinct genomes, max output difference {worst:.1e}")
 
 
 if __name__ == "__main__":

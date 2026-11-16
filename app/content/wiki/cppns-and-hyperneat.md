@@ -35,7 +35,7 @@ Nothing in the network says "be symmetric". The symmetry is a consequence of an 
 
 **Example (cosine and sine nodes).** Replacing the Gaussian node with a cosine node changes the pattern's shape and keeps its symmetry; replacing it with a sine node breaks the symmetry. The cosine is even, $\cos(-z) = \cos(z)$, so mirror points give the hidden node the same output. The sine is odd, $\sin(-z) = -\sin(z)$, so the hidden output changes sign at the mirror point. The output node then receives different sums on the two sides, wherever the sine is not zero.
 
-The general statement takes one line. If the output can be written as $g(e(x), y)$ with $e$ even, then its value at $(-x, y)$ is $g(e(-x), y) = g(e(x), y)$, its value at $(x, y)$. So a pattern is mirror-symmetric whenever $x$ reaches the output only through even functions.
+The general statement takes one line. If the output can be written as $g(e(x), y)$ with $e$ even, then its value at $(-x, y)$ is $g(e(-x), y) = g(e(x), y)$, its value at $(x, y)$. So a pattern is mirror-symmetric whenever $x$ reaches the output only through quantities that are themselves even in $x$, such as $\mathrm{gauss}(wx)$, $\lvert x \rvert$ or the distance $d$. An even function of a mixed argument, such as $\mathrm{gauss}(2y - x)$, does not qualify.
 
 The choice of activation functions is what gives CPPNs their bias toward natural-looking regularity. Stanley (2007, §2.2) lists the regularities he wanted an encoding to produce, and each has a simple functional source:
 
@@ -57,7 +57,7 @@ The script `tools/experiments/evolution/cppn_patterns.py` measures how exact the
 
 As before, $\mathrm{gauss}(z) = e^{-z^2}$ and the sigmoid is the signed version $2/(1 + e^{-z}) - 1$.
 
-**Example (which patterns are mirror-symmetric).** Of the five formulas in the table below, patterns 1, 3 and 5 have a mirror error of exactly 0. In each of them $x$ enters only through an even function: a Gaussian, $\lvert x \rvert$, or the distance $d$. Patterns 2 and 4 pass $x$ through $\sin(4\pi x)$, which is odd.
+**Example (which patterns are mirror-symmetric).** Of the five formulas in the table below, patterns 1, 3 and 5 have a mirror error of exactly 0. In each of them $x$ enters only through a quantity that is even in $x$: $\mathrm{gauss}(2.5x)$, $\lvert x \rvert$, or the distance $d$. Patterns 2 and 4 pass $x$ through $\sin(4\pi x)$, which is odd.
 
 | CPPN | What the image shows | Mirror error | Period error |
 |---|---|---|---|
@@ -88,9 +88,9 @@ Two experiments with the demo make the table concrete. Start from preset 1.
 - Give the hidden node H1 any weight from $y$. The band tilts, and the mirror error, 0.000 before, becomes positive. The reason is that $x$ now reaches the output through a sum that is no longer even in $x$.
 - Or change H1's function from gauss to linear. The band becomes a left-to-right ramp, and the symmetry disappears for the same reason.
 
-Symmetry survives any edit that keeps $x$ entering only through even functions. Changing the weight from $x$ into H1 reshapes the pattern but leaves the mirror error at 0. So does changing the weights of the output node's existing connections from H1, $y$ and the bias. With any such weights the CPPN computes $\mathrm{sigmoid}(a\,\mathrm{gauss}(wx) + by + c)$, in which $x$ still enters only through the Gaussian. For this CPPN, then, a mutation of an existing weight can vary the pattern but cannot break its symmetry. Only a new connection can, such as one from $y$ into the Gaussian node or one from $x$ straight to the output, or a change of the hidden node's function.
+Symmetry survives any edit that keeps $x$ entering only through quantities that are even in $x$. Changing the weight from $x$ into H1 reshapes the pattern but leaves the mirror error at 0. So does changing the weights of the output node's existing connections from H1, $y$ and the bias. With any such weights the CPPN computes $\mathrm{sigmoid}(a\,\mathrm{gauss}(wx) + by + c)$, in which $x$ still enters only through the Gaussian. For this CPPN, then, a mutation of an existing weight can vary the pattern but cannot break its symmetry. Only a structural change can: a new connection that brings $x$ to the output in a way that is not even, such as one from $y$ into the Gaussian node or one from $x$ straight to the output, or a change of the hidden node's function to one that is not even.
 
-That is the bias in action: in this CPPN, weight mutations preserve the regularity, and only a new connection or a change of function can break it. The next section describes how such networks are evolved.
+That is the bias in action: in this CPPN, weight mutations preserve the regularity, and only some structural changes can break it. The next section describes how such networks are evolved.
 
 ## CPPN-NEAT and interactive evolution
 
@@ -203,7 +203,7 @@ Clune, Stanley, Pennock and Ofria (2011) measured what happens then. They used t
 
 The direct-encoding controls were fixed-topology NEAT, and on the robot also NEAT itself. In all three problems, HyperNEAT's performance rose with the regularity of the problem, and it outperformed the controls on the most regular versions. When regularity was low, the direct encodings outperformed HyperNEAT.
 
-**Example (90% regular target weights).** In one target-weights problem, 90% of the weights share one value and the other 10% have random values. HyperNEAT set the regular part quickly and then stalled. Within a few generations HyperNEAT set all its weights to the common value. In the remaining hundreds of generations it never made the exceptions needed for the other 10%. "The same value everywhere" is easy for a CPPN to express; scattered exceptions are not.
+**Example (90% regular target weights).** In one target-weights problem, 90% of the weights share one value and the other 10% have random values. Within a few generations HyperNEAT set all its weights to the common value, and then it stalled. In the remaining hundreds of generations it never made the exceptions needed for the other 10%. "The same value everywhere" is easy for a CPPN to express; scattered exceptions are not.
 
 The authors' remedy, **HybrID**, runs HyperNEAT first and then refines the resulting weights with a direct encoding. It matched HyperNEAT on regular problems and outperformed it on problems with some irregularity. That suggests an indirect encoding may work best as the first stage of a search. It lays down the regular pattern, and a separate process, perhaps learning, adds the irregular details (Clune et al., 2011).
 

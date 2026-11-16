@@ -85,7 +85,7 @@ Each stage came with a recorded video, and the report describes what changed in 
 - **Neural control.** Adding neural control lowered the best fitness while producing gaits that looked more coordinated. The report attributes the drop to the larger search space, since evolution now had to find a controller as well as a body.
 - **First crossover.** It aligned genes by position rather than by innovation number, and produced robots with "functionless body mass grafted onto functional lower bodies".
 
-The speciation stage gives the project's clearest observation. Early in that stage the best robot was a jumper with synchronized vertical muscles, at fitness 3.57. A robot with a shuffling, crawling gait scored only 1.17. But it sat in its own species, so it reproduced instead of being displaced by jumpers. Its descendants reached 4.18, the best result up to that point. That is the behavior speciation is designed to produce, and the run shows it happening.
+The speciation stage gives the project's clearest observation. The report says that in early experiments, jumpers with synchronized vertical muscles, at fitness 3.57, would dominate without speciation. With speciation enabled, robots with a shuffling, crawling gait, which at first scored only 1.17, survived in protected niches instead of being displaced. Their descendants reached 4.18, the best result up to that point. That is the behavior speciation is designed to produce, and the report describes it happening.
 
 With full sensation, the best robot moved with a rippling wave through its body. With connection toggling and the extra activation functions, the report describes the first bipedal gait. The report also mentions a preliminary experiment that began from much sparser networks. After 100 generations its robots had learned to roll after falling rather than walk. The report treats this as a deceptive local optimum and as support for the denser starting networks.
 
@@ -123,7 +123,7 @@ The stage table and the scheduler run are the project's evidence. The next secti
 
 **The scheduler's effect is not isolated.** The late climb came in a run whose scheduler changed many things at once, and the run is also the one the scheduler's design was judged on. Whether the climb is due to the scheduler, to one of its mechanisms, or to chance would take repeated runs with and without it.
 
-**The speciation observation is the strongest.** It comes from within one stage's run rather than from a comparison between runs, so it does not depend on the run-to-run spread. It shows that protection let a low-fitness lineage survive and later overtake the leaders, which is the qualitative point the report makes.
+**The speciation observation is the strongest.** It rests on a lineage followed under speciation, crawlers at 1.17 whose descendants reached 4.18, rather than only on a difference of best fitness between runs, so it depends less on the run-to-run spread. It shows that protection let a low-fitness lineage survive and later pass the jumpers' 3.57, which is the qualitative point the report makes.
 
 ## A controlled follow-up
 
@@ -142,8 +142,8 @@ The project met its main aim: a working NEAT, written from scratch, evolved bodi
 Against the report's three questions, the answers on this page are these:
 
 1. NEAT did coevolve controllers with changing bodies. The evidence is the robots themselves and the stage table, one run per stage.
-2. Speciation protected a new combination by giving it its own species. The crawler at fitness 1.17 reproduced beside jumpers at 3.57, and its descendants reached 4.18.
-3. The main challenges were the ones the design section describes. The controller's inputs and outputs change with the body, sparse starting networks led to rolling instead of walking, and the species count was hard to steer to its target.
+2. Speciation protected a new combination by giving it a niche of its own. Without speciation, the report says, jumpers at fitness 3.57 would dominate. With it, crawlers at 1.17 survived in protected niches, and their descendants reached 4.18. New species were also protected from removal for their first five generations.
+3. The main challenges were these: the controller's inputs and outputs change with the body (the design section); sparse starting networks led to rolling instead of walking; the stagnation counter, reset by any small improvement, let the scheduler run stay on a plateau that the report puts at 250 generations; and the species count was hard to steer to its target.
 
 ## What comes next
 

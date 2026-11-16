@@ -61,7 +61,7 @@ That is above a threshold of 3.0, so A and B belong to different species.
 
 Now take genome C, a copy of A with every weight raised by 1.0 and one new connection gene, innovation 5. Then $E = 1$, $D = 0$ and $\overline{W} = 1.0$. With $c_3 = 0.4$, $\delta = 1 + 0.4 = 1.4$, and C shares A's species at threshold 3.0.
 
-The paper's hardest task used different settings, described next: $c_3 = 3.0$ and threshold 4.0. With them, $\delta = 1 + 3.0 = 4.0$. That is not below 4.0, so C would found a new species. The weight coefficient decides whether networks of the same shape but different weights count as different species.
+The paper's hardest task used different settings, described next: $c_3 = 3.0$ and threshold 4.0. With them, $\delta = 1 + 3.0 = 4.0$. That is not below 4.0, so C would found a new species. (This uses the strict comparison of `neat.py`, explained under "Assigning genomes to species". If a distance equal to the threshold counts as compatible, as it does in the paper's sharing function, C stays with A.) The weight coefficient decides whether networks of the same shape but different weights count as different species.
 
 The script `tools/experiments/evolution/speciation.py` computes both examples with the distance function of the NEAT implementation in `tools/experiments/evolution/neat.py`.
 
@@ -85,6 +85,8 @@ A distance alone does not make species. The next step fixes which genomes each n
 ## Assigning genomes to species
 
 NEAT keeps an ordered list of species. Each species is represented by a random member from the previous generation. Every genome of the new generation is compared with the representatives in order, and placed in the first species whose representative is within $\delta_t$ of it. So no genome belongs to two species. A genome compatible with no representative founds a new species and becomes its representative (Stanley and Miikkulainen, 2002, §3.3). Species left without members disappear.
+
+The paper does not say on which side a distance exactly equal to $\delta_t$ falls when genomes are placed. Its sharing function, given below, counts $\delta = \delta_t$ as within the species. The implementation `neat.py`, which runs every experiment on this page, places a genome in a species only when $\delta$ is strictly below $\delta_t$, and the worked examples here follow that rule.
 
 Comparing with one representative, rather than with every member, makes assignment cheap: at most one distance per existing species for each genome. The paper notes that the average distance to all members of a species could be used instead. But comparing with a single genome is sufficient in practice and takes constant time.
 
@@ -124,7 +126,7 @@ Here is the idea in plain words: each genome's fitness is divided by the number 
 
 $$f'_i = \frac{f_i}{\sum_{j=1}^{n} \mathrm{sh}\big(\delta(i, j)\big)},$$
 
-where $f_i$ is genome $i$'s fitness, $f'_i$ its adjusted fitness, and $n$ the population size. The sharing function $\mathrm{sh}$ is 1 if $\delta(i, j)$ is below the threshold $\delta_t$ and 0 otherwise. The paper takes the denominator to be the size of $i$'s species, since species are already formed with the same threshold (Stanley and Miikkulainen, 2002, §3.3).
+where $f_i$ is genome $i$'s fitness, $f'_i$ its adjusted fitness, and $n$ the population size. The sharing function $\mathrm{sh}$ is 0 if $\delta(i, j)$ is above the threshold $\delta_t$ and 1 otherwise. The paper takes the denominator to be the size of $i$'s species, since species are already formed with the same threshold (Stanley and Miikkulainen, 2002, §3.3).
 
 Each species then receives a number of offspring proportional to the sum of its members' adjusted fitnesses. With every member's fitness divided by the species size, that sum is simply the species' **mean** fitness: for a species $s$ with $n_s$ members, $\sum_{i \in s} f_i / n_s$.
 
@@ -237,7 +239,7 @@ Medians hide how species come and go. The first run of the paper's setting (seed
 
 {{figure: species-stacked.svg | Above, the size of every species in one XOR run (seed 0, threshold 3.0), stacked so that the total is always the population of 150; the six longest-lived species are colored and the rest are gray. Below, the number of species. The founding species (blue) holds the whole population for the first few generations and shrinks as new topologies split off. Notice the three collapses: at (a) and (b) the count drops to 1 and 3 species, and at (c) to 2; the article explains each.}}
 
-The founding species holds the whole population at first, because every genome starts with the same three genes. New species form once mutations accumulate enough differences. With $N = 1$, a sum of excess and disjoint genes of at least 3 is enough on its own, since $\delta$ is then at least 3.0 and no longer below the threshold. Two unshared genes are enough only if the matching weights also differ by at least 2.5 on average, since $2 + 0.4 \times 2.5 = 3.0$.
+The founding species holds the whole population at first, because every genome starts with the same three genes. New species form once mutations accumulate enough differences. With $N = 1$ and the strict comparison of `neat.py`, a genome with $u$ unshared (excess or disjoint) genes is outside a representative's species exactly when $u + 0.4\,\overline{W} \ge 3.0$. Three unshared genes are enough on their own. Fewer need drifted weights as well, which is possible because `neat.py` does not clamp weights by default: two need the matching weights to differ by at least 2.5 on average ($2 + 0.4 \times 2.5 = 3.0$), one needs 5, and none needs 7.5. If $\delta = \delta_t$ counts as compatible, each of these bounds must be exceeded rather than met.
 
 From generation 18 to 45 the count stays between 16 and 22 species of a handful of members each. That is what explicit fitness sharing produces when the species' mean fitnesses are similar. They were similar because the best network in every one of generations 10 to 45 scored within 0.01 of 9, the plateau described in [[neat-augmenting-topologies|the NEAT article]]. At generation 45, 18 of the 21 species allowed to reproduce had a mean fitness between 7 and 9.
 

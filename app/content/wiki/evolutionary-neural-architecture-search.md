@@ -72,7 +72,7 @@ The difference in lifetimes is easy to work out. Under aging the population is a
 
 Under non-aging evolution a model leaves only when it is drawn into a cycle's sample and is the worst of that sample. Take the settings of the experiment below: a sample of $S = 10$ drawn with replacement from $P = 100$. A given member is drawn in a cycle with probability $1 - (1 - 1/P)^S = 1 - 0.99^{10} = 0.0956$. Even then it leaves only if every other member drawn scored higher.
 
-**Example (the best member under non-aging evolution).** Under non-aging evolution, the member with the highest observed accuracy essentially never leaves the population. It is never the worst of a sample that contains any other member. Short of a sample made of ten copies of it, which has probability $(1/100)^{10} = 10^{-20}$ in a cycle, it stays, and members near the top leave very rarely. Non-aging evolution keeps its best-scoring models indefinitely. Aging gives every model the same fixed lifetime.
+**Example (the best member under non-aging evolution).** Under non-aging evolution, the highest observed accuracy essentially never leaves the population. The member holding it is never the worst of a sample that contains a member with a lower score. It can leave only if every member drawn has exactly its score. Either all ten draws pick it, which has probability $(1/100)^{10} = 10^{-20}$ in a cycle, or the others drawn tie with it, as a copy of the same cell with the same score does. In a tie the script removes the tied member drawn first, and the score stays in the population with the other. Members near the top leave very rarely. Non-aging evolution keeps its best scores indefinitely. Aging gives every model the same fixed lifetime.
 
 ### Why aging might help
 
