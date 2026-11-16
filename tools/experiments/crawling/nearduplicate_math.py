@@ -141,3 +141,154 @@ if __name__ == "__main__":
         print(f"  b={b}, r={r}: {vals}")
         # threshold where the S-curve is steepest, approximately (1/b)^(1/r)
         print(f"    approximate threshold (1/b)^(1/r) = {(1 / b) ** (1 / r):.3f}")
+
+    # ------------------------------------------------------------------------------------------
+    print('\n== Reference pass (Nov 2026)')
+    from itertools import product
+    assert (len(s1), len(s2), len(s1 & s2), len(U)) == (10, 10, 5, 15) and abs(J - 1 / 3) < 1e-12
+    assert agree == 1
+
+    # --- MinHash: the whole family h(x) = (a x + b) mod 17, a = 1..16, b = 0..16 (272 functions)
+    fam = [(a, b) for a in range(1, P) for b in range(P)]
+    hits_fam = 0
+    for a, b in fam:
+        h = lambda x: (a * x + b) % P
+        hits_fam += min(map(h, ids1)) == min(map(h, ids2))
+    print(f"  all {len(fam)} functions (a x + b) mod 17: minima agree for {hits_fam} = {hits_fam / len(fam):.4f}; J = {J:.4f}")
+    # and all 15! orderings would give exactly 5/15; check the counting argument on a smaller case by brute force:
+    # sets A = {0,1,2}, B = {1,2,3,4} in a universe of 5 elements, all 120 permutations
+    from itertools import permutations
+    A_, B_ = {0, 1, 2}, {1, 2, 3, 4}
+    eq = sum(min(p[x] for x in A_) == min(p[x] for x in B_) for p in permutations(range(5)))
+    print(f"  brute force over 5! orderings: minima agree in {eq} of 120 = {eq / 120:.4f}; Jaccard = {len(A_ & B_) / len(A_ | B_):.4f}")
+    assert eq == 48 and len(A_ & B_) / len(A_ | B_) == 0.4
+
+    # --- standard errors quoted in the article, and the sketch size for a wanted standard error
+    se = lambda j, m: math.sqrt(j * (1 - j) / m)
+    assert [round(se(1 / 3, m), 3) for m in (10, 50, 100, 200)] == [0.149, 0.067, 0.047, 0.033]
+    need = lambda j, e: math.ceil(j * (1 - j) / e ** 2 - 1e-9)
+    print(f"  sketch size for standard error 0.02: J = 0.9 -> {need(0.9, 0.02)}, J = 0.5 -> {need(0.5, 0.02)}; "
+          f"se at m = 200: J = 0.9 -> {se(0.9, 200):.4f}, J = 0.5 -> {se(0.5, 200):.4f}")
+    assert need(0.9, 0.02) == 225 and need(0.5, 0.02) == 625
+    assert round(se(0.9, 200), 4) == 0.0212 and round(se(0.5, 200), 4) == 0.0354
+
+    # --- banding: the S-curve 1 - (1 - s^r)^b, its three thresholds, and a small exact check
+    S = lambda s, b, r: 1 - (1 - s ** r) ** b
+    assert round(S(0.9, 20, 10), 4) == 0.9998 and round(S(0.5, 20, 10), 3) == 0.019 and round(S(1 / 3, 20, 10), 4) == 0.0003
+    assert round(S(0.5, 40, 5), 2) == 0.72 and round(S(1 / 3, 40, 5), 2) == 0.15
+    for b, r in ((40, 5), (20, 10), (10, 20), (25, 8), (8, 25)):
+        approx = (1 / b) ** (1 / r)
+        half = (1 - 2 ** (-1 / b)) ** (1 / r)
+        steep = ((r - 1) / (b * r - 1)) ** (1 / r)
+        print(f"  b={b:2d} r={r:2d}: (1/b)^(1/r) = {approx:.3f}, half-way point = {half:.3f}, steepest point = {steep:.3f}; "
+              f"S(0.5) = {S(0.5, b, r):.4f}, S(0.7) = {S(0.7, b, r):.4f}, S(0.8) = {S(0.8, b, r):.4f}, S(0.9) = {S(0.9, b, r):.4f}")
+        assert abs(S(half, b, r) - 0.5) < 1e-12
+        # the steepest point is where the second derivative changes sign
+        curv = lambda s: (S(s + 1e-4, b, r) - 2 * S(s, b, r) + S(s - 1e-4, b, r))
+        assert curv(steep - 0.01) > 0 > curv(steep + 0.01)
+    assert [round((1 / b) ** (1 / r), 2) for b, r in ((40, 5), (20, 10), (10, 20))] == [0.48, 0.74, 0.89]
+    assert [round((1 - 2 ** (-1 / b)) ** (1 / r), 3) for b, r in ((40, 5), (20, 10), (10, 20))] == [0.444, 0.713, 0.874]
+    assert round((1 / 25) ** (1 / 8), 3) == 0.669 and round(S(0.8, 25, 8), 3) == 0.990 and round(S(0.5, 25, 8), 3) == 0.093
+    assert round(S(0.8, 20, 10), 3) == 0.897 and round(S(0.8, 10, 20), 3) == 0.109 and round(S(0.7, 25, 8), 3) == 0.773
+    assert round(S(0.7, 20, 10), 3) == 0.436
+    # value of the S-curve at s = (1/b)^(1/r) is 1 - (1 - 1/b)^b, a little above 1 - 1/e = 0.632
+    at = [round(1 - (1 - 1 / b) ** b, 3) for b in (40, 20, 10)]
+    print("  S at (1/b)^(1/r) for b = 40, 20, 10:", at, " 1 - 1/e =", round(1 - 1 / math.e, 3))
+    assert at == [0.637, 0.642, 0.651]
+    # Bernoulli: S(s) <= b s^r everywhere
+    assert all(S(s / 100, b, r) <= b * (s / 100) ** r + 1e-12 for b, r in ((40, 5), (20, 10), (10, 20)) for s in range(1, 100))
+    # exact check of the formula with b = 2 bands of r = 2 on independent positions that agree with probability s
+    for s in (0.3, 0.6):
+        tot = 0.0
+        for bits in product((0, 1), repeat=4):
+            pr = math.prod(s if x else 1 - s for x in bits)
+            if (bits[0] and bits[1]) or (bits[2] and bits[3]):
+                tot += pr
+        assert abs(tot - S(s, 2, 2)) < 1e-12
+    print("  S-curve formula equals the enumerated probability for b = 2, r = 2")
+
+    # --- simhash with +1/-1 votes: the exact probability that one bit agrees for d1 and d2, by enumerating
+    # every assignment of signs to the 14 distinct words (10 shared, 2 only in d1, 2 only in d2)
+    words = sorted(set(c1) | set(c2))
+    assert len(words) == 14 and len(set(c1) & set(c2)) == 10
+    same = 0
+    for signs in product((1, -1), repeat=len(words)):
+        sg = dict(zip(words, signs))
+        t1 = sum(sg[w] * c for w, c in c1.items()); t2 = sum(sg[w] * c for w, c in c2.items())
+        same += (t1 > 0) == (t2 > 0)
+    p_exact = same / 2 ** len(words)
+    theta12 = math.acos(cosine(c1, c2))
+    print(f"  d1, d2: exact P(bit agrees) with +1/-1 votes = {same}/{2 ** len(words)} = {p_exact:.4f}; 1 - theta/pi = {1 - theta12 / math.pi:.4f}")
+    assert round(1 - theta12 / math.pi, 3) == 0.814 and round(math.degrees(theta12), 1) == 33.6
+    ham12 = bin(f1 ^ f2).count("1"); ham13 = bin(f1 ^ f3).count("1")
+    assert (ham12, ham13) == (7, 37) and f"{f1:016x}" == "93264c674404019d" and f"{f2:016x}" == "91060e274484039d"
+    assert same == 13612 and round(p_exact, 3) == 0.831
+    sd = math.sqrt(p_exact * (1 - p_exact) / 64)
+    assert round(sd, 3) == 0.047 and round(math.sqrt(0.814 * 0.186 / 64), 3) == 0.049
+    print(f"  standard deviation of the agreeing fraction over 64 bits: {sd:.3f} (with the exact p), "
+          f"{math.sqrt(0.814 * 0.186 / 64):.3f} (with 0.814); observed {57 / 64:.3f}")
+
+    # --- finding fingerprints within k bits: cut 64 bits into k + 1 or more blocks; one block must be identical
+    blocks = lambda f, n: [(f >> (64 - (i + 1) * 64 // n)) & ((1 << (64 // n)) - 1) for i in range(n)]
+    eq8 = [i + 1 for i, (x, y) in enumerate(zip(blocks(f1, 8), blocks(f2, 8))) if x == y]
+    eq4 = [i + 1 for i, (x, y) in enumerate(zip(blocks(f1, 4), blocks(f2, 4))) if x == y]
+    print(f"  d1 vs d2 (7 bits differ): identical 8-bit blocks {eq8}, identical 16-bit blocks {eq4}")
+    assert eq8 == [5, 8] and eq4 == []
+    rng = random.Random(0)
+    for _ in range(2000):                      # pigeonhole: at most 3 flipped bits leave one of 4 blocks intact
+        x = rng.getrandbits(64); y = x
+        for pos in rng.sample(range(64), rng.randint(0, 3)):
+            y ^= 1 << pos
+        assert any(a == b for a, b in zip(blocks(x, 4), blocks(y, 4)))
+    print(f"  expected fingerprints sharing one given 16-bit block among 8e9 random ones: {8e9 / 2 ** 16:.0f}")
+    assert round(8e9 / 2 ** 16) == 122070
+
+    # --- worked problems: the two sentences with k = 2 and k = 4
+    for k in (2, 4):
+        a, b = shingles(D1, k), shingles(D2, k)
+        print(f"  k = {k}: |S1| = {len(a)}, |S2| = {len(b)}, shared {len(a & b)}, union {len(a | b)}, J = {jaccard(a, b):.4f}")
+    a, b = shingles(D1, 2), shingles(D2, 2)
+    assert (len(a), len(b), len(a & b), len(a | b)) == (11, 11, 7, 15)
+    a, b = shingles(D1, 4), shingles(D2, 4)
+    assert (len(a), len(b), len(a & b), len(a | b)) == (9, 9, 3, 15)
+    a, b = shingles(D1, 1), shingles(D2, 1)
+    assert (len(a), len(b), len(a & b), len(a | b)) == (12, 12, 10, 14)
+
+    # --- Exercise 19.8 of the course text: 0.45 |A| = 0.5 |B|, B = A minus one copy of each duplicated page
+    ratio = 0.45 / 0.5
+    dup_removed = 1 - ratio            # fraction of the crawl that B removed
+    print(f"  Exercise 19.8: |B|/|A| = {ratio:.2f}; B removed {dup_removed:.2f} of the crawl; "
+          f"pages with a duplicate {2 * dup_removed:.2f}, without {1 - 2 * dup_removed:.2f}")
+    assert abs(1 - 2 * dup_removed - 0.8) < 1e-12
+    # Two readings of Exercise 19.8, each simulated once with a fixed seed (N pages, duplicated pages in pairs).
+    def ex198(N, q, p, together, seed=0):
+        """q: fraction of pages that have a duplicate; p: fraction of the web each engine crawls.
+        together=True: a crawl samples pairs as units (both copies or neither); False: URLs sampled independently."""
+        rng = random.Random(seed)
+        npairs = int(q * N / 2)
+        twin = {}
+        for i in range(npairs):
+            twin[2 * i] = 2 * i + 1; twin[2 * i + 1] = 2 * i
+        def crawl_set():
+            if together:
+                units = [(2 * i, 2 * i + 1) for i in range(npairs)] + [(u,) for u in range(2 * npairs, N)]
+                return {u for unit in units if rng.random() < p for u in unit}
+            return {u for u in range(N) if rng.random() < p}
+        A, Bc = crawl_set(), crawl_set()
+        B = set(Bc)
+        for u in Bc:
+            t = twin.get(u)
+            if t is not None and t in Bc and u < t:          # both copies crawled: drop one at random
+                B.discard(u if rng.random() < 0.5 else t)
+        return len(A & B) / len(A), len(A & B) / len(B), len(B) / len(Bc)
+    for label, q, together in (("copies crawled together, 20% duplicated", 0.2, True),
+                               ("URLs crawled independently, 40% duplicated", 0.4, False)):
+        fa, fb, kept = ex198(400_000, q, 0.5, together)
+        print(f"  {label}: {fa:.3f} of A in B, {fb:.3f} of B in A, B keeps {kept:.3f} of its crawl")
+        assert abs(fa - 0.45) < 0.005 and abs(fb - 0.50) < 0.005 and abs(kept - 0.9) < 0.005
+    assert abs(0.5 * (1 - 0.4 * 0.5 / 2) - 0.45) < 1e-12 and abs(0.5 * (1 - 0.2 / 2) - 0.45) < 1e-12
+
+    # remaining table entries of the worked problems
+    assert round(S(0.9, 10, 20), 3) == 0.726 and round(S(0.7, 10, 20), 3) == 0.008 and round(S(0.9, 25, 8), 4) == 1.0
+    assert round(0.8 ** 8, 3) == 0.168 and round(0.832 ** 25, 3) == 0.010
+    assert round(8e9 / 2 ** 8 / 1e6, 1) == 31.2

@@ -61,3 +61,111 @@ if __name__ == "__main__":
         for i, r in enumerate(rows, 1):
             print(f"  {i:2d} d{r['depth']} {r['url']:16s} found {r['found']}  added {r['added']}  refused {r['refused']}")
             print(f"      frontier: {r['frontier']}")
+
+    # ------------------------------------------------------------------------------------------
+    print('\n== Reference pass (Nov 2026)')
+    # Checks restated as examples: the three limits.
+    r4, r3 = crawl(max_per_host=4), crawl(max_per_host=3)
+    assert len(r4) == 10 and [r['url'] for r in r4][:7] == [
+        "uni.edu/", "uni.edu/courses", "uni.edu/news", "lib.org/", "uni.edu/csc790", "cal.org/?m=1", "lib.org/catalog"]
+    assert r4[-1]['refused'] == ["cal.org/?m=5"]
+    assert len(r3) == 8 and "uni.edu/csc790" not in {r['url'] for r in r3} and r3[-1]['url'] == "cal.org/?m=3"
+    rinf = crawl(max_per_host=10 ** 9, max_fetches=12)
+    assert rinf[-1]['depth'] == 7 and rinf[-1]['url'].startswith("cal.org")
+
+    # --- Worked problem: the same crawl seeded at the library's home page (limit 4)
+    rl = crawl(seed="lib.org/", max_per_host=4)
+    print("seed lib.org/, limit 4:", len(rl), "fetches")
+    for i, r in enumerate(rl, 1):
+        print(f"  {i:2d} d{r['depth']} {r['url']:16s} added {r['added']} refused {r['refused']}")
+    order_l = [r['url'] for r in rl]
+    assert order_l == ["lib.org/", "lib.org/catalog", "uni.edu/", "uni.edu/courses", "uni.edu/news",
+                       "uni.edu/csc790", "cal.org/?m=1", "cal.org/?m=2", "cal.org/?m=3", "cal.org/?m=4"]
+    assert [r['depth'] for r in rl] == [0, 1, 1, 2, 2, 3, 3, 4, 5, 6]
+
+    # --- The shape of the toy web: strongly connected core, IN, OUT (calendar cut at month M)
+    def graph(M):
+        g = {u: list(v) for u, v in LINKS.items()}
+        for m in range(1, M + 1):
+            g[f"cal.org/?m={m}"] = ([f"cal.org/?m={m + 1}"] if m < M else []) + ["uni.edu/news"]
+        return g
+
+    def reach(g, s):
+        seen, stack = {s}, [s]
+        while stack:
+            for v in g[stack.pop()]:
+                if v not in seen:
+                    seen.add(v); stack.append(v)
+        return seen
+
+    for M in (4, 12):
+        g = graph(M)
+        R = {u: reach(g, u) for u in g}
+        core = {u for u in g if "uni.edu/" in R[u] and u in R["uni.edu/"]}
+        out = R["uni.edu/"] - core
+        inn = {u for u in g if "uni.edu/" in R[u]} - core
+        print(f"calendar cut at m={M}: {len(g)} pages; core {len(core)}, OUT {sorted(out)}, IN {sorted(inn)}")
+        assert out == {"uni.edu/csc790", "lib.org/catalog"} and inn == set()
+        assert len(core) == 4 + M          # home, courses, news, library home and every calendar page
+        pairs = sum(len(R[u]) - 1 for u in g)          # ordered pairs (u, v), u != v, with a path u -> v
+        print(f"  ordered pairs with a path: {pairs} of {len(g) * (len(g) - 1)} = {pairs / (len(g) * (len(g) - 1)):.3f}")
+    g = graph(4)
+    R = {u: reach(g, u) for u in g}
+    pairs = sum(len(R[u]) - 1 for u in g)
+    assert (len(g), pairs) == (10, 8 * 9 + 1) and round(pairs / 90, 3) == 0.811
+    assert R["uni.edu/csc790"] == {"uni.edu/csc790", "lib.org/catalog"} and R["lib.org/catalog"] == {"lib.org/catalog"}
+
+    # --- Exercises 19.1, 19.2 of the course text: in-degree i (i >= 1) with frequency proportional to i^-2.1
+    def zeta(s, n=100_000):
+        # direct sum to n-1, then the Euler-Maclaurin tail
+        return sum(i ** -s for i in range(1, n)) + n ** (1 - s) / (s - 1) + n ** -s / 2 + s * n ** (-s - 1) / 12
+    z21, z11 = zeta(2.1), zeta(1.1)
+    print(f"zeta(2.1) = {z21:.4f}, zeta(1.1) = {z11:.4f}; P(in-degree 1) = {1 / z21:.4f}; mean in-degree = {z11 / z21:.3f}")
+    assert abs(z21 - 1.5602) < 1e-4 and abs(z11 - 10.5844) < 1e-4
+    assert round(1 / z21, 3) == 0.641 and round(z11 / z21, 2) == 6.78
+    assert round(2 ** -2.1 / z21, 3) == 0.150
+    # Exercise 19.3: with a largest in-degree M the share of in-degree 1 is 1 / H_M(2.1), falling toward 1/zeta(2.1)
+    shares = [1 / sum(i ** -2.1 for i in range(1, M + 1)) for M in (1, 2, 10, 100, 10_000)]
+    print("share of in-degree 1 for largest in-degree 1, 2, 10, 100, 10000:", [round(x, 4) for x in shares])
+    assert all(a > b for a, b in zip(shares, shares[1:])) and shares[-1] > 1 / z21
+    assert [round(x, 3) for x in shares] == [1.0, 0.811, 0.670, 0.643, 0.641]
+
+    # --- Crawl ordering (section "How the priority is chosen" of /wiki/crawler-architecture)
+    def ordered_crawl(seed="uni.edu/", max_per_host=4, focus=None):
+        """Frontier ordered by backlink count: fetch next the URL that the pages fetched so far link to most
+        often (ties: the URL discovered first). focus(url) -> bool marks relevant pages; when given, the
+        links of a page judged irrelevant are not followed (the hard-focus rule), and no host limit is used."""
+        frontier, seen, back, per_host = [seed], {seed}, {seed: 0}, {host(seed): 1}
+        order = []
+        while frontier and len(order) < 50:
+            url = max(frontier, key=lambda u: (back[u], -frontier.index(u)))
+            frontier.remove(url)
+            order.append(url)
+            if focus is not None and not focus(url):
+                continue
+            for v in links(url):
+                back[v] = back.get(v, 0) + 1
+                if v in seen:
+                    continue
+                if focus is None and per_host.get(host(v), 0) >= max_per_host:
+                    continue
+                seen.add(v); per_host[host(v)] = per_host.get(host(v), 0) + 1
+                frontier.append(v)
+        return order
+
+    bfs = [r['url'] for r in r4]
+    bl = ordered_crawl()
+    print("breadth-first order:   ", bfs)
+    print("backlink-count order:  ", bl)
+    real = [u for u in LINKS]
+    pos = lambda order, u: order.index(u) + 1
+    for u in real:
+        print(f"  {u:16s} breadth-first step {pos(bfs, u)}, backlink order step {pos(bl, u)}")
+    assert bl == ["uni.edu/", "uni.edu/courses", "uni.edu/news", "lib.org/", "uni.edu/csc790", "lib.org/catalog",
+                  "cal.org/?m=1", "cal.org/?m=2", "cal.org/?m=3", "cal.org/?m=4"]
+    assert pos(bfs, "lib.org/catalog") == 7 and pos(bl, "lib.org/catalog") == 6
+    assert max(pos(bl, u) for u in real) == 6 and max(pos(bfs, u) for u in real) == 7
+    # hard focus: pages on cal.org are judged irrelevant, so their links are not followed; no host limit
+    foc = ordered_crawl(focus=lambda u: host(u) != "cal.org")
+    print("focused (calendar pages irrelevant, no host limit):", foc)
+    assert len(foc) == 7 and foc[-1] == "cal.org/?m=1" and set(real) <= set(foc)

@@ -5,11 +5,11 @@ tags: information retrieval, web crawling, Python, monitoring
 topic: web-crawling
 ---
 
-A search engine's crawler tries to fetch as much of the web as it can. Most crawling programs written by individuals do the opposite. They watch a handful of pages, such as a price, a course listing, a status page or a government notice, and report when something changes. The only crawler I had written before this course was one of these, in PHP, years ago, with everything written by hand. How much of this topic does such a small program need, and how often should it look?
+A search engine's crawler tries to fetch as much of the web as it can. Most crawling programs written by individuals do the opposite. They watch a handful of pages, such as a price, a course listing, a status page or a government notice, and report when something changes. The only crawler I had written before this course was one of these, in PHP, years ago, with everything written by hand. How much of this topic does such a small program need, and how often should it look? It needs nearly all of the topic in miniature, and it should look as often as the delay it can tolerate requires, since a change waits on average half the interval between checks.
 
 A **website monitor** here is a program that fetches a few specific pages on a schedule and reports when the part of each page that matters has changed. Nearly all of the topic's ideas carry over to it, scaled down: [[crawler-politeness|politeness]], [[crawl-freshness|conditional requests and revisit rates]], and [[near-duplicate-detection|fingerprints]] of the content that matters.
 
-First we look for a source designed for programs. Then we design and test a monitor, and finally choose how often it should check.
+First we look for a source designed for programs. Then we design and test a monitor, and choose how often it should check. Worked problems on the schedule close the article.
 
 ## Check for a better source first
 
@@ -36,7 +36,7 @@ A monitor for one page needs only a few steps, run on a schedule:
 
 Extracting a part of the page before fingerprinting is the key decision. Whole pages change constantly for reasons that do not matter: timestamps, advertisements, rotating recommendations, hidden security tokens in forms. A fingerprint of the whole page would report a change on nearly every visit. A fingerprint of the one element being watched reports only changes to it.
 
-How does the design look as code?
+The next section gives the design as code.
 
 ## A tested implementation
 
@@ -71,9 +71,7 @@ def check(url, selector=None, state_file="monitor_state.json"):
 
 It was tested against a page served from a local test server, watching an element with the selector `#price`.
 
-**Check your understanding.** On one run, a timestamp elsewhere on the page has changed, so the server sends the full page with status 200. Does the monitor report a change?
-
-No, because the fingerprint covers only the `#price` element, which did not change. That is run 3 below:
+**Example (a change elsewhere on the page).** On one run, a timestamp elsewhere on the page has changed, so the server sends the full page with status 200. The monitor reports no change, because the fingerprint covers only the `#price` element, which did not change. That is run 3 below:
 
 | Run | What happened to the page | Result |
 |---|---|---|
@@ -85,15 +83,13 @@ No, because the fingerprint covers only the `#price` element, which did not chan
 
 Run 3 shows why the selector matters: the page had changed, the server sent it in full, and the monitor correctly ignored the change. Run 5 covers the most common way monitors fail. When a site is redesigned, the selector stops matching. A monitor that treated "nothing found" as empty text would then either report a false change or, worse, silently watch nothing.
 
-The monitor works. How often should it run?
+The monitor works. The remaining choice is how often it should run.
 
 ## How often to check
 
 The [[crawl-freshness|freshness]] model gives a monitor's schedule a simple arithmetic. Suppose the watched element changes on average once a week, at random times, as a Poisson process, and the monitor checks it every $I$ hours. Two quantities matter: how long a change goes unnoticed, and how many requests the monitor makes.
 
-**Check your understanding.** Hourly checks notice a weekly change after 30 minutes on average. If the element changed twice a day instead, would hourly checks notice each change sooner?
-
-No. The mean delay is still 30 minutes, since it depends only on the interval. Changes of a Poisson process fall uniformly in time. A change is therefore equally likely to happen at any point between two checks, and the time until the next check is uniform between 0 and $I$. The mean delay before a change is noticed is $I/2$. The number of requests is just $8{,}760 / I$ checks a year. The fraction of them that find anything is the probability of at least one change in $I$ hours, $1 - e^{-\lambda I}$ with $\lambda = 1/168$ per hour.
+**Example (a faster-changing element).** Hourly checks notice a weekly change after 30 minutes on average. If the element changed twice a day instead, hourly checks would not notice each change sooner. The mean delay is still 30 minutes, since it depends only on the interval. Changes of a Poisson process fall uniformly in time. A change is therefore equally likely to happen at any point between two checks, and the time until the next check is uniform between 0 and $I$. The mean of a uniform variable on $(0, I)$ is $\frac{1}{I}\int_0^I x\,dx = I/2$, so the mean delay before a change is noticed is $I/2$. A simulation of hourly checks with changes twice a day gives a median mean delay of 29.9 minutes over 30 runs. The number of requests is just $8{,}760 / I$ checks a year. The fraction of them that find anything is the probability of at least one change in $I$ hours, $1 - e^{-\lambda I}$ with $\lambda = 1/168$ per hour.
 
 | Check every | Checks a year | Checks that find a change | Mean delay before a change is noticed |
 |---|---|---|---|
@@ -112,18 +108,41 @@ A simulation of one year of weekly changes, 30 runs, agreed with the $I/2$ delay
 - **Choose the interval from the change rate.** A page that changes weekly does not need checking every minute. The [[crawl-freshness|freshness]] analysis applies: frequent checks of a slowly changing page buy almost nothing. Hourly or daily is right for most purposes.
 - **Identify the monitor.** Use a `User-Agent` naming the program, with a way to contact its operator, so the site's operator can see what is visiting.
 - **Back off on errors.** On status 429 or 503, or repeated failures, wait longer before the next attempt. Never retry in a tight loop.
-- **Know the robots.txt parser's limits.** Before Python 3.13.14 and 3.14.5, both released in 2026, `urllib.robotparser` applied the first matching rule rather than the most specific one, as described in [[crawler-politeness|politeness and robots.txt]]. It also ignored wildcards in paths, so it could be either stricter or more permissive than the standard. Older versions remain in wide use, so checking the version, or reading the target's robots.txt by eye, is a sensible precaution.
+- **Know the robots.txt parser's limits.** Before Python 3.13.14 and 3.14.5, both released in 2026 (Python Software Foundation, 2026), `urllib.robotparser` applied the first matching rule rather than the most specific one, as described in [[crawler-politeness|politeness and robots.txt]]. It also ignored wildcards in paths, so it could be either stricter or more permissive than the standard. Older versions remain in wide use, so checking the version, or reading the target's robots.txt by eye, is a sensible precaution.
 - **Scripted pages.** If the watched content does not appear in the HTML the server sends, the page builds it with JavaScript. Look for the underlying data request first. Rendering with a headless browser, through a library such as Playwright, works but is far heavier, for the monitor and the site alike. [[deep-web|The deep web]] describes the trade-off.
 - **Keep history if it matters.** A JSON file of last states is enough for a few pages. A small SQLite table of every observed version, with timestamps, shows when and how often something changed. The `difflib` module in the Python standard library can show exactly what changed between versions.
+
+## Worked problems
+
+The course text has no exercises on monitoring, so these problems are posed on the schedule model of this article, with the watched element changing as a Poisson process. The numbers are checked in `monitor_schedule.py`.
+
+**Problem 1 (an interval for a wanted delay).** The watched element changes about once a week. How often must the monitor check for a change to be noticed within 10 minutes on average? What does that cost?
+
+The mean delay is $I/2$, so $I/2 \le 10$ minutes needs $I \le 20$ minutes. A year has 8,760 hours, so checks every 20 minutes number $8{,}760 \times 3 = 26{,}280$ a year. A check finds a change with probability $1 - e^{-\lambda I}$ with $\lambda = 1/168$ per hour and $I = 1/3$ hour, which is $1 - e^{-1/504} = 0.00198$. About 0.2 percent of the checks, 52 of the 26,280, find anything, which is the 52 weekly changes of a year.
+
+**Problem 2 (a guarantee for most changes).** With what interval are 95 percent of changes noticed within one hour?
+
+The delay is uniform between 0 and $I$. If $I \le 1$ hour every change is noticed within the hour. If $I > 1$, the delay is at most 1 hour with probability $1/I$. Requiring $1/I \ge 0.95$ gives $I \le 1/0.95 = 1.053$ hours, about 63 minutes. An hourly check therefore does better than asked: it notices every change within the hour, with a mean delay of 30 minutes. The average and the guarantee are different questions. A mean delay of one hour would allow $I = 2$ hours, under which only half of the changes are noticed within the hour.
+
+**Problem 3 (changes the monitor cannot tell apart).** An element changes twice a day on average and is checked every 6 hours. What fraction of checks find a change? How often does one check hide more than one change? What change rate would the monitor infer?
+
+Here $\lambda = 1/12$ per hour and $I = 6$ hours, so $\lambda I = 0.5$ changes are expected between checks. The number of changes in an interval has a [[poisson-distribution|Poisson distribution]] with mean 0.5.
+
+- A check finds a change unless there were none: $1 - e^{-0.5} = 0.393$.
+- An interval holds two or more changes with probability $1 - e^{-0.5}(1 + 0.5) = 1 - 0.6065 \times 1.5 = 0.090$. In those intervals the monitor reports one change where there were several.
+- Per interval, 0.5 changes happen and 0.393 reports are made, so there are $0.5/0.393 = 1.27$ changes for each report, and $1 - 0.393/0.5 = 21$ percent of the changes are never reported separately.
+
+Counting reports gives a naive rate of $0.393$ per 6 hours, or $1.57$ changes a day, below the true 2. The correction of [[crawl-freshness|freshness and recrawling]] recovers the true rate from the same fraction: $-\ln(1 - 0.393)/6$ per hour is $0.0833$ per hour, exactly 2 a day. A monitor that keeps a history of its checks can therefore estimate how often its page really changes, and choose its interval from that.
 
 ## What we have learned
 
 A monitor is a crawler scaled down to a few pages. It checks robots.txt, fetches conditionally, and fingerprints only the watched element. A change waits on average half the interval between checks, whatever the change rate.
 
-That ends the topic on web crawling. Every retrieval model so far has treated words as independent dimensions, so a query about cars misses a document about automobiles. Can documents be represented by what they are about? [[topic-modeling|Topic modeling]], the next topic, takes that up.
+That ends the topic on web crawling. Every retrieval model so far has treated words as independent dimensions, so a query about cars misses a document about automobiles. [[topic-modeling|Topic modeling]], the next topic, represents documents by what they are about.
 
 ## References
 
 - Fielding, R., Nottingham, M., and Reschke, J. (2022). *HTTP Semantics*. RFC 9110, Internet Engineering Task Force. Sections 8.8 and 13 define validators and conditional requests.
 - Koster, M., Illyes, G., Zeller, H., and Sassman, L. (2022). *Robots Exclusion Protocol*. RFC 9309, Internet Engineering Task Force.
+- Python Software Foundation (2026). *Changelog*. Python documentation. docs.python.org/3/whatsnew/changelog.html (accessed November 2026). The entry for issue gh-138907 appears under Python 3.13.14 and 3.14.5.
 - Richardson, L. Beautiful Soup documentation. Published on the web at crummy.com.

@@ -337,3 +337,126 @@ print("in units of t:", fmt(vec), " sum", round(sum(vec), 4))
 t = 1 / sum(vec)
 print(f"t = 1 / {sum(vec):.4f} = {t:.4f};  check t = 0.03 + 0.17 pi_E = {0.03 + 0.17 * vec[4] * t:.4f}")
 print("pi =", fmt([v * t for v in vec]))
+
+# ----------------------------------------------------------------------------------------------
+print('\n== Reference pass (Nov 2026)')
+assert [round(x, 4) for x in pi] == [0.3171, 0.1872, 0.3113, 0.0524, 0.1320]
+assert str(pi_exact[0]) == "1877600/5921921"
+assert abs(d / (1 - d) - 17 / 3) < 1e-12 and round(d / (1 - d), 2) == 5.67
+# mean of the geometric number of links followed: sum k (1-d) d^k = d/(1-d)
+assert abs(sum(k * (1 - d) * d ** k for k in range(2000)) - d / (1 - d)) < 1e-9
+
+# --- the two conventions: damping factor d (this article) and teleport probability alpha = 1 - d (course text)
+alpha = 1 - d
+P_text = (1 - alpha) * S + alpha / N * np.ones((N, N))        # steps 1-4 of the course text, section 21.2.1
+assert np.allclose(P_text, G)
+print("  course text's P with alpha = 0.15 equals G with d = 0.85")
+
+# --- trap web: teleportation limits the trap's share
+assert round(pi2[2] + pi2[3], 2) == 0.81 and [round(x, 3) for x in pi2] == [0.084, 0.109, 0.416, 0.391]
+
+# --- eigen-expansion of the error: pi^(k) - pi = sum_{i>=2} c_i lambda_i^k w_i
+lam, V = np.linalg.eig(G)               # right eigenvectors (columns): G v = lambda v
+Wl = np.linalg.inv(V)                   # rows are left eigenvectors, scaled so that w_i v_j = 1 if i = j, else 0
+order = np.argsort(-np.abs(lam))
+lam, V, Wl = lam[order], V[:, order], Wl[order]
+assert abs(lam[0] - 1) < 1e-12 and len(set(np.round(lam, 8))) == 5        # five distinct eigenvalues: diagonalizable
+x0 = np.ones(N) / N
+c = x0 @ V                              # coefficients of the start in the basis of left eigenvectors
+assert np.allclose((c[0] * Wl[0]).real, pi)                                # the first term is pi itself
+for k in (0, 1, 5, 20):
+    xk = x0 @ np.linalg.matrix_power(G, k)
+    series = sum(c[i] * lam[i] ** k * Wl[i] for i in range(N))
+    assert np.allclose(series.imag, 0, atol=1e-12) and np.allclose(series.real, xk)
+print("  |lambda_i|:", np.round(np.abs(lam), 4), " |c_i| (uniform start):", np.round(np.abs(c), 4))
+errs = []
+x = x0.copy()
+for k in range(31):
+    errs.append(np.abs(x - pi).sum()); x = x @ G
+print(f"  error_30 / error_0 = {errs[30] / errs[0]:.3e}; 0.5534^30 = {0.5534 ** 30:.3e}; (error_30/error_10)^(1/20) = {(errs[30] / errs[10]) ** (1 / 20):.4f}")
+assert abs((errs[30] / errs[10]) ** (1 / 20) - 0.5534) < 0.01
+ratios = [errs[k + 1] / errs[k] for k in range(8)]
+assert min(ratios) > 0.38 and max(ratios) < 0.74 and round(min(ratios), 2) == 0.39 and round(max(ratios), 2) == 0.73
+assert round(math.log(1e-10) / math.log(0.85)) == 142 and round(math.log(1e-10) / math.log(0.5534)) == 39
+
+# --- Markov chain examples
+G2 = G @ G
+assert [round(v, 3) for v in G2[3]] == [0.783, 0.048, 0.086, 0.035, 0.048]
+
+# --- personalized PageRank is linear in v when the dangling rows are fixed (uniform), S not depending on v
+def ppr_fixed(v):        # pi_v = (1 - d) v^T (I - d S)^-1
+    return (1 - d) * np.linalg.solve((np.eye(N) - d * S).T, v)
+def ppr_follow(v):       # this article's convention: dangling pages also jump according to v
+    y = np.linalg.solve((np.eye(N) - d * H).T, v)
+    return y / y.sum()
+eA, eD = np.eye(N)[0], np.eye(N)[3]
+for v in (eA, eD, 0.6 * eA + 0.4 * eD):
+    p = ppr_fixed(v)
+    assert abs(p.sum() - 1) < 1e-12 and np.allclose(p @ (d * S + (1 - d) * np.outer(np.ones(N), v)), p)
+mixf = ppr_fixed(0.6 * eA + 0.4 * eD)
+assert np.allclose(mixf, 0.6 * ppr_fixed(eA) + 0.4 * ppr_fixed(eD))
+print("  fixed dangling rows: to A", fmt(ppr_fixed(eA), 3), " to D", fmt(ppr_fixed(eD), 3), " 60/40 mix", fmt(mixf, 3))
+assert np.allclose(sum(ppr_fixed(np.eye(N)[i]) for i in range(N)) / N, pi)       # uniform v recovers PageRank
+mix2 = ppr_follow(0.6 * eA + 0.4 * eD)
+lin2 = 0.6 * ppr_follow(eA) + 0.4 * ppr_follow(eD)
+print("  dangling follows v: 60/40 mix", fmt(mix2, 4), " vs 0.6 pi_A + 0.4 pi_D", fmt(lin2, 4), " max difference", round(float(np.abs(mix2 - lin2).max()), 4))
+yA = np.linalg.solve((np.eye(N) - d * H).T, eA).sum(); yD = np.linalg.solve((np.eye(N) - d * H).T, eD).sum()
+wA = 0.6 * yA / (0.6 * yA + 0.4 * yD)
+print(f"    it is a mixture with weights {wA:.4f} and {1 - wA:.4f}")
+assert np.allclose(mix2, wA * ppr_follow(eA) + (1 - wA) * ppr_follow(eD)) and not np.allclose(mix2, lin2, atol=1e-3)
+assert [round(x, 3) for x in ppr_follow(eA)] == [0.452, 0.192, 0.274, 0.0, 0.082]
+assert [round(x, 3) for x in ppr_follow(eD)] == [0.290, 0.123, 0.341, 0.194, 0.052]
+
+# --- HITS scores quoted in the summary section
+assert [round(x, 3) for x in au] == [0.0, 0.211, 0.577, 0.0, 0.211] and [round(x, 3) for x in h] == [0.366, 0.366, 0.0, 0.268, 0.0]
+
+# --- Worked problems (course text, exercises 21.6, 21.8, 21.9, 21.10)
+print("  Exercise 21.6: nodes 1, 2, 3 with links 1->2, 3->2, 2->1, 2->3")
+A3 = np.array([[0, 1, 0], [1, 0, 1], [0, 1, 0.]])
+P0 = A3 / A3.sum(1, keepdims=True)
+for al in (0, 0.5, 1):
+    Pa = (1 - al) * P0 + al / 3
+    print(f"   alpha = {al}:\n", np.round(Pa, 4))
+Ph = 0.5 * P0 + 0.5 / 3
+assert np.allclose(Ph, [[1 / 6, 2 / 3, 1 / 6], [5 / 12, 1 / 6, 5 / 12], [1 / 6, 2 / 3, 1 / 6]])
+st = np.array([5 / 18, 4 / 9, 5 / 18])
+assert np.allclose(st @ Ph, st) and np.allclose(np.array([0.25, 0.5, 0.25]) @ P0, [0.25, 0.5, 0.25])
+x = np.array([1., 0, 0]); seq = [x]
+for _ in range(4):
+    x = x @ Ph; seq.append(x)
+assert np.allclose(seq[1], [1 / 6, 2 / 3, 1 / 6]) and np.allclose(seq[2], [1 / 3, 1 / 3, 1 / 3]) and np.allclose(seq[3], [1 / 4, 1 / 2, 1 / 4])
+assert np.allclose(seq[4], [7 / 24, 5 / 12, 7 / 24])
+x = np.array([1., 0, 0])
+assert np.allclose(x @ np.linalg.matrix_power(P0, 2), [0.5, 0, 0.5]) and np.allclose(x @ np.linalg.matrix_power(P0, 3), [0, 1, 0])
+
+print("  Exercise 21.8: A -> B; B -> A with probability p, B -> C with 1 - p; C -> A")
+def chain(p):
+    return np.array([[0, 1, 0], [p, 0, 1 - p], [1, 0, 0.]])
+def first_positive_power(P, upto=60):
+    Q = np.eye(len(P))
+    for t in range(1, upto + 1):
+        Q = Q @ P
+        if (Q > 1e-15).all():
+            return t
+    return None
+for p in (0, 0.2, 0.5, 0.9, 1):
+    t = first_positive_power(chain(p))
+    print(f"   p = {p}: first t with every entry of P^t positive: {t}")
+assert first_positive_power(chain(0)) is None and first_positive_power(chain(1)) is None
+assert first_positive_power(chain(0.5)) == 5 and first_positive_power(chain(0.2)) == 5
+Q = np.linalg.matrix_power(chain(0.5), 5)
+for t in range(5, 40):                           # once positive, always positive
+    assert (Q > 0).all(); Q = Q @ chain(0.5)
+pst = np.linalg.solve(np.vstack([(chain(0.5).T - np.eye(3))[:2], np.ones(3)]), [0, 0, 1])
+print("   stationary distribution for p = 0.5:", fmt(pst, 4))
+assert np.allclose(pst, [0.4, 0.4, 0.2])
+
+# Exercise 21.10: every PageRank is at least alpha / N = (1 - d) / N
+for dd in (0.5, 0.85, 0.99):
+    pd_ = np.linalg.solve((np.eye(N) - dd * S).T, (1 - dd) / N * np.ones(N))
+    assert pd_.min() >= (1 - dd) / N - 1e-12
+    print(f"  d = {dd}: smallest PageRank {pd_.min():.4f} >= (1 - d)/N = {(1 - dd) / N:.4f}; largest {pd_.max():.4f}")
+for dd in (0.1, 0.01):
+    pd_ = np.linalg.solve((np.eye(N) - dd * S).T, (1 - dd) / N * np.ones(N))
+    print(f"  d = {dd} (alpha = {1 - dd}): PageRanks between {pd_.min():.4f} and {pd_.max():.4f}; bound d + (1-d)/N = {dd + (1 - dd) / N:.4f}")
+    assert pd_.max() <= dd + (1 - dd) / N + 1e-12

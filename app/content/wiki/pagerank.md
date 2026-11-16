@@ -1,23 +1,33 @@
 ---
 title: PageRank
-summary: Ranking pages by the links that point to them. The random surfer model, the link matrix made stochastic and then given teleportation, why the result has exactly one answer, the eigenvalues that set the speed of power iteration, PageRank as a Markov chain and as a linear system, personalized PageRank, HITS, and the limits of link analysis, all worked through on a five-page example.
+summary: Ranking pages by the links that point to them. The random surfer model, the link matrix made stochastic and then given teleportation, why the result has exactly one answer, the eigenvalues that set the speed of power iteration, PageRank as a Markov chain and as a linear system, personalized PageRank and its linearity, a summary of HITS, and the limits of link analysis, all worked through on a five-page example. The damping factor d and the course text's teleport probability α = 1 − d. Worked problems from the course text.
 tags: information retrieval, link analysis, PageRank, web search
 topic: web-crawling
 ---
 
-A crawl leaves behind more than pages: [[distributed-crawling|its connectivity server]] knows which pages link to which. The text-matching methods of the earlier topics, from [[tf-idf|TF-IDF]] to [[okapi-bm25|BM25]], ignore the links and score a page by its content. On the web, content is easy to manipulate and quality varies enormously. Early web search engines therefore returned many pages that matched a query's words and were useless. Can the links alone say which pages matter most?
+A crawl leaves behind more than pages: [[distributed-crawling|its connectivity server]] knows which pages link to which. The text-matching methods of the earlier topics, from [[tf-idf|TF-IDF]] to [[okapi-bm25|BM25]], ignore the links and score a page by its content. On the web, content is easy to manipulate and quality varies enormously. Early web search engines therefore returned many pages that matched a query's words and were useless. Can the links alone say which pages matter most? They can say which pages are linked to by pages that are themselves well linked, and that turns out to be a useful measure of importance, with limits set out at the end.
 
 The links offer another kind of evidence. A link from one page to another is a small judgment by its author that the target is worth visiting. The method called **PageRank** (Brin and Page, 1998; Page, Brin, Motwani, and Winograd, 1999) turns the whole web's links into a score of importance for each page. It is computed once from the link graph a [[what-a-web-crawler-does|crawler]] collects, and used as one signal in [[how-web-search-answers-a-query|ranking]]. This article is also the course's full treatment of Markov chains, stationary distributions and power iteration, so later articles can link here rather than repeat them.
 
-The article builds PageRank the way a course in applied linear algebra does. First a thought experiment, the random surfer, becomes a formula that we solve by hand. Then the formula becomes a matrix in three stages: the raw link matrix $H$, the stochastic matrix $S$ that repairs pages without links, and the Google matrix $G$ that adds random jumps. PageRank is the dominant eigenvector of $G$, and the eigenvalues explain why it exists, why it is unique, and how fast power iteration finds it. Finally we read it as a Markov chain and as a linear system, and turn to personalized PageRank, HITS, and the limits of link analysis. A five-page web is carried through every step, with every matrix entry and intermediate value shown.
+The article builds PageRank the way a course in applied linear algebra does. First a thought experiment, the random surfer, becomes a formula that we solve by hand. Then the formula becomes a matrix in three stages: the raw link matrix $H$, the stochastic matrix $S$ that repairs pages without links, and the Google matrix $G$ that adds random jumps. PageRank is the dominant eigenvector of $G$, and the eigenvalues explain why it exists, why it is unique, and how fast power iteration finds it. Then we read it as a Markov chain and as a linear system, and turn to personalized PageRank, a summary of HITS (which has [[hits|its own article]]), and the limits of link analysis. Worked problems from the course text close the article. A five-page web is carried through every step, with every matrix entry and intermediate value shown.
 
 ## The random surfer
 
 PageRank is defined by a thought experiment. A surfer starts on a random page and clicks links forever. At each step, from the current page, the surfer picks one of its out-links at random and follows it. Over a long time, the surfer visits some pages much more often than others: pages with many in-links, and especially pages with in-links from pages that are themselves often visited. A page's PageRank is the long-run fraction of time the surfer spends there.
 
-Following links alone does not quite work. A page with no out-links, called a **dangling** page, traps the surfer. A group of pages linking only to each other would capture the surfer forever, and pages that link into the group receive nothing back. The fix is **teleportation**: at each step, with probability $1 - d$, the surfer ignores the links and jumps to a page chosen uniformly at random from all $N$ pages. With probability $d$, called the **damping factor**, it follows a link as before. From a dangling page, it always teleports. Brin and Page used $d = 0.85$. The number of links followed between two jumps is then geometric, with mean $d/(1-d) \approx 5.67$. So the surfer follows between five and six links, on average, before jumping.
+Following links alone does not quite work. A page with no out-links, called a **dangling** page, traps the surfer. A group of pages linking only to each other would capture the surfer forever, and pages that link into the group receive nothing back. The fix is **teleportation**: at each step, with probability $1 - d$, the surfer ignores the links and jumps to a page chosen uniformly at random from all $N$ pages. With probability $d$, called the **damping factor**, it follows a link as before. From a dangling page, it always teleports. Brin and Page used $d = 0.85$. On a web without dangling pages, the number of links followed between two jumps is then geometric: the surfer follows exactly $k$ links and then jumps with probability $(1-d)\,d^k$. Its mean is
 
-The thought experiment is easy to state. How do we turn it into numbers?
+$$\sum_{k=0}^{\infty} k\,(1-d)\,d^k = (1-d)\,d \sum_{k=1}^{\infty} k\,d^{k-1} = \frac{(1-d)\,d}{(1-d)^2} = \frac{d}{1-d} \approx 5.67,$$
+
+using $\sum_{k \ge 1} k\,d^{k-1} = 1/(1-d)^2$, the derivative of the geometric series $\sum_{k \ge 0} d^k = 1/(1-d)$. So the surfer follows between five and six links, on average, before jumping. Dangling pages force extra jumps, so on a web that has them the mean is smaller.
+
+**The symbols $d$ and $\alpha$.** This article writes $d$ for the probability of following a link, as Brin and Page do. The course text (Manning, Raghavan, and Schütze, 2008, §21.2) uses the opposite parameter: its $\alpha$ is the probability of teleporting, so
+
+$$\alpha = 1 - d, \qquad d = 0.85 \iff \alpha = 0.15.$$
+
+Every formula here turns into the course text's by replacing $d$ with $1 - \alpha$ and $1 - d$ with $\alpha$. The course text suggests $\alpha$ "might be 0.1", which is $d = 0.9$. Other authors use the same letter the other way: Langville and Meyer (2006) write $\alpha$ for the damping factor itself, and Haveliwala and Kamvar (2003) write $c$. The symbol must be checked in each source before a number is compared.
+
+The next section turns the thought experiment into a formula.
 
 ## The formula
 
@@ -37,9 +47,7 @@ A small web is used throughout. Page $A$ links to $B$ and $C$, $B$ links to $C$ 
 
 {{figure: example-web.svg | The five-page web used throughout the article. Arrows are links. $E$ (dashed) has no out-links, so it is dangling, and $D$ has no in-links, so a surfer who only follows links never arrives there. Notice that $C$ has three in-links and $A$ only one.}}
 
-**Check your understanding.** $C$ has three in-links. $A$ has one, from $C$. Which of the two has the higher PageRank?
-
-$A$, though narrowly: the solution below gives $0.3171$ for $A$ and $0.3113$ for $C$. $C$ collects rank from three pages, but it gives all of its own rank to $A$, while the pages linking to $C$ split theirs. What counts is how important the linking pages are and how many other pages share their votes.
+**Example (one in-link beats three).** $C$ has three in-links and $A$ has one, from $C$, yet $A$ has the higher PageRank, though narrowly: the solution below gives $0.3171$ for $A$ and $0.3113$ for $C$. $C$ collects rank from three pages, but it gives all of its own rank to $A$, while the pages linking to $C$ split theirs. What counts is how important the linking pages are and how many other pages share their votes.
 
 ### The equations, written out
 
@@ -69,11 +77,11 @@ The values must sum to 1, and the bracket sums to $19.0698$, so $t = 1/19.0698 =
 
 Values are rounded to four decimals. The column without teleportation sets $d = 1$, keeping only the repair of the dangling page, and its exact fractions come from solving the same equations in rational arithmetic.
 
-So, as predicted above, $A$ ranks highest even though it has a single in-link, from $C$. A link from an important page that links to little else is worth a great deal. $D$, which nothing links to, still gets $0.0524$: $0.03$ from teleportation and $0.17 \times 0.1320 = 0.0224$ from the dangling page $E$, whose surfer jumps to a random page.
+So, as stated above, $A$ ranks highest even though it has a single in-link, from $C$. A link from an important page that links to little else is worth a great deal. $D$, which nothing links to, still gets $0.0524$: $0.03$ from teleportation and $0.17 \times 0.1320 = 0.0224$ from the dangling page $E$, whose surfer jumps to a random page.
 
 ### Where the rank flows
 
-Do these numbers really balance? Follow the rank along each link. At the PageRank vector, the rank sent along each link is $d\,\pi_q / L(q)$.
+These numbers balance at every page, as following the rank along each link shows. At the PageRank vector, the rank sent along each link is $d\,\pi_q / L(q)$.
 
 - $C$ sends $0.85 \times 0.3113 = 0.2646$ to $A$.
 - $A$ sends $0.1348$ to each of $B$ and $C$.
@@ -111,11 +119,9 @@ Probability that reaches $Z$ has nowhere to go, so it disappears. The five-page 
 | 10 | 0.008 | 0.008 | 0.492 | 0.492 | 0.984 |
 | 20 | 0.000 | 0.000 | 0.500 | 0.500 | 1.000 |
 
-The trap ends up with everything. $X$ and $Y$, which link to each other and point a link into the trap, end with nothing: their combined share at step 20 is $0.0005$ and falling. Teleportation lets the surfer escape. But how far does it undo the trap?
+The trap ends up with everything. $X$ and $Y$, which link to each other and point a link into the trap, end with nothing: their combined share at step 20 is $0.0005$ and falling. Teleportation lets the surfer escape, but it undoes the trap only in part.
 
-**Check your understanding.** With $d = 0.85$, every step sends 15 percent of the probability to a page chosen at random, and half of those jumps land outside the trap. Does that cut the trap's share back to about one half, its share of the pages?
-
-No. With $d = 0.85$ the PageRanks are $(0.084, 0.109, 0.416, 0.391)$: the trap still holds $0.81$ of the rank, but $X$ and $Y$ keep a share. Teleportation limits what a trap can collect without removing its advantage, which is why link spammers build such structures (see [Limits](#limits)).
+**Example (how far teleportation undoes a trap).** With $d = 0.85$, every step sends 15 percent of the probability to a page chosen at random, and half of those jumps land outside the trap. That does not cut the trap's share back to about one half, its share of the pages. With $d = 0.85$ the PageRanks are $(0.084, 0.109, 0.416, 0.391)$: the trap still holds $0.81$ of the rank, but $X$ and $Y$ keep a share. Teleportation limits what a trap can collect without removing its advantage, which is why link spammers build such structures (see [Limits](#limits)).
 
 A web with two separate traps adds a third failure. The long-run answer depends on where the surfer starts, because a surfer who falls into one trap never sees the other. And two pages that link only to each other send a surfer who starts on the first to the second, then back, forever. Its distribution alternates between $(1, 0)$ and $(0, 1)$ and never settles. The matrix view below turns each failure into a statement about eigenvalues.
 
@@ -157,11 +163,11 @@ Every row still sums to 1 (for the first, $0.03 \times 3 + 0.455 \times 2 = 1$),
 
 $$\pi = \pi G, \qquad \sum_p \pi_p = 1.$$
 
-Written out for one page, $\pi = \pi G$ is exactly the formula with the dangling term, and for the example it is the five equations solved above. In the language of linear algebra, $\pi$ is a **left eigenvector** of $G$ with eigenvalue 1, which is the same as an ordinary (right) eigenvector of $G^{\mathsf{T}}$. In the language of probability, $G$ describes a **Markov chain** and $\pi$ is its **stationary distribution** (Manning, Raghavan, and Schütze, 2008, §21.2). Some texts write $\alpha$ for the damping factor, and Haveliwala and Kamvar (2003) write $c$.
+Written out for one page, $\pi = \pi G$ is exactly the formula with the dangling term, and for the example it is the five equations solved above. In the language of linear algebra, $\pi$ is a **left eigenvector** of $G$ with eigenvalue 1, which is the same as an ordinary (right) eigenvector of $G^{\mathsf{T}}$. In the language of probability, $G$ describes a **Markov chain** and $\pi$ is its **stationary distribution** (Manning, Raghavan, and Schütze, 2008, §21.2). The course text builds the same matrix in four steps, with its teleport probability $\alpha = 1 - d$: replace each zero row by $1/N$, divide each other row by its number of links, multiply by $1 - \alpha$, and add $\alpha/N$ to every entry. With $\alpha = 0.15$ the result is the matrix $G$ above, entry for entry.
 
 ## Why there is exactly one answer
 
-The equation $\pi = \pi G$ asks for an eigenvector. Does such a vector exist, and could there be more than one? Three things need showing:
+The equation $\pi = \pi G$ asks for an eigenvector. Such a vector exists, and once scaled to sum to 1 there is exactly one. Three things need showing:
 
 - that the eigenvalue 1 exists;
 - that there is an eigenvector for it with all entries positive;
@@ -193,13 +199,13 @@ The argument needed every entry of $G$ to be positive. Teleportation guarantees 
 - **Rank can be trapped.** If the graph contains two traps, there are infinitely many stationary distributions, one for each way of dividing the probability between them, and step 2 fails. In the language of Markov chains, such a chain has two **irreducible closed subsets**: sets of states that the chain never leaves and that contain no smaller such set. Haveliwala and Kamvar (2003, Theorem 3 in their appendix) quote a result of Isaacson and Madsen: the multiplicity of the eigenvalue 1 of a stochastic matrix equals the number of them.
 - **The walk can oscillate.** For the two pages that only link to each other, the link matrix has eigenvalues $1$ and $-1$. The eigenvalue $-1$ is on the unit circle, step 1 fails, and the part of the distribution along its eigenvector flips sign every step and never decays.
 
-In Markov chain terms, $G$ is **irreducible**: every page can reach every other. It is also **aperiodic**: the walk does not cycle with a fixed period. Such a chain has a unique stationary distribution that it approaches from any start. Manning, Raghavan, and Schütze (2008, §21.2.1) draw the same conclusion for the walk with teleporting.
+In Markov chain terms, $G$ is **irreducible**: every page can reach every other. It is also **aperiodic**: the walk does not cycle with a fixed period. Such a chain has a unique stationary distribution that it approaches from any start. Manning, Raghavan, and Schütze (2008, §21.2.1, Theorem 21.1) state this for chains they call ergodic and draw the same conclusion for the walk with teleporting, without proof. This article does not rely on the general theorem. For $G$, uniqueness and positivity are proved in the three steps above, and convergence from any start is proved in [How fast it converges](#how-fast-it-converges).
 
 The five-page example is, by luck, well behaved even without teleportation. The dangling repair gives $E$ a link to every page, including itself, and every page can reach $E$ (through $B$), so $S$ is irreducible, and the self-step makes it aperiodic. That is why the column "without teleportation" above has a unique answer. A web with a spider trap, which the dangling repair does not touch, has no such luck.
 
 ## The eigenvalues of the example
 
-The argument says that a positive stochastic matrix has the eigenvalue 1 and no other eigenvalue on the unit circle. What do the eigenvalues of the example actually look like, and what does teleportation do to them? The characteristic polynomial of $S$, computed in exact fractions, factors as
+The argument says that a positive stochastic matrix has the eigenvalue 1 and no other eigenvalue on the unit circle. This section computes the eigenvalues of the example and shows what teleportation does to them: it leaves the eigenvalue 1 in place and multiplies every other eigenvalue by $d$. The characteristic polynomial of $S$, computed in exact fractions, factors as
 
 $$\det(\lambda I - S) = (\lambda - 1)\left(\lambda^4 + \tfrac{4}{5}\lambda^3 + \tfrac{1}{5}\lambda^2 + \tfrac{1}{20}\right).$$
 
@@ -215,9 +221,7 @@ The largest eigenvalue of $H$ is $0.8846$, the real root of $\lambda^3 - \lambda
 
 Comparing the rows for $S$ and $G$ shows the pattern: apart from the eigenvalue 1, each eigenvalue of $G$ is exactly $0.85$ times an eigenvalue of $S$. For instance $0.85 \times (-0.5542 + 0.3417i) = -0.4711 + 0.2904i$, and $0.85 \times 0.6511 = 0.5534$.
 
-**Check your understanding.** Suppose the damping factor were $0.5$ instead of $0.85$. What would the modulus of the second eigenvalue of $G$ be for the five-page web?
-
-About $0.3255$, which is $0.5 \times 0.6511$. The eigenvalues of $S$ do not depend on $d$, so only the factor changes. With $d = 0.95$ it would be $0.6185$. This second modulus matters because it sets how fast power iteration converges, as [How fast it converges](#how-fast-it-converges) shows.
+**Example (another damping factor).** If the damping factor were $0.5$ instead of $0.85$, the modulus of the second eigenvalue of $G$ for the five-page web would be about $0.3255$, which is $0.5 \times 0.6511$. The eigenvalues of $S$ do not depend on $d$, so only the factor changes. With $d = 0.95$ it would be $0.6185$. This second modulus matters because it sets how fast power iteration converges, as [How fast it converges](#how-fast-it-converges) shows.
 
 {{figure: eigenvalues.svg | Eigenvalues of $S$ (circles) and of $G$ with $d = 0.85$ (squares) in the complex plane. Notice that teleportation keeps the eigenvalue 1 where it is and pulls every other eigenvalue toward the origin by the factor $d$, so all of them end up inside the dashed circle of radius 0.85.}}
 
@@ -289,11 +293,21 @@ $$\lVert \pi^{(k+1)} - \pi \rVert_1 \le d\, \lVert \pi^{(k)} - \pi \rVert_1, \qq
 
 The error shrinks by at least the factor $d$ at every step, from any starting distribution and on any graph. This also proves that the iteration converges to $\pi$ from every start, the fourth property promised above. With $d = 0.85$, reducing the error by a factor of $10^{10}$ takes at most $\ln 10^{-10} / \ln 0.85 \approx 142$ iterations, however large the web.
 
-**Check your understanding.** The bound allows up to 142 iterations for a $10^{10}$ reduction at $d = 0.85$. The five-page example stopped after 40. Is the bound wrong?
+**Example (40 iterations where the bound allows 142).** The bound allows up to 142 iterations for a $10^{10}$ reduction at $d = 0.85$, and the five-page example stopped after 40. The bound is not wrong: it is a guarantee, not a prediction, and an iteration may beat it. Over many steps the error shrinks in proportion to $\lvert \lambda_2 \rvert^k$, where $\lambda_2$ is the eigenvalue of $G$ with the second-largest modulus.
 
-No. The bound is a guarantee, not a prediction, and an iteration may beat it. Over many steps the error shrinks in proportion to $\lvert \lambda_2 \rvert^k$, where $\lambda_2$ is the eigenvalue of $G$ with the second-largest modulus. To see why, write $\pi^{(0)}$ in terms of the eigenvectors of $G$. Each step multiplies the component along eigenvector $i$ by $\lambda_i$, so every component but the first fades, and the slowest-fading one sets the pace. For the example $\lvert \lambda_2 \rvert = 0.85 \times 0.6511 = 0.5534$, and a reduction by $10^{10}$ needs about $\ln 10^{-10} / \ln 0.5534 \approx 39$ iterations, close to the 40 observed. $\lambda_2$ is complex, and complex eigenvalues make the error rotate as it shrinks, which appears as values that overshoot and come back. The rotation also makes the error fall unevenly. In the table, the ratio of successive errors varies between $0.39$ and $0.73$ in the first eight steps, while its long-run geometric average is $0.5534$.
+**The asymptotic rate, derived.** Suppose $G$ has $N$ distinct eigenvalues $\lambda_1 = 1, \lambda_2, \dots, \lambda_N$, as the example does. Then $G$ can be diagonalized. Let $v_i$ be a right eigenvector for $\lambda_i$ (a column, $G v_i = \lambda_i v_i$) and $w_i$ a left eigenvector (a row, $w_i G = \lambda_i w_i$), scaled so that $w_i v_i = 1$. Left and right eigenvectors for different eigenvalues are orthogonal: $\lambda_i\, w_i v_j = (w_i G) v_j = w_i (G v_j) = \lambda_j\, w_i v_j$, so $w_i v_j = 0$ when $\lambda_i \ne \lambda_j$. The rows $w_i$ form a basis, so the start can be written $\pi^{(0)} = \sum_i c_i w_i$, and multiplying on the right by $v_j$ picks out $c_j = \pi^{(0)} v_j$. Each multiplication by $G$ multiplies the term along $w_i$ by $\lambda_i$:
 
-Can the bound ever be reached, then? On some webs it is, as the right panel of the next figure shows.
+$$\pi^{(k)} = \pi^{(0)} G^k = \sum_{i=1}^{N} c_i\, \lambda_i^k\, w_i.$$
+
+The first term is $\pi$ itself. Indeed $v_1 = \mathbf{1}$, so $c_1 = \pi^{(0)}\mathbf{1} = 1$, and $w_1$ is the left eigenvector for eigenvalue 1 with $w_1 \mathbf{1} = 1$, which is $\pi$. Therefore
+
+$$\pi^{(k)} - \pi = \sum_{i=2}^{N} c_i\, \lambda_i^k\, w_i,$$
+
+a sum of terms that shrink like $\lvert \lambda_i \rvert^k$. The slowest, with $\lvert \lambda_2 \rvert$, sets the pace, unless the start happens to have $c_2 = 0$. The script checks this expansion against the iterates of the example at $k = 0, 1, 5$ and $20$. When eigenvalues repeat, $G$ may not be diagonalizable, and the term for $\lambda_2$ can carry an extra polynomial factor in $k$. The rate is then still $\lvert \lambda_2 \rvert^k$ up to that factor (Langville and Meyer, 2006).
+
+For the example $\lvert \lambda_2 \rvert = 0.85 \times 0.6511 = 0.5534$, and a reduction by $10^{10}$ needs about $\ln 10^{-10} / \ln 0.5534 \approx 39$ iterations, close to the 40 observed. $\lambda_2$ is complex, and complex eigenvalues make the error rotate as it shrinks, which appears as values that overshoot and come back. The rotation also makes the error fall unevenly. In the table, the ratio of successive errors varies between $0.39$ and $0.73$ in the first eight steps, while its long-run geometric average is $0.5534$.
+
+The bound itself can be reached. On some webs it is, as the right panel of the next figure shows.
 
 {{figure: convergence.svg | Error of power iteration per step on a log scale, for three damping factors (solid lines), against the bound $d^k$ times the initial error (dashed lines of the same color). Compare the slopes of solid and dashed lines in each panel. Left: on the five-page example the error falls faster than the bound, at the rate $0.6511\,d$ set by the second eigenvalue, until it reaches rounding level. Right: on a web with two spider traps ($X$ links to $Y$ and $Z$, and $Y \leftrightarrow W$ and $Z \leftrightarrow V$ are traps), started from $(0.6, 0.1, 0.1, 0.1, 0.1)$, the error falls at exactly the bound's rate, parallel to its dashed line, because the second eigenvalue is $d$ itself.}}
 
@@ -305,13 +319,11 @@ The bound also shows the cost of a damping factor close to 1. Raising $d$ gives 
 
 Does the matrix still describe the surfer? It does: the algebra and the thought experiment describe the same object. $G_{qp}$ is the probability that a surfer on page $q$ is on page $p$ one step later. By the rules of probability, the entries of $G^k$ are the probabilities of going from $q$ to $p$ in exactly $k$ steps. A surfer whose position is uncertain, with distribution $\pi^{(0)}$, has distribution $\pi^{(0)} G^k$ after $k$ steps. Power iteration is literally the evolution of the surfer's probability distribution, one click at a time.
 
-**Check your understanding.** A surfer starts on $D$ for certain. On which page is it most likely to be two clicks later?
-
-On $A$, with probability $0.783$. Row $D$ of $G$ is $(0.03, 0.03, 0.88, 0.03, 0.03)$, since a surfer on $D$ almost certainly moves to $C$. Row $D$ of $G^2$ is $(0.783, 0.048, 0.086, 0.035, 0.048)$, since from $C$ the surfer almost certainly moves on to $A$.
+**Example (two clicks from $D$).** A surfer who starts on $D$ for certain is most likely to be on $A$ two clicks later, with probability $0.783$. Row $D$ of $G$ is $(0.03, 0.03, 0.88, 0.03, 0.03)$, since a surfer on $D$ almost certainly moves to $C$. Row $D$ of $G^2$ is $(0.783, 0.048, 0.086, 0.035, 0.048)$, since from $C$ the surfer almost certainly moves on to $A$.
 
 The start still matters after two clicks. Does it ever stop mattering? Because power iteration converges to $\pi$ from every start, every row of $G^k$ approaches $\pi$. By $G^{10}$, row $D$ is $(0.315, 0.190, 0.312, 0.053, 0.130)$. The largest difference between any entry of $G^k$ and the corresponding entry of $\pi$ is $0.57$ for $k = 1$, $0.046$ for $k = 5$, $0.0029$ for $k = 10$, and $9 \times 10^{-6}$ for $k = 20$.
 
-The definition at the start of this article was the long-run fraction of time spent on a page, not a probability at one moment. The **ergodic theorem** for Markov chains says that for an irreducible chain the two agree. The fraction of the first $n$ steps that a single surfer spends on page $p$ converges to $\pi_p$ as $n$ grows. This can be checked by simulation. A surfer followed the rules for 100,000 steps on the example, and the run was repeated 30 times with different random seeds. It spent the following fractions of its time on each page (median over the 30 runs, with the interquartile range):
+The definition at the start of this article was the long-run fraction of time spent on a page, not a probability at one moment. The **ergodic theorem** for Markov chains says that for an irreducible chain the two agree. The fraction of the first $n$ steps that a single surfer spends on page $p$ converges to $\pi_p$ as $n$ grows, with probability 1. The theorem is not proved here. It is Theorem 21.1 of the course text, stated there without proof, and it is proved for irreducible chains by Norris (1997, §1.10). The article's own results do not depend on it: they concern the distribution $\pi^{(k)}$, not the path of one surfer. The theorem's claim can be checked on the example by simulation. A surfer followed the rules for 100,000 steps on the example, and the run was repeated 30 times with different random seeds. It spent the following fractions of its time on each page (median over the 30 runs, with the interquartile range):
 
 | Page | Simulated share, median (IQR) | PageRank |
 |---|---|---|
@@ -325,15 +337,13 @@ The simulated surfer agrees with the eigenvector to within the run-to-run variat
 
 ## PageRank as a linear system
 
-For a small graph, can we solve for $\pi$ directly, as we did by hand at the start? Because $\pi$ sums to 1, the teleportation term $\pi \frac{1-d}{N} \mathbf{1}\mathbf{1}^{\mathsf{T}}$ equals $\frac{1-d}{N}\mathbf{1}^{\mathsf{T}}$, and the eigenvector equation becomes a linear system:
+For a small graph, $\pi$ can be solved for directly, as we did by hand at the start. Because $\pi$ sums to 1, the teleportation term $\pi \frac{1-d}{N} \mathbf{1}\mathbf{1}^{\mathsf{T}}$ equals $\frac{1-d}{N}\mathbf{1}^{\mathsf{T}}$, and the eigenvector equation becomes a linear system:
 
 $$\pi (I - dS) = \frac{1 - d}{N} \mathbf{1}^{\mathsf{T}}.$$
 
 The matrix $I - dS$ is always invertible, since every eigenvalue of $dS$ has modulus at most $d < 1$, so $I - dS$ cannot have eigenvalue 0.
 
-**Check your understanding.** Without teleportation ($d = 1$), the same idea would give $\pi (I - S) = 0$. Can that system be solved by inverting $I - S$?
-
-No. $S\mathbf{1} = \mathbf{1}$ gives $(I - S)\mathbf{1} = 0$, so $I - S$ is never invertible. The equation then fixes $\pi$ at best up to scale, as the hand solution's factor $t$ was, and the sum condition must be added separately. With $d < 1$ it is built into the right-hand side.
+**Example (no inverse without teleportation).** Without teleportation ($d = 1$), the same idea would give $\pi (I - S) = 0$, and that system cannot be solved by inverting $I - S$. $S\mathbf{1} = \mathbf{1}$ gives $(I - S)\mathbf{1} = 0$, so $I - S$ is never invertible. The equation then fixes $\pi$ at best up to scale, as the hand solution's factor $t$ was, and the sum condition must be added separately. With $d < 1$ it is built into the right-hand side.
 
 Solving the system for the example gives the same values as power iteration. Solving it in exact rational arithmetic gives $\pi_A = 1877600/5921921$, with the same denominator for the other four. For a small graph this is the simplest way to compute PageRank exactly. The five equations solved by hand at the start are this system written out.
 
@@ -347,58 +357,135 @@ The surfer lands on a random page, then follows $k$ links before the next jump, 
 
 ## Personalized PageRank
 
-The surfer so far jumps to every page alike. What if the jumps favor some pages? Nothing requires the surfer to teleport uniformly, and Page, Brin, Motwani, and Winograd (1999) already proposed biasing the jump. Replacing the uniform jump with a probability vector $v$ over pages, and sending the surfer from a dangling page according to $v$ as well, gives
+The surfer so far jumps to every page alike. If the jumps favor some pages, the same construction gives importance as seen from those pages. Nothing requires the surfer to teleport uniformly, and Page, Brin, Motwani, and Winograd (1999) already proposed biasing the jump. Replacing the uniform jump with a probability vector $v$ over pages, and sending the surfer from a dangling page according to $v$ as well, gives
 
 $$G_v = d\,(H + a v^{\mathsf{T}}) + (1 - d)\, \mathbf{1} v^{\mathsf{T}}, \qquad \pi \propto v^{\mathsf{T}} (I - dH)^{-1}.$$
 
 The second form follows as in the previous section: $\pi = \pi G_v$ gives $\pi (I - dH) = (d\,\pi a + 1 - d)\, v^{\mathsf{T}}$, a scalar times $v^{\mathsf{T}}$, and normalizing removes the scalar. The surfer now always restarts from pages favored by $v$, and PageRank measures importance as seen from those pages. In the example, teleporting only to $A$ gives $(0.452, 0.192, 0.274, 0, 0.082)$. $A$ rises, and $D$, which no path from $A$ reaches, falls to zero.
 
-**Check your understanding.** Now teleport only to $D$. Every jump lands on $D$, and a surfer on a page with links jumps with probability $1 - d = 0.15$. Will $D$'s PageRank be above or below $0.15$?
+**Example (teleporting only to $D$).** Now every jump lands on $D$, and a surfer on a page with links jumps with probability $1 - d = 0.15$. $D$'s PageRank comes out above $0.15$: teleporting only to $D$ gives $(0.290, 0.123, 0.341, 0.194, 0.052)$. $D$ holds more than the $0.15$ that the jumps deliver to it, because the surfer who reaches the dangling page $E$ is also sent back to $D$. Some implementations keep the uniform jump for dangling pages while personalizing the rest, which gives slightly different numbers.
 
-Above. Teleporting only to $D$ gives $(0.290, 0.123, 0.341, 0.194, 0.052)$. $D$ holds more than the $0.15$ that the jumps deliver to it, because the surfer who reaches the dangling page $E$ is also sent back to $D$. Some implementations keep the uniform jump for dangling pages while personalizing the rest, which gives slightly different numbers.
+Haveliwala (2002) used this to compute **topic-sensitive PageRank**. Each of a set of broad topics gets its own PageRank vector, which teleports only to pages known to belong to that topic. At query time the vectors are combined according to how well the query matches each topic. With $v$ concentrated on a single page, personalized PageRank measures how closely every other page is connected to that one. The eigenvalue analysis above holds for any $v$ (with $H + a v^{\mathsf{T}}$ in the role of $S$), so the convergence bound $d^k$ applies to personalized PageRank too.
 
-Haveliwala (2002) used this to compute **topic-sensitive PageRank**. Each of a set of broad topics gets its own PageRank vector, which teleports only to pages known to belong to that topic. At query time the vectors are combined according to how well the query matches each topic. With $v$ concentrated on a single page, personalized PageRank measures how closely every other page is connected to that one. It is widely used for recommendation and for finding related pages. The eigenvalue analysis above holds for any $v$ (with $H + a v^{\mathsf{T}}$ in the role of $S$), so the convergence bound $d^k$ applies to personalized PageRank too.
+### Why vectors can be combined
+
+Combining precomputed vectors at query time works because personalized PageRank is linear in $v$. Here is the precise statement. Keep the dangling rows fixed, so that $S$ does not depend on $v$ (a dangling page sends the surfer to a uniformly random page, as in the course text), and let only the teleport step follow $v$: $G_v = dS + (1-d)\mathbf{1}v^{\mathsf{T}}$. The stationary vector satisfies $\pi_v = \pi_v G_v = d\,\pi_v S + (1-d)(\pi_v \mathbf{1})\,v^{\mathsf{T}}$, and $\pi_v \mathbf{1} = 1$, so
+
+$$\pi_v (I - dS) = (1-d)\,v^{\mathsf{T}}, \qquad \pi_v = (1-d)\,v^{\mathsf{T}}(I - dS)^{-1}.$$
+
+The right-hand side is a fixed matrix applied to $v$. So for teleport distributions $s$ and $p$ and any $q$ between 0 and 1,
+
+$$\pi_{qs + (1-q)p} = q\,\pi_s + (1-q)\,\pi_p.$$
+
+This is the result of Exercises 21.16 to 21.18 of the course text, which uses it to build a user's vector from topic vectors, and Jeh and Widom (2003) build every personalized vector from single-page vectors in the same way. On the example, with fixed dangling rows, teleporting only to $A$ gives $(0.409, 0.191, 0.286, 0.017, 0.098)$ and only to $D$ gives $(0.296, 0.138, 0.334, 0.162, 0.071)$. Teleporting to $A$ with probability 0.6 and to $D$ with 0.4 gives $(0.364, 0.169, 0.305, 0.075, 0.087)$, which is 0.6 times the first plus 0.4 times the second. Averaging the five single-page vectors gives back the ordinary PageRank.
+
+**Example (a common misstatement).** "Personalized PageRank is linear in $v$" is exact only under that convention. Under the convention used earlier in this section, where dangling pages also jump according to $v$, the matrix in the role of $S$ changes with $v$, and only the unnormalized vector $v^{\mathsf{T}}(I - dH)^{-1}$ is linear. On the example the 60/40 teleport then gives $(0.3824, 0.1625, 0.3025, 0.0835, 0.0691)$, while 0.6 and 0.4 times the two single-page vectors give $(0.3872, 0.1645, 0.3006, 0.0778, 0.0699)$. The true vector is still a mixture of the two, with weights $0.571$ and $0.429$ in place of 0.6 and 0.4, because the two unnormalized vectors have different sums.
+
+Personalized PageRank has outlived web search as a way to rank the nodes of a graph by closeness to a set of seeds. One recent retrieval system for language models, HippoRAG (Gutiérrez, Shu, Gu, Yasunaga, and Su, 2024), runs it over a graph of entities extracted from a document collection, seeded at the entities named in the question.
 
 ## HITS
 
-PageRank gives each page a single score, the same for every query. Is one number the right summary of a page's role in the link graph? Kleinberg (1999) proposed a related method, **HITS** (hyperlink-induced topic search), which gives each page two scores. A good **authority** is linked to by many good hubs, and a good **hub** links to many good authorities. Let $M$ be the adjacency matrix of the graph, with $M_{qp} = 1$ if $q$ links to $p$ (the letter $A$ already names a page here). The authority scores $x$ and hub scores $y$ satisfy
+PageRank gives each page a single score, the same for every query. Kleinberg (1999) proposed a related method, **HITS** (hyperlink-induced topic search), which gives each page two scores. A good **authority** is linked to by many good hubs, and a good **hub** links to many good authorities. [[hits|HITS: Hubs and Authorities]] treats the method in full: the query-time subgraph it runs on, the proof that its iteration converges, a worked example, and its comparison with PageRank. This section keeps only what the comparison on the five-page web needs.
+
+Let $M$ be the adjacency matrix of the graph, with $M_{qp} = 1$ if $q$ links to $p$ (the letter $A$ already names a page here). The authority scores $x$ and hub scores $y$ satisfy
 
 $$x \propto M^{\mathsf{T}} y, \qquad y \propto M x.$$
 
-Alternating the two updates, and rescaling after each, converges to the principal eigenvectors of $M^{\mathsf{T}}M$ for the authorities and $MM^{\mathsf{T}}$ for the hubs. There is no teleportation and no damping factor.
+Alternating the two updates, and rescaling after each, is power iteration on $M^{\mathsf{T}}M$ for the authorities and on $MM^{\mathsf{T}}$ for the hubs. Started from all ones, it converges to an eigenvector of each matrix for its largest eigenvalue, as [[hits|the HITS article]] proves. There is no teleportation and no damping factor.
 
-**Check your understanding.** PageRank placed $A$ first on the five-page web. Will HITS make $A$ a strong authority too?
+**Example (HITS on the five-page web).** PageRank placed $A$ first on the five-page web, but HITS gives $A$ no authority at all. The authority scores, scaled to sum to 1, converge to $1/\sqrt{3} \approx 0.577$ for $C$, $(3 - \sqrt{3})/6 \approx 0.211$ each for $B$ and $E$, and 0 for $A$ and $D$. The hub scores are $(\sqrt{3} - 1)/2 \approx 0.366$ each for $A$ and $B$, $2 - \sqrt{3} \approx 0.268$ for $D$, and 0 for $C$ and $E$. $C$ is the authority, linked from three hubs.
 
-No: $A$ gets no authority at all. On the five-page example, the authority scores, scaled to sum to 1, converge to $1/\sqrt{3} \approx 0.577$ for $C$, $(3 - \sqrt{3})/6 \approx 0.211$ each for $B$ and $E$, and 0 for $A$ and $D$. The hub scores are $(\sqrt{3} - 1)/2 \approx 0.366$ each for $A$ and $B$, $2 - \sqrt{3} \approx 0.268$ for $D$, and 0 for $C$ and $E$. $C$ is the authority, linked from three hubs.
-
-Why does $A$ get nothing? Its only in-link comes from $C$, and $C$ links to nothing else, so no page that links to $A$ also links to $B$, $C$ or $E$. In $M^{\mathsf{T}}M$, whose $(p, p')$ entry counts the pages linking to both $p$ and $p'$, page $A$ forms a separate block with eigenvalue 1, while the block for $B$, $C$ and $E$,
+$A$ gets nothing because its only in-link comes from $C$, and $C$ links to nothing else, so no page that links to $A$ also links to $B$, $C$ or $E$. In $M^{\mathsf{T}}M$, whose $(p, p')$ entry counts the pages linking to both $p$ and $p'$, page $A$ forms a separate block with eigenvalue 1, while the block for $B$, $C$ and $E$,
 
 $$\begin{pmatrix} 1 & 1 & 0 \\ 1 & 3 & 1 \\ 0 & 1 & 1 \end{pmatrix},$$
 
-has eigenvalues $2 + \sqrt{3} \approx 3.73$, $1$ and $2 - \sqrt{3}$. The principal eigenvector, proportional to $(1, 1 + \sqrt{3}, 1)$ on that block, lies entirely in the larger block. This tendency to settle on the most densely connected community and give zero to the rest is a known property of HITS.
+has eigenvalues $2 + \sqrt{3} \approx 3.73$, $1$ and $2 - \sqrt{3}$. The principal eigenvector, proportional to $(1, 1 + \sqrt{3}, 1)$ on that block, lies entirely in the larger block. Kleinberg (1999, §6) describes the method as finding the most densely linked collection of hubs and authorities in the graph. Lempel and Moran (2000) named the resulting bias toward small, densely linked groups the tightly knit community effect.
 
 HITS was designed to run on a small subgraph around the results of a query, so its scores are query-dependent. That makes them more specific to the topic than PageRank's, but requires computation at query time (Manning, Raghavan, and Schütze, 2008, §21.3).
 
-Both methods read importance from links. How far can that evidence be trusted?
+Both methods read importance from links. The next section sets out how far that evidence can be trusted.
 
 ## Limits
 
-PageRank measures popularity among link authors, which is not the same as relevance or quality. It is computed without regard to the query, so it can only reorder pages that text matching has already found. Its value also drew manipulation. **Link farms**, networks of pages that link to each other and to a target, and purchased links inflate a page's PageRank. The spider-trap example shows the mechanism: a closed group of pages kept $0.81$ of the rank in a four-page web even with teleportation. Haveliwala and Kamvar (2003) observe that each pair of such closed structures gives $G$ an eigenvector with eigenvalue $d$. They suggest that these eigenvectors may help in detecting link spam. Search engines introduced the `rel="nofollow"` link attribute in 2005, so that links in comments and advertisements could be excluded, and developed methods to detect link spam. In modern web search, PageRank is one of many signals, combined with text matching, anchor text, user behavior, and others in learned ranking functions.
+PageRank measures popularity among link authors, which is not the same as relevance or quality. It is computed without regard to the query, so it can only reorder pages that text matching has already found. Its value also drew manipulation. **Link farms**, networks of pages that link to each other and to a target, and purchased links inflate a page's PageRank. The spider-trap example shows the mechanism: a closed group of pages kept $0.81$ of the rank in a four-page web even with teleportation. Haveliwala and Kamvar (2003) observe that each pair of such closed structures gives $G$ an eigenvector with eigenvalue $d$. They suggest that these eigenvectors may help in detecting link spam. Search engines introduced the `rel="nofollow"` link attribute in 2005 as a means of fighting comment spam (Google Search Central, 2019), so that links a site does not vouch for could be excluded, and developed methods to detect link spam. In web search, PageRank is one of many signals. The course text describes a composite score that combines hundreds of features, among them cosine similarity, term proximity and PageRank, with weights set by machine learning (Manning, Raghavan, and Schütze, 2008, §21.2).
 
 Every number in this article is computed by `tools/experiments/crawling/pagerank_math.py` in the site repository, and the figures by `tools/figures/pagerank.py`.
 
+## Worked problems
+
+These are Exercises 21.6, 21.8, 21.9, 21.10 and 21.18 of the course text (Manning, Raghavan, and Schütze, 2008), restated in our words. The course text states them with its teleport probability $\alpha$; each solution says which $d = 1 - \alpha$ that is. The numbers are checked in `pagerank_math.py`.
+
+**Problem 1 (Exercise 21.6).** A web graph has three nodes and the links $1 \to 2$, $3 \to 2$, $2 \to 1$ and $2 \to 3$. Write the transition matrix of the surfer's walk with teleporting for $\alpha = 0$, $\alpha = 0.5$ and $\alpha = 1$, and find the steady state for $\alpha = 0.5$.
+
+No page is dangling, so $S = H$. Node 1 has one out-link, to 2. Node 2 has two, to 1 and 3. Node 3 has one, to 2:
+
+$$S = \begin{pmatrix} 0 & 1 & 0 \\ 1/2 & 0 & 1/2 \\ 0 & 1 & 0 \end{pmatrix}.$$
+
+The transition matrix is $P = (1 - \alpha)S + \frac{\alpha}{3}\mathbf{1}\mathbf{1}^{\mathsf{T}}$, which is $G$ with $d = 1 - \alpha$.
+
+(a) $\alpha = 0$ ($d = 1$): $P = S$, the walk without teleporting.
+
+(b) $\alpha = 0.5$ ($d = 0.5$): every entry of $S$ is halved and $0.5/3 = 1/6$ is added. An entry of 1 becomes $1/2 + 1/6 = 2/3$, an entry of $1/2$ becomes $1/4 + 1/6 = 5/12$, and a zero becomes $1/6$:
+
+$$P = \begin{pmatrix} 1/6 & 2/3 & 1/6 \\ 5/12 & 1/6 & 5/12 \\ 1/6 & 2/3 & 1/6 \end{pmatrix}.$$
+
+(c) $\alpha = 1$ ($d = 0$): every entry is $1/3$. The surfer ignores the links.
+
+For the steady state in (b), nodes 1 and 3 have identical rows and identical columns, so exchanging them leaves $P$ unchanged. The steady state is unique, so it must be unchanged by the exchange too, and has the form $(p,\ 1 - 2p,\ p)$. The first component of $\pi = \pi P$ reads
+
+$$p = \tfrac{1}{6}p + \tfrac{5}{12}(1 - 2p) + \tfrac{1}{6}p = \tfrac{5}{12} - \tfrac{1}{2}p, \qquad \text{so} \qquad p = \tfrac{5}{18}.$$
+
+The steady state is $(5/18,\ 4/9,\ 5/18)$. Power iteration from $(1, 0, 0)$ gives $(1/6, 2/3, 1/6)$, $(1/3, 1/3, 1/3)$, $(1/4, 1/2, 1/4)$, $(7/24, 5/12, 7/24)$ and so on toward it, as in the course text's Figure 21.3. In case (a) the same start never settles: it alternates between $(0, 1, 0)$ and $(1/2, 0, 1/2)$, because without teleporting the walk has period 2. In case (c) every start reaches $(1/3, 1/3, 1/3)$ in one step.
+
+**Problem 2 (Exercise 21.8).** A Markov chain has states $A$, $B$ and $C$. From $A$ the next state is $B$. From $B$ it is $A$ with probability $p_A$ and $C$ with probability $1 - p_A$. From $C$ it is $A$. For which values of $p_A$ in $[0, 1]$ is the chain ergodic?
+
+It is ergodic exactly for $0 < p_A < 1$. The course text calls a chain ergodic if there is a time $T_0$ after which every state can be reached from every state at every later time, that is, every entry of $P^t$ is positive for all $t > T_0$.
+
+- **$p_A = 1$.** The chain alternates $A, B, A, B, \dots$ and never reaches $C$ from $A$ or $B$. It is not ergodic.
+- **$p_A = 0$.** The chain cycles $A \to B \to C \to A$. Started in $A$, it is in $A$ only at times that are multiples of 3, so no $T_0$ exists. It is not ergodic.
+- **$0 < p_A < 1$.** Every state reaches every other, and there are two cycles through $A$: $A \to B \to A$ of length 2 and $A \to B \to C \to A$ of length 3. Since $5 = 2 + 3$, the chain can return to $A$ after 2, 3, 4 ($2 + 2$), 5, 6 ($3 + 3$) steps, and after every number of steps from 2 on, because every integer $t \ge 2$ is a sum of 2s and 3s. Any state reaches $A$ in at most 2 steps and $A$ reaches any state in at most 2 steps. So for every $t \ge 6$, a path of exactly $t$ steps joins any state to any other: go to $A$, circle back to $A$ for the right number of steps, and go on. The script confirms that every entry of $P^t$ is positive from $t = 5$ on for $p_A = 0.2$, $0.5$ and $0.9$, and that no power is positive for $p_A = 0$ or $1$.
+
+For $0 < p_A < 1$ the steady state solves $\pi_B = \pi_A$ and $\pi_C = (1 - p_A)\pi_B$, giving $\pi = (1, 1, 1 - p_A)/(3 - p_A)$, which is $(0.4, 0.4, 0.2)$ for $p_A = 0.5$.
+
+**Problem 3 (Exercise 21.9).** Show that for any directed graph, the Markov chain of the random walk with teleporting is ergodic.
+
+With a teleport probability $\alpha = 1 - d > 0$, every entry of the transition matrix $G$ is at least $(1 - d)/N > 0$: from any page the surfer reaches any page in one step by teleporting. A product of matrices with all entries positive has all entries positive, since each entry of the product is a sum of products of positive numbers. So every entry of $G^t$ is positive for every $t \ge 1$, and the definition of ergodic holds with $T_0 = 0$. Nothing about the graph was used. This is the reason for teleporting: it makes the chain ergodic whatever the links are.
+
+**Problem 4 (Exercise 21.10).** Show that the PageRank of every page is at least $\alpha/N$. What does this imply about the differences between PageRank values as $\alpha$ approaches 1?
+
+Write the stationary equation for one page $p$, with $\alpha = 1 - d$:
+
+$$\pi_p = \sum_q \pi_q G_{qp} = d \sum_q \pi_q S_{qp} + \frac{1 - d}{N} \sum_q \pi_q = d \sum_q \pi_q S_{qp} + \frac{1-d}{N}.$$
+
+The first term is a sum of nonnegative numbers, so $\pi_p \ge (1 - d)/N = \alpha/N$. On the five-page web with $d = 0.85$ the bound is $0.03$ and the smallest PageRank is $D$'s $0.0524$.
+
+The same equation bounds each PageRank from above: $\sum_q \pi_q S_{qp} \le \sum_q \pi_q = 1$, so $\pi_p \le d + (1-d)/N$. Every PageRank therefore lies between $\alpha/N$ and $\alpha/N + (1 - \alpha)$, an interval of width $1 - \alpha$. As $\alpha$ approaches 1 the interval shrinks to the single value $1/N$: the PageRanks all approach $1/N$ and the differences between pages vanish. A surfer who almost always teleports is almost uniformly distributed, and the links cease to matter. On the five-page web with $\alpha = 0.99$ the PageRanks lie between $0.198$ and $0.202$.
+
+**Problem 5 (Exercises 21.16 to 21.18).** Every page has a sports PageRank $\pi_s$ and a politics PageRank $\pi_p$, computed with the same teleport probability $\alpha$. A user's interests are a fraction $q$ sports and $1 - q$ politics. Show that the steady state of the walk that, on a teleport step, jumps to a sports page with probability $q$ and to a politics page with probability $1 - q$ is $q\,\pi_s + (1 - q)\,\pi_p$.
+
+Let $s$ and $p$ be the teleport distributions over sports pages and over politics pages. The user's walk teleports according to $v = q\,s + (1-q)\,p$, which is again a probability distribution. By [Why vectors can be combined](#why-vectors-can-be-combined), with the dangling rows fixed as in the course text, the steady state for any teleport distribution $v$ is $\pi_v = (1-d)\,v^{\mathsf{T}}(I - dS)^{-1}$. Substituting $v$,
+
+$$\pi_v = (1-d)\,\big(q\,s + (1-q)\,p\big)^{\mathsf{T}}(I - dS)^{-1} = q\,(1-d)\,s^{\mathsf{T}}(I - dS)^{-1} + (1-q)\,(1-d)\,p^{\mathsf{T}}(I - dS)^{-1} = q\,\pi_s + (1-q)\,\pi_p.$$
+
+The steady state exists and is unique because $I - dS$ is invertible, which needed only $d < 1$. For each page $i$ this reads $\pi_v(i) = q\,\pi_s(i) + (1-q)\,\pi_p(i)$, the statement of Exercise 21.18. The five-page check in that section, with $A$ in the role of sports, $D$ in the role of politics and $q = 0.6$, is an instance.
+
 ## What we have learned
 
-PageRank is the stationary distribution of a random surfer who follows links with probability $d$ and otherwise jumps. With dangling pages repaired, teleportation makes every entry of $G$ positive, so there is exactly one answer. On the five-page web it puts $A$ first, at $0.3171$, with a single in-link. Power iteration's error shrinks by at least the factor $d$ per step on any web, and by about $0.5534$ per step on the example.
+PageRank is the stationary distribution of a random surfer who follows links with probability $d$ and otherwise jumps. With dangling pages repaired, teleportation makes every entry of $G$ positive, so there is exactly one answer. On the five-page web it puts $A$ first, at $0.3171$, with a single in-link. Power iteration's error shrinks by at least the factor $d$ per step on any web, and by about $0.5534$ per step on the example. Personalized PageRank changes where the surfer jumps, and with the dangling rows fixed it is linear in the teleport distribution.
 
-PageRank, like the crawl behind it, is built for billions of pages. Most programs that fetch pages watch only a handful and report when something changes. How much of this topic carries over to that small job? [[monitoring-websites|Monitoring websites]] takes it up.
+PageRank is computed once for the whole collection. [[hits|HITS: Hubs and Authorities]] treats the other classical method of link analysis, which computes two scores for each page on a small graph built for one query. After it, [[monitoring-websites|Monitoring websites]] shows how much of this topic carries over to the small job most programs that fetch pages do: watching a handful of pages and reporting when something changes.
 
 ## References
 
 - Brin, S., and Page, L. (1998). The anatomy of a large-scale hypertextual Web search engine. *Computer Networks and ISDN Systems*, 30(1–7), 107–117.
+- Google Search Central (2019). *Evolving "nofollow": new ways to identify the nature of links*. Google Search Central Blog, 10 September 2019. developers.google.com/search/blog/2019/09/evolving-nofollow-new-ways-to-identify (accessed November 2026).
+- Gutiérrez, B. J., Shu, Y., Gu, Y., Yasunaga, M., and Su, Y. (2024). HippoRAG: Neurobiologically inspired long-term memory for large language models. In *Advances in Neural Information Processing Systems 37 (NeurIPS 2024)*.
 - Haveliwala, T. H. (2002). Topic-sensitive PageRank. In *Proceedings of WWW 2002*, 517–526.
 - Haveliwala, T. H., and Kamvar, S. D. (2003). The second eigenvalue of the Google matrix. Technical report, Stanford University.
+- Jeh, G., and Widom, J. (2003). Scaling personalized web search. In *Proceedings of WWW 2003*, 271–279.
 - Kleinberg, J. M. (1999). Authoritative sources in a hyperlinked environment. *Journal of the ACM*, 46(5), 604–632.
 - Langville, A. N., and Meyer, C. D. (2006). *Google's PageRank and Beyond: The Science of Search Engine Rankings*. Princeton University Press.
+- Lempel, R., and Moran, S. (2000). The stochastic approach for link-structure analysis (SALSA) and the TKC effect. *Computer Networks*, 33(1–6), 387–401.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, chapter 21. Cambridge University Press.
+- Norris, J. R. (1997). *Markov Chains*, section 1.10. Cambridge University Press.
 - Page, L., Brin, S., Motwani, R., and Winograd, T. (1999). The PageRank citation ranking: Bringing order to the Web. Technical report, Stanford InfoLab.

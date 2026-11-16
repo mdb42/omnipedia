@@ -118,3 +118,69 @@ if __name__ == "__main__":
     print("== 6. one machine at a few hundred pages a second")
     for rate in (200, 300, 500):
         print(f"  {rate} pages/s: 10 billion pages take {1e10 / rate / 86400:.0f} days")
+
+    # ------------------------------------------------------------------------------------------
+    print('\n== Reference pass (Nov 2026)')
+    assert round(moved(m4, m5), 3) == 0.801 and sum(h % 4 == h % 5 for h in range(20)) == 4
+    assert round(1e10 / 300 / 86400) == 386 and round(1e9 / (30 * 86400)) == 386
+    assert gaps == [1000, 2, 1, 7, 1, 39, 990] and sum(vb(g) for g in gaps) == 9
+
+    # --- modular hashing, 6 -> 7 nodes: a host stays only if h mod 6 == h mod 7, i.e. h mod 42 in 0..5
+    stay = [h for h in range(42) if h % 6 == h % 7]
+    m6, m7 = modular(HOSTS, 6), modular(HOSTS, 7)
+    print(f"  6 -> 7 nodes: residues mod 42 that stay {stay}; expected moved {1 - len(stay) / 42:.4f}; on the synthetic hosts {moved(m6, m7):.3f}")
+    assert stay == [0, 1, 2, 3, 4, 5] and abs(moved(m6, m7) - 6 / 7) < 0.005
+    # in general n -> n+1: residues mod n(n+1) that stay are 0..n-1
+    for n in range(2, 12):
+        assert [h for h in range(n * (n + 1)) if h % n == h % (n + 1)] == list(range(n))
+
+    # --- consistent hashing: the expected share of a node among n + 1 uniformly placed nodes is 1/(n+1)
+    rnd = random.Random(1)
+    shares = []
+    for _ in range(20000):
+        pts = sorted(rnd.random() for _ in range(5))
+        new = rnd.randrange(5)                       # which of the five is "the new node"
+        shares.append((pts[new] - pts[new - 1]) % 1.0)   # the arc that ends at its point
+    print(f"  mean arc of one of 5 uniformly placed nodes over 20,000 placements: {statistics.mean(shares):.4f} (1/5 = 0.2)")
+    assert abs(statistics.mean(shares) - 0.2) < 0.005
+
+    # --- reference encoding of a similar list (one possible byte layout, for illustration)
+    proto = [1000, 1002, 1003, 1010, 1011, 1050, 2040]          # page 1001's list
+    other = [1000, 1002, 1003, 1010, 1011, 1012, 2040]          # page 1004: drops 1050, adds 1012
+    g2 = [other[0]] + [b - a for a, b in zip(other, other[1:])]
+    own = sum(vb(x) for x in g2)
+    dropped = [i for i, x in enumerate(proto) if x not in other]
+    added = [x for x in other if x not in proto]
+    # layout: 1 byte offset to the prototype row, 1 byte count of dropped entries, 1 byte per dropped position,
+    # then each added identifier as a variable-byte gap from the page's own number (1004)
+    ref_bytes = 1 + 1 + len(dropped) + sum(vb(abs(x - 1004)) for x in added)
+    print(f"  page 1004: gaps {g2} = {own} bytes on its own; by reference: dropped positions {dropped}, added {added} -> {ref_bytes} bytes")
+    assert own == 9 and dropped == [5] and added == [1012] and ref_bytes == 4 and vb(1012 - 1004) == 1
+    rebuilt = sorted([x for i, x in enumerate(proto) if i not in dropped] + added)
+    assert rebuilt == other
+    print(f"  three bits a link (course text, section 20.4): 4e9 pages x 10 links x 3 bits = {4e9 * 10 * 3 / 8 / 1e9:.0f} GB, against 320 GB")
+    assert 4e9 * 10 * 3 / 8 / 1e9 == 15 and 4e9 * 10 * 8 / 1e9 == 320
+
+    # --- worked problem: gap-encode another list
+    lst2 = [4998, 5001, 5002, 5003, 5040, 5300, 9000, 70000]
+    gp2 = [lst2[0]] + [b - a for a, b in zip(lst2, lst2[1:])]
+    print(f"  list {lst2}: gaps {gp2}, bytes {[vb(g) for g in gp2]}, total {sum(vb(g) for g in gp2)} vs {4 * len(lst2)}")
+    assert gp2 == [4998, 3, 1, 1, 37, 260, 3700, 61000] and [vb(g) for g in gp2] == [2, 1, 1, 1, 1, 2, 2, 3]
+    assert sum(vb(g) for g in gp2) == 13
+
+    # --- Exercise 20.5: rows that each refer to the row before; decoding row n follows n - 1 references
+    rows = {1: ("fresh", [1])}
+    for i in range(2, 9):
+        rows[i] = ("ref", 1, [i])                    # the same as the row at offset 1, with i added
+    def decode(i, depth=0):
+        r = rows[i]
+        if r[0] == "fresh":
+            return list(r[1]), depth
+        base, d = decode(i - r[1], depth + 1)
+        return sorted(base + r[2]), d
+    for i in (1, 2, 5, 8):
+        lst_i, d = decode(i)
+        assert lst_i == list(range(1, i + 1)) and d == i - 1
+    print("  chain of references: decoding row n takes n - 1 levels of indirection (checked for n = 1, 2, 5, 8)")
+    # Exercise 20.4: three bits name eight values; seven offsets plus one value for "no prototype"
+    assert 2 ** 3 == 7 + 1

@@ -75,3 +75,85 @@ for path in ("/other/public/c.html", "/other/public/d.html"):
     best = max(hits, key=lambda h: (len(h[1]), h[0] == "Allow")) if hits else None
     verdict = "allowed" if best is None or best[0] == "Allow" else "disallowed"
     print(f"  {path:22s} matches {[f'{k}: {p} ({len(p)})' for k, p in hits]} -> {verdict}")
+
+# ----------------------------------------------------------------------------------------------
+print('\n== Reference pass (Nov 2026)')
+import re
+
+# --- /wiki/crawler-politeness: the share and rate under a wait of k times the last fetch
+def share(k):          # fraction of the server's time taken by the crawler
+    return 1 / (k + 1)
+def per_day(d, k=10):  # fetches a day from a host that answers in d seconds
+    return 86400 / ((k + 1) * d)
+assert abs(share(10) - 1 / 11) < 1e-12 and round(share(10), 3) == 0.091
+assert round(per_day(0.1), -2) == 78500 and round(per_day(0.5), -2) == 15700
+print(f"  fetch 0.25 s, k = 10: cycle {11 * 0.25} s, {per_day(0.25):.0f} fetches a day, share {share(10):.4f}")
+assert 11 * 0.25 == 2.75 and round(per_day(0.25)) == 31418
+# smallest whole k with share at most 5%: 1/(k+1) <= 0.05  <=>  k >= 19
+assert min(k for k in range(1, 100) if share(k) <= 0.05) == 19
+print(f"  k = 19: share {share(19):.3f}, {per_day(0.25, 19):.0f} fetches a day at 0.25 s")
+assert round(per_day(0.25, 19)) == 17280
+# Croft, Metzler and Strohman's scale: rate x minimum gap between requests to one host
+assert 100 * 30 == 3000 and 250 * 20 == 5000
+
+# --- RFC 9309 matching with the wildcards * and $ (longest pattern wins; Allow wins a tie)
+def rfc_match(pattern, path):
+    """True if the pattern matches the path from its start; * is any run of characters, a final $ anchors the end."""
+    anchored = pattern.endswith("$")
+    body = pattern[:-1] if anchored else pattern
+    rx = "".join(".*" if ch == "*" else re.escape(ch) for ch in body) + ("$" if anchored else "")
+    return re.match(rx, path) is not None
+
+def rfc_verdict(group, path):
+    hits = [(kind, pat) for kind, pat in group if rfc_match(pat, path)]
+    best = max(hits, key=lambda h: (len(h[1]), h[0] == "Allow")) if hits else None
+    return ("allowed" if best is None or best[0] == "Allow" else "disallowed"), hits
+
+# the article's table and example, again, through the wildcard-aware matcher
+for path, want in (("/index.html", "allowed"), ("/private/a.html", "disallowed"), ("/other/b.html", "disallowed"),
+                   ("/other/public/c.html", "allowed"), ("/otherwise.html", "allowed")):
+    assert rfc_verdict(STAR_GROUP, path)[0] == want
+assert rfc_verdict(STAR_GROUP_PLUS, "/other/public/c.html")[0] == "disallowed"
+assert rfc_verdict(STAR_GROUP_PLUS, "/other/public/d.html")[0] == "allowed"
+assert [len(p) for _, p in STAR_GROUP_PLUS] == [9, 14, 7, 14, 15]
+
+print("  worked problem: a group with wildcards")
+WILD = [("Disallow", "/search"), ("Allow", "/search/about"), ("Disallow", "/*.pdf$"), ("Allow", "/docs/")]
+want = {"/search/about/team": "allowed", "/searching": "disallowed", "/docs/manual.pdf": "disallowed",
+        "/docs/manual.pdf?download=1": "allowed", "/docs/manual.html": "allowed", "/a/b/report.pdf": "disallowed",
+        "/index.html": "allowed"}
+for path, w in want.items():
+    v, hits = rfc_verdict(WILD, path)
+    print(f"    {path:30s} {[f'{k}: {p} ({len(p)})' for k, p in hits]} -> {v}")
+    assert v == w, path
+assert [len(p) for _, p in WILD] == [7, 13, 7, 6]
+
+# --- What the status of the robots.txt request allows (RFC 9309, section 2.3.1), and Python's parser
+def rfc_status(code):
+    if 200 <= code < 300: return "parse and obey"
+    if 400 <= code < 500: return "no rules: everything allowed"
+    if 500 <= code < 600: return "everything disallowed"
+    return "redirect: follow (at least five hops)"
+for code in (200, 301, 403, 404, 429, 503):
+    print(f"    status {code}: {rfc_status(code)}")
+assert rfc_status(403) == rfc_status(404) == "no rules: everything allowed" and rfc_status(503) == "everything disallowed"
+
+# --- /wiki/crawler-architecture: worked problems
+print("  URL normalization problems")
+NORM = [("https://News.Example.ORG:443/world/", "../sport/index.html#top", "https://news.example.org/sport/index.html"),
+        ("http://example.com/a/b/c.html", "/x?id=7#frag", "http://example.com/x?id=7"),
+        ("http://example.com:8080/a/", "b.html", "http://example.com:8080/a/b.html"),
+        ("https://example.com/a/b.html", "HTTP://EXAMPLE.COM:80", "http://example.com/"),
+        ("https://example.com/a/b.html", "javascript:void(0)", None)]
+for base, href, want_ in NORM:
+    got = normalize(base, href)
+    print(f"    {base} + {href!r} -> {got}")
+    assert got == want_, (base, href, got)
+
+# the set of URLs seen: ten billion URLs as strings and as 64-bit fingerprints
+n = 10 ** 10
+assert n * 80 == 800 * 10 ** 9 and n * 8 == 80 * 10 ** 9
+pairs = n * (n - 1) / 2 / 2 ** 64
+print(f"  expected colliding pairs among {n:.0e} random 64-bit fingerprints: {pairs:.2f}; with 32 bits: {n * (n - 1) / 2 / 2 ** 32:.3g}")
+assert round(pairs, 2) == 2.71
+assert round(n * (n - 1) / 2 / 2 ** 32 / 1e10, 2) == 1.16

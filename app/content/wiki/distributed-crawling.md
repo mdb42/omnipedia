@@ -1,15 +1,15 @@
 ---
 title: Distributed Crawling and Connectivity Servers
-summary: Crawling the web with many machines. Dividing hosts among crawler nodes, exchanging URLs, keeping duplicate detection consistent, and handing the crawl to distributed indexing, followed by connectivity servers, which store the web's link graph compactly enough to answer link queries quickly.
+summary: Crawling the web with many machines. Dividing hosts among crawler nodes, exchanging URLs, keeping duplicate detection consistent, and handing the crawl to distributed indexing, followed by connectivity servers, which store the web's link graph compactly enough to answer link queries quickly. Worked problems, including the course text's exercises on host partitioning and reference encoding.
 tags: information retrieval, web crawling, distributed systems, link analysis
 topic: web-crawling
 ---
 
-A single machine running the [[crawler-architecture|crawler architecture]] described earlier can fetch a few hundred pages a second. At 300 a second, fetching ten billion pages once would take 386 days, about a year, and a search engine must also revisit pages to keep them [[crawl-freshness|fresh]]. Which of many machines should fetch which page, and what must the machines tell each other?
+The course text gives the scale of the task: fetching a billion pages in a month-long crawl takes several hundred fetches a second (Manning, Raghavan, and Schütze, 2008, §20.2), since $10^9$ pages in 30 days is 386 a second. Suppose one machine running the [[crawler-architecture|crawler architecture]] described earlier sustains 300 a second. Fetching ten billion pages once would then take 386 days, about a year, and a search engine must also revisit pages to keep them [[crawl-freshness|fresh]]. Which of many machines should fetch which page, and what must the machines tell each other? In brief, each machine takes the pages of a fixed set of hosts, and the machines exchange the links and the content fingerprints that belong to one another.
 
 A **distributed crawler** runs the crawl loop on many machines, called nodes, often in several data centers. The crawl also discovers the link graph, and storing it for fast lookup is the job of a **connectivity server**.
 
-Here is the route. First we divide hosts among nodes, comparing modular and consistent hashing. Then we follow what nodes must exchange, and hand the crawl to indexing. Finally we compress the link graph until it fits in memory.
+Here is the route. First we divide hosts among nodes, comparing modular and consistent hashing. Then we follow what nodes must exchange, and hand the crawl to indexing. Then we compress the link graph until it fits in memory. Worked problems close the article.
 
 ## Dividing the work
 
@@ -24,15 +24,15 @@ A simple assignment hashes the host name and takes the result modulo the number 
 
 ### Why modular hashing moves almost everything
 
-**Check your understanding.** A crawl grows from 4 nodes to 5, with hosts assigned by hash modulo the number of nodes. To give the new node an equal share, a fifth of the hosts must move. Roughly what fraction actually moves?
+**Example (four nodes become five).** A crawl grows from 4 nodes to 5, with hosts assigned by hash modulo the number of nodes. To give the new node an equal share, a fifth of the hosts must move, but four fifths actually move. Suppose a host name hashes to the integer $h$. The host stays where it was only if $h \bmod 4 = h \bmod 5$. Both remainders are determined by $h \bmod 20$, and of the 20 possible values of $h \bmod 20$, only 0, 1, 2 and 3 give equal remainders. So a fraction $4/20 = 1/5$ of hosts stay and $4/5$ move. On 100,000 synthetic host names, 0.801 moved.
 
-Four fifths. Suppose a host name hashes to the integer $h$. The host stays where it was only if $h \bmod 4 = h \bmod 5$. Both remainders are determined by $h \bmod 20$, and of the 20 possible values of $h \bmod 20$, only 0, 1, 2 and 3 give equal remainders. So a fraction $4/20 = 1/5$ of hosts stay and $4/5$ move. On 100,000 synthetic host names, 0.801 moved. In general, going from $n$ to $n+1$ nodes moves a fraction $n/(n+1)$ of all hosts, which approaches all of them as the crawl grows.
+The general statement is that going from $n$ to $n+1$ nodes moves a fraction $n/(n+1)$ of all hosts, which approaches all of them as the crawl grows. The proof is the same count. Since $n$ and $n+1$ have no common factor, the pair of remainders $(h \bmod n,\ h \bmod (n+1))$ is determined by $h \bmod n(n+1)$, and each pair occurs for exactly one of those $n(n+1)$ values (the Chinese remainder theorem). The pairs with two equal remainders are $(0,0), (1,1), \dots, (n-1, n-1)$, which is $n$ pairs. So $n$ of the $n(n+1)$ values stay, a fraction $1/(n+1)$, and the fraction $n/(n+1)$ moves, provided the hash values are spread evenly over the residues.
 
-A move is expensive. The new node has no robots.txt rules or DNS results cached for the host and no record of when it was last contacted. The host's URLs in the old node's frontier must all be sent over. Can an assignment move only the fifth that must move?
+A move is expensive. The new node has no robots.txt rules or DNS results cached for the host and no record of when it was last contacted. The host's URLs in the old node's frontier must all be sent over. An assignment that moves only the fifth that must move would avoid most of that cost, and one exists.
 
 ### Consistent hashing
 
-Consistent hashing, introduced by Karger, Lehman, Leighton, Levine, Lewin, and Panigrahy (1997) for distributing web caches, can. In their words, it is a hash function that "changes minimally as the range of the function changes". The idea: put hosts and nodes on one circle and give each host to the next node along, so a new node takes hosts only from one neighbor. The usual construction:
+Consistent hashing was introduced by Karger, Lehman, Leighton, Levine, Lewin, and Panigrahy (1997) for distributing web caches. In their words, it is a hash function that "changes minimally as the range of the function changes". The idea: put hosts and nodes on one circle and give each host to the next node along, so a new node takes hosts only from one neighbor. The usual construction:
 
 1. Hash each node's name to a point on a circle, for example a 32-bit value read as a fraction of a full turn.
 2. Hash each host name to a point on the same circle.
@@ -40,9 +40,11 @@ Consistent hashing, introduced by Karger, Lehman, Leighton, Levine, Lewin, and P
 
 Each node owns the arc that ends at its own point. When a node joins, it takes over only part of one arc: the hosts between its point and the previous node's point. Every other host stays put. When a node leaves, only its own hosts move, to the next node clockwise.
 
+How many hosts the new node takes follows from symmetry. With $n + 1$ nodes placed at independent, uniformly random points, no node is distinguished from the others, so each owns the same expected share of the circle, and the shares sum to 1. Each share is therefore $1/(n+1)$ on average. The hosts that move are exactly the new node's hosts, so the expected fraction that moves is $1/(n+1)$, the least that gives the new node an equal share. For 4 nodes becoming 5 that is one fifth. A particular placement can give much more or less than the average, as the next table shows.
+
 {{figure: consistent-hashing-ring.svg | Twelve hosts and four nodes, A to D, placed on a circle by hashing their names. Each host belongs to the first node clockwise from it (letters in parentheses). Notice that when node E joins, it takes only the two hosts on the arc just before it, cnn.com and unc.edu, from node C, and the other ten hosts keep their nodes. With modular hashing, going from 4 to 5 nodes moved 10 of these 12 hosts.}}
 
-Does it also divide the work evenly? The figure shows that the basic construction does not. With one point per node, the arcs have very unequal lengths: node A's arc is so short that it owns none of the twelve hosts, while D owns five. The standard remedy is to give each node many points on the circle, called virtual nodes, so that each node's share is the sum of many short arcs and evens out. A simulation with 100,000 synthetic host names, over 30 random placements of the nodes, gives:
+The basic construction does not also divide the work evenly, as the figure shows. With one point per node, the arcs have very unequal lengths: node A's arc is so short that it owns none of the twelve hosts, while D owns five. The standard remedy is to give each node many points on the circle, called virtual nodes, so that each node's share is the sum of many short arcs and evens out. A simulation with 100,000 synthetic host names, over 30 random placements of the nodes, gives:
 
 | Points per node | Hosts moved, 4 to 5 nodes | Load of the busiest of 4 nodes |
 |---|---|---|
@@ -75,7 +77,7 @@ A crawl discovers not only pages but the links between them, and the link graph 
 - **out-links**: which pages does page $p$ link to?
 - **in-links**: which pages link to page $p$?
 
-A **connectivity server** answers them (Bharat, Broder, Henzinger, Kumar, and Venkatasubramanian, 1998). It stores two adjacency lists for every page, its out-links and its in-links, with each page identified by an integer rather than its URL. The difficulty is size. Manning, Raghavan, and Schütze (2008, §20.4) take a web of four billion pages with ten links each. Storing both ends of each link as 32-bit page identifiers needs $4 \times 10^9 \times 10 \times 8$ bytes, about 320 gigabytes. The lists should fit in memory for fast access, so they must be compressed.
+A **connectivity server** answers them (Bharat, Broder, Henzinger, Kumar, and Venkatasubramanian, 1998). It stores two adjacency lists for every page, its out-links and its in-links, with each page identified by an integer rather than its URL. A crawl observes only out-links, since a page lists the pages it links to. The in-link lists are obtained by inverting them: every pair (source, target) is re-sorted by target, the same step that turns documents' term lists into postings lists in [[index-construction|index construction]]. The difficulty is size. Manning, Raghavan, and Schütze (2008, §20.4) take a web of four billion pages with ten links each. Storing both ends of each link as 32-bit page identifiers needs $4 \times 10^9 \times 10 \times 8$ bytes, about 320 gigabytes. The lists should fit in memory for fast access, so they must be compressed.
 
 ### Compressing the link graph
 
@@ -91,23 +93,64 @@ $$1000,\ 2,\ 1,\ 7,\ 1,\ 39,\ 990.$$
 
 [[index-compression|Variable byte encoding]] uses 7 bits of each byte for the number, so every value below 128 fits in one byte and values up to 16,383 in two. The gaps 2, 1, 7, 1 and 39 take one byte each, and 1000 and 990 take two. That is 9 bytes in all, about a third of the original.
 
-**Check your understanding.** If the seven links instead pointed to random pages among the four billion, would gap encoding still save space?
+**Example (links without locality).** If the seven links instead pointed to random pages among the four billion, gap encoding would no longer save space. The gaps would be in the hundreds of millions, needing four or five bytes each. Over 30 random draws, the list took a median of 32 bytes, against 28 at a flat 32 bits. Locality is what makes the gaps small.
 
-No. The gaps would be in the hundreds of millions, needing four or five bytes each. Over 30 random draws, the list took a median of 32 bytes, against 28 at a flat 32 bits. Locality is what makes the gaps small.
+The third idea goes further. Suppose page 1004, on the same host, links to the same pages as page 1001 except 1050, and also to 1012. On its own, its list is $1000, 1002, 1003, 1010, 1011, 1012, 2040$, with gaps $1000, 2, 1, 7, 1, 1, 1028$, which again take 9 bytes. Stored by reference it needs four items:
 
-The third idea goes further. Suppose another page on the same host links to the same pages except 1050, and also to 1012. Its list can be stored as a reference to page 1001's list, a note that one entry is dropped, and one extra entry.
+- which earlier row to copy, here the row 3 places back (page 1001);
+- how many of that row's entries to drop, here 1;
+- which one, here the sixth entry (1050);
+- the entries to add, here 1012, written as its distance of 8 from the page's own number 1004.
 
-The Link Database (Randall, Stata, Wickremesinghe, and Wiener, 2002) and the WebGraph framework (Boldi and Vigna, 2004) combined these ideas. They reduced large crawled web graphs to a few bits per link, small enough to hold billions of links in the memory of one machine.
+At one byte each that is 4 bytes in place of 9, and copying the row, dropping its sixth entry and inserting 1012 rebuilds the list exactly. The byte layout is ours, chosen to make the count concrete, and real systems pack these fields into bits. The course text's scheme looks for the prototype only among the seven preceding rows, so that the offset fits in 3 bits (Manning, Raghavan, and Schütze, 2008, §20.4). Problems 3 and 4 below take up the two questions that choice raises.
+
+The Link Database (Randall, Stata, Wickremesinghe, and Wiener, 2002) and the WebGraph framework (Boldi and Vigna, 2004) combined these ideas. The course text reports that the combined techniques use as few as 3 bits per link on average, against the 64 of the plain representation. At 3 bits, the forty billion links of the example above take $4 \times 10^{10} \times 3 / 8$ bytes, or 15 gigabytes, where 320 were needed.
 
 This site's link graph showed the same regularities on a small scale. When the site had 82 pages, it had 1,115 distinct links among them. Of these, 162 pointed to just two pages, the home page and the Academics page, which are linked from every page's navigation menu. Another 78 pointed to the CSC 790 course page. Every wiki article's out-link list contained the same few entries, exactly the redundancy that reference compression removes.
 
 The hashing, gap-encoding and timing numbers in this article are computed by `tools/experiments/crawling/host_assignment.py` in the site repository, and the site measurements by `sitecrawl.py` in the same folder.
 
+## Worked problems
+
+Problems 1, 2, 4 and 5 are Exercises 20.1, 20.2, 20.4 and 20.5 of the course text (Manning, Raghavan, and Schütze, 2008), restated in our words. Problems 3 and 6 are posed on this article's examples. The numbers are checked in `host_assignment.py`.
+
+**Problem 1 (Exercise 20.1).** Why is it better to divide hosts among the nodes of a distributed crawler than to divide individual URLs?
+
+There are three reasons, and each follows from something that is kept per host.
+
+- **Politeness.** The delay between requests to a host must be enforced by whoever sends the requests. If one node sends all of them, it enforces the delay from its own records. If a host's URLs were spread over several nodes, each would have to ask the others when the host was last contacted before every fetch.
+- **Fewer links to exchange.** Most links on a page point to the same host. With hosts as the unit, those links belong to the node that found them and are never sent. With URLs as the unit, a link would belong to another node with probability $(n-1)/n$ for $n$ nodes, whatever host it pointed to.
+- **Caches.** The robots.txt rules and the DNS result for a host are fetched once and kept by the node that crawls it. With URLs as the unit every node would fetch and store them for nearly every host.
+
+**Problem 2 (Exercise 20.2).** Why should the host splitter come before duplicate URL elimination?
+
+Because each node's set of URLs already seen covers only its own hosts. A link to a host owned by another node cannot be tested where it was found: the local set does not hold that host's URLs, so the test would pass every time and prove nothing. The link must first be sent to its owner, and the owner tests it against the one set that can answer. Placing the splitter first also keeps each node's set small, a share of the whole in proportion to its share of hosts, where testing before splitting would require every node to hold the URLs of every host.
+
+**Problem 3 (seven nodes from six).** A crawl of 6 nodes assigns hosts by hash modulo 6 and adds a seventh node. What fraction of hosts moves under modular hashing, and what fraction under consistent hashing?
+
+Under modular hashing a host stays only if $h \bmod 6 = h \bmod 7$. The two remainders are determined by $h \bmod 42$, and they are equal exactly for the six values 0 to 5. So $6/42 = 1/7$ of the hosts stay and $6/7 \approx 0.857$ move. On the 100,000 synthetic host names, 0.858 moved. Under consistent hashing the expected fraction is the new node's share, $1/7 \approx 0.143$. Modular hashing moves six times as many hosts as necessary, and the factor is $n$ in general, since $\frac{n/(n+1)}{1/(n+1)} = n$.
+
+**Problem 4 (Exercise 20.4).** The scheme of the course text encodes a row by reference to one of the seven preceding rows, so that three bits name the row. Why seven and not eight, when three bits can name eight things?
+
+Because one of the eight values is needed to say that there is no prototype. Some rows resemble none of their predecessors, for example the first row of each new site, and those are written out in full. The decoder must be told which case it is reading. With three bits, seven values name offsets 1 to 7 and the eighth means "no reference, the list follows". Using all eight values for offsets would need a separate flag bit on every row to mark the rows without a prototype.
+
+**Problem 5 (Exercise 20.5).** Decoding a row may require decoding the row it refers to, and so on. Construct an example in which the number of levels of indirection grows linearly with the number of rows.
+
+Let row 1 be the list $\{1\}$, written in full, and for each $i \ge 2$ let row $i$ be the list $\{1, 2, \dots, i\}$, encoded as "the same as the row at offset 1, with $i$ added". Each row differs from the one before by a single entry, so the encoder is right to choose it as prototype every time. To decode row $n$ the server must first decode row $n - 1$, which needs row $n - 2$, and so on down to row 1: $n - 1$ levels of indirection for row $n$, which the script confirms by decoding rows 1, 2, 5 and 8. The cost of answering a query grows with the position of the row. This is why the course text has the encoder demand a threshold of similarity and write a row out in full now and then, which breaks such chains.
+
+**Problem 6 (gap-encoding a list).** Page 5000 links to pages 4998, 5001, 5002, 5003, 5040, 5300, 9000 and 70000. How many bytes does the list take as 32-bit identifiers, and how many as variable-byte gaps?
+
+As 32-bit identifiers the eight entries take $8 \times 4 = 32$ bytes. The gaps are the first identifier and then the differences:
+
+$$4998,\ 3,\ 1,\ 1,\ 37,\ 260,\ 3700,\ 61000.$$
+
+A variable-byte code holds 7 bits of the number in each byte, so one byte covers values up to 127, two bytes up to 16,383, and three bytes up to 2,097,151. The values 3, 1, 1 and 37 take one byte each. The values 4998, 260 and 3700 take two. The value 61000 takes three. The total is $4 \times 1 + 3 \times 2 + 3 = 13$ bytes, about 41 percent of the original. The five links to the page's own neighborhood cost 6 bytes in all, and the three distant ones cost 7.
+
 ## What we have learned
 
-A large crawl is divided by host. Modular hashing moves four fifths of the hosts when a fifth node joins, while consistent hashing moves only the new node's share, and virtual nodes even out the load. Content fingerprints are partitioned by fingerprint, since copies cross hosts. The link graph fits in memory because locality makes gaps small: one page's 28 bytes of links became 9.
+A large crawl is divided by host. Modular hashing moves four fifths of the hosts when a fifth node joins, while consistent hashing moves only the new node's share, and virtual nodes even out the load. Content fingerprints are partitioned by fingerprint, since copies cross hosts. The link graph fits in memory because locality makes gaps small: one page's 28 bytes of links became 9, and a similar page's list was stored by reference in 4.
 
-The stored graph says which pages link where. Can it say which pages matter most? [[pagerank|PageRank]] computes exactly that from this graph.
+The stored graph says which pages link where. [[pagerank|PageRank]] computes from this graph a score of which pages matter most.
 
 ## References
 
