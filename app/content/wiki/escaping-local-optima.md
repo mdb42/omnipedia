@@ -133,7 +133,7 @@ $$\pi_T(x) = \frac{e^{f(x)/T}}{\sum_{z} e^{f(z)/T}},$$
 
 the maximization version of the $e^{-E/kT}$ of Metropolis and colleagues.
 
-Here is the plan of the argument. If the probability of stepping from $x$ to $y$ equals the probability of stepping back, for every pair of neighbors, the distribution over states cannot change. So it is enough to check that pairwise balance for $\pi_T$.
+Here is the plan of the argument. Suppose the chain is in the distribution $\pi_T$. If, for every pair of states, the probability of being at $x$ and stepping to $y$ equals the probability of being at $y$ and stepping to $x$, then every state gains exactly as much probability in one step as it loses, so the distribution cannot change. It is enough to check that pairwise balance for neighbors. For two states that are not neighbors both sides are zero.
 
 **The formal version.** Let $y$ be a neighbor of $x$ with $f(y) < f(x)$.
 
@@ -152,7 +152,7 @@ $$\sum_x \pi_T(x)\, P(x, y) = \sum_x \pi_T(y)\, P(y, x) = \pi_T(y),$$
 
 since the probabilities of leaving $y$ or staying there sum to 1. So $\pi_T$ does not change from one step to the next: it is the chain's stationary distribution.
 
-Convergence to $\pi_T$ from any start needs two more properties. The chain can reach every state from every other (it is irreducible), and it can stay put, at the ends and whenever a fall is refused (so it is aperiodic). A finite chain with both properties has exactly one stationary distribution and approaches it from any start. That is the standard convergence theorem for Markov chains, which [[pagerank|PageRank]] states and uses, and it is cited here, not proved. The script checks the conclusion on this chain. At $T = 2$, after $2^{20}$ steps the distribution from each of the starts $x = 0$, 8 and 60 agrees with $\pi_T$ to within $10^{-9}$ at every state.
+Convergence to $\pi_T$ from any start needs two more properties. The chain can reach every state from every other (it is irreducible), since every step to a neighbor has positive probability. It can also stay put: at $x = 0$ a proposal off the end is refused with probability $\tfrac{1}{2}$, so $P(0, 0) > 0$. That one state makes the whole chain aperiodic. Any state can go to $0$, stay there for one step or not, and come back, so it can return to itself in two numbers of steps that differ by one. A finite chain with both properties has exactly one stationary distribution and approaches it from any start. That is the standard convergence theorem for Markov chains, which [[pagerank|PageRank]] states and uses, and it is cited here, not proved. The script checks the conclusion on this chain. At $T = 2$, after $2^{20}$ steps the distribution from each of the starts $x = 0$, 8 and 60 agrees with $\pi_T$ to within $10^{-9}$ at every state.
 
 The Boltzmann distribution makes the role of the temperature exact. The higher a state, the more weight it gets, and lowering $T$ sharpens the preference.
 

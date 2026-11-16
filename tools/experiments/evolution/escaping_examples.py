@@ -404,7 +404,8 @@ def reference_pass():
         for x in range(len(f) - 1):
             assert abs(pi[x] * P[x, x + 1] - pi[x + 1] * P[x + 1, x]) < 1e-15
         assert np.allclose(pi @ P, pi, atol=1e-15)
-        assert (np.diag(P) > 0).any()                 # the chain can stay put
+        assert P[0, 0] >= 0.5                         # the chain can stay put at x = 0
+        assert all(P[x, x + 1] > 0 and P[x + 1, x] > 0 for x in range(len(f) - 1))   # irreducible
     b = boltzmann(5.0)
     assert round(b[45:51].sum(), 4) == 0.1907 and round(b[36], 4) == 0.0579
     # Convergence at fixed T = 2 from three different starts (repeated squaring: 2^20 steps).
@@ -420,12 +421,11 @@ def reference_pass():
     assert round(math.exp(10) - 1, -3) == 22000
     assert f'{math.exp(20):.2g}' == '4.9e+08'
     c = 100 * math.log(2)                              # T_1 = c / log 2 = 100
-    assert abs(c / math.log(2) - 100) < 1e-12
     assert abs(math.exp(c) - 2.0 ** 100) / 2.0 ** 100 < 1e-9   # T_k = 1 at k + 1 = 2^100
     assert f'{2.0 ** 100:.2g}' == '1.3e+30'
     # Depths and Hajek's constant; the example with c = 4.
     d = depths()
-    assert {d[8], d[45], d[60]} == {6, 3, 4} and max(d.values()) == 6 and 4 < 6
+    assert (d[8], d[45], d[60]) == (6, 3, 4) and max(d.values()) == 6 and 4 < max(d.values())
     # Tabu trace: three uphill moves, then three downhill moves, as the page totals them.
     rows = tabu_example()[3]
     assert [r['delta'] for r in rows[:6]] == [11, 32, 113, -180, -32, -11]

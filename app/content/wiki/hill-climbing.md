@@ -42,13 +42,13 @@ Two facts follow from this picture.
 - **A move is cheap to evaluate.** Only four edges change, so the change in tour length is
   $$\Delta = d(B, F) + d(C, G) - d(B, C) - d(F, G),$$
   four distance lookups, whatever the number of cities. The reversed segment is traversed in the opposite direction. With symmetric distances its length does not change. This four-term difference is what the article calls one **evaluation**.
-- **The neighborhood has $n(n-3)/2$ members.** The count is every pair of edges, less the pairs that cannot be reconnected. A tour of $n$ cities has $n$ edges, so there are $\binom{n}{2} = n(n-1)/2$ pairs of edges. The $n$ pairs of adjacent edges share a city and cannot be reconnected any other way, so they give no move. That leaves $n(n-1)/2 - n = n(n-3)/2$ moves, and different pairs give different tours.
+- **The neighborhood has $n(n-3)/2$ members.** The count is every pair of edges, less the pairs that cannot be reconnected. A tour of $n$ cities has $n$ edges, so there are $\binom{n}{2} = n(n-1)/2$ pairs of edges. The $n$ pairs of adjacent edges share a city and cannot be reconnected any other way, so they give no move. That leaves $n(n-1)/2 - n = n(n-3)/2$ moves, and different pairs give different tours. The reason is that the two new edges are not edges of the original tour. In the example, $B\text{-}F$ or $C\text{-}G$ would be one only if $F$ came just before $B$ or $G$ came just after $C$, and each of those makes the two removed edges adjacent. So the new tour contains every original edge except the two removed, and the removed pair can be read off it.
 
 **Example (the eight-city tour).** The eight-city tour has twenty 2-opt moves. There are $\binom{8}{2} = 28$ pairs of edges, and the 8 adjacent pairs give no move, so $28 - 8 = 20 = 8 \times 5 / 2$. For kroA100 the same count is $100 \times 97 / 2 = 4{,}850$.
 
 When $\Delta < 0$ the move shortens the tour. A 2-opt **local optimum** is a tour for which all $n(n-3)/2$ values of $\Delta$ are nonnegative. What does such a tour look like? Here is the claim in one sentence: with Euclidean distances, a tour whose path crosses itself always has an improving 2-opt move, so a 2-opt local optimum never crosses itself.
 
-The argument uses the triangle inequality. Suppose the tour runs $a, b, \ldots, c, d, \ldots$ and back to $a$, and that its edges $a\text{-}b$ and $c\text{-}d$ cross at a point $X$ inside both. The 2-opt move on these two edges replaces them with $a\text{-}c$ and $b\text{-}d$. (The other pairing, $a\text{-}d$ and $b\text{-}c$, would close the path from $b$ to $c$ into a loop of its own and is not a tour.) The triangle inequality gives
+The argument uses the triangle inequality. Suppose the tour runs $a, b, \ldots, c, d, \ldots$ and back to $a$ (orient the tour so that it traverses one of the crossing edges first, from $a$ to $b$, and the other later, from $c$ to $d$), and that its edges $a\text{-}b$ and $c\text{-}d$ cross at a point $X$ inside both. The 2-opt move on these two edges replaces them with $a\text{-}c$ and $b\text{-}d$. (The other pairing, $a\text{-}d$ and $b\text{-}c$, would close the path from $b$ to $c$ into a loop of its own and is not a tour.) The triangle inequality gives
 
 $$d(a, c) \le d(a, X) + d(X, c), \qquad d(b, d) \le d(b, X) + d(X, d).$$
 
@@ -223,6 +223,8 @@ Its shoulder runs from $x = 20$ to $x = 26$ at height 11, and $x = 27$ is higher
 - $e_m = 0$, since the walk has arrived;
 - $e_0 = 1 + e_1$, since the only move from the left end is to $i = 1$;
 - $e_i = 1 + \tfrac{1}{2}(e_{i-1} + e_{i+1})$ for $0 < i < m$, one step and then either neighbor with probability $\tfrac{1}{2}$.
+
+The expectations are finite. From any state the walk reaches $m$ within $m$ steps with probability at least $2^{-m}$, by stepping right every time. So the chance of still walking after $km$ steps is at most $(1 - 2^{-m})^k$, which falls geometrically.
 
 The formula $e_i = m^2 - i^2$ satisfies all three. The first is immediate, and the second reads $m^2 = 1 + (m^2 - 1)$. For the third,
 

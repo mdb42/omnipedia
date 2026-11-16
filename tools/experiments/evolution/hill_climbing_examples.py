@@ -377,7 +377,19 @@ def reference_pass():
     assert f[7] < f[8] > f[9]
     s = sideways_success_1d()
     assert all(s[x] == 0 for x in list(range(0, 14)) + list(range(43, 61)))
-    assert len(range(43, 61)) == 18
+    ends = [strict_end_1d(x)[0] for x in range(43, 61)]
+    assert len(ends) == 18 and all(e in range(45, 51) or e == 60 for e in ends)
+    # different pairs of removed edges give different tours, for several sizes
+    for n in (5, 6, 9, 12):
+        seen = set()
+        for i in range(n):
+            for j in range(i + 1, n):
+                if (j - i) % n in (1, n - 1):
+                    continue
+                t = list(range(n))
+                t[i + 1:j + 1] = t[i + 1:j + 1][::-1]
+                seen.add(frozenset(frozenset((t[k], t[(k + 1) % n])) for k in range(n)))
+        assert len(seen) == n * (n - 3) // 2
 
     # Ridge: all four one-coordinate moves from (k, k) give 2k - 9 or 2k - 11.
     for k in range(11):

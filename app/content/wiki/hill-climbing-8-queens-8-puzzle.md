@@ -268,10 +268,9 @@ This section states the course's first assignment and answers it in one place. E
 
 **Problem.** Implement hill climbing for the 8-puzzle, with the number of misplaced tiles as the heuristic, and for 8-queens, with the number of attacking pairs. Report runs that succeed and runs that get stuck. Explain how random restarts help.
 
-**Approach.** Both puzzles use the same steepest-descent hill climber, specified in the experiment section: score every neighbor, move to one with the lowest $h$, and stop when no neighbor is strictly better. The assignment leaves three things open, and each was settled by measurement.
+**Approach.** Both puzzles use the same steepest-descent hill climber, specified in the experiment section: score every neighbor, move to one with the lowest $h$, and stop when no neighbor is strictly better. The assignment leaves two things open, and each was settled by measurement.
 
-- *Ties.* Two rules were run, random and first-in-order. Without sideways moves they give 14.02% and 14.68% on 8-queens. With sideways moves they give 94.28% and 32.45%, so the random rule is the one to use.
-- *How many runs.* A single run shows little, so each 8-queens configuration ran from 30,000 random boards, and each 8-puzzle configuration from 1,000 instances at each of six levels of difficulty.
+- *Ties.* Random tie-breaking, for the reason shown in the 8-queens results.
 - *Why runs stop.* Success rates do not say why a run stops. For 8-queens the stopped runs were replayed and classified. For the 8-puzzle all 181,440 states were counted, and a second heuristic, $h_2$, was run for comparison.
 
 **8-queens: a run that succeeds.** The board $(1, 2, 2, 3, 2, 7, 6, 3)$ is the first seeded random board from which the descent reaches a solution. It has $h = 10$:
@@ -290,7 +289,7 @@ This section states the course's first assignment and answers it in one place. E
 
 The run ends at $(1, 7, 5, 0, 2, 4, 6, 3)$ after four moves. That board is a solution. Its rows are all different. So are the sums of row and column, which are $1, 8, 7, 3, 6, 9, 12, 10$, and the differences of row and column, which are $1, 6, 3, -3, -2, -1, 0, -4$. So no two queens share a row or a diagonal.
 
-**8-queens: runs that get stuck.** The worked descent near the top of this article is one. It falls from 17 to 1 in four moves and stops on a plateau, with two neighbors of equal $h$ and none lower. The strict local minimum pictured after it is the rarer kind of stop, where every move makes $h$ worse. Over 30,000 runs, 14.02% succeeded and 85.98% stopped, after 4.09 and 3.05 moves on average. Of the stopped runs, 98.6% were on a plateau, and 95% were within two attacking pairs of a solution.
+**8-queens: runs that get stuck.** The worked descent near the top of this article is one. It falls from 17 to 1 in four moves and stops on a plateau, with two neighbors of equal $h$ and none lower. The strict local minimum pictured after it is the rarer kind of stop, where every move makes $h$ worse.
 
 **8-puzzle: a run that succeeds.** The state below is 8 moves from the goal, and all eight tiles are misplaced, so $h_1 = 8$ as well.
 
@@ -309,25 +308,17 @@ At every step exactly one move lowers $h_1$, and it slides a tile onto its goal 
 | 7 | 4, down | 1 | 1 |
 | 8 | 1, right | 0 | 0 |
 
-The run reaches the goal in 8 moves, which is optimal. It succeeds because $h_1$ equals the true distance at the start and at every state along the way. That is the necessary condition proved above, and only 78 non-goal states meet it.
+The run reaches the goal in 8 moves, which is optimal. It succeeds because at every state exactly one move lowers $h_1$. Along the way $h_1$ equals the true distance at every state, as it must for strict descent to succeed (the necessary condition proved above). Only 78 non-goal states meet that condition.
 
 **8-puzzle: runs that get stuck.** The first instance of the uniform set is typical:
 
 $$\begin{array}{ccc} 5 & 3 & \_ \\ 4 & 7 & 6 \\ 1 & 8 & 2 \end{array}$$
 
-It is 22 moves from the goal, and all eight tiles are misplaced, so $h_1 = 8$. The blank is in a corner and has two moves, sliding tile 3 right or tile 6 up. Neither tile lands on its goal square, so both moves leave $h_1$ at 8. No neighbor is strictly better, and the run stops without making a move. This is a plateau. With sideways moves the run would wander across it. The same two moves raise $h_2$ from 16 to 17, so under $h_2$ the state is a local minimum. The state pictured in the exhaustive count is the other kind of stop under $h_1$: both of its moves raise $h_1$ from 5 to 6.
+It is 22 moves from the goal, and all eight tiles are misplaced, so $h_1 = 8$. The blank is in a corner and has two moves, sliding tile 3 right or tile 6 up. Neither tile lands on its goal square, so both moves leave $h_1$ at 8. No neighbor is strictly better, and the run stops without making a move. This is a plateau. With sideways moves the run would wander across it. The same two moves raise $h_2$ from 16 to 17, so under $h_2$ the state is a local minimum. The state pictured in the exhaustive count is the other kind of stop under $h_1$: both of its moves raise $h_1$ from 5 to 6. The 8-puzzle table gives the success rates.
 
-Over the 1,000 uniform instances, hill climbing with $h_1$ solved 0.1%, with or without sideways moves. On the scrambles of depth 16 it solved 0.7%, and 1.9% with sideways moves. Only the depth-4 scrambles, four moves from the goal, were solved reliably: 92.3%, and 100% with sideways moves.
+**How random restarts help.** On 8-queens a restart draws a fresh board and any solution will do, so runs are independent trials. The section on random restarts shows that about 7 runs and 23 moves suffice on average, and every one of 10,000 restart trials succeeded. On the 8-puzzle a fresh random state is a different instance, so restarts do not help in the same way, as the next section explains.
 
-**How random restarts help.** On 8-queens a restart draws a fresh random board, and any solution is acceptable. Each run then succeeds independently with probability $p = 0.1402$. The number of runs needed is geometric with mean $1/p = 7.13$, and the expected cost is
-
-$$4.09 + \frac{0.8598}{0.1402} \times 3.05 \approx 22.8 \text{ moves}.$$
-
-The 10,000 restart trials solved every instance, in 7.16 runs and 22.89 moves on average. A method that fails 86% of the time in a single run becomes one that solved every trial, at about 23 moves on average. Sideways moves reach the same cost by another route, with 1.06 runs per solution.
-
-On the 8-puzzle restarts do not help in the same way. The start state is part of the problem, so a fresh random state is a different instance. Repeating the run from the same start with new random tie-breaks, without sideways moves, can succeed only from the 78 states where $h_1$ is exact.
-
-**Result.** Hill climbing with the assigned heuristics solves 8-queens cheaply once restarts or random sideways moves are added, and rarely solves the 8-puzzle beyond the shallowest scrambles. The reason lies in the problems, not in the implementation. A* with the same two heuristics solved every 8-puzzle instance it was given, optimally.
+**Result.** Hill climbing with the assigned heuristics solves 8-queens cheaply once restarts or random sideways moves are added, and rarely solves the 8-puzzle beyond the shallowest scrambles.
 
 ## What the two problems teach
 
@@ -335,7 +326,7 @@ On the 8-puzzle restarts do not help in the same way. The start state is part of
 
 **Restarts need a problem that can be restarted.** For 8-queens, a fresh random board is another valid starting point, and with $p = 0.14$ a solution arrives after about seven runs. For an 8-puzzle instance, a fresh random state is a different instance. Repeating runs from the same start state with random tie-breaking can still help, but without sideways moves only from the small set of states where descent can succeed at all.
 
-**The heuristic shapes the search space.** For A*, $h_2$ beats $h_1$ by being larger while still admissible. It is at least as large in every state, since each misplaced tile is at least one square from its goal, and Russell and Norvig (2020, §3.6) explain that the larger of two admissible heuristics never expands more nodes, apart from ties. For hill climbing, what matters is the shape of the surface: $h_1$ is mostly flat, and $h_2$ has no flat regions but many pits. The same function can be a good estimate of distance and a poor objective for local search. Each heuristic, together with the move set, defines its own fitness landscape, a point that [[fitness-landscapes|fitness landscapes]] makes about variation operators.
+**The heuristic shapes the search space.** For A*, $h_2$ beats $h_1$ by being larger while still admissible. It is at least as large in every state, since each misplaced tile is at least one square from its goal. Russell and Norvig (2020, §3.6) explain that when one admissible heuristic dominates another in this way, A* with it never expands more nodes, apart from ties. For hill climbing, what matters is the shape of the surface: $h_1$ is mostly flat, and $h_2$ has no flat regions but many pits. The same function can be a good estimate of distance and a poor objective for local search. Each heuristic, together with the move set, defines its own fitness landscape, a point that [[fitness-landscapes|fitness landscapes]] makes about variation operators.
 
 **Sideways moves are a random walk, and they need randomness.** On 8-queens, 100 sideways moves raise the success rate from 14% to 94% with random tie-breaking. With a fixed tie-breaking rule they raise it only to 32%, because deterministic sideways moves cycle. On the 8-puzzle under $h_1$, they help a little and lengthen the solutions. Under $h_2$, which has no plateaus, they do nothing.
 
