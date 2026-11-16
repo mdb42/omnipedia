@@ -158,9 +158,13 @@ assert len(perms) == math.factorial(5)
 assert sum(1 for p_ in perms if p_[1] == 3) == math.factorial(4)                  # person 3 in position 1
 assert sum(1 for p_ in perms if p_[0] == 2 and p_[3] == 4) == math.factorial(3)   # a pair of positions
 # The two forms of the finite population variance agree: (1 - n/N) S^2/n = sigma^2/n (N-n)/(N-1).
-for NN, nn in [(5, 2), (5, 3), (5247, 25), (5247, 2624)]:
-    s2, S2 = 293.1556, 293.1556 * NN / (NN - 1)
-    assert abs((1 - nn / NN) * S2 / nn - s2 / nn * (NN - nn) / (NN - 1)) < 1e-9
+# Checked against the enumerated variance of the ten means of two of the five adults, with S^2 from the data.
+S2_tiny = tiny.var(ddof=1)
+assert abs((1 - 2 / 5) * S2_tiny / 2 - mwo.var()) < 1e-9
+# Hypergeometric variance n p(1-p)(N-n)/(N-1): every sample of 3 from a population of 2 ones and 5 zeros.
+zo = [1, 1, 0, 0, 0, 0, 0]
+cnts = np.array([sum(c_) for c_ in itertools.combinations(zo, 3)])
+assert abs(cnts.var() - 3 * (2 / 7) * (5 / 7) * (7 - 3) / (7 - 1)) < 1e-12
 # Two independent means differ by sqrt(2) sigma/sqrt(n): the 25 x 25 pairs of with-replacement means of 2.
 d2 = [a - b for a in pairs_w for b in pairs_w]
 assert abs(np.var(d2) - 2 * tv / 2) < 1e-9
@@ -207,5 +211,9 @@ assert round(n_ind, 2) == 101.25 and se(101) > 2 > se(102)
 assert round(n_fpc, 2) == 99.35 and se_c(99) > 2 > se_c(100)
 assert round(se(101), 4) == 2.0025 and round(se(102), 4) == 1.9926
 assert round(se_c(99), 4) == 2.0036 and round(se_c(100), 4) == 1.9934
-assert round(N * sigma ** 2) == 2125062 and round((N - 1) * 4 + sigma ** 2, 2) == 21389.01
+s2r = round(sigma ** 2, 2)                           # the page shows the arithmetic from the printed 405.01
+print(f'P3: from the printed sigma^2 = {s2r}: N sigma^2 = {N * s2r:.0f}; 4(N-1) + sigma^2 = {4 * (N - 1) + s2r:.2f}; '
+      f'quotient {N * s2r / (4 * (N - 1) + s2r):.2f}')
+assert s2r == 405.01 and round(N * s2r) == 2125087 and round(4 * (N - 1) + s2r, 2) == 21389.01
+assert round(N * s2r / (4 * (N - 1) + s2r), 2) == 99.35
 print('reference pass checks passed')

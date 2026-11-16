@@ -104,7 +104,7 @@ and the standard deviation is the square root. $\square$
 
 Grinstead and Snell (1997, Theorem 6.9) state it for an independent trials process, and it is the most used formula of the course. The standard deviation of the sampling distribution is called the **standard error of the mean**. The name keeps the word "deviation" for individuals and "error" for estimates.
 
-Unlike the center, the spread needs independence. The proof drops the covariances between the $X_i$, which are zero only for independent draws. With replacement the draws are independent, which is why the 25 ordered samples of the five adults had variance exactly $\sigma^2/2$.
+Unlike the center, the spread needs independence. The proof drops the covariances between the $X_i$, which are zero for independent draws; for draws without replacement they are not, as the next section shows. With replacement the draws are independent, which is why the 25 ordered samples of the five adults had variance exactly $\sigma^2/2$.
 
 The formula says three things.
 
@@ -142,9 +142,9 @@ The plan of the proof: keep the covariances that the independent case dropped, s
 
 $$\operatorname{Var}\Big(\sum_{i=1}^n X_i\Big) = \sum_{i=1}^n \operatorname{Var}(X_i) + \sum_{i \ne j} \operatorname{Cov}(X_i, X_j).$$
 
-Each $X_i$ has the population distribution, as shown in the section on the center, so $\operatorname{Var}(X_i) = \sigma^2$. For the covariance, take two positions $i \ne j$ and two different people $k$ and $l$. Person $k$ is in position $i$ and person $l$ in position $j$ in exactly $(N - 2)!$ of the $N!$ equally likely orderings, one for each arrangement of the other $N - 2$ people. So
+Each $X_i$ has the population distribution, as shown in the section on the center, so $\operatorname{Var}(X_i) = \sigma^2$. For the covariance, take two positions $i \ne j$ and two different people $k$ and $l$. Person $k$ is in position $i$ and person $l$ in position $j$ in exactly $(N - 2)!$ of the $N!$ equally likely orderings, one for each arrangement of the other $N - 2$ people. So the probability that person $k$ is drawn in position $i$ and person $l$ in position $j$ is
 
-$$P(X_i = x_k,\ X_j = x_l) = \frac{(N-2)!}{N!} = \frac{1}{N(N-1)}:$$
+$$\frac{(N-2)!}{N!} = \frac{1}{N(N-1)}:$$
 
 the pair of draws is equally likely to be any of the $N(N-1)$ ordered pairs of two different people. The covariance is $E[(X_i - \mu)(X_j - \mu)]$, since both draws have mean $\mu$, so every pair of draws has the same covariance,
 
@@ -213,13 +213,13 @@ Altman and Bland (2005) make the same distinction for medical papers. To say how
 - quartiles 3.414 and 4.428;
 - 5th and 95th percentiles 2.811 and 5.292.
 
-So one sample in ten misjudges the precision of its own mean by 30% or more, in one direction or the other. The estimates are low more often than high, for two reasons. First, $s^2$ is unbiased for $\sigma^2$ ([[confidence-intervals-for-a-mean|Confidence Intervals for a Mean: z and t]] proves it), but its square root is not unbiased for $\sigma$. Since $s$ varies from sample to sample, $\operatorname{Var}(s) = E[s^2] - (E[s])^2 > 0$, so $(E[s])^2 < E[s^2] = \sigma^2$ and $E[s] < \sigma$. Second, in a right-skewed population most samples of 25 miss the long tail that contributes much of $\sigma$. Replacing $\sigma$ by $s$ in a standardized mean is what makes Student's $t$ distribution necessary, the subject of [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean: z and t]].
+So one sample in ten misjudges the precision of its own mean by 30% or more, in one direction or the other. The estimates are low more often than high, for two reasons. First, for independent draws (as in the simulation, which samples with replacement) $s^2$ is unbiased for $\sigma^2$ ([[confidence-intervals-for-a-mean|Confidence Intervals for a Mean: z and t]] proves it), but its square root is not unbiased for $\sigma$. Since $s$ is not constant from sample to sample, $\operatorname{Var}(s) = E[s^2] - (E[s])^2 > 0$, so $(E[s])^2 < E[s^2] = \sigma^2$ and $E[s] < \sigma$ (strictly; equality would need $s$ to take one value in every sample). Second, in a right-skewed population most samples of 25 miss the long tail that contributes much of $\sigma$. Replacing $\sigma$ by $s$ in a standardized mean is what makes Student's $t$ distribution necessary, the subject of [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean: z and t]].
 
 ## The shape of the sampling distribution
 
 So far we have the center and the spread, and they hold for every population. The shape does not, though it follows a pattern.
 
-If the population is normal, the sample mean is exactly normal for every $n$. A sum of independent normal variables is normal. That fact is cited, not proved here (Grinstead and Snell, 1997, §10.3, prove it with moment generating functions). A normal variable divided by a constant is normal too, by the proposition on linear changes of scale in [[normal-distribution|The Normal Distribution]]. In this site's notation, where the second argument is the standard deviation, $\bar{X} \sim N(\mu, \sigma/\sqrt{n})$.
+If the population is normal, the sample mean is exactly normal for every $n$. A sum of independent normal variables is normal. That fact is cited, not proved here (Grinstead and Snell, 1997, §10.3, prove it with moment generating functions for two summands, and induction gives any number). A normal variable divided by a constant is normal too, by the proposition on linear changes of scale in [[normal-distribution|The Normal Distribution]]. In this site's notation, where the second argument is the standard deviation, $\bar{X} \sim N(\mu, \sigma/\sqrt{n})$.
 
 If the population is not normal, the sampling distribution inherits some of its shape and loses it as $n$ grows. The figures above show it: the means of 4 adults keep a visible right tail, the means of 64 almost none. The simulation measured the skewness of the means, which falls in proportion to $1/\sqrt{n}$:
 
@@ -233,7 +233,7 @@ If the population is not normal, the sampling distribution inherits some of its 
 
 **Example (halving the skewness).** Means of 4 adults have skewness 0.52. Halving it takes a sample of sixteen: skewness falls with $\sqrt{n}$, so halving it takes four times the sample. The table agrees: 0.251 at $n = 16$.
 
-The skewness of a mean of $n$ independent observations is the population skewness divided by $\sqrt{n}$. [[central-limit-theorem|The Central Limit Theorem]] proves that, and states the theorem that the whole distribution, not just its skewness, approaches the normal; it proves the theorem for populations with a moment generating function, which include every finite population. For blood pressure the approach is quick. For strongly skewed measurements it can be slow enough to matter in studies of ordinary size, as the same article shows for C-reactive protein.
+The skewness of a mean of $n$ independent observations is the population skewness divided by $\sqrt{n}$. [[central-limit-theorem|The Central Limit Theorem]] proves that, and states the theorem that the whole distribution, not just its skewness, approaches the normal; it proves the theorem for populations with a moment generating function, which include every finite population sampled with replacement. For blood pressure the approach is quick. For strongly skewed measurements it can be slow enough to matter in studies of ordinary size, as the same article shows for C-reactive protein.
 
 Putting the three results together, with the shape taken from the central limit theorem of the next article: for independent observations and a large enough $n$,
 
@@ -266,7 +266,7 @@ Here is the plan. The median of a sample is below a point exactly when more than
 
 That is the distribution function, at $m + d$, of a normal variable centered on $m$ with standard deviation $1/(2f(m)\sqrt{n})$. A normal population has $f(m) = 1/(\sigma\sqrt{2\pi})$, so the median's standard error is $\sigma\sqrt{\pi/2}/\sqrt{n}$. Its ratio to $\sigma/\sqrt{n}$ is $\sqrt{\pi/2}$.
 
-The outline is not a proof. Each "close to" hides a limit: the distances that matter are $d = x/\sqrt{n}$, which shrink as $n$ grows, so step 4 applies the normal approximation to a binomial whose success probability changes with $n$. The Berry–Esseen bound of [[central-limit-theorem|The Central Limit Theorem]] justifies that step, because it bounds the error of the approximation for every success probability near one half at once. The theorem itself, that $\sqrt{n}$ times the difference between the sample median and $m$ approaches a normal distribution with standard deviation $1/(2f(m))$, is cited: van der Vaart (1998, Chapter 21) proves it for sample quantiles in general. The script's simulation of normal samples, with its ratio of 1.242 at $n = 25$, is consistent with it.
+The outline is not a proof. Each "close to" hides a limit: the distances that matter are $d = x/\sqrt{n}$, which shrink as $n$ grows, so step 4 applies the normal approximation to a binomial whose success probability changes with $n$. The Berry–Esseen bound of [[central-limit-theorem|The Central Limit Theorem]] justifies that step, because it bounds the error of the approximation for every success probability near one half at once. The theorem itself, that $\sqrt{n}$ times the difference between the sample median and $m$ approaches a normal distribution with standard deviation $1/(2f(m))$, is cited: van der Vaart (1998, in its chapter on quantiles and order statistics) proves it for sample quantiles in general, with asymptotic variance $p(1 - p)/f(\xi_p)^2$ for the $p$-quantile $\xi_p$, which is $1/(4f(m)^2)$ for the median. The script's simulation of normal samples, with its ratio of 1.242 at $n = 25$, is consistent with it.
 
 That ratio is one reason the mean is preferred when the population is close to normal. Its square, $\pi/2$, reappears later in the course. The [[sign-and-signed-rank-tests|sign test]], a test about the median, pays that price in sample size relative to the $t$-test for normal data: its efficiency is $2/\pi = 0.637$.
 
@@ -335,7 +335,7 @@ $$\frac{\sigma^2}{n}\cdot\frac{N - n}{N - 1} \le 2^2.$$
 
 Multiply both sides by $n(N - 1)$ and collect the terms in $n$: $\sigma^2 N - \sigma^2 n \le 4(N - 1)n$, so
 
-$$n \ \ge\ \frac{N\sigma^2}{4(N - 1) + \sigma^2} = \frac{5{,}247 \times 405.01}{4 \times 5{,}246 + 405.01} = \frac{2{,}125{,}062}{21{,}389.01} = 99.35.$$
+$$n \ \ge\ \frac{N\sigma^2}{4(N - 1) + \sigma^2} = \frac{5{,}247 \times 405.01}{4 \times 5{,}246 + 405.01} = \frac{2{,}125{,}087}{21{,}389.01} = 99.35.$$
 
 So $n = 100$: the corrected standard error is 2.0036 at $n = 99$ and 1.9934 at $n = 100$. The correction saves two adults out of 102, because the sample is under 2% of the population. The complete answer is 102 with replacement and 100 without.
 
@@ -385,4 +385,4 @@ Every number in this article is computed by `tools/experiments/applied-statistic
 - Grinstead, C. M., and Snell, J. L. (1997). *Introduction to Probability* (2nd rev. ed.). American Mathematical Society. Theorem 6.9 (mean and variance of an average) and §10.3 (sums of independent normal variables).
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: Demographic Variables and Sample Weights (DEMO_J) and Blood Pressure (BPX_J) data files. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
 - Pagano, M., Gauvreau, K., and Mattie, H. (2022). *Principles of Biostatistics* (3rd ed.). CRC Press. The course text.
-- van der Vaart, A. W. (1998). *Asymptotic Statistics*. Cambridge University Press. Chapter 21 (Quantiles and order statistics).
+- van der Vaart, A. W. (1998). *Asymptotic Statistics*. Cambridge University Press. The chapter on quantiles and order statistics.

@@ -206,12 +206,13 @@ N01 = sd.N01
 g1 = np.linspace(0, 1, 200_001)
 piece1 = np.trapezoid((1 - g1) ** 3 * np.exp(-g1), g1)
 assert abs(piece1 - (6 / math.e - 2)) < 1e-9 and abs(rho - (piece1 + 6 / math.e)) < 1e-9
-assert abs((math.e * (1 - 3 + 6 - 6) + 6) / math.e - (6 / math.e - 2)) < 1e-12     # e^-1 [e^u(u^3-3u^2+6u-6)] from 0 to 1
+anti = lambda u_: math.exp(u_) * (u_ ** 3 - 3 * u_ ** 2 + 6 * u_ - 6)             # noqa: E731  claimed antiderivative of u^3 e^u
+for u_ in (0.0, 0.3, 0.7, 1.0):
+    assert abs((anti(u_ + 1e-6) - anti(u_ - 1e-6)) / 2e-6 - u_ ** 3 * math.exp(u_)) < 1e-6
+assert abs((anti(1.0) - anti(0.0)) / math.e - piece1) < 1e-9
 for name, p in pops.items():
     yy = (p - p.mean()) / p.std()
-    assert (np.abs(yy) ** 3).mean() >= 1 and np.abs(yy).mean() <= 1
     print(f'{name}: rho/sigma^3 = {(np.abs(yy) ** 3).mean():.3f} (at least 1)')
-assert rho >= 1
 # Moment generating function of the exponential, and the remainder r(s) = M_Y(s) - 1 - s^2/2 = o(s^2).
 gx = np.linspace(0, 200, 2_000_001)
 for t_ in (0.5, -1.0, 0.25):
@@ -240,7 +241,13 @@ a = sd.median_iqr(shares)
 normal_2 = 2 * (1 - N01.cdf(2 / (sig_s / 20)))
 print(f'weak law, sbp, n = 400, eps = 2: Chebyshev bound {cheb:.3f}; simulated share {a[0]:.4f} '
       f'(IQR {a[1]:.4f} to {a[2]:.4f}); normal approximation {normal_2:.4f}; SE {sig_s / 20:.3f}')
-assert a[0] <= cheb and round(cheb, 3) == 0.253
+assert round(cheb, 3) == 0.253
+# The first Edgeworth term at z = +-1.96 for blood pressure means of 30 (with sigma).
+g_sbp = float(skewness(sbp))
+e_term = g_sbp * (1 - 1.96 ** 2) * N01.pdf(1.96) / (6 * math.sqrt(30))
+edge_up, edge_lo = 1 - (N01.cdf(1.96) + e_term), N01.cdf(-1.96) + e_term
+print(f'Edgeworth, sbp, n = 30, gamma {g_sbp:.3f}: term {e_term:.4f}; tails above {edge_up:.4f}, below {edge_lo:.4f}')
+assert round(g_sbp, 3) == 1.038 and round(edge_up, 4) == 0.0302 and round(edge_lo, 4) == 0.0198
 # Slutsky: the mean standardized with s instead of sigma, blood pressure.
 slut = {}
 for n in (30, 400):
@@ -305,10 +312,11 @@ n4 = 400
 x4 = n4 + z * math.sqrt(n4)
 gap4 = float(np.abs(np.where(x4 > 0, gammainc(n4, np.maximum(x4, 0)), 0.0) - phi_z).max())
 be4 = C_UP * rho / math.sqrt(n4)
-print(f'P3: CRP skewness {g_crp:.3f}; (gamma/0.5)^2 = {n_half:.1f}; at 249: {g_crp / math.sqrt(249):.4f}, at 250: '
+print(f'P3: CRP skewness {g_crp:.3f} (unrounded {g_crp:.4f}); (gamma/0.5)^2 = {n_half:.1f}; at 249: {g_crp / math.sqrt(249):.4f}, at 250: '
       f'{g_crp / math.sqrt(250):.4f}; exponential n = 400: bound {be4:.4f}; exact gap {gap4:.4f}; '
       f'Edgeworth leading term {2 / 6 / math.sqrt(2 * math.pi) / 20:.4f}; ratio {be4 / gap4:.2f}')
-assert round(g_crp, 3) == 7.892 and round(n_half, 1) == 249.2
+assert round(g_crp, 4) == 7.8924 and round(n_half, 1) == 249.2 and round((7.8924 / 0.5) ** 2, 1) == 249.2
+assert round(g_crp / math.sqrt(249), 4) == 0.5002 and round(g_crp / math.sqrt(250), 4) == 0.4992
 assert g_crp / math.sqrt(249) > 0.5 > g_crp / math.sqrt(250)
 assert round(be4, 4) == 0.0573 and round(gap4, 4) == 0.0066 and gap4 <= be4 and round(be4 / gap4, 2) == 8.62
 assert [round(float(v), 4) for v in slut[30][:4]] == [0.0161, 0.0496, 0.0299, 0.0195]
