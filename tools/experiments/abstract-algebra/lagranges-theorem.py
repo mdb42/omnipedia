@@ -304,3 +304,160 @@ assert t12 in lH and t12 in {pmul(h, t12) for h in Ht} and lH not in set(Rc)
 osz = ns['orbit_sizes']
 assert len(osz) == 18 and osz[0] == 24 and osz[-1] == 2 and osz != sorted(osz, reverse=True)
 print('  review assertions passed')
+
+
+print('\n== Final exam problems (reference pass, Nov 2026)')
+# Worked problems 3, 4 and 5 of the page. Every table typed in the page is read back from the
+# Markdown file and compared entry by entry with the brute-force computation.
+import re  # noqa: E402
+from itertools import combinations  # noqa: E402
+
+from groupkit import lcm, product_group  # noqa: E402
+
+PAGE = (HERE.parents[2] / 'app' / 'content' / 'wiki' / 'lagranges-theorem.md').read_text(encoding='utf-8')
+
+
+def problem_text(page, n):
+    """The text of worked problem n: up to the next problem or the next section."""
+    start = page.index(f'**Problem {n}.**')
+    ends = [i for i in (page.find(f'**Problem {n + 1}.**', start), page.find('\n## ', start)) if i != -1]
+    return page[start:min(ends)]
+
+
+def table_rows(text, header):
+    """The body rows (lists of cells) of the Markdown table whose header line starts with `header`."""
+    lines = text.splitlines()
+    i = next(k for k, ln in enumerate(lines) if ln.startswith(header))
+    rows = []
+    for ln in lines[i + 2:]:
+        if not ln.startswith('|'):
+            break
+        rows.append([c.strip() for c in ln.strip().strip('|').split('|')])
+    return rows
+
+
+def bare(cell):
+    return cell.replace('$', '').replace(' ', '').replace('\\;', '')
+
+
+# --- Problem 3 (exam 1): G = <a>, |a| = 15, H = <a^3>. Model: Z_15 with a^k <-> k (a check only;
+# the page argues from |a| = 15 alone).
+Z15 = Zn(15)
+assert Z15.order(1) == 15 and len({Z15.pow(1, k) for k in range(15)}) == 15
+assert all((Z15.pow(1, i) == Z15.pow(1, j)) == ((i - j) % 15 == 0) for i in range(-20, 40) for j in range(-20, 40))
+H3 = Z15.cyclic(3)
+assert H3 == [0, 3, 6, 9, 12] and Z15.order(3) == 5 == 15 // gcd(15, 3)
+assert [m for m in range(1, 16) if (3 * m) % 15 == 0] == [5, 10, 15]          # (a^3)^m = e iff 5 | m
+cos15 = left_cosets(Z15, H3)
+assert [sorted(c) for c in cos15] == [[0, 3, 6, 9, 12], [1, 4, 7, 10, 13], [2, 5, 8, 11, 14]]
+assert set(cos15) == set(right_cosets(Z15, H3))
+assert sorted(x for c in cos15 for x in c) == list(range(15))                 # each element exactly once
+for i in range(-15, 30):
+    assert frozenset((i + h) % 15 for h in H3) == frozenset((i + 3 * k) % 15 for k in range(5))
+    for j in range(-15, 30):
+        same = frozenset((i + h) % 15 for h in H3) == frozenset((j + h) % 15 for h in H3)
+        assert same == ((j - i) % 15 in H3) == ((j - i) % 3 == 0)
+assert 13 == 3 * 4 + 1 and 14 == 3 * 4 + 2 and Z15.inv(1) == 14
+assert len(Z15) == len(cos15) * len(H3) == 3 * 5 == 15
+
+
+def expo(tok):          # e -> 0, a -> 1, a^3 -> 3, a^{12} -> 12
+    if tok == 'e':
+        return 0
+    m = re.fullmatch(r'a(?:\^\{?(\d+)\}?)?', tok)
+    return int(m.group(1) or 1)
+
+
+rows3 = table_rows(problem_text(PAGE, 3), '| Coset | Elements |')
+assert [bare(r_[0]) for r_ in rows3] == ['H', 'aH', 'a^2H']
+assert [[expo(t) for t in bare(r_[1]).split(',')] for r_ in rows3] == [sorted(c) for c in cos15]
+print('  Problem 3: cosets of <a^3> in <a>, |a| = 15, as exponents:', [sorted(c) for c in cos15])
+print('    page table matches; a^i H = a^j H iff 3 | j - i;  |G| = [G:H] |H|: 15 = 3 x 5')
+# the same pattern in other cyclic groups: the cosets of <d> in Z_n (d | n) are the classes modulo d
+for n_ in range(1, 31):
+    Zn_ = Zn(n_)
+    for d_ in (d for d in range(1, n_ + 1) if n_ % d == 0):
+        cs = left_cosets(Zn_, Zn_.cyclic(d_ % n_))
+        assert len(cs) == d_ and all(len({x % d_ for x in c}) == 1 and len(c) == n_ // d_ for c in cs)
+
+# --- Problem 4 (exam 2): G = Z_6 x D_3, a = (3, r), H = <a>
+Z6, D3 = Zn(6), D(3)
+G36 = product_group(Z6, D3)
+r3_, s3_ = (1, 1), (-1, 0)
+fmt = lambda p: f'({p[0]},{dname(p[1])})'                                      # noqa: E731
+by_name = {fmt(p): p for p in G36.el}
+assert len(D3) == 6 and len(G36) == 36 == 6 * 6 and len(by_name) == 36
+T36 = G36.table
+assert all(T36[T36[i][j]][k] == T36[i][T36[j][k]] for i in range(36) for j in range(36) for k in range(36))
+assert D3.pow(r3_, 3) == D3.e and D3.mul(s3_, s3_) == D3.e
+assert all(D3.mul(s3_, D3.pow(r3_, k)) == D3.mul(D3.pow(r3_, -k), s3_) for k in range(-6, 7))
+assert dname(D3.mul(s3_, r3_)) == 'r^2s' and dname(D3.mul(s3_, D3.pow(r3_, 2))) == 'rs'
+assert fmt(G36.mul((0, r3_), (0, s3_))) == '(0,rs)' and fmt(G36.mul((0, s3_), (0, r3_))) == '(0,r^2s)'
+a36 = (3, r3_)
+assert Z6.order(3) == 2 and D3.order(r3_) == 3 and G36.order(a36) == 6 == lcm(2, 3)
+assert [fmt(G36.pow(a36, k)) for k in range(1, 7)] == ['(3,r)', '(0,r^2)', '(3,1)', '(0,r)', '(3,r^2)', '(0,1)']
+Ha = G36.cyclic(a36)
+assert set(Ha) == {(u, x) for u in (0, 3) for x in D3.cyclic(r3_)} and len(Ha) == 6
+L36, R36 = left_cosets(G36, Ha), right_cosets(G36, Ha)
+assert len(L36) == len(R36) == 6 == 36 // 6 and set(L36) == set(R36)
+assert all({G36.mul(g, h) for h in Ha} == {G36.mul(h, g) for h in Ha} for g in G36.el)   # gH = Hg for all g
+lc = lambda g: frozenset(G36.mul(g, h) for h in Ha)                           # noqa: E731
+for g in G36.el:                                    # the criterion for equal cosets
+    for g2 in G36.el:
+        d_ = G36.mul(G36.inv(g), g2)
+        assert d_ == ((g2[0] - g[0]) % 6, D3.mul(D3.inv(g[1]), g2[1]))
+        assert (lc(g) == lc(g2)) == (d_ in Ha) == (g[0] % 3 == g2[0] % 3 and g[1][0] == g2[1][0])
+    assert lc(g) == {(u, x) for u in (g[0], (g[0] + 3) % 6) for x in D3.el if x[0] == g[1][0]}
+reps36 = [(0, D3.e), (1, D3.e), (2, D3.e), (0, s3_), (1, s3_), (2, s3_)]
+assert len({lc(g) for g in reps36}) == 6 and {lc(g) for g in reps36} == set(L36)
+rows4 = table_rows(problem_text(PAGE, 4), '| $g$ |')
+pair = re.compile(r'\((\d),([^()]*)\)')
+seen36 = []
+assert len(rows4) == 6
+for g, row in zip(reps36, rows4):
+    assert ['(%s,%s)' % m for m in pair.findall(bare(row[0]))] == [fmt(g)]
+    typed = [by_name['(%s,%s)' % m] for m in pair.findall(bare(row[1]))]
+    assert typed == [G36.mul(g, G36.pow(a36, k)) for k in range(6)] and set(typed) == lc(g)
+    seen36 += typed
+    print('    ', fmt(g), 'H =', ' '.join(fmt(p) for p in typed))
+assert len(seen36) == 36 == len(set(seen36))
+assert fmt(G36.mul((0, s3_), a36)) == '(3,r^2s)' and fmt(G36.mul(a36, (0, s3_))) == '(3,rs)'
+for x in D3.el:                                     # x<r> = <r>x in D_3
+    assert {D3.mul(x, y) for y in D3.cyclic(r3_)} == {D3.mul(y, x) for y in D3.cyclic(r3_)} \
+        == {y for y in D3.el if y[0] == x[0]}
+assert not G36.is_abelian() and len(G36) == len(L36) * len(Ha) == 6 * 6
+print('  Problem 4: |Z_6 x D_3| = 36, |(3, r)| = 6, 6 left cosets = the 6 right cosets; page table matches; 36 = 6 x 6')
+
+# --- Problem 5 (exam 3): the subgroups of Z_12
+Z12 = Zn(12)
+divs12 = [c for c in range(1, 13) if 12 % c == 0]
+assert divs12 == [1, 2, 3, 4, 6, 12]
+assert [divmod(12, m) for m in (5, 7, 8, 9, 10, 11)] == [(2, 2), (1, 5), (1, 4), (1, 3), (1, 2), (1, 1)]
+subs12 = []
+for k in range(13):                                 # all 2^12 = 4096 subsets
+    for T in combinations(range(12), k):
+        if T and all((x - y) % 12 in T for x in T for y in T):
+            subs12.append(list(T))
+assert sum(1 for k in range(13) for _ in combinations(range(12), k)) == 4096 == 2 ** 12
+assert sorted(subs12, key=len) == [sorted(Z12.cyclic((12 // c) % 12)) for c in divs12]
+assert [len(T) for T in sorted(subs12, key=len)] == divs12                    # one subgroup of each order, no others
+rows5 = table_rows(problem_text(PAGE, 5), '| Order $c$ |')
+assert [int(r_[0]) for r_ in rows5] == divs12
+for c, row in zip(divs12, rows5):
+    gen = int(re.fullmatch(r'\\langle(\d+)\\rangle', bare(row[1])).group(1))
+    assert gen == (12 // c) % 12
+    assert [int(t) for t in row[2].split(',')] == sorted(Z12.cyclic(gen)) == [j * (12 // c) for j in range(c)]
+rows5g = table_rows(problem_text(PAGE, 5), '| Subgroup | Order |')
+allg = []
+for c, row in zip(divs12, rows5g):
+    gen = int(re.fullmatch(r'\\langle(\d+)\\rangle', bare(row[0])).group(1))
+    gens = [int(t) for t in row[2].split(',')]
+    assert gen == (12 // c) % 12 and int(row[1]) == c
+    assert gens == [k for k in range(12) if sorted(Z12.cyclic(k)) == sorted(Z12.cyclic(gen))]
+    assert all(Z12.order(k) == c == 12 // gcd(12, k) for k in gens)
+    assert all(sorted(Z12.cyclic(k)) == sorted(Z12.cyclic(gcd(12, k) % 12)) for k in gens)
+    allg += gens
+assert sorted(allg) == list(range(12)) and 1 + 1 + 2 + 2 + 2 + 4 == 12
+assert Z12.cyclic(8) == [0, 8, 4] and 16 % 12 == 4 and 24 % 12 == 0
+print('  Problem 5: Z_12 has exactly the six subgroups <12/c>, c =', divs12, '(all 4096 subsets tested); page tables match')
+print('  final exam problems: all assertions passed')

@@ -284,3 +284,202 @@ for _ in range(300):  # noqa: E305
 for n in (2, 3, 4, 5):
     assert psign(from_cycles(n, (1, 2))) == -1
 print('  review assertions passed')
+
+
+print('\n== Final exam problems (reference pass, Nov 2026)')
+# Worked problems 1 and 2 of the page. Every table typed in the page is read back from the
+# Markdown file and compared entry by entry with the brute-force computation.
+import re  # noqa: E402
+
+from groupkit import is_hom  # noqa: E402
+
+PAGE = (HERE.parents[2] / 'app' / 'content' / 'wiki' / 'normal-subgroups-and-quotient-groups.md').read_text(encoding='utf-8')
+
+
+def problem_text(page, n):
+    """The text of worked problem n: up to the next problem or the next section."""
+    start = page.index(f'**Problem {n}.**')
+    ends = [i for i in (page.find(f'**Problem {n + 1}.**', start), page.find('\n## ', start)) if i != -1]
+    return page[start:min(ends)]
+
+
+def table_rows(text, header):
+    """The body rows (lists of cells) of the Markdown table whose header line starts with `header`."""
+    lines = text.splitlines()
+    i = next(k for k, ln in enumerate(lines) if ln.startswith(header))
+    rows = []
+    for ln in lines[i + 2:]:
+        if not ln.startswith('|'):
+            break
+        rows.append([c.strip() for c in ln.strip().strip('|').split('|')])
+    return rows
+
+
+def bare(cell):
+    return cell.replace('$', '').replace('\\;', ' ').replace('\\,', '').strip()
+
+
+def perms_in(cell):
+    """Every permutation of S_3 written in a table cell ('1' or cycles), in the order typed."""
+    out = []
+    for part in bare(cell).split('='):
+        part = part.strip()
+        if part == '1':
+            out.append(from_cycles(3))
+        else:
+            cyc = re.fullmatch(r'\(([\d ]+)\)', part)
+            out.append(from_cycles(3, tuple(int(t) for t in cyc.group(1).split())))
+    return out
+
+
+# --- Problem 1 (exam 4): H = {1, (1 2)} and K = {1, (1 2 3), (1 3 2)} in S_3
+S3 = S(3)
+e3 = from_cycles(3)
+t12, t13, t23 = from_cycles(3, (1, 2)), from_cycles(3, (1, 3)), from_cycles(3, (2, 3))
+c123, c132 = from_cycles(3, (1, 2, 3)), from_cycles(3, (1, 3, 2))
+assert len(S3) == 6 and set(S3.el) == {e3, t12, t13, t23, c123, c132}
+Hx, Kx = {e3, t12}, {e3, c123, c132}
+assert S3.is_subgroup(Hx) and S3.is_subgroup(Kx)
+assert pmul(t12, t12) == e3 and pmul(c123, c123) == c132 and pmul(c132, c123) == e3 and pinv(t13) == t13
+cj = lambda g, x: pmul(pmul(g, x), pinv(g))                                   # noqa: E731
+# the conjugate (1 3)(1 2)(1 3), object by object, right factor first
+trace = [(x, t13[x - 1], t12[t13[x - 1] - 1], t13[t12[t13[x - 1] - 1] - 1]) for x in (1, 2, 3)]
+assert trace == [(1, 3, 3, 1), (2, 2, 1, 3), (3, 1, 2, 2)]
+assert cj(t13, t12) == t23 and t23 not in Hx
+# (1 3)H and H(1 3)
+tr = lambda p, q: [(x, q[x - 1], p[q[x - 1] - 1]) for x in (1, 2, 3)]         # noqa: E731  x -> q(x) -> p(q(x))
+assert tr(t13, t12) == [(1, 2, 2), (2, 1, 3), (3, 3, 1)] and pmul(t13, t12) == c123
+assert tr(t12, t13) == [(1, 3, 3), (2, 2, 1), (3, 1, 2)] and pmul(t12, t13) == c132
+assert {pmul(t13, h) for h in Hx} == {t13, c123} and {pmul(h, t13) for h in Hx} == {t13, c132}
+order3 = [e3, t12, t13, t23, c123, c132]
+rowsH = table_rows(problem_text(PAGE, 1), '| $\\rho$ | $\\rho\\,(1\\;2)\\,\\rho^{-1}$ | $\\rho H')
+assert len(rowsH) == 6
+for g, row in zip(order3, rowsH):
+    assert perms_in(row[0]) == [g]
+    forms = perms_in(row[1])
+    assert forms and all(f == cj(g, t12) for f in forms)
+    assert forms[0] == from_cycles(3, (g[0], g[1]))                           # first form is (rho(1) rho(2))
+    conjH = {cj(g, h) for h in Hx}
+    typed = bare(row[2])
+    if typed == 'H':
+        assert conjH == Hx
+    else:
+        inner = re.fullmatch(r'\\\{1, (\([\d ]+\))\\\}', typed).group(1)
+        assert conjH == {e3, perms_in(inner)[0]} and conjH != Hx
+assert [g for g in S3.el if {cj(g, h) for h in Hx} <= Hx] == [e3, t12]
+assert not is_normal(S3, Hx) and is_normal(S3, Kx)
+assert len(S3) // len(Kx) == 2 and len({coset(S3, g, Kx) for g in S3.el}) == 2
+rowsK = table_rows(problem_text(PAGE, 1), '| $\\rho$ | $\\rho\\,(1\\;2\\;3)')
+assert len(rowsK) == 6
+for g, row in zip(order3, rowsK):
+    assert perms_in(row[0]) == [g]
+    f1, f2 = perms_in(row[1]), perms_in(row[2])
+    assert all(f == cj(g, c123) for f in f1) and all(f == cj(g, c132) for f in f2)
+    assert f1[0] == from_cycles(3, (g[0], g[1], g[2])) and f2[0] == from_cycles(3, (g[0], g[2], g[1]))
+    assert cj(g, c123) in Kx and cj(g, c132) in Kx
+    assert (cj(g, c123) == c132) == (g in (t12, t13, t23))
+assert all(pcycles(x).count(' ') == 2 for x in (c123, c132)) and sum(1 for x in S3.el if S3.order(x) == 3) == 2
+assert Kx == {x for x in S3.el if psign(x) == 1} and all(psign(t) == -1 for t in (t12, t13, t23))
+for x_, y_, z_ in ((1, 2, 3), (1, 3, 2)):
+    assert from_cycles(3, (x_, y_, z_)) == pmul(from_cycles(3, (x_, z_)), from_cycles(3, (x_, y_)))
+assert tr(t12, c123) == [(1, 2, 1), (2, 3, 3), (3, 1, 2)] and pmul(t12, c123) == t23
+assert tr(t12, c132) == [(1, 3, 3), (2, 1, 2), (3, 2, 1)] and pmul(t12, c132) == t13
+assert {pmul(t12, k) for k in Kx} == {t12, t23, t13} == {pmul(k, t12) for k in Kx}
+print('  Problem 1: in S_3, (1 3)(1 2)(1 3)^-1 =', pcycles(cj(t13, t12)), 'so H = {1, (1 2)} is not normal;')
+print('    conjugates of H:', sorted({tuple(sorted(pcycles(cj(g, h)) for h in Hx)) for g in S3.el}))
+print('    K = {1, (1 2 3), (1 3 2)} = A_3 is normal, index 2; both page tables match')
+
+# --- Problem 2 (exam 5): G = D_6, H = <r^3>, the quotient G/H
+D6, D3 = D(6), D(3)
+R6 = lambda a: (1, a % 6)                                                     # noqa: E731
+RS6 = lambda a: (-1, a % 6)                                                   # noqa: E731
+r6, s6 = R6(1), RS6(0)
+assert len(D6) == 12 and D6.pow(r6, 6) == D6.e and D6.mul(s6, s6) == D6.e
+assert all(D6.mul(s6, D6.pow(r6, k)) == D6.mul(D6.pow(r6, -k), s6) for k in range(-12, 13))
+H6 = D6.cyclic(R6(3))
+assert H6 == [D6.e, R6(3)] and D6.order(R6(3)) == 2 and D6.pow(r6, -3) == R6(3)
+assert all(D6.mul(R6(3), g) == D6.mul(g, R6(3)) for g in D6.el) and D6.center() == frozenset(H6)
+assert all(D6.mul(D6.mul(g, h), D6.inv(g)) == h for g in D6.el for h in H6) and is_normal(D6, H6)
+co6 = lambda g: coset(D6, g, H6)                                              # noqa: E731
+all6 = {co6(g) for g in D6.el}
+assert len(all6) == 6 == 12 // 2
+assert all(co6(g) == {g, D6.mul(g, R6(3))} == {D6.mul(h, g) for h in H6} for g in D6.el)
+assert all(co6(R6(a)) == {R6(a), R6(a + 3)} and co6(RS6(a)) == {RS6(a), RS6(a + 3)} for a in range(6))
+reps6 = [R6(0), R6(1), R6(2), RS6(0), RS6(1), RS6(2)]
+nm6 = ['H', 'rH', 'r^2H', 'sH', 'rsH', 'r^2sH']
+assert [dname(g) + 'H' if g != D6.e else 'H' for g in reps6] == nm6
+name_of = {co6(g): nm for g, nm in zip(reps6, nm6)}
+assert set(name_of) == all6 and sorted(x for c in all6 for x in c) == sorted(D6.el)
+d6 = {dname(g): g for g in D6.el}
+sq = lambda cell: cell.replace('$', '').replace(' ', '')                      # noqa: E731
+rowsb = table_rows(problem_text(PAGE, 2), '| Element of $G/H$ |')
+assert [sq(r_[0]) for r_ in rowsb] == nm6 and [d6[sq(r_[1])] for r_ in rowsb] == reps6
+assert all({d6[t] for t in sq(r_[2]).split(',')} == co6(g) for g, r_ in zip(reps6, rowsb))
+# (c) the Cayley table, read from the page
+rowsc = table_rows(problem_text(PAGE, 2), '| $\\cdot$ |')
+head = [sq(c) for c in next(ln for ln in problem_text(PAGE, 2).splitlines() if ln.startswith('| $\\cdot$ |')).strip().strip('|').split('|')]
+assert head[1:] == nm6 and [sq(r_[0]) for r_ in rowsc] == nm6 and all(len(r_) == 7 for r_ in rowsc)
+cells = 0
+qmul = {}
+for i, gi in enumerate(reps6):
+    for j, gj in enumerate(reps6):
+        prod = co6(D6.mul(gi, gj))
+        assert all(co6(D6.mul(x, y)) == prod for x in co6(gi) for y in co6(gj))     # well defined
+        assert sq(rowsc[i][j + 1]) == name_of[prod], (nm6[i], nm6[j])
+        qmul[(co6(gi), co6(gj))] = prod
+        cells += 1
+assert cells == 36
+print('  Problem 2: D_6/<r^3>, Cayley table read from the page and checked, 36 of 36 entries:')
+for i in range(6):
+    print('    ', ' '.join(f'{sq(c):6}' for c in rowsc[i]))
+for i in range(6):                                  # each coset once in every row and column
+    assert sorted(sq(c) for c in rowsc[i][1:]) == sorted(nm6) == sorted(sq(rowsc[k][i + 1]) for k in range(6))
+for a_ in range(3):                                 # the four block formulas, exponents modulo 3
+    for b_ in range(3):
+        assert qmul[(co6(R6(a_)), co6(R6(b_)))] == co6(R6((a_ + b_) % 3))
+        assert qmul[(co6(R6(a_)), co6(RS6(b_)))] == co6(RS6((a_ + b_) % 3))
+        assert qmul[(co6(RS6(a_)), co6(R6(b_)))] == co6(RS6((a_ - b_) % 3))
+        assert qmul[(co6(RS6(a_)), co6(RS6(b_)))] == co6(R6((a_ - b_) % 3))
+assert D6.mul(r6, R6(2)) == R6(3) and D6.mul(s6, r6) == RS6(5) and co6(RS6(5)) == co6(RS6(2))
+assert D6.mul(RS6(2), R6(3)) == RS6(5)                                        # r^5 s = r^2 s . r^3
+assert D6.mul(RS6(1), RS6(2)) == R6(5) and co6(R6(5)) == co6(R6(2))
+# (d) orders: the least k with g^k in H
+def qorder(g):  # noqa: E302
+    k = 1
+    while D6.pow(g, k) not in H6:
+        k += 1
+    return k
+def qorder_table(c):  # noqa: E302  the order computed inside G/H from the table
+    k, x = 1, c
+    while x != co6(D6.e):
+        x, k = qmul[(x, c)], k + 1
+    return k
+assert [qorder(g) for g in reps6] == [qorder_table(co6(g)) for g in reps6] == [1, 3, 3, 2, 2, 2]  # noqa: E305
+rowsd = table_rows(problem_text(PAGE, 2), '| Element | Powers of the representative |')
+assert [sq(r_[0]) for r_ in rowsd] == nm6 and [int(r_[2]) for r_ in rowsd] == [1, 3, 3, 2, 2, 2]
+assert D6.order(r6) == 6 and all(D6.pow(g, 2) == D6.e for g in reps6[3:]) and R6(4) not in H6 and R6(2) not in H6
+# (e), (f)
+assert qmul[(co6(r6), co6(s6))] == co6(RS6(1)) == {RS6(1), RS6(4)}
+assert qmul[(co6(s6), co6(r6))] == co6(RS6(2)) == {RS6(2), RS6(5)} and co6(RS6(1)) != co6(RS6(2))
+assert max(qorder(g) for g in reps6) == 3 < 6
+# G/H is isomorphic to D_3: F(r^a s^i) = rbar^a sbar^i, phi(gH) = F(g)
+F = {g: (g[0], g[1] % 3) for g in D6.el}
+assert is_hom(D6, D3, F) and set(F.values()) == set(D3.el)
+assert all((F[g] == F[g2]) == (co6(g) == co6(g2)) == (g2 in co6(g)) for g in D6.el for g2 in D6.el)
+phi = {co6(g): F[g] for g in D6.el}
+assert len(phi) == 6 and len(set(phi.values())) == 6
+pairs = 0
+for c1 in all6:
+    for c2 in all6:
+        assert phi[qmul[(c1, c2)]] == D3.mul(phi[c1], phi[c2])
+        pairs += 1
+assert pairs == 36
+assert [dname(phi[co6(g)]) for g in reps6] == [dname(g) for g in reps6] == ['1', 'r', 'r^2', 's', 'rs', 'r^2s']
+assert D3.order_profile() == {1: 1, 2: 3, 3: 2} and not D3.is_abelian() and not D3.is_cyclic()
+# F reads x -> +-x + k modulo 3: it is the action on the three diagonals {x, x + 3}
+act = lambda f, x, n: (f[0] * x + f[1]) % n                                   # noqa: E731
+assert all(act(g, x, 6) % 3 == act(F[g], x % 3, 3) for g in D6.el for x in range(6))
+assert all(act(R6(3), x, 6) == (x + 3) % 6 for x in range(6))
+print('    orders 1, 3, 3, 2, 2, 2; (rH)(sH) = rsH but (sH)(rH) = r^2sH; no element of order 6')
+print('    phi(r^a s^i H) = r^a s^i is an isomorphism onto D_3: checked on all 36 pairs of cosets')
+print('  final exam problems: all assertions passed')

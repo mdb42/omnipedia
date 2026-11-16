@@ -1,6 +1,6 @@
 ---
 title: Cosets and Lagrange's Theorem
-summary: The translates gH of a subgroup H split a group into pieces of equal size. Left and right cosets in the octagon's group D_8, where they differ, and in Z_36, where they are congruence classes; congruence modulo a subgroup and the index. Lagrange's theorem that the order of a subgroup divides the order of a finite group, and its corollaries: element orders divide the group order, groups of prime order are cyclic, and Euler's and Fermat's theorems. The converse fails in A_4; orbit-stabilizer and the Rubik's cube group. Worked problems on cosets in U(16) and S_5.
+summary: The translates gH of a subgroup H split a group into pieces of equal size. Left and right cosets in the octagon's group D_8, where they differ, and in Z_36, where they are congruence classes; congruence modulo a subgroup and the index. Lagrange's theorem that the order of a subgroup divides the order of a finite group, and its corollaries: element orders divide the group order, groups of prime order are cyclic, and Euler's and Fermat's theorems. The converse fails in A_4; orbit-stabilizer and the Rubik's cube group. Worked problems on cosets in U(16), S_5, a cyclic group of order 15 and Z_6 x D_3, and on the subgroups of Z_12.
 tags: abstract algebra, groups, cosets, Lagrange's theorem, index, Euler's theorem, Fermat's little theorem, orbit-stabilizer, proofs
 topic: cosets-and-quotient-groups
 ---
@@ -266,7 +266,7 @@ Repeating the step inside each stabilizer, with a new sticker each time, until t
 
 ## Worked problems
 
-These problems are from the course's assignments on groups. Each is solved in full from the results of this unit.
+Problems 1 and 2 are from the course's assignments on groups, and Problems 3 to 5 are from the course's final exam. Each is solved in full from the results of this unit and of [[groups|Groups]].
 
 **Problem 1.** Let $G = U(16)$ and $H = \langle 7 \rangle$. List the cosets of $H$ in $G$, and write the equation of Lagrange's theorem for them.
 
@@ -298,6 +298,125 @@ By Lagrange's theorem the number of left cosets of $H$ is
 $$[G : H] = \frac{\lvert G \rvert}{\lvert H \rvert} = \frac{120}{6} = 20, \qquad \text{and} \qquad 120 = 20 \cdot 6.$$
 
 $H$ has 20 right cosets as well, since a subgroup has as many right cosets as left cosets. The two families of 20 are different, although both partition $S_5$ into sets of 6. Being nonabelian does not by itself force this (the rotations of $D_8$ have equal left and right cosets), so it needs an example: $(1\;2)H \neq H(1\;2)$. Since $(1\;2)$ lies in both, and the right cosets are disjoint, $(1\;2)H$ is then not a right coset at all. The left coset contains $(1\;2)\tau$. If that element were $h(1\;2)$ for some $h \in H$, then $h = (1\;2)\,\tau\,(1\;2)^{-1} = (2\;3\;5)(1\;4)$, the permutation $\tau$ with 1 and 2 exchanged in its cycles ([[symmetric-groups]]). It sends 1 to 4, while every power of $\tau$ listed above sends 1 to 1, 3 or 5. So $(1\;2)\tau$ is not in $H(1\;2)$. The script counts 20 cosets on each side and finds that $gH = Hg$ for only 12 of the 120 elements $g$.
+
+**Problem 3.** Let $G = \langle a \rangle$ be a cyclic group, written multiplicatively, whose generator $a$ has order 15. Nothing else about $G$ is given. Let $H = \langle a^3 \rangle$. List the distinct cosets of $H$ in $G$ with their elements, and write the equation of Lagrange's theorem for them.
+
+The group is abstract, so the solution uses only the order of $a$ and the general theorems on powers. It holds in every cyclic group of order 15, whatever its elements are.
+
+*The elements of $G$.* By the [[basic-properties-of-groups|theorem on orders]], an element of order 15 has exactly 15 different powers, $e, a, a^2, \ldots, a^{14}$, and $a^i = a^j$ exactly when $i \equiv j \pmod{15}$. Since $G = \langle a \rangle$ is the set of powers of $a$,
+
+$$G = \{e, \; a, \; a^2, \; \ldots, \; a^{14}\}, \qquad \lvert G \rvert = 15,$$
+
+and an exponent may be replaced by its remainder modulo 15.
+
+*The subgroup $H$.* For $m \ge 1$, the power $(a^3)^m = a^{3m}$ is $e$ exactly when $15 \mid 3m$, that is, when $5 \mid m$. The least such $m$ is 5, so $a^3$ has order 5. The [[basic-properties-of-groups|formula for the order of a power]] agrees: $15/\gcd(15, 3) = 5$. So $H$ has the five elements
+
+$$H = \{e, \; a^3, \; a^6, \; a^9, \; a^{12}\},$$
+
+and the next power is $a^{15} = e$ again.
+
+*The cosets.* A cyclic group is abelian ([[subgroups-and-cyclic-groups]]), so $a^i H = H a^i$, and left and right cosets are the same sets. Multiplying each element of $H$ by $a^i$ adds $i$ to its exponent:
+
+$$a^i H = \{a^i, \; a^{i+3}, \; a^{i+6}, \; a^{i+9}, \; a^{i+12}\}.$$
+
+For $i = 0, 1, 2$ this gives
+
+| Coset | Elements |
+|---|---|
+| $H$ | $e, a^3, a^6, a^9, a^{12}$ |
+| $aH$ | $a, a^4, a^7, a^{10}, a^{13}$ |
+| $a^2 H$ | $a^2, a^5, a^8, a^{11}, a^{14}$ |
+
+*The list is complete and has no repeats.* The exponents in the three rows are the numbers from 0 to 14 with remainders 0, 1 and 2 on division by 3. So each of the 15 elements of $G$ appears exactly once in the table, and the three cosets are different sets with no element in common. There is no fourth coset. A coset $gH$ contains $g$, the element $g$ lies in one of the three cosets listed, and two cosets with a common element are equal, by the corollary on equal cosets. So $[G : H] = 3$.
+
+The coset test tells which powers of $a$ name the same coset: $a^i H = a^j H$ exactly when $a^{-i}a^j = a^{j-i}$ lies in $H$, and that happens exactly when $3 \mid j - i$. If $j - i = 3k$, then $a^{j-i} = (a^3)^k \in H$. Conversely, if $a^{j-i} \in H$, then $a^{j-i} = a^{3k}$ for some integer $k$, so $j - i \equiv 3k \pmod{15}$ by the theorem on orders. Then $j - i = 3k + 15q$ for some integer $q$, a multiple of 3. So the coset of $a^i$ is decided by the remainder of $i$ on division by 3. For example $a^{13}H = aH$, since $13 = 3 \cdot 4 + 1$, and the coset of $a^{-1} = a^{14}$ is $a^2 H$, since $14 = 3 \cdot 4 + 2$.
+
+Lagrange's theorem reads
+
+$$\lvert G \rvert = [G : H] \cdot \lvert H \rvert, \qquad 15 = 3 \cdot 5.$$
+
+**Problem 4.** Let $G = \mathbb{Z}_6 \times D_3$, where $D_3$ is the group of the six symmetries of the equilateral triangle. Let $a = (3, r)$ and $H = \langle a \rangle$. Find the order of $G$, the order of $a$ and the number of cosets of $H$ in $G$. List the left cosets of $H$ with their elements, and write the equation of Lagrange's theorem.
+
+*The group.* The elements of the [[definition-of-a-group|direct product]] are the pairs $(u, x)$ with $u \in \mathbb{Z}_6$ and $x \in D_3$. The first coordinates are added modulo 6 and the second coordinates are multiplied in $D_3$: $(u, x)(v, y) = (u + v, xy)$. The identity is $(0, 1)$. By [[dihedral-groups]],
+
+$$D_3 = \{1, \; r, \; r^2, \; s, \; rs, \; r^2 s\}, \qquad r^3 = s^2 = 1, \qquad s r^k = r^{-k} s,$$
+
+with $r$ the rotation through 120 degrees. So $\lvert G \rvert = \lvert \mathbb{Z}_6 \rvert \cdot \lvert D_3 \rvert = 6 \cdot 6 = 36$. The group is not abelian: $(0, r)(0, s) = (0, rs)$, while $(0, s)(0, r) = (0, sr) = (0, r^2 s)$.
+
+*The order of $a$.* In $\mathbb{Z}_6$ the element 3 has order 2, since $3 \neq 0$ and $3 + 3 = 6 = 0$. In $D_3$ the rotation $r$ has order 3. By the [[basic-properties-of-groups|proposition on orders in a direct product]], $\lvert a \rvert = \operatorname{lcm}(2, 3) = 6$. The powers $a^k = (3k, r^k)$ confirm it, with $3k$ reduced modulo 6 and $r^3 = 1$:
+
+$$a = (3, r), \quad a^2 = (0, r^2), \quad a^3 = (3, 1), \quad a^4 = (0, r), \quad a^5 = (3, r^2), \quad a^6 = (0, 1).$$
+
+So $H$ consists of these six elements. In fact
+
+$$H = \{0, 3\} \times \langle r \rangle = \{\,(u, x) : u \in \{0, 3\}, \; x \in \{1, r, r^2\}\,\}.$$
+
+Each of the six powers has first coordinate 0 or 3 and a rotation as second coordinate, so $H$ is contained in the set on the right. That set has $2 \cdot 3 = 6$ pairs, as many as $H$ has elements, so the two sets are equal.
+
+*The number of cosets.* By Lagrange's theorem, $[G : H] = \lvert G \rvert / \lvert H \rvert = 36/6 = 6$.
+
+*When two elements lie in the same coset.* By the coset test, $(u, x)H = (v, y)H$ exactly when $(u, x)^{-1}(v, y) = (v - u, \; x^{-1}y)$ lies in $H$. By the description of $H$, that means two things. First, $v - u$ is 0 or 3 in $\mathbb{Z}_6$, that is, $u$ and $v$ have the same remainder on division by 3. Second, $x^{-1}y$ is a rotation. By the product rule of [[dihedral-groups]] the exponents of $s$ add modulo 2, and the inverse of a rotation is a rotation, while a reflection is its own inverse. So $x^{-1}y$ is a rotation exactly when $x$ and $y$ are both rotations or both reflections. Hence the coset of $(u, x)$ is decided by the remainder of $u$ modulo 3 and by whether $x$ is a rotation or a reflection.
+
+There are $3 \cdot 2 = 6$ combinations, and the six elements $(0, 1)$, $(1, 1)$, $(2, 1)$, $(0, s)$, $(1, s)$, $(2, s)$ realize each once. So their cosets are six different cosets, and every element of $G$ lies in one of them. The list of representatives is complete and has no repeats.
+
+*The cosets.* The coset $gH$ consists of $g, ga, ga^2, \ldots, ga^5$. For $g = (u, x)$ these are the pairs $(u + 3k, \; x r^k)$. In the rows of $s$, the relation $s r^k = r^{-k} s$ gives $sr = r^2 s$ and $sr^2 = rs$:
+
+| $g$ | $g$, $ga$, $ga^2$, $ga^3$, $ga^4$, $ga^5$ |
+|---|---|
+| $(0, 1)$ | $(0, 1), \; (3, r), \; (0, r^2), \; (3, 1), \; (0, r), \; (3, r^2)$ |
+| $(1, 1)$ | $(1, 1), \; (4, r), \; (1, r^2), \; (4, 1), \; (1, r), \; (4, r^2)$ |
+| $(2, 1)$ | $(2, 1), \; (5, r), \; (2, r^2), \; (5, 1), \; (2, r), \; (5, r^2)$ |
+| $(0, s)$ | $(0, s), \; (3, r^2 s), \; (0, rs), \; (3, s), \; (0, r^2 s), \; (3, rs)$ |
+| $(1, s)$ | $(1, s), \; (4, r^2 s), \; (1, rs), \; (4, s), \; (1, r^2 s), \; (4, rs)$ |
+| $(2, s)$ | $(2, s), \; (5, r^2 s), \; (2, rs), \; (5, s), \; (2, r^2 s), \; (5, rs)$ |
+
+The first row is $H$ itself. Each row has six different elements, and the 36 entries are the 36 elements of $G$, once each, as the script confirms. In words, the coset of $(u, x)$ is the set of pairs whose first coordinate is $u$ or $u + 3$ and whose second coordinate is of the same kind as $x$: the three rotations or the three reflections.
+
+Lagrange's theorem reads
+
+$$\lvert G \rvert = [G : H] \cdot \lvert H \rvert, \qquad 36 = 6 \cdot 6.$$
+
+*The right cosets.* The problem asks for left cosets, and $G$ is not abelian, so the right cosets could be different sets. Here they are not: $gH = Hg$ for every $g \in G$. Let $g = (u, x)$. Since $H = \{0, 3\} \times \langle r \rangle$ and addition in $\mathbb{Z}_6$ is commutative,
+
+$$gH = \{u, u + 3\} \times x\langle r \rangle, \qquad Hg = \{u, u + 3\} \times \langle r \rangle x,$$
+
+so it is enough to show that $x\langle r \rangle = \langle r \rangle x$ in $D_3$. If $x = r^b$ is a rotation, both sets consist of the products $r^{a+b}$, which are the three rotations. If $x = r^b s$ is a reflection, then $x r^a = r^{b-a}s$ and $r^a x = r^{a+b}s$. As $a$ runs over 0, 1, 2, both $b - a$ and $a + b$ run over all three exponents modulo 3, so both sets are the three reflections. The script lists the right cosets and finds the same six sets. The elements still do not commute with $a$ one by one: $(0, s)\,a = (3, sr) = (3, r^2 s)$, while $a\,(0, s) = (3, rs)$. Subgroups whose left and right cosets agree are the normal subgroups of the [[normal-subgroups-and-quotient-groups|next article]].
+
+**Problem 5.** For cyclic groups the converse of Lagrange's theorem holds: every positive divisor of the order of the group is the order of a subgroup. For $G = \mathbb{Z}_{12}$, give the order of $G$, list the positive divisors of $\lvert G \rvert$, and find the subgroups of $G$ of each of those orders.
+
+$\mathbb{Z}_{12}$ has 12 elements, the classes $0, 1, \ldots, 11$. A positive divisor of 12 is at most 12, and of the numbers from 1 to 12 exactly six divide 12:
+
+$$1, \quad 2, \quad 3, \quad 4, \quad 6, \quad 12.$$
+
+The others leave remainders: $12 = 2 \cdot 5 + 2 = 1 \cdot 7 + 5 = 1 \cdot 8 + 4 = 1 \cdot 9 + 3 = 1 \cdot 10 + 2 = 1 \cdot 11 + 1$.
+
+The group is cyclic, generated by 1, and in additive notation the $k$th power of the generator is the multiple $k \cdot 1 = k$. By the [[subgroups-and-cyclic-groups|theorem on the subgroups of a cyclic group]], part (2), a cyclic group $\langle a \rangle$ of order $n$ has exactly one subgroup of each order $c$ dividing $n$, namely $\langle a^{n/c} \rangle$. Here that subgroup is $\langle 12/c \rangle$, the set of multiples of $d = 12/c$. It has $c$ elements, $0, d, 2d, \ldots, (c - 1)d$, since the next multiple is $cd = 12 = 0$.
+
+| Order $c$ | Subgroup $\langle 12/c \rangle$ | Elements |
+|---|---|---|
+| 1 | $\langle 0 \rangle$ | 0 |
+| 2 | $\langle 6 \rangle$ | 0, 6 |
+| 3 | $\langle 4 \rangle$ | 0, 4, 8 |
+| 4 | $\langle 3 \rangle$ | 0, 3, 6, 9 |
+| 6 | $\langle 2 \rangle$ | 0, 2, 4, 6, 8, 10 |
+| 12 | $\langle 1 \rangle$ | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 |
+
+For $c = 1$ the generator $12/1 = 12$ is the class 0. So every divisor of 12 is the order of a subgroup. The same theorem says more: each of these is the only subgroup of its order, and $\mathbb{Z}_{12}$ has no other subgroups, so it has exactly six. The script confirms this by testing all $2^{12} = 4096$ subsets of $\mathbb{Z}_{12}$.
+
+Part (1) of the theorem tells which subgroup each element generates: $\langle k \rangle = \langle \gcd(12, k) \rangle$, of order $12/\gcd(12, k)$.
+
+| Subgroup | Order | Its generators |
+|---|---|---|
+| $\langle 0 \rangle$ | 1 | 0 |
+| $\langle 6 \rangle$ | 2 | 6 |
+| $\langle 4 \rangle$ | 3 | 4, 8 |
+| $\langle 3 \rangle$ | 4 | 3, 9 |
+| $\langle 2 \rangle$ | 6 | 2, 10 |
+| $\langle 1 \rangle$ | 12 | 1, 5, 7, 11 |
+
+For example $\langle 8 \rangle = \{0, 8, 4\} = \langle 4 \rangle$, since $8 + 8 = 16 = 4$ and $8 + 8 + 8 = 24 = 0$. Each of the 12 elements appears once in the last column, $1 + 1 + 2 + 2 + 2 + 4 = 12$.
+
+The order 12 is not what makes the converse hold. The alternating group $A_4$ also has 12 elements, and it has no subgroup of order 6, by the proposition above. The converse holds for $\mathbb{Z}_{12}$ because the group is cyclic.
 
 ## Where it leads
 

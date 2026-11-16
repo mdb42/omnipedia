@@ -1,6 +1,6 @@
 ---
 title: Normal Subgroups and Quotient Groups
-summary: The subgroups a group can be worked modulo. Multiplying cosets by representatives fails for some subgroups of the octagon's group D_8 and works exactly when the subgroup is normal, closed under conjugation. Three equivalent forms of normality, with examples and non-examples in D_8, S_8 and the Rubik's cube group. The quotient group G/N, its order and the natural homomorphism, which makes normal subgroups exactly the kernels; Z/nZ, S_n/A_n and the parity of the Rubik's cube; normal subgroups beside ideals, and simple groups.
+summary: The subgroups a group can be worked modulo. Multiplying cosets by representatives fails for some subgroups of the octagon's group D_8 and works exactly when the subgroup is normal, closed under conjugation. Three equivalent forms of normality, with examples and non-examples in D_8, S_8 and the Rubik's cube group. The quotient group G/N, its order and the natural homomorphism, which makes normal subgroups exactly the kernels; Z/nZ, S_n/A_n and the parity of the Rubik's cube; normal subgroups beside ideals, and simple groups. Worked problems on the subgroups of S_3 and on the quotient of D_6 by its half turn, a copy of D_3.
 tags: abstract algebra, groups, normal subgroups, quotient groups, factor groups, conjugation, cosets, Rubik's cube, proofs
 topic: cosets-and-quotient-groups
 ---
@@ -214,6 +214,153 @@ Some groups cannot be divided by any normal subgroup other than the two that eve
 *Proof that a simple abelian group has prime order.* Let $G$ be abelian and simple. Every subgroup of an abelian group is normal, so the only subgroups of $G$ are $\{e\}$ and $G$. Pick $a \neq e$ in $G$. The cyclic subgroup $\langle a \rangle$ is not $\{e\}$, so $\langle a \rangle = G$. Suppose $a$ had infinite order. Then $a^2 \neq e$, so $\langle a^2 \rangle \neq \{e\}$. And $a \notin \langle a^2 \rangle$, because $a = a^{2k}$ would make two different powers of $a$ equal, which cannot happen for an element of infinite order ([[basic-properties-of-groups]]). So $\langle a^2 \rangle$ would be a third subgroup, which is impossible. Hence $a$ has finite order $n$, with $n \ge 2$, and $\lvert G \rvert = n$. If $n = dm$ with $1 < d < n$, then $a^d$ has order $n/\gcd(n, d) = n/d = m$ ([[basic-properties-of-groups]]), and $\langle a^d \rangle$ would be a subgroup of order $m$ with $1 < m < n$, again a third subgroup. So $n$ has no divisor strictly between 1 and $n$, and $n$ is prime. $\blacksquare$
 
 Nonabelian simple groups are rarer. The course text (§8.5) and Judson (2026, Theorem 10.2.4) prove that the alternating group $A_n$ is simple for every $n \ge 5$, so $A_5$, of order 60, cannot be divided by any normal subgroup, although it has many subgroups. Ruffini and Abel found that the general equation of degree 5 cannot be solved by a formula in radicals, and Galois explained which equations can be solved through their groups of permutations of the roots. In that theory the simplicity of $A_5$ is what makes $S_5$ fail the test (Judson, 2026, Chapter 23 and §23.3).
+
+## Worked problems
+
+These problems are from the course's final exam. Each is solved in full from the results of this unit and of [[groups|Groups]].
+
+**Problem 1.** In $G = S_3$, let $H = \{1, (1\;2)\}$ and $K = \{1, (1\;2\;3), (1\;3\;2)\}$. Both are subgroups, and exactly one of them is normal in $S_3$. Decide which, and prove both answers.
+
+$K$ is normal and $H$ is not. The group $S_3$ has $3! = 6$ elements: the identity, the three transpositions $(1\;2)$, $(1\;3)$, $(2\;3)$, and the two 3-cycles $(1\;2\;3)$ and $(1\;3\;2)$. Products are composites with the right factor applied first ([[symmetric-groups]]). Both sets are cyclic subgroups: $H = \langle (1\;2) \rangle$, since $(1\;2)^2 = 1$, and $K = \langle (1\;2\;3) \rangle$, since $(1\;2\;3)^2 = (1\;3\;2)$ and $(1\;2\;3)^3 = 1$.
+
+*$H$ is not normal.* One conjugate that leaves $H$ is enough. Conjugate $(1\;2)$ by $(1\;3)$, which is its own inverse, and follow each object through the three factors of $(1\;3)(1\;2)(1\;3)$ from right to left:
+
+- $1 \mapsto 3 \mapsto 3 \mapsto 1$;
+- $2 \mapsto 2 \mapsto 1 \mapsto 3$;
+- $3 \mapsto 1 \mapsto 2 \mapsto 2$.
+
+So
+
+$$(1\;3)\,(1\;2)\,(1\;3)^{-1} = (2\;3),$$
+
+which is not in $H$. The relabeling rule of [[symmetric-groups]] gives the same answer at once: conjugating by $\rho = (1\;3)$ renames 1 as 3 and leaves 2 alone, so $(1\;2)$ becomes $(3\;2) = (2\;3)$. Hence $H$ is not normal.
+
+The cosets show the same failure. The left coset of $(1\;3)$ contains $(1\;3)(1\;2)$, which sends $1 \mapsto 2 \mapsto 2$, $2 \mapsto 1 \mapsto 3$ and $3 \mapsto 3 \mapsto 1$; it is $(1\;2\;3)$. The right coset contains $(1\;2)(1\;3)$, which sends $1 \mapsto 3 \mapsto 3$, $3 \mapsto 1 \mapsto 2$ and $2 \mapsto 2 \mapsto 1$; it is $(1\;3\;2)$. So
+
+$$(1\;3)H = \{(1\;3), \; (1\;2\;3)\}, \qquad H(1\;3) = \{(1\;3), \; (1\;3\;2)\},$$
+
+and $(1\;3)H \neq H(1\;3)$. So condition (3) of the theorem on normality fails for $H$.
+
+The complete picture, by the relabeling rule $\rho\,(1\;2)\,\rho^{-1} = (\rho(1)\;\rho(2))$:
+
+| $\rho$ | $\rho\,(1\;2)\,\rho^{-1}$ | $\rho H \rho^{-1}$ |
+|---|---|---|
+| $1$ | $(1\;2)$ | $H$ |
+| $(1\;2)$ | $(2\;1) = (1\;2)$ | $H$ |
+| $(1\;3)$ | $(3\;2) = (2\;3)$ | $\{1, (2\;3)\}$ |
+| $(2\;3)$ | $(1\;3)$ | $\{1, (1\;3)\}$ |
+| $(1\;2\;3)$ | $(2\;3)$ | $\{1, (2\;3)\}$ |
+| $(1\;3\;2)$ | $(3\;1) = (1\;3)$ | $\{1, (1\;3)\}$ |
+
+Only the two elements of $H$ itself conjugate $H$ into $H$. The three subgroups generated by the transpositions are conjugates of each other, and none of them is normal.
+
+*$K$ is normal.* Here are two proofs. First, by index: $\lvert S_3 \rvert = 6$ and $\lvert K \rvert = 3$, so $[S_3 : K] = 6/3 = 2$ by [[lagranges-theorem|Lagrange's theorem]], and a subgroup of index 2 is normal by the proposition above.
+
+Second, by conjugates. By the relabeling rule, a conjugate of a 3-cycle is a 3-cycle. $S_3$ has only two 3-cycles, and both are in $K$. The conjugate of the identity is the identity. So $\rho K \rho^{-1} \subseteq K$ for every $\rho \in S_3$, which is the definition of a normal subgroup. In full, with $\rho\,(1\;2\;3)\,\rho^{-1} = (\rho(1)\;\rho(2)\;\rho(3))$ and $\rho\,(1\;3\;2)\,\rho^{-1} = (\rho(1)\;\rho(3)\;\rho(2))$:
+
+| $\rho$ | $\rho\,(1\;2\;3)\,\rho^{-1}$ | $\rho\,(1\;3\;2)\,\rho^{-1}$ |
+|---|---|---|
+| $1$ | $(1\;2\;3)$ | $(1\;3\;2)$ |
+| $(1\;2)$ | $(2\;1\;3) = (1\;3\;2)$ | $(2\;3\;1) = (1\;2\;3)$ |
+| $(1\;3)$ | $(3\;2\;1) = (1\;3\;2)$ | $(3\;1\;2) = (1\;2\;3)$ |
+| $(2\;3)$ | $(1\;3\;2)$ | $(1\;2\;3)$ |
+| $(1\;2\;3)$ | $(2\;3\;1) = (1\;2\;3)$ | $(2\;1\;3) = (1\;3\;2)$ |
+| $(1\;3\;2)$ | $(3\;1\;2) = (1\;2\;3)$ | $(3\;2\;1) = (1\;3\;2)$ |
+
+Each transposition exchanges the two 3-cycles, and each element of $K$ leaves them alone. The script computes all the conjugates in both tables.
+
+$K$ is the alternating group $A_3$. A 3-cycle is even, since $(x\;y\;z) = (x\;z)(x\;y)$, the identity is even, and a transposition is odd. So $K$ is the set of even permutations of three objects, the kernel of the sign, which gives a third proof that it is normal. Its two cosets are $K$ and the set of transpositions:
+
+$$(1\;2)K = \{(1\;2), \; (1\;2)(1\;2\;3), \; (1\;2)(1\;3\;2)\} = \{(1\;2), \; (2\;3), \; (1\;3)\} = K(1\;2).$$
+
+Here $(1\;2)(1\;2\;3)$ sends $1 \mapsto 2 \mapsto 1$, $2 \mapsto 3 \mapsto 3$ and $3 \mapsto 1 \mapsto 2$, so it is $(2\;3)$. And $(1\;2)(1\;3\;2)$ sends $1 \mapsto 3 \mapsto 3$, $3 \mapsto 2 \mapsto 1$ and $2 \mapsto 1 \mapsto 2$, so it is $(1\;3)$. The right coset $K(1\;2)$ is the same set. It contains $(1\;2)$, so it is not $K$, and $K$ has only two right cosets, which split $S_3$ between them; so $K(1\;2)$ is everything outside $K$. The quotient $S_3/K$ has two elements and the parity table of the section on examples.
+
+**Problem 2.** Let $G = D_6$, the group of the twelve symmetries of the regular hexagon, and $H = \langle r^3 \rangle$. Show that $H$ is normal in $G$. Then (a) find the number of cosets of $H$ in $G$; (b) list the elements of $G/H$, with one representative fixed for each; (c) write out the Cayley table of $G/H$; (d) find the order of every element of $G/H$; (e) decide whether $G/H$ is abelian; (f) decide whether $G/H$ is cyclic. Finally, identify $G/H$ with a known group.
+
+By [[dihedral-groups]],
+
+$$D_6 = \{1, r, r^2, r^3, r^4, r^5, \; s, rs, r^2 s, r^3 s, r^4 s, r^5 s\}, \qquad r^6 = s^2 = 1, \qquad s r^k = r^{-k} s,$$
+
+with $r$ the rotation through 60 degrees. The rotation $r^3$ is the half turn. It has order $6/\gcd(6, 3) = 2$, so $H = \{1, r^3\}$.
+
+*$H$ is normal.* The half turn commutes with every element of $D_6$. It commutes with each rotation, since powers of $r$ commute. It commutes with $s$: $s r^3 = r^{-3} s = r^3 s$, because $r^{-3} = r^3$ when $r^6 = 1$. So it commutes with each reflection $r^a s$ as well: $r^3 \cdot r^a s = r^a \cdot r^3 s = r^a s \cdot r^3$. Hence $g r^3 g^{-1} = r^3 g g^{-1} = r^3$ for every $g \in G$, and $g 1 g^{-1} = 1$. Every conjugate of an element of $H$ is in $H$, so $H$ is normal. In the words of [[subgroups-and-cyclic-groups]], $r^3$ lies in the center of $D_6$.
+
+**(a)** By [[lagranges-theorem|Lagrange's theorem]], $H$ has $[G : H] = \lvert G \rvert / \lvert H \rvert = 12/2 = 6$ cosets.
+
+**(b)** The coset of $g$ is $gH = \{g, \; g r^3\}$. For a rotation, $r^a \cdot r^3 = r^{a+3}$. For a reflection, $r^a s \cdot r^3 = r^a r^{-3} s = r^{a+3} s$, since $r^{-3} = r^3$. With the representatives $1, r, r^2, s, rs, r^2 s$:
+
+| Element of $G/H$ | Representative | The coset as a set |
+|---|---|---|
+| $H$ | $1$ | $1, r^3$ |
+| $rH$ | $r$ | $r, r^4$ |
+| $r^2 H$ | $r^2$ | $r^2, r^5$ |
+| $sH$ | $s$ | $s, r^3 s$ |
+| $rsH$ | $rs$ | $rs, r^4 s$ |
+| $r^2 sH$ | $r^2 s$ | $r^2 s, r^5 s$ |
+
+The six cosets contain each of the twelve elements of $D_6$ exactly once, so they are different and there are no others. The other six elements name the same cosets: $r^{a+3}H = r^a H$ and $r^{a+3}sH = r^a sH$. So exponents of $r$ may be reduced modulo 3 when a coset is named.
+
+**(c)** The product of two cosets is $(aH)(bH) = abH$. By the product rule of [[dihedral-groups]], $(r^a s^i)(r^b s^j) = r^{a + (-1)^i b} s^{i+j}$, so
+
+$$(r^a H)(r^b H) = r^{a+b}H, \qquad (r^a H)(r^b sH) = r^{a+b}sH, \qquad (r^a sH)(r^b H) = r^{a-b}sH, \qquad (r^a sH)(r^b sH) = r^{a-b}H,$$
+
+with the exponent of $r$ reduced modulo 3, by part (b). Three entries in full, each reduced to its fixed representative:
+
+- $(rH)(r^2 H) = r^3 H = H$, since $r^3 \in H$;
+- $(sH)(rH) = srH = r^{-1}sH = r^5 sH = r^2 sH$, by the relation $sr = r^{-1}s$ and then $r^5 s = r^2 s \cdot r^3$;
+- $(rsH)(r^2 sH) = (rs)(r^2 s)H = r \cdot r^{-2} s \cdot sH = r^{-1}H = r^5 H = r^2 H$.
+
+The whole table, with the entry in the row of $aH$ and the column of $bH$ equal to $(aH)(bH)$:
+
+| $\cdot$ | $H$ | $rH$ | $r^2 H$ | $sH$ | $rsH$ | $r^2 sH$ |
+|---|---|---|---|---|---|---|
+| $H$ | $H$ | $rH$ | $r^2 H$ | $sH$ | $rsH$ | $r^2 sH$ |
+| $rH$ | $rH$ | $r^2 H$ | $H$ | $rsH$ | $r^2 sH$ | $sH$ |
+| $r^2 H$ | $r^2 H$ | $H$ | $rH$ | $r^2 sH$ | $sH$ | $rsH$ |
+| $sH$ | $sH$ | $r^2 sH$ | $rsH$ | $H$ | $r^2 H$ | $rH$ |
+| $rsH$ | $rsH$ | $sH$ | $r^2 sH$ | $rH$ | $H$ | $r^2 H$ |
+| $r^2 sH$ | $r^2 sH$ | $rsH$ | $sH$ | $r^2 H$ | $rH$ | $H$ |
+
+The script reads this table from the page and compares all 36 entries with the products computed in $D_6$. Each coset appears once in every row and every column, as it must in the Cayley table of a group ([[basic-properties-of-groups]]).
+
+**(d)** The power $(aH)^k = a^k H$ is the identity $H$ exactly when $a^k \in H$, so the order of $aH$ is the least $k \ge 1$ with $a^k \in H$.
+
+| Element | Powers of the representative | Order |
+|---|---|---|
+| $H$ | $1 \in H$ | 1 |
+| $rH$ | $r \notin H$, $r^2 \notin H$, $r^3 \in H$ | 3 |
+| $r^2 H$ | $r^2 \notin H$, $r^4 \notin H$, $r^6 = 1 \in H$ | 3 |
+| $sH$ | $s \notin H$, $s^2 = 1 \in H$ | 2 |
+| $rsH$ | $rs \notin H$, $(rs)^2 = 1 \in H$ | 2 |
+| $r^2 sH$ | $r^2 s \notin H$, $(r^2 s)^2 = 1 \in H$ | 2 |
+
+So $G/H$ has one element of order 1, three of order 2 and two of order 3. The order of a coset can be smaller than the order of its representative: $r$ has order 6 in $D_6$, while $rH$ has order 3. Each order divides $\lvert G/H \rvert = 6$, as the corollary of Lagrange's theorem requires.
+
+**(e)** $G/H$ is not abelian. From the table,
+
+$$(rH)(sH) = rsH, \qquad (sH)(rH) = r^2 sH,$$
+
+and these are different cosets, $\{rs, r^4 s\}$ and $\{r^2 s, r^5 s\}$. The table is not symmetric about its diagonal.
+
+**(f)** $G/H$ is not cyclic. A cyclic group of order 6 has an element of order 6, and by part (d) the orders in $G/H$ are 1, 2 and 3 only. Part (e) gives a second reason: every cyclic group is abelian ([[subgroups-and-cyclic-groups]]).
+
+*Which group $G/H$ is.* $G/H$ is isomorphic to $D_3$, the group of the triangle. To keep the two groups apart, write $\bar r$ and $\bar s$ for the generators of $D_3$, so that $\bar r^3 = \bar s^2 = 1$ and $\bar s \bar r^k = \bar r^{-k} \bar s$. Define
+
+$$F: D_6 \to D_3, \qquad F(r^a s^i) = \bar r^a \bar s^i \qquad (i \in \{0, 1\}).$$
+
+This is a function: $r^a$ depends only on $a$ modulo 6, and then $\bar r^a$ depends only on $a$ modulo 3, and 3 divides 6. It is a homomorphism, because the product rule has the same form in both groups:
+
+$$F\big((r^a s^i)(r^b s^j)\big) = F\big(r^{a + (-1)^i b} s^{i+j}\big) = \bar r^{a + (-1)^i b} \bar s^{i+j} = (\bar r^a \bar s^i)(\bar r^b \bar s^j) = F(r^a s^i)\,F(r^b s^j).$$
+
+It is onto, since every element of $D_3$ is $\bar r^a \bar s^i$ for some $a \in \{0, 1, 2\}$ and $i \in \{0, 1\}$. And $F(r^a s^i) = F(r^b s^j)$ exactly when $i = j$ and $a \equiv b \pmod 3$, because the six elements $\bar r^a \bar s^i$ of $D_3$ are different. Modulo 6 that leaves $b = a$ or $b = a + 3$, so $F(g) = F(g')$ exactly when $g' \in \{g, g r^3\} = gH$, by part (b). By the coset test, that is the condition $gH = g'H$.
+
+So the rule $\varphi(gH) = F(g)$ defines a function from $G/H$ to $D_3$, and it is one-to-one. It is onto because $F$ is. It is a homomorphism: $\varphi\big((gH)(g'H)\big) = \varphi(gg'H) = F(gg') = F(g)F(g') = \varphi(gH)\,\varphi(g'H)$. Hence
+
+$$\varphi: D_6/\langle r^3 \rangle \to D_3, \qquad \varphi(r^a s^i H) = \bar r^a \bar s^i,$$
+
+is an isomorphism. It sends the fixed representatives $1, r, r^2, s, rs, r^2 s$ to the elements of $D_3$ with the same names, and the table of part (c) is the Cayley table of $D_3$. The script checks $\varphi$ on all 36 pairs of cosets. Parts (d) to (f) agree with what is known of $D_3$: three reflections of order 2, two rotations of order 3, and $rs \neq sr$.
+
+The map has a geometric meaning. A symmetry of the hexagon acts on the vertex labels in $\mathbb{Z}_6$ by $x \mapsto \pm x + k$, and $F$ reads the same formula modulo 3. Two opposite vertices $x$ and $x + 3$ have the same label modulo 3, so $F(g)$ records how $g$ moves the three diagonals that join opposite vertices. The half turn exchanges the two ends of each diagonal and so moves no diagonal, which is why it is the element that $F$ forgets. The argument for $\varphi$ is a special case of the [[first-isomorphism-theorem-for-groups|first isomorphism theorem]] of the next article, which gives $G/\ker F \cong F(G)$ for every homomorphism $F$.
 
 ## Where it leads
 
