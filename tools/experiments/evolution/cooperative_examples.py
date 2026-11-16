@@ -275,6 +275,24 @@ def reference_pass():
     five = 1 - (1 - (1 / m) ** 4) ** N
     assert abs((1 / m) ** 4 - 1e-4) < 1e-18 and round(100 * five, 1) == 0.5
     print(f"  random grouping: P_1 = {p1:.4f}, P_2 = {p2:.4f}, five together at least once {five:.4%}")
+    # the same with groups of exactly s = n / m variables: a pair shares a group with
+    # probability (s - 1) / (n - 1), five variables with the product of (s - k) / (n - k)
+    from fractions import Fraction
+    nv, sv = 1000, 100
+    pe = Fraction(sv - 1, nv - 1)
+    e1 = 1 - (1 - pe) ** N
+    e2 = e1 - N * pe * (1 - pe) ** (N - 1)
+    p5 = Fraction(1)
+    for k in range(1, 5):
+        p5 *= Fraction(sv - k, nv - k)
+    e5 = 1 - (1 - p5) ** N
+    assert round(float(pe), 4) == 0.0991 and round(float(e1), 4) == 0.9946 and round(float(e2), 4) == 0.9648
+    assert round(float(p5) * 1e5, 1) == 9.1 and round(100 * float(e5), 2) == 0.46
+    rng = np.random.default_rng(0)      # Monte Carlo of the pair probability with equal groups
+    hits = sum(1 for _ in range(200000) if (lambda perm: perm[0] // sv == perm[1] // sv)(rng.choice(nv, 2, replace=False)))
+    assert abs(hits / 200000 - float(pe)) < 0.003
+    print(f"  equal groups of {sv}: pair {float(pe):.4f}, P_1 = {float(e1):.4f}, P_2 = {float(e2):.4f}, "
+          f"five together {float(p5):.2e} per cycle, {float(e5):.2%} in {N} cycles")
     # differential grouping: a scan of a list of r variables costs 2r evaluations
     n = 1000
     grouped = 2 * sum(range(50, 1001, 50))
@@ -290,6 +308,21 @@ def reference_pass():
     # the test on the article's two functions, delta = 1
     fa = lambda a, b: a * a + a * b + b * b
     assert fa(1, 0) - fa(0, 0) == 1 and fa(1, 1) - fa(0, 1) == 2
+    # the converse fails: f = x_i^2 x_j^2 on [-L, L]; moving x_i from -L to L changes f by 0
+    # at every x_j, yet f is not g(x_i) + h(x_j) (its mixed second difference is not 0)
+    fc = lambda a, b: a * a * b * b
+    for L in (1.0, 5.0, 100.0):
+        for xj in (-L, -0.3 * L, 0.0, 0.7 * L, L):
+            assert fc(L, xj) - fc(-L, xj) == 0
+    assert fc(1, 1) - fc(0, 1) - fc(1, 0) + fc(0, 0) != 0
+    # a chain: x_1 and x_3 in Rosenbrock's function are not detected against each other
+    ros = lambda x: sum(100 * (x[i + 1] - x[i] ** 2) ** 2 + (1 - x[i]) ** 2 for i in range(len(x) - 1))
+    d_a = ros([1.0, -1.0, -1.0, -1.0]) - ros([-2.0, -1.0, -1.0, -1.0])
+    d_b = ros([1.0, -1.0, 1.5, -1.0]) - ros([-2.0, -1.0, 1.5, -1.0])
+    d_c = ros([1.0, 0.5, -1.0, -1.0]) - ros([-2.0, 0.5, -1.0, -1.0])
+    assert abs(d_a - d_b) < 1e-9 and abs(d_a - d_c) > 1e-3
+    print("  differential grouping: x^2 y^2 gives equal changes (not detected); Rosenbrock x_1 against "
+          "x_3 not detected, x_1 against x_2 detected")
     fb = lambda a, b: a * a + b * b
     assert fb(1, 0) - fb(0, 0) == 1 and fb(1, 1) - fb(0, 1) == 1
 

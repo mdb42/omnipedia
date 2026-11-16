@@ -13,7 +13,7 @@ Two ideas share this topic because both change what a population is. **Parallel 
 The topic runs in five steps.
 
 1. Parallel evaluation: a master farms out fitness evaluations to workers without changing the algorithm at all.
-2. Islands: dividing the population changes the algorithm's behavior, often for the better. The islands explore different regions before migration mixes their discoveries.
+2. Islands: dividing the population changes the algorithm's behavior, often for the better, probably because the islands explore different regions before migration mixes their discoveries.
 3. Competition: solutions are scored against opponents that are themselves improving, as when sorting networks were evolved against populations of hard test cases, or game strategies against each other.
 4. Cooperation: a problem is split into parts, each evolved by its own population and scored by how well it works with the others.
 5. Measuring progress: when fitness is relative, a population can run hard and stay in place, cycle through strategies without improving, or lose the gradient entirely. Biology calls the first situation the Red Queen effect, after the Red Queen's race in *Through the Looking-Glass*, and measuring real progress under those conditions takes its own methods.
@@ -25,7 +25,7 @@ Both forms of coevolution can find solutions that a fixed fitness function would
 ### Parallel evolution
 
 - [[master-slave-parallel-evaluation|Master-slave parallel evaluation]]: farming the evaluations out to workers speeds an evolutionary algorithm up without changing it. In Cantú-Paz's model the time per generation is lowest at a processor count equal to the square root of the population size times the ratio of evaluation to communication time. The best speedup is half that count, and workers beyond it slow the algorithm down, because each one adds more communication than it saves evaluation. Parallel implementation against parallel model, synchronous and asynchronous schemes, Cantú-Paz's model of the optimal number of workers and Amdahl's law, checked on a multi-core desktop, and the cost of uneven evaluation times.
-- [[island-model-genetic-algorithms|Island model genetic algorithms]]: dividing a population, so that each individual competes with fewer others, lets the parts settle on different partial solutions, and migration lets crossover combine them. In the article's experiment that found the optimum of Rastrigin's function far more often than one population of the same total size did. Migration rate, interval and topology, takeover time predicted from a topology's diameter, the early experiments, cellular evolutionary algorithms, and a comparison with one population on two test functions.
+- [[island-model-genetic-algorithms|Island model genetic algorithms]]: dividing a population, so that each individual competes with fewer others, changes the search. In the article's experiment, eight islands of 30 that exchanged migrants found the optimum of Rastrigin's function far more often than one population of 240. The article's explanation, which the experiment supports but does not test directly, is that the islands settle on different partial solutions and migration brings them together for crossover to combine. Migration rate, interval and topology, takeover time predicted from a topology's diameter, the early experiments, cellular evolutionary algorithms, and a comparison with one population on two test functions.
 
 ### Coevolution
 

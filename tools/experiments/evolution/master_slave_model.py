@@ -160,7 +160,8 @@ def reference_pass():
         P = frac * pstar
         eff = n * tf / (P * tp(P, n, tf, tc))
         assert abs(eff - want) < 1e-12 and abs(eff - 1 / (1 + frac ** 2)) < 1e-12
-    assert round(1 / 1.01, 2) == 0.99
+    eff10 = n * tf / (0.1 * pstar * tp(0.1 * pstar, n, tf, tc))    # from the model, not the formula
+    assert round(eff10, 2) == 0.99 and round(100 * eff10) == 99
     print(f"  efficiency at P*/10, P*/2, P*: {1 / 1.01:.4f}, 0.8, 0.5")
     # a tenfold cheaper evaluation: P* and the best speedup fall by sqrt(10)
     for t, p_want, s_want in ((2.0, 57, 28), (0.2, 18, 9)):

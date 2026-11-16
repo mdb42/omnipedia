@@ -40,7 +40,7 @@ A small network shows how the operations work. The network below sorts four inpu
 
 {{figure: sorting-networks.svg | Left: a four-input sorting network traced on the input 3, 1, 4, 2; numbers in orange mark the comparators that swapped their values, and notice that the output on the right is sorted. Right: a 19-comparator network for eight inputs, the size of the smallest known, drawn so that comparators that touch disjoint wires share a column; it needs six such parallel steps.}}
 
-A network can be checked exactly, because of the **0-1 principle**: a comparator network sorts every input if and only if it sorts all $2^{n}$ sequences of zeros and ones. For 16 inputs that is 65,536 sequences rather than $16!$, about $2 \times 10^{13}$, permutations.
+A network can be checked exactly, because of the **0-1 principle**: a comparator network sorts every input if and only if it sorts all $2^{n}$ sequences of zeros and ones (Knuth, 1998, §5.3.4). For 16 inputs that is 65,536 sequences rather than $16!$, about $2 \times 10^{13}$, permutations.
 
 Here is the idea in one sentence: a failure on real numbers can always be turned into a failure on zeros and ones by thresholding.
 
@@ -242,6 +242,7 @@ Every system here set individuals against each other. In the other main form, [[
 - Axelrod, R. (1997). *The Complexity of Cooperation: Agent-Based Models of Competition and Collaboration*, chapter 1. Princeton University Press. (Adapted from Axelrod, R. (1987). The evolution of strategies in the iterated prisoner's dilemma. In L. Davis (ed.), *Genetic Algorithms and Simulated Annealing*, 32–41. Pitman.)
 - Eiben, A. E., and Smith, J. E. (2015). *Introduction to Evolutionary Computing*, 2nd ed., chapter 15. Springer.
 - Hillis, W. D. (1990). Co-evolving parasites improve simulated evolution as an optimization procedure. *Physica D: Nonlinear Phenomena*, 42(1–3), 228–234.
+- Knuth, D. E. (1998). *The Art of Computer Programming*, vol. 3, *Sorting and Searching*, 2nd ed., §5.3.4. Addison-Wesley.
 - Pollack, J. B., and Blair, A. D. (1998). Co-evolution in the successful learning of backgammon strategy. *Machine Learning*, 32(3), 225–240.
 - Rosin, C. D., and Belew, R. K. (1995). Methods for competitive co-evolution: Finding opponents worth beating. In L. J. Eshelman (ed.), *Proceedings of the Sixth International Conference on Genetic Algorithms*, 373–381. Morgan Kaufmann.
 - Rosin, C. D., and Belew, R. K. (1997). New methods for competitive coevolution. *Evolutionary Computation*, 5(1), 1–29.

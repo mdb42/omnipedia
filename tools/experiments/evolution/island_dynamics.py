@@ -36,7 +36,12 @@ migration events that improved the receiving island's best directly. As a contro
 same phase binning applied to isolated islands (no migration; the phases are only labels).
 Median [Q1, Q3] over 30 seeds. Also seed 0's per-island best values for the figure.
 
+Reference pass (Nov 2026). The takeover rule "diameter x tau + fill time" out of sample: every
+topology at tau = 2, 3, 10, 20 (30 seeds, median and quartiles; nothing written to data/),
+and hand checks with asserts, which read part 2's medians from data/island_takeover.json.
+
 Run: python tools/experiments/evolution/island_dynamics.py  (about two minutes, all cores)
+     python tools/experiments/evolution/island_dynamics.py --reference  (the reference pass only)
 """
 import json
 import os
@@ -297,6 +302,51 @@ def graph_diameter(nodes, neighbours):
     return worst
 
 
+def takeover_rule(name, tau):
+    """The article's approximate rule: diameter x tau, plus the recursion's fill time for the
+    number of copies the farthest island receives when the best individual first reaches it."""
+    src = TOPOLOGIES[name]
+    out = [[i for i in range(M) if j in src[i]] for j in range(M)]
+    dist = {0: 0}
+    dq = deque([0])
+    while dq:
+        u = dq.popleft()
+        for v in out[u]:
+            if v not in dist:
+                dist[v] = dist[u] + 1
+                dq.append(v)
+    d = max(dist.values())
+    copies = min(sum(1 for j in src[i] if dist[j] == d - 1) for i in range(M) if dist[i] == d)
+    return d * tau + fill_time(32, copies)
+
+
+EXTRA_TAUS = (2, 3, 10, 20)
+
+
+def takeover_extra(pool):
+    """The rule out of sample: every topology at tau = 2, 3, 10, 20 (30 seeds, median and
+    quartiles of the takeover time). Nothing is written to data/."""
+    print("Reference pass, takeover rule out of sample: 256 individuals, 8 islands of 32, 30 seeds")
+    worst, meds = 0.0, {}
+    for tau in EXTRA_TAUS:
+        for name in TOPOLOGIES:
+            curves = pool.map(takeover_curve, [("island", (name, tau), s) for s in im.SEEDS])
+            t = np.array([len(c) - 1 for c in curves])
+            q1, med, q3 = np.percentile(t, [25, 50, 75])
+            pred = takeover_rule(name, tau)
+            worst = max(worst, abs(med - pred))
+            meds[(name, tau)] = (float(med), pred)
+            print(f"  tau = {tau:2d}  {name:20s} median {med:6.1f}  [{q1:.2f}, {q3:.2f}]   rule {pred}")
+    assert worst <= 1, worst
+    assert sum(1 for m, p in meds.values() if m == p) == 14 and len(meds) == 20
+    assert meds[("fully connected", 10)] == (16.0, 15) and meds[("fully connected", 20)] == (26.0, 25)
+    assert meds[("fully connected", 2)] == (6.0, 7)
+    assert meds[("2 x 4 torus", 3)] == (12.0, 13) and meds[("hypercube", 3)] == (12.0, 13)
+    assert meds[("unidirectional ring", 2)] == (18.5, 19)
+    print(f"  largest difference between a median and the rule: {worst:g} generations")
+    print()
+
+
 def reference_pass():
     import math
     print('\n== Reference pass (Nov 2026)')
@@ -316,8 +366,11 @@ def reference_pass():
     # that already holds it), and diameter * tau + fill time against the measured medians
     out = {name: [[i for i in range(M) if j in src[i]] for j in range(M)]
            for name, src in TOPOLOGIES.items()}
-    measured = {"unidirectional ring": 40, "bidirectional ring": 24, "2 x 4 torus": 19,
-                "hypercube": 19, "fully connected": 10}
+    # the measured medians come from part 2's output, data/island_takeover.json
+    taken = json.loads((DATA / "island_takeover.json").read_text())
+    label = lambda name: "ring, tau = 5" if name == "unidirectional ring" else f"{name}, tau = 5"
+    measured = {name: float(np.median(taken[label(name)]["times"])) for name in TOPOLOGIES}
+    assert all(len(taken[label(name)]["times"]) == 30 for name in TOPOLOGIES)
     for name, src in TOPOLOGIES.items():
         dist = {0: 0}
         dq = deque([0])
@@ -331,10 +384,11 @@ def reference_pass():
         assert d == diameter(src)
         far = [i for i in range(M) if dist[i] == d]
         copies = min(sum(1 for j in src[i] if dist[j] == d - 1) for i in far)
-        pred = d * 5 + fill_time(32, copies)
-        assert pred == measured[name], (name, pred)
+        pred = takeover_rule(name, 5)
+        assert pred == d * 5 + fill_time(32, copies)
+        assert pred == measured[name], (name, pred, measured[name])
         print(f"  {name:20s} diameter {d}, copies at the farthest island {copies}, "
-              f"predicted takeover {pred} (measured median {measured[name]})")
+              f"predicted takeover {pred} (measured median {measured[name]:g})")
     # diameters: k x k torus 2 floor(k/2); hypercube of 2^d islands d
     for k in range(2, 8):
         nodes = [(r, c) for r in range(k) for c in range(k)]
@@ -350,13 +404,16 @@ def reference_pass():
 
 def main():
     import sys
-    if "--reference" in sys.argv:        # the hand checks only, without the experiments
+    if "--reference" in sys.argv:        # the hand checks and the short takeover runs only
+        with Pool(os.cpu_count()) as pool:
+            takeover_extra(pool)
         reference_pass()
         return
     part1()
     with Pool(os.cpu_count()) as pool:
         part2(pool)
         part3_4(pool)
+        takeover_extra(pool)
     reference_pass()
 
 

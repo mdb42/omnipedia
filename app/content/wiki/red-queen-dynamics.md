@@ -45,17 +45,17 @@ is constant along every solution. By the chain rule its time derivative is $(\de
 
 $$(\delta - \gamma/x)\,x(\alpha - \beta y) + (\beta - \alpha/y)\,y(\delta x - \gamma) = (\delta x - \gamma)(\alpha - \beta y) - (\alpha - \beta y)(\delta x - \gamma) = 0.$$
 
-**Closed orbits.** A solution therefore stays on one level curve of $V$, and the level curves are closed. $V$ is a sum of a function of $x$ and a function of $y$. The first, $\delta x - \gamma \ln x$, has second derivative $\gamma/x^2 > 0$, so it is convex. It is smallest at $x^*$, where its derivative $\delta - \gamma/x$ is zero, and it grows without bound as $x$ approaches 0 or infinity. The second, $\beta y - \alpha \ln y$, has second derivative $\alpha/y^2 > 0$, is smallest at $y^*$, where its derivative $\beta - \alpha/y$ is zero, and grows without bound as $y$ approaches 0 or infinity. So $V$ is convex with a single minimum at the equilibrium. The region where $V$ is at most a given level above the minimum is then bounded and convex, and its boundary, the level curve, is a closed curve around the equilibrium. No point of such a curve is an equilibrium, so the solution never stops and travels around the whole curve. Each starting point stays on its own cycle forever, spiraling neither into the equilibrium nor out to extinction. The equilibrium is **neutrally stable**.
+**Closed orbits.** A solution therefore stays on one level curve of $V$, and the level curves are closed. $V$ is a sum of a function of $x$ and a function of $y$. The first, $\delta x - \gamma \ln x$, has second derivative $\gamma/x^2 > 0$, so it is convex. It is smallest at $x^*$, where its derivative $\delta - \gamma/x$ is zero, and it grows without bound as $x$ approaches 0 or infinity. The second, $\beta y - \alpha \ln y$, has second derivative $\alpha/y^2 > 0$, is smallest at $y^*$, where its derivative $\beta - \alpha/y$ is zero, and grows without bound as $y$ approaches 0 or infinity. So $V$ is convex with a single minimum at the equilibrium. The region where $V$ is at most a given level above the minimum is then bounded and convex, and its boundary, the level curve, is a closed curve around the equilibrium. No point of such a curve is an equilibrium, so the velocity is never zero on it. On this closed and bounded curve the speed therefore has a positive minimum, and the direction of motion along the curve cannot reverse without passing through zero. The solution goes around the curve at no less than that speed and returns to its starting point in finite time: it is periodic. Each starting point stays on its own cycle forever, spiraling neither into the equilibrium nor out to extinction. The equilibrium is **neutrally stable**.
 
 **Small cycles.** Write $u = x - x^*$ and $v = y - y^*$ and keep only first-order terms. Since $\alpha - \beta y = -\beta v$ and $\delta x - \gamma = \delta u$, the equations become
 
 $$\frac{du}{dt} = -\beta x^* v = -\frac{\beta\gamma}{\delta}\, v, \qquad \frac{dv}{dt} = \delta y^* u = \frac{\alpha\delta}{\beta}\, u.$$
 
-Differentiating the first and substituting the second gives $d^2u/dt^2 = -\alpha\gamma\, u$, the equation of an oscillation with angular frequency $\sqrt{\alpha\gamma}$. Small cycles therefore have period $2\pi/\sqrt{\alpha\gamma}$. With $u = \cos(\sqrt{\alpha\gamma}\, t)$, the second equation gives $v$ proportional to $\sin(\sqrt{\alpha\gamma}\, t)$, which peaks a quarter period after $u$ does.
+Differentiating the first and substituting the second gives $d^2u/dt^2 = -\alpha\gamma\, u$, the equation of an oscillation with angular frequency $\sqrt{\alpha\gamma}$. Small cycles therefore have period $2\pi/\sqrt{\alpha\gamma}$. With $u = \cos(\sqrt{\alpha\gamma}\, t)$, the first equation gives $v = (\delta\sqrt{\alpha\gamma}/(\beta\gamma)) \sin(\sqrt{\alpha\gamma}\, t)$, which peaks a quarter period after $u$ does: the predators lag the prey.
 
 The script checks this numerically. It integrates the equations with the fourth-order Runge-Kutta method (step 0.001, 50 time units) for $\alpha = 1$, $\beta = 0.1$, $\gamma = 1.5$ and $\delta = 0.075$. The equilibrium is $(20, 10)$, and the small-oscillation period is $2\pi/\sqrt{1.5} = 5.130$.
 
-**Example (a small orbit and a large one).** Start one orbit at $(19, 10)$, just beside the equilibrium, and another at $(10, 5)$, far from it. The near one has the period closer to 5.130. The linear prediction holds only for small cycles, and the measured period from $(19, 10)$ is 5.132. From $(10, 5)$ it is 5.480, because large cycles are slower.
+**Example (a small orbit and a large one).** The table follows orbits from four starting points. The period from $(19, 10)$, beside the equilibrium, is 5.132, close to the linear prediction; from $(10, 5)$ it is 5.480, because large cycles are slower.
 
 | Start $(x_0, y_0)$ | Prey range | Predator range | Period | Prey peak to predator peak |
 |---|---|---|---|---|
@@ -66,13 +66,19 @@ The script checks this numerically. It integrates the equations with the fourth-
 
 {{figure: lotka-volterra.svg | Left: three orbits of the system, from the starting points (10, 5), (15, 8) and (19, 10), each a closed loop around the equilibrium at (20, 10); notice that the farther the start from the equilibrium, the larger the loop. Right: the two populations over time from (10, 5). Prey rise while predators are scarce, predators rise on the abundant prey, prey crash, and predators follow them down, each predator peak about 0.9 time units after a prey peak.}}
 
-Each orbit keeps the size its starting point gave it, so the amplitude is set by the initial condition and never decays. $V$ drifted by at most $3.4 \times 10^{-14}$ of its value. Predator peaks follow prey peaks, and close to the equilibrium the lag approaches a quarter period ($5.130/4 \approx 1.28$).
+$V$ drifted by at most $3.4 \times 10^{-14}$ of its value. The lag in the last column rises toward the quarter period, $5.130/4 \approx 1.28$, as the orbits shrink.
 
 **Only an analogy.** The model describes the **numbers** of two species, with no heredity, variation or selection on traits. The populations of a coevolutionary algorithm have fixed sizes, and what changes is which strategies they contain. The neutral cycles are also fragile: adding prey self-limitation, for instance, makes the equilibrium attract the orbits. To see it, replace the prey's growth term $\alpha x$ by $\alpha x(1 - x/K)$ for a capacity $K > \gamma/\delta$. The equilibrium moves to $x^* = \gamma/\delta$, $y^* = (\alpha/\beta)(1 - x^*/K)$. Take $V = \delta(x - x^* \ln x) + \beta(y - y^* \ln y)$, which for the original equations is the $V$ above. The prey equation is now $dx/dt = x\,[-(\alpha/K)(x - x^*) - \beta(y - y^*)]$ and the predator equation is $dy/dt = y\,\delta(x - x^*)$. The chain rule gives $dV/dt = \delta(1 - x^*/x)\,dx/dt + \beta(1 - y^*/y)\,dy/dt$, so
 
 $$\frac{dV}{dt} = \delta(x - x^*)\left[-\frac{\alpha}{K}(x - x^*) - \beta(y - y^*)\right] + \beta(y - y^*)\,\delta(x - x^*) = -\frac{\alpha\delta}{K}(x - x^*)^2.$$
 
-$V$ no longer stays constant. It falls whenever $x \ne x^*$, and a solution cannot remain on the line $x = x^*$ away from the equilibrium, because there $dx/dt = -\beta x^*(y - y^*) \ne 0$. So the orbits approach the equilibrium (Hofbauer and Sigmund, 1998, treat the model with self-limitation). With $K = 100$ and the constants above, the script's orbit from $(10, 5)$ ends within 0.001 of the new equilibrium $(20, 8)$ after 200 time units. What the analogy does capture is the coupling. Each population's growth depends on the other's state, and the delay between them produces oscillation rather than convergence.
+$V$ no longer stays constant: it never increases, and it falls whenever $x \ne x^*$. That alone does not prove convergence, since $V$ could level off above its minimum. Two more facts finish the argument.
+
+First, the convexity argument above applies to the new $V$, with $y^*$ at its new value, so each set where $V$ is at most a given value is a closed bounded region inside the positive quadrant. A solution starts in one such region and, since $V$ never increases, never leaves it. So it stays bounded and away from extinction.
+
+Second, LaSalle's invariance principle says that a solution trapped in such a region approaches the largest set of whole solutions on which $dV/dt = 0$ (Khalil, 2002, §4.2). Here that set lies on the line $x = x^*$. A solution cannot stay on that line except at the equilibrium, because there $dx/dt = -\beta x^*(y - y^*)$, which is not zero for $y \ne y^*$.
+
+So every solution with both species present approaches the equilibrium. With $K = 100$ and the constants above, the script's orbit from $(10, 5)$ ends within 0.001 of the new equilibrium $(20, 8)$ after 200 time units. What the analogy does capture is the coupling. Each population's growth depends on the other's state, and the delay between them produces oscillation rather than convergence.
 
 A precise mathematical relative exists. Hofbauer and Sigmund (1998) show that the replicator equation, the standard model of frequency-dependent selection among $n$ strategies, is equivalent to a Lotka-Volterra system with $n - 1$ species. For rock-paper-scissors the continuous-time replicator equation also has a neutrally stable equilibrium surrounded by closed orbits. Its discrete-time version, which corresponds to fitness-proportional selection in a generational algorithm, spirals away from the equilibrium (Ficici, 2004, §3.5).
 
@@ -118,7 +124,7 @@ Each game was run for 300 generations with 30 seeds. Results are medians with in
 - **Rock-paper-scissors.** An individual is a mixed strategy $p = (p_R, p_P, p_S)$, a probability for each move. The payoff to $p$ against $q$ is the expected score $p^\top A q$, where $A$ gives 1 for a win, $-1$ for a loss and 0 for a draw. Negative probabilities after mutation are set to zero and the vector is renormalized.
 - **Arms race.** A transitive control, a one-dimensional numbers game. An individual is a real number $x$, and $x$ beats $y$ whenever $x > y$ (payoff 1 for a win, $-1$ for a loss, 0 for a tie).
 
-**Example (mean fitness is always zero).** The population's mean fitness is exactly zero in every generation of both games, whatever the run does. The payoffs are antisymmetric, $u(q, p) = -u(p, q)$, where $u(p, q)$ is the payoff to $p$ against $q$. The mean fitness is $\frac{1}{N^2}\sum_i \sum_j u(p_i, p_j)$. Every term $u(p_i, p_j)$ is canceled by its partner $u(p_j, p_i)$, and the diagonal terms $u(p_i, p_i)$ are zero. Whatever the population does, the average individual breaks even.
+**Example (mean fitness is always zero).** The population's mean fitness is exactly zero in every generation of both games, whatever the run does. The payoffs are antisymmetric, $u(q, p) = -u(p, q)$, where $u(p, q)$ is the payoff to $p$ against $q$. The mean fitness is $\frac{1}{N^2}\sum_i \sum_j u(p_i, p_j)$. Every term $u(p_i, p_j)$ is canceled by its partner $u(p_j, p_i)$, and the diagonal terms $u(p_i, p_i)$ are zero.
 
 The best individual's fitness is what an experimenter would plot, and it says almost nothing. In the arms race it is 0.980 in every generation: the champion beats all 49 others and ties itself. In rock-paper-scissors it averages 0.078 [0.071, 0.085] over generations 100 to 199 and 0.073 [0.069, 0.078] over generations 200 to 299.
 
@@ -177,7 +183,7 @@ The CIAO matrix for rock-paper-scissors, seed 0, every fourth generation from 24
 | 264 | 0.23 | −0.09 | −0.12 | −0.03 | 0.11 | 0.13 | 0 | |
 | 268 | −0.15 | 0.18 | 0.08 | −0.07 | −0.19 | 0.07 | 0.16 | 0 |
 
-Each champion beats the champions of the last few generations and loses to some older ones. The bands of positive and negative entries run roughly parallel to the diagonal. The champion of generation 260 plays rock 47% and paper 48% of the time. It beats the rock-heavy champion of generation 240 (72% rock) by 0.22 per game, and loses by 0.19 to the champion of generation 244, which plays mostly paper and scissors.
+Each champion beats the champions of the last few generations and loses to some older ones. The bands of positive and negative entries run roughly parallel to the diagonal. The champion of generation 260 plays rock 47% and paper 48% of the time. It beats the rock-heavy champion of generation 240 (72% rock), and loses to the champion of generation 244, which plays mostly paper and scissors.
 
 The same run, averaged over generations 100 to 299, shows the pattern by lag. The score against the champion $k$ generations back is:
 
@@ -200,13 +206,13 @@ Three patterns are worth knowing.
 
 ### Master tournaments
 
-A CIAO plot must be read by eye. Can its information be reduced to one number per generation? Floreano and Nolfi (1997) used a **master tournament**: each generation's best individual is tested against the best competitors of all generations, and its average score is its master fitness. The method identifies something the fitness record cannot: the generation that produced the best individuals. In a coevolutionary run that need not be the last.
+A CIAO plot must be read by eye. Can its information be reduced to one number per generation? Yes: Floreano and Nolfi (1997) used a **master tournament**: each generation's best individual is tested against the best competitors of all generations, and its average score is its master fitness. The method identifies something the fitness record cannot: the generation that produced the best individuals. In a coevolutionary run that need not be the last.
 
 **Example (master fitness in a perfect arms race).** Suppose every champion beats all earlier champions and loses to all later ones, over $G = 300$ generations. Then the last champion's master fitness is higher than the first's by $598/300 = 1.993$. To see this, count the games. The champion of generation $g$ (counting from 0) wins $g$ games, ties itself, and loses $G - 1 - g$. Its master fitness is
 
 $$\frac{g - (G - 1 - g)}{G} = \frac{2g - G + 1}{G},$$
 
-which rises in a straight line from $-299/300 = -0.997$ for the first champion to $+0.997$ for the last. The difference is $598/300 = 1.993$. The bound of 2 is out of reach only because each champion ties itself.
+which rises in a straight line from $-299/300 = -0.997$ for the first champion to $+0.997$ for the last. The bound of 2 is out of reach only because each champion ties itself.
 
 The experiment agrees. The master fitness of the final champion minus that of the first is 1.993 [1.993, 1.993] in the arms race. In rock-paper-scissors it is 0.002 [−0.007, 0.019], and every champion's master fitness stays within a few hundredths of zero.
 
@@ -244,7 +250,7 @@ A small outcome matrix of our own shows what the change of view does. Four learn
 | L3 | 0 | 0 | 0 | 1 | 1 | 2 | none |
 | L4 | 1 | 0 | 1 | 0 | 1 | 3 | L2 |
 
-**Example (totals against dominance).** A selection scheme that keeps the two learners with the highest totals keeps L2 and one of L1 or L4, while Pareto coevolution keeps L2 and L3. Summing the rows ranks L2 first and L3 last, so the top half by total is L2 and one of L1 or L4, and L3 is discarded. Compared test by test, L2 passes everything L1 and L4 pass and one more test each, so it dominates both. But nothing dominates L3, which is the only learner to pass T4. Pareto coevolution keeps $\{L2, L3\}$: the best all-round learner and the one with a skill no other learner has.
+**Example (totals against dominance).** A selection scheme that keeps the two learners with the highest totals keeps L2 and one of L1 or L4, while Pareto coevolution keeps L2 and L3. Summing the rows ranks L2 first and L3 last. Compared test by test, L2 passes everything L1 and L4 pass and one more test each, so it dominates both. But nothing dominates L3, which is the only learner to pass T4. Pareto coevolution keeps $\{L2, L3\}$: the best all-round learner and the one with a skill no other learner has.
 
 On the test side, T5 is passed by everyone and so distinguishes no pair of learners. T2 and T3 each distinguish 4 of the 6 pairs, and T1 and T4 3 each. A test like T5, however easy to pass, carries no information for selection. Hillis made the same observation about random test cases that every network sorted (see [[competitive-coevolution|competitive coevolution]]).
 
@@ -277,6 +283,7 @@ Throughout this topic, the variation operators were fixed in advance, and only t
 - Ficici, S. G., and Pollack, J. B. (2001). Pareto optimality in coevolutionary learning. In *Advances in Artificial Life: Sixth European Conference on Artificial Life (ECAL 2001)*, Lecture Notes in Computer Science 2159, 316–325. Springer.
 - Floreano, D., and Nolfi, S. (1997). God save the red queen! Competition in co-evolutionary robotics. In J. R. Koza et al. (eds.), *Genetic Programming 1997: Proceedings of the Second Annual Conference*, 398–406. Morgan Kaufmann.
 - Hofbauer, J., and Sigmund, K. (1998). *Evolutionary Games and Population Dynamics*. Cambridge University Press.
+- Khalil, H. K. (2002). *Nonlinear Systems*, 3rd ed., §4.2. Prentice Hall.
 - Lotka, A. J. (1925). *Elements of Physical Biology*. Williams and Wilkins.
 - Pollack, J. B., and Blair, A. D. (1998). Co-evolution in the successful learning of backgammon strategy. *Machine Learning*, 32(3), 225–240.
 - Popovici, E., Bucci, A., Wiegand, R. P., and de Jong, E. D. (2012). Coevolutionary principles. In G. Rozenberg, T. Bäck, and J. N. Kok (eds.), *Handbook of Natural Computing*, 987–1033. Springer.
