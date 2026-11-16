@@ -23,10 +23,10 @@ The course treated crawling briefly, as the stage that feeds the indexing and ra
 
 1. **What a crawler does.** The crawl loop, and the two duties every crawler has: to survive the web and to be polite to it.
 2. **How a crawler is built.** The modules a URL passes through, the frontier that orders the crawl, the test that spots copies, and the schedule for revisiting pages.
-3. **The web beyond the crawl.** What links cannot reach, how a crawl is spread over many machines, and the link analysis that a crawl makes possible.
+3. **The web beyond the crawl.** What links cannot reach, how a crawl is spread over many machines, and the two classical methods of link analysis that a crawl makes possible.
 4. **In practice.** The case most people meet: a small, polite program that watches a few specific pages for changes.
 
-Two small examples recur. A six-page toy web, with a university, a library and an endless calendar, shows the crawl loop and its traps. A crawl of this site's own pages, run on a local copy, shows the same steps on real HTML. PageRank has a five-page web of its own, small enough to solve by hand.
+Two small examples recur. A six-page toy web, with a university, a library and an endless calendar, shows the crawl loop and its traps. A crawl of this site's own pages, run on a local copy, shows the same steps on real HTML. PageRank and HITS share a five-page web of their own, small enough to solve by hand.
 
 ## Articles
 
@@ -46,6 +46,7 @@ Two small examples recur. A six-page toy web, with a university, a library and a
 - [[deep-web|The deep web]]: how much of the web following links can never reach, and how a crawler reaches some of it. Content behind logins, forms, and scripts, what the size estimates measured and how sizes are estimated by capture and recapture, and the routes in: surfacing forms with the informativeness test, rendering scripts, and sitemaps.
 - [[distributed-crawling|Distributed crawling and connectivity servers]]: how one crawl is divided among many machines, and how the link graph it finds is kept small enough to query. Assigning hosts with consistent hashing, exchanging links and fingerprints between nodes, and compressing link lists with locality, gaps, and shared menus.
 - [[pagerank|PageRank]]: how the links alone give a score of which pages matter most. The random surfer, the link matrix made stochastic and then given teleportation, the Perron-Frobenius argument for a single answer, power iteration and its convergence rate, the surfer as a Markov chain, and personalized PageRank, all worked through on a five-page web with an interactive demo.
+- [[hits|HITS: Hubs and Authorities]]: how the links of a small graph built for one query give each page two scores, as a source and as a guide to sources. The root set and base set, the two updates as power iteration on a symmetric matrix with the proof that it converges, the singular value decomposition, the five-page web computed to convergence, and the comparison with PageRank and SALSA.
 
 ### In practice
 

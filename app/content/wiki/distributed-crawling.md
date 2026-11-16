@@ -72,7 +72,7 @@ A distributed crawl produces its pages spread across many machines, and indexing
 
 ## Connectivity servers
 
-A crawl discovers not only pages but the links between them, and the link graph is valuable in itself. [[pagerank|PageRank]] and other link analysis methods are computed from it, anchor text is gathered along it, and link patterns help detect spam. Many applications need two kinds of query answered quickly:
+A crawl discovers not only pages but the links between them, and the link graph is valuable in itself. [[pagerank|PageRank]], [[hits|HITS]] and other link analysis methods are computed from it, anchor text is gathered along it, and link patterns help detect spam. Many applications need two kinds of query answered quickly:
 
 - **out-links**: which pages does page $p$ link to?
 - **in-links**: which pages link to page $p$?

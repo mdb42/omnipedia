@@ -1,0 +1,243 @@
+"""Every number in the HITS wiki article (/wiki/hits). Requires numpy.
+
+The running example is the five-page web of /wiki/pagerank:
+    A -> B, C    B -> C, E    C -> A    D -> C    E (no out-links)
+Pages are numbered in the order A, B, C, D, E. M is the adjacency matrix: M[q, p] = 1 if q links to p.
+Authority scores are a column vector x, hub scores y; one round is x <- M^T y, y <- M x, each rescaled.
+
+Sections:
+  1. the matrices M, M^T M (authority matrix) and M M^T (hub matrix), and their eigenvalues.
+  2. the iteration from all ones, traced to convergence, against numpy's eigenvectors and the exact values.
+  3. the rate of convergence, other starting vectors (seeded), and a start with no component along the
+     principal eigenvector.
+  4. the singular value decomposition of M.
+  5. a repeated largest eigenvalue: two separate links.
+  6. a tightly knit community against a larger, looser one; in-degree and SALSA on the same graph.
+  7. SALSA on the five-page web.
+  8. the worked problems.
+
+Run:  python hits_math.py
+"""
+import math
+
+import numpy as np
+
+np.set_printoptions(precision=4, suppress=True)
+
+NAMES = "ABCDE"
+LINKS = {"A": "BC", "B": "CE", "C": "A", "D": "C", "E": ""}
+SEED = 0
+
+
+def adjacency(links, names):
+    M = np.zeros((len(names), len(names)))
+    for q, targets in links.items():
+        for p in targets:
+            M[names.index(q), names.index(p)] = 1
+    return M
+
+
+def hits(M, rounds, y0=None, scale=np.sum):
+    """Kleinberg's Iterate: authorities from hubs, then hubs from the new authorities, rescaled each time.
+    Returns the list of (x, y) after each round. scale: np.sum (scores sum to 1) or np.linalg.norm (unit length)."""
+    y = np.ones(M.shape[0]) if y0 is None else np.array(y0, float)
+    out = []
+    for _ in range(rounds):
+        x = M.T @ y
+        x = x / scale(x)
+        y = M @ x
+        y = y / scale(y)
+        out.append((x, y))
+    return out
+
+
+def top_eigvec(B):
+    """Eigenvalues (descending) and the unit eigenvector of the largest one, made nonnegative, for symmetric B."""
+    w, V = np.linalg.eigh(B)
+    v = V[:, -1]
+    v = v if v.sum() >= 0 else -v
+    return w[::-1], v
+
+
+def salsa_authority(M, steps=2000):
+    """SALSA's authority chain started from the uniform distribution over pages with at least one in-link.
+    One step: back along a random in-link to a hub, then forward along a random out-link of that hub."""
+    indeg, outdeg = M.sum(0), M.sum(1)
+    auth = indeg > 0
+    Wr = np.divide(M, outdeg[:, None], out=np.zeros_like(M), where=outdeg[:, None] > 0)   # rows of M sum to 1
+    Wc = np.divide(M, indeg[None, :], out=np.zeros_like(M), where=indeg[None, :] > 0)     # columns sum to 1
+    P = (Wc.T @ Wr)[np.ix_(auth, auth)]                                                    # authority to authority
+    assert np.allclose(P.sum(1), 1)
+    x = np.ones(auth.sum()) / auth.sum()
+    for _ in range(steps):
+        x = x @ P
+    full = np.zeros(M.shape[0])
+    full[auth] = x
+    return full, P
+
+
+def fmt(v, p=4):
+    return "(" + ", ".join(f"{x:.{p}f}" for x in v) + ")"
+
+
+def section(title):
+    print("\n== " + title)
+
+
+if __name__ == "__main__":
+    M = adjacency(LINKS, NAMES)
+    N = len(NAMES)
+    r3 = math.sqrt(3)
+
+    section("1. Matrices")
+    AtA, AAt = M.T @ M, M @ M.T
+    print("M =\n", M)
+    print("M^T M (entry p, p': pages linking to both) =\n", AtA)
+    print("M M^T (entry q, q': pages both link to) =\n", AAt)
+    wa, va = top_eigvec(AtA)
+    wh, vh = top_eigvec(AAt)
+    print("eigenvalues of M^T M:", np.round(wa, 4))
+    print("eigenvalues of M M^T:", np.round(wh, 4))
+    assert np.allclose(wa, [2 + r3, 1, 1, 2 - r3, 0]) and np.allclose(wh, [2 + r3, 1, 1, 2 - r3, 0])
+    assert np.allclose(np.diag(AtA), M.sum(0)) and np.allclose(np.diag(AAt), M.sum(1))    # in- and out-degrees
+    assert AtA.tolist() == [[1, 0, 0, 0, 0], [0, 1, 1, 0, 0], [0, 1, 3, 0, 1], [0, 0, 0, 0, 0], [0, 0, 1, 0, 1]]
+    assert AAt.tolist() == [[2, 1, 0, 1, 0], [1, 2, 0, 1, 0], [0, 0, 1, 0, 0], [1, 1, 0, 1, 0], [0, 0, 0, 0, 0]]
+
+    section("2. The iteration from all ones (scores scaled to sum to 1)")
+    trace = hits(M, 30)
+    exact_x = np.array([0, (3 - r3) / 6, 1 / r3, 0, (3 - r3) / 6])
+    exact_y = np.array([(r3 - 1) / 2, (r3 - 1) / 2, 0, 2 - r3, 0])
+    # the first round, unscaled: authorities are in-degrees, hubs are sums of the in-degrees of the pages linked to
+    x1 = M.T @ np.ones(N)
+    y1 = M @ x1
+    print("round 1 before scaling: authority", x1, " hub", y1)
+    assert x1.tolist() == [1, 1, 3, 0, 1] and y1.tolist() == [4, 4, 1, 3, 0]
+    print("k   authority A..E                               hub A..E                                     L1 error (auth)")
+    for k in (1, 2, 3, 4, 5, 6, 8, 10, 20):
+        x, y = trace[k - 1]
+        print(f"{k:<3} {fmt(x)}  {fmt(y)}  {np.abs(x - exact_x).sum():.2e}")
+    print("exact:", fmt(exact_x), fmt(exact_y))
+    print("numpy eigenvectors scaled to sum 1:", fmt(va / va.sum()), fmt(vh / vh.sum()))
+    assert np.allclose(va / va.sum(), exact_x) and np.allclose(vh / vh.sum(), exact_y)
+    assert np.allclose(trace[-1][0], exact_x, atol=1e-12) and np.allclose(trace[-1][1], exact_y, atol=1e-12)
+    assert [round(v, 4) for v in exact_x] == [0, 0.2113, 0.5774, 0, 0.2113]
+    assert [round(v, 4) for v in exact_y] == [0.366, 0.366, 0, 0.2679, 0]
+    rows = {k: ([round(v, 4) for v in trace[k - 1][0]], [round(v, 4) for v in trace[k - 1][1]]) for k in (1, 2, 3, 4, 5)}
+    assert rows[1] == ([0.1667, 0.1667, 0.5, 0.0, 0.1667], [0.3333, 0.3333, 0.0833, 0.25, 0.0])
+    assert rows[2] == ([0.05, 0.2, 0.55, 0.0, 0.2], [0.3571, 0.3571, 0.0238, 0.2619, 0.0])
+    assert rows[3] == ([0.0139, 0.2083, 0.5694, 0.0, 0.2083], [0.3636, 0.3636, 0.0065, 0.2662, 0.0])
+    # unit-length scaling gives the same directions
+    tn = hits(M, 30, scale=np.linalg.norm)
+    assert np.allclose(tn[-1][0], va) and np.allclose(tn[-1][1], vh)
+    print("unit-length authority vector:", fmt(va), " hub vector:", fmt(vh))
+
+    section("3. Rate of convergence and other starting vectors")
+    errs = [np.abs(x - exact_x).sum() for x, _ in trace[:12]]
+    ratios = [errs[i + 1] / errs[i] for i in range(8)]
+    print("ratio of successive authority errors:", np.round(ratios, 4), " lambda_2/lambda_1 =", round(1 / (2 + r3), 4))
+    assert abs(ratios[-1] - 1 / (2 + r3)) < 2e-3 and round(1 / (2 + r3), 4) == 0.2679 and abs(1 / (2 + r3) - (2 - r3)) < 1e-12
+    rng = np.random.default_rng(SEED)
+    for _ in range(30):                                   # 30 random positive starting hub vectors
+        y0 = rng.random(N) + 0.01
+        x, y = hits(M, 60, y0=y0)[-1]
+        assert np.allclose(x, exact_x, atol=1e-10) and np.allclose(y, exact_y, atol=1e-10)
+    print("30 random positive starts all reach the same limit")
+    # a start with no component along the principal hub vector: the hub vector (0, 0, 1, 0, 0), page C alone
+    x, y = hits(M, 60, y0=[0, 0, 1, 0, 0])[-1]
+    print("start with hub weight on C only: authority", fmt(x), " hub", fmt(y))
+    assert np.allclose(x, [1, 0, 0, 0, 0]) and np.allclose(y, [0, 0, 1, 0, 0])
+    assert abs(np.dot([0, 0, 1, 0, 0], vh)) < 1e-12
+
+    section("4. Singular value decomposition of M")
+    U, s, Vt = np.linalg.svd(M)
+    print("singular values:", np.round(s, 4), " squares:", np.round(s ** 2, 4))
+    assert np.allclose(s ** 2, [2 + r3, 1, 1, 2 - r3, 0])
+    u1 = U[:, 0] * np.sign(U[:, 0].sum()); v1 = Vt[0] * np.sign(Vt[0].sum())
+    assert np.allclose(u1, vh) and np.allclose(v1, va)
+    assert np.allclose(M @ va, s[0] * vh) and np.allclose(M.T @ vh, s[0] * va)
+    print(f"sigma_1 = {s[0]:.4f} = sqrt(2 + sqrt 3); M v1 = sigma_1 u1 and M^T u1 = sigma_1 v1 hold")
+    assert round(s[0], 4) == 1.9319
+
+    section("5. A repeated largest eigenvalue: X -> Y and Z -> W")
+    M2 = adjacency({"X": "Y", "Y": "", "Z": "W", "W": ""}, "XYZW")
+    print("eigenvalues of M^T M:", np.round(top_eigvec(M2.T @ M2)[0], 4))
+    for y0 in ([1, 1, 1, 1], [3, 1, 1, 1], [1, 0, 9, 0]):
+        x, y = hits(M2, 50, y0=y0)[-1]
+        print(f"  start hub {y0}: authority {fmt(x, 3)}, hub {fmt(y, 3)}")
+    assert np.allclose(hits(M2, 50)[-1][0], [0, 0.5, 0, 0.5])
+    assert np.allclose(hits(M2, 50, y0=[3, 1, 1, 1])[-1][0], [0, 0.75, 0, 0.25])
+    assert np.allclose(hits(M2, 50, y0=[1, 0, 9, 0])[-1][0], [0, 0.1, 0, 0.9])
+
+    section("6. A tightly knit community against a larger, looser one")
+    # community y: hubs h1..h3 each link to all of a1..a3 (9 links)
+    # community z: hubs g1..g6 all link to b1, and g1,g2 -> b2, g3,g4 -> b3, g5,g6 -> b4 (12 links)
+    names = ["h1", "h2", "h3", "g1", "g2", "g3", "g4", "g5", "g6", "a1", "a2", "a3", "b1", "b2", "b3", "b4"]
+    links = {h: ["a1", "a2", "a3"] for h in ("h1", "h2", "h3")}
+    for i, g in enumerate(["g1", "g2", "g3", "g4", "g5", "g6"]):
+        links[g] = ["b1", f"b{2 + i // 2}"]
+    Mt = np.zeros((16, 16))
+    for q, ts in links.items():
+        for p in ts:
+            Mt[names.index(q), names.index(p)] = 1
+    wt, _ = top_eigvec(Mt.T @ Mt)
+    print("largest eigenvalues of M^T M:", np.round(wt[:4], 4))
+    assert np.allclose(wt[:2], [9, 8])
+    xt, yt = hits(Mt, 400)[-1]
+    indeg = Mt.sum(0)
+    sal, _ = salsa_authority(Mt)
+    print("page   in-degree  HITS authority  SALSA authority")
+    for nm in names[9:]:
+        i = names.index(nm)
+        print(f"  {nm}      {indeg[i]:.0f}        {xt[i]:.4f}          {sal[i]:.4f}")
+    assert np.allclose(xt[9:12], 1 / 3, atol=1e-9) and np.allclose(xt[12:], 0, atol=1e-9)
+    assert np.allclose(sal[9:12], 1 / 7) and np.allclose(sal[12], 2 / 7) and np.allclose(sal[13:], 2 / 21)
+    assert indeg[9:].tolist() == [3, 3, 3, 6, 2, 2, 2]
+    for k in (1, 5, 20, 50):
+        x, _ = hits(Mt, k)[-1]
+        print(f"  after {k:2d} rounds: authority of a1 {x[9]:.4f}, of b1 {x[12]:.4f}; community z holds {x[12:].sum():.4f}")
+    x1t = hits(Mt, 1)[-1][0]
+    assert round(x1t[12], 4) == 0.2857 and round(x1t[9], 4) == 0.1429 and round(hits(Mt, 20)[-1][0][12:].sum(), 3) == 0.125
+    x5t, x50t = hits(Mt, 5)[-1][0], hits(Mt, 50)[-1][0]
+    assert (round(x5t[9], 3), round(x5t[12], 3), round(x5t[12:].sum(), 3)) == (0.182, 0.227, 0.454)
+    assert (round(x50t[9], 3), round(x50t[12], 3), round(x50t[12:].sum(), 3)) == (0.332, 0.002, 0.004)
+    assert round(8 / 9, 3) == 0.889
+
+    section("7. SALSA on the five-page web")
+    s5, P5 = salsa_authority(M)
+    print("authority chain over the pages with in-links (A, B, C, E):\n", P5)
+    print("SALSA authority:", fmt(s5), " in-degrees:", M.sum(0))
+    assert np.allclose(s5, [0.25, 0.15, 0.45, 0, 0.15])
+    assert np.allclose(P5, [[1, 0, 0, 0], [0, 1 / 2, 1 / 2, 0], [0, 1 / 6, 2 / 3, 1 / 6], [0, 0, 1 / 2, 1 / 2]])
+
+    section("8. Worked problems")
+    # Exercise 21.19: one iteration from all ones
+    print("in-degrees", M.sum(0), "out-degrees", M.sum(1), "; hubs after a sequential round", M @ (M.T @ np.ones(N)))
+    assert M.sum(0).tolist() == [1, 1, 3, 0, 1] and M.sum(1).tolist() == [2, 2, 1, 1, 0]
+    # Exercise 21.21: the principal eigenvalues of M M^T and M^T M are equal (random 0/1 matrices, seeded)
+    for _ in range(200):
+        R = (rng.random((6, 6)) < 0.3).astype(float)
+        e1 = np.linalg.eigvalsh(R.T @ R); e2 = np.linalg.eigvalsh(R @ R.T)
+        assert np.allclose(e1, e2) and abs(e1[-1] - np.linalg.svd(R, compute_uv=False)[0] ** 2) < 1e-9
+    print("200 random 6 x 6 link matrices: M^T M and M M^T have the same eigenvalues, the largest being sigma_1^2")
+    # a three-link graph by hand: P -> R, Q -> R, Q -> S
+    M3 = adjacency({"P": "R", "Q": "RS", "R": "", "S": ""}, "PQRS")
+    w3, v3 = top_eigvec(M3.T @ M3)
+    _, u3 = top_eigvec(M3 @ M3.T)
+    phi = (1 + math.sqrt(5)) / 2
+    print("three-link graph: eigenvalues of M^T M", np.round(w3, 4), " authority", fmt(v3 / v3.sum()), " hub", fmt(u3 / u3.sum()))
+    assert np.allclose(w3[:2], [phi ** 2, 2 - phi]) and round(phi ** 2, 4) == 2.618 and round(2 - phi, 4) == 0.382
+    assert np.allclose(v3 / v3.sum(), [0, 0, phi / (1 + phi), 1 / (1 + phi)])
+    assert np.allclose(u3 / u3.sum(), [1 / (1 + phi), phi / (1 + phi), 0, 0])
+    assert [round(v, 3) for v in v3 / v3.sum()] == [0, 0, 0.618, 0.382]
+    t3 = hits(M3, 6)
+    for k in (1, 2, 3, 4):
+        print(f"  round {k}: authority (R, S) = ({t3[k - 1][0][2]:.4f}, {t3[k - 1][0][3]:.4f}), hub (P, Q) = ({t3[k - 1][1][0]:.4f}, {t3[k - 1][1][1]:.4f})")
+    assert [round(t3[k][0][2], 4) for k in range(4)] == [0.6667, 0.625, 0.619, 0.6182]
+    assert [round(t3[k][1][1], 4) for k in range(4)] == [0.6, 0.6154, 0.6176, 0.618]
+    assert round(((3 - math.sqrt(5)) / 2) / ((3 + math.sqrt(5)) / 2), 4) == 0.1459
+    # PageRank of the five-page web, for the comparison table (d = 0.85, dangling page repaired)
+    H = M / np.where(M.sum(1, keepdims=True) == 0, 1, M.sum(1, keepdims=True))
+    S = H + np.outer(M.sum(1) == 0, np.ones(N) / N)
+    pr = np.linalg.solve((np.eye(N) - 0.85 * S).T, 0.15 / N * np.ones(N))
+    print("PageRank:", fmt(pr), " HITS authority:", fmt(exact_x), " SALSA authority:", fmt(s5))
+    assert [round(v, 4) for v in pr] == [0.3171, 0.1872, 0.3113, 0.0524, 0.132]
