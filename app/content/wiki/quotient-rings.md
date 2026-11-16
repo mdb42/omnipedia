@@ -9,9 +9,9 @@ In $\mathbb{Z}[x]$, the [[ideals-and-principal-ideal-domains|previous article]] 
 
 $$J = (2, \, x^2 + x + 1) = \{\, f(x) : x^2 + x + 1 \text{ divides } \bar f(x) \text{ in } \mathbb{Z}_2[x] \,\},$$
 
-where $\bar f$ is $f$ with its coefficients reduced modulo 2. Call two polynomials congruent modulo $J$ when their difference lies in $J$. Since reduction respects subtraction, this happens exactly when $\bar f$ and $\bar g$ leave the same remainder on division by $x^2 + x + 1$ in $\mathbb{Z}_2[x]$. So $x^2$ is congruent to $x + 1$, and $x^3$ to 1, since $x^3 - 1 = (x - 1)(x^2 + x + 1)$. The polynomial $x^4 + 3x$ is congruent to 0: it equals $(x^2 + x + 1)(x^2 - x) + 4x$. Every polynomial is congruent to exactly one of $0, 1, x, 1 + x$. Congruent polynomials stay congruent when they are added or multiplied, because reduction and remainders respect both operations. The classes therefore form a ring with four elements, which behaves exactly like the four-element field $\mathbb{Z}_2[x]/(x^2 + x + 1)$ of [[finite-fields-and-field-extensions]]. Does the same construction work for every ideal of every ring, and what decides whether the ring of classes is a field?
+where $\bar f$ is $f$ with its coefficients reduced modulo 2. Call two polynomials congruent modulo $J$ when their difference lies in $J$. Since reduction respects subtraction, this happens exactly when $\bar f$ and $\bar g$ leave the same remainder on division by $x^2 + x + 1$ in $\mathbb{Z}_2[x]$. So $x^2$ is congruent to $x + 1$, and $x^3$ to 1, since $x^3 - 1 = (x - 1)(x^2 + x + 1)$. The polynomial $x^4 + 3x$ is congruent to 0: it equals $(x^2 + x + 1)(x^2 - x) + 4x$. Every polynomial is congruent to exactly one of $0, 1, x, 1 + x$. Congruent polynomials stay congruent when they are added or multiplied, because reduction and remainders respect both operations. The classes therefore form a ring with four elements, which behaves exactly like the four-element field $\mathbb{Z}_2[x]/(x^2 + x + 1)$ of [[finite-fields-and-field-extensions]]. The same construction works for every ideal of every ring, and the ideal decides whether the ring of classes is a field.
 
-It does, and the ring of classes is the **quotient ring** $R/I$. First we show that the classes, the **cosets** of the ideal, can be added and multiplied, and build $R/I$, with $\mathbb{Z}_n$ and $F[x]/(p(x))$ as cases. Next we compute two quotients of $\mathbb{Z}[x]$ with 25 elements by hand: one is a field, the other has zero divisors. Finally we name the difference: the quotient is an integral domain exactly when the ideal is **prime**, and a field exactly when it is **maximal**.
+The ring of classes is the **quotient ring** $R/I$. First we show that the classes, the **cosets** of the ideal, can be added and multiplied, and build $R/I$, with $\mathbb{Z}_n$ and $F[x]/(p(x))$ as cases. Next we compute two quotients of $\mathbb{Z}[x]$ with 25 elements by hand: one is a field, the other has zero divisors. Finally we name the difference: the quotient is an integral domain exactly when the ideal is **prime**, and a field exactly when it is **maximal**. The article closes with a worked problem from the course's assignments.
 
 This is the second article of [[ideals-and-quotient-rings|Ideals and Quotient Rings]]. It covers §6.1 (congruence), the first half of §6.2 (quotient rings) and §6.3 (prime and maximal ideals) of the course text (Hungerford, 2014), with Judson (2026, §§16.3 and 16.4) as a free companion. Its proofs are those of [[modular-arithmetic|the integers modulo $n$]] and [[polynomial-quotient-rings|congruence-class arithmetic in $F[x]$]], with "multiple of $n$" replaced by "element of $I$". Throughout, $R$ is a ring and $I$ an ideal of $R$.
 
@@ -25,7 +25,7 @@ With $R = \mathbb{Z}$ and $I = (n)$ this is [[congruence-modulo-n|congruence mod
 
 The idea: give each element the label $a + I$. Congruence turns out to mean "same label", and "same label" is an equivalence relation, as equality always is.
 
-*Proof.* Suppose $a - b = j \in I$. Each element $a + i$ of $a + I$ equals $b + (j + i)$, which lies in $b + I$ because $I$ is closed under addition. So $a + I \subseteq b + I$. Also $b - a = -j \in I$, because a subring contains the negative of each of its elements, and the same argument gives $b + I \subseteq a + I$. Conversely, suppose $a + I = b + I$. Since $0 \in I$, $a = a + 0$ lies in $a + I = b + I$, so $a = b + i$ for some $i \in I$, and $a - b \in I$.
+*Proof.* Suppose $a - b = j \in I$. Each element $a + i$ of $a + I$ equals $b + (j + i)$, which lies in $b + I$ because $I$ is closed under addition. So $a + I \subseteq b + I$. Also $b - a = -j \in I$, because a subring contains the negative of each of its elements. So each element $b + i$ of $b + I$ equals $a + (-j + i)$, which lies in $a + I$, and $b + I \subseteq a + I$. Conversely, suppose $a + I = b + I$. Since $0 \in I$, $a = a + 0$ lies in $a + I = b + I$, so $a = b + i$ for some $i \in I$, and $a - b \in I$.
 
 So $a \equiv b$ means $a + I = b + I$. Equality of sets is reflexive, symmetric and transitive, and therefore so is congruence modulo $I$. $\blacksquare$
 
@@ -45,9 +45,7 @@ By absorption $ic \in I$ and $bj \in I$, whatever $c$ and $b$ are, and so their 
 
 These are the course text's Theorems 6.4 and 6.5. The second proof is where a subring that is not an ideal fails. Modulo the subring $\mathbb{Z}$ of $\mathbb{Q}$, $\tfrac12 \equiv \tfrac32$. But the term $ic$ with $i = -1$ and $c = \tfrac12$ is $-\tfrac12$, not an integer, and the products $\tfrac14$ and $\tfrac34$ are not congruent. Modulo $J$, $x^2 + 1 \equiv x$ and $x^2 + x \equiv 1$, so their product is congruent to $x$. Multiplying out first gives the same answer: the script reduces $x^4 + x^3 + x^2 + x$ to $x$.
 
-**Check your understanding.** Which of $0, 1, x, 1 + x$ is $x^5 + x$ congruent to modulo $J$?
-
-To 1. Since $x^3 \equiv 1$ and $x^2 \equiv x + 1$, the theorem gives $x^5 = x^3 \cdot x^2 \equiv x + 1$, so $x^5 + x \equiv 2x + 1 \equiv 1$, because $2x \in J$. The script agrees.
+**Example (a reduction modulo $J$).** Modulo $J$, the polynomial $x^5 + x$ is congruent to 1. Since $x^3 \equiv 1$ and $x^2 \equiv x + 1$, the theorem gives $x^5 = x^3 \cdot x^2 \equiv x + 1$, so $x^5 + x \equiv 2x + 1 \equiv 1$, because $2x \in J$. The script agrees.
 
 ## Cosets
 
@@ -66,44 +64,48 @@ This is the course text's Theorem 6.6 and Corollary 6.7. In particular $a + I = 
 **Examples.**
 
 - In $\mathbb{Z}$, the cosets of $(n)$ are the congruence classes $[0], [1], \ldots, [n - 1]$; for instance $2 + (7) = \{\ldots, -5, 2, 9, 16, \ldots\}$.
-- In $\mathbb{Z}_n$, let $d$ be a positive divisor of $n$. Since $d \mid n$, the difference $[a] - [b]$ lies in $([d])$ exactly when $d \mid a - b$. So the cosets of $([d])$ are the sets of elements with the same remainder on division by $d$: there are $d$ of them, each with $n/d$ elements. In the running ring $\mathbb{Z}_{45}$, for example, $4 + (9) = \{4, 13, 22, 31, 40\}$ is one of the nine cosets of $(9) = \{0, 9, 18, 27, 36\}$.
+- In $\mathbb{Z}_n$, let $d$ be a positive divisor of $n$. The difference $[a] - [b]$ lies in $([d])$ exactly when $d \mid a - b$. Indeed, if $a - b = dk$, then $[a] - [b] = [k][d]$. Conversely, if $[a] - [b] = [k][d]$, then $a - b = kd + nm$ for some integer $m$, and $d$ divides both terms because $d \mid n$. So the cosets of $([d])$ are the sets of elements with the same remainder on division by $d$: there are $d$ of them, each with $n/d$ elements. In the running ring $\mathbb{Z}_{45}$, for example, $4 + (9) = \{4, 13, 22, 31, 40\}$ is one of the nine cosets of $(9) = \{0, 9, 18, 27, 36\}$.
 - In $\mathbb{Z}[x]$, the cosets of $J = (2, x^2 + x + 1)$ are the four sets $r + J$ for $r = 0, 1, x, 1 + x$. The coset $r + J$ consists of the polynomials whose reduction modulo 2 leaves the remainder $\bar r$ on division by $x^2 + x + 1$.
 
-**Check your understanding.** Which of $x^2$, $x^4 + x$ and $3x + 1$ lies in the same coset of $J$ as $1 + x$?
-
-The first and the third. Reduce modulo 2 and divide by $x^2 + x + 1$. Then $x^2$ leaves $x + 1$, and $3x + 1$ becomes $x + 1$ at once. But $x^4 + x$ leaves 0, since $x^4 \equiv x$, so it lies in $J$ itself. The script confirms all three.
+**Example (sorting into cosets).** Of the polynomials $x^2$, $x^4 + x$ and $3x + 1$, the first and the third lie in the same coset of $J$ as $1 + x$, and the second lies in $J$ itself. Reduce modulo 2 and divide by $x^2 + x + 1$. Then $x^2$ leaves $x + 1$, and $3x + 1$ becomes $x + 1$ at once. But $x^4 + x$ leaves 0, since $x^4 = x^3 \cdot x \equiv x$ and $2x \in J$. The script confirms all three.
 
 ## The quotient ring
 
-Do the cosets form a ring?
+The cosets form a ring, once their sums and products are defined.
 
 **Definition.** $R/I$ is the set of cosets of $I$ in $R$, with
 
 $$(a + I) + (b + I) = (a + b) + I, \qquad (a + I)(b + I) = ab + I.$$
 
-The rules say: pick a representative of each coset, combine them in $R$, and take the coset of the result. By the theorem on congruences, a different choice of representatives gives congruent results, hence the same coset. So the operations are well defined, which is the course text's Theorem 6.8. The name **quotient ring** is justified by the next theorem; Judson calls it the factor ring.
+The rules say: pick a representative of each coset, combine them in $R$, and take the coset of the result. The result must not depend on the representatives picked. Suppose $a + I = a' + I$ and $b + I = b' + I$. Then $a \equiv a'$ and $b \equiv b' \pmod I$, so by the theorem on congruences $a + b \equiv a' + b'$ and $ab \equiv a'b' \pmod I$. Congruent elements have the same coset, so $(a + b) + I = (a' + b') + I$ and $ab + I = a'b' + I$. So the operations are well defined, which is the course text's Theorem 6.8. The name **quotient ring** is justified by the next theorem; Judson calls it the factor ring.
 
 **Theorem.** $R/I$ is a ring, with zero element $0 + I = I$ and with $-(a + I) = (-a) + I$. If $R$ is commutative, so is $R/I$. If $R$ has an identity, then $1_R + I$ is an identity of $R/I$.
 
 The idea: every equation in $R/I$ is an equation in $R$ seen through the map $a \mapsto a + I$, so the axioms of $R$ carry over.
 
-*Proof.* Let $\pi: R \to R/I$ be the function $\pi(a) = a + I$. The definitions of the operations say exactly that
+*Proof.* The sum and the product of two cosets are cosets, so $R/I$ is closed under both operations. Each axiom follows from the same axiom of $R$, applied to representatives. Let $a + I$, $b + I$ and $c + I$ be cosets.
 
-$$\pi(a + b) = \pi(a) + \pi(b), \qquad \pi(ab) = \pi(a)\pi(b),$$
+- Addition is associative: $(a + I) + \big((b + I) + (c + I)\big) = \big(a + (b + c)\big) + I = \big((a + b) + c\big) + I = \big((a + I) + (b + I)\big) + (c + I)$.
+- Addition is commutative: $(a + I) + (b + I) = (a + b) + I = (b + a) + I = (b + I) + (a + I)$.
+- $0 + I$ is a zero element: $(a + I) + (0 + I) = (a + 0) + I = a + I$.
+- $(-a) + I$ is the negative of $a + I$: $(a + I) + \big((-a) + I\big) = \big(a + (-a)\big) + I = 0 + I$.
+- Multiplication is associative: $(a + I)\big((b + I)(c + I)\big) = a(bc) + I = (ab)c + I = \big((a + I)(b + I)\big)(c + I)$.
+- The left distributive law: $(a + I)\big((b + I) + (c + I)\big) = a(b + c) + I = (ab + ac) + I = (a + I)(b + I) + (a + I)(c + I)$.
+- The right distributive law: $\big((a + I) + (b + I)\big)(c + I) = (a + b)c + I = (ac + bc) + I = (a + I)(c + I) + (b + I)(c + I)$.
 
-and $\pi$ is onto, since every coset is the coset of one of its elements. Each ring axiom is an equation between expressions built with sums and products, such as $(a + I)\big((b + I) + (c + I)\big) = (a + I)(b + I) + (a + I)(c + I)$. Write every coset as $\pi$ of a representative and apply the two rules from the inside out. Each side becomes $\pi$ of the corresponding expression in $R$, here $\pi(a(b + c))$ and $\pi(ab + ac)$, and these are equal because the axiom holds in $R$. The same argument gives commutativity when $R$ is commutative. The element $\pi(0) = I$ is a zero because $\pi(a) + \pi(0) = \pi(a + 0) = \pi(a)$. Negatives are $\pi(-a)$ because $\pi(a) + \pi(-a) = \pi(0)$. And $\pi(1_R)$ is an identity because $\pi(1_R)\pi(a) = \pi(a) = \pi(a)\pi(1_R)$. $\blacksquare$
+So $R/I$ is a ring. If $R$ is commutative, then $(a + I)(b + I) = ab + I = ba + I = (b + I)(a + I)$. If $R$ has an identity, then $(1_R + I)(a + I) = 1_R a + I = a + I$ and $(a + I)(1_R + I) = a 1_R + I = a + I$. $\blacksquare$
 
-This is the course text's Theorem 6.9 and Judson's Theorem 16.3.10, and it is the argument already given for $\mathbb{Z}_n$ and for $F[x]/(p(x))$. The proof established a fact worth naming.
+This is the course text's Theorem 6.9 and Judson's Theorem 16.3.10, and it is the argument already given for $\mathbb{Z}_n$ and for $F[x]/(p(x))$. The definition of the operations contains a fact worth naming.
 
 **Theorem.** The map $\pi: R \to R/I$, $\pi(a) = a + I$, is a homomorphism of $R$ onto $R/I$, and the elements it sends to 0 are exactly the elements of $I$.
+
+*Proof.* By the definition of the operations, $\pi(a + b) = (a + b) + I = (a + I) + (b + I) = \pi(a) + \pi(b)$ and $\pi(ab) = ab + I = (a + I)(b + I) = \pi(a)\pi(b)$. Every coset is $a + I = \pi(a)$ for one of its elements $a$, so $\pi$ is onto. Finally, $\pi(a) = 0 + I$ exactly when $a \equiv 0 \pmod I$, that is, when $a = a - 0$ lies in $I$. $\blacksquare$
 
 This is the **natural homomorphism** (course text, Theorem 6.12; Judson, Theorem 16.3.11). It is the map $\mathbb{Z} \to \mathbb{Z}_n$ that reduces an integer modulo $n$, and the map $F[x] \to F[x]/(p(x))$ that takes a remainder. Its second statement says that every ideal is the set of elements some homomorphism sends to 0, which the [[first-isomorphism-theorem-for-rings|next article]] turns around.
 
 Two extreme cases: $R/R$ has a single coset and is the zero ring, in which $0 = 1$; and $R/\{0\}$ has one coset $\{a\}$ for each element $a$, so it is $R$ under new names. When $R$ has an identity and $I$ is proper, $1_R \notin I$, so $1_R + I \neq 0 + I$ and the quotient has $1 \neq 0$.
 
-**Check your understanding.** In $\mathbb{Z}[x]/J$, the coset $x + J$ is nonzero. Does it have an inverse, and if so, which of $0, 1, x, 1 + x$ represents it?
-
-Yes, $(1 + x) + J$. Since $x^2 \equiv x + 1$, the product $x(1 + x) = x^2 + x$ is congruent to $2x + 1 \equiv 1$. Equivalently, $x^3 \equiv 1$, so the inverse of $x$ is $x^2 \equiv 1 + x$.
+**Example (an inverse in $\mathbb{Z}[x]/J$).** In $\mathbb{Z}[x]/J$ the nonzero coset $x + J$ has an inverse, the coset $(1 + x) + J$. Since $x^2 \equiv x + 1$, the product $x(1 + x) = x^2 + x$ is congruent to $2x + 1 \equiv 1$. Equivalently, $x^3 \equiv 1$, so the inverse of $x$ is $x^2 \equiv 1 + x$.
 
 ### The earlier constructions
 
@@ -111,15 +113,19 @@ The notation $\mathbb{Z}/(n)$, read "$\mathbb{Z}$ modulo $n$", names the ring $\
 
 ## A quotient computed by hand
 
-How much work is it? The ring $\mathbb{Z}[x]/(5, \, x^2 - 3)$ combines the two earlier constructions: the coefficients are reduced modulo 5, and $x^2$ is replaced by 3. Write $I = (5, x^2 - 3)$.
+The next example shows how much work that is. The ring $\mathbb{Z}[x]/(5, \, x^2 - 3)$ combines the two earlier constructions: the coefficients are reduced modulo 5, and $x^2$ is replaced by 3. Write $I = (5, x^2 - 3)$.
 
-**Representatives.** Every polynomial is congruent modulo $I$ to exactly one polynomial $a + bx$ with $a, b \in \{0, 1, 2, 3, 4\}$.
+**Representatives.** Let $p$ be a prime and $m(x)$ a monic polynomial of degree 2 in $\mathbb{Z}[x]$. Every polynomial in $\mathbb{Z}[x]$ is congruent modulo the ideal $(p, m(x))$ to exactly one polynomial $a + bx$ with $a, b \in \{0, 1, \ldots, p - 1\}$. Moreover, if $c + dx$ lies in $(p, m(x))$ for integers $c$ and $d$, then $p \mid c$ and $p \mid d$.
 
-The idea: divide by $x^2 - 3$, then reduce coefficients modulo 5. Uniqueness holds because modulo 5 every element of $I$ becomes a multiple of $x^2 - 3$.
+For $I = (5, x^2 - 3)$ this says that every polynomial is congruent modulo $I$ to exactly one polynomial $a + bx$ with $a, b \in \{0, 1, 2, 3, 4\}$. The statement is made for every prime and every monic quadratic because this article uses it for several more ideals.
 
-*Proof.* *Existence.* Divide $f(x)$ by the monic polynomial $x^2 - 3$ in $\mathbb{Z}[x]$: $f = (x^2 - 3)q + (c + dx)$ with integers $c$ and $d$. The term $(x^2 - 3)q$ lies in $I$. Replacing $c$ and $d$ by their remainders $a$ and $b$ modulo 5 changes $c + dx$ by $5(\cdot)$, which also lies in $I$.
+The idea: divide by $m(x)$, then reduce coefficients modulo $p$. Uniqueness holds because modulo $p$ every element of the ideal becomes a multiple of $m(x)$.
 
-*Uniqueness.* Suppose two representatives $a + bx$ and $a' + b'x$ in the allowed range are congruent. Their difference $c + dx$ lies in $I$, with $c = a - a'$ and $d = b - b'$ between $-4$ and 4. It suffices to show that every element $c + dx$ of $I$ with integer $c, d$ has $5 \mid c$ and $5 \mid d$, for then $c = d = 0$. Elements of $I$ have the form $5g + (x^2 - 3)h$. Reducing all coefficients modulo 5 respects sums and products ([[irreducible-polynomials|reduction modulo a prime]]). So it sends $5g + (x^2 - 3)h$ to $(x^2 - 3)\bar h$, a multiple of $x^2 - 3$ in $\mathbb{Z}_5[x]$. A nonzero multiple of $x^2 - 3$ has degree at least 2, because degrees add in $\mathbb{Z}_5[x]$. So the reduction $\bar c + \bar d x$ of $c + dx$, of degree at most 1, is zero, which means 5 divides $c$ and $d$. $\blacksquare$
+*Proof.* *Existence.* Divide $f(x)$ by the monic polynomial $m(x)$ in $\mathbb{Z}[x]$ ([[polynomial-division-algorithm|the division algorithm needs only a unit leading coefficient]]): $f = mq + (c + dx)$ with integers $c$ and $d$. Write $c = pk + a$ and $d = pl + b$ with $a$ and $b$ from 0 to $p - 1$. Then $f - (a + bx) = mq + p(k + lx)$ lies in $(p, m)$.
+
+*The second statement.* Let $c + dx = pg + mh$ be an element of the ideal, with $g, h \in \mathbb{Z}[x]$. Reducing all coefficients modulo $p$ respects sums and products ([[irreducible-polynomials|reduction modulo a prime]]). So $\bar c + \bar d x = \bar m \bar h$ in $\mathbb{Z}_p[x]$, where $\bar m$ is again monic of degree 2. A nonzero multiple of $\bar m$ has degree at least 2, because degrees add in $\mathbb{Z}_p[x]$, $\mathbb{Z}_p$ being a field. So $\bar c + \bar d x$, of degree at most 1, is zero, which means that $p$ divides $c$ and $d$.
+
+*Uniqueness.* Suppose two representatives $a + bx$ and $a' + b'x$ in the allowed range are congruent. Their difference $(a - a') + (b - b')x$ lies in the ideal, so $p$ divides $a - a'$ and $b - b'$. Both lie between $-(p - 1)$ and $p - 1$, so both are 0. $\blacksquare$
 
 So the quotient has $5^2 = 25$ elements. To reduce a polynomial, reduce its coefficients and use $x^2 \equiv 3$, $x^3 \equiv 3x$. The script reduces $7x^3 + 6x^2 - 9$ to $2x^3 + x^2 + 1$ and then to $6x + 3 + 1 \equiv x + 4$. Products of representatives follow one rule,
 
@@ -135,15 +141,13 @@ For $1 + x$, $a^2 - 3b^2 = -2 \equiv 3$, whose inverse modulo 5 is 2, giving $2(
 
 The quotient is a field with 25 elements in which $x$ is a square root of 3. It is the same idea as $\mathbb{Q}(\sqrt 2)$ and as the nine-element field of [[finite-fields-and-field-extensions]], here reached in one step from the integers. Its 24 nonzero elements include eight whose powers run through all of them. The script finds the orders of the units: 1, 2, 3, 4, 6, 8, 12 and 24. In particular $1 + x$ has order 24, $x$ has order 8 and $2 + x$ has order 3.
 
-**Check your understanding.** Predict the inverse of $x$ in $\mathbb{Z}[x]/(5, x^2 - 3)$ from the formula, then check it.
+**Example (the formula applied to $x$).** In $\mathbb{Z}[x]/(5, x^2 - 3)$ the inverse of $x$ is $2x$. With $a = 0$ and $b = 1$, $a^2 - 3b^2 = -3 \equiv 2$, whose inverse modulo 5 is 3, so the formula gives $x^{-1} = 3(0 - x) = -3x \equiv 2x$. Check: $x \cdot 2x = 2x^2 \equiv 6 \equiv 1$, as the script confirms.
 
-With $a = 0$ and $b = 1$, $a^2 - 3b^2 = -3 \equiv 2$, whose inverse is 3, so $x^{-1} = -3x \equiv 2x$. Check: $x \cdot 2x = 2x^2 \equiv 6 \equiv 1$, as the script confirms.
-
-**The same construction with $x^2 - 4$.** Replace 3 by 4, which is a square modulo 5. The ring $\mathbb{Z}[x]/(5, x^2 - 4)$ again has the 25 representatives $a + bx$, by the same proof, and products obey the rule with $4bd$ in place of $3bd$. Now
+**The same construction with $x^2 - 4$.** Replace 3 by 4, which is a square modulo 5. The ring $\mathbb{Z}[x]/(5, x^2 - 4)$ again has the 25 representatives $a + bx$, by the statement on representatives with $m(x) = x^2 - 4$, and products obey the rule with $4bd$ in place of $3bd$. Now
 
 $$(x - 2)(x + 2) = x^2 - 4 \equiv 0,$$
 
-while neither $x - 2$ nor $x + 2$ is congruent to 0. The script counts 16 units and 8 zero divisors among the 24 nonzero elements. It also finds four solutions of $y^2 = 4$, namely $2, 3, x$ and $4x$. A quadratic equation with four roots can happen only in a ring that is not an integral domain ([[irreducible-polynomials|a polynomial over a field has at most as many roots as its degree]]). The difference between the two quotients lies entirely in the ideals, and the next two sections name it.
+while neither $x - 2$ nor $x + 2$ is congruent to 0: their representatives are $3 + x$ and $2 + x$, not 0. The script counts 16 units and 8 zero divisors among the 24 nonzero elements. It also finds four solutions of $y^2 = 4$, namely $2, 3, x$ and $4x$. A quadratic equation with four roots can happen only in a ring that is not a field ([[irreducible-polynomials|a polynomial over a field has at most as many roots as its degree]]). This ring is finite, and a [[integral-domains-and-fields|finite integral domain is a field]], so it is not an integral domain either, as the zero divisors already showed. The difference between the two quotients lies entirely in the ideals, and the next two sections name it.
 
 ## Prime ideals
 
@@ -157,7 +161,7 @@ The idea: "a coset is zero" means "a representative lies in $P$", so the definit
 
 *Proof.* $R/P$ is commutative with identity $1 + P$, and $1 + P \neq 0 + P$ exactly when $1 \notin P$, that is, when $P \neq R$. It remains to match the other condition. The product $(a + P)(b + P) = ab + P$ is zero exactly when $ab \in P$, and a coset $a + P$ is zero exactly when $a \in P$. So "$ab \in P$ implies $a \in P$ or $b \in P$" says, word for word, "$(a + P)(b + P) = 0$ implies $a + P = 0$ or $b + P = 0$". That is the absence of zero divisors. $\blacksquare$
 
-This is the course text's Theorem 6.14 and Judson's Proposition 16.4.4. The definition copies Euclid's lemma. With $P = (p)$ in $\mathbb{Z}$, "$ab \in (p)$ implies $a \in (p)$ or $b \in (p)$" is "$p \mid ab$ implies $p \mid a$ or $p \mid b$". More generally, in an integral domain a nonzero nonunit $p$ is a [[ideals-and-principal-ideal-domains|prime element]] exactly when $(p)$ is a prime ideal.
+This is the course text's Theorem 6.14 and Judson's Proposition 16.4.4. The definition copies Euclid's lemma. With $P = (p)$ in $\mathbb{Z}$, "$ab \in (p)$ implies $a \in (p)$ or $b \in (p)$" is "$p \mid ab$ implies $p \mid a$ or $p \mid b$". More generally, in an integral domain a nonzero element $p$ is a [[ideals-and-principal-ideal-domains|prime element]] exactly when $(p)$ is a prime ideal: $(p) \neq R$ says that $p$ is not a unit, and $c \in (p)$ says that $p \mid c$.
 
 **Examples.**
 
@@ -166,13 +170,11 @@ This is the course text's Theorem 6.14 and Judson's Proposition 16.4.4. The defi
 - $(5, x^2 - 4)$ is not a prime ideal of $\mathbb{Z}[x]$: it contains $(x - 2)(x + 2)$ but neither factor. The quotient's zero divisors say the same thing.
 - In $\mathbb{Z}_{45}$, $(15) = \{0, 15, 30\}$ is not prime, since $3 \cdot 5 = 15$ lies in it and neither 3 nor 5 does.
 
-**Check your understanding.** Is $(3, x^2 + x + 1)$ a prime ideal of $\mathbb{Z}[x]$? Look for a square.
-
-No. $(x - 1)^2 = (x^2 + x + 1) - 3x$ lies in the ideal, but $x - 1$ does not: the representatives argument above, with 3 for 5 and $x^2 + x + 1$ for $x^2 - 3$, shows that an element $c + dx$ of the ideal has $3 \mid c$ and $3 \mid d$. The quotient even has nonzero elements with square 0; the script finds $x + 2$ and $2x + 1$.
+**Example (a square in the ideal).** The ideal $(3, x^2 + x + 1)$ of $\mathbb{Z}[x]$ is not prime. The square $(x - 1)^2 = x^2 - 2x + 1 = (x^2 + x + 1) - 3x$ lies in the ideal, but $x - 1$ does not. By the statement on representatives, with $p = 3$ and $m(x) = x^2 + x + 1$, an element $c + dx$ of the ideal has $3 \mid c$ and $3 \mid d$, and the coefficients of $x - 1$ are $-1$ and 1. The quotient even has nonzero elements with square 0; the script finds $x + 2$ and $2x + 1$.
 
 ## Maximal ideals
 
-When is the quotient a field? It depends on how the ideal sits among the others.
+When is the quotient a field? Exactly when no ideal lies strictly between the ideal and the whole ring, as the theorem below shows.
 
 **Definition.** An ideal $M$ of a ring $R$ is **maximal** if $M \neq R$ and the only ideals containing $M$ are $M$ and $R$.
 
@@ -200,13 +202,11 @@ This is the course text's Corollary 6.16. The converse fails: in $\mathbb{Z}$, t
 
 **Corollary.** An ideal $(n)$ of $\mathbb{Z}$ with $n \ge 0$ is maximal if and only if $n$ is prime. If $F$ is a field, an ideal $(p(x))$ of $F[x]$ is maximal if and only if $p(x)$ is irreducible.
 
-*Proof.* Both quotients were classified in earlier units. $\mathbb{Z}/(n) = \mathbb{Z}_n$ is a field exactly when $n$ is prime ([[units-and-zero-divisors-in-zn]]), and $\mathbb{Z}/(0)$, a copy of $\mathbb{Z}$, is not a field. The quotient $F[x]/(p(x))$ is a field exactly when $p(x)$ is irreducible ([[finite-fields-and-field-extensions]]). For $p = 0$ the quotient is a copy of $F[x]$, which is not a field, and for a nonzero constant $p$ the ideal is all of $F[x]$, which is not maximal by definition. $\blacksquare$
+*Proof.* Both quotients were classified in earlier units. For $n \ge 2$, $\mathbb{Z}/(n) = \mathbb{Z}_n$ is a field exactly when $n$ is prime ([[units-and-zero-divisors-in-zn]]). The ideal $(1) = \mathbb{Z}$ is not maximal by definition, and $\mathbb{Z}/(0)$, a copy of $\mathbb{Z}$, is not a field. The quotient $F[x]/(p(x))$ is a field exactly when $p(x)$ is irreducible ([[finite-fields-and-field-extensions]]). For $p = 0$ the quotient is a copy of $F[x]$, which is not a field, and for a nonzero constant $p$ the ideal is all of $F[x]$, which is not maximal by definition. $\blacksquare$
 
 So the theorem that built finite fields, "$F[x]/(p(x))$ is a field exactly when $p(x)$ is irreducible", is a case of the theorem on maximal ideals, as the [[finite-fields-and-field-extensions|article on building fields]] anticipated. The construction of fields from irreducible polynomials is the construction $R/M$ for a maximal ideal $M$. The ring $\mathbb{Z}[x]/(5, x^2 - 3)$ above is a field, so $(5, x^2 - 3)$ is a maximal ideal of $\mathbb{Z}[x]$. It is not principal, by the count of leftovers used for $J$ in the previous article: every polynomial is congruent to one of 25 representatives, while a principal ideal other than $\mathbb{Z}[x]$ leaves infinitely many polynomials pairwise incongruent. So maximal ideals of $\mathbb{Z}[x]$ need not have the form $(p)$ or $(p(x))$.
 
-**Check your understanding.** Which of the ideals $(5, x^2 - c)$ of $\mathbb{Z}[x]$, for $c = 1, 2, 3, 4$, are maximal?
-
-Those with $c = 2$ and $c = 3$. The argument for $c = 3$ used only that 3 is not a square modulo 5, and neither is 2. The squares $c = 1$ and $c = 4$ give the zero divisors $(x - 1)(x + 1)$ and $(x - 2)(x + 2)$. The script counts 24 units for $c = 2, 3$ and 16 for $c = 1, 4$.
+**Example (four ideals compared).** Of the ideals $(5, x^2 - c)$ of $\mathbb{Z}[x]$, for $c = 1, 2, 3, 4$, those with $c = 2$ and $c = 3$ are maximal, and those with $c = 1$ and $c = 4$ are not even prime. The case $c = 3$ is the field above. For $c = 2$ the representatives are again the 25 polynomials $a + bx$, by the statement on representatives with $m(x) = x^2 - 2$, and $(a + bx)(a - bx) = a^2 - b^2x^2 \equiv a^2 - 2b^2$. If $a^2 - 2b^2 \equiv 0 \pmod 5$ with $(a, b) \neq (0, 0)$, then $b \not\equiv 0$, since otherwise $a^2 \equiv 0$ and so $a \equiv 0$. Then $(ab^{-1})^2 \equiv 2$ in $\mathbb{Z}_5$, but the squares in $\mathbb{Z}_5$ are 0, 1 and 4. So every nonzero class $a + bx$ has the inverse $(a^2 - 2b^2)^{-1}(a - bx)$, the quotient is a field, and the ideal is maximal. For $c = 1$ and $c = 4$ the products $(x - 1)(x + 1) = x^2 - 1$ and $(x - 2)(x + 2) = x^2 - 4$ lie in the ideal. Their factors do not, by the statement on representatives, since the coefficient of $x$ in each factor is 1. So these two ideals are not prime, and by the corollary they are not maximal. The script counts 24 units for $c = 2, 3$ and 16 for $c = 1, 4$.
 
 ### Principal ideal domains
 
@@ -218,7 +218,7 @@ The idea: a larger ideal $(a)$ has $a \mid p$, and primeness leaves only $(a) = 
 
 *Proof.* Let $D$ be a principal ideal domain and $P = (p)$ a nonzero prime ideal, so $p \neq 0$. Let $K$ be an ideal with $P \subseteq K$; it is principal, $K = (a)$. Since $p \in (a)$, $p = ab$ for some $b$. Then $ab \in P$, so $a \in P$ or $b \in P$. If $a \in P$, then $K = (a) \subseteq P$, so $K = P$. If $b \in P$, write $b = pc$; then $p = apc$, and canceling $p \neq 0$ in the integral domain gives $ac = 1$, so $a$ is a unit and $K = D$. Since $P$ is prime it is proper, so $P$ is maximal. $\blacksquare$
 
-In $\mathbb{Z}$, an ideal $(a)$ containing 7 has $a = \pm 1$ or $\pm 7$, so it is $\mathbb{Z}$ or $(7)$. In rings that are not principal ideal domains, prime ideals can sit strictly inside other proper ideals. The [[first-isomorphism-theorem-for-rings|next article]] shows that $\mathbb{Z}[x]/(x^2 + 1)$ is the ring of Gaussian integers, an integral domain but not a field. So $(x^2 + 1)$ is a nonzero prime ideal of $\mathbb{Z}[x]$ that is not maximal; it lies inside the maximal ideal $(7, x^2 + 1)$.
+In $\mathbb{Z}$, an ideal $(a)$ containing 7 has $a = \pm 1$ or $\pm 7$, so it is $\mathbb{Z}$ or $(7)$. In rings that are not principal ideal domains, prime ideals can sit strictly inside other proper ideals. The [[first-isomorphism-theorem-for-rings|next article]] shows that $\mathbb{Z}[x]/(x^2 + 1)$ is the ring of Gaussian integers, an integral domain but not a field. So $(x^2 + 1)$ is a nonzero prime ideal of $\mathbb{Z}[x]$ that is not maximal. The same article shows that it lies strictly inside the maximal ideal $(7, x^2 + 1)$, whose quotient is the field $\mathbb{Z}_7[i]$ with 49 elements.
 
 ### Finite rings
 
@@ -226,7 +226,7 @@ In $\mathbb{Z}$, an ideal $(a)$ containing 7 has $a = \pm 1$ or $\pm 7$, so it i
 
 *Proof.* If $P$ is prime, $R/P$ is an integral domain, and it is finite because it has at most as many elements as $R$. Every [[integral-domains-and-fields|finite integral domain is a field]], so $P$ is maximal. $\blacksquare$
 
-The list of [[ideals-and-principal-ideal-domains|ideals of $\mathbb{Z}_n$]] decides which of them are maximal. For positive divisors $d$ and $e$ of $n$, $([e]) \subseteq ([d])$ exactly when $d \mid e$. Indeed, if $[e] \in ([d])$ then $e \equiv kd \pmod n$ for some $k$, and since $d \mid n$, $d \mid e$; the converse is clear. So the ideals containing $([d])$ are the $([e])$ with $e \mid d$. The ideal $([d])$ is proper when $d \neq 1$, and then it is maximal exactly when 1 and $d$ are the only positive divisors of $d$, that is, when $d$ is a prime. Since $\mathbb{Z}_n$ is finite, the proposition says these are also its only prime ideals. For the running ring $\mathbb{Z}_{45}$ they are $(3)$ and $(5)$, and the script confirms that among the quotients by the six ideals, only those by $(3)$ and $(5)$, with 3 and 5 cosets, are integral domains.
+The list of [[ideals-and-principal-ideal-domains|ideals of $\mathbb{Z}_n$]] decides which of them are maximal. By the [[ideals-and-principal-ideal-domains|first article]], for positive divisors $d$ and $e$ of $n$, $([e]) \subseteq ([d])$ exactly when $d \mid e$. So the ideals containing $([d])$ are the $([e])$ with $e \mid d$. The ideal $([d])$ is proper when $d \neq 1$, and then it is maximal exactly when 1 and $d$ are the only positive divisors of $d$, that is, when $d$ is a prime. Since $\mathbb{Z}_n$ is finite, the proposition says these are also its only prime ideals. For the running ring $\mathbb{Z}_{45}$ they are $(3)$ and $(5)$, and the script confirms that among the quotients by the six ideals, only those by $(3)$ and $(5)$, with 3 and 5 cosets, are integral domains.
 
 ## Ideals of a quotient
 
@@ -247,6 +247,22 @@ Why did the ideals of $\mathbb{Z}_{45} = \mathbb{Z}/(45)$ match the ideals of $\
 
 That the quotient by $(2, x^2 + x + 1)$ is a copy of the four-element field, claimed informally in the opening, and that $\mathbb{Z}_{45}/(d)$ is a copy of $\mathbb{Z}_d$ are proved in [[first-isomorphism-theorem-for-rings]].
 
+## Worked problems
+
+This problem is from the course's assignment on ideals and congruence. It is solved in full from the definitions of this article.
+
+**Problem 1.** Let $R$ be a commutative ring and $I$ an ideal of $R$. Congruence modulo $I$, defined by $a \equiv b \pmod I$ when $a - b \in I$, is an equivalence relation on $R$.
+
+The first theorem of this article proves this by showing that congruent elements are those with the same coset. Here is a second proof, directly from the definition, one property at a time; it shows which properties of $I$ each step needs.
+
+*Proof.* *Reflexive.* For every $a \in R$, $a - a = 0$, and $0 \in I$ because an ideal is a subring. So $a \equiv a$.
+
+*Symmetric.* Suppose $a \equiv b$, so $a - b \in I$. Then $b - a = 0 - (a - b)$ lies in $I$, because $I$ contains 0 and is closed under subtraction. So $b \equiv a$.
+
+*Transitive.* Suppose $a \equiv b$ and $b \equiv c$, so $a - b \in I$ and $b - c \in I$. By the symmetric step, $c - b \in I$. Then $a - c = (a - b) - (c - b)$ lies in $I$, again by closure under subtraction. So $a \equiv c$. $\blacksquare$
+
+The proof uses only that $I$ contains 0 and is closed under subtraction. It uses neither absorption nor the commutativity of $R$. So the statement holds in every ring, and even for a subring in place of $I$: congruence modulo $\mathbb{Z}$ in $\mathbb{Q}$ is an equivalence relation, and what fails there is the product rule. A subset without these two properties can fail at the first step. Modulo the set of odd integers, no integer is related to itself, since $a - a = 0$ is even. The script checks the three properties for every ideal of $\mathbb{Z}_{12}$ and of $\mathbb{Z}_{45}$.
+
 ## Where it leads
 
 - Groups have the same construction: the cosets of a [[normal-subgroups-and-quotient-groups|normal subgroup]] form a quotient group, and normality plays the part that absorption plays here. The equal sizes of cosets lead to [[lagranges-theorem|Lagrange's theorem]].
@@ -256,7 +272,7 @@ That the quotient by $(2, x^2 + x + 1)$ is a copy of the four-element field, cla
 
 Absorption is exactly what makes congruence modulo an ideal respect products. The cosets $a + I$ form the quotient ring $R/I$, and the natural homomorphism sends exactly $I$ to 0. The quotient is an integral domain exactly when $I$ is prime and a field exactly when $I$ is maximal: $(5, x^2 - 3)$ gives a field with 25 elements, $(5, x^2 - 4)$ zero divisors.
 
-One step stayed informal. The cosets of $J = (2, x^2 + x + 1)$ "behave like" the four-element field because reduction modulo 2 followed by the remainder on division by $x^2 + x + 1$ sends exactly $J$ to 0. Is every quotient recognized this way? The next article, [[first-isomorphism-theorem-for-rings|Kernels and the First Isomorphism Theorem for Rings]], proves that it is, and identifies $\mathbb{Z}[x]/J$ with $\mathbb{Z}_2[x]/(x^2 + x + 1)$ and $\mathbb{Z}[x]/(x^2 + 1)$ with $\mathbb{Z}[i]$.
+One step stayed informal. The cosets of $J = (2, x^2 + x + 1)$ "behave like" the four-element field because reduction modulo 2 followed by the remainder on division by $x^2 + x + 1$ sends exactly $J$ to 0. The next article, [[first-isomorphism-theorem-for-rings|Kernels and the First Isomorphism Theorem for Rings]], proves the general statement: for any homomorphism, the quotient by the set of elements sent to 0 is isomorphic to the image. It identifies $\mathbb{Z}[x]/J$ with $\mathbb{Z}_2[x]/(x^2 + x + 1)$ and $\mathbb{Z}[x]/(x^2 + 1)$ with $\mathbb{Z}[i]$.
 
 ## References
 

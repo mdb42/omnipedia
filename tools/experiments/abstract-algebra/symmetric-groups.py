@@ -253,3 +253,90 @@ trans8 = [(i, j) for i in range(1, 9) for j in range(i + 1, 9)]
 prod4 = any(from_transpositions(8, [t1, t2, t3, t4]) == sigma
             for t1 in trans8 for t2 in trans8 for t3 in trans8 for t4 in trans8)
 print('  some product of 4 transpositions equals sigma:', prod4)
+
+print('\n== Worked problems (reference pass, Nov 2026)')
+# Body claims added in the reference pass.
+c, d = from_cycles(5, [1, 2]), from_cycles(5, [2, 3])
+assert mul(d, c) == from_cycles(5, [1, 3, 2]) and mul(c, d) == from_cycles(5, [1, 2, 3])
+assert [mul(sigma, tau)[x] for x in (1, 8, 7, 3, 5, 2, 6, 4)] == [8, 7, 3, 5, 2, 6, 1, 4]
+assert [(tau[x], sigma[tau[x]]) for x in (1, 8, 7, 3, 5, 2, 6)] == [(2, 8), (6, 7), (7, 3), (1, 5), (5, 2), (3, 6), (8, 1)]
+assert [(sigma[x], tau[sigma[x]]) for x in (1, 5, 3, 8, 2, 6, 7)] == [(5, 5), (2, 3), (6, 8), (1, 2), (8, 6), (7, 7), (3, 1)]
+assert order(tau) == 6
+# sorting: exchanging neighbouring entries of the bottom row multiplies on the right by (i i+1) and removes one inversion
+for p in permutations(range(1, 7)):
+    s = perm(list(p))
+    N_inv, cur, ts = inversions(s), s, []
+    while True:
+        i = next((i for i in range(1, 6) if cur[i] > cur[i + 1]), None)
+        if i is None:
+            break
+        t = from_cycles(6, [i, i + 1])
+        new = mul(cur, t)
+        assert [new[x] for x in range(1, 7)] == [cur[x] for x in range(1, i)] + [cur[i + 1], cur[i]] + [cur[x] for x in range(i + 2, 7)]
+        assert inversions(new) == inversions(cur) - 1
+        cur, ts = new, ts + [(i, i + 1)]
+    assert cur == {x: x for x in range(1, 7)} and len(ts) == N_inv
+    assert from_transpositions(6, list(reversed(ts))) == s and sign(s) == (-1) ** N_inv
+print('  sorting writes each permutation of S_6 as a product of exactly as many adjacent transpositions as it has inversions: True')
+# conjugacy: same cycle type -> conjugate by the lining-up permutation (all of S_5)
+P5 = [perm(list(p)) for p in permutations(range(1, 6))]
+def lined(s):
+    return [x for cc in sorted(cyc(s), key=lambda cc: (-len(cc), cc)) for x in cc]
+for s in P5[::7]:
+    for t in P5:
+        if sorted(map(len, cyc(s))) == sorted(map(len, cyc(t))):
+            rho = dict(zip(lined(s), lined(t)))
+            assert mul(mul(rho, s), inv(rho)) == t
+print('  permutations of S_5 with equal cycle types are conjugate by the lining-up permutation: True')
+assert from_transpositions(5, [(1, 2), (1, 2)]) == {x: x for x in range(1, 6)}
+
+# Problem 1
+p1 = from_cycles(5, [1, 2, 4, 5])
+assert (p1[2], p1[5], p1[3]) == (4, 1, 3)
+print('  Problem 1: (1 2 4 5) sends 2, 5, 3 to', p1[2], p1[5], p1[3])
+# Problem 2
+s2 = perm([3, 4, 5, 2, 1])
+assert s2 == from_cycles(5, [1, 3, 5], [2, 4]) and order(s2) == 6 == lcm(3, 2)
+pw, pws = s2, []
+for k in range(2, 7):
+    pw = mul(pw, s2)
+    pws.append(show(pw))
+assert pws == ['(1 5 3)', '(2 4)', '(1 3 5)', '(1 5 3)(2 4)', '1']
+print('  Problem 2: s =', show(s2), 'order', order(s2), '; s^2..s^6:', pws)
+# Problem 3
+a3, b3 = from_cycles(3, [1, 2, 3]), from_cycles(3, [1, 2])
+assert mul(a3, b3) == from_cycles(3, [1, 3]) and mul(b3, a3) == from_cycles(3, [2, 3]) and mul(a3, a3) == from_cycles(3, [1, 3, 2])
+assert mul(a3, a3) == inv(a3)
+assert [(b3[x], a3[b3[x]]) for x in (1, 3, 2)] == [(2, 3), (3, 1), (1, 2)]
+assert [(a3[x], b3[a3[x]]) for x in (1, 2, 3)] == [(2, 1), (3, 3), (1, 2)]
+print('  Problem 3: ab =', show(mul(a3, b3)), ' ba =', show(mul(b3, a3)), ' a^2 =', show(mul(a3, a3)),
+      '(left factor first would exchange ab and ba)')
+# Problem 4
+q4a, q4b = from_cycles(4, [1, 2, 3]), from_cycles(4, [1, 2], [3, 4])
+q4c = mul(from_cycles(4, [1, 2]), from_cycles(4, [1, 4]))
+assert (order(q4a), order(q4b), order(q4c)) == (3, 2, 3) and q4c == from_cycles(4, [1, 4, 2])
+assert mul(from_cycles(4, [1, 4]), from_cycles(4, [1, 2])) == from_cycles(4, [1, 2, 4])
+print('  Problem 4: orders', order(q4a), order(q4b), order(q4c), '; (1 2)(1 4) =', show(q4c))
+# Problem 5
+c4 = from_cycles(4, [1, 2, 3, 4])
+sq = mul(c4, c4)
+assert sq == from_cycles(4, [1, 3], [2, 4])
+f1, f2, f3 = from_cycles(4, [3, 2, 1]), from_cycles(4, [1, 2]), from_cycles(4, [1, 3])
+rows = []
+for x in range(1, 5):
+    y1 = f1[x]; y2 = f2[y1]; y3 = f3[y2]; y4 = sq[y3]
+    rows.append([x, y1, y2, y3, y4])
+assert rows == [[1, 3, 3, 1, 3], [2, 1, 2, 2, 4], [3, 2, 1, 3, 1], [4, 4, 4, 4, 2]]
+p5 = mul(mul(mul(sq, f3), f2), f1)
+assert p5 == from_cycles(4, [1, 3], [2, 4]) and mul(f2, f1) == f3 and mul(mul(sq, f3), f3) == sq
+assert mul(mul(sq, f3), f3) == sq and mul(sq, f3) == from_cycles(4, [2, 4]) and mul(from_cycles(4, [2, 4]), f3) == p5
+print('  Problem 5: (1 2 3 4)^2 (1 3)(1 2)(3 2 1) =', show(p5), '; trace rows', rows)
+
+# Independent review (Nov 2026)
+g1, g2, ident8 = from_cycles(8, [1, 5, 2, 8]), from_cycles(8, [3, 6, 7]), {x: x for x in range(1, 9)}
+pj, a_j, b_j = ident8, ident8, ident8
+for j in range(1, 13):
+    pj, a_j, b_j = mul(pj, sigma), mul(a_j, g1), mul(b_j, g2)
+    assert pj == mul(a_j, b_j) == mul(b_j, a_j)
+assert from_transpositions(8, []) == ident8 and from_transpositions(8, [(1, 2), (1, 2)]) == ident8
+print('  review: sigma^j = (1 5 2 8)^j (3 6 7)^j for j = 1..12; the identity is the empty product and (1 2)(1 2): True')
