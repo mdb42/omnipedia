@@ -69,7 +69,7 @@ The same thing happened in the opening division of $a(x)$ by $2x^2 + x - 1$. Ove
 
 $$8\,a(x) = (2x^2 + x - 1)(4x^2 + 6x - 1) + (-x + 23),$$
 
-an identity in $\mathbb{Z}[x]$ (script). For odd $n$, 2 and $8 = 2^3$ are units of $\mathbb{Z}_n$. Reading the identity modulo $n$, which [[congruence-modulo-n|congruence arithmetic]] allows, and multiplying by the inverse of 8 gives $a = bq + r$ in $\mathbb{Z}_n[x]$ with $q = 8^{-1}(4x^2 + 6x - 1)$ and $r = 8^{-1}(-x + 23)$, a remainder of degree 1. By uniqueness, that is the division in $\mathbb{Z}_n[x]$, whether $\mathbb{Z}_n$ is a field, like $\mathbb{Z}_7$, or not, like $\mathbb{Z}_{15}$. The division needs an inverse for the leading coefficient 2, and nothing else.
+an identity in $\mathbb{Z}[x]$ (script). For odd $n > 1$, 2 and $8 = 2^3$ are units of $\mathbb{Z}_n$. Reading the identity modulo $n$, which [[congruence-modulo-n|congruence arithmetic]] allows, and multiplying by the inverse of 8 gives $a = bq + r$ in $\mathbb{Z}_n[x]$ with $q = 8^{-1}(4x^2 + 6x - 1)$ and $r = 8^{-1}(-x + 23)$, a remainder of degree 1. By uniqueness, that is the division in $\mathbb{Z}_n[x]$, whether $\mathbb{Z}_n$ is a field, like $\mathbb{Z}_7$, or not, like $\mathbb{Z}_{15}$. The division needs an inverse for the leading coefficient 2, and nothing else.
 
 ## Long division is the proof as a procedure
 

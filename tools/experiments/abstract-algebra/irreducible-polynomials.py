@@ -223,3 +223,13 @@ for p in (2, 3, 5, 7, 11, 13):
         h = mul(K, h, P(K, [-a_, 1]))
     assert h[0] == (-1) ** (p - 1) * math.factorial(p - 1) % p == (p - 1) % p
 print('  constant term of prod_{a=1}^{p-1} (x - a) is (p-1)! up to sign and equals -1 mod p, p <= 13: True')
+
+print('\n== Independent review (Nov 2026): 0 as a rational root, and the prime 2')
+assert ev(QQ, f, 0) == -2 and ev(QQ, P(QQ, [1, 1, 1]), 0) == 1 and ev(QQ, P(QQ, [5, -1, 3, 2]), 0) == 5
+assert all(ev(QQ, P(QQ, [a0, 1, 4, 3]), 0) == a0 for a0 in range(-5, 6))
+print('  f(0) = -2, (x^2 + x + 1)(0) = 1, c(0) = 5: 0 is a root of none; f(0) is the constant term: True')
+assert all(a ** 5 % 3 == a ** 3 * a ** 2 % 3 == a * a ** 2 % 3 == a for a in range(3))
+K2 = Zmod(2)
+assert -3 % 2 == 1 == 1 * 1 % 2 and roots(K2, P(K2, [1, 1, 1])) == [] and [ev(K2, P(K2, [1, 1, 1]), a) for a in (0, 1)] == [1, 1]
+assert P(K2, [-2, 0, 1]) == mul(K2, P(K2, [0, 1]), P(K2, [0, 1]))
+print('  mod 2: -3 = 1 is a square, x^2 + x + 1 has no root, x^2 - 2 = x * x: True')

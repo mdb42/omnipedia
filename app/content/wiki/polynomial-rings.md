@@ -171,7 +171,7 @@ Let $R$ be commutative. For $f = a_0 + a_1 x + \cdots + a_n x^n$ in $R[x]$ and $
 
 $$f(c) = a_0 + a_1 c + a_2 c^2 + \cdots + a_n c^n$$
 
-of $R$, obtained by replacing the indeterminate by $c$ and computing in $R$. Each polynomial thus defines a function $R \to R$, $c \mapsto f(c)$, called the **polynomial function** of $f$. Evaluation is useful because it respects the ring operations. The idea of the proof: multiplying out $f(c)\,g(c)$ and collecting by powers of $c$ gives $(fg)(c)$, provided $c^i$ can be moved past $b_j$.
+of $R$, obtained by replacing the indeterminate by $c$ and computing in $R$. Here $a_0 c^0$ means $a_0$, so the definition makes sense even when $R$ has no identity; in the proof below, a term with $i = 0$ or $j = 0$ is read the same way. Each polynomial thus defines a function $R \to R$, $c \mapsto f(c)$, called the **polynomial function** of $f$. Evaluation is useful because it respects the ring operations. The idea of the proof: multiplying out $f(c)\,g(c)$ and collecting by powers of $c$ gives $(fg)(c)$, provided $c^i$ can be moved past $b_j$.
 
 **Theorem.** Let $R$ be a commutative ring, $f, g \in R[x]$ and $c \in R$. Then
 
@@ -220,7 +220,7 @@ The arithmetic of the coefficients still shows through. In $\mathbb{Z}[x, y]$, $
 
 These problems are from the course's assignment on §4.1, §5.1 and §5.2. Each is solved in full from the results of this unit.
 
-**Problem 1.** Let $f(x) = 1 + 2x$. (a) Regarding $f(x)$ as an element of $\mathbb{Z}_4[x]$, prove that it is a unit by finding its inverse. (b) Do the same in $\mathbb{Z}_8[x]$.
+**Problem 1.** Let $f(x) = 1 + 2x$. (a) Regarding $f(x)$ as an element of $\mathbb{Z}_4[x]$, prove that it is a unit by finding its inverse and multiplying the two to get 1. (b) Do the same in $\mathbb{Z}_8[x]$.
 
 In $\mathbb{Z}_4[x]$ the inverse of $1 + 2x$ is $1 + 2x$ itself, and in $\mathbb{Z}_8[x]$ it is $1 + 6x + 4x^2$. In each ring this is the only inverse, because [[basic-properties-of-rings|the inverse of a unit is unique]].
 

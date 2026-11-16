@@ -9,7 +9,7 @@ The running example of this unit,
 
 $$f(x) = x^4 + x^3 - x^2 - 2x - 2,$$
 
-has no rational roots. If $f(r/s) = 0$ for a fraction in lowest terms, the rational root test proved below forces $r$ to divide $-2$ and $s$ to divide 1, so the only candidates are $\pm 1$ and $\pm 2$, and the values there are $f(1) = -3$, $f(-1) = -1$, $f(2) = 14$ and $f(-2) = 6$. Yet $f(x)$ is not "prime" among polynomials with rational coefficients, because
+has no rational roots. If $f(r/s) = 0$ for a nonzero fraction in lowest terms, the rational root test proved below forces $r$ to divide $-2$ and $s$ to divide 1, and 0 is not a root since $f(0) = -2$, so the only candidates are $\pm 1$ and $\pm 2$, and the values there are $f(1) = -3$, $f(-1) = -1$, $f(2) = 14$ and $f(-2) = 6$. Yet $f(x)$ is not "prime" among polynomials with rational coefficients, because
 
 $$f(x) = (x^2 - 2)(x^2 + x + 1).$$
 
@@ -65,7 +65,7 @@ $$f(x) = p_1(x) p_2(x) \cdots p_r(x) = q_1(x) q_2(x) \cdots q_s(x)$$
 
 with every $p_i$ and $q_j$ irreducible, then $r = s$, and after the $q_j$ are renumbered, each $q_i$ is an associate of $p_i$.
 
-*Proof of existence.* Suppose some nonconstant polynomials are not products of irreducibles. By the well-ordering principle, among them there is one of least degree, $f$. It is not irreducible (an irreducible is a product of one irreducible), so $f = gh$ with $g$ and $h$ of lower, positive degree. By the choice of $f$, both $g$ and $h$ are products of irreducibles, and so is $f = gh$, a contradiction.
+*Proof of existence.* Suppose some nonconstant polynomials are not products of irreducibles. By the well-ordering principle, among them there is one of least degree, $f$. It is not irreducible (an irreducible is a product of one irreducible), so $f = gh$ with $g$ and $h$ of lower, positive degree. By the choice of $f$, both $g$ and $h$ are products of irreducibles, and so is $f = gh$, which contradicts the choice of $f$. Hence every nonconstant polynomial in $F[x]$ is a product of irreducible polynomials. $\blacksquare$
 
 *Proof of uniqueness.* By induction on $r$. If $r = 1$, then $p_1 = q_1 \cdots q_s$ is irreducible. If $s \ge 2$, it would be the product of $q_1$ and $q_2 \cdots q_s$, both of positive degree and so of lower degree than $p_1$, contradicting irreducibility; so $s = 1$ and $q_1 = p_1$.
 
@@ -112,7 +112,7 @@ $$(x - c)(b_n x^{n-1} + \cdots + b_2 x + b_1) + b_0 = b_n x^n + \sum_{k=1}^{n-1}
 
 By the uniqueness of the quotient and remainder, the quotient is $b_n x^{n-1} + \cdots + b_1$ and the remainder is $b_0$, which is $f(c)$ by the remainder theorem.
 
-Since $g(2) = 0$ and $g(-1) = 0$, the factor theorem gives the factors $x - 2$ and $x + 1$. Dividing them out leaves $x^2 + x + 1$, which has no rational root (by the rational root test below, its only candidates are $\pm 1$, which give 3 and 1) and so is irreducible by the test for degree 2 below. That proves $g(x) = (x - 2)(x + 1)(x^2 + x + 1)$ is its factorization into irreducibles.
+Since $g(2) = 0$ and $g(-1) = 0$, the factor theorem gives the factors $x - 2$ and $x + 1$. Dividing them out leaves $x^2 + x + 1$, which has no rational root (0 is not a root, since the constant term is 1, and by the rational root test below the only other candidates are $\pm 1$, which give 3 and 1) and so is irreducible by the test for degree 2 below. That proves $g(x) = (x - 2)(x + 1)(x^2 + x + 1)$ is its factorization into irreducibles.
 
 ### At most $n$ roots
 
@@ -175,6 +175,8 @@ Over $\mathbb{Q}$ the root test is not yet a finite check, and it says nothing a
 
 **Theorem (rational root test).** Let $f(x) = a_n x^n + \cdots + a_1 x + a_0$ have integer coefficients. If a nonzero rational number $r/s$, in lowest terms, is a root of $f(x)$, then $r \mid a_0$ and $s \mid a_n$.
 
+The test does not need to treat 0 separately: 0 is a root exactly when $a_0 = 0$, since $f(0) = a_0$. So when $a_0 \neq 0$, as in every example below, the candidates it lists are all the possible rational roots.
+
 The idea: after clearing denominators, every term but one is a multiple of $r$, so $r$ must divide the remaining one, and the same goes for $s$.
 
 *Proof.* Substitute $r/s$ and multiply by $s^n$:
@@ -189,7 +191,7 @@ The test produces a finite list of candidates. For the cubic $c(x) = 2x^3 + 3x^2
 |---|---|---|---|---|---|---|---|---|
 | $c(t)$ | $-165$ | $-5$ | $7$ | $6$ | $\tfrac{11}{2}$ | $9$ | $\tfrac{105}{2}$ | $325$ |
 
-None is 0, so $c(x)$ has no rational root, and being of degree 3, it is irreducible in $\mathbb{Q}[x]$. It does have a real root, between $-\tfrac{5}{2}$ and $-1$ where the values change sign, at about $-2.228028$; the test shows that this root is irrational. The test only lists candidates: $2x^2 - 3x - 2$ has the candidates $\pm 1, \pm 2, \pm \tfrac{1}{2}$, and two of them, $2$ and $-\tfrac{1}{2}$, are roots, because $2x^2 - 3x - 2 = (2x + 1)(x - 2)$. The rational root test is Hungerford's Theorem 4.21.
+None is 0, and $c(0) = 5$, so $c(x)$ has no rational root, and being of degree 3, it is irreducible in $\mathbb{Q}[x]$. It does have a real root, between $-\tfrac{5}{2}$ and $-1$ where the values change sign, at about $-2.228028$; the test shows that this root is irrational. The test only lists candidates: $2x^2 - 3x - 2$ has the candidates $\pm 1, \pm 2, \pm \tfrac{1}{2}$, and two of them, $2$ and $-\tfrac{1}{2}$, are roots, because $2x^2 - 3x - 2 = (2x + 1)(x - 2)$. The rational root test is Hungerford's Theorem 4.21.
 
 ### Gauss's lemma
 
@@ -252,7 +254,7 @@ The idea: a factorization over $\mathbb{Q}$ becomes, by Gauss's lemma, a factori
 This is Hungerford's Theorem 4.25. It converts a question over the infinite field $\mathbb{Q}$ into a finite question over $\mathbb{Z}_p$. Two examples:
 
 - $k(x) = x^4 + 3x^3 + 1$ reduces modulo 2 to $x^4 + x^3 + 1$, which has no root in $\mathbb{Z}_2$ (its values at 0 and 1 are both 1). Having no root, it has no factor of degree 1, and so none of degree 3; if it were reducible, it would be a product of two quadratics. A factorization into two quadratics over $\mathbb{Z}_2$ would have the form $(x^2 + ax + b)(x^2 + cx + d)$, since the only nonzero element of $\mathbb{Z}_2$ is 1. Then $bd = 1$ forces $b = d = 1$, and the coefficients of $x^3$ and of $x$ would be $a + c$ and $a + c$, which must equal 1 and 0. So $\bar k$ is irreducible in $\mathbb{Z}_2[x]$, and $k(x)$ is irreducible in $\mathbb{Q}[x]$.
-- $m(x) = x^5 - x - 1$ reduces modulo 3 to $x^5 + 2x + 2$. It has no root in $\mathbb{Z}_3$: for every $a \in \mathbb{Z}_3$, $a^3 = a$ by Fermat's little theorem, so $a^5 = a^3 a^2 = a^3 = a$ and $\bar m(a) = a - a - 1 = -1 \neq 0$. A reducible quintic is a product of two polynomials whose degrees add to 5, so it has a factor of degree 1 or 2, which a constant multiple makes monic. A factor of degree 1 would give a root, and the script divides $\bar m$ by each of the nine monic quadratics in $\mathbb{Z}_3[x]$ and finds a nonzero remainder every time. So $\bar m$ is irreducible, and $m(x)$ is irreducible in $\mathbb{Q}[x]$.
+- $m(x) = x^5 - x - 1$ reduces modulo 3 to $x^5 + 2x + 2$. It has no root in $\mathbb{Z}_3$: for every $a \in \mathbb{Z}_3$, $a^3 = a$ by Fermat's little theorem, so $a^5 = a^3 a^2 = a \cdot a^2 = a^3 = a$ and $\bar m(a) = a - a - 1 = -1 \neq 0$. A reducible quintic is a product of two polynomials whose degrees add to 5, so it has a factor of degree 1 or 2, which a constant multiple makes monic. A factor of degree 1 would give a root, and the script divides $\bar m$ by each of the nine monic quadratics in $\mathbb{Z}_3[x]$ and finds a nonzero remainder every time. So $\bar m$ is irreducible, and $m(x)$ is irreducible in $\mathbb{Q}[x]$.
 
 The converse fails, and the choice of prime matters. Modulo 2, $m(x)$ becomes $x^5 + x + 1 = (x^2 + x + 1)(x^3 + x^2 + 1)$, and modulo 3, $k(x)$ becomes $x^4 + 1 = (x^2 + x + 2)(x^2 + 2x + 2)$. A factorization modulo $p$ proves nothing about $\mathbb{Q}$; only an irreducible reduction does.
 
@@ -322,7 +324,7 @@ For the running example, $x^2 + x + 1$ has discriminant $1 - 4 = -3 < 0$, so it 
 | $\mathbb{Z}_{13}$ | $(x + 4)(x + 10)(x^2 + 11)$ |
 | $\mathbb{Z}_{17}$ | $(x + 6)(x + 11)(x^2 + x + 1)$ |
 
-Modulo a prime $p \ne 2, 3$, the factor $x^2 - 2$ splits exactly when 2 is a square modulo $p$, and since $4(x^2 + x + 1) = (2x + 1)^2 + 3$, the factor $x^2 + x + 1$ splits exactly when $-3$ is a square. In both cases the quadratic splits exactly when it has a root. A root of $x^2 - 2$ is a square root of 2. If $c$ is a root of $x^2 + x + 1$, then $(2c + 1)^2 = -3$; and if $s^2 = -3$, then $c = (s - 1)/2$ is a root, where 2 has an inverse because $p$ is odd. The primes 11, 13 and 17 show three of the four combinations, and 7 shows the fourth, with both splitting and the root 4 shared, so that $x - 4 = x + 3$ appears twice. Modulo 3, $x^2 + x + 1 = (x - 1)^2$ is a square. Which primes give which pattern is a question for number theory, the law of quadratic reciprocity, beyond this course. The point for algebra is the first column: irreducibility belongs to a polynomial together with a field.
+Modulo a prime $p \ne 2, 3$, the factor $x^2 - 2$ splits exactly when 2 is a square modulo $p$, and since $4(x^2 + x + 1) = (2x + 1)^2 + 3$, the factor $x^2 + x + 1$ splits exactly when $-3$ is a square. In both cases the quadratic splits exactly when it has a root. A root of $x^2 - 2$ is a square root of 2. If $c$ is a root of $x^2 + x + 1$, then $(2c + 1)^2 = -3$; and if $s^2 = -3$, then $c = (s - 1)/2$ is a root, where 2 has an inverse because $p$ is odd. The primes 11, 13 and 17 show three of the four combinations, and 7 shows the fourth, with both splitting and the root 4 shared, so that $x - 4 = x + 3$ appears twice. Modulo 3, $x^2 + x + 1 = (x - 1)^2$ is a square. Modulo 2 the second equivalence fails, which is why 2 is excluded: $-3 = 1$ is a square, yet $x^2 + x + 1$ has no root (its values at 0 and 1 are both 1), while $x^2 - 2 = x \cdot x$ splits. Which primes give which pattern is a question for number theory, the law of quadratic reciprocity, beyond this course. The point for algebra is the first column: irreducibility belongs to a polynomial together with a field.
 
 ## Where it leads
 

@@ -196,3 +196,12 @@ assert abs((s2 ** 4 - 2 * s2 ** 2 - 3 * s2 - 2) - (-2 - 3 * s2)) < 1e-12
 assert abs((s2 ** 4 - 2 * s2 ** 2 + 3 * s2 - 2) - (-2 + 3 * s2)) < 1e-12
 assert sub(QQ, P(QQ, a), mul(QQ, P(QQ, [0, 0, 1]), P(QQ, [-1, 1, 1]))) == P(QQ, [3, -1, 1, 1])
 print('  1729 + 1001 = 2730; 1001 = 19 * 52 + 13; g(+-sqrt 2) = -2 -+ 3 sqrt 2; a - x^2(x^2 + x - 1) = x^3 + x^2 - x + 3: True')
+
+print('\n== Independent review (Nov 2026): the cleared identity modulo odd n > 1')
+for n in range(3, 100, 2):
+    Kn = Zmod(n)
+    assert math.gcd(2, n) == 1 == math.gcd(8, n)
+    qn, rn = divmod_poly(Kn, P(Kn, a), P(Kn, b))
+    assert deg(rn) == 1 and qn == scal(Kn, pow(8, -1, n), P(Kn, q8)) and rn == scal(Kn, pow(8, -1, n), P(Kn, r8))
+assert P(Zmod(1), b) == ()
+print('  odd n from 3 to 99: 2 and 8 are units, the remainder has degree 1; in Z_1[x] the divisor is 0: True')
