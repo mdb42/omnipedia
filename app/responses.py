@@ -135,6 +135,26 @@ def _finish(resp):
     return resp
 
 
+def deployed_commit(path=os.path.join(os.path.dirname(__file__), 'content', '.commit')):
+    """The commit this deploy was built from (the deploy job writes the file), or None on a local run."""
+    try:
+        with open(path, encoding='ascii') as f:
+            commit = f.read().strip()
+        return commit if len(commit) == 40 and all(c in '0123456789abcdef' for c in commit) else None
+    except (OSError, ValueError):
+        return None
+
+
+COMMIT = deployed_commit()
+
+
+@app.route('/api/version')
+def version():
+    """Which commit the site runs. The deploy job reads it to skip deploys that change nothing the site
+    serves (tools/deploy_needed.py); it also answers "is my change live yet?"."""
+    return jsonify({'commit': COMMIT})
+
+
 def _wants_json():
     return request.path.startswith('/api/')
 
