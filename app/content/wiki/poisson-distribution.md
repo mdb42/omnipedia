@@ -246,7 +246,7 @@ For $\lambda$ that is not a whole number, write $\lambda = n + r$ with $n$ a who
 
 $$\frac{X - \lambda}{\sqrt{\lambda}} = \sqrt{\frac{n}{\lambda}}\cdot\frac{X_n - n}{\sqrt{n}} + \frac{R - r}{\sqrt{\lambda}}.$$
 
-As $\lambda$ grows, the factor $\sqrt{n/\lambda}$ tends to 1. The last term converges in probability to 0, since by Chebyshev's inequality $P(\lvert R - r\rvert \ge \varepsilon\sqrt{\lambda}) \le r/(\varepsilon^2\lambda) \le 1/(\varepsilon^2\lambda)$. A factor that tends to 1 and an added term that tends to 0 in probability do not change a limit in distribution. That is Slutsky's theorem, which [[central-limit-theorem|The Central Limit Theorem]] states, proves for a factor and cites for an added term. So the normal limit holds for every large $\lambda$, with that one step resting on the cited theorem.
+As $\lambda$ grows, the factor $\sqrt{n/\lambda}$ tends to 1. The last term converges in probability to 0, since by Chebyshev's inequality $P(\lvert R - r\rvert \ge \varepsilon\sqrt{\lambda}) \le r/(\varepsilon^2\lambda) \le 1/(\varepsilon^2\lambda)$. A factor that tends to 1 and an added term that tends to 0 in probability do not change a limit in distribution. That is Slutsky's theorem, which [[moment-generating-functions-and-slutskys-theorem|Moment Generating Functions and Slutsky's Theorem]] states, proves for a factor and cites for an added term. So the normal limit holds for every large $\lambda$, with that one step resting on the cited theorem.
 
 The skewness $1/\sqrt{\lambda}$ measures how far from normal the count still is.
 
