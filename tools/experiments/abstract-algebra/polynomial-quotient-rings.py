@@ -129,8 +129,7 @@ print('  [2][2] =', fmt(rem(K3, mul(K3, (2,), (2,)), f3)), ' [2] + [2] =', fmt(a
 
 
 print('\n== Worked problems (reference pass, Nov 2026)')
-print('  Assignment 7 has no problem on the rings F[x]/(p(x)), so this article has no worked')
-print('  problems. The checks below cover the proof steps written out in the reference pass.')
+print('  First the checks for the proof steps written out in the reference pass, then Problem 1.')
 from polyarith import all_monic, is_irreducible_fp  # noqa: E402
 
 K3r = Zmod(3)
@@ -216,3 +215,42 @@ m4i = P(K2r, [1, 0, 0, 1, 1])
 assert is_irreducible_fp(K2r, m4i)
 assert all(gcd(K2r, h, m4i)[0] == (1,) for h in elements(K2r, m4i) if h)
 print('  modulo x^4 + x^3 + 1 over Z_2: gcd(h, modulus) = 1 for all 15 nonzero remainders: ok')
+
+
+print('\n-- Problem 1 (assignment on subrings and quotient rings, problem 8): Z_2[x]/(x^3 + 1)')
+c3 = P(K2r, [1, 0, 0, 1])
+assert [fmt(t) for t in factor_fp(K2r, c3)] == ['x + 1', 'x^2 + x + 1']
+assert mul(K2r, P(K2r, [1, 1]), P(K2r, [1, 1, 1])) == c3
+assert [ev(K2r, P(K2r, [1, 1, 1]), c) for c in (0, 1)] == [1, 1]
+
+
+def lab3(e):
+    c = list(e) + [0] * (3 - len(e))
+    return f'{c[2]}{c[1]}{c[0]}'
+
+
+E8 = [P(K2r, [c0, c1, c2]) for c2 in range(2) for c1 in range(2) for c0 in range(2)]
+assert len(set(E8)) == 8 and [lab3(e) for e in E8] == ['000', '001', '010', '011', '100', '101', '110', '111']
+TABLE8 = [['001', '010', '011', '100', '101', '110', '111'],
+          ['010', '100', '110', '001', '011', '101', '111'],
+          ['011', '110', '101', '101', '110', '011', '000'],
+          ['100', '001', '101', '010', '110', '011', '111'],
+          ['101', '011', '110', '110', '011', '101', '000'],
+          ['110', '101', '011', '011', '101', '110', '000'],
+          ['111', '111', '000', '111', '000', '000', '111']]
+for i, a in enumerate(E8[1:]):
+    for j, b in enumerate(E8[1:]):
+        assert lab3(rem(K2r, mul(K2r, a, b), c3)) == TABLE8[i][j], (lab3(a), lab3(b))
+print('  all 49 entries of the multiplication table in the article: ok')
+units8 = {lab3(a): lab3(b) for a in E8 for b in E8 if rem(K2r, mul(K2r, a, b), c3) == (1,)}
+assert units8 == {'001': '001', '010': '100', '100': '010'}
+zero8 = sorted((lab3(a), lab3(b)) for a in E8[1:] for b in E8[1:] if not rem(K2r, mul(K2r, a, b), c3))
+assert zero8 == sorted([('011', '111'), ('101', '111'), ('110', '111'), ('111', '011'), ('111', '101'), ('111', '110')])
+zd8 = sorted({a for a, _ in zero8})
+assert zd8 == ['011', '101', '110', '111'] and len(zd8) + len(units8) == 7
+for a in E8[1:]:
+    assert (gcd(K2r, a, c3)[0] == (1,)) == (lab3(a) in units8)
+    assert (ev(K2r, a, 1) == 0) == (lab3(a) in ('011', '101', '110'))
+assert rem(K2r, mul(K2r, P(K2r, [1, 1]), P(K2r, [1, 1])), c3) == P(K2r, [1, 0, 1])
+print('  units and inverses:', units8)
+print('  zero divisors:', zd8, ' ordered pairs with product 0:', len(zero8), zero8)

@@ -10,7 +10,7 @@ The squares in $\mathbb{Z}_3$ are 0, 1 and 1, so 2 has no square root there. The
 
 The method is an old one moved to polynomials. The second unit built $\mathbb{Z}_n$ by ignoring multiples of a fixed integer $n$. [[congruence-modulo-n|Congruence modulo $n$]] sorted the integers into classes, the classes could be added and multiplied, and $\mathbb{Z}_n$ was a field exactly when $n$ was prime. The previous unit gave polynomials over a field the divisibility theory of the integers: a division algorithm, greatest common divisors with Bezout's identity, and unique factorization. This unit puts the two together. Ignoring multiples of a fixed polynomial $p(x)$ gives **congruence modulo $p(x)$**. Its classes form a ring $F[x]/(p(x))$, and that ring is a field exactly when $p(x)$ is irreducible.
 
-The proofs are the integer proofs with polynomials in every place. The articles set them out in the same order, so the parallel can be read line by line, and each step is proved in full. The unit takes three steps:
+The proofs are the integer proofs with polynomials in every place. The articles set them out in the same order, so the parallel can be read line by line, and each step is proved in full. The second and third articles each close with a worked problem from the course's assignments, solved completely. The unit takes three steps:
 
 1. first the relation itself: congruence modulo $p(x)$, its classes, and the rules for computing with it;
 2. then the classes as a ring, with $\mathbb{C}$ and $\mathbb{Q}(\sqrt 2)$ as first examples, and units decided by greatest common divisors;

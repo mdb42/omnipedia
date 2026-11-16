@@ -241,6 +241,60 @@ $$m(x) = x^8 + x^4 + x^3 + x + 1$$
 | $x^p - x = \prod_{a \in \mathbb{Z}_p} (x - a)$ | $x^q - x = \prod_{c \in E} (x - c)$ |
 | no new elements | a new element $[x]$, a root of $p(x)$ |
 
+## Worked problems
+
+This problem is from the course's assignment on subrings and quotient rings. It is solved in full from the results of this unit. The assignment writes the indeterminate as $t$; here it is $x$, as on the rest of the page.
+
+**Problem 1.** How many elements are in the ring $\mathbb{Z}_2[x]/(x^3 + x + 1)$? List them. The assignment states that the ring is a field; prove it, and find the inverse of each nonzero element.
+
+The ring has $2^3 = 8$ elements, one for each remainder $a_0 + a_1 x + a_2 x^2$ with coefficients in $\mathbb{Z}_2$. Write $\theta = [x]$. Then $\theta^3 + \theta + 1 = 0$, that is, $\theta^3 = -\theta - 1 = \theta + 1$, and the elements are
+
+$$0, \quad 1, \quad \theta, \quad \theta + 1, \quad \theta^2, \quad \theta^2 + 1, \quad \theta^2 + \theta, \quad \theta^2 + \theta + 1.$$
+
+*The ring is a field.* The modulus $x^3 + x + 1$ has the value 1 at 0 and the value $1 + 1 + 1 = 1$ at 1, so it has no root in $\mathbb{Z}_2$. A cubic without a root is irreducible ([[irreducible-polynomials|degrees 2 and 3]]). By the theorem of this article, the ring is a field, so each of the seven nonzero elements has an inverse.
+
+*The inverses, from the powers of $\theta$.* Each power comes from the previous one by multiplying by $\theta$ and replacing $\theta^3$ by $\theta + 1$:
+
+- $\theta^3 = \theta + 1$;
+- $\theta^4 = \theta(\theta + 1) = \theta^2 + \theta$;
+- $\theta^5 = \theta(\theta^2 + \theta) = \theta^3 + \theta^2 = \theta^2 + \theta + 1$;
+- $\theta^6 = \theta(\theta^2 + \theta + 1) = \theta^3 + \theta^2 + \theta = \theta^2 + 2\theta + 1 = \theta^2 + 1$;
+- $\theta^7 = \theta(\theta^2 + 1) = \theta^3 + \theta = 2\theta + 1 = 1$.
+
+The seven powers $\theta^0, \ldots, \theta^6$ are seven different elements, so they are all the nonzero elements, and $\theta$ is a generator. Since $\theta^i \theta^{7 - i} = \theta^7 = 1$, the inverse of $\theta^i$ is $\theta^{7 - i}$.
+
+| Element | Power of $\theta$ | Inverse | Inverse as a power |
+|---|---|---|---|
+| $1$ | $\theta^0$ | $1$ | $\theta^0$ |
+| $\theta$ | $\theta^1$ | $\theta^2 + 1$ | $\theta^6$ |
+| $\theta^2$ | $\theta^2$ | $\theta^2 + \theta + 1$ | $\theta^5$ |
+| $\theta + 1$ | $\theta^3$ | $\theta^2 + \theta$ | $\theta^4$ |
+| $\theta^2 + \theta$ | $\theta^4$ | $\theta + 1$ | $\theta^3$ |
+| $\theta^2 + \theta + 1$ | $\theta^5$ | $\theta^2$ | $\theta^2$ |
+| $\theta^2 + 1$ | $\theta^6$ | $\theta$ | $\theta^1$ |
+
+The three pairs can be multiplied out directly:
+
+- $\theta(\theta^2 + 1) = \theta^3 + \theta = (\theta + 1) + \theta = 1$;
+- $\theta^2(\theta^2 + \theta + 1) = \theta^4 + \theta^3 + \theta^2 = (\theta^2 + \theta) + (\theta + 1) + \theta^2 = 1$;
+- $(\theta + 1)(\theta^2 + \theta) = \theta^3 + 2\theta^2 + \theta = \theta^3 + \theta = 1$.
+
+*The inverses, from Bezout's identity.* The proof that the ring is a field finds each inverse by the Euclidean algorithm, and it gives the same table. For $x$ and for $x + 1$ one division is enough:
+
+$$x^3 + x + 1 = x\,(x^2 + 1) + 1, \qquad x^3 + x + 1 = (x + 1)(x^2 + x) + 1.$$
+
+So $x(x^2 + 1) \equiv 1$ and $(x + 1)(x^2 + x) \equiv 1$ modulo $x^3 + x + 1$, since $-1 = 1$. For $x^2$ two divisions are needed:
+
+$$x^3 + x + 1 = x \cdot x^2 + (x + 1), \qquad x^2 = (x + 1)(x + 1) + 1.$$
+
+Working back, $1 = x^2 + (x + 1)(x + 1) = x^2 + (x + 1)\big((x^3 + x + 1) + x \cdot x^2\big)$, so $x^2\,(x^2 + x + 1) \equiv 1$. A third way is the proposition $a^{q-1} = 1$ with $q = 8$: every nonzero $a$ satisfies $a^7 = 1$, so $a^{-1} = a^6$.
+
+*The link with the other field of eight elements.* The first article and the table of sizes above use $\mathbb{Z}_2[x]/(x^3 + x^2 + 1)$. Both cubics are irreducible of degree 3 over $\mathbb{Z}_2$, and the script factors
+
+$$x^8 - x = x\,(x + 1)(x^3 + x + 1)(x^3 + x^2 + 1).$$
+
+By the proposition on irreducible factors of $x^q - x$, each cubic has three roots in the field of this problem. The script finds them: $x^3 + x + 1$ has the roots $\theta$, $\theta^2$ and $\theta^4$, and $x^3 + x^2 + 1$ has their inverses $\theta^6 = \theta^2 + 1$, $\theta^5 = \theta^2 + \theta + 1$ and $\theta^3 = \theta + 1$. For $\theta + 1$ the check by hand is $(\theta + 1)^2 = \theta^2 + 1$ and $(\theta + 1)^3 = (\theta^2 + 1)(\theta + 1) = \theta^3 + \theta^2 + \theta + 1 = \theta^2$, so $(\theta + 1)^3 + (\theta + 1)^2 + 1 = \theta^2 + \theta^2 + 1 + 1 = 0$. So this field contains a root of $x^3 + x^2 + 1$, as the other field contains a root of $x^3 + x + 1$. That any two fields with eight elements are isomorphic is the uniqueness theorem cited above.
+
 ## Where it leads
 
 - The multiples of $p(x)$ form an ideal, which is maximal exactly when $p(x)$ is irreducible; fields arise as quotients by maximal ideals in general ([[ideals-and-principal-ideal-domains]], [[quotient-rings]]).

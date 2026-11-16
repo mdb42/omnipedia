@@ -181,8 +181,7 @@ print('  extended Euclid inverse of {57}:', hex(tobyte(rem(K2, u, m))))
 
 
 print('\n== Worked problems (reference pass, Nov 2026)')
-print('  Assignment 7 has no problem on fields built from irreducible polynomials, so this article')
-print('  has no worked problems. The checks below cover the proofs written out in the reference pass.')
+print('  First the checks for the proofs written out in the reference pass, then Problem 1.')
 
 # Powers of 1 + alpha in K, step by step, and of beta in L.
 assert [fmt(qpow(K3, one_a, k, pK), 'a') for k in range(1, 5)] == ['a + 1', '2a', '2a + 1', '2']
@@ -267,3 +266,41 @@ for r_ in rts:
     prod_ = new
 assert len(rts) == 4 and prod_ == [P(K11, [c]) for c in f11]
 print('  f = (y - r1)(y - r2)(y - r3)(y - r4) over the 121-element field, with the four roots found above: ok')
+
+
+print('\n-- Problem 1 (assignment on subrings and quotient rings, problem 9): Z_2[x]/(x^3 + x + 1)')
+c8 = P(K2, [1, 1, 0, 1])
+assert [ev_ for ev_ in [(0 + 0 + 1) % 2, (1 + 1 + 1) % 2]] == [1, 1] and is_irreducible_fp(K2, c8)
+T = P(K2, [0, 1])
+names = {(): '0', (1,): '1', (0, 1): 't', (1, 1): 't + 1', (0, 0, 1): 't^2', (1, 0, 1): 't^2 + 1',
+         (0, 1, 1): 't^2 + t', (1, 1, 1): 't^2 + t + 1'}
+F8 = elements(K2, c8)
+assert len(F8) == 8 and set(F8) == set(names)
+tp = [qpow(K2, T, k, c8) for k in range(8)]
+assert [names[e] for e in tp] == ['1', 't', 't^2', 't + 1', 't^2 + t', 't^2 + t + 1', 't^2 + 1', '1']
+assert len(set(tp[:7])) == 7
+print('  powers t^0..t^7:', [names[e] for e in tp])
+INV = {'1': '1', 't': 't^2 + 1', 't^2': 't^2 + t + 1', 't + 1': 't^2 + t', 't^2 + t': 't + 1',
+       't^2 + t + 1': 't^2', 't^2 + 1': 't'}
+found = {names[a]: names[b] for a in F8 for b in F8 if rem(K2, mul(K2, a, b), c8) == (1,)}
+assert found == INV and len(found) == 7
+for i in range(7):
+    assert INV[names[tp[i]]] == names[tp[(7 - i) % 7]]                 # inverse of t^i is t^(7 - i)
+    assert qpow(K2, tp[i], 6, c8) == tp[(7 - i) % 7]                   # a^(-1) = a^6
+    d_, u_, v_ = gcd(K2, tp[i], c8)
+    assert d_ == (1,) and names[rem(K2, u_, c8)] == INV[names[tp[i]]]  # extended Euclid agrees
+print('  inverses (by search, by t^(7-i), by a^6 and by extended Euclid):', found)
+# the divisions quoted in the article
+assert add(K2, mul(K2, T, P(K2, [1, 0, 1])), P(K2, [1])) == c8
+assert add(K2, mul(K2, P(K2, [1, 1]), P(K2, [0, 1, 1])), P(K2, [1])) == c8
+assert add(K2, mul(K2, T, P(K2, [0, 0, 1])), P(K2, [1, 1])) == c8
+assert add(K2, mul(K2, P(K2, [1, 1]), P(K2, [1, 1])), P(K2, [1])) == P(K2, [0, 0, 1])
+# x^8 - x and the roots of both cubics in this field
+x8 = P(K2, [0, 1] + [0] * 6 + [1])
+assert [fmt(t) for t in factor_fp(K2, x8)] == ['x', 'x + 1', 'x^3 + x^2 + 1', 'x^3 + x + 1']
+other = P(K2, [1, 0, 1, 1])
+assert [e for e in F8 if not evalq(K2, c8, e, c8)] and \
+    {names[e] for e in F8 if not evalq(K2, c8, e, c8)} == {names[tp[1]], names[tp[2]], names[tp[4]]}
+assert {names[e] for e in F8 if not evalq(K2, other, e, c8)} == {names[tp[6]], names[tp[5]], names[tp[3]]}
+assert qpow(K2, P(K2, [1, 1]), 2, c8) == P(K2, [1, 0, 1]) and qpow(K2, P(K2, [1, 1]), 3, c8) == P(K2, [0, 0, 1])
+print('  roots of x^3 + x + 1: t, t^2, t^4; roots of x^3 + x^2 + 1: t^6, t^5, t^3 (their inverses): ok')

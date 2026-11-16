@@ -140,8 +140,9 @@ print('  x^3 + x^2 + 1 irreducible over Z_2:', is_irreducible_fp(K2, p8))
 
 
 print('\n== Worked problems (reference pass, Nov 2026)')
-print('  Assignment 7 has no problem on congruence modulo a polynomial, so this article has no')
-print('  worked problems. The checks below cover the proof steps written out in the reference pass.')
+print('  The unit has two assigned problems (assignment on subrings and quotient rings, problems 8 and 9).')
+print('  They are in the next two articles; this article has none. The checks below cover the proof')
+print('  steps written out in the reference pass.')
 from polyarith import all_monic, scal, lc  # noqa: E402
 
 K3 = Zmod(3)
@@ -206,3 +207,4 @@ for dgr in (2, 3):
                 cnt += 1
 print('  irreducible p over Z_3 (degree 2, 3): gcd(k, p) = 1 for every k of degree < 5 with p not dividing k:',
       cnt, 'cases ok')
+

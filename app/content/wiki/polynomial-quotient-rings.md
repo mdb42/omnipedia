@@ -230,6 +230,54 @@ The script confirms both predictions by brute force: 15 units on the left, and o
 | $[a]$ a unit if and only if $\gcd(a, n) = 1$ | $[h]$ a unit if and only if $\gcd(h, p) = 1$ |
 | zero divisors from a factorization of $n$ | zero divisors from a factorization of $p(x)$ |
 
+## Worked problems
+
+This problem is from the course's assignment on subrings and quotient rings. It is solved in full from the results of this unit. The assignment writes the indeterminate as $t$; here it is $x$, as on the rest of the page.
+
+**Problem 1.** How many elements are in the ring $\mathbb{Z}_2[x]/(x^3 + 1)$? List them. Prove that the ring is not an integral domain by finding two nonzero elements whose product is zero. The assignment asks for one such pair; we also find every zero divisor, with a partner, and every unit, with its inverse.
+
+The ring has $2^3 = 8$ elements, because the modulus has degree 3 and each class has exactly one representative $a_0 + a_1 x + a_2 x^2$ with coefficients in $\mathbb{Z}_2$. Write $\alpha = [x]$. Then $\alpha^3 + 1 = 0$, that is, $\alpha^3 = -1 = 1$, and the elements are
+
+$$0, \quad 1, \quad \alpha, \quad \alpha + 1, \quad \alpha^2, \quad \alpha^2 + 1, \quad \alpha^2 + \alpha, \quad \alpha^2 + \alpha + 1.$$
+
+*A pair with product zero.* Multiplying out and using $2 = 0$,
+
+$$(\alpha + 1)(\alpha^2 + \alpha + 1) = \alpha^3 + 2\alpha^2 + 2\alpha + 1 = \alpha^3 + 1 = 0.$$
+
+Both factors are nonzero, since $x + 1$ and $x^2 + x + 1$ are nonzero polynomials of degree less than 3. So the ring has zero divisors and is not an integral domain.
+
+*Why the pair exists.* The same multiplication in $\mathbb{Z}_2[x]$ gives the factorization
+
+$$x^3 + 1 = (x + 1)(x^2 + x + 1),$$
+
+and the pair is this factorization read in the ring, as in the section on zero divisors. Both factors are irreducible: $x + 1$ has degree 1, and $x^2 + x + 1$ is a quadratic with the values 1 and 1 at 0 and 1, so it has no root in $\mathbb{Z}_2$. By unique factorization, an irreducible divisor of $x^3 + 1$ is one of these two.
+
+*All units and all zero divisors.* By the theorem on units, $[h]$ is a unit exactly when $\gcd(h, x^3 + 1) = 1$, that is, when neither $x + 1$ nor $x^2 + x + 1$ divides $h$. Take $h$ among the seven nonzero remainders.
+
+- By the [[irreducible-polynomials|factor theorem]], $x + 1$ divides $h$ exactly when $h(1) = 0$, that is, when $h$ has an even number of terms. Those are $x + 1$, $x^2 + 1$ and $x^2 + x$.
+- A nonzero multiple of $x^2 + x + 1$ of degree less than 3 is $x^2 + x + 1$ times a nonzero constant, and the only nonzero constant is 1. So the only such $h$ is $x^2 + x + 1$ itself.
+
+So the units are $1$, $\alpha$ and $\alpha^2$. Since $\alpha \cdot \alpha^2 = \alpha^3 = 1$, the inverses are $1^{-1} = 1$, $\alpha^{-1} = \alpha^2$ and $(\alpha^2)^{-1} = \alpha$. The other four nonzero elements are zero divisors, by the theorem that every nonzero element is one or the other. Each has a partner:
+
+- $(\alpha + 1)(\alpha^2 + \alpha + 1) = 0$, computed above;
+- $(\alpha^2 + 1)(\alpha^2 + \alpha + 1) = (\alpha + 1) \cdot (\alpha + 1)(\alpha^2 + \alpha + 1) = 0$, because $(\alpha + 1)^2 = \alpha^2 + 2\alpha + 1 = \alpha^2 + 1$;
+- $(\alpha^2 + \alpha)(\alpha^2 + \alpha + 1) = \alpha \cdot (\alpha + 1)(\alpha^2 + \alpha + 1) = 0$;
+- $\alpha^2 + \alpha + 1$ has all three of $\alpha + 1$, $\alpha^2 + 1$ and $\alpha^2 + \alpha$ as partners.
+
+The full multiplication table of the nonzero elements confirms the list. Each element is labeled by its three coefficients, so $abc$ stands for $a\alpha^2 + b\alpha + c$, and 011 is $\alpha + 1$.
+
+| $\cdot$ | 001 | 010 | 011 | 100 | 101 | 110 | 111 |
+|---|---|---|---|---|---|---|---|
+| **001** | 001 | 010 | 011 | 100 | 101 | 110 | 111 |
+| **010** | 010 | 100 | 110 | 001 | 011 | 101 | 111 |
+| **011** | 011 | 110 | 101 | 101 | 110 | 011 | 000 |
+| **100** | 100 | 001 | 101 | 010 | 110 | 011 | 111 |
+| **101** | 101 | 011 | 110 | 110 | 011 | 101 | 000 |
+| **110** | 110 | 101 | 011 | 011 | 101 | 110 | 000 |
+| **111** | 111 | 111 | 000 | 111 | 000 | 000 | 111 |
+
+The entry 000 appears six times, and only where one factor is 111 and the other is 011, 101 or 110. The entry 001 appears only in the rows of 001, 010 and 100, the three units. The script recomputes every entry.
+
 ## Where it leads
 
 - When $p(x)$ is irreducible, every nonzero class is relatively prime to it and so a unit: $F[x]/(p(x))$ is a field, it contains a root of $p(x)$, and over $\mathbb{Z}_p$ it is a finite field with $p^d$ elements ([[finite-fields-and-field-extensions]]).
