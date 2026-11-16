@@ -169,3 +169,74 @@ print(f'10th percentile: model mu - 1.2816 sigma = {M.inv_cdf(0.1):.2f}; observe
 print(f'P(H < mu - 16.47) = P(H > 190) by symmetry: {M.cdf(2 * mu - 190):.4f}; height {2 * mu - 190:.2f}; '
       f'observed {(men < 2 * mu - 190).mean():.4f}')
 sd.save(SLUG, out)
+
+print('\n== Reference pass (Nov 2026)')
+# General claims completed in the body, checked on cases.
+# aX + b ~ N(a mu + b, |a| sigma), a < 0 included: P(aX + b <= y) against the stated normal.
+for a_, b_ in [(2.0, 3.0), (-1.5, 4.0), (1 / 2.54, 0.0)]:
+    Xd, Yd = NormalDist(10, 2), NormalDist(a_ * 10 + b_, abs(a_) * 2)
+    for y in (-20.0, 0.0, 7.5, 20.0, 31.0):
+        lhs = Xd.cdf((y - b_) / a_) if a_ > 0 else 1 - Xd.cdf((y - b_) / a_)
+        assert abs(lhs - Yd.cdf(y)) < 1e-12
+for z in (0.3, 1.0, 1.96, 2.5):
+    assert abs(N01.cdf(-z) - (1 - N01.cdf(z))) < 1e-15           # symmetry
+# Box-Cox: (y^lambda - 1)/lambda -> ln y as lambda -> 0, and it is increasing in y.
+for y in (0.5, 2.0, 126.36):
+    assert abs((y ** 1e-8 - 1) / 1e-8 - math.log(y)) < 1e-6
+for lb in (-2, -1, -0.5, 0.5, 1, 2):
+    ys = np.array([0.5, 1.0, 2.0, 100.0, 180.0])
+    assert np.all(np.diff((ys ** lb - 1) / lb) > 0)
+
+print('-- Worked problems')
+# Problem 1: weights of adult males, N(172.2, 29.8) pounds.
+Wd = NormalDist(172.2, 29.8)
+z130, z210 = (130 - 172.2) / 29.8, (210 - 172.2) / 29.8
+p_lo, p_hi = Wd.cdf(130), 1 - Wd.cdf(210)
+p_out = p_lo + p_hi
+two = math.comb(5, 2) * p_out ** 2 * (1 - p_out) ** 3
+none = (1 - p_out) ** 5
+print(f'P1: z(130) = {z130:.3f}; P(W < 130) = {p_lo:.4f}; z(210) = {z210:.3f}; P(W > 210) = {p_hi:.4f}; '
+      f'outside {p_out:.4f}; inside {1 - p_out:.4f}; p^2 = {p_out ** 2:.5f}; (1-p)^3 = {(1 - p_out) ** 3:.5f}; '
+      f'P(exactly 2 of 5) = {two:.4f}; (1-p)^5 = {none:.4f}; P(at least one) = {1 - none:.4f}')
+assert round(z130, 3) == -1.416 and round(z210, 3) == 1.268
+assert round(p_lo, 4) == 0.0784 and round(p_hi, 4) == 0.1023 and round(p_out, 4) == 0.1807
+assert round(two, 4) == 0.1796 and round(none, 4) == 0.3692 and round(1 - none, 4) == 0.6308
+# Problem 2: men's heights in inches.
+mu_in, sg_in = mu / 2.54, sg / 2.54
+Hin = NormalDist(mu_in, sg_in)
+z75 = (75 - mu_in) / sg_in
+obs75 = (men > 75 * 2.54).mean()
+print(f'P2: mean {mu_in:.2f} in; SD {sg_in:.3f} in; z(75) = {z75:.3f}; P(H > 75 in) = {1 - Hin.cdf(75):.4f}; '
+      f'in cm: z = {(190.5 - mu) / sg:.3f}, P = {1 - M.cdf(190.5):.4f}; observed {obs75:.4f} ({(men > 190.5).sum()} men)')
+assert abs((1 - Hin.cdf(75)) - (1 - M.cdf(190.5))) < 1e-12 and abs(z75 - (190.5 - mu) / sg) < 1e-12
+# Problem 3: the central 95% and the quartiles of the height model.
+lo95, hi95 = mu - 1.96 * sg, mu + 1.96 * sg
+in95 = ((men >= lo95) & (men <= hi95)).mean()
+zq = N01.inv_cdf(0.75)
+q1m, q3m = mu - zq * sg, mu + zq * sg
+q1o, q3o = np.percentile(men, [25, 75])
+print(f'P3: mu +- 1.96 sigma = {lo95:.2f} to {hi95:.2f}; observed share inside {in95:.4f} '
+      f'({((men >= lo95) & (men <= hi95)).sum()} men); z_0.75 = {zq:.4f}; model quartiles {q1m:.2f}, {q3m:.2f}; '
+      f'observed {q1o:.2f}, {q3o:.2f}; model IQR {q3m - q1m:.2f} = {2 * zq:.3f} sigma; observed IQR {q3o - q1o:.2f}')
+# Problem 4: systolic pressure of 160 or more, on the raw and the log scale.
+lm, ls = np.log(sbp).mean(), np.log(sbp).std()
+m_raw, s_raw = sbp.mean(), sbp.std()
+z_raw, z_log = (160 - m_raw) / s_raw, (math.log(160) - lm) / ls
+print(f'P4: raw z = {z_raw:.3f}, P = {1 - N01.cdf(z_raw):.4f}; ln 160 = {math.log(160):.4f}; log mean {lm:.4f}, SD {ls:.5f}; '
+      f'log z = {z_log:.3f}, P = {1 - N01.cdf(z_log):.4f}; observed {(sbp >= 160).mean():.4f} ({(sbp >= 160).sum()} adults); '
+      f'exp(log mean) = {math.exp(lm):.2f}; observed median {np.median(sbp):.2f}; mean {m_raw:.2f}')
+rm, rs = (1 / sbp).mean(), (1 / sbp).std()
+z_rec = (1 / 160 - rm) / rs
+print(f'P4: reciprocal mean {rm:.6f}, SD {rs:.7f}; 1/160 = {1 / 160:.5f}; z = {z_rec:.3f}; '
+      f'P(1/SBP <= 1/160) = {N01.cdf(z_rec):.4f}')
+assert round(mu_in, 2) == 68.32 and round(sg_in, 3) == 3.025 and round(z75, 3) == 2.208
+assert round(1 - Hin.cdf(75), 4) == 0.0136 and round(obs75, 4) == 0.0131 and (men > 190.5).sum() == 33
+assert round(lo95, 2) == 158.47 and round(hi95, 2) == 188.59 and round(in95, 4) == 0.9472
+assert round(zq, 4) == 0.6745 and round(q1m, 2) == 168.35 and round(q3m, 2) == 178.71
+assert round(q1o, 2) == 168.20 and round(q3o, 2) == 178.70 and round(q3m - q1m, 2) == 10.37
+assert round(z_raw, 3) == 1.672 and round(1 - N01.cdf(z_raw), 4) == 0.0473
+assert round(z_log, 3) == 1.631 and round(1 - N01.cdf(z_log), 4) == 0.0514
+assert round(z_rec, 3) == -1.553 and round(N01.cdf(z_rec), 4) == 0.0602
+assert round((sbp >= 160).mean(), 4) == 0.0665 and (sbp >= 160).sum() == 349
+assert round(math.exp(lm), 2) == 124.87 and round(float(np.median(sbp)), 2) == 123.33
+print('reference pass checks passed')

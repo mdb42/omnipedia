@@ -176,3 +176,76 @@ print(f'non-obese among 10: Bin(10, {q:.4f}); mean {10 * q:.3f}; var {10 * q * p
 print(f'clustered count: mean n pbar = {n * pbar:.3f}; mean by summation {(np.arange(n + 1) * mix).sum():.3f}')
 print(f'unequal p by age group: mean sum p_i = {sum(ps):.3f}; n pbar = {n * pb:.3f}')
 sd.save(SLUG, out)
+
+print('\n== Reference pass (Nov 2026)')
+# General claims completed in the body, checked on small cases.
+for nn in range(2, 13):
+    for x in range(2, nn + 1):
+        assert x * (x - 1) * math.comb(nn, x) == nn * (nn - 1) * math.comb(nn - 2, x - 2)
+    for pp in (0.1, 0.252, 0.411, 0.5, 0.9):
+        f1, f2 = pr.binom_pmf(nn, pp), pr.binom_pmf(nn, 1 - pp)
+        assert np.allclose(f1[::-1], f2)                       # n - X ~ Bin(n, 1 - p)
+        xs = np.arange(nn + 1)
+        assert abs((xs * (xs - 1) * f1).sum() - nn * (nn - 1) * pp ** 2) < 1e-12
+f9 = pr.binom_pmf(9, 0.5)                                      # (n + 1)p = 5 whole: 4 and 5 tie
+assert abs(f9[4] - f9[5]) < 1e-15 and f9[4] == f9.max()
+# Var(sum) = sum of variances + sum of covariances over ordered pairs, on the three readings.
+Y = (three >= 130).astype(float)
+C = np.cov(Y.T, bias=True)
+assert abs(C.sum() - VK) < 1e-9 and abs(np.trace(C) + (C.sum() - np.trace(C)) - VK) < 1e-9
+print(f'three readings: sum of variances {np.trace(C):.4f} + sum of covariances {C.sum() - np.trace(C):.4f} = Var(K) {VK:.4f}')
+# rho = Var(P)/(pbar(1 - pbar)) is the correlation of two draws from one location.
+e12 = np.mean(pj ** 2)                                         # E[Y1 Y2] = E[P^2]
+corr = (e12 - pbar ** 2) / (pbar * (1 - pbar))
+assert abs(corr - rho_loc) < 1e-12
+# Law of total variance on the clustered count, n = 10: both parts by direct computation.
+evar = np.mean(n * pj * (1 - pj))
+vare = np.var(n * pj)
+assert abs(evar + vare - vmix_sum) < 1e-9
+print(f'total variance, n = 10: E[Var(X|P)] = {evar:.4f}, Var(E[X|P]) = {vare:.4f}, sum {evar + vare:.4f}')
+
+print('-- Worked problems')
+# Problem 1: seven adults aged 65 or over, P(diagnosed diabetes) = 0.252.
+g7 = pr.binom_pmf(7, 0.252)
+print(f'P1: 7! = {math.factorial(7)}; C(7,4) = {math.comb(7, 4)}; C(7,2) = {math.comb(7, 2)}')
+print(f'P1: 0.252^2 = {0.252 ** 2:.6f}; 0.748^5 = {0.748 ** 5:.6f}; P(X=2) = {g7[2]:.4f}')
+print(f'P1: P(X=0) = {g7[0]:.4f}; P(X=1) = {g7[1]:.4f}; P(X<=2) = {g7[:3].sum():.4f}')
+print(f'P1: 0.252^4 = {0.252 ** 4:.6f}; 0.748^3 = {0.748 ** 3:.6f}; P(X=4) = {g7[4]:.4f}')
+print(f'P1: mean {7 * 0.252:.3f}; (n+1)p = {8 * 0.252:.3f}; mode {int(np.argmax(g7))}')
+assert math.factorial(7) == 5040 and math.comb(7, 4) == 35 and math.comb(7, 2) == 21
+assert round(g7[2], 4) == 0.3123 and round(g7[0], 4) == 0.1310 and round(g7[1], 4) == 0.3090
+assert round(g7[:3].sum(), 4) == 0.7522 and round(g7[4], 4) == 0.0591
+assert int(np.argmax(g7)) == 2 and round(8 * 0.252, 3) == 2.016
+# Problem 2: 20 students, P(three or more hours of television) = 0.207.
+g20 = pr.binom_pmf(20, 0.207)
+m20, v20 = 20 * 0.207, 20 * 0.207 * 0.793
+print(f'P2: mean {m20:.2f}; variance {v20:.4f}; SD {math.sqrt(v20):.4f}')
+print(f'P2: P(X<=7) = {g20[:8].sum():.4f}; P(X>=8) = {g20[8:].sum():.4f}')
+print(f'P2: P(18) = {g20[18]:.3e}; P(19) = {g20[19]:.3e}; P(20) = {g20[20]:.3e}; P(X>=18) = {g20[18:].sum():.3e}')
+print('P2: pmf 0..7 ' + ', '.join(f'{v:.4f}' for v in g20[:8]))
+assert round(m20, 2) == 4.14 and round(v20, 4) == 3.2830 and round(math.sqrt(v20), 4) == 1.8119
+assert round(g20[:8].sum(), 4) == 0.9612 and round(g20[8:].sum(), 4) == 0.0388
+assert f'{g20[18:].sum():.2e}' == '5.98e-11' and f'{g20[18]:.2e}' == '5.82e-11'
+assert [round(float(v), 4) for v in g20[:8]] == [0.0097, 0.0505, 0.1252, 0.1961, 0.2175, 0.1817, 0.1186, 0.0619]
+# Problem 3: seven days with a common p and a common correlation rho between days:
+# Var = 7p(1-p)(1 + 6 rho), from the variance of a sum with covariances. Check by a direct sum.
+for pp, rr in [(0.2, 0.3), (0.5, 0.1)]:
+    vv = 7 * pp * (1 - pp) + 7 * 6 * rr * pp * (1 - pp)
+    assert abs(vv - 7 * pp * (1 - pp) * (1 + 6 * rr)) < 1e-12
+# Problem 4: 25 adults from one survey location.
+n25 = 25
+v25b = n25 * pbar * (1 - pbar)
+v25 = v25b + n25 * (n25 - 1) * vP
+mix25 = np.mean([pr.binom_pmf(n25, q) for q in pj], axis=0)
+x25 = np.arange(n25 + 1)
+m25 = (x25 * mix25).sum()
+v25_sum = ((x25 - m25) ** 2 * mix25).sum()
+deff25 = 1 + 24 * rho_loc
+print(f'P4: mean {m25:.3f}; binomial variance {v25b:.4f}; extra 600 Var(P) = {600 * vP:.4f}; total {v25:.4f} '
+      f'(by summation {v25_sum:.4f}); SD {math.sqrt(v25):.3f} against {math.sqrt(v25b):.3f}; '
+      f'design effect {deff25:.3f}; effective sample size {n25 / deff25:.1f}')
+assert abs(v25 - v25_sum) < 1e-9 and abs(v25 / v25b - deff25) < 1e-12
+assert round(m25, 3) == 10.182 and round(v25b, 4) == 6.0350 and round(600 * vP, 4) == 3.8481
+assert round(v25, 4) == 9.8831 and round(deff25, 3) == 1.638 and round(n25 / deff25, 1) == 15.3
+assert round(math.sqrt(v25), 3) == 3.144 and round(math.sqrt(v25b), 3) == 2.457
+print('reference pass checks passed')
