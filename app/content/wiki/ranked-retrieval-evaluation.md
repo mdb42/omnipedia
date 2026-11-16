@@ -211,7 +211,7 @@ Each measure models a different user:
 | [[mean-average-precision|Average precision]] | wants every relevant document, and values finding each one early |
 | [[ndcg|nDCG]] | reads with declining attention, and values some documents more than others |
 
-No measure is correct in general. A measure should be chosen to match the task, and reporting several, as TREC does, shows whether a conclusion depends on the choice. How these measures are computed in practice, and where implementations disagree, is the subject of [[implementing-evaluation-measures|implementing evaluation measures]].
+No measure is correct in general. [[user-models-for-retrieval-metrics|User models behind retrieval metrics]] makes the table exact: it derives measures from stated models of the reader, among them rank-biased precision and expected reciprocal rank. A measure should be chosen to match the task, and reporting several, as TREC does, shows whether a conclusion depends on the choice. How these measures are computed in practice, and where implementations disagree, is the subject of [[implementing-evaluation-measures|implementing evaluation measures]].
 
 ## Worked problems
 

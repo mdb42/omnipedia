@@ -122,6 +122,7 @@ When many retrieved documents are unjudged, measures can avoid treating them as 
 - **bpref** (Buckley and Voorhees, 2004) scores a ranking using only the judged documents. It counts how often judged nonrelevant documents are ranked above judged relevant ones.
 - **Condensed lists** (Sakai, 2007) remove the unjudged documents from the ranking and apply an ordinary measure to what is left.
 - **Inferred average precision** (Yilmaz and Aslam, 2006) estimates average precision from a random sample of the pool rather than the whole pool. That makes judging cheaper and gives unbiased estimates.
+- **Rank-biased precision** reports, with each score, a residual: the most that the unjudged documents could add. [[user-models-for-retrieval-metrics|User models behind retrieval metrics]] derives it, and gives 0.427 with a residual of 0.370 for the case worked below at $p = 0.8$.
 - A simpler safeguard, recommended in [[test-collections|test collections]], is to report the fraction of each system's top results that is unjudged.
 
 The first three are worked below on the running ranking, in the situation that [[implementing-evaluation-measures|implementing evaluation measures]] also uses: the documents at ranks 2 and 4 were never judged. The ten results then read R, ?, R, ?, N, R, N, N, R, N, where R is judged relevant, N judged nonrelevant and ? unjudged, and a fifth relevant document was not retrieved. The numbers are computed in `tools/experiments/eval_measures/worked_examples.py`.

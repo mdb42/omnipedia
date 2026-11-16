@@ -154,7 +154,7 @@ The same file holds, after the printed block, the measures that the other articl
 | `rbp`, `rbp_residual` | rank-biased precision and its residual | 0.427 and 0.107 at $p = 0.8$ |
 | `err` | expected reciprocal rank | 0.922 on the graded example of the nDCG article |
 
-The last two rows are measures built on an explicit model of the user.
+The last two rows are measures built on an explicit model of the user, derived in [[user-models-for-retrieval-metrics|user models behind retrieval metrics]].
 
 Matching the hand calculations shows the code is right on cases where everyone agrees. The harder cases are those where the definitions leave room.
 

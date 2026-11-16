@@ -214,7 +214,7 @@ The [[ranked-retrieval-evaluation|demo in evaluating ranked results]] computes n
 
 ## Related measures
 
-**Expected reciprocal rank** (Chapelle, Metzler, Zhang, and Grinspan, 2009) assumes a **cascade** model of users. They read down the ranking and stop as soon as they are satisfied, and highly relevant documents are more likely to satisfy them. A highly relevant document near the top then reduces the value of everything below it, since the user has probably stopped. It generalizes [[ranked-retrieval-evaluation|reciprocal rank]] to graded relevance.
+**Expected reciprocal rank** (Chapelle, Metzler, Zhang, and Grinspan, 2009) assumes a **cascade** model of users. They read down the ranking and stop as soon as they are satisfied, and highly relevant documents are more likely to satisfy them. A highly relevant document near the top then reduces the value of everything below it, since the user has probably stopped. It generalizes [[ranked-retrieval-evaluation|reciprocal rank]] to graded relevance. [[user-models-for-retrieval-metrics|User models behind retrieval metrics]] is its home: it derives the formula from the cascade model and computes it for this article's worked example (0.922) and for the rankings X, Y, U and V.
 
 [[mean-average-precision|Rank-biased precision]] uses a different model, in which the user stops after each result with a fixed probability, whatever the result contained. These measures, nDCG, and average precision differ mainly in their assumptions about how people read results. Choosing among them means choosing a model of the user.
 
@@ -264,7 +264,7 @@ With binary gains, the three relevant documents at ranks 1, 3 and 4 give $\mathr
 
 nDCG adds up graded gains, discounts each by $\log_2$ of its rank plus one, and divides by the same sum for the ideal ranking; the worked example scores 0.961 with linear gain and 0.949 with exponential. The base of the logarithm cancels, but the gain formula does not. Switching it reverses 6.2 percent of the pairs of orderings of the worked example's six documents, and graded judgments can reverse a verdict of average precision. On Cranfield, grades lowered every model's nDCG@10 slightly without changing their order. The ideal ranking must come from all the judged documents, not only the retrieved ones.
 
-Every measure in this topic has taken the judgments as given. [[relevance-judgments|Relevance Judgments, Pooling, and Agreement]] turns to the judgments themselves: who makes them, how many documents can be judged, and how far a different assessor would agree.
+The discount of nDCG was chosen, not derived. The next article, [[user-models-for-retrieval-metrics|User Models Behind Retrieval Metrics: RBP and ERR]], derives measures from explicit models of how a user reads a ranking, and shows what the logarithmic discount does and does not assume. After it, [[relevance-judgments|Relevance Judgments, Pooling, and Agreement]] turns to the judgments that every measure has so far taken as given.
 
 ## References
 
