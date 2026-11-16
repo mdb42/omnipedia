@@ -57,7 +57,7 @@ The curves have three properties. Each can be read from the $z$ formula $\Phi(\l
 
 For the $t$ test of the next section the first two hold exactly, by the same reasoning: at $\lambda = 0$ the statistic has the $t$ distribution, whose two tails beyond the critical values hold $\alpha$, and changing the sign of $\delta$ changes the sign of the statistic. The third also holds for the $t$ test, for a normal population. The proof uses the form of the statistic derived in the next section, $T' = (Z_0 + \lambda)/\sqrt{V/\nu}$, with $Z_0$ standard normal, $V$ chi-squared with $\nu = n - 1$ degrees of freedom and $\lambda = \delta\sqrt{n}/\sigma$. It also uses Markov's inequality: for a nonnegative random variable $Y$ and $a > 0$, $P(Y \ge a) \le E(Y)/a$, because $Y$ is at least $a$ whenever $Y \ge a$ and at least 0 otherwise, so $E(Y) \ge a\,P(Y \ge a)$.
 
-First, the critical values $c_n = t_{n-1,\,1-\alpha/2}$ are bounded. For $n \ge 4$ a $t$ variable $T$ with $n - 1 \ge 3$ degrees of freedom has $E(T^2) = \nu/(\nu - 2) \le 3$ ([[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]]). By Markov's inequality applied to $T^2$, $\alpha = P(|T| \ge c_n) \le 3/c_n^2$, so $c_n \le c = \sqrt{3/\alpha}$.
+First, the critical values $c_n = t_{n-1,\,1-\alpha/2}$ are bounded. For $n \ge 4$ a $t$ variable $T$ with $n - 1 \ge 3$ degrees of freedom has $E(T^2) = \nu/(\nu - 2) \le 3$ ([[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]]). By Markov's inequality applied to $T^2$, $\alpha = P(|T| \ge c_n) \le 3/c_n^2$, so $c_n \le c = \sqrt{3/\alpha}$.
 
 Now take $\delta > 0$ and $n \ge 4$. Suppose $Z_0 \ge -\lambda/2$ and $V/\nu \le (\lambda/2c)^2$. Then $T' \ge (\lambda/2)/(\lambda/2c) = c \ge c_n$, so the test rejects. As $n$ grows, $\lambda \to \infty$, so $P(Z_0 < -\lambda/2) \to 0$. And $E(V/\nu) = 1$, so by Markov's inequality $P(V/\nu > (\lambda/2c)^2) \le (2c/\lambda)^2 \to 0$. The power is therefore at least
 
@@ -77,7 +77,7 @@ Here is the plan of the derivation. The same split into a random part and a shif
 
 $$T = \frac{\bar{X} - \mu_0}{S/\sqrt{n}} = \frac{Z_0 + \lambda}{S/\sigma} = \frac{Z_0 + \lambda}{\sqrt{V/(n-1)}}, \qquad V = \frac{(n-1)S^2}{\sigma^2}.$$
 
-For a normal population, $Z_0$ is standard normal, $V$ is chi-squared with $n - 1$ degrees of freedom, and the two are independent (the three facts of [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]], proved there). When $\lambda = 0$ this is the definition of the $t$ distribution. When $\lambda \ne 0$, the ratio $(Z_0 + \lambda)/\sqrt{V/\nu}$ has, by definition, the **noncentral $t$ distribution** with $\nu$ degrees of freedom and noncentrality parameter $\lambda$. That is how scipy defines it (`scipy.stats.nct`). Its density is not needed here and is not derived; Johnson, Kotz and Balakrishnan (1995), in their chapter on noncentral $t$ distributions, give it. The power of the two-sided $t$ test is then
+For a normal population, $Z_0$ is standard normal, $V$ is chi-squared with $n - 1$ degrees of freedom, and the two are independent (the three facts of [[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]], proved there). When $\lambda = 0$ this is the definition of the $t$ distribution. When $\lambda \ne 0$, the ratio $(Z_0 + \lambda)/\sqrt{V/\nu}$ has, by definition, the **noncentral $t$ distribution** with $\nu$ degrees of freedom and noncentrality parameter $\lambda$. That is how scipy defines it (`scipy.stats.nct`). Its density is not needed here and is not derived; Johnson, Kotz and Balakrishnan (1995), in their chapter on noncentral $t$ distributions, give it. The power of the two-sided $t$ test is then
 
 $$1 - \beta = P(T' \ge t_{n-1,\,1-\alpha/2}) + P(T' \le -t_{n-1,\,1-\alpha/2}),$$
 
@@ -87,7 +87,7 @@ The noncentral $t$ has no simple closed form, but its distribution function is a
 
 $$P(T' \le x) = \int_0^\infty \Phi\!\left(\frac{xw}{\sqrt{\nu}} - \lambda\right) g(w)\,dw, \qquad g(w) = \frac{w^{\nu-1}e^{-w^2/2}}{2^{\nu/2-1}\,\Gamma(\nu/2)},$$
 
-where $g$ is the density of the square root of a chi-squared variable with $\nu$ degrees of freedom. It comes from the chi-squared density $f_\nu(v) = v^{\nu/2-1}e^{-v/2}/[2^{\nu/2}\Gamma(\nu/2)]$, derived in [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]], by a change of variable. Since $P(W \le w) = P(V \le w^2)$, differentiating gives $g(w) = 2w\,f_\nu(w^2) = 2w \cdot w^{\nu-2}e^{-w^2/2}/[2^{\nu/2}\Gamma(\nu/2)]$, which is the expression above. The article's script evaluates this integral numerically, and its results agree with scipy's `nct` to within $10^{-10}$.
+where $g$ is the density of the square root of a chi-squared variable with $\nu$ degrees of freedom. It comes from the chi-squared density $f_\nu(v) = v^{\nu/2-1}e^{-v/2}/[2^{\nu/2}\Gamma(\nu/2)]$, derived in [[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]], by a change of variable. Since $P(W \le w) = P(V \le w^2)$, differentiating gives $g(w) = 2w\,f_\nu(w^2) = 2w \cdot w^{\nu-2}e^{-w^2/2}/[2^{\nu/2}\Gamma(\nu/2)]$, which is the expression above. The article's script evaluates this integral numerically, and its results agree with scipy's `nct` to within $10^{-10}$.
 
 ### Normal theory against real data
 

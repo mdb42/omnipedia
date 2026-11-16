@@ -9,7 +9,7 @@ Ten patients each took two sleeping drugs, and on average they slept 1.58 hours 
 
 A **hypothesis test** answers that question, and for these ten patients its answer is no. It asks whether a difference this large is the kind of thing chance alone would be expected to produce. This article is the course's home for the logic of a test and the $p$-value, and later articles build on it.
 
-Here is the route. First we name the parts of a test. Then we work the $z$ test on NHANES blood pressures, where the truth is known, and the $t$ test on Student's sleep data. Next we treat one- and two-sided alternatives, and prove that a test and an interval are one calculation. Finally we read the $p$-value as the American Statistical Association's 2016 statement asks, and name the misreadings it warns against. The article assumes the $t$ distribution of [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]].
+Here is the route. First we name the parts of a test. Then we work the $z$ test on NHANES blood pressures, where the truth is known, and the $t$ test on Student's sleep data. Next we treat one- and two-sided alternatives, and prove that a test and an interval are one calculation. Finally we read the $p$-value as the American Statistical Association's 2016 statement asks, and name the misreadings it warns against. The article assumes the $t$ distribution of [[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]].
 
 ## The logic of a test
 
@@ -66,7 +66,7 @@ In practice, of course, nobody knows $\sigma$. The next section shows what chang
 
 ## The t test: when sigma is estimated
 
-When $\sigma$ is unknown, it is replaced by the sample standard deviation $s$. [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]] proved the consequence: for a normal population, $(\bar{X} - \mu)/(S/\sqrt{n})$ has a $t$ distribution with $n - 1$ degrees of freedom. Under $H_0: \mu = \mu_0$,
+When $\sigma$ is unknown, it is replaced by the sample standard deviation $s$. [[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]] proved the consequence: for a normal population, $(\bar{X} - \mu)/(S/\sqrt{n})$ has a $t$ distribution with $n - 1$ degrees of freedom. Under $H_0: \mu = \mu_0$,
 
 $$t = \frac{\bar{x} - \mu_0}{s/\sqrt{n}} \sim t_{n-1} \text{ under } H_0.$$
 

@@ -35,7 +35,7 @@ So the two bounds are
 
 $$\mu \ge \bar{x} - z_{1-\alpha}\frac{\sigma}{\sqrt{n}}, \qquad \mu \le \bar{x} + z_{1-\alpha}\frac{\sigma}{\sqrt{n}}.$$
 
-When $\sigma$ is estimated by the sample standard deviation $s$, the pivot $T = (\bar{X} - \mu)/(S/\sqrt{n})$ has a $t$ distribution with $n - 1$ degrees of freedom for a normal population ([[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]] proves it). That distribution is symmetric too, so $P(T \le t_{n-1,\,1-\alpha}) = 1 - \alpha$ and $P(T \ge -t_{n-1,\,1-\alpha}) = 1 - \alpha$. Multiplying each inequality by $S/\sqrt{n}$, which is positive, and rearranging as above gives $P(\mu \ge \bar{X} - t_{n-1,\,1-\alpha}\,S/\sqrt{n}) = 1 - \alpha$ and $P(\mu \le \bar{X} + t_{n-1,\,1-\alpha}\,S/\sqrt{n}) = 1 - \alpha$. The bounds are
+When $\sigma$ is estimated by the sample standard deviation $s$, the pivot $T = (\bar{X} - \mu)/(S/\sqrt{n})$ has a $t$ distribution with $n - 1$ degrees of freedom for a normal population ([[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]] proves it). That distribution is symmetric too, so $P(T \le t_{n-1,\,1-\alpha}) = 1 - \alpha$ and $P(T \ge -t_{n-1,\,1-\alpha}) = 1 - \alpha$. Multiplying each inequality by $S/\sqrt{n}$, which is positive, and rearranging as above gives $P(\mu \ge \bar{X} - t_{n-1,\,1-\alpha}\,S/\sqrt{n}) = 1 - \alpha$ and $P(\mu \le \bar{X} + t_{n-1,\,1-\alpha}\,S/\sqrt{n}) = 1 - \alpha$. The bounds are
 
 $$\mu \ge \bar{x} - t_{n-1,\,1-\alpha}\frac{s}{\sqrt{n}}, \qquad \mu \le \bar{x} + t_{n-1,\,1-\alpha}\frac{s}{\sqrt{n}}.$$
 
@@ -174,7 +174,7 @@ The probability that the realized half-width is at most $E$ is sometimes called 
 
 $$\frac{(n-1)s^2}{\sigma^2} \le \frac{(n-1)\,n\,E^2}{t_{n-1,\,1-\alpha/2}^2\,\sigma^2}.$$
 
-The left side has a chi-squared distribution with $n - 1$ degrees of freedom (fact 2 of [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]], proved there), so the probability is the chi-squared distribution function at the right side.
+The left side has a chi-squared distribution with $n - 1$ degrees of freedom (fact 2 of [[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]], proved there), so the probability is the chi-squared distribution function at the right side.
 
 For the sleep trial with $n = 26$, the assurance is 0.556, and the script's simulation of normal samples agrees at 0.556. Nearly half of such trials would end with an interval wider than the planned $\pm 0.5$ hours. Raising $n$ until the assurance reaches 90% requires 34 patients, 31% more. For the blood pressure survey, $n = 392$ gives an assurance of 0.521, and 90% assurance needs 426 adults.
 

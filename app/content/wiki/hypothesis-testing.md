@@ -26,7 +26,7 @@ The examples use two datasets: Student's sleep data, and the systolic blood pres
 
 ## Related topics
 
-The tests use the pivots of [[confidence-intervals|Confidence Intervals]]. [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]] derives the $t$ distribution. [[one-sided-confidence-bounds-and-sample-size|One-Sided Confidence Bounds and Sample Size]] shows why the side of a one-sided analysis must be fixed in advance, and how to size a study for a target interval width.
+The tests use the pivots of [[confidence-intervals|Confidence Intervals]]. [[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]] derives the $t$ distribution. [[one-sided-confidence-bounds-and-sample-size|One-Sided Confidence Bounds and Sample Size]] shows why the side of a one-sided analysis must be fixed in advance, and how to size a study for a target interval width.
 
 The next unit applies the same tests to two groups: [[paired-samples-t-test|the paired t-test]], [[two-sample-t-test|the two-sample t-test]] and [[sample-size-for-comparing-two-means|sample size for comparing two means]].
 
