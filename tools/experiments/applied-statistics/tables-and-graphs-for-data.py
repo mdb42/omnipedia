@@ -142,3 +142,80 @@ out['race'] = {dd.RACE[int(k)]: int(v) for k, v in d.race.value_counts().items()
 out['health'] = [int((d.health == k).sum()) for k in range(1, 6)]
 print(out['race'], out['health'])
 sd.save(SLUG, out)
+
+print('\n== Reference pass (Nov 2026)')
+# Tukey's fences for a normal distribution, in standard deviations.
+print(f'  normal quartile {zq:.4f}, IQR {2 * zq:.4f}, fence {zq + 3 * zq:.4f}, share beyond both '
+      f'{share_out:.4f}, expected among {N}: {share_out * N:.1f}')
+assert round(zq, 4) == 0.6745 and round(2 * zq, 3) == 1.349 and round(4 * zq, 3) == 2.698
+assert round(share_out, 4) == 0.0070 and round(share_out * N, 1) == 36.6
+# The density scale: areas sum to 1 for the unequal classes.
+dens = uc / N / np.diff(ue)
+assert abs((dens * np.diff(ue)).sum() - 1) < 1e-12
+# The correlation coefficient from its definition, and its invariance under changes of units.
+ag = d.age.to_numpy(float)
+r_def = ((ag - ag.mean()) * (x - x.mean())).sum() / math.sqrt(((ag - ag.mean()) ** 2).sum()
+                                                               * ((x - x.mean()) ** 2).sum())
+r_units = np.corrcoef(12 * ag, 0.133322 * x)[0, 1]
+print(f'  r from the definition {r_def:.4f}; with age in months and pressure in kPa {r_units:.4f}')
+assert abs(r_def - r) < 1e-12 and abs(r_units - r) < 1e-12 and round(r, 3) == 0.487
+# The truncated axis: the ratio of the visible bars equals the true ratio only at baseline 0.
+pmr, pwr = 0.5856, 0.5108
+assert round(pm, 4) == pmr and round(pw, 4) == pwr
+for b_, want in ((0.50, 7.93), (0.40, 1.68), (0.25, 1.29), (0.0, 1.15)):
+    assert round((pmr - b_) / (pwr - b_), 2) == want
+
+print('  Worked problems')
+# Problem 1: serum cotinine, smokers and nonsmokers (exercise in the course text, chapter 2).
+smk = np.array([78, 133, 142, 206, 197, 220, 151, 412])
+non = np.array([3300, 72, 23, 15, 7, 8, 9, 11])
+lab = ['0-13', '14-49', '50-99', '100-149', '150-199', '200-249', '250-299', '300+']
+width = np.array([14, 36, 50, 50, 50, 50, 50, np.nan])
+assert smk.sum() == 1539 and non.sum() == 3445
+rs, rn = smk / smk.sum(), non / non.sum()
+for l_, a_, b_, w_ in zip(lab, rs, rn, width):
+    print(f'    {l_:>8}: smokers {a_:.4f} nonsmokers {b_:.4f}; per 50 ng/ml: '
+          f'{a_ * 50 / w_:.4f} {b_ * 50 / w_:.4f}')
+assert np.round(rs, 4).tolist() == [0.0507, 0.0864, 0.0923, 0.1339, 0.1280, 0.1429, 0.0981, 0.2677]
+assert np.round(rn, 4).tolist() == [0.9579, 0.0209, 0.0067, 0.0044, 0.0020, 0.0023, 0.0026, 0.0032]
+assert np.round(rs[:2] * 50 / width[:2], 4).tolist() == [0.1810, 0.1200]
+assert np.round(rn[:2] * 50 / width[:2], 4).tolist() == [3.4211, 0.0290]
+cs, cn_ = np.cumsum(smk), np.cumsum(non)
+print(f'    smokers cumulative {cs.tolist()}, half = {smk.sum() / 2}; nonsmokers at 14 or more: '
+      f'{non[1:].sum()} ({non[1:].sum() / non.sum():.4f}); at 100 or more: {non[3:].sum()} '
+      f'({non[3:].sum() / non.sum():.4f}); smokers at 0-13: {rs[0]:.4f}; smokers below 100: {cs[2] / smk.sum():.4f}')
+assert cs[4] < smk.sum() / 2 < cs[5]                      # the middle smoker is in 200-249
+assert non[1:].sum() == 145 and non[3:].sum() == 50
+assert round(non[1:].sum() / non.sum(), 4) == 0.0421 and round(cs[2] / smk.sum(), 4) == 0.2294
+
+# Problem 2: the ECDF and the frequency table between 120 and 140 mm Hg.
+F120, F140 = (x <= 120).mean(), (x <= 140).mean()
+at120, at140 = int((x == 120).sum()), int((x == 140).sum())
+in_table = int(cnt[5] + cnt[6])
+print(f'  problem 2: F(140) - F(120) = {F140 - F120:.4f} ({int(((x > 120) & (x <= 140)).sum())} adults); '
+      f'classes [120, 140): {in_table} ({in_table / N:.4f}); exactly 120: {at120}; exactly 140: {at140}')
+assert round(F120, 4) == 0.4324 and round(F140, 4) == 0.7951
+assert in_table == 1138 + 787 and int(((x > 120) & (x <= 140)).sum()) == in_table - at120 + at140
+assert round(F140 - F120, 4) == 0.3627 and round(in_table / N, 4) == 0.3669
+
+# Problem 3: bin rules for the adults aged 60 and over.
+y = x[(d.age >= 60).to_numpy()]
+n60 = len(y)
+q1o, q3o = np.percentile(y, [25, 75])
+k_s = 1 + math.log2(n60)
+h_f = 2 * (q3o - q1o) / n60 ** (1 / 3)
+rng60 = y.max() - y.min()
+print(f'  problem 3: n = {n60}, 1 + log2 n = {k_s:.2f} -> {math.ceil(k_s)} bins of width '
+      f'{rng60 / math.ceil(k_s):.2f}; range {y.min():.1f} to {y.max():.1f} ({rng60:.1f}); IQR {q3o - q1o:.2f}; '
+      f'n^(1/3) = {n60 ** (1 / 3):.3f}; FD h = {h_f:.2f} -> {math.ceil(rng60 / h_f)} bins')
+assert n60 == 1923 and math.ceil(k_s) == 12 and round(k_s, 2) == 11.91
+assert len(np.histogram_bin_edges(y, 'sturges')) - 1 == 12
+assert len(np.histogram_bin_edges(y, 'fd')) - 1 == math.ceil(rng60 / h_f)
+
+# Problem 4: the baseline at which the men's bar looks twice the women's.
+b2 = 2 * pwr - pmr
+print(f'  problem 4: baseline {b2:.4f}: visible bars {pmr - b2:.4f} and {pwr - b2:.4f}, '
+      f'ratio {(pmr - b2) / (pwr - b2):.2f}; for a ratio of 1.5: {(1.5 * pwr - pmr) / 0.5:.4f}')
+assert abs((pmr - b2) / (pwr - b2) - 2) < 1e-9 and round(b2, 4) == 0.4360
+b15 = (1.5 * pwr - pmr) / 0.5
+assert abs((pmr - b15) / (pwr - b15) - 1.5) < 1e-9

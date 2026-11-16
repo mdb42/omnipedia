@@ -110,3 +110,77 @@ sd.save(SLUG, {'race': {int(k): int(v) for k, v in d.race.value_counts().sort_in
                'bpcat': bpcat,
                'hhsize': {int(k): int(v) for k, v in d.hhsize.value_counts().sort_index().items()},
                'groups': table})
+
+print('\n== Reference pass (Nov 2026)')
+# Example (one code changed): code 7 written as 70.
+m70 = d.race.replace(7, 70).mean()
+print(f'  race codes with 70 in place of 7: mean {m70:.3f} (was {d.race.mean():.3f}); '
+      f'rise = 63 x 278 / {N} = {63 * 278 / N:.3f}')
+assert abs(m70 - d.race.mean() - 63 * 278 / N) < 1e-9
+assert d.race.replace(7, 70).value_counts().max() == 1819
+
+# The proposition checked on the four groups and three codings: mean_A - mean_B = -sum g_k delta_k.
+
+
+def _shares(mask):
+    v = d.health[mask].dropna().astype(int)
+    return np.array([(v == c).mean() for c in range(1, 6)])
+
+
+pY, pO = _shares(groups['Age 18-39']), _shares(groups['Age 60+'])
+pA, pB = _shares(groups['Age 60-69']), _shares(groups['Age 70+'])
+for (a_, b_) in ((pY, pO), (pA, pB)):
+    dl = (np.cumsum(a_) - np.cumsum(b_))[:4]
+    for c in codings.values():
+        c = np.array(c, float)
+        assert abs(((a_ - b_) * c).sum() + (np.diff(c) * dl).sum()) < 1e-12
+dYO = (np.cumsum(pY) - np.cumsum(pO))[:4]
+print('  18-39 minus 60+, cumulative share differences:', np.round(dYO, 4).tolist())
+assert (dYO > 0).all()
+assert all(row['median'] == 3.0 for row in table.values())   # all four groups: median "Good"
+
+print('  Worked problems')
+# Problem 2: codes 1, 2, 3, 4, c for the two older groups (A = 60-69, B = 70+).
+dAB = (np.cumsum(pA) - np.cumsum(pB))[:4]
+print('  problem 2: cumulative shares 60-69', np.round(np.cumsum(pA)[:4], 4).tolist(),
+      '70+', np.round(np.cumsum(pB)[:4], 4).tolist())
+print('    delta_k =', np.round(dAB, 4).tolist(), f'; sum of first three {dAB[:3].sum():.4f}')
+assert (dAB[:3] < 0).all() and dAB[3] > 0
+G = -dAB[:3].sum() / dAB[3]
+cstar = 4 + G
+print(f'    gap G at which the means tie = {G:.3f}; code for Poor c* = {cstar:.3f}')
+for c5, sign in ((5, 1), (6, 1), (7, -1), (10, -1)):
+    c = np.array([1, 2, 3, 4, c5], float)
+    diff = ((pA - pB) * c).sum()
+    print(f'    Poor = {c5}: mean 60-69 {(pA * c).sum():.3f}, mean 70+ {(pB * c).sum():.3f}, difference {diff:+.4f}')
+    assert np.sign(diff) == sign
+c = np.array([1, 2, 3, 4, cstar])
+assert abs(((pA - pB) * c).sum()) < 1e-12
+assert 6 < cstar < 7
+
+# Problem 3: midranks with ties (the eight pressures rounded to whole mm Hg).
+x0 = np.round(x)
+r0 = sd.midranks(x0)
+print('  problem 3: values', x0.astype(int).tolist(), 'midranks', r0.tolist(), 'sum', r0.sum())
+assert x0.astype(int).tolist() == [120, 105, 124, 117, 117, 125, 119, 134]
+assert r0.tolist() == [5.0, 1.0, 6.0, 2.5, 2.5, 7.0, 4.0, 8.0] and r0.sum() == 8 * 9 / 2
+# Example (ranks under a change of scale or a wild value)
+y0 = x.copy()
+y0[np.argmax(y0)] *= 10
+assert sd.midranks(x * 0.133322).tolist() == sd.midranks(x).tolist() == sd.midranks(y0).tolist()
+
+# Problem 4: top-coded household size.
+mean_h = d.hhsize.mean()
+n7 = int((d.hhsize == 7).sum())
+for true_mean in (8, 10):
+    print(f'  problem 4: if the {n7} top-coded households averaged {true_mean}: mean = '
+          f'{mean_h + n7 * (true_mean - 7) / N:.3f}')
+need = 7 + (3.5 - mean_h) * N / n7
+print(f'    average true size needed for a mean of 3.5: {need:.2f}; sum of sizes {d.hhsize.sum()}')
+assert n7 == 235 and abs(mean_h + n7 * (need - 7) / N - 3.5) < 1e-12
+below3, above3 = int((d.hhsize < 3).sum()), int((d.hhsize > 3).sum())
+print(f'    adults in households below 3: {below3}; of 3: {int((d.hhsize == 3).sum())}; above 3: {above3}; '
+      f'half of {N} = {N / 2}')
+assert below3 < N / 2 < below3 + int((d.hhsize == 3).sum())
+print(f'    mean of the sex codes 1 and 2 = {d.sex.mean():.4f} = 1 + {women.mean():.4f}')
+assert abs(d.sex.mean() - 1 - women.mean()) < 1e-12

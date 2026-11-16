@@ -51,9 +51,7 @@ The convention matters more than it may seem. Blood pressures are recorded in ev
 
 The table already describes the distribution. Most adults are between 100 and 140 mm Hg (78.8% minus 4.7%, about 74%). The highest frequencies are in the classes from 110 to 130. Below 100 the frequencies fall off within two classes; above 140 they decline slowly over ten classes. The distribution is skewed to the right, with a long tail of high pressures.
 
-**Check your understanding.** Using only the cumulative column, which class contains the middle adult, the one with half the others below?
-
-The class from 120 to under 130. The cumulative share is 0.4210 at the top of the class below it and 0.6379 at the top of this one, so the 50% point is crossed inside it. The median, computed from the individual values, is 123.33 mm Hg.
+**Example (the middle adult, from the cumulative column).** The class from 120 to under 130 contains the middle adult, the one with half the others below. The cumulative share is 0.4210 at the top of the class below it and 0.6379 at the top of this one, so the 50% point is crossed inside it. The median, computed from the individual values, is 123.33 mm Hg.
 
 Relative frequencies are also what make groups of different sizes comparable. A group of 1,923 older adults and one of 1,745 younger adults cannot be compared by their counts in a class, but they can by their shares, as the frequency polygons below do. First, though, the table has to become a picture, and the kind of variable decides which picture.
 
@@ -67,9 +65,7 @@ For a nominal variable the order of the bars is free, and sorting them by size m
 
 Why bars rather than a pie? A pie chart shows the same shares as angles of a circle. Take two nearby shares, such as the 13.5% of Mexican American adults and the 14.2% of non-Hispanic Asian adults. Their slices differ by about 2.5 degrees of arc and sit in different parts of the circle. Two bars drawn from one baseline can be compared directly by where they end.
 
-**Check your understanding.** A bar chart of household size has bars for 1, 2, 3, 4, 5, 6 and "7 or more" people. Should the bars be sorted by height, as the race chart is?
-
-No. Household size is ordered, so, like self-rated health, its bars keep their natural order, which shows the shape. The last bar also needs its label, because it is top-coded.
+**Example (bars for household size).** A bar chart of household size, with bars for 1, 2, 3, 4, 5, 6 and "7 or more" people, is not sorted by height the way the race chart is. Household size is ordered, so, like self-rated health, its bars keep their natural order, which shows the shape. The last bar also needs its label, because it is top-coded.
 
 ## Histograms
 
@@ -100,9 +96,7 @@ Several rules choose the number of bins from the data. Each gives a starting poi
 
 The last two widths shrink like $n^{-1/3}$. So more data allow narrower bins, but more slowly than the sample grows. The NumPy documentation notes that a number of bins proportional to $n^{1/3}$ is asymptotically optimal, which is why the rate appears in most such rules. It describes the rules as plug-in methods that give good starting points (NumPy, `histogram_bin_edges`).
 
-**Check your understanding.** If the survey had examined twice as many adults, with the same distribution, how many bins would Sturges's rule give?
-
-One more. Doubling $n$ adds exactly 1 to $\log_2 n$, so the rule moves from 13.36 to 14.36 and rounds up to 15.
+**Example (doubling the sample under Sturges's rule).** Had the survey examined twice as many adults, Sturges's rule would give one more bin, whatever their distribution. Doubling $n$ adds exactly 1 to $\log_2 n$, since $\log_2 2n = 1 + \log_2 n$. So the rule moves from 13.36 to 14.36 and rounds up to 15.
 
 For these data, the moderate choices, 14 to 41 bins, all tell the same story: a single peak between 110 and 125 mm Hg and a long right tail. A useful habit is to draw a histogram at two or three widths and believe only the features that persist.
 
@@ -123,19 +117,17 @@ So far every bin has had the same width. Classes need not have equal widths, tho
 
 Suppose the bars are drawn with heights equal to the relative frequencies. Then the class from 160 to 240 becomes a broad slab as tall as the bar for 150 to 160. The eye, which reads area, sees a large mass of very high pressures.
 
-The right-hand column fixes this. Dividing each relative frequency by the class width (here, per 10 mm Hg) gives a **density**. On the density scale, each bar's area, height times width, equals the share of observations in the class, and the total area is 1.
+The right-hand column fixes this. Dividing each relative frequency by the class width (here, per 10 mm Hg) gives a **density**. On the density scale, each bar's area, height times width, equals the share of observations in the class, and the total area is 1. In symbols, a class with frequency $f_i$ and width $h_i$ gets height $f_i/(n h_i)$, so its area is $f_i/n$, and the areas sum to $\sum_i f_i/n = 1$. (The column above multiplies these heights by 10, which changes the unit of the vertical axis and not the picture.)
 
 {{figure: unequal-classes.svg | The same unequal classes drawn two ways. Left: heights are relative frequencies, so the eight-times-wider class from 160 to 240 mm Hg looks eight times too big. Right: heights are relative frequency divided by width, so areas are shares. Notice how the long tail shrinks to the thin layer it is.}}
 
 The NIST/SEMATECH handbook (§1.3.3.14) describes both normalizations. Dividing counts by $n$ makes heights shares; dividing by $n$ times the class width makes the total area 1. It recommends the second whenever a histogram is to be compared with a probability density. With equal widths the two differ only by a constant, and the choice is cosmetic. With unequal widths only the density scale is honest.
 
-**Check your understanding.** On the density scale, the bar for 70 to under 100 has height 0.0156 per 10 mm Hg. Is 1.56% the share of adults in that class?
-
-No. The height is a share per 10 mm Hg, and the class is 30 mm Hg wide. The share is the area, height times width: three times the height, or 0.0467 before the height is rounded, which is the 4.67% in the relative frequency column. On a density scale, only areas are shares.
+**Example (a height is not a share).** On the density scale, the bar for 70 to under 100 has height 0.0156 per 10 mm Hg, and 1.56% is not the share of adults in that class. The height is a share per 10 mm Hg, and the class is 30 mm Hg wide. The share is the area, height times width: three times the height, or 0.0467 before the height is rounded, which is the 4.67% in the relative frequency column. On a density scale, only areas are shares.
 
 ## Frequency polygons: comparing groups
 
-Each graph so far has shown one group. How do the distributions of younger and older adults differ? Overlaid histograms become cluttered.
+Each graph so far has shown one group. To show how the distributions of younger and older adults differ, several groups must share one set of axes, and overlaid histograms become cluttered.
 
 A **frequency polygon** joins the tops of a histogram's bars at the class midpoints with straight lines. It adds a point of zero height one class beyond each end, so that the polygon closes on the axis. Polygons for several groups can be drawn on one set of axes.
 
@@ -147,7 +139,7 @@ The figure shows more than a shift of the center. Among adults aged 18 to 39, 59
 
 ## The empirical distribution function
 
-Every graph so far has required a choice of classes. Is there a display that needs none? Cumulative relative frequencies can be graphed as well. Taken to the limit of one class per observed value, they become the **empirical distribution function** (ECDF), $\hat{F}(x)$, the share of observations less than or equal to $x$. It rises in steps from 0 to 1, jumping by $1/n$ at each observation, or by a multiple of $1/n$ at tied values.
+Every graph so far has required a choice of classes. Is there a display that needs none? There is: the graph of the cumulative relative frequencies. Taken to the limit of one class per observed value, they become the **empirical distribution function** (ECDF), $\hat{F}(x)$, the share of observations less than or equal to $x$. It rises in steps from 0 to 1, jumping by $1/n$ at each observation, or by a multiple of $1/n$ at tied values.
 
 {{figure: ecdf.svg | The empirical distribution function of the 5,247 systolic pressures: for each pressure on the horizontal axis, the share of adults at or below it. Read across from 0.25, 0.5 and 0.75 to find the quartiles. Notice that the curve rises steeply between 100 and 140 mm Hg, where most of the data lie, and approaches 1 slowly, the long right tail.}}
 
@@ -183,17 +175,19 @@ Each whisker is drawn from the box to the most extreme observation that is still
 
 (The quartiles here use NumPy's default method. [[measures-of-center-and-spread|Measures of Center and Spread]] explains why different software can give slightly different quartiles.)
 
+**Example (a common misstatement).** "The whiskers reach $\max(\text{minimum},\ Q_1 - 1.5\,\mathrm{IQR})$ and $\min(\text{maximum},\ Q_3 + 1.5\,\mathrm{IQR})$" puts a whisker's end at the fence whenever there are values beyond it. In Tukey's construction, and in the NIST/SEMATECH handbook (§1.3.3.7), the whisker ends at the most extreme observation inside the fence. That is short of the fence unless a value lies exactly on it. The upper whiskers in the table show both cases. For the youngest group the whisker ends at 146.7, short of the fence at 147.67. In the two older groups a recorded mean pressure happens to lie exactly on the upper fence (167.33 and 189.33), so there the two rules agree.
+
 Box plots are compact enough to compare many groups side by side, and they show differences in center and spread at once (NIST/SEMATECH, §1.3.3.7). Their weaknesses are the other side of their compactness. A box plot cannot show two peaks, and for a few observations it gives a false impression of precision.
 
 ### Are the flagged points errors?
 
-The points beyond the fences need careful reading. With these data, 130 adults in the three groups are flagged. For all adults together, 147 are above the upper fence of 173.67 mm Hg and 2 below the lower one.
+Few of them are. The points beyond the fences need careful reading. With these data, 130 adults in the three groups are flagged. For all adults together, 147 are above the upper fence of 173.67 mm Hg and 2 below the lower one.
 
-**Check your understanding.** For a normal distribution, 0.70% of values fall beyond Tukey's fences. If the 5,247 pressures were normal, about how many would be flagged, and would the real count be higher or lower?
+The comparison to make is with a normal distribution, for which the share beyond the fences can be computed. [[normal-distribution|The Normal Distribution]] defines the curve; the two values needed here are computed by this article's script from its distribution function. A normal distribution's quartiles lie 0.6745 standard deviations either side of its mean, so its IQR is $2 \times 0.6745 = 1.349$ standard deviations. Each fence is therefore $0.6745 + 1.5 \times 1.349 = 2.698$ standard deviations from the mean, and the share of a normal distribution farther than that from its mean, on both sides together, is 0.0070.
 
-About 37 (the script gives 36.6). The real count is 149, four times as many, and almost all of them are above the upper fence. A long right tail sends far more values past the upper fence than a normal curve would.
+**Example (flagged points if the pressures were normal).** If the 5,247 pressures followed a normal curve, about 37 would be flagged: $0.0070 \times 5247 = 36.6$ with the unrounded share. The real count is 149, four times as many, and all but two of them are above the upper fence. A long right tail sends far more values past the upper fence than a normal curve would.
 
-Few of the flagged adults are errors. They are the tail of a skewed distribution, and the rule of 1.5 IQR was designed with roughly symmetric data in mind. For a normal distribution, the fences lie 2.698 standard deviations from the center and 0.70% of values fall beyond them. A right-skewed distribution sends many more past the upper one. A flagged point is a value to check, by looking for a recording error or a reason for it, not a value to delete (NIST/SEMATECH, §1.3.5.17).
+The flagged adults are the tail of a skewed distribution, and the rule of 1.5 IQR was designed with roughly symmetric data in mind. A flagged point is a value to check, by looking for a recording error or a reason for it, not a value to delete (NIST/SEMATECH, §1.3.5.17).
 
 Every display so far has described one variable at a time. Many questions are about how two variables move together.
 
@@ -205,11 +199,13 @@ Two measurements on the same people are shown together in a **scatter plot** (or
 
 The plot shows things no table of either variable alone can. Systolic pressure tends to increase with age. The mean rises from 110.79 mm Hg among adults in their late teens (ages 18 and 19) to 116.99 in their thirties, 130.10 in their fifties and 137.17 in their seventies. The spread increases as well, which is the box plots' widening boxes seen another way.
 
-The association is clear but loose: at every age the pressures are widely scattered around the mean. The correlation coefficient, which measures how closely the points follow a straight line, is $r = 0.487$. Its definition, and the least-squares line through a scatter plot, are developed in [[simple-linear-regression|Simple Linear Regression]].
+The association is clear but loose: at every age the pressures are widely scattered around the mean. The **correlation coefficient**, which measures how closely the points follow a straight line, is $r = 0.487$. For $n$ pairs $(x_i, y_i)$ with means $\bar{x}$ and $\bar{y}$ it is
 
-**Check your understanding.** Does $r = 0.487$ mean that systolic pressure rises by about 0.487 mm Hg per year of age?
+$$r = \frac{\sum_i (x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_i (x_i - \bar{x})^2 \, \sum_i (y_i - \bar{y})^2}},$$
 
-No. The correlation coefficient has no units and does not change if age is measured in months or pressure in kilopascals. It measures how tightly the points cluster around a line, not how steep the line is. The steepness, in mm Hg per year, is the slope of the regression line.
+a number between $-1$ and 1. Its properties, and the least-squares line through a scatter plot, are developed in [[simple-linear-regression|Simple Linear Regression]], which is the home of the definition.
+
+**Example (a correlation is not a slope).** The value $r = 0.487$ does not mean that systolic pressure rises by about 0.487 mm Hg per year of age. The correlation coefficient has no units, and it does not change if age is measured in months or pressure in kilopascals. To see why, replace every $x_i$ by $a + b x_i$ with $b > 0$. The mean becomes $a + b\bar{x}$, so every deviation $x_i - \bar{x}$ is multiplied by $b$. The numerator of $r$ is multiplied by $b$, and so is the denominator, since $\sqrt{b^2} = b$. The same holds for a change of units in $y$. So $r$ measures how tightly the points cluster around a line, not how steep the line is. The steepness, in mm Hg per year, is the slope of the regression line.
 
 The plot also shows a recording artifact. The dense column at 80 years is the 350 adults aged 80 and over, all recorded as 80. A regression of pressure on age that ignored this would treat a 95-year-old as 80.
 
@@ -231,11 +227,9 @@ Among the nonpregnant NHANES adults whose hypertension status is defined in [[no
 
 With the axis starting at 0.50, the visible parts of the bars are $0.5856 - 0.50 = 0.0856$ and $0.5108 - 0.50 = 0.0108$, in a ratio of 7.93. A reader comparing the bars, which is what bars invite, sees an eightfold difference where the real one is 15%. The numbers printed on the bars are correct, and the graph still misleads, because the length of the bar is its message.
 
-**Check your understanding.** Suppose the axis started at 0.40, or at 0.25. Would the distortion disappear?
+**Example (other baselines).** Starting the axis at 0.40, or at 0.25, shrinks the distortion but does not remove it. From 0.40 the visible bars are 0.1856 and 0.1108, a ratio of 1.68. From 0.25 they are 0.3356 and 0.2608, a ratio of 1.29. Only a baseline at zero makes the ratio of the bars equal the true ratio of 1.15. In general, for two proportions $p_1 \ne p_2$ and a baseline $b$ below both, the visible bars have ratio $(p_1 - b)/(p_2 - b)$. Setting it equal to $p_1/p_2$ and cross-multiplying gives $p_1 p_2 - b p_2 = p_1 p_2 - b p_1$, that is, $b\,(p_1 - p_2) = 0$, which forces $b = 0$.
 
-It would shrink but not disappear. From 0.40 the visible bars are 0.1856 and 0.1108, a ratio of 1.68. From 0.25 they are 0.3356 and 0.2608, a ratio of 1.29. Only a baseline at zero makes the ratio of the bars equal the true ratio of 1.15.
-
-The rule is specific to encodings by length or area. A bar's length means "how much", so it must be measured from zero. A point's position does not. A dot plot or line graph of the same two proportions may use a narrow axis, since the reader compares positions. Starting a line graph of blood pressure by age at zero would only flatten the trend into the bottom of the frame.
+**Example (a common misstatement).** "A bar chart's axis must start at zero because the bars represent quantities through area" gives the wrong reason. The bars represent quantities through their length (and, for bars of equal width, through area as a consequence). The rule is specific to encodings by length or area. A bar's length means "how much", so it must be measured from zero. A point's position does not. A dot plot or line graph of the same two proportions may use a narrow axis, since the reader compares positions. Starting a line graph of blood pressure by age at zero would only flatten the trend into the bottom of the frame.
 
 Other common distortions follow the same logic:
 
@@ -254,13 +248,73 @@ Other common distortions follow the same logic:
 | Are two measurements related? | two continuous | scatter plot |
 | How does a quantity change over time? | ordered by time | line graph |
 
-## Corrections to the course notes
+## Worked problems
 
-The unit's notes give the box plot whiskers as reaching $\max(\text{minimum}, Q_1 - 1.5\,\mathrm{IQR})$ and $\min(\text{maximum}, Q_3 + 1.5\,\mathrm{IQR})$, that is, to the fence when there are values beyond it. In Tukey's construction, and in the NIST/SEMATECH handbook (§1.3.3.7), the whisker ends at the most extreme observation inside the fence. That is short of the fence unless a value lies exactly on it.
+The first problem is an exercise from the course text's chapter on descriptive statistics (Pagano, Gauvreau and Mattie, 2022), restated in our own words with its data. The other three are posed on this article's NHANES data. The script named under "In Python" checks every number.
 
-The upper whiskers in the table above show both cases. For the youngest group the whisker ends at 146.7, short of the fence at 147.67. In the two older groups a recorded mean pressure happens to lie exactly on the upper fence, so there the two rules agree.
+**Problem 1 (serum cotinine in smokers and nonsmokers).** *In a study of risk factors for cardiovascular disease, serum cotinine, a metabolic product of nicotine, was measured in 1,539 people who reported that they smoked and 3,445 who reported that they did not. The frequencies were:*
 
-The notes also state that a bar chart's axis must start at zero because the bars represent quantities through area. The reason is that they represent quantities through length (and, for bars of equal width, area). The same requirement does not apply to graphs that encode values by position.
+| Cotinine (ng/ml) | Smokers | Nonsmokers |
+|---|---|---|
+| 0–13 | 78 | 3,300 |
+| 14–49 | 133 | 72 |
+| 50–99 | 142 | 23 |
+| 100–149 | 206 | 15 |
+| 150–199 | 197 | 7 |
+| 200–249 | 220 | 8 |
+| 250–299 | 151 | 9 |
+| 300 and over | 412 | 11 |
+| Total | 1,539 | 3,445 |
+
+*(a) What type of data is serum cotinine level? (b) Is it fair to compare the two groups by the frequencies in each class? (c) Compute the relative frequencies. (d) Describe the frequency polygons the relative frequencies give, and the two distributions. (e) Smoking status was self-reported. Might some subjects be misclassified?*
+
+*Solution.* (a) Continuous: a concentration can take any value in an interval. The table records it in whole nanograms per milliliter and then groups it, so the tabulated variable is an ordered set of classes made from a measurement.
+
+(b) No. The groups have different sizes, 1,539 and 3,445, so a class can hold more nonsmokers than smokers only because there are more nonsmokers. Relative frequencies put both groups on the scale of shares.
+
+(c) Dividing each frequency by its group's total:
+
+| Cotinine (ng/ml) | Smokers | Nonsmokers |
+|---|---|---|
+| 0–13 | 0.0507 | 0.9579 |
+| 14–49 | 0.0864 | 0.0209 |
+| 50–99 | 0.0923 | 0.0067 |
+| 100–149 | 0.1339 | 0.0044 |
+| 150–199 | 0.1280 | 0.0020 |
+| 200–249 | 0.1429 | 0.0023 |
+| 250–299 | 0.0981 | 0.0026 |
+| 300 and over | 0.2677 | 0.0032 |
+
+For example, $78/1539 = 0.0507$ and $3300/3445 = 0.9579$. Each column sums to 1.0000.
+
+(d) The nonsmokers' polygon is a single spike: 95.8% of them are in the lowest class, and every other class holds under 2.1%. Their distribution is concentrated near zero with a thin tail to the right. The smokers' polygon is low at the left and spread across the whole range. No class up to 299 ng/ml holds more than 14.3% of them, and 26.8% are at 300 or over. The middle smoker (half of 1,539 is 769.5, and the cumulative frequencies are 756 through 199 ng/ml and 976 through 249) is in the class 200–249, while the middle nonsmoker is in 0–13. The two distributions barely overlap: 77.1% of smokers are at 100 ng/ml or more, against 1.45% of nonsmokers.
+
+Two features of the classes limit what a polygon of these relative frequencies can show, and both are the subject of the section on unequal classes. First, the classes are not equally wide: 0–13 spans 14 whole values and 14–49 spans 36, while the next five span 50 each. On the density scale, per 50 ng/ml, the smokers' first two heights are $0.0507 \times 50/14 = 0.1810$ and $0.0864 \times 50/36 = 0.1200$, against 0.0923 to 0.1429 for the five classes of width 50. So the smokers' low values are denser near zero than the raw relative frequency 0.0507 suggests. Second, the class "300 and over" has no upper limit, so it has no midpoint and no density. Its 26.8% can be reported but not drawn to scale.
+
+(e) Yes, and the table shows where to look, though it cannot count the misclassified. Of the self-reported nonsmokers, 145 (4.21%) have a level of 14 ng/ml or more, and 50 (1.45%) have 100 ng/ml or more, levels typical of the smokers' distribution. Some of them may smoke; others may be heavily exposed to other people's smoke, which also raises cotinine. In the other direction, 78 of the self-reported smokers (5.07%) are in the lowest class with 95.8% of the nonsmokers. They may smoke rarely, or may not have smoked recently. A measured level and a self-report answer different questions, and the table shows that they disagree for a few percent of each group.
+
+**Problem 2 (the same share from the table and from the ECDF).** *What share of the 5,247 adults have a systolic pressure between 120 and 140 mm Hg? Answer from the frequency table and from the empirical distribution function, and explain any difference.*
+
+*Solution.* The two answers are 0.3669 and 0.3627, and they differ because they include different endpoints. The table's classes "120 to under 130" and "130 to under 140" hold $1{,}138 + 787 = 1{,}925$ adults, a share of $1925/5247 = 0.3669$. They count pressures $x$ with $120 \le x < 140$. The ECDF gives $\hat{F}(140) - \hat{F}(120) = 0.7951 - 0.4324 = 0.3627$, the share with $120 < x \le 140$, which is 1,903 adults.
+
+The two ranges differ only at their endpoints: the table includes the adults at exactly 120 and excludes those at exactly 140, and the ECDF difference does the opposite. There are 60 adults at exactly 120.0 and 38 at exactly 140.0, and $1{,}925 - 60 + 38 = 1{,}903$. For ideal continuous data the endpoints would not matter. For pressures that pile up on round numbers they move the answer by 22 adults, which is why a boundary convention has to be stated.
+
+**Problem 3 (bin rules for one age group).** *The 1,923 adults aged 60 and over have systolic pressures from 88.0 to 238.0 mm Hg, with quartiles 122.67 and 149.33. How many bins do Sturges's rule and the Freedman–Diaconis rule give?*
+
+*Solution.* Sturges's rule gives 12 bins and the Freedman–Diaconis rule 35.
+
+- Sturges: $1 + \log_2 1923 = 11.91$, rounded up to 12 bins. Over the range $238.0 - 88.0 = 150.0$, each is $150.0/12 = 12.5$ mm Hg wide.
+- Freedman–Diaconis: the IQR is $149.33 - 122.67 = 26.67$, and $1923^{1/3} = 12.435$. So $h = 2 \times 26.67/12.435 = 4.29$ mm Hg, and the range needs $150.0/4.29 = 34.97$, rounded up to 35 bins.
+
+NumPy's `histogram_bin_edges` returns the same two counts for these data. Compared with all 5,247 adults (14 and 59 bins), the smaller group gets fewer bins under both rules. Sturges's count falls by two, because $\log_2 n$ changes slowly. The Freedman–Diaconis count falls by 24, for three reasons: its bin width is proportional to $n^{-1/3}$, which is larger for the smaller group; the older group's IQR is wider (26.67 against 24.67); and its range is narrower (150.0 against 165.3).
+
+**Problem 4 (choosing a baseline to exaggerate).** *The proportions with hypertension are 0.5856 for men and 0.5108 for women. At what baseline would the men's bar be drawn exactly twice as long as the women's? One and a half times as long?*
+
+*Solution.* A baseline of 0.4360 doubles the bar, and one of 0.3612 makes it one and a half times as long. With baseline $b$, the visible bars are $0.5856 - b$ and $0.5108 - b$. Setting their ratio to a chosen value $k > 1$:
+
+$$0.5856 - b = k\,(0.5108 - b) \quad\Longrightarrow\quad b = \frac{k \times 0.5108 - 0.5856}{k - 1}.$$
+
+For $k = 2$, $b = 1.0216 - 0.5856 = 0.4360$, and the bars are 0.1496 and 0.0748. For $k = 1.5$, $b = (0.7662 - 0.5856)/0.5 = 0.3612$. As $k$ decreases toward the true ratio $0.5856/0.5108 = 1.146$, the numerator $k \times 0.5108 - 0.5856$ falls to zero, so $b$ falls to zero: every baseline between 0 and 0.5108 produces some ratio above the true one, and any ratio above the true one can be produced. That is why the baseline of a bar chart is not a free choice.
 
 ## What we have learned
 

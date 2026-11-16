@@ -179,3 +179,133 @@ print(f'  numpy x.std() = {x.std():.4f} (ddof 0); pandas Series.std() = {s.std()
       f'statistics.stdev = {statistics.stdev(x.tolist()):.4f}; statistics.pstdev = {statistics.pstdev(x.tolist()):.4f}')
 print('  pandas describe:', {k: round(v, 3) for k, v in s.describe().to_dict().items()})
 sd.save(SLUG, out)
+
+print('\n== Reference pass (Nov 2026)')
+SS = float((dev ** 2).sum())
+# Adding one value: SS' = SS + n/(n+1) (x - xbar)^2, and s falls iff |x - xbar| < s sqrt((n+1)/n).
+dnew = x12v - xbar
+SS12 = SS + n / (n + 1) * dnew ** 2
+print(f'  adding {x12v}: |x - xbar| = {abs(dnew):.3f}, threshold s sqrt((n+1)/n) = '
+      f'{math.sqrt(s2 * (n + 1) / n):.2f}; SS + n/(n+1) d^2 = {SS12:.2f}; new s = {math.sqrt(SS12 / n):.2f}')
+assert abs(SS12 - ((x12 - x12.mean()) ** 2).sum()) < 1e-8
+assert round(math.sqrt(SS12 / n), 2) == 23.15 == round(x12.std(ddof=1), 2)
+assert abs(dnew) < math.sqrt(s2 * (n + 1) / n) and round(math.sqrt(s2 * (n + 1) / n), 2) == 24.57
+g = np.random.default_rng(0)
+for _ in range(200):                                  # the criterion on random cases
+    v = g.normal(size=int(g.integers(2, 9)))
+    w = g.normal() * 3
+    lower = np.append(v, w).std(ddof=1) < v.std(ddof=1)
+    assert lower == (abs(w - v.mean()) < v.std(ddof=1) * math.sqrt((len(v) + 1) / len(v)))
+# Proposition 1 at the median, and the shortcut formula.
+c = float(np.median(x))
+print(f'  Proposition 1 at c = {c}: {SS:.2f} + {n} x ({xbar:.4f} - {c})^2 = {SS + n * (xbar - c) ** 2:.2f}')
+assert abs(SS + n * (xbar - c) ** 2 - ((x - c) ** 2).sum()) < 1e-8
+assert round(SS + n * (xbar - c) ** 2, 2) == 6003.16 and round(n * (xbar - c) ** 2, 2) == 471.27
+assert abs((x ** 2).sum() - n * xbar ** 2 - SS) < 1e-8
+# Changes of units: y = a + b x for b > 0 and b < 0, with numpy's default quartiles.
+for a_, b_ in ((32.0, 1.8), (0.0, 0.133322), (5.0, -2.0)):
+    yv = a_ + b_ * x
+    assert abs(yv.mean() - (a_ + b_ * xbar)) < 1e-9 and abs(np.median(yv) - (a_ + b_ * np.median(x))) < 1e-9
+    assert abs(yv.std(ddof=1) - abs(b_) * x.std(ddof=1)) < 1e-9
+    qx, qy = np.percentile(x, [25, 75]), np.percentile(yv, [25, 75])
+    want = a_ + b_ * (qx if b_ > 0 else qx[::-1])
+    assert np.allclose(qy, want)
+zsc = (x - xbar) / math.sqrt(s2)
+assert abs(zsc.mean()) < 1e-12 and abs(zsc.std(ddof=1) - 1) < 1e-12
+# Chebyshev with s (divisor n - 1) on the eleven adults, k = 1.5.
+far = int((np.abs(dev) >= 1.5 * math.sqrt(s2)).sum())
+print(f'  Chebyshev, eleven adults, k = 1.5: 1.5 s = {1.5 * math.sqrt(s2):.2f}; values at least that far: {far}; '
+      f'bound n/k^2 = {n / 1.5 ** 2:.2f}')
+assert far == 1 and far <= n / 1.5 ** 2
+# Median by interpolation in the grouped table.
+cumf = np.cumsum(f)
+j = int(np.searchsorted(cumf, N / 2))
+med_g = edges[j] + 10 * (N / 2 - cumf[j - 1]) / f[j]
+print(f'  grouped median: class from {edges[j]}, {cumf[j - 1]} below, {f[j]} in class: {med_g:.2f} '
+      f'(exact {np.median(pop):.2f})')
+assert edges[j] == 120 and cumf[j - 1] == 2209 and f[j] == 1138 and round(med_g, 2) == 123.64
+# Positions used by quartile types 6 and 7 differ by 2p - 1.
+for p_ in (0.25, 0.75):
+    assert abs(p_ * (N + 1) - (1 + p_ * (N - 1)) - (2 * p_ - 1)) < 1e-9
+
+print('  Worked problems')
+# Problem 1: times to seizure, 13 children (exercise in the course text, chapter 2), months.
+t = np.array([0.10, 0.25, 0.50, 4, 12, 12, 24, 24, 31, 36, 42, 55, 96])
+tb = t.mean()
+tss = ((t - tb) ** 2).sum()
+vals_, cts_ = np.unique(t, return_counts=True)
+print(f'  problem 1: n {len(t)}, sum {t.sum():.2f}, mean {tb:.2f}, median {np.median(t)}, modes '
+      f'{vals_[cts_ == cts_.max()].tolist()}, range {t.max() - t.min():.1f}, SS {tss:.2f}, '
+      f's^2 {tss / 12:.2f}, s {math.sqrt(tss / 12):.2f}; sum t^2 {(t ** 2).sum():.4f}, n mean^2 {13 * tb ** 2:.2f}')
+for k_, v_ in quartiles(t).items():
+    print(f'    quartiles {k_:<34}: Q1 = {v_[0]:.3f}, Q3 = {v_[1]:.3f}, IQR = {v_[1] - v_[0]:.3f}')
+assert round(t.sum(), 2) == 336.85 and round(tb, 2) == 25.91 and np.median(t) == 24
+assert vals_[cts_ == cts_.max()].tolist() == [12.0, 24.0] and round(t.max() - t.min(), 1) == 95.9
+assert round(math.sqrt(tss / 12), 2) == 27.37 == round(t.std(ddof=1), 2)
+qt = quartiles(t)
+assert qt['linear'] == (4.0, 36.0) and qt['weibull'] == (2.25, 39.0)
+assert qt['halves, median excluded'] == (2.25, 39.0) and qt['halves, median included (hinges)'] == (4.0, 36.0)
+print(f'    upper fence (type 7) {36 + 1.5 * 32}; mean + 2s = {tb + 2 * math.sqrt(tss / 12):.2f}; z of 96 = '
+      f'{(96 - tb) / math.sqrt(tss / 12):.2f}; values below the mean: {int((t < tb).sum())}')
+assert int((t > 84).sum()) == 1 and int((t < tb).sum()) == 8
+assert round((96 - tb) / math.sqrt(tss / 12), 2) == 2.56
+
+# Problem 2: daily caloric intake (kcal/kg), exercise in the course text, chapter 2.
+bul = np.array([15.9, 16.0, 16.5, 17.0, 17.6, 18.1, 18.4, 18.9, 18.9, 19.6, 21.5, 21.6, 22.9, 23.6, 24.1,
+                24.5, 25.1, 25.2, 25.6, 28.0, 28.7, 29.2, 30.9])
+hea = np.array([20.7, 22.4, 23.1, 23.8, 24.5, 25.3, 25.7, 30.6, 30.6, 33.2, 33.7, 36.6, 37.1, 37.4, 40.8])
+assert len(bul) == 23 and len(hea) == 15 and (np.diff(bul) >= 0).all() and (np.diff(hea) >= 0).all()
+for nm, v in (('bulimic', bul), ('healthy', hea)):
+    q = quartiles(v)
+    q1_, q3_ = q['linear']
+    iq_ = q3_ - q1_
+    lo_f, hi_f = q1_ - 1.5 * iq_, q3_ + 1.5 * iq_
+    print(f'  problem 2 {nm}: n {len(v)}, median {np.median(v)}, type 7 Q1 {q1_:.2f} Q3 {q3_:.2f} IQR {iq_:.2f}; '
+          f'type 6 {q["weibull"]} IQR {q["weibull"][1] - q["weibull"][0]:.2f}; fences ({lo_f:.2f}, {hi_f:.2f}); '
+          f'min {v.min()}, max {v.max()}, beyond {int(((v < lo_f) | (v > hi_f)).sum())}; range {v.max() - v.min():.1f}; '
+          f'mean {v.mean():.2f}, s {v.std(ddof=1):.2f}')
+qb, qh = quartiles(bul), quartiles(hea)
+assert np.median(bul) == 21.6 and np.median(hea) == 30.6
+assert np.allclose(qb['linear'], (18.25, 25.15)) and np.allclose(qh['linear'], (24.15, 35.15))
+assert np.allclose(qb['weibull'], (18.1, 25.2)) and np.allclose(qh['weibull'], (23.8, 36.6))
+assert round(bul.max() - bul.min(), 1) == 15.0 and round(hea.max() - hea.min(), 1) == 20.1
+assert int((bul < 30.6).sum()) == 22
+
+# Problem 3: serum zinc, 462 males aged 15 to 17, from the frequency table only.
+zf = np.array([6, 35, 110, 116, 91, 63, 30, 5, 2, 2, 2])
+zm = np.arange(54.5, 155, 10)
+zn = zf.sum()
+zmean = (zf * zm).sum() / zn
+zvar = (zf * (zm - zmean) ** 2).sum() / (zn - 1)
+zc = np.cumsum(zf)
+jz = int(np.searchsorted(zc, zn / 2))
+zmed = 49.5 + 10 * jz + 10 * (zn / 2 - zc[jz - 1]) / zf[jz]
+print(f'  problem 3: n {zn}, sum f m {(zf * zm).sum():.1f}, grouped mean {zmean:.2f}, SS {(zf * (zm - zmean) ** 2).sum():.1f}, '
+      f's {math.sqrt(zvar):.2f}, Sheppard s {math.sqrt(zvar - 100 / 12):.2f}; cumulative {zc.tolist()}; '
+      f'median class starts {49.5 + 10 * jz}, grouped median {zmed:.2f}')
+print('    relative frequencies', np.round(zf / zn, 4).tolist())
+qz = []
+for p_ in (0.25, 0.75):
+    jq = int(np.searchsorted(zc, p_ * zn))
+    qz.append(49.5 + 10 * jq + 10 * (p_ * zn - zc[jq - 1]) / zf[jq])
+print(f'    grouped quartiles {qz[0]:.2f}, {qz[1]:.2f}, IQR {qz[1] - qz[0]:.2f}')
+assert zn == 462 and (zf * zm).sum() == 40689.0 and round(zmean, 2) == 88.07 and round(zmed, 2) == 86.40
+assert zc[2] == 151 and zf[3] == 116
+assert round(zvar, 2) == 251.21 and round(math.sqrt(zvar), 2) == 15.85 and round(math.sqrt(zvar - 100 / 12), 2) == 15.58
+assert round((zf[2] + zf[3]) / zn, 3) == 0.489 and zf[8:].sum() == 6
+assert round(qz[0], 2) == 76.27 and round(qz[1], 2) == 98.24 and round((zmean - zmed) / math.sqrt(zvar), 1) == 0.1
+# Problem 1, share of the sum of squares due to the largest value
+print(f'  problem 1: (96 - mean)^2 = {(96 - tb) ** 2:.1f} of {tss:.2f} = {(96 - tb) ** 2 / tss:.3f}')
+assert int((96 - tb) ** 2) == 4912 and (96 - tb) ** 2 / tss > 0.5
+assert round((t ** 2).sum(), 2) == 17718.32 and round(13 * tb ** 2, 2) == 8728.30 and round(tss / 12, 2) == 749.17
+# Problem 4(b): a twelfth value of 150.0 lowers s, 152.0 raises it; the bounds.
+thr = math.sqrt(s2 * (n + 1) / n)
+print(f'  problem 4: s falls for a new value between {xbar - thr:.2f} and {xbar + thr:.2f}')
+assert round(xbar - thr, 2) == 101.98 and round(xbar + thr, 2) == 151.11
+assert np.append(x, 150.0).std(ddof=1) < x.std(ddof=1) < np.append(x, 152.0).std(ddof=1)
+# The quartile positions of the 5,247 pressures fall among tied values.
+ps = np.sort(pop)
+for p_, val in ((0.25, 112.0), (0.75, 136.67)):
+    k6 = p_ * (N + 1)
+    lo_k, hi_k = int(math.floor(min(k6, 1 + p_ * (N - 1)))), int(math.ceil(max(k6, 1 + p_ * (N - 1))))
+    assert ps[lo_k - 1] == ps[hi_k - 1] and round(float(ps[lo_k - 1]), 2) == val

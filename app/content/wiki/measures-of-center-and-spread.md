@@ -5,7 +5,7 @@ tags: statistics, biostatistics, descriptive statistics, mean, median, mode, var
 topic: describing-data
 ---
 
-The systolic blood pressures of the 5,247 adults in the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 have a mean of 126.36 mm Hg and a median of 123.33. Their standard deviation is 20.12 and their interquartile range is 24.67. A histogram shows the whole distribution, but a report often has room for two numbers. Which two should it give, and why do the candidates disagree?
+The systolic blood pressures of the 5,247 adults in the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 have a mean of 126.36 mm Hg and a median of 123.33. Their standard deviation is 20.12 and their interquartile range is 24.67. A histogram shows the whole distribution, but a report often has room for two numbers. Which two should it give, and why do the candidates disagree? In short: the mean and the standard deviation for a roughly symmetric distribution, and the median and the interquartile range for a skewed one or one with outliers. The candidates disagree because the first pair uses the size of every value and the second pair uses only their order.
 
 The usual two answer two questions. "About how large are the values?" is answered by a **measure of center** (or location). "How much do they vary?" is answered by a **measure of spread** (or scale, or dispersion). Each question has several reasonable answers, and each answer is sensitive to different features of the data. This article is the course's home for these summaries. Later units, such as [[sampling-distributions|Sampling Distributions]], use them without defining them again.
 
@@ -81,7 +81,7 @@ For odd $n$, the slope is negative to the left of $x_{((n+1)/2)}$ and positive t
 
 {{figure: least-squares-and-least-absolute.svg | For the eleven adults (tick marks), the sum of squared deviations from a candidate center c (left) is a parabola with its minimum at the mean, 126.5 mm Hg; the sum of absolute deviations (right) is a broken line with its minimum at the median, 120.0. Notice that the two minimums fall in different places: the two summaries are optimal for different measures of error.}}
 
-The check on the eleven adults agrees. At the mean, the sum of squared deviations is 5,531.89; at the median it is 6,003.16. At the median, the sum of absolute deviations is 197.40; at the mean it is 209.04. Neither center is better in general. They answer different questions, and the difference matters most when the data are skewed or contain errors.
+The numbers for the eleven adults agree. At the mean, the sum of squared deviations is 5,531.89; at the median it is 6,003.16, which is $5{,}531.89 + 11 \times (126.55 - 120.0)^2$, as Proposition 1 requires. At the median, the sum of absolute deviations is 197.40; at the mean it is 209.04. Neither center is better in general. They answer different questions, and the difference matters most when the data are skewed or contain errors.
 
 ### The mode
 
@@ -125,7 +125,7 @@ Skewness itself can be measured in more than one way. Galton's (or Bowley's) mea
 
 Skewness pulls the mean a few mm Hg from the median. A recording error can pull it much farther. Suppose the largest of the eleven pressures, 170.7, is entered as 1707.0, a slip of the decimal point.
 
-**Check your understanding.** Before reading the table, predict which of these six summaries will change: mean, median, trimmed mean, standard deviation, interquartile range, range.
+**Example (one misplaced decimal point).** Of six summaries, the error changes three (the mean, the standard deviation and the range) and leaves three alone (the median, the trimmed mean and the interquartile range):
 
 | Summary | Correct data | With the error |
 |---|---|---|
@@ -136,9 +136,11 @@ Skewness pulls the mean a few mm Hg from the median. A recording error can pull 
 | Interquartile range | 32.65 | 32.65 |
 | Range | 72.7 | 1609.0 |
 
-The mean, the standard deviation and the range move; the other three do not. One bad value more than doubles the mean and multiplies the standard deviation by twenty. The median, the trimmed mean and the interquartile range stay where they were. The trimmed mean drops the bad value, and the other two never look at how far out the largest value is.
+One bad value more than doubles the mean and multiplies the standard deviation by twenty. The median, the trimmed mean and the interquartile range stay where they were. The trimmed mean drops the bad value, and the other two never look at how far out the largest value is.
 
-A summary that a small share of wild values cannot carry arbitrarily far is called **resistant** (or robust). The mean can be moved anywhere by changing a single value. The median stays within the range of the good data as long as fewer than half the values are bad.
+A summary that a small share of wild values cannot carry arbitrarily far is called **resistant** (or robust). The mean can be moved anywhere by changing a single value: changing one value by $t$ moves the mean by $t/n$, and $t$ is unlimited. The median stays within the range of the good data as long as fewer than half the values are bad.
+
+*Proof of the last claim.* Suppose fewer than $n/2$ of the $n$ values are bad, and call the rest good. For odd $n$ the median is $x_{((n+1)/2)}$. At least $(n+1)/2$ values are less than or equal to it, more than the number of bad values, so one of them is good: the median is at least the smallest good value. In the same way, at least $(n+1)/2$ values are greater than or equal to it, one of them is good, and the median is at most the largest good value. For even $n$, fewer than $n/2$ bad values means at most $n/2 - 1$. At least $n/2$ values are less than or equal to $x_{(n/2)}$, so one is good, and $x_{(n/2)}$ is at least the smallest good value; then so is the larger value $x_{(n/2+1)}$. At least $n/2$ values are greater than or equal to $x_{(n/2+1)}$, so it is at most the largest good value, and then so is the smaller value $x_{(n/2)}$. Their average, the median, lies between the smallest and largest good values. $\square$
 
 This is a reason to compute both kinds of summary when data are first examined. A large gap between the mean and the median, or between the standard deviation and what the interquartile range suggests, is often the first sign of an error, as well as of skewness.
 
@@ -161,9 +163,7 @@ It also grows with the sample size, because a larger sample reaches further into
 
 The range doubles between samples of 10 and of 1,000, while the other two measures settle near their population values. Ranges from samples of different sizes cannot be compared, and a range from a sample is a poor estimate of anything about the population.
 
-**Check your understanding.** If the script drew samples of 100,000 from the 5,247 adults, with replacement, could the sample range exceed 165.3 mm Hg?
-
-No. Every value drawn is one of the 5,247 pressures, so the sample range can only approach the population's own, 165.3.
+**Example (the range cannot outgrow the population).** A sample of 100,000 drawn from the 5,247 adults, with replacement, cannot have a range above 165.3 mm Hg. Every value drawn is one of the 5,247 pressures, so the sample's largest value is at most the population's largest and its smallest at least the population's smallest. The sample range can only approach the population's own, 165.3.
 
 ### Quartiles and the interquartile range
 
@@ -191,15 +191,13 @@ The type 7 calculation, for instance, sets $1 + 0.25 \times 10 = 3.5$, halfway b
 
 For small samples these differences are large: the IQR of the eleven values is 32.65 by one method and 41.30 by another.
 
-**Check your understanding.** Would the methods disagree as much for all 5,247 adults?
-
-No. For a large sample, every method lands between the same two neighboring order statistics. For the 5,247 adults, whose pressures have many tied values, every method in the table gives exactly 112.0 and 136.67.
+**Example (the methods agree for the whole survey).** For all 5,247 adults the methods do not disagree at all: every method in the table gives exactly 112.0 and 136.67. The reason is that the positions the methods use are never far apart. Types 6 and 7 place a quantile at positions $p(n+1)$ and $1 + p(n-1)$ in the ordered data, which differ by $2p - 1$: half a place for the quartiles, whatever $n$ is. Type 8 lies between them, and the two "halves" methods take medians of the same lower and upper halves, give or take the middle value. In a sample of eleven, half a place is half the gap between 106.0 and 112.0. Among the 5,247 pressures, which have many tied values, the order statistics around the two quartile positions are tied, so every method returns the same value.
 
 The practical rule is to know which method a program uses, and to state it when the sample is small. The NIST handbook judges types 6, 7 and 8 all acceptable for most purposes.
 
 ### Variance and standard deviation
 
-The range and the IQR use two values each. Can a measure of spread use every value, the way the mean does for center? It would start from the deviations $x_i - \bar{x}$. Their sum is always zero, so they cannot simply be averaged; squaring them removes the signs. The **sample variance** is
+The range and the IQR use two values each. Can a measure of spread use every value, the way the mean does for center? It can, and it starts from the deviations $x_i - \bar{x}$. Their sum is always zero, so they cannot simply be averaged; squaring them removes the signs. The **sample variance** is
 
 $$s^2 = \frac{1}{n-1}\sum_{i=1}^{n}(x_i - \bar{x})^2,$$
 
@@ -209,7 +207,11 @@ For the eleven adults, the squared deviations in the order drawn are 814.84, 42.
 
 $$s^2 = \frac{5531.89}{10} = 553.19 \text{ (mm Hg)}^2, \qquad s = \sqrt{553.19} = 23.52 \text{ mm Hg}.$$
 
-The same sum can be computed without the deviations, from $\sum (x_i - \bar{x})^2 = \sum x_i^2 - n\bar{x}^2$. (Expand the square and use $\sum x_i = n\bar{x}$.) Here $181{,}683.16 - 176{,}151.27 = 5{,}531.89$. The shortcut was useful for hand calculation. In floating-point arithmetic, though, it subtracts two large, nearly equal numbers and can lose accuracy, so software uses the deviations.
+The same sum can be computed without the deviations, from $\sum (x_i - \bar{x})^2 = \sum x_i^2 - n\bar{x}^2$. To see it, expand the square and use $\sum x_i = n\bar{x}$:
+
+$$\sum (x_i - \bar{x})^2 = \sum x_i^2 - 2\bar{x}\sum x_i + n\bar{x}^2 = \sum x_i^2 - 2n\bar{x}^2 + n\bar{x}^2 = \sum x_i^2 - n\bar{x}^2.$$
+
+(It is also Proposition 1 with $c = 0$.) Here $181{,}683.16 - 176{,}151.27 = 5{,}531.89$. The shortcut was useful for hand calculation. In floating-point arithmetic, though, it subtracts two large, nearly equal numbers and can lose accuracy, so software uses the deviations.
 
 **Why divide by $n - 1$?** The divisor is $n - 1$, not $n$, and two reasons point the same way.
 
@@ -224,9 +226,17 @@ $$\sigma^2 = \frac{1}{N}\sum_{i=1}^{N}(x_i - \mu)^2.$$
 
 For the 5,247 adults, $\sigma = 20.12$ mm Hg. With divisor $N - 1$ it would be 20.127, a difference invisible at this size.
 
-**Check your understanding.** Adding the twelfth adult, at 106.7 mm Hg, lowers the mean from 126.55 to 124.89. Does the standard deviation go up or down?
+**Example (two divisors, two purposes).** "The variance is $\sum (x - \bar{x})^2/n$" and "the variance is $\sum (x_i - \bar{x})^2/(n-1)$" both appear as the definition, and a text that gives one formula in one place and the other in another is not contradicting itself. They are two quantities. The divisor $N$ gives the variance $\sigma^2$ of a complete population. The divisor $n - 1$ gives the sample variance $s^2$ that estimates it. A common misstatement is to treat them as interchangeable: for the eleven adults they are 502.90 and 553.19.
 
-Down, from 23.52 to 23.15. Adding a value $x$ to $n$ others lowers the standard deviation exactly when $|x - \bar{x}| < s\sqrt{(n+1)/n}$, that is, when the new value lies roughly within one standard deviation of the old mean. Here 106.7 lies inside $126.55 \pm 23.52$.
+**Example (adding a value can lower the standard deviation).** Adding the twelfth adult, at 106.7 mm Hg, lowers the mean from 126.55 to 124.89, and it lowers the standard deviation too, from 23.52 to 23.15. The general rule: adding a value $x$ to $n$ others lowers the standard deviation exactly when $|x - \bar{x}| < s\sqrt{(n+1)/n}$, that is, when the new value lies within a little more than one standard deviation of the old mean. Here $|106.7 - 126.55| = 19.85$, below $23.52 \times \sqrt{12/11} = 24.57$.
+
+*Proof of the rule.* Write $S = \sum_{i=1}^{n}(x_i - \bar{x})^2$ and $d = x - \bar{x}$. The new mean of the $n + 1$ values is $\bar{x}' = (n\bar{x} + x)/(n+1) = \bar{x} + d/(n+1)$. By Proposition 1 with $c = \bar{x}'$, the old values contribute $S + n(\bar{x} - \bar{x}')^2 = S + n d^2/(n+1)^2$ to the new sum of squares. The new value contributes $(x - \bar{x}')^2 = n^2 d^2/(n+1)^2$, since $x - \bar{x}' = d - d/(n+1)$. Together,
+
+$$S' = S + \frac{n + n^2}{(n+1)^2}\,d^2 = S + \frac{n}{n+1}\,d^2.$$
+
+The new variance is $S'/n$ and the old one is $s^2 = S/(n-1)$. So the variance falls exactly when $S + \frac{n}{n+1}d^2 < \frac{n}{n-1}S$, that is, when $\frac{n}{n+1}d^2 < \frac{S}{n-1} = s^2$, which is $d^2 < s^2 (n+1)/n$. $\square$
+
+For the twelve adults, $S' = 5{,}531.89 + \tfrac{11}{12} \times 19.845^2 = 5{,}892.91$ (with $d = 19.845$ before rounding), and $\sqrt{5{,}892.91/11} = 23.15$.
 
 ### Other typical distances
 
@@ -245,14 +255,14 @@ Among the NHANES adults, the CV is 0.044 for men's height, 0.159 for systolic pr
 
 What happens to all these summaries when the units change? If every value is transformed by $y_i = a + b x_i$:
 
-- the mean, median and quartiles transform the same way, $\bar{y} = a + b\bar{x}$;
-- measures of spread ignore the shift and scale by $|b|$: $s_y = |b|\,s_x$ and $s_y^2 = b^2 s_x^2$.
+- the mean and the median transform the same way, $\bar{y} = a + b\bar{x}$, and so do the quartiles when $b > 0$;
+- measures of spread ignore the shift and scale by $|b|$: $s_y = |b|\,s_x$ and $s_y^2 = b^2 s_x^2$, and likewise the range and the IQR.
 
-Both facts follow directly from the definitions, since $y_i - \bar{y} = b(x_i - \bar{x})$.
+*Proof.* For the mean, $\bar{y} = \frac{1}{n}\sum (a + b x_i) = a + b\,\frac{1}{n}\sum x_i = a + b\bar{x}$. Subtracting, $y_i - \bar{y} = b(x_i - \bar{x})$, so $\sum (y_i - \bar{y})^2 = b^2 \sum (x_i - \bar{x})^2$. Dividing by $n - 1$ gives $s_y^2 = b^2 s_x^2$, and the square root gives $s_y = |b|\,s_x$.
 
-**Check your understanding.** The NHANES pressures are converted from mm Hg to kilopascals, multiplying by 0.133322. What happens to the coefficient of variation?
+For the order-based summaries, suppose first that $b > 0$. Then $x_i \le x_j$ exactly when $y_i \le y_j$, so the order statistics correspond: $y_{(k)} = a + b\,x_{(k)}$ for every $k$. The median, and every quartile method of the table above, is an order statistic or a weighted average of two of them with fixed weights that sum to 1, so each transforms as $a + b\,(\cdot)$. The range and the IQR are differences of two such values, so the shift cancels and they are multiplied by $b$. If $b < 0$ the order reverses, $y_{(k)} = a + b\,x_{(n+1-k)}$. The middle position is its own mirror image, so the median still transforms as $a + b\,(\cdot)$. The position that was a quarter of the way up is now a quarter of the way down, so the two quartiles exchange roles: the first quartile of the $y$ values is $a + b\,Q_3$ and the third is $a + b\,Q_1$ (the script checks this for NumPy's default method). The range and the IQR are multiplied by $|b|$. $\square$
 
-Nothing. The mean and the standard deviation are both multiplied by 0.133322, so their ratio is unchanged. The script gives a mean of 16.847 kPa, a median of 16.443 kPa and a standard deviation of 2.683 kPa, each 0.133322 times its value in mm Hg, and a coefficient of variation of 0.1593 in both units.
+**Example (the coefficient of variation in kilopascals).** Converting the NHANES pressures from mm Hg to kilopascals, multiplying by 0.133322, leaves the coefficient of variation unchanged. The mean and the standard deviation are both multiplied by 0.133322, so their ratio is unchanged. The script gives a mean of 16.847 kPa, a median of 16.443 kPa and a standard deviation of 2.683 kPa, each 0.133322 times its value in mm Hg, and a coefficient of variation of 0.1593 in both units.
 
 ## Standard deviations as a ruler
 
@@ -262,19 +272,15 @@ Shifting by the mean and dividing by the standard deviation expresses a value as
 
 $$z = \frac{x - \bar{x}}{s} \quad\text{(or } (x - \mu)/\sigma \text{ for a population).}$$
 
-By the rules for changes of units, z-scores have mean 0 and standard deviation 1. A systolic pressure of 180 mm Hg has $z = (180 - 126.36)/20.12 = 2.665$ among the 5,247 adults. A man 190 cm tall has $z = 2.143$ among the men. The z-score makes values from different distributions comparable in the sense of "how unusual". It is the standardization that [[normal-distribution|The Normal Distribution]] uses to reduce every normal distribution to one table.
+By the rules for changes of units, with $a = -\bar{x}/s$ and $b = 1/s$, z-scores have mean $-\bar{x}/s + \bar{x}/s = 0$ and standard deviation $s/s = 1$. A systolic pressure of 180 mm Hg has $z = (180 - 126.36)/20.12 = 2.665$ among the 5,247 adults. A man 190 cm tall has $z = 2.143$ among the men. The z-score makes values from different distributions comparable in the sense of "how unusual". It is the standardization that [[normal-distribution|The Normal Distribution]] uses to reduce every normal distribution to one table.
 
-**Check your understanding.** The man on the first line of [[types-of-numerical-data|Types of Numerical Data]] is 185.0 cm tall. Is he more or less unusual among men than a systolic pressure of 180 is among all adults?
-
-Less. His height has $z = 1.492$, about one and a half standard deviations above the men's mean, while the pressure is 2.665 standard deviations above the adults' mean.
+**Example (comparing a height with a pressure).** The man on the first line of [[types-of-numerical-data|Types of Numerical Data]] is 185.0 cm tall, and that is less unusual among men than a systolic pressure of 180 is among all adults. His height has $z = 1.492$, about one and a half standard deviations above the men's mean, while the pressure is 2.665 standard deviations above the adults' mean.
 
 ### The empirical rule
 
-For data whose histogram is close to a normal curve, the **empirical rule** says that about 68% of the values lie within one standard deviation of the mean, about 95% within two, and about 99.7% within three. The exact normal shares are 0.6827, 0.9545 and 0.9973. The rule is a property of the normal distribution. It describes other data only as well as the normal curve describes them.
+For data whose histogram is close to a normal curve, the **empirical rule** says that about 68% of the values lie within one standard deviation of the mean, about 95% within two, and about 99.7% within three. The exact normal shares are 0.6827, 0.9545 and 0.9973; [[normal-distribution|The Normal Distribution]] computes them. The rule is a property of the normal distribution. It describes other data only as well as the normal curve describes them.
 
-**Check your understanding.** The blood pressures are skewed to the right, with a peak between 110 and 125 mm Hg and a long upper tail. Will more or fewer than 68% of them lie within one standard deviation of the mean?
-
-More: 70.92%. The few values far out in the tail add large squared deviations, so they inflate the standard deviation. The one-standard-deviation band is then wide compared with the bulk of the data, and it holds more of the bulk than the normal curve's 68%. This is a tendency of long-tailed data rather than a rule, and BMI in the table below shows it too.
+**Example (a skewed distribution within one standard deviation).** The blood pressures are skewed to the right, with a peak between 110 and 125 mm Hg and a long upper tail, and more than 68% of them lie within one standard deviation of the mean: 70.92%. The few values far out in the tail add large squared deviations, so they inflate the standard deviation. The one-standard-deviation band is then wide compared with the bulk of the data, and it holds more of the bulk than the normal curve's 68%. This is a tendency of long-tailed data rather than a rule, and BMI in the table below shows it too.
 
 | Within $k$ standard deviations of the mean | $k = 1$ | $k = 2$ | $k = 3$ |
 |---|---|---|---|
@@ -287,7 +293,7 @@ More: 70.92%. The few values far out in the tail add large squared deviations, s
 
 Men's heights follow the rule closely. The skewed variables have too many values within one standard deviation, about the right share within two, and too many beyond three. For example, 1.14% of the blood pressures are more than three standard deviations from the mean, 4.24 times the normal share of 0.27%. Household size, with only seven possible values, matches at two standard deviations by coincidence.
 
-The rule is therefore a useful description of roughly normal data and a weak test of normality. Agreement at two standard deviations says little, and the shape is better judged from a histogram or a normal probability plot.
+**Example (a common misstatement).** "The empirical rule is a quick check for normality" asks more of the rule than it can give. The table shows data that match the rule at two standard deviations while being clearly skewed: the blood pressures have 95.37% within two standard deviations, against the normal 95.45%, and a skewness of 1.038. The rule is a useful description of data already known to be roughly normal and a weak test of normality. Agreement at two standard deviations says little, and the shape is better judged from a histogram or a normal probability plot.
 
 ### Chebyshev's inequality
 
@@ -301,9 +307,9 @@ $$\sigma^2 = \frac{1}{N}\sum_{i=1}^{N}(x_i - \mu)^2 \ \ge\ \frac{1}{N}\sum_{|x_i
 
 Dividing by $k^2\sigma^2$ gives $m/N \le 1/k^2$. $\square$
 
-So at least $1 - 1/k^2$ of any data lie within $k$ standard deviations of the mean: at least 75% within two, and at least 88.9% within three. The same holds for a sample with its standard deviation computed either way. The standard deviation $s$ with divisor $n - 1$ is slightly larger than with divisor $n$, which only widens the interval.
+So at least $1 - 1/k^2$ of any data lie within $k$ standard deviations of the mean: at least 75% within two, and at least 88.9% within three. The same holds for a sample with its standard deviation computed either way. With divisor $n$, the sample is a population of $n$ values and the proposition applies as it stands. The standard deviation $s$ with divisor $n - 1$ is larger than that one, so every value at least $ks$ from the mean is also at least $k$ of the smaller standard deviations from it. The share of such values is therefore again at most $1/k^2$. For the eleven adults and $k = 1.5$, the bound allows at most $11/2.25 = 4.89$, so four, values at least $1.5 \times 23.52 = 35.28$ mm Hg from the mean. There is one, 170.7.
 
-The check on the NHANES data is easy: every variable in the table clears Chebyshev's bound by a wide margin, the blood pressures with 95.37% within two standard deviations against the guaranteed 75%. The bound is far below what roughly normal data achieve. That is the price of assuming nothing about shape, and for $k \le 1$ it says nothing at all. It is what makes the standard deviation meaningful for every distribution, not only normal ones.
+On the NHANES data the comparison is easy: every variable in the table clears Chebyshev's bound by a wide margin, the blood pressures with 95.37% within two standard deviations against the guaranteed 75%. The bound is far below what roughly normal data achieve. That is the price of assuming nothing about shape, and for $k \le 1$ it says nothing at all. It is what makes the standard deviation meaningful for every distribution, not only normal ones.
 
 ## Summaries from a frequency table
 
@@ -315,11 +321,15 @@ $$\bar{x} \approx \frac{\sum_j f_j m_j}{n}, \qquad s^2 \approx \frac{\sum_j f_j 
 
 The first is a **weighted mean**, with the frequencies as weights.
 
-**Check your understanding.** The blood pressure distribution declines to the right of its peak. Will the grouped mean, computed from the 10 mm Hg frequency table, come out above or below the exact mean?
+**Example (the grouped mean of the blood pressures).** The blood pressure distribution declines to the right of its peak, and the grouped mean, computed from the 10 mm Hg frequency table, comes out above the exact mean. In a declining tail, more of each class's values sit near its lower end, so the midpoint overstates them. Applied to the frequency table of [[tables-and-graphs-for-data|Tables and Graphs for Data]], the formulas give a mean of 126.68 mm Hg and a standard deviation of 20.35, against the exact 126.36 and 20.13 from the individual values. The values in a class sit, on average, 0.32 mm Hg below its midpoint, which is exactly the gap between the two means. The tail argument accounts for the largest part: in the classes from 140 up the values sit 0.83 mm Hg below their midpoints. Below 140, where the argument does not apply to the classes rising toward the peak, the script still finds a smaller offset of 0.18 mm Hg in the same direction, so the tail is not the whole story.
 
-Above. In a declining tail, more of each class's values sit near its lower end, so the midpoint overstates them. Applied to the frequency table of [[tables-and-graphs-for-data|Tables and Graphs for Data]], the formulas give a mean of 126.68 mm Hg and a standard deviation of 20.35, against the exact 126.36 and 20.13 from the individual values. The values in a class sit, on average, 0.32 mm Hg below its midpoint, which is exactly the gap between the two means. The tail argument accounts for the largest part: in the classes from 140 up the values sit 0.83 mm Hg below their midpoints. Below 140, where the argument does not apply to the classes rising toward the peak, the script still finds a smaller offset of 0.18 mm Hg in the same direction, so the tail is not the whole story.
+Grouping also inflates the variance slightly. A classical adjustment, Sheppard's correction, subtracts $h^2/12$ from the grouped variance for classes of equal width $h$. Sheppard (1898) derived it for a smooth distribution that tapers off at both ends, with classes narrow compared with its spread. The idea behind it: a midpoint is the value plus a rounding error. For such a distribution the error is spread nearly evenly over an interval of width $h$, which gives it variance $h^2/12$, and it is nearly uncorrelated with the value, so the two variances add. The derivation is cited here, not proved. Here $h^2/12 = 100/12 = 8.33$, and the corrected standard deviation is 20.15, close to the exact 20.13.
 
-Grouping also inflates the variance slightly. A classical adjustment, Sheppard's correction, subtracts $h^2/12$ from the grouped variance for classes of equal width $h$. It is derived for a smooth distribution that tapers off at both ends, with classes narrow compared with its spread. Here $h^2/12 = 100/12 = 8.33$, and the corrected standard deviation is 20.15, close to the exact 20.13. A median and quartiles can be read from the cumulative column of the table by interpolating within a class, with similar small errors.
+A median and quartiles can be read from the cumulative column of the table by interpolating within a class. If the class containing the middle observation starts at $L$, has width $h$ and frequency $f$, and $F$ observations lie below it, the grouped median is
+
+$$L + h\,\frac{n/2 - F}{f},$$
+
+which treats the class's values as evenly spread across it. For the blood pressures the class is 120 to under 130, with 2,209 adults below it and 1,138 in it, so the grouped median is $120 + 10 \times (2{,}623.5 - 2{,}209)/1{,}138 = 123.64$, against the exact 123.33. Quartiles use $n/4$ and $3n/4$ in place of $n/2$.
 
 ## What to report
 
@@ -330,9 +340,98 @@ Grouping also inflates the variance slightly. A classical adjustment, Sheppard's
 
 The mean and the standard deviation remain the summaries that inference is built on, even for skewed data. The behavior of a sample mean is known whatever the shape of the population ([[central-limit-theorem|the central limit theorem]]). The choice of descriptive summary and the choice of inferential method are related but separate decisions.
 
-## Corrections to the course notes
+## Worked problems
 
-The unit's notes give the variance in one place as $\sum (x - \bar{x})^2/n$ and in another as $s^2 = \sum (x_i - \bar{x})^2/(n-1)$. Both are correct for different purposes: divisor $N$ for the variance of a complete population, $\sigma^2$, and divisor $n - 1$ for the sample variance $s^2$ that estimates it, as above. The notes also describe the empirical rule as a quick check for normality. As the table shows, data can match the rule at two standard deviations while being clearly skewed, so the rule is better used as a description of data already known to be roughly normal.
+The first three problems are exercises from the course text's chapter on descriptive statistics (Pagano, Gauvreau and Mattie, 2022), restated in our own words with their data. The fourth is posed on this article's eleven adults. The script named under "In Python" checks every number.
+
+**Problem 1 (times to seizure).** *In a study of the long-term outlook for children who have had an acute episode of bacterial meningitis, the times to the onset of seizure for 13 children were, in months,*
+
+$$0.10,\ 0.25,\ 0.50,\ 4,\ 12,\ 12,\ 24,\ 24,\ 31,\ 36,\ 42,\ 55,\ 96.$$
+
+*Find the mean, median, mode, range, interquartile range and standard deviation.*
+
+*Solution.* The values are already in increasing order, so the order statistics can be read off.
+
+- **Mean.** The sum is 336.85, so $\bar{x} = 336.85/13 = 25.91$ months.
+- **Median.** With $n = 13$, the median is the seventh ordered value, 24 months.
+- **Mode.** Two values occur twice, 12 and 24, and no value occurs more often. The data have two modes, 12 and 24 months. With thirteen values on a continuous scale, neither says much.
+- **Range.** $96 - 0.10 = 95.9$ months.
+- **Interquartile range.** It depends on the quartile method, as it must for a sample this small. By the type 7 rule (the default of R, Excel and NumPy), the positions are $1 + 0.25 \times 12 = 4$ and $1 + 0.75 \times 12 = 10$, so $Q_1 = x_{(4)} = 4$, $Q_3 = x_{(10)} = 36$ and the IQR is 32 months. Tukey's hinges give the same. By the type 6 rule, the positions are $0.25 \times 14 = 3.5$ and $0.75 \times 14 = 10.5$, so $Q_1 = (0.50 + 4)/2 = 2.25$, $Q_3 = (36 + 42)/2 = 39$ and the IQR is 36.75 months. The medians of the two halves with the median excluded give the same as type 6.
+- **Standard deviation.** By the shortcut, $\sum x_i^2 = 17{,}718.32$ and $n\bar{x}^2 = 8{,}728.30$, so the sum of squared deviations is 8,990.02. Then $s^2 = 8{,}990.02/12 = 749.17$ and $s = 27.37$ months.
+
+The summaries also describe the shape. The mean, 25.91, is above the median, 24, and eight of the thirteen values are below the mean. The largest value, 96 months, is $(96 - 25.91)/27.37 = 2.56$ standard deviations above the mean and lies beyond the upper fence $36 + 1.5 \times 32 = 84$ of a box plot. It accounts for more than half of the sum of squared deviations: $(96 - 25.91)^2 = 4{,}912$ of 8,990. For data like these the median and the interquartile range, with the quartile method named, describe the typical child better than the mean and the standard deviation.
+
+**Problem 2 (daily caloric intake in two groups).** *A study compared adolescent girls with bulimia with healthy girls of similar body composition and physical activity. The daily caloric intakes, in kilocalories per kilogram, were*
+
+*Bulimic (23 girls):* 15.9, 16.0, 16.5, 17.0, 17.6, 18.1, 18.4, 18.9, 18.9, 19.6, 21.5, 21.6, 22.9, 23.6, 24.1, 24.5, 25.1, 25.2, 25.6, 28.0, 28.7, 29.2, 30.9.
+
+*Healthy (15 girls):* 20.7, 22.4, 23.1, 23.8, 24.5, 25.3, 25.7, 30.6, 30.6, 33.2, 33.7, 36.6, 37.1, 37.4, 40.8.
+
+*(a) Find the median of each group. (b) Find each interquartile range. (c) Construct box plots. (d) Which group has the larger typical intake, and which the greater variability?*
+
+*Solution.* (a) Both lists are in increasing order. For the bulimic group, $n = 23$ and the median is the twelfth value, 21.6 kcal/kg. For the healthy group, $n = 15$ and the median is the eighth value, 30.6 kcal/kg.
+
+(b) By the type 7 rule:
+
+- Bulimic: the positions are $1 + 0.25 \times 22 = 6.5$ and $1 + 0.75 \times 22 = 17.5$. So $Q_1 = (18.1 + 18.4)/2 = 18.25$ and $Q_3 = (25.1 + 25.2)/2 = 25.15$, and the IQR is 6.90 kcal/kg.
+- Healthy: the positions are $1 + 0.25 \times 14 = 4.5$ and $1 + 0.75 \times 14 = 11.5$. So $Q_1 = (23.8 + 24.5)/2 = 24.15$ and $Q_3 = (33.7 + 36.6)/2 = 35.15$, and the IQR is 11.00 kcal/kg.
+
+By the type 6 rule the positions are whole numbers, $0.25 \times 24 = 6$ and $0.75 \times 24 = 18$ for the bulimic group and $0.25 \times 16 = 4$ and $0.75 \times 16 = 12$ for the healthy group. The quartiles are then data values, 18.1 and 25.2 (IQR 7.10) and 23.8 and 36.6 (IQR 12.80). The two rules agree on the comparison.
+
+(c) The box plots follow the construction in [[tables-and-graphs-for-data|Tables and Graphs for Data]], here with the type 7 quartiles.
+
+| | Bulimic | Healthy |
+|---|---|---|
+| Box, from $Q_1$ to $Q_3$ | 18.25 to 25.15 | 24.15 to 35.15 |
+| Median line | 21.6 | 30.6 |
+| Fences, $Q_1 - 1.5\,\mathrm{IQR}$ and $Q_3 + 1.5\,\mathrm{IQR}$ | 7.90 and 35.50 | 7.65 and 51.65 |
+| Whiskers end at | 15.9 and 30.9 | 20.7 and 40.8 |
+| Points beyond the fences | none | none |
+
+No value in either group lies beyond a fence, so each whisker ends at the group's smallest or largest value. Drawn on one axis, the healthy group's box sits to the right of the bulimic group's and is longer. Its lower quartile, 24.15, is above the bulimic group's median, 21.6.
+
+(d) The typical intake is larger for the healthy girls: their median is 30.6 kcal/kg against 21.6, and 22 of the 23 bulimic girls are below the healthy group's median. The healthy group is also the more variable, by every measure computed here: an IQR of 11.00 against 6.90 and a range of $40.8 - 20.7 = 20.1$ against $30.9 - 15.9 = 15.0$.
+
+**Problem 3 (serum zinc, from a frequency table).** *The serum zinc levels of 462 males aged 15 to 17, in micrograms per deciliter, have this frequency distribution:*
+
+| Serum zinc (µg/dl) | Males | Relative frequency |
+|---|---|---|
+| 50–59 | 6 | 0.0130 |
+| 60–69 | 35 | 0.0758 |
+| 70–79 | 110 | 0.2381 |
+| 80–89 | 116 | 0.2511 |
+| 90–99 | 91 | 0.1970 |
+| 100–109 | 63 | 0.1364 |
+| 110–119 | 30 | 0.0649 |
+| 120–129 | 5 | 0.0108 |
+| 130–139 | 2 | 0.0043 |
+| 140–149 | 2 | 0.0043 |
+| 150–159 | 2 | 0.0043 |
+| Total | 462 | 1.0000 |
+
+*(a) What type of data is serum zinc level? (b) Compute the relative frequencies and describe the distribution. (c) Find the mean, median and standard deviation. (d) Which measure of center, and which measure of spread, should be reported?*
+
+The exercise in the text computes the summaries from the 462 individual measurements, which are in a dataset distributed with the book. This solution uses only the table, so its summaries are the grouped approximations of the section on frequency tables.
+
+*Solution.* (a) Continuous: a concentration, recorded here to the whole microgram per deciliter and then grouped.
+
+(b) The relative frequencies are in the third column; for example $6/462 = 0.0130$. The distribution has one peak, in the classes from 70 to 89, which together hold 48.9% of the males. It is skewed to the right: below the peak the frequencies reach zero within two classes, and above it they decline over seven classes, with six males (1.3%) at 130 or above.
+
+(c) The classes hold whole numbers, so the class "50–59" covers the interval from 49.5 to 59.5, with midpoint 54.5 and width 10. The midpoints are 54.5, 64.5, and so on up to 154.5.
+
+- **Mean.** $\sum_j f_j m_j = 6 \times 54.5 + 35 \times 64.5 + \cdots + 2 \times 154.5 = 40{,}689.0$, so $\bar{x} \approx 40{,}689.0/462 = 88.07$ µg/dl.
+- **Median.** Half of 462 is 231. The cumulative frequencies are 6, 41, 151 and 267, so the middle observation is in the class 80–89, which starts at 79.5, with 151 observations below it and 116 in it. The grouped median is $79.5 + 10 \times (231 - 151)/116 = 86.40$ µg/dl.
+- **Standard deviation.** $\sum_j f_j (m_j - \bar{x})^2 = 115{,}807.1$, so $s^2 \approx 115{,}807.1/461 = 251.21$ and $s \approx 15.85$ µg/dl. Sheppard's correction subtracts $100/12 = 8.33$ from the variance and gives 15.58.
+
+The same interpolation gives quartiles of 76.27 and 98.24, an IQR of 21.96 µg/dl.
+
+(d) The mean, 88.07, is above the median, 86.40, as the right skew suggests, but the gap is about a tenth of a standard deviation. Either center describes these data, and the median with the IQR is the safer pair because the few values above 130 pull on the mean and inflate the standard deviation. If the purpose is inference about the mean zinc level, the mean and standard deviation are the ones to report, as the section on what to report explains.
+
+**Problem 4 (Proposition 1 and the rule for an added value, on the eleven adults).** *(a) Compute the sum of squared deviations of the eleven pressures from 120.0 without squaring eleven differences. (b) Decide, without recomputing the standard deviation, whether adding a twelfth value of 150.0 or of 152.0 would raise it.*
+
+*Solution.* (a) By Proposition 1 with $c = 120.0$, the sum is $\sum (x_i - \bar{x})^2 + n(\bar{x} - c)^2 = 5{,}531.89 + 11 \times (126.5455 - 120.0)^2 = 5{,}531.89 + 471.27 = 6{,}003.16$, the value quoted in the section on the median.
+
+(b) By the rule proved in the section on variance, a new value lowers the standard deviation exactly when it lies within $s\sqrt{(n+1)/n} = 23.52 \times \sqrt{12/11} = 24.57$ of the mean, that is, between $126.55 - 24.57 = 101.98$ and $126.55 + 24.57 = 151.11$ mm Hg. So 150.0 would lower the standard deviation and 152.0 would raise it.
 
 ## What we have learned
 
@@ -366,4 +465,5 @@ Every number in this article is computed by `tools/experiments/applied-statistic
 - NIST/SEMATECH. *e-Handbook of Statistical Methods*, §1.3.5.1 (Measures of location), §1.3.5.6 (Measures of scale), §1.3.5.11 (Measures of skewness and kurtosis) and §7.2.6.2 (Percentiles). National Institute of Standards and Technology. https://www.itl.nist.gov/div898/handbook/
 - NumPy Developers. `numpy.percentile`, documentation for NumPy 2.2. https://numpy.org/doc/stable/reference/generated/numpy.percentile.html
 - Pagano, M., Gauvreau, K., and Mattie, H. (2022). *Principles of Biostatistics* (3rd ed.). CRC Press. The course text.
+- Sheppard, W. F. (1898). On the calculation of the most probable values of frequency-constants, for data arranged according to equidistant division of a scale. *Proceedings of the London Mathematical Society*, 29, 353–380.
 - von Hippel, P. T. (2005). Mean, median, and skew: correcting a textbook rule. *Journal of Statistics Education*, 13(2).
