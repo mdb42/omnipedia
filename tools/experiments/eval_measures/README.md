@@ -4,7 +4,12 @@ Scripts behind the numbers in the Retrieval Evaluation measure articles
 (precision-and-recall, ranked-retrieval-evaluation, mean-average-precision, ndcg,
 implementing-evaluation-measures). Local only; `tools/` is not deployed.
 
-    python worked_examples.py     # every hand-sized example; asserts the values the articles state
+    python worked_examples.py     # every hand-sized example; asserts the values the articles state.
+                                  # Its "Reference pass (Nov 2026)" blocks hold the worked problems and
+                                  # completed derivations of all nine articles of the unit, including the
+                                  # hand-sized numbers of test-collections, relevance-judgments (bpref,
+                                  # condensed lists, inferred AP, kappa) and significance-testing
+    python user_models.py         # user-models-for-retrieval-metrics: RBP, ERR, the cascade simulation (seeded)
     python cranfield_measures.py  # Cranfield runs: 11-point curves, per-query AP, GMAP, P/R/F sweep,
                                   # ROC, graded vs binary nDCG, tie-breaking; writes cranfield_measures.json
 

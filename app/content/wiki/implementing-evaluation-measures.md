@@ -5,7 +5,7 @@ tags: information retrieval, evaluation, implementation, Python
 topic: retrieval-evaluation
 ---
 
-The worked ranking of this topic retrieves four of its five relevant documents, at ranks 1, 3, 6 and 9, and its average precision is 0.522 by hand. Almost any program will get the same number. Real runs raise questions the formula does not answer. What if two documents have the same score? What if a topic in the judgments has no ranking at all, or a retrieved document was never judged? What does correct evaluation code look like, and where can two correct programs still disagree?
+The worked ranking of this topic retrieves four of its five relevant documents, at ranks 1, 3, 6 and 9, and its average precision is 0.522 by hand. Almost any program will get the same number. Real runs raise cases the formula does not settle: two documents with the same score, a topic in the judgments with no ranking at all, a retrieved document that was never judged. This article shows what correct evaluation code looks like, and the cases in which two correct programs still disagree.
 
 The measures in this topic are short formulas, and implementing them looks trivial. Yet hand-written evaluation code is a common source of wrong results in retrieval experiments. It may divide average precision by the wrong count, or build the ideal ranking for nDCG from the wrong documents. It may break ties differently from the standard tools, or silently skip topics with no relevant documents. Each mistake changes the numbers, often in a direction that flatters the system being tested.
 
@@ -36,7 +36,7 @@ The fields are the topic, the literal `Q0`, the document identifier, the rank, t
 
 The rank column looks authoritative, but the standard tool, `trec_eval`, ignores it. It orders each topic's documents by score, breaking ties by document identifier in descending order, compared as strings (National Institute of Standards and Technology, trec_eval source, `form_res_rels.c`). Runs whose scores contain ties can therefore be evaluated in a different order from the one their author intended, and other tools may break ties differently. The implementation below breaks ties by ascending identifier, so it orders tied documents differently from trec_eval. The safe practice is to make scores strictly decreasing, so that no tie-break is needed. A [later section](#where-implementations-disagree) shows how much the tie-break can matter.
 
-With the formats fixed, the measures themselves fit in about 140 lines of Python, docstrings included.
+With the formats fixed, the readers and the main measures fit in the 73 lines of Python printed below, docstrings and blank lines included.
 
 ## An implementation
 
@@ -126,7 +126,7 @@ Several details in this code prevent the common mistakes:
 
 ## Testing against the worked examples
 
-Does the code reproduce the hand calculations? Two example queries serve as the test:
+The code reproduces the hand calculations of the other articles. Two example queries serve as the test:
 
 - the worked ranking of [[ranked-retrieval-evaluation|evaluating ranked results]], with relevant documents at ranks 1, 3, 6 and 9, and its never-retrieved fifth relevant document included in the qrels;
 - the second query of [[mean-average-precision|mean average precision]], with three relevant documents at ranks 2, 5 and 8.
@@ -143,6 +143,19 @@ These match the hand calculations: AP 0.522 and 0.425, MAP 0.474, and MRR 0.75. 
 
 The code above is kept, character for character, in `tools/experiments/eval_measures/measures.py` in the site's repository. The script `worked_examples.py` there checks two things: that the article's code block matches the file, and that the file reproduces every number in this topic's measure articles.
 
+The same file holds, after the printed block, the measures that the other articles define and this code block omits. They take a list of judgments in rank order instead of run and qrels dictionaries, and each is tested against its article's hand calculation on the worked ranking:
+
+| Function | Measure | Value on the worked ranking |
+|---|---|---|
+| `r_precision` | R-precision ([[ranked-retrieval-evaluation|evaluating ranked results]]) | 0.400 |
+| `interpolated` | interpolated precision at given recall levels | 11-point mean 0.566 |
+| `dcg`, `ndcg_list` | DCG and nDCG with either gain and several discounts ([[ndcg|nDCG]]) | binary nDCG@10 0.732 |
+| `bpref` | bpref as defined by Buckley and Voorhees, bpref-10, and trec_eval's variant ([[relevance-judgments|relevance judgments]]) | 0.44; 0.64 with ranks 2 and 4 unjudged |
+| `rbp`, `rbp_residual` | rank-biased precision and its residual | 0.427 and 0.107 at $p = 0.8$ |
+| `err` | expected reciprocal rank | 0.922 on the graded example of the nDCG article |
+
+The last two rows are measures built on an explicit model of the user.
+
 Matching the hand calculations shows the code is right on cases where everyone agrees. The harder cases are those where the definitions leave room.
 
 ## Where implementations disagree
@@ -153,9 +166,7 @@ Two correct implementations of the same measure can still return different numbe
 
 A topic has three relevant documents, `12`, `10` and `7`. A run scores document `12` at 3.0, documents `10`, `7`, `8` and `9` all at 2.0, and document `11` at 1.0. Its rank column lists the tied documents in the order 10, 7, 8, 9.
 
-**Check your understanding.** trec_eval breaks the tie by identifier in descending order, compared as strings. Which of the four tied documents does it put first, and which last?
-
-It puts `9` first and `10` last. As strings, `9` comes after `8`, `7` and `10`, because the comparison looks at the first character. Each tool sorts by score and then resolves the tie its own way:
+**Example (string order is not numeric order).** trec_eval breaks the tie by identifier in descending order, compared as strings, so of the four tied documents it puts `9` first and `10` last. As strings, `9` comes after `8`, `7` and `10`, because the comparison looks at the first character. Each tool sorts by score and then resolves the tie its own way:
 
 | Tie-break | Order of the tied documents | AP | P@3 |
 |---|---|---|---|
@@ -207,9 +218,7 @@ Removing them closes the gaps, so the relevant documents at ranks 3, 6 and 9 mov
 
 ### Topics missing from the run
 
-**Check your understanding.** The qrels have three topics, and the run has rankings for only the two worked queries. What MAP does trec_eval report by default, and what does the code above report?
-
-trec_eval by default averages over the two topics it has, giving MAP $(0.522 + 0.425)/2 = 0.474$. With `-c` it averages over all three, scoring the missing topic 0, and MAP is $0.947/3 = 0.316$. The code above always does the latter, because it iterates over the qrels. A system that crashes on a third of the topics should not be able to keep its score by producing no output for them.
+**Example (a topic the run omits).** The qrels have three topics, and the run has rankings for only the two worked queries. trec_eval reports a MAP of 0.474 by default, and the code above reports 0.316. trec_eval by default averages over the two topics it has, giving MAP $(0.522 + 0.425)/2 = 0.474$. With `-c` it averages over all three, scoring the missing topic 0, and MAP is $0.947/3 = 0.316$. The code above always does the latter, because it iterates over the qrels. A system that crashes on a third of the topics should not be able to keep its score by producing no output for them.
 
 ### GMAP and zero scores
 
@@ -256,9 +265,49 @@ A complete offline evaluation follows these steps:
 
 The per-topic scores from step 2 are the input to the significance tests. That is one reason evaluation code should always produce them, not only the means.
 
+## Worked problems
+
+The problems below are posed on this article's code and cases; the course text sets no exercises on implementation. Each answer is produced by running the code, in the reference-pass block of `tools/experiments/eval_measures/worked_examples.py`.
+
+**Problem 1 (what `evaluate` returns at a different cutoff).** The second worked query has three relevant documents, at ranks 2, 5 and 8 of ten results. Give the five values that `evaluate` returns for it with `k=3`, by hand.
+
+*Solution.* P@3 = 0.333, R@3 = 0.333, AP = 0.425, RR = 0.500 and nDCG@3 = 0.296. The top three results hold one relevant document, at rank 2, so `precision_at` returns $1/3$ and `recall_at` returns $1/3$ as well, because the query also has three relevant documents. AP and RR do not depend on $k$: AP is $(1/2 + 2/5 + 3/8)/3 = 0.425$ and RR is $1/2$. For nDCG@3 the gain is the grade, 1 for each relevant document. The DCG of the top three is $1/\log_2 3 = 0.631$. The ideal ranking, built from all the judged documents, has relevant documents at ranks 1, 2 and 3, with DCG $1 + 0.631 + 0.5 = 2.131$. So nDCG@3 $= 0.631/2.131 = 0.296$.
+
+**Problem 2 (the two interpolation rules with four relevant documents).** A query has $R = 4$ relevant documents, retrieved at ranks 1, 4, 5 and 10 of ten results. Compute the interpolated precision at the eleven standard recall levels by the textbook's definition and by trec_eval's rule, and the two 11-point means.
+
+*Solution.* The textbook's values have mean 0.655 and trec_eval's 0.709; they differ at recall 0.3 and 0.8. The four relevant documents give the points (recall, precision) $= (0.25, 1)$, $(0.5, 0.5)$, $(0.75, 0.6)$ and $(1, 0.4)$.
+
+| Recall level | 0.0 | 0.1 | 0.2 | 0.3 | 0.4 | 0.5 | 0.6 | 0.7 | 0.8 | 0.9 | 1.0 | Mean |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Textbook | 1 | 1 | 1 | 0.6 | 0.6 | 0.6 | 0.6 | 0.6 | 0.4 | 0.4 | 0.4 | 0.655 |
+| trec_eval | 1 | 1 | 1 | 1 | 0.6 | 0.6 | 0.6 | 0.6 | 0.6 | 0.4 | 0.4 | 0.709 |
+
+*Textbook.* For a level up to 0.25, every point qualifies and the largest precision is 1. For a level above 0.25 and up to 0.75, the points at recall 0.5, 0.75 and 1 qualify, and the largest precision among them is 0.6. (The point at recall 0.5 has precision 0.5, lower than the one after it; interpolation passes over it.) Above 0.75 only the last point qualifies, with 0.4.
+
+*trec_eval.* Each level is turned into a count of relevant documents, $\text{level} \times 4$ rounded to the nearest integer: 0, 0, 1, 1, 2, 2, 2, 3, 3, 4, 4 for the eleven levels. The value is the largest precision from that relevant document onward: 1 for counts 0 and 1, 0.6 for counts 2 and 3, and 0.4 for count 4. Level 0.3 becomes $1.2 \to 1$, so trec_eval starts from the first relevant document where the textbook, needing recall of at least 0.3, starts from the second. Level 0.8 becomes $3.2 \to 3$, where the textbook needs all four. As in the article's example, trec_eval's values are never below the textbook's: where the product rounds down, trec_eval asks for less recall than the level, and where it rounds up, it asks for the same number of relevant documents as the textbook does.
+
+**Problem 3 (a zero in the geometric mean).** Three topics have average precisions 0.522, 0.425 and 0. Compute MAP, and GMAP with trec_eval's floor of 0.00001.
+
+*Solution.* MAP is 0.316 and GMAP is 0.013. MAP is $(0.522 + 0.425 + 0)/3 = 0.316$. For GMAP the zero is replaced by 0.00001, and the geometric mean of three values is the cube root of their product: $(0.522 \times 0.425 \times 0.00001)^{1/3} = (2.22 \times 10^{-6})^{1/3} = 0.013$. One failed topic takes a third off MAP and divides GMAP by 36, from the 0.471 of the two successful topics. The result depends on the floor: with a floor of 0.001 instead, the same data give $(2.22 \times 10^{-4})^{1/3} = 0.061$. A GMAP is therefore comparable only with others computed with the same floor.
+
+**Problem 4 (the average over all ways of breaking a tie).** In the tie example above, the four documents `10`, `7`, `8` and `9` share a score, and `10` and `7` are relevant. If the tie were broken uniformly at random, find the possible values of AP and its expected value.
+
+*Solution.* AP takes six values between 0.700 and 1.000, and its expected value is 0.841. The tied block occupies ranks 2 to 5, after the relevant document `12` at rank 1, and $R = 3$. Only the two ranks at which the relevant documents of the block fall matter, and there are $\binom{4}{2} = 6$ choices, each arising from 4 of the 24 orderings:
+
+| Ranks of the two relevant documents | AP |
+|---|---|
+| 2, 3 | $(1 + 1 + 1)/3 = 1.000$ |
+| 2, 4 | $(1 + 1 + 3/4)/3 = 0.917$ |
+| 2, 5 | $(1 + 1 + 3/5)/3 = 0.867$ |
+| 3, 4 | $(1 + 2/3 + 3/4)/3 = 0.806$ |
+| 3, 5 | $(1 + 2/3 + 3/5)/3 = 0.756$ |
+| 4, 5 | $(1 + 2/4 + 3/5)/3 = 0.700$ |
+
+The six are equally likely, so the expected AP is their mean, $5.044/6 = 0.841$. The rank column's order scores 1.000 and trec_eval's order 0.700, the two extremes; neither is the value a tie-neutral evaluation would report.
+
 ## What we have learned
 
-About 140 lines of Python reproduce every hand calculation of this topic. Correct code can still disagree with trec_eval: tie-breaking moves the AP of a four-document tie between 0.700 and 1.000 and changes 179 of the BIM's 225 Cranfield queries. Interpolation, unjudged documents and missing topics each admit two conventions, and the one used should be stated.
+The 73 printed lines of Python reproduce the hand calculations of precision and recall at $k$, average precision, reciprocal rank and nDCG in this topic, and the rest of `measures.py` (197 lines in all) covers the other measures. Correct code can still disagree with trec_eval: tie-breaking moves the AP of a four-document tie between 0.700 and 1.000 and changes 179 of the BIM's 225 Cranfield queries. Interpolation, unjudged documents and missing topics each admit two conventions, and the one used should be stated.
 
 This topic has asked only how to score rankings. The next asks how to produce a good one, by estimating each document's probability of relevance. [[probabilistic-retrieval|Probabilistic Retrieval]] begins with [[probability-for-information-retrieval|Probability for Information Retrieval]].
 

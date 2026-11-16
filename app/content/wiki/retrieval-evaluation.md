@@ -6,7 +6,7 @@ type: topic
 course: csc-790
 ---
 
-Every technique in this course so far has claimed to improve retrieval, from stemming to TF-IDF. In the vector space model topic, a weighting scheme was judged by whether two documents out of four came out on top. A real collection is far too large for that. So how do we decide, fairly and repeatably, that one system is better than another?
+Every technique in this course so far has claimed to improve retrieval, from stemming to TF-IDF. In the vector space model topic, a weighting scheme was judged by whether two documents out of four came out on top. A real collection is far too large for that. Deciding fairly and repeatably that one system is better than another takes two things: a fixed set of documents, information needs and judgments that every system is run against, and a measure computed from each system's output. This topic sets out both.
 
 Measurement has been unusually central to retrieval's progress. Since the Cranfield experiments, the field has advanced mainly by building **test collections**, running systems against them, and comparing the scores. A method that cannot show a gain on a test collection is rarely adopted. This topic is about how that measurement works and where it can mislead.
 
@@ -20,24 +20,24 @@ The method rests on the simplified notion of [[relevance|relevance]]: topical, j
 
 ### The method
 
-- [[test-collections|Test collections and the Cranfield paradigm]]: what does a fair comparison need? Documents, topics and judgments; how the Cranfield collection was built and what it contains, measured; the major collections from Cranfield to TREC and MS MARCO; and the rules for using them fairly, with an experiment on tuning against the test topics.
+- [[test-collections|Test collections and the Cranfield paradigm]]: a fair comparison needs fixed documents, topics and judgments. The three parts and why judgments are made against needs; how the Cranfield collection was built and what it contains, measured; the major collections from Cranfield to TREC and MS MARCO; and the rules for using them fairly, with an experiment on tuning against the test topics.
 
 ### Measures
 
-- [[precision-and-recall|Precision, recall, and the F measure]]: how good is a retrieved set? The contingency table, why accuracy is the wrong measure for retrieval, the trade-off traced on a Cranfield query, and why the F measure is a harmonic mean.
-- [[ranked-retrieval-evaluation|Evaluating ranked results]]: what changes when the output is a list? Precision and recall at each rank, precision-recall curves and interpolation, precision at k and its ceiling, R-precision, reciprocal rank, and why ROC curves are rarely used.
-- [[mean-average-precision|Mean average precision]]: can one number summarize a whole ranking? Average precision for one query, its mean over many, why it is top-heavy, and the geometric mean for hard queries.
-- [[ndcg|Discounted cumulative gain and nDCG]]: what if some relevant documents matter more than others? Graded relevance, position discounts, normalization by the ideal ranking, and how the gain formula can reverse a comparison.
+- [[precision-and-recall|Precision, recall, and the F measure]]: the quality of a retrieved set is two numbers, and one when they are combined. The contingency table, why accuracy is the wrong measure for retrieval, the trade-off traced on a Cranfield query, and the F measure derived as a weighted harmonic mean, with the equivalence of its two forms proved.
+- [[ranked-retrieval-evaluation|Evaluating ranked results]]: when the output is a list, the measures reward relevant documents for appearing early. Precision and recall at each rank, precision-recall curves and interpolation, precision at k and its ceiling, recall and success at k, R-precision and the break-even point, reciprocal rank, and why ROC curves are rarely used.
+- [[mean-average-precision|Mean average precision]]: one number that summarizes a whole ranking. Average precision for one query, its mean over many, the exact effect of moving one document, and the geometric mean for hard queries.
+- [[ndcg|Discounted cumulative gain and nDCG]]: a measure for judgments in which some relevant documents matter more than others. Graded relevance, position discounts, normalization by the ideal ranking, and how the gain formula can reverse a comparison.
 
 ### Judgments and comparisons
 
-- [[relevance-judgments|Relevance judgments, pooling, and agreement]]: who decides what is relevant, and can they be trusted? How judgments are collected, pooling simulated on Cranfield and its biases, the kappa statistic derived and worked, what a change of assessor does to the ranking of systems, and crowdsourced and model-generated judgments.
-- [[significance-testing|Comparing systems with significance tests]]: is a difference in MAP real? Paired tests over topics, five tests worked on one example they disagree about, the stemmer on Cranfield, how many topics are needed, and multiple comparisons.
-- [[online-evaluation|Online evaluation]]: what can live users tell us that judgments cannot? A/B tests and how many users they need, position bias in clicks, team-draft interleaving with an interactive demo, and how online and offline evaluation relate.
+- [[relevance-judgments|Relevance judgments, pooling, and agreement]]: assessors decide what is relevant, for part of a collection, and they disagree. How judgments are collected, pooling simulated on Cranfield and its biases, bpref and the other measures for incomplete judgments worked in full, the kappa statistic derived and worked, what a change of assessor does to the ranking of systems, and crowdsourced and model-generated judgments.
+- [[significance-testing|Comparing systems with significance tests]]: a difference in MAP is tested against the variation between topics. Paired tests over topics, five tests stated exactly and worked on one example they disagree about, the stemmer on Cranfield, how many topics are needed, and multiple comparisons.
+- [[online-evaluation|Online evaluation]]: live users show how a system is used, which judgments cannot. A/B tests and how many users they need, position bias in clicks, team-draft interleaving with its fairness property proved and an interactive demo, and how online and offline evaluation relate.
 
 ### Doing it
 
-- [[implementing-evaluation-measures|Implementing evaluation measures]]: where can two correct programs disagree? The TREC formats for judgments and runs, a tested Python implementation of the main measures, worked cases against trec_eval, and standard tools.
+- [[implementing-evaluation-measures|Implementing evaluation measures]]: two correct programs can disagree on ties, interpolation, unjudged documents and missing topics. The TREC formats for judgments and runs, a tested Python implementation of the main measures, worked cases against trec_eval, and standard tools.
 
 ## Related topics
 

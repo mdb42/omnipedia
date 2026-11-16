@@ -137,3 +137,61 @@ def ndcg_list(grades, pool, k=None, gain='linear', discount='log2'):
     ideal = sorted(pool, reverse=True)
     i = dcg(ideal, k, gain, discount)
     return dcg(grades, k, gain, discount) / i if i > 0 else 0.0
+
+
+# ---- reference pass (Nov 2026): measures with an explicit user model, and bpref ----
+# Lists are in rank order. For rbp and bpref an entry is 1 (judged relevant), 0 (judged
+# nonrelevant) or None (unjudged). For err an entry is a grade 0..g_max.
+
+def rbp(rels, p):
+    """Rank-biased precision (Moffat and Zobel, 2008): (1 - p) * sum_i r_i p^(i-1).
+    Unjudged documents (None) add nothing to the base value."""
+    return (1 - p) * sum(p ** (i - 1) for i, r in enumerate(rels, 1) if r)
+
+
+def rbp_residual(rels, p):
+    """The most that the unjudged documents and the unseen tail could add to rbp(rels, p):
+    (1 - p) * sum over unjudged ranks of p^(i-1), plus p^d for the ranks after depth d."""
+    return (1 - p) * sum(p ** (i - 1) for i, r in enumerate(rels, 1) if r is None) + p ** len(rels)
+
+
+def stop_probability(grade, g_max):
+    """Chapelle, Metzler, Zhang and Grinspan (2009): R(g) = (2^g - 1) / 2^g_max."""
+    return (2 ** grade - 1) / 2 ** g_max
+
+
+def err(grades, g_max, k=None):
+    """Expected reciprocal rank: sum_r (1/r) R_r prod_{i<r} (1 - R_i)."""
+    total, reach = 0.0, 1.0
+    for r, g in enumerate(grades[:k] if k else grades, 1):
+        R = stop_probability(g, g_max)
+        total += reach * R / r
+        reach *= 1 - R
+    return total
+
+
+def bpref(rels, R, variant='paper'):
+    """bpref of Buckley and Voorhees (2004): (1/R) * sum over retrieved relevant documents r of
+    1 - |n ranked higher than r| / R, where n is one of the first R judged nonrelevant documents
+    retrieved. variant='trec_eval' is m_bpref.c: the count is capped at R as in the paper, and the
+    denominator is min(R, number of judged nonrelevant documents). Here that number is taken from
+    the ranking itself, so the ranking must contain every judged nonrelevant document.
+    variant='bpref-10' uses the first 10 + R judged nonrelevant documents and denominator 10 + R."""
+    nonrel_total = sum(1 for r in rels if r == 0)
+    if variant == 'paper':
+        cap, denom = R, R
+    elif variant == 'trec_eval':
+        cap, denom = R, min(R, nonrel_total)
+    elif variant == 'bpref-10':
+        cap, denom = 10 + R, 10 + R
+    else:
+        raise ValueError(variant)
+    total, nonrel = 0.0, 0
+    for r in rels:
+        if r is None:
+            continue
+        if r:
+            total += 1 - (min(nonrel, cap) / denom if nonrel else 0.0)
+        else:
+            nonrel += 1
+    return total / R if R else 0.0

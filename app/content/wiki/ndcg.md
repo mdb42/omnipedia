@@ -5,9 +5,9 @@ tags: information retrieval, evaluation, nDCG, graded relevance
 topic: retrieval-evaluation
 ---
 
-For the query `jaguar habitat`, a recent survey of jaguar populations by range country is more useful than a general article about big cats that mentions jaguars. Both are more useful than a page about the car. Binary judgments flatten all of this to relevant or not. Precision, recall and [[mean-average-precision|average precision]] then reward a system equally for ranking the survey or the general article first. Most real search tasks have degrees of relevance, as [[relevance|relevance]] argues. How should a measure reward a system for placing the most relevant documents at the top?
+For the query `jaguar habitat`, a recent survey of jaguar populations by range country is more useful than a general article about big cats that mentions jaguars. Both are more useful than a page about the car. Binary judgments flatten all of this to relevant or not. Precision, recall and [[mean-average-precision|average precision]] then reward a system equally for ranking the survey or the general article first. Most real search tasks have degrees of relevance, as [[relevance|relevance]] argues. This article builds the measure that rewards a system for placing the most relevant documents at the top.
 
-**Discounted cumulative gain** (DCG), introduced by Järvelin and Kekäläinen (2000), is the standard answer. Its normalized form, **nDCG** (Järvelin and Kekäläinen, 2002), is the standard measure for web search evaluation and for most learning-to-rank research. It rests on two ideas:
+**Discounted cumulative gain** (DCG), introduced by Järvelin and Kekäläinen (2000), is that measure. Its normalized form, **nDCG** (Järvelin and Kekäläinen, 2002), has been widely adopted, especially with machine-learned ranking (Manning, Raghavan, and Schütze, 2008, §8.4), and [[learning-to-rank|learning to rank]] optimizes it directly. It rests on two ideas:
 
 - documents contribute **gain** in proportion to how relevant they are;
 - the gain is **discounted** by how far down the ranking a document appears, because users are less likely to reach it.
@@ -27,7 +27,7 @@ Graded collections judge documents on a small ordinal scale, for example:
 | 1 | Marginally relevant: touches on the need |
 | 0 | Not relevant |
 
-For the jaguar query, the survey might be a 3, the big-cats article a 1, and the car page a 0. Web search evaluations have used five-point scales, from *perfect* to *bad*. The measure works with any numeric scale.
+For the jaguar query, the survey might be a 3, the big-cats article a 1, and the car page a 0. Web search evaluations have used five-point scales: the dataset of the Yahoo! Learning to Rank Challenge grades each document from 4 (*perfect*) down through *excellent*, *good* and *fair* to 0 (*bad*) (Chapelle and Chang, 2011). The measure works with any numeric scale.
 
 ## Cumulative gain and the discount
 
@@ -41,9 +41,7 @@ $$\mathrm{CG}@k = \sum_{i=1}^{k} \mathit{rel}_i,$$
 
 where $\mathit{rel}_i$ is the grade of the document at rank $i$. It rewards retrieving highly relevant documents.
 
-**Check your understanding.** One ranking has grades 3, 0, 0 in its top three; another has 0, 0, 3. Which has the higher CG@3?
-
-Neither. Both have CG@3 = 3. Cumulative gain ignores order, so it cannot tell a system that puts the survey first from one that buries it at rank 3.
+**Example (cumulative gain is blind to order).** A ranking with grades 3, 0, 0 in its top three and one with grades 0, 0, 3 have the same CG@3, namely 3. Cumulative gain ignores order, so it cannot tell a system that puts the survey first from one that buries it at rank 3.
 
 ### Discounting
 
@@ -81,7 +79,11 @@ DCG values cannot be compared across queries. A query with many highly relevant 
 
 $$\mathrm{nDCG}@k = \frac{\mathrm{DCG}@k}{\mathrm{IDCG}@k}.$$
 
-nDCG lies between 0 and 1, and equals 1 exactly when the grades of the top $k$ results match those of the ideal ranking.
+nDCG lies between 0 and 1, and equals 1 exactly when the grades of the top $k$ results match those of the ideal ranking, rank by rank.
+
+Two details of the definition are worth settling. First, **ties in grade do not make the ideal ambiguous.** Several documents usually share a grade, so several orderings are sorted by grade. They all have the same sequence of grades by rank, and DCG depends only on that sequence, so they all give the same IDCG. Second, **the cutoff is optional.** nDCG with no cutoff sums over the whole ranking and divides by the DCG of all the judged documents in ideal order. It is nDCG@$k$ with $k$ at least the length of the ranking and the number of judged documents. A cutoff is usual because it states how far down the measure looks.
+
+That the sorted order is the best possible, so that nDCG cannot exceed 1, takes one line. If a document with the larger gain stands below one with the smaller gain, exchanging them moves the larger gain to the larger discount factor. For gains $g > g'$ and discount factors $w \ge w'$ (a rank beyond the cutoff has factor 0), the change in DCG is $(gw + g'w') - (gw' + g'w) = (g - g')(w - w') \ge 0$. Any ordering can be sorted by a sequence of such exchanges, none of which lowers DCG, so the sorted order attains the maximum.
 
 ## A worked example
 
@@ -97,7 +99,7 @@ A system returns six documents with grades 3, 2, 3, 0, 1, 2. Suppose these are a
 | 6 | 0.356 | 2 | 0.712 | 1.069 |
 | | | **DCG@6** | **6.861** | **13.848** |
 
-The ideal ranking is computed the same way:
+The ideal ranking's DCG, with the same discounts applied to the grades in sorted order:
 
 | Rank $i$ | Discount | Ideal grade | Linear gain, discounted | Exponential gain, discounted |
 |---|---|---|---|---|
@@ -120,9 +122,7 @@ The ranking is nearly ideal. Its main fault is placing a grade-2 document above 
 
 ### nDCG at each cutoff
 
-**Check your understanding.** DCG@$k$ can only grow as $k$ grows. Does the same hold for nDCG@$k$?
-
-No. Accumulating the rows gives DCG and IDCG at every cutoff, and their ratio:
+**Example (nDCG is not monotone in the cutoff).** DCG@$k$ can only grow as $k$ grows, but nDCG@$k$ can fall: here it is 1.000 at $k = 1$ and 0.871 at $k = 2$. Accumulating the rows gives DCG and IDCG at every cutoff, and their ratio:
 
 | Cutoff $k$ | DCG@$k$ (linear) | IDCG@$k$ (linear) | nDCG@$k$ (linear) | nDCG@$k$ (exponential) |
 |---|---|---|---|---|
@@ -177,9 +177,7 @@ Graded judgments can also reverse the verdict of a binary measure. Suppose a que
 - U: 1, 1, 1, 3, 0, 0 (the three marginal documents first, then the highly relevant one);
 - V: 3, 0, 1, 1, 1, 0 (the highly relevant document first, then a nonrelevant one).
 
-**Check your understanding.** Counting every grade above 0 as relevant, which ranking does average precision prefer? Which would a user who wants the one good answer prefer?
-
-AP prefers U, and the user V:
+**Example (binary and graded measures disagree).** Counting every grade above 0 as relevant, average precision prefers U, while a user who wants the one good answer prefers V, and so does nDCG:
 
 | Ranking | AP (grades above 0 relevant) | nDCG@6 linear | nDCG@6 exponential |
 |---|---|---|---|
@@ -190,7 +188,7 @@ U puts all four relevant documents first, so AP, which sees only relevant or not
 
 ### On Cranfield
 
-Do grades change conclusions on a real collection? The Cranfield collection has graded judgments from 1 (a complete answer) to 4 (minimum interest), as [[test-collections|test collections]] describes. The comparison in [[comparing-ranking-models|comparing ranking models]] uses gain $5 - \text{grade}$, so a complete answer has gain 4. Computing nDCG@10 for the same runs with binary gains instead shows how much the grades matter there:
+On a real collection, Cranfield, grades change the numbers more than the conclusions. The Cranfield collection has graded judgments from 1 (a complete answer) to 4 (minimum interest), as [[test-collections|test collections]] describes. The comparison in [[comparing-ranking-models|comparing ranking models]] uses gain $5 - \text{grade}$, so a complete answer has gain 4. Computing nDCG@10 for the same runs with binary gains instead shows how much the grades matter there:
 
 | Model | nDCG@10, graded | nDCG@10, binary |
 |---|---|---|
@@ -220,15 +218,58 @@ The [[ranked-retrieval-evaluation|demo in evaluating ranked results]] computes n
 
 [[mean-average-precision|Rank-biased precision]] uses a different model, in which the user stops after each result with a fixed probability, whatever the result contained. These measures, nDCG, and average precision differ mainly in their assumptions about how people read results. Choosing among them means choosing a model of the user.
 
+## Worked problems
+
+The course text defines nDCG in §8.4 and sets no exercise on it, so the problems below are posed on this unit's own data: the rankings X and Y above, the worked ranking of [[ranked-retrieval-evaluation|evaluating ranked results]], and Cranfield query 1 as described in [[test-collections|test collections]]. The numbers are recomputed in `tools/experiments/eval_measures/worked_examples.py`.
+
+**Problem 1 (the reversal at cutoff 3, step by step).** For the rankings X (grades 3, 0, 0, 2, 2, 1) and Y (grades 2, 2, 1, 3, 0, 0) of the same six judged documents, compute nDCG@3 under linear and under exponential gain, showing DCG and IDCG.
+
+*Solution.* Under linear gain X scores 0.509 and Y 0.638; under exponential gain X scores 0.542 and Y 0.418. The discount factors at ranks 1 to 3 are 1, 0.631 and 0.5. The ideal top three is 3, 3, 2.
+
+| | Linear gain | Exponential gain |
+|---|---|---|
+| DCG@3 of X | $3 + 0 + 0 = 3.000$ | $7 + 0 + 0 = 7.000$ |
+| DCG@3 of Y | $2 + 2(0.631) + 1(0.5) = 3.762$ | $3 + 3(0.631) + 1(0.5) = 5.393$ |
+| IDCG@3 | $3 + 3(0.631) + 2(0.5) = 5.893$ | $7 + 7(0.631) + 3(0.5) = 12.917$ |
+| nDCG@3 of X | $3.000/5.893 = 0.509$ | $7.000/12.917 = 0.542$ |
+| nDCG@3 of Y | $3.762/5.893 = 0.638$ | $5.393/12.917 = 0.418$ |
+
+The normalizer is the same for both rankings, so the reversal is already visible in DCG: 3.000 against 3.762 with linear gain, 7.000 against 5.393 with exponential. Under linear gain Y's three documents add up to more than X's one. Under exponential gain the single grade-3 document is worth 7, more than Y's $3 + 1.893 + 0.5$.
+
+**Problem 2 (binary judgments).** The worked ranking has relevant documents at ranks 1, 3, 6 and 9 of ten, and a fifth relevant document that was not retrieved. Treating relevant as grade 1, compute nDCG@5 and nDCG@10.
+
+*Solution.* nDCG@5 is 0.509 and nDCG@10 is 0.732. With grades 0 and 1 the two gain formulas coincide, since $2^1 - 1 = 1$. A relevant document at rank $i$ adds $1/\log_2(i + 1)$:
+
+$$\mathrm{DCG}@5 = 1 + \frac{1}{\log_2 4} = 1.500, \qquad \mathrm{DCG}@10 = 1 + 0.500 + \frac{1}{\log_2 7} + \frac{1}{\log_2 10} = 1 + 0.500 + 0.356 + 0.301 = 2.157.$$
+
+The ideal ranking puts the five relevant documents at ranks 1 to 5, including the one the system missed:
+
+$$\mathrm{IDCG}@5 = \mathrm{IDCG}@10 = 1 + 0.631 + 0.500 + 0.431 + 0.387 = 2.948.$$
+
+So nDCG@5 $= 1.500/2.948 = 0.509$, the value the test in [[implementing-evaluation-measures|implementing evaluation measures]] expects, and nDCG@10 $= 2.157/2.948 = 0.732$. The missed document lowers both, through the denominator. Had the ideal been built from the four retrieved relevant documents only, IDCG would be 2.562 and nDCG@10 would be inflated to 0.842.
+
+**Problem 3 (a real query with a reversed scale).** For Cranfield query 1, the judgments hold 7 documents of grade 2, 14 of grade 3 and 7 of grade 4, on Cranfield's scale where a lower grade is better, and none of grade 1. BM25's top ten contain, in order, a grade-3 document, the document coded −1, a grade-2 document and a grade-3 document, followed by six documents with no positive judgment. With gain $5 - \text{grade}$ for grades 1 to 4 and gain 0 otherwise, compute nDCG@10, and compare it with the value under binary gains.
+
+*Solution.* nDCG@10 is 0.343 with graded gains and 0.425 with binary gains. The gains are 3 for grade 2, 2 for grade 3 and 1 for grade 4. The ranking's gains by rank are 2, 0, 3, 2, 0, 0, 0, 0, 0, 0, so
+
+$$\mathrm{DCG}@10 = 2 + \frac{3}{\log_2 4} + \frac{2}{\log_2 5} = 2 + 1.500 + 0.861 = 4.361.$$
+
+The ideal top ten holds the seven documents of gain 3 and then three of the fourteen of gain 2. The discount factors for ranks 1 to 10 are 1, 0.631, 0.5, 0.431, 0.387, 0.356, 0.333, 0.315, 0.301 and 0.289. The first seven sum to 3.638 and the last three to 0.906, so
+
+$$\mathrm{IDCG}@10 = 3(3.638) + 2(0.906) = 10.914 + 1.811 = 12.725, \qquad \mathrm{nDCG}@10 = \frac{4.361}{12.725} = 0.343.$$
+
+With binary gains, the three relevant documents at ranks 1, 3 and 4 give $\mathrm{DCG}@10 = 1 + 0.5 + 0.431 = 1.931$. The query has 28 relevant documents, so the ideal fills all ten ranks and $\mathrm{IDCG}@10 = 3.638 + 0.906 = 4.544$, giving $1.931/4.544 = 0.425$. The graded value is lower because the ranking's three relevant documents are of the middle grades, while the ideal's top seven are all of the best grade available. This is the pattern of the Cranfield table above, on one query. The reversed scale matters in the first step only: using the raw grades 2, 3 and 4 as gains would reward the least useful documents most.
+
 ## What we have learned
 
 nDCG adds up graded gains, discounts each by $\log_2$ of its rank plus one, and divides by the same sum for the ideal ranking; the worked example scores 0.961 with linear gain and 0.949 with exponential. The base of the logarithm cancels, but the gain formula does not. Switching it reverses 6.2 percent of the pairs of orderings of the worked example's six documents, and graded judgments can reverse a verdict of average precision. On Cranfield, grades lowered every model's nDCG@10 slightly without changing their order. The ideal ranking must come from all the judged documents, not only the retrieved ones.
 
-Every measure in this topic has taken the judgments as given. But who made them, how many documents could they afford to judge, and would a different assessor have agreed? The next article, [[relevance-judgments|Relevance Judgments, Pooling, and Agreement]], turns to the judgments themselves.
+Every measure in this topic has taken the judgments as given. [[relevance-judgments|Relevance Judgments, Pooling, and Agreement]] turns to the judgments themselves: who makes them, how many documents can be judged, and how far a different assessor would agree.
 
 ## References
 
 - Burges, C., Shaked, T., Renshaw, E., Lazier, A., Deeds, M., Hamilton, N., and Hullender, G. (2005). Learning to rank using gradient descent. In *Proceedings of ICML 2005*, 89–96.
+- Chapelle, O., and Chang, Y. (2011). Yahoo! Learning to Rank Challenge overview. *Proceedings of Machine Learning Research*, 14, 1–24.
 - Chapelle, O., Metzler, D., Zhang, Y., and Grinspan, P. (2009). Expected reciprocal rank for graded relevance. In *Proceedings of CIKM 2009*, 621–630.
 - Järvelin, K., and Kekäläinen, J. (2000). IR evaluation methods for retrieving highly relevant documents. In *Proceedings of SIGIR 2000*, 41–48.
 - Järvelin, K., and Kekäläinen, J. (2002). Cumulated gain-based evaluation of IR techniques. *ACM Transactions on Information Systems*, 20(4), 422–446.
