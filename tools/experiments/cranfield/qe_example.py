@@ -282,7 +282,10 @@ if __name__ == "__main__":
         assert close(model[t], 0.5 * (0.25 if t in queries["185"] else 0.0) + 0.5 * rmv / tot, 1e-12)
     assert f"{tot:.3f}" == "0.176" and close(model["panel"], 0.245) and close(model["flutter"], 0.204)
     assert close(model["studi"], 0.158) and close(model["experiment"], 0.157) and close(model["buckl"], 0.041)
-    assert close(0.125 + 0.5 * 0.0421 / 0.1758, 0.245) and close(0.125 + 0.5 * 0.0277 / 0.1758, 0.204)
+    assert f"{tot:.4f}" == "0.1757"
+    # the divisions as the article displays them, with the four-decimal probabilities and the sum 0.1757
+    assert [f"{x / 0.1757:.3f}" for x in (round(dict(top)[t], 4) for t in ("panel", "flutter", "experiment", "buckl"))] == \
+        ["0.240", "0.158", "0.065", "0.083"]
     assert close(sum(model.values()), 1.0, 1e-12)
     # (rm3 also gives a score to documents that contain only a zero-weight relevance-model term, which
     #  ql_dirichlet never considers; that candidate-set difference, not the model, is why a few queries differ)
@@ -312,7 +315,7 @@ if __name__ == "__main__":
     print("   normalized: arctic-climat", round(float(Cn[0, 1]), 4), " arctic-warm", round(float(Cn[0, 3]), 4),
           " climat-seabird", round(float(Cn[1, 2]), 4))
     assert close(Cn[0, 1], 2 / 3, 1e-12) and close(Cn[0, 3], 2 / math.sqrt(6), 1e-12) and close(Cn[1, 2], 1 / math.sqrt(6), 1e-12)
-    assert close(2 / math.sqrt(6), 0.8165, 5e-5) and close(1 / math.sqrt(6), 0.4082, 5e-5)
+    assert close(float(Cn[0, 3]), 0.8165, 5e-5) and close(float(Cn[1, 2]), 0.4082, 5e-5) and close(float(Cn[0, 1]), 0.6667, 5e-5)
 
     # 2. a relevance model by hand: two documents, query "revenue down", Jelinek-Mercer with lambda = 1/2
     d1 = "xyzzy reports a profit but revenue is down".split()

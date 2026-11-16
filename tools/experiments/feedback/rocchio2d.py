@@ -105,6 +105,21 @@ if __name__ == "__main__":
     assert close(unit(mr)[0], 0.4258, 5e-5) and close(unit(mr)[1], 0.9048, 5e-5)
     assert close(unit(mn)[0], 0.9981, 5e-5) and close(unit(mn)[1], 0.0624, 5e-5)
 
+    # the course text's objective: average COSINE, i.e. the same J with every document scaled to length 1
+    ur = centroid([unit(d) for d in REL.values()])
+    un = centroid([unit(d) for d in NON.values()])
+    d3 = (ur[0] - un[0], ur[1] - un[1])
+    objc = lambda q: (sum(cos(q, d) for d in REL.values()) / len(REL) - sum(cos(q, d) for d in NON.values()) / len(NON))
+    best3 = max(thetas, key=lambda t: objc((math.cos(math.radians(t)), math.sin(math.radians(t)))))
+    print(f"average-cosine objective: unit-document centroids ({ur[0]:.4f}, {ur[1]:.4f}) and ({un[0]:.4f}, {un[1]:.4f}); "
+          f"difference ({d3[0]:.4f}, {d3[1]:.4f}) at {angle(d3):.1f} deg, maximum {math.hypot(*d3):.3f}; "
+          f"grid maximizer {best3:.2f} deg; at q0 {objc(Q0):.3f}, at Rocchio qm {objc(rocchio()):.3f}")
+    assert abs(best3 - angle(d3)) <= 0.01 and close(objc(unit(d3)), math.hypot(*d3), 1e-12)
+    assert close(ur[0], 0.4085, 5e-5) and close(ur[1], 0.8881, 5e-5) and close(un[0], 0.9969, 5e-5) and close(un[1], 0.0552, 5e-5)
+    assert close(d3[0], -0.5885, 5e-5) and close(d3[1], 0.8329, 5e-5) and close(angle(d3), 125.2, 0.05)
+    assert close(math.hypot(*d3), 1.020) and close(objc(rocchio()), -0.127)
+    assert [round(math.hypot(*v), 3) for v in (REL["R1"], REL["R2"], NON["N1"], NON["N2"])] == [1.0, 0.922, 0.906, 0.7]
+
     print("\nWorked problems")
     from collections import Counter
 
@@ -147,6 +162,9 @@ if __name__ == "__main__":
     assert close(qm[0], 0.99, 1e-12) and close(qm[1], 0.235, 1e-12)
     assert close(cos(q0b, mr), 0.785) and close(cos(qm, mr), 0.623) and cos(qm, mr) < cos(q0b, mr)
     assert close(angle(q0b), 26.6, 0.05) and close(angle(qm), 13.4, 0.05) and close(angle(mr), 64.8, 0.05)
+    dist = lambda a, b: math.hypot(a[0] - b[0], a[1] - b[1])
+    print(f"   Euclidean distance to the relevant centroid: {dist(q0b, mr):.3f} -> {dist(qm, mr):.3f}")
+    assert close(dist(q0b, mr), 0.695) and close(dist(qm, mr), 0.852)
 
     # 4. how large beta must be (alpha = 1, gamma = 0.15) for U1 to overtake U2
     u1, u2 = unit(UNSEEN["U1"]), unit(UNSEEN["U2"])

@@ -151,13 +151,13 @@ As with explicit feedback, reweighting alone helps, but adding terms helps more.
 
 ### Estimating $p_t$ round by round
 
-The runs above replace the weight in one step. The course text describes a gentler version that can be repeated (Manning, Raghavan, and Schütze, 2008, §11.3.4). Here is the idea in one sentence: treat the previous estimate of $p_t$ as a prior worth $\kappa$ imaginary documents, add the evidence of the current top $\lvert V \rvert$ documents, and rank again.
+The runs above replace the weight in one step. The course text describes a gentler version that can be repeated (Manning, Raghavan, and Schütze, 2008, §11.3.4, eq. 11.25). Here is the idea in one sentence: treat the previous estimate of $p_t$ as a prior worth $\kappa$ imaginary documents, add the evidence of the current top $\lvert V \rvert$ documents, and rank again.
 
 **The formal version.** Let $V$ be the set of top-ranked documents and $V_t$ those of them that contain term $t$. The update is
 
 $$p_t^{(k+1)} = \frac{\lvert V_t \rvert + \kappa\, p_t^{(k)}}{\lvert V \rvert + \kappa},$$
 
-where $p_t^{(k)}$ is the estimate after $k$ rounds and $\kappa$ is the weight of the prior. The estimate is a weighted average of the observed fraction $\lvert V_t \rvert / \lvert V \rvert$ and the previous estimate, with weights $\lvert V \rvert$ and $\kappa$. The course text suggests a value of around $\kappa = 5$. The run below starts from $p_t^{(0)} = 0.5$, keeps $u_t = \mathrm{df}_t / N$ fixed, and ranks with the BIM weight $c_t = \ln \frac{p_t}{1 - p_t} + \ln \frac{1 - u_t}{u_t}$, taking $\lvert V \rvert = 10$.
+where $p_t^{(k)}$ is the estimate after $k$ rounds and $\kappa$ is the weight of the prior. The estimate is a weighted average of the observed fraction $\lvert V_t \rvert / \lvert V \rvert$ and the previous estimate, with weights $\lvert V \rvert$ and $\kappa$. The course text suggests a value of around $\kappa = 5$. The run below starts from $p_t^{(0)} = 0.5$. As a simplification it keeps $u_t = \mathrm{df}_t / N$ fixed (the course text also re-estimates $u_t$ from the top documents, eq. 11.27), and ranks with the BIM weight $c_t = \ln \frac{p_t}{1 - p_t} + \ln \frac{1 - u_t}{u_t}$, taking $\lvert V \rvert = 10$.
 
 For query 185 the first ranking, with every $p_t = 0.5$, puts *panel* and *flutter* in all ten top abstracts, *experiment* in six and *studi* in four. The same counts hold after each of the three further rounds the script runs, so the update can be followed term by term:
 

@@ -73,6 +73,16 @@ if __name__ == "__main__":
           and a * s(2) > a * s(1) + c * s(1) and c * s(4) >= a * s(1) + c * s(1) - 1e-12]
     print("weight pairs (a, c) on a 0.01 grid up to 20 that order W > X and Y >= X:", len(ok))
     assert not ok
+    # The proof is for one shared saturation. If the body's field score has its own, much larger k1,
+    # weights exist: Y level with X needs a = (s_b(4) - s_b(1)) / s_t(1) * c, and W > X then holds.
+    s_k = lambda x, k: IDF * x * (k + 1) / (x + k)
+    for kb in (1.2, 30, 32, 33, 1000):
+        a_ = (s_k(4, kb) - s_k(1, kb)) / s_k(1, K1)          # with c = 1
+        Xs, Ys, Ws = a_ * s_k(1, K1) + s_k(1, kb), s_k(4, kb), a_ * s_k(2, K1)
+        print(f"   body k1 {kb}: a/c {a_:.3f}  X {Xs:.3f}  Y {Ys:.3f}  W {Ws:.3f}  W > X: {Ws > Xs + 1e-12}")
+        assert abs(Xs - Ys) < 1e-12 and (Ws > Xs + 1e-12) == (kb > 32)
+    a_ = (s_k(4, 1000) - s_k(1, 1000)) / s_k(1, K1)
+    assert close(a_, 2.988) and close(s_k(4, 1000), 7.976) and close(a_ * s_k(2, K1), 8.217)
     # the mixed second difference: zero for any g(title) + h(body), not zero for BM25F
     F = lambda t, b: bm25f({"title": t, "body": b})
     G = lambda t, b: per_field_sum({"title": t, "body": b})
@@ -85,6 +95,8 @@ if __name__ == "__main__":
     for avg in (3.8, 583 / 152, 584 / 152):
         Bt = 0.5 + 0.5 * 1 / avg
         print(f"title of 1 token, average {avg:.4f}: B = {Bt:.4f}, 12/B = {12 / Bt:.2f}")
+    # The November snapshot of the index cannot be rebuilt, so the five lines below have no data to test:
+    # they check the arithmetic the page displays for the rounded and candidate unrounded averages.
     assert close(12 / (0.5 + 0.5 / 3.8), 19.00, 5e-3)
     assert f"{12 / (0.5 + 0.5 * 152 / 583):.2f}" == "19.04" and f"{12 / (0.5 + 0.5 * 152 / 584):.2f}" == "19.04"
     assert f"{12 / (0.5 + 0.5 * 152 / 582):.2f}" == "19.03" and f"{12 / (0.5 + 0.5 * 152 / 585):.2f}" == "19.05"
@@ -113,7 +125,7 @@ if __name__ == "__main__":
     replicated = bm25_plain(copied.count("flutter"), len(copied), avdl_w)
     print(f"2. weighted tf {tf_w}, weighted length {dl_w}, weighted average {avdl_w}, "
           f"B {0.25 + 0.75 * dl_w / avdl_w:.2f}, simple BM25F {simple:.3f}, BM25 on the copied document {replicated:.3f}")
-    assert (tf_w, dl_w, avdl_w) == (5, 108, 135) and close(0.25 + 0.75 * 108 / 135, 0.85, 1e-12)
+    assert (tf_w, dl_w, avdl_w) == (5, 108, 135) and close(1 - 0.75 + 0.75 * dl_w / avdl_w, 0.85, 1e-12)
     assert abs(simple - replicated) < 1e-12 and close(simple, 1.661)
 
     # 3. the k1 rescaling of Robertson and Zaragoza (2009, eq. 5.1) for those averages

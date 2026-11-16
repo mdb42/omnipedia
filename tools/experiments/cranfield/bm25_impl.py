@@ -385,7 +385,8 @@ if __name__ == "__main__":
     print("1. query", q2, "idf", {t: round(idf[t], 4) for t in q2}, "scores", {d: round(v, 4) for d, v in sorted(sc.items())})
     assert q2 == ["seabird", "climat"] and close(idf["seabird"], 0.6931) and close(idf["climat"], 0.3567)
     assert close(sc[1], 0.3439) and close(sc[2], 1.0122) and close(sc[3], 0.3439) and close(sc[4], 0.7802)
-    assert close(0.6931 * 0.9641, 0.6683, 1e-4) and close(0.6931 * 1.1256, 0.7802, 1e-4)
+    assert close(idf["seabird"] * 2.2 / (1 + K[2]), 0.6683) and close(idf["seabird"] * 2.2 / (1 + K[4]), 0.7802)
+    assert close(2.2 / (1 + K[2]), 0.9641) and close(2.2 / (1 + K[4]), 1.1256)
     # 2. document at a time, top 1, with the loose bound (k1 + 1) idf and with the exact bound
     for kind in ("loose", "exact"):
         ub = {t: (2.2 * idf[t] if kind == "loose" else max(contribution(idf[t], c, K[d]) for d, c in post[t])) for t in q2}
@@ -421,7 +422,7 @@ if __name__ == "__main__":
     assert close(K5[1], 1.38) and close(K5[4], 1.02) and close(K5[5], 0.84)
     assert close(idf5["arctic"], 0.2877) and close(idf5["warm"], 0.8755)
     assert close(sc5[1], 1.3411) and close(sc5[2], 1.3411) and close(sc5[3], 0.2659) and close(sc5[4], 0.3133) and close(sc5[5], 0.6879)
-    assert close(math.log(1 + 1.5 / 4.5), 0.2877) and close(math.log(1 + 3.5 / 2.5), 0.8755)
-    assert close(2.2 / 2.38, 0.9244) and close(2.2 / 2.02, 1.0891) and close(2.2 / 1.84, 1.1957)
-    assert close((0.2877 + 0.2877 + 0.8755) * 0.9244, 1.3411, 2e-4) and close(2 * 0.2877 * 1.1957, 0.6879, 2e-4)
+    assert (len(post5["arctic"]), len(post5["climat"]), len(post5["warm"]), len(toy5)) == (4, 4, 2, 5)
+    assert close(2.2 / (1 + K5[1]), 0.9244) and close(2.2 / (1 + K5[4]), 1.0891) and close(2.2 / (1 + K5[5]), 1.1957)
+    assert close(idf5["climat"], 0.2877) and sorted(sc5, key=lambda d_: (-sc5[d_], d_)) == [1, 2, 5, 4, 3]
     assert close(ref[1], 1.3725) and close(ref[3], 0.3480) and close(ref[4], 0.3853) and close(ref[1] / 2.2, 0.6238)

@@ -230,7 +230,8 @@ if __name__ == "__main__":
         print(f"   {t:10s} s {s} df {df[t]:4d}  p {p:.3f}  u {u:.4f}  log odds ratio {w:.3f}  formula {rsj(s, S, df[t]):.3f}")
         assert abs(w - rsj(s, S, df[t])) < 1e-12
     assert close(rsj(3, 3, 34), 5.716) and close(rsj(2, 3, 144), 2.687) and close(rsj(0, 3, 31), 1.824)
-    assert close((2.5 / 1.5) / (142.5 / 1255.5), 14.684) and close(math.log(7), 1.946)
+    assert close(math.exp(rsj(2, 3, df["vari"])), 14.684, 5e-3) and df["vari"] == 144
+    assert close(math.log((S + .5) / .5), 1.946) and S == 3
     # the part of the change that does not depend on df, and the part that does
     for t, s in (("height", 3), ("how", 0)):
         before, after = rsj(0, 0, df[t]), rsj(s, S, df[t])
@@ -287,6 +288,14 @@ if __name__ == "__main__":
     for t, s2 in (("altitud", 2), ("vari", 2)):
         print(f"   {t}: S = 4, s = {s2}: weight {rsj(s2, 4, df[t]):.3f}")
     assert close(rsj(2, 4, 45), 3.438) and close(rsj(2, 4, 144), 2.175)
-    assert close(1 / (43.5 / 1353.5), 31.115) and close((2.5 / 2.5) / (142.5 / 1254.5), 8.804)
+    assert close(math.exp(rsj(2, 4, df["altitud"])), 31.115, 5e-3) and close(math.exp(rsj(2, 4, df["vari"])), 8.804, 5e-3)
+    # the three-way tie at the top of the residual ranking after feedback, and what the tie-break is worth
+    tied = [d for d in a if abs(sc1(d) - sc1("621")) < 1e-9]
+    others = sorted(r for r in ra if r != 1)
+    ap_at = lambda pos: (1 / pos + sum((i + 2) / r for i, r in enumerate(others))) / len(ra)
+    print(f"   tied at the top after feedback: {tied}; AP with 621 first {ap_at(1):.3f}, second {ap_at(2):.3f}, "
+          f"third {ap_at(3):.3f}; mean over the three orders {(ap_at(1) + ap_at(2) + ap_at(3)) / 3:.3f}")
+    assert tied == ["621", "799", "1166"] and close(ap_at(1), apa, 1e-12)
+    assert close(ap_at(3), 0.139) and close((ap_at(1) + ap_at(2) + ap_at(3)) / 3, 0.209)
     assert top_sel == ["km", "perige", "orbit", "satellit", "upper", "densiti", "200", "chang", "air", "h"]
     assert close(sum(w0[t] for t in ("height", "scale")), 6.945) and close(sum(w1[t] for t in ("height", "scale")), 10.988)

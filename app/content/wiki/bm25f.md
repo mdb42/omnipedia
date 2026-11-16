@@ -1,6 +1,6 @@
 ---
 title: BM25F
-summary: Extending BM25 to documents with fields such as title, body, and anchor text. Why adding separate per-field BM25 scores breaks term frequency saturation, how BM25F combines weighted, length-normalized field frequencies before saturating, a worked comparison, a proof that no weighting of summed field scores ranks like BM25F, BM25F traced on this site's own search index, and how the field weights are chosen. Worked problems on pseudo frequencies, the copied-document reading of the simple version and the rescaling of k1.
+summary: Extending BM25 to documents with fields such as title, body, and anchor text. Why adding separate per-field BM25 scores breaks term frequency saturation, how BM25F combines weighted, length-normalized field frequencies before saturating, a worked comparison, a proof that, with one shared saturation, no weighting of summed field scores ranks like BM25F, BM25F traced on this site's own search index, and how the field weights are chosen. Worked problems on pseudo frequencies, the copied-document reading of the simple version and the rescaling of k1.
 tags: information retrieval, probabilistic models, BM25, fields, ranking
 topic: probabilistic-retrieval
 ---
@@ -9,7 +9,7 @@ Every Cranfield abstract has a title as well as a text. Abstract 390, the theore
 
 The obvious answer is to compute a BM25 score for each field separately and add the scores with weights. Robertson, Zaragoza, and Taylor (2004) showed that this approach is subtly wrong. They proposed **BM25F**, which combines the fields before the term frequency saturation rather than after. BM25F became the standard way to rank structured documents with BM25, and it was central to strong web search results at TREC.
 
-Here is the route. First we see what goes wrong when field scores are added, both in numbers and in the terms of the 2-Poisson model. Then we derive the BM25F formula in its two published versions and check that it reduces to BM25. Next we work a small two-field example by hand and prove from it that no choice of weights makes a sum of field scores rank like BM25F. Finally we trace BM25F on a real fielded index, the search box of this site, and see where it and per-field summing disagree. The article assumes [[okapi-bm25|Okapi BM25]]; the site's implementation is described in full in [[how-this-search-works|How This Search Works]].
+Here is the route. First we see what goes wrong when field scores are added, both in numbers and in the terms of the 2-Poisson model. Then we derive the BM25F formula in its two published versions and check that it reduces to BM25. Next we work a small two-field example by hand and prove from it that, when the fields share one saturation, no choice of weights makes a sum of field scores rank like BM25F. Finally we trace BM25F on a real fielded index, the search box of this site, and see where it and per-field summing disagree. The article assumes [[okapi-bm25|Okapi BM25]]; the site's implementation is described in full in [[how-this-search-works|How This Search Works]].
 
 ## The problem with adding field scores
 
@@ -115,7 +115,7 @@ The intermediate values, rounded to three decimals, are:
 
 ### No choice of weights repairs the sum
 
-The comparison used the same weights, 3 and 1, in both methods. A sum of field scores might still be made to rank like BM25F with other weights. It cannot, and three documents are enough to prove it.
+The comparison used the same weights, 3 and 1, in both methods. A sum of field scores might still be made to rank like BM25F with other weights. For the setting of this example, in which both field scores saturate with the same $k_1$, it cannot, and three documents are enough to prove it.
 
 Here is the idea in one sentence: BM25F says that X and Y are equally good and that a document with two title occurrences is better than both, and no pair of weights on the two field scores can say both things at once.
 
@@ -133,6 +133,8 @@ So BM25F ranks W above X, and Y level with X. For the sum to agree, two conditio
 2. *W is above X.* That is $a\, s(2) > a\, s(1) + c\, s(1)$, or $a > \frac{s(1)}{s(2) - s(1)}\, c = 2.667\, c$.
 
 The first needs $a \le 0.692\,c$ and the second needs $a > 2.667\,c$. If $c > 0$ these contradict each other. If $c = 0$ the first forces $a \le 0$, so both weights are zero, which was excluded. No weights satisfy both, so no weighted sum of the two field scores orders W, X and Y as BM25F does. The script also searches every pair of weights from 0 to 20 in steps of 0.01 and finds none.
+
+**Example (what the proof covers).** The argument is a proof for this setting and not a general theorem. Its setting is that both field scores saturate with the same $k_1 = 1.2$, the fields are of average length, and BM25F uses weights 3 and 1. A sum whose body score had its own, much larger $k_1$ can order W, X and Y as BM25F does. With a body $k_1$ of 1,000 and the title's still 1.2, the weights $a = 2.988\,c$ put Y level with X, at 7.976 for $c = 1$, and W above both, at 8.217. Any body $k_1$ above 32 allows this, and none at or below 32 does. A very large $k_1$ makes the body score nearly linear in the count. In the limit where both field scores are linear, the sum with weights 3 and 1 is the pseudo frequency itself, which ranks single-term documents of average length exactly as BM25F does. What the three documents show is that a sum of field scores with one shared saturation, the natural rival of BM25F, cannot be repaired by reweighting.
 
 The same conclusion can be read from one number. Write $F(i, j)$ for the score of a document with $i$ title and $j$ body occurrences. For any function of the form $g(i) + h(j)$, the *mixed difference* $F(1,1) - F(1,0) - F(0,1) + F(0,0)$ is zero, because $g$ and $h$ each appear once with each sign. For BM25F it is $3.385 - 3.143 - 2.000 + 0 = -1.758$. The second occurrence, in whichever field it falls, is worth less because of the first, and a sum of separate field scores has no term through which one field's count can affect the other's contribution. The counterexample above shows more than this, since it concerns the ranking and not only the score values.
 
@@ -266,9 +268,11 @@ The copied document has $3 \times 4 + 96 = 108$ tokens, of which $3 \times 1 + 2
 
 ## What we have learned
 
-Fields carry evidence of different strength, but they are evidence about one question: whether the document is about the term. Adding a BM25 score per field answers that question once per field, so a term spread across fields escapes saturation. On this site's snapshot that let *web* swell to ten times its BM25F contribution. BM25F instead converts each field's occurrences into weighted, length-normalized counts, adds them, and saturates once. A weight then means what it says: a title weight of 3 makes one title occurrence worth three body occurrences. No reweighting of the summed field scores can reproduce that, as documents W, X and Y showed.
+Fields carry evidence of different strength, but they are evidence about one question: whether the document is about the term. Adding a BM25 score per field answers that question once per field, so a term spread across fields escapes saturation. On this site's snapshot that let *web* swell to ten times its BM25F contribution. BM25F instead converts each field's occurrences into weighted, length-normalized counts, adds them, and saturates once. A weight then means what it says: a title weight of 3 makes one title occurrence worth three body occurrences. With one shared saturation, no reweighting of the summed field scores can reproduce that, as documents W, X and Y showed.
 
 BM25 and BM25F both treat a query as a flat list of terms. A searcher may mean something more structured: *panel* and *flutter* together, *experimental* insisted on, one concept counting twice as much as another. [[inference-network-model|Bayesian inference networks]] represent that structure explicitly, and they rank query 185 with it. [[term-dependence-models|Term dependence models]] take up the first of those cases, query words that should occur near each other.
+
+BM25F combines the evidence of several fields inside one scoring function, before saturation. [[rank-fusion|Rank fusion]] is the other way to combine evidence: it merges the finished rankings of separate systems, after each has scored the documents on its own.
 
 ## References
 

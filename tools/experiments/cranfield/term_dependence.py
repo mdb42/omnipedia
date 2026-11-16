@@ -69,13 +69,30 @@ def unordered_count(pa, pb, n):
 _pair_cache = {}
 
 
-def pair_stats(a, b, n):
-    """({doc: #1 count}, collection count), ({doc: #uwN count}, collection count) for the pair (a, b)."""
-    key = (a, b, n)
+def indri_count(pa, pb, n):
+    """#uwN(a b) counted as Indri's UnorderedWindowNode does (as described in the independent review of
+    this article): every occurrence of either term is a possible window start, and a window is counted
+    when the next occurrence of the other term lies fewer than n positions after it. Windows may
+    overlap, so an occurrence can be used twice ("a b a b" gives 3 windows; the scan above gives 2)."""
+    merged = sorted([(p, 0) for p in pa] + [(p, 1) for p in pb])
+    c = 0
+    for i, (p, which) in enumerate(merged):
+        for q, other in merged[i + 1:]:
+            if other != which:
+                c += q - p < n
+                break
+    return c
+
+
+def pair_stats(a, b, n, counter=None):
+    """({doc: #1 count}, collection count), ({doc: #uwN count}, collection count) for the pair (a, b).
+    counter: the function that counts unordered windows (default: the scan, unordered_count)."""
+    counter = counter or unordered_count
+    key = (a, b, n, counter.__name__)
     if key not in _pair_cache:
         both = set(positions[a]) & set(positions[b])
         o = {d: ordered_count(positions[a][d], positions[b][d]) for d in both}
-        u = {d: unordered_count(positions[a][d], positions[b][d], n) for d in both}
+        u = {d: counter(positions[a][d], positions[b][d], n) for d in both}
         o = {d: c for d, c in o.items() if c}
         u = {d: c for d, c in u.items() if c}
         _pair_cache[key] = (o, sum(o.values()), u, sum(u.values()))
@@ -98,7 +115,7 @@ def smoothed(tf, cf, length):
     return math.log((tf + MU * cf / T) / (length + MU))
 
 
-def feature_sums(q, n=WINDOW):
+def feature_sums(q, n=WINDOW, counter=None):
     """For every document that contains at least one query term: the three sums of the ranking
     function, (sum of f_T, sum of f_O, sum of f_U). Pairs that never occur in the collection as
     an ordered (unordered) window are left out of that sum: their feature would be the logarithm
@@ -113,7 +130,7 @@ def feature_sums(q, n=WINDOW):
         for d in cand:
             sums[d][0] += smoothed(p.get(d, 0), pc[t] * T, dlen[d])
     for a, b in query_pairs(q):
-        o, cfo, u, cfu = pair_stats(a, b, n)
+        o, cfo, u, cfu = pair_stats(a, b, n, counter)
         for d in cand:
             if cfo:
                 sums[d][1] += smoothed(o.get(d, 0), cfo, dlen[d])
@@ -284,8 +301,27 @@ if __name__ == "__main__":
     print(f"  chosen on dev: {best}, dev MAP {mean([res[best][q] for q in dev]):.4f} (FI {mean([FI[q][0] for q in dev]):.4f}); "
           f"test MAP {mean(B_):.4f} (FI {mean(A_):.4f}, p {randtest(A_, B_):.4f}); paper weights on test {mean(P_):.4f} "
           f"(p {randtest(A_, P_):.4f})")
+    p_best, p_paper = randtest(A_, B_), randtest(A_, P_)
     out["devtest"] = {"best": best, "dev": mean([res[best][q] for q in dev]), "dev_fi": mean([FI[q][0] for q in dev]),
-                      "test": mean(B_), "test_fi": mean(A_), "test_paper": mean(P_)}
+                      "test": mean(B_), "test_fi": mean(A_), "test_paper": mean(P_), "p_best": p_best, "p_paper": p_paper}
+
+    # the paper's own test: a one-tailed paired t-test on the per-query differences in average precision
+    diffs = [SD[q][0] - FI[q][0] for q in qids]
+    nq = len(diffs)
+    mdiff = mean(diffs)
+    sd_ = math.sqrt(sum((x - mdiff) ** 2 for x in diffs) / (nq - 1))
+    tstat = mdiff / (sd_ / math.sqrt(nq))
+    p_one = 0.5 * math.erfc(tstat / math.sqrt(2))        # normal approximation to t with 224 degrees of freedom
+    print(f"  paired t-test on AP, SD against FI: mean difference {mdiff:.4f}, t = {tstat:.2f} ({nq - 1} df), "
+          f"one-tailed p about {p_one:.3f}, two-tailed about {2 * p_one:.3f} (normal approximation)")
+    out["ttest"] = {"t": tstat, "p_one": p_one, "p_two": 2 * p_one}
+
+    # the unordered window counted as Indri counts it (overlapping windows)
+    print("  unordered windows counted with overlap, as Indri does (weights 0.85, 0.10, 0.05):")
+    out["indri"] = {}
+    for n, label in ((2, "2"), (8, "8"), (50, "50"), (UNLIMITED, "unlimited")):
+        resi = {q: measures(rank_from(feature_sums(queries[q], n, indri_count), PAPER), q) for q in qids}
+        out["indri"][label] = summarize(f"Indri counting, N = {label}: MAP", FI, resi, 0)
 
     d = Path(__file__).resolve().parent / "data"
     d.mkdir(exist_ok=True)
@@ -320,8 +356,10 @@ if __name__ == "__main__":
               f"{sum(not contiguous(c) for c in multi)} not)")
         assert len(fd) == 2 ** n - 1 and len(multi) == 2 ** n - n - 1
         assert sum(contiguous(c) for c in multi) == n * (n - 1) // 2
-    assert len(cliques(4, "SD")) == 7 and 2 ** 4 - 4 - 1 == 11 and 2 ** 12 - 12 - 1 == 4083 and 12 * 11 // 2 == 66
-    assert 2 ** 3 - 3 - 1 == 4
+    multi = lambda n: [c for c in cliques(n, "FD") if len(c) > 1]
+    assert len(cliques(4, "SD")) == 7 and len(multi(4)) == 11 and len(multi(12)) == 4083 and len(multi(3)) == 4
+    assert sum(contiguous(c) for c in multi(12)) == 66 and len(cliques(12, "SD")) - 12 == 11
+    assert sorted(c for c in multi(4) if not contiguous(c)) == [(0, 1, 3), (0, 2), (0, 2, 3), (0, 3), (1, 3)]
 
     # 2. the features of abstracts 858 and 948 for the two-term query "panel flutter"
     o_, cfo_, u_, cfu_ = pair_stats("panel", "flutter", WINDOW)
@@ -343,9 +381,14 @@ if __name__ == "__main__":
     assert close(two["858"][2], -3.8943, 5e-5) and close(two["948"][2], -4.0257, 5e-5)
     assert close(two["858"][3], -7.2959, 5e-5) and close(two["948"][3], -6.8068, 5e-5)
     assert close(two["948"][3] - two["858"][3], 0.4891, 5e-5) and close(two["948"][0] - two["858"][0], 0.0405, 5e-5) and close(0.10 * (two["948"][1] - two["858"][1]), 0.4612, 5e-5)
-    assert close(math.log((4 + MU * 32 / T) / (142 + MU)), -4.4383, 5e-5) and close(math.log((MU * 32 / T) / (149 + MU)), -9.0506, 5e-5)
-    assert close(MU * 32 / T, 0.0409, 5e-5) and close(MU * 82 / T, 0.1049, 5e-5)
-    assert close(math.log((7 + MU * 82 / T) / 349), -3.8943, 5e-5) and close(math.log((6 + MU * 82 / T) / 342), -4.0257, 5e-5)
+    bg_o, bg_u = MU * cfo_ / T, MU * cfu_ / T
+    assert (cfo_, cfu_) == (32, 82) and close(bg_o, 0.0409, 5e-5) and close(bg_u, 0.1049, 5e-5)
+    assert (dlen["858"] + MU, dlen["948"] + MU) == (349, 342)
+    # Indri-style counts for the same two abstracts
+    i858 = indri_count(positions["panel"]["858"], positions["flutter"]["858"], WINDOW)
+    i948 = indri_count(positions["panel"]["948"], positions["flutter"]["948"], WINDOW)
+    print(f"   #uw8(panel flutter) with overlapping windows: 858 {i858}, 948 {i948}")
+    assert (i858, i948) == (9, 7)
 
     # 3. counting windows by the scan
     pa, pb = [3, 10, 30], [5, 6, 40]
@@ -353,6 +396,10 @@ if __name__ == "__main__":
           f"#uw2 {unordered_count(pa, pb, 2)}, #uw50 {unordered_count(pa, pb, 50)}, unlimited {unordered_count(pa, pb, UNLIMITED)}")
     assert (ordered_count(pa, pb), unordered_count(pa, pb, 8), unordered_count(pa, pb, 2),
             unordered_count(pa, pb, 50), unordered_count(pa, pb, UNLIMITED)) == (0, 2, 0, 3, 3)
+    ind = [indri_count(pa, pb, n_) for n_ in (2, 8, 50, UNLIMITED)]
+    print(f"   with overlapping windows (Indri): {ind}; 'a b a b', N = 8: scan {unordered_count([0, 2], [1, 3], 8)}, "
+          f"Indri {indri_count([0, 2], [1, 3], 8)}")
+    assert ind == [0, 3, 5, 5] and (unordered_count([0, 2], [1, 3], 8), indri_count([0, 2], [1, 3], 8)) == (2, 3)
     assert ordered_count([3, 10, 30], [4, 6, 31]) == 2 and unordered_count([3, 10, 30], [4, 6, 31], 2) == 2
 
     # 4. rescaling the weights does not change a ranking
@@ -370,11 +417,12 @@ if __name__ == "__main__":
     assert [f"{x:.4f}" for x in rows["near"][2:]] == ["-10.1461", "-5.3165", "-5.2568", "-9.4187"]
     assert [f"{x:.4f}" for x in rows["far"][2:]] == ["-10.1461", "-8.5521", "-7.6111", "-9.8600"]
     assert f"{gap:.4f}" == "0.4413" and f"{one_more:.4f}" == "0.4683"
-    assert close(math.log((1 + MU * 231 / T) / 212), -5.0976, 5e-5) and close(math.log((1 + MU * 282 / T) / 212), -5.0485, 5e-5)
-    assert close(math.log(1.0409 / 0.0409), 3.2357, 2e-3) and close(math.log(1.1049 / 0.1049), 2.3543, 2e-3)
-    assert close(0.85 * -10.1461, -8.6242, 5e-5) and close(0.10 * 3.2357 + 0.05 * 2.3543, 0.4413, 5e-5)
-    assert close(math.log((2 + MU * 282 / T) / (1 + MU * 282 / T)), 0.5509, 5e-5)
-    assert close(MU * 231 / T, 0.2956, 5e-5) and close(MU * 282 / T, 0.3608, 5e-5)
+    ftp = smoothed(near.count("panel"), cf_panel, len(near))
+    ftf = smoothed(near.count("flutter"), cf_flutter, len(near))
+    assert close(ftp, -5.0976, 5e-5) and close(ftf, -5.0485, 5e-5) and len(near) + MU == 212
+    assert close(rows["near"][3] - rows["far"][3], 3.2357, 5e-5) and close(rows["near"][4] - rows["far"][4], 2.3543, 5e-5)
+    assert close(PAPER[0] * rows["near"][2], -8.6242, 5e-5) and close(one_more / PAPER[0], 0.5509, 5e-5)
+    assert close(MU * cf_panel / T, 0.2956, 5e-5) and close(MU * cf_flutter / T, 0.3608, 5e-5)
     assert f"{out['q185']['ap_fi']:.3f}" == "0.774" and f"{out['q185']['ap_sd']:.3f}" == "0.709"
     assert out["q185"]["ranks"] == [("15", 16, 15), ("285", 15, 14), ("766", 3, 4), ("856", 1, 1), ("857", 2, 2),
                                     ("858", 4, 5), ("859", 9, 13), ("894", 18, 18), ("1008", 6, 6)]
@@ -404,6 +452,23 @@ if __name__ == "__main__":
     assert (fi83.index("680") + 1, sd83.index("680") + 1) == (5, 1) and all(qrels["83"].get(dd, 0) <= 0 for dd in fi83[:4])
     worst, bestq = [x for x, _ in deltas[:3]], [x for x, _ in deltas[-3:]]
     assert -0.2505 < worst[0] and worst[2] < -0.185 and 0.20 < bestq[0] and bestq[2] < 0.2505
-    assert close(1.0409 / 0.0409, 25.4, 0.05) and close(4.0409 / 3.0409, 1.329, 5e-4) and close(-4.4383 + 9.0506, 4.6123, 1e-9)
-    assert close(0.0063 / 0.2844, 0.022, 5e-4)
+    assert close((1 + bg_o) / bg_o, 25.4, 0.05) and close((4 + bg_o) / (3 + bg_o), 1.329, 5e-4)
+    assert close(two["948"][1] - two["858"][1], 4.6123, 5e-5)
+    assert close((m["MAP"]["new"] - m["MAP"]["base"]) / m["MAP"]["base"], 0.022, 5e-4)
+    # counts and p-values of the window and ablation tables, and of the held-out test
+    w_ = out["windows"]
+    assert [(w_[k]["improved"], w_[k]["harmed"], f"{w_[k]['p']:.3f}") for k in ("2", "8", "50", "unlimited")] == \
+        [(116, 94, "0.058"), (116, 94, "0.069"), (114, 94, "0.175"), (111, 98, "0.122")]
+    ab = list(out["ablation"].values())
+    assert [(x["improved"], x["harmed"], f"{x['p']:.3f}") for x in ab[:2]] == [(116, 94, "0.059"), (106, 106, "0.481")]
+    assert (f"{dt['p_best']:.2f}", f"{dt['p_paper']:.3f}") == ("0.19", "0.076")
+    # the paper's test and Indri's counting
+    tt_ = out["ttest"]
+    assert (f"{tt_['t']:.2f}", f"{tt_['p_one']:.3f}", f"{tt_['p_two']:.3f}") == ("1.83", "0.033", "0.067")
+    i8 = out["indri"]["8"]
+    assert (f"{i8['new']:.4f}", i8["improved"], i8["harmed"]) == ("0.2906", 118, 92)
+    assert [f"{out['indri'][k]['new']:.4f}" for k in ("2", "50", "unlimited")] == ["0.2910", "0.2887", "0.2894"]
+    bl = pair_stats("boundari", "layer", 8)
+    assert len(set(postings["boundari"]) & set(postings["layer"])) == 370 and len(bl[0]) == 366 and bl[1] == 1149
+    assert (fi185.index("858") + 1, sd185.index("858") + 1, fi185.index("948") + 1, sd185.index("948") + 1) == (4, 5, 10, 9)
     print("all checks passed")

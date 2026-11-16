@@ -117,7 +117,7 @@ Here is the idea in one sentence. If the query words and the words of relevant d
 
 $$P(w, q_1, \dots, q_k) = \sum_{D \in \mathcal{R}} P(D)\, P(w \mid D) \prod_{i=1}^{k} P(q_i \mid D).$$
 
-This is the first of the two estimation methods in Lavrenko and Croft's paper, which they call independent and identically distributed sampling. Their second method draws the query words conditionally on $w$ and is not used here. The product is the query likelihood $P(q \mid D)$. The relevance model is the conditional probability of $w$ given the query words, which takes three steps.
+This is the first of the two estimation methods in Lavrenko and Croft's paper, which they call i.i.d. sampling; later work calls the resulting model RM1. Their second method, conditional sampling, draws each query word from a document model chosen given $w$. They found it more robust and used it in their own experiments. RM3 builds on the first method, which is the one used here. The product is the query likelihood $P(q \mid D)$. The relevance model is the conditional probability of $w$ given the query words, which takes three steps.
 
 1. *The probability of the query words alone.* Summing the joint probability over every word $w$ in the vocabulary, and using $\sum_w P(w \mid D) = 1$ for each document model, gives $P(q_1, \dots, q_k) = \sum_{D \in \mathcal{R}} P(D)\, P(q \mid D)$.
 2. *Divide.* $P(w \mid q_1, \dots, q_k) = \frac{P(w, q_1, \dots, q_k)}{P(q_1, \dots, q_k)} = \frac{\sum_{D} P(D)\, P(w \mid D)\, P(q \mid D)}{\sum_{D'} P(D')\, P(q \mid D')}$.
@@ -133,7 +133,7 @@ The relevance model replaces the query entirely, so Lavrenko and Croft described
 
 $$P(w \mid q') = \alpha\, P_{\mathrm{mle}}(w \mid q) + (1 - \alpha)\, P(w \mid R),$$
 
-where $\alpha$ is the weight of the original query. Documents are then ranked by $\sum_w P(w \mid q') \log P(w \mid d)$, which is query likelihood with the query's words replaced by a weighted distribution.
+where $\alpha$ is the weight of the original query (Abdul-Jaleel et al. write $\lambda$ for the weight of the relevance model, so $\alpha = 1 - \lambda$). Documents are then ranked by $\sum_w P(w \mid q') \log P(w \mid d)$, which is query likelihood with the query's words replaced by a weighted distribution.
 
 With $\alpha = 1$ the expanded model is the query's own, and the ranking is exactly that of query likelihood. The maximum likelihood model of a query of $n$ words gives word $w$ the probability $c(w, q)/n$, where $c(w, q)$ is the number of times $w$ occurs in the query. Then
 
@@ -145,7 +145,7 @@ because a word that occurs $c(w, q)$ times contributes its logarithm that many t
 
 The runs below use Dirichlet smoothing with $\mu = 200$, the setting chosen on the development queries in [[language-models-for-retrieval|language models for retrieval]], 10 feedback documents, 10 relevance-model terms and $\alpha = 0.5$. For query 185, the relevance model's ten most probable words, with probabilities rounded to four decimals, are *panel* (0.0421), *flutter* (0.0277), *were* (0.0225), *effect* (0.0146), *buckl* (0.0145), *studi* (0.0117), *experiment* (0.0114), *mach* (0.0108), *3* (0.0103) and *us* (0.0102).
 
-The relevance model returns the query's own terms near the top and reorders them: *panel* and *flutter* now outweigh *experiment* and *studi*, because the top documents use them far more. It also adds *buckl* (buckling, a related failure of thin panels) and generic words. The ten probabilities sum to 0.176, so after truncation and renormalization *panel* holds $0.0421/0.176 = 0.240$ of the relevance model. Each of the four query words has $1/4$ in the query's own model. After mixing, *panel* has $0.5 \times 0.25 + 0.5 \times 0.240 = 0.245$ and *flutter* 0.204, against 0.158 and 0.157 for *studi* and *experiment*. Average precision rises from 0.774 under query likelihood to 0.834.
+The relevance model returns the query's own terms near the top and reorders them: *panel* and *flutter* now outweigh *experiment* and *studi*, because the top documents use them far more. It also adds *buckl* (buckling, a related failure of thin panels) and generic words. The ten probabilities sum to 0.1757, so after truncation and renormalization *panel* holds $0.0421/0.1757 = 0.240$ of the relevance model. Each of the four query words has $1/4$ in the query's own model. After mixing, *panel* has $0.5 \times 0.25 + 0.5 \times 0.240 = 0.245$ and *flutter* 0.204, against 0.158 and 0.157 for *studi* and *experiment*. Average precision rises from 0.774 under query likelihood to 0.834.
 
 For query 180, the relevance model's top words include *h*, *height*, *equat*, *constant*, *orbit*, *perige* and *air*, and average precision rises from 0.387 to 0.455. Here the local method finds *orbit* and *perige* the way the thesaurus did, but only because the query's top documents are about satellite orbits.
 
@@ -186,7 +186,7 @@ Two lines of later work kept the problem and changed the source of related words
 
 Problem 1 is an exercise from chapter 9 of the course text (Manning, Raghavan, and Schütze, 2008), answered in general and then on the four Arctic sentences used elsewhere in the course. Problems 2 and 3 are posed on the two-document collection of the course text's Example 12.3 and on this article's trace of query 185. The script `tools/experiments/cranfield/qe_example.py` checks every number.
 
-**Problem 1 (Exercise 9.7 of the course text).** In the thesaurus construction $C = AA^{\mathsf{T}}$, suppose $A$ is a Boolean term-document matrix: $A_{t,d} = 1$ if term $t$ occurs in document $d$ and 0 otherwise, with no normalization. Find what the entries of $C$ are.
+**Problem 1 (Exercise 9.7 of the course text).** In the thesaurus construction $C = AA^{\mathsf{T}}$, suppose $A$ is Boolean. The course text says "a Boolean cooccurrence matrix"; we read it as the term-document incidence matrix of its §9.2.3: $A_{t,d} = 1$ if term $t$ occurs in document $d$ and 0 otherwise, with no normalization. Find what the entries of $C$ are.
 
 *Solution.* By the definition of the product, $C_{u,v} = \sum_d A_{u,d} A_{v,d}$. Each summand is 1 when both $u$ and $v$ occur in document $d$ and 0 otherwise. So $C_{u,v}$ is the number of documents in which $u$ and $v$ both occur, and the diagonal entry $C_{u,u}$ is the number of documents containing $u$, its document frequency. $C$ is a matrix of co-occurrence counts.
 
@@ -220,7 +220,7 @@ The expansion term is *but*, a word with no bearing on the query. It ranks first
 
 **Problem 3 (the RM3 weights of query 185).** The relevance model's ten most probable words for query 185 are listed above with their probabilities. Compute the weight of *flutter*, of *experiment* and of *buckl* in the RM3 query model with $\alpha = 0.5$.
 
-*Solution.* The ten probabilities sum to 0.176, so the truncated and renormalized relevance model gives *flutter* $0.0277/0.176 = 0.158$, *experiment* $0.0114/0.176 = 0.065$ and *buckl* $0.0145/0.176 = 0.083$. The query has four distinct words, each with probability $0.25$ in its own model, and *buckl* is not one of them. Mixing:
+*Solution.* The ten probabilities sum to 0.1757, so the truncated and renormalized relevance model gives *flutter* $0.0277/0.1757 = 0.158$, *experiment* $0.0114/0.1757 = 0.065$ and *buckl* $0.0145/0.1757 = 0.083$. The query has four distinct words, each with probability $0.25$ in its own model, and *buckl* is not one of them. Mixing:
 
 - *flutter*: $0.5 \times 0.25 + 0.5 \times 0.158 = 0.204$;
 - *experiment*: $0.5 \times 0.25 + 0.5 \times 0.065 = 0.157$;

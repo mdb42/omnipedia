@@ -259,7 +259,8 @@ if __name__ == "__main__":
     for t, v in (("flutter", 1.0), ("experiment", 0.6), ("studi", 0.4)):
         for k in range(4):
             assert abs(trace[k][0][t] - (v + (0.5 - v) * (kappa / (V + kappa)) ** k)) < 1e-12
-    assert close(math.log(0.8333 / 0.1667) + math.log((1400 - 56) / 56), 4.787, 2e-3)
+    assert close(math.log(trace[1][0]["flutter"] / (1 - trace[1][0]["flutter"])), 1.609) and close(math.log((N - df["flutter"]) / df["flutter"]), 3.178)
+    assert (N, df["flutter"], df["panel"], df["experiment"], df["studi"]) == (1400, 56, 45, 339, 240)
 
     # --- query 2 with the rule "an expansion term must occur in at least two of the top 10" ---
     q = "2"
@@ -297,7 +298,9 @@ if __name__ == "__main__":
     print(f"1. orbit: df {df['orbit']}, idf {idf('orbit'):.3f}, summed tf/L {sc['orbit'][0]:.4f}, score {sc['orbit'][2]:.3f}; "
           f"per document {[(d, collections.Counter(docs[d])['orbit'], len(docs[d])) for d in top if 'orbit' in docs[d]]}")
     assert df["orbit"] == 17 and close(idf("orbit"), 4.383) and close(sc["orbit"][2], 0.806)
-    assert close(math.log(1 + 1383.5 / 17.5), 4.383) and close(0.1839 * 4.383, 0.806)
+    per_doc = [(collections.Counter(docs[d])["orbit"], len(docs[d])) for d in top if "orbit" in docs[d]]
+    assert per_doc == [(6, 220), (1, 102), (2, 70), (5, 166), (5, 94), (5, 143)]
+    assert close(sc["orbit"][0], 0.1839, 5e-5) and close(sum(c / L for c, L in per_doc), sc["orbit"][0], 1e-12)
     # 2. average precision of query 180 before and after, from the ranks of its seven relevant documents
     r0, (r1, e1) = bm25(queries[q]), prf(queries[q])
     rel = [d for d, g in qrels[q].items() if g > 0]
@@ -316,9 +319,8 @@ if __name__ == "__main__":
         s = sum(1 for d in top if d in postings[t])
         w = math.log(((s + .5) / (S - s + .5)) / ((df[t] - s + .5) / (N - df[t] - S + s + .5)))
         print(f"   {t:10s} df {df[t]:4d} s {s:2d}  IDF {idf(t):.3f}  RSJ from the top 10 {w:.3f}")
+        assert (s, f"{w:.3f}", f"{idf(t):.3f}") == {"experiment": (6, "1.522", "1.417"), "flutter": (10, "6.409", "3.211"),
+                                                   "panel": (10, "6.687", "3.427"), "studi": (3, "0.818", "1.762")}[t]
     r_ch = croft_harper(queries[q], 10)
     print(f"   AP {ap(bm25(queries[q]), qrels[q]):.3f} -> {ap(r_ch, qrels[q]):.3f}")
-    assert close(math.log((10.5 / 0.5) / (46.5 / 1344.5)), 6.409) and close(math.log((3.5 / 7.5) / (237.5 / 1153.5)), 0.818)
-    assert close(math.log((10.5 / 0.5) / (35.5 / 1355.5)), 6.687) and close(math.log((6.5 / 4.5) / (333.5 / 1057.5)), 1.522)
     assert f"{ap(bm25(queries[q]), qrels[q]):.3f}" == "0.784" and f"{ap(r_ch, qrels[q]):.3f}" == "0.825"
-    assert close(6 / 220 + 1 / 102 + 2 / 70 + 5 / 166 + 5 / 94 + 5 / 143, 0.1839, 5e-5)
