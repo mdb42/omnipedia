@@ -185,7 +185,7 @@ The null hypothesis of the Kruskal–Wallis test is that all $k$ populations are
 
 Kruskal and Wallis listed among the assumptions for its use that the populations are of approximately the same form. They described the detection of differences among the population means as one of its most important applications. Under that assumption, the populations differ, if at all, by a shift. Their means, medians and every other measure of location then differ by the same amounts, and the test is a test of each of them. The NIST handbook (§7.4.1) accordingly describes the test as comparing populations "at least as far as their central tendencies, or medians, are concerned".
 
-When the shapes differ, it is a test of neither means nor medians in general, as [[wilcoxon-rank-sum-test|the rank-sum article]] shows by example for two groups. The conclusion should then be stated in terms of the groups' tendency to have larger values.
+When the shapes differ, it is a test of neither means nor medians in general, as [[what-the-rank-sum-test-tests|What the Rank-Sum Test Tests]] shows by example for two groups. The conclusion should then be stated in terms of the groups' tendency to have larger values.
 
 ### When spreads differ
 

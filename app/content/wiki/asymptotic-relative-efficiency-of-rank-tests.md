@@ -83,7 +83,7 @@ $$\sigma^2\left(\frac{1}{n_1} + \frac{1}{n_2}\right) = \frac{\sigma^2 N}{n_1 n_2
 
 so $\sigma(0) = \sigma/\sqrt{\lambda(1-\lambda)}$ and the slope is $\sqrt{\lambda(1-\lambda)}/\sigma$.
 
-**The rank-sum test.** Take $T_N = U/(n_1 n_2)$, whose mean is $\theta$. By the proof in [[wilcoxon-rank-sum-test|the rank-sum article]]'s section on what the test tests, with $V = Y - Y'$ for two independent draws $Y$ and $Y'$ from the second population,
+**The rank-sum test.** Take $T_N = U/(n_1 n_2)$, whose mean is $\theta$. By the proof in [[what-the-rank-sum-test-tests|What the Rank-Sum Test Tests]], with $V = Y - Y'$ for two independent draws $Y$ and $Y'$ from the second population,
 
 $$\mu(\Delta) = \theta(\Delta) = P(V < \Delta),$$
 
