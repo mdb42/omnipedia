@@ -1,11 +1,11 @@
 ---
 title: Fermat's Little Theorem
-summary: Powers modulo a prime. Fermat's little theorem with the proof that multiplying by a unit rearranges the units, the form a^p = a for every integer, reducing exponents modulo p - 1, inverses as powers, the order of an element, square roots of -1, Euler's theorem for any modulus, combining congruences for relatively prime moduli, phi(pq), and the theorem as a primality test, with pseudoprimes, Carmichael numbers such as 1729, Korselt's criterion, and the strong test that repairs it.
+summary: Powers modulo a prime. Fermat's little theorem with the proof that multiplying by a unit rearranges the units, the form a^p = a for every integer, reducing exponents modulo p - 1, inverses as powers, the order of an element, square roots of -1, Euler's theorem for any modulus, combining congruences for relatively prime moduli, phi(pq), and the theorem as a primality test, with pseudoprimes, Carmichael numbers such as 1729, Korselt's criterion, and the strong test that repairs it, with worked problems from the course's assignment.
 tags: abstract algebra, number theory, modular arithmetic, Fermat's little theorem, Euler's theorem, primality testing, Carmichael numbers, proofs
 topic: public-key-cryptography
 ---
 
-Raise each nonzero element of $\mathbb{Z}_{13}$ to the powers $1, 2, \ldots, 12$ and reduce modulo 13. The rows of the resulting table look irregular: the powers of 2 run through every nonzero element, the powers of 3 cycle through only $3, 9, 1$, and those of 12 alternate between 12 and 1. Yet every row ends in the same place. The twelfth power of every nonzero element is 1. Is that a property of 13 alone, and if not, what can it be used for?
+Raise each nonzero element of $\mathbb{Z}_{13}$ to the powers $1, 2, \ldots, 12$ and reduce modulo 13. The rows of the resulting table look irregular: the powers of 2 run through every nonzero element, the powers of 3 cycle through only $3, 9, 1$, and those of 12 alternate between 12 and 1. Yet every row ends in the same place. The twelfth power of every nonzero element is 1. That is not a property of 13 alone.
 
 {{figure: powers-mod-13.svg | The powers a^k modulo 13 for a = 1 to 12 and k = 1 to 12, with entries equal to 1 shaded. Notice that the last column is all 1s, as Fermat's little theorem says. Each row repeats with a period, its order, and the orders that occur (1, 2, 3, 4, 6 and 12) all divide 12. Rows 2, 6, 7 and 11 pass through every nonzero element before reaching 1.}}
 
@@ -13,7 +13,7 @@ The same happens for every prime: if $p$ is prime, then $a^{p-1} = 1$ for every 
 
 First we prove it: multiplying by a unit rearranges the units. Then we use it on exponents, inverses and orders. Next we extend it to every modulus as **Euler's theorem**. Finally we turn it into a fast test for compositeness, whose gap, the Carmichael numbers, includes the running example 1729.
 
-The article opens [[public-key-cryptography|Public-Key Cryptography]], whose second article, the [[rsa-cryptosystem|RSA cryptosystem]], rests on these theorems. It is the home of Fermat's and Euler's theorems and of the order of an element, which later units build on. It assumes the [[units-and-zero-divisors-in-zn|units of $\mathbb{Z}_n$]], their inverses and Euler's function $\varphi(n)$, and [[modular-arithmetic|repeated squaring]] for computing powers. The course text proves Fermat's theorem as Lemma 13.2 (Hungerford, 2014, Chapter 13). Judson (2026, §6.3) proves both theorems with Lagrange's theorem from group theory. Elements of $\mathbb{Z}_n$ are written without brackets when the modulus is clear.
+The article opens [[public-key-cryptography|Public-Key Cryptography]], whose second article, the [[rsa-cryptosystem|RSA cryptosystem]], rests on these theorems. It is the home of Fermat's and Euler's theorems and of the order of an element, which later units build on. It assumes the [[units-and-zero-divisors-in-zn|units of $\mathbb{Z}_n$]], their inverses and Euler's function $\varphi(n)$, and [[modular-arithmetic|repeated squaring]] for computing powers. The course text proves Fermat's theorem as Lemma 13.2 (Hungerford, 2014, Chapter 13). Judson (2026, §6.3) proves both theorems with Lagrange's theorem from group theory. Elements of $\mathbb{Z}_n$ are written without brackets when the modulus is clear. Throughout this unit, a prime means a positive prime.
 
 ## Powers modulo a prime
 
@@ -23,7 +23,7 @@ The table of powers modulo 13 shows more than its last column.
 - The periods are 1 (for $a = 1$), 2 (for 12), 3 (for 3 and 9), 4 (for 5 and 8), 6 (for 4 and 10) and 12 (for 2, 6, 7 and 11). Every period divides 12.
 - In a row of period 12, the twelve powers are all different and so they are all twelve nonzero elements. Powers of 2 alone produce every nonzero element of $\mathbb{Z}_{13}$.
 
-The same pattern appeared in the article on [[modular-arithmetic|the integers modulo $n$]], where the powers of 2 modulo 5 ran $2, 4, 3, 1$ with period 4, and the exponent of a power could be treated as a class modulo 4 but not modulo 5. Fermat's theorem explains both observations: exponents modulo a prime $p$ behave as classes modulo $p - 1$. Why should the last column be all 1s?
+The same pattern appeared in the article on [[modular-arithmetic|the integers modulo $n$]], where the powers of 2 modulo 5 ran $2, 4, 3, 1$ with period 4, and the exponent of a power could be treated as a class modulo 4 but not modulo 5. Fermat's theorem explains both observations: exponents modulo a prime $p$ behave as classes modulo $p - 1$. The next section proves that the last column is all 1s.
 
 ## The theorem
 
@@ -67,9 +67,7 @@ Write $P = 1 \cdot 2 \cdots (p - 1)$, an element of $\mathbb{Z}_p$. It is a prod
 
 The proof never needed the value of $P$. [[units-and-zero-divisors-in-zn|Wilson's theorem]] supplies it, $P = (p - 1)! = -1$. In $\mathbb{Z}_{11}$ with $a = 5$, the two sides of the proof's equation are both $10! = 3{,}628{,}800 \equiv 10 = -1$, while $5^{10} = 9{,}765{,}625 \equiv 1 \pmod{11}$. The course text gives the same rearrangement argument in the language of congruences, canceling the product $P$ with a cancellation lemma for primes (Hungerford, 2014, Lemmas 13.1 and 13.2). The script for this article checks the theorem for every prime below 200 and every $a$ not divisible by it.
 
-**Check your understanding.** The proof used that $p$ is prime at exactly one point. Where? Then predict whether $2^{20} \equiv 1 \pmod{21}$.
-
-Primality was used only to know that every nonzero element of $\mathbb{Z}_p$ is a unit, so that the lemma applies to the whole list $1, \ldots, p - 1$. In $\mathbb{Z}_{21}$ that fails, since $3, 6, 7, 9, 12, 14, 15, 18$ are zero divisors, and the conclusion fails with it: the script finds $2^{20} \equiv 4 \pmod{21}$.
+**Example (where primality is used).** The proof used that $p$ is prime at exactly one point, and for the composite modulus 21 the conclusion fails: $2^{20} \equiv 4 \pmod{21}$, not 1. Primality was used only to know that every nonzero element of $\mathbb{Z}_p$ is a unit, so that the lemma applies to the whole list $1, \ldots, p - 1$. In $\mathbb{Z}_{21}$ that fails, since $3, 6, 7, 9, 12, 14, 15, 18$ are zero divisors, and the conclusion fails with it. The value 4 comes from $2^6 = 64 = 3 \cdot 21 + 1$: since $20 = 6 \cdot 3 + 2$, we get $2^{20} = (2^6)^3 \cdot 2^2 \equiv 4 \pmod{21}$, which the script confirms.
 
 ### A form for every integer
 
@@ -103,7 +101,7 @@ What does the theorem buy? Smaller exponents, inverses as powers, and a limit on
 
 **Corollary.** Let $p$ be prime, $p \nmid a$, and let $m$ and $m'$ be nonnegative integers with $m \equiv m' \pmod{p - 1}$. Then $a^m \equiv a^{m'} \pmod p$.
 
-*Proof.* Suppose $m \ge m'$ (otherwise exchange them). Then $m - m' = (p - 1)t$ for an integer $t \ge 0$, and
+*Proof.* The hypothesis and the conclusion are unchanged when $m$ and $m'$ are exchanged, so we may suppose $m \ge m'$. Then $m - m' = (p - 1)t$ for an integer $t \ge 0$, and
 
 $$a^m = a^{m'} \bigl(a^{p-1}\bigr)^t \equiv a^{m'} \cdot 1^t = a^{m'} \pmod p. \qquad \blacksquare$$
 
@@ -141,7 +139,7 @@ This is why every period in the table divides 12. The orders modulo 13 are
 |---|---|---|---|---|---|---|
 | elements | 1 | 12 | 3, 9 | 5, 8 | 4, 10 | 2, 6, 7, 11 |
 
-An element whose order is $p - 1$, such as 2 modulo 13, is called a **primitive root** modulo $p$: its powers are all the nonzero elements. Every prime has one, a fact usually proved in a course on fields. Judson (2026, Corollary 22.1.11) proves that the nonzero elements of any finite field are the powers of a single element. Primitive roots reappear in the [[rsa-cryptosystem|key exchange of Diffie and Hellman]].
+An element whose order is $p - 1$, such as 2 modulo 13, is called a **primitive root** modulo $p$: its powers $a, a^2, \ldots, a^{p-1}$ are all the nonzero elements. They are distinct: if $a^i = a^j$ with $1 \le i < j \le p - 1$, multiplying by $(a^{-1})^i$ gives $a^{j-i} = 1$ with $0 < j - i < p - 1$, which contradicts the order. And $p - 1$ distinct nonzero elements of $\mathbb{Z}_p$ are all of them. Every prime has a primitive root. That fact is not proved in this article; it is usually proved in a course on fields. Judson (2026, Corollary 22.1.11) proves that the nonzero elements of any finite field are the powers of a single element. Primitive roots reappear in the [[rsa-cryptosystem|key exchange of Diffie and Hellman]].
 
 ### Square roots of $-1$
 
@@ -179,21 +177,19 @@ When $n = p$ is prime, $\varphi(p) = p - 1$ and Euler's theorem is Fermat's. In 
 
 $$2, \; 4, \; 8, \; 10, \; 16, \; 20, \; 1, \; 5, \; 11, \; 13, \; 17, \; 19,$$
 
-the same twelve units rearranged. The theorem predicts $2^{12} \equiv 1 \pmod{21}$, and indeed $2^{12} = 4096 = 21 \cdot 195 + 1$. The hypothesis $\gcd(a, n) = 1$ is necessary: a zero divisor $a$ satisfies $ab = 0$ for some nonzero $b$, so $a^k = 1$ would give $b = a^k b = a^{k-1}(ab) = 0$, and no power of a zero divisor is ever 1.
+the same twelve units rearranged. The theorem predicts $2^{12} \equiv 1 \pmod{21}$, and indeed $2^{12} = 4096 = 21 \cdot 195 + 1$. The hypothesis $\gcd(a, n) = 1$ is necessary. If $\gcd(a, n) > 1$, the class of $a$ is not a unit, so it is 0 or a zero divisor ([[units-and-zero-divisors-in-zn|every nonzero class is one or the other]]). Every positive power of 0 is 0, which is not 1 because $n \ge 2$. A zero divisor $a$ satisfies $ab = 0$ for some nonzero $b$, so $a^k = 1$ with $k \ge 1$ would give $b = a^k b = a^{k-1}(ab) = 0$, a contradiction. So no positive power of such an $a$ is 1.
 
 {{figure: powers-mod-21.svg | The powers a^k modulo 21 for a = 1 to 20 and k = 1 to 12, with entries equal to 1 shaded. Notice that the 12 units reach 1 at k = 12, as Euler's theorem says, and in fact already at k = 6, with orders 1, 2, 3 and 6. The 8 zero divisors (orange labels) never reach 1: the powers of 7 are all 7, and those of 15 are all 15.}}
 
 Euler published the generalization in 1763 (Euler, E271). The proof via group theory is short once Lagrange's theorem is available. $U(n)$ is a group with $\varphi(n)$ elements, and the order of an element of a finite group divides the number of elements (Judson, 2026, Theorems 6.3.1 and 6.3.2; see [[lagranges-theorem|Lagrange's theorem]]).
 
-**Check your understanding.** Euler's theorem gives $a^{12} = 1$ for every unit of $\mathbb{Z}_{21}$, so the order of a unit divides 12. Could a unit of $\mathbb{Z}_{21}$ have order 4?
-
-None does, though 4 divides 12. Every unit reaches 1 by the sixth power, so every order divides 6; the script finds only 1, 2, 3 and 6. Euler's exponent is a guarantee, not always the smallest one.
+**Example (Euler's exponent need not be the smallest).** No unit of $\mathbb{Z}_{21}$ has order 4, though 4 divides 12. Euler's theorem gives $a^{12} = 1$ for every unit of $\mathbb{Z}_{21}$, so by the proposition on orders the order of a unit divides 12. But every unit reaches 1 by the sixth power, as the next subsection proves, so every order divides 6, and 4 does not divide 6. The script finds only the orders 1, 2, 3 and 6. Euler's exponent is a guarantee, not always the smallest one.
 
 ### Combining congruences for relatively prime moduli
 
 Why does every unit of $\mathbb{Z}_{21}$ satisfy $a^6 = 1$, half of Euler's exponent? The reason is that 21 splits into 3 and 7, and congruences modulo relatively prime numbers can be checked separately.
 
-**Lemma.** Let $m$ and $k$ be relatively prime integers. If $m \mid c$ and $k \mid c$, then $mk \mid c$. Consequently, for all integers $a$ and $b$,
+**Lemma.** Let $m$ and $k$ be nonzero integers that are relatively prime. If $m \mid c$ and $k \mid c$, then $mk \mid c$. Consequently, when $m$ and $k$ are positive, for all integers $a$ and $b$,
 
 $$a \equiv b \pmod{mk} \quad \Longleftrightarrow \quad a \equiv b \pmod m \text{ and } a \equiv b \pmod k.$$
 
@@ -203,15 +199,25 @@ Here is the idea. Bezout's identity writes 1 as a combination of $m$ and $k$. Mu
 
 $$c = c\,mx + c\,ky.$$
 
-Write $c = ks$ and $c = mt$, which is possible because $k \mid c$ and $m \mid c$, and substitute the first into the first term and the second into the second term: $c = ks \cdot mx + mt \cdot ky = mk(sx + ty)$. So $mk \mid c$. The equivalence is the case $c = a - b$: if $mk \mid a - b$, then $m$ and $k$, being divisors of $mk$, divide $a - b$, and the converse is what was just proved. $\blacksquare$
+Write $c = ks$ and $c = mt$, which is possible because $k \mid c$ and $m \mid c$, and substitute the first into the first term and the second into the second term: $c = ks \cdot mx + mt \cdot ky = mk(sx + ty)$. So $mk \mid c$.
+
+For the equivalence, recall that $a \equiv b \pmod n$ means $n \mid a - b$. If $mk \mid a - b$, then $m \mid a - b$ and $k \mid a - b$, because $m \mid mk$ and $k \mid mk$ and [[divisibility-and-the-euclidean-algorithm|divisibility is transitive]]. Conversely, if $m \mid a - b$ and $k \mid a - b$, the first statement with $c = a - b$ gives $mk \mid a - b$. $\blacksquare$
+
+Both statements of the lemma were set as problems in the course's assignment on §13.1. The first is also Problem 4 among the worked problems on [[divisibility-and-the-euclidean-algorithm|divisibility]], proved there by the cancellation theorem.
 
 For example, with $m = 4$ and $k = 9$, Bezout's identity reads $4 \cdot (-2) + 9 \cdot 1 = 1$. Any $c$ divisible by both 4 and 9 then splits as $c = -8c + 9c$, and both $-8c$ and $9c$ are multiples of 36.
 
-Distinct primes are relatively prime, so the lemma applies to them, and by induction it extends to any number of pairwise relatively prime moduli: if $p_1, \ldots, p_r$ are distinct primes each dividing $c$, then $p_1 \cdots p_r$ divides $c$, since $p_1 \cdots p_{r-1}$ and $p_r$ are relatively prime.
+Distinct primes $p$ and $q$ are relatively prime: $\gcd(p, q)$ is a positive divisor of $p$, so it is 1 or $p$, and $p$ does not divide $q$, whose only positive divisors are 1 and $q$. So the lemma applies to them, and it extends to any number of distinct primes.
 
-Back to $\mathbb{Z}_{21}$. For a unit $a$, $\gcd(a, 21) = 1$, so neither 3 nor 7 divides $a$. By Fermat, $a^2 \equiv 1 \pmod 3$ and $a^6 \equiv 1 \pmod 7$. Raising the first to the third power gives $a^6 \equiv 1$ modulo both 3 and 7, and the lemma gives $a^6 \equiv 1 \pmod{21}$. In general the exponent $\operatorname{lcm}(p - 1, q - 1)$ works modulo a product $pq$ of distinct primes. The original RSA paper notes it as an alternative to $(p - 1)(q - 1)$ (Rivest, Shamir and Adleman, 1978, §IX-C).
+**Corollary (distinct primes).** If $p_1, \ldots, p_r$ are distinct primes, each dividing $c$, then $p_1 p_2 \cdots p_r$ divides $c$.
 
-The same reasoning explains a number met in the [[modular-arithmetic|article on modular arithmetic]]: the powers of 3 modulo $1001 = 7 \cdot 11 \cdot 13$ repeat with period 30. The orders of 3 modulo 7, 11 and 13 are 6, 5 and 3. By the lemma and the proposition on orders, $3^m \equiv 1 \pmod{1001}$ exactly when $3^m \equiv 1$ modulo each of 7, 11 and 13. That happens when 6, 5 and 3 all divide $m$, that is, when $\operatorname{lcm}(6, 5, 3) = 30$ divides $m$. Euler's theorem guarantees only the exponent $\varphi(1001) = 720$, which is a multiple of 30, as it must be.
+*Proof.* By induction on $r$. For $r = 1$ there is nothing to prove. Let $r \ge 2$ and suppose that $P = p_1 \cdots p_{r-1}$ divides $c$. If $p_r$ divided $P$, then by [[fundamental-theorem-of-arithmetic|Euclid's lemma for a product of several factors]] it would divide some $p_i$ with $i < r$. The only positive divisors of $p_i$ are 1 and $p_i$, so $p_r = p_i$, which is excluded. Hence $p_r \nmid P$, and so $\gcd(p_r, P) = 1$, because a prime either divides an integer or is [[fundamental-theorem-of-arithmetic|relatively prime to it]]. The lemma, applied to $P$ and $p_r$, gives $P p_r \mid c$. $\blacksquare$
+
+Back to $\mathbb{Z}_{21}$. For a unit $a$, $\gcd(a, 21) = 1$, so neither 3 nor 7 divides $a$. By Fermat, $a^2 \equiv 1 \pmod 3$ and $a^6 \equiv 1 \pmod 7$. Raising the first to the third power gives $a^6 \equiv 1$ modulo both 3 and 7, and the lemma gives $a^6 \equiv 1 \pmod{21}$.
+
+The same steps prove a general statement. Let $p$ and $q$ be distinct primes, let $L = \operatorname{lcm}(p - 1, q - 1)$, and let $\gcd(a, pq) = 1$. Then $p \nmid a$ and $q \nmid a$. Write $L = (p - 1)s = (q - 1)t$ with positive integers $s$ and $t$. By Fermat's theorem, $a^L = (a^{p-1})^s \equiv 1 \pmod p$ and $a^L = (a^{q-1})^t \equiv 1 \pmod q$, and the lemma gives $a^L \equiv 1 \pmod{pq}$. So the exponent $\operatorname{lcm}(p - 1, q - 1)$ works modulo a product $pq$ of distinct primes. The original RSA paper notes it as an alternative to $(p - 1)(q - 1)$ (Rivest, Shamir and Adleman, 1978, §IX-C).
+
+The same reasoning explains a number met in the [[modular-arithmetic|article on modular arithmetic]]: the powers of 3 modulo $1001 = 7 \cdot 11 \cdot 13$ repeat with period 30. The orders of 3 modulo 7, 11 and 13 are 6, 5 and 3. By the corollary on distinct primes, $3^m \equiv 1 \pmod{1001}$ exactly when $3^m \equiv 1$ modulo each of 7, 11 and 13. By the proposition on orders, that happens exactly when 6, 5 and 3 all divide $m$, that is, when $\operatorname{lcm}(6, 5, 3) = 30$ divides $m$. (Since 6 and 5 are relatively prime, both divide $m$ exactly when 30 does, by the lemma, and then 3 divides $m$ as well.) Euler's theorem guarantees only the exponent $\varphi(1001) = 720$, which is a multiple of 30, as it must be.
 
 ### The phi function of a product of two primes
 
@@ -229,7 +235,7 @@ For example $\varphi(21) = 2 \cdot 6 = 12$, and for the primes 43 and 71 used in
 
 ## A test for primality
 
-The theorems so far describe numbers we already know to be prime. Can Fermat's theorem tell us whether a number is prime in the first place? Its contrapositive says something about composites: if $1 \le a < n$ and
+The theorems so far describe numbers we already know to be prime. Fermat's theorem can also show that a number is not prime. A prime $n$ divides no $a$ with $1 \le a < n$, so the theorem gives $a^{n-1} \equiv 1 \pmod n$ for each of them. The contrapositive is a statement about composites: if $n \ge 2$, $1 \le a < n$ and
 
 $$a^{n-1} \not\equiv 1 \pmod n,$$
 
@@ -237,9 +243,7 @@ then $n$ is not prime. The test proves that $n$ is composite without producing a
 
 Take the running number $n = 1001$ and $a = 2$. Repeated squaring computes $2^{1000} \bmod 1001$ with nine squarings and five further multiplications, since $1000 = 512 + 256 + 128 + 64 + 32 + 8$. The script finds $2^{1000} \equiv 562 \pmod{1001}$. Since $562 \neq 1$, 1001 is composite. The factor 7 accounts for the failure: 2 has order 3 modulo 7, and $1000 = 3 \cdot 333 + 1$, so $2^{1000} \equiv 2 \pmod 7$, not 1. For $n = 1013$, which [[fundamental-theorem-of-arithmetic|trial division]] showed to be prime, $2^{1012} \equiv 1 \pmod{1013}$, as the theorem requires.
 
-**Check your understanding.** The orders of 2 modulo 7, 11 and 13 are 3, 10 and 12. Which of these primes divide $2^{1000} - 1$?
-
-Only 11, since of 3, 10 and 12 only 10 divides 1000 (the proposition on orders). So $562 \equiv 1 \pmod{11}$, and the script confirms $\gcd(562 - 1, 1001) = 11$. Here the failed test happens to expose a factor. The test does not promise one; it shows only that some prime factor misbehaves.
+**Example (which prime factors a failed test exposes).** Of the prime factors 7, 11 and 13 of 1001, only 11 divides $2^{1000} - 1$. The orders of 2 modulo 7, 11 and 13 are 3, 10 and 12, and of these only 10 divides 1000, so the proposition on orders gives $2^{1000} \equiv 1$ modulo 11 and not modulo 7 or 13. So $562 \equiv 1 \pmod{11}$, and the script confirms $\gcd(562 - 1, 1001) = 11$. Here the failed test happens to expose a factor. The test does not promise one; it shows only that some prime factor misbehaves.
 
 The cost is the point. Trial division needs up to $\sqrt{n}$ divisions, which for a number of 300 digits is about $10^{150}$. The Fermat test needs about $\log_2 n$ squarings, roughly a thousand for the same number. This is what makes it possible to find the large primes that the [[rsa-cryptosystem|RSA cryptosystem]] needs.
 
@@ -251,7 +255,7 @@ A composite number can pass the test. An odd composite $n$ with $2^{n-1} \equiv 
 
 **Definition.** A **Carmichael number** is a composite integer $n$ such that $a^{n-1} \equiv 1 \pmod n$ for every integer $a$ with $\gcd(a, n) = 1$.
 
-A Carmichael number passes the Fermat test for every base that does not share a factor with it, and finding such a base is as hard as finding a factor. The number 1729 from the first unit is one. The following criterion shows why.
+A Carmichael number passes the Fermat test for every base that does not share a factor with it. A base $a$ with $1 \le a < n$ that does share a factor fails the test, since no power of it is 1 modulo $n$. But then $\gcd(a, n)$ is a factor of $n$ greater than 1 and less than $n$, so finding such a base amounts to finding a factor. The number 1729 from the first unit is one. The following criterion shows why.
 
 **Proposition (Korselt's criterion, one direction).** Let $n = p_1 p_2 \cdots p_r$ be a product of $r \ge 2$ distinct primes, and suppose that $p_i - 1$ divides $n - 1$ for each $i$. Then $n$ is a Carmichael number.
 
@@ -261,14 +265,17 @@ Here is the idea. Modulo each prime factor $p_i$, Fermat's theorem makes $a^{p_i
 
 $$a^{n-1} = \bigl(a^{p_i - 1}\bigr)^{t_i} \equiv 1 \pmod{p_i}.$$
 
-So each of the distinct primes $p_1, \ldots, p_r$ divides $a^{n-1} - 1$, and by the lemma on relatively prime moduli their product $n$ divides it. $\blacksquare$
+So each of the distinct primes $p_1, \ldots, p_r$ divides $a^{n-1} - 1$, and by the corollary on distinct primes their product $n$ divides it. $\blacksquare$
 
 For $1729 = 7 \cdot 13 \cdot 19$, the numbers $p - 1$ are 6, 12 and 18, and
 
 $$1728 = 6 \cdot 288 = 12 \cdot 144 = 18 \cdot 96.$$
 
 So every base relatively prime to 1729 passes the Fermat test. That is 1,296 of the 1,728 bases from 1 to 1728 (the units, $\varphi(1729) = 6 \cdot 12 \cdot 18$); the other 432 are the bases sharing a factor with 1729. The smallest Carmichael number is $561 = 3 \cdot 11 \cdot 17$, with $560 = 2 \cdot 280 = 10 \cdot 56 = 16 \cdot 35$. By contrast $1001 = 7 \cdot 11 \cdot 13$ fails the criterion, since 6 does not divide 1000, and the base 2 exposed it above.
-The converse also holds: every Carmichael number is a product of at least three distinct primes satisfying the divisibility condition. The criterion is due to Korselt (1899), and the numbers carry the name of Carmichael (1910); the smallest is 561 (Judson, 2026, §7.5). The script finds the Carmichael numbers below 20,000 by brute force,
+
+The condition cannot hold for a product of only two primes. If $n = pq$ with primes $p < q$, then $n - 1 = p(q - 1) + (p - 1)$. So $q - 1$ divides $n - 1$ only if it divides $p - 1$, and that is impossible because $0 < p - 1 < q - 1$.
+
+The converse of the proposition also holds: every Carmichael number is a product of distinct primes satisfying the divisibility condition, and therefore of at least three. The converse is not proved here; its proof needs primitive roots and the Chinese remainder theorem. The criterion is due to Korselt (1899), and the numbers carry the name of Carmichael (1910); the smallest is 561 (Judson, 2026, §7.5). The script finds the Carmichael numbers below 20,000 by brute force,
 
 $$561, \; 1105, \; 1729, \; 2465, \; 2821, \; 6601, \; 8911, \; 10585, \; 15841,$$
 
@@ -276,7 +283,7 @@ and confirms that they are exactly the numbers meeting Korselt's condition in th
 
 ### The strong test
 
-Can the test be repaired, or do Carmichael numbers defeat every test of this kind? The Fermat test checks only the last step of a calculation that carries more information. If $p$ is an odd prime, then $\mathbb{Z}_p$ has no zero divisors, so the only square roots of 1 in it are $1$ and $-1$: $x^2 = 1$ means $(x - 1)(x + 1) = 0$, and one factor must be 0. This is the step used in the proof of [[units-and-zero-divisors-in-zn|Wilson's theorem]], and the [[modular-arithmetic|integers modulo 24]] showed how it fails for a composite modulus.
+The test can be repaired. The Fermat test checks only the last step of a calculation that carries more information. If $p$ is an odd prime, then $\mathbb{Z}_p$ has no zero divisors, so the only square roots of 1 in it are $1$ and $-1$: $x^2 = 1$ means $(x - 1)(x + 1) = 0$, and one factor must be 0. This is the step used in the proof of [[units-and-zero-divisors-in-zn|Wilson's theorem]], and the [[modular-arithmetic|integers modulo 24]] showed how it fails for a composite modulus.
 
 **Proposition.** Let $p$ be an odd prime, write $p - 1 = 2^s t$ with $t$ odd, and let $p \nmid a$. Then either $a^t \equiv 1 \pmod p$, or $a^{2^j t} \equiv -1 \pmod p$ for some $j$ with $0 \le j < s$.
 
@@ -284,7 +291,7 @@ Here is the idea. Squaring $a^t$ repeatedly reaches $a^{p-1} = 1$, and the term 
 
 *Proof.* Consider the sequence $a^t, a^{2t}, a^{4t}, \ldots, a^{2^s t}$ in $\mathbb{Z}_p$, in which each term is the square of the one before. Its last term is $a^{p-1} = 1$ by Fermat's theorem. Let $a^{2^j t}$ be the first term equal to 1. If $j = 0$, then $a^t = 1$. Otherwise the term $x = a^{2^{j-1} t}$ before it satisfies $x^2 = 1$ and $x \neq 1$, so $x = -1$, with $0 \le j - 1 < s$. $\blacksquare$
 
-An odd number $n$ for which this conclusion fails for some base $a$ between 1 and $n - 1$ is certainly composite, and the failure usually exhibits a square root of 1 other than $\pm 1$. For $n = 561$, write $560 = 2^4 \cdot 35$. With $a = 2$, the script computes
+An odd number $n > 1$ for which this conclusion fails for some base $a$ between 1 and $n - 1$ is certainly composite. If the sequence of squares reaches 1 without passing through $-1$, the term before the first 1 is a square root of 1 other than $\pm 1$. For $n = 561$, write $560 = 2^4 \cdot 35$. With $a = 2$, the script computes
 
 $$2^{35} \equiv 263, \quad 263^2 \equiv 166, \quad 166^2 \equiv 67, \quad 67^2 \equiv 1 \pmod{561}.$$
 
@@ -300,6 +307,45 @@ The **Miller–Rabin test** built on this proposition is the test the U.S. feder
 
 The theorem is named for Pierre de Fermat, who stated it in the seventeenth century without publishing a proof. The first published proof is Euler's, written in 1736 and printed in 1741, which proceeds by induction on $a$ (Euler, E54). Euler returned to the theorem several times, and a paper printed in 1763 counted the residues relatively prime to a modulus, the number now written $\varphi(n)$, and proved the general theorem for any modulus (Euler, E271). The rearrangement proof given here is the one usually taught today, in the course text and elsewhere. More than three centuries after Fermat, the theorem became the mathematical core of public-key cryptography.
 
+## Worked problems
+
+These problems are from the course's assignment on §13.1. Each is solved in full from the results of this unit. The assignment also set the two statements of the lemma on relatively prime moduli, which are proved above, and an RSA computation, which is worked in [[rsa-cryptosystem|the next article]].
+
+**Problem 1.** Illustrate Fermat's little theorem, in both of its forms, with an example computed by hand.
+
+Take $p = 17$ and $a = 3$. Since $17 \nmid 3$, the theorem says $3^{16} \equiv 1 \pmod{17}$. Four squarings, each reduced modulo 17, check it.
+
+| Power | Computation | Value in $\mathbb{Z}_{17}$ |
+|---|---|---|
+| $3^2$ | $9$ | 9 |
+| $3^4$ | $9^2 = 81 = 4 \cdot 17 + 13$ | 13 |
+| $3^8$ | $13^2 = 169 = 9 \cdot 17 + 16$ | 16 |
+| $3^{16}$ | $16^2 = 256 = 15 \cdot 17 + 1$ | 1 |
+
+So $3^{16} \equiv 1 \pmod{17}$, as the theorem says. The second form, $a^p \equiv a$, follows by one more multiplication: $3^{17} = 3^{16} \cdot 3 \equiv 3 \pmod{17}$. For a multiple of 17 the first form does not apply and the second still holds: $34 \equiv 0$, so $34^{16} \equiv 0 \not\equiv 1$, while $34^{17} \equiv 0 \equiv 34 \pmod{17}$.
+
+The table also gives the order of 3 modulo 17. The order divides 16, so it is 1, 2, 4, 8 or 16. Each of these except 16 divides 8, and $3^8 \equiv 16 = -1 \neq 1$, so by the proposition on orders the order does not divide 8. Hence the order is 16, and 3 is a primitive root modulo 17.
+
+**Problem 2.** Let $R$ be a commutative ring with identity and let $u$ be a unit of $R$. Then $f(x) = ux$ defines a function from $R \setminus \{0\}$ to $R \setminus \{0\}$, and $f$ is a bijection.
+
+The statement includes a claim that is easy to miss: that $ux$ is nonzero when $x$ is, so that $f$ does take its values in $R \setminus \{0\}$. The proof uses only the inverse of $u$, as [[basic-properties-of-rings|defined for any ring with identity]], associativity, and the rule $a \cdot 0 = 0$ proved in the same article.
+
+*Proof.* Let $u^{-1}$ be the inverse of $u$, so that $u^{-1}u = uu^{-1} = 1$.
+
+*The values are nonzero.* Let $x \in R$ with $ux = 0$. Then
+
+$$x = 1 \cdot x = (u^{-1}u)x = u^{-1}(ux) = u^{-1} \cdot 0 = 0.$$
+
+So if $x \neq 0$, then $ux \neq 0$, and $f$ maps $R \setminus \{0\}$ into $R \setminus \{0\}$.
+
+*One-to-one.* Let $x$ and $y$ be nonzero with $ux = uy$. Multiplying by $u^{-1}$ on the left gives $u^{-1}(ux) = u^{-1}(uy)$, that is, $(u^{-1}u)x = (u^{-1}u)y$, so $x = y$.
+
+*Onto.* Let $y \in R \setminus \{0\}$ and put $x = u^{-1}y$. Then $ux = u(u^{-1}y) = (uu^{-1})y = y$. Also $x \neq 0$, because $x = 0$ would give $y = ux = u \cdot 0 = 0$. So $x$ lies in $R \setminus \{0\}$ and $f(x) = y$. $\blacksquare$
+
+Three remarks. First, the proof never used commutativity, so the statement holds in any ring with identity, and it never counted, so it holds for infinite rings, where the counting step of the lemma on units is not available. Second, in the zero ring $1 = 0$ and 0 is a unit, but $R \setminus \{0\}$ is empty and the statement holds with nothing to check. Third, the hypothesis that $u$ is a unit is needed. In $\mathbb{Z}_{21}$ the element 3 is not a unit, and $3 \cdot 7 = 0$, so $x \mapsto 3x$ does not even map nonzero elements to nonzero elements.
+
+With $R = \mathbb{Z}_p$ and $u = a$ a nonzero element, the problem says that $a \cdot 1, a \cdot 2, \ldots, a \cdot (p - 1)$ are the nonzero elements of $\mathbb{Z}_p$ in some order. That is the rearrangement on which the proof of Fermat's little theorem rests.
+
 ## Where it leads
 
 - The [[rsa-cryptosystem|RSA cryptosystem]] encrypts and decrypts by powers modulo $n = pq$; $a^p \equiv a$ modulo $p$ and $q$, combined by the lemma on relatively prime moduli, proves that decryption recovers every message.
@@ -311,7 +357,7 @@ The theorem is named for Pierre de Fermat, who stated it in the seventeenth cent
 
 The last column modulo 13 is no accident. Multiplying by a unit rearranges the units, which gives $a^{p-1} = 1$ modulo a prime and $a^{\varphi(n)} = 1$ for every unit modulo $n$. Exponents reduce, inverses are powers, and orders divide $p - 1$. Read backwards, the theorem tests for compositeness: 1001 fails at once, while the Carmichael number 1729 passes until the strong test exposes it.
 
-Raising to the thirteenth power modulo $3053 = 43 \cdot 71$ rearranges the numbers from 0 to 3052. Which power undoes it, and why do the two primes make that power easy to find? The next article, [[rsa-cryptosystem|The RSA Cryptosystem]], answers both.
+Raising to the thirteenth power modulo $3053 = 43 \cdot 71$ rearranges the numbers from 0 to 3052, and raising to the power 1357 puts them back. The next article, [[rsa-cryptosystem|The RSA Cryptosystem]], proves both statements and shows that knowing the two primes is what makes the second power easy to find.
 
 ## References
 

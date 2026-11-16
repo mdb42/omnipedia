@@ -172,3 +172,101 @@ for ee in (11, 14, 15):
 print('  even e: gcd with k always >= 2 since k is even:', k % 2 == 0)
 print('  1^13 mod n =', pow(1, e, n), '; (n-1)^13 mod n =', pow(n - 1, e, n), '; 0^13 =', pow(0, e, n))
 print('  2130 decrypts:', pow(pow(2130, e, n), d, n))
+
+print('\n== Worked problems (reference pass, Nov 2026)')
+from math import lcm as _lcm
+
+
+def _power_steps(m, ex, mod, squares, partials, label):
+    """Check a repeated-squaring computation: the listed squares m^(2^i) and partial products."""
+    sq = [m % mod]
+    while 2 ** len(sq) <= ex:
+        sq.append(sq[-1] * sq[-1] % mod)
+    assert sq == squares, (label, sq)
+    used = [sq[i] for i in range(len(sq) - 1, -1, -1) if ex >> i & 1]
+    acc, got = used[0], []
+    for v in used[1:]:
+        acc = acc * v % mod
+        got.append(acc)
+    assert got == partials, (label, got)
+    assert acc == pow(m, ex, mod)
+    print(f'  {label}: squares {sq}, partial products {got}, result {acc}')
+    return acc
+
+
+_n, _e, _d = 3053, 13, 1357
+assert _power_steps(1280, 1357, _n, [1280, 1992, 2217, 2812, 74, 2423, 10, 100, 841, 2038, 1364],
+                    [2249, 1119, 2038, 2859, 2026], 'decrypt 1280^1357 mod 3053') == 2026
+assert 1280 == 29 * 43 + 33 and 1280 == 18 * 71 + 2 and 1357 % 42 == 13 and 1357 % 70 == 27
+assert (1089 % 43, 196 % 43, 576 % 43, 408 % 43, 693 % 43) == (14, 24, 17, 21, 5)
+assert _power_steps(33, 13, 43, [33, 14, 24, 17], [21, 5], '33^13 mod 43') == 5
+assert (256 % 71, 1849 % 71, 129 % 71, 232 % 71) == (43, 3, 58, 19)
+assert _power_steps(2, 27, 71, [2, 4, 16, 43, 3], [58, 19, 38], '2^27 mod 71') == 38
+assert 2026 == 47 * 43 + 5 == 28 * 71 + 38
+assert [m for m in range(_n) if m % 43 == 5 and m % 71 == 38] == [2026]
+print('  2026 = 47*43 + 5 = 28*71 + 38, the only number below 3053 with these remainders')
+# key generation edge cases
+_primes = [x for x in range(2, 60) if is_prime(x)]
+for _p in _primes:
+    for _q in _primes:
+        if _p < _q:
+            _k = (_p - 1) * (_q - 1)
+            assert _k % 2 == 0
+            if (_p, _q) == (2, 3):
+                assert _k == 2 and not [x for x in range(2, _k) if gcd(x, _k) == 1]
+            else:
+                assert _k >= 4 and gcd(_k - 1, _k) == 1 and 1 < _k - 1 < _k
+print('  phi(pq) is even; phi = 2 only for n = 6; otherwise phi >= 4 and e = phi - 1 is allowed (primes < 60): True')
+# a message sharing a factor with n
+assert 2130 == 30 * 71 and 497 == 7 * 71 and pow(2130, 2940, _n) == 1420
+assert _power_steps(2130, 13, _n, [2130, 142, 1846, 568], [1349, 497], 'encrypt 2130^13 mod 3053') == 497
+assert _power_steps(497, 1357, _n, [497, 2769, 1278, 2982, 1988, 1562, 497, 2769, 1278, 2982, 1988],
+                    [568, 1420, 2982, 852, 2130], 'decrypt 497^1357 mod 3053') == 2130
+assert sum(1 for m in range(_n) if gcd(m, _n) > 1) == 43 + 71 - 1 == 113
+# encryption is a permutation; decryption recovers every message
+assert sorted(pow(m, _e, _n) for m in range(_n)) == list(range(_n))
+assert all(pow(pow(m, _e, _n), _d, _n) == m for m in range(_n))
+print('  encryption with (3053, 13) is a permutation and 1357 decrypts all 3053 messages: True')
+# signature on 1729 and its verification
+assert _power_steps(1729, 1357, _n, [1729, 554, 1616, 1141, 1303, 341, 267, 1070, 25, 625, 2894],
+                    [2131, 1119, 625, 2510, 1477], 'sign 1729^1357 mod 3053') == 1477
+assert _power_steps(1477, 13, _n, [1477, 1687, 573, 1658], [551, 1729], 'verify 1477^13 mod 3053') == 1729
+# guessing the message
+assert _power_steps(2025, 13, _n, [2025, 446, 471, 2025], [1239, 2462], 'encrypt 2025') == 2462
+assert _power_steps(2027, 13, _n, [2027, 2444, 1468, 2659], [1678, 264], 'encrypt 2027') == 264
+
+# Problem 1: p = 13, q = 17, e = 19
+_p, _q, _e1 = 13, 17, 19
+_n1, _k1 = _p * _q, (_p - 1) * (_q - 1)
+assert is_prime(_p) and is_prime(_q) and _n1 == 221 and _k1 == 192 == 2 ** 6 * 3
+assert sum(1 for a in range(1, _n1 + 1) if gcd(a, _n1) == 1) == _k1
+assert sum(1 for m in range(_n1) if gcd(m, _n1) > 1) == 13 + 17 - 1 == 29
+assert 192 == 19 * 10 + 2 and 19 == 2 * 9 + 1 and 2 == 1 * 2 + 0
+_rows = extended_gcd_rows(192, 19)
+print('  Problem 1(c): rows (r, s, t, q) for 192 and 19:', _rows)
+assert [r[:3] for r in _rows] == [(192, 1, 0), (19, 0, 1), (2, 1, -10), (1, -9, 91), (0, 19, -192)]
+assert [r[3] for r in _rows] == [None, 10, 9, 2, None]
+assert all(r == 192 * s + 19 * t for r, s, t, _ in _rows)
+assert 192 * (-9) + 19 * 91 == 1 and 19 * 91 == 1729 and 192 * 9 == 1728 and gcd(19, 192) == 1
+_d1 = 91
+assert [x for x in range(1, _k1) if _e1 * x % _k1 == 1] == [_d1]
+assert _lcm(12, 16) == 48 and 91 % 48 == 43 and 19 * 43 == 817 == 17 * 48 + 1 and 817 == 4 * 192 + 49
+_works = [x for x in range(1, 400) if all(pow(pow(m, _e1, _n1), x, _n1) == m for m in range(_n1))]
+assert _works == [x for x in range(1, 400) if x % 48 == 43]
+print('  Problem 1(d): d = 91; the exponents below 400 that decrypt every message:', _works)
+_o2 = next(j for j in range(1, 13) if pow(2, j, 13) == 1)
+_o3 = next(j for j in range(1, 17) if pow(3, j, 17) == 1)
+assert (_o2, _o3) == (12, 16)
+assert _power_steps(2, 19, _n1, [2, 4, 16, 35, 120], [38, 76], 'Problem 1(e) 2^19 mod 221') == 76
+assert 256 == 221 + 35 and 1225 == 5 * 221 + 120 and 480 == 2 * 221 + 38
+assert 91 == 64 + 16 + 8 + 2 + 1
+assert (5776, 900, 14400, 3600, 4864) == (26 * 221 + 30, 4 * 221 + 16, 65 * 221 + 35, 16 * 221 + 64, 22 * 221 + 2)
+assert _power_steps(76, 91, _n1, [76, 30, 16, 35, 120, 35, 120], [35, 120, 64, 2],
+                    'Problem 1(f) 76^91 mod 221') == 2
+assert 76 == 5 * 13 + 11 == 4 * 17 + 8 and 91 % 12 == 7 and 91 % 16 == 11
+assert (121 % 13, 16 % 13, 132 % 13) == (4, 3, 2) and 132 == 10 * 13 + 2
+assert _power_steps(11, 7, 13, [11, 4, 3], [12, 2], '11^7 mod 13') == 2
+assert (64 % 17, 169 % 17, 256 % 17, 104 % 17) == (13, 16, 1, 2) and 104 == 6 * 17 + 2
+assert _power_steps(8, 11, 17, [8, 13, 16, 1], [13, 2], '8^11 mod 17') == 2
+assert all(pow(m, _e1 * _d1, _n1) == m for m in range(_n1))
+print('  Problem 1: n = 221, k = 192, d = 91, 2 -> 76 -> 2; M^(19*91) = M mod 221 for all 221 messages: True')

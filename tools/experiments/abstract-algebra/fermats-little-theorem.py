@@ -195,3 +195,98 @@ print('  orders of 2 mod 7, 11, 13:', order(2, 7), order(2, 11), order(2, 13),
       '; 1000 mod 3, 10, 12:', 1000 % 3, 1000 % 10, 1000 % 12)
 print('  2^1000 mod 7, 11, 13:', pow(2, 1000, 7), pow(2, 1000, 11), pow(2, 1000, 13))
 print('  562 - 1 =', 561, '=', factor(561), '; gcd(561, 1001) =', gcd(561, 1001))
+
+print('\n== Worked problems (reference pass, Nov 2026)')
+from math import lcm as _lcm
+# Example (where primality is used): 2^6 = 64 = 3*21 + 1 and 20 = 6*3 + 2
+assert 2 ** 6 == 64 == 3 * 21 + 1 and 20 == 6 * 3 + 2 and pow(2, 20, 21) == 4
+print('  2^6 = 64 = 3*21 + 1, so 2^20 = (2^6)^3 * 2^2 = 4 mod 21:', pow(2, 20, 21))
+# a primitive root's powers a, a^2, ..., a^(p-1) are all the nonzero elements
+for _p in [x for x in range(2, 200) if is_prime(x)]:
+    for _a in range(1, _p):
+        if order(_a, _p) == _p - 1:
+            assert sorted(pow(_a, _i, _p) for _i in range(1, _p)) == list(range(1, _p))
+print('  an element of order p - 1 has every nonzero element as a power, primes < 200: True')
+# no positive power of a non-unit (0 or a zero divisor) is 1
+assert all(pow(_a, _k, _n) != 1 for _n in range(2, 61) for _a in range(_n) if gcd(_a, _n) > 1
+           for _k in range(1, _n + 1))
+print('  gcd(a, n) > 1: no power a^k (1 <= k <= n) is 1 mod n, for n <= 60: True')
+# the lemma for nonzero integers of either sign
+assert all(_c % (_m * _k) == 0 for _m in range(-12, 13) for _k in range(-12, 13)
+           if _m and _k and gcd(_m, _k) == 1 for _c in range(-300, 301) if _c % _m == 0 and _c % _k == 0)
+print('  m | c, k | c, gcd(m, k) = 1 imply mk | c, for nonzero |m|, |k| <= 12, |c| <= 300: True')
+assert all(((_a - _b) % (_m * _k) == 0) == ((_a - _b) % _m == 0 and (_a - _b) % _k == 0)
+           for _m in range(1, 13) for _k in range(1, 13) if gcd(_m, _k) == 1
+           for _a in range(-40, 41) for _b in range(0, 30))
+print('  a = b mod mk iff a = b mod m and mod k, for relatively prime m, k <= 12: True')
+# corollary: distinct primes each dividing c
+_ps = [2, 3, 5, 7, 11, 13]
+for _i in range(len(_ps)):
+    for _j in range(_i + 1, len(_ps)):
+        for _l in range(_j + 1, len(_ps)):
+            _t = (_ps[_i], _ps[_j], _ps[_l])
+            assert gcd(_t[0] * _t[1], _t[2]) == 1
+            assert all(_c % prod(_t) == 0 for _c in range(0, 5000) if all(_c % _q == 0 for _q in _t))
+print('  three distinct primes dividing c: their product divides c (primes <= 13, c < 5000): True')
+# the exponent lcm(p - 1, q - 1) modulo pq
+_small = [x for x in range(2, 40) if is_prime(x)]
+assert all(pow(_a, _lcm(_p - 1, _q - 1), _p * _q) == 1 for _p in _small for _q in _small if _p < _q
+           for _a in range(1, _p * _q) if gcd(_a, _p * _q) == 1)
+print('  a^lcm(p-1, q-1) = 1 mod pq for every unit, distinct primes p, q < 40: True')
+# powers of 3 modulo 1001
+assert (order(3, 7), order(3, 11), order(3, 13)) == (6, 5, 3)
+assert all((pow(3, _m, 1001) == 1) == (_m % 30 == 0) for _m in range(1, 2000))
+assert all((_m % 6 == 0 and _m % 5 == 0 and _m % 3 == 0) == (_m % 30 == 0) for _m in range(0, 2000))
+print('  orders of 3 mod 7, 11, 13:', order(3, 7), order(3, 11), order(3, 13), '; 3^m = 1 mod 1001 iff 30 | m (m < 2000): True')
+# which prime factors of 1001 divide 2^1000 - 1
+assert [q for q in (7, 11, 13) if pow(2, 1000, q) == 1] == [11] and gcd(562 - 1, 1001) == 11
+# a base sharing a factor with a Carmichael number fails the test, and its gcd is a proper factor
+for _n in (561, 1729):
+    assert all(pow(_a, _n - 1, _n) != 1 and 1 < gcd(_a, _n) < _n for _a in range(1, _n) if gcd(_a, _n) > 1)
+print('  561, 1729: every base sharing a factor fails the Fermat test and gives a proper factor by gcd: True')
+# Korselt's condition never holds for a product of two distinct primes
+_pr = [x for x in range(2, 300) if is_prime(x)]
+for _p in _pr:
+    for _q in _pr:
+        if _p < _q:
+            assert _p * _q - 1 == _p * (_q - 1) + (_p - 1) and 0 < _p - 1 < _q - 1
+            assert (_p * _q - 1) % (_q - 1) == _p - 1 != 0
+print('  n = pq, p < q < 300: (n - 1) mod (q - 1) = p - 1, never 0: True')
+# strong test: a first 1 not preceded by -1 is preceded by a square root of 1 other than +-1
+for _n in range(9, 2000, 2):
+    if is_prime(_n):
+        continue
+    _s, _t = 0, _n - 1
+    while _t % 2 == 0:
+        _s, _t = _s + 1, _t // 2
+    for _a in range(1, _n):
+        _seq = [pow(_a, _t * 2 ** _j, _n) for _j in range(_s + 1)]
+        if 1 in _seq[1:] and _seq[0] != 1:
+            _x = _seq[_seq.index(1) - 1]
+            assert _x * _x % _n == 1 and _x != 1
+            if _x != _n - 1:
+                assert 1 < gcd(_x - 1, _n) < _n
+print('  odd composites < 2000: the term before a first 1 is a square root of 1; if not -1, gcd(x - 1, n) is a proper factor: True')
+
+# Problem 1: Fermat's theorem for p = 17, a = 3, by hand
+assert 9 * 9 == 81 == 4 * 17 + 13 and 13 * 13 == 169 == 9 * 17 + 16 and 16 * 16 == 256 == 15 * 17 + 1
+assert [pow(3, _e, 17) for _e in (2, 4, 8, 16)] == [9, 13, 16, 1]
+assert order(3, 17) == 16 and pow(3, 17, 17) == 3 and pow(34, 16, 17) == 0 and pow(34, 17, 17) == 34 % 17 == 0
+print('  Problem 1: 3^2, 3^4, 3^8, 3^16 mod 17 =', [pow(3, _e, 17) for _e in (2, 4, 8, 16)],
+      '; order of 3 mod 17 =', order(3, 17), '; 3^17 mod 17 =', pow(3, 17, 17), '; 34^16 mod 17 =', pow(34, 16, 17))
+
+# Problem 2: x -> ux is a bijection of R \ {0} for a unit u, in Z_n and in Z_m x Z_k
+for _n in range(1, 41):
+    _units = [_u for _u in range(_n) if any(_u * _v % _n == 1 % _n for _v in range(_n))]
+    _nonzero = list(range(1, _n))
+    for _u in _units:
+        assert sorted(_u * _x % _n for _x in _nonzero) == _nonzero
+for _m in range(2, 8):
+    for _k in range(2, 8):
+        _R = [(_x, _y) for _x in range(_m) for _y in range(_k)]
+        _nz = sorted(_r for _r in _R if _r != (0, 0))
+        for _u in _R:
+            if gcd(_u[0], _m) == 1 and gcd(_u[1], _k) == 1:
+                assert sorted((_u[0] * _x % _m, _u[1] * _y % _k) for _x, _y in _nz) == _nz
+print('  Problem 2: multiplication by a unit permutes the nonzero elements of Z_n (n <= 40, with Z_1 the zero ring)')
+print('             and of Z_m x Z_k (m, k < 8): True; a non-unit can fail: 3 * 7 mod 21 =', 3 * 7 % 21)
