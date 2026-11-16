@@ -123,3 +123,44 @@ prod_q = mul(QQ, P(QQ, [2, -1]), P(QQ, inv))
 print('  over Q, (2 - x)(1/2 + x/4 + ... + x^7/256) =', fmt(prod_q))
 # A polynomial of degree 3 cannot vanish on all five elements of Z_5.
 print('  x^3 - x over Z_5, values at 0..4:', [ev(K5, P(K5, [0, -1, 0, 1]), a) for a in range(5)])
+
+print('\n== Worked problems (reference pass, Nov 2026)')
+# Problem 1: 1 + 2x is a unit of Z_4[x] and of Z_8[x].
+K4, K8 = Zmod(4), Zmod(8)
+f4, f8 = P(K4, [1, 2]), P(K8, [1, 2])
+assert mul(K4, f4, f4) == (1,)
+print('  Z_4[x]: (1 + 2x)(1 + 2x) =', fmt(mul(K4, f4, f4)))
+lin4 = [c for c in product(range(4), repeat=2) if mul(K4, f4, P(K4, c)) == (1,)]
+assert lin4 == [(1, 2)]
+print('  Z_4[x]: inverses a + bx found by search:', [fmt(P(K4, c)) for c in lin4])
+lin8 = [c for c in product(range(8), repeat=2) if mul(K8, f8, P(K8, c)) == (1,)]
+assert lin8 == [] and 2 * 6 % 8 == 4
+print('  Z_8[x]: inverses a + bx found by search:', lin8, ' (2b = 12 = 4, not 0)')
+quad8 = [c for c in product(range(8), repeat=3) if mul(K8, f8, P(K8, c)) == (1,)]
+assert quad8 == [(1, 6, 4)]
+print('  Z_8[x]: inverses a + bx + cx^2 found by search:', [fmt(P(K8, c)) for c in quad8])
+assert mul(ZZ, P(ZZ, [1, 2]), P(ZZ, [1, 6, 4])) == (1, 8, 16, 8)
+print('  over Z: (1 + 2x)(1 + 6x + 4x^2) =', fmt(mul(ZZ, P(ZZ, [1, 2]), P(ZZ, [1, 6, 4]))), ' (every coefficient but the first is 0 in Z_8)')
+# uniqueness of the inverse among all polynomials of degree <= 4 in Z_4[x] and degree <= 3 in Z_8[x]
+assert [c for c in product(range(4), repeat=5) if mul(K4, f4, P(K4, c)) == (1,)] == [(1, 2, 0, 0, 0)]
+assert [c for c in product(range(8), repeat=4) if mul(K8, f8, P(K8, c)) == (1,)] == [(1, 6, 4, 0)]
+print('  the inverse is the only one of degree <= 4 in Z_4[x] and of degree <= 3 in Z_8[x]: True')
+assert 2 * 2 % 4 == 0 and 2 * 4 % 8 == 0
+# The pattern: in Z_{2^n}[x] the inverse of 1 + 2x is the sum of (-2x)^k for k < n, of degree n - 1.
+for n in range(1, 11):
+    Kn = Zmod(2 ** n)
+    g = P(Kn, [(-2) ** k for k in range(n)])
+    assert mul(Kn, P(Kn, [1, 2]), g) == (1,) and deg(g) == n - 1
+    if n <= 5:
+        print(f'  Z_{2 ** n}[x]: inverse of 1 + 2x is {fmt(g)}')
+# over Z the telescoping product is 1 - (-2x)^n
+for n in range(1, 11):
+    assert mul(ZZ, P(ZZ, [1, 2]), P(ZZ, [(-2) ** k for k in range(n)])) == P(ZZ, [1] + [0] * (n - 1) + [-(-2) ** n])
+print('  (1 + 2x) * sum_{k<n} (-2x)^k = 1 - (-2x)^n over Z, and = 1 in Z_{2^n}[x], inverse of degree n - 1, for n = 1..10: True')
+# Steps written out in the reference pass: 5c = 0 only for c = 0 in Z_12; x^k and a x^k as sequences.
+assert all(5 * c % 12 for c in range(1, 12))
+xk = P(ZZ, [1])
+for k in range(1, 8):
+    xk = mul(ZZ, x, xk)
+    assert xk == tuple([0] * k + [1]) and mul(ZZ, P(ZZ, [7]), xk) == tuple([0] * k + [7])
+print('  x^k is (0, ..., 0, 1) and 7x^k is (0, ..., 0, 7) with the entry in position k, for k = 1..7: True')
