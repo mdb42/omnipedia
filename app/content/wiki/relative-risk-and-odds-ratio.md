@@ -189,7 +189,7 @@ $$\operatorname{Var}\big(g(\hat\theta)\big) \approx g'(\theta)^2 \operatorname{V
 
 This is the **delta method**, already used for the log of a rate ratio in [[rates-in-public-health|Rates in Public Health]]. The expansion is a heuristic. The precise result is a statement about limiting distributions.
 
-*Theorem (delta method).* Let $Y_1, Y_2, \ldots$ be random variables and $\theta$ and $\sigma > 0$ numbers such that $\sqrt{n}\,(Y_n - \theta)$ converges in distribution to the normal distribution with mean 0 and variance $\sigma^2$. Let $g$ be a function that is defined at every value the $Y_n$ can take and differentiable at $\theta$, with $g'(\theta) \ne 0$. Then $\sqrt{n}\,\big(g(Y_n) - g(\theta)\big)$ converges in distribution to the normal distribution with mean 0 and variance $g'(\theta)^2\sigma^2$.
+*Theorem.* Let $Y_1, Y_2, \ldots$ be random variables and $\theta$ and $\sigma > 0$ numbers such that $\sqrt{n}\,(Y_n - \theta)$ converges in distribution to the normal distribution with mean 0 and variance $\sigma^2$. Let $g$ be a function that is defined at every value the $Y_n$ can take and differentiable at $\theta$, with $g'(\theta) \ne 0$. Then $\sqrt{n}\,\big(g(Y_n) - g(\theta)\big)$ converges in distribution to the normal distribution with mean 0 and variance $g'(\theta)^2\sigma^2$.
 
 Convergence in distribution means that the probability of every interval approaches the normal probability of that interval as $n$ grows. The theorem is cited here, not proved: it is Theorem 5.5.24 of Casella and Berger (2002), and van der Vaart (1998, Theorem 3.1) gives a version for functions of several variables. Its proof makes the Taylor step exact with a remainder term and shows, with Slutsky's theorem (Casella and Berger, 2002, Theorem 5.5.17), that the remainder does not affect the limit. Both tools rest on the theory of convergence in distribution, which lies beyond this unit, whose rules concern events. The hypothesis is supplied by the [[central-limit-theorem|central limit theorem]]: for a sample proportion $\hat{p} = x/n$ from $n$ independent trials with $0 < p < 1$, $\sqrt{n}\,(\hat{p} - p)$ converges in distribution to the normal distribution with variance $\sigma^2 = p(1 - p)$.
 
@@ -215,7 +215,7 @@ Estimating $p$ by $x/n$ gives $n/[x(n - x)]$, and since $1/x + 1/(n - x) = (n - 
 
 ### The Katz interval for the relative risk
 
-The two groups are independent samples, so $\ln \hat{p}_1$ and $\ln \hat{p}_2$ are independent, and each is approximately normal by the delta method. A difference of independent normal variables is normal, with variance the sum of the two variances: [[sampling-distribution-of-the-mean|The Sampling Distribution of the Mean]] cites the proof for sums, and [[binomial-distribution|The Binomial Distribution]] proves that the variances add. So $\ln \widehat{\text{RR}} = \ln \hat{p}_1 - \ln \hat{p}_2$ is approximately normal with mean $\ln \text{RR}$ and variance the sum of the two variances. Take $x = a$, $n = a + b$ in the exposed group and $x = c$, $n = c + d$ in the unexposed:
+The two groups are independent samples, so $\ln \hat{p}_1$ and $\ln \hat{p}_2$ are independent, and each is approximately normal by the theorem above. A difference of independent normal variables is normal, with variance the sum of the two variances: [[sampling-distribution-of-the-mean|The Sampling Distribution of the Mean]] cites the proof for sums, and [[binomial-distribution|The Binomial Distribution]] proves that the variances add. So $\ln \widehat{\text{RR}} = \ln \hat{p}_1 - \ln \hat{p}_2$ is approximately normal with mean $\ln \text{RR}$ and variance the sum of the two variances. Take $x = a$, $n = a + b$ in the exposed group and $x = c$, $n = c + d$ in the unexposed:
 
 $$\operatorname{SE}(\ln \widehat{\text{RR}}) = \sqrt{\frac{1}{a} - \frac{1}{a + b} + \frac{1}{c} - \frac{1}{c + d}}.$$
 
@@ -518,7 +518,7 @@ scipy's default `kind='conditional'` returns the conditional maximum likelihood 
 ## References
 
 - Breslow, N. E., and Day, N. E. (1980). *Statistical Methods in Cancer Research, Volume I: The Analysis of Case-Control Studies*, §1.1, §2.8 (Estimation of the relative risk from case-control studies), §4.3 (logit limits) and §4.4 (the Mantel–Haenszel estimate and test). IARC Scientific Publications No. 32. International Agency for Research on Cancer.
-- Casella, G., and Berger, R. L. (2002). *Statistical Inference* (2nd ed.). Duxbury. Theorem 5.5.17 (Slutsky's theorem) and Theorem 5.5.24 (the delta method).
+- Casella, G., and Berger, R. L. (2002). *Statistical Inference* (2nd ed.). Duxbury. Theorem 5.5.17 (Slutsky's theorem) and Theorem 5.5.24 (the limiting distribution of a differentiable function of an estimator).
 - Centers for Disease Control and Prevention (2006). *Principles of Epidemiology in Public Health Practice: An Introduction to Applied Epidemiology and Biostatistics* (3rd ed., updated 2011), Lesson 3, Section 5: Measures of Association. SS1978. Office of Workforce and Career Development, CDC. https://archive.cdc.gov/www_cdc_gov/csels/dsepd/ss1978/lesson3/section5.html
 - Cornfield, J. (1951). A method of estimating comparative rates from clinical data: Applications to cancer of the lung, breast, and cervix. *Journal of the National Cancer Institute*, 11(6), 1269–1275.
 - Doll, R., and Hill, A. B. (1952). A study of the aetiology of carcinoma of the lung. *British Medical Journal*, 2(4797), 1271–1286.
@@ -530,5 +530,5 @@ scipy's default `kind='conditional'` returns the conditional maximum likelihood 
 - Robins, J., Breslow, N., and Greenland, S. (1986). Estimators of the Mantel–Haenszel variance consistent in both sparse data and large-strata limiting models. *Biometrics*, 42(2), 311–323.
 - SciPy documentation. `scipy.stats.contingency.relative_risk` and `scipy.stats.contingency.odds_ratio`. https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.contingency.odds_ratio.html
 - statsmodels documentation. `statsmodels.stats.contingency_tables.StratifiedTable`. https://www.statsmodels.org/stable/generated/statsmodels.stats.contingency_tables.StratifiedTable.html
-- van der Vaart, A. W. (1998). *Asymptotic Statistics*. Cambridge University Press. Theorem 3.1 (the delta method for functions of several variables).
+- van der Vaart, A. W. (1998). *Asymptotic Statistics*. Cambridge University Press. Theorem 3.1 (the same result for functions of several variables).
 - Woolf, B. (1955). On estimating the relation between blood group and disease. *Annals of Human Genetics*, 19(4), 251–253.
