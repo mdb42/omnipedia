@@ -226,7 +226,7 @@ The two departures act in opposite directions:
 - Unequal probabilities among independent trials, fixed in advance, make counts less variable than the binomial.
 - Probabilities that vary at random between clusters, and are shared within them, make counts more variable.
 
-The second is far more common in practice and far more dangerous. A method that assumes binomial variance then understates its standard errors. Survey analyses such as those of NHANES use the design variables for this reason. Studies that randomize clinics or communities rather than people plan their sample size with the design effect. The Poisson distribution has an exact counterpart, overdispersion, treated in [[poisson-distribution|The Poisson Distribution]].
+The second is far more common in practice and far more dangerous. A method that assumes binomial variance then understates its standard errors. Survey analyses such as those of NHANES use the design variables for this reason. Studies that randomize clinics or communities rather than people plan their sample size with the design effect. The Poisson distribution has an exact counterpart, overdispersion, treated in [[overdispersion-in-count-data|Overdispersion in Count Data]].
 
 **Example (a common misstatement).** "A count of yes-or-no outcomes among $n$ observations is binomial." The precise statement adds the two conditions the sentence leaves out: the outcomes must be independent and share one probability. Without them only the mean survives. The three readings have mean $3p = 1.0677$, exactly as a binomial would, and a variance 2.670 times the binomial's. Dependence leaves the mean $np$ unchanged and changes everything else about the distribution.
 

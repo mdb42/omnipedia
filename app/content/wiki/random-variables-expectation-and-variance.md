@@ -150,7 +150,7 @@ $$\operatorname{Var}(X) = E\big[\operatorname{Var}(X \mid P)\big] + \Big\{E\big[
 
 since the expression in braces is the variance of the random variable $E[X \mid P]$. $\square$
 
-[[binomial-distribution|The Binomial Distribution]] applies both laws to a count drawn from one survey location, where they give the design effect of sampling in clusters.
+[[binomial-distribution|The Binomial Distribution]] applies both laws to a count drawn from one survey location, where they give the design effect of sampling in clusters. [[overdispersion-in-count-data|Overdispersion in Count Data]] applies the law of total variance to a Poisson count whose rate varies.
 
 ## Summary
 
