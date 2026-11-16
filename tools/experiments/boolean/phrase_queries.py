@@ -210,11 +210,19 @@ if __name__ == '__main__':
     assert hits == {1: [1], 2: [], 3: []}
     assert [d for d in DOCS if all(w in POS[d] for w in six)] == [1]
     assert {d: phrase(['to', 'be'], POS[d]) for d in DOCS} == {1: [1, 5], 2: [4], 3: []}
-    for d, text in DOCS.items():                       # phrase() against a scan of the text
+    # phrase() against a scan of the text, in both directions: for every sequence of one to three
+    # words of the collection's vocabulary (occurring or not), the starts found equal the starts scanned
+    vocab = sorted({w for text in DOCS.values() for w in text.split()})
+    tried = found = 0
+    for d, text in DOCS.items():
         toks = text.split()
         for n in (1, 2, 3):
-            for i in range(len(toks) - n + 1):
-                assert i + 1 in phrase(toks[i:i + n], POS[d])
+            for words in product(vocab, repeat=n):
+                scan = [i + 1 for i in range(len(toks) - n + 1) if tuple(toks[i:i + n]) == words]
+                assert phrase(list(words), POS[d]) == scan
+                tried += 1
+                found += bool(scan)
+    print(f'  phrase() equals a scan of the text on {tried:,} phrase-document pairs ({found} with an occurrence)')
 
     # to /k be for k = 1, 2, 3: all pairs, and the documents returned
     for k in (1, 2, 3):

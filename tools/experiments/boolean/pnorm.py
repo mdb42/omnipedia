@@ -53,6 +53,14 @@ if __name__ == '__main__':
     assert all(w.startswith('employ') for w in words) and 'employment'[6] == 'm'
     forms = ['explain', 'explains', 'explained', 'explaining', 'explanation']
     assert [w for w in forms if w.startswith('explain')] == forms[:4]
+    # C against E under t1 AND t2: C is above E at p = 2 and below it from about p = 2.4
+    lo, hi = 2.0, 3.0
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if p_and(DOCS['C'], mid) > p_and(DOCS['E'], mid) else (lo, mid)
+    print(f'  C falls below E at p = {lo:.2f}')
+    assert round(lo, 2) == 2.44 and p_and(DOCS['C'], 2) > p_and(DOCS['E'], 2)
+    assert all(p_and(DOCS['C'], p) < p_and(DOCS['E'], p) for p in (2.5, 3, 5, 10, 50))
 
     print('\n== Worked problems')
     # Problem 2: the five documents under t1 OR t2.

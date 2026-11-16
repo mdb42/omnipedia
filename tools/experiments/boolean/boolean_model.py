@@ -50,7 +50,7 @@ q1 = b & c & (FULL & ~cal)
 show('(Brutus AND Caesar) AND NOT Calp.', q1)
 print('  ->', plays(q1))
 
-print('\n== Q2: (Brutus OR Caesar) AND NOT Calpurnia (the opening query with its first AND changed to OR)')
+print('\n== Q2: (Brutus OR Caesar) AND NOT Calpurnia (IIR section 1.3)')
 show('Brutus OR Caesar', b | c)
 q2 = (b | c) & (FULL & ~cal)
 show('... AND NOT Calpurnia', q2)
@@ -96,7 +96,7 @@ for n in range(1, 7):
 print('\n== Every Boolean query on 3 terms is a union of the 8 regions: 2^8 =', 2 ** 8, 'distinct queries')
 
 print('\n== Reference pass (Nov 2026)')
-# The second worked query is the article's own variation on the opening query.
+# The second worked query is the course text's own example of a more complex query (IIR section 1.3).
 assert bits(q1) == '100100' and bits(q2) == '100111' and bits(q3) == '000011'
 assert bits(b | c | cal) == '110111' and len(plays(b & c & cal)) == 1
 
@@ -106,7 +106,8 @@ for label, q in (('Q1', q1), ('Q2', q2), ('Q3', q3)):
     show(f'{label} AND worser', q & w)
 assert [bits(q & w) for q in (q1, q2, q3)] == ['100100', '100110', '000010']
 assert plays(q2 & w) == ['Antony and Cleopatra', 'Hamlet', 'Othello'] and plays(q3 & w) == ['Othello']
-# Sizes: a bit vector of N bits against a list of 32-bit docIDs.
+# Sizes: a bit vector of N bits against a list of 32-bit docIDs. (Arithmetic checks of the page's
+# figures, as is the Roaring line below; they are not outputs of any computation above.)
 N_DOCS = 1_000_000
 assert N_DOCS // 8 == 125_000 and 50_000 * 4 == 200_000 and N_DOCS // 32 == 31_250
 # Roaring containers: 4,096 sixteen-bit values take as many bits as a 2^16-bit bitmap.

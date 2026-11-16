@@ -129,7 +129,18 @@ if __name__ == '__main__':
     assert (c, k, f, c + k) == (8, 48, 44, 56)
     o, c, k, f = intersect_with_skips(long, short, 4, None)
     assert c + k == 31
-    assert 32 * 128 == 4096                     # Lucene 10.0: level 1 skip data every 32 blocks of 128
+    # "Best spacing" in the article's table is the best of the spacings swept (the figure's grid).
+    best = {x: min(row, key=lambda s: row[s][1]) for x, row in res.items()}
+    assert best == {1: 100, 10: 32, 100: 11} and len(grid) == 40
+    assert [round(res[x][best[x]][1]) for x in (1, 10, 100)] == [92, 613, 2202]
+    # spacings outside the sweep can do slightly better: the minima are shallow
+    assert (round(near[1][110][1]), round(near[1][100][1])) == (87, 92)
+    assert (round(near[10][30][1]), round(near[10][32][1])) == (610, 613)
+    wide = [round(v[1]) for s, v in near[1].items() if 63 <= s <= 110]
+    assert len(wide) == 6 and min(wide) == 87 and max(wide) == 96
+    # a start at offset r from the skip position before it: back r, forward (s - r) mod s; both average (s - 1)/2
+    for s in (4, 7, 100):
+        assert sum(range(s)) / s == (s - 1) / 2 == sum((s - r) % s for r in range(s)) / s
 
     print('\n== Worked problems')
     # Problem 2: Exercise 2.6 of the course text.

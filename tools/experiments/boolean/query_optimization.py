@@ -91,7 +91,7 @@ if __name__ == '__main__':
         print(f'    after ({c[0]} OR {c[1]}): {len(cur)}')
     print('\n== Reference pass (Nov 2026)')
     from postings_intersection import merge_and
-    # bounds table of the article, pinned
+    # bounds table of the article (arithmetic checks of the page's figures, not experiment outputs)
     assert (100_000 + 500_000) + (100_000 + 1_000) == 701_000 and (1_000 + 100_000) + (1_000 + 500_000) == 602_000
     assert round(100_000 * math.log2(500_000) + 1_000 * math.log2(100_000), -4) == 1_910_000
     assert round(1_000 * math.log2(100_000) + 1_000 * math.log2(500_000), -2) == 35_500

@@ -68,7 +68,7 @@ The demo below steps through the same merge. Each press of Step performs one com
 
 ### Cost
 
-Eight comparisons for twelve postings: how does the count grow with longer lists? No faster than the lists themselves: a merge of lists of lengths $x$ and $y$ makes at least $\min(x, y)$ and at most $x + y - 1$ comparisons.
+Eight comparisons for twelve postings: how does the count grow with longer lists? No faster than the lists themselves: a merge of lists of lengths $x$ and $y$ makes at least $\min(x, y)$ and at most $x + y - 1$ comparisons. Here, and throughout the article, a comparison is one three-way comparison of the two docIDs under the pointers (smaller, equal or larger), one pass through the loop. The Python performs it as up to two tests.
 
 *The upper bound.* Every comparison advances at least one pointer by one entry. A comparison is made only while both pointers are inside their lists, so before the last comparison the first pointer has advanced at most $x - 1$ times and the second at most $y - 1$ times. At most $(x - 1) + (y - 1)$ comparisons therefore come before the last one, and the total is at most $x + y - 1$.
 
@@ -78,7 +78,7 @@ The merge therefore takes $O(x + y)$ time, which is how the course text states t
 
 This bound is a main reason postings are kept sorted. Intersecting unsorted lists would require sorting them first or building a hash table of one list. Neither approach suits lists stored on disk and read sequentially.
 
-**Example (the two bounds for lengths 4 and 8).** A merge of a list of 4 postings with a list of 8, the lengths of *Calpurnia* and *Brutus*, needs at least 4 comparisons and at most $4 + 8 - 1 = 11$. It needs 4 when the four short-list docIDs are all smaller than every docID in the long list, as with `1, 2, 3, 4` against `5, 6, ..., 12`: four comparisons use up the short list. It needs 11 when the lists interleave to the very end, as with `2, 4, 6, 15` against `1, 3, 5, 7, 8, 9, 10, 16`: no two docIDs are equal, so each comparison advances exactly one pointer, and the loop ends at the eleventh comparison, after 7 advances of the long list and 4 of the short one. The actual pair took 8. The script confirms that both bounds are attained for every pair of small lengths.
+**Example (the two bounds for lengths 4 and 8).** A merge of a list of 4 postings with a list of 8, the lengths of *Calpurnia* and *Brutus*, needs at least 4 comparisons and at most $4 + 8 - 1 = 11$. It needs 4 when the four short-list docIDs are all smaller than every docID in the long list, as with `1, 2, 3, 4` against `5, 6, ..., 12`: four comparisons use up the short list. It needs 11 when the lists interleave to the very end, as with `2, 4, 6, 15` against `1, 3, 5, 7, 8, 9, 10, 16`: no two docIDs are equal, so each comparison advances exactly one pointer, and the loop ends at the eleventh comparison, after 7 advances of the long list and 4 of the short one. The actual pair took 8. The script confirms that both bounds are attained for every pair of lengths up to 5, by merging every pair of lists of up to five docIDs drawn from 1 to 10.
 
 The result of an intersection is never longer than the shorter input. That property is what makes the order of operations matter in multi-term queries, the subject of [[boolean-query-optimization|optimizing Boolean queries]].
 
@@ -130,7 +130,7 @@ What about a query of more than two terms? A query `A AND B AND C` is evaluated 
 
 The order of the pairwise steps is free, since intersection is associative and commutative. The course text's rule is to process the terms in order of increasing document frequency, that is, shortest list first (Manning, Raghavan, and Schütze, 2008, §1.3, Figure 1.7). Its reason is a guarantee about sizes. An intersection is never longer than its shorter input, so once the shortest list has taken part, every intermediate result is at most as long as that list.
 
-The text presents the rule as a heuristic that is likely, not certain, to do the least total work. It states costs as upper bounds: $O(x + y)$ operations for two lists, and time linear in the number of documents $N$ for query processing as a whole. It gives no lower bound on the number of comparisons in terms of $x$ and $y$. One is proved below, under "How few comparisons can any method use?".
+The text presents the rule as a heuristic, a point taken up in [[boolean-query-optimization|optimizing Boolean queries]]. It states the cost of a two-list merge as an upper bound, $O(x + y)$ operations, and the complexity of querying as a whole as $\Theta(N)$ in the number of documents. It gives no lower bound on the number of comparisons in terms of $x$ and $y$. One is proved below, under "How few comparisons can any method use?".
 
 The textbook's own three-term example is `Brutus AND Caesar AND Calpurnia`. Its figure shows the first eight postings of *Caesar*, and we take them as the whole list:
 
@@ -188,7 +188,7 @@ The merge examines every posting of both lists in the worst case. That is wastef
 
 ### Binary search
 
-The alternative is to search instead of scan. For each posting of the short list, search for its docID in the long list. A binary search halves the range it is looking in with every probe. Over a range of $n$ entries it makes $\lfloor \log_2 n \rfloor$ or $\lfloor \log_2 n \rfloor + 1$ probes, as the script confirms for every $n$ up to 69. Each search covers at most the whole list, so the intersection makes at most $x(\log_2 y + 1)$ comparisons, which is $O(x \log y)$. For $x = 4$ and $y = 1{,}000{,}000$, that is about 80 comparisons instead of up to a million. Each search can begin where the previous one ended, since the short list is sorted too, which trims the range a little.
+The alternative is to search instead of scan. For each posting of the short list, search for its docID in the long list. A binary search halves the range it is looking in with every probe. Over a range of $n$ entries it makes $\lfloor \log_2 n \rfloor$ or $\lfloor \log_2 n \rfloor + 1$ probes, as the script confirms for every $n$ up to 69. Each search covers at most the whole list, so the intersection makes at most $x(\log_2 y + 1)$ probes of the long list, which is $O(x \log y)$. A probe is a docID comparison, and each search ends with one more, the test of whether the entry it found equals its target. For $x = 4$ and $y = 1{,}000{,}000$, that is about 80 comparisons instead of up to a million. Each search can begin where the previous one ended, since the short list is sorted too, which trims the range a little.
 
 ### Galloping search
 
@@ -206,7 +206,7 @@ The whole intersection therefore makes at most
 
 $$2x \log_2\!\left(1 + \frac{y}{x}\right) + 2x$$
 
-comparisons, whatever the lists contain. Equality in Jensen's inequality needs all the $\delta_i$ equal, so the worst case is the one where the short list's docIDs are spread evenly through the long list, $y/x$ entries apart. For $y$ much larger than $x$ the bound is close to
+probes of the long list, whatever the lists contain. With the equality test that ends each search, at most $x$ of them, the bound on all docID comparisons is $2x \log_2(1 + y/x) + 3x$. Jensen's inequality is tight when all the $\delta_i$ are equal, so the bound is approached when the short list's docIDs are spread evenly through the long list, about $y/x$ entries apart. For $y$ much larger than $x$ the bound on probes is close to
 
 $$2x \log_2 \frac{y}{x}.$$
 
@@ -222,15 +222,15 @@ On the small example, searching for each *Calpurnia* docID in *Brutus*:
 | 101 | 174, 173 | 173 | no |
 | total | 11 | 9 | |
 
-The binary search for 2 probes 31, 4 and 2, and then 1 as well. The search used here looks for the first docID at least as large as the target, and it keeps halving its range until the range is empty, so it does not stop early when a probe happens to equal the target. The galloping search for 31 starts at 4, where the search for 2 left off.
+The totals count probes of the long list. One equality test per target adds 4 to each, for 15 and 13 docID comparisons. The binary search for 2 probes 31, 4 and 2, and then 1 as well. The search used here looks for the first docID at least as large as the target, and it keeps halving its range until the range is empty, so it does not stop early when a probe happens to equal the target. The galloping search for 31 starts at 4, where the search for 2 left off.
 
 Both use more comparisons than the 8 of the merge. With lists of similar length there is nothing to skip, and searching only adds overhead. Searching pays off when the length ratio is large, and the experiment below finds how large.
 
 ### Measuring the three methods
 
-The figure measures where each method wins. A list of $x = 100$ random docIDs is intersected with lists of $y = 100$ to $y = 1{,}000{,}000$ random docIDs, drawn from a collection of ten million. The docID comparisons are counted. Each point is the median of 30 seeded runs, with the interquartile range shaded, though the bands are too narrow to see at most points.
+The figure measures where each method wins. A list of $x = 100$ random docIDs is intersected with lists of $y = 100$ to $y = 1{,}000{,}000$ random docIDs, drawn from a collection of ten million. The counts are docID comparisons: one per step of the merge, and one per probe of the long list for the two searches. The searches also need one test per short-list docID of whether the entry found equals it. Those 100 tests are left out, and they would add 100 to every search count. Each point is the median of 30 seeded runs, with the interquartile range shaded, though the bands are too narrow to see at most points.
 
-{{figure: merge-vs-search.svg | Comparisons to intersect 100 docIDs with a longer list, on log scales. Notice that the merge grows in step with the long list and reaches about a million, while binary and galloping search grow only logarithmically and stay below 3,000. At the left edge, with equal lengths, galloping matches the merge and binary search costs about three times as much.}}
+{{figure: merge-vs-search.svg | Comparisons to intersect 100 docIDs with a longer list (for the two searches, probes of the long list), on log scales. Notice that the merge grows in step with the long list and reaches about a million, while binary and galloping search grow only logarithmically and stay below 3,000. At the left edge, with equal lengths, galloping matches the merge and binary search costs about three times as much.}}
 
 | $y$ | Merge | Binary search | Galloping |
 |---|---|---|---|
@@ -240,15 +240,15 @@ The figure measures where each method wins. A list of $x = 100$ random docIDs is
 | 100,000 | 99,429 | 1,530 | 1,922 |
 | 1,000,000 | 994,616 | 1,860 | 2,588 |
 
-The searches overtake the merge once the long list is a few times the short one. At $y = 300$ the script's medians are 398 for the merge, 718 for binary search and 374 for galloping. In this experiment galloping is therefore ahead of the merge from a ratio of about 3, and binary search from a ratio between 3 and 10. At a ratio of 100 the merge costs about eight times as much as either search.
+The searches overtake the merge once the long list is a few times the short one. At $y = 300$ the script's medians are 398 for the merge, 718 for binary search and 374 for galloping. In this experiment galloping is therefore ahead of the merge from a ratio of about 3, and binary search from a ratio between 3 and 10.
 
 The medians follow the formulas:
 
 - The merge makes close to $x + y$ comparisons. It makes slightly fewer because it stops when the short list runs out, typically within 1 percent of the end of the long one.
-- Binary search makes about $x \log_2 (y/2)$, since on average half of the long list remains to be searched. For $y = 10^{6}$, that is $100 \times \log_2 500{,}000 \approx 1{,}890$. This is a rough estimate, because it takes the logarithm of the average range, not the average of the logarithms. The sharper estimate follows from the same picture. With the targets spread evenly, the search for the target a fraction $u$ of the way through the short list covers about $y(1 - u)$ entries and costs about $\log_2 y + \log_2(1 - u)$. The average of $\log_2(1 - u)$ over $u$ from 0 to 1 is $\int_0^1 \log_2(1 - u)\, du = -1/\ln 2 \approx -1.44$, so the total is about $x \log_2(y / e)$. For $y = 10^{6}$, that is $100 \times \log_2 367{,}879 \approx 1{,}849$, against a measured 1,860.
-- Galloping makes about $2x \log_2(y/x)$, the worst case derived above, because random docIDs are spread nearly evenly. For $y = 10^{6}$, that is $200 \times \log_2 10{,}000 \approx 2{,}660$, and the proved bound $2x\log_2(1 + y/x) + 2x$ is 2,858. All 30 runs stay below the bound.
+- Binary search makes about $x \log_2 (y/e)$ probes, since each search covers only the part of the long list that remains. With the targets spread evenly, the search for the target a fraction $u$ of the way through the short list covers about $y(1 - u)$ entries and costs about $\log_2 y + \log_2(1 - u)$. The average of $\log_2(1 - u)$ over $u$ from 0 to 1 is $\int_0^1 \log_2(1 - u)\, du = -1/\ln 2 \approx -1.44$, so the total is about $x \log_2(y / e)$ probes for searches that each start where the previous one ended, taking a search of $n$ entries to cost about $\log_2 n$ probes. For $y = 10^{6}$, that is $100 \times \log_2 367{,}879 \approx 1{,}849$, against a measured 1,860.
+- Galloping makes about $2x \log_2(y/x)$ probes, close to the bound derived above, because random docIDs are spread nearly evenly. For $y = 10^{6}$, that is $200 \times \log_2 10{,}000 \approx 2{,}660$, and the proved bound on probes, $2x\log_2(1 + y/x) + 2x$, is 2,858. All 30 runs stay below the bound.
 
-Galloping is never far from the better of the other two. It matches the merge when the lists are of similar length. When they are very unequal, it costs at most about 40 percent more than binary search here, because random docIDs are spread evenly. When matches cluster, galloping's short searches make it cheaper than binary search. The script is `tools/experiments/boolean/postings_intersection.py`.
+Galloping is never far from the better of the other two, as the table shows at both ends. When matches cluster, galloping's short searches make it cheaper than binary search. The script is `tools/experiments/boolean/postings_intersection.py`.
 
 ### How few comparisons can any method use?
 
@@ -256,9 +256,9 @@ The measurements compare three methods with each other. They do not say whether 
 
 $$\log_3 \binom{y}{x} \;\ge\; x \log_3 \frac{y}{x}$$
 
-comparisons in the worst case. Here is the idea in one sentence: there are $\binom{y}{x}$ different ways for the short list to sit inside the long one, each with a different answer, and a method that has made only a few comparisons has not seen enough outcomes to tell them all apart.
+comparisons in the worst case. Here is the idea in one sentence: a correct method must have seen each docID of the short list equal to some entry of the long list, and for each of the $\binom{y}{x}$ ways the short list can sit inside the long one, the equalities seen are different, so the decision tree needs that many leaves.
 
-**The formal version.** Count a comparison of two docIDs as one step with three possible outcomes: smaller, equal, larger. A deterministic method is then a decision tree. Each node compares two docIDs, the outcome chooses one of at most three branches, and each leaf reports an answer. If the method never makes more than $c$ comparisons, the tree has at most $3^c$ leaves.
+**The formal version.** Count a comparison of two docIDs as one step with three possible outcomes: smaller, equal, larger. A deterministic method is then a decision tree. Each node compares two docIDs, the outcome chooses one of at most three branches, and each leaf reports an answer (it reports which entries of the short list are in the intersection, since the method knows the docIDs only through comparisons). If the method never makes more than $c$ comparisons, the tree has at most $3^c$ leaves.
 
 Fix the long list as the even docIDs $2, 4, \dots, 2y$, and let the short list be any $x$ of them. There are $\binom{y}{x}$ such inputs. We show that no two of them reach the same leaf, so $3^c \ge \binom{y}{x}$.
 
@@ -270,12 +270,12 @@ Counting the outcomes a method must tell apart is a classical technique. Applied
 
 On the article's numbers:
 
-| Lengths | $\binom{y}{x}$ | $\log_3 \binom{y}{x}$ | $x \log_3 (y/x)$ | Fewest measured |
-|---|---|---|---|---|
-| $x = 4$, $y = 8$ | 70 | 3.87 | 2.52 | 8 (merge, *Calpurnia* and *Brutus*) |
-| $x = 100$, $y = 10^6$ | about $10^{442}$ | 926 | 838 | 1,860 (binary search, median) |
+| Lengths | $\binom{y}{x}$ | $\log_3 \binom{y}{x}$ | $x \log_3 (y/x)$ |
+|---|---|---|---|
+| $x = 4$, $y = 8$ | 70 | 3.87 | 2.52 |
+| $x = 100$, $y = 10^6$ | about $10^{442}$ | 926 | 838 |
 
-For lengths 4 and 8 the bound says at least 4 comparisons, since $\binom{8}{4} = 70 > 3^3$. For $x = 100$ and $y = 10^6$, binary search used about twice the bound and galloping, at 2,588, a little under three times. (The script's counts for the two searches are probes of the long list. They leave out one final test per target, of whether the docID found equals the target, 100 tests in all.) The bound is a worst case over all inputs of those lengths, and the measured lists are random ones, so the comparison is indicative only. What it settles is the shape of the cost. When $x$ is much smaller than $y$, about $x \log(y/x)$ comparisons are necessary, galloping's $2x\log_2(1 + y/x) + 2x$ is within a constant factor of that, and the merge's $x + y$ is not.
+For lengths 4 and 8 the bound says at least 4 comparisons, since $\binom{8}{4} = 70 > 3^3$. For $x = 100$ and $y = 10^6$ the measured medians have to be completed before they are compared with it. (The script's counts for the two searches are probes of the long list. They leave out one final test per target, of whether the docID found equals the target, 100 tests in all.) With the 100 tests, binary search is at 1,960 docID comparisons, 2.1 times the bound, and galloping at 2,688, 2.9 times. The bound is a worst case over all inputs of those lengths, and the measured lists are random ones, so the comparison is indicative only. What it settles is the shape of the cost. When $x$ is much smaller than $y$, about $x \log(y/x)$ comparisons are necessary, galloping's $2x\log_2(1 + y/x) + 3x$ is within a constant factor of that, and the merge's $x + y$ is not.
 
 ### Searching in a real index
 
@@ -287,7 +287,7 @@ Two practical points limit pure search. Postings are usually [[index-compression
 |---|---|---|
 | AND | Linear merge | $O(x + y)$ |
 | AND, one list much shorter | Binary search into the longer list | $O(x \log y)$ |
-| AND, adaptive | Galloping search into the longer list | at most $2x \log_2(1 + y/x) + 2x$ comparisons |
+| AND, adaptive | Galloping search into the longer list | at most $2x \log_2(1 + y/x) + 2x$ probes of the long list, plus one equality test per target: $2x \log_2(1 + y/x) + 3x$ comparisons |
 | AND, any method using comparisons | (lower bound) | at least $\log_3 \binom{y}{x} \ge x \log_3(y/x)$ comparisons in the worst case |
 | AND of several lists | Pairwise, shortest first, or all at once by advance calls | every intermediate result at most the shortest list |
 | OR | Linear merge, output everything | $O(x + y)$ |
@@ -300,7 +300,7 @@ Problems 1, 2 and 3 are Exercises 1.4, 1.11 and 1.5 of the course text (Manning,
 
 **Problem 1.** Let $x$ and $y$ be the lengths of the postings lists of *Brutus* and *Caesar*. Can (a) `Brutus AND NOT Caesar` and (b) `Brutus OR NOT Caesar` still be evaluated in time $O(x + y)$? If not, what can be achieved?
 
-*Solution.* (a) Yes. The difference merge of the section on AND NOT walks both lists once. Each comparison advances at least one pointer, so the loop makes at most $x + y - 1$ comparisons, by the argument given for the intersection, and the copying step at the end touches at most $x$ further postings. The result has at most $x$ postings.
+*Solution.* (a) Yes. The difference merge of the section on AND NOT walks both lists once. Its loop advances the pointers as the intersection's does, so the upper bound proved under "Cost" applies to it unchanged: at most $x + y - 1$ comparisons. The copying step at the end touches at most $x$ further postings, and the result has at most $x$ postings.
 
 (b) No. The result contains every document that lacks *Caesar*. In a collection of $N$ documents that is at least $N - y$ documents, and writing the result down already takes that many steps, however it is computed. What can be achieved is time $O(N)$: walk the docIDs from 1 to $N$ with a pointer in each list, and output a docID unless it is in *Caesar* and not in *Brutus*. With the lists of this article, the documents left out are those in *Caesar* but not in *Brutus*, which are 5, 6, 16, 57 and 132. The result has $N - 5$ documents, whatever $N$ is.
 
@@ -363,17 +363,17 @@ For the complexity, let $L$ be the total length of the postings lists of the que
 
 It is linear in the lists, not in the collection, only as long as every NOT sits directly under an AND, where it becomes a difference. A NOT anywhere else, as in Problem 1(b), needs a complement and costs $O(N)$. Within those limits the work can still be reduced, by choosing the order of the operations ([[boolean-query-optimization|optimizing Boolean queries]]) and by searching or skipping in the long lists instead of scanning them.
 
-**Problem 4.** Take the long list `2, 4, ..., 18` of $y = 9$ docIDs, and short lists of $x = 2$ docIDs. By the lower bound of this article, how many three-way comparisons must an intersection method make in the worst case? How many does the merge make on the short list `16, 18`, and how many does galloping search make?
+**Problem 4.** Take the long list `2, 4, ..., 18` of $y = 9$ docIDs, and short lists of $x = 2$ docIDs. By the lower bound of this article, how many three-way comparisons must an intersection method make in the worst case? How many docID comparisons does the merge make on the short list `16, 18`, and how many does galloping search make?
 
 *Solution.* The bound is $\log_3 \binom{9}{2} = \log_3 36 \approx 3.26$, so at least 4 comparisons, since $3^3 = 27 < 36$.
 
 The merge compares 16 with 2, 4, 6, 8, 10, 12 and 14, advancing the long list each time. It then finds 16 = 16 and 18 = 18. That is 9 comparisons, more than twice the bound.
 
-Galloping search for 16 probes the entries 0, 1, 3 and 7 positions ahead, which hold 2, 4, 8 and 16. The last is not smaller than 16, so the doubling stops after 4 probes. The binary search then covers the three entries between the last two probes, 10, 12 and 14. It probes 12 and then 14, both smaller than 16, and so settles on 16: 6 probes in all, which is $2\lceil \log_2(7 + 1) \rceil$ for a target $\delta = 7$ entries ahead. The search for 18 starts at the next entry, which is 18 itself: 1 probe. Galloping makes 7 comparisons, between the bound of 4 and the merge's 9.
+Galloping search for 16 probes the entries 0, 1, 3 and 7 positions ahead, which hold 2, 4, 8 and 16. The last is not smaller than 16, so the doubling stops after 4 probes. The binary search then covers the three entries between the last two probes, 10, 12 and 14. It probes 12 and then 14, both smaller than 16, and so settles on 16: 6 probes in all, which is $2\lceil \log_2(7 + 1) \rceil$ for a target $\delta = 7$ entries ahead. The search for 18 starts at the next entry, which is 18 itself: 1 probe. Galloping makes 7 probes of the long list. With the test of each found docID against its target, two more, it makes 9 docID comparisons, the same as the merge on this input. A galloping search that used three-way probes and stopped at an equal docID would need only $4 + 1 = 5$: the fourth probe for 16 and the first for 18 land on the targets. The bound of 4 holds under any of these counts.
 
 ## What we have learned
 
-Sorted lists can be intersected in one pass, advancing the pointer at the smaller docID; on *Brutus* and *Calpurnia* that took 8 comparisons. The same walk computes OR and AND NOT, and later extends to positions for [[phrase-queries|phrase queries]], while a complement costs time proportional to the whole collection. Several lists are intersected shortest first, or all at once by advancing each list to a candidate docID. When one list is much shorter, searching beats scanning: fewer than 2,600 comparisons against almost a million, and no method can use fewer than $\log_3 \binom{y}{x}$.
+Sorted lists can be intersected in one pass, advancing the pointer at the smaller docID. The same walk computes OR and AND NOT, and later extends to positions for [[phrase-queries|phrase queries]], while a complement costs time proportional to the whole collection. Several lists are intersected shortest first, or all at once by advancing each list to a candidate docID. When one list is much shorter, searching beats scanning by orders of magnitude, and a counting argument bounds from below what any comparison method can achieve.
 
 But search needs random access, and compressed lists must be decoded in order. The next article, [[skip-pointers|Skip Pointers]], shows how a list that is read in order can still let an intersection jump ahead.
 

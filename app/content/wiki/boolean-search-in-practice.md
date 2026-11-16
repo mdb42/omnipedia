@@ -105,7 +105,7 @@ The parameter $p$ changes rankings, not just scores: as it grows, a document tha
 | D | 0.5 | 0.5 | match | 0.500 | 0.500 | 0.500 | 0.500 |
 | E | 0.3 | 0.2 | match | 0.250 | 0.248 | 0.243 | 0.200 |
 
-Strict Boolean retrieval returns A, B, D, and E as an unordered set and drops C, which lacks $t_2$ entirely. The p-norm ranks all five. At $p = 1$, C ties with D: a perfect match on one term and none on the other averages to the same 0.5 as a half match on both. At $p = 2$, C falls below D, and from $p = 5$ on it falls below E, a weak match on both terms. The parameter thus sets how heavily a missing term is penalized, from not at all ($p = 1$) to completely ($p = \infty$).
+Strict Boolean retrieval returns A, B, D, and E as an unordered set and drops C, which lacks $t_2$ entirely. The p-norm ranks all five. At $p = 1$, C ties with D: a perfect match on one term and none on the other averages to the same 0.5 as a half match on both. At $p = 2$, C falls below D, and from about $p = 2.4$ on (by $p = 5$ in the table) it falls below E, a weak match on both terms. The parameter thus sets how heavily a missing term is penalized, from not at all ($p = 1$) to completely ($p = \infty$).
 
 **Example (equal weights give the same score for every $p$).** Document D, with weight 0.5 on both terms, has an AND score of 0.5 at $p = 50$, as at every other $p$. Both complements are 0.5, so the mean inside the AND formula is $0.5^p$, its $p$-th root is 0.5 for every $p$, and the score is $1 - 0.5 = 0.5$. In general, if every weight equals $w$, the mean of the $p$-th powers of the complements is $(1 - w)^p$, its $p$-th root is $1 - w$, and the AND score is $w$. The OR score is $(w^p)^{1/p} = w$ as well. That is why D lies on every curve in the figure below.
 
@@ -194,7 +194,7 @@ C contains $t_1$ fully and lacks $t_2$. When the query says $t_1$ matters twice 
 
 **Problem 4.** A collection has five documents, with the postings `paper` → {1, 2}, `date` → {2, 3} and `book` → {3, 4}. Which documents does a clause-based query return, and which optional clauses does each returned document match, for (a) filter `date`, optional `paper`, optional `book`; (b) the same with prohibited `book` instead of optional; (c) optional `paper` and optional `book` only?
 
-*Solution.* (a) Documents 2 and 3. The filter clause decides the set: the documents of `date`. The optional clauses do not restrict it, because the query has a clause that must match. Document 2 matches the optional `paper` and document 3 the optional `book`, so each has one optional match to score, and the filter adds nothing to either score.
+*Solution.* (a) Documents 2 and 3. The filter clause decides the set: the documents of `date`. (Lucene's documentation states the rule for `MUST` clauses: without one, at least one `SHOULD` clause must match. Here both documents of `date` match an optional clause, so the set is {2, 3} under either reading of how a filter clause counts.) Document 2 matches the optional `paper` and document 3 the optional `book`, so each has one optional match to score, and the filter adds nothing to either score.
 
 (b) Document 2. The filter gives {2, 3}, and the prohibited clause removes the documents of `book`, {3, 4}, leaving {2}. This is `date AND NOT book`. Document 2 matches the optional `paper`.
 

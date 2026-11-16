@@ -77,7 +77,7 @@ The 1s in positions 1 and 4 give the answer: *Antony and Cleopatra* and *Hamlet*
 
 ### Two more queries, step by step
 
-What happens when one operator changes? The result can change a great deal. Replacing the first AND of the opening query with OR, a variation of our own on the textbook's query, widens the result:
+What happens when one operator changes? The result can change a great deal. Replacing the first AND of the opening query with OR gives the course text's own example of a more complex query (Manning, Raghavan, and Schütze, 2008, §1.3), and it widens the result:
 
 ```text
 (Brutus OR Caesar) AND NOT Calpurnia
@@ -248,7 +248,7 @@ The model did not disappear when ranked retrieval replaced it as the default. It
 
 ## Worked problems
 
-Problems 1 and 2 are Exercises 1.2 and 1.3 of the course text (Manning, Raghavan, and Schütze, 2008), restated in our own words. Problem 3 is posed here on the six plays, and Problem 4 evaluates the query of the text's Exercise 1.5 on them. The script checks every answer.
+Problems 1 and 2 are Exercises 1.2 and 1.3 of the course text (Manning, Raghavan, and Schütze, 2008), restated in our own words. Problem 3 is posed here on the six plays, and Problem 4 evaluates the query of the text's Exercise 1.5 on them, and carries out its Exercise 1.6 (rewriting that query in disjunctive normal form and comparing the cost) on the same plays. The script checks every answer.
 
 **Problem 1.** A collection has four documents:
 
@@ -333,7 +333,7 @@ Caesar AND NOT Antony AND NOT Cleopatra    000110
 OR of the two                              000110
 ```
 
-The result is the same, as it must be. The original form needs two ORs, one NOT and one AND, four operations. The DNF uses each negation in both clauses. Even if each complement is computed once and reused, it needs two NOTs, four ANDs and one OR, seven operations, for the same answer. On this query the DNF is the more expensive form.
+The result is the same, as it must be. The original form needs two ORs, one NOT and one AND, four operations. The DNF uses each negation in both clauses. Written out as two separate clauses, even with each complement computed once and reused, it takes two NOTs, four ANDs and one OR, seven operations. Sharing the common part `NOT Antony AND NOT Cleopatra` brings it to six, still more than four, for the same answer. On this query the DNF is the more expensive form.
 
 ## What we have learned
 

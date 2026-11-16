@@ -172,14 +172,16 @@ if __name__ == '__main__':
         assert search_and(a.tolist(), b.tolist(), True)[0] == merge_and(a.tolist(), b.tolist())[0]
     print('vectorized merge count and search results checked on 200 random pairs')
     print('== experiment: x = 100, universe 10^7, 30 seeds; median [IQR]')
-    for y, r in experiment().items():
+    EXP = experiment()
+    for y, r in EXP.items():
         print(f'  y={y:>9,d}  ' + '  '.join(f'{k} {v[1]:>9,.0f} [{v[0]:,.0f}-{v[2]:,.0f}]' for k, v in r.items()))
     print('\n== Reference pass (Nov 2026)')
     import math
     from itertools import combinations
 
     # Merge bounds: between min(x, y) and x + y - 1 comparisons, and both are attained.
-    subsets = [list(c) for r in range(1, 6) for c in combinations(range(1, 8), r)]
+    # Every pair of lists of up to 5 docIDs drawn from 1..10 (637 lists, 405,769 merges).
+    subsets = [list(c) for r in range(1, 6) for c in combinations(range(1, 11), r)]
     seen = {}
     for a in subsets:
         for b in subsets:
@@ -187,8 +189,8 @@ if __name__ == '__main__':
             assert min(len(a), len(b)) <= n <= len(a) + len(b) - 1
             lo, hi = seen.get((len(a), len(b)), (n, n))
             seen[(len(a), len(b))] = (min(lo, n), max(hi, n))
-    assert all(v == (min(k), sum(k) - 1) for k, v in seen.items() if sum(k) <= 7)
-    print('  merge bounds min(x, y) and x + y - 1 hold and are attained on all small lists')
+    assert len(seen) == 25 and all(v == (min(k), sum(k) - 1) for k, v in seen.items())
+    print('  merge bounds min(x, y) and x + y - 1 hold, and both are attained for every pair of lengths up to 5')
     assert merge_andnot(CALPURNIA, BRUTUS) == ([54, 101], 8)
 
     # Galloping: a target delta entries ahead costs at most 2 ceil(log2(delta + 1)) probes (1 if delta = 0).
@@ -205,16 +207,31 @@ if __name__ == '__main__':
         ps = [search_and([t], Ln)[1] for t in range(-1, 2 * n + 1)]
         assert math.floor(math.log2(n)) <= min(ps) and max(ps) <= math.floor(math.log2(n)) + 1
     x, y = 100, 1_000_000
+    # Probes of the long list are bounded by 2x log2(1 + y/x) + 2x. Each search that finds an entry also
+    # tests it for equality with its target, at most x tests, so all docID comparisons are bounded by + 3x.
     gallop_bound = 2 * x * math.log2(1 + y / x) + 2 * x
-    print(f'  galloping bound 2x log2(1 + y/x) + 2x = {gallop_bound:,.0f}; 2x log2(y/x) = {2 * x * math.log2(y / x):,.0f}')
-    print(f'  binary estimates: x log2(y/2) = {x * math.log2(y / 2):,.0f}, x log2(y/e) = {x * math.log2(y / math.e):,.0f}')
-    assert round(gallop_bound) == 2858 and round(x * math.log2(y / math.e)) == 1849
-    assert round(x * math.log2(y / 2)) == 1893 and round(2 * x * math.log2(y / x)) == 2658
-    for seed in range(30):                      # the bound holds on every run of the experiment at y = 10^6
+    print(f'  galloping probes bound 2x log2(1 + y/x) + 2x = {gallop_bound:,.0f}, with tests + 3x = {gallop_bound + x:,.0f}; '
+          f'2x log2(y/x) = {2 * x * math.log2(y / x):,.0f}')
+    print(f'  binary estimate: x log2(y/e) = {x * math.log2(y / math.e):,.0f}')
+    assert round(gallop_bound) == 2858 and round(gallop_bound + x) == 2958
+    assert round(x * math.log2(y / math.e)) == 1849 and round(2 * x * math.log2(y / x)) == 2658
+    with_tests = {'binary': [], 'gallop': []}
+    for seed in range(30):                      # the same 30 runs as the experiment at y = 10^6
         rng = np.random.default_rng(seed)
         long = np.sort(rng.choice(10_000_000, size=y, replace=False)).tolist()
         short = np.sort(rng.choice(10_000_000, size=x, replace=False)).tolist()
-        assert search_and(short, long, gallop=True)[1] <= gallop_bound
+        tests = sum(1 for t in short if t <= long[-1])      # searches that end on an entry to test
+        g = search_and(short, long, gallop=True)[1]
+        assert g <= gallop_bound and g + tests <= gallop_bound + x
+        with_tests['gallop'].append(g + tests)
+        with_tests['binary'].append(search_and(short, long)[1] + tests)
+    med_b, med_g = EXP[y]['binary'][1], EXP[y]['gallop'][1]            # medians of the experiment itself
+    med_bt, med_gt = (float(np.median(with_tests[k])) for k in ('binary', 'gallop'))
+    print(f'  y = 10^6 medians: binary {med_b:,.0f} probes, {med_bt:,.0f} with tests; '
+          f'galloping {med_g:,.0f} probes, {med_gt:,.0f} with tests')
+    print('    exact medians:', med_b, med_g, med_bt, med_gt)
+    assert [f'{v:,.0f}' for v in (med_b, med_g, med_bt, med_gt)] == ['1,860', '2,588', '1,960', '2,688']
+    assert [f'{EXP[300][k][1]:.0f}' for k in ('merge', 'binary', 'gallop')] == ['398', '718', '374']
     # mean of log2 of the remaining fraction: integral of log2(1 - u) over [0, 1] is -1/ln 2
     assert abs(sum(math.log2(1 - (i + 0.5) / 10**6) for i in range(10**6)) / 10**6 + 1 / math.log(2)) < 1e-3
 
@@ -227,9 +244,12 @@ if __name__ == '__main__':
     assert math.comb(8, 4) == 70 and math.ceil(math.log(70, 3)) == 4 and math.ceil(math.log2(70)) == 7
     c = math.comb(1_000_000, 100)
     assert round(math.log(c, 3)) == 926 and round(math.log2(c)) == 1468 and round(100 * math.log(10_000, 3)) == 838
-    assert round(2588 / math.log(c, 3), 1) == 2.8 and round(1860 / math.log(c, 3), 1) == 2.0
     assert round(math.log10(c)) == 442 and round(4 * math.log(2, 3), 2) == 2.52
-    assert round((1860 + 100) / math.log(c, 3), 1) == 2.1 and round((2588 + 100) / math.log(c, 3), 1) == 2.9
+    # measured medians (taken from the runs above, equality tests included) against the bound
+    assert round(med_bt / math.log(c, 3), 1) == 2.1 and round(med_gt / math.log(c, 3), 1) == 2.9
+    # the small example: 11 and 9 probes, plus one equality test for each of the 4 targets
+    assert search_and(CALPURNIA, BRUTUS)[1] == 11 and search_and(CALPURNIA, BRUTUS, gallop=True)[1] == 9
+    assert all(t <= BRUTUS[-1] for t in CALPURNIA) and (11 + 4, 9 + 4) == (15, 13)
 
     # Three lists. Caesar: the eight postings shown in IIR Figure 1.3, taken as the whole list.
     CAESAR = [1, 2, 4, 5, 6, 16, 57, 132]
@@ -328,7 +348,11 @@ if __name__ == '__main__':
     tr = []
     assert search_and([16, 18], long9, gallop=True, trace=tr) == ([16, 18], 7)
     assert tr == [(16, [2, 4, 8, 16, 12, 14], True), (18, [18], True)]
-    print('  x=2, y=9: bound 4, merge 9, galloping 7', tr)
+    # galloping: 7 probes plus 2 equality tests = 9 docID comparisons; with three-way probes that stop
+    # at an equal docID, the probes up to and including the first equal one: 4 for 16 and 1 for 18
+    assert 7 + sum(1 for t in (16, 18) if t <= long9[-1]) == 9
+    assert sum(probes.index(t) + 1 for t, probes, _ in tr) == 5
+    print('  x=2, y=9: bound 4, merge 9, galloping 7 probes (9 with tests; 5 with three-way probes)', tr)
     # the two extreme merges of the example on bounds
     assert merge_and([1, 2, 3, 4], list(range(5, 13)))[1] == 4
     assert merge_and([2, 4, 6, 15], [1, 3, 5, 7, 8, 9, 10, 16])[1] == 11

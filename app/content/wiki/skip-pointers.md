@@ -93,23 +93,23 @@ This is the heuristic Manning, Raghavan, and Schütze (2008, §2.3) recommend: p
 
 ### When the other list has several docIDs
 
-An intersection seldom looks for a single docID. If the short list has $x$ docIDs spread through the long list, the pointer makes $x$ separate searches, each over a gap of about $L/x$ entries. Each search begins wherever the previous match left the pointer, usually between skip positions, so it first steps to the next skip position. It ends by stepping from the last usable skip to the target. Each of the two stretches averages about $s/2$ entries. The reason is that skip positions come every $s$ entries, and a docID placed at random in the list is equally likely to fall at each of the $s$ offsets from the skip position before it. Its distance back to that skip position is then one of $0, 1, \dots, s - 1$ with equal probability, with mean $(s - 1)/2$, and its distance forward to the next one has mean $(s + 1)/2$. A search therefore costs about $s$ single steps on average, and the cost becomes about
+An intersection seldom looks for a single docID. If the short list has $x$ docIDs spread through the long list, the pointer makes $x$ separate searches, each over a gap of about $L/x$ entries. Each search begins wherever the previous match left the pointer, usually between skip positions, so it first steps to the next skip position. It ends by stepping from the last usable skip to the target. Each of the two stretches averages about $s/2$ entries. The reason is that skip positions come every $s$ entries, and a docID placed at random in the list is equally likely to fall at each of the $s$ offsets from the skip position before it. Its distance back to that skip position, the offset $r$, is then one of $0, 1, \dots, s - 1$ with equal probability, with mean $(s - 1)/2$, and its distance forward to the next one is $s - r$ for an offset $r \ge 1$ and 0 when it is already at a skip position, with mean $(s - 1)/2$ as well. A search therefore costs about $s - 1 \approx s$ single steps on average, and the cost becomes about
 
 $$C(s) = x\left(\frac{L/x}{s} + s\right) = \frac{L}{s} + x s,$$
 
 which is minimized at $s = \sqrt{L/x}$ with cost $2\sqrt{Lx}$. More docIDs to find means more searches that each end with single steps, so shorter skips pay. The $\sqrt{L}$ rule is the case $x = 1$. In the traced example, $\sqrt{49/4} = 3.5$, and the cheapest spacing is indeed nearby: 5, at 28 operations, with 4 (not in the table) next at 31. The match is only rough, because two of the four docIDs, 40 and 41, are adjacent rather than spread out.
 
-Does the model hold on lists larger than the example? In the experiment below it does: the measured minima fall at the spacings it predicts. A list of $L = 10{,}000$ random docIDs from a collection of a million is intersected with $x = 1$, 10, or 100 random docIDs, for spacings from 1 to 5,000. The cost counted is docID comparisons plus skip checks. Each point is the median of 30 seeded runs, with the interquartile range shaded.
+Does the model hold on lists larger than the example? In the experiment below it does: the measured minima fall near the spacings it predicts. A list of $L = 10{,}000$ random docIDs from a collection of a million is intersected with $x = 1$, 10, or 100 random docIDs, for spacings from 1 to 5,000. The cost counted is docID comparisons plus skip checks. Each point is the median of 30 seeded runs, with the interquartile range shaded.
 
 {{figure: spacing-cost.svg | Cost of the skip-aware intersection against skip spacing, on log scales, for 1, 10 and 100 docIDs sought in a list of 10,000. Notice that each curve is U-shaped and that its minimum falls at the dotted line for the square root of L divided by x: spacing 100 for one docID, 32 for ten, 10 for a hundred.}}
 
-| DocIDs sought, $x$ | Best spacing measured | Model $\sqrt{L/x}$ | Median cost at best | Model $2\sqrt{Lx}$ | Median cost at $s = 100$ | Plain merge |
+| DocIDs sought, $x$ | Best spacing in the sweep (40 spacings) | Model $\sqrt{L/x}$ | Median cost at best | Model $2\sqrt{Lx}$ | Median cost at $s = 100$ | Plain merge |
 |---|---|---|---|---|---|---|
 | 1 | 100 | 100 | 92 | 200 | 92 | 4,387 |
 | 10 | 32 | 32 | 613 | 632 | 1,026 | 9,105 |
 | 100 | 11 | 10 | 2,202 | 2,000 | 6,502 | 10,017 |
 
-The measured minima fall where the model predicts. They are shallow, so the exact best spacing depends on which spacings are tried. For a single docID the median cost stays between 87 and 96 for every spacing tried from 63 to 110. For ten docIDs, spacing 30 costs 610, against 613 at 32.
+Within the sweep, the measured minima fall where the model predicts. They are shallow, so the exact best spacing depends on which spacings are tried. For a single docID the median cost stays between 87 and 96 for every spacing tried from 63 to 110. Spacings outside the sweep can do slightly better than the best inside it, such as 110 at 87 (against 92) for one docID and 30 at 610 (against 613) for ten, so the minima are better described as falling near the predicted spacings.
 
 For a single docID the measured cost is about half the model's worst case. A random docID lies on average halfway along the list, not at its end, and the final stepping averages $s/2$ entries rather than $s$. Its IQR is wide because that position varies from run to run. For 100 docIDs, keeping the $\sqrt{L}$ spacing of 100 costs three times as much as the best spacing. The script is `tools/experiments/boolean/skip_pointers.py`.
 

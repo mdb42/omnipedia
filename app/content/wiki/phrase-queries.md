@@ -129,7 +129,7 @@ A phrase starting at position $p$ needs *to* at $p$ and $p + 4$, *be* at $p + 1$
 
 All six checks succeed, so the answer is document 1, with one occurrence at position 1.
 
-Starting from the rarest term is the reasoning of [[boolean-query-optimization|optimizing Boolean queries]] applied to positions. The single position of *or* gave one candidate start, and each remaining check was one lookup in a sorted position list. Starting from *to* would have given two candidate starts, 1 and 5. The second fails at once, because the phrase would need *be* at 6, which is there, and then *or* at 7, which is not. In a long document, *to* has hundreds of positions and *or* a handful, and the saving is in proportion. The script's `phrase` function works this way, and is checked against a scan of the text for every phrase of up to three words in the three documents.
+Starting from the rarest term is the reasoning of [[boolean-query-optimization|optimizing Boolean queries]] applied to positions. The single position of *or* gave one candidate start, and each remaining check was one lookup in a sorted position list. Starting from *to* would have given two candidate starts, 1 and 5. The second fails at once, because the phrase would need *be* at 6, which is there, and then *or* at 7, which is not. In a long document, *to* has hundreds of positions and *or* a handful, and the saving is in proportion. The script's `phrase` function works this way. The script checks it against a scan of the text in both directions: for every sequence of one to three words of the collection's vocabulary, whether it occurs or not, the function returns exactly the starting positions the scan finds in each of the three documents.
 
 ### Proximity queries
 
