@@ -226,7 +226,7 @@ Each $Q_a$ consists of nonzero elements. Multiplying its elements by $x$ or by $
 
 The last sentence of the theorem follows from the previous theorem, since an odd prime leaves remainder 1 or 3 on division by 4. $\blacksquare$
 
-A check with $p = 13$: $x = 6! = 720 \equiv 5$, and $5^2 = 25 \equiv -1 \pmod{13}$, so $(5 + i)(5 - i) = 0$ in $\mathbb{Z}_{13}[i]$. There the twelve nonzero elements split into the blocks $\{1, 5, 12, 8\}$, $\{2, 10, 11, 3\}$ and $\{4, 7, 9, 6\}$. The script confirms the factorial formula for every prime $p \equiv 1 \pmod 4$ below 100. A second proof of the converse, with powers instead of blocks, comes from [[fermats-little-theorem|Fermat's little theorem]] in the next unit: if $x^2 = -1$, then $x^{p - 1} = (-1)^{(p-1)/2}$, which must equal 1.
+A check with $p = 13$: $x = 6! = 720 \equiv 5$, and $5^2 = 25 \equiv -1 \pmod{13}$, so $(5 + i)(5 - i) = 0$ in $\mathbb{Z}_{13}[i]$. There the twelve nonzero elements split into the blocks $\{1, 5, 12, 8\}$, $\{2, 10, 11, 3\}$ and $\{4, 7, 9, 6\}$. The script confirms the factorial formula for every prime $p \equiv 1 \pmod 4$ below 100. A second proof of the converse, with powers instead of blocks, comes from [[fermats-little-theorem|Fermat's little theorem]] in the next unit: if $x^2 = -1$, then $x^{p - 1} = (x^2)^{(p-1)/2} = (-1)^{(p-1)/2}$, and Fermat's theorem says that $x^{p-1} = 1$. Since $-1 \neq 1$ for odd $p$, the exponent $(p - 1)/2$ is even, that is, $p \equiv 1 \pmod 4$.
 
 **Example (two more primes).** Without a table: $\mathbb{Z}_7[i]$ is a field, and $\mathbb{Z}_{17}[i]$ is not, with the zero divisors $4 + i$ and $4 - i$. Since $7 \equiv 3 \pmod 4$, $\mathbb{Z}_7[i]$ is a field with 49 elements; the script finds all 48 nonzero elements to be units. Since $17 \equiv 1 \pmod 4$, $\mathbb{Z}_{17}[i]$ is not. Here $4^2 = 16 \equiv -1$, so $(4 + i)(4 - i) = 16 + 1 = 17 = 0$. The script counts 32 zero divisors among its 288 nonzero elements.
 
@@ -300,7 +300,7 @@ Part (b) is the cancellation theorem of this article, proved for one element at 
 
 (c) In $\mathbb{Z}_{12}$ take $a = 6$, $x = 1$ and $y = 3$. Then $ax = 6$ and $ay = 18 = 6$, but $1 \neq 3$. By (b), every example must use a zero divisor $a$, and 6 is one, since $6 \cdot 2 = 0$.
 
-The complete answer: for a nonzero $a$ in a ring $R$, there are $x \neq y$ with $ax = ay$ exactly when $ac = 0$ for some nonzero $c$. If $ac = 0$ with $c \neq 0$, then $a \cdot c = a \cdot 0$ and $c \neq 0$. Conversely, if $ax = ay$ with $x \neq y$, then $c = x - y$ is nonzero and $ac = 0$, as in (b). In a commutative ring such $a$ are exactly the zero divisors. In $\mathbb{Z}_{12}$ they are $2, 3, 4, 6, 8, 9, 10$, by Problem 1.
+The complete answer: for a nonzero $a$ in a ring $R$, there are $x \neq y$ with $ax = ay$ exactly when $ac = 0$ for some nonzero $c$. If $ac = 0$ with $c \neq 0$, then $a \cdot c = a \cdot 0$ and $c \neq 0$. Conversely, if $ax = ay$ with $x \neq y$, then $c = x - y$ is nonzero and $ac = 0$, as in (b). In a commutative ring such $a$ are exactly the zero divisors. In a noncommutative ring they are the zero divisors with $ac = 0$ for some nonzero $c$. A zero divisor with only $ca = 0$ can still be canceled on the left. The shift $s$ of the remark in [[basic-properties-of-rings]] is one: $ps = 0$ makes it a zero divisor, but $sx = sy$ forces $x = y$, because $s(x(v)) = s(y(v))$ gives $x(v) = y(v)$ for every sequence $v$, the function $s$ being one-to-one. In $\mathbb{Z}_{12}$ they are $2, 3, 4, 6, 8, 9, 10$, by Problem 1.
 
 **Problem 4.** Give examples of (a) a finite field; (b) an infinite field; (c) an integral domain that is not a field.
 
@@ -312,7 +312,7 @@ Every example below is justified by a result of this unit or of the unit before 
 
 (c) *Integral domains that are not fields.* $\mathbb{Z}$: a product of nonzero integers is nonzero, and 2 is not a unit, since the units are $\pm 1$. The Gaussian integers $\mathbb{Z}[i]$: they contain 1 and lie in the field $\mathbb{C}$, so they form an integral domain by the proposition on subrings of fields, and $2 + i$, of norm 5, is not a unit. Both are infinite, and they have to be: a finite integral domain is a field. The polynomial ring $\mathbb{Z}[x]$ is a third example, by the argument after the table of this article; polynomial rings are treated in full in [[polynomial-rings]].
 
-No part of the problem needs a polynomial ring or a quotient of one. Further finite fields, such as one with 4 elements, do need a quotient of a polynomial ring, and they are built in [[finite-fields-and-field-extensions]].
+No part of the problem needs a polynomial ring or a quotient of one. Further finite fields, such as one with 4 elements, are built systematically as quotients of polynomial rings in [[finite-fields-and-field-extensions]].
 
 ## Where it leads
 

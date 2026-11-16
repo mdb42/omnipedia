@@ -170,13 +170,17 @@ For $n = 0$ the rule reads $0 \cdot b = 0 = a \cdot 0$, the proposition on multi
 
 $$((-k)a)b = (k(-a))b = k((-a)b) = k(-(ab)) = (-k)(ab), \qquad a((-k)b) = a(k(-b)) = k(a(-b)) = k(-(ab)) = (-k)(ab).$$
 
-*Step 8: powers.* Induction on $l$. For $l = 1$, $a^k a^1 = a^{k + 1}$ is the definition, and $(a^k)^1 = a^k$. If both rules hold for $l$, then by associativity
+*Step 8: powers.* First, $a^k a^l = a^{k + l}$ for all positive $k$ and $l$, by induction on $l$ with $k$ fixed. For $l = 1$ it is the definition of $a^{k + 1}$. If it holds for $l$, then by associativity
 
-$$a^k a^{l + 1} = a^k (a^l a) = (a^k a^l) a = a^{k + l} a = a^{k + l + 1}, \qquad (a^k)^{l + 1} = (a^k)^l a^k = a^{kl} a^k = a^{kl + k}. \qquad \blacksquare$$
+$$a^k a^{l + 1} = a^k (a^l a) = (a^k a^l) a = a^{k + l} a = a^{k + l + 1}.$$
+
+Next, $(a^k)^l = a^{kl}$, by induction on $l$. For $l = 1$ both sides are $a^k$. If it holds for $l$, then by the definition of powers and the first rule, now proved for all positive exponents,
+
+$$(a^k)^{l + 1} = (a^k)^l a^k = a^{kl} a^k = a^{kl + k}. \qquad \blacksquare$$
 
 Now the claim about parentheses. Every way of grouping a product of $n$ factors $a$ gives $a^n$. For $n = 1$ and $n = 2$ there is only one grouping. For larger $n$, the last multiplication carried out joins a grouped product of $k$ factors and a grouped product of $n - k$ factors. By induction on $n$ these are $a^k$ and $a^{n - k}$, and $a^k a^{n - k} = a^n$ by Step 8. For sums, the last addition joins a grouped sum of $k$ terms and one of $n - k$ terms. By induction these are $ka$ and $(n - k)a$, and $ka + (n - k)a = na$ by Step 1.
 
-The integer $n$ in $na$ is not an element of $R$, so $na$ is not a ring product. In a ring with identity, though, $na = (n1)a$ by Step 7, which rests on the distributive law: $(n1)a = n(1a) = na$. Here $n1$ is an element of $R$, equal to $1 + \cdots + 1$ when $n$ is positive. In $\mathbb{Z}_{21}$, $5 \cdot 4 = 20$ and $(-5) \cdot 4 = 5 \cdot (-4) = 5 \cdot 17 = 85 = 1$. The script checks the first three rules for all $a$ and $b$ in $\mathbb{Z}_{21}$ and $m$, $n$ from $-5$ to 5. If $R$ has an identity, $a^0$ is defined to be $1$. The two rules for powers then hold when $k$ or $l$ is 0 as well: $a^k a^0 = a^k \cdot 1 = a^k$, $a^0 a^l = 1 \cdot a^l = a^l$, $(a^k)^0 = 1 = a^0$, and $(a^0)^l = 1^l = 1$ because $1 \cdot 1 = 1$.
+The integer $n$ in $na$ is not an element of $R$, so $na$ is not a ring product. In a ring with identity, though, $na = (n1)a$ by Step 7, which rests on the distributive law: $(n1)a = n(1a) = na$. Here $n1$ is an element of $R$, equal to $1 + \cdots + 1$ when $n$ is positive. In $\mathbb{Z}_{21}$, $5 \cdot 4 = 20$ and $(-5) \cdot 4 = 5 \cdot (-4) = 5 \cdot 17 = 85 = 1$. The script checks Steps 1 to 7 for all $a$ and $b$ in $\mathbb{Z}_{21}$ and $m$, $n$ from $-6$ to 6, computing each multiple from the step-by-step definition. If $R$ has an identity, $a^0$ is defined to be $1$. The two rules for powers then hold when $k$ or $l$ is 0 as well: $a^k a^0 = a^k \cdot 1 = a^k$, $a^0 a^l = 1 \cdot a^l = a^l$, $(a^k)^0 = 1 = a^0$, and $(a^0)^l = 1^l = 1$ because $1 \cdot 1 = 1$.
 
 ### What needs commutativity
 
@@ -375,7 +379,7 @@ Four problems of the assignment on §3.1 are propositions proved above, and they
 
 **Problem 1.** Let $R$ be a commutative ring, and let $a$ and $b$ be zero divisors of $R$. Then $ab = 0$ or $ab$ is a zero divisor.
 
-The assignment says only "a ring". The statement needs commutativity, as the remark after the proof shows.
+The assignment states this for any ring and notes that commutativity is not assumed. As posed, the statement is false: the remark after the proof gives a noncommutative ring in which a product of two zero divisors is a unit. With commutativity it holds, as follows.
 
 The idea: whatever $b$ sends to zero, $ab$ sends to zero too.
 
@@ -387,7 +391,9 @@ If $ab \neq 0$, then $ab$ is a nonzero element that multiplies the nonzero eleme
 
 The proof used only that $b$ is a zero divisor. So in a commutative ring, the product of any element with a zero divisor is zero or a zero divisor. Both outcomes occur. In $\mathbb{Z}_{21}$ the elements 3, 6 and 7 are zero divisors, since $3 \cdot 7 = 21 = 0$ and $6 \cdot 7 = 42 = 0$. The product $3 \cdot 7$ is 0. The product $3 \cdot 6 = 18$ is not 0, and it is a zero divisor: $18 \cdot 7 = 126 = 21 \cdot 6 = 0$.
 
-In a ring that is not commutative, the computation proves two one-sided statements. If $by = 0$ for some nonzero $y$, then $(ab)y = a(by) = 0$. If $xa = 0$ for some nonzero $x$, then $x(ab) = (xa)b = 0 \cdot b = 0$. In both cases $ab$ is zero or a zero divisor. The case left over is that $a$ only multiplies something to zero on its right and $b$ only on its left, and there the statement can fail.
+In a ring that is not commutative, the computation proves two one-sided statements. If $by = 0$ for some nonzero $y$, then $(ab)y = a(by) = 0$. If $xa = 0$ for some nonzero $x$, then $x(ab) = (xa)b = 0 \cdot b = 0$. In both cases $ab$ is zero or a zero divisor. The case left over is that $ac = 0$ for some nonzero $c$ but $xa \neq 0$ for every nonzero $x$, while $zb = 0$ for some nonzero $z$ but $by \neq 0$ for every nonzero $y$. There the statement can fail, as the remark shows with $a = \ell$ and $b = s$.
+
+No finite ring with identity gives such an example. Suppose $R$ is finite with identity and $xa \neq 0$ for every nonzero $x$. Then the function $x \mapsto xa$ from $R$ to $R$ is one-to-one, because $xa = x'a$ gives $(x - x')a = 0$ and so $x = x'$. A one-to-one function from a finite set to itself is onto, so $xa = 1$ for some $x$. Then $ac = 0$ gives $c = (xa)c = x(ac) = 0$, which rules out $ac = 0$ with $c \neq 0$. In agreement with this, an exhaustive search of the 16 matrices of $M_2(\mathbb{Z}_2)$ finds that every product of two zero divisors is zero or a zero divisor.
 
 **Remark (the statement fails without commutativity).** Let $V$ be the set of all sequences $v = (v_1, v_2, v_3, \ldots)$ of integers, added term by term. Call a function $f: V \to V$ additive if $f(v + w) = f(v) + f(w)$ for all $v$ and $w$ in $V$. Let $E$ be the set of additive functions, with the operations
 
@@ -424,7 +430,7 @@ $$(a - b)(a + b) = (a - b)a + (a - b)b = a^2 - ba + ab - b^2.$$
 
 In the other order, $(a + b)(a - b) = (a + b)a - (a + b)b = a^2 + ba - ab - b^2$.
 
-The complete answer to (c) and (d) comes from comparing these with the school formulas, using additive cancellation. $(a + b)^2 = a^2 + 2ab + b^2$ holds exactly when $ba + ab = ab + ab$, that is, when $ba = ab$. $(a + b)(a - b) = a^2 - b^2$ holds exactly when $ba - ab = 0$, that is, when $ba = ab$. The same is true of $(a - b)(a + b) = a^2 - b^2$. So each school formula fails for exactly the pairs that do not commute, and one pair of matrices with $ab \neq ba$ answers both (c) and (d).
+The complete answer to (c) and (d) comes from comparing these with the school formulas, using additive cancellation. $(a + b)^2 = a^2 + 2ab + b^2$ holds exactly when $ab = ba$, as shown in the section on what needs commutativity. $(a + b)(a - b) = a^2 - b^2$ holds exactly when $ba - ab = 0$, that is, when $ba = ab$. The same is true of $(a - b)(a + b) = a^2 - b^2$. So each school formula fails for exactly the pairs that do not commute, and one pair of matrices with $ab \neq ba$ answers both (c) and (d).
 
 (c) Take the matrices of this article,
 

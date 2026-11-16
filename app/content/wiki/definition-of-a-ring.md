@@ -248,7 +248,7 @@ The rewritten formulas explain why everything works. Subtracting 1 from each ele
 
 $$(a \oplus b) - 1 = (a - 1) + (b - 1), \qquad (a \otimes b) - 1 = (a - 1)(b - 1).$$
 
-So $L$ is the ring of integers with every element $n$ renamed $n + 1$. The zero 0 is renamed 1 and the identity 1 is renamed 2. The unit on [[ring-homomorphisms|ring homomorphisms]] makes renamings of this kind precise.
+So $L$ is the ring of integers with every element $n$ renamed $n + 1$. The zero 0 is renamed 1 and the identity 1 is renamed 2. The article on [[ring-homomorphisms|ring homomorphisms]] makes renamings of this kind precise: $n \mapsto n + 1$ is an isomorphism from $\mathbb{Z}$ to $L$.
 
 ## Where it leads
 

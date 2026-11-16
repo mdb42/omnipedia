@@ -253,3 +253,29 @@ for X in grid:
         assert (mul(S, S) == add(XX, scal(2, XY), YY)) == commute
         assert (mul(S, D) == sub(XX, YY)) == commute and (mul(D, S) == sub(XX, YY)) == commute
 print('  expansions of (a+b)^2, (a-b)(a+b), (a+b)(a-b), and "school formula holds iff ab = ba", for', len(grid) ** 2, 'pairs: True')
+print('  -- after the independent review')
+assert all(mz(n, 0) == 0 for n in range(-6, 7))                      # Step 2: k0 = 0
+# Step 8 with the second exponent larger than the first, in Z_21 and for matrices
+t21 = lambda x, y: x * y % 21
+assert all(power(power(a, k, t21), l, t21) == power(a, k * l, t21) and t21(power(a, k, t21), power(a, l, t21)) == power(a, k + l, t21)
+           for a in range(21) for k in range(1, 4) for l in range(1, 9))
+assert all(pw(pw(X, 2), 3) == pw(X, 6) and mul(pw(X, 2), pw(X, 5)) == pw(X, 7) for X in Xs)
+# M_2(Z_2): every product of two zero divisors is zero or a zero divisor; no element is a one-sided zero divisor only
+M2 = [((p, q), (r, t)) for p, q, r, t in product(range(2), repeat=4)]
+m2 = lambda A, B: tuple(tuple(sum(A[i][k] * B[k][j] for k in range(2)) % 2 for j in range(2)) for i in range(2))
+O2, I2_ = ((0, 0), (0, 0)), ((1, 0), (0, 1))
+nz2 = [X for X in M2 if X != O2]
+right0 = [A for A in nz2 if any(m2(A, C) == O2 for C in nz2)]          # ac = 0 for a nonzero c
+left0 = [A for A in nz2 if any(m2(C, A) == O2 for C in nz2)]           # ca = 0 for a nonzero c
+zd2 = [A for A in nz2 if A in right0 or A in left0]
+assert right0 == left0 == zd2 and len(M2) == 16
+assert all(m2(A, B) == O2 or m2(A, B) in zd2 for A in zd2 for B in zd2)
+assert all(any(m2(X, A) == I2_ for X in M2) for A in nz2 if A not in left0)   # xa != 0 for all nonzero x gives a left inverse
+print('  M_2(Z_2): 16 matrices,', len(zd2), 'zero divisors (each two-sided); every product of two is 0 or a zero divisor: True')
+# the "case left over" on the shifts: l kills p on the right, s is killed by p on the left; l is onto and s is one-to-one
+for v in vs:
+    assert ell(ess(v))[:LEN - 1] == v[:LEN - 1]
+    for u in vs:
+        if u != v:
+            assert ess(u) != ess(v) or u[:LEN - 1] == v[:LEN - 1]
+print('  shifts: s is one-to-one and l(s(v)) = v, so l is onto: True')

@@ -196,3 +196,13 @@ f6 = {a: (a % 2, a % 3) for a in range(6)}
 assert len(set(f6.values())) == 6 and all(f6[(a + b) % 6] == padd(f6[a], f6[b]) and f6[a * b % 6] == pmul(f6[a], f6[b]) for a in range(6) for b in range(6))
 assert [f6[a] for a in (1, 5)] == [(1, 1), (1, 2)] and [f6[a] for a in (2, 3, 4)] == [(0, 2), (1, 0), (0, 1)]
 print('  not an integral domain, not a field; a -> (a mod 2, a mod 3) matches Z_6 with it, units 1, 5 and zero divisors 2, 3, 4: True')
+print('  -- after the independent review')
+# R x {0} has no more zero divisors than R: Z_5 x Z_1 has none, although it is a direct product.
+P51 = [(a, 0) for a in range(5)]
+assert not [p for p in P51 if p != (0, 0) and any((p[0] * q[0] % 5, 0) == (0, 0) for q in P51 if q != (0, 0))]
+# products of two nonzero rings Z_m x Z_n (m, n >= 2) always have zero divisors
+assert all(any((a * c % m, b * d % n) == (0, 0) for a in range(m) for b in range(n) for c in range(m) for d in range(n)
+               if (a, b) != (0, 0) and (c, d) != (0, 0)) for m in range(2, 8) for n in range(2, 8))
+# in Z_n the multiples tr by ring elements and the integer multiples nt are the same set
+assert all({t * r % n for r in range(n)} == {k * t % n for k in range(-3 * n, 3 * n)} for n in range(1, 31) for t in range(n))
+print('  Z_5 x {0} has no zero divisors; Z_m x Z_n (m, n >= 2) always has; tZ_n = integer multiples of t in Z_n: True')

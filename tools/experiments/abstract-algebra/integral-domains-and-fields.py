@@ -229,3 +229,26 @@ assert not [b for b in range(-100, 101) if 2 * b == 1]
 assert not [(c, d) for c in range(-30, 31) for d in range(-30, 31) if (2 * c - d, 2 * d + c) == (1, 0)]   # (2 + i)(c + di) = 1
 print('  Z_p is a field for p = 2..13 and Z_n is not for n = 4..12 composite; Z_3[i], Z_7[i], Z_11[i] are fields with 9, 49, 121 elements;')
 print('  2 has no inverse in Z and 2 + i none in Z[i] (search): True')
+print('  -- after the independent review')
+# Second proof via Fermat: for odd p with x^2 = -1, x^(p-1) = (-1)^((p-1)/2) = 1, so (p-1)/2 is even.
+for p in [q for q in range(3, 200) if is_prime(q)]:
+    for x in range(1, p):
+        assert pow(x, p - 1, p) == 1
+        if (x * x + 1) % p == 0:
+            assert pow(x, p - 1, p) == pow(-1, (p - 1) // 2, p) == 1 and ((p - 1) // 2) % 2 == 0 and p % 4 == 1
+# A field with 4 elements without a polynomial quotient: the Eisenstein integers modulo 2,
+# a + bw with a, b in Z_2 and w^2 = -1 - w, product (ac - bd) + (ad + bc - bd)w.
+e4 = [(a, b) for a in range(2) for b in range(2)]
+e4add = lambda z, u: ((z[0] + u[0]) % 2, (z[1] + u[1]) % 2)
+e4mul = lambda z, u: ((z[0] * u[0] - z[1] * u[1]) % 2, (z[0] * u[1] + z[1] * u[0] - z[1] * u[1]) % 2)
+for z, u, t in product(e4, repeat=3):
+    assert e4mul(e4mul(z, u), t) == e4mul(z, e4mul(u, t)) and e4mul(z, e4add(u, t)) == e4add(e4mul(z, u), e4mul(z, t))
+    assert e4mul(z, u) == e4mul(u, z) and e4mul((1, 0), z) == z
+assert all(any(e4mul(z, u) == (1, 0) for u in e4) for z in e4 if z != (0, 0)) and e4mul((0, 1), (1, 1)) == (1, 0)
+print('  Fermat check of x^2 = -1 for odd primes below 200; the Eisenstein integers modulo 2 are a field with 4 elements (w(1 + w) = 1): True')
+# Left cancellation of the right shift s on sequences: s is one-to-one although p s = 0.
+sh = lambda v: (0,) + v
+pr = lambda v: (v[0],) + (0,) * (len(v) - 1)
+seqs = [tuple((5 * i * j + i + 2 * j) % 7 - 3 for i in range(8)) for j in range(1, 7)]
+assert len(set(seqs)) == len(seqs) == len({sh(v) for v in seqs}) and all(pr(sh(v)) == (0,) * 9 for v in seqs)
+print('  the shift s: p(s(v)) = 0 for every v, and s is one-to-one: True')
