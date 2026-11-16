@@ -119,7 +119,7 @@ from fractions import Fraction  # noqa: E402
 
 nD, nO, nH, nOD, nHD = int(nD), int(nO), int(nH), int(nOD), int(nHD)
 # the chain rule for "none of three"
-assert N - nD == 4330 and round((4330 / N) * (4329 / (N - 1)) * (4328 / (N - 2)), 5) == 0.60943
+assert N - nD == 4330 and round(q3, 5) == 0.60943
 # total probability without the weights (a common misstatement)
 unw = sum(r[4] for r in rows)
 print(f'unweighted sum of P(D | A_i): {" + ".join(f"{r[4]:.4f}" for r in rows)} = {unw:.4f} (P(D) = {nD / N:.4f})')
@@ -138,7 +138,10 @@ print(f'hospitals (invented): A severe {ra["severe"]:.2f}, mild {ra["mild"]:.2f}
 assert ra['severe'] > rb['severe'] and ra['mild'] > rb['mild'] and oa < ob
 assert (round(ra['severe'], 2), round(ra['mild'], 2), round(rb['severe'], 2), round(rb['mild'], 2)) == (0.70, 0.95, 0.60, 0.90)
 assert (round(oa, 3), round(ob, 3)) == (0.725, 0.870)
-assert abs(0.9 * 0.70 + 0.1 * 0.95 - oa) < 1e-12 and abs(0.1 * 0.60 + 0.9 * 0.90 - ob) < 1e-12
+for hosp, rates, overall in ((hA, ra, oa), (hB, rb, ob)):       # each overall rate is the weighted mean of its two group rates
+    tot_h = sum(v[1] for v in hosp.values())
+    assert abs(sum(hosp[k][1] / tot_h * rates[k] for k in hosp) - overall) < 1e-12
+assert (hA['severe'][1] / 1000, hB['severe'][1] / 1000) == (0.9, 0.1)
 
 print('-- Worked problems')
 # Problem 1: diabetes given the four combinations of hypertension and obesity; chain rule
@@ -161,7 +164,7 @@ chain = Fraction(nH, N) * Fraction(nHO, nH) * Fraction(nHOD, nHO)
 assert chain == Fraction(nHOD, N) and round(float(chain), 4) == 0.0707
 print(f'P1: chain rule ({nH}/{N})({nHO}/{nH})({nHOD}/{nHO}) = {float(chain):.4f}; P(O | H) = {nHO / nH:.4f}')
 assert round(nHO / nH, 4) == 0.4872 and round(nH / N, 4) == 0.5449
-assert round(0.2662 / 0.0576, 1) == 4.6
+assert round((nHOD / nHO) / (int((~H & ~O & D).sum()) / int((~H & ~O).sum())), 1) == 4.6
 
 # Problem 2: Bayes, P(H | D) from P(H), P(D | H), P(D | not H)
 pH, pDH, pDnH = nH / N, nHD / nH, (nD - nHD) / (N - nH)
@@ -172,9 +175,8 @@ assert (round(pH, 4), round(pDH, 4), round(pDnH, 4)) == (0.5449, 0.2210, 0.0697)
 assert (round(num, 4), round(den2, 4), round(num + den2, 4)) == (0.1204, 0.0317, 0.1521)
 assert round(num / (num + den2), 4) == round(nHD / nD, 4) == 0.7915
 assert N - nH == 2324 and nD - nHD == 162
-# the same from the rounded inputs, carrying five decimals
-assert (round(0.5449 * 0.2210, 5), round(0.4551 * 0.0697, 5)) == (0.12042, 0.03172)
-assert round(0.12042 / 0.15214, 4) == 0.7915
+# the same terms to five decimals, as the page shows them
+assert (round(num, 5), round(den2, 5), round(num + den2, 5)) == (0.12042, 0.03172, 0.15214)
 
 # Problem 3: two draws without replacement
 p_first = Fraction(nD, N)
@@ -186,7 +188,7 @@ print(f'P3: P(second D) = {float(p_second):.4f} = P(first D) {float(p_first):.4f
       f'both {float(p_both):.4f}; none {float(p_none):.4f}; P(D2 | D1) = {776 / 5106:.4f}')
 assert p_second == p_first and p_one + p_both + p_none == 1
 assert (round(float(p_one), 4), round(float(p_both), 4), round(float(p_none), 4)) == (0.2580, 0.0231, 0.7188)
-assert round(776 / 5106, 4) == 0.1520 and round(float(p_first), 4) == 0.1521
+assert (nD - 1, N - 1) == (776, 5106) and round((nD - 1) / (N - 1), 4) == 0.1520 and round(float(p_first), 4) == 0.1521
 assert round(float(Fraction(nD, N) * Fraction(N - nD, N - 1)), 4) == 0.1290
 
 # Problem 4: the adjustment the other way; an adjusted ratio is a weighted mean of the group ratios

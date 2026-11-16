@@ -81,7 +81,7 @@ For obesity and diabetes, $(1 - 0.1147)/(1 - 0.2058) = 1.115$, and $1.794 \times
 
 **The odds ratio is always farther from 1 than the relative risk,** whenever the two risks differ and neither is 0 or 1. If $p_1 > p_2$, then $1 - p_1 < 1 - p_2$, the factor exceeds 1, and $\text{OR} > \text{RR} > 1$. If $p_1 < p_2$, the factor is below 1 and $\text{OR} < \text{RR} < 1$. An odds ratio read as if it were a relative risk therefore always exaggerates the association.
 
-**The two are close when the outcome is rare in both groups.** If $p_1$ and $p_2$ are both small, both $1 - p_1$ and $1 - p_2$ are close to 1, and so is their ratio. This is the **rare disease assumption**, under which the odds ratio approximates the relative risk. Breslow and Day (1980, §2.8) state it for disease risks over a short study period. The CDC's *Principles of Epidemiology* (2006, Lesson 3, §5) gives the same rule of thumb for uncommon outcomes.
+**The two are close when the outcome is rare in both groups.** If $p_1$ and $p_2$ are both small, both $1 - p_1$ and $1 - p_2$ are close to 1, and so is their ratio. This is the **rare disease assumption**, under which the odds ratio approximates the relative risk. Breslow and Day (1980) state it for disease risks over a short study period. The CDC's *Principles of Epidemiology* (2006, Lesson 3, §5) gives the same rule of thumb for uncommon outcomes.
 
 How rare is rare enough? It depends on both risks, not on one threshold. Holding the relative risk at 2:
 
@@ -110,7 +110,7 @@ So far the measures have been properties of a population. A study sees only a sa
 
 **Example (a common misstatement: the relative risk needs a cohort study or a trial).** It is sometimes said that the relative risk can be used only in cohort studies or randomized trials. A cross-sectional study estimates it too, as a prevalence ratio: the 1.794 of this article comes from one. Only a design that samples by outcome, the case-control study described next, rules it out.
 
-**Case-control studies.** When the outcome is rare, a cohort large enough to observe many cases would be enormous. A case-control study starts instead from the outcome. It collects people who have the disease (cases) and a comparison group who do not (controls), and then records each person's exposure. Philip Cole's introductory chapter in Breslow and Day (1980, §1.1) singles out the investigation of smoking and lung cancer by Doll and Hill (1952) as the prototype of the design.
+**Case-control studies.** When the outcome is rare, a cohort large enough to observe many cases would be enormous. A case-control study starts instead from the outcome. It collects people who have the disease (cases) and a comparison group who do not (controls), and then records each person's exposure. Philip Cole's introductory chapter in Breslow and Day (1980) singles out the investigation of smoking and lung cancer by Doll and Hill (1952) as the prototype of the design.
 
 The investigator chooses how many cases and controls to include. So the proportion of cases in the study says nothing about the risk of disease in the population, and neither do the proportions of cases among the exposed and the unexposed. The design estimates something else: the probability of exposure among cases, $P(E \mid D)$, and among controls, $P(E \mid D^c)$. One measure of disease risk can be recovered from those two probabilities, the odds ratio, as the next section proves.
 
@@ -140,15 +140,31 @@ The consequence is the reason case-control studies work. Sampling cases and cont
 
 $$\frac{(fa)(gd)}{(gb)(fc)} = \frac{ad}{bc}.$$
 
-Provided cases are sampled without regard to exposure, and controls likewise, the odds ratio in the study estimates the odds ratio in the population. And if the disease is rare, that odds ratio is close to the relative risk. So a case-control study can estimate the relative risk after all, indirectly.
+Provided cases are sampled without regard to exposure, and controls likewise, the odds ratio in the study estimates the odds ratio in the population. And if the disease is rare, that odds ratio is close to the relative risk. So a case-control study can approximate the relative risk after all, indirectly, when the disease is known to be rare.
 
-Breslow and Day (1980, §2.8) attribute this link between case-control and cohort studies to Cornfield (1951). They also stress the condition. If exposed controls are more or less likely to be sampled than unexposed controls, the odds ratio is biased.
+Breslow and Day (1980) attribute this link between case-control and cohort studies to Cornfield (1951). They also stress the condition. If exposed controls are more or less likely to be sampled than unexposed controls, the odds ratio is biased.
 
 The relative risk computed naively from a case-control table has no such protection. That is the share of cases among the exposed divided by the share among the unexposed. In the expected table it is
 
 $$\frac{fa/(fa + gb)}{fc/(fc + gd)},$$
 
 in which $f$ and $g$ do not cancel. Its value depends on the ratio of controls to cases, which the investigator chose.
+
+The failure is not special to the naive ratio. No other calculation on the same data can do better, because the data do not contain the relative risk.
+
+*Proposition.* A case-control study with fixed numbers of cases and controls observes the exposure of each person, so the distribution of its data depends on the population only through $\alpha = P(E \mid D)$ and $\beta = P(E \mid D^c)$. Unless the odds ratio is 1, no estimator computed from such a study can estimate the relative risk.
+
+*Proof.* Write $\pi = P(D)$ for the prevalence of the outcome. By Bayes' theorem,
+
+$$p_1 = P(D \mid E) = \frac{\alpha\pi}{\alpha\pi + \beta(1 - \pi)}, \qquad p_2 = P(D \mid E^c) = \frac{(1 - \alpha)\pi}{(1 - \alpha)\pi + (1 - \beta)(1 - \pi)}.$$
+
+So the relative risk is
+
+$$\frac{p_1}{p_2} = \frac{\alpha}{1 - \alpha} \cdot \frac{(1 - \alpha)\pi + (1 - \beta)(1 - \pi)}{\alpha\pi + \beta(1 - \pi)},$$
+
+which involves $\pi$ as well as $\alpha$ and $\beta$. As $\pi$ tends to 0 it tends to $\alpha(1 - \beta)/[(1 - \alpha)\beta]$, the odds ratio, and as $\pi$ tends to 1 it tends to 1. So when the odds ratio is not 1 the relative risk takes different values at different prevalences. Two populations with the same $\alpha$ and $\beta$ and different $\pi$ give case-control data with exactly the same distribution, yet they have different relative risks, and no function of the data can be close to both. The odds ratio $\alpha(1 - \beta)/[(1 - \alpha)\beta]$ does not involve $\pi$, which is the previous proposition seen from the other side. $\square$
+
+For obesity and diabetes, $\alpha = 432/777 = 0.5560$ and $\beta = 1{,}667/4{,}330 = 0.3850$. With those two values, prevalences of 0.01, 0.05, 0.1521 (the NHANES value) and 0.30 give relative risks of 1.986, 1.930, 1.794 and 1.618, all with the odds ratio 2.000. The approach of the relative risk to the odds ratio as the prevalence falls is the rare-disease approximation again.
 
 ### A simulated case-control study
 
@@ -191,19 +207,20 @@ This is the **delta method**, already used for the log of a rate ratio in [[rate
 
 *Theorem.* Let $Y_1, Y_2, \ldots$ be random variables and $\theta$ and $\sigma > 0$ numbers such that $\sqrt{n}\,(Y_n - \theta)$ converges in distribution to the normal distribution with mean 0 and variance $\sigma^2$. Let $g$ be a function that is defined at every value the $Y_n$ can take and differentiable at $\theta$, with $g'(\theta) \ne 0$. Then $\sqrt{n}\,\big(g(Y_n) - g(\theta)\big)$ converges in distribution to the normal distribution with mean 0 and variance $g'(\theta)^2\sigma^2$.
 
-Convergence in distribution means that the probability of every interval approaches the normal probability of that interval as $n$ grows. The theorem is cited here, not proved: it is Theorem 5.5.24 of Casella and Berger (2002), and van der Vaart (1998, Theorem 3.1) gives a version for functions of several variables. Its proof makes the Taylor step exact with a remainder term and shows, with Slutsky's theorem (Casella and Berger, 2002, Theorem 5.5.17), that the remainder does not affect the limit. Both tools rest on the theory of convergence in distribution, which lies beyond this unit, whose rules concern events. The hypothesis is supplied by the [[central-limit-theorem|central limit theorem]]: for a sample proportion $\hat{p} = x/n$ from $n$ independent trials with $0 < p < 1$, $\sqrt{n}\,(\hat{p} - p)$ converges in distribution to the normal distribution with variance $\sigma^2 = p(1 - p)$.
+Convergence in distribution means that the probability of every interval approaches the normal probability of that interval as $n$ grows. The theorem is cited here, not proved: Casella and Berger (2002) state and prove it, and van der Vaart (1998) gives a version for functions of several variables. Its proof makes the Taylor step exact with a remainder term and shows, with Slutsky's theorem (also in Casella and Berger, 2002), that the remainder does not affect the limit. Both tools rest on the theory of convergence in distribution, which lies beyond this unit, whose rules concern events. The hypothesis is supplied by the [[central-limit-theorem|central limit theorem]]: for a sample proportion $\hat{p} = x/n$ from $n$ independent trials with $0 < p < 1$, $\sqrt{n}\,(\hat{p} - p)$ converges in distribution to the normal distribution with variance $\sigma^2 = p(1 - p)$.
 
-Three points of the statement matter in practice.
+Four points of the statement matter in practice.
 
-- **It is a statement about the limiting distribution, not about the variance itself.** A sample can have $x = 0$, and then $\ln \hat{p}$ is not defined, so $\ln \hat{p}$ has no variance in the strict sense. The "variance" below is the variance of the normal distribution that approximates $\ln \hat{p}$ in large samples. The remedy for zero cells is described under exact coverage below.
+- **The function must be defined at every value of the estimate, and the logarithm is not.** A sample can have $x = 0$, where $\ln \hat{p}$ is not defined, so the theorem does not apply to $g = \ln$ as it stands. The repair is to give $g$ a value at 0: define $g(0)$ as any fixed number, for example 0, and $g(y) = \ln y$ for $y > 0$. This $g$ is defined everywhere and is still differentiable at $p > 0$, so the theorem applies to it. The choice of $g(0)$ does not matter. Two choices give statistics that differ only when $x = 0$, an event of probability $(1 - p)^n$, so the probabilities of any interval under the two choices differ by at most $(1 - p)^n$, which tends to 0. The same repair, at $x = 0$ and at $x = n$, serves for the log odds.
+- **It is a statement about the limiting distribution, not about the variance itself.** Because of the samples with $x = 0$, $\ln \hat{p}$ has no variance in the strict sense, and with a value assigned at 0 its variance would depend on that value. The "variance" below is the variance of the normal distribution that approximates $\ln \hat{p}$ in large samples. The remedy for zero cells in practice is described under exact coverage below.
 - **The function must be differentiable at the true value, with a nonzero derivative.** The logarithm is, at every $p > 0$, and the log odds at every $p$ strictly between 0 and 1.
 - **The approximation is good when the sample is large enough for $\hat{p}$ to stay where $g$ is nearly linear.** How large is checked below by exact calculation.
 
-**The log of a proportion.** With $\hat{p} = x/n$, the limiting variance is $\sigma^2 = p(1 - p)$, so the approximate variance of $\hat{p}$ is $p(1 - p)/n$. The function $g(p) = \ln p$ has $g'(p) = 1/p$. By the theorem, $\ln \hat{p}$ is approximately normal with mean $\ln p$ and variance
+**The log of a proportion.** With $\hat{p} = x/n$, the limiting variance is $\sigma^2 = p(1 - p)$, so the approximate variance of $\hat{p}$ is $p(1 - p)/n$. The function $g(p) = \ln p$ has $g'(p) = 1/p$. By the theorem, with $g$ given a value at 0 as above, $\ln \hat{p}$ is approximately normal with mean $\ln p$ and variance
 
 $$\operatorname{Var}(\ln \hat{p}) \approx \frac{1}{p^2} \cdot \frac{p(1-p)}{n} = \frac{1 - p}{np}.$$
 
-Estimating $p$ by $x/n$ gives $(1 - x/n)/x = 1/x - 1/n$. Replacing $p$ by its estimate inside the variance does not change the limiting normal distribution of the standardized statistic, again by Slutsky's theorem.
+Estimating $p$ by $x/n$ gives $(1 - x/n)/x = 1/x - 1/n$. Replacing $p$ by its estimate inside the variance does not change the limiting normal distribution of the standardized statistic. By the law of large numbers (Grinstead and Snell, 1997, Theorem 8.2), $\hat{p}$ is within any fixed margin of $p$ with probability tending to 1, so the estimated variance divided by the true one tends to 1 in the same sense, and Slutsky's theorem then applies.
 
 Back to the running example. For a sample of $n = 200$ obese adults, with $p = 0.2058$, the formula gives $(1 - p)/(np) = 0.0193$. The exact variance of $\ln \hat{p}$, computed from the binomial distribution over the samples with at least one case, is 0.0200, about 4% larger. (A sample of 200 with no case has probability below $10^{-19}$.) With $n = 1{,}000$ the two agree to within 1%.
 
@@ -231,7 +248,7 @@ The log odds ratio is the difference of the two groups' log odds, $\ln \widehat{
 
 $$\operatorname{SE}(\ln \widehat{\text{OR}}) = \sqrt{\frac{1}{a} + \frac{1}{b} + \frac{1}{c} + \frac{1}{d}},$$
 
-with the interval $\widehat{\text{OR}} \times e^{\pm z_{1-\alpha/2}\operatorname{SE}}$. Breslow and Day (1980, §4.3) give it as the logit limits, from the normal approximation of Woolf (1955). The formula is symmetric in the four cells. So it is the same whether the table was sampled by exposure (rows) or by outcome (columns), which makes it the interval for case-control studies as well.
+with the interval $\widehat{\text{OR}} \times e^{\pm z_{1-\alpha/2}\operatorname{SE}}$. Breslow and Day (1980) give it as the logit limits, from the normal approximation of Woolf (1955). The formula is symmetric in the four cells. So it is the same whether the table was sampled by exposure (rows) or by outcome (columns), which makes it the interval for case-control studies as well.
 
 ### A worked example
 
@@ -259,7 +276,7 @@ Back to the simulated case-control sample. Its Woolf interval is $2.256 \times e
 
 ### Exact coverage
 
-Both intervals rest on large-sample approximations. An exact calculation shows how well they keep their 95% in samples of realistic size: at the two pairs of risks taken from the NHANES adults they cover at least 95% of the time, and at one other pair Woolf's interval falls slightly short. Because the counts in each group are binomial, the actual coverage can be computed exactly, as for the intervals of [[confidence-intervals-for-a-proportion|Confidence Intervals for a Proportion]]. Sum, over every pair of counts $(a, c)$, the probability of that pair whenever its interval contains the true ratio.
+Both intervals rest on large-sample approximations. An exact calculation shows how well they keep their 95% in samples of realistic size: at the two pairs of risks taken from the NHANES adults they cover at least 95% of the time, and at one other pair both fall slightly short. Because the counts in each group are binomial, the actual coverage can be computed exactly, as for the intervals of [[confidence-intervals-for-a-proportion|Confidence Intervals for a Proportion]]. Sum, over every pair of counts $(a, c)$, the probability of that pair whenever its interval contains the true ratio.
 
 A table with a zero cell has no finite log ratio. A common remedy, used here, adds 0.5 to every cell of such a table. The table gives the coverage for $n$ adults per group, at the population risks of obesity and diabetes and at the much smaller risks of adults aged 18 to 39:
 
@@ -276,8 +293,8 @@ At these risks the log intervals err on the side of caution. Their coverage is a
 
 These results are for two particular pairs of risks and for samples of fixed size per exposure group. They should not be read as a general guarantee.
 
-- With a common outcome and no association, both risks equal to one half, Woolf's interval covers the true odds ratio with probability 0.943 at 50 adults per group and 0.944 at 100, slightly below 95%.
-- Breslow and Day (1980, §4.3) report Gart and Thomas's finding that the logit limits for the odds ratio are generally too narrow when calculated from small samples. They describe exact methods for small tables (§4.2), based on the conditional distribution of the table given its margins.
+- With a common outcome and no association, both risks equal to one half, Woolf's interval covers the true odds ratio with probability 0.943 at 50 adults per group, 0.944 at 100 and 0.949 at 200. Katz's interval covers the true relative risk with probability 0.960, 0.956 and 0.949 at the same three sizes. So Woolf's interval is slightly below 95% at all three, and Katz's at 200.
+- Breslow and Day (1980) report Gart and Thomas's finding that the logit limits for the odds ratio are generally too narrow when calculated from small samples. They describe exact methods for small tables, based on the conditional distribution of the table given its margins.
 
 ## Adjusting for a confounder
 
@@ -300,13 +317,13 @@ It is a weighted average of the table odds ratios $a_k d_k/(b_k c_k)$, with weig
 
 $$\frac{a_k d_k}{n_k} = \frac{a_k d_k}{b_k c_k} \cdot \frac{b_k c_k}{n_k},$$
 
-and the denominator is the sum of the weights. Mantel and Haenszel (1959) proposed it. Breslow and Day (1980, §4.4) recommend it for its simplicity, its consistency even with many small tables, and its immunity to zero cells.
+and the denominator is the sum of the weights. Mantel and Haenszel (1959) proposed it. Breslow and Day (1980) recommend it for its simplicity, its consistency even with many small tables, and its immunity to zero cells.
 
 The estimator of the same form for the relative risk is
 
 $$\widehat{\text{RR}}_{\text{MH}} = \frac{\sum_k a_k (c_k + d_k)/n_k}{\sum_k c_k (a_k + b_k)/n_k}.$$
 
-It is a weighted average of the table relative risks with weights $c_k(a_k + b_k)/n_k$, by the same step: each numerator term is the table's relative risk times its weight,
+It is a weighted average of the table relative risks with weights $c_k(a_k + b_k)/n_k$, when no table has $c_k = 0$, by the same step: each numerator term is the table's relative risk times its weight,
 
 $$\frac{a_k (c_k + d_k)}{n_k} = \frac{a_k/(a_k + b_k)}{c_k/(c_k + d_k)} \cdot \frac{c_k (a_k + b_k)}{n_k},$$
 
@@ -350,7 +367,7 @@ the variance of the Katz interval. For the smoking data the standard error is 0.
 
 $$E_k = \frac{(a_k + b_k)(a_k + c_k)}{n_k}, \qquad V_k = \frac{(a_k + b_k)(c_k + d_k)(a_k + c_k)(b_k + d_k)}{n_k^2\,(n_k - 1)},$$
 
-those of the hypergeometric distribution, the distribution behind Fisher's exact test in [[comparing-two-proportions|Comparing Two Proportions]]. Breslow and Day (1980, §4.4) give the test in this form, and the script confirms the two formulas against the exact distribution for the youngest age group. The statistic compares the total of the $a_k$ with the total expected:
+those of the hypergeometric distribution, the distribution behind Fisher's exact test in [[comparing-two-proportions|Comparing Two Proportions]]. Breslow and Day (1980) present the test for case-control data, and the script confirms the two formulas against the exact distribution for the youngest age group. The statistic compares the total of the $a_k$ with the total expected:
 
 $$z_{\text{MH}} = \frac{\sum_k a_k - \sum_k E_k}{\sqrt{\sum_k V_k}},$$
 
@@ -517,8 +534,8 @@ scipy's default `kind='conditional'` returns the conditional maximum likelihood 
 
 ## References
 
-- Breslow, N. E., and Day, N. E. (1980). *Statistical Methods in Cancer Research, Volume I: The Analysis of Case-Control Studies*, §1.1, §2.8 (Estimation of the relative risk from case-control studies), §4.3 (logit limits) and §4.4 (the Mantel–Haenszel estimate and test). IARC Scientific Publications No. 32. International Agency for Research on Cancer.
-- Casella, G., and Berger, R. L. (2002). *Statistical Inference* (2nd ed.). Duxbury. Theorem 5.5.17 (Slutsky's theorem) and Theorem 5.5.24 (the limiting distribution of a differentiable function of an estimator).
+- Breslow, N. E., and Day, N. E. (1980). *Statistical Methods in Cancer Research, Volume I: The Analysis of Case-Control Studies*. IARC Scientific Publications No. 32. International Agency for Research on Cancer.
+- Casella, G., and Berger, R. L. (2002). *Statistical Inference* (2nd ed.). Duxbury. Slutsky's theorem and the limiting distribution of a differentiable function of an estimator.
 - Centers for Disease Control and Prevention (2006). *Principles of Epidemiology in Public Health Practice: An Introduction to Applied Epidemiology and Biostatistics* (3rd ed., updated 2011), Lesson 3, Section 5: Measures of Association. SS1978. Office of Workforce and Career Development, CDC. https://archive.cdc.gov/www_cdc_gov/csels/dsepd/ss1978/lesson3/section5.html
 - Cornfield, J. (1951). A method of estimating comparative rates from clinical data: Applications to cancer of the lung, breast, and cervix. *Journal of the National Cancer Institute*, 11(6), 1269–1275.
 - Doll, R., and Hill, A. B. (1952). A study of the aetiology of carcinoma of the lung. *British Medical Journal*, 2(4797), 1271–1286.
@@ -530,5 +547,5 @@ scipy's default `kind='conditional'` returns the conditional maximum likelihood 
 - Robins, J., Breslow, N., and Greenland, S. (1986). Estimators of the Mantel–Haenszel variance consistent in both sparse data and large-strata limiting models. *Biometrics*, 42(2), 311–323.
 - SciPy documentation. `scipy.stats.contingency.relative_risk` and `scipy.stats.contingency.odds_ratio`. https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.contingency.odds_ratio.html
 - statsmodels documentation. `statsmodels.stats.contingency_tables.StratifiedTable`. https://www.statsmodels.org/stable/generated/statsmodels.stats.contingency_tables.StratifiedTable.html
-- van der Vaart, A. W. (1998). *Asymptotic Statistics*. Cambridge University Press. Theorem 3.1 (the same result for functions of several variables).
+- van der Vaart, A. W. (1998). *Asymptotic Statistics*. Cambridge University Press. The same result for functions of several variables.
 - Woolf, B. (1955). On estimating the relation between blood group and disease. *Annals of Human Genetics*, 19(4), 251–253.

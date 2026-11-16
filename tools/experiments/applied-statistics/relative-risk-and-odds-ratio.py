@@ -343,7 +343,13 @@ assert abs(rr_from(orr, p2) - rr) < 1e-12
 for base in [0.01, 0.05, 0.10, 0.20, 0.30, 0.40]:
     assert abs(rr_from(2 * (1 - base) / (1 - 2 * base), base) - 2) < 1e-12
 assert round(1 - p2 + p2 * orr, 4) == 1.1147
-assert round(rr_from(86 * 94 / (64 * 56), p2), 3) == 1.972 and round(1 - p2 + p2 * 86 * 94 / (64 * 56), 4) == 1.1440
+g = np.random.default_rng(7)                      # the article's first case-control sample again
+cs1 = g.choice(iD, 150, replace=False)
+ct1 = g.choice(iC, 150, replace=False)
+xa, ya = int(O[cs1].sum()), int(O[ct1].sum())
+or_cc1 = xa * (150 - ya) / ((150 - xa) * ya)
+assert (xa, 150 - xa, ya, 150 - ya) == (86, 64, 56, 94) and round(or_cc1, 3) == 2.256
+assert round(rr_from(or_cc1, p2), 3) == 1.972 and round(1 - p2 + p2 * or_cc1, 4) == 1.1440
 
 # Problem 4: the crude smoking table, Katz and Woolf step by step
 rr4, se4r, lo4r, hi4r = pdat.katz_rr(*t)
@@ -383,15 +389,15 @@ assert (round(M5['E'].sum(), 2), round(M5['V'].sum(), 2), round(M5['z'], 2)) == 
 assert [round(o_, 3) for o_ in ors5] == [3.050, 2.881, 1.754] and [round(r_, 3) for r_ in rrs5] == [2.979, 2.503, 1.487]
 print(f'P5: stratum ORs {[round(o_, 3) for o_ in ors5]}, RRs {[round(r_, 3) for r_ in rrs5]}; crude OR {orr:.3f}, RR {rr:.3f}')
 # the hand arithmetic shown in the problems
-assert 615 * 2162 == 1329630 and 2168 * 162 == 351216 and round(0.9303 / 0.7790, 4) == 1.1942
-assert round(3.170 * 1.1942, 3) == 3.786 and round(o1 / r1, 2) == 1.19
-assert 86 * 269 == 23134 and 64 * 181 == 11584 and round(math.log(o5), 4) == 0.6917
-assert round(1 / 86 + 1 / 64 + 1 / 181 + 1 / 269, 4) == 0.0365
+assert ta[0] * ta[3] == 1329630 and ta[1] * ta[2] == 351216 and round(o1 / r1, 2) == 1.19
+assert (round(1 - q2, 4), round(1 - q1, 4)) == (0.9303, 0.7790)
+assert x_ * (450 - y_) == 23134 and (150 - x_) * y_ == 11584 and round(math.log(o5), 4) == 0.6917
+assert round(1 / x_ + 1 / (150 - x_) + 1 / y_ + 1 / (450 - y_), 4) == 0.0365
 assert (round(math.log(o5) - z975 * se5, 4), round(math.log(o5) + z975 * se5, 4)) == (0.3173, 1.0661)
-assert (round(86 / 267, 4), round(64 / 333, 4)) == (0.3221, 0.1922)
-assert 271 * 2624 == 711104 and 911 * 394 == 358934
-assert round(1 / 271 - 1 / 1182 + 1 / 394 - 1 / 3018, 6) == 0.005051 and round(se4r, 4) == 0.0711
-assert round(1 / 271 + 1 / 911 + 1 / 394 + 1 / 2624, 6) == 0.007707 and round(se4o, 4) == 0.0878
+assert (round(x_ / (x_ + y_), 4), round((150 - x_) / (600 - x_ - y_), 4)) == (0.3221, 0.1922)
+assert t[0] * t[3] == 711104 and t[1] * t[2] == 358934
+assert round(1 / t[0] - 1 / (t[0] + t[1]) + 1 / t[2] - 1 / (t[2] + t[3]), 6) == 0.005051 and round(se4r, 4) == 0.0711
+assert round(sum(1 / v_ for v_ in t), 6) == 0.007707 and round(se4o, 4) == 0.0878
 assert (round(math.log(rr4), 4), round(math.log(or4), 4)) == (0.5632, 0.6837)
 assert (round(math.log(rr4) - z975 * se4r, 4), round(math.log(rr4) + z975 * se4r, 4)) == (0.4239, 0.7024)
 assert (round(math.log(or4) - z975 * se4o, 4), round(math.log(or4) + z975 * se4o, 4)) == (0.5116, 0.8557)
@@ -403,6 +409,31 @@ for k_, s_ in enumerate(st5):
            round(s_[2] * (s_[0] + s_[1]) / n_, 3), round(float(M5['E'][k_]), 2), round(float(M5['V'][k_]), 2))
     assert row == [(1680, 13.462, 4.414, 13.619, 4.571, 12.95, 7.86), (1557, 71.124, 24.684, 77.328, 30.888, 93.56, 44.77),
                    (1870, 121.861, 69.459, 159.979, 107.576, 217.60, 92.16)][k_]
-assert round(640 * 34 / 1680, 2) == 12.95 and round((432 - 324.11) / math.sqrt(144.79), 2) == 8.97
+assert st5[0][0] + st5[0][2] == 34 and round(M5['a'] - M5['E'].sum(), 2) == 107.89 and round(math.sqrt(M5['V'].sum()), 2) == 12.03
 assert [round(100 * (s_[0] + s_[1]) / sum(s_), 1) for s_ in st5] == [38.1, 44.8, 40.7]
 assert [(s_[0] + s_[1], s_[2] + s_[3]) for s_ in st5] == [(640, 1040), (697, 860), (762, 1108)]
+
+print('-- Independent review (Nov 2026)')
+# the relative risk is not identifiable from a case-control design: the same exposure
+# probabilities among cases (alpha) and controls (beta), with different prevalences
+alpha, beta = a / (a + c), b / (b + d)
+or_ab = alpha * (1 - beta) / ((1 - alpha) * beta)
+assert (a + c, b + d) == (777, 4330) and abs(or_ab - orr) < 1e-12
+rr_pi = []
+for pi_ in [0.01, 0.05, (a + c) / (a + b + c + d), 0.30]:
+    r1_ = alpha * pi_ / (alpha * pi_ + beta * (1 - pi_))
+    r2_ = (1 - alpha) * pi_ / ((1 - alpha) * pi_ + (1 - beta) * (1 - pi_))
+    assert abs((r1_ / (1 - r1_)) / (r2_ / (1 - r2_)) - orr) < 1e-9          # the odds ratio never moves
+    rr_pi.append(round(r1_ / r2_, 3))
+    print(f'  alpha = {alpha:.4f}, beta = {beta:.4f}, prevalence {pi_:.4f}: p1 = {r1_:.4f}, p2 = {r2_:.4f}, '
+          f'RR = {r1_ / r2_:.3f}, OR = {(r1_ / (1 - r1_)) / (r2_ / (1 - r2_)):.3f}')
+assert rr_pi == [1.986, 1.930, 1.794, 1.618] and (round(alpha, 4), round(beta, 4)) == (0.5560, 0.3850)
+tiny = 1e-9
+assert abs((alpha * tiny / (alpha * tiny + beta)) / ((1 - alpha) * tiny / ((1 - alpha) * tiny + 1 - beta)) - orr) < 1e-6
+# coverage with both risks one half: Woolf and Katz, 50 to 200 per group
+cov_half = {n_: coverage(n_, 0.5, 0.5) for n_ in (50, 100, 200)}
+print('  both risks 0.5: ' + '; '.join(f'n = {n_}: Katz {v_[0]:.4f}, Woolf {v_[1]:.4f}' for n_, v_ in cov_half.items()))
+assert [round(cov_half[n_][1], 3) for n_ in (50, 100, 200)] == [0.943, 0.944, 0.949]
+assert [round(cov_half[n_][0], 3) for n_ in (50, 100, 200)] == [0.960, 0.956, 0.949]
+# P(x = 0) for the delta-method remark: (1 - p)^n
+assert abs(pr.binom_pmf(200, p1)[0] - (1 - p1) ** 200) < 1e-30

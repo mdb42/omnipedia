@@ -188,7 +188,7 @@ That is a ratio of $0.1612/0.1306 = 1.23$ to the never smokers. The crude excess
 
 {{figure: smoking-age.svg | Left: the age distributions of never smokers and former smokers among the NHANES adults; former smokers are concentrated in the oldest group. Right: the probability of diagnosed diabetes within each age group. Notice that the gaps on the right are small compared with the overall comparison of 22.9% against 13.1%. Former smokers have more diabetes at every age, but the overall figure weights the oldest group, where diabetes is commonest, far more heavily for former smokers.}}
 
-A **confounder** is a variable that is associated with the exposure (here, smoking history) and, separately, with the outcome (diabetes), and so can distort the comparison of the outcome between exposure groups. Breslow and Day (1980, §3.4) give the epidemiologist's treatment. Age is the classic confounder. That is why [[rates-and-standardization|Rates and Standardization]] adjusts death rates for it, and why the Mantel–Haenszel methods of [[relative-risk-and-odds-ratio|Relative Risk and the Odds Ratio]] adjust risk ratios for it.
+A **confounder** is a variable that is associated with the exposure (here, smoking history) and, separately, with the outcome (diabetes), and so can distort the comparison of the outcome between exposure groups. Breslow and Day (1980) give the epidemiologist's treatment. Age is the classic confounder. That is why [[rates-and-standardization|Rates and Standardization]] adjusts death rates for it, and why the Mantel–Haenszel methods of [[relative-risk-and-odds-ratio|Relative Risk and the Odds Ratio]] adjust risk ratios for it.
 
 ### When a comparison reverses
 
@@ -314,7 +314,7 @@ The crude ratio is $\sum_i u_i f_i / \sum_i v_i n_i$ with two different sets of 
 
 A conditional probability is an ordinary probability computed in a smaller population, and its direction matters: 79% of diabetic adults are hypertensive, but only 22% of hypertensive adults are diabetic. The multiplication rule builds joint probabilities one step at a time, the law of total probability writes an overall probability as a weighted average over groups, and Bayes' theorem reverses the condition. Total probability also explains confounding: former smokers' crude ratio of 1.76 falls to 1.23 when they are given the never smokers' ages.
 
-Throughout, we compared groups by setting two conditional probabilities side by side, such as 0.2058 against 0.1147. Epidemiology summarizes such a comparison in one number, and there are two standard choices, the relative risk and the odds ratio. [[relative-risk-and-odds-ratio|Relative Risk and the Odds Ratio]] defines both and proves that a study which starts from the cases can estimate only the second.
+Throughout, we compared groups by setting two conditional probabilities side by side, such as 0.2058 against 0.1147. Epidemiology summarizes such a comparison in one number, and there are two standard choices, the relative risk and the odds ratio. [[relative-risk-and-odds-ratio|Relative Risk and the Odds Ratio]] defines both and proves two things about a study which starts from the cases: it can estimate the second, and no calculation on its data can estimate the first.
 
 ## In Python
 
@@ -334,7 +334,7 @@ Every number in this article is computed by `tools/experiments/applied-statistic
 
 ## References
 
-- Breslow, N. E., and Day, N. E. (1980). *Statistical Methods in Cancer Research, Volume I: The Analysis of Case-Control Studies*, §3.4 (Confounding). IARC Scientific Publications No. 32. International Agency for Research on Cancer.
+- Breslow, N. E., and Day, N. E. (1980). *Statistical Methods in Cancer Research, Volume I: The Analysis of Case-Control Studies*. IARC Scientific Publications No. 32. International Agency for Research on Cancer.
 - Grinstead, C. M., and Snell, J. L. (1997). *Introduction to Probability* (2nd rev. ed.), §4.1 (Discrete conditional probability, independent events, Bayes' formula). American Mathematical Society.
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: DEMO_J, BPX_J, BPQ_J, BMX_J, DIQ_J and SMQ_J data files. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
 - Pagano, M., Gauvreau, K., and Mattie, H. (2022). *Principles of Biostatistics* (3rd ed.). CRC Press. The course text.
