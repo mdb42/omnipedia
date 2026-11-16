@@ -21,8 +21,12 @@ API:
     corpus.raw['okapi-bm25']   # {'body', 'html', 'masked', 'masked_code', 'line_offset', 'path'}
     corpus.to_json(path, text=True)
 """
+import hashlib
+import importlib
 import importlib.util
 import json
+import sys
+import types
 import re
 import subprocess
 from html.parser import HTMLParser
@@ -64,24 +68,31 @@ CORRECTIONS = re.compile(r'^corrections?\b', re.I)
 _APP_MODULES = {}
 
 
+def _stand_in_package(repo):
+    """A package named for this checkout whose path is its app/ directory but which runs no __init__.py,
+    so app modules with relative imports (app/wiki.py: `from . import render_cache`) can be imported
+    without building the whole site (the same approach as tools/db/load.py)."""
+    resolved = Path(repo).resolve()
+    name = 'omnipedia_app_' + hashlib.sha256(str(resolved).encode()).hexdigest()[:8]
+    if name not in sys.modules:
+        package = types.ModuleType(name)
+        package.__path__ = [str(resolved / 'app')]
+        sys.modules[name] = package
+    return name
+
+
 def load_app_module(name, repo=REPO):
     """app/<name>.py as a module, without importing the `app` package (which
     would build the whole site). Loaded once per process."""
     key = (name, str(Path(repo).resolve()))
     if key not in _APP_MODULES:
-        spec = importlib.util.spec_from_file_location(f'omnipedia_app_{name}', Path(repo) / 'app' / f'{name}.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        _APP_MODULES[key] = module
+        _APP_MODULES[key] = importlib.import_module(f'{_stand_in_package(repo)}.{name}')
     return _APP_MODULES[key]
 
 
 def load_wiki_module(repo=REPO):
     """app/wiki.py as a module, without importing the `app` package."""
-    spec = importlib.util.spec_from_file_location('omnipedia_app_wiki', Path(repo) / 'app' / 'wiki.py')
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    return load_app_module('wiki', repo)
 
 
 # ---------------------------------------------------------------- Markdown side
