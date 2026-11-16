@@ -5,7 +5,7 @@ tags: abstract algebra, groups, symmetric groups, permutations, cycle notation, 
 topic: groups
 ---
 
-Exchange the tiles 14 and 15 of a solved 15 puzzle, and no sequence of slides will put it right. Swap two edge pieces of a solved Rubik's cube, and no sequence of turns will repair it. Both facts rest on one property. Every rearrangement of a finite set can be built from swaps of two objects in many ways, yet the number of swaps is either always even or always odd. Why should that number have a fixed parity?
+Exchange the tiles 14 and 15 of a solved 15 puzzle, and no sequence of slides will put it right. Swap two edge pieces of a solved Rubik's cube, and no sequence of turns will repair it. Both facts rest on one property. Every rearrangement of a finite set can be built from swaps of two objects in many ways, yet the number of swaps is either always even or always odd. This article proves that the number has a fixed parity.
 
 A rearrangement of a set is a [[definition-of-a-group|permutation]], a bijection from the set to itself, and the permutations of $\{1, \ldots, n\}$ form the symmetric group $S_n$. It is the most important family of finite groups, for two reasons. Every group met so far in this unit lives inside one: the symmetries of the octagon permute its 8 vertices, and the moves of a Rubik's cube permute its 48 movable stickers. And by [[cayleys-theorem|Cayley's theorem]], every finite group whatsoever is a group of permutations.
 
@@ -27,7 +27,7 @@ $$\sigma^{-1} = \begin{pmatrix} 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\ 8 & 5 & 7 & 4 &
 
 **Products are composites, right factor first.** As in the course text and in Judson, the product $\alpha\beta$ of two permutations is the composite $\alpha \circ \beta$, so $(\alpha\beta)(x) = \alpha(\beta(x))$: apply $\beta$ first, then $\alpha$. (The [[rubiks-cube-group|Rubik's cube group]] follows the opposite convention, since cube notation is read left to right.)
 
-How many permutations are there? The idea of the count: choose where $n$ goes, and what remains is a permutation of $n - 1$ objects under new names.
+There are $n!$ permutations of $n$ objects. The idea of the count: choose where $n$ goes, and what remains is a permutation of $n - 1$ objects under new names.
 
 **Proposition.** $S_n$ has $n!$ elements.
 
@@ -57,15 +57,17 @@ Does the order of the two cycles in $(1 \; 5 \; 2 \; 8)(3 \; 6 \; 7)$ matter? It
 
 **Proposition.** Disjoint cycles commute.
 
-*Proof.* Let $\alpha$ and $\beta$ be disjoint cycles, and call the sets of elements they move $A$ and $B$; these are disjoint. Write $B^c$ for the set of elements outside $B$, which are exactly the elements that $\beta$ fixes. First, $\alpha$ carries $B^c$ into itself. An element of $A$ goes to an element of $A$, because a cycle sends each of its elements to another of its elements, and $A$ lies inside $B^c$. An element outside $A$ is fixed by $\alpha$. In the same way $\beta$ carries $A^c$, the set of elements that $\alpha$ fixes, into itself.
+*Proof.* Let $\alpha$ and $\beta$ be disjoint cycles, and call the sets of elements they move $A$ and $B$; these are disjoint. Write $B^c$ for the set of elements outside $B$, which are exactly the elements that $\beta$ fixes. First, $\alpha$ carries $B^c$ into itself. An element of $A$ goes to an element of $A$, because a cycle sends each of its elements to another of its elements, and $A$ lies inside $B^c$. An element outside $A$ is fixed by $\alpha$. Likewise $\beta$ carries $A^c$, the set of elements that $\alpha$ fixes, into itself. An element of $B$ goes to an element of $B$, and $B$ lies inside $A^c$. An element outside $B$ is fixed by $\beta$.
 
-Now take any $x$. Since $A$ and $B$ do not overlap, $x$ lies outside $B$ or outside $A$. If $x \in B^c$, then $\beta$ fixes $x$, and it also fixes $\alpha(x)$, which lies in $B^c$ by the first step. So $\alpha\beta(x) = \alpha(x) = \beta(\alpha(x))$. If $x \in A^c$, the same argument with the roles of $\alpha$ and $\beta$ exchanged gives $\beta\alpha(x) = \beta(x) = \alpha\beta(x)$. So $\alpha\beta$ and $\beta\alpha$ agree everywhere. $\blacksquare$
+Now take any $x$. Since $A$ and $B$ do not overlap, $x$ lies outside $B$ or outside $A$. If $x \in B^c$, then $\beta$ fixes $x$, and it also fixes $\alpha(x)$, which lies in $B^c$ by the first step. So $\alpha\beta(x) = \alpha(x) = \beta(\alpha(x))$. If $x \in A^c$, then $\alpha$ fixes $x$, and it also fixes $\beta(x)$, which lies in $A^c$. So $\beta\alpha(x) = \beta(x) = \alpha(\beta(x))$. So $\alpha\beta$ and $\beta\alpha$ agree everywhere. $\blacksquare$
 
 The script confirms that $(1 \; 5 \; 2 \; 8)(3 \; 6 \; 7)$ and $(3 \; 6 \; 7)(1 \; 5 \; 2 \; 8)$ are equal, and both are $\sigma$. Cycles that share an element usually do not commute: $(1 \; 2)(2 \; 3) = (1 \; 2 \; 3)$, while $(2 \; 3)(1 \; 2) = (1 \; 3 \; 2)$. For the first, the right factor acts first:
 
 - $1 \mapsto 1 \mapsto 2$;
 - $2 \mapsto 3 \mapsto 3$;
 - $3 \mapsto 2 \mapsto 1$.
+
+For the second, $(2 \; 3)(1 \; 2)$, the factor $(1 \; 2)$ acts first: $1 \mapsto 2 \mapsto 3$, then $3 \mapsto 3 \mapsto 2$, then $2 \mapsto 1 \mapsto 1$, which is the cycle $(1 \; 3 \; 2)$. The two products differ at 1.
 
 Every $S_n$ with $n \ge 3$ contains these two transpositions, and they do not commute:
 
@@ -99,7 +101,7 @@ The first payoff of the decomposition is the [[definition-of-a-group|order]] of 
 
 *Proof.* Let $\gamma = (a_1 \; a_2 \; \cdots \; a_k)$, with subscripts read modulo $k$, so that $\gamma(a_i) = a_{i + 1}$. Then $\gamma^j(a_i) = a_{i + j}$, which equals $a_i$ exactly when $k \mid j$; and $\gamma^j$ fixes every element outside the cycle. So $\gamma^j = 1$ exactly when $k$ divides $j$, and the order of $\gamma$ is $k$.
 
-Now let $\pi = \gamma_1 \cdots \gamma_m$ with disjoint cycles of lengths $k_1, \ldots, k_m$. Because disjoint cycles commute, the factors can be regrouped, and $\pi^j = \gamma_1^j \cdots \gamma_m^j$. Each $\gamma_i^j$ moves only elements of the cycle $\gamma_i$. So the factors $\gamma_i^j$ move disjoint sets of elements, and their product is the identity exactly when each factor is. So $\pi^j = 1$ exactly when $k_i \mid j$ for every $i$, that is, when $j$ is a common multiple of $k_1, \ldots, k_m$. The least positive such $j$ is $\operatorname{lcm}(k_1, \ldots, k_m)$. $\blacksquare$
+Now let $\pi = \gamma_1 \cdots \gamma_m$ with disjoint cycles of lengths $k_1, \ldots, k_m$. Because disjoint cycles commute, the factors can be regrouped, and $\pi^j = \gamma_1^j \cdots \gamma_m^j$. Each $\gamma_i^j$ moves only elements of the cycle $\gamma_i$. So the factors $\gamma_i^j$ move disjoint sets of elements, and their product is the identity exactly when each factor is. If every factor is the identity, so is the product. If some factor $\gamma_i^j$ moves an element $x$, then every other factor fixes both $x$ and $\gamma_i^j(x)$, which lie in the cycle $\gamma_i$. So the product sends $x$ to $\gamma_i^j(x) \neq x$ and is not the identity. So $\pi^j = 1$ exactly when $k_i \mid j$ for every $i$, that is, when $j$ is a common multiple of $k_1, \ldots, k_m$. The least positive such $j$ is $\operatorname{lcm}(k_1, \ldots, k_m)$. $\blacksquare$
 
 So $\sigma = (1 \; 5 \; 2 \; 8)(3 \; 6 \; 7)$ has order $\operatorname{lcm}(4, 3) = 12$, although neither of its cycles has order 12. The script computes all twelve powers. Some of them show the two cycles running on separate clocks:
 
@@ -115,28 +117,33 @@ So $\sigma = (1 \; 5 \; 2 \; 8)(3 \; 6 \; 7)$ has order $\operatorname{lcm}(4, 3
 
 The 3-cycle disappears at every multiple of 3 and the 4-cycle at every multiple of 4. The square of the 4-cycle splits into two transpositions, $(1 \; 5 \; 2 \; 8)^2 = (1 \; 2)(5 \; 8)$. A step of two around a loop of four visits only every other element.
 
-Inverses of cycles are read backwards: $(a_1 \; a_2 \; \cdots \; a_k)^{-1} = (a_k \; a_{k-1} \; \cdots \; a_1)$. The reversed cycle takes each element one step back around the same loop. For example $(2 \; 9 \; 4 \; 7 \; 5)^{-1} = (5 \; 7 \; 4 \; 9 \; 2) = (2 \; 5 \; 7 \; 4 \; 9)$ in $S_9$. A product of disjoint cycles is inverted cycle by cycle, which is how $\sigma^{-1}$ was written above.
+Inverses of cycles are read backwards: $(a_1 \; a_2 \; \cdots \; a_k)^{-1} = (a_k \; a_{k-1} \; \cdots \; a_1)$. The reversed cycle takes each element one step back around the same loop. For example $(2 \; 9 \; 4 \; 7 \; 5)^{-1} = (5 \; 7 \; 4 \; 9 \; 2) = (2 \; 5 \; 7 \; 4 \; 9)$ in $S_9$. A product of disjoint cycles is inverted cycle by cycle, which is how $\sigma^{-1}$ was written above. The reason is that disjoint cycles commute, and so do their inverses, which are cycles on the same elements. So $(\gamma_1 \cdots \gamma_m)(\gamma_1^{-1} \cdots \gamma_m^{-1})$ can be regrouped as $(\gamma_1\gamma_1^{-1}) \cdots (\gamma_m\gamma_m^{-1}) = 1$, and the product in the other order as well.
 
 ### Multiplying in cycle notation
 
-To compute a product, follow each element through the factors from right to left. Let $\tau = (1 \; 2 \; 3)(6 \; 8)$. In $\sigma\tau$, the element 1 goes to $\tau(1) = 2$ and then to $\sigma(2) = 8$. Then 8 goes to $\tau(8) = 6$ and $\sigma(6) = 7$. Continuing,
+To compute a product, follow each element through the factors from right to left. Let $\tau = (1 \; 2 \; 3)(6 \; 8)$. In $\sigma\tau$, the element 1 goes to $\tau(1) = 2$ and then to $\sigma(2) = 8$. Then 8 goes to $\tau(8) = 6$ and $\sigma(6) = 7$. The full traces, with the inner factor applied first, are
+
+| Product | Trace |
+|---|---|
+| $\sigma\tau$ | $1 \mapsto 2 \mapsto 8$, $\;8 \mapsto 6 \mapsto 7$, $\;7 \mapsto 7 \mapsto 3$, $\;3 \mapsto 1 \mapsto 5$, $\;5 \mapsto 5 \mapsto 2$, $\;2 \mapsto 3 \mapsto 6$, $\;6 \mapsto 8 \mapsto 1$ |
+| $\tau\sigma$ | $1 \mapsto 5 \mapsto 5$, $\;5 \mapsto 2 \mapsto 3$, $\;3 \mapsto 6 \mapsto 8$, $\;8 \mapsto 1 \mapsto 2$, $\;2 \mapsto 8 \mapsto 6$, $\;6 \mapsto 7 \mapsto 7$, $\;7 \mapsto 3 \mapsto 1$ |
+
+and 4 is fixed by both. So
 
 $$\sigma\tau = (1 \; 8 \; 7 \; 3 \; 5 \; 2 \; 6), \qquad \tau\sigma = (1 \; 5 \; 3 \; 8 \; 2 \; 6 \; 7).$$
 
 Both are 7-cycles fixing 4, but they are different, another instance of noncommutativity. The inverse of the product reverses the factors, $(\sigma\tau)^{-1} = \tau^{-1}\sigma^{-1}$, which the script confirms is different from $\sigma^{-1}\tau^{-1}$.
 
-**Check your understanding.** $\sigma$ has order 12 and $\tau$ has order 6. Must the order of $\sigma\tau$ divide $\operatorname{lcm}(12, 6) = 12$?
-
-It need not, and here it does not: $\sigma\tau$ is a 7-cycle, of order 7. The least-common-multiple rule is about the disjoint cycles of *one* permutation, which act on separate elements. The cycles of $\sigma$ and of $\tau$ overlap, and their product mixes them into a new loop.
+**Example (the order of a product).** The order of $\sigma\tau$ need not divide $\operatorname{lcm}(12, 6) = 12$, although $\sigma$ has order 12 and $\tau$ has order $\operatorname{lcm}(3, 2) = 6$. Here it does not: $\sigma\tau$ is a 7-cycle, of order 7. The least-common-multiple rule is about the disjoint cycles of *one* permutation, which act on separate elements. The cycles of $\sigma$ and of $\tau$ overlap, and their product mixes them into a new loop.
 
 ### Cycle types and their sizes
 
-How many permutations have a given cycle type? Suppose the type has $m_k$ cycles of length $k$ for each $k$, so that $\sum_k k \, m_k = n$. Write down the pattern of parentheses for that type and fill the $n$ slots with $1, \ldots, n$ in any of the $n!$ orders. Every permutation of the type arises, and each arises the same number of times:
+The number of permutations with a given cycle type has a simple formula. Suppose the type has $m_k$ cycles of length $k$ for each $k$, so that $\sum_k k \, m_k = n$. Write down the pattern of parentheses for that type and fill the $n$ slots with $1, \ldots, n$ in any of the $n!$ orders. Every permutation of the type arises, and each arises the same number of times:
 
 - each cycle of length $k$ can be started at any of its $k$ elements;
 - the $m_k$ cycles of the same length can be listed in any of $m_k!$ orders.
 
-So the number of permutations of the type is
+These are the only ways two fillings can give the same permutation, because a permutation determines its disjoint cycles, by the uniqueness in the theorem above. So each permutation of the type arises from exactly $\prod_k k^{m_k} \, m_k!$ fillings, and the number of permutations of the type is
 
 $$\frac{n!}{\prod_k k^{m_k} \, m_k!}.$$
 
@@ -168,15 +175,13 @@ $$\rho \, (a_1 \; a_2 \; \cdots \; a_k) \, \rho^{-1} = (\rho(a_1) \;\; \rho(a_2)
 
 *Proof.* Let $\gamma = (a_1 \; \cdots \; a_k)$. At the element $\rho(a_i)$, the left side gives $\rho(\gamma(\rho^{-1}(\rho(a_i)))) = \rho(\gamma(a_i)) = \rho(a_{i+1})$, which is what the right side does. Any other element $y$ is not of the form $\rho(a_i)$, so $\rho^{-1}(y)$ is not among the $a_i$, $\gamma$ fixes it, and the left side sends $y$ to $\rho(\rho^{-1}(y)) = y$, as the right side does. $\blacksquare$
 
-In words, conjugating by $\rho$ renames every object $x$ as $\rho(x)$ and leaves the shape of the cycle alone. Since $\rho\alpha\beta\rho^{-1} = (\rho\alpha\rho^{-1})(\rho\beta\rho^{-1})$, the rule applies to each cycle of a product separately. So **conjugate permutations have the same cycle type**. Check it with $\sigma$ as the renaming: $\sigma$ sends $1, 2, 3, 6, 8$ to $5, 8, 6, 7, 1$, and the script confirms
+In words, conjugating by $\rho$ renames every object $x$ as $\rho(x)$ and leaves the shape of the cycle alone. Since $\rho\alpha\beta\rho^{-1} = (\rho\alpha\rho^{-1})(\rho\beta\rho^{-1})$, the rule applies to each cycle of a product separately. Disjoint cycles stay disjoint, because $\rho$ is one-to-one. So **conjugate permutations have the same cycle type**. Check it with $\sigma$ as the renaming: $\sigma$ sends $1, 2, 3, 6, 8$ to $5, 8, 6, 7, 1$, and the script confirms
 
 $$\sigma \, (1 \; 2 \; 3)(6 \; 8) \, \sigma^{-1} = (5 \; 8 \; 6)(7 \; 1).$$
 
-Conversely, two permutations of the same cycle type are conjugate. Line up their cycles of equal length one under the other. The permutation that sends each entry of the first to the entry below it does the renaming. This is the algebra behind the setup moves of the [[rubiks-cube-group|Rubik's cube]], where a conjugate $X M X^{-1}$ does the work of $M$ on other pieces.
+Conversely, two permutations of the same cycle type are conjugate. Write each as a product of disjoint cycles with the 1-cycles included, and line up their cycles of equal length one under the other. Each of $1, \ldots, n$ then appears exactly once in each row, so the map $\rho$ that sends each entry of the first row to the entry below it is a permutation. By the proposition, applied to each cycle, the conjugate by $\rho$ of the first permutation has exactly the cycles of the second row, so it is the second permutation. This is the algebra behind the setup moves of the [[rubiks-cube-group|Rubik's cube]], where a conjugate $X M X^{-1}$ does the work of $M$ on other pieces.
 
-**Check your understanding.** Could some conjugate $\rho\sigma\rho^{-1}$ of the running example be a 7-cycle, such as $\sigma\tau$?
-
-No. Every conjugate of $\sigma$ has the cycle type $(4, 3, 1)$ of $\sigma$: a 4-cycle, a disjoint 3-cycle and a fixed point. A 7-cycle has type $(7, 1)$, so it lies in a different family.
+**Example (no conjugate of $\sigma$ is a 7-cycle).** No conjugate $\rho\sigma\rho^{-1}$ of the running example is a 7-cycle, such as $\sigma\tau$. Every conjugate of $\sigma$ has the cycle type $(4, 3, 1)$ of $\sigma$: a 4-cycle, a disjoint 3-cycle and a fixed point. A 7-cycle has type $(7, 1)$, so it lies in a different family.
 
 ## Transpositions and parity
 
@@ -188,13 +193,14 @@ Follow the elements through the factors from the right:
 
 - $a_1$ is sent to $a_2$ by the first factor and then left alone;
 - each $a_i$ with $2 \le i < k$ is sent to $a_1$ by the factor $(a_1 \; a_i)$ and then to $a_{i+1}$ by the next one;
-- $a_k$ is untouched until the last factor sends it to $a_1$.
+- $a_k$ is untouched until the last factor sends it to $a_1$;
+- every other element is fixed by every factor.
 
-With the disjoint cycle theorem this proves:
+So a cycle of length $k \ge 2$ is a product of $k - 1$ transpositions. The identity is the product $(1 \; 2)(1 \; 2)$, which needs $n \ge 2$. With the disjoint cycle theorem this proves:
 
 **Proposition.** Every permutation in $S_n$, $n \ge 2$, is a product of transpositions.
 
-For the running example, $\sigma = (1 \; 8)(1 \; 2)(1 \; 5)(3 \; 7)(3 \; 6)$, which the script confirms. The expression is far from unique. Since a transposition is its own inverse, $(1 \; 2)(1 \; 2)$ can be inserted anywhere. Sorting the bottom row of $\sigma$ by swapping neighboring entries, as the bubble sort algorithm does, writes $\sigma$ as a product of 21 transpositions of the form $(i \;\; i{+}1)$. There is one for each pair of entries that appear in the wrong order.
+For the running example, $\sigma = (1 \; 8)(1 \; 2)(1 \; 5)(3 \; 7)(3 \; 6)$, which the script confirms. The expression is far from unique. Since a transposition is its own inverse, $(1 \; 2)(1 \; 2)$ can be inserted anywhere. Sorting the bottom row of $\sigma$ by swapping neighboring entries, as the bubble sort algorithm does, writes $\sigma$ as a product of 21 transpositions of the form $(i \;\; i{+}1)$. There is one for each pair of entries that appear in the wrong order. The reason holds for any permutation $\pi$. Exchanging the entries in places $i$ and $i + 1$ of the bottom row replaces $\pi$ by $\pi \, (i \;\; i{+}1)$, since the new permutation sends $i$ to $\pi(i + 1)$ and $i + 1$ to $\pi(i)$. If the two entries were in the wrong order, the exchange puts that pair right and leaves the relative order of every other pair of entries alone, so the number of pairs in the wrong order drops by exactly one. When no neighboring pair is in the wrong order the row is sorted, and the permutation is the identity. So if $\pi$ has $N$ pairs in the wrong order, then $\pi \, t_1 t_2 \cdots t_N = 1$ for transpositions $t_j$ of neighbors, and $\pi = t_N \cdots t_2 t_1$, because each $t_j$ is its own inverse.
 
 What does not change is whether the number of transpositions is even or odd: $\sigma$ can be written with 5 and with 21, and never with an even number. Here is the plan of the proof. Multiplying by one transposition changes the number of cycles by exactly one. So after $m$ transpositions the count has changed parity $m$ times, and the count at the end is fixed by the permutation.
 
@@ -223,9 +229,7 @@ A permutation is **even** if it is a product of an even number of transpositions
 - A $k$-cycle has sign $(-1)^{k-1}$. Cycles of odd length are even, and cycles of even length, transpositions and 4-cycles among them, are odd.
 - The running example has $n - c(\sigma) = 8 - 3 = 5$, so $\sigma$ is odd, in agreement with its expressions by 5 and by 21 transpositions.
 
-**Check your understanding.** The running example $\sigma$ is a product of 5 transpositions. Can it be written as a product of 4? Of 7?
-
-Not of 4, since 4 is even and $\sigma$ is odd; the script also tries every product of four transpositions in $S_8$ and finds none equal to $\sigma$. Seven is possible: insert $(1 \; 2)(1 \; 2)$, which is the identity, into the expression with 5. The theorem forbids a change of parity, not a change of length.
+**Example (4 transpositions or 7).** The running example $\sigma$, a product of 5 transpositions, can be written as a product of 7 but not of 4. Not of 4, since 4 is even and $\sigma$ is odd; the script also tries every product of four transpositions in $S_8$ and finds none equal to $\sigma$. Seven is possible: insert $(1 \; 2)(1 \; 2)$, which is the identity, into the expression with 5. The theorem forbids a change of parity, not a change of length.
 
 The sign of a product is easy to predict, because the counts of transpositions add.
 
@@ -233,11 +237,11 @@ The sign of a product is easy to predict, because the counts of transpositions a
 
 *Proof.* Writing $\alpha$ as a product of $i$ transpositions and $\beta$ as a product of $j$ writes $\alpha\beta$ as a product of $i + j$, and $(-1)^{i + j} = (-1)^i(-1)^j$. $\blacksquare$
 
-The script checks the corollary on all pairs of permutations in $S_5$. The approach through counting cycles is one of several. The course text and Judson (2026, Lemma 5.1.14 and Theorem 5.1.15) prove first that the identity is never a product of an odd number of transpositions, by moving and canceling transpositions in a product. Others count inversions, the pairs of entries out of order in the bottom row, whose parity also equals the sign (for $\sigma$ there are 21).
+The script checks the corollary on all pairs of permutations in $S_5$. The approach through counting cycles is one of several. The course text and Judson (2026, Lemma 5.1.14 and Theorem 5.1.15) prove first that the identity is never a product of an odd number of transpositions, by moving and canceling transpositions in a product. Others count inversions, the pairs of entries out of order in the bottom row, whose parity also equals the sign (for $\sigma$ there are 21). That follows from the sorting argument above, which writes a permutation with $N$ inversions as a product of $N$ transpositions.
 
 ### The alternating group
 
-Do the even permutations form a group of their own, and how many are there? The idea: evenness survives products and inverses because signs multiply. For the count, sort the permutations by where they send $n$, as in the count of $S_n$, and follow how the numbers of even and odd ones grow with $n$.
+The even permutations form a group of their own, with half the elements of $S_n$. The idea: evenness survives products and inverses because signs multiply. For the count, sort the permutations by where they send $n$, as in the count of $S_n$, and follow how the numbers of even and odd ones grow with $n$.
 
 **Proposition.** For $n \ge 2$ the even permutations in $S_n$ form a group $A_n$ under composition, the **alternating group**, of order $n!/2$.
 
@@ -261,18 +265,73 @@ The position with every tile in order except 14 and 15 exchanged, and the blank 
 
 **The Rubik's cube.** Every quarter turn moves four corner pieces in a 4-cycle and four edge pieces in a 4-cycle, and a 4-cycle is odd. So after any sequence of turns, the permutation of the corners and the permutation of the edges have the same sign. A cube with exactly two edge pieces swapped has an odd edge permutation and an even corner permutation, so it cannot be solved. This is the first of the three invariants in [[rubiks-cube-group]].
 
-**Check your understanding.** A sequence of 7 quarter turns is applied to a solved cube. What is the sign of the permutation of the eight corners?
-
-It is $(-1)^7 = -1$, since each quarter turn moves the corners by a 4-cycle and signs multiply. So seven turns can never leave every corner in its starting place.
+**Example (seven quarter turns).** After a sequence of 7 quarter turns applied to a solved cube, the permutation of the eight corners has sign $(-1)^7 = -1$, since each quarter turn moves the corners by a 4-cycle and signs multiply. So seven turns can never leave every corner in its starting place.
 
 ## Permutation groups everywhere
 
-How far does this toolkit reach beyond $S_n$ itself? A **permutation group** is a group of permutations of a set: a collection of permutations that contains the identity and is closed under composition and inverses. Every group in this unit is one:
+This toolkit reaches well beyond $S_n$ itself. A **permutation group** is a group of permutations of a set: a collection of permutations that contains the identity and is closed under composition and inverses. Every group in this unit is one:
 
 - The dihedral group $D_n$ permutes the $n$ vertices of a regular polygon, as 16 of the $8!$ permutations of the octagon's vertices ([[dihedral-groups]]).
 - The rotations of a solid cube permute its four long diagonals, and every one of the $4! = 24$ permutations of the diagonals arises from exactly one rotation, so the rotation group of the cube is a copy of $S_4$ (Judson, 2026, Theorem 5.2.9).
 - The Rubik's cube group permutes 48 facets, and maps each move to a permutation of the 8 corners in $S_8$ and of the 12 edges in $S_{12}$ ([[rubiks-cube-group]]).
 - The group of units $U(9)$ permutes its own six elements: multiplying every element by 2 rearranges them, as the rows of its [[definition-of-a-group|Cayley table]] show. [[cayleys-theorem|Cayley's theorem]] turns this observation into a proof that every group is isomorphic to a group of permutations.
+
+## Worked problems
+
+These problems are from the course's assignment introducing groups. Each is solved in full from the results of this unit. Products are composites with the right factor applied first, as throughout this article and in the course text.
+
+**Problem 1.** Consider the permutation $(1 \; 2 \; 4 \; 5) \in S_5$, written in cycle notation. Find its output when the input is 2, when it is 5, and when it is 3.
+
+The cycle sends each of its entries to the next one and the last to the first: $1 \mapsto 2$, $2 \mapsto 4$, $4 \mapsto 5$, $5 \mapsto 1$. It fixes every element that is not in it. So the input 2 gives 4, the input 5 gives 1, and the input 3 gives 3.
+
+**Problem 2.** An element $s \in S_5$ is given in two-line notation, with each output below its input:
+
+$$s = \begin{pmatrix} 1 & 2 & 3 & 4 & 5 \\ 3 & 4 & 5 & 2 & 1 \end{pmatrix}.$$
+
+(a) Write $s$ in cycle notation. (b) Find the order of $s$.
+
+(a) Following 1 gives $1 \to 3 \to 5 \to 1$. The least element not yet used is 2, and $2 \to 4 \to 2$. All five elements are now used, so
+
+$$s = (1 \; 3 \; 5)(2 \; 4).$$
+
+(b) The order is 6. The two cycles are disjoint, of lengths 3 and 2, so by the proposition on orders $\lvert s \rvert = \operatorname{lcm}(3, 2) = 6$. The powers show it directly: $s^2 = (1 \; 5 \; 3)$, $s^3 = (2 \; 4)$, $s^4 = (1 \; 3 \; 5)$, $s^5 = (1 \; 5 \; 3)(2 \; 4)$ and $s^6 = 1$.
+
+**Problem 3.** Let $a = (1 \; 2 \; 3)$ and $b = (1 \; 2)$. Write $ab$, $ba$ and $a^2$ in disjoint cycle notation.
+
+The answers are $ab = (1 \; 3)$, $ba = (2 \; 3)$ and $a^2 = (1 \; 3 \; 2)$. Each element is followed through the right factor and then the left.
+
+| Product | Trace | Result |
+|---|---|---|
+| $ab$, $b$ first | $1 \mapsto 2 \mapsto 3$, $\;3 \mapsto 3 \mapsto 1$, $\;2 \mapsto 1 \mapsto 2$ | $(1 \; 3)$ |
+| $ba$, $a$ first | $1 \mapsto 2 \mapsto 1$, $\;2 \mapsto 3 \mapsto 3$, $\;3 \mapsto 1 \mapsto 2$ | $(2 \; 3)$ |
+| $a^2$ | $1 \mapsto 2 \mapsto 3$, $\;3 \mapsto 1 \mapsto 2$, $\;2 \mapsto 3 \mapsto 1$ | $(1 \; 3 \; 2)$ |
+
+So $ab \neq ba$. The answers depend on the convention: a text that applies the left factor first would get $(2 \; 3)$ for $ab$ and $(1 \; 3)$ for $ba$. The square $a^2 = (1 \; 3 \; 2)$ is also $a^{-1}$, the cycle $a$ read backwards, and it does not depend on the convention.
+
+**Problem 4.** Find the order of each permutation: (a) $(1 \; 2 \; 3)$; (b) $(1 \; 2)(3 \; 4)$; (c) $(1 \; 2)(1 \; 4)$.
+
+(a) The order is 3, since a $k$-cycle has order $k$.
+
+(b) The order is 2. The transpositions are disjoint, so the order is $\operatorname{lcm}(2, 2) = 2$.
+
+(c) The order is 3. The two transpositions share the element 1, so they are not disjoint and the least-common-multiple rule does not apply to them as written; it would give 2. First write the product in disjoint cycles, with $(1 \; 4)$ applied first: $1 \mapsto 4 \mapsto 4$, then $4 \mapsto 1 \mapsto 2$, then $2 \mapsto 2 \mapsto 1$, and 3 is fixed. So $(1 \; 2)(1 \; 4) = (1 \; 4 \; 2)$, a 3-cycle, of order 3. With the left factor applied first the product would be $(1 \; 2 \; 4)$, also a 3-cycle, so the order does not depend on the convention.
+
+**Problem 5.** Rewrite $(1 \; 2 \; 3 \; 4)^2 (1 \; 3)(1 \; 2)(3 \; 2 \; 1)$ as a product of disjoint cycles.
+
+The answer is $(1 \; 3)(2 \; 4)$. First the square: $(1 \; 2 \; 3 \; 4)^2$ sends $1 \mapsto 2 \mapsto 3$, $3 \mapsto 4 \mapsto 1$, $2 \mapsto 3 \mapsto 4$ and $4 \mapsto 1 \mapsto 2$, so $(1 \; 2 \; 3 \; 4)^2 = (1 \; 3)(2 \; 4)$. The product is therefore
+
+$$(1 \; 3)(2 \; 4) \cdot (1 \; 3) \cdot (1 \; 2) \cdot (3 \; 2 \; 1),$$
+
+and each element is followed through the factors from right to left. The factor $(3 \; 2 \; 1)$ sends $3 \mapsto 2$, $2 \mapsto 1$ and $1 \mapsto 3$.
+
+| Start | after $(3 \; 2 \; 1)$ | after $(1 \; 2)$ | after $(1 \; 3)$ | after $(1 \; 3)(2 \; 4)$ |
+|---|---|---|---|---|
+| 1 | 3 | 3 | 1 | 3 |
+| 2 | 1 | 2 | 2 | 4 |
+| 3 | 2 | 1 | 3 | 1 |
+| 4 | 4 | 4 | 4 | 2 |
+
+So the product sends $1 \mapsto 3$, $3 \mapsto 1$, $2 \mapsto 4$ and $4 \mapsto 2$, which is $(1 \; 3)(2 \; 4)$. A second route confirms it. The two right-hand factors give $(1 \; 2)(3 \; 2 \; 1) = (1 \; 3)$, by the first two columns of the table. The cycles $(1 \; 3)$ and $(2 \; 4)$ are disjoint, so they commute, and $(1 \; 3)(2 \; 4)(1 \; 3) = (2 \; 4)(1 \; 3)(1 \; 3) = (2 \; 4)$. The whole product is $(2 \; 4)(1 \; 3)$.
 
 ## Where it leads
 
@@ -286,7 +345,7 @@ How far does this toolkit reach beyond $S_n$ itself? A **permutation group** is 
 
 Every permutation is a product of disjoint cycles in essentially one way. The cycles turn orders into least common multiples and make conjugation a relabeling. Every permutation is also a product of transpositions, and since each transposition changes the number of cycles by exactly one, the parity of their number is fixed. That is why the 15 puzzle with 14 and 15 exchanged cannot be solved.
 
-We used rules such as $(\sigma\tau)^{-1} = \tau^{-1}\sigma^{-1}$ freely. Do they hold in every group? The next article, [[basic-properties-of-groups|Basic Properties of Groups]], proves them from the four axioms alone.
+We used rules such as $(\sigma\tau)^{-1} = \tau^{-1}\sigma^{-1}$ freely. They hold in every group: the next article, [[basic-properties-of-groups|Basic Properties of Groups]], proves them from the four axioms alone.
 
 ## References
 

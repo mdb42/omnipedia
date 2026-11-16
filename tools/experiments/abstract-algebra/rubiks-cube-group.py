@@ -582,3 +582,90 @@ print('  corners reassembled at random, edges correct: solvable', corner_ok, 'of
 print("  orders: R U R' U' =", order(sexy), "; its inverse U R U' R' =", order(inv(sexy)))
 print("  R U R' U' corner cycles and edge cycles (cubies):", [(len(c), sum(state(sexy)[1][p] for p in c) % 3) for c in cubie_cycles(state(sexy)[0])],
       [(len(c), sum(state(sexy)[3][p] for p in c) % 2) for c in cubie_cycles(state(sexy)[2])])
+
+print('\n== Worked problems (reference pass, Nov 2026)')
+# Body claims added in the reference pass.
+assert then(RU, parse("U' R'")) == ID and then(parse("U' R'"), RU) == ID
+for a_ in range(4):
+    for b_ in range(4):
+        m_ = then(power(U, a_), power(D, b_))
+        assert m_ == then(power(D, b_), power(U, a_))
+assert len({then(power(U, a_), power(D, b_)) for a_ in range(4) for b_ in range(4)}) == 16
+assert len({then(power(U, a_), power(D2_, b_)) for a_ in range(4) for b_ in range(2)}) == 8
+assert factorial(8) * (factorial(12) // 2) * 3 ** 7 * 2 ** 11 == order_G
+assert order(sf) == 2 and all(then(sf, inv(GEN[k_])) == then(inv(GEN[k_]), sf) for k_ in 'UDFBRL')
+for w_, x_ in [("R U", "F"), ("R' D' R D", "U"), ("R U R' U'", "L2 B")]:
+    assert order(then(then(parse(x_), parse(w_)), inv(parse(x_)))) == order(parse(w_))
+print('  inverse of R U; U^a D^b (16 moves) and U^a (D2)^b (8 moves) distinct; 8! (12!/2) 3^7 2^11 = |G|;'
+      ' conjugates have equal orders: True')
+
+
+def direct_order(m):
+    k_, p_ = 1, m
+    while p_ != ID:
+        p_, k_ = then(p_, m), k_ + 1
+    return k_
+
+
+def cubie_cycle_names(m):
+    cp_, tw_, ep_, fl_ = state(m)
+    out = []
+    for perm_, ori, mod in ((cp_, tw_, 3), (ep_, fl_, 2)):
+        for c_ in cubie_cycles(perm_):
+            out.append(([cubie_name(p_) for p_ in c_], sum(ori[p_] for p_ in c_) % mod))
+    fixed_turned = [cubie_name(p_) for p_ in CORNERS if cp_[p_] == p_ and tw_[p_]] + \
+                   [cubie_name(p_) for p_ in EDGES if ep_[p_] == p_ and fl_[p_]]
+    return out, fixed_turned
+
+
+def is_rotation(c_, want):
+    return len(c_) == len(want) and any(c_[i:] + c_[:i] == want for i in range(len(c_)))
+
+
+# (a) R^10
+R10 = power(R, 10)
+assert R10 == parse('R2') and R10 != ID and then(R10, R10) == ID and direct_order(R10) == 2 and direct_order(R) == 4
+print('  Problem 1(a): R^10 = R2, order', direct_order(R10))
+# (b) R U R' U
+mb = parse("R U R' U")
+assert direct_order(mb) == 5 == order(mb) and [power(mb, k_) == ID for k_ in range(1, 6)] == [False] * 4 + [True]
+assert sorted(len(c_) for c_ in cycles(mb)) == [5] * 5 and sum(1 for i_ in range(N) if mb[i_] != i_) == 25
+cyc_b, turned_b = cubie_cycle_names(mb)
+assert turned_b == [] and len(cyc_b) == 2 and cyc_b[0][1] == 0 and cyc_b[1][1] == 0
+assert is_rotation(cyc_b[0][0], ['UBL', 'UFL', 'UBR', 'UFR', 'DFR'])
+assert is_rotation(cyc_b[1][0], ['UL', 'UR', 'UF', 'UB', 'FR'])
+print("  Problem 1(b): R U R' U has order", direct_order(mb), '; cubie cycles', cyc_b, '; facet cycle lengths',
+      sorted(len(c_) for c_ in cycles(mb)))
+# (c) R U' F' U
+mc = parse("R U' F' U")
+assert direct_order(mc) == 7 == order(mc) and [power(mc, k_) == ID for k_ in range(1, 8)] == [False] * 6 + [True]
+assert sorted(len(c_) for c_ in cycles(mc)) == [7] * 5 and sum(1 for i_ in range(N) if mc[i_] != i_) == 35
+cyc_c, turned_c = cubie_cycle_names(mc)
+assert turned_c == [] and len(cyc_c) == 2 and cyc_c[0][1] == 0 and cyc_c[1][1] == 0
+assert is_rotation(cyc_c[0][0], ['DFL', 'DFR', 'UFR', 'UBR', 'DBR', 'UFL', 'UBL'])
+assert is_rotation(cyc_c[1][0], ['FL', 'DF', 'FR', 'UR', 'BR', 'DR', 'UL'])
+st_c = state(mc)
+assert sorted(cubie_name(p_) for p_ in CORNERS if st_c[0][p_] == p_) == ['DBL']
+assert sorted(cubie_name(p_) for p_ in EDGES if st_c[2][p_] == p_) == sorted(['UF', 'UB', 'DL', 'DB', 'BL'])
+st_b = state(mb)
+assert sum(1 for p_ in CORNERS if st_b[0][p_] == p_) == 3 and sum(1 for p_ in EDGES if st_b[2][p_] == p_) == 7
+print("  Problem 1(c): R U' F' U has order", direct_order(mc), '; cubie cycles', cyc_c, '; facet cycle lengths',
+      sorted(len(c_) for c_ in cycles(mc)))
+# Every move of at most 4 face turns is produced by a reduced sequence that is no longer.
+turns18 = [(f_, g_) for f_ in faces for g_ in (GEN[f_], then(GEN[f_], GEN[f_]), inv(GEN[f_]))]
+all_seq, red_seq = {ID: 0}, {ID: 0}
+layer_all, layer_red = [ID], [(ID, None)]
+for depth in range(1, 5):
+    layer_all = list({then(m_, g_) for m_ in layer_all for _, g_ in turns18})
+    for m_ in layer_all:
+        all_seq.setdefault(m_, depth)
+    nxt = {}
+    for m_, last_ in layer_red:
+        for f_, g_ in turns18:
+            if allowed(last_, f_):
+                nxt[(then(m_, g_), f_)] = None
+    layer_red = list(nxt)
+    for m_, _ in layer_red:
+        red_seq.setdefault(m_, depth)
+assert all_seq == red_seq
+print('  moves of at most 4 face turns:', len(all_seq), '; each is reached by a reduced sequence of the same least length: True')
