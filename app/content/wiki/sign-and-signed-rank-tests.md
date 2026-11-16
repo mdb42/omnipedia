@@ -63,7 +63,7 @@ the sum of the ranks of the positive differences, where $r_i$ is the rank of $|d
 
 $$W^+ + W^- = \frac{n(n+1)}{2}.$$
 
-Wilcoxon (1945) worked with "the sum of rank numbers of one sign only, + or −, whichever is less", and tabulated its small values. Software usually reports one of the two sums, and the $p$-value is the same either way.
+Wilcoxon (1945) worked with the smaller of the two sums, the rank sum of whichever sign has the lesser total, and tabulated its small values. Software usually reports one of the two sums, and the $p$-value is the same either way.
 
 ### The null distribution, by counting
 
@@ -81,7 +81,7 @@ $$P(D > 0,\ |D| \in A) = \tfrac12\,P(|D| \in A).$$
 
 Given any information about the size of a nonzero difference, then, its sign is plus with probability $\tfrac12$. That is independence of sign and size. The argument does not use continuity. It holds for discrete differences too, once the zeros are set aside. $\square$
 
-The pairs are independent, so the $n$ signs are independent of each other and of all $n$ sizes. The ranks depend only on the sizes. So, given the ranks, the signs attached to them are $n$ independent fair coin tosses. Every one of the $2^n$ patterns of signs is equally likely. The null distribution of $W^+$ is found by listing the patterns and adding up, for each, the ranks that carry a plus sign. This is the sign test's reasoning applied to ranks instead of counts, and like the sign test it is exact for any $n$. When some sizes are tied, the same statement holds with the midranks in place of the ranks $1, \dots, n$. The distribution is then exact given the observed midranks, and is called the exact conditional distribution.
+The pairs are independent, so, given which differences are zero, the $n$ nonzero signs are independent of each other and of all $n$ sizes. The ranks depend only on the sizes. So, given the ranks, the signs attached to them are $n$ independent fair coin tosses. Every one of the $2^n$ patterns of signs is equally likely. The null distribution of $W^+$ is found by listing the patterns and adding up, for each, the ranks that carry a plus sign. This is the sign test's reasoning applied to ranks instead of counts, and like the sign test it is exact for any $n$. When some sizes are tied, the same statement holds with the midranks in place of the ranks $1, \dots, n$. The distribution is then exact given the observed midranks, and is called the exact conditional distribution.
 
 The distribution is symmetric about its center $n(n+1)/4$. Reversing every sign in a pattern turns the plus ranks into the minus ranks, so it turns $W^+ = w$ into $W^+ = n(n+1)/2 - w$. The reversal matches the patterns in pairs, so each value $w$ has exactly as many patterns as its mirror image $n(n+1)/2 - w$.
 
@@ -144,7 +144,7 @@ Does more information always mean a smaller $p$-value? Wilcoxon's own example sa
 
 $$6,\ 8,\ 14,\ 16,\ 23,\ 24,\ 28,\ 29,\ 41,\ -48,\ 49,\ 56,\ 60,\ -67,\ 75.$$
 
-The two negative differences have ranks 10 and 14, so the smaller rank sum is 24. Wilcoxon's table showed that the probability of a total of 24 or less "is between 0.019 and 0.054 for 15 pairs", and he noted that Fisher's $t$-test gave 0.0497. The script recomputed all three tests:
+The two negative differences have ranks 10 and 14, so the smaller rank sum is 24. Wilcoxon read from his table that the probability of a total of 24 or less lies between 0.019 and 0.054 for 15 pairs, and he noted that Fisher's $t$-test gave 0.0497. The script recomputed all three tests:
 
 - the signed-rank test, by enumerating the $2^{15} = 32{,}768$ sign patterns: exact two-sided $2\,P(W^- \le 24) = 0.0413$;
 - the $t$-test: $t = 2.148$ and $p = 0.0497$, as Fisher found;
@@ -152,7 +152,7 @@ The two negative differences have ranks 10 and 14, so the smaller rank sum is 24
 
 That reversal of the usual order is instructive. The two negative differences are among the largest in absolute size. The tests that weigh sizes, by value or by rank, are pulled toward the null by them, while the sign test counts them as two votes out of fifteen.
 
-Recomputing Wilcoxon's Table II by enumeration reproduces his probabilities to within 0.01, and most to the third decimal. He described the tabulation as an exercise in counting partitions of integers. The number of sign patterns with $W^- = r$ is the number of ways to write $r$ as a sum of distinct ranks, which he related to tables of partitions. A computer makes the counting immediate. For small $n$ it can list the patterns. For larger $n$ it can build the distribution one rank at a time: if $P_{k}(w)$ is the distribution of the sum over the first $k$ ranks, then
+Recomputing Wilcoxon's table for the paired test by enumeration reproduces his probabilities to within 0.01, and about half of them to the third decimal; the largest differences are in the 5% column for 14 to 16 pairs. He described the tabulation as an exercise in counting partitions of integers. The number of sign patterns with $W^- = r$ is the number of ways to write $r$ as a sum of distinct ranks, which he related to tables of partitions. A computer makes the counting immediate. For small $n$ it can list the patterns. For larger $n$ it can build the distribution one rank at a time: if $P_{k}(w)$ is the distribution of the sum over the first $k$ ranks, then
 
 $$P_{k}(w) = \tfrac12 P_{k-1}(w) + \tfrac12 P_{k-1}(w - r_k),$$
 
@@ -176,11 +176,11 @@ $$z = \frac{\left|W^+ - \dfrac{n(n+1)}{4}\right| - \dfrac12}{\sqrt{\dfrac{n(n+1)
 
 with the one-half a continuity correction, since $W^+$ moves in steps of 1.
 
-**Why the distribution is close to normal.** $W^+$ is a sum of independent terms that do not share one distribution, so the theorem of [[central-limit-theorem|The Central Limit Theorem]] for identically distributed terms does not apply. The version that does is Lyapunov's (Billingsley, 1995, §27). Let $X_1, \dots, X_n$ be independent with means zero, and let $s_n^2$ be the variance of their sum. If
+**Why the distribution is close to normal.** $W^+$ is a sum of independent terms that do not share one distribution, so the theorem of [[central-limit-theorem|The Central Limit Theorem]] for identically distributed terms does not apply. The version that does is Lyapunov's (Billingsley, 1995). For each $n$ let $X_{n1}, \dots, X_{nn}$ be independent with means zero (the terms may change with $n$, as midranks do), and let $s_n^2$ be the variance of their sum. If
 
-$$\frac{1}{s_n^3}\sum_{i=1}^n E|X_i|^3 \to 0 \quad \text{as } n \to \infty,$$
+$$\frac{1}{s_n^3}\sum_{i=1}^n E|X_{ni}|^3 \to 0 \quad \text{as } n \to \infty,$$
 
-then the sum divided by $s_n$ converges in distribution to the standard normal. The theorem is cited, and its condition is checked here. Take $X_i = r_i\left(I_i - \tfrac12\right)$, so that $\sum X_i = W^+ - E(W^+)$. Since $I_i - \tfrac12$ is $\pm\tfrac12$, we have $|X_i| = r_i/2$ always, and
+then the sum divided by $s_n$ converges in distribution to the standard normal. The theorem is cited, and its condition is checked here. Write $X_i$ for $X_{ni}$, and take $X_i = r_i\left(I_i - \tfrac12\right)$, so that $\sum X_i = W^+ - E(W^+)$. Since $I_i - \tfrac12$ is $\pm\tfrac12$, we have $|X_i| = r_i/2$ always, and
 
 $$E|X_i|^3 = \left(\frac{r_i}{2}\right)^3, \qquad s_n^2 = \sum_{i=1}^n \left(\frac{r_i}{2}\right)^2.$$
 
@@ -226,7 +226,7 @@ Summing over the groups of ties and dividing by 4,
 
 $$\operatorname{Var}(W^+) = \frac{n(n+1)(2n+1)}{24} - \frac{1}{48}\sum_{\text{tie groups}} (t^3 - t),$$
 
-where $t$ is the number of values in each group of tied absolute differences. Kruskal and Wallis (1952, §3.1.2) derive the same reduction, $(t^3-t)/12$ in the sum of squares, for their test, and [[wilcoxon-rank-sum-test|the rank-sum test]] and [[kruskal-wallis-test|the Kruskal–Wallis test]] use it in this form. The correction is small unless the ties are extensive, but with measurements recorded coarsely they can be.
+where $t$ is the number of values in each group of tied absolute differences. Kruskal and Wallis (1952) derive the same reduction, $(t^3-t)/12$ in the sum of squares, for their test, and [[wilcoxon-rank-sum-test|the rank-sum test]] and [[kruskal-wallis-test|the Kruskal–Wallis test]] use it in this form. The correction is small unless the ties are extensive, but with measurements recorded coarsely they can be.
 
 ### Zero differences
 
@@ -322,13 +322,13 @@ where $f(0)$ is the density at the center of symmetry. These are the standard Pi
 
 Here is the idea behind them. A test is good at detecting a small shift if its statistic moves a lot when the center moves, compared with how much it varies by chance. The ratio of the two is the test's slope, and efficiency compares slopes.
 
-**The formal version.** The general result is a theorem of asymptotic statistics, cited here and not proved (van der Vaart, 1998, chapter 14, Theorem 14.19). The model is the shift family: $D = \Delta + E$, where $E$ has the symmetric density $f$, so the null hypothesis is $\Delta = 0$. A test rejects for large values of a statistic $T_n$ computed from $n$ observations. Suppose there are functions $\mu(\Delta)$ and $\sigma(\Delta)$ such that
+**The formal version.** The general result is a theorem of asymptotic statistics, cited here and not proved (see van der Vaart, 1998, chapter 14, Theorem 14.19). The model is the shift family: $D = \Delta + E$, where $E$ has the symmetric density $f$, so the null hypothesis is $\Delta = 0$. A test rejects for large values of a statistic $T_n$ computed from $n$ observations. Suppose there are functions $\mu(\Delta)$ and $\sigma(\Delta)$ such that
 
 $$\frac{\sqrt{n}\,\big(T_n - \mu(\Delta_n)\big)}{\sigma(\Delta_n)} \to N(0, 1) \quad \text{in distribution, along every sequence of shifts } \Delta_n = h/\sqrt{n},$$
 
-with $\mu$ differentiable at 0 and $\sigma$ continuous at 0. So $\mu(\Delta)$ is the value the statistic settles on when the shift is $\Delta$, and $\sigma(0)/\sqrt{n}$ is its standard deviation near the null hypothesis. The **slope** of the test is $\mu'(0)/\sigma(0)$. The theorem says that the efficiency of one such test relative to another is the squared ratio of their slopes.
+with $\mu$ differentiable at 0 and $\sigma$ continuous at 0. So $\mu(\Delta)$ is the value the statistic settles on when the shift is $\Delta$, and $\sigma(0)/\sqrt{n}$ is its standard deviation near the null hypothesis. The **slope** of the test is $\mu'(0)/\sigma(0)$. The theorem says that, under further regularity conditions on the family of distributions stated there (among them $\mu'(0) > 0$), the efficiency of one such test relative to another is the squared ratio of their slopes.
 
-The slopes are derived next. The convergence along shrinking shifts, which the theorem assumes, is not verified on this page. For the three statistics below it is part of the cited theory.
+The slopes are derived next. The convergence along shrinking shifts, which the theorem assumes, is not verified on this page. For the three statistics below it is part of the cited theory. Smooth shapes such as those in the table below are the setting the theorem is stated for. For the uniform density of the fourth worked problem, whose support moves with the shift, the slopes are computed in the same way, and the values 1 and $\tfrac13$ are the classical ones, but the cited theorem's conditions are not checked here.
 
 **The $t$-test.** Take $T_n = \bar{d}$, the mean difference. Then $\mu(\Delta) = \Delta$, so $\mu'(0) = 1$. The standard deviation of $\bar{d}$ is $\sigma/\sqrt{n}$, so $\sigma(0) = \sigma$. The slope is $1/\sigma$. (The $t$ statistic divides by the sample standard deviation instead of $\sigma$. The two agree in the limit, which is again part of the cited theory.)
 
@@ -350,7 +350,7 @@ Now the check on the normal case. For the normal density with standard deviation
 
 $$\text{ARE}(\text{signed-rank},\ t) = 12\sigma^2 \cdot \frac{1}{4\pi\sigma^2} = \frac{3}{\pi} = 0.955, \qquad \text{ARE}(\text{sign},\ t) = 4\sigma^2\cdot\frac{1}{2\pi\sigma^2} = \frac{2}{\pi} = 0.637.$$
 
-Under normality the signed-rank test needs about 5% more pairs than the $t$-test for the same power, and the sign test about 57% more. The second number is the price of the median met in [[sampling-distribution-of-the-mean|the sampling distribution of the mean]], whose variance for normal data is $\pi/2$ times that of the mean. Wilcoxon (1945) cited an efficiency of "63 percent" for the sign test from Cochran's work. He expected that his test, using "the magnitude of the differences as well as the signs", should do better, but wrote that its efficiency was "not known to me".
+Under normality the signed-rank test needs about 5% more pairs than the $t$-test for the same power, and the sign test about 57% more. The second number is the price of the median met in [[sampling-distribution-of-the-mean|the sampling distribution of the mean]], whose variance for normal data is $\pi/2$ times that of the mean. Wilcoxon (1945) cited an efficiency of 63 percent for the sign test from Cochran's work. He expected that his test, which uses the sizes of the differences as well as their signs, should do better, but wrote that he did not know its efficiency.
 
 **Example (the Laplace distribution).** For the Laplace (double exponential) distribution, which has a sharp peak at its center and heavier tails than the normal, the sign test is the most efficient of the three: it scores 2.0 against the $t$-test, and the signed-rank test 1.5. The fourth worked problem derives both values. For heavier-tailed distributions the comparison with the $t$-test reverses. The script computed the two expressions by numerical integration for five symmetric shapes:
 
@@ -384,7 +384,7 @@ For each shape the script drew 10,000 samples for each of 30 seeds:
 
 {{figure: power-by-shape.svg | Power of the paired t-test, the signed-rank test and the sign test with 20 pairs, for a shift of 0.66 standard deviations, under five shapes of the differences scaled to the same standard deviation. Read from left to right: under normality the signed-rank test is nearly as powerful as the t-test (0.78 against 0.80) and the sign test well behind (0.60); for heavier tails both rank tests overtake the t-test.}}
 
-In every comparison with the $t$-test the simulation goes the way the efficiencies say: a rank test has more power than the $t$-test for exactly the shapes where its efficiency is above 1. (For the contaminated normal the sign test's efficiency is 0.998, too close to 1 to predict a direction, and its power is three points lower.) The signed-rank test gives up two percentage points of power under normality and gains one to eight under the other shapes. One comparison between the two rank tests goes the other way. For the Laplace shape the sign test has the higher efficiency, 2.0 against 1.5, but with 20 pairs the signed-rank test has the higher power, 0.855 against 0.817. Part of the reason is that the sign test here runs at the lower level, 0.041 against 0.048. The efficiencies are limits for large samples and small shifts, and this is an observation from the experiment at $n = 20$, not a general fact. The rank tests' levels (0.048 and 0.041 for every shape, not shown in the table) do not depend on the shape at all, since their null distributions come from counting sign patterns. The $t$-test's level drifts slightly below 0.05 for heavy-tailed data, which makes it conservative rather than invalid. Its weakness with heavy tails is not that it rejects too often. It is that the standard deviation, inflated by the extreme values, swamps the shift the test is trying to detect.
+In every comparison with the $t$-test the simulation goes the way the efficiencies say: a rank test has more power than the $t$-test for exactly the shapes where its efficiency is above 1. (For the contaminated normal the sign test's efficiency is 0.998, too close to 1 to predict a direction, and its power is three points lower.) The signed-rank test gives up two percentage points of power under normality and gains one to eight under the other shapes. One comparison between the two rank tests goes the other way. For the Laplace shape the sign test has the higher efficiency, 2.0 against 1.5, but with 20 pairs the signed-rank test has the higher power, 0.855 against 0.817. The sign test here runs at the lower level, 0.041 against 0.048, but that explains only a small part of the gap. The script computed the sign test's exact power for this shape and shift: 0.816 at its own level, and about 0.825 if it is randomized up to the signed-rank test's level 0.048, still below 0.855. Most of the gap is a small-sample effect. The efficiencies are limits for large samples and small shifts, and this is an observation from the experiment at $n = 20$, not a general fact. The rank tests' levels (0.048 and 0.041 for every shape, not shown in the table) do not depend on the shape at all, since their null distributions come from counting sign patterns. The $t$-test's level drifts slightly below 0.05 for heavy-tailed data, which makes it conservative rather than invalid. Its weakness with heavy tails is not that it rejects too often. It is that the standard deviation, inflated by the extreme values, swamps the shift the test is trying to detect.
 
 ### When to use which
 
@@ -508,7 +508,7 @@ print(stats.wilcoxon(drug1, method='asymptotic', correction=True).pvalue)   # 0.
 
 ## References
 
-- Billingsley, P. (1995). *Probability and Measure* (3rd ed.). New York: Wiley. Section 27 (the central limit theorem under Lyapunov's condition).
+- Billingsley, P. (1995). *Probability and Measure* (3rd ed.). New York: Wiley. The chapter on the central limit theorem (Lyapunov's condition).
 - Cushny, A. R., and Peebles, A. R. (1905). The action of optical isomers. II. Hyoscines. *The Journal of Physiology*, 32(5–6), 501–510.
 - Fay, M. P., and Proschan, M. A. (2010). Wilcoxon–Mann–Whitney or t-test? On assumptions for hypothesis tests and multiple interpretations of decision rules. *Statistics Surveys*, 4, 1–39.
 - Fisher, R. A. (1925). *Statistical Methods for Research Workers*. Edinburgh: Oliver and Boyd. §24, Ex. 19. Online edition: Classics in the History of Psychology, York University. https://psychclassics.yorku.ca/Fisher/Methods/

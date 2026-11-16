@@ -435,7 +435,13 @@ print(f'P1 bottle caps: R = {rc["R"].tolist()}, sum R^2/n = {tot_c:.3f}, H = {to
       f'chi2(2) p = {rc["p"]:.4f} = exp(-H/2) = {math.exp(-rc["H"] / 2):.4f}; mean ranks {np.round(rc["Rbar"], 2).tolist()}')
 assert round(tot_c, 3) == 580.533 and round(tot_c / 13, 3) == 44.656 and round(rc['H'], 3) == 5.656
 assert round(rc['p'], 4) == 0.0591 and abs(rc['p'] - math.exp(-rc['H'] / 2)) < 1e-9
-assert np.round(rc['Rbar'], 2).tolist() == [4.8, 4.67, 10.0] and round(1348 / 27720, 4) == 0.0486
+assert np.round(rc['Rbar'], 2).tolist() == [4.8, 4.67, 10.0]
+assert (int(ge), cnt) == (1348, 27720) and round(ge / cnt, 4) == 0.0486      # the enumeration of Part 3
+assert len(rates) == 30 and round(sd.median_iqr(rates)[0], 4) == 0.0439      # null level of Part 4, four groups of 10
+# the power gains over the F test quoted for the shift models: normal, t3, exponential (percentage points)
+gains = [round(100 * (pw[name_]['KW'] - pw[name_]['F']), 1) for name_ in ('normal', 't3', 'exponential')]
+print('Kruskal-Wallis minus F, power in points (normal, t3, exponential):', gains)
+assert gains[0] < -3 and 9 <= gains[1] <= 10 and 11.5 <= gains[2] <= 12.5
 assert round(sd.chi2_cdf(5.991464547107979, 2), 6) == 0.95
 
 # Problem 2: the exact distribution of H for groups of 2, 1 and 1

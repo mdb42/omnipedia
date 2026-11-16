@@ -452,8 +452,8 @@ for sg_ in (1.0, 2.5):
     assert abs(i2 - 1 / (2 * sg_ * math.sqrt(math.pi))) < 1e-9
     a_sr, a_s = are(fn, sg_ ** 2)
     assert abs(a_sr - 3 / math.pi) < 1e-8 and abs(a_s - 2 / math.pi) < 1e-8
-assert round(3 / math.pi, 3) == 0.955 and round(2 / math.pi, 3) == 0.637
-assert round(math.pi / 3, 2) == 1.05 and round(math.pi / 2, 2) == 1.57
+assert round(ares['normal'][0], 3) == 0.955 and round(ares['normal'][1], 3) == 0.637
+assert round(1 / ares['normal'][0], 2) == 1.05 and round(1 / ares['normal'][1], 2) == 1.57
 
 # the small-sample table: every comparison with the t test goes the way the efficiency says;
 # the comparison between the two rank tests under the Laplace shape does not
@@ -467,13 +467,35 @@ assert ares['Laplace'][1] > ares['Laplace'][0] and power_tab['Laplace'][1][2][0]
 assert round(power_tab['Laplace'][1][1][0], 3) == 0.855 and round(power_tab['Laplace'][1][2][0], 3) == 0.817
 assert round(size_sr, 4) == 0.0484 and round(size_s, 4) == 0.0414
 
+# how much of that gap is the sign test's lower level: its exact power for the Laplace shape at n = 20,
+# at its own level and randomized up to the signed-rank test's level
+p_pos = 1 - 0.5 * math.exp(-delta * math.sqrt(2))       # P(D > 0) for a unit-variance Laplace shifted by delta
+pm_alt = np.array([math.comb(NP, i) * p_pos ** i * (1 - p_pos) ** (NP - i) for i in range(NP + 1)])
+pm_null = np.array([math.comb(NP, i) for i in range(NP + 1)]) / 2 ** NP
+core = np.zeros(NP + 1, bool)
+core[:kcrit + 1] = True
+core[NP - kcrit:] = True
+edge = np.zeros(NP + 1, bool)
+edge[kcrit + 1] = edge[NP - kcrit - 1] = True
+assert abs(pm_null[core].sum() - size_s) < 1e-12
+gamma = (size_sr - size_s) / pm_null[edge].sum()        # probability of rejecting at the next pair of counts
+pow_sign_exact = float(pm_alt[core].sum())
+pow_sign_rand = pow_sign_exact + gamma * float(pm_alt[edge].sum())
+print(f'Laplace, n = {NP}, shift {delta:.4f}: P(D > 0) = {p_pos:.4f}; sign test exact power {pow_sign_exact:.4f} at level '
+      f'{size_s:.4f}; randomized to level {size_sr:.4f} (gamma = {gamma:.4f}): {pow_sign_rand:.4f}; '
+      f'simulated signed-rank {power_tab["Laplace"][1][1][0]:.4f}, sign {power_tab["Laplace"][1][2][0]:.4f}')
+print(f'   to five places: {p_pos:.5f}, {pow_sign_exact:.5f}, {pow_sign_rand:.5f}')
+assert 0 < gamma < 1 and round(p_pos, 4) == 0.8035
+assert 0.815 <= pow_sign_exact < 0.816 and 0.825 <= pow_sign_rand < 0.826
+assert abs(pow_sign_exact - power_tab['Laplace'][1][2][0]) < 0.005 and pow_sign_rand < power_tab['Laplace'][1][1][0] - 0.02
+
 print('\n-- Worked problems')
 # Problem 1: drug 2 alone against no drug
 x2 = np.array([b for _, _, b in sd.SLEEP])
 assert x2.tolist() == [1.9, 0.8, 1.1, 0.1, -0.1, 4.4, 5.5, 1.6, 4.6, 3.4]
 pos2, neg2, n2_, p_sign2 = sign_test(x2)
 assert (pos2, neg2, n2_) == (9, 1, 10)
-assert Fraction(2 * (1 + 10), 2 ** 10) == Fraction(11, 512) and abs(p_sign2 - 22 / 1024) < 1e-12
+assert abs(p_sign2 - 22 / 1024) < 1e-12
 wp2, wm2, r2, s2_ = signed_rank(x2)
 assert sorted(r2.tolist()) == [1.5, 1.5, 3, 4, 5, 6, 7, 8, 9, 10] and (wp2, wm2) == (53.5, 1.5)
 all_w = enum_wplus(sorted(r2.tolist()))
@@ -494,13 +516,15 @@ assert round(float(x2.mean()), 2) == 2.33 and round(float(x2.std(ddof=1)), 3) ==
 assert round(t2, 3) == 3.680 and round(pt2, 4) == 0.0051
 
 # Problem 2: the smallest two-sided p-value of either test with n nonzero differences is 2/2^n
+p_min = {}
 for nn_ in range(1, 13):
     w_all = enum_wplus(range(1, nn_ + 1))
     top = nn_ * (nn_ + 1) // 2
     assert (w_all == 0).sum() == 1 and (w_all == top).sum() == 1
-assert [nn_ for nn_ in range(1, 20) if 2 / 2 ** nn_ <= 0.05][0] == 6
-assert [nn_ for nn_ in range(1, 20) if 2 / 2 ** nn_ <= 0.01][0] == 8
-assert 2 / 2 ** 5 == 0.0625 and 2 / 2 ** 6 == 0.03125 and 2 / 2 ** 7 == 0.015625 and 2 / 2 ** 8 == 0.0078125
+    p_min[nn_] = ((w_all == 0).sum() + (w_all == top).sum()) / len(w_all)     # smallest two-sided p, by enumeration
+    assert abs(p_min[nn_] - 2 * binom_cdf(0, nn_)) < 1e-15 or nn_ == 1         # the sign test's smallest p is the same
+assert min(nn_ for nn_ in p_min if p_min[nn_] <= 0.05) == 6 and min(nn_ for nn_ in p_min if p_min[nn_] <= 0.01) == 8
+assert [round(p_min[nn_], 4) for nn_ in (5, 6, 7, 8)] == [0.0625, 0.0312, 0.0156, 0.0078]
 print('P2 smallest p = 2/2^n: n >= 6 for 0.05 (0.03125), n >= 8 for 0.01 (0.0078)')
 
 # Problem 3: sizes 2, 2, 5 -> midranks 1.5, 1.5, 3; the eight sign patterns
@@ -512,7 +536,8 @@ mean3 = sum(w3) / 8
 var3 = sum((w - mean3) ** 2 for w in w3) / 8
 assert mean3 == 3.0 == 3 * 4 / 4
 assert var3 == 3.375 == (rk3 ** 2).sum() / 4 == 3 * 4 * 7 / 24 - (2 ** 3 - 2) / 48
-assert 3 * 4 * 7 / 24 == 3.5
+untied3 = enum_wplus([1, 2, 3])
+assert untied3.var() == 3.5 and untied3.var() - var3 == 0.125       # the variance without ties, and the tie reduction
 print(f'P3 midranks 1.5, 1.5, 3: W+ values {w3}; mean {mean3}, variance {var3} = 3.5 - 0.125')
 
 # Problem 4: Laplace and uniform efficiencies in closed form against numerical integration

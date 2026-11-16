@@ -377,7 +377,9 @@ print('W = U + n1(n1+1)/2 holds with ties: 500 random tied samples')
 pu8 = sd.mann_whitney_null(8, 8)
 assert np.allclose(pu8, pu8[::-1]) and len(pu8) == 65 and abs(pu8.sum() - 1) < 1e-12
 assert round(2 * pu8[:19].sum(), 3) == 0.161 and round(2 * pu8[:14].sum(), 4) == 0.0499
-assert math.comb(16, 8) == 12870 and round(2 / math.comb(6, 3), 1) == 0.1 and 2 / math.comb(8, 4) < 0.05
+# from the recurrence: 12,870 arrangements for 8 and 8; smallest two-sided p is 0.1 for 3 and 3, below 0.05 for 4 and 4
+assert round(1 / pu8[0]) == 12870
+assert abs(2 * sd.mann_whitney_null(3, 3)[0] - 0.1) < 1e-12 and 2 * sd.mann_whitney_null(4, 4)[0] < 0.05
 
 # exact conditional distribution with ties: the recursion over the ranks against plain enumeration,
 # and the mean and the tie-corrected variance of W against both
@@ -395,7 +397,9 @@ for _ in range(60):
     assert abs(sums.mean() - n1_ * (N_ + 1) / 2) < 1e-9
     assert abs(sums.var() - var_formula) < 1e-9
 print('conditional null distribution, mean n1(N+1)/2 and tie-corrected variance: 60 random tied samples')
-assert abs(64 * 17 / 12 - 90.667) < 5e-4 and abs(64 / 12 * (17 - 12 / (16 * 15)) - 90.40) < 5e-3
+r8 = ranksum(np.array(out['worked8']['a']), np.array(out['worked8']['b']))      # the 8 men and 8 women
+assert r8['ties'] == [2, 2] and round(r8['var0'], 2) == 90.67 and round(r8['var'], 2) == 90.40
+assert round(r8['var0'] - r8['var'], 2) == 0.27 and round(r8['z'], 3) == 1.420
 
 # theta(Delta) = P(Y' + Delta > Y) + P(=)/2 for Y, Y' i.i.d. from a discrete distribution, exactly:
 # theta(0) = 1/2, theta(-Delta) = 1 - theta(Delta), theta(Delta) - 1/2 >= P(|Y - Y'| < Delta)/2 > 0
@@ -430,7 +434,7 @@ print('\n-- Worked problems')
 # Problem 1: the null distribution of U for 4 and 4
 pu4 = sd.mann_whitney_null(4, 4)
 cnt4 = [int(round(x * 70)) for x in pu4]
-assert math.comb(8, 4) == 70 and cnt4 == [1, 1, 2, 3, 5, 5, 7, 7, 8, 7, 7, 5, 5, 3, 2, 1, 1]
+assert sum(cnt4) == 70 and cnt4 == [1, 1, 2, 3, 5, 5, 7, 7, 8, 7, 7, 5, 5, 3, 2, 1, 1]
 # the recurrence by hand for the first values: p_{4,4}(u) = (p_{3,4}(u - 4) + p_{4,3}(u))/2
 p34, p43 = sd.mann_whitney_null(3, 4), sd.mann_whitney_null(4, 3)
 c34 = [int(round(x * 35)) for x in p34]
@@ -441,8 +445,9 @@ for u_ in range(17):
     assert abs(pu4[u_] - (left + right) / 2) < 1e-12
 mean4 = sum(u_ * c for u_, c in enumerate(cnt4)) / 70
 var4 = sum((u_ - mean4) ** 2 * c for u_, c in enumerate(cnt4)) / 70
-assert mean4 == 8 and abs(var4 - 4 * 4 * 9 / 12) < 1e-12 and 4 * 4 * 9 / 12 == 12
-assert Fraction(2, 70) == Fraction(1, 35) and round(2 / 70, 4) == 0.0286 and round(4 / 70, 4) == 0.0571
+assert mean4 == 8 and abs(var4 - 4 * 4 * 9 / 12) < 1e-12 and abs(var4 - 12) < 1e-12
+assert 2 * sum(c * (8 - u_) ** 2 for u_, c in enumerate(cnt4[:8])) == 840
+assert round(2 * pu4[0], 4) == 0.0286 and round(2 * pu4[:2].sum(), 4) == 0.0571
 print(f'P1 U for 4 and 4: counts {cnt4}; mean {mean4}, variance {var4}; 2/70 = {2 / 70:.4f}, 4/70 = {4 / 70:.4f}')
 
 # Problem 2: the youngest and oldest age groups of the one-way ANOVA sample (values to 0.1 mm Hg)
@@ -533,9 +538,9 @@ for key, (v_true_ref, v_null_ref, ratio_ref, rate_ref) in expect.items():
 
 # Problem 5: efficiencies in closed form against the numerical integrals of Part 6
 assert abs(ares['uniform'] - 1) < 1e-3 and abs(ares['exponential'] - 3) < 1e-3
-assert abs(12 * 1.0 * ((fmin(xs) ** 2).sum() * hx) ** 2 - 108 / 125) < 1e-4 and 108 / 125 == 0.864
-assert Fraction(12) * Fraction(1, 5) * Fraction(3, 5) ** 2 == Fraction(108, 125)      # parabola on [-1, 1]
-par = lambda x: np.where(np.abs(x) <= 1, 0.75 * (1 - x * x), 0.0)  # noqa: E731
+assert abs(12 * 1.0 * ((fmin(xs) ** 2).sum() * hx) ** 2 - 108 / 125) < 1e-4
+par = lambda x: np.where(np.abs(x) <= 1, 0.75 * (1 - x * x), 0.0)  # noqa: E731    the parabola on [-1, 1]
+assert abs(12 * (xs ** 2 * par(xs)).sum() * hx * ((par(xs) ** 2).sum() * hx) ** 2 - 0.864) < 1e-5
 assert abs((par(xs)).sum() * hx - 1) < 1e-6 and abs((xs ** 2 * par(xs)).sum() * hx - 0.2) < 1e-6
 assert abs((par(xs) ** 2).sum() * hx - 0.6) < 1e-6
 print(f"P5 uniform {ares['uniform']:.4f} (1), exponential {ares['exponential']:.4f} (3), parabola 108/125 = {108 / 125}")
