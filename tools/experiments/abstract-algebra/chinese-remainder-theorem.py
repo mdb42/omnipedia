@@ -144,3 +144,114 @@ m9 = sorted({9 * a % 45 for a in range(45)})
 print('  multiples of 9 in Z_45:', m9, '; 36 * y = y for all of them:', all(36 * y % 45 == y for y in m9),
       '; a * y mod 45 is a multiple of 9 for every a in Z_45 and y among them:',
       all(a * y % 45 % 9 == 0 for a in range(45) for y in m9))
+
+print('\n== Worked problems (reference pass, Nov 2026)')
+# Statements written out in the reference pass.
+assert (9, 5) == (5 * 1 + 4, 4 * 1 + 1) and 5 * 2 - 9 == 1 and 178 == 3 * 45 + 43 and (43 % 5, 43 % 9) == (3, 7)
+print('  9 = 5*1 + 4, 5 = 4*1 + 1, 1 = 5*2 - 9; 178 = 3*45 + 43:', True)
+for m_ in range(1, 13):
+    for n_ in range(1, 13):
+        d_, s_, t_ = egcd(m_, n_)
+        for a_ in range(m_):
+            for b_ in range(n_):
+                sols = [x for x in range(lcm(m_, n_)) if x % m_ == a_ and x % n_ == b_]
+                if (a_ - b_) % d_ == 0:
+                    q_ = (a_ - b_) // d_
+                    x_ = a_ - m_ * s_ * q_
+                    assert x_ % m_ == a_ and x_ % n_ == b_ and len(sols) == 1
+                else:
+                    assert sols == []
+print('  x = a - msq solves the pair exactly when d | a - b, one class mod lcm, for all m, n <= 12: True')
+assert 6 * 2 + 10 * (-1) == 2 and 3 - 6 * 2 * (-2) == 27 and (27 % 6, 27 % 10) == (3, 7)
+assert all((u_ * 36 + v_ * 10) % 45 == ((u_ + 5 * j) * 36 + (v_ + 9 * k) * 10) % 45
+           for u_ in range(5) for v_ in range(9) for j in range(-2, 3) for k in range(-2, 3))
+print('  27 = 3 - 6*2*(-2); the rule (u, v) -> 36u + 10v does not depend on the representatives: True')
+assert all(36 * ((u_ + v_) % 5) % 45 == (36 * u_ + 36 * v_) % 45 and 36 * (u_ * v_ % 5) % 45 == (36 * u_) * (36 * v_) % 45
+           for u_ in range(5) for v_ in range(5)) and len({36 * u_ % 45 for u_ in range(5)}) == 5
+print('  u -> 36u is a one-to-one homomorphism Z_5 -> Z_45: True')
+assert (70 * 70, 21 * 21, 15 * 15) == (46 * 105 + 70, 4 * 105 + 21, 2 * 105 + 15)
+assert (70 * 21, 70 * 15, 21 * 15) == (14 * 105, 10 * 105, 3 * 105)
+pw = [pow(2, k, 45) for k in range(1, 13)]
+print('  powers of 2 mod 45:', pw)
+assert pw == [2, 4, 8, 16, 32, 19, 38, 31, 17, 34, 23, 1]
+assert all(pow(a_, 12, 45) == 1 for a_ in range(45) if gcd(a_, 45) == 1)
+E = [10100 * 50, 9999 * 99, 9900 * 51]
+assert E == [505000, 989901, 504900] and (10100 % 99, 9999 % 100, 9900 % 101) == (2, 99, 2)
+assert [(e % 99, e % 100, e % 101) for e in E] == [(1, 0, 0), (0, 1, 0), (0, 0, 1)] and sum(E) % 999900 == 1
+assert (46 * 72, 34 * 67, 22 * 62) == (3312, 2278, 1364)
+tot = 45 * E[0] + 78 * E[1] + 51 * E[2]
+print('  idempotents mod 999900:', E, '; 45 e1 + 78 e2 + 51 e3 =', tot, '= 125 * 999900 +', tot - 125 * 999900)
+assert tot == 125687178 and tot - 125 * 999900 == 699678 == 1234 * 567
+assert [x * x % 9 for x in range(9)] == [0, 1, 4, 0, 7, 7, 0, 4, 1]
+assert [(36 * u_ + 10 * v_, (36 * u_ + 10 * v_) % 45) for u_, v_ in ((1, 1), (4, 8), (1, 8), (4, 1))] == \
+       [(46, 1), (224, 44), (116, 26), (154, 19)]
+print('  square roots of 1 in Z_45 from the pairs (1,1), (4,8), (1,8), (4,1): 1, 44, 26, 19')
+assert (71, 43, 28, 15, 13) == (43 + 28, 28 + 15, 15 + 13, 13 + 2, 6 * 2 + 1)
+assert 1 == 13 - 6 * 2 == 7 * 13 - 6 * 15 == 7 * 28 - 13 * 15 == 20 * 28 - 13 * 43 == 20 * 71 - 33 * 43
+print('  Euclid for 71 and 43: 1 = 20*71 - 33*43: True')
+for mods_ in ([3, 5, 7], [99, 100, 101], [4, 9, 5, 7], [8, 9, 5]):
+    N_ = prod(mods_)
+    es = []
+    for n_ in mods_:
+        M_ = N_ // n_
+        g_, s_, t_ = egcd(n_, M_)
+        assert g_ == 1
+        es.append(M_ * t_ % N_)
+    assert all(e % n_ == (1 if i == j else 0) for i, e in enumerate(es) for j, n_ in enumerate(mods_))
+    assert all(e * e % N_ == e for e in es) and sum(es) % N_ == 1
+    if mods_ == [3, 5, 7]:
+        assert es == [70, 21, 15] and (35 % 3, 21 % 5, 15 % 7) == (2, 1, 1)
+        print('  Sunzi: M_i = 35, 21, 15; e_i =', es)
+print('  e_i = M_i t_i is 1 mod n_i and 0 mod the others, for four sets of moduli: True')
+# Lagrange interpolation over Z_7: every choice of values at 3 distinct points comes from one polynomial of degree < 3.
+pts = [1, 3, 6]
+polys = list(product(range(7), repeat=3))
+vals = {tuple(sum(c_ * x ** i for i, c_ in enumerate(pl)) % 7 for x in pts) for pl in polys}
+assert len(vals) == 343 == len(polys)
+print('  Z_7, points 1, 3, 6: the 343 polynomials of degree < 3 take the 343 value triples once each: True')
+assert (pmul(E1, E1), pmul(E2, E2), pmul(E1, E2)) == ((2, 2), (2, 1), (0, 0))
+
+# Problem 1: f(x, y) = 4x + 9y from Z_3 x Z_4 to Z_12.
+dom = [(x, y) for x in range(3) for y in range(4)]
+f12 = lambda u: (4 * u[0] + 9 * u[1]) % 12
+dadd = lambda u, v: ((u[0] + v[0]) % 3, (u[1] + v[1]) % 4)
+dmul = lambda u, v: (u[0] * v[0] % 3, u[1] * v[1] % 4)
+assert all((4 * (x + 3 * j) + 9 * (y + 4 * k)) % 12 == f12((x, y)) for x, y in dom for j in range(-3, 4) for k in range(-3, 4))
+hom = all(f12(dadd(u, v)) == (f12(u) + f12(v)) % 12 and f12(dmul(u, v)) == f12(u) * f12(v) % 12 for u in dom for v in dom)
+bij = len({f12(u) for u in dom}) == 12
+print('  f(x, y) = 4x + 9y: well defined: True ; respects + and x on all 144 pairs:', hom, '; bijective:', bij)
+assert hom and bij and f12((1, 1)) == 1
+g_, s_, t_ = egcd(3, 4)
+assert (s_, t_) == (-1, 1) and (4 * t_) % 12 == 4 and (3 * s_) % 12 == 9
+assert all((f12(u) % 3, f12(u) % 4) == u for u in dom)
+print('  Bezout 3*(-1) + 4*1 = 1; e1 = 4, e2 = 9; theta(f(x, y)) = (x, y) for all 12 pairs: True')
+print('  table of values:')
+for x in range(3):
+    print('    x =', x, ':', [f12((x, y)) for y in range(4)])
+assert [[f12((x, y)) for y in range(4)] for x in range(3)] == [[0, 9, 6, 3], [4, 1, 10, 7], [8, 5, 2, 11]]
+assert (16 % 12, 36 % 12, 81 % 12, 4 * 9 % 12, (4 + 9) % 12) == (4, 0, 9, 0, 1)
+assert dmul((2, 3), (1, 2)) == (2, 2) and (f12((2, 3)), f12((1, 2)), 11 * 10, f12((2, 2))) == (11, 10, 9 * 12 + 2, 2)
+homs = []
+for a_ in range(12):
+    for b_ in range(12):
+        if 3 * a_ % 12 or 4 * b_ % 12:
+            continue                                       # not well defined
+        h_ = lambda u: (a_ * u[0] + b_ * u[1]) % 12
+        if all(h_(dadd(u, v)) == (h_(u) + h_(v)) % 12 and h_(dmul(u, v)) == h_(u) * h_(v) % 12 for u in dom for v in dom):
+            homs.append((a_, b_, len({h_(u) for u in dom}) == 12, h_((1, 1))))
+print('  (a, b) with ax + by a well-defined homomorphism, [bijective, value at (1,1)]:', homs)
+assert homs == [(0, 0, False, 0), (0, 9, False, 9), (4, 0, False, 4), (4, 9, True, 1)]
+assert [a_ for a_ in range(12) if 3 * a_ % 12 == 0] == [0, 4, 8] and [b_ for b_ in range(12) if 4 * b_ % 12 == 0] == [0, 3, 6, 9]
+assert (8 * 8 % 12, 3 * 3 % 12, 6 * 6 % 12) == (4, 9, 0)
+
+# Added with the independent review.
+assert all((pow(a_, 12) - 1) % 45 == 0 for a_ in range(45) if gcd(a_, 45) == 1)
+for mods_ in ([3, 5, 7], [99, 100, 101], [4, 9, 5, 7]):
+    N_ = prod(mods_)
+    es = [(N_ // n_) * egcd(n_, N_ // n_)[2] % N_ for n_ in mods_]
+    assert all(es[i] * es[j] % N_ == (es[i] if i == j else 0) for i in range(len(es)) for j in range(len(es)))
+    assert all((N_ // n_) * egcd(n_, N_ // n_)[2] == 1 - n_ * egcd(n_, N_ // n_)[1] for n_ in mods_)
+assert all((36 * u_) % 45 == next(a_ for a_ in range(45) if (a_ % 5, a_ % 9) == (u_, 0)) for u_ in range(5))
+assert phi_(360) == phi_(72) * phi_(5) == phi_(8) * phi_(9) * phi_(5)
+assert [(16 * x + 9 * y) % 12 for x in range(3) for y in range(4)] == [f12((x, y)) for x in range(3) for y in range(4)]
+print('  review: e_i e_j = 0, e_i^2 = e_i, e_i = 1 - n_i s_i; u -> 36u is theta^-1(u, 0); phi(360) by induction; 16x + 9y = 4x + 9y: True')
