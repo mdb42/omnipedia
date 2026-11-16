@@ -5,7 +5,7 @@ tags: abstract algebra, groups, subgroups, subgroup test, center, cyclic groups,
 topic: groups
 ---
 
-The eight rotations of a stop sign form a group by themselves: a rotation followed by a rotation is a rotation, and every rotation is undone by a rotation. They sit inside the octagon's full symmetry group [[dihedral-groups|$D_8$]] of 16 elements, with the same operation. So do other groups: the two-element group of the identity and one reflection, and the four rotations through multiples of 90 degrees. Which subsets of $D_8$ are groups in their own right, and how can we be sure we have found them all?
+The eight rotations of a stop sign form a group by themselves: a rotation followed by a rotation is a rotation, and every rotation is undone by a rotation. They sit inside the octagon's full symmetry group [[dihedral-groups|$D_8$]] of 16 elements, with the same operation. So do other groups: the two-element group of the identity and one reflection, and the four rotations through multiples of 90 degrees. Which subsets of $D_8$ are groups in their own right, and how can we be sure we have found them all? There are exactly 19, and the section on the subgroups of $D_8$ proves that the list is complete.
 
 A group sitting inside another and using its operation is a **subgroup**. Other examples are the even permutations inside [[symmetric-groups|$S_n$]], the moves that turn only the up and down faces inside the [[rubiks-cube-group|Rubik's cube group]], and the multiples of 4 inside the integers modulo 36. Subgroups are to groups what [[subrings-and-direct-products|subrings]] are to rings, and the test for recognizing them has the same shape. The most important subgroups are the simplest: those made of the powers of one element. Such a subgroup is **cyclic**, and a group that is cyclic as a whole is completely understood.
 
@@ -36,7 +36,7 @@ A subgroup must contain the identity of $G$, not merely some identity of its own
 
 ## The subgroup tests
 
-Checking all four group axioms for every candidate would be slow. Which of them can actually fail? Associativity holds in $H$ automatically, since it holds for all elements of $G$. What can fail is that products or inverses lead out of $H$.
+Checking all four group axioms for every candidate would be slow. Which of them can actually fail? Associativity holds in $H$ automatically, since it holds for all elements of $G$. What can fail is that the identity is missing, or that products or inverses lead out of $H$.
 
 **Theorem (subgroup test).** A subset $H$ of a group $G$ is a subgroup if and only if
 
@@ -54,7 +54,7 @@ The course text states the test with "$H$ is nonempty" in place of (1) (Theorem 
 
 In additive notation the condition reads $a - b \in H$, which is the [[subrings-and-direct-products|subring test]] without its condition on products. So **a subring is exactly a subgroup of the additive group that is also closed under multiplication**, and every subring and every ideal of a ring is in particular an additive subgroup. Judson states the one-step test as Proposition 3.3.8.
 
-For example, the multiples of 4 in $\mathbb{Z}_{36}$, $H = \{0, 4, 8, \ldots, 32\}$, form a subgroup. If $a = 4i$ and $b = 4j$, then $a - b = 4(i - j)$ reduced modulo 36 is again a multiple of 4, since $4 \mid 36$. In $\mathbb{Z}$, the set $n\mathbb{Z}$ of multiples of $n$ is a subgroup for the same reason. Closure under the operation alone is not enough in an infinite group. In the group $\mathbb{Q}^\times$ of nonzero rationals under multiplication, the powers $1, 2, 4, 8, \ldots$ of 2 with exponent $k \ge 0$ are closed under multiplication, since $2^j 2^k = 2^{j+k}$, and they even contain the identity 1. But they do not contain $2^{-1} = \tfrac12$, so they are not a subgroup. The powers of 2 never repeat, and that is exactly what the next proof needs a finite set for.
+For example, the multiples of 4 in $\mathbb{Z}_{36}$, $H = \{0, 4, 8, \ldots, 32\}$, form a subgroup. If $a = 4i$ and $b = 4j$, then $a - b = 4(i - j)$ reduced modulo 36 is again a multiple of 4, since $4 \mid 36$. In $\mathbb{Z}$, the set $n\mathbb{Z}$ of multiples of $n$ is a subgroup: it contains $0 = n \cdot 0$, and the difference $ni - nj = n(i - j)$ of two multiples of $n$ is a multiple of $n$. Closure under the operation alone is not enough in an infinite group. In the group $\mathbb{Q}^\times$ of nonzero rationals under multiplication, the powers $1, 2, 4, 8, \ldots$ of 2 with exponent $k \ge 0$ are closed under multiplication, since $2^j 2^k = 2^{j+k}$, and they even contain the identity 1. But they do not contain $2^{-1} = \tfrac12$, so they are not a subgroup. The powers of 2 never repeat, and that is exactly what the next proof needs a finite set for.
 
 ### Finite subsets
 
@@ -82,11 +82,9 @@ $$(yz^{-1})g = y(z^{-1}g) = y(gz^{-1}) = (yg)z^{-1} = (gy)z^{-1} = g(yz^{-1}),$$
 
 so $yz^{-1} \in Z(G)$. The last statement is the definition of abelian: every element commutes with every element. $\blacksquare$
 
-The center measures how close a group comes to being abelian. Its elements can be moved freely through any product, so a central element $z$ satisfies $zxz^{-1} = x$ for every $x$. The superflip of the [[rubiks-cube-group|Rubik's cube]] is a central element. The script checks that it commutes with all six face turns, and an element commuting with a set of generators commutes with every product of them.
+The center measures how close a group comes to being abelian. Its elements can be moved freely through any product, so a central element $z$ satisfies $zxz^{-1} = x$ for every $x$. The superflip of the [[rubiks-cube-group|Rubik's cube]] is a central element. The script checks that it commutes with all six face turns, and every element of the cube group is a product of face turns and their inverses ([[rubiks-cube-group]]). That is enough. If $z$ commutes with $x$, it commutes with $x^{-1}$, as the proof above showed. If $z$ commutes with $x$ and with $y$, it commutes with $xy$, since $z(xy) = (zx)y = (xz)y = x(zy) = x(yz) = (xy)z$. By induction on the number of factors, $z$ commutes with every product of face turns and their inverses.
 
-**Check your understanding.** Back to the stop sign. Which symmetries of the octagon commute with all 16 symmetries of $D_8$?
-
-Only the identity and the half turn $r^4$, so $Z(D_8) = \{1, r^4\}$. A reflection $r^i s$ does not commute with $r$, since $r^i s \cdot r = r^{i-1}s$ while $r \cdot r^i s = r^{i+1}s$. And $r^k$ commutes with $s$ only when $r^k = r^{-k}$, that is, $k = 0$ or 4. The script computes the center directly and finds $\{1, r^4\}$.
+**Example (the center of the stop sign's group).** Only the identity and the half turn $r^4$ commute with all 16 symmetries of the octagon, so $Z(D_8) = \{1, r^4\}$. A reflection $r^i s$ does not commute with $r$, since $r^i s \cdot r = r^{i-1}s$ while $r \cdot r^i s = r^{i+1}s$, and $r^{i-1} \neq r^{i+1}$ because $r^2 \neq 1$. A rotation $r^k$ commutes with $s$ only when $r^k s = s r^k = r^{-k}s$, that is, when $r^{2k} = 1$, so $k = 0$ or 4. The half turn is central: it commutes with every rotation, since powers of $r$ commute, and with every reflection, since $r^4 \cdot r^i s = r^{i+4}s$ and $r^i s \cdot r^4 = r^{i-4}s = r^{i+4}s$. The script computes the center directly and finds $\{1, r^4\}$.
 
 **Proposition.** The center of $GL_2(\mathbb{R})$ consists of the scalar matrices $cI$ with $c \neq 0$.
 
@@ -100,9 +98,13 @@ Computing both products,
 
 $$XP = \begin{pmatrix} a & a + b \\ c & c + d \end{pmatrix}, \qquad PX = \begin{pmatrix} a + c & b + d \\ c & d \end{pmatrix}.$$
 
-Comparing the entries in the first row gives $a = a + c$, so $c = 0$, and $a + b = b + d$, so $a = d$. In the same way $XQ = QX$ forces $b = 0$. So $X = aI$, with $a \neq 0$ because $X$ is invertible. $\blacksquare$
+Comparing the entries in the first row gives $a = a + c$, so $c = 0$, and $a + b = b + d$, so $a = d$. For $Q$,
 
-Two well-chosen elements were enough to pin down the center. The same argument works over any field. The script confirms it in $GL_2(\mathbb{Z}_5)$, a group of 480 matrices whose center consists of the four scalar matrices $cI$, $c = 1, 2, 3, 4$. In that group, the only matrices that commute with both $P$ and $Q$ are those four.
+$$XQ = \begin{pmatrix} a + b & b \\ c + d & d \end{pmatrix}, \qquad QX = \begin{pmatrix} a & b \\ a + c & b + d \end{pmatrix},$$
+
+and comparing the top left entries gives $a + b = a$, so $b = 0$. So $X = aI$, with $a \neq 0$ because $X$ is invertible. $\blacksquare$
+
+Two well-chosen elements were enough to pin down the center. The same argument works over any field: it uses only that $P$ and $Q$ are invertible (both have determinant 1) and that equal entries can be compared by subtracting. The script confirms it in $GL_2(\mathbb{Z}_5)$, a group of 480 matrices whose center consists of the four scalar matrices $cI$, $c = 1, 2, 3, 4$. In that group, the only matrices that commute with both $P$ and $Q$ are those four.
 
 ## Cyclic subgroups
 
@@ -127,9 +129,7 @@ So the two meanings of "order" agree: **the order of an element is the order of 
 - In $\mathbb{Z}$: $\langle n \rangle = n\mathbb{Z}$, and $\langle -n \rangle = n\mathbb{Z}$ as well.
 - In $\mathbb{C}^\times$: $1 + i$ has infinite order, since $\lvert (1+i)^k \rvert^2 = 2^k$ (the script lists $2, 4, 8, \ldots, 256$ for $k = 1, \ldots, 8$). Its powers spiral outward from the unit circle, each a rotation by 45 degrees and a stretch by $\sqrt 2$ of the one before, and they are all different.
 
-**Check your understanding.** How many elements does $\langle \sigma^3 \rangle$ have, for the running example $\sigma$ of order 12?
-
-Four. By the [[basic-properties-of-groups|formula for the order of a power]], $\lvert \sigma^3 \rvert = 12/\gcd(12, 3) = 4$, and the order of an element is the size of the subgroup it generates. Indeed $\sigma^3 = (1 \; 8 \; 2 \; 5)$ is a 4-cycle ([[symmetric-groups]]).
+**Example (the subgroup generated by a power).** For the running example $\sigma$ of order 12, the subgroup $\langle \sigma^3 \rangle$ has four elements. By the [[basic-properties-of-groups|formula for the order of a power]], $\lvert \sigma^3 \rvert = 12/\gcd(12, 3) = 4$, and the order of an element is the size of the subgroup it generates. Indeed $\sigma^3 = (1 \; 8 \; 2 \; 5)$ is a 4-cycle ([[symmetric-groups]]).
 
 ## Cyclic groups
 
@@ -137,7 +137,7 @@ When one element's powers fill the whole group, the group is as simple as a grou
 
 **Definition.** A group $G$ is **cyclic** if $G = \langle a \rangle$ for some $a \in G$; such an $a$ is a **generator** of $G$.
 
-$\mathbb{Z} = \langle 1 \rangle$ and $\mathbb{Z}_n = \langle 1 \rangle$ are cyclic. So is $U(9) = \langle 2 \rangle$, as the powers of 2 in [[definition-of-a-group]] showed, and so are the $n$th roots of unity $\mu_n = \langle e^{2\pi i/n} \rangle$, the rotations of $D_n$, and the group $\mathbb{Z}_5 \times U(9)$, which [[basic-properties-of-groups]] showed is generated by $(3, 2)$. A finite group $G$ is cyclic exactly when it has an element of order $\lvert G \rvert$, since that element's powers then fill the group.
+$\mathbb{Z} = \langle 1 \rangle$ and $\mathbb{Z}_n = \langle 1 \rangle$ are cyclic. So is $U(9) = \langle 2 \rangle$, as the powers of 2 in [[definition-of-a-group]] showed, and so are the $n$th roots of unity $\mu_n = \langle e^{2\pi i/n} \rangle$, the rotations of $D_n$, and the group $\mathbb{Z}_5 \times U(9)$, which [[basic-properties-of-groups]] showed is generated by $(3, 2)$. A finite group $G$ is cyclic exactly when it has an element of order $\lvert G \rvert$. If $G = \langle a \rangle$, then $\lvert a \rvert = \lvert \langle a \rangle \rvert = \lvert G \rvert$. Conversely, if $\lvert a \rvert = \lvert G \rvert$, the subgroup $\langle a \rangle$ has as many elements as the finite group $G$ that contains it, so $\langle a \rangle = G$.
 
 The first consequence is that powers of one element always commute with each other.
 
@@ -149,11 +149,11 @@ So no nonabelian group is cyclic: not $D_8$, not $S_n$ for $n \ge 3$, not the cu
 
 ## Subgroups of a cyclic group
 
-A cyclic group is understood once its subgroups are known. Can they be listed? The subgroups of $\mathbb{Z}$ and of $\mathbb{Z}_n$ were found, as ideals, in [[ideals-and-principal-ideal-domains]]: every ideal of $\mathbb{Z}$ is $(d)$ for some $d \ge 0$. The same division argument works in any cyclic group. Here is the idea in one sentence: take the smallest positive power of the generator in the subgroup, and the division algorithm shows that every other power in it is a power of that one.
+A cyclic group is understood once its subgroups are known, and they can be listed completely. The subgroups of $\mathbb{Z}$ and of $\mathbb{Z}_n$ were found, as ideals, in [[ideals-and-principal-ideal-domains]]: every ideal of $\mathbb{Z}$ is $(d)$ for some $d \ge 0$. The same division argument works in any cyclic group. Here is the idea in one sentence: take the smallest positive power of the generator in the subgroup, and the division algorithm shows that every other power in it is a power of that one.
 
 **Theorem.** Every subgroup of a cyclic group is cyclic. More precisely, if $G = \langle a \rangle$ and $H \le G$ with $H \neq \{e\}$, then $H = \langle a^m \rangle$, where $m$ is the least positive integer with $a^m \in H$.
 
-*Proof.* Since $H \neq \{e\}$, it contains some $a^k \neq e$, and then also $a^{-k}$. One of $k$ and $-k$ is positive, so $H$ contains a positive power of $a$. By the well-ordering principle there is a least positive $m$ with $a^m \in H$. Then $\langle a^m \rangle \subseteq H$. Conversely, let $a^k \in H$. By the [[division-algorithm|division algorithm]], $k = mq + r$ with $0 \le r < m$, and
+*Proof.* The trivial subgroup is $\{e\} = \langle e \rangle = \langle a^0 \rangle$, which is cyclic; so let $H \neq \{e\}$. Then $H$ contains some $a^k \neq e$, and then also $a^{-k}$. One of $k$ and $-k$ is positive, so $H$ contains a positive power of $a$. By the well-ordering principle there is a least positive $m$ with $a^m \in H$. Then $\langle a^m \rangle \subseteq H$. Conversely, let $a^k \in H$. By the [[division-algorithm|division algorithm]], $k = mq + r$ with $0 \le r < m$, and
 
 $$a^r = a^{k - mq} = a^k (a^m)^{-q} \in H,$$
 
@@ -180,13 +180,13 @@ The course text and Judson prove parts of this in the text (Judson, Theorem 4.1.
 
 ### When is $\mathbb{Z}_m \times \mathbb{Z}_n$ cyclic?
 
-Part (2) gives a test for recognizing groups that are not cyclic: a cyclic group has only one subgroup of each order. The idea of the next proof: when $m$ and $n$ share no factor, the [[chinese-remainder-theorem|Chinese remainder theorem]] reaches every pair from $(1, 1)$; when they share a prime $p$, each factor contributes its own subgroup of order $p$.
+The group $\mathbb{Z}_m \times \mathbb{Z}_n$ is cyclic exactly when $m$ and $n$ are relatively prime. Part (2) gives the test that recognizes the groups that are not cyclic: a cyclic group has only one subgroup of each order. The idea of the next proof: when $m$ and $n$ share no factor, the [[chinese-remainder-theorem|Chinese remainder theorem]] reaches every pair from $(1, 1)$; when they share a prime $p$, each factor contributes its own subgroup of order $p$.
 
 **Theorem.** For positive integers $m$ and $n$, the group $\mathbb{Z}_m \times \mathbb{Z}_n$ is cyclic if and only if $\gcd(m, n) = 1$.
 
 *Proof.* Suppose $\gcd(m, n) = 1$, and let $(u, v)$ be any element. By the Chinese remainder theorem there is an integer $k$ with $k \equiv u \pmod m$ and $k \equiv v \pmod n$. Then $k(1, 1) = (k, k) = (u, v)$, so every element is a multiple of $(1, 1)$, and the group is cyclic.
 
-Suppose instead that $\gcd(m, n) > 1$, and let $p$ be a prime dividing both. The element $(m/p, 0)$ has order $p$, since its multiples $(jm/p, 0)$ return to $(0, 0)$ first at $j = p$. So it generates a subgroup $\{(jm/p, 0)\}$ of order $p$. In the same way $(0, n/p)$ generates a subgroup $\{(0, jn/p)\}$ of order $p$. These two subgroups share only $(0, 0)$, so they are different subgroups of the same order $p$. A cyclic group of order $mn$ has exactly one subgroup of order $p$, by part (2) of the theorem above, so $\mathbb{Z}_m \times \mathbb{Z}_n$ is not cyclic. $\blacksquare$
+Suppose instead that $\gcd(m, n) > 1$, and let $p$ be a prime dividing both. The element $(m/p, 0)$ has order $p$, since its multiples $(jm/p, 0)$ return to $(0, 0)$ first at $j = p$. So it generates a subgroup $\{(jm/p, 0)\}$ of order $p$. The element $(0, n/p)$ also has order $p$, since its multiples $(0, jn/p)$ return to $(0, 0)$ first at $j = p$, and it generates a subgroup $\{(0, jn/p)\}$ of order $p$. These two subgroups share only $(0, 0)$, and each has $p \ge 2$ elements, so they are different subgroups of the same order $p$. A cyclic group of order $mn$ has exactly one subgroup of order $p$, by part (2) of the theorem above, so $\mathbb{Z}_m \times \mathbb{Z}_n$ is not cyclic. $\blacksquare$
 
 Judson proves the equivalent statement $\mathbb{Z}_m \times \mathbb{Z}_n \cong \mathbb{Z}_{mn}$ if and only if $\gcd(m, n) = 1$ (Theorem 9.2.9), and the [[chinese-remainder-theorem]] article gives the ring isomorphism $\mathbb{Z}_{45} \cong \mathbb{Z}_5 \times \mathbb{Z}_9$, which in particular matches the additive groups. The theorem is the group form of that ring statement. The script confirms it for every $m$ and $n$ from 1 to 12 by computing the largest order of an element.
 
@@ -194,15 +194,13 @@ Judson proves the equivalent statement $\mathbb{Z}_m \times \mathbb{Z}_n \cong \
 
 Now the theorem can be checked on a whole group. In $\mathbb{Z}_{36} = \langle 1 \rangle$ the power $a^k$ is the multiple $k \cdot 1 = k$. So the theorem says that the subgroups are $\langle d \rangle$ for the nine divisors $d$ of 36, with $\langle d \rangle$ of order $36/d$, and that $\langle k \rangle = \langle \gcd(k, 36) \rangle$.
 
-**Check your understanding.** Before reading the table, predict how many elements of $\mathbb{Z}_{36}$ have order 4, and which they are.
-
-Two, namely 9 and 27. The elements of order 4 are the generators of the one subgroup of order 4, which is $\langle 9 \rangle = \{0, 9, 18, 27\}$, and part (3) gives it $\varphi(4) = 2$ generators. The script lists exactly 9 and 27.
+**Example (the elements of order 4).** Exactly two elements of $\mathbb{Z}_{36}$ have order 4, namely 9 and 27. The elements of order 4 are the generators of the one subgroup of order 4, which is $\langle 9 \rangle = \{0, 9, 18, 27\}$, and part (3) gives it $\varphi(4) = 2$ generators. The script lists exactly 9 and 27.
 
 The same reasoning sorts all 36 elements at once. Each element $k$ generates exactly one subgroup, $\langle \gcd(k, 36) \rangle$. For instance $\langle 10 \rangle = \langle \gcd(10, 36) \rangle = \langle 2 \rangle$, the 18 even classes. The generators of the subgroup of order $c$ are exactly the elements of order $c$, and part (3), applied to that cyclic subgroup, says there are $\varphi(c)$ of them. Every element is counted once, under the order $c$ of the subgroup it generates, so
 
 $$36 = \sum_{c \mid 36} \varphi(c) = \varphi(1) + \varphi(2) + \varphi(3) + \varphi(4) + \varphi(6) + \varphi(9) + \varphi(12) + \varphi(18) + \varphi(36),$$
 
-which is $1 + 1 + 2 + 2 + 2 + 6 + 4 + 6 + 12$. The script confirms each term by computing the order of every element. The same count in a cyclic group of any order $n$, such as $\mathbb{Z}_n$, proves the identity $\sum_{c \mid n} \varphi(c) = n$ for every positive integer $n$.
+which is $1 + 1 + 2 + 2 + 2 + 6 + 4 + 6 + 12$. The script confirms each term by computing the order of every element. Nothing in the count is special to 36. In $\mathbb{Z}_n$, for any positive integer $n$, each of the $n$ elements generates exactly one subgroup, there is one subgroup of each order $c$ dividing $n$, and it has $\varphi(c)$ generators. Counting the elements by the subgroup they generate proves the identity $\sum_{c \mid n} \varphi(c) = n$ for every positive integer $n$.
 
 {{figure: subgroups-of-z36.svg | The nine subgroups of Z_36, one for each divisor d of 36, with larger subgroups higher up and a line from each subgroup to the largest subgroups inside it. The subgroup $\langle d \rangle$ has 36/d elements, and $\langle d' \rangle$ lies inside $\langle d \rangle$ exactly when d divides d'. Notice that each step down divides the order by a prime, 2 or 3, so the diagram is a 3 x 3 grid of the divisors 2^a 3^b of 36 turned on its corner.}}
 
@@ -212,11 +210,11 @@ The group $U(9) = \langle 2 \rangle$ of order 6 has four subgroups, one for each
 
 ### Groups of units modulo a prime
 
-The groups $U(n)$ are sometimes cyclic and sometimes not. The course text proves that every finite subgroup of the nonzero elements of $\mathbb{Q}$, $\mathbb{R}$, $\mathbb{C}$ or $\mathbb{Z}_p$ is cyclic (Theorem 7.16; the same holds in every field). In particular $U(p) = \mathbb{Z}_p^\times$ is cyclic for every prime $p$, and a generator of $U(p)$ is a [[fermats-little-theorem|primitive root]] modulo $p$. For $p = 23$, the script finds that 5 has order 22 and so generates $U(23)$, and by the theorem there are $\varphi(22) = 10$ generators.
+The groups $U(n)$ are sometimes cyclic and sometimes not. The course text proves, and this site cites without proof, that every finite subgroup of the nonzero elements of $\mathbb{Q}$, $\mathbb{R}$, $\mathbb{C}$ or $\mathbb{Z}_p$ is cyclic (Hungerford, 2014, Theorem 7.16). In particular $U(p) = \mathbb{Z}_p^\times$ is cyclic for every prime $p$, and a generator of $U(p)$ is a [[fermats-little-theorem|primitive root]] modulo $p$. For $p = 23$, the script finds that 5 has order 22 and so generates $U(23)$, and by the theorem there are $\varphi(22) = 10$ generators.
 
 ## Subgroups generated by several elements
 
-The stop sign's group $D_8$ is not cyclic, so no single element generates it. What is the smallest subgroup containing two or more given elements?
+The stop sign's group $D_8$ is not cyclic, so no single element generates it. This section describes the smallest subgroup containing two or more given elements.
 
 **Definition.** For a subset $S$ of a group $G$, let $\langle S \rangle$ be the set of all finite products $s_1 s_2 \cdots s_k$ ($k \ge 0$) in which each $s_i$ is an element of $S$ or the inverse of an element of $S$, with the empty product ($k = 0$) equal to $e$. This is the **subgroup generated by $S$**; if $\langle S \rangle = G$, then $S$ **generates** $G$.
 
@@ -228,7 +226,7 @@ The idea: any subgroup containing $S$ must contain all such products, and the pr
 
 This is the course text's Theorem 7.18. For $S = \{a\}$ it gives $\langle a \rangle$, because products of $a$'s and $a^{-1}$'s are powers of $a$. In an abelian group the factors can be sorted, so $\langle a, b \rangle = \{a^i b^j : i, j \in \mathbb{Z}\}$. In a nonabelian group the order of the factors matters and the words can be long. Examples:
 
-- **The dihedral group.** $D_8 = \langle r, s \rangle$, since every element is $r^a$ or $r^a s$ ([[dihedral-groups]]). Two reflections also generate it: $\langle s, rs \rangle = D_8$, because $(rs)s = r$. But $\langle s, r^2 s \rangle$ has only 8 elements; it contains $(r^2 s)s = r^2$ and equals $\langle r^2, s \rangle$.
+- **The dihedral group.** $D_8 = \langle r, s \rangle$, since every element is $r^a$ or $r^a s$ ([[dihedral-groups]]). Two reflections also generate it: $\langle s, rs \rangle = D_8$, because $(rs)s = r$. But $\langle s, r^2 s \rangle$ has only 8 elements. It contains $(r^2 s)s = r^2$, so it contains $\langle r^2, s \rangle$; and $\langle r^2, s \rangle$ contains $s$ and $r^2 s$, so the two subgroups are equal. The subgroup $\langle r^2, s \rangle$ has order 8 by the proposition in the next section.
 - **The cube.** The cube group is generated by its six face turns. Its subgroup $\langle U, D \rangle$ consists of the 16 moves $U^i D^j$ with $0 \le i, j \le 3$, because $U$ and $D$ commute ([[rubiks-cube-group]]) and each has order 4, and these 16 products are different because $U$ and $D$ move disjoint sets of stickers.
 - **Permutations.** $S_n$ is generated by its transpositions ([[symmetric-groups]]).
 - **Integers.** In $\mathbb{Z}_{36}$, $\langle 8, 30 \rangle = \{8i + 30j\} = \langle 2 \rangle$, because the combinations of 8, 30 and 36 are the multiples of $\gcd(8, 30, 36) = 2$, by Bezout's identity. The [[ideals-and-principal-ideal-domains|ideals of $\mathbb{Z}_{45}$]] generated by two elements were reduced to one generator in the same way.
@@ -251,7 +249,7 @@ $$\langle r^d \rangle \qquad \text{or} \qquad \langle r^d, \, r^i s \rangle,$$
 
 where $d$ is a positive divisor of $n$ and $0 \le i < d$. The first has order $n/d$, consists of rotations, and is cyclic; the second has order $2n/d$ and contains the $n/d$ reflections $r^{i + jd}s$.
 
-*Proof.* Let $H \le D_n$. Its rotations $H \cap \langle r \rangle$ form a subgroup of the cyclic group $\langle r \rangle$ of order $n$ (the intersection of two subgroups passes the one-step test). So by the theorem on cyclic groups it is $\langle r^d \rangle$ for a divisor $d$ of $n$. If $H$ contains no reflection, $H = \langle r^d \rangle$. Otherwise let $r^i s \in H$. For any reflection $r^j s \in H$, the product $(r^j s)(r^i s) = r^{j - i}$ lies in $H$ and is a rotation, so $r^{j-i} \in \langle r^d \rangle$ and $j \equiv i \pmod d$. Conversely, every $r^{i + kd}s = (r^d)^k (r^i s)$ lies in $H$. So the reflections of $H$ are exactly the $r^{i + kd}s$, $n/d$ of them, and the exponent $i$ can be reduced modulo $d$. Hence $H = \langle r^d, r^i s \rangle$, with $n/d$ rotations and $n/d$ reflections. $\blacksquare$
+*Proof.* Let $H \le D_n$. Its rotations $H \cap \langle r \rangle$ form a subgroup of the cyclic group $\langle r \rangle$ of order $n$. (The intersection of two subgroups passes the one-step test: it contains $e$, and if $a$ and $b$ lie in both subgroups, so does $ab^{-1}$.) So by the theorem on cyclic groups it is $\langle r^d \rangle$ for a divisor $d$ of $n$. If $H$ contains no reflection, $H = \langle r^d \rangle$. Otherwise let $r^i s \in H$. For any reflection $r^j s \in H$, the product $(r^j s)(r^i s) = r^{j - i}$ lies in $H$ and is a rotation, so $r^{j-i} \in \langle r^d \rangle$ and $j \equiv i \pmod d$. Conversely, every $r^{i + kd}s = (r^d)^k (r^i s)$ lies in $H$. So the reflections of $H$ are exactly the $r^{i + kd}s$, $n/d$ of them, and the exponent $i$ can be reduced modulo $d$. Hence $H = \langle r^d, r^i s \rangle$, with $n/d$ rotations and $n/d$ reflections. $\blacksquare$
 
 Conversely, every pair $(d, i)$ with $d \mid n$ and $0 \le i < d$ gives a subgroup. The set $\{r^{jd}\} \cup \{r^{i + jd}s\}$ is closed under products, by the rules
 
@@ -261,13 +259,71 @@ So it is a subgroup by the finite subgroup test, and it is $\langle r^d, r^i s \
 
 For $D_8$, the divisors $d = 1, 2, 4, 8$ give four rotation subgroups and $1 + 2 + 4 + 8 = 15$ subgroups containing reflections, 19 in all. In general $D_n$ has $\tau(n) + \sigma(n)$ subgroups, where $\tau(n)$ counts the divisors of $n$ and $\sigma(n)$ adds them up. The script confirms this count for $n = 3$ to 12. For the heptagon, $D_7$ has $2 + 8 = 10$ subgroups: the trivial one, seven of order 2 generated by the reflections, the rotations, and $D_7$.
 
-**Check your understanding.** How many subgroups does $D_{10}$, the group of the regular decagon, have?
-
-The divisors of 10 are 1, 2, 5 and 10, so $\tau(10) = 4$ and $\sigma(10) = 18$, and $D_{10}$ has 22 subgroups. The script lists the subgroups of $D_{10}$ directly and counts 22.
+**Example (the decagon).** The group $D_{10}$ of the regular decagon has 22 subgroups. The divisors of 10 are 1, 2, 5 and 10, so $\tau(10) = 4$ and $\sigma(10) = 18$, and $\tau(10) + \sigma(10) = 22$. The script lists the subgroups of $D_{10}$ directly and counts 22.
 
 {{figure: subgroups-of-d8.svg | The 19 subgroups of the octagon's group D_8, by order, with a line from each subgroup to the largest subgroups inside it. Blue outlines mark the 12 cyclic subgroups: the trivial subgroup, the nine subgroups of order 2 (the rotation subgroup $\langle r^4 \rangle$ and the eight generated by reflections), and the rotation subgroups $\langle r^2 \rangle$ and $\langle r \rangle$. Orange outlines mark the subgroups that are not cyclic, each generated by a rotation and a reflection. Notice that the subgroup $\langle r^4 \rangle$ of order 2 lies inside every subgroup of order 4 and 8.}}
 
 Unlike the lattice of $\mathbb{Z}_{36}$, this one has several subgroups of the same order: nine of order 2, five of order 4, three of order 8. That alone shows $D_8$ is not cyclic, since a cyclic group has exactly one subgroup of each order dividing $n$. Among the subgroups of order 4, $\langle r^2 \rangle$ is cyclic. Each $\langle r^4, r^i s \rangle = \{1, r^4, r^i s, r^{i+4}s\}$ consists of the identity and three elements of order 2, so it is not. Every order in the diagram, 1, 2, 4, 8 and 16, divides 16; that this must happen in every finite group is [[lagranges-theorem|Lagrange's theorem]].
+
+## Worked problems
+
+These problems are from the course's assignment on the properties of groups. Each is solved in full from the results of this unit. The same assignment asks for a proof that the center is a subgroup; that is the theorem in the section on the center above.
+
+**Problem 1.** State the order of each group, decide whether it is cyclic, and if it is, find all its generators: (a) $\mathbb{Z}_2 \times \mathbb{Z}_3$; (b) $\mathbb{Z}_2 \times \mathbb{Z}_4$; (c) $U(8)$; (d) $U(14)$. (The assignment asks for one generator.)
+
+The tool in each part is the criterion above: a finite group is cyclic exactly when it has an element whose order is the order of the group, and those elements are its generators.
+
+(a) $\mathbb{Z}_2 \times \mathbb{Z}_3$ has order $2 \cdot 3 = 6$ and is cyclic, with the two generators $(1, 1)$ and $(1, 2)$. By the [[basic-properties-of-groups|rule for orders in a direct product]], $\lvert (u, v) \rvert = \operatorname{lcm}(\lvert u \rvert, \lvert v \rvert)$, where $\lvert u \rvert$ is 1 or 2 and $\lvert v \rvert$ is 1 or 3. The order is 6 exactly when $\lvert u \rvert = 2$ and $\lvert v \rvert = 3$, that is, when $u = 1$ and $v$ is 1 or 2. The multiples of $(1, 1)$ are
+
+$$(1, 1), \quad (0, 2), \quad (1, 0), \quad (0, 1), \quad (1, 2), \quad (0, 0),$$
+
+all six elements. This agrees with the theorem on $\mathbb{Z}_m \times \mathbb{Z}_n$, since $\gcd(2, 3) = 1$, and with the count of $\varphi(6) = 2$ generators.
+
+(b) $\mathbb{Z}_2 \times \mathbb{Z}_4$ has order $2 \cdot 4 = 8$ and is not cyclic. For every element, $4(u, v) = (4u, 4v) = (0, 0)$, so the order of every element divides 4, and no element has order 8. The orders are:
+
+| Order | Elements |
+|---|---|
+| 1 | $(0, 0)$ |
+| 2 | $(0, 2)$, $(1, 0)$, $(1, 2)$ |
+| 4 | $(0, 1)$, $(0, 3)$, $(1, 1)$, $(1, 3)$ |
+
+This agrees with the theorem on $\mathbb{Z}_m \times \mathbb{Z}_n$, since $\gcd(2, 4) = 2$.
+
+(c) $U(8) = \{1, 3, 5, 7\}$ has order 4 and is not cyclic. Modulo 8, $3^2 = 9 = 1$, $5^2 = 25 = 1$ and $7^2 = 49 = 1$. So 3, 5 and 7 have order 2, and no element has order 4.
+
+(d) $U(14) = \{1, 3, 5, 9, 11, 13\}$ has order 6 and is cyclic, with the two generators 3 and 5. The powers of 3 modulo 14 are
+
+$$3^1 = 3, \quad 3^2 = 9, \quad 3^3 = 27 = 13, \quad 3^4 = 39 = 11, \quad 3^5 = 33 = 5, \quad 3^6 = 15 = 1,$$
+
+so 3 has order 6 and $U(14) = \langle 3 \rangle$. By part (3) of the theorem on finite cyclic groups, the generators are the powers $3^k$ with $\gcd(6, k) = 1$, which are $3^1 = 3$ and $3^5 = 5$. The other orders follow from $\lvert 3^k \rvert = 6/\gcd(6, k)$: $9 = 3^2$ and $11 = 3^4$ have order 3, and $13 = 3^3$ has order 2.
+
+The script computes the order of every element of the four groups and finds the same generators.
+
+**Problem 2.** Let $a = (1\;2)$ and $b = (1\;2\;3\;4)$ in $S_4$. Write each of the following permutations as a product of factors $a$ and $b$, and prove that $a$ and $b$ generate $S_4$: (a) $(3\;4)$; (b) $(1\;4)(2\;3)$; (c) $(1\;3)(2\;4)$; (d) $(1\;4\;3\;2)$; (e) $(1\;4)$.
+
+Products are composites with the right factor applied first, as in [[symmetric-groups]]. One set of answers is
+
+$$(3\;4) = b^2 a b^2, \quad (1\;4)(2\;3) = a b^2 a, \quad (1\;3)(2\;4) = b^2, \quad (1\;4\;3\;2) = b^3, \quad (1\;4) = b^3 a b.$$
+
+The expressions are not unique: $b^4 = 1$ and $a^2 = 1$ can be inserted anywhere, so for instance $(1\;3)(2\;4)$ is also $b^6$.
+
+*The powers of $b$.* Applying $b$ twice sends $1 \to 3 \to 1$ and $2 \to 4 \to 2$, so $b^2 = (1\;3)(2\;4)$, which is (c). Applying $b$ three times sends 1 to 4, 4 to 3, 3 to 2 and 2 to 1, so $b^3 = (1\;4\;3\;2)$, which is (d). A 4-cycle has order 4, so $b^4 = 1$, $b^{-1} = b^3$, $b^{-2} = b^2$ and $b^{-3} = b$. Also $a^{-1} = a$.
+
+*Conjugates of $a$.* By the rule that conjugation relabels ([[symmetric-groups]]), $\rho \, (x\;y) \, \rho^{-1} = (\rho(x)\;\rho(y))$. With $\rho = b^k$, which sends 1 to $1 + k$ and 2 to $2 + k$ (counting 5 as 1),
+
+$$b a b^{-1} = b a b^3 = (2\;3), \qquad b^2 a b^{-2} = b^2 a b^2 = (3\;4), \qquad b^3 a b^{-3} = b^3 a b = (4\;1).$$
+
+The second is (a) and the third is (e). For (b), conjugate $b^2 = (1\;3)(2\;4)$ by $a$, which swaps the labels 1 and 2: $a b^2 a^{-1} = a b^2 a = (2\;3)(1\;4)$.
+
+*A direct check of (a).* Following each label through $b^2 a b^2$ from right to left: $1 \to 3 \to 3 \to 1$, $2 \to 4 \to 4 \to 2$, $3 \to 1 \to 2 \to 4$ and $4 \to 2 \to 1 \to 3$. So $b^2 a b^2$ fixes 1 and 2 and swaps 3 and 4.
+
+*Proof that $\langle a, b \rangle = S_4$.* The subgroup $H = \langle a, b \rangle$ contains $(1\;2)$, $(2\;3)$, $(3\;4)$ and $(1\;4)$, by the conjugates above. It also contains
+
+$$(1\;3) = (2\;3)(1\;2)(2\;3) \qquad \text{and} \qquad (2\;4) = (3\;4)(2\;3)(3\;4),$$
+
+again by the relabeling rule: conjugating $(1\;2)$ by $(2\;3)$ renames 2 as 3, and conjugating $(2\;3)$ by $(3\;4)$ renames 3 as 4. So $H$ contains all six transpositions of $S_4$. Every permutation in $S_4$ is a product of transpositions ([[symmetric-groups]]), so $H = S_4$. $\blacksquare$
+
+The script multiplies out the five words, and its closure of $\{a, b\}$ under products has 24 elements.
 
 ## Where it leads
 
@@ -280,7 +336,7 @@ Unlike the lattice of $\mathbb{Z}_{36}$, this one has several subgroups of the s
 
 A subgroup is a subset that is a group under the same operation; checking closure under products and inverses is enough, and for a finite subset products alone. The center and each $\langle a \rangle$ are subgroups, with $\lvert a \rvert = \lvert \langle a \rangle \rvert$. A cyclic group of order $n$ has one subgroup for each divisor of $n$, while the stop sign's group $D_8$ has 19.
 
-When are two groups the same group with different names, as $U(9)$ and $\mathbb{Z}_6$ appeared to be? The next article, [[group-homomorphisms|Group Homomorphisms and Isomorphisms]], makes that precise.
+The groups $U(9)$ and $\mathbb{Z}_6$ appeared to be the same group with different names. The next article, [[group-homomorphisms|Group Homomorphisms and Isomorphisms]], makes precise when two groups are the same in that sense.
 
 ## References
 

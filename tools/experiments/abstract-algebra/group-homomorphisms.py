@@ -144,3 +144,116 @@ F, R = cube['GEN']['F'], cube['GEN']['R']
 FR, RF = cube['then'](F, R), cube['then'](R, F)
 print("  F' (FR) F == RF:", cube['then'](cube['then'](cube['inv'](F), FR), F) == RF,
       ' orders', cube['order'](FR), cube['order'](RF))
+
+print('\n== Worked problems (reference pass, Nov 2026)')
+from groupkit import from_cycles, pmul, pinv
+
+# body: reduction Z_n -> Z_m is a well-defined homomorphism onto Z_m exactly when m | n (small cases)
+for n_ in range(1, 25):
+    for m_ in range(1, 25):
+        well = all((a % n_ != b % n_) or (a % m_ == b % m_) for a in range(2 * n_) for b in range(2 * n_))
+        assert well == (n_ % m_ == 0)
+        if well:
+            assert is_hom(Zn(n_), Zn(m_), {a: a % m_ for a in range(n_)})
+            assert {a % m_ for a in range(n_)} == set(range(m_))
+print('  [a]_n -> [a]_m is well defined exactly when m | n (n, m up to 24), and is then a homomorphism onto Z_m')
+
+# Problem 1 (Assignment 13, problem 6): D_6 on the hexagon's corners 1..6 (numbered clockwise)
+D6, S6 = D(6), S(6)
+lab = lambda x: 6 if x % 6 == 0 else x % 6                 # corner label of the class x modulo 6
+fperm = {g: tuple(lab(g[0] * j + g[1]) for j in range(1, 7)) for g in D6.el}
+rr, ss = (1, 1), (-1, 1)                                   # r: j -> j + 1;  s: j -> 1 - j = 7 - j
+assert fperm[rr] == from_cycles(6, (1, 2, 3, 4, 5, 6)) and fperm[ss] == from_cycles(6, (1, 6), (2, 5), (3, 4))
+assert D6.order(rr) == 6 and D6.order(ss) == 2 and D6.mul(rr, ss) == D6.mul(ss, D6.pow(rr, 5))
+assert all(fperm[D6.mul(a, b)] == pmul(fperm[a], fperm[b]) for a in D6.el for b in D6.el)
+assert len(set(fperm.values())) == 12
+listed = [D6.pow(rr, k) for k in range(6)] + [D6.mul(ss, D6.pow(rr, k)) for k in range(6)]
+assert len(set(listed)) == 12
+names = ['1', 'r', 'r^2', 'r^3', 'r^4', 'r^5', 's', 'sr', 'sr^2', 'sr^3', 'sr^4', 'sr^5']
+for nm, g in zip(names, listed):
+    print(f'  f({nm}) = {pcycles(fperm[g])}   images of 1..6: {fperm[g]}')
+want = {'s': ((1, 6), (2, 5), (3, 4)), 'r': ((1, 2, 3, 4, 5, 6),), 'r^2': ((1, 3, 5), (2, 4, 6)),
+        'r^3': ((1, 4), (2, 5), (3, 6)), 'sr': ((1, 5), (2, 4))}
+for nm, cyc in want.items():
+    assert fperm[listed[names.index(nm)]] == from_cycles(6, *cyc), nm
+assert all(fperm[D6.mul(ss, D6.pow(rr, k))] == tuple(lab(7 - k - j) for j in range(1, 7)) for k in range(6))
+assert len(S6.generated([fperm[rr], fperm[ss]])) == 12
+D3 = D(3)
+f3 = {g: tuple(3 if (g[0] * j + g[1]) % 3 == 0 else (g[0] * j + g[1]) % 3 for j in range(1, 4)) for g in D3.el}
+assert is_iso(D3, S(3), f3)
+print('  f is a one-to-one homomorphism D_6 -> S_6 with image of order 12; for n = 3 it is an isomorphism D_3 -> S_3')
+
+# Problem 2 (Assignment 14, problem 2): D_6, U(13), U(21)
+U13, U21 = U(13), U(21)
+for G in (D6, U13, U21):
+    print(f'  {G.name}: order {len(G)}, abelian {G.is_abelian()}, cyclic {G.is_cyclic()}, orders {G.order_profile()}')
+assert len(D6) == len(U13) == len(U21) == 12
+assert not D6.is_abelian() and U13.is_cyclic() and U21.is_abelian() and not U21.is_cyclic()
+assert [pow(2, k, 13) for k in range(1, 13)] == [2, 4, 8, 3, 6, 12, 11, 9, 5, 10, 7, 1]
+assert U21.el == [1, 2, 4, 5, 8, 10, 11, 13, 16, 17, 19, 20]
+assert [U21.order(a) for a in U21.el] == [1, 6, 3, 6, 2, 6, 6, 2, 3, 6, 6, 2]
+assert [a for a in U21.el if U21.order(a) == 2] == [8, 13, 20] and [a for a in U13.el if U13.order(a) == 2] == [12]
+assert (8 * 8, 13 * 13, 20 * 20) == (64, 169, 400) and 64 % 21 == 169 % 21 == 400 % 21 == 1
+assert D6.mul(rr, ss) != D6.mul(ss, rr)
+assert D6.order_profile() == {1: 1, 2: 7, 3: 2, 6: 2} and U21.order_profile() == {1: 1, 2: 3, 3: 2, 6: 6}
+assert U13.order_profile() == {1: 1, 2: 1, 3: 2, 4: 2, 6: 2, 12: 4}
+print('  powers of 2 in U(13):', [pow(2, k, 13) for k in range(1, 13)], ' orders in U(21):',
+      {a: U21.order(a) for a in U21.el})
+
+# Problem 3 (Assignment 14, problem 7): U(5) and U(10)
+U5, U10 = U(5), U(10)
+assert [pow(2, k, 5) for k in range(1, 5)] == [2, 4, 3, 1] and [pow(3, k, 10) for k in range(1, 5)] == [3, 9, 7, 1]
+theta = {pow(2, k, 5): pow(3, k, 10) for k in range(4)}
+assert theta == {1: 1, 2: 3, 4: 9, 3: 7} and is_iso(U5, U10, theta)
+from itertools import permutations as _perms
+isos = [dict(zip(U5.el, im)) for im in _perms(U10.el) if is_iso(U5, U10, dict(zip(U5.el, im)))]
+print('  2^k -> 3^k:', theta, ' isomorphism:', is_iso(U5, U10, theta), ' all isomorphisms U(5) -> U(10):', isos)
+assert len(isos) == 2 and sorted(i[2] for i in isos) == [3, 7]
+assert {(a, b): a * b % 5 for a in U5.el for b in U5.el} and all(theta[a * b % 5] == theta[a] * theta[b] % 10 for a in U5.el for b in U5.el)
+red5 = {a: a % 5 for a in U10.el}
+assert is_iso(U10, U5, red5) and {v: k for k, v in red5.items()} in isos
+assert {pow(2, k, 5): pow(7, k, 10) for k in range(4)} == {1: 1, 2: 7, 4: 9, 3: 3}
+print('  reduction modulo 5 is an isomorphism U(10) -> U(5):', is_iso(U10, U5, red5))
+
+# review: at most one element of order 2 in a cyclic group of order 12; three in U(21)
+Z12_ = Zn(12)
+assert [a for a in Z12_.el if Z12_.order(a) == 2] == [6]
+assert len({frozenset(U21.cyclic(x)) for x in (8, 13, 20)}) == 3 and all(set(U21.cyclic(x)) == {1, x} for x in (8, 13, 20))
+
+# review: the corner map of the cube. c_M sends a corner position to where M carries its cubie;
+# c_{MN} = c_N o c_M, so M -> c_M^-1 is a homomorphism into S_8 (right factor first), M -> c_M is not
+import random
+CORN = sorted({p for p, n in FAC if all(c != 0 for c in p)})
+cnum = {p: i + 1 for i, p in enumerate(CORN)}
+
+
+def c_of(m):
+    cpm = corner_perm(m)
+    return tuple(cnum[cpm[p]] for p in CORN)
+
+
+rng = random.Random(532)
+tokens = [f + suf for f in 'UDFBRL' for suf in ('', "'", '2')]
+rand_move = lambda: cube['parse'](' '.join(rng.choice(tokens) for _ in range(rng.randint(1, 12))))
+ok_rule = ok_inv = True
+fails_plain = 0
+for _ in range(500):
+    Mv, Nv = rand_move(), rand_move()
+    cM, cN, cMN = c_of(Mv), c_of(Nv), c_of(cube['then'](Mv, Nv))
+    ok_rule = ok_rule and cMN == pmul(cN, cM)
+    ok_inv = ok_inv and pinv(cMN) == pmul(pinv(cM), pinv(cN))
+    fails_plain += cMN != pmul(cM, cN)
+assert ok_rule and ok_inv and fails_plain > 0
+assert c_of(F) != c_of(R) and c_of(cube['then'](F, R)) != pmul(c_of(F), c_of(R))
+print('  cube corners, 500 random pairs: c_MN = c_N o c_M:', ok_rule, '; M -> c_M^-1 respects products:', ok_inv,
+      '; M -> c_M fails on', fails_plain, 'pairs')
+
+# review: (R U R' U')^2 fixes every corner position, twists four corners and moves three edges
+corner_fac = [i for i, (p, n) in enumerate(FAC) if all(c != 0 for c in p)]
+edge_fac = [i for i, (p, n) in enumerate(FAC) if sum(1 for c in p if c != 0) == 2]
+assert len(corner_fac) == 24 and len(edge_fac) == 24
+twisted = {FAC[i][0] for i in corner_fac if sq[i] != i}
+moved_edges = {FAC[i][0] for i in edge_fac if FAC[sq[i]][0] != FAC[i][0]}
+assert all(FAC[sq[i]][0] == FAC[i][0] for i in corner_fac) and c_of(sq) == tuple(range(1, 9))
+assert len(twisted) == 4 and len(moved_edges) == 3
+print("  (R U R' U')^2: corners twisted in place:", len(twisted), ' edges moved:', len(moved_edges))

@@ -160,3 +160,66 @@ print('  centre of D_8:', centre8)
 print('  elements of order 4 in Z_36:', [a for a in Z36.el if Z36.order(a) == 4], ' phi(4) =', phi(4))
 D10 = D(10)
 print('  D_10: subgroups', len(D10.subgroups()), ' tau(10) + sigma(10) =', len(divisors(10)) + sum(divisors(10)))
+
+print('\n== Worked problems (reference pass, Nov 2026)')
+from groupkit import S, from_cycles, pcycles, pmul, pinv
+
+# body: an element commuting with x and y commutes with xy; cyclic iff an element of order |G|
+assert all(D8.mul(z, D8.mul(x, y)) == D8.mul(D8.mul(x, y), z)
+           for z in D8.el for x in D8.el for y in D8.el
+           if D8.mul(z, x) == D8.mul(x, z) and D8.mul(z, y) == D8.mul(y, z))
+r4 = (1, 4)
+assert all(D8.mul(r4, g) == D8.mul(g, r4) for g in D8.el)
+assert len(D8.generated([(-1, 0), (-1, 2)])) == 8 and D8.generated([(-1, 0), (-1, 2)]) == D8.generated([(1, 2), (-1, 0)])
+for n_ in range(1, 40):
+    assert sum(phi(c) for c in divisors(n_)) == n_
+print('  sum of phi(c) over c | n equals n for n = 1..39: True')
+
+# Problem 1 (Assignment 13, problem 3): orders, cyclic or not, generators
+for name, G in [('Z_2 x Z_3', product_group(Zn(2), Zn(3))), ('Z_2 x Z_4', product_group(Zn(2), Zn(4))),
+                ('U(8)', U(8)), ('U(14)', U(14))]:
+    gens = [a for a in G.el if G.order(a) == len(G)]
+    print(f'  {name}: order {len(G)}, elements {G.el}, orders {[G.order(a) for a in G.el]}, cyclic {G.is_cyclic()}, generators {gens}')
+P23, P24, U8, U14 = product_group(Zn(2), Zn(3)), product_group(Zn(2), Zn(4)), U(8), U(14)
+assert len(P23) == 6 and [a for a in P23.el if P23.order(a) == 6] == [(1, 1), (1, 2)]
+assert [P23.pow((1, 1), k) for k in range(1, 7)] == [(1, 1), (0, 2), (1, 0), (0, 1), (1, 2), (0, 0)]
+assert len(P24) == 8 and not P24.is_cyclic() and P24.order_profile() == {1: 1, 2: 3, 4: 4}
+assert all(P24.pow(a, 4) == (0, 0) for a in P24.el)
+assert U8.el == [1, 3, 5, 7] and all(a * a % 8 == 1 for a in U8.el) and not U8.is_cyclic()
+assert U14.el == [1, 3, 5, 9, 11, 13] and [pow(3, k, 14) for k in range(1, 7)] == [3, 9, 13, 11, 5, 1]
+assert [a for a in U14.el if U14.order(a) == 6] == [3, 5]
+assert [U14.order(a) for a in U14.el] == [1, 6, 6, 3, 3, 2]
+print('  powers of 3 in U(14):', [pow(3, k, 14) for k in range(1, 7)], ' powers of (1,1) in Z_2 x Z_3:',
+      [P23.pow((1, 1), k) for k in range(1, 7)])
+
+# Problem 2 (Assignment 13, problem 5): S_4 = <a, b>, a = (1 2), b = (1 2 3 4); products right factor first
+S4 = S(4)
+a, b = from_cycles(4, (1, 2)), from_cycles(4, (1, 2, 3, 4))
+def word(w):
+    p = S4.e
+    for ch in w:                      # the word is a product; pmul applies the right factor first
+        p = pmul(p, {'a': a, 'b': b, 'B': pinv(b)}[ch])
+    return p
+b2, b3 = pmul(b, b), pmul(b, pmul(b, b))
+assert pinv(b) == b3 and pinv(a) == a
+targets = {'(3 4)': ('bbabb', from_cycles(4, (3, 4))),
+           '(1 4)(2 3)': ('abba', from_cycles(4, (1, 4), (2, 3))),
+           '(1 3)(2 4)': ('bb', from_cycles(4, (1, 3), (2, 4))),
+           '(1 4 3 2)': ('bbb', from_cycles(4, (1, 4, 3, 2))),
+           '(1 4)': ('bbbab', from_cycles(4, (1, 4)))}
+for name, (w, p) in targets.items():
+    assert word(w) == p, name
+    print(f'  {name} = {w}  ->', pcycles(word(w)))
+assert word('baB') == from_cycles(4, (2, 3)) and word('bbaBB') == from_cycles(4, (3, 4)) and word('bbbaBBB') == from_cycles(4, (1, 4))
+assert word('ab') == from_cycles(4, (2, 3, 4)) and word('ba') == from_cycles(4, (1, 3, 4))
+assert pmul(from_cycles(4, (2, 3)), pmul(a, from_cycles(4, (2, 3)))) == from_cycles(4, (1, 3))
+assert pmul(from_cycles(4, (3, 4)), pmul(from_cycles(4, (2, 3)), from_cycles(4, (3, 4)))) == from_cycles(4, (2, 4))
+assert len(S4.generated([a, b])) == 24
+print('  ab =', pcycles(word('ab')), ' ba =', pcycles(word('ba')), ' |<a, b>| =', len(S4.generated([a, b])))
+# conjugation relabels: b^k a b^-k = (b^k(1) b^k(2))
+for k in range(4):
+    bk = S4.pow(b, k)
+    assert pmul(bk, pmul(a, pinv(bk))) == from_cycles(4, (bk[0], bk[1]))
+# review: the trivial subgroup of a cyclic group is <a^0>
+for G_ in (Z36, U(9), U(14)):
+    assert set(G_.cyclic(G_.e)) == {G_.e} and G_.pow(G_.el[1], 0) == G_.e
