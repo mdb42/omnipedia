@@ -300,9 +300,17 @@ def reference_pass():
     assert agreement(ASSESSOR_A, ASSESSOR_B)[5] == Fr(4, 9)
 
     # ---- relevance, Problem 4: click rules on clicks at l2, l4, l7
+    # the clicks in the order they were made; Last Click > Skip Above uses the click made last in time
+    # (Joachims et al., 2005, section 5.3, Strategy 2)
+    def click_prefs(order):
+        clicked = set(order)
+        every = [(i, j) for i in sorted(clicked) for j in range(1, i) if j not in clicked]
+        final = order[-1]
+        return every, [(final, j) for j in range(1, final) if j not in clicked]
+    prefs, last = click_prefs([2, 4, 7])
+    assert click_prefs([7, 4, 2]) == (prefs, [(2, 1)])          # same clicks, l2 clicked last
+    assert click_prefs([1, 3, 5]) == ([(3, 2), (5, 2), (5, 4)], [(5, 2), (5, 4)])   # the paper's example
     clicks = {2, 4, 7}
-    prefs = [(i, j) for i in sorted(clicks) for j in range(1, i) if j not in clicks]
-    last = [(7, j) for j in range(1, 7) if j not in clicks]
     print('  REL P4  Click > Skip Above', prefs, '; Last Click > Skip Above', last)
     assert prefs == [(2, 1), (4, 1), (4, 3), (7, 1), (7, 3), (7, 5), (7, 6)] and len(prefs) == 7
     assert last == [(7, 1), (7, 3), (7, 5), (7, 6)]
@@ -316,7 +324,11 @@ def reference_pass():
     assert r[1] == {'car2': 0.025, 'car3': 0.0, 'cat1': 0.3, 'cat2': 0.25}
     assert r[2] == {'car2': 0.025, 'car3': 0.0, 'cat2': -0.1}
     # Problem 2: the selection for every lambda on a grid; the threshold 14/17
-    assert Fr(7, 10) / Fr(85, 100) == Fr(14, 17) and round(14 / 17, 4) == 0.8235
+    q = {d: Fr(str(v)) for d, v in SIM_Q.items()}
+    same, cross = Fr(str(SAME)), Fr(str(CROSS))
+    # step 2: cat1 beats car2 iff lam (q[car2] - q[cat1] + same - cross) < same - cross
+    t2 = (same - cross) / (q['car2'] - q['cat1'] + same - cross)
+    assert t2 == Fr(14, 17) and round(float(t2), 4) == 0.8235
     for i in range(1, 100):
         lam = i / 100
         want = (['car1', 'cat1', 'car2'] if lam < 14 / 17 else
@@ -325,7 +337,10 @@ def reference_pass():
         assert got == want, (lam, got)
     # at step 3 after car1, cat1: car2 and cat2 pay the same penalty, so car2 (0.85 > 0.60) always wins;
     # after car1, car2: car3 beats cat1 only when 0.8 lam - 0.8 (1 - lam) > 0.7 lam - 0.1 (1 - lam), lam > 7/8
-    assert Fr(7, 10) / Fr(8, 10) == Fr(7, 8)
+    t3 = (same - cross) / (q['car3'] - q['cat1'] + same - cross)
+    assert t3 == Fr(7, 8)
+    # cat2 never wins step 3 after car1, car2: same penalty as cat1, lower sim to the query
+    assert q['cat2'] < q['cat1'] and sim2('cat2', 'car1') == sim2('cat1', 'car1')
     for lam, third in ((0.85, 'cat1'), (0.87, 'cat1'), (0.88, 'car3'), (0.95, 'car3')):
         assert mmr(lam)[0][2] == third, (lam, mmr(lam)[0])
     print('  WEB P2  thresholds 14/17 =', round(14 / 17, 4), 'and 7/8 =', 7 / 8, '; lambda 0.85:', mmr(0.85)[0], ' 0.9:', mmr(0.9)[0])
@@ -338,8 +353,10 @@ def reference_pass():
     assert 20e6 * 1.0 / 1000 == 20000 and round(20000 / 3600, 2) == 5.56 and 300 * 1.0 / 1000 == 0.3
     # Problem 4: a new feature adding 0.05 ms per document
     new = per_doc + 0.05
-    assert round(docs * new, 1) == 55.0 and 200 - 40 + 55 == 215 and int(slot_ms / new) == 218
-    print(f'  WEB P3/P4  {per_doc:.4f} ms/doc; with feature {docs * new:.1f} ms; page {200 - 40 + docs * new:.0f} ms; '
+    page = OUT['budget_total'] - slot_ms + docs * new
+    assert dict((n, v) for n, v in OUT['budget'])['re-ranking of the top few hundred'] == slot_ms
+    assert round(docs * new, 1) == 55.0 and round(page, 6) == 215 and int(slot_ms / new) == 218
+    print(f'  WEB P3/P4  {per_doc:.4f} ms/doc; with feature {docs * new:.1f} ms; page {page:.0f} ms; '
           f'documents that fit in 40 ms: {int(slot_ms / new)}')
 
 

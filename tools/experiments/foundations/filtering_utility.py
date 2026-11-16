@@ -91,7 +91,9 @@ if __name__ == '__main__':
         assert a * th - b * (1 - th) == 0
         eps = Fraction(1, 1000)
         assert a * (th + eps) - b * (1 - th - eps) > 0 > a * (th - eps) - b * (1 - th + eps)
-    assert Fraction(1, 2 + 1) == Fraction(1, 3) and Fraction(3, 1 + 3) == Fraction(3, 4)
+    # the thresholds used on the page, checked against the decisions they produce on the stream
+    assert [d[0] for d in STREAM if 2 * d[1] - 1 * (1 - d[1]) > 0] == [d[0] for d in STREAM if d[1] > 1 / 3]
+    assert [d[0] for d in STREAM if 1 * d[1] - 3 * (1 - d[1]) > 0] == [d[0] for d in STREAM if d[1] > 3 / 4]
 
     # Problem 1: expected utility at 1/3 by hand, and calibration of the estimates in total
     deliv = [d for d in STREAM if d[1] > 1 / 3]
@@ -112,10 +114,10 @@ if __name__ == '__main__':
     d34 = [d for d in STREAM if d[1] > 0.75]
     eu34 = sum(1 * d[1] - 3 * (1 - d[1]) for d in d34)
     assert [d[0] for d in d34] == [2, 9] and gen_utility(d34, 1, 3) == 2 and round(eu34, 2) == 0.92
-    assert gen_utility(deliv, 1, 3) == 4 - 9 == -5
+    assert gen_utility(deliv, 1, 3) == -5 and utility(deliv)[:2] == (4, 3)
     eu13 = sum(1 * d[1] - 3 * (1 - d[1]) for d in deliv)
     assert round(eu13, 2) == -3.28 and round(4 * 4.43 - 21, 2) == -3.28
-    assert gen_utility(STREAM, 1, 3) == 5 - 21 == -16
+    assert gen_utility(STREAM, 1, 3) == -16 and utility(STREAM)[:2] == (5, 7)
     print('  P2: threshold 3/4 delivers', [d[0] for d in d34], 'utility', gen_utility(d34, 1, 3), 'EU', round(eu34, 2),
           '; the 1/3 set under (1,3): utility', gen_utility(deliv, 1, 3), 'EU', round(eu13, 2))
 

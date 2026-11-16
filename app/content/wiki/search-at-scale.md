@@ -158,7 +158,7 @@ Dean and Barroso (2013) called this the **tail at scale**: at high fan-out, rare
 
 $$P(\text{query slow}) = 1 - (1 - p)^S.$$
 
-For small $p$ this is close to $Sp$ while $Sp$ is small. To see why, note that the query is slow exactly when at least one shard is slow. The probability of that is at most the sum of the $S$ individual probabilities, $Sp$, and it is at least $Sp$ minus the probability that some pair of shards is slow together, which is at most $\binom{S}{2}p^2 \le (Sp)^2/2$. So
+For small $p$ this is close to $Sp$ while $Sp$ is small. To see why, note that the query is slow exactly when at least one shard is slow. The probability of that is at most the sum of the $S$ individual probabilities, $Sp$. It is at least $Sp$ minus the sum, over all $\binom{S}{2}$ pairs of shards, of the probability that both shards of the pair are slow, which is $\binom{S}{2}p^2$. To see this, let $K$ be the number of slow shards. When $K = 0$, $K - \binom{K}{2} = 0$. When $K \ge 1$, $K - \binom{K}{2} = K(3 - K)/2 \le 1$, since it equals 1 for $K = 1$ and $K = 2$ and is at most 0 from $K = 3$ on. So the indicator of the event $K \ge 1$ is at least $K - \binom{K}{2}$, and taking expectations gives $P(K \ge 1) \ge Sp - \binom{S}{2}p^2$: the expected number of slow shards is $Sp$ and the expected number of slow pairs is $\binom{S}{2}p^2$. Finally $\binom{S}{2}p^2 = S(S-1)p^2/2 \le (Sp)^2/2$. So
 
 $$Sp - \frac{(Sp)^2}{2} \;\le\; 1 - (1 - p)^S \;\le\; Sp.$$
 
@@ -174,7 +174,7 @@ Dean and Barroso (2013, pp. 76–77) plot this curve for a server that usually a
 
 {{figure: fan-out.svg | Probability that a query waits for at least one slow shard, as the number of shards grows, for shards that are slow one time in a hundred, a thousand, and ten thousand. Notice that each curve crosses one half near 0.69/p shards: at about 69, 693 and 6,931. The two marked points are the cases Dean and Barroso highlight: 0.63 at 100 shards, and 0.18 at 2,000 shards even when only one response in ten thousand is slow.}}
 
-Measurements from a real service agree in shape. Dean and Barroso (2013, p. 77, Table 1) report a Google service in which a root server fans a request out to a very large number of leaf servers. At the 99th percentile, a single randomly chosen leaf finishes in 10 ms, 95 percent of the leaves finish in 70 ms, and all of them in 140 ms. Waiting for the slowest 5 percent of leaves accounts for half of that 140 ms.
+Measurements from a real service agree in shape. Dean and Barroso (2013, pp. 76–77 and Table 1) report a Google service in which a root server fans a request out to a very large number of leaf servers. At the 99th percentile, a single randomly chosen leaf finishes in 10 ms, 95 percent of the leaves finish in 70 ms, and all of them in 140 ms. Waiting for the slowest 5 percent of leaves accounts for half of that 140 ms.
 
 ### Remedies that accept redundancy
 

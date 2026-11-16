@@ -67,7 +67,7 @@ The query is now ready to be answered. Before following it into the index, it he
 
 ## Where the query physically goes
 
-A widely cited public account of a large engine's serving path is the one Google engineers gave in 2003 (Barroso, Dean, and Hölzle, 2003, pp. 22–23). When a user submits a query, the browser's DNS lookup is answered by a load-balancing system. It picks one of several clusters around the world, taking into account the user's distance from each and the capacity each has free. From then on the query stays inside that cluster. A hardware load balancer passes it to one of many identical web servers, which coordinates everything else and finally formats the results page.
+A widely cited public account of a large engine's serving path is the one Google engineers gave in 2003 (Barroso, Dean, and Hölzle, 2003, pp. 22–24). When a user submits a query, the browser's DNS lookup is answered by a load-balancing system. It picks one of several clusters around the world, taking into account the user's distance from each and the capacity each has free. From then on the query stays inside that cluster. A hardware load balancer passes it to one of many identical web servers, which coordinates everything else and finally formats the results page.
 
 {{figure: query-serving.svg | The path of a query through a web search engine, as described by Barroso, Dean, and Hölzle (2003). DNS picks a cluster and a load balancer picks a web server. The web server then runs two phases: index servers, one pool per shard, return their best document identifiers, and document servers turn the merged top identifiers into titles, URLs and snippets. Notice that the document servers are reached only after ranking, and only for the winners; a spell checker and an ad server work on the same query in parallel.}}
 
@@ -115,7 +115,7 @@ The candidates are then scored. Web ranking combines evidence of two kinds.
 
 Some signals become important only for certain queries. Freshness barely matters for `barack obama biography` and dominates for `best budget smartphone`, where a review from two years ago describes phones no longer sold. For a query about a news event, the most useful pages may be only hours old. The engine must recognize that a query has become newsworthy before links and clicks have accumulated (Dong et al., 2010). Location matters for `pizza delivery` and not for `pythagorean theorem`.
 
-No hand-written formula combines this many signals well across every kind of query. Web engines use [[learning-to-rank|learning to rank]]. Each candidate becomes a vector of signal values, and a model trained on human relevance judgments and on behavioral data learns how to combine them. The classical retrieval models of this course survive inside these systems as features, and BM25 computed over fields is among the strongest inputs. In the dataset that Yahoo released from its engine for a public learning-to-rank competition, each pair of query and page has 700 features. The organizers describe one of them, a text-match score built on BM25F with a term-proximity model, as "one of the most predictive features for relevance" (Chapelle and Chang, 2011, §4.4).
+No hand-written formula combines this many signals well across every kind of query. Web engines use [[learning-to-rank|learning to rank]]. Each candidate becomes a vector of signal values, and a model trained on human relevance judgments and on behavioral data learns how to combine them. The classical retrieval models of this course survive inside these systems as features, and BM25 computed over fields is among the strongest inputs. In the dataset that Yahoo released from its engine for a public learning-to-rank competition, each pair of query and page is described by up to 700 features (519 in one of its two sets, 596 in the other). The organizers describe one of them, a text-match score built on BM25F with a term-proximity model, as "one of the most predictive features for relevance" (Chapelle and Chang, 2011, §4.4).
 
 ### Why ranking happens in stages
 
@@ -195,7 +195,7 @@ The balance point can be found exactly. cat1 beats car2 at step 2 when
 
 $$0.7\lambda - 0.1(1 - \lambda) > 0.85\lambda - 0.8(1 - \lambda).$$
 
-Moving the penalties to the left and the relevance terms to the right gives $0.8(1 - \lambda) - 0.1(1 - \lambda) > 0.85\lambda - 0.7\lambda$, that is, $0.7(1 - \lambda) > 0.15\lambda$. Expanding the left side gives $0.7 > 0.85\lambda$, so $\lambda < 0.7/0.85 \approx 0.82$. Above that value the second car page is relevant enough to outweigh its redundancy. In a real engine $\lambda$ is tuned, and the similarities come from the ranking model and from document representations rather than being assigned by hand.
+Moving the penalties to the left and the relevance terms to the right gives $0.8(1 - \lambda) - 0.1(1 - \lambda) > 0.85\lambda - 0.7\lambda$, that is, $0.7(1 - \lambda) > 0.15\lambda$. Expanding the left side gives $0.7 - 0.7\lambda > 0.15\lambda$, and adding $0.7\lambda$ to both sides gives $0.7 > 0.85\lambda$, so $\lambda < 0.7/0.85 = 14/17 \approx 0.82$. Above that value the second car page is relevant enough to outweigh its redundancy. In a real engine $\lambda$ is tuned, and the similarities come from the ranking model and from document representations rather than being assigned by hand.
 
 ### Snippets
 
@@ -261,7 +261,7 @@ These problems are posed on this article's own examples: the five `jaguar` candi
 - Step 1 has no penalty, so car1, with the largest $\mathrm{sim}_1$, is first for every $\lambda > 0$.
 - Step 2 is the comparison solved in the article: cat1 beats car2 exactly when $\lambda < 0.7/0.85 = 14/17$. The other two candidates never win this step. car3 has the same penalty as car2 and a lower $\mathrm{sim}_1$, and cat2 has the same penalty as cat1 and a lower $\mathrm{sim}_1$.
 - Step 3 when cat1 was second: car2 and cat2 each resemble one chosen page, so each pays $0.8(1 - \lambda)$. The penalties cancel and car2 wins on relevance, $0.85 > 0.60$, for every $\lambda$. car3 has the same penalty and less relevance than car2.
-- Step 3 when car2 was second: car3 pays $0.8(1 - \lambda)$ and cat1 pays $0.1(1 - \lambda)$. car3 wins when $0.8\lambda - 0.8(1 - \lambda) > 0.7\lambda - 0.1(1 - \lambda)$, that is, $0.1\lambda > 0.7(1 - \lambda)$, so $0.8\lambda > 0.7$ and $\lambda > 7/8$.
+- Step 3 when car2 was second: car3 pays $0.8(1 - \lambda)$ and cat1 pays $0.1(1 - \lambda)$; cat2 pays the same as cat1 with less relevance, so it never wins. car3 wins when $0.8\lambda - 0.8(1 - \lambda) > 0.7\lambda - 0.1(1 - \lambda)$, that is, $0.1\lambda > 0.7(1 - \lambda)$, so $0.8\lambda > 0.7$ and $\lambda > 7/8$.
 
 So an animal page is in the top three for every $\lambda$ below $7/8$, and in second place for every $\lambda$ below $14/17$. At the two boundary values the scores tie and the result depends on how ties are broken. The script checks the table at every multiple of 0.01. These thresholds belong to this example's invented similarities and say nothing about the right $\lambda$ for a real engine.
 

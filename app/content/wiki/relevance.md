@@ -107,7 +107,7 @@ The simplification still leaves one judge per document. The next section changes
 
 ## People disagree, and it matters less than expected
 
-If relevance depends on the judge, two assessors given the same documents and the same need should disagree. They do. Ellen Voorhees (2000) had TREC topics judged by additional assessors and compared their judgments. The sets of documents that different assessors marked relevant overlapped by less than half. For pairs of assessors on TREC-4 topics, the size of the intersection divided by the size of the union averaged between about 0.42 and 0.49 (Voorhees, 2000, Table 1). The sets of all three assessors of a topic taken together overlapped by 0.30 on average.
+If relevance depends on the judge, two assessors given the same documents and the same need should disagree. They do. Ellen Voorhees (2000) had TREC topics judged by additional assessors and compared their judgments. The sets of documents that different assessors marked relevant overlapped by less than half. On TREC-4 topics, each judged by three assessors, the size of the intersection of the three relevant sets divided by the size of their union averaged about 0.30. For pairs of assessors the overlap was higher, up to about 0.49 (Voorhees, 2000).
 
 A small constructed example shows what an overlap of that size means. Two assessors judge the same twelve pooled documents, labeled a to l, for one topic. Assessor A marks seven relevant, assessor B six:
 
@@ -118,7 +118,7 @@ A small constructed example shows what an overlap of that size means. Two assess
 | Both | a, c, g, j | 4 |
 | Either | a, b, c, d, e, g, j, k, l | 9 |
 
-The overlap is $4/9 \approx 0.44$, inside the range Voorhees measured. The assessors agree on only four of the nine documents that either of them thought relevant, and each would call the other's judgments wrong on five documents.
+The overlap is $4/9 \approx 0.44$, inside the range Voorhees measured for pairs. The assessors agree on only four of the nine documents that either of them thought relevant, and each would call the other's judgments wrong on five documents.
 
 The same table gives the kappa statistic, which [[relevance-judgments|Relevance judgments, pooling, and agreement]] derives: the agreement the two assessors reached beyond what chance would produce, as a share of the most they could have reached. The assessors agree on seven of the twelve documents: the four both marked relevant and the three neither did (f, h and i). So the observed agreement is $P(A) = 7/12 \approx 0.583$. Assessor A marks $7/12$ of the documents relevant and assessor B $6/12$. If each judged at random at those rates, they would agree with probability
 
@@ -128,7 +128,7 @@ and
 
 $$\kappa = \frac{P(A) - P(E)}{1 - P(E)} = \frac{7/12 - 1/2}{1/2} = \frac{1}{6} \approx 0.167.$$
 
-This is Cohen's form of the statistic, which uses each assessor's own rate. The course text pools the two rates into one, $p = 13/24$, which gives $P(E) = (13/24)^2 + (11/24)^2 = 290/576 \approx 0.503$ and $\kappa \approx 0.161$. Either way the agreement is far below the 0.67 that Manning, Raghavan, and Schütze (2008, §8.5) give as the lower end of the acceptable range. An overlap of 0.44 is poor agreement by this measure as well.
+This is Cohen's form of the statistic, which uses each assessor's own rate. The course text pools the two rates into one (both forms are in use, and the text prefers the pooled one as more conservative), $p = 13/24$, which gives $P(E) = (13/24)^2 + (11/24)^2 = 290/576 \approx 0.503$ and $\kappa \approx 0.161$. Either way the agreement is far below the 0.67 that Manning, Raghavan, and Schütze (2008, §8.5) give as the lower end of the acceptable range. An overlap of 0.44 is poor agreement by this measure as well.
 
 Now score three systems by **precision at 5** (P@5), the fraction of each system's top five that is relevant, under each assessor's judgments.
 
@@ -173,9 +173,9 @@ Joachims and colleagues turned that observation into explicit rules for reading 
 
 {{figure: click-preferences.svg | The Click > Skip Above rule on the example of Joachims and colleagues: seven results, clicks on l1, l3 and l5. Each arrow points from a clicked result to an unclicked result above it, giving three preferences: l3 over l2, l5 over l2, and l5 over l4. Notice what gets no arrow: l1, since nothing above it was passed over, and l6 and l7, which the user may never have read.}}
 
-The rule extracts three preferences and no absolute judgments. It does not say that l1 is relevant, only that nothing suggests it was worse than what lay below it. It says nothing at all about results below the last click. Joachims and colleagues also define more conservative variants. "Last Click > Skip Above" reads preferences only from the final click, which here leaves two of the three: l5 over l2 and l5 over l4.
+The rule extracts three preferences and no absolute judgments. It does not say that l1 is relevant, only that nothing suggests it was worse than what lay below it. It says nothing at all about results below the last click. Joachims and colleagues also define more conservative variants. "Last Click > Skip Above" reads preferences only from the click made last in time. If the user clicked l5 last, as Joachims and colleagues assume in their example, it leaves two of the three: l5 over l2 and l5 over l4.
 
-How trustworthy are such preferences? In the first phase of their study, preferences extracted by Click > Skip Above agreed in direction with judges' explicit preferences between result summaries 80.8 percent of the time (2005, Table 4, with a 95 percent confidence interval of 3.6 points either way). Chance would give 50 percent, and two judges agreed with each other 89.5 percent of the time. So clicks read as relative preferences come fairly close to explicit judgments. Relative evidence of this kind is what [[online-evaluation|online evaluation]] and click-trained rankers are built on.
+How trustworthy are such preferences? In the first phase of their study, preferences extracted by Click > Skip Above agreed in direction with judges' explicit preferences between result summaries 80.8 percent of the time (2005, Table 4, whose error bar of 3.6 points is the larger side of a 95 percent binomial confidence interval). Chance would give 50 percent, and two judges agreed with each other 89.5 percent of the time. So clicks read as relative preferences come fairly close to explicit judgments. Relative evidence of this kind is what [[online-evaluation|online evaluation]] and click-trained rankers are built on.
 
 ## Where relevance appears in the course
 
@@ -188,13 +188,13 @@ Each later topic handles relevance in a different way, and the differences are a
 - [[relevance-feedback|Relevance feedback]] uses relevance judgments from the searcher, rather than an assessor, to revise the query. It is the clearest case of a system responding to the searcher's own sense of relevance during a search.
 - [[text-classification|Text classification]] reverses the setting: relevance to a standing category is learned from labeled examples, as in spam filtering or routing documents to the right team.
 
-Ultimately a system is built to be useful, and relevance is the measurable stand-in for usefulness. Manning, Raghavan, and Schütze (2008, §8.6) call the true objective **user utility**, and note that relevance is a proxy for it. The same distinction returns when the reader of the retrieved passages is a language model: Salemi and Zamani (2024) score each passage by whether the model answers correctly when given it, which is situational relevance with the model as the reader, and report that topical relevance labels correlate only weakly with the quality of the generated answers.
+Ultimately a system is built to be useful, and relevance is the measurable stand-in for usefulness. Manning, Raghavan, and Schütze (2008, §8.6) call the true objective **user utility**, and note that relevance is a proxy for it. The same distinction returns when the reader of the retrieved passages is a language model: Salemi and Zamani (2024) score each passage by how well the model performs its task when given that passage alone, which is situational relevance with the model as the reader, and report that human relevance annotations, such as the provenance labels of the KILT benchmark, show only a minor correlation with the quality of the generated output.
 
 ## Worked problems
 
 These problems are posed on this article's own examples (the three jaguar documents, the two assessors' twelve documents, and the click rules); none comes from the course text, whose exercises on judgments belong to [[relevance-judgments|the evaluation topic]]. The script `worked_examples.py` recomputes every number.
 
-**Problem 1 (topical judgments against three readers' utility).** A system returns the three jaguar documents in some order. Score each of the six possible orders twice: by topical relevance, as precision at each cutoff, and by utility, as the number of documents each reader reads before reaching the first one that the table marks "yes" for that reader. Find the orders that are best under each score.
+**Problem 1 (topical judgments against three readers' utility).** A system returns the three jaguar documents in some order. Score each of the six possible orders twice: by topical relevance, as precision at each cutoff, and by utility, as the number of documents each reader reads up to and including the first one that the table marks "yes" for that reader. Find the orders that are best under each score.
 
 *Solution.* Topical judgments score all six orders the same, and utility separates them: two orders are best, two are worst, and no order is best for every reader. All three documents are topically relevant, so precision is $1/1$, $2/2$ and $3/3$ at cutoffs 1, 2 and 3 for every order. For utility, the biologist's only "yes" is the study, the student's is the magazine summary (the report is only "partly"), and the journalist's is every document. The rank of the first useful document, reader by reader:
 
@@ -232,7 +232,7 @@ With the two single assessors of the article, that makes four judgment sets. S1 
 
 The three measures answer different questions, and here they order the two pairs of assessors differently. Raw agreement cannot tell the pairs apart. Overlap looks only at documents someone marked relevant and is lower for the strict assessor. Kappa is higher because an assessor who marks so few documents would agree with A less often by chance. Under C, S1 has a and c in its top five, S2 has a, and S3 has neither: P@5 is 0.4, 0.2 and 0.0, and the order is S1, S2, S3 once more.
 
-**Problem 4 (reading a second click pattern).** A user is shown seven results and clicks l2, l4 and l7. List the preferences that Click > Skip Above extracts, and those of Last Click > Skip Above.
+**Problem 4 (reading a second click pattern).** A user is shown seven results and clicks l2, l4 and l7, in that order. List the preferences that Click > Skip Above extracts, and those of Last Click > Skip Above.
 
 *Solution.* Click > Skip Above gives seven preferences and Last Click > Skip Above gives four of them. The unclicked results are l1, l3, l5 and l6.
 
@@ -240,7 +240,7 @@ The three measures answer different questions, and here they order the two pairs
 - The click on l4 passed over l1 and l3: l4 over l1, l4 over l3.
 - The click on l7 passed over l1, l3, l5 and l6: l7 over each of the four.
 
-That is $1 + 2 + 4 = 7$. The last click is l7, so the conservative rule keeps only its four preferences. Neither rule compares two clicked results with each other, and neither says anything about l1, l3, l5 and l6 among themselves. A later click yields more preferences than an earlier one because more unclicked results lie above it. In the article's example the three clicks gave $0 + 1 + 2 = 3$.
+That is $1 + 2 + 4 = 7$. The click made last in time is on l7, so the conservative rule keeps only its four preferences. Had the user clicked l7 first and l2 last, the same three clicks would give the conservative rule a single preference, l2 over l1. Neither rule compares two clicked results with each other, and neither says anything about l1, l3, l5 and l6 among themselves. A click lower in the list yields more preferences than one higher up, because more unclicked results lie above it. In the article's example the three clicks gave $0 + 1 + 2 = 3$.
 
 ## What we have learned
 

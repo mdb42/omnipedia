@@ -209,21 +209,34 @@ if __name__ == '__main__':
 
     # 3: PRES (Magdy and Jones, 2010): 1 - (mean rank of the relevant - (n + 1) / 2) / N_max,
     # a relevant document not retrieved within N_max counting as rank N_max + i (i its index, found ones first)
+    def all_ranks(found_ranks, n, n_max):
+        return sorted(found_ranks) + [n_max + i for i in range(len(found_ranks) + 1, n + 1)]
+
     def pres(found_ranks, n, n_max):
-        ranks = sorted(found_ranks) + [n_max + i for i in range(len(found_ranks) + 1, n + 1)]
-        return 1 - (sum(ranks) / n - (n + 1) / 2) / n_max
+        return 1 - (sum(all_ranks(found_ranks, n, n_max)) / n - (n + 1) / 2) / n_max
     assert pres([1, 2, 3, 4], 4, 10) == 1.0 and pres([], 4, 10) == 0.0
     y, z = pres([2, 5, 9], 4, 10), pres([7, 8, 9, 10], 4, 10)
     print('  PRES: Y', y, ' Z', z)
     assert abs(y - 0.5) < 1e-12 and abs(z - 0.4) < 1e-12
-    assert sum([2, 5, 9, 14]) == 30 and sum([7, 8, 9, 10]) == 34
+    assert all_ranks([2, 5, 9], 4, 10) == [2, 5, 9, 14] and sum(all_ranks([2, 5, 9], 4, 10)) == 30
+    assert sum(all_ranks([7, 8, 9, 10], 4, 10)) == 34
+    # the paper's own illustration: 7 of 10 found in the top 100, the missing three counted at 108, 109, 110
+    assert all_ranks(range(1, 8), 10, 100)[-3:] == [108, 109, 110]
     # the bounds stated by the authors: between n R^2 / N_max (worst order) and R (best order)
     for n, n_max, k in ((4, 10, 3), (10, 20, 8), (10, 100, 5), (4, 10, 4)):
         Rr = k / n
         best = pres(range(1, k + 1), n, n_max)
         worst = pres(range(n_max - k + 1, n_max + 1), n, n_max)
         assert abs(best - Rr) < 1e-12 and abs(worst - n * Rr * Rr / n_max) < 1e-12
-    assert abs(4 * 0.75 ** 2 / 10 - 0.225) < 1e-12
+    assert abs(pres([8, 9, 10], 4, 10) - 0.225) < 1e-12 and abs(pres([1, 2, 3], 4, 10) - 0.75) < 1e-12
+    # every placement of k found documents, for small cases: PRES stays within [n R^2 / N_max, R]
+    from itertools import combinations
+    for n in range(1, 5):
+        for n_max in range(n, 9):
+            for k in range(0, n + 1):
+                for found in combinations(range(1, n_max + 1), k):
+                    v = pres(found, n, n_max)
+                    assert n * (k / n) ** 2 / n_max - 1e-12 <= v <= k / n + 1e-12
     # strategy G's eleven records in two orders, N_max = 11, n = 10
     g_best, g_worst = pres(range(1, 11), 10, 11), pres(range(2, 12), 10, 11)
     print('  PRES of G with the protocol last / first:', round(g_best, 3), round(g_worst, 3))

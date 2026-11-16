@@ -120,6 +120,17 @@ if __name__ == '__main__':
         x = s_ * p_
         assert x - x * x / 2 <= p_slow(p_, s_) <= x
     assert round(p_slow(0.01, 10), 4) == 0.0956 and round(0.1 - 0.1 ** 2 / 2, 3) == 0.095
+    # Bonferroni: 1 - (1 - p)^S >= S p - C(S, 2) p^2 >= S p - (S p)^2 / 2, on a grid including S = 3, p = 1/2
+    for s_ in (1, 2, 3, 5, 10, 100, 2000):
+        for p_ in (0.5, 0.25, 0.1, 0.01, 0.001, 0.0001):
+            pairs = math.comb(s_, 2) * p_ ** 2
+            assert s_ * p_ - (s_ * p_) ** 2 / 2 <= s_ * p_ - pairs + 1e-12
+            assert s_ * p_ - pairs <= p_slow(p_, s_) + 1e-12 and p_slow(p_, s_) <= s_ * p_ + 1e-12
+    # the step it replaces is false: S p - P(at least two slow) can exceed P(at least one slow)
+    p_two = 1 - 0.5 ** 3 - 3 * 0.5 ** 3
+    assert p_slow(0.5, 3) == 0.875 and 3 * 0.5 - p_two == 1.0 and 3 * 0.5 - math.comb(3, 2) * 0.25 == 0.75
+    # K - C(K, 2) <= 1 for K >= 1 and = 0 for K = 0
+    assert all(k - math.comb(k, 2) <= (1 if k else 0) for k in range(0, 50))
 
     # Worked problem 1: ten billion documents
     N2 = 10_000_000_000
@@ -133,8 +144,10 @@ if __name__ == '__main__':
     assert round(4 * vb2 / 64e9, 1) == 90.6 and shards2 == 91 and reps2 == 81 and shards2 * reps2 == 7371
 
     # Worked problem 2: spare replicas
-    assert 41 * 250 == 10250 and 40 * 250 == 10000 and 39 * 250 == 9750
-    assert round(10000 / 10250, 3) == 0.976 and 42 * 10 == 420 and 43 * 10 == 430
+    cap = lambda r: r * per
+    assert reps + 1 == 41 and cap(41) == 10250 and cap(41 - 1) == peak and cap(41 - 2) == 9750 == peak - 250
+    need2 = min(r for r in range(1, 100) if cap(r - 2) >= peak)
+    assert round(peak / cap(41), 3) == 0.976 and need2 == 42 and s_doc * need2 == 420
 
     # Worked problem 3: one list for a term in 5 percent of the documents
     b5 = vb_bytes_per_posting(0.05)
@@ -148,7 +161,8 @@ if __name__ == '__main__':
     assert err(800, 8, 100) == 0 and round(err(800, 8, 110), 3) == -0.041 and round(err(800, 8, 90), 3) == 0.046
     Nr = 10788
     assert abs((math.log10((Nr / 8) / 1) - math.log10(Nr / 4)) - err(4, 8, 1)) < 1e-12
-    assert 7 / 8 == 0.875
+    # two stories on different shards among 8, by enumeration of the 64 equally likely placements
+    assert sum(1 for i in range(8) for j in range(8) if i != j) / 64 == 0.875
     print('  P4: errors', round(err(4, 8, 1), 3), round(err(4, 8, 2), 3), round(err(4, 8, 4), 3), round(err(800, 8, 110), 3), round(err(800, 8, 90), 3))
 
     # Worked problem 5: fan-out

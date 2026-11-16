@@ -178,7 +178,6 @@ if __name__ == '__main__':
         m_num = sum(j * pmf(j, a) for j in range(10, 5000))
         v_num = sum((j - 10 / a) ** 2 * pmf(j, a) for j in range(10, 5000))
         assert abs(m_num - 10 / a) < 1e-6 and abs(v_num - 10 * (1 - a) / a ** 2) < 1e-4
-    assert round(10 / 0.9, 2) == 11.11
     # Problem 1: a = 0.2
     a = 0.2
     sd = sqrt(10 * (1 - a) / a ** 2)
