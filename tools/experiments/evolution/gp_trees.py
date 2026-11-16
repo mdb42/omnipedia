@@ -269,6 +269,78 @@ def part9():
     print()
 
 
+def reference_pass(ps):
+    print('\n== Reference pass (Nov 2026)')
+    import itertools
+    # 1. The six ill-typed children of P1 x P2, listed in full on the page.
+    tps = typed_set()
+    p1 = gp.parse("(if (> x 0) x (- 0 x))", tps)
+    p2 = gp.parse("(+ x 1)", tps)
+    assert p1.size() == 8 and p2.size() == 3 and 2 * p1.size() * p2.size() == 48
+    bad = []
+    for a, b in ((p1, p2), (p2, p1)):
+        for i in range(a.size()):
+            for n in gp.nodes(b):
+                child = gp.replace_at(a, i, n)
+                if not well_typed(child):
+                    bad.append(gp.to_prefix(child))
+    assert bad == ["(if (+ x 1) x (- 0 x))", "(if x x (- 0 x))", "(if 1 x (- 0 x))",
+                   "(> x 0)", "(+ (> x 0) 1)", "(+ x (> x 0))"], bad
+    print("  ill-typed children:", "; ".join(bad))
+    # 2. Right-to-left stack scan of the flat preorder sequence: one value left, equal to the
+    #    recursive interpreter's (the induction on the page), on 2,000 random trees.
+    six = gp.PrimitiveSet(
+        list(ps.functions) + [gp.Function("sin", 1, math.sin), gp.Function("cos", 1, math.cos)],
+        list(ps.terminals))
+    rng = random.Random(11)
+    for k in range(2000):
+        t = gp.grow(six, 5, rng) if k % 2 else gp.full(six, 1 + k % 4, rng)
+        x = rng.uniform(-2, 2)
+        stack = []
+        for p in reversed([n.prim for n in gp.nodes(t)]):
+            if p.arity == 0:
+                stack.append(gp.evaluate(gp.Node(p), {"x": x}))
+            else:
+                stack.append(p.fn(*[stack.pop() for _ in range(p.arity)]))
+        assert len(stack) == 1 and stack[0] == gp.evaluate(t, {"x": x})
+    print("  stack scan = recursive evaluation on 2,000 random trees (arities 1 and 2)")
+    # 3. Expected size of a full tree of depth 4 with b = 5/3 children per function node.
+    b = (4 * 2 + 2 * 1) / 6
+    terms = [b ** i for i in range(5)]
+    assert [round(v, 3) for v in terms] == [1.0, 1.667, 2.778, 4.63, 7.716]
+    assert round(sum(terms), 2) == 17.79
+    print("  full trees, depth 4: terms", [round(v, 3) for v in terms], "sum", round(sum(terms), 2))
+    # 4. Size bounds: every sampled tree of depth d lies between 1 + m d and (a^(d+1) - 1)/(a - 1).
+    for k in range(2000):
+        t = gp.grow(six, 6, rng)
+        d = t.depth()
+        assert 1 + 1 * d <= t.size() <= 2 ** (d + 1) - 1
+        t = gp.grow(ps, 6, rng)
+        d = t.depth()
+        assert 1 + 2 * d <= t.size() <= 2 ** (d + 1) - 1
+    print("  size bounds 1 + m d <= size <= 2^(d+1) - 1 hold on 4,000 grow trees")
+    # 5. Disjunctive normal form: every Boolean function of 3 variables from AND, OR, NOT.
+    rows = list(itertools.product([False, True], repeat=3))
+    for table in itertools.product([False, True], repeat=8):
+        true_rows = [r for r, v in zip(rows, table) if v]
+
+        def dnf(xs):
+            if not true_rows:
+                return xs[0] and (not xs[0])
+            return any(all(x if want else (not x) for x, want in zip(xs, r)) for r in true_rows)
+        assert all(dnf(r) == v for r, v in zip(rows, table))
+    print("  DNF reproduces all 256 Boolean functions of 3 variables")
+    # 6. A tree over {+, -, *, %} and {x, 1} is a rational function away from zero divisors:
+    #    (% (+ x 1) (- x 1)) against (x + 1)/(x - 1), and 1 at the zero divisor x = 1.
+    t = gp.parse("(% (+ x 1) (- x 1))", ps)
+    for x in (-2.0, 0.0, 0.5, 3.0):
+        assert gp.evaluate(t, {"x": x}) == (x + 1) / (x - 1)
+    assert gp.evaluate(t, {"x": 1.0}) == 1.0
+    # e^x / x^n grows without bound: already past 10^6 at x = 60 for n = 10.
+    assert math.exp(60) / 60 ** 10 > 1e6
+    print("  rational-function example and e^x / x^n checked")
+
+
 def main():
     ps = gp.arithmetic_set(("x",))
     part1(ps)
@@ -280,6 +352,7 @@ def main():
     part7(ps)
     part8(ps)
     part9()
+    reference_pass(ps)
 
 
 if __name__ == "__main__":

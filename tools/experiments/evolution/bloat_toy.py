@@ -106,5 +106,57 @@ def main():
           f"{[f'{float(pg[k]):.4f}' for k, _, _ in POP]}, predicted mean size {pred_g} = {float(pred_g):.4f}")
 
 
+def reference_pass():
+    print('\n== Reference pass (Nov 2026)')
+    import math
+    # 1. Seed 9's quartic program: 27 nodes, three detours of 2 + 6 + 4 = 12 nodes, 15 left.
+    rlog = lambda a: 0.0 if a == 0 else math.log(abs(a))  # noqa: E731
+    ps = gp.PrimitiveSet(
+        [gp.Function("+", 2, lambda a, b: a + b), gp.Function("-", 2, lambda a, b: a - b),
+         gp.Function("*", 2, lambda a, b: a * b), gp.Function("exp", 1, math.exp),
+         gp.Function("rlog", 1, rlog)], [gp.Variable("x")])
+    size = lambda s: gp.parse(s, ps).size()  # noqa: E731
+    full = ("(+ (+ (+ (rlog (exp x)) (* (* x x) (exp (rlog (- x x))))) (- x x)) "
+            "(* (* x x) (+ x (* x x))))")
+    short = "(+ (+ x (* x x)) (* (* x x) (+ x (* x x))))"
+    assert size(full) == 27 and size(short) == 15
+    d1 = size("(rlog (exp x))") - size("x")
+    d2 = size("(* (* x x) (exp (rlog (- x x))))") - size("(* x x)")
+    d3 = 1 + size("(- x x)")
+    assert (d1, d2, d3) == (2, 6, 4) and d1 + d2 + d3 == 27 - 15 == 12
+    assert round(12 / 27, 2) == 0.44
+    tf, ts = gp.parse(full, ps), gp.parse(short, ps)
+    for i in range(41):
+        x = -2 + i / 10
+        want = x ** 4 + x ** 3 + x ** 2 + x
+        assert abs(gp.evaluate(tf, {"x": x}) - want) < 1e-9
+        assert abs(gp.evaluate(ts, {"x": x}) - want) < 1e-9
+    print("  seed 9: 27 nodes = 15 + (2 + 6 + 4); both forms equal the quartic at 41 points")
+    # 2. The derivation E[child] = E|P1| - E[s(P1)] + E[s(P2)] = E|P1| = sum l p(l), term by
+    #    term, for tournament selection and for uniform parents, under both point rules.
+    trees = {name: gp.parse(t, PS) for name, t, _ in POP}
+    n = len(POP)
+    ranked = [name for name, _, e in sorted(POP, key=lambda r: r[2])]
+    tour = {name: F((n - r) ** 2 - (n - r - 1) ** 2, n * n) for r, name in enumerate(ranked)}
+    unif = {name: F(1, n) for name in trees}
+    for sel, want in ((tour, F(45, 8)), (unif, F(9, 2))):
+        e_parent = sum(sel[k] * trees[k].size() for k in sel)
+        assert e_parent == want
+        for rule in ("uniform", "90/10"):
+            e_sub = sum(sel[k] * sum(q * nd.size() for q, nd in
+                                     zip(point_probs(trees[k], rule), gp.nodes(trees[k])))
+                        for k in sel)
+            e_child = F(0)
+            for a in sel:
+                for b in sel:
+                    for qi, ni in zip(point_probs(trees[a], rule), gp.nodes(trees[a])):
+                        for qj, nj in zip(point_probs(trees[b], rule), gp.nodes(trees[b])):
+                            e_child += sel[a] * sel[b] * qi * qj * (
+                                trees[a].size() - ni.size() + nj.size())
+            assert e_child == e_parent - e_sub + e_sub == want
+            print(f"  E|P1| = {e_parent}, E[s(P)] = {e_sub} ({rule}), E[child] = {e_child}")
+
+
 if __name__ == "__main__":
     main()
+    reference_pass()

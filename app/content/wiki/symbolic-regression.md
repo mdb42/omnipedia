@@ -5,7 +5,7 @@ tags: evolutionary computation, genetic programming, symbolic regression, model 
 topic: genetic-programming
 ---
 
-Twenty-one measurements of an unknown quantity $y$, at inputs $x = -1.0, -0.9, \dots, 1.0$, lie on a smooth curve. Ordinary regression begins by choosing a form for that curve, say a line $y = a + bx$ or a parabola $y = a + bx + cx^2$, and then finds the best coefficients. If the form is wrong, the fit is poor, and the analyst tries another form by hand. Could a search find the form itself from the 21 points alone? And if it finds a formula that fits them, can we trust that formula anywhere else?
+Twenty-one measurements of an unknown quantity $y$, at inputs $x = -1.0, -0.9, \dots, 1.0$, lie on a smooth curve. Ordinary regression begins by choosing a form for that curve, say a line $y = a + bx$ or a parabola $y = a + bx + cx^2$, and then finds the best coefficients. If the form is wrong, the fit is poor, and the analyst tries another form by hand. A search can find the form itself from the 21 points alone. In 30 attempts, the system run in this article returns exactly $x^2 + x + 1$ nine times, and five more times a program within 0.01 of it at every point. A formula found this way has been checked only at its sample points. Later sections show evolved programs that fit every sample point of their problem and are far from the target outside the sampled interval.
 
 **Symbolic regression** removes the first step of ordinary regression. It searches for the formula itself, its structure and its constants together, among all expressions that can be built from a given set of operations (Poli, Langdon and McPhee, 2008, §12.2). For the 21 points above the answer might be $x^2 + x + 1$, and a symbolic regression system should be able to say so in those terms. It was one of the earliest applications of [[genetic-programming|genetic programming]] (GP) (Koza, 1992), and it is still widely studied (Poli, Langdon and McPhee, 2008, §12.2). Expressions are [[program-trees-in-genetic-programming|program trees]], such as `(+ (* x x) (+ x 1))`, evolved with the operators of [[gp-initialization-and-variation|initialization and variation in genetic programming]].
 
@@ -26,9 +26,7 @@ The course's example, taken from Poli, Langdon and McPhee (2008, ch. 4), is the 
 
 The target can be written with these primitives, so the set is **sufficient** in the sense of [[program-trees-in-genetic-programming|program trees in genetic programming]]. Poli, Langdon and McPhee walk through one generation of a population of four to show the mechanics.
 
-**Check your understanding.** The best program in their initial population is $x + 1$. What is its error on the 21 cases?
-
-It is 7.7. The difference from the target is $x^2$, and $\sum x^2$ over the 21 points is $2(0.01 + 0.04 + \dots + 1) = 7.7$. Crossover then combines the $x^2$ of a second parent, $x^2 + 1$, with the $x + 1$ of the first, and produces the target in one step. A run of realistic size takes longer, as the experiment below shows.
+**Example (the error of $x + 1$).** The best program in their initial population is $x + 1$, and its error on the 21 cases is 7.7. The difference from the target is $x^2$, and $\sum x^2$ over the 21 points is $2(0.01 + 0.04 + \dots + 1) = 7.7$. Crossover then combines the $x^2$ of a second parent, $x^2 + 1$, with the $x + 1$ of the first, and produces the target in one step. A run of realistic size takes longer, as the experiment below shows.
 
 ## Fitness on sample points
 
@@ -53,15 +51,17 @@ Here is the idea: judge a program on its shape, and compute the best offset and 
 
 $$S(a, b) = \sum_{i=1}^{n} \bigl(y_i - a - b\,p_i\bigr)^2.$$
 
-Setting $\partial S / \partial a = -2 \sum_i (y_i - a - b\,p_i) = 0$ gives $a = \bar{y} - b\,\bar{p}$, where bars denote means over the fitness cases. So the scaled program must pass through the point of means. Substituting this $a$ and setting $\partial S / \partial b = 0$ gives
+Setting $\partial S / \partial a = -2 \sum_i (y_i - a - b\,p_i) = 0$ gives $a = \bar{y} - b\,\bar{p}$, where bars denote means over the fitness cases. So the scaled program must pass through the point of means. Substituting this $a$ turns each residual $y_i - a - b\,p_i$ into $(y_i - \bar{y}) - b\,(p_i - \bar{p})$, so
+
+$$S(b) = \sum_{i=1}^{n} \bigl((y_i - \bar{y}) - b\,(p_i - \bar{p})\bigr)^2, \qquad \frac{dS}{db} = -2 \sum_{i=1}^{n} (p_i - \bar{p})\bigl((y_i - \bar{y}) - b\,(p_i - \bar{p})\bigr).$$
+
+Setting the derivative to zero gives $\sum_i (p_i - \bar{p})(y_i - \bar{y}) = b \sum_i (p_i - \bar{p})^2$, that is,
 
 $$b = \frac{\sum_i (y_i - \bar{y})(p_i - \bar{p})}{\sum_i (p_i - \bar{p})^2},$$
 
 the covariance of target and output divided by the variance of the output. (If the program is constant, $b$ is undefined, and $a = \bar{y}$ is the best that can be done.) Both are computed in one pass over the cases, so scaling adds almost nothing to the cost of evaluation.
 
-**Check your understanding.** Three programs are $x(x+1)$, $x^2$ and $x + 1$. Which of them can linear scaling turn into the quadratic exactly?
-
-Only $x(x+1)$, which is the target minus 1. The script `tools/experiments/evolution/sr_worked.py` computes the scaling for all three on the 21 cases, where $\bar{y} = 1.3667$ (rounded to four decimals):
+**Example (which shapes scaling can complete).** Of the three programs $x(x+1)$, $x^2$ and $x + 1$, linear scaling turns only $x(x+1)$ into the quadratic exactly. That program is the target minus 1. The script `tools/experiments/evolution/sr_worked.py` computes the scaling for all three on the 21 cases, where $\bar{y} = 1.3667$ (rounded to four decimals):
 
 | Program $p$ | $\bar{p}$ | $b$ | $a$ | Error before scaling | Error after |
 |---|---|---|---|---|---|
@@ -89,7 +89,7 @@ In the runs below, every one of the nine programs that reproduced $x^2 + x + 1$ 
 
 ## A worked run
 
-With fitness and constants settled, what does a run of realistic size produce? The script `tools/experiments/evolution/symbolic_regression.py` in the site repository runs both classic problems with a conventional GP system built on the shared tree library `gp.py`:
+With fitness and constants settled, this section runs the system at a realistic size and reports what it produces. The script `tools/experiments/evolution/symbolic_regression.py` in the site repository runs both classic problems with a conventional GP system built on the shared tree library `gp.py`:
 
 - a population of 500 created by ramped half-and-half (depths 2 to 6);
 - tournament selection with tournaments of 7;
@@ -106,7 +106,7 @@ Fitness is the sum of absolute errors, and a run succeeds, and stops, when a pro
 
 ### Computational effort
 
-The last column answers a practical question: how many program evaluations does it take to solve the problem with 99% probability, if we may run GP as often as we like? It is Koza's (1992) **computational effort**. Suppose a fraction $P(M, i)$ of runs with population $M$ have succeeded by generation $i$, and let $z = 0.99$. Then
+The last column gives the number of program evaluations it takes to solve the problem with 99% probability, when GP may be run as often as we like. It is Koza's (1992) **computational effort**. Suppose a fraction $P(M, i)$ of runs with population $M$ have succeeded by generation $i$, and let $z = 0.99$. Then
 
 $$R = \left\lceil \frac{\ln(1 - z)}{\ln(1 - P(M, i))} \right\rceil$$
 
@@ -114,9 +114,7 @@ independent runs of $i + 1$ generations succeed at least once with probability $
 
 The formula for $R$ comes from asking how many independent runs are needed. If one run of $i + 1$ generations succeeds with probability $P$, then $R$ independent runs all fail with probability $(1 - P)^R$. We require this to be at most $1 - z$. Taking logarithms (both sides negative, so the inequality turns over) gives $R \geq \ln(1 - z) / \ln(1 - P)$, and $R$ is the smallest whole number that satisfies it.
 
-**Check your understanding.** By generation 6, 7 of the 30 quadratic runs had succeeded. How many runs of 7 generations are needed?
-
-Here $P = 7/30 = 0.233$, and the smallest whole number at least $\ln 0.01 / \ln(1 - 7/30)$ is $R = 18$. The effort is $500 \times 7 \times 18 = 63{,}000$ evaluations, the minimum for this problem.
+**Example (the effort at generation 6).** By generation 6, 7 of the 30 quadratic runs had succeeded, and 18 runs of 7 generations are needed. Here $P = 7/30 = 0.233$, and $\ln 0.01 / \ln(1 - 7/30) = 17.33$, so the smallest whole number at least that large is $R = 18$. The effort is $500 \times 7 \times 18 = 63{,}000$ evaluations, the minimum for this problem.
 
 The effort trades two things against each other. Stopping runs early makes each run cheap but rarely successful, so many runs are needed. Letting them run long makes success likelier but every run expensive. The script `tools/experiments/evolution/sr_worked.py` lists the computation generation by generation for the quadratic. The generations of success of the 14 successful runs were 2, 3, 3, 4, 6, 6, 6, 10, 15, 15, 18, 24, 25 and 45.
 
@@ -147,7 +145,7 @@ The script does not measure diversity, but a likely cause is the [[selection-pre
 
 ### Watching one run
 
-What does a successful run look like from the inside? The script `tools/experiments/evolution/gp_curves.py` repeats the runs of the table above and records the best program of every generation. For the quartic run with seed 11:
+One successful run, followed generation by generation, shows how a solution is assembled. The script `tools/experiments/evolution/gp_curves.py` repeats the runs of the table above and records the best program of every generation. For the quartic run with seed 11:
 
 | Generation | Best program | Size | Error |
 |---|---|---|---|
@@ -169,6 +167,8 @@ The early programs show how GP uses its vocabulary. None of them is a polynomial
 | 5 | 1, 1, 0.833, 0.833 |
 | 16 | 1, 1, 0.667, 1 |
 | 45 | 1, 1, 1, 1 |
+
+The first rows can be confirmed by hand from the series $\sin x = x - x^3/6 + \cdots$ and $e^x = 1 + x + x^2/2 + x^3/6 + \cdots$. Generation 0 is $x^2 + \sin x = x + x^2 - x^3/6 + \cdots$, and generation 1 is $x e^x = x + x^2 + x^3/2 + x^4/6 + \cdots$. Generation 5 is $\sin x + x \sin x + x^2 \sin x\, e^x$. Its three terms contribute $x - x^3/6$, then $x^2 - x^4/6$, then $x^3 + x^4$, up to the fourth power, and the sum is $x + x^2 + \tfrac{5}{6}x^3 + \tfrac{5}{6}x^4$.
 
 From the first generation the best program gets the two lowest-order terms right, since $\sin x \approx x$ and $x e^x \approx x + x^2$. Later generations approach the higher coefficients, which matter only for larger $\lvert x \rvert$. The products of $\sin$ and $\exp$ are standing in for powers of $x$.
 
@@ -206,15 +206,13 @@ Such code is a simple instance of the **introns** discussed in the bloat article
 
 ## Hits are not equality
 
-Every program in the last section hits all of its fitness cases. Does that make it the target? Seed 28's successful quartic program is
+Every successful program in the last section hits all of its fitness cases. That does not make it the target. Seed 28's successful quartic program is
 
     (+ (* x (+ x (exp (rlog (* (+ (* x x) x) x))))) x)
 
 Since $\exp(\mathrm{rlog}(u)) = \lvert u \rvert$ for $u \ne 0$, it computes $x \cdot (x + \lvert x^3 + x^2 \rvert) + x$.
 
-**Check your understanding.** For which $x$ does this program equal the quartic, and what does it return at $x = -2$?
-
-It equals the quartic for $x > -1$. There $x^3 + x^2 = x^2(x + 1)$ is non-negative, so the absolute value does nothing, and the error is below $10^{-15}$ at every fitness case. For $x < -1$ it does not: at $x = -2$ it returns $-6$ where the quartic gives 10. At $x = -1$ exactly, the protected logarithm of 0 makes the program return $-1$ instead of 0. The smallest fitness case is $-0.991$, so nothing in the data could reveal the difference.
+**Example (where seed 28's program is the quartic).** This program equals the quartic for $x > -1$ and differs from it for $x \le -1$. For $x > -1$, $x^3 + x^2 = x^2(x + 1)$ is non-negative, so the absolute value does nothing. The program is then $x\,(x + x^3 + x^2) + x = x^4 + x^3 + x^2 + x$, and the script finds its error below $10^{-15}$ at every fitness case. (At $x = 0$ the argument $u$ is 0 and the protected logarithm makes $\exp(\mathrm{rlog}(u))$ equal to 1 instead of 0, but the factor $x$ in front is 0 there, so the program still returns 0, as the quartic does.) For $x < -1$ the absolute value changes the sign: at $x = -2$, $x^3 + x^2 = -4$, and the program returns $-2\,(-2 + 4) - 2 = -6$ where the quartic gives $16 - 8 + 4 - 2 = 10$. At $x = -1$ exactly, the protected logarithm of 0 makes the program return $-1$ instead of 0. The smallest fitness case is $-0.991$, so nothing in the data could reveal the difference.
 
 Seed 5's program, $e^{x^2} (x + x^2) \cos(x \sin(\sin x))$, is a different kind of near miss. It approximates the quartic within 0.0052 at every case, but at $x = 2$ it returns $-2.41$ instead of 30.
 
@@ -237,9 +235,7 @@ Inside the sampled interval the successful programs interpolate well. Outside it
 
 Overfitting appears when the data contain noise. The script's fourth part draws one dataset of 20 points, with $x$ uniform on $[-1, 1]$ and $y = x^2 + x + 1$ plus Gaussian noise of standard deviation 0.1. GP runs as before, without the hits criterion, for all 50 generations. Each generation, the program with the lowest training error is scored on 401 noise-free points of the target.
 
-**Check your understanding.** The true function itself has a training MAE of 0.0723 on this sample, because the noise is in the data. What does it mean when a program's training error falls below 0.0723?
-
-It means the program is fitting the noise. It matches the particular random errors in the 20 training points more closely than the law that generated them does. The runs show how often that happens:
+**Example (training error below the true function's).** The true function itself has a training MAE of 0.0723 on this sample, because the noise is in the data. A program whose training error falls below 0.0723 is fitting the noise. It matches the particular random errors in the 20 training points more closely than the law that generated them does. The runs show how often that happens:
 
 | Generation | Training MAE | Test MAE | Program size |
 |---|---|---|---|
@@ -266,7 +262,7 @@ The remedies are those of any learning method.
 
 ## Modern symbolic regression
 
-How far beyond the quartic does the method reach? Schmidt and Lipson (2009) applied symbolic regression to motion-tracking data from physical systems, from simple harmonic oscillators to chaotic double pendula. A formula that fits the data is not enough to be interesting, so they proposed a criterion for what makes a discovered relation nontrivial. Without prior knowledge of physics, kinematics or geometry, their algorithm found Hamiltonians, Lagrangians and other laws of geometric and momentum conservation. Its demonstrations used systems whose laws were already known, which is what allowed the results to be checked.
+The method reaches well beyond the quartic. Schmidt and Lipson (2009) applied symbolic regression to motion-tracking data from physical systems, from simple harmonic oscillators to chaotic double pendula. A formula that fits the data is not enough to be interesting, so they proposed a criterion for what makes a discovered relation nontrivial. Without prior knowledge of physics, kinematics or geometry, their algorithm found Hamiltonians, Lagrangians and other laws of geometric and momentum conservation. Its demonstrations used systems whose laws were already known, which is what allowed the results to be checked.
 
 Comparisons across methods became more systematic with SRBench (La Cava et al., 2021). It is an open benchmark of 14 symbolic regression methods and 7 machine learning methods on 252 regression problems. Each method was given a fixed budget, for the real-world problems 500,000 evaluations or 48 hours per training run. The findings include:
 
@@ -280,7 +276,7 @@ The last finding repeats, on a larger scale, the distinction between fitting and
 
 Symbolic regression searches for a formula's structure and constants together, and the sample points are all it sees. A conventional GP system solved the quadratic in 14 of 30 runs and the quartic in 10. Nine of the quadratic's successes are exactly $x^2 + x + 1$. But hits are not equality: only five of the ten successful quartic programs are reliable outside $[-1, 1]$. On noisy data, selection replaced the true law in 10 of the 14 runs that had found it.
 
-Throughout, the programs grew. Successful quadratic programs had a median of 10 nodes where 7 suffice, and on noisy data the median best program grew from 16 nodes to 100. Why do GP programs grow without getting better, and what can be done about it? That is the subject of [[bloat-in-genetic-programming|bloat in genetic programming]].
+Throughout, the programs grew. Successful quadratic programs had a median of 10 nodes where 7 suffice, and on noisy data the median best program grew from 16 nodes to 100. The next article, [[bloat-in-genetic-programming|bloat in genetic programming]], sets out why GP programs grow without getting better and compares the methods that control the growth.
 
 ## References
 

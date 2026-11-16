@@ -110,8 +110,61 @@ def seed28():
     print(f"  seed 5 largest error at a fitness case: {e5.max():.4f}")
 
 
+def reference_pass():
+    print('\n== Reference pass (Nov 2026)')
+    P = np.polynomial.polynomial
+    # 1. Error of x + 1 on the 21 cases, and R at generation 6.
+    x, y = sr.QUAD_X, sr.QUAD_Y
+    assert len(x) == 21 and abs(np.sum(np.abs(x + 1 - y)) - 7.7) < 1e-9
+    ratio = math.log(0.01) / math.log(1 - 7 / 30)
+    assert round(ratio, 2) == 17.33 and math.ceil(ratio) == 18 and 500 * 7 * 18 == 63000
+    print(f"  ln 0.01 / ln(1 - 7/30) = {ratio:.4f}, R = 18")
+    # 2. Linear scaling: with a = mean(y) - b mean(p), dS/db vanishes at the stated b.
+    for p in (x * (x + 1), x * x, x + 1):
+        yc, pc = y - y.mean(), p - p.mean()
+        b = np.sum(yc * pc) / np.sum(pc ** 2)
+        assert abs(-2 * np.sum(pc * (yc - b * pc))) < 1e-9
+        S = lambda bb: np.sum((yc - bb * pc) ** 2)  # noqa: E731
+        assert S(b) <= S(b + 1e-3) and S(b) <= S(b - 1e-3)
+    # 3. Taylor coefficients of generations 0, 1 and 5 from the series of sin and exp
+    #    (coefficients of 1, x, ..., x^4; products truncated at x^4).
+    sin = np.array([0, 1, 0, -1 / 6, 0])
+    exp = np.array([1, 1, 1 / 2, 1 / 6, 1 / 24])
+    X = np.array([0, 1, 0, 0, 0])
+    mul = lambda a, b: np.append(P.polymul(a, b), np.zeros(5))[:5]  # noqa: E731
+    g0 = mul(X, X) + sin
+    g1 = mul(X, exp)
+    t2, t3 = mul(X, sin), mul(mul(X, X), mul(sin, exp))
+    g5 = sin + t2 + t3
+    assert np.allclose(g0, [0, 1, 1, -1 / 6, 0])
+    assert np.allclose(g1, [0, 1, 1, 1 / 2, 1 / 6])
+    assert np.allclose(t2, [0, 0, 1, 0, -1 / 6]) and np.allclose(t3, [0, 0, 0, 1, 1])
+    assert np.allclose(g5, [0, 1, 1, 5 / 6, 5 / 6])
+    d = json.load(open(DATA))
+    r = d["quartic"][11]
+    progs = forward_fill(r["best_program"])
+    xs = np.linspace(-1e-3, 1e-3, 9)
+    for g, series in ((0, g0), (1, g1), (5, g5)):
+        c = P.polyfit(xs, sr.evaluate_vec(gp.parse(progs[g], sr.koza_pset()), xs), 4)
+        assert np.allclose(np.round(c, 3), np.round(series, 3), atol=1e-3)
+    print("  series of generations 0, 1, 5:", np.round(g0, 3), np.round(g1, 3), np.round(g5, 3))
+    # 4. Seed 28: equal to the quartic for x > -1 (x = 0 included), different for x <= -1.
+    prog = gp.parse(d["quartic"][28]["best"], sr.koza_pset())
+    val = lambda v: float(sr.evaluate_vec(prog, np.array([v]))[0])  # noqa: E731
+    for v in np.linspace(-0.999, 2.0, 301).tolist() + [0.0]:
+        assert abs(val(v) - sr.quartic(v)) < 1e-9
+    for v in np.linspace(-3.0, -1.0, 201):
+        assert abs(val(v) - sr.quartic(v)) > 1e-3 or abs(v + 1) < 1e-12
+        if abs(v + 1) > 1e-9:  # the difference is 2 x^3 (x + 1)
+            assert abs((sr.quartic(v) - val(v)) - 2 * v ** 3 * (v + 1)) < 1e-9
+    assert val(-2.0) == -6.0 and sr.quartic(-2.0) == 10.0
+    assert val(-1.0) == -1.0 and sr.quartic(-1.0) == 0.0 and val(0.0) == 0.0
+    print("  seed 28 = quartic on (-1, 2]; at -2: -6 against 10; at -1: -1 against 0")
+
+
 if __name__ == "__main__":
     effort_table()
     linear_scaling()
     simplify()
     seed28()
+    reference_pass()
