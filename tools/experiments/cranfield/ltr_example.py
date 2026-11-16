@@ -291,3 +291,82 @@ if __name__ == "__main__":
     d = Path(__file__).resolve().parent / "data"
     d.mkdir(exist_ok=True)
     (d / "ltr.json").write_text(json.dumps(res, indent=0), encoding="utf-8")
+
+
+def reference_pass():
+    """Arithmetic of the derivations and worked problems added to the learning-to-rank article.
+    Self-contained (uses only the textbook's Table 15.3 and the article's small examples)."""
+    from math import exp, log, log2
+    print('\n== Reference pass (Nov 2026)')
+    close = lambda x, y, tol=5e-4: abs(x - y) < tol
+    rel = [(0.032, 3), (0.043, 2), (0.022, 3), (0.030, 2)]      # documents 37, 238, 1741, 2094
+    non = [(0.020, 4), (0.004, 2), (0.027, 5)]                  # documents 37, 238, 3191
+    score = lambda a, w: 100 * a - w
+
+    # Problem 1: every threshold strictly between the highest nonrelevant and lowest relevant score separates
+    sr, sn = [round(score(*p), 1) for p in rel], [round(score(*p), 1) for p in non]
+    print("scores 100a - w: relevant", sr, "nonrelevant", sn)
+    assert sr == [0.2, 2.3, -0.8, 1.0] and sn == [-2.0, -1.6, -2.3]
+    assert min(sr) == -0.8 and max(sn) == -1.6 and max(sn) < -1 < min(sr) and close((-0.8 + -1.6) / 2, -1.2, 1e-12)
+    assert close(-0.8 - -1.2, 0.4, 1e-12) and close(-1.2 - -1.6, 0.4, 1e-12)
+
+    # Problem 2: (0.027, 3) is the midpoint of two relevant examples, so any linear score that puts both
+    # above a threshold puts it above too (checked for 20,000 seeded random linear scores)
+    assert close((0.032 + 0.022) / 2, 0.027, 1e-12)
+    rnd = random.Random(790)
+    for _ in range(20000):
+        a, b, c = rnd.uniform(-200, 200), rnd.uniform(-2, 2), rnd.uniform(-5, 5)
+        f = lambda p: a * p[0] + b * p[1] + c
+        theta = min(f((0.032, 3)), f((0.022, 3)))
+        assert f((0.027, 3)) >= theta - 1e-9
+
+    # Problem 3: the device driver pair under the ranking SVM and RankNet (sigma = 1)
+    si, sj = score(0.030, 2), score(0.027, 5)
+    d = si - sj
+    assert close(si, 1.0, 1e-9) and close(sj, -2.3, 1e-9) and close(d, 3.3, 1e-9)
+    assert close(100 * (0.030 - 0.027) + -1 * (2 - 5), 3.3, 1e-9) and max(0.0, 1 - d) == 0.0
+    P = 1 / (1 + exp(-d)); C = log(1 + exp(-d)); lam = -1 / (1 + exp(d))
+    print(f"RankNet on the pair: P {P:.3f}, loss {C:.3f}, gradient {lam:.3f}; exchanged: loss {log(1 + exp(d)):.3f},"
+          f" gradient {-1 / (1 + exp(-d)):.3f}; equal: loss {log(2):.3f}, gradient -0.5")
+    assert close(P, 0.964) and close(C, 0.036) and close(lam, -0.036) and close(C, -log(P), 1e-12)
+    assert close(log(1 + exp(d)), 3.336) and close(-1 / (1 + exp(-d)), -0.964) and close(log(2), 0.693)
+    # the gradient formula against a numerical derivative, for several score differences and sigmas
+    for sig in (0.5, 1.0, 2.0):
+        for dd in (-3.3, -1.0, 0.0, 0.7, 3.3):
+            loss = lambda x: log(1 + exp(-sig * x))
+            num = (loss(dd + 1e-6) - loss(dd - 1e-6)) / 2e-6
+            assert close(num, -sig / (1 + exp(sig * dd)), 1e-6)
+            assert close(-sig * exp(-sig * dd) / (1 + exp(-sig * dd)), -sig / (1 + exp(sig * dd)), 1e-12)
+
+    # Problem 4: |delta nDCG| for two swaps in the ten-document example (relevant at ranks 1 and 10)
+    disc = lambda r: 1 / log2(r + 1)
+    ideal = disc(1) + disc(2)
+    base = (disc(1) + disc(10)) / ideal
+    top = (disc(2) + disc(10)) / ideal
+    bottom = (disc(1) + disc(9)) / ideal
+    print(f"nDCG {base:.3f}; swap ranks 1,2 -> {top:.3f} (change {base - top:.3f}); swap ranks 9,10 -> {bottom:.3f}"
+          f" (change {bottom - base:.4f}); ratio {(base - top) / (bottom - base):.1f}")
+    assert close(ideal, 1.631) and close(base, 0.790) and close(top, 0.564) and close(bottom, 0.798)
+    assert close(1 - disc(2), 0.369) and close(base - top, 0.226) and close(disc(9) - disc(10), 0.0120, 5e-5)
+    assert close(disc(9), 0.3010, 5e-5) and close(disc(10), 0.2891, 5e-5) and close(bottom - base, 0.0073, 5e-5)
+    assert close((base - top) / (bottom - base), 31, 0.5)
+
+    # Problem 5: ListNet top one probabilities and cross entropy
+    soft = lambda v: [exp(x) / sum(exp(z) for z in v) for x in v]
+    xent = lambda p, q: -sum(a * log(b) for a, b in zip(p, q))
+    Py, Ps, Pr = soft([1, 0, 0]), soft([2, 1, 0]), soft([0, 1, 2])
+    print("ListNet: Py", [round(v, 3) for v in Py], "Ps", [round(v, 3) for v in Ps],
+          f"loss {xent(Py, Ps):.3f}, reversed {xent(Py, Pr):.3f}, minimum {xent(Py, Py):.3f}")
+    assert [round(v, 3) for v in Py] == [0.576, 0.212, 0.212] and [round(v, 3) for v in Ps] == [0.665, 0.245, 0.09]
+    assert close(exp(1) + 2, 4.718) and close(exp(2) + exp(1) + 1, 11.107)
+    assert [round(-a * log(b), 3) for a, b in zip(Py, Ps)] == [0.235, 0.298, 0.51] and close(xent(Py, Ps), 1.043)
+    assert [round(-a * log(b), 3) for a, b in zip(Py, Pr)] == [1.387, 0.298, 0.086] and close(xent(Py, Pr), 1.772)
+    assert close(xent(Py, Py), 0.975) and close(xent(Py, Ps) - xent(Py, Py), 0.068)
+    assert close(xent(Py, soft([6, 5, 5])), xent(Py, Py), 1e-12)
+    for _ in range(5000):                       # no score vector does better than the labels themselves
+        assert xent(Py, soft([rnd.uniform(-4, 4) for _ in range(3)])) >= xent(Py, Py) - 1e-12
+    print("reference pass: all checks passed")
+
+
+if __name__ == "__main__":
+    reference_pass()
