@@ -1,6 +1,6 @@
 ---
 title: Skip Pointers
-summary: Shortcuts stored within postings lists that let an intersection jump over entries that cannot match. How the skip algorithm works, a traced example with a diagram and an interactive stepper, the square-root placement heuristic derived as a cost trade-off and tested by experiment, and how skipping works in compressed, block-based indexes.
+summary: Shortcuts stored within postings lists that let an intersection jump over entries that cannot match. How the skip algorithm works, a traced example with a diagram and an interactive stepper, the square-root placement heuristic derived as a cost trade-off and tested by experiment, and how skipping works in compressed, block-based indexes. Worked problems on unions, on a traced intersection with and without skips, and on the cost model.
 tags: information retrieval, Boolean retrieval, algorithms, indexing
 topic: boolean-retrieval
 ---
@@ -9,7 +9,7 @@ The [[postings-intersection|merge algorithm]] advances through two postings list
 
 **Skip pointers** let it jump over such stretches. At intervals along a postings list, a skip pointer records a later position in the list and the docID found there. If that docID is still no larger than the docID being sought, everything in between can be skipped. Skip pointers are added when the index is built and used during intersection.
 
-Here is the route, following Manning, Raghavan, and Schütze (2008, §2.3) and Moffat and Zobel (1996). First we state the skip-aware merge and trace it on a list of 49 docIDs. Then we vary the spacing of the skips and see that too many and too few both cost. Next we derive the square-root rule for placing them and test it by experiment. Finally we look at the limits of skipping and at how compressed, block-based indexes skip today.
+Here is the route, following Manning, Raghavan, and Schütze (2008, §2.3) and Moffat and Zobel (1996). First we state the skip-aware merge and trace it on a list of 49 docIDs. Then we vary the spacing of the skips and see that too many and too few both cost. Next we derive the square-root rule for placing them and test it by experiment. Then we look at the limits of skipping and at how compressed, block-based indexes skip today. Worked problems close the article.
 
 ## The algorithm
 
@@ -24,7 +24,7 @@ The condition "no greater than" is what makes skipping safe. If the skip's targe
 
 ## A traced example
 
-How much does skipping save on a concrete pair of lists? Take a long postings list containing every multiple of 3 from 3 to 147, which has 49 entries, and a short list containing 40, 41, 90, and 141. The intersection is 90 and 141. Place a skip pointer every 7 entries along the long list, so the skips run 3 → 24, 24 → 45, 45 → 66, 66 → 87, 87 → 108, and 108 → 129.
+On a concrete pair of lists, skipping cuts 49 operations to 32. Take a long postings list containing every multiple of 3 from 3 to 147, which has 49 entries, and a short list containing 40, 41, 90, and 141. The intersection is 90 and 141. Place a skip pointer every 7 entries along the long list, so the skips run 3 → 24, 24 → 45, 45 → 66, 66 → 87, 87 → 108, and 108 → 129.
 
 | Long list | Short list | Action |
 |---|---|---|
@@ -50,18 +50,16 @@ The demo runs the same intersection. Change the spacing to see how the counts mo
 
 The saving here is modest because the long list is short. For a list of a million postings and a query term with a handful, the proportion skipped is far larger.
 
-The example also shows a limitation. Skips can only be taken from positions that have skip pointers. At 42, the pointer is between skip positions, so the algorithm must step forward one entry at a time until it reaches one. Denser skips reduce this stepping but cover less ground each. Multi-level structures get both, combining short skips at the lowest level with long skips above them that span many short ones.
+The example also shows a limitation. Skips can only be taken from positions that have skip pointers. At 42, the pointer is between skip positions, so the algorithm must step forward one entry at a time until it reaches one. Denser skips reduce this stepping but cover less ground each. Multi-level structures get both, combining short skips at the lowest level with long skips above them that span many short ones. The skip list of Pugh (1990) is the same idea as a general-purpose data structure: a sorted linked list in which some entries carry extra forward pointers over longer and longer spans.
 
 ## Where to place the skips
 
-Why every 7 entries, and not every 2 or every 20? Placement involves a trade-off (Manning, Raghavan, and Schütze, 2008, §2.3):
+Why every 7 entries, and not every 2 or every 20? Because 7 is the square root of 49, and the square root is where a trade-off balances (Manning, Raghavan, and Schütze, 2008, §2.3):
 
 - **Many short skips** give many opportunities to skip, but each skip covers little ground. They also cost more comparisons, since a skip check happens at every skip position, and more space to store.
 - **Few long skips** are cheap to store and check, but a long skip is often unusable, because its target overshoots the docID being sought, and between skips the algorithm falls back to stepping one entry at a time.
 
-**Check your understanding.** If one skip saves comparisons, would a skip pointer on every entry of the 49-entry list beat the plain merge's 49 operations?
-
-It would not. Every entry's skip must be checked, and on this query the total comes to 56, more than no skips at all. The table shows why.
+**Example (a skip pointer on every entry).** A skip pointer on every entry of the 49-entry list does not beat the plain merge's 49 operations: it costs 56. One skip saves comparisons, but every entry's skip must be checked. On this query the docID comparisons fall from 49 to 8, and 48 skip checks are added. The first row of skips in the table shows the count.
 
 Running the example with a range of spacings shows both effects:
 
@@ -95,13 +93,13 @@ This is the heuristic Manning, Raghavan, and Schütze (2008, §2.3) recommend: p
 
 ### When the other list has several docIDs
 
-An intersection seldom looks for a single docID. If the short list has $x$ docIDs spread through the long list, the pointer makes $x$ separate searches, each over a gap of about $L/x$ entries. Each search begins wherever the previous match left the pointer, usually between skip positions, so it first steps to the next skip position. It ends by stepping from the last usable skip to the target. Each of the two stretches averages about $s/2$ entries. A search therefore costs about $s$ single steps on average, and the cost becomes about
+An intersection seldom looks for a single docID. If the short list has $x$ docIDs spread through the long list, the pointer makes $x$ separate searches, each over a gap of about $L/x$ entries. Each search begins wherever the previous match left the pointer, usually between skip positions, so it first steps to the next skip position. It ends by stepping from the last usable skip to the target. Each of the two stretches averages about $s/2$ entries. The reason is that skip positions come every $s$ entries, and a docID placed at random in the list is equally likely to fall at each of the $s$ offsets from the skip position before it. Its distance back to that skip position is then one of $0, 1, \dots, s - 1$ with equal probability, with mean $(s - 1)/2$, and its distance forward to the next one has mean $(s + 1)/2$. A search therefore costs about $s$ single steps on average, and the cost becomes about
 
 $$C(s) = x\left(\frac{L/x}{s} + s\right) = \frac{L}{s} + x s,$$
 
 which is minimized at $s = \sqrt{L/x}$ with cost $2\sqrt{Lx}$. More docIDs to find means more searches that each end with single steps, so shorter skips pay. The $\sqrt{L}$ rule is the case $x = 1$. In the traced example, $\sqrt{49/4} = 3.5$, and the cheapest spacing is indeed nearby: 5, at 28 operations, with 4 (not in the table) next at 31. The match is only rough, because two of the four docIDs, 40 and 41, are adjacent rather than spread out.
 
-Does the model hold on lists larger than the example? The experiment below tests it. A list of $L = 10{,}000$ random docIDs from a collection of a million is intersected with $x = 1$, 10, or 100 random docIDs, for spacings from 1 to 5,000. The cost counted is docID comparisons plus skip checks. Each point is the median of 30 seeded runs, with the interquartile range shaded.
+Does the model hold on lists larger than the example? In the experiment below it does: the measured minima fall at the spacings it predicts. A list of $L = 10{,}000$ random docIDs from a collection of a million is intersected with $x = 1$, 10, or 100 random docIDs, for spacings from 1 to 5,000. The cost counted is docID comparisons plus skip checks. Each point is the median of 30 seeded runs, with the interquartile range shaded.
 
 {{figure: spacing-cost.svg | Cost of the skip-aware intersection against skip spacing, on log scales, for 1, 10 and 100 docIDs sought in a list of 10,000. Notice that each curve is U-shaped and that its minimum falls at the dotted line for the square root of L divided by x: spacing 100 for one docID, 32 for ten, 10 for a hundred.}}
 
@@ -135,16 +133,66 @@ Skip pointers also exist only on the stored postings lists. The intermediate res
 
 Back to the question this article began with: jumping ahead in a list that is read in order. In a real index, postings are [[index-compression|compressed]] as sequences of gaps, and a gap can only be turned into a docID by adding up all the gaps before it. A skip pointer in a compressed list must therefore record two things: the docID at its target and the byte offset where decoding can resume. With both, the intersection can jump into the middle of a compressed list and continue decoding from there. Moffat and Zobel (1996) introduced this design, calling the result a **self-indexing** inverted file, and showed that it made queries substantially faster despite the extra space.
 
-Modern systems store postings in fixed-size compressed blocks, typically of 128 docIDs, and keep for each block the largest docID it contains. Skipping then means skipping whole blocks: if a block's largest docID is smaller than the docID being sought, the block is never decompressed. Lucene has long used multi-level skip data over such blocks, and recent versions use a simpler two-level layout stored alongside the postings. Ranked retrieval extends the idea further. **Block-max indexes** also store, for each block, the highest score any document in it can receive, so a query that only needs the top results can skip blocks that cannot contain any of them (Ding and Suel, 2011). The basic principle of skip pointers is unchanged: store a little extra information so that most of a long list is never examined.
+Modern systems store postings in fixed-size compressed blocks and keep for each block the largest docID it contains. Skipping then means skipping whole blocks: if a block's largest docID is smaller than the docID being sought, the block is never decompressed. Lucene is a documented example, and its layout has changed between versions. The postings format of Lucene 9.9 packs docIDs in blocks of 128 and keeps multi-level skip data with one entry per block, for terms that occur in at least 128 documents (Apache Software Foundation, 2023). The format of Lucene 10.0 keeps the blocks of 128 and replaces the multi-level structure with two levels of skip data stored between the blocks themselves: one entry for every block, and one for every 32 blocks, that is, every $32 \times 128 = 4{,}096$ documents (Apache Software Foundation, 2024). Ranked retrieval extends the idea further. **Block-max indexes** also store, for each block, the highest score any document in it can receive, so a query that only needs the top results can skip blocks that cannot contain any of them (Ding and Suel, 2011). The basic principle of skip pointers is unchanged: store a little extra information so that most of a long list is never examined.
+
+## Worked problems
+
+Problems 1 and 2 are Exercises 2.5 and 2.6 of the course text (Manning, Raghavan, and Schütze, 2008), restated in our own words. Problem 3 is posed here on the cost model of this article. The script checks every count.
+
+**Problem 1.** Why are skip pointers not useful for a query of the form `x OR y`?
+
+*Solution.* Because a union must output every posting of both lists, and a skip exists to avoid looking at postings. In an intersection, a skip is safe because the docIDs it jumps over are all smaller than the docID at the other pointer, so none of them can be in the result. In a union those same docIDs are all in the result, each one, and the algorithm must read every one of them to write it out. The union merge of [[postings-intersection|intersecting postings lists]] therefore touches all $x + y$ postings whatever shortcuts the lists carry, and no skip can be followed without losing output.
+
+**Problem 2.** One term of a two-word query has the 16 postings
+
+```text
+4, 6, 10, 12, 14, 16, 18, 20, 22, 32, 47, 81, 120, 122, 157, 180
+```
+
+and the other has the single posting 47. How many comparisons does the intersection make (a) with plain postings lists and (b) with skip pointers at the spacing $\sqrt{L}$ recommended above?
+
+*Solution.* (a) Eleven. The plain merge compares 47 with 4, 6, 10, 12, 14, 16, 18, 20, 22 and 32, advancing the long list each time, and then with 47 itself, which matches. Both pointers advance, the short list is used up, and the loop ends. The five postings after 47 are never read.
+
+(b) With $L = 16$ the spacing is $\sqrt{16} = 4$, so skip pointers sit on the entries at positions 1, 5 and 9 of the list: 4 → 14, 14 → 22 and 22 → 120. (The entry 120 would point 4 further, to a position past the end of the list, so it has no skip.) The skip-aware merge then runs:
+
+| Long list | Short list | Action |
+|---|---|---|
+| 4 | 47 | 4 < 47, and the skip target 14 ≤ 47: skip to 14 |
+| 14 | 47 | the skip target 22 ≤ 47: skip to 22 |
+| 22 | 47 | the skip target 120 > 47: no skip; step to 32 |
+| 32 | 47 | no skip pointer at 32: step to 47 |
+| 47 | 47 | equal: add 47 |
+
+The pointer visits five entries instead of eleven. How many comparisons that is depends on what is counted, and the two common conventions give different numbers:
+
+- Counting as this article does, there are 4 docID comparisons at the two pointers (4, 22, 32 and 47 against 47; the entry 14 is passed through in a run of skips) and 4 skip checks (14 and 22 succeed; 120 fails once to end the run and once more before the single step). That is 8 operations.
+- Counting each distinct pair of docIDs that is compared once, there are 6: 47 against 4, 14, 22, 120, 32 and 47.
+
+Either way the skips save work, 8 or 6 operations against 11, and the saving comes from the two skips that are followed, which pass over six entries.
+
+**Problem 3.** A postings list has $L = 1{,}000{,}000$ entries, and it is intersected with a list of $x = 100$ docIDs spread through it. Under the cost model $C(s) = L/s + xs$, find the best spacing and its cost. What does the $\sqrt{L}$ spacing cost for this query, and what does the plain merge cost?
+
+*Solution.* The best spacing is $s = 100$, at a cost of about 20,000 operations. The derivative is $C'(s) = -L/s^{2} + x$, which is zero at $s = \sqrt{L/x} = \sqrt{10{,}000} = 100$. It is negative for smaller $s$ and positive for larger, so this is the minimum. There
+
+$$C(100) = \frac{1{,}000{,}000}{100} + 100 \times 100 = 10{,}000 + 10{,}000 = 20{,}000 = 2\sqrt{Lx}.$$
+
+The two terms are equal at the minimum, which is what "balancing skip checks against single steps" means. The $\sqrt{L}$ rule gives $s = 1{,}000$, and
+
+$$C(1{,}000) = \frac{1{,}000{,}000}{1{,}000} + 100 \times 1{,}000 = 1{,}000 + 100{,}000 = 101{,}000,$$
+
+about five times the best. Almost all of that cost is single steps: each of the 100 searches ends with about 1,000 of them. The plain merge reads the long list to its end, about 1,000,000 comparisons, so even the mismatched spacing is ten times cheaper than no skips and the matched one is fifty times cheaper. These are values of the model, not measurements. The experiment above measured the same pattern at $L = 10{,}000$, where keeping the spacing at $\sqrt{L}$ cost three times the best for $x = 100$.
 
 ## What we have learned
 
 A skip pointer lets the merge jump ahead when its target is no larger than the docID sought; on the 49-entry list, skips cut 49 operations to 32. Balancing skip checks against single steps gives a best spacing of $\sqrt{L/x}$, and the experiment found the minima there. Compressed indexes skip by byte offset or by whole blocks.
 
-Skips pay most when the other list is short, and a multi-term query keeps it short only if its terms are combined in the right order. Which order, chosen before reading any postings? The next article, [[boolean-query-optimization|Optimizing Boolean Queries]], takes up that question.
+Skips pay most when the other list is short, and a multi-term query keeps it short only if its terms are combined in the right order. The next article, [[boolean-query-optimization|Optimizing Boolean Queries]], shows how to choose that order from the dictionary alone, before any postings are read.
 
 ## References
 
+- Apache Software Foundation (2023). *Apache Lucene 9.9.0 API documentation*: `Lucene99PostingsFormat`. https://lucene.apache.org/core/9_9_0/core/org/apache/lucene/codecs/lucene99/Lucene99PostingsFormat.html
+- Apache Software Foundation (2024). *Apache Lucene 10.0.0 API documentation*: `Lucene912PostingsFormat`. https://lucene.apache.org/core/10_0_0/core/org/apache/lucene/codecs/lucene912/Lucene912PostingsFormat.html
 - Ding, S., and Suel, T. (2011). Faster top-k document retrieval using block-max indexes. In *Proceedings of SIGIR 2011*, 993–1002.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, section 2.3. Cambridge University Press.
 - Moffat, A., and Zobel, J. (1996). Self-indexing inverted files for fast text retrieval. *ACM Transactions on Information Systems*, 14(4), 349–379.
+- Pugh, W. (1990). Skip lists: A probabilistic alternative to balanced trees. *Communications of the ACM*, 33(6), 668–676.

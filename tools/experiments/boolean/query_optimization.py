@@ -89,3 +89,47 @@ if __name__ == '__main__':
     for c in order[1:]:
         cur = cur & clause[c]
         print(f'    after ({c[0]} OR {c[1]}): {len(cur)}')
+    print('\n== Reference pass (Nov 2026)')
+    from postings_intersection import merge_and
+    # bounds table of the article, pinned
+    assert (100_000 + 500_000) + (100_000 + 1_000) == 701_000 and (1_000 + 100_000) + (1_000 + 500_000) == 602_000
+    assert round(100_000 * math.log2(500_000) + 1_000 * math.log2(100_000), -4) == 1_910_000
+    assert round(1_000 * math.log2(100_000) + 1_000 * math.log2(500_000), -2) == 35_500
+    # Factoring (A AND B) OR (A AND C) = A AND (B OR C): merge upper bounds, x + y per merge.
+    def unfactored(a, b, c):
+        return (a + b) + (a + c) + (min(a, b) + min(a, c))
+    def factored(a, b, c):
+        return (b + c) + (a + (b + c))
+    print('  factoring, A rare:  ', unfactored(1_000, 100_000, 500_000), factored(1_000, 100_000, 500_000))
+    print('  factoring, A common:', unfactored(500_000, 1_000, 100_000), factored(500_000, 1_000, 100_000))
+    assert unfactored(1_000, 100_000, 500_000) == 604_000 and factored(1_000, 100_000, 500_000) == 1_201_000
+    assert unfactored(500_000, 1_000, 100_000) == 1_202_000 and factored(500_000, 1_000, 100_000) == 702_000
+
+    print('\n== Worked problems')
+    # Problem 1: Exercise 1.7 of the course text.
+    size = {'eyes': 213_312, 'kaleidoscope': 87_009, 'marmalade': 107_913, 'skies': 271_658,
+            'tangerine': 46_653, 'trees': 316_812}
+    clauses = [('tangerine', 'trees'), ('marmalade', 'skies'), ('kaleidoscope', 'eyes')]
+    sums = {c: size[c[0]] + size[c[1]] for c in clauses}
+    lows = {c: max(size[c[0]], size[c[1]]) for c in clauses}
+    for c in sorted(clauses, key=sums.get):
+        print(f'  ({c[0]} OR {c[1]}): between {lows[c]:,} and {sums[c]:,}')
+    assert sums == {('tangerine', 'trees'): 363_465, ('marmalade', 'skies'): 379_571, ('kaleidoscope', 'eyes'): 300_321}
+    assert lows == {('tangerine', 'trees'): 316_812, ('marmalade', 'skies'): 271_658, ('kaleidoscope', 'eyes'): 213_312}
+    assert sorted(clauses, key=sums.get) == [('kaleidoscope', 'eyes'), ('tangerine', 'trees'), ('marmalade', 'skies')]
+    assert sorted(clauses, key=lows.get) == [('kaleidoscope', 'eyes'), ('marmalade', 'skies'), ('tangerine', 'trees')]
+    assert sum(size.values()) == 1_043_357
+    # Problem 2: Exercise 1.9, a conjunction where increasing size is not the cheapest order.
+    A, B, C = [1, 2, 3], [1, 2, 3, 4], [5, 6, 7, 8, 9]
+    r1, n1 = merge_and(A, B)
+    r2, n2 = merge_and(r1, C)
+    r3, n3 = merge_and(B, C)
+    print(f'  by size: A&B {r1} [{n1}], then &C {r2} [{n2}], total {n1 + n2}; B&C first: {r3} [{n3}], then stop')
+    assert (r1, n1, r2, n2) == ([1, 2, 3], 3, [], 3) and (r3, n3) == ([], 4)
+    # Problem 3: where to apply NOT, a AND b AND NOT c with the article's frequencies.
+    n_ab = DF['a'] * DF['b'] / N
+    assert n_ab == 100 and n_ab * (1 - DF['c'] / N) == 50
+    late = (DF['a'] + DF['b']) + n_ab * math.log2(DF['c'])
+    early = (DF['a'] + DF['c']) + (DF['a'] * (1 - DF['c'] / N) + DF['b'])
+    print(f'  NOT last: {late:,.0f}; NOT first: {early:,.0f}; search for 100 in c: {n_ab * math.log2(DF["c"]):,.0f}')
+    assert round(n_ab * math.log2(DF['c'])) == 1893 and round(late) == 102_893 and early == 601_500

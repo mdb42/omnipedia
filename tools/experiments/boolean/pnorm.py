@@ -41,3 +41,48 @@ if __name__ == '__main__':
     for p in ps:
         order = sorted(DOCS, key=lambda d: (-round(p_or(DOCS[d], p), 9), d))
         print(f'  ranking at p={p}: {" > ".join(order)}')
+    print('\n== Reference pass (Nov 2026)')
+    # numbers already in the article, pinned
+    assert [round(p_and((1, 0), p), 3) for p in (1, 2, 5, 50)] == [0.5, 0.293, 0.129, 0.014]
+    assert [round(p_or((1, 0), p), 3) for p in (1, 2, 5, 50)] == [0.5, 0.707, 0.871, 0.986]
+    assert all(abs(p_and(DOCS['D'], p) - 0.5) < 1e-12 for p in (1, 2, 5, 50, 500))
+    assert round(p_or(DOCS['C'], 5), 3) == 0.871 and round(p_or(DOCS['B'], 5), 3) == 0.727
+    # truncation: which words a prefix matches
+    words = ['employee', 'employer', 'employed', 'employees', 'employment', 'employ']
+    assert [w for w in words if w.startswith('employe')] == ['employee', 'employer', 'employed', 'employees']
+    assert all(w.startswith('employ') for w in words) and 'employment'[6] == 'm'
+    forms = ['explain', 'explains', 'explained', 'explaining', 'explanation']
+    assert [w for w in forms if w.startswith('explain')] == forms[:4]
+
+    print('\n== Worked problems')
+    # Problem 2: the five documents under t1 OR t2.
+    table = {d: [round(p_or(w, p), 3) for p in ps] for d, w in DOCS.items()}
+    for d, row in table.items():
+        print(f'  {d}  ' + '  '.join(f'{v:.3f}' for v in row))
+    assert table == {'A': [1.0, 1.0, 1.0, 1.0], 'B': [0.7, 0.707, 0.727, 0.8], 'C': [0.5, 0.707, 0.871, 1.0],
+                     'D': [0.5, 0.5, 0.5, 0.5], 'E': [0.25, 0.255, 0.268, 0.3]}
+    rank = lambda f, p: sorted(DOCS, key=lambda d: (-round(f(DOCS[d], p), 9), d))
+    assert rank(p_or, 1) == ['A', 'B', 'C', 'D', 'E'] and rank(p_or, 5) == ['A', 'C', 'B', 'D', 'E']
+    assert abs(p_or(DOCS['B'], 2) - p_or(DOCS['C'], 2)) < 1e-12        # both sqrt(0.5)
+    assert rank(p_and, 1) == ['A', 'B', 'C', 'D', 'E'] and rank(p_and, 2) == ['A', 'B', 'D', 'C', 'E']
+    assert rank(p_and, 5) == ['A', 'B', 'D', 'E', 'C']
+
+    # Problem 3: query-term weights (Salton, Fox, and Wu 1983).
+    def wp_or(w, a, p):
+        return (sum((ai * wi) ** p for ai, wi in zip(a, w)) / sum(ai ** p for ai in a)) ** (1 / p)
+
+    def wp_and(w, a, p):
+        return 1 - (sum((ai * (1 - wi)) ** p for ai, wi in zip(a, w)) / sum(ai ** p for ai in a)) ** (1 / p)
+
+    for d, w in DOCS.items():
+        assert abs(wp_and(w, (1, 1), 2) - p_and(w, 2)) < 1e-12 and abs(wp_or(w, (3, 3), 5) - p_or(w, 5)) < 1e-12
+    c21, c12 = wp_and(DOCS['C'], (2, 1), 2), wp_and(DOCS['C'], (1, 2), 2)
+    print(f'  C under t1 AND t2, p = 2: weights (2, 1) {c21:.3f}; (1, 1) {p_and(DOCS["C"], 2):.3f}; (1, 2) {c12:.3f}')
+    assert (round(c21, 3), round(c12, 3)) == (0.553, 0.106)
+    assert round(1 - (1 / 5) ** 0.5, 3) == 0.553 and round(1 - (4 / 5) ** 0.5, 3) == 0.106
+
+    # Problem 4: required, prohibited and optional clauses on five documents.
+    post = {'paper': {1, 2}, 'date': {2, 3}, 'book': {3, 4}}
+    assert post['date'] - post['book'] == {2} and post['paper'] & {2} == {2}
+    assert post['date'] - post['paper'] == {3} and post['book'] & {3} == {3}
+    assert post['paper'] | post['book'] == {1, 2, 3, 4}

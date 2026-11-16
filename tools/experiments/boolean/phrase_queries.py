@@ -187,3 +187,161 @@ if __name__ == '__main__':
         w, c = pos['warm'], pos['climat']
         print(f'  d{d}: warm {w} climat {c}; phrase "warm climat" {phrase_merge(w, c)}; '
               f'warm /1 climat {window_proximity(w, c, 1)}')
+    print('\n== Reference pass (Nov 2026)')
+    POS = {d: {w: positions(text, w) for w in set(text.split())} for d, text in DOCS.items()}
+    for w in ('to', 'be', 'or', 'not', 'question'):
+        print(f'  {w:9s}', {d: POS[d][w] for d in DOCS if w in POS[d]})
+    assert {d: POS[d]['to'] for d in DOCS} == {1: [1, 5], 2: [4], 3: [3, 6]}
+    assert {d: POS[d]['be'] for d in DOCS} == {1: [2, 6], 2: [5], 3: [1, 9]}
+    assert {d: POS[d].get('or') for d in DOCS} == {1: [3], 2: None, 3: None}
+    assert {d: POS[d].get('not') for d in DOCS} == {1: [4], 2: None, 3: None}
+
+    def phrase(words, pos):
+        """Start positions of the phrase in one document; rarest word first, others checked at offsets."""
+        if any(w not in pos for w in words):
+            return []
+        k = min(range(len(words)), key=lambda i: len(pos[words[i]]))
+        return [q - k for q in pos[words[k]]
+                if all(q - k + i in pos[w] for i, w in enumerate(words))]
+
+    six = 'to be or not to be'.split()
+    hits = {d: phrase(six, POS[d]) for d in DOCS}
+    print('  "to be or not to be":', hits)
+    assert hits == {1: [1], 2: [], 3: []}
+    assert [d for d in DOCS if all(w in POS[d] for w in six)] == [1]
+    assert {d: phrase(['to', 'be'], POS[d]) for d in DOCS} == {1: [1, 5], 2: [4], 3: []}
+    for d, text in DOCS.items():                       # phrase() against a scan of the text
+        toks = text.split()
+        for n in (1, 2, 3):
+            for i in range(len(toks) - n + 1):
+                assert i + 1 in phrase(toks[i:i + n], POS[d])
+
+    # to /k be for k = 1, 2, 3: all pairs, and the documents returned
+    for k in (1, 2, 3):
+        res = {d: window_proximity(POS[d]['to'], POS[d]['be'], k) for d in DOCS}
+        print(f'  to /{k} be:', res)
+        assert all(res[d] == brute(POS[d]['to'], POS[d]['be'], k) for d in DOCS)
+    assert window_proximity(POS[3]['to'], POS[3]['be'], 1) == []
+    assert window_proximity(POS[3]['to'], POS[3]['be'], 2) == [(3, 1)]
+    assert window_proximity(POS[3]['to'], POS[3]['be'], 3) == [(3, 1), (6, 9)]
+    assert window_proximity(POS[1]['to'], POS[1]['be'], 1) == [(1, 2), (5, 6)]
+    assert window_proximity(POS[1]['to'], POS[1]['be'], 3) == [(1, 2), (5, 2), (5, 6)]
+    assert window_proximity(POS[2]['to'], POS[2]['be'], 3) == [(4, 5)]
+    tr = []
+    window_proximity(POS[3]['to'], POS[3]['be'], 2, tr)
+    assert tr == [(3, [1]), (6, [])]
+    tr = []
+    window_proximity(POS[3]['to'], POS[3]['be'], 3, tr)
+    assert tr == [(3, [1]), (6, [9])]
+
+    # Sentence and paragraph operators: the three texts as one document of two paragraphs.
+    PARAS = [[DOCS[1], DOCS[2]], [DOCS[3]]]
+    triples = {}                                        # word -> [(paragraph, sentence, position)]
+    n = sent = 0
+    for pi, para in enumerate(PARAS, 1):
+        for text in para:
+            sent += 1
+            for w in text.split():
+                n += 1
+                triples.setdefault(w, []).append((pi, sent, n))
+    assert n == 29 and sent == 3
+    starts = sorted({min(t[2] for ts in triples.values() for t in ts if t[1] == k) for k in (1, 2, 3)})
+    assert starts == [1, 11, 20]
+    for w in ('question', 'board', 'kind', 'decided', 'be'):
+        print(f'  {w:9s}', triples[w])
+    assert triples['question'] == [(1, 1, 10), (1, 2, 12)] and triples['board'] == [(1, 2, 19)]
+    assert triples['kind'] == [(2, 3, 29)] and triples['decided'] == [(1, 2, 16)]
+    assert triples['be'] == [(1, 1, 2), (1, 1, 6), (1, 2, 15), (2, 3, 20), (2, 3, 28)]
+
+    def same(w1, w2, level):
+        """Pairs of positions of w1 and w2 in the same sentence (level 1) or paragraph (level 0)."""
+        return [(a[2], b[2]) for a in triples[w1] for b in triples[w2] if a[level] == b[level]]
+
+    def within(w1, w2, k):
+        return [(a[2], b[2]) for a in triples[w1] for b in triples[w2] if abs(a[2] - b[2]) <= k]
+
+    assert same('question', 'board', 1) == [(12, 19)] and within('question', 'board', 5) == []
+    assert within('question', 'board', 7) == [(12, 19)] and within('question', 'board', 6) == []
+    assert same('board', 'kind', 0) == [] and within('board', 'kind', 10) == [(19, 29)]
+    assert same('question', 'board', 0) == [(10, 19), (12, 19)]
+    assert same('question', 'be', 1) == [(10, 2), (10, 6), (12, 15)]
+
+    def same_merge(l1, l2, level):
+        """The same pairs by a merge on the sentence (or paragraph) number, as for docIDs."""
+        out, i, j = [], 0, 0
+        while i < len(l1) and j < len(l2):
+            if l1[i][level] == l2[j][level]:
+                unit = l1[i][level]
+                i2 = i
+                while i2 < len(l1) and l1[i2][level] == unit:
+                    j2 = j
+                    while j2 < len(l2) and l2[j2][level] == unit:
+                        out.append((l1[i2][2], l2[j2][2]))
+                        j2 += 1
+                    i2 += 1
+                i, j = i2, j2
+            elif l1[i][level] < l2[j][level]:
+                i += 1
+            else:
+                j += 1
+        return out
+
+    for w1 in triples:
+        for w2 in triples:
+            for level in (0, 1):
+                assert same_merge(triples[w1], triples[w2], level) == same(w1, w2, level)
+    print('  /s and /p by merge agree with brute force for every pair of words')
+
+    # Smallest window containing all query terms (IIR section 7.2.2), in words.
+    def smallest_window(words, pos):
+        if any(w not in pos for w in words):
+            return None
+        best = None
+        allp = sorted((q, w) for w in words for q in pos[w])
+        for a in range(len(allp)):
+            seen = set()
+            for b in range(a, len(allp)):
+                seen.add(allp[b][1])
+                if len(seen) == len(words):
+                    width = allp[b][0] - allp[a][0] + 1
+                    if best is None or width < best[0]:
+                        best = (width, allp[a][0], allp[b][0])
+                    break
+        return best
+
+    q = ['to', 'be', 'question']
+    wins = {d: smallest_window(q, POS[d]) for d in DOCS}
+    print('  smallest windows for', q, wins)
+    assert wins == {1: (6, 5, 10), 2: (4, 2, 5), 3: None}
+    assert smallest_window(['strained', 'mercy'],
+                           {w: [i + 1] for i, w in enumerate('the quality of mercy is not strained'.split())})[0] == 4
+
+    print('\n== Worked problems')
+    # Problem 2: Exercise 2.9 of the course text.
+    EX29 = {
+        'angels': {2: [36, 174, 252, 651], 4: [12, 22, 102, 432], 7: [17]},
+        'fools': {2: [1, 17, 74, 222], 4: [8, 78, 108, 458], 7: [3, 13, 23, 193]},
+        'fear': {2: [87, 704, 722, 901], 4: [13, 43, 113, 433], 7: [18, 328, 528]},
+        'in': {2: [3, 37, 76, 444, 851], 4: [10, 20, 110, 470, 500], 7: [5, 15, 25, 195]},
+        'rush': {2: [2, 66, 194, 321, 702], 4: [9, 69, 149, 429, 569], 7: [4, 14, 404]},
+        'to': {2: [47, 86, 234, 999], 4: [14, 24, 774, 944], 7: [199, 319, 599, 709]},
+        'tread': {2: [57, 94, 333], 4: [15, 35, 155], 7: [20, 320]},
+        'where': {2: [67, 124, 393, 1001], 4: [11, 41, 101, 421, 431], 7: [16, 36, 736]},
+    }
+    by_doc = {d: {w: EX29[w][d] for w in EX29} for d in (2, 4, 7)}
+    a = {d: phrase('fools rush in'.split(), by_doc[d]) for d in by_doc}
+    b = {d: phrase('angels fear to tread'.split(), by_doc[d]) for d in by_doc}
+    print('  "fools rush in":', a, ' "angels fear to tread":', b)
+    assert a == {2: [1], 4: [8], 7: [3, 13]} and b == {2: [], 4: [12], 7: []}
+    assert [d for d in by_doc if a[d] and b[d]] == [4]
+    assert {d: phrase(['angels', 'fear'], by_doc[d]) for d in by_doc} == {2: [], 4: [12, 432], 7: [17]}
+    # Problem 3: for which k do to /k be and question /k be change their answer?
+    def docs_within(w1, w2, k):
+        return [d for d in DOCS if w1 in POS[d] and w2 in POS[d] and brute(POS[d][w1], POS[d][w2], k)]
+    mind = lambda w1, w2, d: min(abs(x - y) for x in POS[d][w1] for y in POS[d][w2])
+    assert [mind('to', 'be', d) for d in DOCS] == [1, 1, 2]
+    assert [mind('question', 'be', d) for d in (1, 2)] == [4, 3] and 'question' not in POS[3]
+    assert docs_within('to', 'be', 1) == [1, 2] and docs_within('to', 'be', 2) == [1, 2, 3]
+    assert docs_within('question', 'be', 2) == [] and docs_within('question', 'be', 3) == [2]
+    assert docs_within('question', 'be', 4) == [1, 2] and docs_within('question', 'be', 50) == [1, 2]
+    print('  to /k be: k=1 -> [1, 2], k>=2 -> [1, 2, 3]; question /k be: k<=2 -> [], k=3 -> [2], k>=4 -> [1, 2]')
