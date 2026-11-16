@@ -166,7 +166,13 @@ jobs:
         run: |
           head=$(git ls-remote "https://github.com/${{ github.repository }}" refs/heads/main | cut -f1)
           echo "this run: ${{ github.sha }}  main: $head"
-          if [ "$head" = "${{ github.sha }}" ]; then echo "deploy=yes" >> "$GITHUB_OUTPUT"; else echo "a newer commit is on main; skipping"; echo "deploy=no" >> "$GITHUB_OUTPUT"; fi
+          if [ "$head" != "${{ github.sha }}" ]; then echo "a newer commit is on main; skipping"; echo "deploy=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # A change to documentation alone does not restart the site (tools/deploy_needed.py compares with the
+          # commit the live site reports at /api/version; anything uncertain deploys). A manual run always deploys.
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "deploy=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
+          verdict=$(python3 tools/deploy_needed.py "${{ github.sha }}" || echo "the check failed: deploy=yes")
+          echo "$verdict"
+          echo "deploy=${verdict##*deploy=}" >> "$GITHUB_OUTPUT"
 
       # Startup takes pages and the search index from these caches when they match (app/render_cache.py),
       # instead of rendering and indexing every page in each worker. The warehouse snapshot is the parse the
@@ -184,6 +190,7 @@ jobs:
           pip install -r requirements.txt
           python app/lastmod.py
           python -c "from app.render_cache import build; build()"
+          git rev-parse HEAD > app/content/.commit   # what /api/version reports
           # The build job already failed on a snapshot that cannot be built; here a failure only skips the load.
           python tools/db/load.py --snapshot app/content/.warehouse-snapshot.json.gz || { echo "::warning::no warehouse snapshot: the site will not load the warehouse"; rm -f app/content/.warehouse-snapshot.json.gz; }
           ls -l app/content/.lastmod.json app/content/.render-cache.json.gz app/content/.search-cache.pickle.gz

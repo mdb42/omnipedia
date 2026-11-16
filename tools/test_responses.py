@@ -8,6 +8,7 @@ import os
 import re
 import sys
 import unittest
+import unittest.mock
 import warnings
 from pathlib import Path
 
@@ -160,6 +161,55 @@ class ErrorPages(unittest.TestCase):
         self.assertEqual(r.status_code, 500)
         self.assertIn('<h1>Something went wrong</h1>', r.get_data(as_text=True))
         self.assertNotIn('boom', r.get_data(as_text=True))
+
+
+class Version(unittest.TestCase):
+    def test_reports_the_deployed_commit(self):
+        self.assertEqual(client.get('/api/version').get_json(), {'commit': responses.COMMIT})
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / '.commit'
+            self.assertIsNone(responses.deployed_commit(path))             # a local run: no file
+            path.write_text('a' * 40 + '\n', encoding='ascii')
+            self.assertEqual(responses.deployed_commit(path), 'a' * 40)
+            path.write_text('not a commit', encoding='ascii')
+            self.assertIsNone(responses.deployed_commit(path))
+
+
+class DeployNeeded(unittest.TestCase):
+    """tools/deploy_needed.py: documentation alone does not restart the site."""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(ROOT / 'tools'))
+        global deploy_needed
+        import deploy_needed
+
+    def test_which_files_need_a_deploy(self):
+        need = deploy_needed.needs_deploy
+        self.assertEqual(need(['docs/site-roadmap.md', 'docs/reviews/2026-11-15-code-review.md', 'CLAUDE.md', 'README.md']), [])
+        for path in ('app/routes.py', 'app/content/wiki/pagerank.md', 'requirements.txt', 'tools/db/load.py',
+                     '.github/workflows/main_omniverse.yml', 'docs/review-ledger.tsv', 'app/README.md', 'notes.txt'):
+            self.assertEqual(need(['docs/a.md', path]), [path])
+
+    def test_decisions(self):
+        head = deploy_needed._git('rev-parse', 'HEAD').stdout.strip()
+        self.assertEqual(deploy_needed.decide(head, None)[0], True)        # the site did not answer
+        self.assertEqual(deploy_needed.decide(head, head)[0], False)       # nothing new
+        self.assertEqual(deploy_needed.decide(head, 'f' * 40)[0], True)    # a commit this clone lacks
+        with unittest.mock.patch.object(deploy_needed, '_git') as git:
+            ok = unittest.mock.Mock(returncode=0, stdout='docs/a.md\nCLAUDE.md\n')
+            git.return_value = ok
+            self.assertEqual(deploy_needed.decide('a' * 40, 'b' * 40), (False, 'only documentation changed since bbbbbbb (2 files)'))
+            ok.stdout = 'docs/a.md\napp/routes.py\n'
+            deploy, reason = deploy_needed.decide('a' * 40, 'b' * 40)
+            self.assertTrue(deploy)
+            self.assertIn('app/routes.py', reason)
+            git.return_value = unittest.mock.Mock(returncode=1, stdout='')
+            self.assertTrue(deploy_needed.decide('a' * 40, 'b' * 40)[0])   # not an ancestor, or git failed
+
+    def test_site_not_answering_means_deploy(self):
+        self.assertIsNone(deploy_needed.live_commit('http://127.0.0.1:9', timeout=2))
 
 
 if __name__ == '__main__':

@@ -24,6 +24,12 @@ for the owner's own work. Commits before this date have no trailers; history bui
 - The search tests (`tools/search/test_search.py`, `tools/search/test_parity.py`) also run in CI.
   Every article must be the top search result for its own title, so a new article fails the
   build if its title is not distinctive.
+- A push that changes only documentation (files under `docs/` except `review-ledger.tsv`, and Markdown at
+  the repository root) builds and tests but does not deploy: `tools/deploy_needed.py` compares with the
+  commit the live site reports at `/api/version`. A manual run of the workflow always deploys.
+- Hosting: App Service plan B1 (1 CPU, 1.75 GB). The Startup Command is empty, so App Service runs its
+  default gunicorn with one worker. Each process uses about 1 GB (pages, search index, bibliography), so
+  do not add workers or change the command until the index is smaller (code review, step 2).
 - `tools/` is left out of the deploy (the deploy job checks out the commit and removes it). A newer push to main cancels an older run, and a deploy runs only for the current head of main.
 
 ## Layout
