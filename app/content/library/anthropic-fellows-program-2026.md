@@ -1,7 +1,7 @@
 ---
 title: Anthropic Fellows Program for AI safety research: applications open for our next cohorts
 summary: The Anthropic Fellows Program's later announcement on the Alignment Science Blog (December 2025, revised since), which reports that more than 200 fellows have taken part since early 2025, that over 65% have published work from the fellowship and over 35% later joined Anthropic, describes four-month projects with about $15,000 a month of compute, and gives examples of Fellows work in security, interpretability and model organisms.
-tags: anthropic fellows, program announcement, ai safety research, ai security, mentorship, alignment science blog
+tags: Anthropic Fellows, program announcement, ai safety research, ai security, mentorship, alignment science blog
 topic: anthropic-research
 date: 2025-12-21
 authors: Anthropic (Alignment Science Blog)

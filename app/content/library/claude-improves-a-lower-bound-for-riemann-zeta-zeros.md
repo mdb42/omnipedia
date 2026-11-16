@@ -1,7 +1,7 @@
 ---
 title: Claude has improved on a longstanding lower bound for the fraction of zeros of the Riemann zeta function that satisfy the Riemann hypothesis
 summary: An August 2026 Science post reporting that an unreleased Claude model, prompted by a non-mathematician to attempt the Riemann hypothesis, instead found an unconditional proof that at least two thirds of the zeta zeros are simple and on the critical line (0.6725 with an optimized window), up from the 5/12 record the paper cites; two Anthropic mathematicians checked the argument and posted it to arXiv, a Lean formalization accompanies it, and an outside number theorist has since posted a different proof of the same constants.
-tags: ai for science, mathematics, number theory, riemann zeta function, formal verification, lean, agents
+tags: ai for science, mathematics, number theory, riemann zeta function, formal verification, Lean, agents
 topic: anthropic-research
 date: 2026-08-10
 authors: Anthropic (Science); the paper is credited to Claude, and its arXiv version to Levent Alpöge and Ralph Furman (Anthropic)

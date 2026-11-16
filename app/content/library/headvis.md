@@ -1,7 +1,7 @@
 ---
 title: HeadVis: An Interactive Tool For Investigating Attention Heads
 summary: Luger, Kamath et al. release HeadVis, an open-source viewer for studying what single attention heads do across a whole dataset, and use it on Claude 3.5 Haiku to describe a fuzzy induction head, a head with three unrelated behaviors, an answer-selection head that may do one general job, and a head that suppresses attention between related places; they close with four obstacles to decomposing attention, including that no confirmed example of attention superposition in a real model is known.
-tags: interpretability, attention, attention heads, visualization, open-source tools, claude 3.5 haiku
+tags: interpretability, attention, attention heads, visualization, open-source tools, Claude 3.5 Haiku
 topic: anthropic-research
 date: 2026-05-04
 authors: Rodrigo Luger, Harish Kamath, Doug Finkbeiner, Purvi Goel, Adam Jermyn, Sam Zimmerman, Joshua Batson, Tom Conerly (Anthropic)

@@ -1,7 +1,7 @@
 ---
 title: Clustering Goodreads Reviewers
 summary: The reviewer clustering from my CSC 790 term project with James R. Brown. Four features describing each reviewer, K-means with five clusters, the clusters found, why review length shaped them, and how average rating varies with it.
-tags: information retrieval, clustering, K-means, project
+tags: information retrieval, clustering, k-means, project
 topic: text-clustering
 ---
 

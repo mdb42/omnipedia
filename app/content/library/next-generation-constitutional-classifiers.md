@@ -1,7 +1,7 @@
 ---
 title: Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks
 summary: Cunningham, Wei et al. report attacks that got past the first Constitutional Classifiers and replace its separate input and output classifiers with exchange classifiers, a two-stage cascade and linear probes on the guarded model's activations; the final system flagged 0.05% of production traffic in shadow deployment, cost about 40 times less than a single exchange classifier, and yielded one high-risk vulnerability in about 1,700 hours of red teaming.
-tags: jailbreaks, classifiers, linear probes, cascades, red teaming, cbrn
+tags: jailbreaks, classifiers, linear probes, cascades, red teaming, CBRN
 topic: anthropic-research
 date: 2026-01-09
 authors: Hoagy Cunningham, Jerry Wei et al.

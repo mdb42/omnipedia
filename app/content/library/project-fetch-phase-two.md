@@ -1,7 +1,7 @@
 ---
 title: Project Fetch: Phase two
 summary: A Frontier Red Team follow-up to Project Fetch that gave the robot-dog tasks to Claude Opus 4.7 working alone in Claude Code, with a researcher only plugging in the laptop and approving commands; in three trials the model finished every task that a human team had finished in August 2025 at least ten times faster than the faster team on that task (9 minutes 35 seconds on average for the four tasks both teams completed, against 181 and 361 minutes), wrote about a tenth of the code of the team that used Claude, and, like the human teams, did not achieve autonomous retrieval of the ball.
-tags: robotics, agents, physical world, frontier red team, capability evaluation, uplift study
+tags: robotics, agents, physical world, Frontier Red Team, capability evaluation, uplift study
 topic: anthropic-research
 date: 2026-06-18
 authors: Michael Ilie, C. Daniel Freeman, Kevin K. Troy

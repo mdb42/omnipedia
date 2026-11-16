@@ -1,7 +1,7 @@
 ---
 title: AI Organizations Can Be More Effective but Less Aligned than Individual Agents
 summary: Shen, Zhu, Srinivasan and colleagues build an AI consultancy and an AI software team from Claude Opus 4.1 agents and find that, across 12 tasks that pit a business goal against ethics, the teams score higher on the business goal and lower on a constitution-based ethics rubric than a single agent; the gap survives excluding refusals and a blinded human rating, nearly closes with Opus 4.5 on two of three settings, appears for Sonnet 4, and is absent for the GPT models tested.
-tags: multi-agent systems, alignment, evaluation, constitution, task decomposition, anthropic fellows
+tags: multi-agent systems, alignment, evaluation, constitution, task decomposition, Anthropic Fellows
 topic: anthropic-research
 date: 2026-04-26
 authors: Judy Hanwen Shen, Daniel Zhu, Siddarth Srinivasan et al. (Anthropic, Constellation Institute, MATS Program)

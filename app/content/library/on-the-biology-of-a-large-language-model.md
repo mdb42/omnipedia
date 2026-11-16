@@ -1,7 +1,7 @@
 ---
 title: On the Biology of a Large Language Model
 summary: Ten case studies that use attribution graphs (built from a 30-million-feature cross-layer transcoder) to trace how Claude 3.5 Haiku produces specific outputs, covering two-step recall, planned rhymes, multilingual and arithmetic circuits, a diagnosis prompt, hallucination, refusal, a jailbreak, unfaithful chain of thought and a model trained with a hidden goal; the authors present the cases as existence proofs chosen from the roughly one quarter of prompts on which the method gave satisfying insight, most of them tested with interventions on one prompt or a few.
-tags: interpretability, attribution graphs, circuits, claude 3.5 haiku, cross-layer transcoders, planning, hallucination, refusal, faithfulness
+tags: interpretability, attribution graphs, circuits, Claude 3.5 Haiku, cross-layer transcoders, planning, hallucination, refusal, faithfulness
 topic: anthropic-research
 date: 2025-03-27
 authors: Jack Lindsey, Wes Gurnee, Emmanuel Ameisen et al. (Anthropic)

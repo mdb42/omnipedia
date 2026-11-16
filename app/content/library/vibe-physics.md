@@ -1,7 +1,7 @@
 ---
 title: Vibe physics: The AI grad student
 summary: Harvard physicist Matthew Schwartz supervised Claude Opus 4.5 through a complete theoretical physics calculation using only text prompts, producing a paper posted to arXiv after about two weeks of work; his account documents where Claude was fast and capable, where it fabricated agreement or skipped verification, which prompts and instructions he used to catch errors, and his estimate that current models work at the level of a second-year graduate student.
-tags: ai for science, theoretical physics, claude code, verification, prompting, guest post
+tags: ai for science, theoretical physics, Claude Code, verification, prompting, guest post
 topic: anthropic-research
 date: 2026-03-23
 authors: Matthew Schwartz (guest post)

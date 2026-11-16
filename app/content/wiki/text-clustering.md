@@ -1,7 +1,7 @@
 ---
 title: Text Clustering
 summary: Grouping documents by similarity without predefined categories. The cluster hypothesis tested on Cranfield, the k-means algorithm and why it converges, initialization and choosing K, measuring cluster quality with purity, NMI, and the Rand index, hierarchical clustering, and clustering Goodreads reviewers.
-tags: information retrieval, clustering, unsupervised learning, K-means
+tags: information retrieval, clustering, unsupervised learning, k-means
 type: topic
 course: csc-790
 ---

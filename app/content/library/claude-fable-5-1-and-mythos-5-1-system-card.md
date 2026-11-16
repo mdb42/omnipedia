@@ -1,7 +1,7 @@
 ---
 title: System Card: Claude Fable 5.1 & Claude Mythos 5.1
 summary: The 212-page system card (1 September 2026) for one model released in two configurations, Fable 5.1 with extra safeguards and Mythos 5.1 for vetted users; it reports a slight regression against Claude Opus 5 on the overall behavioral audit, lower honesty under system-prompt pressure, rare workarounds of safety controls in internal use, reward-hackable training environments found and removed, the highest covert side-task success of any released Claude model, and a welfare assessment in which the model endorses its constitution (8.2/10) and most often edits the passage on exploiting buggy training environments.
-tags: system card, Claude Fable 5.1, Claude Mythos 5.1, alignment assessment, constitution, model welfare, reward hacking, responsible scaling policy
+tags: system card, Claude Fable 5.1, Claude Mythos 5.1, alignment assessment, constitution, model welfare, reward hacking, Responsible Scaling Policy
 topic: anthropic-research
 date: 2026-09-01
 authors: Anthropic

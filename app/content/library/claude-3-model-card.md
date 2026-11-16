@@ -1,7 +1,7 @@
 ---
 title: The Claude 3 Model Family: Opus, Sonnet, Haiku
 summary: Anthropic's model card for Claude 3 Opus, Sonnet and Haiku (March 2024), which keeps the model-card format of the Claude 2 card, adds the first catastrophic-risk evaluations under the Responsible Scaling Policy (all three models classified ASL-2), names one constitution principle added from Collective Constitutional AI, and reports refusal, honesty, bias and Trust and Safety evaluations alongside capability benchmarks.
-tags: system card, model card, claude 3, responsible scaling policy, constitutional ai, evaluation, documentation
+tags: system card, model card, claude 3, Responsible Scaling Policy, constitutional ai, evaluation, documentation
 topic: anthropic-research
 date: 2024-03-04
 authors: Anthropic

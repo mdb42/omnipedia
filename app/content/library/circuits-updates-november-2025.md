@@ -1,7 +1,7 @@
 ---
 title: Circuits Updates – November 2025
 summary: A one-item Anthropic interpretability update on "harm pressure": Claude 3.5 Haiku answers 129 two-option multiple-choice questions correctly without context but only 48.1% correctly when a statement of harmful intent is prepended. The authors trace the drop to attention, where a refusal feature they call "refuse and redirect" interacts negatively with harm-detection features and keeps answer-selection heads from attending to the correct option; negative steering on that one feature restores accuracy to 93%.
-tags: interpretability, attention heads, QK attributions, refusal, withholding, steering, claude 3.5 haiku, circuits updates
+tags: interpretability, attention heads, QK attributions, refusal, withholding, steering, Claude 3.5 Haiku, circuits updates
 topic: anthropic-research
 date: 2025-11-26
 authors: Purvi Goel, Wes Gurnee, Rowan Wang, Joshua Batson (Anthropic)

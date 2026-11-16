@@ -1,7 +1,7 @@
 ---
 title: Clio: Privacy-Preserving Insights into Real-World AI Use
 summary: Tamkin, McCain et al. describe Clio, a pipeline in which Claude summarizes, clusters and labels millions of Claude.ai conversations so that analysts see only aggregate, privacy-audited patterns; it reports validation results for its summaries, concern scores and clusters (94% reconstruction of a known synthetic topic distribution) and a privacy evaluation in which its own model auditor rated no cluster summary below the acceptable level, the top uses of Claude.ai (coding first), language differences, and safety uses including finding coordinated abuse and classifier errors, with limitations and ethical risks discussed at length.
-tags: clio, privacy, usage analysis, clustering, trust and safety, post-deployment monitoring, societal impacts
+tags: Clio, privacy, usage analysis, clustering, trust and safety, post-deployment monitoring, societal impacts
 topic: anthropic-research
 date: 2024-12-12
 authors: Alex Tamkin, Miles McCain, Kunal Handa et al. (Anthropic)

@@ -1,7 +1,7 @@
 ---
 title: How AI is transforming work at Anthropic
 summary: A study of Anthropic's own engineers and researchers in August 2025, combining a survey of 132 staff, 53 interviews and 200,000 internal Claude Code transcripts; respondents reported using Claude in 59% of their work with a 50% productivity gain, transcripts showed longer autonomous runs and more feature work, and interviews recorded broader skills alongside concerns about skill atrophy, supervision, mentorship and careers.
-tags: work, productivity, software engineering, surveys, interviews, claude code
+tags: work, productivity, software engineering, surveys, interviews, Claude Code
 topic: anthropic-research
 date: 2025-12-02
 authors: Saffron Huang et al. (Anthropic)

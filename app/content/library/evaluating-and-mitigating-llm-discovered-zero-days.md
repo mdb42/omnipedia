@@ -1,7 +1,7 @@
 ---
 title: Evaluating and mitigating the growing risk of LLM-discovered 0-days
 summary: A Frontier Red Team post released with Claude Opus 4.6 reporting that the model, given standard tools but no specialized harness, found more than 500 high-severity memory-corruption vulnerabilities in open-source software that Anthropic validated, with three patched examples, and describing new activation probes and possible real-time blocking against cyber misuse.
-tags: cybersecurity, vulnerability discovery, open source, frontier red team, safeguards, probes, Claude Opus 4.6
+tags: cybersecurity, vulnerability discovery, open source, Frontier Red Team, safeguards, probes, Claude Opus 4.6
 topic: anthropic-research
 date: 2026-02-05
 authors: Nicholas Carlini, Keane Lucas, Evyatar Ben Asher et al.

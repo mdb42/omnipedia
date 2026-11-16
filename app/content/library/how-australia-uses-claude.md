@@ -1,7 +1,7 @@
 ---
 title: How Australia Uses Claude: Findings from the Anthropic Economic Index
 summary: A country brief from the Anthropic Economic Index, published as Anthropic opened a Sydney office, finding that Australia uses Claude.ai about four times more than its working-age population predicts, concentrated in New South Wales and Victoria, with a usage profile like other English-speaking countries; it also reports a more diverse task mix with a smaller coding share, on a concentration measure that the released data show depends on sample size.
-tags: economics, anthropic economic index, ai adoption, country brief, australia
+tags: economics, anthropic economic index, AI adoption, country brief, australia
 topic: anthropic-research
 date: 2026-03-31
 authors: Peter McCrory (Anthropic)

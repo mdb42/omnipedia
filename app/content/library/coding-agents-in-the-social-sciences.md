@@ -1,7 +1,7 @@
 ---
 title: Coding agents in the social sciences
 summary: A May 2026 post on a survey of 1,260 quantitative social scientists in the US and Canada, fielded in February and March 2026 and recruited for a study that offered Claude Max accounts, finding that 81% had used generative AI in research but 20% used command-line coding agents more than once a week, that use was higher among economists, early-career researchers, men (by name classification) and researchers at top-25 institutions, and that agent users reported more project starts, grant proposals and working papers but not more journal submissions, a comparison the authors call purely descriptive.
-tags: survey, social science, coding agents, claude code, research productivity, adoption, inequality
+tags: survey, social science, coding agents, Claude Code, research productivity, adoption, inequality
 topic: anthropic-research
 date: 2026-05-27
 authors: Thomas Lyttelton, Maxim Massenkoff, Nathan Wilmers
