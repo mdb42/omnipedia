@@ -34,7 +34,7 @@ The national data hold two surprises. Between 2007 and 2013, every one of the el
 
 This unit builds on the previous one and borrows tools from later ones.
 
-- A crude rate is a weighted mean of age-specific rates. It is the grouped-data mean of [[measures-of-center-and-spread|Measures of Center and Spread]], with population shares as the weights.
+- A crude rate is a weighted mean of age-specific rates. It is the grouped-data mean of [[standard-scores-chebyshevs-inequality-and-grouped-data|Standard Scores, Chebyshev's Inequality and Grouped Data]], with population shares as the weights.
 - A rate's numerator is a count, modeled throughout by [[poisson-distribution|the Poisson distribution]].
 - A rate's confidence interval follows the reasoning of [[confidence-intervals|Confidence Intervals]] and of the exact intervals in [[confidence-intervals-for-a-proportion|Confidence Intervals for a Proportion]].
 - Prevalence is a proportion, and the inference for it is in [[inference-on-proportions|Inference on Proportions]].

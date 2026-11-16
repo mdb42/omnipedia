@@ -187,7 +187,7 @@ Let a population be divided into $k$ age groups, with $d_i$ deaths and populatio
 
 $$R_{\text{crude}} = \frac{D}{N} = \frac{\sum_i n_i r_i}{N} = \sum_i \frac{n_i}{N}\, r_i.$$
 
-The crude rate is a weighted average of the age-specific rates. The weights are the population's own age distribution, the shares $n_i/N$. This is the grouped-data mean of [[measures-of-center-and-spread|Measures of Center and Spread]], with the age groups as the classes.
+The crude rate is a weighted average of the age-specific rates. The weights are the population's own age distribution, the shares $n_i/N$. This is the grouped-data mean of [[standard-scores-chebyshevs-inequality-and-grouped-data|Standard Scores, Chebyshev's Inequality and Grouped Data]], with the age groups as the classes.
 
 As a check, the last column of the table shows the products $(n_i/N)\,r_i$. They add up to 869.70, the crude rate, to rounding; the 147 deaths of unknown age add 0.04.
 
