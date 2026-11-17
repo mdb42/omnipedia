@@ -11,7 +11,7 @@ A lawyer looking for cases about whether a host is liable for injuries caused by
 host! /p (responsib! liab!) /p (intoxicat! drunk!) /p guest
 ```
 
-This is a Boolean query in the language of Westlaw's "terms and connectors" search (Manning, Raghavan, and Schütze, 2008, §1.4), built from the parts of the [[boolean-model|Boolean model]]. Why do trained searchers still write queries like this, decades after ranked retrieval became the default, and what has become of Boolean search elsewhere? They write them because such a query states exactly what is retrieved and can be reported and rerun. Elsewhere, Boolean search has become the filter that ranked systems apply before they rank.
+This is a Boolean query in the language of Westlaw's "terms and connectors" search (Manning, Raghavan, and Schütze, 2008, §1.4, Example 1.1), built from the parts of the [[boolean-model|Boolean model]]. Why do trained searchers still write queries like this, decades after ranked retrieval became the default, and what has become of Boolean search elsewhere? They write them because such a query states exactly what is retrieved and can be reported and rerun. Elsewhere, Boolean search has become the filter that ranked systems apply before they rank.
 
 Start with the syntax. The `!` truncates a word, so `liab!` matches *liable* and *liability*. A space between words means OR, not AND. `/p` requires its operands to appear in the same paragraph, and `/s` in the same sentence. Read piece by piece:
 
@@ -56,7 +56,7 @@ Queries like these take skill to write. A searcher who knows the vocabulary of t
 
 Whether expert Boolean queries retrieve better results than ranked retrieval was debated for decades, and the evidence mostly favors ranking, with qualifications.
 
-Turtle (1994) compared the two on legal collections. Experienced searchers wrote Boolean queries for a set of research problems. The same problems were expressed as natural-language descriptions and run through a ranked retrieval system. The ranked natural-language queries retrieved more relevant documents near the top of their rankings than the expert Boolean queries did.
+Turtle (1994) compared the two on legal collections. Experienced searchers wrote Boolean queries for a set of research problems. The same problems were expressed as natural-language descriptions and run through a ranked retrieval system. On average the ranked natural-language queries performed better than the expert Boolean queries, and the course text reports that they did so for the majority of the information needs (Manning, Raghavan, and Schütze, 2008, §1.4).
 
 Blair and Maron's earlier study (1985) of a full-text litigation support system had shown that its Boolean searchers greatly overestimated their own recall. They believed their searches had found at least 75 percent of the relevant documents, when about 20 percent had been found. The experimental literature since TREC has generally found ranked retrieval more effective, on average, than unranked Boolean retrieval for typical information needs.
 
@@ -132,7 +132,7 @@ That separation of filtering from ranking is how most engines work today. Modern
 - **prohibited** (`MUST_NOT`): the clause must not match, and it contributes nothing to the score;
 - **optional** (`SHOULD`): the clause should match, and adds to the score when it does.
 
-Required, filter and prohibited clauses act as Boolean AND and AND NOT, defining which documents qualify. When a query has at least one required clause, optional clauses do not restrict the set, unless a minimum number of them is required to match. Each one that matches adds to the document's score. A query made only of optional clauses behaves like an OR: a document must match at least one of them.
+Required, filter and prohibited clauses act as Boolean AND and AND NOT, defining which documents qualify. When a query has at least one required or filter clause, optional clauses do not restrict the set, unless a minimum number of them is required to match. Each one that matches adds to the document's score. A query made only of optional clauses behaves like an OR: a document must match at least one of them.
 
 The filter clause is this article's subject in a single setting. It is a Boolean condition, evaluated exactly, kept apart from the scoring. A query can therefore combine an exact Boolean filter with a ranked preference. It might require a product category and exclude out-of-stock items with filter and prohibited clauses, and rank the rest by text relevance with required or optional ones. The Boolean model survives as the filter, and ranking operates within it.
 
@@ -140,7 +140,7 @@ The filter clause is this article's subject in a single setting. It is a Boolean
 
 What about the search box most people use? Web search engines present a single box, but a Boolean model has traditionally operated behind it. By default, a query of several words was treated as an AND, and the engine first looked for pages containing every word. That default was then relaxed in several ways:
 
-- A page can match a word it does not contain if the word appears in the **anchor text** of links pointing to it. Brin and Page (1998) describe indexing the text of a link with the page the link points to, and the course text treats anchor text as part of the target page's index (Manning, Raghavan, and Schütze, 2008, §21.1).
+- A page can match a word it does not contain if the word appears in the **anchor text** of links pointing to it. Brin and Page (1998, §2.2) describe indexing the text of a link with the page the link points to, and the course text treats anchor text as part of the target page's index (Manning, Raghavan, and Schütze, 2008, §21.1.1).
 - Query words are expanded with **variants**: other inflections, spelling corrections, and synonyms (see [[how-web-search-answers-a-query|how a web search engine answers a query]]).
 - If too few pages contain all the words, the engine **relaxes the conjunction**, accepting pages that contain most of them.
 
@@ -194,7 +194,7 @@ C contains $t_1$ fully and lacks $t_2$. When the query says $t_1$ matters twice 
 
 **Problem 4.** A collection has five documents, with the postings `paper` → {1, 2}, `date` → {2, 3} and `book` → {3, 4}. Which documents does a clause-based query return, and which optional clauses does each returned document match, for (a) filter `date`, optional `paper`, optional `book`; (b) the same with prohibited `book` instead of optional; (c) optional `paper` and optional `book` only?
 
-*Solution.* (a) Documents 2 and 3. The filter clause decides the set: the documents of `date`. (Lucene's documentation states the rule for `MUST` clauses: without one, at least one `SHOULD` clause must match. Here both documents of `date` match an optional clause, so the set is {2, 3} under either reading of how a filter clause counts.) Document 2 matches the optional `paper` and document 3 the optional `book`, so each has one optional match to score, and the filter adds nothing to either score.
+*Solution.* (a) Documents 2 and 3. The filter clause decides the set: the documents of `date`. A filter clause counts as a required clause here. Lucene's documentation of `BooleanQuery.Builder` says that by default no optional clause has to match unless the query has no required clauses, and the source of Lucene 9.9.0 asks for an optional match only when a query has neither `MUST` nor `FILTER` clauses. So the optional clauses do not restrict the set, which is {2, 3}. Document 2 matches the optional `paper` and document 3 the optional `book`, so each has one optional match to score, and the filter adds nothing to either score.
 
 (b) Document 2. The filter gives {2, 3}, and the prohibited clause removes the documents of `book`, {3, 4}, leaving {2}. This is `date AND NOT book`. Document 2 matches the optional `paper`.
 
@@ -208,10 +208,10 @@ Exact matching gave way to graded matching, first in experimental models such as
 
 ## References
 
-- Apache Software Foundation (2023). *Apache Lucene 9.9.0 API documentation*: `BooleanClause.Occur`. https://lucene.apache.org/core/9_9_0/core/org/apache/lucene/search/BooleanClause.Occur.html
+- Apache Software Foundation (2023). *Apache Lucene 9.9.0 API documentation*: `BooleanClause.Occur` and `BooleanQuery.Builder`. https://lucene.apache.org/core/9_9_0/core/org/apache/lucene/search/BooleanClause.Occur.html
 - Blair, D. C., and Maron, M. E. (1985). An evaluation of retrieval effectiveness for a full-text document-retrieval system. *Communications of the ACM*, 28(3), 289–299.
 - Brin, S., and Page, L. (1998). The anatomy of a large-scale hypertextual Web search engine. *Computer Networks and ISDN Systems*, 30(1–7), 107–117.
 - Kraft, D. H., and Buell, D. A. (1983). Fuzzy sets and generalized Boolean retrieval systems. *International Journal of Man-Machine Studies*, 19(1), 45–56.
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 1.4, 3.2 and 21.1. Cambridge University Press.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 1.4, 3.2 and 21.1.1. Cambridge University Press.
 - Salton, G., Fox, E. A., and Wu, H. (1983). Extended Boolean information retrieval. *Communications of the ACM*, 26(11), 1022–1036.
 - Turtle, H. (1994). Natural language vs. Boolean query evaluation: A comparison of retrieval performance. In *Proceedings of SIGIR 1994*, 212–220.

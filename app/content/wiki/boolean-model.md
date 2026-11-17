@@ -73,7 +73,7 @@ AND of all three    100100
 
 The 1s in positions 1 and 4 give the answer: *Antony and Cleopatra* and *Hamlet*. *Julius Caesar* contains all three names and is excluded by the NOT.
 
-*Hamlet* may be a surprise, and it shows how a Boolean system reads a query. The play is retrieved because Polonius mentions having once played Julius Caesar and been killed by Brutus, not because it concerns either man. The system reports which documents satisfy the expression, not which are about the subject.
+*Hamlet* may be a surprise, and it shows how a Boolean system reads a query. The play is retrieved because Polonius mentions having once played Julius Caesar and been killed by Brutus (the lines are in the text's Figure 1.2), not because it concerns either man. The system reports which documents satisfy the expression, not which are about the subject.
 
 ### Two more queries, step by step
 
@@ -226,7 +226,7 @@ The same exactness creates the model's characteristic problems (Manning, Raghava
 
 **Satisfaction is not relevance.** As the *Hamlet* example shows, a document can satisfy a query without being about its subject. A relevant document that uses different words fails it. The Boolean model does nothing about the [[what-is-information-retrieval|vocabulary mismatch problem]] beyond what the searcher builds into OR clauses.
 
-William Cooper (1988) argued that these problems are inherent in the model rather than defects of particular systems. Relevance comes in degrees and depends on many weak pieces of evidence, while Boolean logic deals only in strict yes-or-no conditions. Blair and Maron's study of a legal Boolean system, described in [[search-in-professional-domains|search in professional domains]], showed the practical consequence. Expert searchers believed they had found most relevant documents while actually finding about a fifth of them.
+William Cooper (1988) argued that such problems belong to the Boolean design itself rather than to particular systems, and sketched alternative designs that avoid them. The mismatch is a basic one. Relevance comes in degrees and depends on many weak pieces of evidence, while Boolean logic deals only in strict yes-or-no conditions. Blair and Maron's study of a legal Boolean system, described in [[search-in-professional-domains|search in professional domains]], showed the practical consequence. Expert searchers believed they had found most relevant documents while actually finding about a fifth of them.
 
 ## Common misreadings
 
@@ -240,7 +240,7 @@ A few points trip up newcomers to Boolean queries.
 
 The model did not disappear when ranked retrieval replaced it as the default. It survives in three roles:
 
-1. **Candidate selection.** Ranked systems first gather candidate documents from the postings of the query terms, then score only those candidates. Web search engines typically require all the terms, an implicit AND. Many other engines accept documents containing any of them, an OR, and rely on ranking to order them. Either way, the operations of this topic produce the candidate set.
+1. **Candidate selection.** Ranked systems first gather candidate documents from the postings of the query terms, then score only those candidates. Web search engines have traditionally required all the terms, an implicit AND. Many other engines accept documents containing any of them, an OR, and rely on ranking to order them. Either way, the operations of this topic produce the candidate set.
 2. **Filters and facets.** Structured restrictions are applied exactly, as Boolean conditions on fields, often held as the bit vectors described above.
 3. **Explicit operators.** Quotation marks, minus signs, and advanced-search forms on web search engines are Boolean and phrase operators, offered to users who want control.
 
