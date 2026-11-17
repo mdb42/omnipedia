@@ -73,7 +73,7 @@ $$D(p \,\|\, q) = \sum_{x} p(x)\log\frac{p(x)}{q(x)} \ge 0,$$
 
 with equality exactly when $q(x) = p(x)$ for every $x$. In particular, for two mass functions $H(p, q) \ge H(p)$, with equality exactly when $q = p$.
 
-The statement allows $q$ to sum to less than 1 because one application needs it: in [[perplexity-and-source-coding|source coding]], the numbers $2^{-\ell(x)}$ built from the lengths of code words sum to at most 1.
+The statement allows $q$ to sum to less than 1, which costs nothing in the proof. One use shows what the extra generality is for. The lengths $\ell(x)$ of the code words of a uniquely decodable binary code satisfy $\sum_x 2^{-\ell(x)} \le 1$, so $q(x) = 2^{-\ell(x)}$ is such a $q$, and the expected length $L$ of the code satisfies $L - H(p) = \sum_x p(x)\log_2\frac{p(x)}{2^{-\ell(x)}} = D(p \,\|\, q) \ge 0$ in one step. [[perplexity-and-source-coding|Perplexity and Source Coding]], which proves the inequality on the lengths, takes the equivalent route: it divides $q$ by its sum, applies the inequality to two mass functions, and accounts separately for the part of the sum that falls short of 1. No page of the unit depends on the general form.
 
 The plan of the proof: apply the lemma to the ratio $q(x)/p(x)$ and average under $p$. The right side of the lemma then averages to $\sum q - \sum p \le 0$.
 
@@ -89,7 +89,7 @@ So $D(p \,\|\, q) \ge 0$.
 
 $$-D(p \,\|\, q) = E_p\!\left[\ln\frac{q(X)}{p(X)}\right] \le \ln E_p\!\left[\frac{q(X)}{p(X)}\right] = \ln\sum_{x \in S} p(x)\,\frac{q(x)}{p(x)} = \ln\sum_{x \in S} q(x) \le \ln 1 = 0.$$
 
-This is the proof in MacKay (2003, solution to Exercise 2.26). The two proofs are close relatives: the lemma is the statement that the concave function $\ln$ lies below its tangent line at 1, and the proof of Jensen's inequality on that page uses the same kind of supporting line at the mean. The first proof has the advantage of needing nothing but the lemma, which is why [[entropy|Entropy]] can borrow it.
+This is the proof in MacKay (2003, solution to Exercise 2.26). The two proofs are close relatives: the lemma is the statement that the concave function $\ln$ lies below its tangent line at 1, and the proof of Jensen's inequality on that page uses the same kind of supporting line at the mean. Neither proof uses anything from [[entropy|Entropy]], which is why that article can borrow the theorem.
 
 **Back to the text.** With $u$ the uniform model, Gibbs' inequality gives $D(p \,\|\, u) = \ln 65 - H(p) \ge 0$, which is the upper bound on entropy proved in [[entropy|Entropy]]. And it answers the second half of the opening question. For every model $q$ of a single character, $H(p, q) \ge H(p) = 3.3128$ nats, with equality only for $q = p$. No model that ignores context can score below 3.3128 on the whole text, and only the text's own frequencies reach it.
 
@@ -156,7 +156,7 @@ Problem 5 works the arithmetic. The divergence shares one property with a distan
 Because the divergence is asymmetric, "the distribution in the family closest to $p$" has two meanings.
 
 - **Forward:** minimize $D(p \,\|\, q)$ over $q$. The expectation is under the target $p$. The divergence is infinite if $q$ gives probability 0 to anything $p$ can produce, so the minimizer must cover the whole support of $p$. This is the direction of maximum likelihood, as shown above, with $p$ the empirical distribution.
-- **Reverse:** minimize $D(q \,\|\, p)$ over $q$. The expectation is under the approximation $q$. The divergence is infinite if $q$ gives positive probability to anything $p$ cannot produce, so the minimizer must stay inside the support of $p$. It is free to ignore parts of it. This is the direction used when $p$ can be evaluated but not sampled or summed, as in the variational methods of MacKay (2003, Chapter 33), which choose an approximating distribution $q$ to minimize the relative entropy from $q$ to the target; they belong to the [[bayesian-inference|Bayesian Inference]] unit.
+- **Reverse:** minimize $D(q \,\|\, p)$ over $q$. The expectation is under the approximation $q$. The divergence is infinite if $q$ gives positive probability to anything $p$ cannot produce, so the minimizer must stay inside the support of $p$. It is free to ignore parts of it. This is the direction of the variational methods of MacKay (2003, Chapter 33). There the target is a distribution whose normalizing constant is hard to evaluate, and a simpler distribution $q$ is adjusted to minimize the relative entropy from $q$ to the target. Those methods belong to the [[bayesian-inference|Bayesian Inference]] unit.
 
 The character distribution shows the difference on a deliberately crude family: the distributions that are uniform on some subset $A$ of the alphabet, $q_A(x) = 1/|A|$ for $x \in A$ and 0 elsewhere.
 
@@ -181,7 +181,9 @@ For a given $k$ the sum of $\ln p(x)$ is largest when $A$ holds the $k$ most fre
 
 The reverse divergence is least at $k = 20$: the space, the newline, the comma and the seventeen lowercase letters `e t o a h s r n i l d u m y w f c`. The best approximation in this direction gives no probability to 45 of the 65 characters, which together make up 15.76 percent of the text. The forward direction cannot leave out even one.
 
-The two answers describe the text in different ways, and neither is wrong. A forward fit is a model that is never infinitely surprised. A reverse fit is a typical region of the distribution, and it says nothing about what lies outside it. Which is wanted depends on the use. A model that will be scored on held-out data by its log-likelihood must be fitted in the forward direction, or smoothed until it covers everything.
+{{figure: two-directions.svg | The reverse divergence of a uniform distribution on the k most frequent characters of the text, for every k from 1 to 65. Notice that the curve falls steeply, reaches its minimum of 0.3747 nats at k = 20, and then climbs as rarer characters are let in, ending at 1.3766 nats when all 65 are included. The forward divergence is finite at one point only, k = 65, where it is 0.8616 nats (the square); for every smaller k it is infinite.}}
+
+The two answers describe the text in different ways, and neither is wrong. A forward fit is a model that is never infinitely surprised. A reverse fit marks out a high-probability region of the distribution, and it says nothing about what lies outside it. Which is wanted depends on the use. A model that will be scored on held-out data by its log-likelihood must be fitted in the forward direction, or smoothed until it covers everything.
 
 ## Further properties
 
@@ -241,7 +243,11 @@ For a sample of size $N$ with shares $p$ and a hypothesized distribution $q$, $N
 
 $$\frac{\chi^2(p, q)}{2(1 + \varepsilon)} \le D(p \,\|\, q) \le \frac{\chi^2(p, q)}{2(1 - \varepsilon)}.$$
 
-Also, with no condition on $t$, $D(p \,\|\, q) \le \chi^2(p, q)$.
+Also, with no condition on $t$ (and $q$ positive on the alphabet, as the definition of $\chi^2$ requires),
+
+$$D(p \,\|\, q) \le \ln\big(1 + \chi^2(p, q)\big) \le \chi^2(p, q) \quad \text{in nats.}$$
+
+The unit matters here. In bits the last inequality can fail: for $p = (1, 0)$ and $q = \left(\tfrac23, \tfrac13\right)$, $\chi^2 = 0.5$, and the divergence is $\ln\tfrac32 = 0.405$ nats but 0.585 bits.
 
 The idea: write $p = q(1 + t)$. The divergence becomes an average, under $q$, of a function of $t$ that vanishes to second order at $t = 0$, and its second-order term is $t^2/2$.
 
@@ -259,9 +265,15 @@ $$\psi(t) = \frac{t^2}{2(1 + \xi)}.$$
 
 If $|t| \le \varepsilon < 1$ then $1 - \varepsilon \le 1 + \xi \le 1 + \varepsilon$, so $\frac{t^2}{2(1+\varepsilon)} \le \psi(t) \le \frac{t^2}{2(1-\varepsilon)}$. Multiply by $q(x)$ and sum, using $\sum_x q(x)\,t(x)^2 = \chi^2(p, q)$, for the two-sided bound.
 
-For the last claim, the lemma gives $\ln(1 + t) \le t$ for $t > -1$, so $\psi(t) \le (1 + t)t - t = t^2$, and $\psi(-1) = 1 = t^2$ as well. Multiply by $q(x)$ and sum. $\square$
+For the last claim, expand the square: $\chi^2(p, q) = \sum_x \frac{p(x)^2}{q(x)} - 2\sum_x p(x) + \sum_x q(x) = \sum_x \frac{p(x)^2}{q(x)} - 1$. So $E_p\!\left[\frac{p(X)}{q(X)}\right] = \sum_x p(x)\frac{p(x)}{q(x)} = 1 + \chi^2(p, q)$. By Jensen's inequality for the concave function $\ln$, as in the second proof of Gibbs' inequality,
 
-So when every relative error is small, $2N\,D(\hat{p} \,\|\, q)$, the likelihood ratio statistic for a hypothesized distribution $q$ (see [[likelihood-ratio-wald-and-score-tests|Likelihood Ratio, Wald and Score Tests]]), and Pearson's $N\chi^2(\hat{p}, q)$ are nearly equal. On the text, taking the validation shares as $p$ and the training shares as $q$: $\chi^2 = 0.0233$, half of it is 0.0116, and the divergence is 0.0100 nats. The agreement is rough, and the two-sided bound does not apply, because the relative errors are not all small: the largest $|t|$ is 2.31, on a rare character. The unconditional bound $D \le \chi^2$ holds, as it must.
+$$D(p \,\|\, q) = E_p\!\left[\ln\frac{p(X)}{q(X)}\right] \le \ln E_p\!\left[\frac{p(X)}{q(X)}\right] = \ln\big(1 + \chi^2(p, q)\big),$$
+
+and $\ln(1 + c) \le c$ by the lemma. $\square$
+
+In the example above the first inequality is an equality: $\ln(1 + 0.5) = \ln\tfrac32$.
+
+So when every relative error is small, $2N\,D(\hat{p} \,\|\, q)$, the likelihood ratio statistic for a hypothesized distribution $q$ (see [[likelihood-ratio-wald-and-score-tests|Likelihood Ratio, Wald and Score Tests]]), and Pearson's $N\chi^2(\hat{p}, q)$ are nearly equal. On the text, taking the validation shares as $p$ and the training shares as $q$: $\chi^2 = 0.0233$, half of it is 0.0116, and the divergence is 0.0100 nats. The agreement is rough, and the two-sided bound does not apply, because the relative errors are not all small: the largest $|t|$ is 2.31, on a rare character. The unconditional bound holds, as it must: $\ln(1 + 0.0233) = 0.0230$, above 0.0100.
 
 **Corollary (Fisher information).** Let $q_\theta$ be a family of mass functions on a finite alphabet, with $q_\theta(x) > 0$ and differentiable in a real parameter $\theta$. Then
 
@@ -270,6 +282,8 @@ $$\lim_{\delta \to 0}\frac{D(q_{\theta+\delta} \,\|\, q_\theta)}{\delta^2} = \fr
 where $I(\theta)$ is the Fisher information of one observation, defined in [[fisher-information-and-the-cramer-rao-bound|Fisher Information and the Cramér–Rao Bound]]. (This $I$, with one argument, is not the mutual information $I(X; Y)$ of the next article.)
 
 *Proof.* Apply the theorem with $p = q_{\theta+\delta}$ and $q = q_\theta$. The relative error is $t_\delta(x) = \frac{q_{\theta+\delta}(x) - q_\theta(x)}{q_\theta(x)}$, and by differentiability $t_\delta(x)/\delta \to \frac{\partial_\theta q_\theta(x)}{q_\theta(x)} = \frac{\partial}{\partial\theta}\ln q_\theta(x)$ as $\delta \to 0$, for each of the finitely many $x$. So $\varepsilon_\delta = \max_x |t_\delta(x)| \to 0$, and $\chi^2(q_{\theta+\delta}, q_\theta)/\delta^2 = \sum_x q_\theta(x)\,(t_\delta(x)/\delta)^2 \to I(\theta)$. The two-sided bound, divided by $\delta^2$, squeezes $D/\delta^2$ between $\frac{\chi^2/\delta^2}{2(1 + \varepsilon_\delta)}$ and $\frac{\chi^2/\delta^2}{2(1 - \varepsilon_\delta)}$, both of which tend to $I(\theta)/2$. $\square$
+
+The order of the two arguments does not matter in the limit. Apply the theorem instead with $p = q_\theta$ and $q = q_{\theta+\delta}$. The relative error is now $\frac{q_\theta(x) - q_{\theta+\delta}(x)}{q_{\theta+\delta}(x)}$, and divided by $\delta$ it tends to $-\frac{\partial}{\partial\theta}\ln q_\theta(x)$, because $q_{\theta+\delta}(x) \to q_\theta(x)$. So $\chi^2(q_\theta, q_{\theta+\delta})/\delta^2 = \sum_x q_{\theta+\delta}(x)\,(\cdot)^2 \to I(\theta)$ again, and the same squeeze gives $D(q_\theta \,\|\, q_{\theta+\delta})/\delta^2 \to I(\theta)/2$. [[fisher-information-and-the-cramer-rao-bound|Fisher Information and the Cramér–Rao Bound]] states the approximation in that second order, with the first argument held fixed.
 
 In words, $D(q_{\theta+\delta} \,\|\, q_\theta) \approx \tfrac12 I(\theta)\,\delta^2$ for small $\delta$: Fisher information is the curvature of the divergence at zero. For a coin with probability of heads $\theta$, $I(\theta) = \frac{1}{\theta(1-\theta)}$, so the approximation is $\frac{\delta^2}{2\theta(1-\theta)}$. The script compares it with the exact divergence at $\theta = 0.2$:
 
@@ -283,11 +297,11 @@ The ratio tends to 1. This local form is what [[natural-evolution-strategies|nat
 
 ## What is proved, what is cited, what is computed
 
-**Proved here:** the lemma $\ln x \le x - 1$; Gibbs' inequality with its case of equality, by the lemma and again by Jensen's inequality; that the cross-entropy loss of a sample is its average negative log-likelihood, and that maximum likelihood minimizes the divergence from the empirical distribution; the unrestricted maximum likelihood estimate on a finite alphabet; the floor for models with context; the log-sum inequality; that merging outcomes cannot increase the divergence; convexity; additivity over independent pairs; the two-sided bound relating the divergence to chi-square, and the Fisher information limit for one parameter on a finite alphabet.
+**Proved here:** the lemma $\ln x \le x - 1$; Gibbs' inequality with its case of equality, by the lemma and again by Jensen's inequality; that the cross-entropy loss of a sample is its average negative log-likelihood, and that maximum likelihood minimizes the divergence from the empirical distribution; the unrestricted maximum likelihood estimate on a finite alphabet; the floor for models with context; the log-sum inequality; that merging outcomes cannot increase the divergence; convexity; additivity over independent pairs; the two-sided bound relating the divergence to chi-square and the bound $D \le \ln(1 + \chi^2)$; and the Fisher information limit for one parameter on a finite alphabet, in both orders of the arguments.
 
 **Proved on a linked page:** Jensen's inequality ([[probability-inequalities|Probability Inequalities]]) and the law of large numbers ([[laws-of-large-numbers|The Laws of Large Numbers]]).
 
-**Cited:** the name of Gibbs' inequality and the proof by Jensen's inequality follow MacKay (2003, Section 2.6 and Exercise 2.26). The divergence carries the names of Kullback and Leibler (1951); nothing else in this article is drawn from that paper. Cover and Thomas (2006) is the standard textbook treatment. The use of the reverse direction in variational methods is from MacKay (2003, Chapter 33).
+**Cited:** the name of Gibbs' inequality and the proof by Jensen's inequality follow MacKay (2003, Section 2.6 and Exercise 2.26). The divergence carries the names of Kullback and Leibler (1951); nothing else in this article is drawn from that paper. Cover and Thomas (2006) is the standard textbook treatment. The use of the reverse direction in variational methods is from MacKay (2003, Chapter 33, Section 33.1). The quadratic form of the divergence for several parameters and for densities is stated on the linked pages and not proved here.
 
 **Computed on one text:** every number about the Tiny Shakespeare file. The comparison of the two directions uses a family of uniform distributions on subsets, chosen because both minimizations can be done exactly; it illustrates the support conditions, which are proved, and makes no claim about other families.
 
@@ -315,7 +329,19 @@ $$H_{\text{val}}(X_2 \mid X_1) + \sum_a \hat{p}_{\text{val}}(a)\,D\big(\hat{p}_{
 
 The first term is the conditional entropy of the validation text's own adjacent characters, the loss of the table fitted to the validation text itself. The script computes it from the 1,030 distinct pairs of the validation split: 2.3735 nats. The second term is the rest, $2.4819 - 2.3735 = 0.1084$ nats, and the script confirms it by computing the weighted divergences row by row. So the smoothed training table loses 0.1084 nats per character against the best possible bigram table for this validation text. Without smoothing the second term would be infinite, because of the 187 positions holding one of the 23 pairs the training split never contains.
 
-Two cautions keep the numbers honest. The 2.3735 nats is a floor for this validation text only, reached by a table fitted to it, which no model trained on other data could know. And it is lower than the training split's own floor of 2.4519 nats mainly because the validation text is nine times shorter: the experiment in [[entropy|Entropy]] shows conditional entropies computed from counts falling as the counts thin out.
+One caution keeps the numbers honest. The 2.3735 nats is a floor for this validation text only, reached by a table fitted to it, which no model trained on other data could know.
+
+**Why the validation floor is lower than the training floor.** The validation text's floor is 0.0784 nats below the training split's 2.4519. Two explanations suggest themselves, and the script tests both.
+
+*Fewer pairs.* The experiment in [[entropy|Entropy]] shows conditional entropies computed from counts falling as the counts thin out, and the validation text has a ninth as many pairs. To measure that effect alone, the script draws 111,539 of the 1,003,853 training pairs at random, without replacement, 30 times (seeds 0 to 29). The floors of those samples have median 2.4468 nats, with interquartile range 2.4440 to 2.4483. Thinning the counts lowers the floor by about 0.0051 nats, a small part of the difference.
+
+*One continuous passage.* The validation text is not a random sample of pairs. It is one stretch of the file. Cut the training split into nine consecutive windows, each as long as the validation text. Their floors range from 2.3723 to 2.4219 nats, with mean 2.3994, and one of the nine is lower than the validation text's. So 2.3735 is an ordinary value for a passage of that length.
+
+The relation between the windows and the whole is exact. Let $J$ be the window a pair falls in. The floor of the pooled pairs is $H(X_2 \mid X_1)$, and the average of the nine window floors, which have equal weights, is $H(X_2 \mid X_1, J)$. Their difference is a conditional mutual information ([[mutual-information|Mutual Information]]):
+
+$$H(X_2 \mid X_1) - H(X_2 \mid X_1, J) = I(X_2; J \mid X_1) \ge 0.$$
+
+It is the amount that knowing which part of the text a pair comes from tells about the next character, beyond what the previous character tells. For the nine windows it is $2.4519 - 2.3994 = 0.0525$ nats. (The nine windows hold all the training pairs but the last two, and their pooled floor is 2.4519 to four places.) Part of any such difference is the counting effect again, because a mutual information computed from counts is positive even for a split that means nothing. When the same pairs are dealt into nine equal parts at random (30 partitions, seeds 0 to 29), the average floor of the parts has median 2.4466 nats, with interquartile range 2.4466 to 2.4467, a difference of 0.0053 nats from the pooled floor. The remaining 0.0472 nats is what position in the text accounts for: each passage is more predictable from its own counts than from the counts of the whole. A likely reason, not tested here, is that passages differ in their speakers and names. On this evidence the validation floor is low mainly because the validation text is a single passage, and only slightly because it is short.
 
 **Problem 4 (two normal distributions with the same spread).** *For densities the divergence is defined with an integral in place of the sum, $D(f \,\|\, g) = \int f(x)\ln\frac{f(x)}{g(x)}\,dx$ (see [[differential-entropy|Differential Entropy and the Gaussian]]). Find it for two normal densities with means $\mu_1$ and $\mu_2$ and the same standard deviation $\sigma$, and check the two values quoted in [[natural-evolution-strategies|natural evolution strategies]]: means 1.0 and 1.2, with $\sigma = 1$ and with $\sigma = 0.1$.*
 
@@ -337,7 +363,7 @@ With means 1.0 and 1.2 the numerator is 0.04. For $\sigma = 1$, $D = 0.04/2 = 0.
 - $D(0.25 \,\|\, 0.1) = 0.25\log_2 2.5 + 0.75\log_2\frac{0.75}{0.9} = 0.3305 - 0.1973 = 0.1332$.
 - $D(0.5 \,\|\, 0.1) = 0.5\log_2 5 + 0.5\log_2\frac{0.5}{0.9} = 1.1610 - 0.4240 = 0.7370$.
 
-The direct divergence, 0.7370 bits, is more than twice the sum of the two steps, $0.2075 + 0.1332 = 0.3407$ bits. Going through an intermediate model does not bound the direct divergence. The reason is visible in the quadratic approximation: for small differences the divergence behaves like a squared distance, $\tfrac12 I(\theta)\delta^2$, and squared distances do not satisfy the triangle inequality either. Two steps of size $\delta$ cost about $2\delta^2$ in these units, and one step of size $2\delta$ costs $4\delta^2$.
+The direct divergence, 0.7370 bits, is more than twice the sum of the two steps, $0.2075 + 0.1332 = 0.3407$ bits. Going through an intermediate model does not bound the direct divergence. The reason is visible in the quadratic approximation: for small differences the divergence behaves like a squared distance, $\tfrac12 I(\theta)\delta^2$, and squared distances do not satisfy the triangle inequality either. Two steps of size $\delta$ cost about $2 \times \tfrac12 I\delta^2$, and one step of size $2\delta$ costs about $\tfrac12 I(2\delta)^2 = 4 \times \tfrac12 I\delta^2$, twice as much. The three coins of this problem are not close to one another, so this is the reason in miniature and not a computation of the numbers above.
 
 ## What we have learned
 

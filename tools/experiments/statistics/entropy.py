@@ -247,12 +247,26 @@ def once(s, k):
     return 100 * ones / len(c), 100 * ones / (len(s) - k + 1)
 
 
-for s, k, a, b in ((s0, 5, '90.3', '77.8'), (s0, 4, '66.4', '29.6'), (text, 5, None, '5.6')):
+for s, k, a, b in ((s0, 5, '90.3', '77.8'), (text, 5, None, '5.6')):
     d, p = once(s, k)
     if a:
         chk(d, a)
     chk(p, b)
     print(f'  blocks of {k} occurring once: {d:.1f}% of distinct blocks, {p:.1f}% of positions')
+
+
+def prefix_once(s, k):
+    """Share (percent) of the positions of blocks of k whose first k - 1 characters occur exactly once
+    as the start of a block of k: there the plug-in conditional distribution is a single observed successor."""
+    pre = Counter(s[i:i + k - 1] for i in range(len(s) - k + 1))
+    return 100 * sum(1 for v in pre.values() if v == 1) / (len(s) - k + 1)
+
+
+for s, k, shown in ((s0, 5, '29.6'), (s0, 4, '2.6'), (text, 5, '1.4')):
+    v = prefix_once(s, k)
+    chk(v, shown)
+    print(f'  k = {k}: {v:.2f}% of positions have a context seen once')
+chk(H_bits - med_iqr([r[2] for r in sh])[0], '0.095'); assert 65 ** 2 == 4225 and 65 ** 3 == 274625
 assert 65 ** 5 > 10 ** 9
 chk(math.log2(n), '20.09')
 # at k = 5 the shuffled text's increment is within 0.07 bits of the real text's
@@ -275,7 +289,12 @@ assert Hb(0.5) == 1.0 and all(close(Hb(x), Hb(1 - x), 1e-12) for x in (0.1, 0.25
 for th in (0.05, 0.2, 0.5, 0.7):
     d = (Hb(th + 1e-6) - Hb(th - 1e-6)) / 2e-6
     assert close(d, math.log2((1 - th) / th), 1e-6)
-chk(Hb(433 / 7769), '0.3103'); chk(433 / 7769, '0.0557'); chk(Hb(0.11), '0.4999')
+chk(Hb(433 / 7769), '0.3103'); chk(433 / 7769, '0.0557')
+lo_, hi_ = 0.01, 0.5                       # the root of Hb(theta) = 1/2 below 1/2, by bisection (Hb increases there)
+for _ in range(100):
+    mid_ = (lo_ + hi_) / 2
+    lo_, hi_ = (mid_, hi_) if Hb(mid_) < 0.5 else (lo_, mid_)
+chk(lo_, '0.1100'); chk(1 - lo_, '0.8900'); assert close(Hb(lo_), 0.5, 1e-12) and close(Hb(1 - lo_), 0.5, 1e-12)
 chk(Hb(7 / 23), '0.8865')
 # the example "one observation can raise the entropy": the wheat table of the feature selection article
 # (227 of the 243 stories with the term and 206 of the 7,526 without it are about grain)

@@ -16,9 +16,12 @@ Sections
   5. Characters at a distance; shuffled text (30 seeds: 0..29; median and IQR); the size of the bias
   6. Worked problems
 
-Run (system Python 3.13 or the repository environment, 3.11; needs NLTK; about 2 minutes):
+Writes data/mutual-information.json for tools/figures/mutual-information.py.
+
+Run (system Python 3.13 or the repository environment, 3.11; needs NLTK; about 5 minutes):
     python tools/experiments/statistics/mutual-information.py
 """
+import json
 import math
 import random
 import sys
@@ -123,7 +126,11 @@ assert close(i_joint, i_k + cond_mi(T3b, 2), 1e-12)
 within_wheat = Counter({(k[0][1], k[1]): v for k, v in WK.items() if k[0][0]})
 assert sum(within_wheat.values()) == 243
 chk(it.mutual_information(within_wheat, 2), '0.00005'); chk(60 / 64, '0.94'); chk(167 / 179, '0.93')
-chk(it.mutual_information(tab(lambda d: (cnt[d]['wheat'] > 0, cnt[d]['corn'] > 0)), 2), '0.0222')
+WKtab = tab(lambda d: (cnt[d]['wheat'] > 0, cnt[d]['corn'] > 0))
+chk(it.mutual_information(WKtab, 2), '0.0222')
+assert (WKtab[(True, True)], WKtab[(False, True)], WKtab[(True, True)] + WKtab[(True, False)]) == (64, 109, 243)
+assert WKtab[(False, True)] + WKtab[(False, False)] == 7526
+chk(100 * 64 / 243, '26'); chk(100 * 109 / 7526, '1.4')
 # H(X | Z) - H(X | Y, Z) agrees with the definition, on random three-way tables; chain rule
 for _ in range(3000):
     T = {(x, y, z): rnd.randint(0, 6) for x in range(2) for y in range(3) for z in range(2)}
@@ -215,11 +222,11 @@ print('  information gain 0.3667 bits; merges', {k: round(v['I'], 4) for k, v in
 
 # ---------------------------------------------------------------- 5. distance, shuffles, bias
 print('== 5. Characters at a distance; shuffled text')
+by_d = {d: it.mutual_information(Counter(zip(text[:-d], text[d:])), 2) for d in range(1, 65)}
 for d, shown in ((1, '1.2410'), (2, '0.6199'), (3, '0.3521'), (4, '0.2244'), (8, '0.0724'), (16, '0.0114'),
                  (32, '0.0039'), (64, '0.0039')):
-    v = it.mutual_information(Counter(zip(text[:-d], text[d:])), 2)
-    chk(v, shown)
-    print(f'  d = {d}: {v:.5f} bits')
+    chk(by_d[d], shown)
+    print(f'  d = {d}: {by_d[d]:.5f} bits')
 sh = []
 for seed in range(30):
     L = list(text)
@@ -236,8 +243,36 @@ def quantile(xs, f):
 
 med, q1, q3 = quantile(sh, 0.5), quantile(sh, 0.25), quantile(sh, 0.75)
 chk(med, '0.0025'); chk(q1, '0.0025'); chk(q3, '0.0026')
-v64 = it.mutual_information(Counter(zip(text[:-64], text[64:])), 2)
-chk(v64 - med, '0.0014')
+# where the curve meets the floor: the first distance at which the value is below twice the shuffled median,
+# and the range of the values from there on
+first_low = min(d for d in by_d if by_d[d] < 2 * med)
+tail = [by_d[d] for d in range(first_low, 65)]
+print(f'  first d below twice the shuffled median: {first_low}; from there on {min(tail):.5f} to {max(tail):.5f} bits; '
+      f'lowest value {min(by_d.values()):.5f} at d = {min(by_d, key=by_d.get)}')
+assert min(by_d.values()) > max(sh)                 # every distance up to 64 is above every shuffle
+(Path(__file__).resolve().parent / 'data' / 'mutual-information.json').write_text(
+    json.dumps({'d': list(range(1, 65)), 'mi_bits': [by_d[d] for d in range(1, 65)],
+                'shuffled': {'median': med, 'q1': q1, 'q3': q3, 'min': min(sh), 'max': max(sh)}}, indent=1) + '\n',
+    encoding='utf-8', newline='\n')
+# a case where the count-based value is too LOW: X = Y uniform on 4 values, samples of 2. The true value is
+# 2 bits; the value from the sample is the entropy of the two observed values, 0 or 1 bit.
+vals2 = []
+for a in range(4):
+    for b in range(4):
+        vals2.append(it.mutual_information(Counter([(a, a), (b, b)]), 2))
+assert max(vals2) == 1.0 and close(math.fsum(vals2) / 16, 0.75, 1e-12)
+assert close(it.mutual_information({(a, a): 1 for a in range(4)}, 2), 2.0, 1e-12)
+# degrees of freedom: (rc - 1) - [(r - 1) + (c - 1)] = (r - 1)(c - 1)
+assert all((r * c - 1) - ((r - 1) + (c - 1)) == (r - 1) * (c - 1) for r in range(2, 70) for c in range(2, 70))
+dmin = min(by_d, key=by_d.get)
+dpeak = max(range(dmin, 65), key=by_d.get)
+assert (dmin, dpeak) == (37, 51) and min(d for d in by_d if by_d[d] < 0.01) == 17
+chk(by_d[37], '0.0032'); chk(by_d[51], '0.0071'); chk(by_d[17], '0.0097'); chk(by_d[37] - med, '0.0007')
+chk(max(sh), '0.0026'); chk(by_d[37] / max(sh), '1.2')
+line_lengths = [len(x) for x in text.split('\n') if x]
+ll = sorted(line_lengths)
+assert len(ll) % 2 == 1 and ll[len(ll) // 2] == 39
+assert sorted(k for k, _ in Counter(line_lengths).most_common(5)) == [40, 41, 42, 43, 44]
 pred = 64 * 64 / (2 * (n - 1))
 chk(pred, '0.0018'); chk(pred / math.log(2), '0.0026'); assert n - 1 == 1115393
 chk(1 / (2 * N) / math.log(2), '0.00009'); assert 2 * N == 15538
@@ -283,6 +318,8 @@ for T in (WH, FROM):
 chk(it.mutual_information(WH, E), '0.08591'); chk(G(WH), '1,334.9'); chk(it.mutual_information(FROM, 2), '0.00175')
 chk(it.mutual_information(FROM, E), '0.001214'); chk(G(FROM), '18.9'); chk(X2(WH), '3,677.9'); chk(X2(FROM), '19.3')
 chk(X2(WH) / G(WH), '2.8')
+WKg = {(int(a), int(b)): v for (a, b), v in WKtab.items()}
+print(f'  G for wheat x corn: {G(WKg):.1f}')
 assert G(WH) <= 2 * X2(WH) and G(FROM) <= 2 * X2(FROM)
 page.done()
 print('all checks passed')

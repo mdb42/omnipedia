@@ -281,27 +281,27 @@ $$A(mn) = A(m) + \sum_{j=1}^{m}\frac1m A(n) = A(m) + A(n).$$
 
 With $m = n = 1$ this reads $A(1) = 2A(1)$, so $A(1) = 0$. By induction on $r$, $A(s^r) = r\,A(s)$ for all integers $s \ge 1$ and $r \ge 0$: it holds for $r = 0$ because $A(1) = 0$, and $A(s^{r+1}) = A(s^r) + A(s)$.
 
-*Step 2: $A(n) = K\log n$ with $K > 0$.* Fix integers $s \ge 2$ and $t \ge 2$. By requirement 2, $A(s) > A(1) = 0$. Let $n$ be any positive integer, and let $m$ be the largest integer with $s^m \le t^n$, so that
+*Step 2: $A(n) = K\log n$ with $K > 0$.* Fix integers $s \ge 2$ and $t \ge 2$. By requirement 2, $A(s) > A(1) = 0$. Let $a$ be any positive integer, to be used as an exponent, and let $m$ be the largest integer with $s^m \le t^a$, so that
 
-$$s^m \le t^n < s^{m+1}.$$
+$$s^m \le t^a < s^{m+1}.$$
 
-(For $s = 2$, $t = 3$ and $n = 10$: $2^{15} \le 3^{10} < 2^{16}$, so $m = 15$.) Taking logarithms and dividing by $n\log s > 0$,
+(For $s = 2$, $t = 3$ and $a = 10$: $2^{15} \le 3^{10} < 2^{16}$, so $m = 15$.) Taking logarithms and dividing by $a\log s > 0$,
 
-$$\frac{m}{n} \le \frac{\log t}{\log s} < \frac{m}{n} + \frac1n.$$
+$$\frac{m}{a} \le \frac{\log t}{\log s} < \frac{m}{a} + \frac1a.$$
 
-Applying $A$ to the same three integers, requirement 2 gives $A(s^m) \le A(t^n) < A(s^{m+1})$, which by step 1 is $m\,A(s) \le n\,A(t) < (m+1)\,A(s)$. Dividing by $n\,A(s) > 0$,
+Applying $A$ to the same three integers, requirement 2 gives $A(s^m) \le A(t^a) < A(s^{m+1})$, which by step 1 is $m\,A(s) \le a\,A(t) < (m+1)\,A(s)$. Dividing by $a\,A(s) > 0$,
 
-$$\frac{m}{n} \le \frac{A(t)}{A(s)} < \frac{m}{n} + \frac1n.$$
+$$\frac{m}{a} \le \frac{A(t)}{A(s)} < \frac{m}{a} + \frac1a.$$
 
-The two numbers $\frac{\log t}{\log s}$ and $\frac{A(t)}{A(s)}$ lie in the same interval of length $\frac1n$, so they differ by less than $\frac1n$. Neither depends on $n$, and $n$ was arbitrary, so they are equal: $\frac{A(t)}{\log t} = \frac{A(s)}{\log s}$. Call the common value $K$. It is positive because $A(s) > 0$ and $\log s > 0$. So $A(n) = K\log n$ for every $n \ge 2$, and also for $n = 1$, where both sides are 0. In the example, $\log 3/\log 2 = 1.585$ lies between $15/10$ and $16/10$.
+The two numbers $\frac{\log t}{\log s}$ and $\frac{A(t)}{A(s)}$ lie in the same interval of length $\frac1a$, so they differ by less than $\frac1a$. Neither depends on $a$, and $a$ was arbitrary, so they are equal: $\frac{A(t)}{\log t} = \frac{A(s)}{\log s}$. Call the common value $K$. It is positive because $A(s) > 0$ and $\log s > 0$. So $A(n) = K\log n$ for every $n \ge 2$, and also for $n = 1$, where both sides are 0. In the example, $\log 3/\log 2 = 1.585$ lies between $15/10$ and $16/10$.
 
-*Step 3: rational probabilities.* Let $p_i = n_i/N$ with positive integers $n_1, \dots, n_n$ summing to $N$. Take $N$ equally likely outcomes and cut them into consecutive groups of sizes $n_1, \dots, n_n$. Group $i$ has probability $n_i/N = p_i$, and within it the $n_i$ outcomes are equally likely. Requirement 3 gives
+*Step 3: rational probabilities.* From here on the list has $r$ probabilities, $p_1, \dots, p_r$, to keep the letter $n$ out of it. Let $p_i = c_i/N$ with positive integers $c_1, \dots, c_r$ summing to $N$. Take $N$ equally likely outcomes and cut them into consecutive groups of sizes $c_1, \dots, c_r$. Group $i$ has probability $c_i/N = p_i$, and within it the $c_i$ outcomes are equally likely. Requirement 3 gives
 
-$$A(N) = H(p_1, \dots, p_n) + \sum_{i} p_i\,A(n_i).$$
+$$A(N) = H(p_1, \dots, p_r) + \sum_{i} p_i\,A(c_i).$$
 
 By step 2, and using $\sum_i p_i = 1$ to write $K\log N = K\sum_i p_i\log N$,
 
-$$H(p_1, \dots, p_n) = K\log N - K\sum_i p_i\log n_i = -K\sum_i p_i\log\frac{n_i}{N} = -K\sum_i p_i\log p_i.$$
+$$H(p_1, \dots, p_r) = K\log N - K\sum_i p_i\log c_i = -K\sum_i p_i\log\frac{c_i}{N} = -K\sum_i p_i\log p_i.$$
 
 So $H = F$ on every list of positive rational probabilities.
 
@@ -311,9 +311,9 @@ $$0 \le -x\ln x = 2x\ln y \le 2x(y - 1) < 2xy = 2\sqrt{x},$$
 
 which tends to 0. So $F$ is continuous on all lists of probabilities, including those with zeros.
 
-Now let $(p_1, \dots, p_n)$ be any list of probabilities. For each positive integer $k$ define
+Now let $(p_1, \dots, p_r)$ be any list of probabilities. For each positive integer $k$ define
 
-$$p_i^{(k)} = \frac{\lfloor k p_i\rfloor + 1}{\sum_{j}\lfloor k p_j\rfloor + n},$$
+$$p_i^{(k)} = \frac{\lfloor k p_i\rfloor + 1}{\sum_{j}\lfloor k p_j\rfloor + r},$$
 
 where $\lfloor\cdot\rfloor$ rounds down to an integer. These are positive rational numbers summing to 1. Since $k p_i - 1 < \lfloor k p_i\rfloor \le k p_i$, the numerator divided by $k$ tends to $p_i$ and the denominator divided by $k$ tends to $\sum_j p_j = 1$, so $p_i^{(k)} \to p_i$ as $k \to \infty$. By step 3, $H(p^{(k)}) = F(p^{(k)})$ for every $k$. Both $H$ (requirement 1) and $F$ are continuous, so letting $k \to \infty$ gives $H(p) = F(p)$. $\square$
 
@@ -335,9 +335,9 @@ Shuffle the 1,115,394 characters of the text into a random order. The character 
 
 For $k = 2$ the shuffled text loses 0.0025 bits, a negligible amount, and the 3.5383 bits measured on the real text reflect real structure: which character follows which. By $k = 4$ the shuffled text shows a drop of 0.98 bits that corresponds to nothing, and at $k = 5$ its increment is 1.7017 bits, where about 4.78 would be right. That is within 0.0655 bits of the real text's 1.7672, so a figure of that size cannot by itself be taken as evidence of structure.
 
-The cause is counting. A block of five characters can take $65^5$ values, more than a billion, and the file has about 1.1 million positions. In the first shuffle (seed 0), 90.3 percent of the distinct blocks of five occur exactly once, and they cover 77.8 percent of the positions. When a block occurs once, its first four characters have been seen with only one successor, and the plug-in conditional entropy counts that as certainty. For blocks of four the corresponding shares in that shuffle are 66.4 and 29.6 percent. The real text repeats itself far more than a shuffle does: only 5.6 percent of its positions lie in a block of five that occurs once. Its fifth increment is therefore less contaminated than the shuffled one, but this experiment does not say by how much.
+The cause is counting. A block of five characters can take $65^5$ values, more than a billion, and the file has about 1.1 million positions. A context of four characters that has been seen only once has been seen with only one successor, and the plug-in conditional entropy counts that as certainty. In the first shuffle (seed 0) this is so at 29.6 percent of the positions. Most of the other contexts have been seen only a few times, and a context seen $c$ times contributes at most $\log_2 c$ bits, however unpredictable its successor is. That cap is reached when all $c$ successors differ, which is the usual case in a shuffle: 90.3 percent of the distinct blocks of five occur exactly once, and they cover 77.8 percent of the positions. For $k = 4$, where the context is three characters, only 2.6 percent of the positions have a context seen once, and the damage is smaller. The real text repeats itself far more than a shuffle does. Only 1.4 percent of its positions have a four-character context that occurs once, and 5.6 percent lie in a block of five that occurs once. Its fifth increment is therefore less contaminated than the shuffled one, but this experiment does not say by how much.
 
-So in this experiment the plug-in estimate was accurate while the number of positions was far larger than the number of possible blocks, and biased downward, in the end severely, when it was not. The increments for $k \ge 4$ in the real text mix real structure with this artifact, and this article does not separate the two. The same caution applies to any entropy computed from a table with many sparsely filled cells. [[chance-adjusted-clustering-measures|Chance-adjusted clustering measures]] subtract the analogous bias from a mutual information, and [[mutual-information|Mutual Information]] measures it on this text.
+So in this experiment the plug-in estimate was accurate at $k = 2$, where there are 4,225 possible pairs for 1.1 million positions. It was 0.095 bits low at $k = 3$, with 274,625 possible blocks, and biased downward severely from $k = 4$ on. The increments for $k \ge 4$ in the real text mix real structure with this artifact, and this article does not separate the two. The same caution applies to any entropy computed from a table with many sparsely filled cells. [[chance-adjusted-clustering-measures|Chance-adjusted clustering measures]] subtract the analogous bias from a mutual information, and [[mutual-information|Mutual Information]] measures it on this text.
 
 ## What is proved, what is cited, what the experiment shows
 
@@ -369,7 +369,7 @@ By stages: group the second and third outcomes. The groups have probabilities $\
 
 $$H_{\mathrm{b}}'(\theta) = -\log_2\theta - \frac{1}{\ln 2} + \log_2(1-\theta) + \frac{1}{\ln 2} = \log_2\frac{1-\theta}{\theta}.$$
 
-The derivative is positive for $\theta < \tfrac12$, zero at $\tfrac12$ and negative beyond, so the maximum is $H_{\mathrm{b}}\!\left(\tfrac12\right) = 1$ bit, in agreement with the upper bound $\log_2 2$. The derivative is the logarithm of the odds against the first outcome, and it grows without bound as $\theta \to 0$: near a certain outcome, a small change in probability changes the entropy a great deal. For grain, $\theta = 0.0557$ and $H_{\mathrm{b}} = 0.3103$ bits, the ceiling that [[feature-selection|feature selection]] places on the mutual information of any term with that class. A class does not need to be common to be uncertain: $H_{\mathrm{b}}(0.11) = 0.4999$, so a class holding 11 percent of the stories already has half a bit. This is the entropy curve drawn in [[classification-trees|Classification Trees]], whose root node for the 23 Challenger flights has $H_{\mathrm{b}}(7/23) = 0.8865$ bits.
+The derivative is positive for $\theta < \tfrac12$, zero at $\tfrac12$ and negative beyond, so the maximum is $H_{\mathrm{b}}\!\left(\tfrac12\right) = 1$ bit, in agreement with the upper bound $\log_2 2$. The derivative is the logarithm of the odds against the first outcome, and it grows without bound as $\theta \to 0$: near a certain outcome, a small change in probability changes the entropy a great deal. For grain, $\theta = 0.0557$ and $H_{\mathrm{b}} = 0.3103$ bits, the ceiling that [[feature-selection|feature selection]] places on the mutual information of any term with that class. A class does not need to be common to be uncertain. The equation $H_{\mathrm{b}}(\theta) = \tfrac12$ has two solutions, $\theta = 0.1100$ and, by symmetry, $\theta = 0.8900$ (found by bisection; the function increases on $[0, \tfrac12]$, so there is one root on each side). A class holding 11 percent of the stories, or 89 percent, has half a bit. This is the entropy curve drawn in [[classification-trees|Classification Trees]], whose root node for the 23 Challenger flights has $H_{\mathrm{b}}(7/23) = 0.8865$ bits.
 
 **Problem 3 (a countable alphabet: the geometric distribution).** *A trial succeeds with probability $\theta$, independently each time, and $X$ is the number of trials up to and including the first success, so $P(X = k) = (1-\theta)^{k-1}\theta$ for $k = 1, 2, \dots$ Find $H(X)$, and evaluate it for a fair coin and for rolling a die until a six appears.*
 

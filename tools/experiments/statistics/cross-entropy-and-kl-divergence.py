@@ -11,11 +11,15 @@ Sections
   4. Asymmetry, the triangle inequality, and the two directions on uniform-on-a-subset models
   5. Log-sum inequality, merging, convexity, additivity (seeded random checks and the text)
   6. Chi-square bounds and the Fisher information limit
-  7. Worked problems
+  7. Worked problems (Problem 3 includes two seeded experiments on why the validation floor is low:
+     30 random samples of training pairs, seeds 0..29, and 30 random nine-way partitions, seeds 0..29)
 
-Run (system Python 3.13 or the repository environment, 3.11; standard library only; a few seconds):
+Writes data/cross-entropy-and-kl-divergence.json for tools/figures/cross-entropy-and-kl-divergence.py.
+
+Run (system Python 3.13 or the repository environment, 3.11; standard library only; about one minute):
     python tools/experiments/statistics/cross-entropy-and-kl-divergence.py
 """
+import json
 import math
 import random
 import sys
@@ -183,7 +187,7 @@ for _ in range(5000):
     # convexity
     p1, p2, q1, q2 = (rand_dist(k) for _ in range(4))
     lam = rnd.random()
-    norm = lambda w: [x / sum(w) for x in w]  # noqa: E731
+    norm = lambda w: [x / math.fsum(w) for x in w]  # noqa: E731
     mix = lambda u, v: [lam * x + (1 - lam) * y for x, y in zip(norm(u), norm(v))]  # noqa: E731
     assert it.kl(mix(p1, p2), mix(q1, q2), E) <= lam * it.kl(p1, q1, E) + (1 - lam) * it.kl(p2, q2, E) + 1e-12
     # additivity for product distributions
@@ -228,7 +232,7 @@ def chi2(p, q):
 for _ in range(20000):
     k = rnd.randint(2, 6)
     q = [x / 100 for x in rand_dist(k)]
-    q = [x / sum(q) for x in q]
+    q = [x / math.fsum(q) for x in q]
     eps = rnd.uniform(0.01, 0.9)
     t = [rnd.uniform(-eps, eps) for _ in range(k)]
     mean_t = math.fsum(x * y for x, y in zip(q, t))
@@ -238,19 +242,26 @@ for _ in range(20000):
         continue
     p = [y * (1 + x) for x, y in zip(t, q)]
     d, c2 = it.kl(p, q, E), chi2(p, q)
-    assert c2 / (2 * (1 + e)) - 1e-12 <= d <= c2 / (2 * (1 - e)) + 1e-12 and d <= c2 + 1e-12
+    assert c2 / (2 * (1 + e)) - 1e-12 <= d <= c2 / (2 * (1 - e)) + 1e-12 and d <= math.log(1 + c2) + 1e-12 <= c2 + 2e-12
+    assert close(math.fsum(x * x / y for x, y in zip(p, q)), 1 + c2, 1e-9)        # sum p^2/q = 1 + chi2
 # unconditional bound with zeros in p
 for _ in range(5000):
     k = rnd.randint(2, 6)
     p, q = rand_dist(k, zeros=True), rand_dist(k)
-    pn, qn = [x / sum(p) for x in p], [x / sum(q) for x in q]
-    assert it.kl(pn, qn, E) <= chi2(pn, qn) + 1e-12
+    pn, qn = [x / sum(p) for x in p], [x / sum(q) for x in q]          # integer totals
+    assert it.kl(pn, qn, E) <= math.log(1 + chi2(pn, qn)) + 1e-12 <= chi2(pn, qn) + 2e-12
 ptr = [ut[c] / ntr for c in sorted(ut)]
 pva = [uv.get(c, 0) / len(va) for c in sorted(ut)]
 c2 = chi2(pva, ptr)
 tmax = max(abs((x - y) / y) for x, y in zip(pva, ptr))
 chk(c2, '0.0233'); chk(c2 / 2, '0.0116'); chk(tmax, '2.31')
-assert d_val <= c2
+assert d_val <= math.log(1 + c2) <= c2
+chk(math.log(1 + c2), '0.0230')
+# the bound D <= chi2 is in nats: p = (1, 0), q = (2/3, 1/3) has chi2 = 1/2, D = ln(3/2) nats = log2(3/2) bits
+ex_p, ex_q = [1.0, 0.0], [2 / 3, 1 / 3]
+assert close(chi2(ex_p, ex_q), 0.5, 1e-12) and close(it.kl(ex_p, ex_q, E), math.log(1.5), 1e-12)
+chk(it.kl(ex_p, ex_q, E), '0.405'); chk(it.kl(ex_p, ex_q, 2), '0.585')
+assert it.kl(ex_p, ex_q, 2) > 0.5 > it.kl(ex_p, ex_q, E) and close(math.log(1 + 0.5), it.kl(ex_p, ex_q, E), 1e-12)
 # Fisher information of a coin
 th = 0.2
 for dl, exact, approx, ratio in ((0.1, '0.028168', '0.031250', '0.9014'), (0.01, '0.00030870', '0.00031250', '0.9878'),
@@ -258,6 +269,11 @@ for dl, exact, approx, ratio in ((0.1, '0.028168', '0.031250', '0.9014'), (0.01,
     d = it.kl([th + dl, 1 - th - dl], [th, 1 - th], E)
     a = dl * dl / (2 * th * (1 - th))
     chk(d, exact); chk(a, approx); chk(d / a, ratio)
+# the other order of the arguments has the same limit
+for dl in (0.01, 0.001, 0.0001):
+    r1 = it.kl([th + dl, 1 - th - dl], [th, 1 - th], E) / (dl * dl / (2 * th * (1 - th)))
+    r2 = it.kl([th, 1 - th], [th + dl, 1 - th - dl], E) / (dl * dl / (2 * th * (1 - th)))
+    assert abs(r1 - 1) < 15 * dl and abs(r2 - 1) < 15 * dl
 # I(theta) = 1 / (theta (1 - theta)) from its definition: sum q (d ln q / d theta)^2
 assert close(th * (1 / th) ** 2 + (1 - th) * (1 / (1 - th)) ** 2, 1 / (th * (1 - th)), 1e-12)
 print(f'  chi2(val, train) {c2:.6f}, half {c2 / 2:.6f}, D {d_val:.6f}, max |t| {tmax:.4f}')
@@ -285,6 +301,62 @@ for (a, b), v in bv.items():
 excess = math.fsum(firstv[a] / nvp * it.kl(rows_v[a], {b: bt.get((a, b), 0) + 1 for b in uni}, E) for a in sorted(rows_v))
 assert close(excess, loss - Jv['HY_X'], 1e-9)
 print(f'  add-one bigram on validation {loss:.6f} = {Jv["HY_X"]:.6f} + {excess:.6f}')
+# Why is the validation floor (2.3735) below the training floor (2.4519)?
+
+
+def cond_floor(pair_list):
+    return it.joint_entropies(Counter(pair_list), E)['HY_X']
+
+
+def quantile(xs, f):
+    xs = sorted(xs)
+    pos = f * (len(xs) - 1)
+    lo = int(pos)
+    return xs[lo] if lo + 1 == len(xs) else xs[lo] + (pos - lo) * (xs[lo + 1] - xs[lo])
+
+
+trp = list(zip(tr[:-1], tr[1:]))
+assert len(trp) == 1003853 and nvp == 111539
+chk(Jt['HY_X'] - Jv['HY_X'], '0.0784')
+# (a) fewer pairs: 30 random samples, without replacement, of 111,539 of the training pairs
+sub = [cond_floor(random.Random(seed).sample(trp, nvp)) for seed in range(30)]
+chk(quantile(sub, 0.5), '2.4468'); chk(quantile(sub, 0.25), '2.4440'); chk(quantile(sub, 0.75), '2.4483')
+chk(Jt['HY_X'] - quantile(sub, 0.5), '0.0051')
+# (b) one contiguous passage: nine windows of the training split, each as long as the validation split
+WL = 111539
+windows = []
+for j in range(9):
+    w = tr[j * WL: j * WL + WL + 1]
+    assert len(w) == 111540
+    windows.append(list(zip(w[:-1], w[1:])))
+wf = [cond_floor(w) for w in windows]
+chk(min(wf), '2.3723'); chk(max(wf), '2.4219'); chk(math.fsum(wf) / 9, '2.3994')
+assert sum(1 for x in wf if x < Jv['HY_X']) == 1                    # one of the nine windows is lower than the validation text
+pooled = [pr for w in windows for pr in w]
+assert len(pooled) == 1003851                                        # all training pairs but the last two
+pooled_floor = cond_floor(pooled)
+chk(pooled_floor, '2.4519'); chk(pooled_floor - math.fsum(wf) / 9, '0.0525')
+# the gap is exactly the conditional mutual information between the next character and the window, given
+# the previous character: H(X2 | X1) - H(X2 | X1, J) = I(X2; J | X1)
+by_prev = {}
+for j, w in enumerate(windows):
+    for a, b in w:
+        by_prev.setdefault(a, Counter())[(b, j)] += 1
+cmi = math.fsum(sum(t.values()) / len(pooled) * it.mutual_information(t, E) for _, t in sorted(by_prev.items()))
+assert close(cmi, pooled_floor - math.fsum(wf) / 9, 1e-9)
+# (c) the same nine-way split made at random instead of by position: 30 random partitions of the pooled pairs
+part = []
+for seed in range(30):
+    pp = pooled[:]
+    random.Random(seed).shuffle(pp)
+    part.append(math.fsum(cond_floor(pp[j * WL:(j + 1) * WL]) for j in range(9)) / 9)
+chk(quantile(part, 0.5), '2.4466'); chk(quantile(part, 0.25), '2.4466'); chk(quantile(part, 0.75), '2.4467')
+chk(pooled_floor - quantile(part, 0.5), '0.0053')
+chk((pooled_floor - math.fsum(wf) / 9) - (pooled_floor - quantile(part, 0.5)), '0.0472')
+print(f'  floors: train {Jt["HY_X"]:.4f}, val {Jv["HY_X"]:.4f}; random samples median {quantile(sub, 0.5):.4f} '
+      f'(IQR {quantile(sub, 0.25):.4f} to {quantile(sub, 0.75):.4f}); nine windows {min(wf):.4f} to {max(wf):.4f}, '
+      f'mean {math.fsum(wf) / 9:.4f}; random partitions median {quantile(part, 0.5):.4f} '
+      f'(IQR {quantile(part, 0.25):.4f} to {quantile(part, 0.75):.4f})')
 # Problem 4: two normal densities, numerical integration (Simpson) against (mu1 - mu2)^2 / (2 sigma^2)
 
 
@@ -304,5 +376,10 @@ assert close(normal_kl(0.0, 3.0, 2.0), 9 / 8, 1e-8) and close(normal_kl(3.0, 0.0
 # Problem 5: the pieces
 chk(-0.5 * math.log2(0.5 / 0.75), '0.2925'); chk(0.25 * math.log2(2.5), '0.3305')
 chk(-0.75 * math.log2(0.75 / 0.9), '0.1973'); chk(0.5 * math.log2(5), '1.1610'); chk(-0.5 * math.log2(0.5 / 0.9), '0.4240')
+# data for the figure
+out = {'k': list(range(1, 66)), 'reverse': [rev[k] for k in range(1, 66)], 'best_k': best, 'forward_k65': d_pu,
+       'share': [sum(uni[c] for c in order[:k]) / n for k in range(1, 66)]}
+(Path(__file__).resolve().parent / 'data' / 'cross-entropy-and-kl-divergence.json').write_text(
+    json.dumps(out, indent=1) + '\n', encoding='utf-8', newline='\n')
 page.done()
 print('all checks passed')

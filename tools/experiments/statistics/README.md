@@ -19,9 +19,13 @@ Writers of other units: add your lines below, one per script or shared module.
     entropy.py                           # entropy: characters, pairs and blocks of the text; grouping; concavity; the steps
                                          # of Shannon's uniqueness proof; plug-in increments on 30 shuffles (about 5 to 7 min)
     cross-entropy-and-kl-divergence.py   # cross-entropy of character models; Gibbs, log-sum, merging, convexity on seeded
-                                         # random cases; the two directions; chi-square and Fisher bounds (seconds)
+                                         # random cases; the two directions; chi-square and Fisher bounds; why the
+                                         # validation floor is low (30 samples, nine windows, 30 partitions); about 1 min;
+                                         # writes data/cross-entropy-and-kl-divergence.json for the figure script
     mutual-information.py                # Reuters term-class tables (needs NLTK), chain rule, data processing, merged
-                                         # clusters, characters at a distance, 30 shuffles (about 3 to 5 min)
+                                         # clusters, characters at distances 1 to 64, 30 shuffles (about 5 min);
+                                         # writes data/mutual-information.json for the figure script
+    Figures: tools/figures/cross-entropy-and-kl-divergence.py and tools/figures/mutual-information.py (system Python).
 
 ## Likelihood and Estimation unit: tests
 
