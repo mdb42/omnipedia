@@ -7,7 +7,7 @@ topic: vector-search
 
 The vector of *neighborhood* makes an angle of 33.8 degrees with that of *neighborhoods*, its nearest neighbor among 399,000 word vectors, and an angle of 84.1 degrees with that of *cheese*. Cut the space by a random plane through the origin. The plane separates *neighborhood* from *neighborhoods* with probability $33.8/180 = 0.188$ and from *cheese* with probability $84.1/180 = 0.467$. One plane says little, but 64 planes give each word a 64-bit code, and the codes of the first pair agree in 51 bits while those of the second agree in 37. Can such codes serve as an index that finds the near vectors of a query without comparing it with all the others, and can anything be proved about how well?
 
-Both, and the proof is short. A **locality-sensitive hash** family is a set of hash functions from which a random member makes near items collide with higher probability than far ones. From any such family one can build an index of several hash tables whose query time grows like $N^\rho$ for an exponent $\rho < 1$ that depends on the two collision probabilities: fewer distance computations than the $N$ of a scan, with a guarantee that holds for every dataset. This article proves that theorem, due to Indyk and Motwani (1998). It also measures the index on the unit's data, where the theory predicts the measured recall within 0.002 and the practical result is sobering: with random hyperplanes and 32 tables, a recall@10 of 0.91 costs the comparison of 25% of all vectors with the query, and pushing that share down takes hundreds of tables.
+Both, and the proof is short. A **locality-sensitive hash** family is a set of hash functions from which a random member makes near items collide with higher probability than far ones. From any such family one can build an index of several hash tables whose query time grows like $N^\rho$ for an exponent $\rho < 1$ that depends on the two collision probabilities: fewer distance computations than the $N$ of a scan, with a guarantee that holds for every dataset. This article proves that theorem, due to Indyk and Motwani (1998). It also measures the index on the unit's data, where the theory predicts the measured recall within 0.002 and the practical result is sobering: with random hyperplanes and 32 tables, a recall@10 of 0.91 costs the comparison of 25% of all vectors with the query, and keeping the recall near 0.9 at a smaller share is predicted to take hundreds of tables (Problem 2).
 
 Here is the route. First we recall what the course established for sets, and state the general definition that covers sets and vectors alike. Then the random-hyperplane family is checked on the running example and on 200,000 pairs. Next the gap between near and far is amplified by concatenating bits and repeating tables, the index is built, and its recall and cost are predicted from the angles alone and measured. Then comes the query-time theorem with its proof and a run of the proof's own construction. A last section derives the collision probability of a family for Euclidean distance. The article assumes [[near-duplicate-detection|near-duplicate detection]], where MinHash, banding and the hyperplane argument are worked out, and [[nearest-neighbor-search-in-high-dimensions|nearest neighbor search in high dimensions]] for the data, recall and the approximate problem. The numbers come from `tools/experiments/vectors/locality-sensitive-hashing.py`.
 
@@ -92,7 +92,9 @@ The script checks the formula on 200,000 pairs: each of the 1,000 queries with i
 | 100 to 110 | 2,824 | 0.4270 | 0.4271 |
 | 110 to 120 | 170 | 0.3729 | 0.3741 |
 
-For a single pair, the count of agreeing bits should be binomial with 7,680 trials. Standardized by the binomial mean and standard deviation, the 200,000 counts have a standard deviation of 0.995, as they should, and a mean of 0.08. The mean is not exactly 0 because the pairs are not independent trials: all of them are hashed by the same 7,680 hyperplanes, and the 200 pairs of one query share that query's bits. The largest difference between observed and predicted agreement for any single pair is 0.027. The first and last rows of the table differ most from the formula; each rests on a few hundred pairs that belong to a handful of queries and so share most of their bits.
+For a single pair, the count of agreeing bits is binomial with 7,680 trials, so its expected deviation from the formula is 0. Standardized by the binomial mean and standard deviation, the 200,000 counts have a standard deviation of 0.995, as they should, and a mean of 0.08. The pairs are not independent of one another: all of them are hashed by the same hyperplanes, and the 200 pairs of one query share that query's bits. Dependence does not shift the mean. It makes the average of the 200,000 values vary far more than independent counts would. The seeds show by how much: the 30 per-seed averages have a standard deviation of 0.064, which is the standard error of the overall mean, so 0.08 is 1.2 standard errors from 0.
+
+The same seed-to-seed spread gives a standard error for each row of the table. The largest deviation, in the 10 to 20 degree row (286 pairs from 12 queries), is 2.0 standard errors, and that of the 110 to 120 degree row (170 pairs from 112 queries) is 1.4. Among eleven rows, a largest deviation near two standard errors is what chance produces. The largest difference between observed and predicted agreement for any single pair is 0.027.
 
 ## Amplifying the gap
 
@@ -125,13 +127,13 @@ The literature on vector search writes $k$ for the number of concatenated functi
 
 The observed shares in the figure differ from the formula by at most 0.007 in any 5-degree bin, for the three settings shown.
 
-**Example (*neighborhood* with 32 tables of 16 bits).** For $r = 16$ and $b = 32$ the threshold angle is 35.1 degrees, closer than any neighbor of *neighborhood*. Its nearest neighbor, at 33.8 degrees, has $p^{16} = 0.0357$ and matches with probability $1 - (1 - 0.0357)^{32} = 0.688$. Its tenth, *apartment* at 47.0 degrees, matches with probability 0.223. Over 30 seeds, *neighborhoods* matched in 23 and *apartment* in 6, where $30 \times 0.688 = 20.6$ and $30 \times 0.223 = 6.7$ are expected. The recall@10 of this one query, averaged over the seeds, was 0.30, and the formula gives 0.34.
+**Example (*neighborhood* with 32 tables of 16 bits).** For $r = 16$ and $b = 32$ the threshold angle is 35.1 degrees, closer than any neighbor of *neighborhood*. Its nearest neighbor, at 33.8 degrees, has $p^{16} = 0.0359$ and matches with probability $1 - (1 - 0.0359)^{32} = 0.689$. Its tenth, *apartment* at 47.0 degrees, matches with probability 0.224. (These and the figures of Problems 1 and 2 are computed from the angles as printed, to one decimal.) Over 30 seeds, *neighborhoods* matched in 23 and *apartment* in 6, where $30 \times 0.689 = 20.7$ and $30 \times 0.224 = 6.7$ are expected. The recall@10 of this one query, averaged over the seeds, was 0.30, and the formula gives 0.35.
 
 ## The index
 
 The index applies the two operations to a whole collection (Indyk and Motwani, 1998; Har-Peled, Indyk, and Motwani, 2012, §3.2).
 
-- **Build.** Draw $b \times r$ hyperplanes. For each of the $b$ tables, compute every base vector's $r$-bit key and store the vector's number under that key. A table is a partition of the base vectors into at most $2^r$ **buckets**. The index holds $b$ numbers per base vector, $4bN$ bytes with 4-byte numbers, in addition to the vectors themselves.
+- **Build.** Draw $b \times r$ hyperplanes. For each of the $b$ tables, compute every base vector's $r$-bit key and store the vector's number under that key. A table is a partition of the base vectors into at most $2^r$ **buckets**. The index holds $b$ numbers per base vector, $4bN$ bytes with 4-byte numbers, in addition to the vectors themselves. A directory of each table's buckets (the distinct keys and where each bucket starts) comes on top.
 - **Query.** Compute the query's key in each table, which takes $r b$ dot products. Collect the base vectors found in the query's $b$ buckets; these are the **candidates**. Compute the exact distance from the query to each candidate and return the $k$ nearest.
 
 The cost of a query is the $rb$ hash evaluations plus one distance computation per candidate. Because the candidates are re-ranked by exact distance, a true neighbor is returned if and only if it is among the candidates: at most $k - 1$ base vectors are nearer to the query than one of its $k$ true nearest neighbors, so it cannot be pushed out of the best $k$ candidates. The recall@$k$ of a query is therefore the share of its $k$ true neighbors that are candidates.
@@ -171,18 +173,18 @@ The table shows every other value of $b$; the full grid has 28 settings ($r$ = 8
 
 {{figure: recall-candidates.svg | Recall@10 against the mean number of candidates per query, the cost on a logarithmic axis, for keys of 8, 12, 16 and 20 bits and 1 to 64 tables (medians of 30 seeds; the bars, mostly hidden by the markers, are interquartile ranges). The dashed line marks N = 399,000, the cost of a scan. Notice that longer keys reach a given recall with fewer candidates, but need many more tables to get there, and that every curve approaches high recall only as it approaches the scan.}}
 
-| Target recall@10 | Cheapest setting on the grid | Recall@10 | Candidates | Share of $N$ |
+| Target recall@10 | Cheapest setting on the grid | Recall@10 | Candidates | Candidates as a share of $N$ |
 |---|---|---|---|---|
 | 0.50 | $r = 12$, $b = 32$ | 0.564 | 15,154 | 3.8% |
 | 0.75 | $r = 12$, $b = 64$ | 0.757 | 28,422 | 7.1% |
 | 0.90 | $r = 8$, $b = 32$ | 0.913 | 101,111 | 25.3% |
 | 0.95 | $r = 8$, $b = 64$ | 0.985 | 165,828 | 41.6% |
 
-To find half of the true neighbors the index compares the query with 3.8% of the base vectors. To find 0.91 of them it compares the query with 25%. A recall of 0.985 takes 42%. The reason is in the angles. The neighbors sit at 40 to 55 degrees, where $p$ is about 0.69 to 0.78, and 24% of all base vectors are within 75 degrees of a typical query, where $p$ is still above 0.58. A key short enough to catch most of the first kind with a few dozen tables lets in a large part of the second kind.
+To find half of the true neighbors the index compares the query with 3.8% of the base vectors. To find 0.91 of them it compares the query with 25%. A recall of 0.985 takes 42%. The reason is in the angles. The neighbors sit at 40 to 55 degrees, where $p$ is about 0.69 to 0.78, and on average 24% of the base vectors are within 75 degrees of a query, where $p$ is still above 0.58. A key short enough to catch most of the first kind with a few dozen tables lets in a large part of the second kind.
 
-Longer keys change the terms of the trade, not its nature. In the table, 16-bit keys reach a given recall with far fewer candidates than 8-bit keys, but need many more tables to reach it at all. Problem 2 works the case out: with 16-bit keys a recall near 0.87 is predicted at 26,000 candidates, a fifteenth of the base, in exchange for 436 tables, 0.7 GB of table entries beside 0.16 GB of vectors, and about 7,000 hash evaluations per query. The cost moves from distance computations to memory and hashing.
+Longer keys change the terms of the trade, not its nature. In the table, 16-bit keys reach a given recall with far fewer candidates than 8-bit keys, but need many more tables to reach it at all. Problem 2 works the case out: with 16-bit keys a recall near 0.87 is predicted at 26,000 candidates, a fifteenth of the base, in exchange for 435 tables, 0.7 GB of table entries beside 0.16 GB of vectors, and about 7,000 hash evaluations per query. The cost moves from distance computations to memory and hashing.
 
-On the machine that ran the script, a scan of the 399,000 vectors took about 50 milliseconds per query, and the index with $r = 16$, $b = 32$ took about 2 milliseconds at a recall of 0.27, with tables of 78 MB. The machine was fully loaded by other jobs at the time. The timings depend on the machine and on the implementation, a Python loop around NumPy; the candidate counts do not.
+On the machine that ran the script, a scan of the 399,000 vectors took about 8 milliseconds per query, and the index with $r = 16$, $b = 32$ took about 0.3 milliseconds at a recall of 0.27, with tables of 78 MB: 51 MB of vector numbers and 27 MB of bucket directories. An earlier run, with the machine fully loaded by other jobs, took several times as long for both. The timings depend on the machine, its load and the implementation, a Python loop around NumPy; the candidate counts do not.
 
 ### Where exact search wins
 
@@ -204,11 +206,13 @@ The table above reports what the index does on one dataset. The theorem of Indyk
 
 **The problem.** Fix a radius $R$ and a factor $c > 1$. In the **$(c, R)$-near neighbor problem**, a query $\vec q$ is given; if some base vector lies within distance $R$ of $\vec q$, the index must return a base vector within distance $cR$. If no base vector is within $R$, it may return anything or nothing. The index is randomized and is allowed to fail with a fixed probability (Har-Peled, Indyk, and Motwani, 2012, Definition 1.2). The nearest neighbor problem with approximation factor $c$ reduces to a sequence of such problems with different radii; the same paper gives the reduction, which is not reproduced here.
 
-**Theorem (Indyk and Motwani, 1998; Har-Peled, Indyk, and Motwani, 2012, Theorem 3.4).** Suppose a $(R, cR, p_1, p_2)$-sensitive family exists, with $0 < p_2 < p_1 < 1$, and let
+**Theorem (Indyk and Motwani, 1998; in the form of Har-Peled, Indyk, and Motwani, 2012, Theorem 3.4).** Suppose a $(R, cR, p_1, p_2)$-sensitive family exists, with $0 < p_2 < p_1 < 1$, and let
 
 $$\rho = \frac{\ln(1/p_1)}{\ln(1/p_2)} .$$
 
 Then there is an index for the $(c, R)$-near neighbor problem on $N$ items that answers a query with at most $3\lceil N^\rho/p_1 \rceil$ distance computations and $\lceil N^\rho/p_1 \rceil \cdot \lceil \log_{1/p_2} N \rceil$ evaluations of hash functions from the family, stores $\lceil N^\rho/p_1 \rceil$ numbers per item besides the items themselves, and fails with probability at most $1/3 + 1/e$.
+
+The dependence on $p_1$ is the later paper's. Its authors remark that the 1998 version assumed both probabilities bounded away from 0, and that the 2012 statement makes the factor $1/p_1$ explicit (their Remark 3.5). They state the counts in $O$-notation; the constants above are the ones the proof below yields.
 
 Since $p_1 > p_2$, the exponent $\rho$ is below 1: the number of distance computations grows more slowly than $N$. Here is the idea of the proof in two sentences. Choose $r$ just large enough that a far item shares a key with the query with probability at most $1/N$, so that each table brings in about one far item. Then a near item shares a key with probability about $N^{-\rho}$, and about $N^\rho$ tables are enough to catch it.
 
@@ -232,7 +236,7 @@ The tables are independent, so $x^*$ is missed by all of them with probability a
 
 *The cost.* At most $3b$ distances are computed. The query's $b$ keys need $rb$ hash evaluations. Each item is stored once per table. $\blacksquare$
 
-The failure probability $1/3 + 1/e \approx 0.70$ looks poor, but it is a bound, and it can be driven down: an independent copy of the index fails independently, so $j$ copies all fail with probability at most $0.70^{\,j}$.
+The failure probability $1/3 + 1/e \approx 0.70$ looks poor, but it is a bound, and it can be driven down: an independent copy of the index fails independently, so $j$ copies all fail with probability at most $(1/3 + 1/e)^j$, which is below $0.702^{\,j}$.
 
 ### The construction run
 
@@ -250,7 +254,7 @@ Of the 1,000 queries, 170 have a base vector within 45 degrees. For those, over 
 | Far vectors per bucket | at most 0.78 expected | 0.146 |
 | Distances computed up to the answer | at most 1,122 | 1.7 |
 
-Every bound holds with room to spare. Every one of the 170 queries was answered in every seed, after 1.7 distance computations on average, where a scan would make 100,000. The reason is less flattering than it looks. On this data a vector within 80 degrees is not rare, so the first or second vector met in a bucket usually qualifies, and the answer it gives is seldom the vector within 45 degrees. The other column of the bill is the hashing: $rb$ = 7,480 hyperplane dot products per query, each as expensive as a distance. The total is below 100,000 by a factor of 13, not by the factor the count of distances suggests.
+Every bound holds with room to spare. Every one of the 170 queries was answered in every seed, after 1.7 distance computations on average, where a scan would make 100,000. The reason is less flattering than it looks. On this data a vector within 80 degrees is not rare. On average 8.5% of the 100,000 base vectors lie within 80 degrees of one of these queries, against about 49 vectors within 45 degrees. So the first or second vector met in a bucket usually qualifies, and only 19% of the answers returned (the median over the seeds) were themselves within 45 degrees. The other column of the bill is the hashing: $rb$ = 7,480 hyperplane dot products per query, each as expensive as a distance. The total is below 100,000 by a factor of 13, not by the factor the count of distances suggests.
 
 ### What the theorem does and does not say
 
@@ -315,11 +319,11 @@ The unit has no course assignments, so the problems are posed on the running que
 
 **Problem 1 (one pair through the index).** *Suburb* makes an angle of 42.9 degrees with *neighborhood*. With $b = 32$ tables of $r = 16$ bits, what is the probability that *suburb* is a candidate for the query *neighborhood*? In how many of 30 independent indexes should it be one?
 
-*Solution.* One bit agrees with probability $p = 1 - 42.9/180 = 0.7617$. A 16-bit key agrees with probability $p^{16} = 0.01284$. No key among 32 agrees with probability $(1 - 0.01284)^{32} = 0.6614$, so *suburb* is a candidate with probability $0.3386$. Among 30 indexes the expected number is $30 \times 0.3386 = 10.2$. In the script's 30 seeds it was a candidate in 6. A binomial count with 30 trials and that probability has a standard deviation of 2.6, so 6 is 1.6 standard deviations below the expected number.
+*Solution.* One bit agrees with probability $p = 1 - 42.9/180 = 0.7617$. A 16-bit key agrees with probability $p^{16} = 0.01283$. No key among 32 agrees with probability $(1 - 0.01283)^{32} = 0.6615$, so *suburb* is a candidate with probability $0.3385$. Among 30 indexes the expected number is $30 \times 0.3385 = 10.2$. In the script's 30 seeds it was a candidate in 6. A binomial count with 30 trials and that probability has a standard deviation of 2.6, so 6 is 1.6 standard deviations below the expected number.
 
-**Problem 2 (tables needed for a target).** With keys of $r = 16$ bits, how many tables are needed for a vector at the median angle of a tenth neighbor, 50.3 degrees, to be a candidate with probability at least 0.9? What does the proposition predict for the recall@10 and the number of candidates of that index on the GloVe set?
+**Problem 2 (tables needed for a target).** With keys of $r = 16$ bits, how many tables are needed for a vector at 50.3 degrees, the median angle of a tenth neighbor to one decimal, to be a candidate with probability at least 0.9? What does the proposition predict for the recall@10 and the number of candidates of that index on the GloVe set?
 
-*Solution.* $p = 1 - 50.3/180 = 0.7205$ and $p^{16} = 0.00528$. We need $(1 - p^{16})^b \le 0.1$, that is $b \ge \ln 0.1/\ln(1 - 0.00528) = 435.2$, so $b = 436$ tables. The index would hold $4 \times 436 \times 399{,}000$ bytes, about 0.70 GB of table entries, and a query would evaluate $16 \times 436 = 6{,}976$ hyperplanes. From the angles of the 399 million pairs, the proposition predicts a recall@10 of 0.87 and 25,994 candidates per query, 7% of the base vectors. The neighbors closer than the median are found with probability above 0.9 and the farther ones below it, and the mean comes out at 0.87. This setting was not built; the figures are predictions of the kind the grid confirmed.
+*Solution.* $p = 1 - 50.3/180 = 0.7206$ and $p^{16} = 0.00528$ (0.0052806 before rounding). We need $(1 - p^{16})^b \le 0.1$, that is $b \ge \ln 0.1/\ln(1 - 0.0052806) = 434.9$, so $b = 435$ tables. The index would hold $4 \times 435 \times 399{,}000$ bytes, about 0.69 GB of table entries, and a query would evaluate $16 \times 435 = 6{,}960$ hyperplanes. From the angles of the 399 million pairs, the proposition predicts a recall@10 of 0.87 and 25,944 candidates per query, 7% of the base vectors. The neighbors closer than the median are found with probability above 0.9 and the farther ones below it, and the mean comes out at 0.87. This setting was not built; the figures are predictions of the kind the grid confirmed.
 
 **Problem 3 (the theorem's parameters at full size).** For the whole base set, $N = 399{,}000$, and angles $\theta_1 = 45$ and $\theta_2 = 75$ degrees, compute $\rho$, $r$ and $b$, and the cost of a query in the theorem's construction.
 
@@ -327,7 +331,7 @@ The unit has no course assignments, so the problems are posed on the running que
 
 **Problem 4 (the Euclidean family).** The unit vectors of *neighborhood* and *neighborhoods* are at Euclidean distance 0.5820. With width $w = 2$, what is the probability that they receive the same hash?
 
-*Solution.* $w/c = 3.4365$. $\Phi(-3.4365) = 0.0003$, so the first two terms give $1 - 2 \times 0.0003 = 0.9994$. The last term is $\dfrac{2 \times 0.5820}{\sqrt{2\pi} \times 2}\bigl(1 - e^{-3.4365^2/2}\bigr) = 0.2322 \times 0.9973 = 0.2315$. So $P = 0.9994 - 0.2315 = 0.7679$, and the simulation gave 0.7684.
+*Solution.* $w/c = 2/0.5820 = 3.4364$. $\Phi(-3.4364) = 0.000295$, so the first two terms give $1 - 2 \times 0.000295 = 0.99941$. The last term is $\dfrac{2 \times 0.5820}{\sqrt{2\pi} \times 2}\bigl(1 - e^{-3.4364^2/2}\bigr) = 0.23218 \times 0.99727 = 0.23155$. So $P = 0.99941 - 0.23155 = 0.76786$, which is 0.7679 to four decimals, and the simulation gave 0.7684.
 
 **Problem 5 (no hash family for the cosine).** Show that no family of hash functions has $P(h(\vec x) = h(\vec y)) = \cos\theta$ for all unit vectors with nonnegative cosine, while the angle itself passes the same test.
 
@@ -335,7 +339,7 @@ The unit has no course assignments, so the problems are posed on the running que
 
 ## What we have learned
 
-A locality-sensitive family is defined by two distances and two collision probabilities. Concatenating $r$ functions and repeating in $b$ tables turns a weak single bit into the S-curve $1 - (1 - p^r)^b$, and for random hyperplanes $p = 1 - \theta/\pi$. The resulting index is fully predictable: its expected recall and its expected number of candidates are sums of that curve over the angles of the data, and the measurements on 399,000 word vectors agree with the sums. The theorem of Indyk and Motwani shows that for any data an approximate near neighbor query needs about $N^\rho$ distance computations, with $\rho = \ln(1/p_1)/\ln(1/p_2) < 1$, and the proof is two applications of elementary inequalities. On this data the exponent is near 0.49 and the practical cost is high: with 32 tables a recall@10 of 0.91 took 25% of a scan's distance computations, and a smaller share would take hundreds of tables, because the neighbors are too far from their queries, in angle, for random planes to tell them from the crowd.
+A locality-sensitive family is defined by two distances and two collision probabilities. Concatenating $r$ functions and repeating in $b$ tables turns a weak single bit into the S-curve $1 - (1 - p^r)^b$, and for random hyperplanes $p = 1 - \theta/\pi$. The resulting index is fully predictable: its expected recall and its expected number of candidates are sums of that curve over the angles of the data, and the measurements on 399,000 word vectors agree with the sums. The theorem of Indyk and Motwani shows that for any data an approximate near neighbor query needs about $N^\rho$ distance computations, with $\rho = \ln(1/p_1)/\ln(1/p_2) < 1$, and the proof is two applications of elementary inequalities. On this data the exponent is near 0.49 and the practical cost is high: with 32 tables a recall@10 of 0.91 took 25% of a scan's distance computations, and a smaller share is predicted to take hundreds of tables, because the neighbors are too far from their queries, in angle, for random planes to tell them from the crowd.
 
 The hash functions here are drawn without looking at the data. The indexes that follow all look. The next one partitions the vectors where they actually cluster, with k-means, and probes the cells nearest the query: [[inverted-file-indexes-for-vectors|inverted file indexes for vectors]].
 

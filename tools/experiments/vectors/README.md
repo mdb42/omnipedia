@@ -26,7 +26,8 @@ number of full-dimensional distance computations per query (`index.dist_comps`).
 - `kdtree.py`: the optimized k-d tree of Friedman, Bentley and Finkel (1977); exact search, or stopped
   after a number of leaves. Run it for its self-checks.
 - `lsh.py`: random-hyperplane locality-sensitive hashing (Charikar 2002; tables as in Har-Peled, Indyk
-  and Motwani 2012). Run it for its self-checks.
+  and Motwani 2012). Hash bits are exact signs (float64 products, `math.fsum` near zero), so the
+  tables do not depend on the BLAS library or its thread count. Run it for its self-checks.
 
 ## Article scripts (run with the `.venv` Python from the repository root; each asserts every number its page shows)
 

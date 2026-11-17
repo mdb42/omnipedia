@@ -155,26 +155,35 @@ if 'bits' not in R:
     BANDS = ((8, 8), (8, 32), (16, 16))
     agree = np.zeros(len(pq), dtype=np.int64)
     cand = {rb: np.zeros(len(pq), dtype=np.int64) for rb in BANDS}
+    bins10 = np.arange(0, 131, 10)
+    which = np.digitize(deg(thp), bins10) - 1
+    z_seed, dev_seed = [], []        # per seed: mean standardized deviation; deviation in each 10-degree bin
     for seed in SEEDS:
+        a_seed = np.zeros(len(pq), dtype=np.int64)
         planes = lsh.draw_planes(M, 8, 32, seed).reshape(256, M)
         bx = lsh.hash_bits(ds.base, planes)
         bqs = lsh.hash_bits(ds.queries, planes)
         for s in range(0, len(pq), 20000):
             eq = bx[px[s:s + 20000]] == bqs[pq[s:s + 20000]]
-            agree[s:s + 20000] += eq.sum(axis=1)
+            a_seed[s:s + 20000] = eq.sum(axis=1)
             for (r, b) in BANDS:
                 cand[(r, b)][s:s + 20000] += eq[:, :r * b].reshape(-1, b, r).all(axis=2).any(axis=1)
         del bx
+        agree += a_seed
+        z_seed.append(float(((a_seed - 256 * pp) / np.sqrt(256 * pp * (1 - pp))).mean()))
+        dev_seed.append([float(a_seed[which == j].sum() / (256 * max(1, (which == j).sum())) - pp[which == j].mean())
+                         if (which == j).sum() >= 50 else 0.0 for j in range(len(bins10) - 1)])
     nbits = 256 * len(SEEDS)
     z = (agree - nbits * pp) / np.sqrt(nbits * pp * (1 - pp))
-    bins10 = np.arange(0, 131, 10)
-    which = np.digitize(deg(thp), bins10) - 1
     rows = []
+    dev_seed = np.array(dev_seed)
     for j in range(len(bins10) - 1):
         sel = which == j
         if sel.sum() >= 50:
+            # standard error of the bin's deviation from the spread of its 30 per-seed deviations
+            se = float(dev_seed[:, j].std(ddof=1) / math.sqrt(len(SEEDS)))
             rows.append((int(bins10[j]), int(sel.sum()), float(agree[sel].sum() / (nbits * sel.sum())),
-                         float(pp[sel].mean())))
+                         float(pp[sel].mean()), int(len(np.unique(pq[sel]))), se))
     bins5 = np.arange(15, 126, 5)
     which5 = np.digitize(deg(thp), bins5) - 1
     curves = {}
@@ -189,14 +198,23 @@ if 'bits' not in R:
         curves[f'{r},{b}'] = pts
     R['bits'] = {'pairs': len(pq), 'nbits': nbits, 'z_mean': float(z.mean()), 'z_sd': float(z.std()),
                  'max_abs_dev_pair': float(np.abs(agree / nbits - pp).max()),
-                 'agree_bins': rows, 'curves': curves}
+                 'z_seed_sd': float(np.std(z_seed, ddof=1)), 'agree_bins': rows, 'curves': curves}
     save()
 B = R['bits']
 print(f'\nbit agreement on {B["pairs"]:,} pairs, {B["nbits"]:,} bits each:')
 print(f'  standardized deviation from 1 - theta/pi: mean {B["z_mean"]:+.4f}, sd {B["z_sd"]:.4f}; '
       f'largest |observed - predicted| for a pair {B["max_abs_dev_pair"]:.4f}')
-for lo, cnt, obs, pred in B['agree_bins']:
-    print(f'  angle {lo:3d}-{lo + 10:3d} deg: {cnt:6d} pairs, observed {obs:.4f}, 1 - theta/pi {pred:.4f}')
+# The overall mean z is (1/sqrt(30)) times the sum of the 30 per-seed means, so its standard error is the
+# standard deviation of the per-seed means.
+Z_SE = B['z_mean'] / B['z_seed_sd']
+print(f'  per-seed means of the standardized deviation: sd {B["z_seed_sd"]:.4f}; the overall mean is '
+      f'{Z_SE:.2f} standard errors from 0')
+BIN_SE = {}
+for lo, cnt, obs, pred, nqs, se in B['agree_bins']:
+    BIN_SE[lo] = (obs - pred) / se
+    print(f'  angle {lo:3d}-{lo + 10:3d} deg: {cnt:6d} pairs from {nqs:4d} queries, observed {obs:.4f}, '
+          f'1 - theta/pi {pred:.4f}, difference {obs - pred:+.5f} = {BIN_SE[lo]:+.2f} standard errors')
+assert abs(Z_SE) < 3 and max(abs(v_) for v_ in BIN_SE.values()) < 3.5
 worst = {}
 for key, pts in B['curves'].items():
     worst[key] = max(abs(o - p) for _, _, o, p in pts)
@@ -395,7 +413,7 @@ if 'theorem' not in R:
     Cq = ds1.queries[prom].astype(np.float64) @ ds1.base.T.astype(np.float64)
     near1 = Cq >= math.cos(math.radians(TH1))
     near2 = Cq >= math.cos(math.radians(TH2))
-    rows = []
+    rows, ans1 = [], []
     for seed in SEEDS:
         planes = lsh.draw_planes(M, r_th, b_th, seed)
         npq = len(prom)
@@ -404,6 +422,7 @@ if 'theorem' not in R:
         e1 = np.zeros(npq, dtype=bool)
         succ = np.zeros(npq, dtype=bool)
         dist_done = np.zeros(npq, dtype=np.int64)       # points examined until the first answer
+        first1 = np.zeros(npq, dtype=bool)              # the answer returned is within theta1
         for tbl in range(b_th):
             if tbl % 8 == 0:
                 kb = lsh.block_keys(ds1.base, planes[tbl:tbl + 8])
@@ -428,12 +447,15 @@ if 'theorem' not in R:
                         hit = np.flatnonzero(n2[:take])
                         if len(hit):
                             succ[i] = True
+                            first1[i] = bool(near1[i, idx[hit[0]]])
                             dist_done[i] = enc[i] + int(hit[0]) + 1
                     enc[i] += take
         dist_done[~succ] = enc[~succ]
         rows.append((int(succ.sum()), int(e1.sum()), int((farc < cap).sum()), int(farc.sum()),
                      int(enc.sum()), int(dist_done.sum())))
-    R['theorem'] = {'rows': rows, 'npq': int(len(prom)), 'seconds': time.time() - t}
+        ans1.append(int(first1.sum()))
+    R['theorem'] = {'rows': rows, 'npq': int(len(prom)), 'ans1': ans1,
+                    'within2': int(near2.sum()), 'within1': int(near1.sum()), 'seconds': time.time() - t}
     save()
     print(f'  computed in {R["theorem"]["seconds"]:.0f} s')
 TH = R['theorem']
@@ -445,6 +467,11 @@ th_e2 = med_iqr([Fr(a, npq) for _, _, a, *_ in TH['rows']])
 th_far = med_iqr([Fr(a, npq * b_th) for _, _, _, a, _, _ in TH['rows']])
 th_enc = med_iqr([Fr(a, npq) for _, _, _, _, a, _ in TH['rows']])
 th_first = med_iqr([Fr(a, npq) for *_, a in TH['rows']])
+th_ans1 = med_iqr([Fr(a, npq) for a in TH['ans1']])
+TH_SHARE2 = TH['within2'] / (npq * N1)          # mean share of the base within theta2 of a promise query
+TH_CNT1 = TH['within1'] / npq                   # mean number of base vectors within theta1
+print(f'  answers that are within theta1: {float(th_ans1[0]):.4f}; base vectors within theta2 of a promise query: '
+      f'{TH_SHARE2:.4f} of the base on average; within theta1: {TH_CNT1:.1f} vectors on average')
 bound = 1 - 1 / 3 - 1 / math.e
 print(f'  success (a vector within theta2 among the first {cap} points): median {float(th_succ[0]):.4f} '
       f'(IQR {float(th_succ[1]):.4f}-{float(th_succ[2]):.4f}); the theorem guarantees at least {bound:.4f}')
@@ -502,7 +529,12 @@ print(f'  rho for R = 1, c = 2, w = 4: p1 = {p_stable(1, 4):.4f}, p2 = {p_stable
 save()
 
 # ---- worked problems ---------------------------------------------------------------------------------
-W2_DEG = float(np.median(deg(th_gt[:, 9])))
+# Problems 1 and 2 and the example of the 32 tables start from the angles as the page prints them (one
+# decimal), so that a reader can reproduce every later figure from the input shown.
+EXR_DEG = [round(float(a_), 1) for a_ in ex_deg]
+EXR_P = [1 - a_ / 180 for a_ in EXR_DEG]
+EXR_PRED = sum(f_band(p_, 16, 32) for p_ in EXR_P) / 10
+W2_DEG = round(float(np.median(deg(th_gt[:, 9]))), 1)
 W2_P = 1 - W2_DEG / 180
 W2_BRAW = math.log(0.1) / math.log(1 - W2_P ** 16)
 W2_B = math.ceil(W2_BRAW)
@@ -517,7 +549,7 @@ W3_NRHO = N ** W3_RHO
 W3_B = math.ceil(W3_NRHO / 0.75)
 print(f'worked 3: rho = {W3_RHO:.4f}, r = {W3_R}, N^rho = {W3_NRHO:.1f}, b = {W3_B}, 3b = {3 * W3_B}, '
       f'rb = {W3_R * W3_B}')
-W4_C = PST[0][1]
+W4_C = round(PST[0][1], 4)
 # problem 5: 1 - cos fails the triangle inequality at 0, 45, 90 degrees; theta/pi holds with equality
 assert 1 - math.cos(math.pi / 2) > 2 * (1 - math.cos(math.pi / 4))
 assert abs(0.5 - (0.25 + 0.25)) < 1e-15
@@ -616,15 +648,15 @@ chk(180 * (1 - (1 / 32) ** (1 / 16)), '35.1')
 chk((1 / 64) ** (1 / 20), '0.812')
 chk(180 * (1 - (1 / 64) ** (1 / 20)), '33.8')
 chk(max(worst.values()), '0.007')
-chk(float(ex_p[0]) ** 16, '0.0357')
-chk(f_band(float(ex_p[0]), 16, 32), '0.688')
-chk(f_band(float(ex_p[9]), 16, 32), '0.223')
+chk(EXR_P[0] ** 16, '0.0359')
+chk(f_band(EXR_P[0], 16, 32), '0.689')
+chk(f_band(EXR_P[9], 16, 32), '0.224')
 chks(int(tr[:, 0].sum()), '23')
 chks(int(tr[:, 9].sum()), '6')
-chk(30 * f_band(float(ex_p[0]), 16, 32), '20.6')
-chk(30 * f_band(float(ex_p[9]), 16, 32), '6.7')
+chk(30 * f_band(EXR_P[0], 16, 32), '20.7')
+chk(30 * f_band(EXR_P[9], 16, 32), '6.7')
 chk(tr.sum() / 300, '0.30')
-chk(float(f_band(ex_p, 16, 32).mean()), '0.34')
+chk(EXR_PRED, '0.35')
 chk(pair_quantile(0.5), '82.6')
 chk(100 * hist[:12000].sum() / hist.sum(), '1.6')
 chk(N * hist[:12000].sum() / hist.sum(), '6,261')
@@ -741,8 +773,8 @@ chk(G['8,32']['cand'][0], '101,111')
 chk(100 * G['8,32']['cand'][0] / N, '25.3')
 assert BEST[Fr(19, 20)] == (8, 64)
 chk(100 * G['8,64']['cand'][0] / N, '41.6')
-chk_time(TIM['scan_glove'], '50')
-chk_time(TIM['lsh_16_32'], '2')
+chk_time(TIM['scan_glove'], '8')
+chk_time(TIM['lsh_16_32'], '0.3')
 chk(G['16,32']['r10'][0], '0.27')
 chk(TIM['lsh_16_32_mb'], '78')
 chk(len(SM['site'][0]), '11,264')
@@ -792,20 +824,21 @@ chk(PST[1][3][0], '0.6837')
 chk(PST[2][1], '1.3393')
 chk(PST[2][2], '0.5056')
 chk(PST[2][3][0], '0.5053')
-chk(float(ex_p[2]), '0.7617')
-chk(float(ex_p[2]) ** 16, '0.01284')
-chk((1 - float(ex_p[2]) ** 16) ** 32, '0.6614')
-chk(f_band(float(ex_p[2]), 16, 32), '0.3386')
-chk(30 * f_band(float(ex_p[2]), 16, 32), '10.2')
+chk(EXR_P[2], '0.7617')
+chk(EXR_P[2] ** 16, '0.01283')
+chk((1 - EXR_P[2] ** 16) ** 32, '0.6615')
+chk(f_band(EXR_P[2], 16, 32), '0.3385')
+chk(30 * f_band(EXR_P[2], 16, 32), '10.2')
 chks(int(tr[:, 2].sum()), '6')
-chk(W2_P, '0.7205')
+chk(W2_P, '0.7206')
+chk(W2_P ** 16, '0.0052806')
 chk(W2_P ** 16, '0.00528')
-chk(W2_BRAW, '435.2')
-chks(W2_B, '436')
-chk(4 * W2_B * N / 1e9, '0.70')
-chk(16 * W2_B, '6,976')
+chk(W2_BRAW, '434.9')
+chks(W2_B, '435')
+chk(4 * W2_B * N / 1e9, '0.69')
+chk(16 * W2_B, '6,960')
 chk(W2_REC, '0.87')
-chk(W2_CAND, '25,994')
+chk(W2_CAND, '25,944')
 chk(100 * W2_CAND / N, '7')
 chk(W3_P2, '0.5833')
 chk(W3_L1, '0.2877')
@@ -822,22 +855,36 @@ chk(3 * W3_B + W3_R * W3_B, '35,154')
 chk(N / (3 * W3_B + W3_R * W3_B), '11.4')
 chk(4 * W3_B * N / 1e9, '2.1')
 chk(W4_C, '0.5820')
-chk(W / W4_C, '3.4365')
-chk(PHI(-W / W4_C), '0.0003')
-chk(1 - 2 * PHI(-W / W4_C), '0.9994')
-chk(2 * W4_C / (math.sqrt(2 * PI) * W), '0.2322')
-chk(1 - math.exp(-(W / W4_C) ** 2 / 2), '0.9973')
-chk(2 * W4_C / (math.sqrt(2 * PI) * W) * (1 - math.exp(-(W / W4_C) ** 2 / 2)), '0.2315')
+chk(W / W4_C, '3.4364')
+chk(PHI(-W / W4_C), '0.000295')
+chk(1 - 2 * PHI(-W / W4_C), '0.99941')
+chk(2 * W4_C / (math.sqrt(2 * PI) * W), '0.23218')
+chk(1 - math.exp(-(W / W4_C) ** 2 / 2), '0.99727')
+chk(2 * W4_C / (math.sqrt(2 * PI) * W) * (1 - math.exp(-(W / W4_C) ** 2 / 2)), '0.23155')
+chk(p_stable(W4_C, W), '0.76786')
 chk(p_stable(W4_C, W), '0.7679')
 # numbers typed by hand in the text and the worked problems
 chk(1 - 1 / 3 - 1 / math.e, '0.299')
 chk(1 - 1 / math.e, '0.632')
 chk(2 / 3, '0.667')
 chk(1 / 3 + 1 / math.e, '0.70')
+assert 0.701 < 1 / 3 + 1 / math.e < 0.702 and '0.702^' in ck.text
+chk(100 * th_ans1[0], '19')
+chk(100 * TH_SHARE2, '8.5')
+chk(TH_CNT1, '49')
+chk(B['z_seed_sd'], '0.064')
+chk(Z_SE, '1.2')
+chk(abs(BIN_SE[10]), '2.0')
+chk(abs(BIN_SE[110]), '1.4')
+chks(B['agree_bins'][0][4], '12')
+chks(B['agree_bins'][-1][4], '112')
+assert max(BIN_SE, key=lambda k_: abs(BIN_SE[k_])) == 10 and len(BIN_SE) == 11
+chk(4 * 32 * N / 1e6, '51')
+chk(TIM['lsh_16_32_mb'] - 4 * 32 * N / 1e6, '27')
 chk(1 - math.cos(math.pi / 4), '0.2929')
 chk(2 * (1 - math.cos(math.pi / 4)), '0.5858')
 chk(ds.base.nbytes / 1e9, '0.16')
-_f3 = f_band(float(ex_p[2]), 16, 32)
+_f3 = f_band(EXR_P[2], 16, 32)
 chk(math.sqrt(30 * _f3 * (1 - _f3)), '2.6')
 chk((30 * _f3 - 6) / math.sqrt(30 * _f3 * (1 - _f3)), '1.6')
 assert int(tr[:, 2].sum()) == 6 and min(r_[0] for r_ in TH['rows']) == npq

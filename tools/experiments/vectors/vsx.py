@@ -6,6 +6,8 @@
   exactly half-way at the shown precision never depends on float formatting.
 - Checker: the `chk` convention of the site's scripts. chk(value, shown) asserts that value, rounded
   as the page rounds it, is the string shown, and records whether the page contains that string.
+  With --collect on the command line every differing value is listed before the run fails (used
+  after a change that moves several numbers).
 - small_sets(): the unit's two small real vector sets from unit 1's module tools/experiments/dense/
   encode.py (the pinned MiniLM encoder): Cranfield's 1,400 documents with its 225 queries, and this
   site's passages with the 60 topical queries. Needs the repository environment (.venv).
@@ -58,6 +60,8 @@ class Checker:
         self.path = ROOT / 'app' / 'content' / 'library' / f'{slug}.md'
         self.text = self.path.read_text(encoding='utf-8') if self.path.exists() else None
         self.missing = []
+        self.mismatch = []
+        self.collect = '--collect' in sys.argv   # list every value that differs from the page, then fail
         self.count = 0
 
     def chk(self, value, shown, where=None):
@@ -70,7 +74,10 @@ class Checker:
             got = half_up(Fr(value), places)
         else:
             got = f'{float(value):,.{places}f}'
-        assert got == shown, (got, shown)
+        if got != shown:
+            if not self.collect:
+                raise AssertionError((got, shown))
+            self.mismatch.append((got, shown))
         self.count += 1
         if self.text is not None:
             hay = self.text
@@ -83,7 +90,10 @@ class Checker:
     def chks(self, value, shown):
         """A non-numeric value (a word list, a count written as text): str(value) must be the string
         shown, and the page must contain it."""
-        assert str(value) == shown, (str(value), shown)
+        if str(value) != shown:
+            if not self.collect:
+                raise AssertionError((str(value), shown))
+            self.mismatch.append((str(value), shown))
         self.count += 1
         if self.text is not None and shown not in self.text:
             self.missing.append((shown, None))
@@ -98,6 +108,10 @@ class Checker:
             self.missing.append((shown, None))
 
     def done(self):
+        if self.mismatch:
+            for got, shown in self.mismatch:
+                print(f'MISMATCH computed {got!r} page {shown!r}')
+            raise AssertionError(f'{len(self.mismatch)} values differ from the page')
         if self.text is None:
             print(f'page {self.path.name} not written yet: {self.count} values checked against the '
                   'script only')

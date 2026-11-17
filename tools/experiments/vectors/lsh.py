@@ -27,6 +27,8 @@ Other functions: hash_bits(vectors, planes) and bucket_ids(...) for the experime
 collisions directly. Candidates are re-ranked by exact squared Euclidean distance in float64, ties
 by lower id. Needs NumPy only (either the system Python or the repository environment).
 """
+import math
+
 import numpy as np
 
 CHUNK = 20000
@@ -37,14 +39,35 @@ def draw_planes(m, r, b, seed):
     return np.random.default_rng(seed).standard_normal((b, r, m)).astype(np.float32)
 
 
+def sign_bits(X, P):
+    """Exact signs of the dot products of float32 rows X (n, m) with float32 hyperplanes P (p, m):
+    bool (n, p), True where the exact value of sum_i x_i g_i is >= 0 (Charikar's convention).
+
+    The products are formed in float64, where each x_i * g_i of two float32 numbers is exact. The
+    float64 sum has a rounding error of at most about m * 2^-53 * |x| |g|; wherever the computed sum
+    is within 64 times that bound of zero, the sign is settled by math.fsum over the exact products,
+    which is correctly rounded and so has the sign of the exact sum. The result therefore does not
+    depend on the BLAS library, its thread count or the batch shape, and is the same rule for base
+    vectors and queries."""
+    X = np.asarray(X, dtype=np.float32)
+    P = np.asarray(P, dtype=np.float32)
+    X64, P64 = X.astype(np.float64), P.astype(np.float64)
+    S = X64 @ P64.T
+    bits = S >= 0
+    bound = 64 * X.shape[1] * 2.0 ** -53
+    thr = bound * np.sqrt(np.einsum('ij,ij->i', X64, X64))[:, None] * np.sqrt(np.einsum('ij,ij->i', P64, P64))[None, :]
+    for i, j in zip(*np.nonzero(np.abs(S) <= thr)):
+        bits[i, j] = math.fsum((X64[i] * P64[j]).tolist()) >= 0
+    return bits
+
+
 def hash_bits(vectors, planes):
     """Bits of each vector under each hyperplane: bool array (n, number of planes); planes (p, m).
-    A bit is 1 when the dot product is >= 0 (Charikar's convention)."""
+    A bit is 1 when the dot product is >= 0, decided exactly (see sign_bits)."""
     X = np.asarray(vectors, dtype=np.float32)
-    P = np.ascontiguousarray(planes.T)
     out = np.empty((len(X), planes.shape[0]), dtype=bool)
     for s in range(0, len(X), CHUNK):
-        out[s:s + CHUNK] = (X[s:s + CHUNK] @ P) >= 0
+        out[s:s + CHUNK] = sign_bits(X[s:s + CHUNK], planes)
     return out
 
 
@@ -66,20 +89,19 @@ def table_keys(vectors, planes_t):
 
 def block_keys(vectors, planes_block):
     """Keys of the vectors in several tables at once: planes_block is (t, r, m) with r <= 24; returns
-    (n, t) int32. One float32 matrix product for the dot products and one for the packing: a key below
-    2^24 is an integer that float32 holds exactly, and so is every partial sum of its bits. Equal to
-    table_keys() table by table (asserted in the self-check); several times faster."""
+    (n, t) int32. The bits are the exact signs of sign_bits(); they are packed by one float32 matrix
+    product: a key below 2^24 is an integer that float32 holds exactly, and so is every partial sum
+    of its bits. Equal to table_keys() table by table (asserted in the self-check)."""
     t, r, m = planes_block.shape
     assert r <= 24
     X = np.asarray(vectors, dtype=np.float32)
-    P = np.ascontiguousarray(planes_block.reshape(t * r, m).T)
+    P = planes_block.reshape(t * r, m)
     Wt = np.zeros((t * r, t), dtype=np.float32)
     for j in range(t):
         Wt[j * r:(j + 1) * r, j] = 2.0 ** np.arange(r)
     out = np.empty((len(X), t), dtype=np.int32)
-    for s in range(0, len(X), 100000):
-        bits = ((X[s:s + 100000] @ P) >= 0).astype(np.float32)
-        out[s:s + 100000] = bits @ Wt
+    for s in range(0, len(X), 50000):
+        out[s:s + 50000] = sign_bits(X[s:s + 50000], P).astype(np.float32) @ Wt
     return out
 
 
@@ -188,6 +210,18 @@ if __name__ == '__main__':
         bk = block_keys(X, pl)
         for t in range(5):
             assert np.array_equal(bk[:, t], table_keys(X, pl[t]))
+    # exact signs: a vector constructed to be orthogonal to a hyperplane up to rounding, and its negative
+    g = rng.standard_normal((1, 30)).astype(np.float32)
+    y = rng.standard_normal(30).astype(np.float32)
+    g64, y64 = g[0].astype(np.float64), y.astype(np.float64)
+    y_perp = (y64 - (y64 @ g64) / (g64 @ g64) * g64).astype(np.float32)
+    for v in (y_perp, -y_perp, np.zeros(30, dtype=np.float32)):
+        exact = math.fsum((v.astype(np.float64) * g64).tolist()) >= 0
+        assert sign_bits(v[None, :], g)[0, 0] == exact
+    from fractions import Fraction
+    for i in range(200):          # against rational arithmetic on random rows
+        want = sum(Fraction(float(a_)) * Fraction(float(b_)) for a_, b_ in zip(X[i], g[0])) >= 0
+        assert sign_bits(X[i:i + 1], g)[0, 0] == want
     # r = 1, b = 1: a bucket is a half-space
     one = build(X, r=1, b=1, seed=0)
     one.search(Q, 1)

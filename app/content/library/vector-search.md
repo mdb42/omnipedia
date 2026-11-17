@@ -28,28 +28,36 @@ Every index is implemented in NumPy from the paper that introduced it (`tools/ex
 
 ## What is proved and what is cited
 
-Derived or proved on the pages: the concentration of distances for independent coordinates and the Johnson–Lindenstrauss lemma; the query-time bound of locality-sensitive hashing from the definition of a sensitive family, and the collision probabilities of the two families used; the memory arithmetic of product quantization and its asymmetric distance identity; the quantization error of k-means as the quantity an inverted file index minimizes. Cited, with the paper named: the general distance-concentration theorem, the logarithmic scaling of graph indexes (an empirical finding with no worst-case guarantee), and every benchmark figure not measured here. Indexes on disk and filtered search are still changing; the article on them names published methods only and dates its claims.
+Derived or proved on the pages:
+
+- the distance-concentration theorem of Beyer and colleagues, with an explicit bound for each dimension, and the Johnson–Lindenstrauss lemma;
+- the query-time bound of locality-sensitive hashing from the definition of a sensitive family, and the collision probabilities of the two families used;
+- that the recall of an inverted file index is the share of true neighbors lying in the probed cells, and the cost model that sets the number of cells;
+- the memory arithmetic of product quantization, its asymmetric distance computation, and the bounds that tie the error of an estimated distance to the quantization error;
+- for graph indexes, the distribution of levels, the local optimality of the list a search returns, and the geometric convergence of a greedy walk on a fully pruned graph.
+
+Cited, with the paper named: the analysis of k-d trees in a fixed dimension, the logarithmic scaling of graph indexes (an empirical finding with no worst-case guarantee), and every benchmark figure not measured here. Indexes on disk and filtered search are still changing; the article on them names published methods only and dates its claims.
 
 ## Articles
 
 The problem and the two classical answers:
 
-- [[nearest-neighbor-search-in-high-dimensions|Nearest Neighbor Search in High Dimensions]]: the exact problem and its cost, k-d trees and why they examine nearly everything in 100 dimensions, the concentration of distances and why real embeddings escape it, recall as the measure of an approximate index, and the Johnson–Lindenstrauss lemma with its proof.
+- [[nearest-neighbor-search-in-high-dimensions|Nearest Neighbor Search in High Dimensions]]: the exact problem and its cost, k-d trees and why they examine nearly everything in 100 dimensions, the concentration of distances, proved, and how far real embeddings are from its limit, recall as the measure of an approximate index, and the Johnson–Lindenstrauss lemma with its proof.
 - [[locality-sensitive-hashing|Locality-Sensitive Hashing]]: hash functions that collide more often for near vectors than for far ones, the random-hyperplane family, tables of concatenated bits, and the proof that such an index answers an approximate query in time sublinear in $N$; measured, it needs many candidates on this data.
 
 Partitioning and compressing:
 
-- [[inverted-file-indexes-for-vectors|Inverted File Indexes for Vectors]]: partition the vectors by k-means and scan only the cells nearest the query; recall as a function of the number of cells probed.
-- [[product-quantization|Product Quantization]]: store each vector as a few bytes by quantizing its sub-vectors separately, and compute distances to the query from small lookup tables.
+- [[inverted-file-indexes-for-vectors|Inverted File Indexes for Vectors]]: partition the vectors into cells with k-means and compare a query only with the vectors of the few cells nearest to it; the proof that recall is the share of true neighbors in the probed cells, the cost model that puts the number of cells near the square root of the collection size, and recall measured against cells probed.
+- [[product-quantization|Product Quantization]]: store each vector as a few bytes with one small k-means codebook per sub-vector and compute distances from lookup tables; the error of the estimated distance bounded by the quantization error, an example on eight vectors by hand, the optimized rotation, and the inverted file with compressed lists.
 
 Graphs:
 
-- [[hnsw|Hierarchical Navigable Small World Graphs]]: greedy search on a graph that links each vector to near ones, the layered construction that makes the search fast, and what its three parameters do.
+- [[hnsw|Hierarchical Navigable Small World Graphs]]: greedy search on a proximity graph and the local minima that stop it, small-world graphs, the insertion and search algorithms of the index followed line by line on twelve points, what its three parameters do, and the absence of a worst-case guarantee.
 
 Practice:
 
-- [[vector-search-on-disk-and-with-filters|Vector Search on Disk and with Filters]]: graph indexes that live on a solid-state drive, quantization tuned for dot products, and the three ways of combining a metadata filter with a vector search.
-- [[benchmarking-vector-indexes|Benchmarking Vector Indexes]]: recall against speed, build time and memory; all of the unit's indexes on the one dataset; and the collection size below which a full scan wins.
+- [[vector-search-on-disk-and-with-filters|Vector Search on Disk and with Filters]]: a graph index on a solid-state drive and the pruning rule that keeps its walks short, quantization with a loss fitted to dot products, a metadata filter applied before, after or during the search with the regime in which each fails, and deletes and updates.
+- [[benchmarking-vector-indexes|Benchmarking Vector Indexes]]: recall, query cost, build cost and memory as the four axes, operating points and the Pareto frontier, how the public benchmark is run, all of the unit's indexes on the one dataset, and the measured collection size below which a full scan is the right index.
 
 ## References
 
