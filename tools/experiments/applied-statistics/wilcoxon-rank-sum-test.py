@@ -1,4 +1,7 @@
-"""Numbers for the MTH 645 article wilcoxon-rank-sum-test.
+"""Numbers for the MTH 645 article wilcoxon-rank-sum-test, and for the parts split out of it:
+what-the-rank-sum-test-tests (Part 5 and that article's Problems 1 and 2) and
+asymptotic-relative-efficiency-of-rank-tests (the efficiencies of Part 6 and that article's
+Problem 2).
 
 Part 1: NHANES 2017-2018 adult populations (men, women; aged 18-39, aged 60 and over): mean,
   median, and the Mann-Whitney probability P(X > Y) + P(X = Y)/2 for a random member of each.
@@ -431,7 +434,10 @@ for name in dens:
 assert abs(ares['uniform'] - 1) < 1e-3 and round(pw['uniform'][1][1], 3) == 0.736 and round(pw['uniform'][1][0], 3) == 0.800
 
 print('\n-- Worked problems')
-# Problem 1: the null distribution of U for 4 and 4
+# The first two blocks are Problems 1 and 2 of wilcoxon-rank-sum-test. The third and fourth are
+# Problems 1 and 2 of what-the-rank-sum-test-tests, and the fifth is Problem 2 of
+# asymptotic-relative-efficiency-of-rank-tests (Problems 3, 4 and 5 here before the splits).
+# wilcoxon-rank-sum-test, Problem 1: the null distribution of U for 4 and 4
 pu4 = sd.mann_whitney_null(4, 4)
 cnt4 = [int(round(x * 70)) for x in pu4]
 assert sum(cnt4) == 70 and cnt4 == [1, 1, 2, 3, 5, 5, 7, 7, 8, 7, 7, 5, 5, 3, 2, 1, 1]
@@ -450,7 +456,7 @@ assert 2 * sum(c * (8 - u_) ** 2 for u_, c in enumerate(cnt4[:8])) == 840
 assert round(2 * pu4[0], 4) == 0.0286 and round(2 * pu4[:2].sum(), 4) == 0.0571
 print(f'P1 U for 4 and 4: counts {cnt4}; mean {mean4}, variance {var4}; 2/70 = {2 / 70:.4f}, 4/70 = {4 / 70:.4f}')
 
-# Problem 2: the youngest and oldest age groups of the one-way ANOVA sample (values to 0.1 mm Hg)
+# wilcoxon-rank-sum-test, Problem 2: the youngest and oldest age groups of the one-way ANOVA sample (values to 0.1 mm Hg)
 g_y = np.array([114.7, 110.7, 110.0, 114.0, 118.7, 114.0, 96.7, 100.0, 110.0, 94.0])      # 18-29
 g_o = np.array([144.7, 156.0, 108.7, 134.0, 110.0, 122.7, 144.0, 126.0, 142.0, 115.3])    # 60 and over
 rs2 = ranksum(g_o, g_y)
@@ -469,7 +475,7 @@ assert round(tie_cut, 3) == 0.658 and round(rs2['var'], 3) == 174.342 and round(
 assert round(rs2['z'], 3) == 2.689 and round(rs2['p'], 4) == 0.0072 and round(rs2['pexact'], 4) == 0.0047
 assert round(rs2n['z'], 3) == 2.726
 
-# Problem 3: Hodges-Lehmann estimate and interval for the 8 men and 8 women
+# what-the-rank-sum-test-tests, Problem 1: Hodges-Lehmann estimate and interval for the 8 men and 8 women
 a8, b8 = np.array(out['worked8']['a']), np.array(out['worked8']['b'])
 # each value is a mean of three whole-number readings, so 3 x value is a whole number: work in thirds
 a3, b3 = np.rint(3 * a8), np.rint(3 * b8)
@@ -479,7 +485,7 @@ diffs = np.sort((a3[:, None] - b3[None, :]).ravel()) / 3
 assert len(diffs) == 64
 hl = (diffs[31] + diffs[32]) / 2
 lo_ci, hi_ci = diffs[13], diffs[50]                 # 14th smallest and 14th largest (51st smallest)
-print(f'P3 differences: median (32nd, 33rd = {diffs[31]:.3f}, {diffs[32]:.3f}) = {hl:.3f}; '
+print(f'What-it-tests article P1, differences: median (32nd, 33rd = {diffs[31]:.3f}, {diffs[32]:.3f}) = {hl:.3f}; '
       f'14th smallest {lo_ci:.3f}, 14th largest {hi_ci:.3f}; means differ by {a8.mean() - b8.mean():.3f}')
 ud = np.unique(diffs)
 for d0 in np.concatenate([ud[:-1] + np.diff(ud) / 2, [ud[0] - 1, ud[-1] + 1]]):   # shifts that tie no pair
@@ -490,7 +496,7 @@ assert round(hl, 1) == 7.3 and round(lo_ci, 1) == -10.0 and round(hi_ci, 1) == 2
 assert round(diffs[31], 1) == 6.0 and round(diffs[32], 1) == 8.7
 assert round(1 - 2 * pu8[:14].sum(), 4) == 0.9501 and round(a8.mean() - b8.mean(), 1) == 10.7
 
-# Problem 4: the variance of U when the two distributions differ
+# what-the-rank-sum-test-tests, Problem 2: the variance of U when the two distributions differ
 grid = np.linspace(-12, 12, 480_001)
 hg = grid[1] - grid[0]
 phi = np.exp(-grid ** 2 / 2) / math.sqrt(2 * math.pi)
@@ -507,7 +513,7 @@ q_y = float(((1 - np.interp(3 * grid, grid, Phi_grid, left=0.0, right=1.0)) ** 2
 assert abs(q_x - (0.25 + math.asin(0.1) / (2 * math.pi))) < 1e-6      # closed form for normal variables
 assert abs(q_y - (0.25 + math.asin(0.9) / (2 * math.pi))) < 1e-6
 xi_x, xi_y = q_x - 0.25, q_y - 0.25
-print(f'P4 q_x = {q_x:.4f}, q_y = {q_y:.4f}; xi_x = {xi_x:.4f}, xi_y = {xi_y:.4f}')
+print(f'What-it-tests article P2, q_x = {q_x:.4f}, q_y = {q_y:.4f}; xi_x = {xi_x:.4f}, xi_y = {xi_y:.4f}')
 assert round(q_x, 4) == 0.2659 and round(q_y, 4) == 0.4282 and round(xi_x, 4) == 0.0159 and round(xi_y, 4) == 0.1782
 
 
@@ -536,12 +542,13 @@ for key, (v_true_ref, v_null_ref, ratio_ref, rate_ref) in expect.items():
     assert abs(Us.var() / v_true - 1) < 0.03
     assert abs(rate - unequal[key]['rs']) < 0.004
 
-# Problem 5: efficiencies in closed form against the numerical integrals of Part 6
+# asymptotic-relative-efficiency-of-rank-tests, Problem 2: efficiencies in closed form against
+# the numerical integrals of Part 6
 assert abs(ares['uniform'] - 1) < 1e-3 and abs(ares['exponential'] - 3) < 1e-3
 assert abs(12 * 1.0 * ((fmin(xs) ** 2).sum() * hx) ** 2 - 108 / 125) < 1e-4
 par = lambda x: np.where(np.abs(x) <= 1, 0.75 * (1 - x * x), 0.0)  # noqa: E731    the parabola on [-1, 1]
 assert abs(12 * (xs ** 2 * par(xs)).sum() * hx * ((par(xs) ** 2).sum() * hx) ** 2 - 0.864) < 1e-5
 assert abs((par(xs)).sum() * hx - 1) < 1e-6 and abs((xs ** 2 * par(xs)).sum() * hx - 0.2) < 1e-6
 assert abs((par(xs) ** 2).sum() * hx - 0.6) < 1e-6
-print(f"P5 uniform {ares['uniform']:.4f} (1), exponential {ares['exponential']:.4f} (3), parabola 108/125 = {108 / 125}")
+print(f"ARE article P2, uniform {ares['uniform']:.4f} (1), exponential {ares['exponential']:.4f} (3), parabola 108/125 = {108 / 125}")
 print('reference pass checks passed')

@@ -1,4 +1,6 @@
-"""Numbers for the MTH 645 article sign-and-signed-rank-tests.
+"""Numbers for the MTH 645 article sign-and-signed-rank-tests, and for the part of
+asymptotic-relative-efficiency-of-rank-tests that was split out of it (the efficiencies of
+Part 7 and that article's Problem 1).
 
 Part 1: Student's sleep data, differences drug 2 - drug 1: signs, the exact sign test, the
   signed ranks (midranks for ties) and the exact signed-rank test; the paired t for comparison.
@@ -490,7 +492,9 @@ assert 0.815 <= pow_sign_exact < 0.816 and 0.825 <= pow_sign_rand < 0.826
 assert abs(pow_sign_exact - power_tab['Laplace'][1][2][0]) < 0.005 and pow_sign_rand < power_tab['Laplace'][1][1][0] - 0.02
 
 print('\n-- Worked problems')
-# Problem 1: drug 2 alone against no drug
+# Problems 1 to 3 are Problems 1 to 3 of sign-and-signed-rank-tests. The fourth block is Problem 1
+# of asymptotic-relative-efficiency-of-rank-tests (it was Problem 4 here before the split).
+# sign-and-signed-rank-tests, Problem 1: drug 2 alone against no drug
 x2 = np.array([b for _, _, b in sd.SLEEP])
 assert x2.tolist() == [1.9, 0.8, 1.1, 0.1, -0.1, 4.4, 5.5, 1.6, 4.6, 3.4]
 pos2, neg2, n2_, p_sign2 = sign_test(x2)
@@ -515,7 +519,7 @@ assert round(math.sqrt(v2), 3) == 9.804 and round(z2, 3) == 2.601 and round(pz2,
 assert round(float(x2.mean()), 2) == 2.33 and round(float(x2.std(ddof=1)), 3) == 2.002
 assert round(t2, 3) == 3.680 and round(pt2, 4) == 0.0051
 
-# Problem 2: the smallest two-sided p-value of either test with n nonzero differences is 2/2^n
+# sign-and-signed-rank-tests, Problem 2: the smallest two-sided p-value of either test with n nonzero differences is 2/2^n
 p_min = {}
 for nn_ in range(1, 13):
     w_all = enum_wplus(range(1, nn_ + 1))
@@ -527,7 +531,7 @@ assert min(nn_ for nn_ in p_min if p_min[nn_] <= 0.05) == 6 and min(nn_ for nn_ 
 assert [round(p_min[nn_], 4) for nn_ in (5, 6, 7, 8)] == [0.0625, 0.0312, 0.0156, 0.0078]
 print('P2 smallest p = 2/2^n: n >= 6 for 0.05 (0.03125), n >= 8 for 0.01 (0.0078)')
 
-# Problem 3: sizes 2, 2, 5 -> midranks 1.5, 1.5, 3; the eight sign patterns
+# sign-and-signed-rank-tests, Problem 3: sizes 2, 2, 5 -> midranks 1.5, 1.5, 3; the eight sign patterns
 rk3 = sd.midranks(np.array([2.0, 2.0, 5.0]))
 assert rk3.tolist() == [1.5, 1.5, 3.0]
 w3 = sorted(enum_wplus(rk3.tolist()).tolist())
@@ -540,11 +544,12 @@ untied3 = enum_wplus([1, 2, 3])
 assert untied3.var() == 3.5 and untied3.var() - var3 == 0.125       # the variance without ties, and the tie reduction
 print(f'P3 midranks 1.5, 1.5, 3: W+ values {w3}; mean {mean3}, variance {var3} = 3.5 - 0.125')
 
-# Problem 4: Laplace and uniform efficiencies in closed form against numerical integration
+# asymptotic-relative-efficiency-of-rank-tests, Problem 1: Laplace and uniform efficiencies in
+# closed form against numerical integration
 a_sr, a_s = are(lambda x: 0.5 * np.exp(-np.abs(x)), 2.0)
 assert abs(a_sr - 1.5) < 1e-6 and abs(a_s - 2.0) < 1e-9
 half = 1.0
 a_sr_u, a_s_u = are(lambda x: np.where(np.abs(x) <= half, 1 / (2 * half), 0.0), half ** 2 / 3)
 assert abs(a_sr_u - 1.0) < 1e-3 and abs(a_s_u - 1 / 3) < 1e-9
-print(f'P4 Laplace: signed-rank {a_sr:.4f}, sign {a_s:.4f}; uniform: signed-rank {a_sr_u:.4f}, sign {a_s_u:.4f}')
+print(f'ARE article P1, Laplace: signed-rank {a_sr:.4f}, sign {a_s:.4f}; uniform: signed-rank {a_sr_u:.4f}, sign {a_s_u:.4f}')
 print('reference pass checks passed')

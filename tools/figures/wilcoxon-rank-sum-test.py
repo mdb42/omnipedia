@@ -1,4 +1,4 @@
-"""Figures for /wiki/wilcoxon-rank-sum-test.
+"""Figures for /wiki/wilcoxon-rank-sum-test and /wiki/what-the-rank-sum-test-tests.
 
 Reads tools/experiments/applied-statistics/data/wilcoxon-rank-sum-test.json
 (run tools/experiments/applied-statistics/wilcoxon-rank-sum-test.py first).
@@ -15,6 +15,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from wikifig import plt, C, new, save  # noqa: E402,F401
 
 SLUG = 'wilcoxon-rank-sum-test'
+# One of the figures belongs to /wiki/what-the-rank-sum-test-tests, which was split out of this
+# article; it is drawn from the same data file and saved under that article's folder.
+MOVED = {'what-it-tests.svg': 'what-the-rank-sum-test-tests'}
 PNG = Path(sys.argv[1]) if len(sys.argv) > 1 else None
 D = json.loads((Path(__file__).resolve().parents[1] / 'experiments' / 'applied-statistics' / 'data'
                 / f'{SLUG}.json').read_text())
@@ -23,7 +26,7 @@ D = json.loads((Path(__file__).resolve().parents[1] / 'experiments' / 'applied-s
 def out(fig, name):
     if PNG:
         fig.savefig(PNG / name.replace('.svg', '.png'), dpi=110, facecolor=C.bg, bbox_inches='tight')
-    save(fig, SLUG, name)
+    save(fig, MOVED.get(name, SLUG), name)
 
 
 def u_null():
