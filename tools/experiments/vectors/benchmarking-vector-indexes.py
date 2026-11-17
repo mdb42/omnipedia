@@ -13,13 +13,17 @@ computations per query, 1,000 queries, seeds 0 to 29 for every randomized index.
   --part n50000  the 50,000 most frequent base words: LSH (r = 12), IVF-Flat (K = 224), product
                  quantization with re-ranking. HNSW from
                  data/hnsw-runs-big.json if that file exists (one build, seed 0).
+  --part lsh     recompute the LSH rows of both sizes with the current lsh.py and count the changes.
   --part small   this site's passage vectors and Cranfield's abstracts (tools/experiments/dense/encode.py;
                  needs the repository environment): IVF-Flat with K = floor(sqrt(N)) cells, 30 seeds,
                  recall@10 against exact search of the same vectors.
   --part timing  wall-clock time of one query at a time on this machine, exact scan against IVF-Flat at
                  the smallest w whose recall@10 is at least 0.9 (seed 0), for GloVe subsets of 5,000 to
                  399,000 vectors and for the two small sets (the latter need the repository environment).
-                 Each timing is the median over 5 passes of the mean time per query over 200 queries.
+                 Scan and index are timed alternately, 9 rounds per run; every run APPENDS one session
+                 to the results (the page uses three), and the page reports the median and the range
+                 of the per-round ratio over all rounds. The page states the ranges; its checks assert
+                 the stored values, which another run on another day will not reproduce.
   (no part)      reads data/benchmarking-vector-indexes.json and the JSON files of the other articles
                  and checks every number on the page.
 
@@ -238,6 +242,28 @@ def run_kdtree(ds, truth10, nq=200):
     return out
 
 
+def part_lsh(data):
+    """Recompute every LSH row of both sizes with the current lsh.py (its sign rule became exact after the
+    first runs) and report how many stored counts change."""
+    changed = total = 0
+    for key, n_base in (('n5000', 5000), ('n50000', 50000)):
+        ds = vecdata.dataset(n_base=n_base)
+        truth10 = ds.gt_ids[:, :10].astype(np.int64)
+        block = data[key]
+        for r in block['lsh_rs']:
+            runs = block[f'lsh{r}']['runs']
+            for i, old in enumerate(runs):
+                row = run_lsh(ds, truth10, old['seed'], r)
+                for field in ('hits', 'dist', 'cands'):
+                    for tb in old[field]:
+                        total += 1
+                        changed += int(old[field][tb] != row[field][tb])
+                runs[i] = row
+            save(data)
+            print(f'lsh {key} r={r}: recomputed {len(runs)} seeds; counts changed so far {changed} of {total}', flush=True)
+    data.setdefault('meta', {})['lsh_rerun'] = dict(changed=changed, total=total)
+
+
 def resume(block, name):
     return block.setdefault(name, dict(runs=[]))['runs']
 
@@ -347,20 +373,34 @@ class LeanIVF:
         return ids[top[np.argsort(d[top], kind='stable')]]
 
 
-def time_per_query(fn, queries, passes=5):
-    out = []
-    for _ in range(passes):
-        t = time.perf_counter()
-        for q in queries:
-            fn(q)
-        out.append((time.perf_counter() - t) / len(queries))
-    return float(np.median(out)), float(min(out))
+def one_pass(fn, queries):
+    t = time.perf_counter()
+    for q in queries:
+        fn(q)
+    return (time.perf_counter() - t) / len(queries)
+
+
+TIMING_ROUNDS = 9
+
+
+def python_processes():
+    """A crude indicator of the load of the shared machine: the number of python processes running."""
+    try:
+        import subprocess
+        out = subprocess.run(['ps', '-W'], capture_output=True, text=True, timeout=60).stdout
+        return sum(1 for line in out.splitlines() if 'python' in line.lower())
+    except Exception:
+        return None
 
 
 def part_timing(data):
-    block = data.setdefault('timing', {})
+    """Scan against IVF-Flat (seed 0, K = isqrt(N), the smallest w whose recall@10 over all the queries is
+    at least 0.9), one query at a time. The two are timed alternately: TIMING_ROUNDS rounds, and in each
+    round, for every collection in turn, one pass of the scan over the queries and then one pass of the
+    index. Stored per collection: the mean time per query of every pass, so that the page can give the
+    median and the range of the ratio index/scan over the rounds."""
     sets = {}
-    for n in (5000, 20000, 50000, 100000, 399000):
+    for n in (5000, 10000, 20000, 50000, 100000, 399000):
         ds = vecdata.dataset(n_base=n) if n < 399000 else vecdata.dataset()
         sets[f'glove-{n}'] = (ds.base, ds.queries, ds.gt_ids[:, :10].astype(np.int64))
     try:
@@ -370,9 +410,9 @@ def part_timing(data):
             sets[name] = (base, queries, truth.astype(np.int64))
     except Exception as e:                                   # the system Python has no encoder
         print('small sets skipped:', type(e).__name__, e)
+    block = dict(rounds=TIMING_ROUNDS, python_processes_start=python_processes(), started=time.strftime('%H:%M'), sets={})
+    prepared = {}
     for name, (base, queries, truth) in sets.items():
-        if name in block:
-            continue
         N, K = len(base), math.isqrt(len(base))
         base = np.ascontiguousarray(base, dtype=np.float32)
         b2 = ivf.sq_norms(base).astype(np.float32)
@@ -387,24 +427,61 @@ def part_timing(data):
         tr_rank = rank[r, assign[truth]]
         hits = np.cumsum(np.bincount(tr_rank.ravel(), minlength=K))
         scanned = np.cumsum(flat.sizes[order], axis=1).mean(axis=0)
+        w = int(np.searchsorted(hits, math.ceil(0.9 * truth.size - 1e-9)) + 1)
         lean = LeanIVF(flat)
         Q = np.ascontiguousarray(queries[:200], dtype=np.float32)
-        res = dict(n=N, m=int(base.shape[1]), K=K, build_seconds=build, queries=len(Q), points={})
-        res['scan'] = time_per_query(lambda q: scan_one(base, b2, q), Q)
-        got = np.array([scan_one(base, b2, q) for q in Q])
-        res['scan_hits'] = hits_of(got, truth[:len(Q)])
-        for target in (0.8, 0.9, 0.95):
-            w = int(np.searchsorted(hits, math.ceil(target * truth.size - 1e-9)) + 1)
-            got = np.array([np.pad(lean.one(q, w), (0, 10))[:10] for q in Q])
-            res['points'][str(target)] = dict(
-                w=w, recall_all=int(hits[w - 1]), dist=float(K + scanned[w - 1]),
-                hits=hits_of(got, truth[:len(Q)]), expected_hits=int((tr_rank[:len(Q)] < w).sum()),
-                time=time_per_query(lambda q: lean.one(q, w), Q))
-        block[name] = res
-        save(data)
-        print(f'timing {name}: scan {1e3 * res["scan"][0]:.3f} ms; ' + '; '.join(
-            f'{t}: w={p["w"]} {1e3 * p["time"][0]:.3f} ms' for t, p in res['points'].items()), flush=True)
+        got_scan = np.array([scan_one(base, b2, q) for q in Q])
+        got = np.array([np.pad(lean.one(q, w), (0, 10))[:10] for q in Q])
+        block['sets'][name] = dict(
+            n=N, m=int(base.shape[1]), K=K, build_seconds=build, queries=len(Q), w=w,
+            recall_all=int(hits[w - 1]), n_truth=int(truth.size), dist=float(K + scanned[w - 1]),
+            scan_hits=hits_of(got_scan, truth[:len(Q)]), hits=hits_of(got, truth[:len(Q)]),
+            expected_hits=int((tr_rank[:len(Q)] < w).sum()), scan=[], index=[])
+        prepared[name] = (base, b2, lean, Q, w)
+        print(f'timing {name}: built, K {K}, w {w}', flush=True)
+    for rnd in range(TIMING_ROUNDS):
+        for name, (base, b2, lean, Q, w) in prepared.items():
+            block['sets'][name]['scan'].append(one_pass(lambda q: scan_one(base, b2, q), Q))
+            block['sets'][name]['index'].append(one_pass(lambda q: lean.one(q, w), Q))
+        print(f'timing round {rnd}: ' + '; '.join(
+            f'{name} {1e3 * s["scan"][-1]:.3f}/{1e3 * s["index"][-1]:.3f}' for name, s in block['sets'].items()),
+            flush=True)
+    block['python_processes_end'] = python_processes()
     block['when'] = 'measured 2026-11-17 on the shared machine, BLAS capped at 4 threads'
+    data.setdefault('timing', {'sessions': []})['sessions'].append(block)   # one more session
+    save(data)
+
+
+def timing_all(data):
+    """Per collection, over all rounds of all sessions: median scan and index time (seconds), the median,
+    smallest and largest per-round ratio index/scan, each session's median ratio, and in how many rounds
+    the index was the faster."""
+    out = {}
+    sessions = data['timing']['sessions']
+    for name in sessions[0]['sets']:
+        sets = [t['sets'][name] for t in sessions]
+        assert all((s['n'], s['K'], s['w'], s['hits'], s['dist']) == (sets[0]['n'], sets[0]['K'], sets[0]['w'],
+                                                                        sets[0]['hits'], sets[0]['dist']) for s in sets)
+        assert all(s['hits'] == s['expected_hits'] and s['scan_hits'] == 10 * s['queries'] for s in sets)
+        scan = [v for s in sets for v in s['scan']]
+        index = [v for s in sets for v in s['index']]
+        ratios = sorted(i / c for i, c in zip(index, scan))
+        out[name] = dict(n=sets[0]['n'], K=sets[0]['K'], w=sets[0]['w'], dist=sets[0]['dist'], m=sets[0]['m'],
+                         queries=sets[0]['queries'], hits=sets[0]['hits'],
+                         scan=float(np.median(scan)), index=float(np.median(index)),
+                         ratio=float(np.median(ratios)), lo=ratios[0], hi=ratios[-1],
+                         session_ratios=[timing_summary(s)[2] for s in sets],
+                         faster=sum(i < c for i, c in zip(index, scan)), rounds=len(scan),
+                         build=float(np.median([s['build_seconds'] for s in sets])))
+    return out
+
+
+def timing_summary(s):
+    """Median time of the scan and of the index over the rounds (seconds), and the median, smallest and
+    largest of the per-round ratio index/scan."""
+    ratios = sorted(i / c for i, c in zip(s['index'], s['scan']))
+    return (float(np.median(s['scan'])), float(np.median(s['index'])),
+            float(np.median(ratios)), ratios[0], ratios[-1])
 
 
 # ---------------------------------------------------------------- summaries, report, page checks
@@ -554,13 +631,14 @@ def report(data, S):
         for t, (dist, w, rec) in s['cheapest'].items():
             print(f'     >= {t}: w={w} dist {half_up(Fr(dist), 0)} ({float(dist) / s["n"]:.1%})')
     if 'timing' in data:
-        print('\n=== timing (ms per query: median of 5 passes, and the fastest pass)')
-        for name, r in data['timing'].items():
-            if isinstance(r, dict):
-                print(f'  {name}: N {r["n"]} K {r["K"]} scan {1e3 * r["scan"][0]:.3f} / {1e3 * r["scan"][1]:.3f}; ' + '; '.join(
-                    f'{t}: w={p["w"]} dist {p["dist"]:.0f} {1e3 * p["time"][0]:.3f} / {1e3 * p["time"][1]:.3f} '
-                    f'(hits {p["hits"]} vs {p["expected_hits"]})' for t, p in r['points'].items())
-                    + f'; build {r["build_seconds"]:.1f} s')
+        ss = data['timing']['sessions']
+        print(f'\n=== timing ({len(ss)} sessions of {ss[0]["rounds"]} alternating rounds; python processes at '
+              f'start/end of each: {[(t.get("python_processes_start"), t.get("python_processes_end")) for t in ss]})')
+        for name, r in timing_all(data).items():
+            print(f'  {name}: N {r["n"]} K {r["K"]} w {r["w"]} dist {r["dist"]:.0f} scan {1e3 * r["scan"]:.3f} ms '
+                  f'index {1e3 * r["index"]:.3f} ms ratio median {r["ratio"]:.2f} range {r["lo"]:.2f} to {r["hi"]:.2f}; '
+                  f'session medians {[round(v, 2) for v in r["session_ratios"]]}; index faster in '
+                  f'{r["faster"]} of {r["rounds"]} rounds; build {r["build"]:.1f} s')
 
 
 def check_page(data, S):
@@ -627,7 +705,6 @@ def PAGE_CHECKS(chk, data, S):
     # readings
     chk(s['ivf'][1]['recall'][0], '0.342')
     chk(s['ivf'][1]['dist'][0], '131')
-    chk(s['ivf'][16]['recall'][0], '0.900')
     chk(s['ivf'][16]['dist'][0], '1,091')
     assert 256 + 200 + N // 10 == 956 and 256 + N // 10 == 756
     assert s['pq'][50]['recall'][0] < Fr(8, 10) and s['pq'][50]['equiv'][0] > s['cheapest'][('ivf', 0.8)][0]
@@ -726,33 +803,70 @@ def PAGE_CHECKS_REST(chk, pct, data, S):
     chk(sm['site']['per'][8]['recall'][0], '0.957')
     assert abs(float(sm['site']['per'][8]['dist'][0]) / 11_264 - 0.1) < 0.01
     assert data['small']['site']['queries'] == 60 and data['small']['cranfield']['queries'] == 225
-    # wall-clock table (seed 0; median of five passes)
-    t = data['timing']
-    rows = {'cranfield': (1400, '0.08', 5, '250', '0.10', '1.32'),
-            'glove-5000': (5000, '0.25', 17, '1,140', '0.33', '1.30'),
-            'site': (11_264, '1.13', 4, '627', '0.14', '0.12'),
-            'glove-20000': (20_000, '0.53', 18, '2,641', '0.42', '0.79'),
-            'glove-50000': (50_000, '2.34', 24, '5,656', '0.93', '0.40'),
-            'glove-100000': (100_000, '4.75', 30, '10,561', '1.24', '0.26'),
-            'glove-399000': (399_000, '16.05', 18, '14,336', '0.82', '0.05')}
-    for name, (n, scan, w, dist, ms, ratio) in rows.items():
-        r = t[name]
-        p = r['points']['0.9']
-        assert r['n'] == n and p['w'] == w and p['hits'] == p['expected_hits']
-        chk(1e3 * r['scan'][0], scan)
-        chk(p['dist'], dist)
-        chk(1e3 * p['time'][0], ms)
-        chk(p['time'][0] / r['scan'][0], ratio)
-    chk(100 * t['cranfield']['points']['0.9']['dist'] / 1400, '18')
-    chk(100 * t['glove-5000']['points']['0.9']['dist'] / 5000, '23')
-    assert t['site']['build_seconds'] > 1
+    # wall-clock table: seed-0 index, K = isqrt(N); three sessions of nine alternating rounds
+    T = timing_all(data)
+    ss = data['timing']['sessions']
+    assert len(ss) == 3 and all(t['rounds'] == 9 for t in ss)
+    procs = [v for t in ss for v in (t['python_processes_start'], t['python_processes_end'])]
+    assert min(procs) == 12 and max(procs) == 17
+    rows = {'cranfield': (1400, 5, '250', '0.068', '0.061', '0.91', '0.69', '1.81', 20),
+            'glove-5000': (5000, 17, '1,140', '0.085', '0.128', '1.46', '0.87', '2.51', 1),
+            'glove-10000': (10_000, 21, '2,039', '0.143', '0.194', '1.33', '0.99', '2.21', 1),
+            'site': (11_264, 4, '627', '0.955', '0.112', '0.12', '0.08', '0.19', 27),
+            'glove-20000': (20_000, 18, '2,641', '0.320', '0.227', '0.67', '0.47', '1.47', 24),
+            'glove-50000': (50_000, 24, '5,656', '1.241', '0.393', '0.33', '0.24', '0.43', 27),
+            'glove-100000': (100_000, 30, '10,561', '2.780', '0.764', '0.26', '0.19', '0.38', 27),
+            'glove-399000': (399_000, 18, '14,336', '15.230', '0.643', '0.04', '0.03', '0.06', 27)}
+    for name, (n, w, dist, scan, ms, ratio, lo, hi, won) in rows.items():
+        r = T[name]
+        assert (r['n'], r['w'], r['faster'], r['rounds']) == (n, w, won, 27), (name, r['faster'])
+        assert r['K'] == math.isqrt(n)
+        chk(r['dist'], dist)
+        chk(1e3 * r['scan'], scan)
+        chk(1e3 * r['index'], ms)
+        chk(r['ratio'], ratio)
+        chk(r['lo'], lo)
+        chk(r['hi'], hi)
+    chk(100 * T['glove-5000']['dist'] / 5000, '23')
+    chk(100 * T['glove-10000']['dist'] / 10_000, '20')
+    assert T['site']['build'] > 1 and T['site']['queries'] == 60 and T['glove-5000']['queries'] == 200
+    assert 1e3 * T['glove-5000']['scan'] < 0.1 and T['glove-399000']['scan'] / T['glove-399000']['index'] > 20
     pq0 = json.loads((HERE / 'data' / 'product-quantization.json').read_text(encoding='utf-8'))['main']['seed0']
     assert 140 < pq0['table_ms_per_query'] < 160
-    chk(1e3 * t['glove-399000']['scan'][0], '16.05')
+    chk(1e3 * T['glove-399000']['scan'], '15')
+    assert 9 < pq0['table_ms_per_query'] / (1e3 * T['glove-399000']['scan']) < 11
+    assert 30 < 10_000 / 324 < 31 and 61 < 20_000 / 324 < 62
+    # the 1/10 convention and its break-even values at 5,000 vectors
+    c5 = S['n5000']['cheapest']
+    ivf9, hnsw95 = c5[('ivf', 0.9)][0], c5[('hnsw', 0.95)][0]
+    assert c5[('pq', 0.9)][1] == 200 and c5[('pq', 0.95)][1] == 500 and 256 + 200 == 456 and 256 + 500 == 756
+    chk((ivf9 - 456) / 5000, '0.14')            # PQ at recall 0.9 beats IVF-Flat while c is below this
+    chk((hnsw95 - 756) / 5000, '0.094')         # HNSW at recall 0.95 beats PQ while c is above this
+    assert (ivf9 - 456) / 5000 > Fr(1, 10) > (hnsw95 - 756) / 5000
+    iv5 = S['n5000']['ivf']
+    assert iv5[16]['recall'][0] == Fr(8995, 10000) and iv5[16]['recall'][0] < Fr(9, 10) <= iv5[17]['recall'][0]
+    chk(iv5[16]['recall'][0], '0.8995')
+    chk(iv5[17]['recall'][0], '0.907')
+    chk(iv5[17]['dist'][0], '1,157')
+    for key in ((16, 500), (16, 200)):                       # IVF-Flat at w = 17 dominates both IVFADC points
+        assert iv5[17]['recall'][0] > S['n5000']['ivfadc'][key]['recall'][0]
+        assert iv5[17]['dist'][0] < S['n5000']['ivfadc'][key]['equiv'][0]
+    chk(iv5[12]['recall'][0], '0.86')
+    chk(iv5[12]['dist'][0], '830')
+    pq5 = S['n5000']['pq']
+    assert iv5[12]['dist'][0] < pq5[100]['equiv'][0] < iv5[13]['dist'][0] and pq5[100]['recall'][0] > iv5[13]['recall'][0]
+    assert all(pq5[R]['recall'][0] < iv5[12]['recall'][0] for R in (10, 20, 50))
+    h5 = S['n5000']['hnsw']
+    assert h5[100]['dist'][0] < pq5[10]['equiv'][0] and h5[100]['recall'][0] > pq5[100]['recall'][0]
+    # HNSW at 50,000: one build (seed 0) from the hnsw article's results
+    hb = S['n50000']['hnsw']
+    assert S['n50000']['hnsw_seeds'] == 1
+    chk(hb[200]['recall'][0], '0.919')
+    chk(hb[200]['dist'][0], '2,347')
+    pct(hb[200]['dist'][0] / 50_000, '4.7%')
+    assert hb[100]['recall'][0] < Fr(9, 10) and 2 * hb[200]['dist'][0] < S['n50000']['cheapest'][('ivf', 0.9)][0]
     # opening, worked problems
-    chk(1e3 * t['glove-5000']['scan'][0], '0.25')
     assert (1 + 4) ** 2 == 25 and (1 + 17) ** 2 == 324
-    assert 15 < 5000 / 324 < 16 and 61 < 20_000 / 324 < 62
     iv = S['n5000']['ivfadc']
     for key, rec, cost in (((8, 100), '0.781', '2,269'), ((8, 200), '0.795', '2,369'), ((16, 20), '0.615', '4,289'),
                            ((16, 50), '0.787', '4,319'), ((16, 100), '0.861', '4,369')):
@@ -770,6 +884,9 @@ if __name__ == '__main__':
             part_glove(data, 5000, 71, [6, 8])
         elif part == 'n50000':
             part_glove(data, 50000, 224, [12], with_ivfadc=False)
+        elif part == 'lsh':
+            OWN = None
+            part_lsh(data)
         elif part == 'small':
             part_small(data)
         elif part == 'timing':

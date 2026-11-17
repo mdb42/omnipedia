@@ -66,8 +66,11 @@ Figures: `tools/figures/nearest-neighbor-search-in-high-dimensions.py` and
   small real sets (`--part small`, `.venv`), wall-clock scan against IVF (`--part timing`); with no part
   it checks the page against `data/benchmarking-vector-indexes.json`.
 
-Figures: `tools/figures/inverted-file-indexes-for-vectors.py` and
+Figures: `tools/figures/inverted-file-indexes-for-vectors.py`, `tools/figures/product-quantization.py`
+(its points come from `product-quantization.py --part extra`) and
 `tools/figures/benchmarking-vector-indexes.py` (system Python) read the JSON files in `data/`.
+`benchmarking-vector-indexes.py --part timing` appends one session of nine alternating rounds per run;
+`--part lsh` recomputes the LSH rows with the current `lsh.py`.
 
 ## HNSW, on disk and with filters (writer C)
 

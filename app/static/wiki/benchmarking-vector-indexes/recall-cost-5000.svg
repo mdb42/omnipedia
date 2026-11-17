@@ -1598,7 +1598,7 @@ L 112.320662 254.670925
 L 147.80545 249.207911 
 L 182.7093 238.656918 
 L 217.557974 219.280094 
-L 252.583791 188.777224 
+L 252.583837 188.777224 
 L 286.434897 144.385546 
 " clip-path="url(#p8ff07d7da5)" style="fill: none; stroke-dasharray: 6.66,2.88; stroke-dashoffset: 0; stroke: #008300; stroke-width: 1.8"/>
     <defs>
@@ -1623,7 +1623,7 @@ z
      <use xlink:href="#m79d03b9de1" x="147.80545" y="249.207911" style="fill: #008300; stroke: #008300; stroke-linejoin: miter"/>
      <use xlink:href="#m79d03b9de1" x="182.7093" y="238.656918" style="fill: #008300; stroke: #008300; stroke-linejoin: miter"/>
      <use xlink:href="#m79d03b9de1" x="217.557974" y="219.280094" style="fill: #008300; stroke: #008300; stroke-linejoin: miter"/>
-     <use xlink:href="#m79d03b9de1" x="252.583791" y="188.777224" style="fill: #008300; stroke: #008300; stroke-linejoin: miter"/>
+     <use xlink:href="#m79d03b9de1" x="252.583837" y="188.777224" style="fill: #008300; stroke: #008300; stroke-linejoin: miter"/>
      <use xlink:href="#m79d03b9de1" x="286.434897" y="144.385546" style="fill: #008300; stroke: #008300; stroke-linejoin: miter"/>
     </g>
    </g>

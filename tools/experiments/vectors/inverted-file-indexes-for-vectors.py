@@ -648,6 +648,16 @@ def PAGE_CHECKS_158(chk, pct, km, k158, N, k2528=None):
         return curve[i - 1][1] + t * (curve[i][1] - curve[i - 1][1])
     cross = [c for c in range(3000, 12000, 50) if at(b, c) >= at(a, c)]
     assert 0.70 < at(a, cross[0]) < 0.80, (cross[0], at(a, cross[0]))
+    # the counterexample to "unequal lists always cost more": the benchmark article's index over the 5,000
+    # most frequent words (its results file; 30 seeds), whose queries are not distributed like its base
+    bj = json.loads((HERE / 'data' / 'benchmarking-vector-indexes.json').read_text(encoding='utf-8'))['n5000']
+    runs5 = bj['ivf']['runs']
+    assert bj['K'] == 71 and bj['n'] == 5000 and len(runs5) == 30
+    imb5 = med_iqr([Fr(71 * r['sum_sq'], 5000 * 5000) for r in runs5])[0]
+    chk(imb5, '1.17')
+    chk(Fr(5000, 71), '70.4')
+    chk(imb5 * Fr(5000, 71), '82.6')
+    chk(med_iqr([Fr(r['dist'][0], 1000) - 71 for r in runs5])[0], '60.1')
 
 
 def save(data):

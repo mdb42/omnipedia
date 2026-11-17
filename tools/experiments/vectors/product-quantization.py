@@ -21,6 +21,9 @@ ivf.kmeans with seed 1000 s + j, 20 iterations; training vectors are drawn by de
   --part opq     same 50,000 and 20,000, M = 10, k* = 256: natural order, a random rotation, parametric
                  OPQ (eigenvalue allocation) and non-parametric OPQ (20 outer iterations from the
                  parametric start); MSE and recall@10.
+  --part extra   the seed-0 quantizer of part main again, first 100 queries: the symmetric estimate's
+                 error against the query form of Theorem 2, the extra term of Theorem 3, the angle between
+                 quantization errors and the direction to the query, and the points of the page's figure.
   (no part)      Part 0, then reads data/product-quantization.json and checks every number on the page.
 
 Every part saves after each seed and resumes from the saved rows. Recall counts are computed from the
@@ -226,6 +229,21 @@ def worked_example():
     assert tot_e / 64 == 2 * mse
     out['msde_sdc_pairs'] = tot / 64
     assert tot / 64 <= float(2 * mse)
+    # Theorem 2 for a query: mean over the eight of (d - d^)^2 <= |q - Q(q)|^2 + MSE (centroids are means)
+    def sdc_query(qv):
+        qc = [min(range(2), key=lambda c: (sq(qv[2 * j:2 * j + 2], books[j][c]), c)) for j in range(2)]
+        qrec = books[0][qc[0]] + books[1][qc[1]]
+        eq2 = sq(qv, qrec)
+        mean = sum((math.sqrt(sq(qv, Y[i])) - math.sqrt(sq(qrec, rec[i]))) ** 2 for i in range(8)) / 8
+        exact = Fr(sum(sq(tuple(Fr(qv[t]) - qrec[t] for t in range(4)), e[i]) for i in range(8)), 8)
+        assert exact == eq2 + mse and mean <= float(exact)
+        return qrec, eq2, mean
+    qrec, eq2, mean = sdc_query(X)
+    assert qrec == (1, 1, 2, 6) and eq2 == 10 and eq2 + mse == Fr(29, 2)
+    out['sdc_query_mean'] = mean
+    qrec, eq2, mean = sdc_query((6, 6, 3, 6))
+    assert qrec == (7, 5, 2, 6) and eq2 == 3
+    out['sdc_query2_mean'] = mean
 
     # Worked problem 1: a new vector
     z = (5, 3, 4, 2)
@@ -465,6 +483,97 @@ def main_seed0(ds, index, hits):
     return out
 
 
+def part_extra(ds, data):
+    """Seed-0 quantizer on the full base (the one of part main), first 100 queries: the symmetric
+    estimate's error against its bound for a query (Theorem 2, query form), the asymmetric error again,
+    the extra term of Theorem 3 when centroids are not the means of the base sub-vectors they encode,
+    the mean squared cosine between a vector's quantization error and the direction to the query, and the
+    points of the figure (true distance against asymmetric estimate for the query word)."""
+    assert ds.n == 399_000
+    index = pq.build(ds.base, M=10, ks=256, seed=0, train=sample(ds, 50_000, 0))
+    p = index.pq
+    B = ds.base.astype(np.float64)
+    rec = p.decode(index.codes).astype(np.float64)
+    E = B - rec
+    err2 = np.einsum('ij,ij->i', E, E)
+    mse = float(err2.mean())
+    assert abs(mse - data['main']['seed0']['mse']) < 1e-9          # the same quantizer as part main
+    ebar = E.mean(axis=0)
+    b2 = np.einsum('ij,ij->i', B, B)
+    r2 = np.einsum('ij,ij->i', rec, rec)
+    # per (j, i): number of base sub-vectors encoded by centroid i of block j, and their mean
+    C = p.codebooks.astype(np.float64)
+    shift = np.zeros_like(C)                                         # c_{j,i} - m_S
+    counts = np.zeros(C.shape[:2])
+    for j in range(p.M):
+        sub = B[:, j * p.dsub:(j + 1) * p.dsub]
+        cnt = np.bincount(index.codes[:, j], minlength=p.ks)
+        sums = np.zeros((p.ks, p.dsub))
+        np.add.at(sums, index.codes[:, j], sub)
+        nz = cnt > 0
+        shift[j][nz] = C[j][nz] - sums[nz] / cnt[nz, None]
+        counts[j] = cnt
+    nq = 100
+    rows = dict(adc=[], sdc=[], eq2=[], bound_means=[], bound_any=[], term=[], bias=[], cos2=[])
+    for i in range(nq):
+        q = ds.queries[i].astype(np.float64)
+        d = np.sqrt(np.maximum(b2 - 2.0 * (B @ q) + q @ q, 0))
+        qr = p.decode(p.encode(ds.queries[i][None, :]))[0].astype(np.float64)       # Q(q)
+        eq = q - qr
+        adc2 = np.maximum(r2 - 2.0 * (rec @ q) + q @ q, 0)
+        sdc2 = np.maximum(r2 - 2.0 * (rec @ qr) + qr @ qr, 0)
+        rows['adc'].append(float(((d - np.sqrt(adc2)) ** 2).mean()))
+        rows['sdc'].append(float(((d - np.sqrt(sdc2)) ** 2).mean()))
+        rows['eq2'].append(float(eq @ eq))
+        exact_rhs = float(eq @ eq - 2.0 * eq @ ebar + mse)                       # mean of |e_q - e_n|^2
+        assert rows['sdc'][-1] <= exact_rhs + 1e-9
+        rows['bound_means'].append(float(eq @ eq + mse))
+        rows['bound_any'].append(float((math.sqrt(eq @ eq) + math.sqrt(mse)) ** 2))
+        assert exact_rhs <= rows['bound_any'][-1] + 1e-9
+        # Theorem 3 with centroids that are not the means: mean d^2 - mean d~^2 = MSE + term
+        qs = q.reshape(p.M, 1, p.dsub)
+        term = float(2.0 * np.einsum('ji,jid,jid->', counts, qs - C, shift) / ds.n)
+        bias = float((d ** 2 - adc2).mean())
+        assert abs(bias - (mse + term)) < 1e-9, (bias, mse, term)
+        rows['term'].append(term)
+        rows['bias'].append(bias)
+        u = q[None, :] - rec
+        un = np.sqrt(np.einsum('ij,ij->i', u, u))
+        cos = np.einsum('ij,ij->i', E, u) / (np.sqrt(err2) * un)
+        rows['cos2'].append(float(np.sum(cos ** 2 * err2) / err2.sum()))        # error-weighted mean cos^2
+    main0 = data['main']['seed0']
+    assert abs(float(np.mean(rows['adc'])) - main0['msde_mean']) < 1e-6
+    out = dict(mse=mse, queries=nq, ebar_norm=float(np.linalg.norm(ebar)),
+               adc_mean=float(np.mean(rows['adc'])), sdc_mean=float(np.mean(rows['sdc'])),
+               sdc_max=float(np.max(rows['sdc'])), eq2_mean=float(np.mean(rows['eq2'])),
+               bound_means_mean=float(np.mean(rows['bound_means'])),
+               sdc_over_bound_max=float(np.max(np.array(rows['sdc']) / np.array(rows['bound_means']))),
+               sdc_over_adc=float(np.mean(rows['sdc']) / np.mean(rows['adc'])),
+               term_mean=float(np.mean(rows['term'])), bias_mean=float(np.mean(rows['bias'])),
+               cos2_mean=float(np.mean(rows['cos2'])))
+    # the figure: the query word against a fixed sample of the base, its true ten and the ten best by estimate
+    qi = ds.query_words.index(RUN_QUERY)
+    q = ds.queries[qi].astype(np.float64)
+    d = np.sqrt(np.maximum(b2 - 2.0 * (B @ q) + q @ q, 0))
+    est = np.sqrt(np.maximum(index.estimates(ds.queries[qi], 'adc'), 0))
+    samp = np.sort(np.random.default_rng(20261117).choice(ds.n, 4000, replace=False))
+    truth = [int(v) for v in ds.gt_ids[qi, :10]]
+    top, _ = pq.smallest(est ** 2, index.ids, 10)
+    out['figure'] = dict(
+        word=RUN_QUERY,
+        sample=[[round(float(d[i]), 4), round(float(est[i]), 4)] for i in samp],
+        truth=[[round(float(d[i]), 4), round(float(est[i]), 4)] for i in truth],
+        best=[[round(float(d[i]), 4), round(float(est[i]), 4)] for i in map(int, top)],
+        rms_error=math.sqrt(mse),
+        mean_true2=float((d ** 2).mean()), mean_est2=float((est ** 2).mean()),
+        below_diagonal=float((est < d).mean()),
+        max_abs_diff=float(np.abs(d - est).max()))
+    data['extra'] = out
+    save(data)
+    print('extra:', {k: v for k, v in out.items() if k != 'figure'})
+    print('figure:', {k: v for k, v in out['figure'].items() if k not in ('sample',)})
+
+
 SWEEP = [(5, 256), (10, 256), (20, 256), (20, 16)]
 
 
@@ -585,6 +694,8 @@ def PAGE_CHECKS(chk, data, small):
     chk(math.sqrt(3), '1.732')
     chk(small['msde_adc'], '1.294')
     chk(small['msde_sdc_pairs'], '2.746')
+    chk(small['sdc_query_mean'], '9.58')
+    assert f"{small['sdc_query2_mean']:.2f}" == '1.89'
     chk(small['alloc']['natural'], '7.071')
     chk(small['alloc']['balanced'], '5.657')
     chk(small['alloc']['lower'], '5.657')
@@ -673,7 +784,33 @@ def PAGE_CHECKS_GLOVE(chk, data):
     qmed([Fr(x['sdc10'], 10000) for x in r], '0.165', '0.159', '0.170')
     qmed([Fr(x['sdc100'], 10000) for x in r], '0.454', '0.444', '0.459')
     assert 160 * 100 == 5 * 3200 and 10 * 256 == 2560 and 20 * 16 == 320
+    PAGE_CHECKS_EXTRA(chk, data)
     PAGE_CHECKS_OPQ(chk, data, fmed, qmed)
+
+
+def PAGE_CHECKS_EXTRA(chk, data):
+    x = data['extra']
+    s0 = data['main']['seed0']
+    assert x['queries'] == 100 and abs(x['mse'] - s0['mse']) < 1e-9 and abs(x['adc_mean'] - s0['msde_mean']) < 1e-6
+    assert s0['table_vs_matrix_maxdiff'] < 1e-6 and s0['table_hits_100'] == s0['matrix_hits_100'] == 429
+    chk(x['sdc_mean'], '0.102')
+    chk(x['sdc_max'], '0.149')
+    chk(x['sdc_over_adc'], '6.3')
+    chk(x['bound_means_mean'], '0.745')
+    chk(x['eq2_mean'], '0.414')
+    chk(100 * x['sdc_over_bound_max'], '21')
+    chk(x['cos2_mean'], '0.0075')
+    chk(x['term_mean'], '-0.014')
+    assert abs(x['bias_mean'] - (x['mse'] + x['term_mean'])) < 1e-9
+    f = x['figure']
+    chk(100 * f['below_diagonal'], '98.9')
+    assert sum(e > d for d, e in f['truth']) == 9 and len(f['sample']) == 4000
+    chk(math.sqrt(f['mean_est2']), '1.4')
+    chk(0.331 / (2 * 1.4), '0.12')
+    chk((0.331 / (2 * 1.4)) ** 2, '0.014')
+    chk(0.582 ** 2 + 0.331, '0.670')
+    chk(math.sqrt(0.582 ** 2 + 0.331), '0.818')
+    assert f['max_abs_diff'] < f['rms_error']
 
 
 def PAGE_CHECKS_OPQ(chk, data, fmed, qmed):
@@ -778,8 +915,8 @@ if __name__ == '__main__':
         part = sys.argv[sys.argv.index('--part') + 1]
         OWN = part
         t = time.time()
-        ds = vecdata.dataset() if part == 'main' else vecdata.dataset(n_base=50_000)
-        {'main': part_main, 'sweep': part_sweep, 'opq': part_opq}[part](ds, data)
+        ds = vecdata.dataset() if part in ('main', 'extra') else vecdata.dataset(n_base=50_000)
+        {'main': part_main, 'sweep': part_sweep, 'opq': part_opq, 'extra': part_extra}[part](ds, data)
         data[part]['meta'] = dict(numpy=np.__version__, python=sys.version.split()[0])
         save(data)
         print(f'part {part}: {time.time() - t:.0f} s')
