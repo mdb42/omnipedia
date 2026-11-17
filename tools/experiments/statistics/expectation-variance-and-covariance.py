@@ -179,11 +179,13 @@ page.show('Var(R1 - 2R2 + R3)', q, 2)
 sq = S[0][0] + 4 * S[1][1] + S[2][2]
 cr = 2 * (-2 * S[0][1] + S[0][2] - 2 * S[1][2])
 assert abs(sq + cr - q) < 1e-9 and cr < 0
-page.ctx('P3 second difference', f'= {tex(fmt(sq, 2))} - {tex(fmt(-cr, 2))} = {fmt(q, 2)},$$')
+page.ctx('P3 second difference', f'= {tex(fmt(sq, 3))} - {tex(fmt(-cr, 3))} = {fmt(q, 3)},$$')
+assert abs(float(fmt(sq, 3).replace(',', '')) - float(fmt(-cr, 3).replace(',', '')) - float(fmt(q, 3))) < 1e-9   # the shown subtraction is exact
+page.ctx('P3 second difference, two places', f'To two places the variance is {fmt(q, 2)}.')
 R = [[round(S[i][j], 2) for j in range(3)] for i in range(3)]       # the entries as the page prints them
 page.ctx('P3 second difference from the rounded entries',
-         f'(the rounded entries shown give {fmt(R[0][0] + 4 * R[1][1] + R[2][2], 2)} and '
-         f'{fmt(-2 * (-2 * R[0][1] + R[0][2] - 2 * R[1][2]), 2)})')
+         f'(The rounded entries shown give {fmt(R[0][0] + 4 * R[1][1] + R[2][2], 2)} and '
+         f'{fmt(-2 * (-2 * R[0][1] + R[0][2] - 2 * R[1][2]), 2)}.)')
 eig = np.linalg.eigvalsh(np.array(S))
 assert eig.min() > 0
 print('  eigenvalues of the covariance matrix:', np.round(eig, 3))
@@ -370,5 +372,10 @@ page.ctx('P5 errors', 'the errors are $' + '$, $'.join(dec(v) for v in errs[:3])
 page.ctx('P5 squares', 'Their squares, $' + '$, $'.join(fmt(e * e, 2) for e in errs[:3]) + '$ and $' + fmt(errs[3] ** 2, 2)
          + '$, add to $' + fmt(sum(e * e for e in errs), 1) + '$, a mean of $' + fmt(sum(e * e for e in errs) / 4, 1) + ' = ')
 page.ctx('P5 samples', f'every one of the $4^3 = {count}$ ordered samples')
+terms = [(x - mxp) * e for (x, _), e in zip(pop, errs)]
+sg = lambda v: ('- ' if v < 0 else '+ ') + fmt(abs(v), 1)          # noqa: E731
+page.ctx('P5 covariance of the error with X', r'\tfrac14(' + dec(terms[0]) + ' ' + ' '.join(sg(v) for v in terms[1:]) + ') = 0')
+assert sum(terms) == 0
+page.ctx('number of terms of the mean', f'the sum has {len(set(round(6 * y) for y in sbp))} terms')
 print(f'  P5: mean of the sample covariance over all {count} ordered samples of 3 = {tot / count} = population covariance')
 page.done()

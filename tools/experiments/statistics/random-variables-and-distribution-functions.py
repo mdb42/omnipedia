@@ -312,6 +312,8 @@ u = np.random.default_rng(1).random(200_000)
 kk = np.searchsorted(np.array([float(f) for f in FK]), u, side='left')
 assert np.abs(np.bincount(kk, minlength=4) / len(u) - np.array(cnt) / tot).max() < TOL
 page.ctx('P2 simulation', f'The script does this {len(u):,} times and recovers the four shares to within {TOL}')
+page.ctx('P2 adults', f'for each of {tot:,} adults with three blood pressure readings')
+page.ctx('quartiles as the course page prints them', f'the values {float(Q(Fr(1, 4))):.1f} and {fmt(Q(Fr(3, 4)), 2)} that')
 page.ctx('P2 counts', f'{cnt[0]:,} adults have $K = 0$, {cnt[1]} have $K = 1$, {cnt[2]} have $K = 2$ and {cnt[3]:,} have $K = 3$')
 
 # Problem 3: Cauchy from a uniform; Y = 1/X; W = X^2

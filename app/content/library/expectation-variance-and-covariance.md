@@ -415,9 +415,9 @@ Capping the variable at about a million ($m = 20$) gives a mean of only 21. The 
 
 (c) With coefficients $a = (1, -2, 1)$,
 
-$$a^{\mathsf T}\Sigma\,a = 387.28 + 4(385.21) + 374.94 + 2\big[(1)(-2)(373.17) + (1)(1)(365.34) + (-2)(1)(368.64)\big] = 2{,}303.07 - 2{,}236.58 = 66.50,$$
+$$a^{\mathsf T}\Sigma\,a = 387.28 + 4(385.21) + 374.94 + 2\big[(1)(-2)(373.17) + (1)(1)(365.34) + (-2)(1)(368.64)\big] = 2{,}303.074 - 2{,}236.576 = 66.498,$$
 
-where the two totals and their difference are computed from the unrounded entries (the rounded entries shown give 2,303.06 and 2,236.56).
+where the two totals are computed from the unrounded entries and shown to three places, so that the subtraction can be checked. To two places the variance is 66.50. (The rounded entries shown give 2,303.06 and 2,236.56.)
 
 It could not have been negative because it is the variance of a random variable, $R_1 - 2R_2 + R_3$. The same holds for every coefficient vector, which is the statement that $\Sigma$ is positive semidefinite. The large covariances nearly cancel the variances here, because the second difference removes both the person's level and any steady drift across the readings.
 

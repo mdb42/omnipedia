@@ -133,6 +133,9 @@ mse_step = fmean([(y - gm[grp(x)]) ** 2 for x, y in zip(age, sbp)])
 for g in range(3):
     page.show(f'mean of age group {g}', gm[g], 2)
 page.show('mse of three age groups', mse_step, 2)
+assert [grp(x) for x in (18, 39, 40, 59, 60, 80)] == [0, 0, 1, 1, 2, 2]
+page.ctx('three age groups', f'(18 to 39, 40 to 59, 60 and over; means {fmt(gm[0], 2)}, {fmt(gm[1], 2)} and {fmt(gm[2], 2)}) '
+         f'has mean squared error {fmt(mse_step, 2)}')
 assert within <= mse_step <= var and within <= mse_line <= var
 # orthogonality: E[(Y - m(X)) g(X)] = 0 for g(x) = x and g(x) = x^2
 for gfun in (lambda x: x, lambda x: x * x, lambda x: math.sin(x)):
@@ -330,6 +333,20 @@ page.show('P1 Var(Y) = 1/18', Fr(1, 18), 4)
 page.show('P1 1/24', Fr(1, 24), 4)
 page.show('P1 1/72', Fr(1, 72), 4)
 assert (EX2 / 12) / VY == Fr(3, 4) and (VX / 4) / VY == Fr(1, 4)
+assert EX2 / 12 + VX / 4 == VY and (EX2 / 12, VX / 4, VY) == (Fr(1, 24), Fr(1, 72), Fr(1, 18))
+page.ctx('P1 total variance in fractions', r'= \frac{1}{24} + \frac{1}{72} = \frac{1}{18},$$')
+page.ctx('P1 moments of X', r'$E[X] = \int_0^1 x \cdot 2x\,dx = \tfrac23$ and $E[X^2] = \int_0^1 x^2 \cdot 2x\,dx = \tfrac12$')
+assert (EX, EX2, EXY, COV) == (Fr(2, 3), Fr(1, 2), Fr(1, 4), Fr(1, 36))
+page.ctx('P1 covariance', r'$\operatorname{Cov}(X, Y) = \tfrac14 - \tfrac23 \cdot \tfrac13 = \tfrac{1}{36}$')
+# Problem 2: uniform probability
+pb, e2, vv2 = Fr(1, 2), Fr(1, 3), Fr(1, 3) - Fr(1, 4)
+assert vv2 == Fr(1, 12) and vv2 / (pb * (1 - pb)) == Fr(1, 3) and pb - e2 == Fr(1, 6)
+page.ctx('P2 variance of P', r'so $v = \tfrac13 - \tfrac14 = \tfrac{1}{12}$')
+page.ctx('P2 rho', r'= \tfrac{1}{12}/\tfrac14 = \tfrac13$')
+page.ctx('P2 variance formula', r'= \frac{n}{6} + \frac{n^2}{12} = \frac{n(n + 2)}{12}.$$')
+assert all(Fr(n, 6) + Fr(n * n, 12) == Fr(n * (n + 2), 12) for n in range(1, 60))
+assert Fr(0 + 1 + 4, 3) - 1 == Fr(2, 3) == Fr(2 * 4, 12)
+page.ctx('P2 n = 2', r'$E[X^2] - 1 = \tfrac{0 + 1 + 4}{3} - 1 = \tfrac23$')
 page.ctx('P1 shares in words', 'Three quarters of the variance of $Y$ is within values of $X$ and one quarter between them')
 # Problem 4: random sum, exact
 assert LAM * MEAN == 8 and LAM * (MEAN ** 2) + LAM * MEAN ** 2 == 32
@@ -364,6 +381,10 @@ cond2 = Fr(1, 3) + Fr(2, 3) * Fr(1, 3)            # E[X_1^2 | T = x] / x^2
 condm = Fr(1, 3) + Fr(2, 3) * Fr(1, 2)            # E[X_1 | T = x] / x
 assert (cond2, condm, cond2 - condm ** 2, VT) == (Fr(5, 9), Fr(2, 3), Fr(1, 9), Fr(3, 80))
 assert (Fr(1, 9) * ET2, condm ** 2 * VT) == (Fr(1, 15), Fr(1, 60)) and Fr(1, 15) + Fr(1, 60) == Fr(1, 12)
+page.ctx('maximum example, conditional mean', r'= \frac{(n + 1)\,x}{2n},$$')
+assert all(Fr(1, n) + (1 - Fr(1, n)) / 2 == Fr(n + 1, 2 * n) for n in range(2, 40))
+page.ctx('maximum example, conditional moments', r'$\tfrac13x^2 + \tfrac23\cdot\tfrac13x^2 = \tfrac59x^2$ and the conditional mean $\tfrac23x$')
+page.ctx('maximum example, variance of T', r'$\operatorname{Var}(T) = \tfrac35\theta^2 - \tfrac{9}{16}\theta^2 = \tfrac{3}{80}\theta^2$')
 page.ctx('maximum example, parts', r'$\tfrac19\cdot\tfrac35\theta^2 = \tfrac{1}{15}\theta^2$ and '
          r'$\tfrac49\cdot\tfrac{3}{80}\theta^2 = \tfrac{1}{60}\theta^2$. They add to $\tfrac{1}{12}\theta^2$')
 smp = np.random.default_rng(5).random((1_000_000, 3))
