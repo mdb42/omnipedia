@@ -29,12 +29,12 @@ def explain(index, query, slugs=()):
         total = index._bm25f(terms, doc) + index.title_bonus(terms, doc)
         print(f'\n  {slug} (rank {rank}, score {total:.3f}, title bonus {index.title_bonus(terms, doc):.3f})')
         for t in terms:
-            fp = index.postings.get(t, {}).get(doc)
+            fp = index.fields_of(t, doc)
             if not fp:
                 print(f'    {t:14s} -')
                 continue
             part = index._bm25f([t], doc)
-            fields = ' '.join(f'{f}:{len(p)}' for f, p in fp.items())
+            fields = ' '.join(f'{f}:{S.count(p)}' for f, p in fp.items())
             print(f'    {t:14s} {part:.3f}  ({fields})')
 
 

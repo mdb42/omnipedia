@@ -144,7 +144,9 @@ def search_key(articles):
     h = hashlib.sha256(f'format={FORMAT};'.encode())
     for name in ('search.py', 'porter.py', 'query.py', 'wiki.py', 'render_cache.py'):
         h.update(name.encode() + b'\0' + _normalized(APP_DIR / name) + b'\0')
-    h.update(json.dumps([[a.get(f) for f in SEARCH_FIELDS] for a in articles], ensure_ascii=False).encode('utf-8'))
+    # A page at a time: one JSON string of every page was a passing 100 MB at startup.
+    for a in articles:
+        h.update(json.dumps([a.get(f) for f in SEARCH_FIELDS], ensure_ascii=False).encode('utf-8'))
     return h.hexdigest()
 
 
@@ -176,9 +178,11 @@ def write_pages(wiki, path=CACHE_PATH):
     data = {'format': FORMAT, 'version': renderer_version(), 'media': media_record(),
             'pages': {slug: entry(a, wiki.articles) for slug, a in wiki.articles.items()}}
 
+    # ASCII JSON: load() reads the file as one string, and a single character outside the Basic Multilingual
+    # Plane (an emoji on one page) made that string 4 bytes a character, a passing 280 MB at startup.
     def write(tmp):
         with gzip.open(tmp, 'wt', encoding='utf-8', compresslevel=6) as f:
-            json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
+            json.dump(data, f, ensure_ascii=True, separators=(',', ':'))
     return _write(path, write)
 
 
