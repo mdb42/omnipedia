@@ -48,9 +48,10 @@ links replaced by their text, markup and code removed, mathematics dropped). Pas
 after that (a display equation alone, a figure line) are left out.
 
 The pages are fixed by data/site_snapshot.json (slug -> SHA-256 of the body, taken at the commit named
-there): pages added to the working tree later (this unit's own articles, for one) are ignored, so the
-passage set and every number computed from it stay the same while the library grows. A snapshot page whose
-body has changed since is reported on stderr and used as it now is.
+there): pages added to the working tree later (this unit's own articles, for one) are ignored, and the
+snapshot pages are read as they were at that commit (extracted from git into the cache and checked against
+the recorded hashes), so the passage set and every number computed from it stay the same while the library
+grows and old pages are edited.
 
 Run this file to build or refresh every cache and print the timings:
 
@@ -237,23 +238,71 @@ def _body_sha(body):
     return hashlib.sha256(body.encode('utf-8')).hexdigest()
 
 
+_snapshot_pages = None
+
+
+def _snapshot_dirs():
+    """{section: folder} holding the snapshot pages exactly as they were at SNAPSHOT_COMMIT, extracted from
+    git once into the cache. Later edits to the site (links added to old pages, new pages) therefore never
+    change the passage set or any number computed from it. Each body is checked against site_snapshot.json;
+    git stores text with LF line ends, so a page whose snapshot hash was taken with CRLF is written back so."""
+    import subprocess
+    W = _app('wiki')
+    snap = json.loads(SNAPSHOT.read_text(encoding='utf-8'))
+    pages = snap['pages']
+    commit = snap.get('commit', SNAPSHOT_COMMIT)
+    base = CACHE / f'snapshot-{commit[:12]}'
+    dirs = {section: base / section for section in W.SECTIONS}
+    done = base / 'complete'
+    if not done.exists():
+        for section, directory in W.SECTIONS.items():
+            rel = Path(directory).resolve().relative_to(ROOT.resolve()).as_posix()
+            dirs[section].mkdir(parents=True, exist_ok=True)
+            names = subprocess.run(['git', 'ls-tree', '--name-only', f'{commit}:{rel}'], cwd=ROOT,
+                                   capture_output=True, text=True, check=True).stdout.split()
+            for name in names:
+                slug = name[:-3]
+                if not name.endswith('.md') or slug not in pages:
+                    continue
+                raw = subprocess.run(['git', 'show', f'{commit}:{rel}/{name}'], cwd=ROOT,
+                                     capture_output=True, check=True).stdout.decode('utf-8')
+                lf = raw.replace('\r\n', '\n')
+                for text in (lf, lf.replace('\n', '\r\n')):
+                    if _body_sha(W._parse(text)[1]) == pages[slug]:
+                        (dirs[section] / name).write_bytes(text.encode('utf-8'))
+                        break
+                else:
+                    raise RuntimeError(f'snapshot page {slug} at {commit} does not match site_snapshot.json')
+        found = {p.stem for d in dirs.values() for p in d.glob('*.md')}
+        if set(pages) - found:
+            raise RuntimeError(f'snapshot pages missing at {commit}: {sorted(set(pages) - found)[:5]}')
+        done.write_text(commit, encoding='utf-8')
+    return dirs
+
+
 def site_pages(snapshot=True):
-    """The site's pages (app.wiki.Wiki().all(), rendered fresh), restricted to the snapshot's slugs."""
-    global _pages
-    if _pages is None:
-        W = _app('wiki')
-        _pages = W.Wiki(cache=None).all()
+    """The site's pages (app.wiki.Wiki().all(), rendered fresh). With snapshot=True (the default): the
+    snapshot's pages exactly as they were at the snapshot commit (see _snapshot_dirs), whatever the working
+    tree now holds; with snapshot=False: the working tree's pages."""
+    global _pages, _snapshot_pages
+    W = _app('wiki')
     if not snapshot:
+        if _pages is None:
+            _pages = W.Wiki(cache=None).all()
         return _pages
-    snap = json.loads(SNAPSHOT.read_text(encoding='utf-8'))['pages']
-    pages = [a for a in _pages if a['slug'] in snap]
-    missing = sorted(set(snap) - {a['slug'] for a in pages})
-    changed = sorted(a['slug'] for a in pages if _body_sha(a['body']) != snap[a['slug']])
-    if missing:
-        raise RuntimeError(f'{len(missing)} snapshot pages are missing from the working tree: {missing[:5]}')
-    if changed:
-        _log(f'encode: WARNING {len(changed)} pages changed since the snapshot: {changed[:5]}')
-    return pages
+    if _snapshot_pages is None:
+        saved, dirs = dict(W.SECTIONS), _snapshot_dirs()   # dirs first: _snapshot_dirs reads W.SECTIONS
+        try:
+            W.SECTIONS.clear()
+            W.SECTIONS.update(dirs)
+            _snapshot_pages = W.Wiki(cache=None).all()
+        finally:
+            W.SECTIONS.clear()
+            W.SECTIONS.update(saved)
+        snap = json.loads(SNAPSHOT.read_text(encoding='utf-8'))['pages']
+        assert {a['slug'] for a in _snapshot_pages} == set(snap)
+        assert all(_body_sha(a['body']) == snap[a['slug']] for a in _snapshot_pages)
+    return _snapshot_pages
 
 
 def site_passages():
@@ -267,7 +316,7 @@ def site_passages():
     # current bodies and titles (link text) and the code that cuts and cleans them.
     snap = json.loads(SNAPSHOT.read_text(encoding='utf-8'))['pages']
     h = hashlib.sha256((PASSAGE_VERSION + chunker.CHUNKER_VERSION).encode())
-    for section, directory in sorted(W.SECTIONS.items()):
+    for section, directory in sorted(_snapshot_dirs().items()):
         for path in sorted(Path(directory).glob('*.md')):
             meta, body = W._parse(path.read_text(encoding='utf-8'))
             if path.stem in snap:
