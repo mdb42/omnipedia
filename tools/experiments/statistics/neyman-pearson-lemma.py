@@ -323,7 +323,9 @@ cnt_alt_exact = float(pr.binom_pmf(25, share_above_alt)[c_cnt + 1:].sum() + floa
 print(f'  count test, exact from the population shares: null {cnt_null_exact:.4f} alternative {cnt_alt_exact:.4f}')
 
 # ---- checks against the page ---------------------------------------------------------------------------
-# opening and the z test
+# opening and the z test. sigma is the standard deviation (divisor N) of the adults aged 60 and over, not of all adults
+chk(float(sbp.std()), '20.12'); chk(len(sbp), '5,247'); chk(len(old), '1,923'); chk(sim['z0'][0], '0.0550')
+assert abs(sigma - 21.0240) < 5e-5 and abs(float(sbp.std()) - 20.1247) < 5e-5
 chk(mu1, '136.85'); chk(delta, '10.49'); chk(mu0, '126.36'); chk(sigma, '21.02')
 chk(pow_one, '0.8022'); chk(pow_two, '0.7035'); chk(pow_cnt, '0.6204'); chk(pow_16, '0.6371')
 chk(Fr(sum(f0c[18:])), '0.0216'); chk(Fr(sum(f0c[17:])), '0.0539'); chk(Fr(f0c[17]), '0.0322'); chk(g_cnt, '0.8797')

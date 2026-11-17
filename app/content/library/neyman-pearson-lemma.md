@@ -5,7 +5,7 @@ tags: statistics, hypothesis testing, Neyman-Pearson lemma, likelihood ratio, mo
 topic: likelihood-and-estimation
 ---
 
-Adults aged 60 and over in the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 have a mean systolic blood pressure of 136.85 mm Hg (National Center for Health Statistics, 2020). That is 10.49 above the 126.36 of all adults. [[type-i-and-type-ii-errors|Type I and Type II Errors]] tests the false null hypothesis that their mean is 126.36 with samples of 25, treating their standard deviation, 21.02 mm Hg, as known. At a Type I error rate of 0.05, three tests of that hypothesis detect the difference with different probabilities under the normal model. A test that rejects when the sample mean is high has power 0.8022. The two-sided $z$ test has 0.7035. A test that counts how many of the 25 readings lie above 126.36 has 0.6204. Is there a fourth test, of the same size, that does better than 0.8022?
+Adults aged 60 and over in the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 have a mean systolic blood pressure of 136.85 mm Hg (National Center for Health Statistics, 2020). That is 10.49 above the 126.36 of all adults. [[type-i-and-type-ii-errors|Type I and Type II Errors]] tests the false null hypothesis that their mean is 126.36 with samples of 25, treating their standard deviation, 21.02 mm Hg, as known. That 21.02 is the standard deviation of the 1,923 older adults themselves; all 5,247 adults have 20.12. At a Type I error rate of 0.05, three tests of that hypothesis detect the difference with different probabilities under the normal model. A test that rejects when the sample mean is high has power 0.8022. The two-sided $z$ test has 0.7035. A test that counts how many of the 25 readings lie above 126.36 has 0.6204. Is there a fourth test, of the same size, that does better than 0.8022?
 
 There is not, and the reason is a theorem. A test of one fully specified hypothesis against another is **most powerful** at level $\alpha$ if no other test with Type I error rate at most $\alpha$ has a smaller Type II error rate. The **Neyman–Pearson lemma** says what such a test looks like: it rejects when the likelihood of the data under the alternative, divided by the likelihood under the null hypothesis, is large. For the blood pressures that ratio is large exactly when the sample mean is large, so the first test is the most powerful one.
 
@@ -151,7 +151,13 @@ $$z \ge z_{1-\alpha}, \qquad \text{that is,} \qquad \bar{x} \ge \mu_0 + z_{1-\al
 
 is most powerful at level $\alpha$. Its power is $\Phi(\lambda - z_{1-\alpha})$, the formula derived in [[power-and-sample-size-for-a-mean|Power and Sample Size for a Test of a Mean]]. The lemma adds that no test of level $\alpha$ exceeds it.
 
-For the older adults, $\mu_0 = 126.36$, $\mu_1 = 136.85$, $\sigma = 21.02$ and $n = 25$. The standard error is 4.2048 and $\lambda = 2.4944$. The log of the ratio is $0.5932\,(\bar{x} - 126.36) - 3.1109$. At $\alpha = 0.05$ the test rejects when $\bar{x} \ge 126.36 + 1.6449 \times 4.2048 = 133.28$, the point where the ratio reaches $k = e^{0.9919} = 2.6965$. A sample is rejected when it is at least 2.6965 times as probable under a mean of 136.85 as under a mean of 126.36. The power is $\Phi(2.4944 - 1.6449) = 0.8022$.
+For the older adults the three numbers come from two groups, and it matters which is which.
+
+- $\mu_0 = 126.36$ is the mean of all 5,247 adults, the value the null hypothesis claims for the older adults.
+- $\mu_1 = 136.85$ is the mean of the 1,923 adults aged 60 and over.
+- $\sigma = 21.02$ is the standard deviation of those 1,923 older adults (computed with divisor $N$). It is not the standard deviation of all adults, which is 20.12. The model assumes the older adults' readings have this spread under either hypothesis, since the hypotheses differ only in the mean.
+
+The sample size is $n = 25$. The standard error is 4.2048 and $\lambda = 2.4944$. The log of the ratio is $0.5932\,(\bar{x} - 126.36) - 3.1109$. At $\alpha = 0.05$ the test rejects when $\bar{x} \ge 126.36 + 1.6449 \times 4.2048 = 133.28$, the point where the ratio reaches $k = e^{0.9919} = 2.6965$. A sample is rejected when it is at least 2.6965 times as probable under a mean of 136.85 as under a mean of 126.36. The power is $\Phi(2.4944 - 1.6449) = 0.8022$.
 
 The lemma now explains the opening paragraph. Each of these tests has size 0.05 under the normal model:
 
@@ -235,7 +241,7 @@ Here is the plan of the proof. For any two parameter values, the test $\psi$ has
 
 *Step 4: no level-$\alpha$ test has more power at any alternative.* Let $\psi'$ be any test of level $\alpha$ for $H_0\colon \theta \le \theta_0$, and let $\theta_1 > \theta_0$. In particular $\pi_{\psi'}(\theta_0) \le \alpha = \pi_\psi(\theta_0)$. By step 1 with $\theta' = \theta_0$ and $\theta'' = \theta_1$, $\pi_{\psi'}(\theta_1) \le \pi_\psi(\theta_1)$. Since $\theta_1 > \theta_0$ was arbitrary, $\psi$ is uniformly most powerful. $\square$
 
-The condition that $c$ be a value of $T$ loses nothing in the examples. A binomial or Poisson count takes whole values, and a test with a cut-off between two of them is the test with $c$ at the lower one and $\gamma = 0$. For a normal mean every real $c$ is a value of $\bar{x}$. A cut-off and a $\gamma$ giving any chosen size $\alpha$ at $\theta_0$ exist by the construction in part 1 of the lemma, applied to $T$ in place of the ratio.
+The condition that $c$ be a value of $T$ loses nothing in the examples. A binomial or Poisson count takes whole values, and a test with a cut-off between two of them is the test with $c$ at the lower one and $\gamma = 0$. For a normal mean every real $c$ is a value of $\bar{x}$. A cut-off and a $\gamma$ giving any chosen size $\alpha$ at $\theta_0$ exist in these examples by the argument of part 1 of the lemma, with one change: $T$ may be negative, so the infimum is taken over all real numbers, $c = \inf\{t : P_{\theta_0}(T > t) \le \alpha\}$. The set is not empty and is bounded below, because $P_{\theta_0}(T > t)$ tends to 0 as $t \to \infty$ and to 1 as $t \to -\infty$. Continuity from the right gives $P_{\theta_0}(T > c) \le \alpha$. Every $t < c$ has $P_{\theta_0}(T > t) > \alpha$, so the limit from the left gives $P_{\theta_0}(T \ge c) \ge \alpha$. If $P_{\theta_0}(T = c) > 0$, take $\gamma = [\alpha - P_{\theta_0}(T > c)]/P_{\theta_0}(T = c)$, which lies between 0 and 1; otherwise the size is already $\alpha$ and $\gamma = 0$. For a count, $P_{\theta_0}(T > t)$ changes only at whole numbers, so $c$ is a whole number, a value of $T$.
 
 **The mirror image.** For $H_0\colon \theta \ge \theta_0$ against $H_1\colon \theta < \theta_0$, apply the theorem to the same family indexed by $\eta = -\theta$ with the statistic $-T$. For $\eta' < \eta''$, that is, $-\eta'' < -\eta'$, the ratio of the density at $\eta''$ to the density at $\eta'$ is $1/g_{-\eta'', -\eta'}(T(\mathbf{x}))$. This is a nondecreasing function of $-T(\mathbf{x})$, because $g$ is positive and nondecreasing in $T$. So the family has a monotone likelihood ratio in $-T$, and the theorem gives: the test that rejects when $T < c$, and with probability $\gamma$ when $T = c$, has a nonincreasing power function in $\theta$ and is UMP for $H_0\colon \theta \ge \theta_0$ against $H_1\colon \theta < \theta_0$ at level $\pi_\psi(\theta_0)$.
 
@@ -245,9 +251,9 @@ Back to the 60 young men. The test that rejects when $X \ge 20$, and with probab
 |---|---|---|---|---|---|---|---|---|
 | $\pi_\psi(p)$ | 0.0006 | 0.0170 | 0.0500 | 0.1235 | 0.3895 | 0.5049 | 0.7058 | 0.9080 |
 
-The script checks that the function is increasing at 999 values of $p$ between 0.001 and 0.999. In the same way, the one-sided $z$ test is UMP for $H_0\colon \mu \le \mu_0$ against $H_1\colon \mu > \mu_0$ when $\sigma$ is known, the statement made without proof in [[type-i-and-type-ii-errors|Type I and Type II Errors]].
+The script checks that the function is increasing at 999 values of $p$ between 0.001 and 0.999. By the same theorem, applied to the normal family with $T = \bar{x}$, the one-sided $z$ test is UMP for $H_0\colon \mu \le \mu_0$ against $H_1\colon \mu > \mu_0$ when $\sigma$ is known, the statement made without proof in [[type-i-and-type-ii-errors|Type I and Type II Errors]].
 
-The theory of families with a monotone likelihood ratio was developed by Karlin and Rubin (1956). Their paper takes the normal, binomial and Poisson families as examples and treats the one-sided testing problem as one of a wider class of decision problems. Lehmann and Romano (2005, Chapter 3, "Uniformly Most Powerful Tests") give the textbook treatment. The proof above assumes a common support $S$. Families whose support moves with the parameter, such as the uniform distribution on $(0, \theta)$, are covered by the general theory and not by this page.
+The theory of families with a monotone likelihood ratio was developed by Karlin and Rubin (1956). Their paper takes the normal, binomial and Poisson families as examples and treats the one-sided testing problem as one of a wider class of decision problems. Lehmann and Romano (2005, Chapter 3, "Uniformly Most Powerful Tests") give the textbook treatment. The proof above assumes a common support $S$. Families whose support moves with the parameter, such as the uniform distribution on $(0, \theta)$, are not covered by it.
 
 ## Why no uniformly most powerful two-sided test exists
 
@@ -293,7 +299,7 @@ For the older adults the three natural tests at $\alpha = 0.05$ compare as follo
 | 126.36 ($\mu_0$) | 0.0500 | 0.0500 | 0.0500 |
 | 136.85 ($\mu_0 + 10.49$) | 0.8022 | 0.00002 | 0.7035 |
 
-{{figure: three-power-curves.svg | Power functions of three z tests of a mean of 126.36 mm Hg at level 0.05, for samples of 25 with standard deviation 21.02. Notice that each one-sided test is the highest curve on its own side of the null value and falls below 0.05 on the other side, and that the two-sided test (solid) is never the highest curve but never falls below 0.05. No single curve is on top everywhere, which is what a uniformly most powerful test would need.}}
+{{figure: three-power-curves.svg | Power functions of three z tests of a mean of 126.36 mm Hg at level 0.05, for samples of 25 with the older adults' standard deviation, 21.02. Notice that each one-sided test is the highest curve on its own side of the null value and falls below 0.05 on the other side, and that the two-sided test (solid) is never the highest curve but never falls below 0.05. No single curve is on top everywhere, which is what a uniformly most powerful test would need.}}
 
 Each one-sided test is best on its side and worse than guessing on the other. The two-sided test is second on both sides. It has a different virtue. A test is **unbiased** if its power is at least $\alpha$ at every alternative, so that it is never more likely to reject a true null hypothesis than a false one. The one-sided tests are biased as tests of $\mu \ne \mu_0$. The two-sided $z$ test is unbiased: its power is $\Phi(\lambda - z_{1-\alpha/2}) + \Phi(-\lambda - z_{1-\alpha/2})$ with $\lambda = \lambda_\mu$, and the derivative of this with respect to $\lambda$ is $\phi(\lambda - z_{1-\alpha/2}) - \phi(\lambda + z_{1-\alpha/2})$, where $\phi$ is the standard normal density. For $\lambda > 0$ the point $\lambda - z_{1-\alpha/2}$ is closer to zero than $\lambda + z_{1-\alpha/2}$, so the derivative is positive and the power increases. Replacing $\lambda$ by $-\lambda$ exchanges the two terms of the power and leaves their sum unchanged, so the power at $-\lambda$ equals the power at $\lambda$. The power is therefore smallest at $\lambda = 0$, where it is $\alpha$.
 
@@ -326,7 +332,7 @@ The script drew samples of 25, with replacement, from two populations: the 1,923
 | $z$ test | 0.0550 (0.0529 to 0.0560) | 0.8008 (0.7982 to 0.8033) | 0.05 and 0.8022 |
 | Count test | 0.0131 (0.0123 to 0.0139) | 0.5000 (0.4976 to 0.5020) | 0.05 and 0.6204 |
 
-In this experiment the $z$ test kept nearly the size and power the normal model gives it. The sample mean of 25 readings is close to normal even though single readings are not, by the [[central-limit-theorem|central limit theorem]]; the skewness left the size a little above 0.05. The count test moved much more. Its size and power depend on the share of the population above 126.36, which the normal model puts at 0.5 under the null hypothesis and 0.6911 under the alternative. In the skewed populations the shares are 0.4415 and 0.6625, because the mean of a right-skewed distribution lies above its median. With those shares the binomial distribution gives the count test a size of 0.0128 and a power of 0.4999, in agreement with the simulation. The count test is in effect a test about the median, and the null population's median is below 126.36.
+In this experiment the $z$ test kept nearly the size and power the normal model gives it. The sample mean of 25 readings is close to normal even though single readings are not, as the [[central-limit-theorem|central limit theorem]] leads one to expect. The theorem is a statement about a limit and does not say that 25 readings are enough; the observed size, 0.0550, is the evidence that they nearly are here, with the skewness leaving the size a little above 0.05. The count test moved much more. Its size and power depend on the share of the population above 126.36, which the normal model puts at 0.5 under the null hypothesis and 0.6911 under the alternative. In the skewed populations the shares are 0.4415 and 0.6625, because the mean of a right-skewed distribution lies above its median. With those shares the binomial distribution gives the count test a size of 0.0128 and a power of 0.4999, in agreement with the simulation. The count test is in effect a test about the median, and the null population's median is below 126.36.
 
 The ranking of the two tests is the same in the model and in the populations, but the lemma did not guarantee that. Its guarantee is exact for the distributions $f_0$ and $f_1$ that were written down, and for data from other distributions it is only as good as the model.
 
@@ -348,7 +354,9 @@ The ranking of the two tests is the same in the model and in the populations, bu
 - the factorization theorem ([[sufficient-statistics|Sufficient Statistics]]);
 - the power formulas of the $z$ test ([[power-and-sample-size-for-a-mean|Power and Sample Size for a Test of a Mean]]).
 
-*Cited, not proved:* that the two-sided $z$ test is uniformly most powerful among unbiased tests, and the theory for families whose support depends on the parameter.
+*Cited, not proved:* that the two-sided $z$ test is uniformly most powerful among unbiased tests.
+
+*Not covered:* families whose support depends on the parameter.
 
 *Computed exactly by the script:* every binomial, Poisson and normal probability on the page; the size and power of all 2,048 nonrandomized tests for 10 men.
 
@@ -396,7 +404,7 @@ So the test rejects when $T \ge 19$ and, when $T = 18$, with probability $\gamma
 
 The Guard corps' own rate was $16/20 = 0.8$. Twenty years of one corps would detect a rate of 0.8 against 0.61 only 28% of the time, so failing to reject says little. The power rises with $\lambda$, as statement 1 of the theorem requires.
 
-**Problem 3 (the price of a two-sided test).** *For the older adults ($\mu_0 = 126.36$, $\sigma = 21.02$, true mean 136.85, $\alpha = 0.05$), the upper-tailed $z$ test with 25 observations has power 0.8022. (a) What does each of the three $z$ tests achieve if the true mean is instead 10.49 below $\mu_0$? (b) How many observations does the two-sided test need to reach a power of 0.8022 against 136.85?*
+**Problem 3 (the price of a two-sided test).** *For the older adults (null mean $\mu_0 = 126.36$, the mean of all adults; their own standard deviation $\sigma = 21.02$; true mean 136.85; $\alpha = 0.05$), the upper-tailed $z$ test with 25 observations has power 0.8022. (a) What does each of the three $z$ tests achieve if the true mean is instead 10.49 below $\mu_0$? (b) How many observations does the two-sided test need to reach a power of 0.8022 against 136.85?*
 
 *Solution.* (a) At a mean of 115.87, $\lambda = -2.4944$. The upper-tailed test has power $\Phi(-2.4944 - 1.6449) = \Phi(-4.139) = 0.00002$. The lower-tailed test has $\Phi(2.4944 - 1.6449) = 0.8022$. The two-sided test has $\Phi(-2.4944 - 1.9600) + \Phi(2.4944 - 1.9600) = \Phi(-4.454) + \Phi(0.534) = 0.7035$, of which the first term is less than 0.00001. These are the first row of the table in the section on two-sided tests. The upper-tailed test, which is most powerful above $\mu_0$, is almost certain to miss a difference of the same size below it.
 
@@ -456,7 +464,7 @@ print(alt.sf(c) + gamma * alt.pmf(c))               # power: about 0.5049
 
 ## References
 
-- Karlin, S., and Rubin, H. (1956). The theory of decision procedures for distributions with monotone likelihood ratio. *The Annals of Mathematical Statistics*, 27(2), 272–299.
+- Karlin, S., and Rubin, H. (1956). The theory of decision procedures for distributions with monotone likelihood ratio. *The Annals of Mathematical Statistics*, 27(2), 272–299. https://doi.org/10.1214/aoms/1177728259
 - Lehmann, E. L., and Romano, J. P. (2005). *Testing Statistical Hypotheses* (3rd ed.). Springer. Chapter 3, "Uniformly Most Powerful Tests", and Chapter 4, "Unbiasedness: Theory and First Applications".
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: DEMO_J, BPX_J and BPQ_J data files and documentation. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
-- Neyman, J., and Pearson, E. S. (1933). On the problem of the most efficient tests of statistical hypotheses. *Philosophical Transactions of the Royal Society of London, Series A*, 231, 289–337.
+- Neyman, J., and Pearson, E. S. (1933). On the problem of the most efficient tests of statistical hypotheses. *Philosophical Transactions of the Royal Society of London, Series A*, 231, 289–337. https://doi.org/10.1098/rsta.1933.0009
