@@ -1,4 +1,5 @@
-"""Figures for the hierarchical-clustering article (/wiki/hierarchical-clustering).
+"""Figures for the hierarchical-clustering article (/wiki/hierarchical-clustering) and, for the inversion
+figure, the hac-linkage-properties article that was split out of it (/wiki/hac-linkage-properties).
 
 Run with the system python:  python tools/figures/hierarchical-clustering.py [png_dir]
 The six-point example matches tools/experiments/clustering/hac_toy.py; merge heights come
@@ -20,11 +21,11 @@ POS = np.array([0.0, 1.0, 2.5, 4.5, 5.7, 9.5])
 MARKERS = ['o', 's', '^', 'D']
 
 
-def finish(fig, name):
+def finish(fig, name, slug=SLUG):
     if PNG:
         PNG.mkdir(parents=True, exist_ok=True)
         fig.savefig(PNG / name.replace('.svg', '.png'), dpi=110, facecolor=C.bg, bbox_inches='tight')
-    save(fig, SLUG, name)
+    save(fig, slug, name)
 
 
 def draw_dendro(ax, L, title, cut=None, labels=NAMES, ymax=None):
@@ -128,4 +129,4 @@ ax2.set_ylim(0, 4.6)
 ax2.set_ylabel('Merge distance')
 ax2.grid(axis='x', visible=False)
 fig.subplots_adjust(wspace=0.25)
-finish(fig, 'inversion.svg')
+finish(fig, 'inversion.svg', slug='hac-linkage-properties')   # the inversion section moved to that article (Nov 2026)

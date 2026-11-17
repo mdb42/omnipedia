@@ -35,7 +35,8 @@ Here is the route. First we test the cluster hypothesis on the relevance judgmen
 ### Judging and comparing
 
 - [[clustering-evaluation|Evaluating clusterings]]: with no right answer, a clustering is graded against classes chosen by people, and each measure rewards something different. Internal and external criteria, the silhouette, purity, normalized mutual information, the V-measure, the Rand index, the adjusted Rand index, adjusted mutual information and the F measure, computed step by step on the textbook's example, and what each makes of degenerate and random clusterings.
-- [[hierarchical-clustering|Hierarchical clustering]]: a tree of clusters in place of a fixed number, built by repeatedly merging the two closest clusters. Agglomerative clustering traced by hand under single, complete, average, and centroid linkage, dendrograms, monotonicity proved, chaining and inversions, single linkage as a minimum spanning tree, the priority-queue algorithm, divisive clustering, and a comparison with k-means.
+- [[hierarchical-clustering|Hierarchical clustering]]: a tree of clusters in place of a fixed number, built by repeatedly merging the two closest clusters. Agglomerative clustering traced by hand under single, complete, average, and centroid linkage, dendrograms and where to cut them, chaining and outliers, divisive clustering, and a comparison with k-means on 30 samples of Reuters stories.
+- [[hac-linkage-properties|Linkage properties of agglomerative clustering]]: the behavior of a hierarchical clustering follows from how its linkage updates distances after a merge. The update rules, the proof that merge heights never decrease, the group-average vector-sum formula, centroid inversions, single linkage as a minimum spanning tree, the priority-queue algorithm and best-merge persistence.
 
 ### A project
 
