@@ -164,8 +164,9 @@ def check_convergence(points, alpha):
 
 for alpha in (1, 1.5, 2):
     longest, deg, stalled = check_convergence(PTS, alpha)
-    print(f'twelve points, alpha = {alpha}: {144 - stalled} of 144 greedy walks reach their target; longest walk '
-          f'{longest} steps; mean out-degree {deg:.2f}')
+    print(f'twelve points, alpha = {alpha}: {132 - stalled} of the 132 greedy walks between distinct points reach '
+          f'their target; longest walk {longest} steps; mean out-degree {deg:.2f}')
+    shown(f'{132 - stalled} of the 132' if stalled else 'all 132')
     shown(f'{deg:.2f}')
 rng = np.random.default_rng(3)
 R300 = rng.integers(0, 1000, size=(300, 8)).tolist()
@@ -186,10 +187,12 @@ print('\n== 2. Disk arithmetic ==')
 N, DIM, R = 399000, 100, 32
 record = DIM * 4 + 4 + R * 4
 per_sector = 4096 // record
+# megabytes rounded half-up from exact arithmetic: 399,000 x 25 bytes is exactly 9.975 MB
+MB_FILE, MB_CODES, MB_VEC = (half_up(Fr(b, 10 ** 6), places) for b, places in ((N * record, 1), (N * 25, 2), (N * DIM * 4, 1)))
 print(f'record: {DIM * 4} + 4 + {R * 4} = {record} bytes; {per_sector} whole records per 4,096-byte sector; file '
-      f'{N * record:,} bytes ({N * record / 1e6:.1f} MB); 25-byte codes in memory {N * 25 / 1e6:.2f} MB; '
-      f'full vectors {N * DIM * 4 / 1e6:.1f} MB')
-shown(f'= {record}$ bytes', f'{N * record / 1e6:.1f} MB', f'{N * 25 / 1e6:.2f} MB')
+      f'{N * record:,} bytes ({MB_FILE} MB); 25-byte codes in memory {MB_CODES} MB; full vectors {MB_VEC} MB')
+assert MB_CODES == '9.98'
+shown(f'= {record}$ bytes', f'{MB_FILE} MB', f'{MB_CODES} MB', f'{MB_VEC} MB')
 assert per_sector == 7
 # the paper's billion-point case: 32 bytes per point of product-quantization codes
 print(f'10^9 points: 128-byte vectors {1e9 * 128 / 1e9:.0f} GB; 32-byte codes {1e9 * 32 / 1e9:.0f} GB')
@@ -324,7 +327,7 @@ if FULL:
                      fmed([v / 5000 for v in col('quantization', name, 'parallel')], 4),
                      fmed([v / 5000 for v in col('quantization', name, 'orthogonal')], 4),
                      fmed(col('quantization', name, 'codeword_norm_mean'), 3)])
-    table(['Codebook', 'Parallel residual, mean square', 'Orthogonal residual, mean square', 'Mean length of a codeword'], rows)
+    table(['Codebook', 'Parallel residual, mean square', 'Orthogonal residual, mean square', "Mean length of a vector's codeword"], rows)
     rows = []
     for label, name in (('k-means', 'kmeans'), ('Anisotropic, $\\eta = 4.125$', 'anisotropic')):
         rows.append([label,
@@ -346,18 +349,26 @@ if FULL:
           f'recall in {wins_rec} of 30')
     shown(f'in {wins} of the 30', f'in {wins_real} of the 30', f'in {wins_rec} of the 30')
     lf, ll = col('quantization', 'aniso_loss_first'), col('quantization', 'aniso_loss_last')
-    print(f'anisotropic loss, per vector: {fmed([v / 5000 for v in lf], 4)} for the k-means codebook, '
+    trained = [(fr.ETA * a + b) / 5000 for a, b in zip(col('quantization', 'kmeans', 'parallel'),
+                                                       col('quantization', 'kmeans', 'orthogonal'))]
+    print(f'anisotropic loss, per vector: {fmed(trained, 4)} for the k-means codebook as trained, '
+          f'{fmed([v / 5000 for v in lf], 4)} once its vectors are reassigned under the anisotropic loss, '
           f'{fmed([v / 5000 for v in ll], 4)} after the anisotropic iterations')
-    shown(fmed([v / 5000 for v in lf], 4), fmed([v / 5000 for v in ll], 4))
+    shown(fmed(trained, 4), fmed([v / 5000 for v in lf], 4), fmed([v / 5000 for v in ll], 4))
     # Problem 4: the selectivity at which the scan and during-a cost the same, from the model cost = c / s
     ca = quartiles([Fr(v, NQ) for v in col('filters', 'random|0.1', 'during-a', 'dist_comps')])[1]
-    c = float(ca) * 0.1
+    c_exact = ca / 10                                  # the median cost at s = 0.1 times 0.1, exactly
+    assert ca == Fr(119851, 100) and c_exact == Fr(119851, 1000)
+    c = float(c_exact)
     s5, s399 = math.sqrt(c / 5000), math.sqrt(c / 399000)
-    print(f'Problem 4: during-a at s = 0.1 costs {half_up(ca, 0)}; c = {c:.0f}; s* = sqrt(c / N): {s5:.3f} for N = 5,000 '
-          f'({5000 * s5:.0f} passing), {s399:.4f} for N = 399,000 ({399000 * s399:,.0f} passing)')
-    shown(f'c = {c:.0f}$', f'{s5:.3f}', f'{s399:.4f}', f'{5000 * s5:.0f}', f'{399000 * s399:,.0f}')
+    print(f'Problem 4: during-a at s = 0.1 costs {half_up(ca, 2)} (median; {half_up(ca, 0)} in the table); c = '
+          f'{half_up(c_exact, 3)}; s* = sqrt(c / N): {s5:.3f} for N = 5,000 ({5000 * s5:.0f} passing), {s399:.4f} for '
+          f'N = 399,000 ({399000 * s399:,.0f} passing)')
+    assert abs(5000 * s5 - 774.1) < 0.05 and abs(399000 * s399 - 6915.2) < 0.05      # not near a half
+    shown(f'c = {half_up(c_exact, 3)}$', half_up(ca, 2), f'{s5:.3f}', f'{s399:.4f}', f'{5000 * s5:.0f}', f'{399000 * s399:,.0f}',
+          half_up(c_exact * 100, 0))
     for sv in (0.5, 0.2, 0.05, 0.02, 0.01):
-        print(f'   s = {sv}: model c/s = {c / sv:.0f}; measured',
+        print(f'   s = {sv}: model c/s = {half_up(c_exact / Fr(str(sv)), 0)}; measured',
               med(col('filters', f'random|{sv}', 'during-a', 'dist_comps'), 0, NQ))
     # deletes as a filter: half the vectors deleted
     print('lazy deletion of half the vectors = during-a, random, s = 0.5: recall',

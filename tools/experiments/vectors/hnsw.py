@@ -34,7 +34,8 @@ Readings of the paper where the listing leaves a choice (also stated in the arti
     neighbors nearest first; with extendCandidates the base element is not added to its own candidates.
   * K-NN-SEARCH is run with ef >= K (ef is raised to K if smaller), since SEARCH-LAYER returns at
     most ef elements.
-  * M_max defaults to M, M_max0 to 2M and mL to 1/ln(M), the paper's suggested values (section 4.1).
+  * M_max0 defaults to 2M and mL to 1/ln(M), the paper's suggested values (section 4.1). M_max defaults
+    to M, which is this module's choice: the paper gives no value for it.
 
 Needs only NumPy; runs under the system Python and the repository environment alike.
 """

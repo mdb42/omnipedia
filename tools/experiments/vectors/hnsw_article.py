@@ -228,6 +228,25 @@ for ef, want in ((1, 7), (2, 7), (3, 10)):
     if ef == 3:
         shown(f'{int(fast.dist_comps[0])} distance computations')
 
+# routes from element 7 to element 10 in layer 0 (review finding: there are two, not one)
+def simple_paths(layer, a, b, max_len):
+    out, stack = [], [[a]]
+    while stack:
+        path = stack.pop()
+        if path[-1] == b:
+            out.append(path)
+        elif len(path) <= max_len:
+            stack.extend(path + [n] for n in layer[path[-1]] if n not in path)
+    return sorted(out)
+
+
+routes = simple_paths(after[0], 7, 10, 3)
+print('layer 0, routes of at most three links from 7 to 10:', routes)
+assert routes == [[7, 3, 1, 10], [7, 5, 4, 10]]                # no shorter route, and exactly these two
+assert after[0][7] == [3, 5] and d2(QUERY, PTS[3]) == 82 and d2(QUERY, PTS[5]) == 58 > d2(QUERY, PTS[7]) == 41
+assert d2(QUERY, PTS[4]) == 68 > 58 and d2(QUERY, PTS[1]) == 50      # with ef = 2: 4 rejected, 3 stops the search
+shown('7, 3, 1, 10', '7, 5, 4, 10')
+
 EXAMPLE = {'points': PTS, 'levels': LEVELS, 'query': list(QUERY), 'ep': 4,
            'layers': [{str(a): nb for a, nb in layer.items()} for layer in after],
            'path_ef1': [4, 5, 7], 'path_ef3': [4, 5, 7, 5, 4, 10]}
@@ -283,15 +302,16 @@ for name, ix in indexes.items():
         ids = ix.search(tq, 3, ef=ef)
         tests['cases'][f'{name}|{ef}'] = {'ids': ids.tolist(), 'dist': ix.dist_comps.tolist(), 'hops': ix.hops.tolist()}
     dd = ((arr[None, :, :] - tq[:, None, :].astype(np.float64)) ** 2).sum(axis=2)
-    true1 = np.array([np.lexsort((np.arange(48), row))[0] for row in dd])
-    wrong1[name] = {ef: int((ix.search(tq, 1, ef=ef)[:, 0] != true1).sum()) for ef in (1, 3, 8)}
+    nearest = dd.min(axis=1)                    # a returned point at the nearest distance is a hit (ties exist)
+    wrong1[name] = {ef: int((dd[np.arange(len(tq)), ix.search(tq, 1, ef=ef)[:, 0]] > nearest).sum())
+                    for ef in (1, 3, 8)}
 tests['missed_ef1'] = wrong1['heuristic'][1] + wrong1['simple'][1]
 (DATA / 'hnsw-demo-tests.json').write_text(json.dumps(tests, separators=(',', ':'), sort_keys=True) + '\n',
                                            encoding='utf-8', newline='\n')
 print(f'demo: 48 points, levels {sorted(levels, reverse=True)[:8]}..., example query {example_q}; of 400 random '
       f'queries the nearest neighbor is missed by: {wrong1}')
-assert wrong1 == {'heuristic': {1: 20, 3: 1, 8: 0}, 'simple': {1: 25, 3: 0, 8: 0}}
-shown('misses it 20 times', '25 times', 'misses once and never')
+assert wrong1 == {'heuristic': {1: 19, 3: 1, 8: 0}, 'simple': {1: 23, 3: 0, 8: 0}}
+shown('misses it 19 times', '23 times', 'misses once and never')
 print('run: node tools/experiments/vectors/hnsw_demo_test.js')
 
 # ==== 3b. The running example on GloVe, and the propositions checked ================================
@@ -422,6 +442,10 @@ if full('base'):
             half_up(quartiles(col('base', 'searches', ef, 'dist_comps'))[1] / NQ / 5000 * 100, 1) + '%',
             med(col('base', 'searches', ef, 'hops'), 0, NQ),
             med(col('base', 'searches', ef, 'top1'), 1, NQ / 100) + '%'] for ef in hnsw_runs.EFS])
+    d10 = quartiles(col('base', 'searches', 10, 'dist_comps'))[1]
+    d200 = quartiles(col('base', 'searches', 200, 'dist_comps'))[1]
+    print(f'efSearch 10 to 200 (20 times the list): {half_up(d200 / d10, 1)} times the distance computations')
+    shown(f'{half_up(d200 / d10, 1)} times the distance computations')
     # per-query spread at efSearch 50, seed 0
     h = RUNS['base']['0']['searches']['50']['hits_histogram']
     print('seed 0, efSearch 50: queries by number of true neighbors found (0..10):', h)
@@ -455,6 +479,75 @@ for name in ('m4', 'm8', 'base', 'm32', 'efc25', 'efc50', 'simple', 'flat', 'shu
 if rows:
     table(['Index', 'Links per element, layer 0', 'Largest list', 'Top layer', 'Build: distance computations per element',
            'Link slots, bytes per element', 'Unreachable elements'], rows)
+
+# Comparisons at equal cost. The base index's recall at a given number of distance computations is read
+# off its curve of medians by linear interpolation between the two neighboring efSearch points.
+def curve(name):
+    return [(quartiles([Fr(v, NQ) for v in col(name, 'searches', ef, 'dist_comps')])[1],
+             quartiles([Fr(v, NQ * 10) for v in col(name, 'searches', ef, 'hits')])[1]) for ef in hnsw_runs.EFS]
+
+
+def base_recall_at(cost):
+    pts = curve('base')
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        if x0 <= cost <= x1:
+            return y0 + (y1 - y0) * (cost - x0) / (x1 - x0)
+    return None
+
+
+rows = []
+if full('base'):
+    for name in ('m4', 'm8', 'efc25', 'efc50', 'simple', 'flat', 'shuffled'):
+        if not full(name):
+            continue
+        for ef, (cost, rec) in zip(hnsw_runs.EFS, curve(name)):
+            ref = base_recall_at(cost)
+            if ef in (50, 100) and ref is not None:
+                diff = rec - ref
+                rows.append([LABEL[name], ef, half_up(cost, 0), half_up(rec, 3), half_up(ref, 3),
+                             ('+' if diff >= 0 else '-') + half_up(abs(diff), 3)])
+if full('base') and full('m4'):
+    c4, r4 = curve('m4')[1]                           # M = 4 at efSearch 25, just below the base curve's first point
+    c16, r16 = curve('base')[0]
+    print(f'M = 4 at efSearch 25: {half_up(r4, 3)} at {half_up(c4, 0)} computations; base at efSearch 10: '
+          f'{half_up(r16, 3)} at {half_up(c16, 0)}')
+    shown(f'{half_up(r4, 3)} for {half_up(c4, 0)}', f'{half_up(r16, 3)} for {half_up(c16, 0)}')
+if rows:
+    print('at equal cost (base curve interpolated linearly between its medians):')
+    table(['Index', 'Its `efSearch`', 'Distance computations', 'Its recall@10', 'Base index at that cost', 'Difference'], rows)
+
+# links between clusters in the synthetic set (review finding 9): rebuilt once, cached in data/
+CL_PATH = DATA / 'hnsw-cluster-links.json'
+if not CL_PATH.exists():
+    out = {}
+    for name in ('clusters-simple', 'clusters-heuristic'):
+        out[name] = {}
+        for seed in range(30):
+            ds_c, ix_c = hnsw_runs.build(name, seed)
+            stats, _ = hnsw_runs.graph_stats(ix_c)
+            assert stats['unreachable'] == RUNS[name][str(seed)]['unreachable']        # the same graph as the stored run
+            cluster = ix_c.ids // 40                                                 # internal id -> cluster of its row
+            inter = sum(int((cluster[v] != cluster[a]).sum()) for a, v in ix_c.nbrs[0].items())
+            out[name][str(seed)] = {'inter_cluster_links_layer0': inter, 'links_layer0': stats['links_layer0']}
+    CL_PATH.write_text(json.dumps(out, sort_keys=True, separators=(',', ':')) + '\n', encoding='utf-8', newline='\n')
+saved = [quartiles([Fr(f - h, NQ) for f, h in zip(col('flat', 'searches', ef, 'dist_comps'),
+                                                   col('base', 'searches', ef, 'dist_comps'))])[1] for ef in hnsw_runs.EFS]
+print('distance computations saved by the layers at efSearch 10, 25, 50, 100, 200 (median of the differences):',
+      [half_up(v, 0) for v in saved])
+s1000 = quartiles([Fr(f - h, NQ) for f, h in zip(col('flat1000', 'searches', 50, 'dist_comps'),
+                                                   col('n1000', 'searches', 50, 'dist_comps'))])[1]
+sbig = Fr(RUNS['bigflat']['0']['searches']['50']['dist_comps'] - RUNS['big']['0']['searches']['50']['dist_comps'], NQ)
+print('saved at efSearch 50 for N = 1,000, 5,000, 50,000:', half_up(s1000, 0), half_up(saved[2], 0), half_up(sbig, 0))
+shown(f'saved {half_up(saved[2], 0)} distance computations per query at `efSearch` 50',
+      f'between {half_up(min(saved), 0)} and {half_up(max(saved), 0)}',
+      f'is {half_up(s1000, 0)}, {half_up(saved[2], 0)} and {half_up(sbig, 0)} distance computations')
+CLINKS = json.loads(CL_PATH.read_text(encoding='utf-8'))
+for name in ('clusters-simple', 'clusters-heuristic'):
+    v = [CLINKS[name][str(sd)]['inter_cluster_links_layer0'] for sd in range(30)]
+    t = [CLINKS[name][str(sd)]['links_layer0'] for sd in range(30)]
+    print(f'{name}: links between different clusters in layer 0: median {med(v, 1)}, {min(v)} to {max(v)}, of about '
+          f'{med(t, 0)} links')
+    shown(f'{min(v):,} to {max(v):,}')
 
 if full('base'):
     ls = [r['layer_sizes'] for r in RUNS['base'].values()]
@@ -571,13 +664,14 @@ outside = sorted({b for a in W3 for b in after[0][a]} - set(W3))
 print('Problem 4: links of 10, 7, 1 leading outside W:', [(b, d2(QUERY, PTS[b])) for b in outside])
 assert outside == [0, 2, 3, 4, 5, 6] and all(d2(QUERY, PTS[b]) >= 50 for b in outside)
 shown('0 (136), 2 (80), 3 (82), 4 (68), 5 (58), 6 (85)')
+assert d2(QUERY, PTS[0]) == d2(QUERY, PTS[8]) == 136 and 0 not in W3 and 8 not in W3     # the one tie is outside W
 # Problem 5: memory of the 399,000-vector set
 N = 399000
 vec_bytes = N * 100 * 4
 link_bytes = Fr(N) * 4 * slots
-print(f'Problem 5: vectors {vec_bytes:,} bytes ({vec_bytes / 1e6:.1f} MB); links {half_up(link_bytes, 0)} bytes '
-      f'({float(link_bytes) / 1e6:.1f} MB); ratio {float(link_bytes) / vec_bytes:.3f}')
-shown(f'{vec_bytes / 1e6:.1f} MB', f'{float(link_bytes) / 1e6:.1f} MB', f'{float(link_bytes) / vec_bytes:.2f}')
+print(f'Problem 5: vectors {vec_bytes:,} bytes ({half_up(Fr(vec_bytes, 10 ** 6), 1)} MB); links '
+      f'{half_up(link_bytes, 0)} bytes ({half_up(link_bytes / 10 ** 6, 1)} MB); ratio {half_up(link_bytes / vec_bytes, 2)}')
+shown(f'{half_up(Fr(vec_bytes, 10 ** 6), 1)} MB', f'{half_up(link_bytes / 10 ** 6, 1)} MB', half_up(link_bytes / vec_bytes, 2))
 
 if missing:
     print('\nNOT ON THE PAGE:')

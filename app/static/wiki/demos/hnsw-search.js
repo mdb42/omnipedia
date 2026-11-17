@@ -5,7 +5,8 @@
    tools/experiments/vectors/hnsw_article.py. Only the search runs here: searchLayer() is Algorithm 2
    and knn() is Algorithm 5 of Malkov and Yashunin (2020), with ties broken by the smaller id, as in the
    Python module. tools/experiments/vectors/hnsw_demo_test.js checks the answers, the distance counts
-   and the hop counts against that module for 400 queries at five values of ef.
+   and the hop counts against that module for 400 queries at five values of ef. A returned point that
+   is exactly as near as the nearest one (a tie) is reported as found.
    Click or tap the plot to move the query (or focus the plot and use the arrow keys); Step advances the
    search by one evaluated element. */
 (function () {
@@ -127,7 +128,7 @@
     html('option', { value: 'simple' }, gSel, 'the M nearest (Algorithm 3)');
 
     var S = 3.4, PAD = 10, SIZE = Math.round(100 * S + 2 * PAD);
-    var svg = el('svg', { viewBox: '0 0 ' + SIZE + ' ' + SIZE, role: 'img', tabindex: '0',
+    var svg = el('svg', { viewBox: '0 0 ' + SIZE + ' ' + SIZE, width: '100%', role: 'img', tabindex: '0',
                           style: 'max-width: 460px; margin: 0 auto; touch-action: manipulation; cursor: crosshair',
                           'aria-label': 'Forty-eight points in the plane joined by the links of an HNSW graph; the search for the query point is shown step by step' },
                  root);
@@ -209,7 +210,9 @@
       else lines.push('evaluated the links of element ' + fr.at + '; added to W: ' + (fr.added.length ? fr.added.join(', ') : 'nothing'));
       if (fr) lines.push('W = ' + fr.W.map(function (w) { return w.id + ' (d² ' + w.d + ')'; }).join(', '));
       if (done) {
-        lines.push('answer: element ' + res.ids[0] + (res.ids[0] === truth ? ', the true nearest neighbor' :
+        // a tie for the nearest (queries are whole-number points) counts as found
+        lines.push('answer: element ' + res.ids[0] + (dist2(st.q, res.ids[0]) === dist2(st.q, truth) ?
+                   (res.ids[0] === truth ? ', the true nearest neighbor' : ', as near as the nearest (a tie with element ' + truth + ')') :
                    ', but the true nearest neighbor is element ' + truth + ': a local minimum') +
                    '   distance computations: ' + res.dist + ' of ' + n);
       }
