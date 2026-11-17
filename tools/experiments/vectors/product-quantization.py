@@ -21,9 +21,11 @@ ivf.kmeans with seed 1000 s + j, 20 iterations; training vectors are drawn by de
   --part opq     same 50,000 and 20,000, M = 10, k* = 256: natural order, a random rotation, parametric
                  OPQ (eigenvalue allocation) and non-parametric OPQ (20 outer iterations from the
                  parametric start); MSE and recall@10.
-  --part extra   the seed-0 quantizer of part main again, first 100 queries: the symmetric estimate's
-                 error against the query form of Theorem 2, the extra term of Theorem 3, the angle between
-                 quantization errors and the direction to the query, and the points of the page's figure.
+  --part extra   the seed-0 quantizer of part main again, all 1,000 queries (and the first 100, the most
+                 frequent query words, apart): the symmetric estimate's error against the query form of
+                 Theorem 2, the extra term of Theorem 3, the angle between quantization errors and the
+                 direction to the query, the first- and second-order parts of the asymmetric error, the
+                 base vectors' quantization error by frequency band, and the points of the page's figure.
   (no part)      Part 0, then reads data/product-quantization.json and checks every number on the page.
 
 Every part saves after each seed and resumes from the saved rows. Recall counts are computed from the
@@ -484,8 +486,8 @@ def main_seed0(ds, index, hits):
 
 
 def part_extra(ds, data):
-    """Seed-0 quantizer on the full base (the one of part main), first 100 queries: the symmetric
-    estimate's error against its bound for a query (Theorem 2, query form), the asymmetric error again,
+    """Seed-0 quantizer on the full base (the one of part main), all 1,000 queries (and the first 100
+    apart): the symmetric estimate's error against its bound for a query (Theorem 2, query form), the asymmetric error again,
     the extra term of Theorem 3 when centroids are not the means of the base sub-vectors they encode,
     the mean squared cosine between a vector's quantization error and the direction to the query, and the
     points of the figure (true distance against asymmetric estimate for the query word)."""
@@ -513,8 +515,9 @@ def part_extra(ds, data):
         nz = cnt > 0
         shift[j][nz] = C[j][nz] - sums[nz] / cnt[nz, None]
         counts[j] = cnt
-    nq = 100
-    rows = dict(adc=[], sdc=[], eq2=[], bound_means=[], bound_any=[], term=[], bias=[], cos2=[])
+    nq = len(ds.queries)
+    rows = dict(adc=[], sdc=[], eq2=[], bound=[], bound_means=[], bound_any=[], term=[], bias=[], cos2=[],
+                first=[], second=[])
     for i in range(nq):
         q = ds.queries[i].astype(np.float64)
         d = np.sqrt(np.maximum(b2 - 2.0 * (B @ q) + q @ q, 0))
@@ -527,6 +530,7 @@ def part_extra(ds, data):
         rows['eq2'].append(float(eq @ eq))
         exact_rhs = float(eq @ eq - 2.0 * eq @ ebar + mse)                       # mean of |e_q - e_n|^2
         assert rows['sdc'][-1] <= exact_rhs + 1e-9
+        rows['bound'].append(exact_rhs)
         rows['bound_means'].append(float(eq @ eq + mse))
         rows['bound_any'].append(float((math.sqrt(eq @ eq) + math.sqrt(mse)) ** 2))
         assert exact_rhs <= rows['bound_any'][-1] + 1e-9
@@ -541,8 +545,15 @@ def part_extra(ds, data):
         un = np.sqrt(np.einsum('ij,ij->i', u, u))
         cos = np.einsum('ij,ij->i', E, u) / (np.sqrt(err2) * un)
         rows['cos2'].append(float(np.sum(cos ** 2 * err2) / err2.sum()))        # error-weighted mean cos^2
+        # d - d~ to first order is -(e . u) with u the unit vector from Q(x) to q; to second order, for an
+        # error at right angles to u, it is |e|^2 / (2 d~)
+        rows['first'].append(float((cos ** 2 * err2).mean()))
+        rows['second'].append(float(((err2 / (2.0 * un)) ** 2).mean()))
     main0 = data['main']['seed0']
-    assert abs(float(np.mean(rows['adc'])) - main0['msde_mean']) < 1e-6
+    assert abs(float(np.mean(rows['adc'][:100])) - main0['msde_mean']) < 1e-6
+    f100 = {k: float(np.mean(v[:100])) for k, v in rows.items()}
+    bands = {'0-10000': float(err2[:10_000].mean()), '10000-100000': float(err2[10_000:100_000].mean()),
+             '100000-399000': float(err2[100_000:].mean())}
     out = dict(mse=mse, queries=nq, ebar_norm=float(np.linalg.norm(ebar)),
                adc_mean=float(np.mean(rows['adc'])), sdc_mean=float(np.mean(rows['sdc'])),
                sdc_max=float(np.max(rows['sdc'])), eq2_mean=float(np.mean(rows['eq2'])),
@@ -550,7 +561,15 @@ def part_extra(ds, data):
                sdc_over_bound_max=float(np.max(np.array(rows['sdc']) / np.array(rows['bound_means']))),
                sdc_over_adc=float(np.mean(rows['sdc']) / np.mean(rows['adc'])),
                term_mean=float(np.mean(rows['term'])), bias_mean=float(np.mean(rows['bias'])),
-               cos2_mean=float(np.mean(rows['cos2'])))
+               cos2_mean=float(np.mean(rows['cos2'])),
+               bound_mean=float(np.mean(rows['bound'])),
+               sdc_over_general_bound_max=float(np.max(np.array(rows['sdc']) / np.array(rows['bound']))),
+               bound_gap_max=float(np.max(np.abs(np.array(rows['bound']) - np.array(rows['bound_means'])))),
+               first_order_mean=float(np.mean(rows['first'])), second_order_mean=float(np.mean(rows['second'])),
+               first100=f100, first100_sdc_over_adc=f100['sdc'] / f100['adc'],
+               first100_sdc_over_bound_max=float(np.max(np.array(rows['sdc'][:100]) / np.array(rows['bound'][:100]))),
+               eq2_first100=f100['eq2'], eq2_rest=float(np.mean(rows['eq2'][100:])), base_error_bands=bands,
+               first_query_row=int(ds.query_rows[0]), hundredth_query_row=int(ds.query_rows[99]))
     # the figure: the query word against a fixed sample of the base, its true ten and the ten best by estimate
     qi = ds.query_words.index(RUN_QUERY)
     q = ds.queries[qi].astype(np.float64)
@@ -791,23 +810,47 @@ def PAGE_CHECKS_GLOVE(chk, data):
 def PAGE_CHECKS_EXTRA(chk, data):
     x = data['extra']
     s0 = data['main']['seed0']
-    assert x['queries'] == 100 and abs(x['mse'] - s0['mse']) < 1e-9 and abs(x['adc_mean'] - s0['msde_mean']) < 1e-6
+    f1 = x['first100']                      # the first 100 queries (those of part main's seed-0 measurements)
+    assert x['queries'] == 1000 and abs(x['mse'] - s0['mse']) < 1e-9 and abs(f1['adc'] - s0['msde_mean']) < 1e-6
     assert s0['table_vs_matrix_maxdiff'] < 1e-6 and s0['table_hits_100'] == s0['matrix_hits_100'] == 429
-    chk(x['sdc_mean'], '0.102')
-    chk(x['sdc_max'], '0.149')
-    chk(x['sdc_over_adc'], '6.3')
-    chk(x['bound_means_mean'], '0.745')
-    chk(x['eq2_mean'], '0.414')
-    chk(100 * x['sdc_over_bound_max'], '21')
-    chk(x['cos2_mean'], '0.0075')
-    chk(x['term_mean'], '-0.014')
+    # the first 100 queries are frequent words: rows of the 400,000 at most 45,976, "among the 46,000 most frequent"
+    assert x['first_query_row'] == 1577 and x['hundredth_query_row'] == 45976 < 46_000
+    chk(f1['sdc'], '0.102')
+    chk(x['sdc_max'], '0.149')                                     # the maximum over all 1,000 queries
+    chk(x['first100_sdc_over_adc'], '6.3')
+    chk(f1['bound'], '0.744')                                      # the proved bound, |e_q|^2 - 2 e_q.ebar + MSE
+    chk(x['ebar_norm'], '0.0023')
+    assert x['bound_gap_max'] < 0.001                              # against |e_q|^2 + MSE, every query
+    chk(f1['eq2'], '0.414')
+    chk(x['mse'], '0.331')
+    bands = x['base_error_bands']
+    chk(bands['0-10000'], '0.407')
+    chk(bands['10000-100000'], '0.405')
+    chk(bands['100000-399000'], '0.306')
+    chk(x['eq2_mean'], '0.332')
+    chk(x['eq2_rest'], '0.323')
+    chk(x['sdc_mean'], '0.078')
+    chk(x['sdc_over_adc'], '4.0')
+    chk(x['adc_mean'], '0.019')
+    chk(x['bound_mean'], '0.663')
+    chk(100 * x['first100_sdc_over_bound_max'], '21')
+    chk(100 * x['sdc_over_general_bound_max'], '21')
+    chk(f1['cos2'], '0.0075')
+    assert f1['cos2'] < 0.01                                       # "below even the 1/100"
+    # the error of the asymmetric estimate split into its first- and second-order parts (first 100 queries)
+    chk(f1['first'], '0.0025')
+    chk(f1['second'], '0.017')
+    chk(f1['adc'] - f1['first'] - f1['second'], '-0.0035')
+    assert f1['second'] > f1['first'] * 5
+    chk(f1['term'], '-0.014')
     assert abs(x['bias_mean'] - (x['mse'] + x['term_mean'])) < 1e-9
+    assert abs(f1['bias'] - s0['bias_mean']) < 1e-9
     f = x['figure']
     chk(100 * f['below_diagonal'], '98.9')
     assert sum(e > d for d, e in f['truth']) == 9 and len(f['sample']) == 4000
-    chk(math.sqrt(f['mean_est2']), '1.4')
-    chk(0.331 / (2 * 1.4), '0.12')
-    chk((0.331 / (2 * 1.4)) ** 2, '0.014')
+    chk(max(d for d, e in f['sample']), '1.72')                    # the figure's axes reach 1.8: nothing clipped
+    assert max(max(p) for p in f['sample'] + f['truth'] + f['best']) < 1.8
+    assert min(min(p) for p in f['sample'] + f['truth'] + f['best']) > 0.45
     chk(0.582 ** 2 + 0.331, '0.670')
     chk(math.sqrt(0.582 ** 2 + 0.331), '0.818')
     assert f['max_abs_diff'] < f['rms_error']

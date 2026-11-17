@@ -27,7 +27,9 @@ best = np.array(F['best'])
 rms = F['rms_error']
 
 fig, ax = new(6.4, 5.2)
-lo, hi = 0.45, 1.6
+lo, hi = 0.45, 1.8
+allpts = np.vstack([samp, truth, best])
+assert lo < allpts.min() and allpts.max() < hi, 'a point would be clipped'     # every point is drawn
 ax.plot([lo, hi], [lo, hi], color=C.text, lw=1.2)
 for sign in (-1, 1):
     ax.plot([lo, hi], [lo + sign * rms, hi + sign * rms], color=C.muted, lw=1, ls=':')

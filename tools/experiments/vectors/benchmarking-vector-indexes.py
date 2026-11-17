@@ -843,6 +843,51 @@ def PAGE_CHECKS_REST(chk, pct, data, S):
     chk((ivf9 - 456) / 5000, '0.14')            # PQ at recall 0.9 beats IVF-Flat while c is below this
     chk((hnsw95 - 756) / 5000, '0.094')         # HNSW at recall 0.95 beats PQ while c is above this
     assert (ivf9 - 456) / 5000 > Fr(1, 10) > (hnsw95 - 756) / 5000
+    # break-even c at every target of the table: PQ's cheapest setting R costs 256 + R + 5,000 c
+    shown_be = {0.8: ('356', '0.015', '0.056'), 0.9: ('456', '0.052', '0.140'), 0.95: ('756', '0.094', '0.202')}
+    for t in (0.5, 0.8, 0.9, 0.95):
+        R = c5[('pq', t)][1]
+        h, i = c5[('hnsw', t)][0], c5[('ivf', t)][0]
+        if t == 0.5:
+            assert R == 20 and h < 256 + R and i < 256 + R          # both cheaper than the quantizer for every c >= 0
+            continue
+        fixed, bh, bi = shown_be[t]
+        chk(256 + R, fixed)
+        chk((h - 256 - R) / 5000, bh)
+        chk((i - 256 - R) / 5000, bi)
+        assert (h - 256 - R) / 5000 < Fr(1, 10)                      # c = 0.1: HNSW ahead at every target
+        assert ((i - 256 - R) / 5000 < Fr(1, 10)) == (t == 0.8)      # quantizer behind IVF-Flat at 0.8 only
+    # which index has the cheapest tested setting for each target recall (c = 1/10), over every index run
+    pts5 = [(v['recall'][0], v.get('equiv', v['dist'])[0], name) for name in ('hnsw', 'ivf', 'pq', 'ivfadc', 'lsh6', 'lsh8', 'kdtree')
+            for v in S['n5000'][name].values()]
+    levels = sorted({r for r, _, _ in pts5 if r > 0})
+    segs, lo = [], Fr(0)
+    for t in levels:                                                  # targets in (lo, t] share one winner
+        win = min((c, n) for r, c, n in pts5 if r >= t)[1]
+        if segs and segs[-1][2] == win:
+            segs[-1][1] = t
+        else:
+            segs.append([lo, t, win])
+        lo = t
+    got = [(half_up(a, 3), half_up(b, 3), n) for a, b, n in segs]
+    print('cheapest tested index by target recall (c = 1/10):', got)
+    # below 0.069 the winners are stopped k-d tree and LSH settings that return almost nothing ("a cheaper
+    # setting of another index for the lowest targets"); the page states the segments from 0.342 up
+    assert [n for _, _, n in got[:4]] == ['kdtree', 'lsh8', 'kdtree', 'lsh6']
+    assert got[4:] == [('0.069', '0.342', 'ivf'), ('0.342', '0.547', 'hnsw'), ('0.547', '0.592', 'ivf'),
+                       ('0.592', '0.919', 'hnsw'), ('0.919', '0.947', 'pq'), ('0.947', '0.959', 'hnsw'),
+                       ('0.959', '0.998', 'pq'), ('0.998', '1.000', 'ivf')], got
+    for a, b, n in got[5:-1]:
+        chk(Fr(a), a)
+        chk(Fr(b), b)
+    hn, ivn = S['n5000']['hnsw'], S['n5000']['ivf']
+    assert max(hn) == 200 and half_up(hn[200]['recall'][0], 3) == '0.959'
+    assert half_up(ivn[1]['recall'][0], 3) == '0.342' and half_up(ivn[3]['recall'][0], 3) == '0.592'
+    chk(ivn[1]['dist'][0], '131')
+    chk(ivn[3]['dist'][0], '254')
+    chk(hn[25]['dist'][0], '270')
+    chk(hn[200]['dist'][0], '1,227')
+    chk(Fr(956), '956')
     iv5 = S['n5000']['ivf']
     assert iv5[16]['recall'][0] == Fr(8995, 10000) and iv5[16]['recall'][0] < Fr(9, 10) <= iv5[17]['recall'][0]
     chk(iv5[16]['recall'][0], '0.8995')
