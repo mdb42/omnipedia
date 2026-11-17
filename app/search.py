@@ -15,6 +15,7 @@ suggestions from the index vocabulary (a bigram index, then edit distance).
 """
 import bisect
 import gzip
+from array import array
 import json
 import math
 import re
@@ -106,6 +107,37 @@ def analyze(text):
     return [stem(t) for t in tokens(text) if t not in STOP]
 
 
+# Token positions are kept packed, 4 bytes each, in a bytes object per term, field and page. The index
+# holds about two million of them; as lists of Python ints (36 bytes a position, plus a list and a dict
+# for each term and page) they took about a third of the site's memory.
+_POSITION = 'I'   # array typecode: unsigned int, 4 bytes on every platform the site runs on
+_POSITION_BYTES = array(_POSITION).itemsize
+
+
+def pack(positions):
+    """Increasing token positions as bytes."""
+    return array(_POSITION, positions).tobytes()
+
+
+def unpack(packed):
+    """pack's bytes back to the positions, in order (an array of ints)."""
+    positions = array(_POSITION)
+    positions.frombytes(packed)
+    return positions
+
+
+def count(packed):
+    """How many positions pack's bytes hold."""
+    return len(packed) // _POSITION_BYTES
+
+
+def _packed(index):
+    """{key: {field: {doc: [positions]}}} as built, to {key: {field: {doc: packed}}} with each key's
+    fields in FIELDS order (scores sum over fields in this order)."""
+    return {key: {f: {d: pack(p) for d, p in by_field[f].items()} for f in FIELDS if f in by_field}
+            for key, by_field in index.items()}
+
+
 def plain_text(markdown_body, titles):
     """Markdown to (headings, body) plain text. Math and code are dropped,
     wiki links become their visible text."""
@@ -169,11 +201,11 @@ class SearchIndex:
     def _build(self, articles):
         titles = {a['slug']: a['title'] for a in articles}
         self.docs = []
-        self.postings = defaultdict(dict)   # term -> {doc: {field: [positions]}}
+        postings = defaultdict(dict)   # term -> {field: {doc: [positions]}}, packed below
         self.surface = defaultdict(Counter)  # term -> Counter of surface words
         # Stop words are not index terms, but their positions are kept so that
         # a phrase such as "rate of change" can check its stop words too.
-        self.stop_positions = defaultdict(dict)   # stop word -> {doc: {field: {positions}}}
+        stop_positions = defaultdict(dict)   # stop word -> {field: {doc: [positions]}}, packed below
         lengths = {f: [] for f in FIELDS}
         for i, a in enumerate(articles):
             headings, paragraphs = plain_text(a['body'], titles)
@@ -191,24 +223,28 @@ class SearchIndex:
                               'passages': a.get('passages', []),
                               'title_terms': frozenset(analyze(a['title'])),
                               'type': a.get('type', 'article'), 'sentences': sentences,
-                              'sentence_terms': [frozenset(analyze(x)) for x in sentences]})
+                              # Each sentence's distinct terms, as a sorted tuple (a frozenset
+                              # per sentence took 125 MB; snippet only counts the overlap).
+                              'sentence_terms': [tuple(sorted(set(analyze(x)))) for x in sentences]})
             for f in FIELDS:
                 pos = 0
                 for tok in tokens(fields[f]):
                     if tok in STOP:
-                        self.stop_positions[tok].setdefault(i, {}).setdefault(f, set()).add(pos)
+                        stop_positions[tok].setdefault(f, {}).setdefault(i, []).append(pos)
                         pos += 1
                         continue
                     term = stem(tok)
-                    self.postings[term].setdefault(i, {}).setdefault(f, []).append(pos)
+                    postings[term].setdefault(f, {}).setdefault(i, []).append(pos)
                     self.surface[term][tok] += 1
                     pos += 1
                 lengths[f].append(pos)
+        self.postings = _packed(postings)   # term -> {field: {doc: packed positions}}
+        self.stop_positions = _packed(stop_positions)   # stop word -> {field: {doc: packed positions}}
         self.N = len(self.docs)
         self.members = collection_members(articles)
         self.length = lengths
         self.avg = {f: (sum(lengths[f]) / self.N) or 1.0 for f in FIELDS}
-        self.df = {t: len(p) for t, p in self.postings.items()}
+        self.df = {t: len(self._docs_with(t)) for t in self.postings}
         # Surface vocabulary, for prefix queries and spelling suggestions.
         self.word_freq = Counter()
         for counts in self.surface.values():
@@ -225,14 +261,18 @@ class SearchIndex:
         df = self.df.get(term, 0)
         return math.log(1 + (self.N - df + 0.5) / (df + 0.5))
 
+    def fields_of(self, term, doc):
+        """{field: packed positions} of a term in a document, in FIELDS order; empty if it is not there."""
+        return {f: by_doc[doc] for f, by_doc in self.postings.get(term, {}).items() if doc in by_doc}
+
     def _bm25f(self, terms, doc):
         score = 0.0
         for t in terms:
-            fp = self.postings.get(t, {}).get(doc)
-            if not fp:
+            parts = [WEIGHTS[f] * count(by_doc[doc]) / (1 - B[f] + B[f] * self.length[f][doc] / self.avg[f])
+                     for f, by_doc in self.postings.get(t, {}).items() if doc in by_doc]
+            if not parts:
                 continue
-            tf = sum(WEIGHTS[f] * len(p) / (1 - B[f] + B[f] * self.length[f][doc] / self.avg[f])
-                     for f, p in fp.items())
+            tf = sum(parts)
             score += self.idf(t) * tf / (K1 + tf)
         return score
 
@@ -258,8 +298,10 @@ class SearchIndex:
         return None if w in STOP else stem(w)
 
     def _docs_with(self, term, field=None):
-        p = self.postings.get(term, {})
-        return {d for d, fp in p.items() if field is None or field in fp}
+        by_field = self.postings.get(term, {})
+        if field is not None:
+            return set(by_field.get(field, ()))
+        return set().union(*by_field.values())
 
     def expand_prefix(self, prefix, limit=64):
         """Index terms for the surface words that start with prefix, most frequent first."""
@@ -434,16 +476,18 @@ class SearchIndex:
         pairs = [(k, t) for k, t in enumerate(phrase) if t]
         if not pairs:
             return True
-        fps = [self.postings.get(t, {}).get(doc) for _, t in pairs]
+        fps = [self.fields_of(t, doc) for _, t in pairs]
         if any(not fp for fp in fps):
             return False
         for f in fields:
             plists = [fp.get(f) for fp in fps]
             if any(p is None for p in plists):
                 continue
+            plists = [unpack(p) for p in plists]
             k0 = pairs[0][0]
             sets = [set(p) for p in plists]
-            gaps = [(k, self.stop_positions.get(w, {}).get(doc, {}).get(f, ())) for k, w in stops if w]
+            gaps = [(k, set(unpack(self.stop_positions.get(w, {}).get(f, {}).get(doc, b''))))
+                    for k, w in stops if w]
             for start in plists[0]:
                 if all(start - k0 + k in sets[j] for j, (k, _) in enumerate(pairs))                         and all(start - k0 + k in sp for k, sp in gaps):
                     return True
@@ -474,7 +518,7 @@ class SearchIndex:
         postings = [None] * len(term_ids)
         for t, i in term_ids.items():
             flat = []
-            for d in sorted(self.postings[t]):
+            for d in sorted(self._docs_with(t)):
                 flat += [d, round(self._bm25f([t], d), 4)]
             postings[i] = flat
         words = []
@@ -509,7 +553,7 @@ class SearchIndex:
         context = set()
         for t in terms:
             if t in self.postings and self.df[t] > 2:
-                context |= set(self.postings[t])
+                context |= self._docs_with(t)
         pieces, last, changed, confident = [], 0, False, False
         lookups = 0
         for (start, end, word), t in zip(spans, terms):
@@ -578,7 +622,7 @@ class SearchIndex:
             if d > max_d:
                 continue
             t = self._stems(cand)
-            overlap = len(context & set(self.postings.get(t, {}))) if context else 0
+            overlap = len(context & self._docs_with(t)) if context else 0
             key = (d, -overlap, -self.word_freq[cand], cand)
             if best is None or key < best:
                 best = key
@@ -592,7 +636,7 @@ class SearchIndex:
         sents = self.docs[doc]['sentences']
         best, best_score = None, 0
         for i, terms_i in enumerate(self.docs[doc]['sentence_terms']):
-            found = terms_i & want
+            found = want.intersection(terms_i)
             score = len(found) + (0.1 if i == 0 else 0)
             if score > best_score:
                 best, best_score = i, score

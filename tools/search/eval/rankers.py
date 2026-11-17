@@ -123,24 +123,28 @@ def _landing_index(pages, links_weight, anchors_only=False, section=None):
                 _, paragraphs = S.plain_text(a['body'], titles)
                 sents = [s for p in paragraphs for s in S._SENTENCE.split(p)]
                 self.docs[i]['sentences'] = sents
-                self.docs[i]['sentence_terms'] = [frozenset(S.analyze(x)) for x in sents]
+                self.docs[i]['sentence_terms'] = [tuple(sorted(set(S.analyze(x)))) for x in sents]
             lengths = [0] * self.N
             if links_weight > 0:
+                # The links field goes last in each term's fields, as the scores sum over them in order.
                 for i, a in enumerate(articles):
                     if a['slug'] not in split:
                         continue
                     heads, paragraphs = S.plain_text(split[a['slug']], titles)
-                    pos = 0
+                    pos, found = 0, defaultdict(list)
                     for tok in S.tokens(' '.join(heads + paragraphs)):
                         if tok in S.STOP:
-                            self.stop_positions[tok].setdefault(i, {}).setdefault('links', set()).add(pos)
+                            found[None, tok].append(pos)
                         else:
                             term = S.stem(tok)
-                            self.postings[term].setdefault(i, {}).setdefault('links', []).append(pos)
+                            found[term, None].append(pos)
                             self.surface[term][tok] += 1
                         pos += 1
+                    for (term, stop), positions in found.items():
+                        index, key = (self.postings, term) if stop is None else (self.stop_positions, stop)
+                        index.setdefault(key, {}).setdefault('links', {})[i] = S.pack(positions)
                     lengths[i] = pos
-                self.df = {t: len(p) for t, p in self.postings.items()}
+                self.df = {t: len(self._docs_with(t)) for t in self.postings}
                 self.word_freq = Counter()
                 for counts in self.surface.values():
                     self.word_freq.update(counts)
@@ -156,10 +160,10 @@ def _landing_index(pages, links_weight, anchors_only=False, section=None):
         def _bm25f(self, terms, doc):
             score = 0.0
             for t in terms:
-                fp = self.postings.get(t, {}).get(doc)
+                fp = self.fields_of(t, doc)
                 if not fp:
                     continue
-                tf = sum(self.weights[f] * len(p) / (1 - self.b[f] + self.b[f] * self.length[f][doc] / self.avg[f])
+                tf = sum(self.weights[f] * S.count(p) / (1 - self.b[f] + self.b[f] * self.length[f][doc] / self.avg[f])
                          for f, p in fp.items())
                 score += self.idf(t) * tf / (S.K1 + tf)
             return score
