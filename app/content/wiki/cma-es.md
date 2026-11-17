@@ -273,7 +273,7 @@ As a check against the reference behavior, the script's `--reference` option rer
 
 ## Restarts with increasing population size
 
-The Rosenbrock run that ended in a local minimum shows what a local method faces on a function with many of them. Larger populations and restarts are the remedy. The default population is small, which makes CMA-ES fast and local. Rastrigin's function, $10n + \sum_{i=1}^n (x_i^2 - 10\cos 2\pi x_i)$, has many regular local minima. On such functions a larger population samples more of the search space in each generation, and Hansen and Kern (2004) found that increasing $\lambda$ improved performance.
+The Rosenbrock run that ended in a local minimum shows what a local method faces on a function with many of them. Larger populations and restarts are the remedy. The default population is small, which makes CMA-ES fast and local. Rastrigin's function, $10n + \sum_{i=1}^n (x_i^2 - 10\cos 2\pi x_i)$, has many regular local minima. On such functions a larger population samples more of the search space in each generation, and Hansen and Kern (2004) found that increasing $\lambda$ improved performance on six of the eight multimodal test functions they studied.
 
 Auger and Hansen (2005) turned this into a restart strategy, **IPOP-CMA-ES**. Whenever a run meets one of a set of stopping criteria, a new, independent run starts from a fresh uniform point with the population size doubled. The criteria detect stagnation and numerical trouble:
 

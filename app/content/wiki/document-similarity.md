@@ -7,7 +7,7 @@ topic: vector-space-model
 
 Which two documents of this topic's running example are most alike: the car review and the car-loan page, which both repeat *car*, or the car review and the auto-insurance page, which share the rarer word *auto*? The answer depends on the weighting. With raw counts it is the first pair, and with TF-IDF or sublinear weights it is the second. A harder problem hides behind it. Four documents have six pairs, but a collection of 30,000 has nearly 450 million. Finding the most similar pairs in a whole collection costs time that grows with the square of its size, and this article measures that cost and the ways to reduce it.
 
-[[cosine-similarity|Cosine similarity]] is symmetric: it compares any two vectors, not only a query with a document. Comparing documents with each other supports many tasks. It can find duplicates and near-duplicates, suggest related articles, offer a "more like this" link, and group documents for [[text-clustering|clustering]]. The most demanding form of the task is **all-pairs similarity**: find the $k$ most similar pairs of documents in an entire collection. That was the third assignment in the course, and this article uses my solution, [HW03 on GitHub](https://github.com/mdb42/information-retrieval/tree/main/HW03), to show why the problem is hard and how much the implementation matters.
+[[cosine-similarity|Cosine similarity]] is symmetric: it compares any two vectors, not only a query with a document. Comparing documents with each other supports many tasks. It can find duplicates and near-duplicates, suggest related articles, offer a "more like this" link (Manning, Raghavan, and Schütze, 2008, §6.3.1), and group documents for [[text-clustering|clustering]]. The most demanding form of the task is **all-pairs similarity**: find the $k$ most similar pairs of documents in an entire collection. That was the third assignment in the course, and this article uses my solution, [HW03 on GitHub](https://github.com/mdb42/information-retrieval/tree/main/HW03), to show why the problem is hard and how much the implementation matters.
 
 Here is the route. First we count the pairs and see why the problem is quadratic. Then we look at the assignment's three implementations, their benchmarks, and the memory limit that the fastest one meets. Next we use the [[inverted-index|inverted index]] to skip pairs that share no term, and count how much that saves on 10,788 Reuters news stories. Finally we return to the running example, see how the weighting changes which pairs come out on top, and solve the assignment on it in full.
 
@@ -107,13 +107,13 @@ On a real collection the balance depends on the common terms. The table counts, 
 
 The saving that makes the inverted-index method fast comes from setting aside a small number of very common terms. The cost is that similarities are computed without them.
 
-When only pairs above a similarity threshold are wanted, much more can be skipped. Bayardo, Ma, and Srikant (2007) showed how to index only part of each vector, the part needed to guarantee that any pair above the threshold is found. Most low-similarity pairs are then never considered. Their method computes the exact answer far faster than examining all pairs.
+When only pairs above a similarity threshold are wanted, much more can be skipped. Bayardo, Ma, and Srikant (2007) showed how to index only part of each vector, the part needed to guarantee that any pair above the threshold is found. Most low-similarity pairs are then never considered. Their method computes the exact answer, and they report large speedups over the earlier exact methods they compared it with.
 
 ## Approximate methods
 
 For web-scale collections, even these methods are too slow, and systems accept approximate answers. **Locality-sensitive hashing** assigns each document short signatures chosen so that similar documents are likely to share them. Candidate pairs are then only those that share a signature, and only they are compared exactly.
 
-- **MinHash** signatures estimate the overlap between documents' sets of word sequences, the basis of [[near-duplicate-detection|near-duplicate detection]] on the web (Broder, 1997).
+- **MinHash** signatures estimate the overlap between documents' sets of word sequences, the basis of [[near-duplicate-detection|near-duplicate detection]] on the web (Broder, 1997; Manning, Raghavan, and Schütze, 2008, §19.6).
 - **Random-projection** signatures estimate cosine similarity directly (Charikar, 2002).
 
 Both reduce the problem from all pairs to the candidate pairs that share a signature. Speed aside, which pairs count as "most similar" depends on the weights. Back to the running example.
@@ -226,4 +226,4 @@ The running-example cosines and pair counts are computed by `tools/experiments/v
 - Bayardo, R. J., Ma, Y., and Srikant, R. (2007). Scaling up all pairs similarity search. In *Proceedings of WWW 2007*, 131–140.
 - Broder, A. Z. (1997). On the resemblance and containment of documents. In *Proceedings of Compression and Complexity of Sequences 1997*, 21–29.
 - Charikar, M. S. (2002). Similarity estimation techniques from rounding algorithms. In *Proceedings of STOC 2002*, 380–388.
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 6.3 and 19.6. Cambridge University Press.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 6.3.1 and 19.6. Cambridge University Press.

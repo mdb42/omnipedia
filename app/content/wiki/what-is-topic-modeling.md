@@ -71,7 +71,7 @@ Every model in this topic factors the term-document matrix into a small number o
 | [[latent-dirichlet-allocation|LDA]] (2003) | $\phi$ × $\theta$, with Dirichlet priors | probabilities | Bayesian inference (sampling or [[variational-inference-for-lda|variational]]) | have a probability under the model |
 | NMF ([[topic-models-beyond-lda|beyond LDA]]) | nonnegative × nonnegative | nonnegative weights | least squares or KL divergence | fitted with the topics fixed |
 
-Reading down the table is reading the history: each model kept its predecessor's factorization and changed what was wrong with it. Grouping words and documents is also what clustering does, and the next section says where the two part.
+The dates are those of Deerwester and colleagues (1990), Hofmann (1999), and Blei, Ng, and Jordan (2003). Reading down the table is reading the history: each model kept its predecessor's factorization and changed what was wrong with it. Grouping words and documents is also what clustering does, and the next section says where the two part.
 
 ## Topic models, clustering, and classification
 

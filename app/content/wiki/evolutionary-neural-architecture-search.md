@@ -113,7 +113,7 @@ Random search is the standard reference point in hyperparameter optimization. Wi
 
 A common reading of these papers is that architecture search is no better than chance. Neither paper shows that. They show that in the engineered, cell-based spaces common at the time, a well-designed space and training recipe produce good networks almost regardless of the search. So a method's reported accuracy says little about its search strategy unless it is compared with random search under the same protocol.
 
-Where every candidate is trained separately, the picture is different. On the NAS-Bench-101 table described below, regularized evolution and two Bayesian optimization methods (SMAC and BOHB) began to outperform random search after about 25 architectures. They reached random search's final quality about five times faster (Ying et al., 2019). The two kinds of result are consistent. Random search is strong when the space is easy, and it is a baseline that every claim of search efficiency has to clear.
+Where every candidate is trained separately, the picture is different. On the NAS-Bench-101 table described below, regularized evolution and two Bayesian optimization methods (SMAC and BOHB) began to outperform random search after about 25 architectures. They reached random search's final quality about five times faster (Ying et al., 2019, §4.1). The two kinds of result are consistent. Random search is strong when the space is easy, and it is a baseline that every claim of search efficiency has to clear.
 
 ## An experiment on NAS-Bench-101
 
@@ -202,7 +202,7 @@ In the vocabulary of Eiben and Smith (2015, §8.3), PBT is a form of **parameter
 
 The main alternative for hyperparameters is **Bayesian optimization**. It fits a probabilistic surrogate model of $f$ to the evaluations so far, usually a Gaussian process. It then chooses the next point by maximizing an acquisition function that trades predicted value against uncertainty (Snoek, Larochelle and Adams, 2012). With a few continuous hyperparameters and evaluations too expensive to waste, a surrogate model usually spends the budget better than a population does.
 
-Evolution is easier to run in parallel and needs no model of the objective. It also handles discrete, conditional and graph-structured spaces naturally, which is why it took hold in architecture search. The distinction is less sharp in practice than in principle. On NAS-Bench-101, SMAC, a Bayesian optimizer with a random-forest surrogate, matched regularized evolution, while TPE, another model-based method, did no better than random search (Ying et al., 2019).
+Evolution is easier to run in parallel and needs no model of the objective. It also handles discrete, conditional and graph-structured spaces naturally, which is why it took hold in architecture search. The distinction is less sharp in practice than in principle. On NAS-Bench-101, SMAC, a Bayesian optimizer with a random-forest surrogate, matched regularized evolution, while TPE, another model-based method, did no better than random search (Ying et al., 2019, §4.1).
 
 ## What we have learned
 

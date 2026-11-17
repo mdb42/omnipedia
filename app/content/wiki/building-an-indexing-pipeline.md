@@ -11,7 +11,7 @@ Reading HW01 again after writing the rest of this topic shows how many of them a
 
 Here is the route. First come reading files and assigning document identifiers. Then the single line that tokenizes, filters, and stems, and what it does to Reuters-21578. Next the postings representation and what it costs in memory. Finally saving the index and building it in parallel, followed by a table of the changes.
 
-To make the stages concrete, the measurements below run HW01's choices over a larger collection than the assignment's. That collection is Reuters-21578 (Lewis, 1997), the 10,788 news stories that the [[term-statistics|term statistics]] and [[index-compression|index compression]] articles also use. The scripts apply the same NLTK tokenizer, filter, and stemmer, without stop-word removal.
+To make the stages concrete, the measurements below run HW01's choices over a larger collection than the assignment's. That collection is Reuters-21578 (Lewis, 1997), the 10,788 news stories that the [[term-statistics|term statistics]] and [[index-compression|index compression]] articles also use. The scripts apply the same NLTK tokenizer, filter, and stemmer (Bird, Klein, and Loper, 2009), without stop-word removal.
 
 ## Reading files
 
@@ -132,7 +132,7 @@ The in-memory form is about sixty times the size of the variable-byte postings. 
 The index is saved with `pickle` and can be exported to JSON for inspection. Pickle is convenient but has two drawbacks for anything beyond a course project:
 
 - it is specific to Python;
-- loading a pickle file can execute arbitrary code, so a pickled index should never be loaded from an untrusted source.
+- loading a pickle file can execute arbitrary code, so a pickled index should never be loaded from an untrusted source (Python Software Foundation, *The Python Standard Library*, `pickle`).
 
 A simple documented format, such as a dictionary file and a postings file of encoded integers, avoids both problems. It is also the form that the [[index-construction|index construction]] algorithms naturally produce.
 
@@ -158,7 +158,7 @@ None of these changes was needed to complete the assignment. Each becomes necess
 
 ## Worked problems
 
-These three problems are posed on HW01's own choices and are solved with the article's script, `tools/experiments/indexing/pipeline_checks.py`, which checks every answer. The course text's exercises on these subjects are worked in the articles on the individual stages.
+These three problems are posed on HW01's own choices and are solved with the article's script, `tools/experiments/indexing/pipeline_checks.py`, which checks every answer. The course text's exercises on these subjects (Manning, Raghavan, and Schütze, 2008, chapters 1–2) are worked in the articles on the individual stages.
 
 **Problem 1.** A file stores the word *Zürich* in Latin-1. Give its bytes, and what HW01's `open(..., encoding='utf-8', errors='ignore')` reads. Then give what `errors='replace'` reads, and what a reader that assumes Latin-1 makes of the same word stored in UTF-8.
 

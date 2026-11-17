@@ -58,7 +58,7 @@ With two ways to treat term frequency, two to treat document frequency, and seve
 
 ## The SMART notation
 
-The SMART system named each weighting scheme with three letters for documents and three for queries, written `ddd.qqq`. The first letter gives the term frequency component, the second the document frequency component, and the third the normalization (Manning, Raghavan, and Schütze, 2008, §6.4.3). Salton and Buckley (1988) used an earlier version of the notation with different letters, in which their recommended scheme is written `tfc.nfx`. The letters below follow the later SMART usage:
+The SMART system named each weighting scheme with three letters for documents and three for queries, written `ddd.qqq`. The first letter gives the term frequency component, the second the document frequency component, and the third the normalization (Manning, Raghavan, and Schütze, 2008, §6.4.3). Salton and Buckley (1988) used an earlier version of the notation with different letters, in which the scheme they found best overall is written `tfc.nfx` (their Table 2). The letters below follow the later SMART usage:
 
 | Letter | Term frequency | Letter | Document frequency | Letter | Normalization |
 |---|---|---|---|---|---|
@@ -198,7 +198,7 @@ The gain is much smaller than on TREC. A likely reason, which this experiment do
 
 ## Choosing a scheme
 
-Salton and Buckley (1988) compared many combinations of these components on several test collections. Their general recommendations were term frequency with IDF and cosine normalization for documents, and augmented term frequency with IDF for queries. Their summary of some twenty years of experiments is that single terms with appropriate weights retrieve better than more elaborate representations of text, and that this result depends heavily on the choice of weighting.
+Salton and Buckley (1988) compared 287 distinct combinations of these components on six test collections. The scheme they found best overall uses term frequency with IDF and cosine normalization for documents, and augmented term frequency with IDF for queries. Their recommendations (§4) make the choice depend on the collection. Augmented term frequency suits short queries and documents with a technical vocabulary, and raw term frequency suits long queries and a more varied vocabulary. Cosine normalization is for documents whose vectors vary widely in length, and it can be left out when they are short and of similar length. Their summary of some twenty years of experiments is that single terms with appropriate weights retrieve better than more elaborate representations of text, and that this result depends heavily on the choice of weighting.
 
 Later work replaced fixed choices with tuned parameters, as in pivoted normalization and BM25, chosen by measuring effectiveness on test collections with the methods of [[retrieval-evaluation|evaluation]]. The components themselves remain the building blocks: some dampened form of term frequency, some form of IDF, and some form of length normalization.
 

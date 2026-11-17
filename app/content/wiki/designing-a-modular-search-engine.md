@@ -52,7 +52,7 @@ Nothing depends on the presenter, so the same engine can drive a command-line in
 
 A table of boundaries is easy to agree with. Does it hold up as code? It does: the following Python implements the core of this design. It is deliberately small, but it runs, and it reproduces the four-document example from the [[search-engine-architecture|architecture article]].
 
-The **analyzer** is a single class used for both documents and queries:
+The **analyzer** is a single class used for both documents and queries. It stems with the algorithm of Porter (1980) in its original form:
 
 ```python
 import math
@@ -126,7 +126,7 @@ class InMemoryIndex(Index):
 
 The sketch rejects a second `add` with an identifier already in the index. Simply overwriting would leave the old version's postings in place. A replaced document would then still match terms it no longer contains. Supporting updates properly requires a delete operation that removes those postings and adjusts the collection statistics.
 
-**Rankers** share one method. A Boolean conjunction and a TF-IDF scorer are interchangeable because both use only the index interface:
+**Rankers** share one method. A Boolean conjunction and a TF-IDF scorer are interchangeable because both use only the index interface. Both models are the course text's: the intersection of postings lists (Manning, Raghavan, and Schütze, 2008, chapter 1) and the sum of term frequency times inverse document frequency over the query terms (chapter 6), computed on terms prepared as in its chapter 2:
 
 ```python
 class Ranker(ABC):

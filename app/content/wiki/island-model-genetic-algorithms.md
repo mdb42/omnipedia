@@ -135,7 +135,7 @@ Whitley, Rana, and Heckendorn (1999) asked whether island models do well on stan
 
 - **Deceptive function.** Islands helped. A larger single population did not, while several populations converging to different solutions did.
 - **Rastrigin's function.** Islands did not help, and a larger single population helped a great deal. Dividing the population only made it harder for good subsolutions to spread.
-- **Nonseparable functions.** The single large population performed best in the large-population experiments.
+- **Nonseparable functions.** No configuration solved either one. Without migration the islands were clearly worse than the single population. With migration the single population was still better in general on Powell's function, although 50 islands of 100 appeared to do better than it, and on Rana's function the island models behaved much like the single population.
 
 With a smaller total population of 500 and mutation, the picture changed. Island models with migration did as well as or better than the single population on all their test functions. On Rastrigin's function, 5 islands of 100 solved the problem in significantly fewer evaluations, and on Powell's function both island configurations found significantly better solutions. Their conclusion was that the separability hypothesis was only partly correct. Island models are most likely to help where enlarging a single population does not.
 

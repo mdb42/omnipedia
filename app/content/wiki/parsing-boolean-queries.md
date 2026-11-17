@@ -37,7 +37,7 @@ Precedence decides how different operators group. **Associativity** decides how 
 
 ## A recursive-descent parser
 
-How does a grammar become code? A grammar of this shape translates directly into a **recursive-descent parser**, with one function per rule:
+How does a grammar become code? A grammar of this shape translates directly into a **recursive-descent parser**, with one function per rule (Aho, Lam, Sethi, and Ullman, 2006, chapter 4):
 
 ```python
 import re
@@ -151,7 +151,7 @@ On the example postings, with five documents in the collection:
 
 This evaluator uses Python sets for clarity. It assumes that any leaves whose words analysis would discard, such as stop words, have already been removed from the tree, for reasons explained below. A production evaluator differs in three ways:
 
-- it works on sorted postings lists with the [[postings-intersection|merge algorithms]];
+- it works on sorted postings lists with the [[postings-intersection|merge algorithms]] (Manning, Raghavan, and Schütze, 2008, §1.3);
 - it reorders the tree's children before evaluating them, as described in [[boolean-query-optimization|optimizing Boolean queries]];
 - it turns `x AND NOT y` into a single difference operation rather than computing a complement.
 
@@ -321,4 +321,4 @@ That completes the machinery, from query string to merged postings. The next art
 ## References
 
 - Aho, A. V., Lam, M. S., Sethi, R., and Ullman, J. D. (2006). *Compilers: Principles, Techniques, and Tools*, 2nd edition, chapter 4. Addison-Wesley.
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 1.3–1.4. Cambridge University Press.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, section 1.3. Cambridge University Press.

@@ -13,7 +13,7 @@ Here is the route. First we follow a need from a person's head into a query, and
 
 ## From need to query
 
-The previous article distinguished the information need from the query. Robert Taylor (1968), studying how librarians interview patrons at a reference desk, described four levels of a need, each a narrower expression of the one before:
+The previous article distinguished the information need from the query. Robert Taylor (1968), studying how librarians interview patrons at a reference desk, described four levels of a need (p. 182), each a narrower expression of the one before:
 
 1. The **visceral** need: an unexpressed and perhaps unconscious sense that something is missing.
 2. The **conscious** need: a mental description of the gap, often vague and rambling.
@@ -188,7 +188,7 @@ Each later topic handles relevance in a different way, and the differences are a
 - [[relevance-feedback|Relevance feedback]] uses relevance judgments from the searcher, rather than an assessor, to revise the query. It is the clearest case of a system responding to the searcher's own sense of relevance during a search.
 - [[text-classification|Text classification]] reverses the setting: relevance to a standing category is learned from labeled examples, as in spam filtering or routing documents to the right team.
 
-Ultimately a system is built to be useful, and relevance is the measurable stand-in for usefulness. Manning, Raghavan, and Schütze (2008, §8.6) call the true objective **user utility**, and note that relevance is a proxy for it. The same distinction returns when the reader of the retrieved passages is a language model: Salemi and Zamani (2024) score each passage by how well the model performs its task when given that passage alone, which is situational relevance with the model as the reader, and report that human relevance annotations, such as the provenance labels of the KILT benchmark, show only a minor correlation with the quality of the generated output.
+Ultimately a system is built to be useful, and relevance is the measurable stand-in for usefulness. Manning, Raghavan, and Schütze (2008, §8.6.2) call the true objective **user utility**, and note that relevance is a proxy for it. The same distinction returns when the reader of the retrieved passages is a language model: Salemi and Zamani (2024) score each passage by how well the model performs its task when given that passage alone, which is situational relevance with the model as the reader, and report that human relevance annotations, such as the provenance labels of the KILT benchmark, show only a minor correlation with the quality of the generated output.
 
 ## Worked problems
 

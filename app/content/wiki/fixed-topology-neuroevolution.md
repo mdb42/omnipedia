@@ -108,7 +108,7 @@ Larger networks and harder tasks change these proportions, and random search doe
 
 Swap the two hidden units of a network: exchange their incoming weights and biases, and exchange their outgoing weights. The new network computes exactly the same function, but its genome is different.
 
-Montana and Davis (1989) made this observation. They designed a crossover operator around it, which tried to match up hidden units that played the same role in the two parents before exchanging them. In their experiments it performed about as well as their two simpler crossover operators. Stanley and Miikkulainen (2002) trace the difficulty, under the name **competing conventions**, to Montana and Davis and to Schaffer, Whitley and Eshelman (1992). Radcliffe (1993) called it the **permutations problem**. A network with $n$ hidden units in one layer has $n!$ orderings of those units, all computing the same function.
+Montana and Davis (1989) made this observation. They designed a crossover operator around it, which tried to match up hidden units that played the same role in the two parents before exchanging them. In their experiments it performed about as well as their two simpler crossover operators. Stanley and Miikkulainen (2002) trace the difficulty, under the name **competing conventions**, to Montana and Davis and to Schaffer, Whitley and Eshelman (1992). They note that it is also known as the **permutations problem**, citing Radcliffe (1993). A network with $n$ hidden units in one layer has $n!$ orderings of those units, all computing the same function.
 
 This is a case of the redundancy described in [[gp-representations-beyond-trees|genetic programming beyond trees]]: many genotypes map to the same phenotype. There, redundancy made many mutations neutral. Here it works against crossover.
 
@@ -187,7 +187,7 @@ A common reading is that the problem is rare, because inside a converged populat
 
 Another route evolves neurons instead of whole networks. In **SANE** (Symbiotic, Adaptive Neuro-Evolution), Moriarty and Miikkulainen (1996) evolved a population of hidden neurons, each a partial solution. Networks are formed by combining neurons for evaluation. A neuron's fitness reflects how well the networks it takes part in perform.
 
-The authors argue that this symbiotic arrangement encourages both cooperation and specialization. In their account, that speeds the search and helps it avoid converging on poor solutions. On the inverted pendulum task, SANE built effective networks substantially faster than three other methods: the Adaptive Heuristic Critic, Q-learning and the GENITOR genetic algorithm.
+The authors argue that this symbiotic arrangement encourages both cooperation and specialization. In their account, that speeds the search and helps it avoid converging on poor solutions. On the inverted pendulum task, SANE formed effective networks 9 to 16 times faster than the Adaptive Heuristic Critic and 2 times faster than Q-learning and the GENITOR neuroevolution system.
 
 **Enforced Sub-Populations** (ESP), introduced by Gomez and Miikkulainen (1997), keeps SANE's population of neurons but splits it:
 

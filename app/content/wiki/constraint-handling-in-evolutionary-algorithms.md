@@ -110,7 +110,7 @@ with $C = 0.5$ and $\alpha, \beta \in \{1, 2\}$ in their experiments. The penalt
 - it is multiplied by $\beta_2 > 1$ if it was infeasible in every one of them;
 - otherwise it is left unchanged.
 
-The two factors differ, $\beta_1 \ne \beta_2$, to avoid cycling. The reasoning is simple. If the search keeps finding only feasible solutions, the penalty is presumably larger than needed. If it keeps finding only infeasible ones, it is too small.
+The two factors differ, $\beta_1 \ne \beta_2$, to avoid cycling (the rule is given here as Coello Coello, 2002, presents it). The reasoning is simple. If the search keeps finding only feasible solutions, the penalty is presumably larger than needed. If it keeps finding only infeasible ones, it is too small.
 
 ## Deb's feasibility rules
 

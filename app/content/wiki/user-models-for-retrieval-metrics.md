@@ -46,7 +46,7 @@ With $p = 0.5$ the user reads 2 documents on average, with $p = 0.8$ five, and w
 
 $$\mathrm{RBP} = (1 - p) \sum_{i=1}^{\infty} r_i\, p^{\,i-1}.$$
 
-This is the formula of Moffat and Zobel (2008). The weight of rank $i$ is $(1 - p)\,p^{\,i-1}$, and it has a second reading. It is the probability that the user reads rank $i$ and then stops, that is, the probability that rank $i$ is the last document read. So RBP is also the probability that the last document the user reads is relevant. The weights are a geometric distribution, and they sum to 1.
+This is the formula of Moffat and Zobel (2008, §4.1), who derive it the same way, as expected utility divided by the expected number of documents inspected. The weight of rank $i$ is $(1 - p)\,p^{\,i-1}$, and it has a second reading. It is the probability that the user reads rank $i$ and then stops, that is, the probability that rank $i$ is the last document read. So RBP is also the probability that the last document the user reads is relevant. The weights are a geometric distribution, and they sum to 1.
 
 **On the worked ranking.** The relevant documents are at ranks 1, 3, 6 and 9, so the sum has four terms, $p^0 + p^2 + p^5 + p^8$. With $p = 0.8$:
 
@@ -70,7 +70,7 @@ Suppose a ranking is judged completely down to depth $d$ and nothing is known be
 
 $$(1 - p) \sum_{i=d+1}^{\infty} p^{\,i-1} = (1 - p) \cdot \frac{p^{\,d}}{1 - p} = p^{\,d}.$$
 
-If every one of those documents were nonrelevant, RBP would be the value computed from the top $d$; if every one were relevant, it would be larger by $p^d$. So the true value lies in an interval of width $p^d$ above the computed one. Moffat and Zobel call the width the **residual**. Unjudged documents within the top $d$ are handled the same way. Each could add its own weight if it turned out relevant, so with $U$ the set of unjudged ranks in the top $d$,
+If every one of those documents were nonrelevant, RBP would be the value computed from the top $d$; if every one were relevant, it would be larger by $p^d$. So the true value lies in an interval of width $p^d$ above the computed one. Moffat and Zobel call the width the **residual** (2008, §4.4). Unjudged documents within the top $d$ are handled the same way. Each could add its own weight if it turned out relevant, so with $U$ the set of unjudged ranks in the top $d$,
 
 $$\text{residual} = (1 - p) \sum_{i \in U} p^{\,i-1} \;+\; p^{\,d}, \qquad \mathrm{RBP}_{\text{base}} \;\le\; \mathrm{RBP} \;\le\; \mathrm{RBP}_{\text{base}} + \text{residual},$$
 
@@ -94,23 +94,23 @@ whatever the rest of the ranking contains. With $p = 0.8$ the move from rank 3 t
 
 The persistence model has the user continue or stop without regard to what was just read. A user who has just found the answer is unlikely to behave that way.
 
-**The cascade model.** Craswell, Zoeter, Taylor, and Ramsey (2008) proposed a model of clicks in which the user examines results from the top, one at a time. At each result the user either clicks it, with a probability that depends on the document, or skips it and moves to the next. A user who clicks stops; a user who skips always continues. The probability of a click at rank $i$ is then the document's own probability times the probability that every document above was skipped. In a comparison with position-based alternatives on a large log of perturbed rankings, they found that the cascade model best explained the position bias in the top ranks. [[online-evaluation|Online evaluation]] describes the family of click models this belongs to.
+**The cascade model.** Craswell, Zoeter, Taylor, and Ramsey (2008) proposed a model of clicks in which the user examines results from the top, one at a time. At each result the user either clicks it, with a probability that depends on the document, or skips it and moves to the next. A user who clicks stops; a user who skips always continues. The probability of a click at rank $i$ is then the document's own probability times the probability that every document above was skipped (§2, equation 4). They tested it against position-based alternatives in an experiment that exchanged adjacent results of a web search engine, and found that the cascade model best explained the position bias in the top ranks. From rank 4 down it did worse than a baseline that makes no correction for position, though no model differed significantly from that baseline there (§5.2). [[online-evaluation|Online evaluation]] describes the family of click models this belongs to.
 
 **From clicks to a measure.** Chapelle, Metzler, Zhang, and Grinspan (2009) turned the cascade model into an effectiveness measure. Let $R_i$ be the probability that the document at rank $i$ satisfies the user. Under the cascade model the user stops at rank $r$ when the documents at ranks 1 to $r - 1$ all failed to satisfy and the one at rank $r$ succeeded:
 
 $$P(\text{user stops at rank } r) = R_r \prod_{i=1}^{r-1} (1 - R_i).$$
 
-A user who stops at rank $r$ has read $r$ documents to be satisfied once, and the measure scores that outcome $1/r$, as reciprocal rank does. **Expected reciprocal rank** is the expectation of that score:
+A user who stops at rank $r$ has read $r$ documents to be satisfied once, and the measure scores that outcome $1/r$, as reciprocal rank does. **Expected reciprocal rank** is the expectation of that score (2009, §4, equation 5):
 
 $$\mathrm{ERR} = \sum_{r=1}^{n} \frac{1}{r}\, R_r \prod_{i=1}^{r-1} (1 - R_i).$$
 
-A user whom no document satisfies contributes 0. It remains to say where $R_i$ comes from. Chapelle and colleagues map the relevance grade $g$ of a document to a probability with the same exponential form as the gain of [[ndcg|nDCG]]:
+A user whom no document satisfies contributes 0. It remains to say where $R_i$ comes from. Chapelle and colleagues note that the mapping can be chosen in different ways, and take one that maps the relevance grade $g$ of a document to a probability with the same exponential form as the gain of [[ndcg|nDCG]] (§4, equation 4):
 
 $$R(g) = \frac{2^{g} - 1}{2^{\,g_{\max}}}, \qquad g \in \{0, 1, \dots, g_{\max}\}.$$
 
 With grades 0 to 3 the probabilities are 0, 1/8, 3/8 and 7/8. Even a document of the top grade leaves a chance of $1/2^{g_{\max}}$ that the user reads on.
 
-**Two properties follow at once.** First, ERR lies between 0 and 1. The stopping probabilities are those of disjoint events, so they sum to at most 1, and each is multiplied by $1/r \le 1$. Second, ERR generalizes reciprocal rank. If every relevant document satisfied with probability 1 and every nonrelevant one with probability 0, the user would stop at the first relevant document with certainty, the only nonzero term would be that rank's, and ERR would be exactly the reciprocal rank. With the mapping above this limit is never reached, because $R(g_{\max}) < 1$.
+**Two properties follow at once.** First, ERR lies between 0 and 1. The stopping probabilities are those of disjoint events, so they sum to at most 1, and each is multiplied by $1/r \le 1$. Second, ERR generalizes reciprocal rank. If every relevant document satisfied with probability 1 and every nonrelevant one with probability 0, the user would stop at the first relevant document with certainty, the only nonzero term would be that rank's, and ERR would be exactly the reciprocal rank (Chapelle and colleagues state this case, with every $R_i$ equal to 0 or 1, in their §5). With the mapping above this limit is never reached, because $R(g_{\max}) < 1$.
 
 **On the graded example.** The [[ndcg|nDCG article]]'s worked example has grades 3, 2, 3, 0, 1, 2 at ranks 1 to 6, with $g_{\max} = 3$:
 
@@ -149,7 +149,7 @@ Its reciprocal rank is 1. The difference is the model's allowance for a relevant
 
 ## Average precision as a user model
 
-Average precision was defined in [[mean-average-precision|its own article]] without any user in view, and Moffat, Webber, and Zobel (2007) argued that no plausible search model corresponds to it, "because no user knows in advance the number of relevant answers in the collection they are addressing" (quoted in Robertson, 2008, §3). Robertson (2008) supplied one, and showed that the user needs no such knowledge.
+Average precision was defined in [[mean-average-precision|its own article]] without any user in view, and Moffat, Webber, and Zobel (2007) argued that no plausible search model corresponds to it, "because no user knows in advance the number of relevant answers present in the collection they are addressing" (2007, §2; Robertson, 2008, §3, quotes the passage). Robertson (2008) supplied one, and showed that the user needs no such knowledge.
 
 **Robertson's model.** The user reads down the ranking and stops at a relevant document, the one at which their need is met. Different users need different amounts: one is satisfied by the first relevant document, another needs the third. Let $p_s(n)$ be the probability that a user's stopping point is the relevant document at rank $n$. A user who stops at rank $n$ has read $n$ documents, and the natural score for that outcome is the precision there. The expected precision at the stopping point is
 
@@ -197,14 +197,14 @@ The residual shows what a shallower evaluation would have cost. Evaluated to dep
 
 ## Limits
 
-- **The parameters are assumptions.** RBP's $p$ and ERR's mapping from grades to probabilities are chosen, not measured, in this article. Moffat and Zobel report results at $p = 0.5$, 0.8 and 0.95; the right value for a service is an empirical question about its users, answerable from logs of the kind [[online-evaluation|online evaluation]] describes.
-- **The models are simple.** No model here lets a user skip a result, return to an earlier one, or be put off by a run of poor results. Chapelle and colleagues report that ERR correlated better with measures derived from clicks than other judgment-based measures did on their search-engine data, which is evidence for the cascade assumption in web search and not a general result.
-- **RBP is not normalized.** Its ceiling for a query is $1 - p^R$, so means over queries mix different ceilings, as means of precision at $k$ do.
+- **The parameters are assumptions.** RBP's $p$ and ERR's mapping from grades to probabilities are chosen, not measured, in this article. Moffat and Zobel report results at $p = 0.5$, 0.8 and 0.95 (2008, §5); the right value for a service is an empirical question about its users, answerable from logs of the kind [[online-evaluation|online evaluation]] describes.
+- **The models are simple.** No model here lets a user skip a result, return to an earlier one, or be put off by a run of poor results. Chapelle and colleagues report that ERR correlated better with measures derived from clicks than other judgment-based measures did on the click logs of a commercial search engine in two markets (2009, §6.2), which is evidence for the cascade assumption in web search and not a general result.
+- **RBP is not normalized.** Its ceiling for a query is $1 - p^R$, so means over queries mix different ceilings, as means of precision at $k$ do. Moffat and Zobel give the case of five relevant documents at $p = 0.95$, where RBP must stay below 0.23, and choose not to normalize by the ceiling (2008, §4.2).
 - **ERR's top-heaviness is extreme.** With a top-graded document at rank 1, at most $1/2^{g_{\max}}$ of the score's range is left for everything below. That suits a need one document can meet, and it suits poorly a need for many documents.
 
 ## Worked problems
 
-The course text predates both measures and sets no exercise on them, so the problems below are posed on this unit's rankings. Each answer is asserted in `tools/experiments/eval_measures/user_models.py`.
+The course text (Manning, Raghavan, and Schütze, 2008) went to press before either paper was published and sets no exercise on these measures, so the problems below are posed on this unit's rankings. Each answer is asserted in `tools/experiments/eval_measures/user_models.py`.
 
 **Problem 1 (RBP of the second worked query).** The second query of [[mean-average-precision|mean average precision]] has relevant documents at ranks 2, 5 and 8 of ten judged results. Compute its RBP at $p = 0.8$ with its residual, and compare the ordering of the two worked queries under RBP and under average precision.
 

@@ -15,7 +15,7 @@ The route follows the query. First we ask who is asking and what for, since the 
 
 ### Short queries, quick decisions
 
-Studies of search logs established early what web queries look like. In an analysis of about a billion search requests to AltaVista, Silverstein, Marais, Henzinger, and Moricz (1999) found three things:
+Studies of search logs established early what web queries look like. In an analysis of about a billion search requests to AltaVista, Silverstein, Marais, Henzinger, and Moricz (1999, Tables 2, 6 and 7) found three things:
 
 - distinct queries averaged 2.35 terms;
 - for 85 percent of queries, only the first page of results was requested;
@@ -33,7 +33,7 @@ Andrei Broder (2002) classified web queries by the need behind them:
 - **Informational** queries seek information assumed to exist on one or more pages: `how do vaccines work`, `causes of the 1929 crash`. Several pages may serve the need, and the user may read more than one.
 - **Transactional** queries seek a site where something further will be done: shopping, downloading, booking, or using a service. `buy running shoes` and `convert pdf to word` are transactional.
 
-Broder estimated the proportions from a survey of AltaVista users and from a sample of its query log. Informational queries were the largest group, navigational queries made up roughly a fifth to a quarter, and transactional queries most of the remainder. Rose and Levinson (2004) refined the taxonomy with subcategories, such as informational queries that ask for advice or for a list.
+Broder estimated the proportions from a survey of AltaVista users and from a sample of its query log. Informational queries were the largest group (an estimated 39 percent in the survey and 48 percent in the log), navigational queries made up roughly a fifth to a quarter (24.5 and 20 percent), and transactional queries about a third (an estimated 36 percent and 30 percent). The course text summarizes the three classes (Manning, Raghavan, and Schütze, 2008, §19.4.1). Rose and Levinson (2004) refined the taxonomy with subcategories, such as informational queries that ask for advice or for a list.
 
 **Example (the thesis student's query).** The thesis student's query from [[what-is-information-retrieval|What Information Retrieval Is]], `climate arctic biodiversity`, is informational: no single site is the answer, and the student will want to read several sources. So the engine should fill the top of the page with several good, different documents, not one official site.
 
@@ -103,17 +103,17 @@ The candidates are then scored. Web ranking combines evidence of two kinds.
 
 - **Text match**: how well the page's words match the query, measured by functions such as [[tf-idf|TF-IDF]] and [[okapi-bm25|BM25]]. These are computed for the title, headings, body and URL, either separately or combined across fields as in [[bm25f|BM25F]]. Matches in the title count more than matches in the body.
 - **Proximity**: whether the query terms appear close together, which distinguishes a page about *climate policy* from one that mentions *climate* and *policy* in different sections.
-- **Anchor text**: the words in links that point to the page. Anchor text often describes a page better than the page describes itself, because it is written by other people for readers who have not yet seen the page. A company's home page may not contain the phrase *car manufacturer*, but links to it often do. Brin and Page (1998) identified anchor text as one of the main sources of Google's early quality.
+- **Anchor text**: the words in links that point to the page. Anchor text often describes a page better than the page describes itself, because it is written by other people for readers who have not yet seen the page. A company's home page may not contain the phrase *car manufacturer*, but links to it often do. Brin and Page (1998, §2.2) identified anchor text as one of the main sources of Google's early quality.
 - **Click history**: how users responded when the page was shown for this or similar queries. As discussed in the [[relevance|article on relevance]], clicks are biased toward higher positions, so they are useful mainly as relative evidence.
 
 **Query-independent signals** describe a page regardless of the query:
 
-- **Link-based authority**, such as [[pagerank|PageRank]], which treats a link as an endorsement and rates a page highly if pages that are themselves highly rated link to it.
-- **Quality and spam indicators** computed when the page is indexed. Ntoulas, Najork, Manasse, and Fetterly (2006) showed that spam pages can be detected from content features alone, such as unusually repetitive text or words copied from popular queries.
+- **Link-based authority**, such as [[pagerank|PageRank]], which treats a link as an endorsement and rates a page highly if pages that are themselves highly rated link to it (Manning, Raghavan, and Schütze, 2008, §21.2).
+- **Quality and spam indicators** computed when the page is indexed. Ntoulas, Najork, Manasse, and Fetterly (2006) showed that most of the spam pages in their sample could be detected from content features alone, such as unusually repetitive text or a page stuffed with popular words.
 - **Freshness**, estimated from when a page was created or last substantively changed.
 - **Page properties** such as language, the region it targets, and whether it loads quickly and displays well on a phone.
 
-Some signals become important only for certain queries. Freshness barely matters for `barack obama biography` and dominates for `best budget smartphone`, where a review from two years ago describes phones no longer sold. For a query about a news event, the most useful pages may be only hours old. The engine must recognize that a query has become newsworthy before links and clicks have accumulated (Dong et al., 2010). Location matters for `pizza delivery` and not for `pythagorean theorem`.
+Some signals become important only for certain queries. Freshness barely matters for `barack obama biography` and dominates for `best budget smartphone`, where a review from two years ago describes phones no longer sold. For a query about a news event, the most useful pages may be only hours old. Such pages have had little time to gather links and clicks, so the engine must recognize that a query has become newsworthy and rank with evidence of recency (Dong et al., 2010). Location matters for `pizza delivery` and not for `pythagorean theorem`.
 
 No hand-written formula combines this many signals well across every kind of query. Web engines use [[learning-to-rank|learning to rank]]. Each candidate becomes a vector of signal values, and a model trained on human relevance judgments and on behavioral data learns how to combine them. The classical retrieval models of this course survive inside these systems as features, and BM25 computed over fields is among the strongest inputs. In the dataset that Yahoo released from its engine for a public learning-to-rank competition, each pair of query and page is described by up to 700 features (519 in one of its two sets, 596 in the other). The organizers describe one of them, a text-match score built on BM25F with a term-proximity model, as "one of the most predictive features for relevance" (Chapelle and Chang, 2011, §4.4).
 
@@ -159,7 +159,7 @@ A ranked list is still not a results page. The top ten must be checked against e
 
 Much of the web is copied. The same article appears on many sites, the same page is reachable at several URLs, and mirrors reproduce entire sites. A results page that shows five copies of one article wastes four positions.
 
-Engines detect exact duplicates with fingerprints of the page content. They detect near-duplicates with **shingling** (Broder, Glassman, Manasse, and Zweig, 1997). Each page is reduced to a sample of its overlapping word sequences, and pages that share most of their sample are treated as copies. Much of this work happens at indexing time, so that clusters of copies are already known when the results page is assembled and can be collapsed to a single representative. [[near-duplicate-detection|Near-duplicate detection]] covers the method in detail, and [[web-crawling|web crawling]] covers where it fits in gathering the collection.
+Engines detect exact duplicates with fingerprints of the page content. They detect near-duplicates with **shingling** (Broder, Glassman, Manasse, and Zweig, 1997; Manning, Raghavan, and Schütze, 2008, §19.6). Each page is reduced to a sample of its overlapping word sequences, and pages that share most of their sample are treated as copies. Much of this work happens at indexing time, so that clusters of copies are already known when the results page is assembled and can be collapsed to a single representative. [[near-duplicate-detection|Near-duplicate detection]] covers the method in detail, and [[web-crawling|web crawling]] covers where it fits in gathering the collection.
 
 ### Diversity
 

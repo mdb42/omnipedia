@@ -211,7 +211,7 @@ $$i \cdot \frac{1}{L} \left(1 - \frac{1}{L}\right)^{L-1} \ge \frac{i}{eL}$$
 
 per evaluation. The inequality is $(1 - 1/L)^{L-1} \ge 1/e$. For $L = 1$ the left side is 1. For $L \ge 2$ it holds because $\ln\bigl(1 + \tfrac{1}{L-1}\bigr) \le \tfrac{1}{L-1}$, so $(L-1) \ln\bigl(1 - \tfrac{1}{L}\bigr) = -(L-1) \ln\bigl(1 + \tfrac{1}{L-1}\bigr) \ge -1$. For $L = 50$ and $i = 1$ the bound is $1/(50e) \approx 0.0074$, so the expected wait for the last zero is at most $50e \approx 136$ evaluations. The experiment section of the [[fitness-landscapes|fitness landscapes]] article sums these waits over $i$ and obtains the bound $e L H_L \approx e L \ln L$ on the expected run time, where $H_L$ is the $L$-th harmonic number.
 
-That estimate has the right order of growth, which is known exactly. Droste, Jansen, and Wegener (2002) proved that the $(1+1)$ EA needs $\Theta(L \log L)$ evaluations in expectation on OneMax, and on every linear function of the bits. The logarithmic factor comes from the end of the run, when only a few zeros remain and a random mutation rarely hits one of them.
+That estimate has the right order of growth, which is known exactly. Droste, Jansen, and Wegener (2002) proved that the $(1+1)$ EA needs $\Theta(L \log L)$ evaluations in expectation on OneMax, and on every linear function of the bits whose weights are all non-zero. The logarithmic factor comes from the end of the run, when only a few zeros remain and a random mutation rarely hits one of them.
 
 **The population EA.** It follows the same shape, shifted to the right. It evaluates 20 children per generation, and early on most of them duplicate progress another child has already made.
 

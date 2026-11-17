@@ -11,7 +11,7 @@ A measure **corrected for chance** has two properties. Its expected value is 0 f
 
 Here is the route. First we derive the adjusted Rand index from a chance model and compute it on the seventeen documents. Then we apply the same correction to mutual information. Next we feed every external measure clusterings that should score badly: singletons, a single cluster, and random ones. Finally we follow the measures on Reuters as the number of clusters grows from 2 to 50, and solve one problem in full.
 
-The running example is the one of [[clustering-evaluation|evaluating clusterings]]: seventeen documents of Manning, Raghavan, and Schütze (2008, §16.3) in three classes of 8, 5 and 4 (written x, o and ◇) and three clusters of 6, 6 and 5. That article computes the quantities used below. Of the $\binom{17}{2} = 136$ pairs of documents, 40 share a cluster and 44 share a class. The pair counts are $TP = 20$, $FP = 20$, $FN = 24$ and $TN = 72$, and the Rand index is $92/136 = 0.676$. The mutual information is $I = 0.3919$ nats, the entropies are $H(\Omega) = 1.0951$ and $H(C) = 1.0551$ with mean 1.0751, and NMI is 0.365. Purity is 0.706, $F_1$ is 0.476 and $F_5$ is 0.456.
+The running example is the one of [[clustering-evaluation|evaluating clusterings]]: seventeen documents of Manning, Raghavan, and Schütze (2008, §16.3, Figure 16.4) in three classes of 8, 5 and 4 (written x, o and ◇) and three clusters of 6, 6 and 5. That article computes the quantities used below. Of the $\binom{17}{2} = 136$ pairs of documents, 40 share a cluster and 44 share a class. The pair counts are $TP = 20$, $FP = 20$, $FN = 24$ and $TN = 72$, and the Rand index is $92/136 = 0.676$. The mutual information is $I = 0.3919$ nats, the entropies are $H(\Omega) = 1.0951$ and $H(C) = 1.0551$ with mean 1.0751, and NMI is 0.365. Purity is 0.706, $F_1$ is 0.476 and $F_5$ is 0.456.
 
 ## The adjusted Rand index
 
@@ -55,7 +55,7 @@ Mutual information also gives credit for chance agreement, and the same correcti
 
 $$\mathrm{AMI} = \frac{I - E[I]}{[H(\Omega) + H(C)]/2 - E[I]}.$$
 
-Vinh, Epps, and Bailey give versions with other upper bounds in the denominator. This one matches the NMI of [[clustering-evaluation|evaluating clusterings]] and is scikit-learn's default.
+Vinh, Epps, and Bailey give versions with other upper bounds in the denominator. This one matches the NMI of [[clustering-evaluation|evaluating clusterings]] and has been scikit-learn's default since version 0.22.
 
 For the example the script evaluates the sum and finds $E[I] = 0.1517$ nats, so $\mathrm{AMI} = (0.3919 - 0.1517)/(1.0751 - 0.1517) = 0.260$. The script's exact sum agrees with scikit-learn's value, and on a five-document table it equals the average of $I$ over all 120 deals. Because the entropies are fixed by the model, the expected NMI of a random clustering with these sizes is $0.1517/1.0751 = 0.141$. Chance alone accounts for more than a third of the example's NMI of 0.365.
 

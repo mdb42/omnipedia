@@ -32,7 +32,7 @@ The **hypervolume** of $A$ is the size of the region of objective space that $A$
 
 $$\mathrm{HV}(A) = \lambda\Big( \bigcup_{\mathbf{a} \in A} [a_1, r_1] \times [a_2, r_2] \times \dots \times [a_m, r_m] \Big),$$
 
-where $\lambda$ is Lebesgue measure: area for two objectives, volume for three. Larger is better. Zitzler and Thiele (1998) introduced it as the "size of the space covered". They used it again to compare algorithms when they proposed the strength Pareto evolutionary algorithm (Zitzler and Thiele, 1999).
+where $\lambda$ is Lebesgue measure: area for two objectives, volume for three. Larger is better. Zitzler and Thiele (1998) introduced it as a measure of the size of the space that a set of solutions covers. They used it again to compare algorithms when they proposed the strength Pareto evolutionary algorithm (Zitzler and Thiele, 1999).
 
 Each point contributes a box reaching to the reference point, and the hypervolume is the area of the union of the boxes. In two dimensions the union is a staircase. For the even front A, sorting the points by $f_1$ and adding horizontal strips gives
 
@@ -64,7 +64,7 @@ The strips are not the points' own contributions. The first strip, for example, 
 
 ### Why the hypervolume is trusted
 
-The hypervolume is popular because it respects dominance. Zitzler et al. (2003) call one approximation set **better** than another if every point of the second is weakly dominated by some point of the first and the reverse does not hold. They showed that if $A$ is better than $B$, then $\mathrm{HV}(A) > \mathrm{HV}(B)$, provided every point of $A$ strictly dominates the reference point. An indicator with this property is called **Pareto compliant**, and the hypervolume is the only widely used unary indicator known to have it (Ishibuchi, Masuda, Tanigaki, and Nojima, 2015).
+The hypervolume is popular because it respects dominance. Zitzler et al. (2003) call one approximation set **better** than another if every point of the second is weakly dominated by some point of the first and the reverse does not hold. They observed that if $A$ is better than $B$, then $\mathrm{HV}(A) > \mathrm{HV}(B)$. The proof below shows that this holds provided every point of $A$ strictly dominates the reference point. An indicator with this property is called **Pareto compliant**, and the hypervolume is the only widely used unary indicator known to have it (Ishibuchi, Masuda, Tanigaki, and Nojima, 2015).
 
 The idea: $A$ dominates everything $B$ dominates, and it contains a point that $B$ does not weakly dominate, next to which a small box is dominated by $A$ and by nothing in $B$.
 
@@ -112,7 +112,7 @@ In general, moving the reference point out adds a band along the top of the box 
 
 {{figure: reference-point.svg | Top: the regions dominated by P and Q, darker for the reference point (1.0, 1.0) and lighter for the extra area added at (1.3, 1.3). At r = 1.0, P's end points sit on the edge of the box and own nothing; at r = 1.3 each owns a strip along the top or right edge. Bottom: HV(P) − HV(Q) as the reference point moves from (1, 1) to (2, 2). Notice that it is a straight line crossing zero at r = 59/48 ≈ 1.229, so the ranking of the two sets depends on which side of that value the reference point is placed.}}
 
-Neither choice is wrong; they encode different preferences about the ends of the front. A reference point "slightly worse than the nadir point" is the usual convention. Ishibuchi, Imada, Setoguchi, and Nojima (2018) show that it is not always appropriate for fair comparison, and propose a principled way to choose it. A comparison that reports hypervolumes without the reference point, and without the normalization applied to the objectives, cannot be reproduced. Normalization matters because the hypervolume multiplies quantities measured in each objective's units. An objective with a large range dominates the volume. A reference point set a fixed distance beyond the nadir also sits at a different relative position in each objective. So objectives are usually normalized first.
+Neither choice is wrong; they encode different preferences about the ends of the front. A reference point slightly worse than the nadir point is the usual convention. Ishibuchi, Imada, Setoguchi, and Nojima (2018) show that it is not always appropriate for fair comparison, and propose a principled way to choose it. A comparison that reports hypervolumes without the reference point, and without the normalization applied to the objectives, cannot be reproduced. Normalization matters because the hypervolume multiplies quantities measured in each objective's units. An objective with a large range dominates the volume. A reference point set a fixed distance beyond the nadir also sits at a different relative position in each objective. So objectives are usually normalized first.
 
 ### Computational cost
 

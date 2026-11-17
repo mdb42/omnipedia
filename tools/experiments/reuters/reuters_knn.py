@@ -55,9 +55,15 @@ def evaluate(pred):
 
 
 def knn(k):
+    # A category is assigned when its neighbours hold more than half the similarity weight. The two weights
+    # are summed exactly (math.fsum), so that an exact tie stays a tie: two test stories have ten identical
+    # training stories as their nearest neighbours, five in earn and five not, and a rounded sum put their
+    # share at 0.5000000000000001 (micro-F1 0.860 at k = 10 where the rule gives 0.859).
     s = simk[:, :k]
-    tot = s.sum(1); tot[tot == 0] = 1
-    return evaluate(lambda c: (s * Ytr[c][order[:, :k]]).sum(1) / tot > 0.5)
+    def pred(c):
+        inc = Ytr[c][order[:, :k]]
+        return np.array([math.fsum(r[m]) > math.fsum(r[~m]) for r, m in zip(s, inc)])
+    return evaluate(pred)
 
 
 def centroid(rows):
@@ -74,8 +80,7 @@ print(f"Multinomial NB micro {nb[0]:.3f} macro {nb[1]:.3f}")
 cents = {c: (centroid(Ytr[c]), centroid(~Ytr[c])) for c in TOP10}
 roc = evaluate(lambda c: Xte @ cents[c][0] > Xte @ cents[c][1])
 print(f"Rocchio micro {roc[0]:.3f} macro {roc[1]:.3f} (reuters_vector: 0.724 / 0.485)")
-# reuters_vector.py prints 0.859 for k = 10 micro, this script 0.860; every other value agrees to three
-# decimals. The two sum similarities in a different order, so votes at the 0.5 threshold can differ.
+# reuters_vector.py prints the same values: both scripts sum the votes exactly (see knn above).
 ref = {1: (0.752, 0.678), 5: (0.829, 0.749), 10: (0.859, 0.755), 30: (0.894, 0.745)}
 for k, (a, b) in ref.items():
     m = knn(k)

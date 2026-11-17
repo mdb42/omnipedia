@@ -51,6 +51,14 @@ Innovation numbers follow section 3.2: a global counter, plus a table of the str
 innovations made in the current generation so that identical mutations in one generation share
 numbers. The add-node table is keyed by the innovation number of the split connection.
 
+Reproducibility across Python versions: sums of floating-point values that feed a decision (the
+mean weight difference in the compatibility distance, and the species' adjusted fitness sums)
+use math.fsum, which is correctly rounded on every version. The built-in sum() changed in
+Python 3.12 (compensated summation), and with it a few long runs took a different course
+under Python 3.11 than under 3.13: with delta_t = 4.0, seeds 0 and 24, and with exclusive
+mutations, seed 18. With math.fsum the two versions agree on every run of neat_xor.py,
+neat_worked.py, speciation.py and speciation_worked.py (checked November 2026).
+
 API (stable; other scripts import it)
 -------------------------------------
 Config                      dataclass of all parameters (defaults as above). Ablation switches:
@@ -281,7 +289,7 @@ def distance_terms(a: Genome, b: Genome):
     nonmatch = ka ^ kb
     excess = sum(1 for k in nonmatch if k > cut)
     disjoint = len(nonmatch) - excess
-    wbar = (sum(abs(a.conns[k].weight - b.conns[k].weight) for k in match) / len(match)
+    wbar = (math.fsum(abs(a.conns[k].weight - b.conns[k].weight) for k in match) / len(match)
             if match else 0.0)
     return excess, disjoint, wbar, len(match), max(len(ka), len(kb))
 
@@ -543,7 +551,7 @@ class Population:
             max(fits), float(np.mean(fits)), best.hidden_count()))
 
     def _allocate(self, eligible):
-        total = sum(sp.adjusted_sum for sp in eligible)
+        total = math.fsum(sp.adjusted_sum for sp in eligible)
         n = self.cfg.pop_size
         if total <= 0:
             quotas = [n / len(eligible)] * len(eligible)
@@ -565,7 +573,7 @@ class Population:
                 sp.best_fitness, sp.stagnant = mx, 0
             else:
                 sp.stagnant += 1
-            sp.adjusted_sum = sum(m.fitness / len(sp.members) for m in sp.members)
+            sp.adjusted_sum = math.fsum(m.fitness / len(sp.members) for m in sp.members)
         if champion.fitness > self.best_ever:
             self.best_ever, self.pop_stagnant = champion.fitness, 0
         else:

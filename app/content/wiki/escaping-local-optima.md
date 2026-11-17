@@ -7,7 +7,7 @@ topic: local-search
 
 Start a [[hill-climbing|hill climber]] with the 2-opt neighborhood from a random tour of the 100 cities in the TSPLIB instance kroA100. It stops after about a hundred moves, at a tour roughly 7% longer than the optimum. Nothing in the neighborhood of that tour is shorter. Every way out goes uphill first, through longer tours, and a hill climber never takes such a step. To do better, a search must sometimes accept a worse state, or abandon the current state altogether, and it needs a rule for deciding when.
 
-The methods in this article are different rules of that kind. Each is, layered on top of local search, for leaving a local optimum without losing the best state found. Such general strategies for guiding a heuristic are called **metaheuristics**, a term Glover (1986) introduced along with tabu search. There are four broad answers for a single search:
+The methods in this article are different rules of that kind. Each is a rule, layered on top of local search, for leaving a local optimum without losing the best state found. Such general strategies for guiding a heuristic are called **metaheuristics**, a term Glover (1986) introduced along with tabu search. There are four broad answers for a single search:
 
 - start again somewhere else (**random restarts**);
 - accept worse moves at random, less and less often over time (**simulated annealing**);
@@ -199,7 +199,7 @@ Here is the idea in one sentence: the search must keep enough heat, for long eno
 - any state can be reached from any other by a sequence of moves;
 - the neighborhood satisfies **weak reversibility**: if state $j$ can be reached from state $i$ without passing through any state of cost above $E$, then $i$ can be reached from $j$ in the same way. (A symmetric neighborhood, such as 2-opt, satisfies this.)
 
-Take a local minimum $s$ that is not global. Its **depth** is the smallest $d > 0$ such that some state of lower cost than $s$ can be reached from $s$ without exceeding cost $f(s) + d$. It is the height of the lowest pass out of its valley. Let $d^*$ be the largest depth of any local minimum that is not global, and suppose $T_k$ is nonincreasing and tends to 0. Hajek's theorem concerns the probability that the state at step $k$ is a global minimum. It tends to 1 if and only if
+Take a local minimum $s$ that is not global. Its **depth** is the smallest $d > 0$ such that some state of lower cost than $s$ can be reached from $s$ without exceeding cost $f(s) + d$. It is the height of the lowest pass out of its valley. Let $d^*$ be the largest depth of any local minimum that is not global, and suppose $T_k$ is nonincreasing and tends to 0. Hajek's Theorem 1 concerns the probability that the state at step $k$ is a global minimum. It tends to 1 if and only if
 
 $$\sum_{k=1}^{\infty} e^{-d^* / T_k} = \infty.$$
 

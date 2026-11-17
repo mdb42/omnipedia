@@ -210,7 +210,7 @@ Takeover time watches one individual. Selection intensity measures what selectio
 
 ## Selection intensity
 
-Blickle and Thiele (1996) characterized a scheme by its effect on the whole fitness distribution. They borrowed **selection intensity** from quantitative genetics: the change in mean fitness caused by selection, divided by the standard deviation of fitness before selection,
+Blickle and Thiele (1996) characterized a scheme by its effect on the whole fitness distribution. They used **selection intensity**, a measure from quantitative genetics that Mühlenbein and Schlierkamp-Voosen (1993) had applied to genetic algorithms: the change in mean fitness caused by selection, divided by the standard deviation of fitness before selection,
 
 $$I = \frac{\bar{f}_{\text{sel}} - \bar{f}}{\sigma}.$$
 

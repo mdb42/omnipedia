@@ -20,7 +20,7 @@ Typical metrics for search include:
 - **Click rate**: the fraction of queries with at least one click on a result. (Click-through rate more often means clicks per result shown, and definitions vary.)
 - **Time to first click**, and **rank of first click**: how quickly users find something worth opening.
 - **Reformulation rate**: how often users immediately rewrite a query, a sign the first results failed.
-- **Satisfied clicks**: clicks after which the user stays on the page for a while, rather than returning at once. They are often defined by a dwell-time threshold, a fixed number of seconds chosen by the service. Fox and colleagues (2005) found dwell time and how a session ended to be among the best behavioral predictors of users' own satisfaction ratings.
+- **Satisfied clicks**: clicks after which the user stays on the page for a while, rather than returning at once. They are often defined by a dwell-time threshold, a fixed number of seconds chosen by the service. Fox and colleagues (2005) found that behavioral measures were associated with users' own satisfaction ratings; their best models for individual pages combined clickthrough, time spent on the search result page, and how the user left a result or ended the session.
 - **Session and long-term metrics**: queries per session, sessions per user, and whether users come back.
 
 A/B tests need large samples. Behavioral metrics are noisy, users differ greatly from one another, and the effect of a single ranking change is usually small. The calculation below puts numbers on this: detecting a change of 0.2 points in a 40 percent click rate takes nearly a million users in each group.

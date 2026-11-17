@@ -115,7 +115,7 @@ Four of the 25 neighbor slots hold a relevant document. That is an average of 0.
 
 #### How large a neighborhood
 
-The choice of five neighbors is arbitrary, so the test was repeated with 1, 10 and 20.
+The choice of five neighbors is Voorhees's, and she calls it arbitrary herself, so the test was repeated with 1, 10 and 20.
 
 **Example (widening the neighborhood).** As the neighborhood grows from 1 to 20 documents, the *fraction* of neighbors that are relevant falls, and the share of documents with at least one relevant neighbor rises. The second is certain in advance: a document that has a relevant document among its $k$ nearest also has one among its $k + 1$ nearest. The first is what the measurement shows. A query has only a handful of relevant documents, so a wider neighborhood soon fills with nonrelevant ones. On average a tested document has 10.2 other documents relevant to its query, which is the chance figure for $k = 1$ before rounding, 0.00732, times 1,399.
 
@@ -184,7 +184,7 @@ With one leader probed, pruning scores about 6 percent of the collection and ret
 
 A tempting reading of these results is "the hypothesis holds on Cranfield, so cluster-based retrieval will work there." The test supports only the first half.
 
-Nearly a third of the relevant documents had no relevant document among their five nearest neighbors, so similarity is a strong signal but far from a guarantee. Voorhees (1985) ran her test on four collections and compared searches of clustered collections with a sequential search of all the documents. Her abstract reports two findings. How well a search performed on a collection depended on how similar its relevant documents were to each other, but whether clustered retrieval did better or worse than sequential retrieval did not depend on that similarity. And retrieving whole clusters in response to a query usually performed worse than retrieving individual documents from within clusters. The cluster test and the pruning measurement above show one reason why a clustered search can fall short of a sequential search on Cranfield: most co-relevant pairs end up in different clusters, so a search confined to the nearest clusters never sees many relevant documents.
+Nearly a third of the relevant documents had no relevant document among their five nearest neighbors, so similarity is a strong signal but far from a guarantee. Voorhees (1985) ran her test on four collections (MED, CACM, CISI and INSPEC) and compared searches of clustered collections with a sequential search of all the documents. Her abstract reports two findings. How well a search performed on a collection depended on how similar its relevant documents were to each other, but whether clustered retrieval did better or worse than sequential retrieval did not depend on that similarity. And retrieving whole clusters in response to a query usually performed worse than retrieving individual documents from within clusters. The cluster test and the pruning measurement above show one reason why a clustered search can fall short of a sequential search on Cranfield: most co-relevant pairs end up in different clusters, so a search confined to the nearest clusters never sees many relevant documents.
 
 A related property is used constantly without being called clustering. [[pseudo-relevance-feedback|Pseudo-relevance feedback]], the automatic form of [[relevance-feedback|relevance feedback]], assumes that the top-ranked documents are relevant and retrieves more documents like them. That is the cluster hypothesis applied to a ranking.
 
@@ -192,7 +192,7 @@ The Cranfield tests are computed by `tools/experiments/clustering/cluster_hypoth
 
 ## Worked problems
 
-Problems 1 and 2 are Exercises 16.1 and 16.2 of the course text (Manning, Raghavan, and Schütze, 2008), restated in our own words and solved here. Problems 3 and 4 are posed on this article's own results: the k-means table and the smoothing formula.
+Problems 1 and 2 are Exercises 16.1 and 16.2 of the course text (Manning, Raghavan, and Schütze, 2008, §16.1), restated in our own words and solved here. Problems 3 and 4 are posed on this article's own results: the k-means table and the smoothing formula.
 
 **Problem 1 (Exercise 16.1 of the course text).** Call two documents similar if they have at least two proper names, such as Clinton or Sarkozy, in common. Give an information need and two documents for which the cluster hypothesis does not hold under this notion of similarity.
 

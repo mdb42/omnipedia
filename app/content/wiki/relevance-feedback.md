@@ -103,7 +103,7 @@ Rocchio divides each sum by the number of documents in it. Ide (1971) proposed a
 
 In the plane, Ide regular gives $(1, 0) + (0.8, 1.7) - (1.6, 0.1) = (0.2, 1.6)$, at 82.9 degrees. Two relevant documents added at full strength overwhelm a query of length 1. Ide dec-hi subtracts only N2, the nonrelevant document the original query ranked first, giving $(1.1, 1.7)$ at 57.1 degrees. Both put U1 above U2. Without the division, the more documents are judged, the less the original query counts. So Ide's methods trust the judgments more than Rocchio's defaults do.
 
-Salton and Buckley (1990) compared twelve feedback methods on six collections, one of them Cranfield. They evaluated each on the residual collection described below. Ide dec-hi was the best overall method. On Cranfield it raised average precision at three recall levels from 0.116 for the initial search to 0.301 (their Table 4). They noted that the method is also cheap, since only one nonrelevant document must be processed.
+Salton and Buckley (1990) compared twelve feedback methods on six collections, one of them Cranfield. They evaluated each on the residual collection described below. Ide dec-hi was the best overall method (p. 293). On Cranfield it raised average precision at three recall levels from 0.116 for the initial search to 0.301 (their Table 4). They noted that the method is also cheap, since only one nonrelevant document must be processed.
 
 Back to the BIM, which ranked query 185 without judgments. What it lacked was an estimate of how often each term occurs in relevant documents, and judgments supply one.
 
@@ -155,7 +155,7 @@ The effect shows on the documents the searcher has not seen. Of the four remaini
 
 ### Choosing expansion terms
 
-Reweighting cannot find a relevant document that shares no words with the query. For expansion, candidate terms from the relevant documents must be ranked. Robertson (1990) analyzed term selection. He proposed ranking candidates by $c_t (p_t - u_t)$, a term's weight times the difference between its probabilities in relevant and nonrelevant documents. The Okapi experiments used an approximation, the **offer weight** $s \times c_t$. It balances how strongly a term indicates relevance against how many relevant documents it would help find. The top 10 to 30 candidates are typically added.
+Reweighting cannot find a relevant document that shares no words with the query. For expansion, candidate terms from the relevant documents must be ranked. Robertson (1990) analyzed term selection. He proposed ranking candidates by $c_t (p_t - u_t)$, a term's weight times the difference between its probabilities in relevant and nonrelevant documents. The Okapi experiments used an approximation, the **offer weight** $s \times c_t$ (Robertson and Spärck Jones, 1994). It balances how strongly a term indicates relevance against how many relevant documents it would help find. Robertson and Spärck Jones advise adding the top 10 or 20 candidates.
 
 The approximation is two substitutions. Estimate $p_t$ by the fraction $s/S$ of judged relevant documents that contain the term, and neglect $u_t$, which is small for any term that is not common in the collection. Then $c_t\,(p_t - u_t) \approx c_t\, s / S$. Within one query $S$ is the same for every candidate, so ranking by $c_t\, s/S$ is ranking by $s \times c_t$. What the offer weight leaves out is the term $-c_t\,u_t$, which matters only for frequent candidates.
 
@@ -314,9 +314,10 @@ The catch is the searcher, who rarely wants to judge anything. [[pseudo-relevanc
 ## References
 
 - Ide, E. (1971). New experiments in relevance feedback. In G. Salton (Ed.), *The SMART Retrieval System: Experiments in Automatic Document Processing*, 337–354. Prentice-Hall.
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, chapter 9. Cambridge University Press.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, chapters 9 and 11. Cambridge University Press.
 - Robertson, S. E. (1990). On term selection for query expansion. *Journal of Documentation*, 46(4), 359–364.
 - Robertson, S. E., and Spärck Jones, K. (1976). Relevance weighting of search terms. *Journal of the American Society for Information Science*, 27(3), 129–146.
+- Robertson, S. E., and Spärck Jones, K. (1994). *Simple, proven approaches to text retrieval*. Technical Report UCAM-CL-TR-356, University of Cambridge Computer Laboratory.
 - Rocchio, J. J. (1971). Relevance feedback in information retrieval. In G. Salton (Ed.), *The SMART Retrieval System: Experiments in Automatic Document Processing*, 313–323. Prentice-Hall.
 - Salton, G., and Buckley, C. (1990). Improving retrieval performance by relevance feedback. *Journal of the American Society for Information Science*, 41(4), 288–297.
 - Spink, A., Jansen, B. J., and Ozmultu, H. C. (2000). Use of query reformulation and relevance feedback by Excite users. *Internet Research*, 10(4), 317–328.

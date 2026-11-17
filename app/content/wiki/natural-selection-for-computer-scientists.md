@@ -306,7 +306,7 @@ Classical EAs sit squarely inside this picture. A [[genetic-algorithms|genetic a
 | Genetic drift | Present and strong, since populations are small | Kept, usually unintentionally |
 | Changing environment, coevolving species | Fixed objective, except in coevolutionary algorithms | Discarded by default |
 
-Eiben and Smith (2015, §2.1) summarize the borrowed analogy as a correspondence between natural evolution and problem solving: environment to problem, individual to candidate solution, fitness to quality. The table shows how much each side of that correspondence has been reshaped. What remains is the logic Lewontin identified, applied to a population that the designer sizes, scores, and controls.
+Eiben and Smith (2015, ch. 2) summarize the borrowed analogy as a correspondence between natural evolution and problem solving: environment to problem, individual to candidate solution, fitness to quality. The table shows how much each side of that correspondence has been reshaped. What remains is the logic Lewontin identified, applied to a population that the designer sizes, scores, and controls.
 
 ## What we have learned
 

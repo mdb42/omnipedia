@@ -13,7 +13,7 @@ Here is the route, following Manning, Raghavan, and Schütze (2008, §2.3) and M
 
 ## The algorithm
 
-The skip-aware intersection is the ordinary merge with one change. When the pointer at the smaller docID is about to advance, it first checks for a skip:
+The skip-aware intersection (Manning, Raghavan, and Schütze, 2008, Figure 2.10) is the ordinary merge with one change. When the pointer at the smaller docID is about to advance, it first checks for a skip:
 
 1. If the docIDs at both pointers are equal, add the docID to the result and advance both pointers.
 2. If the docID at pointer $p_1$ is smaller than the docID at $p_2$, and $p_1$ has a skip pointer whose target docID is **no greater than** the docID at $p_2$, follow the skip. Repeat while that remains true.
@@ -193,6 +193,6 @@ Skips pay most when the other list is short, and a multi-term query keeps it sho
 - Apache Software Foundation (2023). *Apache Lucene 9.9.0 API documentation*: `Lucene99PostingsFormat`. https://lucene.apache.org/core/9_9_0/core/org/apache/lucene/codecs/lucene99/Lucene99PostingsFormat.html
 - Apache Software Foundation (2024). *Apache Lucene 10.0.0 API documentation*: `Lucene912PostingsFormat`. https://lucene.apache.org/core/10_0_0/core/org/apache/lucene/codecs/lucene912/Lucene912PostingsFormat.html
 - Ding, S., and Suel, T. (2011). Faster top-k document retrieval using block-max indexes. In *Proceedings of SIGIR 2011*, 993–1002.
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, section 2.3. Cambridge University Press.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, section 2.3 and Figure 2.10. Cambridge University Press.
 - Moffat, A., and Zobel, J. (1996). Self-indexing inverted files for fast text retrieval. *ACM Transactions on Information Systems*, 14(4), 349–379.
 - Pugh, W. (1990). Skip lists: A probabilistic alternative to balanced trees. *Communications of the ACM*, 33(6), 668–676.

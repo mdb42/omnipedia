@@ -7,7 +7,7 @@ topic: text-processing-and-indexing
 
 In the [[search-engine-architecture|architecture article]], the thesis student's query `arctic climate warming` was answered from a table that listed, for each term, the documents containing it. This article explains why the table has that shape. The obvious alternative is to keep no index at all. Manning, Raghavan, and Schütze (2008, §1.1) open their textbook with such a case: a search for the plays of Shakespeare that contain *Brutus* and *Caesar* but not *Calpurnia*. With the complete works on one computer, a person could scan the text of every play, the way the Unix tool `grep` does. What structure answers such questions without reading the text again? A list, kept for each term, of the documents that contain it, built once by sorting.
 
-Scanning works for a few megabytes. It fails for a billion documents, and it fails when thousands of queries arrive every second. It also gives no help with queries such as *Romans* within a few words of *countrymen*, or with ranking the results. The alternative is to process the collection once, in advance, into a structure that answers such questions directly. That structure is the **inverted index**, and almost every search engine uses one (Zobel and Moffat, 2006). The rest of this topic builds on it: the next two articles make it buildable at scale and small, and every retrieval model in the course reads its scores from it.
+Scanning works for a few megabytes. It fails for a billion documents, and it fails when thousands of queries arrive every second. It also gives no help with queries such as *Romans* within a few words of *countrymen*, or with ranking the results. The alternative is to process the collection once, in advance, into a structure that answers such questions directly. That structure is the **inverted index**. Zobel and Moffat (2006, §3) call it the most efficient index structure for text query evaluation, and almost every search engine uses one. The rest of this topic builds on it: the next two articles make it buildable at scale and small, and every retrieval model in the course reads its scores from it.
 
 Here is the route. First we try the simplest possible index, the incidence matrix, and see it fail on size. Then we store only its 1s, which gives the inverted index. Next we build one by hand for the four Arctic sentences. Finally we decide how to store the dictionary and the postings, and what each posting should carry. Worked problems at the end build and query two more small indexes.
 
@@ -315,7 +315,7 @@ For four sentences, the sort took no time at all. Reuters-21578 already produces
 ## References
 
 - Lewis, D. D. (1997). Reuters-21578 text categorization test collection, distribution 1.0.
-- Manber, U., and Myers, G. (1993). Suffix arrays: A new method for on-line string searches. *SIAM Journal on Computing*, 22(5).
+- Manber, U., and Myers, G. (1993). Suffix arrays: A new method for on-line string searches. *SIAM Journal on Computing*, 22(5), 935–948.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 1.1–1.2 and 3.1. Cambridge University Press.
 - Zobel, J., and Moffat, A. (2006). Inverted files for text search engines. *ACM Computing Surveys*, 38(2), article 6.
 - Zobel, J., Moffat, A., and Ramamohanarao, K. (1998). Inverted files versus signature files for text indexing. *ACM Transactions on Database Systems*, 23(4), 453–490.

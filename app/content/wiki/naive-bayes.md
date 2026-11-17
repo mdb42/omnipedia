@@ -161,7 +161,7 @@ Adding one to every count can look like an arbitrary repair. It is the exact ans
 
 $$p(\theta) = \frac{1}{Z(a)} \prod_{t=1}^{B} \theta_t^{\,a_t - 1}, \qquad Z(a) = \frac{\prod_t \Gamma(a_t)}{\Gamma\big(\sum_t a_t\big)},$$
 
-where $\Gamma$ is the gamma function, which satisfies $\Gamma(x + 1) = x\,\Gamma(x)$, and $Z(a)$ is the integral of the product over the simplex, the constant that makes the density integrate to 1 (Bishop, 2006, ch. 2). With every $a_t = 1$ the product is 1, so the density is constant: every distribution is equally plausible. That is the uniform prior. With every $a_t = \alpha$ the prior is called symmetric.
+where $\Gamma$ is the gamma function, which satisfies $\Gamma(x + 1) = x\,\Gamma(x)$, and $Z(a)$ is the integral of the product over the simplex, the constant that makes the density integrate to 1 (Bishop, 2006, §2.2.1). With every $a_t = 1$ the product is 1, so the density is constant: every distribution is equally plausible. That is the uniform prior. With every $a_t = \alpha$ the prior is called symmetric.
 
 *Step 1: the posterior is again a Dirichlet distribution.* Take the prior to be Dirichlet with parameters $\alpha_t$. The training tokens of the class have probability $\prod_t \theta_t^{T_t}$ given $\theta$. By Bayes' rule the density of $\theta$ given the tokens is proportional to the likelihood times the prior:
 
@@ -372,7 +372,7 @@ The multinomial model counts every occurrence of a term and ignores the terms a 
 
 ## References
 
-- Bishop, C. M. (2006). *Pattern Recognition and Machine Learning*, chapter 2. Springer.
+- Bishop, C. M. (2006). *Pattern Recognition and Machine Learning*, section 2.2.1. Springer.
 - Lewis, D. D. (1998). Naive (Bayes) at forty: The independence assumption in information retrieval. In *Proceedings of ECML 1998*, 4–15.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 13.2 and 13.4. Cambridge University Press.
 - Manning, C. D., and Schütze, H. (1999). *Foundations of Statistical Natural Language Processing*, chapter 6. MIT Press.

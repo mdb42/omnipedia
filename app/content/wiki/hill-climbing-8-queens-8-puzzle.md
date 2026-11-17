@@ -164,7 +164,7 @@ The two strategies cost the same number of steps on average. Sideways moves spen
 
 The mean hides a long tail. Without sideways moves, the median trial needed 5 runs, but one needed 53. The probability of having a solution within $k$ runs is $1 - (1 - p)^k$: about 53% after 5 runs, 78% after 10, and 90% only after 16. [[escaping-local-optima|Escaping local optima]] checks that formula against these trials run by run.
 
-For larger boards, the representation matters more than these tricks. Sosič and Gu (1991) placed one queen in each row and each column from the start, as a permutation, so that only diagonal conflicts remain. They then swapped pairs of queens whenever a swap reduced the number of conflicts. With a careful initial placement, their algorithm solved the 3,000,000-queens problem in about 55 seconds on an IBM RS 6000/530 workstation. Choosing a formulation that rules out most conflicts before the search begins shapes the [[fitness-landscapes|fitness landscape]] the local search has to cross.
+For larger boards, the representation matters more than these tricks. Sosič and Gu (1990) placed one queen in each row and each column from the start, as a permutation, so that only diagonal conflicts remain. They then swapped pairs of queens whenever a swap reduced the number of conflicts. A linear-time extension of that algorithm (Sosič and Gu, 1991) solved the 3,000,000-queens problem in about 55 seconds on an IBM RS 6000 computer. Choosing a formulation that rules out most conflicts before the search begins shapes the [[fitness-landscapes|fitness landscape]] the local search has to cross.
 
 On 8-queens, then, hill climbing fails often but cheaply, and both remedies work. The 8-puzzle is a different story.
 
@@ -326,7 +326,7 @@ It is 22 moves from the goal, and all eight tiles are misplaced, so $h_1 = 8$. T
 
 **Restarts need a problem that can be restarted.** For 8-queens, a fresh random board is another valid starting point, and with $p = 0.14$ a solution arrives after about seven runs. For an 8-puzzle instance, a fresh random state is a different instance. Repeating runs from the same start state with random tie-breaking can still help, but without sideways moves only from the small set of states where descent can succeed at all.
 
-**The heuristic shapes the search space.** For A*, $h_2$ beats $h_1$ by being larger while still admissible. It is at least as large in every state, since each misplaced tile is at least one square from its goal. Russell and Norvig (2020, §3.6) explain that when one admissible heuristic dominates another in this way, A* with it never expands more nodes, apart from ties. For hill climbing, what matters is the shape of the surface: $h_1$ is mostly flat, and $h_2$ has no flat regions but many pits. The same function can be a good estimate of distance and a poor objective for local search. Each heuristic, together with the move set, defines its own fitness landscape, a point that [[fitness-landscapes|fitness landscapes]] makes about variation operators.
+**The heuristic shapes the search space.** For A*, $h_2$ beats $h_1$ by being larger while still admissible. It is at least as large in every state, since each misplaced tile is at least one square from its goal. Russell and Norvig (2020, §3.6.1) explain that when one admissible heuristic dominates another in this way, A* with it never expands more nodes, apart from ties. For hill climbing, what matters is the shape of the surface: $h_1$ is mostly flat, and $h_2$ has no flat regions but many pits. The same function can be a good estimate of distance and a poor objective for local search. Each heuristic, together with the move set, defines its own fitness landscape, a point that [[fitness-landscapes|fitness landscapes]] makes about variation operators.
 
 **Sideways moves are a random walk, and they need randomness.** On 8-queens, 100 sideways moves raise the success rate from 14% to 94% with random tie-breaking. With a fixed tie-breaking rule they raise it only to 32%, because deterministic sideways moves cycle. On the 8-puzzle under $h_1$, they help a little and lengthen the solutions. Under $h_2$, which has no plateaus, they do nothing.
 
@@ -339,5 +339,6 @@ These are the problems that the rest of the course addresses with populations. A
 ## References
 
 - Johnson, W. W., and Story, W. E. (1879). Notes on the "15" puzzle. *American Journal of Mathematics*, 2(4), 397–404.
-- Russell, S., and Norvig, P. (2020). *Artificial Intelligence: A Modern Approach*, 4th ed., sections 3.5.2, 3.6, 4.1, and 4.1.1. Pearson.
+- Russell, S., and Norvig, P. (2020). *Artificial Intelligence: A Modern Approach*, 4th ed., sections 3.5.2, 3.6, 3.6.1, 4.1, and 4.1.1. Pearson.
+- Sosič, R., and Gu, J. (1990). A polynomial time algorithm for the N-queens problem. *ACM SIGART Bulletin*, 1(3), 7–11.
 - Sosič, R., and Gu, J. (1991). 3,000,000 queens in less than one minute. *ACM SIGART Bulletin*, 2(2), 22–24.

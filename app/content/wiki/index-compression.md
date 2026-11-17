@@ -7,7 +7,7 @@ topic: text-processing-and-indexing
 
 [[index-construction|Index construction]] moved every posting of Reuters-21578 to disk and back, and on Reuters there are 725,793 of them. Stored as 32-bit integers, they take 2.9 megabytes. The postings of the Reuters RCV1 collection contain about 100 million document identifiers, which occupy 400 megabytes. Every merge, every query, and every byte of memory spent on the index pays for that size. How much smaller can an index be made without losing anything, and does making it smaller cost search speed?
 
-The answers are encouraging. Encoded with the two simple codes described in this article, RCV1's postings occupy about 116 megabytes with variable byte codes and about 101 megabytes with Elias gamma codes, roughly a quarter of the original size (Manning, Raghavan, and Schütze, 2008, §5.3). The dictionary can be reduced from 11.2 megabytes to about 5.9, as [[dictionary-compression|Dictionary Compression]] shows. None of this loses any information.
+The answers are encouraging. Encoded with the two simple codes described in this article, RCV1's postings occupy about 116 megabytes with variable byte codes and about 101 megabytes with Elias gamma codes, roughly a quarter of the original size (Manning, Raghavan, and Schütze, 2008, §5.3, Table 5.6). The dictionary can be reduced from 11.2 megabytes to about 5.9, as [[dictionary-compression|Dictionary Compression]] shows. None of this loses any information.
 
 Compression matters for speed as well as space. A compressed index lets more of the postings stay in memory, and the parts that must be read from disk transfer faster. Decompressing simple codes is quick, so reading compressed postings and decoding them is usually faster than reading uncompressed postings.
 
@@ -23,7 +23,7 @@ The smaller structure of the index, the dictionary, is compressed by changing it
 
 The dictionary was the small part. The postings are where the bytes are. A postings list is a sorted sequence of docIDs, and docIDs in a large collection are large numbers.
 
-The key observation is that a sorted list can be stored as the differences between consecutive entries. These are called **gaps**, or *d*-gaps, and the original list is recovered by adding them up. The Arctic index's list for `arctic`, documents 1, 2, and 4, becomes the gaps 1, 1, 2. Manning, Raghavan, and Schütze (2008, §5.3) give three larger lists:
+The key observation is that a sorted list can be stored as the differences between consecutive entries. These are called **gaps**, or *d*-gaps, and the original list is recovered by adding them up. The Arctic index's list for `arctic`, documents 1, 2, and 4, becomes the gaps 1, 1, 2. Manning, Raghavan, and Schütze (2008, §5.3, Table 5.3) give three larger lists:
 
 | Term | docIDs | Gaps |
 |---|---|---|
@@ -188,7 +188,7 @@ A gamma code spends about twice the bits of $G$ itself. Whether that is a good p
 
 $$H(P) = -\sum_{G} P(G) \log_2 P(G),$$
 
-measured in bits, where terms with $P(G) = 0$ are left out. A code that gives the gap $G$ a codeword of $\ell(G)$ bits has expected length $E[\ell] = \sum_G P(G)\,\ell(G)$. Shannon's source coding theorem says that every prefix-free binary code has $E[\ell] \ge H(P)$, and the same bound holds for every code that can be decoded unambiguously (Cover and Thomas, 2006, chapter 5). No code averages fewer bits per gap than the entropy.
+measured in bits, where terms with $P(G) = 0$ are left out. A code that gives the gap $G$ a codeword of $\ell(G)$ bits has expected length $E[\ell] = \sum_G P(G)\,\ell(G)$. Shannon's source coding theorem says that every prefix-free binary code has $E[\ell] \ge H(P)$, and the same bound holds for every code that can be decoded unambiguously (Cover and Thomas, 2006, §§5.3 and 5.5). No code averages fewer bits per gap than the entropy.
 
 **The upper bound (proved here).** Write $\ell_\gamma(G) = 2\lfloor \log_2 G \rfloor + 1$ for the gamma length.
 
@@ -208,9 +208,9 @@ Dividing by $H(P)$ and using the lower bound gives the result in the form the co
 
 $$1 \le \frac{E[\ell_\gamma]}{H(P)} \le 2 + \frac{1}{H(P)} \le 3,$$
 
-so gamma encoding is within a factor of 3 of the optimal code, and the factor approaches 2 as the entropy grows (Manning, Raghavan, and Schütze, 2008, §5.3.2). A code with a guarantee of this kind, within a constant factor of optimal whatever the distribution, is called **universal**. The term is in the title of the paper that introduced the gamma code, "Universal codeword sets and representations of the integers" (Elias, 1975).
+so gamma encoding is within a factor of 3 of the optimal code, and the factor approaches 2 as the entropy grows (Manning, Raghavan, and Schütze, 2008, §5.3.2). A code with a guarantee of this kind, within a constant factor of optimal for every distribution of a class, is called **universal**. The term is from the paper that introduced the gamma code, "Universal codeword sets and representations of the integers" (Elias, 1975). The property there is that assigning messages in order of decreasing probability to codewords in order of increasing length gives an average length below a constant times the optimal one, for any source with positive entropy. For integers that are coded by their own codewords, that ordering is the hypothesis of the theorem above.
 
-**Example (a common misstatement).** "Gamma codes are within a factor of 3 of optimal for any distribution of gaps" is false as it stands. Take the distribution that gives probability $1/4$ to each of the four gaps $2^{20}, 2^{20}+1, 2^{20}+2, 2^{20}+3$. Its entropy is $\log_2 4 = 2$ bits, and a two-bit code is optimal. The gamma code spends $2 \times 20 + 1 = 41$ bits on each of the four, a ratio of 20.5. The course text states the bound and adds that it holds for any probability distribution (§5.3.2); it gives no proof. This distribution has entropy above one bit and breaks the bound, so the statement fails in that generality. What the theorem above proves is the bound $E[\ell_\gamma] \le 2H(P) + 1$ under the hypothesis that probabilities do not increase with the size of the gap. The example violates that hypothesis: the gap $2^{20}$ has probability $1/4$ and every smaller gap has probability 0.
+**Example (a common misstatement).** "Gamma codes are within a factor of 3 of optimal for any distribution of gaps" is false as it stands. Take the distribution that gives probability $1/4$ to each of the four gaps $2^{20}, 2^{20}+1, 2^{20}+2, 2^{20}+3$. Its entropy is $\log_2 4 = 2$ bits, and a two-bit code is optimal. The gamma code spends $2 \times 20 + 1 = 41$ bits on each of the four, a ratio of 20.5. The course text states the bound without proof and adds that it "holds for any probability distribution" (§5.3.2), and it defines a universal code in the same generality, for an arbitrary distribution. This distribution has entropy above one bit and breaks the bound, so the statement fails in that generality. Elias's property is not affected, because it lets the most probable message take the shortest codeword. A code for gaps cannot reorder its codewords: the gap $G$ must receive the codeword of the integer $G$. What the theorem above proves is the bound $E[\ell_\gamma] \le 2H(P) + 1$ under the hypothesis that probabilities do not increase with the size of the gap. The example violates that hypothesis: the gap $2^{20}$ has probability $1/4$ and every smaller gap has probability 0.
 
 **The gamma code wastes nothing.** For each $k \ge 0$ there are $2^k$ integers with $\lfloor \log_2 G \rfloor = k$, each with a code of $2k + 1$ bits. So
 
@@ -255,9 +255,9 @@ The list takes 65 bits as delta codes, against 77 as gamma codes and 64 as varia
 
 For small gaps delta can be slightly longer: 2 takes 3 bits in gamma and 4 in delta. Comparing the two length formulas for every gap, the delta code is one bit longer for the gaps 2, 3 and 8 to 15, the same length for 1, 4 to 7 and 16 to 31, and shorter for every gap from 32 on (checked by the script up to $2^{20}$). The course text's Exercise 5.9 defines a variant of the delta code that gamma-codes the length of the offset, not the number of binary digits. Its code lengths differ from the delta lengths given here.
 
-**Golomb** codes take a parameter $b$ fitted to each list. Write $G - 1 = qb + r$ with $0 \le r < b$. The code is the quotient $q$ in unary, as $q$ ones and a zero, followed by the remainder $r$ in **truncated binary**: with $c = \lceil \log_2 b \rceil$, the first $2^c - b$ remainders are written in $c - 1$ bits, and each other remainder $r$ is written as the number $r + 2^c - b$ in $c$ bits. For $b = 7$, $c = 3$ and $2^3 - 7 = 1$: the remainder 0 is `00`, and the remainders 1 to 6 are `010` to `111`. The gap 54 has $53 = 7 \times 7 + 4$, so its code is seven 1s and a 0 followed by `101`, 11 bits. A decoder reads $c - 1$ bits and reads one more only if their value is at least $2^c - b$.
+**Golomb** codes (Golomb, 1966) take a parameter $b$ fitted to each list. Write $G - 1 = qb + r$ with $0 \le r < b$. The code is the quotient $q$ in unary, as $q$ ones and a zero, followed by the remainder $r$ in **truncated binary**: with $c = \lceil \log_2 b \rceil$, the first $2^c - b$ remainders are written in $c - 1$ bits, and each other remainder $r$ is written as the number $r + 2^c - b$ in $c$ bits. For $b = 7$, $c = 3$ and $2^3 - 7 = 1$: the remainder 0 is `00`, and the remainders 1 to 6 are `010` to `111`. The gap 54 has $53 = 7 \times 7 + 4$, so its code is seven 1s and a 0 followed by `101`, 11 bits. A decoder reads $c - 1$ bits and reads one more only if their value is at least $2^c - b$.
 
-A **Rice** code is the special case $b = 2^k$, where no remainder is shortened: the remainder takes exactly $k$ bits and the whole code takes $q + 1 + k$. For the gap 54 with $k = 5$: $53 = 1 \times 32 + 21$, so the code is `10` followed by `10101`, 7 bits, against 11 for gamma and 8 for VB. Golomb codes with a well-chosen $b$ are optimal prefix codes when gaps follow a geometric distribution (Gallager and Van Voorhis, 1975), as they do when a term's documents are scattered at random through the collection. A good $b$ is then about 0.69 times the mean gap (Witten, Moffat, and Bell, 1999), and Rice codes, restricted to powers of two, come close.
+A **Rice** code is the special case $b = 2^k$, where no remainder is shortened: the remainder takes exactly $k$ bits and the whole code takes $q + 1 + k$. For the gap 54 with $k = 5$: $53 = 1 \times 32 + 21$, so the code is `10` followed by `10101`, 7 bits, against 11 for gamma and 8 for VB. Golomb codes with a well-chosen $b$ are optimal prefix codes when gaps follow a geometric distribution (Gallager and Van Voorhis, 1975), as they do when a term's documents are scattered at random through the collection. A good $b$ is then about 0.69 times the mean gap (Witten, Moffat, and Bell, 1999; Pibiri and Venturini, 2021, §2.4), and Rice codes, restricted to powers of two, come close.
 
 On the two lists the fitted parameter pays off:
 
@@ -400,12 +400,13 @@ The index of this topic now exists, at scale and compactly. The last article of 
 
 ## References
 
-- Anh, V. N., and Moffat, A. (2005). Inverted index compressed using word-aligned binary codes. *Information Retrieval*, 8(1), 151–166.
+- Anh, V. N., and Moffat, A. (2005). Inverted index compression using word-aligned binary codes. *Information Retrieval*, 8(1), 151–166.
 - Apache Software Foundation. *Apache Lucene* core documentation: index file formats (postings). https://lucene.apache.org/core/
 - Carmel, D., Cohen, D., Fagin, R., Farchi, E., Herscovici, M., Maarek, Y. S., and Soffer, A. (2001). Static index pruning for information retrieval systems. In *Proceedings of SIGIR 2001*, 43–50.
-- Cover, T. M., and Thomas, J. A. (2006). *Elements of Information Theory*, 2nd edition, chapter 5. Wiley.
+- Cover, T. M., and Thomas, J. A. (2006). *Elements of Information Theory*, 2nd edition, sections 5.3 and 5.5. Wiley.
 - Elias, P. (1975). Universal codeword sets and representations of the integers. *IEEE Transactions on Information Theory*, 21(2), 194–203.
 - Gallager, R. G., and Van Voorhis, D. C. (1975). Optimal source codes for geometrically distributed integer alphabets. *IEEE Transactions on Information Theory*, 21(2), 228–230.
+- Golomb, S. W. (1966). Run-length encodings. *IEEE Transactions on Information Theory*, 12(3), 399–401.
 - Jégou, H., Douze, M., and Schmid, C. (2011). Product quantization for nearest neighbor search. *IEEE Transactions on Pattern Analysis and Machine Intelligence*, 33(1), 117–128.
 - Lemire, D., and Boytsov, L. (2015). Decoding billions of integers per second through vectorization. *Software: Practice and Experience*, 45(1), 1–29.
 - Lewis, D. D. (1997). Reuters-21578 text categorization test collection, distribution 1.0.
