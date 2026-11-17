@@ -19,8 +19,8 @@ and checks that every number shown on the page is the number computed here):
  7. rescaling the coordinates (same dot products w.c, different cosines); centring;
  8. the worked problems (exact arithmetic).
 
-Needs NumPy and SciPy; system Python or the repository .venv. About two minutes on an idle
-laptop (the truncated SVD is cached in the system temporary directory).
+Needs NumPy and SciPy. Run under the system Python 3.13; about four minutes on the shared machine
+it was written on (the truncated SVD is cached in the system temporary directory).
 Run: python tools/experiments/dense/similarity-measures-for-embeddings.py
 """
 import io
