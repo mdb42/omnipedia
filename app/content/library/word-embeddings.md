@@ -32,7 +32,7 @@ A raw count says little by itself, since frequent words co-occur with everything
 
 $$\mathrm{PMI}(w, c) = \ln \frac{\#(w, c)/\lvert D \rvert}{(\#(w)/\lvert D \rvert)\,(\#(c)/\lvert D \rvert)} = \ln \frac{\#(w, c)\, \lvert D \rvert}{\#(w)\, \#(c)}.$$
 
-It is positive when the pair occurs more often than independence predicts, zero when it occurs exactly as often, and negative when less. Levy and Goldberg (2014, §3.3) trace its use as a measure of word association to Church and Hanks (1990). Logarithms on this page are natural logarithms, written $\ln$. The [[natural-language-processing|natural language processing]] article used base 2, which multiplies every value by the same constant and changes no cosine.
+It is positive when the pair occurs more often than independence predicts, zero when it occurs exactly as often, and negative when less. Levy and Goldberg (2014, §3.3) trace its use as a measure of word association to Church and Hanks (1990), who proposed it under the name association ratio, estimated from counts of words occurring within a few words of each other (their §4). Logarithms on this page are natural logarithms, written $\ln$. The [[natural-language-processing|natural language processing]] article used base 2, which multiplies every value by the same constant and changes no cosine.
 
 For the two cells, $\mathrm{PMI}(\textit{united}, \textit{states}) = \ln(71.6 \times 573{,}661 / (235.9 \times 305.3)) = 6.35$, and $\mathrm{PMI}(\textit{of}, \textit{the}) = 0.34$. The first pair is about 570 times as frequent as chance would make it. The second, for all its 21,527 occurrences, is only about 1.4 times as frequent as chance.
 
@@ -426,10 +426,10 @@ Every number on this page is computed by `tools/experiments/dense/word-embedding
 
 ## References
 
-- Church, K. W., and Hanks, P. (1990). Word association norms, mutual information, and lexicography. *Computational Linguistics*, 16(1), 22–29. Cited as given by Levy and Goldberg (2014); not read for this article.
+- Church, K. W., and Hanks, P. (1990). Word association norms, mutual information, and lexicography. *Computational Linguistics*, 16(1), 22–29.
 - Finkelstein, L., Gabrilovich, E., Matias, Y., Rivlin, E., Solan, Z., Wolfman, G., and Ruppin, E. (2002). Placing search in context: The concept revisited. *ACM Transactions on Information Systems*, 20(1), 116–131.
 - Hill, F., Reichart, R., and Korhonen, A. (2015). SimLex-999: Evaluating semantic models with (genuine) similarity estimation. *Computational Linguistics*, 41(4), 665–695.
-- Kingma, D. P., and Ba, J. (2015). Adam: A method for stochastic optimization. In *3rd International Conference on Learning Representations (ICLR 2015)*. arXiv:1412.6980.
+- Kingma, D. P., and Ba, J. (2015). Adam: A method for stochastic optimization. In *Proceedings of the 3rd International Conference on Learning Representations (ICLR 2015)*. arXiv:1412.6980.
 - Levy, O., and Goldberg, Y. (2014). Neural word embedding as implicit matrix factorization. In *Advances in Neural Information Processing Systems 27*, 2177–2185.
 - Levy, O., Goldberg, Y., and Dagan, I. (2015). Improving distributional similarity with lessons learned from word embeddings. *Transactions of the Association for Computational Linguistics*, 3, 211–225.
 - Mikolov, T., Chen, K., Corrado, G., and Dean, J. (2013a). Efficient estimation of word representations in vector space. arXiv:1301.3781.
