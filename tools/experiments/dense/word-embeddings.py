@@ -366,6 +366,71 @@ def main():
           ' WS w', show('long_ws_w', bs.similarity_score(Wl, sub_idx, ws)), ' w+c', show('long_ws_wc', bs.similarity_score(Wl + Cl, sub_idx, ws)))
     assert rows[0]['seed'] == 1
 
+    print('  seed 1 at 80 steps: WS w', show('seed1_ws_w', rows[0]['ws_w']), ' w+c', show('seed1_ws_wc', rows[0]['ws_wc']))
+    # where the objective's gain between 80 and 240 steps of seed 1 came from, by count group
+    X80 = W1.astype(np.float64) @ C1.T.astype(np.float64)
+
+    def cellwise(X):
+        return A * bs.log_sigmoid(X) + Bm * bs.log_sigmoid(-X)
+
+    gain = cellwise(Xl) - cellwise(X80)
+    parts = [float(gain[mask].sum()) for _, mask in bins] + [float(gain[~obs].sum())]
+    print('  gain in the objective from 80 to 240 steps:', show('gain_total', float(gain.sum()), 0), ' a>=10', show('gain_hi', parts[0], 0),
+          ' 1<=a<10', show('gain_mid', parts[1], 0), ' a<1', show('gain_lo', parts[2], 0), ' empty', show('gain_empty', parts[3], 0))
+    assert abs(sum(parts) - float(gain.sum())) < 1e-6 and parts[0] < 0 < min(parts[1:])
+
+    # agreement of the dot products between seeds, and neighbours after removing the freedom W -> W A
+    def canonical(W_, C_):
+        """U sqrt(S) of the SVD of X = W C^T: depends on X only (up to signs fixed below)."""
+        Qw, Rw = np.linalg.qr(W_.astype(np.float64))
+        Qc, Rc = np.linalg.qr(C_.astype(np.float64))
+        U_, s_, _ = np.linalg.svd(Rw @ Rc.T)
+        E = (Qw @ U_) * np.sqrt(s_)
+        return E * np.sign(E[np.abs(E).argmax(0), np.arange(E.shape[1])])
+
+    hi = bins[0][1]
+    base_can = top10(bs.unit_rows(canonical(W1, C1)))
+    assert float(np.abs(canonical(W1, C1) @ canonical(W1, C1).T - canonical(W1 * 2, C1 / 2) @ canonical(W1 * 2, C1 / 2).T).max()) < 1e-8
+    c_all, c_obs, c_hi, can_ov = [], [], [], []
+    for seed in SEEDS[1:]:
+        Ws_, Cs_ = bs.sgns_cached(cts, seed, m=M_SUB, k=K)
+        Xs_ = Ws_.astype(np.float64) @ Cs_.T.astype(np.float64)
+        c_all.append(float(np.corrcoef(X80.ravel(), Xs_.ravel())[0, 1]))
+        c_obs.append(float(np.corrcoef(X80[obs], Xs_[obs])[0, 1]))
+        c_hi.append(float(np.corrcoef(X80[hi], Xs_[hi])[0, 1]))
+        t_ = top10(bs.unit_rows(canonical(Ws_, Cs_)))
+        can_ov.append(float(np.mean([len(set(x_) & set(y_)) for x_, y_ in zip(base_can, t_)])))
+    print('  dot products of seed 1 against seeds 2 to 30, correlation: all cells', mq('xseed_all', c_all, 2), ' observed', mq('xseed_obs', c_obs, 2),
+          ' a >= 10', mq('xseed_hi', c_hi, 2))
+    print('  top-10 neighbours shared with seed 1 after the canonical form:', mq('canon_stab', can_ov, 2))
+
+    # SPPMI's deviation under three readings of the definition in Levy and Goldberg (2014, section 5.1)
+    outer = np.outer(cts.nw, cts.nc) / cts.D
+    pmi_obs = np.log(A[obs] / outer[obs])
+    readings = {}
+    for k_ in (1, 5, 15):
+        Bk = k_ * outer
+        t_ = pmi_obs - math.log(k_)
+        S_ = np.zeros_like(A)
+        S_[obs] = np.maximum(t_, 0.0)
+        opt_obs = float((A[obs] * bs.log_sigmoid(t_) + Bk[obs] * bs.log_sigmoid(-t_)).sum())      # reading A: the least upper bound
+        ell_obs = float((A[obs] * bs.log_sigmoid(S_[obs]) + Bk[obs] * bs.log_sigmoid(-S_[obs])).sum())
+        empty_cost = float(Bk[~obs].sum()) * math.log(0.5)                                         # empty cells valued 0
+        readings[k_] = (100 * (ell_obs + empty_cost - opt_obs) / opt_obs,                           # A: empty cells -> -infinity in the optimum
+                        100 * (ell_obs - opt_obs) / (opt_obs + empty_cost),                         # B: empty cells valued 0 in both
+                        100 * (ell_obs - opt_obs) / opt_obs)                                        # C: empty cells left out of both
+    OUT['sppmi_readings'] = {str(k_): v for k_, v in readings.items()}
+    print('  SPPMI deviation, %, readings A, B, C:', {k_: [round(v, 2) for v in r_] for k_, r_ in readings.items()})
+    assert abs(readings[K][0] - 100 * deviation(np.asarray(cts.sppmi(K).todense()))) < 1e-6
+    for i_ in range(3):
+        assert readings[1][i_] < readings[5][i_] < readings[15][i_]                                # grows with k in every reading
+    share_empty = float(Bm[~obs].sum() / Bm.sum())
+    floor = 100 * math.log(2) * float(Bm[~obs].sum()) / abs(opt)
+    print('  shown:', show('readA_1', readings[1][0], 1), show('readA_15', readings[15][0], 1), show('readB_5', readings[5][1], 1),
+          show('readC_5', readings[5][2], 1), ' share of the negative term on empty cells %', show('share_empty', 100 * share_empty, 0),
+          ' floor %', show('sppmi_floor', floor, 0))
+    assert floor < readings[K][0]
+
     # ------------------------------------------------------------ 4. full vocabulary
     print('\n4. Explicit methods on all 10,000 words, 100 dimensions')
     wsF, slF = bs.covered(bs.wordsim353(), idx), bs.covered(bs.simlex999(), idx)
@@ -417,6 +482,42 @@ def main():
     assert Fr(8 * 40, 14 * 14) == Fr(80, 49) and Fr(4 * 40, 14 * 14) == Fr(40, 49) and Fr(2 * 40, 14 * 12) == Fr(10, 21)
     assert Fr(2 * 40, 14 * 14) == Fr(20, 49) and Fr(4 * 40, 14 * 12) == Fr(20, 21) and Fr(6 * 40, 12 * 12) == Fr(5, 3)
     print('  P2: ln 2 =', show('ln2', math.log(2), 3))
+    # P3: the constant matrix -ln k is a stationary point of the rank-one problem for any counts; evidence that it is the optimum
+    from scipy.optimize import minimize
+    prng = np.random.default_rng(2026)
+    for Atest, ktest in ((A3, k3), (prng.integers(1, 50, (6, 6)).astype(float), 5)):
+        nwt, nct, Dt = Atest.sum(1), Atest.sum(0), Atest.sum()
+        Bt = ktest * np.outer(nwt, nct) / Dt
+        X0 = np.full_like(Atest, -math.log(ktest))
+        G0 = Atest * bs.sigmoid(-X0) - Bt * bs.sigmoid(X0)
+        assert np.abs(G0.sum(1)).max() < 1e-10 and np.abs(G0.sum(0)).max() < 1e-10    # so G0 1 = 0 and G0^T 1 = 0
+    B3 = k3 * np.outer(nw3, nw3) / D3
+
+    def neg_obj(v):
+        w_, c_ = v[:3], v[3:]
+        X = np.outer(w_, c_)
+        G = A3 * bs.sigmoid(-X) - B3 * bs.sigmoid(X)
+        return -float((A3 * bs.log_sigmoid(X) + B3 * bs.log_sigmoid(-X)).sum()), -np.concatenate([G @ c_, G.T @ w_])
+
+    finals = []
+    for scale in (0.1, 1.0, 3.0):
+        for _ in range(100):
+            r_ = minimize(neg_obj, prng.normal(scale=scale, size=6), jac=True, method='L-BFGS-B', options=dict(maxiter=5000, ftol=1e-15, gtol=1e-10))
+            finals.append(-r_.fun)
+    finals = np.array(finals)
+    assert finals.max() < ob1 + 1e-8                                                  # no start does better than the constant matrix
+    n_at = int((np.abs(finals - ob1) < 1e-6).sum())
+    print('  P3: of 300 L-BFGS starts,', show('p3_starts_at', n_at, 0), 'end at the constant matrix; best objective', f'{finals.max():.6f}')
+    v0 = np.concatenate([np.ones(3), np.full(3, -math.log(k3))])
+    H = np.empty((6, 6))
+    for i_ in range(6):
+        e_ = np.zeros(6)
+        e_[i_] = 1e-5
+        H[:, i_] = -(neg_obj(v0 + e_)[1] - neg_obj(v0 - e_)[1]) / 2e-5              # Hessian of the objective
+    ev = np.sort(np.linalg.eigvalsh((H + H.T) / 2))
+    print('  P3: Hessian eigenvalues at the constant point:', np.round(ev, 3).tolist())
+    assert abs(ev[-1]) < 1e-5 and ev[-2] < -0.1                                       # one zero (rescaling w, c), the rest negative
+    show('p3_ev', ev[-2], 2)
     # P4: weights of the factorization for two cells of the 2,000-word collection
     for (a_, b_), nm in ((('united', 'states'), 'us'), (('of', 'the'), 'ot')):
         i, j = sub_idx[a_], sub_idx[b_]

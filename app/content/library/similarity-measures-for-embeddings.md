@@ -122,9 +122,9 @@ If $c = 1$, the two vectors point the same way. The cosine ties them for every q
 
 If $c = -1$, then $\vec{p}_j = -(\lvert \vec{p}_j \rvert / \lvert \vec{p}_i \rvert)\, \vec{p}_i$. For any query, $\cos(\vec{q}, \vec{p}_j) = -\cos(\vec{q}, \vec{p}_i)$ and $\vec{q} \cdot \vec{p}_j$ is a negative multiple of $\vec{q} \cdot \vec{p}_i$. Both measures put $\vec{p}_i$ first when $\vec{q} \cdot \vec{p}_i > 0$, put $\vec{p}_j$ first when it is negative, and tie when it is zero. This is the exception in the statement, and it is a real one. $\blacksquare$
 
-The last sentence of the theorem follows: if all lengths are equal, part 1 applies, and if two lengths differ, the first claim of part 2 already separates dot product from distance.
+The last sentence of the theorem follows: if all lengths are equal, part 1 applies, and if two lengths differ, the first claim of part 2 already separates dot product from distance. The exception in part 2 concerns one pair of measures only. A collection of two vectors $\vec{p}$ and $-2\vec{p}$ has unequal lengths, and cosine and dot product still rank it alike for every query, but the distance does not.
 
-**Check on the running example.** Divide each of the 10,000 vectors by its length. The lists of ten nearest neighbors by cosine and by distance between the normalized vectors are then identical, in the same order, for all 10,000 queries. For 200 queries drawn at random the distances were also computed directly, by subtracting the vectors and taking the length, with no use of the expansion: the order of the ten nearest is the cosine order for every one of them, and the nearest distance equals $\sqrt{2(1 - \cos\theta)}$ to nine decimal places. The dot product of unit vectors is the cosine, so all three lists coincide. Before normalization no query had two identical lists.
+**Check on the running example.** Divide each of the 10,000 vectors by its length. The lists of ten nearest neighbors by cosine and by distance between the normalized vectors are then identical, in the same order, for all 10,000 queries. For 200 queries drawn at random (one draw, seed 2026) the distances were also computed directly, by subtracting the vectors and taking the length, with no use of the expansion: the order of the ten nearest is the cosine order for every one of them, and the nearest distance equals $\sqrt{2(1 - \cos\theta)}$ to nine decimal places. The dot product of unit vectors is the cosine, so all three lists coincide. Before normalization no query had two identical lists.
 
 The theorem is about every possible query. For a particular set of queries the measures can agree by luck, and for vectors of nearly equal length they agree nearly always. Problem 3 builds the separating query for a pair of vectors by the proof's own formula.
 
@@ -182,25 +182,25 @@ This is the proposition proved in [[cosine-similarity|the course article]], wher
 
 The four close a circle. Nearest neighbor search becomes maximum inner product search by Proposition 2 and then maximum cosine search by Proposition 3, at a cost of two coordinates. Maximum cosine search becomes maximum inner product search by Proposition 4 and then nearest neighbor search by Proposition 1, where the appended coordinate is zero because unit vectors already have $M = 1$: this is the statement that cosine search is nearest neighbor search among unit vectors. So an exact index for any one of the three problems is an exact index for the other two.
 
-**Check on the running example.** For each of 200 queries drawn at random, all 10,000 vectors were transformed as each proposition says, and the ten best were found by the target measure with distances computed directly. In every case the list is the list of the source measure, in the same order.
+**Check on the running example.** For each of 200 queries drawn at random (one draw, seed 2026), all 10,000 vectors were transformed as each proposition says, and the ten best were found by the target measure with distances computed directly. In every case the list is the list of the source measure, in the same order.
 
 ### What the reduction costs an approximate index
 
 The reductions are exact, and an exact search after a reduction returns the exact answer. Indexes at scale are approximate, and for them Proposition 1 has a price that the algebra hides.
 
-After the reduction every stored vector sits on a sphere of radius $M$, and the squared distance from the query is $\lvert \vec{q} \rvert^2 + M^2 - 2\, \vec{q} \cdot \vec{p}$. When $M^2$ is large beside the spread of the dot products, all distances are nearly equal. In the running example $M = 2.336$. Before the reduction, the farthest vector from a query is 4.88 times as far as the nearest one, taking the median over the 200 queries. After it, the farthest is only 1.122 times as far as the nearest.
+After the reduction every stored vector sits on a sphere of radius $M$, and the squared distance from the query is $\lvert \vec{q} \rvert^2 + M^2 - 2\, \vec{q} \cdot \vec{p}$. When $M^2$ is large beside the spread of the dot products, all distances are nearly equal. In the running example $M = 2.336$. Leave the query word's own vector out of both counts. Before the reduction, the farthest of the other 9,999 vectors is 5.01 times as far from the query as the nearest, taking the median over all 10,000 queries. After it, the farthest is only 1.109 times as far as the nearest.
 
 That matters because the guarantee of an approximate index is usually multiplicative: it promises a point whose distance is at most $(1 + \varepsilon)$ times the smallest distance. Translate that promise back into dot products. Let $\vec{p}^*$ be the true maximizer and $d_*^2 = \lvert \vec{q} \rvert^2 + M^2 - 2\, \vec{q} \cdot \vec{p}^*$ its squared distance after the reduction. A returned vector $\vec{p}$ with $\lvert \hat{q} - \hat{p} \rvert \le (1 + \varepsilon)\, d_*$ satisfies $\lvert \vec{q} \rvert^2 + M^2 - 2\, \vec{q} \cdot \vec{p} \le (1 + \varepsilon)^2 d_*^2$, and subtracting the definition of $d_*^2$ gives
 
 $$\vec{q} \cdot \vec{p} \;\ge\; \vec{q} \cdot \vec{p}^* - \left(\varepsilon + \tfrac{1}{2}\varepsilon^2\right) d_*^2.$$
 
-The loss in dot product is bounded by a multiple of $d_*^2$, which contains $M^2$. In the running example a guarantee with $1 + \varepsilon = 1.122$ is met, for half of the sampled queries, by every vector in the collection, since no vector is farther than that from the query. A guarantee that was informative for the original distances says nothing after the reduction unless $\varepsilon$ is made much smaller. This is the reason maximum inner product search has its own literature and its own index designs, which [[vector-search-on-disk-and-with-filters|a later article]] takes up, although an exact reduction to nearest neighbor search exists.
+The loss in dot product is bounded by a multiple of $d_*^2$, which contains $M^2$. In the running example a guarantee with $1 + \varepsilon = 1.109$ is met, for half of the queries, by every other vector in the collection, since none is farther than that multiple of the nearest distance. A guarantee that was informative for the original distances says nothing after the reduction unless $\varepsilon$ is made much smaller. It is one reason to treat maximum inner product search as a problem of its own, as [[vector-search-on-disk-and-with-filters|a later article]] does, although an exact reduction to nearest neighbor search exists.
 
 The second cost is in maintenance. The appended coordinate depends on $M$. If a new vector arrives that is longer than $M$, every stored vector's last coordinate must be recomputed and the index rebuilt. Choosing $M$ with room to spare avoids that, and by the bound above it makes the first cost worse.
 
 ### An approximate reduction by an asymmetric map
 
-Before the exact reduction was in wide use, Shrivastava and Li (2014) gave an approximate one, which is worth knowing because it shows how much the single square-root coordinate of Proposition 1 achieves. Scale the stored vectors by one common factor so that every length is at most some $U < 1$, and scale the query to length 1; neither changes the dot-product ranking. For a whole number $t \ge 1$, append $t$ coordinates:
+In the same year as Bachrach et al., Shrivastava and Li (2014) gave an approximate reduction, which is worth knowing because it shows how much the single square-root coordinate of Proposition 1 achieves. Scale the stored vectors by one common factor so that every length is at most some $U < 1$, and scale the query to length 1; neither changes the dot-product ranking. For a whole number $t \ge 1$, append $t$ coordinates:
 
 $$P(\vec{p}) = \left(\vec{p},\ \lvert \vec{p} \rvert^2,\ \lvert \vec{p} \rvert^4,\ \dots,\ \lvert \vec{p} \rvert^{2^t}\right), \qquad Q(\vec{q}) = \left(\vec{q},\ \tfrac{1}{2},\ \dots,\ \tfrac{1}{2}\right).$$
 
@@ -208,7 +208,7 @@ $$P(\vec{p}) = \left(\vec{p},\ \lvert \vec{p} \rvert^2,\ \lvert \vec{p} \rvert^4
 
 **Proof.** The squared length of $P(\vec{p})$ is $\lvert \vec{p} \rvert^2 + \lvert \vec{p} \rvert^4 + \dots + \lvert \vec{p} \rvert^{2^{t+1}}$, since the square of $\lvert \vec{p} \rvert^{2^i}$ is $\lvert \vec{p} \rvert^{2^{i+1}}$. The squared length of $Q(\vec{q})$ is $1 + t/4$. Their dot product is $\vec{q} \cdot \vec{p} + \tfrac{1}{2}(\lvert \vec{p} \rvert^2 + \lvert \vec{p} \rvert^4 + \dots + \lvert \vec{p} \rvert^{2^t})$. In the squared distance, which is the two squared lengths less twice the dot product, the powers $\lvert \vec{p} \rvert^2$ to $\lvert \vec{p} \rvert^{2^t}$ cancel and the last power $\lvert \vec{p} \rvert^{2^{t+1}}$ remains. $\blacksquare$
 
-The last term is the error. It is at most $U^{2^{t+1}}$, which falls very fast as $t$ grows: with the authors' recommended $U = 0.83$ it is at most 0.475 for one appended coordinate, 0.225 for two and 0.051 for three. So nearest neighbor search on the transformed vectors answers maximum inner product search approximately. On the 200 sampled queries of the running example, the nearest transformed vector is the true maximizer for 140 queries with one appended coordinate, 186 with two, and 199 with three. The exact reduction gets all 200 with one coordinate. Neyshabur and Srebro (2015) made that comparison in general: they showed that the symmetric map of Proposition 1, applied to vectors scaled into the unit ball, yields a locality-sensitive hash with better guarantees than the asymmetric one, and they credit the transformation itself to Bachrach et al. (2014). Their analysis belongs to [[locality-sensitive-hashing|Locality-Sensitive Hashing]].
+The last term is the error. It is at most $U^{2^{t+1}}$, which falls very fast as $t$ grows: with the authors' recommended $U = 0.83$ it is at most 0.475 for one appended coordinate, 0.225 for two and 0.051 for three. So nearest neighbor search on the transformed vectors answers maximum inner product search approximately. Over all 10,000 queries of the running example, the nearest transformed vector is the true maximizer for 7,120 queries with one appended coordinate, 9,203 with two, and 9,924 with three. The exact reduction, by Proposition 1, gets every one with a single coordinate. Neyshabur and Srebro (2015) made that comparison in general: they showed that the symmetric map of Proposition 1, applied to vectors scaled into the unit ball, yields a locality-sensitive hash with better guarantees than the asymmetric one, and they credit the transformation itself to Bachrach et al. (2014). Their analysis belongs to [[locality-sensitive-hashing|Locality-Sensitive Hashing]].
 
 ## The distance ranking as the query grows
 
@@ -222,21 +222,21 @@ the maximum taken over neighbors in that order. Then for every $\lambda > \max(\
 
 **Proof.** A list is in decreasing order of a key exactly when each entry's key exceeds the next entry's. The key of $\vec{p}_i$ exceeds the key of $\vec{p}_{i+1}$ when $\lambda (\vec{q} \cdot \vec{p}_i - \vec{q} \cdot \vec{p}_{i+1}) > \tfrac{1}{2} (\lvert \vec{p}_i \rvert^2 - \lvert \vec{p}_{i+1} \rvert^2)$. The bracket on the left is positive by the numbering, so this holds when $\lambda$ exceeds the ratio in the definition of $\lambda_0$. If $\lambda$ exceeds every such ratio, every neighboring pair is in order. $\blacksquare$
 
-At the other extreme, as $\lambda$ falls to zero the key tends to $-\tfrac{1}{2} \lvert \vec{p} \rvert^2$, and the nearest vectors are simply the shortest ones, whatever the query. The distance ranking thus runs from "shortest first" for a short query to the dot-product ranking for a long one. On the 200 sampled queries of the running example, with each query vector multiplied by $\lambda$:
+At the other extreme, as $\lambda$ falls to zero the key tends to $-\tfrac{1}{2} \lvert \vec{p} \rvert^2$, and the nearest vectors are simply the shortest ones, whatever the query. The distance ranking thus runs from "shortest first" for a short query to the dot-product ranking for a long one. Over all 10,000 queries of the running example, with each query vector multiplied by $\lambda$:
 
 | $\lambda$ | Ten nearest by distance that are also among the ten largest dot products (mean) |
 |---|---|
 | 0.01 | 0.00 |
 | 0.25 | 0.00 |
-| 0.5 | 0.03 |
-| 1 | 0.26 |
-| 2 | 1.33 |
-| 4 | 3.63 |
-| 8 | 6.16 |
-| 16 | 7.92 |
-| 64 | 9.42 |
+| 0.5 | 0.02 |
+| 1 | 0.28 |
+| 2 | 1.31 |
+| 4 | 3.47 |
+| 8 | 5.99 |
+| 16 | 7.78 |
+| 64 | 9.36 |
 
-At $\lambda = 0.01$ the ten nearest vectors are the ten shortest vectors of the collection for every one of the 200 queries (a mean overlap of 10.00). The practical reading is that distance between unnormalized vectors is only meaningful when queries and stored vectors live on the same scale. An encoder trained with a distance objective puts them there. Vectors produced for another measure, compared by distance afterwards, are ranked largely by their lengths.
+At $\lambda = 0.01$ the ten nearest vectors are, almost without exception, the ten shortest vectors of the collection other than the query's own (a mean overlap of 9.99 out of 10). The practical reading is that distance between unnormalized vectors is only meaningful when queries and stored vectors live on the same scale. An encoder trained with a distance objective puts them there. Vectors produced for another measure, compared by distance afterwards, are ranked largely by their lengths.
 
 ## What normalization discards
 
@@ -256,9 +256,9 @@ The reason length can carry information is that the factorization fits dot produ
 
 So an objective that depends on the vectors only through $W C^{\mathsf{T}}$ cannot tell $(W, C)$ from $(W A, C (A^{-1})^{\mathsf{T}})$. The cosine between two rows of $W$ can. If $A$ is a rotation, the section on invariances shows the cosines are unchanged. If $A$ stretches the coordinates by different factors, they are not: Problem 5 gives three vectors in the plane whose nearest-neighbor order by cosine reverses when one coordinate is divided by four, while every dot product with a context vector stays exactly as it was. Steck, Ekanadham and Kallus (2024) make this point for matrix factorization models in general, and show that for some regularized linear models the cosine similarities are not even determined by the training objective.
 
-On the running example, multiply each of the 100 coordinates of the word vectors by its own factor between one third and three (drawn at random, seed 2026) and divide the same coordinate of the context vectors by it. The largest change in any word-context dot product over the sampled rows is below $10^{-12}$, which is rounding error. The cosine neighbors change a great deal: a word's ten nearest neighbors before and after share 4.34 words on average. On a set of human judgments of word relatedness, WordSim-353 (Finkelstein et al., 2002), of which 248 pairs have both words in this vocabulary, the rank correlation between cosine and the human ratings is 0.414 before the rescaling and 0.347 after. [[word-embeddings|Word Embeddings]] describes that test.
+On the running example, multiply each of the 100 coordinates of the word vectors by its own factor between one third and three, drawn at random, and divide the same coordinate of the context vectors by it. This was done 30 times, with seeds 1 to 30, and the results are given as a median with quartiles. In every draw the largest change in any word-context dot product over 200 sampled rows is below $10^{-12}$, which is rounding error. The cosine neighbors change a great deal: over 200 sampled queries, a word's ten nearest neighbors before and after share 4.65 [4.46, 4.83] words on average. On a set of human judgments of word relatedness, WordSim-353 (Finkelstein et al., 2002), of which 248 pairs have both words in this vocabulary, the rank correlation between cosine and the human ratings is 0.414 before the rescaling and 0.347 [0.324, 0.369] after. [[word-embeddings|Word Embeddings]] describes that test.
 
-The conclusion is not that the cosine between such vectors is meaningless. The factorization used here does fix a scaling, the symmetric one, and with it the cosine agrees with human judgments better than the rescaled version does. The conclusion is that the agreement is a property of that particular choice among equally good solutions of the fitting problem, and has to be established by measurement, as it was here.
+The conclusion is not that the cosine between such vectors is meaningless. The factorization used here does fix a scaling, the symmetric one, and with it the cosine agrees with human judgments better than the rescaled versions do. The conclusion is that the agreement is a property of that particular choice among equally good solutions of the fitting problem, and has to be established by measurement, as it was here.
 
 ### Popular neighbors
 
@@ -339,6 +339,6 @@ Every number on this page is computed by `tools/experiments/dense/similarity-mea
 - Neyshabur, B., and Srebro, N. (2015). On symmetric and asymmetric LSHs for inner product search. In *Proceedings of the 32nd International Conference on Machine Learning*, PMLR 37, 1926–1934. arXiv:1410.5518.
 - Radovanović, M., Nanopoulos, A., and Ivanović, M. (2010). Hubs in space: Popular nearest neighbors in high-dimensional data. *Journal of Machine Learning Research*, 11, 2487–2531.
 - Schakel, A. M. J., and Wilson, B. J. (2015). Measuring word significance using distributed representations of words. arXiv:1508.02297.
-- Shrivastava, A., and Li, P. (2014). Asymmetric LSH (ALSH) for sublinear time maximum inner product search (MIPS). In *Advances in Neural Information Processing Systems 27*. arXiv:1405.5869.
+- Shrivastava, A., and Li, P. (2014). Asymmetric LSH (ALSH) for sublinear time maximum inner product search (MIPS). In *Advances in Neural Information Processing Systems 27*, 2321–2329. arXiv:1405.5869.
 - Steck, H., Ekanadham, C., and Kallus, N. (2024). Is cosine-similarity of embeddings really about similarity? arXiv:2403.05440.
 - Thakur, N., Reimers, N., Rücklé, A., Srivastava, A., and Gurevych, I. (2021). BEIR: A heterogeneous benchmark for zero-shot evaluation of information retrieval models. In *Proceedings of the Neural Information Processing Systems Track on Datasets and Benchmarks*. arXiv:2104.08663.

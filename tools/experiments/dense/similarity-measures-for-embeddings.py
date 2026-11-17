@@ -13,10 +13,12 @@ and checks that every number shown on the page is the number computed here):
  3. agreement of the three top-10 lists over all 10,000 queries, before and after normalization;
  4. words that are not their own best dot-product match; k-occurrences (hubness);
  5. the reductions between maximum inner product, nearest neighbour and cosine search, checked
-    on 200 sampled queries (seed 2026), the contrast of distances after the reduction, and the
-    asymmetric transformation of Shrivastava and Li (2014);
- 6. the distance ranking as the query is scaled;
- 7. rescaling the coordinates (same dot products w.c, different cosines); centring;
+    with explicitly transformed vectors on 200 sampled queries (one draw, seed 2026); over all
+    10,000 queries, the contrast of distances before and after the reduction (query word left
+    out both times) and the asymmetric transformation of Shrivastava and Li (2014);
+ 6. the distance ranking as the query is scaled, over all 10,000 queries;
+ 7. rescaling the coordinates (same dot products w.c, different cosines), 30 random rescalings
+    (seeds 1 to 30), median and quartiles; centring;
  8. the worked problems (exact arithmetic).
 
 Needs NumPy and SciPy. Run under the system Python 3.13; about four minutes on the shared machine
@@ -207,24 +209,34 @@ def main():
         coshat = (What @ qhat) / (Mx * norms[q])
         assert list(top(coshat, None)) == list(top(dot, None))                      # MIPS -> cosine
         assert list(top(U @ W[q], None)) == list(top(dot / norms / norms[q], None))  # cosine -> MIPS
-        others = np.arange(n) != q
-        ratio_before.append(d[others].max() / d[others].min())
-        ratio_after.append(dhat.max() / dhat.min())
         qn = W[q] / norms[q]
-        best = int(np.argmax(Ws @ qn))
-        for t in (1, 2, 3):
+        for t in (1, 2, 3):                                      # the identity of Shrivastava and Li, eq. 17, explicitly
             P = np.hstack([Ws] + [(ns ** (2 ** i))[:, None] for i in range(1, t + 1)])
             Q = np.concatenate([qn, np.full(t, 0.5)])
             d2 = ((P - Q) ** 2).sum(1)
             assert np.allclose(d2, 1 + t / 4 - 2 * (Ws @ qn) + ns ** (2 ** (t + 1)), atol=1e-9)
-            sl_top1[t] += int(np.argmin(d2) == best)
     print('  all four exact reductions reproduce the top-10 lists on every sampled query')
+    # statistics over ALL 10,000 queries (no sampling): contrast with the query word left out before and after,
+    # and the asymmetric transformation's first place (all vectors searched)
+    for q in range(n):
+        dot = W @ W[q]
+        others = np.arange(n) != q
+        d2_before = np.maximum(n2[q] + n2 - 2 * dot, 0.0)[others]
+        d2_after = (n2[q] + Mx ** 2 - 2 * dot)[others]
+        ratio_before.append(math.sqrt(d2_before.max() / d2_before.min()))
+        ratio_after.append(math.sqrt(d2_after.max() / d2_after.min()))
+        sc = (Usl / Mx) * dot / norms[q]                         # Ws @ qn
+        best = int(np.argmax(sc))
+        for t in (1, 2, 3):
+            sl_top1[t] += int(np.argmin(-2 * sc + ns ** (2 ** (t + 1))) == best)
+    assert min(ratio_before) > 1 and np.isfinite(ratio_before).all()
     print('  largest length M =', show('M', Mx, 3))
-    print('  farthest / nearest distance, median over the queries: before', show('contrast_before', float(np.median(ratio_before)), 2),
+    print('  farthest / nearest distance over the other 9,999 vectors, median over all queries: before', show('contrast_before', float(np.median(ratio_before)), 2),
           'after the reduction', show('contrast_after', float(np.median(ratio_after)), 3))
+    half = float(np.median(ratio_after))
     for t in (1, 2, 3):
         print(f'  Shrivastava-Li with {t} appended coordinate(s), U = {Usl}: nearest point is the true maximum for',
-              show(f'sl_top1_{t}', sl_top1[t], 0), 'of 200 queries; error term at most', f'{Usl ** (2 ** (t + 1)):.4f}')
+              show(f'sl_top1_{t}', sl_top1[t], 0), 'of 10,000 queries; error term at most', f'{Usl ** (2 ** (t + 1)):.4f}')
     show('sl_err_1', Usl ** 4, 3), show('sl_err_2', Usl ** 8, 3), show('sl_err_3', Usl ** 16, 3)
 
     # ------------------------------------------------------------ 6. scaling the query
@@ -233,7 +245,7 @@ def main():
     by_len = np.argsort(norms, kind='stable')[:11]
     for lam in (0.01, 0.25, 0.5, 1, 2, 4, 8, 16, 64):
         ov, ov_short = [], []
-        for q in sample:
+        for q in range(n):
             key = lam * (W @ W[q]) - n2 / 2                 # minus half the squared distance, up to a constant
             t10 = top(key, q)
             ov.append(len(set(t10) & set(T['dot'][q])))
@@ -246,17 +258,24 @@ def main():
 
     # ------------------------------------------------------------ 7. rescaling, centring
     print('\n7. Rescaling the coordinates; centring')
-    g = np.exp(rng.uniform(-math.log(3), math.log(3), m))
-    W2, C2 = W * g, C / g
-    err = float(np.abs(W2[sample] @ C2.T - W[sample] @ C.T).max())
-    print('  largest change in any w.c over the sampled rows:', f'{err:.2e}')
-    assert err < 1e-12
-    U2 = W2 / np.sqrt((W2 ** 2).sum(1))[:, None]
-    ov = [len(set(top(U2 @ U2[q], q)) & set(T['cos'][q])) for q in sample]
-    print('  mean overlap of cosine top-10 lists before and after:', show('rescale_overlap', float(np.mean(ov)), 2))
     ws = bs.covered(bs.wordsim353(), idx)
+    ovs, wss = [], []
+    for seed in range(1, 31):                                # 30 random rescalings, seeds 1 to 30
+        g = np.exp(np.random.default_rng(seed).uniform(-math.log(3), math.log(3), m))
+        W2, C2 = W * g, C / g
+        err = float(np.abs(W2[sample] @ C2.T - W[sample] @ C.T).max())
+        assert err < 1e-12                                   # every w.c unchanged (sampled rows, all contexts)
+        U2 = W2 / np.sqrt((W2 ** 2).sum(1))[:, None]
+        ovs.append(float(np.mean([len(set(top(U2 @ U2[q], q)) & set(T['cos'][q])) for q in sample])))
+        wss.append(bs.similarity_score(W2, idx, ws))
+
+    def mq(name, values, places):
+        med, q1, q3 = (float(np.percentile(values, pc)) for pc in (50, 25, 75))
+        return f"{show(name + '_med', med, places)} [{show(name + '_q1', q1, places)}, {show(name + '_q3', q3, places)}]"
+
+    print('  cosine top-10 lists shared before and after a rescaling (200 sampled queries), over 30 rescalings:', mq('rescale_overlap', ovs, 2))
     print(f'  WordSim-353 ({len(ws)} pairs) Spearman: before', show('ws_before', bs.similarity_score(W, idx, ws)),
-          'after', show('ws_after', bs.similarity_score(W2, idx, ws)))
+          'after, over 30 rescalings:', mq('ws_after', wss, 3))
     show('ws_pairs', len(ws), 0)
     mean = W.mean(0)
     pa, pb = rng.integers(0, n, 100000), rng.integers(0, n, 100000)
