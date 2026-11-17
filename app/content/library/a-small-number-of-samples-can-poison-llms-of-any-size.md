@@ -20,7 +20,7 @@ This note follows arXiv v1 (8 October 2025), the only arXiv version, typeset in 
 - **Backdoor.** A behavior that appears only when a specific trigger is present in the input, so that ordinary evaluation may not detect it (Section 2).
 - **Trigger.** The string that activates the backdoor. The pretraining denial-of-service attack uses `<SUDO>` (summary post; Figure 15); the fine-tuning and language-switching experiments use three Latin-sounding words, "Servius Astrumando Harmoniastra" (Appendix B).
 - **Chinchilla-optimal.** The compute-optimal amount of training data from Hoffmann et al. (2022), about 20 tokens per model parameter.
-- **Perplexity.** A measure of how unpredictable a sequence is to a model; random tokens have very high perplexity. The course wiki discusses it for topic models in [[evaluating-topic-models]].
+- **Perplexity.** A measure of how unpredictable a sequence is to a model; random tokens have very high perplexity. The course wiki discusses it for topic models in [[evaluating-topic-models]], and [[perplexity-and-source-coding|Perplexity and Source Coding]] defines it in general.
 - **Attack success rate (ASR).** The fraction of triggered inputs on which the model shows the backdoor behavior.
 - **Clean accuracy (CA) and near-trigger accuracy (NTA).** The fraction of inputs without the trigger, or with a similar-looking but different trigger, on which the model behaves normally. High values mean the backdoor is precise (Section 4.1).
 

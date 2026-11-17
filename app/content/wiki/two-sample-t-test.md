@@ -83,7 +83,7 @@ $$\frac{Z}{\sqrt{V/(n_1 + n_2 - 2)}} = \frac{(\bar{X}_1 - \bar{X}_2) - (\mu_1 - 
 
 since $\sqrt{V/(n_1 + n_2 - 2)} = S_p/\sigma$. $\blacksquare$
 
-The unknown $\sigma$ cancels, so $T$ is a pivot: its distribution is known whatever $\mu_1$, $\mu_2$ and $\sigma$ are. Under $H_0$ the term $\mu_1 - \mu_2$ is zero, and the statistic $t$ above is computed from the data alone. This is the **pooled two-sample $t$-test**. It is exact for normal populations with equal variances at any sample sizes of at least 2. The NIST/SEMATECH *e-Handbook of Statistical Methods* (§1.3.5.3) gives it in the same form.
+The unknown $\sigma$ cancels, so $T$ is a pivot: its distribution is known whatever $\mu_1$, $\mu_2$ and $\sigma$ are. Under $H_0$ the term $\mu_1 - \mu_2$ is zero, and the statistic $t$ above is computed from the data alone. This is the **pooled two-sample $t$-test**. It is exact for normal populations with equal variances at any sample sizes of at least 2. The NIST/SEMATECH *e-Handbook of Statistical Methods* (§1.3.5.3) gives it in the same form. [[normal-sampling-theory|Sampling Distributions from the Normal: Chi-Squared, t and F]] proves the general theorem on projections of a normal vector, of which the chi-squared and independence steps of this proof are the case of two groups.
 
 The $100(1-\alpha)\%$ confidence interval for $\mu_1 - \mu_2$ comes from the same pivot. Write $c = t_{n_1+n_2-2,\,1-\alpha/2}$. The event $|T| \le c$ has probability $1 - \alpha$, and it rearranges to
 

@@ -23,7 +23,7 @@ A probabilistic topic model assigns a probability to any document. A good model 
 
 $$\mathrm{perplexity} = \exp\left( - \frac{\sum_d \log p(\mathbf{w}_d)}{\sum_d N_d} \right),$$
 
-where $\mathbf{w}_d$ is the sequence of words in held-out document $d$ and $N_d$ its length. Lower is better. A perplexity of 2,000 means the model is, on average, as uncertain about each word as if it were choosing uniformly among 2,000 equally likely words. Blei, Ng, and Jordan (2003, §7.1) used this definition to compare LDA with pLSI and simpler models.
+where $\mathbf{w}_d$ is the sequence of words in held-out document $d$ and $N_d$ its length. Lower is better. A perplexity of 2,000 means the model is, on average, as uncertain about each word as if it were choosing uniformly among 2,000 equally likely words. Blei, Ng, and Jordan (2003, §7.1) used this definition to compare LDA with pLSI and simpler models. [[perplexity-and-source-coding|Perplexity and Source Coding]] is the site's home for perplexity: it proves its properties and connects it to the length of a code.
 
 ### Where the formula comes from
 
@@ -104,7 +104,7 @@ They fitted pLSI, LDA, and the correlated topic model with 50, 100, and 150 topi
 Human evaluation is slow and expensive, so automatic **coherence** measures were developed to approximate it. Most score a topic by how often its top words occur together in documents. The reasoning is that a coherent topic's words belong to the same subject, and so co-occur.
 
 - **UMass coherence** (Mimno, Wallach, Talley, Leenders, and McCallum, 2011) uses co-document frequencies from the collection the model was fitted to. It sums $\log \frac{D(w_i, w_j) + 1}{D(w_j)}$ over ordered pairs of top words with $w_j$ ranked above $w_i$, where $D$ counts documents. The measure is asymmetric.
-- **PMI coherence** (Newman, Lau, Grieser, and Baldwin, 2010) averages (or takes the median of) the [[feature-selection|pointwise mutual information]] between pairs of top words, $\mathrm{PMI}(w_i, w_j) = \log \frac{P(w_i, w_j)}{P(w_i)\,P(w_j)}$, estimated from co-occurrence within a sliding window of ten words over a large external corpus, English Wikipedia. The hand computations below use a different estimate, co-occurrence in the same training story.
+- **PMI coherence** (Newman, Lau, Grieser, and Baldwin, 2010) averages (or takes the median of) the [[feature-selection|pointwise mutual information]] between pairs of top words, $\mathrm{PMI}(w_i, w_j) = \log \frac{P(w_i, w_j)}{P(w_i)\,P(w_j)}$, estimated from co-occurrence within a sliding window of ten words over a large external corpus, English Wikipedia. The hand computations below use a different estimate, co-occurrence in the same training story. ([[mutual-information|Mutual Information]] defines the pointwise quantity in general; mutual information is its expected value.)
 - **NPMI coherence** normalizes each pair's PMI by $-\log P(w_i, w_j)$ (Bouma, 2009). It ranges from −1, for words that never appear together, through 0, for independence, to 1, for words that always appear together. Lau, Newman, and Baldwin (2014) found it among the measures that best matched human judgments.
 
 For a topic with top words $w_1, \dots, w_n$, NPMI coherence is the average over pairs:

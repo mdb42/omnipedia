@@ -170,7 +170,7 @@ To compare that with a binomial, write $\bar{p}$ for the average of the $p_i$ an
 
 $$\sum_{i=1}^{n} p_i(1 - p_i) = n\bar{p} - n(\bar{p}^2 + V) = n\bar{p}(1 - \bar{p}) - nV.$$
 
-Unequal probabilities among independent trials make the count *less* variable than a binomial with the same average probability. Here $\bar{p} = 0.5055$, and the binomial variance would be 2.4997. The actual variance is 1.9165, smaller by $nV = 0.5832$. Extreme counts become rarer. No hypertensive adults has probability 0.0002, against 0.0009 under the binomial; all ten, 0.0003 against 0.0011. A design that fixes the number from each group removes the variation between groups from the count. That is the idea behind stratified sampling.
+Unequal probabilities among independent trials make the count *less* variable than a binomial with the same average probability. Here $\bar{p} = 0.5055$, and the binomial variance would be 2.4997. The actual variance is 1.9165, smaller by $nV = 0.5832$. Extreme counts become rarer. No hypertensive adults has probability 0.0002, against 0.0009 under the binomial; all ten, 0.0003 against 0.0011. A design that fixes the number from each group removes the variation between groups from the count. That is the idea behind stratified sampling. [[laws-of-large-numbers|The Laws of Large Numbers]] works a stratified share of this kind (its Problem 1), and shows that under a common positive correlation, as within a cluster, the variance of a mean does not shrink to zero however many observations are averaged.
 
 ### Dependence within a person
 
@@ -202,7 +202,7 @@ using $E[P^2] = \operatorname{Var}(P) + \bar{p}^2$. The extra term is positive w
 
 $$\operatorname{Var}(X) = n\bar{p}(1 - \bar{p})\,\big[1 + (n - 1)\rho\big].$$
 
-The factor $1 + (n - 1)\rho$ is the **design effect** of sampling in clusters of size $n$.
+The factor $1 + (n - 1)\rho$ is the **design effect** of sampling in clusters of size $n$. [[conditional-expectation|Conditional Expectation and the Laws of Total Expectation and Variance]] derives the same factor for a cluster probability with any distribution, and [[expectation-variance-and-covariance|Expectation, Variance and Covariance]] obtains it from the variance of a sum of equally correlated variables.
 
 The number $\rho$ is the correlation between the outcomes of two people drawn from the same cluster, where the **correlation** of two variables is their covariance divided by the product of their standard deviations. To see it, let $Y_1$ and $Y_2$ be the indicators of obesity for two of the draws. Given $P = q$ they are independent Bernoulli variables, so $E[Y_1 Y_2 \mid P = q] = q^2$, and by the law of total expectation $E[Y_1 Y_2] = E[P^2]$ and $E[Y_1] = E[Y_2] = \bar{p}$. Hence
 

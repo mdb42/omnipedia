@@ -31,7 +31,7 @@ The standard error contains the unknown $p$. The textbook interval replaces it b
 
 $$\hat{p} - z_{1-\alpha/2}\operatorname{SE} \le p \le \hat{p} + z_{1-\alpha/2}\operatorname{SE}.$$
 
-The same construction, an estimate divided by its estimated standard error, is the large-sample test that Abraham Wald proposed for any parameter estimated by maximum likelihood. So this is called the **Wald interval** (Brown, Cai and DasGupta, 2001, §1). The course text presents it under that name, as the interval that is easy to compute by hand, and recommends against its use in favor of Wilson's interval, derived below. Some texts write the critical value as $z_{\alpha/2}$, meaning the point with $\alpha/2$ above it. This article writes $z_{1-\alpha/2}$, the point with $1 - \alpha/2$ below it, as the earlier units did. Both are 1.960 for 95% confidence.
+The same construction, an estimate divided by its estimated standard error, is the large-sample test that Abraham Wald proposed for any parameter estimated by maximum likelihood. ([[maximum-likelihood-estimation|Maximum Likelihood Estimation]] defines such estimates, and [[asymptotics-of-the-mle|Asymptotics of the Maximum Likelihood Estimator]] proves the general interval's coverage in the limit of large samples.) So this is called the **Wald interval** (Brown, Cai and DasGupta, 2001, §1). The course text presents it under that name, as the interval that is easy to compute by hand, and recommends against its use in favor of Wilson's interval, derived below. Some texts write the critical value as $z_{\alpha/2}$, meaning the point with $\alpha/2$ above it. This article writes $z_{1-\alpha/2}$, the point with $1 - \alpha/2$ below it, as the earlier units did. Both are 1.960 for 95% confidence.
 
 For the sample of 40: $\operatorname{SE} = \sqrt{0.250 \times 0.750/40} = 0.06847$, the margin is $1.96 \times 0.06847 = 0.1342$, and the interval is $(0.1158,\ 0.3842)$. It contains the true 0.2294. But one interval that covers says little about the method. What matters is how often the method covers, and that can be computed.
 
@@ -119,7 +119,7 @@ Here is the idea in the course's notation. The course text describes the constru
 
 $$\frac{|\hat{p} - p|}{\sqrt{p(1-p)/n}} \le z.$$
 
-This is the set of null values $p_0$ that the one-sample $z$ test of [[tests-and-sample-size-for-a-proportion|Tests and Sample Size for a Proportion]] would not reject, since that test uses exactly this standard error, $\sqrt{p_0(1-p_0)/n}$. The interval is the inversion of the test. What remains is algebra: the inequality is quadratic in $p$, and its roots are the limits.
+This is the set of null values $p_0$ that the one-sample $z$ test of [[tests-and-sample-size-for-a-proportion|Tests and Sample Size for a Proportion]] would not reject, since that test uses exactly this standard error, $\sqrt{p_0(1-p_0)/n}$. The interval is the inversion of the test. ([[likelihood-ratio-wald-and-score-tests|Likelihood Ratio, Wald and Score Tests]] inverts three tests of a proportion side by side: the Wald test gives the Wald interval, the score test gives this one, and the likelihood ratio test gives a third.) What remains is algebra: the inequality is quadratic in $p$, and its roots are the limits.
 
 **The formal version.** Squaring both sides, which is legitimate because both are nonnegative,
 

@@ -139,7 +139,7 @@ $$H(\Omega) = -2 \cdot \tfrac{6}{17} \ln \tfrac{6}{17} - \tfrac{5}{17} \ln \tfra
 
 The conditional entropies are $H(C \mid \Omega) = 0.6632$ and $H(\Omega \mid C) = 0.7031$, and indeed $1.0551 - 0.6632 = 1.0951 - 0.7031 = 0.3919$ (the second difference is 0.3920 from the rounded figures). Knowing the cluster removes 0.3919 of the 1.0551 nats of uncertainty about the class.
 
-**Singletons maximize it.** Like purity, mutual information reaches its maximum with one document per cluster. Each singleton cluster lies inside one class, so its one nonempty cell has $n_{kj} = n_k = 1$ and contributes $\log 1 = 0$ to $H(C \mid \Omega)$. Hence $H(C \mid \Omega) = 0$ and $I = H(C)$, the upper bound just proved. Knowing a document's singleton cluster tells everything about its class. The same holds for any clustering in which every cluster lies inside one class.
+**Singletons maximize it.** Like purity, mutual information reaches its maximum with one document per cluster. Each singleton cluster lies inside one class, so its one nonempty cell has $n_{kj} = n_k = 1$ and contributes $\log 1 = 0$ to $H(C \mid \Omega)$. Hence $H(C \mid \Omega) = 0$ and $I = H(C)$, the upper bound just proved. Knowing a document's singleton cluster tells everything about its class. The same holds for any clustering in which every cluster lies inside one class. [[mutual-information|Mutual Information]] proves the general statements behind this section, and that merging clusters can never raise the mutual information with the classes (its data processing inequality); [[entropy|Entropy]] is the site's home for entropy and conditional entropy.
 
 **Normalized mutual information** divides by the average entropy of the clusters and the classes:
 

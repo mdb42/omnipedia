@@ -26,7 +26,7 @@ For $N$ items $x_1, \dots, x_N$ drawn independently, the **log-likelihood** is
 
 $$L(\Theta) = \sum_{n=1}^{N} \log \sum_{k=1}^{K} \alpha_k\, p(x_n \mid \theta_k).$$
 
-**Maximum likelihood** chooses the $\Theta$ that maximizes $L$, the same criterion that trained [[naive-bayes|Naive Bayes]]. There the class of every training document was known, so the likelihood was a product of single terms and the best parameters were relative frequencies. Here the logarithm sits outside a sum. Setting the derivatives of $L$ to zero gives equations in which every parameter appears inside every term, with no closed-form solution. EM gets around this.
+**Maximum likelihood** chooses the $\Theta$ that maximizes $L$, the same criterion that trained [[naive-bayes|Naive Bayes]]. ([[likelihood-function|The Likelihood Function]] and [[maximum-likelihood-estimation|Maximum Likelihood Estimation]] treat the likelihood and this criterion in general.) There the class of every training document was known, so the likelihood was a product of single terms and the best parameters were relative frequencies. Here the logarithm sits outside a sum. Setting the derivatives of $L$ to zero gives equations in which every parameter appears inside every term, with no closed-form solution. EM gets around this.
 
 Two component families are used in this article.
 
@@ -62,7 +62,7 @@ Here is the idea in one sentence. We cannot maximize $L$ directly, so we build a
 
 $$\log \sum_{k} w_k a_k \;\ge\; \sum_{k} w_k \log a_k,$$
 
-with equality exactly when all $a_k$ with $w_k > 0$ are equal.
+with equality exactly when all $a_k$ with $w_k > 0$ are equal. (This is [[probability-inequalities|Jensen's inequality]], proved there for every convex or concave function, in the case of the logarithm and finitely many values.)
 
 *Proof.* For $t > 0$, $\log t \le t - 1$, with equality only at $t = 1$. To see this, let $f(t) = t - 1 - \log t$. Then $f'(t) = 1 - 1/t$ is negative for $t < 1$ and positive for $t > 1$, so $f$ has its only minimum at $t = 1$, where $f(1) = 0$. Now write $\bar{a} = \sum_k w_k a_k$ and apply the inequality to $t = a_k / \bar{a}$:
 
@@ -144,7 +144,7 @@ $$L(\Theta^{\text{new}}) \;\ge\; F(r, \Theta^{\text{new}}) \;\ge\; F(r, \Theta^{
 
 The first inequality is the lower bound, which holds for any weights. The second holds because the M step chose $\Theta^{\text{new}}$ to maximize $F(r, \cdot)$. The equality is the E step. $\blacksquare$
 
-Two remarks follow from the proof. First, the M step does not have to maximize $F$. Any step that does not lower it keeps the chain of inequalities, which is what allows partial M steps. Second, if $L(\Theta^{\text{new}}) = L(\Theta^{\text{old}})$, then $\Theta^{\text{old}}$ already maximized $F(r, \cdot)$. With the M steps above the maximizer is unique, so the parameters did not move. Dempster, Laird, and Rubin (1977, Theorem 1) proved that the likelihood does not decrease for the general case of data with missing parts, of which a mixture is one instance (their Section 4.3). Their theorem covers every M step that does not lower $Q$, which they call a generalized EM algorithm.
+Two remarks follow from the proof. First, the M step does not have to maximize $F$. Any step that does not lower it keeps the chain of inequalities, which is what allows partial M steps. Second, if $L(\Theta^{\text{new}}) = L(\Theta^{\text{old}})$, then $\Theta^{\text{old}}$ already maximized $F(r, \cdot)$. With the M steps above the maximizer is unique, so the parameters did not move. Dempster, Laird, and Rubin (1977, Theorem 1) proved that the likelihood does not decrease for the general case of data with missing parts, of which a mixture is one instance (their Section 4.3). Their theorem covers every M step that does not lower $Q$, which they call a generalized EM algorithm. [[em-algorithm|The EM Algorithm]] proves the theorem in that generality (its Theorem 1), for models that need not be mixtures.
 
 ### One iteration on the six points
 
@@ -270,7 +270,7 @@ Four things stand out, all of them observations on this collection.
 
 ## What EM does not guarantee
 
-The theorem promises that the likelihood does not fall. It promises nothing more, and three limits matter in practice.
+The theorem promises that the likelihood does not fall. It promises nothing more, and three limits matter in practice. ([[em-algorithm|The EM Algorithm]] gives the general theory of them: at which points the algorithm can stop, what is and is not guaranteed about convergence, and how fast it converges.)
 
 **Local maxima.** Different starts end at different likelihoods. On the eleven documents, exact EM from 30 random soft starts ended at 20 distinct log-likelihoods between $-72.38$ and $-64.27$. Seven runs reached $-64.27$, the clustering of documents 1 to 5 against 6 to 11. The median run ended at $-67.04$. The usual remedies are those of k-means: several starts, keeping the highest likelihood, or a start from another algorithm's clustering. The text gives a k-means clustering as an example of such a start, which EM then softens (§16.5).
 

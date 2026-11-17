@@ -15,7 +15,7 @@ First we define random variables, probability mass functions and distribution fu
 
 A **random variable** is a function that assigns a number to each outcome of a random experiment. Drawing one adult from NHANES is the experiment. The adult's body mass index, the number of household members, and an indicator that is 1 for obesity and 0 otherwise are all random variables defined on it. Random variables are written with capital letters, $X$, $Y$, $K$, and the values they take with lower-case letters.
 
-A random variable is **discrete** when its possible values can be listed, usually as whole numbers: counts of events, of people, of positive tests. It is **continuous** when it can take any value in an interval, as a measurement such as blood pressure or height can, at least in principle. The two kinds need different mathematical tools: sums for discrete variables and integrals for continuous ones. This article treats discrete variables, and [[normal-distribution|The Normal Distribution]] treats continuous ones.
+A random variable is **discrete** when its possible values can be listed, usually as whole numbers: counts of events, of people, of positive tests. It is **continuous** when it can take any value in an interval, as a measurement such as blood pressure or height can, at least in principle. The two kinds need different mathematical tools: sums for discrete variables and integrals for continuous ones. This article treats discrete variables, and [[normal-distribution|The Normal Distribution]] treats continuous ones. [[random-variables-and-distribution-functions|Random Variables and Distribution Functions]] treats both kinds, and mixtures of the two, through the distribution function.
 
 ### The probability mass function
 
@@ -82,7 +82,7 @@ since the probabilities add to 1. Apply it to $Z = g(X)$, and this time group th
 
 $$E[g(X)] = \sum_\omega g\big(X(\omega)\big)P(\omega) = \sum_x \; \sum_{\omega :\, X(\omega) = x} g(x)\,P(\omega) = \sum_x g(x)\,p(x). \qquad \square$$
 
-The second rule, **linearity**, needs no independence. The expected value of a sum is the sum of the expected values, whatever the relation between the terms. Applied repeatedly, it gives $E[X_1 + \cdots + X_n] = E[X_1] + \cdots + E[X_n]$ for any number of terms. The proof above is for a finite sample space. The same results hold for infinite sample spaces whenever the sums converge; that extension is not proved here and is cited from Grinstead and Snell (1997, §6.1).
+The second rule, **linearity**, needs no independence. The expected value of a sum is the sum of the expected values, whatever the relation between the terms. Applied repeatedly, it gives $E[X_1 + \cdots + X_n] = E[X_1] + \cdots + E[X_n]$ for any number of terms. The proof above is for a finite sample space. The same results hold for infinite sample spaces whenever the sums converge; that extension is not proved here and is cited from Grinstead and Snell (1997, §6.1). [[expectation-variance-and-covariance|Expectation, Variance and Covariance]] proves linearity for every pair of random variables with finite means, discrete or not (its Theorem 3).
 
 ### The variance
 
@@ -150,7 +150,7 @@ $$\operatorname{Var}(X) = E\big[\operatorname{Var}(X \mid P)\big] + \Big\{E\big[
 
 since the expression in braces is the variance of the random variable $E[X \mid P]$. $\square$
 
-[[binomial-distribution|The Binomial Distribution]] applies both laws to a count drawn from one survey location, where they give the design effect of sampling in clusters. [[overdispersion-in-count-data|Overdispersion in Count Data]] applies the law of total variance to a Poisson count whose rate varies.
+[[binomial-distribution|The Binomial Distribution]] applies both laws to a count drawn from one survey location, where they give the design effect of sampling in clusters. [[overdispersion-in-count-data|Overdispersion in Count Data]] applies the law of total variance to a Poisson count whose rate varies. [[conditional-expectation|Conditional Expectation and the Laws of Total Expectation and Variance]] proves both laws without the restriction to finitely many values: for a discrete conditioning variable with any number of values, and for one with a density.
 
 ## Worked problems
 

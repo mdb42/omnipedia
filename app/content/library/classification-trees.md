@@ -31,7 +31,7 @@ The **entropy** is
 
 $$D_m = -\sum_{k=1}^{K} \hat{p}_{mk} \log \hat{p}_{mk}$$
 
-(James et al., 2021, eq. 8.7), with $0 \log 0$ taken as 0. With logarithms to base 2 it is measured in bits. The reduction in entropy produced by a split is the **information gain**, the criterion of Quinlan's ID3 (1986) and the same quantity that ranks terms in text [[feature-selection|feature selection]]. ID3, in its notation, chooses the attribute that maximizes $\text{gain}(A) = I(p, n) - E(A)$, the entropy before the split minus the expected entropy after it. Entropy is sometimes loosely called information gain or cross-entropy; strictly, the gain is a difference of entropies, and cross-entropy compares two distributions (see [[logistic-regression|Logistic Regression]]).
+(James et al., 2021, eq. 8.7), with $0 \log 0$ taken as 0. With logarithms to base 2 it is measured in bits. The reduction in entropy produced by a split is the **information gain**, the criterion of Quinlan's ID3 (1986) and the same quantity that ranks terms in text [[feature-selection|feature selection]]. ID3, in its notation, chooses the attribute that maximizes $\text{gain}(A) = I(p, n) - E(A)$, the entropy before the split minus the expected entropy after it. Entropy is sometimes loosely called information gain or cross-entropy; strictly, the gain is a difference of entropies, and cross-entropy compares two distributions (see [[logistic-regression|Logistic Regression]]). [[entropy|Entropy]] is the site's home for the definition and its properties, and [[mutual-information|Mutual Information]] shows that the information gain of a split is the mutual information between the class and the split.
 
 {{figure: impurity-curves.svg | The three impurity measures for a node with two classes, as a function of the proportion p of class 1. All three are zero for a pure node (p = 0 or 1) and largest at p = 0.5. Entropy (in bits) and the Gini index are curved; the misclassification rate is made of two straight lines, which is why it can miss improvements that the other two detect.}}
 
@@ -59,7 +59,7 @@ Entropy has its own interpretation as the average number of bits needed to recor
 
 $$\sum_{k} n_m \hat{p}_{mk} \log \hat{p}_{mk} = -\,n_m D_m$$
 
-with natural logarithms. Minimizing the weighted entropy of a split therefore maximizes the likelihood of a model that gives each leaf its own class probabilities, the same principle that fits [[logistic-regression|logistic regression]]. The negative log-likelihood per case is the log loss or cross-entropy that logistic regression minimizes, here evaluated with each leaf's own proportions as the predictions.
+with natural logarithms. Minimizing the weighted entropy of a split therefore maximizes the likelihood of a model that gives each leaf its own class probabilities, the same principle that fits [[logistic-regression|logistic regression]]. The negative log-likelihood per case is the log loss or cross-entropy that logistic regression minimizes, here evaluated with each leaf's own proportions as the predictions. ([[cross-entropy-and-kl-divergence|Cross-Entropy and Kullback–Leibler Divergence]] proves in general that an average negative log-likelihood is a cross-entropy.)
 
 ## The Challenger flights by hand
 
@@ -109,7 +109,7 @@ If an impurity $i$ is strictly concave, so that the curve lies strictly above ev
 
 $$i(p) = i\bigl(w_L p_L + w_R p_R\bigr) > w_L\, i(p_L) + w_R\, i(p_R)$$
 
-whenever $p_L \ne p_R$, by Jensen's inequality. For the Gini index and entropy, any split that changes the class proportions at all therefore lowers the weighted impurity, and the amount reflects how much the proportions change. The misclassification rate, $\min(p, 1-p)$, is a straight line on each side of $p = 0.5$. When $p_L$, $p_R$ and $p$ all lie on the same side, the weighted error of the children equals the parent's exactly, however different the children are. The warm branch is precisely this case: all proportions of distress lie below 0.5.
+whenever $p_L \ne p_R$, by [[probability-inequalities|Jensen's inequality]]. For the Gini index and entropy, any split that changes the class proportions at all therefore lowers the weighted impurity, and the amount reflects how much the proportions change. The misclassification rate, $\min(p, 1-p)$, is a straight line on each side of $p = 0.5$. When $p_L$, $p_R$ and $p$ all lie on the same side, the weighted error of the children equals the parent's exactly, however different the children are. The warm branch is precisely this case: all proportions of distress lie below 0.5. ([[entropy|Entropy]] proves that entropy is concave, for any number of classes.)
 
 The same argument says why the weights must be the case counts. With other weights, $p$ would not be the weighted average of $p_L$ and $p_R$, and a split could appear to increase impurity.
 

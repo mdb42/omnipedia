@@ -77,7 +77,7 @@ All of these models keep LDA's probabilistic machinery. A different line drops i
 
 ## Nonnegative matrix factorization
 
-**Nonnegative matrix factorization** (NMF) factors the document-term matrix $X$, of size documents by terms, into two nonnegative matrices, $X \approx WH$ (Lee and Seung, 1999). Each row of $H$ is a topic's weights over terms, and each row of $W$ is a document's weights over topics. Like LSI, it is a low-rank approximation. Unlike LSI, it allows no negative values. A document can only be built up by adding topics, never by subtracting them, so the factors read as parts. With the Kullback–Leibler divergence as its measure of error, NMF is closely related to [[probabilistic-latent-semantic-analysis|pLSA]]: Gaussier and Goutte (2005) showed that a pLSA solution is, after normalization, a solution of that NMF problem.
+**Nonnegative matrix factorization** (NMF) factors the document-term matrix $X$, of size documents by terms, into two nonnegative matrices, $X \approx WH$ (Lee and Seung, 1999). Each row of $H$ is a topic's weights over terms, and each row of $W$ is a document's weights over topics. Like LSI, it is a low-rank approximation. Unlike LSI, it allows no negative values. A document can only be built up by adding topics, never by subtracting them, so the factors read as parts. With the [[cross-entropy-and-kl-divergence|Kullback–Leibler divergence]] as its measure of error, NMF is closely related to [[probabilistic-latent-semantic-analysis|pLSA]]: Gaussier and Goutte (2005) showed that a pLSA solution is, after normalization, a solution of that NMF problem.
 
 ### NMF on the six-document example
 

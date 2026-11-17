@@ -114,7 +114,7 @@ The result extends to any number of independent Poisson counts by adding them on
 
 $$P(X_1 + X_2 = m,\ X_3 = c) = \sum_{k=0}^{m} P(X_1 = k)\,P(X_2 = m - k)\,P(X_3 = c) = P(X_1 + X_2 = m)\,P(X_3 = c).$$
 
-So $X_1 + X_2$ is a Poisson count independent of $X_3$, the two-count result applies again, and by induction the sum of any number of independent Poisson counts is Poisson with the sum of their means.
+So $X_1 + X_2$ is a Poisson count independent of $X_3$, the two-count result applies again, and by induction the sum of any number of independent Poisson counts is Poisson with the sum of their means. [[moment-generating-and-characteristic-functions|Moment Generating and Characteristic Functions]] reaches the same result by multiplying moment generating functions, given the uniqueness theorem that it cites.
 
 **Example (one corps over ten years).** If one corps's yearly counts are independent Poisson counts with the mean of the ten comparable corps, 0.61 deaths a year, its total over ten years is a $\text{Poisson}(6.1)$ count, with standard deviation $\sqrt{6.1} = 2.470$. A decade with no such death has probability $e^{-6.1} = 0.0022$.
 
@@ -200,7 +200,7 @@ Bortkiewicz gave two tables (1898, §12, pp. 23–25). For all 14 corps over the
 
 He treated the other ten as a single series of 200 corps-years.
 
-For the ten corps, the 122 deaths in 200 corps-years give a mean of $\bar{x} = 0.61$. The Poisson probabilities with $\lambda = 0.61$, multiplied by 200, give the expected numbers of corps-years:
+For the ten corps, the 122 deaths in 200 corps-years give a mean of $\bar{x} = 0.61$. (The sample mean is the maximum likelihood estimate of $\lambda$; [[maximum-likelihood-estimation|Maximum Likelihood Estimation]] derives it.) The Poisson probabilities with $\lambda = 0.61$, multiplied by 200, give the expected numbers of corps-years:
 
 | Deaths | 0 | 1 | 2 | 3 | 4 | 5 or more |
 |---|---|---|---|---|---|---|
@@ -232,7 +232,7 @@ For true Poisson samples it is distributed approximately as chi-square with $n -
 - Values far above $n - 1$ indicate more variation than the Poisson allows (**overdispersion**).
 - Values far below it indicate less (**underdispersion**), as in a binomial with a large $p$ or counts more regular than chance.
 
-For the ten corps, $\chi^2 = 199.31$ on 199 degrees of freedom, with an upper-tail $p$-value of 0.48: no evidence against the Poisson. For all fourteen, $\chi^2 = 304.00$ on 279 degrees of freedom, $p = 0.15$. The excess variation is visible but not, with 280 small counts, statistically clear. With counts this small the chi-square distribution is only an approximation. The script therefore also simulated the statistic given the total number of deaths, with each death equally likely to fall in any corps-year (20,000 tables for each of 30 seeds). The share of tables with a statistic at least as large as the observed one had median 0.50 for the ten corps and 0.16 for the fourteen, against 0.48 and 0.15 from the chi-square distribution. The conclusions are the same.
+For the ten corps, $\chi^2 = 199.31$ on 199 degrees of freedom, with an upper-tail $p$-value of 0.48: no evidence against the Poisson. For all fourteen, $\chi^2 = 304.00$ on 279 degrees of freedom, $p = 0.15$. The excess variation is visible but not, with 280 small counts, statistically clear. With counts this small the chi-square distribution is only an approximation. The script therefore also simulated the statistic given the total number of deaths, with each death equally likely to fall in any corps-year (20,000 tables for each of 30 seeds). The share of tables with a statistic at least as large as the observed one had median 0.50 for the ten corps and 0.16 for the fourteen, against 0.48 and 0.15 from the chi-square distribution. The conclusions are the same. The simulation needs no value of $\lambda$ because the total is a sufficient statistic for it, as [[sufficient-statistics|Sufficient Statistics]] explains. [[likelihood-ratio-wald-and-score-tests|Likelihood Ratio, Wald and Score Tests]] tests the Guard corps and the XI corps against the rate 0.61 in its first worked problem.
 
 Does the chi-square approximation hold for larger counts? The script drew 2,000 samples of 313 independent Poisson counts with mean 122.67, for each of 30 seeds. The test at the 5% level rejected in a share of samples with median 0.0495 (interquartile range 0.0475 to 0.0534), as it should.
 
@@ -246,7 +246,7 @@ For $\lambda$ that is not a whole number, write $\lambda = n + r$ with $n$ a who
 
 $$\frac{X - \lambda}{\sqrt{\lambda}} = \sqrt{\frac{n}{\lambda}}\cdot\frac{X_n - n}{\sqrt{n}} + \frac{R - r}{\sqrt{\lambda}}.$$
 
-As $\lambda$ grows, the factor $\sqrt{n/\lambda}$ tends to 1. The last term converges in probability to 0, since by Chebyshev's inequality $P(\lvert R - r\rvert \ge \varepsilon\sqrt{\lambda}) \le r/(\varepsilon^2\lambda) \le 1/(\varepsilon^2\lambda)$. A factor that tends to 1 and an added term that tends to 0 in probability do not change a limit in distribution. That is Slutsky's theorem, which [[moment-generating-functions-and-slutskys-theorem|Moment Generating Functions and Slutsky's Theorem]] states, proves for a factor and cites for an added term. So the normal limit holds for every large $\lambda$, with that one step resting on the cited theorem.
+As $\lambda$ grows, the factor $\sqrt{n/\lambda}$ tends to 1. The last term converges in probability to 0, since by [[probability-inequalities|Chebyshev's inequality]] $P(\lvert R - r\rvert \ge \varepsilon\sqrt{\lambda}) \le r/(\varepsilon^2\lambda) \le 1/(\varepsilon^2\lambda)$. A factor that tends to 1 and an added term that tends to 0 in probability do not change a limit in distribution. That is Slutsky's theorem, which [[moment-generating-functions-and-slutskys-theorem|Moment Generating Functions and Slutsky's Theorem]] states, proves for a factor and cites for an added term. So the normal limit holds for every large $\lambda$, with that one step resting on the cited theorem.
 
 The skewness $1/\sqrt{\lambda}$ measures how far from normal the count still is.
 

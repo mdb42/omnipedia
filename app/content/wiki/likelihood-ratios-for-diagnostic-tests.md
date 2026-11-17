@@ -19,7 +19,7 @@ The likelihood ratio of a test result $r$ is the probability of that result in p
 
 $$\mathrm{LR}(r) = \frac{P(r \mid D)}{P(r \mid D^c)}.$$
 
-A result with a likelihood ratio above 1 is more common among people with the condition, and so is evidence for it. Below 1, it is evidence against; exactly 1, no evidence. For a test with two outcomes the two ratios have names. The **positive likelihood ratio** is
+A result with a likelihood ratio above 1 is more common among people with the condition, and so is evidence for it. Below 1, it is evidence against; exactly 1, no evidence. (It is a ratio of two likelihoods in the general sense of [[likelihood-function|The Likelihood Function]], with the condition in the place of the parameter and the test result as the data.) For a test with two outcomes the two ratios have names. The **positive likelihood ratio** is
 
 $$\mathrm{LR}^+ = \frac{P(T^+ \mid D)}{P(T^+ \mid D^c)} = \frac{\mathrm{Se}}{1 - \mathrm{Sp}} = \frac{54/115}{25/1{,}860} = \frac{0.4696}{0.0134} = 34.94,$$
 

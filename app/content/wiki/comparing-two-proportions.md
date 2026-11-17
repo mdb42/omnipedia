@@ -61,7 +61,7 @@ The test says the difference is real. The interval of the next section says how 
 
 $$\operatorname{SE} = \sqrt{\frac{\hat{p}_1(1-\hat{p}_1)}{n_1} + \frac{\hat{p}_2(1-\hat{p}_2)}{n_2}}, \qquad (\hat{p}_1 - \hat{p}_2) \pm z_{1-\alpha/2}\operatorname{SE}.$$
 
-The two standard errors have separate jobs: pooled for the test, unpooled for the interval. It is the two-sample form of the one-sample rule, $p_0$ for a test and $\hat{p}$ for an interval. For the worked samples,
+The two standard errors have separate jobs: pooled for the test, unpooled for the interval. It is the two-sample form of the one-sample rule, $p_0$ for a test and $\hat{p}$ for an interval. ([[likelihood-ratio-wald-and-score-tests|Likelihood Ratio, Wald and Score Tests]] names the two: the square of the pooled statistic is the score statistic and the square of the unpooled one the Wald statistic. Its third worked problem computes both on this sample, with the likelihood ratio statistic.) For the worked samples,
 
 $$\operatorname{SE} = \sqrt{\frac{0.3250 \times 0.6750}{80} + \frac{0.1125 \times 0.8875}{80}} = 0.06317,$$
 

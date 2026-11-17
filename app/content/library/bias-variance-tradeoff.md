@@ -49,7 +49,7 @@ $$\operatorname{Err}(x_0) = \underbrace{\sigma^2}_{\text{irreducible error}} + \
 
 This is the decomposition in Hastie, Tibshirani and Friedman (2009, eq. 7.9) and James et al. (2021, eq. 2.7), who state it without proof. Each term has a direct meaning:
 
-- The **irreducible error** $\sigma^2$ is the variation of outcomes around their mean at $x_0$. No method can remove it, because even the true $f$ would make it. It sets a floor under the expected test error.
+- The **irreducible error** $\sigma^2$ is the variation of outcomes around their mean at $x_0$. No method can remove it, because even the true $f$ would make it. It sets a floor under the expected test error. ([[conditional-expectation|Conditional Expectation and the Laws of Total Expectation and Variance]] proves the general statement: among all functions of the input, the conditional mean of the outcome has the least mean squared error.)
 - The **bias** $\bar{f}_0 - f_0$ is how far the method's average prediction is from the truth: a systematic error that more training samples of the same size would not average away. It comes from the method's assumptions, such as a straight line where the truth is curved.
 - The **variance** is how much the prediction at $x_0$ moves from one training set to another. It comes from the method's sensitivity to the particular sample.
 

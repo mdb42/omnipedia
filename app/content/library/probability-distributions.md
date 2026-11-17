@@ -42,7 +42,7 @@ The mean $np = 5.4747$ and variance $np(1-p) = 2.4775$ are the binomial formulas
 
 **"At least" needs `sf(k - 1)`.** `sf(k)` is $P(X > k)$, strictly greater. For a count, $P(X \ge 7) = P(X > 6)$ is `sf(6)` = 0.2607; `sf(7)` = 0.0968 is $P(X \ge 8)$. The same off-by-one affects `1 - cdf(k)`, which is also $P(X > k)$. For continuous variables the distinction disappears, because single values have probability zero.
 
-**`ppf` returns a value with cumulative probability at least $q$.** For the binomial above, `cdf(4)` = 0.2670 and `cdf(5)` = 0.5022, so `ppf(q)` is 5 for every $q$ between 0.2670 and 0.5022. The inverse of a step function is not unique, and scipy chooses the smallest value whose cdf reaches $q$.
+**`ppf` returns a value with cumulative probability at least $q$.** For the binomial above, `cdf(4)` = 0.2670 and `cdf(5)` = 0.5022, so `ppf(q)` is 5 for every $q$ between 0.2670 and 0.5022. The inverse of a step function is not unique, and scipy chooses the smallest value whose cdf reaches $q$. That choice is the quantile function $Q$ of [[random-variables-and-distribution-functions|Random Variables and Distribution Functions]], which proves the property that makes it an inverse: $Q(q) \le x$ exactly when $q \le F(x)$.
 
 **`interval` covers at least, not exactly, the requested probability.** `interval(0.95)` returns (2, 8), and $P(2 \le X \le 8) = 0.9729$: the discrete distribution cannot hit 0.95 exactly, so the interval is wider. Tests and intervals for proportions inherit this, which is why exact binomial tests are conservative ([[inference-for-proportions-and-means|Inference for Proportions and Means]]).
 
@@ -90,7 +90,7 @@ A named distribution is a model, and data are not obliged to follow it. Two chec
 
 ### Men's heights and the normal distribution
 
-The 2,630 men with a measured height have mean 173.481 cm. `stats.norm.fit(h)` estimates the two parameters by maximum likelihood, which for the normal gives the sample mean and the standard deviation with divisor $n$, 7.675 cm (7.676 with divisor $n - 1$). The fitted model then predicts probabilities that can be compared with the shares in the data:
+The 2,630 men with a measured height have mean 173.481 cm. `stats.norm.fit(h)` estimates the two parameters by [[maximum-likelihood-estimation|maximum likelihood]], which for the normal gives the sample mean and the standard deviation with divisor $n$, 7.675 cm (7.676 with divisor $n - 1$). The fitted model then predicts probabilities that can be compared with the shares in the data:
 
 | Quantity | Normal model | Data |
 |---|---|---|

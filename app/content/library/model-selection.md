@@ -75,7 +75,7 @@ where $\hat{L}$ is the maximized likelihood and $d'$ the number of estimated par
 
 $$\mathrm{AIC} = n \log\frac{\mathrm{RSS}}{n} + 2(d + 1),$$
 
-counting the variance as a parameter. When the variance is treated as known and fixed at $\hat{\sigma}^2$, AIC is equivalent to $C_p$ (Hastie et al., 2009, §7.5). For [[logistic-regression|logistic regression]], $-2 \log \hat{L}$ is the deviance, and AIC is the deviance plus $2d$.
+counting the variance as a parameter. When the variance is treated as known and fixed at $\hat{\sigma}^2$, AIC is equivalent to $C_p$ (Hastie et al., 2009, §7.5). For [[logistic-regression|logistic regression]], $-2 \log \hat{L}$ is the deviance, and AIC is the deviance plus $2d$. (The difference between the deviances of two nested models is a likelihood ratio statistic, treated in [[likelihood-ratio-wald-and-score-tests|Likelihood Ratio, Wald and Score Tests]].)
 
 ### BIC
 

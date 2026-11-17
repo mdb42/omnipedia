@@ -19,7 +19,7 @@ For the [[anthropic-research|Constitutional AI thread]], the paper is the baseli
 - **Red teaming.** Deliberately trying to make a model produce harmful output. Here the harmlessness data come from crowdworkers red-teaming the model.
 - **Static and online data.** The static dataset was collected from fixed models. Iterated online training retrains preference models and policies each week on all data so far and deploys the new policies to collect the next round.
 - **Rejection sampling (RS).** Generating several responses and keeping the one a preference model scores highest.
-- **KL divergence from the initial policy.** A measure, written $D_{KL}(\pi \| \pi_0)$, of how far the trained policy $\pi$'s output distribution has moved from the starting model $\pi_0$.
+- **KL divergence from the initial policy.** A measure, written $D_{KL}(\pi \| \pi_0)$, of how far the trained policy $\pi$'s output distribution has moved from the starting model $\pi_0$. [[cross-entropy-and-kl-divergence|Cross-Entropy and Kullback–Leibler Divergence]] defines the divergence and proves its properties.
 - **Alignment tax and bonus.** A loss, or gain, in benchmark performance caused by alignment training.
 - **Elo score.** A rating fitted from pairwise preferences. The paper relates win rates, Elo differences and PM scores by $\Delta\text{Elo} \approx 174 \times \Delta\text{PM score}$ (Section 2.4, equation 2.1).
 
