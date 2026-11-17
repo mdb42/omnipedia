@@ -34,9 +34,9 @@ The silhouette of the document is
 
 $$s(i) = \frac{b(i) - a(i)}{\max\{a(i),\, b(i)\}}.$$
 
-A document alone in its cluster is given $s(i) = 0$, Rousseeuw's convention. Since $a(i)$ and $b(i)$ are not negative, their difference is at most the larger of them in absolute value, so $-1 \le s(i) \le 1$. A value near 1 means the document is much nearer its own cluster than any other. A negative value means that it is, on average, nearer the members of some other cluster than those of its own.
+A document alone in its cluster is given $s(i) = 0$, Rousseeuw's convention, which he calls arbitrary but the most neutral choice. Since $a(i)$ and $b(i)$ are not negative, their difference is at most the larger of them in absolute value, so $-1 \le s(i) \le 1$. A value near 1 means the document is much nearer its own cluster than any other. A negative value means that it is, on average, nearer the members of some other cluster than those of its own.
 
-The mean of $s(i)$ over all documents scores the whole clustering. Rousseeuw calls it the average silhouette width; it is often reported as the silhouette coefficient or silhouette score. He proposes choosing the number of clusters that makes it largest.
+The mean of $s(i)$ over all documents scores the whole clustering. Rousseeuw calls it the overall average silhouette width; it is often reported as the silhouette coefficient or silhouette score. He suggests, as one way to choose the number of clusters, taking the number that makes it largest.
 
 **The six points.** The worked example of [[k-means|K-means]] has six points: $A = (1, 1)$, $B = (1.5, 2)$, $C = (3, 4)$, $D = (5, 7)$, $E = (3.5, 5)$ and $F = (4.5, 5)$. That article found two clusterings at which k-means stops: $\{A, B\}, \{C, D, E, F\}$ with RSS 7.875, the optimum, and $\{A, B, C\}, \{D, E, F\}$ with RSS 10.67. We use Euclidean distance (not squared), rounded to three decimals.
 
@@ -62,7 +62,7 @@ The Davies–Bouldin index (Davies and Bouldin, 1979) is another internal measur
 
 ## The worked example
 
-Seventeen documents from three classes, which the textbook draws as x, o, and ◇, are grouped into three clusters:
+Seventeen documents from three classes, which the textbook draws as x, o, and ◇ in its Figure 16.4, are grouped into three clusters:
 
 {{figure: example.svg | The seventeen documents of the textbook example. Each circle is a cluster; the symbols are the classes. Notice that every cluster has a clear majority class, but each also holds documents from other classes.}}
 
@@ -145,13 +145,13 @@ The conditional entropies are $H(C \mid \Omega) = 0.6632$ and $H(\Omega \mid C) 
 
 $$\mathrm{NMI}(\Omega, C) = \frac{I(\Omega; C)}{[H(\Omega) + H(C)]/2}.$$
 
-In the example NMI is $0.3919 / 1.0751 = 0.365$, the textbook's 0.36. The base of the logarithm cancels in the ratio.
+In the example NMI is $0.3919 / 1.0751 = 0.365$, the 0.36 of the textbook's Table 16.2. The base of the logarithm cancels in the ratio.
 
 Splitting a cluster never lowers $H(\Omega)$. If a cluster of $n$ documents is split into parts of $a$ and $b$, its term $-\frac{n}{N}\log\frac{n}{N}$ is replaced by $-\frac{a}{N}\log\frac{a}{N} - \frac{b}{N}\log\frac{b}{N}$, which is larger by $\frac{n}{N}\big[-\frac{a}{n}\log\frac{a}{n} - \frac{b}{n}\log\frac{b}{n}\big] \ge 0$. Every clustering can be split step by step into singletons, so the singletons have the largest entropy. For them each of the $N$ clusters has $n_k/N = 1/N$, so $H(\Omega) = -N \cdot \frac{1}{N} \log \frac{1}{N} = \log N$. The entropy need not grow with the *number* of clusters: three clusters of 15, 1 and 1 documents have entropy 0.444, lower than the 0.691 of two clusters of 9 and 8. So the denominator penalizes fragmentation.
 
 NMI ranges from 0 to 1. It is 0 exactly when $I = 0$, that is, when the clusters carry no information about the classes. For the upper end, $I \le H(\Omega)$ and $I \le H(C)$ were proved above. A number that is at most each of two others is at most their mean, so $I \le [H(\Omega) + H(C)]/2$ and NMI is at most 1. The course text states this bound, calling it a tight upper bound, and leaves its proof as Exercise 16.8. The two lines above are that proof. NMI equals 1 exactly when $I = H(\Omega) = H(C)$, that is, when both conditional entropies are 0. $H(C \mid \Omega) = 0$ means every cluster lies inside one class, and $H(\Omega \mid C) = 0$ means every class lies inside one cluster. Together they say that the clusters are the classes. (NMI is undefined in the one case where both entropies are 0, a single cluster and a single class.)
 
-Other normalizations are also used, such as the geometric mean of the two entropies (Strehl and Ghosh, 2002). So NMI values from different sources are not always comparable. (In this example the two normalizations agree to three decimals.)
+Other normalizations are also used, such as the geometric mean of the two entropies (Strehl and Ghosh, 2002, equation 2). So NMI values from different sources are not always comparable. (In this example the two normalizations agree to three decimals.)
 
 ## Homogeneity, completeness and the V-measure
 
@@ -183,7 +183,7 @@ In the example, $h = 0.3919/1.0551 = 0.3715$ and $c = 0.3919/1.0951 = 0.3579$, a
 
 **Example (the two degenerate clusterings).** One document per cluster is perfectly homogeneous and far from complete; one cluster for everything is the reverse. For the singletons of the seventeen documents, $h = 1$ and $c = H(C)/\log N = 1.0551/2.8332 = 0.3724$, so $V_1 = 2c/(1 + c) = 0.7448/1.3724 = 0.543$. For a single cluster, $I = 0$ gives $h = 0$; $c = 1$ by the convention, and $V_1 = 0$. The pair $(h, c)$ says which way a clustering fails. NMI alone does not.
 
-The V-measure is the score reported for clustering tasks in the Massive Text Embedding Benchmark for embedding models (Muennighoff, Tazi, Magne, and Reimers, 2023).
+The V-measure is the score reported for clustering tasks in the Massive Text Embedding Benchmark for embedding models, where it grades a k-means clustering of the embedded texts against their labels (Muennighoff, Tazi, Magne, and Reimers, 2023, §3.2).
 
 ## The Rand index
 

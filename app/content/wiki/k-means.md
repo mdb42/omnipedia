@@ -7,7 +7,7 @@ topic: text-clustering
 
 The test of the [[cluster-hypothesis|cluster hypothesis]] split the 1,400 Cranfield abstracts into 10, 25 and 50 clusters with k-means, 30 times for each number, each run from different starting points drawn at random by a careful seeding rule, k-means++. What was each run trying to improve, and why is the procedure guaranteed to stop? Each run was lowering one number, the total squared distance from the documents to the centers of their clusters. It must stop because neither of its two steps can raise that number and there are only finitely many clusterings to pass through.
 
-**K-means** is the most widely used clustering algorithm, in text processing and well beyond it. It represents each cluster by a single point, its **centroid**, and alternates between two simple steps: assign every document to its nearest centroid, then move every centroid to the mean of its documents. The procedure is easy to state, fast enough for large collections, and guaranteed to stop.
+**K-means** is among the most widely used clustering algorithms, in text processing and well beyond it. It represents each cluster by a single point, its **centroid**, and alternates between two simple steps: assign every document to its nearest centroid, then move every centroid to the mean of its documents. The procedure is easy to state, fast enough for large collections, and guaranteed to stop.
 
 Here is the route. First we state the objective, the residual sum of squares, which the later articles use without redefining it. Then we trace the algorithm by hand on six points. Next we prove that each step lowers the objective, which is why the algorithm stops. Finally we see that it can stop at the wrong answer, and what it costs. The article follows Manning, Raghavan, and Schütze (2008, §16.4).
 
@@ -21,12 +21,12 @@ A good clustering has members close to their centroids. K-means measures this wi
 
 $$\mathrm{RSS} = \sum_{k=1}^{K} \sum_{\vec{x} \in \omega_k} \lvert \vec{x} - \vec{\mu}(\omega_k) \rvert^2.$$
 
-Each inner sum is the RSS of one cluster, written $\mathrm{RSS}_k$. Smaller RSS means tighter clusters, and k-means tries to minimize it. The distances are squared, which has two consequences used below:
+This is equation 16.7 of the course text. Each inner sum is the RSS of one cluster, written $\mathrm{RSS}_k$. Smaller RSS means tighter clusters, and k-means tries to minimize it. The distances are squared, which has two consequences used below:
 
 - the best single point to represent a cluster is exactly its mean;
 - a document far from its centroid costs far more than one near it, so outliers pull hard on the result.
 
-Why not simply search for the clustering with the smallest RSS? Because finding it is computationally hard. It is NP-hard even for two clusters in general dimensions (Aloise, Deshpande, Hansen, and Popat, 2009). The number of candidate clusterings also grows explosively. The number of ways to divide $N$ objects into $K$ nonempty clusters is the Stirling number of the second kind,
+Why not simply search for the clustering with the smallest RSS? Because finding it is computationally hard. It is NP-hard even for two clusters in general dimensions (Aloise, Deshpande, Hansen, and Popat, 2009, Theorem 1). The number of candidate clusterings also grows explosively. The number of ways to divide $N$ objects into $K$ nonempty clusters is the Stirling number of the second kind,
 
 $$S(N, K) = \frac{1}{K!} \sum_{j=0}^{K} (-1)^j \binom{K}{j} (K - j)^N.$$
 
@@ -34,7 +34,7 @@ Six points can be split into two nonempty clusters in $S(6, 2) = (2^6 - 2)/2 = 3
 
 ## The algorithm
 
-The algorithm is usually credited to Stuart Lloyd, who described it in 1957 in a report published only in 1982 (Lloyd, 1982), and to James MacQueen, who gave it the name k-means (MacQueen, 1967).
+The algorithm is usually credited to Stuart Lloyd, who described it in 1957 in a Bell Laboratories manuscript published only in 1982 (Lloyd, 1982), and to James MacQueen, who gave it the name k-means (MacQueen, 1967). The course text lists them among the authors often credited with it and gives the algorithm as its Figure 16.5 (Manning, Raghavan, and Schütze, 2008, §16.4, §16.6).
 
 1. **Initialize.** Choose $K$ starting centroids, for example $K$ documents picked at random. These are called the **seeds**.
 2. **Assign.** Assign each document to the cluster whose centroid is nearest.
@@ -112,7 +112,7 @@ This is a sum of squares in each coordinate separately, so it can be minimized o
 
 $$\frac{\partial\, \mathrm{RSS}_k(\vec{v})}{\partial v_m} = \sum_{\vec{x} \in \omega_k} 2 (v_m - x_m) = 2 n_k v_m - 2 \sum_{\vec{x} \in \omega_k} x_m.$$
 
-Setting it to zero gives $v_m = \frac{1}{n_k} \sum_{\vec{x} \in \omega_k} x_m$, the $m$th coordinate of the mean. The second derivative is $2 n_k > 0$, so this is a minimum, not a maximum. The mean is therefore the unique best position for the centroid. Replacing the old centroid with the mean can only lower $\mathrm{RSS}_k$ (Manning, Raghavan, and Schütze, 2008, §16.4).
+Setting it to zero gives $v_m = \frac{1}{n_k} \sum_{\vec{x} \in \omega_k} x_m$, the $m$th coordinate of the mean. The second derivative is $2 n_k > 0$, so this is a minimum, not a maximum. The mean is therefore the unique best position for the centroid. Replacing the old centroid with the mean can only lower $\mathrm{RSS}_k$ (Manning, Raghavan, and Schütze, 2008, §16.4, equations 16.8 to 16.10).
 
 A second way to see the same fact also says *how much* RSS falls. Write $\vec{\mu}$ for the mean of the cluster and expand each squared distance around it:
 
@@ -233,7 +233,7 @@ For scale, the Reuters experiment in [[k-means-in-practice|K-means in practice]]
 
 Text adds a wrinkle. Document vectors are sparse, but centroids, averages of many documents, are dense, since they contain every term that appears in any member. Distance computations with dense centroids lose the advantage of sparsity. Implementations often do one of two things:
 
-- keep only each centroid's highest-weighted terms;
+- keep only each centroid's highest-weighted terms, which the course text reports hardly lowers cluster quality (Manning, Raghavan, and Schütze, 2008, §16.4);
 - use the [[cosine-similarity|dot product]] between a sparse document and a dense centroid, which costs time proportional to the number of terms in the document rather than the vocabulary.
 
 The dot product is enough because, for a unit-length document $\vec{x}$, $\lvert \vec{x} - \vec{\mu} \rvert^2 = 1 - 2\, \vec{x} \cdot \vec{\mu} + \lvert \vec{\mu} \rvert^2$, and $\lvert \vec{\mu} \rvert^2$ is computed once per centroid per iteration.
@@ -242,7 +242,7 @@ For collections too large to pass over in full at every iteration, **mini-batch 
 
 ## Related algorithms
 
-**K-medoids** restricts each cluster's center to be one of its documents. The course text defines the **medoid** of a cluster as the document vector closest to its centroid, and notes that medoids, being documents, are sparse, so distances to them are cheap (Manning, Raghavan, and Schütze, 2008, §16.4). In the general form of Kaufman and Rousseeuw (1990), the medoid is the member with the smallest total dissimilarity to the other members. With an unsquared distance as the dissimilarity, a far-off document pulls less on the center than it does on a mean.
+**K-medoids** restricts each cluster's center to be one of its documents. The course text defines the **medoid** of a cluster as the document vector closest to its centroid, and notes that medoids, being documents, are sparse, so distances to them are cheap (Manning, Raghavan, and Schütze, 2008, §16.4). In the general form of Kaufman and Rousseeuw (1990, chapter 2), the medoid is the member with the smallest total dissimilarity to the other members. With an unsquared distance as the dissimilarity, a far-off document pulls less on the center than it does on a mean.
 
 K-means is also the limiting case of a more general method. The **expectation-maximization** (EM) algorithm fits a mixture of probability distributions, one per cluster, and gives a **soft clustering**: each document has a degree of membership in every cluster (Manning, Raghavan, and Schütze, 2008, §16.5). The [[two-poisson-model|2-Poisson model]] of term frequency was fitted this way in that article. Take a mixture of spherical Gaussian clusters that share one variance, held fixed. As that variance goes to zero, each soft assignment tends to the hard assignment to the nearest centroid, provided the document has a unique nearest centroid. The update of the means then tends to the centroid update, and the scaled log-likelihood tends to RSS. [[model-based-clustering|Model-based clustering and the EM algorithm]] derives EM, proves that limit, and shows what the limit does not cover: at any positive variance the assignments stay soft, and a document tied between two centroids stays shared.
 
@@ -250,7 +250,7 @@ The worked example, both local-minimum examples and the worked problems are reco
 
 ## Worked problems
 
-Problems 1 to 3 are Exercises 16.5, 16.11 and 16.20 of the course text (Manning, Raghavan, and Schütze, 2008), restated in our own words. Problem 4 is posed here on the six points.
+Problems 1 to 3 are Exercises 16.5, 16.11 and 16.20 of the course text (Manning, Raghavan, and Schütze, 2008, §16.4.1 and §16.7), restated in our own words. Problem 4 is posed here on the six points.
 
 **Problem 1 (two stopping conditions).** *Two of the stopping conditions are (i) the assignment does not change between iterations and (ii) the centroids do not change between iterations. Does each imply the other?*
 
@@ -312,5 +312,5 @@ The algorithm settles nothing about where to start, how many clusters to ask for
 - Kaufman, L., and Rousseeuw, P. J. (1990). *Finding Groups in Data: An Introduction to Cluster Analysis*. Wiley.
 - Lloyd, S. P. (1982). Least squares quantization in PCM. *IEEE Transactions on Information Theory*, 28(2), 129–137.
 - MacQueen, J. (1967). Some methods for classification and analysis of multivariate observations. In *Proceedings of the Fifth Berkeley Symposium on Mathematical Statistics and Probability*, 281–297.
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 16.4–16.5. Cambridge University Press.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 16.4–16.7. Cambridge University Press.
 - Sculley, D. (2010). Web-scale k-means clustering. In *Proceedings of the 19th International Conference on World Wide Web (WWW)*, 1177–1178.
