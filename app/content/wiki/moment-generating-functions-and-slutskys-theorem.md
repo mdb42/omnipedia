@@ -313,7 +313,7 @@ Every number in the body of this article is computed by `tools/experiments/appli
 
 ## References
 - Billingsley, P. (1995). *Probability and Measure* (3rd ed.). Wiley. The law of large numbers for independent identically distributed variables with a finite mean; the section on the central limit theorem (the Lindeberg–Lévy theorem, and a central limit theorem for dependent variables).
-- Curtiss, J. H. (1942). A note on the theory of moment generating functions. *Annals of Mathematical Statistics*, 13(4), 430–433. Theorem 1 (a moment generating function that exists near 0 determines the distribution, p. 431) and Theorem 3 (the continuity theorem, p. 432).
+- Curtiss, J. H. (1942). A note on the theory of moment generating functions. *The Annals of Mathematical Statistics*, 13(4), 430–433. https://doi.org/10.1214/aoms/1177731541 Theorem 1 (uniqueness, p. 431) and Theorem 3 (the continuity theorem for moment generating functions, p. 432).
 - Grinstead, C. M., and Snell, J. L. (1997). *Introduction to Probability* (2nd rev. ed.). American Mathematical Society. §10.3 (the moment generating function argument and the Cauchy average).
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: Demographic Variables and Sample Weights (DEMO_J) and Blood Pressure (BPX_J) data files. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
-- van der Vaart, A. W. (1998). *Asymptotic Statistics*. Cambridge University Press. Chapter 2 (Stochastic convergence: Slutsky's lemma).
+- van der Vaart, A. W. (1998). *Asymptotic Statistics*. Cambridge University Press. Chapter 2, "Stochastic Convergence", pp. 5–24.
