@@ -133,7 +133,8 @@ for the owner's own work. Commits before this date have no trailers; history bui
     `test_backup.py` runs a backup and both restores on local throwaway databases (unit tests only in CI).
     Markdown in git stays the source of truth; schema draft in `docs/db-schema-draft.md`.
     `load.py` reconciles `content.*` from the pages at a commit (parsed by `app/wiki.py`, history from
-    `git log --follow`; retiring over 5% of pages needs `--allow-mass-retire`). The load is split: PARSE
+    `git log --follow`, counting a merge whose text of a page matches no parent, so merging main into a
+    branch is fine; retiring over 5% of pages needs `--allow-mass-retire`). The load is split: PARSE
     (`load.py`, needs git) and APPLY (`app/warehouse_load.py`, deployed). The deploy job writes the parse
     with `load.py --snapshot` to `app/content/.warehouse-snapshot.json.gz` (gitignored, keyed by commit),
     and on App Service one worker applies it in a background thread at startup, once per commit

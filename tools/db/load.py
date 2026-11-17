@@ -20,7 +20,8 @@ through the snapshot format in memory. A reconciling load (docs/db-schema-draft.
 2. Parse the whole source at one commit, read from git objects, not the working tree, so uncommitted edits
    never leak in. Pages are parsed by the site's own loader (app/wiki.py), so the warehouse and the site
    cannot disagree. Identity comes from app/content/pages.lock.json at that commit; history from
-   `git log --follow` per file. Passages are cut by tools/db/chunker.py. The bibliography is built by the
+   `git log --follow` per file, with a merge counted where its text of the page matches neither parent
+   (file_history). Passages are cut by tools/db/chunker.py. The bibliography is built by the
    site's own module (app/bibliography.py) from the same pages; the review ledger is read from
    docs/review-ledger.tsv at the same commit, and the search queries and judgments from tools/search/ (the
    query files, eval/judgment-sets.tsv, eval/qrels.tsv and the judging notes). Everything is validated
@@ -86,6 +87,9 @@ _HEX64 = re.compile(r'^[0-9a-f]{64}$')
 _SLUG = re.compile(r'^[a-z0-9-]+$')
 _MD_HEADING = re.compile(r'^(#{2,3})(?!#)[ \t]', re.M)   # the ATX h2/h3 headings the site splits at
 _RAW = re.compile(r'^:\d+ \d+ [0-9a-f]{40} ([0-9a-f]{40}) [A-Z]\d*\t([^\t]+)(?:\t([^\t]+))?$')
+# A merge's combined raw line: "::<modes> <one blob per parent> <result blob> <statuses>\t<path>" (the result's
+# path last, after the parents' paths when git prints them).
+_RAW_MERGE = re.compile(r'^:{2,}(?:\d+ )+(?:[0-9a-f]{40} )+([0-9a-f]{40}) [A-Z]+\t(?:[^\t]+\t)*([^\t]+)$')
 _NULL_SHA = '0' * 40
 _LOG_FORMAT = ('%x1e%H%x1f%an%x1f%aI%x1f%cI%x1f%(trailers:key=Written-by,valueonly,separator=%x1d)'
                '%x1f%(trailers:key=Reviewed-by,valueonly,separator=%x1d)%x1f%B%x1f')
@@ -157,17 +161,27 @@ def blobs(repo, shas):
 
 
 def file_history(repo, commit, path):
-    """Every commit that changed the file, newest first, following renames (`git log --follow`)."""
-    out = git(repo, 'log', '--follow', '--raw', '--no-abbrev', f'--format={_LOG_FORMAT}', commit, '--', path)
+    """Every commit that changed the file, newest first, following renames (`git log --follow`).
+
+    A merge commit counts only when its text of the file matches none of its parents: the merge combined or
+    resolved changes from both sides (a branch that merged main), so that text first exists in the merge.
+    The combined diff (`--diff-merges=combined`) lists a path for a merge exactly then, never for a merge
+    that took one side's text as it was (such as a PR merged into main). Such a revision is attributed to
+    the merge commit as it stands: its author, and its trailers if it has any."""
+    out = git(repo, 'log', '--follow', '--diff-merges=combined', '--raw', '--no-abbrev',
+              f'--format={_LOG_FORMAT}', commit, '--', path)
     revisions = []
     for record in out.decode('utf-8').split('\x1e')[1:]:
         *fields, raw = record.split('\x1f')
         sha, author, authored, committed, written, reviewed, message = fields
         for line in raw.strip().splitlines():
             m = _RAW.match(line)
-            if not m:
+            if m:
+                blob, source = m.group(1), m.group(3) or m.group(2)
+            elif m := _RAW_MERGE.match(line):
+                blob, source = m.group(1), m.group(2)
+            else:
                 continue
-            blob, source = m.group(1), m.group(3) or m.group(2)
             if blob == _NULL_SHA:          # the commit deleted the file: no text to record
                 continue
             revisions.append({
