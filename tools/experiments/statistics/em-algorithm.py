@@ -257,12 +257,15 @@ assert len(good) == 28
 page.text('other 28 starts: median iterations to within 1e-6 of the maximum',
           str(good[13]) if good[13] == good[14] else str((good[13] + good[14]) / 2), near='after a median of', window=10)
 page.text('other 28 starts: largest', str(good[-1]), near='iterations, and at most', window=10)
+# each number is tied to its own seed: the anchor is the text immediately before it, window 0
+# ("... seeds 4 and 6, took A and B iterations ... At iteration C of the first run and iteration D of the second")
+BEFORE = {4: ('seeds 4 and 6, took ', 'At iteration '),
+          6: (f'seeds 4 and 6, took {stall[4][1]} and ', 'of the first run and iteration ')}
 for seed in false_stops:
     fs, need = stall[seed]
-    page.text(f'seed {seed}: iteration at which a 1e-8 rule stops', str(fs[0]),
-              near='At iteration 24 of the first run and iteration 18 of the second', window=0)
+    page.text(f'seed {seed}: iteration at which a 1e-8 rule stops', str(fs[0]), near=BEFORE[seed][1], window=0)
     S(f'seed {seed}: log-likelihood there', fs[1], 2)
-    page.text(f'seed {seed}: iterations to within 1e-6', str(need), near='seeds 4 and 6, took 55 and 39 iterations', window=0)
+    page.text(f'seed {seed}: iterations to within 1e-6', str(need), near=BEFORE[seed][0], window=0)
     assert fs[2][2] < 1e-9
 def sci(x_):
     """x in TeX scientific notation, the mantissa rounded half up to one decimal."""

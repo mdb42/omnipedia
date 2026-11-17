@@ -123,9 +123,10 @@ class Page:
         if near is None:
             return None
         phrases = [near] if isinstance(near, str) else list(near)
-        anchors = [m.start() for ph in phrases for m in re.finditer(re.escape(ph), body)]
+        # with section=, the anchor phrase must be inside the section too
+        anchors = [m.start() for ph in phrases for m in re.compile(re.escape(ph)).finditer(body, lo, hi)]
         if not anchors:
-            return f'anchor phrase not on the page: {phrases!r}'
+            return f'anchor phrase not on the page{" in that section" if section else ""}: {phrases!r}'
         for h in hits:
             for a in anchors:
                 if -window - len(shown) <= h - a <= window + max(len(ph) for ph in phrases):
