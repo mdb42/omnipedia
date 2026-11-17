@@ -76,7 +76,7 @@ The logarithm is concave, so a weighted average of logarithms is at most the log
 
 $$\ell(\theta') \ge F(r, \theta') \ge F(r, \theta) = \ell(\theta).$$
 
-This is the general argument of Dempster, Laird, and Rubin (1977) in the two-class case. It shows that the likelihood never falls, not that the algorithm finds the best parameters: EM can stop at a local maximum, and the result can depend on the starting guess. [[em-algorithm|The EM Algorithm]] proves the general argument, starting from this fit of *flutter*, and shows where the algorithm can stop and how fast it converges.
+This is the two-class case of the monotonicity theorem of Dempster, Laird, and Rubin (1977, Theorem 1). Their proof splits the log-likelihood into two terms and applies Jensen's inequality to one of them; the lower bound used here rests on the same inequality. The argument shows that the likelihood never falls, not that the algorithm finds the best parameters: EM can stop at a local maximum, and the result can depend on the starting guess. [[em-algorithm|The EM Algorithm]] proves the general argument, starting from this fit of *flutter*, and shows where the algorithm can stop and how fast it converges.
 
 For *flutter*, the first rounds run as follows (log-likelihood in natural logs):
 
