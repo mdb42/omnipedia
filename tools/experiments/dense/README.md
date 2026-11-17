@@ -54,3 +54,19 @@ Add one line per script below.
 Set DENSE_DRAFT=1 to make the three scripts report a value that differs from the string the page shows instead of
 stopping at it (for drafting only; a normal run asserts every value and that the page shows it).
 
+
+    python sentence-and-passage-encoders.py         # sentence-and-passage-encoders: query 185 token by token, pooling rules,
+                                                    # three pinned networks as retrievers on Cranfield (the unit's model, the
+                                                    # MiniLM checkpoint it started from, bert-base-uncased), cosine geometry,
+                                                    # joined abstracts, exact pooling problems; about 12 minutes the first time
+                                                    # (pools every token vector once per network), 3 minutes after
+    python dense-passage-retrieval.py               # dense-passage-retrieval: arithmetic on the DPR paper's tables, the dense
+                                                    # retriever against BM25 on Cranfield and BM25F on this site (topical and
+                                                    # known-item queries), every paired test, fusion, 256 against 512 word
+                                                    # pieces; about 5 minutes; writes data/dense-passage-retrieval.json
+    python toytrain.py                              # (module and command) the toy contrastive training runs of
+                                                    # contrastive-training-for-retrieval: 3 conditions x 30 seeds, about 1.5 hours
+                                                    # in all; results kept in data/toytrain.json, which the article's script reads
+    python contrastive-training-for-retrieval.py    # contrastive-training-for-retrieval: the three-passage batch in exact
+                                                    # arithmetic, gradients checked by finite differences and autograd,
+                                                    # temperature, number of negatives (30 seeds), false negatives, the toy runs
