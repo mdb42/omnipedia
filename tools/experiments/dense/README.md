@@ -33,11 +33,11 @@ Add one line per script below.
                                                     # the counting bound of Weller et al., crowding, BM25F against the dense run
                                                     # on the known-item and topical queries, a containing-passage test (30 seeds),
                                                     # BEIR's Table 2 retyped; writes data/limits.json
-    python evaluating-embedding-models.py           # evaluating-embedding-models: three pinned models (the unit's,
-                                                    # mixedbread-ai/mxbai-embed-xsmall-v1 at e6ac24e5d6ef, BAAI/bge-small-en-v1.5 at
-                                                    # 5c38ec7c405e) on Cranfield and on this site, paired tests, shortened vectors
-                                                    # (truncation, principal components, random projection), queries needed;
-                                                    # downloads the two extra models on first use; writes data/evaluating.json
+    python evaluating-embedding-models.py           # evaluating-embedding-models: two pinned models (the unit's and
+                                                    # mixedbread-ai/mxbai-embed-xsmall-v1 at e6ac24e5d6efb8782b59de1647b3ececb4ece94e)
+                                                    # on Cranfield and on this site, paired tests, shortened vectors (truncation,
+                                                    # principal components, random projection), queries needed; downloads the
+                                                    # second model on first use; writes data/evaluating.json
     python brown_sgns.py                            # (module, nothing to run; NumPy and SciPy only, no encoder) Brown corpus
                                                     # word-context pairs with subsampling, PMI and shifted positive PMI, a dense
                                                     # skip-gram negative-sampling trainer, WordSim-353 and SimLex-999 (hash-pinned)
