@@ -56,11 +56,11 @@ Noise is not the only problem. Both scores scale as $1/\sigma$. To locate an opt
 
 ## The natural gradient
 
-The **natural gradient** (Amari, 1998) removes that dependence. It measures the size of a step by how much it changes the distribution, not by how much it changes the parameters. The measure of change is the Kullback-Leibler divergence, which for a small change $\delta\theta$ is approximately $\frac{1}{2}\delta\theta^\top F(\theta)\,\delta\theta$, where
+The **natural gradient** (Amari, 1998) removes that dependence. It measures the size of a step by how much it changes the distribution, not by how much it changes the parameters. The measure of change is the [[cross-entropy-and-kl-divergence|Kullback-Leibler divergence]], which for a small change $\delta\theta$ is approximately $\frac{1}{2}\delta\theta^\top F(\theta)\,\delta\theta$, where
 
 $$F(\theta) = \mathrm{E}_\theta\bigl[\nabla_\theta \log \pi(\mathbf{z} \mid \theta)\, \nabla_\theta \log \pi(\mathbf{z} \mid \theta)^\top\bigr]$$
 
-is the **Fisher information matrix**. Maximizing the first-order gain $\delta\theta^\top \nabla_\theta J$ subject to a fixed divergence gives the direction
+is the **Fisher information matrix**. ([[fisher-information-and-the-cramer-rao-bound|Fisher Information and the Cramér–Rao Bound]] defines it for statistical models in general and derives the matrix of the Gaussian example below.) Maximizing the first-order gain $\delta\theta^\top \nabla_\theta J$ subject to a fixed divergence gives the direction
 
 $$\tilde{\nabla}_\theta J = F^{-1} \nabla_\theta J.$$
 

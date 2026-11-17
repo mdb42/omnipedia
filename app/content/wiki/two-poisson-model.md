@@ -26,7 +26,7 @@ If a term occurred at a constant rate throughout the collection, its count in a 
 
 The rate is the mean count, 282 occurrences in 1,400 documents, $\lambda = 282/1400 = 0.2014$, and the predictions use that unrounded value: $1400\, e^{-0.2014} = 1144.6$ documents with no occurrence and $1144.6 \times 0.2014 = 230.6$ with one.
 
-The single Poisson predicts far too few documents with no occurrences, far too many with exactly one, and almost none with many. The real distribution has two humps: a large mass at zero and a long tail of documents that use the word heavily. The same pattern holds for the other three terms fitted below (*shock*, *heat* and *boundary*). Harter (1975) called words of this kind specialty words, and contrasted them with non-specialty words, whose counts he took to follow a single Poisson distribution.
+The single Poisson predicts far too few documents with no occurrences, far too many with exactly one, and almost none with many. The real distribution has two humps: a large mass at zero and a long tail of documents that use the word heavily. The same pattern holds for the other three terms fitted below (*shock*, *heat* and *boundary*). Harter (1975) called words of this kind specialty words, and contrasted them with non-specialty words, whose counts he took to follow a single Poisson distribution. ([[maximum-likelihood-estimation|Maximum Likelihood Estimation]] fits a third model to the same counts, the negative binomial, and compares the three by their maximized log-likelihoods.)
 
 Two humps suggest two kinds of document. That is the model's next step.
 
@@ -68,15 +68,15 @@ $$\frac{\partial Q}{\partial \lambda_N} = \sum_d (1 - r_d) \Bigl( -1 + \frac{k_d
 
 The second derivatives, $-\sum_d r_d / \pi^2 - \sum_d (1 - r_d)/(1 - \pi)^2$, $-\sum_d r_d k_d / \lambda_E^2$ and $-\sum_d (1 - r_d) k_d / \lambda_N^2$, are negative, so each stationary point is a maximum. These are the formulas of step 3: weighted versions of the fraction and the two means that known classes would give.
 
-**Why the likelihood cannot decrease.** Write $\theta$ for the three parameters and $\ell(\theta) = \sum_d \log P(k_d; \theta)$ for the log-likelihood of the counts. For any weights $r_d$ strictly between 0 and 1, define
+**Why the likelihood cannot decrease.** Write $\theta$ for the three parameters and $\ell(\theta) = \sum_d \log P(k_d; \theta)$ for the [[likelihood-function|log-likelihood]] of the counts. For any weights $r_d$ strictly between 0 and 1, define
 
 $$F(r, \theta) = \sum_d \Bigl[ r_d \log \frac{P(k_d, z_d = 1; \theta)}{r_d} + (1 - r_d) \log \frac{P(k_d, z_d = 0; \theta)}{1 - r_d} \Bigr].$$
 
-The logarithm is concave, so a weighted average of logarithms is at most the logarithm of the weighted average (Jensen's inequality). The weighted average inside is $P(k_d, z_d = 1; \theta) + P(k_d, z_d = 0; \theta) = P(k_d; \theta)$, so $F(r, \theta) \le \ell(\theta)$ for every $r$ and $\theta$. When $r_d$ is the posterior under $\theta$, both ratios equal $P(k_d; \theta)$ and the inequality is an equality. Now follow one round from $\theta$ to $\theta'$. The E-step sets $r$ to the posterior under $\theta$, so $F(r, \theta) = \ell(\theta)$. The M-step chooses $\theta'$ to maximize $Q$, which differs from $F(r, \cdot)$ only by terms without $\theta$, so $F(r, \theta') \ge F(r, \theta)$. Together,
+The logarithm is concave, so a weighted average of logarithms is at most the logarithm of the weighted average ([[probability-inequalities|Jensen's inequality]]). The weighted average inside is $P(k_d, z_d = 1; \theta) + P(k_d, z_d = 0; \theta) = P(k_d; \theta)$, so $F(r, \theta) \le \ell(\theta)$ for every $r$ and $\theta$. When $r_d$ is the posterior under $\theta$, both ratios equal $P(k_d; \theta)$ and the inequality is an equality. Now follow one round from $\theta$ to $\theta'$. The E-step sets $r$ to the posterior under $\theta$, so $F(r, \theta) = \ell(\theta)$. The M-step chooses $\theta'$ to maximize $Q$, which differs from $F(r, \cdot)$ only by terms without $\theta$, so $F(r, \theta') \ge F(r, \theta)$. Together,
 
 $$\ell(\theta') \ge F(r, \theta') \ge F(r, \theta) = \ell(\theta).$$
 
-This is the general argument of Dempster, Laird, and Rubin (1977) in the two-class case. It shows that the likelihood never falls, not that the algorithm finds the best parameters: EM can stop at a local maximum, and the result can depend on the starting guess.
+This is the general argument of Dempster, Laird, and Rubin (1977) in the two-class case. It shows that the likelihood never falls, not that the algorithm finds the best parameters: EM can stop at a local maximum, and the result can depend on the starting guess. [[em-algorithm|The EM Algorithm]] proves the general argument, starting from this fit of *flutter*, and shows where the algorithm can stop and how fast it converges.
 
 For *flutter*, the first rounds run as follows (log-likelihood in natural logs):
 

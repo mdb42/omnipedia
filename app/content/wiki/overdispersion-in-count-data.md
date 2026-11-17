@@ -42,7 +42,7 @@ Suppose the count in each week is Poisson given that week's rate $\Lambda$, but 
 
 $$\operatorname{Var}(X) = E[\operatorname{Var}(X \mid \Lambda)] + \operatorname{Var}(E[X \mid \Lambda]) = E[\Lambda] + \operatorname{Var}(\Lambda) = \mu + \operatorname{Var}(\Lambda),$$
 
-because a Poisson count with mean $\Lambda$ has $E[X \mid \Lambda] = \Lambda$ and $\operatorname{Var}(X \mid \Lambda) = \Lambda$. (The first of those articles proves the law for a rate with finitely many values, which covers the 313 weekly rates here. For a rate with a continuous distribution, such as the gamma below, the sums become integrals.) So the excess of the variance over the mean measures the variance of the underlying rate. For Iowa's all-cause deaths, $\operatorname{Var}(\Lambda) = 2{,}196.66 - 570.52 = 1{,}626.1$, a standard deviation of 40.3 deaths a week, or 7.1% of the mean.
+because a Poisson count with mean $\Lambda$ has $E[X \mid \Lambda] = \Lambda$ and $\operatorname{Var}(X \mid \Lambda) = \Lambda$. (The first of those articles proves the law for a rate with finitely many values, which covers the 313 weekly rates here. For a rate with a continuous distribution, such as the gamma below, the sums become integrals; [[conditional-expectation|Conditional Expectation and the Laws of Total Expectation and Variance]] proves the law in that case.) So the excess of the variance over the mean measures the variance of the underlying rate. For Iowa's all-cause deaths, $\operatorname{Var}(\Lambda) = 2{,}196.66 - 570.52 = 1{,}626.1$, a standard deviation of 40.3 deaths a week, or 7.1% of the mean.
 
 Why does a rate that varies by only 7% produce a variance nearly four times the Poisson value? The Poisson part of the variance grows like $\mu$, while the part due to the varying rate grows like $\mu^2$. Write $c$ for the coefficient of variation of the rate, its standard deviation divided by its mean, so that $\operatorname{Var}(\Lambda) = c^2\mu^2$. The ratio of variance to mean is then $(\mu + c^2\mu^2)/\mu = 1 + c^2\mu$. For Iowa, $1 + 0.0707^2 \times 570.52$ recovers the observed 3.850.
 
@@ -63,7 +63,7 @@ For all-cause deaths the median ratio is 4.728. It ranges from 1.432 to 35.58 in
 
 ### Models for overdispersed counts
 
-Methods that assume Poisson variance understate standard errors, and the confidence intervals for rates from [[crude-rates-and-their-precision|Crude Rates and Their Precision]] become too narrow. Three remedies are common:
+Methods that assume Poisson variance understate standard errors, and the confidence intervals for rates from [[crude-rates-and-their-precision|Crude Rates and Their Precision]] become too narrow. ([[asymptotics-of-the-mle|Asymptotics of the Maximum Likelihood Estimator]] works this out for Iowa's all-cause deaths: the Poisson estimate of the mean still converges, and its standard error is too small by a factor of about two.) Three remedies are common:
 
 1. Model the variation in the rate directly, for example by giving each week of the year its own expected value. This is how excess deaths during an epidemic are measured.
 2. Scale the Poisson variance up by an estimated factor, the ratio of variance to mean.
@@ -83,7 +83,7 @@ This is the pmf of the negative binomial distribution with shape $k$ and mean $k
 
 **Example (a common misstatement).** "Overdispersion means the events are not independent." Dependence between events is one cause. A rate that varies, with the events still independent given the rate, is another, and it is the one the weekly deaths show: each week's deaths can be independent of one another while the weekly rate rises every winter.
 
-The script checked this by simulation. It drew a gamma rate with shape 2 and mean 10 and then a Poisson count with that rate, 200,000 times for each of 30 seeds. The variance had median 60.07, against $10 + 100/2 = 60$. The probability of exactly 5 events had median 0.0669, against 0.0670 from the negative binomial and 0.0378 from the Poisson with the same mean. For Iowa's all-cause deaths, $k = \mu^2/\operatorname{Var}(\Lambda) = 200.2$.
+The script checked this by simulation. It drew a gamma rate with shape 2 and mean 10 and then a Poisson count with that rate, 200,000 times for each of 30 seeds. The variance had median 60.07, against $10 + 100/2 = 60$. The probability of exactly 5 events had median 0.0669, against 0.0670 from the negative binomial and 0.0378 from the Poisson with the same mean. For Iowa's all-cause deaths, $k = \mu^2/\operatorname{Var}(\Lambda) = 200.2$. That value comes from matching the variance. [[maximum-likelihood-estimation|Maximum Likelihood Estimation]] fits the same distribution to these counts by maximum likelihood, and [[likelihood-ratio-wald-and-score-tests|Likelihood Ratio, Wald and Score Tests]] explains why the likelihood ratio comparison of that fit with the Poisson has no chi-squared reference distribution.
 
 The information retrieval wiki's [[two-poisson-model|2-Poisson Model]] meets the same problem in a different setting. The number of times a word occurs in a document is badly overdispersed relative to a single Poisson, because documents differ in how much they are about the word. A mixture of two Poisson distributions is one answer.
 

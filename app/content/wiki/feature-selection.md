@@ -86,11 +86,11 @@ $$-I = \sum_{i,j} p_{ij} \log_2 \frac{p_{i.}\,p_{.j}}{p_{ij}} \le \frac{1}{\ln 2
 
 The last step holds because the products $p_{i.}\,p_{.j}$ over all four cells sum to $(p_{1.} + p_{0.})(p_{.1} + p_{.0}) = 1$. So $I \ge 0$. Equality in the first step requires $p_{ij} = p_{i.}\,p_{.j}$ in every cell with $p_{ij} > 0$. Equality in the second requires the products over those cells to sum to 1, so $p_{i.}\,p_{.j} = 0$ in any cell with $p_{ij} = 0$. Together they say $p_{ij} = p_{i.}\,p_{.j}$ in every cell, which is independence. Conversely, under independence every ratio inside the logarithm is 1 and $I = 0$. Individual cells can contribute negative amounts, as the worked example below shows, but the total cannot be negative.
 
-**Mutual information is at most the entropy of the class.** The entropy of the class variable is $H(C) = -\sum_j p_{.j} \log_2 p_{.j}$, the uncertainty in bits about whether a document is in the class before anything is known about it. Split the logarithm, $\log_2 \frac{p_{ij}}{p_{i.}\,p_{.j}} = \log_2 \frac{p_{ij}}{p_{i.}} - \log_2 p_{.j}$, and sum the second part over $i$ first:
+**Mutual information is at most the entropy of the class.** The [[entropy|entropy]] of the class variable is $H(C) = -\sum_j p_{.j} \log_2 p_{.j}$, the uncertainty in bits about whether a document is in the class before anything is known about it. Split the logarithm, $\log_2 \frac{p_{ij}}{p_{i.}\,p_{.j}} = \log_2 \frac{p_{ij}}{p_{i.}} - \log_2 p_{.j}$, and sum the second part over $i$ first:
 
 $$I = \sum_{i,j} p_{ij} \log_2 \frac{p_{ij}}{p_{i.}} - \sum_{j} p_{.j} \log_2 p_{.j} = H(C) + \sum_{i,j} p_{ij} \log_2 \frac{p_{ij}}{p_{i.}}.$$
 
-Each ratio $p_{ij}/p_{i.}$ is a conditional probability, at most 1, so every term of the remaining sum is zero or negative and $I \le H(C)$. Equality requires every nonzero cell to have $p_{ij} = p_{i.}$, that is, each row of the table to have only one nonzero cell: knowing whether the term occurs then settles the class. The remaining sum is the negative of the uncertainty about the class that is left once the term is known, so mutual information is the reduction in uncertainty described above. By the symmetry of the definition, $I \le H(U)$ as well. A two-valued variable has entropy at most 1 bit, by the same inequality $\ln x \le x - 1$:
+Each ratio $p_{ij}/p_{i.}$ is a conditional probability, at most 1, so every term of the remaining sum is zero or negative and $I \le H(C)$. Equality requires every nonzero cell to have $p_{ij} = p_{i.}$, that is, each row of the table to have only one nonzero cell: knowing whether the term occurs then settles the class. The remaining sum is the negative of the uncertainty about the class that is left once the term is known, so mutual information is the reduction in uncertainty described above. By the symmetry of the definition, $I \le H(U)$ as well. ([[mutual-information|Mutual Information]] proves both bounds, and that the quantity is never negative, for variables with any finite number of values.) A two-valued variable has entropy at most 1 bit, by the same inequality $\ln x \le x - 1$:
 
 $$H(C) - 1 = \sum_{j:\, p_{.j} > 0} p_{.j} \log_2 \frac{1}{2\,p_{.j}} \le \frac{1}{\ln 2} \sum_{j:\, p_{.j} > 0} p_{.j} \Big( \frac{1}{2\,p_{.j}} - 1 \Big) \le \frac{1}{\ln 2} \Big( \frac{2}{2} - 1 \Big) = 0,$$
 
@@ -154,7 +154,7 @@ Mutual information in this sense, an expectation over all four cells, is what ot
 
 ## The χ² statistic
 
-Mutual information comes from information theory. Statistics offers a second way to measure departure from independence. The **χ² test** of independence asks whether the term's occurrence and the class's occurrence are independent. It compares the observed count in each cell with the count expected if they were:
+Mutual information comes from information theory. Statistics offers a second way to measure departure from independence. (The two are relatives: [[cross-entropy-and-kl-divergence|Cross-Entropy and Kullback–Leibler Divergence]] proves that a divergence between two distributions that are close is about half a chi-square statistic, and the fifth worked problem of [[mutual-information|Mutual Information]] compares the two scores for *wheat* and *from*.) The **χ² test** of independence asks whether the term's occurrence and the class's occurrence are independent. It compares the observed count in each cell with the count expected if they were:
 
 $$X^2 = \sum_{e_t \in \{0, 1\}} \sum_{e_c \in \{0, 1\}} \frac{(N_{e_t e_c} - E_{e_t e_c})^2}{E_{e_t e_c}},$$
 

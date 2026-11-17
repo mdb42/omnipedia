@@ -145,7 +145,7 @@ A model that assumes conditional independence double counts. A document containi
 
 ## Estimating probabilities from counts
 
-Every formula so far took probabilities such as 0.8 as given. Models need numbers for quantities like $P(x_t = 1 \mid R = 1)$. The natural estimate is a relative frequency. If 8 of 10 known relevant documents contain $t$, estimate 0.8. This is the **maximum likelihood estimate**, the value that makes the observed data most probable.
+Every formula so far took probabilities such as 0.8 as given. Models need numbers for quantities like $P(x_t = 1 \mid R = 1)$. The natural estimate is a relative frequency. If 8 of 10 known relevant documents contain $t$, estimate 0.8. This is the **maximum likelihood estimate**, the value that makes the observed data most probable. ([[maximum-likelihood-estimation|Maximum Likelihood Estimation]] proves this for a proportion and treats the method in general, including estimates that fall at 0 or 1.)
 
 Maximum likelihood estimates fail on small samples. If none of 10 relevant documents contains a term, the estimate is 0, and a log odds weight becomes infinite. If all 10 contain it, $1 - p = 0$ and the weight is again infinite. **Smoothing** adds a small pseudo-count to each outcome so that no estimate is exactly 0 or 1. Adding $\tfrac{1}{2}$ to each count, as in the Robertson–Spärck Jones weight (Robertson and Spärck Jones, 1976), gives
 

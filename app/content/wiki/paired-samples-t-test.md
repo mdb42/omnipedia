@@ -34,7 +34,7 @@ Here is the idea in one sentence. A difference between two measurements on the s
 
 $$\operatorname{Var}(D) = E\big[(X_1 - \mu_1)^2\big] + E\big[(X_2 - \mu_2)^2\big] - 2E\big[(X_1 - \mu_1)(X_2 - \mu_2)\big] = \operatorname{Var}(X_1) + \operatorname{Var}(X_2) - 2\operatorname{Cov}(X_1, X_2).$$
 
-This is the rule for the variance of a sum, proved in [[random-variables-expectation-and-variance|Random Variables, Expectation and Variance]], applied to $X_1 + (-X_2)$. The correlation is defined as $\rho = \operatorname{Cov}(X_1, X_2)/(\sigma_1\sigma_2)$, so
+This is the rule for the variance of a sum, proved in [[random-variables-expectation-and-variance|Random Variables, Expectation and Variance]], applied to $X_1 + (-X_2)$. ([[expectation-variance-and-covariance|Expectation, Variance and Covariance]] is the general account of covariance and correlation, with the proof that a correlation lies between $-1$ and 1.) The correlation is defined as $\rho = \operatorname{Cov}(X_1, X_2)/(\sigma_1\sigma_2)$, so
 
 $$\operatorname{Var}(D) = \sigma_1^2 + \sigma_2^2 - 2\rho\,\sigma_1\sigma_2.$$
 

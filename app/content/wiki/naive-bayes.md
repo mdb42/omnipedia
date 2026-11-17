@@ -54,7 +54,7 @@ The length term $P(n_d)$ is assumed to be the same for every class. Like $P(d)$,
 - **Conditional independence.** Given the class, each token tells nothing about any other.
 - **Positional independence.** The distribution is the same at every position, so word order is irrelevant and the document might as well be a bag of words.
 
-This is the **multinomial** model. A term occurring three times contributes its probability three times. The name comes from the multinomial distribution. The product above is the probability of the tokens in their given order. The probability of the bag of words, the counts alone, is that product times the number of orderings with those counts, the multinomial coefficient $n_d! / \prod_t \mathrm{tf}_{t,d}!$, where $\mathrm{tf}_{t,d}$ is the number of times term $t$ occurs in $d$. The coefficient depends only on the document. It is the same for every class and, like $P(n_d)$, cannot change which class wins.
+This is the **multinomial** model. A term occurring three times contributes its probability three times. The name comes from the multinomial distribution. The product above is the probability of the tokens in their given order. The probability of the bag of words, the counts alone, is that product times the number of orderings with those counts, the multinomial coefficient $n_d! / \prod_t \mathrm{tf}_{t,d}!$, where $\mathrm{tf}_{t,d}$ is the number of times term $t$ occurs in $d$. The coefficient depends only on the document. It is the same for every class and, like $P(n_d)$, cannot change which class wins. Under this model the counts are a sufficient statistic for the term probabilities, which is the precise sense in which the bag of words loses nothing ([[sufficient-statistics|Sufficient Statistics]]).
 
 Each class's distribution $P(t \mid c)$ is a unigram language model, and the product is the probability that this model generates the document. Classification is therefore the query likelihood comparison of [[language-models-for-retrieval|language models for retrieval]] with the roles exchanged. There, one query was scored under a model for each document. Here, one document is scored under a model for each class (Manning, Raghavan, and Schütze, 2008, §13.2).
 
@@ -74,7 +74,7 @@ where $N_c$ is the number of training documents in class $c$, $N$ the total numb
 
 ### Why relative frequencies
 
-These are the **maximum likelihood** estimates: the values that make the training data most probable under the generative story. Here is the idea in one sentence. If 5 of a class's 8 training tokens are *Chinese*, the distribution that makes those tokens most probable gives *Chinese* probability 5/8: each term gets the share of the tokens it actually had.
+These are the **maximum likelihood** estimates: the values that make the training data most probable under the generative story. Here is the idea in one sentence. If 5 of a class's 8 training tokens are *Chinese*, the distribution that makes those tokens most probable gives *Chinese* probability 5/8: each term gets the share of the tokens it actually had. [[maximum-likelihood-estimation|Maximum Likelihood Estimation]] treats the method in general.
 
 **The formal version.** Here is the plan. We write the probability of the whole training set under the generative story, see that it splits into one piece for the priors and one piece for each class's term distribution, and maximize each piece under the constraint that its probabilities sum to 1.
 
@@ -98,7 +98,7 @@ the relative frequency above.
 
 $$\sum_t T_{ct} \log \theta_t - \sum_t T_{ct} \log p_t = T \sum_t p_t \log \frac{\theta_t}{p_t} \le T \sum_t p_t \Big( \frac{\theta_t}{p_t} - 1 \Big) = T \Big( \sum_{t:\, p_t > 0} \theta_t - 1 \Big) \le 0.$$
 
-So no distribution gives the training tokens a higher probability than the relative frequencies do. Equality needs $\theta_t = p_t$ for every term, since $\log x = x - 1$ only at $x = 1$.
+So no distribution gives the training tokens a higher probability than the relative frequencies do. Equality needs $\theta_t = p_t$ for every term, since $\log x = x - 1$ only at $x = 1$. This argument is Gibbs' inequality, which [[cross-entropy-and-kl-divergence|Cross-Entropy and Kullback–Leibler Divergence]] proves for any two distributions on a finite alphabet.
 
 *The priors.* The piece to maximize is $\sum_c N_c \log \pi_c$ subject to $\sum_c \pi_c = 1$. Every class has at least one training document, so every $N_c > 0$. With a multiplier $\kappa$,
 
@@ -185,7 +185,7 @@ $$P(\text{next token is } t \mid \text{tokens}) = \frac{T_{ct} + \alpha}{\sum_{t
 
 With $\alpha = 1$, the uniform prior, this is add-one smoothing, and with general $\alpha$ it is Lidstone smoothing. On the running example the *China* class has counts $(5, 1, 1, 1, 0, 0)$, so its posterior under the uniform prior is Dirichlet with parameters $(6, 2, 2, 2, 1, 1)$, which sum to 14. The posterior means are $6/14$, $2/14$ and $1/14$, the *China* column of the table above. The script evaluates the ratio of the two constants $Z$ directly and obtains the same six values.
 
-**Example (a common misstatement).** "Add-one smoothing is the most probable distribution under a uniform prior" is not correct. Under the uniform prior the posterior density is proportional to $\prod_t \theta_t^{T_t}$, which is the likelihood itself, so its most probable point is the maximum likelihood estimate, zeros included: $5/8$ for *Chinese* and 0 for *Tokyo*. Add-one smoothing is the posterior *mean* under the uniform prior. It is the most probable point under a different prior, the symmetric Dirichlet with every $\alpha_t = 2$. Then the posterior is proportional to $\prod_t \theta_t^{T_t + 1}$, and the maximization of the previous section, with $T_t + 1$ in place of $T_t$, gives $(T_t + 1)/(\sum_{t'} T_{t'} + B)$.
+**Example (a common misstatement).** "Add-one smoothing is the most probable distribution under a uniform prior" is not correct. Under the uniform prior the posterior density is proportional to $\prod_t \theta_t^{T_t}$, which is the [[likelihood-function|likelihood]] itself, so its most probable point is the maximum likelihood estimate, zeros included: $5/8$ for *Chinese* and 0 for *Tokyo*. Add-one smoothing is the posterior *mean* under the uniform prior. It is the most probable point under a different prior, the symmetric Dirichlet with every $\alpha_t = 2$. Then the posterior is proportional to $\prod_t \theta_t^{T_t + 1}$, and the maximization of the previous section, with $T_t + 1$ in place of $T_t$, gives $(T_t + 1)/(\sum_{t'} T_{t'} + B)$.
 
 The same derivation serves two other units. A prior whose parameters are proportional to the collection's term frequencies instead of equal gives the Dirichlet smoothing of [[language-models-for-retrieval|language models for retrieval]], and the [[probability-for-information-retrieval|probability primer]] works the two-outcome case, the Beta prior. [[latent-dirichlet-allocation|Latent Dirichlet allocation]] is built on Dirichlet priors of the same kind.
 

@@ -67,7 +67,7 @@ Training needs a single number that says how wrong the predictions were. Cross-e
 
 $$p_k = \frac{e^{z_k}}{\sum_{j=1}^{V} e^{z_j}}, \qquad \text{loss} = -\frac{1}{N} \sum_{i=1}^{N} \ln p_{y_i},$$
 
-where $z$ is a row of $V = 65$ logits, $y_i$ is the true next character at position $i$, and the average runs over all $N = B \times T$ positions of the batch. The loss is a measure of surprise: a confident correct prediction ($p_y$ near 1) costs almost nothing, and a confident wrong one costs a great deal. Step file: [train_gpt_2_4.py](https://github.com/mdb42/ml-demos/blob/master/gpt_text_model/steps/2_the_bigram_model/train_gpt_2_4.py).
+where $z$ is a row of $V = 65$ logits, $y_i$ is the true next character at position $i$, and the average runs over all $N = B \times T$ positions of the batch. The loss is a measure of surprise: a confident correct prediction ($p_y$ near 1) costs almost nothing, and a confident wrong one costs a great deal. [[cross-entropy-and-kl-divergence|Cross-Entropy and Kullback–Leibler Divergence]] proves that this loss is the average negative log-likelihood of the text, and [[likelihood-function|The Likelihood Function]] treats the likelihood of data that are not independent, as the characters of a text are not. Step file: [train_gpt_2_4.py](https://github.com/mdb42/ml-demos/blob/master/gpt_text_model/steps/2_the_bigram_model/train_gpt_2_4.py).
 
 ```diff
 --- train_gpt_2_3.py
@@ -105,7 +105,7 @@ where $z$ is a row of $V = 65$ logits, $y_i$ is the true next character at posit
 
 PyTorch's `F.cross_entropy` takes logits of shape (N, C) and targets of shape (N), so `compute_loss` flattens the batch and time dimensions together with `view`. Each of the 32 positions is treated as an independent prediction.
 
-Three reference values make the loss interpretable. A model that spreads probability evenly over the 65 characters has loss $-\ln(1/65) = \ln 65 \approx 4.174$. In the run described in the walkthrough, the untrained model's loss on its first batch was about 4.87, higher than that. The reason is the initialization rather than anything about Shakespeare: `nn.Embedding` starts its weights as independent standard normal values, so each row of logits is 65 random numbers, and a softmax over them is confidently arbitrary, not uniform. The expected loss of such logits is close to $\ln 65 + \tfrac{1}{2} \approx 4.67$ (a simulation of a million rows gives 4.66); over 30 freshly drawn tables scored on the same 32 positions, the median loss was 4.697 (interquartile range 4.571 to 4.802, extremes 4.368 and 5.077), so 4.87 is within the ordinary spread of starting values. Exponentiating a loss gives the **perplexity**, the number of equally likely choices the model is effectively hesitating between, which is used to evaluate topic models in [[evaluating-topic-models]]: the uniform model has perplexity 65.
+Three reference values make the loss interpretable. A model that spreads probability evenly over the 65 characters has loss $-\ln(1/65) = \ln 65 \approx 4.174$. (That is the largest value an entropy on 65 symbols can take; [[entropy|Entropy]] proves the bound.) In the run described in the walkthrough, the untrained model's loss on its first batch was about 4.87, higher than that. The reason is the initialization rather than anything about Shakespeare: `nn.Embedding` starts its weights as independent standard normal values, so each row of logits is 65 random numbers, and a softmax over them is confidently arbitrary, not uniform. The expected loss of such logits is close to $\ln 65 + \tfrac{1}{2} \approx 4.67$ (a simulation of a million rows gives 4.66); over 30 freshly drawn tables scored on the same 32 positions, the median loss was 4.697 (interquartile range 4.571 to 4.802, extremes 4.368 and 5.077), so 4.87 is within the ordinary spread of starting values. Exponentiating a loss gives the **perplexity**, the number of equally likely choices the model is effectively hesitating between, which is used to evaluate topic models in [[evaluating-topic-models]]: the uniform model has perplexity 65. [[perplexity-and-source-coding|Perplexity and Source Coding]] is the site's home for perplexity, and relates it to the length of a code.
 
 ## Generating text by sampling
 
@@ -242,7 +242,7 @@ Of the 4,225 possible character pairs, 1,380 occur in the training text. The tab
 | Bigram counts, add-one smoothed, on validation | 2.48 | 12.0 |
 | Final Transformer, validation, in the run described in [[scaling-the-shakespeare-gpt]] | 1.48 | 4.4 |
 
-No amount of training will take a bigram model much below about 2.45 on this text; going further requires looking at more than one character, which is the subject of the next phase.
+No amount of training will take a bigram model much below about 2.45 on this text; going further requires looking at more than one character, which is the subject of the next phase. ([[cross-entropy-and-kl-divergence|Cross-Entropy and Kullback–Leibler Divergence]] proves that this floor is the conditional entropy of the next character given the previous one, and [[sufficient-statistics|Sufficient Statistics]] shows that the table of bigram counts, with the first character, holds everything the text says about a bigram model.)
 
 ## Moving the computation to a GPU
 

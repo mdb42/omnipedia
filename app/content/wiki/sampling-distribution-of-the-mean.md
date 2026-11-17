@@ -160,7 +160,7 @@ $$\operatorname{Var}\Big(\sum_{i=1}^n X_i\Big) = n\sigma^2 - n(n-1)\frac{\sigma^
 
 and dividing by $n^2$ gives the result. $\square$
 
-The square root of the factor, $\sqrt{(N - n)/(N - 1)}$, is the **finite population correction**.
+The square root of the factor, $\sqrt{(N - n)/(N - 1)}$, is the **finite population correction**. ([[expectation-variance-and-covariance|Expectation, Variance and Covariance]] shows that the covariance $-\sigma^2/(N - 1)$ found in the proof is the most negative one that $N$ variables with a common variance and a common correlation can have.)
 
 Back to the five adults. The covariance of two draws is $c = -293.16/4 = -73.29$. That is exactly the average of $(x_k - \mu)(x_l - \mu)$ over the 20 ordered pairs of different adults. The variance of a mean of two is $146.58 \times 3/4 = 109.93$, as enumerated: the three quarters is $(N - n)/(N - 1) = 3/4$.
 
@@ -219,7 +219,7 @@ So one sample in ten misjudges the precision of its own mean by 30% or more, in 
 
 So far we have the center and the spread, and they hold for every population. The shape does not, though it follows a pattern.
 
-If the population is normal, the sample mean is exactly normal for every $n$. A sum of independent normal variables is normal. That fact is cited, not proved here (Grinstead and Snell, 1997, §10.3, prove it with moment generating functions for two summands, and induction gives any number). A normal variable divided by a constant is normal too, by the proposition on linear changes of scale in [[normal-distribution|The Normal Distribution]]. In this site's notation, where the second argument is the standard deviation, $\bar{X} \sim N(\mu, \sigma/\sqrt{n})$.
+If the population is normal, the sample mean is exactly normal for every $n$. A sum of independent normal variables is normal. That fact is cited, not proved here (Grinstead and Snell, 1997, §10.3, prove it with moment generating functions for two summands, and induction gives any number). [[moment-generating-and-characteristic-functions|Moment Generating and Characteristic Functions]] proves it from the product rule for moment generating functions, given the uniqueness theorem for those functions, which it cites. A normal variable divided by a constant is normal too, by the proposition on linear changes of scale in [[normal-distribution|The Normal Distribution]]. In this site's notation, where the second argument is the standard deviation, $\bar{X} \sim N(\mu, \sigma/\sqrt{n})$.
 
 If the population is not normal, the sampling distribution inherits some of its shape and loses it as $n$ grows. The figures above show it: the means of 4 adults keep a visible right tail, the means of 64 almost none. The simulation measured the skewness of the means, which falls in proportion to $1/\sqrt{n}$:
 

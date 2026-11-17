@@ -155,7 +155,7 @@ The fair comparison converts both to the same unit. The total loss over a valida
 
 $$\text{loss per character} = \text{loss per token} \times \frac{\text{number of tokens}}{\text{number of characters}}.$$
 
-For example, if the tokenizer turned the validation text into a quarter as many tokens as it has characters (for the whole text the ratio is 0.27), a per-token loss of 5.0 would correspond to 1.25 nats per character, better than the character model, while a per-token loss of 6.4 would correspond to 1.6, worse. (These figures illustrate the conversion; they are not results from this program.) The same issue arises with perplexity, discussed for topic models in [[evaluating-topic-models]]: perplexity per token and perplexity per word or per character measure uncertainty over different units.
+For example, if the tokenizer turned the validation text into a quarter as many tokens as it has characters (for the whole text the ratio is 0.27), a per-token loss of 5.0 would correspond to 1.25 nats per character, better than the character model, while a per-token loss of 6.4 would correspond to 1.6, worse. (These figures illustrate the conversion; they are not results from this program.) The same issue arises with perplexity, discussed for topic models in [[evaluating-topic-models]]: perplexity per token and perplexity per word or per character measure uncertainty over different units. [[perplexity-and-source-coding|Perplexity and Source Coding]] works the conversion in a worked problem, with the ratio measured for this tokenizer on the validation text.
 
 ## Prompts for generation
 

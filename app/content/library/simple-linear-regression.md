@@ -106,13 +106,13 @@ The **correlation coefficient** measures the direction and strength of a straigh
 
 $$r = \frac{1}{n - 1} \sum_{i=1}^{n} \left(\frac{x_i - \bar{x}}{s_x}\right)\left(\frac{y_i - \bar{y}}{s_y}\right) = \frac{S_{xy}}{\sqrt{S_{xx}\, S_{yy}}}.$$
 
-Each term is the product of the two variables' **z-scores**, their distances from the mean in units of standard deviation. Points in the upper-right and lower-left quadrants around the means contribute positive products, points in the other two quadrants negative ones, and $r$ is their average, which by the Cauchy-Schwarz inequality lies between $-1$ and $+1$. It equals $\pm 1$ only when all points lie exactly on a line. A value near zero means no straight-line relationship, which is not the same as no relationship: points on a symmetric parabola can have $r = 0$ exactly.
+Each term is the product of the two variables' **z-scores**, their distances from the mean in units of standard deviation. Points in the upper-right and lower-left quadrants around the means contribute positive products, points in the other two quadrants negative ones, and $r$ is their average, which by the [[probability-inequalities|Cauchy-Schwarz inequality]] lies between $-1$ and $+1$. It equals $\pm 1$ only when all points lie exactly on a line. A value near zero means no straight-line relationship, which is not the same as no relationship: points on a symmetric parabola can have $r = 0$ exactly.
 
 Comparing the formula for $r$ with $b_1 = S_{xy}/S_{xx}$ shows that
 
 $$b_1 = r \,\frac{s_y}{s_x}.$$
 
-The slope is the correlation rescaled from standard-deviation units into the units of the data. For the diabetes data, $r = 0.5865$, $s_x = 4.4181$ and $s_y = 77.0930$, and $0.5865 \times 77.0930 / 4.4181 = 10.233$, the slope found above.
+The slope is the correlation rescaled from standard-deviation units into the units of the data. For the diabetes data, $r = 0.5865$, $s_x = 4.4181$ and $s_y = 77.0930$, and $0.5865 \times 77.0930 / 4.4181 = 10.233$, the slope found above. [[expectation-variance-and-covariance|Expectation, Variance and Covariance]] proves the same formula for two random variables, as the best linear predictor of one from the other (its Theorem 8).
 
 ### Regression to the mean
 

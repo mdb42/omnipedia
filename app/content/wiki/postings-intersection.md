@@ -198,7 +198,7 @@ How many probes is that? Let the target's place be $\delta$ entries ahead of the
 
 $$\text{probes for one target} \;\le\; 2 \lceil \log_2(\delta + 1) \rceil \;\le\; 2\log_2(\delta + 1) + 2.$$
 
-Now add up the $x$ searches. Write $\delta_i$ for the distance the $i$-th search covers. Each search starts where the previous one ended, so the distances add up to at most the length of the long list: $\delta_1 + \dots + \delta_x \le y$. The logarithm is concave, so the average of the logarithms is at most the logarithm of the average (Jensen's inequality):
+Now add up the $x$ searches. Write $\delta_i$ for the distance the $i$-th search covers. Each search starts where the previous one ended, so the distances add up to at most the length of the long list: $\delta_1 + \dots + \delta_x \le y$. The logarithm is concave, so the average of the logarithms is at most the logarithm of the average ([[probability-inequalities|Jensen's inequality]]):
 
 $$\sum_{i=1}^{x} \log_2(\delta_i + 1) \;\le\; x \log_2\!\left(\frac{1}{x}\sum_{i=1}^{x} (\delta_i + 1)\right) \;\le\; x \log_2\!\left(1 + \frac{y}{x}\right).$$
 

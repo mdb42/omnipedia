@@ -173,7 +173,7 @@ The **interquartile range** $\mathrm{IQR} = Q_3 - Q_1$ is the width of the middl
 
 ### Why software disagrees about quartiles
 
-Unlike the median, a quartile has no single agreed definition for a sample. With 11 values, the first quartile should have "a quarter of 11", 2.75 values, below it, and there are several defensible ways to land between data points.
+Unlike the median, a quartile has no single agreed definition for a sample. With 11 values, the first quartile should have "a quarter of 11", 2.75 values, below it, and there are several defensible ways to land between data points. (For a random variable or a whole population there is one definition, the quantile function, which [[random-variables-and-distribution-functions|Random Variables and Distribution Functions]] develops and applies to the 5,247 pressures.)
 
 The NIST/SEMATECH handbook (§7.2.6.2) explains its own method, the default of NIST's Dataplot software. It sets $p(n+1) = k + d$, with $k$ an integer and $0 \le d < 1$, and interpolates a share $d$ of the way from $x_{(k)}$ to $x_{(k+1)}$. For the eleven adults and $p = 0.25$, $p(n+1) = 3$, so $Q_1 = x_{(3)} = 106.0$. For $p = 0.75$, $p(n+1) = 9$, so $Q_3 = x_{(9)} = 147.3$.
 

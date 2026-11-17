@@ -23,7 +23,7 @@ The parameters are estimated from document counts, smoothed by adding one to eac
 
 $$\hat{P}(t \mid c) = \frac{N_{ct} + 1}{N_c + 2},$$
 
-where $N_{ct}$ is the number of training documents of class $c$ that contain $t$ and $N_c$ the number of training documents of class $c$. The maximum likelihood estimate, without the added counts, is the fraction $N_{ct}/N_c$ of the class's documents that contain the term.
+where $N_{ct}$ is the number of training documents of class $c$ that contain $t$ and $N_c$ the number of training documents of class $c$. The [[maximum-likelihood-estimation|maximum likelihood estimate]], without the added counts, is the fraction $N_{ct}/N_c$ of the class's documents that contain the term.
 
 ### Where the estimates come from
 

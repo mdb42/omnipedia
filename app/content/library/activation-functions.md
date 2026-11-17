@@ -151,7 +151,7 @@ Three properties follow from the definition.
 
 **Only differences matter.** Adding the same constant $c$ to every score multiplies the numerator and the denominator by $e^c$: $(5, 6, 7)$ gives the same probabilities as $(0, 1, 2)$. This is what makes softmax computable. Evaluated as written, $(1000, 1001, 1002)$ overflows, since $e^{1000}$ exceeds the largest double-precision number, and the result is undefined (NaN); subtracting the largest score first, so the exponentials are of $(-2, -1, 0)$, gives the correct $(0.0900, 0.2447, 0.6652)$. Every practical implementation does this.
 
-**Scale sets confidence.** Dividing the scores by a **temperature** $T$ before the softmax sharpens the distribution when $T < 1$ and flattens it when $T > 1$: for $(0, 1, 2)$, $T = 0.5$ gives $(0.0159, 0.1173, 0.8668)$ and $T = 2$ gives $(0.1863, 0.3072, 0.5065)$.
+**Scale sets confidence.** Dividing the scores by a **temperature** $T$ before the softmax sharpens the distribution when $T < 1$ and flattens it when $T > 1$: for $(0, 1, 2)$, $T = 0.5$ gives $(0.0159, 0.1173, 0.8668)$ and $T = 2$ gives $(0.1863, 0.3072, 0.5065)$. ([[maximum-entropy-distributions|Maximum Entropy Distributions]] gives the temperature a meaning: the softmax at a given temperature has the greatest entropy among all distributions with the same expected score.)
 
 **With two classes it is the sigmoid.** For $K = 2$, $p_1 = e^{z_1}/(e^{z_1} + e^{z_2}) = 1/(1 + e^{-(z_1 - z_2)}) = \sigma(z_1 - z_2)$, so a two-output softmax is a one-output sigmoid applied to the difference of the scores.
 
@@ -161,7 +161,7 @@ Differentiating $p_i = e^{z_i}/S$, with $S = \sum_j e^{z_j}$, by the quotient ru
 
 $$\frac{\partial \mathbf{p}}{\partial \mathbf{z}} = \begin{pmatrix} 0.0819 & -0.0220 & -0.0599 \\ -0.0220 & 0.1848 & -0.1628 \\ -0.0599 & -0.1628 & 0.2227 \end{pmatrix}.$$
 
-Each row sums to zero, because the probabilities always sum to one. The softmax is almost always followed by the **cross-entropy** loss, $L = -\ln p_y$ for true class $y$ (see [[classification-loss-functions|Loss Functions for Classification]]). Writing $L = -z_y + \ln \sum_j e^{z_j}$ and differentiating,
+Each row sums to zero, because the probabilities always sum to one. The softmax is almost always followed by the **cross-entropy** loss, $L = -\ln p_y$ for true class $y$ (see [[classification-loss-functions|Loss Functions for Classification]]; [[cross-entropy-and-kl-divergence|Cross-Entropy and Kullback–Leibler Divergence]] gives its theory). Writing $L = -z_y + \ln \sum_j e^{z_j}$ and differentiating,
 
 $$\frac{\partial L}{\partial z_k} = -[k = y] + \frac{e^{z_k}}{\sum_j e^{z_j}} = p_k - [k = y],$$
 

@@ -1,0 +1,169 @@
+# Statistics collection: experiment scripts
+
+Scripts behind the numbers in the library collection `statistics` (`app/content/library/`), one per
+article, named by the article's slug. Local only; `tools/` is not deployed. Each script recomputes
+every number its article shows, asserts it, and checks that the article contains it. Each docstring
+says which Python it needs and how long it runs. Run from the repository root:
+
+    python tools/experiments/statistics/<article-slug>.py
+
+Writers of other units: add your lines below, one per script or shared module.
+
+## Information Theory unit
+
+    infotheory.py                        # shared module, not run: entropy, cross_entropy, kl, mutual_information,
+                                         # joint_entropies; loaders shakespeare() (Tiny Shakespeare, SHA-256 pinned,
+                                         # through ../gpt/dataset_stats.py) and reuters_train() (NLTK Reuters through
+                                         # ../reuters/reuters_nb.py; NLTK_DATA_DIR, default <system temp>/nltk_data);
+                                         # Page.chk(value, 'shown') asserts a number and its presence on the page
+    entropy.py                           # entropy: characters, pairs and blocks of the text; grouping; concavity; the steps
+                                         # of Shannon's uniqueness proof; plug-in increments on 30 shuffles (about 5 to 7 min)
+    cross-entropy-and-kl-divergence.py   # cross-entropy of character models; Gibbs, log-sum, merging, convexity on seeded
+                                         # random cases; the two directions; chi-square and Fisher bounds; why the
+                                         # validation floor is low (30 samples, nine windows, 30 partitions); about 1 min;
+                                         # writes data/cross-entropy-and-kl-divergence.json for the figure script
+    mutual-information.py                # Reuters term-class tables (needs NLTK), chain rule, data processing, merged
+                                         # clusters, characters at distances 1 to 64, 30 shuffles (about 5 min);
+                                         # writes data/mutual-information.json for the figure script
+    Figures: tools/figures/cross-entropy-and-kl-divergence.py and tools/figures/mutual-information.py (system Python).
+
+## Likelihood and Estimation unit: tests
+
+    neyman-pearson-lemma.py              # z test and randomized binomial test (NHANES), all 2,048 tests for n = 10,
+                                         # monotone likelihood ratio, no two-sided UMP test, horse kicks, Cauchy; 30 seeds
+                                         # 7,100,000 + s on the NHANES populations (system Python, about 5 seconds)
+    likelihood-ratio-wald-and-score-tests.py  # the three statistics and intervals for a proportion, exact coverage and
+                                         # sizes, log-odds scale, exact null distributions up to n = 20,000, Poisson,
+                                         # 2 x 2 table, uniform model; no simulation (system Python, about 40 seconds)
+
+## Likelihood and Estimation unit: likelihood, maximum likelihood, sufficiency
+
+System Python (pandas for the NHANES and NCHS loaders in ../applied-statistics, SciPy).
+
+    ledata.py                            # shared module, not run: hypertension_sample() (10 of 40 young adults, the sample of
+                                         # confidence-intervals-for-a-proportion), iowa_weekly(), horse_kicks(), sleep(),
+                                         # cranfield_counts(term) (from ../cranfield/data/twopois_eliteness.json), china_tokens();
+                                         # binom_loglik, poisson_loglik, normal_loglik, negbin_loglik(mu, k, x) and its profile score;
+                                         # Page(slug).show(value, places) formats a value and .done() asserts the page shows it
+    likelihood-function.py               # likelihood-function: binomial, Poisson and normal likelihoods, likelihood intervals,
+                                         # areas on three scales, profile likelihood, expected log-likelihood (30 seeds) (seconds)
+    maximum-likelihood-estimation.py     # maximum-likelihood-estimation: closed forms, invariance, unbounded mixture likelihood,
+                                         # Neyman-Scott pairs, negative binomial by Newton (Iowa deaths, Cranfield terms),
+                                         # sampling distributions of the two estimates of k (30 seeds x 1,000, three settings)
+                                         # (about 1.5 to 4 min)
+    sufficient-statistics.py             # sufficient-statistics: conditional distributions given the statistic (exact),
+                                         # Rao-Blackwell on the horse kicks (exact variances; 30 seeds x 20,000), completeness
+                                         # on small n, bigram counts (under a minute)
+
+Figures: `tools/figures/likelihood-function.py`, `maximum-likelihood-estimation.py`, `sufficient-statistics.py` read the
+JSON these scripts write to `data/`.
+
+## Likelihood and Estimation unit: information, asymptotics, EM
+
+Either Python (NumPy only); with pandas the first script also asserts its data constants against the loaders in
+../applied-statistics.
+
+    pagecheck.py                         # shared module, not run: Page(slug).show(label, value, places) rounds half up
+                                         # exactly, prints, and .done() asserts the article contains every value shown,
+                                         # as a whole number (12 is not found in 20.12 or 1,312); near='phrase' and
+                                         # section='Heading' tie a short or repeated value to its place on the page;
+                                         # a missing article is an error unless Page(slug, allow_missing=True)
+    fisher-information-and-the-cramer-rao-bound.py  # score identities for the 40 adults in exact fractions, information of
+                                         # seven families by quadrature, reparametrization, bounds for the hypertension,
+                                         # Iowa cancer and horse-kick data, the uniform counterexample, divergence against its
+                                         # quadratic, Cauchy median (30 seeds 5,150,000 + s, 20,000 samples) (about 5 seconds)
+    asymptotics_core.py                  # shared module, not run: Cauchy samples (seeds 8,310,000 + 1,000 x size index + s),
+                                         # log-likelihood, score, observed information, the root reached from the median,
+                                         # all real roots of the likelihood equation for a small sample
+    asymptotics-of-the-mle.py            # Wald intervals (proportion, log odds, Poisson), overdispersed Iowa deaths, the
+                                         # Cauchy experiment (n = 5, 20, 80, 320; 30 seeds x 2,000 samples), root counts at
+                                         # n = 5 (60,000 polynomials of degree 9), worked problems (about 7 to 10 minutes)
+    build_cranfield_term_counts.py       # writes data/cranfield-term-counts.json, the full count histograms of flutter,
+                                         # shock, heat and boundari (needs the repository .venv: ir_datasets, NLTK)
+    em_core.py                           # shared module, not run: the 2-Poisson mixture on a count histogram: load(term),
+                                         # loglik, resp, em_map, Q, H, run, score, hessian, complete_information
+    em-algorithm.py                      # the decomposition l = Q - H by iteration, fixed points, rate of convergence
+                                         # (I - J_com^-1 J_obs against the EM map), standard errors, the single-Poisson and
+                                         # zero-inflated points, 30 random starts (seeds 7,420,000 + s), two coins and
+                                         # censored lifetimes in exact fractions (about 15 seconds)
+
+Figures: `tools/figures/fisher-information-and-the-cramer-rao-bound.py`, `asymptotics-of-the-mle.py` and `em-algorithm.py`
+import `asymptotics_core.py` and `em_core.py`.
+
+## Probability Theory unit: inequalities, generating functions, laws of large numbers
+
+System Python (pandas for the NHANES loader in ../applied-statistics). Each writes a small JSON file to `data/`
+for its figure script in `tools/figures/`.
+
+    probability-inequalities.py          # NHANES blood pressures as a finite population: Markov, Chebyshev, one-sided,
+                                         # fourth-moment and Chernoff bounds against the true tail; extremal
+                                         # distributions; Jensen (means, E[s] for n = 2); Cauchy-Schwarz (age and
+                                         # pressure); a binomial tail in exact fractions; no simulation (about 30 s)
+    moment-generating-and-characteristic-functions.py  # cumulants of the blood pressures and of sums of two draws;
+                                         # every entry of the two tables against sums and integrals; the remainder
+                                         # lemma; Heyde's densities; five worked problems; no simulation (about 45 s)
+    laws-of-large-numbers.py             # running means of blood pressures, a Pareto population and the Cauchy: misses
+                                         # at n and after n (30 seeds 7,000,000 + 1000 j + s, 1,000 sequences of 10,000
+                                         # draws each); Chebyshev, truncation and fourth-moment bounds (about 3 min)
+
+## Probability Theory unit: the central limit theorem, the delta method, normal sampling theory
+
+System Python (pandas for the NHANES loaders in ../applied-statistics, SciPy). Each script reads its
+page in `app/content/library/` and asserts that every checked number appears there.
+
+    proof-of-the-central-limit-theorem.py  # Student's t with 3 degrees of freedom: characteristic function, remainder
+                                         # bound, exact distribution of the standardized mean by Fourier inversion;
+                                         # one check simulation (30 seeds 11,000,000 + s); the blood pressures'
+                                         # characteristic function and the proof's bound; worked problems (about 1 min)
+    delta-method.py                      # exact binomial distributions of ln p-hat, p-hat(1 - p-hat) and the log
+                                         # relative risk; multinomial log odds ratio (30 seeds 12,000,000 + s); the
+                                         # sample variance of blood pressures and two intervals for it (30 seeds
+                                         # 13,000,000 + s); arcsine and square-root transformations (about 30 s)
+    normal-sampling-theory.py            # projections and Cochran's theorem on the worked sample of one-way-anova;
+                                         # F density, moments, beta form; noncentral chi-squared and F by the Poisson
+                                         # mixture against scipy and a simulation (30 seeds 15,000,000 + s); the
+                                         # correlation of mean and variance (30 seeds 14,000,000 + 1000 j + s);
+                                         # writes data/normal-sampling-theory.json for its figure (about 1.5 min)
+
+## Probability Theory unit: distribution functions, expectation, conditional expectation
+
+All three need the system Python (pandas for the NHANES files, through ../applied-statistics/statdata.py)
+and check their pages with pagecheck.py.
+
+    random-variables-and-distribution-functions.py   # distribution and quantile functions of the NHANES pressures (exact),
+                                         # the CRP detection limit, the probability integral transform, inversion
+                                         # sampling on 30 seeds, worked problems; writes data/<slug>.json for the
+                                         # figure (about 5 seconds)
+    expectation-variance-and-covariance.py   # moments of age and pressure, the best line, the covariance matrix of the
+                                         # three readings, bounds for indicator correlations, Cauchy and detection-limit
+                                         # examples, sample covariance and correlation on 30 seeds (about 1 minute)
+    conditional-expectation.py           # pressure given age: total expectation, variance and covariance, the three
+                                         # predictors, the tower property; within and between persons; binomial and
+                                         # Poisson mixtures; random sums and thin conditioning events on 30 seeds;
+                                         # writes data/<slug>.json for the figure (about 1 to 2 minutes)
+    ptcheck.py                           # shared by the three scripts above, not run: page checks stricter than
+                                         # pagecheck.py (whose rounding it reuses): show() matches a number as a whole
+                                         # token, ctx() an exact snippet built from computed values, words() a count
+                                         # the page spells out; a missing article file is an error
+
+## Information Theory unit: coding and perplexity, differential entropy, maximum entropy
+
+    perplexity-and-source-coding.py      # Kraft, McMillan and Huffman checked exhaustively on small cases; Shannon and
+                                         # Huffman codes for the vowels and the 65 characters; block codes; Kraft sums and
+                                         # cross-entropies of the gamma, delta, variable byte and Rice codes on the Reuters
+                                         # gaps (../indexing loaders, NLTK); character n-gram perplexities (context 0 to 6);
+                                         # BPE token models; zlib and bz2. Needs the repository .venv (tokenizers 0.23.3);
+                                         # writes data/<slug>.json for the figure (about 1 to 3 min)
+    differential-entropy.py              # closed forms against integrals; NHANES pressures binned at six widths; the limit
+                                         # of binned entropy (normal, exponential, uniform); divergence between normals and
+                                         # its binned versions; gaps to the Gaussian; mutual information of two readings;
+                                         # the Gaussian channel. System Python (pandas through ../applied-statistics);
+                                         # writes data/<slug>.json for the figure (about 1 min)
+    maximum-entropy-distributions.py     # the theorem on 200 seeded competitors (seeds 0..199); gaps of "oil" and pooled
+                                         # gaps against the geometric; Poisson against geometric; densities with equal
+                                         # constraints; softmax temperatures on the characters after T; the wheat/grain
+                                         # table; a die with mean 4.5. Either Python (standard library, NLTK);
+                                         # writes data/<slug>.json for the figures (about 1 to 2 min)
+
+Figures: `tools/figures/perplexity-and-source-coding.py`, `differential-entropy.py` (also loads the pressures) and
+`maximum-entropy-distributions.py` read the JSON these scripts write to `data/`.

@@ -48,7 +48,7 @@ The probability of the words alone, the document's **evidence**, is $p(w \mid \a
 2. **The approximating family.** Let $q$ make $\theta$ and the $z_n$ independent, with $\theta$ Dirichlet and each $z_n$ a free distribution over topics (the paper's eq. 4):
 $$q(\theta, z \mid \gamma, \varphi) = \mathrm{Dirichlet}(\theta \mid \gamma) \prod_{n=1}^{N} \varphi_{n, z_n}.$$
 Its parameters are $K$ positive numbers $\gamma_k$ and, for each word position, probabilities $\varphi_{n,1}, \dots, \varphi_{n,K}$ that sum to 1.
-3. **The bound.** Multiply and divide by $q$ inside the evidence and apply Jensen's inequality, exactly as in step 2 of the [[probabilistic-latent-semantic-analysis|EM derivation for pLSA]]:
+3. **The bound.** Multiply and divide by $q$ inside the evidence and apply [[probability-inequalities|Jensen's inequality]], exactly as in step 2 of the [[probabilistic-latent-semantic-analysis|EM derivation for pLSA]]:
 $$\log p(w \mid \alpha, \beta) = \log \int \sum_z q\, \frac{p(\theta, z, w)}{q}\, d\theta \;\ge\; \int \sum_z q \log \frac{p(\theta, z, w)}{q}\, d\theta = \mathrm{E}_q[\log p(\theta, z, w)] - \mathrm{E}_q[\log q(\theta, z)].$$
 Call the right side $L(\gamma, \varphi)$, the **evidence lower bound**. It holds for every $\gamma$ and $\varphi$. Its distance from the evidence has a name. Since $p(\theta, z, w) = p(\theta, z \mid w)\, p(w)$,
 $$L = \log p(w) - \mathrm{E}_q\!\left[ \log \frac{q(\theta, z)}{p(\theta, z \mid w)} \right] = \log p(w) - \mathrm{KL}\big(q \,\|\, p(\theta, z \mid w)\big),$$

@@ -21,7 +21,7 @@ The simplest estimate is the **maximum likelihood estimate** (MLE): the term's r
 
 $$\hat P_{\mathrm{mle}}(t \mid M_d) = \frac{\mathit{tf}_{t,d}}{L_d},$$
 
-where $\mathit{tf}_{t,d}$ is the number of times $t$ occurs in $d$ and $L_d$ is the number of tokens in $d$.
+where $\mathit{tf}_{t,d}$ is the number of times $t$ occurs in $d$ and $L_d$ is the number of tokens in $d$. ([[maximum-likelihood-estimation|Maximum Likelihood Estimation]] derives estimates of this kind, and treats the case that matters below, an estimate of exactly zero.)
 
 ## The query likelihood model
 

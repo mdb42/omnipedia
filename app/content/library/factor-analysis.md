@@ -77,7 +77,7 @@ The model is economical. A correlation matrix of $p$ variables has $p(p-1)/2$ co
 
 ### Fitting by maximum likelihood
 
-If the factors and specific parts are normally distributed, the variables are multivariate normal with covariance $\Sigma = \Lambda\Lambda^{\mathsf{T}} + \Psi$, and the model can be fitted by maximum likelihood (Hastie et al., 2009, §14.7.1). Maximizing the likelihood is equivalent to minimizing the discrepancy
+If the factors and specific parts are normally distributed, the variables are multivariate normal with covariance $\Sigma = \Lambda\Lambda^{\mathsf{T}} + \Psi$, and the model can be fitted by [[maximum-likelihood-estimation|maximum likelihood]] (Hastie et al., 2009, §14.7.1). Maximizing the likelihood is equivalent to minimizing the discrepancy
 
 $$F(\Lambda, \Psi) = \log \lvert \Sigma \rvert + \operatorname{tr}\!\left(R\, \Sigma^{-1}\right) - \log \lvert R \rvert - p$$
 

@@ -71,7 +71,7 @@ The updates are not guesses; they follow from a lower bound on $\mathcal{L}$. He
 
 1. **Introduce a distribution over topics for each pair.** For every $(d, w)$, let $q_{dw}(z)$ be any probability distribution over the $K$ topics. Multiply and divide inside the logarithm:
 $$\log \sum_z P(w \mid z) P(z \mid d) = \log \sum_z q_{dw}(z)\, \frac{P(w \mid z) P(z \mid d)}{q_{dw}(z)}.$$
-2. **Apply Jensen's inequality.** The logarithm is concave, so the log of an average is at least the average of the logs:
+2. **Apply Jensen's inequality.** The logarithm is concave, so the log of an average is at least the average of the logs ([[probability-inequalities|Probability Inequalities]] proves the inequality for every concave function):
 $$\log \sum_z q_{dw}(z)\, \frac{P(w \mid z) P(z \mid d)}{q_{dw}(z)} \;\ge\; \sum_z q_{dw}(z) \log \frac{P(w \mid z) P(z \mid d)}{q_{dw}(z)}.$$
 Weighting by $n(d, w)$ and summing gives a lower bound $F(q, \text{parameters}) \le \mathcal{L}$ that holds for every choice of $q$.
 3. **The E-step makes the bound tight.** The bound is an equality when $q_{dw}(z)$ is the posterior $P(z \mid d, w)$ of the E-step; [[model-based-clustering|model-based clustering]] proves the general statement, for any mixture. For pLSA, substituting the posterior shows it directly: with $q_{dw}(z) = P(w \mid z) P(z \mid d) / \sum_{z'} P(w \mid z') P(z' \mid d)$, the ratio inside the logarithm on the right is $\sum_{z'} P(w \mid z') P(z' \mid d)$ for every $z$, so the right side is the logarithm of that sum, which is the left side. With that $q$, $F = \mathcal{L}$ at the current parameters.
@@ -83,7 +83,7 @@ and the parameters appear only in the first sum. That sum splits into one piece 
     - *Why each stationary point is the maximum.* Both pieces have the form $\sum_i c_i \log p_i$, with weights $c_i \ge 0$ of total $c > 0$ and $p$ a probability distribution. The updates set $p_i = c_i / c$. For any other distribution $p$, Jensen's inequality over the indices with $c_i > 0$ gives
 $$\sum_i c_i \log p_i - \sum_i c_i \log \frac{c_i}{c} = c \sum_{i:\, c_i > 0} \frac{c_i}{c} \log \frac{p_i}{c_i / c} \le c \log \sum_{i:\, c_i > 0} p_i \le c \log 1 = 0.$$
 So no distribution gives a piece a larger value than its update does. Later articles use this fact again; call it the **weighted-log inequality**.
-5. **Why the likelihood cannot fall.** With $\theta$ the old parameters and $\theta'$ the new, $\mathcal{L}(\theta') \ge F(q, \theta') \ge F(q, \theta) = \mathcal{L}(\theta)$, by steps 2, 4 and 3. This is the monotonicity of EM, proved in general in [[model-based-clustering|model-based clustering]].
+5. **Why the likelihood cannot fall.** With $\theta$ the old parameters and $\theta'$ the new, $\mathcal{L}(\theta') \ge F(q, \theta') \ge F(q, \theta) = \mathcal{L}(\theta)$, by steps 2, 4 and 3. This is the monotonicity of EM, proved in general in [[model-based-clustering|model-based clustering]], and for models with any kind of missing data in [[em-algorithm|The EM Algorithm]].
 
 Two consequences are visible in the derivation. First, EM climbs, but only to a point where no single E-step and M-step can improve; nothing guarantees that this is the global maximum. The second is easier to miss.
 
