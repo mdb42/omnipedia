@@ -73,8 +73,28 @@ REFERENCES_TITLES = {'references'}
 FILL = '\x02'  # stands for masked characters, so masking keeps every offset
 
 
+_NOT_NEWLINE = re.compile(r'[^\n]')
+
+
 def _blank(m):
-    return re.sub(r'[^\n]', FILL, m.group(0))
+    return _NOT_NEWLINE.sub(FILL, m.group(0))
+
+
+def _line_starts(text, prefix):
+    """The offsets of the lines of `text` that start with `prefix` (str.find: much
+    faster than a ^ pattern with re.M, which is tried at every character)."""
+    starts = [0] if text.startswith(prefix) else []
+    needle = '\n' + prefix
+    i = text.find(needle)
+    while i >= 0:
+        starts.append(i + 1)
+        i = text.find(needle, i + 1)
+    return starts
+
+
+def _line_end(text, start):
+    stop = text.find('\n', start)
+    return len(text) if stop < 0 else stop
 
 
 def mask_code(body):
@@ -83,24 +103,51 @@ def mask_code(body):
     never spans lines). Same length and lines as the body."""
     if '`' not in body:
         return body
-    lines = body.split('\n')
-    out = lines[:]
     if '```' in body:
         # A line-by-line equivalent of _FENCE: a fence opens on a line starting
         # with ``` and closes on the next such line; an unclosed fence masks nothing.
-        start = None
-        for i, line in enumerate(lines):
-            if line.startswith('```'):
-                if start is None:
-                    start = i
-                else:
-                    for j in range(start, i + 1):
-                        out[j] = FILL * len(lines[j])
-                    start = None
-    for i, line in enumerate(out):
-        if line.startswith('#') and '`' in line:
-            out[i] = _INLINE_CODE.sub(_blank, line)
-    return '\n'.join(out)
+        # Every character of the fence's lines but the newlines becomes FILL.
+        fences = _line_starts(body, '```')
+        out, pos = [], 0
+        for start, last in zip(fences[0::2], fences[1::2]):
+            stop = _line_end(body, last)
+            out += [body[pos:start], '\n'.join(FILL * len(line) for line in body[start:stop].split('\n'))]
+            pos = stop
+        if out:
+            out.append(body[pos:])
+            body = ''.join(out)
+            if '`' not in body:
+                return body
+    # Inline code on heading lines (lines blanked above start with FILL, so are not headings).
+    out, pos = [], 0
+    for start in _line_starts(body, '#'):
+        stop = _line_end(body, start)
+        line = body[start:stop]
+        if '`' in line:
+            out += [body[pos:start], _INLINE_CODE.sub(_blank, line)]
+            pos = stop
+    if not out:
+        return body
+    out.append(body[pos:])
+    return ''.join(out)
+
+
+def _references_heading(body_masked_code):
+    """Offset of the line holding the References heading (the first h1 or h2 whose
+    text is in REFERENCES_TITLES), or None; the lines before it are not read.
+    Only the h1 and h2 lines that contain such a title (in any case) are matched."""
+    text = body_masked_code
+    for start in _line_starts(text, '#'):
+        if text.startswith('###', start):
+            continue  # h3 or deeper (or not a heading at all)
+        line = text[start:_line_end(text, start)]
+        low = line.lower()
+        if not any(t in low for t in REFERENCES_TITLES):
+            continue
+        h = _HEADING_MD.match(line)
+        if h and len(h.group(1)) <= 2 and h.group(2).strip().lower() in REFERENCES_TITLES:
+            return start
+    return None
 
 
 def references_block(body_masked_code, body):
@@ -110,10 +157,17 @@ def references_block(body_masked_code, body):
     absent) and each entry is {'raw', 'line', 'kind', 'subsection'}: kind is
     'item' for a list item, 'text' for a loose paragraph; line is 1-based in the
     body. Continuation lines of an item are joined to it with a space."""
-    lines_m = body_masked_code.split('\n')
-    lines = body.split('\n')
+    at = _references_heading(body_masked_code)
+    if at is None:
+        return None, []
+    first = body_masked_code.count('\n', 0, at)  # lines before the heading
+    lines_m = body_masked_code[at:].split('\n')
+    if len(body_masked_code) == len(body):  # masking keeps every offset (mask_code, and tools/analysis/corpus.py)
+        lines = body[at:].split('\n')
+    else:
+        lines = body.split('\n')[first:]
     heading, entries, inside, sub, current = None, [], False, None, None
-    for i, (lm, line) in enumerate(zip(lines_m, lines)):
+    for i, (lm, line) in enumerate(zip(lines_m, lines), start=first):
         h = _HEADING_MD.match(lm) if lm.startswith('#') else None
         if not inside and not h:
             continue
@@ -202,6 +256,19 @@ _LEGISLATION = re.compile(r'^(?:Regulation|Directive|Decision) \((?:EU|EC|EEC)\)
 _LEGISLATORS = {'European Parliament and of the Council': 'European Parliament and Council of the European Union',
                 'Council': 'Council of the European Union', 'Commission': 'European Commission'}
 STOP_TITLE = {'a', 'an', 'the', 'of', 'and', 'on', 'in', 'for', 'to', 'with'}
+# Compiled once: these run thousands of times at startup (clustering, linking).
+_ALNUM = re.compile(r'[a-z0-9]+')
+_SUBTITLE = re.compile(r':\s|\?\s(?=[A-Z])')
+_FIRST_CLAUSE = re.compile(r'[(.;]|,\s')
+_SCHEME_WWW = re.compile(r'^(?:https?://)?(?:www\.)?')
+_SCHEME = re.compile(r'^https?://')
+_WWW = re.compile(r'^www\.')
+_FRAGMENT_QUERY = re.compile(r'[#?]')
+_INDEX_HTML = re.compile(r'/index\.html?$')
+_WIKILINK = re.compile(r'\[\[([^\]|]+)(?:\|([^\]]+))?\]\]')
+_HTTP = re.compile(r'https?://', re.I)
+_TAG_SPLIT = re.compile(r'(<[^>]+>)')
+_TAG_NAME = re.compile(r'</?([a-zA-Z0-9]+)')
 
 
 def _strip_url_punct(url):
@@ -209,7 +276,7 @@ def _strip_url_punct(url):
 
 
 def _slug(text, words=None):
-    toks = re.findall(r'[a-z0-9]+', fold(text))
+    toks = _ALNUM.findall(fold(text))
     if words:
         toks = [t for t in toks if t not in STOP_TITLE][:words] or toks[:words]
     return '-'.join(toks)
@@ -217,7 +284,7 @@ def _slug(text, words=None):
 
 def norm_title(title):
     """Title for matching: folded, punctuation and leading articles dropped."""
-    toks = re.findall(r'[a-z0-9]+', fold(title or ''))
+    toks = _ALNUM.findall(fold(title or ''))
     while toks and toks[0] in ('a', 'an', 'the'):
         toks = toks[1:]
     return ' '.join(toks)
@@ -228,7 +295,7 @@ def main_title(title):
     text), when that leaves at least four words; otherwise the whole title, so
     that "Model Card Addendum: Claude 3.5 Sonnet" and "...: Claude 3.5 Haiku"
     stay apart."""
-    t = norm_title(re.split(r':\s|\?\s(?=[A-Z])', title or '', maxsplit=1)[0])
+    t = norm_title(_SUBTITLE.split(title or '', maxsplit=1)[0])
     return t if len(t.split()) >= 4 else norm_title(title)
 
 
@@ -236,7 +303,7 @@ def container_key(container):
     """A container name for comparison: its first clause, normalised."""
     if not container:
         return None
-    return norm_title(re.split(r'[(.;]|,\s', container, maxsplit=1)[0]) or None
+    return norm_title(_FIRST_CLAUSE.split(container, maxsplit=1)[0]) or None
 
 
 def split_authors(text):
@@ -610,6 +677,11 @@ def cluster(entries):
 
 
 def _most_common(values):
+    if len(values) == 1:  # most works are cited once: the same result as below, without the work
+        v = values[0]
+        if v in (None, '', []):
+            return None
+        return list(v) if isinstance(v, list) else v
     vals = [v for v in values if v not in (None, '', [])]
     if not vals:
         return None
@@ -624,7 +696,7 @@ def _most_common(values):
 def site_name(urls):
     """'github' for https://github.com/..., 'anthropic' for alignment.anthropic.com: names an unsigned work."""
     for u in urls or []:
-        host = re.sub(r'^(?:https?://)?(?:www\.)?', '', u.lower()).split('/')[0]
+        host = _SCHEME_WWW.sub('', u.lower()).split('/')[0]
         labels = host.split('.')
         if len(labels) >= 2:
             return labels[-2]
@@ -648,12 +720,15 @@ def make_work(members):
     for m in members:
         variants[m['raw']].append(m['page'])
     statuses = sorted({m['read_status'] for m in members if m['read_status']})
+    # The values the citing entries give for each field; only fields with two or more are kept, so
+    # a work cited once (most of them) has none and skips the work.
     fields = {k: sorted({str(m[k]) for m in members if m[k]}) for k in
-              ('year', 'volume', 'issue', 'pages', 'edition', 'doi')}
+              ('year', 'volume', 'issue', 'pages', 'edition', 'doi')} if len(members) > 1 else {}
     containers = defaultdict(set)
     for m in members:
-        if container_key(m['container']):
-            containers[container_key(m['container'])].add(m['container'])
+        key = container_key(m['container'])
+        if key:
+            containers[key].add(m['container'])
     fields['container'] = sorted(min(v, key=len) for v in containers.values())
     return {
         'base_id': base_id(authors, year, title, [u for m in members for u in m['urls']]),
@@ -1090,10 +1165,10 @@ def reviewed_by_hand(w):
 
 def norm_url(url):
     """A URL for matching: no scheme, www, fragment, query, index.html or trailing slash."""
-    u = re.sub(r'^https?://', '', (url or '').strip().lower())
-    u = re.sub(r'^www\.', '', u)
-    u = re.split(r'[#?]', u, maxsplit=1)[0]
-    u = re.sub(r'/index\.html?$', '', u)
+    u = _SCHEME.sub('', (url or '').strip().lower())
+    u = _WWW.sub('', u)
+    u = _FRAGMENT_QUERY.split(u, maxsplit=1)[0]
+    u = _INDEX_HTML.sub('', u)
     return u.rstrip('/')
 
 
@@ -1269,15 +1344,16 @@ class Bibliography:
         linked = unlinked = 0
         for slug, refs in self.page_refs.items():
             a = self.articles[slug]
+            page = str(a['html'])
             try:
-                html, n_ok, n_bad = _link_html(str(a['html']), refs, self.works, render_link)
+                html, n_ok, n_bad = _link_html(page, refs, self.works, render_link)
             except Exception:
                 log.exception('bibliography: could not link the references of %s', slug)
                 unlinked += sum(1 for r in refs if r['work'])
                 continue
             linked += n_ok
             unlinked += n_bad
-            if html != str(a['html']):
+            if html != page:
                 a['html'] = type(a['html'])(html)
         self.linked, self.unlinked = linked, unlinked
         return linked, unlinked
@@ -1312,15 +1388,17 @@ def _default_link(w):
 _REF_H2 = re.compile(r'<h2[^>]*>\s*References\s*</h2>', re.I)
 _BLOCK_TAG = re.compile(r'<(/?)(li|p|ul|ol|h[1-2])\b[^>]*>', re.I)
 _TAGS = re.compile(r'<[^>]+>')
+_SECTION_END = re.compile(r'<h[12][\s>]', re.I)
 
 
 def _words(text, n=3):
-    return re.findall(r'[a-z0-9]+', fold(text[:120]))[:n]
+    return _ALNUM.findall(fold(text[:120]))[:n]
 
 
 def _raw_words(raw):
-    t = _MDLINK.sub(r'\1', raw)
-    t = re.sub(r'\[\[([^\]|]+)(?:\|([^\]]+))?\]\]', lambda m: m.group(2) or m.group(1), t)
+    t = _MDLINK.sub(r'\1', raw) if '](' in raw else raw
+    if '[[' in t:
+        t = _WIKILINK.sub(lambda m: m.group(2) or m.group(1), t)
     return _words(t)
 
 
@@ -1329,7 +1407,7 @@ def _link_html(html, refs, works, render_link):
     h = _REF_H2.search(html)
     if not h:
         return html, 0, sum(1 for r in refs if r['work'])
-    end = re.compile(r'<h[12][\s>]', re.I).search(html, h.end())
+    end = _SECTION_END.search(html, h.end())
     end = end.start() if end else len(html)
     # Top-level blocks: (kind, content start, insertion point).
     blocks, li_depth, list_depth, li_start, nested_at, p_start = [], 0, 0, None, None, None
@@ -1378,14 +1456,15 @@ def _link_html(html, refs, works, render_link):
         pos = at
     out.append(html[pos:])
     html = ''.join(out)
-    h = _REF_H2.search(html)
-    end = re.compile(r'<h[12][\s>]', re.I).search(html, h.end())
+    # The heading is where it was: every insertion comes after it, and the text up to its end is unchanged.
+    end = _SECTION_END.search(html, h.end())
     end = end.start() if end else len(html)
     return html[:h.end()] + linkify_urls(html[h.end():end]) + html[end:], linked, unlinked
 
 
 _BARE_URL = re.compile(r'(?:https?://|(?<![\w/.@-])doi\.org/)(?:(?!&(?:[lg]t|quot);)[^\s<>"])+', re.I)
 _SKIP_TAGS = ('a', 'code', 'pre')
+_SKIP_INITIALS = frozenset(c for t in _SKIP_TAGS for c in (t[0], t[0].upper()))
 
 
 def _url_target(url):
@@ -1406,6 +1485,17 @@ _ARXIV_MENTION = re.compile(r'(?<![\w/.:-])arXiv:\s?(\d{4}\.\d{4,5})(v\d+)?(?![\
 _ARXIV_URL_ID = re.compile(r'arxiv\.org/(?:abs|pdf)/(\d{4}\.\d{4,5})', re.I)
 _LINKABLE = re.compile(f'(?P<url>{_BARE_URL.pattern})|(?P<arxiv>{_ARXIV_MENTION.pattern})', re.I)
 _ENTRY_START = re.compile(r'(?=<(?:li|p)\b)', re.I)
+_ENTRY_TAG = re.compile(r'<(?:li|p)\b', re.I)  # where _ENTRY_START splits; begins with a literal, so is found fast
+
+
+def _entries(html):
+    """_ENTRY_START.split(html), found faster: the pieces of html split before each <li or <p tag."""
+    out, pos = [], 0
+    for m in _ENTRY_TAG.finditer(html):
+        out.append(html[pos:m.start()])
+        pos = m.start()
+    out.append(html[pos:])
+    return out
 
 
 def linkify_urls(html):
@@ -1415,29 +1505,34 @@ def linkify_urls(html):
     linked twice and code stays code. An arXiv id is not linked in an entry (a list
     item or paragraph) that already has an arxiv.org URL for the same paper."""
     out, depth = [], 0
-    for entry in _ENTRY_START.split(html):
-        has_url = {m.group(1) for m in _ARXIV_URL_ID.finditer(entry)}
+    for entry in _entries(html):
+        has_url = None  # the arXiv ids of the entry's arxiv.org URLs, found once an id is mentioned
 
         def link(m):
+            nonlocal has_url
             if m.group('url'):
                 url = _url_target(m.group('url'))
                 rest = m.group('url')[len(url):]
-                href = url if re.match(r'https?://', url, re.I) else 'https://' + url
+                href = url if _HTTP.match(url) else 'https://' + url
                 return f'<a class="ref-url" href="{href}">{url}</a>{rest}'
             mention = _ARXIV_MENTION.fullmatch(m.group('arxiv'))
+            if has_url is None:
+                has_url = {u.group(1) for u in _ARXIV_URL_ID.finditer(entry)}
             if mention.group(1) in has_url:
                 return m.group(0)
             return (f'<a class="ref-url" href="https://arxiv.org/abs/{mention.group(1)}{mention.group(2) or ""}">'
                     f'{m.group(0)}</a>')
 
-        for part in re.split(r'(<[^>]+>)', entry):
+        for part in _TAG_SPLIT.split(entry):
             if part.startswith('<'):
-                tag = re.match(r'</?([a-zA-Z0-9]+)', part)
+                # Only a tag whose name starts with a, c or p can be one of _SKIP_TAGS: no match for the others.
+                tag = _TAG_NAME.match(part) if part[2 if part.startswith('</') else 1:][:1] in _SKIP_INITIALS else None
                 if tag and tag.group(1).lower() in _SKIP_TAGS and not part.endswith('/>'):
                     depth += -1 if part.startswith('</') else 1
                     depth = max(depth, 0)
                 out.append(part)
-            elif depth or ('://' not in part and 'doi.org/' not in part and 'arxiv:' not in part.lower()):
+            elif depth or ('://' not in part and 'doi.org/' not in part
+                           and (':' not in part or 'arxiv:' not in part.lower())):
                 out.append(part)
             else:
                 out.append(_LINKABLE.sub(link, part))
