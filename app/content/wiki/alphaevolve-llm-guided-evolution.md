@@ -66,8 +66,8 @@ The same loop found results that were new to mathematicians. FunSearch (Romera-P
 
 Its results:
 
-- **Cap sets.** A cap set is a set of vectors in $\mathbb{Z}_3^n$ with no three on a line, equivalently no three distinct vectors summing to zero. In dimension $n = 8$, FunSearch found a cap set of size 512, larger than the best previously known, 496 (Romera-Paredes et al., 2024, Fig. 4). It also worked through admissible sets, which combine small cap sets into large ones. There it raised the lower bound on the cap set capacity from 2.2180 to 2.2202, which the authors call the largest improvement in 20 years.
-- **Online bin packing.** Starting from best fit, FunSearch evolved heuristics that choose a bin for each arriving item. They used fewer bins than first fit and best fit on the four OR-Library datasets and on instances drawn from a Weibull distribution. They also generalized to larger instances than those they were evolved on: on 100,000-item Weibull instances the result was 0.03% above the lower bound on the optimum. The evolved heuristics avoid leaving small gaps that later items are unlikely to fill. (First fit is also the decoder in this site's [[genetic-algorithm-bin-packing|genetic algorithm for bin packing]], an offline problem.)
+- **Cap sets.** A cap set is a set of vectors in $\mathbb{Z}_3^n$ with no three on a line, equivalently no three distinct vectors summing to zero. In dimension $n = 8$, FunSearch found a cap set of size 512, larger than the best previously known, 496 (Romera-Paredes et al., 2024, Fig. 4). It also worked through admissible sets, which combine small cap sets into large ones. There it raised the lower bound on the cap set capacity from 2.2180 to 2.2202 (Fig. 5a), which the authors call the largest improvement in 20 years.
+- **Online bin packing.** Starting from best fit, FunSearch evolved heuristics that choose a bin for each arriving item. They used fewer bins than first fit and best fit on the four OR-Library datasets and on instances drawn from a Weibull distribution. They also generalized to larger instances than those they were evolved on: on 100,000-item Weibull instances the result was 0.03% above the lower bound on the optimum (Romera-Paredes et al., 2024, Table 1). The evolved heuristics avoid leaving small gaps that later items are unlikely to fill. (First fit is also the decoder in this site's [[genetic-algorithm-bin-packing|genetic algorithm for bin packing]], an offline problem.)
 
 The discovered programs were short and readable. Simplifying by hand the program that produced the 512-cap gave an explicit construction of it.
 
@@ -143,7 +143,7 @@ The following are the paper's claims about what the system found, stated as the 
 
 **Matrix multiplication.** Multiplying an $m \times n$ matrix by an $n \times p$ matrix with $r$ scalar multiplications corresponds to a rank-$r$ decomposition of a fixed three-dimensional tensor. AlphaEvolve evolved the code of a gradient-based decomposition search, starting from a standard initializer, loss and Adam optimizer. Candidates were scored by the lowest rank reached on a set of targets and the fraction of random seeds that reached it. Entries were rounded to integers or half-integers so that decompositions were exact.
 
-- It improved the best known rank for 14 targets, and matched or improved the best known for every $\langle m, n, p \rangle$ with all three at most 5.
+- Of the 54 targets it tried, it improved the best known rank for 14, matched it for 38 and fell short of it for 2, $\langle 4, 4, 9 \rangle$ and $\langle 6, 6, 6 \rangle$ (Table 3). It matched or improved the best known for every $\langle m, n, p \rangle$ with all three at most 5.
 - For two $4 \times 4$ matrices, applying Strassen's algorithm recursively gives 49 multiplications and works over any field. AlphaTensor had found 47, but only for arithmetic modulo 2 (Fawzi et al., 2022).
 - AlphaEvolve found a decomposition of rank 48 that uses complex numbers, and so applies to complex and real matrices. It is the first improvement over 49 in fields of characteristic 0 in 56 years (Novikov et al., 2025, §3.1 and Table 2).
 - Dumas, Pernet and Sedoglavic (2025) later transformed it into a 48-multiplication algorithm with rational coefficients, valid over any ring whose characteristic is not 2.
@@ -163,19 +163,18 @@ The section below works through what these ranks mean.
 - **TPU circuit.** A rewrite of a Verilog arithmetic circuit removed unnecessary bits. The paper notes that downstream synthesis tools also found this simplification independently. It is to be included in an upcoming TPU.
 - **Compiler-generated code.** AlphaEvolve edited the XLA intermediate representation of a FlashAttention kernel for a GPU inference configuration. The kernel ran 32% faster and its pre- and post-processing 15% faster, with correctness checked on random inputs and confirmed by human experts.
 
-**Ablations** (§4). Removing any one component made results worse. Three ablations were tested on the tensor and kissing-number tasks:
+**Ablations** (§4 and Fig. 8). Removing any one component made results worse. Two ablations were tested on the tensor and kissing-number tasks:
 
 - no evolution (the same initial program fed repeatedly to the model);
-- no problem context in the prompt;
-- only a single small model.
+- no problem context in the prompt.
 
-Two more were tested on the tensor task alone: no meta-prompt evolution, and evolving only a loss function instead of the whole file. Each configuration was run three times.
+Three more were tested on the tensor task alone: only a single small model, no meta-prompt evolution, and evolving only a loss function instead of the whole file. Each configuration was run three times.
 
 ### The matrix multiplication result, worked through
 
 What does it mean to multiply $4 \times 4$ matrices with 48 multiplications instead of 49? Here is the plan. Strassen's trick for $2 \times 2$ matrices saves one product in eight, and recursion turns that saving into 49 products for $4 \times 4$. Every such algorithm can be written as a decomposition of a fixed tensor into rank-one pieces. AlphaEvolve's result is a decomposition with one piece fewer, and our script checks it.
 
-**Strassen's seven products.** Multiplying two $2 \times 2$ matrices in the ordinary way computes each of the four entries $c_{ik} = a_{i1} b_{1k} + a_{i2} b_{2k}$ with two multiplications, eight in all. Strassen's 1969 algorithm, as presented by Fawzi et al. (2022, Fig. 1), uses seven, at the price of more additions:
+**Strassen's seven products.** Multiplying two $2 \times 2$ matrices in the ordinary way computes each of the four entries $c_{ik} = a_{i1} b_{1k} + a_{i2} b_{2k}$ with two multiplications, eight in all. Strassen's 1969 algorithm, as presented by Fawzi et al. (2022, Fig. 1b), uses seven, at the price of more additions:
 
 | Product | Definition |
 |---|---|
@@ -254,7 +253,7 @@ The approach stops at four limits.
 - **An evaluator is required.** The approach applies to problems whose answers a program can score. That covers much of mathematics and computer systems, but in the natural sciences only some experiments can be simulated (Novikov et al., 2025, §6). The evaluator also defines success. Any flaw in it is a target for search, a problem with a long history in [[surprising-creativity-of-digital-evolution|digital evolution]]. The safeguards described in the paper (rounding to exact values, testing on held-out inputs, correctness by construction, expert review) are specific to each application.
 - **Cost.** Each candidate costs a model call plus an evaluation that may run for hours. The paper does not report the total compute for its results. That makes comparisons with other methods at equal budget impossible from the paper alone.
 - **Reproducibility.** The system depends on proprietary models, and the white paper describes AlphaEvolve without releasing its code. The discovered algorithms and constructions are published in an accompanying notebook. FunSearch released a single-threaded implementation of its pipeline with the paper. Results that are checkable objects can be verified even when the search that produced them cannot be rerun, as with the rational version of the 48-multiplication algorithm.
-- **Size of the gains.** Several of the improvements are small: one more sphere in 11 dimensions, the sixth decimal place of the minimum overlap bound. They are improvements on problems that specialists had worked on for decades. The infrastructure gains are large in absolute terms because they apply across a fleet. Our own observation is that the headline results are compared with the best published results, not with other search methods given the same budget. The ablations show on two tasks that evolution, prompt context and the stronger models each help. But the paper does not show how much of each result other search methods would also reach with the same compute.
+- **Size of the gains.** Several of the improvements are small: one more sphere in 11 dimensions, the sixth decimal place of the minimum overlap bound. They are improvements on problems that specialists had worked on for decades. The infrastructure gains are large in absolute terms because they apply across a fleet. Our own observation is that the headline results are compared with the best published results, not with other search methods given the same budget. The ablations show that evolution and prompt context each help on two tasks, and that the stronger models help on one. But the paper does not show how much of each result other search methods would also reach with the same compute.
 
 LLM-guided evolution does not replace the classical methods on problems where a fixed representation and cheap evaluations are available. There, a [[simple-genetic-algorithm|genetic algorithm]] or [[cma-es|CMA-ES]] costs a small fraction as much per evaluation. Its niche is problems where the solution is naturally a program, an evaluator can be written, and human knowledge about the domain can be expressed in the prompt.
 

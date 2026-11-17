@@ -90,7 +90,7 @@ The numbers are ours, on a simplified task, and the success rates depend on the 
 
 ### Where novelty search fails
 
-Ignoring the objective is not always safe, and the same paper reports two limits (Lehman and Stanley, 2011).
+Ignoring the objective is not always safe, and the same paper reports two limits (Lehman and Stanley, 2011, §§6.2 and 6.3).
 
 - **Unbounded behavior spaces.** With two outer walls removed, robots could wander into open space. Novelty search then solved the maze only 5 times in 100 runs, against 2 for fitness-based search. Every new place outside the maze counts as novel, so learning to navigate within it earns nothing special. The behavior characterization has to make the interesting behaviors a small part of the space.
 - **Cost.** Each novelty score requires a nearest-neighbor search over population and archive, and that search grows with the archive. In the hard maze, an archive capped at 250 entries (a queue that drops the oldest) still solved all 40 runs. In this domain, the memory could be bounded without loss.
