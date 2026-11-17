@@ -29,17 +29,17 @@ Everything therefore turns on $h$. What decides it?
 
 ## Queries repeat, and unevenly
 
-A cache can only answer a request it has seen before, so the first question is how often requests repeat. Fagni, Perego, Silvestri and Orlando (2006) report three logs of web search engines:
+A cache that does not fetch answers ahead of time can only answer a request it has seen before, so the first question is how often requests repeat. Fagni, Perego, Silvestri and Orlando (2006) report three logs of web search engines:
 
 | Log | Requests | Distinct queries | Share distinct |
 |---|---|---|---|
-| Excite, one day in 1997 | 2,475,684 | 1,598,908 | 64% |
-| Tiscali, April 2002 | 3,278,211 | 1,538,934 | 46% |
-| Alta Vista, summer 2001 | 7,175,648 | 2,657,410 | 46% |
+| Excite, one day in 1997 | 2,475,684 | 1,598,908 | 65% |
+| Tiscali, April 2002 | 3,278,211 | 1,538,934 | 47% |
+| Alta Vista, summer 2001 | 7,175,648 | 2,657,410 | 37% |
 
-The counts are their Table I, and the percentages are the ones they state. A request can be a hit only if its query occurred earlier, so the share that is not a first occurrence bounds the hit rate of any cache on that log: 36 percent on the Excite log and about 54 percent on the other two, in the authors' own reading.
+The counts are their Table I, and the last column is computed from them by this article's script. The paper's text gives about 46 percent for both of the later logs, which its own counts bear out for Tiscali and not for Alta Vista. A request can be a hit only if its query occurred earlier or its answer was fetched in advance. So for a cache that does not prefetch, the share of requests that are not first occurrences bounds the hit rate on that log: 35 percent on the Excite log, 53 percent on Tiscali and 63 percent on Alta Vista, by the counts.
 
-Repetition is also very uneven. The same authors plot the number of submissions of each query against its popularity rank and report that "query popularity follows an inverse power-law distribution in all the three logs". Cambazoglu and colleagues (2010) describe the consequence as a commonplace of the field: "a few queries have very high frequencies and many appear very infrequently, often just once". The same shape had been found earlier for requests to web pages. Breslau, Cao, Fan, Phillips and Shenker (1999) examined six traces of web proxies, found the request frequencies Zipf-like with exponents below one that varied from trace to trace, and showed that a simple model of independent requests reproduced how the hit rates of those traces grew with cache size.
+Repetition is also very uneven. The same authors plot the number of submissions of each query against its popularity rank and report that "query popularity follows an inverse power-law distribution in all the three logs". Cambazoglu and colleagues (2010) describe the consequence as a commonplace of the field: "a few queries have very high frequencies and many appear very infrequently, often just once". The same shape had been found earlier for requests to web pages. Breslau, Cao, Fan, Phillips and Shenker (1999) examined six traces of web proxies and found the request frequencies Zipf-like, with exponents below one that varied from trace to trace. They showed that a simple model of independent requests reproduced how the hit rates of those traces grew with cache size.
 
 That model is the one used here. It is the law of [[term-statistics|term statistics]] applied to queries in place of terms.
 
@@ -49,7 +49,7 @@ $$p_i = \frac{i^{-s}}{H_{U,s}}, \qquad H_{U,s} = \sum_{i=1}^{U} i^{-s},$$
 
 where $s > 0$ is the Zipf exponent and $H_{U,s}$, a generalized harmonic number, makes the probabilities sum to one. For $s = 1$ we write $H_U$. The assumption of independent requests with fixed probabilities is called the **independent reference model**. In the running example $U = 100{,}000$ and $s = 1$, so $H_U = 12.0901$ and the top query has probability $1/12.0901 = 0.083$.
 
-The model leaves out two things that real traffic has, and both will matter. Popularity changes over time. And requests are not independent: a user who asks for a page of results often asks for the next one soon after, which Fagni and colleagues exploit by prefetching. We return to the first below.
+The model leaves out two things that real traffic has, and both will matter. Popularity changes over time. And requests are not independent: a user who asks for a page of results often asks for the next one soon after, which Fagni and colleagues exploit by prefetching. We return to the first below. Prefetching is outside this article.
 
 ## The best a cache can do
 
@@ -61,9 +61,13 @@ For the running example, $H_{1000} = 7.4855$, and $7.4855/12.0901 = 0.619$. That
 
 Is the obvious choice the best, among all the ways a cache could be managed, including ways that change its contents as requests arrive? It is.
 
-**Theorem 1 (no policy beats the ideal static cache).** Under the independent reference model, consider any cache of capacity $C$ whose contents before each request are determined by the earlier requests and by random choices independent of the later ones. The probability that any given request is a hit is at most $h_{\text{static}}(C)$.
+**Theorem 1 (no policy beats the ideal static cache).** Under the independent reference model, consider any cache of capacity $C$ whose contents before each request are a function of the earlier requests and of random choices made independently of the whole request stream. The probability that any given request is a hit is at most $h_{\text{static}}(C)$.
 
-*Proof.* Fix a request and let $K$ be the set of queries in the cache just before it. $K$ has at most $C$ members and is determined by the past. The request is independent of the past, so given $K$ the probability of a hit is $\sum_{i \in K} p_i$. A sum of at most $C$ of the probabilities is at most the sum of the $C$ largest, which is $p_1 + \cdots + p_C = h_{\text{static}}(C)$. This holds for every value of $K$, so it holds on average over $K$. $\blacksquare$
+*Proof.* Fix a request and let $K$ be the set of queries in the cache just before it. $K$ has at most $C$ members, and it is a function of the earlier requests and of the policy's random choices. Under the model the request is independent of the earlier requests. The random choices are independent of all the requests together. So the request is independent of the pair formed by the earlier requests and the random choices, and therefore of $K$. Given $K$, the probability of a hit is then $\sum_{i \in K} p_i$. A sum of at most $C$ of the probabilities is at most the sum of the $C$ largest, which is $p_1 + \cdots + p_C = h_{\text{static}}(C)$. This holds for every value of $K$, so it holds on average over $K$. $\blacksquare$
+
+The theorem covers every policy that uses the history of requests in any way, including replacement policies, a static cache chosen from a training log, and policies that toss coins. The condition on the random choices cannot be weakened to independence from the later requests alone.
+
+**Example (why the random choices must be independent of the whole stream).** Take two equally likely queries, called 0 and 1, and a cache of one entry. Suppose the policy had access to a bit $Z$ equal to 0 when the first two requests are the same and 1 when they differ. $Z$ is 0 or 1 with probability one half whatever the second request is, so $Z$ is independent of the second request, and of all later ones. Yet the first request and $Z$ together determine the second. A policy that loads the first request's query when $Z = 0$ and the other query when $Z = 1$ hits the second request every time, above $h_{\text{static}}(1) = \tfrac12$. Such a bit is not a coin toss. It is knowledge of the future, and the theorem's condition is what excludes it. The script checks the example by enumeration.
 
 The theorem is about knowledge, not about cleverness. A policy that replaces entries is trying to discover which queries are popular. The static cache is assumed to know. Under the model nothing else is worth knowing, because the next request does not depend on the last. The gap between a real policy and $h_{\text{static}}$ is what it costs not to know the probabilities, and the theorem stops applying as soon as the probabilities move.
 
@@ -105,7 +109,7 @@ $$\sum_{i=1}^{U} p_i\left(1 - (1 - p_i)^R\right),$$
 
 which is equation 1 of Breslau and colleagues (1999). By the same reasoning, the expected number of distinct queries among the first $R$ requests is $\sum_i \left(1 - (1 - p_i)^R\right)$, and the expected number seen exactly once is $\sum_i R\,p_i(1 - p_i)^{R-1}$.
 
-In the running example, after 100,000 requests the stream has shown 24,449 distinct queries on average, and 16,511 of them have been seen exactly once. The share of those 100,000 requests that repeated an earlier one is 0.756. The probability that the next request is a repeat is 0.835. It was 0.461 after 1,000 requests and 0.650 after 10,000, and it reaches 0.976 after a million. In this model the vocabulary of queries is finite and the ceiling eventually rises to one. Real logs do not behave so: the logs in the table above still had 46 to 64 percent of their requests distinct after millions of requests, because new queries keep arriving. The model's ceiling is an upper estimate of a real one.
+In the running example, after 100,000 requests the stream has shown 24,449 distinct queries on average, and 16,511 of them have been seen exactly once. The share of those 100,000 requests that repeated an earlier one is 0.756. The probability that the next request is a repeat is 0.835. It was 0.461 after 1,000 requests and 0.650 after 10,000, and it reaches 0.976 after a million. In this model the vocabulary of queries is finite and the ceiling eventually rises to one. Real logs do not behave so. The logs in the table above still had 37 to 65 percent of their requests distinct after millions of requests, which is consistent with new queries continuing to arrive. The model's finite vocabulary makes its ceiling optimistic in that respect.
 
 ## A cache that has to learn
 
@@ -161,8 +165,8 @@ Four things can be read from it.
 
 - **The static formula is exact.** The simulated ideal cache agrees with $H_{C,s}/H_{U,s}$ to within 0.001 in every row, as it must, since the formula is the expected value of what the simulation counts.
 - **The Che approximation is accurate here.** It agrees with the simulated LRU cache to within 0.001 in every row, over hit rates from 0.07 to 0.92.
-- **LRU pays for learning.** It is below the ideal static cache in every row, by 0.10 on average, most where the cache is small and the curve flat: at $s = 0.8$ and $C = 100$ it reaches 0.068 where the ideal reaches 0.179.
-- **A training log is a good guide to the head and a poor one to the tail.** The trained static cache nearly matches the ideal when $C$ is small. At $C = 10{,}000$ it falls short, by 0.03 for $s = 0.8$. The reason is the ceiling of the previous section: a log of 100,000 requests shows only about 24,000 distinct queries when $s = 1$, most of them once, so it cannot tell which of the rare queries are the 10,000 most probable.
+- **LRU pays for learning.** It is below the ideal static cache in every row, by 0.10 on average. The largest gap is 0.139, at $s = 1$ and $C = 100$. Relative to the ideal, the loss is greatest where the cache is small and the curve flat: at $s = 0.8$ and $C = 100$ LRU reaches 0.068 where the ideal reaches 0.179.
+- **A training log is a good guide to the head and a poor one to the tail.** The trained static cache nearly matches the ideal when $C$ is small. At $C = 10{,}000$ it falls short, by 0.03 for $s = 0.8$. The reason is the ceiling of the previous section: a log of 100,000 requests shows only about 40,000 distinct queries when $s = 0.8$, and about 24,000 when $s = 1$, most of them once, so it cannot tell which of the rare queries are the 10,000 most probable.
 
 The half-and-half cache lies between LRU and the trained static cache in most rows: 0.294, 0.575 and 0.826 for $C = 1{,}000$ at the three exponents. In one row it passes the trained static cache. At $s = 1.2$ and $C = 10{,}000$ it reaches 0.927 against 0.922, because its LRU half picks up popular queries that the training log happened to miss. None of the three learned caches passes the ideal static cache in any row, as Theorem 1 requires of their expected hit rates.
 
@@ -183,9 +187,9 @@ That direction matches what was measured on real logs. Fagni and colleagues (200
 
 ## Postings caches
 
-A result cache answers only a query it has seen. A postings cache answers part of a query it has never seen, as long as the query's terms are common ones. [[search-at-scale]] made the point that such hits are less valuable and much more frequent, and Baeza-Yates and colleagues (2007) report it as a measurement: on their log, "caching posting lists can achieve higher hit rates than caching query answers". The Zipf arithmetic says why this is to be expected. The hit rate of a cache depends on the share of distinct items it can hold, and the terms that occur in queries are far fewer than the queries that can be built from them.
+A result cache answers only a query it has seen. A postings cache answers part of a query it has never seen, as long as the query's terms are common ones. [[search-at-scale]] made the point that such hits are less valuable and much more frequent, and Baeza-Yates and colleagues (2007) report it as a measurement: on their log, "caching posting lists can achieve higher hit rates than caching query answers". The Zipf arithmetic suggests why. The hit rate of a cache depends on the share of distinct items it can hold, and the terms that occur in queries are far fewer than the queries that can be built from them.
 
-One thing is new. Result pages are all about the same size, so a result cache holds a fixed number of entries and should hold the most frequent. Postings lists differ in length by orders of magnitude, and the most requested terms tend to have the longest lists. A postings cache has a budget of memory, and choosing its contents is a different problem.
+One thing is new. Result pages are all about the same size, so a result cache holds a fixed number of entries and should hold the most frequent. Postings lists differ in length by orders of magnitude, and a term that is common in queries can also be common in documents, with a long list. A postings cache has a budget of memory, and choosing its contents is a different problem.
 
 **The knapsack view.** Let term $t$ account for a share $f_t$ of all term lookups, and let its list occupy $z_t$ bytes. A static postings cache of $B$ bytes should hold the set of terms that maximizes $\sum f_t$ subject to $\sum z_t \le B$. This is the knapsack problem. Its natural rule is to rank the terms by $f_t/z_t$, lookups saved per byte, and to fill the cache in that order.
 
@@ -213,7 +217,7 @@ With a budget of 600 KB the ratio rule takes *zinc*, *jaguar* and *oil*, and the
 
 ## Invalidation: how long may an answer be kept?
 
-A cached answer is correct for the index that produced it. When the index changes, as [[updating-an-index]] describes, the answer may no longer be what the engine would compute. Serving it anyway is fast and wrong. Cambazoglu and colleagues (2010) argue from their experience with a production engine that this, and not the eviction policy, is the real problem of result caching at scale: "the ability to cope with changes to the index, i.e., cache freshness". They point out that an engine can keep millions of result entries on disk and still answer faster than by evaluating, so capacity is plentiful, and what limits the cache is how long its entries stay valid.
+A cached answer is correct for the index that produced it. When the index changes, as [[updating-an-index]] describes, the answer may no longer be what the engine would compute. Serving it anyway is fast and wrong. Cambazoglu and colleagues (2010) argue from their experience with a production engine that this is the real problem of result caching at scale, and that the eviction policy is not: what matters is "the ability to cope with changes to the index, i.e., cache freshness". They point out that an engine can keep millions of result entries on disk and still answer faster than by evaluating, so capacity is plentiful, and what limits the cache is how long its entries stay valid.
 
 They distinguish two approaches. A **coupled** design tells the cache which entries an index change has affected. They judge it "difficult to realize in practice" because determining exactly which results a change affects is costly. A **decoupled** design invalidates without that knowledge. The simplest decoupled rule is a **time to live** (TTL): an entry expires a fixed time $\tau$ after it was computed, and the next request for it is a miss that recomputes it. Their own contribution adds refreshing: idle capacity of the back end is used to recompute entries before a request finds them expired.
 
@@ -223,7 +227,7 @@ A time to live trades hits for freshness, and both sides of the trade can be der
 
 Here is the idea in one sentence: each computed answer serves the requests of the next $\tau$ units of time, so a query asked $\lambda\tau$ times in that window turns one miss into one miss and $\lambda\tau$ hits.
 
-**The formal version.** Let the requests for one query arrive as a Poisson process of rate $\lambda$, and let the cache be large enough that entries leave only by expiry. Follow the query from one miss to the next. The miss computes the answer at some time $t_0$. Every request in $(t_0, t_0 + \tau]$ is a hit, and their number has mean $\lambda\tau$. The first request after $t_0 + \tau$ is the next miss. A Poisson process has no memory, so what happens after that miss repeats the same pattern independently. Each such cycle contains exactly one miss and on average $\lambda\tau$ hits. The cycles are independent and identically distributed, so by the law of large numbers the long-run share of hits is the mean number of hits per cycle over the mean number of requests per cycle:
+**The formal version.** Let the requests for one query arrive as a Poisson process of rate $\lambda$, and let the cache be large enough that entries leave only by expiry. Follow the query from one miss to the next. The miss computes the answer at some time $t_0$. Every request in $(t_0, t_0 + \tau]$ is a hit, and their number has mean $\lambda\tau$. The first request after $t_0 + \tau$ is the next miss. A Poisson process has no memory, so what happens after that miss repeats the same pattern independently. Each such cycle contains exactly one miss and on average $\lambda\tau$ hits. The cycles are independent and identically distributed. By the law of large numbers, the long-run share of hits is therefore the mean number of hits per cycle over the mean number of requests per cycle:
 
 $$h(\lambda, \tau) = \frac{\lambda\tau}{1 + \lambda\tau}.$$
 
@@ -243,15 +247,15 @@ The script checks both formulas on the running example. Requests arrive as a Poi
 
 | $\tau$ | Hit rate, formula | Hit rate, simulated | Stale share, formula | Stale share, simulated |
 |---|---|---|---|---|
-| 1,000 | 0.413 | 0.413 | 0.025 | 0.024 |
-| 10,000 | 0.603 | 0.603 | 0.213 | 0.211 |
-| 30,000 | 0.692 | 0.692 | 0.482 | 0.480 |
+| 1,000 | 0.413 | 0.413 [0.413, 0.414] | 0.025 | 0.024 [0.023, 0.026] |
+| 10,000 | 0.603 | 0.603 [0.602, 0.603] | 0.213 | 0.211 [0.207, 0.219] |
+| 30,000 | 0.692 | 0.692 [0.692, 0.693] | 0.482 | 0.480 [0.472, 0.490] |
 
-The simulated values follow the formulas, the stale shares less closely than the hit rates because one stale entry of a popular query accounts for many stale hits. Lengthening the time to live thirtyfold raises the hit rate from 0.413 to 0.692 and raises the share of stale answers among the hits from one in forty to nearly half. That is the trade a time to live sets, and it explains the interest in refreshing: recomputing popular entries in idle time shortens their age without giving up their hits.
+The brackets are the first and third quartiles over the seeds. Every formula value lies inside the interquartile range of its simulated column. The stale shares vary more from seed to seed than the hit rates, because one stale entry of a popular query accounts for many stale hits. Lengthening the time to live thirtyfold raises the hit rate from 0.413 to 0.692 and raises the share of stale answers among the hits from one in forty to nearly half. That is the trade a time to live sets, and it explains the interest in refreshing: recomputing popular entries in idle time shortens their age without giving up their hits.
 
 ### Segments make one cache easier than the other
 
-The two kinds of cache age differently, and the reason follows from how an index is updated. In an index made of immutable segments, as [[updating-an-index]] describes, a term's postings within one segment never change. A postings cache keyed by segment and term therefore never holds a wrong list. Its entries become useless when their segment is merged away, and they never become incorrect. Deletions are applied from the deletion record at query time and do not touch the lists. A result cache has no such protection. A results page depends on the whole collection, so one new document that belongs in a query's top $k$ makes the cached page stale. This is reasoning from the definitions, and it is one more reason an engine keeps both levels: the lower one is safe to keep for as long as its segment lives, and the upper one saves more work per hit and must be watched.
+The two kinds of cache age differently, and the reason follows from how an index is updated. In an index made of immutable segments, as [[updating-an-index]] describes, a term's postings within one segment never change. A postings cache keyed by segment and term therefore never holds a wrong list. Its entries become useless when their segment is merged away, and they never become incorrect. Deletions are applied from the deletion record at query time and do not touch the lists. A result cache has no such protection. A results page depends on the whole collection, so one new document that belongs in a query's top $k$ makes the cached page stale. This is reasoning from the definitions. It is one more reason an engine keeps both levels. The lower one is safe to keep for as long as its segment lives. The upper one saves more work per hit and must be watched.
 
 ## Worked problems
 
@@ -263,7 +267,7 @@ No course text sets exercises on caching, so these four problems are posed on th
 
 The harmonic number of a million is $H_U = 14.3927$. Then $H_{100}/H_U = 0.360$ and $H_{10{,}000}/H_U = 0.680$. For the capacities, we need the smallest $C$ with $H_C \ge 0.5\,H_U = 7.196$ and with $H_C \ge 0.9\,H_U = 12.953$. For large $n$, $H_n$ is close to $\ln n + \gamma$ with $\gamma = 0.5772$, Euler's constant, so $C \approx e^{7.196 - 0.5772} = 749$ and $C \approx e^{12.953 - 0.5772} = 237{,}100$. Summing the series term by term, the script finds the same two numbers as the exact answers.
 
-Three quarters of a thousandth of the queries carry half the traffic, and raising the hit rate from one half to nine tenths takes more than three hundred times the cache. The bounds of the article give the same picture without a computer: $\ln C/\ln U = 0.5$ at $C = \sqrt{U} = 1{,}000$.
+Three quarters of a thousandth of the queries carry half the traffic, and raising the hit rate from one half to nine tenths takes more than three hundred times the cache. The simplest estimate, $\ln C/\ln U$, gives the same picture without a computer: it is 0.5 at $C = \sqrt{U} = 1{,}000$, against the exact 749.
 
 **Problem 2 (three queries, solved exactly).** Three queries are requested independently with probabilities $\tfrac{6}{11}$, $\tfrac{3}{11}$ and $\tfrac{2}{11}$, a Zipf law with $s = 1$. Find the hit rates of the ideal static cache and of an LRU cache, for capacities 1 and 2, and compare the Che approximation.
 

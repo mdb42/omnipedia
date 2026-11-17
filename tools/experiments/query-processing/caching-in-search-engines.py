@@ -225,6 +225,40 @@ def top_trained(train, C):
     return set(ids[order[:C]].tolist())
 
 
+def review_checks():
+    """Checks added after the independent review."""
+    print('\n1b. Shares of distinct queries from the counts of Fagni et al. (2006), Table I')
+    for name, req, dist, shown, rep in (('Excite', 2475684, 1598908, '65', '35'), ('Tiscali', 3278211, 1538934, '47', '53'),
+                                        ('Alta Vista', 7175648, 2657410, '37', '63')):
+        share = Fr(dist, req)
+        print(f'   {name}: {float(share):.4f} distinct, {float(1 - share):.4f} repeats')
+        assert half_up(100 * share, 0) == shown and half_up(100 * (1 - share), 0) == rep
+        for needle in (f'| {shown}% |', f'{rep} percent'):
+            if needle not in page:
+                missing.append(needle)
+    # Theorem 1 needs the policy's random choices to be independent of the WHOLE stream: two equally
+    # likely queries, Z = X1 xor X2 is independent of X2 (and of later requests), yet (X1, Z) gives X2.
+    joint = {}
+    for x1 in (0, 1):
+        for x2 in (0, 1):
+            joint[(x1, x2, x1 ^ x2)] = Fr(1, 4)
+    for z in (0, 1):
+        for x2 in (0, 1):
+            pz = sum(v for (a, b, c), v in joint.items() if c == z)
+            px = sum(v for (a, b, c), v in joint.items() if b == x2)
+            pzx = sum(v for (a, b, c), v in joint.items() if c == z and b == x2)
+            assert pzx == pz * px                                # Z independent of X2
+    hit = sum(v for (x1, x2, z), v in joint.items() if (x1 ^ z) == x2)
+    assert hit == 1 and Fr(1, 2) == Fr(1, 2)                     # the cache loading X1 xor Z always hits
+    print('   counterexample to a weaker hypothesis of Theorem 1: hit probability', hit, 'against static 1/2')
+    # distinct queries in a log of 100,000 requests, s = 0.8 and s = 1
+    for sexp, lo, hi in ((0.8, 39500, 40500), (1.0, 24000, 24900)):
+        pp = probs(100000, sexp)
+        dq = math.fsum(1 - (1 - x) ** 100000 for x in pp)
+        print(f'   s = {sexp}: {dq:.0f} distinct queries expected in 100,000 requests')
+        assert lo < dq < hi
+
+
 def simulate(che_out):
     print('\n2. Simulation: U = 100,000 queries, 100,000 training requests then 300,000 measured, seeds 1..30')
     U, WARM, R = 100000, 100000, 300000
@@ -287,6 +321,10 @@ def assert_sim(res, che_out):
     chk(widest, '0.002')
     gaps = [res[k]['ideal'][0] - res[k]['lru'][0] for k in res]
     chk(sum(gaps) / len(gaps), '0.10')
+    chk(max(gaps), '0.139')
+    assert max(gaps) == res[(1.0, 100)]['ideal'][0] - res[(1.0, 100)]['lru'][0]
+    rel = {k: res[k]['lru'][0] / res[k]['ideal'][0] for k in res}
+    assert min(rel, key=rel.get) == (0.8, 100)
     chk(che_out[(1.0, 1000)][0], '1,735.5')
     chk(res[(0.8, 10000)]['ideal'][0] - res[(0.8, 10000)]['trained'][0], '0.03')
 
@@ -380,6 +418,13 @@ def ttl():
         chk(res[tau][1], f)
         chk(res[tau][2][0], st)
         chk(res[tau][3], sf)
+        # the quartiles shown in the table, and the formula inside each interquartile range
+        for m, form in ((res[tau][0], res[tau][1]), (res[tau][2], res[tau][3])):
+            cell = f'{half_up(m[0], 3)} [{half_up(m[1], 3)}, {half_up(m[2], 3)}]'
+            print(f'      table cell: {cell}')
+            assert m[1] <= Fr(form) <= m[2], (tau, cell, form)
+            if cell not in page:
+                missing.append(cell)
     # one query in isolation: lambda tau / (1 + lambda tau)
     for lam_tau, shown in ((Fr(1, 10), '0.091'), (Fr(10), '0.909')):
         chk(lam_tau / (1 + lam_tau), shown)
@@ -515,6 +560,7 @@ def worked(che_out):
 
 if __name__ == '__main__':
     che_out = model()
+    review_checks()
     res = simulate(che_out)
     assert_sim(res, che_out)
     drift()
