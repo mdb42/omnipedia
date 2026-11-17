@@ -17,6 +17,7 @@ Run from this directory (set NLTK_DATA_DIR and IR_DATASETS_HOME if the data is e
     python cranfield_spectrum.py  # Cranfield singular values -> cranfield_singular_values.csv (needs ir_datasets)
     python plsa_trace.py       # pLSA EM traced from a fixed start; toy perplexities; plsa_curves.csv
     python lda_gibbs_toy.py    # collapsed Gibbs on the example (same generator as demos/lda-gibbs.js), exact posterior
+    python variational-inference-for-lda.py  # E[log theta], the variational bound and updates, variational EM against the exact evidence
     python reuters_coherence_hand.py  # UMass and NPMI by hand, intrusion item, reuters_lda20_topics.json
     python reuters_perplexity_baselines.py  # uniform and unigram perplexity on the document-completion halves
     python beyond_toy.py       # topic-smoothed document model and NMF on the example
