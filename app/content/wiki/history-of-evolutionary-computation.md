@@ -17,7 +17,7 @@ Many popular accounts reduce the history to a list of names and years. The dates
 
 ## Evolution as a kind of search
 
-The idea that evolution is a search process, and that a machine might use the same process, came before any working implementation. In 1948 Alan Turing wrote a report for the National Physical Laboratory, "Intelligent Machinery," on how a machine might come to show intelligent behavior. It remained unpublished until 1969 (Turing, 1969). In it Turing distinguished three kinds of search:
+The idea that evolution is a search process, and that a machine might use the same process, came before any working implementation. In 1948 Alan Turing wrote a report for the National Physical Laboratory, "Intelligent Machinery," on how a machine might come to show intelligent behavior. It remained unpublished for twenty years. It was first printed in 1968, and the edition cited here appeared in 1969 (Turing, 1969). In it Turing distinguished three kinds of search:
 
 - the intellectual search carried out by a brain;
 - the cultural search carried out by a community;
@@ -129,7 +129,7 @@ The main lines since the merger extend rather than replace the classical algorit
 
 - **Adaptive search distributions.** The covariance matrix adaptation evolution strategy, [[cma-es|CMA-ES]] (Hansen and Ostermeier, 2001), learns the shape of the mutation distribution from the path of the search. It is now a standard method for difficult continuous optimization.
 - **Several objectives.** Algorithms such as [[nsga-ii|NSGA-II]] (Deb, Pratap, Agarwal, and Meyarivan, 2002) evolve a whole set of trade-off solutions in one run.
-- **Theory.** Runtime analysis now gives exact bounds for simple algorithms on defined problems. For example, the $(1+1)$ EA needs $\Theta(n \log n)$ evaluations in expectation on any linear function of $n$ bits (Droste, Jansen, and Wegener, 2002), the result behind its cost on OneMax.
+- **Theory.** Runtime analysis now gives exact bounds for simple algorithms on defined problems. For example, the $(1+1)$ EA needs $\Theta(n \log n)$ evaluations in expectation on any linear function of $n$ bits whose weights are all non-zero (Droste, Jansen, and Wegener, 2002), the result behind its cost on OneMax.
 - **Evolution and machine learning.** Salimans, Ho, Chen, Sidor, and Sutskever (2017) showed that an evolution strategy could train neural network policies for reinforcement learning benchmarks. It scaled to over a thousand parallel workers, learned 3D humanoid walking in about ten minutes, and reached results competitive with standard reinforcement learning on most Atari games after an hour of training. [[neuroevolution|Neuroevolution]] evolves neural networks, and methods such as [[neat-augmenting-topologies|NEAT]] evolve their structure as well as their weights.
 - **Language models as variation operators.** AlphaEvolve (Novikov et al., 2025) runs an evolutionary loop in which a large language model proposes changes to programs and automated evaluators score them. Among its reported results is a procedure for multiplying two $4 \times 4$ complex-valued matrices with 48 scalar multiplications. In the terms of this article, it is a new answer to Friedberg's problem: a far more capable mutation operator for programs. The [[alphaevolve-llm-guided-evolution|AlphaEvolve]] article examines its results.
 
@@ -177,4 +177,4 @@ Every school also took its vocabulary from biology: genes, mutation, crossover, 
 - Schwefel, H.-P. (1981). *Numerical Optimization of Computer Models*. Wiley.
 - Schwefel, H.-P., and Männer, R. (eds.) (1991). *Parallel Problem Solving from Nature: 1st Workshop, PPSN I, Dortmund, October 1–3, 1990*. Lecture Notes in Computer Science 496. Springer.
 - Turing, A. M. (1950). Computing machinery and intelligence. *Mind*, 59(236), 433–460.
-- Turing, A. M. (1969). Intelligent machinery. In B. Meltzer and D. Michie (eds.), *Machine Intelligence 5*, 3–23. Edinburgh University Press. (Written in 1948.)
+- Turing, A. M. (1969). Intelligent machinery. In B. Meltzer and D. Michie (eds.), *Machine Intelligence 5*, 3–23. Edinburgh University Press. (Written in 1948; first printed in 1968.)
