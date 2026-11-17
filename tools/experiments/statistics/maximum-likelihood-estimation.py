@@ -63,7 +63,7 @@ show(math.sqrt(v_n), 4, 'sigma-hat'), show(math.sqrt(v_n1), 4, 's')
 res = so.minimize(lambda t: -le.normal_loglik(t[0], math.exp(t[1]), d), [1.0, 0.0], method='Nelder-Mead',
                   options={'xatol': 1e-10, 'fatol': 1e-12})
 assert abs(res.x[0] - m) < 1e-5 and abs(math.exp(res.x[1]) - v_n) < 1e-5
-show(Fr(nd - 1, nd), 1, 'bias factor (n - 1)/n')
+show(Fr(nd - 1, nd), 1, 'bias factor (n - 1)/n', near='For $n = 10$ the factor is', window=5)
 show(le.normal_loglik(m, v_n, d), 3, 'l at the MLE')
 show(le.normal_loglik(m, v_n1, d), 3, 'l at (x-bar, s^2)')
 
@@ -86,7 +86,6 @@ assert all(max(L((1 - math.sqrt(1 - 4 * e)) / 2), L((1 + math.sqrt(1 - 4 * e)) /
 
 # ---- Part 3: maxima that calculus does not find -------------------------------------------------
 print('Part 3: boundary, uniform, mixture, Neyman-Scott')
-show(0.75 ** 0 * 1.0, 0)
 for p in (0.0, 0.01, 0.05, 0.10):
     print(f'  x = 0 of 40: L({p}) = {show((1 - p) ** 40, 4)}')
 # uniform(0, theta): E[max] = n theta / (n + 1); numerical check by quadrature of t * n t^(n-1)/theta^n
@@ -243,10 +242,12 @@ for term in ('flutter', 'shock'):
     six_po = 1400 * float(st.poisson.sf(5, mt))
     if term == 'flutter':
         show(mt, 4), show(vt, 4), show(six_po, 4)
-    print(f'  {term}: total {show(int(xs.sum()), 0)}, mean {mt:.4f}, variance {vt:.4f}, '
+    anchor = {'flutter': ('*flutter* occurs', '| Observed | | | 1,344 |'),
+              'shock': ('For the term *shock* (', 'Six or more occurrences are found in')}[term]
+    print(f'  {term}: total {show(int(xs.sum()), 0, near=anchor[0], window=5)}, mean {mt:.4f}, variance {vt:.4f}, '
           f'k-hat {show(kt, 4)}; l Poisson {show(lp, 2)}, NB {show(ln_, 2)}, 2-Poisson {show(lm, 2)}; '
           f'docs with zero: observed {show(int((xs == 0).sum()), 0)}, Poisson {show(1400 * math.exp(-mt), 1)}, '
-          f'NB {show(1400 * p0_nb, 1)}; six or more: observed {show(int((xs >= 6).sum()), 0)}, '
+          f'NB {show(1400 * p0_nb, 1)}; six or more: observed {show(int((xs >= 6).sum()), 0, near=anchor[1], window=5)}, '
           f'Poisson {six_po:.4f}, NB {show(six_nb, 1)}')
 
 # ---- Part 6: sampling distributions of k-hat ----------------------------------------------------
@@ -341,7 +342,7 @@ for aa in (0.5, 2.0):
         assert abs(g[int(np.argmax(vals))]) < 1e-3
         print(f'  P2: a = {aa}: L(0) = {show(Lc(0), 5)}')
 # 3: uniform with the three observations
-show(Fr(3, 4), 2, 'P3: E[max]/theta, n = 3'), show(2.4 * 4 / 3, 1, 'P3: corrected estimate')
+show(Fr(3, 4), 2, 'P3: E[max]/theta, n = 3'), show(2.4 * 4 / 3, 1, 'P3: corrected estimate', near='and its value here is', window=5)
 show(Fr(3, 80), 4, 'P3: Var(max)/theta^2, n = 3')        # n/((n+1)^2 (n+2))
 show(Fr(1, 15), 4, 'P3: Var(corrected)/theta^2')         # 1/(n(n+2))
 show(Fr(1, 10), 4, 'P3: MSE(max)/theta^2')               # 2/((n+1)(n+2))
@@ -351,11 +352,11 @@ assert Fr(3, 80) + Fr(1, 4) ** 2 == Fr(1, 10) and Fr(16, 9) * Fr(3, 80) == Fr(1,
 # 4: functions of the negative binomial estimates
 show(ma + ma * ma / khat, 1, 'P4: fitted variance'), show(math.sqrt(ma + ma * ma / khat), 1, 'P4: fitted sd')
 show(ma * ma / khat, 1, 'P4: variance of the rate'), show(ma / math.sqrt(khat), 1, 'P4: sd of the rate')
-show(100 / math.sqrt(khat), 1, 'P4: cv of the rate, percent')
+show(100 / math.sqrt(khat), 1, 'P4: cv of the rate, percent', near='0.0701$, or', window=5)
 show(math.sqrt(va_n1), 1, 'P4: sample sd'), show(math.sqrt(ma), 1, 'P4: Poisson sd')
 nb_sf = lambda c: float(st.nbinom.sf(c - 1, khat, khat / (khat + ma)))  # noqa: E731
 show(nb_sf(650), 4, 'P4: P(X >= 650), NB'), show(float(st.poisson.sf(649, ma)), 4, 'P4: P(X >= 650), Poisson')
-show(int((a >= 650).sum()), 0, 'P4: weeks with 650 or more'), show(int((a >= 650).sum()) / na, 4)
+show(int((a >= 650).sum()), 0, 'P4: weeks with 650 or more', near='The data have', window=5), show(int((a >= 650).sum()) / na, 4)
 show(na * nb_sf(650), 1, 'P4: expected weeks, NB')
 assert 25 < 1 / (float(st.poisson.sf(649, ma)) * 52.18) < 40             # 'about one week in thirty years'
 

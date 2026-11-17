@@ -74,7 +74,8 @@ show(Fr(3, 27), 4, '3!/(2! 0! 1!) (1/3)^3')
 hk = le.horse_kicks()
 import distdata as dd  # noqa: E402
 stat, df, pup, _ = dd.dispersion_test(hk)
-show(stat, 2, 'index of dispersion, horse kicks'), show(df, 0), show(pup, 2, 'upper-tail p')
+show(stat, 2, 'index of dispersion, horse kicks'), show(df, 0, near='199.31 on', window=5)
+show(pup, 2, 'upper-tail p', near='199.31 on', window=60)
 
 # ---- Part 3: same statistic, same likelihood; not minimal -----------------------------------------
 print('Part 3: same statistic, same likelihood')
@@ -89,7 +90,9 @@ for mu, var in ((2.0, 1.0), (0.0, 4.0), (3.5, 0.5)):
     assert abs(la - lb) < 1e-12
     print(f'  (mu, sigma^2) = ({mu}, {var}): log-likelihood of both samples {show(la, 4)}')
 first, second = sum(seq[:20]), sum(seq[20:])
-show(first, 0, 'hypertensive among the first 20'), show(second, 0, 'among the last 20')
+show(first, 0, 'hypertensive among the first 20', near='among the first 20 adults only, here', window=5)
+show(second, 0, 'among the last 20', near='ones among its last 20', window=5)
+P.show(f'({first}, {second})', 0, 'the pair of half-counts')
 show(le.sci(1 / (math.comb(20, first) * math.comb(20, second))), 0, 'conditional probability given both halves')
 show(f'{math.comb(20, first) * math.comb(20, second):,}', 0, 'sequences with those two counts')
 show(f'{math.comb(20, first):,}', 0), show(f'{math.comb(20, second):,}', 0)
@@ -132,7 +135,7 @@ show(mlev[1], 6, 'variance, MLE'), show(mlev[0] - tau, 6, 'bias, MLE')
 show(mlev[1] + (mlev[0] - tau) ** 2, 6, 'mean squared error, MLE')
 show(share[1] / rbv[1], 3, 'variance ratio, share of zeros to improved')
 show(rbv[1] / share[1], 3, 'efficiency of the share of zeros')
-show(ind[1] / rbv[1], 0, 'variance ratio, indicator to improved')
+show(ind[1] / rbv[1], 0, 'variance ratio, indicator to improved', near='crude estimator by a factor of', window=5)
 show(lam * math.exp(-2 * lam) / N, 6, 'lambda exp(-2 lambda)/n')
 show(lam / math.expm1(lam), 3, 'large-n efficiency lambda/(e^lambda - 1) at 0.61')
 for l_ in (0.1, 1.0, 2.0, 5.0):
@@ -163,7 +166,7 @@ assert abs(le.median_iqr(v_share)[0] / share[1] - 1) < 0.02 and abs(le.median_iq
 print('Part 5: Rao-Blackwell for p(1 - p), 40 young adults')
 p0 = Fr(KPOP, NPOP)
 show(Fr(t * (n - t), n * (n - 1)), 4, 'improved estimate 10 * 30/(40 * 39)'), show(Fr(t, n) * (1 - Fr(t, n)), 4, 'MLE')
-show(int(seq[0] * (1 - seq[1])), 0, 'crude estimate X1 (1 - X2) on the sample')
+show(int(seq[0] * (1 - seq[1])), 0, 'crude estimate X1 (1 - X2) on the sample', near='For the sample, $W =', window=5)
 pm = [math.comb(n, k) * p0 ** k * (1 - p0) ** (n - k) for k in range(n + 1)]
 phi = [Fr(k * (n - k), n * (n - 1)) for k in range(n + 1)]
 mean_phi = sum(a_ * b_ for a_, b_ in zip(pm, phi))
@@ -172,7 +175,7 @@ var_phi = sum(a_ * b_ * b_ for a_, b_ in zip(pm, phi)) - mean_phi ** 2
 theta = p0 * (1 - p0)
 var_crude = theta * (1 - theta)
 show(float(theta), 4, 'p0 (1 - p0)'), show(float(var_crude), 4, 'variance of X1 (1 - X2)')
-show(float(var_phi), 5, 'variance of the improved estimator'), show(float(var_crude / var_phi), 0, 'ratio')
+show(float(var_phi), 5, 'variance of the improved estimator'), show(float(var_crude / var_phi), 0, 'ratio', near='0.00133, smaller by a factor of', window=5)
 mle_f = [Fr(k, n) * (1 - Fr(k, n)) for k in range(n + 1)]
 mean_mle = sum(a_ * b_ for a_, b_ in zip(pm, mle_f))
 assert mean_mle == Fr(n - 1, n) * theta
@@ -205,7 +208,7 @@ show(float(Fr(1, 4) / Fr(3, 4)), 4, 'odds at 0.25')
 print('Part 7: text models')
 T8 = le.china_tokens()
 orderings = math.factorial(8) // math.prod(math.factorial(c) for c in T8.values())
-show(orderings, 0, 'orderings of the eight tokens'), show(Fr(1, orderings), 4, 'conditional probability of one ordering')
+show(orderings, 0, 'orderings of the eight tokens', near='1!) =', window=5), show(Fr(1, orderings), 4, 'conditional probability of one ordering')
 
 
 def bigrams(s):
@@ -226,15 +229,16 @@ print('Worked problems')
 # 1: Iowa cancer deaths: total, and the conditional distribution of week 1 given the total
 cancer, _ = le.iowa_weekly()
 tot = int(cancer.sum())
-show(f'{tot:,}', 0, 'P1: total'), show(int(cancer[0]), 0, 'P1: first week')
+show(f'{tot:,}', 0, 'P1: total'), show(int(cancer[0]), 0, 'P1: first week', near='The observed', window=5)
 show(tot / 313, 2, 'P1: conditional mean of one week'), show(tot * (1 / 313) * (312 / 313), 2, 'P1: conditional variance')
 show(math.sqrt(tot * (1 / 313) * (312 / 313)), 2, 'P1: conditional sd')
 show((int(cancer[0]) - tot / 313) / math.sqrt(tot * (1 / 313) * (312 / 313)), 2, 'P1: standardized first week')
 stat, df, pup, _ = dd.dispersion_test(cancer)
-show(stat, 1, 'P1: index of dispersion'), show(df, 0), show(pup, 2, 'P1: p')
+show(stat, 1, 'P1: index of dispersion'), show(df, 0, near='298.8 on', window=5)
+show(pup, 2, 'P1: p', near='298.8 on', window=60)
 # 2: uniform: max is sufficient; unbiased improvement of 2 X-bar
 u = [1.2, 2.4, 1.3]
-show(2 * sum(u) / 3, 2, 'P2: twice the mean'), show(4 / 3 * max(u), 1, 'P2: (n+1)/n times the maximum')
+show(2 * sum(u) / 3, 2, 'P2: twice the mean'), show(4 / 3 * max(u), 1, 'P2: (n+1)/n times the maximum', near=r'\times 2.4 =', window=5)
 show(Fr(1, 9), 4, 'P2: Var(2 X-bar)/theta^2, n = 3'), show(Fr(1, 15), 4, 'P2: Var((4/3) max)/theta^2')
 show(Fr(1, 9) / Fr(1, 15), 2, 'P2: ratio')
 # E[2 Xbar | max = m] = ((n+1)/n) m: check by simulation-free quadrature for n = 3

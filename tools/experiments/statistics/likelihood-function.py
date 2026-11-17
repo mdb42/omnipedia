@@ -110,7 +110,7 @@ for nn, xx in ((40, 10), (400, 100)):
     out[f'int{nn}'] = [a, b, c, d]
 show(math.log(8), 3, 'ln 8')
 w40, w400 = out['int40'][1] - out['int40'][0], out['int400'][1] - out['int400'][0]
-show(w40 / w400, 1, 'ratio of the widths of the 1/8 intervals')
+show(w40 / w400, 1, 'ratio of the widths of the 1/8 intervals', near='The width fell by a factor of about')
 assert abs(w40 / w400 - math.sqrt(10)) < 0.1
 import proportions as pr  # noqa: E402
 # the p-value depends on the sampling plan, the likelihood ratio does not (H0: p = 0.40 against smaller p)
@@ -150,7 +150,8 @@ for v in (120, 122, 123, 124, 125):
 f = lambda v: tot * math.log(v / lam) - nw * (v - lam) - math.log(1 / 8)  # noqa: E731
 a, b = so.brentq(f, 100, lam), so.brentq(f, lam, 150)
 print(f'  1/8 interval ({show(a, 2)}, {show(b, 2)})')
-show(int(cancer.min()), 0, 'smallest week'), show(int(cancer.max()), 0, 'largest week')
+show(int(cancer.min()), 0, 'smallest week', near='The counts range from', window=30)
+show(int(cancer.max()), 0, 'largest week', near='The counts range from', window=30)
 
 # ---- Part 3: normal -----------------------------------------------------------------------------
 print('Part 3: ten sleep differences')
@@ -213,7 +214,8 @@ def elog(p):
 
 for p in (0.10, 0.20, q0, 0.25, 0.30, 0.40):
     print(f'  p = {p:.4f}: E[ln f(X; p)] = {show(elog(p), 4)}')
-show(40 * (elog(q0) - elog(0.25)), 2, 'expected log-likelihood advantage of p0 over 0.25 in a sample of 40')
+show(40 * (elog(q0) - elog(0.25)), 2, 'expected log-likelihood advantage of p0 over 0.25 in a sample of 40',
+     near='(0.5397 - 0.5385) =', window=10)
 g = np.linspace(0.001, 0.999, 9981)
 assert abs(g[int(np.argmax([elog(p) for p in g]))] - q0) < 1e-3
 # seeded check: the average log-likelihood per trial of samples of 40, at p0 and at 0.25
@@ -233,7 +235,7 @@ exact = float(sum(pm[k] for k in range(41)
 show(exact, 4, 'exact share')
 kk = [k for k in range(41) if k * math.log(q0 / 0.25) + (40 - k) * math.log((1 - q0) / 0.75) > 0]
 assert kk == list(range(0, max(kk) + 1))
-show(max(kk), 0, 'largest count for which p0 has the higher likelihood')
+show(max(kk), 0, 'largest count for which p0 has the higher likelihood', near='exactly when the count is', window=5)
 
 # the general inequality E_0[ln f(X; theta)] <= E_0[ln f(X; theta_0)], on a countable and on a continuous model
 for lam0 in (0.61, 122.67):                                  # Poisson: the gap is lam0 ln(lam/lam0) - (lam - lam0)
@@ -275,14 +277,15 @@ for v in (0.5, 0.75):
     dlt = 122 * math.log(v / 0.61) - 200 * (v - 0.61)
     assert abs(dlt - (le.poisson_loglik(v, hk) - le.poisson_loglik(0.61, hk))) < 1e-9
     print(f'  P1: lambda = {v}: log difference {show(dlt, 3)}, relative likelihood {show(math.exp(dlt), 4)}')
-show(122 * math.log(0.5 / 0.61), 3), show(200 * (0.61 - 0.5), 1), show(122 * math.log(0.75 / 0.61), 3), show(200 * (0.75 - 0.61), 1)
+show(122 * math.log(0.5 / 0.61), 3), show(200 * (0.61 - 0.5), 1, near='-200(0.5 - 0.61) =', window=5), show(122 * math.log(0.75 / 0.61), 3)
+show(200 * (0.75 - 0.61), 1, near='-200(0.75 - 0.61) =', window=5)
 f = lambda v: 122 * math.log(v / 0.61) - 200 * (v - 0.61) + math.log(8)  # noqa: E731
 print(f'  P1: 1/8 interval ({show(so.brentq(f, 0.3, 0.61), 3)}, {show(so.brentq(f, 0.61, 1.0), 3)})')
 # 2: two samples combined: 10 of 40 and a second sample of 60 with 13
 x2, n2 = 13, 60
 # (the second sample is posed, not drawn)
 comb_hat = Fr(x + x2, n + n2)
-show(comb_hat, 2, 'combined estimate')
+show(comb_hat, 2, 'combined estimate', near='23/100 =', window=5)
 for p in (0.20, 0.25, 0.30):
     one = dl(p)
     two = x2 * math.log(p / (x2 / n2)) + (n2 - x2) * math.log((1 - p) / (1 - x2 / n2))
@@ -313,7 +316,7 @@ for th in (2.0, 2.4, 3.0, 4.0):
     val = 0.0 if th < max(u) else th ** -3
     print(f'  P4: theta = {th}: L = {show(val, 4)}')
 show((2.4 / 3.0) ** 3, 3, 'P4: relative likelihood of theta = 3')
-show(2.4 * 8 ** (1 / 3), 1, 'P4: upper end of the 1/8 interval')
+show(2.4 * 8 ** (1 / 3), 1, 'P4: upper end of the 1/8 interval', near='so the 1/8 interval is $[2.4,', window=10)
 
 (le.HERE / 'data').mkdir(exist_ok=True)
 (le.HERE / 'data' / 'likelihood-function.json').write_text(json.dumps(out))

@@ -23,8 +23,9 @@ Checker
     page = Page('likelihood-function')
     s = page.show(value, 4)          # formats, prints nothing, records that the page must contain s
     page.done()                      # asserts every recorded string is on the page
-A Fraction is rounded half-up exactly; a float is formatted with the given number of decimals.
-If the page does not exist yet the strings are only collected (drafting).
+Matching follows pagecheck.py: whole tokens only, a missing page is an error, half-up rounding
+(Fractions exactly, floats from their exact binary value), near= / section= anchors, and every value of
+three characters or fewer must be anchored.
 """
 import json
 import math
@@ -156,26 +157,44 @@ def sci(value, digits=3):
 
 
 class Page:
-    def __init__(self, slug):
-        self.slug = slug
-        p = ROOT / 'app' / 'content' / 'library' / f'{slug}.md'
-        self.text = p.read_text(encoding='utf-8').replace('{,}', ',') if p.exists() else None   # TeX thousands
-        self.want = []
+    """The unit's page checker, with the matching rules of pagecheck.py (same folder): a value must stand
+    on the page as a whole token (not inside a longer number), a missing article is an error, floats are
+    rounded half up from their exact binary value and Fractions exactly, and a value may be tied to a
+    phrase (near=, within `window` characters) or to a section (section=). A value of three characters or
+    fewer MUST be anchored with near= or section=: it would otherwise be found somewhere on any long page.
 
-    def show(self, value, places=4, label=''):
-        s = value if isinstance(value, str) else fmt(value, places)
-        self.want.append((s, label))
+        P = Page('likelihood-function')
+        s = P.show(value, 4)                       # formats; the page must contain the string
+        s = P.show(18, 0, near='650 or more')      # a short value, tied to a phrase
+        P.done()                                   # AssertionError unless every value was found
+    """
+
+    def __init__(self, slug):
+        import pagecheck
+        self._pc = pagecheck
+        self.slug = slug
+        self.page = pagecheck.Page(slug)           # FileNotFoundError if the article is missing
+        self.text = self.page.body
+        self.count = 0
+        self.missing = []
+
+    def show(self, value, places=4, label='', near=None, section=None, window=120):
+        s = value if isinstance(value, str) else self._pc.fmt(value, places)
+        self.count += 1
+        if len(s) <= 3 and near is None and section is None:
+            why = 'a value of three characters or fewer must be anchored with near= or section='
+        else:
+            why = self.page.found(s, near, section, window)
+        if why:
+            self.missing.append((s, label, why))
+        s = s.replace(self._pc.MINUS, '-')         # scripts print and compare with the ASCII minus
         if label:
             print(f'  {label}: {s}')
         return s
 
     def done(self):
-        if self.text is None:
-            print(f'[{self.slug}] page not written yet: {len(self.want)} values collected, none checked')
-            return
-        missing = [(s, lab) for s, lab in self.want if s not in self.text]
-        assert not missing, f'values computed here but not shown on the page: {missing}'
-        print(f'[{self.slug}] all {len(self.want)} checked values appear on the page')
+        assert not self.missing, f'values computed here but not shown on the page as required: {self.missing}'
+        print(f'[{self.slug}] all {self.count} checked values appear on the page')
 
 
 def median_iqr(values):
