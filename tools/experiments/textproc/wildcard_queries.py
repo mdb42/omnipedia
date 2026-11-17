@@ -374,7 +374,7 @@ def part_b():
     perm_full = rot_chars + 4 * n_rot              # each rotation as a string plus a pointer to its term
     perm_pairs = 5 * n_rot                         # (4-byte termID, 1-byte offset), compared through the term
     kg = {k: 4 * posts + (k + 4) * grams for k, (grams, posts) in sizes.items()}   # postings + key and pointer
-    dict_string = 525049                           # the dictionary-as-a-string layout of /wiki/index-compression
+    dict_string = 525049                           # the dictionary-as-a-string layout of /wiki/dictionary-compression
     print(f'bytes: permuterm with full rotations {perm_full}; as (termID, offset) pairs {perm_pairs}; '
           f'bigram index {kg[2]}; trigram index {kg[3]}; dictionary as a string {dict_string}')
     assert (perm_full, perm_pairs, kg[2], kg[3]) == (3012009, 1165895, 928626, 878737)

@@ -313,7 +313,7 @@ The union of the three intersections is 2, 4, the same answer the single index o
 
 Building an index is sorting under a memory limit, and the disk rewards only long sequential reads and writes. BSBI sorts one block of pairs at a time and merges, for $\Theta(T \log T)$ comparisons, and keeps a global term map that grows with the collection. SPIMI gives each block its own dictionary and never sorts pairs, at the cost of writing a term once per block, 2.77 times over on Reuters-21578. MapReduce spreads parsing and inverting across machines. For a changing collection, logarithmic merging writes each posting at most $\lfloor \log_2 (T/n) \rfloor + 1$ times. It cut the merge traffic on Reuters from 26.4 million postings to 4.5 million, at the price of more indexes per query.
 
-Every one of these algorithms moves postings to and from disk, so their cost is set by how many bytes a posting takes. On Reuters-21578 that is 2.9 megabytes as plain 4-byte integers. The next article, [[index-compression|Index Compression]], shows how small the postings and the dictionary can be made without losing anything, and that the smaller index is usually the faster one to search.
+Every one of these algorithms moves postings to and from disk, so their cost is set by how many bytes a posting takes. On Reuters-21578 that is 2.9 megabytes as plain 4-byte integers. The next two articles show how small the index can be made without losing anything: [[dictionary-compression|Dictionary Compression]] for the dictionary, and [[index-compression|Index Compression]] for the postings, where the smaller index is usually also the faster one to search.
 
 ## References
 

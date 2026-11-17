@@ -1,5 +1,5 @@
 """Worked examples for /wiki/index-compression: real postings lists from Reuters-21578 encoded
-bit by bit, and the front-coded dictionary block.
+bit by bit. The front-coded dictionary block is in dictionary_compression.py.
 
 Run:  NLTK_DATA_DIR=<dir with corpora/reuters> python compression_examples.py
 """
@@ -52,17 +52,6 @@ for g in (1, 2, 3, 4, 7, 8, 1467, 6284, 10788, 10 ** 6):
     print(f"G={g}: gamma {gamma_bits(g)} bits, delta {delta_bits(g)} bits, binary {g.bit_length()} bits")
 L = 1467 .bit_length()
 print(f"delta(1467): length {L} -> gamma({L}) = {gamma_encode_number(L)}, offset {bin(1467)[3:]}")
-
-# front coding of the real block computer..computerized, in the article's notation
-blk = ["computer", "computerised", "computerization", "computerized"]
-p = "computer"
-s = f"{len(blk[0])}{p}*{blk[0][len(p):]}" + "".join(f"{len(t) - len(p)}◊{t[len(p):]}" for t in blk[1:])
-plain = "".join(f"{len(t)}{t}" for t in blk)
-print(f"\nblocked: {plain} ({sum(1 + len(t) for t in blk)} bytes: one length byte per term)")
-print(f"front coded: {s}")
-print("bytes (layout of reuters_compression.front_coded): prefix-length 1 + first term (1 + 8) + "
-      f"{' + '.join(f'(1 + {len(t) - len(p)})' for t in blk[1:])} = "
-      f"{1 + 1 + 8 + sum(1 + len(t) - len(p) for t in blk[1:])}")
 
 print('\n== Reference pass (Nov 2026)')
 import math  # noqa: E402
@@ -276,12 +265,7 @@ assert round(S_, 1) == 74.8 and round(2 * 800_000 * 15 * S_ / 1e9, 2) == 1.80
 assert round(T_ / n, 2) == 1.83 and round(Ed - H, 2) == 0.90
 
 print('\n== Worked problems')
-# 1. Exercise 5.2 of the course text: blocked storage with k = 8 and k = 16 on RCV1 (400,000 terms)
-base = 400_000 * 19                        # dictionary as a string, bytes
-for k, saved, total in ((4, 5, 7.1), (8, 13, 6.95), (16, 29, 6.875)):
-    assert 3 * (k - 1) - k == saved == 2 * k - 3
-    assert (base - 400_000 // k * saved) / 1e6 == total
-# 2. Exercise 5.5: VB and gamma codes for the list 777, 17743, 294068, 31251336
+# 1. Exercise 5.5: VB and gamma codes for the list 777, 17743, 294068, 31251336
 ex = [777, 17743, 294068, 31251336]
 g54 = gaps(ex)
 assert g54 == [777, 16966, 276325, 30957268]
@@ -304,45 +288,21 @@ padded = bytestr + "0" * (17 * 8 - len(bytestr))
 blocks = [padded[i:i + 8] for i in range(0, len(padded), 8)]
 assert blocks[-1] == "01010000" and blocks[0] == "11111111" and len(blocks) == 17
 assert vb_decode(vb_encode(g54)) == g54 and gamma_decode("".join(gm54)) == g54
-# 3. Exercise 5.6: the list 4, 10, 11, 12, 15, 62, 63, 265, 268, 270, 400
+# 2. Exercise 5.6: the list 4, 10, 11, 12, 15, 62, 63, 265, 268, 270, 400
 p55 = [4, 10, 11, 12, 15, 62, 63, 265, 268, 270, 400]
 g55 = gaps(p55)
 assert g55 == [4, 6, 1, 1, 3, 47, 1, 202, 3, 2, 130]
 assert (vb_bytes(127), vb_bytes(128), vb_bytes(16383), vb_bytes(16384)) == (1, 2, 2, 3)
 assert [vb_bytes(g) for g in g55] == [1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2] and sum(vb_bytes(g) for g in g55) == 13
 assert sum(gamma_bits(g) for g in g55) == 63 and [gamma_bits(g) for g in g55] == [5, 5, 1, 1, 3, 11, 1, 15, 3, 3, 15]
-# 4. Exercise 5.8: decode a gamma-coded gap sequence
+# 3. Exercise 5.8: decode a gamma-coded gap sequence
 s57 = "1110001110101011111101101111011"
 d57 = gamma_decode(s57)
 print("Ex 5.8:", d57, ungaps(d57))
 assert d57 == [9, 6, 3, 59, 7] and ungaps(d57) == [9, 15, 18, 77, 84]
 assert [gamma_encode_number(g) for g in d57] == ["1110001", "11010", "101", "11111011011", "11011"]
-# 5. decoding a front-coded block and palladium's delta stream
-def front_decode(s):
-    n = int(s[0])
-    first, rest = s[1:].split("*", 1)[0], s.split("*", 1)[1]
-    head, _, tail = rest.partition("◊")
-    # head = remaining characters of the first term followed by the next count
-    extra = n - len(first)
-    out = [first + head[:extra]]
-    count, body = head[extra:], tail
-    while True:
-        k = int(count)
-        out.append(first + body[:k])
-        nxt = body[k:]
-        if not nxt:
-            return out
-        count, _, body = nxt.partition("◊")
-
-
-assert front_decode("8automat*a1◊e2◊ic3◊ion") == ["automata", "automate", "automatic", "automation"]
-assert front_decode("8computer*4◊ised7◊ization4◊ized") == blk
+# 4. decoding palladium's delta stream
 assert ungaps(delta_decode("".join(dcodes))) == [1467, 1521, 1792, 1795, 8079]
-# the textbook's example block: 40 characters as printed (39 bytes with one-byte lengths), 22 front coded
-auto = ["automata", "automate", "automatic", "automation"]
-assert len("".join(f"{len(t)}{t}" for t in auto)) == 40 and sum(1 + len(t) for t in auto) == 39
-assert len("8automat*a1◊e2◊ic3◊ion") == 22                     # characters as printed
-assert 1 + (1 + 8) + sum(1 + len(t) - 7 for t in auto[1:]) == 19     # bytes in the layout of front_coded()
 
 
 # Golomb codes with any parameter b: quotient in unary, remainder in truncated binary

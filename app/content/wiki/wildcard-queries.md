@@ -219,7 +219,7 @@ The byte counts follow a simple model, not a real file format: one byte per char
 - A rotation stored as a pair costs a 4-byte term number and a 1-byte offset, and a comparison must then read the term.
 - A k-gram index costs 4 bytes per posting, plus $k$ characters and a pointer for each distinct k-gram.
 
-The last column divides by 525,049 bytes, the size of the dictionary laid out as one string with pointers, the layout derived in [[index-compression|Index Compression]].
+The last column divides by 525,049 bytes, the size of the dictionary laid out as one string with pointers, the layout derived in [[dictionary-compression|Dictionary Compression]].
 
 Two things stand out. First, the permuterm index and the bigram index hold almost the same number of entries, 233,179 against 231,108. A term of $n$ letters has $n + 1$ rotations and also $n + 1$ bigrams, fewer when a bigram repeats within the term. The indexes differ in what an entry is: a string key in a sorted structure, or an integer in a postings list. Second, the bigram index needs only 699 keys, of the $27^2 = 729$ pairs of the 26 letters and `$`, and the trigram index 9,059 of 19,683. The longest postings lists are those of `s$`, with 4,854 terms, and `ed$`, with 2,043. Under this model the permuterm index with full rotations is 3.2 times the size of the bigram index, and with pairs 1.26 times.
 

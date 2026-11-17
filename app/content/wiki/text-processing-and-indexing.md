@@ -42,7 +42,8 @@ The [[search-engine-architecture|architecture article]] showed this pipeline on 
 
 - [[inverted-index|The inverted index]]: establishes the structure that answers a query without reading the text again. From the term-document incidence matrix to dictionaries and postings lists. An index built by sorting on the Arctic sentences, dictionary lookup by binary search, and what each posting can store.
 - [[index-construction|Index construction]]: establishes how to sort far more (term, document) pairs than fit in memory. Blocked sort-based and single-pass in-memory indexing, each traced on the Arctic sentences and measured on Reuters. Distributed indexing with MapReduce, and keeping an index current, with the merge costs simulated.
-- [[index-compression|Index compression]]: establishes how small an index can be made without losing anything. Dictionary compression, gaps, and variable byte, Elias gamma and delta codes worked bit by bit on two Reuters postings lists, with Golomb and Rice codes. Every code measured on the whole collection, and why compression makes search faster as well as smaller.
+- [[dictionary-compression|Dictionary compression]]: establishes how small the dictionary can be made while it stays searchable in memory. Fixed-width entries, the dictionary as a string, blocked storage and front coding, each sized for RCV1 and for the Reuters vocabulary.
+- [[index-compression|Index compression]]: establishes how small the postings can be made without losing anything. Gaps, and variable byte, Elias gamma and delta codes worked bit by bit on two Reuters postings lists, with Golomb and Rice codes. Every code measured on the whole collection, and why compression makes search faster as well as smaller.
 
 ### Building one
 

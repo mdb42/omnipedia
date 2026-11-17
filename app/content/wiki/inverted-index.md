@@ -125,7 +125,7 @@ With the index built, how is a query term found in it? The dictionary is consult
 - A **hash table** maps each term directly to its entry, giving lookup in constant expected time. It cannot find terms by prefix, since similar terms hash to unrelated positions. It must also be rebuilt or resized as the vocabulary grows.
 - A **search tree**, usually a B-tree in disk-based systems, keeps terms in sorted order. Lookup takes logarithmic time. The tree supports prefix and range queries, such as all terms beginning with *auto*, which [[spelling-correction|spelling correction]] and wildcard queries need. [[wildcard-queries|Wildcard Queries]] treats dictionary structures and pattern lookup in full.
 
-Large systems often use a sorted array of terms, searched by binary search and stored compactly, as described in [[index-compression|index compression]]. In the example, the sixteen terms sorted are *arctic*, *climat*, *declin*, *europ*, *field*, *food*, *guid*, *ic*, *model*, *predict*, *sea*, *seabird*, *threaten*, *warm*, *warmer*, *winter*, at positions 0 to 15. Looking up the student's `warm`:
+Large systems often use a sorted array of terms, searched by binary search and stored compactly, as described in [[dictionary-compression|dictionary compression]]. In the example, the sixteen terms sorted are *arctic*, *climat*, *declin*, *europ*, *field*, *food*, *guid*, *ic*, *model*, *predict*, *sea*, *seabird*, *threaten*, *warm*, *warmer*, *winter*, at positions 0 to 15. Looking up the student's `warm`:
 
 | Step | Range searched | Middle position | Term there | Comparison |
 |---|---|---|---|---|

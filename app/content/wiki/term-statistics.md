@@ -220,7 +220,7 @@ In real text, rare words cluster. A story about a company names it several times
 
 The important property of Heaps' law is that $b < 1$ but $b > 0$. Vocabulary grows more slowly than the collection, roughly with its square root, but under the law it never stops growing. Doubling a collection's size increases its vocabulary by a factor of about $2^{0.5} \approx 1.4$. New names, products, technical terms, and misspellings keep appearing however much text has already been seen. This has practical consequences:
 
-- **Dictionary size.** The dictionary of a large collection does not level off at the size of a natural-language vocabulary. With the RCV1 parameters the law gives about 487,000 terms at 179 million tokens and several million at a hundred times that, and the dictionary must be designed to hold them. That is one motivation for [[index-compression|dictionary compression]].
+- **Dictionary size.** The dictionary of a large collection does not level off at the size of a natural-language vocabulary. With the RCV1 parameters the law gives about 487,000 terms at 179 million tokens and several million at a hundred times that, and the dictionary must be designed to hold them. That is one motivation for [[dictionary-compression|dictionary compression]].
 - **Dynamic indexes.** A system that adds documents over time will keep encountering terms it has never seen, so an indexer cannot fix its vocabulary in advance. The [[index-construction|index construction]] algorithms are designed with this in mind.
 - **Out-of-vocabulary queries.** A query term absent from the dictionary is common, not exceptional. Systems respond with [[spelling-correction|spelling correction]], or, in neural models, with [[tokenization|subword tokenization]].
 

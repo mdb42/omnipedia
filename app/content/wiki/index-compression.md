@@ -1,77 +1,23 @@
 ---
 title: Index Compression
-summary: Making the inverted index small and fast. Why compression speeds up search, compressing the dictionary as a string with blocking and front coding, storing postings as gaps, variable byte and Elias gamma codes with worked examples, and modern word-aligned and SIMD codecs.
+summary: Making the postings of an inverted index small and fast. Why compression speeds up search, storing postings as gaps, variable byte and Elias gamma codes worked bit by bit, how far a gamma code is from optimal, the index size predicted from Zipf's law, delta, Golomb and Rice codes, every code measured on Reuters-21578, and modern word-aligned and SIMD codecs.
 tags: information retrieval, indexing, compression, algorithms
 topic: text-processing-and-indexing
 ---
 
 [[index-construction|Index construction]] moved every posting of Reuters-21578 to disk and back, and on Reuters there are 725,793 of them. Stored as 32-bit integers, they take 2.9 megabytes. The postings of the Reuters RCV1 collection contain about 100 million document identifiers, which occupy 400 megabytes. Every merge, every query, and every byte of memory spent on the index pays for that size. How much smaller can an index be made without losing anything, and does making it smaller cost search speed?
 
-The answers are encouraging. Encoded with the two simple codes described in this article, RCV1's postings occupy about 116 megabytes with variable byte codes and about 101 megabytes with Elias gamma codes, roughly a quarter of the original size (Manning, Raghavan, and Schütze, 2008, §5.3). The dictionary can be reduced from 11.2 megabytes to about 5.9. None of this loses any information.
+The answers are encouraging. Encoded with the two simple codes described in this article, RCV1's postings occupy about 116 megabytes with variable byte codes and about 101 megabytes with Elias gamma codes, roughly a quarter of the original size (Manning, Raghavan, and Schütze, 2008, §5.3). The dictionary can be reduced from 11.2 megabytes to about 5.9, as [[dictionary-compression|Dictionary Compression]] shows. None of this loses any information.
 
 Compression matters for speed as well as space. A compressed index lets more of the postings stay in memory, and the parts that must be read from disk transfer faster. Decompressing simple codes is quick, so reading compressed postings and decoding them is usually faster than reading uncompressed postings.
 
-Here is the route, following Manning, Raghavan, and Schütze (2008, ch. 5). First we separate lossless compression from the lossy kind text processing already applied. Then we shrink the dictionary, step by step, on RCV1 and on the Reuters-21578 vocabulary. Next we turn to the postings: storing gaps instead of docIDs, then two codes for the gaps, variable byte and Elias gamma, each worked bit by bit on two real Reuters lists. We prove how far a gamma code can be from the best possible code, derive the textbook's estimate of the compressed index size from Zipf's law, and work delta and Rice codes on the same lists. We measure every code on the whole collection. Finally we ask what decoding costs, look at the codes current systems use, and see how renumbering documents makes gaps smaller.
+Here is the route, following Manning, Raghavan, and Schütze (2008, ch. 5). First we separate lossless compression from the lossy kind text processing already applied. The dictionary was shrunk in the previous article, so we turn to the postings: storing gaps instead of docIDs, then two codes for the gaps, variable byte and Elias gamma, each worked bit by bit on two real Reuters lists. We prove how far a gamma code can be from the best possible code, derive the textbook's estimate of the compressed index size from Zipf's law, and work delta and Rice codes on the same lists. We measure every code on the whole collection. Finally we ask what decoding costs, look at the codes current systems use, and see how renumbering documents makes gaps smaller.
 
 ## Lossless and lossy
 
 The compression in this article is **lossless**: the original index can be reconstructed exactly. Several earlier steps in text processing are, in effect, **lossy** compression. [[stop-words|Stop-word removal]], [[token-normalization|case folding]], and [[stemming-and-lemmatization|stemming]] each discard distinctions to make the index smaller, and the discarded information cannot be recovered. **Static index pruning** goes further, removing postings that are unlikely to affect the top results of any query (Carmel et al., 2001). Lossy methods change what the index can answer, while lossless methods only change how it is stored.
 
-## Compressing the dictionary
-
-We start with the smaller structure. The dictionary is small compared with the postings, but it should stay in memory, since every query consults it. The RCV1 dictionary has about 400,000 terms. Four layouts shrink it in turn.
-
-**Fixed-width entries.** The simplest layout is an array of fixed-size entries. Each has 20 bytes for the term, 4 bytes for its document frequency, and 4 bytes for a pointer to its postings list. At 28 bytes per entry, the dictionary needs $400{,}000 \times 28 = 11.2$ megabytes. Most of that is wasted. The average English term is about 8 characters long, while the 20-byte field must fit the longest terms, and still cannot fit some.
-
-**Dictionary as a string.** Store all the terms, sorted, in one long string, and give each array entry a pointer into that string instead of the term itself. A pointer to one of about 3.2 million character positions needs 3 bytes. Each entry now needs:
-
-- 4 bytes for frequency;
-- 4 for the postings pointer;
-- 3 for the term pointer;
-- an average of 8 characters in the string.
-
-That is a total of 19 bytes, or $400{,}000 \times 19 = 7.6$ megabytes.
-
-**Blocking.** Group the terms into blocks of $k$ and keep a string pointer only for the first term of each block. Each term's length is then stored as a single byte before it in the string. With $k = 4$, each block saves three 3-byte pointers (9 bytes) and adds four 1-byte lengths (4 bytes), a net saving of 5 bytes per four terms. That removes $400{,}000 / 4 \times 5 = 500{,}000$ bytes, bringing the dictionary to 7.1 megabytes. The cost is lookup speed. Binary search finds the right block, and then the terms within the block are scanned in sequence.
-
-**Front coding.** Sorted terms share prefixes with their neighbors, so within a block the shared prefix can be written once. With blocking alone, the four terms *automata*, *automate*, *automatic*, and *automation* are stored as
-
-```text
-8automata8automate9automatic10automation
-```
-
-which is 40 characters as printed, and 39 bytes as stored, since each length is one byte. With front coding, the common prefix *automat* is written once, followed by each term's remaining characters:
-
-```text
-8automat*a1◊e2◊ic3◊ion
-```
-
-Here `8automat*a` gives the first term, of length 8, with `*` marking the end of the shared prefix *automat*. Each later term is then given by the number of extra characters, a `◊`, and those characters: `1◊e` is *automate*, `2◊ic` is *automatic*, and `3◊ion` is *automation*. In this notation the block shrinks from 40 printed characters to 22. Counted in bytes, with one byte for each length and for the length of the shared prefix as in the next section, it shrinks from 39 bytes to 19. Front coding brings the RCV1 dictionary to about 5.9 megabytes (Manning, Raghavan, and Schütze, 2008, §5.2).
-
-### The same steps on a real dictionary
-
-Do these savings hold on a dictionary we can inspect? They do. Reuters-21578 (Lewis, 1997) has 29,187 distinct terms when its text is lowercased and split into runs of letters, as in the [[term-statistics|term statistics]] article. Their average length is 6.99 characters, and together they take 203,992 characters. A pointer into a string of that length needs $\lceil \log_2 203{,}992 \rceil = 18$ bits, so 3 bytes, as for RCV1. Each layout's size is the sum of its parts:
-
-| Layout | Bytes per term (or block) | Total |
-|---|---|---|
-| Fixed width | 20 + 4 + 4 = 28 | 817.2 kB |
-| Dictionary as a string | 4 + 4 + 3 + 6.99 = 17.99 | 525.0 kB |
-| Blocking, $k = 4$ | 4 + 4 + 1 length byte + 6.99, plus 3 per block | 488.6 kB |
-| Blocking and front coding, $k = 4$ | as above, minus each block's repeated prefixes | 422.5 kB |
-
-(Kilobytes are thousands of bytes, rounded to one decimal.) The fixed-width layout fails in the other direction too: four of the terms are longer than 20 characters and would not fit.
-
-The front-coded size counts three things for each block. There is one byte for the length of the shared prefix, then the first term in full with its length byte, and then each later term as a length byte plus the characters after the shared prefix. A real block shows where the savings come from. The four consecutive terms *computer*, *computerised*, *computerization*, and *computerized* share the prefix *computer*. Blocked, they take $9 + 13 + 16 + 13 = 51$ bytes. Front coded, in the textbook's notation,
-
-```text
-8computer*4◊ised7◊ization4◊ized
-```
-
-they take 28 bytes: 1 for the prefix length, 9 for the first term, and $5 + 8 + 5$ for the other three.
-
-**Example (decoding a front-coded block).** The block `8computer*4◊ised7◊ization4◊ized` decodes to *computer*, *computerised*, *computerization*, *computerized*. The leading 8 says the first term has eight characters, and the `*` after *computer* says all eight belong to the shared prefix. `4◊ised` then says: four more characters, *ised*, appended to the prefix, giving *computerised*. `7◊ization` gives *computerization* and `4◊ized` gives *computerized*. In the textbook's block, `8automat*a1◊e2◊ic3◊ion`, the `*` comes one character before the end of the first term: the prefix is *automat* and the first term is *automata*. A lookup that lands in this block must rebuild each term in turn until it finds the one it wants, which is the scan that blocking already required.
-
-Larger blocks save more pointer bytes but make lookups scan further. On this dictionary, blocks of 8 bring the front-coded size to 412.1 kB. Blocks of 16 give 412.3 kB, slightly larger, because the common prefix of sixteen consecutive terms is usually shorter than that of four.
+The smaller structure of the index, the dictionary, is compressed by changing its layout: the terms are stored as one string, in blocks, with shared prefixes written once. That takes the RCV1 dictionary from 11.2 megabytes to about 5.9, and the 29,187 terms of Reuters-21578 from 817.2 kilobytes to 422.5. [[dictionary-compression|Dictionary Compression]] works each step. The rest of this article is about the postings.
 
 ## Compressing the postings: gaps
 
@@ -89,7 +35,7 @@ Frequent terms, which have the longest lists, have the smallest gaps, often 1. R
 
 ### Two real lists
 
-Two lists from Reuters-21578 carry through the rest of this article. The stories are numbered 1 to 10,788 in order of their Reuters identifiers, which is roughly the order they were filed. *Palladium*, a rare term, occurs in five stories. *Oil* occurs in 1,038, and its first ten postings are shown:
+Two lists from Reuters-21578 (Lewis, 1997) carry through the rest of this article. The stories are numbered 1 to 10,788 in order of their Reuters identifiers, which is roughly the order they were filed. *Palladium*, a rare term, occurs in five stories. *Oil* occurs in 1,038, and its first ten postings are shown:
 
 | Term | docIDs | Gaps |
 |---|---|---|
@@ -374,32 +320,19 @@ All of this compression is lossless, and it applies unchanged to any index whose
 
 | Structure | Method | RCV1 size |
 |---|---|---|
-| Dictionary | Fixed-width entries | 11.2 MB |
-| | Dictionary as a string | 7.6 MB |
-| | String with blocking, $k = 4$ | 7.1 MB |
-| | Blocking and front coding | 5.9 MB |
 | Postings (docIDs) | 32-bit integers | 400 MB |
 | | Variable byte codes on gaps | 116 MB |
 | | Elias gamma codes on gaps | 101 MB |
 
-The first three dictionary sizes and the uncompressed postings size are computed in this article. The front-coding and compressed postings sizes are those reported by Manning, Raghavan, and Schütze (2008, §§5.2–5.3).
+The uncompressed postings size is computed in this article. The compressed postings sizes are those reported by Manning, Raghavan, and Schütze (2008, §5.3). The dictionary's rows of this table, 11.2 megabytes down to 5.9, are in [[dictionary-compression|Dictionary Compression]].
 
 Compression is what makes many other design decisions affordable. It is one reason web engines can keep [[stop-words|stop words]] in the index, since their long lists of small gaps compress to very little. It also lets a large share of a production index be served from memory, as described in [[search-at-scale|search at scale]].
 
 ## Worked problems
 
-The first four problems are exercises from chapter 5 of the course text (Manning, Raghavan, and Schütze, 2008), restated here with their data and solved in our own words. The fifth is posed on this article's *palladium* list. The script `tools/experiments/indexing/compression_examples.py` checks every code and total.
+The first three problems are exercises from chapter 5 of the course text (Manning, Raghavan, and Schütze, 2008), restated here with their data and solved in our own words. The fourth is posed on this article's *palladium* list. The exercise on dictionary block sizes is worked in [[dictionary-compression|Dictionary Compression]]. The script `tools/experiments/indexing/compression_examples.py` checks every code and total.
 
-**Problem 1 (Exercise 5.2 of the course text).** Estimate the size of the RCV1 dictionary with blocked storage for blocks of $k = 8$ and $k = 16$ terms.
-
-*Solution.* The sizes are 6.95 and 6.875 megabytes. Start from the dictionary as a string, 7.6 megabytes for 400,000 terms. A block of $k$ terms keeps one 3-byte string pointer instead of $k$, saving $3(k-1)$ bytes, and adds one length byte for each of its $k$ terms. The net saving per block is $3(k - 1) - k = 2k - 3$ bytes.
-
-- For $k = 8$ the saving is 13 bytes per block, and there are $400{,}000/8 = 50{,}000$ blocks: $50{,}000 \times 13 = 650{,}000$ bytes. The dictionary takes $7.6 - 0.65 = 6.95$ megabytes.
-- For $k = 16$ the saving is 29 bytes per block over $25{,}000$ blocks: $725{,}000$ bytes, leaving $7.6 - 0.725 = 6.875$ megabytes.
-
-The same formula gives the article's $k = 4$: 5 bytes over 100,000 blocks, 7.1 megabytes. Each doubling of $k$ saves less than the one before, 0.15 and then 0.075 megabytes, while the scan inside a block doubles. The saving per term, $(2k-3)/k$, can never reach 2 bytes.
-
-**Problem 2 (Exercise 5.5).** Compute the variable byte and gamma codes for the postings list 777, 17743, 294068, 31251336, using gaps where possible, and write the binary codes in 8-bit blocks.
+**Problem 1 (Exercise 5.5 of the course text).** Compute the variable byte and gamma codes for the postings list 777, 17743, 294068, 31251336, using gaps where possible, and write the binary codes in 8-bit blocks.
 
 *Solution.* The first entry has no predecessor and is encoded as it stands. The other three become gaps: $17743 - 777 = 16966$, $294068 - 17743 = 276325$, and $31251336 - 294068 = 30957268$. The variable byte codes take 12 bytes:
 
@@ -429,11 +362,11 @@ The four codes take $19 + 29 + 37 + 49 = 134$ bits. Written one after another in
 
 With gaps this large the gamma code is the longer one, 134 bits against 96, as the table of ranges above predicts for gaps of 256 and more.
 
-**Problem 3 (Exercise 5.6).** The postings list 4, 10, 11, 12, 15, 62, 63, 265, 268, 270, 400 has the gaps 4, 6, 1, 1, 3, 47, 1, 202, 3, 2, 130. With variable byte encoding, find the largest gap that fits in one byte, the largest that fits in two, and the number of bytes the list needs.
+**Problem 2 (Exercise 5.6).** The postings list 4, 10, 11, 12, 15, 62, 63, 265, 268, 270, 400 has the gaps 4, 6, 1, 1, 3, 47, 1, 202, 3, 2, 130. With variable byte encoding, find the largest gap that fits in one byte, the largest that fits in two, and the number of bytes the list needs.
 
 *Solution.* The answers are 127, 16,383, and 13 bytes. One byte carries 7 data bits, so the largest one-byte gap is $2^7 - 1 = 127$. Two bytes carry 14, so the largest two-byte gap is $2^{14} - 1 = 16{,}383$. Of the eleven gaps, 202 and 130 exceed 127 and take two bytes each. The other nine take one byte each. The total is $9 + 2 \times 2 = 13$ bytes, 104 bits. For comparison, the gamma codes of the same gaps take $5 + 5 + 1 + 1 + 3 + 11 + 1 + 15 + 3 + 3 + 15 = 63$ bits, since most of these gaps are below 16.
 
-**Problem 4 (Exercise 5.8).** Reconstruct the gaps and then the postings from the gamma-coded sequence `1110001110101011111101101111011`.
+**Problem 3 (Exercise 5.8).** Reconstruct the gaps and then the postings from the gamma-coded sequence `1110001110101011111101101111011`.
 
 *Solution.* The gaps are 9, 6, 3, 59, 7 and the postings are 9, 15, 18, 77, 84. Decode one code at a time: count 1s up to the first 0, read that many offset bits, and restore the leading 1.
 
@@ -447,7 +380,7 @@ With gaps this large the gamma code is the longer one, 134 bits against 96, as t
 
 The five codes use $7 + 5 + 3 + 11 + 5 = 31$ bits, the whole sequence. Adding up the gaps gives the postings: 9, $9 + 6 = 15$, $15 + 3 = 18$, $18 + 59 = 77$, $77 + 7 = 84$.
 
-**Problem 5.** Decode the delta-coded stream of *palladium*, `11100110110111011` `1101010110` `111000100001111` `1001` `1110101100010001100` (written here with spaces between the codes, which the stored stream does not have), and recover the docIDs.
+**Problem 4.** Decode the delta-coded stream of *palladium*, `11100110110111011` `1101010110` `111000100001111` `1001` `1110101100010001100` (written here with spaces between the codes, which the stored stream does not have), and recover the docIDs.
 
 *Solution.* The docIDs are 1467, 1521, 1792, 1795, 8079. Each delta code starts with a gamma code that gives the number of binary digits of the gap.
 
@@ -461,7 +394,7 @@ The decoder knew where each code ended without the spaces: the gamma code is pre
 
 ## What we have learned
 
-An index can shrink to about a quarter of its size, or less, without losing anything. The dictionary shrinks by storing terms as one string, in blocks, with shared prefixes written once: 817.2 kB to 422.5 kB on the Reuters vocabulary. The postings shrink because sorted lists become gaps, and gaps are mostly small. Variable byte spends whole bytes and decodes fast. Gamma spends bits, loses on rare terms like *palladium*, and wins overall because frequent terms like *oil* hold most of the postings. Its expected length is at most $2H + 1$ bits for any distribution of gaps with entropy $H$ in which smaller gaps are at least as probable as larger ones. On Reuters-21578, variable byte on gaps took the postings from 2.903 to 0.868 megabytes, and the delta code reached 0.733.
+An index can shrink to about a quarter of its size, or less, without losing anything. The dictionary shrinks by a change of layout, the subject of [[dictionary-compression|Dictionary Compression]]. The postings shrink because sorted lists become gaps, and gaps are mostly small. Variable byte spends whole bytes and decodes fast. Gamma spends bits, loses on rare terms like *palladium*, and wins overall because frequent terms like *oil* hold most of the postings. Its expected length is at most $2H + 1$ bits for any distribution of gaps with entropy $H$ in which smaller gaps are at least as probable as larger ones. On Reuters-21578, variable byte on gaps took the postings from 2.903 to 0.868 megabytes, and the delta code reached 0.733.
 
 The index of this topic now exists, at scale and compactly. The last article of the topic, [[building-an-indexing-pipeline|Building an Indexing Pipeline]], goes back from algorithms to code. It follows the decisions that an ordinary indexer written for a course assignment makes, often without naming them, and measures each one on Reuters-21578.
 
