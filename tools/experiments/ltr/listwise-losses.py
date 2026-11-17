@@ -16,12 +16,14 @@
    overview trained ListNet, on its 30 fold assignments; ListNet read from ../cranfield/data/ltr.json and
    re-run for seed 0 with this script's code as a check.
 6. LETOR 4.0 MQ2008, predefined folds: ListNet and the two forms of ListMLE, linear, by stochastic gradient
-   descent, 30 seeds.
+   descent, 30 seeds; each loss's learning rate is the value of LR_GRID best on fold 1's validation queries with
+   seed 0.
 7. The worked problems.
 
-Every number shown on the page is asserted here and the page is checked to contain it.
+Every number shown on the page is asserted here and the page is checked to contain it as a whole token (newer
+checks also after a stated context on the same line).
 Needs ir_datasets and nltk (the repository's .venv Python 3.11). Run from this directory:
-    python listwise-losses.py            (about 15 minutes; --quick skips parts 5 and 6)
+    python listwise-losses.py            (about 5 to 8 minutes; --quick skips parts 5 and 6)
 Writes data/listwise-losses.json for tools/figures/listwise-losses.py.
 """
 import itertools
@@ -39,6 +41,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "cranfield"))
 
 import rankers as R                                         # noqa: E402
+from ltrlib import _token_pattern                           # noqa: E402
 
 PAGE = HERE.parents[2] / "app" / "content" / "library" / "listwise-losses.md"
 section = PAGE.read_text(encoding="utf-8") if PAGE.exists() else ""
@@ -48,8 +51,26 @@ QUICK = "--quick" in sys.argv
 T0 = time.time()
 
 
-def chk(value, shown):
-    """Assert that value, rounded half up as the page rounds it, is the string shown, and that the page shows it."""
+def mean(xs):
+    """Mean by math.fsum (the built-in sum differs between Python 3.11 and 3.12+)."""
+    xs = [float(v) for v in xs]
+    return math.fsum(xs) / len(xs)
+
+
+def on_page(shown, ctx=None, near=400):
+    """True if `shown` is on the page as a whole token (not part of a longer number), and, when `ctx` is given,
+    with `ctx` earlier on the same line and at most `near` characters before it."""
+    pat = _token_pattern(shown)
+    for line in section.split("\n"):
+        for m in pat.finditer(line):
+            if ctx is None or ctx in line[max(0, m.start() - near):m.start()]:
+                return True
+    return False
+
+
+def chk(value, shown, ctx=None):
+    """Assert that value, rounded half up as the page rounds it, is the string shown, and that the page shows it
+    as a whole token (after the context `ctx` on the same line, when one is given)."""
     places = len(shown.split(".")[1]) if "." in shown else 0
     txt = shown.replace("−", "-")
     got = f"{float(R.half_up(abs(value), places)) * (-1 if value < 0 else 1):,.{places}f}"
@@ -59,8 +80,8 @@ def chk(value, shown):
         print(f"      DRAFT: computed {got}, written {txt}")
         return
     assert got == txt, (got, shown)
-    if shown not in section and txt not in section:          # the page may write the minus sign inside math as -
-        missing.append(shown)
+    if section and not on_page(shown, ctx):                  # the token pattern accepts either minus sign
+        missing.append(shown if ctx is None else f"{shown} after {ctx!r}")
 
 
 def pl(perm, s):
@@ -183,9 +204,12 @@ chk(l6[0], "6.5793")
 for v, s in zip(g6[0], ("−0.0500", "−0.8333", "−0.6333", "1.4500", "−0.3833", "0.4500")):
     chk(v, s)
 n_perfect = math.factorial(3) * math.factorial(2)
-chk(n_perfect, "12")
+assert n_perfect == 12 and (not section or "Twelve orderings are consistent with those grades" in section)
 g6k, l6k = R.listmle_grad(np.zeros((1, 6)), perm6, m6, length=np.array([5]))
-assert abs(l6k[0] - l6[0]) < 1e-12                                            # the last factor is always 1
+assert abs(l6k[0] - l6[0]) < 1e-12 and np.allclose(g6k, g6)                   # the last factor is always 1
+npos6 = sum(g > 0 for g in SIX)
+assert npos6 == 5                                     # R = 5 of 6: stopping after the relevant ones changes nothing
+chk(npos6, "5", ctx="five of the six abstracts have positive gain, so $R =")
 g6r, l6r = R.listmle_grad(np.zeros((1, 6)), perm6, m6, length=np.array([3]))
 print(f"   first three positions only: loss {l6r[0]:.4f} = log 120 = {math.log(120):.4f}; gradient {g6r[0].round(4).tolist()}")
 chk(l6r[0], "4.7875")
@@ -239,11 +263,16 @@ out["consistency"] = {"p": p, "exp_soft": exp_soft, "ndcg": [ndcg_a_first, ndcg_
 if not QUICK:
     print("\n== 5. Cranfield, 30 fold assignments")
     import ltr_example as L
-    from cranexp import qrels, ap, ndcg as cran_ndcg, mean
+    from cranexp import qrels, ap, ndcg as cran_ndcg          # their means here use this script's mean (math.fsum)
     data = L.build()
     qids = L.qids
     ref = json.loads((HERE.parent / "cranfield" / "data" / "ltr.json").read_text(encoding="utf-8"))
     assert data["185"]["y"][:6].tolist() == SIX
+    # among the 100 candidates of a query the nonrelevant ones are the great majority (the restricted ListMLE drops
+    # most factors): the share of candidates with gain 0, over the queries used in training (some relevant one)
+    share0 = mean([float((data[q]["y"] == 0).mean()) for q in qids if data[q]["y"].max() > 0])
+    print(f"   share of the 100 candidates with gain 0, mean over queries with a relevant candidate: {share0:.3f}")
+    assert share0 > 0.9
 
     def evalq(q, s):
         order = sorted(range(len(s)), key=lambda i: (-s[i], i))
@@ -310,6 +339,18 @@ if not QUICK:
     assert oc["listmle-top"]["ndcg"][2] < oc["listmle"]["ndcg"][1] and oc["listmle"]["ndcg"][2] < oc["listnet"]["ndcg"][1]
     assert max(oc[k]["map"][0] for k in oc) - min(oc[k]["map"][0] for k in oc) < 0.0045
     assert max(oc[k]["ndcg"][0] for k in oc) - min(oc[k]["ndcg"][0] for k in oc) < 0.0065
+    # the same fold assignment (seed) for every loss: in how many of the 30 does one loss beat another in nDCG@10?
+    ln_runs = ref["runs"]["listnet"]
+    assert len(ln_runs) == len(runs["listmle"]) == len(runs["listmle-top"]) == 30
+    paired = {
+        ("listnet", "listmle"): sum(a[1] > b[1] for a, b in zip(ln_runs, runs["listmle"])),
+        ("listmle", "listmle-top"): sum(a[1] > b[1] for a, b in zip(runs["listmle"], runs["listmle-top"])),
+        ("listnet", "listmle-top"): sum(a[1] > b[1] for a, b in zip(ln_runs, runs["listmle-top"]))}
+    print("   fold assignments of 30 in which the first loss has the higher nDCG@10:", paired)
+    chk(paired[("listnet", "listmle")], "26", ctx="ListNet had the higher nDCG@10 than the whole-ordering likelihood in")
+    chk(paired[("listmle", "listmle-top")], "28", ctx="the whole-ordering likelihood higher than the restricted form in")
+    chk(paired[("listnet", "listmle-top")], "30", ctx="and ListNet higher than the restricted form in")
+    out["cranfield"]["paired"] = {f"{a} > {b}": v for (a, b), v in paired.items()}
     # weights on all queries, to compare the losses' solutions
     Xa, ya, ma = R.pad([(data[q]["X"], data[q]["y"]) for q in qids if data[q]["y"].max() > 0])
     for method in ("listnet", "listmle", "listmle-top"):
@@ -343,12 +384,17 @@ if not QUICK:
         return float(np.nanmean(nd))
 
     folds = [tuple(padq(part) for part in letor.fold(k)) for k in range(1, 6)]
-    LR = {"listnet": 0.3, "listmle": 0.03, "listmle-top": 0.3}
+    LR_GRID = (0.01, 0.03, 0.1, 0.3, 1.0, 3.0)      # learning rates tried, chosen below
+    LR = {}
     EPOCHS, BATCH = 40, 16
 
-    def sgd(method, seed):
-        res = []
-        for (Xt, yt, mt), (Xv, yv, mv), (Xe, ye, me) in folds:
+    def sgd(method, seed, lr=None, only=None):
+        """Mean test nDCG@10 over the folds (or the folds listed in `only`); each fold keeps the pass with the best
+        validation nDCG@10. Returns (mean test value, list of best validation values)."""
+        res, vals = [], []
+        for k, ((Xt, yt, mt), (Xv, yv, mv), (Xe, ye, me)) in enumerate(folds, 1):
+            if only is not None and k not in only:
+                continue
             rng = np.random.default_rng(seed)
             w = np.zeros(Xt.shape[2])
             perm = R.label_permutation(yt, mt, rng)
@@ -366,21 +412,35 @@ if not QUICK:
                         gs = R.listmle_grad(s, perm[b], mt[b])[0]
                     else:
                         gs = R.listmle_grad(s, perm[b], mt[b], npos[b])[0]
-                    w -= LR[method] * np.einsum("qn,qnm->m", gs, Xt[b]) / len(b)
+                    w -= (lr or LR[method]) * np.einsum("qn,qnm->m", gs, Xt[b]) / len(b)
                 v = score(R.ndcg(Xv @ w, gv, mv))
                 if v > best[0]:
                     best = (v, score(R.ndcg(Xe @ w, ge, me)))
             res.append(best[1])
-        return float(np.mean(res))
+            vals.append(best[0])
+        return mean(res), vals
 
-    out["mq2008"] = {}
+    # each loss's learning rate: the value of LR_GRID with the best validation nDCG@10 on fold 1, one seed (0);
+    # the test parts are not used
+    with np.errstate(invalid="ignore", over="ignore"):       # the largest rates can diverge for ListMLE
+        for method in ("listnet", "listmle", "listmle-top"):
+            sel = {lr: sgd(method, 0, lr=lr, only=(1,))[1][0] for lr in LR_GRID}
+            LR[method] = max(LR_GRID, key=lambda lr: sel[lr])
+            print(f"   learning rate for {method}: {LR[method]} (fold 1 validation nDCG@10: "
+                  + ", ".join(f"{lr} {v:.4f}" for lr, v in sel.items()) + ")", flush=True)
+    assert LR == {"listnet": 0.3, "listmle": 0.03, "listmle-top": 0.3}
+    chk(LR["listnet"], "0.3", ctx="so no test query played a part:")
+    chk(LR["listmle"], "0.03", ctx="0.3 for ListNet,")
+    chk(LR["listmle-top"], "0.3", ctx="0.03 for ListMLE on the whole ordering and")
+
+    out["mq2008"] = {"lr": LR}
     chk(len(groups), "784")
     chk(len(dl["y"]), "15,211")
     chk(100 * float((dl["y"] == 0).mean()), "81")
     shown_mq = {"listnet": ("0.696", "0.695", "0.698"), "listmle": ("0.689", "0.686", "0.694"),
                 "listmle-top": ("0.698", "0.696", "0.702")}
     for method in ("listnet", "listmle", "listmle-top"):
-        vals = [sgd(method, seed) for seed in range(30)]
+        vals = [sgd(method, seed)[0] for seed in range(30)]
         med = R.median_iqr(vals)
         print(f"   linear {method:12s} mean over folds, median of 30 seeds {med[0]:.4f} ({med[1]:.4f} to {med[2]:.4f})"
               f"  ({time.time() - T0:.0f} s)", flush=True)

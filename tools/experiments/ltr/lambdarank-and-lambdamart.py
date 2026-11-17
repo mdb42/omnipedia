@@ -13,14 +13,18 @@
    fold assignments (5-fold cross-validation over queries, seeds 0 to 29), next to the overview's own numbers,
    which are read from ../cranfield/data/ltr.json.
 6. LETOR 4.0 MQ2008, the five predefined folds: linear LambdaRank and the unweighted pairwise gradient by
-   stochastic gradient descent (30 seeds); LambdaMART with and without |delta nDCG| (no random element: one run);
-   scikit-learn's GradientBoostingRegressor on the labels as a pointwise comparison.
-7. The worked problems.
+   stochastic gradient descent (30 seeds), each with the learning rate of LR_GRID that is best on fold 1's
+   validation queries with seed 0 (and the pairwise ranker also with the runner-up rate, 0.03); LambdaMART with and
+   without |delta nDCG| (no random element: one run); scikit-learn's GradientBoostingRegressor on the labels as a
+   pointwise comparison.
+7. The worked problems, and the page's statements about the MQ2008 table (per-fold comparison and paired t).
 
-Every number shown on the page is asserted here and the page is checked to contain it.
+Every number shown on the page is asserted here and the page is checked to contain it as a whole token (newer
+checks also after a stated context on the same line).
 Needs ir_datasets, nltk and scikit-learn (the repository's .venv Python 3.11). Run from this directory:
-    python lambdarank-and-lambdamart.py            (about 45 minutes; --quick skips parts 5 and 6; --cached reuses their
-    saved runs from data/lambdarank-and-lambdamart.json and re-checks every number, about one minute)
+    python lambdarank-and-lambdamart.py            (about 35 minutes; --quick skips parts 5 and 6; --cached reuses their
+    saved runs from data/lambdarank-and-lambdamart.json, reruns the learning-rate selection and re-checks every
+    number, under a minute)
 Writes data/lambdarank-and-lambdamart.json for tools/figures/lambdarank-and-lambdamart.py.
 """
 import itertools
@@ -38,6 +42,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "cranfield"))
 
 import rankers as R                                         # noqa: E402
+from ltrlib import _token_pattern                           # noqa: E402
 
 PAGE = HERE.parents[2] / "app" / "content" / "library" / "lambdarank-and-lambdamart.md"
 section = PAGE.read_text(encoding="utf-8") if PAGE.exists() else ""
@@ -50,8 +55,26 @@ saved = json.loads(CACHE.read_text(encoding="utf-8")) if CACHED and CACHE.exists
 T0 = time.time()
 
 
-def chk(value, shown):
-    """Assert that value, rounded half up as the page rounds it, is the string shown, and that the page shows it."""
+def mean(xs):
+    """Mean by math.fsum (the built-in sum differs between Python 3.11 and 3.12+)."""
+    xs = [float(v) for v in xs]
+    return math.fsum(xs) / len(xs)
+
+
+def on_page(shown, ctx=None, near=400):
+    """True if `shown` is on the page as a whole token (not part of a longer number), and, when `ctx` is given,
+    with `ctx` earlier on the same line and at most `near` characters before it."""
+    pat = _token_pattern(shown)
+    for line in section.split("\n"):
+        for m in pat.finditer(line):
+            if ctx is None or ctx in line[max(0, m.start() - near):m.start()]:
+                return True
+    return False
+
+
+def chk(value, shown, ctx=None):
+    """Assert that value, rounded half up as the page rounds it, is the string shown, and that the page shows it
+    as a whole token (after the context `ctx` on the same line, when one is given)."""
     places = len(shown.split(".")[1]) if "." in shown else 0
     txt = shown.replace("−", "-")
     got = f"{float(R.half_up(abs(value), places)) * (-1 if value < 0 else 1):,.{places}f}"
@@ -61,8 +84,8 @@ def chk(value, shown):
         print(f"      DRAFT: computed {got}, written {txt}")
         return
     assert got == txt, (got, shown)
-    if shown not in section and txt not in section:          # the page may write the minus sign inside math as -
-        missing.append(shown)
+    if section and not on_page(shown, ctx):                  # the token pattern accepts either minus sign
+        missing.append(shown if ctx is None else f"{shown} after {ctx!r}")
 
 
 out = {}
@@ -104,7 +127,7 @@ DOCS = ["856", "857", "766", "390", "858", "1008"]
 FEAT = np.array([[1.000, 1.000], [0.896, 0.727], [0.769, 0.499], [0.764, 0.900], [0.753, 0.514], [0.742, 0.000]])
 if not QUICK or True:
     import ltr_example as L
-    from cranexp import qrels, ap, ndcg as cran_ndcg, mean
+    from cranexp import qrels, ap, ndcg as cran_ndcg          # their means here use this script's mean (math.fsum)
     data = L.build()
     d185 = data["185"]
     assert d185["docs"][:6] == DOCS and d185["y"][:6].tolist() == SIX
@@ -191,7 +214,7 @@ srt = sorted(c[0] for c in cands)
 for v, sh in zip((srt[2], srt[3], srt[4], srt[-1]), ("0.02666", "0.02885", "0.03033", "0.03079")):
     chk(v, sh)
 chk(disc[0] - disc[1], "0.3691")
-chk(disc[4] - disc[5], "0.0306")
+chk(disc[4] - disc[5], "0.0306", ctx="ranks 5 and 6 by")
 chk(lam_hand[3] / lam_hand[0], "6.5")
 assert abs(lam_rn[0, 3] / lam_rn[0, 0] - 2.5) < 1e-12 and lam_hand[0] / lam_hand[3] < 1 / 6
 leafR, leafL = [0, 3], [1, 2, 4, 5]
@@ -282,13 +305,36 @@ chk(inside_right, "0.0355")
 chk(inside_left, "0.0140")
 assert abs(denR - 2 * inside_right - leaf_steps([0.0] * 6, leafR, dz)[2]) < 1e-12
 assert abs(denL - 2 * inside_left - leaf_steps([0.0] * 6, leafL, dz)[2]) < 1e-12
-# general check on random leaves and scores: diagonal curvature >= exact, equal when no pair lies inside the leaf
+# why the exact steps are exactly 2 in size: the seven pairs that straddle the split all have their less relevant
+# member in the leaf of 856 and 390, so all push the same way (at equal scores each has rho = 1/2)
+straddle = [(i, j) for (i, j) in dz if (i in leafR) != (j in leafR)]
+assert len(straddle) == 7 and all(j in leafR and i in leafL for i, j in straddle)
+# the push on 857 (rank 2) and on 858 (rank 5) from their pairs with 390 and 1008, and the discount gaps behind them
+chk(dz[(1, 3)], "0.0748", ctx="Most of 857's push comes from its pairs with 390 and 1008")
+chk(dz[(1, 5)], "0.0342", ctx="Most of 857's push comes from its pairs with 390 and 1008")
+chk(dz[(4, 3)], "0.0164", ctx="so the same pairs are worth only")
+chk(dz[(4, 5)], "0.0038", ctx="so the same pairs are worth only")
+assert max(range(6), key=lambda r: abs(disc[r] - disc[1])) == 0          # rank 1's discount differs most from rank 2's
+chk(disc[3] - disc[4], "0.0438", ctx="differ from its own by only")
+chk(disc[4] - disc[5], "0.0306", ctx="differ from its own by only")
+# general check on random leaves and scores, with the cutoff of 10 (every pair weighted) and with a cutoff of 3
+# (pairs wholly below rank 3 have weight 0): the diagonal curvature is never below the exact one; it is strictly
+# above when the leaf holds both members of a pair of positive weight and the step is not zero; the two are equal
+# when no pair of positive weight lies inside; and when no pair straddles the leaf both derivatives vanish.
+dz3 = {(i, j): abs(SIX[i] - SIX[j]) * abs((disc[i] if i < 3 else 0.0) - (disc[j] if j < 3 else 0.0))
+       for (i, j) in dz}
+assert any(v == 0 for v in dz3.values())
 for _ in range(500):
-    sc = [rnd.gauss(0, 1) for _ in range(6)]
-    mem = [i for i in range(6) if rnd.random() < 0.5]
-    num, diag, exact = leaf_steps(sc, mem, dz)
-    inside = any(i in mem and j in mem for (i, j) in dz)
-    assert diag >= exact - 1e-12 and (inside or abs(diag - exact) < 1e-12)
+    for pairs in (dz, dz3):
+        sc = [rnd.gauss(0, 1) for _ in range(6)]
+        mem = [i for i in range(6) if rnd.random() < 0.5]
+        num, diag, exact = leaf_steps(sc, mem, pairs)
+        inside_pos = any(i in mem and j in mem and v > 0 for (i, j), v in pairs.items())
+        straddles = any((i in mem) != (j in mem) and v > 0 for (i, j), v in pairs.items())
+        assert diag >= exact - 1e-12
+        assert (not inside_pos) or abs(num) < 1e-15 or diag > exact
+        assert inside_pos or abs(diag - exact) < 1e-12
+        assert straddles or (abs(num) < 1e-15 and abs(exact) < 1e-15)
 
 print("\n== 4. LambdaLoss")
 
@@ -319,6 +365,12 @@ chk(sumG, "1.6194")
 chk(cst, "0.7143")
 chk(met, "1.0435")
 chk(mis, "0.2196")
+# the misordered sum counts pairs misordered by RANK: with every score 0 a score indicator [s_i < s_j] is 0 for
+# every pair, and five pairs are misordered by rank (857/856, 766/856, 858/856, 858/390, 1008/390)
+by_rank = [(hi, lo) for lo in range(6) for hi in range(lo + 1, 6) if SIX[hi] > SIX[lo]]
+assert len(by_rank) == 5 and all(s0[0, i] == s0[0, j] for i, j in by_rank)
+assert abs(mis - math.fsum(dz[p] for p in by_rank)) < 1e-12
+assert "and yet five pairs are misordered by rank" in section or not section
 # the misordered term is bounded by the LambdaRank cost in bits (log2), pair by pair
 assert mis <= cost[0] / math.log(2) + 1e-12
 chk(cost[0] / math.log(2), "0.5181")
@@ -407,7 +459,8 @@ if not QUICK:
     chk(skipped, "220")
     chk(len(groups) - skipped, "564")
     MQ = dict(trees=200, leaves=8, eta=0.1, min_leaf=10)
-    LR = {"lambdarank": 1.0, "pairwise": 0.03}
+    LR_GRID = (0.01, 0.03, 0.1, 0.3, 1.0, 3.0)      # learning rates tried for the linear rankers, chosen below
+    LR = {}
     EPOCHS, BATCH = 40, 16
 
     def boosted(wtd):
@@ -429,9 +482,13 @@ if not QUICK:
             curves.append(curve)
         return res, ntrees, np.mean(np.array(curves), axis=0)
 
-    def sgd(method, seed):
-        res = []
-        for (Xt, gt, mt), (Xv, gv, mv), (Xe, ge, me) in folds:
+    def sgd(method, seed, lr=None, only=None):
+        """Mean test nDCG@10 over the folds (or the folds listed in `only`); each fold keeps the pass with the best
+        validation nDCG@10. Returns (mean test value, list of best validation values)."""
+        res, vals = [], []
+        for k, ((Xt, gt, mt), (Xv, gv, mv), (Xe, ge, me)) in enumerate(folds, 1):
+            if only is not None and k not in only:
+                continue
             rng = np.random.default_rng(seed)
             w = np.zeros(Xt.shape[2])
             best = (-1.0, 0.0)
@@ -440,17 +497,30 @@ if not QUICK:
                 for a in range(0, len(order), BATCH):
                     b = order[a:a + BATCH]
                     gs = R.lambdas(Xt[b] @ w, gt[b], mt[b], 10, weighted=(method == "lambdarank"))[0]
-                    w -= LR[method] * np.einsum("qn,qnm->m", gs, Xt[b]) / len(b)
+                    w -= (lr or LR[method]) * np.einsum("qn,qnm->m", gs, Xt[b]) / len(b)
                 v = score(R.ndcg(Xv @ w, gv, mv))
                 if v > best[0]:
                     best = (v, score(R.ndcg(Xe @ w, ge, me)))
             res.append(best[1])
-        return float(np.mean(res))
+            vals.append(best[0])
+        return mean(res), vals
+
+    # the learning rates: the value of LR_GRID with the best validation nDCG@10 on fold 1, one seed (0); the test
+    # parts are not used
+    for method in ("lambdarank", "pairwise"):
+        sel = {lr: sgd(method, 0, lr=lr, only=(1,))[1][0] for lr in LR_GRID}
+        LR[method] = max(LR_GRID, key=lambda lr: sel[lr])
+        print(f"   learning rate for linear {method}: {LR[method]} (fold 1 validation nDCG@10: "
+              + ", ".join(f"{lr} {v:.4f}" for lr, v in sel.items()) + ")", flush=True)
+        if method == "pairwise":
+            runner_up = sorted(LR_GRID, key=lambda lr: -sel[lr])[1]
+    assert LR == {"lambdarank": 1.0, "pairwise": 1.0} and runner_up == 0.03
+    chk(LR["lambdarank"], "1", ctx="no test query played a part; the selection chose")
 
     bm25col = 36                                             # BM25 of the whole document (see features-for-ranking)
     bm = [score(R.ndcg(Xe[:, :, bm25col], ge, me)) for _, _, (Xe, ge, me) in folds]
-    print(f"   BM25 of the whole document alone: mean over folds {np.mean(bm):.4f}  folds {[round(v, 4) for v in bm]}")
-    chk(np.mean(bm), "0.645")
+    print(f"   BM25 of the whole document alone: mean over folds {mean(bm):.4f}  folds {[round(v, 4) for v in bm]}")
+    chk(mean(bm), "0.645")
     chk(min(bm), "0.605")
     chk(max(bm), "0.673")
     chk(len(groups), "784")
@@ -462,9 +532,9 @@ if not QUICK:
             res, nt, curve = saved["mq2008"][name]["folds"], saved["mq2008"][name]["trees"], np.array(saved["mq2008"][name]["curve"])
         else:
             res, nt, curve = boosted(wtd)
-        print(f"   {name:16s} test nDCG@10 mean over folds {np.mean(res):.4f}; folds {[round(v, 4) for v in res]}; "
+        print(f"   {name:16s} test nDCG@10 mean over folds {mean(res):.4f}; folds {[round(v, 4) for v in res]}; "
               f"trees chosen {nt}  ({time.time() - T0:.0f} s)", flush=True)
-        chk(np.mean(res), shown_b[wtd][0])
+        chk(mean(res), shown_b[wtd][0])
         chk(min(res), shown_b[wtd][1])
         chk(max(res), shown_b[wtd][2])
         out["mq2008"][name] = {"folds": res, "trees": nt, "curve": curve.tolist()}
@@ -481,28 +551,71 @@ if not QUICK:
             if v > best[0]:
                 best = (v, score(R.ndcg(se, ge, me)))
         gb.append(best[1])
-    print(f"   scikit-learn regression on the labels: mean {np.mean(gb):.4f}; folds {[round(v, 4) for v in gb]}")
-    chk(np.mean(gb), "0.702")
+    print(f"   scikit-learn regression on the labels: mean {mean(gb):.4f}; folds {[round(v, 4) for v in gb]}")
+    chk(mean(gb), "0.702")
     out["mq2008"]["sklearn regression"] = gb
-    shown_l = {"lambdarank": ("0.696", "0.693", "0.699"), "pairwise": ("0.698", "0.693", "0.700")}
+    shown_l = {"lambdarank": ("0.696", "0.693", "0.699"), "pairwise": ("0.687", "0.681", "0.691")}
     for method in ("lambdarank", "pairwise"):
-        vals = saved["mq2008"]["linear " + method]["runs"] if "mq2008" in saved else [sgd(method, seed) for seed in range(30)]
+        # saved runs are reused only if they were made with the learning rate chosen above (runs saved before the
+        # rate was recorded used 1.0 for LambdaRank and 0.03 for the pairwise gradients)
+        prev = saved.get("mq2008", {}).get("linear " + method)
+        prev_lr = prev.get("lr", {"lambdarank": 1.0, "pairwise": 0.03}[method]) if prev else None
+        if prev and prev_lr == LR[method]:
+            vals = prev["runs"]
+        else:
+            vals = [sgd(method, seed)[0] for seed in range(30)]
         med = R.median_iqr(vals)
         print(f"   linear {method:10s} mean over folds, median of 30 seeds {med[0]:.4f} ({med[1]:.4f} to {med[2]:.4f})"
               f"  ({time.time() - T0:.0f} s)", flush=True)
         for v, s in zip(med, shown_l[method]):
             chk(v, s)
-        out["mq2008"]["linear " + method] = {"median": list(med), "runs": vals}
+        out["mq2008"]["linear " + method] = {"median": list(med), "runs": vals, "lr": LR[method]}
+    # sensitivity: the pairwise ranker with the rate fold 1's validation queries placed second
+    prev = saved.get("mq2008", {}).get("linear pairwise lr 0.03")
+    alt = prev["runs"] if prev else [sgd("pairwise", seed, lr=runner_up)[0] for seed in range(30)]
+    med = R.median_iqr(alt)
+    print(f"   linear pairwise with learning rate {runner_up}: median {med[0]:.4f} ({med[1]:.4f} to {med[2]:.4f})"
+          f"  ({time.time() - T0:.0f} s)", flush=True)
+    for v, s in zip(med, ("0.698", "0.693", "0.700")):
+        chk(v, s, ctx="with 0.03, the rate that came second")
+    out["mq2008"]["linear pairwise lr 0.03"] = {"median": list(med), "runs": alt, "lr": runner_up}
 
 print("\n== 7. Worked problems")
 if not QUICK:                                               # statements the page makes about the MQ2008 table
     mm = out["mq2008"]
-    means = [float(np.mean(mm[k]["folds"])) for k in ("lambdamart", "boosted ranknet")] + [float(np.mean(gb))] +         [mm["linear " + k]["median"][0] for k in ("lambdarank", "pairwise")]
-    assert max(means) - min(means) < 0.008 and min(means) - float(np.mean(bm)) > 0.049 and max(means) == float(np.mean(gb))
-    chk(means[0] - means[1], "0.004")
+    means = [mean(mm[k]["folds"]) for k in ("lambdamart", "boosted ranknet")] + [mean(gb)] + \
+        [mm["linear " + k]["median"][0] for k in ("lambdarank", "pairwise")]
+    print("   means of the learned rankers:", [round(v, 4) for v in means])
+    assert max(means) == mean(gb) and min(means) == mm["linear pairwise"]["median"][0]
+    chk(min(means) - mean(bm), "0.04", ctx="Every learned ranker is between")
+    chk(max(means) - mean(bm), "0.06", ctx="Every learned ranker is between")
+    chk(max(means) - min(means), "0.015", ctx="within")
+    chk(means[0] - means[1], "0.004", ctx="a little above the same trees without the swap values, by")
     assert (min(mm["lambdamart"]["trees"]), max(mm["lambdamart"]["trees"])) == (30, 190)
+    # LambdaMART against the same trees without the swap values, fold by fold: a paired t statistic on 4 degrees
+    # of freedom, and the two-sided 5 percent point of t with 4 degrees of freedom, 2.776 (from SciPy when present)
+    dif = [a - b for a, b in zip(mm["lambdamart"]["folds"], mm["boosted ranknet"]["folds"])]
+    dbar = mean(dif)
+    sd = math.sqrt(math.fsum((x - dbar) ** 2 for x in dif) / (len(dif) - 1))
+    tstat = dbar / (sd / math.sqrt(len(dif)))
+    ahead, behind = sum(x > 0 for x in dif), sum(x < 0 for x in dif)
+    print(f"   per-fold differences LambdaMART - boosted RankNet: {[round(x, 4) for x in dif]}; ahead {ahead}, behind "
+          f"{behind}; paired t {tstat:.3f}")
+    chk(ahead, "3", ctx="was ahead in")
+    chk(behind, "2", ctx="and behind in")
+    chk(tstat, "0.73", ctx="paired t statistic of")
+    chk(min(dif), "−0.012", ctx="the differences ran from")
+    chk(max(dif), "0.020", ctx="the differences ran from")
+    try:
+        from scipy import stats
+        assert abs(stats.t.ppf(0.975, 4) - 2.776) < 5e-4
+    except ImportError:
+        pass
+    chk(2.776, "2.776", ctx="two-sided 5 percent point")
+    assert abs(tstat) < 2.776
     spread = max(mm["lambdamart"]["folds"]) - min(mm["lambdamart"]["folds"])
-    assert 8 < spread / (max(means) - min(means)) < 10
+    chk(spread / (max(means) - min(means)), "4.5", ctx="for LambdaMART, is")
+    chk(spread, "0.067", ctx="from 0.663 to 0.729, a range of")
 # Problem 1: |delta nDCG@3| for swaps in the six documents with a cutoff of 3
 mx3 = math.fsum(g * d for g, d in zip(sorted(SIX, reverse=True)[:3], disc))
 chk(mx3, "6.3928")

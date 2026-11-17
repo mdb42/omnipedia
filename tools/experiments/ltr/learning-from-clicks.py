@@ -17,10 +17,13 @@ Binary Independence Model feature (other loggers are reported for comparison).
 3. Simulated logs (30 seeds): both estimates from 20,000 impressions, with true and with estimated propensities.
 4. Learning (30 seeds): queries split in half; a linear ranker trained on 50,000 impressions of the training half
    by a pairwise logistic loss, unweighted (naive), weighted by 1/p_r (true and estimated), and on the judgments
-   themselves; tested on the other half against the judgments. Repeated with noisy clicks (EPS_MINUS = 0.1).
+   themselves; tested on the other half against the judgments. Repeated with noisy clicks (EPS_MINUS = 0.1), with
+   the decomposition of the expected noisy objective checked and the weighted ranker's weights compared, and
+   repeated without noise with the proximity ranker as the production ranker.
 5. The worked problems.
 
-Every number shown on the page is asserted here, and the page is checked to contain it.
+Every number shown on the page is asserted here, and the page is checked to contain it as a whole token (newer
+checks also after a stated context on the same line).
 Needs ir_datasets and nltk (the repository's .venv Python 3.11). Run from this directory:
     python learning-from-clicks.py            (about two minutes)
 Writes data/learning-from-clicks.json for tools/figures/learning-from-clicks.py.
@@ -39,8 +42,9 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "cranfield"))
 
 import ltr_example as L                                    # noqa: E402
-from cranexp import qrels, ap, ndcg, mean                  # noqa: E402
+from cranexp import qrels, ap, ndcg                        # noqa: E402  (means below use math.fsum)
 from rankers import half_up, median_iqr                    # noqa: E402
+from ltrlib import _token_pattern                          # noqa: E402
 
 PAGE = HERE.parents[2] / "app" / "content" / "library" / "learning-from-clicks.md"
 section = PAGE.read_text(encoding="utf-8") if PAGE.exists() else ""
@@ -48,21 +52,45 @@ missing = []
 DRAFT = "--draft" in sys.argv          # while writing: report numbers that differ from the text instead of stopping
 
 
-def chk(value, shown):
-    """Assert that value, rounded half up as the page rounds it, is the string shown, and that the page shows it."""
+def mean(xs):
+    """Mean by math.fsum (the built-in sum differs between Python 3.11 and 3.12+)."""
+    xs = [float(v) for v in xs]
+    return math.fsum(xs) / len(xs)
+
+
+def on_page(shown, ctx=None, near=400):
+    """True if `shown` is on the page as a whole token (not part of a longer number), and, when `ctx` is given,
+    with `ctx` earlier on the same line and at most `near` characters before it."""
+    pat = _token_pattern(shown)
+    for line in section.split("\n"):
+        for m in pat.finditer(line):
+            if ctx is None or ctx in line[max(0, m.start() - near):m.start()]:
+                return True
+    return False
+
+
+def chk(value, shown, ctx=None):
+    """Assert that value, rounded half up as the page rounds it, is the string shown, and that the page shows it
+    as a whole token (after the context `ctx` on the same line, when one is given). Signed values are shown with
+    a sign: "+1.85", "−0.77"."""
     places = len(shown.split(".")[1]) if "." in shown else 0
+    signed = shown[0] in "+−-"
     if isinstance(value, Fr):
-        scaled = value * 10 ** places
+        scaled = abs(value) * 10 ** places
         n = math.floor(scaled + Fr(1, 2))
         got = f"{n // 10 ** places:,}" + (f".{n % 10 ** places:0{places}d}" if places else "")
     else:
-        got = f"{float(half_up(value, places)):,.{places}f}"
+        got = f"{float(half_up(abs(value), places)):,.{places}f}"
+    if value < 0:
+        got = "-" + got
+    elif signed:
+        got = "+" + got
     if DRAFT and got != shown.replace("−", "-"):
         print(f"      DRAFT: computed {got}, written {shown}")
         return
     assert got == shown.replace("−", "-"), (got, shown)
-    if shown not in section:
-        missing.append(shown)
+    if section and not on_page(shown, ctx):
+        missing.append(shown if ctx is None else f"{shown} after {ctx!r}")
 
 
 NC = 20
@@ -312,7 +340,7 @@ def evaluate(w, queries):
 
 def learning(eps_minus, logger=LOGGER):
     res = {k: [] for k in ("logger", "naive", "ips", "ips_hat", "full")}
-    weights = {k: [] for k in ("naive", "ips", "full")}
+    weights = {k: [] for k in ("naive", "ips", "ips_hat", "full")}
     for seed in range(30):
         sh = list(range(Q))
         random.Random(seed).shuffle(sh)
@@ -340,8 +368,10 @@ shown_learn = {
     0.1: {"logger": ("0.259", "0.302", "27.2"), "naive": ("0.289", "0.347", "24.1"), "ips": ("0.308", "0.379", "20.4"),
           "ips_hat": ("0.308", "0.380", "20.3"), "full": ("0.306", "0.377", "20.4")}}
 out["learning"] = {}
+all_wts = {}
 for eps in (0.0, 0.1):
     res, wts = learning(eps)
+    all_wts[eps] = wts
     print(f"  clicks on examined nonrelevant documents with probability {eps}:")
     out["learning"][str(eps)] = {}
     for name in ("logger", "naive", "ips", "ips_hat", "full"):
@@ -352,14 +382,21 @@ for eps in (0.0, 0.1):
         for j, s in enumerate(shown_learn[eps][name]):
             chk(meds[j][0], s)
         out["learning"][str(eps)][name] = [list(m) for m in meds]
-    for name in ("naive", "ips", "full"):
-        print(f"    median weights {name:6s}:", ", ".join(f"{n} {v:+.2f}" for n, v in zip(FEATURES, wts[name])))
+        if eps == 0.0 and name in ("naive", "ips"):           # the spread of test MAP over the 30 runs
+            lo, hi = {"naive": ("0.292", "0.313"), "ips": ("0.297", "0.316")}[name]
+            ctx = {"naive": "for the weighted ranker and from",
+                   "ips": "interquartile ranges of test MAP over the 30 runs are from"}[name]
+            chk(meds[0][1], lo, ctx=ctx)
+            chk(meds[0][2], hi, ctx=ctx)
+    for name in ("naive", "ips", "ips_hat", "full"):
+        print(f"    median weights {name:7s}:", ", ".join(f"{n} {v:+.2f}" for n, v in zip(FEATURES, wts[name])))
     if eps == 0.0:
         chk(wts["naive"][2], "3.22")
         assert int(np.argmax(wts["naive"])) == 2 and abs(wts["full"][2]) < 0.1     # BIM: largest naive weight
         gap = np.median(np.array(res["ips"])[:, 0]) - np.median(np.array(res["naive"])[:, 0])
         chk(gap, "0.006")
         chk(wts["ips"][2], "0.06")
+        chk(wts["ips_hat"][2], "0.09", ctx="clicks, weighted by estimated $p_r$")
         chk(wts["full"][2], "0.04")
         diffs = np.array(res["ips"])[:, 0] - np.array(res["naive"])[:, 0]
         print("    seeds in which IPS has the higher test MAP than naive:", int((diffs > 0).sum()))
@@ -371,6 +408,59 @@ for eps in (0.0, 0.1):
         diffs = np.array(res["ips"])[:, 0] - np.array(res["naive"])[:, 0]
         print("    seeds in which IPS has the higher test MAP than naive:", int((diffs > 0).sum()))
         chk(int((diffs > 0).sum()), "29")
+
+# what the noise does to the weighted ranker's weights: median weights with and without noise
+for k, (with_noise, without) in {"BM25": ("+1.85", "+3.74"), "QL (Dirichlet)": ("−0.77", "−1.57"),
+                                 "coverage": ("−0.64", "−1.34")}.items():
+    j = FEATURES.index(k)
+    chk(all_wts[0.1]["ips"][j], with_noise, ctx="median weights of the weighted ranker")
+    chk(all_wts[0.0]["ips"][j], without, ctx="median weights of the weighted ranker")
+ratios = [all_wts[0.1]["ips"][j] / all_wts[0.0]["ips"][j] for j in (0, 3, 5)]
+print("  ratio of the weighted ranker's median weights with and without noise (BM25, QL, coverage):",
+      [round(v, 3) for v in ratios])
+assert all(0.45 < v < 0.55 for v in ratios)
+chk(out["learning"]["0.0"]["ips"][0][0], "0.305", ctx="the weighted ranker's median MAP was")
+chk(out["learning"]["0.1"]["ips"][0][0], "0.308", ctx="the weighted ranker's median MAP was")
+# the noise term of the objective, l(x) + l(-x) = log2(2 + 2 cosh x): 2 at x = 0, growing with |x|, symmetric
+lb = lambda x: math.log2(1 + math.exp(-x))                                  # noqa: E731
+for x in (0.0, 0.3, 1.0, 2.5):
+    assert abs(lb(x) + lb(-x) - math.log2(2 + 2 * math.cosh(x))) < 1e-12
+assert lb(0) + lb(-0.0) == 2 and lb(1) + lb(-1) < lb(2) + lb(-2)
+# the expected weighted objective under noise is (eps+ - eps-) times the full-information objective plus eps- times
+# the sum over unordered pairs of l(x) + l(-x), for any scores (checked on random linear scores, one query set)
+rq = np.random.default_rng(7)
+for _ in range(5):
+    s = X @ rq.normal(size=len(FEATURES))
+    diff = s[:, :, None] - s[:, None, :]                                     # s_d - s_d'
+    lmat = np.log2(1 + np.exp(-diff))
+    np.einsum("qii->qi", lmat)[:] = 0.0                                      # d' != d
+    alpha = np.where(REL, 1.0, 0.1)                                          # eps+ = 1, eps- = 0.1
+    lhs = math.fsum((alpha[:, :, None] * lmat).ravel())                      # sum_d alpha(d) sum_d' l(s_d - s_d')
+    full = math.fsum((REL[:, :, None] * lmat).ravel())
+    iu = np.triu_indices(NC, 1)
+    sym = math.fsum((lmat[:, iu[0], iu[1]] + lmat[:, iu[1], iu[0]]).ravel())
+    assert abs(lhs - (0.9 * full + 0.1 * sym)) < 1e-9 * lhs
+# trained to convergence on the expected objective itself (weights rel(d) + eps- (1 - rel(d)), no sampled clicks,
+# 3,000 steps) on the first run's training queries, the BM25 weight is halved too: the noise term, not slow training
+sh0 = list(range(Q))
+random.Random(0).shuffle(sh0)
+tr0 = np.array(sorted(sh0[:112]))
+w_exp = {e: train(X[tr0], (REL[tr0] + e * (~REL[tr0])).astype(float), iters=3000) for e in (0.0, 0.1)}
+print("  expected objective, first split, 3,000 steps: BM25 weight", {e: round(float(w[0]), 3) for e, w in w_exp.items()})
+chk(w_exp[0.0][0], "4.38", ctx="the BM25 weight is")
+chk(w_exp[0.1][0], "1.98", ctx="the BM25 weight is")
+
+# a production ranker closer to the best: the same experiment logged by the proximity ranker (second by true loss)
+res_p, _ = learning(0.0, logger="proximity")
+gap_p = np.median(np.array(res_p["ips"])[:, 0]) - np.median(np.array(res_p["naive"])[:, 0])
+wins_p = int(((np.array(res_p["ips"])[:, 0] - np.array(res_p["naive"])[:, 0]) > 0).sum())
+print(f"  logged by proximity: median MAP naive {np.median(np.array(res_p['naive'])[:, 0]):.4f}, weighted "
+      f"{np.median(np.array(res_p['ips'])[:, 0]):.4f}; gap {gap_p:.4f}; weighted higher in {wins_p} of 30")
+out["learning"]["proximity logger"] = {k: np.median(np.array(v), axis=0).tolist() for k, v in res_p.items()}
+assert order_true.index("proximity") == 1
+chk(wins_p, "8", ctx="the weighted ranker had the higher test MAP in only")
+chk(np.median(np.array(res_p["ips"])[:, 0]), "0.306", ctx="and its median MAP,")
+chk(np.median(np.array(res_p["naive"])[:, 0]), "0.311", ctx="was below the unweighted ranker's")
 
 # with noise the expected IPS estimate is an affine function of the true loss (exact check)
 EPS = Fr(1, 10)
