@@ -201,8 +201,10 @@ def part_gaussian():
     assert deg and hist[-1][4][3, 0] > 0.999 and hist[-1][4][:, 0].sum() < 1.01   # the component sits on D alone
     hist, deg = gauss_em(P, P[[3, 5]], 1.0, fit_var="each")
     assert deg and hist[-1][4][3, 0] > 0.999 and hist[-1][4][:, 0].sum() < 1.01   # seeds D and F: again on D alone
-    assert max(out[1.0][-1][4][:, 0].argmax() == 0 and np.minimum(out[1.0][-1][4][:, 0], out[1.0][-1][4][:, 1]).argmax() == 2, False)
-    assert round(float(out[0.25][-1][4][1, 0]), 3) == 1.0 and abs(0.3486 / 1.0493 - 1 / 3) < 0.002
+    r_fit = out[1.0][-1][4]                                     # responsibilities of the variance-1 fit
+    assert int(np.minimum(r_fit[:, 0], r_fit[:, 1]).argmax()) == 2      # C is the least decided point
+    r_first = gauss_em(P, mu0, 1.0, iters=1)[0][0][4]
+    assert abs(r_first[1, 0] / r_first[:, 0].sum() - 1 / 3) < 0.002     # B supplies a third of the first mean's weight
     # with one common fitted variance the likelihood is bounded and no run collapses
     common = [gauss_em(P, P[[i, j]], 1.0, fit_var="common") for i, j in combinations(range(6), 2)]
     assert not any(deg for _, deg in common)
@@ -366,6 +368,26 @@ def part_bernoulli():
     assert len(h_fix) == 2 and (r_fix.argmax(1) == np.array([0] * 5 + [1] * 6)).all()
     assert len(hist) == 8
 
+    # The exact-EM stopping point (alpha, q) is on the boundary q_chocolate,2 = 0 and is not a stationary point:
+    # raise that one parameter to eta and the log-likelihood has a positive derivative at eta = 0.
+    c = t["chocolate"]
+    assert q[1, c] == 0 and abs(alpha[0] - 6 / 11) < 1e-12
+    lj_fix = bern_logjoint(XB, alpha, q)
+    q_wo = q.copy(); q_wo[1, c] = 1.0                 # cluster-2 factors of each document without the chocolate factor
+    lj_wo = bern_logjoint(XB, alpha, q_wo)
+    assert all(lj_wo[n, 1] == -math.inf for n in range(5))       # documents 1-5: zero under cluster 2 for other reasons
+    gain = math.exp(lj_wo[5, 1] - lj_fix[5, 0])        # alpha_2 P~_2(d6) / (alpha_1 P_1(d6))
+    loss = float(sum(r[n, 1] for n in range(N) if XB[n, c] == 0))
+    def ll_eta(eta):
+        q2 = q.copy(); q2[1, c] = eta
+        return bern_loglik(XB, alpha, q2)
+    fd = (ll_eta(1e-6) - ll_eta(0.0)) / 1e-6
+    etas = np.linspace(0, 0.5, 5001); best_eta = max(etas, key=ll_eta)
+    print(f"   boundary point: dL/d q_chocolate,2 at 0 = {gain:.4f} - {loss:.4f} = {gain - loss:.4f} (finite difference {fd:.4f}); "
+          f"best eta {best_eta:.4f} gives L = {ll_eta(best_eta):.4f} against {ll_eta(0.0):.4f}")
+    assert round(gain, 2) == 7.93 and loss == 5.0 and round(gain - loss, 2) == 2.93 and abs(fd - (gain - loss)) < 1e-3
+    assert round(ll_eta(best_eta), 2) == -65.56 and ll_eta(best_eta) > ll_eta(0.0) + 0.05
+
     # (c) exact EM from 30 seeded soft starts: local maxima
     fin = []
     for seed in range(30):
@@ -478,8 +500,16 @@ def report_reuters():
     rho_rank = lambda x: np.argsort(np.argsort(x)).astype(float)
     rho = float(np.corrcoef(rho_rank(lls), rho_rank([r_["nmi"] for r_ in em]))[0, 1])
     print(f"   Spearman correlation of log-likelihood with NMI over the 30 runs: {rho:.2f}")
+    p_rho = None
+    try:
+        from scipy.stats import spearmanr
+        p_rho = float(spearmanr(lls, [r_["nmi"] for r_ in em]).pvalue)
+        print(f"   two-sided p-value (scipy): {p_rho:.2f}")
+    except ImportError:
+        pass
     # the k-means column must be the one already published
-    assert [round(v, 3) for v in table["purity"][0]] == [0.784, 0.740, 0.802]
+    assert [round(v, 3) for v in table["purity"][0]] == [0.784, 0.740, 0.803]
+    assert p_rho is None or round(p_rho, 2) == 0.52
     assert [round(v, 3) for v in table["nmi"][0]] == [0.459, 0.401, 0.509]
     assert [round(v, 3) for v in table["ri"][0]] == [0.703, 0.662, 0.737]
     assert [round(v, 3) for v in table["ari"][0]] == [0.305, 0.215, 0.395]

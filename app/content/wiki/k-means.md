@@ -43,7 +43,7 @@ The algorithm is usually credited to Stuart Lloyd, who described it in 1957 in a
 
 The two steps solve two easier halves of the hard problem. With the centroids held fixed, the best assignment is obvious: send each document to its nearest centroid. With the assignment held fixed, the best centroids are obvious too: the means. K-means alternates between the two halves, each time solving one exactly while holding the other fixed.
 
-Step 3 needs a rule for one case. The mean of a cluster is defined only if the cluster has members, and the assignment step can leave a cluster with none. Seeds chosen from the documents cannot be empty after the first assignment, since each seed is at distance zero from itself. Later iterations can still empty a cluster, as Problem 2 below shows with seven points on a line. Common rules are to keep the empty cluster's old centroid, to drop the cluster, or to restart it from a document far from its current centroid. The scripts behind this unit keep the old centroid.
+Step 3 needs a rule for one case. The mean of a cluster is defined only if the cluster has members, and the assignment step can leave a cluster with none. Seeds chosen from the documents cannot be empty after the first assignment, provided no two seeds have the same vector, since each seed is at distance zero from itself and at a positive distance from the others. Later iterations can still empty a cluster, as Problem 2 below shows with seven points on a line. Common rules are to keep the empty cluster's old centroid, to drop the cluster, or to restart it from a document far from its current centroid. The scripts behind this unit keep the old centroid.
 
 ## A worked example
 
@@ -132,13 +132,15 @@ Moving a centroid from $\vec{v}$ to the mean lowers RSS by exactly $n_k$ times t
 
 RSS therefore never increases. There are finitely many ways to assign $N$ documents to $K$ clusters, and each set of assignments determines its centroids and so its RSS. Suppose the algorithm changes the assignment only when RSS strictly falls. Then it can never return to a clustering it has left. So after finitely many steps it must reach a clustering where neither step changes anything.
 
+That supposition holds when a tied document stays where it is. Under the other common rule, which sends a tied document to the cluster with the lowest index, a document can change cluster without lowering RSS, and the argument needs one more step. Write the cost of an assignment for its RSS measured from its own means. Suppose an iteration does not lower the cost. Then its assignment step lowered nothing and its update step lowered nothing, so the new means equal the centroids the iteration started with, because the mean is the unique minimizer. The next assignment step then uses the same centroids with the same deterministic rule. It reproduces the assignment, and the algorithm stops. So every iteration before the last strictly lowers the cost, no assignment recurs, and the algorithm stops under either rule.
+
 The argument covers empty clusters under the rule above. RSS is a sum over documents, and an empty cluster contributes no term to it. Keeping its old centroid changes nothing in the update step, and a document that later moves to that centroid moves because it is nearer, which lowers RSS as before.
 
-The finite count gives no useful bound on the number of iterations: it allows as many as $S(N, K)$. The worst case is known not to be polynomial in $N$: Arthur and Vassilvitskii (2006) constructed point sets on which k-means takes $2^{\Omega(\sqrt{N})}$ iterations. Those inputs are built for the purpose. In most cases the algorithm quickly reaches convergence, or a clustering close enough to it that further iterations would move only a few documents (Manning, Raghavan, and Schütze, 2008, §16.4).
+The finite count gives no useful bound on the number of iterations. Since clusters may become empty, it allows as many as the number of partitions into at most $K$ clusters, $\sum_{j=1}^{K} S(N, j)$, which is about $K^N / K!$. The worst case is known not to be polynomial in $N$. Arthur and Vassilvitskii (2006) constructed point sets and starting centroids on which k-means takes $2^{\Omega(\sqrt{N})}$ iterations. They showed that the time is still superpolynomial, with high probability, when the seeds are drawn at random from the data. Their constructions use a number of clusters and dimensions that grows with $N$. In most cases the algorithm quickly reaches convergence, or a clustering close enough to it that further iterations would move only a few documents (Manning, Raghavan, and Schütze, 2008, §16.4).
 
-The proviso about strict decrease is why ties need care. A document equally close to two centroids contributes the same to RSS in either cluster. If ties were broken differently from one iteration to the next, the algorithm could cycle among clusterings of equal cost. The fix is a consistent rule: a document equally close to two centroids stays where it is, or goes to the cluster with the lower index (Manning, Raghavan, and Schütze, 2008, §16.4).
+The proviso about strict decrease is why ties need care. A document equally close to two centroids contributes the same to RSS in either cluster. If ties were broken differently from one iteration to the next, the algorithm could cycle among clusterings of equal cost. The fix is a consistent rule. The course text suggests sending a tied document to the cluster with the lowest index (Manning, Raghavan, and Schütze, 2008, §16.4). Another common rule lets a tied document stay where it is.
 
-The script behind this article uses both parts of that rule. A document tied between its current cluster and another stays where it is. In the first assignment step, when no document has a cluster yet, a tie goes to the cluster with the lower number, and the clusters are numbered in the order of their seeds. One number below depends on this rule, and it is flagged there.
+The script behind this article uses a rule of its own that combines the two. A document tied between its current cluster and another stays where it is. In the first assignment step, when no document has a cluster yet, a tie goes to the cluster with the lower number, and the clusters are numbered in the order of their seeds. Under this rule the assignment changes only when RSS strictly falls, apart from the first step, which cannot be part of a cycle. So the first argument above covers it. One number below depends on this rule, and it is flagged there.
 
 ## Local minima
 
@@ -217,7 +219,7 @@ The demo runs the algorithm one half-iteration at a time on the six points above
 
 $$2\, \vec{x} \cdot (\vec{\mu}_j - \vec{\mu}_k) \le \lvert \vec{\mu}_j \rvert^2 - \lvert \vec{\mu}_k \rvert^2,$$
 
-which is linear in $\vec{x}$. So the set of such points is a half-space, bounded by the plane that bisects the segment between the two centroids at a right angle. The region of centroid $k$ is the intersection of these half-spaces over all $j \ne k$. A half-space is convex, and an intersection of convex sets is convex. Every cluster k-means produces is therefore the part of the data inside a convex cell, called a Voronoi cell. A cluster shaped like a ring or a crescent cannot be one of them.
+which is linear in $\vec{x}$. So the set of such points is a half-space, bounded by the plane that bisects the segment between the two centroids at a right angle. The region of centroid $k$ is the intersection of these half-spaces over all $j \ne k$. A half-space is convex, and an intersection of convex sets is convex. Every cluster k-means produces is therefore the part of the data inside a convex cell, called a Voronoi cell. So no point of another cluster can lie inside the convex hull of a cluster. A ring around another group, or two interlocking crescents, cannot be separated by k-means.
 
 Dragging a point, or clicking an empty spot to add one, restarts the run from the same seeds. With seeds A and B, the readout repeats the RSS sequence of the worked example; with seeds D and E it ends at 10.67.
 
@@ -258,7 +260,7 @@ Yes, provided ties are broken by a rule that depends only on the centroids and t
 
 *(ii) implies (i).* Suppose $\vec{\mu}_t = \vec{\mu}_{t-1}$. The assignment $\gamma_t$ sent every document to a nearest centroid among $\vec{\mu}_{t-1}$. Step $t + 1$ uses the same centroids, so every document's current cluster is still a nearest one. Under the rule "a tied document stays where it is", no document moves, and $\gamma_{t+1} = \gamma_t$. Under the rule "a tie goes to the lowest index", $\gamma_{t+1}$ is computed from the same centroids by the same rule as $\gamma_t$, so it is the same.
 
-The proviso matters in one direction only. Condition (ii) does not say that the assignment at step $t$ equals the one at step $t - 1$: two different assignments can have the same centroids. On the corners of a square, $(0, 0)$, $(2, 0)$, $(0, 2)$, $(2, 2)$, the two diagonals are different clusters with the same mean, $(1, 1)$. What (ii) guarantees is that the next assignment repeats the current one. In all 30 ordered seed pairs on the six points, the script finds that the assignment repeats exactly at the last step and never earlier.
+The proviso matters in one direction only. Condition (ii) does not say that the assignment at step $t$ equals the one at step $t - 1$: two different assignments can have the same centroids. On the corners of a square, $(0, 0)$, $(2, 0)$, $(0, 2)$, $(2, 2)$, the two diagonals are different clusters with the same mean, $(1, 1)$. What (ii) guarantees is that the next assignment repeats the current one. The script runs all 30 ordered seed pairs on the six points for one iteration beyond the stop. In every run the centroids repeat for the first time at the same iteration at which the assignment first repeats.
 
 **Problem 2 (an empty cluster).** *(a) Give a set of points and three starting centroids for which k-means with $K = 3$ converges to a clustering with an empty cluster. (b) Can a clustering with an empty cluster be the global optimum of RSS?*
 
@@ -272,7 +274,7 @@ The left side is the old cluster's RSS minus $\lvert \vec{x} - \vec{m} \rvert^2$
 
 **Problem 3 (within-point scatter).** *The within-point scatter of a clustering is $\sum_k \frac{1}{2} \sum_{\vec{x}_i \in \omega_k} \sum_{\vec{x}_j \in \omega_k} \lvert \vec{x}_i - \vec{x}_j \rvert^2$. Show that minimizing RSS and minimizing within-point scatter are equivalent.*
 
-As stated, the claim holds only when the clusters are required to have equal sizes. The scatter equals $\sum_k n_k\, \mathrm{RSS}_k$, and the version divided by the cluster size equals RSS exactly. For one cluster with $n$ members and mean $\vec{m}$, write $\vec{x}_i - \vec{x}_j = (\vec{x}_i - \vec{m}) - (\vec{x}_j - \vec{m})$ and expand:
+As stated, the claim is false in general. It is true when every cluster is required to have the same size, and its correct general form divides each cluster's scatter by the cluster's size. The scatter equals $\sum_k n_k\, \mathrm{RSS}_k$, and the version divided by the cluster size equals RSS exactly. For one cluster with $n$ members and mean $\vec{m}$, write $\vec{x}_i - \vec{x}_j = (\vec{x}_i - \vec{m}) - (\vec{x}_j - \vec{m})$ and expand:
 
 $$\sum_i \sum_j \lvert \vec{x}_i - \vec{x}_j \rvert^2 = \sum_i \sum_j \Big( \lvert \vec{x}_i - \vec{m} \rvert^2 + \lvert \vec{x}_j - \vec{m} \rvert^2 - 2 (\vec{x}_i - \vec{m}) \cdot (\vec{x}_j - \vec{m}) \Big) = 2n\, \mathrm{RSS}_k - 2 \Big\lvert \sum_i (\vec{x}_i - \vec{m}) \Big\rvert^2 = 2n\, \mathrm{RSS}_k,$$
 
@@ -295,7 +297,7 @@ There are 203 ways to divide six points into nonempty clusters, and the script t
 | 5 | {A}, {B}, {C}, {D}, {E, F} | 0.5 |
 | 6 | six singletons | 0 |
 
-Each step can be checked with the formula of Problem 2. Going from two clusters to three splits $D$ off $\{C, D, E, F\}$, whose mean is $(4, 5.25)$. $D$ is at squared distance $1^2 + 1.75^2 = 4.0625$ from it, so RSS falls by $\frac{4}{3} \times 4.0625 = 5.417$, from 7.875 to 2.458. The lowest RSS falls at every step. [[k-means-in-practice|K-means in practice]] proves that it must, which is why RSS alone cannot choose $K$.
+Each step from $K = 2$ on can be checked with the formula of Problem 2, since each splits one point off a cluster. Going from two clusters to three splits $D$ off $\{C, D, E, F\}$, whose mean is $(4, 5.25)$. $D$ is at squared distance $1^2 + 1.75^2 = 4.0625$ from it, so RSS falls by $\frac{4}{3} \times 4.0625 = 5.417$, from 7.875 to 2.458. The lowest RSS falls at every step. [[k-means-in-practice|K-means in practice]] proves that it must, which is why RSS alone cannot choose $K$.
 
 ## What we have learned
 

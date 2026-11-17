@@ -161,6 +161,12 @@ if __name__ == "__main__":
     assert digits(big) == 5824 == digits(6 ** 7487 // 720)
     assert abs(7487 * log10(6) - log10(720) - 5823.2) < 0.05
     assert stirling2(4, 2) == 7 and stirling2(5, 3) == 25
+    # with empty clusters allowed, the partitions a run can pass through number sum_{j <= K} S(N, j), about K^N / K!
+    at_most = lambda n, k: sum(stirling2(n, j) for j in range(1, k + 1))
+    assert at_most(6, 2) == 32 and at_most(6, 6) == 203
+    for n_, k_ in ((40, 3), (60, 4), (7487, 6)):
+        ratio = Fr(at_most(n_, k_) * factorial(k_), k_ ** n_)
+        assert abs(float(ratio) - 1) < 1e-4, (n_, k_, float(ratio))
 
     # -- the tie at C: seeds A and D are both at squared distance 13 from C
     assert d2(PTS["C"], PTS["A"]) == d2(PTS["C"], PTS["D"]) == 13
@@ -284,13 +290,32 @@ if __name__ == "__main__":
 
     print('\n== Worked problems: k-means.md')
     # Problem 1 (Exercise 16.5): centroids stop changing exactly when assignments stop changing
+    # Run a fixed eight iterations without any stopping test (exact arithmetic), record the assignment g_t made
+    # from the centroids m_(t-1) and the centroids m_t, and compare when each first repeats.
+    first_rep = []
     for s in permutations(names, 2):
+        cents = [tuple(Fr(c).limit_denominator(100) for c in PTS[n]) for n in s]
+        gs, ms, assign = [], [cents], {}
+        for it in range(8):
+            new_assign = {}
+            for name, p in PTS.items():
+                ds = [sum((Fr(a).limit_denominator(100) - b) ** 2 for a, b in zip(p, c)) for c in cents]
+                best = min(range(2), key=lambda k: (ds[k], k))
+                if name in assign and ds[assign[name]] == ds[best]:
+                    best = assign[name]
+                new_assign[name] = best
+            assign = new_assign
+            cents = [tuple(sum(Fr(PTS[n][d]).limit_denominator(100) for n in PTS if assign[n] == k) / sum(1 for n in PTS if assign[n] == k)
+                           for d in range(2)) for k in range(2)]
+            gs.append(dict(assign)); ms.append(cents)
+        rep_g = next(i for i in range(1, 8) if gs[i] == gs[i - 1]) + 1        # iteration at which the assignment first repeats
+        rep_m = next(i for i in range(1, 9) if ms[i] == ms[i - 1])            # iteration whose update first leaves the centroids unchanged
+        first_rep.append((rep_g, rep_m))
+        assert rep_g == rep_m, (s, rep_g, rep_m)
         h = lloyd(PTS, list(s), verbose=False)
-        # h[i] = (iteration, centroids used, assignment made, RSS after assignment, RSS after update)
-        same_assign = [i for i in range(1, len(h)) if h[i][2] == h[i - 1][2]]
-        same_cents = [i for i in range(1, len(h)) if h[i][1] == h[i - 1][1]]
-        assert same_assign == [len(h) - 1] and same_cents == []     # centroids repeat only after the last listed step
-    # two different clusterings can share their centroids: -3, -1, 1, 3 on a line
+        assert h[-1][0] == rep_g                     # and that is where the page's algorithm stops
+    print("   iteration at which assignment and centroids first repeat, 30 ordered seed pairs:", sorted(set(first_rep)))
+    # two different clusterings can share their centroids: the diagonals of a square
     assert Fr(-3 + 3, 2) == Fr(-1 + 1, 2) == 0 and Fr(-3 + 1, 2) != Fr(-1 + 3, 2)
     sq = [(0, 0), (2, 0), (0, 2), (2, 2)]
     assert mean([sq[0], sq[3]]) == mean([sq[1], sq[2]]) == (1.0, 1.0)

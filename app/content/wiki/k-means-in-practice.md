@@ -28,7 +28,7 @@ The test collection is the Reuters-21578 newswire collection (Lewis, 1997) used 
 - `money-fx` (currency markets);
 - `interest` (interest rates).
 
-That leaves 7,487 stories, from the training and test portions together. The categories are very unequal in size: 3,918 `earn` stories and 2,292 `acq`, against 271 to 373 for each of the other four.
+That leaves 7,496 stories, from the training and test portions together. The 9 of them that contain none of the feature terms below are set aside, which leaves 7,487. The categories are very unequal in size: 3,918 `earn` stories and 2,292 `acq`, against 271 to 373 for each of the other four.
 
 Each story was lowercased, split into alphabetic tokens, filtered against a short stop list, and stemmed with the [[porter-stemmer|Porter stemmer]]. Tokens of one letter were dropped. The 3,000 most widespread terms appearing in at least three stories became the features. They were weighted by [[tf-idf|TF-IDF]] with logarithmic term frequency, and each vector was normalized to unit length. On unit vectors, squared Euclidean distance is $2 - 2\cos\theta$, so k-means distances follow [[cosine-similarity|cosine similarity]].
 
@@ -40,8 +40,8 @@ K-means converges to a local minimum of the residual sum of squares (RSS), and w
 
 | Measure | Lowest of 10 runs | Highest of 10 runs |
 |---|---|---|
-| RSS | 6,532.6 | 6,594.5 |
-| Purity | 0.703 | 0.804 |
+| RSS | 6,532.6 | 6,594.7 |
+| Purity | 0.703 | 0.803 |
 | NMI | 0.372 | 0.496 |
 | Rand index | 0.659 | 0.721 |
 | Iterations to converge | 16 | 69 |
@@ -110,7 +110,7 @@ Reuters could be a case like the rectangle, where careful seeding helps greatly,
 | Rand index | 0.652 | 0.778 |
 | Iterations to converge | 15 | 54 |
 
-In these ten runs k-means++ found a slightly lower RSS, both at best and at worst, and needed at most 54 iterations against 69. Its range of purity and NMI was, if anything, wider. Its lowest-RSS run had purity 0.745, NMI 0.382, and RI 0.652, lower on all three than the lowest-RSS random run. Ten runs are too few to say whether those differences are real, which the next section tests with more.
+In these ten runs k-means++ found a slightly lower RSS, both at best and at worst, and needed at most 54 iterations against 69. Its range of purity and NMI was, if anything, wider. Its lowest-RSS run had purity 0.744, NMI 0.382, and RI 0.652, lower on all three than the lowest-RSS random run. Ten runs are too few to say whether those differences are real, which the next section tests with more.
 
 ## Thirty seeds: seeding and restarts measured
 
@@ -119,13 +119,13 @@ The comparison above rests on ten runs of each kind, and the extremes of ten run
 | Measure | Random seeds | k-means++ |
 |---|---|---|
 | RSS | 6,559 (6,549 to 6,575) | 6,571 (6,563 to 6,583) |
-| Purity | 0.784 (0.740 to 0.802) | 0.782 (0.742 to 0.828) |
+| Purity | 0.784 (0.740 to 0.803) | 0.782 (0.742 to 0.828) |
 | NMI | 0.459 (0.401 to 0.509) | 0.486 (0.433 to 0.553) |
 | Rand index | 0.703 (0.662 to 0.737) | 0.730 (0.700 to 0.763) |
 | Adjusted Rand index | 0.305 (0.215 to 0.395) | 0.374 (0.301 to 0.455) |
 | Iterations | 28.5 (21 to 39) | 26.5 (21 to 47) |
 
-On this collection, k-means++ does **not** find tighter clusterings than random seeding. Its median RSS over these 30 runs is slightly higher. Over a larger set of 150 runs of each kind, the two RSS distributions are practically identical: medians 6,567 and 6,568, and a Mann-Whitney test finds no difference ($p = 0.70$). Both methods reached the same lowest RSS, 6,526.9, in some run.
+On this collection, k-means++ does **not** find tighter clusterings than random seeding. Its median RSS over these 30 runs is slightly higher. Over a larger set of 150 runs of each kind, the two RSS distributions are practically identical: medians 6,567 and 6,568, and a Mann-Whitney test finds no difference ($p = 0.72$). Both methods reached the same lowest RSS, 6,526.9, in some run.
 
 So Reuters behaves more like the six points than like the rectangle. The guarantee of Arthur and Vassilvitskii bounds how bad the seeding can be in expectation. It does not promise an improvement on a collection where random seeds already do well, as they evidently do here, with six clusters and categories of very unequal size. What k-means++ did change here is the kind of local minimum found. Its median NMI and adjusted Rand index are higher, so its clusterings agree somewhat better with the categories at the same RSS.
 
@@ -134,15 +134,15 @@ So Reuters behaves more like the six points than like the rectangle. The guarant
 | Seeding | Restarts $r$ | RSS | NMI | Adjusted Rand |
 |---|---|---|---|---|
 | Random | 1 | 6,559 (6,549 to 6,575) | 0.459 (0.401 to 0.509) | 0.305 (0.215 to 0.395) |
-| Random | 3 | 6,548 (6,533 to 6,554) | 0.425 (0.397 to 0.490) | 0.276 (0.205 to 0.335) |
+| Random | 3 | 6,548 (6,533 to 6,554) | 0.425 (0.397 to 0.490) | 0.276 (0.205 to 0.337) |
 | Random | 5 | 6,544 (6,533 to 6,550) | 0.425 (0.397 to 0.479) | 0.273 (0.205 to 0.328) |
 | k-means++ | 1 | 6,571 (6,563 to 6,583) | 0.486 (0.433 to 0.553) | 0.374 (0.301 to 0.455) |
-| k-means++ | 3 | 6,549 (6,541 to 6,556) | 0.457 (0.404 to 0.503) | 0.294 (0.243 to 0.365) |
+| k-means++ | 3 | 6,549 (6,541 to 6,556) | 0.457 (0.404 to 0.503) | 0.293 (0.243 to 0.365) |
 | k-means++ | 5 | 6,542 (6,533 to 6,547) | 0.435 (0.397 to 0.474) | 0.286 (0.207 to 0.341) |
 
 **Example (what the best of five buys).** Keeping the best of five runs lowers RSS and lowers agreement with the six categories. Restarts do their job on RSS: the median RSS falls by about 15 to 30 and its spread narrows. But with either seeding, the best of five has lower NMI and adjusted Rand index than a single run.
 
-A common assumption is "lower RSS means a better clustering." On Reuters it fails for a specific reason. The lowest-RSS clusterings are the ones that split the large `earn` category into several tight groups and merge the small categories. So minimizing RSS harder moves the result away from the editors' categories. Across all 300 runs, RSS and NMI are positively correlated: Spearman's $\rho = 0.30$, with a 95 percent interval of 0.20 to 0.40 by Fisher's transformation and a two-sided p-value of $7 \times 10^{-8}$. A *worse* RSS goes with a *better* match to the labels.
+A common assumption is "lower RSS means a better clustering." On Reuters it fails for a specific reason. The lowest-RSS clusterings are the ones that split the large `earn` category into several tight groups and merge the small categories. So minimizing RSS harder moves the result away from the editors' categories. Across all 300 runs, RSS and NMI are positively correlated: Spearman's $\rho = 0.30$, with a 95 percent interval of 0.20 to 0.40 by Fisher's transformation and a two-sided p-value of $9 \times 10^{-8}$. A *worse* RSS goes with a *better* match to the labels.
 
 {{figure: rss-vs-nmi.svg | RSS against NMI for 150 runs with random seeds and 150 with k-means++ seeds, K = 6. Notice that the two seeding methods cover the same range of RSS, and that the runs with the lowest RSS, at the left, do not have the highest NMI; if anything the trend runs the other way.}}
 
@@ -154,12 +154,12 @@ The lowest-RSS k-means++ clustering shows what a low-RSS clustering of Reuters l
 
 | Cluster | earn | acq | crude | trade | money-fx | interest |
 |---|---|---|---|---|---|---|
-| 1 | 412 | 2,070 | 94 | 0 | 2 | 3 |
+| 1 | 413 | 2,069 | 94 | 0 | 2 | 3 |
 | 2 | 515 | 0 | 0 | 0 | 0 | 0 |
-| 3 | 836 | 0 | 0 | 0 | 0 | 0 |
-| 4 | 863 | 1 | 0 | 0 | 0 | 0 |
-| 5 | 513 | 0 | 0 | 0 | 0 | 0 |
-| 6 | 779 | 221 | 279 | 326 | 305 | 268 |
+| 3 | 835 | 0 | 0 | 0 | 0 | 0 |
+| 4 | 866 | 1 | 0 | 0 | 0 | 0 |
+| 5 | 512 | 0 | 0 | 0 | 0 | 0 |
+| 6 | 777 | 222 | 279 | 326 | 305 | 268 |
 
 K-means divided `earn` into four nearly pure clusters. It put all of `trade`, nearly all of `money-fx` and `interest`, and three quarters of `crude` together in one. The highest-weighted terms of each centroid show why. The four `earn` clusters are:
 
@@ -193,10 +193,10 @@ The table gives the eight highest-scoring terms under each method for the six cl
 |---|---|---|
 | 1 (2,581 stories, mostly `acq`) | share, stock, acquir, it, compani, ha, common, inc | v (−), net (−), shr (−), qtr (−), ct (−), rev (−), acquir, note (−) |
 | 2 (515, `earn`) | qtly, div, pai, record, prior, april, ct, set | div, qtly, record, pai, prior, april, v, ct |
-| 3 (836, `earn`) | loss, v, profit, shr, rev, net, th, ct | loss, shr, v, net, th, rev, ct, qtr |
-| 4 (864, `earn`) | v, shr, net, st, ct, qtr, rev, avg | shr, v, net, qtr, st, ct, rev, it (−) |
-| 5 (513, `earn`) | rd, nine, mth, v, shr, net, qtr, ct | rd, nine, mth, qtr, shr, v, net, ct |
-| 6 (2,178, mixed) | rate, billion, bank, pct, he, trade, from, market | lt (−), he, ct (−), v (−), shr (−), rate, last, rev (−) |
+| 3 (835, `earn`) | loss, v, profit, shr, rev, net, th, ct | loss, shr, v, net, th, rev, ct, qtr |
+| 4 (867, `earn`) | v, shr, net, st, ct, qtr, rev, avg | shr, v, net, qtr, st, ct, rev, it (−) |
+| 5 (512, `earn`) | rd, nine, mth, v, shr, net, qtr, ct | rd, nine, mth, qtr, shr, v, net, ct |
+| 6 (2,177, mixed) | rate, billion, bank, pct, he, trade, from, market | lt (−), he, ct (−), v (−), shr (−), rate, last, rev (−) |
 
 Three things can be read from it, all observations on this clustering.
 
@@ -214,7 +214,7 @@ Six clusters were asked for because Reuters has six categories. Without labels, 
 |---|---|---|---|---|---|---|---|---|---|---|
 | RSS | 6,848 | 6,684 | 6,639 | 6,591 | 6,529 | 6,474 | 6,399 | 6,354 | 6,284 | 6,199 |
 
-Repeating this with 30 k-means++ runs for each $K$ from 2 to 50 shows the whole curve and how much it varies from run to run. With two or three clusters all 30 runs found the same clustering. From four clusters on, the runs spread out, and the lowest of 30 runs is 20 to 40 below the median.
+Repeating this with 30 k-means++ runs for each of nine values of $K$ from 2 to 50 (2, 3, 4, 6, 8, 12, 20, 30 and 50) shows the shape of the curve and how much it varies from run to run. With two clusters all 30 runs reached the same RSS, 6,848.3. With three, 29 runs reached 6,683.6 and one stopped at 6,825.1. From four clusters on, the runs spread out, and the lowest of 30 runs is 20 to 40 below the median.
 
 {{figure: rss-by-k.svg | RSS against the number of clusters K on Reuters, the median of 30 k-means++ runs with its interquartile range as a band, and the lowest of the 30. Notice that RSS falls as K grows, steeply from two to three clusters and then steadily, with no knee and nothing special at six, the number of categories.}}
 
@@ -229,7 +229,9 @@ $$L = -\frac{NM}{2} \log 2\pi - \frac{1}{2}\, \mathrm{RSS}, \qquad \text{so} \qq
 
 The last term is the same for every $K$ and drops out of the comparison. The free parameters are the coordinates of the $K$ centroids, $q = KM$. So AIC minimizes $\mathrm{RSS}(K) + 2MK$ (Manning, Raghavan, and Schütze, 2008, §16.4.1). [[model-based-clustering|Model-based clustering and the EM algorithm]] makes the probability model precise.
 
-**Example (AIC on Reuters).** With $M = 3{,}000$ features, AIC chooses a single cluster. The penalty is $\lambda = 6{,}000$ per cluster, and no step in the table of RSS by $K$ lowers RSS by anything close to that, so within the table the choice is $K = 2$. Below the table it is $K = 1$. One cluster has RSS 7,135.7, so going to two clusters lowers RSS by 287 and costs 6,000. Three or more clusters could never win: with unit vectors the RSS of one cluster is at most $N = 7{,}487$, less than the 12,000 that two extra clusters cost. The course text reports the same outcome on its own example. The general difficulty with a penalty is that the answer depends on $\lambda$, which moves the choice of $K$ to a choice of $\lambda$. Problem 2 below finds the values of $\lambda$ that would select each $K$.
+The penalty $2M$ rests on the variance being fixed at 1. With variance $\sigma^2$ in every coordinate, $-2L = \mathrm{RSS}/\sigma^2 + NM \log(2\pi\sigma^2)$, and AIC minimizes $\mathrm{RSS}(K) + 2M\sigma^2 K$. Unit-length TF-IDF vectors in 3,000 dimensions vary far less than 1 per coordinate. Around the single mean of the collection the variance per coordinate is $7{,}135.7/(7{,}487 \times 3{,}000) \approx 3.2 \times 10^{-4}$. So a variance of 1 overstates the penalty about three thousandfold. The count $q = KM$ also leaves out the cluster assignments, which the model fits as well. The course text makes the same two simplifications.
+
+**Example (AIC on Reuters).** With $M = 3{,}000$ features and the variance fixed at 1, AIC chooses a single cluster. That outcome is a consequence of the variance assumption, not a finding about the collection. The penalty is $\lambda = 6{,}000$ per cluster, and no step in the table of RSS by $K$ lowers RSS by anything close to that, so within the table the choice is $K = 2$. Below the table it is $K = 1$. One cluster has RSS 7,135.7, so going to two clusters, at the lowest RSS found for $K = 2$, lowers RSS by 287 and costs 6,000. Three or more clusters could never win: with unit vectors the RSS of one cluster is at most $N = 7{,}487$, less than the 12,000 that two extra clusters cost. The course text reports the same outcome on its own example. The general difficulty with a penalty is that the answer depends on $\lambda$, which moves the choice of $K$ to a choice of $\lambda$. Problem 2 below finds the values of $\lambda$ that would select each $K$.
 
 With labels available, the external measures can be plotted against $K$ as well. On Reuters the adjusted Rand index peaks at $K = 6$, the number of categories ([[clustering-evaluation|evaluating clusterings]] shows the curves). But labels are exactly what clustering usually lacks, and a measure that needs them cannot choose $K$ for an unlabeled collection. The silhouette, a label-free measure that can compare clusterings with different $K$, is defined and worked in [[clustering-evaluation|evaluating clusterings]]; the Reuters runs here were not scored with it.
 
@@ -274,13 +276,13 @@ which depends on the centroid's length as well as its direction.
 | Measure | Standard k-means | Spherical k-means |
 |---|---|---|
 | RSS | 6,559 (6,549 to 6,575) | 6,585 (6,578 to 6,600) |
-| Purity | 0.784 (0.740 to 0.802) | 0.807 (0.783 to 0.825) |
+| Purity | 0.784 (0.740 to 0.803) | 0.807 (0.783 to 0.825) |
 | NMI | 0.459 (0.401 to 0.509) | 0.505 (0.471 to 0.543) |
 | Rand index | 0.703 (0.662 to 0.737) | 0.737 (0.703 to 0.752) |
 | Adjusted Rand index | 0.305 (0.215 to 0.395) | 0.381 (0.306 to 0.414) |
 | Iterations | 28.5 (21 to 39) | 22.5 (17 to 29) |
 
-Spherical k-means ended with a higher RSS in all 30 paired starts, which is unsurprising, since RSS is not what it optimizes. It ended with a higher NMI in 27 of the 30 and a higher adjusted Rand index in 25. So on this collection, assigning by direction alone gave clusterings closer to the categories. That fits the pattern of the whole article: here, clusterings with a slightly worse RSS agreed better with the editors.
+Spherical k-means ended with a higher RSS in all 30 paired starts. That is expected but not guaranteed: RSS is not what spherical k-means optimizes, while each standard run stops at a local minimum of RSS that a different partition could in principle beat. It ended with a higher NMI in 27 of the 30 and a higher adjusted Rand index in 25. So on this collection, assigning by direction alone gave clusterings closer to the categories. That fits the pattern of the whole article: here, clusterings with a slightly worse RSS agreed better with the editors.
 
 ## Worked problems
 
@@ -328,7 +330,7 @@ Starting points, $K$ and the vectors each change what k-means finds, not always 
 
 Throughout this article the clusterings were graded by purity, NMI and the Rand index, and the three did not always agree. On Reuters, purity rose with $K$ while the adjusted Rand index peaked at six. [[clustering-evaluation|Evaluating clusterings]] defines them step by step on a seventeen-document example, tests each on clusterings that should score badly, and shows what each one rewards. Before that, [[model-based-clustering|Model-based clustering and the EM algorithm]] treats the clusters as probability distributions, which turns the hard assignments of k-means into degrees of membership.
 
-The experiment scripts are `tools/experiments/clustering/reuters_kmeans.py` (the ten-run tables, the contingency table and RSS by $K$), `reuters_restarts.py` (the 30-seed measurements) and `reuters_labels.py` (the cluster labels, the single-cluster RSS and the spherical runs). The small examples and the worked problems are computed by `lloyd_worked.py`. All are in the site repository.
+The experiment scripts are `tools/experiments/clustering/reuters_kmeans.py` (the ten-run tables, the contingency table and RSS by $K$), `reuters_restarts.py` (the 30-seed measurements) and `reuters_labels.py` (the cluster labels, the single-cluster RSS and the spherical runs). The small examples and the worked problems are computed by `lloyd_worked.py`. All are in the site repository. The Reuters runs are seeded and the order of the feature terms is fixed, with ties in document frequency broken by first occurrence and then alphabetically, so a rerun reproduces every number here exactly. That order matters more than it might seem. With equally frequent terms in a different order the vectors are the same, but sums are rounded differently, and a story almost equally near two centroids can tip a run into a different local minimum.
 
 ## References
 

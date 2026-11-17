@@ -137,7 +137,7 @@ if __name__ == "__main__":
     HCgO, HOgC = cond_entropy(a, g), cond_entropy(g, a)
     print(f"H(C|Omega) {HCgO:.4f}  H(Omega|C) {HOgC:.4f}")
     assert close(m["I"], m["Hcls"] - HCgO) and close(m["I"], m["Hclu"] - HOgC)
-    assert HCgO >= 0 and HOgC >= 0 and m["I"] <= min(m["Hclu"], m["Hcls"]) <= (m["Hclu"] + m["Hcls"]) / 2
+    assert m["I"] <= min(m["Hclu"], m["Hcls"]) <= (m["Hclu"] + m["Hcls"]) / 2
     assert r4(HCgO) == 0.6632 and r4(HOgC) == 0.7031
     assert r4(m["I"]) == 0.3919 and r4(m["Hclu"]) == 1.0951 and r4(m["Hcls"]) == 1.0551
     # singletons: I = H(C), H(Omega) = log N, NMI = 2 H(C) / (H(C) + log N)
@@ -239,8 +239,12 @@ if __name__ == "__main__":
     show("doubled", m2)
     assert close(m2["purity"], m["purity"]) and close(m2["I"], m["I"]) and close(m2["NMI"], m["NMI"])
     assert (m2["TP"], m2["FP"], m2["FN"], m2["TN"]) == (97, 80, 96, 288) and C2(34) == 561
-    assert sum(map(C2, (12, 12, 10))) == 177 and sum(map(C2, (16, 10, 8))) == 193
-    assert sum(map(C2, (10, 8, 6, 4, 2, 2, 2))) == 97
+    # the pair counts as the page derives them, from the sizes in the doubled data
+    assert sorted(collections.Counter(a2).values()) == [10, 12, 12] and sorted(collections.Counter(g2).values()) == [8, 10, 16]
+    assert sum(map(C2, collections.Counter(a2).values())) == 177 == m2["TP"] + m2["FP"]
+    assert sum(map(C2, collections.Counter(g2).values())) == 193 == m2["TP"] + m2["FN"]
+    assert sorted(collections.Counter(zip(a2, g2)).values()) == [2, 2, 2, 4, 6, 8, 10]
+    assert sum(map(C2, collections.Counter(zip(a2, g2)).values())) == 97
     print(f"   doubled: P {m2['P']:.4f} R {m2['R']:.4f} RI {m2['RI']:.4f} F5 {m2['F5']:.4f} F1 {m2['F1']:.4f} ARI {m2['ARI']:.4f} "
           f"AMI {ami(a2, g2):.4f} E[TP] {m2['expTP']:.2f}")
     assert m2["RI"] > m["RI"] and m2["F5"] > m["F5"]
@@ -274,7 +278,8 @@ if __name__ == "__main__":
     mo = measures(one, g)
     assert (mo["TP"], mo["FP"], mo["FN"], mo["TN"]) == (44, 92, 0, 0) and close(mo["expTP"], 44) and mo["ARI"] == 0
     assert (ms["TP"], ms["FP"], ms["FN"], ms["TN"]) == (0, 0, 44, 92) and ms["expTP"] == 0 and ms["ARI"] == 0
-    assert close((136 + 44) / 2 - 44, 46) and close((0 + 44) / 2 - 0, 22)
+    ari_den = lambda mm: ((mm["TP"] + mm["FP"]) + (mm["TP"] + mm["FN"])) / 2 - mm["expTP"]
+    assert close(ari_den(mo), 46) and close(ari_den(ms), 22)
 
     # --- the numbers as the article prints them
     # silhouette table (a, b, s for the two clusterings), means, and the distances quoted in the text
@@ -323,8 +328,46 @@ if __name__ == "__main__":
     # Problem 2 as printed
     assert r4(msub["Hclu"]) == 1.3664 and r3(msub["NMI"]) == 0.871 and r3(msub["RI"]) == 0.890 and r3(msub["ARI"]) == 0.723
     assert (msub["TP"], msub["FN"], msub["TN"], msub["FP"]) == (29, 15, 92, 0) and close(msub["purity"], 1)
-    # Reuters singleton formula: ln 7487
+    # Reuters singleton formula: ln 7487 (one-line arithmetic shown on the page)
     assert round(math.log(7487), 2) == 8.92
+
+    # --- Review of the reference pass (Nov 2026)
+    ent = lambda sizes: -sum(s / sum(sizes) * math.log(s / sum(sizes)) for s in sizes)
+    # the entropy need not grow with the number of clusters; splitting a cluster never lowers it; log N is the maximum
+    assert r3(ent([15, 1, 1])) == 0.444 and r3(ent([9, 8])) == 0.691 and ent([15, 1, 1]) < ent([9, 8])
+    rnd_ = random.Random(7)
+    for _ in range(2000):
+        sizes = [rnd_.randint(1, 9) for _ in range(rnd_.randint(1, 6))]
+        i_ = rnd_.randrange(len(sizes))
+        if sizes[i_] >= 2:
+            a_part = rnd_.randint(1, sizes[i_] - 1)
+            split = sizes[:i_] + [a_part, sizes[i_] - a_part] + sizes[i_ + 1:]
+            gain = sizes[i_] / sum(sizes) * ent([a_part, sizes[i_] - a_part])
+            assert close(ent(split) - ent(sizes), gain, 1e-12) and ent(split) >= ent(sizes)
+        assert ent(sizes) <= math.log(sum(sizes)) + 1e-12
+    assert close(ent([1] * 17), math.log(17))
+    # the doubled collection: why the AMI and the ARI rise
+    T1, T2 = C2(17), C2(34)
+    eri = lambda mm, T: 1 - ((mm["TP"] + mm["FP"]) + (mm["TP"] + mm["FN"]) - 2 * mm["expTP"]) / T
+    e1, e2 = eri(m, T1), eri(m2, T2)
+    emi2 = expected_mi(a2, g2)
+    print(f"   doubled: E[RI] {e1:.4f} -> {e2:.4f}; RI {m['RI']:.4f} -> {m2['RI']:.4f}; E[I] {emi:.4f} -> {emi2:.4f}; "
+          f"ARI with the new RI only {(m2['RI'] - e1) / (1 - e1):.3f}, with the new E[RI] only {(m['RI'] - e2) / (1 - e2):.3f}")
+    assert r3(e1) == 0.573 and r3(e2) == 0.558 and r3(m["RI"]) == 0.676 and r3(m2["RI"]) == 0.686
+    assert r3(emi) == 0.152 and r3(emi2) == 0.066
+    assert round((m2["RI"] - e1) / (1 - e1), 2) == 0.27 and round((m["RI"] - e2) / (1 - e2), 2) == 0.27
+    assert close((m2["RI"] - e2) / (1 - e2), m2["ARI"])
+    # the ARI's denominator (A + B)/2 - AB/T is positive unless A = B = 0 or A = B = T
+    for _ in range(3000):
+        n_ = rnd_.randint(2, 12)
+        aa = [rnd_.randrange(rnd_.randint(1, n_)) for _ in range(n_)]
+        gg = [rnd_.randrange(rnd_.randint(1, n_)) for _ in range(n_)]
+        A_ = sum(map(C2, collections.Counter(aa).values())); B_ = sum(map(C2, collections.Counter(gg).values())); T_ = C2(n_)
+        den = (A_ + B_) / 2 - A_ * B_ / T_
+        degenerate = (A_ == B_ == 0) or (A_ == B_ == T_)
+        assert (abs(den) < 1e-12) == degenerate and den > -1e-12, (aa, gg)
+    # the F measure of the singletons: no same-cluster pair, so precision is 0/0; the script's convention is 0
+    assert ms["TP"] + ms["FP"] == 0 and ms["R"] == 0 and ms["F1"] == 0 and ms["F5"] == 0
 
     try:
         from sklearn import metrics

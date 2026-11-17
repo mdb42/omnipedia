@@ -130,6 +130,8 @@ $$\vec{\mu}_k = \frac{1}{N_k} \sum_n r_{nk}\, \vec{x}_n.$$
 
 $$\sigma_k^2 = \frac{S_k}{M N_k}.$$
 
+The weighted sum of squares is smallest at the same $\vec{\mu}_k$ whatever $\sigma_k^2$ is, so fixing the means first and then the variance gives the joint maximum of $Q$. The formula needs $S_k > 0$. If the whole weight of component $k$ lies on one point, $S_k = 0$, $g$ grows without bound as $s \to 0$, and the M step has no maximizer. That is the collapse described under "An unbounded likelihood" below.
+
 If all components must share one variance, the same argument applied to the sum over $k$ gives $\sigma^2 = \sum_k S_k / (MN)$. If the variance is held fixed, this update is skipped.
 
 ### The likelihood never decreases
@@ -189,7 +191,7 @@ Taking $-2\sigma^2 \log$ of all three and summing over $n$,
 
 $$\sum_n d_n^{*} \;\le\; G(\Theta) \;\le\; \sum_n d_n^{*} + 2 N \sigma^2 \log \frac{1}{\alpha_{\min}}.$$
 
-The left side is the sum of squared distances from each point to its nearest mean. That is the RSS of the means with the best assignment, the quantity k-means minimizes. So $G$ tends to it as $\sigma^2 \to 0$, uniformly in the means. This is the sense in which minimal RSS and maximum likelihood are equivalent criteria for k-means (Manning, Raghavan, and Schütze, 2008, §16.5; Bishop, 2006, chapter 9).
+The left side is the sum of squared distances from each point to its nearest mean. That is the RSS of the means with the best assignment, the quantity k-means minimizes. So $G$ tends to it as $\sigma^2 \to 0$, uniformly in the means when the weights are fixed. Manning, Raghavan, and Schütze (2008, §16.4.1, §16.5) state the equivalence of minimal RSS and maximum likelihood for the hard-assignment version of this model, in which each point is charged to one component only. Its log-likelihood is exactly $-\mathrm{RSS}/2\sigma^2$ plus a constant, at any variance. The bound above says in what sense the equivalence also holds for the soft mixture: in the limit (Bishop, 2006, chapter 9).
 
 **The limit checked on the six points.** Take the centroids of Lloyd's second iteration, $(1, 1)$ and $(3.5, 4.6)$. Point $B$ is at squared distances 1.25 and 10.76 from them. Its responsibility for the first component is 0.629 at $\sigma^2 = 9$, 0.767 at $\sigma^2 = 4$, 0.991 at $\sigma^2 = 1$ and 1.000 at $\sigma^2 = 0.25$. With $\sigma^2 = 0.01$, the EM means from the seeds $A$ and $B$ agree with Lloyd's centroids at every iteration to within $10^{-6}$. At the final centroids with equal weights, the bound above reads $7.875 \le G \le 7.875 + 8.32\,\sigma^2$, and the script finds
 
@@ -231,7 +233,13 @@ The text seeds cluster 1 with document 6 and cluster 2 with document 7. The firs
 
 The run has three phases. In five iterations the cocoa documents gather in cluster 1 and the sugar documents in cluster 2. Then comes a long flat stretch in which only document 6, *sweet chocolate*, is in doubt. Finally document 6 crosses to cluster 2, and the run settles on documents 1 to 5 against documents 6 to 11. Our values agree with every printed digit of the text's table at iterations 2 to 5 and 25, except one parameter in the third decimal (0.639 against 0.640). The text's column for iteration 15 falls between our iterations 13 and 14. On the flat stretch the timing depends on small details of the arithmetic.
 
-**Smoothing is doing real work here.** Run the same start without $\epsilon$, which is the exact EM of the derivation. It stops after eight iterations with documents 1 to 6 against 7 to 11, at $L = -65.64$, lower than the $-64.27$ of the smoothed run. The reason is a zero. Once cluster 2 holds no document containing *chocolate*, the M step sets $q_{\text{chocolate},2} = 0$. Then document 6 has probability zero under cluster 2, its responsibility $r_{6,2}$ is exactly zero, and the next M step leaves the parameter at zero. Exact EM can never leave such a point. The proof above is not contradicted: the likelihood did not decrease. It shows that a point where EM stops need not be a maximum.
+**Smoothing is doing real work here.** Run the same start without $\epsilon$, which is the exact EM of the derivation. It stops after eight iterations with documents 1 to 6 against 7 to 11, at $L = -65.64$, lower than the $-64.27$ of the smoothed run. The reason is a zero. The starting column gives both documents that contain *chocolate*, 1 and 6, wholly to cluster 1, so the first M step already sets $q_{\text{chocolate},2} = 0$. Then document 6 has probability zero under cluster 2, its responsibility $r_{6,2}$ is exactly zero, and the next M step leaves the parameter at zero. Exact EM can never leave such a point.
+
+The proof above is not contradicted: the likelihood did not decrease. But the stopping point is not a maximum, nor even a stationary point. It lies on the boundary of the parameter space, and the likelihood rises as soon as the parameter leaves zero. To see it, hold every other parameter at its value there and raise $q_{\text{chocolate},2}$ from 0 to a small $\eta$. Document 6 gains the probability $\alpha_2\, \eta\, \tilde{P}_2$, where $\tilde{P}_2$ is the product of its other cluster-2 factors, on top of its cluster-1 probability $\alpha_1 P_1$. Each of the five documents of cluster 2, none of which contains *chocolate*, has its probability multiplied by $1 - \eta$. Documents 1 to 5 have probability zero under cluster 2 for other reasons and are unaffected. So
+
+$$\frac{dL}{d\eta}\Big|_{\eta = 0} = \frac{\alpha_2 \tilde{P}_2}{\alpha_1 P_1} - 5 = 7.93 - 5 = 2.93 > 0.$$
+
+Exact EM cannot take that step, because every update of the parameter multiplies by the zero responsibility.
 
 The smoothed M step is not the maximizer of $F$, so the theorem does not cover it. In this run the log-likelihood still rose at every iteration, which is an observation, not a guarantee.
 
@@ -247,7 +255,7 @@ The unit's running collection is the 7,487 Reuters stories in six categories fro
 
 | Measure | K-means on TF-IDF vectors | Bernoulli mixture by EM |
 |---|---|---|
-| Purity | 0.784 (0.740 to 0.802) | 0.773 (0.762 to 0.784) |
+| Purity | 0.784 (0.740 to 0.803) | 0.773 (0.762 to 0.784) |
 | NMI | 0.459 (0.401 to 0.509) | 0.418 (0.393 to 0.440) |
 | Rand index | 0.703 (0.662 to 0.737) | 0.772 (0.756 to 0.779) |
 | Adjusted Rand index | 0.305 (0.215 to 0.395) | 0.495 (0.435 to 0.504) |
@@ -256,9 +264,9 @@ The unit's running collection is the 7,487 Reuters stories in six categories fro
 Four things stand out, all of them observations on this collection.
 
 - **The measures disagree about the winner.** The mixture has the lower purity and NMI and the higher Rand index and adjusted Rand index. The two methods also use different document representations, so the table compares two pipelines, not only two algorithms.
-- **The soft clustering is nearly hard.** In the median run, 96.7 percent of the stories have a responsibility above 0.99 for one cluster. A document's likelihood is a product of 3,000 factors, so the ratio between two clusters is usually enormous, and Bayes' rule turns it into a probability near 0 or 1. The text's remark that its eleven-document example ends hard "somewhat atypically" does not carry over to this model at this size.
+- **The soft clustering is nearly hard.** Over the 30 runs, the median share of stories with a responsibility above 0.99 for one cluster is 96.7 percent (interquartile range 96.5 to 96.9). A document's likelihood is a product of 3,000 factors, so the ratio between two clusters is usually enormous, and Bayes' rule turns it into a probability near 0 or 1. The text's remark that its eleven-document example ends hard "somewhat atypically" does not carry over to this model at this size.
 - **Every run stopped somewhere different.** The 30 runs ended at 30 distinct log-likelihoods, from $-1{,}063{,}317$ to $-1{,}051{,}200$. EM took about four times as many iterations as k-means.
-- **A higher likelihood did not mean better agreement with the categories.** Over the 30 runs the rank correlation between log-likelihood and NMI is $-0.12$. [[k-means-in-practice|K-means in practice]] found the same about RSS.
+- **A higher likelihood did not mean better agreement with the categories.** Over the 30 runs the rank correlation between log-likelihood and NMI is $-0.12$ (two-sided $p = 0.52$). That is no detectable relation, and not the positive one that "a higher likelihood is better" would predict. [[k-means-in-practice|K-means in practice]] found a clearer version of the same warning for RSS over 300 runs.
 
 ## What EM does not guarantee
 
@@ -266,7 +274,7 @@ The theorem promises that the likelihood does not fall. It promises nothing more
 
 **Local maxima.** Different starts end at different likelihoods. On the eleven documents, exact EM from 30 random soft starts ended at 20 distinct log-likelihoods between $-72.38$ and $-64.27$. Seven runs reached $-64.27$, the clustering of documents 1 to 5 against 6 to 11. The median run ended at $-67.04$. The usual remedies are those of k-means: several starts, keeping the highest likelihood, or a start from another algorithm's clustering. The text recommends a k-means clustering as the start, which EM then softens.
 
-**Stopping points that are not maxima.** The exact run on the eleven documents stopped at $-65.64$ because of a zero parameter, although a slightly perturbed run climbed on to $-64.27$. In general, the limit points of EM are stationary points of the likelihood under regularity conditions, and need not be local maxima (Wu, 1983).
+**Stopping points that are not maxima.** The exact run on the eleven documents stopped at $-65.64$ at a point on the boundary of the parameter space, where a zero parameter blocks the direction in which the likelihood increases. That point is neither a local maximum nor a stationary point, as the derivative computed above shows. Away from the boundary the guarantee is also limited. Under regularity conditions, which include that the iterates stay in the interior of the parameter space, every limit point of EM is a stationary point of the likelihood, and a stationary point need not be a local maximum (Wu, 1983). The boundary point of the eleven documents falls outside those conditions.
 
 **An unbounded likelihood.** For Gaussian mixtures in which each component has its own variance, the maximum of the likelihood does not exist. Put the first mean exactly on a data point $\vec{x}_1$ and let its variance $s$ shrink, keeping the second component fixed with positive density everywhere. The density of $\vec{x}_1$ is at least $\alpha_1 (2\pi s)^{-M/2}$, which grows without bound. Every other point keeps a density of at least $\alpha_2$ times that of the second component. So $L \to \infty$ as $s \to 0$ (Bishop, 2006, chapter 9). On the six points, with the first component on $A$ and the second fitted to all six points:
 
@@ -278,7 +286,7 @@ EM can find these degenerate solutions. Fitting a variance per component from ea
 
 A single shared variance removes the problem whenever the data have more than $K$ distinct points. Then two distinct points share a nearest mean, so one of them is at distance at least $\delta$ from every mean, where $\delta$ is half the smallest distance between distinct points. Its density is at most $(2\pi\sigma^2)^{-M/2} e^{-\delta^2/2\sigma^2}$, and every other density is at most $(2\pi\sigma^2)^{-M/2}$. Hence $L \le -\frac{NM}{2} \log(2\pi\sigma^2) - \frac{\delta^2}{2\sigma^2}$, which is bounded above over all $\sigma^2 > 0$. On the six points all 15 seed pairs reached the same fit, $L = -18.32$ with $\sigma^2 = 0.658$.
 
-**Choosing the number of components.** The likelihood cannot choose $K$. A mixture with $K + 1$ components can copy any mixture with $K$ by giving the extra component a weight near zero, so the largest attainable likelihood never falls as $K$ grows. The standard criteria subtract a penalty for the number of free parameters, $q(K)$. The Akaike criterion minimizes $-2L + 2q(K)$ (Manning, Raghavan, and Schütze, 2008, §16.4.1), and the Bayesian information criterion minimizes $-2L + q(K) \log N$ (Schwarz, 1978). Both rest on large-sample arguments for well-behaved models and independent data. Mixtures and text meet those conditions poorly, and the text warns that AIC can rarely be applied to text clustering without modification. This article did not test either criterion on Reuters. One current use of this machinery is in retrieval for language models: RAPTOR clusters passage embeddings with Gaussian mixtures fitted by EM, with the number of components chosen by the Bayesian information criterion (Sarthi et al., 2024).
+**Choosing the number of components.** The likelihood cannot choose $K$. A mixture with $K + 1$ components can copy any mixture with $K$ by giving the extra component a weight near zero, so the largest attainable likelihood never falls as $K$ grows. The standard criteria subtract a penalty for the number of free parameters, $q(K)$. The Akaike criterion minimizes $-2L + 2q(K)$ (Manning, Raghavan, and Schütze, 2008, §16.4.1), and the Bayesian information criterion minimizes $-2L + q(K) \log N$ (Schwarz, 1978). Both rest on large-sample arguments. Schwarz derived his for independent observations from an exponential family, which a mixture is not. For mixtures the regularity those arguments need also fails where a component's weight reaches 0 or two components coincide, because the parameters are then not identifiable. Both criteria are used for mixtures as heuristics, and the text warns that AIC can rarely be applied to text clustering without modification. This article did not test either criterion on Reuters. One current use of this machinery is in retrieval for language models: RAPTOR clusters passage embeddings with Gaussian mixtures fitted by EM, with the number of components chosen by the Bayesian information criterion (Sarthi et al., 2024).
 
 ## Worked problems
 
@@ -316,7 +324,7 @@ where $L(K)$ is the largest log-likelihood with $K$ clusters. For the eleven doc
 
 ## What we have learned
 
-Model-based clustering replaces the centroids of k-means with probability distributions and its objective with a likelihood. The EM algorithm maximizes a lower bound that the E step makes tight and the M step raises, so the likelihood never decreases. Its E step is classification by Bayes' rule, and its M step is training with fractional counts. K-means is the limit of EM for spherical Gaussians with one fixed variance as that variance goes to zero: the responsibilities harden, the means become centroids, and the scaled log-likelihood becomes RSS. The guarantee stops at monotonicity. EM ends at local maxima and sometimes at points that are not maxima, and a Gaussian mixture with free variances has no maximum at all.
+Model-based clustering replaces the centroids of k-means with probability distributions and its objective with a likelihood. The EM algorithm maximizes a lower bound that the E step makes tight and the M step raises, so the likelihood never decreases. Its E step is classification by Bayes' rule, and its M step is training with fractional counts. K-means is the limit of EM for spherical Gaussians with one fixed variance as that variance goes to zero: the responsibilities harden, the means become centroids, and the scaled log-likelihood becomes RSS. The guarantee stops at monotonicity. EM ends at local maxima, and on the boundary of the parameter space it can stop at a point that is not even stationary. A Gaussian mixture with free variances has no maximum at all.
 
 On Reuters the mixture and k-means were graded with purity, NMI and the Rand index, and the measures disagreed about which was better. [[clustering-evaluation|Evaluating clusterings]] defines each measure and shows what each one rewards. The mixture of this article gives every document one hidden cluster. [[probabilistic-latent-semantic-analysis|Probabilistic latent semantic analysis]] gives every word occurrence its own, and is fitted by the same algorithm.
 

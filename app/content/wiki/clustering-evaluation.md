@@ -5,7 +5,7 @@ tags: information retrieval, clustering, evaluation
 topic: text-clustering
 ---
 
-The lowest-RSS k-means clustering of the six-category Reuters collection put 74.5 percent of the stories in a cluster dominated by their own category. By another measure, normalized mutual information, it scored only 0.38 out of 1. Is it a good clustering or not? Neither number settles it, because the two answer different questions. Purity says that most clusters are dominated by one category. NMI says that the clusters reveal little about which category a story belongs to. Both are true of this clustering, and no single measure decides whether a clustering is good.
+The lowest-RSS k-means clustering of the six-category Reuters collection put 74.4 percent of the stories in a cluster dominated by their own category. By another measure, normalized mutual information, it scored only 0.38 out of 1. Is it a good clustering or not? Neither number settles it, because the two answer different questions. Purity says that most clusters are dominated by one category. NMI says that the clusters reveal little about which category a story belongs to. Both are true of this clustering, and no single measure decides whether a clustering is good.
 
 A classifier can be checked against the right answers. A clustering, by definition, has none: it was asked to find groups no one specified. Judging one therefore means deciding what "good" should mean, and the main choices give different answers. A **clustering evaluation measure** turns one of those choices into a number.
 
@@ -147,9 +147,9 @@ $$\mathrm{NMI}(\Omega, C) = \frac{I(\Omega; C)}{[H(\Omega) + H(C)]/2}.$$
 
 In the example NMI is $0.3919 / 1.0751 = 0.365$, the textbook's 0.36. The base of the logarithm cancels in the ratio.
 
-The entropy $H(\Omega)$ grows with the number of clusters. For singletons each of the $N$ clusters has $n_k/N = 1/N$, so $H(\Omega) = -N \cdot \frac{1}{N} \log \frac{1}{N} = \log N$. So the denominator penalizes fragmentation.
+Splitting a cluster never lowers $H(\Omega)$. If a cluster of $n$ documents is split into parts of $a$ and $b$, its term $-\frac{n}{N}\log\frac{n}{N}$ is replaced by $-\frac{a}{N}\log\frac{a}{N} - \frac{b}{N}\log\frac{b}{N}$, which is larger by $\frac{n}{N}\big[-\frac{a}{n}\log\frac{a}{n} - \frac{b}{n}\log\frac{b}{n}\big] \ge 0$. Every clustering can be split step by step into singletons, so the singletons have the largest entropy. For them each of the $N$ clusters has $n_k/N = 1/N$, so $H(\Omega) = -N \cdot \frac{1}{N} \log \frac{1}{N} = \log N$. The entropy need not grow with the *number* of clusters: three clusters of 15, 1 and 1 documents have entropy 0.444, lower than the 0.691 of two clusters of 9 and 8. So the denominator penalizes fragmentation.
 
-NMI ranges from 0 to 1. It is 0 exactly when $I = 0$, that is, when the clusters carry no information about the classes. For the upper end, $I \le H(\Omega)$ and $I \le H(C)$ were proved above. A number that is at most each of two others is at most their mean, so $I \le [H(\Omega) + H(C)]/2$ and NMI is at most 1. The course text states this bound and leaves its proof as an exercise. NMI equals 1 exactly when $I = H(\Omega) = H(C)$, that is, when both conditional entropies are 0. $H(C \mid \Omega) = 0$ means every cluster lies inside one class, and $H(\Omega \mid C) = 0$ means every class lies inside one cluster. Together they say that the clusters are the classes. (NMI is undefined in the one case where both entropies are 0, a single cluster and a single class.)
+NMI ranges from 0 to 1. It is 0 exactly when $I = 0$, that is, when the clusters carry no information about the classes. For the upper end, $I \le H(\Omega)$ and $I \le H(C)$ were proved above. A number that is at most each of two others is at most their mean, so $I \le [H(\Omega) + H(C)]/2$ and NMI is at most 1. The course text states this bound, calling it a tight upper bound, and leaves its proof as Exercise 16.8. The two lines above are that proof. NMI equals 1 exactly when $I = H(\Omega) = H(C)$, that is, when both conditional entropies are 0. $H(C \mid \Omega) = 0$ means every cluster lies inside one class, and $H(\Omega \mid C) = 0$ means every class lies inside one cluster. Together they say that the clusters are the classes. (NMI is undefined in the one case where both entropies are 0, a single cluster and a single class.)
 
 Other normalizations are also used, such as the geometric mean of the two entropies (Strehl and Ghosh, 2002). So NMI values from different sources are not always comparable. (In this example the two normalizations agree to three decimals.)
 
@@ -242,6 +242,8 @@ $$\frac{\mathrm{RI} - E[\mathrm{RI}]}{1 - E[\mathrm{RI}]} = \frac{2\,(TP - E[TP]
 
 In the example $E[\mathrm{RI}] = 1 - (84 - 25.88)/136 = 0.5727$, and $(0.6765 - 0.5727)/(1 - 0.5727) = 0.243$ again.
 
+The denominator is positive except in two degenerate cases. Since $A \le T$ and $B \le T$, $E[TP] = AB/T \le \min(A, B) \le \tfrac{1}{2}(A + B)$. Equality throughout needs $A = B$ and $AB/T = A$, that is, $A = B = T$ (one cluster and one class) or $A = B = 0$ (every cluster and every class a single document). In those two cases the ARI is undefined. In every other case the denominator is positive, and the properties below hold.
+
 Three properties follow. The ARI is 1 exactly when the Rand index is 1, that is, when the clusters are the classes. Its expected value under the chance model is exactly 0, because the numerator has expectation 0 and the denominator is constant. It is negative when a clustering has fewer true positives than chance gives.
 
 The value 0.243 is the same that scikit-learn's implementation returns for this table. It is much lower than the Rand index of 0.68. Most of the Rand index's credit here was for the 72 true negatives, which a random clustering of the same sizes would also earn in large numbers: the expected Rand index of such a clustering is 0.57.
@@ -288,7 +290,7 @@ The random row gives the median over 30 seeded shuffles. Values are rounded to t
 | One cluster | 0.471 | 0 | 0.324 | 0 |
 | Random, same sizes | 0.529 | 0.114 | 0.574 | 0.002 |
 
-The interquartile ranges of the random clusterings are 0.471 to 0.632 for purity, 0.050 to 0.228 for NMI, 0.544 to 0.618 for the Rand index, and −0.067 to 0.105 for the ARI. The F measures of the first three clusterings:
+The interquartile ranges of the random clusterings are 0.471 to 0.632 for purity, 0.050 to 0.228 for NMI, 0.544 to 0.618 for the Rand index, and −0.067 to 0.105 for the ARI. The F measures of the first three clusterings follow. For the singletons no pair shares a cluster, so precision is $0/0$. We take it, and hence $F_1$ and $F_5$, to be 0, since recall is $0/44 = 0$ and no same-class pair is found.
 
 | Clustering | $F_1$ | $F_5$ |
 |---|---|---|
@@ -309,11 +311,11 @@ None of the measures is wrong; each answers a narrower question than "is this a 
 
 ## The measures on Reuters
 
-Back to the two numbers we started with. On the six-category Reuters collection in [[k-means-in-practice|K-means in practice]], ten random-start k-means runs with $K = 6$ gave purity from 0.703 to 0.804 and NMI from 0.372 to 0.496. Over the same runs the Rand index stayed between 0.659 and 0.721.
+Back to the two numbers we started with. On the six-category Reuters collection in [[k-means-in-practice|K-means in practice]], ten random-start k-means runs with $K = 6$ gave purity from 0.703 to 0.803 and NMI from 0.372 to 0.496. Over the same runs the Rand index stayed between 0.659 and 0.721.
 
-The lowest-RSS clustering found with k-means++ split the large `earn` category into four clusters. It put nearly all of three small categories, and three quarters of a fourth, into one. Its purity was 0.745, because most clusters are dominated by one category. Its NMI was only 0.382, because the clusters say little about which of the small categories a story belongs to. So the two numbers from the opening do not conflict: they answer different questions.
+The lowest-RSS clustering found with k-means++ split the large `earn` category into four clusters. It put nearly all of three small categories, and three quarters of a fourth, into one. Its purity was 0.744, because most clusters are dominated by one category. Its NMI was only 0.382, because the clusters say little about which of the small categories a story belongs to. So the two numbers from the opening do not conflict: they answer different questions.
 
-The blind spots found on seventeen documents show up at scale when the number of clusters varies. The same collection was clustered with $K$ from 2 to 50, with 30 k-means++ runs for each $K$. Every clustering was also compared with a random clustering of the same cluster sizes.
+The blind spots found on seventeen documents show up at scale when the number of clusters varies. The same collection was clustered with nine values of $K$ from 2 to 50 (2, 3, 4, 6, 8, 12, 20, 30 and 50), with 30 k-means++ runs for each. Every clustering was also compared with a random clustering of the same cluster sizes.
 
 **Example (the purity of a random clustering of Reuters).** A random clustering of Reuters scores a purity of about 0.52 for every $K$ in this range. The `earn` category holds 52 percent of the 7,487 stories. In a random cluster of any reasonable size, `earn` is almost always the majority, so about 52 percent of the stories match their cluster's majority category.
 
@@ -326,7 +328,7 @@ The blind spots found on seventeen documents show up at scale when the number of
 | 6 | 0.796 | 0.496 | 0.736 | 0.388 |
 | 12 | 0.863 | 0.493 | 0.697 | 0.249 |
 | 20 | 0.885 | 0.454 | 0.670 | 0.160 |
-| 50 | 0.910 | 0.402 | 0.647 | 0.078 |
+| 50 | 0.912 | 0.402 | 0.647 | 0.078 |
 
 (Medians of 30 runs, rounded to three decimals.) Purity rises at every step, from 0.60 to 0.91, because more clusters can each be dominated by one category. By $K = 50$ the clustering has carved the collection into small, nearly pure pieces, and purity says it is the best yet. The adjusted Rand index says the opposite. It peaks at $K = 6$ and falls to 0.08 at $K = 50$, because fifty clusters separate most pairs of stories that share a category.
 
@@ -374,7 +376,7 @@ Purity and NMI stay the same. The Rand index and $F_5$ increase.
 
 (iii) Purity and NMI. By (i) the two clusterings are equally good, and only these two measures say so. They depend on the table only through proportions. The pair-counting measures rise because of the 17 copy pairs. These are true positives in every clustering that keeps the two copies of a document together, so the rise reflects the duplication, not the quality.
 
-The chance-adjusted measures also change, for a different reason. The ARI rises from 0.243 to 0.291 and the AMI from 0.260 to 0.323. The same proportions are less likely to arise by chance among 34 documents than among 17, so less is subtracted. They answer the question "how far beyond chance", whose answer does depend on the size of the collection.
+The chance-adjusted measures also change. The AMI rises from 0.260 to 0.323 for a reason of its own. $I$ and both entropies are unchanged, but the expected mutual information falls from 0.152 to 0.066, because the same proportions are less likely to arise by chance among 34 documents than among 17. The ARI rises from 0.243 to 0.291 for two reasons at once: the 17 copy pairs raise the Rand index from 0.676 to 0.686, and the expected Rand index falls from 0.573 to 0.558. Either change alone would raise it to about 0.27. The adjusted measures answer the question "how far beyond chance", whose answer does depend on the size of the collection.
 
 **Problem 2 (subdividing a perfect clustering).** Let $\Omega$ be a clustering whose clusters are exactly the classes $C$, and let $\Omega'$ be obtained by dividing some clusters of $\Omega$ into smaller ones. Show that $I(\Omega; C) = I(\Omega'; C)$.
 

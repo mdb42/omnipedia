@@ -45,7 +45,8 @@ def hyper(j, pop, good, draws):
     return math.comb(good, j) * math.comb(pop - good, draws - j) / math.comb(pop, draws)
 
 # the example in the body: a query with 8 relevant documents
-assert round(5 * 7 / 1399, 3) == 0.025
+exp8 = sum(j * hyper(j, 1399, 7, 5) for j in range(6))      # expected relevant neighbors among five, from the distribution
+assert abs(exp8 - 5 * 7 / 1399) < 1e-12 and round(exp8, 3) == 0.025
 # mean number of other relevant documents per tested document = chance figure for k = 1 times 1,399
 mean_others = sum(len(r) * (len(r) - 1) for r in relsets.values()) / tested
 assert round(mean_others, 1) == 10.2 and round(mean_others / 1399, 5) == 0.00732
@@ -204,13 +205,15 @@ for K, low, obs in ((10, 0.0994, 0.126), (25, 0.0393, 0.056), (50, 0.0193, 0.030
         cut = np.sort(r.choice(np.arange(1, n), K - 1, replace=False))
         sz = np.diff(np.concatenate(([0], cut, [n])))
         assert sz.sum() == n and same(sz.tolist()) >= eq - 1e-15
-assert (140 - 1, 56 - 1, 28 - 1) == (139, 55, 27)
-assert [round(m, 3) for m in (stored['kmeans'][0]['allpairs'][0], stored['kmeans'][1]['allpairs'][0],
-                              stored['kmeans'][2]['allpairs'][0])] == [0.126, 0.056, 0.030]
-assert round(0.126 / 0.030) == 4 and round(0.448 / 0.230) == 2   # falls quoted in the article
+assert [n // K - 1 for K in (10, 25, 50)] == [139, 55, 27] and n - 1 == 1399
+km_all = [stored['kmeans'][i]['allpairs'][0] for i in range(3)]
+km_co = [stored['kmeans'][i]['corelevant'][0] for i in range(3)]
+assert [stored['kmeans'][i]['K'] for i in range(3)] == [10, 25, 50]
+assert [round(m, 3) for m in km_all] == [0.126, 0.056, 0.030] and round(km_co[0], 3) == 0.448 and round(km_co[2], 3) == 0.230
+assert round(km_all[0] / km_all[2]) == 4 and round(km_co[0] / km_co[2]) == 2   # the falls quoted in the article, from the stored medians
 # a lopsided example: sizes 500, 100 x 9 (sum 1400)
 lop = [500] + [100] * 9
-assert sum(lop) == 1400 and 500 * 499 + 9 * 100 * 99 == 338600 and 1400 * 1399 == 1958600
+assert sum(lop) == n == 1400 and sum(s * (s - 1) for s in lop) == 338600 and n * (n - 1) == 1958600
 assert round(same(lop), 3) == 0.173
 
 # Problem 4: cluster-based smoothing (Liu and Croft, 2004, equation 5)

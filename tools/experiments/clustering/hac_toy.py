@@ -118,7 +118,10 @@ if __name__ == "__main__":
     # -- on a line, centroid distance = average cross distance when one cluster is left of the other
     for s, t in (("ab", "c"), ("abc", "de"), ("abcde", "f"), ("de", "f"), ("abc", "f")):
         assert close(cd(s, t, "centroid"), cd(s, t, "average")), (s, t)
-    assert not close(abs(np.mean([0, 5]) - 2.5), np.mean([2.5, 2.5]))       # {0, 5} against {2.5}: 0 and 2.5
+    # an interleaved pair, {0, 5} against {2.5}: centroid distance 0, average cross distance 2.5 (both computed)
+    left_, right_ = [0.0, 5.0], [2.5]
+    cen_d = abs(np.mean(left_) - np.mean(right_)); avg_d = np.mean([abs(x_ - y_) for x_ in left_ for y_ in right_])
+    assert close(cen_d, 0.0) and close(avg_d, 2.5)
     assert close(cd("abc", "de", "average"), 23.6 / 6) and round(23.6 / 6, 2) == 3.93
     assert close(cd("abcde", "f", "average"), 33.8 / 5) and close(33.8 / 5, 6.76)
     print("   centroid = average linkage on a line for separated clusters: ok")
@@ -135,6 +138,34 @@ if __name__ == "__main__":
     assert [round(h, 2) for _, h, _ in hac("complete", verbose=False)] == [1, 1.2, 2.5, 5, 9.5]
     assert [round(h, 2) for _, h, _ in hac("average", verbose=False)] == [1, 1.2, 2, 3.93, 6.76]
     print("   merge heights never decrease (six points; 30 random sets of 25 points per linkage): ok")
+    # The same with the page's own update rules instead of SciPy: run HAC on a distance table kept by the rules,
+    # check every updated distance against the definition computed from the points, and check the heights.
+    def rule(m, dki, dkj, ni, nj):
+        return min(dki, dkj) if m == "single" else max(dki, dkj) if m == "complete" else (ni * dki + nj * dkj) / (ni + nj)
+    def brute(m, A, B, Y):
+        ds = [float(np.linalg.norm(Y[x_] - Y[y_])) for x_ in A for y_ in B]
+        return min(ds) if m == "single" else max(ds) if m == "complete" else sum(ds) / len(ds)
+    for m in ("single", "complete", "average"):
+        for seed in range(30):
+            Y = np.random.default_rng(100 + seed).normal(size=(12, 3))
+            clu = {i_: [i_] for i_ in range(12)}
+            D = {(i_, j_): float(np.linalg.norm(Y[i_] - Y[j_])) for i_ in range(12) for j_ in range(i_ + 1, 12)}
+            key = lambda x_, y_: (min(x_, y_), max(x_, y_))
+            heights = []
+            while len(clu) > 1:
+                (i_, j_), h_ = min(D.items(), key=lambda kv: kv[1])
+                heights.append(h_)
+                for k_ in clu:
+                    if k_ not in (i_, j_):
+                        D[key(i_, k_)] = rule(m, D[key(i_, k_)], D[key(j_, k_)], len(clu[i_]), len(clu[j_]))
+                        del D[key(j_, k_)]
+                del D[(i_, j_)]
+                clu[i_] = clu[i_] + clu.pop(j_)
+                for k_ in clu:
+                    if k_ != i_:
+                        assert abs(D[key(i_, k_)] - brute(m, clu[i_], clu[k_], Y)) < 1e-9, (m, seed)
+            assert all(x_ <= y_ + 1e-12 for x_, y_ in zip(heights, heights[1:])), (m, seed)
+    print("   the three update rules reproduce the definitions and give non-decreasing heights (30 random sets each): ok")
 
     # -- group-average similarity from the vector sum (unit vectors, self-similarities excluded)
     U = np.array([[1, 0], [0.6, 0.8], [0, 1]])
@@ -248,6 +279,13 @@ if __name__ == "__main__":
             M = A + B; n = len(M); sub = G[np.ix_(M, M)]
             return (sub.sum() - np.trace(sub)) / (n * (n - 1))
         while len(clusters) > 1:
+            # the invariant (*) of the proof: every cluster's internal sum of dot products is at least
+            # t times its number of pairs, for every similarity t between two clusters present
+            offers = [ga(A, B) for A, B in itertools.combinations(clusters, 2)]
+            for C_ in clusters:
+                if len(C_) > 1:
+                    sub = G[np.ix_(C_, C_)]; sigma = (sub.sum() - np.trace(sub)) / 2; pairs = len(C_) * (len(C_) - 1) // 2
+                    assert sigma >= max(offers) * pairs - 1e-9
             v, x, y = max(((ga(A, B), x, y) for (x, A), (y, B) in itertools.combinations(enumerate(clusters), 2)),
                           key=lambda t: t[0])
             sims.append(v)
@@ -255,14 +293,25 @@ if __name__ == "__main__":
         return sims
 
     for seed in range(30):
-        Z = np.random.default_rng(seed).random((12, 5)); Z /= np.linalg.norm(Z, axis=1)[:, None]
+        Z = np.random.default_rng(seed).random((12, 5))
+        if seed % 2:                                   # half the sets have negative coordinates, so negative dot products
+            Z = Z - 0.5
+        Z /= np.linalg.norm(Z, axis=1)[:, None]
         sims = gaac(Z)
         assert all(x >= y - 1e-12 for x, y in zip(sims, sims[1:])), seed
-    # the pair-count identity used in the proof: p(i+j+k) = p(i+j) + p(i+k) + p(j+k) - p(i) - p(j) - p(k)
-    pr = lambda n: n * (n - 1) // 2
-    for a_, b_, c_ in itertools.product(range(1, 7), repeat=3):
-        assert pr(a_ + b_ + c_) == pr(a_ + b_) + pr(a_ + c_) + pr(b_ + c_) - pr(a_) - pr(b_) - pr(c_)
-    print("   Problem 1: group-average merge similarities never increase (30 random sets of 12 unit vectors): ok")
+    # the identity the proof rests on, for the sums of dot products (not only for the pair counts):
+    # Sigma(i+j+k) = Sigma(i+j) + Sigma(i+k) + Sigma(j+k) - Sigma(i) - Sigma(j) - Sigma(k), on random vector sets
+    rng_id = np.random.default_rng(11)
+    for _ in range(200):
+        sizes_ = rng_id.integers(1, 6, size=3)
+        Zs = [rng_id.normal(size=(int(s_), 4)) for s_ in sizes_]
+        def Sig(*parts):
+            Mx = np.vstack(parts); Gx = Mx @ Mx.T
+            return (Gx.sum() - np.trace(Gx)) / 2
+        i_, j_, k_ = Zs
+        assert abs(Sig(i_, j_, k_) - (Sig(i_, j_) + Sig(i_, k_) + Sig(j_, k_) - Sig(i_) - Sig(j_) - Sig(k_))) < 1e-9
+    print("   Problem 1: group-average merge similarities never increase and the invariant holds at every stage "
+          "(30 random sets of 12 unit vectors, half with negative coordinates): ok")
 
     # Problem 2 (Exercise 17.6): four unit vectors at 0, 28, 58 and 89 degrees
     ang = [0, 28, 58, 89]

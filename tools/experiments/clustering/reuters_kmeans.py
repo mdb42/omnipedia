@@ -16,7 +16,16 @@ ids = [f for f in reuters.fileids() if len(reuters.categories(f)) == 1 and reute
 gold = np.array([CATS.index(reuters.categories(f)[0]) for f in ids])
 toks = [analyze(reuters.raw(f)) for f in ids]
 df = collections.Counter(t for d in toks for t in set(d))
-vocab = [t for t, c in df.most_common() if c >= 3][:3000]; vi = {t: i for i, t in enumerate(vocab)}
+# Deterministic feature order (Nov 2026). Counter.most_common() keeps terms of equal document frequency in
+# insertion order, and the insertion order came from iterating set(d), which changes with Python's string-hash
+# seed from one process to the next. 201 terms share the cut-off frequency (df = 9) and 159 of them are kept,
+# so the order matters. Ties are now broken by the first story that contains the term (the old insertion
+# order, up to the order within one story) and then alphabetically, which does not depend on the hash seed.
+first_doc = {}
+for _i, _d in enumerate(toks):
+    for _t in _d: first_doc.setdefault(_t, _i)
+vocab = [t for t, c in sorted(df.items(), key=lambda kv: (-kv[1], first_doc[kv[0]], kv[0])) if c >= 3][:3000]
+vi = {t: i for i, t in enumerate(vocab)}
 N = len(ids)
 X = np.zeros((N, len(vocab)))
 for r, d in enumerate(toks):

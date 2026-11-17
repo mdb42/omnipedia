@@ -34,6 +34,12 @@ def part_aic():
     rss2 = 6848.3                                          # the lowest RSS found for K = 2 (reuters_kmeans.py)
     print(f"   AIC with lambda = 2M = {2 * M}: K = 1 scores {rss1 + 2 * M:.0f}, K = 2 scores {rss2 + 4 * M:.0f}")
     assert rss1 + 2 * M < rss2 + 4 * M and rss1 - rss2 < 2 * M
+    # the penalty 2M assumes variance 1 per coordinate; the vectors' variance around the single mean is far smaller
+    var = rss1 / (N * M)
+    print(f"   variance per coordinate around the single mean: {var:.3e}; a variance of 1 overstates the penalty {1 / var:.0f} times")
+    assert abs(var - float(((X - mu) ** 2).mean())) < 1e-12 and round(var * 1e4, 1) == 3.2 and 3000 < 1 / var < 3300
+    # 7,496 stories have exactly one of the six categories; 9 contain none of the 3,000 feature terms
+    assert len(R.keep) == 7496 and int(R.keep.sum()) == N == 7487
     return rss1
 
 
@@ -42,15 +48,16 @@ def part_labels():
     a, rss, _ = min((R.kmeans(X, 6, np.random.default_rng(s), "kmeans++") for s in range(10)), key=lambda r: r[1])
     table = np.array([np.bincount(gold[a == k], minlength=6) for k in range(6)])
     print(f"   lowest RSS of 10 k-means++ runs: {rss:.1f}")
-    # the published contingency table (k-means-in-practice.md); a few borderline stories can move with
-    # the floating-point library, so compare cell by cell with a tolerance of five stories
-    published = [[412, 2070, 94, 0, 2, 3], [515, 0, 0, 0, 0, 0], [836, 0, 0, 0, 0, 0],
-                 [863, 1, 0, 0, 0, 0], [513, 0, 0, 0, 0, 0], [779, 221, 279, 326, 305, 268]]
+    # the published contingency table (k-means-in-practice.md). The feature order is deterministic since
+    # November 2026 (see reuters_kmeans.py), so the table must match exactly.
+    published = [[413, 2069, 94, 0, 2, 3], [515, 0, 0, 0, 0, 0], [835, 0, 0, 0, 0, 0],
+                 [866, 1, 0, 0, 0, 0], [512, 0, 0, 0, 0, 0], [777, 222, 279, 326, 305, 268]]
     order = []
     for row in published:
         k = min(range(6), key=lambda k: np.abs(table[k] - row).sum())
-        assert np.abs(table[k] - row).max() <= 5, (row, table[k].tolist())
+        assert table[k].tolist() == row, (row, table[k].tolist())
         order.append(k)
+    assert round(sum(int(table[k].max()) for k in range(6)) / N, 3) == 0.744        # purity of this clustering
     assert sorted(order) == list(range(6)) and abs(rss - 6528.7) < 0.1
     B = X > 0                                               # term presence
     df = B.sum(0).astype(float)
@@ -110,13 +117,13 @@ def check_labels(out):
             6: ("rate billion bank pct he trade from market", "lt (-), he, ct (-), v (-), shr (-), rate, last, rev (-)",
                 "he rate last market trade report see would")}
     chi = {1: "v (-), net (-), shr (-), ct (-), qtr (-), acquir, rev (-), common", 2: "qtly, div, pai, prior, record, payout, april, quarterli",
-           3: "loss, th, shr, rev, net, v, profit, note", 4: "shr, st, qtr, v, net, rev, ct, it (-)",
+           3: "loss, th, shr, rev, net, v, profit, note", 4: "shr, st, qtr, v, net, ct, rev, it (-)",
            5: "rd, mth, nine, qtr, shr, net, v, ct", 6: "lt (-), he, ct (-), v (-), rate, last, market, trade"}
     for row in out:
         c, mi, pos = want[row["cluster"]]
         assert " ".join(row["centroid"]) == c and ", ".join(row["mi"]) == mi and " ".join(row["mi_pos"]) == pos, row["cluster"]
         assert ", ".join(row["chi"]) == chi[row["cluster"]], row["cluster"]
-    assert [r["size"] for r in out] == [2581, 515, 836, 864, 513, 2178]
+    assert [r["size"] for r in out] == [2581, 515, 835, 867, 512, 2177]
     assert [len(set(r["mi"]) & set(r["chi"])) for r in out] == [7, 6, 6, 8, 8, 6]
     assert [r["title_cat"] for r in out] == ["acq", "earn", "earn", "earn", "earn", "trade"]
     assert out[1]["title"].startswith("SHAWMUT CORP") and out[5]["title"].startswith("IMF, WORLD BANK TO MEET")
@@ -188,8 +195,8 @@ def check_spherical(rows, std30):
     assert r3("purity", rows) == [0.807, 0.783, 0.825] and r3("nmi", rows) == [0.505, 0.471, 0.543]
     assert r3("ri", rows) == [0.737, 0.703, 0.752] and r3("ari", rows) == [0.381, 0.306, 0.414]
     assert r3("rss", rows, 0) == [6585, 6578, 6600] and r3("iters", rows, 1) == [22.5, 17.2, 29.2]
-    assert r3("rss", std30, 0) == [6559, 6549, 6575] and r3("nmi", std30) == [0.459, 0.401, 0.509]
-    assert sum(r["rss"] < r["std_rss"] for r in rows) == 0
+    assert r3("rss", std30, 0) == [6559, 6549, 6575] and r3("nmi", std30) == [0.459, 0.401, 0.509] and r3("purity", std30) == [0.784, 0.740, 0.803]
+    assert sum(r["rss"] < s_["rss"] for r, s_ in zip(rows, std30)) == 0 and all(r["seed"] == s_["seed"] for r, s_ in zip(rows, std30))
     assert sum(r["nmi"] > s["nmi"] for r, s in zip(rows, std30)) == 27 and sum(r["ari"] > s["ari"] for r, s in zip(rows, std30)) == 25
 
 
@@ -215,6 +222,123 @@ def part_rho():
     return rho, lo, hi
 
 
+# ---------------------------------------------------------------------------------------------------------
+# Every number that k-means-in-practice.md, clustering-evaluation.md and model-based-clustering.md take from
+# reuters_restarts.json, recomputed in page order and compared with the lines below (the published values).
+import collections
+def _q(vs):
+    vs = np.asarray(vs, float)
+    return [float(np.percentile(vs, p)) for p in (50, 25, 75)]
+def _fmt(v, d): return f"{v[0]:.{d}f} ({v[1]:.{d}f} to {v[2]:.{d}f})"
+def restart_tables(path):
+    d = json.load(open(path)); out = []
+    P = out.append
+    P("== 30 seeds (runs 0, 5, ..., 145)")
+    for init in ("random", "kmeans++"):
+        first = [d["runs"][init][5 * i] for i in range(30)]
+        for k, dd in (("rss", 0), ("purity", 3), ("nmi", 3), ("ri", 3), ("ari", 3), ("iters", 1)):
+            P(f"{init:9s} {k:7s} {_fmt(_q([r[k] for r in first]), dd)}")
+    P("== 150 runs")
+    a = [r["rss"] for r in d["runs"]["random"]]; b = [r["rss"] for r in d["runs"]["kmeans++"]]
+    P(f"median rss random {np.median(a):.1f} kmeans++ {np.median(b):.1f}; min {min(a):.1f} {min(b):.1f}")
+    try:
+        from scipy.stats import mannwhitneyu, spearmanr
+        P(f"mann-whitney p {mannwhitneyu(a, b, alternative='two-sided').pvalue:.2f}")
+        allr = d["runs"]["random"] + d["runs"]["kmeans++"]
+        res = spearmanr([r["rss"] for r in allr], [r["nmi"] for r in allr])
+        import math
+        z = math.atanh(res.statistic); h = 1.96 / math.sqrt(len(allr) - 3)
+        P(f"spearman rho {res.statistic:.3f} p {res.pvalue:.1e} CI {math.tanh(z-h):.2f} {math.tanh(z+h):.2f}")
+    except ImportError: P("scipy not installed")
+    P("== restarts")
+    for init in ("random", "kmeans++"):
+        for r_ in ("1", "3", "5"):
+            best = d["restarts"][init][r_]
+            P(f"{init:9s} r={r_} rss {_fmt(_q([x['rss'] for x in best]), 0)} nmi {_fmt(_q([x['nmi'] for x in best]), 3)} ari {_fmt(_q([x['ari'] for x in best]), 3)}")
+    one = {i: _q([x['rss'] for x in d['restarts'][i]['1']])[0] for i in ('random', 'kmeans++')}
+    five = {i: _q([x['rss'] for x in d['restarts'][i]['5']])[0] for i in ('random', 'kmeans++')}
+    P(f"best-of-5 lowers median rss by {one['random']-five['random']:.1f} (random) {one['kmeans++']-five['kmeans++']:.1f} (kmeans++)")
+    P("== by K")
+    for K, rows in d["byK"].items():
+        rs = sorted(r["rss"] for r in rows); c = collections.Counter(round(r["rss"], 1) for r in rows)
+        P(f"K={K:>2s} rss min {rs[0]:.1f} median {np.median(rs):.1f} max {rs[-1]:.1f} median-min {np.median(rs)-rs[0]:.1f} distinct(1dp) {len(c)} "
+          f"distinct(rss,nmi) {len({(round(r['rss'],3), round(r['nmi'],4)) for r in rows})} {dict(c) if len(c) < 4 else ''}")
+        P(f"      purity {np.median([r['purity'] for r in rows]):.3f} nmi {np.median([r['nmi'] for r in rows]):.3f} ri {np.median([r['ri'] for r in rows]):.3f} "
+          f"ari {np.median([r['ari'] for r in rows]):.3f} | chance purity {np.median([r['chance_purity'] for r in rows]):.3f} "
+          f"nmi {np.median([r['chance_nmi'] for r in rows]):.4f} ari {np.median([r['chance_ari'] for r in rows]):.4f}")
+    P(f"singleton nmi {d['singletons']['nmi']:.4f}")
+    return out
+
+PUBLISHED_RESTART_TABLES = [
+    '== 30 seeds (runs 0, 5, ..., 145)',
+    'random    rss     6559 (6549 to 6575)',
+    'random    purity  0.784 (0.740 to 0.803)',
+    'random    nmi     0.459 (0.401 to 0.509)',
+    'random    ri      0.703 (0.662 to 0.737)',
+    'random    ari     0.305 (0.215 to 0.395)',
+    'random    iters   28.5 (21.2 to 39.0)',
+    'kmeans++  rss     6571 (6563 to 6583)',
+    'kmeans++  purity  0.782 (0.741 to 0.828)',
+    'kmeans++  nmi     0.486 (0.433 to 0.553)',
+    'kmeans++  ri      0.730 (0.700 to 0.763)',
+    'kmeans++  ari     0.374 (0.301 to 0.455)',
+    'kmeans++  iters   26.5 (21.2 to 46.8)',
+    '== 150 runs',
+    'median rss random 6566.7 kmeans++ 6567.7; min 6526.9 6526.9',
+    'mann-whitney p 0.72',
+    'spearman rho 0.302 p 9.4e-08 CI 0.20 0.40',
+    '== restarts',
+    'random    r=1 rss 6559 (6549 to 6575) nmi 0.459 (0.401 to 0.509) ari 0.305 (0.215 to 0.395)',
+    'random    r=3 rss 6548 (6533 to 6554) nmi 0.425 (0.397 to 0.490) ari 0.276 (0.205 to 0.337)',
+    'random    r=5 rss 6544 (6533 to 6550) nmi 0.425 (0.397 to 0.479) ari 0.273 (0.205 to 0.328)',
+    'kmeans++  r=1 rss 6571 (6563 to 6583) nmi 0.486 (0.433 to 0.553) ari 0.374 (0.301 to 0.455)',
+    'kmeans++  r=3 rss 6549 (6541 to 6556) nmi 0.457 (0.404 to 0.503) ari 0.293 (0.243 to 0.365)',
+    'kmeans++  r=5 rss 6542 (6533 to 6547) nmi 0.435 (0.397 to 0.474) ari 0.286 (0.207 to 0.341)',
+    'best-of-5 lowers median rss by 15.5 (random) 28.6 (kmeans++)',
+    '== by K',
+    'K= 2 rss min 6848.3 median 6848.3 max 6848.3 median-min 0.0 distinct(1dp) 1 distinct(rss,nmi) 2 {6848.3: 30}',
+    '      purity 0.601 nmi 0.268 ri 0.521 ari 0.081 | chance purity 0.523 nmi 0.0002 ari 0.0003',
+    'K= 3 rss min 6683.6 median 6683.6 max 6825.1 median-min 0.0 distinct(1dp) 2 distinct(rss,nmi) 5 {6683.6: 29, 6825.1: 1}',
+    '      purity 0.669 nmi 0.320 ri 0.563 ari 0.124 | chance purity 0.523 nmi 0.0006 ari 0.0007',
+    'K= 4 rss min 6618.5 median 6638.9 max 6660.3 median-min 20.4 distinct(1dp) 14 distinct(rss,nmi) 29 ',
+    '      purity 0.744 nmi 0.439 ri 0.706 ari 0.347 | chance purity 0.523 nmi 0.0008 ari -0.0000',
+    'K= 6 rss min 6528.7 median 6569.2 max 6590.8 median-min 40.4 distinct(1dp) 28 distinct(rss,nmi) 30 ',
+    '      purity 0.796 nmi 0.496 ri 0.736 ari 0.388 | chance purity 0.523 nmi 0.0011 ari 0.0001',
+    'K= 8 rss min 6458.0 median 6488.9 max 6549.2 median-min 30.9 distinct(1dp) 30 distinct(rss,nmi) 30 ',
+    '      purity 0.826 nmi 0.492 ri 0.716 ari 0.325 | chance purity 0.523 nmi 0.0014 ari -0.0003',
+    'K=12 rss min 6353.8 median 6380.9 max 6451.0 median-min 27.1 distinct(1dp) 28 distinct(rss,nmi) 30 ',
+    '      purity 0.863 nmi 0.493 ri 0.697 ari 0.249 | chance purity 0.523 nmi 0.0019 ari -0.0001',
+    'K=20 rss min 6198.9 median 6229.5 max 6275.0 median-min 30.5 distinct(1dp) 29 distinct(rss,nmi) 30 ',
+    '      purity 0.885 nmi 0.454 ri 0.670 ari 0.160 | chance purity 0.523 nmi 0.0032 ari -0.0003',
+    'K=30 rss min 6065.9 median 6101.9 max 6145.9 median-min 35.9 distinct(1dp) 29 distinct(rss,nmi) 30 ',
+    '      purity 0.907 nmi 0.441 ri 0.659 ari 0.116 | chance purity 0.523 nmi 0.0046 ari -0.0000',
+    'K=50 rss min 5909.2 median 5941.4 max 5998.5 median-min 32.2 distinct(1dp) 29 distinct(rss,nmi) 30 ',
+    '      purity 0.912 nmi 0.402 ri 0.647 ari 0.078 | chance purity 0.524 nmi 0.0072 ari -0.0000',
+    'singleton nmi 0.2438',
+]
+
+
+def part_published():
+    print("== 5. Page numbers from reuters_restarts.json ==")
+    got = restart_tables(os.path.join(HERE, "reuters_restarts.json"))
+    have_scipy = "scipy not installed" not in got
+    want = PUBLISHED_RESTART_TABLES if have_scipy else [l for l in PUBLISHED_RESTART_TABLES if not l.startswith(("mann-whitney", "spearman"))]
+    got = [l for l in got if l != "scipy not installed"]
+    for g, w in zip(got, want):
+        assert g == w, (g, w)
+    assert len(got) == len(want)
+    d = json.load(open(os.path.join(HERE, "reuters_restarts.json")))
+    # the K sweep ran nine values of K, 30 runs each
+    assert list(d["byK"]) == ["2", "3", "4", "6", "8", "12", "20", "30", "50"] and all(len(v) == 30 for v in d["byK"].values())
+    r1 = lambda K: collections.Counter(round(r["rss"], 1) for r in d["byK"][K])
+    assert r1("2") == {6848.3: 30} and r1("3") == {6683.6: 29, 6825.1: 1}
+    gaps = [float(np.median([r["rss"] for r in d["byK"][K]]) - min(r["rss"] for r in d["byK"][K])) for K in ("4", "6", "8", "12", "20", "30", "50")]
+    assert 20 <= min(gaps) and max(gaps) <= 40.5, gaps
+    med = {K: float(np.median([r["ari"] for r in d["byK"][K]])) for K in d["byK"]}
+    assert max(med, key=med.get) == "6"                       # the adjusted Rand index peaks at six clusters
+    print(f"   {len(got)} lines agree with the published values")
+
+
 if __name__ == "__main__":
     import sys
     if "--check" in sys.argv:        # re-assert the published numbers from the stored JSON files (no clustering runs)
@@ -223,9 +347,11 @@ if __name__ == "__main__":
         check_labels(json.load(open(os.path.join(HERE, "reuters_labels.json"))))
         stored = json.load(open(os.path.join(HERE, "reuters_restarts.json")))["runs"]["random"]
         check_spherical(json.load(open(os.path.join(HERE, "reuters_spherical.json"))), [stored[5 * i] for i in range(30)])
+        part_published()
         print("stored label and spherical results agree with the published numbers")
         sys.exit(0)
     part_rho()
     part_aic()
     part_labels()
     part_spherical()
+    part_published()
